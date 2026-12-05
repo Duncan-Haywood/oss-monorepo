@@ -1,0 +1,136 @@
+{
+  "date": "2026-11-28",
+  "session": "https://claude.ai/code/session_01AcxTtHdBbYNfBXYmogtEMF",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-28T19:07:13Z",
+  "ended": "2026-11-28T19:16:45Z",
+  "wall_minutes": 9.73,
+  "tokens_in": 13286480,
+  "tokens_out": 46995,
+  "cost_usd": 5.0333,
+  "tool_calls": 89,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20201",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "Ran `git stash` to compare biome baselines while the full worker suite was running in the background; the suites were re-run on the final tree afterwards (all green)."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "portfolio/monetization/bets.md",
+      "issue": "Bet #3 (e-invoice, total 21) is blocked on the owner's Impressum address and GDPR Art. 27 representative (einvoice-pro DEPLOY.md), but the ranking table does not say so, so a run has to dig into the venture to find out it cannot launch."
+    },
+    {
+      "file": "ventures/payapps/apps/payapps/ROADMAP.md",
+      "issue": "Almost every 'Next' item is gated on 'if contractors ask', and with no customers yet nothing tells a run which ones to build; picking one took reading ~170 lines."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "ventures/payapps/apps/payapps/ROADMAP.md",
+      "why": "The Texas part 4 item was marked 'if contractors use the log', but a reminder that cannot be stopped is a defect for any Texas user, not a feature request.",
+      "did": "Built the filed-affidavit record without waiting for demand; left files per record for part 5.",
+      "result": "Shipped with tests; the reminder stops on filing."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-27-texas-retainage-notice-30-days.md (extended: \u00a7 53.055 copies, \u00a7 53.158 suit, worked dates)",
+    "ventures/payapps/apps/payapps/ROADMAP.md (Done entry, Next updated)"
+  ],
+  "goal": null,
+  "notes": "Security queue: none workable. Ideas inbox empty. Routed ventures/1. Bet #1 PayApps. Checks: lien-waivers 311 pass + tsc; payapps typecheck, unit 1685 pass, worker 647 pass; biome no errors; run_venture_tests --changed 3 suites 0 failed. Production health checked: https://payapps.marisstella.app/api/health ok.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "ca9f9695-9c0b-5586-acb7-fc087dc47bb5",
+    "transcripts": 1,
+    "first": "2026-11-28T19:07:13Z",
+    "last": "2026-11-28T19:16:57Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 88,
+        "input": 168,
+        "output": 46995,
+        "thinking": 8777,
+        "cache_read": 13102273,
+        "cache_write_5m": 0,
+        "cache_write_1h": 184039,
+        "api_equivalent_usd": 5.0333,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 88,
+      "input": 168,
+      "output": 46995,
+      "thinking": 8777,
+      "cache_read": 13102273,
+      "cache_write_5m": 0,
+      "cache_write_1h": 184039,
+      "api_equivalent_usd": 5.0333,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.986,
+    "tool_calls": 89,
+    "tools": {
+      "Bash": 87,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.73,
+      "active_minutes": 9.73,
+      "model_minutes": 8.03,
+      "tool_minutes": 1.7,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "a senior full-stack dev: statute reading, schema+migration, API, UI, tests, post",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 119.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

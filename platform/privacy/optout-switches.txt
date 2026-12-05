@@ -201,6 +201,7 @@ ventures/cd-treasury-ladder-planner/usage.mjs
 ventures/cdl-school-payback-calculator/usage.mjs
 ventures/cdn-bandwidth-pricing-calculator/usage.mjs
 ventures/cell-tower-lease-buyout-calculator/usage.mjs
+ventures/cert-chain-check/usage.mjs
 ventures/certified-payroll-calculator/usage.mjs
 ventures/change-order-margin-calculator/usage.mjs
 ventures/changelog-keeper/usage.mjs
@@ -332,6 +333,7 @@ ventures/docker-base-image-pin-check/usage.mjs
 ventures/docker-build-secrets-check/usage.mjs
 ventures/docker-cache-order-check/usage.mjs
 ventures/docker-compose-security-check/usage.mjs
+ventures/dockerignore-explainer/usage.mjs
 ventures/dog-boarding-daycare-pricing/usage.mjs
 ventures/dog-grooming-day-planner/usage.mjs
 ventures/dog-grooming-price-calculator/usage.mjs
@@ -340,6 +342,7 @@ ventures/dog-walking-route-pricing/usage.mjs
 ventures/donor-acknowledgment-letter-generator/usage.mjs
 ventures/donor-retention-analyzer/usage.mjs
 ventures/dotenv-exposure-check/usage.mjs
+ventures/drawing-set-index/usage.mjs
 ventures/drip-keeper/usage.mjs
 ventures/driving-instructor-lesson-pricing-calculator/usage.mjs
 ventures/driving-school-profit-calculator/usage.mjs
@@ -365,8 +368,10 @@ ventures/ebay-transaction-report-analyzer/usage.mjs
 ventures/ebike-rental-fleet-profit-calculator/usage.mjs
 ventures/ebs-volume-cost-advisor/usage.mjs
 ventures/edi-x12-order-checker/usage.mjs
+ventures/editorconfig-explainer/usage.mjs
 ventures/egress-window-bid-calculator/usage.mjs
 ventures/einvoice-preflight/usage.mjs
+ventures/einvoice-pro/apps/einvoice-preflight/usage.mjs
 ventures/eitc-calculator/usage.mjs
 ventures/electrical-panel-upgrade-bid-calculator/usage.mjs
 ventures/elevator-traffic-analysis/usage.mjs
@@ -424,6 +429,7 @@ ventures/ev-charger-bid-calculator/usage.mjs
 ventures/ev-charging-site-roi-calculator/usage.mjs
 ventures/event-rental-inventory-payback-calculator/usage.mjs
 ventures/event-seating-chart-optimizer/usage.mjs
+ventures/excel-model-audit/usage.mjs
 ventures/excess-business-loss-calculator/usage.mjs
 ventures/exempt-salary-threshold-checker/usage.mjs
 ventures/exemption-certificate-audit-check/usage.mjs
@@ -439,6 +445,7 @@ ventures/farm-crop-mix-optimizer/usage.mjs
 ventures/farmers-market-booth-calculator/usage.mjs
 ventures/farmland-lease-cash-rent-vs-crop-share-calculator/usage.mjs
 ventures/farrier-visit-pricing-calculator/usage.mjs
+ventures/fault-current-check/usage.mjs
 ventures/fba-aged-inventory-fee-analyzer/usage.mjs
 ventures/fba-reimbursement-claim-finder/usage.mjs
 ventures/fbar-8938-checker/usage.mjs
@@ -468,10 +475,12 @@ ventures/flaky-test-finder/usage.mjs
 ventures/flat-roof-bid-calculator/usage.mjs
 ventures/fleet-ev-vs-diesel-tco-calculator/usage.mjs
 ventures/fleet-repair-or-replace-planner/usage.mjs
+ventures/floor-flatness/usage.mjs
 ventures/flooring-bid-calculator/usage.mjs
 ventures/flsa-regular-rate-overtime-audit/usage.mjs
 ventures/food-truck-event-margin-calculator/usage.mjs
 ventures/food-truck-prep-mix-optimizer/usage.mjs
+ventures/for-leya/store/assets/usage.js
 ventures/forestry-mulching-bid-calculator/usage.mjs
 ventures/form-2290-hvut-calculator/usage.mjs
 ventures/form-5500-late-filing-calculator/usage.mjs
@@ -518,6 +527,8 @@ ventures/gig-driver-net-pay-calculator/usage.mjs
 ventures/git-bus-factor-check/usage.mjs
 ventures/git-exposure-check/usage.mjs
 ventures/git-timesheet/usage.mjs
+ventures/gitattributes-explainer/usage.mjs
+ventures/gitconfig-include-check/usage.mjs
 ventures/gitignore-explainer/usage.mjs
 ventures/glamping-unit-payback-calculator/usage.mjs
 ventures/golf-simulator-bay-profit-calculator/usage.mjs
@@ -539,6 +550,8 @@ ventures/gravel-driveway-bid-calculator/usage.mjs
 ventures/grazing-lease-rate-calculator/usage.mjs
 ventures/grease-trap-pumping-price-calculator/usage.mjs
 ventures/greenhouse-bench-planner/usage.mjs
+ventures/group-expense-settle-up/usage.mjs
+ventures/gtfs-feed-check/usage.mjs
 ventures/gtin-list-check/usage.mjs
 ventures/gumroad-sales-fee-analyzer/usage.mjs
 ventures/gumroad-sales-to-journal/usage.mjs
@@ -598,6 +611,7 @@ ventures/ics-calendar-check/usage.mjs
 ventures/icu-message-check/usage.mjs
 ventures/ids-model-check/usage.mjs
 ventures/ie-self-employed-tax-set-aside-calculator/usage.mjs
+ventures/ifc-quantity-takeoff/usage.mjs
 ventures/ifta-quarterly-fuel-tax-calculator/usage.mjs
 ventures/in-freelancer-advance-tax-set-aside-calculator/usage.mjs
 ventures/incident-postmortem-timeline/usage.mjs
@@ -698,7 +712,9 @@ ventures/lomb-scargle-periodogram/usage.mjs
 ventures/lot-split-calculator/usage.mjs
 ventures/ltl-freight-class-estimator/usage.mjs
 ventures/lumper-fee-reimbursement-calculator/usage.mjs
+ventures/machine-shop-guides/usage.mjs
 ventures/mailchimp-audience-csv-check/usage.mjs
+ventures/maintenance-planner/usage.mjs
 ventures/mann-kendall-trend/usage.mjs
 ventures/maple-syrup-sugarbush-profit-calculator/usage.mjs
 ventures/market-event-picker/usage.mjs
@@ -777,6 +793,7 @@ ventures/npm-deployment-evidence/usage.js
 ventures/npm-lifecycle-script-check/usage.mjs
 ventures/npm-lockfile-duplicates-check/usage.mjs
 ventures/npm-provenance-check/usage.mjs
+ventures/npm-publish-contents/usage.mjs
 ventures/nsa-idr-offer-calculator/usage.mjs
 ventures/nua-employer-stock-calculator/usage.mjs
 ventures/ny-llc-transparency-act-tracker/usage.mjs
@@ -823,6 +840,7 @@ ventures/patreon-members-churn-analyzer/usage.mjs
 ventures/patreon-payout-to-journal/usage.mjs
 ventures/paver-patio-bid-calculator/usage.mjs
 ventures/pawn-loan-profit-calculator/usage.mjs
+ventures/pay-app-guides/usage.mjs
 ventures/pay-application-generator/usage.mjs
 ventures/pay-transparency-directive-checker/usage.mjs
 ventures/payment-processor-fee-comparison-calculator/usage.mjs
@@ -832,6 +850,7 @@ ventures/payroll-hours-csv-check/usage.mjs
 ventures/payroll-register-to-journal/usage.mjs
 ventures/payroll-tax-deposit-penalty-calculator/usage.mjs
 ventures/pdf-accessibility-tag-check/usage.mjs
+ventures/pdf-plan-takeoff/usage.mjs
 ventures/pension-lump-sum-vs-annuity-calculator/usage.mjs
 ventures/percentage-rent-audit-checker/usage.mjs
 ventures/pergola-bid-calculator/usage.mjs
@@ -842,10 +861,12 @@ ventures/pet-boarding-daycare-profit-calculator/usage.mjs
 ventures/pet-grooming-bid-calculator/usage.mjs
 ventures/pet-sitting-platform-fee-calculator/usage.mjs
 ventures/pet-waste-removal-route-calculator/usage.mjs
+ventures/pg-hba-check/usage.mjs
 ventures/pg-stat-statements-analyzer/usage.mjs
 ventures/phone-repair-shop-profit-calculator/usage.mjs
 ventures/photo-addon-pricing-calculator/usage.mjs
 ventures/photo-booth-event-quote/usage.mjs
+ventures/photo-editing/site/usage.mjs
 ventures/physician-wrvu-compensation-calculator/usage.mjs
 ventures/physician-wrvu-contract-calculator/usage.mjs
 ventures/pick-path-optimizer/usage.mjs
@@ -877,6 +898,7 @@ ventures/powder-coating-job-price-calculator/usage.mjs
 ventures/ppf-ceramic-coating-price-calculator/usage.mjs
 ventures/ppp-pricing-table-generator/usage.mjs
 ventures/pql-radar/usage.mjs
+ventures/pre-commit-config-check/usage.mjs
 ventures/pressure-washing-bid-calculator/usage.mjs
 ventures/price-drop-watcher/usage.mjs
 ventures/price-elasticity-estimator/usage.mjs
@@ -908,9 +930,11 @@ ventures/pte-tax-election-calculator/usage.mjs
 ventures/pto-accrual-liability-calculator/usage.mjs
 ventures/public-record-watch/usage.js
 ventures/publish-kit/usage.mjs
+ventures/pv-row-spacing-optimizer/usage.mjs
 ventures/pv-string-sizer/usage.mjs
 ventures/pwa-installability-check/usage.mjs
 ventures/pypi-provenance-check/usage.mjs
+ventures/pyproject-metadata-check/usage.mjs
 ventures/qbi-deduction-calculator/usage.mjs
 ventures/qcd-calculator/usage.mjs
 ventures/qif-file-check/usage.mjs
@@ -935,6 +959,7 @@ ventures/recipe-costing-calculator/usage.mjs
 ventures/recompete-radar/usage.mjs
 ventures/redirect-chain-check/usage.mjs
 ventures/redirect-map-check/usage.mjs
+ventures/redis-conf-check/usage.mjs
 ventures/referral-keeper/usage.mjs
 ventures/referrer-permissions-policy-check/usage.mjs
 ventures/regex-redos-check/usage.mjs
@@ -953,6 +978,7 @@ ventures/repository-branch-hygiene/usage.mjs
 ventures/required-checks-drift-check/usage.mjs
 ventures/requirements-pin-check/usage.mjs
 ventures/reseller-books/usage.mjs
+ventures/residential-takeoff/apps/wall-framing-takeoff/usage.mjs
 ventures/restaurant-delivery-commission-analyzer/usage.mjs
 ventures/restaurant-labor-cost-daypart-analyzer/usage.mjs
 ventures/restaurant-pos-menu-mix-analyzer/usage.mjs
@@ -971,6 +997,7 @@ ventures/rfp-compliance-matrix/usage.mjs
 ventures/rmd-calculator/usage.mjs
 ventures/robust-pca/usage.mjs
 ventures/roc-analysis/usage.mjs
+ventures/roof-snow-load-calculator/usage.mjs
 ventures/roofing-bid-calculator/usage.mjs
 ventures/roofing-insurance-supplement-finder/usage.mjs
 ventures/roommate-rent-splitter/usage.mjs
@@ -1078,6 +1105,7 @@ ventures/siding-bid-calculator/usage.mjs
 ventures/sign-keeper/usage.mjs
 ventures/sign-language-interpreter-rate-calculator/usage.mjs
 ventures/sign-shop-job-pricing-calculator/usage.mjs
+ventures/silence-cutter/usage.mjs
 ventures/sitemap-lastmod-freshness-check/usage.mjs
 ventures/ski-snowboard-tune-shop-profit-calculator/usage.mjs
 ventures/skill-manifest-check/usage.mjs
@@ -1133,6 +1161,7 @@ ventures/stl-decomposition/usage.mjs
 ventures/stocker-cattle-margin-calculator/usage.mjs
 ventures/stockx-seller-payout-calculator/usage.mjs
 ventures/storage-auction-max-bid-calculator/usage.mjs
+ventures/stormwater-detention-sizer/usage.mjs
 ventures/str-arbitrage-lease-calculator/usage.mjs
 ventures/str-cleaning-fee-pricing-calculator/usage.mjs
 ventures/str-host-payout-calculator/usage.mjs
@@ -1159,6 +1188,7 @@ ventures/subscription-audit-from-statement/usage.mjs
 ventures/subscription-price-impact/usage.mjs
 ventures/subscription-proration-calculator/usage.mjs
 ventures/substack-subscriber-export-analyzer/usage.mjs
+ventures/subtitle-resync/usage.mjs
 ventures/sudoers-check/usage.mjs
 ventures/sump-pump-bid-calculator/usage.mjs
 ventures/sunroom-bid-calculator/usage.mjs
@@ -1366,6 +1396,7 @@ ventures/wholesale-real-estate-offer-calculator/usage.mjs
 ventures/wholesale-vs-retail-pricing-calculator/usage.mjs
 ventures/wildlife-exclusion-bid-calculator/usage.mjs
 ventures/window-cleaning-bid-calculator/usage.mjs
+ventures/window-design-pressure-calculator/usage.mjs
 ventures/window-replacement-bid-calculator/usage.mjs
 ventures/window-tinting-bid-calculator/usage.mjs
 ventures/winery-excise-tax-calculator/usage.mjs

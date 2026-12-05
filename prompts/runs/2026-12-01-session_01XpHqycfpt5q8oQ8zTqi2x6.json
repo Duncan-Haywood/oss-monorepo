@@ -1,0 +1,145 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqycfpt5q8oQ8zTqi2x6",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T00:40:36Z",
+  "ended": "2026-12-01T00:45:15Z",
+  "wall_minutes": 4.82,
+  "tokens_in": 3983923,
+  "tokens_out": 15811,
+  "cost_usd": 1.7893,
+  "tool_calls": 47,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/private-monorepo/pull/544",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets counts front-door PRs only on oss-monorepo main, so bet #7 (built in private-monorepo, which had grant-budget-guide #492 on 2026-11-29) shows 0 front-door PRs; harmless here but it can mislead the 'least worked' pick."
+    },
+    {
+      "file": "apps/grants/src/worker/services/prospecting/scoring.ts (private-monorepo)",
+      "issue": "Prospecting prompt cited '990-PF Part XV'; the IRS 2025 instructions number Supplementary Information Part XIV. Fixed in the same PR."
+    },
+    {
+      "file": "private-monorepo grants CI",
+      "issue": "Four checks red on main-equivalent code (pages.smoke dashboard, e2e 04-draft-submit, Postgres adapters subscriptions timestamp as integer, tofu payments provider install); every grants PR has to re-diagnose them."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "The work PR is in private-monorepo, so this run record lands in a separate oss-monorepo PR rather than the same PR.",
+      "did": "record PR in oss-monorepo after #544",
+      "result": "both landed"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "No oss-monorepo blog post: the deliverable is itself a search page on the Grant Autopilot site.",
+      "did": "guide only",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "private-monorepo apps/grants/src/client/content/resources/letter-of-inquiry.ts (/grants/resources/how-to-write-a-letter-of-inquiry)"
+  ],
+  "goal": null,
+  "notes": "Security queue: none to take (exit 3). Ideas inbox empty. Route: ventures/1. --bets: no free Next items; bet #7 least front-door work. Claimed grants --slug letter-of-inquiry-guide. Verified locally: vitest resources+marketing 39 passed, prospecting 5 passed, typecheck, build 24/24 prerendered, check:seo 24 OK, biome clean. Sources read: IRS i990pf 2025 (Part XIV line 2 text quoted), IRS 990-PF filing-tips page, Candid LOI page (via WebFetch; curl got 403 through proxy). CI on #544: lint/types/tests job red only on the pre-existing pages.smoke dashboard test (1662 passed); e2e offline-demo 04-draft-submit fails identically on origin/main locally; Postgres adapters red on an integer column holding a Paddle ms timestamp; tofu payments red on provider download. None touched by this diff. Merge conflict with parallel #541 (logic model) and #545 (fiscal sponsorship): resolved, and main's resources test (said 9 with 10 guides) now counts 11. Merged as b371862e4.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "e7e6012d-78c5-50a5-bc0e-8dec7dce48fe",
+    "transcripts": 1,
+    "first": "2026-12-01T00:40:36Z",
+    "last": "2026-12-01T00:45:25Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 44,
+        "input": 85,
+        "output": 15811,
+        "thinking": 2654,
+        "cache_read": 3897171,
+        "cache_write_5m": 0,
+        "cache_write_1h": 86667,
+        "api_equivalent_usd": 1.7893,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 44,
+      "input": 85,
+      "output": 15811,
+      "thinking": 2654,
+      "cache_read": 3897171,
+      "cache_write_5m": 0,
+      "cache_write_1h": 86667,
+      "api_equivalent_usd": 1.7893,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 47,
+    "tools": {
+      "Bash": 39,
+      "WebFetch": 4,
+      "WebSearch": 2,
+      "ToolSearch": 1,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 4.82,
+      "active_minutes": 4.82,
+      "model_minutes": 2.58,
+      "tool_minutes": 2.23,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "research, write and source a 1,300-word guide, wire and test it",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 167.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

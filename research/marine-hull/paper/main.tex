@@ -1,7 +1,13 @@
-% Milestone 7s (2026-11-18), Fig. 2 added in 7t: the hull-ranking paper in IEEE conference format, for OCEANS (IEEE/MTS).
+% Milestone 7zzf (2026-11-24): Journee's tabulated Wigley III heave, wave loads and heave coefficients, one sentence in III-B; conclusion and threats updated.
+% Milestone 7zze (2026-11-24, paper step): section III-B's 1,611-word candidates paragraph split into five run-in paragraphs; the L/B 10 reading corrected (both formula families share the shortfall).
+% Milestone 7zr (2026-11-21): GB speed terms one at a time, one sentence in III-B.
+% Milestone 7zq (2026-11-21): the L/B 10 checks of 7zk to 7zp set out as Table III, abstract and conclusion carry the wave result.
+% Milestone 7s (2026-11-18), Fig. 2 added in 7t, Fig. 1 (method) and first compile in 7zb (2026-11-19): the hull-ranking paper in IEEE conference format, for OCEANS (IEEE/MTS).
 % Draft, not submitted. Every number is copied from ../experiments/results_*.txt (named in the
 % text) via DRAFT.md; check_numbers.py checks each one against its file. Nothing new was run.
 % Build: python3 make_figures.py && pdflatex main && bibtex main && pdflatex main && pdflatex main
+% Needs texlive-latex-recommended, texlive-fonts-recommended and texlive-publishers (IEEEtran); first
+% compiled in 7zb and again in 7zc (references checked against Crossref), 5 pages, no errors, warnings or overfull boxes. main.pdf is gitignored: build it.
 \documentclass[conference]{IEEEtran}
 \usepackage{amsmath,booktabs,tikz,url}
 \usepackage[hidelinks]{hyperref}
@@ -25,7 +31,7 @@ loads it wins every case. The absolute range is not robust: hull-form constants 
 best range by 20.6\%, and with deck solar the 5\,m craft makes about 133 to 69\,km/day from the
 Equator to the Gulf of Alaska, each within about $\pm$10\%, with the site order unchanged in 500
 of 500 draws. One published Wigley tank point says our swept form-factor box is conservative for
-slender hulls. The ranking is the robust result; a buyer should measure hotel load before hull drag.
+slender hulls. In measured head seas, with damping fitted to tank motions and held out from the tank's added resistance, waves cost the 30\,W monohull 3.4\% to 4.2\% of range, but the strip model reaches only 0.62 to 0.85 of the measured peaks on two $L/B$ 10 Wigley hulls under every change we tried. The ranking is the robust result; a buyer should measure hotel load before hull drag.
 \end{abstract}
 
 \section{Introduction}
@@ -58,11 +64,30 @@ is a same-mass, same-battery propeller body.
 maximised over speed. At the best speed of a $v^3$ drag law the propulsive share of total power
 is one third; the computed share is 0.33 to 0.37 over the hull box
 (\texttt{results\_h1\_h5.txt}), so the best-range speed is set by the hotel load.
+Fig.~\ref{fig:energy} draws this model for the central monohull of Fig.~\ref{fig:rangespeed}
+(\texttt{results\_energy\_split.txt}). The hotel term falls as $1/v$; the friction term grows with
+log-log slope 1.81 between 0.5 and 2\,m/s, so the total has its minimum, 12.14\,Wh/km (823.7\,km), at
+1.00\,m/s, where the propulsive share is 0.314 and the wave term is 6.6\% of the hull resistance.
+Without the wave term the minimum is 11.80\,Wh/km at 1.10\,m/s with share 0.358, close to the friction-only
+value above; the wave term, rising past 1\,m/s, pulls the best speed down by 0.1\,m/s. At 0.5\,m/s the hotel term is 16.22 times
+the hull terms; by 2\,m/s (Froude number 0.32) the wave term is 31.1\% of the hull resistance and the
+hotel term only 0.23 of it.
+
+\begin{figure}[t]
+\centering
+\resizebox{\columnwidth}{!}{\input{fig_energy_split.tex}}
+\caption{The energy model: electrical energy per kilometre of the central 4\,m Wigley monohull
+(200\,kg, 10\,kWh, 30\,W hotel, $k=0.25$) split into ITTC 1957 friction, form factor and Michell wave
+terms (stacked bands, divided by the 0.47 drive efficiency) and the hotel term $P_h/v$ (dashed). Range
+is battery energy over the total, so its minimum is the best-range speed of Fig.~\ref{fig:rangespeed}a
+(\texttt{results\_energy\_split.txt}; drawn by \texttt{make\_figures.py}).}
+\label{fig:energy}
+\end{figure}
 \emph{Deck solar} adds a daily mean harvest from NASA POWER insolation at five sites, with module
 efficiency, temperature, soiling and electrical derates drawn jointly from their ranges.
 
 \section{Results}
-\subsection{Ranking against the monohull}
+\subsection{Ranking against the monohull}\label{sec:rank}
 Table~\ref{tab:rank} compares each rung with the 4\,m Wigley monohull at its own best speed.
 The monohull's best range is 560 to 1{,}188\,km (median 836\,km) at a median 1.05\,m/s in the
 first sweep.
@@ -71,11 +96,13 @@ first sweep.
 \caption{Rungs against the 4\,m Wigley monohull (200\,kg, 25\% battery, 30\,W hotel unless stated).}
 \label{tab:rank}
 \centering\footnotesize
+\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lrl@{}}
 \toprule
 Rung & Cases & Wins over the monohull \\
 \midrule
-Catamaran (Michell + Havelock) & 6{,}561 & 216 (3.3\%); 0 of 2{,}187 equal length \\
+Catamaran (Michell + Havelock) & 6{,}561 & 216 (3.3\%) \\
+\quad of which equal length & 2{,}187 & 0 \\
 Catamaran, tank-bound $k$ & 6{,}561 & 0 (ratio 0.74 to 0.97) \\
 SWATH & 4{,}374 & 0 (ratio 0.552 to 0.826) \\
 Planing (Savitsky) & 48 & 0 (ratio 0.055 to 0.138) \\
@@ -140,7 +167,8 @@ not validated (Section~\ref{sec:tank}); so the table's ranking is a statement ab
 payloads, and the fast-rung crossover is indicative only. The planing figure is also a grid
 artefact: its peak sits at the 20\,m/s grid ceiling from 215\,W up, and a 40\,m/s grid moves its
 break-even to 798\,W at speeds where air and spray drag, omitted from these runs, are no longer small.
-Adding still-air drag $\tfrac12\rho_a C_DA\,u^2$ ($\rho_a=1.225$\,kg/m$^3$~\cite{iso2533}) to every rung, with
+
+\emph{Air drag and wind.} Adding still-air drag $\tfrac12\rho_a C_DA\,u^2$ ($\rho_a=1.225$\,kg/m$^3$~\cite{iso2533}) to every rung, with
 $C_DA$ swept from 0 to 0.4\,m$^2$ since no measured drag area exists for these craft (bluff to faired bodies, $C_D$ about 1.2 to 0.3~\cite{hoerner1965})
 (\texttt{results\_air\_drag.txt}), leaves the monohull first up to 200\,W at every $C_DA$, in the
 central case and in all 972 hydrofoil cases. It moves the central hydrofoil's break-even from 659\,W
@@ -155,7 +183,9 @@ mean 5.68\,m/s~\cite{ndbc2024}; \texttt{results\_wind\_air\_drag.txt}) costs the
 hydrofoil's break-even up, not down: 706\,W and 841\,W (box median 1{,}086\,W, minimum 420\,W), because at
 the crossover the monohull already runs at 2.3\,m/s and the foil's whole hull is in air. The
 200\,W scope holds in every case, with winds scaled by 0.86 or 1.5 (874\,W at 0.4\,m$^2$), and
-per buoy-month the break-even spans only 701 to 711\,W at 0.1\,m$^2$. Waves cost the slow hull more
+per buoy-month the break-even spans only 701 to 711\,W at 0.1\,m$^2$.
+
+\emph{Head-sea waves.} Waves cost the slow hull more
 than wind. The ITTC STAWAVE-2 transfer function~\cite{ittc2021trials}, integrated over the ITTC 1978
 spectrum of each of 14{,}758 hourly NDBC sea states (20 buoy-months, 2024, mean $H_s$ 1.44\,m~\cite{ndbc2024};
 \texttt{results\_wave\_added\_resistance.txt}), costs the monohull 2.52\% of its 30\,W range when, as the
@@ -167,7 +197,7 @@ moves only from 659\,W to 651\,W (627\,W for all head seas; 698\,W with the meas
 at the crossover the monohull runs at 2.3\,m/s where its calm-water resistance dwarfs the wave term. The
 larger effect is on whether the foil can fly: only 2.4\% of the hours have $H_s$ at or below its 0.3\,m
 strut draft, 11.9\% at or below 0.5\,m and 37.0\% at or below 1\,m, and at the four Pacific buoys
-under 23\% of hours at or below 1\,m in either month. Because the hulls lie outside STAWAVE-2's range, we recomputed the motion term from the hull's own sections: Frank close-fit heave coefficients~\cite{frank1967oscillation} (irregular frequencies~\cite{john1950floating} interpolated over 1.3\% of the table), ordinary strip theory for heave and pitch, and the Gerritsma--Beukelman radiated-energy added resistance~\cite{gerritsma1972added} (\texttt{results\_strip\_added\_resistance.txt}). STAWAVE-2 is not conservative here: in the measured seas strip theory gives 2.13 times its motion term at 1\,m/s, and the 30\,W loss becomes 4.31\% in the bow sector (15.06\% all head-on). Strip theory also exceeds STAWAVE-2 on an in-range Wigley ($L/B$ 7, $B/T$ 2.5) by 2.61 times at the Fr 0.20 peak, so part of the gap is the methods' own and needs tank data to settle. The strip-theory excess comes from a heave/pitch resonance damped only by radiation (12.9\% of critical in heave): an equivalent viscous damping of 10\% of critical cuts the 1\,m/s ratio to 1.20 and 20\% removes it, and the damping that matches strip theory to STAWAVE-2 on the in-range Wigley (9.1\%) gives a 2.90\% loss on our hull (\texttt{results\_strip\_viscous.txt}). Under either method the monohull leads to 200\,W and none of the 972 foil cases overtakes at or below it; the central crossover is 641\,W with the strip-theory term. Spray drag remains unmodelled.
+under 23\% of hours at or below 1\,m in either month. Because the hulls lie outside STAWAVE-2's range, Section~\ref{sec:waves} replaces it with methods checked against tank data. They put the 30\,W wave loss at 3.4\% to 4.2\%, not 2.52\%, and under every one of them the monohull still leads to 200\,W. Spray drag remains unmodelled.
 
 \begin{figure}[t]
 \centering
@@ -177,6 +207,86 @@ under 23\% of hours at or below 1\,m in either month. Because the hulls lie outs
 Froude number 0.3 to the right (\texttt{results\_hotel\_ranking.txt}; drawn by \texttt{make\_figures.py}).}
 \label{fig:hotelrank}
 \end{figure}
+
+\subsection{Wave added resistance against tank data}\label{sec:waves}
+\emph{The hull's own motion term.} We recomputed the motion term from the hull's sections: Frank close-fit heave coefficients~\cite{frank1967oscillation} (irregular frequencies~\cite{john1950floating} interpolated over 1.3\% of the table), ordinary strip theory for heave and pitch, and the Gerritsma--Beukelman radiated-energy added resistance~\cite{gerritsma1972added} (\texttt{results\_strip\_added\_resistance.txt}). STAWAVE-2 is not conservative here: in the measured seas strip theory gives 2.13 times its motion term at 1\,m/s, and the 30\,W loss becomes 4.31\% in the bow sector (15.06\% all head-on). Strip theory also exceeds STAWAVE-2 on an in-range Wigley ($L/B$ 7, $B/T$ 2.5) by 2.61 times at the Fr 0.20 peak, so part of the gap is the methods' own. The excess comes from a heave/pitch resonance damped only by radiation (12.9\% of critical in heave): an equivalent viscous damping of 10\% of critical cuts the 1\,m/s ratio to 1.20 and 20\% removes it (\texttt{results\_strip\_viscous.txt}). Which damping is right is a question for tank data.
+
+\emph{The tank hull.} On a slender modified Wigley inside STAWAVE-2's range ($L/B$ 6.67, $B/T$ 2.4, Fn 0.2), Kashiwagi~\cite{kashiwagi2022enhanced} publishes measured heave and pitch (one series) and four measured added-resistance series, which we read from the vector figures. Strip theory peaks at 11.4 in $\sigma = R_{aw}/(\rho g \zeta_a^2 B^2/L)$ against measured peaks of 9.2 to 13.2, while STAWAVE-2 peaks at 5.4. STAWAVE-2's area over $\lambda/L$ 0.3 to 2.0 still comes out close (0.94 of the measured mean), but only because its reflection term is 2.5 times the measurement in short waves (\texttt{results\_wigley\_seakeeping\_tank.txt}). Against the four computed curves of the same paper, our strip code is within 5\% of its strip method in heave and 2\% at the added-resistance peak; its heave rms error over $\lambda/L$ 0.8 to 2.0 (0.166) lies inside the published methods' 0.145 to 0.375, while the forward-speed-corrected methods fit the added resistance better (rms 0.95 to 1.06 against our 1.55). The 26\% heave overshoot at resonance, which the published methods share, is carried by the speed-induced added-mass coupling $A_{35}$; with the measured added-mass coupling coefficients in its place it becomes a 10\% undershoot (\texttt{results\_kashiwagi\_baselines.txt}).
+
+\emph{Fitting the damping, then holding data out.} Table~\ref{tab:waves} sets out the estimates in the order they were made. Fitted to the measured added-resistance area, the damping is 2.5\% of critical (0 to 6.8\% across the four series) and the loss 3.69\% (3.09\% to 4.31\%); dropping the added-mass coupling as well gives 1.8\% and 3.75\%, but then heave is overdamped ($-19.1$\% at resonance; \texttt{results\_a0\_coupling\_transfer.txt}). Both rows are fitted to the quantity they predict. Fitted to the measured heave and pitch alone, the damping is 3.75\% of critical in heave and none in pitch (heave rms 0.127, under every published curve; pitch 0.138), and strip theory plus STAWAVE-2's reflection term is then 1.134 times the held-out added-resistance area (\texttt{results\_motion\_damping\_holdout.txt}). With the motions right, the excess belongs to the added-resistance formula. It is the reflection term: STAWAVE-2's scales with the beam and sees the bow only through $C_B$, so it treats a fine Wigley bow as nearly blunt. The short-wave asymptotic formula of Faltinsen et al.~\cite{faltinsen1980prediction} integrates over the illuminated waterline instead; with nothing fitted to the added resistance it gives 0.929 of the held-out area (0.915 to 0.949 over draft- and speed-factor variants) and 0.58 of the measurement in short waves, where STAWAVE-2's term gave 2.08 (\texttt{results\_faltinsen\_reflection.txt}).
+
+\begin{table}[t]
+\centering
+\caption{Head-sea wave estimates, 4\,m monohull, 30\,W, measured NDBC seas: tank-hull added-resistance area over $\lambda/L$ 0.3 to 2.0 as a fraction of the measured mean, and the 30\,W range loss with waves within $\pm45^\circ$ of the bow. $^{\dagger}$ marks rows whose damping was fitted to that same area.}
+\label{tab:waves}
+\small
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Motions (damping, \% crit.) & Reflection & Tank area & Loss \\
+\midrule
+STAWAVE-2 & STAWAVE-2 & 0.94 & 2.52\% \\
+Strip, radiation only & STAWAVE-2 & 1.19 & 4.31\% \\
+Strip, 2.5 & STAWAVE-2 & 1.00$^{\dagger}$ & 3.69\% \\
+Strip, $A_{35}{=}A_{53}{=}0$, 1.8 & STAWAVE-2 & 1.00$^{\dagger}$ & 3.75\% \\
+Strip, heave 3.75, pitch 0 & STAWAVE-2 & 1.134 & 4.18\% \\
+Strip, heave 3.75, pitch 0 & Faltinsen & 0.929 & 3.39\% \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\footnotesize The last two rows take their damping from the measured motions only, so their tank areas are held out.}
+\end{table}
+
+\emph{The bracket and what each end assumes.} The last two rows of Table~\ref{tab:waves} share the motions and differ only in the reflection term, and their tank areas lie on either side of the measurement (0.929 and 1.134), so we report the monohull's 30\,W loss as 3.4\% to 4.2\% (12.3\% to 14.8\% all head-on), inside the 2.5\% to 4.3\% spanned by every method tried. The upper end assumes STAWAVE-2's beam-scaled reflection term, with which strip theory gives 2.08 times the tank hull's measured short-wave resistance. The lower end assumes the asymptotic waterline formula, which undershoots it (0.58), a known weakness on fine bows that semi-empirical successors correct; we have not applied one, because none was opened at source. The two ends differ by less than they appear to: on our $L/B$ 10 waterline (a waterline integral 0.0195 of the beam, against 0.0517 on the tank hull) the reflection term is 0.03\,N under Faltinsen's formula and 0.73\,N under STAWAVE-2's at 1\,m/s, against a motion term of 2.84\,N, so the bracket is almost entirely the reflection term and the motion term is common to both. Three things the bracket does not cover: the tank hull is $L/B$ 6.67 and ours 10, one Froude number was tested, and spray and slamming are absent.
+
+\emph{What the $L/B$ 10 shortfall is not.} A first check on the first two, second-hand and peak-only, is Journ\'ee's $L/B$ 10 Wigley I and III \cite{journee1992wigley}, whose measured added-resistance peaks we have only as quoted by an independent strip-theory code's documentation. At Fn 0.2 the model with the motion-fitted damping gives 0.700 and 0.783 of the measured peaks, rising to 0.996 and 1.257 at Fn 0.3, and the heave RAO of Wigley I at Fn 0.3 and $\lambda/L$ 1.25 is 31.6\% low, so the damping fitted on the $L/B$ 6.67 hull does not carry to $L/B$ 10. Scaled by the Fn 0.2 peak ratios (a post-hoc sensitivity, not a fit), the 30\,W loss would be 4.29\% to 4.77\%, above the bracket; we do not adopt that until the report's own tables can be read (\texttt{results\_journee\_lb10.txt}). Table~\ref{tab:lb10} lists the model changes we then made, one at a time, to find the missing 22\% to 30\%. None closes it: across its eight rows the Fn 0.2 ratios run from 0.615 to 0.849, and removing the viscous damping altogether reaches only 0.753 and 0.807, so damping alone cannot account for it.
+
+\begin{table}[t]
+\centering
+\caption{Fn 0.2 added-resistance peak over Journ\'ee's measured peak on the $L/B$ 10 Wigley I and III, tank-hull mean heave error at $\lambda/L$ 1.0 to 1.3 (Kashiwagi, $L/B$ 6.67), and the monohull's 30\,W bow-sector loss, for each change to the strip model (heave damping 3.75\% of critical, pitch 0, Faltinsen reflection) unless stated. -- marks a quantity not computed for that row.}
+\label{tab:lb10}
+\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Change to the model & I & III & Tank heave & Loss \\
+\midrule
+None (strip theory) & 0.700 & 0.783 & +3.1\% & 3.39\% \\
+No viscous damping & 0.753 & 0.807 & -- & -- \\
+3D panel, uniform stream & 0.821 & 0.849 & +36.0\% & 3.80\% \\
+3D panel, double body & 0.615 & 0.662 & $-10.0$\% & 3.43\% \\
+Mod.\ EUT coupling, T1 & 0.650 & 0.721 & +4.9\% & -- \\
+Mod.\ EUT coupling, T2 & 0.714 & 0.791 & +4.9\% & 3.54\% \\
+Measured coupling & 0.624 & 0.745 & -- & -- \\
+$A_{35}{=}A_{53}{=}0$ & 0.681 & 0.791 & -- & 3.39\% \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+{\footnotesize Panel rows: Capytaine~\cite{ancellin2019capytaine} with the zero-speed Green function at the encounter frequency, Gerritsma--Beukelman on strip sections. T1 imposes the tank hull's nondimensional coupling, T2 only its difference from strip theory; the T2 loss scales that difference by Fn/0.2.}
+\end{table}
+
+The rows test the three candidates the first check left: the motions at forward speed, the heave--pitch coupling and the added-resistance formula.
+
+\emph{Motions at forward speed.} Replacing the strip motions by three-dimensional panel motions at forward speed, with Capytaine's encounter-frequency approximation and a uniform stream, overshoots the tank heave by 36.0\% and its added-resistance area (1.222 of the measurement); taking the steady flow as the double-body flow instead (Ogilvie--Tuck $m$-terms) swings the tank heave to $-10.0$\%. The two bracket the tank rather than converge on it, which implicates their shared zero-speed Green function rather than the basis flow (\texttt{results\_panel\_speed.txt}, \texttt{results\_panel\_doublebody.txt}). Kashiwagi's modified-EUT coupling, the only model here that matches all four measured coefficients, or the measured coupling itself, carried to Journ\'ee's hulls by either transfer rule leaves the ratios at 0.624 to 0.791 against strip theory's 0.700 and 0.783 (\texttt{results\_eut\_coupling\_lb10.txt}). The strip heave itself is not what is missing on Wigley III: against sixteen of Journ\'ee's tabulated values for that hull (as carried in the test suite of the independent strip code that quotes the peaks), the strip heave RAO in head waves is within 3.0\% of the measured at Fn 0.2 ($\lambda/L$ 1.25 to 2.0) and within 7.9\% at Fn 0.3 (1.179 against 1.28 at $\lambda/L$ 1.25, nearest resonance), the restrained heave force and pitch moment at Fn 0.3 are within 5.4\% and 11.0\%, and the forced-heave added mass and damping within 10.9\% and 13.9\%, all unchanged to 0.5\% on the finer grid (\texttt{results\_journee\_tables.txt}). Pitch at speed, for which no tabulated value was available, is the motion left untested at $L/B$ 10, and it is the lever: the strip pitch damping at $\omega_e\sqrt{L/g}=2.2$ is 1.218 to 1.365 of the one measured value the same source quotes at Fn 0.2 to 0.4, and scaling it to that value at Fn 0.2 lifts the Fn 0.2 peak ratio from 0.783 to 1.104 (GB+F) and from 0.811 to 1.005 (NF-PG) while the three heave points move by under 2\%, but the same scaling at Fn 0.3 and 0.4 pushes those peaks to 1.760 and 1.542 of the measured; one pitch-damping factor cannot fit all three speeds, so the $L/B$ 10 residual is not pitch damping alone (\texttt{results\_pitch\_sensitivity.txt}, a sensitivity). Wherever Table~\ref{tab:lb10} computes it, the monohull's loss stays at 3.39\% to 3.80\%, inside the bracket.
+
+\emph{The formula at zero speed.} Maruo's far-field formula \cite{maruo1960drift} on the Kochin functions of Capytaine panel solutions (far-field energy identity within 1.4\%, a fixed cylinder within 1.3\% of the exact drift force) puts the Gerritsma--Beukelman value at 2.30 (tank hull) and 2.80 (monohull) times the three-dimensional one over $\lambda/L$ 0.5 to 2.0, while three-dimensional motions move it by only 0.9\% to 5.5\% (\texttt{results\_maruo\_check.txt}). Pinkster's near-field pressure integration \cite{pinkster1980low} on the same panel solutions gives 1.0054 and 1.0049 times Maruo's area with the hull free, so the zero-speed reference rests on two independent three-dimensional formulas (\texttt{results\_panel\_nearfield.txt}). The formula's agreement with the tank at Fn 0.2 thus does not extend to zero speed, and its speed dependence between Fn 0 and 0.2 (the monohull runs at 0.16) is the least tested part of the model. Taken apart term by term it shows no slip: its one forward-speed term that changes the value, $-U\,\mathrm{d}a_{33}/\mathrm{d}x$ in the damping, lifts the Fn 0.2 peaks by 22\% and 19\%, dropping it moves every check away from the tank (Journ\'ee ratios 0.572 and 0.655), and the consistent form fits Journ\'ee's five clean peaks at Fn 0.2 to 0.4 best of six variants (rms of the log ratio 0.219; \texttt{results\_gb\_speed\_terms.txt}).
+
+\emph{A second formula.} The near-field pressure integration of Boese \cite{boese1970einfache}, in the three-term form of the PDSTRIP manual \cite{soeding2009pdstrip}, on the same Frank sections and motions, at first moved the answer more than everything above combined: Fn 0.2 peaks at 1.178 and 1.328 of Journ\'ee's, the tank-hull area at 1.522 of the measured (\texttt{results\_nearfield\_pdstrip.txt}) and the monohull's loss at 8.69\%, most of it at $\lambda/L$ above 8, where 90.7\% of the measured climate's wave energy lies for a 4\,m hull (\texttt{results\_nearfield\_monohull.txt}). Two inconsistencies in that form account for the excess. Its pressure-force-times-rotation term does not vanish as the hull follows long waves, because the strip motions' viscous heave damping acts on the absolute heave velocity and pitch tilts it into a mean longitudinal force (within 1.4\% of $\frac12\omega_e B_v k|z|^2$ at $\lambda/L$ 8); rotating the total force $M\ddot z$ instead, as in Pinkster's form, removes it. And Pinkster's displacement-times-pressure-gradient term, absent from the PDSTRIP list, lowers every Journ\'ee peak by a third. With both, the convected near field agrees with Gerritsma--Beukelman on the tank-hull area (0.934 against 0.929), on Journ\'ee's five clean peaks (rms of the log ratio 0.229 against 0.219) and on the monohull's loss (3.04\% against 3.39\%; \texttt{results\_nearfield\_longwave.txt}). The bracket therefore stands on two formula families, and the $L/B$ 10 shortfall is common to both: on the same motions the near field reaches 0.714 and 0.811 of Journ\'ee's Fn 0.2 peaks where Gerritsma--Beukelman reaches 0.700 and 0.783 (\texttt{results\_journee\_grid.txt}). It is not one formula's speed treatment. What is left is the forward-speed motions at $L/B$ 10, whose only three-dimensional test here does not fit the tank, and the second-hand peak values.
+
+\emph{Grid and damping checks.} Over all six of Journ\'ee's peaks (both hulls, Fn 0.2 to 0.4) and three grids up to 32 panels per half section and 60 stations, every peak of both families rises with the grid, by up to 3.95\% on Wigley I and under 1.3\% on Wigley III, their ratio moves by under 1\%, and the five-peak rms of the log ratio goes from 0.219 to 0.212 (Gerritsma--Beukelman) and 0.229 to 0.226 (near field) (\texttt{results\_journee\_grid.txt}); on 24 panels and 40 stations the monohull's loss is 3.41\% and 3.06\%, each within 0.03 points of the working grid (\texttt{results\_nearfield\_convergence\_b24.txt}). Moving the motions' viscous force onto the relative vertical velocity, which vanishes as the hull follows a long wave, needs heave damping of 8.75\% of critical rather than 3.75\% to fit the tank motions, fits them about as well (sum of squared errors 0.515 against 0.496), and changes no number above by more than a few hundredths (the monohull's loss 3.42\% and 3.29\%; \texttt{results\_relative\_damping.txt}).
+
+\emph{Why the strip near field agrees.} A fully three-dimensional near field on the panel solutions has no long-wave tail (under 0.07\% of its peak at $\lambda/L$ 4 to 8), while the strip one keeps a small negative tail in its velocity-squared term (\texttt{results\_panel\_nearfield.txt}). Split by pair, that term's error is its incident--disturbance cross term, $+0.52$ to $+0.56$ at $\lambda/L$ 1 against the three-dimensional $-0.02$ (in $\rho g\zeta_a^2B^2/L$), mostly in the surge component; dropping the cross term leaves 0.14 to 0.32 of the three-dimensional area, so the strip near field's agreement in the band is a cancellation of two wrong terms (\texttt{results\_velocity\_split.txt}). Table~\ref{tab:sectional} restores, one at a time, the terms slender-body ordering drops from each section's body condition. The incident surge velocity on the hull's longitudinal normal raises the restrained band area from 0.406 (tank hull) and 0.332 (monohull) to 0.895 and 0.732 of the three-dimensional one, but with the hull free it makes the near field worse (1.262 and 1.115), and still does with the motions driven by the same flow's exciting force (1.362 and 1.092); the disturbance's own longitudinal derivative moves the restrained flow away again (0.741 and 0.660) and on the tank hull does not settle in long waves (\texttt{results\_sectional\_diffraction.txt}, \texttt{results\_consistent\_excitation.txt}, \texttt{results\_dx\_fixed\_point.txt}). Each row that improves one column worsens another, so the sectional route to the three-dimensional near field is exhausted at this order, and the comparison at speed keeps today's strip near field, whose band total is right by cancellation. With the strip-theory wave term the monohull still leads to 200\,W, and none of the 972 foil cases overtakes at or below it; the central crossover is 641\,W (\texttt{results\_strip\_added\_resistance.txt}).
+
+\begin{table*}[t]
+\centering
+\caption{The strip near field's sectional diffraction flow against the three-dimensional panel near field (Capytaine, 80$\times$16 panels per half), zero speed, head waves, each row adding one term of the 3D body condition to each section's. Area: near-field added resistance integrated over $\lambda/L$ 0.5 to 2.0 (trapezoid) over the 3D's. WL$_1$, ID$_1$: the waterline term and the velocity term's incident--disturbance cross term at $\lambda/L$ 1; NF$_4$, NF$_8$: the free near field at $\lambda/L$ 4 and 8; all in $\rho g\zeta_a^2B^2/L$. Free rows use the strip motions (from the relative-motion exciting force unless stated). Generated by \texttt{make\_table\_sectional.py} from the three results files named in the text, with every area recomputed from the rows and checked against the runs' printed summaries.}
+\label{tab:sectional}
+\small
+\input{tab_sectional.tex}
+
+\smallskip
+{\footnotesize -- : restrained rows need no motions, so they equal the row above. The fixed-point rows are the last of at most 12 passes; on the tank hull 10 of 14 points had not settled (change still $4\times10^{-4}$ to $10^{-1}$ at pass 12), among them both long-wave free values, and at $\lambda/L$ 8 the passes diverge. 3D values printed as 0 are under $5\times10^{-5}$.}
+\end{table*}
 
 \subsection{Glider against propeller AUV}
 At equal hotel load the AUV-over-glider energy-per-metre ratio has median 0.36 and the glider never
@@ -241,7 +351,7 @@ drawn by \texttt{make\_figures.py}).}
 \end{figure}
 
 \section{Tank data}\label{sec:tank}
-\emph{Wigley.} One published tank point, Ju (1983) at Froude number 0.267 on a 4\,m Wigley hull,
+\emph{Wigley.} One published tank point, Ju (1983) \cite{ju1983} at Froude number 0.267 on a 4\,m Wigley hull,
 quoted by Wang et al.\ \cite{wang2017}, against Michell plus ITTC 1957: with no form factor the
 model is within $-1$\% to +5\% of the measured $C_T = 4.16\times10^{-3}$ over 10 to 25\,$^\circ$C,
 and the box's central $k=0.25$ is +18\% to +25\% high, so the swept box is conservative for
@@ -262,9 +372,13 @@ with midship and waterplane coefficients swept, so the result is exploratory.
 The hull constants are validated against one Wigley point, one 1\,m model and 22 keeled yacht hulls,
 not against a resistance curve of a fuller, keel-less survey hull; that is the largest gap. Hotel-load,
 module and glider sources are vendor sheets or abstracts, several read only as search excerpts.
-Derate, soiling and temperature ranges are the authors' own, and are swept. There is no seakeeping
-or stability; sea state enters only as a resistance multiplier, and a factor of 2 costs 21\% of
-km/day while keeping the site order. The glider's range advantage is a persistence advantage: on
+Derate, soiling and temperature ranges are the authors' own, and are swept. Waves enter the ranking
+only as head-sea added resistance (Section~\ref{sec:waves}). Tank data on an in-range slender Wigley
+fix the motion term and bracket the loss at 3.4\% to 4.2\%, but the bracket rests on one hull at one Froude
+number, its width is the short-wave reflection term, which neither formula reproduces on that hull, and the only
+$L/B$ 10 data are two second-hand peak values the model undershoots by 15\% to 39\% (Table~\ref{tab:lb10}) and sixteen second-hand tabulated heave values on one of the two hulls, which it matches. In the
+solar km/day, waves enter only as a resistance multiplier (a factor of 2 costs 21\% of km/day while keeping the site
+order); there is no stability, roll or slamming analysis. The glider's range advantage is a persistence advantage: on
 one 1.5\,kWh pack it covers 7 to 70 times the AUV's range in roughly 33 to 550 times the days
 (\texttt{results\_endurance\_days.txt}), and in strong coastal currents it cannot hold its track.
 
@@ -272,9 +386,9 @@ one 1.5\,kWh pack it covers 7 to 70 times the AUV's range in roughly 33 to 550 t
 For a 200\,kg, 4 to 5\,m survey craft the ranking of body types survives every unsourced input we
 could sweep: the displacement monohull leads, and the catamaran wins only through unequal length or
 an implausibly high monohull form factor. Absolute range does not survive: hull constants spread it
-by a fifth and hotel load moves solar km/day more than any hull input. A buyer should measure the
+by a fifth and hotel load moves solar km/day more than any hull input. Head-sea waves cost the monohull 3.4\% to 4.2\% of range at 30\,W and leave it ahead to 200\,W; two added-resistance formula families agree on that loss, and both reach only 0.70 to 0.81 of the two second-hand $L/B$ 10 peaks at Fn 0.2, and the strip heave, wave loads and heave coefficients match Journ\'ee's tabulated Wigley III values to within 14\%, so the open question there is pitch at forward speed, to which the Fn 0.2 peak is far more sensitive than heave, or those data. A buyer should measure the
 payload's power draw before the hull's drag. Next: a slender survey-hull resistance curve below
-Froude number 0.3 to test the form-factor bound, and the companion results on learned solar
+Froude number 0.3 to test the form-factor bound, Journ\'ee's pitch and pitch-coefficient tables at forward speed on the $L/B$ 10 hulls, and the companion results on learned solar
 corrections and wing-sail tack control, which are written up separately in the repository.
 
 \bibliographystyle{IEEEtran}

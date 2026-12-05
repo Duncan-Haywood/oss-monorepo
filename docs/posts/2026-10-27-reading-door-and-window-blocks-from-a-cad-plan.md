@@ -3,6 +3,7 @@ title: "Reading door and window symbols from a CAD plan to size wall framing"
 date: 2026-10-27
 description: "The wall-framing takeoff now reads door and window block symbols in a DXF as openings, sized from each block's box: a 36 in door leaf, a 72 in window."
 tags: [wall-framing-takeoff, construction, dxf]
+folded_into: writing/framing-takeoff-from-a-dxf-floor-plan/
 ---
 
 # Reading door and window symbols from a CAD plan to size wall framing

@@ -22,6 +22,7 @@ export function parseCsv(text) {
 const norm = (h) => String(h).toLowerCase().replace(/\(.*?\)/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 const ALIASES = {
   id: ["id", "subscription id", "subscription"],
+  customer: ["customer id", "customer", "customer email"],
   status: ["status"],
   amount: ["amount", "plan amount", "price", "unit amount"],
   interval: ["interval", "plan interval", "billing interval"],
@@ -33,6 +34,8 @@ const ALIASES = {
   endedAt: ["ended at", "ended", "canceled at", "cancelled at", "end date", "ended utc", "canceled at utc"],
 };
 
+const STATUSES = new Set(["active", "past_due", "unpaid", "canceled", "incomplete", "incomplete_expired", "trialing", "paused"]);
+
 // Dates without a zone (Stripe exports write UTC) are read as UTC.
 const toMs = (v) => {
   const x = String(v || "").trim();
@@ -42,6 +45,19 @@ const toMs = (v) => {
   if (ymd && +ymd[3] > new Date(Date.UTC(+ymd[1], +ymd[2], 0)).getUTCDate()) return null;
   const t = Date.parse(/[zZ]$|[+-]\d\d:?\d\d$/.test(x) ? x : `${x.replace(" ", "T")}${x.includes(":") ? "Z" : "T00:00:00Z"}`);
   return Number.isFinite(t) ? t : null;
+};
+
+// A money cell in major units. Commas in groups of three are thousands
+// (1,200.50); a comma with one or two digits after it and no dot after it is a
+// decimal comma (29,99 or 1.234,56, as an EU-locale sheet writes them). Any
+// other comma is ambiguous and reads as NaN, so the row is skipped with a
+// reason: stripping every comma read 29,99 as 2,999 (red team 2026-11-20).
+const toAmount = (v) => {
+  const x = String(v).replace(/[$£€\s]/g, "");
+  if (!x.includes(",")) return x === "" ? NaN : Number(x);
+  if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(x)) return Number(x.replace(/,/g, ""));
+  if (/^-?(\d+|\d{1,3}(\.\d{3})+),\d{1,2}$/.test(x)) return Number(x.replace(/\./g, "").replace(",", "."));
+  return NaN;
 };
 
 // Returns {subs, skipped:[{line, why}], missing:[...], currency}. Like the
@@ -58,7 +74,7 @@ export function subsFromCsv(text) {
   const subs = [], skipped = [], byId = new Map(), lineOf = new Map();
   rows.slice(1).forEach((r, i) => {
     const get = (k) => (col[k] >= 0 ? (r[col[k]] ?? "").trim() : "");
-    const amount = Number(get("amount").replace(/[$,£€\s]/g, ""));
+    const amount = toAmount(get("amount"));
     const created = toMs(get("created"));
     const interval = get("interval").toLowerCase();
     if (get("amount") === "") return skipped.push({ line: i + 2, why: "amount is empty" });
@@ -66,8 +82,12 @@ export function subsFromCsv(text) {
     if (created === null) return skipped.push({ line: i + 2, why: "created is not a date" });
     const quantity = get("quantity") === "" ? 1 : Number(get("quantity"));
     if (!Number.isFinite(quantity) || quantity < 0) return skipped.push({ line: i + 2, why: "quantity is not a number" });
+    // "3 months" or 0 fell back to 1, so a quarterly price read as monthly,
+    // three times its MRR (red team 2026-11-20).
+    const intervalCount = get("intervalCount") === "" ? 1 : Number(get("intervalCount"));
+    if (!Number.isInteger(intervalCount) || intervalCount < 1) return skipped.push({ line: i + 2, why: "interval count is not a whole number" });
     const currency = (get("currency") || "usd").toLowerCase();
-    const mrr = monthlyAmount(Math.round(amount * 10 ** minorExponent(currency)), interval, Number(get("intervalCount")) || 1, quantity);
+    const mrr = monthlyAmount(Math.round(amount * 10 ** minorExponent(currency)), interval, intervalCount, quantity);
     if (!Object.hasOwn(PER_MONTH, interval) && amount > 0) return skipped.push({ line: i + 2, why: `unknown interval "${interval}"` });
     // A filled-in date that does not parse must not read as "never ended" or
     // "no trial", and a canceled row with no end date cannot be placed in the
@@ -75,9 +95,15 @@ export function subsFromCsv(text) {
     const endedAt = toMs(get("endedAt"));
     if (get("endedAt") && endedAt === null) return skipped.push({ line: i + 2, why: "ended at is not a date" });
     if (get("trialEnd") && toMs(get("trialEnd")) === null) return skipped.push({ line: i + 2, why: "trial end is not a date" });
-    const status = (get("status") || (endedAt ? "canceled" : "active")).toLowerCase();
+    // Stripe's statuses, read the way a hand-made sheet or another billing
+    // tool writes them ("Cancelled", "Past due"). Any other word is skipped
+    // with a reason: it matched no rule downstream, so the row vanished from
+    // every month, its churn uncounted (red team 2026-11-19, second pass).
+    const rawStatus = get("status").toLowerCase().replace(/[\s-]+/g, "_");
+    const status = rawStatus ? (rawStatus === "cancelled" ? "canceled" : rawStatus) : endedAt ? "canceled" : "active";
+    if (!STATUSES.has(status)) return skipped.push({ line: i + 2, why: `unknown status "${get("status")}"` });
     if (status === "canceled" && endedAt === null) return skipped.push({ line: i + 2, why: "canceled with no end date" });
-    const sub = { id: get("id") || `row${i + 2}`, mrr, status, created, endedAt: status === "canceled" ? endedAt : null, trialEnd: toMs(get("trialEnd")), currency };
+    const sub = { id: get("id") || `row${i + 2}`, customer: get("customer") || null, mrr, status, created, endedAt: status === "canceled" ? endedAt : null, trialEnd: toMs(get("trialEnd")), currency };
     // A repeated id is another price line of the same subscription (an export
     // or a hand-made sheet with one row per item): add its MRR to the first
     // row's. Keyed maps downstream kept only the last line, so the headline
@@ -85,7 +111,7 @@ export function subsFromCsv(text) {
     // A repeat that disagrees on dates, status or currency cannot be merged.
     const first = byId.get(sub.id);
     if (first) {
-      if (["status", "created", "endedAt", "trialEnd", "currency"].some((k) => first[k] !== sub[k])) return skipped.push({ line: i + 2, why: `repeats subscription ${sub.id} with a different start, end, trial, status or currency` });
+      if (["status", "created", "endedAt", "trialEnd", "currency", "customer"].some((k) => first[k] !== sub[k])) return skipped.push({ line: i + 2, why: `repeats subscription ${sub.id} with a different start, end, trial, status, currency or customer` });
       first.mrr += sub.mrr;
       return;
     }

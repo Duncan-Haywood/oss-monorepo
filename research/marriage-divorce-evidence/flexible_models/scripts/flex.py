@@ -764,6 +764,27 @@ def benchmark(L, models=DEFAULT_MODELS, repeats=None, opts=None, log=print):
     return dict(preds=preds, train_gain=train_gain, info=infos, times=times)
 
 
+# ----------------------------------------------------------------------------- preds cache
+def save_preds(path, bench):
+    """Held-out predictions of `benchmark` as a plain .npz (no pickle), for the scripts that
+    reuse them (cure_competing.py, tabpfn_eval.py): key `r<repeat>__<model>`. The per-person
+    `__scores__` dicts are not saved; no reader needs them."""
+    arrs = {f'r{r}__{k}': np.asarray(v, dtype=float)
+            for r, P in enumerate(bench['preds']) for k, v in P.items() if k != '__scores__'}
+    np.savez_compressed(path, **arrs)
+
+
+def load_preds(path):
+    """Inverse of `save_preds`: a list (one per repeat) of {model: held-out predictions}.
+    Loaded with allow_pickle=False, so a crafted cache file cannot run code."""
+    with np.load(path, allow_pickle=False) as z:
+        out = {}
+        for key in z.files:
+            r, k = key.split('__', 1)
+            out.setdefault(int(r[1:]), {})[k] = z[key]
+    return [out[r] for r in sorted(out)]
+
+
 # ----------------------------------------------------------------------------- summaries
 def cluster_boot_gain(L, losses, ref, reps=1000, seed=SEED):
     """Paired cluster bootstrap of held-out gain (vs constant) and its difference from `ref`."""

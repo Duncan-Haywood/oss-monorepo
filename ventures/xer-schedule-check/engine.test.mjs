@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseXer, decodeXer, parseDate, formatDate } from "./xer.mjs";
+import { parseXer, decodeXer, parseDate, formatDate, xerText as writeXer } from "./xer.mjs";
 import { Calendar, parseClndrData } from "./calendar.mjs";
 import { schedule, drivingPath } from "./cpm.mjs";
 import { assess, findingsCsv, scheduleCsv } from "./dcma.mjs";
@@ -54,6 +54,26 @@ test("parser: tables, CRLF, quoted multi-line values, odd quotes in names, Windo
   const bytes = new Uint8Array([...Buffer.from("ERMHDR\t6.0\r\n%T\tTASK\r\n%F\ttask_name\r\n%R\tB\xe9ton\r\n", "latin1")]);
   assert.equal(parseXer(decodeXer(bytes)).tables.TASK[0].task_name, "Béton");
   assert.throws(() => parseXer("hello"), /not an XER file/);
+});
+
+test("parser: P6's doubled quotes read as one; xerText writes them back doubled", () => {
+  // P6 6.0, 7.0 and 20.12 exports write every " inside a value as "" (unquoted field)
+  const text = 'ERMHDR\t7.0\t2015-02-14\r\n%T\tTASK\r\n%F\ttask_id\ttask_name\ttask_code\r\n'
+    + '%R\t1\tPrestressing Cables -  0.6""\tA1\r\n'
+    + '%R\t2\tReadiness for ICU  ""Controlled Zone""\tA2\r\n'
+    + '%R\t3\tInstall 6" drain\t""Q""\r\n%E\r\n';
+  const x = parseXer(text);
+  assert.deepEqual(x.tables.TASK.map((r) => r.task_name), ['Prestressing Cables -  0.6"', 'Readiness for ICU  "Controlled Zone"', 'Install 6" drain']);
+  assert.equal(x.tables.TASK[2].task_code, '"Q"', "a doubled quote that opens the last value does not join the next line");
+  assert.equal(x.tables.TASK.length, 3);
+  const out = writeXer(x);
+  assert.match(out, /0\.6""\t/);
+  assert.match(out, /Install 6"" drain/);
+  const back = parseXer(out);
+  assert.deepEqual(back.tables.TASK, x.tables.TASK);
+  // a multi-line value with a quote inside: wrapped and doubled, read back exactly
+  const y = { version: "20.12", tables: { CALENDAR: [{ clndr_id: "1", clndr_data: 'line "one"\nline two' }, { clndr_id: "2", clndr_data: "x" }] } };
+  assert.deepEqual(parseXer(writeXer(y)).tables.CALENDAR, y.tables.CALENDAR);
 });
 
 test("calendar: clndr_data with 0x7F line breaks, holidays, half days, working-time arithmetic", () => {
@@ -171,12 +191,14 @@ test("CPM: retained logic through out-of-sequence progress (SS from started work
   assert.equal(at(old, x, "G").es, "2025-12-03 08:00");
 });
 
-test("CPM: an SS lag not yet spent at the data date still runs; a finished node takes no lag back", () => {
+test("CPM: an SS lag not yet spent at the data date still runs; a finished node takes back only its unspent lag", () => {
   // data date Wed 3 Dec 08:00. C started Mon 08:00 but waits on P (FS), so
   // its 8 h left run Fri. S follows C SS lag 24: 16 h of it ran Mon-Tue, the
   // other 8 h run from C's remaining start (Fri 08:00 + 8 h), so S starts Mon 8.
   // F finished Mon; H follows F FS lag 16. Going back, F's late date is H's
-  // late start with no lag (P6's value on the CCA file, eval/cpm-vs-p6-2026-11-19.md, rules 10-11).
+  // late start less the part of the 16 h lag not yet spent at the data date:
+  // 8 h of it ran Tue, so 8 h (P6's value on the CCA file,
+  // eval/cpm-vs-p6-2026-11-19.md, rules 10, 11 and 17).
   const x = project(
     [
       task("1", "P", 16),
@@ -193,12 +215,143 @@ test("CPM: an SS lag not yet spent at the data date still runs; a finished node 
   assert.equal(at(out, x, "S").es, "2025-12-08 08:00");
   assert.equal(at(out, x, "H").es, "2025-12-04 08:00"); // F's actual finish + 16 h
   assert.equal(at(out, x, "H").ls, "2025-12-08 08:00");
-  assert.equal(formatDate(out.tasks.get("4").lf), "2025-12-08 08:00");
+  assert.equal(formatDate(out.tasks.get("4").lf), "2025-12-05 08:00");
+  // rule 10 alone: no lag back at all
+  assert.equal(formatDate(schedule(x, { variant: { bwDoneLagLeft: false } }).tasks.get("4").lf), "2025-12-08 08:00");
   // the earlier rules, as variants
   const before = schedule(x, { variant: { ssActivePred: "max", bwDoneFS: false } });
   assert.equal(at(before, x, "S").es, "2025-12-05 08:00");
   // (the project then ends Fri 17:00: H's late start Fri 08:00, less the 16 h lag)
   assert.equal(formatDate(before.tasks.get("4").lf), "2025-12-03 08:00");
+});
+
+test("CPM: five more P6 rules from the CCA file (lag back into a finished node, assignment work, unspent SS lag, ALAP when started, a future actual start)", () => {
+  // Data date Wed 3 Dec 08:00 for all five (eval/cpm-vs-p6-2026-11-19.md, fourth pass).
+  // 1. O (8 h, open) -> FS lag 16 -> F (finished) -> FS -> H. Forward, O's lag
+  //    reaches F's node, so going back O's late finish is F's late date less 16 h.
+  const off = (k) => Object.fromEntries(k.map((n) => [n, false]));
+  const one = project(
+    [
+      task("1", "O", 8),
+      task("2", "F", 0, { status_code: "TK_Complete", act_start_date: "2025-12-01 08:00", act_end_date: "2025-12-01 17:00", target_drtn_hr_cnt: 8 }),
+      task("3", "H", 8),
+    ],
+    [link("1", "2", "1", "PR_FS", 16), link("2", "3", "2")],
+    { last_recalc_date: "2025-12-03 08:00" },
+  );
+  assert.equal(at(schedule(one), one, "O").tf, 0);
+  assert.equal(at(schedule(one, { variant: off(["bwDoneSuccLag"]) }), one, "O").tf, 16);
+  // 2. Z started, no remaining duration, but its labour row runs 16 h more
+  //    (restart Wed 08:00, reend Thu 17:00): its late start is 16 h before its late finish.
+  const two = parseXer(xerText({
+    ...Object.fromEntries(Object.entries(project([], []).tables).filter(([k]) => k !== "TASK" && k !== "TASKPRED")),
+    PROJECT: [{ proj_id: "1", proj_short_name: "TEST", clndr_id: "C1", last_recalc_date: "2025-12-03 08:00", plan_start_date: "2025-12-01 00:00" }],
+    TASK: [task("1", "Z", 0, { status_code: "TK_Active", act_start_date: "2025-12-01 08:00", target_drtn_hr_cnt: 32 }), task("2", "Y", 24), task("3", "W", 40)],
+    TASKPRED: [link("1", "2", "1")],
+    TASKRSRC: [{ taskrsrc_id: "9", task_id: "1", restart_date: "2025-12-03 08:00", reend_date: "2025-12-04 17:00", rsrc_type: "RT_Labor" }],
+  }));
+  const z = at(schedule(two), two, "Z");
+  // W (40 h) ends the project Tue 9 Dec, so Y may start Fri and Z finish Thu
+  assert.equal(z.lf, "2025-12-04 17:00");
+  assert.equal(z.ls, "2025-12-03 08:00");
+  assert.equal(at(schedule(two, { variant: off(["bwRsrcRemain"]) }), two, "Z").ls, "2025-12-04 17:00");
+  // 3. A started Mon 08:00, SS lag 24 to G (finished) -> FS -> J: 16 h of the
+  //    lag ran by the data date, so A's remaining work starts 8 h before G's late date.
+  const three = project(
+    [
+      task("1", "A", 40, { status_code: "TK_Active", act_start_date: "2025-12-01 08:00", target_drtn_hr_cnt: 56 }),
+      task("2", "G", 0, { status_code: "TK_Complete", act_start_date: "2025-12-01 08:00", act_end_date: "2025-12-01 17:00", target_drtn_hr_cnt: 8 }),
+      task("3", "J", 80),
+    ],
+    [link("1", "2", "1", "PR_SS", 24), link("2", "3", "2")],
+    { last_recalc_date: "2025-12-03 08:00" },
+  );
+  const g = formatDate(schedule(three).tasks.get("2").lf);
+  const cal = Calendar.fromXer({ clndr_id: "C1", clndr_data: WEEK, day_hr_cnt: "8" });
+  assert.equal(at(schedule(three), three, "A").ls, formatDate(cal.nextStart(cal.subWork(parseDate(g), 8 * 60))));
+  assert.equal(at(schedule(three, { variant: off(["bwDoneSSLeft"]) }), three, "A").ls, formatDate(cal.nextStart(parseDate(g))));
+  // 4. B started, as late as possible: its remaining 8 h move up to its successor's start.
+  const four = project(
+    [task("1", "B", 8, { status_code: "TK_Active", act_start_date: "2025-12-01 08:00", target_drtn_hr_cnt: 24, cstr_type: "CS_ALAP" }), task("2", "Q", 16), task("3", "R", 8)],
+    [link("1", "3", "1"), link("2", "3", "2")],
+    { last_recalc_date: "2025-12-03 08:00" },
+  );
+  assert.equal(at(schedule(four), four, "B").es, "2025-12-04 08:00");
+  assert.equal(at(schedule(four, { variant: off(["alapActive"]) }), four, "B").es, "2025-12-03 08:00");
+  // 5. P's actual start (Fri 5 Dec) is after the data date, so none of its SS
+  //    lag of 16 h has run: started successor S waits 16 h from P's remaining start.
+  const five = project(
+    [task("1", "P", 24, { status_code: "TK_Active", act_start_date: "2025-12-05 08:00", target_drtn_hr_cnt: 24 }), task("2", "S", 8, { status_code: "TK_Active", act_start_date: "2025-12-05 08:00", target_drtn_hr_cnt: 8 })],
+    [link("1", "2", "1", "PR_SS", 16)],
+    { last_recalc_date: "2025-12-03 08:00" },
+  );
+  assert.equal(at(schedule(five), five, "S").es, "2025-12-05 08:00");
+  assert.equal(at(schedule(five, { variant: off(["activeSSLeft"]) }), five, "S").es, "2025-12-03 08:00");
+});
+
+test("CPM: an SF link into a started successor holds the predecessor by the SF lag left unspent (P6 23.12 probes h6s-an, h4s-a)", () => {
+  // X (as late as possible) and Y both started Mon 1 Dec; data date Wed 3 Dec
+  // 08:00, so 16 h of X's SF lag ran from X's actual start. Y finishes Fri 5
+  // Dec 17:00; the project runs to L's finish.
+  const off = (k) => Object.fromEntries(k.map((n) => [n, false]));
+  const shape = (lag, extra = {}, opt = {}) => project(
+    [task("1", "X", 8, { status_code: "TK_Active", act_start_date: "2025-12-01 08:00", target_drtn_hr_cnt: 24, cstr_type: "CS_ALAP", ...extra }),
+      task("2", "Y", 24, { status_code: "TK_Active", act_start_date: "2025-12-01 08:00", target_drtn_hr_cnt: 40 }), task("3", "L", 80)],
+    [link("1", "2", "1", "PR_SF", lag)],
+    { last_recalc_date: "2025-12-03 08:00" }, opt,
+  );
+  // lag 24 h, 8 h left: X's remaining start may slide to 8 h before Y's finish
+  const a = shape(24);
+  assert.equal(at(schedule(a), a, "X").es, "2025-12-05 08:00");
+  assert.equal(at(schedule(a), a, "X").ef, "2025-12-05 17:00");
+  // all of the lag spent: to Y's finish, the next working morning
+  const b = shape(16);
+  assert.equal(at(schedule(b), b, "X").es, "2025-12-08 08:00");
+  // before this rule the link held nothing and X slid to the project's end
+  assert.equal(at(schedule(a, { variant: off(["sfActiveSucc"]) }), a, "X").es, "2025-12-16 08:00");
+  // late dates: 24 h left of a 40 h lag hold X's late start 24 h before Y's late finish
+  const c = shape(40, { cstr_type: "" });
+  assert.equal(at(schedule(c), c, "X").ls, "2025-12-12 08:00");
+  assert.equal(at(schedule(c, { variant: off(["sfActiveSucc"]) }), c, "X").ls, "2025-12-16 08:00");
+  // under progress override an SF link out of started work is met: X slides past it
+  const d = shape(24, {}, { sched_progress_override: "Y", sched_retained_logic: "N" });
+  assert.equal(at(schedule(d), d, "X").es, "2025-12-16 08:00");
+});
+
+test("CPM: a zero-lag SF link into a started successor holds the predecessor's start to the successor's finish, not a minute before", () => {
+  // same shape as the SF-lag probes: X (as late as possible) and Y started
+  // Mon 1 Dec, data date Wed 08:00, Y finishes Fri 5 Dec 17:00. With no lag
+  // there is nothing to spend, so X's remaining start may reach Y's finish:
+  // the next working morning, exactly as when a 16 h lag is fully spent
+  const x = project(
+    [task("1", "X", 8, { status_code: "TK_Active", act_start_date: "2025-12-01 08:00", target_drtn_hr_cnt: 24, cstr_type: "CS_ALAP" }),
+      task("2", "Y", 24, { status_code: "TK_Active", act_start_date: "2025-12-01 08:00", target_drtn_hr_cnt: 40 }), task("3", "L", 80)],
+    [link("1", "2", "1", "PR_SF", 0)],
+    { last_recalc_date: "2025-12-03 08:00" },
+  );
+  const r = at(schedule(x), x, "X");
+  assert.equal(r.es, "2025-12-08 08:00");
+  assert.equal(r.ef, "2025-12-08 17:00");
+  // and its late dates run to the project's end, where Y's late finish is
+  assert.equal(r.ls, "2025-12-16 08:00");
+  assert.equal(r.ff, 0);
+});
+
+test("CPM: out of sequence, an FS link into a started successor bounds the unstarted predecessor's finish, not its start", () => {
+  // S started Mon 1 Dec ahead of its FS predecessor P (retained logic); data
+  // date Wed 3 Dec 08:00. L (80 h) runs the project to Tue 16 Dec. S's
+  // remaining 16 h may start as late as Mon 15 Dec 08:00, so P (8 h) must
+  // finish by then: late finish Fri 12 Dec 17:00, late start Fri 08:00.
+  const x = project(
+    [task("1", "P", 8),
+      task("2", "S", 16, { status_code: "TK_Active", act_start_date: "2025-12-01 08:00", target_drtn_hr_cnt: 32 }), task("3", "L", 80)],
+    [link("1", "2", "1")],
+    { last_recalc_date: "2025-12-03 08:00" },
+  );
+  const out = schedule(x);
+  assert.equal(at(out, x, "S").ls, "2025-12-15 08:00");
+  assert.equal(at(out, x, "P").lf, "2025-12-12 17:00");
+  assert.equal(at(out, x, "P").ls, "2025-12-12 08:00");
 });
 
 test("CPM: as late as possible takes up free float; loops are found and reported", () => {
@@ -213,6 +366,26 @@ test("CPM: as late as possible takes up free float; loops are found and reported
   const lo = schedule(loopy);
   assert.equal(lo.loops.length, 1);
   assert.equal(lo.loops[0].length, 3);
+  // an activity stuck only because it follows a loop is not a loop itself
+  const downstream = project([task("1", "A", 8), task("2", "B", 8), task("3", "C", 8), task("4", "D", 8)],
+    [link("1", "2", "1"), link("2", "3", "2"), link("3", "1", "3"), link("4", "4", "3")]);
+  const dl = schedule(downstream);
+  assert.equal(dl.loops.length, 1);
+  assert.deepEqual([...dl.loops[0]].sort(), ["1", "2", "3"]);
+});
+
+test("CPM: an ALAP milestone stays zero-length even when the file gives it a remaining duration", () => {
+  // P6 exports and converted files can carry hours on a milestone; the forward
+  // pass ignores them, so ALAP must too (red team 2026-11-24: the milestone test escaped)
+  for (const type of ["TT_FinMile", "TT_Mile"]) {
+    const x = project(
+      [task("1", "A", 8), task("2", "M", 8, { task_type: type, cstr_type: "CS_ALAP" }), task("3", "C", 24), task("4", "End", 0, { task_type: "TT_FinMile" })],
+      [link("1", "2", "1"), link("2", "4", "2"), link("3", "4", "3")],
+    );
+    const m = at(schedule(x), x, "M");
+    assert.equal(m.es, m.ef, type);
+    assert.equal(m.tf, 0, type);
+  }
 });
 
 test("DCMA: each point counts what it should on a small schedule", () => {
@@ -339,4 +512,167 @@ test("schedule CSV: one row per open activity with recomputed and stored float",
   assert.match(csv[0], /^activity,name,status,early start/);
   assert.match(csv[1], /^A,Activity A,NotStart,2025-12-01 08:00,2025-12-02 17:00,.*,0,0,0,0,2025-12-02 17:00,0,0,yes$/);
   assert.match(csv[2], /^'=B,.*,no$/); // formula-like code written as text; stored float 5 h disagrees
+});
+
+test("calendar data: a day key outside 1-7 is ignored, and a clock time past 24:00 is refused", () => {
+  // only a day numbered 8: no working week at all
+  const eight = "(0||CalendarData()((0||DaysOfWeek()((0||8()((0||0(s|08:00|f|17:00)())))))))";
+  const cal = Calendar.fromXer({ clndr_id: "C8", clndr_data: eight, day_hr_cnt: "8" });
+  assert.equal(cal.weekMinutes, 0);
+  assert.equal(cal.works, false);
+  const at = (t) => `(0||CalendarData()((0||DaysOfWeek()((0||2()((0||0(s|08:00|f|${t})())))))))`;
+  assert.equal(Calendar.fromXer({ clndr_id: "C9", clndr_data: at("24:00"), day_hr_cnt: "16" }).weekMinutes, 16 * 60);
+  for (const bad of ["100:00", "008:00", "25:00", "24:30", "17:60"]) assert.throws(() => Calendar.fromXer({ clndr_id: "C9", clndr_data: at(bad), day_hr_cnt: "8" }), /bad time/, bad);
+});
+
+test("expected finish: sets the remaining duration, absorbs a predecessor's slip, ignored once passed, off without the option", () => {
+  // A 5 d -> B 10 d (expected finish Fri 2025-12-19 17:00) -> C 5 d
+  const tasks = (bHours, bExp) => [task("1", "A", 40), task("2", "B", bHours, { expect_end_date: bExp }), task("3", "C", 40)];
+  const preds = [link("1", "2", "1"), link("2", "3", "2")];
+  const on = project(tasks(80, "2025-12-19 17:00"), preds, {}, { sched_use_expect_end_flag: "Y" });
+  // B starts Mon 12-08 08:00: 2 weeks of stored work would end 12-19, the expected finish agrees
+  assert.equal(at(schedule(on), on, "B").ef, "2025-12-19 17:00");
+  // the stored remaining is wrong (200 h): the expected finish still sets it
+  const wrong = project(tasks(200, "2025-12-19 17:00"), preds, {}, { sched_use_expect_end_flag: "Y" });
+  const w = schedule(wrong);
+  assert.equal(at(w, wrong, "B").ef, "2025-12-19 17:00");
+  // C: 5 d from Mon 12-22 (12-24 a half day, 12-25 off)
+  assert.equal(at(w, wrong, "C").ef, "2025-12-30 12:00");
+  assert.equal(w.expected.get("2").to, 80 * 60);
+  // option off: the stored 200 h stands
+  const offFile = project(tasks(200, "2025-12-19 17:00"), preds);
+  assert.equal(at(schedule(offFile), offFile, "B").ef, "2026-01-13 12:00");
+  assert.notEqual(at(schedule(wrong, { expectedFinish: false }), wrong, "B").ef, "2025-12-19 17:00");
+  // A slips 3 d: B still finishes on its expected finish, so C does not move
+  const base = schedule(on);
+  const slip = schedule(on, { delay: { taskId: "1", minutes: 3 * 8 * 60 } });
+  assert.equal(at(slip, on, "B").ef, "2025-12-19 17:00");
+  assert.equal(at(slip, on, "C").ef, at(base, on, "C").ef);
+  // the critical path test's delay on B itself goes on top of the expected
+  // finish: 10 d to 12-19, then 3 d more (12-24 a half day, 12-25 off)
+  assert.equal(at(schedule(on, { delay: { taskId: "2", minutes: 3 * 8 * 60 } }), on, "B").ef, "2025-12-26 12:00");
+  // without the rule the slip reaches C
+  assert.notEqual(at(schedule(on, { expectedFinish: false, delay: { taskId: "1", minutes: 3 * 8 * 60 } }), on, "C").ef, at(base, on, "C").ef);
+  // expected finish before B can start: ignored, the stored 80 h stand
+  const past = project(tasks(80, "2025-12-03 17:00"), preds, {}, { sched_use_expect_end_flag: "Y" });
+  assert.equal(at(schedule(past), past, "B").ef, "2025-12-19 17:00");
+  // the assessment lists both kinds and the report ranks them medium
+  const a = assess(on);
+  const e = a.extra.find((x) => x.id === "expected-finish");
+  assert.equal(e.count, 1);
+  assert.match(e.items[0].why, /finishes on its expected finish 2025-12-19 17:00: remaining duration set to 10 d/);
+  assert.equal(a.project.settings.expectedFinish, true);
+  const ep = assess(past).extra.find((x) => x.id === "expected-finish");
+  assert.match(ep.items[0].why, /not after where its remaining work starts.*ignored/);
+  assert.equal(assess(offFile).extra.find((x) => x.id === "expected-finish"), undefined);
+});
+
+test("free float: an activity with an expected finish has none, as P6 stores (24.12 file, 23 of 23)", () => {
+  // B 5 d, expected finish Fri 12-05 17:00 -> C; A 10 d -> C, so C waits
+  // for A (Mon 12-15) and B has a 5 d gap to C
+  const x = project([task("1", "A", 80), task("2", "B", 40, { expect_end_date: "2025-12-05 17:00" }), task("3", "C", 8)],
+    [link("1", "3", "1"), link("2", "3", "2")], {}, { sched_use_expect_end_flag: "Y" });
+  assert.equal(at(schedule(x), x, "B").ef, "2025-12-05 17:00");
+  assert.equal(at(schedule(x), x, "B").ff, 0);
+  assert.equal(at(schedule(x), x, "B").tf, 40); // total float is still the gap
+  // rule off, expected finishes off, or the option off: the plain 5 d gap
+  assert.equal(at(schedule(x, { variant: { ffExpected: false } }), x, "B").ff, 40);
+  assert.equal(at(schedule(x, { expectedFinish: false }), x, "B").ff, 40);
+  const off = project([task("1", "A", 80), task("2", "B", 40, { expect_end_date: "2025-12-05 17:00" }), task("3", "C", 8)],
+    [link("1", "3", "1"), link("2", "3", "2")]);
+  assert.equal(at(schedule(off), off, "B").ff, 40);
+});
+
+test("CPM: a finished node's unspent FS/FF lag comes back off its late date, to finished and open successors (rule 17)", () => {
+  // Data date Wed 3 Dec 08:00. F finished Tue 17:00 -> FS lag 24 -> D (also
+  // finished) -> FS -> H (8 h, open). 0 h of F's lag ran by the data date
+  // (Tue 17:00 to Wed 08:00 is off), so F's late date is D's less 24 h.
+  // E finished Mon 08:00 -> FF lag 8 -> H: Mon 08:00-17:00 spent it all, so no lag.
+  const x = project(
+    [
+      task("1", "F", 0, { status_code: "TK_Complete", act_start_date: "2025-12-01 08:00", act_end_date: "2025-12-02 17:00", target_drtn_hr_cnt: 16 }),
+      task("2", "D", 0, { status_code: "TK_Complete", act_start_date: "2025-12-01 08:00", act_end_date: "2025-12-02 17:00", target_drtn_hr_cnt: 16 }),
+      task("3", "H", 8),
+      task("4", "E", 0, { status_code: "TK_Complete", act_start_date: "2025-12-01 08:00", act_end_date: "2025-12-01 08:00", target_drtn_hr_cnt: 0 }),
+      task("5", "W", 40),
+    ],
+    [link("1", "2", "1", "PR_FS", 24), link("2", "3", "2"), link("3", "3", "4", "PR_FF", 8)],
+    { last_recalc_date: "2025-12-03 08:00" },
+  );
+  const out = schedule(x);
+  // W (40 h) ends the project Tue 9 Dec 17:00; H may start Tue 08:00
+  assert.equal(at(out, x, "H").ls, "2025-12-09 08:00");
+  assert.equal(formatDate(out.tasks.get("2").lf), "2025-12-09 08:00");
+  assert.equal(formatDate(out.tasks.get("1").lf), "2025-12-04 08:00");
+  assert.equal(formatDate(out.tasks.get("4").lf), "2025-12-09 17:00");
+  const old = schedule(x, { variant: { bwDoneLagLeft: false } });
+  assert.equal(formatDate(old.tasks.get("1").lf), "2025-12-09 08:00");
+});
+
+test("red team 2026-11-24: a started predecessor's SS lag does not pull its late start earlier", () => {
+  // A started Mon with 8 h left; SS lag 16 to B (not started) -> FS -> End, and
+  // a longer parallel C -> End gives B float. P6 (bwSSActivePred "rem"): A's
+  // remaining work may start as late as B does, because the part of the lag
+  // that ran is behind the data date.
+  const x = project(
+    [task("1", "A", 8, { status_code: "TK_Active", act_start_date: "2025-12-01 08:00", target_drtn_hr_cnt: 24 }), task("2", "B", 16), task("3", "End", 0, { task_type: "TT_FinMile" }), task("4", "C", 40)],
+    [link("1", "2", "1", "PR_SS", 16), link("2", "3", "2"), link("3", "3", "4")],
+    { last_recalc_date: "2025-12-03 08:00" },
+  );
+  const out = schedule(x);
+  assert.equal(at(out, x, "A").ls, at(out, x, "B").ls);
+  assert.notEqual(at(schedule(x, { variant: { bwSSActivePred: false } }), x, "A").ls, at(out, x, "B").ls, "the generic rule subtracts the lag");
+});
+
+test("red team 2026-11-24: the driving path starts from the finishing activity even when it has successors", () => {
+  // A (40 h) sets the project finish; its only successor B (8 h, SS) ends earlier,
+  // so the last activity to finish still has a successor.
+  const x = project([task("1", "A", 40), task("2", "B", 8)], [link("1", "2", "1", "PR_SS")]);
+  const out = schedule(x);
+  assert.deepEqual(drivingPath(out, "1").map((id) => out.model.tasks.get(id).code), ["A"]);
+});
+
+test("CPM: a negative duration is taken as 0 and reported, never scheduled to finish before it starts", () => {
+  // found by the red team, 2026-11-25: -80 h on a driving activity finished it
+  // two weeks before its start and pulled the project finish in, silently
+  const tasks = (bHours, bOrig = bHours) => [task("1", "A", 40), task("2", "B", bHours, { target_drtn_hr_cnt: bOrig }), task("3", "C", 40)];
+  const preds = [link("1", "2", "1"), link("2", "3", "2")];
+  const zero = project(tasks(0), preds);
+  const neg = project(tasks(-80, -80), preds);
+  const out = schedule(neg);
+  const b = at(out, neg, "B");
+  assert.ok(b.ef >= b.es, `${b.es} to ${b.ef}`);
+  assert.equal(at(out, neg, "C").ef, at(schedule(zero), zero, "C").ef);
+  assert.ok(out.warnings.some((w) => /1 remaining duration value is negative and was taken as 0: B \("-80"\)/.test(w)), JSON.stringify(out.warnings));
+  assert.ok(out.warnings.some((w) => /1 original duration value is negative/.test(w)));
+  // a negative lag is a lead, not an error
+  const lead = project(tasks(8), [link("1", "2", "1", "PR_FS", -8), link("2", "3", "2")]);
+  assert.ok(!schedule(lead).warnings.some((w) => /negative/.test(w)));
+});
+
+test("DCMA: a project with no activities has no critical path, so no CPLI", () => {
+  const x = project([], []);
+  const c13 = assess(x).checks.find((k) => k.id === 13);
+  assert.equal(c13.value, null);
+  assert.equal(c13.pass, false);
+  assert.equal(c13.note, "");
+});
+
+test("DCMA: a project id the file does not hold falls back to the project with the most open work", async () => {
+  const { EXAMPLE_XER } = await import("./example.mjs");
+  const x = parseXer(EXAMPLE_XER);
+  assert.equal(assess(x, { projId: "no-such-project" }).project.code, assess(x).project.code);
+});
+
+test("DCMA 10: an activity cost loaded by an expense (PROJCOST) has a cost assignment", async () => {
+  const { EXAMPLE_XER } = await import("./example.mjs");
+  const x = parseXer(EXAMPLE_XER);
+  const c10 = (a) => a.checks.find((c) => c.id === 10);
+  assert.deepEqual(c10(assess(x)).items.map((i) => i.code), ["A1040", "A1180"]);
+  const t = x.tables.TASK.find((r) => r.task_code === "A1040");
+  x.tables.PROJCOST = [{ cost_item_id: "1", task_id: t.task_id, proj_id: t.proj_id, cost_name: "Door supply", target_cost: "5000", act_cost: "0", remain_cost: "5000" }];
+  assert.deepEqual(c10(assess(x)).items.map((i) => i.code), ["A1180"]);
+  // expenses alone load a file: the note does not say it has nothing loaded
+  x.tables.TASKRSRC = [];
+  assert.equal(c10(assess(x)).note, "Open activities with duration and no resource assignment or expense.");
 });

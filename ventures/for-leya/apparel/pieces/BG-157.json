@@ -1,0 +1,402 @@
+{
+ "id": "BG-157",
+ "name": "Jade waterlily printed satin crescent bag with silk tassels",
+ "category": "bag",
+ "occasion": [
+  "day",
+  "cocktail",
+  "resort"
+ ],
+ "description": "Small crescent shoulder bag in silk-cotton satin printed with an original stylised waterlily-and-dragonfly pattern in jade, mint and blush, piped and trimmed in blush-pink leather. It opens with a curved top zip that follows the crescent's dip, and carries a short pink leather strap whose rings each hold a long hand-made pink silk tassel.",
+ "design_details": [
+  "Body 26 x 19 x 6 cm: concave top edge dipping 3 cm at the centre, full rounded base, symmetrical",
+  "Curved top zip, 22 cm, set in a 2 cm leather-faced zip panel that follows the crescent dip",
+  "Horizontal curved seam across the front about 9 cm below the top, piped in pink leather, so the print reads as two panels",
+  "Original print: woodblock-style waterlily pads, lotus buds and small dragonflies in jade, mint and sea-green with blush-pink and butter-yellow accents, fine white linework; large pads placed on the upper front panel",
+  "Blush-pink 3 mm leather piping on all outer seams",
+  "Short pink leather strap 2 cm wide, 20 cm drop, on light-gold O-rings at the horns",
+  "Two hand-made pink silk tassels, 14 cm long, hung from the O-rings on short leather tabs"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M58 162 C70 40 230 40 242 162\" stroke-width=\"1.5\"/><path d=\"M70 160 C82 54 218 54 230 160\" stroke-width=\"1.5\"/><path d=\"M64 160 C76 47 224 47 236 160\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M50 170 C100 198 200 198 250 170 C256 250 212 300 150 300 C88 300 44 250 50 170 Z\" fill=\"#fff\" stroke-width=\"2.2\"/><path d=\"M57 179 C104 204 196 204 243 179 C246 248 206 292 150 292 C94 292 54 248 57 179 Z\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M66 180 C110 204 190 204 234 180\" stroke-width=\"1\"/><path d=\"M66 184 C110 208 190 208 234 184\" stroke-width=\"1\"/><path d=\"M70 182 C112 206 188 206 230 182\" stroke-dasharray=\"1 2\" stroke-width=\"2\"/><path d=\"M206 196 L210 214 L202 216 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M60 236 C110 252 190 252 240 236\" stroke-width=\"1.6\"/><path d=\"M62 242 C110 258 190 258 238 242\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><circle cx=\"58\" cy=\"172\" r=\"8\" fill=\"#fff\" stroke-width=\"1.4\"/><circle cx=\"242\" cy=\"172\" r=\"8\" fill=\"#fff\" stroke-width=\"1.4\"/><rect x=\"58\" y=\"152\" width=\"14\" height=\"12\" rx=\"3\" fill=\"#fff\" stroke-width=\"1.2\"/><rect x=\"228\" y=\"152\" width=\"14\" height=\"12\" rx=\"3\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M46 180 L46 196\" stroke-width=\"1.2\"/><path d=\"M41 196 L51 196 L51 204 L41 204 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M41 204 L37 318 L55 318 L51 204\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M43 208 L41 316 M46 208 L46 316 M49 208 L51 316\" stroke-width=\"0.6\"/><path d=\"M40 216 L52 216\" stroke-width=\"1\"/><path d=\"M254 180 L254 196\" stroke-width=\"1.2\"/><path d=\"M249 196 L259 196 L259 204 L249 204 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M249 204 L245 318 L263 318 L259 204\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M251 208 L249 316 M254 208 L254 316 M257 208 L259 316\" stroke-width=\"0.6\"/><path d=\"M248 216 L260 216\" stroke-width=\"1\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M58 162 C70 40 230 40 242 162\" stroke-width=\"1.5\"/><path d=\"M70 160 C82 54 218 54 230 160\" stroke-width=\"1.5\"/><path d=\"M64 160 C76 47 224 47 236 160\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M50 170 C100 198 200 198 250 170 C256 250 212 300 150 300 C88 300 44 250 50 170 Z\" fill=\"#fff\" stroke-width=\"2.2\"/><path d=\"M57 179 C104 204 196 204 243 179 C246 248 206 292 150 292 C94 292 54 248 57 179 Z\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M66 180 C110 204 190 204 234 180\" stroke-width=\"1\"/><path d=\"M66 184 C110 208 190 208 234 184\" stroke-width=\"1\"/><path d=\"M70 182 C112 206 188 206 230 182\" stroke-dasharray=\"1 2\" stroke-width=\"2\"/><path d=\"M84 222 C120 232 180 232 216 222 L212 268 C180 276 120 276 88 268 Z\" stroke-width=\"1.1\"/><path d=\"M86 228 C120 238 180 238 214 228\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><circle cx=\"58\" cy=\"172\" r=\"8\" fill=\"#fff\" stroke-width=\"1.4\"/><circle cx=\"242\" cy=\"172\" r=\"8\" fill=\"#fff\" stroke-width=\"1.4\"/><rect x=\"58\" y=\"152\" width=\"14\" height=\"12\" rx=\"3\" fill=\"#fff\" stroke-width=\"1.2\"/><rect x=\"228\" y=\"152\" width=\"14\" height=\"12\" rx=\"3\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M46 180 L46 196\" stroke-width=\"1.2\"/><path d=\"M41 196 L51 196 L51 204 L41 204 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M41 204 L37 318 L55 318 L51 204\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M43 208 L41 316 M46 208 L46 316 M49 208 L51 316\" stroke-width=\"0.6\"/><path d=\"M40 216 L52 216\" stroke-width=\"1\"/><path d=\"M254 180 L254 196\" stroke-width=\"1.2\"/><path d=\"M249 196 L259 196 L259 204 L249 204 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M249 204 L245 318 L263 318 L259 204\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M251 208 L249 316 M254 208 L254 316 M257 208 L259 316\" stroke-width=\"0.6\"/><path d=\"M248 216 L260 216\" stroke-width=\"1\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><circle cx=\"150\" cy=\"60\" r=\"16\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M150 76 L150 110\" stroke-width=\"1.4\"/><path d=\"M134 110 L166 110 L166 140 L134 140 Z\" fill=\"#fff\" stroke-width=\"1.5\"/><path d=\"M134 120 L166 120 M134 130 L166 130\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M134 140 L118 360 L182 360 L166 140\" fill=\"#fff\" stroke-width=\"1.5\"/><path d=\"M139 144 L122 356\" stroke-width=\"0.6\"/><path d=\"M141 144 L128 356\" stroke-width=\"0.6\"/><path d=\"M144 144 L134 356\" stroke-width=\"0.6\"/><path d=\"M146 144 L140 356\" stroke-width=\"0.6\"/><path d=\"M148 144 L146 356\" stroke-width=\"0.6\"/><path d=\"M151 144 L152 356\" stroke-width=\"0.6\"/><path d=\"M153 144 L158 356\" stroke-width=\"0.6\"/><path d=\"M156 144 L164 356\" stroke-width=\"0.6\"/><path d=\"M158 144 L170 356\" stroke-width=\"0.6\"/><path d=\"M160 144 L176 356\" stroke-width=\"0.6\"/><path d=\"M128 166 L172 166 M127 172 L173 172\" stroke-width=\"1.4\"/></svg>"
+ },
+ "base_size": "ONE",
+ "size_range": [
+  "ONE"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Silk-cotton satin, digitally printed, laminated to cotton backing",
+   "composition": "70% cotton 30% silk satin; cotton drill backing",
+   "weight": "about 140 gsm face",
+   "width_cm": 135,
+   "consumption": 0.45,
+   "unit": "m",
+   "est_cost_per_unit": [
+    22,
+    48
+   ],
+   "notes": "Includes placement waste for the large waterlily pads; laminated so the satin does not crease or show seam allowances."
+  },
+  {
+   "role": "trim leather",
+   "name": "Smooth blush-pink calf (piping, zip facing, strap, tabs)",
+   "composition": "Chrome-tanned calf",
+   "weight": "0.8-1.0 mm",
+   "consumption": 2.5,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    8,
+    16
+   ]
+  },
+  {
+   "role": "lining",
+   "name": "Cotton sateen, jade",
+   "composition": "100% cotton",
+   "width_cm": 145,
+   "consumption": 0.4,
+   "unit": "m",
+   "est_cost_per_unit": [
+    6,
+    12
+   ]
+  },
+  {
+   "role": "reinforcement",
+   "name": "Woven fusible and non-woven stiffener",
+   "composition": "Cotton; polyester",
+   "consumption": 0.5,
+   "unit": "m",
+   "est_cost_per_unit": [
+    4,
+    9
+   ]
+  },
+  {
+   "role": "tassels",
+   "name": "Silk floss / viscose tassel yarn, blush pink",
+   "composition": "100% silk (or viscose alternative)",
+   "consumption": 0.06,
+   "unit": "kg",
+   "est_cost_per_unit": [
+    80,
+    220
+   ],
+   "alternatives": [
+    "Viscose rayon tassel yarn, roughly a third of the cost"
+   ]
+  }
+ ],
+ "trims": [
+  {
+   "name": "Zip",
+   "spec": "No. 3 metal-tooth zip, light-gold teeth, pink tape, 22 cm, with an original plain teardrop pull",
+   "qty": 1,
+   "placement": "Top",
+   "est_cost_each": [
+    2,
+    6
+   ]
+  },
+  {
+   "name": "Piping cord",
+   "spec": "3 mm cotton cord wrapped in calf",
+   "qty": 2.0,
+   "placement": "Seams (metres)",
+   "est_cost_each": [
+    0.3,
+    1
+   ]
+  },
+  {
+   "name": "O-rings",
+   "spec": "20 mm cast brass O-ring, light gold",
+   "qty": 2,
+   "placement": "Horns",
+   "est_cost_each": [
+    0.8,
+    3
+   ]
+  },
+  {
+   "name": "Tassel heads",
+   "spec": "Hand-wrapped tassel head over a wooden core, 1.2 cm, bound with gold-metallic thread",
+   "qty": 2,
+   "placement": "Tassel tops",
+   "est_cost_each": [
+    0.5,
+    2
+   ]
+  },
+  {
+   "name": "Edge paint",
+   "spec": "Blush pink edge paint",
+   "qty": 1,
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Thread",
+   "spec": "Bonded nylon Tex 45, blush",
+   "qty": 1,
+   "est_cost_each": [
+    2,
+    5
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Cutting",
+   "spec": "Place print per marker (largest pads centred on the upper front panel, matched across the curved seam within 1 cm). Laminate satin to drill, then fuse; stiffener on front and back only."
+  },
+  {
+   "area": "Front",
+   "spec": "Upper and lower front panels joined with leather piping in the curved seam, allowances pressed down and topstitched 3 mm below the piping."
+  },
+  {
+   "area": "Zip panel",
+   "spec": "Zip set between two 1 cm calf facings, curved to follow the top edge, ends closed with calf tabs that carry the O-ring loops."
+  },
+  {
+   "area": "Body",
+   "spec": "Front and back joined to a 6 cm gusset with piping in both seams; gusset tapers to 2 cm into the horns; turned and shaped over a form."
+  },
+  {
+   "area": "Strap and tassels",
+   "spec": "Calf strap 2 cm over nylon reinforcement, edges painted, looped and stitched to the O-rings. Tassels hand-made: 14 cm skein of floss wrapped round a core, head bound in two bands, hung from a 1 cm leather tab looped on each O-ring."
+  },
+  {
+   "area": "Lining",
+   "spec": "Jade sateen lining with a slip pocket, stitched to the zip facings."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Width",
+   "how": "Horn tip to horn tip, straight",
+   "base": 26,
+   "tol": 0.5,
+   "grade": 0
+  },
+  {
+   "code": "B",
+   "name": "Height at side",
+   "how": "Horn tip to base, vertical",
+   "base": 19,
+   "tol": 0.5,
+   "grade": 0
+  },
+  {
+   "code": "C",
+   "name": "Depth",
+   "how": "Gusset width at the base",
+   "base": 6,
+   "tol": 0.3,
+   "grade": 0
+  },
+  {
+   "code": "D",
+   "name": "Top dip",
+   "how": "Straight line horn to horn down to the zip at CF",
+   "base": 3,
+   "tol": 0.3,
+   "grade": 0
+  },
+  {
+   "code": "E",
+   "name": "Strap drop",
+   "how": "Horn tip to inside top of strap, held upright",
+   "base": 20,
+   "tol": 0.5,
+   "grade": 0
+  },
+  {
+   "code": "F",
+   "name": "Tassel length",
+   "how": "Top of head to end of fringe",
+   "base": 14,
+   "tol": 0.5,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "size",
+   "label": "Size",
+   "default": "medium",
+   "choices": [
+    {
+     "id": "small",
+     "label": "Small (22 x 16 x 5 cm)",
+     "instructions": "Scale pattern 85%; tassels 12 cm.",
+     "pom_delta": {
+      "A": -4,
+      "B": -3,
+      "C": -1,
+      "D": -0.5,
+      "F": -2
+     },
+     "material_delta": -0.07,
+     "labour_delta_minutes": -25
+    },
+    {
+     "id": "medium",
+     "label": "Medium (base)"
+    },
+    {
+     "id": "large",
+     "label": "Large (31 x 23 x 7 cm)",
+     "instructions": "Scale pattern 120%; add inner zipped pocket.",
+     "pom_delta": {
+      "A": 5,
+      "B": 4,
+      "C": 1,
+      "D": 0.5
+     },
+     "material_delta": 0.12,
+     "labour_delta_minutes": 35,
+     "cost_delta": [
+      3,
+      8
+     ]
+    }
+   ]
+  },
+  {
+   "id": "tassels",
+   "label": "Tassels",
+   "default": "silk",
+   "choices": [
+    {
+     "id": "silk",
+     "label": "Hand-made silk tassels (base)"
+    },
+    {
+     "id": "viscose",
+     "label": "Viscose tassels",
+     "instructions": "Same make in viscose tassel yarn.",
+     "cost_delta": [
+      0,
+      0
+     ]
+    },
+    {
+     "id": "none",
+     "label": "No tassels",
+     "instructions": "Omit tassels and their tabs.",
+     "pom_delta": {
+      "F": -14
+     },
+     "labour_delta_minutes": -60
+    },
+    {
+     "id": "beaded",
+     "label": "Beaded tassel heads",
+     "instructions": "Cover each tassel head with a peyote-stitched glass seed-bead sleeve in pink and gold.",
+     "labour_delta_minutes": 120,
+     "cost_delta": [
+      4,
+      12
+     ]
+    }
+   ]
+  },
+  {
+   "id": "strap",
+   "label": "Strap",
+   "default": "short",
+   "choices": [
+    {
+     "id": "short",
+     "label": "20 cm drop (base)"
+    },
+    {
+     "id": "long",
+     "label": "28 cm drop",
+     "instructions": "Lengthen strap 16 cm.",
+     "pom_delta": {
+      "E": 8
+     },
+     "labour_delta_minutes": 5
+    }
+   ]
+  },
+  {
+   "id": "hardware",
+   "label": "Hardware finish",
+   "default": "gold",
+   "choices": [
+    {
+     "id": "gold",
+     "label": "Light gold (base)"
+    },
+    {
+     "id": "silver",
+     "label": "Polished silver",
+     "instructions": "Zip teeth, rings and tassel binding in silver.",
+     "cost_delta": [
+      0,
+      4
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Jade waterlily print / blush leather / gold",
+  "Coral and peach watercolour print / coral leather / gold",
+  "Pink-on-white blossom print / white leather / silver"
+ ],
+ "mtm_measurements": [
+  "Preferred strap drop",
+  "Height",
+  "Carry side",
+  "Items to fit"
+ ],
+ "labour_minutes": [
+  480,
+  750
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Leather goods workshop; tassels can be made in-house or by a passementerie maker. Mock up in calico to check the crescent stands and the zip follows the dip without rippling."
+  },
+  "mtm_factory": {
+   "notes": "Approve a print strike-off on the satin and a laminated sample (satin can bubble). Tassels bought in from a trim maker to a sample."
+  },
+  "bulk_factory": {
+   "notes": "Printed satin MOQ set by the print mill; tassels subcontracted. Curved zip setting is the main skill point.",
+   "moq": [
+    50,
+    200
+   ]
+  }
+ },
+ "qc": [
+  "Print matched across the curved front seam within 1 cm",
+  "Zip runs smoothly along the full curve, no rippling of the facings",
+  "Satin free of bubbles, pulls or glue marks",
+  "Tassels equal length within 0.5 cm, heads firmly bound, no shedding when shaken",
+  "Strap and rings pass a 10 kg pull test",
+  "Dimensions within tolerance on POM A-F"
+ ],
+ "care": "Satin marks easily: keep dry and away from rough surfaces; spot clean with a barely damp cloth; comb tassels gently with fingers; store stuffed in the dust bag.",
+ "labels": "Woven label and care/content label in the lining pocket; no exterior logo.",
+ "packaging": "Stuffed with tissue, tassels wrapped in tissue tubes, in a cotton dust bag and a rigid box.",
+ "inspiration": {
+  "source": "https://www.pinterest.com/pin/e1_AfqPShwHZfyYuRKqdui3uJsQUXOF4aYxAN4HFbgesk0bXOm4G05-/ (purses-09.jpg)",
+  "ip_notes": "The pin is a collage of six branded saddle bags; the most representative is the top-left green printed one with pink tassels. Its protected trade dress is the saddle body and kidney flap, the two hanging straps and the initial-letter charm, plus the brand's print artwork. This design keeps the mood (jade-green printed body, pink leather strap, gold hardware, pink silk tassels, similar size) but changes: a symmetrical crescent with a curved top zip instead of the saddle shape and flap; no hanging straps and no letter charm; plain O-rings; tassels hung from the rings rather than the strap fittings; an original waterlily-and-dragonfly print instead of the pin's artwork; no logo or brand name."
+ },
+ "open_questions": [
+  "Commission the original waterlily artwork and approve a strike-off on the satin.",
+  "Source a tassel maker or confirm in-house tassel making time."
+ ]
+}

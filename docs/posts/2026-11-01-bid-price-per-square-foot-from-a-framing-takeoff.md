@@ -3,6 +3,7 @@ title: "Bid price per square foot, straight from a framing takeoff"
 date: 2026-11-01
 tags: [construction, estimating, wall-framing-takeoff]
 description: The free wall-framing-takeoff budget now reports bid price per sq ft of floor, after overhead and profit, next to cost per sq ft.
+folded_into: writing/how-to-bid-a-framing-job-markup-margin-and-price-per-square-foot/
 ---
 
 Builders quote by the square foot, but a takeoff gives line items. The

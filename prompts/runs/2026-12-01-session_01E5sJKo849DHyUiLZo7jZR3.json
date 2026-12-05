@@ -1,0 +1,126 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01E5sJKo849DHyUiLZo7jZR3",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T23:28:48Z",
+  "ended": "2026-12-01T23:32:38Z",
+  "wall_minutes": 4.09,
+  "tokens_in": 2697127,
+  "tokens_out": 9722,
+  "cost_usd": 1.2723,
+  "tool_calls": 36,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21212",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Every bet has no free Next item, and seller-books (the bet named by 'Start here') already has about 75 front-door pages. A stalled bet PR that was already finished was worth more than another search page, so I followed the --bets 'Finish first' list instead.",
+      "did": "Merged PR #21102 (cmmc, bet #4: the audit schedule import reads a month grid), which was green and clean but whose session had stopped. Re-landed PR #21145 (einvoice-pro, bet #3: the port-terms fix) by merging main in and resolving a ROADMAP Done conflict, as PR #21212.",
+      "result": "Two finished bet slices reach main instead of going stale."
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "No new post. This run landed other sessions' finished work and wrote no new feature. Both PRs carry their own ROADMAP entries.",
+      "did": "no writeup",
+      "result": null
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "security_next --claim: exit 3, 13 of 13 alerts claimed. ideas.py: nothing pending. Route: ventures/1. #21102: every check run succeeded, mergeable clean; diff reviewed (cmmc importer, site copy and tests, no sensitive paths); merged with land_pr.py merge. #21145 re-land: merged origin/main, kept both ROADMAP Done entries; in the paid app, node --test '*.test.mjs' ran 2565 tests: 2409 pass, 0 fail, 156 skipped; edition_drift reports 0 drift; risk_review: nothing blocked.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "60040fd1-e2d2-532b-96c7-e2c88147c9fc",
+    "transcripts": 1,
+    "first": "2026-12-01T23:28:48Z",
+    "last": "2026-12-01T23:32:54Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 34,
+        "input": 64,
+        "output": 9722,
+        "thinking": 1916,
+        "cache_read": 2628067,
+        "cache_write_5m": 0,
+        "cache_write_1h": 68996,
+        "api_equivalent_usd": 1.2723,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 34,
+      "input": 64,
+      "output": 9722,
+      "thinking": 1916,
+      "cache_read": 2628067,
+      "cache_write_5m": 0,
+      "cache_write_1h": 68996,
+      "api_equivalent_usd": 1.2723,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.974,
+    "tool_calls": 36,
+    "tools": {
+      "Bash": 36
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 4.09,
+      "active_minutes": 4.09,
+      "model_minutes": 1.54,
+      "tool_minutes": 2.55,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.0,
+      "basis": "review and merge a green PR, resolve one ROADMAP conflict and rerun a test suite",
+      "rate_usd_per_hour": 100.0,
+      "usd": 100.0
+    },
+    "leverage": 78.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

@@ -9,7 +9,7 @@ const sitemap = fs.readFileSync(new URL("./sitemap.xml", import.meta.url), "utf8
 test("carries the no-warranty disclaimer and licence line", () => {
   assert.match(html, /<strong>No warranty\.<\/strong>/);
   assert.match(html, /not legal, tax, financial, or accounting advice/i);
-  assert.match(html, /Free and open source/);
+  assert.match(html, /Free to use and source available/);
 });
 
 test("states the CFDI model, the PAC and the sources' limits", () => {
@@ -64,4 +64,14 @@ test("the waybill sample draws the five Carta Porte rules it plants", async () =
   assert.deepEqual([...new Set(r.findings.map((f) => f.rule))], ["MX-071", "MX-072", "MX-073", "MX-075", "MX-076"]);
   assert.equal(r.meta.waybills, 1);
   assert.match(html, /id="cp-sample"/);
+});
+
+// 2026-11-22: cfdi.mjs and its SAT catalogues are about 340 kB compressed; a static import held every handler on the
+// page (and the RFC check) until they had arrived. It loads with import() on first use; the RFC check stays static.
+test("the CFDI checker loads on demand, not in the page's static imports", () => {
+  const mod = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
+  const statics = [...mod.matchAll(/import\s*\{[^}]*\}\s*from\s*"([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual(statics, ["./mexico.mjs"]);
+  assert.match(mod, /import\("\.\/cfdi\.mjs"\)/);
+  assert.match(mod, /async function show\(text\)\{let checkCfdi;try\{\(\{checkCfdi\}=await loadCfdi\(\)\)/);
 });

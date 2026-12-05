@@ -1,0 +1,416 @@
+{
+ "id": "SH-169",
+ "name": "Fur-cuff winter sneaker boot",
+ "category": "shoe",
+ "occasion": [
+  "day",
+  "travel"
+ ],
+ "description": "Mid-calf winter boot built on a retro running-sneaker lower in oat suede with soft grey leather overlays, topped by a padded shaft hidden under a deep fold-over cuff of dense pale-grey faux fur. Lace-up front with a long grey lace finished in fluffy pompoms; warm faux-fur lining throughout; light white cupsole with a grey midline. Plain overlays, no stripes or marks.",
+ "design_details": [
+  "Low retro sneaker lower: oat suede vamp and quarters, light-grey leather toe bumper, two horizontal leather saddle bands along the side and a heel counter overlay (no crossed or diagonal side stripes)",
+  "Padded water-repellent nylon shaft to mid-calf (24 cm from floor at base size) entirely covered by a 15 cm deep fold-over faux-fur cuff",
+  "Five pairs of lace eyelets; long round grey lace wrapping the ankle, finished with two 5 cm faux-fur pompoms",
+  "Inside: 12 mm faux-fur (or shearling) lining in the shaft and quarters; removable fur-topped insole",
+  "White EVA/rubber cupsole, 3 cm heel, 2 cm forefoot, grey midline groove, siped outsole for grip"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M36 336 C34 324 40 318 52 318 L258 318 C266 318 270 326 268 338 C266 350 256 352 246 352 L56 352 C44 352 38 346 36 336 Z\" fill=\"#fff\" stroke-width=\"1.8\"/><path d=\"M42 332 L266 332\" stroke-width=\"1\"/><path d=\"M46 344 L262 344\" stroke-dasharray=\"2 3\" stroke-width=\"0.8\"/><path d=\"M52 318 C40 312 40 296 60 288 C86 276 108 258 122 232 L132 206 L254 206 C260 240 262 290 258 318 Z\" fill=\"#fff\" stroke-width=\"1.8\"/><path d=\"M58 318 C48 306 52 294 68 290 C82 288 92 302 94 318\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M96 280 C140 268 200 266 254 270\" stroke-width=\"1.2\"/><path d=\"M98 286 C140 274 200 272 254 276\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M100 304 C150 298 210 298 256 302\" stroke-width=\"1.2\"/><path d=\"M104 298 C150 292 210 292 256 296\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M222 318 C222 280 232 240 254 226\" stroke-width=\"1.2\"/><path d=\"M228 316 C228 282 236 246 256 232\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M118 238 L130 210 L144 210 L132 244\" stroke-width=\"1\"/><circle cx=\"128\" cy=\"222\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"124\" cy=\"234\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M116 214 C104 176 108 124 122 92 C150 70 232 66 264 86 C280 124 282 178 270 214 C232 226 152 226 116 214 Z\" fill=\"#fff\" stroke-width=\"1.8\"/><path d=\"M120 204 C160 214 232 214 268 204\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M140 110 q4 -6 8 0\" stroke-width=\"0.9\"/><path d=\"M176 100 q4 -6 8 0\" stroke-width=\"0.9\"/><path d=\"M214 104 q4 -6 8 0\" stroke-width=\"0.9\"/><path d=\"M244 120 q4 -6 8 0\" stroke-width=\"0.9\"/><path d=\"M150 150 q4 -6 8 0\" stroke-width=\"0.9\"/><path d=\"M190 140 q4 -6 8 0\" stroke-width=\"0.9\"/><path d=\"M230 160 q4 -6 8 0\" stroke-width=\"0.9\"/><path d=\"M138 186 q4 -6 8 0\" stroke-width=\"0.9\"/><path d=\"M176 180 q4 -6 8 0\" stroke-width=\"0.9\"/><path d=\"M216 190 q4 -6 8 0\" stroke-width=\"0.9\"/><path d=\"M252 184 q4 -6 8 0\" stroke-width=\"0.9\"/><path d=\"M126 214 C112 222 104 232 100 248 M130 216 C126 232 124 246 122 262\" stroke-width=\"1.6\"/><path d=\"M128 214 C112 206 100 214 106 224 C110 230 122 222 128 214\" stroke-width=\"1.4\"/><circle cx=\"98\" cy=\"258\" r=\"11\" fill=\"#fff\" stroke-width=\"1.4\"/><circle cx=\"122\" cy=\"272\" r=\"10\" fill=\"#fff\" stroke-width=\"1.4\"/><path d=\"M92 254 l4 3 M100 262 l4 -2 M118 268 l4 3\" stroke-width=\"0.8\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M104 340 C104 328 112 322 126 322 L174 322 C188 322 196 328 196 340 C196 352 186 358 174 358 L126 358 C114 358 104 352 104 340 Z\" fill=\"#fff\" stroke-width=\"1.8\"/><path d=\"M106 336 L194 336\" stroke-width=\"1\"/><path d=\"M112 322 C108 290 110 240 116 214 L184 214 C190 240 192 290 188 322 Z\" fill=\"#fff\" stroke-width=\"1.8\"/><path d=\"M128 322 C126 290 132 262 150 254 C168 262 174 290 172 322\" stroke-width=\"1.2\"/><path d=\"M134 320 C132 292 136 268 150 261 C164 268 168 292 166 320\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M150 214 L150 254\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M82 210 C70 170 74 120 90 90 C120 66 180 66 210 90 C226 120 230 170 218 210 C180 224 120 224 82 210 Z\" fill=\"#fff\" stroke-width=\"1.8\"/><path d=\"M86 200 C124 212 176 212 214 200\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M110 110 q4 -6 8 0\" stroke-width=\"0.9\"/><path d=\"M146 100 q4 -6 8 0\" stroke-width=\"0.9\"/><path d=\"M182 110 q4 -6 8 0\" stroke-width=\"0.9\"/><path d=\"M100 150 q4 -6 8 0\" stroke-width=\"0.9\"/><path d=\"M140 146 q4 -6 8 0\" stroke-width=\"0.9\"/><path d=\"M180 156 q4 -6 8 0\" stroke-width=\"0.9\"/><path d=\"M120 186 q4 -6 8 0\" stroke-width=\"0.9\"/><path d=\"M164 184 q4 -6 8 0\" stroke-width=\"0.9\"/><path d=\"M200 176 q4 -6 8 0\" stroke-width=\"0.9\"/></svg>"
+ },
+ "base_size": "EU 38",
+ "size_range": [
+  "EU 35",
+  "EU 36",
+  "EU 37",
+  "EU 38",
+  "EU 39",
+  "EU 40",
+  "EU 41",
+  "EU 42"
+ ],
+ "materials": [
+  {
+   "role": "upper",
+   "name": "Calf suede, oat",
+   "composition": "Bovine split suede",
+   "weight": "1.2-1.4 mm",
+   "consumption": 3.5,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    4,
+    10
+   ],
+   "alternatives": [
+    "Nubuck, oat"
+   ]
+  },
+  {
+   "role": "overlay",
+   "name": "Smooth calf, light grey",
+   "composition": "Bovine leather",
+   "weight": "1.0 mm",
+   "consumption": 1.5,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    5,
+    12
+   ]
+  },
+  {
+   "role": "shaft",
+   "name": "Water-repellent nylon taffeta, light grey, quilted to 60 g wadding",
+   "composition": "Nylon / polyester wadding",
+   "width_cm": 145,
+   "consumption": 0.35,
+   "unit": "m",
+   "est_cost_per_unit": [
+    8,
+    18
+   ]
+  },
+  {
+   "role": "cuff",
+   "name": "Long-pile faux fur, pale grey",
+   "composition": "Modacrylic/polyester pile on knit backing",
+   "weight": "~25 mm pile",
+   "width_cm": 150,
+   "consumption": 0.35,
+   "unit": "m",
+   "est_cost_per_unit": [
+    18,
+    40
+   ],
+   "alternatives": [
+    "Toscana shearling (real, much higher cost)"
+   ]
+  },
+  {
+   "role": "lining",
+   "name": "Short-pile faux fur, ivory",
+   "composition": "Polyester",
+   "width_cm": 150,
+   "consumption": 0.4,
+   "unit": "m",
+   "est_cost_per_unit": [
+    10,
+    20
+   ]
+  },
+  {
+   "role": "sole",
+   "name": "Cupsole, white with grey midline groove, EVA/rubber",
+   "composition": "EVA midsole, rubber outsole",
+   "consumption": 1,
+   "unit": "pair",
+   "est_cost_per_unit": [
+    12,
+    35
+   ],
+   "notes": "Stock cupsole from a sole supplier, chosen on a plain unmarked mould; custom mould is not viable for one-offs."
+  }
+ ],
+ "trims": [
+  {
+   "name": "Laces",
+   "spec": "Round grey polyester lace, 5 mm, 180 cm",
+   "qty": 2,
+   "placement": "Front",
+   "est_cost_each": [
+    0.5,
+    2
+   ]
+  },
+  {
+   "name": "Pompoms",
+   "spec": "Faux-fur pompoms 5 cm with ring loop",
+   "qty": 4,
+   "placement": "Lace ends",
+   "est_cost_each": [
+    0.5,
+    2
+   ]
+  },
+  {
+   "name": "Eyelets",
+   "spec": "Grey enamel 5 mm eyelets",
+   "qty": 20,
+   "placement": "Eye stay",
+   "est_cost_each": [
+    0.05,
+    0.2
+   ]
+  },
+  {
+   "name": "Counter and toe puff",
+   "spec": "Thermoplastic heel counter and light toe puff",
+   "qty": 2,
+   "est_cost_each": [
+    0.5,
+    2
+   ]
+  },
+  {
+   "name": "Insole",
+   "spec": "Removable EVA insole topped with short-pile faux fur",
+   "qty": 2,
+   "est_cost_each": [
+    2,
+    6
+   ]
+  },
+  {
+   "name": "Thread and adhesive",
+   "spec": "Bonded nylon Tex 70 colour-matched; PU cement and primer",
+   "qty": 1,
+   "est_cost_each": [
+    3,
+    8
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Last",
+   "spec": "Sneaker-boot last with generous toe and instep room for fur lining; 3 cm heel; size run EU 35-42."
+  },
+  {
+   "area": "Upper",
+   "spec": "Suede quarters and vamp, leather toe bumper and saddle bands lapped and double-stitched; padded nylon shaft joined at the collar line; faux-fur lining sewn to shaft and quarters."
+  },
+  {
+   "area": "Cuff",
+   "spec": "Faux-fur cuff cut with pile running down, joined at back seam with pile brushed out of the seam, stitched to the top of the shaft and folded down 15 cm; light tacks at side seams stop it riding up."
+  },
+  {
+   "area": "Lasting",
+   "spec": "Strobel or board-lasted over the thermoplastic counter and toe puff; cupsole cemented and stitched round the sidewall."
+  },
+  {
+   "area": "Finishing",
+   "spec": "Suede brushed, laces threaded and pompoms attached by split ring, insole set, pair matched for cuff height."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Insole length",
+   "how": "Heel to toe along insole centre line",
+   "base": 24.8,
+   "tol": 0.3,
+   "grade": 0.67
+  },
+  {
+   "code": "B",
+   "name": "Ball girth",
+   "how": "Around last at ball",
+   "base": 23.5,
+   "tol": 0.4,
+   "grade": 0.5
+  },
+  {
+   "code": "C",
+   "name": "Shaft height",
+   "how": "Floor to top fold of cuff at back",
+   "base": 24,
+   "tol": 0.5,
+   "grade": 0.3
+  },
+  {
+   "code": "D",
+   "name": "Calf circumference at cuff",
+   "how": "Around the folded cuff top",
+   "base": 42,
+   "tol": 1,
+   "grade": 0.8
+  },
+  {
+   "code": "E",
+   "name": "Cuff depth",
+   "how": "Top fold to cuff edge",
+   "base": 15,
+   "tol": 0.5,
+   "grade": 0
+  },
+  {
+   "code": "F",
+   "name": "Heel height",
+   "how": "Floor to seat at back",
+   "base": 3,
+   "tol": 0.2,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "height",
+   "label": "Boot height",
+   "default": "mid",
+   "choices": [
+    {
+     "id": "ankle",
+     "label": "Ankle boot, 10 cm cuff",
+     "instructions": "Shorten shaft 7 cm; cuff depth 10 cm.",
+     "pom_delta": {
+      "C": -7,
+      "E": -5,
+      "D": -6
+     },
+     "material_delta": -0.6,
+     "labour_delta_minutes": -30
+    },
+    {
+     "id": "mid",
+     "label": "Mid-calf (base)"
+    },
+    {
+     "id": "tall",
+     "label": "Below-knee, 34 cm",
+     "instructions": "Lengthen shaft 10 cm; add side zip for entry; cuff depth unchanged.",
+     "pom_delta": {
+      "C": 10,
+      "D": 6
+     },
+     "material_delta": 0.6,
+     "labour_delta_minutes": 50,
+     "cost_delta": [
+      3,
+      8
+     ]
+    }
+   ]
+  },
+  {
+   "id": "calf",
+   "label": "Calf width",
+   "default": "standard",
+   "choices": [
+    {
+     "id": "standard",
+     "label": "Standard (base)"
+    },
+    {
+     "id": "wide",
+     "label": "Wide calf +4 cm",
+     "instructions": "Grade shaft and cuff +4 cm at calf line.",
+     "pom_delta": {
+      "D": 4
+     },
+     "material_delta": 0.1,
+     "labour_delta_minutes": 15
+    },
+    {
+     "id": "slim",
+     "label": "Slim calf -3 cm",
+     "instructions": "Reduce shaft and cuff 3 cm at calf line.",
+     "pom_delta": {
+      "D": -3
+     }
+    }
+   ]
+  },
+  {
+   "id": "fur",
+   "label": "Cuff and lining",
+   "default": "faux",
+   "choices": [
+    {
+     "id": "faux",
+     "label": "Faux fur (base)"
+    },
+    {
+     "id": "shearling",
+     "label": "Real shearling cuff and lining",
+     "instructions": "Replace both with dyed shearling; seams butted and zig-zagged.",
+     "labour_delta_minutes": 60,
+     "cost_delta": [
+      90,
+      220
+     ]
+    },
+    {
+     "id": "knit",
+     "label": "Chunky knit cuff",
+     "instructions": "Replace fur cuff with a 15 cm double-layer rib-knit cuff in grey wool (saves roughly the faux-fur cuff cost; no extra trims).",
+     "labour_delta_minutes": -10
+    }
+   ]
+  },
+  {
+   "id": "sole",
+   "label": "Sole",
+   "default": "cupsole",
+   "choices": [
+    {
+     "id": "cupsole",
+     "label": "White cupsole 3 cm (base)"
+    },
+    {
+     "id": "lug",
+     "label": "Lug rubber sole for snow, 3.5 cm",
+     "instructions": "Swap for a plain lug sole; check last fit.",
+     "pom_delta": {
+      "F": 0.5
+     },
+     "cost_delta": [
+      5,
+      15
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Oat / pale grey fur",
+  "Cream / ivory fur",
+  "Taupe / chocolate fur",
+  "Black / black fur"
+ ],
+ "mtm_measurements": [
+  "Foot length (both feet, standing)",
+  "Ball girth",
+  "Instep girth",
+  "Ankle circumference",
+  "Calf circumference at 24 cm from floor",
+  "Usual sneaker size",
+  "Sock thickness worn"
+ ],
+ "labour_minutes": [
+  420,
+  660
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Bespoke or small-batch shoemaker with sneaker/cupsole experience; uses a stock last adjusted with fittings. One fitting on a suede mock-up shoe."
+  },
+  "mtm_factory": {
+   "notes": "Casual-shoe factory with an MTM line; stock cupsole and last per size; cuff sewing needs a fur-handling machinist."
+  },
+  "bulk_factory": {
+   "notes": "Requires sole moulds or stock soles per size and a size run of lasts; fur shedding needs a clean-room cutting step.",
+   "moq": [
+    200,
+    600
+   ]
+  }
+ },
+ "qc": [
+  "Pair matched: cuff height within 0.5 cm, colour of suede and fur matched",
+  "No sole lift on a flex test; sidewall stitching even",
+  "Fur pile brushed out of all seams; no bald patches",
+  "No stripe or mark that resembles any brand's side marking",
+  "Laces and pompoms secure under a 3 kg pull",
+  "Measurements within tolerance on POM A-F"
+ ],
+ "care": "Spray suede with a water and stain protector before wear; brush suede and fur dry; spot-clean only; dry away from heat stuffed with paper.",
+ "labels": "Printed size and content on the insole underside; maker's blind stamp on the inner quarter.",
+ "packaging": "Pair in a shoe box with tissue, cuffs folded up and stuffed, cotton dust bags.",
+ "inspiration": {
+  "source": "https://www.pinterest.com/pin/e1_AfqPShyXUmjLUVcjIx18Bn4U19xq8uNpVQE4DCJnAdeXT0uHaVjp/ (shoes-01.jpg)",
+  "ip_notes": "The pin shows a sports brand's winter sneaker boot whose lower carries the brand's crossed side-stripe marking, with a text overlay naming the brand. This design keeps the mood (retro sneaker lower in oat/grey, fur fold-over cuff, pompom laces, white sole) but changes: the side stripes are replaced by two plain horizontal saddle bands and a heel counter overlay; a stock plain cupsole with no moulded marks; no logo, tab text or brand name."
+ },
+ "open_questions": [
+  "Shoemaker to confirm stock cupsole and last availability in the size run.",
+  "Faux fur supplier with a pale-grey dense pile to match the pin."
+ ]
+}

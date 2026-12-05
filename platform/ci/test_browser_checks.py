@@ -158,7 +158,7 @@ class Registry(unittest.TestCase):
         self.assertEqual(
             set(bc.CHECKS),
             {"journey", "sweep", "contrast", "roundtrip", "presets", "highlight",
-             "sideways", "optout"},
+             "sideways", "optout", "framerate"},
         )
 
     def test_every_enumeration_of_the_checks_agrees(self):
@@ -230,9 +230,10 @@ class Registry(unittest.TestCase):
         # goes stale the moment the check joins CHECKS, and the assertion at
         # the bottom fails then so the exemption cannot outlive its reason.
         pending = {
-            "framerate": "docs/reports/2026-11-03-homepage-frame-rate.md: add it "
-                         "to both CHECKS tuples and the two lists in "
-                         "browser-checks-ci.yml in one control-plane PR",
+            # framerate was registered by the 2026-11-26 red-team run after three
+            # runs against a fresh build all read ~60 fps (budget 30); the names
+            # below still say "the same control-plane PR as framerate": that PR
+            # is open to any run now, since nothing waits for the owner.
             # Found by the 2026-11-13 red-team run: these three landed after
             # framerate without registering, and this test (nightly only) went
             # red on main. Each exits 1 on a defect, so each is check-shaped.
@@ -252,6 +253,18 @@ class Registry(unittest.TestCase):
             # does not start red. docs/reports/2026-11-19-paper-print-legibility.md
             "paper": "text that fades on paper; run with --with-fix against a "
                      "build, then register in the same control-plane PR as framerate",
+            # 2026-11-19 polish run (PR #17735) landed it unregistered and this
+            # test went red on main; found by that day's red-team run.
+            "ask-suggestions-check": "taps each /ask/ example question and judges "
+                                     "the answer; register in the same control-plane "
+                                     "PR as framerate",
+            # 2026-11-26 polish run (phone probe): its first reading over the
+            # construction front doors is 126 sideways swipes on 495 pages
+            # (docs/reports/polish-2026-11-26-phone-probe.md), so registering
+            # now would start the nightly red; it also needs an --only build.
+            "phone-probe-check": "bet front doors on a 390 px phone (swipes, small "
+                                 "fields, tall rows); register once the 126 swipes "
+                                 "are worked down",
         }
         # Browser tools run by hand on purpose, never by the nightly. Each
         # entry says why it is not a check.
@@ -259,6 +272,8 @@ class Registry(unittest.TestCase):
             "lighthouse": "needs a separately installed Lighthouse binary "
                           "(LIGHTHOUSE=...) and reports scores; polish runs "
                           "read the numbers, a nightly pass/fail would not",
+            "page-bench": "a before/after timing bench for perf runs; it prints "
+                          "medians for a chosen page and has no budget to fail",
         }
         stale = sorted(set(pending) & registered)
         self.assertFalse(stale, f"{stale} is in CHECKS now: delete it from `pending`.")
@@ -636,10 +651,6 @@ class DiscoverModules(unittest.TestCase):
         self.assertIn(os.path.join(bc.PAGES, "node_modules"), roots)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class OnlyFilter(unittest.TestCase):
     """`--only`, and the two guarantees that keep it from hiding a non-run.
 
@@ -749,3 +760,7 @@ class OnlyFilter(unittest.TestCase):
         """`journey` ignores the filter, so this combination must not look scoped."""
         _, text, _ = self._run(["--checks", "journey", "--only", "ebay-fee-calculator"])
         self.assertIn("ignores --only", text)
+
+
+if __name__ == "__main__":
+    unittest.main()

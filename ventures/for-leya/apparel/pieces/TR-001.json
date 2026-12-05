@@ -1,0 +1,530 @@
+{
+  "id": "TR-001",
+  "name": "Wide-leg double-pleated wool trouser",
+  "category": "trouser",
+  "occasion": [
+    "work",
+    "day",
+    "evening",
+    "travel"
+  ],
+  "description": "High-waisted wide-leg trouser with two deep inward-facing pleats each side, slant side pockets and jetted back pockets with button. Cut in worsted wool flannel and half-lined at the front to the knee, it falls straight and full from the hip to a deep blind-stitched hem. Tailored waistband with curtain, hook and bar and extended tab.",
+  "design_details": [
+    "Two pleats each side of front, facing in towards the fly (reverse pleats): 4 cm and 3 cm deep, stitched down 3 cm and pressed into a sharp crease to hem",
+    "High rise sitting at the natural waist; 4 cm waistband split at CB for alteration",
+    "Slant side pockets with 1.5 cm facing, topstitched 0.6 cm; cotton pocket bags stayed to the fly",
+    "Two jetted back pockets with a buttonhole on the lower jet and horn button; one dart above each pocket",
+    "Fly-front zip with fly shield, J-stitched fly, hook and bar plus inside button on the waistband extension",
+    "Wide leg, 30 cm hem width (flat), 5 cm blind-stitched hem, no cuff",
+    "Six belt loops, 1 cm wide"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M92 58 L208 58 Q224 80 230 110 L240 382 L154 382 L151 138 L150 134 L149 138 L146 382 L60 382 L70 110 Q76 80 92 58 Z\" fill=\"#fff\"/><path d=\"M92 40 L208 40 L208 58 L92 58 Z\" fill=\"#fff\"/><path d=\"M61 366 L146 366 M154 366 L239 366\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><path d=\"M150 40 L150 134\"/><path d=\"M150 58 L138 58 L138 118 Q138 130 150 134\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><circle cx=\"145\" cy=\"49\" r=\"2.6\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M128 58 L127 92 M112 58 L111 86 M172 58 L173 92 M188 58 L189 86\"/><path d=\"M127 92 L103 382 M173 92 L197 382\" stroke-width=\"0.7\"/><path d=\"M100 58 L72 112 M200 58 L228 112\"/><path d=\"M104 58 L76 113 M196 58 L224 113\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><rect x=\"97\" y=\"37\" width=\"5\" height=\"24\" rx=\"1\" fill=\"#fff\" stroke-width=\"1\"/><rect x=\"200\" y=\"37\" width=\"5\" height=\"24\" rx=\"1\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M92 43.5 L208 43.5 M92 54.5 L208 54.5\" stroke-width=\"0.6\" stroke-dasharray=\"2 2\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M92 58 L208 58 Q226 84 231 112 L241 382 L155 382 L151.5 152 L150 146 L148.5 152 L145 382 L59 382 L69 112 Q74 84 92 58 Z\" fill=\"#fff\"/><path d=\"M92 40 L208 40 L208 58 L92 58 Z\" fill=\"#fff\"/><path d=\"M61 366 L146 366 M154 366 L239 366\" stroke-width=\"1\" stroke-dasharray=\"3 3\"/><path d=\"M150 40 L150 58 L150 146\" stroke-width=\"1.2\"/><path d=\"M147 40 L150 58 L153 40\" stroke-width=\"0.8\"/><path d=\"M104 80 L134 80 L134 85 L104 85 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M104 82.5 L134 82.5\" stroke-width=\"0.6\"/><path d=\"M119 58 L119 78\" stroke-width=\"1\"/><circle cx=\"119\" cy=\"91\" r=\"2.4\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M166 80 L196 80 L196 85 L166 85 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M166 82.5 L196 82.5\" stroke-width=\"0.6\"/><path d=\"M181 58 L181 78\" stroke-width=\"1\"/><circle cx=\"181\" cy=\"91\" r=\"2.4\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M103 128 L101 382 M197 128 L199 382\" stroke-width=\"0.7\"/><rect x=\"97\" y=\"37\" width=\"5\" height=\"24\" rx=\"1\" fill=\"#fff\" stroke-width=\"1\"/><rect x=\"147.5\" y=\"37\" width=\"5\" height=\"24\" rx=\"1\" fill=\"#fff\" stroke-width=\"1\"/><rect x=\"200\" y=\"37\" width=\"5\" height=\"24\" rx=\"1\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M92 43.5 L208 43.5 M92 54.5 L208 54.5\" stroke-width=\"0.6\" stroke-dasharray=\"2 2\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M70 196 L70 300 Q95 318 120 300 L120 196 Z\" stroke-width=\"0.9\" stroke-dasharray=\"4 3\"/><path d=\"M180 196 L180 300 Q205 318 230 300 L230 196 Z\" stroke-width=\"0.9\" stroke-dasharray=\"4 3\"/><path d=\"M22 196 L22 280 Q22 292 36 292 L54 292 L54 196 Z\" fill=\"#fff\"/><path d=\"M28 200 L28 278 Q28 286 38 286 L48 286\" stroke-width=\"0.8\" stroke-dasharray=\"2 2\"/><path d=\"M14 150 L286 150 L286 186 L14 186 Z\" fill=\"#fff\"/><path d=\"M14 186 L286 186 L286 198 L14 198 Z\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M14 192 L286 192\" stroke-width=\"0.7\" stroke-dasharray=\"2 2\"/><path d=\"M14 168 L286 168\" stroke-width=\"0.6\" stroke-dasharray=\"1 3\"/><path d=\"M146 150 L150 168 L154 150 M150 168 L150 198\" stroke-width=\"1\"/><path d=\"M30 160 L42 160 Q46 160 46 164 L46 172 Q46 176 42 176 L36 176\" stroke-width=\"1.4\"/><path d=\"M266 160 L274 160 L274 176 L266 176 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><circle cx=\"64\" cy=\"168\" r=\"3\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M90 150 L90 198 M210 150 L210 198\" stroke-width=\"0.8\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40), waist 72 cm",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Worsted wool flannel",
+      "composition": "100% wool",
+      "weight": "~300 gsm (11 oz)",
+      "width_cm": 150,
+      "consumption": 1.7,
+      "unit": "m",
+      "est_cost_per_unit": [
+        28,
+        60
+      ],
+      "alternatives": [
+        "Wool gabardine or 2-ply tropical wool ~240 gsm for a summer version",
+        "Wool-cashmere flannel 95/5 (higher cost, softer hand)"
+      ],
+      "notes": "Wide-leg legs nest poorly; 1.7 m at 150 cm width for base size, single direction lay for flannel nap; add 0.2 m for checks or stripes to match."
+    },
+    {
+      "role": "front half lining",
+      "name": "Cupro twill lining",
+      "composition": "100% cupro",
+      "weight": "~65 gsm",
+      "width_cm": 140,
+      "consumption": 0.7,
+      "unit": "m",
+      "est_cost_per_unit": [
+        8,
+        16
+      ],
+      "notes": "Front legs to 5 cm below knee, hemmed with a rolled edge, free-hanging."
+    },
+    {
+      "role": "pocketing",
+      "name": "Cotton pocketing",
+      "composition": "100% cotton herringbone or plain weave",
+      "weight": "~130 gsm",
+      "width_cm": 150,
+      "consumption": 0.4,
+      "unit": "m",
+      "est_cost_per_unit": [
+        5,
+        11
+      ]
+    },
+    {
+      "role": "waistband interlining",
+      "name": "Woven waistband interlining (pre-curved)",
+      "composition": "Polyester/cotton canvas with fused edge",
+      "weight": "4 cm",
+      "consumption": 1.0,
+      "unit": "m",
+      "est_cost_per_unit": [
+        1.5,
+        4
+      ]
+    },
+    {
+      "role": "interfacing",
+      "name": "Lightweight woven fusible",
+      "composition": "Cotton or polyester woven",
+      "width_cm": 90,
+      "consumption": 0.25,
+      "unit": "m",
+      "est_cost_per_unit": [
+        4,
+        9
+      ],
+      "notes": "Fly, pocket mouths, jets and back pocket area."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Zip",
+      "spec": "18 cm #3 metal or coil zip with auto-lock slider, colour matched",
+      "qty": 1,
+      "placement": "Fly",
+      "est_cost_each": [
+        1.5,
+        5
+      ]
+    },
+    {
+      "name": "Hook and bar",
+      "spec": "Trouser hook and bar, flat, nickel-free, sewn through",
+      "qty": 1,
+      "placement": "Waistband CF",
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    },
+    {
+      "name": "Buttons",
+      "spec": "18L (11 mm) four-hole horn or corozo, matte",
+      "qty": 4,
+      "placement": "2 back pockets, 1 inside waistband extension, 1 spare",
+      "est_cost_each": [
+        0.5,
+        2.5
+      ]
+    },
+    {
+      "name": "Waistband curtain",
+      "spec": "Pre-made 4 cm waistband curtain with rubber grip strip and folded edge",
+      "qty": 1,
+      "placement": "Inside waistband",
+      "est_cost_each": [
+        2,
+        6
+      ]
+    },
+    {
+      "name": "Hem tape (optional)",
+      "spec": "Trouser heel guard tape 15 mm",
+      "qty": 2,
+      "placement": "Inside back hem",
+      "est_cost_each": [
+        0.2,
+        0.8
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Polyester core-spun Tex 30 for seams; silk buttonhole twist for buttonholes",
+      "qty": 1,
+      "est_cost_each": [
+        1.5,
+        4
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label on waistband curtain at CB; printed care/content in left pocket bag",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Single-direction lay for flannel; crease line on straight grain through the centre of each front leg; pleats and pocket notches drilled."
+    },
+    {
+      "area": "Pleats",
+      "spec": "Two reverse pleats per front, depth 4 cm (inner) and 3 cm (outer), stitched down 3 cm from waist seam on the fold, then pressed into the crease to hem with a clapper."
+    },
+    {
+      "area": "Side pockets",
+      "spec": "Slant pocket mouth 17 cm, fused 2 cm stay along mouth, self facing on pocket back, cotton pocket bag French-seamed and extended to the fly as a stay. Topstitched 0.6 cm; bartacks at both ends of the mouth."
+    },
+    {
+      "area": "Back pockets",
+      "spec": "Jetted (double-welt) pocket 13 cm x 1 cm, fused behind; buttonhole on the lower jet, button on body; dart 9 cm above pocket centre."
+    },
+    {
+      "area": "Fly",
+      "spec": "Zip fly with fly shield cut on fold and lined in cupro; J-stitch at 3.5 cm from CF; bartack at the base of the fly."
+    },
+    {
+      "area": "Seams",
+      "spec": "Side and inseams 1.5 cm, pressed open, edges serged or bound in cupro (Hong Kong finish at atelier level); CB seam with 3.5 cm let-out allowance tapering to 1 cm at crotch."
+    },
+    {
+      "area": "Waistband",
+      "spec": "Cut in two halves joined at CB for alteration, 4 cm finished with woven interlining, curtain stitched in the ditch; 4 cm extension on the left with hook and bar plus inside button."
+    },
+    {
+      "area": "Lining",
+      "spec": "Front half lining to 5 cm below knee, caught in the waist and side seams, free at hem with a 1 cm rolled hem."
+    },
+    {
+      "area": "Hem",
+      "spec": "5 cm hem, blind-stitched by machine or hand-felled at atelier level; optional heel guard tape at back hem."
+    },
+    {
+      "area": "Pressing",
+      "spec": "Crease pressed front and back with a press cloth; pleats set; final press on a trouser press or by hand with clapper. 10-11 SPI throughout."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Waist",
+      "how": "Along top of waistband, closed, doubled",
+      "base": 72,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Hip",
+      "how": "Across 20 cm below top of waistband, pleats closed, doubled",
+      "base": 106,
+      "tol": 1.5,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Front rise",
+      "how": "Top of waistband at CF to crotch point, including waistband",
+      "base": 32,
+      "tol": 0.8,
+      "grade": 0.6
+    },
+    {
+      "code": "D",
+      "name": "Back rise",
+      "how": "Top of waistband at CB to crotch point, including waistband",
+      "base": 42,
+      "tol": 1,
+      "grade": 0.8
+    },
+    {
+      "code": "E",
+      "name": "Thigh",
+      "how": "Across leg 2.5 cm below crotch, doubled",
+      "base": 70,
+      "tol": 1,
+      "grade": 2.5
+    },
+    {
+      "code": "F",
+      "name": "Knee",
+      "how": "Across leg 35 cm below crotch, doubled",
+      "base": 60,
+      "tol": 1,
+      "grade": 1.5
+    },
+    {
+      "code": "G",
+      "name": "Hem width",
+      "how": "Across leg opening, doubled",
+      "base": 60,
+      "tol": 1,
+      "grade": 1.5
+    },
+    {
+      "code": "H",
+      "name": "Inseam",
+      "how": "Crotch point to hem along inseam",
+      "base": 80,
+      "tol": 1,
+      "grade": 0
+    },
+    {
+      "code": "J",
+      "name": "Outseam",
+      "how": "Top of waistband to hem along side seam",
+      "base": 111,
+      "tol": 1,
+      "grade": 0.6
+    },
+    {
+      "code": "K",
+      "name": "Waistband height",
+      "how": "Finished, at CF",
+      "base": 4,
+      "tol": 0.2,
+      "grade": 0
+    },
+    {
+      "code": "L",
+      "name": "Pleat depth (inner)",
+      "how": "Fold to fold at waist seam",
+      "base": 4,
+      "tol": 0.3,
+      "grade": 0
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "rise",
+      "label": "Rise",
+      "default": "high",
+      "choices": [
+        {
+          "id": "mid",
+          "label": "Mid rise, 3 cm lower",
+          "instructions": "Lower waist line 3 cm, re-true waist to hip measurement 3 cm lower on the body; shorten pleats.",
+          "pom_delta": {
+            "C": -3,
+            "D": -3,
+            "J": -3,
+            "L": -0.5
+          },
+          "material_delta": -0.04
+        },
+        {
+          "id": "high",
+          "label": "High, at natural waist (base)"
+        },
+        {
+          "id": "extra_high",
+          "label": "Extra high with 6 cm waistband",
+          "instructions": "Raise waist 3 cm and widen waistband to 6 cm; add waist darts in waistband if waist-to-ribcage difference exceeds 6 cm; two hook-and-bar sets.",
+          "pom_delta": {
+            "C": 3,
+            "D": 3,
+            "J": 3,
+            "K": 2
+          },
+          "material_delta": 0.05,
+          "labour_delta_minutes": 20,
+          "cost_delta": [
+            0.3,
+            1.2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "leg",
+      "label": "Leg width",
+      "default": "wide",
+      "choices": [
+        {
+          "id": "straight",
+          "label": "Full straight, 25 cm hem (flat)",
+          "pom_delta": {
+            "G": -10,
+            "F": -6
+          },
+          "material_delta": -0.15
+        },
+        {
+          "id": "wide",
+          "label": "Wide (base, 30 cm hem flat)"
+        },
+        {
+          "id": "palazzo",
+          "label": "Palazzo, 36 cm hem flat",
+          "instructions": "Widen from thigh; inseam and outseam both flared; rebalance crease line.",
+          "pom_delta": {
+            "G": 12,
+            "F": 10,
+            "E": 4
+          },
+          "material_delta": 0.35
+        }
+      ]
+    },
+    {
+      "id": "pleats",
+      "label": "Pleats",
+      "default": "double_reverse",
+      "choices": [
+        {
+          "id": "flat",
+          "label": "Flat front with one dart each side",
+          "instructions": "Remove pleat intake from hip, one 1.5 cm dart each side; crease unchanged.",
+          "pom_delta": {
+            "B": -4,
+            "L": -4
+          },
+          "material_delta": -0.05,
+          "labour_delta_minutes": -10
+        },
+        {
+          "id": "single",
+          "label": "Single reverse pleat",
+          "pom_delta": {
+            "B": -2,
+            "L": 0
+          },
+          "labour_delta_minutes": -5
+        },
+        {
+          "id": "double_reverse",
+          "label": "Double reverse pleat (base)"
+        },
+        {
+          "id": "double_forward",
+          "label": "Double forward pleats (opening to side seam)",
+          "instructions": "Fold pleats towards the side seam; pocket mouth moves 1 cm to the side to clear the pleat."
+        }
+      ]
+    },
+    {
+      "id": "length",
+      "label": "Length and hem",
+      "default": "full",
+      "choices": [
+        {
+          "id": "cropped",
+          "label": "Cropped to ankle bone",
+          "pom_delta": {
+            "H": -8,
+            "J": -8
+          },
+          "material_delta": -0.08
+        },
+        {
+          "id": "full",
+          "label": "Full, 1 cm off floor in heels (base)"
+        },
+        {
+          "id": "turnup",
+          "label": "4 cm turn-up (cuff)",
+          "instructions": "Add 8 cm + 1 cm to hem allowance; tack turn-up at side and inseams.",
+          "material_delta": 0.1,
+          "labour_delta_minutes": 15
+        }
+      ]
+    },
+    {
+      "id": "lining",
+      "label": "Lining",
+      "default": "half_front",
+      "choices": [
+        {
+          "id": "none",
+          "label": "Unlined, seams bound",
+          "instructions": "Remove knee lining (saves about 0.6 m cupro); bind seams in cupro strips.",
+          "labour_delta_minutes": 15
+        },
+        {
+          "id": "half_front",
+          "label": "Front half lining to knee (base)"
+        },
+        {
+          "id": "full",
+          "label": "Fully lined front and back",
+          "instructions": "Full-length lining 2.5 cm shorter than shell, free at hem with French tacks at inseams and side seams.",
+          "labour_delta_minutes": 35,
+          "cost_delta": [
+            12,
+            25
+          ]
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Mid grey flannel",
+    "Charcoal",
+    "Navy",
+    "Camel",
+    "Black",
+    "Chalk"
+  ],
+  "mtm_measurements": [
+    "Natural waist",
+    "Full hip (and its height below waist)",
+    "High hip",
+    "Thigh circumference",
+    "Knee circumference",
+    "Front rise (waist to crotch, front)",
+    "Total crotch length (front waist through legs to back waist)",
+    "Outseam waist to floor, in the shoes to be worn",
+    "Inseam",
+    "Seat shape notes (flat, prominent) and any waist-to-hip asymmetry"
+  ],
+  "labour_minutes": [
+    180,
+    260
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Classic tailor's work. Toile in calico for rise and seat; one fitting in the cloth before the waistband is closed and hem set. Hand-felled hem and Hong Kong seams fit the price point."
+    },
+    "mtm_factory": {
+      "notes": "Trouser MTM lines handle this well: provide rise, seat and leg-width adjustments as block options. Confirm the factory keeps a CB let-out and split waistband for later alterations."
+    },
+    "bulk_factory": {
+      "notes": "Standard tailored trouser make. Wide legs raise fabric consumption; check marker efficiency on the first lay. Approve pleat pressing and crease alignment on the size set.",
+      "moq": [
+        50,
+        150
+      ]
+    }
+  },
+  "qc": [
+    "Crease runs straight to the hem on grain from the inner pleat; legs hang without twist",
+    "Pleats equal depth left and right within 0.3 cm, stitched down neatly with no pulling",
+    "Fly lies flat, zip covered, J-stitch smooth; bartacks at fly base and pocket mouths",
+    "Jetted pockets square, jets equal 0.5 cm each, corners clean; buttons aligned to holes",
+    "Hem blind stitch invisible on the face; hem level within 0.5 cm",
+    "Waistband curtain secure and straight; hook and bar aligned",
+    "Measurements within tolerance on POM A-L"
+  ],
+  "care": "Dry clean; brush after wear and hang by the hem or on a clamp hanger; steam to refresh; press the crease with a cloth.",
+  "labels": "Woven main label on waistband curtain at CB; printed care/content (100% wool shell, cupro lining, country of origin, RN/CA no. where required) sewn into left pocket bag.",
+  "packaging": "Hung by the hem on a clamp hanger, crease aligned, in a breathable garment bag.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "The double-pleated wide-leg trouser is a 1930s-1940s tailoring archetype in the public domain. Plain unbranded horn buttons, no signature tab hardware, logo waistband or branded jacquard curtain."
+  },
+  "open_questions": [
+    "Flannel weight: 11 oz drapes well year round; 13 oz is warmer and holds the pleats harder",
+    "Whether the client wants a turn-up, which suits wide legs in heavier cloth but shortens the leg line"
+  ]
+}

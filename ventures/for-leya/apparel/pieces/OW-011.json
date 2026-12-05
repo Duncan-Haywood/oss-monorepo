@@ -1,0 +1,420 @@
+{
+  "id": "OW-011",
+  "name": "Cropped boiled-wool swing jacket with bow-tie neck",
+  "category": "outerwear",
+  "occasion": [
+    "day",
+    "work",
+    "travel",
+    "cocktail"
+  ],
+  "description": "Cropped swing jacket in boiled wool that falls in an easy A-line from a neat shoulder to just below the waist. A narrow stand collar runs into long self ties that knot into a bow at the throat, and three covered buttons close the front below. Boiled wool is felted and does not fray, so edges are cut clean and edge-stitched, and the jacket is half-lined in silk for a light, warm layer over dresses.",
+  "design_details": [
+    "Swing (trapeze) silhouette: close at the shoulder, about 30 cm of extra hem sweep, cropped to just below the natural waist",
+    "2.5 cm stand collar cut in one with two 55 cm self ties, ends cut at 45 degrees, tied in a bow at CF neck",
+    "CF opening with a 1.5 cm overlap and three 20 mm self-covered buttons with machine keyhole buttonholes",
+    "Clean-cut raw edges (boiled wool does not fray), edge-stitched 6 mm from the edge on fronts, hem and sleeve hems",
+    "Set-in bracelet-length sleeves, slightly flared to the hem",
+    "Back: 10 cm back yoke with an inverted CB pleat below it that releases the swing",
+    "Half lining in silk habotai across the shoulders and in the sleeves; exposed body seams bound in silk bias"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M132 58 L100 70 C104 92 106 110 106 128 C100 170 90 220 78 262 Q150 274 222 262 C210 220 200 170 194 128 C194 110 196 92 200 70 L168 58 Q150 62 132 58 Z\" fill=\"#fff\"/><path d=\"M150 66 L150 268\"/><path d=\"M146 70 L146 266 M154 70 L154 266\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M82 255 Q150 267 218 255\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M100 70 C88 120 74 190 64 244 L95 252 C98 210 102 160 106 128 C106 110 104 92 100 70 Z\" fill=\"#fff\"/><path d=\"M66 236 L96 244\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><g transform=\"translate(300 0) scale(-1 1)\"><path d=\"M100 70 C88 120 74 190 64 244 L95 252 C98 210 102 160 106 128 C106 110 104 92 100 70 Z\" fill=\"#fff\"/><path d=\"M66 236 L96 244\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/></g><path d=\"M130 50 C134 60 166 60 170 50 L168 58 C164 68 136 68 132 58 Z\" fill=\"#fff\"/><path d=\"M133 55 C137 63 163 63 167 55\" stroke-dasharray=\"3 2\" stroke-width=\"0.8\"/><path d=\"M147 66 C143 84 137 100 130 114 L137 116 C144 102 150 86 152 68 Z\" fill=\"#fff\"/><path d=\"M153 66 C158 84 164 98 172 110 L166 114 C158 100 152 86 149 68 Z\" fill=\"#fff\"/><g transform=\"translate(150 64) scale(0.9)\"><path d=\"M0 0 C-12 -13 -27 -9 -25 1 C-23 10 -9 8 0 0 Z\" fill=\"#fff\" stroke-width=\"1.4\"/><path d=\"M0 0 C12 -13 27 -9 25 1 C23 10 9 8 0 0 Z\" fill=\"#fff\" stroke-width=\"1.4\"/><path d=\"M-5 -2 C-12 -4 -18 -2 -19 1 M5 -2 C12 -4 18 -2 19 1\" stroke-width=\"0.7\"/><rect x=\"-4\" y=\"-4.5\" width=\"8\" height=\"9\" rx=\"2\" fill=\"#fff\" stroke-width=\"1.4\"/></g><circle cx=\"150\" cy=\"146\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"186\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"226\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M132 58 L100 70 C104 92 106 110 106 128 C100 170 90 220 78 262 Q150 274 222 262 C210 220 200 170 194 128 C194 110 196 92 200 70 L168 58 Q150 62 132 58 Z\" fill=\"#fff\"/><path d=\"M103 100 Q150 108 197 100\" stroke-width=\"1\"/><path d=\"M103 104 Q150 112 197 104\" stroke-dasharray=\"3 2\" stroke-width=\"0.8\"/><path d=\"M150 106 L150 268\" stroke-width=\"0.9\"/><path d=\"M150 106 L143 268 M150 106 L157 268\" stroke-width=\"0.6\"/><path d=\"M82 255 Q150 267 218 255\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M100 70 C88 120 74 190 64 244 L95 252 C98 210 102 160 106 128 C106 110 104 92 100 70 Z\" fill=\"#fff\"/><path d=\"M66 236 L96 244\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><g transform=\"translate(300 0) scale(-1 1)\"><path d=\"M100 70 C88 120 74 190 64 244 L95 252 C98 210 102 160 106 128 C106 110 104 92 100 70 Z\" fill=\"#fff\"/><path d=\"M66 236 L96 244\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/></g><path d=\"M130 50 Q150 55 170 50 L168 58 Q150 63 132 58 Z\" fill=\"#fff\"/><path d=\"M132 54 Q150 59 168 54\" stroke-dasharray=\"3 2\" stroke-width=\"0.8\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Boiled wool",
+      "composition": "100% merino wool knit, fulled (boiled) to a dense felted cloth",
+      "weight": "~450-550 gsm",
+      "width_cm": 140,
+      "consumption": 1.7,
+      "unit": "m",
+      "est_cost_per_unit": [
+        22,
+        50
+      ],
+      "alternatives": [
+        "Boiled wool-cashmere (90/10), softer, about 40% higher cost",
+        "Wool-mohair felted cloth (fluffier surface)",
+        "Wool melton (woven, needs edges turned or bound)"
+      ],
+      "notes": "Includes the ties (cut along the length so they do not stretch), yoke, pleat underlay and ~10% waste. Boiled wool shrinks again with steam: pre-steam the whole length before cutting."
+    },
+    {
+      "role": "lining",
+      "name": "Silk habotai half lining",
+      "composition": "100% silk",
+      "weight": "8 momme (~35 gsm)",
+      "width_cm": 114,
+      "consumption": 0.9,
+      "unit": "m",
+      "est_cost_per_unit": [
+        10,
+        20
+      ],
+      "notes": "Shoulders and sleeves only; cupro is an acceptable lower-cost alternative."
+    },
+    {
+      "role": "interfacing",
+      "name": "Lightweight knit fusible (low temperature)",
+      "composition": "Polyester tricot",
+      "width_cm": 150,
+      "consumption": 0.25,
+      "unit": "m",
+      "est_cost_per_unit": [
+        5,
+        12
+      ],
+      "notes": "Button stand, collar stand and back yoke only; test fusing temperature on the boiled wool so it does not shrink or shine."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Covered buttons",
+      "spec": "20 mm self-covered buttons on shank forms, covered in the shell",
+      "qty": 4,
+      "placement": "3 front, 1 spare",
+      "est_cost_each": [
+        0.4,
+        1.5
+      ]
+    },
+    {
+      "name": "Silk bias binding",
+      "spec": "12 mm silk habotai bias, colour matched",
+      "qty": 4,
+      "placement": "Body seams below the half lining (qty in metres)",
+      "est_cost_each": [
+        0.6,
+        1.5
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Polyester core-spun Tex 30, colour matched; contrast-free edge-stitching",
+      "qty": 1,
+      "est_cost_each": [
+        2,
+        4
+      ]
+    },
+    {
+      "name": "Felt shoulder shapes",
+      "spec": "Optional 0.3 cm felt shoulder shapes",
+      "qty": 2,
+      "est_cost_each": [
+        0.8,
+        2
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label and care/content label",
+      "qty": 2,
+      "est_cost_each": [
+        0.5,
+        2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Pre-steam the cloth. Single ply, one way. Cut edges with a rotary cutter or sharp shears in one stroke: the raw edge is the finished edge and must be smooth. Ties cut on the lengthwise grain."
+    },
+    {
+      "area": "Seams",
+      "spec": "1 cm seams sewn with a walking foot, 3 mm stitch, pressed open and edge-stitched each side (lapped-look), or pressed open and bound in silk bias where the lining stops."
+    },
+    {
+      "area": "Collar and ties",
+      "spec": "Stand collar cut double: outer stand and ties in one piece, inner stand fused. Collar sandwiched to the neckline, edge-stitched 6 mm all round; tie ends cut at 45 degrees and left raw."
+    },
+    {
+      "area": "Edges",
+      "spec": "Fronts, hem and sleeve hems are not turned: trimmed straight and edge-stitched 6 mm in with matching thread."
+    },
+    {
+      "area": "Back pleat",
+      "spec": "CB inverted pleat 5 cm deep each side, stitched under the yoke seam, pressed in with steam and a clapper so it holds without a hard crease."
+    },
+    {
+      "area": "Sleeves",
+      "spec": "Set-in sleeves with 2 cm ease; shrink the ease out of the head with steam before setting."
+    },
+    {
+      "area": "Lining",
+      "spec": "Half lining across front and back shoulders to about 8 cm below the armhole, and full sleeve linings; lower lining edge pinked and left free, sleeve linings hand-felled 2 cm above the sleeve hem."
+    },
+    {
+      "area": "Buttonholes",
+      "spec": "Machine keyhole buttonholes 22 mm on the left front (wearer's right over left), interfaced; buttons sewn with a 4 mm thread shank."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Chest",
+      "how": "Across front 2.5 cm below armhole, buttoned, doubled",
+      "base": 100,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hem",
+      "how": "Across hem, buttoned, doubled",
+      "base": 132,
+      "tol": 1.5,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "CB length",
+      "how": "CB neck seam to hem",
+      "base": 46,
+      "tol": 0.8,
+      "grade": 1
+    },
+    {
+      "code": "E",
+      "name": "Across shoulder",
+      "how": "Shoulder point to shoulder point",
+      "base": 37,
+      "tol": 0.5,
+      "grade": 1
+    },
+    {
+      "code": "F",
+      "name": "Sleeve length",
+      "how": "Shoulder point to sleeve hem",
+      "base": 54,
+      "tol": 0.8,
+      "grade": 0.8
+    },
+    {
+      "code": "G",
+      "name": "Bicep",
+      "how": "2.5 cm below armhole, doubled",
+      "base": 32,
+      "tol": 0.6,
+      "grade": 1.2
+    },
+    {
+      "code": "H",
+      "name": "Sleeve hem opening",
+      "how": "Across sleeve hem, doubled",
+      "base": 30,
+      "tol": 0.6,
+      "grade": 0.6
+    },
+    {
+      "code": "K",
+      "name": "Tie length",
+      "how": "Collar CF edge to tie tip, each tie",
+      "base": 55,
+      "tol": 1,
+      "grade": 0
+    },
+    {
+      "code": "L",
+      "name": "Collar stand height",
+      "how": "At CB",
+      "base": 2.5,
+      "tol": 0.2,
+      "grade": 0
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "cropped",
+      "choices": [
+        {
+          "id": "waist",
+          "label": "Waist length",
+          "instructions": "Shorten 4 cm; keep the same swing.",
+          "pom_delta": {
+            "D": -4,
+            "C": -4
+          },
+          "material_delta": -0.08,
+          "labour_delta_minutes": -5
+        },
+        {
+          "id": "cropped",
+          "label": "Cropped, just below waist (base)"
+        },
+        {
+          "id": "hip",
+          "label": "Hip length",
+          "instructions": "Lengthen 10 cm with the same flare; add two in-seam pockets.",
+          "pom_delta": {
+            "D": 10,
+            "C": 10
+          },
+          "material_delta": 0.25,
+          "labour_delta_minutes": 25
+        }
+      ]
+    },
+    {
+      "id": "neck",
+      "label": "Neck",
+      "default": "bow",
+      "choices": [
+        {
+          "id": "bow",
+          "label": "Stand collar with self bow ties (base)"
+        },
+        {
+          "id": "satin_ties",
+          "label": "Stand collar with double-faced satin ribbon ties",
+          "instructions": "Replace the self ties with 38 mm double-faced satin ribbon, 1.1 m, stitched into the collar stand.",
+          "material_delta": -0.1,
+          "cost_delta": [
+            4,
+            10
+          ]
+        },
+        {
+          "id": "plain",
+          "label": "Plain stand collar, no ties",
+          "instructions": "Stand collar only, closed with a covered button at the throat.",
+          "material_delta": -0.15,
+          "labour_delta_minutes": -15,
+          "cost_delta": [
+            0.4,
+            1.5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sleeve",
+      "label": "Sleeve length",
+      "default": "bracelet",
+      "choices": [
+        {
+          "id": "three_quarter",
+          "label": "Three-quarter",
+          "instructions": "Shorten 10 cm, same flare.",
+          "pom_delta": {
+            "F": -10,
+            "H": 2
+          },
+          "material_delta": -0.08,
+          "labour_delta_minutes": 0
+        },
+        {
+          "id": "bracelet",
+          "label": "Bracelet (base)"
+        },
+        {
+          "id": "full",
+          "label": "Full length to the wrist",
+          "instructions": "Lengthen 6 cm.",
+          "pom_delta": {
+            "F": 6
+          },
+          "material_delta": 0.06,
+          "labour_delta_minutes": 0
+        }
+      ]
+    },
+    {
+      "id": "lining",
+      "label": "Lining",
+      "default": "half",
+      "choices": [
+        {
+          "id": "half",
+          "label": "Half lining in silk habotai (base)"
+        },
+        {
+          "id": "full",
+          "label": "Full silk lining",
+          "instructions": "Full body lining with a CB pleat, bagged at the hem with a 1 cm jump; no bias binding needed.",
+          "labour_delta_minutes": 40,
+          "cost_delta": [
+            12,
+            25
+          ]
+        },
+        {
+          "id": "unlined",
+          "label": "Unlined, all seams bound",
+          "instructions": "Omit the lining; bind every seam in silk bias.",
+          "labour_delta_minutes": -15
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Ballet pink",
+    "Mint",
+    "Butter",
+    "Ivory"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Natural waist",
+    "High hip",
+    "Shoulder width",
+    "Across back",
+    "Neck circumference at base",
+    "Arm length shoulder point to wrist",
+    "Upper arm (bicep)",
+    "Wrist",
+    "Nape to waist (back)",
+    "Height"
+  ],
+  "labour_minutes": [
+    220,
+    340
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Straightforward for any dressmaker: no turned edges, so the time goes on clean cutting, the pleat and the collar ties. One fitting at the shoulder and length is enough on the client's block."
+    },
+    "mtm_factory": {
+      "notes": "Tell the factory the raw edges are the finish and must be cut clean in one pass; ask for a photo of a cut edge on their boiled wool. Cut from the client's fit block with the swing added below the armhole. Batch with her other pieces."
+    },
+    "bulk_factory": {
+      "notes": "Boiled wool shrinks under a hot press: set press temperature and steam on the size set. Edge-stitching must be dead straight because nothing hides it.",
+      "moq": [
+        40,
+        120
+      ]
+    }
+  },
+  "qc": [
+    "Raw edges cut smooth, no nicks or steps; edge-stitching straight at 6 mm",
+    "Ties equal length, cut ends clean, bow sits centred at the throat",
+    "Swing falls evenly from both sides; CB pleat closed and hangs straight",
+    "Hem level; fronts meet and hang without flaring apart",
+    "No shine, press marks or shrinkage puckers",
+    "Measurements within tolerance on POM A-L"
+  ],
+  "care": "Dry clean, or hand wash cold with wool detergent, press out water in a towel and dry flat; never tumble dry (it will shrink further). Steam lightly, do not iron on the face.",
+  "labels": "Woven main label at CB neck on the lining; care/content label in the left side seam.",
+  "packaging": "Folded in tissue with the ties laid flat, or on a padded hanger in a breathable bag.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "Cropped swing jackets and pussy-bow collars are generic forms. No brand's signature collar, hardware, logo buttons or trims; proportions and the raw-edge boiled-wool finish are our own."
+  },
+  "open_questions": [
+    "Confirm boiled-wool colour availability for butter and mint in small cuts; some mills only stock these seasonally"
+  ]
+}

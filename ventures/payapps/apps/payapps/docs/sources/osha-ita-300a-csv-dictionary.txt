@@ -1,0 +1,275 @@
+OSHA, "Injury Tracking Application File Upload Data Dictionary: Establishment and Form 300A"
+(Injury Tracking Application CSV Documentation, 8 pages; changelog's latest entry 2023-10-17).
+Source: https://www.osha.gov/injuryreporting/osha_ita-estab-and-summary-csv-documentation_revised.pdf
+Read 2026-12-01 (pdftotext -layout). A U.S. government work, not subject to copyright (17 U.S.C. § 105).
+Pages 1 and 4 to 8 kept as extracted; pages 2 and 3 (sandbox, FAQ, changelog) kept as well.
+----------------------------------------------------------------------------------------------
+                                                 Injury Tracking Application CSV Documentation
+
+
+
+Injury Tracking Application File Upload Data Dictionary: Establishment and Form 300A
+To report your establishment(s) injury and illness records using the File Upload feature, you must upload a CSV (comma separated value) file to
+the Injury Tracking Application (ITA) in the format specified below. This data dictionary will define the fields and formats that are required to
+upload information about the establishment and the summary data from Form 300A.
+
+If your file is processed correctly, you will receive two confirmation emails. The second e-mail will list the establishments that have been
+successfully processed. The second email will also list the errors that were found. Once corrected, you may re-upload the file. You also have the
+option to add or edit data using the web forms.
+
+If your file is not processed correctly, you will receive an email with an error message. If you do not receive a second e-mail, your data DID NOT
+properly load. Make sure your file meets the field requirements outlined in the data dictionary below.
+
+NOTE TO USERS: Please be aware that if you are submitting data for just one or for a small handful of establishments, it is much
+easier to enter the data using the web forms rather than by creating and uploading a CSV file. Simply click on the "Create
+Establishment" button and fill out two web forms for each establishment. If you already provided your establishment information
+for a previous collection(s), you only need to click on “View establishment list”, select the already entered establishment and
+provide the new 300A summary data. For the 2023 collection period and beyond, you may need to update the size classification of
+each establishment.
+
+
+Commas and Quotes in a CSV Batch File
+A CSV batch file can contain special characters, such as commas and/or quotes, so long as the value which contains the comma or quotes
+is surrounded by quotes.
+For example:
+    •   A value which contains commas, such as 1, 2, 3 Street, would need to be entered as "1, 2, 3 Street"
+    •   A value which contains quotes, such as "123 & 4 Street", would need to be entered as ""123 & 4 Street""
+
+
+
+
+                                                                    Page 1 of 8
+                                                  Injury Tracking Application CSV Documentation
+
+
+Testing Your CSV Batch File
+A testing/sandbox environment is available at https://preview.osha.gov/injuryreporting/ita which can be used to validate your CSV Batch file.
+
+Please Note:
+
+    •   Data submitted to this environment does not satisfy an employers’ requirement to provide their injury and illness data to OSHA.
+    •   Data submitted to this environment will be purged periodically.
+
+Help
+    •   If you have any questions or problems, please use the contact form located at https://www.osha.gov/injuryreporting/ita/help-request-
+        form.
+
+FAQ
+        Q: How long will it take to upload my CSV?
+        A: The amount of time it takes to upload a CSV will depend on the size of the CSV as well as the amount of current traffic the server is
+        handling. Generally, most CSV submissions are uploaded within just a few minutes. After they have been uploaded, the CSVs will be put
+        in a queue. Files in queue are processed every three hours.
+
+        Q: How many establishments can I upload at a time?
+        A: There isn’t a limit to the number of establishments that can be uploaded at a time via CSV. However, we highly recommend limiting a
+        file to 1000 records (i.e. submit multiple files of 1000 or fewer records). This will reduce the processing time required.
+
+        Q: I didn’t receive an email after I submitted my CSV.
+        A: Double-check your spam folders for an email and verify that there aren’t any filters in place that would prevent you from receiving an
+        email. If the problem persists, please complete the help request form in the link above.
+
+        Q: I am trying to submit my data using a CSV, but it keeps stripping the leading zeros from my zip codes and/or EIN field. How can I fix
+        this problem?
+        A: To stop this from happening, put an apostrophe (') in front of the zero then save it. Be aware that if you open the file again with Excel,
+        it will strip the zeros again. You can also edit it with Notepad (right click on the file and choose the "Open with…" feature). Notepad will
+        not strip the zeros.
+
+        Q: Can I include decimals in my numbers?
+        A: No. The system will reject the file if you include decimals in any of the number fields. Only enter whole numbers.
+
+                                                                     Page 2 of 8
+                                      Injury Tracking Application CSV Documentation
+
+
+
+
+Changelog
+2023-10-17   •   Updated size class categories
+             •   Updated NAICS codes accepted to include 2012, 2017, and 2022
+
+2019-19-08   •   Added EIN number
+
+2019-05-06   •   Updated the FAQ section with information on leading zeros
+
+2017-11-09   •   Updated the information on submitting Forms 300 and 301
+             •   Added an FAQ section
+
+2017-08-01   •   Added Testing/Sandbox environment information
+
+2017-03-01   •   Added CSV escape character instructions
+             •   Corrected the Annual Average Number of Employees needs to be greater
+                 than the total number of cases (Field G-J) additional validation edit check
+
+
+
+
+                                                        Page 3 of 8
+                                             Injury Tracking Application CSV Documentation
+
+
+Establishment and Summary Data Dictionary
+   1. The first row of the Establishment and Summary file must be a header row containing the column names (e.g., company_name,
+      establishment_name, etc.) specified in the table below.
+   2. Each subsequent row must contain the corresponding establishment and 300A summary information for a single establishment.
+   3. An Establishment and Summary Data file can contain data for one or more establishments.
+   4. Data for each establishment should come from that establishment’s completed OSHA Forms for Recording Work-Related Injuries and
+      Illnesses (Form 300A) or equivalent documentation.
+
+
+         Data Element                           Definition and Validations                  Format     Length   Required
+ establishment_name           The name of the establishment reporting data. The           Character   100       Yes
+                              system matches the data in your file to existing
+                              establishments based on establishment name. Each
+                              establishment MUST have a unique name.
+ ein_number                   An Employer Identification Number (EIN) is also known as    Character   9         Yes
+                              Federal Tax Identification Number and is a unique nine-     (do not
+                              digit number assigned by the IRS and is used to identify    include
+                              business entities operating in the United States.           dashes)
+                                   • Should not include dashes
+ company_name                 The name of the company that owns the establishment.        Character   100       No
+ street_address               The street address of the establishment.                    Character   100       Yes
+                                   • Should not contain a PO Box address
+ city                         The city where the establishment is located.                Character   100       Yes
+ state                        The state where the establishment is located.               Character   2         Yes
+                                   • Enter the two character postal code for the U.S.
+                                       State or Territory in which the establishment is
+                                       located.
+ zip                          The full zip code for the establishment.                    Text        9         Yes
+                                   • Must be a five or nine digit number
+
+
+
+
+                                                               Page 4 of 8
+                                            Injury Tracking Application CSV Documentation
+
+
+        Data Element                        Definition and Validations                       Format       Length   Required
+naics_code                 The North American Industry Classification System (NAICS) code Integer        6         Yes
+                           which classifies an establishment’s business. Use a 2012, 2017,
+                           or 2022 NAICS code. Find here: https://www.census.gov/naics/
+                               • Must be a number and be 6 digits in length
+industry_description       Industry Description                                              Character   300       No
+                               • You may provide an industry description in
+                                    addition to your NAICS code.
+size                       The size of the establishment based on the maximum                Integer     2         Yes
+                           number of employees which worked there at any point in
+                           the year you are submitting data for.
+                               • Enter 1 if the establishment has < 20 employees
+                               • Enter 21 if the establishment has 20-99 employees
+                               • Enter 22 if the establishment has 100-249
+                                    employees
+                               • Enter 3 if the establishment has 250+ employees
+establishment_type         Identify if the establishment is part of a state or local         Integer     1         No
+                           government.
+                               • Enter 1 if the establishment is not a government
+                                    entity
+                               • Enter 2 if the establishment is a State
+                                    Government entity
+                               • Enter 3 if the establishment is a Local
+                                    Government entity
+year_filing_for            The calendar year in which the injuries and illnesses being       Integer     4         Yes
+                           reported occurred at the establishment.
+                               • Must be a four digit number
+
+annual_average_employees   Annual Average Number of Employees                                Integer     10        Yes
+                              • Must be > 0                                                  (do not
+                              • Must be a number                                             include
+                              • Should be < 25,000                                           decimals)
+
+
+
+                                                                Page 5 of 8
+                                       Injury Tracking Application CSV Documentation
+
+
+        Data Element                      Definition and Validations                  Format    Length   Required
+total_hours_worked      Total hours worked by all employees last year              Integer     10        Yes
+                            • Must be > 0                                          (do not
+                            • Must be numeric                                      include
+                            • total_hours_worked divided by                        decimals)
+                                annual_average_employees must be < 8760
+                            • total_hours_worked divided by
+                                annual_average_employees should be > 500
+no_injuries_illnesses   Whether the establishment had any OSHA recordable          Integer     1         Yes
+                        work-related injuries or illnesses during the year.
+                            • Enter 1 if the establishment had injuries or
+                                illnesses
+                            • Enter 2 if the establishment did not have injuries
+                                or illnesses
+total_deaths            Total number of deaths (Form 300A Field G)                 Integer     10        Yes
+                            • Must be >= 0
+                            • Must be a number
+total_dafw_cases        Total number of cases with days away from work (Form       Integer     10        Yes
+                        300A Field H)
+                            • Must be >= 0
+                            • Must be a number
+total_djtr_cases        Total number of cases with job transfer or restriction     Integer     10        Yes
+                        (Form 300A Field I)
+                            • Must be >= 0
+                            • Must be a number
+total_other_cases       Total number of other recordable cases (Form 300A Field    Integer     10        Yes
+                        J)
+                            • Must be >= 0
+                            • Must be a number
+total_dafw_days         Total number of days away from work (Form 300A Field       Integer     10        Yes
+                        K)
+                            • Must be >= 0
+                            • Must be a number
+
+                                                         Page 6 of 8
+                                               Injury Tracking Application CSV Documentation
+
+
+        Data Element                          Definition and Validations                       Format    Length   Required
+total_djtr_days                Total number of days of job transfer or restriction (Form    Integer     10        Yes
+                               300A Field L)
+                                   • Must be >= 0
+                                   • Must be a number
+total_injuries                 Total number of injuries (Form 300A Field M(1))              Integer     10        Yes
+                                   • Must be >= 0
+                                   • Must be a number
+total_skin_disorders           Total number of skin disorders (Form 300A Field M(2))        Integer     10        Yes
+                                   • Must be >= 0
+                                   • Must be a number
+total_respiratory_conditions   Total number of respiratory conditions (Form 300A Field      Integer     10        Yes
+                               M(3))
+                                   • Must be >= 0
+                                   • Must be a number
+total_poisonings               Total number of poisonings (Form 300A Field M(4))            Integer     10        Yes
+                                   • Must be >= 0
+                                   • Must be a number
+total_hearing_loss             Total number of hearing loss (Form 300A Field M(5))          Integer     10        Yes
+                                   • Must be >= 0
+                                   • Must be a number
+total_other_illnesses          Total number of all other illnesses (Form 300A Field M(6))   Integer     10        Yes
+                                   • Must be >= 0
+                                   • Must be a number
+change_reason                  The reason why an establishment’s injury and illness         Character   100       No
+                               summary was changed, if applicable
+
+
+
+
+                                                                 Page 7 of 8
+                                                  Injury Tracking Application CSV Documentation
+
+
+Additional Data Validations
+In addition to the validations listed in the Data Dictionary, the following checks will be performed on your data to ensure that it is complete:
+
+    •   The sum of Injury and Illness Types (Form 300A Fields M1-M6) must equal the sum of the Number of Cases (Form 300A Fields G-J).
+    •   The Annual Average Number of Employees should be greater than the total number of cases (Field G-J).
+    •   If there are cases with days away from work (Form 300A Field H), there must be days away from work (Form 300A Field K).
+    •   If there are days away from work (Form 300A Field K), there must be cases with days away from work (Form 300A Field H).
+    •   Days away from work (Form 300A Field K) must be equal to or greater than cases with days away from work (Form 300A Field H).
+    •   If there are cases with job transfer or restriction (Form 300A Field I), there must be days with job transfer or restriction (Form 300A Field
+        L).
+    •   If there are days with job transfer or restriction (Form 300A Field L), there must be cases with days away OR job transfer or restriction
+        reported (Form 300A Field H or I).
+
+
+
+
+                                                                     Page 8 of 8
+

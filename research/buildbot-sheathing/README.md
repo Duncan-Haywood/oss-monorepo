@@ -760,6 +760,272 @@ sensor bias; the z spec is carried over from y, not sourced.
 
 ![Worst residual along and across the wall, and coverage, under the y-only and two-row bounds](experiments/m58_tworow/figure.png)
 
+**Milestone 59: does the nail's angle need its own bound?** No, at these poses. The same flip cost was taken through
+the rows of the depth point, 44.4 mm along the nail (sheathing plus required penetration, where the stud bound is
+checked), as well as the nose's. On 48 more held-out loads (seed 59), **milestone 58's two-row bound already keeps the
+depth point inside 0.03 mm (worst 0.022 mm on the G1, 0.018 mm on the H1; H232 refuted), the nail axis tilts at most
+0.034 mrad, and the four-row bound plans exactly the same presses: 100% on the G1, 99.65% on the H1 (H233, H234
+held).** The flips the bound admits are leg joints whose lever arm is the whole body, so the extra 44.4 mm against a lever arm near a
+metre should change their rows by a few percent (an estimate, not computed row by row). One seed; statics; the depth spec is carried over from the nose, not sourced.
+
+![Worst residual at the nose and the depth point, and coverage, under the two-row and four-row bounds](experiments/m59_depth/figure.png)
+
+**Milestone 60: can a stronger leg preload plan the presses the bound refuses?** Mostly. Those presses fail because
+one leg joint's torque sits so close to its gearbox's holding threshold that the 0.2 N sensor error can flip it. For
+each such case the leg preload margin was raised from 0.1 N m up a ladder. On 48 more held-out loads (seed 60),
+**raising it to 0.12 to 0.18 N m plans 17 of the H1's 18 unplanned presses (all binding on the left knee), inside
+0.03 mm at the nose and the depth point with no flip, and lifts H1 coverage from 99.67% to 99.98% (H237 held)**. The
+controller's leg effort rises by a median 0.1% (at most 13.5%, at the 1.6 m pose). Four cases stay unplanned: one
+binding on an H1 elbow, which no leg preload reaches, and three G1 cases at one load with no plan on any side, so
+H235 is refuted; preloading only the binding joint plans the same 17 (H236 refuted; the right-ankle cases of the
+development seed did not recur). One seed; statics; the ladder's steps are chosen, not tuned.
+
+![Smallest raised preload that plans each unplanned press, and the residuals of those plans](experiments/m60_jointpreload/figure.png)
+
+**Milestone 61: what is left after the leg preload raise?** On seed 60 four presses stayed unplanned: one H1 press
+binding on an elbow and three G1 presses at one load with no force plan on any hold side. A development probe on those
+four found the elbow press planned by a squeeze of 12.5 N (milestone 38's 10 N bound is a choice, not a hardware
+limit), and the G1 presses at or past the planner's own hold limit, which can be much tighter than the balance test
+that decides whether a load is "in the envelope". On 48 more held-out loads (seed 61), **the rule plus the leg raise
+plans every in-envelope press on both robots, 4050 of 4050 on the G1 and 5436 of 5436 on the H1, all inside 0.03 mm
+with no flip (H240 held)**. Neither leftover mechanism recurred, so the squeeze and envelope-band hypotheses (H238,
+H239) could not be tested. The balance gate is looser than the planner's limit on its own hold sides in 314 of 720 G1
+and 115 of 912 H1 pose-direction pairs, by up to 31 N and 44 N; other hold sides recover those loads. One seed;
+statics; the squeeze ladder and the 0.5 N band are chosen, not derived.
+
+![Balance limit minus the planner's own limit for every pose and hose direction](experiments/m61_lastfour/figure.png)
+
+**Milestone 62: is the robot's balance check the right "can this press be planned?" test?** Milestone 61 found the
+quick balance test up to 44 N more generous than the planner's own hold limit. Here the planner's limit is bisected
+over **every** hold-side combination (64 on the G1, 16 on the H1) at every pose and hose direction of 48 new held-out
+loads (seed 62). **Choosing hold sides per load closes the gap: the planner's limit equals the balance limit to
+0.01 N in 712 of 720 G1 and 904 of 912 H1 pose-direction pairs** (H241 held); the 7 G1 pairs short by more than
+0.5 N are all at 46 to 60 N, far above any working hose load. The chain plans every press inside the exact gate,
+9384 of 9384, and every press inside the balance gate, G1 3996 of 3996 and H1 5400 of 5400, all inside 0.03 mm
+(worst 0.024 mm; H242 held), the second held-out seed in a row with full coverage. The 0.5 N safety band costs 12 G1 presses (0.30%,
+H243 refuted at its 0.3% ceiling) that the chain plans anyway. One seed; statics; monotone feasibility assumed in the
+bisection.
+
+![Balance limit minus the planner's limit, on the pose's own hold sides and on the best hold-side combination](experiments/m62_exactgate/figure.png)
+
+**Milestone 63: does the 0.03 mm guarantee survive a sensor bias aimed at the robot's weakest joint?** Every check
+since milestone 55 drew the 0.2 N wrist-sensor bias in 6 random directions per seed. A real sensor's offset is not
+random, so here, for each pose and load, the bias is aimed (both signs) along the settle gradient of the joint the plan
+leaves nearest its friction threshold, on 48 new held-out loads (seed 63). **No planned press leaves 0.03 mm under
+the aimed bias: worst G1 0.0180 mm, H1 0.0203 mm** (H244 held), and the chain plans G1 1359 of 1360 and H1 1812 of
+1812 balance-envelope cases (H245 held); the one refused load sits 0.06 N under its balance limit, inside milestone
+62's 0.5 N band. The aimed bias sets a new worst on the H1 (0.0203 against 0.0182 mm for random directions) but not on
+the G1 (0.0180 against 0.0238; H246 refuted): the rule keeps the weakest joint from flipping, and what is left comes
+from flips the budget admits on other joints. One seed; statics; a first-order adversary aimed at the margin, not a
+search for the largest residual.
+
+![Worst residual under the aimed 0.2 N bias against the worst of 6 random biases, per pose and load](experiments/m63_worstbias/figure.png)
+
+**Milestone 64: how much bigger can the sensor bias get before the 0.03 mm guarantee fails?** None. The planner's
+margins are sized to a 0.2 N wrist-sensor bias; here the true bias is 0.3, 0.4, 0.6 or 1.0 N along milestone 63's
+worst direction, on 48 new held-out loads (seed 64). **At 0.3 N, 22.6% of planned G1 presses and 12.0% of planned H1
+presses leave 0.03 mm (worst 0.29 and 0.47 mm)**, against a worst of 0.02 mm at 0.2 N (H247 refuted); at 1.0 N, 82%
+and 75% (H248 held). The planner still plans at least 99.85% of balance-envelope cases at every bias, so coverage
+gives no warning. At 0.3 N every failure is a backlash flip at the press pose; from 0.4 N on, a flip in the
+reference calibration and the bias's direct effect add failures with no flip at the press (H249 refuted). The bias
+bound is a sensor specification that must hold (a known-load check before each wall), not a figure with slack behind
+it. One seed; statics; the worst direction, not random ones; the planner re-sized to a larger bias not yet run.
+
+![Worst residual and share of planned presses over 0.03 mm against the true sensor bias, planner sized to 0.2 N](experiments/m64_overbias/figure.png)
+
+**Milestone 65: does sizing the planner to a larger sensor bias restore the 0.03 mm guarantee, and what coverage does
+it cost?** Up to 0.3 N, yes, and almost nothing. Every margin is sized to the bias bound B and the true bias is B along
+the worst direction, on 12 new held-out loads (seed 65; 48 were registered, cut for run time). **Sized to 0.3 N, no
+planned press leaves 0.03 mm (worst 0.027 G1, 0.029 mm H1) and coverage is 100% G1, 99.1% H1** (H251 held), where the
+0.2 N planner left 12 to 23% of presses over spec. From 0.4 N on presses fail again (H1 2.5% at 0.4 N, both robots
+about 48% at 1.0 N; H250 refuted), but not by flips: 465 of the 485 failures have none. The worst residual grows about
+0.075 to 0.097 mm per newton of bias, the bias's direct effect through the robot's compliance, and the four-row
+budget prices only flips. Coverage stays at least 85.6% at 1.0 N (H252 refuted), so coverage is not the cost. The
+next step is to budget that direct term. 12 loads, one seed; statics.
+
+![Coverage and worst residual against the bias bound the planner is sized to, against keeping the 0.2 N planner](experiments/m65_resized/figure.png)
+
+**Milestone 66: if the planner prices the sensor bias's direct effect beside the backlash flips, does the 0.03 mm
+guarantee come back at 0.4 to 1.0 N?** No: the price is too high to plan anything. For the plan milestone 65's chain
+picks, the planner computes D, the largest first-order no-flip residual any bias within B could cause in each row, from
+the measured load alone, and accepts a press only if the flip budget plus D stays inside 0.03 mm. **D is a true bound
+(no row of 2,238 planned presses exceeds it; H254 held) but the gate passes none of them at 0.4, 0.6 or 1.0 N**
+(H255 refuted), on 12 new held-out loads (seed 66). D is linear in the bias at **0.16 to 0.18 mm per newton per press**,
+six to eight times what the margin-aimed bias of milestones 63 to 65 actually produced, so the gate certifies a press only
+up to a median 0.17 N (0.15 N at the 10th percentile). The earlier 0.2 N guarantee held against every bias tested but is
+not a certificate over every bias direction: whether a bias aimed at the direct term breaks it, once the same bias also
+enters the reference calibration, is the next test. One seed; statics.
+
+![Coverage with and without the direct-term gate, and the largest bias the gate certifies per press](experiments/m66_directterm/figure.png)
+
+**Milestone 67: does the 0.2 N guarantee survive a sensor bias aimed at the direct term, with the reference
+calibration taken under the same bias?** Yes, and it is now certified rather than only tested. Per press the
+adversary measures J, how the no-flip residual of each of the four rows moves per newton of bias when the whole chain
+re-plans and the reference calibration is re-made under that bias, and aims the bias where J is largest (almost always
+the nail's depth point, across the wall). On 8 new held-out loads (seed 67), **no planned press leaves 0.03 mm at
+0.15 or 0.2 N** (worst 0.0282 mm on the G1, 0.0215 mm on the H1; H257 and H259 held), while **at 0.3 N 34% of G1 and
+10% of H1 presses do, every one with no backlash flip** (H260 held), where milestone 65's margin-aimed bias left none.
+The calibration cancels about half of milestone 66's fixed-calibration term (median 0.46; H258 held). Checked after
+the run: the no-flip residual is **exactly linear in the bias** (to 1e-14 mm, whatever plan the chain picks), so
+B||J|| is its exact worst case over every bias direction, and it certifies every press to at least **0.213 N (G1) and
+0.279 N (H1)**. J depends only on the pose, not the hose load, so that certificate is a table computed once per
+pose. One seed; statics.
+
+![Measured through-calibration sensitivity against milestone 66's direct term, and the worst row against the aimed bias](experiments/m67_aimeddirect/figure.png)
+
+**Milestone 68: can a planner certify a press against a sensor bias of 0.3 to 1.0 N before making it?** Yes, from a
+table of one sensitivity per pose. Milestone 67's per-pose ||J|| was frozen and used as a gate after the planner:
+accept a press only if its flip budget plus B||J|| stays inside 0.03 mm in all four rows. On 12 new held-out loads
+(seed 68), under both the direct-aimed bias and the joint-margin bias, **no press the gate passed left 0.03 mm (0 of
+3,219; H261 held)**, and the table matched the sensitivity measured afresh on every new press to 4e-14 mm/N (H262
+held). Without the gate, the direct-aimed bias breaks 144 G1 and 68 H1 presses at 0.4 N (H265 held). **Coverage is
+the price: 64% of G1 and 90% of H1 cases at 0.3 N, 57% and 85% at 0.4 N, 21% and 52% at 0.6 N, 20% and 10% at
+1.0 N** (H263, H264 held). Checked after the run: against the direct-aimed bias the realised error equals the bound
+exactly, and the flip budget never decides a refusal, so the gate reduces to a **bias rating per pose**,
+0.03 mm / max||J||: 0.213 to 1.06 N on the G1 and 0.279 to 1.31 N on the H1. One seed; statics.
+
+![Gate coverage against the bias bound, and the worst row of gate-passed and refused presses under the direct-aimed bias](experiments/m68_jgate/figure.png)
+
+**Milestone 69: does a second calibration pose raise the weakest pose's bias rating?** Yes, by more than double. The
+compensated error is the press pose's error minus the calibration pose's, so the sensitivity under any calibration
+pose is a subtraction of milestone 67's table, **exact to 4e-14 mm/N on 8 new held-out loads (seed 69; H266 held)**.
+From that table alone, before the run, the best pair of calibration poses was chosen (G1 at 0.6 m and 1.0 m grip
+height, H1 at 0.8 m and 1.4 m), each pose compensated against the nearer one. Measured afresh, **the weakest bias
+rating rises from 0.213 to 0.530 N on the G1 and from 0.279 to 0.564 N on the H1** (H268 held), no press the gate
+passed left 0.03 mm (H267 held), and gate coverage is **100% (G1) and 99.3% (H1) at 0.4 N, from 58% and 85%**
+(H270 held), and 63% and 84% at 0.6 N, from 21% and 52% (H269 held). Up to 0.4 N, with two calibration poses, the
+planner's chain leaves no press over spec at all. One seed; statics; a bias that drifts between calibration and press
+is untested.
+
+![Each pose's bias rating with one and two calibration poses, and gate coverage against the bias bound](experiments/m69_tworef/figure.png)
+
+**Milestone 70: what if the force sensor's bias drifts between calibration and press?** The certificate breaks
+unless it carries the drift. With bias e<sub>r</sub> at the calibration and e<sub>r</sub> + d at the press, the
+no-flip error is **exactly J e<sub>r</sub> + S d, to 1e-14 mm on 8 new held-out loads (seed 70; H271 held)**, where
+S is the press pose's sensitivity with the calibration fixed, again one matrix per pose (H272 held). The calibration
+cancels the steady part and none of the drift, and **S is 3 to 3.5 times larger than J** (median 0.149 against
+0.043 mm/N on the G1, 0.112 against 0.039 on the H1). So a drift of only 0.1 N at a 0.4 N bias bound breaks
+**99 G1 and 32 H1 presses that milestone 69's gate certified** (worst 0.040 mm; H273 held). Adding the drift term,
+Y + B||J|| + &delta;||S|| &le; 0.03 mm, restores the guarantee: **no gate-passed press over spec at any bias
+(0.3, 0.4 N) or drift (0.05 to 0.2 N) bound** (H274 held). Coverage at a 0.4 N bias: 78% (G1) and 99% (H1) with
+0.05 N drift, 56% and 88% with 0.1 N, 14% and 25% with 0.2 N. The weakest pose tolerates only **0.162 N (G1) and
+0.189 N (H1) of drift**, against 0.53 and 0.56 N of steady bias (H275 held). In practice: bound how far the sensor
+wanders between calibration and press, and re-zero or track the bias (for example with a running estimator such as
+arXiv:2403.01068's) often enough to keep that under about 0.05 N. One seed; statics; drift swept, not sourced.
+
+![Each pose's bias rating against its drift rating, and drift-gate coverage against the drift bound](experiments/m70_drift/figure.png)
+
+**Milestone 71: how long may a press wait after the force sensor is re-zeroed?** Each press gets an **exact drift
+allowance**, a = min<sub>k</sub>(0.03 &minus; Y<sub>k</sub> &minus; B||J<sub>k</sub>||)/||S<sub>k</sub>||, computed from two
+frozen per-pose tables (milestone 69's J and milestone 70's S) with no measurement at press time. On 8 new held-out
+loads (seed 71) at a 0.4 N bias bound, the frozen tables predict every planned press to 1.3e-14 mm (H276 held) and the
+frozen drift gate passes no press over spec (H277 held). The allowance is tight both ways: **at 0.9 a none of 504
+presses leaves 0.03 mm; at 1.1 a all 503 do** (H278, H279 held). It is one number per pose: median 0.102 N (G1) and
+0.147 N (H1), **weakest 0.041 N (G1, top-height poses) and 0.091 N (H1, lowest poses)** (H280 held). Divided by a
+drift rate it is a re-zero interval: at 0.1 N/h, every **25 minutes (G1) and 55 minutes (H1)** for the weakest pose,
+5 and 11 minutes at 0.5 N/h (rates swept; no drift figure for this sensor class was found). Because J(p | r) =
+S<sub>p</sub> &minus; S<sub>r</sub> while the drift term is S<sub>p</sub> d, the calibration pose cannot change the
+drift term: only re-zeroing (or a running bias estimate) acts on it. One seed; statics; B = 0.4 N only.
+
+![Each press's drift allowance, and the worst row just under and just over it](experiments/m71_allowance/figure.png)
+
+**Milestone 72: how often must the force sensor be re-zeroed on a whole wall, and does press order matter?** Offline,
+from milestone 71's per-pose allowances over a 100-sheet wall (116 s a sheet, 62 nails each). **Re-zeroing as late as
+each press's allowance permits is provably optimal** for any press order (checked against brute force on 2,000 random
+instances, H281 held), and **press order changes nothing**: one re-zero interval spans about 14 sheets on the G1 at
+0.1 N/h (H282 held). What changes the count is **which poses the lift plan uses**. On the G1, starting the four lift
+bands at the bottom of the grip range instead of centring them drops the weak 1.2 m pose, **doubles the weakest
+allowance used (0.044 to 0.096 N) and halves the re-zeros (71 to 33 per 1,000 sheets at 0.1 N/h) at no extra moves**;
+the H1 gains nothing at three or four stops and needs five (H284 refuted in part). Holding every nail at the best pose
+cuts re-zeros 2 to 5 times but costs 46 to 51 extra lift moves a sheet, worth it only if a move took under 0.02 s.
+Overall the **re-zeros cost 0.9% (G1) and 0.3% (H1) of the cycle at 0.1 N/h and 15 s a re-zero** (H286 held).
+Drift rate and re-zero time swept, not sourced; drift linear in time; statics.
+
+![Re-zeros per 1,000 sheets against the drift rate for five plans, G1 and H1](experiments/m72_rezero/figure.png)
+
+**Milestone 73: is a re-zero schedule from an hour's drift reading safe when the force sensor's bias random-walks?**
+No. Offline, on milestone 72's 100-sheet wall, with the drift matched to the same one-hour reading (D1, swept, not
+sourced): **the linear schedule fails the wall in 100% (G1) and 72% (H1) of Monte Carlo paths** at D1 = 0.1 N when the
+bias random-walks (H289 held). A random walk outruns the straight line over any interval shorter than the reading. A
+per-press risk constraint gives each press a deadline that grows as **the allowance squared**, T = (a / &sigma;q)<sup>2</sup>,
+and milestone 72's greedy stays optimal for it (H288 held). Held to a 1% wall risk, the union bound needs 8 to 14 times
+the re-zeros (H290 held). Calibrating the risk level by Monte Carlo cuts the H1's count to 9 of 16, but not the G1's: its
+weak pose's deadline sits at the 116 s sheet period, so the failure jumps from 0% to 11% with no uniform level in between
+(H291 refuted). Because the allowance enters squared, **the G1's free lift-band offset now cuts re-zeros 76%** (99 to
+24; 57% under linear drift, H292 held), from 12.8% to 3.1% of the sheet cycle at 15 s a re-zero (H293 refuted in part).
+The practical advice: log the idle bias over several windows and check whether its spread grows as t or as &radic;t before
+building a schedule. Drift swept; isotropic Brownian walk; statics.
+
+![Re-zeros per 100 sheets under a random-walk bias: linear schedule against a 1% wall-risk schedule, G1 and H1](experiments/m73_randomwalk/figure.png)
+
+**Milestone 74: can allocating re-zero risk press by press get the G1 past its cliff?** No, and nothing can. Offline,
+on milestone 73's wall and drift models, an exact dynamic programme finds the fewest re-zeros for a per-press risk
+budget, and the same programme on each segment's largest marginal gives **a lower bound on any schedule with 1% wall
+risk**. On the G1's LAYOUT plan at D1 = 0.1 N that bound is **96 re-zeros per 100 sheets** (H295 held), and the
+simulation-calibrated allocation reaches it (96, against milestone 73's 99): the cliff is the wall's. Against the union
+bound's uniform level the allocation cuts re-zeros on 17 of 18 rows (H296 held), but against a calibrated uniform level it
+saves 0 to 9% and wins on only 9 of 20 rows (H297 refuted). On every row with 10 or more re-zeros it is **within 10% of
+the lower bound** (median 1.3%, H298 held), so the risk allocation is close to solved. The G1's banded plan now costs
+2.97% of the cycle (23 re-zeros, H299 held). The lever left is the pose plan's weakest allowance. Drift swept; isotropic
+Brownian walk; statics.
+
+![Re-zeros per 100 sheets at 1% wall risk: uniform level, per-press allocation and the lower bound, G1 and H1](experiments/m74_allocate/figure.png)
+**Milestone 75: is there a better way to spend a 1% wall risk?** (offline, `experiments/m75_riskopt/`,
+`src/buildbot_sheathing/riskdp.py`). Under a random walk the bias's norm is a 3-D Bessel process, a Markov chain on one
+variable, so the chance a stretch of presses all stay inside their allowances can be computed exactly rather than
+simulated. Re-zeros reset the walk, so the fewest re-zeros at a 1% wall risk is a dynamic programme over the wall (OPT).
+**The optimum saves at most 7% over one per-press risk level** calibrated with the same exact calculation (0 on 12 of 18
+rows; 142 against 149 at worst, G1 LAYOUT at 0.2 N/h), so splitting risk by pose is not worth the complexity (H303
+refuted). **The G1's cliff is structural**: OPT needs 96 re-zeros per 100 sheets against 99 (H302 held), because the
+1.2 m pose's deadline sits at the 116 s sheet period. The exact chain also shows that milestone 73's calibration on
+4,000 simulated walls overshot the 1% target on 5 of 18 rows, up to 1.31%: the H1 needs 10 re-zeros at 0.1 N, not 9.
+Milestone 74's lower bound (a separate code) sits at or below OPT on all 18 rows and is attained on 5, the G1's 96 among them; scored exactly, 3 of its simulation-calibrated schedules exceed 1% (up to 1.22%), so allocation's real gain is at most 149 to 142. Checked against Monte Carlo and a finer grid (H300, H301, H305 held). RW only, drift swept; statics.
+
+![Re-zeros per 100 sheets at 1% wall risk under a random-walk bias: optimal schedule against one per-press risk, G1 and H1](experiments/m75_riskopt/figure.png)
+
+**Milestone 76: can one free-air bias reading a sheet replace the force-sensor re-zeros?** Mostly, if the reading is
+good to 0.01 N. (offline, `experiments/m76_closedloop/`, `src/buildbot_sheathing/closedloop.py`). Once a sheet the tool
+hangs in free air, so its bias can be read through a gravity model, with noise s a axis (swept). A Kalman filter turns the
+readings into an estimate, and milestone 75's exact chain prices a sheet that skips its tare. **Subtracting the estimate
+from the sensor offset at every reading (TRACK) needs no tares at all on 16 of 18 cases at s = 0.01 N**, and 49 instead of
+the open-loop optimum's 96 on the G1's LAYOUT plan at 0.1 N (H310 held). Using the reading only to decide when to tare
+(READ) needs 38.4 there even with perfect readings (H308 held). At s = 0.02 N the G1's 1.2 m pose (0.044 N allowance) is
+back at its cliff, 95.7 at best (H309 held), and TRACK, whose tare rule is the same on every path, tares every sheet or
+never, so READ wins 4 of 90 comparisons (H311 refuted). A fixed 0.02 N gravity-model error unknown to the filter takes the
+wall's failure from 1% to 9.9 to 12.4% wherever a policy runs near its margin, READ as much as TRACK (H312 refuted). The
+reading pays for 3.45 s a sheet on the G1's banded plan at 15 s a tare (H313 held). Calibrated on 4,000 walls, the worst
+fresh failure was 1.56% (H307 refuted narrowly). RW only; drift and reading noise swept; statics.
+
+![Mean re-zeros per 100 sheets at 1% wall risk against free-air reading noise: tracking the offset, triggering tares, and the open-loop optimum, G1 and H1](experiments/m76_closedloop/figure.png)
+
+**Milestone 77: when the robot tracks its force bias, how should it schedule the tares it still needs?** Spread a wall
+risk budget over equal runs instead of capping each sheet's risk (offline, `experiments/m77_balance/`). The tracked
+filter's variance after j sheets does not depend on the readings, so each sheet's risk j sheets after a tare is a fixed
+table, and with it rising the fewest tares at a union-bound budget are equal runs (BALANCE). It is never worse than
+milestone 76's TRACK on 90 cases (H315 held) and needs no more tares than either closed-loop policy at 0.01 N on all 11
+large cases (H318 held), but saves a median of only 2.0% over TRACK (H317 refuted). It pays where a per-sheet level
+forced a tare every sheet: **G1 LAYOUT at 0.2 N with 0.05 N readings, 116 re-zeros against TRACK's 199 and the open-loop
+optimum's 142**. The G1's weak pose at 0.02 N stays at the open-loop optimum (97 against 96, H316 held), and a 0.02 N
+gravity-model error still fails 11.9% of walls (H319 held). Worst fresh failure 1.30% (H314 held). RW only; drift and
+reading noise swept; statics.
+
+![Re-zeros per 100 sheets at 1% wall risk against reading noise: a wall budget spread over the tracked residual's tares against one per-sheet risk level, G1 and H1 at 0.2 N](experiments/m77_balance/figure.png)
+
+**Milestone 78: can a force-sensing robot learn its own gravity-compensation error?** Yes, if it keeps the error in
+its filter and reads once right after every tare (offline, `experiments/m78_augfilter/`). The free-air bias reading
+passes through a gravity model whose error beta at the reading pose is fixed for the wall. A filter that ignores it,
+with beta drawn from N(0, 0.02&sup2;) N a axis, **fails 51.5% of walls on the G1's weak pose** at 0.01 N of reading noise
+(H321 held), and a tighter risk level rescues it only by taring every sheet, or not at all, because its own risk
+table says carried sheets are safe. Carrying
+beta in the state (AUG) and reading beta + noise right after each tare, when the bias is known to be zero (AUG+R),
+keeps every one of 72 cases calibrated (worst 1.09%, H320 held) for **67 re-zeros on that pose, against 48 with beta
+known to be zero and the open-loop optimum's 96**; the median excess over a known beta is 7.7% (H323 held), AUG+R
+needs no more re-zeros than the open-loop optimum on all 11 large cases and 0 on 9 of them (H324 held), and a fixed
+two-sigma error of 0.04 N fails 0.78% (H325 held). The post-tare reading saves 26% over AUG there, short of the 30%
+registered (H322 refuted). Beta fixed over the wall, its prior swept, not sourced; RW drift; statics.
+
+![Re-zeros per 100 sheets at 1% wall risk with an unknown gravity-model error: the naive filter recalibrated, the augmented filter, the augmented filter with a reading after each tare, and the open-loop optimum, on the 11 large cases](experiments/m78_augfilter/figure.png)
+
 **Not a rated accuracy or a safety case.** Gaussian errors, mostly swept rather than measured;
 a single nail outside its window counts as a failed sheet, though a person could pull and
 re-drive it. Nailing near people needs a risk assessment (ISO 10218, ISO/TS 15066).

@@ -1,0 +1,402 @@
+{
+ "id": "SK-006",
+ "name": "Layered tulle maxi skirt",
+ "category": "skirt",
+ "occasion": [
+  "evening",
+  "cocktail"
+ ],
+ "description": "Floor-skimming skirt of five gathered layers of soft bridal tulle over a slim A-line silk underskirt, on a narrow grosgrain-faced waistband with a concealed centre-back zip. Layers are cut to staggered lengths so the hem reads as a soft cloud rather than a hard line. Light enough to pack; the volume comes from layering, not from net petticoats or hoops.",
+ "design_details": [
+  "Five tulle layers: three full-length outer layers and two shorter inner volume layers (to knee), each gathered about 3:1 at waist",
+  "Layers left raw-edged at hem (tulle does not fray), cut 1-2 cm apart in length for a soft staggered hem",
+  "Silk charmeuse A-line underskirt, 8 cm shorter than the tulle, with French seams and rolled hem",
+  "3.5 cm waistband in self silk, faced with petersham/grosgrain for grip and a clean inside",
+  "22 cm invisible zip at CB through underskirt; tulle layers open at CB and close over the zip with a thread loop",
+  "Gathering stitched in two rows, layers basted together before attaching to the band"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M104 46 L196 46 C228 110 262 240 280 382 C200 392 100 392 20 382 C38 240 72 110 104 46 Z\" fill=\"#fff\"/><path d=\"M104 46 C130 46 170 46 196 46 C226 110 258 240 274 370 Q261.6 375 249.2 370 Q236.8 367 224.4 370 Q212.0 375 199.6 370 Q187.2 367 174.8 370 Q162.4 375 150.0 370 Q137.6 367 125.2 370 Q112.8 375 100.4 370 Q88.0 367 75.6 370 Q63.2 375 50.8 370 Q38.4 367 26.0 370 C42 240 74 110 104 46 Z\" fill=\"#fff\"/><rect x=\"104\" y=\"40\" width=\"92\" height=\"14\" fill=\"#fff\"/><path d=\"M108 54 L97.5 74 M114 54 L105.0 74 M120 54 L112.5 74 M126 54 L120.0 74 M132 54 L127.5 74 M138 54 L135.0 74 M144 54 L142.5 74 M150 54 L150.0 74 M156 54 L157.5 74 M162 54 L165.0 74 M168 54 L172.5 74 M174 54 L180.0 74 M180 54 L187.5 74 M186 54 L195.0 74 M192 54 L202.5 74\" stroke-width=\"0.5\"/><path d=\"M120 70 C112 160 92 260 80 368 M136 74 C132 170 124 270 118 372 M164 74 C168 170 176 270 182 372 M180 70 C188 160 208 260 220 368 M104 66 C92 150 66 260 48 364 M196 66 C208 150 234 260 252 364\" stroke-width=\"0.5\"/><path d=\"M24 376 C100 388 200 388 276 376\" stroke-width=\"0.6\" stroke-dasharray=\"4 3\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M104 46 L196 46 C228 110 262 240 280 382 C200 392 100 392 20 382 C38 240 72 110 104 46 Z\" fill=\"#fff\"/><path d=\"M104 46 C130 46 170 46 196 46 C226 110 258 240 274 370 Q261.6 375 249.2 370 Q236.8 367 224.4 370 Q212.0 375 199.6 370 Q187.2 367 174.8 370 Q162.4 375 150.0 370 Q137.6 367 125.2 370 Q112.8 375 100.4 370 Q88.0 367 75.6 370 Q63.2 375 50.8 370 Q38.4 367 26.0 370 C42 240 74 110 104 46 Z\" fill=\"#fff\"/><rect x=\"104\" y=\"40\" width=\"92\" height=\"14\" fill=\"#fff\"/><path d=\"M108 54 L97.5 74 M114 54 L105.0 74 M120 54 L112.5 74 M126 54 L120.0 74 M132 54 L127.5 74 M138 54 L135.0 74 M144 54 L142.5 74 M150 54 L150.0 74 M156 54 L157.5 74 M162 54 L165.0 74 M168 54 L172.5 74 M174 54 L180.0 74 M180 54 L187.5 74 M186 54 L195.0 74 M192 54 L202.5 74\" stroke-width=\"0.5\"/><path d=\"M120 70 C112 160 92 260 80 368 M136 74 C132 170 124 270 118 372 M164 74 C168 170 176 270 182 372 M180 70 C188 160 208 260 220 368 M104 66 C92 150 66 260 48 364 M196 66 C208 150 234 260 252 364\" stroke-width=\"0.5\"/><path d=\"M24 376 C100 388 200 388 276 376\" stroke-width=\"0.6\" stroke-dasharray=\"4 3\"/><path d=\"M150 54 L150 120\" stroke-width=\"0.6\" stroke-dasharray=\"1 2\"/><rect x=\"147\" y=\"118\" width=\"6\" height=\"8\" rx=\"1.5\" fill=\"#fff\" stroke-width=\"0.8\"/><rect x=\"146\" y=\"43\" width=\"8\" height=\"8\" rx=\"1\" stroke-width=\"0.8\"/></svg>"
+ },
+ "base_size": "M (UK 12 / US 8 / EU 40), waist 72 cm, for client height 168 cm in 7 cm heels",
+ "size_range": [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL"
+ ],
+ "materials": [
+  {
+   "role": "shell (tulle layers)",
+   "name": "Soft bridal / illusion tulle, extra wide",
+   "composition": "100% nylon (polyamide), fine hex mesh",
+   "weight": "~10-15 gsm",
+   "width_cm": 300,
+   "consumption": 9.5,
+   "unit": "m",
+   "est_cost_per_unit": [
+    5,
+    14
+   ],
+   "alternatives": [
+    "Silk tulle 100% silk, ~140-150 cm wide (much softer drape, consumption ~17 m, far higher cost and more fragile)",
+    "Polyester soft tulle (cheaper, slightly harsher hand)"
+   ],
+   "notes": "Each full layer: ~112 cm long x ~6 m round (3:1 gather on 2 m hip-line equivalent) cut as two 300 cm widths per layer; inner layers shorter. Includes ~8% waste. Avoid stiff dress net, which crushes and scratches."
+  },
+  {
+   "role": "underskirt",
+   "name": "Silk charmeuse",
+   "composition": "100% mulberry silk",
+   "weight": "19 momme (~80 gsm)",
+   "width_cm": 114,
+   "consumption": 2.3,
+   "unit": "m",
+   "est_cost_per_unit": [
+    24,
+    45
+   ],
+   "alternatives": [
+    "Cupro twill (cheaper, washable)",
+    "Silk crepe de chine 16 momme (matte)"
+   ]
+  },
+  {
+   "role": "waistband",
+   "name": "Silk charmeuse (self) over waistband interfacing",
+   "composition": "Silk / cotton interfacing",
+   "consumption": 0.15,
+   "unit": "m",
+   "est_cost_per_unit": [
+    6,
+    12
+   ],
+   "notes": "Interfacing cost; band face cut from underskirt fabric allowance."
+  }
+ ],
+ "trims": [
+  {
+   "name": "Petersham / grosgrain ribbon",
+   "spec": "38 mm rayon/cotton petersham, curvable, colour-matched",
+   "qty": 1,
+   "placement": "Waistband facing, ~0.8 m",
+   "est_cost_each": [
+    2,
+    6
+   ]
+  },
+  {
+   "name": "Invisible zip",
+   "spec": "22 cm, no. 3 coil",
+   "qty": 1,
+   "placement": "CB underskirt and band",
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Hook and eye",
+   "spec": "Size 2, black or nickel, hand-sewn",
+   "qty": 2,
+   "placement": "Top of CB band",
+   "est_cost_each": [
+    0.1,
+    0.5
+   ]
+  },
+  {
+   "name": "Thread",
+   "spec": "Fine polyester Tex 18-24; silk thread for hand finishing",
+   "qty": 1,
+   "est_cost_each": [
+    1.5,
+    4
+   ]
+  },
+  {
+   "name": "Labels",
+   "spec": "Woven main label, printed care/content label",
+   "qty": 2,
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Cutting",
+   "spec": "Tulle cut in single layers on a large table with weights and rotary cutter; rectangles, length grain vertical. Underskirt: 4-panel A-line on straight grain, single ply, weights."
+  },
+  {
+   "area": "Tulle seams",
+   "spec": "Layer side seams: narrow 5 mm seam, stitched twice 3 mm apart and trimmed close (or 3-thread rolled overlock), no pressing with a hot iron. CB of each layer left open 22 cm, edges turned 5 mm and stitched."
+  },
+  {
+   "area": "Gathering",
+   "spec": "Two rows of long gathering stitches at 1 and 1.5 cm on each layer; draw up to waist circumference + 2 cm; stack layers in order (shortest inside) and machine-baste together within the seam allowance."
+  },
+  {
+   "area": "Underskirt",
+   "spec": "French seams 1 cm, darted at waist, invisible zip in CB seam, 3 mm rolled hem after 24 h hang. Cut 8 cm shorter than the outer tulle."
+  },
+  {
+   "area": "Waistband",
+   "spec": "3.5 cm interfaced self band; tulle stack and underskirt sandwiched to band; inside faced with shaped petersham, hand-felled; ends finished at CB zip; two hooks and eyes. Thread loop and small button-free tie at tulle CB to keep layers closed over the zip."
+  },
+  {
+   "area": "Hem",
+   "spec": "Tulle hems left raw; trimmed on the stand with client in shoes so outer layer just clears the floor; inner layers trimmed 1-2 cm progressively shorter."
+  },
+  {
+   "area": "Pressing",
+   "spec": "Steam only, held clear of the tulle; never iron nylon tulle directly. Hang 24 h before trimming hem."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Waist",
+   "how": "Along top edge of band, fastened, doubled",
+   "base": 72,
+   "tol": 1,
+   "grade": 4
+  },
+  {
+   "code": "B",
+   "name": "Outer layer length",
+   "how": "Top of band at CF to outer tulle hem",
+   "base": 112,
+   "tol": 1.5,
+   "grade": 1
+  },
+  {
+   "code": "C",
+   "name": "Underskirt length",
+   "how": "Top of band at CF to underskirt hem",
+   "base": 104,
+   "tol": 1,
+   "grade": 1
+  },
+  {
+   "code": "D",
+   "name": "Tulle sweep per layer",
+   "how": "Around hem of outer layer, flat",
+   "base": 600,
+   "tol": 15,
+   "grade": 16
+  },
+  {
+   "code": "E",
+   "name": "Underskirt hem sweep",
+   "how": "Around underskirt hem",
+   "base": 200,
+   "tol": 4,
+   "grade": 6
+  },
+  {
+   "code": "F",
+   "name": "Waistband height",
+   "how": "Finished, at CF",
+   "base": 3.5,
+   "tol": 0.2,
+   "grade": 0
+  },
+  {
+   "code": "G",
+   "name": "Inner layer length",
+   "how": "Top of band to hem of shorter volume layers",
+   "base": 65,
+   "tol": 2,
+   "grade": 0.5
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "length",
+   "label": "Length",
+   "default": "floor",
+   "choices": [
+    {
+     "id": "tea",
+     "label": "Tea length (mid-calf)",
+     "instructions": "Shorten all layers and underskirt 30 cm.",
+     "pom_delta": {
+      "B": -30,
+      "C": -30
+     },
+     "material_delta": -2.5,
+     "labour_delta_minutes": -15
+    },
+    {
+     "id": "ankle",
+     "label": "Ankle",
+     "instructions": "Shorten 12 cm; hem trimmed level, not floor-skimming.",
+     "pom_delta": {
+      "B": -12,
+      "C": -12
+     },
+     "material_delta": -1
+    },
+    {
+     "id": "floor",
+     "label": "Floor-skimming in client's shoes (base)"
+    },
+    {
+     "id": "train",
+     "label": "Floor with short sweep train",
+     "instructions": "Outer three layers lengthened at CB to 25 cm train, graded to side seams; underskirt unchanged.",
+     "pom_delta": {
+      "B": 2
+     },
+     "material_delta": 2,
+     "labour_delta_minutes": 25
+    }
+   ]
+  },
+  {
+   "id": "volume",
+   "label": "Volume",
+   "default": "five",
+   "choices": [
+    {
+     "id": "three",
+     "label": "Soft (3 layers, 2.5:1 gather)",
+     "instructions": "Omit the two inner volume layers; reduce gather ratio.",
+     "pom_delta": {
+      "D": -100,
+      "G": -65
+     },
+     "material_delta": -4,
+     "labour_delta_minutes": -30
+    },
+    {
+     "id": "five",
+     "label": "Five layers, 3:1 (base)"
+    },
+    {
+     "id": "full",
+     "label": "Full (7 layers)",
+     "instructions": "Add two full-length layers; gather in two stacks to keep the waist seam thin; widen band seam allowance.",
+     "pom_delta": {
+      "D": 50
+     },
+     "material_delta": 4,
+     "labour_delta_minutes": 40
+    }
+   ]
+  },
+  {
+   "id": "tulle",
+   "label": "Tulle fibre",
+   "default": "nylon",
+   "choices": [
+    {
+     "id": "nylon",
+     "label": "Soft nylon bridal tulle (base)"
+    },
+    {
+     "id": "silk",
+     "label": "Silk tulle",
+     "instructions": "Narrow width means each layer has 4 side seams; seams rolled by hand; extra care handling.",
+     "material_delta": 7.5,
+     "labour_delta_minutes": 60,
+     "cost_delta": [
+      250,
+      700
+     ]
+    }
+   ]
+  },
+  {
+   "id": "waist",
+   "label": "Waist finish",
+   "default": "band",
+   "choices": [
+    {
+     "id": "band",
+     "label": "3.5 cm self band (base)"
+    },
+    {
+     "id": "ribbon_tie",
+     "label": "Wide silk ribbon tie at waist",
+     "instructions": "Replace band with 6 cm double-face satin ribbon band extending to a side bow; zip retained.",
+     "pom_delta": {
+      "F": 2.5
+     },
+     "labour_delta_minutes": 20,
+     "cost_delta": [
+      8,
+      25
+     ]
+    },
+    {
+     "id": "elastic",
+     "label": "Covered elastic waist, pull-on",
+     "instructions": "Omit zip; 3 cm elastic encased in self band; gather to hip + 4 cm. Zip and hooks no longer needed (small saving, not netted).",
+     "labour_delta_minutes": -15,
+     "cost_delta": [
+      1,
+      3
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Black",
+  "Ivory",
+  "Blush",
+  "Champagne",
+  "Midnight",
+  "Dove grey"
+ ],
+ "mtm_measurements": [
+  "Natural waist",
+  "Full hip",
+  "Waist to floor at CF and CB in the shoes to be worn",
+  "Height (with shoes worn)",
+  "Heel height of intended shoes"
+ ],
+ "labour_minutes": [
+  170,
+  260
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Ideal route: bridal or eveningwear dressmaker. One fitting with the band and underskirt basted and tulle stacks pinned; final hem trim in client's shoes."
+  },
+  "mtm_factory": {
+   "notes": "Workable for an eveningwear MTM factory; most changes are waist and length, cut directly from measurements. Ask for the hem to be left 3 cm long for a local trim if no fitting."
+  },
+  "bulk_factory": {
+   "notes": "Feasible in bulk with a bridal/occasion-wear factory; tulle handling is slow and snag-prone. Risks: uneven gathering and layers twisting at side seams.",
+   "moq": [
+    30,
+    100
+   ]
+  }
+ },
+ "qc": [
+  "Gathers evenly distributed; no pleats or bunching at band seam",
+  "Outer tulle hem level and clear of floor in specified heel height; inner layers staggered and not visible below outer layer",
+  "No snags, holes or pulled mesh in any tulle layer",
+  "Underskirt hem not visible through outer tulle at side seams",
+  "Zip concealed; tulle CB closes over it with thread loop",
+  "Measurements within tolerance on POM A-G"
+ ],
+ "care": "Dry clean or spot clean. Hang by the band loops; store loose in a breathable bag; steam from a distance to revive. Keep away from jewellery and velcro.",
+ "labels": "Main woven label inside CB band on the petersham; care/content label (tulle and underskirt composition) at left side seam of underskirt.",
+ "packaging": "Hung by ribbon loops on a padded hanger in a long garment bag with tissue between layers; or folded loosely in a large box with tissue for shipping.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "Layered tulle skirts are a long-standing generic ballet/bridal form. No reference to any designer's signature tulle skirt, embroidery, branded ribbon or logo waistband; plain self band and petersham only."
+ },
+ "open_questions": [
+  "Nylon vs silk tulle: silk is softer and more elegant but costs several times more and snags easily.",
+  "Final length depends on the shoes the client will wear: confirm heel height before hem trim."
+ ]
+}

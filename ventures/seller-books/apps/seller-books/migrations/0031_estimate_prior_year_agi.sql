@@ -1,0 +1,1 @@
+ALTER TABLE `estimate_settings` ADD `prior_year_agi_cents` integer;

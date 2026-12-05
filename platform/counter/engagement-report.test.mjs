@@ -81,3 +81,19 @@ test('buildReports reads Cloudflare and GitHub files when present', () => {
   assert.match(day, /Worker `edge`: 25000 requests, 2 errors, busiest day 25000 \(25% of/);
   assert.match(day, /could not read 1 dataset\(s\): httpRequests1dGroups/);
 });
+
+test('buildReports lists Web Analytics page views per host, the only count the bet sites have', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'eng-'));
+  fs.writeFileSync(path.join(dir, 'site-visits.json'), JSON.stringify({ days: { '2026-11-01': { x: 1 } } }));
+  fs.writeFileSync(path.join(dir, 'cloudflare-analytics.json'), JSON.stringify({ last_pull: { on: '2026-11-02', errors: [] }, days: { '2026-11-01': { rum: {
+    page_views: 9, visits: 5,
+    hosts: {
+      'marisstella.app': { page_views: 7, visits: 4, pages: { '/cmmc/': 5, '/': 2 }, sources: { google: 3, direct: 4 } },
+      'payapps.marisstella.app': { page_views: 2, visits: 1, pages: { '/': 2 }, sources: { internal: 2 } },
+    },
+  } } } }));
+  buildReports({ dataDir: dir, outDir: path.join(dir, 'r'), today: '2026-11-03' });
+  const day = fs.readFileSync(path.join(dir, 'r', 'daily', '2026-11-01.md'), 'utf8');
+  assert.match(day, /Web Analytics page views by host .*: marisstella\.app 7 \(4 visits\), payapps\.marisstella\.app 2 \(1 visits\)/);
+  assert.match(day, /Web Analytics referring site kind: direct 4, google 3, internal 2/);
+});

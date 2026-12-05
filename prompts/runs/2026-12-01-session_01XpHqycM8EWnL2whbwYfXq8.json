@@ -1,0 +1,140 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqycM8EWnL2whbwYfXq8",
+  "track": "explore",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md (scheduled)",
+  "input_sha256": "20453bb101005f0b2b7a2bbd00593c1743d9646a6ac22be06239cc431a0993d8",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T05:39:01Z",
+  "ended": "2026-12-01T05:55:07Z",
+  "wall_minutes": 16.33,
+  "tokens_in": 22397802,
+  "tokens_out": 81685,
+  "cost_usd": 7.9988,
+  "tool_calls": 138,
+  "task": "OSHA 300 injury log and 300A summary in PayApps (bet #1) from 29 CFR 1904 [osha-300-log]",
+  "projects": [
+    "payapps"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20941",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 22,
+  "outcome": "success",
+  "errors": [
+    "test/worker/osha-log.test.ts first expected 404 for /years/abcd; the route answers 400 (the test was wrong, fixed)"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets offered 'the address does not yet prefill the state forms' property-description blanks' (payapps ROADMAP line ~40) although the code already prefills it (notices.ts, waivers.ts) and an earlier run claimed and released it; a released claim is not counted, so stale Not-done notes keep being offered"
+    },
+    {
+      "file": "ventures/payapps/apps/payapps/ROADMAP.md",
+      "issue": "Miller Act entry's 'Not done: a log of notices sent' was shipped by PR #20208 (miller-notice-log) but the note was never closed in place, so it reads as open work"
+    },
+    {
+      "file": "prompt.md",
+      "issue": "with ~16 runs an hour every listed bet gap, front-door topic and fold group was already claimed or done; about 25 minutes went to checking five candidates before finding unclaimed work"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/explore/prompt-0.md",
+      "why": "free choice; picked a new PayApps module (OSHA 300 log) rather than a front-door page because every front door and Not-done gap checked was claimed or done",
+      "did": "built the module end to end (rules, migration, API, page, site bullet, privacy policy, post)",
+      "result": "merged with unit, worker and site suites green"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-12-01-osha-300-log-for-subcontractors.md"
+  ],
+  "goal": "$10k MRR: a compliance module that keeps contractors with 11+ employees in the PayApps suite, plus a customer post for the search",
+  "notes": "Explore idea: OSHA 300/300A recordkeeping as a module of bet #1 (bets.md screened safety programs as 'better as a module of #1'). Sources: eCFR versioner API full text of part 1904 (needs Accept-Encoding compression; osha.gov returns 403 through the proxy). Verification: typecheck clean; payapps unit 206 files/2114 passed; worker whole suite 121 files/758 passed before the legal bump, osha/company-export/legal worker tests after; payapps-site unit 58 passed.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "3035f981-624b-5f2c-abe2-657ddda896ce",
+    "transcripts": 1,
+    "first": "2026-12-01T05:39:01Z",
+    "last": "2026-12-01T05:55:21Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 131,
+        "input": 248,
+        "output": 81685,
+        "thinking": 15219,
+        "cache_read": 22155936,
+        "cache_write_5m": 0,
+        "cache_write_1h": 241618,
+        "api_equivalent_usd": 7.9988,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 131,
+      "input": 248,
+      "output": 81685,
+      "thinking": 15219,
+      "cache_read": 22155936,
+      "cache_write_5m": 0,
+      "cache_write_1h": 241618,
+      "api_equivalent_usd": 7.9988,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.989,
+    "tool_calls": 138,
+    "tools": {
+      "Bash": 133,
+      "Write": 5
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 16.33,
+      "active_minutes": 16.33,
+      "model_minutes": 11.89,
+      "tool_minutes": 4.44,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 16.0,
+      "basis": "a senior engineer reading part 1904 and building rules, schema, API, page, tests, policy and post",
+      "rate_usd_per_hour": 100.0,
+      "usd": 1600.0
+    },
+    "leverage": 200.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

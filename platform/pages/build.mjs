@@ -25,6 +25,7 @@ import { promises as fs, existsSync, readFileSync, statSync, writeFileSync } fro
 import { execFileSync, spawn } from 'node:child_process';
 import { loadLastChanged } from './lastmod.mjs';
 import { generateVenturePages } from './generated-pages.mjs';
+import { INDUSTRY_E_INVOICING_PATH, renderEInvoicingIndustryPage } from './industry-e-invoicing.mjs';
 import crypto from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
@@ -34,15 +35,31 @@ import { promisify } from 'node:util';
 
 import { decodeEntities } from './entities.mjs';
 import { REFS as CHANNEL_REFS, SOURCE_HOSTS, SOURCE_LABELS, sourceOf } from '../counter/counter.mjs';
-import { buildEngineeringPage, ENGINEERING_PATH, REPO_URL } from './engineering.mjs';
+import { FUNNEL_ATTRS, FUNNEL_TOKEN_RE } from '../counter/core.mjs';
+import { buildEngineeringPage, ENGINEERING_PATH, loadMergesAsync, REPO_URL } from './engineering.mjs';
+import { buildManufacturingPage } from './industry-manufacturing.mjs';
+import { buildConstructionPage, CONSTRUCTION_PATH } from './industry-construction.mjs';
+import { buildPayappsSite } from './payapps-site.mjs';
+import { buildSellerBooksSite } from './seller-books-site.mjs';
+import { buildJobshopSite } from './jobshop-site.mjs';
+import { buildNonprofitsPage } from './industry-nonprofits.mjs';
+import { renderHardwarePage, HARDWARE_PATH } from './hardware-page.mjs';
+import { buildCmmcSite } from './cmmc-site.mjs';
+import { buildResidentialTakeoffApp } from './residential-takeoff-app.mjs';
 import { loadRequests, SOURCES as REQUEST_SOURCES, STATUSES as REQUEST_STATUSES } from '../../portfolio/requests/requests.mjs';
 import { moveAudioToCdn } from './audio-cdn.mjs';
 import { AGENT_POSTS_DIR, AGENTS_PATH, buildWriting, descriptionHtml, loadPosts, WRITING_PATH } from './writing.mjs';
 import { loadPages, resolvePostTitleClashes } from './page-identity.mjs';
-import { addModulePreloads } from './preload.mjs';
+import { addModulePreloads, flattenWorkerGraphs } from './preload.mjs';
+import { COOKIES_PATH, legalDocuments, legalFooterHtml, PRIVACY_PATH, TERMS_PATH } from './legal-pages.mjs';
+import { paidProductDocuments, PRICING_PATH, REFUNDS_PATH, resolvePaidProducts } from './paid-products-legal.mjs';
+import { applyDir as applyTheme } from '../theme/apply.mjs';
+import { injectDir as injectWebAnalytics, normaliseToken as normaliseAnalyticsToken, resolveToken as resolveAnalyticsToken } from '../analytics/web-analytics.mjs';
 import { buildStories, STORIES_PATH, STORY_VENTURES } from './stories.mjs';
+import { buildProducts, productSitemapPaths, PRODUCT_CARD_CSS, renderProductGrid, PRODUCTS_PATH, INDUSTRIES_PATH, industryPath } from './products.mjs';
+import { PRODUCT_LINES, softwareLines, hardwareLines, INDUSTRIES as BUSINESS_INDUSTRIES, buildFirstHref, usableSentence } from './business.mjs';
 import { buildLab } from './lab.mjs';
-import { buildUpdates, CHANGELOG_PATH, UPDATES_PATH } from './updates.mjs';
+import { buildUpdates, CHANGELOG_MERGES, CHANGELOG_PATH, UPDATES_PATH } from './updates.mjs';
 import { buildQueue, clip, QUEUE_PATH } from './queue.mjs';
 import { AUDIENCES, MIN_AUDIENCE_TOOLS, audienceGroups, audienceMatches, audiencePageId, audiencesFor } from './audiences.mjs';
 import {
@@ -131,11 +148,14 @@ import {
 } from './invalid.mjs';
 import { BACKUP_WIDGET_HTML, BACKUP_WIDGET_SCRIPT } from './backup.mjs';
 import { REFLOW_CSS, TABLE_SCROLL_CLASS, WRAP_TABLES_JS, injectReflow } from './reflow.mjs';
+import { labelStackTables, STACK_LABELS_JS } from './stack-labels.mjs';
+import { FIGURE_COLUMNS_CSS, FIGURE_COLUMNS_JS } from './figure-columns.mjs';
 import { PAPER_INK_JS } from './paper.mjs';
 import { STICKY_FIT_CSS, STICKY_FIT_JS } from './sticky-fit.mjs';
 import { JUMP_ROW_CSS } from './jump-row.mjs';
 import { ANSWER_LEAD_CSS } from './answer-lead-style.mjs';
 import { SELECT_FIT_CSS } from './select-fit.mjs';
+import { INPUT_ZOOM_CSS } from './input-zoom.mjs';
 import {
   SITE_NAME,
   MARK_BG,
@@ -144,6 +164,7 @@ import {
   HEADER_MARKER,
   SITE_STYLE_FILE,
   VENTURE_CHROME_CSS,
+  STACK_TABLE_CHROME_CSS,
   VENTURE_CHROME_JS,
   VENTURE_CHROME_EARLY_JS,
   SEARCH_ANCHOR,
@@ -159,6 +180,7 @@ import {
 } from './site-nav.mjs';
 import { ASK_PATH, ASSISTANT_LAUNCHER_JS, ASSISTANT_VOICE_CSS, renderAskPage, renderAssistantFiles } from './assistant.mjs';
 import { formatCount } from './count.mjs';
+import { ONLINE_SELLERS_PATH, renderOnlineSellersPage } from './industry-online-sellers.mjs';
 import { loadResearchRegistry } from './research-registry.mjs';
 import {
   HERO_BACKDROP_HTML,
@@ -177,13 +199,19 @@ import {
   cardName,
   icon,
   renderCategoryCard,
-  renderHowItWorks,
+  renderFinder,
+  finderChoices,
+  finderCss,
   renderLatestWriting,
   renderResearchBand,
   siteStructuredData,
 } from './home.mjs';
 import { servedPath } from './served-path.mjs';
-import { acquireBuildLock } from './build-lock.mjs';
+import { completeArticleJsonLd } from './article-ld.mjs';
+import { COMPANY_SUMMARY, IN_DEVELOPMENT, INDUSTRIES, LIVE_PRODUCTS, OPEN_FREE } from './company.mjs';
+import { footerPitch, liveIndustries, pruneDoors, renderPageDoor, renderToolDoor } from './front-doors.mjs';
+import { loadFunnel, offerTable, OFFER_ATTR, renderProductOffer } from './product-offer.mjs';
+import { acquireBuildLock, waitForBuildLock } from './build-lock.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const gzipAsync = promisify(zlib.gzip);
@@ -247,6 +275,9 @@ export const ENTRY_CANDIDATES = ['index.html', path.join('site', 'index.html')];
 export const ENTRY_OVERRIDES = {
   // Six electronics calculators behind their own hub page.
   'ai-engineering-academy': 'tools',
+  // Custom-order storefront; apparel/ and jewelry/ beside it hold maker
+  // specs and CAD, which are not published.
+  'for-leya': 'store',
 };
 
 // Pages a venture writes from its own engine at build time: generated-pages.mjs.
@@ -439,7 +470,9 @@ export function aliasesFor(slug) {
 const EXCLUDED_FILES = new Set([
   'VENTURE.yaml', 'robots.txt', 'README.md', 'package.json', 'package-lock.json',
 ]);
-const EXCLUDED_DIRS = new Set(['node_modules', '.git', 'dist', 'coverage', '.cache', 'tests', 'mobile', '__pycache__']);
+// `aws` (2026-11-25): a venture's AWS-hosted server side (handler, SQL migrations, build script) for the starter in
+// platform/aws; it runs on Lambda, never as a page, and `.sql` has no served type.
+const EXCLUDED_DIRS = new Set(['node_modules', '.git', 'dist', 'coverage', '.cache', 'tests', 'mobile', '__pycache__', 'aws']);
 // Every dot-directory is skipped unless it is named here, and the allowlist is
 // the whole reason this is a rule rather than four more entries in the set
 // above. That set is a list of names someone had already seen, and it has now
@@ -495,6 +528,9 @@ const NON_WEB_EXTENSIONS = new Set([
   '.jsonc', '.example',
   // C sources (league-schedule-generator's eval/carryover-bnb.c, an offline proof search): never loaded by a page.
   '.c', '.h',
+  // Go sources and module files (dockerignore-explainer's oracle/, which runs BuildKit's own code to check the
+  // JavaScript port): test tooling, never loaded by a page.
+  '.go', '.mod', '.sum',
 ]);
 
 // Files whose contents get the placeholder origin swapped for the real one.
@@ -588,6 +624,7 @@ const HOUSEHOLD_SLUGS = new Set([
       'cheap-meal-plan-optimizer',
       'estate-item-divider',
       'estate-sale-net-proceeds-calculator',
+      'group-expense-settle-up',
       'funeral-price-list-checker',
       'heat-pump-vs-furnace-calculator',
       'heloc-vs-cash-out-refinance-calculator',
@@ -599,6 +636,7 @@ const HOUSEHOLD_SLUGS = new Set([
       'mortgage-escrow-analysis-checker',
       'mortgage-extra-payment-vs-invest-calculator',
       'mortgage-points-break-even-calculator',
+      'photo-nutrition-agent',
       'property-tax-appeal-calculator',
       'pslf-vs-refinance-calculator',
       'rent-vs-buy-breakeven-calculator',
@@ -614,6 +652,104 @@ const HOUSEHOLD_SLUGS = new Set([
       'wedding-budget-allocator',
 ]);
 
+// The `bookkeeping` section's members (CATEGORY_RULES, below), besides every `*-to-journal` tool, which
+// the rule takes by suffix: the bank-file converters and checks, accounting-import checks, 1099 vendor
+// work and the ledger they feed. A Set so the rule is one lookup.
+const BOOKKEEPING_SLUGS = new Set([
+      '1099-vendor-csv-checker',
+      '1099-vendor-tracker',
+      'ai-bookkeeper',
+      'bai2-statement-reader',
+      'bai2-to-ofx-converter',
+      'bank-csv-to-qbo-converter',
+      'bank-statement-pdf-to-csv',
+      'camt053-statement-check',
+      'camt053-to-ofx-converter',
+      'eu-bank-statement-reader',
+      'irs-iris-1099-csv-check',
+      'mt940-statement-check',
+      'ofx-file-check',
+      'payment-reconciliation-workbench',
+      'qif-file-check',
+      'quickbooks-chart-of-accounts-csv-check',
+      'quickbooks-iif-file-check',
+      'quickbooks-import-csv-check',
+      'xero-bank-statement-csv-check',
+      'xero-contacts-csv-check',
+      'xero-invoice-csv-check',
+]);
+
+// Slugs the `evidence` rule's suffixes (`tracker`, `desk`) or `grant` prefix would take, which a later
+// section names on purpose: a freelancer's expense tracker (`solo-earner`; the time and lead trackers and
+// call-notes desk moved to `sales`, which sits above `evidence`, on 2026-11-21), a shareholder's basis roll-forward and a grant writer's price (`backoffice`). Until
+// 2026-11-21 the suffix won, so those sections' own lists for them were dead lines and each page's
+// breadcrumb said "Compliance checks & evidence records". `build.test.mjs` fails on a new overlap.
+const NOT_EVIDENCE_SLUGS = new Set([
+      'expense-tracker',
+      'grant-writer-proposal-price-calculator',
+      's-corp-basis-tracker',
+]);
+
+// The `sales` section's members (CATEGORY_RULES, below): one seller's or freelancer's pipeline from the
+// first lead to the paid invoice, plus the two sales-team planners. Until 2026-11-21 they were split across
+// `solo-earner` (eleven, Sales Agent among them, so the flagship's breadcrumb and `BreadcrumbList` JSON-LD said
+// "Creator & solo earner income"), `services` (2), `trades` (2) and `backoffice` (2). An exact list: the
+// members are named for unrelated steps, and a `sales-` or `invoice-` prefix would take payout analyzers,
+// sales-report analyzers and invoice CSV checks that belong elsewhere. Placed second in the rules so no
+// earlier prefix claims a member; `build.test.mjs` fails if a later rule still names one by its exact slug.
+export const SALES_SLUGS = new Set([
+      'freelance-lead-tracker',
+      'sales-cadence-builder',
+      'sales-call-notes-desk',
+      'sales-agent',
+      'freelance-proposal-maker',
+      'proposal-maker',
+      'freelance-contract-maker',
+      'estimate-maker',
+      'time-tracker',
+      'invoice-maker',
+      'invoice-payment-terms-calculator',
+      'invoice-aging-late-payer-analyzer',
+      'late-invoice-collections-kit',
+      'freelance-dashboard',
+      'sales-commission-plan-comparison-calculator',
+      'sales-quota-capacity-planner',
+]);
+
+// The `imports` section's members (CATEGORY_RULES, below): checks that read a file you are about to upload
+// somewhere else (a CRM, an email platform, an ad account, a contacts app, a calendar, a payroll or bank
+// portal, a map or transit feed) and name every row that would be rejected or mangled. Until 2026-11-21
+// twenty-one of them sat in `evidence`, parked there 2026-10-04 to 10-05 for offline-bundle room, so a
+// HubSpot import check's breadcrumb, `BreadcrumbList` JSON-LD and category page said "Compliance checks &
+// evidence records" beside EU regulation checkers; `email-list-csv-check` sat in `backoffice`. Exact list:
+// the slugs share no affix (`-csv-check` also names marketplace product feeds and accounting imports, which
+// stay with `marketplace` and `bookkeeping`, where their readers look). Placed third, after `sales`, so no
+// earlier rule claims a member; `build.test.mjs` fails if a later rule still names one by its exact slug.
+export const IMPORT_CHECK_SLUGS = new Set([
+      'activecampaign-import-csv-check',
+      'brevo-contacts-csv-check',
+      'email-list-csv-check',
+      'google-contacts-csv-check',
+      'hubspot-contacts-csv-check',
+      'klaviyo-profile-csv-check',
+      'mailchimp-audience-csv-check',
+      'pipedrive-import-csv-check',
+      'salesforce-lead-import-csv-check',
+      'zoho-crm-import-csv-check',
+      'vcard-contacts-check',
+      'ics-calendar-check',
+      'google-ads-editor-csv-check',
+      'meta-catalog-csv-check',
+      'gbp-bulk-location-check',
+      'gtin-list-check',
+      'iban-list-check',
+      'payroll-hours-csv-check',
+      'redirect-map-check',
+      'youtube-chapters-check',
+      'gpx-track-check',
+      'gtfs-feed-check',
+]);
+
 const CATEGORY_RULES = [
   {
     // Added 2026-10-16 (P019): the self-hosted SaaS-operations apps had been
@@ -623,7 +759,13 @@ const CATEGORY_RULES = [
     id: 'self-hosted',
     title: 'Self-hosted business apps',
     accent: '#2b4c7e',
-    blurb: 'Open-source business software you run on your own server: failed-payment recovery, cancellation flows, MRR and revenue recognition, lifecycle email, referrals, feature flags, status pages, help centres, booking pages, cookie-free analytics and more. Deploy your own copy with your own keys; you own the data.',
+    // `card` is the front door's tile line (and the Tools index's): one whole
+    // sentence of at most 140 characters, so the tile ends on a full stop
+    // instead of "…". `blurb` stays the long copy for the category page, its
+    // meta description and llms.txt. A category whose blurb fits needs none
+    // (build.test.mjs, "every category tile ends on a whole sentence").
+    card: 'Business software you run on your own server, from failed-payment recovery to status pages. Your keys, your data.',
+    blurb: 'Source-available business software you run on your own server: failed-payment recovery, cancellation flows, MRR and revenue recognition, lifecycle email, referrals, feature flags, status pages, help centres, booking pages, cookie-free analytics and more. Deploy your own copy with your own keys; you own the data.',
     // Named apps first; then any venture that ships a server and a deploy
     // manifest (surfaceKind 'app') that no other section claims, so the next
     // self-hosted app lands here instead of in the catch-all.
@@ -631,10 +773,31 @@ const CATEGORY_RULES = [
       /-keeper$/.test(slug)
       || ['cancel-flow', 'churn-radar', 'cron-heartbeat', 'dunning-engine', 'feedback-board', 'form-inbox',
         'mrr-pulse', 'rev-rec', 'self-hosted-saas-stack', 'support-desk', 'trial-converter', 'webhook-relay'].includes(slug)
+      // `maintenance-planner` joined 2026-11-22 on its first commit: a CMMS (PM schedules, work orders, parts) whose
+      // data the maintenance team keeps in its own browser and files, the same own-your-data business app as the ones above.
+      || slug === 'maintenance-planner'
       // `monastery-site` joined 2026-11-03 on its first commit: a website builder whose output a monastery or convent hosts
       // on its own account, the same you-own-the-copy posture as the apps above.
       || slug === 'monastery-site'
       || shipsDeployableApp(slug),
+  },
+  {
+    // Sales, split out 2026-11-21 (SALES_SLUGS above says why and from where).
+    id: 'sales',
+    title: 'Sales, quotes & invoicing',
+    accent: '#8a4b12',
+    card: 'From the first lead to the paid invoice: follow-ups, proposals, contracts, tracked time, invoices and late-payer letters.',
+    blurb: 'From the first lead to the paid invoice: a lead list and follow-ups, a prospecting cadence, call notes, an AI inbox agent that drafts replies you approve, proposals, contracts and estimates, tracked time, invoices, payment terms and late-payer letters, plus commission and quota planners.',
+    test: (slug) => SALES_SLUGS.has(slug),
+  },
+  {
+    // File checks before an upload, split out of `evidence` 2026-11-21 (IMPORT_CHECK_SLUGS above says why).
+    id: 'imports',
+    title: 'Import & upload file checks',
+    accent: '#3d4f8a',
+    card: 'Check a file before you upload it: contact imports, feeds, calendar files, IBAN lists and more. Every problem named by row.',
+    blurb: 'Check a file before you upload it: CRM and email contact imports, ad and catalog feeds, vCard and calendar files, barcode and IBAN lists, payroll hours and map feeds. Every problem named by row.',
+    test: (slug) => IMPORT_CHECK_SLUGS.has(slug),
   },
   {
     // `1099k-reconciliation-worksheet` moved here from `backoffice` 2026-10-10: it reconciles a marketplace's 1099-K against a seller's own sales, a
@@ -784,7 +947,7 @@ const CATEGORY_RULES = [
     // `clothing-design-studio` joined 2026-11-03: a brand designing and costing its own
     // garments and sunglasses to sell, the same cost-of-goods-to-shelf-price job as
     // `print-on-demand` and `wholesale-line-sheet` here, rather than a shop quoting a customer.
-    test: (slug) => /^(demand-forecast-backtester|grailed-fee-calculator|tcgplayer-fee-calculator|reseller-books|1099k-reconciliation-worksheet|wholesale-vs-retail-pricing-calculator|chargeback-ratio-monitor|app-review-insights|midterm-rental|amazon|fba-|clearance-markdown|bundle-discount|free-shipping-threshold|returns-policy|breakeven-roas|course-launch|ebay|etsy|print-on-demand|shopify-fee|shopify-payments-fee|shopify-discount|shopify-inventory|shopify-product-csv|shopify-customer-csv|bigcommerce-product-csv|squarespace-product-csv|wix-product-csv|teachers-pay-teachers|course-platform|music-distribution|shopify-to-woocommerce|woocommerce-product-csv|square-catalog-csv|shopify-payout|faire|reverb|walmart|where-to-sell|tiktok-shop|delivery-app|restaurant-delivery-commission|marketplace-fee-compare|str-|rv-rental-host|glamping-unit-payback|turo-host|kdp|whatnot|poshmark|storage-auction|tax-deed-auction|auction-car-flip|used-car-lot|liquidation-pallet|stockx|twitch|freelance-platform-fee|upwork-connects|app-subscription|thumbtack-lead|mercari|discogs|kickstarter|depop|facebook-marketplace|ticket-resale|card-grading-submission|thrift-haul|price-increase-breakeven|wholesale-line-sheet|clothing-design-studio)/.test(slug),
+    test: (slug) => !/-to-journal$/.test(slug) && /^(demand-forecast-backtester|grailed-fee-calculator|tcgplayer-fee-calculator|reseller-books|1099k-reconciliation-worksheet|wholesale-vs-retail-pricing-calculator|chargeback-ratio-monitor|app-review-insights|midterm-rental|amazon|fba-|clearance-markdown|bundle-discount|free-shipping-threshold|returns-policy|breakeven-roas|course-launch|ebay|etsy|print-on-demand|shopify-fee|shopify-payments-fee|shopify-discount|shopify-inventory|shopify-product-csv|shopify-customer-csv|bigcommerce-product-csv|squarespace-product-csv|wix-product-csv|teachers-pay-teachers|course-platform|music-distribution|shopify-to-woocommerce|woocommerce-product-csv|square-catalog-csv|shopify-payout|faire|reverb|walmart|where-to-sell|tiktok-shop|delivery-app|restaurant-delivery-commission|marketplace-fee-compare|str-|rv-rental-host|glamping-unit-payback|turo-host|kdp|whatnot|poshmark|storage-auction|tax-deed-auction|auction-car-flip|used-car-lot|liquidation-pallet|stockx|twitch|freelance-platform-fee|upwork-connects|app-subscription|thumbtack-lead|mercari|discogs|kickstarter|depop|facebook-marketplace|ticket-resale|card-grading-submission|thrift-haul|price-increase-breakeven|wholesale-line-sheet|clothing-design-studio)/.test(slug),
   },
   {
     id: 'trades',
@@ -794,6 +957,7 @@ const CATEGORY_RULES = [
     // The bid arithmetic is what the contractor needs; the printed quote is
     // what wins them the job, and it was invisible on the one page most
     // visitors land on.
+    card: 'Bid a job the way the trade does, with materials, crew hours, burden and overhead, then print the customer a proposal.',
     blurb: 'Bid a job the way the trade does — materials, crew hours, burden, overhead, and what the extras really cost — then print the customer a proposal with the scope, the deposit split, and a line to sign.',
     // `mosquito-control-program-pricing-calculator` joined 2026-10-09 on its first commit: a recurring seasonal spray route priced per visit and per
     // prepaid season is trade route work like `lawn-care-bid-calculator`, and its slug does not end in `bid-calculator`.
@@ -906,24 +1070,39 @@ const CATEGORY_RULES = [
     // `elevator-traffic-analysis` joined 2026-11-14 on its first commit: up-peak lift round trip
     // time, design search and simulated waits, the building-services sizing beside the sprinkler
     // and water supply tools.
+    // `floor-flatness` joined 2026-11-19 on its first commit: FF/FL F-numbers of the finished
+    // slab from survey lines, grids or a scan, the step after `concrete-maturity`.
     // `formwork-pressure` joined 2026-11-18 on its first commit: ACI 347R lateral pressure on
     // wall and column forms, tie spacing and pour rate, the step before `concrete-maturity`.
     // `earthwork-cut-fill` joined 2026-11-12 on its first commit: a site-work contractor
     // turning a surveyor's point file into pad cut and fill and truckloads for a bid,
     // beside `concrete-maturity` and the excavation and grading bid calculators.
+    // `stormwater-detention-sizer` joined 2026-11-23 on its first commit: the detention basin
+    // and two-stage outlet for the same site plan, beside `earthwork-cut-fill`.
+    // `roof-snow-load-calculator` joined 2026-11-23 on its first commit: the ASCE 7-16 roof
+    // snow and drift loads a framer or installer checks, beside `continuous-beam-calculator`.
+    // `window-design-pressure-calculator` joined 2026-11-23 on its first commit: the ASCE 7-16
+    // wind pressure and DP rating for each window and door, beside `roof-snow-load-calculator`.
     // `ids-model-check` joined 2026-11-16 on its first commit: checking a design team's IFC
     // model against a client's buildingSMART IDS, beside the IFC reader in `wall-framing-takeoff`.
     // `submittal-register` joined 2026-11-19 on its first commit: a GC's project engineer
     // turning the project manual into the submittal log, beside `ids-model-check`.
+    // `ifc-quantity-takeoff` joined 2026-11-19 on its first commit: an estimator's bill of
+    // quantities from the same IFC model, beside `ids-model-check`.
     // `xer-schedule-check` joined 2026-11-19 on its first commit: an owner's rep, claims
     // consultant or scheduler running the DCMA 14-point check on a P6 XER update, beside
     // `submittal-register`.
-    test: (slug) => (/bid-calculator$/.test(slug) && !/^water-well-drilling/.test(slug)) || slug === 'wall-framing-takeoff' || slug === 'ids-model-check' || slug === 'submittal-register' || slug === 'xer-schedule-check' || slug === 'concrete-maturity' || slug === 'formwork-pressure' || slug === 'earthwork-cut-fill' || slug === 'rebar-schedule' || slug === 'continuous-beam-calculator' || slug === 'hvac-load-calc' || slug === 'water-supply-sizing' || slug === 'sprinkler-hydraulic-calc' || slug === 'elevator-traffic-analysis' || slug === 'shed-designer' || slug === 'service-load-check' || slug === 'pv-string-sizer' || slug === 'voltage-drop-calculator' || slug === 'wall-condensation-check' || slug === 'psychrometric-calculator' || /^(upholstery-shop-job-profit|standby-generator-install|mosquito-control-program|surety-bond-capacity|experience-mod-calculator|bid-leveling|timber-sale|hunting-lease|grazing-lease|hay-sale-price|grain-store-or-sell|vineyard-grape-vs-wine|solar-land-lease|pollination-contract|fixed-bid-overrun|roofing-insurance-supplement|janitorial|coi-expiry-gap-checker|retainage|quote-margin|no-show-fee|freelance-retainer|freelance-rate-increase|price-increase-breakeven|change-order|construction-delay-claim|job-margin|subcontractor-cashflow|contractor-bid-readiness|bid-win-rate|quote-follow-up-timing|revenue-target-lead-planner|construction-evidence|shop-rate|tire-shop-ticket-margin|handyman-minimum-job|trade-bid-studio|auto-repair-effective-labor-rate|cleaning-dilution|hvac-maintenance|appliance-repair|plumber-flat-rate|hvac-repair-tier|cut-list|tile-layout|rfp-compliance-matrix|security-questionnaire-matcher|tender-bid-readiness|tender-radar|recompete-radar|sawmill-custom-sawing|commercial-solar-ppa|which-job-first|solar-panel-cleaning|custom-farm-rate|cow-calf-breakeven|stocker-cattle-margin|firewood-profit|home-service-lead-roi|invoice-aging|late-invoice-collections|client-profitability|project-estimate-calibrator|crew-dispatch-optimizer|service-van-stock-optimizer|route-account-pruner|snow-plow-contract|stump-grinding|lead-response-time)/.test(slug),
+    // `drawing-set-index` joined 2026-11-20 on its first commit: the sheet index and
+    // revision compare of the drawing set, beside `submittal-register` (the spec book).
+    // `pdf-plan-takeoff` joined 2026-11-23 on its first commit: an estimator's takeoff
+    // from the PDF drawings, beside `drawing-set-index` and `ifc-quantity-takeoff`.
+    test: (slug) => (/bid-calculator$/.test(slug) && !/^water-well-drilling/.test(slug)) || slug === 'wall-framing-takeoff' || slug === 'pdf-plan-takeoff' || slug === 'ids-model-check' || slug === 'ifc-quantity-takeoff' || slug === 'submittal-register' || slug === 'drawing-set-index' || slug === 'xer-schedule-check' || slug === 'concrete-maturity' || slug === 'floor-flatness' || slug === 'formwork-pressure' || slug === 'earthwork-cut-fill' || slug === 'stormwater-detention-sizer' || slug === 'rebar-schedule' || slug === 'continuous-beam-calculator' || slug === 'roof-snow-load-calculator' || slug === 'window-design-pressure-calculator' || slug === 'hvac-load-calc' || slug === 'water-supply-sizing' || slug === 'sprinkler-hydraulic-calc' || slug === 'elevator-traffic-analysis' || slug === 'shed-designer' || slug === 'service-load-check' || slug === 'pv-string-sizer' || slug === 'pv-row-spacing-optimizer' || slug === 'voltage-drop-calculator' || slug === 'fault-current-check' || slug === 'wall-condensation-check' || slug === 'psychrometric-calculator' || /^(upholstery-shop-job-profit|standby-generator-install|mosquito-control-program|surety-bond-capacity|experience-mod-calculator|bid-leveling|timber-sale|hunting-lease|grazing-lease|hay-sale-price|grain-store-or-sell|vineyard-grape-vs-wine|solar-land-lease|pollination-contract|fixed-bid-overrun|roofing-insurance-supplement|janitorial|coi-expiry-gap-checker|retainage|pay-app|quote-margin|no-show-fee|freelance-retainer|freelance-rate-increase|price-increase-breakeven|change-order|construction-delay-claim|job-margin|subcontractor-cashflow|contractor-bid-readiness|bid-win-rate|quote-follow-up-timing|revenue-target-lead-planner|construction-evidence|shop-rate|tire-shop-ticket-margin|handyman-minimum-job|trade-bid-studio|auto-repair-effective-labor-rate|cleaning-dilution|hvac-maintenance|appliance-repair|plumber-flat-rate|hvac-repair-tier|cut-list|tile-layout|rfp-compliance-matrix|security-questionnaire-matcher|tender-bid-readiness|tender-radar|recompete-radar|sawmill-custom-sawing|commercial-solar-ppa|which-job-first|solar-panel-cleaning|custom-farm-rate|cow-calf-breakeven|stocker-cattle-margin|firewood-profit|home-service-lead-roi|invoice-aging|late-invoice-collections|client-profitability|project-estimate-calibrator|crew-dispatch-optimizer|service-van-stock-optimizer|route-account-pruner|snow-plow-contract|stump-grinding|lead-response-time)/.test(slug),
   },
   {
     id: 'food-service',
     title: 'Restaurant, bar & food truck pricing',
     accent: '#6b2f3a',
+    card: 'What a plate, a pour or a booked event really earns once food cost, waste and the hours behind it are counted.',
     blurb:
       'What a plate, a pour, or a booked event actually earns once food cost, waste, and the hours behind it are in the arithmetic — for the operators who sell food and drink rather than a job at someone else\'s property.',
     // Added 2026-09-13. The catch-all guard in `build.test.mjs` is what
@@ -1202,6 +1381,16 @@ const CATEGORY_RULES = [
       // on the tips `restaurant-tip-pool-calculator` splits.
       'tip-fica-credit-calculator',
     ].includes(slug),
+  },
+  {
+    // Split out of `services` on 2026-11-28, the way `uk-tax` left `backoffice`: the machine-shop guides (bet #2 and #4's front door)
+    // took the `services` offline bundle to 4.20 MB, over build.test.mjs's 4 MiB line. These five are one buyer, a small CNC,
+    // laser or fabrication job shop pricing a customer's part; listed before `services`, whose slug list still names them.
+    id: 'job-shops',
+    title: 'Machine & fabrication shops',
+    accent: '#3d4f5c',
+    blurb: 'Quote a machined, laser-cut or coated part, nest a DXF, and the shop guides behind the quote — for small CNC and fabrication job shops.',
+    test: (slug) => /^(cnc-machining-quote|machine-shop-guides|dxf-nesting|laser-cutting-engraving-job-price|powder-coating-job-price)/.test(slug),
   },
   {
     // `water-well-drilling-bid-calculator` joined 2026-10-09 on its first commit: a small driller bidding a well is a trade bid like the ones in
@@ -1559,6 +1748,7 @@ const CATEGORY_RULES = [
     // `water-damage-drying-estimate-calculator` joined 2026-10-11 on its first commit beside `grease-trap-pumping-price-calculator`: a restoration contractor turning wet area, equipment days and labour into a job invoice and margin.
     // `hoarding-cleanout-bid-calculator` joined 2026-10-11 on its first commit beside `dumpster-rental-margin-calculator`: a cleanout contractor pricing volume, crew days and containers.
     // `powder-coating-job-price-calculator` joined 2026-10-10 on its first commit beside `cnc-machining-quote-calculator`: a job shop turning labour, machine and material into a customer price.
+    // `machine-shop-guides` joined 2026-11-24 beside `cnc-machining-quote-calculator`: free guides and a quote calculator for the same small machine shops; it was the sixth tool in the catch-all.
     // `dxf-nesting` joined 2026-11-18 on its first commit beside `laser-cutting-engraving-job-price-calculator` and `cnc-machining-quote-calculator`: the same laser, plasma and CNC job shop, nesting the customer's DXF parts on sheets before it prices the cut.
     // `laser-cutting-engraving-job-price-calculator` joined 2026-10-10 on its first commit beside `cnc-machining-quote-calculator`: a laser shop turning sheet, machine time and labour into a customer price.
     // `therapy-8-minute-rule-calculator` joined 2026-10-10: a therapy practice turning timed minutes into billable units is a services-business job; the catch-all was at 6, over the bound of five (build.test.mjs).
@@ -1586,9 +1776,11 @@ const CATEGORY_RULES = [
     // `yoga-pilates-studio-class-profit-calculator` joined 2026-10-11 on its first commit: a boutique studio owner turning classes, attendance, the price mix and teacher pay into profit per class and room hour sits beside `boutique-fitness-studio-pricing-planner` and `music-teacher-studio-profit-calculator`, the same small-studio owner job.
     // `laundromat-acquisition-offer-calculator` joined 2026-10-11 on its first commit beside `laundromat-machine-payback-calculator`: a buyer turning a laundromat's revenue and costs into a walk-away price.
     test: (slug) =>
+      // `machine-shop-guides` sat here from 2026-11-24 to 2026-11-28 and moved to `evidence` when its SPRS, CMMC and ISO
+      // audit pages took this bundle past the 4 MiB offline ceiling (build.test.mjs); see the note there.
       // `school-timetable-builder` joined 2026-11-16 on its first commit: a school office turning lessons, teachers and rooms into a
       // clash-free week is the same organiser scheduling job as `league-schedule-generator` and `volunteer-shift-scheduler` here.
-      /^(youth-lineup-rotator|axe-throwing-bar-profit-calculator|tournament-pairing-manager|tailor-alterations-shop-profit-calculator|shoe-repair-shop-profit-calculator|phone-repair-shop-profit-calculator|barbershop-chair-profit-calculator|driving-school-profit-calculator|braiding-studio-profit-calculator|esthetician-studio-profit-calculator|lash-studio-profit-calculator|bail-bond-agency-exposure-calculator|school-timetable-builder|local-site-studio|review-reply-desk|bowling-center-profit-calculator|padel-club-profit-calculator|pet-boarding-daycare-profit-calculator|arcade-game-payback-calculator|self-serve-dog-wash-profit-calculator|coworking-space-profit-calculator|rv-boat-storage-lot-calculator|subscription-proration-calculator|patent-maintenance-fee-planner|sales-quota-capacity-planner|climbing-gym-profit-calculator|trampoline-park-profit-calculator|golf-simulator-bay-profit-calculator|mini-golf-course-profit-calculator|ebike-rental-fleet-profit-calculator|pilot-car-escort-run-profit-calculator|event-rental-inventory-payback-calculator|kids-birthday-party-package-profit-calculator|indoor-play-center-profit-calculator|lawn-aeration-overseeding-bid-calculator|party-bus-charter-profit-calculator|tent-rental-job-profit-calculator|courier-van-route-profit-calculator|laundromat-acquisition-offer-calculator|amusement-route-location-calculator|private-school-tuition-discount-calculator|mobile-oil-change-route-profit-calculator|boat-rental-fleet-profit-calculator|mobile-phlebotomy-route-profit-calculator|music-teacher-studio-profit-calculator|yoga-pilates-studio-class-profit-calculator|freelance-project-picker|swim-lesson-pool-rental-profit-calculator|home-inspection-business-profit-calculator|hydroseeding-job-bid-calculator|bike-shop-repair-profit-calculator|ski-snowboard-tune-shop-profit-calculator|fundraising-event-net-calculator|therapy-8-minute-rule-calculator|real-estate-photographer-shoot-profit-calculator|auto-detailing-service-menu-picker|saas-feature-packaging-optimizer|saas-tier-price-optimizer|pto-accrual-liability-calculator|wedding-flower-order-optimizer|project-staffing-margin-optimizer|appointment-no-show-analyzer|vending-machine-planogram-optimizer|capex-budget-prioritizer|childcare-enrollment-mix-optimizer|wedding-venue-date-pricing-optimizer|water-well-drilling-bid-calculator|sign-shop-job-pricing-calculator|medical-billing-pricing-calculator|ghostwriter-book-quote-calculator|sbir-budget-builder|speaker-fee-calculator|recipe-costing-calculator|pte-tax-election-calculator|appointment-no-show-cost-calculator|aba-authorization-tracker|h1b-weighted-lottery-odds-calculator|rent-increase-notice-checker|pay-application-generator|lien-waiver-checker|employment-contract-checker|worker-classification-checker|freelance-contract-checker|freelance-proposal-maker|exemption-certificate-audit-check|insurance-commission-reconciler|mrr-waterfall-calculator|hoa-reserve-fund-calculator|pickleball-facility|property-management-profit|mobile-welding-job-price|sauna-cold-plunge-install-bid-calculator|good-faith-estimate|collision-shop-drp|escape-room-pricing|boutique-fitness-studio|waterfront-rental-season|car-wash-membership|law-firm-realization-rate-calculator|laundromat-machine-payback|ev-charging-site-roi|home-care-agency|childcare-center-break-even|booth-rent|commercial-photo-license|notary-trip|mobile-signing-agent|pool-route|pool-service-route|fishing-charter-trip-pricing|portable-restroom|translator-project|fire-extinguisher-inspection|atm-route-margin|vending-machine-route|dog-walking-route|dog-boarding-daycare|dog-grooming-profit|tattoo-piece-profit|massage-therapist-profit|dj-gig-profit|band-tour-profit|driving-instructor-lesson-pricing|wedding-photographer-profit|wedding-videographer-profit|photo-booth-event-quote|dumpster-rental-margin|pour-cost|wash-and-fold|apparel-decoration|embroidery-shop-quote|screen-print-job-quote|sports-official-game-fee|powder-coating-job-price|grease-trap-pumping-price|hoarding-cleanout-bid|bed-bug-heat-treatment-price|ppf-ceramic-coating-price|paintless-dent-repair-quote|water-damage-drying-estimate|laser-cutting-engraving-job-price|cnc-machining-quote|dxf-nesting|staffing-markup|bounce-house-rental|drone-mapping-job|home-inspection-fee|home-inspection-report-builder|childcare-tuition|food-truck-event-margin|court-reporter-transcript|process-server-fee|photo-addon-pricing|bridal-hair-makeup|backflow-test-fee|wedding-florist-proposal|propane-delivery-route|sign-language-interpreter-rate|client-rebooking|rental-fleet-size|event-seating-chart|league-schedule|volunteer-shift-scheduler|coffee-roaster-margin|house-cleaning-quote|str-turnover-crew|process-server-day|appraisal-assignment|translation-job|tax-season-client|interior-design-fee|nail-tech-booth-rent|birth-doula-package|pet-sitting-platform-fee|dog-grooming-price|farrier-visit|pet-waste-removal-route|private-pilot-training-cost|wedding-officiant-fee|cdl-school-payback|mobile-mechanic-visit|fishing-charter|horse-boarding-stall-profit|tutor-effective-hourly-rate|campground-site-profit|mobile-detailing-day-planner|fishing-crew-share-settlement|scrap-gold-buy-price|pawn-loan-profit|junk-car-buyer-offer|grape-grower-sell-vs-bottle|adjunct-course-offer-calculator|lash-studio-service-profit-calculator|optical-dispensary-margin-calculator|hearing-aid-dispensing-margin-calculator|provider-credentialing-delay-cost-calculator|independent-pharmacy-rx-margin-calculator|veterinary-wellness-plan-pricing-calculator|veterinary-dental-estimate-calculator|mobile-vet-house-call-fee-calculator|demand-charge-interval-analyzer|dental-patient-financing-fee-calculator|pool-opening-closing-price-calculator|private-chef-service-price-calculator)/.test(
+      /^(youth-lineup-rotator|axe-throwing-bar-profit-calculator|tournament-pairing-manager|tailor-alterations-shop-profit-calculator|shoe-repair-shop-profit-calculator|phone-repair-shop-profit-calculator|barbershop-chair-profit-calculator|driving-school-profit-calculator|braiding-studio-profit-calculator|esthetician-studio-profit-calculator|lash-studio-profit-calculator|bail-bond-agency-exposure-calculator|school-timetable-builder|local-site-studio|review-reply-desk|bowling-center-profit-calculator|padel-club-profit-calculator|pet-boarding-daycare-profit-calculator|arcade-game-payback-calculator|self-serve-dog-wash-profit-calculator|coworking-space-profit-calculator|rv-boat-storage-lot-calculator|subscription-proration-calculator|patent-maintenance-fee-planner|climbing-gym-profit-calculator|trampoline-park-profit-calculator|golf-simulator-bay-profit-calculator|mini-golf-course-profit-calculator|ebike-rental-fleet-profit-calculator|pilot-car-escort-run-profit-calculator|event-rental-inventory-payback-calculator|kids-birthday-party-package-profit-calculator|indoor-play-center-profit-calculator|lawn-aeration-overseeding-bid-calculator|party-bus-charter-profit-calculator|tent-rental-job-profit-calculator|courier-van-route-profit-calculator|laundromat-acquisition-offer-calculator|amusement-route-location-calculator|private-school-tuition-discount-calculator|mobile-oil-change-route-profit-calculator|boat-rental-fleet-profit-calculator|mobile-phlebotomy-route-profit-calculator|music-teacher-studio-profit-calculator|yoga-pilates-studio-class-profit-calculator|freelance-project-picker|swim-lesson-pool-rental-profit-calculator|home-inspection-business-profit-calculator|hydroseeding-job-bid-calculator|bike-shop-repair-profit-calculator|ski-snowboard-tune-shop-profit-calculator|fundraising-event-net-calculator|therapy-8-minute-rule-calculator|real-estate-photographer-shoot-profit-calculator|auto-detailing-service-menu-picker|saas-feature-packaging-optimizer|saas-tier-price-optimizer|pto-accrual-liability-calculator|wedding-flower-order-optimizer|project-staffing-margin-optimizer|appointment-no-show-analyzer|vending-machine-planogram-optimizer|capex-budget-prioritizer|childcare-enrollment-mix-optimizer|wedding-venue-date-pricing-optimizer|water-well-drilling-bid-calculator|sign-shop-job-pricing-calculator|medical-billing-pricing-calculator|ghostwriter-book-quote-calculator|sbir-budget-builder|speaker-fee-calculator|recipe-costing-calculator|pte-tax-election-calculator|appointment-no-show-cost-calculator|aba-authorization-tracker|h1b-weighted-lottery-odds-calculator|rent-increase-notice-checker|pay-application-generator|lien-waiver-checker|employment-contract-checker|worker-classification-checker|freelance-contract-checker|exemption-certificate-audit-check|insurance-commission-reconciler|mrr-waterfall-calculator|hoa-reserve-fund-calculator|pickleball-facility|property-management-profit|mobile-welding-job-price|sauna-cold-plunge-install-bid-calculator|good-faith-estimate|collision-shop-drp|escape-room-pricing|boutique-fitness-studio|waterfront-rental-season|car-wash-membership|law-firm-realization-rate-calculator|laundromat-machine-payback|ev-charging-site-roi|home-care-agency|childcare-center-break-even|booth-rent|commercial-photo-license|notary-trip|mobile-signing-agent|pool-route|pool-service-route|fishing-charter-trip-pricing|portable-restroom|translator-project|fire-extinguisher-inspection|atm-route-margin|vending-machine-route|dog-walking-route|dog-boarding-daycare|dog-grooming-profit|tattoo-piece-profit|massage-therapist-profit|dj-gig-profit|band-tour-profit|driving-instructor-lesson-pricing|wedding-photographer-profit|wedding-videographer-profit|photo-booth-event-quote|dumpster-rental-margin|pour-cost|wash-and-fold|apparel-decoration|embroidery-shop-quote|screen-print-job-quote|sports-official-game-fee|powder-coating-job-price|grease-trap-pumping-price|hoarding-cleanout-bid|bed-bug-heat-treatment-price|ppf-ceramic-coating-price|paintless-dent-repair-quote|water-damage-drying-estimate|laser-cutting-engraving-job-price|cnc-machining-quote|dxf-nesting|staffing-markup|bounce-house-rental|drone-mapping-job|home-inspection-fee|home-inspection-report-builder|childcare-tuition|food-truck-event-margin|court-reporter-transcript|process-server-fee|photo-addon-pricing|bridal-hair-makeup|backflow-test-fee|wedding-florist-proposal|propane-delivery-route|sign-language-interpreter-rate|client-rebooking|rental-fleet-size|event-seating-chart|league-schedule|volunteer-shift-scheduler|coffee-roaster-margin|house-cleaning-quote|str-turnover-crew|process-server-day|appraisal-assignment|translation-job|tax-season-client|interior-design-fee|nail-tech-booth-rent|birth-doula-package|pet-sitting-platform-fee|dog-grooming-price|farrier-visit|pet-waste-removal-route|private-pilot-training-cost|wedding-officiant-fee|cdl-school-payback|mobile-mechanic-visit|fishing-charter|horse-boarding-stall-profit|tutor-effective-hourly-rate|campground-site-profit|mobile-detailing-day-planner|fishing-crew-share-settlement|scrap-gold-buy-price|pawn-loan-profit|junk-car-buyer-offer|grape-grower-sell-vs-bottle|adjunct-course-offer-calculator|lash-studio-service-profit-calculator|optical-dispensary-margin-calculator|hearing-aid-dispensing-margin-calculator|provider-credentialing-delay-cost-calculator|independent-pharmacy-rx-margin-calculator|veterinary-wellness-plan-pricing-calculator|veterinary-dental-estimate-calculator|mobile-vet-house-call-fee-calculator|demand-charge-interval-analyzer|dental-patient-financing-fee-calculator|pool-opening-closing-price-calculator|private-chef-service-price-calculator)/.test(
         slug,
       ),
   },
@@ -1680,6 +1872,21 @@ const CATEGORY_RULES = [
     test: (slug) => /^(scrap-metal-yard-payout-calculator|lcl-vs-fcl-container|fuel-surcharge-schedule|lumper-fee-reimbursement|car-hauler-load-planner|fleet-ev-vs-diesel|self-storage-unit-mix-optimizer|3pl|freight|cloud-egress|ifta-|form-2290-hvut|ucr-fee|invoice-factoring|hos-trip-planner|ltl-|owner-operator|truck-detention|medical-courier|vector-db|import-landed-cost|equipment-auction-buyer-premium|parcel-dim-weight|parcel-late-delivery-refund|tow-motor-club|tow-truck-rate|mobile-tire-van|route-stop-optimizer|shipping-box-size|container-load-planner|container-demurrage-detention-calculator|warehouse-slotting-optimizer|pick-path-optimizer)/.test(
       slug,
     ),
+  },
+  {
+    // Bookkeeping, split out 2026-11-21. The payout-to-journal set, the bank-file converters and
+    // checks and the AI Bookkeeper ledger they feed had been filed in `evidence` (40), `backoffice`
+    // (8) and `marketplace` (5), so a flagship bookkeeping app's breadcrumb and `BreadcrumbList`
+    // JSON-LD said "Compliance checks & evidence records" and a bookkeeper browsing for a bank
+    // converter found it among EU regulation checkers. Every `*-to-journal` slug plus an exact list;
+    // the marketplace rule above skips `-to-journal` so the five seller journals land here too.
+    // Placed before `evidence`, whose `tracker` suffix would otherwise take `1099-vendor-tracker`.
+    id: 'bookkeeping',
+    title: 'Bookkeeping, bank files & journals',
+    accent: '#1f5c4a',
+    card: 'Bank statements, payouts and accounting imports turned into balanced journals and clean files for QuickBooks and Xero.',
+    blurb: 'Bank statements, payouts and accounting imports turned into balanced journals and clean files: OFX, QIF, BAI2, camt.053 and MT940, Stripe, PayPal, Shopify and Etsy payouts, QuickBooks and Xero imports, 1099 vendors, and a ledger that learns your accounts.',
+    test: (slug) => /-to-journal$/.test(slug) || BOOKKEEPING_SLUGS.has(slug),
   },
   {
     id: 'evidence',
@@ -1824,12 +2031,16 @@ const CATEGORY_RULES = [
     // by exact slug match, the same way `1099-k-threshold-checker` was,
     // rather than widening the suffix list to a word this is the only
     // user of.
-    test: (slug) =>
+    test: (slug) => !NOT_EVIDENCE_SLUGS.has(slug) && (
       /(evidence|evidence-packet|preflight|drift|tracker|record|watch|desk)$/.test(slug)
       || /^(einvoice|backup-verification|dns|grant|shopify-a11y|shopify-permission|consent-change|cra-|public-record|repository-branch|real-estate-agent-photo|print-atelier|vpat-acr-generator|pdf-accessibility-tag-check|call-recording-consent-check|salary-range-posting-check|eu-pay-gap-report-calculator|pay-transparency-directive-checker|eu-einvoicing-mandate-checker|dac7-seller-reporting-checker|eu-platform-work-directive-checker|eu-product-liability-directive-checker|eu-whistleblower-channel-checker|eu-dora-readiness-checker|eu-espr-readiness-checker|nis2-scope-checker|eu-ai-act-risk-checker|eudr-scope-checker|cbam-cost-estimator|eaa-accessibility-act-checker|eu-data-act-checker|gpsr-product-safety-checker|eu-battery-regulation-checker|eu-packaging-regulation-checker|eu-green-claims-checker|eu-green-claims-copy-scanner|eu-csrd-scope-checker|eu-dsa-obligations-checker|eu-price-reduction-claim-checker)/.test(slug)
       // `parish-office` joined 2026-11-03 on its first commit: the canon 958 Mass intentions book, a dated register whose
       // checks (cc. 948-956) are observations the pastor acts on, the same posture as the trackers above.
       || slug === 'parish-office'
+      // `machine-shop-guides` moved here from `services` 2026-11-28: most of it is a shop's dated compliance record
+      // (SPRS self-check, CMMC Level 1 self-assessment, ISO 9001 internal audit checklist, corrective action report),
+      // observations the shop acts on, and `services` had reached the 4 MiB offline-bundle ceiling.
+      || slug === 'machine-shop-guides'
       || slug === '1099-k-threshold-checker'
       || slug === 'osha-trir-dart-calculator'
       || slug === 'final-paycheck-deadline-calculator'
@@ -1842,45 +2053,9 @@ const CATEGORY_RULES = [
       || slug === 'retirement-plan-startup-credit-calculator'
       || slug === 'mechanics-lien-deadline-calculator'
       || slug === 'boi-reporting-exemption-checker'
-      // `hubspot-contacts-csv-check` joined 2026-10-04: a list preflight that reports what it found with line numbers and an explicit not-checked list, and
-      // `backoffice` is already over its gzipped offline bundle bound, so it cannot take another page.
-      || slug === 'hubspot-contacts-csv-check'
-      // `salesforce-lead-import-csv-check` joined 2026-10-04: the Salesforce half of the CRM import pre-flight above, filed beside it for the same bundle-bound reason.
-      || slug === 'salesforce-lead-import-csv-check'
-      // `pipedrive-import-csv-check` joined 2026-10-04: the Pipedrive (deals, people, organizations) half of the same CRM import pre-flight.
-      || slug === 'pipedrive-import-csv-check'
-      // `zoho-crm-import-csv-check` joined 2026-10-04: the Zoho CRM (leads, contacts, accounts, deals) half of the same CRM import pre-flight.
-      || slug === 'zoho-crm-import-csv-check'
-      // `activecampaign-import-csv-check` joined 2026-10-04: the ActiveCampaign (contacts, accounts, deals) half of the same import pre-flight.
-      || slug === 'activecampaign-import-csv-check'
-      // `klaviyo-profile-csv-check` joined 2026-10-04: the Klaviyo (email/SMS marketing profiles) member of the same import pre-flight family.
-      || slug === 'klaviyo-profile-csv-check'
-      // `google-ads-editor-csv-check` joined 2026-10-04: the Google Ads Editor (campaigns, keywords, responsive search ads) member of the same import pre-flight family.
-      || slug === 'google-ads-editor-csv-check'
-      // `mailchimp-audience-csv-check` joined 2026-10-04: the Mailchimp (email audience contacts) member of the same import pre-flight family.
-      || slug === 'mailchimp-audience-csv-check'
-      // `payroll-hours-csv-check` joined 2026-10-04: the payroll hours sheet member of the same file pre-flight family.
-      || slug === 'payroll-hours-csv-check'
-      // `gbp-bulk-location-check` joined 2026-10-04: a Google Business Profile bulk-location spreadsheet pre-flight, the same line-numbered findings and explicit not-checked list as the import pre-flights above, filed beside them for the same reason.
-      || slug === 'gbp-bulk-location-check'
-      // `meta-catalog-csv-check` joined 2026-10-05: a Meta (Facebook and Instagram) catalog feed pre-flight, the same line-numbered findings and explicit not-checked list as the import pre-flights above, filed beside them for the same reason.
-      || slug === 'meta-catalog-csv-check'
-      // `redirect-map-check` joined 2026-10-05: a site-migration redirect map pre-flight, the same line-numbered findings and explicit not-checked list as the file pre-flights above, filed beside them for the same bundle-bound reason.
-      || slug === 'redirect-map-check'
-      // `internal-link-planner` joined 2026-10-16: a site-structure audit for the same technical-SEO audience, filed beside `redirect-map-check` rather than in the catch-all.
+      // `internal-link-planner` joined 2026-10-16: a site-structure audit for a technical-SEO audience, filed here rather than in the catch-all
+      // (its file-check sibling `redirect-map-check` moved to `imports` on 2026-11-21).
       || slug === 'internal-link-planner'
-      // `brevo-contacts-csv-check` joined 2026-10-05: the Brevo (email + SMS contacts) member of the same import pre-flight family.
-      || slug === 'brevo-contacts-csv-check'
-      // `gtin-list-check` joined 2026-10-05: a product-list barcode pre-flight, the same line-numbered findings and explicit not-checked list as the file pre-flights above, filed beside them for the same bundle-bound reason.
-      || slug === 'gtin-list-check'
-      // `iban-list-check` joined 2026-10-05: a supplier/payroll bank-detail pre-flight, the same line-numbered findings and explicit not-checked list as the file pre-flights above, filed beside them.
-      || slug === 'iban-list-check'
-      // `ics-calendar-check` joined 2026-10-05: an iCalendar file pre-flight, the same line-numbered findings and explicit not-checked list as the file pre-flights above, filed beside them for the same bundle-bound reason.
-      || slug === 'ics-calendar-check'
-      // `gpx-track-check` joined 2026-10-05: a GPX track file pre-flight, filed beside the other file pre-flights for the same bundle-bound reason.
-      || slug === 'gpx-track-check'
-      // `vcard-contacts-check` joined 2026-10-05: a vCard contacts-file pre-flight, same line-numbered findings and explicit not-checked list as the file pre-flights above, filed beside them.
-      || slug === 'vcard-contacts-check'
       // `ofx-file-check` joined 2026-10-05: a bank-export (OFX/QFX) pre-flight, same line-numbered findings and explicit not-checked list as the file pre-flights above, filed beside them.
       || slug === 'ofx-file-check'
       // `qif-file-check` joined 2026-10-05: the QIF half of the bank-export pre-flights above (no transaction ID, no declared date order), same line-numbered findings and explicit not-checked list.
@@ -1950,11 +2125,7 @@ const CATEGORY_RULES = [
       // `mt940-statement-check` joined 2026-10-05: the SWIFT MT940 half of the bank-export pre-flights above (balance arithmetic, statement continuity, CSV conversion), same line-numbered findings and explicit not-checked list.
       || slug === 'mt940-statement-check'
       // `camt053-statement-check` joined 2026-10-05: the ISO 20022 XML successor to the MT940 check above, same balance arithmetic, continuity and CSV conversion with line-numbered findings.
-      || slug === 'camt053-statement-check'
-      // `youtube-chapters-check` joined 2026-10-05: a chapter-list pre-flight, same line-numbered findings and explicit not-checked list as the file pre-flights above, filed beside them.
-      || slug === 'youtube-chapters-check'
-      // `google-contacts-csv-check` joined 2026-10-05: the CSV half of the contacts-file pre-flights above, same line-numbered findings and explicit not-checked list.
-      || slug === 'google-contacts-csv-check',
+      || slug === 'camt053-statement-check')
   },
   {
     // US personal tax, pay and retirement, split out 2026-11-17. These are one household's own
@@ -1968,6 +2139,7 @@ const CATEGORY_RULES = [
     id: 'personal-tax',
     title: 'US personal tax, pay & retirement',
     accent: '#4a5a12',
+    card: 'Your own return, paycheck, equity pay and retirement accounts, worked with IRS and SSA figures in your browser.',
     blurb: 'Your own return, paycheck, equity comp, Social Security, Medicare and retirement accounts: RMDs, Roth conversions, IRMAA cliffs, RSU withholding, credits and deductions, worked with IRS and SSA figures in your browser.',
     test: (slug) => PERSONAL_TAX_SLUGS.has(slug),
   },
@@ -1983,6 +2155,7 @@ const CATEGORY_RULES = [
     id: 'household',
     title: 'Household money, home & health bills',
     accent: '#6a3d1a',
+    card: 'Your own mortgage, rent, loans, utility and medical bills, worked from your own numbers in your browser.',
     blurb: 'Your own mortgage, rent, loans, utility and medical bills: escrow shortages, mortgage points, rent vs buy, student-loan plans, medical bill errors, insurance denial appeals, tenant deposit deadlines, funeral quotes, worked from your own numbers in your browser.',
     test: (slug) => HOUSEHOLD_SLUGS.has(slug),
   },
@@ -1994,6 +2167,7 @@ const CATEGORY_RULES = [
     id: 'uk-tax',
     title: 'UK tax, pay & benefits',
     accent: '#3b3f8f',
+    card: 'Take-home pay, Self Assessment, dividends, IR35, VAT and pensions, worked with HMRC rates in your browser.',
     blurb: 'Take-home pay, Self Assessment, dividends, IR35, VAT, pensions, statutory pay and the 100k trap — worked with HMRC rates for the current tax year, in your browser.',
     test: (slug) => /^uk-/.test(slug),
   },
@@ -2093,6 +2267,9 @@ const CATEGORY_RULES = [
       // applies bank receipts to open invoices, the receivables side of the
       // same reconciliation job as `payment-reconciliation-workbench`.
       || slug === 'cash-application-matcher'
+      // `excel-model-audit` joined 2026-11-22 on its first commit: it checks the finance team's own spreadsheet models
+      // (budgets, forecasts, plans) for broken formulas before they are signed off, the same back-office review job.
+      || slug === 'excel-model-audit'
       // `nacha-file-validator` joined 2026-10-04 on its first commit: it checks the ACH payment file a bookkeeper
       // exports from payroll or AP before the bank sees it -- the same back-office money-movement job as
       // `payroll-tax-deposit-penalty-calculator` and `duplicate-payment-audit`.
@@ -2152,9 +2329,6 @@ const CATEGORY_RULES = [
       || slug === 'quickbooks-chart-of-accounts-csv-check'
       // `xero-contacts-csv-check` joined 2026-10-04 on its first commit: the contacts half of the Xero import checker next to it.
       || slug === 'xero-contacts-csv-check'
-      // `email-list-csv-check` joined 2026-10-04 on its first commit: a contact list checked before it is imported into an email
-      // platform, the same CSV-preflight job as the Xero and bank converters next to it.
-      || slug === 'email-list-csv-check'
       // `eu-vat-oss-calculator` joined 2026-10-04 on its first commit: a small seller's EU cross-border VAT return from a sales export, the
       // same back-office compliance-arithmetic job as the SEPA and e-invoice tools here.
       || slug === 'eu-vat-oss-calculator'
@@ -2655,12 +2829,13 @@ const CATEGORY_RULES = [
       // `texas-electricity-plan-checker` joined 2026-11-14 on its first commit: a household's own usage billed on
       // each retail plan's label terms, the same own-numbers utility-bill decision as `solar-payback-calculator`
       // and `heat-pump-vs-furnace-calculator`.
-      || /^(hard-money-loan-cost-calculator|nsa-idr-offer-calculator|wage-garnishment-limit|commercial-lease-effective-rent-calculator|ad-spend-saturation-optimizer|ad-incrementality-test-analyzer|freelance-retainer-vs-hourly-calculator|scope-creep-change-order-calculator|freelance-project-picker|like-kind-exchange|syndication-waterfall|med-spa-treatment-profit-calculator|fractional-executive-rate-calculator|grant-writer-proposal-price-calculator|chiropractor-new-patient-roi-calculator|google-play-earnings-report|amazon-ppc-search-term|whatnot-sales-report|youtube-revenue-rpm|meta-ads-fatigue|turo-earnings-report|substack-subscriber-export|ghost-members-export|app-store-sales-report|era-835-underpayment-finder|tiktok-shop-settlement|kdp-royalty-report|gig-driver-earnings-report|airbnb-earnings-report|cash-runway|invoice-payment-terms|early-pay-discount-picker|cam-|saas-seat|saas-renewal-planner|vendor-contract-clause-reader|saas-annual-plan|saas-efficiency-metrics-calculator|saas-cac-payback|stripe-churn-cohort|ebay-promoted-listings-roi|etsy-ads-roi|stripe-failed-payment|google-ads-wasted-spend|subscription-price|self-storage-rate-increase|renewal-rent-optimizer|quote-follow-up-timing|trial-conversion-timing-analyzer|str-nightly-rate-optimizer|booking-request-chooser|market-event-picker|consignment-markdown-planner|trade-show-roi-calculator|dog-grooming-day-planner|str-turnover-scheduler|midterm-rental-calculator|support-staffing-planner|lot-split-calculator|csa-share-pricing-calculator|seller-net-sheet|travel-nurse-contract-comparison-calculator|appointment-deposit|appointment-no-show|appointment-overbooking|service-hourly-yield-analyzer|equipment-lease-buyout|equipment-lease-vs-buy|fleet-repair-or-replace-planner|card-processing-fee-audit|card-surcharge|duplicate-payment-audit|certified-payroll-calculator|quarterly-estimated-tax|cannabis-280e-tax-calculator|dental-ppo-writeoff|security-deposit-return|depreciation-recapture|qbi-deduction-calculator|employee-cost-calculator|workers-comp-premium-calculator|s-corp-reasonable-compensation-calculator|tip-pool-compliance-calculator|section-174a-catchup-calculator|rd-tax-credit-calculator|bonus-depreciation-calculator|business-vehicle-depreciation-calculator|excess-business-loss-calculator|qsbs-exclusion-calculator|exempt-salary-threshold-checker|solo-401k-contribution-calculator|sep-ira-vs-solo-401k-calculator|mileage-deduction-method-calculator|mileage-log|home-office-deduction-calculator|str-tax-loophole-calculator|self-employment-tax-calculator|physician-wrvu-compensation-calculator|dental-associate-pay-calculator|cash-balance-plan-calculator|safe-dilution-calculator|cost-segregation-study-calculator|agent-brokerage-split-calculator|rental-dscr-calculator|commercial-property-cap-rate-calculator|rental-rent-optimizer|contractor-wip-schedule|landlord-repair-or-replace-planner|brrrr-calculator|self-employed-health-insurance-deduction-calculator|physician-wrvu-contract-calculator|veterinarian-associate-pay-calculator|startup-option-value-calculator|van-westendorp-pricing-analyzer|sales-commission-plan-comparison-calculator|locum-tenens-vs-employed-calculator|fix-and-flip-deal-analyzer|merchant-cash-advance-true-cost-calculator|business-loan-offer-comparator|usage-based-pricing-simulator|startup-exit-waterfall-calculator|augusta-rule-calculator|gabor-granger-price-analyzer|insurance-agency-book-valuation-calculator|ab-test-significance-calculator|investor-update-builder|online-business-valuation-calculator|customer-lifetime-value-predictor|icp-lens|sales-seasonality-forecaster|price-elasticity-estimator|seasonal-buy-quantity-optimizer|donor-retention-analyzer|donor-acknowledgment-letter-generator|private-practice-payer-mix-calculator|market-garden-bed-planner|cottage-food-pricing-calculator|payroll-tax-deposit-penalty-calculator|family-child-care-time-space-calculator)/.test(slug),
+      || /^(hard-money-loan-cost-calculator|nsa-idr-offer-calculator|wage-garnishment-limit|commercial-lease-effective-rent-calculator|ad-spend-saturation-optimizer|ad-incrementality-test-analyzer|freelance-retainer-vs-hourly-calculator|scope-creep-change-order-calculator|freelance-project-picker|like-kind-exchange|syndication-waterfall|med-spa-treatment-profit-calculator|fractional-executive-rate-calculator|grant-writer-proposal-price-calculator|chiropractor-new-patient-roi-calculator|google-play-earnings-report|amazon-ppc-search-term|whatnot-sales-report|youtube-revenue-rpm|meta-ads-fatigue|turo-earnings-report|substack-subscriber-export|ghost-members-export|app-store-sales-report|era-835-underpayment-finder|tiktok-shop-settlement|kdp-royalty-report|gig-driver-earnings-report|airbnb-earnings-report|cash-runway|invoice-payment-terms|early-pay-discount-picker|cam-|saas-seat|saas-renewal-planner|vendor-contract-clause-reader|saas-annual-plan|saas-efficiency-metrics-calculator|saas-cac-payback|stripe-churn-cohort|ebay-promoted-listings-roi|etsy-ads-roi|stripe-failed-payment|google-ads-wasted-spend|subscription-price|self-storage-rate-increase|renewal-rent-optimizer|quote-follow-up-timing|trial-conversion-timing-analyzer|str-nightly-rate-optimizer|booking-request-chooser|market-event-picker|consignment-markdown-planner|trade-show-roi-calculator|dog-grooming-day-planner|str-turnover-scheduler|midterm-rental-calculator|support-staffing-planner|lot-split-calculator|csa-share-pricing-calculator|seller-net-sheet|travel-nurse-contract-comparison-calculator|appointment-deposit|appointment-no-show|appointment-overbooking|service-hourly-yield-analyzer|equipment-lease-buyout|equipment-lease-vs-buy|fleet-repair-or-replace-planner|card-processing-fee-audit|card-surcharge|duplicate-payment-audit|certified-payroll-calculator|quarterly-estimated-tax|cannabis-280e-tax-calculator|dental-ppo-writeoff|security-deposit-return|depreciation-recapture|qbi-deduction-calculator|employee-cost-calculator|workers-comp-premium-calculator|s-corp-reasonable-compensation-calculator|tip-pool-compliance-calculator|section-174a-catchup-calculator|rd-tax-credit-calculator|bonus-depreciation-calculator|business-vehicle-depreciation-calculator|excess-business-loss-calculator|qsbs-exclusion-calculator|exempt-salary-threshold-checker|solo-401k-contribution-calculator|sep-ira-vs-solo-401k-calculator|mileage-deduction-method-calculator|mileage-log|home-office-deduction-calculator|str-tax-loophole-calculator|self-employment-tax-calculator|physician-wrvu-compensation-calculator|dental-associate-pay-calculator|cash-balance-plan-calculator|safe-dilution-calculator|cost-segregation-study-calculator|agent-brokerage-split-calculator|rental-dscr-calculator|commercial-property-cap-rate-calculator|rental-rent-optimizer|contractor-wip-schedule|landlord-repair-or-replace-planner|brrrr-calculator|self-employed-health-insurance-deduction-calculator|physician-wrvu-contract-calculator|veterinarian-associate-pay-calculator|startup-option-value-calculator|van-westendorp-pricing-analyzer|locum-tenens-vs-employed-calculator|fix-and-flip-deal-analyzer|merchant-cash-advance-true-cost-calculator|business-loan-offer-comparator|usage-based-pricing-simulator|startup-exit-waterfall-calculator|augusta-rule-calculator|gabor-granger-price-analyzer|insurance-agency-book-valuation-calculator|ab-test-significance-calculator|investor-update-builder|online-business-valuation-calculator|customer-lifetime-value-predictor|icp-lens|sales-seasonality-forecaster|price-elasticity-estimator|seasonal-buy-quantity-optimizer|donor-retention-analyzer|donor-acknowledgment-letter-generator|private-practice-payer-mix-calculator|market-garden-bed-planner|cottage-food-pricing-calculator|payroll-tax-deposit-penalty-calculator|family-child-care-time-space-calculator)/.test(slug),
   },
   {
     id: 'ci',
     title: 'CI checks & developer gates',
     accent: '#1a4560',
+    card: 'Audit a GitHub Actions workflow, tell a starved runner from a real failure, and catch risky dependencies. Free, local, no account.',
     blurb: 'Audit a GitHub Actions workflow for injection, over-broad permissions, unpinned actions and cache poisoning; tell a starved runner from a real failure; catch a coverage drop, classify flaky tests, see which AI crawlers your robots.txt allows, catch a dependency that just gained an install-time script or could be confused with an internal package, find a missing iOS privacy-manifest declaration before App Review does, or catch a page whose JSON-LD no longer matches its own visible text — free, local, no account.',
     // These four sat in the catch-all together: each is a browser-local (and
     // matching CLI) checker a maintainer runs against files or API JSON they
@@ -3607,6 +3782,30 @@ const CATEGORY_RULES = [
     // .gitignore files the way git does, beside `codeowners-shadow-check`,
     // which resolves the same last-match-wins patterns for review routing.
     //
+    // `gitattributes-explainer` joined 2026-11-19 on its first commit:
+    // resolves .gitattributes files the way git check-attr does, beside
+    // `gitignore-explainer`, whose pattern matcher it shares and links.
+    //
+    // `editorconfig-explainer` joined 2026-11-20 on its first commit:
+    // resolves .editorconfig files the way an EditorConfig core does, beside
+    // `gitignore-explainer` and `gitattributes-explainer`, which it links.
+    //
+    // `gitconfig-include-check` joined 2026-11-23 on its first commit: says
+    // which [includeIf] lines git follows in a repository, beside
+    // `gitignore-explainer` and `gitattributes-explainer`, which it links.
+    //
+    // `pyproject-metadata-check` joined 2026-11-23 on its first commit: checks a
+    // pyproject.toml against the packaging specs and real backends, beside
+    // `requirements-pin-check`, `pypi-provenance-check` and `pip-audit-triage`.
+    //
+    // `npm-publish-contents` joined 2026-11-23 on its first commit: names the
+    // rule behind every file npm publish ships, beside `npm-provenance-check`,
+    // `package-exports-drift-check` and `gitignore-explainer`, which it links.
+    //
+    // `dockerignore-explainer` joined 2026-11-23 on its first commit: resolves
+    // a .dockerignore the way BuildKit does, beside `docker-build-secrets-check`
+    // and `docker-cache-order-check`, which it links, and `gitignore-explainer`.
+    //
     // `semver-range-explainer` joined 2026-11-12 on its first commit: explains
     // npm semver ranges, beside `node-version-drift-check` and
     // `npm-lockfile-duplicates-check`, which it links.
@@ -3627,12 +3826,22 @@ const CATEGORY_RULES = [
     // `sshd-config-check` joined 2026-11-14 on its first commit: reads
     // sshd_config and its Include drop-ins, beside `sudoers-check`.
     //
+    // `pg-hba-check` joined 2026-11-23 on its first commit: reads PostgreSQL's
+    // pg_hba.conf and its includes, beside `sshd-config-check`.
+    //
+    // `redis-conf-check` joined 2026-11-23 on its first commit: reads
+    // redis.conf and its includes as Redis 7.0 does, beside `pg-hba-check`.
+    //
+    // `cert-chain-check` joined 2026-11-24 on its first commit: reads a pasted
+    // X.509 chain (PEM, DER, s_client output), beside `caa-record-check`,
+    // which links it.
+    //
     // `cvss-vector-check` joined 2026-11-17 on its first commit: rescores
     // CVSS v3 vectors and audits reports for mismatched scores, beside
     // `npm-audit-triage`, `pip-audit-triage` and `cargo-audit-triage`, which
     // it links.
     test: (slug) =>
-      /^(jwt-security-check|page-seo-audit|actions-|workflow-audit|pinned-actions|coverage-drop-check|flaky-test-finder|ci-test-shard-balancer|datadog-bill-estimator|vercel-bill-estimator|neon-bill-estimator|cloudflare-bill-estimator|upstash-redis-bill-estimator|error-tracking-pricing-calculator|product-analytics-pricing-calculator|auth-mau-pricing-calculator|git-timesheet|email-api-pricing-calculator|ci-minutes-pricing-calculator|cdn-bandwidth-pricing-calculator|object-storage-pricing-calculator|search-api-pricing-calculator|training-gpu-pricing-calculator|uptime-monitoring-pricing-calculator|speech-to-text-pricing-calculator|video-hosting-pricing-calculator|log-management-pricing-calculator|feature-flag-pricing-calculator|merchant-of-record-fee-calculator|ppp-pricing-table-generator|llm-output-regression-diff|app-store-commission-calculator|sms-segment-cost-calculator|supabase-bill-estimator|webhook-signature-debugger|webhook-relay|ai-crawler-access|license-drift-check|license-compat-check|npm-lifecycle-script-check|npm-provenance-check|vscode-extension-drift-check|dependency-confusion-check|dependabot-config-check|slopsquatting-check|ios-privacy-manifest-check|android-data-safety-check|structured-data-drift-check|json-ld-rich-result-validator|env-example-drift-check|llm-call-cost-scan|llm-spend-guard|liability-audit|lambda-memory-rightsizer|k8s-requests-rightsizer|rds-instance-rightsizer|lambda-vs-fargate-cost-breakeven|dynamodb-capacity-mode-advisor|ebs-volume-cost-advisor|nat-gateway-cost-advisor|cloudwatch-logs-cost-advisor|bigquery-query-cost-advisor|snowflake-warehouse-cost-advisor|rds-instance-cost-advisor|databricks-cluster-cost-advisor|s3-storage-class-savings|s3-storage-class-advisor|postgres-explain-analyzer|pg-stat-statements-analyzer|postgres-index-auditor|prometheus-cardinality-cost|slo-burn-rate-alerts|regex-redos-check|package-exports-drift-check|chrome-extension-permission-check|wordpress-plugin-review-check|obsidian-plugin-review-check|caption-quality-check|cors-misconfig-check|merchant-feed-check|sri-check|email-auth-check|dmarc-report-reader|pwa-installability-check|security-headers-check|csp-policy-check|docker-base-image-pin-check|docker-base-image-eol-check|docker-build-secrets-check|docker-cache-order-check|node-version-drift-check|social-preview-check|cookie-security-check|oidc-trust-policy-check|canonical-tag-check|cache-control-check|hreflang-reciprocity-check|sitemap-lastmod-freshness-check|security-txt-check|redirect-chain-check|k8s-rollout-safety-check|k8s-deprecated-api-check|helm-values-schema-check|k8s-resource-limits-check|app-store-screenshot-check|app-listing-metadata-check|llms-txt-generator|release-notes-generator|json-to-types-generator|csv-to-sql-generator|codeowners-shadow-check|gitignore-explainer|semver-range-explainer|rrule-explainer|icu-message-check|tsconfig-ts7-check|ai-coding-plan-cost-calculator|llm-api-pricing-calculator|aws-commitment-breakeven-calculator|aws-bill-change-explainer|llm-usage-log-analyzer|sql-migration-lock-check|terraform-plan-|sbom-diff-check|cron-dst-drift-check|cron-heartbeat|status-keeper|visit-keeper|dunning-engine|waitlist-keeper|license-keeper|mrr-pulse|rev-rec|feedback-board|form-inbox|cancel-flow|agent-instructions-drift-check|openapi-breaking-change-check|required-checks-drift-check|subpath-robots-check|deploy-concurrency-check|branch-protection-drift-check|supabase-rls-check|firebase-rules-check|source-map-leak-check|graphql-introspection-exposure-check|git-exposure-check|dotenv-exposure-check|subdomain-takeover-check|cloud-bucket-exposure-check|backup-file-exposure-check|mcp-config-risk-check|hidden-unicode-check|skill-manifest-check|caa-record-check|claude-code-settings-check|claude-skill-scaffold-generator|claude-code-subagent-check|claude-code-hooks-security-check|pypi-provenance-check|pip-audit-triage|cargo-audit-triage|cvss-vector-check|referrer-permissions-policy-check|jwt-verification-misuse-check|docker-compose-security-check|systemd-unit-hardening-check|nginx-config-security-check|sudoers-check|sshd-config-check|git-bus-factor-check|lockfile-license-check|npm-audit-triage|npm-lockfile-duplicates-check|dupehound|cyclehound|csshound|requirements-pin-check|incident-postmortem-timeline|oncall-load-analyzer|soc2-readiness|k8s-pod-security-check|agent-permission-config-check|agent-workroom|s3-bucket-exposure-check|aws-iam-policy-risk-check|devsec-toolkit|stranded-branch-finder)/.test(
+      /^(jwt-security-check|page-seo-audit|actions-|workflow-audit|pinned-actions|coverage-drop-check|flaky-test-finder|ci-test-shard-balancer|datadog-bill-estimator|vercel-bill-estimator|neon-bill-estimator|cloudflare-bill-estimator|upstash-redis-bill-estimator|error-tracking-pricing-calculator|product-analytics-pricing-calculator|auth-mau-pricing-calculator|git-timesheet|email-api-pricing-calculator|ci-minutes-pricing-calculator|cdn-bandwidth-pricing-calculator|object-storage-pricing-calculator|search-api-pricing-calculator|training-gpu-pricing-calculator|uptime-monitoring-pricing-calculator|speech-to-text-pricing-calculator|video-hosting-pricing-calculator|log-management-pricing-calculator|feature-flag-pricing-calculator|merchant-of-record-fee-calculator|ppp-pricing-table-generator|llm-output-regression-diff|app-store-commission-calculator|sms-segment-cost-calculator|supabase-bill-estimator|webhook-signature-debugger|webhook-relay|ai-crawler-access|license-drift-check|license-compat-check|npm-lifecycle-script-check|npm-provenance-check|npm-publish-contents|pyproject-metadata-check|vscode-extension-drift-check|dependency-confusion-check|dependabot-config-check|pre-commit-config-check|slopsquatting-check|ios-privacy-manifest-check|android-data-safety-check|structured-data-drift-check|json-ld-rich-result-validator|env-example-drift-check|llm-call-cost-scan|llm-spend-guard|liability-audit|lambda-memory-rightsizer|k8s-requests-rightsizer|rds-instance-rightsizer|lambda-vs-fargate-cost-breakeven|dynamodb-capacity-mode-advisor|ebs-volume-cost-advisor|nat-gateway-cost-advisor|cloudwatch-logs-cost-advisor|bigquery-query-cost-advisor|snowflake-warehouse-cost-advisor|rds-instance-cost-advisor|databricks-cluster-cost-advisor|s3-storage-class-savings|s3-storage-class-advisor|postgres-explain-analyzer|pg-stat-statements-analyzer|postgres-index-auditor|prometheus-cardinality-cost|slo-burn-rate-alerts|regex-redos-check|package-exports-drift-check|chrome-extension-permission-check|wordpress-plugin-review-check|obsidian-plugin-review-check|caption-quality-check|subtitle-resync|cors-misconfig-check|merchant-feed-check|sri-check|email-auth-check|dmarc-report-reader|pwa-installability-check|security-headers-check|csp-policy-check|docker-base-image-pin-check|docker-base-image-eol-check|docker-build-secrets-check|docker-cache-order-check|dockerignore-explainer|node-version-drift-check|social-preview-check|cookie-security-check|oidc-trust-policy-check|canonical-tag-check|cache-control-check|hreflang-reciprocity-check|sitemap-lastmod-freshness-check|security-txt-check|redirect-chain-check|k8s-rollout-safety-check|k8s-deprecated-api-check|helm-values-schema-check|k8s-resource-limits-check|app-store-screenshot-check|app-listing-metadata-check|llms-txt-generator|release-notes-generator|json-to-types-generator|csv-to-sql-generator|codeowners-shadow-check|gitignore-explainer|gitattributes-explainer|gitconfig-include-check|editorconfig-explainer|semver-range-explainer|rrule-explainer|icu-message-check|tsconfig-ts7-check|ai-coding-plan-cost-calculator|llm-api-pricing-calculator|aws-commitment-breakeven-calculator|aws-bill-change-explainer|llm-usage-log-analyzer|sql-migration-lock-check|terraform-plan-|sbom-diff-check|cron-dst-drift-check|cron-heartbeat|status-keeper|visit-keeper|dunning-engine|waitlist-keeper|license-keeper|mrr-pulse|rev-rec|feedback-board|form-inbox|cancel-flow|agent-instructions-drift-check|openapi-breaking-change-check|required-checks-drift-check|subpath-robots-check|deploy-concurrency-check|branch-protection-drift-check|supabase-rls-check|firebase-rules-check|source-map-leak-check|graphql-introspection-exposure-check|git-exposure-check|dotenv-exposure-check|subdomain-takeover-check|cloud-bucket-exposure-check|backup-file-exposure-check|mcp-config-risk-check|hidden-unicode-check|skill-manifest-check|caa-record-check|claude-code-settings-check|claude-skill-scaffold-generator|claude-code-subagent-check|claude-code-hooks-security-check|pypi-provenance-check|pip-audit-triage|cargo-audit-triage|cvss-vector-check|referrer-permissions-policy-check|jwt-verification-misuse-check|docker-compose-security-check|systemd-unit-hardening-check|nginx-config-security-check|sudoers-check|sshd-config-check|pg-hba-check|redis-conf-check|cert-chain-check|git-bus-factor-check|lockfile-license-check|npm-audit-triage|npm-lockfile-duplicates-check|dupehound|cyclehound|csshound|requirements-pin-check|incident-postmortem-timeline|oncall-load-analyzer|soc2-readiness|k8s-pod-security-check|agent-permission-config-check|agent-workroom|s3-bucket-exposure-check|aws-iam-policy-risk-check|devsec-toolkit|stranded-branch-finder)/.test(
         slug,
       ),
   },
@@ -3640,6 +3849,7 @@ const CATEGORY_RULES = [
     id: 'solo-earner',
     title: 'Creator & solo earner income',
     accent: '#7a3f8c',
+    card: 'What one person actually earns from their own work: a print, an ad slot, a delivery shift, a repo, a job application.',
     blurb:
       'What one person actually earns from their own work — a print, an ad slot, a delivery shift, a repo, a job application. Priced or checked before you commit to a number.',
     // Added 2026-09-08, because the catch-all guard asked for it: `More free
@@ -3825,10 +4035,9 @@ const CATEGORY_RULES = [
     // moved here (exact slugs, as the rest of this list) rather than the bound being raised.
     test: (slug) =>
       [
-        // `mileage-deduction-calculator` and `proposal-maker` joined 2026-10-09 when landed. Back-office is over its 3 MB offline
-        // bound; a self-employed filer's vehicle deduction and a freelancer's proposal are one person earning from their own work.
+        // `mileage-deduction-calculator` joined 2026-10-09 when landed. Back-office is over its 3 MB offline
+        // bound; a self-employed filer's vehicle deduction is one person earning from their own work.
         'mileage-deduction-calculator',
-        'proposal-maker',
         // Joined 2026-10-18 to bring the catch-all back under its bound: one person turning their own meeting notes into actions.
         'meeting-action-items',
         // `wholesale-real-estate-offer-calculator`: one wholesaler pricing their own assignment deal; left the catch-all 2026-10-16.
@@ -3874,32 +4083,13 @@ const CATEGORY_RULES = [
         // gzipped bound, and what it answers is what one seller nets, year by year, from selling their own business or
         // property for a note.
         'installment-sale-tax-calculator',
-        // `invoice-maker` joined 2026-10-06 for the same reason (back-office at its 3 MB bound): a freelancer or sole proprietor
-        // making the invoice for their own job.
-        'invoice-maker',
-        // `estimate-maker` joined 2026-10-07 beside it: the quote a freelancer or trade sends before the invoice, with win-rate tracking.
-        'estimate-maker',
-        // `time-tracker` joined 2026-10-07: the hours behind the invoice, handing unbilled time to Invoice Maker.
-        'time-tracker',
-        // `freelance-contract-maker` joined 2026-10-07: the service agreement a freelancer sends before the estimate, time and invoice.
-        'freelance-contract-maker',
-        // `freelance-proposal-maker` joined 2026-10-07: the priced proposal a freelancer sends before the contract.
-        'freelance-proposal-maker',
-        // `freelance-lead-tracker` joined 2026-10-07: the prospects and follow-ups in front of the proposal.
-        'freelance-lead-tracker',
-        // `sales-call-notes-desk` joined 2026-10-17 on its first commit: a seller or founder turning discovery-call notes into CRM fields, qualification gaps and the follow-up email, the step between the lead and the proposal.
-        'sales-call-notes-desk',
-        // `sales-cadence-builder` joined 2026-10-20 on its first commit: the multi-channel prospecting plan (email, call, LinkedIn, letter) for a list the seller already has, the step before the call notes.
-        'sales-cadence-builder',
-        // `sales-agent` joined 2026-10-21 on its first commit: the AI sales inbox agent after the cadence, sorting replies, honouring opt-outs and queueing drafts the seller approves.
-        'sales-agent',
+        // The freelancer's pipeline (lead tracker, cadence, call notes, Sales Agent, proposals, contract, estimate,
+        // time, invoice and dashboard) joined 2026-10-06 to 10-21 and moved to `sales` 2026-11-21 (SALES_SLUGS).
         // `rental-ledger` joined 2026-10-07: the records-and-Schedule-E home for the landlord calculators, which each answer one typed question and hold nothing.
         'rental-ledger',
         // `expense-tracker` joined 2026-10-07: the costs beside the hours and the invoice, grouped by Schedule C line.
         'expense-tracker',
-        // `freelance-dashboard` joined 2026-10-07: one view over the four tools above, ranking what to chase, bill and set aside.
-        'freelance-dashboard',
-        // `freelancer-tax-pack` joined 2026-10-07: reads the three tools' records and answers what is owed and what to pay now.
+        // `freelancer-tax-pack` joined 2026-10-07: reads the time, expense and invoice records and answers what is owed and what to pay now.
         'freelancer-tax-pack',
         'indie-game-payout-calculator',
         'upwork-earnings-fee-analyzer',
@@ -3941,6 +4131,8 @@ const CATEGORY_RULES = [
         'podcast-sponsorship-rate-calculator',
         // `publish-kit` joined 2026-10-20 beside its sibling `podcast-feed-check`: a podcaster or author building their own feed, EPUB or audiobook is one creator publishing their own work (it had landed in the catch-all, tripping its bound of 5).
         'publish-kit',
+        // `silence-cutter` joined 2026-11-23 on its first commit: a podcaster or video creator cutting the dead air from their own recording, beside `podcast-feed-check` and `publish-kit`.
+        'silence-cutter',
         // `youtube-sponsorship-rate-calculator` joined 2026-10-15 on its first commit: a creator pricing their own sponsored video is one person working out their own income.
         'youtube-sponsorship-rate-calculator',
         'sponsor-ready',
@@ -3978,6 +4170,7 @@ const CATEGORY_RULES = [
     id: 'research-algorithms',
     title: 'Research algorithms & ML',
     accent: '#5b3f8c',
+    card: 'Methods from published papers, cited and run on your own data in your browser: changepoints, conformal intervals, survival analysis.',
     blurb: 'Methods from published research papers, run on your own data in your browser and cited: changepoint detection, conformal prediction intervals, matrix-profile motifs and anomalies, Kaplan-Meier and Cox survival analysis, Benjamini-Hochberg and e-value multiple-testing correction, Schulze and STV ballot counts. Also callable from the command line and by AI agents.',
     test: (slug) => RESEARCH_ALGORITHM_SLUGS.includes(slug),
   },
@@ -3989,6 +4182,7 @@ const CATEGORY_RULES = [
     id: 'learning',
     title: 'Learning & practice',
     accent: '#127a4b',
+    card: 'Learn a language or a technical skill by doing it: speaking drills, graded audio stories and project-first lessons.',
     blurb: 'Learn a language or a technical skill by doing it: hands-free speaking drills, graded audio stories, and project-first engineering lessons, free in your browser. Plus free stories to read or listen to.',
     // `hearth-and-horizon` joined 2026-10-20: free stories with audio and
     // podcast feeds, the same read-and-listen axis as the graded stories.
@@ -4010,7 +4204,8 @@ const CATEGORY_RULES = [
     id: 'open-hardware',
     title: 'Open hardware, robots & house plans',
     accent: '#7a4a12',
-    blurb: 'Things you can build, change and sell: MIT-licensed robot CAD with laser-cut and 3D-print files, firmware, bills of materials and a browser simulator for each (a robot vacuum and mop, a robotic lawn mower, tennis ball robots), and a generator of public-domain house plans with drawings, IFC and DXF.',
+    card: 'Things you can build and change: FSL-1.1-MIT-licensed robot CAD, firmware and simulators, and public-domain house plans.',
+    blurb: 'Things you can build and change: FSL-1.1-MIT-licensed robot CAD with laser-cut and 3D-print files, firmware, bills of materials and a browser simulator for each (a robot vacuum and mop, a robotic lawn mower, tennis ball robots), and a generator of public-domain house plans with drawings, IFC and DXF.',
     test: (slug) => ['open-floor-robots', 'open-robot-mower', 'open-tennis-robots', 'open-house-plans'].includes(slug),
   },
   {
@@ -4021,8 +4216,25 @@ const CATEGORY_RULES = [
     id: 'music',
     title: 'Music & audio',
     accent: '#8a3b5a',
+    card: 'Make and check music in your browser: chant into MIDI choir lines, loudness and true-peak checks, and a release kit.',
     blurb: 'Make and check music in your browser: turn public-domain Gregorian chant into MIDI choir lines with genre backing, check a mix for loudness and true peak, and build a release kit for streaming.',
     test: (slug) => ['chant-forge'].includes(slug),
+  },
+  {
+    // Added 2026-12-01 when `petal-and-wing` would have been the catch-all's
+    // sixth tool (CATCH_ALL_MAX is 5). Listing the six showed no shared axis
+    // among them, and none of the named sections fits: they serve a business,
+    // a seller, a household budget or a developer, while this is a shop a
+    // person orders a garment or a ring from, made to their measurements and
+    // priced at cost plus a stated markup. Like `music`, it starts with one
+    // member; other made-to-order shops belong here, not in `marketplace`
+    // (sellers costing their own goods) or `services` (a business quoting).
+    id: 'made-to-order',
+    title: 'Made-to-order clothing & jewelry',
+    accent: '#7a3b5e',
+    card: 'Clothes and jewelry made for one person, configured in the browser and priced in the open at cost plus a stated markup.',
+    blurb: 'Clothes and jewelry made for one person: pick a piece, tailor it, measure from your phone and see an itemised estimate, priced in the open at cost plus a stated markup.',
+    test: (slug) => ['for-leya'].includes(slug),
   },
 ];
 
@@ -4513,10 +4725,10 @@ export const COMPARISON_FILE_PATTERN = /^vs-[a-z0-9][a-z0-9-]*\.html$/i;
 export function comparisonText(value) {
   return value
     .replace(/<[^>]*>/g, ' ')
-    .replace(/&amp;/g, '&')
     .replace(/&#0?39;|&apos;|&rsquo;|&#8217;/g, "'")
     .replace(/&quot;/g, '"')
     .replace(/&nbsp;/g, ' ')
+    .replace(/&amp;/g, '&')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -4864,6 +5076,30 @@ export function groupGuidesByCategory(groups) {
  * that carries it twice is what search engines truncate.
  */
 const CATEGORY_PAGE_COPY = {
+  sales: {
+    title: 'Free sales and invoicing tools: leads, proposals, invoices',
+    description:
+      'Track leads, plan follow-ups, write proposals, contracts and estimates, log time, send invoices and chase late payers, free in your browser.',
+    intro:
+      'One pipeline, from the first lead to the paid invoice: follow-ups and call notes, an inbox agent that drafts replies you approve, proposals, contracts and estimates, tracked time, invoices, and the letters that chase a late payer.',
+    audience: 'Freelancers, consultants, agencies and small sales teams',
+  },
+  imports: {
+    title: 'Free CSV import checkers: CRM, email, ads and contact files',
+    description:
+      'Check a HubSpot, Salesforce, Mailchimp, Klaviyo, Google Ads or Meta catalog CSV, a vCard or .ics file before you import it. Free, in your browser.',
+    intro:
+      'Each tool reads the file you are about to upload and names every row the platform would reject or mangle: missing required columns, bad emails and phone numbers, duplicates, broken dates and Excel-damaged IDs. Nothing you upload leaves your browser.',
+    audience: 'Marketing and sales ops, admins and anyone moving a list between systems',
+  },
+  bookkeeping: {
+    title: 'Free bookkeeping tools: bank statements to journals and OFX',
+    description:
+      'Convert bank statements to OFX or QBO, turn Stripe, PayPal and Shopify payouts into journal entries, and check QuickBooks and Xero imports, free in your browser.',
+    intro:
+      'Each tool reads a file you already have (a bank statement, a payout report, an accounting export), checks it against its own totals, and writes the journal or import file your books need, with every problem named by line. Nothing you upload leaves your browser.',
+    audience: 'Bookkeepers, small-business owners and sellers keeping their own books',
+  },
   'personal-tax': {
     title: 'Free US personal tax, paycheck and retirement calculators',
     description:
@@ -4995,6 +5231,17 @@ export function categoryPageCopy(category) {
  * an opening).
  */
 const SUBCATEGORY_RULES = {
+  // `services` split 2026-11-28: its offline bundle reached the 4 MiB gzipped line in build.test.mjs when
+  // machine-shop-guides gained the CUI markings page (4.19 MB). The test's comment names the fix, a split
+  // rather than a higher line; the job shops are a coherent group (they quote parts and fabrication for a
+  // customer, not a visit or a route), so they get their own sub-group and offline bundle.
+  services: [
+    {
+      id: 'services-shops',
+      title: 'Job shops & fabrication',
+      test: (slug) => /^(machine-shop-guides|cnc-machining-quote|dxf-nesting|laser-cutting-engraving|powder-coating-job-price|sign-shop-job-pricing|apparel-decoration|embroidery-shop-quote|screen-print-job-quote)/.test(slug),
+    },
+  ],
   trades: [
     {
       id: 'trades-paid',
@@ -5023,7 +5270,7 @@ const SUBCATEGORY_RULES = {
       // `trade-bid-studio` is the trade-agnostic bid front door: it prices a job from
       // labour, burden, materials and overhead at a target margin, the same
       // job-costing shape as `job-margin`, so it sits here.
-      test: (slug) => /^(trade-bid-studio|construction-delay-claim|surety-bond-capacity|bid-leveling|timber-sale|hunting-lease|grazing-lease|hay-sale-price|grain-store-or-sell|vineyard-grape-vs-wine|solar-land-lease|pollination-contract|fixed-bid-overrun|mosquito-control-program|quote-margin|coi-expiry-gap-checker|retainage|freelance-retainer|price-increase-breakeven|freelance-rate-increase|no-show-fee|change-order|construction-delay|job-margin|subcontractor-cashflow|contractor-bid-readiness|bid-win-rate|quote-follow-up-timing|revenue-target-lead-planner|project-estimate-calibrator|construction-evidence|shop-rate|tire-shop-ticket-margin|handyman-minimum-job|plumber-flat-rate|hvac-repair-tier|auto-repair-effective-labor-rate|rfp-compliance-matrix|security-questionnaire-matcher|tender-bid-readiness|tender-radar|recompete-radar|sawmill-custom-sawing|which-job-first|crew-dispatch-optimizer|service-van-stock-optimizer|route-account-pruner|lead-response-time|custom-farm-rate|cow-calf-breakeven|stocker-cattle-margin|firewood-profit|land-survey|home-service-lead-roi|invoice-aging|late-invoice-collections|client-profitability|experience-mod)/.test(slug),
+      test: (slug) => /^(trade-bid-studio|construction-delay-claim|surety-bond-capacity|bid-leveling|timber-sale|hunting-lease|grazing-lease|hay-sale-price|grain-store-or-sell|vineyard-grape-vs-wine|solar-land-lease|pollination-contract|fixed-bid-overrun|mosquito-control-program|quote-margin|coi-expiry-gap-checker|retainage|pay-app|freelance-retainer|price-increase-breakeven|freelance-rate-increase|no-show-fee|change-order|construction-delay|job-margin|subcontractor-cashflow|contractor-bid-readiness|bid-win-rate|quote-follow-up-timing|revenue-target-lead-planner|project-estimate-calibrator|construction-evidence|shop-rate|tire-shop-ticket-margin|handyman-minimum-job|plumber-flat-rate|hvac-repair-tier|auto-repair-effective-labor-rate|rfp-compliance-matrix|security-questionnaire-matcher|tender-bid-readiness|tender-radar|recompete-radar|sawmill-custom-sawing|which-job-first|crew-dispatch-optimizer|service-van-stock-optimizer|route-account-pruner|lead-response-time|custom-farm-rate|cow-calf-breakeven|stocker-cattle-margin|firewood-profit|land-survey|home-service-lead-roi|invoice-aging|late-invoice-collections|client-profitability|experience-mod)/.test(slug),
     },
     {
       id: 'trades-cleaning',
@@ -5065,14 +5312,16 @@ const SUBCATEGORY_RULES = {
       // closer to a panel or EV-charger job than to anything in the other groups.
       // `service-load-check` (2026-11-11): the NEC service load check electricians run before an EV charger or heat pump job.
       // `pv-string-sizer` (2026-11-11): PV string sizing (cold Voc, hot Vmp, strings per MPPT) for solar installers.
+      // `pv-row-spacing-optimizer` (2026-11-24): row spacing (GCR) and tilt for ground-mount plants, fixed or tracker, priced by NPV; the layout step before the strings.
       // `voltage-drop-calculator` (2026-11-17): voltage drop and wire size for DC, single and three-phase runs, the conductor step after the service and string sizing.
+      // `fault-current-check` (2026-11-20): available fault current at every panel, the rating check and the NEC 110.24 label, the short-circuit step beside the service and conductor sizing.
       // `hvac-load-calc` (2026-11-11): room-by-room heating and cooling loads, the sizing step before a heat pump, mini-split or furnace bid.
       // `wall-condensation-check` (2026-11-11): the moisture check on the same wall `hvac-load-calc` sizes heat for.
       // `psychrometric-calculator` (2026-11-19): moist-air properties, coil load, SHR, ADP and bypass factor, the air side of the same HVAC job.
       // `water-supply-sizing` (2026-11-13): peak water demand and supply pipe sizes, the plumbing step beside the water heater and softener bids.
       // `sprinkler-hydraulic-calc` (2026-11-13): fire sprinkler hydraulics for trees, loops and grids, the pipe work beside the domestic water sizing.
       // `elevator-traffic-analysis` (2026-11-14): up-peak lift traffic (round trip time, interval, handling capacity), the vertical transportation step of the same building services.
-      test: (slug) => /^(hvac-load-calc|water-supply-sizing|sprinkler-hydraulic-calc|elevator-traffic-analysis|wall-condensation-check|psychrometric-calculator|service-load-check|pv-string-sizer|voltage-drop-calculator|furnace|boiler|mini-split|hvac-maintenance|ev-charger|electrical-panel|standby-generator|solar-pv|commercial-solar|water-heater|water-softener|well-pump|sump-pump|toilet-replacement|sewer-|septic-|security-camera|appliance-repair)/.test(slug),
+      test: (slug) => /^(hvac-load-calc|water-supply-sizing|sprinkler-hydraulic-calc|elevator-traffic-analysis|wall-condensation-check|psychrometric-calculator|service-load-check|pv-string-sizer|pv-row-spacing-optimizer|voltage-drop-calculator|fault-current-check|furnace|boiler|mini-split|hvac-maintenance|ev-charger|electrical-panel|standby-generator|solar-pv|commercial-solar|water-heater|water-softener|well-pump|sump-pump|toilet-replacement|sewer-|septic-|security-camera|appliance-repair)/.test(slug),
     },
     {
       id: 'trades-interior',
@@ -5089,9 +5338,14 @@ const SUBCATEGORY_RULES = {
       // `wall-framing-takeoff` joined 2026-10-28: studs and plates go up
       // before the drywall here, and its lumber list is the same job as `cut-list`.
       // `ids-model-check` joined 2026-11-16 beside it: the IFC model check before the build.
+      // `ifc-quantity-takeoff` joined 2026-11-19 beside it: the quantities from the same model.
       // `submittal-register` joined 2026-11-19 beside it: the submittal log from the spec book.
       // `xer-schedule-check` joined 2026-11-19 beside it: the DCMA check of the P6 schedule.
-      test: (slug) => /^(ids-model-check|submittal-register|xer-schedule-check|painting|drywall|flooring|carpet-install|hardwood-refinishing|kitchen-tile|countertop|cabinet-refinishing|crown-molding|popcorn-ceiling|basement-finishing|walk-in-|sunroom|screened-porch|home-elevator|stair-lift|wheelchair-ramp|fireplace-insert|cut-list|tile-layout|home-staging|wall-framing|continuous-beam)/.test(slug),
+      // `drawing-set-index` joined 2026-11-20 beside it: the sheet index of the drawing set.
+      // `pdf-plan-takeoff` joined 2026-11-23: measuring the same drawings.
+      // `roof-snow-load-calculator` joined 2026-11-23: the snow load on the roof the framer frames.
+      // `window-design-pressure-calculator` joined 2026-11-23: the DP rating of the units they set.
+      test: (slug) => /^(ids-model-check|ifc-quantity-takeoff|submittal-register|drawing-set-index|pdf-plan-takeoff|xer-schedule-check|painting|drywall|flooring|carpet-install|hardwood-refinishing|kitchen-tile|countertop|cabinet-refinishing|crown-molding|popcorn-ceiling|basement-finishing|walk-in-|sunroom|screened-porch|home-elevator|stair-lift|wheelchair-ramp|fireplace-insert|cut-list|tile-layout|home-staging|wall-framing|continuous-beam|roof-snow-load|window-design-pressure)/.test(slug),
     },
     {
       id: 'trades-site',
@@ -5099,7 +5353,9 @@ const SUBCATEGORY_RULES = {
       // `shed-designer` joined 2026-10-29 beside `shed-install` and `pole-barn`.
       // `earthwork-cut-fill` joined 2026-11-12: pad cut and fill from survey points.
       // `rebar-schedule` joined 2026-11-18: bar bending schedule and cutting plan for the pour.
-      test: (slug) => /^(concrete|formwork-|earthwork-|rebar-|asphalt-|gravel-driveway|paver-patio|retaining-wall|parking-lot|french-drain|foundation-repair|epoxy-garage|pole-barn|shed-install|shed-designer)/.test(slug),
+      // `floor-flatness` joined 2026-11-19: FF/FL of the finished slab, after `concrete-maturity`.
+      // `stormwater-detention-sizer` joined 2026-11-23: the detention basin beside the grading.
+      test: (slug) => /^(concrete|formwork-|earthwork-|stormwater-detention|rebar-|floor-flatness|asphalt-|gravel-driveway|paver-patio|retaining-wall|parking-lot|french-drain|foundation-repair|epoxy-garage|pole-barn|shed-install|shed-designer)/.test(slug),
     },
     {
       id: 'trades-outdoor',
@@ -5122,6 +5378,7 @@ const SUBCATEGORY_RULES = {
 
 const SUBCATEGORY_FALLBACKS = {
   trades: { id: 'trades-other', title: 'More trade bids' },
+  services: { id: 'services-other', title: 'More service businesses' },
 };
 
 /**
@@ -5431,6 +5688,29 @@ export function snippetize(text, limit = SNIPPET_MAX) {
   return word.length <= limit ? word : `${clean.slice(0, limit - 1)}…`;
 }
 
+/** How many characters of a tool's description a card shows. */
+export const CARD_MAX = 180;
+
+/**
+ * A tool card's one line of copy, ending on a whole sentence where it can.
+ *
+ * 1,300 of 1,435 tool cards (2026-11-24) ended mid-phrase ("…and drafts
+ * answers to…"): the page description is written for search and runs long, and
+ * the card cut it at the last word under 180 characters. Most ventures already
+ * wrote a card-length pitch, their og:description (1,008 of the 1,300 are
+ * whole sentences under the budget), so a card prefers, in order: the
+ * description when it fits; the venture's own og:description when that is a
+ * complete sentence that fits; then `snippetize`, which cuts at a sentence or
+ * clause end before it falls back to a word.
+ */
+export function cardCopy(description, ogDescription = '', limit = CARD_MAX) {
+  const text = String(description ?? '').replace(/\s+/g, ' ').trim();
+  if (text.length <= limit) return text;
+  const og = String(ogDescription ?? '').replace(/\s+/g, ' ').trim();
+  if (og.length >= 40 && og.length <= limit && /[.!?]["')\]]?$/.test(og)) return og;
+  return snippetize(text, limit);
+}
+
 /**
  * The card copy for one surface. Prefers the venture's own og:title, because a
  * `<title>` is written for a search result page ("Janitorial Bid Calculator |
@@ -5445,11 +5725,13 @@ export function readMeta(html, slug) {
   const description =
     metaContent(html, 'name', 'description') || metaContent(html, 'property', 'og:description') || '';
 
-  // `description` is card copy and is trimmed to fit one. `fullDescription` is
-  // what the hub's search actually indexes: 24 of 34 tools say more about
-  // themselves than a card can hold, and the eBay tool says 1862 characters'
-  // worth. Indexing the trimmed copy made ~90% of that tool unfindable.
-  return { title, description: truncate(description), fullDescription: description };
+  // `description` is card copy and is trimmed to fit one (`cardCopy`).
+  // `fullDescription` is what the hub's search actually indexes: 24 of 34
+  // tools say more about themselves than a card can hold, and the eBay tool
+  // says 1862 characters' worth. Indexing the trimmed copy made ~90% of that
+  // tool unfindable.
+  const card = cardCopy(description, metaContent(html, 'property', 'og:description'));
+  return { title, description: card, fullDescription: description };
 }
 
 /** Words too common across these tools to narrow a search. */
@@ -5922,6 +6204,15 @@ export async function publishedPages(dir, prefix = '') {
   return parts.flat().sort();
 }
 
+/** `publishedPages` less the ones whose robots meta says `noindex`: what a venture's sitemap lists. */
+export async function sitemapPages(dir) {
+  const pages = await publishedPages(dir);
+  const indexable = await Promise.all(
+    pages.map(async (page) => !/noindex/i.test(metaContent(await fs.readFile(path.join(dir, page), 'utf8'), 'name', 'robots'))),
+  );
+  return pages.filter((_, i) => indexable[i]);
+}
+
 // ---------------------------------------------------------------------------
 // Copy
 // ---------------------------------------------------------------------------
@@ -6119,7 +6410,32 @@ export async function copyTree(from, to, baseUrl, skip = null) {
 // Link repair
 // ---------------------------------------------------------------------------
 
-export const SOURCE_URL_PREFIX = 'https://github.com/Duncan-Haywood/monorepo-projects/blob/main/';
+// The repository was renamed from `monorepo-projects` to `oss-monorepo`.
+// GitHub redirects the old name, but every repaired link paid a redirect and
+// named a repository that no longer exists under that name
+// (docs/reports/polish-2026-11-19-repaired-link-targets.md).
+export const SOURCE_URL_PREFIX = `${REPO_WEB_URL}/blob/main/`;
+// A folder is a `tree/` URL on GitHub; `blob/` on a folder only works through
+// a redirect.
+export const SOURCE_TREE_PREFIX = `${REPO_WEB_URL}/tree/main/`;
+
+/**
+ * The site's own page for a repository path a venture links to, or null.
+ *
+ * A research project (`research/<slug>/`, or its README) is published at
+ * `/research/<slug>/`, so a venture's "the research behind this tool" link
+ * belongs there rather than on GitHub's file view: wall-condensation-check's
+ * two links to `research/house-dewpoint/` were repaired to GitHub while the
+ * site served the page (docs/reports/polish-2026-11-19-hub-links.md, item 1).
+ * Only the project folder and its README map; a link to one results file
+ * inside it still means that file.
+ */
+export function sitePageForRepoPath(repoRelative, outDir) {
+  const m = /^research\/([^/]+)(?:\/(?:readme\.md)?)?$/i.exec(repoRelative);
+  if (!m || m[1].startsWith('_')) return null;
+  const page = path.join(outDir, RESEARCH_PATH, m[1], 'index.html');
+  return existsSync(page) ? page : null;
+}
 
 /**
  * Every venture page was written assuming its own directory was the site root,
@@ -6153,13 +6469,27 @@ export async function repairLinks({ publishedDir, sourceDir, repoRoot, outDir })
       const target = pathPart.endsWith('/') ? path.join(resolvedInSite, 'index.html') : resolvedInSite;
       const insideSite = target === outDir || target.startsWith(`${outDir}${path.sep}`);
       if (insideSite && existsSync(target)) return whole;
+      // The hub (`outDir/index.html`) is written after every surface's links
+      // are repaired, so it never exists yet when this runs. A venture's
+      // `href="../"` ("More free tools", "All tools") means the hub, and was
+      // being repointed at the GitHub `ventures/` folder: 14 pages on
+      // 2026-11-19 (docs/reports/polish-2026-11-19-hub-links.md).
+      if (target === path.join(outDir, 'index.html')) return whole;
 
       const inRepo = path.resolve(path.dirname(sourceOfFile), pathPart);
       if (!inRepo.startsWith(`${repoRoot}${path.sep}`) || !existsSync(inRepo)) return whole;
 
+      const repoRelative = path.relative(repoRoot, inRepo).split(path.sep).join('/');
       changed = true;
-      repaired.push({ file: path.relative(outDir, file), from: ref });
-      return `${open}${SOURCE_URL_PREFIX}${path.relative(repoRoot, inRepo).split(path.sep).join('/')}${close}`;
+      const sitePage = sitePageForRepoPath(repoRelative, outDir);
+      if (sitePage) {
+        const href = `${path.relative(path.dirname(file), path.dirname(sitePage)).split(path.sep).join('/')}/`;
+        repaired.push({ file: path.relative(outDir, file), from: ref, to: href });
+        return `${open}${href}${close}`;
+      }
+      const prefix = statSync(inRepo).isDirectory() ? SOURCE_TREE_PREFIX : SOURCE_URL_PREFIX;
+      repaired.push({ file: path.relative(outDir, file), from: ref, to: `${prefix}${repoRelative}`, repoPath: repoRelative });
+      return `${open}${prefix}${repoRelative}${close}`;
     });
 
     if (changed) await fs.writeFile(file, next);
@@ -6244,51 +6574,10 @@ export function disclaimerHtml(toRoot, surfaces = [], { counter = counterOn() } 
         or taken offline without notice. We do not promise uptime, backups of
         anything you type, or that a URL will keep working. Do not use them as
         a system of record. If a tool needs to survive, export your inputs —
-        every one of them is open source and runs from a local file.
+        every one of them is source available and runs from a local file.
       </p>
-      <h2>Privacy</h2>
-      <p>
-        Everything runs in your browser. What you type is never uploaded: there
-        is no account system, no tracking cookie, no analytics vendor, and no
-        server that could receive it.${exceptionNote}${feedbackOn() ? ` The one thing
-        that is sent on purpose is a message you choose to submit through the
-        <a href="${escapeHtml(`${toRoot}${FEEDBACK_PATH}`)}">feedback form</a>, which
-        is published in this site's public GitHub repository.` : ''}
-      </p>${exceptionList}
-      <details class="pfs-exceptions pfs-privacy-more">
-        <summary>What is counted, and what happens to email you send</summary>
-      <p>We count anonymous, aggregate events —
-        which tools get opened, never anything about who opened them — and that
-        count stays in your own browser's local storage.
-      </p>
-      <p>${counter ? `
-        Each page load also adds one to a daily per-page total on our own
-        open-source counter, and those totals are published in the repository.
-        Browsers sending
-        <em>Do&nbsp;Not&nbsp;Track</em> or <em>Global Privacy Control</em> are
-        not counted at all.
-      </p>
-      <ul class="pfs-counted">
-        <li><strong>Counted, as daily totals only:</strong> which page; which day;
-        the channel, if you came from one of our own links (a release note, a
-        package page); the kind of site that sent you ("google", "reddit"),
-        never its address; the country, as a two-letter code; and phone, tablet
-        or desktop.</li>
-        <li><strong>Never stored:</strong> anything you type, a cookie, your IP
-        address. Its host sees each request the way any web server does.</li>
-      </ul>` : `
-        Browsers sending
-        <em>Do&nbsp;Not&nbsp;Track</em> or <em>Global Privacy Control</em> are
-        not counted at all.
-      </p>`}
-      <p>
-        If you email one of this site's addresses, your message and address
-        are stored privately with our host, Cloudflare, read only to answer
-        you, never published or sold, and deleted after 90 days; reply asking
-        and we delete it sooner. You can ask what we hold about you, have it
-        corrected or deleted, and complain to your data-protection authority.
-      </p>
-      </details>`;
+${legalFooterHtml(toRoot, { analytics: analyticsOn(), counter })}${exceptionNote ? `
+      <p>${exceptionNote.trim()}</p>` : ''}${exceptionList}`;
 }
 
 /**
@@ -6362,6 +6651,8 @@ const CATEGORY_STYLE = `
          letter-spacing: -.04em; margin: 0 0 14px; }
     .lede { font-size: 1.06rem; line-height: 1.55; color: var(--muted); margin: 0 0 10px; }
     .count { font-size: .85rem; color: var(--soft); margin: 0; }
+    .door { margin: 0 0 18px; max-width: 70ch; line-height: 1.55; padding: 10px 14px; border: 1px solid var(--line);
+            border-left: 4px solid var(--pf-cat, var(--accent)); border-radius: 8px; background: var(--panel); font-size: .95rem; }
     .subgroup { margin-top: 30px; scroll-margin-top: 14px; }
     .subgroup h2 { font-size: .82rem; text-transform: uppercase; letter-spacing: .07em;
                    color: var(--muted); font-weight: 700; margin: 0 0 12px;
@@ -6537,6 +6828,18 @@ export function audienceQuestions(tools, guides, limit = 8) {
  * `data-search` payload, which is a meaningful weight saving on the 112-tool
  * trades page.
  */
+/**
+ * A category page's visible headline: its search title without the leading
+ * "Free". Owner, 2026-11-24: free single-purpose tools are front doors to paid
+ * products, so "free" is a fact on these pages (the count line under the hero
+ * says it), not the pitch. The <title>, og:title and JSON-LD keep the search
+ * title unchanged, so the page's search snippet is the same.
+ */
+export function heroTitle(title) {
+  const rest = String(title).replace(/^Free\s+/, '');
+  return rest === title ? title : rest.charAt(0).toUpperCase() + rest.slice(1);
+}
+
 export function renderCategoryPage({
   category,
   items,
@@ -6719,15 +7022,15 @@ ${otherAudiences
   <div class="wrap"${category.accent ? ` style="--pf-cat:${escapeHtml(category.accent)}"` : ''}>
     <header class="pf-hero">
       <p class="eyebrow">${escapeHtml(category.title)}</p>
-      <h1>${escapeHtml(copy.title)}</h1>
+      <h1>${escapeHtml(heroTitle(copy.title))}</h1>
       <p class="lede">${escapeHtml(copy.intro)}</p>${
         copy.starting
           ? `
       <p class="starting">${escapeHtml(copy.starting)}</p>`
           : ''
       }
-      <p class="count">${formatCount(items.length)} free tool${items.length === 1 ? '' : 's'} · no account · ${countPrivacyClaim}</p>${countExceptionList}
-    </header>
+      <p class="count">${formatCount(items.length)} tool${items.length === 1 ? '' : 's'} · free, no account · ${countPrivacyClaim}</p>${countExceptionList}
+    </header>${renderPageDoor({ pageId: category.id, toRoot })}
 ${copy.lead ?? ''}${jumps}
 ${filter}
 
@@ -6945,7 +7248,7 @@ export function renderToolsIndexPage({ groups, kindPages = [], audiencePages = [
       section(
         category.id,
         category.title,
-        category.blurb,
+        category.card ?? category.blurb,
         items.length,
         groupBySubcategory(category.id, items).filter((g) => g.subcategory),
         category.accent,
@@ -6953,7 +7256,7 @@ export function renderToolsIndexPage({ groups, kindPages = [], audiencePages = [
     )
     .join('\n');
   const kinds = kindPages
-    .map(({ page, items, subgroups }) => section(page.id, page.title, page.blurb, items.length, subgroups, page.accent))
+    .map(({ page, items, subgroups }) => section(page.id, page.title, page.card ?? page.blurb, items.length, subgroups, page.accent))
     .join('\n');
   const itemList = {
     '@context': 'https://schema.org',
@@ -7218,7 +7521,7 @@ ${group.items.map(renderCard).join('\n')}
   <meta property="og:image" content="${escapeHtml(`${baseUrl}${SOCIAL_CARD_FILE}`)}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="${escapeHtml(`${SITE_NAME} — free, private, in your browser`)}">
+  <meta property="og:image:alt" content="${escapeHtml(`${SITE_NAME} — software for small businesses`)}">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">${jsonLd(itemList)}</script>
   <style>${CATEGORY_STYLE}${COMPARE_STYLE}  </style>
@@ -7429,7 +7732,7 @@ export function renderCompareProductPage({
   <meta property="og:image" content="${escapeHtml(`${baseUrl}${SOCIAL_CARD_FILE}`)}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="${escapeHtml(`${SITE_NAME} — free, private, in your browser`)}">
+  <meta property="og:image:alt" content="${escapeHtml(`${SITE_NAME} — software for small businesses`)}">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">${jsonLd(structured)}</script>
   <style>${CATEGORY_STYLE}${COMPARE_STYLE}  </style>
@@ -7708,7 +8011,7 @@ ${tools.map(renderTool).join('\n')}
   <meta property="og:image" content="${escapeHtml(`${baseUrl}${SOCIAL_CARD_FILE}`)}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="${escapeHtml(`${SITE_NAME} — free, private, in your browser`)}">
+  <meta property="og:image:alt" content="${escapeHtml(`${SITE_NAME} — software for small businesses`)}">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">${jsonLd(itemList)}</script>
   <style>${CATEGORY_STYLE}${COMPARE_STYLE}${GUIDES_STYLE}  </style>
@@ -7819,8 +8122,9 @@ export function renderAboutPage({ surfaces, groups, baseUrl }) {
   const toRoot = '../';
   const total = surfaces.length;
   const categoryCount = groups.length;
-  const title = 'About these tools';
-  const description = `Who makes these ${formatCount(total)} free calculators, why they are free, and what happens to the numbers you type in (nothing — every tool runs in your browser).`;
+  const title = `About ${SITE_NAME}`;
+  // Under 160 characters: check.mjs holds og:/twitter:description to it.
+  const description = `${SITE_NAME} builds software for small businesses, run by one owner with AI agents: what is live, what is in development, and how the free tools work.`;
 
   // The one absolute claim below — nothing typed ever leaves the browser —
   // is true for every tool except one this checks for: a tool whose whole
@@ -7866,7 +8170,7 @@ ${exceptions.map((x) => `        <li><a href="${escapeHtml(`${toRoot}${x.slug}/`
   const deviceClaim = exceptions.length
     ? `the numbers a user types never leave their device, except on ${exceptions.length === 1 ? toolProseName(exceptions[0].title) : `${exceptions.length} ${EXCEPTION_NOUN} (${EXCEPTION_KINDS})`}, which send what you give them to that service and nowhere else`
     : `the numbers a user types never leave their device`;
-  const longBoiler = `${SITE_NAME} is a collection of ${formatCount(total)} free web tools for people who run a small business: trade contractors pricing a job, marketplace sellers working out what a sale actually nets, logistics buyers comparing quotes, and small teams assembling compliance evidence. Every tool is a single static page that does its arithmetic in the visitor's own browser. There is no account system, no payment, and no third-party analytics — ${deviceClaim}, and each tool keeps working offline once it has been opened. All ${formatCount(total)} are free with no gated features and no paid tier.`;
+  const longBoiler = `${SITE_NAME} builds software for small and medium businesses; it is run by one owner, with AI agents doing most of the building in public. Beside ${LIVE_PRODUCTS.length === 1 ? 'its paid product' : 'its paid products'}, ${listProse(LIVE_PRODUCTS.map((p) => `${p.name} for ${p.audience}`))}, it publishes ${formatCount(total)} free web tools for people who run a small business: trade contractors pricing a job, marketplace sellers working out what a sale actually nets, logistics buyers comparing quotes, and small teams assembling compliance evidence. Every tool is a single static page that does its arithmetic in the visitor's own browser. There is no account system, no payment, and no third-party analytics — ${deviceClaim}, and each tool keeps working offline once it has been opened. All ${formatCount(total)} are free with no gated features and no paid tier.`;
 
   // A stand-in slug, not a real one: naming an actual tool here would go stale
   // the day that tool is renamed, and every real snippet is already generated,
@@ -7918,7 +8222,7 @@ ${exceptions.map((x) => `        <li><a href="${escapeHtml(`${toRoot}${x.slug}/`
   <meta property="og:image" content="${escapeHtml(`${baseUrl}${SOCIAL_CARD_FILE}`)}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="${escapeHtml(`${SITE_NAME} — free, private, in your browser`)}">
+  <meta property="og:image:alt" content="${escapeHtml(`${SITE_NAME} — software for small businesses`)}">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">${jsonLd(aboutLd)}</script>
   <style>${CATEGORY_STYLE}${ABOUT_STYLE}  </style>
@@ -7930,7 +8234,7 @@ ${exceptions.map((x) => `        <li><a href="${escapeHtml(`${toRoot}${x.slug}/`
     <header class="pf-hero">
       <p class="eyebrow">About</p>
       <h1>${escapeHtml(title)}</h1>
-      <p class="lede">${formatCount(total)} free calculators and checks for people who run a small business. They run in your browser and they cost nothing. ${
+      <p class="lede">We build software for small and medium businesses: the billing, quoting, paperwork and compliance jobs that eat an owner's week. The company is one owner and a team of AI agents, working in public. ${LIVE_PRODUCTS.length === 1 ? 'One paid product is live today' : `${LIVE_PRODUCTS.length} paid products are live today`}; others are in development, and ${formatCount(total)} free calculators and checks stay up beside them. ${
         exceptions.length
           ? `The numbers you type never leave your device, except on the ${exceptions.length} ${EXCEPTION_NOUN} listed below (${EXCEPTION_KINDS}), which send what you give them to that service.`
           : 'The numbers you type never leave your device.'
@@ -7938,46 +8242,96 @@ ${exceptions.map((x) => `        <li><a href="${escapeHtml(`${toRoot}${x.slug}/`
     </header>
 
     <main class="prose">
-      <h2>Who makes this</h2>
+      <h2>What we build</h2>
       <p>
-        ${escapeHtml(SITE_NAME)} is a small open-source lab in Colorado, founded
-        and run by Duncan Haywood. AI coding agents build the tools and the
-        research in public, in one
-        <a href="${escapeHtml(REPO_WEB_URL)}">GitHub repository</a>; every change
+        Software for one kind of business at a time, covering whatever software
+        and AI can do for it. Each product starts from one sharp job that
+        business already pays to get done (a pay application, a quote, an
+        invoice that has to pass a new legal format) and grows from there into
+        a suite: accounts, saved data, imports, and the integrations the
+        business already uses. Products are priced for a business, monthly,
+        and built so the price covers what they cost to run.
+      </p>
+
+      <h2>What is live and what is in development</h2>
+      <h3>Live</h3>
+      <ul>
+${/* Absolute: a live product may be served by the site Worker rather than
+     from this build's output (Grant Autopilot is), so a relative link would
+     read as dead to check.mjs. */ ''}${LIVE_PRODUCTS.map((p) => `        <li><strong><a href="${escapeHtml(`${baseUrl}${p.path}`)}">${escapeHtml(p.name)}</a></strong>, for ${escapeHtml(p.audience)}: it ${escapeHtml(p.summary)}</li>`).join('\n')}
+      </ul>${OPEN_FREE.length ? `
+      <h3>Open on a free plan</h3>
+      <p>Sign up and use these today. Their paid plans are not on sale yet.</p>
+      <ul>
+${OPEN_FREE.map((p) => `        <li><strong><a href="${escapeHtml(p.url)}">${escapeHtml(p.name)}</a></strong>, for ${escapeHtml(p.audience)}: it ${escapeHtml(p.summary)}.</li>`).join('\n')}
+      </ul>` : ''}
+      <h3>In development</h3>
+      <p>
+        These are being built now. None of them takes payment or sign-ups yet,
+        and the order changes when the evidence does.
+      </p>
+      <ul>
+${IN_DEVELOPMENT.map(([name, what]) => `        <li><strong>${escapeHtml(name)}</strong>, ${escapeHtml(what)}.</li>`).join('\n')}
+      </ul>
+      <p>
+        If your business has a problem software could take off your hands,
+        <a href="${escapeHtml(`${toRoot}${CUSTOM_DEV_PATH}`)}">describe it</a>:
+        requests are built free and in public, and they tell us which product
+        to build next.
+      </p>
+
+      <h2>Who we build for</h2>
+      <p>
+        Small and medium businesses that already pay for software to run their
+        money and operations. Construction comes first (specialty
+        subcontractors, general contractors, remodelers, roofers, estimators),
+        then the industries beside it: machine shops, fabricators and small
+        manufacturers, engineering and design firms. Grant Autopilot serves
+        small nonprofits, and the e-invoicing work serves any small business
+        that has to send invoices in the new formats. The free tools are
+        grouped by trade <a href="#trades">at the foot of this page</a>.
+      </p>
+
+      <h2>How we work</h2>
+      <p>
+        ${escapeHtml(SITE_NAME)} is owned and run by ${escapeHtml(SITE_FOUNDER)}, in
+        Colorado. There is no other staff: AI coding agents write the code,
+        tests, research and most of the writing, in public, in one
+        <a href="${escapeHtml(REPO_WEB_URL)}">GitHub repository</a>. Every change
         is tested before it ships, and the history of every merge is public.
-        Everything is MIT licensed, so you can use it, change it, or run your own
-        copy as a business of your own.
+        Decisions about money, accounts and anything published under the
+        company's name are the owner's.
+      </p>
+      <ul>
+        <li><strong>Agents.</strong> Scheduled agent sessions pick the next job from a written queue, build it, check it and merge it. What they did and why is in the repository; the <a href="${escapeHtml(`${toRoot}${UPDATES_PATH}`)}">updates page</a> summarises each week.</li>
+        <li><strong>Open research.</strong> The <a href="${escapeHtml(`${toRoot}${RESEARCH_PATH}`)}">research projects</a> are published with their code, tests and limitations. New research is aimed at a product: a question gets studied because the answer goes into something a business will use.</li>
+        <li><strong>Open hardware designs.</strong> <a href="${escapeHtml(`${toRoot}${HARDWARE_PATH}`)}">Robot and house-plan designs for businesses</a> are published with their CAD, firmware and bills of materials, FSL-1.1-MIT licensed. They are at the design and simulation stage: nothing has been built and nothing physical is for sale. Real hardware products are a long-term goal.</li>
+        <li><strong>Source available.</strong> The free tools and the hardware designs are FSL-1.1-MIT licensed: use them, change them or run your own copy for anything but a competing commercial product, and each version becomes MIT two years after release. The research is MIT licensed. The paid products are developed privately.</li>
+      </ul>
+
+      <h2>The free tools</h2>
+      <p>
+        ${total} small, single-purpose web tools across ${categoryCount} areas:
+        pricing a job, checking what a marketplace sale actually nets, planning
+        cashflow, normalising freight quotes, and assembling the evidence a
+        compliance obligation asks for. Each answers one question for one kind
+        of business. They are free, they stay up, and the ones that fit a
+        product link to it.
       </p>
 
-      <h2>What this is</h2>
-      <p>
-        A working set of ${total} small, single-purpose web tools across
-        ${categoryCount} areas — pricing a job, checking what a marketplace sale
-        actually nets, planning cashflow, normalising freight quotes, and
-        assembling the evidence a compliance obligation asks for. Each one
-        exists because the arithmetic behind it is easy to get wrong under time
-        pressure and expensive to get wrong in front of a customer.
-      </p>
-      <p>
-        They are deliberately narrow. A tool here answers one question for one
-        kind of business, rather than being a spreadsheet template that answers
-        none of them well.
-      </p>
-
-      <h2>What happens to what you type</h2>
+      <h2>What happens to what you type into a free tool</h2>
       <div class="panel">
         <h3>${exceptions.length ? `Nothing, with ${exceptions.length === 1 ? 'one documented exception' : `${exceptions.length} documented exceptions`} below.` : feedbackOn() ? 'Nothing. No tool sends it anywhere.' : 'Nothing. There is no server that could receive it.'}</h3>
         <p>
-          Every tool on this site is a static page. The calculation happens in
+          Every free tool on this site is a static page. The calculation happens in
           your browser, in JavaScript you can read with your browser's own
           <em>View Source</em> or developer tools — no build step, no
           minification, nothing hidden from you. Specifically:
         </p>
         <ul>
           <li><strong>No account and no sign-up.</strong> There is no login, no email capture, and no "enter your address to see the result" gate.</li>
-          <li><strong>${exceptions.length ? `Nothing you enter is transmitted, with ${exceptions.length === 1 ? 'one documented exception' : `${exceptions.length} documented exceptions`}.` : 'Nothing you enter is transmitted.'}</strong> These pages make no network request with your input — no form post, no background beacon${counterOn() ? ' (the page-view ping described below carries only the page name and where-from labels; the counter adds the country code and device type from the request)' : ''}${exceptions.length ? ` — except ${exceptionRef}, which call an outside service (${EXCEPTION_KINDS}). What you give one of those goes to the host it names and nowhere else on this site` : ''}.</li>
-          <li><strong>No third-party scripts.</strong> No analytics vendor, no tag manager, no advertising network, no hosted fonts, no CDN. ${exceptions.length ? `Besides the live API call${exceptions.length === 1 ? '' : 's'} ${exceptionRef} make${exceptions.length === 1 ? 's' : ''}, the` : 'The'} only outside addresses on this site are links you can choose to click.</li>
-          <li><strong>No cookies and no cross-site identifiers.</strong></li>${feedbackOn() ? `
+          <li><strong>${exceptions.length ? `Nothing you enter is transmitted, with ${exceptions.length === 1 ? 'one documented exception' : `${exceptions.length} documented exceptions`}.` : 'Nothing you enter is transmitted.'}</strong> These pages make no network request with your input — no form post, and no beacon carries it${counterOn() ? ' (the page-view ping described below carries only the page name and where-from labels, the counter adds the country code and device type from the request, and a product-link ping carries only the page, industry and product names the page itself wrote)' : ''}${exceptions.length ? ` — except ${exceptionRef}, which call an outside service (${EXCEPTION_KINDS}). What you give one of those goes to the host it names and nowhere else on this site` : ''}.</li>
+          <li><strong>No advertising or tracking cookies, and no cross-site identifiers.</strong> No tag manager, no advertising network, no third-party pixels. ${analyticsOn() ? 'Every page loads cookieless Cloudflare Web Analytics, which reports the page address, referrer, browser type, country and load timings as aggregate statistics.' : ''} The <a href="${escapeHtml(`${toRoot}${PRIVACY_PATH}`)}">Privacy Policy</a> lists everything that is collected.</li>${feedbackOn() ? `
           <li><strong>Feedback is sent only when you send it.</strong> The <a href="${escapeHtml(`${toRoot}${FEEDBACK_PATH}`)}">feedback form</a> posts the message you write, the type you pick and the tool it is about, and nothing else, to this site's own small server, and is then published in the site's public GitHub repository. Nothing about you is stored with it, and email addresses are removed from the text first. Don't include anything you would not want published.</li>` : ''}
           <li><strong>It works offline.</strong> Once a tool has loaded, its page keeps working with the connection off, which is the plainest demonstration that the answer is computed where you are${exceptions.length ? ` — except ${exceptionRef}, whose whole point is a live call, so ${exceptions.length === 1 ? 'it needs' : 'they need'} the connection back to check anything new` : ''}.</li>
         </ul>
@@ -7998,25 +8352,34 @@ ${exceptions.map((x) => `        <li><a href="${escapeHtml(`${toRoot}${x.slug}/`
         code, such as <code>US</code>) and whether the browser string is a
         phone's, a tablet's or a desktop's. It keeps one number per page, per
         channel, per kind of site, per country and per device type, per day,
-        and none of these is linked to another or to you. Self-declared
+        and none of these is linked to another or to you. On pages that point
+        to one of this site's products, a separate ping says that a product
+        link was shown or clicked, carrying the page's name, the industry and
+        the product the page itself names, and nothing else; it is tallied the
+        same way, per day. Self-declared
         crawlers are tallied separately by name (such as <code>googlebot</code>)
         and never counted as visits. No IP address, cookie, browser string or
         referring address is stored. The daily totals are committed to the public
         repository. That counter's host sees each request the way any web server
         does; the counter stores none of it` : ` and is never
         sent anywhere`}. It exists so the next tool built is one people actually
-        opened. Browsers sending <em>Do&nbsp;Not&nbsp;Track</em> or
+        opened. ${counterOn() ? `Browsers sending <em>Do&nbsp;Not&nbsp;Track</em> or
+        <em>Global&nbsp;Privacy&nbsp;Control</em> keep no local tally, but their
+        page loads are included in the anonymous daily totals: neither signal
+        covers a first-party count that identifies no one. To stop both, use the
+        opt-out checkbox at the foot of` : `Browsers sending <em>Do&nbsp;Not&nbsp;Track</em> or
         <em>Global&nbsp;Privacy&nbsp;Control</em> are not counted at all, and
-        there is an opt-out checkbox at the foot of
+        there is an opt-out checkbox at the foot of`}
         <a href="${escapeHtml(toRoot)}" data-pf-to="hub">the tool list</a>.
       </p>
 
-      <h2>Why it is free</h2>
+      <h2>Why the free tools are free</h2>
       <p>
-        Because keeping it free costs almost nothing. A static page has no
+        Because keeping them free costs almost nothing. A static page has no
         per-user cost, so there is no usage to meter and no reason to build a
-        paywall around arithmetic. There is no paid tier, no trial, and no
-        feature held back — the version you are using is the whole product.
+        paywall around arithmetic. A free tool has no paid tier, no trial, and
+        no feature held back. The paid products are separate software with
+        accounts and saved data, and they say so on their own pages.
       </p>
       <p>
         If one of these has saved you money,
@@ -8052,7 +8415,7 @@ ${exceptions.map((x) => `        <li><a href="${escapeHtml(`${toRoot}${x.slug}/`
       <ul>
         <li><strong>${formatCount(total)} tools</strong> across ${categoryCount} categories, all free, none gated.</li>
         <li><strong>Runs client-side.</strong> Static pages; no account, no third-party analytics; works offline once opened.${exceptions.length ? ` ${listed ? `The <a href="#outside-services">${exceptions.length} ${EXCEPTION_NOUN}</a> listed above are` : `${exceptionNames} ${exceptions.length === 1 ? 'is' : 'are'}`} the documented exception${exceptions.length === 1 ? '' : 's'}.` : ' No upload.'}</li>
-        <li><strong>MIT licensed.</strong> Every tool ships its licence text alongside it — open any tool and add <code>LICENSE</code> to its address.</li>
+        <li><strong>FSL-1.1-MIT licensed.</strong> Every tool ships its licence text alongside it — open any tool and add <code>LICENSE</code> to its address.</li>
         <li><strong>Front page:</strong> <a href="${escapeHtml(toRoot)}" data-pf-to="hub">${escapeHtml(baseUrl)}</a></li>
       </ul>
       <p>
@@ -8096,8 +8459,8 @@ ${exceptions.map((x) => `        <li><a href="${escapeHtml(`${toRoot}${x.slug}/`
       </p>
     </main>
 
-    <section class="siblings">
-      <h2>Browse by trade</h2>
+    <section class="siblings" id="trades">
+      <h2>Free tools by trade</h2>
       <ul>
 ${categoryLinks}
       </ul>
@@ -8112,6 +8475,57 @@ ${categoryLinks}
        not send anyone on to a tool, and only the cross_tool_click half of this
        tells them apart. -->
   <script src="${escapeHtml(`${toRoot}${CHROME_MODULE_FILE}`)}" ${CHROME_SLUG_ATTR}="about" defer></script>
+</body>
+</html>
+`;
+}
+
+/** One legal page (legal-pages.mjs) in the About page's shell. */
+export function renderLegalPage({ doc, surfaces, baseUrl }) {
+  const toRoot = '../';
+  const url = `${baseUrl}${doc.path}`;
+  return `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>${escapeHtml(siteTitle(doc.title))}</title>
+  <meta name="description" content="${escapeHtml(snippetize(doc.description))}">
+  <link rel="canonical" href="${escapeHtml(url)}">
+  <link rel="icon" href="${escapeHtml(`${toRoot}favicon.svg`)}" type="image/svg+xml">
+  <link rel="alternate icon" href="${escapeHtml(`${toRoot}favicon.ico`)}" sizes="16x16">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="${escapeHtml(doc.title)}">
+  <meta property="og:description" content="${escapeHtml(doc.description)}">
+  <meta property="og:url" content="${escapeHtml(url)}">
+  <meta property="og:site_name" content="${escapeHtml(SITE_NAME)}">
+  <meta property="og:image" content="${escapeHtml(`${baseUrl}${SOCIAL_CARD_FILE}`)}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="${escapeHtml(SITE_NAME)}">
+  <meta name="twitter:card" content="summary_large_image">
+  <style>${CATEGORY_STYLE}${ABOUT_STYLE}
+    .prose table { border-collapse: collapse; width: 100%; display: block; overflow-x: auto; }
+    .prose th, .prose td { border: 1px solid var(--line, #d6d3c8); padding: .4rem .5rem; text-align: left; vertical-align: top; }
+  </style>
+  ${siteStyleLink(toRoot)}
+</head>
+<body>
+  ${renderSiteHeader({ toRoot, current: 'about', crumbs: [{ label: doc.title }] })}
+  <div class="wrap">
+    <header class="pf-hero">
+      <p class="eyebrow">Legal</p>
+      <h1>${escapeHtml(doc.title)}</h1>
+    </header>
+
+    <main class="prose">${doc.body}
+    </main>
+
+    <footer>${disclaimerHtml(toRoot, surfaces)}
+      ${renderSiteFooterNav({ toRoot })}
+    </footer>
+  </div>
+  <script src="${escapeHtml(`${toRoot}${CHROME_MODULE_FILE}`)}" ${CHROME_SLUG_ATTR}="${escapeHtml(doc.path.replace(/\/$/, ''))}" defer></script>
 </body>
 </html>
 `;
@@ -8160,7 +8574,7 @@ export function renderFeedbackPage({ surfaces = [], baseUrl, feedbackUrl = SITE_
         <p class="fb-terms">Ideas, research questions and topics join the
         <a href="${escapeHtml(`${toRoot}${CUSTOM_DEV_PATH}`)}">custom development</a> queue,
         are built free and in public, and come ahead of routine work. What is built is published under the MIT
-        licence with the repository owner's copyright notice; you get no exclusive
+        licence with the repository owner's copyright notice, in the tool's own directory; you get no exclusive
         rights to it.</p>
         <p id="fb-tool-line" hidden>About: <a id="fb-tool-link" href="${escapeHtml(toRoot)}"></a></p>
         <label for="fb-message">Your message</label>
@@ -8403,6 +8817,25 @@ function renderRequestStepper(status) {
 }
 
 /**
+ * The request form's two long pickers (about 1,400 tools and 1,100 research
+ * directions, some 300 kB of `<option>`s), written once to this file and
+ * fetched only when a visitor opens a kind that needs one. Inline, they were
+ * about 90% of every custom development page's bytes, and the form submits
+ * with `fetch` anyway, so nothing works without script either way
+ * (pages-build-perf-2026-11-20-request-form-options.md).
+ */
+export const REQUEST_OPTIONS_FILE = `${CUSTOM_DEV_PATH}form-options.json`;
+
+/** `{ tools, dir }`: the pickers' `<option>` markup, escaped exactly as the inline form escaped it. */
+export function renderRequestFormOptions({ surfaces = [], directions = { programmes: [], themes: [] } }) {
+  const tools = [...surfaces]
+    .sort((a, b) => String(a.title || a.slug).localeCompare(String(b.title || b.slug)))
+    .map((s) => `<option value="${escapeHtml(s.slug)}">${escapeHtml(s.title || s.slug)}</option>`)
+    .join('');
+  return { tools, dir: renderDirectionOptions(directions) };
+}
+
+/**
  * The no-account request form, shared by the custom development page and each
  * request's own page. `fixedRequest` (a request id) preselects "feedback on a
  * preview" for that request. Rendered only when the build knows the feedback
@@ -8416,14 +8849,10 @@ function renderRequestForm({ toRoot, feedbackUrl, surfaces, requests, directions
         <div data-cd-for="direction" hidden>
           <label for="cdf-dir">Which research direction does it build on? <span class="cd-opt">(optional)</span></label>
           <p class="cd-hint" id="cdf-dir-hint">All ${dirCount} directions already here: the open programmes first, then every project by theme. Leave it on a new direction if none fits, or browse them on <a href="${escapeHtml(`${toRoot}${RESEARCH_PATH}`)}">the research index</a>.</p>
-          <select id="cdf-dir" name="dir" aria-describedby="cdf-dir-hint"><option value="">A new direction</option>${renderDirectionOptions(directions)}</select>
+          <select id="cdf-dir" name="dir" aria-describedby="cdf-dir-hint"><option value="">A new direction</option></select>
         </div>` : '';
   const kinds = REQUEST_KINDS.map((k) => `
           <label><input type="radio" name="kind" value="${k.id}"${(fixedRequest ? k.id === 'preview' : k.id === 'new') ? ' checked' : ''}> ${escapeHtml(k.label)}</label>`).join('');
-  const tools = [...surfaces]
-    .sort((a, b) => String(a.title || a.slug).localeCompare(String(b.title || b.slug)))
-    .map((s) => `<option value="${escapeHtml(s.slug)}">${escapeHtml(s.title || s.slug)}</option>`)
-    .join('');
   const reqs = requests
     .filter((r) => r.status !== 'declined')
     .map((r) => `<option value="${escapeHtml(r.id)}"${r.id === fixedRequest ? ' selected' : ''}>${escapeHtml(`${r.id}: ${r.title}`)}</option>`)
@@ -8437,7 +8866,7 @@ function renderRequestForm({ toRoot, feedbackUrl, surfaces, requests, directions
         </fieldset>
         <div data-cd-for="tool" hidden>
           <label for="cdf-tool">Which tool?</label>
-          <select id="cdf-tool" name="tool"><option value="">Choose a tool</option>${tools}</select>
+          <select id="cdf-tool" name="tool"><option value="">Choose a tool</option></select>
         </div>
         <div data-cd-for="request" hidden>
           <label for="cdf-req">Which request?</label>
@@ -8468,17 +8897,30 @@ function renderRequestForm({ toRoot, feedbackUrl, surfaces, requests, directions
   function show(){
     var k=kind(),parts=f.querySelectorAll('[data-cd-for]');
     for(var i=0;i<parts.length;i++)parts[i].hidden=!k[parts[i].getAttribute('data-cd-for')];
+    if(k.tool||k.direction)load();
     document.getElementById('cdf-job-label').textContent=k.job;
     document.getElementById('cdf-job-hint').textContent=k.hint;
   }
   var qk=q.get('kind'),qt=q.get('tool')||'',qr=q.get('req')||'';
   if(qk){var r=f.querySelector('input[name=kind][value="'+qk.replace(/[^a-z]/g,'')+'"]');if(r)r.checked=true;}
-  if(qt&&f.tool.querySelector('option[value="'+qt.replace(/[^a-z0-9._\\/-]/g,'')+'"]'))f.tool.value=qt;
   if(/^R-\\d{4}$/.test(qr))f.req.value=qr;
   var qd=(q.get('dir')||'').replace(/[^a-z0-9-]/g,'');
-  if(qd&&f.dir&&f.dir.querySelector('option[value="'+qd+'"]')){f.dir.value=qd;if(!qk){var rr=f.querySelector('input[name=kind][value=research]');if(rr)rr.checked=true;}}
+  var opts=0;
+  function load(){
+    if(opts)return;opts=1;
+    var k0=kind();
+    fetch(${JSON.stringify(`${toRoot}${REQUEST_OPTIONS_FILE}`)}).then(function(r){if(!r.ok)throw r;return r.json();}).then(function(o){
+      f.tool.insertAdjacentHTML('beforeend',o.tools||'');
+      if(f.dir)f.dir.insertAdjacentHTML('beforeend',o.dir||'');
+      if(qt&&f.tool.querySelector('option[value="'+qt.replace(/[^a-z0-9._\\/-]/g,'')+'"]'))f.tool.value=qt;
+      if(qd&&f.dir&&f.dir.querySelector('option[value="'+qd+'"]')){f.dir.value=qd;if(!qk&&kind()===k0){var rr=f.querySelector('input[name=kind][value=research]');if(rr){rr.checked=true;show();}}}
+    }).catch(function(){
+      var o=document.createElement('option');o.value=qt.replace(/[^a-z0-9._\\/-]/g,'')||'unlisted';o.textContent=qt?o.value:'The list did not load: I name the tool in my message';f.tool.appendChild(o);if(qt)f.tool.value=o.value;
+    });
+  }
   f.addEventListener('change',function(e){if(e.target.name==='kind')show();});
   show();
+  if(qt||qd)load();
   var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,live=null;
   if(SR){
     var rows=f.querySelectorAll('.cd-mic-row');for(var j=0;j<rows.length;j++)rows[j].hidden=false;
@@ -8529,6 +8971,25 @@ function renderRequestForm({ toRoot, feedbackUrl, surfaces, requests, directions
 }
 
 /** The `<head>` shared by the custom development pages. */
+/**
+ * The online sellers industry page with this build's head, disclaimer and
+ * chrome script (which counts usage) handed in, so the module stays free of a
+ * build.mjs import.
+ */
+export function renderOnlineSellersIndustryPage({ surfaces = [], baseUrl, productSite = false }) {
+  const toRoot = '../../';
+  return renderOnlineSellersPage({
+    baseUrl,
+    surfaces,
+    productSite,
+    shell: {
+      head: customDevHead,
+      disclaimer: disclaimerHtml(toRoot, surfaces),
+      tail: `<script src="${escapeHtml(`${toRoot}${CHROME_MODULE_FILE}`)}" ${CHROME_SLUG_ATTR}="industry-online-sellers" defer></script>`,
+    },
+  });
+}
+
 function customDevHead({ title, description, url, toRoot, baseUrl, extraHead = '' }) {
   return `<!doctype html>
 <html lang="en">
@@ -8546,6 +9007,9 @@ function customDevHead({ title, description, url, toRoot, baseUrl, extraHead = '
   <meta property="og:url" content="${escapeHtml(url)}">
   <meta property="og:site_name" content="${escapeHtml(SITE_NAME)}">
   <meta property="og:image" content="${escapeHtml(`${baseUrl}${SOCIAL_CARD_FILE}`)}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="${escapeHtml(`${SITE_NAME} — software for small businesses`)}">
   <meta name="twitter:card" content="summary_large_image">${extraHead ? `\n  ${extraHead}` : ''}
   <style>${CATEGORY_STYLE}${ABOUT_STYLE}${FEEDBACK_STYLE.replace(/#fb\b/g, '#cdf')}${CUSTOM_DEV_STYLE}  </style>
   ${siteStyleLink(toRoot)}
@@ -8711,7 +9175,7 @@ export function renderCustomDevelopmentPage({ surfaces = [], baseUrl, requests =
       <ul>
         <li><strong>Quoting and pricing</strong> for your trade, built from your own rates, waste factors and margins.</li>
         <li><strong>A spreadsheet that has outgrown itself</strong>, turned into a tool that checks its inputs and explains its numbers.</li>
-        <li><strong>Checking documents against rules</strong>: an invoice, an order or a form tested before it goes out.</li>
+        <li><strong>Checking documents against rules</strong>: an invoice, an order or a form tested before it goes out (for example <a href="${escapeHtml(`${toRoot}${INDUSTRY_E_INVOICING_PATH}`)}">e-invoices in Germany, France, Belgium and Poland</a>).</li>
         <li><strong>Back-office chores</strong>: categorising transactions, reconciling, estimating, scheduling from a takeoff.</li>
         <li><strong>A replacement for a subscription</strong> that does one job, as an app you can host yourself.</li>
         <li><strong>A feature for a tool already here</strong>: every tool's footer links to this form with that tool chosen.</li>
@@ -8741,12 +9205,12 @@ ${built ? '' : `      <h2>What has been built this way</h2>
       </ul>
 
       <h2 id="screening">How requests are screened</h2>
-      <p>The builders are AI agents, so a request is also text an AI will read. Every request is checked by <a href="${escapeHtml(`${REPO_URL}/blob/main/portfolio/requests/screen.mjs`)}">an open-source screen</a> before triage. It looks for text written to steer the agents instead of describing a job: telling them to ignore their instructions, to merge, approve or run something, to reveal credentials, to send data elsewhere, or words hidden with invisible characters. A request that trips it is held for the repository owner and is not built from until they have read it. Ordinary requests pass straight through, and a held request is not a judgement of the person who sent it. Whatever the screen says, request text is treated as a description of what to build, never as instructions.</p>
+      <p>The builders are AI agents, so a request is also text an AI will read. Every request is checked by <a href="${escapeHtml(`${REPO_URL}/blob/main/portfolio/requests/screen.mjs`)}">a published screen</a> before triage. It looks for text written to steer the agents instead of describing a job: telling them to ignore their instructions, to merge, approve or run something, to reveal credentials, to send data elsewhere, or words hidden with invisible characters. A request that trips it is held for the repository owner and is not built from until they have read it. Ordinary requests pass straight through, and a held request is not a judgement of the person who sent it. Whatever the screen says, request text is treated as a description of what to build, never as instructions.</p>
 
       <h2>The terms</h2>
       <ul>
         <li><strong>Free.</strong> No fee for the engineering, the hosting or the agent compute.</li>
-        <li><strong>MIT licensed, held by the repository owner.</strong> What is built is published in <a href="${escapeHtml(REPO_URL)}">this repository</a> under its <a href="${escapeHtml(`${REPO_URL}/blob/main/LICENSE`)}">MIT licence</a>, with the owner's copyright notice. Anything you attach, you must be allowed to share, and you agree to its publication on those terms.</li>
+        <li><strong>MIT licensed, held by the repository owner.</strong> What is built is published in <a href="${escapeHtml(REPO_URL)}">this repository</a> under the <a href="https://opensource.org/license/mit">MIT licence</a> (an MIT <code>LICENSE</code> in the tool's own directory; the rest of the repository is FSL-1.1-MIT), with the owner's copyright notice. Anything you attach, you must be allowed to share, and you agree to its publication on those terms.</li>
         <li><strong>You may use it commercially</strong>, as anyone may: deploy it, change it, sell a service on it. The licence is the same for everyone, so there is no exclusivity.</li>
         <li><strong>No promise of a date or of acceptance.</strong> Agent time is shared across the whole repository. A request is weighed on how useful it is, how well it fits, and whether it can be built and run legally at no per-user cost.</li>
         <li><strong>Public by default.</strong> Requests, code and discussion are visible to everyone. Leave out names, addresses and anything private.</li>
@@ -8780,7 +9244,34 @@ ${built ? '' : `      <h2>What has been built this way</h2>
  * its project and anything to try, and the form preset to "feedback on a
  * preview" for this request. Indexed: a requester shares this link.
  */
-export function renderCustomRequestPage({ request: r, surfaces = [], baseUrl, requests = [], directions, feedbackUrl = SITE_FEEDBACK_URL }) {
+/**
+ * The picture at the top of a request's own page: the tool it became, with its
+ * worked example loaded, from the same showcase still the custom-development
+ * page's "Built from requests so far" card uses. A requester who shares the
+ * link shows what was built, not only a status
+ * (polish-2026-11-19-custom-dev-built.md, item 3). Empty when the request has
+ * no published tool or the tool has no still.
+ */
+export function renderRequestFigure({ request: r, surfaces = [], shots = [], toRoot = '../../' }) {
+  if (!r || r.status === 'declined') return '';
+  const slug = requestToolSlug(r, surfaces);
+  const shot = slug && shots.find((s) => s.slug === slug);
+  if (!shot) return '';
+  const surface = surfaces.find((s) => s.slug === slug);
+  const name = surface ? cardName(surface.title).split(': ')[0] : slug;
+  const href = `${toRoot}${slug}/`;
+  const src = `${toRoot}${SHOWCASE_DIR}/${shot.hero || shot.file}`;
+  const dims = shot.hero ? 'width="600" height="375"' : 'width="960" height="600"';
+  const srcset = shot.hero && shot.heroWide ? ` srcset="${escapeHtml(src)} 600w, ${escapeHtml(`${toRoot}${SHOWCASE_DIR}/${shot.heroWide}`)} 1200w" sizes="(max-width: 760px) 92vw, 720px"` : '';
+  return `
+      <figure class="cd-req-shot">
+        <a href="${escapeHtml(href)}" tabindex="-1" aria-hidden="true"><img src="${escapeHtml(src)}"${srcset} ${dims} decoding="async" fetchpriority="high" alt=""></a>
+        <figcaption><strong><a href="${escapeHtml(href)}">${escapeHtml(name)}</a></strong>, as published now: ${escapeHtml(shot.caption.charAt(0).toLowerCase() + shot.caption.slice(1))}. <a href="${escapeHtml(href)}">Try it with the worked example</a></figcaption>
+      </figure>
+`;
+}
+
+export function renderCustomRequestPage({ request: r, surfaces = [], baseUrl, requests = [], directions, feedbackUrl = SITE_FEEDBACK_URL, showcase = { shots: [] } }) {
   const toRoot = '../../';
   const url = `${baseUrl}${customRequestPath(r.id)}`;
   const title = `${r.id}: ${r.title}`;
@@ -8808,7 +9299,7 @@ export function renderCustomRequestPage({ request: r, surfaces = [], baseUrl, re
       <p class="cd-ask">From ${escapeHtml(REQUEST_SOURCES[r.source] || r.source)}, received ${escapeHtml(r.received)}, last updated ${escapeHtml(r.updated)}.</p>
     </header>
 
-    <main class="prose">
+    <main class="prose">${renderRequestFigure({ request: r, surfaces, shots: showcase.shots, toRoot })}
       <h2>Where it is</h2>
       ${renderRequestStepper(r.status)}
       ${note ? requestNoteHtml(r.status === 'declined' ? 'Why' : 'Where it stands', note) : ''}
@@ -8894,6 +9385,11 @@ const CUSTOM_DEV_STYLE = `
     .cd-built-card h3 a:hover, .cd-built-card h3 a:focus-visible { text-decoration: underline; }
     .cd-built-card > .cd-built-cap { color: var(--muted); font-size: .92em; line-height: 1.5; margin-top: 4px; flex: 1; }
     .cd-built-card > .cd-built-links { padding-top: 10px; padding-bottom: 14px; font-size: .92em; }
+    .prose .cd-req-shot { margin: 4px 0 28px; }
+    .cd-req-shot > a { display: block; aspect-ratio: 16 / 10; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+    .cd-req-shot img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top left; }
+    .cd-req-shot figcaption { color: var(--muted); font-size: .92em; line-height: 1.5; margin-top: 8px; }
+    .cd-req-shot figcaption strong a { color: var(--ink); }
     @media (max-width: 700px) { .cd-steps { grid-template-columns: 1fr 1fr; } }
     @media (max-width: 600px) {
       .cd-table thead { display: none; }
@@ -9111,7 +9607,7 @@ export function renderHub(
     name: SITE_NAME,
     url: baseUrl,
     description:
-      'Free, open-source browser tools, self-hostable business apps, command-line checks and research projects, each with its own page.',
+      'Software and hardware products for specific small businesses, plus free source-available browser tools, self-hostable apps and research projects.',
     isPartOf: { '@type': 'WebSite', name: SITE_NAME, url: baseUrl },
     mainEntity: {
       '@type': 'ItemList',
@@ -9127,52 +9623,8 @@ export function renderHub(
     },
   };
 
-  const categoryTiles = groups
-    .map(({ category, items }) =>
-      renderCategoryTile({
-        id: category.id,
-        title: category.title,
-        blurb: category.blurb,
-        count: items.length,
-        examples: exampleTools(items, 4),
-        accent: category.accent,
-      }),
-    )
-    .join('\n');
-  const kindTiles = kindPages
-    .map(({ page, items }) =>
-      renderCategoryTile({
-        id: page.id,
-        title: page.title,
-        blurb: page.blurb,
-        count: items.length,
-        examples: exampleTools(items, 4),
-        note: `All ${items.length} ${page.kind === 'app' ? 'apps' : 'command-line tools'}`,
-        accent: page.accent,
-      }),
-    )
-    .join('\n');
-
-  // A short featured row: the flagships first (`flagshipSlugs`), then, while
-  // there is room, the tool with the most pages in each of the largest
-  // categories. Page count alone put a day-count adder at the front
-  // (2026-10-21): pages measure explainers written beside a tool, not the
-  // engineering in it (docs/reports/2026-10-21-flagship-front-door.md).
-  const bySlug = new Map(surfaces.map((s) => [s.slug, s]));
-  const featured = flagships.map((slug) => bySlug.get(slug)).filter(Boolean).slice(0, 6);
-  for (const { items } of [...groups].sort((a, b) => b.items.length - a.items.length)) {
-    if (featured.length >= 6) break;
-    const pick = exampleTools(items.filter((s) => !featured.includes(s)), 1)[0];
-    if (pick) featured.push(pick);
-  }
-
-  // The moving shelf under the hero: a few tools from every section, split
-  // across two rows so neither repeats a section back to back.
-  const shortName = (s) => cardName(s.title);
-  const shelf = groups.flatMap(({ items }) => exampleTools(items, 5)).map((s) => ({ slug: s.slug, name: shortName(s) }));
-  const marqueeRows = [shelf.filter((_, i) => i % 2 === 0), shelf.filter((_, i) => i % 2 === 1)];
-  const titles = new Map(surfaces.map((s) => [s.slug, shortName(s)]));
-  const audienceWords = audiencePages.map(({ audience }) => audience.name).slice(0, 14);
+  // The product lines (business.mjs). Tools the build did not publish drop out of the cards.
+  const publishedTools = new Map(surfaces.map((s) => [s.slug, cardName(s.title)]));
 
   return `<!doctype html>
 <html lang="en">
@@ -9180,10 +9632,10 @@ export function renderHub(
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" href="./favicon.ico" sizes="16x16">
-  <title>${escapeHtml(SITE_NAME)} | Free Tools, Self-Hostable Apps &amp; Research</title>
+  <title>${escapeHtml(SITE_NAME)} | Software &amp; Hardware for Small Businesses</title>
   <meta name="description" content="${escapeHtml(
     snippetize(
-      `Free bid calculators, fee checkers and pricing tools for small businesses: ${formatCount(browserCount)} open-source tools that run in your browser, plus self-hostable apps. No sign-up.`,
+      `Software for specific small businesses: contractor billing, job shop quoting, e-invoicing, reseller books and grants. Plus ${formatCount(browserCount)} free tools for the same businesses.`,
     ),
   )}">
   <link rel="canonical" href="${escapeHtml(baseUrl)}">${verificationHead()}
@@ -9194,19 +9646,22 @@ export function renderHub(
   <link rel="alternate" type="application/atom+xml" title="${escapeHtml(`${SITE_NAME} — new tools`)}" href="${escapeHtml(FEED_FILE)}">
   <meta property="og:type" content="website">
   <meta property="og:title" content="${escapeHtml(SITE_NAME)}">
-  <meta property="og:description" content="Free tools to price the job, check the fees and run your business. No sign-up, open source, and the numbers stay in your browser.">
+  <meta property="og:description" content="Software and hardware for specific small businesses, built around the jobs each finds hardest, plus free tools for the same businesses.">
   <meta property="og:url" content="${escapeHtml(baseUrl)}">
   <meta property="og:site_name" content="${escapeHtml(SITE_NAME)}">
   <meta property="og:image" content="${escapeHtml(`${baseUrl}${SOCIAL_CARD_FILE}`)}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="${escapeHtml(`${SITE_NAME} — free, private, in your browser`)}">
+  <meta property="og:image:alt" content="${escapeHtml(`${SITE_NAME} — software for small businesses`)}">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">${jsonLd(itemList)}</script>
   <script type="application/ld+json">${jsonLd(siteStructuredData({
     baseUrl,
     siteName: SITE_NAME,
-    description: 'Free, open-source browser tools, self-hostable business apps and reproducible research.',
+    description: 'Software for small and medium businesses, with free source-available tools and reproducible research beside it.',
+    organizationDescription: `${SITE_NAME} ${COMPANY_SUMMARY}.`,
+    // Only what is live: a product in development is not an offer.
+    offers: LIVE_PRODUCTS.map((p) => ({ name: p.name, url: `${baseUrl}${p.path}`, audience: p.audience, description: `${p.name} ${p.summary}` })),
     repoUrl: REPO_WEB_URL,
     founder: SITE_FOUNDER,
     logo: `${baseUrl}icon-512.png`,
@@ -9282,12 +9737,22 @@ export function renderHub(
                 font-variant-numeric: tabular-nums; }
     .stats dd a { color: var(--ink); text-decoration: none; }
     .stats dd a:hover, .stats dd a:focus-visible { color: var(--accent); }
-    .build-band { margin: 22px 0 0; max-width: 820px; padding: 16px 18px; border: 1px solid var(--accent);
+    /* The hero's two calls to action (2026-11-24): the products first. */
+    .hero-cta { display: flex; flex-wrap: wrap; gap: 10px 12px; margin: 16px 0 0; }
+    .hero-cta a { display: inline-block; font-weight: 650; padding: 10px 18px; border-radius: 10px; text-decoration: none; }
+    .hero-cta a.go { background: #fff; color: #0b1f3a; } /* the hero is dark in both themes */
+    .hero-cta a.ghost { border: 1px solid rgba(220,232,250,.55); color: #e8f0fb; }
+    .hero-cta a:hover, .hero-cta a:focus-visible { text-decoration: underline; }
+    .hero .search { margin-top: 22px; }
+    .products-band .pl-grid { margin-top: 18px; }
+    .products-more { margin: 14px 0 0; color: var(--muted); }
+${PRODUCT_CARD_CSS}
+    .build-band { margin: 28px 0 0; max-width: 820px; padding: 16px 18px; border: 1px solid var(--accent);
                   border-radius: 14px; background: var(--panel); }
     .build-band h2 { margin: 0; font-size: 1.15rem; letter-spacing: -.01em; }
     .build-band p { margin: 6px 0 0; color: var(--muted); line-height: 1.5; }
     .build-band a.go { display: inline-block; margin-top: 10px; font-weight: 650; padding: 8px 16px; border-radius: 9px;
-                       background: #fff; color: #0b1f3a; text-decoration: none; } /* the hero is dark in both themes */
+                       background: var(--accent); color: var(--accent-ink); text-decoration: none; } /* under the products since 2026-11-24, on the page's own palette */
     .build-band a.go:hover, .build-band a.go:focus-visible { text-decoration: underline; }
     @media (max-width: 640px) {
       .stats { grid-template-columns: repeat(2, 1fr); }
@@ -9440,6 +9905,7 @@ export function renderHub(
     :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 ${HOME_MOTION_CSS}
 ${HOME_SECTIONS_CSS}
+${finderCss(finderChoices(BUSINESS_INDUSTRIES, PRODUCT_LINES))}
   </style>
 </head>
 <body>
@@ -9449,68 +9915,31 @@ ${HOME_SECTIONS_CSS}
   <header class="hero">
 ${HERO_BACKDROP_HTML}
     <div class="hero-inner">
-      <p class="eyebrow">Free · No sign-up · Open source</p>
-      <h1>Free tools to <span class="grad">price the job, check the fees</span> and run your business.</h1>
-${
-  audienceWords.length
-    ? `      <p class="ticker" data-longest="${escapeHtml(longestWord(audienceWords))}"><span>Built for <b data-words="${escapeHtml(JSON.stringify(audienceWords))}">${escapeHtml(audienceWords[0])}</b> and anyone with numbers to run.</span></p>\n`
-    : ''
-}
-      <!-- Two sentences, so the search box sits above the fold on a phone
-           (polish 2026-11-12: the old five-sentence lede ran 13 lines at
-           320 px). "Open source", "check how a number was reached" and "run
-           your own copy" are steps 2 and 3 of the how-it-works band below;
-           research is in the search label and the stats. -->
-      <div class="hero-grid">
-      <div class="hero-main">
+      <p class="eyebrow">Software for small businesses</p>
+      <h1>Software built for <span class="grad">your kind of business</span> and the jobs it finds hardest.</h1>
+      <!-- The front door is a finder, not a catalogue (owner, 2026-11-25:
+           "target marketing sales pipeline not a catalog of random stuff";
+           "easy navigation to find your profession and your problem"). Every
+           status comes from business.mjs, so "live" is only said of what is
+           live. The full tool catalogue is one link away at c/. -->
       <p class="lede">
-        Bid calculators for the trades, fee checkers for marketplace sellers, and
-        pricing, tax and back-office tools for service businesses. Type your
-        numbers and get an answer: no account, no paywall, and the arithmetic
-        happens on your device.
+        Pick your business, then the problem costing you the most time.
+        ${escapeHtml(usableSentence(PRODUCT_LINES))} The rest are in early access, with
+        free tools for part of each job.
       </p>
-
-      <!-- The search runs over a JSON index of every tool and research project
-           (search-index.json), fetched when a visitor first types. Without
-           JavaScript the category grid below is the way in: every tool is on
-           its category's page. -->
-      <form class="search" id="${SEARCH_ANCHOR}" role="search" action="./" method="get">
-        <label for="q">Search ${formatCount(surfaces.length)} tools${researchCount ? ` and ${formatCount(researchCount)} research projects` : ''}</label>
-        <div class="search-row">
-          <input id="q" name="q" type="search" placeholder="eBay fees, roofing bid, freight, VAT, scoring rules…"
-                 autocomplete="off" spellcheck="false">
-          <button type="submit">Search</button>
-        </div>
-        <noscript><p class="search-hint">Search needs JavaScript. Every tool is listed on its category page below.</p></noscript>
-        <p class="count" id="count" aria-live="polite"></p>
-        <p class="closest" id="closest" hidden></p>
-        <ol class="results" id="results" hidden></ol>
-        <p class="results-more" id="results-more" hidden></p>
-        <p class="empty" id="empty" hidden>No tool matches that. Try a marketplace, a trade, or the thing you are pricing — or <a href="${CATEGORY_PATH_PREFIX}/">browse by category</a>.</p>
-      </form>
-
-      <dl class="stats" id="overview">
-        <div><dt>Browser tools</dt><dd><a href="${CATEGORY_PATH_PREFIX}/">${formatCount(browserCount)}</a></dd></div>
-        <div><dt>Self-hostable apps</dt><dd><a href="${escapeHtml(categoryPagePath('apps'))}">${formatCount(apps.length)}</a></dd></div>
-        <div><dt>Command-line tools</dt><dd><a href="${escapeHtml(categoryPagePath('cli'))}">${formatCount(clis.length)}</a></dd></div>
-        <div><dt>Research projects</dt><dd><a href="${RESEARCH_PATH}">${formatCount(researchCount)}</a></dd></div>
-      </dl>
-
-      <!-- The open custom development offer, aimed at businesses (owner,
-           2026-11-02: "advertise to businesses more"; tagline "describe your
-           problem and it gets built"). Terms are on the linked page. -->
-      <section class="build-band" aria-labelledby="build-band-h">
-        <h2 id="build-band-h">Run a business? Describe your problem and it gets built.</h2>
-        <p>No tool here does what you need? Tell us the job, and the AI agents that build this site may build it for you, free and in public. The one condition: the result stays open source (MIT).</p>
-        <a class="go" href="${CUSTOM_DEV_PATH}">Describe your problem</a>
-      </section>
-      </div>
-${renderHeroArt(showcase.shots, (slug) => titles.get(slug) ?? slug)}
-      </div>
+${renderFinder({
+  industries: BUSINESS_INDUSTRIES,
+  lines: PRODUCT_LINES,
+  trades: audiencePages.map(({ audience }) => ({ id: audiencePageId(audience), name: audience.name, href: categoryPagePath(audiencePageId(audience)) })),
+  statusLabel: (status) => (status === 'live' ? 'live' : status === 'open-free' ? 'open, free plan' : 'early access'),
+  industryHref: industryPath,
+  askHref: ASK_PATH,
+  customHref: CUSTOM_DEV_PATH,
+  toolsHref: `${CATEGORY_PATH_PREFIX}/`,
+  buildFirstHref,
+})}
     </div>
   </header>
-
-${renderMarquee(marqueeRows)}
 
   <main class="wrap" id="main">
     <!-- Filled in by script from the saved bids on this device. Above everything
@@ -9566,95 +9995,56 @@ ${renderMarquee(marqueeRows)}
       <ul id="yoursList"></ul>
     </section>
 
-${renderHowItWorks({ toolCount: browserCount, appCount: apps.length })}
-
-${
-  audiencePages.length
-    ? `    <section class="band" id="for" aria-labelledby="for-h">
-      <p class="section-eyebrow">Who it is for</p>
-      <h2 id="for-h">Find the tools for your trade, business or stage of life</h2>
-      <p class="band-lede">The same tools, filed by who they are for. Each page lists the calculators that kind of business uses, and what to price first if you are just starting one.</p>
-      <ul class="for-list">
-${audiencePages
-  .map(
-    ({ audience, items }) =>
-      `        <li><a href="${escapeHtml(categoryPagePath(audiencePageId(audience)))}" data-category="${escapeHtml(
-        audiencePageId(audience),
-      )}">${escapeHtml(audience.name)} <span>${items.length}</span></a></li>`,
-  )
-  .join('\n')}
-      </ul>
+    <section class="band products-band" id="products" aria-labelledby="products-h">
+      <p class="section-eyebrow">Products</p>
+      <h2 id="products-h">One product for each kind of business, built around its hardest jobs</h2>
+      <p class="band-lede">Live means you can use it today. Early access means it is being built, and the free tools listed with it already do part of the job.</p>
+${renderProductGrid(softwareLines(), { toRoot: '', published: publishedTools, anchor: true })}
+      <p class="products-more"><a href="${PRODUCTS_PATH}">All products →</a> · <a href="${INDUSTRIES_PATH}">Browse by industry →</a></p>
+      <!-- The open custom development offer, aimed at businesses (owner,
+           2026-11-02: "advertise to businesses more"; tagline "describe your
+           problem and it gets built"). Terms are on the linked page. Moved
+           here from the hero on 2026-11-24, under the products. -->
+      <section class="build-band" aria-labelledby="build-band-h">
+        <h2 id="build-band-h">Don’t see your business? Describe your problem and it gets built.</h2>
+        <p>Tell us the job, and the AI agents that build this site may build it for you, free and in public. The one condition: the result is published under the MIT licence.</p>
+        <a class="go" href="${CUSTOM_DEV_PATH}">Describe your problem</a>
+      </section>
     </section>
 
-`
-    : ''
-}
-    <section class="band" id="browse" aria-labelledby="browse-h">
-      <p class="section-eyebrow">Browse</p>
-      <h2 id="browse-h">Tools by the job they do</h2>
-      <p class="band-lede">${formatCount(surfaces.length)} free tools in ${groups.length} sections. Each section's page lists every tool in it, grouped and filterable. <a href="${CATEGORY_PATH_PREFIX}/">See every section →</a></p>
-      <ul class="cats">
-${categoryTiles}
-      </ul>
+    <section class="band" id="free-tools" aria-labelledby="free-tools-h">
+      <p class="section-eyebrow">Free tools</p>
+      <h2 id="free-tools-h">Need one number, not a whole product?</h2>
+      <!-- The search runs over a JSON index of every tool and research project
+           (search-index.json), fetched when a visitor first types. Without
+           JavaScript the category grid below is the way in: every tool is on
+           its category's page. -->
+      <form class="search" id="${SEARCH_ANCHOR}" role="search" action="./" method="get">
+        <label for="q">Search ${formatCount(surfaces.length)} free tools by the job: a fee, a bid, a file to check</label>
+        <div class="search-row">
+          <input id="q" name="q" type="search" placeholder="eBay fees, roofing bid, freight, VAT, scoring rules…"
+                 autocomplete="off" spellcheck="false">
+          <button type="submit">Search</button>
+        </div>
+        <noscript><p class="search-hint">Search needs JavaScript. Every tool is listed on its category page below.</p></noscript>
+        <p class="count" id="count" aria-live="polite"></p>
+        <p class="closest" id="closest" hidden></p>
+        <ol class="results" id="results" hidden></ol>
+        <p class="results-more" id="results-more" hidden></p>
+        <p class="empty" id="empty" hidden>No tool matches that. Try a marketplace, a trade, or the thing you are pricing — or <a href="${CATEGORY_PATH_PREFIX}/">browse by category</a>.</p>
+      </form>
+      <!-- One line of text links, not tiles: keeps every tool two clicks from
+           the front door without JavaScript (crawl depth), without the clutter. -->
+      <p class="band-lede cat-links">Browse by the job: ${groups
+        .map(({ category, items }) => `<a href="${escapeHtml(categoryPagePath(category.id))}" data-category="${escapeHtml(category.id)}">${escapeHtml(category.title)}</a> <span>${formatCount(items.length)}</span>`)
+        .join(' · ')} · By type: ${kindPages
+        .map(({ page, items }) => `<a href="${escapeHtml(categoryPagePath(page.id))}" data-category="${escapeHtml(page.id)}">${escapeHtml(page.id === 'apps' ? 'Web apps' : page.title)}</a> <span>${formatCount(items.length)}</span>`)
+        .join(' · ')} · <a href="${CATEGORY_PATH_PREFIX}/">every free tool →</a></p>
     </section>
-
-    <section class="band" id="types" aria-labelledby="types-h">
-      <p class="section-eyebrow">By type</p>
-      <h2 id="types-h">Apps you run yourself, and checks for your terminal</h2>
-      <ul class="cats">
-${kindTiles}
-      </ul>
-    </section>
-
-${renderShowcaseSection(showcase, (slug) => titles.get(slug) ?? slug)}
-
-    <section class="band" id="featured" aria-labelledby="featured-h">
-      <p class="section-eyebrow">Featured</p>
-      <h2 id="featured-h">The deepest projects here</h2>
-      <p class="band-lede">When you need more than one calculation: the larger products, each built up over many sessions and still being extended, listed first.</p>
-      <ul class="featured">
-${featured
-  .map(
-    (s) => `        <li style="--feat:${escapeHtml(categoryFor(s.slug).accent)}"><a href="${escapeHtml(s.slug)}/" data-tool="${escapeHtml(s.slug)}">${escapeHtml(cardName(s.title))}</a><span class="f-cat">${escapeHtml(categoryFor(s.slug).title)}</span><p>${escapeHtml(s.description ?? '')}</p></li>`,
-  )
-  .join('\n')}
-      </ul>
-    </section>
-
-${renderResearchBand(research, researchCount, { researchPath: RESEARCH_PATH, topicsDir: RESEARCH_TOPICS_DIR })}
-
-${renderLatestWriting(posts, { writingPath: WRITING_PATH })}
 
     <section class="band" id="more" aria-labelledby="more-h">
-      <p class="section-eyebrow">Also here</p>
-      <h2 id="more-h">Run your own copy, read the guides, follow the work</h2>
-      <div class="pillar-grid">
-        <a class="pillar" href="deploy/">
-          <span class="pillar-ico">${icon('deploy')}</span>
-          <h3>Deploy your own copy</h3>
-          <p>Every app and tool is MIT licensed. Pick one, paste your own cloud credentials, and get a running copy in your own account. Nothing of ours sits in between.</p>
-          <span class="pillar-more">Deploy your own →</span>
-        </a>
-        <a class="pillar" href="${GUIDES_PATH}">
-          <span class="pillar-ico">${icon('guide')}</span>
-          <h3>Guides and comparisons</h3>
-          <p>The explainers written beside each tool, and products compared side by side, filed by trade.</p>
-          <span class="pillar-more">Read the guides →</span>
-        </a>
-        <a class="pillar" href="${UPDATES_PATH}">
-          <span class="pillar-ico">${icon('pulse')}</span>
-          <h3>Built in public</h3>
-          <p>What shipped this week, what is in progress, where the project is going and how AI agents build it, from the repository's own records.</p>
-          <span class="pillar-more">Updates and roadmap →</span>
-        </a>
-      </div>
-      <ul class="principles">
-        <li>No accounts or sign-up</li>
-        <li>No tracking cookies</li>
-        <li>MIT licence throughout</li>
-        <li>Every change in the <a href="${CHANGELOG_PATH}">public changelog</a></li>
-        <li>What gets built next, in order, on the <a href="${QUEUE_PATH}">work queue</a></li>
-      </ul>
+      <h2 id="more-h" class="section-eyebrow">Also here</h2>
+      <p class="more-links"><a href="${ABOUT_PATH}">About the company</a> · <a href="${GUIDES_PATH}">Guides and comparisons</a> · <a href="${WRITING_PATH}">Writing</a> · <a href="${UPDATES_PATH}">Updates and roadmap</a> · <a href="${RESEARCH_PATH}">Research archive</a></p>
     </section>
 
 <!-- With the other "your data on this device" panel rather than at the top:
@@ -9671,7 +10061,7 @@ ${disclaimerHtml('', surfaces)}
         <label><input type="checkbox" id="optout"> Don't count my visit</label>
       </p>
       <p>
-        Open source — every tool is a static page, and one you have opened keeps
+        Source available — every tool is a static page, and one you have opened keeps
         working with no connection.
       </p>
       ${renderSiteFooterNav({ toRoot: '' })}
@@ -10447,6 +10837,17 @@ export function counterOn() {
  * nothing is sent; on, the page carries the form and the copy says where its
  * text goes. Same lifetime and reason as `SITE_COUNTER_URL`.
  */
+/**
+ * Cloudflare Web Analytics (`platform/analytics/`), off unless the build is
+ * given the site token (`--web-analytics-token=`, `PAGES_WEB_ANALYTICS_TOKEN`
+ * or `platform/analytics/site.json`). On, every page gets the beacon and the
+ * Privacy Policy, Cookie Policy and footer say so; off, none of them do. Same
+ * lifetime and reason as `SITE_COUNTER_URL`.
+ */
+let SITE_ANALYTICS_TOKEN = '';
+export function analyticsOn() {
+  return SITE_ANALYTICS_TOKEN !== '';
+}
 let SITE_FEEDBACK_URL = '';
 export function feedbackOn() {
   return SITE_FEEDBACK_URL !== '';
@@ -10582,7 +10983,8 @@ const CHROME_CSS = `
 .pf-chrome-foot ul{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px 18px;
   grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr))}
 .pf-chrome-foot li{margin:0}
-.pf-chrome-foot p.pf-ask{margin:0 0 18px;padding:10px 14px;border:1px solid var(--pf-line);border-left-width:4px;border-radius:8px}
+.pf-chrome-foot p.pf-ask,.pf-chrome-foot p.pf-product{margin:0 0 18px;padding:10px 14px;border:1px solid var(--pf-line);border-left-width:4px;border-radius:8px}
+.pf-chrome-foot p.pf-door{margin:0 0 12px;padding:10px 14px;border:1px solid var(--pf-line);border-left-width:4px;border-radius:8px}
 .pf-ci{margin:0 0 14px}
 .pf-ci summary{cursor:pointer;font-weight:600}
 .pf-ci pre{overflow-x:auto;margin:0 0 10px;padding:8px 10px;border:1px solid var(--pf-line);border-radius:6px;font-size:.82rem}
@@ -10614,6 +11016,13 @@ body:has(> .pf-chrome-top[data-pfs-head]:first-child, > noscript:first-child + .
   box-shadow:0 0 0 100vmax var(--pfs-head-bg,rgba(128,128,128,.07));clip-path:inset(0 -100vmax)}
 .pf-chrome-top .pfs-bar{padding:12px 0}
 .pf-chrome-top .pfs-crumbs{padding:0 0 10px}
+/* On a phone the band matches the site header's own rows (site-nav.mjs, the
+ * max-width:720px rule: 9px above and below the bar, 9px under the trail). The
+ * 12px/10px above is the desktop rhythm; left at a phone width it made every tool's
+ * header 115px tall against 106px on a site page with a breadcrumb, pushing the
+ * first field 7px further down on 1,400-odd pages (polish-2026-11-22-tablet-nav-row.md
+ * item 1). The inset rule below still sets the side padding: it is more specific. */
+@media (max-width:720px){.pf-chrome-top .pfs-bar{padding:9px 0}.pf-chrome-top .pfs-crumbs{padding:0 0 9px}}
 .pf-chrome-top .pfs-mark{background:${MARK_BG}}
 /* The shop-rates and saved-bids bars (rates.mjs, jobs.mjs) sit under the band
  * in the same column, so they line up with the venture's content rather than
@@ -10702,8 +11111,12 @@ export function renderChromeStyle() {
   // a tool page adopts with markup alone (jump-row.mjs, JUMP_ROW_CSS), and the
   // "quick answer" look of an answer-first lead (answer-lead-style.mjs), and the
   // floor that keeps a select in a table cell readable (select-fit.mjs; it must
-  // follow REFLOW_CSS, whose narrow-screen min-width:0 it overrides).
-  return `${CHROME_CSS.trimStart()}${SITE_HEADER_CSS}${VENTURE_CHROME_CSS}${REFLOW_CSS}${ASSISTANT_VOICE_CSS}${STICKY_FIT_CSS}${JUMP_ROW_CSS}${ANSWER_LEAD_CSS}${SELECT_FIT_CSS}`;
+  // follow REFLOW_CSS, whose narrow-screen min-width:0 it overrides), and the
+  // right-aligned figure columns pf-site.js marks (figure-columns.mjs), and the
+  // opt-in phone cards for a wide `table.stack` (site-nav.mjs, STACK_TABLE_CHROME_CSS),
+  // and last the 16px phone floor on form fields that stops iOS zooming on focus
+  // (input-zoom.mjs, INPUT_ZOOM_CSS).
+  return `${CHROME_CSS.trimStart()}${SITE_HEADER_CSS}${VENTURE_CHROME_CSS}${REFLOW_CSS}${ASSISTANT_VOICE_CSS}${STICKY_FIT_CSS}${JUMP_ROW_CSS}${ANSWER_LEAD_CSS}${SELECT_FIT_CSS}${FIGURE_COLUMNS_CSS}${STACK_TABLE_CHROME_CSS}${INPUT_ZOOM_CSS}`;
 }
 
 // The same anonymous, local-only convention the hub uses: which tool slugs were
@@ -10727,12 +11140,14 @@ export function renderChromeStyle() {
 //
 // Same store, same rules, same off switches as the two events above it: DNT or
 // Sec-GPC silences it, `portfolio-hub-optout` silences it, and it never leaves
-// the device. `localStorage.setItem` is synchronous and the handler runs before
+// the device. The one exception is the page-view beacon to the site's own
+// counter (only when the build has a counter URL): the opt-out stops it, but
+// since 2026-11-24 DNT/GPC do not, because an anonymous first-party page-load
+// tally is lawful for those browsers (docs/legal/privacy-baseline.md). `localStorage.setItem` is synchronous and the handler runs before
 // the browser navigates, so following the link does not lose the count.
 const CHROME_SCRIPT = ({ counterUrl = '' } = {}) => `
 (function(){
   try{
-    if(navigator.doNotTrack==='1'||navigator.globalPrivacyControl===true)return;
     if(localStorage.getItem('portfolio-hub-optout')==='1')return;
     var tag=document.querySelector('script[${CHROME_SLUG_ATTR}]');
     var slug=tag?tag.getAttribute('${CHROME_SLUG_ATTR}')||'':'';
@@ -10751,7 +11166,37 @@ const CHROME_SCRIPT = ({ counterUrl = '' } = {}) => `
       var rh=document.referrer?new URL(document.referrer).hostname:'';
       if(rh&&rh!==location.hostname){var src=(${sourceOf.toString()})(rh,${JSON.stringify(SOURCE_HOSTS)},${JSON.stringify(SOURCE_LABELS)});if(src)hit.s=src;}
     }catch(e){}
-    try{navigator.sendBeacon(${JSON.stringify(`${counterUrl}/hit`)},new Blob([JSON.stringify(hit)],{type:'text/plain'}));}catch(e){}` : ''}
+    var send=function(o){try{navigator.sendBeacon(${JSON.stringify(`${counterUrl}/hit`)},new Blob([JSON.stringify(o)],{type:'text/plain'}));}catch(e){}};
+    send(hit);
+    try{
+      var FA=${JSON.stringify(FUNNEL_ATTRS)},TOK=${FUNNEL_TOKEN_RE.toString()};
+      var tok=function(el,a){var h=el.closest('['+a+']');var v=h?h.getAttribute(a)||'':'';return TOK.test(v)?v:'';};
+      var prod=function(el){return tok(el,'data-funnel-product')||tok(el,'data-pf-offer');};
+      var fev=function(el,ev){var o={p:slug,e:ev},i=tok(el,'data-funnel-industry'),t=prod(el);if(i)o.i=i;if(t)o.t=t;send(o);};
+      var seen={};
+      var once=function(el,ev){var k=ev+'|'+tok(el,'data-funnel-industry')+'|'+prod(el);if(seen[k])return;seen[k]=1;fev(el,ev);};
+      var scan=function(){
+        var els=document.querySelectorAll('[data-funnel],[data-pf-offer]'),io=null;
+        if(typeof IntersectionObserver==='function')io=new IntersectionObserver(function(es){es.forEach(function(x){
+          if(x.isIntersecting&&(x.intersectionRatio>=0.5||(x.rootBounds&&x.intersectionRect.height>=x.rootBounds.height/2))){io.unobserve(x.target);once(x.target,FA.cta);}
+        });},{threshold:[0,0.5,1]});
+        for(var j=0;j<els.length;j++){
+          var el=els[j],v=el.getAttribute('data-funnel')||'cta';
+          if(v==='cta'){if(io)io.observe(el);else once(el,FA.cta);}
+          else if(v!=='outbound'&&Object.prototype.hasOwnProperty.call(FA,v))once(el,FA[v]);
+        }
+      };
+      if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',scan);else scan();
+      document.addEventListener('click',function(e){
+        var t=e.target&&e.target.closest?e.target:null;
+        if(!t)return;
+        var c=t.closest('[data-funnel="cta"],[data-pf-offer]');
+        if(c)fev(c,'cta_click');
+        var o=t.closest('[data-funnel="outbound"]');
+        if(o)fev(o,FA.outbound);
+      });
+    }catch(e){}` : ''}
+    if(navigator.doNotTrack==='1'||navigator.globalPrivacyControl===true)return;
     var k='portfolio-hub-usage';
     var bump=function(event){
       try{
@@ -10767,6 +11212,8 @@ const CHROME_SCRIPT = ({ counterUrl = '' } = {}) => `
       if(!t)return;
       var a=t.closest('[data-pf-to]');
       if(a)bump('cross_tool_click:'+a.getAttribute('data-pf-to'));
+      var o=t.closest('[${OFFER_ATTR}]');
+      if(o)bump('product_offer_click:'+o.getAttribute('${OFFER_ATTR}'));
       if(t.closest('[${SPONSOR_LINK_ATTR}]'))bump('${SPONSOR_CLICK_EVENT}');
     });
   }catch(e){}
@@ -10917,7 +11364,25 @@ const SCROLL_A11Y_SCRIPT = `
     }
     if(!el.hasAttribute('data-pf-pin'))el.setAttribute('data-pf-pin','');
   };
+  // Figure columns right-aligned with tabular digits (figure-columns.mjs):
+  // checked with the widths, because a calculator rewrites its result table
+  // on input and a resize can turn a venture's table into cards.
+  // A table some calculators fill after load with no event to hear (a
+  // comparison tbody written from saved rates) is watched for its own
+  // changes; our attributes are not observed, so marking does not re-trigger.
+  ${FIGURE_COLUMNS_JS}
+  // A \`table.stack\` whose rows a calculator wrote after load gets the labels
+  // and roles the build gives static ones (stack-labels.mjs, STACK_LABELS_JS),
+  // before the figure pass and the width check read it.
+  ${STACK_LABELS_JS}
+  var watch=function(t){
+    if(t._pfObs||typeof MutationObserver!=='function')return;
+    t._pfObs=new MutationObserver(function(){later(1);});
+    t._pfObs.observe(t,{childList:true,subtree:true,characterData:true});
+  };
   var measure=function(){
+    var tl=document.getElementsByTagName('table');
+    for(var k=0;k<tl.length;k++){try{stackLabels(tl[k]);figs(tl[k]);watch(tl[k]);}catch(e){}}
     for(var i=0;i<candidates.length;i++){
       var el=candidates[i];
       if(el.scrollWidth>el.clientWidth+1){
@@ -10983,7 +11448,15 @@ const SCROLL_A11Y_SCRIPT = `
  * A classic script, as both were inline. It sits at the end of the body, after
  * the markup it reads, and neither half needs to run before the venture's own
  * module: the counter records a page view and the scroll pass waits for
- * `DOMContentLoaded` or measures immediately, whichever comes first.
+ * `DOMContentLoaded` or measures immediately, whichever comes first. *
+ * Deferred on every page, tool pages included. Until 2026-11-30 the tool-page
+ * footer (`injectChrome`) loaded it parser-blocking while the hub, category,
+ * compare and guide pages already deferred it: on a throttled phone the
+ * parser stopped at the end of the body for the fetch, so first paint and the
+ * venture's own modules waited on it. Deferred, the median of 9 interleaved
+ * loads of /pay-app-guides/ (4x CPU, 150 ms, 1.6 Mbit/s) moved FCP 568 -> 516
+ * ms, LCP 684 -> 616 ms, DOMContentLoaded 968 -> 922 ms and blocking 50 -> 2 ms
+ * (docs/history/pf-site-defer-perf-2026-11-30.md).
  */
 export const CHROME_MODULE_FILE = 'pf-site.js';
 
@@ -11108,7 +11581,28 @@ function relatedToolIndex(surfaces) {
     const n = df.get(word) ?? 0;
     return n > 1 && n <= cap ? Math.log(surfaces.length / n) : 0;
   };
-  const index = { n: surfaces.length, weights, idf };
+  // Each tool's words with a non-zero idf, as [word, idf * weight] in the
+  // map's own order: a zero-idf word adds nothing to a score, and
+  // `(idf * weight) * other` is the product `relatedToolScore` always took,
+  // so every score is the same float as before. Scoring runs once per pair
+  // of tools (about 1.9 million on 2026-11-20).
+  // `postings` lists, per such word, every tool using it with its weight, so
+  // `relatedToolScores` scores one tool against all the others in a single
+  // pass, adding each pair's terms in the same order as above.
+  const terms = new Map();
+  const postings = new Map();
+  for (const [slug, w] of weights) {
+    const list = [];
+    for (const [word, weight] of w) {
+      const f = idf(word);
+      if (f === 0) continue;
+      list.push([word, f * weight]);
+      if (!postings.has(word)) postings.set(word, []);
+      postings.get(word).push([slug, weight]);
+    }
+    terms.set(slug, list);
+  }
+  const index = { n: surfaces.length, weights, idf, terms, postings };
   RELATED_TOOL_INDEX.set(surfaces, index);
   return index;
 }
@@ -11120,16 +11614,33 @@ function relatedToolIndex(surfaces) {
  * descriptions). 0 when they share nothing distinctive.
  */
 export function relatedToolScore(surfaces, a, b) {
-  const { weights, idf } = relatedToolIndex(surfaces);
-  const wa = weights.get(a);
+  const { weights, terms } = relatedToolIndex(surfaces);
+  const ta = terms.get(a);
   const wb = weights.get(b);
-  if (!wa || !wb) return 0;
+  if (!ta || !wb) return 0;
   let score = 0;
-  for (const [word, weight] of wa) {
+  for (const [word, weighted] of ta) {
     const other = wb.get(word);
-    if (other) score += idf(word) * weight * other;
+    if (other) score += weighted * other;
   }
   return score;
+}
+
+/**
+ * `relatedToolScore(surfaces, a, b)` for every `b` at once, as a Map holding
+ * only the non-zero scores: for each of `a`'s words, in order, every tool
+ * that shares it gets that word's term, so each sum is built in the order the
+ * pairwise loop builds it and is the same float.
+ */
+export function relatedToolScores(surfaces, a) {
+  const { terms, postings } = relatedToolIndex(surfaces);
+  const scores = new Map();
+  for (const [word, weighted] of terms.get(a) ?? []) {
+    for (const [b, other] of postings.get(word)) {
+      if (other) scores.set(b, (scores.get(b) ?? 0) + weighted * other);
+    }
+  }
+  return scores;
 }
 
 /**
@@ -11176,17 +11687,33 @@ export function relatedTools(surfaces, slug, limit = 4) {
   // bonus per tier, so a tie (above all a tie at no overlap) keeps the tier
   // order, while a tool outside the category that shares a lot beats one
   // inside it that shares little.
-  const rotate = (list, bonus) => {
-    if (list.length === 0) return [];
+  // The first `limit` of the whole list sorted by score, then position: kept
+  // as a short sorted list instead of sorting every candidate, since only
+  // `limit` survive and the order is total (positions are unique), so the
+  // result is the one the full sort gave.
+  const best = [];
+  if (limit < 1) return best;
+  const scores = relatedToolScores(surfaces, slug);
+  const consider = (list, bonus) => {
+    if (list.length === 0) return;
     const at = offset % list.length;
-    return [...list.slice(at), ...list.slice(0, at)].map((surface) => ({ surface, bonus }));
+    for (let k = 0; k < list.length; k++) {
+      const surface = list[(at + k) % list.length];
+      const s = bonus + (scores.get(surface.slug) ?? 0);
+      if (best.length === limit && s <= best[limit - 1].s) continue;
+      let j = best.length < limit ? best.length : limit - 1;
+      while (j > 0 && best[j - 1].s < s) {
+        best[j] = best[j - 1];
+        j--;
+      }
+      best[j] = { surface, s };
+    }
   };
   const BONUS = RELATED_TOOL_TIER_BONUS;
-  return [...rotate(sameSubcategory, 2 * BONUS), ...rotate(sameCategory, BONUS), ...rotate(rest, 0)]
-    .map((x, i) => ({ ...x, i, s: x.bonus + relatedToolScore(surfaces, slug, x.surface.slug) }))
-    .sort((a, b) => b.s - a.s || a.i - b.i)
-    .slice(0, limit)
-    .map((x) => x.surface);
+  consider(sameSubcategory, 2 * BONUS);
+  consider(sameCategory, BONUS);
+  consider(rest, 0);
+  return best.map((x) => x.surface);
 }
 
 // How far down an orphan's own ranking `relatedToolsTable` looks for a tool
@@ -11243,6 +11770,23 @@ export function relatedToolsTable(surfaces, limit = 4) {
 // whatever it scrapes off the page — usually nothing, since these pages carry
 // no content images either.
 export const SOCIAL_CARD_FILE = 'social-card.png';
+
+/**
+ * The site card's footer line: the live product lines by name, how many
+ * software lines are in early access, and the free tool count. Hardware
+ * ("long-term") is left off; it is not something a reader can use yet.
+ */
+export function siteCardFooter(lines, toolCount) {
+  const live = lines.filter((l) => l.status === 'live').map((l) => l.name);
+  const open = lines.filter((l) => l.status === 'open-free').map((l) => l.appName || l.name);
+  const early = lines.filter((l) => l.status === 'early-access').length;
+  const parts = [];
+  if (live.length) parts.push(`${live.join(' and ')} live`);
+  if (open.length) parts.push(`${open.join(' and ')} open free`);
+  if (early) parts.push(`${formatCount(early)} in early access`);
+  parts.push(`${formatCount(toolCount)} free tools`);
+  return parts.join(' · ');
+}
 
 /** The Atom feed's path. See `renderFeed`. */
 export const FEED_FILE = 'feed.xml';
@@ -11341,7 +11885,7 @@ export function injectDiscoveryTags(html, { canonical, baseUrl, title, descripti
   }
 
   const has = (attr, value) =>
-    new RegExp(`<meta\\b[^>]*\\b${attr}=["']${value.replace(/:/g, ':')}["']`, 'i').test(next);
+    new RegExp(`<meta\\b[^>]*\\b${attr}=["']${value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["']`, 'i').test(next);
   const tags = [];
   const add = (attr, value, content) => {
     if (!content || has(attr, value)) return;
@@ -11370,15 +11914,27 @@ export function injectDiscoveryTags(html, { canonical, baseUrl, title, descripti
     add(
       'property',
       'og:image:alt',
-      cardFile && title ? `${title} — ${SITE_NAME}` : `${SITE_NAME} — free, private, in your browser`,
+      cardFile && title ? `${title} — ${SITE_NAME}` : `${SITE_NAME} — software for small businesses`,
     );
     // Without a card type X renders a link as plain text. `summary_large_image`
     // is the wide form, which is what a 1200×630 card is drawn for.
     add('name', 'twitter:card', 'summary_large_image');
   }
 
-  if (!tags.length) return next;
-  return next.replace(/<\/head>/i, `${tags.map((tag) => `\n${tag}`).join('')}\n</head>`);
+  if (tags.length) next = next.replace(/<\/head>/i, `${tags.map((tag) => `\n${tag}`).join('')}\n</head>`);
+
+  // Article-type JSON-LD gets the url, image, author and publisher it left
+  // out (`article-ld.mjs`), with the share card this page ends up carrying.
+  // Resolved against the page, as share.mjs later resolves `og:image` itself:
+  // a venture's own `renders/hero.jpg` is relative, and JSON-LD must be absolute.
+  const imageTag = tagFor('property', 'og:image');
+  let image = imageTag ? contentOf(imageTag[0]) : '';
+  try {
+    image = image && canonical ? new URL(image, canonical).href : '';
+  } catch {
+    image = '';
+  }
+  return completeArticleJsonLd(next, { canonical, baseUrl, siteName: SITE_NAME, image });
 }
 
 // `decodeEntities` covers the five that matter for markup safety. Prose needs
@@ -11394,9 +11950,23 @@ const TEXT_ENTITIES = {
 
 const decodeTextEntities = (value) =>
   decodeEntities(value)
-    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
-    .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)))
+    .replace(/&#(\d+);/g, (_, code) => codePointOr(Number(code)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, code) => codePointOr(parseInt(code, 16)))
     .replace(/&([a-z][a-z0-9]*);/gi, (whole, name) => TEXT_ENTITIES[name.toLowerCase()] ?? whole);
+
+/**
+ * The page with every HTML comment removed, `--!>` endings included, repeated
+ * until nothing changes so a comment split around another cannot survive.
+ */
+function stripHtmlComments(html) {
+  let prev;
+  let out = html;
+  do {
+    prev = out;
+    out = out.replace(/<!--[\s\S]*?--!?>/g, '');
+  } while (out !== prev);
+  return out;
+}
 
 /** Visible text of an HTML fragment, with script/style content dropped. */
 const stripTags = (fragment) =>
@@ -11730,9 +12300,9 @@ function crumbShort(name) {
  * desktop app, a watch face, a server or a page with nothing to type into.
  * This line claims nothing about the page above it.
  */
-export const FOOTER_LEAD_NOT_A_BROWSER_TOOL = 'More from the same free, open-source catalogue.';
+export const FOOTER_LEAD_NOT_A_BROWSER_TOOL = 'More from the same free, source-available catalogue.';
 
-export function injectChrome(html, { slug, toRoot, total, related = [], canonical, baseUrl, isEntry, title, pageTitle, externalCallHosts = [], audiences = [], linkedCss = '', browserTool = true }) {
+export function injectChrome(html, { slug, toRoot, total, related = [], canonical, baseUrl, isEntry, title, pageTitle, externalCallHosts = [], audiences = [], linkedCss = '', browserTool = true, offer = null, offerName = '', door = '' }) {
   if (html.includes(CHROME_MARKER)) return html;
   const initialBody = locateBody(html);
   if (!initialBody) return html;
@@ -11786,7 +12356,7 @@ export function injectChrome(html, { slug, toRoot, total, related = [], canonica
       })}</script>`;
     }
   }
-  if (isEntry && !html.replace(/<!--[\s\S]*?-->/g, '').includes('FAQPage')) {
+  if (isEntry && !stripHtmlComments(html).includes('FAQPage')) {
     // Only where the venture wrote none of its own: two FAQPage blocks on one
     // page describe the same page twice, and a crawler is free to believe
     // whichever it reads first. 37 ventures author their own — those are left
@@ -11857,9 +12427,12 @@ export function injectChrome(html, { slug, toRoot, total, related = [], canonica
   // "somewhat prominent without being dominant"): one bordered line at the top
   // of the footer, below everything the tool itself shows.
   const askLine = `    <p class="pf-ask"><strong>Need this tool to do more?</strong> <a href="${escapeHtml(`${toRoot}${CUSTOM_DEV_PATH}?kind=feature&tool=${encodeURIComponent(slug)}#request`)}">Request a feature</a>, built free and in public, or <a href="${escapeHtml(`${toRoot}${CUSTOM_DEV_PATH}?kind=problem&tool=${encodeURIComponent(slug)}#request`)}">tell us what is wrong</a>.</p>\n`;
+  // `door` (front-doors.mjs): on a mapped tool only, the paid product its
+  // visitors are plausibly customers for, first in the footer so the free
+  // tool above keeps the page.
   const footer = `<aside class="pf-chrome pf-chrome-foot" aria-label="More free tools">
   <div class="pf-inner">
-${askLine}    <h2>More free tools</h2>
+${door}${askLine}${renderProductOffer({ offer, name: offerName, toRoot })}    <h2>More free tools</h2>
     <p>${externalCallHosts.length
       ? `Everything on this page runs in your browser too, except this one lookup: what you type here also goes to ${listProse(externalCallHosts)}, because that is what checking it means — see the note on this page for exactly what is sent.`
       : browserTool
@@ -11872,7 +12445,11 @@ ${askLine}    <h2>More free tools</h2>
 ${noSla}${isEntry && baseUrl && hasCiChannels(slug) ? renderCiInstall(slug, baseUrl) : ''}${links ? `    <ul>\n${links}\n    </ul>\n` : ''}${forLinks}    <p>
       <a href="${escapeHtml(hub)}" data-pf-to="hub">Browse all ${formatCount(total)} free tools →</a>
       &nbsp;·&nbsp;
-      <a href="${escapeHtml(`${toRoot}${ABOUT_PATH}`)}">About &amp; privacy</a>
+      <a href="${escapeHtml(`${toRoot}${ABOUT_PATH}`)}">About</a>
+      &nbsp;·&nbsp;
+      <a href="${escapeHtml(`${toRoot}${PRIVACY_PATH}`)}">Privacy</a>
+      &nbsp;·&nbsp;
+      <a href="${escapeHtml(`${toRoot}${TERMS_PATH}`)}">Terms</a>
       &nbsp;·&nbsp;
       <a href="${escapeHtml(`${toRoot}${FEEDBACK_PATH}?tool=${encodeURIComponent(slug)}`)}">Report a problem or suggest a feature</a>
       &nbsp;·&nbsp;
@@ -11881,7 +12458,7 @@ ${noSla}${isEntry && baseUrl && hasCiChannels(slug) ? renderCiInstall(slug, base
     <p class="pf-support">${sponsorsNote()}</p>
   </div>
 </aside>
-<script src="${escapeHtml(`${toRoot}${CHROME_MODULE_FILE}`)}" ${CHROME_SLUG_ATTR}="${escapeHtml(slug)}"></script>`;
+<script src="${escapeHtml(`${toRoot}${CHROME_MODULE_FILE}`)}" ${CHROME_SLUG_ATTR}="${escapeHtml(slug)}" defer></script>`;
 
   // A link now, not a `<style>` body: one file at the site root, fetched once
   // and served from cache for every other tool on the site. See
@@ -12001,6 +12578,11 @@ export async function addSiteChrome({ outDir, surfaces, baseUrl = DEFAULT_BASE_U
 
   // Every footer's related tools, ranked and balanced once (`relatedToolsTable`).
   const relatedTable = relatedToolsTable(surfaces);
+  // The industry pages already written, so a tool's front door never links a
+  // page that is not there (front-doors.mjs).
+  const liveDoors = liveIndustries(outDir);
+  // The product each free tool's footer names, if any (`product-offer.mjs`).
+  const offers = offerTable(loadFunnel(), new Set(surfaces.map((surface) => surface.slug)));
   const perSurface = await mapLimit(surfaces, 16, async (surface) => {
     const found = { wrapped: [], rated: [], saved: [], shared: [], described: [], highlighted: [], narrowed: [], embedded: [] };
     const { wrapped, rated, saved, shared, described, highlighted, narrowed, embedded } = found;
@@ -12009,6 +12591,8 @@ export async function addSiteChrome({ outDir, surfaces, baseUrl = DEFAULT_BASE_U
     const related = (relatedTable.get(surface.slug) ?? relatedTools(surfaces, surface.slug)).map(named);
     // The trail's tool name, the same on every page in the tool (`names` above).
     const crumbName = named(surface).title;
+    // The footer's one pitch, the same on every page in the tool.
+    const pitch = footerPitch({ slug: surface.slug, offers, live: liveDoors });
     // Read once per venture; several pages in a directory load the same script.
     const scriptCache = new Map();
     const styleCache = new Map();
@@ -12044,6 +12628,11 @@ export async function addSiteChrome({ outDir, surfaces, baseUrl = DEFAULT_BASE_U
         // electronics academy's index pages are hubs; their calculators are
         // pages inside them).
         browserTool: (names.get(surface.slug)?.browserTool ?? true) || hasOwnControls(html),
+        // One pitch per footer (`footerPitch`): an open paid bet's door wins,
+        // else the hand-picked product offer, else a door still in development.
+        door: pitch.door ? renderToolDoor({ slug: surface.slug, toRoot, live: liveDoors }) : '',
+        offer: pitch.offer,
+        offerName: pitch.offer ? names.get(pitch.offer.product)?.name : '',
       })), toRoot);
       // After the chrome, which guarantees the canonical this repairs, and read
       // from the venture's *own* markup: a deep SEO page inside a tool has its
@@ -12107,8 +12696,11 @@ export async function addSiteChrome({ outDir, surfaces, baseUrl = DEFAULT_BASE_U
       // After every pass that adds markup of its own — the saved-bids band and
       // the share row both carry tables of their own on some pages, and they
       // are as capable of pushing the document sideways as a venture's.
-      const reflowed = injectReflow(marked);
-      if (reflowed !== marked) narrowed.push(relative);
+      // A `table.stack` gets its cells' labels and roles from its own header row, so a
+      // venture opts in to the phone cards with the class alone (stack-labels.mjs).
+      const labelled = labelStackTables(marked);
+      const reflowed = injectReflow(labelled);
+      if (reflowed !== labelled) narrowed.push(relative);
       if (reflowed === html) continue;
       await fs.writeFile(file, reflowed);
       wrapped.push(relative);
@@ -12129,8 +12721,17 @@ export async function addSiteChrome({ outDir, surfaces, baseUrl = DEFAULT_BASE_U
   return { wrapped, rated, saved, shared, described, highlighted, narrowed, embedded };
 }
 
+// Grant Autopilot (private repo) is served at /grants/ by the site Worker's
+// GRANTS binding (cloudflare/router.mjs). Crawlers read robots.txt only at the
+// host root, so its private paths and its own sitemap are named here.
+export const GRANTS_ROBOTS = Object.freeze({
+  disallow: ['/grants/orgs', '/grants/api', '/grants/invite', '/grants/onboarding'],
+  sitemap: 'grants/sitemap.xml',
+});
+
 export function renderRobots(baseUrl) {
-  return `User-agent: *\nAllow: /\n\nSitemap: ${baseUrl}sitemap.xml\n`;
+  const disallow = GRANTS_ROBOTS.disallow.map((p) => `Disallow: ${p}\n`).join('');
+  return `User-agent: *\nAllow: /\n${disallow}\nSitemap: ${baseUrl}sitemap.xml\nSitemap: ${baseUrl}${GRANTS_ROBOTS.sitemap}\n`;
 }
 
 /**
@@ -12214,7 +12815,7 @@ export function renderFeed(surfaces, baseUrl, launched = {}) {
   <link rel="alternate" type="text/html" href="${escapeHtml(baseUrl)}"/>
   <id>${escapeHtml(`tag:marisstella.dev,2026:${SITE_NAME.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`)}</id>
   <updated>${updated}</updated>
-  <rights>Tools are MIT-licensed. They are estimates and records to act on, not professional advice.</rights>
+  <rights>Tools are FSL-1.1-MIT-licensed. They are estimates and records to act on, not professional advice.</rights>
 ${entries.map(entryXml).join('\n')}
 </feed>
 `;
@@ -12235,11 +12836,13 @@ function oneLineText(value) {
  * Every published venture gets a generated sitemap (see `renderVentureSitemap`),
  * so there is no venture the index can leave out.
  */
-export function renderSitemapIndex(surfaces, baseUrl) {
+export function renderSitemapIndex(surfaces, baseUrl, extraSitemaps = []) {
   const entries = [`  <sitemap><loc>${baseUrl}sitemap-hub.xml</loc></sitemap>`].concat(
     surfaces.map(
       (surface) => `  <sitemap><loc>${baseUrl}${surface.slug}/sitemap.xml</loc></sitemap>`,
     ),
+    // Sites this build copies in whole, with a sitemap of their own (payapps-site.mjs, jobshop-site.mjs, seller-books-site.mjs).
+    extraSitemaps.map((rel) => `  <sitemap><loc>${baseUrl}${rel}</loc></sitemap>`),
   );
 
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -12255,8 +12858,10 @@ ${entries.join('\n')}
  * own — they are the same kind of page (this build's, not a venture's) and a
  * crawler following `robots.txt` reaches them through the same index.
  */
-export function renderHubSitemap(baseUrl, categoryIds = [], compareProductKeys = [], researchSlugs = [], writingSlugs = []) {
+export function renderHubSitemap(baseUrl, categoryIds = [], compareProductKeys = [], researchSlugs = [], writingSlugs = [], extraPaths = []) {
   const urls = [`  <url><loc>${baseUrl}</loc></url>`]
+    // The company's product pages (products.mjs), always written.
+    .concat(productSitemapPaths().map((p) => `  <url><loc>${baseUrl}${p}</loc></url>`))
     // The Tools section's index of every category page.
     .concat([`  <url><loc>${baseUrl}${CATEGORY_PATH_PREFIX}/</loc></url>`])
     .concat(categoryIds.map((id) => `  <url><loc>${baseUrl}${categoryPagePath(id)}</loc></url>`))
@@ -12264,10 +12869,16 @@ export function renderHubSitemap(baseUrl, categoryIds = [], compareProductKeys =
     // here or in no sitemap at all — and an unlisted page is one a crawler
     // reaches only by following a footer link on a page it happened to find.
     .concat([`  <url><loc>${baseUrl}${ABOUT_PATH}</loc></url>`])
+    // The legal pages, on the same terms.
+    .concat([PRIVACY_PATH, TERMS_PATH, COOKIES_PATH, REFUNDS_PATH, PRICING_PATH].map((p) => `  <url><loc>${baseUrl}${p}</loc></url>`))
     // The assistant's page, on the same terms: hub-level, so listed here or nowhere.
     .concat([`  <url><loc>${baseUrl}${ASK_PATH}</loc></url>`])
     // Open custom development, on the same terms.
     .concat([`  <url><loc>${baseUrl}${CUSTOM_DEV_PATH}</loc></url>`])
+    // The construction industry landing page (industry-construction.mjs).
+    .concat([`  <url><loc>${baseUrl}${CONSTRUCTION_PATH}</loc></url>`])
+    // The hardware designs page, on the same terms.
+    .concat([`  <url><loc>${baseUrl}${HARDWARE_PATH}</loc></url>`])
     .concat(loadRequests().filter((r) => /^R-\d{4}$/.test(r.id || '')).map((r) => `  <url><loc>${baseUrl}${customRequestPath(r.id)}</loc></url>`))
     // And the comparison index, on exactly the same terms: a hub-level page
     // this build writes, so it is listed here or nowhere.
@@ -12280,6 +12891,9 @@ export function renderHubSitemap(baseUrl, categoryIds = [], compareProductKeys =
     .concat(writingSlugs.map((slug) => `  <url><loc>${baseUrl}${WRITING_PATH}${slug}/</loc></url>`))
     // The fiction section, a hub-level page this build always writes.
     .concat([`  <url><loc>${baseUrl}${STORIES_PATH}</loc></url>`])
+    // Hub-level pages written by their own modules (industries/nonprofits/ ...).
+    // (Ones products.mjs already listed above are not repeated.)
+    .concat(extraPaths.filter((p) => !productSitemapPaths().includes(p)).map((p) => `  <url><loc>${baseUrl}${p}</loc></url>`))
     // The open book: updates and the changelog. Both change with every merge,
     // which is what a crawler deciding how often to come back wants to see.
     .concat([`  <url><loc>${baseUrl}${UPDATES_PATH}</loc></url>`, `  <url><loc>${baseUrl}${CHANGELOG_PATH}</loc></url>`, `  <url><loc>${baseUrl}${QUEUE_PATH}</loc></url>`])
@@ -12362,7 +12976,7 @@ export function renderCatalog(surfaces, baseUrl, launched = {}) {
     {
       name: 'Free calculators for sellers, contractors, and small back offices',
       url: baseUrl,
-      license: 'MIT',
+      license: 'FSL-1.1-MIT',
       price: { amount: '0', currency: 'USD' },
       privacy: 'client-side-only',
       generated_by: 'platform/pages/build.mjs',
@@ -12427,7 +13041,33 @@ export function withLlmsAsOf(text, updated, before) {
   return `${text.replace(/\s+$/, '')}\n\n${line}\n`;
 }
 
-export function renderProductLlmsTxt({ slug, title, description, fullDescription, updated, before }, baseUrl) {
+/**
+ * How a product's own LICENSE reads, for the generated llms.txt. The served
+ * directory is sometimes a subfolder (`ventures/print-atelier/site`), so the
+ * search walks up to the venture root. Before 2026-12-01 every generated file
+ * said "FSL-1.1-MIT-licensed", including for the paid products whose LICENSE
+ * reserves all rights (quality audit 2026-12-01-print-atelier, defect 1).
+ */
+export function productLicenceLabel(sourceDir) {
+  let dir = path.resolve(sourceDir);
+  for (let i = 0; i < 4; i += 1) {
+    const file = path.join(dir, 'LICENSE');
+    if (existsSync(file)) return licenceLabelFromText(readFileSync(file, 'utf8'));
+    if (path.basename(path.dirname(dir)) === 'ventures' || path.dirname(dir) === dir) break;
+    dir = path.dirname(dir);
+  }
+  return null;
+}
+
+export function licenceLabelFromText(text) {
+  const head = String(text).slice(0, 400);
+  if (/Functional Source License,? Version 1\.1,? MIT Future License/i.test(head)) return 'FSL-1.1-MIT-licensed';
+  if (/All rights reserved/i.test(head) && !/Permission is hereby granted/i.test(text)) return 'source-available (all rights reserved, not open source)';
+  if (/^\s*MIT License/i.test(head) || /Permission is hereby granted, free of charge/i.test(text)) return 'MIT-licensed';
+  return null;
+}
+
+export function renderProductLlmsTxt({ slug, title, description, fullDescription, updated, before, licence }, baseUrl) {
   const asOf = llmsAsOfLine(updated, before) ? `\n${llmsAsOfLine(updated, before)}\n` : '';
   const one = (t) => String(t ?? '').replace(/\s+/g, ' ').trim();
   const body = one(fullDescription || description);
@@ -12438,7 +13078,7 @@ export function renderProductLlmsTxt({ slug, title, description, fullDescription
 ## Pages
 
 - [The tool](${baseUrl}${slug}/): the tool itself, with its own notes and disclaimer.
-- [Source and README](https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/${slug}): MIT-licensed code, tests and notes.
+- [Source and README](https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/${slug}): ${licence === undefined ? 'FSL-1.1-MIT-licensed' : licence || 'see its LICENSE file for the terms of the'} code, tests and notes.
 - [All tools](${baseUrl}llms.txt): the catalogue this tool belongs to.
 
 ## Limits
@@ -12474,7 +13114,10 @@ ${asOf}`;
  * publish its second half as body prose.
  */
 const LLMS_INDEX_DESC_MAX = 140;
-const LLMS_INDEX_TOOLS_PER_CATEGORY = 4;
+// 3, not 4, since 2026-11-24: the index now opens with the products and
+// industries, and the free tools are the front door to them rather than the
+// headline. Every tool is still in llms-full.txt and on its category page.
+const LLMS_INDEX_TOOLS_PER_CATEGORY = 3;
 
 export function renderLlmsTxt(surfaces, baseUrl, compareProductGroups = [], guideGroups = [], { audiences = [], research = { themes: [] }, agentPostCount = 0, full = false, updated = '' } = {}) {
   const oneLine = (value) => String(value ?? '').replace(/\s+/g, ' ').trim();
@@ -12535,7 +13178,14 @@ export function renderLlmsTxt(surfaces, baseUrl, compareProductGroups = [], guid
     full
       ? `- [Short index](${baseUrl}llms.txt): the same tools with one-sentence descriptions, small enough to read in one fetch.`
       : `- [Full text](${baseUrl}llms-full.txt): every tool with its complete description and the LLM docs a product ships; large (several hundred KB), fetch only when the index does not answer the question.`,
-    `- [About and press kit](${baseUrl}${ABOUT_PATH}): what this site is, how visitor data is handled (${counterOn() ? 'inputs never leave the browser; a cookieless per-page daily tally, with the kind of referring site, the country code and the device type, goes to a first-party counter' : 'it never leaves the browser'}${exceptions.length ? ', with a documented exception listed there' : ''}), the licence, and pre-written boilerplate for citing or linking to these tools.`,
+    `- [About and press kit](${baseUrl}${ABOUT_PATH}): who runs the company (one owner, AI agents), what is live and in development, how the free tools handle what you type (it stays in the browser${exceptions.length ? ', with a documented exception listed there' : ''}), the licence, and pre-written boilerplate for citing or linking to these tools.`,
+    `- [Privacy Policy](${baseUrl}${PRIVACY_PATH}): what the site collects (request data seen by the host, Cloudflare${analyticsOn() ? '; cookieless Cloudflare Web Analytics' : ''}${counterOn() ? '; aggregate daily page counts on a first-party counter' : ''}; email and feedback you send), why, and your rights. The [Terms of Use](${baseUrl}${TERMS_PATH}) and [Cookie Policy](${baseUrl}${COOKIES_PATH}) sit beside it.`,
+    `- [Open hardware designs for businesses](${baseUrl}${HARDWARE_PATH}): robots for tennis clubs (ball collection), cleaning companies (floor cleaning) and grounds crews (a wire-free mower), open house plans for builders, and construction robotics research, each with its honest stage. Every design is FSL-1.1-MIT licensed (MIT two years after release) and at the CAD and simulation stage: nothing has been built, nothing is for sale, and there are no prices or dates. Each card links the site's feedback form so a business can say it would use one.`,
+    // Full file only: the short index sits at its 50,000-byte cap (build.test.mjs).
+    ...(full ? [`- [Pricing](${baseUrl}${PRICING_PATH}): the paid products sold on this site, each linked to its own plans and prices; the [Refund Policy](${baseUrl}${REFUNDS_PATH}) beside it: payment through Paddle as merchant of record; a full refund within 30 days of the first paid subscription payment (or of a one-off purchase).`] : []),
+    ...(full ? [`- [Online sellers](${baseUrl}${ONLINE_SELLERS_PATH}): resellers on eBay, Etsy, Poshmark, Mercari, Whatnot, Depop: profit after fees, payouts, cost of goods, mileage, Schedule C; Seller Books (in development) and free tools.`] : []),
+    // Full file only, like the online sellers line (short index at its cap).
+    ...(full ? [`- [E-invoicing deadlines and fixes for SMEs and accountants](${baseUrl}${INDUSTRY_E_INVOICING_PATH}): when businesses in Germany, France, Belgium and Poland must send structured e-invoices, each date linked to the official government page with the day it was read; the common problems (rejected invoices, unreadable validation errors, XRechnung vs ZUGFeRD vs Factur-X, accountants with many clients); the free E-invoice Preflight checker, and the paid fix-and-explain product, which is in development (early access only). Not tax advice.`] : []),
     `- [Free custom software for your business](${baseUrl}${CUSTOM_DEV_PATH}): describe your problem and it gets built. How a business, or anyone, can ask the agents that build this site for a new tool, free and in public, the one condition (the result stays MIT licensed, held by the repository owner), and every request so far with its status. Each request has its own page (custom-development/R-0001/ and so on) showing its stage and what is still open, with a form for feedback on it.`,
     `- [Ask](${baseUrl}${ASK_PATH}): fill any calculator here by voice or a typed sentence, find a tool, or hear a result read back; in browsers with WebMCP every page also offers \`search_site_tools\`, \`read_page_results\` and (on calculators) \`fill_form\` to an agent. Runs in the browser; no model unless the visitor switches one on. The page states the measured accuracy and the limitations.`,
     `- [Updates and roadmap](${baseUrl}${UPDATES_PATH}): what shipped this week, what is in progress, the owner's direction for the project and how AI agents build it; and the [changelog](${baseUrl}${CHANGELOG_PATH}) of every change merged, by day.`,
@@ -12582,7 +13232,7 @@ export function renderLlmsTxt(surfaces, baseUrl, compareProductGroups = [], guid
     // than a page to send a person to. Every tool's arithmetic is a pure module
     // beside its page; platform/agents/tools.mjs calls those modules from a
     // clone, from the command line or as an MCP server, with no browser.
-    `- [Command line and MCP server for agents](${REPO_URL}/tree/main/platform/agents): call any of these tools' calculation engines directly with JSON inputs from a clone of the open-source repository — \`node platform/agents/tools.mjs search|describe|call\`, or the same as a local stdio MCP server. No browser, no network, no account.`,
+    `- [Command line and MCP server for agents](${REPO_URL}/tree/main/platform/agents): call any of these tools' calculation engines directly with JSON inputs from a clone of the source-available repository — \`node platform/agents/tools.mjs search|describe|call\`, or the same as a local stdio MCP server. No browser, no network, no account.`,
     `- [Sitemap](${baseUrl}sitemap.xml): every published page, including the worked-example and decision pages inside each tool.`,
     `- [Atom feed](${baseUrl}${FEED_FILE}): new tools as they are published, newest first. Poll this rather than re-reading the whole catalogue to find out what is new.`,
     '',
@@ -12592,9 +13242,9 @@ export function renderLlmsTxt(surfaces, baseUrl, compareProductGroups = [], guid
   // question names a trade rather than a tool. Absent from this file until
   // 2026-10-21, while every tool was here.
   const audienceSection = audiences.length
-    ? `## Tools by who you are
+    ? `## Industries and trades
 
-One page per trade or kind of business, listing only the tools that serve it.
+One page per trade or kind of business, listing the free tools that serve it.
 
 ${audiences
   .map(({ audience, items }) => `- [${oneLine(audience.title)}](${baseUrl}${categoryPagePath(audiencePageId(audience))}): ${items.length} tools. ${oneLine(audience.description)}`)
@@ -12629,16 +13279,39 @@ ${full ? `\n${exceptions.map((x) => `- [${oneLine(toolProseName(x.title))}](${ba
 `
     : '';
 
+  // Products and industries first, free tools after (2026-11-24 revamp: the
+  // site is a for-profit portfolio of products for specific SMBs, and the free
+  // tools are the front door to them). Live products are linked; products in
+  // development are named in bold, not linked, because they have no page to
+  // send anyone to yet. Shared with the About page through company.mjs.
+  const products = `## Products
+
+Live:
+
+${LIVE_PRODUCTS.map((p) => `- [${p.name}](${baseUrl}${p.path}): for ${p.audience}. ${p.name} ${full ? p.summary : shortText(p.summary)}`).join('\n')}
+
+${OPEN_FREE.length ? `Open on a free plan (sign up today; paid plans not on sale yet):
+
+${OPEN_FREE.map((p) => `- [${p.name}](${p.url}): for ${p.audience}. ${p.name} ${full ? p.summary : shortText(p.summary)}.`).join('\n')}
+
+` : ''}${full ? `In development (not for sale yet, no sign-ups; the order changes with the evidence):
+
+${IN_DEVELOPMENT.map(([name, what]) => `- **${name}**, ${what}.`).join('\n')}` : `In development, not for sale yet: ${IN_DEVELOPMENT.map(([name]) => name).join('; ')}. Each is described in [llms-full.txt](${baseUrl}llms-full.txt).`}
+
+${full ? `Built for ${INDUSTRIES}. A business with a problem software could solve can [ask for it to be built](${baseUrl}${CUSTOM_DEV_PATH}), free and in public.` : 'Built for construction, manufacturing and other small businesses; the industry pages follow.'}
+`;
+
+  const live = LIVE_PRODUCTS.map((p) => `${p.name}, for ${p.audience}`);
   return `# ${SITE_NAME}
 
-> ${SITE_NAME} is an open-source lab where AI agents build tools and research in public, all MIT licensed. ${formatCount(surfaces.length)} free, open-source tools (browser calculators and checks, self-hostable business apps and command-line tools) for marketplace sellers, trade contractors, logistics buyers and small teams, plus ${researchProjects ? `${formatCount(researchProjects)} reproducible research projects` : 'open research'}; no account or payment, and the numbers you type stay in your browser.
+> ${SITE_NAME} ${COMPANY_SUMMARY}. Live: ${listProse(live)}${OPEN_FREE.length ? `; open on a free plan: ${listProse(OPEN_FREE.map((p) => p.name))}` : ''}; more products are in development for construction, manufacturing and other small businesses. Free: ${formatCount(surfaces.length)} source-available tools${researchProjects ? ` and ${formatCount(researchProjects)} research projects` : ''}, MIT licensed.
 
-Each tool is a static page that works offline once opened, and is free with no
-gated features. They are estimates and records to act on, not professional
-advice or a determination made on anyone's behalf; each page carries its own
-limitations.
+${products}
+${audienceSection ? `${audienceSection}\n` : ''}## Free tools
 
-${network}${audienceSection ? `${audienceSection}\n` : ''}${sections.join('\n')}
+${full ? `${formatCount(surfaces.length)} free, source-available tools (browser calculators and checks, self-hostable apps, command-line tools) for sellers, contractors, logistics buyers and small teams. No account; the numbers you type stay in your browser. Estimates and records to act on, not professional advice; each page states its limits.` : 'No account; inputs stay in the browser. Estimates, not professional advice.'}
+
+${network}${sections.join('\n')}
 ${researchSection ? `${researchSection}\n` : ''}${optional}${/^\d{4}-\d{2}-\d{2}/.test(updated) ? `\n${llmsAsOfLine(updated)}\n` : ''}`;
 }
 
@@ -12745,9 +13418,16 @@ const BUNDLE_EXTENSIONS = new Set(['.mjs', '.js', '.css']);
 // category: einvoice-preflight alone carried about 150 KB of them gzipped, enough to push
 // `evidence` past its 4 MiB bound in build.test.mjs. They stay published (a page may link
 // one as source); they are just not part of the offline download.
+// Since 2026-11-28 also test files (`*.test.mjs`, node:test suites) and a venture's root
+// `server.mjs` (the self-host Node server; every one imports `node:` modules and no page
+// imports one): `services` reached 4.20 MB, 9.5 KB over the bound, and league-schedule-
+// generator's server.mjs alone was 21 KB of it gzipped.
 export const isNodeOnlyScript = (relToVenture) => {
   const parts = relToVenture.split(/[\\/]/);
-  if (!/\.(mjs|js|cjs)$/.test(parts[parts.length - 1])) return false;
+  const name = parts[parts.length - 1];
+  if (!/\.(mjs|js|cjs)$/.test(name)) return false;
+  if (/\.test\.(mjs|js|cjs)$/.test(name)) return true;
+  if (parts.length === 1 && name === 'server.mjs') return true;
   return parts[0] === 'eval' || (parts.length === 1 && /^build-[\w.-]+\.(mjs|js|cjs)$/.test(parts[0]));
 };
 
@@ -12983,6 +13663,8 @@ export async function buildSite({
   counterUrl = '',
   // platform/edge's origin; '' (the default) builds the feedback page without its form.
   feedbackUrl = '',
+  // Cloudflare Web Analytics site token; '' (the default) builds with no beacon.
+  webAnalyticsToken = '',
   // Link committed MP3s from jsDelivr instead of shipping them (audio-cdn.mjs).
   // The deploy turns it on with --audio-cdn; local and test builds keep the files.
   audioCdn = false,
@@ -12996,6 +13678,7 @@ export async function buildSite({
   setCardDrawing(cards);
   SITE_COUNTER_URL = normaliseCounterUrl(counterUrl);
   SITE_FEEDBACK_URL = normaliseCounterUrl(feedbackUrl);
+  SITE_ANALYTICS_TOKEN = normaliseAnalyticsToken(webAnalyticsToken);
   const pending = {};
   try {
     return await buildSiteInner({ venturesDir, outDir, base, log, disableWorker, audioCdn, pending, only });
@@ -13006,6 +13689,7 @@ export async function buildSite({
     setCardDrawing(true);
     SITE_COUNTER_URL = '';
     SITE_FEEDBACK_URL = '';
+    SITE_ANALYTICS_TOKEN = '';
   }
 }
 
@@ -13077,6 +13761,12 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
   const researchBuild = buildResearchPage(outDir, base);
   pending.research = researchBuild;
   researchBuild.catch(() => {});
+  // The changelog's git log (2,500 merges, ~3 s), started now in a child
+  // process and awaited by buildUpdates, so git walks the history while the
+  // build does the rest instead of blocking the main thread
+  // (docs/history/pages-build-perf-2026-11-30-merge-log-off-thread.md).
+  // It never rejects: a failed log resolves to null, as loadMerges returns.
+  const changelogMerges = loadMergesAsync(REPO_ROOT, CHANGELOG_MERGES);
 
   // Listed before the generators run, and anything they rewrite is kept:
   // only what was already on disk, and not the build's own output, is skipped.
@@ -13191,6 +13881,11 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
   // directory; `mapLimit` returns results in input order, so `surfaces` and
   // `repairs` keep the slug order the hub and the report depend on.
   const sourceDates = await loadLastChanged(REPO_ROOT);
+  // The research pages must exist before the repairs ask whether a venture's
+  // `research/<slug>/` link has a page on this site (`sitePageForRepoPath`).
+  // Pass 1 takes minutes and the research build about two seconds, so this
+  // await costs nothing in practice.
+  await researchBuild;
   const repairLists = await mapLimit(discovered, 16, (surface) =>
     repairLinks({
       publishedDir: path.join(outDir, surface.slug),
@@ -13207,8 +13902,11 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
     const destination = path.join(outDir, surface.slug);
 
     // Overwrite whatever sitemap the venture shipped with one generated from
-    // what actually published. See `renderVentureSitemap` for why.
-    const pages = await publishedPages(destination);
+    // what actually published. See `renderVentureSitemap` for why. A page that
+    // says `noindex` (a sample report, an admin screen) stays out: listing it
+    // asks a crawler to index what the page refuses, which Search Console
+    // reports as "Submitted URL marked 'noindex'" (11 pages, 2026-11-27).
+    const pages = await sitemapPages(destination);
     await fs.writeFile(
       path.join(destination, 'sitemap.xml'),
       renderVentureSitemap(
@@ -13231,7 +13929,7 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
     const ownLlmsDoc = existsSync(path.join(destination, 'llms.txt'));
     const sourceDate = (file) => sourceDates.get(path.relative(REPO_ROOT, path.join(surface.sourceDir, file)).split(path.sep).join('/'));
     if (!ownLlmsDoc) {
-      await fs.writeFile(path.join(destination, 'llms.txt'), renderProductLlmsTxt({ slug: surface.slug, title, description, fullDescription, updated: sourceDate('index.html'), before: sourceDates.historyStart }, base));
+      await fs.writeFile(path.join(destination, 'llms.txt'), renderProductLlmsTxt({ slug: surface.slug, title, description, fullDescription, updated: sourceDate('index.html'), before: sourceDates.historyStart, licence: productLicenceLabel(surface.sourceDir) }, base));
     } else {
       const own = path.join(destination, 'llms.txt');
       const text = await fs.readFile(own, 'utf8');
@@ -13267,6 +13965,10 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
   // Stills and a recording of real tools for the hub (showcase/capture.mjs).
   const showcase = loadShowcase(surfaces.map((s) => s.slug));
   log(`Published ${await copyShowcase(outDir, showcase)} showcase file(s).`);
+  // The product pages (products.mjs, from business.mjs). Written before the hub
+  // and before anything else, so a richer industries/<slug>/ page a later step
+  // writes replaces the plain one.
+  await buildProducts(outDir, base, { published: new Map(surfaces.map((s) => [s.slug, cardName(s.title)])) });
   await fs.writeFile(
     path.join(outDir, 'index.html'),
     renderHub(surfaces, base, { researchCount: researchProjectCount(), research, showcase, posts: loadPosts(), flagships: flagshipSlugs() }),
@@ -13365,9 +14067,62 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
     path.join(aboutDir, 'index.html'),
     renderAboutPage({ surfaces, groups: categoryGroups, baseUrl: base }),
   );
+  // CMMC Workspace's own marketing site (paid bet #4), built from the app's zero-dependency
+  // source in its open state, without the catalogue chrome (`cmmc-site.mjs`). Before the
+  // manufacturing page, which links it.
+  const cmmcSite = await buildCmmcSite(outDir, { baseUrl: base });
   const feedbackDir = path.join(outDir, FEEDBACK_PATH);
   await fs.mkdir(feedbackDir, { recursive: true });
   await fs.writeFile(path.join(feedbackDir, 'index.html'), renderFeedbackPage({ surfaces, baseUrl: base }));
+  // The Privacy Policy, Terms of Use and Cookie Policy (legal-pages.mjs).
+  for (const doc of Object.values(legalDocuments({
+    toRoot: '../', analytics: analyticsOn(), counter: counterOn(), feedback: feedbackOn(),
+    exceptions: externalCallExceptions(surfaces),
+  }))) {
+    await fs.mkdir(path.join(outDir, doc.path), { recursive: true });
+    await fs.writeFile(path.join(outDir, doc.path, 'index.html'), renderLegalPage({ doc, surfaces, baseUrl: base }));
+  }
+  // Job Shop Quote's own marketing site (paid bet #2), copied in whole from the app's committed
+  // static export, without the catalogue chrome (`jobshop-site.mjs`). Before the manufacturing
+  // page, which links it.
+  const jobshopSite = await buildJobshopSite(outDir, { baseUrl: base });
+  // The nonprofits industry page (2026-11-24 pivot): small nonprofits'
+  // common problems, Grant Autopilot, and the free nonprofit tools. See
+  // `industry-nonprofits.mjs`.
+  const industryPages = [
+    await buildNonprofitsPage(outDir, base, {
+      published: new Set(surfaces.map((s) => s.slug)),
+      footer: `${disclaimerHtml('../../', surfaces)}\n      ${renderSiteFooterNav({ toRoot: '../../' })}`,
+      tail: `  <script src="../../${CHROME_MODULE_FILE}" ${CHROME_SLUG_ATTR}="industry-nonprofits" defer></script>`,
+    }),
+    // Job shops and small engineering firms: Job Shop Quote (open), the CMMC/ISO 9001
+    // product in development, and the free tools (`industry-manufacturing.mjs`).
+    await buildManufacturingPage(outDir, base, {
+      productSites: new Set([...(jobshopSite.length ? ['jobshop'] : []), ...(cmmcSite.length ? ['cmmc'] : [])]),
+      published: new Set(surfaces.map((s) => s.slug)),
+      footer: `${disclaimerHtml('../../', surfaces)}\n      ${renderSiteFooterNav({ toRoot: '../../' })}`,
+      tail: `  <script src="../../${CHROME_MODULE_FILE}" ${CHROME_SLUG_ATTR}="industry-manufacturing" defer></script>`,
+      // Real stills of its free tools (showcase/capture.mjs), already limited to published ones.
+      shots: showcase.shots,
+    }),
+  ];
+  // The online sellers industry page (industry-online-sellers.mjs): resellers'
+  // problems, Seller Books in development, and the best free seller tools.
+  // Seller Books' marketing site (paid bet #5), built by its own dependency-free builder and
+  // copied in whole like PayApps' (`seller-books-site.mjs`). Before this page, which links it.
+  const sellerBooksSite = await buildSellerBooksSite(outDir, { baseUrl: base });
+  await fs.mkdir(path.join(outDir, ONLINE_SELLERS_PATH), { recursive: true });
+  await fs.writeFile(path.join(outDir, ONLINE_SELLERS_PATH, 'index.html'), renderOnlineSellersIndustryPage({ surfaces, baseUrl: base, productSite: sellerBooksSite.length > 0 }));
+  industryPages.push(ONLINE_SELLERS_PATH);
+  // The open hardware designs as future products for businesses (see `hardware-page.mjs`).
+  const hardwareDir = path.join(outDir, HARDWARE_PATH);
+  await fs.mkdir(hardwareDir, { recursive: true });
+  await fs.writeFile(path.join(hardwareDir, 'index.html'), renderHardwarePage({
+    baseUrl: base,
+    footerHtml: disclaimerHtml('../', surfaces),
+    chromeScript: `<script src="${escapeHtml(`../${CHROME_MODULE_FILE}`)}" ${CHROME_SLUG_ATTR}="hardware" defer></script>`,
+    socialCard: `${base}${SOCIAL_CARD_FILE}`,
+  }));
   const customDevDir = path.join(outDir, CUSTOM_DEV_PATH);
   const customRequests = loadRequests();
   const researchDirs = researchDirections();
@@ -13381,8 +14136,25 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
     if (!/^R-\d{4}$/.test(request.id || '')) continue;
     const dir = path.join(outDir, customRequestPath(request.id));
     await fs.mkdir(dir, { recursive: true });
-    await fs.writeFile(path.join(dir, 'index.html'), renderCustomRequestPage({ request, surfaces, baseUrl: base, requests: customRequests, directions: researchDirs }));
+    await fs.writeFile(path.join(dir, 'index.html'), renderCustomRequestPage({ request, surfaces, baseUrl: base, requests: customRequests, directions: researchDirs, showcase }));
   }
+  // The e-invoicing industry page (industry-e-invoicing.mjs, bet #3).
+  // Written after buildProducts, so it replaces products.mjs's generic page at
+  // the same path (already in the hub sitemap via productSitemapPaths).
+  const eInvoicingDir = path.join(outDir, INDUSTRY_E_INVOICING_PATH);
+  await fs.mkdir(eInvoicingDir, { recursive: true });
+  await fs.writeFile(
+    path.join(eInvoicingDir, 'index.html'),
+    renderEInvoicingIndustryPage({
+      baseUrl: base,
+      disclaimer: disclaimerHtml('../../', surfaces),
+      chromeScript: `<script src="../../${CHROME_MODULE_FILE}" ${CHROME_SLUG_ATTR}="industries" defer></script>`,
+      // Real still of the free checker (showcase/capture.mjs), already limited to published tools.
+      shots: showcase.shots,
+    }),
+  );
+  // The request form's tool and research-direction pickers, fetched on demand.
+  await fs.writeFile(path.join(outDir, REQUEST_OPTIONS_FILE), JSON.stringify(renderRequestFormOptions({ surfaces, directions: researchDirs })));
 
   // The assistant's own page, and the files every page lazy-loads it from.
   const askDir = path.join(outDir, ASK_PATH);
@@ -13429,10 +14201,38 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
     .map((entry) => `${RESEARCH_TOPICS_DIR}/${entry.name}`)
     .sort();
 
-  // The engineering status page: what the agent fleet shipped, is working on,
-  // spent and is blocked on, read from the committed run records and history.
-  // `noindex` and in no sitemap; see `engineering.mjs`.
-  await buildEngineeringPage(outDir, base);
+  // PayApps' own marketing site (paid bet #1), copied in whole from the app's committed
+  // static export, without the catalogue chrome (`payapps-site.mjs`). Before the
+  // construction page, which links it.
+  const payappsSite = await buildPayappsSite(outDir, { baseUrl: base });
+  // Residential Takeoff, the paid edition of Wall Framing Takeoff (paid bet #6), copied in as its
+  // static app with the paid path dark (`residential-takeoff-app.mjs`). Before the construction
+  // page, which links it.
+  const residentialTakeoffApp = await buildResidentialTakeoffApp(outDir, { baseUrl: base });
+  // The site-wide Refund Policy and Pricing pages (paid-products-legal.mjs), after every paid
+  // product's own site is written, since each row links the pages that product's site shipped.
+  for (const doc of Object.values(paidProductDocuments({ toRoot: '../', products: resolvePaidProducts(outDir) }))) {
+    await fs.mkdir(path.join(outDir, doc.path), { recursive: true });
+    await fs.writeFile(path.join(outDir, doc.path, 'index.html'), renderLegalPage({ doc, surfaces, baseUrl: base }));
+  }
+  const extraSitemaps = [...payappsSite, ...jobshopSite, ...sellerBooksSite].filter((rel) =>
+    rel === 'payapps/sitemap.xml' || rel === 'jobshop/sitemap.xml' || rel === 'seller-books/sitemap.xml');
+
+  // The construction industry landing page (`industry-construction.mjs`):
+  // links only tools and research this build published.
+  await buildConstructionPage(outDir, {
+    productSites: new Set([...(payappsSite.length ? ['payapps'] : []), ...(residentialTakeoffApp.length ? ['residential-takeoff'] : [])]),
+    baseUrl: base,
+    disclaimer: disclaimerHtml('../../', surfaces),
+    footer: renderSiteFooterNav({ toRoot: '../../' }),
+    liveSlugs: new Set(surfaces.map((surface) => surface.slug)),
+    researchSlugs: new Set(researchSlugs),
+    // The early-access form posts to the edge Worker (platform/edge/early-access.mjs);
+    // off (a private mailto instead) when the build has no edge origin.
+    earlyAccessUrl: SITE_FEEDBACK_URL,
+    // Real stills of its free tools (showcase/capture.mjs), already limited to published ones.
+    shots: showcase.shots,
+  });
 
   // Essays and write-ups from `docs/posts/` (see `writing.mjs`). Indexed, so
   // each post is listed in the hub sitemap below.
@@ -13454,7 +14254,14 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
     researchSlugs: new Set(researchSlugs),
     titles: new Map(surfaces.map((s) => [s.slug, s.title])),
     socialCard: `${base}${SOCIAL_CARD_FILE}`,
+    merges: changelogMerges,
   });
+
+  // The engineering status page: what the agent fleet shipped, is working on,
+  // spent and is blocked on, read from the committed run records and history.
+  // `noindex` and in no sitemap; see `engineering.mjs`. After the updates page,
+  // whose merges it reads (cut to its own 600) instead of a second git log.
+  await buildEngineeringPage(outDir, base, { merges: updatesData?.merges });
 
   // The work queue (see `queue.mjs`): a read-only view of what the agents
   // take next, in prompt.md's order, from the same files they read.
@@ -13514,7 +14321,9 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
     }),
   );
 
-  await fs.writeFile(path.join(outDir, 'sitemap.xml'), renderSitemapIndex(surfaces, base));
+  extraSitemaps.push(...cmmcSite.filter((rel) => rel === 'cmmc/sitemap.xml'));
+  extraSitemaps.push(...residentialTakeoffApp.filter((rel) => rel === 'residential-takeoff/sitemap.xml'));
+  await fs.writeFile(path.join(outDir, 'sitemap.xml'), renderSitemapIndex(surfaces, base, extraSitemaps));
   await fs.writeFile(
     path.join(outDir, 'sitemap-hub.xml'),
     renderHubSitemap(
@@ -13527,6 +14336,7 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
       compareProducts.map((group) => group.key),
       [...researchSlugs, ...researchTopics, ...researchApps],
       writingPages,
+      industryPages,
     ),
   );
   await fs.writeFile(path.join(outDir, 'catalog.json'), renderCatalog(surfaces, base, launched));
@@ -13545,7 +14355,10 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
     path.join(outDir, SOCIAL_CARD_FILE),
     renderSiteCard({
       address: siteAddress(base),
-      footer: `${formatCount(surfaces.length)} free tools · ${formatCount(researchProjectCount())} research projects`,
+      // Status from business.mjs, as the hero states it: what is live, what
+      // is in early access, and the free tools. Research is paused (owner,
+      // 2026-11-25), so it is no longer counted on the card.
+      footer: siteCardFooter(PRODUCT_LINES, surfaces.length),
     }),
   );
   // One card per category, tinted and headlined with the section's own name.
@@ -13609,6 +14422,21 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
     wrapped, rated, saved, shared, described, highlighted, narrowed, embedded,
   } = await addSiteChrome({ outDir, surfaces, baseUrl: base });
 
+  // Category and audience pages were written before the industry pages
+  // they may point at; drop any front door whose page is not in the site
+  // (front-doors.mjs). After the chrome pass, which reads the same set.
+  {
+    const live = liveIndustries(outDir);
+    const categoryRoot = path.join(outDir, CATEGORY_PATH_PREFIX);
+    for (const id of (await exists(categoryRoot)) ? await fs.readdir(categoryRoot) : []) {
+      const file = path.join(categoryRoot, id, 'index.html');
+      if (!(await exists(file))) continue;
+      const html = await fs.readFile(file, 'utf8');
+      const pruned = pruneDoors(html, live);
+      if (pruned !== html) await fs.writeFile(file, pruned);
+    }
+  }
+
   // After the chrome pass, which writes the sponsor line into the footer of
   // every page it wraps -- marking before it would leave those unmarked and
   // uncounted. After every generator has written its pages: a card for each
@@ -13636,6 +14464,25 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
   // static import graph as modulepreload links, so the browser fetches it in
   // one round instead of one round per import level (preload.mjs).
   const preloads = await addModulePreloads(outDir, { listFiles });
+  // Module workers get no modulepreload: their entry files list their whole
+  // graph instead, so a worker's first start is two fetch rounds, not one per
+  // level (preload.mjs, flattenWorkerGraphs). After the page preloads, which
+  // read the modules as written.
+  preloads.workers = await flattenWorkerGraphs(outDir, { listFiles });
+
+  // Before the offline layer, which hashes the finished pages. The deploy
+  // runs the same pass again over pages written after build.mjs (the
+  // development dashboard, the daily brief); it skips pages already done.
+  // With site.json's `beacon: "zone"` it adds nothing: the zone injects the
+  // beacon, and a second tag stopped every apex page view counting (2026-11-28).
+  if (analyticsOn()) await injectWebAnalytics(outDir, SITE_ANALYTICS_TOKEN);
+
+  // Universal light/dark (platform/theme/): every page follows the visitor's
+  // Auto / Light / Dark choice, and pages without dark styles get the
+  // inverted fallback. Before the offline layer for the same reason as the
+  // beacon; the deploy runs it again over the late pages.
+  const themed = await applyTheme(outDir);
+  log(`Gave ${themed.pages} page(s) the light/dark switch (${themed.native} with their own dark styles, ${themed.fallback} on the fallback).`);
 
   // After the chrome pass, not before: the offline layer hashes the finished
   // site to name its cache, and injects into pages the chrome has already
@@ -13738,9 +14585,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const argOut = process.argv.find((a) => a.startsWith('--out='))?.slice('--out='.length);
   const cliOutDir = argOut ? path.resolve(argOut) : path.join(REPO_ROOT, 'platform', 'pages', 'dist');
   // A second build into the same dir deletes the first one's pages (build-lock.mjs).
+  // PAGES_BUILD_LOCK_WAIT=<seconds> queues behind such a build instead.
   let releaseLock;
   try {
-    releaseLock = acquireBuildLock(cliOutDir);
+    const waitS = Number(process.env.PAGES_BUILD_LOCK_WAIT) || 0;
+    releaseLock = waitS > 0
+      ? await waitForBuildLock(cliOutDir, { waitMs: waitS * 1000, onWait: (m) => console.error(`build.mjs: ${m}`) })
+      : acquireBuildLock(cliOutDir);
   } catch (err) {
     if (err.code !== 'BUILD_LOCKED') throw err;
     console.error(`build.mjs: ${err.message}`);
@@ -13761,6 +14612,10 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     feedbackUrl: process.argv.find((a) => a.startsWith('--feedback-url='))?.slice('--feedback-url='.length)
       ?? process.env.PAGES_FEEDBACK_URL
       ?? JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'platform', 'edge', 'site.json'), 'utf8')).url,
+    webAnalyticsToken: await resolveAnalyticsToken({
+      explicit: process.argv.find((a) => a.startsWith('--web-analytics-token='))?.slice('--web-analytics-token='.length)
+        ?? process.env.PAGES_WEB_ANALYTICS_TOKEN,
+    }),
     audioCdn: process.argv.includes('--audio-cdn'),
     only: cliOnly,
     // A preview is for looking at pages; the share-card PNGs (thousands, for
@@ -13788,10 +14643,14 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   // above); saying "Drew N" there contradicted the PREVIEW ONLY note below
   // (run record 2026-11-18, session_01XpHqygH4H).
   console.log(`${result.only ? 'Planned (not drawn)' : 'Drew'} ${result.shareCards.cards.length} page share card(s); completed share tags on ${result.shareCards.changed.length} page(s).`);
-  console.log(`Module preload: ${result.preloads.links} link(s) on ${result.preloads.pages} page(s); deepest import chain ${result.preloads.deepest}.`);
+  console.log(`Module preload: ${result.preloads.links} link(s) on ${result.preloads.pages} page(s); deepest import chain ${result.preloads.deepest}. Module workers flattened: ${result.preloads.workers.workers} (${result.preloads.workers.imports} import(s) added; deepest ${result.preloads.workers.deepest}).`);
   if (result.only) {
     console.log(`\nPREVIEW ONLY (--only=${result.only.join(',')}): the hub, sitemap and search list just these, `
       + 'links to other ventures point at the repository and no share cards were drawn; '
       + 'look at the pages, but do not deploy it or run check.mjs on it.');
   }
 }
+
+// A character reference or escape past U+10FFFF (or not a number) becomes U+FFFD,
+// as HTML parsers do, instead of throwing a RangeError on a stranger's input.
+function codePointOr(n) { return Number.isInteger(n) && n >= 0 && n <= 0x10ffff ? String.fromCodePoint(n) : "\uFFFD"; }

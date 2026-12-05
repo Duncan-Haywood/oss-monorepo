@@ -47,7 +47,8 @@ that shares a word of your item, or names no item at all (a bare "x: claim"),
 still blocks. A word in three or more recent titles on the slug (open or
 closed; "reader" on photo-editing) is the flagship's vocabulary: sharing only
 that one word is SHARE, while two shared words still block. Without --item
-the check is slug-only, as before. The words
+the check reads the item from your own PR's title ("photo-editing: windows
+check"); a title naming only the slug ("x: claim") keeps it slug-only. The words
 are matched literally, so read the SHARE titles: a judgment the tool cannot
 make (overlapping files under different names) is yours.
 
@@ -96,6 +97,7 @@ listed. A keyword is optional (`claim_check.py --paths-only`).
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -165,12 +167,24 @@ def overlap(title: str, keyword: str, item: str, vocab: frozenset = frozenset())
     on 2026-11-18 #17403 (Hasselblad 3FR reader) made the session taking
     photo-editing's IIQ S reader YIELD; it overrode, and both merged (#17420,
     its run record's deviations). Two shared words still block, which keeps
-    #17257/#17258 ("cull ... pans", both flagship words that day) a clash."""
+    #17257/#17258 ("cull ... pans", both flagship words that day) a clash.
+
+    Unless every shared word is vocabulary and their title also names a word
+    of its own (not vocabulary, not in my item): then it is a specific other
+    slice of the same domain, "other". On 2026-11-21 #18036 ("UDFs as Project
+    XML Number/Date fields") made the session on "Project XML to P6 XER" YIELD
+    on "project xml" alone; it overrode and both merged (#18037). #17257's
+    "cull 10% pans" names nothing beyond the vocabulary, so it still blocks."""
     theirs = item_words(title, keyword)
     if not theirs:
         return "bare"
-    shared = theirs & item_words(item, keyword)
-    return "same" if len(shared) >= 2 or shared - vocab else "other"
+    mine = item_words(item, keyword)
+    shared = theirs & mine
+    if shared - vocab:
+        return "same"
+    if len(shared) >= 2 and not (theirs - mine - vocab):
+        return "same"
+    return "other"
 
 
 def shares_item(title: str, keyword: str, item: str) -> bool:
@@ -211,7 +225,9 @@ def decide(prs: list[dict], keyword: str, mine: Optional[int] = None,
     `hours`) that name `keyword` go to "landed" when their title shares
     enough words of `item` (`shares_item`; verdict LANDED unless an open PR
     already makes it YIELD), else to "merged" (listed, never blocking).
-    Without `item` a merge never blocks. With no PR of mine (none by
+    Without `item`, the words of my own PR's title stand in for it (a
+    title naming only the slug and claim words leaves the check slug-only);
+    without either, a merge never blocks. With no PR of mine (none by
     `mine` or `branch`) and nothing older, the verdict is UNCLAIMED, not HOLD."""
     now = now or datetime.now(timezone.utc)
     since = now - timedelta(hours=hours)
@@ -233,6 +249,15 @@ def decide(prs: list[dict], keyword: str, mine: Optional[int] = None,
     else:
         older = sorted((r for r in rivals if key(r) < key(me)), key=key)
         newer = sorted((r for r in rivals if key(r) > key(me)), key=key)
+    # Why: runs title their PR "<slug>: <item>" (claim_recipe asks for it) and
+    # then run the bare check that allocate.py's Start-here line printed, so it
+    # was slug-only and yielded to an older PR on another item: three live
+    # doc_friction reports on 2026-11-22..24 (#18235, #18624, #18645 made
+    # sessions on other photo-editing items YIELD; rerun with --item gave HOLD).
+    # Your own title already names the item, so read it when --item is absent.
+    source = "flag" if item else None
+    if not item and me and item_words(me["title"], keyword):
+        item, source = me["title"], "title"
     sharing = []
     if item and item_words(item, keyword):
         mine_no = me["number"] if me else mine
@@ -262,7 +287,8 @@ def decide(prs: list[dict], keyword: str, mine: Optional[int] = None,
     others.sort(key=newest, reverse=True)
     verdict = "YIELD" if older else ("LANDED" if landed else ("HOLD" if me else "UNCLAIMED"))
     return {"verdict": verdict, "mine": me, "older": older, "newer": newer,
-            "sharing": sharing, "landed": landed, "merged": others}
+            "sharing": sharing, "landed": landed, "merged": others,
+            "item": item, "item_source": source}
 
 
 def recently_closed(repo: str = REPO, timeout: int = 15, pages: int = 2) -> Optional[list[dict]]:
@@ -439,19 +465,76 @@ def claim_recipe(keyword: str, item: Optional[str] = None) -> str:
     minutes each that way (doc_friction on allocate.py: einvoice-preflight,
     chant-forge, league-schedule-generator, quick-pick-survey), and quality
     runs committed placeholder posts to claim a seed. An empty commit is
-    enough to open the PR, and the squash merge drops it."""
+    enough to open the PR, and the squash merge drops it. It goes on the branch
+    you are on: cloud sessions start on a harness-made work branch, and runs that
+    chained `git checkout -b` first hit "already exists" (doc_friction
+    2026-11-19T09:38, 11:10)."""
     it = item or "<item>"
-    return (f"No diff yet? Claim now: `git commit --allow-empty -m \"{keyword}: {it} (claim)\"`, "
+    return (f"No diff yet? Claim now, on the branch you are on (no `checkout -b`): "
+            f"`git commit --allow-empty -m \"{keyword}: {it} (claim)\"`, "
             f"push, and open a draft PR titled '{keyword}: {it}' (name the item, so a second "
             f"session on another item can share the flagship; the squash merge drops the "
             f"empty commit), then `python3 portfolio/router/claim_check.py {keyword} --item \"{it}\"`.")
 
 
+def free_flagships(prs: list[dict], keyword: str, now: datetime, path: Optional[Path] = None,
+                   today=None) -> Optional[list[str]]:
+    """The other Deepen flagships no open PR younger than allocate.CLAIM_FRESH_HOURS
+    names, in portfolio/flagships.yaml order (the order of allocate.py's table);
+    None when `keyword` is not a flagship (or the file cannot be read).
+
+    Why: a YIELD sent the session back to `allocate.py` (one to two minutes with
+    its fetch) to find another row, and same-minute collisions are a floor the
+    Start-here hash cannot remove: sessions fired on one scheduler tick opened
+    their PRs 0 to 18 s apart (#17528/#17529 5 s, #17442 17 s, two at 11:57:38Z
+    on 2026-11-19), and with five free rows any two of them share one about a
+    fifth of the time. Four live doc_friction reports on allocate.py
+    (friction_rank.py --live --ungated, 2026-11-16..19) are this race. This list
+    comes from the PRs the check has already read, so the redirect costs nothing."""
+    import allocate  # lazy: allocate imports this module
+    path = path or allocate.FLAGSHIPS_PATH
+    try:
+        rows = [e["venture"] for e in allocate._load_yaml(path).get("flagships") or []
+                if isinstance(e, dict) and e.get("venture")]
+        skip = set(allocate.load_inputs_only(path)) | set(allocate.load_not_before(path, today))
+    except (OSError, ValueError, AttributeError):
+        return None
+    if keyword not in rows:
+        return None
+    fresh = [(p.get("number"), p.get("title") or "", p.get("created_at") or "") for p in prs
+             if allocate._age_hours(p.get("created_at") or "", now) < allocate.CLAIM_FRESH_HOURS]
+    claimed = allocate.claims_by_venture(rows, fresh)
+    return [v for v in rows if v != keyword and v not in skip and v not in claimed]
+
+
+def redirect_line(free: list[str], session: Optional[str] = None) -> str:
+    """Where a yielding session goes: one of the first START_SPREAD free rows,
+    picked by the session id as allocate.start_here picks (so two sessions that
+    yield together usually part ways), or the first without an id."""
+    import allocate
+    if not free:
+        return ("Every other Deepen flagship has a PR opened in the last "
+                f"{allocate.CLAIM_FRESH_HOURS} h: take another item on this row (rerun with --item), "
+                "or `allocate.py` for the least contested row.")
+    pool = free[:allocate.START_SPREAD]
+    pick = pool[0] if session is None else \
+        pool[int(hashlib.sha256(session.encode()).hexdigest(), 16) % len(pool)]
+    return (f"Free flagship rows now (no PR opened in the last {allocate.CLAIM_FRESH_HOURS} h): "
+            f"{', '.join(free)}. Go to {pick}"
+            + (" (picked by this session's id)" if session else "")
+            + f": `python3 portfolio/router/allocate.py --venture {pick}`, retitle your draft PR "
+            f"to '{pick}: <item>', then `python3 portfolio/router/claim_check.py {pick} --item \"<item>\"`.")
+
+
 def report(result: dict, keyword: str, now: datetime, hours: float,
-           item: Optional[str] = None) -> list[str]:
+           item: Optional[str] = None, redirect: Optional[str] = None) -> list[str]:
     me, older, newer = result["mine"], result["older"], result["newer"]
     sharing = result.get("sharing") or []
     lines = []
+    if result.get("item_source") == "title":
+        item = result["item"]
+        lines.append(f"Item read from your PR title (no --item given): '{item}'. "
+                     "Pass --item \"<words>\" if the title does not name the piece you are taking.")
     if me is None:
         lines.append(f"Your PR: none found (pass --pr N, or open your draft PR naming '{keyword}' first).")
         lines.append(claim_recipe(keyword, item))
@@ -466,11 +549,13 @@ def report(result: dict, keyword: str, now: datetime, hours: float,
                          f"an older PR on another item then shares instead of blocking.")
         lines.append("Pick a different item, or help land that PR; if you already have work, "
                      "close yours as superseded after `portfolio/ledger/supersede_check.py`.")
+        if redirect:
+            lines.append(redirect)
     elif result.get("landed"):
         lines.append(f"LANDED: a PR merged since your clone of main names '{keyword}' and shares words "
                      f"of '{item}' (not an open claim, but this may be your item, already on main):")
         lines += ["  " + _line(r, now) for r in result["landed"]]
-        lines.append("Read its diff (`git fetch --depth=1 origin main`, then the flagship row): if it "
+        lines.append("Read its diff (`python3 platform/ci/fetch_ref.py main`, then the flagship row): if it "
                      "covers your item, take the next one; if yours is a different slice, go on and "
                      "say why in the run record.")
     elif me is None:
@@ -537,7 +622,13 @@ def main(argv: Optional[list[str]] = None) -> int:
         print(json.dumps(out, indent=2))
         return code
     if "title" in out:
-        print("\n".join(report(out["title"], args.keyword, now, args.hours, args.item)))
+        redirect = None
+        if out["title"]["verdict"] == "YIELD":
+            free = free_flagships(prs, args.keyword, now)
+            if free is not None:
+                import allocate
+                redirect = redirect_line(free, allocate.session_id())
+        print("\n".join(report(out["title"], args.keyword, now, args.hours, args.item, redirect)))
         if closed is None:
             print("(Recently merged PRs could not be read: check `git log origin/main` for the slug by hand.)")
     if ov is not None:

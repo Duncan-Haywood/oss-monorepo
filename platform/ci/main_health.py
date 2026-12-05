@@ -10,13 +10,18 @@ check_js_syntax.py stopped starting one node per file (2026-11-12; ~76 s before)
 `run_in_background`; prints one line per check as it finishes and a final DONE line
 (so `wait_for.py out.log` works on it); exit 1 if any check fails.
 
+`main_health.py test_x.py [...]` runs only the named test files, as CI does, with their
+output (`run_tests`): the one command that works for every platform/ci test file.
+
 A check that times out in the parallel pass is re-run once alone before it
 counts as red, and its line says TIME, not FAIL: run beside a full venture-suite
 run (load ~34 on 4 cores), check_js_syntax.py hit the 300 s cap and read like a
 real red check (run record 2026-11-11T22:23).
 
-It also runs each platform/ci/test_*.py file (`python -m unittest <file>` from
-platform/ci, one job per file; `--checks-only` skips them). Those tests run in CI
+It also runs each platform/ci/test_*.py file from platform/ci, one job per file
+(`--checks-only` skips them): unittest for a TestCase module, pytest for plain test
+functions (unwired_checks.run_suite; 18 files ran 0 tests under unittest and read ok
+until 2026-11-20), SKIP when no python3 here has pytest. Those tests run in CI
 only on the workflows whose path filters name the module, so a change elsewhere
 can leave one red on main unseen: #15891 renamed `unwired_checks.run_all` and
 test_run_venture_tests.py stayed red until #15894 while this script printed 73/73
@@ -26,6 +31,9 @@ serial time; with them the whole script took 72 s on an idle 4-core container
 `unittest discover` over the folder is not used: it also descends into
 agent_review/, whose test_review.py imports `review` from its own folder and fails
 that way (it has its own workflow), so it reports 1 error that is not a fault.
+It also runs the portfolio/**/test_*.py suites no pull-request workflow runs
+(unwired_checks.unwired_portfolio_tests; 14 on 2026-11-19, about 13 s serial):
+test_no_duplicate_yaml_keys.py was red on main while this printed 279/279.
 
 A run record this session wrote and has not filled yet (`promptctl.py record`
 writes `outcome: null`; the master prompt says fill it in last, before merging)
@@ -83,9 +91,36 @@ def run(path, *args, timeout=TIMEOUT):
     argv, cwd = command(path, *args)
     try:
         r = subprocess.run(argv, cwd=cwd, capture_output=True, text=True, timeout=timeout)
-        return label(path), r.returncode, (r.stdout + r.stderr).strip()
+        return proxy_skip(label(path), r.returncode, (r.stdout + r.stderr).strip())
     except subprocess.TimeoutExpired:
         return label(path), TIMED_OUT, f"timed out after {timeout} s"
+
+
+# The refusal text the cloud sessions' agent proxy puts in a failed CONNECT
+# ("Tunnel connection failed: 403 Forbidden (agent proxy: no rule or network
+# setting allows this host)"). GitHub's runners have no such proxy.
+PROXY_REFUSAL = re.compile(r"\(agent proxy: [^)]*\)")
+
+
+def proxy_skip(name, rc, text):
+    """A red check whose output carries the agent proxy's refusal is a named skip.
+
+    check_irs_underpayment_rates.py exits 2 when irs.gov cannot be read
+    ("nothing concluded"), and in a cloud session the proxy refuses irs.gov, so
+    every local run_venture_tests pass over seller-books ended FAIL on a check
+    that said nothing about the diff (doc friction 2026-11-29 and 30). The
+    check's own verdict stands wherever the host answers, CI included."""
+    if rc in (0, TIMED_OUT) or not (m := PROXY_REFUSAL.search(text)):
+        return name, rc, text
+    return name, 0, (f"{SKIPPED} its host was refused by this session's network proxy "
+                     f"{m.group(0)}; exit {rc} not counted; CI runs it unproxied\n{text}")
+
+
+SKIPPED = "SKIP:"  # unwired_checks.SKIPPED, the prefix run_suite gives a suite it could not run
+
+
+def is_skip(rc, text):
+    return rc == 0 and text.startswith(SKIPPED)
 
 
 def status(rc):
@@ -135,28 +170,78 @@ def rerun_timeouts(jobs, results, runner=run):
     return out
 
 
+def run_tests(names) -> int:
+    """Run the named test files one at a time, as CI's sweep does, and print each output.
+
+    `python3 -m unittest platform/ci/test_x.py` from the root fails ("module 'platform'
+    has no attribute 'ci'": the stdlib's `platform` wins), `unittest discover -p test_x.py`
+    finds 0 tests in the 17 files of plain pytest functions, and running such a file
+    directly prints nothing; runs kept reaching for one of the three (17+ run records,
+    2026-11-26..29 friction). This picks unittest or pytest per file and runs it from
+    its own directory (unwired_checks.run_suite), so one command works for any file.
+    """
+    import unwired_checks
+    bad = 0
+    for name in names:
+        path = Path(name)
+        if not path.is_file() and (HERE / path.name).is_file() and len(path.parts) == 1:
+            path = HERE / path.name
+        if not path.is_file():
+            print(f"FAIL {name}: no such test file")
+            bad += 1
+            continue
+        _, rc, out = unwired_checks.run_suite(path.resolve())
+        print(out)
+        print(f"{'SKIP' if is_skip(rc, out) else status(rc)} {name} (exit {rc})", flush=True)
+        bad += rc != 0
+    return 1 if bad else 0
+
+
 def main(argv=None):
     import argparse
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--checks-only", action="store_true",
                     help="skip the platform/ci/test_*.py unit-test files")
+    ap.add_argument("tests", nargs="*", metavar="TEST_FILE",
+                    help="run only these test files, the way CI does, and print their output "
+                         "(e.g. test_roadmap_claim.py or platform/ci/test_x.py; any directory)")
     opts = ap.parse_args(argv)
+    if opts.tests:
+        return run_tests(opts.tests)
     site = (ROOT / "_site").is_dir()
     checks = [p for p in sorted(HERE.glob("check_*.py"))
               if p.name not in NEEDS_SITE or (site and p.name == "check_built_site.py")]
     jobs = [(p,) for p in checks] + [(ROOT / "prompts" / "promptctl.py", "validate")] \
         + [(ROOT / p, *a) for p, *a in EXTRA]
+    suites = {}
     if not opts.checks_only:
         jobs += [(p,) for p in sorted(HERE.glob("test_*.py"))]
+        # portfolio/**/test_*.py no pull-request workflow runs (2026-11-19):
+        # test_no_duplicate_yaml_keys.py was red on main while this printed 279/279.
+        import unwired_checks
+        suites = {label(p): p for p in unwired_checks.unwired_portfolio_tests()}
+        jobs += [(p,) for p in suites.values()]
+
+    def job(path, *args):
+        # A platform/ci test file of plain pytest functions (18 of 183 on
+        # 2026-11-20) runs 0 tests under `python -m unittest`, which Python 3.11
+        # calls OK: those lines read "ok" whatever the tests said, and
+        # test_friction_rank.py read FAIL once #17828 imported pytest in it.
+        # run_suite picks unittest or pytest per file, as CI's sweep does.
+        if label(path) in suites or (is_test(path) and not args):
+            return unwired_checks.run_suite(path)
+        return run(path, *args)
+
     with ThreadPoolExecutor(max_workers=6) as pool:
-        futures = [pool.submit(run, *j) for j in jobs]
+        futures = [pool.submit(job, *j) for j in jobs]
         results = []
         for f in as_completed(futures):
             results.append(f.result())
             name, rc, text = results[-1]
-            tag = "PEND" if pending_records(name, rc, text) else status(rc)
+            tag = "PEND" if pending_records(name, rc, text) else \
+                "SKIP" if is_skip(rc, text) else status(rc)
             print(f"{tag} {name} ({len(results)}/{len(jobs)})", flush=True)
-    results = sorted(rerun_timeouts(jobs, results))
+    results = sorted(rerun_timeouts(jobs, results, job))
     pending = {r[0]: pending_records(*r) for r in results}
     for name, paths in pending.items():
         if paths:
@@ -166,8 +251,14 @@ def main(argv=None):
     for name, rc, out in bad:
         print(f"{status(rc)} {name} (exit {rc})\n" + "\n".join(out.splitlines()[-8:]) + "\n")
     tests = sum(1 for j in jobs if is_test(j[0]))
-    print(f"{len(results) - len(bad)}/{len(results)} checks pass"
-          + (f" ({len(jobs) - tests} checks, {tests} platform/ci test files)" if tests else ""))
+    skips = [r[0] for r in results if is_skip(r[1], r[2])]
+    if skips:
+        print(f"SKIP {len(skips)} suite(s) not run here (pytest or a package missing; "
+              "`python3 platform/ci/pyenv.py pytest` finds one): " + ", ".join(skips))
+    print(f"{len(results) - len(bad) - len(skips)}/{len(results)} checks pass"
+          + (f" ({len(jobs) - tests - len(suites)} checks, {tests} platform/ci test files"
+             + (f", {len(suites)} portfolio test files no PR workflow runs" if suites else "")
+             + ")" if tests else ""))
     print("DONE", flush=True)
     return 1 if bad else 0
 

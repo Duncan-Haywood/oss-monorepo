@@ -1,0 +1,138 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtK5eLk2J3HJQmYntTV",
+  "track": "explore",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T00:07:30Z",
+  "ended": "2026-12-01T00:12:39Z",
+  "wall_minutes": 5.36,
+  "tokens_in": 2889618,
+  "tokens_out": 12355,
+  "cost_usd": 1.4454,
+  "tool_calls": 40,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20849",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets reports every bet's Next list as demand-gated and front doors crowded (50+ PRs each since 2026-11-24), so an explore run spends its first minutes finding there is no free product item; a one-line 'nothing ungated anywhere' summary at the top would save the walk."
+    },
+    {
+      "file": "portfolio/monetization/bets.md",
+      "issue": "Aggregator price pages (Fitgap 410, Software Advice 403) refuse fetches from cloud sessions, so their figures can only be cited from search excerpts; the row says so."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/explore/prompt-0.md",
+      "why": "'Build something' / 'not more admin': shipped a sourced bet screen rather than code, because every bet's Next items wait on demand, front doors are crowded, and the prompt names a new paid-bet idea with evidence as a strong use of the slot.",
+      "did": "Screened fire-protection inspection reporting with vendor pages, NFSA and two AHJ pages, plus CBP counts; filed as not ranked (17), a #1 module.",
+      "result": "one evidence row in bets.md; no code."
+    },
+    {
+      "file": "prompt.md",
+      "why": "No new post: a bet screen is internal ranking evidence, not a reader-facing write-up.",
+      "did": "Evidence lives in bets.md itself.",
+      "result": "no writeup"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Idea: inspection reports for small fire-protection contractors (NFPA 25/72). Key evidence: Inspect Point's pricing page says plans start at three techs (or 1-2 with 400+ inspections/yr). Security queue: none to take (exit 3). Ideas inbox empty. Verification: risk_review.py, nothing blocked, no check triggered (docs only).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "70b9648b-d1be-529b-a93e-d185bed9acd5",
+    "transcripts": 1,
+    "first": "2026-12-01T00:07:30Z",
+    "last": "2026-12-01T00:12:51Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 34,
+        "input": 67,
+        "output": 12355,
+        "thinking": 3762,
+        "cache_read": 2810042,
+        "cache_write_5m": 0,
+        "cache_write_1h": 79509,
+        "api_equivalent_usd": 1.4454,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 34,
+      "input": 67,
+      "output": 12355,
+      "thinking": 3762,
+      "cache_read": 2810042,
+      "cache_write_5m": 0,
+      "cache_write_1h": 79509,
+      "api_equivalent_usd": 1.4454,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.972,
+    "tool_calls": 40,
+    "tools": {
+      "Bash": 30,
+      "WebSearch": 5,
+      "WebFetch": 4,
+      "ToolSearch": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.36,
+      "active_minutes": 5.36,
+      "model_minutes": 2.92,
+      "tool_minutes": 2.44,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "an analyst screening one SaaS niche from vendor pages and Census data",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 207.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

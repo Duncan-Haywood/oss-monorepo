@@ -528,3 +528,97 @@ def test_m18_joint_reports_survive_the_filter_at_rate_kappa():
                                 recip=True, fp_joint=1.0)
     assert np.array_equal(s1.astype(bool) & ~A, s0.astype(bool) & ~A)
     assert (s1.astype(bool) & A).sum() < (s0.astype(bool) & A).sum()
+
+
+# ---- milestone 19: the soft reciprocity filter ----
+
+def test_m19_soft_filter_endpoints():
+    # recip_w = 0 is the hard filter (milestone 17); recip_w = 1 keeps every report (unfiltered)
+    v = _m9_village()
+    for f, design in ((1.0, "uniform"), (0.5, "adaptive")):
+        kw = dict(fp=0.5, fp_mode="closure", fp_joint=0.5)
+        hard = sd.survey_recall(v, f, np.random.default_rng(5), design, 0.75, 0.85, recip=True, **kw)
+        w0 = sd.survey_recall(v, f, np.random.default_rng(5), design, 0.75, 0.85, recip=True, recip_w=0.0, **kw)
+        raw = sd.survey_recall(v, f, np.random.default_rng(5), design, 0.75, 0.85, **kw)
+        w1 = sd.survey_recall(v, f, np.random.default_rng(5), design, 0.75, 0.85, recip=True, recip_w=1.0, **kw)
+        assert all(np.array_equal(x, y) for x, y in zip(hard, w0))
+        assert all(np.array_equal(x, y) for x, y in zip(raw, w1))
+
+
+def test_m19_soft_filter_weights_only_one_sided_checkable_ties():
+    v = _m9_village()
+    kw = dict(recall=0.85, fp=0.5, fp_mode="closure")
+    s, est0, raw = sd.survey_recall(v, 0.5, np.random.default_rng(8), "adaptive", 0.75, **kw)
+    _, _, hard = sd.survey_recall(v, 0.5, np.random.default_rng(8), "adaptive", 0.75, recip=True, **kw)
+    _, est, soft = sd.survey_recall(v, 0.5, np.random.default_rng(8), "adaptive", 0.75, recip=True,
+                                    recip_w=0.3, **kw)
+    assert np.allclose(soft, soft.T)
+    assert np.allclose(soft, hard + 0.3 * (raw - hard))       # between the two, linearly in the weight
+    assert set(np.unique(soft)) <= {0.0, 0.3, 1.0} and (soft == 0.3).any()
+    both = s[:, None] & s[None, :]
+    assert not (soft[~both] == 0.3).any()                     # uncheckable ties are never down-weighted
+    assert np.allclose(est[s], soft[s].sum(1)) and np.array_equal(est[~s], est0[~s])
+    try:
+        sd.survey_recall(v, 1.0, np.random.default_rng(0), recip=True, recip_w=1.5)
+        assert False
+    except ValueError:
+        pass
+
+
+# ---- milestone 22: where the half weight's step comes from ----
+
+def _census(v, kappa, w=0.5, recip=True, **kw):
+    return sd.survey_recall(v, 1.0, np.random.default_rng(11), "uniform", None, 0.85, fp=0.25,
+                            fp_mode="closure", recip=recip, fp_joint=kappa, recip_w=w, **kw)
+
+
+def test_m22_census_kappa_moves_only_false_tie_weights():
+    # in a census the recall draw is shared across kappa, and the echo draw is one uniform matrix
+    # thresholded at kappa: true-tie weights do not depend on kappa, and the false ties at full
+    # weight are nested in kappa; at kappa = 1 every false tie is mutual (full weight)
+    v = _m9_village()
+    A = v.A > 0
+    seen = {k: _census(v, k)[2] for k in (0.0, 0.05, 0.25, 1.0)}
+    for k in seen:
+        assert np.array_equal(seen[k][A], seen[0.0][A])
+    full = {k: (seen[k] == 1) & ~A for k in seen}
+    assert (full[0.05] <= full[0.25]).all() and (full[0.25] <= full[1.0]).all()
+    _, _, raw = _census(v, 1.0, recip=False)
+    assert np.array_equal(full[1.0], (raw > 0) & ~A)          # all false ties at full weight
+    assert ((seen[0.0] == 0.5) & ~A).any()
+
+
+def test_m22_oracle_true_halves_only_false_ties():
+    v = _m9_village()
+    A = v.A > 0
+    _, _, soft = _census(v, 0.25)
+    _, est, orc = _census(v, 0.25, oracle_true=True)
+    _, _, raw = _census(v, 0.25, recip=False)
+    assert np.array_equal(orc[A], raw[A].astype(float))        # true ties exactly as reported
+    assert np.array_equal(orc[~A], soft[~A])                   # false ties as the half weight has them
+    assert np.allclose(est, orc.sum(1))
+    _, _, orc_hard = _census(v, 0.25, w=0.0, oracle_true=True)
+    assert set(np.unique(orc_hard)) <= {0.0, 1.0}
+
+
+@pytest.mark.parametrize("name", ["H", "L"])
+def test_batch_of_one_matches_complex_simulate_h_l(setup, name):
+    """Milestone 30: the batched simulator reproduces complex.simulate for the H and L fits."""
+    V, beta = setup
+    mod = sd.MODELS[name]
+    for v in V[:3]:
+        a = cx.simulate(v, beta, mod["qN"], mod["qP"], 20, np.random.default_rng([3, v.village]),
+                        delta=mod.get("delta", 0.0), theta_beta=mod.get("theta_beta"),
+                        latent=mod.get("latent"))
+        b = sd.simulate_batch(v, beta, v.leader, 20, np.random.default_rng([3, v.village]),
+                              return_matrix=True, **mod)
+        assert (a == b).all()
+
+
+def test_batch_shares_latent_draws_across_seed_sets(setup):
+    """With shared draws, two identical seed columns give identical adoption under L."""
+    V, beta = setup
+    v = V[0]
+    X = np.stack([v.leader, v.leader], 1)
+    out = sd.simulate_batch(v, beta, X, 12, np.random.default_rng(5), **sd.MODELS["L"])
+    assert (out[0] == out[1]).all()

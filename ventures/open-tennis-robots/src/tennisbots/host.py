@@ -427,8 +427,24 @@ TAKE_WAIT_S = 14.0
 TAKE_BOUND_TOL = 0.02
 # ... and at least this many ppm over it (2026-11-19, README "A ppm floor on the bound"): the frame carries whole ppm, so
 # at a 16-20 ppm step one ppm of rounding is 5-6% and cleared 2% alone (set O's two misses). Held out on set P: 48 of
-# 48 within the bound against 46 of 48 at 2% alone, the instant builds still at 1.5 ms on 4 of 6.
+# 48 within the bound against 46 of 48 at 2% alone, the instant builds still at 1.5 ms on 4 of 6. Retested on the tenths
+# frame (2026-11-19, README "The bound's ppm floor on tenths"): rounding was not its only job. Rescored to tenths, the
+# design sets still miss 7 of 242 at floor 0 (real 2 ms takes just over 2%), cover 242 at floor 2, and bound 27 of 42
+# instant builds at 1.5 ms against 25 on whole ppm; it is a noise margin. Held out on sets W and X: 97 of 97 at every
+# floor 0-2, instant 9 of 12, so it stays 2 (eval/take-bound-floor-tenths-2026-11-19.md).
+# Sets Y and Z (1.8-2.2 ms takes, rule committed first): floor 0 missed 3 of 54 (steps 6-9 ppm), 1 ppm missed 2,
+# 2 ppm none; the floor is needed, at 5 of 12 instant builds bounded 1.5 ms against 8 (eval/take-bound-floor-near2-2026-11-19.md).
+# A floor of k standard errors of the step's rms instead (2026-11-19, eval/take-bound-floor-se-2026-11-19.md): on all nine
+# design sets the least k covering every build bounded 24 of 66 instant builds at 1.5 ms against this floor's 41; closed.
 TAKE_BOUND_FLOOR_PPM = 2
+# ... except where the 1.5 ms straddle vote (below) saw the take and did not favour it (2026-11-19, firmware/esp32/README.md
+# "The straddle vote in the take bound"): with at least one kept wheel straddling at 1.5 ms and at least as many fitting
+# 1.5 ms worse than the step as better, the 2% bar alone names the bound. The real takes the 2% bar alone misses had no
+# straddling wheel ("no straddle, no 1.5 ms bound"). False keeps the floor everywhere. On every stored set (641 builds
+# told 0) it covered all 641 and bounded 92 of 192 instant builds at 1.5 ms against 89; held out with the rule committed
+# first (fresh BA-BD and 64 instant-only seeds, 279 told 0): 279 of 279 covered, 85 of 204 instant at 1.5 ms against 83,
+# looser on none (eval/take-bound-vote-2026-11-19.md).
+TAKE_BOUND_STRADDLE = True
 # The grid each frame length carries (older firmware: eight candidates before the short-take grid, seven before 7 ms)
 TAKE_SURVEY_GRIDS_MS = {9: TAKE_SURVEY_MS, 8: (0, 2, 3, 4, 5, 6, 7, 8), 7: (0, 2, 3, 4, 5, 6, 8)}
 
@@ -436,13 +452,18 @@ TAKE_SURVEY_GRIDS_MS = {9: TAKE_SURVEY_MS, 8: (0, 2, 3, 4, 5, 6, 7, 8), 7: (0, 2
 def take_survey_bound(sv: dict | None) -> float | None:
     """The longest contact time, in ms, the survey's balls cannot tell from an instant one: the first grid candidate
     whose mean rms is more than TAKE_BOUND_TOL, and at least TAKE_BOUND_FLOOR_PPM, over the step's (0 ms). None without rms, or when every candidate fits
-    within the tolerance (the balls bound nothing)."""
+    within the tolerance (the balls bound nothing). With TAKE_BOUND_STRADDLE, no floor where the 1.5 ms straddle vote
+    has a straddling wheel and does not lead."""
     rms = list((sv or {}).get("rms_ppm") or ())
     grid = TAKE_SURVEY_GRIDS_MS.get(len(rms))
     if not grid or not rms[0] or any(v is None for v in rms):
         return None
+    floor = TAKE_BOUND_FLOOR_PPM
+    f, a = (sv or {}).get("straddle_for"), (sv or {}).get("straddle_against")
+    if TAKE_BOUND_STRADDLE and f is not None and a is not None and f + a >= 1 and a >= f:
+        floor = 0
     for g, r in zip(grid[1:], rms[1:]):
-        if r > max(rms[0] * (1 + TAKE_BOUND_TOL), rms[0] + TAKE_BOUND_FLOOR_PPM):
+        if r > max(rms[0] * (1 + TAKE_BOUND_TOL), rms[0] + floor):
             return float(g)
     return None
 
@@ -470,7 +491,50 @@ def take_share_bound(rms, step: float = 1.0) -> float:
     return min(1.0, (min(rms) + step / 2) / (rms[0] - step / 2))
 
 
+# The straddle vote (2026-11-19, firmware/esp32/README.md "Straddling wheels vote on the short takes"): when the sums
+# would say TAKE_US = 0 but the kept wheels whose fit at 1.5 ms put the take across a revolution's edge fit 1.5 ms
+# better than the step by at least this many more wheels than fit it worse, the Pi advises 1.5 ms. 0 turns it off.
+# A 1.3-2 ms take shows only on such wheels; the sums dilute them with the rest, whose 1.5 ms and step fits differ by
+# noise alone (tests/take_straddle_vote.py). Chosen on six stored sets (160 to 190 of 300 spread takes named, no instant
+# build misadvised, none un-named), held out on AA-AD with the rule committed first: 58 to 71 of 120, 0 of 12 instant
+# builds misadvised, 0 un-named (eval/take-straddle-vote-2026-11-19.md).
+TAKE_STRADDLE_MARGIN = 2
+
+
+# The second vote (2026-11-19, firmware/esp32/README.md "A second straddle vote at 2.5 ms"): the same count on the
+# kept wheels whose fit at 2.5 ms put the take across an edge. When the sums say TAKE_US = 0 and it leads by at least
+# this many, the Pi advises 2.5 ms, ahead of the 1.5 ms vote (a take both votes see is long enough that 2.5 ms is the
+# nearer). 0 turns it off. On ten stored sets (636 builds) margin 2 named 23 more spread takes (333 to 356 of 540), told
+# no instant build of 96 to set one and un-named none; margin 1 told 5 of 96 instant builds to set 2.5 ms. Held out
+# with the rule committed first (fresh AI-AL and 12 instant-only seeds, 168 builds): 70 to 76 of 120 named, 0 of 48
+# instant builds misadvised, 0 un-named (eval/take-straddle-long-2026-11-19.md).
+TAKE_STRADDLE_LONG_MARGIN = 2
+
+
 def take_survey_advice(sv: dict | None) -> str | None:
+    """take_survey_advice_sums, unless it says TAKE_US = 0 and a straddle vote names a short take: the 2.5 ms vote
+    (TAKE_STRADDLE_LONG_MARGIN) first, then the 1.5 ms one (TAKE_STRADDLE_MARGIN)."""
+    a = take_survey_advice_sums(sv)
+    if not a or "TAKE_US = 0" not in a:
+        return a
+    for us, kf, kg, margin in ((2500, "straddle_long_for", "straddle_long_against", TAKE_STRADDLE_LONG_MARGIN),
+                               (1500, "straddle_for", "straddle_against", TAKE_STRADDLE_MARGIN)):
+        f, g = sv.get(kf), sv.get(kg)
+        if not margin or f is None or g is None or f - g < margin:
+            continue
+        ms = us / 1000
+        n = sv.get("wheels") or 0
+        board = (sv.get("board_ms10") or 0) / 10
+        head = (f"contact-time survey: {n} wheels; the sums read an instant take, but of the {f + g} kept wheels whose "
+                f"fit at {ms:g} ms put the contact across a revolution's edge, {f} fit {ms:g} ms better than an instant "
+                f"take and {g} worse (the only balls that can show a take this short): ")
+        if abs(board - ms) <= 0.5:
+            return head + f"TAKE_US already matches ({board:g} ms)"
+        return head + f"set TAKE_US = {us} in config.py and re-flash"
+    return a
+
+
+def take_survey_advice_sums(sv: dict | None) -> str | None:
     """One line on the board's contact-time survey (firmware/esp32/README.md "The contact time surveyed on the board"):
     the contact time its balls pick and whether config.TAKE_US should change. None without a survey. Times are in ms;
     the frame carries 0.1 ms. The pick is rounded to 0.5 ms: on the simulator the drop's scatter was flat within
@@ -584,7 +648,9 @@ class FeederLink:
                 # the frame's length says how many candidates it carries: firmware before 2026-11-19 sent seven, and
                 # before that day's short-take grid eight (always with the summed-wheel byte); since the tenths frame
                 # (README "The take survey's rms in tenths of a ppm") a last byte gives the rms slots' units per ppm
-                times, scaled = {5 + P.TAKE_SURVEY_TIMES + 1: (P.TAKE_SURVEY_TIMES, True),
+                times, scaled = {5 + P.TAKE_SURVEY_TIMES + 5: (P.TAKE_SURVEY_TIMES, True),
+                                 5 + P.TAKE_SURVEY_TIMES + 3: (P.TAKE_SURVEY_TIMES, True),
+                                 5 + P.TAKE_SURVEY_TIMES + 1: (P.TAKE_SURVEY_TIMES, True),
                                  5 + P.TAKE_SURVEY_TIMES: (P.TAKE_SURVEY_TIMES, False),
                                  5 + P.EIGHT_TAKE_SURVEY_TIMES: (P.EIGHT_TAKE_SURVEY_TIMES, False)}.get(
                                      len(vals), (P.OLDER_TAKE_SURVEY_TIMES, False))
@@ -594,7 +660,14 @@ class FeederLink:
                                     "board_ms10": vals[3],
                                     "rms_ppm": [None if v == 65535 else (v if per == 1 else v / per) for v in vals[4:nt]],
                                     "rms_step_ppm": 1 / per,   # the frame's resolution: 1 ppm, or 0.1 since tenths
-                                    "kept": vals[nt] if len(vals) > nt else None}   # None: firmware before 2026-11-18
+                                    "kept": vals[nt] if len(vals) > nt else None,   # None: firmware before 2026-11-18
+                                    # straddle vote at 1.5 ms (README "Straddling wheels vote on the short takes");
+                                    # None: firmware before it
+                                    "straddle_for": vals[nt + 2] if len(vals) > nt + 3 else None,
+                                    "straddle_against": vals[nt + 3] if len(vals) > nt + 3 else None,
+                                    # the same at 2.5 ms (README "A second straddle vote at 2.5 ms"); None before it
+                                    "straddle_long_for": vals[nt + 4] if len(vals) > nt + 5 else None,
+                                    "straddle_long_against": vals[nt + 5] if len(vals) > nt + 5 else None}
             elif cmd == P.ESC_SURVEY:
                 self.esc_survey = {"t": now, "wheels": vals[0], "least_ms": vals[1], "refined_ms": vals[2],
                                    "rms_ppm": [None if v == 65535 else v for v in vals[3:]]}

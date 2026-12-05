@@ -61,8 +61,8 @@ const local = (name) => String(name || "").replace(/^[^:]*:/, "");
 const kids = (node, name) => (node?.children || []).filter((c) => local(c.name) === name);
 const kid = (node, name) => kids(node, name)[0] || null;
 const decode = (s) => String(s)
-  .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
-  .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
+  .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => codePointOr(parseInt(h, 16)))
+  .replace(/&#(\d+);/g, (_, d) => codePointOr(Number(d)))
   .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
 // The text of a leaf as written (entities decoded, whitespace kept): the fingerprint is
 // computed over this, so trimming here would hide a fault.
@@ -242,7 +242,7 @@ const TS_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:[+-]\d{2}:\d{2})$/;
 const cents = (s) => Math.round(Number(s) * 100);
 const fmt = (c) => (c / 100).toFixed(2);
 const sameId = (a, b) => !!a && !!b && a.issuer === b.issuer && a.number === b.number && a.date === b.date;
-const idText = (id) => (id ? `${id.number || "?"} of ${id.date || "?"} (issuer ${id.issuer || "?"})` : "?");
+export const idText = (id) => (id ? `${id.number || "?"} of ${id.date || "?"} (issuer ${id.issuer || "?"})` : "?");
 const nifLike = (s) => /^[0-9A-Z]\d{7}[0-9A-Z]$/.test(String(s || ""));
 
 export function readVerifactu(source) {
@@ -741,3 +741,7 @@ export function verifactuReport(file, records, batch = records.map((record) => (
     },
   };
 }
+
+// A character reference or escape past U+10FFFF (or not a number) becomes U+FFFD,
+// as HTML parsers do, instead of throwing a RangeError on a stranger's input.
+function codePointOr(n) { return Number.isInteger(n) && n >= 0 && n <= 0x10ffff ? String.fromCodePoint(n) : "\uFFFD"; }

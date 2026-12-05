@@ -76,3 +76,24 @@ a chore nobody owns, and a chore that a script can list but not judge. The
 listing now exists; what is missing is a run that reliably spends its time
 on the list. That is a routing question for the owner-gated prompts, written
 up for the next review in `docs/reports/process-2026-11-18-stalled-pr-sweep.md`.
+
+## Update, 2026-11-29: the bet listing now leads with them
+
+The routing question got a partial answer. Venture runs start from
+`platform/ci/roadmap_claim.py --bets`, which ranks the paid bets and names a
+first task. On 2026-11-29 it had nothing to say about eleven bet PRs that
+were written and verified but unmerged: front-door pages for the framing
+takeoff, drywall, CMMC and job-shop products, a German e-invoice page and two
+pay-app features, quiet for 4 to 93 hours, most of them green but conflicted.
+Worse, the listing counted those open PRs as work already done on their bet,
+so it steered the next run away from them and toward a new page. One run
+record that day put it plainly: nothing in the routing surfaced the stalled
+PRs before new work.
+
+`--bets` now prints a "Finish first" block right after any red deploy: every
+non-draft open PR whose title names a bet and whose last update is two or
+more hours old, oldest first, with a pointer to `stalled_prs.py` for which
+are green, conflicted or red. It reuses the one GitHub search the listing
+already made for its front-door tally, so it costs no extra call. Whether
+this moves the stalled count is the next thing to measure: the number of
+open bet PRs quiet for more than a day, read from the same search.

@@ -64,20 +64,27 @@ export function partitionRates(z, { kind = 'bernoulli', mult = 1, penalty = null
   if (n > exactUpTo) return gridPartition(z, P, { kind, beta, minSegment, step: Math.ceil(n / exactUpTo) });
   const F = new Float64Array(n + 1).fill(Infinity), last = new Int32Array(n + 1);
   F[0] = -beta;
-  let cand = [0];
+  // cand holds the live start positions; fs[i] keeps F[cand[i]] + cost(cand[i], t) from the search so the
+  // pruning pass reuses it instead of computing the same cost a second time (same floats, same cuts).
+  let cand = new Int32Array(n + 1), nc = 1, keep = new Int32Array(n + 1);
+  const fs = new Float64Array(n + 1);
+  cand[0] = 0;
   for (let t = minSegment; t <= n; t++) {
     let best = Infinity, arg = 0;
-    for (const s of cand) {
+    for (let i = 0; i < nc; i++) {
+      const s = cand[i];
       if (t - s < minSegment) continue;
-      const v = F[s] + segmentCost(P, s, t, kind) + beta;
+      const c = F[s] + segmentCost(P, s, t, kind);
+      fs[i] = c;
+      const v = c + beta;
       if (v < best) { best = v; arg = s; }
     }
     F[t] = best; last[t] = arg;
     // PELT pruning (Killick, Fearnhead and Eckley 2012): drop s that can never be optimal again.
-    const keep = [];
-    for (const s of cand) if (t - s < minSegment || F[s] + segmentCost(P, s, t, kind) <= F[t]) keep.push(s);
-    if (t - minSegment + 1 >= minSegment) keep.push(t - minSegment + 1);
-    cand = keep;
+    let nk = 0;
+    for (let i = 0; i < nc; i++) { const s = cand[i]; if (t - s < minSegment || fs[i] <= best) keep[nk++] = s; }
+    if (t - minSegment + 1 >= minSegment) keep[nk++] = t - minSegment + 1;
+    const sw = cand; cand = keep; keep = sw; nc = nk;
   }
   const cuts = [];
   for (let t = n; t > 0; t = last[t]) if (last[t] > 0) cuts.push(last[t]);
@@ -95,6 +102,7 @@ function gridPartition(z, P, { kind, beta, minSegment, step }) {
   for (let t = step; t < n; t += step) pos.push(t);
   pos.push(n);
   const m = pos.length, F = new Float64Array(m).fill(Infinity), last = new Int32Array(m);
+  const fs = new Float64Array(m); // F[i] + cost(pos[i], t) from the search, reused by the pruning below
   F[0] = -beta;
   let cand = [0];
   for (let j = 1; j < m; j++) {
@@ -102,13 +110,15 @@ function gridPartition(z, P, { kind, beta, minSegment, step }) {
     let best = Infinity, arg = -1;
     for (const i of cand) {
       if (t - pos[i] < minSegment) continue;
-      const v = F[i] + segmentCost(P, pos[i], t, kind) + beta;
+      const c = F[i] + segmentCost(P, pos[i], t, kind);
+      fs[i] = c;
+      const v = c + beta;
       if (v < best) { best = v; arg = i; }
     }
     if (arg < 0) continue; // too close to the start for any segment
     F[j] = best; last[j] = arg;
     const keep = [];
-    for (const i of cand) if (t - pos[i] < minSegment || F[i] + segmentCost(P, pos[i], t, kind) <= F[j]) keep.push(i);
+    for (const i of cand) if (t - pos[i] < minSegment || fs[i] <= F[j]) keep.push(i);
     keep.push(j);
     cand = keep;
   }
@@ -215,11 +225,17 @@ export function updateRateChanges(values, opts = {}) {
 // tick) was set before any run (README "Repeats from rounding", eval/update-rate-rounding.mjs).
 export const ROUNDING_TICKS = 1.5;
 const sig = (v) => Number(v.toPrecision(9));
+// README "A real carried-forward feed: last-trade prices" (2026-11-19): a price file written after float
+// arithmetic holds 39.8025 beside 39.802499999999995, and their difference (7e-15) became the tick, so every
+// real move read as 10^12 ticks and the rounding and catch-up checks never ran. Two values closer than nine
+// significant digits are one value written twice: they are no move and set no tick. Exact repeats are
+// unchanged (repeatIndicators still compares exactly).
+export const floatNoise = (a, b) => a !== b && Math.abs(a - b) <= 1e-9 * Math.max(Math.abs(a), Math.abs(b));
 export function smallestStep(values, from = 1, to = values.length - 1) {
   let tick = Infinity;
   for (let t = Math.max(1, from); t <= to; t++) {
     const a = Number(values[t]), b = Number(values[t - 1]);
-    if (!Number.isFinite(a) || !Number.isFinite(b) || a === b) continue;
+    if (!Number.isFinite(a) || !Number.isFinite(b) || a === b || floatNoise(a, b)) continue;
     const d = sig(Math.abs(a - b));
     if (d > 0 && d < tick) tick = d;
   }
@@ -231,7 +247,7 @@ export function medianMoveTicks(values, from, to, tick) {
   const m = [];
   for (let t = from; t <= to; t++) {
     const a = Number(values[t]), b = Number(values[t - 1]);
-    if (Number.isFinite(a) && Number.isFinite(b) && a !== b) m.push(sig(Math.abs(a - b)) / tick);
+    if (Number.isFinite(a) && Number.isFinite(b) && a !== b && !floatNoise(a, b)) m.push(sig(Math.abs(a - b)) / tick);
   }
   if (!m.length) return null;
   m.sort((x, y) => x - y);
@@ -272,6 +288,57 @@ export function catchUpRatio(values, from, to, tick, { minRun = CATCHUP.minRun, 
   }
   if (nAfter < minMoves || nPlain < minMoves) return { ratio: null, after: nAfter, plain: nPlain };
   return { ratio: (after / nAfter) / (plain / nPlain), after: nAfter, plain: nPlain };
+}
+// Catch-up growth at multi-tick moves (README "A catch-up test for multi-tick feeds", 2026-11-19,
+// pre-registered in eval/stale-growth.mjs). Above ROUNDING_TICKS the likelihood route tests the share of
+// exact repeats, and real trade prints, which sit at a quote, have excess repeats with nothing carried
+// (README "A real carried-forward feed"). What a carried figure has and a quote does not is growth: the
+// move that ends k carried steps sums k + 1 hidden moves. catchUpGrowth ranks each move that ends a run
+// (k = repeats directly before it, 0 for a move after a move; a move whose run reaches `from` is skipped,
+// its k unknown) and correlates rank(k) with rank(|move|) (Pearson on mid-ranks). Under the null that
+// |move| does not depend on k, the permutation variance of that correlation is exactly 1 / (n - 1) for any
+// ties, so z = r sqrt(n - 1) is standardised with no fit and no simulation. One-sided: z >= GROWTH.z.
+// Two values within floatNoise are a repeat here (one value written twice).
+export const GROWTH = { z: 1.645, minMoves: 30, minRunMoves: 10 };
+function midRanks(x) {
+  const idx = x.map((v, i) => i).sort((a, b) => x[a] - x[b]);
+  const r = new Array(x.length);
+  for (let i = 0; i < idx.length;) {
+    let j = i;
+    while (j + 1 < idx.length && x[idx[j + 1]] === x[idx[i]]) j++;
+    for (let k = i; k <= j; k++) r[idx[k]] = (i + j) / 2 + 1;
+    i = j + 1;
+  }
+  return r;
+}
+function pearson(a, b) {
+  const n = a.length, ma = a.reduce((s, v) => s + v, 0) / n, mb = b.reduce((s, v) => s + v, 0) / n;
+  let sab = 0, saa = 0, sbb = 0;
+  for (let i = 0; i < n; i++) { const x = a[i] - ma, y = b[i] - mb; sab += x * y; saa += x * x; sbb += y * y; }
+  return saa > 0 && sbb > 0 ? sab / Math.sqrt(saa * sbb) : null;
+}
+/** Run lengths and |moves| (ticks) of the moves that end runs in values[from..to]. */
+export function runMoves(values, from, to, tick) {
+  const k = [], d = [];
+  let run = 0, known = false;
+  for (let t = Math.max(1, from + 1); t <= to; t++) {
+    const a = Number(values[t]), b = Number(values[t - 1]);
+    if (!Number.isFinite(a) || !Number.isFinite(b)) { run = 0; known = false; continue; }
+    if (a === b || floatNoise(a, b)) { run++; continue; }
+    if (known) { k.push(run); d.push(sig(Math.abs(a - b)) / tick); }
+    run = 0; known = true;
+  }
+  return { k, d };
+}
+export function catchUpGrowth(values, from, to, tick, { z: zCut = GROWTH.z, minMoves = GROWTH.minMoves, minRunMoves = GROWTH.minRunMoves } = {}) {
+  if (!tick) return null;
+  const { k, d } = runMoves(values, from, to, tick);
+  const n = k.length, afterRun = k.filter((v) => v > 0).length;
+  if (n < minMoves || afterRun < minRunMoves || afterRun === n) return { n, afterRun, r: null, z: null, grows: false };
+  const r = pearson(midRanks(k), midRanks(d));
+  if (r == null) return { n, afterRun, r: null, z: null, grows: false };
+  const z = r * Math.sqrt(n - 1);
+  return { n, afterRun, r, z, grows: z >= zCut };
 }
 // The likelihood route (README "One-tick stale feeds: a likelihood" and "a heavy-tailed walk";
 // rounded-walk.mjs): with `method: 'lr'`, a one-tick sticky stretch is called a catch-up when a rounded
@@ -320,7 +387,7 @@ export function updateRateLines(u, labels) {
     ? `a rounded walk carried forward on about ${pct(c.staleP)} of steps fits it better than the same walk only rounded, even allowing heavy-tailed jumps (likelihood ratio ${c.staleLR.toFixed(1)}, against 5.4 at the 1% level)`
     : `a move that ends two or more repeats is ${c.catchUpRatio.toFixed(1)}x the mean square of a move after a move`;
   const catchNote = caught.length
-    ? ` Around ${caught.map((c) => L(c.index)).join(', ')} most moves in the stickier stretch are one tick (${[...new Set(caught.map(tk))].join(' or ')}), but the moves that end runs of repeats grow with the run, as a stale figure catching up would (${caught.map(lrNote).join('; ')}), so those repeats read as staleness, not rounding.`
+    ? ` Around ${caught.map((c) => L(c.index)).join(', ')} most moves in the stickier stretch are one tick (${[...new Set(caught.map(tk))].join(' or ')}), but the moves that end runs of repeats grow with the run, as a stale figure catching up would (${caught.map(lrNote).join('; ')}), so those repeats read as staleness, not rounding. Trade prints resting at a bid or ask one tick wide can show the same pattern with nothing carried (on real exchange trades, 16 of 68 one-tick windows of prints were called stale: README "The shipped one-tick stale test on real one-tick feeds"), so for trade or quote data check the source's own timestamps before reading it as a stale feed.`
     : '';
   return [`Update-rate check: the share of steps that repeat the previous value exactly changed ${u.changes.length === 1 ? 'once' : `${u.changes.length} times`}: ${parts.join('; ')}.${why}${catchNote}`];
 }

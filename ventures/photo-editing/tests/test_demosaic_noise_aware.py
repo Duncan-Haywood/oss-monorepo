@@ -179,6 +179,66 @@ class NoiseAwareTests(unittest.TestCase):
             out = blend(b, d, np.full((2, 2), q), 1.0, 2.0)
             np.testing.assert_allclose(out, want, atol=1e-12)
 
+    def test_lift_near_detail_raises_only_neighbours_of_high_q(self):
+        """eval/near-clean-gate-2026-11-19.md: each block's q becomes at least its largest 3 x 3 neighbour's / k;
+        a block with no such neighbour, and every block already above it, keeps its own q."""
+
+        from shootflow.xtrans_demosaic import lift_near_detail
+
+        np = self.np
+        q = np.full((5, 5), 0.3)
+        q[2, 2] = 40.0
+        out = lift_near_detail(q, 16.0)
+        want = np.full((5, 5), 0.3)
+        want[1:4, 1:4] = 2.5
+        want[2, 2] = 40.0
+        np.testing.assert_allclose(out, want)
+        self.assertTrue(np.all(out >= q))
+        np.testing.assert_allclose(lift_near_detail(np.full((3, 4), 1.7), 16.0), 1.7)
+        np.testing.assert_allclose(lift_near_detail(np.array([[2.0]]), 16.0), [[2.0]])
+
+    def test_lift_stops_the_leak_into_a_clean_edge_beside_a_flat_field(self):
+        """A clean frame, half flat and half fine stripes: unlifted, the stripes' blocks beside the flat half take
+        part of its bilinear weight (``blend`` interpolates block weights between centres) and lose to directional;
+        lifted (the Bayer default since 2026-11-19, ``NEAR_DETAIL``), the result there is directional's."""
+
+        from shootflow.bayer_demosaic import directional as bayer
+        from shootflow.xtrans_demosaic import noise_aware
+
+        np = self.np
+        pat = (0, 1, 1, 2)
+        y, x = np.mgrid[0:144, 0:144]
+        # flat left of x = 72 (a block edge), stripes fading in over 4 pixels right of it, so no step edge
+        s = 0.4 + 0.25 * np.clip((x - 72) / 4, 0, 1) * np.sin(x * 0.45 + y * 0.18)
+        truth = np.stack([s, s * 0.9, s * 1.1], -1)
+        c = _mosaic(truth, pat) + self.rng.normal(size=(144, 144)) * 2e-4
+        b, d = _bilinear(c, pat), bayer(c, pat)
+        noise = (0.0, 4e-8)
+        plain = noise_aware(c, pat, bilinear=b, directional_out=d, noise=noise, near_detail=False)
+        lifted = noise_aware(c, pat, bilinear=b, directional_out=d, noise=noise)  # Bayer default: k = 12
+        np.testing.assert_array_equal(lifted, noise_aware(c, pat, bilinear=b, directional_out=d, noise=noise,
+                                                          near_detail=12.0))
+        band = (slice(8, -8), slice(72, 96))  # the stripes' first block column, beside the flat half
+        err = lambda a: float(np.mean((a[band] - truth[band]) ** 2))  # noqa: E731
+        self.assertGreater(err(plain), err(d) * 2)
+        self.assertLessEqual(err(lifted), err(d) * 1.001)
+
+    def test_thin_frames_are_one_block(self):
+        # under one BLOCK tall but several wide (or the reverse): one block, the whole frame. Until 2026-11-19
+        # ``_block_stat`` made hb = 1 but wb = w // BLOCK there and the reshape failed (eval/auto-noise-aware-2026-11-19.md).
+        from shootflow.xtrans_demosaic import _block_stat, noise_aware
+
+        for shape in ((16, 60), (60, 16), (16, 16)):
+            a = self.rng.uniform(0.1, 0.9, shape)
+            m = _block_stat(a, lambda t: t.mean(axis=-1))
+            self.assertEqual(m.shape, (1, 1))
+            self.assertAlmostEqual(float(m[0, 0]), float(a.mean()), places=12)
+        for pat in (XE1_PATTERN, (0, 1, 1, 2)):
+            c = self.rng.uniform(0.1, 0.8, (18, 60))
+            out = noise_aware(c, pat, noise=(1e-4, 1e-6))
+            self.assertEqual(out.shape, (18, 60, 3))
+            self.assertTrue(self.np.isfinite(out).all())
+
 
 @unittest.skipUnless(has_numpy(), "numpy not installed")
 class ProfileGuardTests(unittest.TestCase):
@@ -300,6 +360,51 @@ class NoiseFromFrameFlagTests(unittest.TestCase):
         self.assertTrue(DevelopSettings().noise_from_frame)
 
 
+class NoiseReadTests(unittest.TestCase):
+    """``--noise-read mpcws`` (opt-in; the default from 2026-11-23 to 2026-11-24, eval/camera-drawn-mpcws-2026-11-23.md
+    and eval/camera-drawn-mpcws-fresh-2026-11-24.md): Bayer only, its own
+    colour ramp, and exactly the shipped read where the ``mpcws`` read collapses."""
+
+    def test_flag_and_setting_default_ship(self):
+        from shootflow.cli import _build_parser
+        from shootflow.raw_develop import DevelopSettings
+
+        p = _build_parser()
+        self.assertEqual(p.parse_args(["develop", "x.dng", "--out", "o"]).noise_read, "ship")
+        self.assertEqual(p.parse_args(["develop", "x.dng", "--out", "o", "--noise-read", "ship"]).noise_read, "ship")
+        self.assertEqual(p.parse_args(["develop", "x.dng", "--out", "o", "--noise-read", "mpcws"]).noise_read, "mpcws")
+        self.assertEqual(DevelopSettings().noise_read, "ship")  # the default again since 2026-11-24
+
+    @unittest.skipUnless(has_numpy(), "numpy not installed")
+    def test_read_rules(self):
+        from unittest import mock
+
+        from shootflow import xtrans_demosaic as xd
+
+        reads = {None: (1e-4, 1e-6), "mpcws": (1.2e-4, 1e-6)}
+
+        def fake(c, pat, eig=None):
+            return reads[eig]
+
+        with mock.patch.object(xd, "frame_noise", side_effect=fake):
+            self.assertEqual(xd.frame_noise_read(None, (0, 1, 1, 2), "ship"), (reads[None], None, False))
+            self.assertEqual(xd.frame_noise_read(None, (0, 1, 1, 2), "mpcws"),
+                             (reads["mpcws"], xd.MPCWS_COLOUR_RAMP, False))
+            self.assertEqual(xd.frame_noise_read(None, XE1_PATTERN, "mpcws"), (reads[None], None, False))
+            # the evaluation-only X-Trans forms (eval/xtrans-drawn-mpcws-2026-11-24.md); develop never passes them
+            self.assertEqual(xd.frame_noise_read(None, XE1_PATTERN, "mpcws", xtrans="own"), (reads["mpcws"], None, False))
+            self.assertEqual(xd.frame_noise_read(None, XE1_PATTERN, "mpcws", xtrans="ramp"),
+                             (reads["mpcws"], xd.MPCWS_COLOUR_RAMP, False))
+            self.assertEqual(xd.frame_noise_read(None, XE1_PATTERN, "ship", xtrans="own"), (reads[None], None, False))
+            with self.assertRaises(ValueError):
+                xd.frame_noise_read(None, XE1_PATTERN, "mpcws", xtrans="chen")
+            reads["mpcws"] = (0.3e-4, 0.3e-6)  # sigma about 0.55x the shipped read's: under the 0.6 line
+            self.assertEqual(xd.frame_noise_read(None, (0, 1, 1, 2), "mpcws"), (reads[None], None, True))
+            self.assertEqual(xd.frame_noise_read(None, XE1_PATTERN, "mpcws", xtrans="own"), (reads[None], None, True))
+            with self.assertRaises(ValueError):
+                xd.frame_noise_read(None, (0, 1, 1, 2), "chen")
+
+
 class DevelopNoiseAwareTests(unittest.TestCase):
     """``--demosaic noise-aware`` in the developer: the DNG's NoiseProfile drives it; without one a model read from
     the frame (``frame_noise``, the default), or with ``noise_from_frame=False`` the directional demosaic."""
@@ -376,6 +481,15 @@ class DevelopNoiseAwareTests(unittest.TestCase):
         self.assertEqual(frep.demosaic, "directional")
         self.assertTrue(any("NoiseProfile" in n and "--no-noise-from-frame" in n for n in frep.notes), frep.notes)
         self.assertEqual(list(fpx), list(dpx2))
+        # --noise-read ship (the default again since 2026-11-24, eval/camera-drawn-mpcws-fresh-2026-11-24.md): the
+        # default bytes; mpcws stays opt-in
+        _, _, spx, srep = self._develop(self._dng(None), engine="numpy", demosaic="noise-aware", noise_read="ship")
+        self.assertEqual(srep.demosaic, "noise-aware")
+        self.assertEqual(len(spx), len(epx))
+        self.assertEqual(list(spx), list(epx))  # the default is the shipped read
+        _, _, mpx, mrep = self._develop(self._dng(None), engine="numpy", demosaic="noise-aware", noise_read="mpcws")
+        self.assertEqual(mrep.demosaic, "noise-aware")
+        self.assertEqual(len(mpx), len(epx))
         _, _, _, hfrep = self._develop(self._dng(None), engine="numpy", demosaic="noise-aware", half=True)
         self.assertEqual(hfrep.demosaic, "noise-aware")
         # A file with a profile ignores the flag either way: the profile drives the blend.

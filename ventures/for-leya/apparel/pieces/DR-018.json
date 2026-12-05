@@ -1,0 +1,449 @@
+{
+  "id": "DR-018",
+  "name": "Cape-sleeve crepe evening gown",
+  "category": "dress",
+  "occasion": [
+    "evening"
+  ],
+  "description": "Floor-length column gown in heavy silk crepe with a high round neck and capes in place of sleeves, attached at the shoulder and armhole and falling free to hip level. The back is cut to a V to the shoulder blades with an invisible zip below. The body skims the figure with bust and waist darts and a gentle flare to the hem; fully lined.",
+  "design_details": [
+    "High round front neckline finished with an organza-backed self facing",
+    "Capes cut as a near-half circle, attached along the shoulder seam and upper armhole, hanging to hip level with the arm passing beneath",
+    "Back neckline in a V to about 18 cm below the nape, edges stayed with silk organza tape",
+    "Side bust darts and front/back waist darts; body flares gently from mid-thigh to a slight sweep at the floor",
+    "Cape edges double-layer self crepe (self-lined), turned and edge-stitched invisibly by hand",
+    "60 cm invisible zip at CB from the V point; blind-stitched 4 cm hem"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M134 32 Q150 44 166 32 L188 40 C186 60 186 74 190 86 C188 120 186 140 186 152 C193 175 196 195 194 212 C204 270 214 330 222 384 C190 390 110 390 78 384 C86 330 96 270 106 212 C104 195 107 175 114 152 C114 140 112 120 110 86 C114 74 114 60 112 40 Z\" fill=\"#fff\"/><path d=\"M136 36 Q150 47 164 36\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M112 104 L132 112 M188 104 L168 112\" stroke-width=\"0.9\"/><path d=\"M132 152 L134 196 M168 152 L166 196\" stroke-width=\"0.9\"/><path d=\"M80 379 C110 385 190 385 220 379\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M134 32 L112 40 C98 60 80 130 66 210 Q88 218 108 212 L111 90 C114 74 114 60 112 40 Z\" fill=\"#fff\"/><path d=\"M166 32 L188 40 C202 60 220 130 234 210 Q212 218 192 212 L189 90 C186 74 186 60 188 40 Z\" fill=\"#fff\"/><path d=\"M69 204 Q88 211 107 206 M231 204 Q212 211 193 206\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M134 32 L150 96 L166 32 L188 40 C186 60 186 74 190 86 C188 120 186 140 186 152 C193 175 196 195 194 212 C204 270 214 330 222 384 C190 390 110 390 78 384 C86 330 96 270 106 212 C104 195 107 175 114 152 C114 140 112 120 110 86 C114 74 114 60 112 40 Z\" fill=\"#fff\"/><path d=\"M138 36 L150 86 L162 36\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M150 96 L150 386\" stroke-width=\"0.9\"/><path d=\"M153 98 L153 212\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><rect x=\"147\" y=\"210\" width=\"6\" height=\"8\" rx=\"1\" stroke-width=\"1\"/><path d=\"M130 152 L132 200 M170 152 L168 200\" stroke-width=\"0.9\"/><path d=\"M80 379 C110 385 190 385 220 379\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M134 32 L112 40 C98 60 80 130 66 210 Q88 218 108 212 L111 90 C114 74 114 60 112 40 Z\" fill=\"#fff\"/><path d=\"M166 32 L188 40 C202 60 220 130 234 210 Q212 218 192 212 L189 90 C186 74 186 60 188 40 Z\" fill=\"#fff\"/><path d=\"M69 204 Q88 211 107 206 M231 204 Q212 211 193 206\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M60 70 L240 70 C250 160 250 240 230 320 C180 344 120 344 70 320 C50 240 50 160 60 70 Z\" fill=\"#fff\"/><path d=\"M100 70 C110 110 190 110 200 70\" stroke-width=\"1\"/><path d=\"M74 312 C120 334 180 334 226 312\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M63 80 C55 160 55 240 74 312 M237 80 C245 160 245 240 226 312\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M150 70 L150 96\" stroke-width=\"0.8\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Heavy silk crepe (four-ply / crepe marocain type)",
+      "composition": "100% mulberry silk",
+      "weight": "28-32 momme (~120-140 gsm)",
+      "width_cm": 114,
+      "consumption": 4.6,
+      "unit": "m",
+      "est_cost_per_unit": [
+        45,
+        85
+      ],
+      "alternatives": [
+        "Fine wool crepe (~200 gsm, warmer, cheaper, holds the cape shape more firmly)",
+        "Triacetate crepe for a lower-cost version"
+      ],
+      "notes": "Includes self-lined capes (~1.4 m). Floor length at 114 cm width forces body and cape layouts one-way; check the crepe face before cutting."
+    },
+    {
+      "role": "lining",
+      "name": "Silk crepe de chine",
+      "composition": "100% silk",
+      "weight": "12-14 momme",
+      "width_cm": 114,
+      "consumption": 2.8,
+      "unit": "m",
+      "est_cost_per_unit": [
+        16,
+        28
+      ],
+      "alternatives": [
+        "Silk habotai (cheaper, less opaque)",
+        "Cupro"
+      ]
+    },
+    {
+      "role": "interfacing",
+      "name": "Silk organza",
+      "composition": "100% silk",
+      "weight": "~35 gsm",
+      "width_cm": 140,
+      "consumption": 0.4,
+      "unit": "m",
+      "est_cost_per_unit": [
+        15,
+        25
+      ],
+      "notes": "Neck facings, V-back stay tape cut on straight grain, zip stay, cape attachment stay."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Invisible zip",
+      "spec": "60 cm, #3 coil, colour matched",
+      "qty": 1,
+      "placement": "CB from V point",
+      "est_cost_each": [
+        1.5,
+        4
+      ]
+    },
+    {
+      "name": "Hook and eye",
+      "spec": "Size 1, covered or nickel, at top of zip",
+      "qty": 1,
+      "placement": "CB",
+      "est_cost_each": [
+        0.1,
+        0.4
+      ]
+    },
+    {
+      "name": "Lingerie guards",
+      "spec": "Thread chain and press stud, shoulder seam",
+      "qty": 2,
+      "placement": "Inside shoulder seams",
+      "est_cost_each": [
+        0.2,
+        0.6
+      ]
+    },
+    {
+      "name": "Hem weights (optional)",
+      "spec": "Small flat covered weights, 2 per cape at the lower corners",
+      "qty": 4,
+      "placement": "Cape hem corners",
+      "est_cost_each": [
+        0.3,
+        1
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Silk or fine polyester (Tex 18-24), colour matched",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label, printed care/content label at left side seam",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Single ply, one-way layout, crepe allowed to relax 24 h off the roll. Cape cut twice in shell (outer and self-lining)."
+    },
+    {
+      "area": "Darts and seams",
+      "spec": "Bust and waist darts tapered to nothing, tied off; side and CB seams 1.5 cm plain, pressed open, edges overlocked or Hong Kong bound with lining at atelier level."
+    },
+    {
+      "area": "Neckline and V back",
+      "spec": "Organza-backed self facing, understitched; V edges stayed with 6 mm organza tape eased 3 mm per side so the V hugs the back."
+    },
+    {
+      "area": "Capes",
+      "spec": "Outer and self-lining sewn right sides together on the free edge, turned, edge pressed and invisibly pick-stitched 3 mm in. Basted to the armhole from front notch over the shoulder to back notch; lower armhole left free and finished by the bodice lining."
+    },
+    {
+      "area": "Armhole",
+      "spec": "Bodice armhole bagged out with lining; cape sandwiched between shell and lining along the upper armhole, organza stay in the seam."
+    },
+    {
+      "area": "Zip",
+      "spec": "Invisible zip with organza stay; lining hand-felled to zip tape; hook and eye at V point."
+    },
+    {
+      "area": "Hem",
+      "spec": "Level on the stand after 24 h hang with client shoes; 4 cm blind hem with catch-stitch. Lining 3 cm shorter, free, swing-tacked at side seams."
+    },
+    {
+      "area": "Stitching",
+      "spec": "12-14 SPI, 70/10 microtex needle."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "Across front 2.5 cm below underarm, doubled",
+      "base": 94,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "Narrowest point, doubled",
+      "base": 78,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hip",
+      "how": "20 cm below waist, doubled",
+      "base": 102,
+      "tol": 1.5,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "Front length",
+      "how": "HPS to hem at CF",
+      "base": 150,
+      "tol": 1.5,
+      "grade": 1.5
+    },
+    {
+      "code": "E",
+      "name": "Hem sweep",
+      "how": "Along hem edge, all round",
+      "base": 180,
+      "tol": 3,
+      "grade": 6
+    },
+    {
+      "code": "F",
+      "name": "Cape length",
+      "how": "Shoulder point to cape hem along the outer edge",
+      "base": 48,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "G",
+      "name": "Back V depth",
+      "how": "HPS line to V point at CB",
+      "base": 18,
+      "tol": 0.5,
+      "grade": 0.5
+    },
+    {
+      "code": "H",
+      "name": "Shoulder width",
+      "how": "Shoulder point to shoulder point across back",
+      "base": 37,
+      "tol": 0.5,
+      "grade": 1
+    },
+    {
+      "code": "J",
+      "name": "Front neck width",
+      "how": "Neck point to neck point, straight",
+      "base": 16,
+      "tol": 0.5,
+      "grade": 0.5
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "cape_length",
+      "label": "Cape length",
+      "default": "hip",
+      "choices": [
+        {
+          "id": "elbow",
+          "label": "Elbow",
+          "instructions": "Shorten cape pattern 16 cm on the radius; no weights needed.",
+          "pom_delta": {
+            "F": -16
+          },
+          "material_delta": -0.5,
+          "labour_delta_minutes": -10
+        },
+        {
+          "id": "hip",
+          "label": "Hip (base)"
+        },
+        {
+          "id": "floor",
+          "label": "Floor-length cape",
+          "instructions": "Extend capes to the hem as separate panels joined to the back armhole only, so they float behind; add weights at hem corners. Re-check width: needs extra length of fabric.",
+          "pom_delta": {
+            "F": 92
+          },
+          "material_delta": 2.2,
+          "labour_delta_minutes": 45,
+          "cost_delta": [
+            2,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "back",
+      "label": "Back neckline",
+      "default": "v",
+      "choices": [
+        {
+          "id": "high",
+          "label": "High round back",
+          "instructions": "Raise to nape with a 6 cm button-loop keyhole; zip runs from neck.",
+          "pom_delta": {
+            "G": -16
+          },
+          "labour_delta_minutes": 15,
+          "cost_delta": [
+            1,
+            3
+          ]
+        },
+        {
+          "id": "v",
+          "label": "V to shoulder blades (base)"
+        },
+        {
+          "id": "low_v",
+          "label": "Low V to waist",
+          "instructions": "V to 2 cm above natural waist, organza tape stay eased 5 mm per side; shoulder seam angle adjusted and fit checked to stop capes pulling off the shoulder.",
+          "pom_delta": {
+            "G": 22
+          },
+          "labour_delta_minutes": 30
+        }
+      ]
+    },
+    {
+      "id": "slit",
+      "label": "Slit",
+      "default": "none",
+      "choices": [
+        {
+          "id": "none",
+          "label": "No slit (base)"
+        },
+        {
+          "id": "side",
+          "label": "Left side slit to knee",
+          "instructions": "Open left side seam from 45 cm above hem; mitred faced corners, lining slit 1 cm longer, bartack at top.",
+          "labour_delta_minutes": 25
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "label": "Fit",
+      "default": "column",
+      "choices": [
+        {
+          "id": "column",
+          "label": "Skimming column (base, ~6 cm ease at hip)"
+        },
+        {
+          "id": "close",
+          "label": "Close fit through hip",
+          "instructions": "Take 1 cm off side seams from waist to knee; add 25 cm CB walking slit or side slit for movement.",
+          "pom_delta": {
+            "C": -4
+          },
+          "labour_delta_minutes": 15
+        }
+      ]
+    },
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "floor",
+      "choices": [
+        {
+          "id": "ankle",
+          "label": "Ankle",
+          "instructions": "Shorten 8 cm; recalc sweep.",
+          "pom_delta": {
+            "D": -8,
+            "E": -8
+          },
+          "material_delta": -0.2
+        },
+        {
+          "id": "floor",
+          "label": "Floor (base, 1 cm off floor in client shoes)"
+        },
+        {
+          "id": "train",
+          "label": "Short sweep train",
+          "instructions": "Extend CB and back panels 25 cm into a curved sweep; add hem tape and lining to match.",
+          "pom_delta": {
+            "E": 40
+          },
+          "material_delta": 0.6,
+          "labour_delta_minutes": 40
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Black",
+    "Ivory",
+    "Oxblood",
+    "Bottle green",
+    "Midnight navy"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Waist",
+    "High hip",
+    "Full hip",
+    "Across front",
+    "Across back",
+    "Shoulder width",
+    "Shoulder point to bust point",
+    "Shoulder to waist (front and back)",
+    "Waist to desired hem",
+    "Height (with shoes worn)",
+    "Nape to waist",
+    "Arm length (shoulder to wrist)",
+    "Upper arm",
+    "Height of heel to be worn"
+  ],
+  "labour_minutes": [
+    300,
+    440
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Ideal route. Toile in a similar-weight crepe (not calico) so the capes' drape can be judged; two fittings, the second in shoes for the hem."
+    },
+    "mtm_factory": {
+      "notes": "Straightforward body; the risk is cape attachment and the V back gaping. Require a toile on first order and photos on a form of the back."
+    },
+    "bulk_factory": {
+      "notes": "Simple to grade but fabric-heavy; heavy silk crepe minimums may set the run size. Approve size set on a form with the V back stayed.",
+      "moq": [
+        20,
+        60
+      ]
+    }
+  },
+  "qc": [
+    "Hem level within 0.5 cm on the stand after hang",
+    "V back lies flat against the form, no gaping at the edges",
+    "Capes hang symmetrically, lengths within 0.5 cm, edges not rolling to show the self-lining seam",
+    "Darts smooth with no dimple at the point",
+    "Zip invisible, no puckering; lining does not show at neck, V or hem",
+    "Measurements within tolerance on POM A-J"
+  ],
+  "care": "Dry clean only. Steam rather than iron; if pressing, use a press cloth on the reverse at silk setting.",
+  "labels": "Main woven label at CB neck facing below the V point (on lining); care/content label at left side lining seam.",
+  "packaging": "Hung on a padded hanger with hanging loops at the waist so the weight does not drag the shoulders; long breathable garment bag.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "Cape-sleeve column gown is a widely used generic eveningwear silhouette. Plain crepe, no branded hardware, embellishment or signature trims."
+  },
+  "open_questions": [
+    "Heavy silk crepe weight availability: 28-32 momme may need a minimum order; confirm whether wool crepe is acceptable as the fallback."
+  ]
+}

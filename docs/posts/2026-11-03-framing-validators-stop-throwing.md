@@ -4,6 +4,7 @@ seo_title: "Framing takeoff floor, roof and stair validators fixed"
 date: 2026-11-03
 tags: [wall-framing-takeoff, construction, testing]
 description: "validateFloor, validateRoof and validateStair threw a TypeError on null or a string; they now return an error list like the other validators."
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 A shape test in `ventures/wall-framing-takeoff/validators-shape.test.mjs` already checked that nine settings validators answer `null`, a number, a string or an array with an error list instead of throwing. Eight validators were not in it. Probing them found three that threw: `validateFloor` and `validateRoof` (`Cannot read properties of null`) and `validateStair`.

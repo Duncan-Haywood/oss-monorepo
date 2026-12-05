@@ -15,3 +15,6 @@ import TheismFormal.AndersonTransient
 import TheismFormal.AndersonHorn
 import TheismFormal.AndersonSep
 import TheismFormal.AndersonNP
+import TheismFormal.AndersonKT
+import TheismFormal.AndersonK5
+import TheismFormal.AndersonSAT

@@ -3,6 +3,7 @@ title: "A traced floor plan that survives a page reload"
 date: 2026-10-29
 description: "The wall-framing takeoff sketch editor now keeps your scanned plan, its scale and its straightening on your device, so a reload no longer costs the setup."
 tags: [wall-framing-takeoff, construction]
+folded_into: writing/draw-or-trace-a-floor-plan-for-a-framing-takeoff/
 ---
 
 The plan sketch in the wall-framing takeoff lets you trace over a scanned or

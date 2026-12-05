@@ -21,6 +21,24 @@ class ScanFile(unittest.TestCase):
     def test_owner_mit_licence_is_quiet(self):
         self.assertEqual(kinds("ventures/x/LICENSE", MIT.format(year=2026, holder="Duncan Haywood")), [])
 
+    def test_owner_fsl_licence_is_quiet(self):
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "portfolio", "monetization"))
+        from relicense_fsl import FSL_TEXT
+        self.assertEqual(kinds("ventures/x/LICENSE", FSL_TEXT.format(year=2026, holder="Duncan Haywood")), [])
+        got = kinds("vendor/LICENSE", FSL_TEXT.format(year=2024, holder="Functional Software, Inc."))
+        self.assertEqual(got, [("licence file", "FSL-1.1-MIT; Functional Software, Inc")])
+
+    def test_owner_all_rights_reserved_notice_is_quiet(self):
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..")
+        with open(os.path.join(root, "portfolio", "monetization", "licences", "ALL-RIGHTS-RESERVED")) as fh:
+            text = fh.read()
+        self.assertEqual(kinds("ventures/x/LICENSE", text), [])
+        foreign = text.replace("Duncan Haywood", "Someone Else Ltd")
+        self.assertEqual(kinds("vendor/LICENSE", foreign), [("licence file", "all rights reserved; Someone Else Ltd. All rights reserved")])
+
+    def test_owner_fsl_spdx_is_quiet(self):
+        self.assertEqual(kinds("a/b.rs", "// SPDX-License-Identifier: FSL-1.1-MIT\n"), [])
+
     def test_foreign_mit_licence_is_a_signal(self):
         got = kinds("vendor/LICENSE", MIT.format(year=2019, holder="Stef Busking"))
         self.assertEqual(got, [("licence file", "MIT; Stef Busking")])
@@ -58,6 +76,22 @@ class ScanFile(unittest.TestCase):
     def test_gpl_banner(self):
         got = kinds("a/b.c", "/* This program is distributed under the GNU General Public License */\n")
         self.assertEqual(got, [("banner", "GPL family")])
+
+    def test_whole_file_prefilters_keep_every_line_signal(self):
+        """scan_file skips a pattern the whole text lacks; each spelling still reaches its line."""
+        cases = [
+            ("// COPYRIGHT 2020 Acme Corp\n", [("copyright", "Acme Corp")]),
+            ("// coPyRiGhT (c) 2019-2021 Acme\n", [("copyright", "Acme")]),
+            ("// \u00a9 2018 Acme Ltd\n", [("copyright", "Acme Ltd")]),
+            ("/* CC BY-NC 4.0 */\n", [("banner", "CC non-commercial")]),
+            ("/* CC-BY-NC-SA */\n", [("banner", "CC non-commercial")]),
+            ("/* Attribution-NonCommercial 4.0 */\n", [("banner", "CC non-commercial")]),
+            ("/* BY-NC alone is no banner */\n", []),
+            ("let a = 1;\n// Copyright 2020 Acme\n/* Mozilla Public License */\n",
+             [("copyright", "Acme"), ("banner", "MPL-2.0")]),
+        ]
+        for text, want in cases:
+            self.assertEqual(kinds("a/b.js", text), want, text)
 
     def test_prose_is_not_scanned_for_banners(self):
         self.assertEqual(kinds("docs/posts/x.md", "the GNU General Public License says\n"), [])

@@ -23,6 +23,7 @@
  * and tells the owner to run it in the Simulator before submitting.
  */
 import fs from 'node:fs/promises';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { toolUrl, BASE_URL } from './bluesky.mjs';
@@ -239,7 +240,7 @@ const ICON_CONTENTS = `${JSON.stringify({
 export async function buildIos({ slug, dir, baseUrl = BASE_URL }) {
   const ext = await buildExtension({ slug, dir });
   if (ext.skip) return { skip: ext.skip };
-  const html = await fs.readFile(path.join(dir, 'index.html'), 'utf8');
+  const html = readFileSync(path.join(dir, 'index.html'), 'utf8');
   const title = /<title>([^<]*)<\/title>/i.exec(html)?.[1] ?? slug;
   const description = /<meta\s+name=["']description["']\s+content=["']([^"']*)["']/i.exec(html)?.[1] ?? '';
   const name = storeName(title);
@@ -295,7 +296,7 @@ export async function buildIos({ slug, dir, baseUrl = BASE_URL }) {
     },
   }, null, 2)}\n`;
   const short = shortDescription(description).slice(0, 30);
-  files['store-listing.md'] = `# ${name}\n\n**Name (${name.length}/30):** ${name}\n\n**Subtitle (30 max):** ${short || name}\n\n## Description\n\n${description}\n\nFree and open source (MIT). It runs on your device with no account, no ads and no tracking. Your entries stay on the device and are never sent anywhere, and the app is built so it cannot reach the network.\n\nAn aid, not legal, tax, financial or professional advice. No warranty.\n\n## App Privacy (App Store Connect)\n\n- Data collection: **Data Not Collected**\n- Tracking: **No**\n- Privacy policy URL: ${toolUrl(slug)} (nothing is collected, so there is nothing to disclose)\n- Export compliance: uses no encryption beyond the OS (\`ITSAppUsesNonExemptEncryption\` is false)\n- Age rating: 4+ (no objectionable content, no user-generated content)\n\n## Links\n\n- Web version / support URL: ${tagUrl(toolUrl(slug), 'ios')}\n- Source: ${REPO_URL}/tree/main/ventures/${slug}\n\n## Category\n\nBusiness, Finance or Productivity, whichever fits the tool.\n`;
+  files['store-listing.md'] = `# ${name}\n\n**Name (${name.length}/30):** ${name}\n\n**Subtitle (30 max):** ${short || name}\n\n## Description\n\n${description}\n\nFree to use and source available (FSL-1.1-MIT). It runs on your device with no account, no ads and no tracking. Your entries stay on the device and are never sent anywhere, and the app is built so it cannot reach the network.\n\nAn aid, not legal, tax, financial or professional advice. No warranty.\n\n## App Privacy (App Store Connect)\n\n- Data collection: **Data Not Collected**\n- Tracking: **No**\n- Privacy policy URL: ${toolUrl(slug)} (nothing is collected, so there is nothing to disclose)\n- Export compliance: uses no encryption beyond the OS (\`ITSAppUsesNonExemptEncryption\` is false)\n- Age rating: 4+ (no objectionable content, no user-generated content)\n\n## Links\n\n- Web version / support URL: ${tagUrl(toolUrl(slug), 'ios')}\n- Source: ${REPO_URL}/tree/main/ventures/${slug}\n\n## Category\n\nBusiness, Finance or Productivity, whichever fits the tool.\n`;
   files['BUILD.md'] = `# Build ${name} for the App Store\n\nThis folder is the input to [XcodeGen](https://github.com/yonaskolb/XcodeGen). It bundles the tool's page and the files it imports under \`Web/\` and shows them in a WKWebView over an \`app://\` scheme whose Content-Security-Policy forbids network access. Nothing here is signed or uploaded.\n\n**Not compiled in the session that generated it** (no Xcode there). Run it in the Simulator and confirm the tool works, a CSV export opens the share sheet and no link loads inside the app, before you submit. If the page is blank, open Safari's Develop menu > Simulator > the app and read the console: a Content-Security-Policy violation names the blocked file.\n\n1. Install Xcode 15 or later and \`brew install xcodegen\` on a Mac.\n2. \`xcodegen generate\` in this folder, then \`open ToolApp.xcodeproj\`.\n3. Target ToolApp > Signing & Capabilities: choose your Team. If \`${bundleId}\` is taken, change the bundle id (here and in \`project.yml\`).\n4. Run on an iPhone Simulator. Then Product > Archive > Distribute App > App Store Connect.\n5. In App Store Connect create the app and paste \`store-listing.md\`: the App Privacy answers are Data Not Collected and no tracking. Add screenshots (6.7-inch iPhone at least).\n6. Submit to TestFlight first, then App Review.\n\nYou need an Apple Developer Program membership (annual fee, identity verification). Read App Review Guideline 4.2 (minimum functionality): Apple rejects apps that are only a repackaged website. This one is a standalone offline tool, which is the defensible case, but publish a few tools people return to weekly, not a hundred near-identical listings. Read the current guidelines on the day; this file did not.\n`;
   return { name, bundleId, files };
 }
@@ -304,7 +305,7 @@ export async function discover(root = REPO_ROOT) {
   const dir = path.join(root, 'ventures');
   const out = [];
   for (const e of await fs.readdir(dir, { withFileTypes: true })) {
-    if (e.isDirectory() && await fs.stat(path.join(dir, e.name, 'index.html')).then(() => true, () => false)) out.push(e.name);
+    if (e.isDirectory() && existsSync(path.join(dir, e.name, 'index.html'))) out.push(e.name);
   }
   return out.sort();
 }

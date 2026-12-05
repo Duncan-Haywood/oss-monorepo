@@ -1,0 +1,424 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtJauCjAFB4RDFYv6Gu",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T15:33:01Z",
+  "ended": "2026-12-01T15:35:38Z",
+  "wall_minutes": 9.75,
+  "tokens_in": 4070743,
+  "tokens_out": 20032,
+  "cost_usd": 1.8258,
+  "tool_calls": 50,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21088",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "A one-off repro via `npx vitest` hung past the tool timeout (npx resolution); calling node_modules/.bin/vitest with --config vitest.unit.config.ts, the way redteam.py does, ran in about 1 s."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "CLAUDE.md",
+      "issue": "`roadmap_claim.py process --slug redteam-payapps-<date>` reported DONE because an earlier run that day used the same slug. Red-team slugs need a target suffix; the prompt doesn't say so."
+    },
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "The payapps packages/ tree is almost fully mutated already (57 of 67 skipped with --fresh). The 159 app files only appear after `pnpm install`, which `targets` does mention, but the prompt could point fresh runs at apps/ first."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new or extended post: this is an internal QA run fixing two matching bugs, and the owner wants consolidated customer and SEO posts, not a post per PR. The record and the PR body carry the write-up.",
+      "did": "No post",
+      "result": "n/a"
+    },
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "Step 4b asks for an automated guard for the class. A repo-wide lint for ASCII-only name keys would also flag the many legitimate slug builders, so I added a narrower guard: a test that joint-share's vendorKey is the shared function, so the copy can't drift again.",
+      "did": "Identity test in joint-share.test.ts",
+      "result": "Passes; it fails if a local copy comes back"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Purple-team run on PayApps (bet #1). Before: 12/17 caught; after: 17/17. 2 real defects patched (vendorKey dropped non-ASCII letters; joint-share had a drifted vendorKey copy). Guard added: a vendorKey identity test. Verified: payapps unit suite 218 files / 2240 tests pass; tsc --noEmit exits 0; 16 related worker suites (105 tests) pass; biome is clean. CSV exports checked by hand: every text/csv builder goes through csvCell/formulaSafe. Not fixed: gc-export/textura-billing.ts:225 builds a similar ASCII-only key for line matching, which is a possible collision on non-ASCII line names. Not reproduced, so not recorded as a defect.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/csv-safe.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/csv-safe.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 780902282,
+        "commit": "ded4c69ad",
+        "sites": 1,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/csv-safe.ts",
+            "line": 16,
+            "col": 31,
+            "operator": "and-to-or",
+            "before": "return FORMULA_START.test(s) && !PLAIN_NUMBER.test(s) ? `'${s}` : s;",
+            "after": "return FORMULA_START.test(s) || !PLAIN_NUMBER.test(s) ? `'${s}` : s;",
+            "line_text": "  return FORMULA_START.test(s) && !PLAIN_NUMBER.test(s) ? `'${s}` : s;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/timesheets.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/timesheets.test.ts src/shared/timesheet-certified.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 138003113,
+        "commit": "ded4c69ad",
+        "sites": 132,
+        "baseline_seconds": 0.7,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/timesheets.ts",
+            "line": 52,
+            "col": 30,
+            "operator": "plus-to-minus",
+            "before": "return new Date(t.getTime() + n * DAY_MS).toISOString().slice(0, 10);",
+            "after": "return new Date(t.getTime() - n * DAY_MS).toISOString().slice(0, 10);",
+            "line_text": "  return new Date(t.getTime() + n * DAY_MS).toISOString().slice(0, 10);",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/timesheets.ts",
+            "line": 70,
+            "col": 68,
+            "operator": "const-plus-one",
+            "before": "export const weekEnding = (weekStart: string) => addDays(weekStart, 6);",
+            "after": "export const weekEnding = (weekStart: string) => addDays(weekStart, 7);",
+            "line_text": "export const weekEnding = (weekStart: string) => addDays(weekStart, 6);",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/timesheets.ts",
+            "line": 135,
+            "col": 29,
+            "operator": "const-plus-one",
+            "before": "out[i] = (out[i] ?? 0) + 1;",
+            "after": "out[i] = (out[i] ?? 0) + 2;",
+            "line_text": "    out[i] = (out[i] ?? 0) + 1;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/timesheets.ts",
+            "line": 143,
+            "col": 44,
+            "operator": "const-plus-one",
+            "before": "Math.round((hundredths * rateCents * 3) / 200);",
+            "after": "Math.round((hundredths * rateCents * 3) / 201);",
+            "line_text": "  Math.round((hundredths * rateCents * 3) / 200);",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/timesheets.ts",
+            "line": 160,
+            "col": 31,
+            "operator": "const-plus-one",
+            "before": "const reg = mine.map(() => 0);",
+            "after": "const reg = mine.map(() => 1);",
+            "line_text": "    const reg = mine.map(() => 0);",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/timesheets.ts",
+            "line": 161,
+            "col": 30,
+            "operator": "const-plus-one",
+            "before": "const ot = mine.map(() => 0);",
+            "after": "const ot = mine.map(() => 1);",
+            "line_text": "    const ot = mine.map(() => 0);",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/timesheets.ts",
+            "line": 164,
+            "col": 22,
+            "operator": "lt-to-le",
+            "before": "for (let d = 0; d < 7; d++) {",
+            "after": "for (let d = 0; d <= 7; d++) {",
+            "line_text": "    for (let d = 0; d < 7; d++) {",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "gap: computeWeek read an eighth day if a row carried one; test 'reads the seven days of the week and nothing past them'"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/timesheets.ts",
+            "line": 268,
+            "col": 32,
+            "operator": "plus-to-minus",
+            "before": "amountCents: c.wagesCents + burdenCents,",
+            "after": "amountCents: c.wagesCents - burdenCents,",
+            "line_text": "      amountCents: c.wagesCents + burdenCents,",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/joint-share.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/joint-share.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 1007617909,
+        "commit": "ded4c69ad",
+        "sites": 34,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/joint-share.ts",
+            "line": 48,
+            "col": 44,
+            "operator": "true-to-false",
+            "before": "a.id.localeCompare(b.id, \"en\", { numeric: true });",
+            "after": "a.id.localeCompare(b.id, \"en\", { numeric: false });",
+            "line_text": "  a.id.localeCompare(b.id, \"en\", { numeric: true });",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "gap: same-day QuickBooks bill ids ordered as text ('10' before '9'); test 'orders bills of one day by QuickBooks id as numbers'"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/joint-share.ts",
+            "line": 79,
+            "col": 40,
+            "operator": "or-to-and",
+            "before": "if (!Number.isSafeInteger(shareCents) || shareCents <= 0) {",
+            "after": "if (!Number.isSafeInteger(shareCents) && shareCents <= 0) {",
+            "line_text": "  if (!Number.isSafeInteger(shareCents) || shareCents <= 0) {",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "gap: NaN or fractional share passed the guard / a one-cent share was refused; test 'refuses a share that is not a whole number of cents, and takes a one-cent share'"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/joint-share.ts",
+            "line": 79,
+            "col": 57,
+            "operator": "const-plus-one",
+            "before": "if (!Number.isSafeInteger(shareCents) || shareCents <= 0) {",
+            "after": "if (!Number.isSafeInteger(shareCents) || shareCents <= 1) {",
+            "line_text": "  if (!Number.isSafeInteger(shareCents) || shareCents <= 0) {",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "gap: NaN or fractional share passed the guard / a one-cent share was refused; test 'refuses a share that is not a whole number of cents, and takes a one-cent share'"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/joint-share.ts",
+            "line": 80,
+            "col": 17,
+            "operator": "false-to-true",
+            "before": "return { ok: false, problem: \"This payment has no supplier share to send.\" };",
+            "after": "return { ok: true, problem: \"This payment has no supplier share to send.\" };",
+            "line_text": "    return { ok: false, problem: \"This payment has no supplier share to send.\" };",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/joint-share.ts",
+            "line": 82,
+            "col": 23,
+            "operator": "eq-flip",
+            "before": "if (pickedIds.length === 0) {",
+            "after": "if (pickedIds.length !== 0) {",
+            "line_text": "  if (pickedIds.length === 0) {",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/joint-share.ts",
+            "line": 83,
+            "col": 17,
+            "operator": "false-to-true",
+            "before": "return { ok: false, problem: \"Pick the supplier's bill (or bills) the share paid.\" };",
+            "after": "return { ok: true, problem: \"Pick the supplier's bill (or bills) the share paid.\" };",
+            "line_text": "    return { ok: false, problem: \"Pick the supplier's bill (or bills) the share paid.\" };",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/joint-share.ts",
+            "line": 85,
+            "col": 30,
+            "operator": "neq-flip",
+            "before": "if (new Set(pickedIds).size !== pickedIds.length) {",
+            "after": "if (new Set(pickedIds).size === pickedIds.length) {",
+            "line_text": "  if (new Set(pickedIds).size !== pickedIds.length) {",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/joint-share.ts",
+            "line": 92,
+            "col": 29,
+            "operator": "le-to-lt",
+            "before": "if (!b || b.balanceCents <= 0) {",
+            "after": "if (!b || b.balanceCents < 0) {",
+            "line_text": "    if (!b || b.balanceCents <= 0) {",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "gap: a picked bill QuickBooks shows as paid (balance 0) was accepted; test 'refuses a picked bill that QuickBooks shows as paid'"
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/payapps/apps/payapps/src/shared/sub-certificates.ts",
+        "issue": "vendorKey dropped every letter outside a-z, so '\u00d8st Drywall' and 'St. Drywall' got one key (the Subs and suppliers page grouped them and offered to merge two companies; a certificate could count for the wrong sub) and 'M\u00fcller' did not match 'Muller'. Now NFKD-folds accents and keeps Unicode letters.",
+        "patched": true
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/src/shared/joint-share.ts",
+        "issue": "A drifted copy of vendorKey stripped company suffixes anywhere in a name, so a joint check payable to 'Op Supply' auto-matched the QuickBooks vendor 'Co-Op Supply'. Now re-exports the one vendorKey from sub-certificates.ts (trailing suffixes only).",
+        "patched": true
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "89b9e7af-8c9a-5c86-b7d0-f465f7493630",
+    "transcripts": 1,
+    "first": "2026-12-01T15:33:01Z",
+    "last": "2026-12-01T15:42:46Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 49,
+        "input": 95,
+        "output": 20032,
+        "thinking": 4999,
+        "cache_read": 3992359,
+        "cache_write_5m": 0,
+        "cache_write_1h": 78289,
+        "api_equivalent_usd": 1.8258,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 49,
+      "input": 95,
+      "output": 20032,
+      "thinking": 4999,
+      "cache_read": 3992359,
+      "cache_write_5m": 0,
+      "cache_write_1h": 78289,
+      "api_equivalent_usd": 1.8258,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.981,
+    "tool_calls": 50,
+    "tools": {
+      "Bash": 49,
+      "TaskStop": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.75,
+      "active_minutes": 9.75,
+      "model_minutes": 4.35,
+      "tool_minutes": 5.4,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "senior engineer: mutation triage, two bug fixes with tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 164.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

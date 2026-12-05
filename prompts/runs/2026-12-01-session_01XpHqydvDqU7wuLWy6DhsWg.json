@@ -1,0 +1,130 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqydvDqU7wuLWy6DhsWg",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md (scheduled)",
+  "input_sha256": "20453bb101005f0b2b7a2bbd00593c1743d9646a6ac22be06239cc431a0993d8",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T03:38:47Z",
+  "ended": "2026-12-01T03:46:38Z",
+  "wall_minutes": 8.06,
+  "tokens_in": 7000417,
+  "tokens_out": 39700,
+  "cost_usd": 3.3517,
+  "tool_calls": 60,
+  "task": "Bet #1 front door: Nevada notice of right to lien page (NRS 108.245) with date calculator and fill-in statutory notice",
+  "projects": [
+    "pay-app-guides",
+    "payapps"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20906",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 11,
+  "outcome": "success",
+  "errors": [
+    "First venture-preflight run failed on the extended post's seo_title (80 chars > 70); shortened and reran."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "I guessed a --list flag to see an app's claims; it does not exist. Running `roadmap_claim.py <app>` with no flag is the listing, which the help text does not say."
+    },
+    {
+      "file": "ventures/pay-app-guides/style.css",
+      "issue": "Long <select> options overflowed a 390 px viewport on the Oregon notice page (scrollWidth 478), and no page test catches it. Fixed in style.css; a phone-width overflow check for guide pages would catch the next one."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-11-28-washington-oregon-lien-notices-reach-back.md (extended to Nevada, not a new post, per the consolidation rule)"
+  ],
+  "goal": "$10k MRR: search front door into PayApps (bet #1) for Nevada subs and suppliers",
+  "notes": "Security queue: nothing to claim (exit 3). Ideas inbox: empty. route -> ventures/1. roadmap_claim --bets: no free ungated item; 'Start here' said front-door pages, fewest on bet #1. Claimed payapps --slug nevada-notice-of-right-to-lien. Statute fetched from leg.state.nv.us (reachable, 200), decoded as cp1252, snapshot in sources/nv-108.txt. Dates hand-counted. Verification: run_venture_tests.py pay-app-guides ok (556 tests) + site page checks ok; check_posts ok; Playwright 390px: no console errors, no horizontal overflow after the style.css fix. venture-preflight: rerun after the seo_title fix (see PR).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "ee65c48e-fb47-552f-82eb-3e13aad02157",
+    "transcripts": 1,
+    "first": "2026-12-01T03:38:47Z",
+    "last": "2026-12-01T03:46:50Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 55,
+        "input": 103,
+        "output": 39700,
+        "thinking": 6925,
+        "cache_read": 6851947,
+        "cache_write_5m": 0,
+        "cache_write_1h": 148367,
+        "api_equivalent_usd": 3.3517,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 55,
+      "input": 103,
+      "output": 39700,
+      "thinking": 6925,
+      "cache_read": 6851947,
+      "cache_write_5m": 0,
+      "cache_write_1h": 148367,
+      "api_equivalent_usd": 3.3517,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.979,
+    "tool_calls": 60,
+    "tools": {
+      "Bash": 58,
+      "Write": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.06,
+      "active_minutes": 8.06,
+      "model_minutes": 5.58,
+      "tool_minutes": 2.47,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "statute reading, calculator module, tests and page for a paralegal-developer, compared with the Oregon page",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 179.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

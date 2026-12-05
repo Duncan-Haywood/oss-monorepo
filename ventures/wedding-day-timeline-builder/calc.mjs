@@ -426,7 +426,7 @@ export function timelineText(plan, p, view = "all") {
   return out.join("\n") + "\n";
 }
 
-const icsEscape = (t) => String(t).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+const icsEscape = (t) => String(t).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r\n|\r|\n/g, "\\n");
 const icsStamp = (iso, mins) => {
   const base = parseDate(iso).getTime() + Math.round(mins) * 60000;
   const d = new Date(base);

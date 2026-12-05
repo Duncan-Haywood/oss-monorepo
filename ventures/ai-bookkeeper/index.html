@@ -10,7 +10,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Bookkeeper">
   <title>AI Bookkeeper: free double-entry books from your bank CSV, that learn</title>
-  <meta name="description" content="Free AI bookkeeping in your browser. Import bank and card CSVs, get an account suggested for every line with a reason, file the review queue once and it learns your payees. Transfers paired, trial balance, P&amp;L, balance sheet, close checks, QuickBooks and Xero journals. Nothing uploaded.">
+  <meta name="description" content="Free AI bookkeeping in your browser: import bank CSVs, get an account for every line with a reason, then a trial balance, P&amp;L and Xero or QuickBooks journals.">
   <meta property="og:title" content="AI Bookkeeper: double-entry books that learn from your corrections">
   <meta property="og:description" content="Bank and card CSVs in, balanced books out. Learns your payees, pairs transfers, reconciles to the statement, exports QuickBooks Online, Xero and IIF journals. Optional AI on your own key or a local model.">
   <link rel="canonical" href="./index.html">
@@ -71,14 +71,23 @@
     @media (min-width: 480px) { div.grid:has(#pp-account) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 339px), 1fr)); } }
   </style>
   <!-- select-track:end -->
+<style>/* cta-row-phone: when the call-to-action pair wraps on a phone, each button fills its line
+   instead of leaving a ragged stack (polish 2026-11-19). Checked by platform/pages/cta-row-phone.test.mjs. */
+@media (max-width: 560px) {
+  .cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .cta-row > a.cta { flex: 1 1 auto; text-align: center; margin: 0; }
+}
+</style>
+<style>/* flagship-hero */ header .eyebrow { font-size: .78rem; font-weight: 700; letter-spacing: .08em; line-height: 1.5; color: #183d2a; margin: 0 0 8px; } header details.hero-more { margin: 0 0 12px; } header details.hero-more summary { cursor: pointer; font-weight: 600; color: #183d2a; padding: 4px 0; } header details.hero-more summary:focus-visible { outline: 3px solid #183d2a; outline-offset: 2px; border-radius: 4px; } header details.hero-more p { margin: 6px 0 0; }</style>
 </head>
 <body>
   <header>
-    <p class="note">AI BOOKKEEPER · DOUBLE-ENTRY · RUNS IN YOUR BROWSER · NOTHING UPLOADED</p>
+    <p class="note eyebrow">AI BOOKKEEPER · NOTHING UPLOADED</p>
     <h1>Books from your bank file that learn your business.</h1>
     <p class="cta-row"><a class="cta" href="#h-import">Import a bank file</a> <a class="cta alt" href="#h-import" id="cta-example">Try the example</a></p>
-    <p>Import the <strong>CSV from your bank and your card</strong>. Every line gets a <strong>suggested account, a confidence and the reason</strong>. You file the ones it is unsure of, and it <strong>remembers</strong>: next month the payees you have filed post themselves. A card payment from checking is <strong>paired into one transfer</strong>, not counted as an expense. Out come a <strong>trial balance, profit and loss and balance sheet</strong>, the <strong>close checks</strong> a bookkeeper runs, and journals for <strong>QuickBooks Online, Xero</strong> or your accountant.</p>
-    <p class="note">AI is optional: on your own API key or a model running on your own computer, it suggests accounts for the lines still in review, and never posts by itself. Independent of every bank, card issuer and accounting software company. Not accounting or tax advice.</p>
+    <p class="lede">Import the CSV from your bank and your card. Every line gets a <strong>suggested account and the reason</strong>, and the payees you file <strong>post themselves</strong> next month. Out come a trial balance, profit and loss and balance sheet.</p>
+    <details class="hero-more"><summary>What else it does</summary><p>You file the lines it is unsure of, and it remembers them. A card payment from checking is paired into one transfer, not counted as an expense. With the statements come the close checks a bookkeeper runs, and journals for QuickBooks Online, Xero or your accountant.</p><p>AI is optional: on your own API key or a model running on your own computer, it suggests accounts for the lines still in review, and never posts by itself.</p></details>
+    <p class="note">Independent of every bank, card issuer and accounting software company. Not accounting or tax advice.</p>
     <nav class="pf-jump" aria-label="Guides"><a href="./how-to-do-bookkeeping-from-bank-statements.html">How to do it from bank statements</a><a href="./vs-quickbooks-xero-wave.html">vs QuickBooks, Xero, Wave</a><a href="#guides">Guides by business (44)</a><a href="./tax-calendar.html">Free tax calendar</a></nav>
   </header>
 
@@ -467,7 +476,7 @@
   <section class="card" aria-labelledby="h-how">
     <h2 id="h-how">How it decides, and what it leaves out</h2>
     <p><strong>Four layers, two hints, then you.</strong> (1) Your rules. (2) Memory: the account you chose before for the same payee, after store numbers, card numbers and reference codes are stripped ("SQ *BLUE BOTTLE 0412 OAKLAND CA" and "POS DEBIT SQ *BLUE BOTTLE 9981" are one payee). Confidence is how many times you chose it over how often you saw the payee; at three unanimous choices it reaches 0.86 and posts by itself. (3) A naive Bayes classifier trained on everything you filed, for payees it has not seen exactly; it only suggests. (4) Conservative built-in keywords for common merchants; they only suggest. Then, for review only: the bank's own category label where it names one account, a chain's name from OpenStreetMap's name-suggestion-index (a supermarket or cafe as meals, a hotel as travel, a fuel station as vehicle; BSD licence), and for a payee nothing knows yet, a guess from what kind of name it is (a person, a business) and the line's size, read against the first line of every payee you filed ("new payee: 9 of the 12 named people you filed at this size went here first"). That guess needs eight similar payees, says nothing when they split, and never posts by itself. Once it has guessed eight earlier new payees in your books, its confidence is capped at how often it was right and the reason says so ("this guess was right for 7 of 12 earlier new payees"). A language model, if you turn one on, is a fifth suggester for the review queue.</p>
-    <p><strong>Measured, on synthetic data.</strong> A seeded generator writes a year of lines for a made-up studio (payroll, software, Amazon bought for two different accounts, coffee, one-off local merchants, a card paid from checking). Importing a month at a time and filing each month's queue correctly, from the fourth month on 60% of lines posted by themselves (1,300 of 2,164), 1 of those 1,300 to the wrong account, and 84% of the review suggestions were right (542 of 642; 5 seeds, 2,892 lines; the README has the table and the command). The built-in keywords were written by the same person as the generator, so the first month's accuracy flatters them; the learning numbers are the honest part. Real bank files will be messier.</p>
+    <p><strong>Measured, on synthetic data.</strong> A seeded generator writes a year of lines for a made-up studio (payroll, software, Amazon bought for two different accounts, coffee, one-off local merchants, a card paid from checking). Importing a month at a time and filing each month's queue correctly, from the fourth month on 60% of lines posted by themselves (1,296 of 2,161), 1 of those 1,296 to the wrong account, and 86% of the review suggestions were right (594 of 688; 5 seeds, 2,887 lines; the README has the table and the command). The built-in keywords were written by the same person as the generator, so the first month's accuracy flatters them; the learning numbers are the honest part. Real bank files will be messier.</p>
     <p><strong>Not modelled:</strong> filing anything: payroll returns (a Form 941 worksheet is offered) and sales tax returns (a worksheet by jurisdiction and period is offered) are prepared, never filed; foreign-currency invoices (foreign bank accounts are covered in the CLI); and locking a period other than a closed calendar year. It starts as cash-basis bookkeeping from bank lines; the optional sections above add invoices and bills, equipment and depreciation, prepaid expenses, stock you resell and loans, and a line can be split across accounts in the review queue. Reconciles to the statement only when the file has a running balance column.</p>
   </section>
   <section class="card" id="guides" aria-labelledby="h-guides">
@@ -506,7 +515,7 @@
     <p>Everything runs in your browser. Your files are never uploaded; there are no accounts, cookies or analytics vendors. If you turn on AI, the lines described above go from your browser to the provider you chose. Anonymous feature events (<code>statement_imported</code>, <code>lines_filed</code>, <code>ai_suggested</code>, <code>exported</code>, <code>example_loaded</code>) are counted only in local storage on your device. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related: <a href="../payment-reconciliation-workbench/">payment reconciliation workbench</a>, <a href="../sales-export-to-journal/">sales export to journal</a>, <a href="../freelancer-schedule-c-categorizer/">Schedule C categorizer</a>, <a href="../quickbooks-import-csv-check/">QuickBooks import CSV check</a>.</p>
-    <p class="support">Free and open source. The <a href="LICENSE" rel="noopener">code is under an MIT licence</a>; <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> or <a href="https://buymeacoffee.com/duncanhaywood" rel="noopener">buy me a coffee</a> is entirely optional and never changes what the tool does. Chain names come from the <a href="https://github.com/osmlab/name-suggestion-index" rel="noopener">name-suggestion-index</a> (BSD 3-Clause, &copy; name-suggestion-index contributors; notice in <a href="brands.mjs" rel="noopener">brands.mjs</a>).</p>
+    <p class="support">Free to use and source visible. The <a href="LICENSE" rel="noopener">code is under an all-rights-reserved notice</a>; <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> or <a href="https://buymeacoffee.com/duncanhaywood" rel="noopener">buy me a coffee</a> is entirely optional and never changes what the tool does. Chain names come from the <a href="https://github.com/osmlab/name-suggestion-index" rel="noopener">name-suggestion-index</a> (BSD 3-Clause, &copy; name-suggestion-index contributors; notice in <a href="brands.mjs" rel="noopener">brands.mjs</a>).</p>
   </footer>
   <script>if ("serviceWorker" in navigator) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
   <script type="module">
@@ -515,38 +524,38 @@
     import { addDeferral, importDeferralsCsv, cancelDeferral, deferredRegister, deferredWaterfall } from "./deferred.mjs";
     import { newBooks, importStatement, importOfxAccounts, importQifAccounts, importCsvAccounts, categorize, suggestRules, addRules, addDocuments, writeOff, aging, addAsset, disposeAsset, register, addPrepaid, prepaidRegister, addInventoryMove, setInventoryMethod, inventoryRegister, salesTax, vatReturn, confirm, parseSplit, acceptSuggestions, reports, closeChecks, exportJournal, exportLines, status, analyze, fmt, DEFAULT_ACCOUNTS, taxableBusinessIncome, s179Carryforward } from "./engine.mjs";
     import { parseCents } from "./bank.mjs";
-    import { decodeBytes } from "./textcodec.mjs";
-    import { pdfToText } from "./pdftext.mjs";
-    import { xlsxToCsv, looksLikeXlsx } from "./xlsx.mjs";
-    import { xlsToCsv, looksLikeXls } from "./xls.mjs";
     import { setTaxTreatment, taxDepreciation, taxDepreciationCsv } from "./taxdepr.mjs";
     import { parseAccounts } from "./ledger.mjs";
     import { setOpeningBalances, clearOpeningBalances } from "./opening.mjs";
     import { detectRecurring, forecastCash } from "./recurring.mjs";
     import { addLoan, applyLoanPayments, loanRegister } from "./loans.mjs";
-    import { planBills } from "./billpay.mjs";
     import { setBudget, budgetVsActual } from "./budget.mjs";
-    import { reconcile } from "./reconcile.mjs";
     import { cashBasis } from "./cashbasis.mjs";
     import { compareProfit, precedingPeriod } from "./compare.mjs";
-    import { readPayoutReport, planPayouts, applyPayouts } from "./payouts.mjs";
     import { addPayroll, planPayroll, applyPayroll, payrollSummary, form941, employerCost } from "./payroll.mjs";
     import { addTrip, removeTrip, setHomeOffice, mileageDeduction, homeOfficeDeduction } from "./deductions.mjs";
     import { estimatedTax } from "./estimatedtax.mjs";
-    import { annualizedInstallments } from "./annualized.mjs";
-    import { scorpFromBooks } from "./scorp.mjs";
     import { salesTaxReturn, parseRateSpecs, parseDiscountSpecs, stateDiscounts, stateDueDay, stateEndMonth, stateFilingNote, stateDiscountNote, presetDiscountWarning, stateHistoryPresets, STATE_DUE_DAYS } from "./salestaxreturn.mjs";
     import { closeYear, reopenYear, yearEndReport } from "./yearend.mjs";
-    import { addReceipts, receiptReport, taxOnReceipts, planReceiptSplit, splitFromReceipt } from "./receipts.mjs";
     import { renderInvoice, setProfile, PROFILE_KEYS } from "./invoice.mjs";
     import { renderStatement } from "./statement.mjs";
     import { reminders } from "./collections.mjs";
-    import { aiSuggest } from "./ai.mjs";
     import { detectLocal, isLocal } from "./byok.mjs";
     import { record, setUsageOptOut, usageOptedOut } from "./usage.mjs";
     import { liveFileSupported, pickNewFile, pickExistingFile, readBooksFromHandle, ensureWritable, createLiveWriter, serializeBooks, rememberHandle, recallHandle, forgetHandle } from "./livefile.mjs";
 
     const $ = (sel) => document.querySelector(sel);
+    // Loaded on first use: receipts (with its OCR clean-up), payout reports and
+    // the annualized-installment worksheet are 72 kB gzip that most visits never
+    // touch, so the first render does not wait for them. The service worker
+    // still caches them for offline use.
+    let receiptsMod = null;
+    // Modules only a button or a file pick uses load on first use, once (a failed
+    // load is forgotten, so the next click retries): docs/history/ai-bookkeeper-page-perf-2026-11-24.md.
+    const onDemand = (load) => { let p = null; return () => (p ??= load().catch((e) => { p = null; throw e; })); };
+    const fileReaders = onDemand(() => Promise.all([import("./pdftext.mjs"), import("./xlsx.mjs"), import("./xls.mjs"), import("./textcodec.mjs")])
+      .then(([pdf, xlsx, xls, codec]) => ({ pdfToText: pdf.pdfToText, xlsxToCsv: xlsx.xlsxToCsv, looksLikeXlsx: xlsx.looksLikeXlsx, xlsToCsv: xls.xlsToCsv, looksLikeXls: xls.looksLikeXls, decodeBytes: codec.decodeBytes })));
+    const loadReceipts = () => import("./receipts.mjs").then((m) => (receiptsMod = m));
     const STORE = "ai-bookkeeper-books", AI_STORE = "ai-bookkeeper-ai";
     const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) { if (k === "class") e.className = v; else if (k === "text") e.textContent = v; else e.setAttribute(k, v); } for (const k of kids) e.append(k); return e; };
     const load = () => { try { const s = localStorage.getItem(STORE); return s ? JSON.parse(s) : null; } catch { return null; } };
@@ -705,6 +714,8 @@
 
     function renderReceipts() {
       if (!(books.receipts ?? []).length && !$("#receipts-text").value.trim()) { $("#receipts").replaceChildren(); return; }
+      if (!receiptsMod) { loadReceipts().then(renderReceipts, (e) => { $("#receipts-status").textContent = e.message; }); return; }
+      const { receiptReport, planReceiptSplit, splitFromReceipt, taxOnReceipts } = receiptsMod;
       const min = parseCents($("#receipts-min").value || "75");
       const rep = receiptReport(books, { minCents: Number.isFinite(min) && min > 0 ? min : 7500, from: $("#from").value || null, to: $("#to").value || null });
       const out = [el("p", { class: "note", text: `${rep.receipts} receipt${rep.receipts === 1 ? "" : "s"} on file: ${rep.matched.length} matched, ${rep.unmatched.length} without a bank line. ${fmt(rep.coveredCents)} of ${fmt(rep.spendCents)} spending is covered by a receipt.` })];
@@ -891,8 +902,9 @@
       } catch (e) { $("#ln-status").textContent = e.message; }
     });
 
-    $("#bp-plan").addEventListener("click", () => {
+    $("#bp-plan").addEventListener("click", async () => {
       try {
+        const { planBills } = await import("./billpay.mjs");
         const reserve = $("#bp-reserve").value.trim() ? parseCents($("#bp-reserve").value) : 0;
         if (!Number.isFinite(reserve) || reserve < 0) throw new Error("The reserve must be an amount of zero or more.");
         const terms = {};
@@ -916,6 +928,7 @@
       const f = $("#po-file").files[0];
       const text = f ? await f.text() : $("#po-paste").value;
       if (!text.trim()) throw new Error("Choose the payout report file or paste its CSV.");
+      const { planPayouts, readPayoutReport } = await import("./payouts.mjs");
       return planPayouts(books, readPayoutReport(text));
     }
     function showPayouts(plan, posted = null) {
@@ -937,6 +950,7 @@
     $("#po-post").addEventListener("click", async () => {
       try {
         const plan = await payoutPlan();
+        const { applyPayouts, planPayouts, readPayoutReport } = await import("./payouts.mjs");
         const r = applyPayouts(books, plan);
         if (r.posted) { books = categorize(r.books, opts()); record("payouts_posted"); render(); }
         showPayouts(planPayouts(books, readPayoutReport(($("#po-file").files[0] ? await $("#po-file").files[0].text() : $("#po-paste").value))), r.posted);
@@ -1078,7 +1092,7 @@
 
     function dollars(sel) { const v = $(sel).value.replace(/[$,\s]/g, ""); if (!v) return undefined; const n = Number(v); if (!Number.isFinite(n)) throw new Error("Use plain numbers in the dollar boxes."); return Math.round(n * 100); }
     function estOpts() { return { year: deductYear(), monthsElapsed: parseInt($("#est-months").value, 10) || 12, /* zero-default: 0 months elapsed has nothing to annualize */ filing: $("#est-filing").value, wages: dollars("#est-wages"), otherIncome: dollars("#est-other"), withholding: dollars("#est-withheld"), paid: dollars("#est-paid"), priorYearTax: dollars("#est-prior"), priorAgi: dollars("#est-prior-agi"), healthInsurance: dollars("#est-health"), retirement: dollars("#est-retire"), children: parseInt($("#est-children").value, 10) || 0, otherDependents: parseInt($("#est-other-deps").value, 10) || 0, over65: parseInt($("#est-over65").value, 10) || 0, blind: parseInt($("#est-blind").value, 10) || 0, eitcChildren: $("#est-eitc").value.trim() === "" ? undefined : parseInt($("#est-eitc").value, 10) || 0, eitcTable: true, stateRate: $("#est-state-rate").value.trim() === "" ? undefined : (parseFloat($("#est-state-rate").value) || 0) / 100, stateDeduction: dollars("#est-state-ded"), stateWithheld: dollars("#est-state-wh"), service: $("#est-service").checked, businessWages: dollars("#est-bizwages"), asOf: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10) }; }
-    $("#est-annual").addEventListener("click", () => {
+    $("#est-annual").addEventListener("click", async () => {
       try {
         const o = estOpts(); delete o.paid; delete o.monthsElapsed;
         const datedList = (sel, what) => $(sel).value.split(/[;\n]+|,(?=\s*\d{4}-)/).map((x) => x.trim()).filter(Boolean).map((x) => {
@@ -1089,14 +1103,16 @@
         o.payments = [...datedList("#est-dated", "estimate"), ...datedList("#est-with-return", "return payment").map((p) => ({ ...p, withReturn: true }))];
         const wd = datedList("#est-withheld-dated", "withholding");
         if (wd.length) o.withheld = wd;
+        const { annualizedInstallments } = await import("./annualized.mjs");
         const r = annualizedInstallments(books, o);
         record("tax_annualized");
         $("#annual").replaceChildren(table(["Period", "Due", "Profit to date", "Required this date", "Regular method", "Saved"], r.rows.map((x, i) => [x.period, x.due, fmt(x.profitToDate), fmt(x.cumulativeRequired), fmt(x.regularCumulative), fmt(r.saved[i])])), el("p", { class: "note", text: r.penalty.exempt ? "Underpayment penalty: none (tax after withholding is under $1,000)." : `Underpayment penalty (Form 2210, through April 15, from the payments counted above): regular method ${fmt(r.penalty.regular)}, annualized method ${fmt(r.penalty.annualized)}${r.penalty.boxD ? `; with withholding on its actual dates (box D): ${fmt(r.penalty.boxD.regular)} and ${fmt(r.penalty.boxD.annualized)}` : ""}.` }), ...r.warnings.map((w) => el("p", { class: "note", text: w })));
         $("#est-status").textContent = "";
       } catch (e) { $("#est-status").textContent = e.message; }
     });
-    $("#est-scorp").addEventListener("click", () => {
+    $("#est-scorp").addEventListener("click", async () => {
       try {
+        const { scorpFromBooks } = await import("./scorp.mjs");
         const o = estOpts();
         const r = scorpFromBooks(books, { year: o.year, monthsElapsed: o.monthsElapsed, filing: o.filing, otherIncome: o.otherIncome, service: o.service, salary: dollars("#scorp-salary"), extraCost: dollars("#scorp-cost") });
         record("tax_scorp");
@@ -1222,18 +1238,17 @@
 
     async function readInput() {
       const f = $("#file").files[0];
-      if (f && /\.pdf$/i.test(f.name)) {
+      if (!f) return $("#paste").value;
+      const [{ pdfToText, xlsxToCsv, looksLikeXlsx, xlsToCsv, looksLikeXls, decodeBytes }, buf] = await Promise.all([fileReaders(), f.arrayBuffer()]);
+      if (/\.pdf$/i.test(f.name)) {
         // The PDF is read in this tab; nothing is uploaded.
-        const text = await pdfToText(await f.arrayBuffer());
+        const text = await pdfToText(buf);
         if (!text.trim()) throw new Error("This PDF has no text layer (a scan). Statements are not OCR'd; download the bank's CSV or OFX instead.");
         return text;
       }
-      if (f) {
-        const bytes = new Uint8Array(await f.arrayBuffer());
-        // An Excel export is unzipped and read in this tab as well.
-        return looksLikeXlsx(bytes) ? await xlsxToCsv(bytes) : looksLikeXls(bytes) ? xlsToCsv(bytes) : decodeBytes(bytes);
-      }
-      return $("#paste").value;
+      const bytes = new Uint8Array(buf);
+      // An Excel export is unzipped and read in this tab as well.
+      return looksLikeXlsx(bytes) ? await xlsxToCsv(bytes) : looksLikeXls(bytes) ? xlsToCsv(bytes) : decodeBytes(bytes);
     }
 
     // A multi-account OFX file: one select per account in the file, so each
@@ -1329,6 +1344,9 @@
       const cfg = aiConfig();
       if (!cfg.provider) { $("#ai-state").textContent = "Choose a provider first. AI is optional: the review queue already has every suggestion the rules, memory and classifier can make."; return; }
       $("#ai-state").textContent = `Asking ${isLocal(cfg) ? "the model on your computer" : cfg.provider} about up to 40 review lines...`;
+      let aiSuggest;
+      try { ({ aiSuggest } = await import("./ai.mjs")); }
+      catch (e) { $("#ai-state").textContent = `The AI module did not load (${e.message}). Check the connection and try again; the review queue is unchanged.`; return; }
       const r = await aiSuggest(cfg, books);
       if (r.source !== "model") { $("#ai-state").textContent = `No AI suggestions: ${r.error ?? "AI is off"}. The review queue is unchanged.`; return; }
       books = categorize(r.books, opts());
@@ -1345,8 +1363,9 @@
       try { const y = (books.yearEnd ?? []).at(-1)?.year; books = reopenYear(books, y); render(); $("#ye-status").textContent = `${y} reopened.`; }
       catch (e) { $("#ye-status").textContent = e.message; }
     });
-    $("#recon-check").addEventListener("click", () => {
+    $("#recon-check").addEventListener("click", async () => {
       try {
+        const { reconcile } = await import("./reconcile.mjs");
         const cents = parseCents($("#recon-balance").value);
         if (cents === null || cents === undefined || Number.isNaN(cents)) throw new Error("Enter the closing balance as printed, such as 691.50.");
         const r = reconcile(books, { account: $("#recon-account").value, date: $("#recon-date").value, balance: cents });
@@ -1363,7 +1382,8 @@
       try { const cents = parseCents($("#budget-amount").value || "0"); if (cents === null || Number.isNaN(cents)) throw new Error("Enter an amount such as 200.00."); books = setBudget(books, $("#budget-account").value, cents); record("budget_set"); render(); $("#budget-status").textContent = cents ? `Budget set: ${fmt(cents)} a month.` : "Budget removed."; }
       catch (e) { $("#budget-status").textContent = e.message; }
     });
-    $("#receipts-read").addEventListener("click", () => {
+    $("#receipts-read").addEventListener("click", async () => {
+      const { addReceipts } = receiptsMod ?? await loadReceipts();
       const r = addReceipts(books, $("#receipts-text").value);
       books = r.books; record("receipts_read"); render();
       $("#receipts-status").textContent = `Read ${r.added.length}; ${r.duplicates.length} already on file; ${r.skipped.length} could not be read${r.skipped.length ? ` (${r.skipped.map((x) => `"${x.text.slice(0, 24)}": ${x.notes.join(", ")}`).join("; ")})` : ""}.`;
@@ -1382,8 +1402,9 @@
         if (rapid) record(r.rapid ? "receipt_photos_rapidocr" : "receipt_photos_rapidocr_failed");
         if (rapid && rapidScript === "cyrillic") record(r.rapid ? "receipt_photos_rapidocr_cyrillic" : "receipt_photos_rapidocr_cyrillic_failed");
         if (rapid && rapidScript === "auto" && (r.cyrillic || r.cyrillicError)) record(r.cyrillic ? "receipt_photos_rapidocr_auto_cyrillic" : "receipt_photos_rapidocr_auto_cyrillic_failed");
+        if (r.bandLooks) record(r.bandSellers ? "receipt_photos_seller_bands_found" : "receipt_photos_seller_bands_none");
         if (r.text) { const box = $("#receipts-text"); box.value = (box.value.trim() ? box.value.trim() + "\n---\n" : "") + r.text; record("receipt_photos_read"); }
-        st.textContent = `Read ${r.read} photo${r.read === 1 ? "" : "s"} into the box above (${r.readings ?? 2 * r.read} readings: ${r.rapid ? `RapidOCR's${r.rapid < r.read ? ` (${r.rapid} of ${r.read} photos)` : ""}${r.rapidHow === "page" ? " (on this tab's own thread, as this browser could not start a background worker)" : ""}${r.cyrillic ? `, with ${r.cyrillic === r.rapid ? (r.read === 1 ? "the photo" : "every photo") : `${r.cyrillic} photo${r.cyrillic === 1 ? "" : "s"}`} read again in Cyrillic` : ""}${r.cyrillicError ? `; a photo looked Cyrillic but the Cyrillic reader could not be loaded (${r.cyrillicError}), so its Latin reading was kept` : ""}, then ` : ""}two of each photo and two of a grey copy at 2,000 pixels, enlarged or shrunk${r.rapidError ? `; RapidOCR could not be loaded (${r.rapidError}), so tesseract read them alone` : ""}${r.shaded ? `; ${r.read === 1 ? "the photo is" : `${r.shaded} photo${r.shaded === 1 ? " is" : "s are"}`} unevenly lit, so the second reading of each image used a local threshold` : ""})${r.notes?.length ? `; ${r.notes.map((x) => `${x.name}: ${x.note}`).join("; ")}` : ""}${r.skipped.length ? `; skipped ${r.skipped.map((x) => `${x.name} (${x.why})`).join(", ")}` : ""}. Fix any misread amount, then press Read receipts.`;
+        st.textContent = `Read ${r.read} photo${r.read === 1 ? "" : "s"} into the box above (${r.readings ?? 2 * r.read} readings: ${r.rapid ? `RapidOCR's${r.rapid < r.read ? ` (${r.rapid} of ${r.read} photos)` : ""}${r.rapidHow === "page" ? " (on this tab's own thread, as this browser could not start a background worker)" : ""}${r.cyrillic ? `, with ${r.cyrillic === r.rapid ? (r.read === 1 ? "the photo" : "every photo") : `${r.cyrillic} photo${r.cyrillic === 1 ? "" : "s"}`} read again in Cyrillic` : ""}${r.cyrillicError ? `; a photo looked Cyrillic but the Cyrillic reader could not be loaded (${r.cyrillicError}), so its Latin reading was kept` : ""}${r.bandLooks ? `; ${r.bandLooks === 1 ? "a Russian slip" : `${r.bandLooks} Russian slips`} named no seller, so RapidOCR read ${r.bandLooks === 1 ? "it" : "them"} again in three enlarged bands${r.bandSellers ? ` and found the seller on ${r.bandSellers === r.bandLooks ? (r.bandLooks === 1 ? "it" : "all of them") : r.bandSellers} (put on the first line)` : ", which found none"}` : ""}, then ` : ""}two of each photo and two of a grey copy at 2,000 pixels, enlarged or shrunk${r.rapidError ? `; RapidOCR could not be loaded (${r.rapidError}), so tesseract read them alone` : ""}${r.shaded ? `; ${r.read === 1 ? "the photo is" : `${r.shaded} photo${r.shaded === 1 ? " is" : "s are"}`} unevenly lit, so the second reading of each image used a local threshold` : ""})${r.notes?.length ? `; ${r.notes.map((x) => `${x.name}: ${x.note}`).join("; ")}` : ""}${r.skipped.length ? `; skipped ${r.skipped.map((x) => `${x.name} (${x.why})`).join(", ")}` : ""}. Fix any misread amount, then press Read receipts.`;
       } catch (e) { st.textContent = e.message; }
     });
     $("#receipts-min").addEventListener("change", renderReceipts);

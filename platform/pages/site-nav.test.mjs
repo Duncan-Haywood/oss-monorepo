@@ -30,17 +30,20 @@ const REPO = path.resolve(HERE, '..', '..');
 const navHrefs = (html) => [...html.matchAll(/data-pfs-nav="[^"]+" href="([^"]+)"/g)].map((m) => m[1]);
 
 test('the header carries every nav item, in order, relative to the page', () => {
-  const html = renderSiteHeader({ toRoot: '../../', current: 'research' });
+  const html = renderSiteHeader({ toRoot: '../../', current: 'writing' });
   assert.deepEqual(navHrefs(html), SITE_NAV.map((i) => `../../${i.href}`));
+  // Paid products first; Research, Stories and Self-host moved to the footer on 2026-11-25.
   assert.deepEqual(
     SITE_NAV.map((i) => i.label),
-    ['Tools', 'Research', 'Blog', 'Podcast', 'Stories', 'Updates', 'Ask', 'Get it built', 'Deploy your own', 'About'],
+    ['Products', 'Industries', 'Tools', 'Blog', 'Ask', 'Get it built', 'About'],
   );
   // One landmark, labelled, and the section the page is in is marked current.
   assert.equal(html.match(/<nav\b/g).length, 1);
   assert.match(html, /<nav[^>]*aria-label="Site"/);
-  assert.match(html, /data-pfs-nav="research" href="\.\.\/\.\.\/research\/" aria-current="page"/);
+  assert.match(html, /data-pfs-nav="writing" href="\.\.\/\.\.\/writing\/" aria-current="page"/);
   assert.equal(html.match(/aria-current="page"/g).length, 1);
+  // A section that left the header marks no tab, and its pages still render.
+  assert.doesNotMatch(renderSiteHeader({ toRoot: '../', current: 'research' }), /aria-current="page"/);
   // The brand goes home.
   assert.match(html, /class="pfs-brand" href="\.\.\/\.\.\/" data-pf-to="hub"/);
 });
@@ -142,7 +145,8 @@ test('a trail that only repeats the current tab is hidden on a phone, any other 
   // An audience page: "Tools" is the tab the row already underlines, and the h1 names the category.
   assert.ok(dup({ toRoot: '../../', current: 'tools', crumbs: [{ label: 'Tools', href: '../../c/' }, { label: 'For homeowners' }] }));
   assert.ok(dup({ toRoot: '../', current: 'about', crumbs: [{ label: 'About' }] }), 'Home › About');
-  assert.match(researchChromeTemplate().topic_header, /class="pfs-crumbs pfs-dup"/, 'a research topic: Research › <topic>');
+  // Research left the header on 2026-11-25, so its crumb is no longer a repeat of a tab: the trail stays.
+  assert.match(researchChromeTemplate().topic_header, /class="pfs-crumbs"/, 'a research topic: Research › <topic>');
   // A link to anywhere else is orientation the tab row does not give: a tool's category, a project's topic.
   assert.ok(!dup({ toRoot: '../', current: 'tools', crumbs: [{ label: 'For homeowners', href: '../c/for-homeowners/' }, { label: 'Rent vs buy' }] }));
   assert.match(researchChromeTemplate().project_header, /class="pfs-crumbs"/);
@@ -353,4 +357,19 @@ test('every link in the dark footer band takes the band link colour, at AA on th
   };
   const [hi, lo] = [lum(band[1]), lum(band[2])].sort((a, b) => b - a);
   assert.ok((hi + 0.05) / (lo + 0.05) >= 4.5, `band link ${band[1]} on ${band[2]} is under 4.5:1`);
+});
+
+test('the section links stay on one scrolling row between phone and desktop widths', () => {
+  // At 721 to ~780px the links wrapped and "About" sat alone on a third row: every page at
+  // 721 to 752px, 1,103 of 1,406 tool pages at 768px (polish-2026-11-22-tablet-nav-row.md).
+  const band = SITE_HEADER_CSS.match(/@supports \(animation-timeline:scroll\(\)\)\{\s*@container pfs-head \(max-width:959px\)\{([\s\S]*?)\n  \}\n\}/);
+  assert.ok(band, 'the two-row band has its own scrolling-row rule');
+  assert.match(band[1], /\.pfs-nav\{[^}]*flex-wrap:nowrap;overflow-x:auto/);
+  // The tail fade starts at 0, so a row that fits (an inactive scroll timeline) is not faded.
+  assert.match(band[1], /--pfs-fade:0px/);
+  assert.match(SITE_HEADER_CSS, /@keyframes pfs-fade-tail\{from\{--pfs-fade:28px\}to\{--pfs-fade:0px\}\}/);
+  // The page's own tab starts in view rather than off the right edge.
+  assert.match(band[1], /a\[aria-current="page"\]\{scroll-initial-target:nearest;scroll-snap-align:center\}/);
+  // The head fade is 0 until scrolled, in every browser.
+  assert.match(SITE_HEADER_CSS, /@property --pfs-fade-l\{syntax:'<length>';inherits:false;initial-value:0px\}/);
 });

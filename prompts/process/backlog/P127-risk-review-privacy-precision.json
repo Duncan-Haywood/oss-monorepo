@@ -1,0 +1,25 @@
+{
+  "id": "P127",
+  "title": "risk_review's personal-data and email checks fire on page prose, tests and French 'ses'",
+  "status": "done",
+  "owner": "agent",
+  "effect": 2,
+  "cost": 1,
+  "problem": "L-privacy matched bare words (email, address, phone, cookie, analytics) in every .html page and test file, and L-email matched 'SES' and 'Resend' case-insensitively, so French pages ('ses') and the verb 'resend' tripped it. Every such PR re-answered the same false positive in its body. P119's precision pass (#20952) covered session, checkout, outbound and drip, but not these two checks.",
+  "evidence": [
+    "60+ run records' doc_friction naming risk_review for personal data or email false positives, 2026-11-25 to 2026-12-01 (prompts/runs/*.json)",
+    "replay over the 100 first-parent merges to f5daecd6b: L-privacy fired on 36, L-email on 4 (3 of them French 'ses')"
+  ],
+  "change": "L-privacy gets skip_paths (tests, fixtures) and markup_added (forms, email/tel inputs, storage, document.cookie, sendBeacon, analytics vendors) for .html/.md. L-email matches SES and Resend case-sensitively and names their client shapes.",
+  "touches": [
+    "platform/security/risk_review.py",
+    "platform/security/test_risk_review.py"
+  ],
+  "metric": "run records whose doc_friction names risk_review for personal-data or email false positives, per 100 records, in the week after merge vs the week before",
+  "baseline": "replay: L-privacy 36/100 merges, L-email 4/100; after the change 27 and 1",
+  "opened": "2026-12-02",
+  "source": null,
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21222",
+  "result": null,
+  "history": []
+}

@@ -4,6 +4,7 @@ seo_title: "Testing order-by dates for long-lead lumber, windows and trusses"
 date: 2026-11-06
 tags: [wall-framing-takeoff, schedule, testing]
 description: "The wall framing takeoff's order-by dates now have a seeded fuzz test: 400 random order lists, hostile ones included, checked against plain date arithmetic."
+folded_into: writing/new-home-construction-schedule-critical-path-crews-weather-and-cash/
 ---
 
 The wall framing takeoff tells a builder when to order trusses, windows or beams so they are on site the day their activity starts: need date, minus lead time, minus a buffer, rolled back to a weekday.

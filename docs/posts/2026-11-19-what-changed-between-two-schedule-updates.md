@@ -3,6 +3,7 @@ title: "What changed between two schedule updates: a free P6 XER comparison with
 seo_title: "Compare two P6 XER updates free, with a half-step split"
 date: 2026-11-19
 tags: [construction, scheduling, xer-schedule-check]
+folded_into: writing/windows-delay-analysis-p6-xer-updates/
 description: "XER Schedule Check now compares last month's P6 update with this month's: progress claimed, edited actuals, logic changes, float used and a half-step split."
 ---
 

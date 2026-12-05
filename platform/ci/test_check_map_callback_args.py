@@ -52,8 +52,8 @@ class MapCallbackArgsTest(unittest.TestCase):
             self.assertEqual(c.main(["x", str(root)]), 0)
 
     def test_the_repository_is_clean(self):
-        ventures = Path(__file__).resolve().parents[2] / "ventures"
-        self.assertEqual(c.check_tree(ventures), [])
+        # main() as the unwired check runs it, so unwired_checks.COVERED_BY_TREE_TEST skips that second scan.
+        self.assertEqual(c.main([]), 0)
 
 
 if __name__ == "__main__":

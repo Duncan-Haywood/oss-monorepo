@@ -53,7 +53,11 @@ export function halfStepXer(prevXer, curXer, prevProjId, curProjId) {
     const c = curByCode.get(r.task_code);
     if (!c) return r;
     const out = { ...r };
-    for (const f of PROGRESS_FIELDS) if (f in c) out[f] = c[f];
+    // an activity still not started has had no progress: a new remaining
+    // duration on it is a revision (a re-estimate), so it keeps the previous
+    // update's
+    const fields = c.status_code === "TK_NotStart" && r.status_code === "TK_NotStart" ? PROGRESS_FIELDS.filter((f) => f !== "remain_drtn_hr_cnt" && f !== "remain_work_qty") : PROGRESS_FIELDS;
+    for (const f of fields) if (f in c) out[f] = c[f];
     return out;
   });
   tables.PROJECT = (prevXer.tables.PROJECT || []).map((p) => (p.proj_id === prevProjId && curProj.last_recalc_date ? { ...p, last_recalc_date: curProj.last_recalc_date } : p));
@@ -197,7 +201,7 @@ export function compare(prevXer, curXer, opts = {}) {
     const ra = A.result.tasks.get(a.id), rb = B.result.tasks.get(b.id);
     if (!ra || !rb) continue;
     const fa = storedTF(a) ?? ra.tf, fb = storedTF(b) ?? rb.tf;
-    const row = { ...label(b), floatWas: tDays(a, fa), floatNow: tDays(b, fb), floatUsed: round1(tDays(a, fa) - tDays(b, fb)), finishWas: formatDate(ra.ef), finishNow: formatDate(rb.ef), finishMoved: wd(ra.ef, rb.ef) };
+    const row = { ...label(b), floatWas: tDays(a, fa), floatNow: tDays(b, fb), floatUsed: round1(tDays(a, fa) - tDays(b, fb)), finishWas: formatDate(ra.ef), finishNow: formatDate(rb.ef), finishMoved: wd(ra.ef, rb.ef), inProgress: b.status === "TK_Active" };
     if (fa > 0 && fb <= 0) { row.becameCritical = true; newlyCritical++; }
     floatRows.push(row);
   }
@@ -218,12 +222,15 @@ export function compare(prevXer, curXer, opts = {}) {
   });
 
   // ---- half-step
-  let half = null;
+  let half = null, halfPath = [];
   try {
     const hx = halfStepXer(prevXer, curXer, A.p.id, B.p.id);
     const hr = schedule(hx);
     const hp = hr.projects.get(A.p.id);
     if (hp && hp.finish !== null) half = hp.finish;
+    // the driving path once this period's progress is in and before the
+    // revisions: the path the revisions act on
+    halfPath = drivingPath(hr, A.p.id).map((id) => hr.model.tasks.get(id)?.code).filter((c) => c !== undefined);
   } catch (e) {
     warnings.push(`half-step run failed: ${e.message}`);
   }
@@ -257,7 +264,11 @@ export function compare(prevXer, curXer, opts = {}) {
     previous: { name: A.name, version: A.version, dataDate: formatDate(ddA), finish: formatDate(A.p.finish), storedFinish: formatDate(A.p.storedFinish), mustFinish: formatDate(A.p.mustFinish), activities: A.byCode.size, relationships: A.rels.size, agreement: A.agreement },
     current: { name: B.name, version: B.version, dataDate: formatDate(ddB), finish: formatDate(B.p.finish), storedFinish: formatDate(B.p.storedFinish), mustFinish: formatDate(B.p.mustFinish), activities: B.byCode.size, relationships: B.rels.size, agreement: B.agreement },
     period: { workingDays: wd(ddA, ddB) },
-    finish: { moved, storedMoved, halfStep: formatDate(half), progressEffect, revisionEffect },
+    // working days from the must-finish date (plan_end_date) to the forecast
+    // finish, on the current project calendar: positive = after it (late)
+    finish: { moved, storedMoved, halfStep: formatDate(half), progressEffect, revisionEffect,
+      vsMustFinish: B.p.mustFinish !== null ? wd(B.p.mustFinish, B.p.finish) : null,
+      prevVsMustFinish: A.p.mustFinish !== null ? wd(A.p.mustFinish, A.p.finish) : null },
     flags,
     progress: { started, finished, reversed, actualsEdited, futureActuals, plannedNotFinished, plannedNotStarted, remainingUp,
       planned: plannedNotFinished.length + finished.filter((f) => f.plannedFinish && parseDate(f.plannedFinish) <= ddB).length },
@@ -267,7 +278,7 @@ export function compare(prevXer, curXer, opts = {}) {
     constraints: cstrChanged,
     calendars: calChanged,
     float: { rows: floatRows, newlyCritical },
-    criticalPath: { previous: A.path, current: B.path, joined, left, trail },
+    criticalPath: { previous: A.path, current: B.path, halfStep: halfPath, joined, left, trail },
     warnings,
   };
 }

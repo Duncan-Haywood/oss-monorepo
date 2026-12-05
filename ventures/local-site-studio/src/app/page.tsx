@@ -63,7 +63,7 @@ export default function Home() {
             {brand.name} creates professional websites for restaurants, salons, trades,
             and other local businesses. Preview your site first — choose Starter from{" "}
             ${getBundle("starter")!.setupPriceUsd}, or add automated marketing and an AI
-            phone agent. Self-serve checkout, no sales calls.
+            phone-agent script pack. Self-serve checkout, no sales calls.
           </p>
           {!brand.isConfigured && (
             <p className="mt-4 text-sm text-amber-700">
@@ -143,7 +143,7 @@ export default function Home() {
           <h2 className="text-2xl font-semibold tracking-tight">Choose your bundle</h2>
           <p className="mt-4 text-zinc-600">
             Every bundle includes a professional website. Add marketing automation or an AI
-            phone agent when your business needs them. Payments processed securely via Stripe.
+            phone-agent script pack (live call answering is not available yet) when your business needs them. Payments processed securely via Stripe.
           </p>
         </div>
         <div className="mt-10 grid gap-6 lg:grid-cols-3">
@@ -285,8 +285,8 @@ export default function Home() {
               </h2>
               <p className="mt-4 text-zinc-600">
                 A dated record of what was tested, changed, and left open — not a
-                compliance certificate. For shops with at least 10 employees or more than
-                €2 million turnover. Microenterprises are out of scope on purpose.
+                compliance certificate. For shops with at least 10 employees, or with both
+                turnover and balance sheet above €2 million. Microenterprises are out of scope on purpose.
               </p>
             </div>
             <div className="rounded-2xl border border-zinc-200 bg-white p-8 shadow-sm">

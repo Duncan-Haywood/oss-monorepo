@@ -4,6 +4,7 @@ seo_title: "Level the bids before you pick the low one"
 date: 2026-10-28
 description: "The wall-framing takeoff now lines subcontractor bids up against its own quantities in the browser, so a short count or left-out scope shows up before you sign."
 tags: [wall-framing-takeoff, construction, estimating]
+folded_into: writing/how-to-level-subcontractor-bids-short-quantities-exclusions-and-lump-sums/
 ---
 
 # Level the bids before you pick the low one

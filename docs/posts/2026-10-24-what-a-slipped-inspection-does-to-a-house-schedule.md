@@ -4,6 +4,7 @@ seo_title: "What does a slipped inspection do to a new-home schedule?"
 date: 2026-10-24
 description: "The wall-framing takeoff now takes your own activity list and shows the critical path, crew limits and what a slip does to the finish date."
 tags: [construction, scheduling, open-source, tools]
+folded_into: writing/new-home-construction-schedule-critical-path-crews-weather-and-cash/
 ---
 
 # What does a slipped inspection do to a new-home schedule?
