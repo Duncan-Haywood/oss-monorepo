@@ -29,7 +29,9 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "payapps CI red from two real-clock test date bombs (not this change); fixed in the same PR"
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -60,7 +62,7 @@
     "ventures/residential-takeoff/apps/wall-framing-takeoff/llms.txt"
   ],
   "goal": null,
-  "notes": "Security queue: 90 alerts, all claimed (exit 3). No ideas or requests. Deploy red for cmmc and seller-books is being handled by PR #21641 (updated 7 min before this run, checks green), so this run left it alone.",
+  "notes": "Security queue: 90 alerts, all claimed (exit 3). No ideas or requests. Deploy red for cmmc and seller-books is being handled by PR #21641 (updated 7 min before this run, checks green), so this run left it alone. CI on the PR went red on payapps: two worker tests that read the real clock (digest preview; GA affidavit 'in 7 days' fails when the 7th day is a weekend). Fixed both in this PR; 799/799 worker tests pass locally.",
   "corrections": [],
   "redteam": null,
   "usage": {
