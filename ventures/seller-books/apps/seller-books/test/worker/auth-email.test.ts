@@ -4,7 +4,7 @@ import { testFakes } from "@worker/context";
 import { user, verification } from "@worker/db/schema";
 import { TEST_REQUIRE_EMAIL_VERIFICATION_HEADER } from "@worker/services/auth/auth";
 import { eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { api, BASE, testDb } from "./helpers";
 
 /** Opt this request in to "sign-in requires a verified email" (off by default in APP_ENV=test). */
@@ -22,6 +22,30 @@ const cookieFrom = (res: Response) =>
 
 const mailsTo = (email: string, subject: RegExp, since = 0) =>
   testFakes.email.sent.slice(since).filter((m) => m.to.includes(email) && subject.test(m.subject));
+
+/** Better Auth's minimum answer time for a signed-out verification resend (MINIMUM_MS in its
+ * email-verification route), the timing half of "answer the same for unknown addresses". */
+const RESEND_FLOOR_MS = 500;
+
+async function timed(pending: Promise<Response>): Promise<{ res: Response; ms: number }> {
+  const start = Date.now();
+  const res = await pending;
+  return { res, ms: Date.now() - start };
+}
+
+/** Run `fn` with setTimeout firing at once: the test calls the Worker in this isolate, so a padded
+ * answer comes back without the wait. Restored before returning. */
+async function withoutTimerWaits<T>(fn: () => Promise<T>): Promise<T> {
+  const real = globalThis.setTimeout;
+  const spy = vi
+    .spyOn(globalThis, "setTimeout")
+    .mockImplementation(((cb: () => void) => real(cb, 0)) as unknown as typeof setTimeout);
+  try {
+    return await fn();
+  } finally {
+    spy.mockRestore();
+  }
+}
 
 function tokenFrom(text: string, page: "verify-email" | "reset-password"): string {
   const m = text.match(new RegExp(`${BASE}/${page}\\?token=([^\\s&]+)`));
@@ -102,17 +126,30 @@ describe("email verification", () => {
     const email = uniqueEmail("resend");
     const before = testFakes.email.sent.length;
     await post("/api/auth/sign-up/email", { email, password: PASSWORD, name: "Resend" }, VERIFY);
-    for (let i = 0; i < 3; i++) {
-      const r = await post("/api/auth/send-verification-email", { email }, VERIFY);
+    const resend = (to: string, headers = {}) =>
+      post("/api/auth/send-verification-email", { email: to }, headers);
+
+    // Signed out, Better Auth pads every resend to at least 500 ms, so an address that exists and
+    // one that does not answer alike in time as well as in body. The first resend and an unknown
+    // address run side by side (one 500 ms wait, not two) and both must take the floor.
+    const unknown = uniqueEmail("nobody");
+    const [known, absent] = await Promise.all([
+      timed(resend(email, VERIFY)),
+      timed(resend(unknown)),
+    ]);
+    for (const { res, ms } of [known, absent]) {
+      expect(res.status).toBe(200);
+      expect(ms).toBeGreaterThanOrEqual(RESEND_FLOOR_MS);
+    }
+    expect(mailsTo(unknown, /./)).toHaveLength(0);
+
+    // The floor is pinned above; the throttle below does not need it (1 s of sleeping per run).
+    for (let i = 0; i < 2; i++) {
+      const r = await withoutTimerWaits(() => resend(email, VERIFY));
       expect(r.status).toBe(200);
     }
     // 1 sign-up email + 2 resends; the 3rd resend is throttled (3 per 15 minutes).
     expect(mailsTo(email, /confirm your email/i, before)).toHaveLength(3);
-
-    const unknown = uniqueEmail("nobody");
-    const r = await post("/api/auth/send-verification-email", { email: unknown });
-    expect(r.status).toBe(200);
-    expect(mailsTo(unknown, /./)).toHaveLength(0);
   });
 });
 
