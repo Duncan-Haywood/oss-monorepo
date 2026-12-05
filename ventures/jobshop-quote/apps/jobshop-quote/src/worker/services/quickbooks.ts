@@ -28,8 +28,9 @@ import type {
   QuoteQuickBooksDto,
 } from "@shared/api";
 import { shopCurrency } from "@shared/currency";
+import { deliveryLines, invoiceAddressLines } from "@shared/customer-address";
 import { type MemberRole, ROLE_RANK } from "@shared/enums";
-import { invoiceIif, QBD_DEFAULTS, toWindows1252 } from "@shared/qbd-iif";
+import { invoiceIif, QBD_ADDRESS_LINES, QBD_DEFAULTS, toWindows1252 } from "@shared/qbd-iif";
 import {
   currencyMismatch,
   dueDaysFromTerms,
@@ -54,6 +55,7 @@ import { AppError, badRequest, conflict } from "../lib/errors";
 import { sha256Hex } from "../lib/hash";
 import { openJson, sealJson } from "../lib/token-box";
 import type { QboGateway } from "../ports/accounting";
+import { addressFor } from "./customer-addresses";
 import {
   booksNamesFor,
   customerKey,
@@ -453,10 +455,11 @@ export async function quoteInvoiceIif(
   if (q.status !== "won") {
     throw conflict("Only a won quote becomes an invoice: record the win first.");
   }
-  const [accepted, settings, customer] = await Promise.all([
+  const [accepted, settings, customer, address] = await Promise.all([
     acceptedChoices(ctx, orgId, quoteId),
     getSettings(ctx, orgId),
     fileCustomer(ctx, orgId, q.customerCompany, body.customerName),
+    addressFor(ctx, orgId, q.customerCompany),
   ]);
   const plan = planQuoteInvoice(q.lines, body.choices, accepted);
   if (!plan.ok) throw badRequest(plan.error, plan.missing ? { lines: plan.missing } : undefined);
@@ -472,6 +475,7 @@ export async function quoteInvoiceIif(
       itemName: body.itemName || QBD_DEFAULTS.item,
       incomeAccount: body.incomeAccount || QBD_DEFAULTS.incomeAccount,
       terms: body.terms,
+      billTo: invoiceAddressLines(q.customerCompany, address.billTo, QBD_ADDRESS_LINES),
       lines: plan.lines,
     });
   } catch (e) {
@@ -671,10 +675,15 @@ export async function sendQuoteInvoice(
   const accepted = await acceptedChoices(ctx, orgId, quoteId);
   const plan = planQuoteInvoice(q.lines, choices, accepted);
   if (!plan.ok) throw badRequest(plan.error, plan.missing ? { lines: plan.missing } : undefined);
-  const [settings, booksName] = await Promise.all([
+  const [settings, booksName, address] = await Promise.all([
     getSettings(ctx, orgId),
     fileCustomer(ctx, orgId, q.customerCompany, customerName),
+    addressFor(ctx, orgId, q.customerCompany),
   ]);
+  // The saved address as the invoice's bill-to and ship-to (ship-to blank means the bill-to); none
+  // saved sends none, and QuickBooks fills both from its customer record as before.
+  const billAddr = invoiceAddressLines(q.customerCompany, address.billTo, 5);
+  const shipAddr = invoiceAddressLines(q.customerCompany, deliveryLines(address), 5);
   const docNumber = qboDocNumber(q.quoteNumber, q.revNumber);
   const billed: QuoteInvoiceLineDto[] = plan.lines.map((l) => ({
     lineId: l.lineId,
@@ -708,6 +717,8 @@ export async function sendQuoteInvoice(
         customerMemo: invoiceMemo(q),
         privateNote: `From Job Shop Quote: ${docNumber}.`,
         requestId: await invoiceRequestId(orgId, quoteId),
+        ...(billAddr.length ? { billAddr } : {}),
+        ...(shipAddr.length ? { shipAddr } : {}),
         lines: plan.lines.map((l) => ({
           itemId: item.id,
           description: l.description,

@@ -20,7 +20,15 @@
 // - Logs carry ids and counts, never customer names or amounts.
 
 import type { InvoiceBatchDto, InvoiceBatchItemDto } from "@shared/api";
-import { iifField, invoicesIif, QBD_DEFAULTS, QBD_LIMITS, toWindows1252 } from "@shared/qbd-iif";
+import { invoiceAddressLines } from "@shared/customer-address";
+import {
+  iifField,
+  invoicesIif,
+  QBD_ADDRESS_LINES,
+  QBD_DEFAULTS,
+  QBD_LIMITS,
+  toWindows1252,
+} from "@shared/qbd-iif";
 import {
   dueDaysFromTerms,
   type InvoiceCsvInput,
@@ -38,6 +46,7 @@ import type { AppContext } from "../context";
 import { allInChunks } from "../db/in-chunks";
 import { qboQuoteInvoices, quoteLines, quoteResponses, quotes, rfqs } from "../db/schema";
 import { badRequest } from "../lib/errors";
+import { addressFor } from "./customer-addresses";
 import { onlineImportItemName } from "./quickbooks";
 import {
   booksNamesFor,
@@ -290,6 +299,13 @@ export async function invoiceBatchIif(
     );
   }
   const invoiceDay = shopDay(ctx.now(), settings.timeZone);
+  // Each customer's saved bill-to, read once per company (a batch is at most 100 quotes).
+  const companies = [...new Set(chosen.map((p) => p.quote.customer))];
+  const saved = new Map(
+    await Promise.all(
+      companies.map(async (c) => [c, (await addressFor(ctx, orgId, c)).billTo] as const),
+    ),
+  );
   let iif: string;
   try {
     iif = invoicesIif(
@@ -302,6 +318,11 @@ export async function invoiceBatchIif(
         itemName: body.itemName || QBD_DEFAULTS.item,
         incomeAccount: body.incomeAccount || QBD_DEFAULTS.incomeAccount,
         terms: body.terms,
+        billTo: invoiceAddressLines(
+          p.quote.customer,
+          saved.get(p.quote.customer) ?? [],
+          QBD_ADDRESS_LINES,
+        ),
         lines: p.lines,
       })),
     );

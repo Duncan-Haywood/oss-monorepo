@@ -403,6 +403,54 @@ describe("invoices and payments", () => {
     assert.equal("BillEmail" in jsonBody(http2.requests[0]), false);
   });
 
+  it("sends the bill-to and ship-to as BillAddr and ShipAddr lines, and nothing when unset", async () => {
+    const { http, sync } = setup([{ fixture: "invoice-create-payapp.json" }]);
+    await sync.createInvoice({
+      customerId: "58",
+      billAddr: ["Example Robotics LLC", "", "12 Mill St", "Dayton, OH 45402"],
+      shipAddr: ["Example Robotics LLC", "Dock 3, 40 Canal Rd"],
+      lines: [{ itemId: "12", amountCents: 100 }],
+    });
+    const body = jsonBody(http.requests[0]);
+    assert.deepEqual(body.BillAddr, {
+      Line1: "Example Robotics LLC",
+      Line2: "12 Mill St",
+      Line3: "Dayton, OH 45402",
+    });
+    assert.deepEqual(body.ShipAddr, {
+      Line1: "Example Robotics LLC",
+      Line2: "Dock 3, 40 Canal Rd",
+    });
+    const { http: http2, sync: sync2 } = setup([{ fixture: "invoice-create-payapp.json" }]);
+    await sync2.createInvoice({
+      customerId: "58",
+      billAddr: [],
+      lines: [{ itemId: "12", amountCents: 100 }],
+    });
+    assert.equal("BillAddr" in jsonBody(http2.requests[0]), false);
+    assert.equal("ShipAddr" in jsonBody(http2.requests[0]), false);
+  });
+
+  it("refuses an address over 5 lines or with a line over 500 characters", async () => {
+    const { sync } = setup([]);
+    await assert.rejects(
+      sync.createInvoice({
+        customerId: "58",
+        billAddr: ["1", "2", "3", "4", "5", "6"],
+        lines: [{ itemId: "12", amountCents: 100 }],
+      }),
+      /at most 5 lines/,
+    );
+    await assert.rejects(
+      sync.createInvoice({
+        customerId: "58",
+        shipAddr: ["x".repeat(501)],
+        lines: [{ itemId: "12", amountCents: 100 }],
+      }),
+      /at most 500 characters/,
+    );
+  });
+
   it("sends the customer memo as CustomerMemo and the request id as requestid", async () => {
     const { http, sync } = setup([{ fixture: "invoice-create-payapp.json" }]);
     await sync.createInvoice({

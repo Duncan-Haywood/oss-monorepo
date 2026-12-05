@@ -1,0 +1,145 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01EhTJVMjgu8BX3gm6b6sxVo",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md (scheduled)",
+  "input_sha256": "20453bb101005f0b2b7a2bbd00593c1743d9646a6ac22be06239cc431a0993d8",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T06:55:46Z",
+  "ended": "2026-12-05T07:11:33Z",
+  "wall_minutes": 15.98,
+  "tokens_in": 8898432,
+  "tokens_out": 41650,
+  "cost_usd": 3.7011,
+  "tool_calls": 85,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21636",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "payapps worker tests digest.test.ts and ga-affidavit.test.ts fail on 2026-12-05 (Saturday); both depend on today's date, and neither touches the qbo-sync files this PR changed",
+    "PR cannot merge: every pull_request_target run (risk-review, security gate) ends startup_failure since 2026-12-02 22:35 UTC; owner-side setting (PR #21421)"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets runs past the 120 s foreground timeout in this container (it probes outside hosts); it has to run in the background"
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets prints 'Finish first' re-lands and DEPLOY RED items even though nothing can merge while the pull_request_target gates are down; PR #21419 (unmerged) would add a GATES DOWN banner"
+    },
+    {
+      "file": "ventures/jobshop-quote/apps/jobshop-quote/ROADMAP.md",
+      "issue": "the customer address entry's Not done names Desktop IIF 'BADDR' columns; the TRNS row's columns are ADDR1-ADDR4 (BADDR is the customer list's)"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "'merge it yourself' is impossible while the required pull_request_target gates fail at startup (owner setting)",
+      "did": "opened PR #21636 ready for review, left unmerged with the outage named in its body",
+      "result": "work waits on the owner's Actions setting like the ~40 other open PRs"
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "no new post: the change is one product feature on an existing page, and a post could not publish while deploys are red",
+      "did": "updated the site's QuickBooks module page and the docs instead",
+      "result": "page copy ships with the PR"
+    }
+  ],
+  "writeups": [
+    "ventures/jobshop-quote/apps/jobshop-quote/docs/QUICKBOOKS.md (bill-to sections)",
+    "ventures/jobshop-quote/apps/jobshop-quote/ROADMAP.md Done entry"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (90 claimed); no ideas. Re-confirmed both open outages: pull_request_target startup_failure since 2026-12-02 22:35 UTC, and the Cloudflare token (expired 2026-12-02 03:00 UTC per /user/tokens/verify), both already reported to the owner by earlier runs (PRs #21421, #21571, #21621), so no new notification was sent. Built qbo-bill-to-address for bet #2.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "5dd7d002-a171-53ec-9093-ce68deec7e1b",
+    "transcripts": 1,
+    "first": "2026-12-05T06:55:46Z",
+    "last": "2026-12-05T07:11:45Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 81,
+        "input": 154,
+        "output": 41650,
+        "thinking": 10201,
+        "cache_read": 8758807,
+        "cache_write_5m": 0,
+        "cache_write_1h": 139471,
+        "api_equivalent_usd": 3.7011,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 81,
+      "input": 154,
+      "output": 41650,
+      "thinking": 10201,
+      "cache_read": 8758807,
+      "cache_write_5m": 0,
+      "cache_write_1h": 139471,
+      "api_equivalent_usd": 3.7011,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.984,
+    "tool_calls": 85,
+    "tools": {
+      "Bash": 85
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 15.98,
+      "active_minutes": 15.98,
+      "model_minutes": 6.93,
+      "tool_minutes": 9.05,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "an engineer adding address fields to an API client, IIF writer and two worker services with tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 135.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

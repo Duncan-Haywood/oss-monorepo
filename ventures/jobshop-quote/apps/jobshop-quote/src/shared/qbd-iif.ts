@@ -18,6 +18,9 @@
 //   both are written (header order from the invoice example on Intuit's community, read
 //   2026-12-01, link in docs/QUICKBOOKS.md, "Payment terms").
 //
+// - ADDR1 to ADDR4 on the TRNS row are the invoice's bill-to address (the same example's header,
+//   `... ADDR4 DUEDATE TERMS ...`): the company, then the customer's saved address lines.
+//
 // QuickBooks Desktop reads an IIF file as Windows ANSI, so the route sends `toWindows1252` bytes.
 
 import { breakTotalAddsUp } from "./costing";
@@ -50,9 +53,16 @@ const TRNS_HEADER = [
   "MEMO",
   "CLEAR",
   "TOPRINT",
+  "ADDR1",
+  "ADDR2",
+  "ADDR3",
+  "ADDR4",
   "DUEDATE",
   "TERMS",
 ];
+
+/** The TRNS row's bill-to columns: ADDR1 to ADDR4, as in the invoice example cited above. */
+export const QBD_ADDRESS_LINES = 4;
 const SPL_HEADER = [
   "!SPL",
   "SPLID",
@@ -85,6 +95,12 @@ export interface InvoiceIifInput {
    * or omitted writes none, and the invoice still carries its due date.
    */
   terms?: string | undefined;
+  /**
+   * The invoice's bill-to block, company first (`invoiceAddressLines`), at most
+   * QBD_ADDRESS_LINES lines; empty or omitted leaves the columns blank (what Desktop then
+   * shows has not been checked in a real company file).
+   */
+  billTo?: readonly string[] | undefined;
   lines: readonly Pick<
     PlannedInvoiceLine,
     "description" | "quantity" | "unitPriceCents" | "unitPriceMills" | "totalCents"
@@ -161,6 +177,11 @@ function invoiceBlock(inv: InvoiceIifInput): string[][] {
   const due = usDate(addDays(inv.invoiceDay, inv.dueDays));
   const memo = iifField(inv.memo).slice(0, 4000);
   const terms = inv.terms?.trim() ? listName("terms", "terms", inv.terms) : "";
+  const billTo = (inv.billTo ?? []).map(iifField).filter(Boolean);
+  if (billTo.length > QBD_ADDRESS_LINES) {
+    throw new Error(`the bill-to address is at most ${QBD_ADDRESS_LINES} lines in an IIF file`);
+  }
+  const addr = Array.from({ length: QBD_ADDRESS_LINES }, (_, i) => billTo[i] ?? "");
 
   let total = 0;
   const spl: string[][] = [];
@@ -199,6 +220,7 @@ function invoiceBlock(inv: InvoiceIifInput): string[][] {
     memo,
     "N",
     "N",
+    ...addr,
     due,
     terms,
   ];

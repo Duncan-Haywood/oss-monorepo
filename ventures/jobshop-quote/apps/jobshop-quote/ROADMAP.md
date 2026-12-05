@@ -16,6 +16,26 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Bill-to and ship-to on the QuickBooks invoices (2026-12-05, every plan, claim
+  `qbo-bill-to-address`; the customer address entry's "Not done: the bill-to on the QuickBooks
+  invoices (Online `BillAddr`, the CSV and the Desktop IIF ... columns)"). Why: the shop saves each
+  customer's bill-to and ship-to once for the quote PDF and packing slip, but the invoice it sends
+  to QuickBooks carried neither, so a bookkeeper retyped the address on every invoice for a customer
+  QuickBooks did not have yet, and an invoice to a customer whose books address was stale went out
+  to the old one. The one-click QuickBooks Online send now writes `BillAddr` and `ShipAddr` (the
+  company, then the saved lines, in QuickBooks' five lines; blank ship-to sends the bill-to, as the
+  packing slip does; nothing saved sends nothing, as before), and the single and batch Desktop IIF
+  files write the bill-to in `ADDR1` to `ADDR4` on the `TRNS` row (header from the community
+  example docs/QUICKBOOKS.md already cites). `packages/qbo-sync`: `billAddr`/`shipAddr` on
+  `InvoiceInput` and `Invoice` (at most 5 lines of 500 characters, validated; read back from
+  QuickBooks; the fake keeps them). Logic `invoiceAddressLines` in `src/shared/customer-address.ts`.
+  Tests: `src/shared/customer-address.test.ts`, `src/shared/qbd-iif.test.ts` ("bill-to in ADDR1 to
+  ADDR4"), `packages/qbo-sync/test/qbo.test.ts` ("BillAddr and ShipAddr"),
+  `test/worker/quickbooks.test.ts` ("saved bill-to and ship-to on the invoice", "saved bill-to in
+  ADDR1 to ADDR4"). Not done: the Online import CSV (its address column names are not in a source
+  this session could read: Intuit's pages were unreachable); the Desktop ship-to (`SADDR` columns,
+  same reason); a real Desktop import of a file with an address.
+
 - E2 Shop System alternative page (2026-12-01, front door, claim `e2-shop-system-alternative`):
   https://marisstella.app/jobshop/e2-shop-system-alternative. Why: E2's owner, ECI, now lists E2 MFG
   "for existing customers" and calls JobBOSS² its go-forward ERP for job shops, and shoptech.com opens the
