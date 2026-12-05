@@ -26,17 +26,26 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 2,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    {
+      "what": "land_pr.py merge returned HTTP 405: required check risk-review expected",
+      "why": "pull_request_target gates (risk-review, security-scan) end in startup_failure on every PR since 2026-12-02; main frozen since 2026-12-02 03:26 UTC (PR #21421, owner ask allow-pull-request-target)"
+    }
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompts/redteam/prompt-0.md",
       "issue": "roadmap_claim.py --slug claims immediately (no --claim needed); passing --claim with no value after it errors. The prompt doesn't say which form claims, so I ran it twice to check."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' steps 2-3 can't be done while the pull_request_target gates fail to start. land_pr.py checks reported 'green: 25 check run(s)' and exited 0 although two required checks had never posted, so I only found out at merge time (PR #21413 / #21593 fix this but are unmerged too)."
     }
   ],
   "deviations": [
@@ -49,7 +58,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Targets: ventures/for-leya/store/lib/{pricing,cart,order}.mjs (recently changed on main, money path). 24 mutants, 21 caught; 3 escaped in cartTotals (order-level markup, balance low end), all gaps, now guarded. Hunted order.mjs and api/orders.mjs (validation, server-side totals, idempotency): well hardened, nothing found. Found a real defect in store/js/admin.js orderEconomics: per-line orderTotals() calls counted fit block and batch setup once per apparel line. Fixed with a failing test first. Guard: the new test pins the admin figures to the client cartTotals quote, so any future drift between the two fails CI. No other per-line orderTotals callers in for-leya (cart.mjs uses .lines[0] only).",
+  "notes": "Targets: ventures/for-leya/store/lib/{pricing,cart,order}.mjs (recently changed on main, money path). 24 mutants, 21 caught; 3 escaped in cartTotals (order-level markup, balance low end), all gaps, now guarded. Hunted order.mjs and api/orders.mjs (validation, server-side totals, idempotency): well hardened, nothing found. Found a real defect in store/js/admin.js orderEconomics: per-line orderTotals() calls counted fit block and batch setup once per apparel line. Fixed with a failing test first. Guard: the new test pins the admin figures to the client cartTotals quote, so any future drift between the two fails CI. No other per-line orderTotals callers in for-leya (cart.mjs uses .lines[0] only). Left open and green: merge blocked by the repo-wide pull_request_target outage; owner re-notified 2026-12-05.",
   "corrections": [],
   "redteam": {
     "campaigns": [
