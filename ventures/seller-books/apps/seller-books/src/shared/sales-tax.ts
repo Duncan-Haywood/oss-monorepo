@@ -15,6 +15,9 @@
 // Discogs is mixed: it collects as the marketplace facilitator in the states where it qualifies, and the
 // tax a seller sets for the other states goes to the seller (its PayPal Payments Solution FAQ, docs/IMPORTERS.md,
 // "Discogs"). A matched file may hold both, so Discogs counts as the seller's, with a caveat, like Shopify.
+// Bonanza is mixed the same way: it collects and remits as the marketplace facilitator for buyers in the
+// states with those laws, and tax rules a seller sets for the other states still apply and go to the seller
+// (Bonanza's sales tax help article and its 2019 announcement, docs/IMPORTERS.md, "Bonanza").
 // "Another marketplace" is counted as the seller's, with a caveat: the app cannot know who collected it,
 // and showing tax that is not the seller's to file is the safer mistake than hiding tax that is.
 //
@@ -33,6 +36,7 @@ const SELLER_COLLECTED: ReadonlySet<string> = new Set<SaleChannel>([
   "cashapp",
   "shopify",
   "discogs",
+  "bonanza",
   "other",
   "direct",
 ]);
@@ -50,6 +54,7 @@ export const SELLER_TAX_CHANNELS = [
   "cashapp",
   "shopify",
   "discogs",
+  "bonanza",
   "other",
   "direct",
 ] as const;
@@ -60,6 +65,8 @@ export const SELLER_TAX_CAVEATS: Partial<Record<SaleChannel, string>> = {
     "Shopify's orders export has one Taxes column. Tax on orders from the Shop sales channel is collected by Shopify as the marketplace: take those orders out.",
   discogs:
     "Discogs collects and sends the tax itself in the US states where it is the marketplace facilitator; only the tax you set for the other states is yours. If the column you matched holds the tax Discogs collected, take those orders' tax out.",
+  bonanza:
+    "Bonanza collects and sends the tax itself for buyers in the US states with marketplace facilitator laws; only the tax your own rules charged buyers in the other states is yours. If the column you matched holds the tax Bonanza collected, take those orders' tax out.",
   other:
     "Another marketplace's file was matched by hand, so Seller Books cannot know who collected its tax. Most US marketplaces collect and send it themselves (marketplace facilitator laws): if this one did, that tax is not yours to file; take it out.",
 };

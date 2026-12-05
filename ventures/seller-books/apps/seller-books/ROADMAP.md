@@ -570,6 +570,13 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   what each item should sell for (`services/books/lots.ts`, migration 0018), matching the
   cost-of-goods guide's worked lot to the cent; even until every shared item has a price.
 
+- Bonanza (2026-12-03, more-sales-platforms-bonanza): a column-mapped platform (docs/IMPORTERS.md, "Bonanza"), its
+  tax counted as the seller's with a facilitator caveat on the sales tax report (Bonanza collects in the facilitator
+  states, the seller's own tax rules apply in the rest), site pages at /platforms/bonanza and /bonanza-taxes (one
+  invented month worked to Schedule C, re-read from the app's fixture). The column suggester, for every platform,
+  no longer offers a "Tax Collected by <marketplace>" column as the seller's tax. Not done: no Bonanza export's
+  real header row was seen, so there is no fixed importer, and which states Bonanza collects in was not read.
+
 - Discogs (2026-11-29, discogs-mapped-import): a column-mapped platform for record sellers
   (docs/IMPORTERS.md, "Discogs"), its tax counted as the seller's with a facilitator caveat on the sales tax
   report, and a site page at /platforms/discogs. The column suggester, for every platform, now files a tax on

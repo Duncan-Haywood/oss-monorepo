@@ -283,6 +283,7 @@ const TAX_PAGE_LINKS = {
   discogs: `Taxes on Discogs sales, your own collection or records you flip, the 1099-K and the sales tax Discogs collects, with one month of orders worked through: <a href="${href("/discogs-taxes")}">Discogs taxes</a>.`,
   vinted: `Taxes on Vinted sales, why the Vinted fee is the buyer's and not a deduction, the 1099-K and the sales tax Vinted collects, with one month worked through: <a href="${href("/vinted-taxes")}">Vinted taxes</a>.`,
   offerup: `Taxes on OfferUp sales, local cash pickups and shipped orders, the 1099-K that counts only shipped sales and the sales tax OfferUp collects, with one month worked through: <a href="${href("/offerup-taxes")}">OfferUp taxes</a>.`,
+  bonanza: `Taxes on Bonanza sales, the sales tax Bonanza collects and the tax your own rules charge that is still yours, the 1099-K, with one month worked through: <a href="${href("/bonanza-taxes")}">Bonanza taxes</a>.`,
   shopify: `Taxes on Shopify store sales, the Shopify Payments 1099-K, the sales tax the Shop channel collects, and two exports worked through: <a href="${href("/shopify-taxes")}">Shopify taxes</a>.`,
   square: `Taxes on sales you take on Square at a market or pop-up, the sales tax you collect, gift cards and refunds, with one month worked through: <a href="${href("/square-taxes")}">Square taxes</a>.`,
   walmart: `Taxes on Walmart Marketplace sales, commission and WFS fees, the 1099-K and the tax Walmart withholds, with one reconciliation report worked through: <a href="${href("/walmart-taxes")}">Walmart taxes</a>.`,
@@ -3420,6 +3421,205 @@ ${NOT_TAX_ADVICE}`;
     jsonLd: [
       webPage(path, title, description),
       breadcrumbs([{ name: "Grailed taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
+// /bonanza-taxes: the searches Bonanza sellers make ("do I pay taxes on Bonanza sales", "Bonanza sales tax",
+// "Bonanza 1099-K"). The worked month is the app's own fixture (apps/seller-books/test/fixtures/
+// bonanza-sales-sheet.csv, invented): Bonanza publishes no sales export header text that we could find, so the
+// fixture is the kind of sheet a seller keeps, run through the real column-mapped import with the suggested
+// mapping in apps/seller-books/test/unit/mapped-import.test.ts; test/bonanza-taxes.test.mjs re-reads it here.
+// Bonanza is the mixed sales tax case, like Discogs: it collects and remits as the marketplace facilitator for
+// buyers in the states with those laws, and a seller's own tax rules still charge buyers in the other states.
+// bonanza.zendesk.com returns 403 to this environment: its sales tax article was read through search-engine
+// excerpts on 2026-12-03, with Bonanza's own blog announcement, so nothing is quoted from Bonanza and no fee
+// rate is stated (the excerpts disagreed about the current rate).
+export const BONANZA_CHECKED_ON = "2026-12-03";
+export const BONANZA_TAX_URL = "https://bonanza.zendesk.com/hc/en-us/articles/360029034131";
+export const BONANZA_TAX_BLOG_URL =
+  "https://www.bonanza.com/blog/main/Sales_Tax_Changes_for_Bonanza";
+export const BONANZA_FEE_URL = "https://bonanza.zendesk.com/hc/en-us/articles/360000605292";
+/**
+ * The fixture's rows, in file order (cents), all bought to resell except the cancelled order. `mfTaxCents` is
+ * the tax Bonanza collected as the marketplace facilitator (the buyer's, never the seller's); `ownTaxCents` is
+ * tax the seller's own rule charged a buyer in a state where Bonanza does not collect. `costCents` is invented.
+ */
+export const BONANZA_EXAMPLE = [
+  {
+    id: "B-701",
+    title: "Hand-thrown stoneware mugs (bought to resell)",
+    kind: "business",
+    status: "Shipped",
+    itemCents: 4800,
+    shippingCents: 950,
+    mfTaxCents: 384,
+    ownTaxCents: 0,
+    feeCents: 610,
+    payoutCents: 5140,
+    costCents: 1400,
+  },
+  {
+    id: "B-702",
+    title: "Brass candlesticks (bought to resell)",
+    kind: "business",
+    status: "Shipped",
+    itemCents: 3600,
+    shippingCents: 800,
+    mfTaxCents: 0,
+    ownTaxCents: 243,
+    feeCents: 420,
+    payoutCents: 4223,
+    costCents: 900,
+  },
+  {
+    id: "B-703",
+    title: "Patchwork quilt",
+    kind: "cancelled",
+    status: "Cancelled",
+    itemCents: 14000,
+    shippingCents: 0,
+    mfTaxCents: 0,
+    ownTaxCents: 0,
+    feeCents: 0,
+    payoutCents: 0,
+  },
+  {
+    id: "B-704",
+    title: "Wool camp blanket (bought to resell)",
+    kind: "business",
+    status: "Shipped",
+    itemCents: 9500,
+    shippingCents: 1200,
+    mfTaxCents: 760,
+    ownTaxCents: 0,
+    feeCents: 1175,
+    payoutCents: 9525,
+    costCents: 3000,
+  },
+];
+/** Labels the seller bought for the three sales outside Bonanza (the sheet has no label column): invented. */
+export const BONANZA_POSTAGE_CENTS = 2150;
+/** The month's figures: Schedule C lines, the payouts, and the two kinds of sales tax kept apart. */
+export function bonanzaLines(rows = BONANZA_EXAMPLE, postage = BONANZA_POSTAGE_CENTS) {
+  const sum = (xs, f) => xs.reduce((a, r) => a + f(r), 0);
+  const biz = rows.filter((r) => r.kind === "business");
+  const line1 = sum(biz, (r) => r.itemCents + r.shippingCents);
+  const line10 = sum(biz, (r) => r.feeCents);
+  const cogs = sum(biz, (r) => r.costCents);
+  return {
+    line1,
+    line10,
+    postage,
+    cogs,
+    payouts: sum(biz, (r) => r.payoutCents),
+    profit: line1 - line10 - postage - cogs,
+    bonanzaTax: sum(biz, (r) => r.mfTaxCents),
+    ownTax: sum(biz, (r) => r.ownTaxCents),
+  };
+}
+
+function bonanzaTaxes() {
+  const path = "/bonanza-taxes";
+  const title = "Bonanza taxes for resellers";
+  const description =
+    "Do you pay taxes on Bonanza sales? The sales tax Bonanza collects and the tax that is still yours, the 1099-K, fees, and a month worked to Schedule C.";
+  const cents = (c) => `${c < 0 ? "−" : ""}$${(Math.abs(c) / 100).toFixed(2)}`;
+  const L = bonanzaLines();
+  const faqs = [
+    {
+      q: "Do I have to pay taxes on Bonanza sales?",
+      a: "On things you bought to resell, yes, on the profit, whether or not a form arrives. Selling what you buy to resell is usually a business, reported on Schedule C, where Bonanza's fee, payment fees, postage and what the items cost come off before any tax. Your own used things sold for less than you paid are not income.",
+    },
+    {
+      q: "Does Bonanza collect sales tax for me?",
+      a: "For buyers in the US states with marketplace facilitator laws, yes: Bonanza says it calculates, collects and remits that tax itself, whatever state you are in, and any tax rule you set for those states is overridden at checkout. That tax is the buyer's, not your income. A tax rule you set for a state where Bonanza does not collect still charges the buyer, and that tax is yours to report and pay to that state.",
+    },
+    {
+      q: "Will I get a 1099-K for Bonanza sales?",
+      a: `A form comes from whoever processed the payments, and the IRS line is: “${IRS_1099K_THRESHOLD_QUOTE}” Some states are lower. The form counts gross payments, before fees. Below the line there may be no form, and the profit is reportable either way.`,
+    },
+    {
+      q: "Are Bonanza fees tax deductible?",
+      a: "For a business, yes: Bonanza's fee, any advertising you opt into and the payment processor's fee are costs of selling (Schedule C line 10, commissions and fees, or line 8 for advertising), and postage you buy is line 27b.",
+    },
+  ];
+  const row = (r) => {
+    const note = r.kind === "business" ? `cost ${cents(r.costCents)}` : "not a sale";
+    return `        <tr><th scope="row">${esc(r.id)} ${esc(r.title)}</th><td>${esc(r.status)}</td><td>${cents(r.itemCents)}</td><td>${cents(r.shippingCents)}</td><td>${cents(r.mfTaxCents)}</td><td>${cents(r.ownTaxCents)}</td><td>${cents(r.feeCents)}</td><td>${cents(r.payoutCents)}</td><td>${esc(note)}</td></tr>`;
+  };
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Bonanza is the mixed case for sales tax: it collects the tax itself for buyers in some states, and the tax rules you set still charge buyers in the rest. The first kind is not yours; the second is. Here is how to keep them apart, what comes out of a Bonanza sale, what a 1099-K counts, and one invented month of Bonanza sales worked into Schedule C lines.</p>
+  <h2>Sales tax: Bonanza's and yours</h2>
+  <p>Bonanza says it is a marketplace facilitator: for buyers in the states with those laws it calculates, collects and remits the sales tax, wherever you are, and tax rules you created for those states are overridden at checkout so that Bonanza collects instead. The item and shipping money goes to you and the tax goes to Bonanza (<a href="${BONANZA_TAX_URL}">Bonanza's sales tax help article</a>; <a href="${BONANZA_TAX_BLOG_URL}">its announcement</a>). Bonanza also says it does not track whether you have nexus in a state. So a tax rule you set for a state where Bonanza does not collect still charges your buyers there, and that money is yours to report on that state's sales tax return. Neither kind is income. More: <a href="${href("/reseller-sales-tax")}">sales tax for resellers</a>.</p>
+  <h2>What comes out of a Bonanza sale</h2>
+  <p>Bonanza charges its fee on the &ldquo;final offer value&rdquo;: the item price plus the part of the shipping charge above a set amount (<a href="${BONANZA_FEE_URL}">Bonanza on its fees</a>). Advertising you opt into is charged on top, and the payment processor takes its own fee. The rate depends on your booth and has changed, so this page states none: the books take each fee from your own file.</p>
+  <h2>The 1099-K</h2>
+  <p>&ldquo;${esc(IRS_1099K_THRESHOLD_QUOTE)}&rdquo; (<a href="${IRS_1099K}">IRS</a>). Some states set lower thresholds. The form comes from whoever processed your payments and reports gross payments, before fees, so it is higher than your profit by the fees, the postage you paid and what the items cost. More on matching a form to your books: <a href="${href("/1099-k")}">Form 1099-K for resellers</a>; if your Bonanza money arrives through PayPal, see <a href="${href("/paypal-taxes")}">PayPal taxes</a> too, so the same sale is not counted twice.</p>
+  <h2>One month worked through</h2>
+  <div class="worked">
+    <p class="muted">Four invented orders in a sheet a seller might keep: three items bought to resell, shipped to buyers in different states, and one cancelled order. Every figure, the fees and costs included, is made up; none is a Bonanza rate.</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Order</th><th scope="col">Status</th><th scope="col">Item price</th><th scope="col">Shipping</th><th scope="col">Tax (Bonanza's)</th><th scope="col">Tax (yours)</th><th scope="col">Bonanza fee</th><th scope="col">Payout</th><th scope="col">Note</th></tr></thead>
+      <tbody>
+${BONANZA_EXAMPLE.map(row).join("\n")}
+      </tbody>
+    </table></div>
+    <p>Leave out the cancelled order. The three sales give, on the Schedule C worksheet: line 1, gross receipts, the item prices and the shipping charged, without either kind of sales tax, <strong>${cents(L.line1)}</strong>; line 10, commissions and fees, <strong>${cents(L.line10)}</strong>; line 27b, postage, <strong>${cents(L.postage)}</strong> bought outside Bonanza and entered as an expense; cost of goods sold (Part III, onto line 4), <strong>${cents(L.cogs)}</strong>. The profit before any other expense is <strong>${cents(L.profit)}</strong>.</p>
+    <p>The ${cents(L.bonanzaTax)} Bonanza collected on two orders never reached the seller and is already handled. The ${cents(L.ownTax)} the seller's own rule charged on the candlesticks did reach them: the payouts add up to ${cents(L.payouts)}, which is line 1 less line 10 plus that ${cents(L.ownTax)}, and it goes on that state's sales tax return, not on Schedule C.</p>
+  </div>
+  <h2>Keeping the books in ${esc(SITE_NAME)}</h2>
+  <p>Keep a CSV sheet of your Bonanza sales and import it as Bonanza. ${esc(SITE_NAME)} suggests a match for each column and you confirm it once: item price, shipping, the tax you charged, Bonanza's fee as a fee, and the payout; a column headed as tax collected by Bonanza (or as marketplace facilitator tax) is not suggested as yours, and cancelled orders are skipped. The choice is saved for the next file. Because a Bonanza file can hold either kind of tax, the sales tax report counts the tax column you match as yours and says so: match the tax you charged, not Bonanza's. Record what each item cost, link it to its sale, and cost of goods follows. Sell on eBay or Etsy too? They go in the same books (see the <a href="${href("/platforms/bonanza")}">Bonanza page</a>).</p>
+  <p class="muted">Bonanza's help pages were read through search-engine excerpts on ${esc(BONANZA_CHECKED_ON)} (bonanza.zendesk.com did not answer our reader directly). Fees, thresholds and the states Bonanza collects in change, so check Bonanza's help centre and the IRS before you file.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "bz" })}</div>`;
+  const text = `# ${title}
+
+Bonanza collects and remits sales tax as the marketplace facilitator for buyers in the states with those laws; the tax rules a seller sets still charge buyers in the other states, and that tax is the seller's to report (${BONANZA_TAX_URL}). Neither is income.
+
+## What comes out of a Bonanza sale
+
+Bonanza's fee on the final offer value, the item price plus shipping above a set amount (${BONANZA_FEE_URL}); optional advertising; the payment processor's fee. No rate is stated here.
+
+## The 1099-K
+
+"${IRS_1099K_THRESHOLD_QUOTE}" Some states are lower. The form comes from whoever processed the payments and reports gross, before fees.
+
+## One month worked through
+
+Invented orders: ${BONANZA_EXAMPLE.map((r) => `${r.id} ${r.title} (${r.status}): item ${cents(r.itemCents)}, shipping ${cents(r.shippingCents)}, Bonanza-collected tax ${cents(r.mfTaxCents)}, seller's tax ${cents(r.ownTaxCents)}, fee ${cents(r.feeCents)}, payout ${cents(r.payoutCents)}`).join("; ")}. Line 1 ${cents(L.line1)}, line 10 ${cents(L.line10)}, line 27b postage ${cents(L.postage)}, cost of goods ${cents(L.cogs)}; profit ${cents(L.profit)}. Bonanza's tax ${cents(L.bonanzaTax)} stays out; the seller's ${cents(L.ownTax)} goes on the state return; payouts ${cents(L.payouts)}.
+
+## Keeping the books
+
+A CSV sheet of Bonanza sales imported as Bonanza by matching its columns once; a tax-collected-by-Bonanza column is not suggested as the seller's. Read ${BONANZA_CHECKED_ON}.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Bonanza taxes", path }]),
       {
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -8474,6 +8674,11 @@ export const SELLER_COLLECTED_SALES = [
     channel: "discogs",
     name: "Discogs",
     what: "orders shipped to US states where Discogs is not the marketplace facilitator, with the tax you set",
+  },
+  {
+    channel: "bonanza",
+    name: "Bonanza",
+    what: "orders shipped to US states where Bonanza is not the marketplace facilitator, with the tax your own rules charged",
   },
   {
     channel: "other",
@@ -15794,6 +15999,7 @@ export function allPages() {
     discogsTaxes(),
     grailedTaxes(),
     offerupTaxes(),
+    bonanzaTaxes(),
     vintedTaxes(),
     amazonTaxes(),
     walmartTaxes(),

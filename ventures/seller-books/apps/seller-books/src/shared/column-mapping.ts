@@ -19,6 +19,7 @@ export const MAPPED_PLATFORMS = [
   "reverb",
   "discogs",
   "offerup",
+  "bonanza",
   "other",
 ] as const satisfies readonly Platform[];
 export type MappedPlatform = (typeof MAPPED_PLATFORMS)[number];
@@ -131,8 +132,12 @@ const TOTAL_FEE = /^total|total$|^allfees|^fees$/;
 // selling, never sales tax the buyer paid, so it is suggested as a fee of kind "other".
 const FEE_TAX = /^feetax|^feevat|^feegst|(tax|vat|gst)on(the)?(selling)?fees?/;
 // Tax the marketplace collected and sent itself ("Marketplace Facilitator Tax"): never suggested as the
-// seller's sales tax, which the report would then list as the seller's to file.
-const MARKETPLACE_TAX = /facilitator|marketplacetax|^mpf/;
+// seller's sales tax, which the report would then list as the seller's to file. A header that says who
+// collected it ("Tax Collected by Bonanza", "Sales tax remitted by marketplace") is the marketplace's unless
+// it names the seller ("Tax collected by seller", "... by you"), added 2026-12-03 for Bonanza, which
+// collects in the facilitator states while the seller's own tax rules apply in the rest.
+const MARKETPLACE_TAX =
+  /facilitator|marketplacetax|^mpf|(collected|remitted)by(?!(the)?(seller|you|me|us|shop|store))/;
 // A fee the buyer paid on top of the price ("Buyer Protection Fee", "Buyer Fee", "Fee paid by buyer"): it
 // never reached the seller and is not the seller's cost, so it is not suggested as a fee. Taking it as one
 // would cut the seller's profit by money that was never theirs (added 2026-11-29 for Vinted, whose sellers
