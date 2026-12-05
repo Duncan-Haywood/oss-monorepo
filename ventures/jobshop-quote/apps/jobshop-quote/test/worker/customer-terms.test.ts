@@ -73,7 +73,10 @@ describe("customer payment terms", () => {
     expect(list.paymentTerms).toEqual({ [key]: "Net 45" });
 
     const csv = await (await api(t.path("/customers/customers.csv"), { as: t.userId })).text();
-    const lines = csv.replace(/^﻿/, "").trim().split("\r\n");
+    const lines = csv
+      .replace(/^\uFEFF/, "")
+      .trim()
+      .split("\r\n");
     expect(lines[0]?.endsWith(",Ship to,Payment terms")).toBe(true);
     expect(lines.find((l) => l.startsWith("Example Robotics LLC,"))?.endsWith(",Net 45")).toBe(
       true,
@@ -152,7 +155,7 @@ describe("customer payment terms", () => {
       })
     ).text();
     const rows = csv
-      .replace(/^﻿/, "")
+      .replace(/^\uFEFF/, "")
       .trim()
       .split("\r\n")
       .map((r) => r.split(","));

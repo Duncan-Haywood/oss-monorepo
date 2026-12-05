@@ -5,7 +5,7 @@ import { dueDaysFromTerms, termsDueDays } from "./qbo-invoice";
 describe("customer payment terms", () => {
   it("cleans the terms to one line and refuses more than QuickBooks names hold", () => {
     expect(parseCustomerTerms("  Net\t45\n")).toBe("Net 45");
-    expect(parseCustomerTerms("‮Net 30")).toBe("Net 30");
+    expect(parseCustomerTerms(`${String.fromCharCode(0x202e)}Net 30`)).toBe("Net 30");
     expect(parseCustomerTerms("   ")).toBe("");
     expect(parseCustomerTerms("x".repeat(31))).toHaveLength(31);
     expect(() => parseCustomerTerms("x".repeat(32))).toThrow(TermsError);
