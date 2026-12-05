@@ -28,9 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "First run_venture_tests pass failed: page title/description over the site limits, and the Dutch explain test's token check on '21335' and '2-letter'; fixed before the push."
+    "First run_venture_tests pass failed: page title/description over the site limits, and the Dutch explain test's token check on '21335' and '2-letter'; fixed before the push.",
+    "Merge refused (HTTP 405): required check risk-review never reports. Every pull_request_target run (Risk review, Security gate) ends in startup_failure since after 2026-12-02 22:33Z; main unchanged since 2026-12-02 03:26Z. Actions settings are 403 through the session proxy. Owner notified; PR left open and green otherwise."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -62,7 +63,7 @@
     "ventures/einvoice-pro/apps/einvoice-preflight/ROADMAP.md (Done entry)"
   ],
   "goal": null,
-  "notes": "Security queue: 90 alerts all claimed, exit 3. Ideas inbox empty. Routed ventures/1; --bets 'Start here' named bet #3 as least-worked front door. Measured 12 deliver-to address forms; found the built-in checker missed all six broken forms, added XR-017/XR-018 in both editions.",
+  "notes": "Security queue: 90 alerts all claimed, exit 3. Ideas inbox empty. Routed ventures/1; --bets 'Start here' named bet #3 as least-worked front door. Measured 12 deliver-to address forms; found the built-in checker missed all six broken forms, added XR-017/XR-018 in both editions. Not merged: repo-wide startup_failure of pull_request_target gates blocks every merge.",
   "corrections": [],
   "redteam": null,
   "usage": {
