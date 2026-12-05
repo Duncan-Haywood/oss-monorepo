@@ -358,3 +358,28 @@ decisions:
     Added 2026-12-05 by the payapps redteam run, which also made
     `land_pr.py checks` report a startup_failure workflow as red instead of
     green. Remove once a Risk review run on a pull request succeeds.
+
+- id: cloudflare-deploy-token-invalid
+  asks: []
+  prs: [21658]
+  gates: deployment
+  exposure: credential
+  opened: "2026-12-05"
+  action: >-
+    The scheduled Portfolio Pages deploy fails at "Deploy the shard Worker":
+    Cloudflare answers "Authentication error [code: 10000]" and "Invalid
+    access token [code: 9109]" (run of 2026-12-05 09:44 UTC). The live site
+    was last built 81.6 h before 2026-12-05 12:19 UTC (check_site_fresh),
+    so marisstella.app has not updated since about 2026-12-02. Create a new
+    Cloudflare API token with the scopes the workflow needs (Workers
+    Scripts, Pages, R2 and D1 edit on the account) and replace the
+    repository secret `CLOUDFLARE_API_TOKEN` (and the `CLOUDFLAREAPITOKEN`
+    fallback, if it is used).
+  unlocks:
+    - >-
+      Deploys resume: every product page, the paid checkout pages and the
+      SEO pages go live again on the three-hourly schedule and on merge.
+  blocked_by: []
+  note: >-
+    Added 2026-12-05 by the payapps redteam run (changed-ventures went red on
+    check_site_fresh). Remove once a scheduled Portfolio Pages run deploys.

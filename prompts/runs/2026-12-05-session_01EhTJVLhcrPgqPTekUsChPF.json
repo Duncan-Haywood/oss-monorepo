@@ -31,7 +31,8 @@
   "outcome": "partial",
   "errors": [
     "payapps CI red on the first push: digest.test.ts and ga-affidavit.test.ts read the real clock and rotted on 2026-12-05 (red on main, not this change)",
-    "merge refused (HTTP 405): every pull_request_target run (Risk review, Security gate) has ended in startup_failure since about 2026-12-02 22:33Z; main unchanged since 2026-12-02 03:26Z. Cause outside the tree (settings); owner notified and asked in portfolio/ledger/asks.yaml (pull-request-target-startup-failure)."
+    "merge refused (HTTP 405): every pull_request_target run (Risk review, Security gate) has ended in startup_failure since about 2026-12-02 22:33Z; main unchanged since 2026-12-02 03:26Z. Cause outside the tree (settings); owner notified and asked in portfolio/ledger/asks.yaml (pull-request-target-startup-failure).",
+    "changed-ventures red on check_site_fresh: the live site is 81.6 h stale because the scheduled Portfolio Pages deploy fails with Cloudflare 'Invalid access token [code: 9109]'; owner notified, asks.yaml cloudflare-deploy-token-invalid"
   ],
   "integrity_issues": [],
   "doc_friction": [
