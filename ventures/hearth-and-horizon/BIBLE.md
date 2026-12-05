@@ -391,6 +391,12 @@ alike. *The Letter in the Wall* (For Other Minds, 2026) and *Ten Percent*
    the Angelus, so compute Easter before a bell rings at noon; and when a
    ratio is put in words ("a sixth faster", "a third of the way"), check
    it against the note's figures at every point the words cover.
+   The eighth pass (16 slips in 8 stories, 7 of them For Other Minds,
+   `docs/reports/hearth-and-horizon-revision-2026-12-03.md`) adds one:
+   when a line says how often something happens ("three nights a week",
+   "twice a year"), count the days the story shows it happening, or work
+   out the calendar (13 four-weekly payments make one double month a year,
+   not two).
 9. Render audio (`render_audio.py`), regenerate (`node generate.mjs`), and run
    `node --test`. Audio size is checked first (`prompts/creative/prompt-0.md`).
 

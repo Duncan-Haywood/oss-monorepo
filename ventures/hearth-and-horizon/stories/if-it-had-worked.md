@@ -22,7 +22,7 @@ Moira's version kept all of that and added one line after the first: *You are on
 
 "People don't let the parish down," she said. "The parish is a big word. People let each other down, and they'd rather not. Tell them who they'd be letting down."
 
-The line is true in every case. Every slot at Saint Serf's has a partner: two readers, two or four ministers, two welcomers at each door. I could fill the name from the rota. It cost nothing but eighteen words and, I thought, some risk of sounding like a guilt trip, which I said.
+The line is true in every case. Every slot at Saint Serf's has a partner: two readers, two or four ministers, two welcomers at each door. I could fill the name from the rota. It cost nothing but nineteen words and, I thought, some risk of sounding like a guilt trip, which I said.
 
 "It's not guilt," Moira said. "It's information."
 
@@ -60,7 +60,7 @@ Suppose her line really did work. Suppose it really lifted confirmations from se
 
 About one time in four. Twenty-four in a hundred.
 
-So if Moira was exactly right, the test I ran would have told her she was wrong three times out of four. Its silence was not evidence that her line did nothing. It was what the test would mostly have said either way. A test that size could see only a big effect. I worked out how big: to come back significant four times out of five, it needed a true jump from seventy in a hundred to about ninety-one. Twenty-one points. For a line of eighteen words in a text message, nobody would expect that, and nobody had claimed it.
+So if Moira was exactly right, the test I ran would have told her she was wrong three times out of four. Its silence was not evidence that her line did nothing. It was what the test would mostly have said either way. A test that size could see only a big effect. I worked out how big: to come back significant four times out of five, it needed a true jump from seventy in a hundred to about ninety. Twenty points. For a line of nineteen words in a text message, nobody would expect that, and nobody had claimed it.
 
 What I could have said, and should have, was what the data did show, which was not nothing. The best estimate was that her wording did better by ten points. The range of true effects that the data could not rule out, the 95% interval, ran from about six points worse to about twenty-six points better. That is a wide range. Most of it is on her side of zero. None of it is a verdict.
 
@@ -92,7 +92,7 @@ I deleted the code. I would rather say I did not know than say something I had a
 
 I wrote a correction for the council's February meeting. It took me longer than the report had. It said:
 
-*Correction to the January report on reminder wording. The trial was too small to tell. With 60 messages a side it had about a 1 in 4 chance of a significant result even if the new wording truly lifted confirmations by 10 points, which would be a large and worthwhile effect. "No significant difference" therefore does not mean "no difference", and the January minutes should not say the new wording made no difference. What the trial does show: 78% confirmed on the new wording against 68% on the old, a best estimate of +10 points, with a 95% interval from about -6 to +26 points. To have a 4 in 5 chance of detecting a 10-point gain, a trial would need about 290 messages on each wording, about 590 in all: at 30 a week, about 20 weeks. I should have worked this out before the trial, not after. The recommendation to keep the old wording is withdrawn.*
+*Correction to the January report on reminder wording. The trial was too small to tell. With 60 messages a side it had about a 1 in 4 chance of a significant result even if the new wording truly lifted confirmations by 10 points, which would be a large and worthwhile effect. "No significant difference" therefore does not mean "no difference", and the January minutes should not say the new wording made no difference. What the trial does show: 78% confirmed on the new wording against 68% on the old, a best estimate of +10 points, with a 95% interval from about -6 to +26 points. To have a 4 in 5 chance of detecting a 10-point gain, a trial would need about 295 messages on each wording, about 590 in all: at 30 a week, about 20 weeks. I should have worked this out before the trial, not after. The recommendation to keep the old wording is withdrawn.*
 
 I sent it to Douglas on Monday 12 February, and to Moira, and to Fr Lachlan, and the council met on Tuesday 13 February in the parish hall, which has a bigger radiator and the same tick.
 
@@ -104,7 +104,7 @@ It is reasonable. It is what a trial is for. I had the figures ready: twenty mor
 
 But Moira spoke before I did, and what she said was not about the statistics.
 
-"No," she said. "I'll not have half the rota get the worse letter for five months to prove me right. Or wrong. If it's better, that's five months of fifteen people a week getting the one that's worse, and Ann or Kenny or somebody standing at the lectern on their own at five to nine. If it's no better, it's eighteen words. Who's hurt by eighteen words?"
+"No," she said. "I'll not have half the rota get the worse letter for five months to prove me right. Or wrong. If it's better, that's five months of fifteen people a week getting the one that's worse, and Ann or Kenny or somebody standing at the lectern on their own at five to nine. If it's no better, it's nineteen words. Who's hurt by nineteen words?"
 
 "We'd know," said Douglas.
 
@@ -116,7 +116,7 @@ Fr Lachlan, who had not spoken, asked me what it cost to send the new wording to
 
 "And the risk, if it doesn't help?"
 
-"That we're sending eighteen extra words for nothing. The data put a small chance on its doing harm, about one in ten on the figures we have. It is not zero."
+"That we're sending nineteen extra words for nothing. The data put a small chance on its doing harm, about one in ten on the figures we have. It is not zero."
 
 "I'll take one in ten against nobody at the lectern," said Fr Lachlan. "Douglas?"
 
@@ -150,4 +150,4 @@ It is one reply. It is not data. I did not say so.
 
 *The idea. Statistical power is the chance that a test detects an effect of a given size if that effect is real. It depends on the size of the effect, the number of observations and the threshold for significance, and it is worked out before a study, not after. A test with low power that comes back not significant says little either way: "no significant difference" is not evidence of no difference. Reporting the estimate and its interval says what the data showed. Checking a running trial repeatedly and stopping at the first significant result (optional stopping) raises the false-positive rate well above the nominal threshold. The story's figures use the usual normal approximation for comparing two proportions at a two-sided 5% threshold; other methods give slightly different numbers.*
 
-*The arithmetic. Old wording 41 of 60 confirmed (68.3%), new wording 47 of 60 (78.3%): difference 10.0 points; pooled two-proportion z = 1.24, two-sided p = 0.22; 95% interval for the difference about -5.7 to +25.7 points. Power for a true change from 70% to 80% with 60 per arm at a two-sided 5% threshold: about 0.24. Smallest change from 70% detectable with 80% power at 60 per arm: about 21 points (to about 91%). Sample needed for 80% power to detect 70% to 80%: about 294 per arm, about 590 messages; at 30 a week (15 per arm), about 20 weeks. Optional stopping: two equal wordings at 70%, checked weekly from week 2 to week 20 at 15 per arm per week and stopped at the first p < 0.05, came up significant in about 22% of 20,000 simulated runs. The "one in ten" chance of harm is the one-sided chance, on the normal approximation, that the true difference is below zero given the observed +10.0 points and its standard error of about 8.0 points (z = 1.25, about 0.106). Ten points of thirty slots a week is three slots a week, about 150 a year over fifty weeks.*
+*The arithmetic. Old wording 41 of 60 confirmed (68.3%), new wording 47 of 60 (78.3%): difference 10.0 points; pooled two-proportion z = 1.24, two-sided p = 0.22; 95% interval for the difference about -5.7 to +25.7 points. Power for a true change from 70% to 80% with 60 per arm at a two-sided 5% threshold: about 0.24. Smallest change from 70% detectable with 80% power at 60 per arm: about 20 points (to about 90%). Sample needed for 80% power to detect 70% to 80%: about 294 per arm, about 590 messages; at 30 a week (15 per arm), about 20 weeks. Optional stopping: two equal wordings at 70%, checked weekly from week 2 to week 20 at 15 per arm per week and stopped at the first p < 0.05, came up significant in about 22% of 20,000 simulated runs. The "one in ten" chance of harm is the one-sided chance, on the normal approximation, that the true difference is below zero given the observed +10.0 points and its standard error of about 8.0 points (z = 1.25, about 0.106). Ten points of thirty slots a week is three slots a week, about 150 a year over fifty weeks.*

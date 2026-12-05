@@ -46,7 +46,7 @@ I knew about the tanks. I said so, and he told me anyway, which I think he had b
 
 "I know." He was pleased, I think, though he would not have said so. "So what's the better guess?"
 
-I knew this too, and now I had a reason to say it. If the tags are numbered from one with none skipped, and the eight I have seen are a fair draw from all of them, then the highest one I saw is probably not the top of the series, because the top one is only one tool among many and there is no reason it should have come back first. The eight tags are spread up the range from seventeen to two hundred and twelve, and the gaps between them average about twenty-six and a half, an eighth of two hundred and twelve, so a good guess is that there is about one more gap above the highest one, the way there are gaps between the others.
+I knew this too, and now I had a reason to say it. If the tags are numbered from one with none skipped, and the eight I have seen are a fair draw from all of them, then the highest one I saw is probably not the top of the series, because the top one is only one tool among many and there is no reason it should have come back first. The eight tags are spread up the range from seventeen to two hundred and twelve, and the gaps between them, counting the one below seventeen, average about twenty-six and a half, an eighth of two hundred and twelve, so a good guess is that there is about one more gap above the highest one, the way there are gaps between the others.
 
 "The highest number, plus the average gap," I said. "Two hundred and twelve, times nine over eight, less one. Two hundred and thirty-seven and a half. Call it two hundred and thirty-seven."
 
