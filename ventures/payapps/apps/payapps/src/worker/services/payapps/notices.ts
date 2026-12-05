@@ -117,6 +117,12 @@ const noticeDto = (n: NoticeForm): NoticeFormDto => ({
   notes: [...n.notes],
 });
 
+/**
+ * States whose notice forms accept the street address as the property description (Georgia's and
+ * Mississippi's affidavits of nonpayment), so the job's address joins its name in that blank.
+ */
+export const STREET_ADDRESS_DESCRIBES: ReadonlySet<string> = new Set(["GA", "MS"]);
+
 /** States with an encoded notice, from the package (so a new state shows up by itself). */
 export const NOTICE_STATES: readonly string[] = US_STATES.filter(
   (code) => noticeForms(code).length > 0,
@@ -148,6 +154,14 @@ export async function noticeOverview(
   // The street address with the town and state the job keeps apart (`jobAddress`).
   const address = jobAddress(p);
   if (address) prefill.propertyAddress = address;
+  // Georgia's and Mississippi's affidavits of nonpayment take the street address as the property
+  // description ("metes and bounds ..., the land lot district, block and lot number, or street
+  // address", the forms' own text in packages/lien-waivers/src/ga-affidavit.ts and ms.ts),
+  // as their waivers already prefill it. Elsewhere the blank asks a legal description (Florida's
+  // claim of lien, Texas' lien affidavit) or sits beside its own address line (Wyoming), so the
+  // job's name alone stays there.
+  if (address && state && STREET_ADDRESS_DESCRIBES.has(state))
+    prefill.propertyDescription = [p.name, address].join(", ");
   // California's items (§§ 8102, 8202), from what the job already holds. The relationship to the
   // parties is left for the user: PayApps does not know whether they are a sub or a supplier.
   if (p.ownerName) prefill.ownerNameAddress = p.ownerName;

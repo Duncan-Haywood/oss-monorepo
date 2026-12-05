@@ -12,6 +12,18 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- The job's address on Georgia's and Mississippi's affidavits of nonpayment (2026-12-02,
+  notice-property-address; closes the rest of the property-place entry's "Not done" below). Opened
+  from the notices panel, both affidavits prefilled their property description with the job's name
+  alone, while the same states' waivers already printed "name, street, town, state". Both forms'
+  own text accepts "the street address" there (`packages/lien-waivers/src/ga-affidavit.ts`,
+  `ms.ts`), so `noticeOverview` now prefills `name, jobAddress` for GA and MS
+  (`STREET_ADDRESS_DESCRIBES` in `services/payapps/notices.ts`). Florida's claim of lien and Texas'
+  lien affidavit ask a legal description and Wyoming's notice has its own address line, so they keep
+  the name alone; a job with no street address gets none invented. Tests:
+  `test/worker/job-address-prefill.test.ts` (GA and MS with the address, FL, TX and WY without, GA
+  with no street). Built without a contractor asking (every Next item waits on demand).
+
 - Florida's Claim of Lien drafted from the job (2026-12-01, Crew and up to print, fl-claim-of-lien;
   closes the claim-of-lien half of the Florida Notice to Owner entry's "Not done"). A Florida sub
   that is not paid records a claim of lien within 90 days of its last day (Fla. Stat. § 713.08(5)) and
@@ -278,7 +290,9 @@ nothing to copy. No customers yet. Paid plans are dark
   address in the PATCH), `test/worker/property-place.test.ts` (POST and PATCH keep the address).
   Not done: the waiver and notice panels' own "Job's state" boxes (`waivers.tsx`,
   `lien-notices.tsx`) are still two-letter inputs; the address does not yet prefill the state
-  forms' property-description blanks.
+  forms' property-description blanks. (Both since done: the panels use `StateSelect`, and the
+  waivers' property description carries the address; the notices panel's Georgia and Mississippi
+  affidavits of nonpayment followed on 2026-12-02, notice-property-address, below.)
 - Notice to Owner, Florida, part 3c: who hired you, so the contractor's copy joins the reminder
   (2026-11-30, Crew and up, fl-notice-company-tier). § 713.06(2)(a): "A sub-subcontractor or a
   materialman to a subcontractor must serve a copy of the notice on the contractor as a prerequisite
