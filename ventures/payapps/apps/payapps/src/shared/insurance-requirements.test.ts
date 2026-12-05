@@ -121,6 +121,14 @@ describe("checkRequirements", () => {
       "2026-06-01",
     );
     expect(lapsedUmb?.met).toBe(false);
+
+    // An umbrella on file with a $0 limit adds nothing: a cent short stays short.
+    const [zeroUmb] = checkRequirements(
+      [{ ...asks, eachOccurrenceCents: M, umbrellaCounts: true }],
+      [cert({ eachOccurrenceCents: M - 1 }), { ...umbrella, eachOccurrenceCents: 0 }],
+      "2026-06-01",
+    );
+    expect(zeroUmb).toMatchObject({ met: false, usedUmbrella: false });
   });
 
   it("lists each endorsement the certificate does not show", () => {

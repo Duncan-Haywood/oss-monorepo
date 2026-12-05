@@ -173,7 +173,10 @@ export function changeOrderBudgetNote(co: {
   budgetCents: number | null;
   budgetMovedCents: number | null;
 }): string | null {
-  if (co.budgetCents === null || co.budgetCents === 0) return null;
+  if (co.budgetCents === null) return null;
+  // A change order that moves budget from one line to another nets $0. Say nothing unless approval
+  // moved only part of it: then what moved is all the page can show of what is left to re-budget.
+  if (co.budgetCents === 0 && (co.status !== "approved" || !co.budgetMovedCents)) return null;
   if (co.status === "pending") return `cost budget ${signedDollars(co.budgetCents)} when approved`;
   if (co.status !== "approved") return null;
   if (co.budgetMovedCents === null)
