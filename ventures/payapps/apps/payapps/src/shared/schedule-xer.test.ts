@@ -358,4 +358,27 @@ describe("parseXer", () => {
     const read = xerSchedule(x);
     expect(read.ok && [read.activities.length, read.skippedNoDates]).toEqual([0, 1]);
   });
+  it("reads a file that starts with a byte-order mark", () => {
+    const x = parseXer(
+      `\uFEFFERMHDR${T}20.12${T}2026-01-05\r\n%T${T}TASK\r\n%F${T}task_code\r\n%R${T}A1\r\n%E\r\n`,
+    );
+    expect([x.version, x.exportDate, x.tables.TASK]).toEqual([
+      "20.12",
+      "2026-01-05",
+      [{ task_code: "A1" }],
+    ]);
+  });
+
+  it("stops an unclosed quoted value at %E or the end of the file, with a warning", () => {
+    const atEnd = parseXer(
+      `ERMHDR${T}20.12\n%T${T}TASK\n%F${T}task_code${T}note\n%R${T}A1${T}"open\nmore`,
+    );
+    expect(atEnd.tables.TASK).toEqual([{ task_code: "A1", note: '"open\nmore' }]);
+    expect(atEnd.warnings.join()).toMatch(/never closes/);
+    const beforeEnd = parseXer(
+      `ERMHDR${T}20.12\r\n%T${T}TASK\r\n%F${T}task_code${T}note\r\n%R${T}A1${T}"open\r\n%E\r\n`,
+    );
+    expect(beforeEnd.tables.TASK).toEqual([{ task_code: "A1", note: '"open' }]);
+    expect(beforeEnd.warnings.join()).toMatch(/never closes/);
+  });
 });

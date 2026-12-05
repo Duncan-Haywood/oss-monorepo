@@ -56,6 +56,17 @@ test("parser: tables, CRLF, quoted multi-line values, odd quotes in names, Windo
   assert.throws(() => parseXer("hello"), /not an XER file/);
 });
 
+test("parser: a byte-order mark, and an unclosed quoted value stops at %E or the end of the file", () => {
+  const bom = parseXer("\uFEFFERMHDR\t20.12\t2026-01-05\r\n%T\tTASK\r\n%F\ttask_code\r\n%R\tA1\r\n%E\r\n");
+  assert.deepEqual([bom.version, bom.exportDate, bom.tables.TASK], ["20.12", "2026-01-05", [{ task_code: "A1" }]]);
+  const atEnd = parseXer('ERMHDR\t20.12\n%T\tTASK\n%F\ttask_code\tnote\n%R\tA1\t"open\nmore');
+  assert.deepEqual(atEnd.tables.TASK, [{ task_code: "A1", note: '"open\nmore' }]);
+  assert.match(atEnd.warnings.join(), /never closes/);
+  const beforeEnd = parseXer('ERMHDR\t20.12\r\n%T\tTASK\r\n%F\ttask_code\tnote\r\n%R\tA1\t"open\r\n%E\r\n');
+  assert.deepEqual(beforeEnd.tables.TASK, [{ task_code: "A1", note: '"open' }]);
+  assert.match(beforeEnd.warnings.join(), /never closes/);
+});
+
 test("parser: P6's doubled quotes read as one; xerText writes them back doubled", () => {
   // P6 6.0, 7.0 and 20.12 exports write every " inside a value as "" (unquoted field)
   const text = 'ERMHDR\t7.0\t2015-02-14\r\n%T\tTASK\r\n%F\ttask_id\ttask_name\ttask_code\r\n'
