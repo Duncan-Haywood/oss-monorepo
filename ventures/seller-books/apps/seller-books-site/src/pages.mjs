@@ -6475,7 +6475,7 @@ ${lineRows}
     <p class="muted">${usd(ex.purchases)} was spent on stock, but only ${usd(l.line42)} is cost of goods sold this year. The ${usd(l.line41)} still on the shelves is next year's line 35, and becomes cost of goods when it sells.</p>
   </div>
   <h2>Bulk lots, bins and mystery boxes</h2>
-  <p>Part III needs a cost for each item that sold and each item still unsold, but a lot is bought for one price. ${esc(SITE_NAME)} spreads a lot's cost evenly over the items in it, or in proportion to each item's expected price when you choose that split, unless you type a cost for an item yourself; the shares always add back up to exactly what you paid. Which split suits a particular lot is your call: <a href="${href("/storage-unit-taxes")}">storage unit and pallet flipping taxes</a> works one unit both ways and shows how the choice moves profit between years. A sealed box of cards is the same rule: <a href="${href("/trading-card-taxes")}">sports card and Pokémon card taxes</a> splits one over its hits and its base cards. So is a season ticket package: <a href="${href("/ticket-resale-taxes")}">ticket resale taxes</a> splits one over its games. So is a thrift store receipt for a cartful of pieces: <a href="${href("/thrift-flipping-taxes")}">thrift flipping taxes</a> splits two hauls and works the year, sourcing miles included, to Schedule C. A last-day box at an estate sale is the even-split case, and an online estate auction adds its buyer&rsquo;s premium and tax to the lot: <a href="${href("/estate-sale-flipping-taxes")}">estate and garage sale flipping taxes</a> works both, and says when a garage sale or an inherited estate is not a business at all. A library sale bag of used books is the even-split case: <a href="${href("/book-flipping-taxes")}">book flipping taxes</a> splits one and follows its books to Amazon's warehouse, the recycling bin and Schedule C. Refinishing adds cost after the purchase: <a href="${href("/furniture-flipping-taxes")}">furniture flipping taxes</a> puts the stain, the pulls and the hauler into each piece&rsquo;s cost and carries an unsold piece&rsquo;s into next year. A store receipt with sales tax and a coupon on it is shared by price: <a href="${href("/retail-arbitrage-taxes")}">retail arbitrage taxes</a> puts each item&rsquo;s part of the tax in its cost, with a return and a kept item worked to Schedule C. A release receipt with a pair to flip and a pair to wear on it is the same split: <a href="${href("/sneaker-reselling-taxes")}">sneaker reselling taxes</a> shares one by retail price, takes the worn pair out of line 36 and works StockX, eBay and a cash sale to Schedule C. The stock report then shows <a href="${href("/reseller-sell-through-rate")}">whether each lot has paid for itself</a>, along with sell-through and days to sell. Keeping purchases in a spreadsheet for now? The free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a> has a row per purchase, the lot rule and a year summary of these lines, and imports into ${esc(SITE_NAME)} later.</p>
+  <p>Part III needs a cost for each item that sold and each item still unsold, but a lot is bought for one price. ${esc(SITE_NAME)} spreads a lot's cost evenly over the items in it, or in proportion to each item's expected price when you choose that split, unless you type a cost for an item yourself; the shares always add back up to exactly what you paid. Which split suits a particular lot is your call: <a href="${href("/storage-unit-taxes")}">storage unit and pallet flipping taxes</a> works one unit both ways and shows how the choice moves profit between years. A sealed box of cards is the same rule: <a href="${href("/trading-card-taxes")}">sports card and Pokémon card taxes</a> splits one over its hits and its base cards. So is a season ticket package: <a href="${href("/ticket-resale-taxes")}">ticket resale taxes</a> splits one over its games. So is a thrift store receipt for a cartful of pieces: <a href="${href("/thrift-flipping-taxes")}">thrift flipping taxes</a> splits two hauls and works the year, sourcing miles included, to Schedule C. A last-day box at an estate sale is the even-split case, and an online estate auction adds its buyer&rsquo;s premium and tax to the lot: <a href="${href("/estate-sale-flipping-taxes")}">estate and garage sale flipping taxes</a> works both, and says when a garage sale or an inherited estate is not a business at all. A library sale bag of used books is the even-split case: <a href="${href("/book-flipping-taxes")}">book flipping taxes</a> splits one and follows its books to Amazon's warehouse, the recycling bin and Schedule C. Refinishing adds cost after the purchase: <a href="${href("/furniture-flipping-taxes")}">furniture flipping taxes</a> puts the stain, the pulls and the hauler into each piece&rsquo;s cost and carries an unsold piece&rsquo;s into next year. A store receipt with sales tax and a coupon on it is shared by price: <a href="${href("/retail-arbitrage-taxes")}">retail arbitrage taxes</a> puts each item&rsquo;s part of the tax in its cost, with a return and a kept item worked to Schedule C. Never holding the stock at all? <a href="${href("/dropshipping-taxes")}">Dropshipping taxes</a> books each supplier order as its sale&rsquo;s cost of goods, with nothing left on line 41, and keeps a refund to the buyer apart from a refund from the supplier. A release receipt with a pair to flip and a pair to wear on it is the same split: <a href="${href("/sneaker-reselling-taxes")}">sneaker reselling taxes</a> shares one by retail price, takes the worn pair out of line 36 and works StockX, eBay and a cash sale to Schedule C. The stock report then shows <a href="${href("/reseller-sell-through-rate")}">whether each lot has paid for itself</a>, along with sell-through and days to sell. Keeping purchases in a spreadsheet for now? The free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a> has a row per purchase, the lot rule and a year summary of these lines, and imports into ${esc(SITE_NAME)} later.</p>
   <h2>Receipts for what you paid</h2>
   <p>Line 36 is only as good as the records behind it. <a href="${IRS_PUB_583}">IRS Publication 583</a> on inventory: &ldquo;${esc(INVENTORY_DOCS_QUOTE)}&rdquo; The documents it names are ${esc(
     INVENTORY_DOCS.map((d) => d.toLowerCase())
@@ -8006,7 +8006,7 @@ ${mistakes.map(([a, b]) => `      <tr><th scope="row">${esc(a)}</th><td>${esc(b)
   </table></div>
   <p>Every dollar of cost of goods, fees and mileage you record lowers QBI as well as profit, but the deduction never makes an expense worth leaving out: a dollar of expense takes about 20 cents off the QBI deduction and still lowers taxable income by about 80 cents, and lowers self-employment tax besides. Where the expenses come from: <a href="${href("/reseller-tax-deductions")}">reseller tax deductions</a>, <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a> and the <a href="${href("/mileage-deduction")}">mileage deduction</a>.</p>
   <h2>The QBI deduction in ${esc(SITE_NAME)}</h2>
-  <p>The <a href="${href("/quarterly-estimated-tax")}">quarterly estimates page</a> projects the year from your own books (imported sales less their fees, cost of goods and mileage), takes off half of the <a href="${href("/self-employment-tax")}">self-employment tax</a> and the standard deduction, and shows the QBI deduction as its own line, figured as above, with the $400 minimum and, past the threshold, the phase-out for a business with no payroll. It says so when your income is past the threshold. It carries a loss forward too: a loss year in the app's books (or the figure from last year's Form 8995 line 16, typed in) comes off this year's QBI before the 20%, and a loss larger than this year's QBI shows what carries on to next year. The Schedule C worksheet (on screen, CSV and PDF) lists this business's Form 8995 lines 2, 3, 4 and 16, so the loss to keep for next year is written down with the rest of the year. It does not fill in the rest of Form 8995 or model the wage and property limit for a business with employees; your tax preparer or tax software does that.</p>
+  <p>The <a href="${href("/quarterly-estimated-tax")}">quarterly estimates page</a> projects the year from your own books (imported sales less their fees, cost of goods and mileage), takes off half of the <a href="${href("/self-employment-tax")}">self-employment tax</a> and the standard deduction, and shows the QBI deduction as its own line, figured as above, with the $400 minimum and, past the threshold, the phase-out for a business with no payroll. It says so when your income is past the threshold. It carries a loss forward too: a loss year in the app's books (or the figure from last year's Form 8995 line 16, typed in) comes off this year's QBI before the 20%, and a loss larger than this year's QBI shows what carries on to next year. The Schedule C worksheet (on screen, CSV and PDF) lists this business's Form 8995 lines 2, 3, 4 and 16, so the loss to keep for next year is written down with the rest of the year. Self-employed health insurance premiums and SEP, SIMPLE or solo 401(k) contributions, typed once on that page, come off both your income and QBI (line 2), the premiums held, as Form 7206 holds them, to the business's profit less half the self-employment tax and the contributions; the plans' own limits are left to you. It does not fill in the rest of Form 8995 or model the wage and property limit for a business with employees; your tax preparer or tax software does that.</p>
   <h2>Questions</h2>
 ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
   ${notTaxAdvice}
@@ -15776,6 +15776,317 @@ ${NOT_TAX_ADVICE}`;
   };
 }
 
+// /dropshipping-taxes: the searches dropshippers make ("dropshipping taxes", "do I pay taxes on dropshipping",
+// "is dropshipping income taxable", "dropshipping cost of goods sold", "dropshipping sales tax"). What sets them
+// apart from other resellers: no stock. Each supplier order is bought for one sale, so it is that sale's cost of
+// goods the day it is placed and nothing waits on line 41; the supplier's shipping goes straight to the buyer;
+// a refund to the buyer and a refund from the supplier are two separate events; and ads and the store's apps
+// are the big costs. The rules quoted are Publication 334 as already quoted on the retail arbitrage page (sales
+// tax on merchandise bought for resale is part of its cost; returns come off purchases). Nothing from a store
+// platform, supplier or payment processor is quoted and no fee rate is stated: the year, its prices, fees and
+// subscriptions are invented. test/dropshipping-taxes.test.mjs runs the year through the app's own
+// buildScheduleC.
+export const DROPSHIP_YEAR = 2026;
+/**
+ * One invented dropshipper's 2026: five orders shown one by one (one with sales tax the supplier charged, one
+ * sent back to the supplier for a refund, one lost in the post and refunded to the buyer with no refund from
+ * the supplier) and the year's other orders summed into one row. `supplier` is what the supplier charged:
+ * the goods (`goodsCents`, any sales tax it charged in `taxCents`) and its shipping to the buyer.
+ */
+export const DROPSHIP_EXAMPLE = {
+  orders: [
+    {
+      id: "lamp",
+      title: "LED desk lamp",
+      date: "2026-02-10",
+      itemCents: 4999,
+      shippingCents: 599,
+      feeCents: 192,
+      supplier: { goodsCents: 1840, taxCents: 0, shippingCents: 610 },
+    },
+    {
+      id: "fountain",
+      title: "Pet water fountain",
+      date: "2026-04-03",
+      itemCents: 3999,
+      shippingCents: 0,
+      feeCents: 146,
+      supplier: { goodsCents: 1420, taxCents: 103, shippingCents: 480 },
+    },
+    {
+      id: "posture",
+      title: "Posture corrector",
+      date: "2026-05-19",
+      itemCents: 2999,
+      shippingCents: 499,
+      feeCents: 131,
+      supplier: { goodsCents: 760, taxCents: 0, shippingCents: 390 },
+      // The buyer sent it back to the supplier's returns address; the supplier refunded the goods, not its
+      // shipping, and the buyer got everything they paid back.
+      refund: { date: "2026-06-02", buyerCents: 3498, supplierCents: 760 },
+    },
+    {
+      id: "massager",
+      title: "Massage gun",
+      date: "2026-08-22",
+      itemCents: 8999,
+      shippingCents: 0,
+      feeCents: 291,
+      supplier: { goodsCents: 4150, taxCents: 0, shippingCents: 725 },
+      // Lost in the post; the buyer was refunded in full, the supplier refunded nothing.
+      refund: { date: "2026-09-05", buyerCents: 8999, supplierCents: 0 },
+    },
+    {
+      id: "tracker",
+      title: "Bluetooth tracker, four-pack",
+      date: "2026-11-28",
+      itemCents: 3499,
+      shippingCents: 0,
+      feeCents: 132,
+      supplier: { goodsCents: 1280, taxCents: 0, shippingCents: 350 },
+    },
+    {
+      id: "rest",
+      title: "The year's other 54 orders, summed",
+      date: "2026-12-15",
+      itemCents: 270000,
+      shippingCents: 12000,
+      feeCents: 9800,
+      supplier: { goodsCents: 98000, taxCents: 0, shippingCents: 26000 },
+    },
+  ],
+  /** Ads bought to send buyers to the store (line 8). */
+  adsCents: 52000,
+  /** The store's monthly plan and its apps, twelve months (line 27b). */
+  subscriptionsCents: 34800,
+};
+
+/** Each order's cost of goods: the supplier's charge for the goods, tax included, less any supplier refund. */
+export function dropshipCost(o) {
+  const goods = o.supplier.goodsCents + o.supplier.taxCents;
+  return o.refund?.supplierCents ? goods - o.refund.supplierCents : goods;
+}
+
+/** The year's Schedule C lines and Part III, worked here; the test checks them against the app's worksheet. */
+export function dropshipYear(ex = DROPSHIP_EXAMPLE) {
+  const sum = (list, f) => list.reduce((s, o) => s + f(o), 0);
+  // An order the supplier refunded in full for the goods is a purchase return: its item costs nothing.
+  const line36 = sum(ex.orders, dropshipCost);
+  const line1 = sum(ex.orders, (o) => o.itemCents + o.shippingCents);
+  const line2 = sum(ex.orders, (o) => o.refund?.buyerCents ?? 0);
+  const line3 = line1 - line2;
+  const line42 = line36;
+  const line5 = line3 - line42;
+  const line10 = sum(ex.orders, (o) => o.feeCents);
+  const postage = sum(ex.orders, (o) => o.supplier.shippingCents);
+  const line27b = postage + ex.subscriptionsCents;
+  const line28 = ex.adsCents + line10 + line27b;
+  return {
+    postage,
+    supplierTax: sum(ex.orders, (o) => o.supplier.taxCents),
+    supplierRefunds: sum(ex.orders, (o) => o.refund?.supplierCents ?? 0),
+    paidSuppliers: sum(
+      ex.orders,
+      (o) => o.supplier.goodsCents + o.supplier.taxCents + o.supplier.shippingCents,
+    ),
+    lines: {
+      1: line1,
+      2: line2,
+      3: line3,
+      4: line42,
+      5: line5,
+      8: ex.adsCents,
+      10: line10,
+      "27b": line27b,
+      28: line28,
+      31: line5 - line28,
+    },
+    partIII: { 35: 0, 36: line36, 40: line36, 41: 0, 42: line42 },
+  };
+}
+
+function dropshippingTaxes() {
+  const path = "/dropshipping-taxes";
+  const title = "Dropshipping taxes: income, supplier costs, refunds";
+  const description =
+    "Do you pay taxes on dropshipping? On the profit: what buyers paid, less refunds, supplier costs, fees and ads. One invented store's year to Schedule C.";
+  const ex = DROPSHIP_EXAMPLE;
+  const y = dropshipYear(ex);
+  const L = y.lines;
+  const P = y.partIII;
+  const order = (id) => ex.orders.find((o) => o.id === id);
+  const fountain = order("fountain");
+  const posture = order("posture");
+  const massager = order("massager");
+  const orderRows = ex.orders
+    .map((o) => {
+      const s = o.supplier;
+      const what = o.refund
+        ? o.refund.supplierCents
+          ? `refunded ${rateDate(o.refund.date)}: ${dollars(o.refund.buyerCents)} to the buyer, ${dollars(o.refund.supplierCents)} back from the supplier`
+          : `refunded ${rateDate(o.refund.date)}: ${dollars(o.refund.buyerCents)} to the buyer, nothing back from the supplier`
+        : "delivered";
+      return `        <tr><th scope="row">${esc(o.title)}</th><td>${dollars(o.itemCents + o.shippingCents)}</td><td>${dollars(s.goodsCents + s.taxCents)}${s.taxCents ? ` (${dollars(s.taxCents)} tax)` : ""}</td><td>${dollars(s.shippingCents)}</td><td>${dollars(o.feeCents)}</td><td>${esc(what)}</td></tr>`;
+    })
+    .join("\n");
+  const rows = (list) =>
+    list
+      .map(
+        ([n, label, c]) =>
+          `        <tr><th scope="row">${n}</th><td>${esc(label)}</td><td>${dollars(c)}</td></tr>`,
+      )
+      .join("\n");
+  const partRows = rows([
+    ["35", "Inventory at the start of the year", P[35]],
+    ["36", "Purchases: the supplier's charges for goods, tax included, less its refund", P[36]],
+    ["40", "Add lines 35 through 39", P[40]],
+    ["41", "Inventory at the end of the year (none: nothing is bought ahead)", P[41]],
+    ["42", "Cost of goods sold", P[42]],
+  ]);
+  const lineRows = rows([
+    ["1", "Gross receipts (what buyers paid for goods and shipping)", L[1]],
+    ["2", "Returns and allowances (the two refunds to buyers)", L[2]],
+    ["3", "Subtract line 2 from line 1", L[3]],
+    ["4", "Cost of goods sold (line 42)", L[4]],
+    ["5", "Gross profit", L[5]],
+    ["8", "Advertising (the ads)", L[8]],
+    ["10", "Commissions and fees (payment processing)", L[10]],
+    ["27b", "Other expenses (the supplier's shipping, the store's plan and apps)", L["27b"]],
+    ["28", "Total expenses", L[28]],
+    ["31", "Net profit", L[31]],
+  ]);
+  const faqs = [
+    {
+      q: "Do I have to pay taxes on dropshipping?",
+      a: "On the profit, yes. A dropshipping store is a business that sells goods, and its profit goes on Schedule C whether or not a payment processor sends you a Form 1099-K. Profit is what buyers paid, less refunds, less what the suppliers charged for the goods, less the fees, ads, shipping and apps it took to make the sales.",
+    },
+    {
+      q: "Do I report what the buyer paid or only my margin?",
+      a: "What the buyer paid, goods and shipping, on line 1. The supplier's charge comes off through cost of goods sold and its shipping as an expense, so you pay tax on the margin in the end, but the form starts from the full sale. A 1099-K from a payment processor also counts what buyers paid, before refunds and fees, so a return that starts from the margin will not match it.",
+    },
+    {
+      q: "Is what I pay the supplier deductible?",
+      a: `Yes. The supplier's charge for the goods is your cost of goods sold, and because you buy each item for a sale you already have, it is deducted the same year, with nothing left in inventory on December 31. Sales tax a supplier charges you is part of that cost: “${PUB_334_SALES_TAX_QUOTE}” (Publication 334). The supplier's shipping to your buyer is a cost of the sale too; ${SITE_NAME} books it with postage on line 27b.`,
+    },
+    {
+      q: "What if a buyer gets a refund?",
+      a: `The refund goes on line 2, returns and allowances. What happens to the supplier's charge depends on the supplier. If it refunds you for the goods, that is a purchase return: “${PUB_334_RETURNS_QUOTE}” If it refunds nothing, as when a parcel is lost and the supplier will not cover it, its charge stays in cost of goods sold. On this page the posture corrector went back for a ${dollars(posture.refund.supplierCents)} supplier refund and the massage gun was lost, its ${dollars(dropshipCost(massager))} cost kept.`,
+    },
+    {
+      q: "Are my ads and store apps deductible?",
+      a: "Ads bought to bring buyers to the store are advertising, line 8. The store's monthly plan and the apps you pay for to run it go on line 27b as other expenses. Payment processing fees are commissions and fees on line 10. Equipment you buy, such as a computer, has its own rules; see home office and equipment.",
+    },
+    {
+      q: "Do I have to collect sales tax on dropshipping orders?",
+      a: "Possibly, and it depends on the states you sell into, not on where the supplier is. Separately, a supplier may charge you sales tax on an order shipped into a state where it collects, unless it accepts a resale certificate from you for that state; the rules differ by state. Tax you collect from a buyer is not income, and tax a supplier charges you is part of the item's cost. More on both: sales tax for resellers.",
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Dropshipping is selling goods you never hold: a buyer orders from your store, you order the same item from a supplier, and the supplier ships it straight to the buyer. On the tax side it is an ordinary selling business with one simplification and three traps. The simplification: with no stock bought ahead there is nothing to count at year end. The traps: income is what the buyer paid, not your margin; a refund to the buyer and a refund from the supplier are two different entries; and the supplier may charge you sales tax. This page works one invented store's year to Schedule C.</p>
+  <h2>Is dropshipping income taxable?</h2>
+  <p>Yes. Selling goods for profit is a business, and the profit goes on <a href="${href("/schedule-c-worksheet")}">Schedule C</a> whether or not a <a href="${href("/1099-k")}">Form 1099-K</a> arrives. Line 1 is what buyers paid you for goods and the shipping you charged, not what was left after the supplier was paid; the supplier's charge comes off below, through <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a>. Sales tax you collect from buyers is kept out of income altogether. If you sell through a store platform, <a href="${href("/shopify-taxes")}">Shopify taxes</a> works its order and payment exports through the same lines; through a marketplace, see <a href="${href("/amazon-taxes")}">Amazon</a>, <a href="${href("/ebay-taxes")}">eBay</a> or <a href="${href("/tiktok-shop-taxes")}">TikTok Shop</a>.</p>
+  <h2>The supplier's charge is the sale's cost</h2>
+  <p>A reseller who buys stock ahead carries it in inventory until it sells, and only the part that sold is cost of goods sold. A dropshipper buys each item after it has sold, so the supplier's charge for the goods is that sale's cost of goods the same year: Part III line 36 is the year's supplier charges, line 41 (stock on hand December 31) is zero, and line 42 equals line 36. Sales tax the supplier added is part of the cost: <a href="${IRS_PUB_334}">Publication 334</a>, &ldquo;${esc(PUB_334_SALES_TAX_QUOTE)}&rdquo; The supplier's shipping to your buyer is a cost of making the sale; ${esc(SITE_NAME)} books it with postage on line 27b, as it books a label you buy yourself.</p>
+  <h2>Refunds, from you and from the supplier</h2>
+  <p>A refund to a buyer goes on line 2, returns and allowances, on the day you gave it. Whether the supplier's charge comes back out depends on the supplier. When it refunds you for the goods (the buyer sent the item back to it, or it was faulty), that is a purchase return, and it comes off purchases: &ldquo;${esc(PUB_334_RETURNS_QUOTE)}&rdquo; When it refunds nothing, the cost stays in cost of goods sold: you paid it and got nothing back, which is a cost of the business. A supplier that keeps its shipping on a return leaves that shipping on line 27b.</p>
+  <h2>Ads, apps and fees</h2>
+  <p>For most dropshipping stores the biggest costs after the goods are ads and software. Ads bought to bring buyers to the store go on line 8, advertising. The store platform's plan and the paid apps that run it go on line 27b, other expenses. Payment processing fees go on line 10. A computer or camera you keep and use is <a href="${href("/home-office-and-equipment")}">equipment</a>, with its own rules.</p>
+  <h2>Sales tax on drop shipments</h2>
+  <p>Two separate questions. First, whether you must collect sales tax from your buyers: that depends on the states you sell into and their thresholds, and a marketplace often collects for you; a store of your own usually does not. Second, whether your supplier charges you tax: a supplier that collects in the buyer's state may charge you unless it accepts a resale certificate from you valid there, and the rules for that differ from state to state. Tax you collect is not income; tax a supplier charges you is part of the item's cost, as above. <a href="${href("/reseller-sales-tax")}">Sales tax for resellers</a> covers certificates and who collects when.</p>
+  <h2>One dropshipping store's year</h2>
+  <div class="worked">
+    <p class="muted">An invented 2026: a store of its own selling household gadgets, five orders shown one by one and the year's other 54 orders summed into one row. Prices, supplier charges, processing fees, ads and the plan are invented amounts, not any platform's or supplier's rates. Sales tax collected from buyers is left out of every figure: it is not income.</p>
+    <div class="table-scroll"><table>
+      <caption>The orders: what the buyer paid, what the supplier charged</caption>
+      <thead><tr><th scope="col">Order</th><th scope="col">Buyer paid</th><th scope="col">Supplier: goods</th><th scope="col">Supplier: shipping</th><th scope="col">Processing fee</th><th scope="col">What happened</th></tr></thead>
+      <tbody>
+${orderRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Schedule C Part III</caption>
+      <thead><tr><th scope="col">Line</th><th scope="col">What</th><th scope="col">Amount</th></tr></thead>
+      <tbody>
+${partRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Schedule C, the lines this year uses</caption>
+      <thead><tr><th scope="col">Line</th><th scope="col">What</th><th scope="col">Amount</th></tr></thead>
+      <tbody>
+${lineRows}
+      </tbody>
+    </table></div>
+  </div>
+  <p>The pet water fountain cost ${dollars(dropshipCost(fountain))}: the supplier's ${dollars(fountain.supplier.goodsCents)} and the ${dollars(fountain.supplier.taxCents)} of sales tax it charged, because it had no resale certificate from the store for the buyer's state. The posture corrector went back to the supplier, which refunded its ${dollars(posture.refund.supplierCents)} for the goods, so it adds nothing to line 36; its ${dollars(posture.supplier.shippingCents)} of shipping was not refunded and stays on line 27b, and the buyer's ${dollars(posture.refund.buyerCents)} is on line 2. The massage gun was lost in the post: the buyer's ${dollars(massager.refund.buyerCents)} is on line 2 and the supplier's ${dollars(dropshipCost(massager))} stays in cost of goods sold. Over the year the store paid suppliers ${dollars(y.paidSuppliers)} and got ${dollars(y.supplierRefunds)} back; ${dollars(P[42])} of that is cost of goods sold and ${dollars(y.postage)} is shipping on line 27b. Nothing was bought ahead, so line 41 is zero and there is no year-end count to make. The ${dollars(L[8])} of ads is the largest cost after the goods, and the year's net profit is ${dollars(L[31])}.</p>
+  <h2>The year in ${esc(SITE_NAME)}</h2>
+  <p>Import the store's orders (a Shopify orders export and its payments file, or a marketplace's own sales report, or a CSV in any layout through the column-mapped import): each order becomes a sale with its goods and shipping on line 1, a refund on line 2 on its date, and the processing fees on line 10. For each supplier order, add an item on the Inventory page on the day you paid the supplier, with what it charged for the goods (tax included) as the cost and the same SKU you list the product with, and the sale links to it; its cost goes to cost of goods sold when the sale does. When the supplier has refunded the goods before you add its order, add the item at what the supplier kept, nothing for a full refund, so its cost is what you are out. Not yet in ${esc(SITE_NAME)}: a step for a supplier refund that arrives after the item is in the books and its sale linked; until there is one, say so to whoever prepares the return, or keep such orders out of the books until the supplier has settled. Add the supplier's shipping as a shipping and postage expense, the ads as advertising and the store's plan and apps as software and subscriptions. <code>test/dropshipping-taxes.test.mjs</code> runs this year through the app's own worksheet.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  <p>Certificates and collecting from buyers: <a href="${href("/reseller-sales-tax")}">sales tax for resellers</a>. Paying the tax on the profit during the year: <a href="${href("/quarterly-estimated-tax")}">quarterly estimated tax</a>.</p>
+  <p class="muted">The rules quoted are from IRS Publication 334 (for 2025 returns), read ${esc(ARBITRAGE_SOURCES_READ_ON)}; the store, its orders, its suppliers' charges and its fees are invented.</p>
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "dropship" })}</div>`;
+  const text = `# ${title}
+
+Dropshipping: goods sold from your store and shipped by a supplier straight to the buyer. Income is what buyers paid; each supplier order is that sale's cost of goods, with no stock on line 41; refunds to buyers and from suppliers are separate entries.
+
+## Is it taxable?
+
+Selling goods for profit is a business: Schedule C line 1 is what buyers paid for goods and shipping (sales tax collected kept out), with or without a 1099-K.
+
+## Supplier costs, refunds, sales tax
+
+Each supplier charge for goods is cost of goods sold the same year (Part III line 36, line 41 zero). Publication 334 (${IRS_PUB_334}): "${PUB_334_SALES_TAX_QUOTE}" A supplier refund for the goods is a purchase return: "${PUB_334_RETURNS_QUOTE}" No supplier refund: its charge stays in cost of goods sold. Refunds to buyers: line 2. Supplier shipping: line 27b in ${SITE_NAME}. Ads: line 8. Store plan and apps: line 27b. Processing fees: line 10.
+
+## One invented year (2026)
+
+${mdList(
+  ex.orders.map((o) => {
+    const s = o.supplier;
+    const r = o.refund
+      ? `; refunded ${o.refund.date}, ${dollars(o.refund.buyerCents)} to the buyer, ${dollars(o.refund.supplierCents)} back from the supplier`
+      : "";
+    return `${o.title} (${o.date}): buyer paid ${dollars(o.itemCents + o.shippingCents)}; supplier ${dollars(s.goodsCents + s.taxCents)} goods${s.taxCents ? ` (${dollars(s.taxCents)} tax)` : ""}, ${dollars(s.shippingCents)} shipping; fee ${dollars(o.feeCents)}${r}.`;
+  }),
+)}
+- Ads ${dollars(ex.adsCents)} (line 8); store plan and apps ${dollars(ex.subscriptionsCents)} (line 27b).
+
+Part III: line 36 ${dollars(P[36])}, line 40 ${dollars(P[40])}, line 41 ${dollars(P[41])}, line 42 ${dollars(P[42])}. Schedule C: line 1 ${dollars(L[1])}, line 2 ${dollars(L[2])}, line 3 ${dollars(L[3])}, line 5 ${dollars(L[5])}, line 8 ${dollars(L[8])}, line 10 ${dollars(L[10])}, line 27b ${dollars(L["27b"])}, line 28 ${dollars(L[28])}, line 31 ${dollars(L[31])}. Every amount is invented.
+
+## In ${SITE_NAME}
+
+Import the orders; add each supplier order as an item with the goods' cost (tax included) and the listing's SKU, so the sale links to it. A supplier refund known when you add the item: add it at what the supplier kept (nothing, for a full refund); a later supplier refund has no step in the app yet. Supplier shipping, ads and the store's plan go in as expenses.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Dropshipping taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 export function allPages() {
   return [
     home(),
@@ -15818,6 +16129,7 @@ export function allPages() {
     bookFlippingTaxes(),
     furnitureFlippingTaxes(),
     retailArbitrageTaxes(),
+    dropshippingTaxes(),
     sneakerResellingTaxes(),
     crosslistingTaxes(),
     resellerReturns(),

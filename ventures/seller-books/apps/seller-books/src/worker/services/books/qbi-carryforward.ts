@@ -5,13 +5,14 @@
 // The rules, from Form 8995 (2025, read 2026-12-01) and IRC 199A(c)(2):
 // - Line 16, the loss carried to next year, is line 2 (this year's QBI) and line 3 (the loss carried in)
 //   combined, when that is below zero. So a loss year carries its own loss, plus what it could not absorb.
-// - A year's QBI is its Schedule C profit less the deductible half of self-employment tax (`qbiOf`).
+// - A year's QBI is its Schedule C profit less the deductible half of self-employment tax and the
+//   self-employed health insurance and retirement deductions saved for that year (`qbiOf`).
 // The search reads earlier years newest first and stops at a year whose carry-in the seller typed (that
 // figure is theirs, from the return they filed) or after QBI_LOOKBACK_YEARS; with no typed figure the
 // oldest year read starts from nothing carried in. Years with no books add nothing (QBI 0).
 // A worksheet for the seller or their preparer to check, not tax advice.
 
-import { qbiCarry } from "@shared/estimated-tax";
+import { qbiCarry, type SelfEmployedAdjustments } from "@shared/estimated-tax";
 
 /** How far back the search goes. */
 export const QBI_LOOKBACK_YEARS = 5;
@@ -99,11 +100,31 @@ export interface Form8995Figures {
 export function form8995Figures(input: {
   year: number;
   qbiCents: number;
+  /** The self-employed retirement and health insurance deductions already taken off `qbiCents`. */
+  adjustments?: SelfEmployedAdjustments;
   carryInCents: number;
   source: "typed" | "books";
   savedFigures: boolean;
   carryNote?: string | null;
 }): Form8995Figures {
+  const adj = input.adjustments;
+  const adjCents = adj ? adj.retirement + adj.healthInsurance : 0;
+  const line2Note = !input.savedFigures
+    ? "Before self-employed health insurance and retirement contributions: those saved on the estimated-tax page are seen only by owners and admins."
+    : adjCents > 0 && adj
+      ? `Less ${[
+          adj.retirement > 0
+            ? `${usd(adj.retirement)} of retirement contributions (Schedule 1 line 16)`
+            : "",
+          adj.healthInsurance > 0
+            ? `${usd(adj.healthInsurance)} of self-employed health insurance (Schedule 1 line 17)`
+            : "",
+        ]
+          .filter(Boolean)
+          .join(
+            " and ",
+          )}, as saved on the estimated-tax page${adj.limited ? ", held to this business's profit less half the self-employment tax (Form 7206's limit)" : ""}.`
+      : "No self-employed health insurance or retirement contributions are saved on the estimated-tax page for this year; any you paid also reduce this line.";
   const carry = qbiCarry(input.qbiCents, input.carryInCents);
   const carryIn = Math.max(0, Math.round(input.carryInCents));
   const line3Note =
@@ -116,9 +137,12 @@ export function form8995Figures(input: {
   const lines: Form8995Line[] = [
     {
       line: "2",
-      label: "Qualified business income: line 31 less the deductible half of self-employment tax",
+      label:
+        adjCents > 0
+          ? "Qualified business income: line 31 less the deductible half of self-employment tax, retirement contributions and health insurance"
+          : "Qualified business income: line 31 less the deductible half of self-employment tax",
       amountCents: input.qbiCents,
-      note: "Before self-employed health insurance and retirement contributions, which also reduce it and are not in these books.",
+      note: line2Note,
     },
     {
       line: "3",

@@ -1,7 +1,13 @@
 // Database side of the books: loads tenant rows for the pure P&L / Schedule C builders and keeps lot costs
 // allocated. Every query filters by orgId.
 import type { ExpenseCategory } from "@shared/enums";
-import { PERIODS, qbiOf, SS_WAGE_BASE, selfEmploymentTax } from "@shared/estimated-tax";
+import {
+  PERIODS,
+  qbiOf,
+  SS_WAGE_BASE,
+  selfEmployedAdjustments,
+  selfEmploymentTax,
+} from "@shared/estimated-tax";
 import { buildPricingModels } from "@shared/pricing";
 import { and, eq, gt, gte, inArray, isNotNull, lte, sql } from "drizzle-orm";
 import type { AppContext } from "../../context";
@@ -20,7 +26,7 @@ import {
 } from "../../db/schema";
 import { notFound } from "../../lib/errors";
 import type { DepAsset, DepreciationMethod, RecoveryYears } from "./depreciation";
-import { getEstimateSettings } from "./estimate-settings";
+import { type EstimateSettings, getEstimateSettings } from "./estimate-settings";
 import { type Form8829Input, form8829Through } from "./form-8829";
 import {
   carryoverWarnings,
@@ -587,15 +593,17 @@ export async function scheduleCWorksheet(
     firstTrip,
   });
   // Form 8995 lines 2, 3, 4 and 16 for this business: this year's line 31 less the deductible half of
-  // self-employment tax (on the saved W-2 wages, for the Social Security wage base), and the loss carried in.
+  // self-employment tax (on the saved W-2 wages, for the Social Security wage base) and the saved
+  // self-employed health insurance and retirement contributions, and the loss carried in.
   const profit = ws.lines.find((l) => l.line === "31")?.amountCents ?? 0;
-  const wages = Math.max(0, Math.round((settings?.wages ?? 0) * 100));
+  const q = businessQbi(profit, year, settings);
   const carry = await qbiCarryIn(ctx, orgId, year, settings?.qbiLossCarryforward ?? null, {
     savedFigures,
   });
   const form8995 = form8995Figures({
     year,
-    qbiCents: qbiOf(profit, selfEmploymentTax(profit, SS_WAGE_BASE[year], wages)),
+    qbiCents: q.qbiCents,
+    adjustments: q.adjustments,
     carryInCents: carry.cents,
     source: carry.source,
     savedFigures,
@@ -683,16 +691,37 @@ export async function priorQbiLoss(
       homeOffice: home,
     });
     const profit = ws.lines.find((l) => l.line === "31")?.amountCents ?? 0;
-    const wages = Math.max(0, Math.round((settings?.wages ?? 0) * 100));
-    const se = selfEmploymentTax(profit, SS_WAGE_BASE[y], wages);
     return {
-      qbiCents: qbiOf(profit, se),
+      qbiCents: businessQbi(profit, y, settings).qbiCents,
       typedCarryInCents:
         settings?.qbiLossCarryforward == null
           ? null
           : Math.max(0, Math.round(settings.qbiLossCarryforward * 100)),
     };
   });
+}
+
+/**
+ * One year's qualified business income for this shop (Form 8995 line 2): line 31 less the deductible half of
+ * self-employment tax (on the saved W-2 wages, for the wage base) and less the saved self-employed health
+ * insurance and retirement contributions, as `selfEmployedAdjustments` allows them. `settings` null (none
+ * saved, or a viewer below admin) = no wages and no adjustments.
+ */
+export function businessQbi(
+  profit: number,
+  year: number,
+  settings: Pick<EstimateSettings, "wages" | "seHealthInsurance" | "seRetirement"> | null,
+) {
+  const c = (d: number | undefined) => Math.max(0, Math.round((d ?? 0) * 100));
+  const se = selfEmploymentTax(profit, SS_WAGE_BASE[year], c(settings?.wages));
+  const adjustments = selfEmployedAdjustments(profit, se, {
+    healthInsurance: c(settings?.seHealthInsurance),
+    retirement: c(settings?.seRetirement),
+  });
+  return {
+    qbiCents: qbiOf(profit, se, adjustments.retirement + adjustments.healthInsurance),
+    adjustments,
+  };
 }
 
 export interface QbiCarryIn {

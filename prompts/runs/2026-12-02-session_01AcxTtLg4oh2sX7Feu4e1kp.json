@@ -1,0 +1,133 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01AcxTtLg4oh2sX7Feu4e1kp",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T02:07:09Z",
+  "ended": "2026-12-02T02:13:57Z",
+  "wall_minutes": 6.96,
+  "tokens_in": 5761382,
+  "tokens_out": 19062,
+  "cost_usd": 2.3456,
+  "tool_calls": 59,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21250",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "adversarial-gate (priv-security-gate.yml verdict job) fails on every PR based on main since PR #21211 (02:17 UTC 2026-12-02): it sparse-checks out .github and platform/ci but installs platform/security/locks/pyyaml.txt. The fix, PR #21267, is judged by main's broken copy and is red too, so it needs an admin merge by the owner. PR #21250 left open, otherwise green."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/seller-books/apps/seller-books/ROADMAP.md",
+      "issue": "first-run-empty-states' Not done said the Sales page 'opens on the current year'; it has no year filter at all (lists the latest 500 sales), so the gap there was a plain empty state, not a year switch."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'A change to a gate is judged by the old gate' with 'no approval path' means a gate that breaks itself (PR #21211) cannot be fixed by any agent PR; nothing documents the recovery path (owner admin merge)."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No post written: a product-UI onboarding fix with nothing new for a reader; roadmap_claim's 'Start here' suggested a front-door page for bet #5, but the obvious unfilled search (hobby vs business) is already covered by /personal-items-or-business, so I took a 'Not done' product gap instead.",
+      "did": "Shipped empty states on three app pages with unit and e2e tests; ROADMAP Done entry as the write-up.",
+      "result": "PR #21250 green on every check except adversarial-gate, which is red repo-wide (see errors); not merged."
+    }
+  ],
+  "writeups": [
+    "ventures/seller-books/apps/seller-books/ROADMAP.md (Done entry: empty-range-more-pages)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 13 alerts all claimed (exit 3). IDEAS empty. Routed ventures/1. Claimed seller-books --slug empty-range-more-pages. Verification: pnpm typecheck clean; vitest unit 65 files / 680 tests passed; e2e 25-empty-range.spec.ts 2 passed. First head: 34/34 green but merge refused (ROADMAP conflict with main); merged main in (both sides only added Done entries), typecheck and unit (689) re-run clean; new head's adversarial-gate red from the repo-wide bug; rerun-failed-jobs reproduced it.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "18940172-2304-5030-9fde-4758acac114c",
+    "transcripts": 1,
+    "first": "2026-12-02T02:07:09Z",
+    "last": "2026-12-02T02:14:07Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 57,
+        "input": 110,
+        "output": 19062,
+        "thinking": 2840,
+        "cache_read": 5657217,
+        "cache_write_5m": 0,
+        "cache_write_1h": 104055,
+        "api_equivalent_usd": 2.3456,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 57,
+      "input": 110,
+      "output": 19062,
+      "thinking": 2840,
+      "cache_read": 5657217,
+      "cache_write_5m": 0,
+      "cache_write_1h": 104055,
+      "api_equivalent_usd": 2.3456,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 59,
+    "tools": {
+      "Bash": 59
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.96,
+      "active_minutes": 6.96,
+      "model_minutes": 4.47,
+      "tool_minutes": 2.49,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "front-end dev: three empty states, two helpers, unit and e2e tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 127.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

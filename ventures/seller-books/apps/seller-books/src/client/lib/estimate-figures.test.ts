@@ -11,6 +11,8 @@ const SAVED: Saved = {
   priorYearAgi: -2500,
   mileageRate: 0,
   qbiLossCarryforward: 0,
+  seHealthInsurance: 6400.5,
+  seRetirement: 0,
   paid: [900, 0, 900.25, 0],
 };
 
@@ -46,6 +48,16 @@ describe("estimated-tax figures", () => {
     const { priorYearAgi: _, ...old } = SAVED;
     expect(fromSaved(old).priorYearAgi).toBe("");
     expect(toSaved(fromSaved(old)).priorYearAgi).toBeNull();
+  });
+
+  it("reads figures saved before the health insurance and retirement boxes as none", () => {
+    const { seHealthInsurance: _h, seRetirement: _r, ...old } = SAVED;
+    const typed = fromSaved(old);
+    expect(typed.seHealthInsurance).toBe("");
+    expect(typed.seRetirement).toBe("");
+    expect(toSaved(typed)).toMatchObject({ seHealthInsurance: 0, seRetirement: 0 });
+    expect(fromSaved(SAVED).seHealthInsurance).toBe("6400.5");
+    expect(toSaved({ ...EMPTY, seRetirement: "-50" }).seRetirement).toBe(0);
   });
 
   it("knows an untouched page", () => {

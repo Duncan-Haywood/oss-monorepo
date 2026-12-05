@@ -16,6 +16,10 @@ export interface Inputs {
   mileageRate: string;
   /** Qualified business loss carried in (Form 8995 line 3); blank = worked out from the books. */
   qbiLossCarryforward: string;
+  /** Self-employed health insurance premiums for the year (Form 7206). */
+  seHealthInsurance: string;
+  /** SEP, SIMPLE or solo 401(k) contributions (Schedule 1 line 16). */
+  seRetirement: string;
   paid: [string, string, string, string];
 }
 
@@ -29,6 +33,8 @@ export const EMPTY: Inputs = {
   priorYearAgi: "",
   mileageRate: "",
   qbiLossCarryforward: "",
+  seHealthInsurance: "",
+  seRetirement: "",
   paid: ["", "", "", ""],
 };
 
@@ -50,6 +56,9 @@ export interface Saved {
   mileageRate: number | null;
   /** Null = worked out from the books (older saved figures have no such field). */
   qbiLossCarryforward?: number | null;
+  /** Absent in figures saved before these boxes existed (= none). */
+  seHealthInsurance?: number;
+  seRetirement?: number;
   paid: [number, number, number, number];
 }
 
@@ -72,6 +81,8 @@ export function fromSaved(s: Saved): Inputs {
     priorYearAgi: s.priorYearAgi == null ? "" : String(s.priorYearAgi),
     mileageRate: s.mileageRate == null ? "" : String(s.mileageRate),
     qbiLossCarryforward: s.qbiLossCarryforward == null ? "" : String(s.qbiLossCarryforward),
+    seHealthInsurance: text(s.seHealthInsurance ?? 0),
+    seRetirement: text(s.seRetirement ?? 0),
     paid: s.paid.map(text) as Inputs["paid"],
   };
 }
@@ -87,6 +98,8 @@ export function toSaved(i: Inputs): Saved {
     priorYearAgi: num(i.priorYearAgi),
     mileageRate: num(i.mileageRate),
     qbiLossCarryforward: carryIn(i.qbiLossCarryforward),
+    seHealthInsurance: Math.max(0, num(i.seHealthInsurance) ?? 0),
+    seRetirement: Math.max(0, num(i.seRetirement) ?? 0),
     paid: i.paid.map((p) => Math.max(0, num(p) ?? 0)) as Saved["paid"],
   };
 }

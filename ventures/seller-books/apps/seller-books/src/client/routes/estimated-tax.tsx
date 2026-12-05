@@ -4,10 +4,13 @@
 // (`/reports/estimated-tax/settings/:year`), so every device shows the same ones; an editor or viewer,
 // who may not be the taxpayer, keeps them in this browser only. Figures typed before saving existed move
 // from the browser to the shop the first time an owner or admin opens that year.
+
+import { type MemberRole, ROLE_RANK } from "@shared/enums";
 import type { CalendarFeedStatus } from "@shared/estimate-ics";
 import { FILING_LABELS, FILINGS } from "@shared/estimated-tax";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
+import { EmptyRangeHint, useBooksSpan } from "../components/empty-range";
 import { api, orgPath, usd } from "../lib/api";
 import {
   carryIn,
@@ -53,6 +56,7 @@ interface Estimate {
     qbi: number;
     qbiLossUsed: number;
     qbiLossCarriedOut: number;
+    adjustments: { retirement: number; healthInsurance: number; limited: boolean };
     taxable: number;
   } | null;
   qbiLossCarryIn?: { cents: number; source: "typed" | "books" };
@@ -120,6 +124,9 @@ export function EstimatedTaxPage() {
   // Wages and last year's tax are the taxpayer's own: the shop keeps them for its owner and admins.
   const savesToShop = role === "owner" || role === "admin";
   const [year, setYear] = useState(new Date().getFullYear());
+  const canEdit = role != null && (ROLE_RANK[role as MemberRole] ?? 0) >= ROLE_RANK.editor;
+  // January's payment is last year's fourth, and the page opens on the new year: say so when it is empty.
+  const span = useBooksSpan(orgId);
   const [inputs, setInputs] = useState<Inputs>(() => load(orgId, year));
   /** True once the seller has typed since the year's figures were loaded: only then is anything saved. */
   const [dirty, setDirty] = useState(false);
@@ -213,6 +220,8 @@ export function EstimatedTaxPage() {
     priorAgiOver150k: inputs.priorAgiOver150k,
     priorYearAgi: num(inputs.priorYearAgi),
     qbiLossCarryforward: carryIn(inputs.qbiLossCarryforward),
+    seHealthInsurance: Math.max(0, num(inputs.seHealthInsurance) ?? 0),
+    seRetirement: Math.max(0, num(inputs.seRetirement) ?? 0),
     paid: inputs.paid.map((p) => Math.max(0, num(p) ?? 0)),
     ...(num(inputs.mileageRate) != null ? { mileageRate: num(inputs.mileageRate) } : {}),
   };
@@ -233,7 +242,9 @@ export function EstimatedTaxPage() {
       | "withholding"
       | "priorYearTax"
       | "priorYearAgi"
-      | "qbiLossCarryforward",
+      | "qbiLossCarryforward"
+      | "seHealthInsurance"
+      | "seRetirement",
     hint?: string,
     placeholder = "$0",
   ) => (
@@ -269,6 +280,19 @@ export function EstimatedTaxPage() {
           />
         </label>
       </div>
+      <EmptyRangeHint
+        orgId={orgId}
+        from={`${year}-01-01`}
+        to={`${year}-12-31`}
+        rangeHasRows={span.data ? span.data.years.includes(year) : undefined}
+        canEdit={canEdit}
+        what="sales, charges, expenses or trips"
+        onShowYear={(y) => {
+          // As with typing a year: unsaved keystrokes stay with the year they were typed for.
+          setDirty(false);
+          setYear(y);
+        }}
+      />
       <p className="rounded-md border border-accent-100 bg-accent-100/50 p-3 text-sm text-accent-700">
         {e?.disclaimer ?? "Estimate only: not tax advice and not a filing."} Federal only; your
         state may want its own payments.{" "}
@@ -359,6 +383,16 @@ export function EstimatedTaxPage() {
             e?.qbiLossCarryIn?.source === "books" && e.qbiLossCarryIn.cents > 0
               ? `${usd(e.qbiLossCarryIn.cents)} from books`
               : "From the books",
+          )}
+          {field(
+            "Self-employed health insurance",
+            "seHealthInsurance",
+            "Premiums for the year, leaving out months you could join an employer's plan (Form 7206)",
+          )}
+          {field(
+            "Retirement contributions",
+            "seRetirement",
+            "SEP, SIMPLE or solo 401(k) for yourself (Schedule 1, line 16)",
           )}
           <label>
             <span className="label">One mileage rate for every trip (¢/mile, optional)</span>
@@ -470,6 +504,18 @@ export function EstimatedTaxPage() {
                     <td>Self-employment tax</td>
                     <td className="num">{usd(e.projected.se.tax)}</td>
                   </tr>
+                  {e.projected.adjustments.retirement > 0 && (
+                    <tr>
+                      <td>Retirement contributions (Schedule 1 line 16)</td>
+                      <td className="num">−{usd(e.projected.adjustments.retirement)}</td>
+                    </tr>
+                  )}
+                  {e.projected.adjustments.healthInsurance > 0 && (
+                    <tr>
+                      <td>Self-employed health insurance (Schedule 1 line 17)</td>
+                      <td className="num">−{usd(e.projected.adjustments.healthInsurance)}</td>
+                    </tr>
+                  )}
                   {(e.projected.qbiLossUsed > 0 || e.projected.qbiLossCarriedOut > 0) && (
                     <tr>
                       <td>QBI loss carried in, used (Form 8995 line 3)</td>

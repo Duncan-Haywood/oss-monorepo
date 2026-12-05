@@ -301,6 +301,52 @@ export interface TaxContext {
    * number of cents; last year's line 16). Left out = none.
    */
   qbiLossCarryforward?: number;
+  /**
+   * Self-employed health insurance premiums for the year (cents): what the seller paid for months they were
+   * not eligible for an employer's or a spouse's employer's plan (Form 7206). Left out = none.
+   */
+  seHealthInsurance?: number;
+  /**
+   * Retirement plan contributions for the seller as a self-employed person (SEP, SIMPLE or solo 401(k);
+   * Schedule 1 line 16), cents. The plan's own limits are not checked. Left out = none.
+   */
+  seRetirement?: number;
+}
+
+/** The two self-employed adjustments as allowed against one business's profit. */
+export interface SelfEmployedAdjustments {
+  /** Retirement contributions allowed (cents): at most the profit less the deductible half of SE tax. */
+  retirement: number;
+  /** Health insurance allowed (cents): at most what that limit leaves after the retirement contributions. */
+  healthInsurance: number;
+  /** True when either typed figure was more than the business's profit allows, so it was cut. */
+  limited: boolean;
+}
+
+/**
+ * Schedule 1 lines 16 and 17 for a one-business seller, held to the earned-income limit: Form 7206 caps the
+ * health insurance deduction at the business's net profit less the deductible half of self-employment tax
+ * and less retirement contributions for the business; retirement contributions are held to the same net
+ * earnings (no plan can take more than the business earned). The plans' own percentage and dollar limits,
+ * the premium tax credit and months covered by an employer's plan are left to the seller and the preparer.
+ */
+export function selfEmployedAdjustments(
+  profit: number,
+  se: SeTax,
+  typed: { healthInsurance?: number; retirement?: number },
+): SelfEmployedAdjustments {
+  const nonNeg = (v: number | undefined) =>
+    v != null && Number.isFinite(v) ? Math.max(0, Math.round(v)) : 0;
+  const earned = Math.max(0, profit - se.deduction);
+  const wantRet = nonNeg(typed.retirement);
+  const wantHealth = nonNeg(typed.healthInsurance);
+  const retirement = Math.min(wantRet, earned);
+  const healthInsurance = Math.min(wantHealth, earned - retirement);
+  return {
+    retirement,
+    healthInsurance,
+    limited: retirement < wantRet || healthInsurance < wantHealth,
+  };
 }
 
 export interface YearTax {
@@ -315,6 +361,8 @@ export interface YearTax {
   qbiLossUsed: number;
   /** Qualified business loss carried to next year (Form 8995 line 16, as a positive number; 0 = none). */
   qbiLossCarriedOut: number;
+  /** Self-employed retirement contributions and health insurance allowed (Schedule 1 lines 16 and 17). */
+  adjustments: SelfEmployedAdjustments;
   taxable: number;
   incomeTax: number;
   addlMedicare: number;
@@ -331,9 +379,14 @@ export function yearTax(profit: number, c: TaxContext, seIn?: SeTax): YearTax | 
   const table = BRACKETS[c.year]?.[c.filing];
   if (!table) return null;
   const se = seIn ?? selfEmploymentTax(profit, SS_WAGE_BASE[c.year], c.wages);
-  const agi = profit - se.deduction + c.wages + c.otherIncome;
+  const adj = selfEmployedAdjustments(profit, se, {
+    healthInsurance: c.seHealthInsurance,
+    retirement: c.seRetirement,
+  });
+  const adjCents = adj.retirement + adj.healthInsurance;
+  const agi = profit - se.deduction - adjCents + c.wages + c.otherIncome;
   const beforeQbi = Math.max(0, agi - table.std);
-  const q = qbiOf(profit, se);
+  const q = qbiOf(profit, se, adjCents);
   const carried = qbiCarry(q, c.qbiLossCarryforward ?? 0);
   const qbiIncome = carried.net;
   const threshold = qbiThreshold(c.year, c.filing);
@@ -363,6 +416,7 @@ export function yearTax(profit: number, c: TaxContext, seIn?: SeTax): YearTax | 
     qbi: q,
     qbiLossUsed: carried.used,
     qbiLossCarriedOut: carried.out,
+    adjustments: adj,
     taxable,
     incomeTax,
     addlMedicare,
@@ -372,11 +426,12 @@ export function yearTax(profit: number, c: TaxContext, seIn?: SeTax): YearTax | 
 
 /**
  * Qualified business income from a Schedule C profit (cents): the profit less the deductible half of
- * self-employment tax (Form 8995 instructions, "Qualified business income"; the self-employed health
- * insurance and retirement deductions that also come off are not modelled). Negative for a loss.
+ * self-employment tax and less the self-employed health insurance and retirement deductions attributable
+ * to the business (`adjustments`, cents, as allowed by `selfEmployedAdjustments`; Form 8995 instructions,
+ * "Qualified business income"). Negative for a loss.
  */
-export function qbiOf(profit: number, se: SeTax): number {
-  return profit - se.deduction;
+export function qbiOf(profit: number, se: SeTax, adjustments = 0): number {
+  return profit - se.deduction - Math.max(0, Math.round(adjustments));
 }
 
 /**
@@ -519,6 +574,8 @@ export function estimate(input: EstimateInput): Estimate {
     wages: nonNeg(input.wages),
     otherIncome: Number.isFinite(input.otherIncome) ? Math.round(input.otherIncome) : 0,
     qbiLossCarryforward: nonNeg(input.qbiLossCarryforward ?? 0),
+    seHealthInsurance: nonNeg(input.seHealthInsurance ?? 0),
+    seRetirement: nonNeg(input.seRetirement ?? 0),
   };
   const withholding = nonNeg(input.withholding);
   const paid = [0, 1, 2, 3].map((i) => nonNeg(input.paid[i] ?? 0));
@@ -646,6 +703,19 @@ export function estimate(input: EstimateInput): Estimate {
         ? "The qualified business loss carried in is larger than this year's projected QBI, so the QBI deduction is zero and the rest carries to next year (Form 8995 line 16)."
         : "The qualified business loss carried in (Form 8995 line 3) comes off this year's QBI before the 20% deduction, in each annualized period as well. The $400 minimum is tested on QBI after it.",
     );
+  if (projected && (ctx.seHealthInsurance || ctx.seRetirement)) {
+    warnings.push(
+      "Self-employed retirement contributions (Schedule 1 line 16) and health insurance (line 17) come off income before the standard deduction and off QBI before the 20%, in each annualized period at the year's full amount. They do not lower self-employment tax.",
+    );
+    if (projected.adjustments.limited)
+      warnings.push(
+        "The retirement contributions or health insurance typed in are more than the projected profit less half the self-employment tax, so only that much is counted (Form 7206's limit). If the year's profit comes in higher, more is allowed.",
+      );
+    if (ctx.seRetirement)
+      warnings.push(
+        "Retirement contributions are taken as typed: the plan's own limits (a SEP's 20% of net earnings, a solo 401(k)'s deferral and total caps) are not checked here.",
+      );
+  }
   if (input.homeOffice)
     warnings.push(
       "Home office (line 30, simplified method) is taken off each period's profit for the months used by that period's end (a month counts from its 15th day), held to that period's own profit.",
