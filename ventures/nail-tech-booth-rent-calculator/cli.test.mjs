@@ -11,8 +11,8 @@ test("compare prints each arrangement, break-even and the crossover", async () =
   assert.equal(r.exitCode, 0);
   assert.match(r.output, /^24 clients a week book 30\.0 of your 36 hours/);
   assert.match(r.output, /Booth \/ chair rent +\$954\.25 +40\.0 +\$23\.86 +\$31\.81 +24\.9/);
-  assert.match(r.output, /Employee \(hourly wage\) +\$671\.13 +36\.0 +\$18\.64 +\$22\.37 +not within 150/);
-  assert.match(r.output, /Booth overtakes commission at 13\.0 clients a week; overtakes employee at 18\.6/);
+  assert.match(r.output, /Employee \(hourly wage\) +\$668\.02 +36\.0 +\$18\.56 +\$22\.27 +not within 150/);
+  assert.match(r.output, /Booth overtakes commission at 13\.0 clients a week; overtakes employee at 18\.5/);
   assert.match(r.output, /not tax advice/);
 });
 

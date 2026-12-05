@@ -51,7 +51,7 @@ export const INPUT_NOTES = [
   { what: "Tips, retail, supplies", detail: "Tips as a percent of the ticket (you keep them in every model). Retail sold per client. Supplies (gel, acrylic, files, gloves, wipes) per client, with the share you pay for under each model." },
   { what: "Booth rent model", detail: "Weekly rent, card fee percent on everything you take by card, your margin on retail you buy and resell, monthly liability insurance and other fixed costs (licence, booking software), spread over 52 weeks." },
   { what: "Commission model", detail: "You keep your split percent of service sales plus a retail commission and your tips. The salon sets the price and usually pays card fees; you pay the share of supplies you enter. Treated as self-employed income." },
-  { what: "Employee model", detail: "Hourly wage on the hours you are at the salon (or more, if clients are booked beyond them), plus tips and retail commission. Only the employee share of payroll tax applies." },
+  { what: "Employee model", detail: "Hourly wage on the hours you are at the salon (or more, if clients are booked beyond them), plus tips and retail commission. Only the employee share of payroll tax applies, and the income reserve is taken on gross pay (only self-employment tax gets the half deduction)." },
   { what: "Tax set-asides", detail: "Self-employment tax is applied to 92.35 percent of net profit at the rate you enter (15.3 percent default). Income reserve is the percent of net (less half of self-employment tax) you set aside; use your own rate. Not tax advice." },
   { what: "Target hourly", detail: "Take-home per hour worked you need. Break-even clients per week is the fewest clients a week at which a model reaches it." },
   { what: "Past-week rows", detail: "week,model,pay,tips,expenses,hours[,booked_hours]. Pay is what you kept from services and retail before expenses; hours are all hours worked including idle and admin; booked_hours is optional." },
@@ -98,7 +98,7 @@ export function normalizeOptions(raw = {}) {
 function taxes(o, model, gross, net) {
   if (model === "employee") {
     const fica = Math.max(0, gross) * (o.ficaPct / 100);
-    return { seTax: fica, incomeReserve: Math.max(0, gross - fica / 2) * (o.incomeReservePct / 100), seLabel: "payroll tax (employee share)" };
+    return { seTax: fica, incomeReserve: Math.max(0, gross) * (o.incomeReservePct / 100), seLabel: "payroll tax (employee share)" };
   }
   const se = Math.max(0, net) * 0.9235 * (o.seTaxPct / 100);
   return { seTax: se, incomeReserve: Math.max(0, net - se / 2) * (o.incomeReservePct / 100), seLabel: "self-employment tax" };

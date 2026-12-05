@@ -20,11 +20,19 @@ Every price, rent, percentage and tax rate is a number you type. The tool knows 
 
 ## How it computes
 
-Booked hours = clients x minutes / 60; idle = hours at the salon less booked. Hours worked = max(hours at salon, booked) + unpaid admin hours (employee: no admin hours). Booth net = services + tips + retail margin - rent - card fees - supplies - insurance and fixed costs. Commission net = split x services + tips + retail commission - your supplies share - insurance and fixed costs. Employee income = wage x paid hours + tips + retail commission. Self-employment tax = rate x 92.35% x net; income reserve = percent x (net - half of self-employment tax); employees pay the employee payroll share instead. Take-home per hour worked = (net - both set-asides) / hours worked. Break-even clients and the booth crossover are found by scanning client counts in steps of 0.05 up to 150.
+Booked hours = clients x minutes / 60; idle = hours at the salon less booked. Hours worked = max(hours at salon, booked) + unpaid admin hours (employee: no admin hours). Booth net = services + tips + retail margin - rent - card fees - supplies - insurance and fixed costs. Commission net = split x services + tips + retail commission - your supplies share - insurance and fixed costs. Employee income = wage x paid hours + tips + retail commission. Self-employment tax = rate x 92.35% x net; income reserve = percent x (net - half of self-employment tax); employees pay the employee payroll share, and their income reserve is percent x gross pay, instead. Take-home per hour worked = (net - both set-asides) / hours worked. Break-even clients and the booth crossover are found by scanning client counts in steps of 0.05 up to 150.
 
 ## What it is not
 
 Not tax, legal or financial advice, not a survey of rents or splits, and no warranty. The tax figures are rough set-asides, not a return: they ignore brackets, deductions, state taxes and the Social Security wage base. Your lease or employment terms come first.
+
+## Known gaps
+
+From [quality round 151](../../portfolio/quality/audits/2026-12-05-nail-tech-booth-rent-calculator.json):
+
+- The commission split is always treated as self-employment (1099) income, with the 15.3% self-employment tax and the booth's insurance and fixed costs. Many commission nail techs are W-2 employees who pay 7.65% FICA and are covered by minimum-wage rules. On the example week a W-2 commission tech would take home about $844 rather than $777, so for a W-2 offer the tool leans toward booth rent. A W-2/1099 switch for the commission model is the next change.
+- Booth card fees are charged on all tips, as if every tip were paid by card. There is no cash-tip share yet.
+- CLI error messages name internal keys (`rentPerWeek`) rather than the field labels.
 
 ## Privacy
 

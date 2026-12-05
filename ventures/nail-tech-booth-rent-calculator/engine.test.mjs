@@ -49,7 +49,7 @@ test("compare ranks on take-home per hour worked and finds crossovers and break-
   const x = c.crossovers.boothVsCommission;
   close(week(c.options, "booth", x).perWorkedHour, week(c.options, "commission", x).perWorkedHour, 0.02);
   assert.equal(x.toFixed(1), "13.0");
-  assert.equal(c.crossovers.boothVsEmployee.toFixed(1), "18.6");
+  assert.equal(c.crossovers.boothVsEmployee.toFixed(1), "18.5");
 });
 
 test("idle chair time lowers per-hour-worked but not the weekly booth bill", () => {
@@ -149,4 +149,13 @@ test("parseWeeks reads a quoted $1,200 and refuses an unquoted one", () => {
   const r = parseWeeks("W1,booth,$1,200,50,30,40");
   assert.equal(r.weeks.length, 0);
   assert.match(r.errors[0], /^Line 1: .*thousands comma/);
+});
+
+// Quality round 151 (portfolio/quality/audits/2026-12-05-nail-tech-booth-rent-calculator.json):
+// only self-employment tax has the half deduction (IRS Schedule 1, line 15). An employee's
+// income reserve is the percent of gross pay, with no FICA deduction.
+test("employee income reserve is on gross pay, not gross less half of FICA", () => {
+  const e = week({}, "employee");
+  close(e.incomeReserve, 81.12, 0.005);   // 10% of $811.20
+  close(e.takeHome, 668.02, 0.01);       // 811.20 - 62.06 FICA - 81.12
 });
