@@ -18,27 +18,38 @@ non-draft PRs from this repository whose newest gate run failed at startup.
 Most were missing both gates. Some (for example #21306) were missing only
 `Security gate`, because their risk review ran before 23:15 UTC on 2026-12-02.
 
+## What re-fires a gate (tried on PR #21682, 2026-12-05)
+
+| Way | Result |
+|---|---|
+| `POST actions/runs/{id}/rerun` | 403 "This workflow run cannot be retried": a run that failed at startup cannot be re-run |
+| Draft, then ready (`ready_for_review`) | Starts Risk review again, but not Security gate, which since 2026-12-01 listens only to opened, synchronize and reopened |
+| Close and reopen, or an empty commit | Agents may not do this just to kick CI |
+| `PUT pulls/{n}/update-branch` | Merges main into the branch and fires `synchronize`, so both gates start. Answers 422 "no new commits on the base branch" until main moves |
+
 ## Once the gate runs again
 
+1. Check that the gate is up: `python3 platform/ci/regate_backlog.py status`
+   (exit 0 means up).
+2. Land one PR. Any PR opened after the fix gets its gates when it opens,
+   and landing it moves main, so every older PR is then behind.
+3. Before you refire, merge one PR from each duplicate group and close the
+   rest (PR #21675 lists the groups). That avoids paying for CI on PRs that
+   will be closed.
+4. Refire in batches, oldest first. Run a dry run, then the same command with
+   `--apply`:
+
 ```
-python3 platform/ci/regate_backlog.py status            # exit 0 = up
-python3 platform/ci/regate_backlog.py rerun --max 20    # dry run, oldest first
-python3 platform/ci/regate_backlog.py rerun --max 20 --apply
+python3 platform/ci/regate_backlog.py refire --max 20
+python3 platform/ci/regate_backlog.py refire --max 20 --apply
 ```
 
-Run batches of about 20 PRs at a time, and let a batch finish before you start
-the next. Each rerun queues the gate jobs on the shared runners, and the
-deploys need those runners too. `rerun` refuses while `status` says down, so
-running it early costs nothing. `--force --max 1 --apply` tests one run. The
-tool skips fork PRs, which are never re-run here (`CLAUDE.md`, "Public
-repository"). It also skips drafts unless you pass `--drafts`, because marking
-a draft ready fires its gates anyway.
+Let a batch's CI finish before you start the next. Each update queues the
+gates and the PR's own CI on the shared runners, and the deploys need those
+runners too. `refire` refuses while `status` says the gate is down, so
+running it early costs nothing.
 
-Before you land the PRs that the rerun turns green, merge one PR from each
-duplicate group and close the rest (PR #21675 lists the groups).
-
-Not verified: whether GitHub's rerun endpoint accepts a run that never
-started any job. The first `--apply` after the fix answers that. If it is
-refused, use the fallback: convert the PR to a draft and mark it ready
-(`pulls/{n}/ccr/convert_to_draft`, then `land_pr.py checks --ready`). That
-fires `ready_for_review`.
+The tool skips fork PRs, which are never updated here (`CLAUDE.md`, "Public
+repository"). It also skips drafts unless you pass `--drafts`. Any PR with a
+merge conflict, or whose head moved after the listing, is reported and left
+for a real push to fix.

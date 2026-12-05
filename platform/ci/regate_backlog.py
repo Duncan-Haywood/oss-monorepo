@@ -9,24 +9,40 @@ in `startup_failure` with zero jobs, so the required checks `risk-review`,
 back on their own when the cause is fixed: a `pull_request_target` workflow
 only starts on a PR event (opened, synchronize, reopened, ready_for_review),
 so each stranded PR would wait until some run happened to push to it. This
-finds them and re-runs their failed gate runs, a few at a time, oldest first.
+finds them and fires their gates again, a few PRs at a time, oldest first.
 
     python3 platform/ci/regate_backlog.py status            # is the gate up again?
     python3 platform/ci/regate_backlog.py list [--limit N]  # stranded PRs, oldest first
-    python3 platform/ci/regate_backlog.py rerun --max 20 [--apply] [--force]
+    python3 platform/ci/regate_backlog.py refire --max 20 [--apply] [--force]
 
-`rerun` is a dry run unless `--apply`. It refuses while the gate is still
-down (the newest gate runs all failed at startup; a rerun would only fail
-again and cost one API call per PR), unless `--force`, which is for testing
-one run (`--max 1`). `--max` keeps a batch small: every rerun queues three
-jobs on the shared runners, and the deploys and the next PRs need them too.
+How it fires them, and why not the obvious ways (all tried on PR #21682,
+2026-12-05):
+- `POST actions/runs/{id}/rerun` answers 403 "This workflow run cannot be
+  retried" for a run that failed at startup.
+- Draft, then ready, fires `ready_for_review`. That starts Risk review again,
+  but not Security gate: since 2026-12-01 it listens only to opened,
+  synchronize and reopened.
+- Closing and reopening, or pushing an empty commit, just to kick CI is ruled
+  out for agents.
+- `PUT pulls/{n}/update-branch` (GitHub's "Update branch" button) merges main
+  into the PR branch. That is a real update, and it fires `synchronize`, which
+  starts both gates. It needs main to have moved past the PR's base: until
+  then it answers 422 "There are no new commits on the base branch". Land
+  one PR first (any PR opened after the fix gets its gates on open), and then
+  every older PR is behind.
 
-Only PRs from this repository are touched: a fork PR is never re-run, as
+`refire` is a dry run unless `--apply`. It refuses while the gate is still
+down (the newest gate runs all failed at startup, so the new runs would fail
+too, and each update costs a full CI round), unless `--force`. `--max` keeps
+a batch small: every update queues the gates and the PR's own CI on the
+shared runners, and the deploys and the next PRs need them too.
+
+Only PRs from this repository are touched: a fork PR is never updated, as
 CLAUDE.md ("Public repository") says. Drafts are skipped by default: marking
 one ready fires the gates itself (`land_pr.py checks --ready`).
 
 Exit codes: 0 done (status: gate up), 1 status: gate down, 2 usage or API
-error, 3 rerun refused because the gate is down.
+error, 3 refire refused because the gate is down.
 """
 from __future__ import annotations
 
@@ -97,7 +113,7 @@ def same_repo(pr, repo):
 
 
 def stranded_runs(repo, sha, api=gh):
-    """The gate runs to re-run for one head: per gate workflow, its newest
+    """The stranded gate runs for one head: per gate workflow, its newest
     pull_request_target run on this sha, when that run failed at startup."""
     got = api(f"repos/{repo}/actions/runs?head_sha={sha}&event={EVENT}&per_page=100")
     newest = {}
@@ -145,23 +161,43 @@ def cmd_list(a, api=gh):
     return 0
 
 
-def cmd_rerun(a, api=gh):
+NOT_BEHIND = "no new commits on the base branch"
+
+
+def cmd_refire(a, api=gh):
     state, lines = overall_state(a.repo, api=api)
     print("\n".join(lines))
     if state != "up" and not a.force:
-        print(f"gate {state}: not re-running (each rerun would fail at startup again). "
+        print(f"gate {state}: not refiring (the new gate runs would fail at startup too). "
               "Fix the cause first, or pass --force --max 1 to test one.")
         return 3
     rows = candidates(a.repo, a.drafts, a.max, api=api)
-    done = 0
+    done = behind = conflict = 0
     for pr, runs in rows:
-        for r in runs:
-            if a.apply:
-                api(f"repos/{a.repo}/actions/runs/{r['id']}/rerun", "POST", {})
-                done += 1
-            print(f"{'rerun' if a.apply else 'would rerun'} #{pr['number']} "
-                  f"{r.get('name')} run {r['id']}")
-    print(f"{len(rows)} PR(s), {done} run(s) re-run" + ("" if a.apply else " (dry run; --apply to act)"))
+        names = ", ".join(sorted((r.get("name") or "?") for r in runs))
+        n = pr["number"]
+        if not a.apply:
+            print(f"would update #{n} from main [{names}]")
+            continue
+        try:
+            api(f"repos/{a.repo}/pulls/{n}/update-branch", "PUT",
+                {"expected_head_sha": pr["head"]["sha"]})
+        except ApiError as e:
+            msg = str(e)
+            if NOT_BEHIND in msg:
+                behind += 1
+                print(f"skip #{n}: not behind main (land one PR first, then refire)")
+            else:
+                # A merge conflict (422) or a head that moved since the listing:
+                # the PR's own owner resolves it with a real push, which fires the gates.
+                conflict += 1
+                print(f"skip #{n}: {msg[-160:]}")
+            continue
+        done += 1
+        print(f"updated #{n} from main [{names}]")
+    tail = (f", {behind} not behind main, {conflict} refused (conflict or moved head)"
+            if a.apply else " (dry run; --apply to act)")
+    print(f"{len(rows)} PR(s), {done} updated" + tail)
     return 0
 
 
@@ -173,14 +209,14 @@ def main(argv=None, api=gh):
     pl = sub.add_parser("list")
     pl.add_argument("--limit", type=int)
     pl.add_argument("--drafts", action="store_true", help="include draft PRs")
-    pr = sub.add_parser("rerun")
+    pr = sub.add_parser("refire")
     pr.add_argument("--max", type=int, default=20, help="PRs per batch (default 20)")
     pr.add_argument("--apply", action="store_true")
     pr.add_argument("--force", action="store_true", help="run even while the gate looks down")
     pr.add_argument("--drafts", action="store_true", help="include draft PRs")
     a = p.parse_args(argv)
     try:
-        return {"status": cmd_status, "list": cmd_list, "rerun": cmd_rerun}[a.cmd](a, api=api)
+        return {"status": cmd_status, "list": cmd_list, "refire": cmd_refire}[a.cmd](a, api=api)
     except ApiError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2

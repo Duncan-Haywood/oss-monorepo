@@ -20,15 +20,19 @@ def pr(n, sha, draft=False, fork=False):
 
 
 class FakeApi:
-    def __init__(self, gate_down=True, prs=(), runs_by_sha=None):
+    def __init__(self, gate_down=True, prs=(), runs_by_sha=None, refuse=None):
         self.gate_down = gate_down
         self.prs = list(prs)
         self.runs_by_sha = runs_by_sha or {}
-        self.posts = []
+        self.refuse = refuse or {}
+        self.puts = []
 
     def __call__(self, path, method="GET", fields=None):
-        if method == "POST":
-            self.posts.append(path)
+        if method == "PUT":
+            n = int(path.split("/pulls/")[1].split("/")[0])
+            if n in self.refuse:
+                raise rb.ApiError(self.refuse[n])
+            self.puts.append((path, fields))
             return {}
         if "/actions/workflows/" in path:
             wf = path.split("/actions/workflows/")[1].split("/")[0]
@@ -81,26 +85,37 @@ def test_open_prs_pages_past_100():
     assert len(rb.open_prs(REPO, api=api)) == 150
 
 
-def test_rerun_refuses_while_gate_down():
+def test_refire_refuses_while_gate_down():
     api = FakeApi(gate_down=True, prs=[pr(1, "a")], runs_by_sha={"a": [run("priv-risk-review.yml", 1)]})
-    assert rb.main(["rerun", "--apply"], api=api) == 3
-    assert api.posts == []
+    assert rb.main(["refire", "--apply"], api=api) == 3
+    assert api.puts == []
 
 
-def test_rerun_dry_run_then_apply():
+def test_refire_dry_run_then_apply_updates_branch_once_per_pr():
     api = FakeApi(gate_down=False, prs=[pr(1, "a"), pr(2, "b")], runs_by_sha={
         "a": [run("priv-risk-review.yml", 11), run("priv-security-gate.yml", 12)],
         "b": [run("priv-security-gate.yml", 21)]})
-    assert rb.main(["rerun"], api=api) == 0
-    assert api.posts == []
-    assert rb.main(["rerun", "--apply", "--max", "1"], api=api) == 0
-    assert sorted(api.posts) == [f"repos/{REPO}/actions/runs/11/rerun", f"repos/{REPO}/actions/runs/12/rerun"]
+    assert rb.main(["refire"], api=api) == 0
+    assert api.puts == []
+    assert rb.main(["refire", "--apply", "--max", "1"], api=api) == 0
+    assert api.puts == [(f"repos/{REPO}/pulls/1/update-branch", {"expected_head_sha": "a"})]
 
 
-def test_force_reruns_while_down():
+def test_refire_skips_not_behind_and_conflicts(capsys):
+    api = FakeApi(gate_down=False, prs=[pr(1, "a"), pr(2, "b"), pr(3, "c")], runs_by_sha={
+        s: [run("priv-security-gate.yml", i)] for i, s in enumerate("abc")},
+        refuse={1: "gh api PUT x: There are no new commits on the base branch. (HTTP 422)",
+                2: "gh api PUT x: merge conflict between base and head (HTTP 422)"})
+    assert rb.main(["refire", "--apply"], api=api) == 0
+    out = capsys.readouterr().out
+    assert "skip #1: not behind main" in out and "skip #2:" in out
+    assert "3 PR(s), 1 updated, 1 not behind main, 1 refused" in out
+
+
+def test_force_refires_while_down():
     api = FakeApi(gate_down=True, prs=[pr(1, "a")], runs_by_sha={"a": [run("priv-risk-review.yml", 3)]})
-    assert rb.main(["rerun", "--apply", "--force", "--max", "1"], api=api) == 0
-    assert api.posts == [f"repos/{REPO}/actions/runs/3/rerun"]
+    assert rb.main(["refire", "--apply", "--force", "--max", "1"], api=api) == 0
+    assert len(api.puts) == 1
 
 
 def test_status_exit_codes():
