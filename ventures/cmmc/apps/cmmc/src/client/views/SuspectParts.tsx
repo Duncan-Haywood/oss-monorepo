@@ -21,6 +21,7 @@ import { useState } from "react";
 import { api } from "../lib/api";
 import type { OrgInfo } from "../lib/types";
 import { btnCls, btnGhostCls, Card, ErrorText, Field, inputCls } from "../ui";
+import { SuspectImport } from "./SuspectImport";
 
 export interface SuspectItem {
   id: string;
@@ -105,6 +106,7 @@ export function SuspectPartsCard({
   const [form, setForm] = useState<Form>(EMPTY);
   const [editing, setEditing] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
+  const [importing, setImporting] = useState(false);
   const data = list.data;
   const set = <K extends keyof Form>(k: K, v: Form[K]) => setForm((f) => ({ ...f, [k]: v }));
   const reset = () => {
@@ -199,14 +201,33 @@ export function SuspectPartsCard({
     <Card
       title="Suspect and counterfeit parts"
       actions={
-        data && data.items.length > 0 ? (
-          <a className={btnGhostCls} href={`/api/orgs/${orgId}/suspect-parts/export.csv`}>
-            Download CSV
-          </a>
-        ) : undefined
+        <div className="flex flex-wrap gap-2">
+          {canEdit && data && !importing && (
+            <button type="button" className={btnGhostCls} onClick={() => setImporting(true)}>
+              Import a register
+            </button>
+          )}
+          {data && data.items.length > 0 ? (
+            <a className={btnGhostCls} href={`/api/orgs/${orgId}/suspect-parts/export.csv`}>
+              Download CSV
+            </a>
+          ) : null}
+        </div>
       }
     >
       <ErrorText error={list.error} />
+      {importing && data && (
+        <div className="mb-3">
+          <SuspectImport
+            orgId={orgId}
+            today={data.today}
+            canAdd={info.plan.quality}
+            onUpgrade={isAdmin ? onUpgrade : undefined}
+            onImported={refresh}
+            onClose={() => setImporting(false)}
+          />
+        </div>
+      )}
       <p className="mb-3 text-sm text-stone-700">
         Each item you have reason to suspect is counterfeit, from the day you became aware of it:
         where it is quarantined, when you sent written notice and the GIDEP report (FAR 52.246-26

@@ -13,8 +13,10 @@
 // The register has three record sheets: Suspect items (one row per suspect or counterfeit item, the
 // 60-day clock of FAR 52.246-26(b)(2) and (b)(4) worked out, and a Check), Sources (each supplier's place
 // in the DFARS 252.246-7008(b) order of sources) and Screening (each read of GIDEP and other alerts,
-// which 52.246-26(b)(1) asks for), plus Settings, a Summary and a Read me. No app import: it is kept as
-// evidence on the AS9100D 8.1.4 row of the workspace's ISO checklist. test/counterfeit-parts.test.mjs
+// which 52.246-26(b)(1) asks for), plus Settings, a Summary and a Read me. The app imports the Suspect
+// items sheet into its register (apps/cmmc/src/shared/suspect-import.ts; apps/cmmc/test/unit/
+// counterfeit-template-import.test.ts fails if this sheet stops importing); the Sources and Screening
+// sheets are kept as evidence on the AS9100D 8.1.4 row of the workspace's ISO checklist. test/counterfeit-parts.test.mjs
 // recalculates it in LibreOffice.
 import { cell, row, S, STYLES, sheetXml, xml, zip } from "./assessment-sheet.mjs";
 import { SHORT_NAME } from "./site.mjs";
@@ -896,7 +898,8 @@ bad lot back for credit puts it back on someone else's shelf.</p>
 <a href="/approved-supplier-list-template">approved supplier list</a>, the <a href="/ncr-log-template">NCR log</a> (a suspect
 lot found at receiving is an NCR too) and corrective actions. The Suppliers tab has the Suspect items sheet as a register
 of its own: the same fields, the same ${REPORT_DAYS}-day Report by and the same Check, with a CSV in this sheet's column order.
-Attach this workbook as evidence on the 8.1.4 row for the Sources and Screening sheets, and its owner, status and evidence
+Import this workbook there and its Suspect items rows come in with their report numbers, so open ${REPORT_DAYS}-day clocks keep
+counting; a notice, GIDEP or closing date comes in only when it falls between the date aware and today. Attach the workbook as evidence on the 8.1.4 row for the Sources and Screening sheets, and its owner, status and evidence
 show in the gap report. Recording needs the Level 2 + Quality plan${paidOn ? "" : " (not on sale yet)"}; the
 checklist is readable on every plan, and the CMMC Level 1 workspace is free. The workspace does not report to GIDEP or decide
 whether a part is counterfeit; those stay with you and your customer.</p>

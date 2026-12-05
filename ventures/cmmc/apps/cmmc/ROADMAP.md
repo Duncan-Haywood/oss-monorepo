@@ -13,6 +13,24 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Suspect parts register import (2026-12-05, suspect-parts-import, preview on every plan, adding on Level 2 + Quality):
+  the register's "Not done: an import of the template's Suspect items sheet". Why: the free counterfeit parts register
+  on the marketing site is the front door to this register, and a shop that started there had to retype every row,
+  open 60-day clocks included, to move in. "Import a register" on the Suspect and counterfeit parts card reads the
+  template's workbook (the Suspect items sheet picked in the browser, only that sheet sent), the register's own CSV, or
+  a shop's own sheet with other headers ("Date found", "Part number", "Vendor", "Heat", "Reason"; day-first dates
+  detected or picked). Nothing is guessed that an auditor or contracting officer reads as a record: a row needs the
+  date aware (not in the future), the item and why it is suspect; report numbers are kept and new ones numbered after
+  them; a number already in the register is left alone, so the register's own export reads back as no change; a
+  notice, GIDEP or closing date comes in only between the date aware and today; "Used" only when shown authentic and a
+  closing only with a disposition other than Held, otherwise the row comes in open with the file's words in its
+  notes; Report by and Check are never read. The preview shows each row's number, Report by and the check it will
+  get. `src/shared/suspect-import.ts`, `services/suspect-parts/import.ts`, `POST /suspect-parts/import`,
+  `client/views/SuspectImport.tsx`; tests in `src/shared/suspect-import.test.ts`, `test/unit/counterfeit-template-
+  import.test.ts` (the site's real workbook, blank and filled, with and without cached formula results, every list
+  phrase), `test/worker/suspect-import.test.ts` (preview, apply, re-import, own export, plan, roles, tenants) and
+  `SuspectImport.test.tsx`. Not done: the Sources and Screening sheets into the app (no register for them yet).
+
 - Suspect and counterfeit parts register (2026-12-01, suspect-parts-register, Level 2 + Quality to record, readable
   on every plan): the in-app side of the AS9100D 8.1.4 row, which until now pointed at the Suppliers tab with nothing
   there for it, and the app home for the free counterfeit parts register on the marketing site (counterfeit-parts-
@@ -25,7 +43,7 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   0036), `src/shared/suspect-parts.ts`, `services/suspect-parts/index.ts`, `client/views/SuspectParts.tsx`; tests in
   `src/shared/suspect-parts.test.ts` (hand-worked dates and checks), `test/worker/suspect-parts.test.ts` (D1 round trip,
   numbering, rules, tenants, plan, roles) and `SuspectParts.test.tsx`. Not done: an import of the template's Suspect
-  items sheet (the next slice: the headers are fixed, so it is a narrow reader), the Sources and Screening sheets in the
+  items sheet (done 2026-12-05, suspect-parts-import, entry above), the Sources and Screening sheets in the
   app, a suspect item raised straight from a receiving-log row or into an NCR, the 8.1.4 row's readiness reading the
   register, a reminder email before the 60 days end, and the management review counting the period's suspect items.
 - Supplier review: pass marks and periodic review (2026-12-01, as9100-additions-supplier-review, Level 2 +

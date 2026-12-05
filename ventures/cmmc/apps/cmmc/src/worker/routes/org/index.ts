@@ -438,6 +438,7 @@ import {
   suspectList,
   updateSuspect,
 } from "../../services/suspect-parts";
+import { applySuspectImport, previewSuspectImport } from "../../services/suspect-parts/import";
 import type { AppEnv } from "../../types";
 
 const text = (max: number) => z.string().max(max);
@@ -1314,6 +1315,27 @@ routes.get("/suspect-parts/export.csv", async (c) => {
     },
   });
 });
+// Import the free template's Suspect items sheet, the register's own CSV or a shop's own sheet:
+// `apply: false` previews (any editor, any plan), `apply: true` adds the items whose report number is
+// not yet in the register, under the quality plan. `dateOrder` reads numeric dates like 03/04/2026.
+routes.post(
+  "/suspect-parts/import",
+  requireRole("editor"),
+  validate(
+    "json",
+    z.object({
+      csv: z.string().min(1).max(IMPORT_MAX_BYTES),
+      apply: z.boolean().default(false),
+      dateOrder: z.enum(["mdy", "dmy"]).optional(),
+    }),
+  ),
+  async (c) => {
+    const t = c.var.tenant;
+    const { csv, apply, dateOrder } = c.req.valid("json");
+    if (!apply) return c.json(await previewSuspectImport(c.var.ctx, t.orgId, csv, dateOrder));
+    return c.json(await applySuspectImport(c.var.ctx, t.orgId, t.userId, csv, dateOrder));
+  },
+);
 routes.post("/suspect-parts", requireRole("editor"), validate("json", suspectBody), async (c) => {
   const t = c.var.tenant;
   return c.json(await createSuspect(c.var.ctx, t.orgId, t.userId, c.req.valid("json")), 201);
