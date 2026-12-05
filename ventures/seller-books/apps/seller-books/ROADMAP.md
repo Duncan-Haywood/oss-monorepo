@@ -319,6 +319,17 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   (closes part of that entry's "Not done"). Not done: eBay's fee credits page (id 4128) answered with a bot check,
   so which fees come back on a refund is still read only from the report's columns; no real report with a Claim
   or Payment dispute row has been seen, so the fixture rows are the Refund row's columns with the type changed.
+- Reselling with a day job page (2026-12-02, reselling-with-a-day-job): the site's `/reselling-with-a-day-job` is
+  the front door for the searches part-time resellers make ("reselling side hustle taxes w2", "do I pay quarterly
+  taxes if I have a job", "how much extra to withhold for side business"). For a single filer with a $55,000 job
+  in 2026 it shows what four resale profits ($3,000 to $30,000) add to the year's federal tax, split into
+  self-employment and income tax, as extra withholding per paycheck (26 or 13 left), and whether the $1,000
+  estimate threshold is reached; then a worked first year (withholding beats last year's tax: no penalty, the
+  balance due in April) and second year (90% of this year's tax by withholding is enough). Every figure runs
+  through the app's `yearTax` and `estimate` in `seller-books-site/test/reselling-with-a-day-job.test.mjs`, the
+  zero penalties included. Linked from every footer, the quarterly estimates and self-employment tax pages,
+  llms.txt and the sitemap. Not done: married-filing-jointly and state withholding are not worked; the app's
+  estimates page has no "extra per paycheck" field (a typed withholding figure stands in), demand first.
 - Filing in tax software page (2026-12-01, reseller-tax-software): the site's `/reseller-tax-software` is the
   front door for the searches resellers make when they sit down to file ("turbotax for resellers", "how to enter
   ebay sales in turbotax", "freetaxusa cost of goods sold"). It works from Schedule C's own lines, not any
