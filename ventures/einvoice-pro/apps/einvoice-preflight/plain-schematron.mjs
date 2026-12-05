@@ -87,6 +87,76 @@ export function unwrapBrackets(test) {
   return depth === 0 ? t.slice(1, -1) : null;
 }
 
+// The top-level `|` branches of an expression, outside brackets and strings; null
+// when it has `||` (string concatenation) at the top level.
+function splitUnion(expr) {
+  let depth = 0;
+  let quote = "";
+  let start = 0;
+  const parts = [];
+  for (let i = 0; i < expr.length; i++) {
+    const c = expr[i];
+    if (quote) { if (c === quote) quote = ""; continue; }
+    if (c === "'" || c === '"') { quote = c; continue; }
+    if ("([{".includes(c)) depth++;
+    else if (")]}".includes(c)) depth--;
+    else if (depth === 0 && c === "|") {
+      if (expr[i + 1] === "|" || expr[i - 1] === "|") return null;
+      parts.push(expr.slice(start, i));
+      start = i + 1;
+    }
+  }
+  parts.push(expr.slice(start));
+  return parts.map((p) => p.trim());
+}
+
+// True when a rule context selects the same nodes whatever the context item:
+// a path from the root (`/Invoice/x`), a bracketed union of such paths
+// (`(/Invoice/x | /CreditNote/x)`), either one followed only by predicates or
+// further steps (`(/a | /b)[pred]/c`), or a `|` of those. Anything else (`||`,
+// a top-level operator or space after the brackets, a relative branch) is false.
+export function absoluteContext(context) {
+  const branches = splitUnion(context.trim());
+  if (!branches) return false;
+  return branches.every((b) => {
+    if (b.startsWith("/")) return true;
+    if (!b.startsWith("(")) return false;
+    let depth = 0;
+    let quote = "";
+    let close = -1;
+    for (let i = 0; i < b.length && close < 0; i++) {
+      const c = b[i];
+      if (quote) { if (c === quote) quote = ""; continue; }
+      if (c === "'" || c === '"') { quote = c; continue; }
+      if ("([{".includes(c)) depth++;
+      else if (")]}".includes(c) && --depth === 0) close = i;
+    }
+    if (close < 0) return false;
+    const rest = b.slice(close + 1);
+    if (rest && !/^[[/]/.test(rest)) return false;
+    // nothing but predicates and steps after the brackets: no top-level space or operator
+    depth = 0;
+    quote = "";
+    for (const c of rest) {
+      if (quote) { if (c === quote) quote = ""; continue; }
+      if (c === "'" || c === '"') { quote = c; continue; }
+      if ("([{".includes(c)) depth++;
+      else if (")]}".includes(c)) depth--;
+      else if (depth === 0 && /[\s,|=<>!+*]/.test(c)) return false;
+    }
+    return absoluteContext(b.slice(1, close));
+  });
+}
+
+// The XPath that selects a rule's context nodes. A Schematron context is a pattern
+// matched against every node, hence `//(context)`. When the context is absolute it
+// selects the same nodes from anywhere, so `//(...)` would evaluate it once per node
+// in the document for one answer: the XRechnung rules wrap most of theirs as
+// `(/ubl-invoice:Invoice/... | /ubl-creditnote:CreditNote/...)[...]`, about 7 ms a
+// rule on a small invoice (docs/history/einvoice-preflight-tests-perf-2026-12-05.md).
+// Evaluated once, it returns the same nodes in the same document order.
+export const contextSelect = (context) => (context.startsWith("/") || absoluteContext(context) ? context : `//(${context})`);
+
 // The same "within 1e-7" for an equality that is one disjunct or conjunct of the
 // test (`not(cbc:BaseAmount) or PriceAmount = BaseAmount - Amount`, PINT
 // aligned-ibrp-004). Loosening one part of an `or` or an `and` can only make the
@@ -295,7 +365,7 @@ export function createPlainRunner({ fontoxpath, parseXml, xmlWhitespace = true }
       const seen = new Set(); // within a pattern, the first rule that matches a node owns it
       for (const rule of pattern.rules) {
         const context = ws(rule.context);
-        const select = context.startsWith("/") ? context : `//(${context})`;
+        const select = contextSelect(context);
         let nodes;
         try {
           nodes = evaluateXPathToNodes(select, doc, null, null, xpath);

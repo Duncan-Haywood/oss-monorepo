@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01E5sJKkbSqVeuGiXBoAF5Ej",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T19:17:39Z",
+  "ended": "2026-12-05T19:35:20Z",
+  "wall_minutes": 17.86,
+  "tokens_in": 5602031,
+  "tokens_out": 30484,
+  "cost_usd": 2.5358,
+  "tool_calls": 58,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21684",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "land_pr.py open before the first push returned a bare 'Validation Failed (HTTP 422)'; pushing first fixed it"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "issue": "Item 3 (run_venture_tests.py --times / suite_file_times.py) does not say that ventures/einvoice-preflight is the frozen free edition and the paid bet's copy is ventures/einvoice-pro/apps/einvoice-preflight; I profiled the free copy first and only learned of the second copy from roadmap_claim.py's output."
+    },
+    {
+      "file": "platform/ci/suite_file_times.py",
+      "issue": "Times *.test.mjs under subdirectories too (rules/rules.test.mjs), which is right, but the ranked table does not say the paid copy lacks that file, so the CI-wall win shows on one copy only."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No post in docs/posts/: a one-function engine speed-up of 16 ms per check is not reader-interesting on its own; the docs/history write-up carries it.",
+      "did": "docs/history write-up only",
+      "result": "write-up landed in the PR"
+    }
+  ],
+  "writeups": [
+    "docs/history/einvoice-preflight-tests-perf-2026-12-05.md"
+  ],
+  "goal": null,
+  "notes": "Metric: one UBL XRechnung check via runPlain on examples/ubl-invoice.xml, median of 15 after 2 warm runs: 68.5 ms -> 52.0 ms (paid copy 50.8). Free edition `node --test` wall on 4 cores: 79.6 s -> 70.5 s (user CPU 218 -> 196 s), rules/rules.test.mjs alone 31.1 -> 24.8 s; paid checker suite (CI command) ~26 s before and after. Found with ci_profile.py --steps (einvoice-preflight browser-test, median 83 s), suite_file_times.py, node --cpu-prof, then a per-expression XPath timer: 28 XRechnung UBL contexts written (/Invoice/..|/CreditNote/..)[..] were wrapped as //(..) and re-evaluated per node. Equivalence: 0 mismatches over 51 rule sets x 132 fixtures; context-select.test.mjs pins it, two mutants caught.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "02d0cf4e-56b0-578b-8b0a-f26f216536df",
+    "transcripts": 1,
+    "first": "2026-12-05T19:17:39Z",
+    "last": "2026-12-05T19:35:31Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 57,
+        "input": 108,
+        "output": 30484,
+        "thinking": 7300,
+        "cache_read": 5498684,
+        "cache_write_5m": 0,
+        "cache_write_1h": 103239,
+        "api_equivalent_usd": 2.5358,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 57,
+      "input": 108,
+      "output": 30484,
+      "thinking": 7300,
+      "cache_read": 5498684,
+      "cache_write_5m": 0,
+      "cache_write_1h": 103239,
+      "api_equivalent_usd": 2.5358,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 58,
+    "tools": {
+      "Bash": 54,
+      "Edit": 2,
+      "Write": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 17.86,
+      "active_minutes": 17.86,
+      "model_minutes": 4.6,
+      "tool_minutes": 13.26,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "senior engineer: profile a test suite, find the XPath hot spot, write and verify an equivalence-preserving fix in two copies",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 157.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
