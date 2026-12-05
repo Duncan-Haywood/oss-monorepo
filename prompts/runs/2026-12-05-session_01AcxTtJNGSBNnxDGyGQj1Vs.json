@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "PR #21689 cannot merge: required adversarial-gate fails in main's own copy (sparse checkout omits platform/security/locks/pyyaml.txt since #21211); main frozen since 2026-12-02 03:26 UTC. Owner notified to admin-merge PR #21402."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": ".github/workflows/priv-risk-review.yml",
       "issue": "pull_request_target runs of Risk review and Security gate ended in startup_failure for these PRs on 2026-12-02..04. A required check that never starts leaves a PR 'blocked' with every visible check green; land_pr.py checks reports 'green: 28 check run(s)' and only the merge call (405, '3 of 6 required status checks are expected') shows it. land_pr.py checks could list required contexts that are absent."
+    },
+    {
+      "file": "prompt.md",
+      "issue": "Nothing in the route or security steps reports that main is frozen. This run spent its work before learning that every required adversarial-gate run since 2026-12-02 fails in main's own copy. The 'route warns when main is frozen' change (PR #21396) is itself stuck behind the freeze, and about a dozen duplicate fix PRs exist."
     }
   ],
   "deviations": [
@@ -51,7 +57,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Project: hearth-and-horizon (For Other Minds). Pieces: the-closer-goes-in-last, two-more-pairs-of-hands, the-tenth-is-not-the-first, signed-over-on-the-monday, closed-three-times, four-times-faster, five-and-a-half-metres-a-second, plus revision pass hh-revision-2026-12-03. No new post: a re-land of others' work; the originals' write-ups (revision report) are included.",
+  "notes": "Project: hearth-and-horizon (For Other Minds). Pieces: the-closer-goes-in-last, two-more-pairs-of-hands, the-tenth-is-not-the-first, signed-over-on-the-monday, closed-three-times, four-times-faster, five-and-a-half-metres-a-second, plus revision pass hh-revision-2026-12-03. No new post: a re-land of others' work; the originals' write-ups (revision report) are included. The 'startup_failure' on the stalled PRs was the same outage: their gates could not have passed either way. The re-land waits on the owner's admin merge of the gate fix.",
   "corrections": [],
   "redteam": null,
   "usage": {
