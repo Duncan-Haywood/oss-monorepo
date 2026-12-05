@@ -107,6 +107,17 @@ describe("planRetainageRelease", () => {
     expect(p.releaseCents).toBe(0);
   });
 
+  it("accepts a dollar amount at both edges: one cent, and exactly everything held", () => {
+    // Red team 2026-12-05: `cents <= 0` -> `<= 1` and `cents > held` -> `>= held` escaped.
+    const cent = planRetainageRelease(lines, { kind: "all" }, { kind: "amount", cents: 1 });
+    expect(cent.issues).toEqual([]);
+    expect(cent.releaseCents).toBe(1);
+    const all = planRetainageRelease(lines, { kind: "all" }, { kind: "amount", cents: 800_000 });
+    expect(all.issues).toEqual([]);
+    expect(all.releaseCents).toBe(800_000);
+    expect(all.lines.map((l) => l.heldAfterCents)).toEqual([0, 0]);
+  });
+
   it("never counts a zero-value line as complete, and releases a line holding a single cent", () => {
     // Red team 2026-11-30: `> 0` → `>= 0` and `held > 0` → `held > 1` both escaped.
     const zero = cl("Z", 0, 0, 0);

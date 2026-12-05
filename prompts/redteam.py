@@ -347,8 +347,24 @@ SPECIFIER = re.compile(r"""["']((?:\.{1,2}/|@)[^"'\s]+)["']""")
 TS_EXT = re.compile(r"\.(?:[cm]?[jt]sx?)$")
 
 
+# `export * from "./x"` / `export { a, b } from "./x"`: a re-export straight from a module.
+REEXPORT_FROM = re.compile(r"""export\s*(?:type\s*)?(?:\*(?:\s*as\s+\w+)?|\{[^}]*\})\s*from\s*["']([^"']+)["']""")
+# `import { a, type B } from "./x"` and a bare `export { a, b };` block (no `from`).
+NAMED_IMPORT = re.compile(r"""import\s*(?:type\s*)?\{([^}]*)\}\s*from\s*["']([^"']+)["']""")
+EXPORT_BLOCK = re.compile(r"""export\s*(?:type\s*)?\{([^}]*)\}(?!\s*from)""")
+_NAME = re.compile(r"^(?:type\s+)?(\w+)")
+
+
+_REEXPORT_EDGES: dict[tuple, list[tuple[str, set[str]]]] = {}
+
+
+def _names(block: str) -> set[str]:
+    return {m.group(1) for part in block.split(",") if (m := _NAME.match(part.strip()))}
+
+
 def vitest_guards(path: Path, app: Path) -> list[Path]:
-    """Unit test files (the sibling first) that import `path`, by relative path or alias.
+    """Unit test files (the sibling first) that import `path`, by relative path or alias,
+    directly or through a module that re-exports it.
 
     Running only the sibling `<name>.test.ts` read caught mutants as escaped twice:
     payapps' state-bond.test.ts guards lien-deadline.ts from the same directory
@@ -356,25 +372,61 @@ def vitest_guards(path: Path, app: Path) -> list[Path]:
     src/shared/plans.ts through `@shared/plans`: a campaign on plans.ts ran 4 of its
     tests and scored 0 of 8 (red team 2026-11-29, later). So every file in the unit
     config's usual include (src/**, test/unit/**) whose specifiers resolve to `path`
-    runs, whatever directory it sits in."""
+    runs, whatever directory it sits in. A third miss (red team 2026-12-05): payapps'
+    pay-dates.ts was split out of cash-report.ts, which imports and re-exports it, and
+    its behaviour is still tested in cash-report.test.ts; a campaign that ran only
+    pay-dates.test.ts read a mutant cash-report.test.ts fails as escaped. So a source
+    module that re-exports from `path` (`export ... from`, or an `export { }` block
+    naming what it imported from `path`) counts as `path` too, transitively."""
     aliases: dict[str, Path] = {}
     try:
         text = (app / "aliases.ts").read_text(encoding="utf-8", errors="replace")
         aliases = {name: (app / rel).resolve() for name, rel in ALIAS_DIR.findall(text)}
     except OSError:
         pass
-    want = TS_EXT.sub("", path.resolve().as_posix())
 
-    def resolves(test: Path, spec: str) -> bool:
+    def stem(p: Path) -> str:
+        return TS_EXT.sub("", p.resolve().as_posix())
+
+    def target_of(src: Path, spec: str) -> str | None:
         if spec.startswith("."):
-            base = (test.parent / spec).resolve()
+            base = (src.parent / spec).resolve()
         else:
             name, _, rest = spec.partition("/")
             if name not in aliases or not rest:
-                return False
+                return None
             base = (aliases[name] / rest).resolve()
-        got = base.as_posix()
-        return TS_EXT.sub("", got) == want or got == want
+        return TS_EXT.sub("", base.as_posix())
+
+    # Each source's re-export edges, parsed once per app (targets asks for hundreds of files).
+    srcs = [src for src in sorted((app / "src").rglob("*.ts*"))
+            if src.suffix in (".ts", ".tsx") and ".test." not in src.name
+            and not src.name.endswith(".d.ts") and "node_modules" not in src.parts]
+    # Keyed on every source's mtime, so a module added or edited since is read again.
+    key = (app.resolve(), tuple((s.as_posix(), s.stat().st_mtime_ns) for s in srcs))
+    if key not in _REEXPORT_EDGES:
+        edges: list[tuple[str, set[str]]] = []
+        for src in srcs:
+            body = src.read_text(encoding="utf-8", errors="replace")
+            if "export" not in body:
+                continue
+            froms = {t for s in REEXPORT_FROM.findall(body) if (t := target_of(src, s))}
+            exported = set().union(*(_names(b) for b in EXPORT_BLOCK.findall(body)))
+            if exported:
+                froms |= {t for names, spec in NAMED_IMPORT.findall(body)
+                          if _names(names) & exported and (t := target_of(src, spec))}
+            if froms:
+                edges.append((stem(src), froms))
+        _REEXPORT_EDGES.clear()  # one app at a time is all a run needs
+        _REEXPORT_EDGES[key] = edges
+    wants = {stem(path)}
+    grew = True
+    while grew:
+        grew = False
+        for module, froms in _REEXPORT_EDGES[key]:
+            if module not in wants and froms & wants:
+                wants.add(module)
+                grew = True
 
     sibling = path.with_name(path.stem + ".test.ts")
     found: list[Path] = []
@@ -384,7 +436,7 @@ def vitest_guards(path: Path, app: Path) -> list[Path]:
                     or "node_modules" in t.parts:
                 continue
             body = t.read_text(encoding="utf-8", errors="replace")
-            if any(resolves(t, s) for s in SPECIFIER.findall(body)):
+            if any(target_of(t, s) in wants for s in SPECIFIER.findall(body)):
                 found.append(t)
     return ([sibling] if sibling.is_file() else []) + found
 

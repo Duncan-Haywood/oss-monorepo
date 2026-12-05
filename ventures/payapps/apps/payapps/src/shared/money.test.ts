@@ -55,6 +55,9 @@ describe("money", () => {
     expect(parsePercentToBps("-1")).toBeNull();
     expect(parsePercentToBps("12.345")).toBeNull();
     expect(parsePercentToBps("12.34")).toBe(1234);
+    // 0% is a real setting (a job with no retainage), not a blank (red team 2026-12-05: `>= 0` -> `> 0` escaped).
+    expect(parsePercentToBps("0")).toBe(0);
+    expect(parsePercentToBps("0%")).toBe(0);
     // A wider cap for markups (an estimate takes up to 500%).
     expect(parsePercentToBps("150", 50_000)).toBe(15_000);
     expect(parsePercentToBps("500", 50_000)).toBe(50_000);
