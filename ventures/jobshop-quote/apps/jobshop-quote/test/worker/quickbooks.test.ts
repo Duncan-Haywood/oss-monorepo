@@ -22,12 +22,16 @@ afterEach(() => {
   fakeQuickBooksSettings.value = "USD";
 });
 
-async function quoteWith(t: Tenant, lines: { partNumber: string; inputs: Partial<CostInputs> }[]) {
+async function quoteWith(
+  t: Tenant,
+  lines: { partNumber: string; inputs: Partial<CostInputs> }[],
+  { customerCompany = "Example Robotics LLC" }: { customerCompany?: string } = {},
+) {
   const q = await json<QuoteDetailDto>(
     api(t.path("/quotes"), {
       method: "POST",
       as: t.userId,
-      json: { customerCompany: "Example Robotics LLC" },
+      json: { customerCompany },
     }),
     201,
   );
@@ -74,6 +78,9 @@ const status = (t: Tenant) =>
 
 const send = (t: Tenant, quoteId: string, choices: unknown[] = [], as = t.userId) =>
   api(t.path(`/quotes/${quoteId}/quickbooks`), { method: "POST", as, json: { choices } });
+
+const saveAddress = (t: Tenant, quoteId: string, body: { billTo: string; shipTo?: string }) =>
+  api(t.path(`/quotes/${quoteId}/customer-address`), { method: "PUT", as: t.userId, json: body });
 
 const booksOf = async (t: Tenant) => {
   const realmId = (await status(t)).connection?.realmId ?? "";
@@ -217,6 +224,46 @@ describe("a won quote as a QuickBooks invoice", () => {
     );
     expect(kept.invoice?.docNumber).toBe(`Q${q.quoteNumber}`);
     expect(kept.connected).toBe(false);
+  });
+
+  it("puts the customer's saved bill-to and ship-to on the invoice, and none when unsaved", async () => {
+    const { t, one } = await setup();
+    const q = await quoteWith(t, [{ partNumber: "BRK-1001", inputs: one([50]) }]);
+    await win(t, q.id);
+    await connect(t);
+    expect(
+      (
+        await saveAddress(t, q.id, {
+          billTo: "100 Main St\nSpringfield, OH 45501",
+          shipTo: "Dock 3\n12 Plant Rd\nSpringfield, OH 45502",
+        })
+      ).status,
+    ).toBe(200);
+    expect((await send(t, q.id)).status).toBe(200);
+    const books = await booksOf(t);
+    const invoice = [...books.invoices.values()].find((i) => i.docNumber === `Q${q.quoteNumber}`);
+    expect(invoice?.billAddr).toEqual([
+      "Example Robotics LLC",
+      "100 Main St",
+      "Springfield, OH 45501",
+    ]);
+    expect(invoice?.shipAddr).toEqual([
+      "Example Robotics LLC",
+      "Dock 3",
+      "12 Plant Rd",
+      "Springfield, OH 45502",
+    ]);
+
+    // Another customer with nothing saved: no address of ours, QuickBooks keeps its own.
+    const bare = await quoteWith(t, [{ partNumber: "BRK-1001", inputs: one([50]) }], {
+      customerCompany: "Other Customer Inc",
+    });
+    await win(t, bare.id);
+    expect((await send(t, bare.id)).status).toBe(200);
+    const plain = [...books.invoices.values()].find((i) => i.docNumber === `Q${bare.quoteNumber}`);
+    expect(plain).toBeDefined();
+    expect(plain?.billAddr).toBeUndefined();
+    expect(plain?.shipAddr).toBeUndefined();
   });
 
   it("uses the breaks the customer accepted online and leaves off what they did not order", async () => {
@@ -796,6 +843,8 @@ describe("Won quote as a QuickBooks Desktop IIF file", () => {
       "Machined parts",
     ]);
     expect(rows[5]?.[10]).toBe("-100");
+    // No address saved: the bill-to columns stay blank.
+    expect(rows[3]?.slice(-6, -2)).toEqual(["", "", "", ""]);
     // The terms go on the TRNS row by the due date, as the shop's Terms list names them.
     expect(rows[0]?.slice(-2)).toEqual(["DUEDATE", "TERMS"]);
     expect(rows[3]?.at(-1)).toBe("Net 15");
@@ -813,6 +862,26 @@ describe("Won quote as a QuickBooks Desktop IIF file", () => {
     await win(t, q.id);
     const other = await setupTenant();
     expect((await iif(other, q.id, { choices: [], dueDays: 30 })).status).toBe(404);
+  });
+
+  it("writes the customer's saved bill-to in ADDR1 to ADDR4", async () => {
+    const { t, one } = await setup();
+    const q = await quoteWith(t, [{ partNumber: "BRK-1001", inputs: one([50]) }]);
+    await win(t, q.id);
+    await saveAddress(t, q.id, { billTo: "Bldg 2\n100 Main St\nSuite 4\nSpringfield, OH 45501" });
+    const res = await iif(t, q.id, { choices: [], dueDays: 30 });
+    expect(res.status).toBe(200);
+    const rows = (await res.text())
+      .trimEnd()
+      .split("\r\n")
+      .map((r) => r.split("\t"));
+    expect(rows[0]?.slice(-6, -2)).toEqual(["ADDR1", "ADDR2", "ADDR3", "ADDR4"]);
+    expect(rows[3]?.slice(-6, -2)).toEqual([
+      "Example Robotics LLC",
+      "Bldg 2",
+      "100 Main St",
+      "Suite 4, Springfield, OH 45501",
+    ]);
   });
 
   it("refuses terms longer than QuickBooks Desktop keeps", async () => {

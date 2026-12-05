@@ -45,6 +45,11 @@ What the invoice says (`planQuoteInvoice`, `invoiceMemo`):
   bill to the parts. A part left blank is left out ("Per our quote Q-1001." with neither).
 - **Date:** today in the shop's time zone. No due date: QuickBooks applies the customer's terms.
 - **Private note:** `From Job Shop Quote: Q1001.`
+- **Bill-to and ship-to** (`BillAddr`, `ShipAddr`): the customer's saved address (the quote page's
+  address card, or the Customers page), the company on the first line, then the saved lines, in
+  QuickBooks' five lines (`invoiceAddressLines`; a sixth is joined onto the fifth with ", ", never
+  dropped). A blank ship-to sends the bill-to, the same rule as the packing slip. Nothing saved
+  sends no address, and QuickBooks fills both from its customer record as it did before.
 - Nothing internal: no costs, rates, markups, operations or notes.
 
 ### Once, and safe to retry
@@ -154,12 +159,15 @@ What the file says (`invoiceIif`, `src/shared/qbd-iif.ts`):
   lacks, so a name over 31 characters is refused rather than cut. Header order from an
   invoice example on [Intuit's community](https://quickbooks.intuit.com/learn-support/en-us/other-questions/iif-import-invoices-qb2018-pro-desktop/00/1521800)
   (`... ADDR4 DUEDATE TERMS ...`, read 2026-12-01).
+- **Bill-to:** `ADDR1` to `ADDR4` on the `TRNS` row, between `TOPRINT` and `DUEDATE` (the
+  header in the same community example, `... ADDR4 DUEDATE TERMS ...`): the company, then the
+  customer's saved bill-to lines, with any past the fourth joined onto it with ", ". Nothing saved
+  leaves the four columns blank. Single and batch files alike.
 - **Text:** tabs and line breaks become spaces, a double quote becomes two apostrophes (`0.500''`),
   and a leading `=`, `+`, `-` or `@` that is not a number gets an apostrophe. Bytes are
   Windows-1252, the encoding Desktop reads IIF in; a character outside it becomes `?`.
 
-Not written: class, sales tax (`AUTOSTAX`) lines, the bill-to address (quotes keep no address
-yet), and the "to be
+Not written: class, sales tax (`AUTOSTAX`) lines, the ship-to address, and the "to be
 printed" flag (set to N). Not yet checked by importing into a real Desktop company file; back the
 file up first, since QuickBooks cannot undo an IIF import.
 

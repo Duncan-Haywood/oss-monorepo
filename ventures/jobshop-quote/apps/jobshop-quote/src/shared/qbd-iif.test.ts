@@ -3,6 +3,7 @@ import {
   iifField,
   invoiceIif,
   invoicesIif,
+  QBD_ADDRESS_LINES,
   QBD_BATCH_MAX_INVOICES,
   QBD_DEFAULTS,
   suggestedTermsName,
@@ -55,6 +56,10 @@ describe("invoiceIif", () => {
       "Your PO PO-7781. Per our quote Q-1001.",
       "N",
       "N",
+      "",
+      "",
+      "",
+      "",
       "12/30/2026",
       "",
     ]);
@@ -119,6 +124,39 @@ describe("invoiceIif", () => {
     // A longer name would be a new Terms entry: refused, never cut.
     expect(() => invoiceIif({ ...base, terms: "T".repeat(32) })).toThrow(/at most 31/);
     expect(invoiceIif({ ...base, terms: "T".repeat(31) })).toContain("T".repeat(31));
+  });
+
+  it("writes the bill-to in ADDR1 to ADDR4, before the due date, and refuses a fifth line", () => {
+    const head = rows(invoiceIif(base))[0] ?? [];
+    expect(QBD_ADDRESS_LINES).toBe(4);
+    expect(head.slice(-6)).toEqual(["ADDR1", "ADDR2", "ADDR3", "ADDR4", "DUEDATE", "TERMS"]);
+    const r = rows(
+      invoiceIif({
+        ...base,
+        billTo: ["Example Robotics LLC", "12 Mill St\tUnit 4", "Dayton, OH 45402"],
+      }),
+    )[3];
+    expect(r).toHaveLength(head.length);
+    expect(r?.slice(-6)).toEqual([
+      "Example Robotics LLC",
+      "12 Mill St Unit 4",
+      "Dayton, OH 45402",
+      "",
+      "12/30/2026",
+      "",
+    ]);
+    // The batch file carries each invoice's own address.
+    const two = rows(
+      invoicesIif([
+        { ...base, billTo: ["A Co", "1 Main"] },
+        { ...base, docNumber: "Q1002", billTo: [] },
+      ]),
+    ).filter((row) => row[0] === "TRNS");
+    expect(two.map((row) => row.slice(-6, -2))).toEqual([
+      ["A Co", "1 Main", "", ""],
+      ["", "", "", ""],
+    ]);
+    expect(() => invoiceIif({ ...base, billTo: ["a", "b", "c", "d", "e"] })).toThrow(/at most 4/);
   });
 
   it("suggests QuickBooks' own terms names, never writing them unasked", () => {

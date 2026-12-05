@@ -49,3 +49,22 @@ export function shipToBlock(
 ): string[] {
   return [company, ...(contact ? [`Attn: ${contact}`] : []), ...lines];
 }
+
+/**
+ * The bill-to (or ship-to) block for a QuickBooks invoice: the company on the first line, then the
+ * saved address lines, in at most `maxLines` lines (QuickBooks Online's `BillAddr` has Line1 to
+ * Line5; the Desktop IIF file writes ADDR1 to ADDR4). Lines past the last slot are joined onto it
+ * with ", " rather than dropped, so a city and ZIP are never lost. No saved lines: none at all, so the
+ * invoice is sent without an address of ours.
+ */
+export function invoiceAddressLines(
+  company: string,
+  lines: readonly string[],
+  maxLines: number,
+): string[] {
+  const kept = lines.map((l) => l.trim()).filter(Boolean);
+  if (kept.length === 0) return [];
+  const all = [company.replace(/\s+/g, " ").trim(), ...kept].filter(Boolean);
+  if (all.length <= maxLines) return all;
+  return [...all.slice(0, maxLines - 1), all.slice(maxLines - 1).join(", ")];
+}
