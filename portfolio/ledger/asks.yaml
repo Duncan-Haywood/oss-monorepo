@@ -297,32 +297,6 @@ decisions:
     once a deploy summary reports R2 on, and (2) once the secret is set or
     declined.
 
-- id: cloudflare-token-invalid
-  asks: []
-  prs: [21612]
-  gates: deployment
-  exposure: credential
-  opened: "2026-12-05"
-  action: >-
-    Replace the repository's Cloudflare API token. Every
-    `priv-portfolio-pages.yml` run on main since 2026-12-02 03:58 UTC (run
-    46805612913 first, run 47457516374 latest, about 30 in all) fails at
-    "Deploy the shard Worker" with "Authentication error [code: 10000]" and
-    "Invalid access token [code: 9109]", so marisstella.app still serves
-    commit aa3707872 (`platform/ci/check_site_fresh.py`: built 70.5 h ago on
-    2026-12-05). Create a token with the scopes the old one had (Workers
-    Scripts edit, Workers R2 Storage edit, plus the zone scopes the deploy
-    uses), store it as the `CLOUDFLARE_API_TOKEN` secret (the workflow reads
-    that name first), then re-run the latest scheduled run.
-  unlocks:
-    - >-
-      Every merge since 2026-12-02 goes live (front-door pages, posts, fixes),
-      and the PayApps and Job Shop deploys that read the same token work again.
-  blocked_by: []
-  note: >-
-    Added 2026-12-05 by a process run whose main_health.py found
-    check_site_fresh red. Remove once a main deploy succeeds.
-
 - id: einvoice-provider-identification
   asks: []
   prs: [19918]
