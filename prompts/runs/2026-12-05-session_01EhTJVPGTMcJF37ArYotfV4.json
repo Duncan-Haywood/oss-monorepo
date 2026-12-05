@@ -1,0 +1,128 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01EhTJVPGTMcJF37ArYotfV4",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T07:55:39Z",
+  "ended": "2026-12-05T08:03:59Z",
+  "wall_minutes": 8.5,
+  "tokens_in": 7790550,
+  "tokens_out": 71444,
+  "cost_usd": 4.7187,
+  "tool_calls": 93,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21639",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/quality_audit.py",
+      "issue": "sample listed 20 open quality round PRs still unmerged (oldest round 34, 2026-11-10); rounds are being claimed faster than they land, so the skip list keeps growing."
+    },
+    {
+      "file": "platform/security/risk_review.py",
+      "issue": "flags 'Personal data, tracking or forms changed' on the word 'address' in a Terraform engine, where it means a resource address; false positive."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-12-05-quality-audit-round-145.md"
+  ],
+  "goal": null,
+  "notes": "Security queue: 0 workable (exit 3). Ideas inbox empty. Routed quality/0, mode sample. Seed 2026-12-05-e-eeab, round 145. Subjects: ventures/braiding-studio-profit-calculator (bar: no, verification 2; 3 of 5 mutants survived), ventures/terraform-plan-cost-estimate (bar: no, correctness 2 and claims 2; PostgreSQL RDS priced at MySQL rates, checked against the AWS Price List bulk CSV). Share meeting the bar this round: 0 of 2; cumulative 43 of 470 (Wilson 7% to 12%). Spot-checks rerun by me: braiding plan() outputs and hand formula; RDS rates grepped from the AWS bulk CSV. Fixes in PR #21639: braiding defects 0,3,6,7,8; terraform defects 0-6; all 5 surviving mutants re-run and now caught. Fix PRs: https://github.com/Duncan-Haywood/oss-monorepo/pull/21639",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "f8d805ff-b25b-5136-9955-43e7a443a398",
+    "transcripts": 3,
+    "first": "2026-12-05T07:55:39Z",
+    "last": "2026-12-05T08:04:08Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 92,
+        "input": 181,
+        "output": 71444,
+        "thinking": 19275,
+        "cache_read": 7485528,
+        "cache_write_5m": 215575,
+        "cache_write_1h": 89266,
+        "api_equivalent_usd": 4.7187,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 92,
+      "input": 181,
+      "output": 71444,
+      "thinking": 19275,
+      "cache_read": 7485528,
+      "cache_write_5m": 215575,
+      "cache_write_1h": 89266,
+      "api_equivalent_usd": 4.7187,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.961,
+    "tool_calls": 93,
+    "tools": {
+      "Bash": 86,
+      "Agent": 2,
+      "Read": 2,
+      "SubagentHandback": 2,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.5,
+      "active_minutes": 4.64,
+      "model_minutes": 3.61,
+      "tool_minutes": 1.02,
+      "waiting_on_human_minutes": 3.86,
+      "human_prompts": 4,
+      "stalls": 0,
+      "subagent_minutes": 7.62
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "two independent tool audits with price-list recompute plus fixes and tests, ~3h each for a senior reviewer",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 127.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
