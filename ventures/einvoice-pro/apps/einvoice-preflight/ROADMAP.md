@@ -76,6 +76,18 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   sitemap, llms.txt/llms-answers.txt; the customer rules post gained a section. Not done: the built-in rules miss a
   ZUGFeRD file with no VAT ID and no tax number (only the official BR-CO-26/BR-S-02 catch it); the statute and BMF
   FAQ were not re-read on 2026-12-01 (both refused the session), so the page cites the 2026-11-28 reading.
+- Bankverbindung in der E-Rechnung (2026-12-05, e-rechnung-bankverbindung): a German front-door page in the free
+  edition, `e-rechnung-bankverbindung.html`, for the payment instructions (BG-16: BT-81 means code, BT-84 IBAN,
+  BT-86 BIC). `bankverbindung-bench.mjs` places 17 variants byte for byte into the creator's example, in UBL and
+  CII: three correct forms and spaced IBAN groups pass; the official rules refuse no payment means (BR-DE-1), 30/58
+  without an IBAN (BR-DE-23-a, plus BR-61 in UBL, CII-SR-470 in CII) and a means written as a word (BR-CL-16). A
+  wrong IBAN check digit, a placeholder IBAN, a short IBAN and a bare account number only get the official warning
+  BR-DE-19 and pass; the built-in INV-024/025 refuse them. Fix found by the bench: the CII reader (both editions'
+  `cii.mjs`) never read BICID, so a 9-character BIC passed CII silently while UBL got INV-026; it now reads it as
+  `ubl.mjs` does (test in both `cii.test.mjs`). The page's test binds every row. Sitemap, llms.txt and
+  llms-answers.txt updated. Not done: a lower-case IBAN gets BR-DE-19 from the official rules and nothing built-in;
+  means code 1 ("not defined") with an IBAN passes everything; direct debit (59) is PR #21268's page; the Python
+  reader has no BIC either; linked from the Skonto page.
 - Rabatt in der E-Rechnung (2026-12-01, e-rechnung-rabatt): a German front-door page in the free edition,
   `e-rechnung-rabatt.html`, for a discount or charge on the whole invoice (BG-20/BG-21). `rabatt-bench.mjs` takes the
   creator's example with a 20.00 EUR allowance at 19 % and changes one thing at a time, in UBL and CII (14 variants):
