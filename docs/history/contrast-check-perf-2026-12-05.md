@@ -1,4 +1,4 @@
-# Nightly contrast check: 4 tabs at a time, six shards (2026-12-05)
+# Nightly contrast check: 4 tabs at a time, eight shards (2026-12-05)
 
 The `contrast` job in `browser-checks-ci.yml` (the WCAG A/AA check, `platform/pages/contrast.mjs`)
 took longer than any other job in the agent-changeable runner pool, and it reported nothing.
@@ -40,8 +40,8 @@ took longer than any other job in the agent-changeable runner pool, and it repor
   Default tabs: `min(4, cores)`. 4 and 8 measured the same, and 4 holds less renderer memory.
 - `SHARD=i/k` measures every k-th page starting at the i-th. It is printed, it is not a sample,
   and a bad value exits 2.
-- `browser-checks-ci.yml`'s plan step expands `contrast` into six matrix entries,
-  `contrast 1/6` to `contrast 6/6`. The job step splits `matrix.check` into `CHECKS` and
+- `browser-checks-ci.yml`'s plan step expands `contrast` into eight matrix entries,
+  `contrast 1/8` to `contrast 8/8`. The job step splits `matrix.check` into `CHECKS` and
   `SHARD`. The value goes through `env:` and is never interpolated into `run:`. Every other check
   is unchanged. The checks lists the harness test compares (`test_every_enumeration_of_the_checks_agrees`)
   are untouched.
@@ -72,13 +72,14 @@ took longer than any other job in the agent-changeable runner pool, and it repor
 | | before | after |
 |---|---:|---:|
 | page-runs per second, 4-core box (`SAMPLE_EVERY=60`, 1,000 runs) | 3.7 (one tab) | 8.0 (4 tabs) |
-| whole site, one job | ~4.5 h, timed out at 45 min | ~2.1 h, split six ways |
-| one shard, full size (`SHARD=1/6`, 2,494 pages, 9,976 runs, 8 tabs) | n/a | SHARD_WALL |
-| nightly contrast job-minutes | 49 (no verdict) | ~6 x (SHARD_JOB) |
+| whole site, one job | ~4.5 h, timed out at 45 min | ~2.9 h at 4 tabs (6 x 29 min, measured on full-size shards), split eight ways |
+| a sixth, full size (`SHARD=1/6`, 2,494 pages, 9,976 runs, 4 tabs, final code) | n/a | 29.0 min, 926 findings, 0 `load-failed`, 8 retries |
+| an eighth (the nightly's shard), estimated from the sixth | n/a | ~22 min + ~5 min build and install |
+| nightly contrast job-minutes | 49 (no verdict) | ~8 x 27 = ~216 (a verdict on every page) |
 
-The nightly spends more runner minutes on `contrast` than it did, roughly SHARD_TOTAL against
-49. The 49 bought nothing: no finding has come out of the nightly contrast job since the site
-grew past what one tab can read in 45 minutes. The six jobs run in parallel at 04:20 UTC, when
+The nightly spends more runner minutes on `contrast` than it did, roughly 216 against
+49. Eight shards rather than six because a sixth (29 min) left only 16 minutes of the 45-minute timeout for runner variance and site growth. The 49 bought nothing: no finding has come out of the nightly contrast job since the site
+grew past what one tab can read in 45 minutes. The eight jobs run in parallel at 04:20 UTC, when
 the pool is quiet (`q50` 2-3 s in the reading above).
 
 ## Not changed (ranked, for the next run)
@@ -90,7 +91,7 @@ the pool is quiet (`q50` 2-3 s in the reading above).
    pages' CSP). `page.addInitScript` once per tab would run it before page scripts on every
    navigation, which changes what the page sees. That needs its own check that findings are
    unchanged.
-3. **Six full site builds** (about 2.5 min each), one per shard. Same trade as the other
+3. **Eight full site builds** (about 2.5 min each), one per shard. Same trade as the other
    checks ("the price of not sharing state", the workflow's job comment). An upload/download
    of the built site would share it, at the cost of an artifact step.
 4. The other red nightly checks are defects, not speed: `sweep` exits 2 with "No tools found on

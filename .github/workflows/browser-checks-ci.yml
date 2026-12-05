@@ -139,21 +139,22 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
-      # `contrast` runs as six matrix jobs, "contrast 1/6" to "contrast 6/6",
-      # each measuring every sixth page (`SHARD` in contrast.mjs), so the six
-      # together read every page once. Whole, it is about 60,000 axe passes
-      # (15,000 pages x 2 widths x 2 colour schemes): at 4 tabs on a 4-core box
-      # that measured ~125 minutes on 2026-12-05, and every nightly from at
-      # least 2026-12-02 hit the harness's 45-minute timeout having reported
-      # nothing. A sixth is ~21 minutes. Raise the count here, not the timeout,
-      # when the site outgrows it (docs/history/contrast-check-perf-2026-12-05.md).
+      # `contrast` runs as eight matrix jobs, "contrast 1/8" to "contrast 8/8",
+      # each measuring every eighth page (`SHARD` in contrast.mjs), so the
+      # eight together read every page once. Whole, it is about 60,000 axe
+      # passes (15,000 pages x 2 widths x 2 colour schemes), and every nightly
+      # from at least 2026-12-02 hit the harness's 45-minute timeout having
+      # reported nothing. A sixth measured 29 minutes at 4 tabs on a 4-core box
+      # on 2026-12-05, so an eighth is about 22, leaving room for the site to
+      # grow. Raise the count here, not the timeout, when it outgrows that
+      # (docs/history/contrast-check-perf-2026-12-05.md).
       - id: split
         env:
           CHECKS: ${{ inputs.checks || 'sideways,presets,roundtrip,highlight,contrast,optout,framerate,sweep,journey' }}
         run: |
           python3 - >> "$GITHUB_OUTPUT" <<'PY'
           import json, os
-          shards = {"contrast": 6}
+          shards = {"contrast": 8}
           out = []
           for c in (c.strip() for c in os.environ["CHECKS"].split(",")):
               if not c:
@@ -293,7 +294,7 @@ jobs:
           # scratch directory is not one of the places it would guess.
           PLAYWRIGHT: ${{ runner.temp }}/browser-checks/node_modules/playwright/index.js
           AXE: ${{ runner.temp }}/browser-checks/node_modules/axe-core/axe.min.js
-          # "contrast 2/6" -> CHECKS=contrast, SHARD=2/6 (split in the step).
+          # "contrast 2/8" -> CHECKS=contrast, SHARD=2/8 (split in the step).
           MATRIX_CHECK: ${{ matrix.check }}
           # Empty on the nightly, which is the whole point: the scheduled run
           # is the whole-site sweep and must never be scoped by accident. The
