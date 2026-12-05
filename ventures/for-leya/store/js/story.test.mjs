@@ -25,29 +25,28 @@ test('summarize: totals, counts, newest first, invalid skipped', () => {
     { date: '2027-01-02', kind: 'sale', amount: 300.5, label: 'Dress' },
     { date: '2027-01-05', kind: 'sale', amount: 200, label: 'Ring' },
     { date: '2027-01-10', kind: 'design', amount: 120, label: 'New coat spec' },
-    { date: '2027-01-20', kind: 'wardrobe', amount: 250, label: 'Silk dress for Leya' },
+    { date: '2027-01-20', kind: 'design', amount: 250, label: 'Butterfly tiara model' },
+    { date: '2027-01-22', kind: 'wardrobe', amount: 9, label: 'retired kind' },
     { date: 'bad', kind: 'sale', amount: 999, label: 'x' },
     { date: '2027-01-21', kind: 'gift', amount: 1, label: 'x' },
   ] });
   assert.equal(s.sales, 2);
   assert.equal(s.marginIn, 500.5);
-  assert.equal(s.designsFunded, 1);
-  assert.equal(s.wardrobePieces, 1);
+  assert.equal(s.designsFunded, 2);
   assert.equal(s.held, 130.5);
   assert.equal(s.recent[0].date, '2027-01-20');
   const html = S.entriesHTML(s);
-  assert.match(html, /Silk dress for Leya/);
+  assert.match(html, /Butterfly tiara model/);
+  assert.doesNotMatch(html, /retired kind/);
   assert.match(html, /\$130\.50 is held/);
   assert.match(S.totalsHTML(s), /Margin from 2 sales/);
 });
 
-test('validation catches bad entries and splits', () => {
+test('validation catches bad entries', () => {
   assert.ok(R.entryProblems({ date: '2027-01-01', kind: 'sale', amount: -1, label: 'a' }).length);
+  assert.ok(R.entryProblems({ date: '2027-01-01', kind: 'wardrobe', amount: 1, label: 'a' }).length);
   assert.ok(R.ledgerProblems({ entries: 'x' }).length);
-  assert.ok(R.ledgerProblems({ entries: [], split: { design: 0.5, wardrobe: 0.6 } }).length);
-  assert.deepEqual(R.ledgerProblems({ entries: [], split: { design: 0.6, wardrobe: 0.4 } }), []);
-  assert.equal(R.splitSentence(null), null);
-  assert.match(R.splitSentence({ design: 0.6, wardrobe: 0.4 }), /60% .* 40%/);
+  assert.deepEqual(R.ledgerProblems({ entries: [] }), []);
 });
 
 test('labels are escaped', () => {

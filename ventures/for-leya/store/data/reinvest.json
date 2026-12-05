@@ -1,7 +1,6 @@
 {
-  "_about": "The Für Leya reinvestment ledger, shown on story.html. One entry per sale (kind 'sale', amount = our margin on it, after making cost and fees) and one per amount spent on a new design ('design') or on a piece for Leya's dream wardrobe ('wardrobe'). Real entries only: never add examples. Amounts in currency below. Labels are public: no client names, no addresses. Validated by lib/reinvest.mjs (node --test js/story.test.mjs).",
+  "_about": "The Für Leya reinvestment ledger, shown on story.html. One entry per sale (kind 'sale', amount = our margin on it, after making cost and fees) and one per amount spent on a new design (kind 'design'). Real entries only: never add examples. Amounts in currency below. Labels are public: no client names, no addresses. Validated by lib/reinvest.mjs (node --test js/story.test.mjs).",
   "currency": "USD",
-  "split": null,
-  "updated": "2026-12-02",
+  "updated": "2026-12-05",
   "entries": []
 }

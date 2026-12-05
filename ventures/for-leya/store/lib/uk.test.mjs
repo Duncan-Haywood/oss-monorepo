@@ -46,6 +46,6 @@ test('cancellation: 14 days unless personalised', () => {
 });
 
 test('engraving is cleaned and capped', () => {
-  assert.equal(U.cleanEngraving('<b>Leya</b> ♥ 2026!'), 'bLeyab ♥ 2026');
+  assert.equal(U.cleanEngraving('<b>Rose</b> ♥ 2026!'), 'bRoseb ♥ 2026');
   assert.equal(U.cleanEngraving('x'.repeat(40)).length, U.ENGRAVING_MAX);
 });
