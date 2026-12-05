@@ -9,6 +9,13 @@ its own; the owner can move or remove the date. The goals and guardrails in
 [`prompts/goals.md`](../goals.md) bind every version of this prompt, as they
 bind the other tracks ("Direction: impressive sites, SEO and AEO" there).
 
+**North star** (owner, 2026-11-24: $10k MRR; `goals.md`, "North star"):
+where this track leaves the target open, prefer one that brings a paying
+subscriber closer: a for-profit product's code, pages or funnel, or a free
+page that leads to one. `python3 portfolio/monetization/transition.py` lists
+the for-profit products (its numbered rows; `transition.json` has each paid
+page).
+
 "Merge when done" below means: open a pull request for your work and merge it
 yourself, every session. This is the explicit request to create that PR.
 Steps: [`.github/prompts/land-your-work.md`](../../.github/prompts/land-your-work.md).
@@ -40,19 +47,32 @@ Steps: [`.github/prompts/land-your-work.md`](../../.github/prompts/land-your-wor
 
 ## Pick one piece of work
 
-Look before you choose. Build the site locally
-(`node platform/pages/build.mjs`, which writes a dist folder beside it and
-takes about 3 to 20 minutes in a cloud session (runs 2026-10-28 to 11-06 reported 3 to 20): start it as
-`node platform/pages/build.mjs > build.log 2>&1; echo DONE >> build.log` in `run_in_background`
-(the build prints no DONE marker itself), re-run `platform/ci/wait_for.py build.log` until it
-returns, and look at the repo while it runs; then
-`node platform/pages/check.mjs`; see `platform/pages/README.md`)
-and screenshot it with the pre-installed Playwright (from an ESM script in the
-repo `import pw from '/opt/node-tools/node_modules/playwright/index.js'`;
-a bare `playwright` import fails there) at phone and desktop widths: the hub, one flagship from `portfolio/flagships.yaml`, a research
-page, the Stories page and a blog post. Pick the weakest surface a visitor is
-most likely to see, not the easiest fix. Search open PRs
-(`search_pull_requests`, `polish in:title`, plus the page's slug) first.
+Measure before you choose, at the cost the choice needs. Pick the weakest
+surface a visitor is most likely to see (a paid bet's pages first), not the
+easiest fix, and search open PRs (`search_pull_requests`, `polish in:title`,
+plus the page's slug) first.
+
+- **The last polish note names a next item** (`python3 prompts/polish_next.py`
+  refreshes origin/main, prints the newest note, its "Still weakest" list and
+  the items later notes, open PRs and claim branches took, and ends with the first untaken one;
+  `--claim` also takes it with a create-only claim branch, since three runs drew one
+  note's items within an hour on 2026-11-29; an item carried word for word into a later note is the same item, so a mark or claim on either number covers both): usually the quickest good start. Measure just that
+  surface: the check script that covers it, or a Playwright shot of one page
+  served straight from its folder (`python3 -m http.server` in `ventures/<slug>`).
+  26 of 49 polish runs from 2026-11-20 to 26 skipped the full survey this way,
+  and all 26 ended `success` (`prompts/runs/*.json`, deviations).
+- **No note, or the list is stale or claimed**: survey. Build the site
+  (`node platform/pages/build.mjs > build.log 2>&1; echo DONE >> build.log` in
+  `run_in_background`, 3 to 20 min; the build prints no DONE itself, so wait
+  with `platform/ci/wait_for.py build.log`), run `node platform/pages/check.mjs`
+  (`platform/pages/README.md`), and screenshot at phone and desktop widths the
+  hub, one flagship from `portfolio/flagships.yaml`, a research page, the
+  Stories page and a blog post.
+
+Playwright comes from an ESM script in the repo,
+`import pw from '/opt/node-tools/node_modules/playwright/index.js'` (a bare
+`playwright` import fails). The live site is out of reach: the cloud proxy
+refuses marisstella.app, so screenshot a local build or folder.
 
 Good runs, each enough on its own:
 

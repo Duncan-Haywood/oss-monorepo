@@ -1,5 +1,5 @@
 {
-  "generated": "2026-11-19",
+  "generated": "2026-11-26",
   "shots": [
     {
       "slug": "wall-framing-takeoff",
@@ -7,6 +7,34 @@
       "caption": "Draws every stud, header and cripple, then prices the lumber order",
       "hero": "wall-framing-takeoff-hero.webp",
       "heroWide": "wall-framing-takeoff-hero-1200.webp"
+    },
+    {
+      "slug": "pay-application-generator",
+      "file": "pay-application-generator.webp",
+      "caption": "Rolls a schedule of values into a G702-style pay application, retainage and all",
+      "hero": "pay-application-generator-hero.webp",
+      "heroWide": "pay-application-generator-hero-1200.webp"
+    },
+    {
+      "slug": "einvoice-preflight",
+      "file": "einvoice-preflight.webp",
+      "caption": "Checks an e-invoice against the EN 16931 rules and names the fix for each failure",
+      "hero": "einvoice-preflight-hero.webp",
+      "heroWide": "einvoice-preflight-hero-1200.webp"
+    },
+    {
+      "slug": "cnc-machining-quote-calculator",
+      "file": "cnc-machining-quote-calculator.webp",
+      "caption": "Costs a machined part from your own rates, then prices it at every lot size",
+      "hero": "cnc-machining-quote-calculator-hero.webp",
+      "heroWide": "cnc-machining-quote-calculator-hero-1200.webp"
+    },
+    {
+      "slug": "dxf-nesting",
+      "file": "dxf-nesting.webp",
+      "caption": "Nests DXF parts on sheets, holes filled, with cut length and pierces",
+      "hero": "dxf-nesting-hero.webp",
+      "heroWide": "dxf-nesting-hero-1200.webp"
     },
     {
       "slug": "container-load-planner",

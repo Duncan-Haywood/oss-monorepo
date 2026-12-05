@@ -36,8 +36,9 @@ Once the landed notes were gone the cap still bit: by the evening of
 13 sessions in two days (friction_rank.py) said recording one result meant
 deleting someone else's open item ("the cap forces silent loss of open
 items"). `--park ITEM` makes that cut a move: it takes ITEM out of `next:` and
-appends it, dated, to the venture's own `ventures/<v>/NEXT.md` under
-PARK_HEADING, so `next:` keeps the items most worth starting and nothing open
+appends it, dated, to the venture's own `ventures/<v>/NEXT.md` (or
+`portfolio/flagships/<v>/NEXT.md` for a flagship whose code is private, see
+notes_dir) under PARK_HEADING, so `next:` keeps the items most worth starting and nothing open
 is lost. `next:` should say the rest lives there (the tool adds that pointer
 once if it fits).
 
@@ -128,6 +129,20 @@ fragment. And an edit a few characters over the cap parked whatever tail
 item freed enough, however big (#17900): an implicit park that would move
 more than IMPLICIT_PARK_FREE characters or five times the overrun refuses and
 names the NEW budget; `--make-room` still parks on request.
+
+On 2026-11-22 the refusal's ready `--history` flags misfired the same way
+(two xer-schedule-check records): one offered a `; ` item whose first
+sentence was an open step, another a result whose "; next ..." step it would
+orphan. `history_candidates` now judges each sentence of an item and skips a
+result an open step follows (`item_results`, `leads_open`).
+
+`buildable:` had no such move. On 2026-11-23 eight of its nine rows sat at
+523 to 596 of 600, much of it results ("all read, spent", "settled off",
+dated landings), and run records 2026-11-21..23 kept cutting their own new
+item to fit. `--field buildable --history TEXT` now moves the named span to
+HISTORY.md (under its own heading) in the same call as the edit; the
+buildable refusal says so. No automatic move or park on this field: what is
+finished there is the run's call.
 """
 from __future__ import annotations
 
@@ -278,18 +293,36 @@ def landed_lines(found, shown: int | None = None) -> list[str]:
     return rows
 
 
-def landed_hint(value: str, over: int = 0) -> str:
-    """The landed clauses as cut candidates, or "" when there are none."""
+def landed_hint(value: str, over: int = 0, keep: tuple[str, ...] = ()) -> str:
+    """The landed clauses as cut candidates, or "" when there are none.
+
+    A clause inside the run's own NEW text (`keep`) is named as the run's own,
+    not listed with other runs' clauses. Why: a `--field buildable --replace`
+    whose NEW said "... landed 2026-11-21 (...)" was refused with only
+    "keep: (nothing; cut the clause)" under it, and the run could not tell
+    that the clause to cut was the one it had just written, or why (run
+    record 2026-11-21T21:56, PR #18147: "refused (exit 1) with no stated
+    reason")."""
     found = landed_clauses(value)
     if not found:
         return ""
-    head = (f"{len(found)} clause(s) report landed work (the README they name holds it); "
-            f"trimming them to their open part frees {_saved(found)} characters"
-            + (f", {over} needed" if over else "") + ". Cut these before anyone's open items")
-    rows = landed_lines(found, LANDED_SHOWN)
-    if len(found) > LANDED_SHOWN:
-        rows.append(f"  ... {len(found) - LANDED_SHOWN} more: flagship_field.py <venture> --landed")
-    return "\n".join([head + ":"] + rows)
+    mine = [ck for ck in found if keep and holds_new(ck[0], keep)]
+    found = [ck for ck in found if ck not in mine]
+    out = []
+    if mine:
+        out.append(f"Your NEW text reports landed work ({_saved(mine)} characters of it): "
+                   "this field lists work still to do, so put the result in the README or "
+                   "eval/ and keep only the open part of your NEW:")
+        out += landed_lines(mine)
+    if found:
+        head = (f"{len(found)} clause(s) report landed work (the README they name holds it); "
+                f"trimming them to their open part frees {_saved(found)} characters"
+                + (f", {over} needed" if over else "") + ". Cut these before anyone's open items")
+        rows = landed_lines(found, LANDED_SHOWN)
+        if len(found) > LANDED_SHOWN:
+            rows.append(f"  ... {len(found) - LANDED_SHOWN} more: flagship_field.py <venture> --landed")
+        out += [head + ":"] + rows
+    return "\n".join(out)
 
 
 def split_items(value: str) -> list[str]:
@@ -418,6 +451,11 @@ def park_candidates(value: str, over: int, keep: tuple[str, ...] = ()) -> list[t
                 or LANDED.search(body)
                 or len(body) < 12 or not _balanced(body) or SENTENCE.search(body)):
             continue
+        head = result_head(body)
+        if head and not holds_new(head, keep):
+            # Only the finished result moves (to HISTORY.md); its open tail
+            # ("next A, B, C") stays in the row (see result_head).
+            body = head
         gain = len(body) + 2
         out.append((body, gain))
         freed += gain
@@ -495,7 +533,7 @@ def set_value(text: str, venture: str, field: str, value: str,
         raise ValueError("refusing to write an empty value")
     if field == "next" and len(value) > FLAGSHIP_NEXT_MAX:
         over = len(value) - FLAGSHIP_NEXT_MAX
-        hint = landed_hint(value, over)
+        hint = landed_hint(value, over, keep)
         raise ValueError(f"`next:` would be {len(value)} of {FLAGSHIP_NEXT_MAX} characters "
                          f"({over} over): replace what you landed, don't append"
                          + new_budget(keep, over)
@@ -509,11 +547,13 @@ def set_value(text: str, venture: str, field: str, value: str,
         before = read_value(text, venture, field)
         room = (f"; the row was {len(before)}, so it had {FLAGSHIP_BUILDABLE_MAX - len(before)} to spare"
                 if before is not None and len(before) <= FLAGSHIP_BUILDABLE_MAX else "")
-        hint = landed_hint(value, over)
+        hint = landed_hint(value, over, keep)
         raise ValueError(f"`buildable:` would be {len(value)} of {FLAGSHIP_BUILDABLE_MAX} characters "
                          f"({over} over{room}): name only items a session can start now; landed work "
                          "goes in the README or eval/" + new_budget(keep, over)
-                         + (f"\n{hint}" if hint else ""))
+                         + (f"\n{hint}" if hint else "")
+                         + f"\nOr move a finished result out in the same call: --field buildable "
+                         f"--history '<text copied from the row>' (to ventures/{venture}/HISTORY.md)")
     lines = text.splitlines(keepends=True)
     a, b = _span(lines, venture, field)
     out = "".join(lines[:a] + wrap(field, value) + lines[b:])
@@ -541,6 +581,7 @@ def remove_items(value: str, items: list[str]) -> str:
     out = re.sub(r"\s+([;,.:])(?=\s|$)", r"\1", out)  # "a ; b" / "a ." -> "a; b" / "a."
     out = re.sub(r"[;,]+\.(?=\s|$)", ".", out)          # "a;. Note" -> "a. Note"
     out = re.sub(r"[;,]\s*(?=" + re.escape(PARK_POINTER) + ")", ". ", out)  # "a; More open" -> "a. More open"
+    out = re.sub(r";\s*:\s+", "; ", out)              # "a; : next b" (result_head cut) -> "a; next b"
     out = re.sub(r"([:.])\s*;\s*", r"\1 ", out)        # "next: ; b" -> "next: b"
     out = re.sub(r";\s*$", ".", out.strip())
     out = re.sub(r"^[;,.]\s*", "", out)
@@ -565,8 +606,17 @@ def park_text(existing: str | None, venture: str, items: list[str], day: str) ->
 
 
 DATE = re.compile(r"\b20\d\d-\d\d-\d\d\b")
-# Words that mark a piece as still open work, whatever its date.
-OPENISH = re.compile(r"\b(?:open|wanted|needs?|not (?:yet|done)|to do|todo)\b", re.I)
+# Words that mark a piece as still open work, whatever its date. "next" and
+# "misses" too: on 2026-11-21 three runs (PRs #17997, #18002, #18031) saw
+# dated pieces carrying their own open step ("...; next a bunched-count ramp
+# cell, real orders", "(w) watch ... next: its four links tried", inside
+# brackets so not an open marker) moved to HISTORY.md as finished work. A
+# result kept in the row costs a few characters; open work filed as history
+# is lost from the open list. "unsettled", "unresolved", "pending": PR
+# #18173 moved "IQ4 matrix vs LibRaw's dE 16, unsettled" to HISTORY.md.
+OPENISH = re.compile(r"\b(?:open|next|wanted|needs?|miss(?:es|ing)?|not (?:yet|done)|to do|todo"
+                     r"|unsettled|unresolved|pending)\b",
+                     re.I)
 # Abbreviations whose ". " does not end a sentence.
 _ABBREV = re.compile(r"(?:\b(?:e\.g|i\.e|vs|etc|cf|approx|no|v\d+)|\.\.)$", re.I)
 
@@ -632,7 +682,16 @@ def history_pieces(value: str, keep: tuple[str, ...] = ()) -> list[tuple[int, in
         piece = v[start:end].strip()
         if not piece or start < first_sentence or start >= last_mark:
             continue
+        # The piece right after "next: " is the open list itself. Why:
+        # on 2026-11-22 (PR #18186) ids-model-check's "next: a page route for
+        # bSDD ...; a BIM manager's real table ...; ... (dropdown lists in it
+        # 2026-11-19, ...)" carried a date in a bracket, so it moved to
+        # HISTORY.md whole and left "next:" dangling in the row. A single
+        # bracketed aside there ("Next, most valuable first: (audit 2026-11-16:
+        # 26 of 27)") is a note on the list, not an item, and may still move.
         if any(ms <= start < me for ms, me in marks):
+            continue
+        if any(start == me for _, me in marks) and not _aside(piece):
             continue
         if not DATE.search(piece) or OPENISH.search(piece):
             continue
@@ -643,6 +702,18 @@ def history_pieces(value: str, keep: tuple[str, ...] = ()) -> list[tuple[int, in
             continue
         out.append((start, start + len(piece)))
     return out
+
+
+def _aside(piece: str) -> bool:
+    """True when `piece` is one bracketed span, "(...)", and nothing else."""
+    if not (piece.startswith("(") and piece.endswith(")")):
+        return False
+    depth = 0
+    for i, ch in enumerate(piece):
+        depth += (ch == "(") - (ch == ")")
+        if depth == 0 and i < len(piece) - 1:
+            return False
+    return depth == 0
 
 
 def remove_span(value: str, start: int, end: int) -> str:
@@ -658,15 +729,46 @@ def remove_span(value: str, start: int, end: int) -> str:
     return " ".join((before + v[end + after.end():]).split())
 
 
-def remove_text(value: str, piece: str) -> str:
+# An open step inside a piece named for --history: after a separator
+# ("...md); next a commercial tool's run", "X passed. Open: Y") or an open
+# marker anywhere. Why: on 2026-11-23 (PR #18387's record) a run moved
+# xer-schedule-check's "Risk run levelled in every run 2026-11-22 (...); next a
+# commercial tool's levelled risk run to compare" whole to HISTORY.md, and the
+# open step had to be re-parked in NEXT.md by hand (HISTORY.md line 51, NEXT.md
+# line 7). The automatic movers already skip such pieces; a named one did not.
+HISTORY_OPEN_STEP = re.compile(r"(?:[;,.:)]\s+|\s+-+\s+)(?:then\s+)?(?:next|open|needs?|wanted|todo|to do"
+                       r"|not yet)\b(?!-)", re.I)  # not "open-source"
+
+
+def open_tail(piece: str) -> int:
+    """Index where `piece` turns to open work (HISTORY_OPEN_STEP, or an OPEN_MARK past
+    its start), or -1."""
+    p = " ".join(piece.split())
+    hits = [m.start() for m in HISTORY_OPEN_STEP.finditer(p)]
+    hits += [m.start() for m in OPEN_MARK.finditer(p) if m.start() > 0]
+    return min(hits) if hits else -1
+
+
+def remove_text(value: str, piece: str, field: str = "next") -> str:
     """`value` without `piece` (matched on whitespace-normalised text) and one
-    separator beside it, for --history. Raises ValueError when it is absent."""
+    separator beside it, for --history. Raises ValueError when it is absent,
+    or when it carries its own open step (`open_tail`): only the finished part
+    may go to HISTORY.md."""
     v = " ".join(value.split())
     want = " ".join(piece.split()).strip(" ;").rstrip(".")
+    cut = open_tail(want)
+    if cut > 0:
+        head = want[:cut].rstrip(" ;,.:-")
+        raise ValueError(
+            f"--history: {want[cut:].lstrip(' ;,.:-')[:80]!r} is open work, and HISTORY.md is for "
+            "finished results. Keep that step in the row with a subject (e.g. --replace "
+            f"{shlex.quote(want)} '<short label>: <the open step>') or park it (--park), and "
+            f"move only the result: --history {shlex.quote(head)}")
     i = v.find(want) if want else -1
     if i < 0:
-        raise ValueError(f"--history: not found in `next:`: {piece!r} (copy it from "
-                         "`flagship_field.py <venture>`, the unfolded value)")
+        raise ValueError(f"--history: not found in `{field}:`: {piece!r} (copy it from "
+                         f"`flagship_field.py <venture>{'' if field == 'next' else ' --field ' + field}`"
+                         ", the unfolded value)")
     j = i + len(want)
     if v[max(0, i - 2):i] == ". " and v[j:j + 2] == "; ":
         # "a. PIECE; b" -> "a. b": keep the sentence break, drop the item's
@@ -693,6 +795,7 @@ def archive_history(value: str, goal: int, keep: tuple[str, ...] = ()) -> tuple[
 
 
 HISTORY_HEADING = "## Moved from flagships.yaml `next:`"
+BUILDABLE_HISTORY_HEADING = "## Moved from flagships.yaml `buildable:`"
 
 # An item a park would move that reads as a finished result, not open work:
 # it states an outcome (a verb below, a count "8 of 9", a share "54%") and
@@ -710,7 +813,7 @@ RESULTISH = re.compile(
 STILL_OPEN = re.compile(
     r"\b(?:open|next|wanted|wants?|needs?|needed|try|test it|re-?run|retest|re-test"
     r"|to do|todo|not (?:yet|done)|should|could|would|whether|unknown|unclear|tbd|when"
-    r"|left|remaining|miss(?:es|ing)?|a real|tail|refresh)\b|\?", re.I)
+    r"|left|remaining|miss(?:es|ing)?|a real|tail|refresh|to say|say if)\b|\?", re.I)
 
 
 # A landed entry's usual shape: a label, the day it landed, then its evidence in
@@ -721,6 +824,12 @@ STILL_OPEN = re.compile(
 # ("... (eval/pair-exact.txt): a ... search on it") or an imperative sentence
 # keeps an item open, as does any STILL_OPEN cue.
 DATED_EVIDENCE = re.compile(r"\b20\d\d-\d\d-\d\d \(((?:[^()]|\([^()]*\))*)\)\.?$")
+# A matched count ("17/17 notes back", "502/502") is evidence too. Why: on
+# 2026-11-22 a park filed xer-schedule-check's "unassigned resources
+# 2026-11-21 (--all-resources, 17/17 notes back)" and "resource tree as Group
+# 2026-11-22 (502/502)" in NEXT.md as open work (PR #18170's record).
+# A count over a total counts only when it can be one (N <= M), so "24/7" does not.
+COUNT = re.compile(r"\b(\d[\d,]*)/(\d[\d,]*)\b")
 EVIDENCE = re.compile(r"\beval/|\b[\w*.-]+\.(?:mjs|js|ts|py|txt|md|json|csv|html|c|rs|go|ipynb)\b")
 
 
@@ -732,7 +841,7 @@ EVIDENCE = re.compile(r"\beval/|\b[\w*.-]+\.(?:mjs|js|ts|py|txt|md|json|csv|html
 # DATED_EVIDENCE shape makes one a result. Why: on 2026-11-20 an implicit park
 # filed ifc-quantity-takeoff's open item (4) in HISTORY.md as a result (PR
 # #17963's record); 7 of the 13 numbered items on main then read as results.
-NUMBERED = re.compile(r"^\(\d+[a-z]?\)\s")
+NUMBERED = re.compile(r"^\((?:\d+[a-z]?|[a-z]{1,3})\)\s")  # "(4)", "(4b)", "(fv)"
 SHIPPED_WORD = re.compile(r"\b(?:ships|shipped|landed)\b", re.I)
 
 
@@ -746,19 +855,91 @@ def is_result(item: str) -> bool:
     if (SHIPPED_WORD if NUMBERED.match(body) else RESULTISH).search(body):
         return True
     m = DATED_EVIDENCE.search(body)
-    return bool(m and EVIDENCE.search(m.group(1)))
+    return bool(m and (EVIDENCE.search(m.group(1)) or _count(m.group(1))))
 
 
-def history_text(existing: str | None, venture: str, pieces: list[str], day: str) -> str:
-    """HISTORY.md with the pieces appended under HISTORY_HEADING."""
+# A dated result whose item goes on with the row's open list: "on-device
+# closed-eye flag 2026-11-24 (1 closed face flagged, eval/cull-closed-eyes-*;
+# next a real blink set): next Nikon AF grids, a real card ..., a Lightroom
+# read". Why: on 2026-11-24 (PR #18514's record) an implicit park filed that
+# whole item in NEXT.md as one open item, so a result went to the open list
+# and the row lost its three headline next steps, which the run put back by
+# hand. is_result rejects the item (it says "next"), and the head alone too
+# (its bracket says "next"), so the head is judged on its dated evidence.
+README_CITE = re.compile(r'README "([^"]+)"')
+_BRACKETS = re.compile(r"\([^()]*(?:\([^()]*\)[^()]*)*\)")
+OPEN_TAIL = re.compile(r":\s+(?=(?:next|then|open)\b)", re.I)
+
+
+def result_head(item: str) -> str:
+    """The dated result that opens `item` when the rest of it is an open
+    tail (": next ..."), else "". The head must end in DATED_EVIDENCE that
+    cites a file or a matched count, and say nothing open outside brackets."""
+    depth = 0
+    for i, ch in enumerate(item):
+        if ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth = max(depth - 1, 0)
+        elif ch == ":" and depth == 0 and OPEN_TAIL.match(item, i):
+            head = item[:i].strip()
+            m = DATED_EVIDENCE.search(head)
+            if (m and (EVIDENCE.search(m.group(1)) or _count(m.group(1)))
+                    and not STILL_OPEN.search(_BRACKETS.sub("", head))):
+                return head
+            return ""
+    return ""
+
+
+# An item that cites a README section ("Mixpanel (README "Mixpanel as a
+# source")") and says nothing open outside its brackets names documented work.
+# Why: on 2026-11-24 (PR #18513's record) a park filed changepoint-detector's
+# "Plausible, PostHog, Umami (README "Umami as a source"; ...), Mixpanel
+# (README "Mixpanel as a source"), Matomo (...)", five shipped sources, in
+# NEXT.md as open work. The section must exist as a heading in the venture's
+# README, so a pointer to a section still to write does not count. On main
+# that day the rule matched 3 other items, all finished (shift-roster-builder).
+
+
+def reads_result(item: str, readme: str = "") -> bool:
+    """is_result, or a piece whose evidence says it is done though its words
+    do not: a dated result with a file or count (result_head's test, for a
+    bracket that mentions a next step), or, given the venture's README text,
+    an item citing a README heading that exists. Never a numbered entry of the
+    open list, and never with an open cue outside brackets."""
+    if is_result(item):
+        return True
+    body = " ".join(item.split()).strip(" ;")
+    if NUMBERED.match(body) or STILL_OPEN.search(_BRACKETS.sub("", body)):
+        return False
+    m = DATED_EVIDENCE.search(body)
+    if m and (EVIDENCE.search(m.group(1)) or _count(m.group(1))):
+        return True
+    heads = [h.lower() for h in re.findall(r"^#+\s+(.*)$", readme, re.M)]
+    cites = [c.lower() for c in README_CITE.findall(body)]
+    return bool(cites) and any(c in h for c in cites for h in heads)
+
+
+def _count(text: str) -> bool:
+    """True when `text` holds a matched count such as 17/17 or 3,227/3,233."""
+    for a, b in COUNT.findall(text):
+        a, b = int(a.replace(",", "")), int(b.replace(",", ""))
+        if 0 < b and a <= b:
+            return True
+    return False
+
+
+def history_text(existing: str | None, venture: str, pieces: list[str], day: str,
+                 heading: str = HISTORY_HEADING) -> str:
+    """HISTORY.md with the pieces appended under `heading` (HISTORY_HEADING)."""
     body = existing if existing is not None else (
         f"# {venture}: what has landed\n\n"
-        "Results moved out of `portfolio/flagships.yaml`'s `next:` by "
-        "`portfolio/router/flagship_field.py` to keep that row under its "
-        f"{FLAGSHIP_NEXT_MAX}-character cap. The README and eval/ files each "
+        "Results moved out of `portfolio/flagships.yaml`'s `next:` and `buildable:` "
+        "by `portfolio/router/flagship_field.py` to keep that row under its "
+        f"caps ({FLAGSHIP_NEXT_MAX} and {FLAGSHIP_BUILDABLE_MAX} characters). The README and eval/ files each "
         "entry names hold the detail.\n")
-    if HISTORY_HEADING not in body:
-        body = body.rstrip("\n") + f"\n\n{HISTORY_HEADING}\n\n"
+    if heading not in body:
+        body = body.rstrip("\n") + f"\n\n{heading}\n\n"
     else:
         body = body.rstrip("\n") + "\n"
     return body + "".join(f"- (moved {day}) {p}\n" for p in pieces)
@@ -796,6 +977,67 @@ def make_room(value: str, keep: tuple[str, ...] = (),
                      + history_hint(value, len(value) - FLAGSHIP_NEXT_MAX, keep))
 
 
+# Why sentences and leads_open (2026-11-22, two xer-schedule-check records,
+# 16:33 and 17:04): a `; ` item can hold an open sentence and a dated result
+# ("next: a P6 import of the result. Contractor's monthly narrative
+# 2026-11-22 (...)"), and the hint offered the whole item, so the open step
+# would have gone to HISTORY.md; and a result whose open step follows it
+# ("X shipped 2026-11-20 (...); next a real series") was offered alone, so
+# moving it left "next a real series" with no subject. On main that day 9 of
+# 17 candidates had one of the two shapes. A candidate that opens with a
+# list label ("(15) Drag ...") is not offered either: moving it drops the
+# label its area's open steps hang from.
+FOLLOWS_OPEN = re.compile(r"[;,.:]?\s*(?:then\s+)?(?:next|open|needs?|wanted|but)\b", re.I)
+
+
+def sentences(item: str) -> list[str]:
+    """`item` cut at ". " outside brackets (not after an abbreviation)."""
+    out, depth, start = [], 0, 0
+    for i, ch in enumerate(item):
+        if ch in "([":
+            depth += 1
+        elif ch in ")]":
+            depth = max(0, depth - 1)
+        elif (depth == 0 and ch == "." and item[i + 1:i + 2] == " "
+              and not _ABBREV.search(item[:i])):
+            out.append(item[start:i + 1])
+            start = i + 2
+    out.append(item[start:])
+    return [p for p in (x.strip() for x in out) if p]
+
+
+def _bare(c: str, first: str = "") -> str:
+    marks = list(OPEN_MARK.finditer(c))
+    if marks:  # "Next: A passed" -> "A passed": the marker stays in the row
+        c = c[marks[-1].end():]
+    if first and c.startswith(first + ". "):
+        c = c[len(first) + 2:]
+    return c.strip(" ;").rstrip(".")
+
+
+def item_results(item: str, first: str = "") -> list[str]:
+    """The sentences of one `; ` item that read as results: its first as
+    before, any later one only when dated (an undated sentence cut from its
+    item, "Regen (cad/README.md): scope the bus on a 20% slow-down", is as
+    often open work as a result)."""
+    item = item.strip()
+    if first and item.startswith(first + ". "):
+        item = item[len(first) + 2:]
+    out = []
+    for i, part in enumerate(sentences(item)):
+        c = _bare(part)
+        if (i == 0 or DATE.search(c)) and is_result(c):
+            out.append(c)
+    return out
+
+
+def leads_open(v: str, c: str) -> bool:
+    """True when the text right after `c` in `v` is an open step about it
+    ("; next ...", ". Open: ..."), which moving `c` would orphan."""
+    i = v.find(c)
+    return i >= 0 and bool(FOLLOWS_OPEN.match(v, i + len(c)))
+
+
 def history_candidates(value: str, keep: tuple[str, ...] = ()) -> list[str]:
     """Items of `value` that read as finished work, longest first: whole
     landed clauses (`landed_clauses` with nothing to keep) and `; ` items
@@ -804,21 +1046,15 @@ def history_candidates(value: str, keep: tuple[str, ...] = ()) -> list[str]:
     --history; the run decides."""
     v = " ".join(value.split())
     first = v.split(". ", 1)[0]
-
-    def bare(c: str) -> str:
-        marks = list(OPEN_MARK.finditer(c))
-        if marks:  # "Next: A passed" -> "A passed": the marker stays in the row
-            c = c[marks[-1].end():]
-        if c.startswith(first + ". "):
-            c = c[len(first) + 2:]
-        return c.strip(" ;").rstrip(".")
+    bare = lambda c: _bare(c, first)  # noqa: E731
 
     seen, out = set(), []
     pool = [bare(c) for c, k in landed_clauses(v) if k == ""] + [
-        c for c in map(bare, split_items(v)) if is_result(c)]
+        c for item in split_items(v) for c in item_results(item, first)]
     for c in pool:
         if (not c or c in seen or c in first or PARK_POINTER in c
-                or not _balanced(c) or holds_new(c, keep)):
+                or not _balanced(c) or holds_new(c, keep) or leads_open(v, c)
+                or NUMBERED.match(c)):  # "(15) Drag ..." heads an area of the open list
             continue
         seen.add(c)
         out.append(c)
@@ -901,6 +1137,68 @@ def stray_separators(text: str) -> list[str]:
     return bad
 
 
+def buildable_history(args, text: str, current: str | None, mine: tuple[str, ...]) -> int:
+    """--field buildable --history TEXT [--replace OLD NEW | --set FILE]: move
+    the named finished results to ventures/<v>/HISTORY.md, apply the edit,
+    then check the cap, so one call frees the room a new item needs."""
+    if current is None:
+        print(f"{args.venture} has no `buildable:`", file=sys.stderr)
+        return 1
+    new = current
+    if args.set is not None:
+        new = sys.stdin.read() if args.set == "-" else Path(args.set).read_text()
+    for old, rep in args.replace or []:
+        if old not in new:
+            print(not_found_hint(text, args.venture, "buildable", old, new), file=sys.stderr)
+            return 1
+        new = new.replace(old, rep, 1)
+    history: list[str] = []
+    for piece in args.history:
+        new = remove_text(new, piece, "buildable")
+        history.append(" ".join(piece.split()).strip(" ;").rstrip("."))
+    new = " ".join(new.split())
+    out = set_value(text, args.venture, "buildable", new, mine)
+    n = len(new)
+    if args.dry_run:
+        print(f"dry run: {args.venture}.buildable would be {n}{cap_note('buildable', n)}; "
+              f"{len(history)} to HISTORY.md; nothing written")
+        return 0
+    hist_dest = notes_dir(args, args.venture) / "HISTORY.md"
+    hist_out = history_text(hist_dest.read_text() if hist_dest.exists() else None,
+                            args.venture, history, datetime.date.today().isoformat(),
+                            BUILDABLE_HISTORY_HEADING)
+    args.file.write_text(out)
+    hist_dest.parent.mkdir(parents=True, exist_ok=True)
+    hist_dest.write_text(hist_out)
+    print(f"moved {len(history)} result(s) to {_shown(hist_dest)}")
+    print(f"wrote {args.venture}.buildable: {n}{cap_note('buildable', n)}")
+    return 0
+
+
+def notes_dir(args, venture: str) -> Path:
+    """The folder that holds a flagship's NEXT.md and HISTORY.md.
+
+    ventures/<v>/ when the venture has a public folder; otherwise
+    portfolio/flagships/<v>/, created on write. Why: payapps and the other
+    bets live in private-monorepo, so ventures/payapps/ does not exist, and
+    --park, --history and an over-cap --replace refused with "no venture
+    folder" (three run records on 2026-11-25), leaving hand-edited YAML as the
+    only way to fit the row. The notes stay public, like the row itself.
+    """
+    public = args.ventures_dir / venture
+    if public.is_dir():
+        return public
+    return args.notes_dir / venture
+
+
+def _shown(path: Path) -> str:
+    """A written path as a reader would type it (repo-relative when it can be)."""
+    try:
+        return str(path.relative_to(REPO_ROOT))
+    except ValueError:
+        return str(path.relative_to(path.parents[2]))
+
+
 def main(argv: list[str] | None = None) -> int:
     """Run the CLI. A write attempt (--set/--replace/--park/--make-room) that
     fails ends with one NOT WRITTEN line, so a refusal is not mistaken for a
@@ -926,10 +1224,12 @@ def _main(argv: list[str]) -> int:
     ap.add_argument("--landed", action="store_true",
                     help="list the clauses that report landed work, longest first (cut candidates)")
     ap.add_argument("--park", action="append", metavar="ITEM",
-                    help="move an open item out of `next:` into ventures/<v>/NEXT.md (repeatable; "
+                    help="move an open item out of `next:` into ventures/<v>/NEXT.md, or "
+                         "portfolio/flagships/<v>/NEXT.md for a private-code flagship (repeatable; "
                          "combines with --replace/--set, the cap is checked after parking)")
     ap.add_argument("--history", action="append", metavar="TEXT",
-                    help="move a finished result (any span of the unfolded `next:`) to "
+                    help="move a finished result (any span of the unfolded `next:`, or of `buildable:` "
+                         "with --field buildable) to "
                          "ventures/<v>/HISTORY.md (repeatable; combines with --replace/--set, "
                          "the cap is checked after the move)")
     ap.add_argument("--make-room", action="store_true",
@@ -944,6 +1244,8 @@ def _main(argv: list[str]) -> int:
                     help="say what a `next:` edit would park and how long the row would be; write nothing")
     ap.add_argument("--file", type=Path, default=FLAGSHIPS_PATH)
     ap.add_argument("--ventures-dir", type=Path, default=REPO_ROOT / "ventures", help=argparse.SUPPRESS)
+    ap.add_argument("--notes-dir", type=Path, default=REPO_ROOT / "portfolio" / "flagships",
+                    help=argparse.SUPPRESS)
     args = ap.parse_args(argv)
     text = args.file.read_text()
 
@@ -981,9 +1283,16 @@ def _main(argv: list[str]) -> int:
             print(f"-- {len(found)} landed clause(s); trimming them frees {_saved(found)} of "
                   f"{len(current)} characters", file=sys.stderr)
             return 0
+        if args.history and args.field == "buildable" and not (args.park or args.make_room):
+            # `buildable:` sat at 523-596 of its 600 on 8 of 9 rows (2026-11-23),
+            # mostly results ("all read, spent", "settled off", dated landings),
+            # and over a dozen run records 2026-11-21..23 cut their own new item to fit
+            # because --history refused this field. Same move as on `next:`.
+            return buildable_history(args, text, current, mine)
         if args.park or args.make_room or args.history:
             if args.field != "next":
-                ap.error("--park, --history and --make-room work on `next:` only")
+                ap.error("--park and --make-room work on `next:` only; --history on "
+                         "`next:` and `buildable:`")
             if current is None:
                 print(f"{args.venture} has no `next:`", file=sys.stderr)
                 return 1
@@ -1010,8 +1319,12 @@ def _main(argv: list[str]) -> int:
                     # item is parked (history_pieces' docstring), and down to
                     # the target even on an implicit edit: the move loses
                     # nothing, and stopping at the cap left the next run there.
-                    new, history = archive_history(new, FLAGSHIP_NEXT_TARGET, mine)
-                    for piece in history:
+                    # Extend, never assign: the run's own --history pieces are
+                    # already out of `new`, and replacing the list dropped them
+                    # from both files (PRs #18094, #18366, #18422's records).
+                    new, archived = archive_history(new, FLAGSHIP_NEXT_TARGET, mine)
+                    history.extend(archived)
+                    for piece in archived:
                         print(f"{'would move' if args.dry_run else 'moving'} to HISTORY.md "
                               f"({len(piece) + 2} chars): {piece}", file=sys.stderr)
                 new, auto = make_room(new, mine,
@@ -1038,8 +1351,10 @@ def _main(argv: list[str]) -> int:
                     print(f"{'would park' if args.dry_run else 'parking'} {len(auto)} item(s), "
                           f"{sum(len(i) + 2 for i in auto)} chars: `next:` was {before} of "
                           f"{FLAGSHIP_NEXT_MAX} after the edit; {how}", file=sys.stderr)
+                readme_path = notes_dir(args, args.venture) / "README.md"
+                readme = readme_path.read_text() if readme_path.exists() else ""
                 for item in auto:
-                    if is_result(item):
+                    if reads_result(item, readme):
                         # a finished result: HISTORY.md, not NEXT.md's open list (RESULTISH)
                         history.append(item)
                         print(f"{'would move' if args.dry_run else 'moving'} to HISTORY.md, "
@@ -1054,9 +1369,7 @@ def _main(argv: list[str]) -> int:
                       f"{cap_note('next', len(shown))}; {len(parks)} item(s) to NEXT.md, "
                       f"{len(history)} to HISTORY.md; nothing written")
                 return 0
-            hist_dest = args.ventures_dir / args.venture / "HISTORY.md"
-            if history and not hist_dest.parent.is_dir():
-                raise ValueError(f"no venture folder {hist_dest.parent}")
+            hist_dest = notes_dir(args, args.venture) / "HISTORY.md"
             hist_out = (history_text(hist_dest.read_text() if hist_dest.exists() else None,
                                      args.venture, history, datetime.date.today().isoformat())
                         if history else None)
@@ -1066,26 +1379,24 @@ def _main(argv: list[str]) -> int:
                 out = set_value(text, args.venture, "next", new, mine)
                 args.file.write_text(out)
                 if hist_out is not None:
+                    hist_dest.parent.mkdir(parents=True, exist_ok=True)
                     hist_dest.write_text(hist_out)
-                    print(f"moved {len(history)} result(s) to "
-                          f"{hist_dest.relative_to(hist_dest.parents[2])}")
+                    print(f"moved {len(history)} result(s) to {_shown(hist_dest)}")
                 print(f"wrote {args.venture}.next: {len(new)}{cap_note('next', len(new))}")
                 return 0
             args.park = parks
             new = with_pointer(new)
             out = set_value(text, args.venture, "next", new, mine)
-            dest = args.ventures_dir / args.venture / "NEXT.md"
-            if not dest.parent.is_dir():
-                raise ValueError(f"no venture folder {dest.parent}")
+            dest = notes_dir(args, args.venture) / "NEXT.md"
             parked = park_text(dest.read_text() if dest.exists() else None, args.venture,
                                args.park, datetime.date.today().isoformat())
             args.file.write_text(out)
+            dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_text(parked)
             if hist_out is not None:
                 hist_dest.write_text(hist_out)
-                print(f"moved {len(history)} result(s) to "
-                      f"{hist_dest.relative_to(hist_dest.parents[2])}")
-            print(f"parked {len(args.park)} item(s) in {dest.relative_to(dest.parents[2])}; "
+                print(f"moved {len(history)} result(s) to {_shown(hist_dest)}")
+            print(f"parked {len(args.park)} item(s) in {_shown(dest)}; "
                   f"wrote {args.venture}.next: {len(new)}{cap_note('next', len(new))}")
             if PARK_POINTER not in new:
                 print(f"note: no room for the pointer {PARK_POINTER!r}; park one more item "

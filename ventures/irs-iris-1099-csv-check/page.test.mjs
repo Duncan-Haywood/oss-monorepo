@@ -28,13 +28,16 @@ test("the module scripts import only local files", () => {
   assert.doesNotMatch(html, /<script[^>]+src=["']https?:/);
 });
 
-test("page and calc state every rule is from memory and unverified", () => {
+test("page and calc say which rules were read on irs.gov and which are still unverified", () => {
   const html = page("index.html");
-  assert.match(html, /from memory of public IRS IRIS template \/ Pub 5717-style guidance; unverified/);
+  assert.match(html, /TY2025 IRIS template formatting guidelines, read on irs.gov/);
+  assert.match(html, /number ranges and the upload limits are from memory and unverified/);
+  assert.doesNotMatch(html, /Every rule on this page is from memory/);
   assert.match(html, /Not checked/);
   assert.match(html, /never changes a name, an address or an amount's value/);
   assert.match(page("calc.mjs"), /UNVERIFIED/);
-  assert.match(page("VENTURE.yaml"), /from memory of public IRS IRIS template \/ Pub 5717-style guidance; unverified/);
+  assert.match(page("VENTURE.yaml"), /Checked on irs.gov 2026-12-01/);
+  assert.doesNotMatch(page("llms.txt"), /not on irs.gov/);
 });
 
 test("robots and sitemap let crawlers find the page", () => {

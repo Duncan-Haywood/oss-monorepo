@@ -34,3 +34,32 @@
 - (2026-11-19) landed, kept for reference: STEP and ifcXML from bytes 2026-11-18 (eval/step-bytes-*, eval/ifcxml-bytes-*: 670/680 MB files check)
 - (2026-11-19) landed, kept for reference: xs:pattern as XML Schema regex 2026-11-18 (eval/xsd-regex-2026-11-18.md: same verdict as elementpath on 78 of 78 corpus patterns; anchors, (?: and \/ flagged and repaired; 4 of 65 public IDS read differently per tool)
 - (2026-11-21) next: a BIM manager's read of its wording
+- (2026-11-21) next: an authoring tool's own ifcJSON. IFC5 .ifcx read 2026-11-21 (ifcx.mjs, cli --layer; eval/ifcx-twins-2026-11-21.md: 8 twins, class 12,115 of 12,116, partOf 1,646 of 1,648, 47 of 47 files)
+- (2026-11-21) next: a real tool's .ifcx
+- (2026-11-22) next: a client's real stage-to-stage IDS pair
+- (2026-11-22) an RVB/ILS author on \s
+- (2026-11-22) a Revit/ARCHICAD IFC4X3 export to confirm
+- (2026-11-22) a page route for bSDD if its API ever allows CORS; a BIM manager's real table or filled Excel2IDS workbook via --from-sheet; Excel itself typing into the download (dropdown lists in it 2026-11-19, eval/sheet-dropdowns-2026-11-19.md: 0 strict-list cells out on 476 IDS, LibreOffice agrees 476 of 476)
+- (2026-11-22) member Length: Tekla's cut members done 2026-11-22 (eval/tekla-cut-members-2026-11-22.md; left: bent parts, volume over section right 3 of 3, too few to offer; another Tekla office's export to confirm) and Revit cut members (none stored in a public model); plates exported as beams (PL..., 221 store the extrusion, 56 the plate length: no rule separates them), eval/member-lengths-2026-11-22.md
+- (2026-11-22) a public export storing Qto_ plate or covering Width
+- (2026-11-22) doors and windows (eval/door-window-quantities-2026-11-22.md): Revit rule landed 2026-11-22 (eval/revit-door-window-quantities-2026-11-22.md; next: a Revit Perimeter checked against an export that stores one, group names in other Revit languages); doors and windows with no IfcRelFillsElement (schependomlaan: 390 of 464), whose body includes casings; another tool's export that stores the sets
+- (2026-11-22) spaces (eval/space-quantities-2026-11-22.md): a Revit export storing Height over a lowered ceiling with its ceilings exported, to tell the 24 held-back agreeing ARK_NUS rooms apart; NetPerimeter with door widths off once an export stores one unlike the gross figure
+- (2026-11-22) member surface areas (eval/member-surfaces-2026-11-22.md): an ARCHICAD or Revit export storing a tube's Outer/GrossSurfaceArea; cut ends (Tekla's 26 split 15/11 between readings); Tekla's constant 0.2016 m2 on Mini Project's `BALK` beams; NetSurfaceArea (NetWeight/GrossWeight from a material density landed 2026-11-22, eval/member-weights-2026-11-22.md)
+- (2026-11-22) footings by Tekla's convention 2026-11-22, 482/505, eval/footing-quantities-2026-11-22.md
+- (2026-11-22) railings' Length (eval/railing-lengths-2026-11-22.md): the 9 whose readings disagree (a section cut along the run's own middle line for the 2 corner cuts; tessellated round handrails read from a fitted tube); the 16 whose body is only posts or balusters (their rail is another element); an ARCHICAD or other tool's export storing a Qto_ railing Length
+- (2026-11-22) Revit brep openings (eval/opening-brep-quantities-2026-11-22.md, 102/102 = window size): a vertical (floor or roof) brep opening in a public export; a slanted, arched or round brep cut; another tool's brep openings storing the set
+- (2026-11-23) openings' Width/Height/Depth/Area by ARCHICAD's or Revit's convention 2026-11-22, 4,532/4,554, eval/opening-quantities-2026-11-22.md
+- (2026-11-23) Revit brep openings 2026-11-22, 102/102, eval/opening-brep-quantities-2026-11-22.md
+- (2026-11-23) wall-hosted fittings by box sample 2026-11-23, 37/37, eval/cobie-wall-hosted-2026-11-23.md
+- (2026-11-23) Tekla twins by schema done 2026-11-23 (eval/beam-schema-twins-2026-11-23.md: no-fillet NetVolume 109/109, walls on their side 74/74). One-member railings read as members 2026-11-23 (eval/one-member-railings-2026-11-23.md: Tekla 16/16 in all three schemas). Left: a clipped Tekla extrusion's fillet share; an ARCHICAD/Revit rolled section's stored NetVolume
+- (2026-11-23) one-member railings (eval/one-member-railings-2026-11-23.md): a swept-disk handrail along a bent path is neither a top rail nor a prism; read it by its directrix once a public export stores its Length.
+
+## WHERE rules (2026-11-24, eval/where-rules-2026-11-24.md)
+
+- Seeded faults landed 2026-11-24 (eval/where-rules-seeded-2026-11-24.md): 8 families, 358 seeds in 24 public files. Global RULEs, SI-unit dimensions, aggregation self-reference and material associations seeded 2026-11-24 (eval/where-rules-global-seeds-2026-11-24.md): 15 families, 1,283 seeds in 102 files, all clean; IFC2X3/IFC4's IfcSameAxis2Placement never compares origins, so conformance adds a `context-origin` note. Cycles of wholes measured and checked 2026-11-24 (eval/decomposition-cycles-2026-11-24.md): 0 of 28 assembly and 3 of 6 nest cycles caught by the schema, 187 of 187 by the new `decomposition-cycle`, IfcTester hangs on them. Next: `IfcRelNests` self-reference; a typo search like the one above on other functions (an argument compared with itself).
+- IDS-side cross-reference landed 2026-11-24 (`markModelRules`): failing rows carry `modelRules` notes for CorrectPredefinedType, CorrectTypeAssigned, UniquePropertySetNames and UniquePropertyNames on the element, its type and its sets. Next: the BCF export and the JUnit/annotation outputs (ci.mjs) do not carry the notes yet; and an element that *passes* a facet while breaking the rule (the tool happened to read the right one of two same-named sets) is not marked.
+- `LIKE` (unused by IFC rules) evaluates to UNKNOWN; implement it if a later schema uses it.
+
+## ifcXML export (2026-11-24, eval/ifcxml-export-2026-11-24.md)
+
+- (2026-11-24) ifcXML export shipped (cli.mjs --to-ifcxml, ifcxml-writer.mjs, eval/ifcxml-export-2026-11-24.md). The page's "Download as .ifcxml" landed the same day (eval/ifcxml-page-download-2026-11-24.md: same bytes as the CLI on 4 models in headless Chromium). Next: a second reader of the output (xBIM or GeometryGymIFC opening it, both .NET); IFC4X3 checked against an XSD once buildingSMART publishes one that compiles (three maxOccurs="?" and list types on complex types in IFC4X3_ADD2.xsd at Standards-builds 0c0b3d1); a lossless answer for a wall's second opening in IFC4 (the ADD2 XSD allows one HasOpenings).

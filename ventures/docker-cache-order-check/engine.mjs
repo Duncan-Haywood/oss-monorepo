@@ -64,7 +64,9 @@ const ECOSYSTEMS = [
     manifestRe: /(^|\/)(requirements[^/]*\.txt|requirements\/?|pyproject\.toml|poetry\.lock|uv\.lock|Pipfile(\.lock)?)$/i,
     // `pip install --upgrade pip setuptools wheel`, `pip install poetry`: installs only packaging tools,
     // with no `-r`, `.`, `-e` or project package, so it reads no manifest and is not the dependency install.
-    setupRe: /\bpip3?\s+install\s+(?:(?:-U|--upgrade|--user|--no-cache-dir|--quiet|-q)\s+)*(?:(?:pip|setuptools|wheel|poetry|uv|pipenv|pip-tools)(?:[=<>~!]=?[\w.*]+)?\s*)+$/i,
+    // Tools are separated by mandatory whitespace: with `\s*` a version like `==1.0pip` could also end before `pip`,
+    // and a crafted line of glued names split exponentially many ways (found by regex-redos-check's exact check).
+    setupRe: /\bpip3?\s+install\s+(?:(?:-U|--upgrade|--user|--no-cache-dir|--quiet|-q)\s+)*(?:pip|setuptools|wheel|poetry|uv|pipenv|pip-tools)(?:[=<>~!]=?[\w.*]+)?(?:\s+(?:pip|setuptools|wheel|poetry|uv|pipenv|pip-tools)(?:[=<>~!]=?[\w.*]+)?)*\s*$/i,
     installRe: /\bpip3?\s+install\b/i,
   },
   {
@@ -104,6 +106,45 @@ export const FINDING_KINDS = Object.freeze({
 // security scanner that might report both a hard risk and a soft note.
 export const RISK_KINDS = new Set(Object.values(FINDING_KINDS));
 
+const DIRECTIVE_RE = /^#\s*([a-zA-Z][a-zA-Z0-9]*)\s*=\s*(.+?)\s*$/;
+const KNOWN_DIRECTIVES = new Set(["syntax", "escape", "check"]);
+
+/** The line-continuation character a `# escape=` parser directive sets, or
+ * a backslash. BuildKit reads directives only at the very top of the file,
+ * before any blank line, comment or instruction, and an unknown directive
+ * ends the run. Windows Dockerfiles set escape=` so `COPY . C:\app\` is not
+ * continued onto the next line (red-team 2026-11-22: treating it as one hid
+ * the install step this check exists to see). */
+export function escapeChar(text) {
+  let escape = "\\";
+  for (const line of String(text).split(/\r\n|\r|\n/)) {
+    const m = DIRECTIVE_RE.exec(line.trim());
+    if (!m || !KNOWN_DIRECTIVES.has(m[1].toLowerCase())) break;
+    if (m[1].toLowerCase() === "escape" && (m[2] === "\\" || m[2] === "`")) escape = m[2];
+  }
+  return escape;
+}
+
+// A heredoc opener as BuildKit reads one: a word of a RUN, COPY or ADD
+// instruction shaped `<<NAME`, `<<-NAME`, `<<"NAME"` or `2<<NAME`. The lines
+// after it up to a line equal to NAME (leading tabs ignored for `<<-`) are
+// the heredoc's body. Same reading as docker-base-image-pin-check.
+const HEREDOC_INSTRUCTIONS = new Set(["RUN", "COPY", "ADD"]);
+const HEREDOC_WORD_RE = /^\d*<<(-?)(["']?)([^<"'\s]+)\2$/;
+
+/** The heredoc terminators one joined instruction opens, in order, as
+ * [{name, chomp}]. Empty for an instruction that opens none. */
+export function heredocTerminators(instruction) {
+  const words = String(instruction).trim().split(/\s+/);
+  if (!HEREDOC_INSTRUCTIONS.has((words[0] || "").toUpperCase())) return [];
+  const out = [];
+  for (const word of words.slice(1)) {
+    const m = HEREDOC_WORD_RE.exec(word);
+    if (m) out.push({ name: m[3], chomp: m[1] === "-" });
+  }
+  return out;
+}
+
 /**
  * Splits raw Dockerfile text into logical instructions, joining
  * backslash-continued physical lines into one, and dropping blank lines,
@@ -119,14 +160,30 @@ export const RISK_KINDS = new Set(Object.values(FINDING_KINDS));
  */
 export function parseInstructions(text) {
   const raw = String(text).split(/\r\n|\r|\n/);
+  const trailing = escapeChar(text) === "`" ? /`\s*$/ : /\\\s*$/;
   const instructions = [];
   let building = false;
   let startLine = 0;
   let parts = [];
+  // Heredocs a just-read RUN/COPY/ADD opened, still waiting for their
+  // terminator line. A RUN heredoc's body is the script the RUN executes, so
+  // its lines join that RUN's args (red team 2026-11-22: `COPY . .` then
+  // `RUN <<EOF` / `npm ci` / `EOF` read as a RUN of "<<EOF" with no install,
+  // and the file passed clean). A COPY/ADD body is file content and is
+  // dropped, never read as instructions.
+  let heredocs = [];
+  let heredocOwner = null;
 
   for (let i = 0; i < raw.length; i += 1) {
     const line = raw[i];
     const lineNumber = i + 1;
+    if (heredocs.length) {
+      const pending = heredocs[0];
+      const candidate = pending.chomp ? line.replace(/^\t+/, "") : line;
+      if (candidate === pending.name) heredocs.shift();
+      else if (heredocOwner && heredocOwner.instruction === "RUN") heredocOwner.args += `; ${line.trim()}`;
+      continue;
+    }
     if (!building) {
       if (line.trim() === "" || /^\s*#/.test(line)) continue;
       building = true;
@@ -138,13 +195,15 @@ export function parseInstructions(text) {
       // that stopped here would silently truncate the instruction.
       continue;
     }
-    const continues = /\\\s*$/.test(line);
-    parts.push(line.replace(/\\\s*$/, ""));
+    const continues = trailing.test(line);
+    parts.push(line.replace(trailing, ""));
     if (!continues) {
       const joined = parts.join(" ").replace(/\s+/g, " ").trim();
       const match = /^(\S+)\s*([\s\S]*)$/.exec(joined);
       if (match) {
-        instructions.push({ lineNumber: startLine, instruction: match[1].toUpperCase(), args: match[2] });
+        heredocOwner = { lineNumber: startLine, instruction: match[1].toUpperCase(), args: match[2] };
+        instructions.push(heredocOwner);
+        heredocs = heredocTerminators(joined);
       }
       building = false;
       parts = [];

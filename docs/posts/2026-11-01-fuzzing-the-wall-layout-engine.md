@@ -4,6 +4,7 @@ seo_title: "Fuzzing the wall layout engine"
 date: 2026-11-01
 tags: [wall-framing-takeoff, testing, construction]
 description: A seeded property test throws random walls and openings at the framing engine and checks every layout with its own self-check.
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 The framing takeoff's sheathing code has had a property test for a while. The layout engine, which decides where every stud, king, jack, header and cripple goes, did not. `engine-fuzz.test.mjs` now draws 400 seeded random two-wall plans (lengths from 6 to 36 ft, 16 or 24 in spacing, 2x4 or 2x6 studs, up to several doors and windows per wall) and requires that each plan is either rejected by `validatePlan` or laid out with an empty `verifyWall` problem list and a successful `takeoff`.

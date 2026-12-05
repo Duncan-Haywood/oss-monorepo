@@ -151,3 +151,25 @@ test("UBL mixed without subtotals is INV-037", () => {
   assert.equal(mapped.tax_breakdown, undefined);
   assert.ok(checkInvoice(mapped).some((item) => item.rule === "INV-037"));
 });
+
+// Red team 2026-11-30: guards for three escaped mutants (row and invoice shape
+// checks, the 100 % upper bound).
+test("a breakdown row that is a string or an array is reported, not read", () => {
+  for (const bad of ["19%", [19, 200, 38]]) {
+    const found = inspectTaxBreakdown(mixed({ tax_breakdown: [{ tax_percent: 19, taxable: 200, tax: 38 }, bad] }));
+    assert.ok(found.some((f) => f.rule === "INV-038" && /row 2 is not an object/.test(f.message)), JSON.stringify(found));
+  }
+});
+
+test("a 100 % breakdown row is a valid percentage", () => {
+  const found = inspectTaxBreakdown(invoice({
+    lines: [{ description: "Duty", quantity: 1, unit_price: 100, tax_percent: 100, net: 100 }],
+    totals: { net: 100, tax: 100, gross: 200 },
+    tax_breakdown: [{ tax_percent: 100, taxable: 100, tax: 100 }],
+  }));
+  assert.ok(!found.some((f) => /percentage is missing or invalid/.test(f.message)), JSON.stringify(found));
+});
+
+test("a non-object invoice gives no breakdown findings instead of throwing", () => {
+  for (const bad of ["invoice", 42, true]) assert.deepEqual(inspectTaxBreakdown(bad), []);
+});

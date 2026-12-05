@@ -49,6 +49,20 @@ COUNT_TABLES = ("assets", "metrics", "scores", "edits", "reels", "carousels", "a
 SHIPPED_TABLES = ("edits", "reels", "carousels")
 
 
+def _table(name: str) -> str:
+    """A table name from the fixed lists above, double-quoted for SQLite. SQL cannot bind an
+    identifier as a parameter, so the name is checked against the allowlist instead."""
+    if name not in COUNT_TABLES or not name.isidentifier():
+        raise ValueError(f"not a counted table: {name!r}")
+    return '"' + name + '"'
+
+
+# Built once from the constants, so no query text is composed at call time.
+_COUNT_SQL = {t: "SELECT COUNT(*) FROM " + _table(t) for t in COUNT_TABLES}
+_SHIPPED_SQL = {t: "SELECT COUNT(*) FROM " + _table(t)
+                + " WHERE json_extract(value, '$.status') = 'shipped'" for t in SHIPPED_TABLES}
+
+
 def _x(cfg: Config) -> dict:
     return cfg.extra or {}
 
@@ -93,15 +107,14 @@ def counts(store) -> dict:
     """Rows per table, and how many edits / reels / carousels shipped."""
     out: dict = {}
     with store.lock:
-        for t in COUNT_TABLES:
+        for t, sql in _COUNT_SQL.items():
             try:
-                out[t] = store.db.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
+                out[t] = store.db.execute(sql).fetchone()[0]
             except Exception:
                 out[t] = None
-        for t in SHIPPED_TABLES:
+        for t, sql in _SHIPPED_SQL.items():
             try:
-                out[f"{t}_shipped"] = store.db.execute(
-                    f"SELECT COUNT(*) FROM {t} WHERE json_extract(value, '$.status') = 'shipped'").fetchone()[0]
+                out[f"{t}_shipped"] = store.db.execute(sql).fetchone()[0]
             except Exception:
                 pass
     return out

@@ -80,6 +80,18 @@ M66 = E + "m66_directterm/results.txt"
 M66D = E + "m66_directterm/diag.out"
 M67 = E + "m67_aimeddirect/results.txt"
 M67D = E + "m67_aimeddirect/diag.out"
+M68 = E + "m68_jgate/results.txt"
+M68D = E + "m68_jgate/diag.out"
+M69 = E + "m69_tworef/results.txt"
+M70 = E + "m70_drift/results.txt"
+M71 = E + "m71_allowance/results.txt"
+M72 = E + "m72_rezero/results.txt"
+M73 = E + "m73_randomwalk/results.txt"
+M74 = E + "m74_allocate/results.txt"
+M75 = E + "m75_riskopt/results.txt"
+M76 = E + "m76_closedloop/results.txt"
+M77 = E + "m77_balance/results.txt"
+M78 = E + "m78_augfilter/results.txt"
 
 CHECKS = [
     # 5.11 the slide as a mechanism (milestone 27)
@@ -335,6 +347,76 @@ CHECKS = [
     (M67, "h1 | 0.30 | 304 | 302 | 99.34 | 30 | 0.0322 | 30 |", "30 of 302 H1 presses"),
     (M67D, "g1 | 117 | 0.213 |", "at least 0.213 N on the G1"),
     (M67D, "h1 | 152 | 0.279 |", "0.279 N on the H1"),
+    (M68, "h1 | 226 | 0 | 3.68e-14 | 3.68e-14", "every press to 4 &times; 10<sup>&minus;14</sup> mm/N"),
+    (M68, "H261 (every gate-passed press inside the spec, every B, both adversaries, both robots): 0 over spec -> held", "none of the 3,219 presses"),
+    (M68, "g1 | 1.0 | dir | 334 | 327 (97.90%) | 259 | 0.1412 | 68 | 20.36 | 0 | 0.0285 |", "(worst 0.0285 mm on the G1"),
+    (M68, "h1 | 0.4 | dir | 452 | 450 (99.56%) | 68 | 0.0430 | 382 | 84.51 | 0 | 0.0292 |", "0.0292 mm on the\nH1)"),
+    (M68, "g1 | 0.4 | dir | 334 | 334 (100.00%) | 144 |", "144 G1 and 68 H1 presses over at 0.4 N"),
+    (M68, "g1 | 0.3 | dir | 334 | 334 (100.00%) | 120 | 0.0424 | 214 | 64.07 |", "64.1%, 56.9%, 21.0% and 20.4% on the G1"),
+    (M68, "h1 | 1.0 | dir | 452 | 386 (85.40%) | 342 | 0.1074 | 44 | 9.73 |", "90.3%, 84.5%, 51.8% and 9.7% on the H1"),
+    (M68D, "g1 | 0.3 | dir | 334 | 0.0082 | 24 | 120 | 120 | 0", "at most 0.0082 mm"),
+    (M68D, "g1 | 1.0 | dir | 68 | 1.000, 1.000 |", "equals max<sub>k</sub>(Y<sub>k</sub> +"),
+    (M68D, "g1 | 15 | 0.213, 0.215, 0.225, 0.291, 0.294, 0.319, 0.487, 0.492, 0.504, 0.505, 0.532, 0.558, 1.053, 1.061, inf", "from 0.213 to 1.06 N on the G1"),
+    (M68D, "h1 | 19 | 0.279, 0.287, 0.395", "0.279 to 1.31 N on the H1"),
+    (M69, "H266 (re-referencing subtracts: every fresh J equals J67(p) - J67(r) to 1e-6 mm/N, both arms, both robots): largest difference 4.32e-14 -> held", "on every press to 4 &times; 10<sup>&minus;14</sup> mm/N, under"),
+    (M69, "g1 | two | 108 | 4.06e-14 | 0.530 | 15", "from 0.213 to 0.530 N on the G1"),
+    (M69, "h1 | two | 150 | 4.32e-14 | 0.564 | 19", "from 0.279 to 0.564 N on the H1"),
+    (M69, "g1 | 0.6 | two | 216 | 213 (98.61%) | 76 | 0.0340 | 137 | 63.43 | 0 |", "100%, 100%, 63.4% and 32.4% on the G1"),
+    (M69, "g1 | 0.3 | one | 198 | 198 (100.00%) | 70 | 0.0424 | 128 | 64.65 | 0 |", "(from 64.6%, 57.6%, 20.7% and 20.2% on the same loads)"),
+    (M69, "h1 | 0.4 | two | 300 | 298 (99.33%) | 0 | 0.0213 | 298 | 99.33 | 0 |", "99.7%, 99.3%, 83.7% and 19.0% on the H1"),
+    (M69, "h1 | 1.0 | one | 300 | 258 (86.00%) | 228 | 0.1074 | 30 | 10.00 | 0 |", "(from 90.7%, 85.0%, 52.0% and 10.0%)"),
+    (M69, "H267 (the gate on the two-pose table keeps every passed press inside the spec, every B, both robots): 0 over spec -> held", "No press the\ngate passes leaves 0.03 mm"),
+    (M70, "H271 (superposition: every planned press's no-flip rows equal J e_r + S d to 1e-6 mm, both robots): largest difference 1.22e-14 -> held", "to 1.2 &times; 10<sup>&minus;14</sup> mm on every planned press"),
+    (M70, "g1 | 113 | 15 | 2.63e-14 | 0.1486 | 0.1855 | 0.0426 | 0.162", "median max<sub>k</sub>||S<sub>k</sub>|| 0.149 mm/N on the G1"),
+    (M70, "h1 | 150 | 19 | 3.13e-14 | 0.1117 | 0.1591 | 0.0387 | 0.189", "0.189 N (H1)"),
+    (M70, "g1 | 0.4 | 0.10 | 226 | 225 | 99 | 0.0404 | 225 | 99 | 0.0404 | 126 | 55.75 | 0 |", "passes 99 G1 and 32 H1 presses"),
+    (M70, "h1 | 0.4 | 0.10 | 300 | 297 | 32 | 0.0309 | 297 | 32 | 0.0309 | 265 | 88.33 | 0 |", "88.3% and 25.3% on the H1"),
+    (M70, "H274 (the drift gate keeps every passed press inside the spec, every B, delta, both robots): 0 over -> held", "passes none over spec at B = 0.3 and"),
+    (M71, "g1 | 15 | 702 | 1.27e-14", "predict the no-flip rows of every planned press to 1.3 &times;"),
+    (M71, "g1 | 0.9a | 234 | 234 | 0 | 0.0293 | 218 | 0 | 0.0293 | 213 | 0 | 213 (0.0270)", "none of 213 G1 and 291 H1 presses"),
+    (M71, "h1 | 1.1a | 304 | 295 | 295 | 0.0330 | 0 | 0 | 0.0000 | 290 | 290 | 0 (-)", "all 213 and 290 do at 1.1 a"),
+    (M71, "g1 | 117 | 8 | 0.0415 | 0.0439 | 0.1023 |", "median 0.102 N (G1) and 0.147 N (H1)"),
+    (M71, "g1 | 0.1 | 24.9 |", "re-zero within 25 minutes (G1) and 55 minutes (H1)"),
+    (M72, "2000 instances, 0 mismatches", "brute\nforce agrees on 2,000 random instances"),
+    (M72, "g1 | BANDS k+0 (offset 0.00 m) | 4 | 0.4 (19), 0.6 (10), 0.8 (22), 1.0 (11) | 0.0959", "from 0.0439 to\n0.0959 N"),
+    (M72, "g1 | 0.1 | 76 | 71 | 71 | 33 | 29 | 14", "from 71 to 33 per 1,000 sheets"),
+    (M72, "g1 | 0.1 | 0.35 s (0.30%) | 1.05 s (0.91%)", "0.91% (G1) and 0.26% (H1)"),
+    (M72, "largest 0.020 s", "under 0.020 s"),
+    (M73, "G1 1.0000, H1 0.7200 -> held", "fails the 100-sheet wall in 100% (G1) and 72% (H1)"),
+    (M73, "g1 | LAYOUT | RW | 0.1 | 7 (1.0000) | 99 (0.0000) | 99", "needs 99 and 16 re-zeros against 7 and 2"),
+    (M73, "h1 | LAYOUT | RW | 0.1 | 2 (0.7200) | 16 (0.0000) | 9 (0.0097; 0.0097;", "brings the H1 to 9 at 0.97%"),
+    (M73, "75.8% (linear: 57.1%)", "(75.8%, against 57.1% under linear drift)"),
+    (M73, "LAYOUT 12.80%, BANDS 3.10%", "from 12.8% to 3.10% of the cycle"),
+    (M73, "g1 | RW | 0.1 | 46 | 0.313", "at 0.313 s a move"),
+    ("experiments/m73_randomwalk/scan.txt", "g1 LAYOUT 1.86e-03 66 0.10975", "the failure is 11.0%"),
+    (M74, "H295 (G1 LAYOUT RW 0.1: LB >= 95): LB 96, DPU 97, DPC 96, CAL 99", "1% wall risk: 96 re-zeros"),
+    (M74, "g1 | LAYOUT | RW | 0.2 | 134 | 145 (0.0098; 0.0097) | 136", "saves at most 149 to 136"),
+    (M74, "worst 0.100, median 0.013", "within 10% of the bound"),
+    (M74, "DPC 23 re-zeros, 2.97%", "it needs 23 (2.97% of the cycle)"),
+    (M75, "g1 | LAYOUT | 0.1 | 99 (0.0000) | 99 (0.0000; 0.0000) | 99 (0.0000; 1.61e-06, 1.61e-06) | 96", "it needs 96 against 99"),
+    (M75, "H305 (OPT fails <= 2% of 4000 fresh Monte Carlo walls): worst 1.20%", "(at most 1.20% failure)"),
+    ("experiments/m75_riskopt/compare_m74.txt", "LB <= OPT on 18 of 18 rows; LB = OPT on 5; DPC's exact failure over 1% on 3", "equal to it on 5"),
+    ("experiments/m75_riskopt/compare_m74.txt", "h1 | LAYOUT | 0.2 | 42 | 44 (44) | 43 (0.0127; 0.0122)", "(up to 1.22%)"),
+    (M75, "largest count change 1,", "(at most one\nre-zero)"),
+    ("experiments/m75_riskopt/scan.txt", "h1 | BEST | 0.1 | 2 (0.0013; 2.57e-04) | 2 | 2 (0.0131)", "up to 1.31%"),
+    ("experiments/m75_riskopt/scan.txt", "h1 | LAYOUT | 0.1 | 10 (0.0071; 4.54e-04) | 10 | 9 (0.0103)", "needs 10 re-zeros, not 9"),
+    (M76, "g1 | LAYOUT | 0.1 | 96 | TRACK | 0.0 (0.00) | 0.0 (0.00) | 49.0 (0.96)", "49 on the G1's LAYOUT plan at 0.1 N"),
+    (M76, "g1 | LAYOUT | 0.1 | 96 | READ | 38.4 (0.84)", "needs 38.4 there"),
+    (M76, "H309 (G1 LAYOUT D1 0.1, better policy at s = 0.02 saves < 20% of OPT): 0.3%", "(95.7 at best)"),
+    (M76, "g1 | BANDS k+0 | 0.1 | READ | 0.02 | 12.42 | 7.4", "9.9 to 12.4%"),
+    (M76, "g1 | LAYOUT | 0.1 | TRACK | 0.02 | 9.89 | 49.0", "9.9 to 12.4%"),
+    (M76, "3.45 s -> held", "worth 3.45 s a\nsheet"),
+    (M77, "H315 (BALANCE mean <= TRACK mean on every row and s): 0 violations", "never worse than TRACK on 90 cases"),
+    (M77, "H317 (median saving over TRACK on the 15 cells where TRACK needs >= 10 is >= 20%): 2.0%", "median of only 2.0%"),
+    (M77, "g1 | LAYOUT | 0.2 | 142 | 0.05 | 116.0 (1.30) | 199.0 (0.00)", "116 against 199"),
+    (M77, "g1 | LAYOUT | 0.1 | 96 | 0.02 | 97.0 (0.76)", "it needs 97"),
+    (M77, "g1 | LAYOUT | 0.1 | 0.02 | 11.89 | 48.0", "fails 11.9% of walls"),
+    (M78, "worst 1.09%, uncalibratable 0", "worst 1.09% on 10,000 fresh walls"),
+    (M78, "g1 | LAYOUT | 0.1 | 96 | 0.01 | 0.02 | 48.0 (1.06) | 48.0 (51.45) | - | 91.0 (1.00) | 67.0 (0.76)",
+     "fails 51.5% of walls there"),
+    (M78, "median excess of AUG+R over m77 BALANCE at beta 0, on the 6 cells where BALANCE needs >= 10, is <= 15%): 7.7%",
+     "learning the error is 7.7%"),
+    (M78, "g1 | LAYOUT | 0.1 | 0.04 | AUG+R | 0.78 | 67.0", "deviation fails 0.78%"),
     (M36, "|e|  0.200 N | y +0.824", "leaves 0.824 mm"),
     (M36, "|e|  0.010 N | y -0.267", "already leaves 0.267 mm"),
     (M36, "| 0.0299-0.0547", "0.0014 to 0.05 N m"),

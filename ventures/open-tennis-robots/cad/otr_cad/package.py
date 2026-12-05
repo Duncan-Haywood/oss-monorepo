@@ -48,7 +48,9 @@ def fasteners(p: Collector) -> list[tuple[str, int, str]]:
         ("M4 x 50 socket cap screw", 8, "motor clamp caps"),
         ("M4 x 12 socket cap screw", 4 + 4 + 4, "clamp cradles, pivot blocks and yoke-lift switch towers, from below"),
         ("M4 x 20 socket cap screw", 4, "caster adapter, base plate and mast socket, from below"),
-        ("M4 heat-set insert, 5.7 mm long", 8 + 4 + 4 + 4 + 4, f"cradles, pivot blocks, switch towers, mast socket ({p.insert_hole_d:g} mm pockets)"),
+        ("M4 x 10 socket cap screw", len(C._caster_flange_holes(p)), "ball caster's flange, up into the caster adapter"),
+        ("M4 heat-set insert, 5.7 mm long", 8 + 4 + 4 + 4 + 4 + len(C._caster_flange_holes(p)),
+         f"cradles, pivot blocks, switch towers, mast socket, caster adapter ({p.insert_hole_d:g} mm pockets)"),
         ("M4 washer (ISO 7089)", 4, "under the switch towers' screws, across the base plate's slots"),
         ("M2 x 10 self-tapping screw (for plastic)", 4, "yoke-lift switches onto their towers"),
         ("M4 x 16 button head + nyloc nut", 2 * clamp_bolts, "rod clamp rings"),
@@ -59,13 +61,12 @@ def fasteners(p: Collector) -> list[tuple[str, int, str]]:
         ("M8 x 30 hex bolt + M8 nyloc nut", 2, "drum axles, clamping the 608's inner race"),
         ("M3 x 10 screw", 4, "tray standoffs, from under the base plate"),
         ("M3 x 8 screw", 4, "tray onto its standoffs"),
-        ("M2.5 x 6 screw + 6 mm standoff", 4, "Raspberry Pi"),
-        ("Ball caster mounting screws", 1, "to suit the caster bought"),
+        ("M2.5 x 5 screw", 4, "Pi standoffs, up through the tray"),
+        ("M2.5 x 4 screw", 4, "Raspberry Pi onto its standoffs"),
     ]
 
 
 COTS_EXTRA = [
-    ("Raspberry Pi 5 (4 GB) or Pi 4", 1, "vision + planning"),
     ("Wide-angle camera module + 1 m ribbon/USB", 1, "on the mast"),
     ("ESP32 dev board (ESP32-WROOM-32)", 1, "firmware/esp32"),
     ("Dual DC motor driver, 10 A/ch, PWM+DIR", 1, "e.g. Cytron MDD10A class"),
@@ -403,11 +404,16 @@ def _build(out, p, M, robot, fasteners_, cots_extra, readme, drawings, zip_it) -
     guide_bad += G.tally(p, parts, bom_rows) + G.order_problems(p, parts)
     if feeder:
         from . import feeder_guide as FG
-        guide_bad += G.access_problems(p, parts) + FG.end_bore_problems(p, parts)
+        guide_bad += G.access_problems(p, parts) + FG.end_bore_problems(p, parts) + FG.bearing_access_problems(p, parts)
     else:
-        guide_bad += G.hatch_check(p, parts)
+        guide_bad += (G.hatch_check(p, parts) + G.access_problems(p, parts) + G.step_access_problems(p, parts)
+                      + G.hatch_screw_problems(p, parts))
+    spanner_rows, spanner_bad = G.spanner_checks(p, parts)
+    guide_bad += spanner_bad
+    socket_rows = G.socket_checks(p, parts)
     rules = rules + guide_bad
-    G.write(out, p, parts, bom_rows, joint_rows, guide_bad, drawings)
+    G.write(out, p, parts, bom_rows, joint_rows, guide_bad, drawings, spanner_rows=spanner_rows,
+            socket_rows=socket_rows)
 
     write_csv("laser_parts.csv", laser_rows)
     write_csv("print_parts.csv", print_rows)
@@ -422,7 +428,7 @@ def _build(out, p, M, robot, fasteners_, cots_extra, readme, drawings, zip_it) -
     if feeder:
         checks, derived = F.summary(p, mass_g, rules, clash, contacts, ground_ok, hopper_g, turning, gravity)
         checks.append(f"assembly guide (guide/ASSEMBLY.md): {len(joint_rows)} fastener stacks, part and BOM tally, "
-                      f"step order, head access, extrusion end bores: {'pass' if not guide_bad else 'FAIL'}")
+                      f"step order, head access, extrusion end bores, spanners on {len(spanner_rows)} nut joints: {'pass' if not guide_bad else 'FAIL'}")
     else:
         length, width = p.overall
         bh = p.bump_switch_design()
@@ -435,7 +441,7 @@ def _build(out, p, M, robot, fasteners_, cots_extra, readme, drawings, zip_it) -
             f"overall: {length:.0f} mm long x {width:.0f} mm wide, track {p.track:.0f} mm",
             f"made-part mass (estimate, excludes bought-in parts): {mass_g / 1000:.1f} kg",
             f"assembly guide (guide/ASSEMBLY.md): {len(joint_rows)} fastener stacks, part and BOM tally, step "
-            f"order, hatch removal: {'pass' if not guide_bad else 'FAIL'}",
+            f"order, hatch removal, spanners on {len(spanner_rows)} nut joints: {'pass' if not guide_bad else 'FAIL'}",
             f"yoke-lift switches: the arm's lobe first touches the roller at {bh['contact_rise_mm']:.1f} mm of drum "
             f"rise and clicks it at {bump['click_rise_mm']:.1f} mm (measured on the CAD; designed {p.bump_lift_mm:g}, "
             f"switch tolerance {bh['tol_rise_mm'][0]:+.1f}/{bh['tol_rise_mm'][1]:+.1f} mm, set it with the tower's "

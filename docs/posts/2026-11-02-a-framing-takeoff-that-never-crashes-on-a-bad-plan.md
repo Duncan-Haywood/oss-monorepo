@@ -1,4 +1,5 @@
 ---
+folded_into: writing/framing-plan-checks-what-the-takeoff-refuses-before-you-order/
 title: "A framing takeoff should refuse a bad plan, not crash on it"
 seo_title: "Wall framing takeoff: plan validation for malformed input"
 date: 2026-11-02

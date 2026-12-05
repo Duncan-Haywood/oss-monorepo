@@ -262,7 +262,20 @@ traces most of the remaining per-window error to the cameras' rolling shutter, a
 [karpenko2011gyro], Hedborg et al. [hedborg2012rsba] and Oth et al. [oth2013rscalib]: with motion-capture
 rates and a free readout in the window solve, the median focal error falls by a third to a half on both
 cameras, and a soft prior on k<sub>1</sub> from the camera's own earlier windows, followed by five-window
-random-effects pooling, reaches 1.17% from 6 s of video.
+random-effects pooling, reaches 1.17% from 6 s of video. With the pool's between-window spread floored at the camera's own past
+scatter, the bar is honest (three-window rms z 1.09) but too wide for a symmetric 2-sd change test to catch a
+stale focal length below 8.5% at five windows. Scored by worst regret over a simulated staleness of up to 10%,
+the rule that serves a robot is asymmetric: adopt the five-window pool unless it lies within half its sd of the
+held value (worst regret 0.42 points, always adopting 1.17, the 2-sd gate 3.33), and it is the rule chosen in
+every fold that leaves one sequence out. The same rule carries over to c<sub>y</sub> but not to c<sub>x</sub> or
+the distortion, which the windows put 0.6&ndash;1.7 px low at 200 px from the centre in every sequence. Scored by
+where rays land over 50&ndash;250 px, adopting f alone onto a held distortion stays minimax (worst regret 0.48 px,
+against 0.63 for adopting the windows' distortion too), and a held distortion off by 50% still leaves less error
+(1.51 px) than adopting the windows' f and distortion together (2.09 px). That holds out to the image corner only
+where the held model does: the Kinect's two-term target fits fold back at 381 and 403 px, inside the image, and
+leave 17.3 px at the edge, where adopting the windows' distortion leaves 5.5; the fold radius, computed from the held
+coefficients, tells the two cases apart. A distortion gate is not worth having even with the windows' bias removed:
+a half-sd bar still fires in 23 of 31 blocks.
 
 ## IX. Recommendations
 
@@ -286,6 +299,11 @@ random-effects pooling, reaches 1.17% from 6 s of video.
    1.2–1.9×.
 7. **On natural features, take the error bar from the scatter of many short solves** (a keyframe jackknife, then
    random-effects pooling), not from one solve's covariance.
+8. **Update a held focal length asymmetrically.** From five pooled windows, replace it unless the pool lies
+   within half its sd; never gate the update on a symmetric 2-sd change test.
+9. **Self-calibrate f and c<sub>y</sub>; hold c<sub>x</sub> and the distortion from a target calibration,** and
+   score updates by where rays land, not by k<sub>1</sub>. Do not gate the distortion; before holding it, check that
+   it does not fold inside the image corner, and recalibrate with a third radial term if it does.
 
 ## X. Limitations
 

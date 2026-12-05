@@ -3,9 +3,23 @@
 Check an IFC building model against a buildingSMART **Information Delivery
 Specification (IDS 1.0)** file, in the browser or on the command line, and get
 every failing element with the reason, plus a BCF issue list your BIM tool can
-open. MIT licensed, no dependencies, nothing uploaded.
+open. All rights reserved, no dependencies, nothing uploaded.
 
 **Live tool:** https://marisstella.app/ids-model-check/
+
+**Start here.** This README is long because it records how each feature was
+checked; most readers need three things:
+
+- Check a model in the browser: open the live tool, drop the `.ifc` (or
+  `.ifcxml`, `.ifczip`) and the `.ids`, read the failures, export BCF.
+- Check a model in CI: `node cli.mjs model.ifc spec.ids` (Node 20+) exits 1 on
+  a fail; `--bcf out.bcfzip`, `--junit report.xml` and `--html report.html`
+  write the results ("Run it"; for a GitHub Action or GitLab job, "On every commit" below).
+- Write or fix the IDS itself: the IDS editor (`editor.html`), or
+  `node cli.mjs --audit spec.ids` and `--fix` ("Run it").
+
+Then "Limitations" says what it does not check, and "How it was checked" holds
+the evidence for every number on this page.
 
 - **334 of 334** of buildingSMART's own IDS test pairs scored right (suite commit
   `870f9c4`, 2026-09-25; see "How it was checked").
@@ -15,8 +29,40 @@ open. MIT licensed, no dependencies, nothing uploaded.
   buildingSMART's twelve IFC 4.3 and HVAC Simple-Scene models (bridge, road,
   rail, earthworks, plumbing, ducts) with three IDS files, 348 of 348
   specification results identical (`eval/infra-mep-crosscheck-2026-11-17.md`).
+- **ifcJSON** (2026-11-21, `ifcjson.mjs`): buildingSMART's draft JSON form of
+  IFC, as IfcOpenShell's ifc2json and the IFC.JAVA converter write it (header
+  or none, `{"ref"}` links or bare ids, relationships nested under inverse
+  attributes, UUID GlobalIds turned back into IFC's 22 characters). On the 97
+  STEP/ifcJSON twins in buildingSMART's ifcJSON repository the starter IDS
+  verdicts agree 291 of 291, and with 65 public IDS files 6,552 of 6,596
+  agree on status and failing GlobalIds; every difference left traces to what
+  a converter left out (empty strings, empty properties, objects reached only
+  through inverses), read by hand (`eval/ifcjson-twins-2026-11-21.md`).
+- **IFC5 alpha** (2026-11-21, `ifcx.mjs`): buildingSMART's `.ifcx` files
+  (IFC5-development examples), composed from their nodes (later nodes win,
+  `inherits` brings a type's or material's attributes, `null` removes) into
+  IFC4X3 objects, spatial tree, property sets, classifications and materials,
+  so every facet checks them. IFC5 keeps no property set names, so each
+  property goes to the standard set whose template names it for the class
+  (IsExternal on a wall: Pset_WallCommon; Height: Qto_WallBaseQuantities),
+  else to a set named after its namespace (`bsi::ifc::prop`). Layers compose
+  weakest first (`--layer` on the CLI). On the 8 public STEP/IFC5 twins,
+  classes agree on 12,115 of 12,116 paired objects and partOf links 1,646 of
+  1,648; every property and material the IFC5 file shares with its STEP twin
+  lands in the same set with the same value; all 47 public `.ifcx` files read
+  (TeklaHouse, 42 MB, in 0.5 s). IFC5 alpha has no Name attribute: Name is
+  the key the parent gives the object (`SLB_150` for STEP's `SLB-150`)
+  (`eval/ifcx-twins-2026-11-21.md`). **Systems** (2026-11-21, later the same
+  day): `bsi::ifc::system::partofsystem` becomes IfcRelAssignsToGroup, so an
+  IDS `partOf relation="IFCRELASSIGNSTOGROUP"` (pipes in a distribution
+  system) checks on `.ifcx` too; `connectsto` becomes one IfcRelConnectsPorts
+  per port pair, `flowdirection` a port's FlowDirection, `servicesfacility`
+  IfcRelServicesBuildings; a system is no longer put in the spatial tree. On
+  the Domestic Hot Water twin: 9 of 9 system members, 35 of 35 port
+  directions and 15 of 15 connected port pairs match STEP, partOf across the
+  8 twins 1,655 of 1,657 (`eval/ifcx-systems-2026-11-21.md`).
 - STEP `.ifc`, ifcXML (`.ifcxml`, both the IFC2X3 and IFC4 layouts) and `.ifczip`
-  (either one zipped), read into the same entities: xBIM's ifcXML export of a
+  (any of them zipped), read into the same entities: xBIM's ifcXML export of a
   Revit model agrees with its STEP file on 2,205 of 2,205 attribute values, and
   on 43 STEP/ifcXML twins (buildingSMART's IFC4 Annex E examples and two
   GeometryGymIFC examples) the checker gives the same verdicts on both forms, 129 of
@@ -130,6 +176,38 @@ open. MIT licensed, no dependencies, nothing uploaded.
   the offers pass. "One of" now works on any text property or attribute (82.0%
   of the public files' facets editable, was 81.1%).
   `eval/model-values-2026-11-17.md`.
+  **A property written in two data types** (2026-11-24): on 28 more public
+  exports (engine_web-ifc's test models), 19,296 of 19,300 offers passed their
+  own model. The 4 that failed were a project's own properties that Revit
+  wrote as IFCLABEL on some objects and IFCTEXT on others (ARK_NUS's
+  Constraints.Level: 162 and 145 rooms). IDS names one dataType, so the
+  offered check failed 178 objects, in this checker and in IfcTester alike.
+  The row now gives the count for each type and offers **Accept any data
+  type**, which drops the dataType so every object passes (both tools agree,
+  8 of 8 specs). The set's dataType is now the commonest across classes, not
+  the first one seen. 19,300 of 19,300 pass.
+  `eval/mixed-type-own-props-2026-11-24.md`.
+  **A property written as 1.#INF** (2026-11-24): on xBIM's 128 test files
+  (all read; 3,786 of 3,786 offers pass; 24,290 of 24,290 strings the same as
+  IfcOpenShell 0.9.0 reads them), one file holds the Microsoft C runtime's
+  `1.#INF` and `-1.#IND`, which exporters write for an infinite or undefined
+  double. The reader dropped such a record, so a property holding one went
+  missing and an optional check on it passed. It now reads them as Infinity
+  and NaN with a reader note; checks fail them ("is Infinity, not <= 1") and
+  the editor's row says the export wrote a fault.
+  `eval/xbim-test-files-2026-11-24.md`.
+  **Classes the model's schema does not have** (2026-11-24): on IfcOpenShell's
+  294 test files (all read; 1,734 of 1,734 offers pass) and buildingSMART's 46
+  IFC4.3 samples, and against IfcTester on 293 models x 65 public IDS files
+  (126,781 specification results, 1,614 different, every one from a cause
+  already named in `eval/corpus-crosscheck-2026-11-17.md` or a file built to
+  be invalid), one IFC4X3 file writes its 18 beams as IFC4's
+  IFCBEAMSTANDARDCASE, a class IFC4X3 removed. IfcOpenShell drops them and
+  neither tool checked them: 7 of the 26 public IDS specifications that reach
+  IfcBeam passed a model whose beams nobody looked at. The reader now notes
+  each such class and its parent, and a specification on the parent says how
+  many elements it did not check and to re-export them (verdicts unchanged,
+  as IDS reads them). `eval/ifcopenshell-test-files-2026-11-24.md`.
   **Attribute values and classification codes** (2026-11-17): attribute rows
   (Name, ObjectType, Tag, PredefinedType...) and classification rows offer
   the values and codes the model holds the same way. On four real exports, 243
@@ -363,6 +441,25 @@ consultant's model checked against it before it is shared. Today the options are
 | Excel2IDS (buildingSMART community) | free, GPL-3.0 | Windows .exe to turn its Excel template into IDS; no checking, cannot read an IDS back |
 | **IDS Model Check** | free, MIT | a browser tab; or Node for CI |
 
+At handover the owner also asks for COBie, the NBIMS-US spreadsheet of rooms,
+products and their maintenance data. Today: Autodesk's free COBie Extension
+(Revit only, writes from the Revit model, not from the IFC another tool sent);
+IfcOpenShell's `ifcfm` (free, LGPL, Python; its `cobie24` preset stops with a
+`TypeError` on both public models tried in 0.9.0, and its legacy preset leaves
+the room of a component placed only on a storey as `n/a`); and paid FM
+onboarding platforms (EcoDomus, BIM Assure and similar) that check COBie as
+part of a subscription. This page writes the workbook from any IFC in the tab,
+puts storey-level components in the room they stand in from the geometry, and
+checks any COBie workbook for what an owner's QC rejects ("COBie 2.4 handover
+workbook and its QC", below).
+
+Once a check fails, the missing values have to get into the model. Today that
+means going back to the authoring tool (map a Revit shared parameter or an
+Archicad property, re-export, check again), Simplebim (a paid desktop tool
+built for editing IFC data), or IfcOpenShell's IfcPatch, Bonsai or a Python
+script. This page writes them into a copy of the `.ifc` in the browser tab
+("Writing what the IDS asks into the model", below).
+
 What this does better: nothing to install, nothing uploaded (the model is read
 by JavaScript in the tab), a BCF export so failures go straight back into Revit,
 Archicad, Navisworks or BIMcollab as issues, and a dependency-free engine that
@@ -379,7 +476,12 @@ Command line (Node 20+):
 ```
 node cli.mjs model.ifc spec.ids                 # text report, exit 1 on a fail
 node cli.mjs model.ifcxml spec.ids              # ifcXML, or an .ifczip, the same way
+node cli.mjs --to-ifcxml model.ifc -o model.ifcxml   # an IFC4/IFC4X3 model as XSD-laid-out ifcXML
 node cli.mjs model.ifc spec.ids --json          # full report
+node cli.mjs model.ifc spec.ids --html report.html  # the check as one HTML file to send back
+node cli.mjs --fill model.ifc spec.ids -o filled.ifc --to-fill todo.csv  # write what the IDS fixes; list the rest
+node cli.mjs --fill model.ifc spec.ids -o filled.ifc --values todo.csv   # ...and the values typed into the table
+node cli.mjs --fill model.ifc spec.ids -o filled.ifc --from-geometry   # ...and Qto_ volumes, areas, wall lengths and heights, member lengths and surface areas, slab thickness and perimeter, door and window sizes and space floor areas, perimeters, heights and volumes measured from the bodies; --densities D.csv adds NetWeight/GrossWeight
 node cli.mjs model.ifc spec.ids --bcf out.bcfzip --max-failures 20
 node cli.mjs --audit spec.ids                   # is the IDS itself valid? exit 1 if not
 node cli.mjs --audit spec.ids --bsdd            # also look each facet uri up in bSDD (goes online)
@@ -473,6 +575,669 @@ ifcXML (entity for entity, `iN` for `#N`) and `samples/tiny-house.ifczip` the
 `.ifc` zipped by Python's `zipfile`.
 
 No API key, account or server is involved, so there is nothing to configure.
+
+### Does the file follow its own IFC schema? (2026-11-24)
+
+An IDS check reads each value by its position in the record and by its type.
+When the file itself breaks the IFC schema, the check can test the wrong value
+or skip one, and say nothing. For example: an `IFCPERSON` with 7 attributes where
+IFC4 gives it 8, `NominalValue` written as a bare `0.2` where IFC needs
+`IFCREAL(0.2)` or a measure, `IFCLABEL(0.5)`, an enumeration value the schema does not list, `*` where `$` belongs, or an `IfcOwnerHistory` whose
+application is a cartesian point. `conformance.mjs` reads every record of a STEP
+file against its schema and names each fault, folded by kind, so an export
+with one systematic fault gives one line:
+
+- **What it checks:** the attribute count; `*` only in derived slots and `$` only in
+  optional ones; references to records that exist and are of an allowed class;
+  typed values in selects (the type exists, the select allows it, something is
+  inside, and the inside is the right kind); a bare value where the type is not
+  a select; enumeration values the schema lists; NaN; the least size of a list
+  (`SET [1:?]`) and fixed inner sizes (2D points in a 2D list); abstract classes
+  written as records; the three header records' shapes (ISO 10303-21);
+  IfcApplication's two UNIQUE rules; and (2026-11-24) inverse cardinalities:
+  how many records point at each one through the attribute an INVERSE names,
+  against every bound other than `[0:?]` (48 in IFC2X3 and IFC4, 52 in IFC4X3,
+  now in `schema/*.json` as `inverseBounds`). So an opening that voids no
+  element, an IFC2X3 placement or shape no product uses, a wall contained in two
+  storeys, or a property set shared by several IFC2X3 types each get a line
+  saying what it means for a reader (`eval/inverse-counts-2026-11-24.md`). Classes
+  outside the schema and duplicate GlobalIds were already reader notes and
+  model findings, and are not repeated.
+- **The schema's own WHERE rules** (2026-11-24, `where-rules.mjs`): all 363
+  IFC2X3, 677 IFC4 and 777 IFC4X3 rules, run by an interpreter for the EXPRESS
+  the schemas are written in, from the buildingSMART `.exp` text
+  (`schema/gen-rules.mjs` writes `schema/rules-*.json`). No rule is coded by
+  hand; DERIVE attributes, the 38-48 functions per schema and the two global
+  RULEs are evaluated too, with ISO 10303-11's three-valued logic (a rule fails
+  only when it is FALSE). The ones an IDS check leans on are said in IDS terms:
+  a wall whose PredefinedType is USERDEFINED with no ObjectType (where a
+  predefinedType facet then looks), a wall typed by a door type, two property
+  sets or two properties of one name. `--no-rules` skips them on the CLI.
+- **In the IDS rows themselves** (2026-11-24, `markModelRules` in
+  `conformance.mjs`): when an element fails a specification and the model
+  also breaks one of those four rules on it, its type, a property set
+  defining it or its type's property set, the failing row says so in a note
+  ("the model breaks IfcWall.CorrectPredefinedType: PredefinedType is
+  USERDEFINED with no name for it, so a predefinedType facet's answer depends
+  on the tool"). On the page, in the CLI text, CSV and HTML reports. In the
+  public files, 3,261 elements would carry such a note, almost all from
+  ISSUE_102's IFC2X3 export that names properties twice; 81 are the bridge
+  members typed by proxy types (`eval/where-rules-seeded-2026-11-24.md`).
+- **Seeded faults** (2026-11-24, `eval/where-rules-seeded.mjs`): eight fault
+  families an IDS check cares about (USERDEFINED with nothing naming it, an
+  occurrence typed by another class's type, two property sets of one name,
+  one property named twice, a negative quantity, a negative positive length,
+  a 3D direction or point in a 2D placement), written into 24 public files from
+  ARCHICAD, Revit, Tekla, SketchUp and others across IFC2X3, IFC4 and IFC4X3:
+  358 seeds, each rule firing on exactly the seeded record and nowhere else,
+  and no finding of the original lost. `ifcopenshell.validate` 0.9.0 agrees on
+  every seeded copy it opens (332 of 332 seeds, the same new failures on all
+  109; the other 26 are in the IFC4X2 and IFC4X3_RC2 files it refuses).
+  `where-rules-seeded.test.mjs` keeps every family on the bundled sample.
+- **Global RULEs and the less direct rules, seeded** (2026-11-24,
+  `eval/where-rules-global-seeds-2026-11-24.md`): seven more families (a second
+  `IfcProject`, a second context with a turned or a moved world origin, an SI
+  unit named for another dimension, an aggregation listing its own whole, a
+  material on a space, storey or project, a material on an opening) in 102
+  public files: 538 seeds, each firing where it was put and nowhere else; with
+  the first eight families on the same files, 1,283 seeds in 15 families.
+  `ifcopenshell.validate` 0.9.0 agrees on all 542 seeded copies it opens
+  (526 of 526 seeds).
+  The run found a typo in the IFC2X3 and IFC4 schemas: their
+  `IfcSameAxis2Placement` compares the first placement's Location with
+  itself, so `IfcRepresentationContextSameWCS` never sees contexts whose
+  origins differ (IFC4X3 fixed it; 57 of 57 IFC4X3 files catch a moved
+  origin, 0 of 45 IFC2X3/IFC4 files do). The conformance pass now runs
+  IFC4X3's comparison on IFC2X3 and IFC4 models too and says so as a
+  `context-origin` note when only that one fails (0 of the 102 public
+  originals; the seeded copies all do).
+- **Cycles of wholes (2026-11-24,
+  [eval/decomposition-cycles-2026-11-24.md](eval/decomposition-cycles-2026-11-24.md)).**
+  Two records that are each other's parts (an assembly holding an assembly
+  that holds it, a port nesting the element it belongs to, two tasks nesting
+  each other) break no WHERE rule and no inverse count in any of the three
+  schemas, and `ifcopenshell.validate` 0.9.0 passes them; IfcTester 0.9.0's
+  partOf check climbs such a chain with no memory of where it has been and
+  never returns. Seeded into the same 102 public files four ways (187 seeds),
+  the schema caught every spatial and containment cycle only because the whole
+  already had a parent, and caught 0 of 28 assembly cycles and 3 of 6 nest
+  cycles. The conformance pass now reports a `decomposition-cycle` for every
+  loop through aggregation, nesting, containment, groups, voids and fills
+  (187 of 187 seeds, 0 of the 102 originals), and a failing IDS row on an
+  element in or below the loop carries a note saying so. A partOf facet here
+  no longer lists an element as its own whole when the walk comes back to it.
+- **Where it shows:** `node cli.mjs --conformance MODEL.ifc [--json]` (exit 1 on
+  any fault, with the outside-schema notes and duplicate GlobalIds). It is also
+  a model warning in every check of a STEP file up to 40 MB, on the page (a
+  MODEL block beside the duplicate GlobalIds) and in the CLI's text and JSON
+  report (`--no-conformance` turns it off). Like duplicate GlobalIds, it does not
+  change the IDS verdict.
+- **How it was checked** (`eval/conformance-2026-11-24.md`): IfcOpenShell's
+  labelled broken files (`test/fixtures/validate`): all 25 `fail-*` files
+  flagged with their fault, and 0 notes on the 13 `pass-*` files. Then
+  `ifcopenshell.validate` 0.9.0 on 492 public files (IfcOpenShell's 293,
+  buildingSMART's IFC 4.3 samples and Sample-Test-Files, opensourceBIM,
+  web-ifc's 108 readable): the same files flagged, 492 of 492, and on records
+  none IfcOpenShell flags that this misses, once ids.mjs's own notes
+  (outside-schema classes, duplicate GlobalIds) are set apart. That includes,
+  since 2026-11-24, all 1,085 of IfcOpenShell's inverse-cardinality lines
+  (47 on its own files, 1,038 on web-ifc's), matched record for record
+  (`eval/inverse-counts-2026-11-24.md`). WHERE rules (2026-11-24,
+  `eval/where-rules-2026-11-24.md`): 26,013 rule failures found by both tools
+  on the same records across the 492 files. 21 more only here, all in one IFC4X3 file
+  that writes an IFC4 class, and 18 only from IfcOpenShell, each its own
+  runner's error (a Python TypeError, a derived attribute it cannot compute,
+  an indeterminate read as true). 0.31 s for AC20-FZK-Haus's 40,455 rule
+  evaluations, where IfcOpenShell's rule runner takes 4.0 s. The two tools differ in two places.
+  IfcOpenShell lets `$` stand in a derived slot, where ISO 10303-21 writes `*`.
+  And IfcOpenShell refuses the draft schemas IFC4X2 and IFC4X3_RC2, which this
+  reads as IFC4 and IFC4X3_ADD2 behind a first note.
+- **What the public files hold:** a Bonsai classification library whose 1,010
+  references `$$` (no comma) leaves unread; IfcOpenShell's own IFC4 property
+  set template file with three templates one attribute short; Bonsai's IFC2X3
+  demo library and template whose owner histories name a cartesian point as the
+  application; a bridge declaring the draft IFC4X2 (read as IFC4, now said
+  first; IfcOpenShell will not open it) whose `.BASE_PLATE.`, `.EDGEBEAM.` and
+  `.RETAININGWALL.` IFC4 does not list; 940 `IfcCurveBoundedPlane`s with `$` where IFC4 needs an empty set.
+
+### COBie 2.4 handover workbook and its QC (2026-11-23)
+
+`cobie.html` (and `node cli.mjs --cobie MODEL.ifc -o OUT.xlsx`) writes the nine
+COBie 2.4 sheets an owner asks for at handover from the model's own data:
+Contact (the people the owner history names, with email, company, phone),
+Facility, Floor, Space (number in Name, room name in Description, floor from
+where the room sits), Zone (`IfcZone` groups and the `*ZoneName` properties a
+Revit COBie set-up keeps on rooms), Type and Component (maintainable products
+only: equipment, terminals, controls, furniture, transport, doors, windows; not
+walls, slabs, pipe runs or fittings), System (`IfcSystem` members that are
+components) and Attribute (every other property, once per name and row).
+Manufacturer, model number, warranty and life are read from the type's
+properties, standard (`Pset_ManufacturerTypeInformation.ModelLabel`) or
+COBie-named, a Revit `COBie.Type.Manufacturer` parameter counting as
+`Manufacturer`. Category is a classification reference, else the OmniClass or
+Uniformat properties a Revit export keeps. A value the model does not hold is
+left blank and listed by the QC; `--na` writes `n/a` in blank optional cells.
+
+Two things exports rarely carry, and the tool supplies honestly:
+
+- **The room of a component.** Revit places doors, windows and most equipment
+  on a storey, not in a room (38 of 99 components in the Duplex model).
+  `--from-geometry` (on by default on the page) runs IFC Quantity Takeoff's
+  room reading and puts each in the room its body stands in (or, with no body
+  it can box, the room its placement point stands in; a fitting set into
+  its wall goes to the room most of its box is in); a door or window
+  gets the rooms on both sides (`101,102`, as COBie allows).
+- **A contact email.** COBie keys every row's `CreatedBy` to a Contact's
+  email, and most owner histories name a login, not an email (all 25 public
+  files below). `--contact "EMAIL,COMPANY,PHONE"` (the page's email box) fills
+  blank `CreatedBy` cells with the person delivering the workbook, and
+  `--created-on` blank `CreatedOn` cells.
+
+`node cli.mjs --cobie-qc WORKBOOK.xlsx` (or a folder of one CSV per sheet, or
+the page's second drop zone) checks any COBie workbook, from this tool or
+another: required cells by stage (`--stage design`, or `handover`, which adds
+manufacturer, warranty, replacement cost, life, nominal sizes, serial number,
+installation and warranty start dates), `n/a` in a key or reference, template
+placeholders (a cell holding a COBie column name: Duplex's 99 components each
+carry `SerialNumber` = "SerialNumber"), duplicate keys, references to floors,
+types, spaces, components or rows that do not exist, `CreatedBy` not a
+contact, emails, ISO dates, numbers, pick lists (Floor category, AssetType,
+duration units), types no component uses, floors with no room and categories
+with no classification code. Exit 1 when it finds errors.
+
+Checked on 25 public exports (eval/cobie-2026-11-23.md): every one wrote a
+workbook; doors and windows placed from geometry alone get exactly the rooms
+the file's own space boundaries name in 791 of 869 cases (37 more get one of
+their two rooms, 19 get a room the file does not name, 22 none); components a
+file puts in a room, with that containment hidden, are placed in the same room
+in 935 of 1,227 cases, another in 89 and none in 203 (left blank); with the
+placement-point fallback for bodies that give no box (2026-11-23,
+eval/cobie-placement-point-2026-11-23.md), 1,068 the same, 95 another and 64
+blank. Since a fix to the room test the same day (a flat, zero-volume piece in
+a room's solid had emptied the room or swollen it to its box: 29 of 852 rooms
+in 12 files, eval/cobie-flat-pieces-2026-11-23.md), 1,218 the same (99.3%), 9
+another and none blank; doors and windows 821 of 869 exactly. Of the 20 given a
+room the file does not name, all 20 are the file's slip (2026-11-23,
+eval/door-extra-room-2026-11-23.md: dental_clinic bounds its 18 bounded windows
+to the roof space outside only, never the office they are in), so an opening
+the file bounds on one side now takes the room geometry finds on the other. On Duplex,
+IfcOpenShell's ifcfm writes the same counts of floors, rooms, zones, types and
+components, and the QC of its workbook finds the 38 components it leaves at
+`n/a`.
+
+### STEP models written as ifcXML that validates (2026-11-24)
+
+The other way round: `node cli.mjs --to-ifcxml model.ifc -o model.ifcxml`
+writes an IFC4 or IFC4X3 STEP model as ifcXML, the standard's XML form, for
+pipelines that query XML (XPath, XSLT, an XML database) or a client who asks
+for it. The layout is the one buildingSMART's XSD gives, not a guess: which
+values are XML attributes, the order of child elements (supertype levels
+first), and which relationships nest under which objects are read from the
+XSD by `schema/gen-ifcxml-layout.py` into `schema/ifcxml-layout-*.json`
+(names only). The spatial tree hangs from the IfcProject, property sets sit
+under the objects they describe, and every entity is written in full once and
+by `href` after that, as buildingSMART's own Annex E examples are.
+
+How it was checked (`eval/ifcxml-export-2026-11-24.md`, `eval/ifcxml-export.mjs`):
+the tiny-house sample, buildingSMART's 41 IFC4 Annex E STEP examples and five
+public exports up to 33 MB (ARCHICAD, Revit and a bridge model, 901,550
+entities) were written and read back: every entity's arguments equal the STEP
+reader's, and the checker's 540 verdicts from the 68 IDS files are the same on
+each export as on its STEP file (3,240 of 3,240). Against the IFC4 ADD2 XSD
+(xmllint) 37 of the 42 small files validate, and every XSD error in the large
+ones is accounted for: either the source left a required attribute `$` (1,137,
+which `--conformance` reports on the STEP file too) or the XSD cannot hold the
+model (680). IFC4's XSD allows one `HasOpenings` per element although EXPRESS
+gives a set, so a wall's second opening keeps its pointer to the wall; the file
+reads back whole, and the command says how many and exits 1. Lists of lists
+are written flat, as the XSD's "list list" says, with `ifc:arraySize` giving
+the rows, which the reader now uses to cut them back. The IFC4X3 ADD2 XSD as published does
+not compile in xmllint (`maxOccurs="?"` in three places and list types built on
+complex types), so IFC4X3 exports follow its layout but are checked by reading
+back only. The check found one reader fault, fixed: an ifcXML file in IFC4X3
+ADD2's own namespace (`.../IFC/RELEASE/IFC4/3/ADD2`) was opened as IFC4.
+
+### The page's "Download as .ifcxml" (2026-11-24)
+
+The checker page offers the same export: after a check of an IFC4 or IFC4X3
+STEP model, *Download as .ifcxml* writes it in the browser's worker with the
+same writer (`ifcxml-writer.mjs` no longer imports `node:fs`; the worker fetches
+`schema/ifcxml-layout-*.json` as it does the schemas). Driven in headless
+Chromium on the tiny-house sample and the three buildingSMART IFC4X3 samples,
+the downloaded files are byte for byte the CLI's apart from the time stamp, and
+the tiny-house download gives the same verdicts as its STEP file on all three
+sample IDS files (`eval/ifcxml-page-download-2026-11-24.md`).
+
+### ifcXML, ifcJSON and IFC5 models written as a STEP .ifc (2026-11-22)
+
+Most BIM tools open only STEP `.ifc` files, and the model fill below edits a
+STEP file's text, so a model that arrived as ifcXML, ifcJSON or IFC5 could be
+checked but not filled or passed on. `step-writer.mjs` writes any model the
+checker reads as a STEP file: every entity, argument for argument, in the
+schema's attribute order. On the page, a non-STEP model gets *Download as
+.ifc*; on the command line, `node cli.mjs --to-step model.ifcxml -o
+model.ifc`. The fill now takes any of these formats: the model is written as
+STEP first and that copy is filled, so the download is a `.ifc`.
+
+Numbers are written as INTEGER or REAL by the schema (the XML and JSON forms do
+not keep `1` and `1.` apart); binary values get STEP's leading digit; nothing is
+made up for a required attribute the source left out (written `$`, and listed).
+
+Checked on 187 public files (eval/to-step-2026-11-22.md, `eval/to-step-twins.mjs`):
+43 ifcXML, 97 ifcJSON and 47 IFC5 models, 78,343 entities. Every written file
+reads back to the same entities (78,343 of 78,343), with the same IDS results
+on the 3 starter and 65 public IDS files (12,716 of 12,716 checks).
+IfcOpenShell opens all 187 written files; where it finds a schema issue that
+the exporter's own STEP twin does not have, the cause is in the source file (an
+ifcJSON converter that drops `IfcFaceOuterBound.Orientation`, a property set
+written with no properties). Filling the 43 ifcXML models against the 65
+public IDS writes the same 351 values, GlobalId for GlobalId, as filling their
+STEP twins (2,795 of 2,795 fills, `eval/to-step-fill.mjs`). The comparison
+found one reader fault, now fixed: ifcJSON compound angles (an IfcSite's
+latitude) kept only their degrees.
+
+### Writing what the IDS asks into the model (2026-11-21)
+
+A check tells you what is missing; the fix usually means going back to the
+authoring tool, mapping a parameter and exporting again. For property values
+the page can now do it in place. After a failing check (on a STEP model, or
+since 2026-11-22 an ifcXML, ifcJSON or IFC5 one, written as STEP first), the
+*Write the missing values into the model* panel (or `node cli.mjs --fill
+model.ifc spec.ids -o filled.ifc`, `model-fill.mjs`) writes into a copy of the
+`.ifc`:
+
+- **values the IDS fixes:** a `simpleValue`, or a list with one allowed value
+  (`Pset_WallCommon.IsExternal = true`, a reference code a client set);
+- **values a person types:** *Download the to-fill table* lists every value it
+  could not decide (GlobalId, class, name, set, property, data type, what the IDS
+  allows, and why it is listed). Type each value in the *Value* column, in Excel,
+  LibreOffice or a text editor (`*` in the GlobalId column gives every listed
+  element that value), and choose the table again. A value the IDS would reject
+  (`EI90` where it allows `EI30 | EI60`, `maybe` for a true/false) is refused
+  with the reason and left in the table.
+
+How it writes, so nothing else changes:
+
+- A value goes into the element's own property set of that name when it has
+  one, and into a new set (one set and one relationship shared by every element
+  getting the same values) when it does not. A value inherited from the type is
+  overridden on the occurrence; the type is left as it was.
+- Property entities are never edited (exports share them). A set several
+  elements share is edited in place only when every one of them gets the same
+  new values; otherwise the elements that change get a copy of the set, with
+  the other properties carried over, and are moved off the original
+  relationship. A type object's set is edited, or a new one added to its
+  `HasPropertySets`.
+- Numbers are written in the model's own units: the IDS says `0.2` metres,
+  a millimetre model gets `IFCLENGTHMEASURE(200.)`. A facet with no data type
+  takes the standard template's (`Pset_WallCommon.LoadBearing` is
+  `IFCBOOLEAN`), else `IFCLABEL`. Text outside ASCII is written as `\X2\`
+  escapes, so the file stays ASCII.
+- Every record it does not touch stays byte for byte as it was; new records go
+  at the end of the DATA section with numbers after the file's highest, and
+  new sets and relationships carry the file's own owner history (IFC2X3
+  requires one) and fresh GlobalIds.
+- A value is written only if every specification applying to that element
+  that names the property accepts it, so filling one check cannot break
+  another the element passes today (two specifications asking `EI30` and `EI60`
+  of the same wall: neither is written, and the table says why).
+- A set name the element already holds as the other kind (a quantity set where
+  a property is asked, or the other way round) is not written beside it:
+  IfcTester reads one set per name, so the new set would hide the old one.
+- The filled file is read again and every written value is tested by every
+  facet on that element that names it, before the download is offered.
+- An IDS with a specification that applies to every entity ("everything is
+  classified", no class named) also checks the new property sets and
+  relationships, and they fail it as the model's own sets do; the summary
+  counts them apart so the before and after numbers can be compared.
+
+**Quantities (2026-11-21).** A failing `Qto_` requirement (or one naming a set
+the element already holds as an `IfcElementQuantity`) is written as a quantity,
+not a property: an `IfcQuantityLength`, `Area`, `Volume`, `Count`, `Weight` or
+`Time`, picked by the facet's data type (`IFCAREAMEASURE` is an area) or, with
+none, by the standard `Qto_` template's. It goes into the element's own
+quantity set of that name, edited or copied as property sets are, or a new
+`IfcElementQuantity` and relationship. Its value is the one the IDS fixes, one
+typed into the table, or, when the element already holds a quantity of the
+same name and kind in another quantity set, that one: IFC2X3 exports from
+Revit and ArchiCAD keep `NetSideArea`, `Width` or `OuterSurfaceArea` in a set
+called `BaseQuantities`, and an IDS written for IFC4 asks for the same number
+under `Qto_WallBaseQuantities`. The value is copied (converted through SI, so
+the units stay right), never computed; when two such sets disagree, nothing
+is copied. A data type that is not a quantity measure
+(`IFCPOSITIVELENGTHMEASURE`, which an `IfcQuantityLength` never holds) is
+refused with that reason.
+
+**Quantities measured from geometry (2026-11-21).** Revit and many other
+exports carry no quantity sets at all, so a `Qto_` requirement had nothing to
+copy and went to the table. Tick *Measure missing Qto_ volumes and areas from
+each element's geometry* on the page (or add `--from-geometry` to `--fill`) and
+quantities no set holds are measured from the element's own body by
+[IFC Quantity Takeoff](../ifc-quantity-takeoff/)'s engine
+(`geometry-quantities.mjs`):
+
+| Quantity | Elements | What is measured |
+| --- | --- | --- |
+| `GrossVolume`, `NetVolume` | any with a body | the body; net less its openings, only when every opening could be cut |
+| `GrossSideArea`, `NetSideArea` | walls | the wall's middle plane |
+| `GrossFootprintArea`, `NetFootprintArea` | walls | the plan at the wall's base |
+| `Width` | walls | the thickness |
+| `GrossArea`, `NetArea` | slabs, plates, coverings, roofs | the extruded profile |
+| `CrossSectionArea` | columns, beams, members, piles | the section at mid-length |
+| `OuterSurfaceArea`, `GrossSurfaceArea` | columns, beams, members, piles with square ends | side faces (the section's outline at mid-length x the length), and those plus both ends; by the authoring tool's convention (below) |
+| `NetWeight`, `GrossWeight` | any element with one material whose density is known | its stored net (gross) volume, else its body's, x the material's density: from your `--densities` table, else the model's `Pset_MaterialCommon` `MassDensity`, else what the model's own stored weights imply when they all agree (below) |
+| `Length` | walls (direction from a straight `Axis`, or from the body's side faces when there is none; extruded or brep bodies) | along that direction, on the plane halfway through the thickness, at the longest level |
+| `Height` | the same walls | the extrusion depth; when a roof or slab clips the wall, the figure its authoring tool's export stores (ARCHICAD: the highest point; Revit: the extrusion depth, so none on a Revit brep), none for other tools; on a brep with a level top, its extent |
+
+**Wall Length and Height (2026-11-21).** The `Axis` curve's own length is not
+the wall's length: ARCHICAD draws it on the reference line, often a face, so
+FZK-Haus's 4.17 m wall has a 4.59 m axis. The axis gives the direction and
+the length is measured on the body's middle plane. On five models that store
+both (three Revit, two ARCHICAD), 465 of 492 lengths are within 2% (the axis
+curve's own length: 370), and 19 of the other 27 are stored lengths that
+disagree with the same exporter's side area and height. Heights are offered
+only where the extrusion depth and the clipped wall's tallest point agree
+(Revit stores one, ARCHICAD the other): 476 of 476 offered heights match.
+Filling walls' `Length` and `Height` on five models wrote 758 values, every
+one passing here and in IfcTester (`eval/wall-axis-lengths-2026-11-21.md`).
+
+**Brep walls and walls with no Axis (2026-11-21).** A faceted body is read
+through its closed shells (the takeoff's `asTerms`), and a wall with no
+`Axis` takes its direction from its side faces. Held out on the same 492
+walls, both give the axis reading's length on 492 of 492; read as fanned
+breps, the level-top rule offers 419 heights, all 419 within 2%. On the 15
+public models, 3,247 of 3,312 walls are now measured (2,955 before), and
+filling `Length` and `Height` on the seven models this reaches leaves 100
+walls failing instead of 305, all 3,478 written values passing here and in
+IfcTester (`eval/wall-brep-lengths-2026-11-21.md`).
+
+**Clipped walls' Height by the authoring tool (2026-11-22).** A wall a roof or
+slab cuts has two heights, and the exporters disagree: ARCHICAD stores the cut
+wall's highest point, Revit the extrusion depth before the cut. The fill now
+reads the tool from the wall's owner history and offers that one figure: on
+the 16 clipped walls that store a Height, 16 of 16 match (ARCHICAD 11, Revit
+5), and 26 more walls get a Height (3,159 of 3,247 measured walls). The
+highest point is also found at a mitred end's corner now (C20's Wand-003:
+2.0257 m, as stored; 1.985 before). Revit's own constraint set was tried as a
+reference and dropped: walls whose top is attached to a roof match it 0 of 67
+times (`eval/wall-cut-top-heights-2026-11-22.md`).
+**Columns', beams', members' and piles' Length (2026-11-22).** A linear
+member's `Qto_` Length is now measured too: the body's length along its
+extrusion (or a faceted body's prism axis). With square ends that is one
+figure every exporter agrees on; with cut ends (a mitre, a fitting) the body's
+extent and its volume over its section part, and the exporters part with them,
+so a cut member gets a Length only from ARCHICAD (volume over section, 16 of 17
+on schependomlaan). A body shorter along its axis than it is wide across it (a
+plate exported as a beam, a strip footing) gets none. On 10 public exports
+with 5,079 stored lengths, 3,227 of the 3,233 offered on elements whose stored
+figure is not one value repeated across pieces of different length are within
+2%. With the stored lengths hidden, the fill wrote 3,262 lengths on five of
+them and 3,189 of the 3,194 with a stored figure match it; IfcTester takes the
+same 3,262 elements from fail to pass (`eval/member-lengths-2026-11-22.md`).
+**Tekla's cut members (2026-11-22).** Tekla's stored Length is the extent
+along the member's own axis, and the axis is the direction of its long side
+faces: the takeoff's guess was 7 degrees off on braces drawn as a polygon
+outline. A cut Tekla member now gets the longest side of the smallest box
+flush with its own faces, unless the box is about as wide as long (a base
+plate) or the section at its middle does not span the box (a downpipe with an
+offset bend). On the three public Tekla exports that is 147 more lengths, all
+147 within 0.1% of Tekla's own figure; 176 cut members held back become 29.
+With the stored lengths hidden the fill writes 1,386, 190 and 25 lengths on
+them, all matching, and IfcTester passes the same elements
+(`eval/tekla-cut-members-2026-11-22.md`).
+**Members' surface areas (2026-11-22).** Coating, galvanising and fire
+protection are priced per square metre of steel, so steel and precast IDS
+files ask for `OuterSurfaceArea` (the side faces, no ends, by the `Qto_`
+definition) and `GrossSurfaceArea` (side faces and both ends). On straight
+members with square ends both are now measured: the section's outline at
+mid-length times the length (an IPE 200 reads 0.768 m2/m, the section
+tables' figure), or on a faceted body the faces square to its axis when what
+is left is two end caps. The exporters disagree with each other and with the
+definition, so each figure is the authoring tool's: ARCHICAD stores the side
+faces as Outer and adds the ends for Gross (114 of 114 Gross, 106 of 114
+Outer within 2%; the 8 others are one flat-strip part); Tekla stores the side
+faces and ends under both names (1,373 of 1,428 Outer, 284 of 296 Gross), and
+on a tube only its outside faces (Mini Project's lifting eyes: the bore was
+doubling the figure); Revit stores the side faces under both names in mm2
+under an m2 unit (ARK_NUS), so it gets Outer only. Other tools get Gross, and
+Outer only where the ends are under 2% of the total; ARCHICAD and Revit tubes
+are held back. With the stored figures hidden the fill writes 4,041 values on
+seven public exports, and IfcTester takes exactly the written elements from
+fail to pass (`eval/member-surfaces-2026-11-22.md`).
+**Weights from a density (2026-11-22).** Steel is bought, lifted and
+transported by the tonne, so steel and precast IDS files ask for
+`NetWeight`. No body defines a weight: it is the volume times the
+material's density, and the density is not a constant. On the three public
+Tekla exports every one of the 1,152 stored weights is the element's stored
+volume times one density per material, to 0.5%, but the offices' catalogues
+differ: S235JR is 8,000 kg/m3 in Mini Project and 7,850 in M3D-CON-CD,
+concrete 2,450 or 2,400, timber 600. A tool that assumed the textbook
+figures (7,850 steel, 2,400 concrete, 500 timber) would have matched 152 of
+1,145. So the density comes from the `--densities` table you type once
+(`material,kg/m3` per line, or `"STEEL/S235JR=7850;CONCRETE/C30=2400"`; on
+the page, a box under the geometry checkbox), else the model's own
+`Pset_MaterialCommon` `MassDensity` (ARCHICAD writes 0 for every material it
+has none for; 0 is ignored), else the density the model's own stored weights
+imply, used only when every element of that material that stores a weight
+and its volume agrees within 0.5%, on two or more elements. Hiding the
+weights of half the elements (odd STEP ids) and learning from the other
+half predicts 562 of 562 within 0.5%. The volume is the element's stored
+`NetVolume` (`GrossVolume` for `GrossWeight`) when it has one, since that is
+what the exporter weighed, and its body's otherwise. A layered material gets
+no density unless the table names it as written. With the stored weights
+hidden and the densities typed as a table, the fill rewrites every stored
+`NetWeight` on the three exports within 0.5% (`eval/member-weights-2026-11-22.md`).
+**Footings (2026-11-22).** A foundation estimate is priced off
+`Qto_FootingBaseQuantities`: `Length`, `Width`, `Height`, `CrossSectionArea`
+and the surface areas (formwork). The only public exports storing the set
+are Tekla's (88 footings in M3D-CON and M3D-CON-CD), and Tekla measures the
+part, not the plan: a pad's `Length` is its depth and `Width`/`Height` its plan
+sides, a strip's `Length` the longest side of its smallest box; `Width` is the
+side along the part's own y axis; the surfaces are every face's area. Those
+are now read from the body: 482 of 505 offered figures within 1% (all within
+0.09%). The other 23 are Tekla's own slips, checked on every one: on non-pad
+parts it writes `CrossSectionArea` as Width x Width (held back) and
+`GrossSurfaceArea` as Length x Height (the faces' total is offered instead).
+Other tools get `GrossSurfaceArea` only. With the stored figures hidden the
+fill writes 505 values and IfcTester takes exactly those from fail to pass
+(`eval/footing-quantities-2026-11-22.md`).
+**Openings (2026-11-22).** `Qto_OpeningElementBaseQuantities` `Width`,
+`Height`, `Depth` and `Area` (what a demolition, core-drilling or
+fire-stopping schedule reads) are read from each `IfcOpeningElement`'s
+extruded body, by its authoring tool: ARCHICAD's `Width` across and `Height`
+upright, `Area` the profile's area and `Depth` the voided wall's thickness;
+Revit's `Depth` the extrusion depth and `Width`/`Height` the profile's own
+sides (2019 and later store a wall opening's upright x side as `Width`, as
+the exporter's source says it turns it; 2010 the y side); Revit 2011 to 2018
+and other tools none. On eight public ARCHICAD and Revit exports 4,532 of
+4,554 offered figures are within 1% of the stored ones, each of the other 22
+an exporter slip read by hand (a roof's area stored on its openings, a 0.30 m
+`Width` on a 1.53 m opening); with the stored figures hidden the fill writes
+5,806 values and IfcTester takes exactly those from fail to pass
+(`eval/opening-quantities-2026-11-22.md`). A Revit wall opening written as a
+brep (Revit 2022 writes 102 of kleine_Wohnung's 168 window cuts that way, a
+stepped box through masonry and insulation, and stores nothing on them) is
+read from its faces: the through direction is a horizontal face normal every
+face is parallel or square to, nearest the host wall's thickness; `Width` its
+upright extent (as the same version's extrusions store it), `Height` across,
+`Depth` the run through, `Area` the largest face square to it. On the 824
+Revit wall openings that do store the set the same reading gives every
+stored `Depth` and every `Width`/`Height` pair (162 ARK_NUS pairs in the
+other order); on the 102 breps `Width` and `Height` equal the window's own
+Revit height and width, 102 of 102. kleine_Wohnung's fill goes from 264 to
+672 written values and the filled model passes; IfcTester agrees on all 672
+(`eval/opening-brep-quantities-2026-11-22.md`).
+**Railings' Length (2026-11-22).** `Qto_RailingBaseQuantities` `Length`
+(what a balustrade or handrail quote is priced by, per metre) is read from the
+railing's body (`railings.mjs`). Revit stores the length of the railing's
+path: a U-shaped balcony rail whose top rail's middle line runs 2.539 +
+5.948 + 2.539 m stores 11.03 m. The body is posts, balusters, panels and rails
+with no path in it, so the path is read off the top rail: the upward faces
+nothing else lies above, joined into runs; each run long and thin enough to be
+a rail is read as a strip (a mitred strip of width w along a polyline of
+length L has area L w and outline 2 L + 2 w) and as a sweep (its volume over
+its cross-section), and the two must agree within 1%. Separate runs add up; a
+lower rail beside a counted one is not counted twice. On the two public
+exports that store the figure (Revit 2019 and 2022; 54 railings) 29 are
+offered and all 29 are within 0.05% of the stored length; 25 are held back (16
+whose body is only upright extrusions, posts or balusters with no rail in it,
+and 9 whose two readings disagree: tessellated round handrails, a cut through
+a corner, lower rails whose section could not be cut). With
+the stored lengths hidden the fill writes the 29 and IfcTester takes exactly
+those from fail to pass. ARCHICAD stores no Qto_ railing length, but its own
+`Länge (A)` on FZK-Haus's two railings (2.00 and 4.29 m) is what the reading
+gives; on eleven public models that store no railing length, 131 of 419
+railings would be filled (`eval/railing-lengths-2026-11-22.md`).
+A railing that is one straight member (Tekla classes single tube posts and
+rails as railings) has no top rail when it stands upright, and a tessellated
+tube defeats the sweep's cut, so when the top-rail reading gives nothing the
+body is read as a prism instead (every face along one axis or in one of its
+two end planes, at least 10 times longer than wide): its length along that
+axis. On one Tekla model exported three times, railing Lengths within 2% of
+Tekla's go from 14, 0 and 0 to 16, 16 and 16 (IFC2X3, IFC4, IFC4X3); the 41
+railings checked against a stored figure elsewhere are unchanged, and 12
+single window bars in an ArchiCAD model are filled too
+(`eval/one-member-railings-2026-11-23.md`).
+**Slab thickness and perimeter (2026-11-22).** `Qto_SlabBaseQuantities`
+`Width` (the slab's thickness) and `Perimeter` (its outline) are measured too:
+the thickness is the body's depth along its extrusion, offered only when the
+body is extruded (a faceted slab's thinnest extent was right on only 158 of
+221: Tekla's grout strips store their profile's width, ARCHICAD's sloped
+pieces a vertical figure); the outline is cut through the slab's middle and
+read off its convex pieces, edges shared by two pieces cancelling. A slab with
+openings gets ARCHICAD's figure (the openings' outlines added) or Revit's (the
+outer outline only, 40 of 42 Revit slabs with openings), and none from other tools. On eleven public exports the
+thickness matches the stored figure on 396 of 396 offered, the perimeter on
+375 of 390 (13 of the other 15 are pieces of a split floor each storing the
+whole floor's figure). With the stored figures hidden, the fill writes 828
+values on eight exports, every one passes the fill's re-read and IfcTester
+takes the same 828 from fail to pass (`eval/slab-width-perimeter-2026-11-22.md`).
+**Doors' and windows' Width, Height, Area and Perimeter (2026-11-22).**
+`Qto_DoorBaseQuantities` and `Qto_WindowBaseQuantities` are read from the
+opening each door or window fills, taken into the element's own placement:
+its width and height, its section across the wall (a round window's pi/4 m2)
+and its bounding rectangle's perimeter. That is what ARCHICAD stores, on 315 of
+315 elements of three exports to the last digit, so ARCHICAD exports get them.
+Revit exports get theirs from the family's own `Width` and `Height`
+parameters, which is what the open-source Revit IFC exporter reads, and which
+the export carries as properties (`Dimensions(Type)`, `Bemaßungen`,
+`PSet_Revit_Dimensions`, ...; the instance's before the type's): on Revit
+2010, 2019 and 2022 exports 796 of 800 stored widths and heights match to the
+last digit, the other 4 a 2010 steel frame's outer size; `Area` as W x H in
+IFC4 files, 99 of 99; no Perimeter (Revit's is the body's outline)
+(`eval/revit-door-window-quantities-2026-11-22.md`). Other tools get none. On four ARCHICAD exports 380 elements
+are offered, all within 2% of the stored figures and 377 to the last digit;
+with the stored figures hidden the fill writes 1,824 values, 1,520 of 1,520
+with a stored figure match, and IfcTester takes exactly the written elements
+from fail to pass (`eval/door-window-quantities-2026-11-22.md`).
+**Spaces' floor area, perimeter, heights and volume (2026-11-22).**
+`Qto_SpaceBaseQuantities` on an `IfcSpace` come from IFC Quantity Takeoff's
+room reading of the space's own solid (or, for a room drawn only as a plan
+outline and a box, that outline through the box): the floor area and outline
+cut 1 cm above its lowest point, its height and its volume. Each name is
+offered only where the exporters' figures and the solid's agree:
+
+| Quantity | Offered on | Held out against stored figures (8 public exports) |
+| --- | --- | --- |
+| `GrossFloorArea`, `GrossPerimeter` | every space read | 528 of 530, 467 of 470 within 2% |
+| `NetFloorArea` | Revit exports (a Revit room already stops at columns and finishes; ARCHICAD takes a per-room reduction off, 0.97 on the FZK-Haus) | 332 of 334 |
+| `Height` | a constant-height space (the solid holds its floor area times its height, as the `Qto_` definition asks) whose top is not a ceiling's underside | 445 of 446 |
+| `FinishCeilingHeight`, `GrossCeilingArea` | a constant-height space | 191 of 191, 191 of 191 |
+| `GrossVolume` | where `Height` is, with a body | 125 of 352, and 218 more the stored figure exactly 1,000 times the solid (ARK_NUS writes litres under cubic metres) |
+| `NetVolume` | a space with a body | 102 of 107; the other 5 HouseZ's mm3 under m3 |
+
+The ceiling rule comes from ARK_NUS: a Revit room stops at a lowered ceiling
+while the Height it stores is the nominal one above (2.9 m over a 2.64 m
+solid); a ceiling covering whose underside sits at the room's top within 3 cm
+catches 29 of its 30 misses. `NetPerimeter` is not offered (the definition
+takes door openings off), nor wall areas, which no exporter's figure here
+matches. With the stored figures hidden, the fill writes 6,931 values on the 12
+public exports with spaces and every one passes the fill's re-read
+(`eval/space-quantities-2026-11-22.md`).
+Curved walls' lengths and other heights are not measured. A value from the model's
+own quantity sets always wins over a measured one, and a measured value still
+has to pass every facet that names it. Values are written to six significant
+figures in the model's units. How close they come: on the two HHS Office
+exports that do store these quantities, 3,666 of 3,858 measured values are
+within 2% of the stored ones, and IFC Quantity Takeoff's own cause finder
+traces all but 2 of the other 192 to the stored figure (a split wall carrying
+the whole wall's value, a net volume stored as gross, half a member's surface
+stored as its cross-section). On Schultz Residence, a Revit export with no
+quantity sets, a cost-estimating IDS written for this check
+(`eval/qto-from-geometry/base-quantities.ids.xml`) went from 225 failing elements
+to 4 (`eval/qto-from-geometry-2026-11-21.md`).
+
+**Tekla's Qto_ property sets (2026-11-23).** Tekla Structures writes every
+`Qto_` set as an `IfcPropertySet`, not an `IfcElementQuantity` (as do some
+Allplan 2024 exports). The fill now measures for those too and writes the
+value into Tekla's own set as a property of the measure, in the model's
+units, instead of sending it to the table. On three public Tekla 2026 exports
+(one model as IFC2X3, IFC4 and IFC4X3) the measured values are within 2% of
+what Tekla stored on 551 of 583, and the cost-estimating IDS above goes from
+97, 117 and 116 failing elements to 17, 37 and 36 (29, 49 and 48 before this
+change); IfcTester counts the same. Wall side areas are held back in such a
+set: Tekla stores both faces, and not exactly twice one face either
+(`eval/qto-psets-2026-11-23.md`).
+
+**One Tekla model in three schemas (2026-11-23).** The same Tekla 2026 model
+exported as IFC2X3, IFC4 and IFC4X3 measured differently: 53 values read
+within 2% of Tekla's in one schema and not in another. Two causes, both fixed.
+Tekla stores a member's `NetVolume` without the section's root fillets (an
+HEA300 x 5 m pile: GrossVolume 0.05625, NetVolume 0.05314 m³), and its IFC2X3
+export draws the body with them. So for a Tekla member that is one extrusion
+of a parametric section, the NetVolume offered now leaves the fillets out and
+GrossVolume keeps them. On 109 such members that store a NetVolume, the
+offered figure matches 109 (37 before), including 85 of 85 on an independent
+Tekla export. Second, Tekla's IFC4 export lays walls on their side (the
+body's own y is up, no Axis). Those walls are now turned upright before they
+are read: 37 walls, and 74 of 74 stored Lengths and Heights match. On Tekla's
+`Qto_` property sets, 649 of 657 measured values are now within 2% (551 of
+583 before; `eval/beam-schema-twins-2026-11-23.md`).
+
+**Attributes (2026-11-21).** A failing attribute requirement (`Description`,
+`ObjectType`, `Tag`, `LongName`, a `PredefinedType` left `$`) is written into the
+element's own record when the attribute is unset (`$` or `''`): the value the
+IDS fixes, or one typed into the table, whose *PropertySet* column reads
+`(attribute)` for these rows. Enumerations take one of the type's own values
+(`partitioning` is written `.PARTITIONING.`, `BANANA` is refused with the list).
+An attribute that already holds a value is never overwritten, even a wrong one:
+that is a modelling decision. Numbers are written as given, because attribute
+values are compared in the model's own units, by this checker and IfcTester.
+A GlobalId, derived, list or object attribute, or one the IDS names by a
+pattern, is counted in the summary, not listed in the table.
+
+Not written: classifications, materials and relationships (counted in the
+summary), a set or property the IDS names by a pattern, and two specifications
+asking different values for one property (the table says which). ifcXML,
+ifcJSON and IFC5 files are checked but not written.
+
+How it was checked: on 4 real exports against 65 public IDS files and the 3
+starter files, every written value read back passes its facet, the lines that
+change are exactly the records the fill says it edited and added, and
+IfcOpenShell opens every filled file and IfcTester passes every written value
+(`eval/model-fill-2026-11-21.md`; `model-fill.test.mjs`).
+
+### The check as a report you send back (2026-11-21)
+
+After a check, press *Download report (HTML)* on the page, or run
+`node cli.mjs model.ifc spec.ids --html report.html` (`html-report.mjs`). It is
+one file with nothing loaded from outside, so it opens offline, survives an
+email attachment and prints (every section opens before printing). It holds
+the verdict, the model and IDS it came from, a table of every specification
+(applicable, pass, fail, pass rate), each specification's failing elements with
+GlobalId and the reason, and three tallies the CSV makes a reader build by hand:
+
+- **Where to start:** the requirements that fail most often. On real exports a
+  single unmapped parameter usually explains a whole row (112 walls missing
+  `Pset_WallCommon.ThermalTransmittance` in the HHS Office architect model).
+- **Failures by IFC class:** whose discipline the failures belong to.
+- **Elements failing the most specifications:** the worst-modelled elements.
+
+A filter box narrows the element rows by GlobalId, name, class or `#id` (the
+report reads fully without it, since mail clients drop scripts). Each
+specification writes its first 1,000 failing elements and says how many it left
+out; the counts are always exact, and the CSV and JSON hold every row. Checked
+on 4 real exports against 65 public IDS files (`eval/html-report-2026-11-21.md`).
 
 ### The IDS as a document people read (2026-11-20)
 
@@ -733,6 +1498,22 @@ also found a fault here: the reader wrote applicability facets in the
 template's column order, which broke ids.xsd on one public set (property
 before attribute); every spreadsheet path now writes ids.xsd's order. Details:
 `eval/excel2ids-sidebyside-2026-11-19.md`.
+
+### Search guides and CSV booleans (2026-11-22)
+
+Three how-to pages for the searches a BIM coordinator types, each with a worked
+example on the sample house whose every number `guides.test.mjs` recomputes:
+[checking a model against an IDS](how-to-check-an-ifc-model-against-an-ids-file.html)
+(3 of 7 starter specifications pass), [writing an IDS in Excel or as a
+CSV](how-to-write-an-ids-file-in-excel.html) (`samples/ids-as-a-spreadsheet.csv`)
+and [filling missing property values](how-to-add-missing-property-values-to-an-ifc-model.html)
+(two typed values: 3 to 5 of 7, three lines of the file changed). Writing the
+second found a real gap: Excel and LibreOffice save a typed `true` to CSV as
+`TRUE`, which `--from-sheet` passed through, so the IDS was INVALID and `--fix`
+did not repair it. The reader now lower-cases `TRUE`/`FALSE` (and `one of:`
+lists of them) on an `IFCBOOLEAN` or `IFCLOGICAL` property and warns with the
+row number; text properties keep their case (`sheet.test.mjs`). The `.xlsx`
+reader already did this for boolean cells.
 
 ### An IDS as a spreadsheet and back (2026-11-19)
 
@@ -1087,7 +1868,9 @@ text is now copied in runs. Every report is identical.
 1. **buildingSMART's test suite.** `eval/fetch-testcases.sh` sparse-clones
    `github.com/buildingSMART/IDS` at commit `870f9c4` and
    `node eval/run-testcases.mjs` scores every pair: `pass-*` must pass,
-   `fail-*` and `invalid-*` must not. Result, 2026-11-16:
+   `fail-*` and `invalid-*` must not. Since 2026-11-25 CI fetches the pairs
+   (`ci-fetch.sh`, run by `platform/ci/run_venture_tests.py`), so
+   `engine.test.mjs` scores them on every change. Result, 2026-11-16:
 
    | facet | right |
    | --- | --- |
@@ -1441,7 +2224,11 @@ faster than IfcTester; its point is needing no install.
   reference and complex properties are not supported (fail). With a
   `dataType`, only values of that type are compared. Measures are converted to
   SI from the property's unit or the project unit before comparing (SI prefixes,
-  squared and cubed units, conversion-based units such as feet, Celsius offset;
+  squared and cubed units, conversion-based units such as feet, Celsius offset,
+  and offset units such as Fahrenheit, where SI = (value - ConversionOffset) x
+  factor and a 1.8 temperature factor is read as IFC4's own Fahrenheit example,
+  so 77 F = 298.15 K; IfcTester 0.9.0.post1 reads that 77 F as 138.6, and this
+  checker read it as -688.8 until the 2026-11-28 quality re-audit;
   derived units are taken as SI).
 - **Bounded properties:** a single IDS value must equal the lower bound, the
   upper bound or the set point; a range restriction needs both bounds inside
@@ -1468,6 +2255,13 @@ faster than IfcTester; its point is needing no install.
 
 ## Limitations
 
+- The model fill (`--fill`, 2026-11-21) writes property values, quantities and
+  unset attributes only, into STEP files only, never computes a quantity from
+  geometry (`ifc-quantity-takeoff` does that; it is not wired in), and decodes the file as one string (models up to about 500 MB).
+  It writes `IfcPropertySingleValue`s; a property the model holds as a list,
+  bounded or enumerated value is replaced by a single value in the element's
+  set. It has been run on four real exports, not yet on a BIM manager's own
+  filled table.
 - The readable document (`--to-doc`) says what each facet asks in English
   only, and has not yet been read by the people it is for; a sentence keeps
   every value verbatim, but a long enumeration stays one long sentence.
@@ -1478,7 +2272,10 @@ faster than IfcTester; its point is needing no install.
   allows no browser calls) and not against the property set, which bSDD gives
   only on a class's property list (`eval/bsdd-links-2026-11-19.md`, Limits).
 
-- ifcJSON is not read. ifcXML is checked on 9 real documents from about
+- ifcJSON is read as the two public converters write it (checked on their
+  97 twins, not on any authoring tool's own export, as none was found); the
+  file is parsed whole, so it must fit in one JavaScript string (about 537
+  MB). ifcXML is checked on 9 real documents from about
   seven exporters and 43 IFC4 STEP/ifcXML twins, not on every tool's output,
   and on no real IFC4X3 file (none was found); an IfcBSplineSurface's control
   points written flat are cut into rows from its knot counts, and left flat
@@ -1579,6 +2376,12 @@ faster than IfcTester; its point is needing no install.
 - ifcXML and ifcZIP test files: xBIM Toolkit, `github.com/xBimTeam/XbimEssentials`
   (`Tests/TestFiles`, CDDL; fetched by `eval/fetch-xbim-samples.sh`, not
   copied here).
+- ifcXML schemas IFC4 ADD2 (`IFC/RELEASE/IFC4/ADD2/XML/IFC4_ADD2.xsd`) and
+  IFC4X3 ADD2 (`IFC/RELEASE/IFC4_3/HTML/IFC4X3_ADD2.xsd`),
+  `github.com/buildingSMART/Standards-builds`, (c) buildingSMART International
+  Limited, used in software development with full attribution; reduced to
+  element and attribute names in `schema/ifcxml-layout-*.json` by
+  `schema/gen-ifcxml-layout.py`, fetched by `eval/fetch-ifcxml-xsd.sh`.
 - STEP/ifcXML twins: buildingSMART's IFC4 ADD2 TC1 Annex E examples,
   `github.com/buildingSMART/Standards-builds`, and two from
   `github.com/GeometryGym/GeometryGymIFCExamples` (MIT); fetched by
@@ -1596,4 +2399,4 @@ judgment of the architect, engineer or BIM manager responsible for the model.
 
 ## License
 
-MIT, see `LICENSE`.
+All rights reserved, see `LICENSE`.

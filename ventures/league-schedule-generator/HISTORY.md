@@ -13,3 +13,10 @@ Results moved out of `portfolio/flagships.yaml`'s `next:` by `portfolio/router/f
 - (moved 2026-11-21) a real tournament; league officials pick and give back games from their own links 2026-11-20 (officiating.mjs, README), next a real league's referees
 - (moved 2026-11-21) Cards and suspensions 2026-11-21 (discipline.mjs: yellow accumulation, reds, bans served on played fixtures only; next: a real league's cards)
 - (moved 2026-11-21) referee crews 2026-11-20 (tournament-referees.mjs: clubs, hours, caps, ejection chain; CP-SAT check, eval/referee-exact.txt)
+- (moved 2026-11-21) alternating A/B weeks 2026-11-21 (eval/practice-exact.txt)
+- (moved 2026-11-22) 3-game nights (eval/three-game-nights.txt): SAT session designs (session-designs.mjs) take every even 10-48 teams on 6 slots, 16 of 19 sizes on 9, to 0 waits
+- (moved 2026-11-23) Swiss page 2026-11-22 (swiss-pairing.html, 51/54 real rounds exact; page checks a round, round-check.mjs)
+- (moved 2026-11-23) Practice slots on shared fields 2026-11-21 (practice.mjs: 95 of 95 CP-SAT optima, eval/practice-exact.txt)
+- (moved 2026-11-23) calc.mjs split 2026-11-23, pages 67-93% lighter; multi-division 217 to 75 kB; main page 226 to 110 kB, searches loaded on demand (eval/page-weight.txt)
+- (moved 2026-11-23) bowling lanes 36 of 36 even (eval/bowling-repeat-sat.txt); bowling averages, handicaps, points, standings from score sheets (bowling-recap.test.mjs)
+- (moved 2026-11-24) Season import 2026-11-23 (importschedule.mjs, 819/819 round-trip, eval/import-roundtrip.txt); next: a real league's export

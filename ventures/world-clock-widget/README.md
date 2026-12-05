@@ -70,7 +70,10 @@ not a rewrite.
 - **No network calls, no API key.** Sunrise/sunset is computed on-device with the classic
   "Sunrise/Sunset Algorithm" from the *Almanac for Computers, 1990* (US Naval Observatory) —
   the same public-domain algorithm behind most open-source sunrise calculators. Accurate to
-  roughly a minute outside the polar circles, which is what a clock widget needs.
+  roughly a minute outside the polar circles, which is what a clock widget needs: checked
+  against the independent NOAA solar-calculator equations for all 40 cities on 14 dates,
+  the two agree within 1.0 minute below 60° latitude and 1.6 minutes at Reykjavík
+  (`site/solar-reference.test.mjs`, 2026-11-29).
 - **Widget clocks tick without needing WidgetKit to refresh every minute.** `Text(date:style:)`
   always renders in the *device's* time zone, which is wrong for a world clock, so
   `CityTimelineProvider` instead pre-generates one timeline entry per minute for the next hour

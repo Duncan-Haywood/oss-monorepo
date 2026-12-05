@@ -1,0 +1,136 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtLirjjT8ZVBjvTnBbk",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T10:06:59Z",
+  "ended": "2026-12-01T10:17:19Z",
+  "wall_minutes": 13.72,
+  "tokens_in": 10540810,
+  "tokens_out": 42911,
+  "cost_usd": 4.3234,
+  "tool_calls": 82,
+  "task": "bet #6 front door: gable overhang framing page with a bench over 12 gable roofs [gable-overhang-framing-page]",
+  "projects": [
+    "residential-takeoff",
+    "wall-framing-takeoff"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21006",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 5,
+  "outcome": "success",
+  "errors": [
+    "GitHub REST rate limit (0/15000) hit at 10:16 UTC when opening the PR; waited about 4 minutes for the reset with wait_for.py --until."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/ROADMAP.md",
+      "issue": "The 2026-12-01 audit entry's 'Not done: the outline (all-hip and mixed) roofs' gable ends (hipframe.mjs)' was not a real gap: outline gable roofs go through roof.mjs and get barges (L outline: 6 barges, 48 blocks), and all-hip roofs have no gable ends. I claimed it, checked it, released it, and corrected the note."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py --bets",
+      "issue": "Its 'Not done' sample listed payapps ROADMAP:107 (state pickers in the waiver and notice panels), which PR #20878 closed the same morning. The entry's own Not done text was never updated, so the gap still looked open."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py --bets",
+      "issue": "The Not done line from the newest bet #6 entry (rake nails in fasteners.mjs) had been claimed a minute earlier by another run (rake-overhang-fasteners). The NEAR check caught it, but --bets still offered it as a gap."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-11-29-roof-framing-takeoff-rafters-hips-valleys-ceiling-joists-and-trusses.md (extended: what the rake costs in lumber, linking the new page)",
+    "ventures/wall-framing-takeoff/README.md (bench paragraph)"
+  ],
+  "goal": "North star: traffic to the paid Residential Takeoff (bet #6) through a search page on the feature that landed the same morning.",
+  "notes": "Security queue: 16 alerts, all claimed (exit 3). IDEAS.md and requests empty. The payapps deploy was red, but PR #20995 fixes it and its CI was queued, so I left the deploy to it. Bench: gable-overhang-bench.mjs counts 12 roofs x 3 rake cases with roof.mjs rakeFraming and optimizeStock over 8-24 ft boards. 12 in ladder adds 3.1-4.8% (only the barges are new boards on 8/12); 24 in ladder 3.3-6.8%; 24 in lookouts 8.9-10.8%. Verification: node --test gable-overhang-bench.test.mjs 5/5; run_venture_tests.py --changed: wall-framing-takeoff 1502, residential-takeoff 1722, open-house-plans 43, 0 failed. risk_review.py: nothing blocked, no check triggered.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "35da89d4-4e86-510e-8ad2-397450da61df",
+    "transcripts": 1,
+    "first": "2026-12-01T10:06:59Z",
+    "last": "2026-12-01T10:20:42Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 74,
+        "input": 141,
+        "output": 42911,
+        "thinking": 7992,
+        "cache_read": 10366758,
+        "cache_write_5m": 0,
+        "cache_write_1h": 173911,
+        "api_equivalent_usd": 4.3234,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 74,
+      "input": 141,
+      "output": 42911,
+      "thinking": 7992,
+      "cache_read": 10366758,
+      "cache_write_5m": 0,
+      "cache_write_1h": 173911,
+      "api_equivalent_usd": 4.3234,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.983,
+    "tool_calls": 82,
+    "tools": {
+      "Bash": 76,
+      "Write": 5,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 13.72,
+      "active_minutes": 13.72,
+      "model_minutes": 7.96,
+      "tool_minutes": 5.76,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "an estimator benching 36 roof cases and writing a pinned guide page",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 92.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

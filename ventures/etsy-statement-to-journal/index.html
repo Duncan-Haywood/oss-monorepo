@@ -65,9 +65,9 @@
 
   <section class="card">
     <h2>1. Your Etsy statement</h2>
-    <p class="note">The CSV from Finances &gt; Payment account, or a monthly statement. Several months in one file are fine: each month becomes its own journal.</p>
     <label for="file">Choose an Etsy statement</label>
-    <input type="file" id="file" accept=".txt,.csv,.tsv,text/plain">
+    <input type="file" id="file" aria-describedby="file-note" accept=".txt,.csv,.tsv,text/plain">
+    <p class="note file-note" id="file-note">The CSV from Finances &gt; Payment account, or a monthly statement. Several months in one file are fine: each month becomes its own journal.</p>
     <label for="paste">…or paste the statement text</label>
     <textarea id="paste" spellcheck="false" wrap="off" placeholder="Date,Type,Title,Info,Currency,Amount,Fees &amp; Taxes,Net,Tax Details ..."></textarea>
     <div class="grid">
@@ -93,9 +93,9 @@
     <p class="stats" id="report-stats"></p>
     <div id="report-findings"></div>
     <h3>Month check</h3>
-    <div class="scroll"><table><thead><tr><th scope="col">Month</th><th scope="col">Last row</th><th class="n" scope="col">You typed</th><th class="n" scope="col">Activity adds up to</th><th scope="col">Agrees</th></tr></thead><tbody id="recon"></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th scope="col">Month</th><th scope="col">Last row</th><th class="n" scope="col">You typed</th><th class="n" scope="col">Activity adds up to</th><th scope="col">Agrees</th></tr></thead><tbody id="recon"></tbody></table></div>
     <h3>Journals</h3>
-    <div class="scroll"><table><thead><tr><th scope="col">Journal</th><th scope="col">Date</th><th scope="col">Account</th><th class="n" scope="col">Debit</th><th class="n" scope="col">Credit</th><th scope="col">Memo</th></tr></thead><tbody id="journals"></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th scope="col">Journal</th><th scope="col">Date</th><th scope="col">Account</th><th class="n" scope="col">Debit</th><th class="n" scope="col">Credit</th><th scope="col">Memo</th></tr></thead><tbody id="journals"></tbody></table></div>
     <h3>Download</h3>
     <p><button type="button" id="dl-xero">Xero journal CSV</button> <button type="button" id="dl-qbo">QuickBooks Online CSV</button> <button type="button" id="dl-iif">QuickBooks Desktop IIF</button> <button type="button" id="dl-csv">Plain CSV</button></p>
     <p class="note">The accounts must already exist in your software under these names or codes. Post the journals, then match each bank deposit in your bank feed to the Etsy deposit line. <button type="button" class="secondary" id="download-findings">Download findings as CSV</button></p>
@@ -139,7 +139,7 @@
     <p>Everything runs in your browser. Your file is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>file_validated</code>, <code>example_loaded</code>, <code>csv_downloaded</code>, <code>journal_downloaded</code>) are counted only in local storage on your device. The counts can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools: <a href="../sales-export-to-journal/">sales export to journal</a> takes any of the eight platform exports and detects which one it is; the <a href="../square-sales-to-journal/">Square sales to journal converter</a> for Square, the <a href="../amazon-settlement-to-journal/">Amazon settlement to journal converter</a> does the same for Amazon sellers, the <a href="../shopify-payout-to-journal/">Shopify payout to journal converter</a> for Shopify stores, the <a href="../stripe-payout-to-journal/">Stripe payout to journal converter</a> for Stripe, the <a href="../paypal-activity-to-journal/">PayPal activity to journal converter</a> for PayPal accounts, the <a href="../shopify-payments-fee-analyzer/">Shopify Payments fee analyzer</a> shows what card fees cost a store, the <a href="../payment-reconciliation-workbench/">payment reconciliation workbench</a> matches payments against invoices, and the <a href="../bank-csv-to-qbo-converter/">bank CSV to QBO converter</a> brings in the bank side.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">

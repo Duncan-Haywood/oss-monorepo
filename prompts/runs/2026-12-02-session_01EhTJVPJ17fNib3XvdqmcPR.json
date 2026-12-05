@@ -1,0 +1,143 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01EhTJVPJ17fNib3XvdqmcPR",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md (scheduled)",
+  "input_sha256": "20453bb101005f0b2b7a2bbd00593c1743d9646a6ac22be06239cc431a0993d8",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T00:56:23Z",
+  "ended": "2026-12-02T01:05:00Z",
+  "wall_minutes": 8.88,
+  "tokens_in": 8366593,
+  "tokens_out": 28190,
+  "cost_usd": 3.2682,
+  "tool_calls": 76,
+  "task": "Security queue empty (13 claimed); routed ventures. Re-landed stalled bet #4 PR #21200 (green, clean). Own slice: bet #6 sketch drag onto another wall (engine function never wired), fixed a permanently failing browser check, consolidated customer post with 10 thin posts folded.",
+  "projects": [
+    "residential-takeoff",
+    "wall-framing-takeoff",
+    "cmmc"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21233",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 2,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "eval-sketch-click.mjs 'walls table has 5 rows' failed on main in both editions (counted the example house before the async sketchplan.mjs load replaced it)",
+      "fix": "waits for 'Sketch loaded' status; now passes"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py --bets",
+      "issue": "'Start here' pointed at bet #6 front-door pages, but bet #6 already has 80 html pages and 3 active open front-door PRs; the real gaps were a stranded engine function and 46 thin posts (fold-candidates), which --bets does not surface."
+    },
+    {
+      "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/eval-sketch-click.mjs",
+      "issue": "a browser check that failed on every run went unnoticed; evals that are not in CI rot silently."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Brief favours wedge/paid-path features; every bet's Next items wait on demand or the owner, and front-door pages are saturated.",
+      "did": "Wired an already-built paid-edition feature and did the owner-requested post consolidation instead of another search page.",
+      "result": "merged with tests; thin posts for the tool 46 -> 36."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-12-02-draw-or-trace-a-floor-plan-for-a-framing-takeoff.md (new customer post, 8 folded)",
+    "docs/posts/2026-11-29-wall-sheathing-takeoff-osb-sheets-nails-rim-lap-and-wall-bracing.md (extended, 2 folded)"
+  ],
+  "goal": null,
+  "notes": "Verification: eval-sketch-click.mjs 21 ok / 0 FAIL (paid), rows check ok (free); node --test sketch.test.mjs page*.test.mjs 185 pass; platform/pages writing tests 75 pass; risk_review: nothing triggered. venture-preflight residential-takeoff run in background, result in PR CI.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "c7c4ff21-a7fd-53f3-88da-03ee4333016d",
+    "transcripts": 1,
+    "first": "2026-12-02T00:56:23Z",
+    "last": "2026-12-02T01:05:16Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 73,
+        "input": 141,
+        "output": 28190,
+        "thinking": 6701,
+        "cache_read": 8234336,
+        "cache_write_5m": 0,
+        "cache_write_1h": 132116,
+        "api_equivalent_usd": 3.2682,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 73,
+      "input": 141,
+      "output": 28190,
+      "thinking": 6701,
+      "cache_read": 8234336,
+      "cache_write_5m": 0,
+      "cache_write_1h": 132116,
+      "api_equivalent_usd": 3.2682,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.984,
+    "tool_calls": 76,
+    "tools": {
+      "Bash": 74,
+      "Edit": 1,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.88,
+      "active_minutes": 8.88,
+      "model_minutes": 5.63,
+      "tool_minutes": 3.25,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "wiring a drag interaction with a browser test (1.5h) plus reading 10 posts and writing a 1,100-word guide (2.5h)",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 122.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

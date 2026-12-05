@@ -6,12 +6,24 @@ import http from "node:http";
 import fs from "node:fs";
 import { timingSafeEqual } from "node:crypto";
 import { createStripe } from "./stripe.mjs";
-import { backfill, applySync, liveMap, summarize, cohorts, breakdown, forecast, concentration, monthsCsv, put } from "./metrics.mjs";
+import { backfill, applySync, liveMap, summarize, cohorts, breakdown, forecast, concentration, monthsCsv, put, has, customerKey } from "./metrics.mjs";
 import { renderDashboard } from "./page.mjs";
 import { notify, validWebhook } from "./alerts.mjs";
 import { pathToFileURL } from "node:url";
 
-export const newState = () => ({ months: {}, last: null, ever: {}, lastSyncAt: null, currency: null, cohorts: [], breakdown: null });
+export const newState = () => ({ months: {}, last: null, ever: {}, lastSyncAt: null, currency: null, cohorts: [], breakdown: null, keys: "customer" });
+
+// State saved before 2026-11-25 keyed `last` and `ever` by subscription id.
+// Re-key them by customer from this sync's subscription list, so the first sync
+// after an upgrade does not book every subscription as churned and every
+// customer as new. An id no longer listed stands for its own customer.
+export function rekeyByCustomer(st, subs) {
+  const keyOf = new Map(subs.map((s) => [s.id, customerKey(s)]));
+  const rekey = (o) => { const out = {}; for (const [id, v] of Object.entries(o || {})) { const k = keyOf.get(id) || id; put(out, k, (has(out, k) ? out[k] : 0) + v); } return out; };
+  if (st.last) st.last = rekey(st.last);
+  st.ever = rekey(st.ever);
+  st.keys = "customer";
+}
 
 const eq = (a, b) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && timingSafeEqual(x, y); };
 export function authorized(header, key) {
@@ -36,6 +48,7 @@ export async function sync(cfg) {
   const now = cfg.now();
   const cur = liveMap(subs, { countPastDue: cfg.countPastDue !== false });
   const st = cfg.state;
+  if (st.keys !== "customer") rekeyByCustomer(st, all);
   if (!st.last) {
     const b = backfill(subs, now, cfg.months || 12);
     st.months = Object.fromEntries(b.months.map((m) => [m.month, m]));
@@ -47,11 +60,12 @@ export async function sync(cfg) {
     st.lastSyncAt = now;
   } else applySync(st, cur, now);
   st.currency = currency; st.skipped = skipped;
+  st.uncounted = subs.filter((s) => s.status === "active" || s.status === "past_due").reduce((a, s) => a + (s.uncounted || 0), 0);
   st.cohorts = cohorts(subs, now, cfg.months || 12);
   st.breakdown = breakdown(subs, { countPastDue: cfg.countPastDue !== false });
   cfg.save();
   try { await notify(cfg, monthList(st)); } catch (e) { console.error("alert failed:", e.message); }
-  return { subscriptions: all.length, counted: Object.keys(cur).length, skipped };
+  return { subscriptions: all.length, counted: Object.keys(cur).length, skipped, uncounted: st.uncounted };
 }
 
 export const monthList = (state) => Object.values(state.months).sort((a, b) => (a.month < b.month ? -1 : 1));
@@ -71,7 +85,7 @@ export function handler(cfg) {
       if (!authorized(req.headers.authorization, cfg.adminKey)) return send(401, "sign in with ADMIN_KEY as the password\n", "text/plain", { "www-authenticate": 'Basic realm="MRR Pulse", charset="UTF-8"' });
       const months = monthList(cfg.state);
       if (req.method === "GET" && url.pathname === "/") {
-        return send(200, renderDashboard({ company: cfg.company || "Your company", summary: summarize(months), months, currency: cfg.state.currency || "usd", lastSyncAt: cfg.state.lastSyncAt, skipped: cfg.state.skipped, cohorts: cfg.state.cohorts || [], forecast: forecast(months), breakdown: cfg.state.breakdown, concentration: concentration(cfg.state.last || {}) }), "text/html; charset=utf-8", { "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'" });
+        return send(200, renderDashboard({ company: cfg.company || "Your company", summary: summarize(months), months, currency: cfg.state.currency || "usd", lastSyncAt: cfg.state.lastSyncAt, skipped: cfg.state.skipped, uncounted: cfg.state.uncounted || 0, cohorts: cfg.state.cohorts || [], forecast: forecast(months), breakdown: cfg.state.breakdown, concentration: concentration(cfg.state.last || {}) }), "text/html; charset=utf-8", { "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'" });
       }
       if (req.method === "GET" && url.pathname === "/v1/metrics") return send(200, { currency: cfg.state.currency, lastSyncAt: cfg.state.lastSyncAt, summary: summarize(months) });
       if (req.method === "GET" && url.pathname === "/v1/forecast") return send(200, forecast(months, { horizon: Math.min(24, Math.max(1, Number(url.searchParams.get("months")) || 6)) }));

@@ -1,0 +1,123 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01XpHqybrVJvamQf6BdKVKbf",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow the instructions in ./prompt.md",
+  "input_sha256": "a95acf6830a32a2c29069de8f58ac9e91b9d15222370af23d20d85212df760f1",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T18:38:55Z",
+  "ended": "2026-11-30T18:47:29Z",
+  "wall_minutes": 11.23,
+  "tokens_in": 8736948,
+  "tokens_out": 42506,
+  "cost_usd": 3.7902,
+  "tool_calls": 75,
+  "task": "bet #2 front door: /jobshop/how-to-quote-metal-stamping guide, engine-checked",
+  "projects": [
+    "jobshop-quote"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20769",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 7,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets suggested the jobshop-quote 'sample rate card' gap from ROADMAP Done notes, but slug_dupe showed an open PR (#20761) and a claim branch for it already; the gap list could skip gaps whose slug already has a live claim."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-11-24-one-page-for-machine-shops.md (extended: quoting metal stamping by the strip)"
+  ],
+  "goal": "$10k MRR: traffic to bet #2 (Job Shop Quote) from searches stampers make",
+  "notes": "Security queue: 21 alerts, all claimed (exit 3). IDEAS.md and requests were empty. Routed to ventures/1. Every bet's ROADMAP Next items wait on demand, so roadmap_claim --bets pointed to front-door pages for bet #2, which had the fewest. Built /how-to-quote-metal-stamping: the strip layout two ways round, coil steel on the pitch x width blank, the die set as setup, the press run at 1/spm, tumble, outside plating and fallout; the die quoted on its own or spread over the forecast. The example is checked to the cent against computeCost in apps/jobshop-quote/test/unit/site-stamping-example.test.ts (3 tests: blank weight, breaks without the die, breaks with the die as an extra). The page's own checks are in apps/jobshop-site/test/unit/stamping-guide.test.ts (4 tests). Product finding: the engine rounds unitPriceCents up to the whole cent, which adds about 4% (304.18 of 8000.00) to a 50,000-part line at about 15 cents each; filed as jobshop-quote ROADMAP Next 18 (a price per 1,000). Verification: jobshop-site unit tests 19 files / 236 tests passed; jobshop-quote test:unit 110 files / 1122 tests passed; tsc --noEmit clean in both apps; biome check clean; run_venture_tests --changed 2 suites, 0 failed (jobshop-quote partly run, its own workflow covered by the test:unit run above). venture-preflight.mjs jobshop-quote: clean (exit 0).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "25ef485c-4181-5924-8993-cba21b0eca8f",
+    "transcripts": 1,
+    "first": "2026-11-30T18:38:55Z",
+    "last": "2026-11-30T18:50:08Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 69,
+        "input": 131,
+        "output": 42506,
+        "thinking": 8190,
+        "cache_read": 8583973,
+        "cache_write_5m": 0,
+        "cache_write_1h": 152844,
+        "api_equivalent_usd": 3.7902,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 69,
+      "input": 131,
+      "output": 42506,
+      "thinking": 8190,
+      "cache_read": 8583973,
+      "cache_write_5m": 0,
+      "cache_write_1h": 152844,
+      "api_equivalent_usd": 3.7902,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 75,
+    "tools": {
+      "Bash": 74,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 11.23,
+      "active_minutes": 11.23,
+      "model_minutes": 6.32,
+      "tool_minutes": 4.91,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "a senior estimator-writer drafting one engine-checked guide with tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 158.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

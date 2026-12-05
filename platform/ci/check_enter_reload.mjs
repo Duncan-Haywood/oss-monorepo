@@ -54,22 +54,25 @@ async function main() {
   const limit = args.includes('--limit') ? +args[args.indexOf('--limit') + 1] : 0;
   const only = args.includes('--only') ? args[args.indexOf('--only') + 1] : '';
   const dirs = args.flatMap((a, i) => (a === '--root' ? [args[i + 1]] : []));
-  const scan = (dirs.length ? dirs : ['ventures']).map((d) => `'${d.replace(/'/g, '')}'`).join(' ');
+  const scan = dirs.length ? dirs : ['ventures'];
   const { chromium } = require('playwright');
   const root = process.cwd();
   const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
   const server = http.createServer((req, res) => {
-    let file = path.join(root, decodeURIComponent(req.url.split('?')[0]));
-    if (!file.startsWith(root)) { res.statusCode = 403; return res.end(); }
+    // Resolve under root and refuse anything that escapes it (../, encoded or not).
+    let file = path.resolve(root, '.' + path.sep + decodeURIComponent(req.url.split('?')[0]));
+    if (file === root) file = path.join(root, 'index.html');
+    if (!file.startsWith(root + path.sep)) { res.statusCode = 403; return res.end(); }
     if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
-    if (!fs.existsSync(file)) { res.statusCode = 404; return res.end(); }
+    // Check the final path (a directory's index.html) again right before it is read.
+    if (!file.startsWith(root + path.sep) || !fs.existsSync(file)) { res.statusCode = 404; return res.end(); }
     res.setHeader('content-type', types[path.extname(file)] || 'application/octet-stream');
     fs.createReadStream(file).pipe(res);
   }).listen(0);
   await new Promise((r) => server.on('listening', r));
   const port = server.address().port;
 
-  let files = cp.execSync(`find ${scan} -name '*.html' -not -path '*/node_modules/*' -not -path '*/test*' -not -path '*/fixtures/*'`)
+  let files = cp.execFileSync('find', [...scan, '-name', '*.html', '-not', '-path', '*/node_modules/*', '-not', '-path', '*/test*', '-not', '-path', '*/fixtures/*'])
     .toString().trim().split('\n').filter((f) => f && f.includes(only)).sort()
     .filter((f) => /<form\b/i.test(fs.readFileSync(f, 'utf8')));
   if (limit) files = files.slice(0, limit);

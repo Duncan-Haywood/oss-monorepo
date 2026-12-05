@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-factuur in de bouw: verlegging van heffing, gemeten</title>
+<meta name="description" content="Peppol-factuur van een onderaannemer in de bouw: verlegging van heffing (AE), de vermelding van 2023, eenheden u, uur, lm, st. Wat de regels weigeren, gemeten.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/e-factuur-bouw-medecontractant.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="E-factuur in de bouw: verlegging van heffing, gemeten">
+<meta property="og:description" content="Peppol-factuur van een onderaannemer in de bouw: verlegging van heffing (AE), de vermelding van 2023, eenheden u, uur, lm, st. Wat de regels weigeren, gemeten.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/e-factuur-bouw-medecontractant.html">
+<meta property="og:locale" content="nl_BE">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Welke btw-categorie heeft een factuur met verlegging van heffing in de bouw?", "acceptedAnswer": {"@type": "Answer", "text": "Categorie AE (verlegging) aan 0 %, op elke betrokken regel en in de btw-uitsplitsing, met een reden als tekst (BT-120) of de code VATEX-EU-AE (BT-121). De officiële regels vragen een van beide (BR-AE-10) en weigeren elk ander tarief dan 0 % (BR-AE-05), ook 6 %. Of uw werk onder de medecontractantregeling valt, bekijkt u met uw boekhouder."}}, {"@type": "Question", "name": "Ziet de controle of ik de vermelding van 2023 gebruik?", "acceptedAnswer": {"@type": "Answer", "text": "Nee. Geen enkele regel leest de tekst van de reden. In onze meting gaf een factuur met de oude vermelding („Btw te voldoen door de medecontractant”) geen enkele melding, net als die met de vermelding van 2023. Welke tekst op uw factuur moet, zegt art. 20 § 3 KB nr. 1; controleer de sjabloon van uw facturatiesoftware zelf."}}, {"@type": "Question", "name": "Moet het btw-nummer van de hoofdaannemer op de e-factuur?", "acceptedAnswer": {"@type": "Answer", "text": "Voor de officiële regels het btw-nummer van de koper (BT-48) of anders zijn ondernemingsnummer als identificatie (BT-47). In onze meting slaagde een AE-factuur met alleen het ondernemingsnummer van de klant; zonder beide werd ze geweigerd (BR-AE-02)."}}, {"@type": "Question", "name": "Mag ik „u”, „uur”, „lm” of „st” als eenheid schrijven?", "acceptedAnswer": {"@type": "Answer", "text": "Niet in het eenheidsveld van het bestand. De regels aanvaarden daar alleen UN/ECE-codes (BR-CL-23): HUR voor een uur, MTR voor een meter, LM voor een lopende meter, MTK voor een vierkante meter, C62 voor een stuk, LS voor een forfait. In onze meting werden „u”, „uur”, „lm”, „st” en „forfait” allemaal geweigerd. De omschrijving van de regel mag houden wat uw klant gewend is."}}, {"@type": "Question", "name": "Hoe zet ik een inhouding als waarborg op de e-factuur?", "acceptedAnswer": {"@type": "Answer", "text": "Niet als korting: als korting ingevoerd verlaagt ze het maatstafbedrag van de factuur, en geen enkele regel ziet het (onze meting). Een waarborg dekt de uitvoering van de werken; ze is geen prijsvermindering. Hoe u ze op de factuur en in het te betalen bedrag toont, bekijkt u met uw boekhouder en uw onderaannemingscontract."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}code{overflow-wrap:anywhere}</style>
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="peppol-factuur-controleren.html">Peppol-factuur controleren</a> · <a href="rules/nl/index.html">Foutcodes uitgelegd</a> · <a href="belgium-e-invoice-mandate.html" hreflang="en" lang="en">Belgium mandate (English)</a></p>
+<header>
+<h1>E-factuur in de bouw: verlegging van heffing, eenheden en waarborg</h1>
+<p class="lede">Een elektricien, een gyprocplaatser of een loodgieter die als onderaannemer werkt, factureert de hoofdaannemer met verlegging van heffing (de medecontractantregeling), rekent in uren, lopende meters en stuks, en ziet 5 % waarborg ingehouden. Tussen Belgische ondernemingen gaat die factuur sinds 1 januari 2026 als gestructureerde e-factuur over Peppol. Wij schreven een typische onderaannemersfactuur en veranderden telkens één gewoonte: wat de officiële regels weigeren, wat alleen deze tool ziet, en wat erdoor glipt zonder dat iemand het ziet.</p>
+<p><a class="cta" href="./?profil=peppol#drop">Bouwfactuur controleren</a> <a class="cta alt" href="peppol-factuur-controleren.html">Hoe de Peppol-controle werkt</a></p>
+<p class="fine">Gratis, zonder account; het bestand verlaat uw computer niet. Termijnen en bronnen: <a href="belgium-e-invoice-mandate.html" hreflang="en">Belgium e-invoicing mandate</a>.</p>
+</header>
+<section>
+<h2>Wat een factuur met verlegging van heffing in het bestand draagt</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Op papier</th><th scope="col">In de e-factuur (Peppol BIS)</th><th scope="col">Regel</th></tr></thead>
+<tbody>
+<tr><td>“Verlegging van heffing”, geen btw</td><td>categorie <code>AE</code>, tarief 0 %, op elke regel en in de btw-uitsplitsing</td><td><a href="rules/nl/br-ae-05.html">BR-AE-05</a></td></tr>
+<tr><td>de vermelding</td><td>reden als tekst (BT-120) en code <code>VATEX-EU-AE</code> (BT-121); de regels vragen een van beide</td><td><a href="rules/nl/br-ae-10.html">BR-AE-10</a></td></tr>
+<tr><td>de hoofdaannemer</td><td>zijn btw-nummer (BT-48) of zijn ondernemingsnummer (BT-47)</td><td><a href="rules/nl/br-ae-02.html">BR-AE-02</a></td></tr>
+<tr><td>werf, contract</td><td>referentie van de koper (BT-10) of bestelnummer (BT-13), minstens een van beide</td><td><a href="rules/nl/peppol-en16931-r003.html">PEPPOL-EN16931-R003</a></td></tr>
+<tr><td>u, uur</td><td><code>HUR</code></td><td rowspan="5"><a href="rules/nl/br-cl-23.html">BR-CL-23</a></td></tr>
+<tr><td>lm, lopende meter</td><td><code>LM</code> (of <code>MTR</code>, meter)</td></tr>
+<tr><td>m², m2</td><td><code>MTK</code></td></tr>
+<tr><td>st, stuk</td><td><code>C62</code></td></tr>
+<tr><td>forfait</td><td><code>LS</code></td></tr>
+</tbody>
+</table>
+</div>
+<p class="fine">De eenheidscodes komen uit UN/ECE-aanbeveling 20 en 21; de lijst die de tool toepast is die van de officiële regel BR-CL-23. “u” is in het Frans een eenheid (unité) en in het Nederlands een uur: de tool vraagt welke van de twee, in plaats van te raden.</p>
+</section>
+<section>
+<h2>De vermelding sinds 2023</h2>
+<p>Sinds 1 januari 2023 vraagt art. 20 § 3 KB nr. 1 (ingevoegd bij het KB van 26 oktober 2022, BS 10 november 2022) een langere vermelding op een factuur met verlegging van heffing voor werk in onroerende staat. Zoals Belgische adviseurs ze citeren:</p>
+<blockquote><p>Verlegging van heffing. Bij gebrek aan schriftelijke betwisting binnen een termijn van één maand na de ontvangst van de factuur, wordt de afnemer geacht te erkennen dat hij een belastingplichtige is gehouden tot de indiening van periodieke aangiften. Als die voorwaarde niet vervuld is, is de afnemer ten aanzien van die voorwaarde aansprakelijk voor de betaling van de verschuldigde belasting, interesten en geldboeten.</p></blockquote>
+<p class="fine">Bron: <a href="https://www.practicali.be/blog/verlegging-btw-werk-in-onroerende-staat-nieuwe-factuurvermelding" rel="noopener">Practicali, nieuwe factuurvermelding</a>, op 30 november 2026 gelezen. Wij citeren een adviseur, niet het Belgisch Staatsblad zelf: vergelijk de tekst met de bekendmaking of met uw boekhouder voordat u uw sjabloon aanpast. In de e-factuur hoort deze tekst in de reden (BT-120), naast de code VATEX-EU-AE.</p>
+</section>
+<section>
+<h2>Gemeten: wat de regels zien</h2>
+<p>Ons voorbeeld is verzonnen: een elektriciteitsbedrijf uit Gent, onderaannemer op een werf in Antwerpen, factureert de hoofdaannemer voor 32 uur installatie, 46 meter kabelgoten en een forfait materiaal, 3.540,00 euro zonder btw, met verlegging van heffing. Beide partijen hebben een Peppol-adres met hun ondernemingsnummer (schema 0208). De e-factuurmaker van deze tool schreef het bestand als Peppol BIS Billing 3.0 (UBL); in elke variant verandert één gewoonte. Elk bestand werd gecontroleerd met de officiële regels (het EN 16931-Schematron van CEN en de Peppol BIS 3.0-regels) en met de eigen controles van deze tool. Voor de eenheden draagt het bestand de afkorting zoals software met een vrij eenheidsveld ze verstuurt; de kolom van de maker zegt wat die met dezelfde invoer doet.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Bestand</th><th scope="col">e-factuurmaker</th><th scope="col">officiële regels</th><th scope="col">deze tool</th></tr></thead>
+<tbody>
+<tr><td>juist: AE, 0 %, de vermelding van 2023 en de code VATEX-EU-AE, btw-nummer van beide partijen</td><td>schrijft het bestand</td><td>geen melding</td><td>geen melding</td></tr>
+<tr><td>oude vermelding (“Btw te voldoen door de medecontractant”) in plaats van die van 2023</td><td>schrijft het bestand</td><td>geen melding</td><td>geen melding</td></tr>
+<tr><td>alleen de code VATEX-EU-AE, zonder tekst</td><td>weigert (vermelding als tekst ontbreekt)</td><td>geen melding</td><td>geen melding</td></tr>
+<tr><td>alleen de tekst, zonder code</td><td>schrijft het bestand</td><td>geen melding</td><td>geen melding</td></tr>
+<tr><td>AE zonder enige vermelding (geen tekst, geen code)</td><td>weigert (vermelding als tekst ontbreekt)</td><td>geweigerd: <a href="rules/nl/br-ae-10.html">BR-AE-10</a></td><td>fout INV-035</td></tr>
+<tr><td>hoofdaannemer zonder btw-nummer, met ondernemingsnummer</td><td>schrijft het bestand</td><td>geen melding</td><td>geen melding</td></tr>
+<tr><td>hoofdaannemer zonder btw-nummer en zonder ondernemingsnummer</td><td>weigert (identificatie van de klant)</td><td>geweigerd: <a href="rules/nl/br-ae-02.html">BR-AE-02</a></td><td>fout INV-068</td></tr>
+<tr><td>toch 21 % btw aangerekend (categorie S)</td><td>schrijft het bestand</td><td>geen melding</td><td>geen melding</td></tr>
+<tr><td>AE met 21 % in plaats van 0 %</td><td>weigert (tarief)</td><td>geweigerd: <a href="rules/nl/br-ae-05.html">BR-AE-05</a>, <a href="rules/nl/br-co-17.html">BR-CO-17</a></td><td>fout INV-018, INV-038</td></tr>
+<tr><td>AE met 6 % (renovatietarief) in plaats van 0 %</td><td>weigert (tarief)</td><td>geweigerd: <a href="rules/nl/br-ae-05.html">BR-AE-05</a>, <a href="rules/nl/br-co-17.html">BR-CO-17</a></td><td>fout INV-018, INV-038</td></tr>
+<tr><td>vrijgesteld (E) in plaats van AE, vermelding “Verlegging van heffing”</td><td>schrijft het bestand</td><td>geen melding</td><td>waarschuwing INV-070</td></tr>
+<tr><td>niet onderworpen (O) in plaats van AE, oude vermelding</td><td>weigert (btw-nummers bij O)</td><td>geweigerd: <a href="rules/nl/br-o-02.html">BR-O-02</a></td><td>waarschuwing INV-070</td></tr>
+<tr><td>uren geschreven als “u” in plaats van HUR</td><td>weigert, vraagt C62 of HUR</td><td>geweigerd: <a href="rules/nl/br-cl-23.html">BR-CL-23</a></td><td>fout INV-069, vraagt C62 of HUR</td></tr>
+<tr><td>uren geschreven als “uur” in plaats van HUR</td><td>schrijft de code HUR</td><td>geweigerd: <a href="rules/nl/br-cl-23.html">BR-CL-23</a></td><td>fout INV-069, stelt HUR voor</td></tr>
+<tr><td>lopende meter geschreven als “lm” in plaats van MTR</td><td>schrijft de code LM</td><td>geweigerd: <a href="rules/nl/br-cl-23.html">BR-CL-23</a></td><td>fout INV-069, stelt LM voor</td></tr>
+<tr><td>materiaal geschreven als “st” (stuks) in plaats van een code</td><td>schrijft de code C62</td><td>geweigerd: <a href="rules/nl/br-cl-23.html">BR-CL-23</a></td><td>fout INV-069, stelt C62 voor</td></tr>
+<tr><td>materiaal geschreven als “forfait” in plaats van LS</td><td>schrijft de code LS</td><td>geweigerd: <a href="rules/nl/br-cl-23.html">BR-CL-23</a></td><td>fout INV-069, stelt LS voor</td></tr>
+<tr><td>inhouding van 5 % waarborg ingevoerd als korting op de factuur</td><td>schrijft het bestand</td><td>geen melding</td><td>geen melding</td></tr>
+<tr><td>geen verwijzing naar werf of contract</td><td>waarschuwt (referentie van de klant)</td><td>geweigerd: <a href="rules/nl/peppol-en16931-r003.html">PEPPOL-EN16931-R003</a></td><td>fout PP-005</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">Gemeten op 30 november 2026 met <code>e-factuur-bouw-bench.mjs</code> in de broncode van deze tool; elke cel is aan het resultaat van het script gekoppeld. “Geen melding” betekent dat het bestand de regels doorstaat, niet dat de btw-behandeling voor uw werk de juiste is, en niet dat uw toegangspunt of uw klant het aanvaardt.</p>
+<p><strong>Wat geweigerd wordt:</strong> elke eenheid die geen code is. “u”, “uur”, “lm”, “st” en “forfait” falen allemaal op BR-CL-23, terwijl de rest van de factuur juist is. Ook geweigerd: een AE-factuur zonder enige vermelding (BR-AE-10), zonder btw-nummer en zonder ondernemingsnummer van de klant (BR-AE-02), met een ander tarief dan 0 %, ook 6 % (BR-AE-05), een factuur in categorie O met de btw-nummers erop (BR-O-02), en een factuur zonder referentie van de koper en zonder bestelnummer (PEPPOL-EN16931-R003).</p>
+<p><strong>Wat erdoor glipt:</strong> niets in het bestand zegt dat een werf onder de medecontractantregeling valt. Een factuur die 21 % btw aanrekent doorstaat alle officiële regels; een factuur in categorie E (vrijgesteld) met “Verlegging van heffing” als reden ook. De oude vermelding doorstaat alles: geen enkele regel leest de tekst. Een waarborg die als korting is ingevoerd, verlaagt het bedrag zonder btw met 177,00 euro, en geen enkele regel ziet het.</p>
+<p><strong>Wat de meting in onze tool veranderde, op 30 november 2026:</strong> de e-factuurmaker schreef 32 “u” werk als 32 stuks (C62), omdat “u” in het Frans een eenheid is. Nu vraagt hij C62 of HUR, en de controle INV-069 stelt dezelfde keuze voor. “uur”, “uren”, “st”, “stuk” en “stuks”, die hij eerst weigerde, leest hij nu als HUR en C62. De controle INV-070, die waarschuwt als de reden over verlegging spreekt zonder categorie AE, herkent nu ook de oude woorden “medecontractant” en “cocontractant”.</p>
+</section>
+<section>
+<h2>Voor u verstuurt</h2>
+<ul>
+<li><strong>Categorie AE aan 0 %</strong> op elke regel met verlegging, met de vermelding als tekst en de code VATEX-EU-AE; nooit E of O in de plaats.</li>
+<li><strong>De vermelding van 2023</strong> in de sjabloon van uw facturatiesoftware, niet de oude; geen controle ziet het verschil.</li>
+<li><strong>Het btw-nummer van de hoofdaannemer,</strong> of minstens zijn ondernemingsnummer.</li>
+<li><strong>De eenheden als code</strong> in uw facturatiesoftware (tabel hierboven); de omschrijving mag “32 u” of “46 lm” blijven.</li>
+<li><strong>De waarborg</strong> niet als korting; hoe u ze toont, bekijkt u met uw boekhouder en uw contract.</li>
+<li><strong>De werf of het onderaannemingscontract</strong> als referentie (BT-10 of BT-13): Peppol weigert een factuur zonder een van beide.</li>
+<li><strong>Het Peppol-adres</strong> van uw klant: tien cijfers, zonder BE en zonder punten. Zie <a href="peppol-factuur-controleren.html">Peppol-factuur controleren</a>.</li>
+</ul>
+</section>
+<section>
+<h2>Voor bouwbedrijven, boekhouders en facturatieteams</h2>
+<p>Een betalende dienst die elke geschonden regel in begrijpelijk Nederlands, Frans of Duits uitlegt, een verbeterd bestand voorstelt en de facturen van veel klanten tegelijk controleert, is in ontwikkeling. Er is nog niets te koop: <a href="https://marisstella.app/industries/eu-e-invoicing/">vroege toegang en termijnen</a>.</p>
+</section>
+<section id="faq">
+<h2>Veelgestelde vragen</h2>
+<h3>Welke btw-categorie heeft een factuur met verlegging van heffing in de bouw?</h3>
+<p>Categorie AE (verlegging) aan 0 %, op elke betrokken regel en in de btw-uitsplitsing, met een reden als tekst (BT-120) of de code VATEX-EU-AE (BT-121). De officiële regels vragen een van beide (BR-AE-10) en weigeren elk ander tarief dan 0 % (BR-AE-05), ook 6 %. Of uw werk onder de medecontractantregeling valt, bekijkt u met uw boekhouder.</p>
+<h3>Ziet de controle of ik de vermelding van 2023 gebruik?</h3>
+<p>Nee. Geen enkele regel leest de tekst van de reden. In onze meting gaf een factuur met de oude vermelding („Btw te voldoen door de medecontractant”) geen enkele melding, net als die met de vermelding van 2023. Welke tekst op uw factuur moet, zegt art. 20 § 3 KB nr. 1; controleer de sjabloon van uw facturatiesoftware zelf.</p>
+<h3>Moet het btw-nummer van de hoofdaannemer op de e-factuur?</h3>
+<p>Voor de officiële regels het btw-nummer van de koper (BT-48) of anders zijn ondernemingsnummer als identificatie (BT-47). In onze meting slaagde een AE-factuur met alleen het ondernemingsnummer van de klant; zonder beide werd ze geweigerd (BR-AE-02).</p>
+<h3>Mag ik „u”, „uur”, „lm” of „st” als eenheid schrijven?</h3>
+<p>Niet in het eenheidsveld van het bestand. De regels aanvaarden daar alleen UN/ECE-codes (BR-CL-23): HUR voor een uur, MTR voor een meter, LM voor een lopende meter, MTK voor een vierkante meter, C62 voor een stuk, LS voor een forfait. In onze meting werden „u”, „uur”, „lm”, „st” en „forfait” allemaal geweigerd. De omschrijving van de regel mag houden wat uw klant gewend is.</p>
+<h3>Hoe zet ik een inhouding als waarborg op de e-factuur?</h3>
+<p>Niet als korting: als korting ingevoerd verlaagt ze het maatstafbedrag van de factuur, en geen enkele regel ziet het (onze meting). Een waarborg dekt de uitvoering van de werken; ze is geen prijsvermindering. Hoe u ze op de factuur en in het te betalen bedrag toont, bekijkt u met uw boekhouder en uw onderaannemingscontract.</p>
+</section>
+<footer>
+<p><strong>Zonder garantie (no warranty).</strong> Deze tool is gratis en wordt geleverd zoals hij is, zonder enige uitdrukkelijke of stilzwijgende garantie. Dit is geen juridisch, fiscaal, financieel of boekhoudkundig advies en vervangt geen deskundige (not legal, tax, financial, or accounting advice). <strong>Controleer het resultaat zelf voordat u erop vertrouwt.</strong> Voor zover de wet het toelaat, zijn de auteurs niet aansprakelijk voor schade door het gebruik.</p>
+<p><strong>Niets verlaat uw browser.</strong> Alle controles lopen lokaal. Deze pagina laadt geen script en telt niets. Data en regels kunnen veranderen; bepalend zijn de actuele teksten van de FOD Financiën. Deze pagina zegt niet of uw werk onder de verlegging van heffing valt. Deze Nederlandse tekst is geschreven zonder nalezing door een moedertaalspreker.</p>
+<p class="support">Free to use and source available. Gratis en met open broncode: de <a href="LICENSE" rel="noopener">code valt onder de licentie FSL-1.1-MIT</a>; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> is vrijwillig en verandert niets aan wat de tool doet.</p>
+</footer>
+</main>
+</body></html>

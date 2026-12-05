@@ -33,13 +33,18 @@ row below. Every flag's measurements are in the README section named after it.
 | Did the slope change? | `--hinge-test` (one change), `--two-hinge-test` (two) |
 | Did it change at a date I name (a launch, a law)? | `--known-date <label>`; with comparison columns `--donors all` (synthetic control) |
 | Several columns measured at the same points | `--columns a,b,c` |
+| When did the cycle peak and bottom out (recessions, a business's up and down years)? | `--turns`; several indicators at once `--turns --columns a,b,c` (a composite index); on the page, the "Peaks and troughs" card |
 | A feed that repeats stale values for a while | `--spells` |
 | Tell me when a daily metric shifts, from now on | `watch.mjs daily.csv --state s.json` (see "Watching a growing series"); pick a setting with `--suggest --alerts-per 1/month` |
 | ...from Stripe or Shopify | `stripe-metrics.mjs` or `shopify-metrics.mjs`, then the watch with `--columns` |
 | ...from Google Search Console (clicks, impressions) | `search-console-metrics.mjs` (API, or the UI's Dates.csv export), then `--columns clicks:poisson,impressions:poisson` |
+| ...from Google Analytics 4 (sessions, users, key events) | `ga4-metrics.mjs` (Data API, or a report's CSV download), then `--columns sessions:poisson,activeUsers:poisson,screenPageViews:poisson,keyEvents:poisson --detector pelt --overdispersion nb --trend gated` |
+| ...and a tag lost from one page template (the blog, the help centre) | `ga4-metrics.mjs --sections 5`, then `dark-sections.mjs ga4.csv --state dark-state.json` (see "A template-shaped tracking loss") |
 | Did the change fall inside a Google update, a release or a price change? | `--events updates.csv` (start[,end],label per line) |
 | ...for a shop that shuts some days | `--period 7`, plus `--closed <dates>` for holidays |
 | ...for a level that wanders all the time | `watch.mjs --detector drift` |
+| ...and a slow climb over weeks (a season building) | a second watch on weekly totals beside the daily one: `watch.mjs daily.csv --weekly --detector drift --state weekly.json` (see "Round 7: the weekly drift watch beside the daily watch") |
+| ...counts whose level wanders (traffic, orders) | the count Middle plus `--wander gated` (see "A wandering level under Middle" and "A calmer wander gate") |
 
 `node cli.mjs --help` and `node watch.mjs --help` list every flag.
 
@@ -107,6 +112,11 @@ where it departs from the paper.
   watches it when the secret `GSC_SERVICE_ACCOUNT_JSON` and variable `GSC_SITE` are set. `node cli.mjs data/gsc.csv
   --column clicks --model poisson --period 7 --events updates.csv` says which changes fall inside the dates you list.
   README "Google Search Console as a source".
+- **Watch your Google Analytics 4 property** (2026-11-22): `GA4_SERVICE_ACCOUNT_JSON="$(cat key.json)" node ga4-metrics.mjs --property 123456789 --out data/ga4.csv`
+  writes sessions, active users, page views and key events per day from your own GA4 property (`--metrics` names
+  others, e.g. `totalRevenue`; with no API set-up, `--from-export report.csv` converts a report's CSV download); the
+  self-deploy workflow fetches and watches it when the secret `GA4_SERVICE_ACCOUNT_JSON` and variable `GA4_PROPERTY`
+  are set. README "Google Analytics 4 as a source".
 - **AI agents / MCP:** from a clone of the repository,
   `node platform/agents/tools.mjs call changepoint-detector analyze --input '{"values":[...]}'`
   (the watch replay: `call changepoint-detector replayWatch --module watch-core.mjs --args '[[...]]'`)
@@ -533,7 +543,7 @@ and honour Do Not Track.
 **Best-effort hosting, no SLA.** Free and experimental; may be slow, broken, moved, or taken offline
 without notice.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).
 
 ## What you use today, and what this does differently
@@ -557,6 +567,13 @@ Free and open source (MIT, see `LICENSE`). Optional support:
   matching to the eye. `search-console-metrics.mjs` plus the watch sends one message when clicks or impressions move
   to a new level, from the site owner's own GitHub account, and `--events` dates the change with a range and says
   how often a change that wide would land in one of the listed windows by chance (see "Google Search Console as a
+  source").
+- **Google Analytics 4's own insights and custom alerts:** GA4 can email an "insight" when a metric crosses a
+  threshold you set or when its model flags an anomalous day; a threshold has to be guessed and re-guessed as the
+  site grows, and anomaly cards flag single days, not a level that moved and stayed. Paid monitors (Databox, Klipfolio
+  and the like) put dashboards and the same threshold alerts on their servers. `ga4-metrics.mjs` plus the watch sends
+  one message when sessions, users or key events move to a new level, from the site owner's own GitHub account, free:
+  the usual catch is a tag lost in a release or a form that stopped sending its event (see "Google Analytics 4 as a
   source").
 
 
@@ -2014,7 +2031,7 @@ Monthly short-term resident departures from Australia, 1976-01 to 2017-06 (498 m
 
 A real series with a dated cause: the British army's monthly death rate from disease in the Crimea, April 1854 to March 1856 (Nightingale's figures, `data/nightingale-disease.csv`, source in `data/SOURCE.md`). The Sanitary Commission reached the Crimea in March 1855 and deaths fell from there. Run with `node cli.mjs --model mean --min-segment 3`:
 
-- PELT cuts four steps: up at 1854-08 and 1854-12, **down at 1855-03** (826 to 269 per 1,000, 80% Bayesian probability within 3 points), and down again at 1855-07. The first fall is dated to the month of the Commission.
+- PELT cuts four steps: up at 1854-08 and 1854-12, **down at 1855-03** (826 to 269 per 1,000, 80% peak Bayesian probability at one point within 3 points), and down again at 1855-07. The first fall is dated to the month of the Commission.
 - With `--log` the fall is dated 1855-04 (one month late) and the tool reports three cuts from 1855-04 to 1856-01 as "one fall from 6.57 to 1.89", which is the right reading: the decline is a ramp, not a step.
 - The warning that the series is autocorrelated (rho about 0.95) fires, as it should, and `--slope-breaks` refuses at 24 points (needs 40).
 
@@ -3704,6 +3721,62 @@ the busier sites), because the Poisson cost takes the extra-Poisson day-to-day s
 setting a site owner wants for 10-20% falls. Since 2026-11-21 the middle setting for counts is (next section): it
 hears most 20% falls with under one false alert per 1,000 days.
 
+## Google Analytics 4 as a source (2026-11-22)
+
+Search Console says how many people Google sent; most sites also run Google Analytics 4, which counts every visit
+and the actions that matter (sign-ups, purchases, leads: GA4's "key events"). The costly failures there are quiet: a
+release that drops the tag from some templates, a consent banner change, a form whose submit event stops firing. The
+dashboard keeps drawing a line, lower, and nobody looks until the month's report. `ga4-metrics.mjs` turns the
+deployer's own GA4 property into the daily CSV the watch and the CLI read.
+
+The source:
+
+- **API:** `properties/{id}:runReport` on `https://analyticsdata.googleapis.com/v1beta` with dimension `date` and up to
+  ten metrics (default `sessions,activeUsers,screenPageViews,keyEvents`; `--metrics` takes any Data API names, e.g.
+  `totalRevenue`, `newUsers`, `customEvent:...`), authorised by a **service account** the site owner creates in their
+  own Google Cloud project and adds as a Viewer of the property. The RS256 assertion is signed by the same code as
+  the Search Console source (`serviceAccountAssertion`, now taking the scope), with scope `analytics.readonly`.
+  `GA4_ACCESS_TOKEN` takes a ready token instead. `GA4_API_BASE` and `GA4_TOKEN_URL` take loopback addresses only;
+- **days in the property's own zone:** the range ends at `"1daysAgo"` (`--lag N` for `NdaysAgo`), which the Data API
+  reads in the property's reporting time zone, so no zone has to be configured. GA4 has no "incomplete day" flag like
+  Search Console's; `--lag 2` leaves yesterday out on a busy property where it is still being processed, and the
+  last 4 days are fetched again on every run (`--refetch`) so late processing is picked up;
+- metric columns are matched by the names in `metricHeaders`, not by position; the answer is paged by the rows
+  actually returned until `rowCount`; a day with no row is written as zeros, but a run of empty days at the very end
+  waits for a later run (it cannot be told from days not yet processed);
+- when the answer says the report was **thresholded** (Google signals withholds small counts) or **sampled**, the run
+  says so, since withheld days can read as a fall;
+- 401, 403 (with the fix: add the service account as a Viewer, enable the Data API), 400 (check `--metrics`) and a
+  refused key are answered in words; a `G-...` measurement ID given as the property is named as the wrong ID;
+- **no API at all:** `--from-export report.csv` converts a report's Share > Download file > CSV: `#` comment lines,
+  then a table whose first column is `Date` (YYYYMMDD) or `Nth day` (counted from the `# Start date:` line), a
+  `Grand total` row skipped, quoted thousands read, later tables ignored. UI titles map to the API names (Active
+  users to `activeUsers`, Views to `screenPageViews`, Key events or Conversions to `keyEvents`), so a watch set up on
+  an export keeps working when the API takes over. The export layout was written from Google's documented
+  download format and checked on hand-made files, not a real download.
+
+`deploy/watch-metric.yml` runs it when the secret `GA4_SERVICE_ACCOUNT_JSON` is set (property ID in the variable
+`GA4_PROPERTY`, options in `GA4_OPTIONS`), caches `data/ga4.csv`, and with `METRIC_CSV` unset and no Stripe, Shopify
+or Search Console credentials watched `--columns sessions:poisson,activeUsers:poisson,keyEvents:poisson` until 2026-11-23; it now
+watches all four default columns, page views included, with the middle setting (README "PostHog users and GA4 activeUsers
+under a snippet loss").
+`make-watch-repo.sh` and the watch page's no-terminal zip copy the script and ignore the CSV.
+
+**Checked** (`ga4-metrics.test.mjs`, 8 tests): against a stand-in for both Google endpoints with the documented
+shapes. The stand-in verifies the JWT's signature and refuses an unknown key (`invalid_grant`), reads `NdaysAgo` against
+its own "today", answers metrics in reverse order (columns must be matched by header name) and caps pages at 50 rows
+(119 days arrive in 3 pages at offsets 0, 50, 100); a missing day is written as zeros; a second run two days later
+asks only from 4 days before the end and keeps the earlier lines byte for byte; `--metrics sessions,totalRevenue
+--lag 2` writes decimals, ends two days back and warns about thresholding; 403, 400 and a refused key name their
+fix. A simulated property (600 sessions a day, weekends 60%, 243 days) whose sessions fall to 55% on 2026-03-16 and
+whose key events fall to 40% on 2026-01-12: the watch's first check records exactly one change per column, dated
+2026-03-14 (sessions, active users) and 2026-01-11 (key events), and none elsewhere. That is the whole history read
+once, not a day-by-day replay; the day-by-day delays measured for Search Console's clicks ("How fast the watch hears
+a fall", above) are the closest guide for counts this size. The made repository's workflow, run under
+`deploy/run-workflow.mjs`, fetches 480 days, watches the three columns, commits the state, never the CSV, and never
+prints the key. **Not checked against a live property**: no session holds a key; a deployer's first run is that
+check.
+
 ## A middle setting for over-dispersed counts (2026-11-21, pre-registered; ships)
 
 The section above left a gap: on simulated Search Console sites, whose daily clicks swing beyond Poisson, the count
@@ -3763,8 +3836,301 @@ Middle to it for counts; `watch.mjs` with the workflow's Search Console line ale
 check and the default does not. `watch-eagerness-counts.test.mjs`, `watch-eagerness.test.mjs` and `real-shop.test.mjs`
 pin the three-rung ladder and the real shop's picks above.
 
-**Next:** the middle as the count default (stage C's best arm), a round that weighs its slower alerts (8 days against
-5 on a 20% fall) against the steps it adds; then a live Search Console property.
+**Next:** the middle as the count default was tried next and fails on growing sites (next section); then a live
+Search Console property.
+
+## Middle as the count default? No (2026-11-21, pre-registered; fails, the default stays)
+
+The section above found Middle (`pelt` + NB cost) alone beat the hint and the count default on the eleven cells of the
+count hint round, and left open whether it should be what `--model poisson` runs when nothing is named. A default meets
+every series a deployer brings, so this round (`eval/count-default-middle.prereg.md`, committed before the runs;
+`eval/count-default-middle.mjs`, output `eval/count-default-middle.out.txt`, 30 min on 4 cores) weighed Middle's
+slower alerts with one number, **days unaware** (days from a fall to the alert that hears it, 60 when none does), and
+added growing and wandering sites no earlier round had. D is today's count default, M is Middle, all seeds fresh.
+
+| set | measure | D (default) | M (Middle) | bar |
+|---|---|---|---|---|
+| 1 Search Console sites, cv 15% (seeds 501-540) | mean days unaware, 10/20/40% falls | 35.6 | **18.2** (M - D -17.4, -19.2 to -15.7) | G2 pass |
+| | 40% falls, mean days unaware | 4.5 | 4.1 | G3 pass |
+| | false alerts per 1,000 days | 0.14 | 0.58 | G1 pass (<= 2.0) |
+| 1 same, cv 30% | mean days unaware | 44.6 | **30.7** (-13.9, -15.9 to -11.9) | G2 pass |
+| | 40% falls | 20.3 | 7.2 | G3 pass |
+| | false alerts per 1,000 days | 0.64 | 1.69 | G1 pass |
+| 2 eleven cells (seeds 3001-3200) | false alerts per 1,000 checks | 0.69 | 1.72 (+1.02, 0.81 to **1.26**) | **G4 FAIL** (upper <= 1.0) |
+| | steps found of 1,200 | 1,062 | 1,139 (+77, 59 to 95) | G5 pass |
+| 3 site growing 30% over 240 days (seeds 701-740) | alerts per 1,000 days | 0.21 (1 of 40 sites) | **5.00 (20 of 40)** | **G6 FAIL** (<= D + 3.0) |
+| | growing 100% | 1.04 (5/40) | 17.08 (40/40) | reported |
+| | falling 30% | 1.04 (5/40) | 10.63 (35/40) | reported |
+| | log-mean walk, sd 1% a day | 0.21 (1/40) | 6.04 (24/40) | reported |
+| | log-mean walk, sd 2% a day | 0.83 (4/40) | 12.71 (31/40) | reported |
+
+**What it means.** Waiting for the new level to be clear does not cost Middle much: on the falls themselves it is
+the better watch by a wide margin, about 17 fewer days unaware per fall at cv 15%, because the misses it avoids cost
+far more than the three extra days on the 20% falls it hears (median 8 against 4-6). Middle even hears 40% falls
+sooner on average at cv 30%, where Quiet misses one in four. What sinks it as a default is the **trend**: PELT, with a
+flat level between changes, can only fit a steady climb as a staircase of steps, so half of the gently growing sites, and all of the doubling ones, got at least
+one alert with no step in them. On a flat series a site owner would welcome that trade. On a growing one, the
+commonest kind of site there is, a default that alerts on growth teaches people to ignore it. G4's miss is narrow (an
+upper end of 1.26 against 1.0, mostly the clumped null cells N2 and N5) and on its own would have been a judgement
+call; G6's is not.
+
+**On the real shop** (reported, deciding nothing; `eval/count-default-middle-shop.mjs`, UCI Online Retail's daily
+orders, replayed over the whole year): without a period D sends 2 alerts (2011-05-03, 2011-05-31), M 7, including
+Easter, 2011-09-19 inside the autumn climb, and 2011-11-06 on the pre-Christmas ramp; with `--period 7`, D 2 and M 3
+(Easter twice and 2011-09-19). The shop grows through the autumn, which is set 3's case.
+
+**What ships.** Nothing moves: `COUNT_DEFAULTS` stays the windowed pass, and Middle stays a named setting and the count
+hint's middle rung. The hint's note for counts and the page's "How eager" option now say Middle also alerts on steady
+growth, since a hint that recommends Middle "as a good place to start" was wrong advice for a growing site.
+
+**Next:** a Middle that allows for a trend, for example PELT + NB on the series divided by a slow fitted level (a
+local-level or 8-week rolling median), pre-registered against set 3 and the same falls (tried next with a gated
+robust growth rate: it fails the growth bar by less, next section); or the hint's own history
+check tested on set 3 (it replays the history and counts Middle's alerts there, so a site that also grew during its
+history should be steered back to Quiet; that has not been measured).
+
+## A Middle that allows for growth (2026-11-21, pre-registered; fails its growth bar, ships as an option)
+
+The section above left Middle (`pelt` + NB) off the default because PELT, with a flat level between changes, fits a
+steady climb as a staircase. This round (`eval/middle-trend.prereg.md`, committed before the runs;
+`eval/middle-trend.mjs`, output `eval/middle-trend.out.txt`, 67 min on 4 cores) tried a Middle with a growth term,
+**MR**: `--trend robust`, new for counts. On each check one log-linear growth rate across the window is read from
+the median of the log-count slopes over a quarter of the series and held as the exposure under PELT + NB, and it is
+**kept only when it earns its place** (its penalised cost beats the flat one by log n). An ungated version made steps
+on flat sites to patch a slightly wrong slope (3, 1 and 1 alerts on three probe sites where Middle sent 2, 0, 0), so
+the gate went in before the round. The full joint fit (`--trend`, which re-fits the growth under the steps) was
+timed at about 0.2 s a check against Middle's 0.04 s (MR itself is two to three times Middle, the NB cost with
+exposures being O(segment length)), and left for a smaller round. D is the count default, M Middle; all
+seeds fresh (set 1 1501-1540, set 2 4001-4200, set 3 1701-1740).
+
+| set | measure | D | M | MR | bar |
+|---|---|---|---|---|---|
+| 1 Search Console sites, cv 15% | mean days unaware, 10/20/40% falls | 35.2 | 19.3 | 19.7 (MR - M +0.38, 0.06 to 0.82) | H2 pass (<= +2.0) |
+| | false alerts per 1,000 days | 0.17 | 0.81 | 0.72 | H3 pass |
+| 1 same, cv 30% | mean days unaware | 41.5 | 28.2 | 28.6 (+0.38, 0.11 to 0.74) | H2 pass |
+| | false alerts per 1,000 days | 0.67 | 1.64 | 1.64 | H3 pass |
+| 2 eleven flat cells | false alerts per 1,000 checks | 0.72 | 1.52 | 1.53 (MR - M +0.01, -0.02 to 0.04) | H4 pass |
+| | steps found of 1,200 | 1,029 | 1,139 | 1,137 (-2, -5 to 0) | H4 pass |
+| 3 T1 grows 30% over 240 days | alerts per 1,000 days | 0.83 (4/40 sites) | 9.79 (31/40) | **6.25 (23/40)** | **H1 FAIL** (<= D + 3.0 = 3.83) |
+| T2 grows 100% | | 0.00 (0/40) | 15.42 (40/40) | 5.83 (21/40) | reported |
+| T3 falls 30% | | 0.42 (2/40) | 9.17 (33/40) | 4.38 (20/40) | reported |
+| T4 log-mean walk, sd 1% a day | | 1.46 (6/40) | 7.29 (23/40) | 6.67 (21/40) | reported |
+| T5 log-mean walk, sd 2% a day | | 1.25 (6/40) | 12.50 (35/40) | 11.88 (32/40) | reported |
+| T6 grows 30%, falls 20% on day 180 | falls heard; mean days unaware; false before the fall | 6/40; 53.3; 0.42 | 36/40; 18.8; 9.58 | **38/40; 13.5; 5.42** | reported |
+
+**What it means.** On flat sites MR is Middle: the gate leaves the growth term out, and it costs under half a day per
+fall. Where a site grows or shrinks steadily it removes a third to two thirds of Middle's alerts (T2's doubling sites
+from 40 of 40 alerted to 21), and on a growing site that then falls (T6) it hears more falls sooner with fewer false
+alerts before them. It is still far noisier than the count default on a 30% climb (6.25 alerts per 1,000 days against
+0.83), so it fails the bar Middle failed, by less. Why, not measured here: early in the watch the window holds 120
+days, over which a 30% climb is about 15%, so the gate may prefer a flat level with one step (how often it kept the
+growth term was not logged); and a wandering level (T4, T5) is not a straight line, so one growth rate cannot remove
+it, as their near-unchanged rows show. The G bars (MR as the count default) fail
+too: G6 as above and G4 narrowly (false alerts MR - D upper 1.01 against 1.0).
+
+**What ships.** `COUNT_MIDDLE` and `COUNT_DEFAULTS` do not move. `--trend robust` ships as an option for counts on
+the analysis CLI (`--model poisson --trend robust`) and the watch (`watch.mjs ... --model poisson --detector pelt
+--overdispersion nb --trend robust`; with `--columns` it applies to the count columns only); when the gate leaves the
+growth out, the analysis says so in `trendNote`. For a site that is known to be growing and where Middle's extra
+alerts are the problem, it is the better Middle by these numbers; it is not offered as a default because a 30% climb
+still alerts on more than half the sites.
+
+**Checked** (`middle-trend.test.mjs`, 3): on a count series growing 0.4% a day with no step, plain NB PELT cuts at
+least two steps and `--trend robust` none, with the growth read within 0.1 of the truth (0.80); a 40% fall late in a
+growing series biases the robust slope, the gate leaves it out (`trendNote`), and the fall is still found; the watch
+takes `--trend robust` for counts with no alert on a growing series and refuses it for the level model or any other
+value.
+
+**Next:** the full joint fit (`--trend`) on set 3 and set 1 with fewer seeds (done next, gated: every H bar passes and
+it becomes the count Middle, next section).
+
+## The joint growth fit, gated (2026-11-21, pre-registered; every H bar passes, it becomes the count Middle)
+
+The section above left `--trend robust` failing its growth bar and its "why" unmeasured. **Why first**
+(`eval/middle-trend-why.mjs`, probe seeds that decide nothing): on three sites growing 30% over 240 days, MR's gate
+kept the growth term on 57, 87 and 103 of 121 daily checks and **flipped 25, 21 and 11 times**. A slope read once from
+the median of lag-n/4 log differences is noisy, its fit sits near the log n margin, and on each check where the gate
+leaves it out PELT fits the climb as a staircase, whose newest step alerts. The joint fit (`--trend`, which alternates
+PELT + NB with Newton steps on the growth rate, up to 12 passes) re-fits the growth under the steps, so its fit with
+growth is better and the margin wider. Probes: on 18 growing sites plain Middle alerted on 13, the ungated joint fit
+on 3; on 24 flat probe sites the ungated fit sent 10 alerts against Middle's 7, so the gate stays. The joint fit took
+about 0.1 s a check, half the last round's guess.
+
+**The round** (`eval/middle-trend-joint.prereg.md`, committed before the runs; `eval/middle-trend-joint.mjs`, output
+`eval/middle-trend-joint.out.txt`, 58 min on 4 cores). **JG** is `COUNT_MIDDLE` with `trend: 'gated'`: the joint fit,
+kept only when its penalised cost plus log n beats the flat PELT + NB cost (MR's gate). The sets and bars are the last
+round's, on fresh seeds and fewer of them in sets 1 and 2 (20 and 60 a cell; set 3 40). D is the count default, M
+plain Middle, MR `--trend robust` (reported).
+
+| set | measure | D | M | MR | JG | bar |
+|---|---|---|---|---|---|---|
+| 3 T1 grows 30% over 240 days | alerts per 1,000 days (sites alerted of 40) | 0.42 (2) | 7.71 (27) | 3.75 (14) | **1.46 (6)** | H1 pass (<= D + 3.0) |
+| T2 grows 100% | | 0.21 (1) | 15.83 (40) | 5.63 (21) | **2.29 (10)** | reported |
+| T3 falls 30% | | 1.04 (5) | 11.25 (38) | 4.58 (19) | **2.29 (10)** | reported |
+| T4 log-mean walk, sd 1% a day | | 0.83 (4) | 6.67 (23) | 6.04 (22) | 5.21 (20) | reported |
+| T5 log-mean walk, sd 2% a day | | 1.04 (5) | 12.50 (37) | 12.08 (36) | 11.25 (34) | reported |
+| T6 grows 30%, falls 20% on day 180 | falls heard of 40; mean days unaware; false before the fall per 1,000 days | 3; 55.9; 0.83 | 36; 20.0; 6.25 | 36; 16.5; 4.17 | **37; 14.4; 1.25** | reported |
+| 1 Search Console sites, cv 15% | mean days unaware, nine fall cells | 37.10 | 20.07 | 20.18 | 20.23 (JG - M +0.17, 0.01 to 0.39) | H2 pass (<= +2.0) |
+| | false alerts per 1,000 days | 0.11 | 0.78 | 0.78 | 0.78 | H3 pass |
+| 1 same, cv 30% | mean days unaware | 42.69 | 31.01 | 31.33 | 31.74 (+0.74, 0.17 to 1.44) | H2 pass |
+| | false alerts per 1,000 days | 0.44 | 1.22 | 1.11 | 1.06 | H3 pass |
+| 2 eleven flat cells | false alerts per 1,000 checks | 1.17 | 1.92 | 1.89 | 1.81 (JG - M -0.11, -0.25 to 0.00) | H4 pass |
+| | steps found of 360 | 313 | 340 | 340 | 340 (0, 0 to 0) | H4 pass |
+
+Against the default (G), JG passes G1-G3, G5 and G6 but **fails G4** (false alerts on the flat cells JG - D +0.64,
+0.28 to 1.03, against an upper limit of 1.0), so the default stays.
+
+**What it means.** The growth term no longer flips: on steadily growing or shrinking sites JG removes four fifths of
+plain Middle's alerts (T1 27 of 40 sites alerted to 6; doubling sites 40 to 10) and on a growing site that falls it
+hears the fall sooner with a fifth of the false alerts before it. On flat sites it is Middle: the same steps found, no
+more false alerts, and a fraction of a day more unaware per fall (the gate sometimes takes a slow part of a fall for
+growth; at cv 30% and 50 clicks a day JG heard 11 of 20 20% falls against Middle's 14). A level that wanders at random
+(T4, T5) is still not a line, and JG barely helps there; that is the next weakness. These are simulated sites.
+
+**On the one real shop** (reported, deciding nothing; `eval/real-shop-joint-middle.mjs`, UCI Online Retail's daily
+orders). Without a period the new Middle sends 5 alerts where the flat one sent 7: the two inside the autumn climb
+(2011-08-27, 2011-09-19) are now read as growth, and at 1.67 per 100 checks it is under the hint's budget, so the hint
+picks Middle where it stayed on Quiet. That cuts both ways: this README dates a real build-up from 2011-09-01, and the
+flat Middle's 2011-09-19 alert sat inside it. With `--period 7` nothing changes (Easter twice and 2011-09-19).
+
+**What ships** (`watch-core.mjs`): `COUNT_MIDDLE = { detector: 'pelt', overdispersion: 'nb', trend: 'gated' }`, so the
+page's "Middle" for counts, the count hint's middle rung and `--detector auto` use it; a stored `--detector auto`
+choice carries its `trend`, and one stored before keeps the flat Middle it picked. `--trend gated` is new on the
+analysis CLI (`--model poisson --trend gated`) and the watch (`--trend gated`), the same as `--trend` with
+`trendGate: true` in the engine. The hint's note, the page's "How eager" option, the watch page and `llms.txt` now
+say Middle allows for steady growth but not a wandering level. A check costs about 2.5 times plain PELT + NB.
+
+**Checked** (`trend-gated.test.mjs`, 4): a growing count series with no step gets no step and its growth within 0.1;
+`gated` matches `trend: true, trendGate: true` and leaves a flat series with a fall exactly as Middle sees it; `robust`
+and `gated` are refused for other models; the watch takes `--trend gated` for counts only. The tests that pinned the
+old Middle's picks were updated: `gsc-middle.test.mjs`, `count-default-middle.test.mjs` (the flat Middle's growth check now names the flat setting) and `real-shop.test.mjs` (the picks above).
+
+**Next:** a wandering level (T4, T5) under Middle: tried 2026-11-21 (below, "A wandering level under Middle"; ships as
+`--wander gated`); then a live Search Console property.
+
+## A wandering level under Middle (2026-11-21, pre-registered; K3 fails at cv 0.15, ships as `--wander gated`)
+
+The section above left one weakness of the count Middle named: a level that wanders at random is not a line, and on
+log-mean walks with sd 1% and 2% a day Middle still sent 5.21 and 11.25 alerts per 1,000 days. PELT reads the wander
+as a staircase and its newest step alerts.
+
+**The candidate** (`watch-core.mjs` `wanderGate`, option `wander: 'gated'`). At each check where Middle has found a
+change, the window's counts go to log(x + 0.5), less a day-of-week effect (median per weekday of the residual from a
+centred 7-day mean) and less a robust slope (median of lag-n/4 differences, from pairs that do not straddle a jump of
+a first flat fit; steady growth is the growth term's job). The drift model (`drift-level.mjs`: a random-walk level
+with jumps) is fitted twice with the same noise scale: wander profiled, and no wander (a flat level with jumps). When
+the wander beats the flat fit by more than log n, a Middle change is kept only where the drift fit also places a jump
+within 5 points. Otherwise nothing changes. It costs about 5 ms a check on 240 days, and only when Middle has a change.
+
+**How it was tuned** (probes, seeds 9901-9912, deciding nothing; `eval/middle-wander-probe.mjs`,
+`eval/middle-wander-probe-replay.mjs`). A first version with no slope taken out opened on 29 of 30 growing series
+and missed T6's fall on 2 more of 12 (the drift fit read the fall as wander on a growing site). A one-step median slope
+opened the gate on everything (it is as noisy as the counts); a lag-n/2 slope read a big fall as growth. The version
+above opened on 7 of 40 flat and step series, 3 of 60 simulated Search Console sites, T4 2 of 10 and T5 6 of 10.
+
+**The round** (`eval/middle-wander.prereg.md`, committed before the runs; `eval/middle-wander.mjs`, output
+`eval/middle-wander.out.txt`, 64 min on 4 cores). W is `COUNT_MIDDLE` with `wander: 'gated'`; M the count Middle; D the
+count default. The sets of the last round on fresh seeds (set 1 3501-3520, set 2 6001-6060, set 3 3701-3740).
+
+| set | measure | D | M | W | bar |
+|---|---|---|---|---|---|
+| 3 T4 log-mean walk, sd 1% a day | alerts per 1,000 days (sites alerted of 40) | 0.83 (4) | 5.42 (21) | 3.75 (16) | |
+| T5 log-mean walk, sd 2% a day | | 2.29 (10) | 13.75 (37) | **3.54 (15)** | |
+| T4 + T5 | alerts | 15 | 92 | **35** | K1 pass (<= half of M) |
+| T1 grows 30% | alerts per 1,000 days | 0.42 | 2.92 | 2.71 | K5 pass (<= M + 1.0) |
+| T2 grows 100% | | 1.46 | 3.33 | 0.83 | K5 pass |
+| T3 falls 30% | | 0.42 | 2.29 | 1.67 | K5 pass |
+| T6 grows 30%, falls 20% on day 180 | falls heard of 40; mean days unaware; false before per 1,000 days | 6; 51.6; 0.42 | 40; 9.4; 1.67 | 39; 13.2; 1.25 | K2 pass (>= M - 4) |
+| 1 Search Console sites, cv 15% | mean days unaware, nine fall cells | 35.23 | 19.20 | 19.88 (W - M +0.68, 0.12 to 1.42) | **K3 FAIL** (upper <= +1.0) |
+| 1 same, cv 30% | | 41.86 | 31.71 | 31.87 (+0.16, 0.02 to 0.33) | K3 pass |
+| 2 eleven flat and step cells | false alerts per 1,000 checks; steps found of 360 | 1.03; 319 | 1.86; 346 | 1.72; 345 (false -0.14, -0.28 to -0.03; steps -1, -3 to 0) | K4 pass |
+
+**What it means.** On a level that wanders 2% a day the gate removes three quarters of Middle's alerts (37 of 40
+sites alerted to 15), and on sites growing or shrinking it is as quiet as Middle or quieter (doubling sites 13 to 4).
+On flat sites it sends slightly fewer false alerts and finds the same steps. The cost is on calm sites with small
+falls: at cv 15% the gate sometimes opened and the drift fit read a slow 10% fall as wander (base 50: 4 of 20 10%
+falls heard against 5; base 400: 9 against 11), 0.68 days more unaware per fall on average, whose upper end (1.42)
+passed the pre-registered +1.0. A 1% daily wander is close to the noise and the gate opens on few of those sites (T4
+21 to 16). These are simulated sites, and the day-of-week removal covers a weekly cycle only.
+
+**What ships.** `COUNT_MIDDLE` stays (pelt + NB + gated growth). `--wander gated` is new on the watch for counts (with
+`--model poisson`; with `--columns` it applies to the count columns only), the engine option `wander: 'gated'` on
+`detectChanges` and `replayWatch`, and a stored `--detector auto` choice carries it. Use it on a count series whose
+level visibly wanders between real changes (traffic that drifts with seasons and news) when Middle's alerts on the
+wander cost more than a slightly later hearing of small falls.
+
+**Checked** (`wander-gate.test.mjs`, 4): the gate opens on a log-mean walk of 3% a day and stays shut on a flat level
+with one 40% fall; with the gate shut, `--wander gated` finds exactly Middle's changes; on wandering series it keeps
+fewer changes than Middle; the option is refused for other models and bad values, and the watch CLI takes it for counts
+only.
+
+**Next:** a gate that opens less on calm sites with slow falls: done 2026-11-21 (next section, "A calmer wander gate";
+`--wander gated` now decides on the days before the newest change).
+
+## A calmer wander gate: decide on the days before the change (2026-11-21, pre-registered; K1 fails, K1' and K2-K5 pass, `--wander gated` takes it)
+
+The section above shipped `--wander gated` as an opt-in because it cost calm sites some small falls (K3): a slow 10%
+fall, heard late, sat at the end of the window, and the drift fit read it as wander, so the gate opened and dropped the
+very change Middle was about to report.
+
+**Probes first** (seeds 9901-9916, deciding nothing; `eval/middle-wander-calm-probe.mjs`, outputs
+`eval/middle-wander-calm-probe.out.txt`, `-probe2`, `-probe3`). The two fixes this README named, and three more:
+
+| variant (on top of the gate) | falls heard of 64 (calm cells) | T4 + T5 alerts | T6 falls heard of 16 |
+|---|---|---|---|
+| none (Middle) | 48 | 29 | 15 |
+| the gate as shipped (W) | 45 | 17 | 14 |
+| margin 2 log n / 3 log n | 48 / 48 | 25 / 26 | 15 / 15 |
+| drift jump penalty log n, not 2 log n | 48 | 29 | 15 |
+| keep a change if a drift jump forced there gains > log n / > 0.5 log n | 45 / 46 | 20 / 22 | 14 / 15 |
+| **decide on the window before the newest change (60+ points)** | **48** | **22** | **15** |
+| decide on the whole window, the newest change as a given jump | 48 | 23 | 15 |
+
+A higher margin keeps the falls by letting the gate open less everywhere, so most of the cut on wander goes with it;
+a lower jump penalty puts a drift jump near every change, which shuts the gate in effect. Reading the gate on the days
+*before* the change Middle is about to report asks the right question: did the level wander where nobody claims a
+change? A fall on a steady site is not wander there, so it cannot open the gate. The engine options
+`wanderMargin`, `wanderJump`, `wanderTest` and `wanderSplit` stay for later rounds.
+
+**The round** (`eval/middle-wander-calm.prereg.md`, committed before the runs; `eval/middle-wander-calm.mjs`, output
+`eval/middle-wander-calm.out.txt`, 63 min on 4 cores; a first launch was stopped by the session's 30-minute limit for
+background commands before it wrote anything, and was rerun unchanged). V is the gate decided before the newest change
+(`wanderBefore: 60`), W the gate as shipped, M the count Middle; fresh seeds (set 1 5501-5520, set 2 7001-7060, set 3
+5701-5740). The count default was left out to save an hour.
+
+| set | measure | M | W | V | bar |
+|---|---|---|---|---|---|
+| 3 T4 log-mean walk, sd 1% a day | alerts per 1,000 days (sites alerted of 40) | 3.13 (12) | 2.29 (9) | 2.92 (12) | |
+| T5 log-mean walk, sd 2% a day | | 12.50 (33) | 3.96 (14) | **5.42 (20)** | |
+| T4 + T5 | alerts | 75 | 30 | **40** | **K1 FAIL** (<= 37.5); K1' pass (<= 50) |
+| T1 grows 30% | alerts per 1,000 days | 1.46 | 0.63 | 1.25 | K5 pass |
+| T2 grows 100% | | 3.33 | 0.42 | 1.25 | K5 pass |
+| T3 falls 30% | | 2.50 | 1.88 | 2.08 | K5 pass |
+| T6 grows 30%, falls 20% on day 180 | falls heard of 40; mean days unaware | 39; 11.3 | 38; 15.8 | 39; 13.1 | K2 pass |
+| 1 Search Console sites, cv 15% | mean days unaware, nine fall cells | 17.84 | 18.36 | **17.84** (V - M 0.00, 0.00 to 0.00) | K3 pass |
+| 1 same, cv 30% | | 30.90 | 31.36 | **30.91** (+0.01, 0.00 to 0.03) | K3 pass |
+| 2 eleven flat and step cells | false alerts per 1,000 checks; steps found of 360 | 1.53; 338 | 1.42; 338 | 1.53; 338 (V - M 0.00; 0) | K4 pass |
+
+**What it means.** On calm sites V is Middle: every fall heard, on the same day (W lost one fall in each of the three
+10% cells at cv 15% and was half a day slower on average, V - W -0.51, -1.09 to -0.08). On a level wandering 2% a day
+it still removes more than half of Middle's alerts (12.50 to 5.42 per 1,000 days, 33 sites alerted to 20), but it gives
+back a third of what the first gate removed (W 3.96). Why was not measured; one guess is a wander whose stretch before
+the newest change happened to be calm, or too short to show it. On a 1% walk, close to the noise, it removes almost nothing. On flat
+cells V sends exactly Middle's alerts (W sent 0.11 fewer per 1,000 checks). These are simulated sites.
+
+**What ships** (the pre-registered rule for K1 failing with K1' and K2-K5 passing): `--wander gated` and the engine's
+`wander: 'gated'` now decide on the window before the newest change when 60 or more points precede it
+(`WANDER_BEFORE` in `watch-core.mjs`); `wanderBefore: false` gives the first gate, which the earlier round's scripts now
+name so they reproduce. A stored `--detector auto` choice with the gate gets the new rule. `COUNT_MIDDLE` does not
+change. Pick it when a count series visibly wanders and you do not want to pay for that with small falls; the first
+gate's harder cut on wander is no longer offered on the command line.
+
+**Checked** (`wander-gate.test.mjs`, 5): on a simulated calm site with a 20% fall (probe seed 9901, base 50, day 210)
+Middle and the new gate keep the fall and the first gate drops it; on wandering series the new gate keeps fewer
+changes than Middle; the four earlier checks unchanged.
+
+**Next:** the gate's power on a wander whose newest change comes early (fewer than 60 days before it, where V falls back
+to the first gate); then a live Search Console property.
 
 ## Shopify as a source (2026-11-19)
 
@@ -4467,7 +4833,7 @@ emails its owner. Tests: `watch.test.mjs` (12; a local HTTP server stands in for
 chat service was called).
 
 **Self-deploy.** `sh deploy/make-watch-repo.sh <folder>` (or the `curl ... | sh -s -- <folder>` line in
-the script's header, which needs no clone) writes the engine, `watch.mjs`, the MIT licence, a README and
+the script's header, which needs no clone) writes the engine, `watch.mjs`, the FSL-1.1-MIT licence, a README and
 `.github/workflows/watch-metric.yml`: a daily run that reads the `METRIC_CSV` variable (a file in the
 repository or an https link, such as a published Google Sheet's CSV), posts to the `WATCH_WEBHOOK_URL`
 secret if set, and commits `watch-state.json` back. Nothing in it calls anything the owner runs. The
@@ -8968,3 +9334,1724 @@ nothing on a flat series or a clean five-week x1.9 climb, and fires within a wee
 Next (most useful first): a pre-registered round on fresh shops with the weekly drift watch beside the daily watch as
 the arm and bars on x1.9 catches by 8 weeks; a test for a pulse in growth (an epidemic-change statistic on weekly
 growth) in place of `slopeBreaks` for S; why Q's false alerts rise on calmer noise (the level wobble's share).
+
+## Round 7: the weekly drift watch beside the daily watch, on fresh shops of a different make (2026-11-22, pre-registered; K1-K3 pass, `--weekly` ships)
+
+Round 6 saw, on its own shops and after the fact, that the drift watch on weekly totals (**DW**) run beside the daily
+watch (**Q**) heard many more x1.9 climbs. That was a reading, not a test. Round 7 tests it on shops nobody had run.
+
+**Pre-registered** (`eval/weekly-beside.prereg.md`, committed in b96bda767 before the script existed;
+`eval/weekly-beside-sim.mjs`, output `eval/weekly-beside-sim.out.txt`, seed 20261124, 4 min on 4 cores). The shops are
+of a different make from rounds 3 to 6, so a pass does not rest on one generator: a base level from 500 to 50,000 a
+day, weekday factors drawn per shop (`exp(0.25 N(0,1))`), one weekday shut every week in half the shops (any day, not
+only Saturday), day noise from a **Student t with 5 degrees of freedom** (heavier tails than before) at a scale drawn
+from 0.15 to 0.45, the same AR(0.5) level wobble and five one-day closures. 150 unchanged shops, 150 climbs to x1.3 and
+150 to x1.9, each linear in the log over 28 to 56 days from day 200 to 300. Both arms are exactly as shipped and as
+round 6 ran them; nothing was tuned. Caught by 8 weeks: an alert dated from 7 days before the climb to its end and sent
+within 56 days of its first day.
+
+| | Q (daily alone) | Q + DW (daily and weekly) |
+|---|---|---|
+| unchanged shops: false alerts per 100 days | 0.936 | 1.071 |
+| x1.9 climbs heard by 8 weeks (of 150) | 92 | **131** |
+| ... noise scale below 0.30 / 0.30 or more | 47 of 76 / 45 of 74 | 73 / 58 |
+| ... a weekday shut / open every day | 36 of 68 / 56 of 82 | 59 / 72 |
+| x1.3 climbs heard by 8 weeks (of 150) | 65 | 87 |
+| median days from the climb's first day to the first alert that hears it, x1.9 | 21 | 27 |
+
+| bar | result |
+|---|---|
+| K1: on x1.9, Q + DW by 8 weeks at least Q + 15 | 131 against 107: **passes** |
+| K2: false alerts at most Q's + 0.15 per 100 days | 1.071 against 1.086: **passes** (0.135 more, about half an alert a year) |
+| K3: K1's gain at least 5 in each half of the noise scale | +26 and +13: **passes** |
+
+What it shows:
+
+- **The weekly watch's gain replicates on shops of another make**, and is larger with a shut weekday (+23 of 68 against
+  +16 of 82): the daily watch handles a shut day through `--period 7`, while a weekly total does not see it at all.
+- **It is late, as round 6 said.** The extra catches come weeks in: the median first alert among climbs heard moves from
+  21 to 27 days because the climbs only DW hears are heard weeks into the climb. This is a check for the
+  season building, not for a broken checkout.
+- **Q is louder on these shops than on round 6's** (0.94 false alerts per 100 days, against 0.25 to 0.64): heavier
+  tails and uneven weekday patterns cost the daily watch false alerts. DW adds little to that.
+
+**On the real UCI Online Retail shop** (descriptive, read after the bars, nothing decided by it): DW on weekly revenue
+alerts once in 2011, on the autumn build-up dated week of 2011-09-12 and sent 2011-10-10, where the daily watch on
+revenue (the same `replayWatch` setting as Q) sends nothing after 2011-08-16 (that alert is dated 2011-04-18); in the 2009-10 file DW dates the build-up to
+the week of 2010-09-20, sent 2010-10-18, five weeks before the daily watch's 2010-11-26. It also alerts on 2010-02-01
+(sent 2010-03-22) in that file, which no one has labelled.
+
+**What ships.** `watch.mjs --weekly` sums the daily rows into whole Monday-to-Sunday weeks, labelled by their Monday,
+before watching (`weeklyTotals` in `watch-core.mjs`): days missing from the export count as zero, a partial first week
+and the unfinished current week are left out, so a week's total never changes between runs. Run it as a second watch
+with its own state beside the daily one:
+
+```
+node watch.mjs daily.csv --state daily.json --period 7                 # the daily watch, as before
+node watch.mjs daily.csv --state weekly.json --weekly --detector drift  # the weekly watch beside it
+```
+
+It works with `--columns` and `--closed` (closed days are filled first, then summed). The text output starts with a
+`Weekly:` line naming the whole weeks watched; `--json` carries `weekly: { weeks, from, to }`.
+
+**Checked:** `watch-weekly.test.mjs` (7 tests): Monday-to-Sunday weeks and partial weeks left out; missing days count
+zero; whole weeks never change as days are added; undated rows refused; the CLI with one column, `--json` and
+`--columns`; the committed round-7 verdict; the real shop's readings above.
+
+Next (most useful first): the weekly watch on a deployer's real export (in the GitHub Actions watch since 2026-11-22,
+next section); a pulse-in-growth test (an epidemic-change statistic on weekly growth) to hear x1.3 climbs; why Q's
+false alerts rise on uneven weekday patterns.
+
+## The weekly watch in GitHub Actions (2026-11-22)
+
+Round 7 shipped `--weekly` on the CLI. The self-deploy workflow (`deploy/watch-metric.yml`, and the same file the
+watch page's no-terminal set-up writes) now runs it too: set the repository variable `WATCH_WEEKLY` to `on` and the
+check step runs a second watch on whole Monday-to-Sunday weekly totals with the drift detector, with its own record in
+`weekly-state.json`, which the save step commits beside `watch-state.json`. With a data source and no `METRIC_CSV`, `on`
+picks the totals where a season builds: revenue and payments (Stripe), revenue and orders (Shopify), clicks and
+impressions (Search Console), sessions and key events (Google Analytics). Any other value is used as the weekly
+watch's options (`--column orders --detector drift`).
+
+Two things a person would trip on, handled:
+
+- **Which watch sent this?** Both watches post to the same webhook. A weekly alert now reads `orders (weekly total)
+  changed from the week of 2026-06-29: level up from 7209.6 to 9644.5 (2.93 noise sd); 5 whole weeks since.`
+  (`alertText`'s `weekly` option, set by `--weekly` for one column and for `--columns`).
+- **A red daily run must not skip the weekly one.** With no webhook, a new change fails the daily `watch.mjs` on
+  purpose (`--fail-on-alert`), and the step runs under `bash -e`. Each watch's exit code is now caught, both run every
+  time, and the step fails if either did.
+
+**Checked** (`watch-workflow.test.mjs`, two new tests, run through `deploy/run-workflow.mjs`, which runs the
+workflow's own shell steps under GitHub's bash flags against a local bare repository): a shop of about 1,000 orders a
+day (a busy Saturday, a quiet Sunday, lognormal day noise sd 0.2) climbs to x1.9 over 42 days from day 160, with one
+run a week from day 140 to day 259. The weekly watch alerts once, dated to the week of 2026-06-29 (the climb began
+2026-06-14) and sent on the run of 2026-08-02, seven weeks in. The daily watch on the same rows sends nothing at all.
+The weekly record advances on every run, red or green, and with `WATCH_WEEKLY` unset the workflow behaves as before (no
+weekly line, no `weekly-state.json`). One seeded series: it shows the wiring works and the case it is for, not a rate;
+the rates are round 7's.
+
+Not done: a live repository on GitHub (the four-link set-up is still untried there), and a deployer's real export.
+
+## Round 8: a pulse-in-growth check for x1.3 climbs (2026-11-22, pre-registered; P1 and P3 fail, nothing ships)
+
+Round 7's weekly watch beside the daily one (**Q+DW**) heard 87 of 150 x1.3 climbs by 8 weeks. Its "Next" asked for a
+pulse-in-growth test: a slow climb is a few weeks of raised weekly growth, so watch the growth itself. Round 8 tested
+one such check, **P**, as a third arm.
+
+**Pre-registered** (`eval/growth-pulse.prereg.md`, committed in b0e52f8ba before the script existed;
+`eval/growth-pulse-sim.mjs`, output `eval/growth-pulse-sim.out.txt`, 4 min on 4 cores). P works on log weekly totals.
+At the end of each week from week 24 it takes, for each window of 2 to 8 weeks, the window's summed growth with
+two-week ends, `(y_T + y_{T-1})/2 - (y_{T-k} + y_{T-k-1})/2`, and scores it as a robust z (median and MAD) against the
+same quantity over the shop's own earlier weeks; it alerts on the largest |z| at or above `c`, at most once in 8 weeks.
+`c` was set on 150 separate unchanged shops (seed 20261126) as the smallest value on a grid whose false alerts stay at
+or under 0.10 per 100 days: **c = 6**, the top of the grid. The test shops are round 7's generator with a fresh seed
+(20261127).
+
+| | Q+DW (round 7, shipped) | Q+DW+P |
+|---|---|---|
+| unchanged shops: false alerts per 100 days | 1.055 | 1.131 |
+| x1.3 climbs heard by 8 weeks (of 150) | 89 | 92 |
+| x1.9 climbs heard by 8 weeks (of 150) | 130 | 135 |
+| P alone: x1.3 / x1.9 heard | | 11 / 45 |
+
+| bar | result |
+|---|---|
+| P1: on x1.3, Q+DW+P at least Q+DW + 15 | 92 against 104: **fails** |
+| P2: false alerts at most Q+DW's + 0.15 per 100 days | 1.131 against 1.205: passes |
+| P3: P1's gain at least 5 in each noise half | +2 and +1: **fails** |
+
+**Why it fails** (after the fact, `eval/growth-pulse-why.mjs`, output `eval/growth-pulse-why.out.txt`; not
+pre-registered). The robust z is not a z. On unchanged shops the largest |z| over a year has a median of 4.34 and a
+99th percentile of 13.6, because the history it is scored against is short (8 to 30 overlapping windows) and its MAD
+swings with it. A x1.3 climb's largest |z| inside its own 8-week window has a median of 3.97: below what an unchanged
+shop reaches in a year. No `c` separates them; 33 of 150 unchanged shops reach 6, while 20 of 150 x1.3 climbs do. P
+also dates a step weeks early, because the longest window that still contains it scores highest
+(`growth-pulse.test.mjs`). On the real UCI shop P at `c` 6 sends nothing in either file; at `c` 4 it hears the 2010
+build-up, dated 2010-09-06 and sent 2010-10-10, eight days before DW's (sent 2010-10-18).
+
+**Also shown:** round 7's shipped result replicates on fresh shops from the same generator: Q+DW hears 130 of 150 x1.9
+climbs by 8 weeks (round 7: 131), at 1.055 false alerts per 100 days (round 7: 1.071).
+
+**What ships.** Nothing in the watch changes. The script, its output and `growth-pulse.test.mjs` (the verdict, the
+seed match with round 7, P on a clean step) stay as the record.
+
+Next (most useful first): if a growth check is tried again, score it against a noise model rather than its own short
+history (the drift detector's level noise, or a per-shop bootstrap of the weeks before), so its false-alert rate is
+set rather than measured after; and read how far x1.3 over 4 to 8 weeks is from the information limit at these shops' weekly noise
+(roughly 0.07 to 0.17 in the log, a back-of-envelope figure, not measured; the half of the shops with `s` of 0.30 or more may simply be past it).
+
+## Plausible Analytics as a source (2026-11-22)
+
+Plausible is the analytics many small sites and indie products pick instead of Google Analytics: no cookies, one
+script, a dashboard and a Stats API key in a few clicks, and no Google Cloud project or service account. It was the
+obvious missing source beside Stripe, Shopify, Search Console and GA4, and the one a person who wants "tell me when
+sign-ups stop" is most likely to already have.
+
+- **What it does.** `plausible-metrics.mjs` asks the Stats API v2 (`POST /api/v2/query`, dimension `time:day`) for
+  visitors, visits and page views per day (`--metrics` takes others: events, bounce_rate, visit_duration,
+  views_per_visit, scroll_depth, time_on_page), and for each `--goal <name>` (up to five) the same query filtered to
+  that goal with the metric `events`, written as a column `goal_<name>` of daily conversions. A goal is where the
+  quiet failures show: a form that stops sending its goal while traffic looks fine. An existing CSV is extended, the
+  last `--refetch` days (default 2) asked again; `--imports` counts history imported into Plausible from Google
+  Analytics or a CSV, for a longer baseline than the site has had Plausible; `PLAUSIBLE_URL` points it at a
+  self-hosted Plausible (https only, since the key is sent there; a loopback http address for tests).
+- **Empty days are real zeros.** GA4's tool waits on a run of empty days at the end, because Google may still be
+  processing them. Plausible counts live, so a day with no row is written as zeros right to yesterday: a tag that fell
+  off every page is a zero the watch should see. A fetch where every day is empty, or a goal with no conversion in 28
+  days, prints a note naming the likely cause (the site's name in Plausible, the goal's name).
+- **In the workflow.** Secret `PLAUSIBLE_API_KEY`, variable `PLAUSIBLE_SITE`, optional `PLAUSIBLE_OPTIONS`
+  (`--goal Signup --goal "Visit /thanks"`, read as a shell reads it, so a quoted name with a space stays one goal) and
+  `PLAUSIBLE_URL`. With `METRIC_CSV` unset and no other source, the watch follows visitors, page views and every
+  `goal_` column the fetch wrote, as counts with the middle setting since 2026-11-23 (README "Visitors under a partial
+  snippet loss"); `WATCH_WEEKLY=on` adds weekly visitors. The CSV is cached, never committed;
+  the no-terminal set-up on the watch page and `make-watch-repo.sh` both carry the new module.
+- **Which columns by default** (`eval/plausible-columns.mjs`, 40 simulated sites with faults and 40 without, 242 days
+  each, about 400 visitors a weekday with weekends at half, 2% signing up; a fault is heard when the watch dates it
+  within 7 days). A tag lost from 40% of pages: heard in visitors on 40 of 40, visits 40, page views 40. A form losing
+  65% of its sign-ups (about 8 a day to 3): heard in the goal column on 38 of 40. On the 40 sites with no fault,
+  visitors, visits and page views sent no false date at all; the goal column sent 3 false dates on 2 sites, and 4 more
+  on the faulted sites. Visits add nothing visitors do not hear, so they are fetched but not watched by default.
+  In a variant with one more random draw per day the counts moved by one or two (page views 38 of 40, visits 39): treat
+  them as rates of about 95-100%, not exact. **Corrected 2026-11-23:** this simulation cut visitors by the whole lost
+  share, which a real tag loss does not do (a person who sees one still-tagged page is counted). Simulated person by
+  person, the count default heard the fall in visitors on 0 of 40, and the workflow now uses the middle setting
+  (README "Visitors under a partial snippet loss").
+- **How it was checked** (`plausible-metrics.test.mjs`, 6 tests, a stand-in for the Stats API v2 that leaves out
+  days with nothing to count, as Plausible does, and pages at 50 rows): the request body (site_id, metrics,
+  date_range, time:day, goal filter, include.imports), paging, zero-filled days, goal columns matched to the right
+  goal, the refetch keeping earlier rows byte for byte, the errors (refused key 401, unknown site and unknown goal 400,
+  no Stats API on the plan 402, no key, a goal named twice, a sixth goal), the watch hearing a lost tag and a broken
+  form on one seeded site, and the whole self-deploy workflow (`deploy/run-workflow.mjs`) fetching 480 days with two
+  goals, watching four columns, never printing the key and never committing the CSV.
+- **Not checked.** No Plausible account was used: the request and answer shapes follow Plausible's published Stats API
+  v2 documentation, not a live call. Whether the Stats API needs a paid plan tier for a given account is Plausible's
+  call; the tool names a 402 as that.
+
+## PostHog as a source (2026-11-23)
+
+PostHog is the product analytics many young software companies start on (a generous free tier, one snippet, events
+from the web and from mobile apps), so "tell me when sign-ups stop" is often a PostHog question. It was the missing
+source beside Stripe, Shopify, Search Console, GA4 and Plausible.
+
+- **What it does.** `posthog-metrics.mjs` asks PostHog's query API (`POST /api/projects/<id>/query/`, a `HogQLQuery`)
+  for the daily count of each `--event` you name (up to eight; `$pageview` if none), one column `event_<name>` each
+  (the name without a leading `$`, so `$pageview` is `event_pageview`), plus `users`: the people (`person_id`) who
+  did any of the named events that day. Two queries per fetch, paged with `LIMIT`/`OFFSET`. Event names are written
+  into the HogQL as escaped string literals (backslash and quote escaped, control characters refused), and a test
+  checks that a name built to close the literal stays inside it. Days are the project's own: HogQL reads timestamps in
+  the project's time zone, so the exact bound is `toDate(timestamp)`; a coarse timestamp bound a day either side lets
+  PostHog skip old partitions. An existing CSV is extended, its last `--refetch` days (default 3, since mobile events
+  can arrive late) asked again. `POSTHOG_HOST` takes `us` (default), `eu`, or a self-hosted https address; the
+  ingestion address (`us.i.posthog.com`) is mapped to the app's, since only the app answers queries. A project key
+  (`phc_...`) is refused before any call with a note that it can only send events.
+- **Empty days are real zeros**, as with Plausible: a day with no row is written as zeros, because a capture call
+  dropped in a release is exactly a run of zeros. An event with no row in 28 days fetched prints a note (event names
+  are case-sensitive, and `Signed Up` is not `signed_up`).
+- **In the workflow.** Secret `POSTHOG_API_KEY`, variable `POSTHOG_PROJECT`, optional `POSTHOG_OPTIONS`
+  (`--event '$pageview' --event signed_up --event "Checkout Started"`, read as a shell reads it, so single quotes keep
+  the `$`) and `POSTHOG_HOST`. With `METRIC_CSV` unset and no other source, the watch follows every `event_` column
+  and `users`, as counts; `WATCH_WEEKLY=on` adds weekly users. The CSV is cached, never committed; the no-terminal
+  set-up on the watch page and `make-watch-repo.sh` both carry the module.
+- **The workflow file got shorter.** Adding a sixth source pushed `deploy/watch-metric.yml` past the 16,000-character
+  budget the watch page's "create the workflow" link has (the file travels inside the link): 18,196 characters of link.
+  The header now lists each source on one line and leaves the detail to the repository's README, which already had
+  it; the link is 13,457 characters.
+- **Which columns hear what** (`eval/posthog-columns.mjs`, output `eval/posthog-columns.out.txt`; 40 simulated
+  products per cell, 242 days, about 300 people a weekday, 2.5 page views each, 3% signing up; heard = dated within
+  7 days). Page views falling to 60% (the snippet dropped from part of a new layout, people still counted from other
+  events): heard on 40 of 40 when weekends run at half a weekday, 36 of 40 when they run at 40%; falling to 50%: 40 of
+  40 in both. Sign-ups falling to 35% (a release that stopped calling capture on one path): 39 of 40. On 40 products
+  with no fault, page views and users sent no false date, sign-ups sent 2 (weekends at half) and 1 (at 40%). The
+  deeper the weekly cycle, the bigger a page-view drop has to be before the count default hears it: a 40% drop on a
+  product that is nearly shut at weekends is heard about nine times in ten, not always. `--period 7` or the middle
+  setting for counts (README "A middle setting for over-dispersed counts") are the levers for a deep weekly cycle;
+  neither was re-measured on these products.
+- **Since 2026-11-23 the workflow watches PostHog with the middle setting**: the numbers above are the count default's,
+  and that default heard people falling after a snippet loss on 0 of 40 (README "PostHog users and GA4 activeUsers
+  under a snippet loss").
+- **How it was checked** (`posthog-metrics.test.mjs`, 6 tests, a stand-in for the query API that reads the event
+  list, day bounds and `LIMIT`/`OFFSET` out of the HogQL, unescapes literals the way ClickHouse does, leaves out days
+  with nothing, and pages at 50 rows): the request (path, Bearer key, `HogQLQuery`, bounds), paging, zero-filled days,
+  each event's column, an event name with a quote and a backslash, the refetch keeping earlier rows byte for byte,
+  the default `$pageview`, the notes for an empty fetch and a misspelled event, the errors (refused key 401, a project
+  key, a missing scope 403, an unknown project 404, no key, no project, two names making one column, a ninth event),
+  the watch hearing a dropped snippet and a lost sign-up event on one seeded product, and the whole self-deploy
+  workflow (`deploy/run-workflow.mjs`) fetching 480 days of three events, watching four columns, never printing the
+  key and never committing the CSV.
+- **Not checked.** No PostHog account was used: the request and answer shapes follow PostHog's published query API
+  documentation (`results`, `columns`, `hasMore`), not a live call. Whether `toDate(timestamp)` follows the project's
+  time zone on every PostHog version, and whether self-hosted instances cap `LIMIT` lower than 10,000, are the first
+  things a live project would settle.
+
+## Umami as a source (2026-11-23)
+
+Umami is the open-source, cookie-free analytics many developers run on their own server (or on Umami Cloud), often
+picked for the same reasons as Plausible but self-hosted for free. "Tell me when sign-ups stop" is as much an Umami
+question as a Plausible one, and it was the missing source beside Stripe, Shopify, Search Console, GA4, Plausible and
+PostHog.
+
+- **What it does.** `umami-metrics.mjs` asks two routes for each window of days: `GET /websites/<id>/pageviews`
+  (`unit=day`, `timezone`, `startAt`/`endAt` in milliseconds), whose `pageviews` and `sessions` series become the
+  columns `pageviews` and `visitors` (Umami's distinct sessions with a page view that day), and
+  `GET /websites/<id>/events/series`, whose rows (`x` the event name, `t` the day, `y` the count) become one column
+  `event_<name>` per `--event` (up to eight). Each run also prints every custom event name Umami answered with its
+  total, so a person can see the exact spelling to pass (names are case-sensitive). An existing CSV is extended, its
+  last `--refetch` days (default 2) asked again. Umami Cloud (`https://api.umami.is/v1`, key in `x-umami-api-key`) is
+  the default; `UMAMI_URL` points it at a self-hosted Umami (`<address>/api`, key as `Authorization: Bearer`; https
+  only, a loopback http address for tests). A pasted dashboard address works for both `UMAMI_URL` and `--website`.
+- **Read from Umami's own code, not guessed.** The docs host (umami.is) was not reachable from this session, so the
+  request and answer shapes were read from Umami's source at commit `aad2c4c` (2026-11-17): the route files under
+  `src/app/api/websites/[websiteId]/`, the queries `getPageviewStats`, `getSessionStats` and `getEventStats`, and the
+  date helpers. Two things there shaped the tool. Days come back as `YYYY-MM-DD` from PostgreSQL installs and
+  `YYYY-MM-DDT00:00:00Z` from ClickHouse ones; both are read. And Umami only answers by the day for a range of at most
+  seven calendar months (`getAllowedUnits` in `src/lib/date.ts`): ask for 480 days by the day and it silently
+  answers by the month. So a fetch is cut into windows of 180 days, and a row that is not a day (a month, an hour) is
+  refused with an error rather than misread as one.
+- **Days are the caller's.** Plausible and PostHog count days in the site's own zone; Umami counts them in whatever
+  zone the call names. `--timezone` (default UTC) sets it, and the day bounds are computed for that zone, through
+  daylight-saving changes (tested on Berlin's and New York's switch days).
+- **Does a UTC default cost anything?** (`eval/umami-timezone.mjs`, output `eval/umami-timezone.out.txt`; 40 simulated
+  sites per cell, generated hour by hour in the audience's own time: about 400 visitors a weekday, weekends at half, a
+  daily curve peaking mid-afternoon, 2.2 page views a visitor, 2% signing up; the same seeds cut into the audience's
+  own days and into UTC days; heard = dated within 7 days.) A tracker lost from 40% of pages: heard in page views on 39
+  of 40 sites with the audience's days and 40 of 40 with UTC days, for both a New York and a Tokyo audience; in
+  visitors on 40 of 40 in all four cells. A form losing 65% of its sign-ups: 35 of 40 with the audience's days, 38
+  (New York) and 36 (Tokyo) with UTC days. On 40 sites with no fault, page views and visitors sent no false date in any
+  cell; sign-ups sent 6-7 false dates on 3-5 sites either way. The differences are within what a different draw moves,
+  so the default stays UTC: a day cut at the wrong hour still holds the same people, and the watch hears a lasting
+  fall in either. What a wrong zone does change is the date printed, which can be a day off; `--timezone` fixes that.
+- **In the workflow.** Secret `UMAMI_API_KEY`, variable `UMAMI_WEBSITE`, optional `UMAMI_OPTIONS`
+  (`--event signup --event "Checkout started" --timezone Europe/Berlin`, read as a shell reads it) and `UMAMI_URL`.
+  With `METRIC_CSV` unset and no other source, the watch follows page views, visitors and every `event_` column, as
+  counts with the middle setting since 2026-11-23 (README "Visitors under a partial snippet loss"); `WATCH_WEEKLY=on`
+  adds weekly visitors. The CSV is cached, never committed; the no-terminal set-up on the
+  watch page and `make-watch-repo.sh` both carry the module. The workflow file grew to 12,312 characters; the watch
+  page's create-the-workflow link stays under its 16,000 budget (`watch-repo.test.mjs`).
+- **How it was checked** (`umami-metrics.test.mjs`, 6 tests, a stand-in that answers both routes, page views in the
+  PostgreSQL day format and events in the ClickHouse one, leaves out empty days, and falls back to month buckets past
+  seven calendar months as Umami does): addresses, website IDs, columns, time zones, day starts across DST, windows;
+  a 400-day self-hosted fetch in three windows with a Bearer key, zero-filled days, each event's column, the printed
+  event list and the refetch keeping earlier rows byte for byte; the cloud's header and `/v1` paths and a New York day
+  bound; the notes for an empty fetch and a misspelled event; the errors (refused key, forbidden, unknown website,
+  month buckets, no key, no website, two names making one column, a ninth event); the watch hearing a dropped tracker
+  and a lost sign-up event on one seeded site; and the whole self-deploy workflow fetching 480 days, watching four
+  columns, never printing the key and never committing the CSV.
+- **Not checked.** No Umami account or server was used. The self-hosted shapes come from the current source; the
+  cloud's base address and `x-umami-api-key` header are from Umami's published API documentation as remembered, not
+  re-read this session (the docs host was unreachable), so the first live Umami Cloud call is the check that matters.
+  Older self-hosted versions without API keys need a login token, which expires; a live older install would show
+  whether that is workable in a daily job.
+
+## Mixpanel as a source (2026-11-23; round 2 pre-registered, the middle setting ships as its default)
+
+Mixpanel is the other product analytics young software companies start on, often from mobile apps, so "tell me when
+sign-ups stop" is as often a Mixpanel question as a PostHog one. It was the missing source beside Stripe, Shopify,
+Search Console, GA4, Plausible, PostHog and Umami.
+
+- **What it does.** `mixpanel-metrics.mjs` asks Mixpanel's Query API for aggregated event counts
+  (`GET /api/query/events`, `type=general`, `unit=day`, the event list as a JSON array) for each `--event` you name (up
+  to eight; autocapture's page view `$mp_web_page_view` if none), one column `event_<name>` each, plus `users`: the
+  daily unique users (`type=unique`) of the **first** event named. That differs from PostHog's `users` (the people who
+  did any named event): the aggregated-counts call has no "any of these" unique count, and a third query per run was
+  not worth it against the Query API's limit of about 60 an hour per project. Two queries a run. Credentials are a
+  service account's `username:secret` in `MIXPANEL_SERVICE_ACCOUNT` (HTTP Basic, with `project_id` on every call); a
+  value with no colon is read as the project's legacy API secret. `MIXPANEL_HOST` takes `us` (default,
+  `mixpanel.com`), `eu` or `in` (data residency); Mixpanel's ingestion hosts (`api-eu`, `data-eu`) are mapped to the
+  query host of their region; any other host must be https. An existing CSV is extended, its last `--refetch` days
+  (default 3) asked again. The hosts and the auth scheme match Mixpanel's own Python client (`mixpanel-utils` 2.2.7
+  on PyPI: query base `https://{eu.|in.}mixpanel.com/api`, Basic `user:secret` plus `project_id`, or `secret:`).
+- **Empty days are real zeros**, as with Plausible and PostHog. An event with no count in 28 days fetched prints a
+  note pointing at Mixpanel's Lexicon (names are case-sensitive: `Sign up` is not `Sign Up`). A 429 is retried five
+  times with backoff, then named as the hourly query limit.
+- **In the workflow.** Secret `MIXPANEL_SERVICE_ACCOUNT`, variable `MIXPANEL_PROJECT`, optional `MIXPANEL_OPTIONS`
+  (`--event "Sign Up" --event "Checkout Started"`, read as a shell reads it) and `MIXPANEL_HOST`. With `METRIC_CSV`
+  unset and no other source, the watch follows every `event_` column and `users` as counts, **with the middle setting**
+  (`--detector pelt --overdispersion nb --trend gated`, see below); `WATCH_WEEKLY=on` adds weekly users. The CSV is
+  cached, never committed; the no-terminal set-up on the watch page and `make-watch-repo.sh` both carry the module.
+  An eighth source took the workflow's "create the workflow" link to 16,685 characters, past the page's 16,000 budget,
+  so the file's header now names only each source's secret and leaves the variables to the repository's README
+  (15,724).
+- **Which columns hear what, round 1** (`eval/mixpanel-columns.mjs 40 1`, output
+  `eval/mixpanel-columns-round1.out.txt`; PostHog's simulated products: about 300 people a weekday, weekends at half or
+  40%, page views per person Poisson(2.5), 3% signing up; heard = dated within 7 days). Page views and sign-ups were
+  heard as on PostHog (page views 32-40 of 40, sign-ups 38-39). But **`users` heard the dropped snippet on 0 of 40 in
+  every cell.** Thinning each person's page views to 60% or 50% leaves a person a unique viewer with probability
+  1 - e^(-1.5) = 0.78 or 1 - e^(-1.25) = 0.71 instead of 0.92, so unique viewers fall only 15-22%: the people who view
+  several pages are still seen. Beside a deep weekly cycle, the count default misses falls that small (as it misses
+  20% falls in clicks, README "A middle setting for over-dispersed counts").
+- **Round 2, pre-registered** (rule written into `eval/mixpanel-columns.mjs` before it ran; fresh seeds, 2001-2040
+  faulted and 3001-3040 with no fault; output `eval/mixpanel-columns.out.txt`, 2 min). An arm becomes the Mixpanel
+  default if at both weekend depths (U1) it hears `users` on at least 36 of 40 at share 0.5, (U2) page views and
+  sign-ups on no fewer than the count default's count minus 2, and (U3) its false dates on the no-fault products,
+  summed over the three columns, are at most the count default's plus 2.
+
+| arm | users heard (0.6 / 0.5 share, weekends 0.5) | same, weekends 0.4 | page views, sign-ups heard (worst cell) | false dates, no fault (0.5 / 0.4) | verdict |
+|---|---|---|---|---|---|
+| count default | 0 / 0 | 0 / 1 | 36, 34 | 5 / 0 | U1 fails |
+| `--period 7` | 40 / 40 | 40 / 40 | 40, 40 | **19 / 16** | U3 fails |
+| middle (`pelt`, NB, `--trend gated`) | 39 / 40 | 38 / 40 | 40, 40 | 1 / 0 | **passes U1-U3** |
+
+  The middle setting hears the dropped snippet in `users` 38-40 times in 40, hears sign-ups on 40 of 40 in every cell
+  (the default 34-38), and sends fewer false dates than the default on the no-fault products (1 and 0 against 5 and 0).
+  `--period 7` hears everything too but sends 16-19 false dates on 40 healthy products. So the Mixpanel workflow's
+  default `WATCH_OPTIONS` is the middle setting. The `--trend gated` part is what lets a growing product grow without
+  alerts (README "The joint growth fit, gated"); growth was not re-simulated here, and these products have no growth
+  in them.
+- **How it was checked** (`mixpanel-metrics.test.mjs`, 6 tests, a stand-in for the Query API that reads `project_id`,
+  the JSON event list, `type`, `unit` and the dates, answers 401/403/429 with Mixpanel's `{ request, error }` body, and
+  leaves out of each event's `values` the days it never happened): the request (path, Basic header, parameters, one
+  counts and one uniques query), zero-filled days, each event's column and `users`, an event name with quotes and an
+  ampersand, the refetch keeping earlier rows byte for byte, the default event, the notes for an empty fetch and a
+  misspelled event, the errors (refused credentials, no access to the project, the rate limit after five retries, no
+  credentials, no project, two names making one column, a ninth event), the watch hearing a dropped snippet and a lost
+  sign-up event, and the whole self-deploy workflow (`deploy/run-workflow.mjs`) fetching 480 days of three events,
+  watching four columns, never printing the secret and never committing the CSV.
+- **Not checked.** No Mixpanel account was used, and Mixpanel's API reference pages did not answer from this session:
+  the answer shape (`data.values[event][day]`) is written from Mixpanel's documentation of this call (from its Data
+  Export API days) as recalled, not read from the reference in this session or from a live answer. A live project would first settle whether
+  `values` lists zero days or leaves them out (the tool takes either), and whether a 480-day first fetch is accepted in
+  one call.
+
+## Matomo as a source (2026-11-23; pre-registered, the middle setting ships as its default)
+
+Matomo is the analytics people host themselves when they don't want Google Analytics. It is used where the data must
+stay in the owner's hands (public bodies, EU businesses minding the GDPR, privacy-minded shops), and it is also sold
+as Matomo Cloud. The watch had no Matomo source, so a Matomo user had to export a CSV by hand.
+
+- **What it does.** `matomo-metrics.mjs` calls Matomo's Reporting API with `period=day` and `date=A,B`:
+  `VisitsSummary.get` (visits, `nb_uniq_visitors`), `Actions.get` (page views), `Goals.get` with `idGoal` for each
+  `--goal <id>` (conversions, column `goal_<id>`, up to eight) and `Events.getAction` (`flat=1`, `filter_limit=-1`)
+  for each `--event <action>` (column `event_<action>`, up to eight). It first calls `SitesManager.getSiteFromId`,
+  which checks the token and the site and returns the site's time zone. Matomo counts days in that zone, so the tool
+  works out "yesterday" there too, including Matomo's fixed offsets such as `UTC+5.5`. Every call is a POST to
+  `<MATOMO_URL>/index.php` with the token in the form body. Matomo 5 makes secure-only tokens by default, and those
+  work only in a POST body; a token kept out of the URL also stays out of server access logs. Matomo reports errors
+  as HTTP 200 with `{ result: "error", message }`, so the tool reads the body as well as the status. Long ranges are
+  fetched 180 days at a time, so a server that archives on demand is never asked for years at once. An existing CSV
+  is extended, and its last `--refetch` days (default 2) are fetched again. The default lag of 1 day leaves room for
+  Matomo's archiving cron.
+- **In the workflow.** Secret `MATOMO_TOKEN`, variables `MATOMO_URL` (https), `MATOMO_SITE` and optional
+  `MATOMO_OPTIONS` (`--goal 2 --event "Sign up"`). With `METRIC_CSV` unset and no other source set, the watch follows
+  visits, page views and every goal and event column with the middle setting (below). Unique visitors are written but
+  not watched by default, because Matomo can turn that count off; the tool prints a note when it is missing.
+  `WATCH_WEEKLY=on` adds weekly visits. The CSV is cached, never committed. The no-terminal set-up on the watch page
+  and `make-watch-repo.sh` both carry the module.
+- **Which setting, pre-registered** (rule in the header of `eval/matomo-columns.mjs`, committed before it ran; fresh
+  seeds, 4001-4040 faulted and 5001-5040 with no fault; output `eval/matomo-columns.out.txt`, about 1 min). Matomo's
+  visits behave like Mixpanel's first-event uniques: a visit counts if it touches any tracked page, so when the
+  tracking code drops off part of the site, visits fall less than page views. The simulated sites had about 300 visits
+  a weekday, weekends at half or 40%, page views per visit Poisson(2.5) and a goal converting 3% of visits. Faults:
+  page views thinned to 60% or 50% on 2026-03-16, and the goal falling to 35% on 2026-01-12. The middle setting would
+  ship if, at both weekend depths, (V1) it heard visits on at least 36 of 40 at share 0.5, (V2) it heard page views
+  and the goal no less often than the count default minus 2 in each cell, and (V3) its false dates on no-fault sites
+  were at most the default's plus 2.
+
+| arm | visits heard (share 0.6 / 0.5, weekends 0.5) | same, weekends 0.4 | page views, goal heard (worst cell) | false dates, no fault (0.5 / 0.4) | verdict |
+|---|---|---|---|---|---|
+| count default | 0 / 2 | 0 / 1 | 35, 36 | 5 / 1 | V1 fails |
+| middle (`pelt`, NB, `--trend gated`) | 40 / 40 | 35 / 40 | 40, 39 | 2 / 3 | **passes V1-V3** |
+
+  So the Matomo workflow's default `WATCH_OPTIONS` is the middle setting. The weakest cell is visits at share 0.6 with
+  40% weekends, heard on 35 of 40; page views hear the same fault on 40. A finding for the Umami source: its simulation
+  thinned visitors by the share directly, so it never tested this effect. Umami's `visitors` is a session count too;
+  tested next (README "Visitors under a partial snippet loss": it does fall less, and so do Plausible's visitors).
+- **How it was checked** (`matomo-metrics.test.mjs`, 6 tests). The tests run against a stand-in for the Reporting API
+  that reads the POST form (module, method, format, idSite, period, date, idGoal, flat, filter_limit, token_auth). It
+  answers each day as a row or `[]`, and errors as HTTP 200 with Matomo's own messages. Covered:
+  - the request: always a POST, nothing in the URL, 180-day windows;
+  - the site's time zone setting "yesterday" (Pacific/Auckland);
+  - zero-filled empty days, the goal and event columns, a refetch that keeps earlier rows byte for byte;
+  - the notes (no unique-visitor count, an empty site, a goal that never converts, a misspelled event action);
+  - the errors (refused token, unknown site, wrong address, a login page instead of JSON, an answer by month,
+    duplicate or too many goals);
+  - the watch hearing dropped tracking and a lost goal;
+  - the whole self-deploy workflow (`deploy/run-workflow.mjs`) fetching 480 days, watching four columns, never
+    printing the token and never committing the CSV.
+- **Not checked.** No Matomo server was used. The method names, parameters and answer shapes are written from
+  Matomo's Reporting API documentation as recalled, not read in this session or taken from a live answer. A live
+  instance would first settle: whether `Events.getAction` with `flat=1` labels rows by the bare action, whether a
+  480-day first fetch in 180-day windows archives in time on a busy server with browser archiving off, and how Matomo
+  Cloud's rate limits treat 4 to 6 calls a run.
+
+## Visitors under a partial snippet loss: Umami and Plausible get the middle setting (2026-11-23, pre-registered; V1-V3 pass for both)
+
+The Umami and Plausible simulations (`eval/umami-timezone.mjs`, `eval/plausible-columns.mjs`) cut `visitors` by the
+whole share of pages that lost the tracking snippet. A real loss does not do that. Umami's `visitors` counts sessions
+with a page view and Plausible's counts people, and a session or person still counts if any one of their page views
+is tracked. Matomo's visits and Mixpanel's first-event users had already shown how much this matters (above). So both
+earlier "visitors heard on 40 of 40" results were artefacts of the simulation.
+
+- **The simulation** (`eval/visitor-columns.mjs`, output `eval/visitor-columns.out.txt`, about 1 min). Each person and
+  session is drawn one by one: Poisson(400) people a weekday, weekends at half or 40%, 1 + Poisson(0.2) sessions a
+  person, 1 + Poisson(1.2) page views a session. On 2026-03-16 each page view is tracked with probability 0.6 or 0.5.
+  On 2026-01-12 a sign-up form drops to 35% of its events. Each source's columns are watched as its workflow writes
+  them. Over the four weeks either side of the loss, page views fell to 0.60 and 0.50 of their old level, Umami's
+  sessions only to 0.81 and 0.73, and Plausible's people to 0.84 and 0.77.
+- **The rule, pre-registered** (the file's header, committed before it ran; fresh seeds 6001-6040 faulted, 7001-7040
+  with no fault). For each source: (V0) if the count default already heard visitors on at least 36 of 40 at share 0.5
+  at both weekend depths, nothing would change. Otherwise the middle setting would ship if, at both depths, (V1) it
+  heard visitors on at least 36 of 40 at share 0.5, (V2) it heard page views and sign-ups on no fewer than the
+  default's count minus 2 in each faulted cell, and (V3) its false dates on the no-fault sites, summed over the three
+  columns, were at most the default's plus 2.
+
+| source, arm | visitors heard (share 0.6 / 0.5, weekends 0.5) | same, weekends 0.4 | page views, sign-ups heard (worst cell) | false dates, no fault (0.5 / 0.4) | verdict |
+|---|---|---|---|---|---|
+| Umami, count default | 0 / 1 | 0 / 2 | 33, 39 | 4 / 3 | V0 fails |
+| Umami, middle | 40 / 40 | 40 / 40 | 40, 40 | 4 / 2 | **passes V1-V3** |
+| Plausible, count default | 0 / 0 | 0 / 0 | 33, 39 | 4 / 3 | V0 fails |
+| Plausible, middle | 40 / 40 | 39 / 40 | 40, 40 | 4 / 2 | **passes V1-V3** |
+
+  Both workflows' default `WATCH_OPTIONS` are now the middle setting (`--detector pelt --overdispersion nb --trend
+  gated`), as for Mixpanel and Matomo. Beyond the bars, it also heard page views on 40 of 40 where the default heard
+  33 (share 0.6, weekends at 40%), and it sent fewer other dates on the faulted sites' sign-up column (3-6 against 7).
+  Every false date on the healthy sites came from the sign-up column, at about 8 a day.
+- **What changed.** `deploy/watch-metric.yml` (and `watch-repo-files.mjs`, rebuilt from it) adds `$MIDDLE` to the
+  Plausible and Umami defaults. The watch page and `llms.txt` replace the old "heard on all 40" lines. A repository
+  that already sets `WATCH_OPTIONS` keeps its own setting.
+- **Not checked** (simulated since: README "A template-shaped tracking loss")**.** The model tracks or drops each page view at random. A real loss is usually by template: the pages
+  built from that template go dark for everyone. Visitors who only land on those pages then vanish, so visitors fall
+  further than here, which makes this the hard case for the column. Growth was not simulated; `--trend gated` is what
+  lets a growing site grow (README "The joint growth fit, gated"). PostHog's `users` (people who did any named event) is the
+  same kind of count, and its simulation (`eval/posthog-columns.mjs`) left `users` unchanged by the loss; GA4's
+  `activeUsers` had no column eval. Both are now simulated person by person (next section).
+
+## PostHog users and GA4 activeUsers under a snippet loss: both get the middle setting, GA4 watches page views (2026-11-23, pre-registered; V1-V3 and P1-P2 pass)
+
+The section above left two people-like columns unsimulated: PostHog's `users` (people who did any named event that
+day), which `eval/posthog-columns.mjs` had left untouched by a snippet loss, and GA4's `activeUsers`, which had no
+column eval at all. GA4 mattered more than it looked: its workflow watched `sessions`, `activeUsers` and `keyEvents`
+and not page views, so a tag dropped from part of a site could only be heard through the two columns that fall least.
+
+- **The simulation** (`eval/visitor-columns-posthog-ga4.mjs`, output `eval/visitor-columns-posthog-ga4.out.txt`,
+  about 3 min; the generator of `eval/visitor-columns.mjs`). Poisson(400) people a weekday, weekends at half or 40%,
+  1 + Poisson(0.2) sessions a person, 1 + Poisson(1.2) page views a session; from 2026-03-16 each page view is
+  tracked with probability 0.6 or 0.5. A session counts if any of its page views is tracked (GA4 `sessions`), a
+  person likewise (GA4 `activeUsers`); PostHog `users` also counts people seen only through a sign-up. From
+  2026-01-12 a sign-up form sends 35% of its events (PostHog `event_signed_up`, GA4 `keyEvents`). Over the four weeks
+  either side of the loss: page views to 0.60 and 0.50, sessions to 0.81 and 0.73, people to 0.83 and 0.76, PostHog
+  users to 0.84 and 0.76.
+- **The rule, pre-registered** (the file's header, committed before its first run in this PR's first commit; fresh
+  seeds 8001-8040 faulted, 9001-9040 no fault). The same V0-V3 as for Umami and Plausible, with "people" = `users` or
+  `activeUsers` (GA4's V1 also asks it of `sessions`). For GA4 a third arm: the winning arm with `screenPageViews`
+  watched as well, which joins the default if it is heard on at least 36 of 40 in every faulted cell (P1) and adds at
+  most 2 false dates on the 40 healthy sites at each weekend depth (P2).
+
+| source, arm | people heard (share 0.6 / 0.5, weekends 0.5) | same, weekends 0.4 | other columns heard (worst cell) | false dates, no fault (0.5 / 0.4) | verdict |
+|---|---|---|---|---|---|
+| PostHog, count default | 0 / 0 | 0 / 0 | page views 40, sign-ups 35 | 0 / 0 | V0 fails |
+| PostHog, middle | 40 / 40 | 37 / 40 | page views 40, sign-ups 40 | 0 / 2 | **passes V1-V3** |
+| GA4, count default | 0 / 0 (sessions 0 / 1) | 0 / 0 (sessions 0 / 0) | key events 35 | 0 / 0 | V0 fails |
+| GA4, middle | 40 / 40 (sessions 40 / 40) | 37 / 40 (sessions 39 / 40) | key events 40 | 0 / 2 | **passes V1-V3** |
+| GA4, middle + page views | as above | as above | page views 40 in every cell | page views 0 / 0 | **passes P1-P2** |
+
+  So the plain count default was close to deaf to a lost tag on both sources' people columns, and on GA4 it had no
+  other column that could hear one: a GA4 deployer on the old default would have learned of a tag lost from half the
+  pages on at most 1 site in 40. The middle setting also heard sign-ups and key events on 40 of 40 where the default
+  heard 35 (weekends at 40%). All 4 false dates on healthy sites (2 per source) came from the sign-up or key-event
+  column, as with Umami and Plausible.
+- **What changed.** `deploy/watch-metric.yml` (and `watch-repo-files.mjs`, rebuilt from it): the PostHog default adds
+  `$MIDDLE`; the GA4 default is `$(cols 'sessions|activeUsers|screenPageViews|keyEvents') $MIDDLE`, which also keeps
+  working when `GA4_OPTIONS` names other metrics (only the columns present are watched; before, a fixed list named
+  columns a custom `--metrics` might not fetch). The watch page, `llms.txt` and the table at the top of this file say
+  so. A repository that already sets `WATCH_OPTIONS` keeps its own setting. Every analytics source the watch reads
+  (GA4, Plausible, PostHog, Umami, Mixpanel, Matomo) now defaults to the middle setting.
+- **How it was checked.** `visitor-columns-posthog-ga4.test.mjs` (3 tests: the fall of each column on one simulated
+  site, one faulted GA4 site heard by the middle setting and missed by the count default, and the two workflow
+  defaults); `ga4-metrics.test.mjs`'s whole-workflow run now expects four watched columns.
+- **Not checked** (simulated since: README "A template-shaped tracking loss")**.** Page views are dropped at random, not by template (the hard case for people columns, as above). In
+  GA4 the tag that sends page views usually sends key events too, so a lost tag on a template with a form would move
+  `keyEvents` as well; the sign-up fault here is independent of the tag. No growth was simulated (`--trend gated` is
+  the guard for that, README "The joint growth fit, gated"), and no live GA4 property or PostHog project was used.
+
+## A template-shaped tracking loss: a dark-section check ships for GA4 (2026-11-24, two pre-registered rounds; round 1 fails, round 2 passes)
+
+The two sections above dropped page views at random and listed the realistic case as not checked: a tag lost from one
+page template, so every page of that type goes dark for everyone. That happens when a theme update drops the tag from
+the blog layout, when a help centre moves to a hosted tool, or when checkout is served from a payment provider's
+domain. The question was whether the shipped GA4 default hears such a loss, and whether per-section page-view columns
+help.
+
+- **The simulation** (`eval/template-loss.mjs`; outputs `eval/template-loss.out.txt`, about 2 min, and
+  `eval/template-loss-round2.out.txt`, under 1 min). It uses the same people, sessions and page views as
+  `eval/visitor-columns.mjs`, and each page view belongs to a template: home, category, product, blog, help or
+  checkout. Blog is the most-landed template. A session that reaches checkout sends the key event there a quarter of
+  the time. Healthy sites are not flat: about once in 45 days a blog post takes off (blog landings x1.5 to x5 that
+  day, halving for three days after). From 2026-03-16 one template sends nothing, each on its own 40 sites per weekend
+  depth: help (T1, about 8% of page views, no key event), blog (T2, about 21%, the most-landed template) and checkout
+  (T3, about 7%, and its key events go with it).
+- **What falls** (4 weeks either side, weekends at half). With help dark, page views fall to 0.916 and active users to
+  0.963. With blog dark, page views fall to 0.786, sessions to 0.888 and active users to 0.907. With checkout dark,
+  page views fall to 0.932, active users to 0.994 and key events to 0. A random loss of the same page-view share leaves
+  active users at 0.978, 0.943 and 0.991. So the earlier sections' guess holds: people fall further under a template
+  loss than under a random one. They still fall by less than 10%, except when the template is where most visits land.
+
+**Round 1** (rule in the file's header, committed before it ran; seeds 12001-15040). Arm A is the shipped GA4 default:
+sessions, activeUsers, screenPageViews and keyEvents under the middle setting. Arm B is A plus one page-view column for
+each of the five busiest sections, all watched by the same detector.
+
+| arm, weekends | help dark (T1) heard | blog dark (T2) | checkout dark (T3) | false dates, 40 healthy sites |
+|---|---|---|---|---|
+| A, 0.5 | 6 / 40 | 37 / 40 | 40 / 40 (key events) | 158 |
+| A, 0.4 | 0 / 40 | 39 / 40 | 40 / 40 | 62 |
+| B, 0.5 | 10 / 40 | 40 / 40 | 40 / 40 | 322 (views_blog 148) |
+| B, 0.4 | 5 / 40 | 40 / 40 | 40 / 40 | 182 (views_blog 115) |
+
+S1 (B hears T1 on at least 36 of 40) failed, and so did S3 (B adds at most 4 false dates). Verdict: nothing offered.
+Two things were read off the output after it ran. First, the false dates came from viral blog days: a change detector
+watching a section column reports every post that takes off. Second, help never appeared in B's columns at all,
+because the round picked the five busiest sections over the whole series. After a month and a half dark, help had
+fewer views in total than checkout. A deployed `--sections` picks its columns on its first fetch, before a later loss.
+The viral days also explain arm A's many false dates on these sites (158 at weekends 0.5, against 0 and 2 on the flat sites
+of the section above). Those dates mark real traffic swings, not faults, but they are messages all the same.
+
+**Round 2** (pre-registered after round 1's verdict and before its own run, on fresh seeds 16001-19040). Sections are
+picked on the days before the loss. Arm D is A plus `dark-sections.mjs` on those five columns. A section counts as
+dark when its last 3 days average under 10% of its mean over the 28 days before, from a level of at least 20 views a
+day. A rise never trips it. Bars: (D1) D hears T1 on at least 36 of 40 at both depths; (D2) D hears T2 and T3 no less
+often than A, minus 2; (D3) at most 2 dark calls on the 40 healthy sites at each depth; (D4) at most 2 dark calls on
+faulted sites more than 7 days from the loss.
+
+| weekends | help dark: A / D (dark check alone) | blog dark: A / D | checkout dark: A / D | dark calls, healthy sites | dark calls away from the loss |
+|---|---|---|---|---|---|
+| 0.5 | 1 / **40** (40) | 37 / 40 (40) | 40 / 40 (0) | **0** | 0 |
+| 0.4 | 3 / **40** (40) | 36 / 40 (40) | 40 / 40 (0) | **0** | 0 |
+
+All four bars pass. Every dark call starts on the day of the loss and is reported on its third day. Checkout was never
+among the five busiest sections, so the dark check misses T3 (0 of 40), but key events hear it on all 40 sites.
+
+- **What ships.**
+  - `ga4-metrics.mjs --sections N` (1 to 10) adds one `views_<section>` column per section of the site. The section is
+    the first path segment (GA4's `pagePathLevel1`): `views_home` for `/`, `views_blog` for `/blog/...`. Paths that
+    differ only in case or punctuation share a column, and GA4's `(other)` bucket is skipped. It makes two more
+    `runReport` calls: the busiest sections, picked on a window that ends 35 days before the last day fetched (so a
+    first fetch made just after a loss still picks the dark section), and daily views by date and section. A CSV that
+    already has `views_` columns keeps them, so a section that has gone dark keeps its column at zero.
+  - `dark-sections.mjs` reports each dark stretch once, while it is still dark, with state in `dark-state.json`. It
+    takes `--webhook-env` and `--fail-on-alert` like the watch, and stays silent on a CSV with no `views_` columns.
+  - In the self-deploy workflow (`deploy/watch-metric.yml`), the GA4 fetch defaults to `--sections 5` when
+    `GA4_OPTIONS` is unset, and the dark check runs after the daily watch. The section columns are not added to the
+    watch's columns, since round 1 showed that floods it with false dates. The workflow now commits every
+    `*-state.json`.
+- **How it was checked.** `ga4-sections.test.mjs` (8 tests) covers: column names; the two requests against a stand-in
+  for runReport, with paging, case-merged paths and kept columns; a section gone dark staying at zero; the dark rule's
+  edges (two days is not yet three, small sections, rises, weekends at a fifth of weekdays); a simulated help loss
+  called on its day while three healthy sites with viral days are not; the CLI's report-once state and webhook; and the
+  whole self-deploy workflow run twice, which reports `views_help` once, fails the first run (so GitHub emails) and
+  stays quiet on the second.
+- **Not checked.** No live GA4 property was used. The `pagePathLevel1` requests follow the Data API's documented
+  shapes, not a live answer. Real sections can also go dark on purpose: a campaign section after its campaign, or a
+  section moved to a new path. The check reports those too, and its message names the tag as the usual cause, not the
+  only one. Holidays that shut a whole site were not simulated; they move every section together, and a 90% fall for
+  three days is rare outside an outage. Plausible, Umami and PostHog can break page views down by path too, and
+  section columns for them are the next step. The workflow file is now 1 character under the 16,000-character link the
+  watch page builds for no-terminal set-up (`watch-repo.test.mjs`), so the next workflow line needs room made first.
+
+## Why the likelihood's wander absorbs a step: seat belts and quality control 4 (2026-11-22, pre-registered; M1 and G2 fail, M2 and G1 pass, nothing ships)
+
+Open item from "A step-robust omega": wander chosen by likelihood (`--model drift`'s default) lost two series the
+lag-difference estimate scored well, the 1983 seat-belt law (F1 0.824 to 0.621) and quality control 4 (0.936 to
+0.638). The guess written there was "omega chosen high on a seasonal or trending series". The rule, two mechanism
+lines and two lines on whether a pre-fit flag sees the cause are in the header of `eval/drift-ml-absorbs.mjs`, written
+after a probe of the q profile on seven series (nothing scored) and before the script first ran. Output:
+`eval/drift-ml-absorbs.out.txt`; test `drift-ml-absorbs.test.mjs` (on the committed `data/uk-driver-deaths.csv`,
+which is TCPD's `seatbelts`).
+
+- **Seat belts: not seasonality, the penalty arithmetic (M1 fails).** The lag variances rise to lag 7 and fall back by
+  lag 10, a yearly cycle, and ML chooses q = omega^2 / sigma^2 = 0.51. M1 said that taking off the 12 calendar-month
+  medians would bring the law back and halve q. It does neither: q falls to 0.29 (not under 0.255) and there is still
+  no cut. Read after the line failed, with q profiled for each fixed partition (post hoc): at the wander the data
+  supports, the law is a -3.4 sd jump on the raw series (-2.8 sd with the months taken off), and the cut at it saves
+  9.4 units of -2 log likelihood on the raw series and 7.2 on the deseasonalised one, against a penalty of
+  2 log 192 = 10.5. A monthly level that moves about half a noise sd every month absorbs a 3-sd step for less than one
+  change costs. The lag estimate found 1983-01 only because its q (0.245) is lower, which makes the walk stiffer;
+  it is not a better reading of the series' wander. So the loss is a real ambiguity at this penalty, not an estimator
+  bug; a penalty of 1.78 log n or less would cut at the law (not tried as a setting: one series).
+- **Quality control 4: the step is found, the loss is two extra cuts (M2 passes).** Its lag variances grow faster
+  than linearly in k (0.62, 0.97, 1.61, 2.57, 3.78: a smooth level with momentum, not a walk plus noise), so the lag
+  line's intercept falls below `driftNoise`'s 2% floor and sigma is the floor itself (0.079 against a lag-1 sd of
+  0.79). ML then chooses q = 91 and cuts 342 (the annotated step), 360 and 440; lag noise cuts 342 alone. The word
+  "absorbs" in the earlier section was wrong for this series.
+- **Can a flag see it before the fit? Partly (G1 passes, G2 fails).** Flags fixed beforehand: floored (the sigma is
+  the floor) and seasonal (the largest lag variance at an interior lag and the last under 0.75 of it). Of the 8 TCPD
+  series where ML loses more than 0.05 F1 to lag noise, 6 are flagged (G1, needs half): gdp_iran, gdp_japan, ozone,
+  quality control 4 and robocalls floored, seat belts seasonal; quality control 3 and homeruns are not. But the floor
+  is common: 21 of 38 series, where ML minus lag averages -0.005, and the 4 seasonal ones average +0.116 (Iceland
+  tourism +0.666). Flagged series as a whole average +0.015, so G2 (negative on flagged, not on the rest) fails, and
+  no note ships: on most floored series ML is as good or better (US population +0.274, bitcoin +0.126).
+- **What changed.** `driftNoise` now returns `flooredSigma` (true when the sigma is the 2% guard, not an estimate),
+  for callers and later checks; no default, output or score moves.
+- **Next.** A floored sigma means the walk-plus-noise model is the wrong shape for the series (a smooth level wants a
+  local linear trend, or `--drift-slope`); a trend-in-the-walk model tried on the 21 floored series, pre-registered.
+  For seat belts, report the best absorbed cut and its shortfall against the penalty ("1983-01 would save 9.4 of the
+  10.5 a change costs"), so a reader with a known date sees how close it came.
+
+## The closest call: the cut the penalty refused, and by how much (2026-11-22, pre-registered; C1 passes, C2 and C3 fail, nothing printed)
+
+Open item from "Why the likelihood's wander absorbs a step": for seat belts, report the best absorbed cut and its
+shortfall against the penalty, so a reader sees how close the model came. `closestUncut(values, changepoints, fit)`
+in `drift-level.mjs` finds, over every single cut the fitted partition does not make, the one that lowers the
+-2 log likelihood most at the fit's own sigma and omega, with that saving, the shortfall (penalty minus saving) and
+the jump it would carry. The search is O(n): a forward pass of the local-level filter gives the cost of every
+prefix of a stretch, and a pass over the reversed stretch gives every suffix (a random walk plus noise with a
+diffuse start has the same likelihood read either way; `closest-uncut.test.mjs` checks it against
+`driftSegmentCost` over every split).
+
+On the committed seat-belt series (TCPD's `seatbelts`) the default fit, wander by likelihood, lists no jump, and the
+closest call is **1983-01, the month before the law took effect: a -3.6 noise-sd jump that would save 9.15 of the
+10.51 a change costs.** (The 9.4 quoted in the earlier section has q re-profiled for the cut; 9.15 holds the fit's
+q.) A refit at the same wander lists it at a penalty of 9.14 and not at 9.16.
+
+Whether that is worth printing beside "no jump stands out" was pre-registered in the header of
+`eval/closest-call.mjs` before it first ran, on the 38 TCPD series (31 shipped, 7 held out). A closest call is a
+**hit** when it lies within 5 of an annotated change no reported cut is within 5 of.
+
+- **C1, better than chance: passes, by a hair.** 7 hits in 37 series with a closest call (0.189), against a chance
+  rate of 0.094 (the share of searched positions that would be hits): 2.02 times, against a bar of 2.
+- **C2, the shortfall ranks it: fails, the wrong way round.** Median shortfall 1.54 for hits and 0.61 for misses.
+  Read after the line failed: the 16 series with a shortfall under 0.5 have 2 hits and a median of 8 cuts already;
+  the other 21 have 5 hits and a median of 3 cuts (6 have none). On a series the model already cuts often, there is
+  always another cut almost as good as the ones it made; a small shortfall says the model is cutting into noise,
+  not that a real change nearly made it.
+- **C3, the threshold is exact: fails, 30 of 37.** On 7 series a refit at the same wander with the penalty set
+  0.01 under the saving does not list the closest call: lowering the penalty that far lets a different set of cuts
+  win. Six of the seven have shortfalls of 5 to 10 (Centralia, Nile, quality control 1, 2 and 5, the well log);
+  the seventh is children per woman at 0.68.
+- **The first run used the wrong wander.** By a bug the script first called `driftLevel` with its own default, the
+  lag-difference wander, not the CLI's; that output is kept as `eval/closest-call-lags.out.txt` (`NOISE=lags`) and
+  is not the registered run. It reads the same way: C1 2.69 times chance, C2 fails (1.19 against 0.39), C3 35 of 36.
+
+By the rule written beforehand, C3's failure means no line ships: "would save 9.15 of 10.51" is true of this
+partition plus one cut, but a reader would take it as "a penalty under 9.15 lists it", and on one series in five
+that is false. Defaults, cuts and output are unchanged; `closestUncut` is exported for callers and later rounds.
+A reader with a date in mind already has the right tool: `--known-date` tests one named date with a calibrated p
+(README "A date you name").
+
+Next: if a closest-call line is tried again, state it as "added to these jumps" and pre-register the wording's
+reading, not the refit; a trend-in-the-walk model on the 21 floored series stays the drift model's first open item.
+
+## Jumps on a smooth trend: a slope that wanders, on the floored series (2026-11-22, pre-registered; S1, T2, T3, T4 pass, S2 and T1 fail, nothing ships in the CLI)
+
+Open item from "The closest call": a floored sigma (21 of 38 TCPD series) says the random-walk level is the wrong
+shape, since the lag variances grow faster than linearly. `drift-trend.mjs` is the smooth-trend model instead: between
+changes the level moves by a slope and the slope wanders (`y = mu + e`, `mu' = mu + b`, `b' = b + z`, Durbin and
+Koopman section 3.2.1; the Hodrick-Prescott filter is its smoother), and a change restarts both level and slope.
+sigma and the slope's wander zeta come from lag-k second differences, whose variance is `6 sigma^2 + zeta^2 k(2k^2+1)/3`
+under the model; zeta is then chosen by likelihood with the changes, as the CLI's drift default does for omega.
+Exact optimal partitioning, O(n^2), penalty 3 log n. Tests: `drift-trend.test.mjs` (partition cost equals the sum
+of segment costs; a line plus noise costs the same as the noise alone; no false cuts on smooth series).
+
+Rules in the header of `eval/trend-walk-floored.mjs`, written before it first ran; output
+`eval/trend-walk-floored.out.txt` (fetch TCPD with `sh eval/tcpd-fetch.sh`, 9 s). Comparator: the shipped
+`--model drift` default (wander by likelihood).
+
+- **S1, no false cuts on smooth series: passes.** 0.005 false cuts a series at both slope wanders (zeta 0.02 and
+  0.1, n 200); the shipped drift model makes 0.14 and 3.1 on the same series.
+- **S2, power for a 4-sigma step: fails.** Found 92% at zeta 0.02 (bar 70%) but 38% at zeta 0.1 (bar 50%;
+  shipped drift 53%, with its 3 false cuts a series). A slope that turns fast can bend round a step.
+- **T1, floored series gain at least +0.03 F1: fails by 0.002.** 21 floored series, F1 0.605 to 0.633 (+0.028).
+- **T2, more wins than losses: passes**, 10 to 8, 3 ties. Large wins: gdp_iran +0.319 (9 cuts to 2),
+  quality_control_4 +0.298, gdp_croatia +0.222, scanline_126007 +0.181, gdp_argentina +0.169, bitcoin +0.166,
+  debt_ireland +0.156, usd_isk +0.152. Large losses: us_population -0.274 (0 cuts to 1), rail_lines -0.185,
+  co2_canada -0.168, ozone -0.160, unemployment_nl -0.159, robocalls -0.141, global_co2 -0.123.
+- **T3, held-out floored series not worse: passes**, 5 series, +0.060.
+- **T4, quality control 4: passes**, one cut at 342 (the annotated step) where the drift model cut 342, 360 and 440.
+
+By the rule written beforehand nothing changes in the CLI or page; `trendWalkChanges` is exported for callers and
+later rounds. Read after the run (post hoc, not a result): on 4 of the floored series (bank, global_co2, ozone,
+rail_lines) the second-difference fit floors sigma too and zeta runs to the grid's edge, so these series are walks
+with momentum this model does not fit either; three of them are among the losses. On the other 17 floored series the
+mean gain is +0.063 with 10 wins and 4 losses. That routing rule (trend walk when the drift sigma floors and the
+trend sigma does not) was chosen on these series and needs fresh labelled series to test; it is the next item, with
+a smaller S2 cell (power at fast slope turns is the model's known weak spot).
+
+## The trend-walk route on fresh series: NBER turning points (2026-11-22, pre-registered; N1, N2 and N3 fail, nothing ships)
+
+Open item from "Jumps on a smooth trend": the routing rule read after that run (use the trend walk when the drift
+model's sigma floors and the trend walk's does not) was chosen on TCPD's floored series and needed fresh labelled
+series. Outside TCPD the repository had no labelled series the rule reaches: the documented-event series probed first
+(strucchange's GermanM1 with the 1990 monetary union, BostonHomicide with Operation Ceasefire, Grossarl's regimes,
+TSA's airmiles with September 2001, Seatbelts' front and van series) all keep their drift sigma off the floor, so the
+rule would not route one of them. The series it does route are smooth US aggregates, and those have an outside,
+dated label set: the NBER business-cycle peaks and troughs.
+
+Rules, series and labels are in the header of `eval/trend-walk-nber.mjs`, committed before the script first ran (the
+only thing looked at beforehand was the two pre-fit flags). Seven series chosen a priori as activity measures NBER
+dates: macrodata's real GDP, consumption, investment, disposable income and unemployment rate (1959Q1-2009Q3, new
+`data/us-macro-quarterly.csv`), R's quarterly real GDP 1950-2000 and FRED's median unemployment duration (monthly
+1967-2015). All seven are routed by the rule. Labels: each recession's peak (the month before its first month) and
+trough, from `data/nber-recessions.csv` (R package tis, `nberDates()`), TCPD's F1 with margin 5. Output:
+`eval/trend-walk-nber.out.txt`; test `trend-walk-nber.test.mjs` (0.2 s).
+
+- **N1, the route gains at least +0.03 F1: fails, the wrong way.** Mean F1 0.329 for the shipped drift model,
+  0.222 routed (-0.107).
+- **N2, more wins than losses: fails**, 2 wins (consumption +0.140, R's GDP +0.028, the latter with no cuts from
+  either worth counting), 5 losses (unemployment rate -0.340, investment -0.269, disposable income -0.267, macrodata
+  GDP -0.029, unemployment duration -0.013).
+- **N3, pooled recall at least the shipped model's: fails**, 16 of 110 turning points within 5 of a routed cut,
+  29 of 110 for the shipped model.
+
+Read after the run (post hoc, not a result): the trend walk chooses a slope wander of 0.44 to 0.84 noise variances
+(qz) on these series, so the slope turns freely and a recession is absorbed as a slope move rather than cut; it makes
+1 or 2 cuts on each quarterly series. That is the weak spot the simulation's S2 cell found (power 38% when the slope
+turns fast). The shipped model's cuts land on the sharp moves, unemployment's 1975, 1980-82 and 2008-09 rises above
+all. Neither model is built for turning points, and both make cuts no recession explains (GDP's late-1990s run-up),
+so these labels score the two models on the changes these series are known to have, not on jumps alone.
+
+By the rule written beforehand nothing changes: `--model drift` stays the default for drifting series and
+`trendWalkChanges` stays an export. The routing rule is retired: it was a post hoc reading on 17 TCPD series and
+loses on the first fresh set it reaches. Next for the drift model: if the trend walk is tried again, cap its slope
+wander (a stiff slope, qz well under 0.1, chosen in simulation before any real series) so a turn costs a cut.
+
+## A stiff slope: business-cycle turns found beyond chance, but jumps over-cut (2026-11-23, pre-registered; R0, R1 and R2 pass, R3 fails, nothing ships)
+
+Open item from "The trend-walk route on fresh series": cap the trend walk's slope wander so a turn costs a cut, the
+cap chosen in simulation before any real series. `trendWalkChanges(x, { qzMax })` (drift-trend.mjs) now limits the
+likelihood search over qz = zeta^2 / sigma^2 to [0, qzMax]; with no cap the fit is unchanged (`drift-trend.test.mjs`).
+
+Rules in the header of `eval/trend-walk-stiff.mjs`, committed before it first ran (commit "pre-register the
+stiff-slope trend walk"). Stage 1 chose the cap from {1e-4, 3e-4, 1e-3, 3e-3, 1e-2}: among caps with at most 0.15
+false cuts a series on a slowly turning trend, the one with the best mean power for a 4-sigma step on a fast-turning
+trend (B4) and for a slope kink (K). 1e-4 failed the false-cut bar (0.18); **3e-4 was chosen** (0.005 false cuts, B4
+79%, K 5%). Stage 2 scored it on fresh seeds and three real sets, against the shipped `--model drift` default. A new
+fresh set F, never fitted before by any model here, is three US activity measures NBER dates: monthly industrial
+production 1947-2004 (AER USMacroSWM), quarterly industrial production 1960-1991 (AER USProdIndex; the same concept
+from another source) and persons unemployed 1967-2015 (ggplot2 `economics`), in `data/`. Output
+`eval/trend-walk-stiff.out.txt` (fetch TCPD with `sh eval/tcpd-fetch.sh`, then 16 s); test
+`trend-walk-stiff.test.mjs`.
+
+- **R0, simulation on fresh seeds: passes.** 0.010 false cuts a series (bar 0.15); B4 found 82.5% (bar 50%; the
+  uncapped walk 48%, the shipped drift model 61% with 3.1 false cuts a series beside it).
+- **R1, fresh set F: passes.** Mean F1 0.474 to 0.640 (+0.166, bar +0.03), 3 wins, 0 losses; pooled recall of NBER
+  peaks and troughs 19 of 46 shipped, 45 of 46 stiff.
+- **R2, the NBER seven of the last round: passes.** Mean F1 0.329 to 0.645 (+0.316), 7 wins, 0 losses; recall 29 to
+  90 of 110. (Not fresh for the idea of a cap, which came from reading that round; fresh for its value.)
+- **R3, TCPD's 21 drift-floored series not worse: fails.** Mean F1 0.605 to 0.499 (-0.105), 7 wins, 14 losses. The
+  losses are smooth series the stiff slope cannot follow, so it cuts them into pieces: us_population 0 cuts to 37
+  (-0.789), quality_control_4 3 to 50 (-0.493), gdp_japan, rail_lines, ozone, global_co2. 15 of the 21 fits sit at
+  the cap.
+
+By the rule written beforehand nothing ships: `--model drift` stays the default and `qzMax` stays a module option.
+
+Read after the run (post hoc, not a result; `eval/trend-walk-stiff-chance.mjs`, 0.5 s, its output checked by the
+test): the stiff walk makes 2 to 7 times the shipped model's cuts on the NBER series, and with a margin of 5 more
+cuts alone raise recall. So each model's F1 was set beside the mean F1 of the same number of uniformly random cuts.
+The stiff walk beats its random baseline on all ten NBER-labelled series, by +0.214 F1 on average; the shipped
+model beats its own on 6 of 10, by +0.022. So the stiff walk's cuts do sit on business-cycle turns, beyond what
+their number explains. In simulation it rarely cuts at a clean slope kink (K 5%), so what it hears on the real series
+is the recessions' sharp falls, which a stiff slope cannot bend round. TCPD's annotators mark jumps and few slope
+turns, and a smooth series full of slow turns is exactly where the stiff walk over-cuts. Next: a turning-point
+option is a different product question from the drift model's jumps; if it is tried, it needs its own registered
+bars on a fresh turning-point label set (another country's dated business cycle, say) with the random-cut baseline
+as a bar, not a reading.
+
+## A turning-point option on Iran's dated cycle: no better than random cuts (2026-11-23, pre-registered; T1 and T2 fail, the option is dropped)
+
+Open item from "A stiff slope": on the ten NBER-labelled US series the stiff-slope trend walk beat its own count of
+random cuts, read after the run. Before offering anyone a "find the turning points" option, that needed its own bars
+on a fresh dated cycle from outside the US, with the random-cut baseline as a bar.
+
+The fresh set is **Iran's non-oil GDP** (108 quarters of the Iranian calendar, 1367Q1 to 1393Q4, about 1988 to
+2015; seasonally adjusted, as an index rebuilt from the published quarterly growth) and its **official
+business-cycle dating by the Monetary and Banking Research Institute** (6 peaks and 7 troughs), both from the R
+package BCDating (`data/iran-non-oil-gdp-quarterly.csv`, `data/mbri-iran-dating.csv`, `data/SOURCE.md`). No model
+here had seen it. Rules in the header of `eval/turns-iran.mjs`, committed before it first ran: the stiff walk at the
+cap already chosen in simulation (qz at most 3e-4, not re-tuned) against the shipped `--model drift`, TCPD's F1 at a
+margin of 2 quarters (the turns are a median 8 quarters apart, so at the earlier rounds' margin of 5 almost any cut
+scores; margin 5 printed, no bar), random baseline of the same number of uniform cuts (5,000 draws).
+
+| bar | result |
+|---|---|
+| T1, beyond chance: stiff F1 at least 0.10 above random cuts at its count, p at most 0.05 | F1 0.400 vs random 0.356 (**+0.044, p 0.53**): **fails** |
+| T2, better than shipped: stiff F1 at least 0.03 above the shipped model's | 0.400 vs 0.417 (**-0.017**): **fails** |
+
+Output `eval/turns-iran.out.txt` (0.3 s); test `turns-iran.test.mjs`.
+
+What it shows:
+
+- **The stiff walk's US result does not travel.** Its 5 cuts land within 2 quarters of 3 of the 13 turns; 5 random
+  cuts do about as well. The shipped drift model's 9 cuts hit 5 turns, also no better than 9 random cuts (p 0.75).
+  At margin 5 both models sit 0.09 to 0.11 above random with p 0.2 to 0.3, and the log level (printed, no bar)
+  tells the same story.
+- **Why, read after the run (not a result).** These are growth-cycle turns, dated on an HP-filtered cycle: in the dated
+  contractions Iran's non-oil output still grew on average, 0.47% a quarter against 1.70% in expansions (17 of the
+  45 contraction quarters fell, and 15 of the 62 expansion quarters). The NBER turns the stiff walk heard were
+  classical recessions, sharp falls in level that a stiff slope cannot bend round. A slowdown is a slope change, and
+  the stiff walk, by design, will not cut for a slope change (5% at a clean kink in simulation). So the
+  stiff walk is a recession-fall detector at best, not a turning-point finder.
+- **What changes.** Nothing in the CLI or the page. The turning-point option is dropped from the open items: the one
+  fresh test it was given fails both bars, and its mechanism explains why it would fail on any growth-cycle dating.
+  `qzMax` stays a module option. A person who wants dated turns in a smooth aggregate is better served by a dating
+  rule built for it (Bry-Boschan / BBQ, which BCDating implements) than by a changepoint model.
+
+## Dated turning points by Bry-Boschan's rule: beyond chance everywhere, but one GDP bar missed by 0.019 (2026-11-24, pre-registered; D2, D3 and G1 pass, D1 fails, nothing ships in the CLI)
+
+Open item from "A turning-point option on Iran's dated cycle": a person who wants dated turns in a smooth
+aggregate is better served by a rule built for dating them than by a changepoint model. `turning-points.mjs` is
+that rule: Bry and Boschan's, in Harding and Pagan's quarterly form (BBQ). A peak is a value above the two
+quarters either side, peaks and troughs alternate, and every phase lasts at least 2 quarters and every cycle at
+least 5 (monthly: 5 months either side, phases of 6, cycles of 15). A growth-cycle mode dates the
+Hodrick-Prescott cycle of the log level instead (lambda 1600 a quarter; the module's own banded solver). Exports:
+`bbq(x, opts)`, `hpFilter(y, lambda)`, `turningPoints(x, { frequency, mode })`, which returns the turns and each
+phase's length and percentage change.
+
+The rules are in the header of `eval/turns-bbq.mjs`, committed before it first ran (commit "pre-register the BBQ
+turning-point round"). Seven procyclical US series already in `data/` were scored against NBER's peaks and
+troughs, with the module's defaults and nothing tuned: macrodata's real GDP, consumption, investment and
+disposable income (1959Q1-2009Q3), R's real GDP (1950Q1-2000Q4), and quarterly and monthly industrial
+production. Iran's non-oil GDP was scored against MBRI's growth-cycle dating. A turn counts as matched when a
+turn of the same kind is within 1 quarter (3 months). Output `eval/turns-bbq.out.txt` (0.5 s); test
+`turns-bbq.test.mjs`.
+
+| bar | result |
+|---|---|
+| D1, the two GDP series: at least 80% of NBER turns matched, at most 2 false turns each | 25 of 32 (**0.781**), false 2 and 1: **fails** |
+| D2, beyond chance: mean F1 at least 0.15 above random turns at the same count, p at most 0.05 on 6 of 7 | **+0.363**, 6 of 7: **passes** |
+| D3, better than the shipped changepoint model: mean F1 +0.10, more wins than losses | **+0.407**, 7 wins, 0 losses: **passes** |
+| G1, Iran's growth cycle: F1 at least 0.447 and 0.10 above random, p at most 0.05 | **0.727** (random 0.516, p 0.016): **passes** |
+
+What it shows:
+
+- **The rule finds US recessions, as the literature says it should.** On R's real GDP it dates 15 of NBER's 16
+  turns within a quarter, with 1 false turn, and its F1 is 0.941 against the shipped drift model's 0.083. On
+  quarterly industrial production it matches 10 of 12. Every series beats random turns at the same count by
+  +0.18 to +0.60 F1 (disposable income's p is 0.067, the one series over 0.05).
+- **D1 is missed on macrodata's GDP alone, which matches 10 of 16.** The misses: the 2001 recession (real GDP
+  in this vintage never falls two quarters running, so no quarterly rule dates it); the 2009Q2 trough, which is
+  the second-to-last quarter in the file, where a rule that looks two quarters ahead cannot see it; the 2007Q4
+  peak, dated 2008Q2 (2 off); and the troughs of 1970 and 1982, each dated 3 quarters early. Read after the run
+  (not a result): leaving out the trough no window-2 rule could see gives 25 of 31 (0.806). That is a post hoc
+  exclusion, so the verdict stands.
+- **Consumption and disposable income are the weak series.** They are smooth, so BBQ dates only 7 and 6 turns
+  on them, and income's 1980Q4-1987Q2 contraction is not a recession. Investment is the reverse: 29 turns, 12
+  of 16 matched but 16 false. The rule does what it says on each. Which series to date is the user's choice.
+- **The growth mode works where it was meant to.** On Iran it matches 9 of MBRI's 13 turns within a quarter
+  (F1 0.727 against the changepoint models' 0.400 to 0.417 in the last round). On the package's own HP cycle
+  column it matches 12 of 13, so most of the remaining gap is the filter's input (BCDating's cycle is not the
+  HP cycle of the log level). On the US series the growth mode makes 19 to 35 turns and is not what NBER dates
+  (classical cycles), as expected. That is printed, with no bar.
+
+By the rule written beforehand, nothing is added to the CLI or the page. `turning-points.mjs` stays a module
+export, as `trendWalkChanges` did. Next: one fresh GDP vintage that runs past 2009 and includes 2020 (FRED's
+GDPC1; fred.stlouisfed.org and apps.bea.gov refused this session's proxy on 2026-11-24), scored under the same D1
+bar. A pass there ships `turns-cli.mjs` with classical and growth modes.
+
+## BBQ on FRED GDPC1 1947-2026: 19 of 24 NBER turns, one short of the bar again (2026-11-24, pre-registered; D1g fails, D2g passes, nothing ships)
+
+The item above: one fresh GDP vintage past 2009 and including 2020. FRED's GDPC1 (1947Q1-2026Q1, 317 quarters,
+chained 2017 dollars) came from unmodified FRED downloads committed in public GitHub repositories, since FRED
+refused the proxy; four independent copies agree on every shared quarter (`data/SOURCE.md`). The rules are in
+the header of `eval/turns-gdpc1.mjs`, committed before it first ran (commit "pre-register the BBQ round on FRED
+GDPC1"); scoring is `eval/turns-bbq.mjs`'s, and `turning-points.mjs` was not changed. Output
+`eval/turns-gdpc1.out.txt` (0.4 s); test `turns-gdpc1.test.mjs`.
+
+| bar | result |
+|---|---|
+| D1g, at least 80% of NBER's 24 turns matched within a quarter, at most 2 false turns | 19 of 24 (**0.792**), false 2: **fails** |
+| D2g, F1 at least 0.15 above random turns at the same count, p at most 0.05 | F1 **0.898**, random 0.311, p < 0.001: **passes** |
+
+What it shows:
+
+- **The new data fixed the end-of-file miss and the rule dated both recent recessions exactly.** 2009Q2 is now
+  well inside the file and is dated on the quarter; 2019Q4 and 2020Q2 are dated on the quarter too. The shipped
+  drift model's F1 on the same file is 0.200 (4 cuts).
+- **Each of the 5 misses is where real GDP's own high or low is not NBER's quarter.** The 2001 recession again
+  (GDP fell in 2001Q1 and 2001Q3, never two quarters running). The 2007Q4 peak is dated 2008Q2 because GDP in
+  2008Q2 (16,943) is above 2007Q4 (16,915). The 1949Q4 trough is dated 1949Q2 (GDP's low, 2,253 against 2,257),
+  and the 1982Q4 trough is dated 1982Q1 (7,296 against 7,304). In those 3 the rule dates the series' actual
+  extreme, 2 or 3 quarters from NBER's; NBER dates on monthly employment, income and sales as well as GDP. The 2 false turns are a 1947Q3
+  trough at the start of the file and the 1982Q1 trough (3 quarters from NBER's).
+- **Revisions do not move the recent dates.** On the 2000-onward part of this file, an earlier vintage (to
+  2024Q4) and a later one (to 2026Q2, revised from 2021), BBQ gives the same four turns: 2008Q2p 2009Q2t 2019Q4p
+  2020Q2t.
+- **Read after the run (not pre-registered, no bar): how soon it calls a turn.** `eval/turns-gdpc1-lag.mjs`
+  cuts the file off at each quarter and finds when each matched turn is called and stays called. 18 of the 19
+  are called with 2 quarters of data after the turn, the least the rule's window allows, so about 7 months after
+  the turn's quarter ends once BEA's advance estimate is out. The 1969Q3 peak takes 7: called at 1970Q1,
+  withdrawn when 1970Q3 rose above it, called again once the strike-hit 1970Q4 trough was confirmed. These run
+  on the final vintage; the data available at the time differed (output `eval/turns-gdpc1-lag.out.txt`).
+
+Across the two rounds GDP alone has now missed D1 by 0.019 and 0.008 while every other bar passed by a wide
+margin. By the rules written beforehand nothing ships, and the bar is not lowered after seeing it. The reading
+(after the run, not a result): a rule that needs two falling quarters and dates GDP's own highs and lows can
+reach no more than these 19 of 24, since 2001 has no such fall and in 3 more turns GDP's extreme is 2 to 3
+quarters from NBER's quarter. Only a rule that dated the one-quarter 2001 dips too could reach 21. Next: a reference
+dated on GDP itself is the fair test of the rule, and a monthly coincident series (payroll employment, which
+NBER weights most) is the fair test against NBER; either, pre-registered, decides `turns-cli.mjs`.
+
+## BBQ on monthly payrolls: 17 of 26 NBER turns, 19 with a big-move exception, both short of the bar (2026-11-24, pre-registered; P1 fails, P2 passes, nothing ships)
+
+The item above: payroll employment, the monthly series NBER weights most, as the fair test of the rule against
+NBER. FRED's PAYEMS (1939-01 to 2026-07, 1,051 months) came from FRED downloads committed in public GitHub
+repositories, since FRED, BLS and NBER refused the proxy; four copies agree on every shared month but each one's
+last two (`data/SOURCE.md`). The rules are in the header of `eval/turns-payems.mjs`, committed before it first
+ran (commit "pre-register the monthly BBQ round on FRED PAYEMS"). Output `eval/turns-payems.out.txt` (0.3 s);
+test `turns-payems.test.mjs`.
+
+Two arms, both set beforehand: A is the module's monthly defaults (Bry-Boschan's window 5, phases of 6 months,
+cycles of 15); B adds a new option, `bigMove` (off by default), that keeps a phase shorter than 6 months when
+the series moves 5% or more across it, written for a collapse like 2020's two-month recession. Two arms are two
+looks at one bar; neither passed, so it did not matter.
+
+| bar | A defaults | B bigMove 0.05 |
+|---|---|---|
+| P1, at least 80% of NBER's 26 turns within 3 months, at most 2 false turns | 17 of 26 (**0.654**), false 4: **fails** | 19 of 26 (**0.731**), false 4: **fails** |
+| P2, F1 at least 0.15 above random turns at the same count, p at most 0.05 | F1 **0.760**, random 0.263, p < 0.001: **passes** | F1 **0.808**, random 0.271, p < 0.001: **passes** |
+
+What it shows:
+
+- **Payrolls date the peaks NBER dates, but not the troughs of the last two recoveries.** The two false troughs
+  are 2003-08 and 2010-02, where employment kept falling 21 and 8 months after NBER's troughs (2001-11, 2009-06).
+  That is the "jobless recovery" pattern, and NBER's own troughs lean on income and output there. The other
+  misses: 1980's recession, where payrolls fell 1.3% in 4 months (1980-03 to 1980-07), too short for the 6-month phase
+  rule and too small for B's 5% exception;
+  1945-02, where wartime employment peaked at 1943-11; and peaks in 1957 and 1973, dated 4 and 8 months off
+  (1957-04, 1974-07). On the 17 turns A matches, the median distance from NBER's month is 0.
+- **The big-move exception does what it was written for and nothing else.** B dates 2020-02p and 2020-04t on the
+  month and changes no other turn. Without it, the 6-month phase rule throws out the deepest fall in the file
+  (about 14% in two months) as too short to be a phase.
+- **The shipped changepoint model is far behind, as on GDP:** 13 cuts, F1 0.293.
+- **Revisions move one date:** on an older vintage (to 2024-06, before BLS's 2024 and 2025 benchmarks) the
+  2007 peak is 2008-01 instead of 2007-12; a newer one (to 2026-10) gives the same turns as the main file.
+- **A slip in the label file found on the way:** `data/nber-recessions.csv` (R's tis 1.39) starts the 2020
+  recession in January, implying a 2019-12 peak; NBER's peak is February 2020 and FRED's USREC agrees. This
+  round reads USREC. The quarterly rounds above are unaffected in matching (both months are within a quarter of
+  NBER's 2019Q4); scored against the tis labels the payroll counts are the same, 17 and 19.
+
+By the rules written beforehand nothing ships in the CLI. `bigMove` stays a module option, off by default.
+Reading (after the run, not a result): GDP misses NBER where GDP's own extremes differ; payrolls miss where
+employment lags the recovery. A single coincident series will not reproduce NBER's committee dates within a
+quarter, because the committee dates on several. Next, if this line continues: a pre-registered round on a
+composite of the monthly indicators NBER's committee says it weighs (payroll and household employment, real
+personal income less transfers, real spending, industrial production, real manufacturing and trade sales), or a reference dated on one series itself.
+
+## A composite of NBER's monthly indicators dates every turn: `--turns` ships (2026-11-24, pre-registered; C1-C3 pass)
+
+The item above: payrolls alone missed NBER where employment lags a recovery, GDP where its own extremes are not
+NBER's, so the committee's own practice, dating on several coincident series, was the next fair test. This round
+builds the coincident composite index by the Conference Board's published method (symmetric monthly changes,
+weights in inverse proportion to each component's volatility, cumulated; `composite-index.mjs`; the GDP-trend
+step left out) and runs the same monthly Bry-Boschan rule on it. Data: FRED's PAYEMS, W875RX1 (real personal
+income less transfers), INDPRO and CMRMTSPL (real manufacturing and trade sales), plus CE16OV (household
+employment) for arm B; 1967-01 to 2026-07, 715 months, the span every component covers (`data/SOURCE.md`).
+The rules are in the header of `eval/turns-composite.mjs`, committed before it first ran (commit "pre-register
+the BBQ round on a coincident composite"). The first attempt stopped before any output on a blank CE16OV month
+(2025-10: no household survey in the October 2025 shutdown); the loader now fills one blank month halfway between
+its neighbours, a fix committed separately before the first scored run. Output `eval/turns-composite.out.txt`
+(0.2 s); test `turns-composite.test.mjs`.
+
+Both arms use bigMove 0.05, set beforehand from the payroll round (where it changed only 2020). Volatility weights
+are measured over 1967-02 to 2019-12, so 2020 does not set them. Labels are NBER's 16 monthly peaks and troughs
+from 1969-12 to 2020-04 (FRED USREC).
+
+| bar | A: PAYEMS, W875RX1, INDPRO, CMRMTSPL | B: A + CE16OV |
+|---|---|---|
+| C1, at least 13 of 16 NBER turns within 3 months, at most 2 false | **16 of 16**, false 0: **passes** | 15 of 16, false 0: passes |
+| C2, F1 at least 0.15 above random turns at the same count, p at most 0.05 | F1 **1.000**, random 0.271, p < 0.001: **passes** | F1 1.000, random 0.271: passes |
+| C3, more turns matched than any one component alone | 16 against INDPRO's 14: **passes** | 15 against 14: passes |
+
+What it shows:
+
+- **Four series together date what none dates alone.** Each component on its own, with the same rule: payrolls 11
+  of 16 (3 false), real income 12 (9 false), industrial production 14 (11 false), real sales 10 (6 false),
+  household employment 9 (4 false). Their misses fall in different places (payrolls' jobless-recovery troughs,
+  production's mid-cycle dips, income's 2008 tax-rebate bump), so the composite cancels them.
+- **Dates on the month or close to it.** Arm A's distances from NBER's month, in order: -2, 0, 0, +1, 0, 0, +1, +1,
+  -1, 0, -3, +1, +1, 0, 0, 0. The one at the edge of the window is the 2001 peak: the composite peaks in 2000-12,
+  NBER in 2001-03.
+- **Household employment hurts.** Adding CE16OV moves the 2009 trough to 2009-10, four months late (the household
+  survey's employment kept falling), so B matches 15. A ships, as written beforehand.
+- **Printed, no bar:** without bigMove A matches 14 (2020's two-month recession is thrown out as too short, as on
+  payrolls); with volatility measured over every month, including 2020, A matches 15 and B 16. The weights are
+  PAYEMS 0.541, W875RX1 0.189, INDPRO 0.152, CMRMTSPL 0.117.
+
+Read it for what it is: NBER's committee looks at these same series, so agreement is expected; the result is that
+a published, mechanical rule on public data reproduces the committee's dates within a quarter, 1967-2026, with
+nothing tuned on the labels apart from bigMove (taken from the payroll round). That is the known finding of
+Harding and Pagan (2002) and of the Conference Board's own index, re-run here on today's vintages; it is not new.
+What is new for this tool is that it now does it: `--turns` dates peaks and troughs on any positive series, and
+`--turns --columns a,b,c` builds the composite first, so a business can date its own cycle from several lines
+(orders, revenue, active customers, hours) without one noisy line deciding.
+
+```
+node cli.mjs indicators.csv --turns --columns payems,w875rx1,indpro,cmrmtspl --sd-until 2019-12
+node cli.mjs data/us-payems.csv --turns                       # one series, monthly durations
+node cli.mjs data/us-gdpc1.csv --turns --frequency quarterly  # BBQ's quarterly durations
+```
+
+Options: `--frequency monthly|quarterly` (default monthly: window 5, phases 6, cycles 15, `--big-move 0.05`;
+quarterly is BBQ's window 2, phases 2, cycles 5, no short-phase exception), `--big-move <log move>|off`, and
+`--sd-until <label>` to measure the volatility weights only up to that row. The text lists each phase's length
+and percent change; `--json` gives turns, phases and the weights. Limits: the last turn is provisional until the
+series has moved far enough after it; the composite needs positive values (it is built from percent changes) and
+rows that every column has (others are left out and counted); durations are fixed per frequency, so weekly or
+daily data should be totalled to months first.
+
+References: Bry, G. and Boschan, C. (1971), *Cyclical Analysis of Time Series: Selected Procedures and Computer
+Programs*, NBER Technical Paper 20; Harding, D. and Pagan, A. (2002), "Dissecting the cycle: a methodological
+investigation", *Journal of Monetary Economics* 49(2), 365-381; The
+Conference Board (2001), *Business Cycle Indicators Handbook*, "Calculating the Composite Indexes".
+
+Next, if this line continues: the composite in real time (each month's vintage as it was published, ALFRED,
+when its host answers) to measure how many months after NBER's announcement-free date the rule confirms a turn;
+and a business-shaped check (a shop's or SaaS company's several lines, where no committee dates exist).
+
+## Peaks and troughs on the page (2026-11-24)
+
+`--turns` shipped in the CLI earlier the same day ("A composite of NBER's monthly indicators dates every turn").
+The page now has it too, in a "Peaks and troughs: when did the cycle turn?" card, so a person who would never
+open a terminal can date a business's good and bad stretches from the lines they already export. It reads the
+same data box: the Value column in one-column mode, or with "several columns" chosen, a composite index of the
+names in the Columns box. Controls: months or quarters (the CLI's `--frequency`), the short-phase move in
+percent (`--big-move`, 5 by default, blank for never), and the row to measure volatility up to (`--sd-until`).
+Output: a one-line summary (how many peaks and troughs, the latest turn and what it implies), a log-scale chart
+with contractions shaded, the turn and phase tables, and a CSV of the series (or composite index) with each
+row's turn. It runs in the tab in a few milliseconds on 700 months, so it does not use the worker. Usage: a
+`turns_run` counter (local only, like the others).
+
+The example button loads the four FRED indicators of the shipped round (`example-turns.mjs`, 1967-01 to
+2026-07, rounded to 6 significant figures) with volatility measured to 2019-12. Rounding changes nothing: it
+dates the same 16 turns, each within 3 months of NBER's, weights 0.541, 0.189, 0.152, 0.117
+(`turns-page.test.mjs`). The view (`turns-view.mjs`: chart, tables, summary, CSV) has no DOM access and is tested
+in Node; `turnsResult` gained `withSeries` to return the dated series for the chart.
+
+Checked in Chromium (Playwright): the example renders 8 peaks and 8 troughs, an unknown column shows the
+engine's message in the card, no console errors, and no horizontal scroll at 390 px. Not done, and the next
+item on this line: a business-shaped check, where no committee dates exist (simulated shop or SaaS lines that
+share a cycle but lag and differ in noise), to measure whether the composite dates a business's turns better than
+its best single line; and the composite in real time on ALFRED's vintages when that host answers.
+
+## Several business lines that share a cycle (2026-11-24, pre-registered; S1 and S2 pass, S3 and S4 fail, nothing new ships)
+
+The item above: `--turns --columns` shipped on NBER's indicators, where a committee's dates exist to score against.
+A business has no committee, so this round simulates one: four monthly lines over twelve years that share a hidden
+cycle (expansions 24-60 months, contractions 6-18) but turn at different times and differ in noise. Orders lead by
+a month and are noisy; revenue is on time; active customers lag two months, move 0.6 times as much and are sticky
+(AR(1) 0.6); staff hours lag a month. Each line also has its own drift. The hidden cycle's switch months are the
+truth. The rules, written and committed before the first run (commit "pre-register the business-lines round"), are
+in the header of `eval/turns-business-lines.mjs`; output `eval/turns-business-lines.out.txt` (5 s); test
+`turns-business-lines.test.mjs`. Dating is the shipped `--turns` default (monthly durations, bigMove 0.05) on each
+line and on the Conference Board composite of all four; 500 draws, about 5 true turns each.
+
+| bar (typical noise, 144 months) | result | |
+|---|---|---|
+| S1 composite beats revenue alone by 0.05 F1, sign test p <= 0.05 | 0.932 vs 0.869, +0.063; wins 262, losses 90, p 1e-20 | **passes** |
+| S2 composite beats the line it weighs most (customers, every draw), 95% CI above 0 | +0.060, CI +0.047 to +0.073 | **passes** |
+| S3 composite within 0.03 of the best line picked with hindsight in each draw | 0.932 vs 0.974, 0.042 short | **fails** |
+| S4 each line's lead against revenue read within a month in 75% of draws | orders 69.0%, customers 73.3%, hours 75.5% | **fails** |
+
+What it shows:
+
+- **Revenue alone invents turns; the composite mostly does not.** Of about 5 true turns a draw, revenue alone misses
+  0.56 and adds 0.83 false ones; the composite misses 0.48 and adds 0.08 (counts from the post-hoc script, same
+  draws). Each single line scores F1 0.85-0.87; the composite 0.93. On noisier lines (twice the noise, printed)
+  the gap widens: revenue 0.62, the composite 0.87, ahead of revenue in 449 draws and behind in 34.
+- **It does not beat hindsight.** In each draw one of the four lines happens to date best, and picking it after the
+  fact scores 0.974. Nobody can pick it in advance (the line the composite weighs most, the least volatile one,
+  scores 0.872), but the bar was set and missed.
+- **Why it falls short (post-hoc, not a result):** the misses are short contractions. The composite leans on the
+  sticky customers line (weight 0.50), so its swings are small and the lags of the four lines smear a 6-month
+  contraction; BBQ's 6-month phase minimum then drops it, and bigMove 0.05 does not rescue it because the move is
+  under 5%. Stretching the index tenfold, so that nearly every short phase counts as a big move, scores 0.974 with
+  misses down from 0.48 to 0.14 a draw and false turns up from 0.08 to 0.10 (`eval/turns-business-lines-posthoc.mjs`,
+  same draws). A printed arm meant as an equal-weight composite did the same thing by accident (it rescales; the
+  pre-registration mislabelled it, and its header now says so). Neither is shipped: both were found by looking.
+  Scaling bigMove to the series' volatility instead does not help: anchored on payrolls (0.05 is 12.7 standard
+  deviations of payrolls' monthly change, 1939-2019), it would raise the threshold here.
+- **The lead/lag readout is right on average, not draw by draw.** The median reading is the true lag for every line
+  (orders -1, customers +2, hours +1), and on calm lines (half the noise, printed) it is within a month in 91-95% of
+  draws, but at typical noise only 69-76%, under the 75% bar for two lines. `line-leads.mjs` stays a module and is not
+  printed by the CLI.
+- **The composite turns about a month late** (median +1 against the hidden cycle), because the lagging customers line
+  weighs most. Shorter (96 months) and longer (240) histories give the same picture: composite ahead of revenue by
+  0.07, short of hindsight by 0.02-0.04.
+
+Read it for what it is: a simulation whose make (lags, loadings, noise, drifts) was chosen before the run, not
+fitted to any business. It supports what `--turns --columns` already does (several lines date a cycle better than
+one), and it names the next fix to test: the phase-length rule on a composite of business lines.
+
+Next, if this line continues: a fresh pre-registered round (new seed, a different make, such as a SaaS company's
+sign-ups, active users, MRR and paid invoices) on a short-phase rule for composites (minimum phase 3 months, or a
+short phase kept when it moves a set share of the composite's median phase move), with NBER's 16 of 16 on the FRED
+composite kept as a bar.
+
+## A short-phase rule for composites, on SaaS lines (2026-11-24, pre-registered; both rules gain +0.03 to +0.08 F1 and keep NBER's 16 of 16, but miss the hindsight bar, so nothing ships)
+
+The item above: the shop round's composite missed short contractions, because BBQ's 6-month phase minimum drops
+them and bigMove 0.05 does not rescue a small move. This round tests two fixes, set beforehand, on a fresh make
+and seed: a SaaS company's sign-ups (lead 2 months, noisy), active users (lag 1, sticky), MRR (lag 3, smooth,
+moves half as much) and paid invoices (lag 1), with contractions of 5-15 months and expansions of 20-50. The rules
+and bars are in the header of `eval/turns-saas-lines.mjs`, committed before it first ran (commit "pre-register the
+SaaS-lines short-phase round"); output `eval/turns-saas-lines.out.txt` (0.8 s); test `turns-saas-lines.test.mjs`.
+500 draws, seed 20261125, about 6 true turns a draw.
+
+- **P3:** minimum phase 3 months instead of 6, bigMove 0.05 kept.
+- **REL:** minimum phase 6, but a short phase is kept when it moves a quarter of the composite's own median phase
+  move (capped at 5%), so the rule follows the composite's scale. Its threshold came out at a median 2.7%.
+
+| bar (SaaS make, 144 months, typical noise) | P3 | REL |
+|---|---|---|
+| K1 beats the shipped rule on the composite by 0.02 F1, sign test p <= 0.025 | 0.915 vs 0.833, +0.082, wins 168, losses 3: **passes** | 0.858, +0.025, wins 71, losses 1: **passes** |
+| K2 within 0.03 of the hindsight-best single line (0.960) | 0.045 short: **fails** | 0.102 short: **fails** |
+| K3 false turns a draw at most shipped's (0.07) + 0.10 | 0.10: **passes** | 0.08: **passes** |
+| K4 FRED composite still dates NBER's 16 of 16, at most 2 false | 16 of 16, 2 false: **passes** | 16 of 16, 0 false: **passes** |
+| K5 no loss on the shop round's draws (shipped 0.932) | 0.974: **passes** | 0.947: **passes** |
+
+What it shows:
+
+- **The phase minimum, not the weighting, is what costs composites their short contractions.** With P3 the
+  composite's misses fall from 1.46 to 0.76 a draw and false turns rise from 0.07 to 0.10. It wins 168 draws and
+  loses 3. The gain holds at half and double the noise (+0.076, +0.080) and at 96 and 240 months (+0.077, +0.080).
+  On the shop round's draws P3 reaches 0.974, the hindsight-best figure there.
+- **On SaaS lines the shipped composite is weak, and the default deserves a warning.** With the 6-month minimum
+  the composite (0.833) is below its best single line on average (active users 0.872) and only just above MRR
+  alone (0.786), because MRR, the smoothest line, weighs most and its lag smears contractions further. Real SaaS
+  lines that look like this would be dated better by P3 than by today's default. That is a reading, not a bar,
+  and the CLI text is unchanged.
+- **P3 still trails hindsight on this make by 0.045.** Picking the best line after the fact scores 0.960; no rule
+  for picking it in advance was tested, and the heaviest-weight line (MRR) scores 0.786. The bar was set and missed.
+- **REL helps less.** A quarter of the median phase move is about 2.7% here, so it rescues fewer short phases than
+  P3 does; at 96 months it changed one draw.
+- **On FRED, P3 adds one pair of turns: 2002-11 and 2003-04.** That is the soft patch after the 2001 recession,
+  which NBER did not date. It stays within K4's 2 false turns; REL dates exactly the shipped 16.
+
+By the rules written beforehand nothing changes in the CLI or on the page. Next, if this line continues: a third
+make with a fresh seed (an agency's billable hours, pipeline, invoices and headcount), with P3 alone and the same
+K1-K5. A fair replacement for K2 would be a selection rule that can be used in advance (such as each line's own
+sticky/noisy diagnostics). It cannot be added after seeing these numbers, so it would be tested as a separate,
+pre-registered arm.
+
+## A short-phase rule for composites, third make: an agency's lines (2026-11-24, pre-registered; P3 beats shipped again, but the composite trails a single line picked in advance, so nothing ships)
+
+The item above: P3 (minimum phase 3 months) beat the shipped composite rule on the SaaS make but missed the
+hindsight bar. This round runs P3 alone on a fresh make and seed, an agency's pipeline (leads 3 months, lumpy),
+billable hours (on time), invoices (lag 2) and headcount (lag 4, smooth, moves 0.4 times as much), with
+contractions of 4-14 months that fall faster than expansions rise. It also replaces hindsight as the shipping bar
+with something a user could do: an **advance pick**, the line whose dated turns agree most with the other lines'
+dated turns, picked without the truth. The rules, bars and the changed ship rule are in the header of
+`eval/turns-agency-lines.mjs`, committed before it first ran (commit "pre-register the agency-lines round"); output
+`eval/turns-agency-lines.out.txt` (0.7 s); test `turns-agency-lines.test.mjs`. 500 draws, seed 20261126, about 6.5
+true turns a draw. K4 and K5 were already known to pass for P3 (deterministic, from the SaaS round) and the header
+says so; the fresh evidence is K1, K2, K2a and K3.
+
+| bar (agency make, 144 months, typical noise) | P3 | |
+|---|---|---|
+| K1 beats shipped on the composite by 0.02 F1, sign test p <= 0.05 | 0.755 vs 0.708, +0.047, wins 107, losses 7 | **passes** |
+| K2 within 0.03 of the hindsight-best line (reported, not a gate) | 0.948, 0.193 short | **fails** |
+| K2a no worse than the advance pick (0.857) | 0.102 short; the pick wins 330 draws, loses 128 | **fails** |
+| K3 false turns a draw at most shipped's (0.15) + 0.10 | 0.19 | **passes** |
+| K4 FRED composite dates NBER's 16 of 16, at most 2 false | 16 of 16, 2 false | **passes** |
+| K5 no loss on the shop round's draws (0.932) | 0.974 | **passes** |
+
+What it shows:
+
+- **P3 is the better composite rule for the third make running.** +0.082 on SaaS lines, +0.042 on the shop's, +0.047
+  here, losing 3, 2 and 7 draws of 500. The gain holds at half and double noise (+0.042, +0.047) and at 96 and 240
+  months (+0.049, +0.045).
+- **But here a composite of all four lines is the wrong tool.** Billable hours alone date the cycle at 0.934; the
+  composite reaches 0.708 (shipped) or 0.755 (P3). The advance pick chooses billable hours or invoices in 98% of
+  draws and scores 0.857. On the shop and SaaS makes the P3 composite beats the advance pick (+0.040, +0.006), so
+  whether a composite or one well-chosen line wins depends on the make; this round is where it lost.
+- **Why (post-hoc, `eval/turns-agency-lines-posthoc.mjs`, not a result):** the Conference Board weights each line by
+  one over its volatility, so the smooth headcount line takes a mean 70% of the weight (pipeline 5%, hours 16%,
+  invoices 8%). Headcount turns 4 months late, beyond the 3-month match window, and scores 0.110 on its own; the
+  composite inherits its lateness (median +2 months). Rebuilt without headcount, the P3 composite dates 0.924; with
+  equal weights, 0.865. Both were found by looking and neither ships.
+- **What a user should take from it now:** the CLI and page already print each column's weight. A line that is
+  both the smoothest and the latest (headcount, MRR, active customers) will dominate the composite and delay it;
+  dating with that column left out, or reading it with `--column` alone, is worth a look. That is advice from a
+  simulation, not a shipped rule, and the "How far to trust it" text is unchanged.
+
+By the rules written beforehand nothing changes in the CLI or on the page. Next, if this line continues: a
+pre-registered warning (or a weight cap) for a composite whose heaviest column is also its latest, using
+`line-leads.mjs` to read each column's lead against the others, on a fourth make and fresh seed, with the shop,
+SaaS and agency draws and NBER's 16 of 16 as guards.
+
+## A heaviest-is-latest warning (2026-11-24, pre-registered; H1-H5 pass, the warning ships on `--turns --columns`)
+
+The item above: on the agency make the Conference Board weights gave smooth, late headcount 70% of the composite
+and the composite turned late with it. This round tests a warning that reads that from the data alone, on a
+fourth make with a fresh seed, with the shop, SaaS and agency draws and NBER's 16 turns as guards. The warning,
+the remedy, the make and the bars are in the header of `eval/turns-heavy-late.mjs`, committed before it first ran
+(commit "pre-register the heaviest-is-latest warning round"); output `eval/turns-heavy-late.out.txt` (0.8 s); test
+`turns-heavy-late.test.mjs`; module `heavy-late.mjs`.
+
+- **The warning:** date every column on its own (the composite's rule); a column's relative lag is the median
+  offset of its turns from the nearest same-kind turn of every *other* column within 6 months (against the other
+  columns, not the composite, because a composite the heavy column dominates follows it and hides its lag); fire
+  when the heaviest column weighs at least 40%, its relative lag is at least 2 months and no column is later.
+- **The remedy when it fires:** date the composite of the other columns.
+- **The make:** a manufacturer's orders (lead 2), shipments, production hours (lag 1) and employees (smooth,
+  weight-heavy), with the employees line's lag drawn afresh from -1 to +5 months in every draw, so the warning
+  has draws where it should fire and draws where it should not. 500 draws, seed 20261127, shipped composite rule
+  (monthly, minimum phase 6, big move 5%), since P3 has not shipped.
+
+| bar | result | |
+|---|---|---|
+| H1 when it fires, the remedy beats the full composite by >= +0.03 F1, more wins, sign test p <= 0.05 | fires in 262 of 500; 0.915 vs 0.843, +0.072, wins 140, losses 56, p 2e-9 | **passes** |
+| H2 fires in >= 50% of draws whose employees lag is >= 3 | 94% | **passes** |
+| H3 fires in <= 20% of draws whose employees lag is <= 1 | 8% (lag -1: 0%, 0: 4%, 1: 21%) | **passes** |
+| H4 following it loses nothing on any make (mean F1, followed vs full) | maker 0.915 vs 0.877; shop 0.941 vs 0.932; SaaS 0.887 vs 0.833; agency 0.902 vs 0.708 | **passes** |
+| H5 FRED: quiet, or the remedy keeps 16 of 16 with at most 2 false | quiet (payrolls weigh 54% but every column's relative lag is 0); full composite 16 of 16, 0 false | **passes** |
+
+What it shows:
+
+- **The warning finds the late heavy line and the alternative dates are better when it does.** Fire rate climbs
+  with the employees lag (0% at -1, 4% at 0, 21% at 1, 66% at 2, 92-97% at 3-5). The gain where it fires holds at
+  half and double the noise (+0.054, +0.061) and at 96 and 240 months (+0.112, +0.089).
+- **On the agency make it repairs most of what that round found:** following the warning dates 0.902 against
+  the shipped composite's 0.708, close to the advance pick (0.857) and the post-hoc "without headcount" figure.
+  On SaaS lines it fires in 93% of draws (MRR) and adds +0.054 overall.
+- **Costs, read before trusting it:** the remedy drops the steadiest column, so it trades lateness for false turns.
+  On fired draws false turns rise from 0.23 to 0.36 a draw on the main make and from 0.68 to 1.66 at double noise.
+  On the shop make it fires in 66% of draws (customers, lag 2) for a small, not significant gain (+0.013, p 0.06).
+  It is a simulation of four makes, not real company data.
+
+What ships, as the header said: for monthly composites, the CLI's `--turns --columns` adds a warning line naming
+the column, its weight and relative lag, with the peaks and troughs of the composite without it; `--json` carries
+`composite.heavyLate` (null when quiet); the page's "Peaks and troughs" card shows the same note. The main dates
+stay the full composite's, so the user compares the two. Quarterly composites were not tested and never warn. On
+the page's FRED example it stays quiet.
+
+Next, if this line continues: the warning on a real company's monthly lines (needs outside data), or P3 and the
+warning together on a fifth make, pre-registered.
+
+## P3 and the heavy-late warning together (2026-11-24, pre-registered; J1-J5 pass, a monthly composite now uses 3-month phases)
+
+The item above: P3 (minimum phase 3 months instead of 6) beat the shipped composite rule on three makes but never
+shipped, and the heaviest-is-latest warning shipped on the 6-month rule. This round asks whether the two together
+beat what ships now, the 6-month rule with the warning followed (SW), when the warning, its remedy and the main
+dates all use P3 (PW). Fifth make, fresh seed: a freight carrier's load tenders (lead 2, noisy), loaded miles (on
+time), invoiced revenue (lag 1) and drivers employed (smooth, weight-heavy, lag drawn from -1 to +5 months each
+draw), contractions of 4-12 months. Rules and bars are in the header of `eval/turns-p3-warning.mjs`, committed before
+it first ran (commit "pre-register the P3-with-warning freight round"); output `eval/turns-p3-warning.out.txt`
+(1.3 s); test `turns-p3-warning.test.mjs`. 500 draws, seed 20261128. Known beforehand, and the header says so: P3
+alone beat the 6-month rule on the shop, SaaS and agency draws and dated FRED's 16 of 16 with 2 false.
+
+| bar (freight make, 144 months, typical noise) | result | |
+|---|---|---|
+| J1 PW beats SW by >= +0.02 F1, more wins, sign test p <= 0.05 | 0.914 vs 0.882, +0.032, wins 93, losses 16, p 2e-14 | **passes** |
+| J2 PW false turns a draw <= SW's + 0.10 | 0.404 vs 0.376 | **passes** |
+| J3 no loss on the guard makes (PW >= SW) | maker 0.938 vs 0.915; shop 0.967 vs 0.941; SaaS 0.942 vs 0.887; agency 0.918 vs 0.902 | **passes** |
+| J4 FRED composite: PW dates NBER's 16 of 16 with at most 2 false | 16 of 16, 2 false (peak 2002-11, trough 2003-04); warning quiet | **passes** |
+| J5 the warning under P3 fires in >= 50% of draws with drivers lag >= 3, <= 20% with lag <= 1 | 94% and 7% | **passes** |
+
+What it shows:
+
+- **The two fixes add up.** P3 rescues short contractions (misses fall from 1.18 to 0.79 a draw) and the warning
+  takes the late heavy line out where it fires; together they score 0.914, level with the best single line picked
+  with hindsight (0.914) and ahead of the advance pick (0.857). On every guard make PW wins 3 to 11 times as many
+  draws as it loses (+0.016 to +0.055).
+- **It holds off the main setting:** half and double noise +0.037 and +0.031, 96 and 240 months +0.038 and +0.029.
+- **The warning reads about the same under P3** as under the 6-month rule (fire rate 2% at lag -1, 18% at lag 1, 62%
+  at 2, 87-97% at 3-5), so its shipped thresholds carry over.
+- **Costs:** a few more false turns (+0.03 a draw here, +0.05 on SaaS, +0.06 on the agency make, +0.21 at double
+  noise), and on FRED the soft patch after the 2001 recession now shows as a short contraction that NBER did not date.
+
+What ships, as the header said: monthly `--turns --columns` uses 3-month phases by default (the main dates, the
+warning and its remedy); `--min-phase N` sets the minimum phase for any `--turns` run (6 restores the old composite
+rule; whole numbers 1-24); the page's "Peaks and troughs" card has a "Shortest phase" box (blank = automatic). One
+column keeps 6 months, because P3 was never tested on a single line, and quarterly data keep BBQ's 2 quarters. The
+text and `--json` (`minPhase`) say which minimum was used. The page's FRED example now dates 18 turns: NBER's 16 and
+the 2002-11 / 2003-04 pair (16 with the box at 6, `turns-page.test.mjs`). Checked in Chromium (Playwright): the
+example renders, 6 in the box gives the old 16, 0 shows the error, no console errors, no horizontal scroll at 390 px.
+
+Read it for what it is: five simulated makes, chosen before each run, not a real company's lines. Next, if this line
+continues: P3 on a single line (a pre-registered round on one-column business series, with NBER's payrolls as the
+guard), or the composite on a real company's monthly lines (needs outside data).
+
+## Turns called in pseudo-real time (2026-11-24, pre-registered; R1 and R2 fail, R3 and R4 pass, nothing ships)
+
+The open item from "A composite of NBER's monthly indicators dates every turn": how many months after a turn the
+rule calls it. ALFRED's vintages (alfred.stlouisfed.org) and the Philadelphia Fed's real-time data set were both
+refused by this session's proxy, so this round is pseudo-real-time: today's final vintage of the four FRED
+indicators (PAYEMS, W875RX1, INDPRO, CMRMTSPL) cut off at every month from 1970-01 to 2026-07, the composite
+rebuilt each time with the volatility weights over every month known then, and the `--turns --columns`
+rule shipped when this round was pre-registered (6-month phase minimum, big move 5%) run on it. The 3-month
+minimum for composites ("P3 and the heavy-late warning together") landed the same day after this round was
+registered; the replay under it is the next item. Data through a month counts as known two months later (real manufacturing and trade sales, the
+slowest line, comes out about then). A turn is *called* at the first cut-off from which every later cut-off has a
+turn of the same kind within 3 months of NBER's. Data revisions are not in it, so real vintages stay open. Rules and
+bars in the header of `eval/turns-realtime.mjs`, committed before it first ran (commit "pre-register the
+pseudo-real-time turns round"); output `eval/turns-realtime.out.txt` (0.4 s); test `turns-realtime.test.mjs`.
+
+| bar | result | |
+|---|---|---|
+| R1 all 16 NBER turns called, median delay at most 9 months | median 7, but the 2001-03 peak is never held for good | **fails** |
+| R2 called before NBER's announcement in at least 8 of the 12 turns since 1980 | 7 of 12 | **fails** |
+| R3 at most 6 retracted false alarms, 1970-2026 | 4 (troughs 1970-04; peaks 1979-03, 2002-11, 2012-12), each shown for 1-3 months | **passes** |
+| R4 a turn's survival rises with its age, and 90% or more once 12 months of data follow it | 65%, 74%, 85%, 90%, 100% by age 5, 6-8, 9-11, 12-17, 18+; 12+ 99.9% | **passes** |
+
+What it shows:
+
+- **A typical turn is called about 7 months after it happens** (12 of the 15 called turns took 7 or 8 months, counting
+  the 2-month release lag). The exceptions are the 1969 and 1980 peaks (18 and 19 months, when the contraction was
+  short or the next one followed quickly) and the 1980 trough (13).
+- **Against NBER the rule is fast on troughs and slow on short-notice peaks.** It called the trough before NBER's
+  announcement in all five since 1982 (NBER took 8-21 months, the rule 7-8), and the 1990 and 2007 peaks before NBER
+  (by 2 and 4 months). It came after NBER on the 1980, 1981 and 2020 peaks, where NBER announced in 4-6 months, and
+  on the 1980 trough. NBER's announcement dates were transcribed from its "US Business Cycle Expansions and
+  Contractions" table (nber.org was refused here, so they were not re-fetched); they are listed in the script.
+- **The 2001 peak is lost by the weights, not by the data.** On data to 2019 the rule dates the peak at 2000-12,
+  within 3 months of NBER's 2001-03. Once 2020's swings enter the volatility weights the composite's 2000 shape
+  changes and the peak moves to 2000-09, six months off. This is the full-sample result already printed in
+  "A composite of NBER's monthly indicators" (15 of 16 with volatility over every month), now seen to happen
+  in real time. With the weights fixed to 2019-12 (printed, no bar) the 2001 peak is called in 4 months and 8 of
+  12 turns beat NBER; a fifth false peak (2025-07, shown on one cut-off) appears. That arm was not the
+  pre-registered one, so the result stays as it is, but it supports the page's choice of `--sd-until 2019-12`
+  for its example.
+- **How far to trust the latest turn:** of the turns the replay showed with 5 months of data after them, 65% held;
+  with 9-11 months, 85%; with 12-17, 90%; none dated with 18 or more months of data after it ever moved. BBQ cannot
+  date a turn with fewer than 5 months after it (its window), so a turn on `--turns` output is a call from at least
+  5 months of evidence and is worth treating as provisional for about a year.
+
+Read it for what it is: one replay of one composite on revised data, not a forecast of how the rule would have
+done on the numbers people saw at the time. As the header said, a bar failed, so the survival note does not ship
+on the CLI or page. Next, if this line continues: real vintages (ALFRED) when its host answers, and a pre-registered
+round on how `--sd-until` should be set in real time (a fixed calm window, or volatility that leaves out the
+largest moves) with this replay as the test.
+
+## Turns called in pseudo-real time under P3 (2026-11-24, pre-registered; Q2 fails, Q1, Q3 and Q4 pass, nothing ships)
+
+The next item from the section above: the same replay under the 3-month phase minimum that monthly
+`--turns --columns` now uses by default ("P3 and the heavy-late warning together"). Same data, cut-offs, 2-month
+release lag, call rule, alarm rule and survival rule, with `minPhase: 3`; the bars are the first replay's, so the
+two rules are judged alike. Rules, bars and the expectation (P3 calls short contractions sooner but adds alarms,
+and does not fix the 2001 peak) are in the header of `eval/turns-realtime-p3.mjs`, committed before it first ran
+(commit "pre-register the P3 pseudo-real-time turns replay"); output `eval/turns-realtime-p3.out.txt` (0.7 s);
+test `turns-realtime-p3.test.mjs`.
+
+| bar | P3 | 6-month rule | |
+|---|---|---|---|
+| Q1 at least 15 of 16 called, median delay at most 7 months | 15, median 7 | 15, median 7 | **passes** |
+| Q2 called before NBER's announcement in at least 8 of 12 | 7 of 12 | 7 of 12 | **fails** |
+| Q3 at most 6 retracted false alarms, 1970-2026 | 6 | 4 | **passes** |
+| Q4 survival rises with age, 12+ months held in 90% or more | 59, 70, 77, 80, 94% by age 0-5, 6-8, 9-11, 12-17, 18+; 12+ 94.0% | 65, 74, 85, 90, 100%; 99.9% | **passes** |
+
+What it shows:
+
+- **P3 calls no turn sooner on the real composite.** Every one of the 16 call months is the same under both rules,
+  to the month. The short phases P3 rescues in the simulated makes do not occur among NBER's turns since 1969 at
+  the point the call is made: by the time 5 months of data follow a turn, the phase on either side is already six
+  months or more.
+- **What P3 adds is the 2002-11 peak and 2003-04 trough.** In the replay they appear on data to 2003-04, stand at
+  every cut-off for 17 years (201 cut-offs), and vanish at the 2020-03 cut-off, when 2020's swings enter the
+  volatility weights and the 2002-03 soft patch shrinks below the rule's reach. Two retracted alarms instead of
+  four becomes six (Q3's limit, exactly).
+- **That one pair is what breaks "a year of data makes a turn safe".** Under the 6-month rule no turn dated with
+  18 or more months of data after it ever moved (100%); under P3, 377 of the 6,527 such readings were the
+  2002-03 pair, so the share is 94%, and 12-17 months falls from 90% to 80%. A composite turn under P3 can be
+  rewritten by a later shock's effect on the weights long after it looks settled.
+- **With the weights fixed to 2019-12** (printed, no bar) both rules call all 16 turns, 8 of 12 before NBER, with
+  identical delays; the pair then never goes away (it is in today's full-sample dating too), and a 2025-07 peak
+  shows on one cut-off.
+
+Read it for what it is: one composite, revised data, one rule change. Q2 failed exactly as it did for the 6-month
+rule, so as the header said nothing ships: no survival note on `--turns`. Nothing pre-registered here changes the
+P3 default, which was chosen on five simulated makes' full-sample F1; this replay says it buys no speed on the
+FRED composite and costs one long-lived false contraction, the same pair the P3 section listed as its cost. The
+open question this leaves is the weights, not the phase rule: a pre-registered round on setting `--sd-until` in
+real time (a fixed calm window, or volatility that leaves out the largest moves), judged on this replay under both
+minimums, and real vintages (ALFRED) when its host answers.
+
+## Composite weights set in real time: a robust scale (2026-11-24, pre-registered; M1, M2, M4 and M5 pass, M3 fails under P3, nothing ships beyond the module option)
+
+The open question from "Turns called in pseudo-real time under P3": the weights, not the phase rule. Both replays
+showed that once 2020's swings enter the standard deviations, the composite's 2000-2003 history changes shape and
+the 2001 peak is lost; fixing the window at 2019-12 repairs it, but at a cut-off nobody knows where the next calm
+window ends. This round tried a scale that a few wild months barely move and that needs no choice: each
+component's volatility as 1.4826 x the median absolute deviation (MAD) of its monthly change over every month known
+at the cut-off (`compositeIndex(..., { scale: 'mad' })`, new in `composite-index.mjs`). Same replay, data, 2-month
+lag and rules as the two sections above, under the 3-month (P3, the monthly composite default) and 6-month phase
+minimums. Rules and bars in the header of `eval/turns-realtime-weights.mjs`, committed with the module option
+before the script first ran (commit "pre-register the real-time composite weights round"); output
+`eval/turns-realtime-weights.out.txt` (2 s); test `turns-realtime-weights.test.mjs`.
+
+| bar (on MAD weights) | P3 | P6 | shipped sd (P3 / P6) | |
+|---|---|---|---|---|
+| M1 at least 15 of 16 called, median delay at most 7 | 16, median 7 | 16, median 7 | 15 / 15, median 7 | **passes** |
+| M2 called before NBER's announcement in at least 8 of 12 | 8 | 8 | 7 / 7 | **passes** |
+| M3 at most 6 false episodes (retracted or still standing) | 8 | 6 | 6 / 4 | **fails** (P3) |
+| M4 survival rises with age, 12+ months held in 90% or more | 65, 79, 89, 96, 100%; 99.9% | 67, 78, 88, 96, 100%; 99.9% | 94.0% / 99.9% | **passes** |
+| M5 full sample to 2026-07 under P3: 16 of 16 within 3 months, at most 2 false | 16 of 16, 2 false | | 15 of 16, 0 false | **passes** |
+
+What it shows:
+
+- **A robust scale does in real time what the hindsight window did.** MAD weights call all 16 NBER turns, the
+  2001-03 peak in 6 months (sd over every month: never held for good; sd fixed to 2019-12, a choice made with
+  hindsight: 4), 8 of 12 before NBER's announcement, and with every call month otherwise the same. The trimmed
+  scale (sd after leaving out changes over 5 MADs from the median; printed, no bar) gives the same calls.
+- **It also calls the 1969-12 peak in 5 months instead of 18.** MAD weights payrolls more (0.528/0.238/0.134/0.100
+  for PAYEMS/W875RX1/INDPRO/CMRMTSPL on the full sample, against sd's 0.320/0.306/0.203/0.171), and payrolls
+  turned cleanly in 1969-70.
+- **Survival is steadier.** A turn with 12-17 months of data after it held 96% of the time under MAD weights and P3,
+  against 80% for sd weights under P3, because 2020 no longer rewrites 2002-03.
+- **What fails is the P3 pair, kept rather than lost.** Under P3 the 2002-11 peak and 2003-04 trough now stand at
+  every cut-off from 2003 to today (277 cut-offs), as they do with the hindsight window; sd weights had dropped them
+  at 2020-03 only because 2020 distorted the weights. Add two one-cut-off blips (peaks 1992-12 and 2025-07, shown on
+  one cut-off each) and P3 has 8 false episodes, over M3's 6. Under P6 MAD weights pass all four replay bars
+  (6 episodes, at the limit).
+
+Read it for what it is: one composite on revised data. As the header said, a bar failed, so no `--sd-scale` flag
+ships; the scale stays a module option. The result moves the question: the weights can be set in real time
+without a calm window, and the long-lived false contraction left is P3's own 2002-03 soft patch. Next, if this
+line continues: a pre-registered round on a second make (another composite with dated turns, e.g. a state
+coincident index against its state's dated recessions) before any default change, and whether P3 with MAD
+weights should demand a larger move for a contraction shorter than 6 months.
+
+## Turns on real vintages: revisions moved two of six turns by four months (2026-11-24, pre-registered; V1 and V3 pass, V2 and V4 fail, the replays' delays are marked optimistic)
+
+Every replay above cut today's revised data at each month. This round replays the composite on the data as it
+was published: FRED-MD's monthly vintages (McCracken and Ng, St. Louis Fed), 1999-08 to 2021-10, 267 cut-offs,
+read from a public copy because stlouisfed.org refuses this session (`data/fredmd-vintages/`, source and checks
+in `data/SOURCE.md`, "FRED-MD vintages"). The copy holds three of the four components (payrolls, real income less
+transfers, industrial production; not real manufacturing and trade sales), so both arms use those three: V on
+the vintages a user held at each month, P on today's files cut at the same months. Everything else is the shipped
+`--turns --columns` monthly default (sd weights over every month, 3-month phases, bigMove 0.05) and the replays'
+2-month lag and call rule (a call holds at every later cut-off, within 3 months of NBER's month). Rules and bars
+in the header of `eval/turns-vintages.mjs`, committed before it first ran (commits "pre-register the real-vintage
+composite round" and a data-loading amendment made before any composite was built); output
+`eval/turns-vintages.out.txt` (2 s); test `turns-vintages.test.mjs`.
+
+| NBER turn | P: called (delay) | V: called (delay) | where V dates it, 36 months on | NBER announced |
+|---|---|---|---|---|
+| peak 2001-03 | 2001-10 (7) | 2014-03 (156) | 2000-11 (4 early) | 2001-11 |
+| trough 2001-11 | 2002-07 (8) | 2006-12 (61) | 2002-01 (2 late) | 2003-07 |
+| peak 2007-12 | 2008-07 (7) | 2008-08 (8) | 2007-12 | 2008-12 |
+| trough 2009-06 | 2010-02 (8) | 2020-06 (132) | 2009-10 (4 late) | 2010-09 |
+| peak 2020-02 | 2020-09 (7) | 2020-09 (7) | 2020-02 | 2020-06 |
+| trough 2020-04 | 2020-11 (7) | 2020-11 (7) | 2020-04 | 2021-07 |
+
+| bar | V | P | |
+|---|---|---|---|
+| V1 all six called | 6 | 6 | **passes** |
+| V2 median at most 2 months over P's, no turn more than 6 later | median 34.5, worst +149 | median 7 | **fails** |
+| V3 false episodes (1997 on) at most P's + 1 | 5 | 4 | **passes** |
+| V4 before NBER's announcement on at least P's - 1 | 2 | 5 | **fails** |
+
+What it shows:
+
+- **Revisions did not lose a turn; they moved two.** On the vintages of 2002 to 2014 the composite dates the 2001
+  peak at 2000-11 or 2000-12, three to four months before NBER; from the 2014-03 vintage on it sits at 2001-01,
+  inside the 3-month window. The 2009 trough sits at 2009-10, four months late, on most vintages of 2010 to 2020
+  (payrolls carry about 60% of the weight on every vintage before 2020) and moves to 2009-06 only on the 2020 vintages. Which
+  revisions moved them is not split out here. A strict call rule (held at every later cut-off within 3 months)
+  turns each 4-month shift into a call a decade late.
+- **Recent turns are unaffected.** 2007-12 is called one month later on the vintages, and both 2020 turns on the
+  same months, so the replays' delays for big, sharp turns stand.
+- **The 2001-11 trough flickers.** On 2004 to 2006 vintages the 2002-03 soft patch takes its place (a peak in
+  2002-06 or 2002-11 and a trough in 2003-03 or 2003-04), which is P3's long-lived false pair from the rounds above, seen in the data
+  as published too.
+- **The pseudo-real-time replays were optimistic.** Their "before NBER in 8 of 12" and median delays assume the
+  data as revised; on real vintages two of the six turns since 1999 would not have been dated within three months
+  of NBER's month until years later. What a user of `--turns` today should take from it: the dated month of a
+  mild turn can move by a quarter or more as the components are revised, while big turns stay put.
+
+As the header set out, a bar failed, so nothing in the CLI changes (no default rests on the replays) and their
+numbers above are to be read as upper bounds on real-time performance. Printed with no bar: MAD weights make no
+difference to the two shifts (V calls the 2001 peak after 101 months, P in 7); 6-month phases are worse on the
+vintages (median 70); the shipped four-component composite on today's files calls 5 of 6 on the same cut-offs
+(the 2001 peak slides outside the window). Next, if this line continues: a call rule that tolerates a dated
+month moving (e.g. a turn counts as called once a turn of its kind stays within 6 months), judged on these
+vintages; the fourth component's vintages (CMRMTSPLx is in FRED-MD; a copy holding it, or stlouisfed.org); and
+FRED-MD vintages before 1999 do not exist, so earlier turns stay pseudo-real-time.
+
+## A tolerant call rule on real vintages: the jobless recovery, not the window, is what is late (2026-11-24, pre-registered; T1, T3 and T4 pass, T2 fails, nothing ships)
+
+The next item from "Turns on real vintages": its strict call rule (a turn of the kind within 3 months of NBER's
+month at every later cut-off) turned two four-month dating shifts into calls a decade late. This round counts a
+turn as called once a turn of its kind stays within 6 months of NBER's month at every later cut-off (rule T6), on
+the same FRED-MD vintages, three components, cut-offs and shipped monthly composite defaults as that section, with
+today's files as the baseline. So that a wider window cannot pass by catching anything, the six NBER turns shifted
+12 months either way (same kind; 10 targets left after dropping two too near the data's end) were scored as
+placebos under both rules. Rules, bars and the expectation in the header of `eval/turns-vintages-tolerant.mjs`,
+committed before it first ran (commit "pre-register the tolerant call rule round on real vintages"); output
+`eval/turns-vintages-tolerant.out.txt` (1.4 s); test `turns-vintages-tolerant.test.mjs`.
+
+| NBER turn | V strict (delay) | V T6 (delay) | P T6 (delay) | NBER announced |
+|---|---|---|---|---|
+| peak 2001-03 | 156 | **2** (dated 2000-09, at the window's edge) | 7 | 2001-11 |
+| trough 2001-11 | 61 | **61** | 8 | 2003-07 |
+| peak 2007-12 | 8 | 8 | 7 | 2008-12 |
+| trough 2009-06 | 132 | **7** | 8 | 2010-09 |
+| peak 2020-02 | 7 | 7 | 7 | 2020-06 |
+| trough 2020-04 | 7 | 7 | 7 | 2021-07 |
+
+| bar | result | |
+|---|---|---|
+| T1 arm V calls all six under T6 | 6 | **passes** |
+| T2 V's median at most 2 over P's, no turn more than 6 later | medians 7 and 7, but the 2001-11 trough +53 | **fails** |
+| T3 V before NBER's announcement on at least P's - 1 | 4 against 5 | **passes** |
+| T4 placebos: at most 2 of 10 called under T6, at most 1 more than the strict rule | 1 against 0 | **passes** |
+
+What it shows:
+
+- **The two four-month shifts are a window problem, and a 6-month window fixes them.** The 2009 trough is called
+  7 months after it (strict: 132), before NBER's announcement; the 2001 peak after 2, because the 2001-03 vintages
+  already dated a peak at 2000-09. That is six months early, on the window's edge, and should be read as a lucky
+  early call, not a fast one. A 4-month window (printed, no bar) rescues the trough but not the peak (56).
+- **The 2001 trough is a different thing: on the data as published in 2004 to 2006, the recession did not end in
+  2001.** At 24 cut-offs from 2004-02 to 2006-11 (and six in early 2002, before any trough could yet be dated) the composite
+  showed one contraction from 2000-11 to 2003-04, 17 months after NBER's trough. Payrolls carry about 60% of the
+  weight, and payrolls as published then kept falling into 2003: the jobless recovery. Later benchmark revisions
+  pulled the trough back to 2001-12/2002-01 and left 2002-03 as a separate soft patch. No window under 17 months
+  calls it (9 months: still 61), and MAD weights only shorten it to 45.
+- **The wider window costs one placebo.** The 2002-11 placebo trough is "called" from 2020-06 on, because the
+  soft-patch trough at 2003-04 sits five months from it. The strict rule calls no placebo.
+
+Read it for what it is: six turns, one composite of three series, one vintage archive. T2 failed, so as the header
+said nothing in the CLI or page changes. What a user should take from the two vintage rounds together: a mild
+turn's dated month can move by four to six months as data are revised, and a recession whose recovery is
+jobless can show, on payroll-heavy data as published, as a longer contraction than NBER later dates, for years.
+Next, if this line continues: a composite less heavy in payrolls in real time (MAD weights made payrolls heavier,
+not lighter), or the fourth component's vintages; a second make (a state coincident index).
+
+Also corrected on the page and in `llms.txt` (not part of this round): the trust note said the composite dated
+NBER's 16 turns "with no false turn", true of 6-month phases only; under the 3-month default monthly composites
+have used since "P3 and the heavy-late warning together", it also dates the 2002-03 soft patch. The note now says
+so, as the CLI's already did.
+
+## A second make: the Philadelphia Fed's coincident index misses 1980 and dates 2008-09 four months late (2026-11-24, pre-registered; U1 fails, U2 and U3 pass, nothing ships)
+
+The open item from the two vintage rounds: a second make, "a state coincident index against its state's dated
+recessions". What this session could reach set the shape. stlouisfed.org and philadelphiafed.org refuse its proxy,
+and GitHub code search found no public file of dated state recessions (Owyang-Piger-Wall or Hamilton-Owyang dates,
+FRED-SD; Ahn and Eo's 2026 FEDS note has state recession probabilities as figures only). It did find five public
+copies of the Philadelphia Fed's US coincident index (USPHCI), saved on different dates, and one of California's
+(CAPHCI). USPHCI is the national index of the same maker and method as the 50 state indexes: a dynamic factor
+model of payroll employment, the unemployment rate, manufacturing hours and wage and salary disbursements,
+re-estimated each month so its history revises. It is a composite we did not build, so this round scores the
+shipped one-column `--turns` default (monthly, 6-month phases, big move 5%, the path `turnsResult` runs) on it
+against NBER's 12 turns since 1979, with the four older copies as vintages. California is printed with no bar.
+Rules and bars in the header of `eval/turns-usphci.mjs`, committed before it first ran (commit "pre-register the
+second-make round"); output `eval/turns-usphci.out.txt` (0.3 s); test `turns-usphci.test.mjs`; data and checks in
+`data/SOURCE.md`, "USPHCI".
+
+| NBER turn | USPHCI dates it | months off |
+|---|---|---|
+| peak 1980-01 | not dated | (next peak 1981-07) |
+| trough 1980-07 | not dated | |
+| peak 1981-07 | 1981-07 | 0 (1-2 late on older copies) |
+| trough 1982-11 | 1982-11 | 0 |
+| peak 1990-07 | 1990-10 | +3 |
+| trough 1991-03 | 1991-05 | +2 |
+| peak 2001-03 | 2001-05 | +2 |
+| trough 2001-11 | 2001-12 | +1 |
+| peak 2007-12 | 2008-04 | **+4** |
+| trough 2009-06 | 2009-10 | **+4** |
+| peak 2020-02 | 2020-02 | 0 |
+| trough 2020-04 | 2020-04 | 0 |
+
+| bar | result | |
+|---|---|---|
+| U1 at least 10 of 12 within 3 months, at most 2 false turns | 8 of 12, no false turn | **fails** |
+| U2 F1 at least +0.15 over random cuts, p <= 0.05 | 0.917 against 0.260, p < 0.001 | **passes** |
+| U3 the eight matched turns matched on all five copies, dated month moving at most 3 | spread 2 (1981-07), 0 elsewhere | **passes** |
+
+What it shows:
+
+- **The expectation was wrong where it mattered.** Written beforehand: the index leans on payrolls and the
+  unemployment rate, so the troughs after the jobless recoveries (1991, 2001) might come late, as payrolls as
+  published dated 2001's in 2003. They do not: 1991-05 and 2001-12, two months and one. On this make the
+  jobless-recovery lag of the FRED-MD vintage round does not appear.
+- **The 1980 recession is too short and too shallow for the one-column rule.** The index fell 0.6% from 1980-01 to
+  1980-07, and its own contraction ran four months (1980-03 to 1980-07, 1.0%): under the 6-month phase minimum and
+  far under the 5% move that keeps a short phase. With 3-month phases (the composite default, printed with no bar)
+  it is dated 1980-03 peak and 1980-07 trough and the count is 10 of 12, still with no false turn. That is a look
+  after the result, not a pass: whether a published composite fed in as one column should take the 3-month default
+  needs its own pre-registered round on a make not seen here.
+- **2008-09 is late at both ends, by the same four months.** The index rose 0.4% from 2007-12 to its 2008-04 peak
+  and fell 0.5% more from 2009-06 to its 2009-10 trough. Wages and salaries kept the index up into 2008 and the
+  unemployment rate, which peaked at 10% in 2009-10, held it down after NBER's trough. These are the index's own
+  turning points, not the rule's: every copy has them.
+- **Revisions did not move the dates.** The five copies (through 2021-12, 2023-05, 2023-10, 2024-10 and 2026-07)
+  differ by a median 0.01 to 0.015 percentage points of monthly growth (at most 0.46), and the dated months agree
+  on every turn but the 1981 peak (1981-07 to 1981-09). Five copies over four and a half years are not a full
+  vintage archive, but on this make the dates were stable where FRED-MD's three-series composite moved by four
+  months.
+- **California, printed with no bar.** CAPHCI dates 10 of the 12 national turns within 4 months, misses 1980 the
+  same way, and adds a 1991-10 to 1992-06 second dip with no national turn near it (California's early-1990s
+  defence and aerospace cuts are the usual account; no state dating in reach confirms it). That is what a state
+  dating would have to score, and why national dates are not its labels.
+
+Read it for what it is: one maker's national index, 12 turns, five copies. U1 failed, so as the header said
+nothing in the CLI, page or `llms.txt` changes. What a user should take from it: run `--turns` on a published
+coincident index and the dates are the index's own; a mild, short recession like 1980 needs `--min-phase 3` to be
+seen, and an index that carries the unemployment rate will put a trough where unemployment peaked. Next, if this
+line continues: a pre-registered round on whether a published composite should default to 3-month phases, on a
+make not seen here (the Conference Board's coincident index, or another country's composite with an official
+dating committee, e.g. CEPR's euro-area dates); a state dating to score CAPHCI against.
+
+## Japan's coincident index: 3-month phases add false turns and no match, and a short-phase bug in the dater fixed (2026-11-24, pre-registered; J1 and J2 fail, J3 and J4 pass, nothing ships from the round; the fix ships)
+
+The open item from "A second make": on the Philadelphia Fed's index, 3-month phases dated the 1980 recession that
+the one-column default (6 months) missed. That was a look after the result. This round asked it beforehand, on a
+make not seen before: the Cabinet Office of Japan's coincident composite index (CI 一致指数, 2020 = 100), scored
+against the Cabinet Office's own reference dates (ESRI 景気基準日付), 1985-01 to 2026-08, with an older copy of
+the index (to 2024-07) as a vintage. esri.cao.go.jp, e-stat.go.jp, the Conference Board, CEPR and dbnomics all
+refused this session's proxy; two public copies of the CI and two independent public transcriptions of ESRI's
+dates (which agree on every date) were found by GitHub code search (`data/SOURCE.md`, "Japan CI"). Rules and bars
+in the header of `eval/turns-jp-ci.mjs`, committed before it first ran (commit "pre-register the Japan CI
+3-month-phase round"); output `eval/turns-jp-ci.out.txt` (0.4 s); test `turns-jp-ci.test.mjs`.
+
+| bar | registered run (dater as it was) | after the fix below |
+|---|---|---|
+| J1 3-month phases: at least 12 of 14 within 3 months, at most 2 false | 11 of 14, 10 false: **fails** | 11, 9 false: **fails** |
+| J2 3-month phases beat 6: +1 match, at most +1 false, F1 no lower | +0, +4, 0.650 vs 0.722: **fails** | +0, +2, 0.650 vs 0.684: **fails** |
+| J3 3-month phases beyond chance: +0.15 F1, p <= 0.05 | +0.272, p 0.0002: **passes** | same: **passes** |
+| J4 the 2024-07 copy dates the same matched turns, moving <= 3 | 1997-05 moves 3, the rest 0: **passes** | same: **passes** |
+
+What it shows:
+
+- **The expectation written beforehand held.** Every ESRI contraction since 1985 ran 8 months or more (2012-03 to
+  2012-11 is the shortest), so 6-month phases already see them all, and 3-month phases have nothing to add. What
+  they do add is turns ESRI did not date: a 1995-04 to 1995-07 pause (2.0% down) and, before the fix, a 2022-08
+  to 2023-01 dip. The 1980 gain on the Philadelphia Fed's index was one short, shallow recession, not a reason to
+  change how a one-column composite is dated. As the header said, nothing changes in the CLI, page or `llms.txt`;
+  `--min-phase 3` stays an option a user can choose for an index whose recessions are known to be short.
+- **Both arms match 11 of 14, and the misses are the index's own.** The troughs are close (2009-03, 2012-03,
+  2012-11 and 2020-05 to the month). Three peaks come early: 1991-02 dated 1990-10 (4 months), 2008-02 dated
+  2007-05 (9) and 2018-10 dated 2017-12 (10). The CI was at 124.4 in 2017-12 and 122.0 in 2018-10, and at 123.4 in
+  2007-05 against 121.5 in 2008-02: the index had stopped rising well before the month ESRI chose, which is the
+  sense in which ESRI's peaks are a judgment on many series and not the CI's high.
+- **Turns ESRI did not date.** With the shipped rule: 2014-03 to 2015-12 (the index fell after April 2014's
+  consumption-tax rise; ESRI's list has no turn there), 2021-04 to 2021-09 (a 5-month, 5.4% fall, kept by the
+  5% big-move exception; with `--big-move off` it goes) and a 2022-08 peak. Those are the false turns the J1 bar
+  counted. The March 2011 earthquake drop (110.0 to 100.9 in two months) is inside a longer phase and dates
+  nothing.
+- **The vintages agree.** The copy saved to 2024-07 has monthly growth a median 0.105 points away from the
+  current one (the CI is re-estimated as its components and seasonal factors revise), and every matched turn is
+  dated in the same month on both but 1997-05 (1997-06 on the current copy, 1997-03 on the older).
+
+**The fix.** The registered run dated a 2005-04 peak (117.2) before the 2009-03 trough, although the index rose to
+123.4 in 2007-05. The cause was in `turning-points.mjs`: when a phase was shorter than the minimum, `enforceOnce`
+always dropped that phase's own two ends. Here the candidates were 2005-04 peak, 2007-03 trough, 2007-05 peak;
+the 2-month 2007-03 to 2007-05 phase went, and with it the higher peak. The module's header already described the
+right rule ("a short phase loses its two ends' weaker turn pair") and its rule 2 keeps the higher of two peaks;
+the code did not. Now a short phase a to b drops the pair before b when b beats the turn of its kind before a,
+the pair after a when a beats the turn of its kind after b, the smaller move when both, and a and b themselves
+otherwise. Alternation holds in every case. A first attempt (move every turn to the extreme between its
+neighbours) was rejected before it shipped: on GDPC1 it moved the 1969Q3 peak to 1970Q3, a higher quarter inside
+the 1969-70 recession, and lost a recession NBER dates.
+
+Every earlier turn round (19) was rerun with the fix (all `eval/turns-*.out.txt` regenerated in this commit; the five that do
+not change are Iran, payrolls, USPHCI, GDPC1-lag and the tolerant-vintage one).
+No pre-registered verdict moved in any of them. The figures that did move, old to new:
+
+- BBQ round: real consumption 7 of 16 matched, 0 false, F1 0.640 (was 6, 1, 0.560); quarterly industrial
+  production 11 of 12, F1 0.889 (was 10, 0.815); D2's mean excess +0.392 (was +0.363), D3's +0.436 (was +0.407);
+  the GDP rows are unchanged, so D1 still fails at 0.781, and GDPC1's dates are unchanged (19 of 24).
+- The shipped composite (README "A composite of NBER's monthly indicators") still dates 16 of 16 with no false
+  turn. Its single lines moved: real income less transfers 10 of 16 (was 12), real sales 12 (was 10), payrolls,
+  industrial production and employment unchanged; the trust note's "one series alone missed 2 to 7" still holds.
+- Simulated makes: the heavy-late warning's gain on fired draws +0.078 (was +0.072); P3 with the warning beats
+  the 6-month rule by +0.015 to +0.053 F1 on the five makes (was +0.016 to +0.055; `llms.txt` updated), and the
+  primary gain is +0.029 (was +0.032). Agency, SaaS and shop make figures moved by 0.001 to 0.002.
+- Real-time replays: 5 retracted episodes on the primary replay (was 4, bar 6) and the 0-5 month survival 61.9%
+  (was 65.0%); the MAD-weights round's 6-month arm now also shows 7 false episodes (was 6; M3 failed before and
+  still fails); on the FRED-MD vintages the 6-month phases' median delay is now 34.5 months, the same as the
+  3-month primary's (it was 70, which README "Turns on real vintages" printed as worse; no bar rested on it).
+
+Next, if this line continues: an index whose dating committee is known to call short recessions (CEPR's euro-area
+dates have a 2-quarter 2011-13 double dip), to see whether there 3-month phases earn their false turns.
+
+**Checkout moved to Paddle (2026-11-25).** The pack's Buy button now opens Paddle's overlay checkout, and its licence key is an Ed25519-signed token a separate billing Worker issues from Paddle's webhook and the page checks offline (`paddle.mjs`, a synced copy of `platform/billing/client.mjs`; `checkout.mjs` is generated from `platform/billing/catalogue.mjs`). The old Lemon Squeezy validate call is gone. It stays dark until the owner deploys that Worker and sets the catalogue's price id, client-side token and public key (`platform/billing/README.md`).

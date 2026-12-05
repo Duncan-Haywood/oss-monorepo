@@ -4,6 +4,7 @@ seo_title: "Input validation bug in an open-source wall framing takeoff tool"
 date: 2026-11-02
 tags: [wall-framing-takeoff, construction, testing, input-validation]
 description: "Probing the wall framing takeoff with hostile settings found two unchecked numbers. One hung the engine; others gave silent nonsense. Now refused with a reason."
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 The wall framing takeoff turns a plan (walls, openings, stock) into a stud count and a buying list. Its plan check already refuses bad stud spacing, stud length and plate joints. Probing the rest of the settings by hand turned up two it never looked at: `cornerExtraStuds` and `teeExtraStuds`, the number of backing studs at corners and tees.

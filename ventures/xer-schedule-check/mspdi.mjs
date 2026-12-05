@@ -5,8 +5,21 @@
 // TASKPRED, SCHEDOPTIONS), so every check, the CPM engine, the comparison,
 // the risk run and levelling work on Microsoft Project schedules unchanged.
 //
-// parseMspdi(text) -> { version, exportDate, tables, warnings, format: "mspdi" }
-// parseSchedule(text) -> parseMspdi for XML, else parseXer
+// parseMspdi(text, { textUdf }) -> { version, exportDate, tables, warnings, format: "mspdi" }
+//   textUdf (optional): (title) => true for a task Text field to read as a
+//   text user-defined field instead of an activity code. p6xer.mjs passes one
+//   from the original XER ({ typesFrom }), so a P6 text UDF sent through
+//   Project comes back as a text UDF (eval/udf-type-hints-2026-11-22.md).
+//   interim (optional): "keep" (default) or "skip". Project's interim plans
+//   (Project > Set Baseline > Interim plan) copy each task's Start and Finish
+//   into a Start1..10 / Finish1..10 pair. A pair that looks like one (no alias
+//   on either field, both set on the same tasks, start never after finish:
+//   interimPairs below) is named in a warning; "skip" leaves it out of the
+//   user-defined fields, so an XER for P6 does not carry it as date UDFs.
+//   skipFields (optional): field names ("Start1", "Finish1", "Number3") to
+//   leave out whatever they hold (CLI --skip-fields).
+// parseSchedule(text, opts) -> parseMspdi(text, opts) for XML, else parseXer
+// interimPairs(text or parsed project node) -> [{ k, start, finish, tasks, sameSpan }]
 //
 // How Microsoft Project's terms land in P6's:
 // - activity ID (task_code) is the task's Unique ID, which Project never
@@ -28,7 +41,11 @@
 // - constraints: must start on -> start on, must finish on -> finish on,
 //   start/finish no later than -> on or before, start/finish no earlier than
 //   -> on or after, as late as possible -> as late as possible. A deadline is
-//   not a constraint in either tool; deadlines are counted in the warnings.
+//   not a constraint: it moves no date, but Project works total slack out
+//   from it when it falls before the late finish (Microsoft's "Show slack in
+//   your project" page), so an open task's deadline is kept as
+//   deadline_date (not a P6 column) and cpm.mjs takes it as a late finish
+//   cap, as Project does. p6xer.mjs can write it as a P6 constraint.
 // - a manually scheduled task (Manual = 1) that has not started keeps its
 //   typed start: it is read as start on or after that date (Project still
 //   gives it late dates from the logic), and every one is named in the
@@ -40,6 +57,10 @@
 //   field whose values are all different (a note per task) is not a code
 //   and is skipped; the Text1 msproject.mjs names "Activity ID" is read as
 //   the activity ID's own field, not a code.
+// - task Outline Code1..10 become activity codes too, with their lookup
+//   table's hierarchy (parent values) and descriptions, so a Project file's
+//   own outline codes, and the ones msproject.mjs writes with
+//   { outlineCodes: true }, read back as P6's tree of codes.
 // - task Number1..20, Cost1..10 and Date1..10 fields that hold values become
 //   activity user-defined fields (UDFTYPE, UDFVALUE), titled by the field's
 //   Alias (else Number3, ...): whole numbers as integer UDFs, others as
@@ -47,16 +68,26 @@
 //   So the UDFs msproject.mjs writes from an XER come back, and a Project
 //   file's own Number fields (optimistic and pessimistic durations, say) feed
 //   the risk run's ranges as a P6 file's numeric UDFs do.
+// - task notes become notebook entries (MEMOTYPE, TASKMEMO; a summary task's
+//   WBSMEMO on its WBS node), one per "[Topic]" section as msproject.mjs
+//   writes them, else one entry under the topic "Notes" (notebook.mjs).
 
+import { isPmxml, parsePmxml } from "./pmxml.mjs";
 import { parseXer } from "./xer.mjs";
+import { parseNotes, memoHtml } from "./notebook.mjs";
 
-// Number1..20, Date1..10, Cost1..10 (the same tables are in msproject.mjs)
-const UDF_FIELD_IDS = [
+// Number1..20, Cost1..10, Date1..10, Start1..10, Finish1..10 (the same tables are in msproject.mjs)
+export const UDF_FIELD_IDS = [
   ...["188743767", "188743768", "188743769", "188743770", "188743771", ...Array.from({ length: 15 }, (_, k) => String(188743982 + k))].map((id, k) => [id, "number", `Number${k + 1}`]),
   ...["188743786", "188743787", "188743788", ...Array.from({ length: 7 }, (_, k) => String(188743938 + k))].map((id, k) => [id, "cost", `Cost${k + 1}`]),
   ...Array.from({ length: 10 }, (_, k) => [String(188743945 + k), "date", `Date${k + 1}`]),
+  // Start1..10 and Finish1..10 (msproject.mjs writes finish-date UDFs to the Finish ones)
+  ...[52, 55, 58, 61, 64, 282, 284, 286, 288, 290].map((i, k) => [String(188743680 + i), "date", `Start${k + 1}`]),
+  ...[53, 56, 59, 62, 65, 283, 285, 287, 289, 291].map((i, k) => [String(188743680 + i), "finish", `Finish${k + 1}`]),
 ];
-const TASK_TEXT_IDS = ["188743731", "188743734", "188743737", "188743740", "188743743", "188743746", "188743747", "188743748", "188743749", "188743750",
+// Outline Code1..10 (the same table is in msproject.mjs)
+export const TASK_OUTLINE_IDS = Array.from({ length: 10 }, (_, k) => String(188744096 + 2 * k));
+export const TASK_TEXT_IDS = ["188743731", "188743734", "188743737", "188743740", "188743743", "188743746", "188743747", "188743748", "188743749", "188743750",
   ...Array.from({ length: 20 }, (_, k) => String(188743997 + k))];
 
 // ---------- a small XML reader (elements, text, CDATA, entities) ----------
@@ -285,7 +316,8 @@ const crossCalendars = (cals) => combineCalendars(cals, crossPeriods);
 
 // ---------- the project ----------
 
-export function parseMspdi(text) {
+export function parseMspdi(text, { textUdf, interim = "keep", skipFields = [] } = {}) {
+  if (interim !== "keep" && interim !== "skip") throw new Error(`interim must be "keep" or "skip", not ${JSON.stringify(interim)}`);
   if (typeof text !== "string") throw new TypeError("parseMspdi expects text");
   if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
   const doc = parseXml(text);
@@ -348,6 +380,49 @@ export function parseMspdi(text) {
     if (!taskRes.has(tu)) taskRes.set(tu, new Set());
     taskRes.get(tu).add(cal);
   }
+  // Split tasks: Project stores a split (a stretch inside a task with no
+  // work) only in the assignments' timephased rows, as rows of remaining work
+  // (Type 1) whose value is zero between rows with work. A gap is time no
+  // assignment of the task has work in; moved with the task, it keeps its
+  // length in working time (eval/split-tasks-2026-11-21.md). Rows with no
+  // value are non-working time and are not gaps.
+  const splitGaps = new Map(); // task UID -> [[start, finish], ...]
+  {
+    const byTask = new Map();
+    for (const a of kids(kid(proj, "Assignments"), "Assignment")) {
+      const tu = val(a, "TaskUID");
+      for (const r of kids(a, "TimephasedData")) {
+        const type = val(r, "Type");
+        if (type !== "1" && type !== "2") continue;
+        const v = val(r, "Value");
+        if (v === "") continue;
+        const s = date(val(r, "Start")), f = date(val(r, "Finish"));
+        if (!s || !f || f <= s) continue;
+        const h = durationHours(v);
+        if (h === null) continue;
+        if (!byTask.has(tu)) byTask.set(tu, { work: [], zero: [] });
+        const e = byTask.get(tu);
+        if (h > 0) e.work.push([s, f]);
+        else if (type === "1") e.zero.push([s, f]);
+      }
+    }
+    for (const [tu, e] of byTask) {
+      if (!e.zero.length || !e.work.length) continue;
+      const first = e.work.reduce((m, w) => (w[0] < m ? w[0] : m), e.work[0][0]);
+      const last = e.work.reduce((m, w) => (w[1] > m ? w[1] : m), e.work[0][1]);
+      const gaps = [];
+      for (let [s, f] of e.zero.sort((x, y) => (x[0] < y[0] ? -1 : 1))) {
+        if (s < first) s = first;
+        if (f > last) f = last;
+        if (f <= s) continue;
+        // a zero row another assignment works in is not a gap
+        if (e.work.some((w) => w[0] < f && w[1] > s)) continue;
+        if (gaps.length && gaps[gaps.length - 1][1] >= s) { if (f > gaps[gaps.length - 1][1]) gaps[gaps.length - 1][1] = f; }
+        else gaps.push([s, f]);
+      }
+      if (gaps.length) splitGaps.set(tu, gaps);
+    }
+  }
   const plain = (c) => ({ week: c.week.map((d) => d || []), exceptions: c.exceptions });
   const combined = new Map();
   let onResources = 0, noCommon = 0;
@@ -408,6 +483,10 @@ export function parseMspdi(text) {
     sched_retained_logic: "Y",
     sched_progress_override: "N",
     sched_use_project_end_date_for_float: "Y",
+    // "Calculate multiple critical paths": a task with no successor gets its
+    // early finish as its late finish, as P6's "make open-ended activities
+    // critical" does
+    sched_open_critical_flag: val(proj, "MultipleCriticalPaths") === "1" ? "Y" : "N",
   }];
 
   // tasks
@@ -416,14 +495,33 @@ export function parseMspdi(text) {
   const byUid = new Map();
   const outline = []; // summary UID at each outline level
   const manual = [];
+  let splits = 0;
   let summaries = 0, deadlines = 0, inactive = 0, nulls = 0, elapsed = 0, external = 0;
   const durHours = new Map();
+  // task notes -> P6 notebook entries, one per bracketed topic (notebook.mjs);
+  // a summary task's notes go on its WBS node, the project summary task's on
+  // the project's own node (wbs_id "")
+  const MEMOTYPE = [], TASKMEMO = [], WBSMEMO = [];
+  const topicId = new Map();
+  const after = new Map(); // topic -> topics a note put after it
+  const addNotes = (t, table, owner) => {
+    let prev = null;
+    for (const x of parseNotes(kid(t, "Notes")?.text ?? "")) {
+      const key = x.topic.toLowerCase();
+      if (!topicId.has(key)) { topicId.set(key, String(MEMOTYPE.length + 1)); MEMOTYPE.push({ memo_type_id: topicId.get(key), seq_num: "", memo_type: x.topic }); }
+      if (prev !== null && prev !== key) { if (!after.has(prev)) after.set(prev, new Set()); after.get(prev).add(key); }
+      prev = key;
+      const id = topicId.get(key);
+      if (table === "TASKMEMO") TASKMEMO.push({ memo_id: String(TASKMEMO.length + 1), task_id: owner, memo_type_id: id, proj_id: "1", task_memo: memoHtml(x.text) });
+      else WBSMEMO.push({ wbs_memo_id: String(WBSMEMO.length + 1), proj_id: "1", memo_type_id: id, wbs_id: owner, wbs_memo: memoHtml(x.text) });
+    }
+  };
   for (const t of taskNodes) {
     const uid = val(t, "UID");
     if (!uid) continue;
     if (val(t, "IsNull") === "1") { nulls++; continue; }
     const level = Number(val(t, "OutlineLevel") || 1);
-    if (level === 0) continue; // the project summary task
+    if (level === 0) { addNotes(t, "WBSMEMO", ""); continue; } // the project summary task: its notes are the project's
     if (val(t, "Active") === "0") { inactive++; continue; }
     if (val(t, "ExternalTask") === "1") { external++; continue; }
     outline.length = Math.max(0, level - 1);
@@ -434,6 +532,7 @@ export function parseMspdi(text) {
       summaries++;
       outline[level - 1] = uid;
       PROJWBS.push({ wbs_id: uid, proj_id: "1", parent_wbs_id: parent, wbs_short_name: val(t, "WBS") || val(t, "OutlineNumber"), wbs_name: val(t, "Name") });
+      addNotes(t, "WBSMEMO", uid);
       continue;
     }
     const dur = durationHours(val(t, "Duration")) ?? 0;
@@ -448,7 +547,8 @@ export function parseMspdi(text) {
     if (ELAPSED_FORMATS.has(fmt)) { clndr = ensure24(); elapsed++; }
     else clndr = resourceCalendar(t, uid, clndr);
     const bl = kids(t, "Baseline").find((b) => val(b, "Number") === "0" || val(b, "Number") === "");
-    let cstr = CSTR[Number(val(t, "ConstraintType"))] || "";
+    const ct = Number(val(t, "ConstraintType"));
+    let cstr = (Object.hasOwn(CSTR, ct) && CSTR[ct]) || "";
     let cstrDate = cstr && cstr !== "CS_ALAP" ? date(val(t, "ConstraintDate")) : "";
     if (val(t, "Manual") === "1" && status === "TK_NotStart") {
       // Project keeps a manual task's start where it was typed but still
@@ -460,6 +560,8 @@ export function parseMspdi(text) {
       cstrDate = date(val(t, "Start"));
     }
     if (val(t, "Deadline")) deadlines++;
+    if (splitGaps.has(uid) && status !== "TK_Complete") splits++;
+    addNotes(t, "TASKMEMO", uid);
     const isMile = val(t, "Milestone") === "1";
     const slack = (k) => { const v = val(t, k); return v === "" ? "" : String(Number(v) / 600); };
     TASK.push({
@@ -486,12 +588,17 @@ export function parseMspdi(text) {
       // (eval/resource-calendars-2026-11-21.md, "Resume")
       resume_date: status === "TK_Active" ? date(val(t, "Resume")) : "",
       reend_date: status === "TK_Complete" ? "" : date(val(t, "Finish")),
+      // split gaps (start|finish;...), not a P6 column: cpm.mjs adds their
+      // working time to the task's span
+      ...(splitGaps.has(uid) && status !== "TK_Complete" ? { split_gaps: splitGaps.get(uid).map((g) => g.join("|")).join(";") } : {}),
       target_start_date: bl ? date(val(bl, "Start")) : "",
       target_end_date: bl ? date(val(bl, "Finish")) : "",
       total_float_hr_cnt: slack("TotalSlack"),
       free_float_hr_cnt: slack("FreeSlack"),
       cstr_type: cstr,
       cstr_date: cstrDate,
+      // Project's deadline (not a P6 column): a late finish cap in cpm.mjs
+      ...(val(t, "Deadline") && status !== "TK_Complete" ? { deadline_date: date(val(t, "Deadline")) } : {}),
       priority_type: "",
       ms_id: val(t, "ID"),
     });
@@ -505,8 +612,29 @@ export function parseMspdi(text) {
     PROJECT[0].last_recalc_date = PROJECT[0].plan_start_date = first;
     warnings.push(`no status date in the file (Project, Status Date): ${first || "no date"}, the ${first && first < start ? "earliest task start" : "project start"}, is used as the data date, so any progress recorded is not checked against it`);
   }
-  const codes = readTextCodes(proj, taskNodes, new Set(TASK.map((r) => r.task_id)), warnings);
-  const udfs = readUdfFields(proj, taskNodes, new Set(TASK.map((r) => r.task_id)));
+  const textCodes = readTextCodes(proj, taskNodes, new Set(TASK.map((r) => r.task_id)), warnings, textUdf);
+  const oc = readOutlineCodes(proj, taskNodes, new Set(TASK.map((r) => r.task_id)), warnings);
+  // outline codes first (they hold the most assigned types when msproject.mjs wrote them)
+  const codes = oc.ACTVTYPE.length || textCodes.ACTVTYPE
+    ? { ACTVTYPE: [...oc.ACTVTYPE, ...(textCodes.ACTVTYPE || [])].map((r, k) => ({ ...r, seq_num: String(k + 1) })), ACTVCODE: [...oc.ACTVCODE, ...(textCodes.ACTVCODE || [])], TASKACTV: [...oc.TASKACTV, ...(textCodes.TASKACTV || [])] }
+    : {};
+  // interim plans in Start/Finish pairs, and fields the caller leaves out
+  const pairs = interimPairs(proj);
+  const skip = new Set(skipFields.map((f) => String(f).trim().toLowerCase()).filter(Boolean));
+  const known = new Set(UDF_FIELD_IDS.map(([, , n]) => n.toLowerCase()));
+  const unknown = [...skip].filter((f) => !known.has(f));
+  if (unknown.length) warnings.push(`--skip-fields: ${unknown.join(", ")} not a Number, Cost, Date, Start or Finish field name (Number1..20, Cost1..10, Date1..10, Start1..10, Finish1..10); ignored`);
+  if (pairs.length) {
+    const names = pairs.map((p) => `Start${p.k}/Finish${p.k} (${p.tasks} task(s), ${p.sameSpan} with the task's own start-to-finish span)`).join("; ");
+    if (interim === "skip") { for (const p of pairs) { skip.add(`start${p.k}`); skip.add(`finish${p.k}`); } warnings.push(`interim plan(s) left out (--no-interim): ${names}`); }
+    else warnings.push(`${pairs.length} Start/Finish pair(s) look like a Project interim plan (Set Baseline > Interim plan; no alias, set on the same tasks, start never after finish): ${names}. They are read as date user-defined fields; leave them out with --no-interim (on the page, "leave out interim plans"), or give the fields an alias in Project if they are your own`);
+  }
+  const udfs = readUdfFields(proj, taskNodes, new Set(TASK.map((r) => r.task_id)), "TASK", skip);
+  // task Text fields the original XER names as text UDFs (textUdf)
+  if (textCodes.UDFTYPE) { udfs.UDFTYPE = [...(udfs.UDFTYPE || []), ...textCodes.UDFTYPE]; udfs.UDFVALUE = [...(udfs.UDFVALUE || []), ...textCodes.UDFVALUE]; }
+  // the same fields on summary tasks -> WBS user-defined fields (with text)
+  const wbsUdfs = readUdfFields(proj, taskNodes, new Set(PROJWBS.map((w) => w.wbs_id)), "PROJWBS", skip);
+  if (wbsUdfs.UDFTYPE) { udfs.UDFTYPE = [...(udfs.UDFTYPE || []), ...wbsUdfs.UDFTYPE]; udfs.UDFVALUE = [...(udfs.UDFVALUE || []), ...wbsUdfs.UDFVALUE]; }
 
   // relationships, after every task is known
   let summaryLinks = 0, pctLags = 0, elapsedLags = 0, crossProject = 0;
@@ -520,7 +648,8 @@ export function parseMspdi(text) {
       const p = byUid.get(pred);
       if (!s || !p) continue; // to an inactive, null, external or project-summary task
       if (s.summary || p.summary) { summaryLinks++; continue; }
-      const type = LINK[val(l, "Type") === "" ? 1 : Number(val(l, "Type"))] || "PR_FS";
+      const lt = val(l, "Type") === "" ? 1 : Number(val(l, "Type"));
+      const type = (Object.hasOwn(LINK, lt) && LINK[lt]) || "PR_FS";
       const fmt = Number(val(l, "LagFormat"));
       const linkLag = Number(val(l, "LinkLag") || 0);
       let lagH = linkLag / 600;
@@ -538,11 +667,29 @@ export function parseMspdi(text) {
     }
   }
   if (summaries && summaryLinks) warnings.push(`${summaryLinks} link(s) to or from a summary task were left out: Project lets them drive every task under the summary, which hides the real logic (move them to the tasks themselves)`);
+  // topic order (P6 shows a notebook's topics in MEMOTYPE seq_num order): one
+  // that agrees with the order of the topics in every note, first seen first
+  // where the notes do not say (where they disagree, a cycle is broken at the
+  // first-seen topic)
+  {
+    const keys = MEMOTYPE.map((m) => m.memo_type.toLowerCase());
+    const before = new Map(keys.map((k) => [k, 0]));
+    for (const [, s] of after) for (const k of s) before.set(k, before.get(k) + 1);
+    const done = new Set();
+    let seq = 0;
+    while (done.size < keys.length) {
+      const k = keys.find((x) => !done.has(x) && before.get(x) === 0) ?? keys.find((x) => !done.has(x));
+      done.add(k);
+      MEMOTYPE[keys.indexOf(k)].seq_num = String(++seq * 10);
+      for (const n of after.get(k) || []) if (!done.has(n)) before.set(n, before.get(n) - 1);
+    }
+  }
   if (manual.length) warnings.push(`${manual.length} manually scheduled task(s) do not move with their logic (switch them to auto scheduled before relying on the dates); each is read as start on or after its typed start: ${manual.slice(0, 12).join("; ")}${manual.length > 12 ? "; ..." : ""}`);
-  if (deadlines) warnings.push(`${deadlines} task(s) carry a deadline; deadlines are not modelled, so their recomputed float can be larger than Project's`);
+  if (deadlines) warnings.push(`${deadlines} task(s) carry a deadline: as in Project, a deadline before a task's late finish sets its late finish, so its total float counts down to the deadline (negative once the task is forecast past it)`);
   if (inactive) warnings.push(`${inactive} inactive task(s) left out, as Project leaves them out of the schedule`);
   if (external) warnings.push(`${external} external (inserted-project) task(s) left out`);
   if (crossProject) warnings.push(`${crossProject} cross-project link(s) left out`);
+  if (splits) warnings.push(`${splits} split task(s): the working time in each split is added to the task's span, so its finish lands where Project's does; P6 has no splits, so an XER written from this file loses them`);
   if (elapsed) warnings.push(`${elapsed} task(s) with an elapsed duration are scheduled on a 24-hour calendar`);
   if (noCommon) warnings.push(`${noCommon} task calendar(s) share no working time with their resources' calendars; those tasks stay on their own calendar (Project warns about the same)`);
   if (onResources) warnings.push(`${onResources} task(s) scheduled on their resources' calendars, as Project does, not the task or project calendar`);
@@ -553,7 +700,7 @@ export function parseMspdi(text) {
   return {
     version: `MSPDI ${val(proj, "SaveVersion") || ""}`.trim(),
     exportDate: date(val(proj, "LastSaved")),
-    tables: { PROJECT, CALENDAR, SCHEDOPTIONS, PROJWBS, TASK, TASKPRED, ...codes, ...udfs },
+    tables: { PROJECT, CALENDAR, SCHEDOPTIONS, PROJWBS, TASK, TASKPRED, ...codes, ...udfs, ...(MEMOTYPE.length ? { MEMOTYPE } : {}), ...(TASKMEMO.length ? { TASKMEMO } : {}), ...(WBSMEMO.length ? { WBSMEMO } : {}) },
     warnings,
     format: "mspdi",
   };
@@ -563,7 +710,7 @@ export function parseMspdi(text) {
 // code C and description Civil when no code in the field carries two
 // different descriptions (msproject.mjs writes that form with codeNames, and
 // a value with no description as the bare code).
-function readTextCodes(proj, taskNodes, taskIds, warnings) {
+function readTextCodes(proj, taskNodes, taskIds, warnings, textUdf) {
   const defs = new Map();
   for (const d of kids(kid(proj, "ExtendedAttributes"), "ExtendedAttribute")) defs.set(val(d, "FieldID"), { name: val(d, "FieldName"), alias: val(d, "Alias") });
   const fields = new Map(); // field id -> Map(task uid -> value)
@@ -578,6 +725,7 @@ function readTextCodes(proj, taskNodes, taskIds, warnings) {
     }
   }
   const ACTVTYPE = [], ACTVCODE = [], TASKACTV = [];
+  const UDFTYPE = [], UDFVALUE = [];
   const skipped = [];
   for (const id of TASK_TEXT_IDS) {
     const vals = fields.get(id);
@@ -585,6 +733,12 @@ function readTextCodes(proj, taskNodes, taskIds, warnings) {
     const def = defs.get(id) || {};
     const label = def.alias || def.name || `Text${TASK_TEXT_IDS.indexOf(id) + 1}`;
     if (def.alias === "Activity ID") continue;
+    if (textUdf?.(label)) {
+      const typeId = `mspdi-text${TASK_TEXT_IDS.indexOf(id) + 1}`;
+      UDFTYPE.push({ udf_type_id: typeId, table_name: "TASK", udf_type_name: `user_text${TASK_TEXT_IDS.indexOf(id) + 1}`, udf_type_label: label, logical_data_type: "FT_TEXT" });
+      for (const [uid, v] of vals) UDFVALUE.push({ udf_type_id: typeId, fk_id: uid, proj_id: "1", udf_date: "", udf_number: "", udf_text: v, udf_code_id: "" });
+      continue;
+    }
     const distinct = new Set(vals.values());
     if (vals.size > 20 && distinct.size === vals.size) { skipped.push(label); continue; }
     // "code - description" when the split is consistent for the whole field
@@ -615,14 +769,92 @@ function readTextCodes(proj, taskNodes, taskIds, warnings) {
     for (const [uid, v] of vals) TASKACTV.push({ task_id: uid, actv_code_type_id: typeId, actv_code_id: codeId.get(v), proj_id: "1" });
   }
   if (skipped.length) warnings.push(`text field(s) with a different value on every task are not read as activity codes: ${skipped.join(", ")}`);
-  return ACTVTYPE.length ? { ACTVTYPE, ACTVCODE, TASKACTV } : {};
+  return { ...(ACTVTYPE.length ? { ACTVTYPE, ACTVCODE, TASKACTV } : {}), ...(UDFTYPE.length ? { UDFTYPE, UDFVALUE } : {}) };
 }
 
-// Task Number, Cost and Date fields -> activity user-defined fields.
-function readUdfFields(proj, taskNodes, taskIds) {
+// Task Outline Code1..10 -> activity code tables, with the hierarchy and
+// descriptions of each field's lookup table (<OutlineCodes>): a value's
+// parent becomes its code's parent, its description the code's name. A task's
+// value is found by Project 2003's <OutlineCode><ValueID>, else Project 2007's
+// <ExtendedAttribute> by ValueGUID, else by its path (the codes joined by the
+// mask's separators). A field with no lookup table, or a path the table does
+// not hold, reads as flat codes named by the path.
+function readOutlineCodes(proj, taskNodes, taskIds, warnings) {
   const defs = new Map();
   for (const d of kids(kid(proj, "ExtendedAttributes"), "ExtendedAttribute")) defs.set(val(d, "FieldID"), { name: val(d, "FieldName"), alias: val(d, "Alias") });
-  const known = new Set(UDF_FIELD_IDS.map(([id]) => id));
+  const tables = new Map(); // field id -> { byVid, byGuid, byPath, items }
+  for (const oc of kids(kid(proj, "OutlineCodes"), "OutlineCode")) {
+    const id = val(oc, "FieldID");
+    if (!TASK_OUTLINE_IDS.includes(id) || tables.has(id)) continue;
+    const seps = kids(kid(oc, "Masks"), "Mask").map((m) => [Number(val(m, "Level")), kid(m, "Separator") ? kid(m, "Separator").text : "."]).sort((a, b) => a[0] - b[0]).map((x) => x[1]);
+    const items = kids(kid(oc, "Values"), "Value").map((v) => ({ vid: val(v, "ValueID"), parent: val(v, "ParentValueID"), guid: val(v, "FieldGUID").toUpperCase(), code: val(v, "Value"), desc: val(v, "Description") }));
+    const byVid = new Map(items.map((it) => [it.vid, it]));
+    const pathAt = (it) => { const chain = []; for (let x = it, n = 0; x && n <= items.length; x = byVid.get(x.parent), n++) { chain.unshift(x); if (x.parent === x.vid) break; } return chain.map((x, k) => (k ? (seps[k - 1] ?? seps[seps.length - 1] ?? ".") : "") + x.code).join(""); };
+    const byGuid = new Map(), byPath = new Map();
+    for (const it of items) { it.path = pathAt(it); if (it.guid) byGuid.set(it.guid, it); if (!byPath.has(it.path)) byPath.set(it.path, it); }
+    tables.set(id, { byVid, byGuid, byPath, items, guid: val(oc, "Guid"), alias: val(oc, "Alias") });
+  }
+  const got = new Map(); // field id -> Map(task uid -> { item } | { path })
+  for (const t of taskNodes) {
+    const uid = val(t, "UID");
+    if (!taskIds.has(uid)) continue;
+    const set = (id, v) => { if (!got.has(id)) got.set(id, new Map()); if (!got.get(id).has(uid)) got.get(id).set(uid, v); };
+    for (const o of kids(t, "OutlineCode")) {
+      const id = val(o, "FieldID"), it = tables.get(id)?.byVid.get(val(o, "ValueID"));
+      if (TASK_OUTLINE_IDS.includes(id) && it) set(id, { item: it });
+    }
+    for (const e of kids(t, "ExtendedAttribute")) {
+      const id = val(e, "FieldID");
+      if (!TASK_OUTLINE_IDS.includes(id)) continue;
+      const tb = tables.get(id), g = val(e, "ValueGUID").toUpperCase(), v = val(e, "Value");
+      const it = tb && ((g && tb.byGuid.get(g)) || tb.byPath.get(v));
+      if (it) set(id, { item: it });
+      else if (v) set(id, { path: v });
+    }
+  }
+  const ACTVTYPE = [], ACTVCODE = [], TASKACTV = [];
+  let loose = 0;
+  for (const id of TASK_OUTLINE_IDS) {
+    const vals = got.get(id), tb = tables.get(id);
+    if (!vals && !tb) continue;
+    const n = TASK_OUTLINE_IDS.indexOf(id) + 1;
+    const def = defs.get(id) || {};
+    const typeId = `mspdi-oc-${n}`;
+    ACTVTYPE.push({ actv_code_type_id: typeId, actv_code_type: def.alias || tb?.alias || def.name || `Outline Code${n}`, actv_code_type_scope: "AS_Project", proj_id: "1", seq_num: String(n) });
+    const cid = (it) => `${typeId}-${it.vid}`;
+    for (const it of tb ? tb.items : []) {
+      const parent = tb.byVid.get(it.parent);
+      ACTVCODE.push({ actv_code_id: cid(it), actv_code_type_id: typeId, parent_actv_code_id: parent && parent !== it ? cid(parent) : "", short_name: it.code, actv_code_name: it.desc || it.code, seq_num: String(ACTVCODE.length + 1) });
+    }
+    const flat = new Map();
+    for (const [uid, v] of vals || []) {
+      let code = v.item ? cid(v.item) : null;
+      if (!code) {
+        loose++;
+        if (!flat.has(v.path)) {
+          flat.set(v.path, `${typeId}-p${flat.size + 1}`);
+          ACTVCODE.push({ actv_code_id: flat.get(v.path), actv_code_type_id: typeId, parent_actv_code_id: "", short_name: v.path, actv_code_name: v.path, seq_num: String(ACTVCODE.length + 1) });
+        }
+        code = flat.get(v.path);
+      }
+      TASKACTV.push({ task_id: uid, actv_code_type_id: typeId, actv_code_id: code, proj_id: "1" });
+    }
+  }
+  if (loose) warnings.push(`${loose} outline code value(s) are not in their field's lookup table and are read as flat codes named by the whole value`);
+  return { ACTVTYPE, ACTVCODE, TASKACTV };
+}
+
+// Task Number, Cost and Date fields -> activity user-defined fields. With
+// table "PROJWBS" (taskIds then the summary tasks' UIDs, which are the WBS
+// ids) the same fields and the Text fields (not the Activity ID one, which
+// holds the WBS code) -> WBS user-defined fields: msproject.mjs writes WBS
+// UDFs onto the summary tasks.
+function readUdfFields(proj, taskNodes, taskIds, table = "TASK", skip = new Set()) {
+  const defs = new Map();
+  for (const d of kids(kid(proj, "ExtendedAttributes"), "ExtendedAttribute")) defs.set(val(d, "FieldID"), { name: val(d, "FieldName"), alias: val(d, "Alias") });
+  const wbs = table === "PROJWBS";
+  const fieldList = wbs ? [...UDF_FIELD_IDS, ...TASK_TEXT_IDS.filter((id) => !/^activity id$/i.test(defs.get(id)?.alias || "")).map((id) => [id, "text", `Text${TASK_TEXT_IDS.indexOf(id) + 1}`])] : UDF_FIELD_IDS;
+  const known = new Set(fieldList.filter(([, kind, name]) => kind === "text" || !skip.has(name.toLowerCase())).map(([id]) => id));
   const fields = new Map(); // field id -> Map(task uid -> value)
   for (const t of taskNodes) {
     const uid = val(t, "UID");
@@ -635,30 +867,79 @@ function readUdfFields(proj, taskNodes, taskIds) {
     }
   }
   const UDFTYPE = [], UDFVALUE = [];
-  for (const [id, kind, name] of UDF_FIELD_IDS) {
+  for (const [id, kind, name] of fieldList) {
     const vals = fields.get(id);
     if (!vals) continue;
     const rows = [];
     for (const [uid, v] of vals) {
-      if (kind === "date") { const d = date(v); if (d) rows.push({ uid, udf_date: d, udf_number: "" }); continue; }
+      if (kind === "text") { rows.push({ uid, udf_date: "", udf_number: "", udf_text: v }); continue; }
+      if (kind === "date" || kind === "finish") { const d = date(v); if (d) rows.push({ uid, udf_date: d, udf_number: "" }); continue; }
       const n = Number(v);
       if (!Number.isFinite(n)) continue;
       rows.push({ uid, udf_date: "", udf_number: String(kind === "cost" ? n / 100 : n) });
     }
     if (!rows.length) continue;
     const def = defs.get(id) || {};
-    const typeId = `mspdi-${name.toLowerCase()}`;
-    const type = kind === "date" ? "FT_START_DATE" : kind === "cost" ? "FT_MONEY" : rows.every((r) => Number.isInteger(Number(r.udf_number))) ? "FT_INT" : "FT_FLOAT_2_DECIMALS";
-    UDFTYPE.push({ udf_type_id: typeId, table_name: "TASK", udf_type_name: `user_${name.toLowerCase()}`, udf_type_label: def.alias || def.name || name, logical_data_type: type });
-    for (const r of rows) UDFVALUE.push({ udf_type_id: typeId, fk_id: r.uid, proj_id: "1", udf_date: r.udf_date, udf_number: r.udf_number, udf_text: "", udf_code_id: "" });
+    const typeId = `mspdi-${wbs ? "wbs-" : ""}${name.toLowerCase()}`;
+    const type = kind === "text" ? "FT_TEXT" : kind === "date" ? "FT_START_DATE" : kind === "finish" ? "FT_END_DATE" : kind === "cost" ? "FT_MONEY" : rows.every((r) => Number.isInteger(Number(r.udf_number))) ? "FT_INT" : "FT_FLOAT_2_DECIMALS";
+    UDFTYPE.push({ udf_type_id: typeId, table_name: table, udf_type_name: `user_${wbs ? "wbs_" : ""}${name.toLowerCase()}`, udf_type_label: def.alias || def.name || name, logical_data_type: type });
+    for (const r of rows) UDFVALUE.push({ udf_type_id: typeId, fk_id: r.uid, proj_id: "1", udf_date: r.udf_date, udf_number: r.udf_number, udf_text: r.udf_text || "", udf_code_id: "" });
   }
   return UDFTYPE.length ? { UDFTYPE, UDFVALUE } : {};
 }
 
-// An XML file (after a BOM and white space) is MSPDI; anything else is read as XER.
+// Start k / Finish k pairs that look like a Project interim plan. Set
+// Baseline > Interim plan copies Start and Finish (or a baseline's, or another
+// pair's) into Start1..10 / Finish1..10 on every task, or on the selected
+// ones, and gives the fields no alias. So a pair is named when neither field
+// has an alias, it is set on at least two tasks, at least 90% of the tasks
+// holding either field hold both, and the start is never after the finish.
+// sameSpan counts the tasks whose pair spans exactly the task's own Start to
+// Finish (true of a fresh copy; less so once the schedule has moved). A
+// planner's own unnamed "Start1 = permit start, Finish1 = permit finish" pair
+// passes the same test: the warning says so, and nothing is dropped unless
+// the caller asks (interim: "skip").
+const START_IDS = UDF_FIELD_IDS.filter(([, , n]) => /^Start\d/.test(n)).map(([id]) => id);
+const FINISH_IDS = UDF_FIELD_IDS.filter(([, , n]) => /^Finish\d/.test(n)).map(([id]) => id);
+export function interimPairs(input) {
+  const proj = typeof input === "string" ? kid(parseXml(input.charCodeAt(0) === 0xfeff ? input.slice(1) : input), "Project") : input;
+  if (!proj) return [];
+  const alias = new Map();
+  for (const d of kids(kid(proj, "ExtendedAttributes"), "ExtendedAttribute")) alias.set(val(d, "FieldID"), val(d, "Alias"));
+  const out = [];
+  const tasks = kids(kid(proj, "Tasks"), "Task").map((t) => {
+    const ea = new Map();
+    for (const e of kids(t, "ExtendedAttribute")) { const v = val(e, "Value"); if (v) ea.set(val(e, "FieldID"), v); }
+    return { start: date(val(t, "Start")), finish: date(val(t, "Finish")), ea };
+  });
+  for (let k = 0; k < 10; k++) {
+    const sid = START_IDS[k], fid = FINISH_IDS[k];
+    if (alias.get(sid) || alias.get(fid)) continue;
+    let either = 0, both = 0, ordered = true, sameSpan = 0;
+    for (const t of tasks) {
+      const a = date(t.ea.get(sid)), b = date(t.ea.get(fid));
+      if (!a && !b) continue;
+      either++;
+      if (!a || !b) continue;
+      both++;
+      if (a > b) ordered = false;
+      if (t.start && t.finish && a === t.start && b === t.finish) sameSpan++;
+      else if (t.start && t.finish) {
+        const span = (x, y) => Date.parse(`${y.replace(" ", "T")}Z`) - Date.parse(`${x.replace(" ", "T")}Z`);
+        if (span(a, b) === span(t.start, t.finish)) sameSpan++;
+      }
+    }
+    if (both >= 2 && both >= 0.9 * either && ordered) out.push({ k: k + 1, start: `Start${k + 1}`, finish: `Finish${k + 1}`, tasks: both, sameSpan });
+  }
+  return out;
+}
+
+// An XML file (after a BOM and white space) is P6 XML when its root is
+// <APIBusinessObjects> (pmxml.mjs), else MSPDI; anything else is read as XER.
 export function isXml(text) {
   return /^\uFEFF?\s*</.test(text);
 }
-export function parseSchedule(text) {
-  return isXml(text) ? parseMspdi(text) : parseXer(text);
+export function parseSchedule(text, opts = {}) {
+  if (!isXml(text)) return parseXer(text);
+  return isPmxml(text) ? parsePmxml(text) : parseMspdi(text, opts);
 }

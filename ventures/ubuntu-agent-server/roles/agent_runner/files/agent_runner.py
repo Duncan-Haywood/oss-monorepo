@@ -136,12 +136,15 @@ DOCKER_IMAGE = os.environ.get("AGENT_RUNNER_DOCKER_IMAGE", "agent-runner:latest"
 # which may not survive being mounted into a container at all. If
 # antigravity runs fail only in Docker mode, this is the first thing to
 # suspect.
+# The image runs as an unprivileged `agent` user whose home is
+# CONTAINER_HOME (docker/agent-runner/Dockerfile), not as root.
+CONTAINER_HOME = "/home/agent"
 CREDENTIAL_MOUNTS = {
-    "claude": [("~/.claude", "/root/.claude")],
-    "codex": [("~/.codex", "/root/.codex")],
-    "antigravity": [("~/.config/antigravity", "/root/.config/antigravity")],
-    "opencode": [("~/.local/share/opencode", "/root/.local/share/opencode"),
-                 ("~/.config/opencode", "/root/.config/opencode")],
+    "claude": [("~/.claude", f"{CONTAINER_HOME}/.claude")],
+    "codex": [("~/.codex", f"{CONTAINER_HOME}/.codex")],
+    "antigravity": [("~/.config/antigravity", f"{CONTAINER_HOME}/.config/antigravity")],
+    "opencode": [("~/.local/share/opencode", f"{CONTAINER_HOME}/.local/share/opencode"),
+                 ("~/.config/opencode", f"{CONTAINER_HOME}/.config/opencode")],
 }
 
 
@@ -473,8 +476,14 @@ def model_env_for(tool: str, tier: str) -> dict:
 # --- docker sandboxing -----------------------------------------------------
 
 def _docker_command(tool: str, workspace: Path, run_env: dict) -> list[str]:
+    # Run as the host user (the image's `agent` is built with the same
+    # ids), never root: files the tool writes into the bind-mounted
+    # workspace stay owned by agent_user, and a compromised tool holds no
+    # root inside the container.
     cmd = [
         "docker", "run", "--rm",
+        "--user", f"{os.getuid()}:{os.getgid()}",
+        "-e", f"HOME={CONTAINER_HOME}",
         "-v", f"{workspace}:/workspace",
         "-w", "/workspace",
     ]
@@ -688,18 +697,6 @@ def _process_issue_inner(
     result = subprocess.run(
         cmd, cwd=workspace, capture_output=True, text=True, timeout=60 * 30, env=run_env,
     )
-    if USE_DOCKER:
-        # The container runs as root, so anything it wrote into the
-        # bind-mounted workspace is root-owned on the host — which would
-        # break every git/shutil operation below, all run as agent_user.
-        # Standard fix: a throwaway container just to chown it back.
-        subprocess.run(
-            [
-                "docker", "run", "--rm", "-v", f"{workspace}:/workspace",
-                DOCKER_IMAGE, "chown", "-R", f"{os.getuid()}:{os.getgid()}", "/workspace",
-            ],
-            capture_output=True, text=True,
-        )
     run_log.write(f"--- {tool} stdout ---\n{result.stdout}")
     run_log.write(f"--- {tool} stderr ---\n{result.stderr}")
     prompt_file.unlink(missing_ok=True)

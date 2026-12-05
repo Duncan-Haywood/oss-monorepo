@@ -16,6 +16,9 @@ Track 21 (`infra`), grid first. Grid dispatch is routinely planned and priced wi
 - **Round budget and convergence (2026-11-13):** with 20 rounds instead of 10 the repair alone is fully AC-feasible on **31 of 34** cases (10 rounds: 21) at a mean +0.41 % over the AC optimum for the late finishers; misses are mostly curvature (the step's second-order error exceeds the margin), and one case (case73 API) stalls at a point of local infeasibility, refuting the programme's convergence bound as written ([section below](#why-does-the-repair-finish-or-stall-added-2026-11-13-experimentsrun_convergepy-srcinfra_dcopfconvergepy-results_convergetxt)).
 - **An empty target (2026-11-17):** a margin-backoff rule fixed before it ran (halve every interior margin when the margin-shifted AC OPF has no solution on PIPS or IPOPT) finishes case73 API for the first time (round 8, +0.96 % over the AC optimum) and brings development finishers to **32 of 34** with none lost; on 19 held-out cases it fires once and changes no verdict ([section below](#a-fallback-for-an-empty-margin-shifted-target-added-2026-11-17-experimentsrun_backoffpy-results_backofftxt)).
 - **A merit that matches the QP (2026-11-18):** accepting a step on the summed thermal excess instead of the worst one, fixed before it ran, changes 5 decisions in 34 development cases (31 of 34 finish either way, case118 API still stalls) and loses 2 of 10 held-out finishers while landing cheaper clean points (&minus;0.13 points on average) where both finish; not adopted. case118 API's stall is the hard QP's infeasibility, not the acceptance test ([section below](#accept-on-the-summed-thermal-excess-added-2026-11-18-experimentsrun_summeritpy-results_summerittxt)).
+- **A cost phase after the first clean point (2026-11-23):** up to 10 hard QPs on the case's own costs, accepting only AC-clean, cheaper steps, fixed before it ran, lower the mean gap to PGLib's AC optimum from **+0.39 to +0.23 points** on 31 development finishers and from +0.58 to +0.51 on 10 held-out ones, in a median 1.6 s, never making a point worse; 27 of 83 finishers take no step ([section below](#a-cost-phase-after-the-first-clean-point-rule-cp-added-2026-11-23-experimentsrun_costphasepy-results_costphasetxt)).
+- **The slack cap only on an empty QP (2026-11-23, rule CF, adopted):** the cost phase with the frozen margins, re-solving with each margin capped at its own slack only on a round whose margined QP is empty, is never dearer than rule CP on any of 83 finishers and cheaper on 28; frozen-start mean gap development **+0.229 to +0.209** points, held-out **+0.508 to +0.494**, below the always-capped rule CS on both ([section below](#the-cost-phase-with-the-slack-cap-only-on-an-empty-qp-rule-cf-added-2026-11-23-experimentsrun_fallbackpy-results_fallbacktxt)).
+- **The method of record on unused cases (2026-11-24):** on the 18 of 33 confirmation cases (2,001 to 2,999 buses) that the frozen repair and reactive stage finish, rule CF lowers the cost of all 18, never dearer than rule CP (cheaper on 10, P = 0.002): mean gap **+0.767 to +0.662** points, median +0.115 to +0.089 ([section below](#the-method-of-record-on-the-confirmation-split-added-2026-11-24-experimentsrun_confirm_cfpy-results_confirm_cftxt)).
 - **Load-perturbed copies (2026-11-13):** on 244 copies of the 34 cases (every bus's load x 0.9 to 1.1), the repair from the DC dispatch at 1.0 pu is fully AC-feasible on **0.66** (95 % cluster interval 0.52 to 0.79) and **0.91** with a reactive stage after it (0.83 to 0.97), matching the single-load-point counts; 101 of 360 copies, mostly congested ones, have no AC optimum and are excluded ([section below](#load-perturbed-copies-how-stable-are-the-repairs-counts-added-2026-11-13-experimentsrun_perturbpy-results_perturbtxt-results_perturb_noreftxt)).
 - **Reading:** the DC model's price error is a loss term of 1 to 3 % here, and the danger of its dispatch is not cost but reactive and voltage limits it never modelled, on the smaller cases. Neither is a large number, and none says DC is wrong for planning.
 
@@ -306,7 +309,8 @@ Milestone 2 of [`grid-linopf`](../grid-linopf/PROPOSAL.md). `vlin.jacobian_sens`
 - **DC dispatch under AC.** The DC generator set-points are fixed in an AC power flow with the external grid as slack; we count buses outside their voltage limits, branches above their loading limit, and the cost of the resulting dispatch (slack included) with the same cost function (`gen_cost`, checked to match pandapower's `res_cost` to 1e-6).
 - **Tightened limits.** A second sweep scales every line's `max_i_ka` and transformer `sn_mva` by 0.7 and 0.5 to force congestion. Many of those runs have no solution (below).
 
-## Checks (`tests/`, 74)
+## Checks (`tests/`, 95)
+- `tests/test_kmargin.py` (4): rule K's per-end margin moves only the thermal row it names, by its share of the rating; `kmargin=None` is the frozen repair and `check(ends=True)`'s per-end loadings peak at its `max_load`; on case30 API the rule arms only on rounds whose trial overloads a branch.
 - `tests/test_summerit.py` (4): rule S's merit equals the frozen one with a single overload, counts every overload otherwise, can accept a step the frozen merit rejects, and `check` reports a summed excess at least the worst one.
 - `tests/test_converge.py` (4): the traced repair reproduces `vlin.slp`'s history on case14 API, halving a step quarters the linearisation remainder (second order), broken rows are flagged on the side they break, and misses are classed elastic, curvature or other.
 - `tests/test_lpac.py` (4, 8 cases): LPAC's branch coefficients with the exact trigonometric terms reproduce PYPOWER's flows at the AC optimum on case14 TYP, case30 API and case118 SAD and with a 5-degree phase shifter added; LPAC-C solves case14 TYP and API and case30 SAD inside its voltage bands with positive losses and a cost within 5 % of the AC optimum; SCS and Clarabel agree on its objective to 1e-5.
@@ -421,8 +425,98 @@ The elastic QP minimises the sum of overloads, while the repair's acceptance tes
 - **What it trades.** Allowing the worst branch to rise while the total falls lets the repair move along the thermal boundary: cheaper points, reached more slowly, and twice not within 20 rounds. The frozen worst-excess merit stays. The cost gain suggests a cost phase after the first clean point is worth testing.
 - **Limits.** Held-out effects rest on 2 lost and 3 slower cases (sign tests P = 0.50 and 0.25), too few to separate from chance; the direction is what the paper can report.
 
+## A learned thermal margin per row (rule K, added 2026-11-22, `experiments/run_kmargin.py`, `results_kmargin.txt`)
+The repair aims every thermal row 0.1 % inside its rating, but the case1888 API diagnosis showed rows the QP held at exactly that margin landing up to 8 points over in the AC check: the second-order remainder of the power flow. **Rule K**, fixed and logged before it ran: after each AC check, a branch end the linear model held inside its margin but which loads over its rating is armed with its remainder r; from then on its row is pulled in by min(0.05, r &middot; 4<sup>&minus;halvings since</sup>). Nothing else changes, and a case the rule never arms runs exactly as frozen (13 of 13 did).
+
+| | finishers, frozen &rarr; K | where both finish | stalls |
+|---|---|---|---|
+| development, 34 cases, 30 rounds | 31 &rarr; 31 (gains **case118 API** at round 29, +0.78 %; loses case240 SAD) | rounds: 8 faster, 7 slower; cost +0.22 points on average (median 0.00) | case73 API, case300 TYP unchanged |
+| held-out, 19 cases that reach the repair, 20 rounds | 10 &rarr; 10 | **8 of 10 sooner** (median &minus;3.5 rounds, sign test P = 0.039), cost **+0.47 points** on average | none of case1354_pegase TYP, API, SAD, case588 SAD, case500 SAD finishes; case1354's worst overload falls by 3 to 7 points |
+
+- **Not adopted.** The pre-registered rule needed no development loss and a held-out net gain; neither happened. A 0.02 cap (sensitivity arm) is worse: 30 of 34 and 9 of 19.
+- **Why it loses case240 SAD.** Six rows arm on round 1, which has no P box, so their margins start at the cap; the margin shrinks only when the box halves, so through accepted steps it stays, and every hard QP from round 1 to 30 is empty. A remainder measured on the unboxed step is the wrong size for the boxed steps after it.
+- **What it shows.** The finishes it brings sooner are dearer, because the margin holds flows further inside their ratings than the AC optimum does. That is the case for a cost phase after the first clean point, and for scaling the learned margin by the actual step rather than by halvings.
+
+## Rule K without round 1 (rules K1 and Kr, added 2026-11-22, `experiments/run_kfirst.py`, `results_kfirst.txt`)
+Rule K's one development loss came from rows armed on the unboxed round 1. Two variants, fixed and logged before they ran: **K1** never arms on round 1; **Kr** arms on round 1 with the remainder divided by the square of the step's size in first-box units. Everything else is rule K (cap 0.05); 15 of 15 cases where rule K never armed on round 1 reproduce its run exactly.
+
+| | finishers: frozen / K / **K1** / Kr | where K1 and frozen both finish |
+|---|---|---|
+| development, 34 cases, 30 rounds | 31 / 31 / **32** / 31 | K1 gains case118 API (round 28, +0.65 %), regains case240 SAD (round 20, +0.38 %, as frozen), loses none; cost +0.03 points on average |
+| held-out, 19 cases, 20 rounds | 10 / 10 / **10** / 10 | 8 of 10 sooner, 1 later (median &minus;3 rounds, sign test P = 0.039), cost **+0.65 points** on average |
+
+- **The mechanism is confirmed.** Dropping round-1 arming alone turns rule K's development record into a strict improvement on the frozen repair. Rescaling (Kr) also fixes case240 SAD but loses case118 API.
+- **Not adopted.** The pre-registered test also needs a held-out net gain; none of the five overload stalls finishes (case1354_pegase ends 1 to 2 overloads short, at 108 to 117 %), so the frozen repair stays.
+- **What it shows.** Held out, a learned per-row margin buys speed, not finishes, and pays for it in cost. That makes a cost phase after the first clean point the next test, scored from both the frozen and the K1 runs.
+
+## A cost phase after the first clean point (rule CP, added 2026-11-23, `experiments/run_costphase.py`, `results_costphase.txt`)
+The repair stops at its first AC-clean point. Rule CP (`vlin.cost_phase`), fixed and logged before it ran, continues from it: up to 10 hard QPs on the case's own costs inside a box of 5 % of each unit's range and 0.0075 pu, accepting a step only if the full AC check is clean and the cost falls; anything else halves the box. All 83 finishers were rerun to their clean point first and all 83 reproduce their stored runs.
+
+| % over PGLib's AC optimum, mean (median) | before | after the cost phase | cases with a step |
+|---|---|---|---|
+| development, frozen start, 31 | +0.391 (+0.158) | **+0.229** (+0.130) | 23 |
+| development, K1 start, 32 | +0.424 (+0.174) | +0.239 (+0.145) | 23 |
+| held-out, frozen start, 10 | +0.577 (+0.435) | **+0.508** (+0.435) | 5 |
+| held-out, K1 start, 10 | +1.228 (+0.517) | +1.057 (+0.517) | 5 |
+
+- **Adopted:** it lowers the mean gap for both starts on both splits, never makes a point dearer or dirtier, and takes a median 1.6 s against 5.8 s for the repair to its first clean point.
+- **It does not rescue K1's held-out speed:** K1+CP stays +0.55 points dearer than frozen+CP (dearer on 9 of 10, sign test P = 0.021); the frozen repair stays the start rule.
+- **Where it stops:** 27 of 83 finishers take no step. Of all 803 cost rounds, 185 had an empty hard QP: the clean point sits between 1 &minus; margin and 1 on some rating, so the margined QP has no point near it. Next: cap each row's margin at its own slack at the clean point.
+
+## The cost phase with slack-capped margins (rule CS, added 2026-11-23, `experiments/run_slackcap.py`, `results_slackcap.txt`)
+Rule CS is rule CP with one change, fixed and logged before it ran: every bound's margin is capped at that row's own slack at the current point (`margin["cap"]` in `vlin.rows` and `vlin.solve`), so the point is always inside the QP. Same 83 finishers, all reproduced.
+
+| frozen start, mean % over PGLib's AC optimum | clean point | rule CP | rule CS | cases with a step, CP / CS |
+|---|---|---|---|---|
+| development, 31 | +0.391 | +0.229 | **+0.218** | 23 / 29 |
+| held-out, 10 | +0.577 | **+0.508** | +0.516 | 5 / 8 |
+
+- **It fixes what it targeted:** empty QPs fall from 185 to 10 of 803 rounds, and 76 of 83 finishers take a step (CP 56).
+- **The margin was doing work:** trials that leave the clean set rise from 88 to 275 rounds. With no margin left on a rating, the linearisation's error carries the trial over it.
+- **Not adopted:** CS is cheaper on development (20 of 31 cases, P = 0.099) but not on held-out (3 cheaper, 5 dearer). Rule CP stays in the method of record. The two rules win on different cases; the next test keeps the frozen margins and uses the cap only on a round whose margined QP is empty.
+
+## The cost phase with the slack cap only on an empty QP (rule CF, added 2026-11-23, `experiments/run_fallback.py`, `results_fallback.txt`)
+Rule CF is rule CP with one change, fixed and logged before it ran: on a round whose hard QP under the frozen margins is empty, the same QP is solved once more at the same box with each margin capped at its row's own slack (rule CS's QP), and that trial is scored like any other (`vlin.cost_phase(fallback=...)`). Every other round is rule CP's. Same 83 finishers, all reproduced.
+
+| frozen start, mean % over PGLib's AC optimum | clean point | rule CP | rule CS | rule CF | cases with a step, CP / CS / CF |
+|---|---|---|---|---|---|
+| development, 31 | +0.391 | +0.229 | +0.218 | **+0.209** | 23 / 29 / 29 |
+| held-out, 10 | +0.577 | +0.508 | +0.516 | **+0.494** | 5 / 8 / 8 |
+
+- **Never dearer than CP:** on all 83 finishers (both starts, both splits) CF ends at or below CP's cost, and below it on 28 (frozen start: development 10 of 31, sign test P = 0.002; held-out 3 of 10). On the 51 finishers where CP met no empty QP the two are identical, as built.
+- **The fallback is where the gains are:** it fired on 183 rounds and 111 were accepted. Trials that leave the clean set: CP 88, CS 275, CF 131 of 803 rounds.
+- **Held-out, it beats both:** cheaper than CS on 5 of 10 and dearer on none; it moves the cases CP could not (case588 API +0.868 to +0.791 %, case1888 API +0.617 to +0.571 %) and keeps every gain CP made (case588 TYP +1.917 %, CS +2.072 %).
+- **Adopted:** CF replaces CP in the method of record (frozen repair, reactive stage, cost phase). K1+CF is still dearer than F+CF held-out (9 of 10, P = 0.021), so the frozen repair stays the start rule. All eight pre-registered predictions held.
+
+## The method of record on the confirmation split (added 2026-11-24, `experiments/run_confirm_cf.py`, `results_confirm_cf.txt`)
+The method of record (frozen repair, IPOPT reactive stage, rule CF) scored on the 33-case confirmation split, fixed and logged before it ran. 18 cases have a clean point: 10 from the repair (arm J), 8 from the reactive stage (arm R). Each was rerun to its stored clean point (18 of 18 reproduce), then rules CP and CF ran from it.
+
+| mean % over PGLib's AC optimum | clean point | rule CP | rule CF | CF cheaper / dearer than CP | cases with a CF step |
+|---|---|---|---|---|---|
+| arm J, 10 | +1.322 | +1.182 | **+1.139** | 3 / 0 | 10 |
+| arm R, 8 | +0.073 | +0.072 | **+0.065** | 7 / 0 (P = 0.016) | 8 |
+| all 18 | +0.767 | +0.689 | **+0.662** | 10 / 0 (P = 0.002) | 18 |
+
+- **Every finisher gets cheaper and none gets worse:** median gap +0.115 to +0.089 %; largest move case2383wp_k API +0.285 to +0.002 %, where CP takes no step.
+- **Reactive-stage points need the fallback:** the IPOPT point sits on its voltage and Q limits, so on 7 of 8 every margined QP is empty and CP cannot move; CF steps on all 8. Over 180 rounds CP meets 75 empty QPs, CF none.
+- **One prediction refuted:** arm J's mean after CF is +1.139, above the +1.000 bar set in advance; case2848_rte TYP (+6.776 to +6.208 %) holds it up. Six of seven predictions held.
+
+## Why the case2869_pegase overload stalls stall (added 2026-11-25, `experiments/diag_overload_stall.py`, `diag_overload_stall.txt`)
+The three case2869_pegase confirmation cases end the frozen repair 2 to 4 overloads short (101 to 110 % loading). A wrapper around `vlin.solve` that changes nothing asks HiGHS, on every round whose hard QP fails, whether the same linearised set is empty as run (H), without the trust box (NB), without the safety margins (NM) and without both (NBM), and the smallest box scale with a point. All three reruns reproduce their stored runs.
+
+| failed hard QPs, 3 cases | empty | not empty | not settled (LP time limit) |
+|---|---|---|---|
+| H, as run | 38 | 0 | 0 |
+| NB, no trust box | **0** | 33 | 5 |
+| NM, no margins | 37 | 1 | 0 |
+| NBM, neither | 0 | 34 | 4 |
+
+- **The box, not the linear model or the margins.** At every settled stall point the linearised AC model has a dispatch inside every physical limit with no thermal excess; the repair cannot reach it because its step box is too small. This is the same mechanism the 2026-11-19 IIS step found on the two development stalls.
+- **The needed box grows as the box shrinks:** 1.04 to 102 times the round's own box (median 3.45 over 29 settled), above 2 on 18. On API it roughly doubles every one or two rounds from round 10, as rejected elastic steps halve the box around a base point that barely moves. That is why widening by at most twice the current box (rule C) found nothing on most of these rounds.
+- Two changes to the diagnostic after its plan, neither to what is scored: the thermal phase-1 is skipped where it is 0 by construction, and each LP has a time limit (unsettled answers are counted as such). Next: a step rule that decouples the step length from the box.
+
 ## Next steps
-1. Published binding ratings done on 23 PGLib-OPF cases, and an AC-informed linearisation on them (sections above): successive linearisation clears 7 of 11 API cases where `corrected_dc` clears 1. SAD held-out test done (C-ang clean on 7 of 11, same rules). Voltage schedule not from the AC optimum done (clean on 2 of 11 API and SAD at 1.0 pu; section above). Voltage setpoints as decision variables done (with interior margins, 28 of 34 fully clean with the reactive stage; tuned on these cases). Analytic sensitivities done (19 and 29 of 34; the QP is the bottleneck). Next: a sparse or screened QP and a post-feasibility cost phase; Next, as milestones of the programme [`grid-linopf`](../grid-linopf/PROPOSAL.md): the frozen J-m on held-out (larger) PGLib cases; LPAC and optimised-linearisation baselines; an exact loss/congestion decomposition of the API LMPs from the AC duals.
+1. Published binding ratings done on 23 PGLib-OPF cases, and an AC-informed linearisation on them (sections above): successive linearisation clears 7 of 11 API cases where `corrected_dc` clears 1. SAD held-out test done (C-ang clean on 7 of 11, same rules). Voltage schedule not from the AC optimum done (clean on 2 of 11 API and SAD at 1.0 pu; section above). Voltage setpoints as decision variables done (with interior margins, 28 of 34 fully clean with the reactive stage; tuned on these cases). Analytic sensitivities done (19 and 29 of 34; the QP is the bottleneck). Next: a sparse or screened QP (done) and a post-feasibility cost phase (done 2026-11-23, rule CP, above); Next, as milestones of the programme [`grid-linopf`](../grid-linopf/PROPOSAL.md): the frozen J-m on held-out (larger) PGLib cases; LPAC and optimised-linearisation baselines; an exact loss/congestion decomposition of the API LMPs from the AC duals.
 2. Previous-interval factors keep ~90 % of the oracle gain for 0.1 load steps, and essentially all of it on two real hourly weeks (above). Ramp and single-line outage stress tests done (above): stale factors beat plain DC on all 80 trips. Next: outages on a case whose ratings bind (PGLib API), a refresh rule driven by the factor change, a DC-based estimate of the point, or a distributed slack.
 3. Done by another route (see "Voltage violations" above). Next: a voltage/Q stage that is not a full AC OPF, and full-load feasibility with a solver that converges.
 
@@ -462,6 +556,9 @@ OMP_NUM_THREADS=1 python experiments/run_vlin.py --margin --analytic --screen --
 OMP_NUM_THREADS=1 python experiments/run_converge.py  # milestone 7, traced repair with a 30-round budget, about 3 min on 4 processes; results_converge.txt/.json
 python experiments/check_theory.py  # milestone 7 theory half: Theorems 1-3 and Proposition 2 on those traces, under a second; results_theory.txt/.json
 OMP_NUM_THREADS=1 python experiments/run_backoff.py dev held  # rule B: the margin-backoff check on 34 development cases (~4 min) and the 19 held-out cases that reach the repair (~1.5 h on 4 processes, needs cyipopt); results_backoff.txt/.json
+OMP_NUM_THREADS=1 python experiments/run_confirm_reactive.py run 4  # confirmation split: rerun the 22 unfinished frozen runs and apply the IPOPT reactive stage (J+R) at each best point, 45-min wall limit each; ~2.5 h on 4 processes, resumable, needs cyipopt; results_confirm_reactive.txt/.json
+OMP_NUM_THREADS=1 python experiments/diag_overload_stall.py run  # case2869_pegase TYP, API, SAD stalls: H/NB/NM/NBM emptiness and box scale on every failed hard QP (HiGHS); ~1.3 to 2.7 h per case, one process each, resumable; diag_overload_stall.txt/.json
+OMP_NUM_THREADS=1 python experiments/diag_dc_highs.py [--start]  # HiGHS feasibility LP and elastic LP on case2853_sdet; --start: DC OPF QP on HiGHS as the start, then the frozen repair and J+R (~70 min); results_dc_highs.txt, results_dc_highs_start.json
 OMP_NUM_THREADS=1 python experiments/run_summerit.py dev held  # rule S: the summed-excess merit on 34 development cases (~5 min on 4 processes) and the 19 held-out cases (~10 min); results_summerit.txt/.json
 OMP_NUM_THREADS=1 python experiments/run_elastic.py --T --P --diag  # elastic penalty on the two stalls (~5 min) and acceptance on it on 36 cases (~6 min, 4 processes); results_elastic.txt/.json
 OMP_NUM_THREADS=1 python experiments/run_perturb.py --noref  # the arms on copies with no AC optimum, about 5 min; results_perturb_noref.txt/.json

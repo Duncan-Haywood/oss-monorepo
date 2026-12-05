@@ -3,7 +3,8 @@
 // watch.mjs adds the state file, the CSV URL, the webhook and the exit code around it.
 
 import { analyze, parseSeries, peaks } from './engine.mjs';
-import { driftLevel } from './drift-level.mjs';
+import { driftLevel, driftNoiseML, driftSegmentCost } from './drift-level.mjs';
+import { median } from './stats-core.mjs';
 
 // Defaults chosen on synthetic streams only (eval/watch-replay.mjs, eval/watch-replay.out.txt), then
 // scored once on the TCPD series without changing them (same file, "TCPD replay").
@@ -48,7 +49,11 @@ export const COUNT_DEFAULTS = { detector: 'bocpd-window', overdispersion: 'nb', 
  * hear (a median of 8 days on a 20% fall) because PELT waits until the new level is clear. Plain `pelt` (Eager) takes
  * the extra swings for changes, 39-148 false alerts per 1,000 days on the same sites.
  */
-export const COUNT_MIDDLE = { detector: 'pelt', overdispersion: 'nb' };
+export const COUNT_MIDDLE = { detector: 'pelt', overdispersion: 'nb', trend: 'gated' };
+// Since 2026-11-21 (eval/middle-trend-joint.prereg.md, README "The joint growth fit, gated", every H bar passed) Middle
+// also refits one growth rate under the steps and keeps it when it beats a flat level by log n: on sites growing 30%
+// over 240 days it alerted on 6 of 40 against plain PELT + NB's 27 (1.46 alerts per 1,000 days against 7.71), with the
+// same steps found on flat series and 0.2-0.7 more days unaware per fall. About 2.5x plain PELT + NB's time a check.
 export function withCountDefaults(opts = {}) {
   if ((opts.model ?? 'mean') !== 'poisson' || opts.detector != null || opts.overdispersion != null || opts.threshold != null) return opts;
   return { ...opts, ...COUNT_DEFAULTS };
@@ -74,9 +79,103 @@ export function detectChanges(values, labels, opts0 = {}) {
   if ((d.startsWith('bocpd-ar1') || d === 'drift') && (opts.model ?? 'mean') !== 'mean') throw new Error(`--detector ${d} is for the level model (--model mean) only.`);
   const floors = (cs) => aboveMoveFloor(aboveSpreadFloor(aboveFloor(cs, minShift), values, minSpreadRatio), values, minMoveRatio);
   if (d === 'drift') return floors(detectDrift(values, labels, opts));
-  const all = detectBoth(values, labels, { ...opts, detector: d });
+  const { wander, wanderMargin, wanderJump, wanderTest, wanderBefore, wanderSplit, ...rest } = opts;
+  if (wander != null && wander !== 'gated') throw new Error('wander takes gated.');
+  if (wander && (opts.model ?? 'mean') !== 'poisson') throw new Error('--wander gated is for counts: add --model poisson.');
+  const all = detectBoth(values, labels, { ...rest, detector: d });
   if (!all[d]) throw new Error(`Unknown detector ${d}.`);
-  return floors(all[d]);
+  const found = floors(all[d]);
+  if (!wander || !found.length) return found;
+  return wanderFilter(found, values, { window: opts.window ?? WATCH_DEFAULTS.window, tolerance: opts.tolerance ?? WATCH_DEFAULTS.tolerance, margin: wanderMargin, jump: wanderJump, test: wanderTest, before: wanderBefore === undefined ? WANDER_BEFORE : wanderBefore || null, split: wanderSplit });
+}
+
+/**
+ * The wander gate for counts (`wander: 'gated'`, README "A wandering level under Middle"). On the window's
+ * log counts, less a day-of-week effect, the drift model (drift-level.mjs: a random-walk level with jumps) is fitted
+ * twice with the same noise scale, on the series less its robust slope: with its wander profiled, and with no wander
+ * (a flat level with jumps). When the
+ * wander beats the flat fit by more than log n, the level is wandering, and a count change is kept only when the
+ * drift model also places a jump within `tolerance` points of it; otherwise every change is kept as it was.
+ */
+/**
+ * Since 2026-11-21 (README "A calmer wander gate", eval/middle-wander-calm.prereg.md) `wander: 'gated'` decides whether
+ * the level wanders on the window before the newest count change when at least this many points precede it, so a real
+ * fall on a calm site cannot open the gate. `wanderBefore: false` gives the first gate (README "A wandering level under
+ * Middle").
+ */
+export const WANDER_BEFORE = 60;
+
+// Engine-only knobs for the gate (README "A calmer wander gate"): `margin` multiplies the log n the wander must win by
+// (1 as shipped 2026-11-21); `jump` multiplies the log n penalty of the drift fit's jumps (2); with `test` set, a count
+// change the drift fit has no jump near is still kept when forcing a drift jump at it lowers the drift cost by more
+// than test x log n (the change's place is given by the count detector, so it pays less than a searched jump). With
+// `before` (wanderFilter), whether the level wanders is decided on the window before the newest count change (when at
+// least `before` points precede it), so the change itself, a real fall, cannot be what opens the gate. With `split`,
+// it is decided on the whole window with a given jump at the newest count change (the two sides fitted apart).
+export function wanderGate(values, { margin: mk = 1, jump: jk = 2, cut = null } = {}) {
+  const n = values.length;
+  if (n < 20) return { open: false, margin: null, jumps: [] };
+  const y = Array.from(values, (v) => Math.log(Math.max(0, Number(v)) + 0.5));
+  const r = [[], [], [], [], [], [], []];
+  for (let i = 3; i < n - 3; i++) { let t = 0; for (let j = -3; j <= 3; j++) t += y[i + j]; r[i % 7].push(y[i] - t / 7); }
+  const med = r.map((a) => { const s = [...a].sort((p, q) => p - q); return s.length ? s[s.length >> 1] : 0; });
+  const m0 = med.reduce((t, v) => t + v, 0) / 7;
+  const z0 = y.map((v, i) => v - (med[i % 7] - m0));
+  // Steady growth is the growth term's job (trend 'gated'), not wander: both fits see the series less its robust slope,
+  // the median of lag-n/4 differences over the lag, from pairs that do not straddle a jump of a first flat fit (a
+  // one-step median is as noisy as the counts themselves, and a pair across a fall reads the fall as growth).
+  const beta = jk * Math.log(n);
+  const first = driftNoiseML(z0, { penalty: beta, grid: [0] });
+  const seg = new Int32Array(n);
+  for (const c of first.changepoints) for (let t = c; t < n; t++) seg[t]++;
+  const L = Math.floor(n / 4), d = [];
+  for (let t = 0; t + L < n; t++) if (seg[t] === seg[t + L]) d.push((z0[t + L] - z0[t]) / L);
+  const g = d.length ? median(d) : 0;
+  const z = z0.map((v, t) => v - g * t);
+  const best = driftNoiseML(z, { penalty: beta });
+  if (!(best.q > 0) || !(best.sigma > 0)) return { open: false, margin: null, jumps: best.changepoints ?? [] };
+  let flatObj = driftNoiseML(z, { penalty: beta, grid: [0], sigma: best.sigma }).objective, bestObj = best.objective;
+  if (cut != null && cut >= 20 && cut < n) {
+    // A given jump at `cut` (the newest count change): both fits see the two sides apart, with the window's noise scale.
+    flatObj = 0; bestObj = 0;
+    for (const piece of [z.slice(0, cut), z.slice(cut)]) {
+      const f = driftNoiseML(piece, { penalty: beta, grid: [0], sigma: best.sigma }).objective;
+      flatObj += f;
+      bestObj += piece.length >= 20 ? Math.min(f, driftNoiseML(piece, { penalty: beta, sigma: best.sigma }).objective) : f;
+    }
+  }
+  const margin = flatObj - bestObj - mk * Math.log(n);
+  return { open: margin > 0, margin, q: best.q, sigma: best.sigma, omega: best.omega, jumps: best.changepoints, z };
+}
+
+/** The drift cost of z cut at `cuts` (sorted window indices), as driftLevelChanges sums it (no penalty). */
+function driftPartitionCost(z, cuts, sigma, omega) {
+  const b = [0, ...cuts, z.length];
+  let c = 0;
+  for (let i = 0; i + 1 < b.length; i++) if (b[i + 1] > b[i]) c += driftSegmentCost(z.slice(b[i], b[i + 1]), { sigma, omega });
+  return c;
+}
+
+function wanderFilter(found, values, { window, tolerance, margin, jump, test, before, split }) {
+  const off = Math.max(0, values.length - window);
+  if (before != null) {
+    const last = Math.max(...found.map((c) => c.index));
+    if (last - off >= before && !wanderGate(values.slice(off, last), { margin, jump }).open) return found;
+  }
+  const g = wanderGate(values.slice(off), { margin, jump });
+  if (!g.open) return found;
+  if (split && !wanderGate(values.slice(off), { margin, jump, cut: Math.max(...found.map((c) => c.index)) - off }).open) return found;
+  const jumps = g.jumps.map((j) => j + off);
+  const near = (c) => jumps.some((j) => Math.abs(j - c.index) <= tolerance);
+  if (test == null) return found.filter(near);
+  const n = g.z.length, base = driftPartitionCost(g.z, g.jumps, g.sigma, g.omega);
+  return found.filter((c) => {
+    if (near(c)) return true;
+    const at = c.index - off;
+    if (at < 2 || at > n - 2) return false;
+    const cuts = [...g.jumps, at].sort((p, q) => p - q);
+    return base - driftPartitionCost(g.z, cuts, g.sigma, g.omega) > test * Math.log(n);
+  });
 }
 
 /** Points before a change that its spread is read from (README "Round 15"), and the fewest that make a reading. */
@@ -295,10 +394,12 @@ export function advance(state, changes, n, labels, opts = {}) {
 
 const fmt = (v) => (Math.abs(v) >= 100 ? String(Math.round(v * 10) / 10) : String(Number(v.toPrecision(3))));
 
-export function alertText(res, { column = 'the series', model = 'mean' } = {}) {
+export function alertText(res, { column = 'the series', model = 'mean', weekly = false } = {}) {
   const lines = [];
+  // A weekly watch (--weekly) runs beside a daily one and may post to the same chat, so its message says so: the week's
+  // Monday, and weeks since, not points (README "The weekly watch in GitHub Actions").
   for (const a of res.alerts) {
-    let what = `${column} changed from ${a.label}`;
+    let what = weekly ? `${column} (weekly total) changed from the week of ${a.label}` : `${column} changed from ${a.label}`;
     if (a.meanBefore !== undefined) {
       const dir = a.shift > 0 ? 'up' : 'down';
       what += `: ${model === 'poisson' ? 'rate' : 'level'} ${dir} from ${fmt(a.meanBefore)} to ${fmt(a.meanAfter)}`;
@@ -306,7 +407,7 @@ export function alertText(res, { column = 'the series', model = 'mean' } = {}) {
       if (a.sdBefore !== undefined && model === 'meanvar') what += `, sd ${fmt(a.sdBefore)} to ${fmt(a.sdAfter)}`;
     }
     if (a.probability !== undefined) what += `, Bayesian probability ${Math.round(a.probability * 100)}%`;
-    what += `; ${a.pointsAfter} points since${a.late ? ' (dated well back: it took more data to show)' : ''}.`;
+    what += `; ${a.pointsAfter} ${weekly ? (a.pointsAfter === 1 ? 'whole week' : 'whole weeks') : 'points'} since${a.late ? ' (dated well back: it took more data to show)' : ''}.`;
     lines.push(what);
   }
   return lines.join('\n');
@@ -537,7 +638,7 @@ export function eagernessText(res, { column = 'the series', every = 'day' } = {}
       : `Suggested: Quiet. The more eager settings would have sent more than ${fb} alerts per 100 checks on this history.`)
     : `Suggested: ${eagerName(res.suggest)}, the most eager setting that stayed at or under ${fb} alerts per 100 checks on this history.`);
   lines.push(`Budget: ${fb} alert${fb === 1 ? '' : 's'} per 100 checks, ${plainBudgetText(res.budget, every)}.`);
-  if (res.model === 'poisson' && res.settings[0]?.overdispersion === 'nb') lines.push('For counts (README "A middle setting for over-dispersed counts", pre-registered): on 2,200 fresh simulated shops this hint sent 2.37 false alerts per 1,000 checks and heard 1,131 of 1,200 steps; staying on Quiet (no hint) sent 0.72 and heard 1,056, and Middle alone sent 1.53 and heard 1,140, so on counts that bunch or swing beyond Poisson, Middle is a good place to start.');
+  if (res.model === 'poisson' && res.settings[0]?.overdispersion === 'nb') lines.push('For counts (README "A middle setting for over-dispersed counts", pre-registered): on 2,200 fresh simulated shops this hint sent 2.37 false alerts per 1,000 checks and heard 1,131 of 1,200 steps; staying on Quiet (no hint) sent 0.72 and heard 1,056, and Middle alone sent 1.53 and heard 1,140, so on counts that bunch or swing beyond Poisson, Middle is a good place to start. Since 2026-11-21 Middle allows for steady growth: on simulated sites growing 30% over 240 days it alerted on 6 of 40 against Quiet\'s 2 and the old flat Middle\'s 27; on a level that wanders at random it still alerts on the wander (20 of 40 at a 1% daily walk; README "The joint growth fit, gated").');
   lines.push('A suggestion from one past, not a promise: on 23 labelled series it reached 17 of 31 later marked changes against the default\'s 16, at 17.5 alerts per 1,000 checks against 15.7 (replayed with the shipped persist 2), and on 6 held-out series it changed nothing. On a second labelled set it was not confirmed: on 47 server, traffic, ad and Twitter series from the Numenta Anomaly Benchmark, watched hourly, it reached 49 of 61 later anomaly windows against the default\'s 50 (README "Round 10"). Nor on a third: on 33 fault runs of a water-pump testbed (SKAB, all 8 sensors watched), picked from a normal run, it reached 118 of 123 marked changes against the default\'s 97, but only 28.4% of its alerts sat at a marked change against the default\'s 36.8%, at 163 alerts per 1,000 checks against 69 (README "Round 12").'
     + (Math.abs(res.budget - HINT_BUDGET) > 1e-9 ? ` Those numbers are for the tested budget of ${HINT_BUDGET} per 100 (${plainBudgetText(HINT_BUDGET)}); at about 1 a month the same series reached 19 of 31 at 19.3 per 1,000, at about 1 a week 29 of 31 at 74.0 per 1,000.` : ''));
   const wk = res.settings.find((s) => s.key === res.suggest)?.weekly ?? res.settings.find((s) => s.weekly)?.weekly;
@@ -689,13 +790,15 @@ export function plainBudgetText(budget, every = 'day') {
  */
 export function choiceOptions(c) {
   if (!c || !DETECTORS.includes(c.detector)) return null;
-  return { detector: c.detector, ...(c.overdispersion != null ? { overdispersion: c.overdispersion } : {}), ...(c.threshold != null ? { threshold: c.threshold } : {}) };
+  return { detector: c.detector, ...(c.overdispersion != null ? { overdispersion: c.overdispersion } : {}), ...(c.threshold != null ? { threshold: c.threshold } : {}), ...(c.trend != null ? { trend: c.trend } : {}), ...(c.wander != null ? { wander: c.wander } : {}) };
 }
 
 /** Plain words for a setting: its detector, and the count default's cost and threshold when it has them. */
 export function settingWords(s) {
   const nb = s.overdispersion === 'nb' ? ', negative-binomial cost' : s.overdispersion ? ', clumping-corrected cost' : '';
-  return `${s.detector}${nb}${s.threshold != null ? `, alert threshold ${s.threshold}` : ''}`;
+  const tr = s.trend === 'gated' ? ', growth term when it earns its place' : s.trend === 'robust' ? ', robust growth term' : '';
+  const wa = s.wander === 'gated' ? ', wandering level allowed for' : '';
+  return `${s.detector}${nb}${tr}${wa}${s.threshold != null ? `, alert threshold ${s.threshold}` : ''}`;
 }
 
 /** Below this many points the history is too short to choose from (round 6 skipped series with fewer than 30). */
@@ -810,4 +913,32 @@ export function fillClosed(values, labels, closed, { period = null, round = fals
     filled.push({ index: i, label: l[i], was: v[i], now: x });
   }
   return { values: out, filled };
+}
+
+/**
+ * `--weekly`: daily rows summed into whole Monday-to-Sunday weeks, each labelled by its Monday (README "Round 7: the
+ * weekly drift watch beside the daily watch"). Labels must start with a date (YYYY-MM-DD); days missing from the
+ * export count as zero (a shop that leaves shut days out). Only weeks wholly inside the export's first and last day are
+ * kept, so a partial first week and the current, unfinished week are left out until they are whole, and a week's total
+ * never changes from one run to the next. Returns { values, labels, weeks, from, to }.
+ */
+export function weeklyTotals(values, labels) {
+  const DAY = 864e5;
+  const t = labels.map((l) => {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(l).trim());
+    const ms = m ? Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : NaN;
+    if (!Number.isFinite(ms)) throw new Error(`--weekly needs dated rows (YYYY-MM-DD); "${l}" is not one.`);
+    return ms / DAY;
+  });
+  for (let i = 1; i < t.length; i++) if (!(t[i] > t[i - 1])) throw new Error(`--weekly needs one row per day in date order; ${labels[i]} follows ${labels[i - 1]}.`);
+  if (!t.length) return { values: [], labels: [], weeks: 0, from: null, to: null };
+  const monday = (d) => d - ((new Date(d * DAY).getUTCDay() + 6) % 7);
+  const first = t[0], last = t[t.length - 1];
+  let m0 = monday(first);
+  if (m0 < first) m0 += 7;
+  const sums = new Map();
+  t.forEach((d, i) => { const m = monday(d); if (m >= m0 && m + 6 <= last) sums.set(m, (sums.get(m) ?? 0) + (Number.isFinite(values[i]) ? values[i] : 0)); });
+  const out = [], lab = [];
+  for (let m = m0; m + 6 <= last; m += 7) { out.push(Math.round((sums.get(m) ?? 0) * 1e6) / 1e6); lab.push(new Date(m * DAY).toISOString().slice(0, 10)); }
+  return { values: out, labels: lab, weeks: out.length, from: lab[0] ?? null, to: lab.length ? new Date((m0 + 7 * out.length - 1) * DAY).toISOString().slice(0, 10) : null };
 }

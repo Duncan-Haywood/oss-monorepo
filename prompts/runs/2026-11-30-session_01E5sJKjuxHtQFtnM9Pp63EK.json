@@ -1,0 +1,146 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01E5sJKjuxHtQFtnM9Pp63EK",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T03:18:23Z",
+  "ended": "2026-11-30T03:34:53Z",
+  "wall_minutes": 16.71,
+  "tokens_in": 17395075,
+  "tokens_out": 128234,
+  "cost_usd": 9.1652,
+  "tool_calls": 182,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20558",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "An auditor quoted the AWS documentation example key in its audit JSON; risk_review blocked it (correctly) and it was elided before merge.",
+    "My first form-defaults test regex used [A-Za-z]+ and missed ids with digits (deconMinutesPer100SqFt); caught by the test failing, fixed."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "issue": "Says fixes to CODEOWNERS files (platform/security) go in their own PR, but cloud sessions may push to one branch only; the risk_review parser fix went in this round's PR as its own commit."
+    },
+    {
+      "file": "portfolio/quality/README.md",
+      "issue": "Nothing warns auditors that quoting a crafted secret (even AWS's AKIA...EXAMPLE) in an audit file blocks risk-review; a one-line note would save a round trip."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "why": "The high-severity risk_review parser bypass is a control-plane fix that should get its own PR, but this session may push only its assigned branch.",
+      "did": "Put it in the round PR as a separate commit with two tests (the first fails on the old parser) and named the sensitive file in the PR body.",
+      "result": "The PR carries one sensitive-file change, reviewed under risk-review."
+    },
+    {
+      "file": "portfolio/quality/README.md",
+      "why": "payapps' line-7 (applied vs certified) defect changes billed amounts in the flagship, which is too large for an audit-round fix.",
+      "did": "Recorded it in the payapps ROADMAP under 'Must do before a public launch', with the audit linked.",
+      "result": "It stays open in the queue."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-30-quality-audit-round-120.md"
+  ],
+  "goal": null,
+  "notes": "Mode sample, seed 2026-11-30-5726, round 120. Subjects: ventures/payapps (flagship, meets bar), ventures/uk-eis-seis-relief-calculator (no: verification 2, claims 2), ventures/wildlife-exclusion-bid-calculator (no: claims 2), platform/security (no: correctness 2, claims 2). Sampled share this round: 0 of 3; cumulative 42 of 454 (Wilson 7%-12%). Fix PR #20558 closes EIS defects 0-3, wildlife defects 0,1,2,6 and security defect 0 (high: the diff parser skipped ++/-- lines inside hunks). I spot-checked one recomputation per subject and all four reproduced. Verification: node --test in both ventures (25 and 179 pass), run_venture_tests.py for both ok, pytest platform/security 82 pass, quality_audit validate 730 files 0 problems, check_posts ok, risk_review: Blocked nothing.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "08e13714-78f2-5411-a063-a9a97457eca1",
+    "transcripts": 5,
+    "first": "2026-11-30T03:18:23Z",
+    "last": "2026-11-30T03:35:06Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 172,
+        "input": 346,
+        "output": 128234,
+        "thinking": 35538,
+        "cache_read": 16812644,
+        "cache_write_5m": 473370,
+        "cache_write_1h": 108715,
+        "api_equivalent_usd": 9.1652,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 172,
+      "input": 346,
+      "output": 128234,
+      "thinking": 35538,
+      "cache_read": 16812644,
+      "cache_write_5m": 473370,
+      "cache_write_1h": 108715,
+      "api_equivalent_usd": 9.1652,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.967,
+    "tool_calls": 182,
+    "tools": {
+      "Bash": 170,
+      "Agent": 4,
+      "SubagentHandback": 4,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1,
+      "Write": 1,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 16.71,
+      "active_minutes": 7.68,
+      "model_minutes": 5.3,
+      "tool_minutes": 2.38,
+      "waiting_on_human_minutes": 9.03,
+      "human_prompts": 5,
+      "stalls": 0,
+      "subagent_minutes": 24.57
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 14.0,
+      "basis": "four expert audits at ~3 h each plus fixes and the post",
+      "rate_usd_per_hour": 100.0,
+      "usd": 1400.0
+    },
+    "leverage": 152.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

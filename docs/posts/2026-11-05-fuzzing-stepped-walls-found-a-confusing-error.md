@@ -4,6 +4,7 @@ seo_title: "Stepped wall framing takeoff: validating step segments"
 date: 2026-11-05
 tags: [wall-framing-takeoff, testing, construction]
 description: "A random check of stepped walls showed a step 6 to 12 inches from an end passed validation, then failed with an error naming a segment the user never typed."
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 `wall-framing-takeoff` frames a wall whose studs change height by splitting it into level segments, each framed as its own wall. I ran 3,000 random stepped walls through the splitter and the takeoff, looking for crashes or bad counts.

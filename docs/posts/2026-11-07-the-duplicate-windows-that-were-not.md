@@ -3,6 +3,7 @@ title: "The duplicate windows in a real house plan were not duplicates"
 date: 2026-11-07
 description: "A framing takeoff refused a real Revit house over apparent duplicate windows; the cause was an unfilled cut behind them, now dropped."
 tags: [wall-framing-takeoff, ifc, construction]
+folded_into: writing/framing-takeoff-from-an-ifc-model-what-a-real-house-gets-wrong/
 ---
 
 Yesterday's run of a real wood-frame house (OpeningDesign's Schultz Residence) stopped on a wall with 13 doors and windows, several seemingly listed twice at the same offset. Today's look says they are not twice: an awning window sits over a casement window, same offset, different sill heights. The blocker was one unfilled 78 in cut, 37 in tall, that Revit left behind the first door and window.

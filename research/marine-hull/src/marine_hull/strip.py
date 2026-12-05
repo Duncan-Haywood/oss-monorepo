@@ -186,14 +186,9 @@ def _solve(a, rhs):
     return x
 
 
-def section_heave(nodes, nu):
-    """Frank close-fit heave radiation of a symmetric section for unit heave velocity.
-
-    nodes: right-half contour (y, z), keel (y = 0) to waterline (z = 0), z up.
-    Returns (Phi, A): Phi = int phi n_z ds over the whole wetted contour (complex), and the amplitude A of
-    the far-field wave phi ~ A e^{nu z} e^{-i nu |y|}. With time dependence e^{i omega t}:
-    added mass a33 = -rho Re(Phi), damping b33 = rho omega Im(Phi), and energy balance b33 = rho omega |A|^2.
-    """
+def _section_matrices(nodes, nu):
+    """Frank close-fit panels, quadrature and the (normal-derivative, potential) influence matrices (7zz:
+    factored out of `section_heave`, unchanged)."""
     pan = []
     for p0, p1 in zip(nodes[:-1], nodes[1:]):
         ds = math.hypot(p1[0] - p0[0], p1[1] - p0[1])
@@ -227,8 +222,38 @@ def section_heave(nodes, nu):
                 ph += 2.0 * h * (math.log(h) - 1.0)      # int ln|s| over the panel, analytic
             amat[i][j] = dn
             pmat[i][j] = ph
+    return pan, quad, amat, pmat
+
+
+def section_solve(nodes, nu, rhs_list):
+    """Milestone 7zz: the Frank close-fit problem of `section_heave` for any body conditions.
+
+    rhs_list: per right-hand side, the outward normal derivative of the potential at each panel midpoint
+    (keel to waterline, right half; the mirror half is symmetric). Returns (pan, [per-panel potential per rhs]),
+    pan as `section_heave` keeps it: (p0, p1, ds, n_y, n_z, midpoint) per panel."""
+    pan, quad, amat, pmat = _section_matrices(nodes, nu)
+    n = len(pan)
+    out = []
+    for rhs in rhs_list:
+        sig = _solve(amat, [complex(v) for v in rhs])
+        out.append([sum(pmat[i][j] * sig[j] for j in range(n)) for i in range(n)])
+    return pan, out
+
+
+def section_heave(nodes, nu, _keep=None):
+    """Frank close-fit heave radiation of a symmetric section for unit heave velocity.
+
+    nodes: right-half contour (y, z), keel (y = 0) to waterline (z = 0), z up.
+    Returns (Phi, A): Phi = int phi n_z ds over the whole wetted contour (complex), and the amplitude A of
+    the far-field wave phi ~ A e^{nu z} e^{-i nu |y|}. With time dependence e^{i omega t}:
+    added mass a33 = -rho Re(Phi), damping b33 = rho omega Im(Phi), and energy balance b33 = rho omega |A|^2.
+    """
+    pan, quad, amat, pmat = _section_matrices(nodes, nu)
+    n = len(pan)
     sig = _solve(amat, [complex(p[4]) for p in pan])
     phi = [sum(pmat[i][j] * sig[j] for j in range(n)) for i in range(n)]
+    if _keep is not None:                    # milestone 7zs: the per-panel potential and geometry, for the near field
+        _keep.extend([pan, phi])
     big_phi = 2.0 * sum(phi[i] * pan[i][4] * pan[i][2] for i in range(n))
     amp = 0j
     for j in range(n):
@@ -332,6 +357,7 @@ class WigleyStrip:
                  no_added_mass_coupling=False):
         self.l, self.bm, self.t, self.rho, self.kyy = length, beam, draft, rho, kyy
         self.zeta_v = zeta_v          # equivalent linear viscous damping in heave and pitch, fraction of critical
+        self.relative_damping = False  # 7zw: True puts the viscous force on the relative vertical velocity
         # milestone 7zf: drop the heave-pitch cross-coupling added mass (A35 = A53 = 0, bow-down convention) in the
         # motion equations, keeping the cross-coupling damping and restoring; 7ze's rule from the Kashiwagi tank data
         self.no_added_mass_coupling = no_added_mass_coupling
@@ -395,7 +421,7 @@ class WigleyStrip:
             b.append(self.rho * omega_e * self.t ** 2 * bc)
         return a, b
 
-    def response(self, omega, u, coupling=None, gb=None):
+    def response(self, omega, u, coupling=None, gb=None, excitation=None, pitch_adjust=None):
         """Heave and pitch (bow up) per unit wave amplitude and the added resistance per unit amplitude^2, N/m2.
 
         Head waves zeta = e^{i (omega_e t + k x)}, x forward; returns (z, theta, R_aw / zeta_A^2, omega_e).
@@ -406,6 +432,11 @@ class WigleyStrip:
         form above: `motion_sign` and `raw_sign` (-1, 0 or +1) set b' = b33 + sign U da33/dx in the motion equations
         and in the added-resistance integrand separately; `u_theta` False drops the -U theta term from V_z; `prefactor`
         "omega" uses k / (2 omega) in place of k / (2 omega_e).
+        `excitation` (milestone 7zza), if given, is (F3, F5) per unit wave amplitude, strip convention (bow-up pitch
+        moment), and replaces the relative-motion exciting force on the right-hand side of the motion equations.
+        `pitch_adjust` (milestone 7zzg), if given, is (dA55, dB55), dimensional increments to the pitch-pitch added
+        mass and damping in the motion equations only (h22 += omega_e^2 dA55 - i omega_e dB55); the added-resistance
+        integrand keeps the sectional b', so a damping change reaches R_aw only through the motions.
         """
         gb = gb or {}
         s_m, s_r = gb.get("motion_sign", -1), gb.get("raw_sign", -1)
@@ -435,6 +466,10 @@ class WigleyStrip:
             h22 += x * ft * dx
             f1 += f0 * dx
             f2 += x * f0 * dx
+        if excitation is not None:
+            f1, f2 = complex(excitation[0]), complex(excitation[1])
+        if pitch_adjust is not None:
+            h22 += we * we * pitch_adjust[0] - 1j * we * pitch_adjust[1]
         if coupling is not None:
             a35, b35, a53, b53 = coupling(we)
             c35 = sum(ci * x * dx for ci, x in zip(c, self.x))
@@ -451,6 +486,22 @@ class WigleyStrip:
         m12 = -h12
         m21 = -h21
         m22 = -we * we * self.iyy - h22 + 1j * we * self.bv55
+        if getattr(self, "relative_damping", False) and (self.bv33 or self.bv55):
+            # milestone 7zw: the viscous force acts on the relative vertical velocity Vz of the GB integrand,
+            # Vz_i = i omega zs_i - (i we z + i we x_i theta - U theta), projected on heave and pitch with the
+            # waterplane weights c_i: V3 = sum c Vz / sum c, V5 = sum c x Vz / sum c x^2. F3v = Bv33 V3, M5v = Bv55 V5.
+            sc = sum(ci * dx for ci in c)
+            scx = sum(ci * x * dx for ci, x in zip(c, self.x))
+            scxx = sum(ci * x * x * dx for ci, x in zip(c, self.x))
+            w3 = sum(ci * 1j * omega * smith * cmath.exp(1j * k * x) * dx for ci, x in zip(c, self.x)) / sc
+            w5 = sum(ci * x * 1j * omega * smith * cmath.exp(1j * k * x) * dx for ci, x in zip(c, self.x)) / scxx
+            # theta coefficients of V3 and z coefficient of V5 (the z coefficient of V3 and theta of V5 are the
+            # absolute form's -i we, already on the left side above)
+            m12 += self.bv33 * (1j * we * scx / sc - ut)
+            m21 += self.bv55 * 1j * we * scx / scxx
+            m22 += -self.bv55 * ut * scx / scxx
+            f1 = f1 + self.bv33 * w3
+            f2 = f2 + self.bv55 * w5
         det = m11 * m22 - m12 * m21
         z = (f1 * m22 - m12 * f2) / det
         th = (m11 * f2 - m21 * f1) / det
@@ -509,6 +560,7 @@ class ModifiedWigleyStrip(WigleyStrip):
         self.l, self.bm, self.t, self.rho, self.kyy = length, beam, draft, rho, kyy
         self.alpha = alpha        # milestone 7zk: 1 Kashiwagi / Journee Wigley I and II, 0 Journee Wigley III and IV
         self.zeta_v = zeta_v
+        self.relative_damping = False  # 7zw, as WigleyStrip
         self.no_added_mass_coupling = no_added_mass_coupling
         dx = length / n_stations
         self.dx = dx

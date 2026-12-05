@@ -7,7 +7,14 @@
 //   3. a team plays at the same venue as on its previous night where it can (fewer trips).
 // Each division keeps the circle-method round robin of calc.mjs (home/away balance and byes), so only
 // the dates, courts and times are decided here.
-import { csvCell, csvRows, roundRobin, relabelPlan, mulberry32, parseDate, parseDateList, parseWeekdays, parseTimes, parseNameList, parseCourtClosures, parseOfficials, dayIso, dayOfWeek, courtClosedOn, dayLabel, htmlEsc, icsEscape, icsFold, icsAlarm, parseResults, standings, tieBreakNotes, standingsCsv, parsePointSystem, playoffBracket, seedOrder, bracketText, weeklyUpdate, playoffRace, remainingFixtures, raceText, forfeitReport } from "./calc.mjs";
+import { csvCell, htmlEsc, icsEscape, icsFold, icsAlarm, standingsCsv } from "./outputs.mjs";
+import { csvRows, relabelPlan, parseTimes, parseNameList, parseCourtClosures, courtClosedOn, forfeitReport } from "./fields.mjs";
+import { roundRobin } from "./rounds.mjs";
+import { mulberry32 } from "./rng.mjs";
+import { parseDate, parseDateList, dateOrder, MIXED_ORDER, parseWeekdays, dayIso, dayOfWeek, dayLabel } from "./dates.mjs";
+import { parseOfficials } from "./officials.mjs";
+import { parseResults, standings, tieBreakNotes, parsePointSystem, weeklyUpdate, playoffRace, remainingFixtures, raceText } from "./standings.mjs";
+import { playoffBracket, seedOrder, bracketText } from "./brackets.mjs";
 
 const MAX_NIGHTS = 800;
 const W_CLASH = 1000;
@@ -105,10 +112,11 @@ export function parseTravel(text, venues) {
   const estimated = [];
   const names = [...coords.keys()];
   for (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) {
-    const k = [names[i], names[j]].sort().join("|");
+    const pair = [names[i], names[j]].sort();
+    const k = pair.join("|");
     if (travel[k] !== undefined) continue;
     travel[k] = estimateDriveMinutes(coords.get(names[i]), coords.get(names[j]));
-    estimated.push(k.replace("|", " - ") + `: ${travel[k]}`);
+    estimated.push(pair.join(" - ") + `: ${travel[k]}`);
   }
   return { travel, errors, estimated };
 }
@@ -452,6 +460,8 @@ const BALANCE_WINDOW = 6; // nights a make-up may be weighed over when keeping h
  */
 export function parseDivisionBlackouts(text, divisions) {
   const blackouts = {}, errors = [];
+  const order = dateOrder(text);
+  if (order.mixed) errors.push(MIXED_ORDER);
   for (const [i, raw] of String(text ?? "").split(/\r?\n/).entries()) {
     const line = raw.trim();
     if (!line) continue;
@@ -461,7 +471,7 @@ export function parseDivisionBlackouts(text, divisions) {
     const di = divisions.findIndex((d) => d.name.toLowerCase() === dn.trim().toLowerCase());
     const ti = di < 0 || !tn.length ? -1 : divisions[di].teams.findIndex((t) => t.toLowerCase() === tn.join("/").trim().toLowerCase());
     if (ti < 0) { errors.push(`Line ${i + 1}: "${m[1].trim()}" is not a Division/Team in this league.`); continue; }
-    const { days, errors: e } = parseDateList(m[2]);
+    const { days, errors: e } = parseDateList(m[2], order.order ?? null);
     for (const x of e) errors.push(`Line ${i + 1}: ${x}`);
     const k = `${di}/${ti}`;
     blackouts[k] = [...new Set([...(blackouts[k] || []), ...days])].sort((a, b) => a - b);

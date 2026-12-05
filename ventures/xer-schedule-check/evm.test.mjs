@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseXer } from "./xer.mjs";
+import { parseXer, parseDate } from "./xer.mjs";
 import { EXAMPLE_XER } from "./example.mjs";
 import { earnedValue, earnedValueText, earnedValueCsv, sCurveCsv, sCurveSvg, percentComplete } from "./evm.mjs";
 
@@ -77,6 +77,8 @@ test("one activity, ten working days, a quarter done after five: PV half, SPI 0.
   // the curve: planned ends at the budget; the forecast ends at AC + ETC
   assert.equal(r.curve.at(-1).pv, 1000);
   assert.equal(r.curve.at(-1).forecast, 1050);
+  // the curve starts from nothing, spent included, the day before the first planned day
+  assert.deepEqual(r.curve[0], { date: "2025-11-30", pv: 0, ac: 0, forecast: null });
   const dd = r.curve.find((p) => p.dataDate);
   assert.equal(dd.date, "2025-12-07");
   assert.equal(dd.pv, 500);
@@ -197,4 +199,113 @@ test("a name a spreadsheet would run as a formula is written as text", () => {
   const x = base([task("1", "A", 8, { task_name: "=HYPERLINK(1)" })], [asg("1", "1", { target_cost: 10, remain_cost: 10 })]);
   const csv = earnedValueCsv(earnedValue(x, { projId: "1" }));
   assert.match(csv, /'=HYPERLINK\(1\)/);
+});
+
+// P6 resource curves (curves.mjs), checked from the outside: 20 working days planned 2025-11-24 to
+// 2025-12-19, data date 2025-12-08 08:00, ten working days in
+const curveRow = (id, name, pts) => ({ curv_id: id, curv_name: name, default_flag: "Y", ...Object.fromEntries(pts.map((v, k) => [`pct_usage_${k}`, String(v)])) });
+const CURVES = { RSRCCURVDATA: [
+  curveRow("10", "Back Loaded", [0, ...Array(10).fill(3.5), ...Array(10).fill(6.5)]),
+  curveRow("12", "Front Loaded", [0, ...Array(10).fill(6.5), ...Array(10).fill(3.5)]),
+  curveRow("13", "Linear", [0, ...Array(20).fill(5)]),
+] };
+const curved = (curv, extraTask = {}, cost = { target_cost: 1000, remain_cost: 1000 }, tables = CURVES) => base(
+  [task("1", "A", 160, { target_start_date: "2025-11-24 08:00", target_end_date: "2025-12-19 17:00", ...extraTask })],
+  [asg("1", "1", cost, curv ? { curv_id: curv } : {})],
+  tables,
+);
+
+test("planned value follows the assignment's P6 resource curve", () => {
+  assert.equal(earnedValue(curved(null), { projId: "1" }).totals.pv, 500);
+  assert.equal(earnedValue(curved("13"), { projId: "1" }).totals.pv, 500);
+  const back = earnedValue(curved("10"), { projId: "1" });
+  assert.equal(back.totals.pv, 350);
+  assert.equal(back.curve.at(-1).pv, 1000);
+  assert.equal(back.curve.at(-1).forecast, 1000);
+  assert.ok(back.notes.some((n) => /1 assignment follows a P6 resource curve \(Back Loaded 1\)/.test(n)));
+  assert.equal(earnedValue(curved("12"), { projId: "1" }).totals.pv, 650);
+  // off: even
+  assert.equal(earnedValue(curved("10"), { projId: "1", curves: false }).totals.pv, 500);
+  // the planned value at a date a series holds as baseline follows the curve too
+  const cut = parseDate("2025-12-01 08:00");
+  const at = earnedValue(curved("10"), { projId: "1", pvCuts: [cut] });
+  assert.equal(at.pvAt[0], 175);
+});
+
+test("a curve the file does not carry is spread evenly and named", () => {
+  const r = earnedValue(curved("9", {}, undefined, {}), { projId: "1" });
+  assert.equal(r.totals.pv, 500);
+  assert.ok(r.notes.some((n) => /1 assignment names a resource curve the file does not carry/.test(n)));
+});
+
+test("a started curved activity: planned value on the curve, earned by percent, the forecast closes", () => {
+  const r = earnedValue(curved("12", { status_code: "TK_Active", act_start_date: "2025-11-24 08:00", remain_drtn_hr_cnt: 80 }, { target_cost: 1000, act_reg_cost: 650, remain_cost: 350 }), { projId: "1" });
+  assert.equal(r.totals.pv, 650);
+  assert.equal(r.totals.ev, 500);
+  assert.equal(r.curve.at(-1).forecast, 1000);
+});
+
+test("measure: hours on a cost-loaded file", () => {
+  const x = curved("10", {}, { target_cost: 1000, remain_cost: 1000, target_qty: 160, remain_qty: 160 });
+  const r = earnedValue(x, { projId: "1", measure: "hours" });
+  assert.equal(r.measure, "hours");
+  assert.equal(r.totals.bac, 160);
+  assert.equal(r.totals.pv, 56);
+  assert.ok(r.notes.some((n) => /as asked/.test(n)));
+  assert.equal(earnedValue(x, { projId: "1" }).measure, "cost");
+});
+
+test("actuals on an actual start after the data date stay on the curve, drawn at the data date", () => {
+  const x = base(
+    [task("1", "A", 16, { status_code: "TK_Active", act_start_date: "2025-12-10 08:00", target_start_date: "2025-12-01 08:00", target_end_date: "2025-12-02 17:00", remain_drtn_hr_cnt: 8 })],
+    [asg("1", "1", { target_cost: 100, act_reg_cost: 40, remain_cost: 60 })],
+  );
+  const r = earnedValue(x, { projId: "1" });
+  assert.equal(r.totals.eac, 100);
+  assert.equal(r.curve.at(-1).forecast, 100);
+  assert.ok(r.notes.some((n) => /actual start after the data date/.test(n)));
+});
+
+test("a labour assignment with no hours loaded is not something to earn against", () => {
+  const r = earnedValue(base([task("1", "A", 8)], [asg("1", "1", { target_qty: 0, act_reg_qty: 0, remain_qty: 0 })]), { projId: "1" });
+  assert.equal(r.measure, null);
+  assert.equal(r.totals, null);
+  assert.match(r.notes[0], /no budgeted, actual or remaining cost and no labour hours/);
+});
+
+test("a file with no header currency takes its one currency's symbol, whatever its exchange rate is written as", () => {
+  const x = base(
+    [task("1", "A", 8)],
+    [asg("1", "1", { target_cost: 100, act_reg_cost: 0, remain_cost: 100 })],
+    { CURRTYPE: [{ curr_id: "1", curr_short_name: "GBP", base_exch_rate: "1.0" }] },
+  );
+  x.currency = null;
+  assert.equal(earnedValue(x, { projId: "1" }).currency, "GBP");
+});
+
+test("a running activity in hours with its last unearned hour given no remaining is named", () => {
+  // 8 h budget, 90% done (7.2 earned), nothing remaining: 0.8 h of work the forecast drops
+  const x = base(
+    [task("1", "A", 16, { status_code: "TK_Active", complete_pct_type: "CP_Phys", phys_complete_pct: "90", act_start_date: "2025-12-01 08:00", remain_drtn_hr_cnt: 2 })],
+    [asg("1", "1", { target_qty: 8, act_reg_qty: 7, remain_qty: 0 })],
+  );
+  const r = earnedValue(x, { projId: "1" });
+  assert.equal(r.measure, "hours");
+  assert.deepEqual(r.findings.find((f) => f.id === "eac-under-actual").items.map((a) => a.code), ["A"]);
+});
+
+test("the DCMA resources check and earned value's unloaded list name the same activities, expenses included", async () => {
+  // two reports on one file must not disagree about which work carries cost:
+  // DCMA 10 once read only TASKRSRC and named an expense-loaded activity as unloaded
+  const { assess } = await import("./dcma.mjs");
+  const x = parseXer(EXAMPLE_XER);
+  const both = () => [assess(x).checks.find((c) => c.id === 10).items.map((i) => i.code).sort(), earnedValue(x).findings.find((f) => f.id === "unloaded").items.map((i) => i.code).sort()];
+  let [dcma, ev] = both();
+  assert.deepEqual(dcma, ev);
+  assert.ok(dcma.length > 0);
+  const t = x.tables.TASK.find((r) => r.task_code === dcma[0]);
+  x.tables.PROJCOST = [{ cost_item_id: "1", task_id: t.task_id, proj_id: t.proj_id, cost_name: "Supply", target_cost: "5000", act_cost: "0", remain_cost: "5000" }];
+  [dcma, ev] = both();
+  assert.deepEqual(dcma, ev);
+  assert.ok(!dcma.includes(t.task_code));
 });

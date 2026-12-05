@@ -17,7 +17,7 @@ side's conclusion rests on, so a reader can change one entry and see what follow
 - All 10 standard arguments in the catalogue are **valid as stated**: the Kalam, the contingency argument, the modal ontological argument and its reverse, Mackie's logical problem of evil, Rowe's evidential argument, Schellenberg's hiddenness argument, and the Honorius and Florence arguments between Rome and Orthodoxy. Validity never decides the debate; the premises do.
 - The **free will defence** set (God exists, evil exists, and there is a morally sufficient reason for permitting it) is **consistent**. So Mackie's argument needs the extra premise that no such reason can exist.
 - The **modal ontological argument** (□(G → □G), ◇G ⊢ G) needs a symmetric accessibility relation. It is valid in B and S5, and two-world countermodels refute it in K, T and S4. Its **reverse** (◇¬G ⊢ ¬G) is valid already in T. So on the logic alone the atheist mirror is the stronger argument. In S5 the three claims cannot all hold, which makes the whole dispute "is God's existence possible, or is God's non-existence possible?"
-- **Rome vs Orthodoxy:** the eight claims behind the Honorius and Florence disputes have exactly two minimal inconsistent sets and 16 coherent positions. The Catholic position gives up "Honorius's condemned letter was ex cathedra" and "the Filioque is false". The Orthodox position gives up "ex cathedra papal teaching cannot err" and "Florence (1439) was ecumenical".
+- **Rome vs Orthodoxy:** the eight claims behind the Honorius and Florence disputes have exactly two minimal inconsistent sets and 16 coherent positions. The Catholic position gives up "Honorius's condemned letter was ex cathedra" and "the Filioque is false". The Orthodox position gives up "ex cathedra papal teaching cannot err" and "Florence (1439) was ecumenical". Widened to seven disputes and 25 claims (E32), the conflicts reduce to a five-claim list, and the Immaculate Conception is the one dispute that needs three contested claims, not two.
 
 **Evidence** ([E2 results](experiments/e2_ledger/results.md); ledger in [`src/ledger.py`](src/ledger.py)):
 
@@ -268,6 +268,37 @@ wherever the test is not hard, complements make no difference. Checks: every Euc
 to 4 worlds and 4,900 random Euclidean frames on 5 to 7 worlds, 0 violations
 ([results](experiments/e29_euclidean/results.md)).
 
+**M2 (part), seven Rome–Orthodoxy disputes in one claim set (E32, 2026-11-23).** E1 tested H3
+("each dispute reduces to at most two contested claims") on two disputes only. E32 puts seven in one
+set of 25 claims: the Filioque (Lyon II, Florence), purgatory (Florence, Trent), Roman primacy
+(Florence, Vatican I), papal infallibility (Vatican I), the Immaculate Conception (*Ineffabilis
+Deus*, 1854) and Honorius, with the Assumption (*Munificentissimus Deus*, 1950) as a control that
+no Orthodox claim denies. Exhaustive enumeration (MARCO over a SAT grounding, each set rechecked by
+`src/logic.py`) finds exactly the 12 minimal inconsistent sets predicted before the code ran. Each
+side's position is consistent. **H3 holds for every dispute that goes through a council and fails
+for the Immaculate Conception:** each of its two inconsistent sets forces three contested claims
+(the denial, the bull's ex cathedra status, and either papal infallibility or Vatican I's
+ecumenicity). Vatican I reaches two more disputes: granting that it was ecumenical commits one to
+papal infallibility and so to the Immaculate Conception and to the Honorius problem. **The list is
+five long:** dropping no fewer than five contested claims makes the 25 consistent, 5 if only Catholic
+claims may go (papal infallibility and the ecumenicity of Lyon II, Florence, Trent, Vatican I), 6 if
+only Orthodox ones may. The claim in most conflicts (9 of 11) is one both traditions hold: what an
+ecumenical council defines cannot be in error. The dispute is over which councils count, not
+whether councils bind. The Assumption is in no conflict, and the Orthodox position stays consistent
+even if it grants that both papal bulls were ex cathedra acts, because it denies that such acts
+cannot err. The attribution of each definition to its document follows the standard histories and
+was not checked against the texts this session (the proxy refused every source host)
+([results](experiments/e32_church_cruxes/results.md)).
+
+**M2 (part), the SAT encoding proved correct (E31, 2026-11-22).** E30's CNF is satisfiable
+exactly when v is a separable successor of w, now a Lean 4 theorem for every frame given by
+successor lists, of any size (`lean/TheismFormal/AndersonSAT.lean`, `sat_iff`); the direction that
+makes every SAT model a certificate needs no classical choice. A separate check confirms the Lean
+statement is about the clauses the Python writes: identical clause sets on all 526,625
+(relation, w, v) triples up to 4 worlds. Not predicted: for a non-successor, separability holds
+trivially on every frame, so the encoding is only meaningful, and only used, for successors
+([results](experiments/e31_sat_lean/results.md)).
+
 **M2 (part), a SAT encoding makes the hard case practical (E30, 2026-11-20).** E27 and E28 made
 separability NP-complete in K, KD and KT. A CNF with at most 4|T| variables and
 4&Sigma;|R(t)| + 5|T| + 2 clauses (two auxiliary variables per world) is satisfiable exactly when v is
@@ -316,7 +347,7 @@ matched to the Blackwell pages.
 - `src/logic.py`: decision procedures (S5 exact, K/T/B/S4 by certified countermodels, monadic first-order exact), minimal inconsistent and maximal consistent subsets.
 - `src/arguments.py`: the 11 arguments, each with its published source.
 - `src/ledger.py`, `src/bayes.py`: hypotheses, priors, the 13 evidence items, and the posterior arithmetic.
-- `lean/`: Lean 4 (core library only) theorems for every argument, the B/T frame results, the S4 countermodel, and E10's and E11's theorems on Anderson's emendation (`TheismFormal/Anderson.lean`) E12's varying-domain theorems (`TheismFormal/Varying.lean`) E13's actualist ones (`TheismFormal/Actualist.lean`) E14's plain-necessity ones (`TheismFormal/Plain.lean`) E15's closure condition and 8-cell countermodel (`TheismFormal/Closure.lean`) E16's model characterisations (`TheismFormal/Models.lean`) E17's theorems on Fitting's variant (`TheismFormal/Fitting.lean`) E18's K-logic corollaries (`TheismFormal/AFP.lean`) E19's frame-condition theorems for Anderson's variant (`TheismFormal/AndersonK.lean`) E20's separating-algebra theorems and certified S4 countermodel (`TheismFormal/AndersonFull.lean`) E21's frame-condition theorems (`TheismFormal/AndersonFrames.lean`) E22's countermodel and exact characterisation (`TheismFormal/AndersonTransient.lean`) E23's no-A4a characterisation (`TheismFormal/AndersonHorn.lean`), E24's block-algebra one (`TheismFormal/AndersonSep.lean`) E27's NP-hardness reduction (`TheismFormal/AndersonNP.lean`) and E28's frame-class theorems and reflexive reduction (`TheismFormal/AndersonKT.lean`) and E29's Euclidean-frame theorems (`TheismFormal/AndersonK5.lean`). E30's SAT encoding of separability is `experiments/e30_sat/run.py` (PySAT for scale, a stdlib DPLL for the tests). `lean/build.sh` fetches the pinned toolchain if needed, builds, and prints each headline theorem's axioms.
+- `lean/`: Lean 4 (core library only) theorems for every argument, the B/T frame results, the S4 countermodel, and E10's and E11's theorems on Anderson's emendation (`TheismFormal/Anderson.lean`) E12's varying-domain theorems (`TheismFormal/Varying.lean`) E13's actualist ones (`TheismFormal/Actualist.lean`) E14's plain-necessity ones (`TheismFormal/Plain.lean`) E15's closure condition and 8-cell countermodel (`TheismFormal/Closure.lean`) E16's model characterisations (`TheismFormal/Models.lean`) E17's theorems on Fitting's variant (`TheismFormal/Fitting.lean`) E18's K-logic corollaries (`TheismFormal/AFP.lean`) E19's frame-condition theorems for Anderson's variant (`TheismFormal/AndersonK.lean`) E20's separating-algebra theorems and certified S4 countermodel (`TheismFormal/AndersonFull.lean`) E21's frame-condition theorems (`TheismFormal/AndersonFrames.lean`) E22's countermodel and exact characterisation (`TheismFormal/AndersonTransient.lean`) E23's no-A4a characterisation (`TheismFormal/AndersonHorn.lean`), E24's block-algebra one (`TheismFormal/AndersonSep.lean`) E27's NP-hardness reduction (`TheismFormal/AndersonNP.lean`) and E28's frame-class theorems and reflexive reduction (`TheismFormal/AndersonKT.lean`) and E29's Euclidean-frame theorems (`TheismFormal/AndersonK5.lean`) and E31's correctness proof of E30's SAT encoding (`TheismFormal/AndersonSAT.lean`). E30's SAT encoding of separability is `experiments/e30_sat/run.py` (PySAT for scale, a stdlib DPLL for the tests). `lean/build.sh` fetches the pinned toolchain if needed, builds, and prints each headline theorem's axioms.
 - `experiments/e1_arguments/run.py`, `experiments/e2_ledger/run.py`, `experiments/e3_leave_one_out/run.py`, `experiments/e4_godel_scott/run.py`, `experiments/e5_shared_cause/run.py`, `experiments/e6_shermer_check/run.py`, `experiments/e7_anderson/run.py`, `experiments/e8_restricted/run.py`, `experiments/e9_restricted_larger/run.py`, `experiments/e10_theorem/run.py`, `experiments/e11_anderson_a2/run.py`, `experiments/e12_varying_domains/run.py`, `experiments/e13_actualist_necessity/run.py`, `experiments/e14_plain_necessity/run.py`, `experiments/e15_a5z_not_a5/run.py`, `experiments/e17_fitting/run.py`, `experiments/e18_afp_crosscheck/run.py`, `experiments/e19_afp_anderson/run.py`, `experiments/e20_full_semantics/run.py`, `experiments/e21_frame_characterisation/run.py`, `experiments/e22_transient_countermodel/run.py`, `experiments/e23_horn_countermodel/run.py`, `experiments/e25_swinburne/run.py`, `experiments/e26_mcgrew/run.py`: these regenerate `results.md` and `results.json`. `experiments/e27_separability_np/run.py` (35 s) `experiments/e28_frame_classes/run.py` (20 s) and `experiments/e29_euclidean/run.py` (15 s) regenerate `results.json`; their `results.md` is written by hand from it.
 - `test_theism.py`: 36 tests (textbook modal axioms per system, genuine countermodels, the church positions, Unwin's reproduction, posterior identities). Stdlib only: `python3 test_theism.py`.
 

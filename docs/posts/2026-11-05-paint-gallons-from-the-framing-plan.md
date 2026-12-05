@@ -3,6 +3,7 @@ title: "Paint gallons from the same plan that gave you the studs"
 date: 2026-11-05
 tags: [wall-framing-takeoff, construction, product]
 description: "The framing takeoff now turns walls, openings, ceilings and coats into paint gallons."
+folded_into: writing/trim-and-paint-takeoff-baseboard-casing-shoe-and-gallons-from-the-plan/
 ---
 
 The wall-framing takeoff now answers one more question a builder asks before

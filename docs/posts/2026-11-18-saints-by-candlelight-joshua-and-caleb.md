@@ -73,3 +73,42 @@ or three hundred miles", when it is closer to five hundred. Both are fixed.
 
 The list gains two new sequels: Othniel and Achsah and the springs, and
 Moses on Mount Nebo.
+
+## Forty-five years on again: episode 187 and the stone at Shechem
+
+[Joshua at Shechem and the Stone Under the Oak](../../ventures/saints-by-candlelight/episodes/187-joshua-at-shechem-and-the-stone-under-the-oak.md),
+episode 187, ends Joshua's arc on the show: the young man who looked up the
+hill at Rephidim (episode 161), crossed the Jordan (162) and stood with Caleb
+against the ten spies (142) is now the old man. It tells Joshua 24, with the
+first farewell to the leaders from chapter 23. It is text only, like every
+episode since number 30, because the creative audio folders are over the
+track's 400 MB cap, and runs about 7,000 spoken words, some forty-five minutes.
+
+The chapter is mostly speech, so the episode keeps every word Joshua and the
+people say to each other and shortens only the list of the Lord's deeds
+(24:2-13). Choices it makes:
+
+- **The place does the work.** Shechem already holds Abraham's first altar at
+  the oak of Moreh (Genesis 12:6-7), Jacob's bought field (33:19) and Jacob's
+  "put away the foreign gods" with the idols buried under the oak (35:2-4).
+  Joshua's "put away the gods" (24:14, 23) is told as that echo, said on the
+  same ground.
+- **"You cannot serve the Lord" (24:19) is not softened away, nor left
+  standing alone.** The episode reads it as a teacher refusing an easy yes,
+  and sets beside it Exodus 34:6-7, "forgiving iniquity and transgression and
+  sin", so a child does not go to sleep on "he will not forgive".
+- **The stone that heard (24:27)** is told as a way of speaking, like "if these
+  walls could talk", since Joshua has just told the people to put away
+  objects of worship.
+- **Textual honesty.** The Septuagint, which the Orthodox Church reads, puts
+  the gathering at Shiloh and adds the flint knives buried with Joshua; the
+  episode names both and follows the Hebrew. The standing stone excavated at
+  Tell Balata is mentioned only as a guess nobody can prove.
+- **The wind-down follows the last verses**: Joshua's grave at Timnath-serah,
+  Joseph's bones laid in Jacob's field (24:32, with Genesis 50:25 and Exodus
+  13:19), Eleazar's grave, then the field again in John 4:5, where a traveller
+  named Yeshua sits by the well, and Hebrews 4:8 on another rest.
+
+It adds three entries to the series list: Jacob and the gods buried under the
+oak, the reading of the law between Gerizim and Ebal (Joshua 8:30-35), and
+Joseph's bones carried out of Egypt.

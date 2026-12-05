@@ -4,13 +4,13 @@
   <meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e1b4a'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EI%3C/text%3E%3C/svg%3E">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>IDS Model Check: free IFC checker for buildingSMART IDS files</title>
-  <meta name="description" content="Check an IFC model against a buildingSMART IDS 1.0 file in your browser. Passes all 334 of buildingSMART's official IDS test cases. Export failures as BCF, CSV or JSON. Free, open source, nothing uploaded.">
+  <meta name="description" content="Check an IFC model against a buildingSMART IDS 1.0 file in your browser. Passes all 334 official IDS test cases; export failures as BCF, CSV or JSON. Free.">
   <link rel="canonical" href="https://marisstella.app/ids-model-check/">
   <meta property="og:title" content="IDS Model Check: check IFC models against IDS in your browser">
-  <meta property="og:description" content="Drop an IFC model and an IDS file, see which elements miss which requirement, export a BCF issue list. Passes buildingSMART's 334 IDS test cases. MIT licensed.">
+  <meta property="og:description" content="Drop an IFC model and an IDS file, see which elements miss which requirement, export a BCF issue list. Passes buildingSMART's 334 IDS test cases. All rights reserved.">
   <meta property="og:type" content="website">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "IDS Model Check", "applicationCategory": "BusinessApplication", "operatingSystem": "Any modern browser; Node.js 20+ for the command line", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Checks IFC2X3, IFC4 and IFC4X3 building models against buildingSMART Information Delivery Specification (IDS 1.0) files, in the browser or on the command line, and exports failures as BCF 2.1, CSV or JSON."}</script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is an IDS file?", "acceptedAnswer": {"@type": "Answer", "text": "IDS (Information Delivery Specification) is buildingSMART's XML format for saying what information a model must contain: which elements need which properties, attributes, classifications, materials and relationships. Version 1.0 was approved in 2024. A client or BIM manager writes one IDS, and every party's model can be checked against it by software instead of by eye."}}, {"@type": "Question", "name": "How do I know the results are right?", "acceptedAnswer": {"@type": "Answer", "text": "buildingSMART publishes 334 pairs of small IFC and IDS files with the expected result of each, covering every facet, restriction, tolerance and cardinality rule. This checker gets all 334 right; the script that scores it is in the repository so anyone can re-run it. Real models still contain cases those files do not cover, so treat a result as a strong first pass and check anything surprising."}}, {"@type": "Question", "name": "Can it check the IDS file itself?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Drop an IDS on its own and press Audit the IDS only. Each specification is checked against the IFC schema it names: class and attribute names, data types, values IDS cannot compare (lists, objects, selects), numbers, integers and booleans written in a form IDS does not accept, and prohibited specifications with requirements. Standard property and quantity sets are checked against buildingSMART's templates: a Pset_ or Qto_ name or property the standard does not have (Pset_WallComon, AkousticRating, with the name it most likely meant), a dataType the template does not give, and a set the selected classes cannot carry. Of buildingSMART's 27 invalid test files it flags 26 as invalid, and none of the 307 valid ones; the 27th is wrong only in combination with its model. All 12 example IDS files in buildingSMART's repository audit clean. The file is also checked against the IDS XML schema (ids.xsd): on 145 public and test files and 2,935 deliberately broken copies it gives the same valid-or-invalid verdict as IfcTester's own schema validation, and says which line to fix."}}, {"@type": "Question", "name": "Is my model uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "No. The model and the IDS are read by JavaScript in your browser tab. The only files the page fetches are its own schema tables from this site. You can also download the code and run it offline, or use the command line version."}}, {"@type": "Question", "name": "Why not use Solibri, BIMcollab or IfcTester?", "acceptedAnswer": {"@type": "Answer", "text": "Those are good tools. Solibri and the commercial checkers do far more (clash detection, geometry rules) and cost a seat licence. IfcTester from IfcOpenShell is free and excellent but needs Python and a command line, or a desktop BIM tool. This page needs nothing installed, opens on any computer, and turns a failing check into a BCF issue list your design tool can open."}}, {"@type": "Question", "name": "Which IFC versions work?", "acceptedAnswer": {"@type": "Answer", "text": "IFC2X3, IFC4 and IFC4X3 (ADD2) models, as STEP (.ifc), ifcXML (.ifcxml) or zipped (.ifczip, holding either). IFC2X3 occurrence classes are resolved through buildingSMART's type mapping table, so an IDS that asks for IFCAIRTERMINAL also finds an IfcFlowTerminal typed by an IfcAirTerminalType."}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is an IDS file?", "acceptedAnswer": {"@type": "Answer", "text": "IDS (Information Delivery Specification) is buildingSMART's XML format for saying what information a model must contain: which elements need which properties, attributes, classifications, materials and relationships. Version 1.0 was approved in 2024. A client or BIM manager writes one IDS, and every party's model can be checked against it by software instead of by eye."}}, {"@type": "Question", "name": "How do I know the results are right?", "acceptedAnswer": {"@type": "Answer", "text": "buildingSMART publishes 334 pairs of small IFC and IDS files with the expected result of each, covering every facet, restriction, tolerance and cardinality rule. This checker gets all 334 right; the script that scores it is in the repository so anyone can re-run it. Real models still contain cases those files do not cover, so treat a result as a strong first pass and check anything surprising."}}, {"@type": "Question", "name": "Can it check the IDS file itself?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Drop an IDS on its own and press Audit the IDS only. Each specification is checked against the IFC schema it names: class and attribute names, data types, values IDS cannot compare (lists, objects, selects), numbers, integers and booleans written in a form IDS does not accept, and prohibited specifications with requirements. Standard property and quantity sets are checked against buildingSMART's templates: a Pset_ or Qto_ name or property the standard does not have (Pset_WallComon, AkousticRating, with the name it most likely meant), a dataType the template does not give, and a set the selected classes cannot carry. Of buildingSMART's 27 invalid test files it flags 26 as invalid, and none of the 307 valid ones; the 27th is wrong only in combination with its model. All 12 example IDS files in buildingSMART's repository audit clean. The file is also checked against the IDS XML schema (ids.xsd): on 145 public and test files and 2,935 deliberately broken copies it gives the same valid-or-invalid verdict as IfcTester's own schema validation, and says which line to fix."}}, {"@type": "Question", "name": "Is my model uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "No. The model and the IDS are read by JavaScript in your browser tab. The only files the page fetches are its own schema tables from this site. You can also download the code and run it offline, or use the command line version."}}, {"@type": "Question", "name": "Why not use Solibri, BIMcollab or IfcTester?", "acceptedAnswer": {"@type": "Answer", "text": "Those are good tools. Solibri and the commercial checkers do far more (clash detection, geometry rules) and cost a seat licence. IfcTester from IfcOpenShell is free and excellent but needs Python and a command line, or a desktop BIM tool. This page needs nothing installed, opens on any computer, and turns a failing check into a BCF issue list your design tool can open."}}, {"@type": "Question", "name": "Which IFC versions work?", "acceptedAnswer": {"@type": "Answer", "text": "IFC2X3, IFC4 and IFC4X3 (ADD2) models, as STEP (.ifc), ifcXML (.ifcxml), ifcJSON (.json, buildingSMART's draft) or zipped (.ifczip, holding any of them). IFC5 alpha models (.ifcx, buildingSMART's IFC5-development examples) are read too: their objects, spatial tree, systems (which elements belong to which distribution system, port connections and flow directions), properties, classifications and materials, checked as IFC4X3; IFC5 keeps no property set names, so each property is put in the standard set whose template names it for the class. IFC2X3 occurrence classes are resolved through buildingSMART's type mapping table, so an IDS that asks for IFCAIRTERMINAL also finds an IfcFlowTerminal typed by an IfcAirTerminalType."}}]}</script>
   <style>
     :root { --bg: #fbfaf7; --fg: #1d2125; --muted: #5b636b; --line: #dcd8cf; --card: #ffffff; --accent: #1f5f8b; --pass: #1e7a46; --fail: #b3261e; --warn: #8a5a00; color-scheme: light dark; }
     @media (prefers-color-scheme: dark) { :root { --bg: #15181b; --fg: #e8e6e1; --muted: #a2a9b0; --line: #30353a; --card: #1c2024; --accent: #7fb6dc; --pass: #5cc48a; --fail: #ff8a80; --warn: #e3b35b; } }
@@ -36,6 +36,8 @@
     .spec { border: 1px solid var(--line); border-radius: 10px; background: var(--card); margin: 10px 0; }
     .spec > summary { list-style: none; cursor: pointer; padding: 12px 14px; display: flex; gap: 10px; align-items: baseline; }
     .spec > summary::-webkit-details-marker { display: none; }
+    .fill { padding: 4px 14px 12px; }
+    .fill pre { white-space: pre-wrap; font-size: 13px; }
     .tag { font-size: 0.78rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
     .tag.pass { color: var(--pass); } .tag.fail { color: var(--fail); } .tag.invalid, .tag.warning { color: var(--warn); } .tag.error { color: var(--fail); }
     ul.issues { padding-left: 1.2em; } ul.issues li { margin: 6px 0; }
@@ -66,9 +68,9 @@
 <body>
 <main>
   <h1>Check an IFC model against an IDS file, in your browser.</h1>
-  <p class="lede">Drop a building model (.ifc, .ifcxml or .ifczip) and a buildingSMART Information Delivery Specification (.ids). You get every specification's result, each failing element with the reason, and a BCF issue list your BIM tool can open. Nothing is uploaded.</p>
+  <p class="lede">Drop a building model (.ifc, .ifcxml, ifcJSON .json, IFC5 .ifcx or .ifczip) and a buildingSMART Information Delivery Specification (.ids). You get every specification's result, each failing element with the reason, and a BCF issue list your BIM tool can open. Nothing is uploaded.</p>
 
-  <p class="cta-row"><a class="cta" href="#run">Check a model</a> <a class="cta ghost" href="editor.html">Write an IDS</a> <a class="cta ghost" href="revision.html">Compare two IDS versions</a> <a class="cta ghost" href="samples/coordination-basics.ids.xml">Get the starter IDS</a></p>
+  <p class="cta-row"><a class="cta" href="#run">Check a model</a> <a class="cta ghost" href="editor.html">Write an IDS</a> <a class="cta ghost" href="revision.html">Compare two IDS versions</a> <a class="cta ghost" href="cobie.html">IFC to COBie</a> <a class="cta ghost" href="samples/coordination-basics.ids.xml">Get the starter IDS</a></p>
   <div class="facts">
     <div class="fact"><b>334 / 334</b>buildingSMART IDS test cases right (<a href="#accuracy">how it was checked</a>)</div>
     <div class="fact"><b>under 1 s</b>for a 22 MB, 424,819-entity Revit export in Chromium (0.8 s; 1.4 s on the command line)</div>
@@ -79,8 +81,8 @@
     <h2 id="run">Run a check</h2>
     <div class="drops">
       <div class="drop" id="drop-ifc">
-        <label for="ifc">IFC model (.ifc, .ifcxml, .ifczip)</label>
-        <input type="file" id="ifc" accept=".ifc,.IFC,.ifcxml,.ifcXML,.ifczip,.ifcZIP,.zip,.xml">
+        <label for="ifc">IFC model (.ifc, .ifcxml, .json, .ifcx, .ifczip)</label>
+        <input type="file" id="ifc" accept=".ifc,.IFC,.ifcxml,.ifcXML,.ifczip,.ifcZIP,.zip,.xml,.json,.ifcjson,.ifcx">
         <div class="file" id="ifc-name">or drop the file here</div>
       </div>
       <div class="drop" id="drop-ids">
@@ -110,6 +112,7 @@
 
   <section aria-labelledby="revision">
     <h2 id="revision">The client sent a new version of the IDS</h2>
+    <p><a href="cobie.html">IFC to COBie, and COBie QC</a>: a COBie 2.4 handover workbook (Contact, Facility, Floor, Space, Zone, Type, Component, System, Attribute) from your model, with components the model leaves on a storey placed in the room they stand in from the geometry, and a QC report of blank required cells, template placeholders, duplicate keys and references to rows that do not exist. Drop a COBie workbook another tool made to check it the same way.</p>
     <p><a href="revision.html">Compare two IDS versions</a>: drop the old and the new file and see which specifications were added, removed or changed, each change marked as asking more (a new required property, optional to required, fewer allowed values, more classes selected) or less of your model. Add the model and it lists the elements that newly fail and the ones already failing that now have more to fix. Run on 69 committed revisions of 27 public IDS files, with no failures to compare.</p>
   </section>
 
@@ -131,10 +134,16 @@
     <h3>Why not use Solibri, BIMcollab or IfcTester?</h3>
     <p>Those are good tools. Solibri and the commercial checkers do far more (clash detection, geometry rules) and cost a seat licence. IfcTester from IfcOpenShell is free and excellent but needs Python and a command line, or a desktop BIM tool. This page needs nothing installed, opens on any computer, and turns a failing check into a BCF issue list your design tool can open.</p>
     <h3>Which IFC versions work?</h3>
-    <p>IFC2X3, IFC4 and IFC4X3 (ADD2) models, as STEP (.ifc), ifcXML (.ifcxml) or zipped (.ifczip, holding either). IFC2X3 occurrence classes are resolved through buildingSMART's type mapping table, so an IDS that asks for IFCAIRTERMINAL also finds an IfcFlowTerminal typed by an IfcAirTerminalType.</p>
+    <p>IFC2X3, IFC4 and IFC4X3 (ADD2) models, as STEP (.ifc), ifcXML (.ifcxml), ifcJSON (.json, buildingSMART's draft) or zipped (.ifczip, holding any of them). IFC5 alpha models (.ifcx, buildingSMART's IFC5-development examples) are read too: their objects, spatial tree, systems (which elements belong to which distribution system, port connections and flow directions), properties, classifications and materials, checked as IFC4X3; IFC5 keeps no property set names, so each property is put in the standard set whose template names it for the class. IFC2X3 occurrence classes are resolved through buildingSMART's type mapping table, so an IDS that asks for IFCAIRTERMINAL also finds an IfcFlowTerminal typed by an IfcAirTerminalType.</p>
   </section>
 
   <section aria-labelledby="cli">
+    <h2 id="guides">Guides</h2>
+    <ul>
+      <li><a href="./how-to-check-an-ifc-model-against-an-ids-file.html">How to check an IFC model against an IDS file</a></li>
+      <li><a href="./how-to-write-an-ids-file-in-excel.html">How to write an IDS file in Excel or as a CSV</a></li>
+      <li><a href="./how-to-add-missing-property-values-to-an-ifc-model.html">How to add missing property values to an IFC model</a></li>
+    </ul>
     <h2 id="cli">Command line and CI</h2>
     <p>Framing the same house? <a href="../wall-framing-takeoff/">Wall Framing Takeoff</a> reads the walls from the same IFC file and lays out studs, plates and a lumber order.</p>
     <p>Pricing the same model? <a href="../ifc-quantity-takeoff/">IFC Quantity Takeoff</a> turns the IFC into a bill of quantities and checks the stored volumes against the geometry.</p>
@@ -151,14 +160,23 @@
 </main>
 <script type="module">
   import { record, usageOptedOut, setUsageOptOut } from "./usage.mjs";
-  import { csvReport } from "./report.mjs";
-  import { bcfZip } from "./bcf.mjs";
-  import { fixStructure } from "./fix.mjs";
-  import { suggestBsddLinks, addBsddLinks } from "./bsdd-suggest.mjs";
   import { isZip, unzipModel, inflateRawStream } from "./zip.mjs";
-  import { sheetFromIds, rowsToXlsx, rowsToCsv, sheetLists, sheetVersions } from "./sheet.mjs";
-  import { readRequirementSheet, idsToExcel2Ids, excel2IdsToXlsx } from "./excel2ids.mjs";
-  import { docFromIds, docToMarkdown, docToHtml, classNamesFrom } from "./spec-doc.mjs";
+  // Everything below runs only after a file is chosen or a button pressed, so
+  // it loads then: a first visit fetched 164 kB gzip of modules (the IDS
+  // parser and four model readers among them, which the worker loads for
+  // itself) before the page could respond; now 3 kB
+  // (docs/history/ids-model-check-page-perf-2026-11-25.md).
+  // A failed load (a dropped connection) is forgotten, so the next press
+  // fetches again instead of failing until the page is reloaded.
+  const lazy = (load) => { let p; return () => (p ||= load().catch((e) => { p = null; throw e; })); };
+  const reportMod = lazy(() => import("./report.mjs"));
+  const htmlReportMod = lazy(() => import("./html-report.mjs"));
+  const bcfMod = lazy(() => import("./bcf.mjs"));
+  const fixMod = lazy(() => import("./fix.mjs"));
+  const bsddMod = lazy(() => import("./bsdd-suggest.mjs"));
+  const sheetMod = lazy(() => import("./sheet.mjs"));
+  const excel2idsMod = lazy(() => import("./excel2ids.mjs"));
+  const specDocMod = lazy(() => import("./spec-doc.mjs"));
 
   const $ = (id) => document.getElementById(id);
   const state = { ifc: null, ifcName: null, ids: null, idsName: null, report: null };
@@ -182,6 +200,7 @@
         // A spreadsheet of an IDS: one row per facet (sheet.mjs), or an
         // Excel2IDS requirement matrix (excel2ids.mjs, one IDS per purpose);
         // written into IDS 1.0 here.
+        const { readRequirementSheet } = await excel2idsMod();
         const sh = await readRequirementSheet(bytes, inflateRawStream);
         const good = sh.files.filter((f) => f.text);
         if (!good.length) {
@@ -237,6 +256,7 @@
       return;
     }
     if (kind === "ifc" && /^\s*(\ufeff)?\s*</.test(new TextDecoder().decode(text.subarray(0, 200)))) record("ifcxml_read");
+    if (kind === "ifc" && /^\s*(\ufeff)?\s*[{[]/.test(new TextDecoder().decode(text.subarray(0, 200)))) record(/"ifcxVersion"|"data"\s*:\s*\[\s*\{\s*"path"/.test(new TextDecoder().decode(text.subarray(0, 4000))) ? "ifcx_read" : "ifcjson_read");
     state[kind] = text;
     state[kind + "Name"] = inner ? inner.split("/").pop() : file.name;
     $(kind + "-name").textContent = `${file.name}${inner ? ` (${inner} inside)` : ""} (${(file.size / 1e6).toFixed(file.size > 1e6 ? 1 : 3)} MB)`;
@@ -310,10 +330,18 @@
     $("out").innerHTML = "";
     worker ||= new Worker(new URL("./worker.mjs", import.meta.url), { type: "module" });
     const req = ++reqNo;
-    worker.onmessage = (ev) => {
+    // Fetched while the worker audits, not after its reply, so on a slow
+    // connection the result does not wait one more round trip.
+    const mods = Promise.all([fixMod(), sheetMod()]);
+    mods.catch(() => {}); // handled below, once the reply comes
+    worker.onmessage = async (ev) => {
       if (ev.data.req !== req) return;
       ready();
       if (ev.data.error) { $("status").textContent = "Could not audit: " + ev.data.error; record("check_error"); return; }
+      const [{ fixStructure }, { sheetFromIds, rowsToXlsx, rowsToCsv, sheetLists, sheetVersions }] = await mods
+        .catch((e) => { $("status").textContent = "Could not load the audit's report code: " + e.message; throw e; });
+      // A newer check or audit started while these loaded: its reply owns the page.
+      if (req !== reqNo) return;
       const a = ev.data.audit;
       $("status").textContent = `Audited in ${a.seconds.toFixed(2)} s.`;
       record("ids_audited");
@@ -361,13 +389,15 @@
           let classNames = {};
           try {
             const get = (f) => fetch("./schema/" + f).then((r) => { if (!r.ok) throw new Error(f); return r.json(); });
+            const { classNamesFrom } = await specDocMod();
             classNames = classNamesFrom(await Promise.all(["ifc2x3.json", "ifc4.json", "ifc4x3.json"].map(get)));
           } catch { /* class names stay as the IDS writes them */ }
           const fixedNow = fixStructure(state.ids);
+          const { docFromIds } = await specDocMod();
           return docFromIds(!fixedNow.error && fixedNow.fixes.length ? fixedNow.text : state.ids, { classNames });
         };
-        $("dl-doc-html").onclick = async () => { record("doc_downloaded_html"); download(docBase + "-requirements.html", docToHtml(await makeDoc()), "text/html"); };
-        $("dl-doc-md").onclick = async () => { record("doc_downloaded_md"); download(docBase + "-requirements.md", docToMarkdown(await makeDoc()), "text/markdown"); };
+        $("dl-doc-html").onclick = async () => { record("doc_downloaded_html"); const doc = await makeDoc(); const { docToHtml } = await specDocMod(); download(docBase + "-requirements.html", docToHtml(doc), "text/html"); };
+        $("dl-doc-md").onclick = async () => { record("doc_downloaded_md"); const doc = await makeDoc(); const { docToMarkdown } = await specDocMod(); download(docBase + "-requirements.md", docToMarkdown(doc), "text/markdown"); };
       }
       if (sheet) {
         const base = (state.idsName || "spec.ids").replace(/(\.ids|\.xml)+$/i, "");
@@ -386,8 +416,9 @@
         };
         $("dl-sheet-csv").onclick = () => { record("sheet_downloaded_csv"); download(base + "-ids.csv", rowsToCsv(sheet.rows), "text/csv"); };
         // The Excel2IDS template layout (excel2ids.mjs): categories in columns, an X per requirement.
-        $("dl-excel2ids").onclick = () => {
+        $("dl-excel2ids").onclick = async () => {
           record("excel2ids_downloaded");
+          const { idsToExcel2Ids, excel2IdsToXlsx } = await excel2idsMod();
           const fixedNow = fixStructure(state.ids);
           const w = idsToExcel2Ids(!fixedNow.error && fixedNow.fixes.length ? fixedNow.text : state.ids);
           $("excel2ids-note").textContent = (w.tool.length ? ` ${w.tool.join("; ")}.` : "") + (w.notes.length ? ` ${w.kept} of ${w.total} specification(s) fit the Excel2IDS template; left out: ${w.notes.slice(0, 3).join("; ")}${w.notes.length > 3 ? `; ${w.notes.length - 3} more` : ""}.` : ` All ${w.total} specification(s) fit the template.`);
@@ -419,6 +450,7 @@
     let list;
     try {
       psets43 = psets43 || await fetch("./schema/psets-ifc4x3.json").then((r) => r.json());
+      const { suggestBsddLinks } = await bsddMod();
       list = suggestBsddLinks(idsText, { psets: psets43 });
     } catch { return; }
     if (!list.length || state.ids !== idsText) return;
@@ -430,7 +462,20 @@
     b += `</ul><div class="row"><button class="ghost" id="dl-bsdd" type="button">Download IDS with bSDD links</button></div></div>`;
     d.innerHTML = b;
     $("out").appendChild(d);
+    const { addBsddLinks } = await bsddMod();
     $("dl-bsdd").onclick = () => { record("ids_bsdd_linked_downloaded"); download((state.idsName || "spec.ids").replace(/(\.ids|\.xml)*$/i, "-bsdd.ids"), addBsddLinks(idsText, list), "application/xml"); };
+  }
+  // What the ifcXML writer's stats say, as lines for the page.
+  function ifcXmlNotes(w) {
+    const st = w.stats, n = (x) => x.toLocaleString("en-US");
+    const out = [`Wrote ${n(st.entities)} entities (${w.schemaRaw}) as ${w.target} ifcXML; ${n(st.nestedRelationships)} relationships nested under their objects.`];
+    if (st.unknownTypes) out.push(`${n(st.unknownTypes)} entities of classes the ${w.target} schema lacks left out.`);
+    for (const [k, c] of Object.entries(st.keptPointerTypes || {})) out.push(`${n(c)} ${k} written with the pointer the XSD leaves out (kept so nothing is lost; the file breaks the XSD there).`);
+    if (st.spacedListItems) out.push(`${n(st.spacedListItems)} list item(s) hold a space, which an XSD list attribute splits.`);
+    if (st.raggedLists) out.push(`${n(st.raggedLists)} list(s) of lists with rows of different lengths kept their row wrappers.`);
+    if (st.danglingRefs) out.push(`${n(st.danglingRefs)} reference(s) to entities the file does not have left out.`);
+    if (st.binaryBits) out.push(`${n(st.binaryBits)} binary value(s) not a whole number of bytes, written padded.`);
+    return out;
   }
   function download(name, data, type) {
     const a = document.createElement("a");
@@ -446,7 +491,7 @@
     const invalid = r.specs.filter((s) => s.status === "invalid").length;
     let h = `<p class="summary"><span class="tag ${r.pass ? "pass" : "fail"}">${r.pass ? "PASS" : "FAIL"}</span> ${passed} of ${r.specs.length} specifications pass${failing ? `, ${failing.toLocaleString()} failing element results` : ""}${invalid ? `, ${invalid} invalid` : ""}</p>`;
     if (invalid) h += `<p class="warn">${invalid} specification(s) in the IDS are invalid and were not checked: the IDS needs fixing, not the model. Each says why below.</p>`;
-    h += `<p class="muted">${esc(r.title || state.idsName)} against ${esc(state.ifcName)}: a ${esc(r.schema)} model with ${r.entityCount.toLocaleString()} entities.</p>`;
+    h += `<p class="muted">${esc(r.title || state.idsName)} against ${esc(state.ifcName)}: ${r.format === "IFC5" ? `an IFC5 model, read as ${esc(r.schema)},` : `a ${esc(r.schema)} model`} with ${r.entityCount.toLocaleString()} entities.</p>`;
     if (r.parseErrors.length) h += `<p class="warn">${r.parseErrors.length} reader note(s) on the model (lines that could not be read, or forms read leniently), e.g. ${esc(r.parseErrors[0])}</p>`;
     const dups = r.duplicateGlobalIds || [];
     if (dups.length) {
@@ -454,7 +499,13 @@
       for (const d of dups.slice(0, 300)) h += `<tr><td><code>${esc(d.globalId)}</code></td><td>${d.elements.map((e) => `#${e.id} ${esc(e.type)}${e.name ? ` ${esc(e.name)}` : ""}`).join("<br>")}</td></tr>`;
       h += `</tbody></table></div>${dups.length > 300 ? `<p class="muted">Showing 300 of ${dups.length}; the JSON and CSV downloads hold them all.</p>` : ""}</div></details>`;
     }
-    h += `<div class="row"><button class="ghost" id="dl-bcf">Download BCF issues</button><button class="ghost" id="dl-csv">Download CSV</button><button class="ghost" id="dl-json">Download JSON</button></div>`;
+    const cf = r.conformance;
+    if (cf && cf.total) {
+      h += `<details class="spec"${dups.length ? "" : " open"}><summary><span class="tag fail">MODEL</span><span><strong>${cf.total.toLocaleString()} schema fault${cf.total > 1 ? "s" : ""}</strong> <span class="muted">not an IDS verdict: places where the file breaks its own ${esc(cf.schema)} schema</span></span></summary><div class="body"><p>An IDS check reads every value by its position and type, so a record with a missing attribute, a number written where a select needs a typed value, or an enumeration value the schema lacks can make a check test the wrong value or skip it. The schema's own WHERE rules are run too: a wall whose PredefinedType is USERDEFINED with no ObjectType, a wall typed by a door type, or two property sets of one name on an object each change what an IDS facet reads. These usually come from the exporting tool; the fix is in its export settings or a newer version. <code>node cli.mjs --conformance</code> lists them all.</p><div class="tablewrap"><table><thead><tr><th>How many</th><th>Fault (first record shown)</th></tr></thead><tbody>`;
+      for (const g of cf.groups) h += `<tr><td>${g.count.toLocaleString()}</td><td>${esc(g.message)}</td></tr>`;
+      h += `</tbody></table></div>${cf.more ? `<p class="muted">and ${cf.more} more kinds</p>` : ""}</div></details>`;
+    }
+    h += `<div class="row"><button class="ghost" id="dl-html">Download report (HTML)</button><button class="ghost" id="dl-bcf">Download BCF issues</button><button class="ghost" id="dl-csv">Download CSV</button><button class="ghost" id="dl-json">Download JSON</button></div>`;
     for (const s of r.specs) {
       h += `<details class="spec"${s.status !== "pass" && r.specs.length < 12 ? " open" : ""}><summary><span class="tag ${s.status}">${s.status.toUpperCase()}</span><span><strong>${esc(s.name)}</strong> <span class="muted">${s.applicable} applicable${s.failed.length ? `, ${s.failed.length} failing` : ""} (${s.optionality})</span></span></summary><div class="body">`;
       if (s.description) h += `<p>${esc(s.description)}</p>`;
@@ -465,16 +516,92 @@
       if (s.note) h += `<p>${esc(s.note)}</p>`;
       if (s.failed.length) {
         h += `<div class="tablewrap"><table><thead><tr><th>Element</th><th>Name</th><th>GlobalId</th><th>Why</th></tr></thead><tbody>`;
-        for (const f of s.failed.slice(0, 300)) h += `<tr><td>#${f.id} ${esc(f.type)}</td><td>${esc(f.name)}</td><td><code>${esc(f.globalId)}</code></td><td>${esc(f.reasons.join("; "))}</td></tr>`;
+        for (const f of s.failed.slice(0, 300)) h += `<tr><td>#${f.id} ${esc(f.type)}</td><td>${esc(f.name)}</td><td><code>${esc(f.globalId)}</code></td><td>${esc(f.reasons.join("; "))}${(f.modelRules || []).map((m) => `<br><em>${esc(m)}</em>`).join("")}</td></tr>`;
         h += `</tbody></table></div>`;
         if (s.failed.length > 300) h += `<p class="muted">Showing 300 of ${s.failed.length}; the downloads hold them all.</p>`;
       }
       h += `</div></details>`;
     }
+    // Write what the IDS asks into the model (model-fill.mjs): models whose
+    // check failed; ifcXML, ifcJSON and IFC5 are written as STEP first
+    // (step-writer.mjs), so the download is a .ifc whatever came in.
+    if (r.format !== "STEP") h += `<div class="spec" id="as-step"><h3>Download this model as a STEP .ifc</h3><p>Many BIM tools open only STEP <code>.ifc</code> files. The page writes your ${esc(r.format)} model as one, in your browser: every entity, argument for argument (on 187 public ifcXML, ifcJSON and IFC5 files the written file reads back entity for entity and gives the same IDS results, and IfcOpenShell opens all of them). Anything that could not be carried over exactly is listed.</p><div class="row"><button class="ghost" id="as-step-go">Download as .ifc</button></div><pre class="muted" id="as-step-status"></pre></div>`;
+    // The other way round (ifcxml-writer.mjs): an IFC4 or IFC4X3 STEP model
+    // written as ifcXML in the layout buildingSMART's XSD gives.
+    if (r.format === "STEP" && /^IFC4(X3|$|_)/i.test(r.schema || "")) h += `<div class="spec" id="as-ifcxml"><h3>Download this model as ifcXML</h3><p>Some tools and pipelines take IFC's XML form, <code>.ifcxml</code>, rather than STEP. The page writes your ${esc(r.schema)} model as one, in your browser, laid out as buildingSMART's ifcXML schema (XSD) says: the spatial tree under the project, property sets under their objects, each entity in full once and by reference after. On buildingSMART's 41 IFC4 examples and five public exports (901,550 entities) every entity reads back as it was in the STEP file, and on the exports all 3,240 IDS verdicts are the same. It is the same writer as the command line's <code>--to-ifcxml</code>, and gives the same bytes. Anything the XSD cannot hold exactly (IFC4's XSD allows one opening per wall, for example) is kept and listed, so nothing is lost.</p><div class="row"><button class="ghost" id="as-ifcxml-go">Download as .ifcxml</button></div><pre class="muted" id="as-ifcxml-status"></pre></div>`;
+    if (!r.pass) h += `<div class="spec fill" id="fill"><h3>Write the missing values into the model</h3><p>For failing property, quantity and attribute requirements, the page writes into a copy of your model the values the IDS fixes (a single allowed value), and quantities the element already holds under the same name in another quantity set (an IFC2X3 export's <code>BaseQuantities</code>). For the rest, download the to-fill table, type each value in its <em>Value</em> column (in Excel, LibreOffice or a text editor; <code>*</code> as the GlobalId gives every listed element that value), and choose the filled table here. Each value is checked against the IDS before it is written, and the filled model is checked again before you download it. Every line of the file it does not change stays as it was. An attribute that already holds a value is never overwritten. Classifications and materials are listed, not written. ${r.format === "STEP" ? "" : `Your ${r.format} model is written as a STEP <code>.ifc</code> first and that copy is filled (on 187 public ifcXML, ifcJSON and IFC5 files the written copy reads back entity for entity and gives the same IDS results), so the download is a <code>.ifc</code>.`}</p><label class="row"><input type="checkbox" id="fill-geometry"> Measure missing <code>Qto_</code> volumes, areas and lengths from each element's geometry (gross and net volume; wall side, footprint, width, length and height; slab, plate, covering and roof area; slab thickness and perimeter; column, beam and member cross-section and length; a footing's length, width, height, section and surface areas as Tekla measures them; an opening's width, height, depth and area as ARCHICAD or Revit stores them), with <a href="../ifc-quantity-takeoff/">IFC Quantity Takeoff</a>'s engine. Slower on large models. On the HHS Office exports these agree with the stored values in 3,666 of 3,858 cases within 2%, and every difference but two traces to the stored value (a split wall carrying the whole wall's figure, a net volume stored as gross). Wall lengths are measured on the wall's middle line, not its axis curve: 465 of 492 within 2% on five Revit and ARCHICAD exports; a roof-clipped wall's height is written only as its authoring tool's export would store it (ARCHICAD: the highest point; Revit: the extrusion depth), and otherwise left for you. A column's, beam's or member's length is its body's length when its ends are square (3,189 of 3,194 match the stored lengths on five public exports); a cut member's only from ARCHICAD, as its export stores it.</label><label class="row">Material densities for <code>NetWeight</code>/<code>GrossWeight</code> (kg/m&sup3;, optional; one <code>material,density</code> per line, the material named as the model writes it): <textarea id="fill-densities" rows="2" placeholder="STEEL/S235JR,7850"></textarea></label><p class="muted">With the box above ticked, weights are the element's own volume times its material's density: from this list, else the model's material properties, else the density the model's own stored weights imply when they all agree (on three public Tekla exports, 1,152 of 1,152 stored weights are volume times one density per material, but the same steel grade is 8,000 kg/m&sup3; in one office's model and 7,850 in another's, so no standard figure is assumed).</p><div class="row"><button id="fill-go">Download the filled model</button><button class="ghost" id="fill-todo">Download the to-fill table (CSV)</button><label class="ghost">Filled table: <input type="file" id="fill-values" accept=".csv,.tsv,.txt,text/csv"></label></div><pre class="muted" id="fill-status"></pre></div>`;
     $("out").innerHTML = h;
-    const base = (state.ifcName || "model").replace(/\.(ifc|ifcxml|ifczip|xml|zip)$/i, "");
-    $("dl-bcf").onclick = () => { record("bcf_downloaded"); download(base + "-ids.bcfzip", bcfZip(r, { modelName: state.ifcName }), "application/octet-stream"); };
-    $("dl-csv").onclick = () => { record("csv_downloaded"); download(base + "-ids.csv", csvReport(r), "text/csv"); };
+    if ($("as-step-go")) $("as-step-go").onclick = () => {
+      const name = (state.ifcName || "model").replace(/\.(ifczip|zip|ifcxml|json|ifcx)$/i, "") + ".ifc";
+      $("as-step-status").textContent = "Writing...";
+      worker ||= new Worker(new URL("./worker.mjs", import.meta.url), { type: "module" });
+      const req = ++reqNo;
+      worker.onmessage = (ev) => {
+        if (ev.data.req !== req) return;
+        if (ev.data.error) { $("as-step-status").textContent = "Could not write: " + ev.data.error; record("as_step_error"); return; }
+        const w = ev.data.step;
+        $("as-step-status").textContent = `Wrote ${w.entities.toLocaleString("en-US")} entities from the ${w.format} model.` + (w.notes.length ? "\nNot carried over exactly:\n" + w.notes.slice(0, 12).join("\n") : "");
+        record("as_step_downloaded");
+        download(name, w.text, "application/octet-stream");
+      };
+      worker.postMessage({ ifc: state.ifc, asStep: name, req });
+    };
+    if ($("as-ifcxml-go")) $("as-ifcxml-go").onclick = () => {
+      const name = (state.ifcName || "model").replace(/\.(ifczip|zip|ifc)$/i, "") + ".ifcxml";
+      $("as-ifcxml-status").textContent = "Writing...";
+      worker ||= new Worker(new URL("./worker.mjs", import.meta.url), { type: "module" });
+      const req = ++reqNo;
+      worker.onmessage = (ev) => {
+        if (ev.data.req !== req) return;
+        if (ev.data.error) { $("as-ifcxml-status").textContent = "Could not write: " + ev.data.error; record("as_ifcxml_error"); return; }
+        const w = ev.data.ifcxml;
+        $("as-ifcxml-status").textContent = ifcXmlNotes(w).join("\n");
+        record("as_ifcxml_downloaded");
+        download(name, w.text, "application/xml");
+      };
+      worker.postMessage({ ifc: state.ifc, asIfcXml: state.ifcName || name, req });
+    };
+    if ($("fill")) {
+      let values = null;
+      const fillBase = (state.ifcName || "model").replace(/\.(ifc|ifczip|zip|ifcxml|json|ifcx)$/i, "");
+      const ask = (then) => {
+        $("fill-status").textContent = "Writing...";
+        worker ||= new Worker(new URL("./worker.mjs", import.meta.url), { type: "module" });
+        const req = ++reqNo;
+        worker.onmessage = (ev) => {
+          if (ev.data.req !== req) return;
+          if (ev.data.error) { $("fill-status").textContent = "Could not write: " + ev.data.error; record("fill_error"); return; }
+          const f = ev.data.fill;
+          $("fill-status").textContent = f.summary;
+          then(f);
+        };
+        const geometry = $("fill-geometry").checked;
+        const densities = $("fill-densities") ? $("fill-densities").value : "";
+        worker.postMessage({ ids: state.ids, ifc: state.ifc, fill: true, values, geometry, densities, req });
+      };
+      $("fill-go").onclick = () => ask((f) => {
+        if (!f.text) { $("fill-status").textContent += "\nNothing to write yet: fill in the to-fill table and choose it above."; return; }
+        record("fill_model_downloaded");
+        if (values) record("fill_table_used");
+        if (f.fromGeometry) record("fill_geometry_used");
+        download(fillBase + "-filled.ifc", f.text, "application/octet-stream");
+      });
+      $("fill-todo").onclick = () => ask((f) => {
+        if (!f.toFill) { $("fill-status").textContent += "\nNothing is left to fill in."; return; }
+        record("fill_table_downloaded");
+        download(fillBase + "-to-fill.csv", f.toFill, "text/csv");
+      });
+      $("fill-values").onchange = async (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        values = await file.text();
+        $("fill-status").textContent = `${file.name} chosen: press Download the filled model.`;
+      };
+    }
+    const base = (state.ifcName || "model").replace(/\.(ifc|ifcxml|ifczip|ifcjson|json|xml|zip)$/i, "");
+    $("dl-bcf").onclick = async () => { record("bcf_downloaded"); const { bcfZip } = await bcfMod(); download(base + "-ids.bcfzip", bcfZip(r, { modelName: state.ifcName }), "application/octet-stream"); };
+    $("dl-html").onclick = async () => { record("html_report_downloaded"); const { htmlReport } = await htmlReportMod(); download(base + "-ids-report.html", htmlReport(r, { modelName: state.ifcName, idsName: state.idsName }), "text/html"); };
+    $("dl-csv").onclick = async () => { record("csv_downloaded"); const { csvReport } = await reportMod(); download(base + "-ids.csv", csvReport(r), "text/csv"); };
     $("dl-json").onclick = () => { record("json_downloaded"); download(base + "-ids.json", JSON.stringify(r, null, 2), "application/json"); };
   }
 

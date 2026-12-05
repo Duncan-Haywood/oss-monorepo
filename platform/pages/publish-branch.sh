@@ -3,7 +3,7 @@
 #
 # Why this exists
 # ---------------
-# `.github/workflows/portfolio-pages.yml` publishes the same artifact through
+# `.github/workflows/priv-portfolio-pages.yml` publishes the same artifact through
 # `actions/deploy-pages`, which is the "GitHub Actions" Pages source. That is
 # the better route when it works: it rebuilds on every merge to `main`, so the
 # published site cannot drift from the repository.
@@ -354,6 +354,9 @@ node "$repo_root/platform/devstats/build.mjs" --out="$dist/dev" --previous="$pre
 echo "Building the daily brief..."
 python3 "$repo_root/portfolio/ledger/decision_queue.py" --json > "$scratch/asks.json" 2>/dev/null || rm -f "$scratch/asks.json"
 node "$repo_root/platform/daily/build.mjs" --out="$dist/dev/daily" --stats="$dist/dev/stats.json" --asks="$scratch/asks.json" >/dev/null
+
+# The light/dark switch for the pages written after build.mjs (platform/theme/).
+node "$repo_root/platform/theme/apply.mjs" "$dist" >/dev/null
 
 # GitHub reads the custom domain back out of this file on every deploy, so it
 # has to be in every tree this script writes, not only the one where it was

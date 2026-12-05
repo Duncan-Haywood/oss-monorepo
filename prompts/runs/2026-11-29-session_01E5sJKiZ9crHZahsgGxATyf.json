@@ -1,0 +1,352 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01E5sJKiZ9crHZahsgGxATyf",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T16:18:24Z",
+  "ended": "2026-11-29T16:19:29Z",
+  "wall_minutes": 8.42,
+  "tokens_in": 5184412,
+  "tokens_out": 32616,
+  "cost_usd": 2.5789,
+  "tool_calls": 53,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20439",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "The campaign's mutated-line numbers shift once a fix adds lines above them; rerun follows them by text, which worked, but the record keeps the pre-fix line numbers, so a reader matching the record to the file sees offsets."
+    },
+    {
+      "file": ".github/prompts/duplicate-work.md",
+      "issue": "Another red-team run drew the same target (ncr-import.ts) in the same hour and merged as PR #20432, titled 'cmmc NCR log import'. slug_dupe.py ncr-import found nothing because titles say 'NCR log', not the file stem. Both runs fixed the same double-clipped customer approval, and the merge conflicted. Red-team runs could claim their target file the way security_next.py claims an alert."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No blog post: the run fixed import edge cases and added an internal lint, and there is nothing a customer would search for.",
+      "did": "Kept the write-up in the PR body and this record.",
+      "result": "null"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Target ncr-import.ts (cmmc, bet #4, landed today). Catch rate 5/11 -> 11/11 after the guards. The guard added was platform/ci/check_import_dedupe_claim.py: on first run it flagged all three pre-fix cmmc importers. Its first draft also flagged jobshop-quote's all-or-nothing importers and a shift-roster API dedupe, both correct by design, so it was narrowed to first-wins importers. Verification: cmmc pnpm test (772 unit + 230 worker) passes, tsc is clean, the lint's tests pass. A parallel red-team run (PR #20432) took the same target and merged first. Its tests and fixes were kept in the merge, and this run's escaped mutants were re-run against the merged file: all still caught.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/cmmc/apps/cmmc/src/shared/ncr-import.ts",
+        "test": "/home/user/oss-monorepo/ventures/cmmc/apps/cmmc/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/ncr-import.test.ts test/unit/ncr-log-import.test.ts  (in ventures/cmmc/apps/cmmc)",
+        "seed": 778311509,
+        "commit": "4258f1865",
+        "sites": 69,
+        "baseline_seconds": 0.7,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/ncr-import.ts",
+            "line": 102,
+            "col": 21,
+            "operator": "const-plus-one",
+            "before": ".replace(/[^a-z0-9]+/g, \" \")",
+            "after": ".replace(/[^a-z0-10]+/g, \" \")",
+            "line_text": "    .replace(/[^a-z0-9]+/g, \" \")",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "test: a header \"Date 2\" is not read as found-on (digits stay in header words)"
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/ncr-import.ts",
+            "line": 289,
+            "col": 20,
+            "operator": "lt-to-le",
+            "before": "for (let r = 0; r < Math.min(table.length, 20); r++) {",
+            "after": "for (let r = 0; r <= Math.min(table.length, 20); r++) {",
+            "line_text": "  for (let r = 0; r < Math.min(table.length, 20); r++) {",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "test: header on the 21st row is refused, on the 20th found"
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/ncr-import.ts",
+            "line": 289,
+            "col": 22,
+            "operator": "min-to-max",
+            "before": "for (let r = 0; r < Math.min(table.length, 20); r++) {",
+            "after": "for (let r = 0; r < Math.max(table.length, 20); r++) {",
+            "line_text": "  for (let r = 0; r < Math.min(table.length, 20); r++) {",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "same test: the header search stops at row 20"
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/ncr-import.ts",
+            "line": 326,
+            "col": 18,
+            "operator": "const-plus-one",
+            "before": "if (headerRow < 0) {",
+            "after": "if (headerRow < 1) {",
+            "line_text": "  if (headerRow < 0) {",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/ncr-import.ts",
+            "line": 341,
+            "col": 22,
+            "operator": "lt-to-le",
+            "before": "for (let c = 0; c < header.length; c++) {",
+            "after": "for (let c = 0; c <= header.length; c++) {",
+            "line_text": "    for (let c = 0; c < header.length; c++) {",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "header[header.length] is undefined, read as \"\" and skipped by the `h &&` guard; no column can map"
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/ncr-import.ts",
+            "line": 346,
+            "col": 17,
+            "operator": "neq-flip",
+            "before": "if (kind !== \"partDescription\") {",
+            "after": "if (kind === \"partDescription\") {",
+            "line_text": "        if (kind !== \"partDescription\") {",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/ncr-import.ts",
+            "line": 366,
+            "col": 25,
+            "operator": "plus-to-minus",
+            "before": "for (let r = headerRow + 1; r < table.length; r++)",
+            "after": "for (let r = headerRow - 1; r < table.length; r++)",
+            "line_text": "  for (let r = headerRow + 1; r < table.length; r++)",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "test: a dd/mm date in a title row above the header no longer sets the date order"
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/ncr-import.ts",
+            "line": 375,
+            "col": 27,
+            "operator": "const-plus-one",
+            "before": "for (let r = headerRow + 1; r < table.length; r++) {",
+            "after": "for (let r = headerRow + 2; r < table.length; r++) {",
+            "line_text": "  for (let r = headerRow + 1; r < table.length; r++) {",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/ncr-import.ts",
+            "line": 410,
+            "col": 16,
+            "operator": "neq-flip",
+            "before": "if (prior !== undefined) {",
+            "after": "if (prior === undefined) {",
+            "line_text": "      if (prior !== undefined) {",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/ncr-import.ts",
+            "line": 494,
+            "col": 53,
+            "operator": "and-to-or",
+            "before": "if (dispCell && !BLANK.test(normalise(dispCell)) && !disposition) {",
+            "after": "if (dispCell && !BLANK.test(normalise(dispCell)) || !disposition) {",
+            "line_text": "    if (dispCell && !BLANK.test(normalise(dispCell)) && !disposition) {",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/ncr-import.ts",
+            "line": 533,
+            "col": 54,
+            "operator": "or-to-and",
+            "before": "if (!fields.disposition || !dates.reinspectedOn || errs.length) {",
+            "after": "if (!fields.disposition || !dates.reinspectedOn && errs.length) {",
+            "line_text": "      if (!fields.disposition || !dates.reinspectedOn || errs.length) {",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "test: rework with re-inspected-by and no date keeps it as text and says so"
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/ncr-import.ts",
+            "line": 537,
+            "col": 65,
+            "operator": "eq-flip",
+            "before": "(fields.disposition === \"rework\" || fields.disposition === \"repair\")",
+            "after": "(fields.disposition === \"rework\" || fields.disposition !== \"repair\")",
+            "line_text": "          (fields.disposition === \"rework\" || fields.disposition === \"repair\")",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "test: scrap with re-inspection words raises no issue"
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/cmmc/apps/cmmc/src/shared/ncr-import.ts",
+        "issue": "An NCR row left out (no quantity, a future date) still claimed its NCR number, so a later good row with the same number was refused too, and the preview said 'only line N is imported' about a line that was not. Number now claimed only when the row is imported.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20439"
+      },
+      {
+        "file": "ventures/cmmc/apps/cmmc/src/shared/gauges-import.ts",
+        "issue": "Same claim-before-import bug: a gauge left out for no calibration interval took its id, so the corrected row below it was refused as a duplicate of a line that was never imported.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20439"
+      },
+      {
+        "file": "ventures/cmmc/apps/cmmc/src/shared/documents-import.ts",
+        "issue": "Same claim-before-import bug: a document row refused by validateDocumentFields (external with no issuer, a bad revision) took its number from a later good row.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20439"
+      },
+      {
+        "file": "ventures/cmmc/apps/cmmc/src/shared/ncr-import.ts",
+        "issue": "A disposition or where-found cell carrying a number ('RTV 2231', 'CNC2') was not read (RTV came in awaiting disposition, CNC2 as Other); numbers are now dropped before the words are matched.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20439"
+      },
+      {
+        "file": "ventures/cmmc/apps/cmmc/src/shared/ncr-import.ts",
+        "issue": "An over-long customer approval was clipped twice, so the preview listed the 'over 200 characters' note twice.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20432 (found by both runs; #20432 merged first, and this PR keeps its clip cache)"
+      },
+      {
+        "file": "ventures/cmmc/apps/cmmc/src/shared/ncr-import.ts",
+        "issue": "A quantity of 0 was reported as '\"0\" is not a whole number'; it now says a quantity of at least 1 is needed.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20439"
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "1bfe7e16-b91c-583a-9138-3bfb177e5839",
+    "transcripts": 1,
+    "first": "2026-11-29T16:18:24Z",
+    "last": "2026-11-29T16:26:50Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 51,
+        "input": 97,
+        "output": 32616,
+        "thinking": 11749,
+        "cache_read": 5070298,
+        "cache_write_5m": 0,
+        "cache_write_1h": 114017,
+        "api_equivalent_usd": 2.5789,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 51,
+      "input": 97,
+      "output": 32616,
+      "thinking": 11749,
+      "cache_read": 5070298,
+      "cache_write_5m": 0,
+      "cache_write_1h": 114017,
+      "api_equivalent_usd": 2.5789,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 53,
+    "tools": {
+      "Bash": 50,
+      "Write": 1,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.42,
+      "active_minutes": 8.42,
+      "model_minutes": 6.86,
+      "tool_minutes": 1.57,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "senior engineer: read a 580-line importer, write 11 tests, fix 3 importers, write a lint with tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 155.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

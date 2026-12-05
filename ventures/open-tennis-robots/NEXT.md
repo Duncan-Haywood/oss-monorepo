@@ -13,6 +13,13 @@
 
 ## Buildable here (added 2026-11-18)
 
+- (2026-11-21) Nuts the spanner check (cad/README.md, "Spanners on the nuts") cannot see yet, because what they clamp
+  is not drawn as built: draw the turntable bearing as two rings with the access hole and make its eight M5 nuts a
+  joint (a ring end through an access hole may not swing: a socket on an extension, along the axis, would then be the
+  tool to model). The levelling feet's jam nuts joined on 2026-11-22 (cad/README.md, "Levelling feet": the T-nut mount
+  had 4 mm of travel and a stud that bent in the design wind; now a printed foot block with a captive nut). (Idler axles, fixed through the hub bearings, and the spool
+  axle landed 2026-11-21: cad/README.md, "Idler axles fixed, and the spool axle".) Then a person: hold a 13 mm spanner on the drum axle's nut between two
+  rods of a built cage and say whether 200 mm is enough.
 - (2026-11-19) Straddle vote shipped at margin 2 (eval/take-straddle-vote-2026-11-19.md); margin 1 closed by its own
   pre-registered test (eval/take-straddle-margin-one-2026-11-19.md: 85 of 120 named against 72, but 3 of 48 instant
   builds told to set 1.5 ms on 2-1 splits). The 2.5 ms vote shipped at margin 2 the same day

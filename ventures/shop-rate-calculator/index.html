@@ -72,10 +72,6 @@
     <p class="eyebrow">FOR TRADE CONTRACTORS AND SHOP OWNERS</p>
     <h1>You do not charge what you think you charge.</h1>
     <p>A $28 wage is not a $28 hour. By the time payroll taxes, workers&rsquo; comp, the truck, the phone, the paid holidays and every hour spent driving, estimating and fixing callbacks are in it, the hour you sell costs far more &mdash; and the overhead behind it still has to come out of somewhere. Put your own year in below and see the burden rate, the overhead rate, and the number a crew hour has to be sold at.</p>
-    <p class="seo-link"><a href="./what-should-i-charge-per-hour.html">What should I charge per hour as a contractor?</a></p>
-    <p class="seo-link"><a href="./vs-servicetitan.html">This calculator vs. ServiceTitan</a> &mdash; what a pricebook holds, and what has to decide the number first.</p>
-    <p class="seo-link"><a href="./vs-housecall-pro.html">This calculator vs. Housecall Pro</a> &mdash; what a Price Book holds, and what has to decide the number first.</p>
-    <p class="seo-link"><a href="./vs-guessing-your-burden-and-overhead.html">This calculator vs. guessing your burden and overhead</a> &mdash; the 20%/10% rule of thumb, and what it actually costs.</p>
   </header>
 
   <main class="layout">
@@ -127,7 +123,7 @@
           <label>Target net margin (%) <input id="targetMargin" type="number" min="0" max="99.9" step="0.1" value="12"></label>
           <label>What you charge today ($/h, optional) <input id="currentRatePerHour" type="number" min="0.01" max="100000" step="0.01" value="70"></label>
         </div>
-        <p class="hint" style="margin:14px 0 0">Net margin is a share of the price, not a mark-up on cost. Ten per cent margin on a $10,000 job is $1,000 of profit; a 10% mark-up on $10,000 of cost is $909. The rate you charge today is optional and changes none of the arithmetic &mdash; leave it blank and the answer is the same; fill it in and the result also says what that rate is earning, and what would have to be true for it to work.</p>
+        <p class="hint" style="margin:14px 0 0">Net margin is a share of the price, not a mark-up on cost. Ten per cent margin on a $10,000 job is $1,000 of profit; a 10% mark-up on $10,000 of cost is $1,000 of profit on an $11,000 price, only a 9.1% margin. The rate you charge today is optional and changes none of the arithmetic &mdash; leave it blank and the answer is the same; fill it in and the result also says what that rate is earning, and what would have to be true for it to work.</p>
         <div class="actions">
           <button type="submit" class="primary" id="calculate">Work out my shop rate</button>
           <button type="button" id="saveScenario">Save this scenario on this device</button>
@@ -162,7 +158,9 @@
           <dt>Overhead</dt><dd id="annualOverhead"></dd>
           <dt>Revenue you need</dt><dd id="revenueNeeded"></dd>
           <dt>Profit left over</dt><dd id="profitAtTarget"></dd>
+          <dt>Materials and subs billed at</dt><dd id="materialMarkup"></dd>
         </dl>
+        <p class="hint" id="materialMarkupHint">Your overhead is spread over labor <em>and</em> materials, so this rate reaches your margin only if materials and subs are also billed at cost plus the mark-up above. Billing them at cost leaves that share of overhead and profit unpaid; carry the rates into a bid calculator, which applies them to both.</p>
 
         <div id="comparison" class="compare" hidden>
           <h3>Against what you charge today</h3>
@@ -195,6 +193,14 @@
       </div>
       <p class="empty" id="empty">The form opens on a worked example for a three-person crew. Change what is different about your shop and press the button.</p>
       <p class="empty" id="exampleNote" hidden>These are the worked example&rsquo;s figures, not yours yet. Change what is different about your shop and press the button.</p>
+    </section>
+
+    <section class="related-links" aria-labelledby="related-links">
+      <h2 id="related-links">Related guides and tools</h2>
+      <p class="seo-link"><a href="./what-should-i-charge-per-hour.html">What should I charge per hour as a contractor?</a></p>
+      <p class="seo-link"><a href="./vs-servicetitan.html">This calculator vs. ServiceTitan</a> &mdash; what a pricebook holds, and what has to decide the number first.</p>
+      <p class="seo-link"><a href="./vs-housecall-pro.html">This calculator vs. Housecall Pro</a> &mdash; what a Price Book holds, and what has to decide the number first.</p>
+      <p class="seo-link"><a href="./vs-guessing-your-burden-and-overhead.html">This calculator vs. guessing your burden and overhead</a> &mdash; the 20%/10% rule of thumb, and what it actually costs.</p>
     </section>
 
     <section id="faq">
@@ -275,7 +281,7 @@
     <p>Billing someone else&rsquo;s labor to a client rather than your own crew&rsquo;s? The <a href="../staffing-markup-calculator/">staffing markup calculator</a> prices a placement the way agencies quote it &mdash; a markup on the pay rate &mdash; and shows what that markup earns once capped unemployment taxes, the workers&rsquo; comp class code, and the wait to be paid are counted.</p>
     <p>Buying leads from Thumbtack, Angi or Google Local Services? The <a href="../home-service-lead-roi-analyzer/">home service lead ROI analyzer</a> reads your lead log and shows the cost per booked job for each source &mdash; nothing uploaded.</p>
     <p>Towing or roadside and unsure whether a motor-club dispatch covers the truck-hour? The <a href="../tow-motor-club-call-calculator/">tow motor club call calculator</a> turns your truck cost, deadhead and wait into profit per truck-hour and a break-even payout &mdash; nothing uploaded.</p>
-    <p class="support">Free and open source. If it changes what you bid, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> &mdash; <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If it changes what you bid, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> &mdash; <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -424,6 +430,7 @@
       el('annualDirectCost').textContent = money(result.annualDirectCost);
       el('annualOverhead').textContent = money(result.annualOverhead);
       el('revenueNeeded').textContent = money(result.revenueNeeded);
+      el('materialMarkup').textContent = 'cost + ' + result.materialMarkupAssumed.toFixed(1) + '%';
       el('profitAtTarget').textContent = money(result.profitAtTarget);
 
       renderComparison(result.comparison);

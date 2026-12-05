@@ -222,7 +222,7 @@
     {
      "slug": "multi-verifier-audit",
      "title": "Many verifiers, one solver: the volunteer's dilemma in refereed verification",
-     "summary": "Closed-form m-verifier audit equilibrium (detection pinned at s/(s+S), redundancy bounded by ln(1/(1-q))/q, cheating rising with m under split rewards), a saddle-point stability result, Hedge dynamics that concentrate audit burden on a subset, and bandit learners that need an exploration floor. Stylised."
+     "summary": "Closed-form m-verifier audit equilibrium (detection pinned at s/(s+S), redundancy bounded by ln(1/(1-q))/q, cheating rising with m under split rewards), a saddle-point stability result, Hedge dynamics that leave one de facto auditor with detection still cycling (corrected: an earlier committee result came from a tied start), and bandit learners that need an exploration floor. Stylised."
     },
     {
      "slug": "spot-check-slashing",
@@ -463,7 +463,7 @@
     {
      "slug": "position-rent",
      "title": "What is a seat in a prediction market worth?",
-     "summary": "In a sequential LMSR verification market the verifier in position <em>k</em> earns in expectation <em>b</em>&middot;I(<em>y</em>; <em>s<sub>k</sub></em> | <em>s</em><sub>&lt;<em>k</em></sub>), a conditional mutual information, so seat rents telescope to the maker&rsquo;s <em>expected</em> loss (at most <em>b</em>&nbsp;ln&nbsp;2); an explicit cost-function simulation agrees to three decimals. Rents fall with position, the successive ratio approaching e<sup>&minus;C</sup> (Chernoff information) from below; order only redistributes a fixed total (a 0.9-accurate verifier gets 0.368 of 0.407 first, 0.303 last). With entry cost <em>c</em>, accuracy improves roughly as 1/<em>b</em>: 11 verifiers at <em>b</em>=0.25 (92%), 41 at <em>b</em>=5 (99.6%). Myopic traders, symmetric signals, monotonicity numerical."
+     "summary": "In a sequential LMSR verification market the verifier in position <em>k</em> earns in expectation <em>b</em>&middot;I(<em>y</em>; <em>s<sub>k</sub></em> | <em>s</em><sub>&lt;<em>k</em></sub>), a conditional mutual information, so seat rents telescope to the maker&rsquo;s <em>expected</em> loss (at most <em>b</em>&nbsp;ln&nbsp;2); an explicit cost-function simulation agrees to three decimals. Rents fall with position, the successive ratio approaching e<sup>&minus;C</sup> (Chernoff information) from below; order only redistributes a fixed total (a 0.9-accurate verifier gets 0.368 of 0.407 first, 0.303 last). With entry cost <em>c</em>, error falls roughly as 1/<em>b</em>: 11 verifiers at <em>b</em>=0.25 (92%), 41 at <em>b</em>=5 (99.6%). Myopic traders, symmetric signals, monotonicity numerical."
     },
     {
      "slug": "market-subspace-descent",
@@ -495,7 +495,7 @@
     {
      "slug": "shapley-sampling",
      "title": "How should Shapley payments be sampled and audited?",
-     "summary": "In a saturating contribution game v(S)=1&minus;exp(&minus;&Sigma;w<sub>i</sub>) every estimator variance is exact. Permutation sampling always pays out exactly v(N) but is noisy; size-stratified sampling has 6&ndash;8&times; lower variance (exactly zero for equal contributors) yet misses the pot by up to 7% in a run; reversing each permutation cuts RMSE 1.6&times; at no cost; Hoeffding sample counts are 4&ndash;5&times; larger than needed, and stratification finds the top-3 payees with about 4&times; fewer samples. Stylised, n&le;10."
+     "summary": "In a saturating contribution game v(S)=1&minus;exp(&minus;&Sigma;w<sub>i</sub>) every estimator variance is exact. Permutation sampling always pays out exactly v(N) but is noisy; size-stratified sampling has 6&ndash;8&times; lower variance per marginal evaluation (about 3&times; per value-function evaluation; exactly zero for equal contributors) yet misses the pot by up to 7% in a run; reversing each permutation cuts RMSE 1.6&times; at no cost; Hoeffding sample counts are at least 4&ndash;5&times; larger than needed, and stratification finds the top-3 payees with about 4&times; fewer samples. Stylised, n&le;10."
     },
     {
      "slug": "contest-precision",
@@ -1496,7 +1496,7 @@
     {
      "slug": "chip-pnr",
      "title": "How far do synthesis-only area and delay sit from placed-and-routed numbers on SKY130?",
-     "summary": "Thirteen small designs (adders, multipliers, FIFOs) pushed through generic gate counting, Yosys/ABC mapping onto the SKY130 HD library, and an OpenROAD flow with placement, clock tree, global routing and timing repair. Generic gate count stays within 5.1&ndash;5.8 um&sup2; per gate for combinational logic but is about 3&times; higher per gate for FIFOs, whose flops dominate; mapping makes a ripple and a <code>+</code> adder identical. Layout adds 0&ndash;28% area (most where timing needs repair), and wires add 3&ndash;19% to delay before repair. The ABC clock target did not change the netlist at all. Stylised: tiny designs, one corner, global-route parasitics only, no detailed route or DRC, nothing about a fabricated chip."
+     "summary": "Thirteen small designs (adders, multipliers, FIFOs) pushed through generic gate counting, Yosys/ABC mapping onto the SKY130 HD library, and an OpenROAD flow with placement, clock tree, global routing and timing repair. Generic gate count stays within 5.1&ndash;5.8 um&sup2; per gate for combinational logic but is about 3&times; higher per gate for FIFOs, whose flops dominate; on Yosys 0.33 mapping made a ripple and a <code>+</code> adder identical (not on 0.71). Layout adds 0&ndash;28% area (most where timing needs repair), and wires add 3&ndash;19% to delay before repair. The ABC clock target did not change the netlist, but ABC was run without drive or load constraints, so that is a flow artifact. Stylised: tiny designs, one corner, global-route parasitics only, no detailed route or DRC, nothing about a fabricated chip."
     },
     {
      "slug": "chip-systolic",
@@ -1955,12 +1955,12 @@
     {
      "slug": "ambient-ips",
      "title": "Does inverse-propensity weighting fix an always-on assistant learning from its own accept/dismiss feedback?",
-     "summary": "A stylised follow-up to <em>ambient-bandit</em>: the assistant speaks with a known probability (&epsilon;-greedy) and refits its model with each labelled window weighted by 1/propensity. Mostly negative: exploration itself costs more utility than the learning gains at every &epsilon; tried, weights up to 500 make the weighted fit unstable at small &epsilon; (a standard deviation across seeds of tens of utility units per hour), and the weighting did not rescue the uninformed-prior or the drift scenarios. Only at &epsilon;&nbsp;=&nbsp;0.02 with an informed prior is the weighted model slightly closer to the oracle (12.2 vs 11.4 per hour at 100&nbsp;h, oracle 12.7). Stylised: every distribution is chosen by me."
+     "summary": "A stylised follow-up to <em>ambient-bandit</em>: the assistant speaks with a known probability (&epsilon;-greedy) and refits its model with each labelled window weighted by 1/propensity. Exploration costs more utility than it teaches at every &epsilon; tried (9.65 per hour unweighted at &epsilon;&nbsp;=&nbsp;0.002 against 2.67 at 0.02), and weights up to 500 make the weighted policy noisier at small &epsilon; (7.79 &plusmn; 3.74 against 9.65 &plusmn; 0.88), the known inverse-propensity trade-off. Only at &epsilon;&nbsp;=&nbsp;0.02 is the weighted model closer to the oracle (12.2 vs 11.4 per hour at 100&nbsp;h, oracle 12.7). (Corrected 2026-11-23: an earlier uninformed-prior failure and drift result were a solver divergence.) Stylised: every distribution is chosen by me."
     },
     {
      "slug": "ambient-fullinfo",
      "title": "Does selection bias actually hurt an always-on assistant that learns only from windows where it spoke?",
-     "summary": "A stylised follow-up to <em>ambient-ips</em>: on the same logged history, a model fitted only on windows where the assistant spoke is compared with an inverse-propensity-weighted fit and with a full-information fit that sees every window&rsquo;s label. The full-information fit reaches the oracle (12.72 against 12.71 utility per hour); the biased fit loses 1.3 to 2.1 per hour with an informed prior and fails with an uninformed one, so the bias is large, contrary to a guess in <em>ambient-ips</em>. Weighting recovers part of the loss only at &epsilon;&nbsp;=&nbsp;0.02 with an informed prior. The comparison also mixes bias with data volume (no label-matched control). Stylised, simulated only."
+     "summary": "A stylised follow-up to <em>ambient-ips</em>: on the same logged history, a model fitted only on windows where the assistant spoke is compared with an inverse-propensity-weighted fit and with a full-information fit that sees every window&rsquo;s label. The full-information fit reaches the oracle (12.72 against 12.71 utility per hour); the biased fit loses 1.3 to 2.1 per hour with either prior and its weights stay 2.2 to 2.7 from the oracle&rsquo;s as data grows, so the bias is real, contrary to a guess in <em>ambient-ips</em>. Weighting recovers most of the loss at &epsilon;&nbsp;=&nbsp;0.02 and is noisier than no weighting at 0.002. (Corrected 2026-11-22: earlier uninformed-prior results were a solver divergence.) The comparison also mixes bias with data volume (no label-matched control). Stylised, simulated only."
     },
     {
      "slug": "ambient-labelmatch",
@@ -2005,7 +2005,7 @@
     {
      "slug": "ambient-exploreonly",
      "title": "Does fitting only on the windows an assistant explored at random fix learning from its own feedback?",
-     "summary": "A stylised follow-up to <em>ambient-labelmatch</em> and the reweighting and doubly robust fixes after it. The deployed learner already draws a random sample for free: the windows it spoke on only because its &epsilon; coin came up. Fitting on those windows alone, unweighted, reaches 11.99 utility/h at &epsilon; = 0.02 and 12.25 at 0.05 with an uninformed prior, against &minus;13.08 and &minus;71.85 for the fit on every spoken window (oracle 12.71; 20 seeds), and as a learner it earns 6.49/h online at &epsilon; = 0.005 against &minus;2.04. Exploration costs dismissals (online utility falls at larger &epsilon;), and with an informed prior the plain fit is better at small &epsilon;. Stylised simulation only."
+     "summary": "A stylised follow-up to <em>ambient-labelmatch</em>. The deployed learner already draws a random sample for free: the windows it spoke on only because its &epsilon; coin came up. Fitting on those windows alone, unweighted, loses to the plain refit on every spoken window at every &epsilon; and under both priors (uninformed prior, &epsilon; = 0.02: 8.13 against 11.44 utility/h; oracle 12.71; 20 seeds), and online it earns less at small &epsilon; while interrupting less. An earlier version reported the opposite; that was the MAP solver diverging from the uninformed prior, corrected on 2026-11-22 after a quality audit. Stylised simulation only."
     },
     {
      "slug": "ambient-falsewake",
@@ -2142,7 +2142,7 @@
     {
      "slug": "selfrep-extinction-kits",
      "title": "Is the lone-printer die-out an early birth-death accident?",
-     "summary": "Tests the extinction explanation left open by selfrep-wearout with an exact continuous-time Markov chain of the same shop (Poisson vitamin kits, exponential builds and lives). With assumed inputs and a budget of 4 units/h, the chain gives a 0.194 chance that a lone seed machine is lost before the fleet reaches 6 machines at 500 h mean life (simulation 0.198 &plusmn; 0.006), of which 0.162 is the seed retiring before its first copy; relaxing the Markov assumptions moves this by at most about 0.03. Wear-out lives (Weibull shape 2 or more) cut it to under 3%. Exact mean extinction times for small equilibrium fleets match simulation (1464 h against 1511 &plusmn; 50 h at 200 h life), but with regular kits and lognormal builds long times roughly double, so the chain is a lower guide there. Stylised: every input is assumed; simulated only."
+     "summary": "Tests the extinction explanation left open by selfrep-wearout with an exact continuous-time Markov chain of the same shop (Poisson vitamin kits, exponential builds and lives). With assumed inputs and a budget of 4 units/h, the chain gives a 0.194 chance that a lone seed machine is lost before the fleet reaches 6 machines at 500 h mean life (simulation 0.198 &plusmn; 0.006), of which 0.162 is the seed retiring before its first copy; relaxing the Markov assumptions moves this by at most about 0.04. Wear-out lives (Weibull shape 2 or more) cut it to under 3%. Exact mean extinction times for small equilibrium fleets match simulation (1464 h against 1511 &plusmn; 50 h at 200 h life), but with regular kits and lognormal builds long times roughly double, so the chain is a lower guide there. Stylised: every input is assumed; simulated only."
     },
     {
      "slug": "selfrep-extinction-qsd",
@@ -2304,7 +2304,7 @@
     {
      "slug": "simdesign-robustmove",
      "title": "Does the optimality-criteria move limit decide whether a robust topology optimisation survives its beta steps?",
-     "summary": "Diagnoses two unexplained poor runs from <code>simdesign-robustmesh</code>. The robust eroded / blueprint / dilated half-MBB design is rerun at move limits 0.2, 0.1 and 0.05 over nine mesh-and-radius cases (27 deterministic runs). At 0.2, the value every earlier project used, five of nine blueprint compliances are more than 1.5&times; the best (e.g. 742 against about 200 on 60&times;20); at 0.1 and 0.05 none are. The failing runs show worst-case compliance jumping up to 400&times; in one iteration after &beta; reaches 32&ndash;64. The mechanism (a thin member breaking when the eroded field sharpens) is a hypothesis, not tested. Stylised: 2D, dimensionless, one problem."
+     "summary": "Diagnoses two unexplained poor runs from <code>simdesign-robustmesh</code>. The robust eroded / blueprint / dilated half-MBB design is rerun at move limits 0.2, 0.1 and 0.05 over nine mesh-and-radius cases (27 deterministic runs). At 0.2, the value every earlier project used, five of nine blueprint compliances are more than 1.5&times; the best (e.g. 742 against about 200 on 60&times;20); at 0.1 and 0.05 none are. A 2026-11-22 audit found 0.2 is not a cliff: at 60&times;20, r = 3, moves 0.18 and 0.21 pass while 0.15 and 0.19 fail, and one iteration more or fewer per &beta; step flips the 0.2 run, so from about 0.15 up the outcome depends on the trajectory; every run at 0.12 or below passed. The failing runs show worst-case compliance jumping up to 400&times; in one iteration after &beta; reaches 32&ndash;64. The mechanism (a thin member breaking when the eroded field sharpens) is a hypothesis, not tested. Stylised: 2D, dimensionless, one problem."
     },
     {
      "slug": "simdesign-robustadapt",
@@ -2379,7 +2379,7 @@
     {
      "slug": "simdesign-meshmargin",
      "title": "Does a mesh-aware stress margin change what manufacturing rules cost a sized bracket?",
-     "summary": "The process-rule search of <em>simdesign-dfm</em> is repeated with a coarse mesh, a coarse mesh with the stress limit divided by 1.3, and a finer mesh, and every design is re-solved on a finer check mesh. The ordering of the mass prices survives: casting about 1.4, CNC routing about 1.23, FDM 1.0 by construction. The laser-cutting price does not (1.01 to 1.22 across settings, with only two seeds). A margin of 1.3 leaves the designs at 0.88 to 1.02 of the limit on the check mesh, at a 17&ndash;35% mass cost. Stylised: the peak stress is not converged even on the check mesh, rule values are assumed, and nothing was made."
+     "summary": "The process-rule search of <em>simdesign-dfm</em> is repeated with a coarse mesh, a coarse mesh with the stress limit divided by 1.3, and a finer mesh, and every design is re-solved on a finer check mesh. The ordering of the mass prices survives: casting about 1.4, CNC routing about 1.23, FDM 1.0 by construction. The laser-cutting price does not (1.01 to 1.22 across settings; the 1.22 is forced by the sheet-gauge rule). A margin of 1.3 leaves the designs at 0.88 to 1.02 of the limit on centroid stresses (0.94 to 1.10 read at element vertices), at a 17&ndash;35% mass cost. Stylised: the peak stress is not converged even on the check mesh, rule values are assumed, and nothing was made."
     },
     {
      "slug": "simdesign-patchstress",
@@ -3274,7 +3274,7 @@
     {
      "slug": "swe-cachecost",
      "title": "Where does an agent run's cost go, and why does it grow faster than its tool calls?",
-     "summary": "Of 1,659 run records, 893 carry per-token-kind usage as well as cost and tool calls. At API-equivalent list prices, cache reads are a median 45% of a run's cost, 1-hour cache writes 41% and output 13%; fresh input is about zero. A linear context model fits the cache-read tokens per request as about 60,000 tokens at the start plus about 1,900 tokens more per request (bootstrap 95% interval 1,500 to 2,200), so at the median run (20 requests) the starting context is 76% of what each request re-reads. That fixed part, written once and re-read throughout, is why cost rises with a log-log slope of 1.16 against requests and 1.22 against tool calls rather than 2. Limitations: API-equivalent dollars from list prices, not a bill; the context model explains only 31% of the per-request variance; descriptive, from one repository's runs."
+     "summary": "Of 1,780 run records dated up to 2026-10-20, 970 carry per-token-kind usage as well as cost and tool calls. At API-equivalent list prices, 1-hour cache writes are a median 52% of a run's cost, cache reads 29.5% and output 17%; fresh input is about zero (corrected 2026-11-25: the first version priced Sonnet 5.5 cache reads at twice the list price and reported reads 45%, writes 41%). A linear context model fits the cache-read tokens per request as about 65,000 tokens at the start plus about 1,400 tokens more per request (bootstrap 95% interval 900 to 2,100), so at the median run (20 requests) the starting context is 83% of what each request re-reads. That fixed part, written once and re-read throughout, is why cost rises with a log-log slope of 1.12 against requests and 1.22 against tool calls rather than 2. Limitations: API-equivalent dollars from list prices, not a bill; the context model explains only 25% of the per-request variance; descriptive, from one repository's runs."
     },
     {
      "slug": "swe-notests",
@@ -3857,7 +3857,7 @@
    {
     "slug": "sensing-imuarray",
     "title": "How many cheap gyros, fused, match one better gyro at the same cost?",
-    "summary": "Single-axis gyro model with angle random walk and rate random walk (Allan-variance terms) and a fraction <em>&rho;</em> of each shared between units. With independent errors an array of <em>n</em> cheap units ties a unit <em>k</em> times quieter only when the price ratio exceeds <em>k</em><sup>2</sup> (9 for <em>k</em>&nbsp;=&nbsp;3, 100 for <em>k</em>&nbsp;=&nbsp;10); shared error above 1/<em>k</em><sup>2</sup> means no array size ties (<em>k</em>&nbsp;=&nbsp;10, <em>&rho;</em>&nbsp;&ge;&nbsp;0.01). If the better unit improves white noise 10&times; but bias walk only 3&times;, the number of units needed falls from 100 at 1&nbsp;s to 10 beyond 300&nbsp;s, so the answer depends on integration time. Monte Carlo matches the closed form within 0.03. Stylised: illustrative grades, not datasheets; no real IMU data; no prices claimed."
+    "summary": "Single-axis gyro model with angle random walk and rate random walk (Allan-variance terms) and a fraction <em>&rho;</em> of each shared between units. With independent errors an array of <em>n</em> cheap units ties a unit <em>k</em> times quieter only when the price ratio exceeds <em>k</em><sup>2</sup> (9 for <em>k</em>&nbsp;=&nbsp;3, 100 for <em>k</em>&nbsp;=&nbsp;10); shared error above 1/<em>k</em><sup>2</sup> means no array size ties (<em>k</em>&nbsp;=&nbsp;10, <em>&rho;</em>&nbsp;&ge;&nbsp;0.01). If the better unit improves white noise 10&times; but bias walk only 3&times;, the number of units needed falls from 100 at 1&nbsp;s to 10 beyond 300&nbsp;s, so the answer depends on integration time. Monte Carlo matches the closed form within 0.05 (largest gap 0.046). Stylised: illustrative grades, not datasheets; no real IMU data; no prices claimed."
    },
    {
     "slug": "sensing-imutemp",
@@ -3902,7 +3902,7 @@
    {
     "slug": "sensing-recon",
     "title": "How many photos does a usable 3-D reconstruction need?",
-    "summary": "Synthetic bumpy-ellipsoid object, 800 features, pinhole cameras on an orbit with known poses and linear (DLT) triangulation. On a full orbit 12 views reconstruct every feature, 8 views 89%, 6 views 59% and 4 or fewer at most 13%, because a point must be seen by two cameras. Once triangulated, error is about 0.0028 object radii per pixel of image noise, a 1&deg; pose error does the damage of about 2&nbsp;px, and a narrow baseline (5&deg; span) raises error about 7&times; against a 40&deg; span. Triangulation stage only: matches and poses are given, there is no occlusion, mesh or splat, and no real images."
+    "summary": "Synthetic bumpy-ellipsoid object, 800 features, pinhole cameras on an orbit with known poses and linear (DLT) triangulation. On a full orbit 12 views reconstruct every feature, 8 views 89%, 6 views 59% and 4 or fewer at most 13%, because a point must be seen by two cameras. Once triangulated, error is about 0.0028 object radii per pixel of image noise, a true 1&deg; camera orientation error does the damage of about 13&nbsp;px (moving the camera around the object by 1&deg; costs about 2&nbsp;px), and a narrow baseline (5&deg; span) raises error about 7&times; against a 40&deg; span. Triangulation stage only: matches and poses are given, there is no occlusion, mesh or splat, and no real images."
    },
    {
     "slug": "sensing-thermalfuse",
@@ -3939,7 +3939,7 @@
    {
     "slug": "energy-density",
     "title": "How much energy can each storage technology hold per kilogram, at the most?",
-    "summary": "Theoretical ceilings from first principles for batteries, hydrogen, flywheels, pumped hydro and heat, reproducing five published values to within 0.3% (lead-acid 170, Zn-air 1,086, Li-S 2,567, Li-O<sub>2</sub> 3,458 Wh/kg; Al-air 8,100 on Al). No battery couple releases more than 1.65 eV per reactant atom, so the spread comes from atomic mass: Wh/kg = 26,801 &times; eV per atom / mean g/mol. A carbon-fibre flywheel holds at most 756 Wh/kg (0.34 eV per atom), sand at 500 &deg;C 107 Wh/kg of heat (41% recoverable as electricity) and water lifted 300 m 0.82 Wh/kg. Ceilings for the active material only, with some voltages and material properties assumed."
+    "summary": "Theoretical ceilings from first principles for batteries, hydrogen, flywheels, pumped hydro and heat, reproducing five published values to within 0.3% (lead-acid 170, Zn-air 1,086, Li-S 2,567, Li-O<sub>2</sub> 3,458 Wh/kg; Al-air 8,100 on Al). No battery couple releases more than 1.65 eV per reactant atom, so the spread comes from atomic mass: Wh/kg = 26,801 &times; eV per atom / mean g/mol. A carbon-fibre flywheel holds at most 378 Wh/kg (0.17 eV per atom; fibres cap the shape factor at 0.5), sand at 500 &deg;C 107 Wh/kg of heat (41% recoverable as electricity) and water lifted 300 m 0.82 Wh/kg. Ceilings for the active material only, with some voltages and material properties assumed."
     },
     {
     "slug": "energy-volumetric",

@@ -49,6 +49,7 @@ def steps(p: Feeder) -> list[Step]:
     flights = lift["flights"]
     clips = len(p.lift_clip_z())
     ties = p.deck_cable_ties()
+    lf = p.levelling_foot_design()
     hangers = len(p.trough_hanger_y)
     st = [
         Step("Prepare the printed parts and the test print", ["lift_bearing_fit_ring"], [
@@ -77,20 +78,28 @@ def steps(p: Feeder) -> list[Step]:
              "screw is tight. While the mast rails are loose, drill 5.5 mm down through each one at the four mast "
              "posts' core bores (step 5) and push the eight M5 x 50 up through from below: their heads bear on the "
              "bottom slot's lips.", new_subassembly=True),
-        Step("Levelling feet", ["levelling_foot"],
-             [("M6 T-nut (slot 6) + M6 jam nut (levelling foot)", 2)], "13 mm spanner",
-             f"Slide an M6 T-nut into the net beam's bottom slot {p.foot_half_y:g} mm either side of the middle and "
-             "screw a foot's stud up into each. Set them to take the beam's ends just off the ground once the "
-             "wheels carry the rest, then lock each with its jam nut.", reach=1.0),
-        Step("Drive and idler wheels", ["drive_bracket", "idler_bracket", "gearmotor", "wheel"],
+        Step("Levelling feet", ["foot_block", "levelling_foot"],
+             [("M5 x 12 button head + T-nut (levelling feet)", 4), ("M6 nut + M6 thin jam nut (levelling feet)", 2)],
+             "3 mm hex key, 10 mm spanner",
+             f"Slide two M5 T-nuts into the net beam's bottom slot at each end, {p.foot_half_y:g} mm either side of the "
+             f"middle, {2 * p.foot_screw_dy:g} mm apart, and screw a foot block up to them (two M5 x 12 up through its "
+             "flange), its nut slot facing the rear. Slide an M6 nut into each block's slot, run the jam nut onto the "
+             "foot's stud and screw the stud up through the captive nut. Set the feet to take the beam's ends just "
+             "off the ground once the wheels carry the rest, then hold the pad and run the jam nut up tight under "
+             f"the block with the 10 mm spanner. Each pad rises {lf['up_mm']:.0f} mm or drops {lf['down_mm']:.0f} mm "
+             "from level ground.", reach=1.0),
+        Step("Drive and idler wheels", ["drive_bracket", "idler_bracket", "gearmotor", "wheel", "idler_axle_spacer"],
              [("M5 x 12 button head", 8), ("M5 T-nut (slot 6)", 8), ("M3 x 8 screw", 12),
-              ("608 bearing, 8 x 22 x 7", 2), ("M8 x 60 bolt + nyloc nut", 2)],
+              (F.idler_axle_spec(), 2)],
              "3 mm and 2.5 mm hex keys, two 13 mm spanners",
              "Screw each gearmotor's face to the inside of a drive bracket (six M3 x 8), shaft out through the 14 mm "
              "hole. Bolt the drive brackets near the net beam and the idler brackets near the rear rail to the side "
-             "rails' outer slots (two M5 x 12 into T-nuts each). Press a 608 into each idler bracket's bore; the "
-             "idler wheels turn on an M8 x 60 through the bearing. Push the drive wheels' hubs onto the 6 mm D "
-             "shafts, flat to the grub screw, 2 mm off the bracket.", reach=2.5),
+             "rails' outer slots (two M5 x 12 into T-nuts each). The idler axles are fixed: push an "
+             f"M8 x {F.IDLER_AXLE_LEN} out through each idler bracket's 8.4 mm hole from the inside, then a "
+             "spacer, the wheel (its own two 608s turn) and a second spacer, and tighten the nyloc outside with the "
+             "head held: it clamps the hub's inner races, so the bolt does not turn. Spin the wheel: it should run "
+             "free with no end play. Push the drive wheels' hubs onto the 6 mm D shafts, flat to the grub screw, "
+             "2 mm off the bracket.", reach=2.5),
         Step("Mast posts and cable crossbar", ["mast_post", "cable_crossbar"],
              [("2020 corner bracket with M5 screws and T-nuts (cable crossbar)", 2)], "4 mm and 3 mm hex keys",
              "Tap both core bores of each end of the four posts M5. Stand each post on its mast rail over two of "
@@ -113,14 +122,22 @@ def steps(p: Feeder) -> list[Step]:
              "plate through its slots (M3 x 12, washer and nut under the plate), set mid-slot for now; the last "
              "step sets it. (The pinion rides 5.5 mm over the stepper's face on its shaft, which is not modelled.)",
              reach=6.0),
-        Step("Turntable bearing, plate and gear sector",
-             ["turntable_bearing", "az_gear_sector", "turntable_plate", "cable_gland"],
-             [("M5 x 12 button head", 8), ("M5 nut (turntable bearing)", 8),
-              ("M4 x 12 socket cap screw (azimuth)", 3)], "3 mm hex key, 8 mm spanner",
-             "Bolt the bearing's fixed ring to the mast plate (four M5 x 12 up from under the plate, nuts on the "
-             "ring, through the access hole in the other ring) and the turntable plate to its turning ring (four "
-             "from above, nuts under the ring). If your bearing's rings are tapped, leave the nuts out. Screw the "
-             "gear sector up under the plate's +y edge, three M4 x 12 from above. Turn the plate by hand through "
+        Step("Turntable bearing", ["turntable_bearing", "turntable_bearing_ring"],
+             [(F.BEARING_SCREW, 4)], "3 mm hex key, 8 mm spanner",
+             "Set the bearing on the mast plate with the fixed (lower) ring's access hole over the plate's "
+             f"{p.bearing_access_d:g} mm access hole and its four holes over the plate's. Turn the upper ring until "
+             "its access hole is over one of them, drop an M5 x 16 through both, head down on the fixed ring, and "
+             "run a nyloc on under the plate, the head held with the key through the access hole. Turn the upper "
+             "ring 90 deg to the next hole and repeat. The heads sit in the gap between the rings, where the upper "
+             "ring's heads will pass over them.", reach=1.0),   # the balls (not drawn) fill the race's 0.5 mm
+        Step("Turntable plate and gear sector", ["az_gear_sector", "turntable_plate", "cable_gland"],
+             [(F.BEARING_SCREW, 4), ("M4 x 12 socket cap screw (azimuth)", 3)], "3 mm hex key, 8 mm spanner",
+             "Lay the turntable plate on the upper ring, its four 5.5 mm holes over the ring's (the gear sector "
+             "is not on yet, so plate and ring turn all the way round). Turn them until one hole is over the mast "
+             "plate's access hole, push an M5 x 16 up from under the mast plate through the access holes and the "
+             "upper ring and plate, head in the gap, and run a nyloc on above, the head held with the key from "
+             "below. Turn 90 deg and repeat for the other three. Then screw the gear sector up under the plate's "
+             "+y edge, three M4 x 12 from above. Turn the plate by hand through "
              f"+-{p.az_stop_deg:g} deg: the sector meshes with the pinion all the way and stops on the pads. Push "
              "the cable gland into the plate's centre hole from above."),
         Step("Trunnion cheeks", ["cheek_foot", "trunnion_cheek", "trunnion_cheek_elev"],
@@ -177,11 +194,12 @@ def steps(p: Feeder) -> list[Step]:
              reach=F.ELEV_EYE_MM - 2.5),
         Step("Deck, battery and stepper driver carrier", ["base_deck", "battery", "stepper_driver_carrier"],
              [("M5 x 12 button head", 10), ("M5 T-nut (slot 6)", 10),
-              ("25 mm hook-and-loop strap, 600 mm (battery)", 1), ("M3 x 16 screw + nut (stepper driver carrier)", 4)],
-             "3 mm and 2.5 mm hex keys",
+              ("25 mm hook-and-loop strap, 600 mm (battery)", 1), (F.carrier_screw(), 4)],
+             "3 mm and 2.5 mm hex keys, 5.5 mm spanner",
              "Bolt the deck onto the side rails' top slots (ten M5 x 12 into T-nuts). Strap the battery down through "
              "the two slots, terminals toward the electronics. Screw the stepper driver carrier to the deck's M3 grid "
-             "(four M3 x 16, nuts below), terminals to +y."),
+             f"(four M3 x {F.carrier_screw_len()} down through the block and its standoffs, nuts under the deck, held "
+             "with a spanner from below), terminals to +y."),
         Step("Hopper posts and braces", ["hopper_post_rear", "hopper_post_front", "hopper_brace_x", "hopper_brace_y"],
              [("M5 x 16 button head (hopper)", 8), ("2020 corner bracket with M5 screws and T-nuts", 6)],
              "3 mm hex key, a second person",
@@ -273,12 +291,12 @@ def steps(p: Feeder) -> list[Step]:
               ("2020 corner bracket with M5 screws and T-nuts (lift)", 2),
               ("8 mm axle, 60 mm, + two 608 bearings + e-clips", 1),
               ("PU cleat welding by the belt supplier (flights)", flights),
-              ("M3 x 12 countersunk screw + nut (flight caps)", 2 * flights),
+              (f"M3 x {p.lift_cap_screw:g} countersunk screw (ISO 10642) + washer + nyloc nut (flight caps)", 2 * flights),
               ("UHMW-PE tape, 25 mm wide, self-adhesive", 1)],
-             "3 mm hex key, 8 mm spanner, a second person",
+             "3 mm and 2 mm hex keys, 8 mm and 5.5 mm spanners, a second person",
              "Stick the UHMW tape on both 20 mm faces of the spine. Stand the spine in the boot's slot through the "
              "base plate and square it with the two 2040 corner brackets. Screw a flight cap to each welded cleat "
-             f"(two M3 x 12 countersunk, {2 * flights} in all). Loop the belt over the bottom pulley and up the spine, "
+             f"(two M3 x {p.lift_cap_screw:g} countersunk, a washer and a nyloc on the cleat's back, {2 * flights} in all). Loop the belt over the bottom pulley and up the spine, "
              f"fit the {clips} rod clips up the spine with the three rods through them, then the head on the spine's "
              "top with the top pulley on its axle inside the belt loop. Tension with the jack screws to the figure "
              "in their notes, then tighten the head's four side M5s. Brace the spine to the front hopper post with "
@@ -370,6 +388,7 @@ def joints(p: Feeder) -> list[Joint]:
     rod_out = F._rod_y(p) + p.shuttle_rod_t / 2
     crank_out = F._crank_y(p) + p.shuttle_rod_t / 2
     gd = p.lift_shaft_design()
+    spring_d = p.spring_bracket_design()
     gm_x = p.lift_x_pulley + F.GM_SCREW_R * math.cos(math.radians(30))
     gm_z = p.lift_z_bottom + F.GM_SCREW_R * math.sin(math.radians(30))
     return [
@@ -398,7 +417,7 @@ def joints(p: Feeder) -> list[Joint]:
               (hx, hy, 0.0), "z", p.mast_top_z + p.plate_t + p.home_bracket_t, -1, 1.7, 2.75,
               nut_h=M3_NUT_H, extra=WASHER[3]),
         Joint("head pivot", "M8 x 120 bolt + nyloc nut + 4 washers", 120, 8, "nut", (p.head_x, 0.0, p.pivot_z), "y",
-              cheek_out, -1, 4.3, 6.5, extra=2 * WASHER[8], far="trunnion_cheek_elev"),
+              cheek_out, -1, 4.3, 6.5, extra=2 * WASHER[8], far="trunnion_cheek_elev", hex_head=True),
         Joint("deck to side rail", "M5 x 12 button head", 12, 5, "tnut", (deck_x, hw, 0.0), "z",
               p.rail_top + p.plate_t, -1, 2.75, 4.75, "side_rail"),
         Joint("drive bracket to side rail", "M5 x 12 button head", 12, 5, "tnut",
@@ -433,11 +452,12 @@ def joints(p: Feeder) -> list[Joint]:
               (0.0, 0.0, p.cable_clamp_z), "x", clamp, -1, 2.75, 4.75, "cable_crossbar"),   # head drops in from above
         Joint("elevation pin (rod eye) through the guard plate", F.elev_pin_spec_short(), F.ELEV_PIN_SHOULDER, 5,
               "clamp", _hw(p, p.elev_pin_x, p.elev_pin_z), "y", lay["pin"]["seat"], 1, 3.2, 5.0, "head_guard_plate",
-              far="head_guard_plate", thread=F.SHOULDER[5][1], nut_h=F.THIN_NUT[5][0], free=F.ELEV_EYE_W, bolt="elev_pin"),
+              far="head_guard_plate", thread=F.SHOULDER[5][1], nut_h=F.THIN_NUT[5][0], free=F.ELEV_EYE_W, bolt="elev_pin",
+              step="Hang the head"),
         Joint("elevation anchor (anchor eye) through the cheek's tab", F.elev_pin_spec_short(anchor=True),
               F.ELEV_ANCHOR_SHOULDER, 5, "clamp", (ax_w, 0.0, az_w), "y", lay["anchor"]["seat"], 1, 3.2, 5.0,
               "trunnion_cheek_elev", far="trunnion_cheek_elev", thread=F.SHOULDER[5][1], nut_h=F.THIN_NUT[5][0],
-              free=F.ELEV_EYE_W, bolt="elev_anchor_bolt"),
+              free=F.ELEV_EYE_W, bolt="elev_anchor_bolt", step="Hang the head"),
         Joint("shuttle pin through the rod and the plate's slot", f"M4 shoulder bolt, 5 x {F.SHUTTLE_PIN_SHOULDER:g}",
               F.SHUTTLE_PIN_SHOULDER, 4, "clamp", (p.head_x + xs0, 0.0, p.launch_z + p.shuttle_zc), "y", rod_out, -1,
               2.7, 4.5, "feed_shuttle", room=F.SHUTTLE_INSERT_DEPTH, far="feed_shuttle", thread=F.SHOULDER[4][1],
@@ -456,9 +476,81 @@ def joints(p: Feeder) -> list[Joint]:
               F.LIFT_EAR_SCREW, 3, "insert", (p.lift_x_pulley, 0.0, p.lift_z_bottom + F.SPACER_EAR_Z), "y",
               p.lift_y + p.lift_depth / 2 + p.lift_wall + 3.0, -1, 1.7, 2.75, "lift_boot", 6.0,
               insert_len=M3_INSERT_LEN),
+        Joint("lift flight cap through its cleat",
+              f"M3 x {p.lift_cap_screw:g} countersunk screw + washer + nyloc nut (flight caps)", p.lift_cap_screw, 3,
+              "nut", (0, 0, 0), F.lift_flight_cap_location(p) * Location((p.lift_cap_pin_x, p.lift_cap_pin_y, 0)),
+              p.lift_finger_t / 2, -1, 1.7, 2.75, extra=WASHER[3], gap=1.0, step="Lift column"),   # gap: the countersink's mouth
         Joint("deck cable saddle", "M5 x 16 button head + nyloc nut (deck cables)", 16, 5, "nut",
               (saddle_x, saddle_y, 0.0), "z", p.rail_top + p.plate_t + p.deck_saddle_base / 2, -1, 2.75, 4.75),
+        # the idler wheels' fixed axles (2026-11-21): head on the bracket's inside face, nyloc on the outer spacer
+        Joint("idler axle", F.idler_axle_spec(), F.IDLER_AXLE_LEN, 8, "nut", (p.wheel_x[1], 0.0, p.wheel_d / 2), "y",
+              p.base_half_w, 1, 4.3, 6.0, far="idler_axle_spacer", far_last=True, access=True, mirror_y=True,
+              hex_head=True),
+        # the take-up spool's axle (2026-11-21): through both cheeks and the spool, nyloc on the +y cheek
+        Joint("take-up spool axle", f"M4 x {p.spring_axle_len:g} socket cap screw + nyloc nut (spring axle)",
+              p.spring_axle_len, 4, "nut", (spring_d["drum_x"], 0.0, spring_d["drum_z"]), "y",
+              -spring_d["outer_w"] / 2, 1, 2.2, 3.5, far="take_up_spring_bracket", far_last=True, access=True,
+              bench=True),
+        # the driver carrier's four screws, down through its block and standoffs and the deck, nuts under the deck
+        # (a checked joint since 2026-11-21: an M3 x 16 left 1 mm of thread under the deck for a 2.4 mm nut)
+        Joint("driver carrier to deck", F.carrier_screw(), F.carrier_screw_len(), 3, "nut",
+              (F.CARRIER_XY[0] + F.CARRIER_HOLES[0][0], F.CARRIER_XY[1] + F.CARRIER_HOLES[0][1], 0.0), "z",
+              p.rail_top + p.plate_t + F.CARRIER_STANDOFF + F.CARRIER[2], -1, 1.7, 2.75, nut_h=M3_NUT_H, access=True,
+              holes=tuple((F.CARRIER_XY[0] + hx, F.CARRIER_XY[1] + hy, 0.0) for hx, hy in F.CARRIER_HOLES[1:])),
+        # the levelling feet (2026-11-22): the block's flange into the beam's bottom slot, and the jam nut, whose
+        # "head" is the captive nut on the block's bottom wall (the stud is drawn with the foot, so it is the bolt)
+        Joint("levelling foot block to net beam", "M5 x 12 button head + T-nut (levelling feet)", 12, 5, "tnut",
+              (-10.0, p.foot_half_y + p.foot_screw_dy, 0.0), "z", p.rail_z - p.foot_flange_t, 1, 2.75, 4.75,
+              "net_beam", access=True, holes=((-10.0, p.foot_half_y - p.foot_screw_dy, 0.0),), mirror_y=True),
+        Joint("levelling foot jam nut", "M6 nut + M6 thin jam nut (levelling feet)",
+              p.foot_block_z + p.foot_block_wall - p.foot_pad_h, 6, "nut", (-10.0, p.foot_half_y, 0.0), "z",
+              p.foot_block_z + p.foot_block_wall, -1, 3.3, 5.0, nut_h=p.levelling_foot_design()["jam_h_mm"], bolt="levelling_foot",
+              mirror_y=True),
+        # the turntable bearing's rings (2026-11-21): heads in the gap between the rings, nylocs outside
+        Joint("bearing fixed ring to the mast plate", F.BEARING_SCREW, p.bearing_screw_len, 5, "nut",
+              (*F.bearing_holes(p, False)[0], 0.0), "z", p.mast_top_z + p.plate_t + p.bearing_ring_t, -1, 2.75, 4.75,
+              holes=tuple((x, y, 0.0) for x, y in F.bearing_holes(p, False)[1:]), step="Turntable bearing"),
+        Joint("turntable plate to the bearing's turning ring", F.BEARING_SCREW, p.bearing_screw_len, 5, "nut",
+              (*F.bearing_holes(p, True)[0], 0.0), "z", p.turntable_top - p.plate_t - p.bearing_ring_t, 1, 2.75, 4.75,
+              holes=tuple((x, y, 0.0) for x, y in F.bearing_holes(p, True)[1:]), step="Turntable plate"),
     ]
+
+
+def bearing_access_problems(p: Feeder, parts, reach: float = 60.0, tol_mm3: float = 1.0) -> list[str]:
+    """The bearing's eight screw heads sit between its rings, reached only through an access hole, one hole at a
+    time with the turntable turned to it (2026-11-21). For each screw, turn the upper ring (and, for the turning
+    ring's screws, the turntable plate on it) so the right access hole is over or under it, and check that the head
+    and key go in along the axis clear of everything on the work at that step."""
+    from build123d import Axis, Cylinder
+    bad = []
+    axis = Axis((p.head_x, 0.0, 0.0), (0, 0, 1))
+    st = steps(p)
+    z_fixed = p.mast_top_z + p.plate_t + p.bearing_ring_t
+    z_turn = p.turntable_top - p.plate_t - p.bearing_ring_t
+    for turning, title, seat, away in ((False, "Turntable bearing", z_fixed, 1), (True, "Turntable plate", z_turn, -1)):
+        k = next(i for i, s in enumerate(st) if s.title.startswith(title))
+        names = [n for s in st[:k + 1] for n in s.parts if not (turning and n == "az_gear_sector")]
+        shapes = []
+        for pt in parts:
+            if pt.name in names:
+                shapes += [(pt.name, sh) for sh in pt.placed()]
+        ax0, ay0 = F.bearing_access_xy(p, not turning)          # the hole the head goes through
+        a_hole = math.degrees(math.atan2(ay0, ax0 - p.head_x))
+        for x, y in F.bearing_holes(p, turning):
+            a_screw = math.degrees(math.atan2(y, x - p.head_x))
+            # fixed-ring screws: turn the upper ring's access hole over the screw; turning-ring screws: turn the
+            # screw (with the plate and ring) over the fixed access hole
+            turn = a_screw - a_hole if not turning else a_hole - a_screw
+            at = (x, y) if not turning else (ax0, ay0)
+            path = Cylinder(4.75, reach).moved(Location((at[0], at[1], seat + away * (reach / 2 + 0.1))))
+            placed = [(n, sh.rotate(axis, turn) if n in F.TURNTABLE_PARTS else sh) for n, sh in shapes]
+            for n, sh in placed:
+                x_ = path & sh
+                if x_ and x_.volume > tol_mm3:
+                    bad.append(f"turntable bearing: the screw at {a_screw:.0f} deg cannot be reached through the "
+                               f"access hole: {n} in the way ({x_.volume:.0f} mm^3)")
+                    break
+    return bad
 
 
 def end_bore_problems(p: Feeder, parts) -> list[str]:

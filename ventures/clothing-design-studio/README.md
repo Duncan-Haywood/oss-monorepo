@@ -1,7 +1,7 @@
 # Clothing Design Studio
 
 **Say what you want on the shirt. See it, change it, know what it costs.**
-A free, open-source (MIT) browser studio for independent clothing designers:
+A free, source-visible (all rights reserved) browser studio for independent clothing designers:
 design a tee, long-sleeve, sweatshirt or hoodie by talking, typing or dragging,
 compare three versions, cost every piece from your manufacturer's prices, and
 download a tech pack and quote request to send them.
@@ -53,7 +53,7 @@ only in this browser's local storage. `byok.mjs` is a synced copy of
 | File | What |
 |---|---|
 | `catalogue.mjs` | Garments (to scale), print areas, fabrics, methods, colours, compatibility notes |
-| `design.mjs` | The design model, every edit as an operation, undo, three variants, share links |
+| `design.mjs` | The design model, every edit as an operation, undo, three variants (the colour one from the supplier sheet's stock colours when it lists them, `eval/stock-alternatives-2026-11-24.txt`), share links |
 | `commands.mjs` | Spoken or typed sentences to operations, no model |
 | `shade.mjs` | "Make it darker", "a bit more muted", "warmer ink": a colour moved in CIELAB, a nearby catalogue colour used by name, otherwise a custom colour with the nearest stock colour named (`eval/shade-edits-2026-11-19.md`) |
 | `ai.mjs` | Optional model that rewrites free speech into commands |
@@ -107,8 +107,50 @@ uptime, backups of anything you type, or that a URL will keep working. Do not
 use this as a system of record. If a tool needs to survive, export your inputs
 and run it yourself.
 
-MIT licence: [`LICENSE`](LICENSE). Sponsor: https://github.com/sponsors/Duncan-Haywood
+all-rights-reserved notice: [`LICENSE`](LICENSE). Sponsor: https://github.com/sponsors/Duncan-Haywood
 
+
+## "Make it darker" from what the factory stocks (2026-11-24)
+
+A garment colour has to be bought. Mills and blank makers keep a short list of
+colours dyed and on the shelf; anything else is dyed to order, which means a
+lab dip and a minimum dye lot. Until now "make it darker" picked from the
+studio's 50-name catalogue, so most edits landed on a colour the designer's
+factory may not stock, and the cost sheet never knew.
+
+The supplier sheet now carries **stock colours per fabric** and a **custom
+colour** price (lab dip and dye set-up, minimum dye lot in metres): typed on the
+studio page under "Supplier sheet", or as CSV rows (`colour,navy,#1f2a44|*`,
+`dye,setup,120`, `dye,minMetres,300`). With a list:
+
+- relative edits ("make it lighter", "tone it down", "warmer") pick among the
+  colours stocked for the design's fabric. When the exact move lands on none,
+  the studio looks further out (CIEDE2000 20) for a stocked colour that still
+  goes the asked way without changing what was not asked (a grey stays grey,
+  the hue stays within 20 degrees, lightness moves only on a lightness edit),
+  and says what dyeing the exact shade would cost instead;
+- a named colour the sheet does not stock ("make it dusty pink") says so, with
+  the nearest stock colour;
+- the cost adds a **Custom colour dye** line: set-up over the run, plus the
+  dye lot's unused metres at the fabric price (`customDye` in `costing.mjs`),
+  and the run size at which the run fills the lot;
+- swatches not on the list are drawn dashed ("dyed to order on this sheet").
+
+An empty list switches all of this off, and sheets saved before today have none.
+
+**Measured** ([`eval/stock-colour-edits.mjs`](eval/stock-colour-edits.mjs),
+[output](eval/stock-colour-edits-2026-11-24.txt)): the 16 colours the example
+sheet stocks on cotton jersey, times seven plain edits (112). Against the whole
+catalogue, 11 of 112 edits landed on a colour this sheet stocks; with the sheet,
+46 of 112, none going the wrong way. The first version of the wider search let
+charcoal "lighter" become olive and brown "lighter" become red (70 of 112
+stocked); the hue, grey and lightness guards above cut those, at the cost of
+24 edits now offered as a dyed shade instead. At 100 cotton-jersey tees the
+example figures put a dyed shade at 9.72 more per garment, 0.40 once the run
+fills the 300 m lot (232 pieces). **The stock list, dye set-up and lot size on
+the example sheet are placeholders, not a mill's**; the point is that the
+designer's own sheet now drives which colours the voice commands reach and what
+leaving them costs.
 
 ## "When it was darker": a version by how its colours compared (2026-11-18)
 
@@ -556,6 +598,30 @@ on a 30 degree grid, determinism, escaping). Wired into the studio page 2026-11-
 - 2026-11-08: `orderlines.mjs`, `orderlines.html`: colour x size order matrix with a per-colour minimum check, spares and a PO CSV. `node --test orderlines.test.mjs`. Arithmetic on typed shares; no real factory order.
 - 2026-11-08: `salestax.mjs` now covers every state with a sales tax plus DC (47 entries: 46 states and DC; the other 23 states added from memory, same unchecked label; the build host still cannot reach any revenue department site). Still to do: check each state against its own page; local taxes.
 - 2026-11-09: `salestax.mjs`: Illinois (200-order test dropped 2026-01-01), Kentucky (2026-08-01, HB 757), Utah (2025-07-01) and Alaska (2025-01-01) are now sales-only, from web search results citing Avalara (Apr 2026) and Taxually (Oct 2026); the revenue-department sites are still unreachable from the build host. Maine is listed as dropped by one source and left as typed. Test in `salestax.test.mjs`. Other states remain from memory.
+
+## Armhole and bicep graded from M, one sleeve everywhere (2026-11-25)
+
+The 2026-11-22 quality audit's remaining defects. The block took armhole depth as 0.235 of each size's chest (+1.88 cm a size) and the bicep as 0.34 of it (+2.72 cm round a size), about twice a common knit grade, so an XXL armhole came out about 3 cm too deep. Both now start from M's ratios and grade per cm of chest in `grade.mjs`: armhole depth +0.96 cm and bicep girth +2 cm per 8 cm step (typical steps written from general knowledge, not a factory's or standard's rule; `grade: { armhole, bicep }` replaces them). Grading the armhole alone flattened the solved cap by up to 0.73 cm a size; with the bicep graded too it holds within 0.6 cm in every garment and fit (it may dip a few mm at XS and S, where the shoulder is held by the armhole floor, so `grade()`'s monotone check no longer counts the cap). The cutting plan (`marker.mjs`) now sizes its sleeve box from the drafted sleeve rather than its own tee 22 / long sleeve 62 cm table, so it agrees with the pattern and the spec sheet. Regular tee, XS to XXL: armhole depth 22.78 to 27.58 cm (was 20.94 to 30.34).
+
+Checked by tests that recompute from outside the code: the spec sheet's graded sleeve against the drafted one (24 garment-size cases), the run-cost fabric factor against chest x length by hand (XS 0.809, XXL 1.317), and the size-run split against the normal CDF computed in Python (9.1, 23.7, 34.3, 23.7, 7.8, 1.3 %). Seeded mutations (armhole grade back to 0.235, bicep to 0.34, neck ratio 0.09 to 0.1, body length dropped from the fabric factor, size edges off the midpoints) each fail a test. Unproven: no real grade rule or sewn sample compared.
+
+## One grade rule for the pattern and the spec sheet, and a neckband (2026-11-23)
+
+The 2026-11-22 quality audit (a technical designer's checks) found that a sample sewn from the studio's own pattern failed the studio's own spec sheet, the table the tech pack sends to the factory: across-shoulder was out of tolerance in 5 of 6 sizes (pattern 40.0 to 58.2 cm XS to XXL against a spec of 39.4 to 55.8) and the neck in 5 of 6 (pattern 15.1 to 22.3 cm against 18 in every size). The two files typed their own figures.
+
+`grade.mjs` is now the single rule. Size M keeps the block's drafting ratios (18 cm neck opening and 47.4 cm across shoulder on a 100 cm chest, regular tee); other sizes move by a grade per cm of body chest: neck +0.64 cm (about a quarter inch) and across shoulder +1.76 cm per 8 cm chest step, against +1.44 and +3.6 before, which scaled everything with the chest and was about twice a menswear chart's steps. Crewneck and hoodie open the neck by 1 and 3 cm. `pattern.mjs` draws the block from it and `spec.mjs` reads the drafted block, so the numbers cannot drift apart again. A factory's grade rule replaces the typical one with `grade: { neck, shoulder }` in both. The grade steps are typical figures written from general knowledge, not any factory's or standard's rule.
+
+| tee, regular | XS | S | M | L | XL | XXL |
+|---|---|---|---|---|---|---|
+| Across shoulder, pattern = spec (cm) | 41.5* | 44.45* | 47.4 | 50.35* | 53.3* | 56.25* |
+| Neck opening, pattern = spec (cm) | 16.7 | 17.4 | 18.0 | 18.6 | 19.3 | 19.9 |
+| Neckband, cut length (cm) | 35.8 | 37.5 | 39.3 | 41.1 | 42.9 | 44.7 |
+
+\* Since 2026-11-29 (the 2026-11-28 re-audit's defect 0): until then a 4 cm armhole-width floor capped XS and S alone (40.0 and 44.0 cm, steps of 4.0 and 3.4 cm into M against 1.76 above it, which a grader would send back). Now the whole run grades evenly: when the typical +1.76 cm a step would leave the smallest size's armhole under 3.25 cm wide (the narrowest at which every garment, fit and size drafts non-crossing pieces), the step is raised to the least that keeps it, here +2.95 cm, at most +3.2 cm (about 40% of the chest step); past that, as in the slim tee, every size is narrowed by the same amount (1.3 cm) and the steps stay +3.2. Oversized fits keep +1.76. The pattern's notes say which applied and the spec prints the same figure. A factory's own shoulder grade is kept as given, capped at the floor where a size runs out of room. These are judgment figures, not a standard's.
+
+The tee, long sleeve and crewneck now get the missing **neckband**: one rib strip, cut double width and folded (2 cm finished, 2.5 on the crewneck), at 85% of the whole neck seam (both halves of front and back neck, measured along the drafted curves); the hoodie's hood takes the neck. It is drawn, in the DXF, SVG and tiled PDF, in the nest (counted as rib with `only: "rib"`) and in the rectangle cutting plan (`marker.mjs`, which typed its own 0.45 x chest before).
+
+Checked by `grade.test.mjs`: for every garment, fit and size (96 cases) the shoulder point and neck corner are read off the drafted front's stitch ring and run through `sampleCheck` against the spec, all pass; grade steps; M unchanged; the armhole-floor note; a factory grade override moving pattern and spec together; band length and cut size against the measured neck seam; the cutting plan's band equals the drafted one. Unproven: no real grade rule or sewn sample compared; the 85% band ratio is typical for 1x1 rib, a firmer rib wants nearer 90%.
 
 ## Pattern pieces, graded (2026-11-09)
 

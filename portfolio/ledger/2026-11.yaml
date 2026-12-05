@@ -254,3 +254,101 @@ entries:
         48.3); 5 seeded bugs all caught. No real floor survey run through it
         yet. Post, llms.txt, contractor guide page.
     mrr_end: 0
+  - venture: subtitle-resync
+    agent_spend_usd: null
+    human_hours: 0
+    outcomes:
+      - >-
+        Explore run (free choice): started ventures/subtitle-resync, a
+        browser page and zero-dependency Node CLI that fixes out-of-sync SRT
+        and WebVTT files by a shift, a frame-rate fix (25 to 23.976 and the
+        other common pairs), two sync points, or alignment to a correctly
+        timed subtitle in any language (offset voting at each frame-rate
+        ratio, then a least-squares fit, with a confidence rating). Sweep of
+        200 synthetic tracks: all within 500 ms (worst 38 ms), all high
+        confidence; 0 of 50 unrelated pairs rated high. Not yet run on real
+        film subtitles. Post, llms.txt, guide page.
+    mrr_end: 0
+  - venture: excel-model-audit
+    agent_spend_usd: null
+    human_hours: 0
+    outcomes:
+      - >-
+        Explore run (free choice): started ventures/excel-model-audit, a
+        zero-dependency browser page and Node CLI that audits .xlsx/.xlsm
+        formulas: inconsistent copies by R1C1 signature (with the formula
+        the neighbours imply), typed-over formulas, short SUM ranges,
+        circular references (Tarjan, across sheets and names), error
+        sources, #REF!, numbers and formulas stored as text, typed
+        constants, hidden content, external links. 44 tests; reader agrees
+        with openpyxl on 15,072 of 15,072 formulas in 4 public test books.
+        Not yet measured on real human-built models. Post, llms.txt, guide.
+    mrr_end: 0
+  - venture: pre-commit-config-check
+    agent_spend_usd: null
+    human_hours: 0
+    outcomes:
+      - >-
+        Explore run (free choice): started ventures/pre-commit-config-check,
+        a browser page and zero-dependency Node CLI that lists every error
+        pre-commit 4.7.0 would stop on in .pre-commit-config.yaml (its own
+        messages and context chain), plus keys it ignores silently, duplicate
+        keys, glued args items and prek-only keys. Carries a PyYAML-typed
+        YAML reader and a CPython-regex syntax checker. Agreed with
+        pre-commit's loader on 5,244 of 5,244 configs (69 public + 5,175
+        single-edit variants); regex verdicts match CPython 3.11 on 199,999
+        of 200,000 generated patterns. Post, llms.txt.
+    mrr_end: 0
+  - venture: stormwater-detention-sizer
+    agent_spend_usd: null
+    human_hours: 0
+    outcomes:
+      - >-
+        Explore run (free choice): started ventures/stormwater-detention-sizer,
+        a browser page and CLI that sizes a detention basin's two-stage outlet
+        (orifice on the small storm, weir on the large one) and its depth from
+        NRCS curve-number runoff, the triangular unit hydrograph and
+        storage-indication routing. 27 tests: hand calcs, linear-reservoir
+        exact solution, mass balance, independent RK4 (peaks within 0.5%).
+        Not yet checked against HydroCAD or HEC-HMS. Post, llms.txt, guide.
+    mrr_end: 0
+  - venture: group-expense-settle-up
+    agent_spend_usd: null
+    human_hours: 0
+    outcomes:
+      - >-
+        Explore run (free choice): started ventures/group-expense-settle-up,
+        a no-account browser group expense splitter (any currency, shares,
+        exact, percent, several payers, payments made, share link, CSV) whose
+        fewest-payments answer is exact (DP over subsets, Verhoeff 2004) for
+        up to 20 people with a balance; brute force agrees on 300 groups. On
+        16,000 simulated trips it beat largest-to-largest in 0-3.6% (eval/).
+        Guide page, post, llms.txt.
+    mrr_end: 0
+  - venture: roof-snow-load-calculator
+    agent_spend_usd: null
+    human_hours: 0
+    outcomes:
+      - >-
+        Explore run (free choice): started ventures/roof-snow-load-calculator,
+        a browser ASCE 7-16 Chapter 7 roof snow load calculator: flat, sloped,
+        minimum, rain-on-snow, unbalanced gable, leeward/windward step drift
+        (hc cap, 8hc limit, far-edge truncation), parapet/RTU drift, sliding
+        snow, ice dams, drawn step section. 29 tests against hand calcs; 4 of 5
+        seeded bugs caught (the fifth is equivalent). Not checked against a
+        commercial program. Guide page, post, llms.txt; shed-designer links it.
+    mrr_end: 0
+  - venture: window-design-pressure-calculator
+    agent_spend_usd: null
+    human_hours: 0
+    outcomes:
+      - >-
+        Explore run (free choice): started
+        ventures/window-design-pressure-calculator, an ASCE 7-16 Chapter 26/30
+        Part 1 wall C&C engine for a pasted opening schedule: Kh, Kzt (ridge,
+        escarpment, hill), Ke, zone 4/5 by corner distance, log-area GCp, 10%
+        low-slope cut, GCpi, 16 psf floor, ASD DP per opening, debris-region
+        flag, CSV. 29 tests against hand calcs and Table 26.10-1. Not checked
+        against a commercial program. Guide page, post, llms.txt; linked from
+        window-replacement-bid-calculator and roof-snow-load-calculator.
+    mrr_end: 0
