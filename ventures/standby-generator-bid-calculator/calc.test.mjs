@@ -238,3 +238,24 @@ test('the propane-vs-natural-gas FAQ\'s worked numbers stay locked to the arithm
   assert.equal((lp.materialsCost - ng.materialsCost).toFixed(2), '475.00');
   assert.equal(Math.round(lp.price - ng.price), 974);
 });
+
+// Quality audit 2026-12-05 (round 142): the headline said "installed price"
+// while the optional generator-hardware field sat at $0.
+test('the headline label says when the generator is not priced in', async () => {
+  const { priceLabel } = await import('./calc.mjs');
+  const bare = calculateBid(defaultInputs());
+  assert.equal(priceLabel(bare), 'install price, generator not included');
+  const full = calculateBid({ ...defaultInputs(), generatorHardware: 5500 });
+  assert.equal(priceLabel(full), 'installed price');
+  assert.ok(full.price > bare.price + 5500);
+});
+
+// NEC Ch. 9 Table 8 (#3 Cu, 52,620 cmil) with K = 12.9: VD = 2·K·I·L / cmil.
+// 91.67 A over 20 ft at 240 V is 0.899 V, 0.375 %. Pins K and the cmil table.
+test('voltage drop matches the NEC Chapter 9 Table 8 hand calculation', () => {
+  const wire = WIRE_TABLE.find((row) => row.awg === 3);
+  assert.equal(wire.circularMils, 52620);
+  const pct = voltageDropPercent({ amps: 91.67, runFeet: 20, circularMils: wire.circularMils });
+  assert.ok(Math.abs(pct - (2 * 12.9 * 91.67 * 20) / 52620 / 240 * 100) < 1e-9);
+  assert.ok(Math.abs(pct - 0.3746) < 0.0005);
+});

@@ -351,6 +351,14 @@ function moneyInputs(input) {
  * Price a residential standby-generator install from the machine, the
  * transfer switch, the pad, the fuel, and the setback.
  */
+// The headline figure is a full installed price only when the generator
+// itself is priced in; the hardware field is optional and defaults to $0.
+export function priceLabel(result) {
+  return result && result.materials && result.materials.generatorHardware > 0
+    ? 'installed price'
+    : 'install price, generator not included';
+}
+
 export function calculateBid(input) {
   const generatorKw = number(input.generatorKw ?? 0, 'Generator kW', { allowZero: false });
   if (generatorKw > MAX_KW) {

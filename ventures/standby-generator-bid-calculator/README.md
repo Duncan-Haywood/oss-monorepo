@@ -46,9 +46,12 @@ Two rules of the trade are what the flat price cannot see:
    often a buried line. Eighteen inches off the house is a different labor
    day than forty feet behind a detached garage.
 
-At the default rates a typical 22 kW natural-gas hang lands near $6,100. The
-same crew on a 26 kW propane far-yard set with a poured pad, a 60-foot trench,
-and a 400 A ATS lands near $15,800 — about 2.6× the easy job. That comparison
+At the default rates a typical 22 kW natural-gas hang lands near $6,100 for the
+install, before the generator itself (enter its price in the optional hardware
+field to get a full installed price). The same crew on a 26 kW propane far-yard
+set with a poured pad, a 60-foot trench, and a 400 A ATS lands near $13,700 —
+about 2.2× the easy job (`vs-a-flat-8000-generator-special.test.mjs` pins both
+figures to the code). That comparison
 is the number the installer holds when a homeowner asks them to “just do what
 you did at the last house.”
 
