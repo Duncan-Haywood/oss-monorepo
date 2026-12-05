@@ -2153,3 +2153,29 @@ publishing a list. A test in Job Shop Quote's code prices both conditions
 with the app's costing engine and checks every figure to the cent. The app
 does not measure area, fill baskets or keep a per-pound list, so that
 arithmetic is the estimator's, and the guide says so.
+
+## Update, 5 December 2026: stainless, and why "aluminum times three" is wrong
+
+A new guide, [how to quote stainless steel
+machining](https://marisstella.app/jobshop/how-to-quote-stainless-steel-machining),
+prices one made-up manifold block (a 3 × 2 × 1.25 in blank, 3.3 cu in of
+chips) in 6061 aluminum, 303, 304 and 316 at 10, 100 and 500.
+
+- **No flat multiplier.** The 304 block's line total is 3.05, 3.09 and 3.17
+  times the aluminum one at the three breaks: setup matters less as the lot
+  grows, while the per-part costs that stainless inflates (bar, cutting
+  minutes, tool wear) do not shrink.
+- **The end mills are a real line.** $6.09 a block in 304 against 24¢ in
+  aluminum, about 15% of the 304 cost at 100.
+- **303 is worth a question.** Where the drawing and the customer allow it,
+  the same block in 303 is $34.41 each at 100 against $43.32 in 304; 304
+  costs 18 to 26% more. The guide says never to swap a grade without written
+  approval.
+- **316 is mostly the bar** here, and the passivation lot minimum is the whole
+  passivation charge until the 500 break.
+
+Every price, removal rate, feed, tool life and time in it is made up. A test
+in Job Shop Quote's code prices all four materials with the app's costing
+engine and checks every figure to the cent. The app has no machinability
+model, so the minutes and tool life are the estimator's, and the guide says
+so.
