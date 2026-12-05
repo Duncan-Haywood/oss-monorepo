@@ -1,0 +1,129 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01AcxTtK29jkgevWbqLyrqyL",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T05:06:51Z",
+  "ended": "2026-12-05T05:16:50Z",
+  "wall_minutes": 10.14,
+  "tokens_in": 6946627,
+  "tokens_out": 69186,
+  "cost_usd": 4.38,
+  "tool_calls": 87,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21628",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/security_next.py",
+      "issue": "none to take (90 queued, all claimed); usual result, noted only for completeness"
+    },
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "issue": "step 2 says spot-check one claimed recomputation; the PTO auditor's summary said 7 correctness checks while its file holds 5 (4 pass, 1 fail), caught only by reading the file before quoting it in the post"
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-12-05-quality-audit-round-143.md"
+  ],
+  "goal": null,
+  "notes": "Mode sample, seed 2026-12-05-c-8781, round 143. Subjects: ventures/ebay-transaction-report-analyzer (c2 v2 claims3, not at bar; high defect: variations of one Item ID costed at first SKU's price, fixed), ventures/pto-accrual-liability-calculator (c3 v2 claims3, not at bar; 1,200 comma split and NaN-on-bad-settings fixed; payroll tax only loaded when payout owed left as Known gap). Share meeting the bar this round: 0 of 2; overall sampled 43 of 470 (Wilson 7-12%). Fix PRs: #21628 (same PR); 6 defects marked fixed_by, 6 surviving mutants re-run after fixes and all now caught. Spot-checked: PTO example roster 25,616.25/27,575.89/39,313.06 and eBay probe totals plus variation repro, both re-run by me.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "b983e14e-0801-558f-8665-6f6aa834777b",
+    "transcripts": 3,
+    "first": "2026-12-05T05:06:51Z",
+    "last": "2026-12-05T05:17:00Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 84,
+        "input": 168,
+        "output": 69186,
+        "thinking": 19338,
+        "cache_read": 6666691,
+        "cache_write_5m": 191953,
+        "cache_write_1h": 87815,
+        "api_equivalent_usd": 4.38,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 84,
+      "input": 168,
+      "output": 69186,
+      "thinking": 19338,
+      "cache_read": 6666691,
+      "cache_write_5m": 191953,
+      "cache_write_1h": 87815,
+      "api_equivalent_usd": 4.38,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.96,
+    "tool_calls": 87,
+    "tools": {
+      "Bash": 76,
+      "Write": 3,
+      "Read": 3,
+      "Agent": 2,
+      "SubagentHandback": 2,
+      "ReadNotifications": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 10.14,
+      "active_minutes": 6.87,
+      "model_minutes": 4.74,
+      "tool_minutes": 2.12,
+      "waiting_on_human_minutes": 3.28,
+      "human_prompts": 3,
+      "stalls": 0,
+      "subagent_minutes": 7.79
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 8.0,
+      "basis": "two independent expert audits (~3h each) plus two small fixes with tests and a post",
+      "rate_usd_per_hour": 100.0,
+      "usd": 800.0
+    },
+    "leverage": 182.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
