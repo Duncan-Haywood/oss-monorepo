@@ -19,7 +19,7 @@ node cli.mjs providers
 
 ## What it is not
 
-Arithmetic on a event volume at approximate public list prices dated in the source
+Arithmetic on an event volume at approximate public list prices dated in the source
 (`PRICES_AS_OF`) and editable. It ignores session replay and performance traces, log retention, seats,
 contracts, sampling, grouping and each vendor's own definition of a billable event, so it compares the per-event line
 and does not forecast an invoice. Not a quote, a guarantee or advice. Not affiliated with any

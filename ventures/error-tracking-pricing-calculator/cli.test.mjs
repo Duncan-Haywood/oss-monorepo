@@ -39,3 +39,9 @@ test("crossover lists segments", () => {
   assert.equal(r.status, 0);
   assert.match(r.stdout, /cheapest:/);
 });
+
+// Quality audit 2026-12-05 (round 149): a blank --events read as 0 and printed a $0 report, exit 0.
+test("a blank number is a usage error, not zero", () => {
+  assert.equal(run("compare", "--events", "").status, 2);
+  assert.equal(run("compare", "--events", "  ").status, 2);
+});

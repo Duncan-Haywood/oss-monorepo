@@ -45,3 +45,14 @@ test("index links one hop to the sibling estimators", async () => {
   const idx = await read("index.html");
   for (const slug of ["supabase-bill-estimator", "vercel-bill-estimator", "neon-bill-estimator", "auth-mau-pricing-calculator", "sms-segment-cost-calculator", "product-analytics-pricing-calculator", "uptime-monitoring-pricing-calculator"]) assert.match(idx, new RegExp(`href="\\.\\./${slug}/"`));
 });
+
+// Quality audit 2026-12-05 (round 149): claims and input handling the page got wrong.
+test("the page does not claim an as-of line or a flat fee it lacks, and hides a stale report on bad input", async () => {
+  const index = await read("index.html");
+  const docs = await read(DOCS);
+  assert.doesNotMatch(index, /shown with an as-of line/);
+  assert.doesNotMatch(docs, /flat fee/);
+  assert.doesNotMatch(docs, /Many vendors accept Sentry/);
+  assert.match(index, /#report-card"\)\.hidden = true; return; \}/);
+  assert.match(index, /Math\.max\(-50, Number\(\$\("#growth"\)/);
+});
