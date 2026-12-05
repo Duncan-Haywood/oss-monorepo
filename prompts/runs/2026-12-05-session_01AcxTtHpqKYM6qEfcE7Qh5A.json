@@ -7,33 +7,140 @@
   "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
   "follow_up_inputs": [],
   "model": "claude-opus-5-5",
-  "models_seen": [],
-  "started": null,
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T23:06:48Z",
   "ended": "2026-12-05T23:11:39Z",
-  "wall_minutes": null,
-  "tokens_in": null,
-  "tokens_out": null,
-  "cost_usd": null,
-  "tool_calls": null,
-  "task": null,
-  "projects": [],
-  "pr": null,
-  "repo": null,
+  "wall_minutes": 10.57,
+  "tokens_in": 7578517,
+  "tokens_out": 59409,
+  "cost_usd": 4.0953,
+  "tool_calls": 79,
+  "task": "quality audit round 157 (sample mode)",
+  "projects": [
+    "ventures/childcare-center-break-even-calculator",
+    "ventures/conjoint-analysis"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21703",
+  "repo": "Duncan-Haywood/oss-monorepo",
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
   "ci_failures_before_green": null,
   "review_findings": null,
-  "tests_added": null,
-  "outcome": null,
-  "errors": [],
+  "tests_added": 8,
+  "outcome": "success",
+  "errors": [
+    "Auditor's scratchpad mnl.py needed CLI args; I spot-checked importance from the tool's coefficients instead."
+  ],
   "integrity_issues": [],
-  "doc_friction": [],
-  "deviations": [],
-  "writeups": [],
+  "doc_friction": [
+    {
+      "file": "platform/security/risk_review.py",
+      "issue": "Flags 'number one' as a marketing claim in childcare index.html; the phrase is pre-existing FAQ prose ('child number one over it'), a false positive."
+    },
+    {
+      "file": "platform/ci/quality_audit.py",
+      "issue": "sample listed 33 open round PRs (rounds 34 to 156), many from 2026-12-03 and 12-05; stalled round PRs pile up and slow the replay step's output to read."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "why": "Audited one subject myself instead of one agent per subject; the childcare tool is ~130 lines, cheaper to audit inline.",
+      "did": "one agent for conjoint-analysis, childcare audited in-session",
+      "result": "both audits validated; one recomputation of the agent's spot-checked"
+    },
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "why": "Fixes landed in the round's own PR rather than separate fix PRs, as earlier rounds do; scores recorded before the fixes.",
+      "did": "separate commits per subject in PR #21703, defects marked fixed_by that PR",
+      "result": "mutants that survived are now caught (7 of 7)"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-12-05-quality-audit-round-157.md"
+  ],
   "goal": null,
-  "notes": "",
+  "notes": "Seed 2026-12-05-q-4d0a, round 157. Subjects: ventures/childcare-center-break-even-calculator (2/3/1/3/2/2/2, misses bar), ventures/conjoint-analysis (3/3/2/3/3/3/3, misses on verification only). Share meeting bar this round: 0 of 2; overall sampled 43 of 470 (Wilson 7%-12%). Fix PR: #21703 (childcare sustained break-even past a ratio cliff + uncited FAQ range removed + 4 tests; conjoint none-share and part-worth SE tests, Johnson-Orme level count, default product name, dead code). Spot-check: recomputed conjoint importance (price 60.05%) from the tool's coefficients.",
   "corrections": [],
-  "redteam": null
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "0bb96581-88b7-5a77-bcb4-975b3221c9cb",
+    "transcripts": 2,
+    "first": "2026-12-05T23:06:48Z",
+    "last": "2026-12-05T23:17:22Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 79,
+        "input": 160,
+        "output": 59409,
+        "thinking": 12833,
+        "cache_read": 7354304,
+        "cache_write_5m": 118923,
+        "cache_write_1h": 105130,
+        "api_equivalent_usd": 4.0953,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 79,
+      "input": 160,
+      "output": 59409,
+      "thinking": 12833,
+      "cache_read": 7354304,
+      "cache_write_5m": 118923,
+      "cache_write_1h": 105130,
+      "api_equivalent_usd": 4.0953,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.97,
+    "tool_calls": 79,
+    "tools": {
+      "Bash": 74,
+      "Read": 2,
+      "Agent": 1,
+      "Write": 1,
+      "SubagentHandback": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 10.57,
+      "active_minutes": 9.19,
+      "model_minutes": 6.41,
+      "tool_minutes": 2.78,
+      "waiting_on_human_minutes": 1.38,
+      "human_prompts": 4,
+      "stalls": 0,
+      "subagent_minutes": 5.19
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "two audits (~2.5 h each for a senior reviewer with an independent MNL refit) plus fixes and post",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 146.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
 }
