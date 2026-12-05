@@ -1,0 +1,131 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01EhTJVMkLqXXevwCZ59Cc61",
+  "track": "creative",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T10:55:43Z",
+  "ended": "2026-12-05T10:57:48Z",
+  "wall_minutes": 2.22,
+  "tokens_in": 1696960,
+  "tokens_out": 7379,
+  "cost_usd": 0.9096,
+  "tool_calls": 25,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21653",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/creative_due.py",
+      "issue": "Named saints-by-candlelight as due although six open PRs (#21286, #21354, #21371, #21377, #21441, #21464) all claim episode 191 and all stalled with green checks. It counts only merged front matter, so concurrent runs keep writing new 191s that collide instead of landing the queue. It could list open PRs per shelf and point at the stalled ones."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/creative/prompt-0.md",
+      "why": "The prompt says to write a new piece for the due shelf, but six finished episode-191 PRs were already stalled on it. A seventh would only add to the pile-up.",
+      "did": "Re-landed stalled PR #21464 (Saint Lucy, feast 13 December) on today's main after an adversarial editorial re-read, per land-your-work.md 'Ready PRs that stalled'.",
+      "result": "Episode 191 landed in time for the feast; the five other stalled 191s still need renumbering and landing by later runs."
+    },
+    {
+      "file": "prompt.md",
+      "why": "No new blog post: the work is one re-landed episode, which a post wouldn't add to.",
+      "did": "No writeup",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Saints by Candlelight, slug lucy-and-the-lamp-on-the-road-to-catania (episode 191), re-landed from PR #21464. Text only: the audio cap is at 581 of 400 MB. Security queue had 0 workable alerts; ideas inbox was empty.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "81c35225-2c98-537d-ae94-d396a073e463",
+    "transcripts": 1,
+    "first": "2026-12-05T10:55:43Z",
+    "last": "2026-12-05T10:57:57Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 24,
+        "input": 45,
+        "output": 7379,
+        "thinking": 1255,
+        "cache_read": 1642759,
+        "cache_write_5m": 0,
+        "cache_write_1h": 54156,
+        "api_equivalent_usd": 0.9096,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 24,
+      "input": 45,
+      "output": 7379,
+      "thinking": 1255,
+      "cache_read": 1642759,
+      "cache_write_5m": 0,
+      "cache_write_1h": 54156,
+      "api_equivalent_usd": 0.9096,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.968,
+    "tool_calls": 25,
+    "tools": {
+      "Bash": 25
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 2.22,
+      "active_minutes": 2.22,
+      "model_minutes": 1.48,
+      "tool_minutes": 0.74,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.0,
+      "basis": "editor re-reading and re-landing one finished episode",
+      "rate_usd_per_hour": 100.0,
+      "usd": 100.0
+    },
+    "leverage": 109.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
