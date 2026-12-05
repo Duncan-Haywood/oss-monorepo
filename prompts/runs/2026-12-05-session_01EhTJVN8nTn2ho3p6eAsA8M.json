@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Merge refused (HTTP 405): required check risk-review never ran. Every pull_request_target run of priv-risk-review.yml and priv-security-gate.yml has been startup_failure (0 jobs) since 2026-12-02 22:33 UTC, on every PR; the workflow files are unchanged since before the last success, so the cause is outside the tree (Actions settings/policy/billing), unreadable through this session's proxy. main has not moved since 2026-12-02 03:26."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -71,7 +73,7 @@
     "ventures/einvoice-pro/apps/einvoice-preflight/ROADMAP.md (Done entry)"
   ],
   "goal": null,
-  "notes": "Explore idea: close the no-model explanation gap for bet #3 one rule family at a time, starting with BR-DEC (the most mechanical). Found that BR-DEC-13/-15 never fire in UBL (a CEN artefact XPath bug) and compare values in CII. Also found: priv-portfolio-pages.yml has failed on every scheduled run since 2026-12-04 at the shard Worker deploy with Cloudflare 'Invalid access token' (9109); owner notified. Fixed the guides index printing '1013 pages' (formatCount) that the new pages tipped over 1,000.",
+  "notes": "Explore idea: close the no-model explanation gap for bet #3 one rule family at a time, starting with BR-DEC (the most mechanical). Found that BR-DEC-13/-15 never fire in UBL (a CEN artefact XPath bug) and compare values in CII. Also found: priv-portfolio-pages.yml has failed on every scheduled run since 2026-12-04 at the shard Worker deploy with Cloudflare 'Invalid access token' (9109); owner notified. Fixed the guides index printing '1013 pages' (formatCount) that the new pages tipped over 1,000. PR #21629 is ready with every other check green; it merges once the required gates can start again.",
   "corrections": [],
   "redteam": null,
   "usage": {
