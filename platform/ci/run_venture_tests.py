@@ -317,10 +317,15 @@ def js_commands(slug):
     return out, installs
 
 
-def run_js(slug, timeout):
+def run_js(slug, timeout, first=1, total=None, found=None, t0=None):
     """(ok, output, ran, why) for the steps js_commands finds: `ran` is the (workflow, command)
-    pairs that ran, `why` the reason the rest did not (no pnpm here, the registry unreachable)."""
-    steps, installs = js_commands(slug)
+    pairs that ran, `why` the reason the rest did not (no pnpm here, the registry unreachable).
+    `first`/`total` number its progress lines after the venture's own steps, so the count `run`
+    prints covers them too (2026-11-30: cmmc's "step 1/1: node --test in ." read as the whole
+    suite while vitest and typecheck were still to come). `found` is js_commands' result, `t0`
+    the suite's start, so "started at" counts from the same moment as run's lines."""
+    steps, installs = found if found is not None else js_commands(slug)
+    total = total or (first - 1 + len(steps))
     if not steps:
         return True, "", set(), ""
     start, outs = time.monotonic(), []
@@ -335,9 +340,10 @@ def run_js(slug, timeout):
             outs[-1] = outs[-1].replace("\n", f"{STEP_FAILED}\n", 1)
             return False, "\n".join(outs), set(), "the install failed"
     ok, ran = True, set()
-    for argv, cwd, env, wf, pair in steps:
+    for i, (argv, cwd, env, wf, pair) in enumerate(steps, first):
         if PROGRESS:
-            print(f"...  {slug}: {step_label(argv, cwd, slug, wf)} started", flush=True)
+            print(f"...  {slug}: step {i}/{total} started at {time.monotonic() - (t0 or start):.0f}s: "
+                  f"{step_label(argv, cwd, slug, wf)}", flush=True)
         left = max(1, timeout - (time.monotonic() - start))
         one_ok, out = run_one(argv, cwd, left, env)
         head = f"$ {argv[-1]} (in {Path(cwd).relative_to(ROOT)}, from .github/workflows/{wf})"
@@ -778,11 +784,13 @@ def run(slug, elsewhere=False, js=False):
         cmds += elsewhere_commands(slug)
     if cmds:
         cmds = fetch_command(slug) + cmds
+    found = js_commands(slug) if js and js_run_elsewhere(slug) else None
+    total = len(cmds) + (len(found[0]) if found else 0)
     ok, outs = True, []
     for i, (argv, cwd, env, wf) in enumerate(cmds, 1):
         left = max(1, SUITE_TIMEOUT - (time.monotonic() - start))
         if PROGRESS:
-            print(f"...  {slug}: step {i}/{len(cmds)} started at {time.monotonic() - start:.0f}s: "
+            print(f"...  {slug}: step {i}/{total} started at {time.monotonic() - start:.0f}s: "
                   f"{step_label(argv, cwd, slug, wf)}", flush=True)
         if wf:
             one_ok, out = run_elsewhere_step(argv, cwd, env, left)
@@ -800,8 +808,9 @@ def run(slug, elsewhere=False, js=False):
             out = f"{head}{STEP_FAILED}\n{rest}"
         ok = ok and one_ok
         outs.append(out)
-    if js and js_run_elsewhere(slug):
-        one_ok, out, ran, why = run_js(slug, max(1, SUITE_TIMEOUT - (time.monotonic() - start)))
+    if found is not None:
+        one_ok, out, ran, why = run_js(slug, max(1, SUITE_TIMEOUT - (time.monotonic() - start)),
+                                       first=len(cmds) + 1, total=total, found=found, t0=start)
         JS_RESULT[slug] = (ran, why)
         ok = ok and one_ok
         if out:

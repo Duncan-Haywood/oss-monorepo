@@ -97,6 +97,25 @@ class FakeVentures(unittest.TestCase):
             rvt.run("p")
         self.assertEqual(buf.getvalue(), "")
 
+    def test_the_step_count_includes_the_package_manager_steps(self):
+        # cmmc printed "step 1/1: node --test in ." and then ran vitest and a
+        # typecheck, so the first line read as the whole suite (doc friction 2026-11-30).
+        self.venture("q", {"x.test.mjs": "import test from 'node:test'; test('t', () => {});"})
+        cwd = self.root / "q"
+        steps = [(["bash", "-ec", "true"], cwd, {}, "q.yml", ("q.yml", "vitest")),
+                 (["bash", "-ec", "true"], cwd, {}, "q.yml", ("q.yml", "tsc"))]
+        import contextlib, io
+        buf = io.StringIO()
+        with mock.patch.object(rvt, "PROGRESS", True), mock.patch.object(rvt, "ROOT", self.root), \
+                mock.patch.object(rvt, "js_run_elsewhere", lambda s: [("q.yml", "vitest")]), \
+                mock.patch.object(rvt, "js_commands", lambda s: (steps, [])), \
+                contextlib.redirect_stdout(buf):
+            self.assertTrue(rvt.run("q", js=True)[1])
+        out = buf.getvalue()
+        self.assertIn("q: step 1/3 started at 0s: node --test in .", out)
+        self.assertIn("q: step 2/3 started at", out)
+        self.assertIn("q: step 3/3 started at", out)
+
     def test_a_failing_suite_fails_the_run(self):
         self.venture("b", {"sub/y.test.mjs": "import test from 'node:test'; test('t', () => { throw new Error('no'); });"})
         self.assertTrue(rvt.has_tests("b"))
