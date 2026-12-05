@@ -13,6 +13,17 @@ export const STATE_NOTES = {
   DC: "Washington DC limits non-competes by pay level",
 };
 
+export const STATE_NAMES = { CA: "California", ND: "North Dakota", OK: "Oklahoma", MN: "Minnesota", CO: "Colorado", WA: "Washington", IL: "Illinois", MA: "Massachusetts", DC: "District of Columbia" };
+
+// The jurisdiction named in "the laws of [the State of | the Commonwealth of] X", or null. Contracts usually write
+// "the State of Delaware"; reading only the first capitalised word returned "State" (quality audit 2026-12-05).
+export function governingLaw(text) {
+  const m = String(text).match(/laws? of (?:[Tt]he )?(?:(?:[Ss]tate|STATE|[Cc]ommonwealth|COMMONWEALTH) (?:of|OF) )?(District of Columbia|[A-Z][a-z]+(?: [A-Z][a-z]+)?)/);
+  if (!m) return null;
+  const name = m[1];
+  return /^(The|State|Commonwealth|United)$/.test(name) ? null : name;
+}
+
 const norm = (s) => String(s || "").replace(/\s+/g, " ").trim();
 
 export function parseMoney(s) {
@@ -201,9 +212,9 @@ export function analyze(rawText, settings = {}) {
     findings.push(f("arbitration", "medium", "Disputes go to private arbitration, with rights waived", "You give up a jury and often the ability to join others. Some claims cannot legally be forced into arbitration, and the rules and costs vary by provider.", "Ask who pays the arbitration fees (it should be the employer), that you keep access to agencies, and for a venue near you."));
   }
   if (/(governing law|governed by the laws|venue|exclusive jurisdiction)/.test(low) && state) {
-    const m = text.match(/laws? of (?:the )?(?:state of )?([A-Z][a-z]+(?: [A-Z][a-z]+)?)/);
-    if (m && STATE_NOTES[state] && !new RegExp(Object.values({ CA: "California", ND: "North Dakota", OK: "Oklahoma", MN: "Minnesota", CO: "Colorado", WA: "Washington", IL: "Illinois", MA: "Massachusetts", DC: "District" }[state] || "zzz"), "i").test(m[1])) {
-      findings.push(f("foreign-law", "medium", `The contract is governed by ${m[1]} law, not ${state}`, "Choosing another state's law is a common way to get around a rule that protects you where you live.", "Ask for the law and courts of the state where you work."));
+    const law = governingLaw(text);
+    if (law && STATE_NOTES[state] && law.toLowerCase() !== STATE_NAMES[state].toLowerCase()) {
+      findings.push(f("foreign-law", "medium", `The contract is governed by ${law} law, not ${STATE_NAMES[state]}`, "Choosing another state's law is a common way to get around a rule that protects you where you live.", "Ask for the law and courts of the state where you work."));
     }
   }
 

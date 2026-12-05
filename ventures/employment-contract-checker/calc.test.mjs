@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { analyze, periodAfter, extractAmounts, parseMoney, dollars, summaryText, findingsCsv, sampleContract, SAMPLE_SETTINGS } from "./calc.mjs";
+import { analyze, periodAfter, extractAmounts, parseMoney, dollars, summaryText, findingsCsv, sampleContract, SAMPLE_SETTINGS, governingLaw } from "./calc.mjs";
 
 const ids = (r) => r.findings.map((g) => g.id);
 const GOOD = `OFFER OF EMPLOYMENT. Acme Corp offers you the position of Analyst at an annual base salary of $90,000, paid biweekly. You are eligible for a target bonus of 10 percent of base, paid in March, pro-rated if you are terminated without cause. Your employment is at will; if terminated without cause you will receive eight weeks of severance. You may work on projects of your own on your own time, and Exhibit A lists your prior inventions. Nothing in this agreement prohibits you from reporting to any government agency or discussing your wages.`;
@@ -91,4 +91,17 @@ test("the sample trips the headline rules and the outputs render", () => {
   assert.equal(r.findings[0].severity, "high");
   assert.match(summaryText(r, SAMPLE_SETTINGS), /RESULT: Negotiate before you sign/);
   assert.equal(findingsCsv(r).split("\n").length, r.findings.length + 1);
+});
+
+test("governing law reads 'the State of X' and does not flag your own state", () => {
+  // Quality audit 2026-12-05: "the laws of the State of Delaware" was reported as "State law", and a contract under
+  // California law was flagged as foreign for a California worker (the state name was compared letter by letter).
+  const pad = " You will report to the Chief Technology Officer and work from the Austin office starting next month.";
+  const law = (t, state) => analyze(`This Agreement shall be governed by ${t}.${pad}`, { state }).findings.find((x) => x.id === "foreign-law");
+  assert.equal(law("the laws of California", "CA"), undefined);
+  assert.equal(law("the laws of the State of California", "CA"), undefined);
+  assert.equal(law("the laws of the Commonwealth of Massachusetts", "MA"), undefined);
+  assert.equal(law("the laws of the District of Columbia", "DC"), undefined);
+  assert.match(law("the laws of the State of Delaware, without regard to conflict of laws", "CA").title, /governed by Delaware law, not California/);
+  assert.equal(governingLaw("governed by the laws of the State of New York"), "New York");
 });
