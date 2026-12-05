@@ -884,6 +884,102 @@ accepted:
     reason: "cross-spawn 7.0.6 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm). The flaw is command injection when spawning batch files on Windows only; this is a Linux image. trivy-image scans only the FROM ref, and the Dockerfile deletes npm, npx and corepack after installing the agent CLIs, so the image that runs does not contain it (tests/test_agent_runner.py checks the delete comes after the last npm use). Code-scanning alert #1850. The fingerprint ties the entry to this package version."
     added: 2026-12-01
   - tool: trivy-image
+    rule: CVE-2026-140234
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    fingerprint: ce3c63c20a623a44
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm); no base tag can fix it, because the newest npm (12.2.3 on 2026-12-02) still depends on tar ^7.5.22 and the fix is in tar 8. trivy-image scans only the FROM ref. The Dockerfile uses npm once, to install three agent CLIs from the registry, then deletes npm, npx and corepack, so the image the agents run in does not contain it (tests/test_agent_runner.py checks the delete comes after the last npm use). None of the three CLIs depends on tar (npm view, 2026-12-02). The remaining exposure is that build step unpacking registry tarballs, whose install scripts already run with the same rights. Code-scanning alert #1942. The fingerprint ties the entry to this package version."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140235
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    fingerprint: ce3c63c20a623a44
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm); no base tag can fix it, because the newest npm (12.2.3 on 2026-12-02) still depends on tar ^7.5.22 and the fix is in tar 8. trivy-image scans only the FROM ref. The Dockerfile uses npm once, to install three agent CLIs from the registry, then deletes npm, npx and corepack, so the image the agents run in does not contain it (tests/test_agent_runner.py checks the delete comes after the last npm use). None of the three CLIs depends on tar (npm view, 2026-12-02). The remaining exposure is that build step unpacking registry tarballs, whose install scripts already run with the same rights. Code-scanning alert #1943. The fingerprint ties the entry to this package version."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140236
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    fingerprint: ce3c63c20a623a44
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm); no base tag can fix it, because the newest npm (12.2.3 on 2026-12-02) still depends on tar ^7.5.22 and the fix is in tar 8. trivy-image scans only the FROM ref. The Dockerfile uses npm once, to install three agent CLIs from the registry, then deletes npm, npx and corepack, so the image the agents run in does not contain it (tests/test_agent_runner.py checks the delete comes after the last npm use). None of the three CLIs depends on tar (npm view, 2026-12-02). The remaining exposure is that build step unpacking registry tarballs, whose install scripts already run with the same rights. Code-scanning alert #1944. The fingerprint ties the entry to this package version."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140238
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    fingerprint: ce3c63c20a623a44
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm); no base tag can fix it, because the newest npm (12.2.3 on 2026-12-02) still depends on tar ^7.5.22 and the fix is in tar 8. trivy-image scans only the FROM ref. The Dockerfile uses npm once, to install three agent CLIs from the registry, then deletes npm, npx and corepack, so the image the agents run in does not contain it (tests/test_agent_runner.py checks the delete comes after the last npm use). None of the three CLIs depends on tar (npm view, 2026-12-02). The remaining exposure is that build step unpacking registry tarballs, whose install scripts already run with the same rights. Code-scanning alert #1945. The fingerprint ties the entry to this package version."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140239
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    fingerprint: ce3c63c20a623a44
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm); no base tag can fix it, because the newest npm (12.2.3 on 2026-12-02) still depends on tar ^7.5.22 and the fix is in tar 8. trivy-image scans only the FROM ref. The Dockerfile uses npm once, to install three agent CLIs from the registry, then deletes npm, npx and corepack, so the image the agents run in does not contain it (tests/test_agent_runner.py checks the delete comes after the last npm use). None of the three CLIs depends on tar (npm view, 2026-12-02). The remaining exposure is that build step unpacking registry tarballs, whose install scripts already run with the same rights. Code-scanning alert #1946. The fingerprint ties the entry to this package version."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140240
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    fingerprint: ce3c63c20a623a44
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm); no base tag can fix it, because the newest npm (12.2.3 on 2026-12-02) still depends on tar ^7.5.22 and the fix is in tar 8. trivy-image scans only the FROM ref. The Dockerfile uses npm once, to install three agent CLIs from the registry, then deletes npm, npx and corepack, so the image the agents run in does not contain it (tests/test_agent_runner.py checks the delete comes after the last npm use). None of the three CLIs depends on tar (npm view, 2026-12-02). The remaining exposure is that build step unpacking registry tarballs, whose install scripts already run with the same rights. Code-scanning alert #1947. The fingerprint ties the entry to this package version."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140241
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    fingerprint: ce3c63c20a623a44
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm); no base tag can fix it, because the newest npm (12.2.3 on 2026-12-02) still depends on tar ^7.5.22 and the fix is in tar 8. trivy-image scans only the FROM ref. The Dockerfile uses npm once, to install three agent CLIs from the registry, then deletes npm, npx and corepack, so the image the agents run in does not contain it (tests/test_agent_runner.py checks the delete comes after the last npm use). None of the three CLIs depends on tar (npm view, 2026-12-02). The remaining exposure is that build step unpacking registry tarballs, whose install scripts already run with the same rights. Code-scanning alert #1948. The fingerprint ties the entry to this package version."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140242
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    fingerprint: ce3c63c20a623a44
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm); no base tag can fix it, because the newest npm (12.2.3 on 2026-12-02) still depends on tar ^7.5.22 and the fix is in tar 8. trivy-image scans only the FROM ref. The Dockerfile uses npm once, to install three agent CLIs from the registry, then deletes npm, npx and corepack, so the image the agents run in does not contain it (tests/test_agent_runner.py checks the delete comes after the last npm use). None of the three CLIs depends on tar (npm view, 2026-12-02). The remaining exposure is that build step unpacking registry tarballs, whose install scripts already run with the same rights. Code-scanning alert #1949. The fingerprint ties the entry to this package version."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140244
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    fingerprint: ce3c63c20a623a44
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm); no base tag can fix it, because the newest npm (12.2.3 on 2026-12-02) still depends on tar ^7.5.22 and the fix is in tar 8. trivy-image scans only the FROM ref. The Dockerfile uses npm once, to install three agent CLIs from the registry, then deletes npm, npx and corepack, so the image the agents run in does not contain it (tests/test_agent_runner.py checks the delete comes after the last npm use). None of the three CLIs depends on tar (npm view, 2026-12-02). The remaining exposure is that build step unpacking registry tarballs, whose install scripts already run with the same rights. Code-scanning alert #1950. The fingerprint ties the entry to this package version."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140245
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    fingerprint: ce3c63c20a623a44
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm); no base tag can fix it, because the newest npm (12.2.3 on 2026-12-02) still depends on tar ^7.5.22 and the fix is in tar 8. trivy-image scans only the FROM ref. The Dockerfile uses npm once, to install three agent CLIs from the registry, then deletes npm, npx and corepack, so the image the agents run in does not contain it (tests/test_agent_runner.py checks the delete comes after the last npm use). None of the three CLIs depends on tar (npm view, 2026-12-02). The remaining exposure is that build step unpacking registry tarballs, whose install scripts already run with the same rights. Code-scanning alert #1951. The fingerprint ties the entry to this package version."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140246
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    fingerprint: ce3c63c20a623a44
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm); no base tag can fix it, because the newest npm (12.2.3 on 2026-12-02) still depends on tar ^7.5.22 and the fix is in tar 8. trivy-image scans only the FROM ref. The Dockerfile uses npm once, to install three agent CLIs from the registry, then deletes npm, npx and corepack, so the image the agents run in does not contain it (tests/test_agent_runner.py checks the delete comes after the last npm use). None of the three CLIs depends on tar (npm view, 2026-12-02). The remaining exposure is that build step unpacking registry tarballs, whose install scripts already run with the same rights. Code-scanning alert #1952. The fingerprint ties the entry to this package version."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140247
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    fingerprint: ce3c63c20a623a44
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm); no base tag can fix it, because the newest npm (12.2.3 on 2026-12-02) still depends on tar ^7.5.22 and the fix is in tar 8. trivy-image scans only the FROM ref. The Dockerfile uses npm once, to install three agent CLIs from the registry, then deletes npm, npx and corepack, so the image the agents run in does not contain it (tests/test_agent_runner.py checks the delete comes after the last npm use). None of the three CLIs depends on tar (npm view, 2026-12-02). The remaining exposure is that build step unpacking registry tarballs, whose install scripts already run with the same rights. Code-scanning alert #1953. The fingerprint ties the entry to this package version."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140248
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    fingerprint: ce3c63c20a623a44
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm); no base tag can fix it, because the newest npm (12.2.3 on 2026-12-02) still depends on tar ^7.5.22 and the fix is in tar 8. trivy-image scans only the FROM ref. The Dockerfile uses npm once, to install three agent CLIs from the registry, then deletes npm, npx and corepack, so the image the agents run in does not contain it (tests/test_agent_runner.py checks the delete comes after the last npm use). None of the three CLIs depends on tar (npm view, 2026-12-02). The remaining exposure is that build step unpacking registry tarballs, whose install scripts already run with the same rights. Code-scanning alert #1954. The fingerprint ties the entry to this package version."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140249
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    fingerprint: ce3c63c20a623a44
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm); no base tag can fix it, because the newest npm (12.2.3 on 2026-12-02) still depends on tar ^7.5.22 and the fix is in tar 8. trivy-image scans only the FROM ref. The Dockerfile uses npm once, to install three agent CLIs from the registry, then deletes npm, npx and corepack, so the image the agents run in does not contain it (tests/test_agent_runner.py checks the delete comes after the last npm use). None of the three CLIs depends on tar (npm view, 2026-12-02). The remaining exposure is that build step unpacking registry tarballs, whose install scripts already run with the same rights. Code-scanning alert #1955. The fingerprint ties the entry to this package version."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140250
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    fingerprint: ce3c63c20a623a44
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm); no base tag can fix it, because the newest npm (12.2.3 on 2026-12-02) still depends on tar ^7.5.22 and the fix is in tar 8. trivy-image scans only the FROM ref. The Dockerfile uses npm once, to install three agent CLIs from the registry, then deletes npm, npx and corepack, so the image the agents run in does not contain it (tests/test_agent_runner.py checks the delete comes after the last npm use). None of the three CLIs depends on tar (npm view, 2026-12-02). The remaining exposure is that build step unpacking registry tarballs, whose install scripts already run with the same rights. Code-scanning alert #1956. The fingerprint ties the entry to this package version."
+    added: 2026-12-02
+  - tool: trivy-image
+    rule: CVE-2026-140251
+    path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
+    fingerprint: ce3c63c20a623a44
+    reason: "node-tar 7.5.22 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm); no base tag can fix it, because the newest npm (12.2.3 on 2026-12-02) still depends on tar ^7.5.22 and the fix is in tar 8. trivy-image scans only the FROM ref. The Dockerfile uses npm once, to install three agent CLIs from the registry, then deletes npm, npx and corepack, so the image the agents run in does not contain it (tests/test_agent_runner.py checks the delete comes after the last npm use). None of the three CLIs depends on tar (npm view, 2026-12-02). The remaining exposure is that build step unpacking registry tarballs, whose install scripts already run with the same rights. Code-scanning alert #1957. The fingerprint ties the entry to this package version."
+    added: 2026-12-02
+  - tool: trivy-image
     rule: CVE-2026-33671
     path: ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile
     reason: "picomatch 4.0.3 inside npm's own bundled dependencies in the node:22-bookworm base (usr/local/lib/node_modules/npm); the Dockerfile uses npm only to install the agent CLIs and then deletes npm, npx and corepack, so the image that runs does not contain it. Same accepted pattern as the einvoice-preflight entries. Fixed in PR #20616."
