@@ -68,7 +68,7 @@
     <h1>Turn a Ko-fi transactions export into a Xero or QuickBooks journal</h1>
     <p class="lede">Paste or drop your <strong>transactions CSV</strong> from Ko-fi (Dashboard &gt; Transactions &gt; Download CSV).</p>
     <details class="hero-more"><summary>What it books and checks</summary><p>Every transaction is <strong>booked to its own income account — donations, memberships, shop orders or commissions — with the fee (Given minus Received) booked separately</strong>, the rows are <strong>added up and checked against the deposit you type in from PayPal, Stripe or your bank</strong>, and the result is written as a <strong>balanced journal to a Ko-fi clearing account</strong> — <strong>split at month end</strong> when a payout straddles two months — for <strong>Xero, QuickBooks Online, QuickBooks Desktop (IIF)</strong> or plain CSV.</p></details>
-    <p class="note">The file is read in this browser tab and never leaves your device. Only dates, types, and the Given and Received amounts are used. Independent of Ko-fi, Xero and Intuit. The export layout and the importer layouts are read from memory of public help documents; no real Ko-fi export and no live Xero or QuickBooks import was available when this was written.</p>
+    <p class="note">The file is read in this browser tab and never leaves your device. Only the dates, transaction types and IDs, currency, item names and the Given and Received amounts are used; names and messages are ignored. Independent of Ko-fi, Xero and Intuit. The export layout and the importer layouts are read from memory of public help documents; no real Ko-fi export and no live Xero or QuickBooks import was available when this was written.</p>
   </header>
 <main>
 
@@ -153,7 +153,7 @@
   </footer>
 
   <script type="module">
-    import { validate, sampleReport, sampleBrokenReport, parseMapping, mappingText, defaultMapping, money, decodeBuffer, toXeroJournalCsv, toQboJournalCsv, toIif, journalsCsv, findingsCsv } from "./calc.mjs";
+    import { validate, parseAmount, sampleReport, sampleBrokenReport, parseMapping, mappingText, defaultMapping, money, decodeBuffer, toXeroJournalCsv, toQboJournalCsv, toIif, journalsCsv, findingsCsv } from "./calc.mjs";
     import { record, setUsageOptOut, usageOptedOut } from "./usage.mjs";
 
     const $ = (sel) => document.querySelector(sel);
@@ -172,8 +172,8 @@
     function run(text) {
       const mp = parseMapping($("#mapping").value);
       $("#mapping-note").textContent = mp.errors.join(" ");
-      const exp = parseFloat($("#expected").value.replace(",", "."));
-      const r = validate(text, { mapping: mp.mapping, split: $("#split").value, dateOrder: $("#date-order").value, expected: Number.isFinite(exp) ? Math.round(exp * 100) : undefined });
+      const exp = parseAmount($("#expected").value); // cents; "1,234.56" and "1.234,56" are both 123456
+      const r = validate(text, { mapping: mp.mapping, split: $("#split").value, dateOrder: $("#date-order").value, expected: Number.isFinite(exp) ? exp : undefined });
       last = r;
       const errs = r.findings.filter((x) => x.severity === "error").length, warns = r.findings.filter((x) => x.severity === "warning").length;
       $("#report-stats").innerHTML = `<strong>${errs} error${errs === 1 ? "" : "s"}</strong>, ${warns} warning${warns === 1 ? "" : "s"} · ${r.summary.payouts} payout${r.summary.payouts === 1 ? "" : "s"}, ${r.summary.rows} rows, ${r.journals.length} journal${r.journals.length === 1 ? "" : "s"}`;

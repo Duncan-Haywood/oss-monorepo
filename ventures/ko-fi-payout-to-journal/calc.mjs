@@ -139,7 +139,7 @@ export function parsePayouts(text, opts = {}) {
     net: col("received", "net-total", "net", "net-earnings", "seller-revenue", "you-receive"),
     refunded: col("refunded", "is-refunded", "refunded?", "refund"),
     refundAmt: col("refunded-amount", "amount-refunded"),
-    item: col("item", "tier", "reward-tier", "item-name", "product-name", "product", "item", "patron"),
+    item: col("item", "tier", "reward-tier", "item-name", "product-name", "product", "patron"),
     type: col("transactiontype", "type", "transaction-type"),
   };
   const missing = [];
@@ -153,23 +153,29 @@ export function parsePayouts(text, opts = {}) {
   const byId = new Map();
   const bucket = (id) => { if (!byId.has(id)) byId.set(id, { id, effective: null, stated: null, currency: "", rows: [] }); return byId.get(id); };
   let rows = 0;
+  const openQuote = (t) => ((t.match(/"/g) || []).length % 2 === 1);
   for (let i = first + 1; i < lines.length; i++) {
     if (!lines[i].trim()) continue;
-    const cells = splitLine(lines[i], d);
-    const rid = get(cells, "id") || `line ${i + 1}`;
+    // A quoted field (a supporter's message) may hold line breaks (RFC 4180): join physical
+    // lines until the quotes balance, and report findings against the record's first line.
+    let rec = lines[i]; const at = i;
+    while (openQuote(rec) && i + 1 < lines.length) rec += "\n" + lines[++i];
+    const cells = splitLine(rec, d);
+    if (cells.every((c) => !c.trim())) continue; // a row of empty cells, e.g. trailing commas
+    const rid = get(cells, "id") || `line ${at + 1}`;
     const pid = I.payout >= 0 ? get(cells, "payout") || UNPAID : ALL;
     const s = bucket(pid);
     const eff = parseDate(get(cells, "effective"), opts.dateOrder);
     if (eff && !s.effective) s.effective = eff;
     const netS = get(cells, "net"), net = parseAmount(netS);
     if (/^payout/i.test(get(cells, "type"))) { if (net !== null && !Number.isNaN(net)) s.stated = (s.stated || 0) + Math.abs(net); continue; } // the deposit itself
-    if (net === null) { add("warning", "Row has no net total", `${rid} was skipped.`, i + 1); continue; }
+    if (net === null) { add("warning", "Row has no net total", `${rid} was skipped.`, at + 1); continue; }
     const amts = {};
     let bad = Number.isNaN(net);
     for (const k of ["price", "shipping", "tax", "fee", "platformFee", "processingFee", "refundAmt"]) { const v = parseAmount(get(cells, k)); if (Number.isNaN(v)) bad = true; amts[k] = v == null ? 0 : v; }
-    if (bad) { add("error", `An amount on ${rid} is not a number`, "The row is left out, so its payout will not add up.", i + 1); continue; }
+    if (bad) { add("error", `An amount on ${rid} is not a number`, "The row is left out, so its payout will not add up.", at + 1); continue; }
     const cur = get(cells, "currency").toUpperCase();
-    if (cur && s.currency && cur !== s.currency) add("warning", `Mixed currencies in ${pid === ALL ? "the export" : `payout ${pid}`}`, `${cur} row among ${s.currency} rows. Journals assume one currency per payout.`, i + 1);
+    if (cur && s.currency && cur !== s.currency) add("error", `Mixed currencies in ${pid === ALL ? "the export" : `payout ${pid}`}`, `${cur} row among ${s.currency} rows. Journals assume one currency per payout.`, at + 1);
     if (cur && !s.currency) s.currency = cur;
     const refunded = TRUE.test(get(cells, "refunded")) || amts.refundAmt > 0;
     // Ko-fi fee columns are usually positive numbers meaning a cost; a negative one is read as a cost too.
@@ -177,7 +183,7 @@ export function parsePayouts(text, opts = {}) {
     // Ko-fi's export has no fee column: the fee is what the supporter gave minus what you received.
     const derived = I.fee < 0 && I.platformFee < 0 && I.processingFee < 0;
     const fee = derived ? amts.price + amts.shipping - net : I.fee >= 0 ? Math.abs(amts.fee) : Math.abs(amts.platformFee) + Math.abs(amts.processingFee);
-    if (derived && fee < 0) add("warning", `${rid}: received is more than given`, "The fee came out negative, so the extra is booked as a negative fee. Check the Received and Given columns were not swapped.", i + 1);
+    if (derived && fee < 0) add("warning", `${rid}: received is more than given`, "The fee came out negative, so the extra is booked as a negative fee. Check the Received and Given columns were not swapped.", at + 1);
     const incomeKey = incomeCategory(get(cells, "type"));
     const parts = [];
     const push = (k, amt) => { if (amt) parts.push({ k, amt }); };
@@ -190,10 +196,10 @@ export function parsePayouts(text, opts = {}) {
     if (refunded) push("refunds", -(amts.refundAmt || amts.price + amts.shipping + (taxInNet ? amts.tax : 0)));
     let residual = net - parts.reduce((a, p) => a + p.amt, 0);
     if (residual !== 0) {
-      if (refunded) { push("fees", residual); add("info", `${rid}: refunded sale's fee adjusted by ${money(residual)}`, "The net total on a refunded sale differs from price minus fee minus refund; the difference is booked to fees (Ko-fi returning or keeping its fee).", i + 1); }
-      else { push("uncategorised", residual); add("error", `Parts do not add up to the net total on ${rid}`, `Price ${money(amts.price)} + shipping ${money(amts.shipping)} - fee ${money(fee)} = ${money(amts.price + amts.shipping - fee)}, but the row says ${money(net)}. The ${money(residual)} difference is journalled to "uncategorised"; check the file was not edited.`, i + 1); }
+      if (refunded) { push("fees", residual); add("info", `${rid}: refunded sale's fee adjusted by ${money(residual)}`, "The net total on a refunded sale differs from price minus fee minus refund; the difference is booked to fees (Ko-fi returning or keeping its fee).", at + 1); }
+      else { push("uncategorised", residual); add("error", `Parts do not add up to the net total on ${rid}`, `Price ${money(amts.price)} + shipping ${money(amts.shipping)} - fee ${money(fee)} = ${money(amts.price + amts.shipping - fee)}, but the row says ${money(net)}. The ${money(residual)} difference is journalled to "uncategorised"; check the file was not edited.`, at + 1); }
     }
-    s.rows.push({ line: i + 1, id: rid, item: get(cells, "item"), gross: amts.price, fee, net, refunded, parts, created: parseDate(get(cells, "created"), opts.dateOrder) });
+    s.rows.push({ line: at + 1, id: rid, item: get(cells, "item"), gross: amts.price, fee, net, refunded, parts, created: parseDate(get(cells, "created"), opts.dateOrder) });
     rows++;
   }
   const payouts = [...byId.values()].filter((s) => s.rows.length || s.stated !== null);
