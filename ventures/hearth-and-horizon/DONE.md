@@ -614,6 +614,13 @@ calculation. `node bible_done.mjs` moves new Done entries here.
   on two days' notice. Hall handed back Tue 9 Oct (32 days, 4 of 6 buffer
   days) for a parish lunch club that had to leave the bowling club by Mon 15
   Oct. Construction setting serves the bets' trade readers.
+- *(Done: Closed Three Times, Carnwithen, Cornwall, 2066.)* **Closed Three Times**  Campbell's law in a Cornish
+  house-builder's aftercare: a bonus for closing defects within five working
+  days takes the fast-close share from 41% to 93%, and the 30-day reopen rate
+  from 4.1% to 20.8%. The office agent that proposed the target counts how
+  much of the gain is real (fixed first time within five days, 39% to 74%),
+  and the lead technician's reasonable no: making a leak safe tonight is right,
+  it just is not the same as fixing it.
 
 ## Little Lamps
 
