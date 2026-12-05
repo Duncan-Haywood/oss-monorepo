@@ -13,7 +13,7 @@
 // heading with the first lines of what follows it. A run too tall for one page keeps each notice
 // paragraph whole instead, and a block taller than a page flows as before.
 import type { Block, NoticeDocument, WaiverDocument } from "@lien-waivers";
-import { PdfDocument, type PdfPage, wrapText } from "./pdf";
+import { PdfDocument, type PdfPage, textWidth, wrapText } from "./pdf";
 
 const W = 612;
 const H = 792;
@@ -192,17 +192,24 @@ function formPdf(
         case "spacer":
           y += 12;
           break;
-        case "signature":
+        case "signature": {
+          // The rule (and the value on it) start past the block's widest label, so a long label
+          // ("Name of person signing:" on Missouri's residential form) never prints over them.
+          const col = Math.max(
+            110,
+            ...b.lines.map((l) => Math.ceil(textWidth(`${l.label}:`, BODY, "bold")) + 6),
+          );
           for (const l of b.lines) {
             ensure(SIG_STEP + 2);
             y += 16;
             page.text(M, y, `${l.label}:`, { size: BODY, font: "bold" });
-            page.line(M + 110, y + 2, M + 360, y + 2);
-            if (l.value) page.text(M + 114, y - 1, l.value, { size: BODY });
+            page.line(M + col, y + 2, M + Math.max(360, col + 200), y + 2);
+            if (l.value) page.text(M + col + 4, y - 1, l.value, { size: BODY });
             y += 8;
           }
           y += 8;
           break;
+        }
       }
     });
   });
