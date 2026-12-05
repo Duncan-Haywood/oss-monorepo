@@ -602,6 +602,18 @@ calculation. `node bible_done.mjs` moves new Done entries here.
   ramp-up figures the first week gets slower, and the gain by the deadline is
   under two carpenter-days; deferring the store room and one Saturday does it.
 - *(Done: The Tenth Is Not the First, Aspen Bluff, Saskatchewan, 2026-12-02.)* **The tenth is not the first**  Wright's law: a Saskatchewan modular-classroom maker's estimating agent prices six classrooms at the average of the nine it has built and loses the tender by 7%; the production lead's board of hours per unit falls about a fifth with each doubling. Its overcorrection cuts the whole price by the labour ratio, and timber does not learn.
+- *(Done: Signed Over on the Monday, Kinnear Building (invented), Saint Margaret's hall (invented), Auchterbeg (invented), near Glenrothes, Fife, Mon 13 Aug to Tue 16 Oct 2063; text only.)* **Signed over on the Monday** (Parkinson's law,
+  student syndrome, critical-chain project buffer). A Fife builder's office
+  agent (Snap, named after a chalk line) finds 6 of 212 stages in 31 series
+  refurbishments finished early by the diary's stage-complete date, calls it
+  Parkinson's law and reissues the plasterer's order at his median five days.
+  The plasterer rings the site manager; the stage-complete line is the
+  handover date. By timesheet 87 finished early, and after 81 of them the
+  room stood empty because the next trade was booked to its date. Re-plan:
+  medians (28 days) plus one root-sum-square buffer (6 days, not 16), trades
+  on two days' notice. Hall handed back Tue 9 Oct (32 days, 4 of 6 buffer
+  days) for a parish lunch club that had to leave the bowling club by Mon 15
+  Oct. Construction setting serves the bets' trade readers.
 
 ## Little Lamps
 

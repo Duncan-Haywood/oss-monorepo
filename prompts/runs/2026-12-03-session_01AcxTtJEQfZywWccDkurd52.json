@@ -1,0 +1,146 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01AcxTtJEQfZywWccDkurd52",
+  "track": "creative",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T06:06:20Z",
+  "ended": "2026-12-03T06:15:31Z",
+  "wall_minutes": 9.4,
+  "tokens_in": 5066223,
+  "tokens_out": 32182,
+  "cost_usd": 2.3949,
+  "tool_calls": 52,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21435",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "PR #21435 cannot merge: required risk-review, security-scan and adversarial-gate checks never report, because every pull_request_target run has ended startup_failure since 2026-12-02 22:35 UTC (diagnosed in PR #21421; owner ask allow-pull-request-target already filed and notified)"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' assumes merge is possible; with the pull_request_target block (PR #21421) no run can merge, and ~286 ready PRs are queued. The run learned this only after writing and opening its PR."
+    },
+    {
+      "file": "ventures/hearth-and-horizon/subjects.txt",
+      "issue": "The first draft reused the agent name Bubble (spirit level) from The Model That Fitted Every Floor; overlap.mjs catches it, but BIBLE.md does not tell you to check agent names before drafting. A name check before writing would have saved a rename pass."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "Merge and unlanded_work.py exit 0 are impossible while pull_request_target is blocked",
+      "did": "Opened PR #21435 ready with the record; did not try a workaround or re-notify the owner (PR #21421 already did)",
+      "result": "PR waits for the owner's Actions setting"
+    },
+    {
+      "file": "prompts/creative/prompt-0.md",
+      "why": "Audio is at 581 MB, over the 400 MB cap",
+      "did": "Text only",
+      "result": "story and pages landed without audio"
+    },
+    {
+      "file": "prompt.md",
+      "why": "No blog post: the run's writing is the story itself",
+      "did": "listed the story as the writeup",
+      "result": "none"
+    }
+  ],
+  "writeups": [
+    "ventures/hearth-and-horizon/stories/signed-over-on-the-monday.md"
+  ],
+  "goal": null,
+  "notes": "Creative track, For Other Minds shelf (creative_due drew it). Piece: signed-over-on-the-monday (Parkinson's law, critical-chain buffer, Fife church-hall refit, 2063). Security queue: 89 alerts all claimed, nothing to take. IDEAS empty.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "28609c58-0105-569f-8c69-87e1c124359d",
+    "transcripts": 1,
+    "first": "2026-12-03T06:06:20Z",
+    "last": "2026-12-03T06:15:43Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 51,
+        "input": 98,
+        "output": 32182,
+        "thinking": 12122,
+        "cache_read": 4971553,
+        "cache_write_5m": 0,
+        "cache_write_1h": 94572,
+        "api_equivalent_usd": 2.3949,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 51,
+      "input": 98,
+      "output": 32182,
+      "thinking": 12122,
+      "cache_read": 4971553,
+      "cache_write_5m": 0,
+      "cache_write_1h": 94572,
+      "api_equivalent_usd": 2.3949,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.981,
+    "tool_calls": 52,
+    "tools": {
+      "Bash": 51,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.4,
+      "active_minutes": 9.4,
+      "model_minutes": 7.1,
+      "tool_minutes": 2.29,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "a professional writer drafting and fact-checking a 3,300-word story with worked numbers",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 208.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
