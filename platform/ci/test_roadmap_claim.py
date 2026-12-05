@@ -1278,9 +1278,19 @@ class ClaimRaceTest(unittest.TestCase):
                           "#1 payapps 1.", out)
             self.assertIn(":3 (Sample job): not done: a getting-started checklist", out)
             self.assertNotIn("Front doors are crowded", out)
+            self.assertIn("Start here: no bet has a free, ungated item, and 1 of 1 Next items wait on demand", out)
+            self.assertIn("Fewest front-door PRs: bet #1.", out)
             with mock.patch.object(rc, "CROWDED", 1):
                 _, out = self.main(self.a, "--bets", "--bets-md", str(bets), app=None)
-            self.assertIn("Front doors are crowded (the least-worked bet has 1 front-door PRs", out)
+            # 2026-12-01 to 02: eight runs followed "Start here" to a crowded front door, then
+            # took a "Not done:" gap. Crowded, the gaps lead and the page is the alternative.
+            self.assertEqual(out.count("Start here"), 1, out)
+            self.assertIn("Every bet's front door is crowded (the least worked has 1 front-door PRs", out)
+            start = out.index("Start here")
+            self.assertLess(start, out.index('Gaps a past run left: "Not done:" notes'), out)
+            self.assertLess(out.index(":3 (Sample job): not done: a getting-started checklist"),
+                            out.index("  Or a front-door page. Fewest front-door PRs: bet #1."), out)
+            self.assertNotIn("Or a gap a past run left", out)
 
     def test_stalled_bet_prs_lead_the_listing(self):
         # 2026-11-29: ten finished bet PRs sat open 4-19 h while --bets sent runs to new pages.
