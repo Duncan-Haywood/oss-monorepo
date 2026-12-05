@@ -27,11 +27,11 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 0,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     {
       "what": "First full-size shard (8 tabs) died at page-run 7,400/9,976 on an uncaught Playwright assertion 'No session with given id'; second lost 753 page-runs to 'Page crashed' in poisoned tabs; third had 265 transient load failures",
@@ -44,6 +44,10 @@
     {
       "what": "Live site deploy failing ~77 h: Cloudflare API token rejected (code 9109) in priv-portfolio-pages deploy-cloudflare",
       "fix": "owner notified; needs a new CLOUDFLARE_API_TOKEN secret"
+    },
+    {
+      "what": "Required Risk review and Security gate (pull_request_target) end in startup_failure on every PR since at least 2026-12-04 06:02 UTC; main unchanged since 2026-12-02 03:26; 100+ open PRs blocked",
+      "fix": "none possible from a session (Actions settings path is 403 through the proxy); owner notified; PR left ready"
     }
   ],
   "integrity_issues": [],
@@ -59,6 +63,10 @@
     {
       "file": "prompts/perf/prompt-0.md",
       "issue": "Nothing points at a red nightly: ci_profile ranks job-minutes but not jobs that time out with no verdict, which was the largest waste in the pool here"
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "No guidance for required gates ending in startup_failure repo-wide; land_pr.py merge reports only GitHub's 405 'Required status check risk-review is expected'"
     }
   ],
   "deviations": [
@@ -84,7 +92,7 @@
       "file": ".github/prompts/verify-and-merge.md",
       "why": "changed-ventures was red only on check_site_fresh.py: the live site is 77.5 h stale because priv-portfolio-pages deploy-cloudflare fails with 'Invalid access token [code: 9109]' (owner's CLOUDFLARE_API_TOKEN); unrelated to this diff (0 venture suites touched)",
       "did": "merged with land_pr.py merge --allow-red changed-ventures; notified the owner about the token",
-      "result": "merged"
+      "result": "not merged: GitHub refused (405) because required risk-review never reported"
     }
   ],
   "writeups": [
