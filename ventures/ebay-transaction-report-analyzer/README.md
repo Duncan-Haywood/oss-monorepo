@@ -36,9 +36,22 @@ Each row lands in exactly one bucket (sale, refund, final value fee,
 international, performance, Promoted Listings, listing, subscription, disputes,
 labels, credit, other); payouts and transfers are excluded. Per item, each
 order's net is split across its items by what the buyer paid, joined on the
-order number; charges with no order number stay at store level. The take rate
+order number; an item is its Item ID plus custom label, so each variation of a
+listing keeps its own cost; charges with no order number stay at store level. The take rate
 excludes shipping labels and disputes. Not modelled: your time, packaging, income
 tax, labels bought outside eBay, currency conversion, other sales channels.
+
+### Known gaps
+
+Found by the [2026-12-05 quality audit](../../portfolio/quality/audits/2026-12-05-ebay-transaction-report-analyzer.json):
+
+- A Promoted Listings fee is split across every item in its order, not charged to the promoted Item ID.
+- The final value fee eBay credits back on a refund is netted into "Refunds", so refunds read smaller and the
+  take rate larger than the buyer refund and the net fee would show.
+- Payouts are totalled but not shown or reconciled, and gross sales are not adjusted to the Form 1099-K figure.
+- A fee column the tool does not read (a regulatory operating fee, for example) lands in "Adjustments" and is
+  left out of the take rate. Rows with fewer than three cells are dropped without being listed. Slash dates
+  are read month-first.
 
 Column names and row types were written from eBay's documented export layout,
 not from a live account (see `VENTURE.yaml`).
