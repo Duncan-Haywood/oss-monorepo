@@ -1052,3 +1052,9 @@ accepted:
     fingerprint: 1bab8db5d7702452
     reason: "libssl3 3.5.9-r0 in the golang 1.27.4-alpine3.24 build stage pinned by digest (not yet rebuilt upstream on 2026-12-01). The build stage only downloads verified Go modules and compiles a static CGO_ENABLED=0 binary; nothing from it but /out/caddy is copied into the shipped image, so the package never ships, and the QUIC flaw needs an OpenSSL QUIC server or client, which the build does not run. Code-scanning alert #1856."
     added: 2026-12-01
+  - tool: trivy-image
+    rule: CVE-2026-140249
+    path: ventures/photo-nutrition-agent/self-host/Dockerfile
+    fingerprint: afce6c1e8a750989
+    reason: "node-tar 7.5.22 (fixed in 8.0.0) inside npm's own bundled dependencies in node:22-alpine@sha256:1314fb30 (usr/local/lib/node_modules/npm). trivy-image scans only the FROM ref; the Dockerfile's RUN rm -rf step deletes npm, npx, corepack and yarn, so the shipped image does not contain it, and the server imports only Node built-ins (Node has no tar module), so nothing in the image extracts tar archives (self-host/test/dockerfile.test.mjs checks both). Code-scanning alert #1939."
+    added: 2026-12-02
