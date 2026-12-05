@@ -102,6 +102,8 @@ const blank = (name: string, infoFlowed: InfoFlowed): Merged => ({
   awardedOn: null,
   evidenceRef: "",
   notes: "",
+  performanceReviewedOn: null,
+  performanceReviewNote: "",
 });
 
 interface Planned extends SupplierImportChange {

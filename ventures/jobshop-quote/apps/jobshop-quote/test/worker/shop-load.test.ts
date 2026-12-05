@@ -530,3 +530,66 @@ describe("days the shop is closed", () => {
     expect(load.closedDays).toHaveLength(200);
   });
 });
+
+describe("shift start", () => {
+  type Shift = { shiftStart: string | null; hoursGone: number };
+  const setShift = (t: Tenant, shiftStart: unknown, as = t.userId) =>
+    api(t.path("/shop-load/shift-start"), { method: "PUT", as, json: { shiftStart } });
+
+  it("takes the hours of today already past off the plan, admins only, per shop", async () => {
+    const t = await setupTenant();
+    const r = await seedRateCard(t);
+    expect((await setHours(t, r.mill, 8)).status).toBe(200);
+    const draft = await quote(
+      t,
+      "NEW-1",
+      {
+        quantities: [20],
+        customerSuppliedMaterial: true,
+        material: null,
+        operations: [millOp(r.mill, 0, 24)], // 480 min: one mill day
+      },
+      false,
+    );
+    const load = () => json<LoadDto & Shift>(api(t.path("/shop-load"), { as: t.userId }));
+    const lead = () =>
+      json<LeadDto>(api(t.path(`/quotes/${draft.id}/lead-time`), { as: t.userId }));
+    const before = await load();
+    expect(before).toMatchObject({ shiftStart: null, hoursGone: 0 });
+    expect((await lead()).order.machineDays).toBe(1);
+
+    // Midnight on the shop's clock (UTC, no zone saved): every hour of today so far is gone.
+    expect(await json<{ shiftStart: string }>(setShift(t, "0:00"))).toEqual({
+      shiftStart: "00:00",
+    });
+    const after = await load();
+    expect(after.shiftStart).toBe("00:00");
+    const order = (await lead()).order;
+    if (after.startOn === after.today) {
+      const now = new Date();
+      const expected = now.getUTCHours() + now.getUTCMinutes() / 60;
+      expect(Math.abs(after.hoursGone - expected)).toBeLessThan(0.05);
+      // One mill day of work from any hour after midnight runs into tomorrow.
+      if (after.hoursGone > 0) expect(order.machineDays).toBe(2);
+    } else {
+      // A weekend or closed day: the plan starts at the next working day's start.
+      expect(after.hoursGone).toBe(0);
+      expect(order.machineDays).toBe(1);
+    }
+
+    // Bad input, roles and other shops.
+    expect((await setShift(t, "25:00")).status).toBe(400);
+    expect((await setShift(t, "7am")).status).toBe(400);
+    expect((await setShift(t, 7)).status).toBe(400);
+    const estimator = await addMember(t.orgId, "estimator");
+    expect((await setShift(t, "07:00", estimator)).status).toBe(403);
+    const other = await setupTenant();
+    const theirs = await json<Shift>(api(other.path("/shop-load"), { as: other.userId }));
+    expect(theirs.shiftStart).toBeNull();
+
+    // Cleared: today counts in full again.
+    expect(await json(setShift(t, null))).toEqual({ shiftStart: null });
+    expect(await load()).toMatchObject({ shiftStart: null, hoursGone: 0 });
+    expect((await lead()).order.machineDays).toBe(1);
+  });
+});

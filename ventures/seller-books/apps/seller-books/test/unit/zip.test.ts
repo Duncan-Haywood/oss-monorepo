@@ -177,6 +177,29 @@ describe("year-end README", () => {
     expect(t).not.toContain("WARNINGS");
   });
 
+  it("names each rebuilt expense record, in the vendor's words, apart from purchase ones", () => {
+    const names = [
+      "receipts/2026-03-04 Uline 42.17 REBUILT rct_a.pdf",
+      "receipts/2026-06-10 USPS 9.65 REBUILT rct_b.pdf",
+    ];
+    const two = yearEndReadme({ ...base, receipts: { files: 3, expenses: 3, rebuilt: names } });
+    expect(two).toContain("2 of these files are marked REBUILT in their names");
+    expect(two).toContain(
+      "expense (from a card or bank statement, an order confirmation or a dated note)",
+    );
+    expect(two).toContain("receipts from the vendors:");
+    expect(two).not.toContain("from the seller");
+    for (const n of names) expect(two).toContain(`\r\n      ${n}\r\n`);
+    const one = yearEndReadme({
+      ...base,
+      receipts: { files: 3, expenses: 3, rebuilt: names.slice(0, 1) },
+    });
+    expect(one).toContain("1 of these files is marked REBUILT in its name");
+    expect(one).toContain("    receipt from the vendor:");
+    const none = yearEndReadme({ ...base, receipts: { files: 3, expenses: 3, rebuilt: [] } });
+    expect(none).not.toContain("REBUILT");
+  });
+
   it("names each rebuilt purchase record, and says one in the singular", () => {
     const names = [
       "purchase-receipts/2026-03-04 Smith estate sale 30.00 REBUILT prc_a.pdf",

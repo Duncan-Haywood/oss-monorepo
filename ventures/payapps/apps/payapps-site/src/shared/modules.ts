@@ -557,6 +557,26 @@ export const MODULE_PAGES: readonly ModulePage[] = [
       ],
     },
   ),
+  module(
+    "osha-log",
+    "osha-300-log-software",
+    "OSHA 300 log",
+    "OSHA 300 log software for construction contractors · PayApps",
+    "Keep the OSHA 300 injury log for every job on one company log, print the 300A to post, write 301 reports and download OSHA's upload file.",
+    {
+      h1: "OSHA 300 log, 300A and 301 reports for construction contractors",
+      intro:
+        "Keep one company injury and illness log with every job's cases on it, numbered by year, with privacy cases printed as \"Privacy case\". The year's 300A totals follow from the log, print as a page to sign and post from February 1 to April 30, and download as the CSV OSHA's Injury Tracking Application takes, checked before you file. Each case gets its 301 incident report, with a separate copy for an employee representative. When a GC's prequalification form asks for your 300A, keep the signed copy's file on the Licenses and documents page beside your EMR letter and safety program.",
+      plan: "Every plan, including Free on one job. Editors only, since the log holds employee health information.",
+      guides: [
+        {
+          label: "Subcontractor prequalification",
+          path: "/pay-app-guides/subcontractor-prequalification.html",
+        },
+        { label: "TRIR and DART rate calculator", path: "/osha-trir-dart-calculator/" },
+      ],
+    },
+  ),
 ];
 
 export const MODULE_PAGE_LIST: readonly PublicPage[] = MODULE_PAGES.map((m) => m.page);

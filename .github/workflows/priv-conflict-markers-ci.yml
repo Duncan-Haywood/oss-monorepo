@@ -46,7 +46,22 @@ jobs:
     # metered-minutes account.
     timeout-minutes: 10
     steps:
+      # A pull request reads only the files its merge commit changes, from git
+      # objects (`--changed HEAD^1`; check_conflict_markers.py says why that
+      # misses nothing): a blob-less, two-commit clone with only platform/ci
+      # in the tree. Every unchanged file equals the base, which the push run
+      # on `main` below scans whole. The full checkout was 59 of this job's
+      # 75 s median (docs/history/ci-at-scale-2026-12-01.md).
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        if: github.event_name == 'pull_request'
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+          filter: blob:none
+          sparse-checkout: platform/ci
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        if: github.event_name != 'pull_request'
         with:
           persist-credentials: false
           # Every tracked file except formats git never writes conflict markers into
@@ -71,9 +86,16 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Check no file this pull request changes carries a conflict marker
+        if: github.event_name == 'pull_request'
+        run: python3 platform/ci/check_conflict_markers.py --changed HEAD^1
+
       - name: Check no tracked file carries an unresolved conflict marker
+        if: github.event_name != 'pull_request'
         run: python3 platform/ci/check_conflict_markers.py
 
       - name: Guard unit tests
         working-directory: platform/ci
+        env:
+          CONFLICT_MARKERS_BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
         run: python3 -m unittest test_check_conflict_markers

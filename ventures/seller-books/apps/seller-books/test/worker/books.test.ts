@@ -418,7 +418,7 @@ describe("Amazon: the Date Range Report", () => {
     // Fees: 3.75 + 4.20 + 6.75 + 0.13 - 3.00 credited back + 3.21 x 2 storage - 8.50 reimbursement.
     expect(line("10")).toBe(975);
     // Part V: the selling plan (39.99) and the label bought through Amazon (6.10).
-    expect(line("27a")).toBe(4609);
+    expect(line("27b")).toBe(4609);
   });
 });
 

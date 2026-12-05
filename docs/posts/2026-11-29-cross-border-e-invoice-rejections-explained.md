@@ -309,6 +309,29 @@ line amounts, a three-decimal VAT amount) or compare the header line total
 with the lines; the official rules catch all three, so the page's button
 always turns them on.
 
+## Update, 2026-12-01: discounts and charges on the whole invoice
+
+A discount on the whole invoice is its own record in an e-invoice (BG-20,
+with a reason or reason code, a VAT category and rate), and three totals must
+already include it. A German page,
+[Rabatt in der E-Rechnung](https://duncan-haywood.github.io/oss-monorepo/einvoice-preflight/e-rechnung-rabatt.html),
+measures fourteen ways of writing a 20 euro discount, in UBL and CII
+(`rabatt-bench.mjs`):
+
+- **Refused by the official rules:** no reason and no code (`BR-33`,
+  `BR-CO-21`), a word in the code field (`BR-CL-19`), no VAT category
+  (`BR-32`), a missing allowance total (`BR-CO-11`), a net total or VAT
+  breakdown not reduced by the discount (`BR-CO-13`, `BR-S-08`), the wrong VAT
+  rate (`BR-S-08`), and a discount line with a negative price (`BR-27`).
+- **Passes:** code `95` without text, a discount line with quantity -1, and
+  a percentage that does not match the amount (15 % of 200 with an amount of
+  20). No official rule recomputes the percentage; the checker does
+  (`INV-051`).
+- **Fixed along the way:** the checker read the reason code, base and
+  percentage only from UBL files, so in CII it called a code-only discount
+  "no reason" and missed the wrong percentage. Both syntaxes now give the same
+  result in every row.
+
 ## Update, 2026-12-01: small invoices up to 250 euro (§ 33 UStDV)
 
 German invoices whose gross total is at most 250 euro (Kleinbetragsrechnungen,
@@ -332,6 +355,30 @@ measures what happens when such an invoice goes out as an e-invoice anyway.
 
 The relief in § 33 is about what a paper or PDF invoice must say; an
 e-invoice has to meet EN 16931 whatever its amount.
+
+## Update, 2026-12-01: the date of supply (Leistungsdatum)
+
+German law asks every invoice over 250 euro for the date of supply
+(§ 14 Abs. 4 Satz 1 Nr. 6 UStG; the calendar month is enough, § 31 Abs. 4
+UStDV). A German page,
+[Leistungsdatum in der E-Rechnung](https://duncan-haywood.github.io/oss-monorepo/einvoice-preflight/e-rechnung-leistungsdatum.html),
+measures what the official rules make of it. `leistungsdatum-bench.mjs`
+writes a 450 euro monthly maintenance invoice as XRechnung and ZUGFeRD
+(EN 16931, CII) eleven ways:
+
+- **No date at all passes.** As XRechnung there is an information message
+  (`BR-DE-TMP-32`), as ZUGFeRD nothing. A note saying "Leistungsdatum
+  entspricht Rechnungsdatum" gets the same information message.
+- **A date six weeks after the invoice passes**, and so does a period with
+  a start and no end.
+- **Refused:** a period ending before it starts (`BR-29`), an empty period
+  (`BR-CO-19`), a line period ending before it starts (`BR-30`) and a
+  delivery date written `14.10.2026` where CII wants `20261014`
+  (`CII-DT-097`).
+
+The checker's own rules caught only the first of those four. They now catch
+all of them, in CII and UBL: `INV-043` for a reversed line period, `INV-042`
+for an empty period and the new `INV-076` for a date that is not a date.
 
 ## Update, 2026-12-01: the code lists (BR-CL)
 

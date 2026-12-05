@@ -127,6 +127,11 @@ const winLoss = createRoute({
   path: "/win-loss",
   component: lazyRouteComponent(() => import("./routes/win-loss"), "WinLossPage"),
 });
+const customers = createRoute({
+  getParentRoute: () => org,
+  path: "/customers",
+  component: lazyRouteComponent(() => import("./routes/customers"), "CustomersPage"),
+});
 const team = createRoute({
   getParentRoute: () => org,
   path: "/team",
@@ -157,6 +162,7 @@ const routeTree = root.addChildren([
   unsubscribe,
   org.addChildren([
     quoteLog,
+    customers,
     winLoss,
     shopLoadPage,
     rateCard,

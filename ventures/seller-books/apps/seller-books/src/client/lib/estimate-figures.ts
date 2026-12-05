@@ -11,6 +11,8 @@ export interface Inputs {
   withholding: string;
   priorYearTax: string;
   priorAgiOver150k: boolean;
+  /** Last year's AGI as typed; when filled it decides the 110% rule and the checkbox is not shown. */
+  priorYearAgi: string;
   mileageRate: string;
   /** Qualified business loss carried in (Form 8995 line 3); blank = worked out from the books. */
   qbiLossCarryforward: string;
@@ -24,6 +26,7 @@ export const EMPTY: Inputs = {
   withholding: "",
   priorYearTax: "",
   priorAgiOver150k: false,
+  priorYearAgi: "",
   mileageRate: "",
   qbiLossCarryforward: "",
   paid: ["", "", "", ""],
@@ -42,6 +45,8 @@ export interface Saved {
   withholding: number;
   priorYearTax: number | null;
   priorAgiOver150k: boolean;
+  /** Absent in figures saved before the AGI box existed. */
+  priorYearAgi?: number | null;
   mileageRate: number | null;
   /** Null = worked out from the books (older saved figures have no such field). */
   qbiLossCarryforward?: number | null;
@@ -64,6 +69,7 @@ export function fromSaved(s: Saved): Inputs {
     withholding: text(s.withholding),
     priorYearTax: s.priorYearTax == null ? "" : String(s.priorYearTax),
     priorAgiOver150k: s.priorAgiOver150k,
+    priorYearAgi: s.priorYearAgi == null ? "" : String(s.priorYearAgi),
     mileageRate: s.mileageRate == null ? "" : String(s.mileageRate),
     qbiLossCarryforward: s.qbiLossCarryforward == null ? "" : String(s.qbiLossCarryforward),
     paid: s.paid.map(text) as Inputs["paid"],
@@ -78,6 +84,7 @@ export function toSaved(i: Inputs): Saved {
     withholding: num(i.withholding) ?? 0,
     priorYearTax: num(i.priorYearTax),
     priorAgiOver150k: i.priorAgiOver150k,
+    priorYearAgi: num(i.priorYearAgi),
     mileageRate: num(i.mileageRate),
     qbiLossCarryforward: carryIn(i.qbiLossCarryforward),
     paid: i.paid.map((p) => Math.max(0, num(p) ?? 0)) as Saved["paid"],

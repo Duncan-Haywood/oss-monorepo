@@ -18,6 +18,7 @@ import {
   tmLabel,
 } from "@shared/tm-tickets";
 import type { TmTicketDocument } from "../payapps/tm-tickets";
+import { contractorContact } from "./application-pdf";
 import { csvCell } from "./csv";
 import { SAMPLE_TM_TICKET_MARK } from "./model";
 import { fitText, PdfDocument, type PdfPage, wrapText } from "./pdf";
@@ -158,6 +159,7 @@ export function tmTicketPdf(doc: TmTicketDocument): Uint8Array {
       colW - 16,
     );
     labelValue(page, M + 8 + colW, y, "Contractor", contractor.name, colW - 16);
+    contractorContact(page, M + 8 + colW, y + 21, contractor, colW - 16);
     labelValue(page, M + 8 + 2 * colW, y, "General contractor", project.gcName, colW - 16);
     y += 30;
     labelValue(page, M + 8, y, "Location on site", t.location ?? "", colW - 16);

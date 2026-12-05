@@ -10,10 +10,10 @@ import { inspectGermanEInvoiceProfile } from "./de-profile.mjs";
 import { inspectPartyEndpoint, inspectPartyIdentifiers, inspectLineSchemedIds } from "./endpoint.mjs";
 import { inspectPaymentIban } from "./iban.mjs";
 import { inspectPaymentMeans } from "./means.mjs";
-import { inspectInvoicePeriod, parseIsoDate as isoDate } from "./period.mjs";
+import { inspectInvoicePeriod, inspectSupplyDates, parseIsoDate as isoDate } from "./period.mjs";
 import { inspectCommercialReferences } from "./reference.mjs";
 import { inspectPaymentRemittance } from "./remittance.mjs";
-import { inspectExemptionReasonCodes, inspectReverseChargeCategory, inspectReverseChargeParties, inspectTaxExemption } from "./tax.mjs";
+import { inspectExemptionReasonCodes, inspectGermanVatRates, inspectReverseChargeCategory, inspectReverseChargeParties, inspectTaxExemption } from "./tax.mjs";
 import { inspectUnitCodes } from "./units.mjs";
 import { inspectAccountingCurrencyTax, inspectTaxCurrency } from "./taxcurrency.mjs";
 import { inspectAttachments } from "./attachments.mjs";
@@ -209,6 +209,9 @@ export function checkInvoice(invoice) {
   for (const finding of inspectExemptionReasonCodes(invoice)) {
     fail(finding.rule, finding.message, finding.fix, finding.path);
   }
+  for (const finding of inspectGermanVatRates(invoice)) {
+    fail(finding.rule, finding.message, finding.fix, finding.path, finding.severity);
+  }
   for (const finding of inspectAccountingCurrencyTax(invoice)) {
     fail(finding.rule, finding.message, finding.fix, finding.path);
   }
@@ -227,7 +230,7 @@ export function checkInvoice(invoice) {
   for (const finding of linesOptional && noLines ? [] : inspectTaxBreakdown(invoice)) {
     fail(finding.rule, finding.message, finding.fix, finding.path, finding.severity);
   }
-  for (const finding of inspectInvoicePeriod(invoice)) {
+  for (const finding of [...inspectInvoicePeriod(invoice), ...inspectSupplyDates(invoice)]) {
     fail(finding.rule, finding.message, finding.fix, finding.path, finding.severity);
   }
   for (const finding of inspectCommercialReferences(invoice)) {

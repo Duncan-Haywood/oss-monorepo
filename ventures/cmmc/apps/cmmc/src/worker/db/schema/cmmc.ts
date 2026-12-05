@@ -37,6 +37,7 @@ import type { MonthlyResult, ObjectiveDirection, ObjectiveFeed } from "@shared/q
 import type { PolicyStatus } from "@shared/security-policies";
 import type { ControlShare, EspData } from "@shared/service-providers";
 import type { InfoFlowed, SupplierLevel, SupplierStatus } from "@shared/suppliers";
+import type { Authentic, HowFound, SuspectDisposition } from "@shared/suspect-parts";
 import {
   index,
   integer,
@@ -73,6 +74,11 @@ export const orgProfile = sqliteTable("org_profile", {
   networkDiagramEvidenceId: text("network_diagram_evidence_id"),
   /** Months between refresher trainings (People tab); the org's own choice, NIST sets none. */
   trainingRefreshMonths: integer("training_refresh_months").notNull().default(12),
+  /** The shop's own supplier pass marks (Receiving log; @shared/supplier-receipts), in %; null = none. */
+  supplierOnTimeMin: integer("supplier_on_time_min"),
+  supplierAcceptedMin: integer("supplier_accepted_min"),
+  /** Months between each supplier's performance review (AS9100D 8.4.1.1 c); the shop's choice. */
+  supplierReviewMonths: integer("supplier_review_months").notNull().default(12),
   updatedAt: updatedAt(),
 });
 
@@ -442,6 +448,9 @@ export const supplier = sqliteTable(
     /** Where the SPRS screenshot or the supplier's statement is kept. */
     evidenceRef: text("evidence_ref").notNull().default(""),
     notes: text("notes").notNull().default(""),
+    /** The last periodic review of its delivery performance (AS9100D 8.4.1.1 c), and what was decided. */
+    performanceReviewedOn: text("performance_reviewed_on"),
+    performanceReviewNote: text("performance_review_note").notNull().default(""),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -476,6 +485,46 @@ export const supplierReceipt = sqliteTable(
   (t) => [
     index("supplier_receipt_org_received_idx").on(t.orgId, t.receivedOn),
     index("supplier_receipt_supplier_idx").on(t.supplierId),
+  ],
+);
+
+/**
+ * The suspect and counterfeit parts register (AS9100D 8.1.4, FAR 52.246-26; @shared/suspect-parts): one
+ * item the shop has reason to suspect is counterfeit, from the day it became aware to the day it was
+ * dealt with. The supplier is kept as written, so an item from a seller not on the Suppliers tab can be
+ * recorded (migration 0036).
+ */
+export const suspectPart = sqliteTable(
+  "suspect_part",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgRef(),
+    ref: text("ref").notNull(),
+    awareOn: text("aware_on").notNull(),
+    item: text("item").notNull(),
+    supplier: text("supplier").notNull().default(""),
+    poRef: text("po_ref").notNull().default(""),
+    lot: text("lot").notNull().default(""),
+    quantity: text("quantity").notNull().default(""),
+    electronic: bool("electronic").notNull().default(false),
+    howFound: text("how_found").$type<HowFound>().notNull().default("receiving"),
+    why: text("why").notNull(),
+    quarantine: text("quarantine").notNull().default(""),
+    notifiedOn: text("notified_on"),
+    gidepOn: text("gidep_on"),
+    noGidepReason: text("no_gidep_reason").notNull().default(""),
+    instructions: text("instructions").notNull().default(""),
+    authentic: text("authentic").$type<Authentic>().notNull().default("pending"),
+    disposition: text("disposition").$type<SuspectDisposition>(),
+    closedOn: text("closed_on"),
+    notes: text("notes").notNull().default(""),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("suspect_part_org_aware_idx").on(t.orgId, t.awareOn),
+    uniqueIndex("suspect_part_org_ref_idx").on(t.orgId, t.ref),
   ],
 );
 

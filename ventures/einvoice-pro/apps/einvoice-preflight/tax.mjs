@@ -219,3 +219,65 @@ export function inspectExemptionReasonCodes(invoice) {
   look(invoice.tax_exemption_reason_code, "/tax_exemption_reason_code");
   return findings;
 }
+
+// INV-078 (2026-12-02, a warning): a German seller's standard-rated (S) line or VAT breakdown row
+// at a rate Germany does not have. Germany's rates are 19 % and 7 % (5 % and 16 % for supplies
+// from 1 July to 31 December 2020). steuersaetze-bench.mjs (a bookshop invoice with 7 % and 19 %
+// lines, changed 14 ways for e-rechnung-mehrere-steuersaetze.html) found three files every check
+// passed: the reduced rate written as a fraction (0.07), a rate Germany does not have (5 %) and
+// one blended rate for a mixed line (12.66 %). EN 16931 and XRechnung check only that the rate is
+// above zero (BR-S-05) and that the sums agree, so the receiver's VAT deduction is what fails.
+// A warning, not an error: special schemes (the § 24 UStG flat rates for farmers) invoice other
+// rates. One finding per distinct rate. Not a tax determination: which rate a supply takes is
+// for the seller and their tax adviser.
+const DE_RATES = new Set([7, 19]);
+const DE_RATES_2020 = new Set([5, 16, 7, 19]);
+
+function germanSeller(invoice) {
+  const s = invoice.supplier ?? invoice.seller;
+  if (!s || typeof s !== "object") return false;
+  const country = typeof s.country === "string" ? s.country.trim().toUpperCase() : "";
+  if (country) return country === "DE";
+  return typeof s.vat_id === "string" && /^DE\d{9}$/.test(s.vat_id.replace(/\s+/g, "").toUpperCase());
+}
+
+function supplyDate(invoice) {
+  for (const value of [invoice.delivery_date, invoice.tax_point_date, invoice.issue_date]) {
+    if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value.trim())) return value.trim();
+  }
+  return null;
+}
+
+export function inspectGermanVatRates(invoice) {
+  if (!invoice || typeof invoice !== "object" || Array.isArray(invoice) || !germanSeller(invoice)) return [];
+  const date = supplyDate(invoice);
+  const in2020Cut = date !== null && date >= "2020-07-01" && date <= "2020-12-31";
+  const allowed = in2020Cut ? DE_RATES_2020 : DE_RATES;
+  const seen = new Set();
+  const findings = [];
+  const look = (holder, path) => {
+    if (!holder || typeof holder !== "object") return;
+    const category = normalizeTaxCategory(holder.tax_category);
+    if (category !== "S") return;
+    const rate = parseNumber(holder.tax_percent);
+    if (rate === null || rate <= 0 || allowed.has(rate) || seen.has(rate)) return;
+    seen.add(rate);
+    const fraction = rate < 1 && allowed.has(Math.round(rate * 10000) / 100);
+    const named = in2020Cut ? "16 %, 5 % (1 July to 31 December 2020), 19 % or 7 %" : "19 % or 7 %";
+    const message = fraction
+      ? `The VAT rate ${rate} looks like ${Math.round(rate * 10000) / 100} % written as a fraction. EN 16931 reads BT-152 as a percentage, so this line is taxed at ${rate} %; the official rules check only that the sums agree, so the file passes with almost no VAT.`
+      : `The VAT rate ${rate} % on a standard-rated (S) item is not a German rate (${named}). The official rules check only that the rate is above zero and the sums agree, so the file passes, but the buyer cannot deduct VAT at a rate the law does not have. A line mixing items at 7 % and 19 % needs one line per rate, not a blended rate.`;
+    findings.push({
+      rule: "INV-078",
+      message,
+      fix: fraction
+        ? `Write the rate as a percentage (${Math.round(rate * 10000) / 100}, not ${rate}) on the line and in the VAT breakdown, and recalculate the VAT.`
+        : "Use 19 % or 7 % as the supply requires, splitting mixed items into one line per rate, so the VAT breakdown has one row per rate. If a special scheme applies (for example the § 24 UStG flat rates for farmers), keep the rate and note the scheme on the invoice.",
+      path,
+      severity: "warning",
+    });
+  };
+  if (Array.isArray(invoice.lines)) invoice.lines.forEach((line, i) => look(line, `/lines/${i}/tax_percent`));
+  if (Array.isArray(invoice.tax_breakdown)) invoice.tax_breakdown.forEach((row, i) => look(row, `/tax_breakdown/${i}/tax_percent`));
+  return findings;
+}

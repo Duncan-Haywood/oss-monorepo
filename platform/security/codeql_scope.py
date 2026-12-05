@@ -32,6 +32,22 @@ What it does not weaken:
     the venture and end outside it; the full analysis on the merge to main
     reports it.
 
+Two more cuts, for every pull request, added 2026-12-01
+(docs/history/ci-at-scale-2026-12-01.md):
+
+  * **A language the PR does not touch analyses only the anchor.** PR #21211
+    changed workflows, Python and Markdown, and still spent 25.7 min in the
+    javascript-typescript analysis of the whole tree. The gate judges only
+    the lines a PR changes, so with no changed file of that language there
+    is nothing for it to judge. The category still uploads, so the
+    `code_scanning` rule sees it. LANGUAGE_FILES lists the extensions; a
+    deleted file counts as touched.
+  * **`research/` is left out unless the PR touches it.** The research
+    portfolio is paused (owner, 2026-11-25) and holds about two thirds of
+    the repository's Python (9,151 of ~11,000 files). Same trade as the fast
+    lane: a flow from a changed file into unchanged research code is
+    reported by the full run on the merge to main.
+
 Stdlib only, no network, reads git and the base config: it runs inside the
 analysis job, which also holds `security-events: write`.
 
@@ -65,6 +81,19 @@ ANCHORS = {
 }
 # A sweep across many ventures is a refactor, not a venture change: full run.
 MAX_VENTURES = 12
+# Files each scoped language's extractor reads. A PR that changes none of
+# them leaves nothing for the gate to judge in that language. Kept wide:
+# HTML, Vue and template files carry inline script the JS extractor reads.
+LANGUAGE_FILES = {
+    "javascript-typescript": re.compile(
+        r".+\.(?:[cm]?jsx?|[cm]?tsx?|html?|xhtml|vue|hbs|ejs|njk|svelte)", re.IGNORECASE),
+    "python": re.compile(r".+\.pyi?|.+\.pyw", re.IGNORECASE),
+}
+
+# Paused research: analysed by every push to main and the weekly run, and by
+# a pull request that touches it.
+PAUSED_TREES = ("research/",)
+
 VENTURE = re.compile(r"ventures/([A-Za-z0-9][A-Za-z0-9._-]*)/.+")
 
 
@@ -109,6 +138,30 @@ def scoped_config(base_text: str, language: str, slugs: set[str] | None) -> str:
             "paths:\n" + "\n".join(lines) + "\n")
 
 
+def touches_language(changed: list[str], language: str) -> bool:
+    pattern = LANGUAGE_FILES.get(language)
+    return pattern is None or any(pattern.fullmatch(p) for p in changed)
+
+
+def anchor_only_config(base_text: str, language: str) -> str:
+    """Analyse only the anchor folder: the PR changes no file of `language`."""
+    if re.search(r"(?m)^paths:", base_text):
+        return base_text
+    return (base_text.rstrip("\n") + "\n\n# Pull request changes no " + language
+            + " file: platform/security/codeql_scope.py\npaths:\n  - " + ANCHORS[language] + "\n")
+
+
+def without_paused(base_text: str, changed: list[str]) -> str:
+    """The base config with untouched paused trees added to `paths-ignore`."""
+    skip = [t for t in PAUSED_TREES if not any(p.startswith(t) for p in changed)]
+    if not skip:
+        return base_text
+    entries = "".join(f"  - {t}**\n" for t in skip)
+    if re.search(r"(?m)^paths-ignore:\n", base_text):
+        return re.sub(r"(?m)^paths-ignore:\n", lambda m: m.group(0) + entries, base_text, count=1)
+    return base_text.rstrip("\n") + "\n\npaths-ignore:\n" + entries
+
+
 def _git(*args: str) -> str:
     r = subprocess.run(["git", *args], capture_output=True, text=True)
     # `git grep` exits 1 for "no match", which is an answer, not a failure.
@@ -126,6 +179,7 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     base_text = open(a.config, encoding="utf-8").read()
     slugs = None
+    changed = None
     if a.language in SCOPED_LANGUAGES:
         try:
             changed = _git("diff", "--name-only", "--no-renames", a.base, "HEAD").splitlines()
@@ -138,10 +192,22 @@ def main(argv=None) -> int:
             # Fail open to the full analysis, never to a narrower one.
             print(f"codeql_scope: {e}; full analysis", file=sys.stderr)
             slugs = None
-    text = scoped_config(base_text, a.language, slugs)
+            changed = None
+    if changed and not touches_language(changed, a.language):
+        text = anchor_only_config(base_text, a.language)
+        lane = f"anchor only (no {a.language} file changed)"
+    elif slugs is not None:
+        text = scoped_config(base_text, a.language, slugs)
+        lane = "venture fast lane: " + ", ".join(sorted(slugs))
+    elif changed:
+        text = without_paused(base_text, changed)
+        lane = "full" if text == base_text else "full, without untouched " + ", ".join(
+            t for t in PAUSED_TREES if not any(p.startswith(t) for p in changed))
+    else:
+        text = base_text
+        lane = "full"
     with open(a.out, "w", encoding="utf-8") as f:
         f.write(text)
-    lane = "full" if text == base_text else "venture fast lane: " + ", ".join(sorted(slugs))
     print(f"codeql_scope ({a.language}): {lane}")
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:

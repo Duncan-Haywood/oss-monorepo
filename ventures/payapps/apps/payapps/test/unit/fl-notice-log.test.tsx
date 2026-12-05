@@ -66,8 +66,10 @@ it("past the 40 days: asks for the delivery date or the way back, and PATCHes on
   expect(screen.getByText("Delivered on")).toBeTruthy();
   const select = screen.getByLabelText(/Came back undelivered/) as unknown as HTMLSelectElement;
   fireEvent.change(select, { target: { value: "unclaimed" } });
-  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
-  const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+  // The claim of lien draft under the log loads its own GET; the record's PATCH is the one here.
+  const isPatch = ([u]: unknown[]) => String(u) === "/api/orgs/o/projects/p/notices/fl/sends/s1";
+  await waitFor(() => expect(fetchMock.mock.calls.some(isPatch)).toBe(true));
+  const [url, init] = fetchMock.mock.calls.find(isPatch) as [string, RequestInit];
   expect(url).toBe("/api/orgs/o/projects/p/notices/fl/sends/s1");
   expect(init.method).toBe("PATCH");
   expect(JSON.parse(String(init.body))).toEqual({ returnedAs: "unclaimed" });

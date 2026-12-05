@@ -19,7 +19,7 @@ interface Receipt {
   fileName: string;
   contentType: string;
   size: number;
-  /** Purchase receipts only: a record put together after the fact, not the seller's own receipt. */
+  /** A record put together after the fact, not the seller's or vendor's own receipt. */
   rebuilt?: boolean;
 }
 
@@ -82,6 +82,7 @@ export function ExpenseReceipts({
       max={MAX_RECEIPTS_PER_EXPENSE}
       what="expense"
       listKeys={["expenses"]}
+      rebuiltOption="expense"
     />
   );
 }
@@ -104,7 +105,7 @@ export function PurchaseReceipts({
       max={MAX_RECEIPTS_PER_PURCHASE}
       what={target.kind}
       listKeys={["lots", "items"]}
-      rebuiltOption
+      rebuiltOption="purchase"
     />
   );
 }
@@ -116,7 +117,7 @@ function Receipts({
   max,
   what,
   listKeys,
-  rebuiltOption = false,
+  rebuiltOption,
 }: {
   orgId: string;
   base: string;
@@ -125,8 +126,11 @@ function Receipts({
   what: string;
   /** The lists that show a receipt count, refreshed after a change. */
   listKeys: string[];
-  /** Offer to mark a file as a rebuilt record (purchase receipts, rebuilt-receipt-label). */
-  rebuiltOption?: boolean;
+  /**
+   * Offer to mark a file as a rebuilt record: on purchase receipts (rebuilt-receipt-label) and expense
+   * receipts (expense-receipt-rebuilt); the value picks the words.
+   */
+  rebuiltOption?: "purchase" | "expense";
 }) {
   const qc = useQueryClient();
   const input = useRef<HTMLInputElement>(null);
@@ -182,7 +186,11 @@ function Receipts({
             {r.rebuilt && (
               <span
                 className="rounded bg-amber-100 px-1.5 text-xs text-amber-900"
-                title="A record put together after the purchase, not the seller's receipt"
+                title={
+                  rebuiltOption === "expense"
+                    ? "A record put together after the expense, not the vendor's receipt"
+                    : "A record put together after the purchase, not the seller's receipt"
+                }
               >
                 Rebuilt record
               </span>
@@ -238,11 +246,19 @@ function Receipts({
             disabled={add.isPending}
             onChange={(e) => setRebuilt(e.target.checked)}
           />
-          <span>
-            Rebuilt record: no receipt from the seller, so this is what I put together after the
-            purchase (a statement line, the sale's listing, photos, a dated note). The year-end ZIP
-            names it as one.
-          </span>
+          {rebuiltOption === "expense" ? (
+            <span>
+              Rebuilt record: no receipt from the vendor, so this is what I put together after the
+              expense (a card or bank statement line, the order confirmation, a dated note of what
+              it was for). The year-end ZIP names it as one.
+            </span>
+          ) : (
+            <span>
+              Rebuilt record: no receipt from the seller, so this is what I put together after the
+              purchase (a statement line, the sale's listing, photos, a dated note). The year-end
+              ZIP names it as one.
+            </span>
+          )}
         </label>
       )}
       {full && (

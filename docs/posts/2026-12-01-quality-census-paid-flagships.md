@@ -393,6 +393,63 @@ Fixed in [#21126](https://github.com/Duncan-Haywood/oss-monorepo/pull/21126):
 **Verdict: claims rises to 3; correctness and verification stay at 2** until a later round
 re-scores the fixes. Print Atelier still misses the bar.
 
+## Re-audit the same night: the sales-export converter's four engine defects
+
+A [re-audit](../../portfolio/quality/audits/2026-12-01-sales-export-to-journal-reaudit.json)
+of the sales-export converter checked all eight defects from the morning census against
+`main`. Three had been closed by #20976: the page no longer promises a tax and shipping split
+for Shopify and Stripe, it describes an unbalanced payout correctly, and the README's test
+command runs. The other five were open on arrival, and three of them still gave a wrong
+answer when re-run:
+- a Stripe Balance "all transactions" export scored 55 for Stripe and 75 for four other
+  readers, so it was read as Gumroad;
+- an Etsy statement with a $3.00 Etsy Ads row and a $5.12 shipping label, both written under
+  "Fees & Taxes", booked $8.12 to Etsy Fees and nothing to advertising or labels;
+- an Amazon "Cost of Advertising" charge with a generic description went to Uncategorised.
+
+Two outputs we recomputed outside the engine held to the cent. The Stripe sample's rows sum to
+$559.54, the payout row. The Shopify sample gives September sales of $197.99 and fees of
+$6.54, October sales of $468.99 and fees of $33.70, and a cleared total of $546.54, the payout.
+
+**Fixed in [#21206](https://github.com/Duncan-Haywood/oss-monorepo/pull/21206)**, in the
+single-platform tools and copied into the converter:
+- **Stripe Balance exports.** "Transfer" and "Transfer Date (UTC)" are read as the payout and
+  its date, and the payout row proves the rows. The test file's $93.85 payout (two charges of
+  $96.80 and $48.25 net, less a $20.00 refund, a $30.00 chargeback and a $1.20 fee) now agrees. A chargeback written as an "adjustment" is booked to
+  Disputes, with its $15 fee under Fees. The converter detects the layout as Stripe.
+- **Etsy "Fees & Taxes".** The amount follows the row's type: ads to advertising, labels to
+  labels, tax to tax, unknown rows to Uncategorised for review. A refund's fee credit still
+  reduces fees.
+- **Amazon advertising** is recognised from the amount-type.
+- **Detection is tested directly.** The threshold and error-penalty mutants that survived the
+  morning's 92 tests are now caught, along with a change to the signature boost and to the
+  payout-agreement bonus. Every sample's reconciliation is asserted (113 tests).
+
+**Still open:** sales tax inside Shopify and Stripe gross charges is booked as revenue (the page
+says so; splitting it needs the order export), the Xero download writes account names where
+Xero expects codes, and the new layouts are from the vendors' documented columns, not a real
+download. **Correctness and verification stay at 2; claims rises to 3** because #20976 fixed
+the overclaims. The converter misses the bar until a later round re-scores the fixes.
+
+## Fix, 2026-12-02: Print Atelier pays the artist one number
+
+The re-audit's first open defect was two card-fee models. The storefront economics, checkout
+and the projections page took a flat 3% of the print price; Stripe Connect and the checkout's
+fee line took Stripe's standard US card rate, 2.9% + $0.30. The same $45 print with $18
+fulfilment and $0.35 of AI paid the artist **$7.59** on one page and **$7.51** on another.
+
+By hand at 2.9% + $0.30: 45 x 0.029 + 0.30 = 1.605, so $1.61; 45 - 1.61 - 18 - 0.35 = $25.04
+net; 30% of that is **$7.51**. That is now the only answer. `src/lib/marketplace.ts` holds the
+rate once (`STRIPE_CARD_RATE`, `STRIPE_CARD_FIXED`, `stripeCardFee`), and every money path uses
+it. Checkout charges the $0.30 once per session and spreads it over the prints in it, so two
+prints pay $2.91 in fees, not $3.22. A new test pins the three paths to the same artist share; a
+seeded change that charges the $0.30 per print fails it. Twelve pinned figures in the old tests
+moved by the fixed fee (an $85 print now pays the artist $16.16, not $16.23), and the tests now
+say why.
+
+**Still open for Print Atelier:** TIFF masters, bleed and colour-profile checks and the missing
+print sizes; no paid tier a customer can reach. A later round re-scores the fix.
+
 ## Re-audit late the same night: the machine shop guides' six defects
 
 A [re-audit](../../portfolio/quality/audits/2026-12-01-machine-shop-guides-reaudit.json)

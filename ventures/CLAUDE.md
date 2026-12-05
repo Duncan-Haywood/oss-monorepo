@@ -45,14 +45,14 @@ Running venture tests: `python3 platform/ci/run_venture_tests.py --changed`
 
 **D1 migrations in parallel PRs.** Several runs work on one product at a
 time, so the drizzle migration number you generated is often taken on `main`
-before your PR lands. Git then shows add/add conflicts on
-`migrations/meta/NNNN_snapshot.json` and `_journal.json`. Don't hand-merge
-them: keep main's (`git checkout --theirs` on both during the merge), `git rm`
-your `NNNN_<name>.sql`, and run `pnpm db:generate --name <name>` (or
-`pnpm exec drizzle-kit generate --name <name>`) from the app, which writes the
-next number from your schema. Then re-run the worker tests, which apply every
-migration in order. Seller Books hit this three times on one PR on 2026-12-01
-(0027, 0028, then 0029); payapps did on 2026-11-26.
+before your PR lands (Seller Books: 0027, 0028, then 0029 on one PR on
+2026-12-01; payapps on 2026-11-26). Before readying a PR that adds one, run
+`python3 platform/ci/migration_regen.py` (no args: every app your branch adds a
+migration to; exit 1 on a clash). After merging main, `--fix` keeps main's
+snapshot and journal, drops your `.sql`, regenerates it as the next number and
+diffs out any hand-written SQL to add back (a hand-written D1 site migration is
+just renamed). Don't hand-merge the snapshot JSON. Then re-run the worker tests,
+which apply every migration in order.
 
 **Claim a stalled PR before re-landing it.** `roadmap_claim.py --bets` and
 `stalled_prs.py` show a quiet PR to every run at the same time. Before merging

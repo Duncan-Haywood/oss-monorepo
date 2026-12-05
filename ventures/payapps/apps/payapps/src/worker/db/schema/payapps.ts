@@ -13,6 +13,7 @@ import {
   TX_NOTICE_RECIPIENTS,
 } from "@lien-waivers";
 import { ATTACHMENT_CATEGORIES } from "@shared/attachments";
+import type { BudgetSplit } from "@shared/change-order-budget";
 import {
   GA_CONTRACTOR_COPY,
   GA_CONTRACTOR_COPY_METHODS,
@@ -339,6 +340,12 @@ export const changeOrders = sqliteTable(
      * chased"); null: never. Opening a draft is not proof it was sent, so nothing else reads it as such.
      */
     lastEmailedOn: text("last_emailed_on"),
+    /**
+     * The job-cost budget the approval moved, in cents, summed over its lines (migration 0126);
+     * null: approval moved none (no budget change stated, no job costing on the plan, or before
+     * 0126). See src/shared/change-order-budget.ts.
+     */
+    budgetMovedCents: cents("budget_moved_cents"),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
@@ -360,6 +367,13 @@ export const changeOrderItems = sqliteTable(
       .notNull()
       .references(() => sovLines.id, { onDelete: "cascade" }),
     amountCents: cents("amount_cents").notNull(),
+    /**
+     * The cost budget change on the item (cost with tax), moved onto the line's job-cost budget when
+     * the change order is approved; null: none stated (migration 0126).
+     */
+    budgetCents: cents("budget_cents"),
+    /** That change by cost type; null: not split. */
+    budgetSplit: json<BudgetSplit>("budget_split"),
   },
   (t) => [index("change_order_items_co_idx").on(t.orgId, t.changeOrderId)],
 );
@@ -1134,6 +1148,12 @@ export const jobCostEntries = sqliteTable(
      * counted against that order once the order is a commitment here (migration 0053).
      */
     qboPoSource: text("qbo_po_source"),
+    /**
+     * The QuickBooks vendor the imported line was paid to ("<realm>:<vendor id>"), so a later
+     * import of the same vendor takes the name saved here (renamed or merged since) rather than
+     * QuickBooks' spelling (migration 0127). Null for typed costs and for a payee that is not a vendor.
+     */
+    qboVendorId: text("qbo_vendor_id"),
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -1141,6 +1161,7 @@ export const jobCostEntries = sqliteTable(
   (t) => [
     index("job_cost_entries_project_idx").on(t.orgId, t.projectId, t.incurredOn),
     uniqueIndex("job_cost_entries_qbo_source_idx").on(t.orgId, t.qboSource),
+    index("job_cost_entries_qbo_vendor_idx").on(t.orgId, t.qboVendorId),
   ],
 );
 
@@ -1174,6 +1195,8 @@ export const jobCostCommitments = sqliteTable(
      * unique per org so an order line is never imported twice (migration 0053). Null when typed.
      */
     qboSource: text("qbo_source"),
+    /** The QuickBooks vendor the order is to ("<realm>:<vendor id>"), as on costs (migration 0127). */
+    qboVendorId: text("qbo_vendor_id"),
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -1181,5 +1204,6 @@ export const jobCostCommitments = sqliteTable(
   (t) => [
     index("job_cost_commitments_project_idx").on(t.orgId, t.projectId),
     uniqueIndex("job_cost_commitments_qbo_source_idx").on(t.orgId, t.qboSource),
+    index("job_cost_commitments_qbo_vendor_idx").on(t.orgId, t.qboVendorId),
   ],
 );

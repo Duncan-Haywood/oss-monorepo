@@ -36,14 +36,22 @@ def subject_slug(subject: str) -> str:
     return re.sub(r"[^a-z0-9._-]+", "-", subject.lower()).strip("-.")[:80] or "subject"
 
 
-def live_claims(repo: str = ROOT, now: float | None = None) -> dict[str, tuple[int, str]] | None:
-    """{subject slug: (claim time, message)} for claims younger than STALE_HOURS; None if origin is unreadable."""
-    ls = rc.git(repo, "ls-remote", "origin", f"refs/heads/{rc.PREFIX}{APP}/*")
+def reaudit_slug(subject: str) -> str:
+    """The roadmap_claim slug re-audit sessions used by hand: `ventures/jobshop-quote` -> `jobshop-quote-reaudit`."""
+    return subject_slug(subject.rstrip("/").rsplit("/", 1)[-1]) + "-reaudit"
+
+
+def live_claims(repo: str = ROOT, now: float | None = None, app: str = APP) -> dict[str, tuple[int, str]] | None:
+    """{subject slug: (claim time, message)} for claims younger than STALE_HOURS; None if origin is unreadable.
+
+    `app` reads another claim namespace: before `reaudit` read claims, re-audit sessions claimed with
+    `roadmap_claim.py quality --slug <name>-reaudit` (claim/quality/jobshop-quote-reaudit, 2026-12-01)."""
+    ls = rc.git(repo, "ls-remote", "origin", f"refs/heads/{rc.PREFIX}{app}/*")
     if ls.returncode != 0:
         return None
-    claims = rc.parse_claims(ls.stdout, APP)
+    claims = rc.parse_claims(ls.stdout, app)
     try:
-        info = rc.claim_info(repo, APP, claims)
+        info = rc.claim_info(repo, app, claims)
     except rc.ClaimsUnreadable:
         return None
     now = time.time() if now is None else now

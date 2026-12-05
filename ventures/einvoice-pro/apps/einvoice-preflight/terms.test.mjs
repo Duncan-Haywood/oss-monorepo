@@ -198,3 +198,23 @@ test("terms parseIsoDate refuses a wrong length or dash position", () => {
   assert.equal(parseIsoDate("2026-07- 1"), null);
   assert.equal(parseIsoDate("2026-+7-01"), null);
 });
+
+// Ported from the free edition (ventures/einvoice-preflight), free/paid drift 2026-12-01.
+// Red team 2026-12-01: a terms_days so large the expected date passes year
+// 9999 crashed the Python mirror (OverflowError) and made this one suggest
+// "Set due_date to NaN-NaN-NaN" or a five-digit year the checker itself rejects.
+test("terms days past year 9999 is INV-054 without an impossible date", () => {
+  for (const days of [3000000, 99999999999, "9007199254740993", 1e300]) {
+    const errors = inspectPaymentTerms({ issue_date: "2026-01-01", due_date: "2026-01-31", payment: { terms_days: days } });
+    assert.equal(errors.length, 1, String(days));
+    assert.equal(errors[0].rule, "INV-054");
+    assert.ok(!/NaN|\d{5}-/.test(errors[0].fix), errors[0].fix);
+    assert.match(errors[0].fix, /terms_days/);
+  }
+});
+
+test("expected due date before year 1000 keeps four year digits", () => {
+  const errors = inspectPaymentTerms({ issue_date: "0990-01-01", due_date: "0990-01-02", payment: { terms_days: 30 } });
+  assert.equal(errors[0].rule, "INV-054");
+  assert.match(errors[0].fix, /Set due_date to 0990-01-31 /);
+});

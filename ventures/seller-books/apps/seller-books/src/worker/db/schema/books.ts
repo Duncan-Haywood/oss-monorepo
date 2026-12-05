@@ -284,6 +284,11 @@ export const expenseReceipt = sqliteTable(
     contentType: text("content_type").notNull(),
     size: integer("size").notNull(),
     sha256: text("sha256").notNull(),
+    /**
+     * A record put together after the fact (a card or bank statement line, an order confirmation, a dated
+     * note), not the vendor's own receipt (2026-12-01, expense-receipt-rebuilt, migration 0030).
+     */
+    rebuilt: integer("rebuilt", { mode: "boolean" }).notNull().default(false),
     /** Who added it; null once that user is gone. */
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
     createdAt: createdAt(),
@@ -500,6 +505,8 @@ export const estimateSettings = sqliteTable(
     /** Form 1040 line 24 for the year before; null when not entered. */
     priorYearTaxCents: cents("prior_year_tax_cents"),
     priorAgiOver150k: bool("prior_agi_over_150k").notNull(),
+    /** Form 1040 line 11 for the year before; null when not entered (the checkbox above then decides). */
+    priorYearAgiCents: cents("prior_year_agi_cents"),
     /** Cents per mile for every trip; null for the IRS rate on each trip's date. */
     mileageRate: real("mileage_rate"),
     /**

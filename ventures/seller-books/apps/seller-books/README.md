@@ -37,7 +37,8 @@ that have a receipt behind their cost and lists the costliest that do not, and t
 `purchase-receipts/`, named by purchase date, vendor and amount (`services/books/purchase-receipts.ts`, migration 0019).
 A file the seller put together after the fact (a statement line, a listing, a dated note) can be marked as a rebuilt
 record: the panel counts the items with only rebuilt records, and the ZIP puts REBUILT in each such file's name and
-lists them in its README (migration 0027).
+lists them in its README (migration 0027). An expense's receipt takes the same mark (a card statement line or an order
+confirmation standing in for the vendor's receipt): REBUILT in its `receipts/` name and listed in the README (migration 0030).
 A sourcing sheet with a "Receipt" column (each purchase's photo or PDF file name) brings its receipts in with it: the
 seller picks those files beside the sheet, and the import keeps each one on the lot its rows make or on the row's first
 item, a file shared by several purchases once (`services/importers/inventory-store.ts`, `receiptPlan`).
@@ -114,7 +115,7 @@ line, with 44c worked out as the total less business and commuting miles. It war
 exceed the total, when a business trip is logged before the vehicle went into business use, when 47a says "No" with
 trips logged, and names the lines still blank (`src/worker/services/books/vehicle.ts`, table `vehicle_year`).
 Equipment the seller keeps and uses (a camera, label printer, shelving, a laptop) has its own expense category:
-$2,500 or less an item lands on line 27a under the de minimis safe harbor, with a reminder of the election
+$2,500 or less an item lands on line 27b under the de minimis safe harbor, with a reminder of the election
 statement the return needs, and anything over it goes through Form 4562: the worksheet works out line 13
 from the choice saved on each item (bonus depreciation by default, at 100% after January 19, 2025 and the
 phase-down rate before; section 179, held to the shop's profit; or no bonus), the 5- or 7-year MACRS class

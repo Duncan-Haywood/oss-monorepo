@@ -4,7 +4,7 @@ import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 
 import os from 'node:os';
 import path from 'node:path';
 import {
-  FRONT_DOORS, DOOR_ATTR, liveIndustries, pageDoor, pruneDoors, renderPageDoor, renderToolDoor, toolDoor,
+  FRONT_DOORS, DOOR_ATTR, footerPitch, liveIndustries, pageDoor, pruneDoors, renderPageDoor, renderToolDoor, toolDoor,
 } from './front-doors.mjs';
 import { buildMap, industryForTool, INDUSTRIES, MAP_FILE, serialise } from './front-doors-map.mjs';
 import { heroTitle, injectChrome, renderCategoryPage } from './build.mjs';
@@ -158,4 +158,35 @@ test('the job-shops shelf is a door to manufacturing, and so is every free tool 
   assert.ok(shelf.length >= 4, `only ${shelf.length} tools on the job-shops shelf`);
   for (const slug of shelf) assert.equal(toolDoor(slug), proprietary.has(slug) ? null : 'manufacturing', slug);
   assert.equal(toolDoor('gage-rr'), 'manufacturing');
+});
+
+// 2026-12-02: the offer used to win every time, so the eBay, Etsy, Shopify and
+// Amazon payout tools named Sales Export to Journal (outside the bet ranking)
+// instead of Seller Books (bet #5), which a reseller can start free today.
+test('footerPitch: an open door wins over a product offer; an early-access door does not', () => {
+  const map = {
+    industries: { open: { label: 'O', product: 'P', status: 'Open', open: true }, early: { label: 'E', product: 'Q', status: 'Early access' } },
+    tools: { a: 'open', b: 'early', c: 'early' },
+  };
+  const offer = { product: 'other', pitch: 'does it' };
+  const offers = new Map([['a', offer], ['b', offer], ['d', offer]]);
+  const live = new Set(['open', 'early']);
+  assert.deepEqual(footerPitch({ slug: 'a', offers, live, map }), { door: true, offer: null });
+  assert.deepEqual(footerPitch({ slug: 'b', offers, live, map }), { door: false, offer });
+  assert.deepEqual(footerPitch({ slug: 'c', offers, live, map }), { door: true, offer: null });
+  assert.deepEqual(footerPitch({ slug: 'd', offers, live, map }), { door: false, offer });
+  assert.deepEqual(footerPitch({ slug: 'z', offers, live, map }), { door: false, offer: null });
+  // An open door whose industry page is not built yet leaves the offer in place.
+  assert.deepEqual(footerPitch({ slug: 'a', offers, live: new Set(), map }), { door: false, offer });
+});
+
+test('footerPitch on the real map: reseller payout tools reach Seller Books', async () => {
+  const { loadFunnel, offerTable } = await import('./product-offer.mjs');
+  const offers = offerTable(loadFunnel());
+  for (const slug of ['ebay-payout-to-journal', 'etsy-statement-to-journal', 'shopify-payout-to-journal', 'amazon-settlement-to-journal']) {
+    assert.equal(toolDoor(slug), 'online-sellers', slug);
+    assert.deepEqual(footerPitch({ slug, offers }), { door: true, offer: null }, slug);
+  }
+  // A feeder with no door keeps its offer.
+  assert.equal(footerPitch({ slug: 'stripe-payout-to-journal', offers }).offer?.product, 'sales-export-to-journal');
 });

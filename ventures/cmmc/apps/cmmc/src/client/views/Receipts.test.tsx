@@ -49,14 +49,29 @@ const response: ReceiptsResponse = {
       lastReceivedOn: "2026-11-23",
     },
   ],
+  policy: { onTimeMin: 90, acceptedMin: null, reviewEveryMonths: 12 },
+  reviews: [
+    {
+      supplierId: "sup_1",
+      flags: ["below_on_time", "never_reviewed"],
+      reviewedOn: null,
+      nextReviewOn: null,
+      dueSoon: false,
+    },
+  ],
 };
 
 function setup(quality: boolean, role: OrgInfo["role"] = "owner") {
   const posts: unknown[] = [];
+  const calls: { url: string; method: string; body: unknown }[] = [];
   vi.stubGlobal(
     "fetch",
     vi.fn(async (url: string, init?: RequestInit) => {
       const ok = (body: unknown) => new Response(JSON.stringify(body), { status: 200 });
+      if (init?.method === "PUT" || url.endsWith("/performance-review")) {
+        calls.push({ url, method: init?.method ?? "GET", body: JSON.parse(String(init?.body)) });
+        return ok(response);
+      }
       if (url.endsWith("/supplier-receipts") && init?.method === "POST") {
         posts.push(JSON.parse(String(init.body)));
         return ok({ id: "rcv_2" });
@@ -75,7 +90,7 @@ function setup(quality: boolean, role: OrgInfo["role"] = "owner") {
       />
     </QueryClientProvider>,
   );
-  return { posts };
+  return { posts, calls };
 }
 
 afterEach(() => vi.unstubAllGlobals());
@@ -118,10 +133,54 @@ describe("ReceiptsCard", () => {
     ).toBe(true);
   });
 
+  it("flags a supplier below the shop's mark and never reviewed", async () => {
+    setup(true);
+    await screen.findByTestId("pass-marks");
+    expect(screen.getByText("on time below your 90% mark")).toBeTruthy();
+    expect(screen.getByText("never reviewed")).toBeTruthy();
+    expect(screen.getByTestId("pass-marks").textContent).toContain("every 12 months");
+  });
+
+  it("lets an admin set the marks, blank meaning none", async () => {
+    const { calls } = setup(true);
+    await screen.findByTestId("pass-marks");
+    fireEvent.click(screen.getByRole("button", { name: "Change" }));
+    fireEvent.change(screen.getByLabelText(/On time at least/), { target: { value: "" } });
+    fireEvent.change(screen.getByLabelText(/Accepted at least/), { target: { value: "98.5" } });
+    fireEvent.change(screen.getByLabelText("Review each supplier every"), {
+      target: { value: "6" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Save marks" }));
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls[0]).toMatchObject({
+      method: "PUT",
+      body: { onTimeMin: null, acceptedMin: 98.5, reviewEveryMonths: 6 },
+    });
+  });
+
+  it("records a supplier's review with its date and decision", async () => {
+    const { calls } = setup(true);
+    await screen.findByTestId("supplier-performance");
+    fireEvent.click(screen.getByRole("button", { name: "Record review" }));
+    fireEvent.change(screen.getByLabelText("Decision"), { target: { value: "Kept approved" } });
+    fireEvent.click(screen.getByRole("button", { name: "Save review" }));
+    await waitFor(() => expect(calls).toHaveLength(1));
+    expect(calls[0]?.url).toContain("/suppliers/sup_1/performance-review");
+    expect(calls[0]?.body).toEqual({ reviewedOn: "2026-11-26", note: "Kept approved" });
+  });
+
+  it("does not offer editors the marks, which are an admin setting", async () => {
+    setup(true, "editor");
+    await screen.findByTestId("pass-marks");
+    expect(screen.queryByRole("button", { name: "Change" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Record review" })).toBeTruthy();
+  });
+
   it("shows viewers the log without the form", async () => {
     setup(true, "viewer");
     await screen.findByTestId("receipts");
     expect(screen.queryByText("Log a delivery")).toBeNull();
     expect(screen.queryByRole("button", { name: "Edit" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Record review" })).toBeNull();
   });
 });

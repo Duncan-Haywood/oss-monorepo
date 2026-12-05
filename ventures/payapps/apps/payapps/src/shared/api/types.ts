@@ -11,6 +11,7 @@ import type {
   TxNoticeKind,
   TxNoticeRecipient,
 } from "@lien-waivers";
+import type { BudgetSplit } from "../change-order-budget";
 import type {
   CloseoutKind,
   CloseoutReadiness,
@@ -262,7 +263,17 @@ export interface ChangeOrderDto {
   /** Date it was entered here (YYYY-MM-DD, UTC). */
   createdOn: string;
   totalCents: number;
-  items: { id: string; sovLineId: string; amountCents: number }[];
+  /** The items' cost budget changes added up; null when none is stated. */
+  budgetCents: number | null;
+  /** The job-cost budget its approval moved; null: none moved (src/shared/change-order-budget.ts). */
+  budgetMovedCents: number | null;
+  items: {
+    id: string;
+    sovLineId: string;
+    amountCents: number;
+    budgetCents: number | null;
+    budgetSplit: BudgetSplit | null;
+  }[];
 }
 
 export interface RfiDto {
@@ -875,6 +886,27 @@ export interface TxLienAffidavitDto {
    * claim to the owner recorded (item 8). */
   unpaidMonthCount: number;
   ownerNoticeCount: number;
+}
+
+/** Florida's Claim of Lien (§ 713.08) drafted from the job (services/payapps/fl-claim-of-lien.ts). */
+export interface FlClaimOfLienDto {
+  /** Whether the org's plan includes lien waivers and notices (Crew and up). */
+  enabled: boolean;
+  notice: NoticeFormDto;
+  prefill: Record<string, string>;
+  /** The job's street address on file, shown beside the legal description (which it may not be). */
+  location: string | null;
+  /** What the job's sent pay apps leave unpaid, cents (retainage not included). */
+  outstandingCents: number;
+  /** The retainage held on the latest sent pay app, cents; added to the amount unpaid. */
+  retainageHeldCents: number;
+  /** The contract sum to date on the latest sent pay app, cents: the total value. */
+  contractSumToDateCents: number;
+  /** The last day furnished, from the lien deadline panel, and 90 days after it (§ 713.08(5)). */
+  lastFurnishedOn: string | null;
+  recordBy: string | null;
+  /** Whether a Notice to Owner is recorded as served (it fills the form's service line). */
+  ownerNoticeServed: boolean;
 }
 
 export interface TxRetainageDto {
@@ -1651,6 +1683,12 @@ export interface JobCostQboLineDto {
   txnDate: string;
   docNumber: string | null;
   vendor: string | null;
+  /**
+   * The name the import saves when it differs from QuickBooks' spelling: the name already saved
+   * for that QuickBooks vendor (renamed or merged here), or the company's spelling of the same
+   * company. Null when the import keeps QuickBooks' spelling.
+   */
+  savedAs: string | null;
   account: string | null;
   description: string | null;
   /** Signed: credits are negative. */
@@ -1686,6 +1724,8 @@ export interface JobCostQboPoLineDto {
   /** The PO number. */
   docNumber: string | null;
   vendor: string | null;
+  /** As on JobCostQboLineDto. */
+  savedAs: string | null;
   account: string | null;
   description: string | null;
   amountCents: number;
@@ -2141,4 +2181,13 @@ export interface VendorMergeResultDto {
   certificates: number;
   /** Bid lines on open (draft and sent) estimates renamed. */
   bidLines: number;
+}
+
+/** GET /estimates/:id/takeoff-plan: the plan kept on the estimate, or null. */
+export interface EstimateTakeoffPlanDto {
+  fileName: string;
+  /** The plan JSON as it was chosen. */
+  plan: string;
+  /** ISO time it was kept or last replaced. */
+  updatedAt: string;
 }

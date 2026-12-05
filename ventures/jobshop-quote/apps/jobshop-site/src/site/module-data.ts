@@ -97,6 +97,7 @@ export const MODULES: readonly ModuleData[] = [
       { label: "How to quote anodizing", path: "/how-to-quote-anodizing" },
       { label: "How to quote plating", path: "/how-to-quote-plating" },
       { label: "How to quote passivation", path: "/how-to-quote-passivation" },
+      { label: "How to quote black oxide", path: "/how-to-quote-black-oxide" },
       { label: "How to quote cylindrical grinding", path: "/how-to-quote-cylindrical-grinding" },
       { label: "How to quote deburring", path: "/how-to-quote-deburring" },
       { label: "How to quote gear hobbing", path: "/how-to-quote-gear-hobbing" },
@@ -104,6 +105,7 @@ export const MODULES: readonly ModuleData[] = [
       { label: "How to quote laser marking", path: "/how-to-quote-laser-marking" },
       { label: "How to quote broaching", path: "/how-to-quote-broaching" },
       { label: "How to quote honing", path: "/how-to-quote-honing" },
+      { label: "How to quote gun drilling", path: "/how-to-quote-gun-drilling" },
       { label: "How to set quantity price breaks", path: "/quantity-price-breaks" },
       { label: "How to quote an assembly", path: "/how-to-quote-assembly" },
       { label: "How to quote a blanket order", path: "/how-to-quote-a-blanket-order" },
@@ -224,6 +226,7 @@ export const MODULES: readonly ModuleData[] = [
       '"Quoted before: N earlier quotes" on each line and on the RFQ review: quote number, customer, date, status, PO or loss reason, revision, unit price at each break, material and operations',
       "\"Use these inputs\" copies an earlier line's cost inputs onto a draft and re-prices it from today's rates",
       '"Use clocked cycle times" does the same with the cycle times the floor actually ran at on a won job: each finished, clocked operation\'s time less its quoted setup, over the parts started',
+      "\"Use average of N jobs\" pools the part's last five won, clocked jobs: each operation's clocked minutes less each job's quoted setup, over all their parts started, counting only jobs that ran the same step on the same machine at the same revision",
       'An optional shop setting pre-fills each new line whose part number and revision match a won quote, labelled "Pre-filled from Q-1001"',
       "Routings: save a line's operations and finishing as a named routing with a part family, apply or append it on any line, edit it on its own page",
       "Up to three routings suggested from the line's material and description, each with the evidence it rests on from your own earlier lines",
@@ -231,6 +234,7 @@ export const MODULES: readonly ModuleData[] = [
     limits: [
       "Routings hold operations and times, never prices: a routing always prices at today's rate card",
       "Suggestions come only from your shop's own records, so a new shop has none until it has quoted",
+      "Clocked cycle times take the quoted setup as right: one job's clock cannot split a long setup from slow cycles, and clocked times do not yet update saved routings",
     ],
     guides: [
       { label: "How to quote a CNC machining job", path: "/how-to-quote-cnc-machining" },
@@ -370,6 +374,7 @@ export const MODULES: readonly ModuleData[] = [
       "Win rate by how many follow-ups were logged before the decision, and the median days from sending to a win and to a loss",
       "\"What price did we win at\": each part's won and lost quotes with every quantity break's unit price",
       "A CSV download of the report",
+      "A Customers page: every company you have quoted on one list, with its quotes, open and won value, win rate, newest contact and saved address, searchable, editable in place and downloadable as CSV",
     ],
     limits: [
       'Counted from your own decided quotes only; rows under 5 decided quotes are marked "few"',
@@ -435,7 +440,7 @@ export const MODULES: readonly ModuleData[] = [
       "Many machined-part POs ask for a certificate of conformance in the box, and the quote already holds the part numbers, revisions, material and outside processing it lists. On a won quote, the app prints the packing slip and the certificate together, with no prices, for your quality person to sign.",
     does: [
       "A packing slip: your shop's name and address, the customer, PO, quote and ship date, the ship-to address, and per part the quantity ordered and shipped, with partial shipments marked",
-      "Each customer's bill-to and ship-to address saved once on any quote to them: the slip ships to the saved ship-to (or the bill-to) unless you type another, and the bill-to prints under the customer on the quote PDF",
+      "Each customer's bill-to and ship-to address saved once on any quote to them, or on the Customers page: the slip ships to the saved ship-to (or the bill-to) unless you type another, and the bill-to prints under the customer on the quote PDF",
       "A certificate of conformance: per part the revision, quantity shipped, material (or customer-supplied), outside processing by name and the heat or lot number you enter",
       "A conformance statement to the PO, drawings and revisions over a blank signature line, with the signer's name and title if you type them",
       "Quantities from the job's saved PO quantities, the break the customer accepted online, or the line's only break; a partial shipment is typed per part, and a multi-break line with none of these is refused, never guessed",
@@ -549,6 +554,7 @@ export const MODULES: readonly ModuleData[] = [
     does: [
       "Open jobs (won and not shipped) placed on the machines by due date, each operation in the estimate's order at setup plus cycle times the starts",
       "Each machine's hours a day, Monday to Friday, set by an admin",
+      "The time the first shift starts, so a lead time quoted at 2 pm counts only the hours left in today, not the whole day",
       "The days the shop is closed (holidays, a shutdown week), typed or started from the federal holiday list and then edited, skipped by every finish day and lead time; a promise that spans one names the days it skips",
       "Each job's finish day and \"after the due date\" when it is late; each machine's open hours and the day it is booked until",
       'On a draft quote, "Lead time from shop load" gives the day, the working days and "N weeks ARO" for every quantity break',
@@ -594,7 +600,7 @@ export const MODULES: readonly ModuleData[] = [
       "On the RFQ review, the tightest tolerance of each part shown with its band (close, tight, precision) and its full zone in inches and millimetres, when it is tighter than ±.005 in",
       "What to check before pricing for each band: finish passes and gauging, or grinding, honing or a CMM",
       "Reads ±, +/-, +-, one-sided limits (+.002/-.000), inches, mm and µm (comma decimals too), and limit dimensions written as two sizes (.4995/.5000, 12.000-12.010 mm)",
-      "ISO 2768 classes read at the size written beside them (Ø80 ISO 2768-f) from ISO 2768-1 table 1, or with no size written at each untoleranced dimension in a metric drawing PDF's text, else at the part's own sizes measured from its CAD file (the box's sides and hole diameters), naming the tightest and loosest, else at the 6-30 mm value, and ISO 286 fits written with their size (Ø40 H7, 20H7) read at that size from ISO 286-1 (IT5 to IT11, up to 500 mm), naming the range used",
+      "ISO 2768 classes read at the size written beside them (Ø80 ISO 2768-f) from ISO 2768-1 table 1, or with no size written at each untoleranced dimension in a metric drawing PDF's text (radii and chamfers on table 2), else at the part's own sizes measured from its CAD file (the box's sides and hole diameters), naming the tightest and loosest, else at the 6-30 mm value, and ISO 286 fits written with their size (Ø40 H7, 20H7) read at that size from ISO 286-1 (IT5 to IT11, up to 500 mm), naming the range used",
       "Skips angles, threads (M6x1) and roughness grades (N7), and follows the estimator's edits to the part's text",
       'The same note on the quote line, under "Operations" where the cycle times are set',
     ],

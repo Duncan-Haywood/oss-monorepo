@@ -3,6 +3,7 @@
 // the real reader, so the page cannot drift from what the RFQ review shows an estimator.
 import {
   BAND_LIMITS_IN,
+  ISO2768_EDGE_MM,
   ISO2768_LINEAR_MM,
   ISO2768_SIZE_LIMITS_MM,
   IT_GRADES_UM,
@@ -13,6 +14,7 @@ import { describe, expect, it } from "vitest";
 import {
   BANDS,
   CALLOUTS,
+  ISO2768_EDGE_ROWS,
   ISO2768_RANGES,
   ISO2768_ROWS,
   IT_ROWS,
@@ -49,6 +51,16 @@ describe("site tolerance table", () => {
     expect(ISO2768_RANGES.map((r) => Number(r.split("–")[1]))).toEqual([...ISO2768_SIZE_LIMITS_MM]);
     expect(Object.fromEntries(ISO2768_ROWS.map((r) => [r.cls, r.plusMinusMm]))).toEqual(
       ISO2768_LINEAR_MM,
+    );
+  });
+
+  it("prints the same ISO 2768-1 table 2 the reader reads radii and chamfers from", () => {
+    for (const row of ISO2768_EDGE_ROWS) {
+      for (const cls of row.classes.split(" and "))
+        expect(ISO2768_EDGE_MM[cls]).toEqual(row.plusMinusMm);
+    }
+    expect(ISO2768_EDGE_ROWS.flatMap((r) => r.classes.split(" and ")).sort()).toEqual(
+      Object.keys(ISO2768_EDGE_MM).sort(),
     );
   });
 

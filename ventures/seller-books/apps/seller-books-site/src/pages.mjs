@@ -371,7 +371,9 @@ ${rows}
   <h2>Mileage</h2>
   <p>Driving to source inventory or to drop off packages can be business mileage. You can deduct either the IRS standard mileage rate for business miles or your actual car expenses, under the IRS rules for choosing between them. The IRS sets the rate and can change it during a year (it did in 2026), so the worksheet uses the rate in effect on each trip's date. The rates, a worked 2026 example and the log to keep: <a href="${href("/mileage-deduction")}">mileage deduction for resellers</a>; and <a href="${IRS_MILEAGE}">the IRS standard mileage rates</a>.</p>
   <h2>Home office and equipment</h2>
-  <p>Stock kept at home can put line 30 on the worksheet by the simplified method, and equipment you keep (a camera, a label printer, shelving) is split at the de minimis safe harbor: line 27a, or Form 4562 for larger purchases. The rules and a worked example: <a href="${href("/home-office-and-equipment")}">home office and equipment deductions for resellers</a>.</p>
+  <p>Stock kept at home can put line 30 on the worksheet by the simplified method, and equipment you keep (a camera, a label printer, shelving) is split at the de minimis safe harbor: line 27b, or Form 4562 for larger purchases. The rules and a worked example: <a href="${href("/home-office-and-equipment")}">home office and equipment deductions for resellers</a>.</p>
+  <h2>Typing it into tax software</h2>
+  <p>TurboTax, H&amp;R Block, FreeTaxUSA and the rest fill in this same form. What to have ready, and the four entries that go wrong (payouts as sales, a blank line 35, stock as supplies, one mileage rate for 2026): <a href="${href("/reseller-tax-software")}">filing reseller taxes in tax software</a>.</p>
   <h2>Every expense line</h2>
   <p>Fees, promoted listings, mailers, labels, a storage unit, software: which line each one goes on, and the mistakes that count a cost twice, in <a href="${href("/reseller-tax-deductions")}">reseller tax deductions by Schedule C line</a>.</p>
   <h2>Quarterly estimated tax</h2>
@@ -1800,7 +1802,7 @@ ${NOT_TAX_ADVICE}`;
 // example is the app's own Poshmark fixture (apps/seller-books/test/fixtures/poshmark-my-sales-report.csv,
 // an invented My Sales Report) taken through the importer's arithmetic: Poshmark's fee is not a column, so
 // it is Order Price - Seller Shipping Discount - Upgraded Shipping Label Fee - Texas Seller Fee Tax - Net
-// Earnings (importers/poshmark.ts), the discount and label are postage (line 27a) and the fees line 10
+// Earnings (importers/poshmark.ts), the discount and label are postage (line 27b) and the fees line 10
 // (services/books/schedule-c.ts). test/site.test.mjs re-reads the fixture and checks every figure.
 // Poshmark's own fee article did not load on 2026-11-28 (503), so the page states no Poshmark rate as
 // fact: it says what third-party pages report and that the seller's report is what counts. Sales tax:
@@ -1840,15 +1842,15 @@ export const POSHMARK_EXAMPLE = [
 export function poshmarkFeeCents(r) {
   return r.priceCents - r.discountCents - r.texasCents - r.netCents;
 }
-/** The example's Schedule C lines: 1 gross receipts, 10 fees (Poshmark's plus the Texas tax on it), 27a postage. */
+/** The example's Schedule C lines: 1 gross receipts, 10 fees (Poshmark's plus the Texas tax on it), 27b postage. */
 export function poshmarkLines(rows = POSHMARK_EXAMPLE) {
   const sum = (f) => rows.reduce((a, r) => a + f(r), 0);
   const line1 = sum((r) => r.priceCents);
   const poshFee = sum(poshmarkFeeCents);
   const texas = sum((r) => r.texasCents);
-  const line27a = sum((r) => r.discountCents);
+  const line27b = sum((r) => r.discountCents);
   const net = sum((r) => r.netCents);
-  return { line1, poshFee, texas, line10: poshFee + texas, line27a, net };
+  return { line1, poshFee, texas, line10: poshFee + texas, line27b, net };
 }
 
 function poshmarkTaxes() {
@@ -1901,7 +1903,7 @@ function poshmarkTaxes() {
 ${exRows}
       </tbody>
     </table></div>
-    <p>On the Schedule C worksheet: line 1, gross receipts, <strong>${cents(L.line1)}</strong>; line 10, commissions and fees, <strong>${cents(L.line10)}</strong> (${cents(L.poshFee)} of Poshmark's fee and ${cents(L.texas)} of Texas tax on it); line 27a, postage, <strong>${cents(L.line27a)}</strong> (the shipping discount). Line 1 less those two is ${cents(L.line1 - L.line10 - L.line27a)}, exactly the earnings Poshmark paid out; the items' cost comes off after that.</p>
+    <p>On the Schedule C worksheet: line 1, gross receipts, <strong>${cents(L.line1)}</strong>; line 10, commissions and fees, <strong>${cents(L.line10)}</strong> (${cents(L.poshFee)} of Poshmark's fee and ${cents(L.texas)} of Texas tax on it); line 27b, postage, <strong>${cents(L.line27b)}</strong> (the shipping discount). Line 1 less those two is ${cents(L.line1 - L.line10 - L.line27b)}, exactly the earnings Poshmark paid out; the items' cost comes off after that.</p>
     <p class="muted">The fees worked out here, 20% on the two items of $15 or more and $2.95 on the two under it, match the rates third-party fee pages report for Poshmark. Poshmark's own <a href="${POSHMARK_FEE_ARTICLE}">fee article</a> did not load when we checked (${esc(POSHMARK_CHECKED_ON)}), so we state no rate as Poshmark's: your report's figures are what was charged.</p>
   </div>
   <h2>Sales tax</h2>
@@ -1927,7 +1929,7 @@ Federal threshold: over $20,000 and more than 200 transactions (${IRS_1099K_FAQ_
 
 ## Your earnings are not your income
 
-Poshmark's fee is worked out from My Sales Report: order price − seller shipping discount − upgraded label fee − Texas seller fee tax − net earnings. Invented example (the importer's sample report): ${POSHMARK_EXAMPLE.map((r) => `${r.title}: ${cents(r.priceCents)}, fee ${cents(poshmarkFeeCents(r))}`).join("; ")}. Schedule C: line 1 ${cents(L.line1)}, line 10 ${cents(L.line10)}, line 27a ${cents(L.line27a)}; earnings ${cents(L.net)}. Poshmark's fee article did not load on ${POSHMARK_CHECKED_ON}; no rate is stated as Poshmark's.
+Poshmark's fee is worked out from My Sales Report: order price − seller shipping discount − upgraded label fee − Texas seller fee tax − net earnings. Invented example (the importer's sample report): ${POSHMARK_EXAMPLE.map((r) => `${r.title}: ${cents(r.priceCents)}, fee ${cents(poshmarkFeeCents(r))}`).join("; ")}. Schedule C: line 1 ${cents(L.line1)}, line 10 ${cents(L.line10)}, line 27b ${cents(L.line27b)}; earnings ${cents(L.net)}. Poshmark's fee article did not load on ${POSHMARK_CHECKED_ON}; no rate is stated as Poshmark's.
 
 ## Sales tax
 
@@ -2010,7 +2012,7 @@ export const EBAY_EXAMPLE = {
   promotedCents: 1240,
 };
 const ebayOrderFees = (o) => o.feeCents.fixed + o.feeCents.variable + o.feeCents.international;
-/** The example's Schedule C lines: 1 gross receipts, 2 returns, 8 advertising, 10 fees, 27a postage. */
+/** The example's Schedule C lines: 1 gross receipts, 2 returns, 8 advertising, 10 fees, 27b postage. */
 export function ebayLines(ex = EBAY_EXAMPLE) {
   const line1 = ex.orders.reduce((a, o) => a + o.itemCents + o.shippingCents, 0);
   const line2 = ex.refund.grossCents - ex.refund.taxCents;
@@ -2021,7 +2023,7 @@ export function ebayLines(ex = EBAY_EXAMPLE) {
     ex.refund.netCents -
     ex.labelCents -
     ex.promotedCents;
-  return { line1, line2, line8: ex.promotedCents, line10, line27a: ex.labelCents, tax, net };
+  return { line1, line2, line8: ex.promotedCents, line10, line27b: ex.labelCents, tax, net };
 }
 /** eBay's published most-categories final value fee on one order's total: 13.6% plus the per order fee. */
 export function ebayPublishedFeeCents(totalCents) {
@@ -2088,7 +2090,7 @@ ${orderRows}
       </tbody>
     </table></div>
     <p>Then the jeans came back: a Refund row of ${cents(R.grossCents)} to the buyer, ${cents(R.taxCents)} of it eBay's tax, with ${cents(R.feeCreditCents)} of the fee credited back (net &minus;${cents(-R.netCents)}). A Shipping label row charged ${cents(EBAY_EXAMPLE.labelCents)}, and an Other fee row, &ldquo;Promoted Listings - General fee&rdquo;, ${cents(EBAY_EXAMPLE.promotedCents)}.</p>
-    <p>On the Schedule C worksheet: line 1, gross receipts, <strong>${money(L.line1)}</strong> (item subtotals plus shipping, without the ${cents(L.tax)} of tax); line 2, returns and allowances, <strong>${cents(L.line2)}</strong> (the refund less the tax that went back through eBay); line 8, advertising, <strong>${cents(L.line8)}</strong>; line 10, commissions and fees, <strong>${cents(L.line10)}</strong> (the order fees less the credit); line 27a, postage, <strong>${cents(L.line27a)}</strong>. Line 1 less those four is ${money(L.line1 - L.line2 - L.line8 - L.line10 - L.line27a)}, exactly the net of every row; the items' cost comes off after that.</p>
+    <p>On the Schedule C worksheet: line 1, gross receipts, <strong>${money(L.line1)}</strong> (item subtotals plus shipping, without the ${cents(L.tax)} of tax); line 2, returns and allowances, <strong>${cents(L.line2)}</strong> (the refund less the tax that went back through eBay); line 8, advertising, <strong>${cents(L.line8)}</strong>; line 10, commissions and fees, <strong>${cents(L.line10)}</strong> (the order fees less the credit); line 27b, postage, <strong>${cents(L.line27b)}</strong>. Line 1 less those four is ${money(L.line1 - L.line2 - L.line8 - L.line10 - L.line27b)}, exactly the net of every row; the items' cost comes off after that.</p>
   </div>
   <h2>What eBay's own rate gives</h2>
   <p>eBay's <a href="${EBAY_FEES_URL}">selling fees page</a> (read ${esc(EBAY_CHECKED_ON)}): &ldquo;${esc(EBAY_FEES_QUOTE)}&rdquo; The total amount of the sale &ldquo;${esc(EBAY_TOTAL_QUOTE)}&rdquo;, and for most categories the rate is &ldquo;${esc(EBAY_MOST_CATEGORIES_RATE)}&rdquo;. On the jeans' total of ${cents(jeansTotal)}, that is ${cents(ebayPublishedFeeCents(jeansTotal) - 40)} plus $0.40, or ${cents(ebayPublishedFeeCents(jeansTotal))}. The fee is worked on the sales tax too, so it is a larger share of your price than the rate suggests. Rates differ by category and change; ${esc(SITE_NAME)} applies none of them and reads what your report says was charged.</p>
@@ -2117,7 +2119,7 @@ Federal threshold: over $20,000 and more than 200 transactions (${IRS_1099K_FAQ_
 
 ## A Transaction report, line by line
 
-Invented example (the importer's sample report; fees made up): ${EBAY_EXAMPLE.orders.map((o) => `${o.title}: ${money(o.itemCents)} + ${cents(o.shippingCents)} shipping, fees ${money(ebayOrderFees(o))}`).join("; ")}; a refund of ${cents(R.grossCents)} with ${cents(R.taxCents)} tax and ${cents(R.feeCreditCents)} fee credit; label ${cents(EBAY_EXAMPLE.labelCents)}; promoted listings ${cents(EBAY_EXAMPLE.promotedCents)}. Schedule C: line 1 ${money(L.line1)}, line 2 ${cents(L.line2)}, line 8 ${cents(L.line8)}, line 10 ${cents(L.line10)}, line 27a ${cents(L.line27a)}; net ${money(L.net)}. Payout rows are skipped.
+Invented example (the importer's sample report; fees made up): ${EBAY_EXAMPLE.orders.map((o) => `${o.title}: ${money(o.itemCents)} + ${cents(o.shippingCents)} shipping, fees ${money(ebayOrderFees(o))}`).join("; ")}; a refund of ${cents(R.grossCents)} with ${cents(R.taxCents)} tax and ${cents(R.feeCreditCents)} fee credit; label ${cents(EBAY_EXAMPLE.labelCents)}; promoted listings ${cents(EBAY_EXAMPLE.promotedCents)}. Schedule C: line 1 ${money(L.line1)}, line 2 ${cents(L.line2)}, line 8 ${cents(L.line8)}, line 10 ${cents(L.line10)}, line 27b ${cents(L.line27b)}; net ${money(L.net)}. Payout rows are skipped.
 
 ## What eBay's own rate gives
 
@@ -2155,7 +2157,7 @@ ${NOT_TAX_ADVICE}`;
 // an invented Seller Weekly Orders Report) taken through the importer's arithmetic (importers/whatnot.ts):
 // an Order Earnings row's sale is Post Coupon Price, its fees are commission, payment processing and the
 // taxes on them (line 10), seller-paid Shipping Fee (a giveaway's) and Shipping Charge rows are postage
-// (line 27a), a tip is income, a refund is returns (line 2), and the CAD row is skipped
+// (line 27b), a tip is income, a refund is returns (line 2), and the CAD row is skipped
 // (services/books/schedule-c.ts). test/site.test.mjs re-reads the fixture and checks every figure.
 // Whatnot's own help articles, read 2026-11-28 through the help centre's public article API (the HTML
 // pages answer automated readers with 403): the 1099-K (31543985599245), U.S. sales tax collection
@@ -2265,14 +2267,14 @@ export const WHATNOT_EXAMPLE = [
     amountCents: -125,
   },
 ];
-/** The example's Schedule C lines: 1 gross receipts, 2 returns, 10 fees, 27a postage; net is the balance change. */
+/** The example's Schedule C lines: 1 gross receipts, 2 returns, 10 fees, 27b postage; net is the balance change. */
 export function whatnotLines(rows = WHATNOT_EXAMPLE) {
   const sum = (f) => rows.reduce((a, r) => a + f(r), 0);
   return {
     line1: sum((r) => r.priceCents),
     line2: sum((r) => (r.kind === "refund" ? -r.amountCents : 0)),
     line10: sum((r) => r.feesCents),
-    line27a: sum((r) => r.shipCents),
+    line27b: sum((r) => r.shipCents),
     net: sum((r) => r.amountCents),
   };
 }
@@ -2327,7 +2329,7 @@ function whatnotTaxes() {
 ${exRows}
       </tbody>
     </table></div>
-    <p>On the Schedule C worksheet: line 1, gross receipts, <strong>${cents(L.line1)}</strong> (two sales and the tip; the giveaway adds nothing); line 2, returns and allowances, <strong>${cents(L.line2)}</strong> (the partial refund); line 10, commissions and fees, <strong>${cents(L.line10)}</strong>; line 27a, postage, <strong>${cents(L.line27a)}</strong> (the giveaway's shipping and the label adjustment). Line 1 less those three is ${cents(L.line1 - L.line2 - L.line10 - L.line27a)}, exactly the week's Transaction Amounts added up; the items' cost comes off after that.</p>
+    <p>On the Schedule C worksheet: line 1, gross receipts, <strong>${cents(L.line1)}</strong> (two sales and the tip; the giveaway adds nothing); line 2, returns and allowances, <strong>${cents(L.line2)}</strong> (the partial refund); line 10, commissions and fees, <strong>${cents(L.line10)}</strong>; line 27b, postage, <strong>${cents(L.line27b)}</strong> (the giveaway's shipping and the label adjustment). Line 1 less those three is ${cents(L.line1 - L.line2 - L.line10 - L.line27b)}, exactly the week's Transaction Amounts added up; the items' cost comes off after that.</p>
     <p class="muted">The jacket's $5 coupon is not an expense: the sale is the price after it, which is also the price Whatnot charges commission on. The ${cents(13)} in the jacket's fees is tax on Whatnot's commission, which Whatnot charges sellers in some states (<a href="${WHATNOT_FEE_TAX_URL}">its article</a>: &ldquo;${esc(WHATNOT_FEE_TAX_QUOTE)}&rdquo;). It is a cost of selling, filed with the fee.</p>
     <p class="muted">The two sales' fees follow <a href="${WHATNOT_FEES_URL}">Whatnot's seller fees page</a> (read ${esc(WHATNOT_CHECKED_ON)}): in the US the standard commission is 8% of the sale price, not counting shipping and the buyer's tax, and payment processing is 2.9% + $0.30 of everything the buyer paid. ${WHATNOT_FEE_CHECK.map(
       (r) => {
@@ -2364,7 +2366,7 @@ Through Stripe, to U.S. sellers who cashed out with Stripe and pass the threshol
 
 ## One week worked through
 
-Invented example (the importer's sample Seller Weekly Orders Report, U.S. rows): ${WHATNOT_EXAMPLE.map((r) => `${r.title}: amount ${cents(r.amountCents)}`).join("; ")}. Schedule C: line 1 ${cents(L.line1)}, line 2 ${cents(L.line2)}, line 10 ${cents(L.line10)}, line 27a ${cents(L.line27a)}; net ${cents(L.net)}, the Transaction Amounts' total.
+Invented example (the importer's sample Seller Weekly Orders Report, U.S. rows): ${WHATNOT_EXAMPLE.map((r) => `${r.title}: amount ${cents(r.amountCents)}`).join("; ")}. Schedule C: line 1 ${cents(L.line1)}, line 2 ${cents(L.line2)}, line 10 ${cents(L.line10)}, line 27b ${cents(L.line27b)}; net ${cents(L.net)}, the Transaction Amounts' total.
 
 ## Giveaways
 
@@ -2406,7 +2408,7 @@ ${NOT_TAX_ADVICE}`;
 // an invented Gross Sales Report with Mercari's own column names) taken through the importer's rules
 // (importers/mercari.ts): cancelled and not-yet-completed rows are skipped, a sale is dated by Completed Date,
 // the selling, payment processing and shipping adjustment fees are line 10, and the label (seller-paid plus
-// buyer-paid shipping) is postage, line 27a, with the buyer's shipping also in gross receipts
+// buyer-paid shipping) is postage, line 27b, with the buyer's shipping also in gross receipts
 // (services/books/schedule-c.ts). test/site.test.mjs re-reads the fixture and checks every figure. Mercari's
 // rules are quoted from its help centre, read 2026-11-28: "1099-K related FAQs" (article 163) and "Sales Tax
 // Policy" (article 465). No Mercari fee rate is stated: the report's charged amounts are what count.
@@ -2456,7 +2458,7 @@ export const MERCARI_EXAMPLE = [
     netCents: 850,
   },
 ];
-/** The example's Schedule C lines as the worksheet adds them: 1 gross receipts, 10 fees, 27a postage. */
+/** The example's Schedule C lines as the worksheet adds them: 1 gross receipts, 10 fees, 27b postage. */
 export function mercariLines(rows = MERCARI_EXAMPLE) {
   const sum = (f) => rows.reduce((a, r) => a + f(r), 0);
   const items = sum((r) => r.itemCents);
@@ -2466,7 +2468,7 @@ export function mercariLines(rows = MERCARI_EXAMPLE) {
     buyerShip,
     line1: items + buyerShip,
     line10: sum((r) => r.feeCents + r.adjustmentCents),
-    line27a: sum((r) => r.sellerShipCents + r.buyerShipCents),
+    line27b: sum((r) => r.sellerShipCents + r.buyerShipCents),
     salesTax: sum((r) => r.salesTaxCents),
     net: sum((r) => r.netCents),
   };
@@ -2524,7 +2526,7 @@ function mercariTaxes() {
 ${exRows}
       </tbody>
     </table></div>
-    <p>On the Schedule C worksheet: line 1, gross receipts, <strong>${cents(L.line1)}</strong> (${cents(L.items)} of items and the ${cents(L.buyerShip)} of shipping the buyer paid); line 10, commissions and fees, <strong>${cents(L.line10)}</strong> (selling fees and a shipping adjustment); line 27a, postage, <strong>${cents(L.line27a)}</strong> (every label, the buyer-paid one included, since Mercari bought it with that money). Line 1 less those two is ${cents(L.line1 - L.line10 - L.line27a)}, exactly the proceeds Mercari paid out; the items' cost comes off after that. The buyers' ${cents(L.salesTax)} of sales tax is on the report but in none of these lines.</p>
+    <p>On the Schedule C worksheet: line 1, gross receipts, <strong>${cents(L.line1)}</strong> (${cents(L.items)} of items and the ${cents(L.buyerShip)} of shipping the buyer paid); line 10, commissions and fees, <strong>${cents(L.line10)}</strong> (selling fees and a shipping adjustment); line 27b, postage, <strong>${cents(L.line27b)}</strong> (every label, the buyer-paid one included, since Mercari bought it with that money). Line 1 less those two is ${cents(L.line1 - L.line10 - L.line27b)}, exactly the proceeds Mercari paid out; the items' cost comes off after that. The buyers' ${cents(L.salesTax)} of sales tax is on the report but in none of these lines.</p>
     <p>The tee sold on ${esc(tee.sold)} and completed on ${esc(tee.completed)}, so it is a ${esc(tee.completed.slice(0, 4))} sale in ${esc(SITE_NAME)}, as on Mercari's form. Booked by sold date it would land a year early, in the wrong year's return.</p>
     <p class="muted">We state no Mercari fee rate: Mercari has changed its fees several times, and the charged amounts on your report are what counts. Mercari's help pages were read ${esc(MERCARI_CHECKED_ON)}.</p>
   </div>
@@ -2551,7 +2553,7 @@ Federal threshold: over $20,000 and more than 200 transactions (${IRS_1099K_FAQ_
 
 ## Three sales, worked
 
-Invented example (the importer's sample report, completed rows only, dated by Completed Date): ${MERCARI_EXAMPLE.map((r) => `${r.title}: completed ${r.completed}, item ${cents(r.itemCents)}, fees ${cents(r.feeCents + r.adjustmentCents)}, net ${cents(r.netCents)}`).join("; ")}. Schedule C: line 1 ${cents(L.line1)}, line 10 ${cents(L.line10)}, line 27a ${cents(L.line27a)}; proceeds ${cents(L.net)}. The tee sold ${tee.sold} and completed ${tee.completed}, so it counts in ${tee.completed.slice(0, 4)}. No Mercari fee rate is stated; help pages read ${MERCARI_CHECKED_ON}.
+Invented example (the importer's sample report, completed rows only, dated by Completed Date): ${MERCARI_EXAMPLE.map((r) => `${r.title}: completed ${r.completed}, item ${cents(r.itemCents)}, fees ${cents(r.feeCents + r.adjustmentCents)}, net ${cents(r.netCents)}`).join("; ")}. Schedule C: line 1 ${cents(L.line1)}, line 10 ${cents(L.line10)}, line 27b ${cents(L.line27b)}; proceeds ${cents(L.net)}. The tee sold ${tee.sold} and completed ${tee.completed}, so it counts in ${tee.completed.slice(0, 4)}. No Mercari fee rate is stated; help pages read ${MERCARI_CHECKED_ON}.
 
 ## Sales tax
 
@@ -2923,7 +2925,7 @@ function reverbTaxes() {
 ${REVERB_EXAMPLE.map(row).join("\n")}
       </tbody>
     </table></div>
-    <p>Leave out the cancelled order (no sale) and the amp (your own, sold for ${cents(ampSale)} plus shipping after costing ${cents(amp.paidCents)}). The two flips give, on the Schedule C worksheet: line 1, gross receipts, the order totals less the tax Reverb collected, <strong>${cents(L.line1)}</strong>; line 8, advertising (the Bump), <strong>${cents(L.line8)}</strong>; line 10, commissions and fees (selling and payment fees), <strong>${cents(L.line10)}</strong>; line 27a, postage and shipping labels, <strong>${cents(L.postage)}</strong>; cost of goods sold (Part III, onto line 4), <strong>${cents(L.cogs)}</strong>. Their payouts add up to ${cents(L.payouts)}, which is line 1 less lines 8 and 10 and the labels. The profit before any other expense is <strong>${cents(L.profit)}</strong>.</p>
+    <p>Leave out the cancelled order (no sale) and the amp (your own, sold for ${cents(ampSale)} plus shipping after costing ${cents(amp.paidCents)}). The two flips give, on the Schedule C worksheet: line 1, gross receipts, the order totals less the tax Reverb collected, <strong>${cents(L.line1)}</strong>; line 8, advertising (the Bump), <strong>${cents(L.line8)}</strong>; line 10, commissions and fees (selling and payment fees), <strong>${cents(L.line10)}</strong>; line 27b, postage and shipping labels, <strong>${cents(L.postage)}</strong>; cost of goods sold (Part III, onto line 4), <strong>${cents(L.cogs)}</strong>. Their payouts add up to ${cents(L.payouts)}, which is line 1 less lines 8 and 10 and the labels. The profit before any other expense is <strong>${cents(L.profit)}</strong>.</p>
     <p>A gross figure of the kind the form reports would count every sold order before fees and without Reverb's tax: ${cents(L.soldGross)} for this month. The ${cents(L.soldGross - L.line1)} between that and line 1 is the amp, which belongs at the top of Schedule 1 if the form includes it, not on Schedule C.</p>
   </div>
   <h2>Sales tax</h2>
@@ -2954,7 +2956,7 @@ Selling fee, Reverb payments fee, Bump fee, shipping label fee, each a column of
 
 ## One month worked through
 
-Invented orders: ${REVERB_EXAMPLE.map((r) => `${r.id} ${r.title} (${r.status}): total ${cents(r.totalCents)}, shipping ${cents(r.shippingCents)}, tax ${cents(r.taxCents)}, payout ${cents(r.payoutCents)}`).join("; ")}. The two flips: line 1 ${cents(L.line1)}, line 8 ${cents(L.line8)}, line 10 ${cents(L.line10)}, line 27a postage ${cents(L.postage)}, cost of goods ${cents(L.cogs)}; payouts ${cents(L.payouts)}; profit ${cents(L.profit)}. Gross of every sold order without tax: ${cents(L.soldGross)}; the ${cents(L.soldGross - L.line1)} gap is the seller's own amp (Schedule 1 entry space if reported).
+Invented orders: ${REVERB_EXAMPLE.map((r) => `${r.id} ${r.title} (${r.status}): total ${cents(r.totalCents)}, shipping ${cents(r.shippingCents)}, tax ${cents(r.taxCents)}, payout ${cents(r.payoutCents)}`).join("; ")}. The two flips: line 1 ${cents(L.line1)}, line 8 ${cents(L.line8)}, line 10 ${cents(L.line10)}, line 27b postage ${cents(L.postage)}, cost of goods ${cents(L.cogs)}; payouts ${cents(L.payouts)}; profit ${cents(L.profit)}. Gross of every sold order without tax: ${cents(L.soldGross)}; the ${cents(L.soldGross - L.line1)} gap is the seller's own amp (Schedule 1 entry space if reported).
 
 ## Sales tax
 
@@ -3109,7 +3111,7 @@ function discogsTaxes() {
     },
     {
       q: "Are Discogs fees tax deductible?",
-      a: "For a business, yes: the Discogs selling fee and the payment processor's fee are costs of selling (Schedule C line 10, commissions and fees), and postage you buy is line 27a. On your own records sold at a loss they deduct nothing, because that sale is not income to begin with.",
+      a: "For a business, yes: the Discogs selling fee and the payment processor's fee are costs of selling (Schedule C line 10, commissions and fees), and postage you buy is line 27b. On your own records sold at a loss they deduct nothing, because that sale is not income to begin with.",
     },
     {
       q: "Do I collect sales tax on Discogs sales?",
@@ -3143,7 +3145,7 @@ function discogsTaxes() {
 ${DISCOGS_EXAMPLE.map(row).join("\n")}
       </tbody>
     </table></div>
-    <p>Leave out the cancelled order (no sale) and the first pressing (your own, sold for ${cents(ownSale)} with shipping after costing ${cents(own.paidCents)}). The two flips give, on the Schedule C worksheet: line 1, gross receipts, the item prices and the shipping charged, without the tax Discogs collected, <strong>${cents(L.line1)}</strong>; line 10, commissions and fees (the Discogs and PayPal fees), <strong>${cents(L.line10)}</strong>; line 27a, postage, <strong>${cents(L.postage)}</strong> bought outside Discogs and entered as an expense; cost of goods sold (Part III, onto line 4), <strong>${cents(L.cogs)}</strong>. Their payouts add up to ${cents(L.payouts)}, which is line 1 less line 10. The profit before any other expense is <strong>${cents(L.profit)}</strong>.</p>
+    <p>Leave out the cancelled order (no sale) and the first pressing (your own, sold for ${cents(ownSale)} with shipping after costing ${cents(own.paidCents)}). The two flips give, on the Schedule C worksheet: line 1, gross receipts, the item prices and the shipping charged, without the tax Discogs collected, <strong>${cents(L.line1)}</strong>; line 10, commissions and fees (the Discogs and PayPal fees), <strong>${cents(L.line10)}</strong>; line 27b, postage, <strong>${cents(L.postage)}</strong> bought outside Discogs and entered as an expense; cost of goods sold (Part III, onto line 4), <strong>${cents(L.cogs)}</strong>. Their payouts add up to ${cents(L.payouts)}, which is line 1 less line 10. The profit before any other expense is <strong>${cents(L.profit)}</strong>.</p>
     <p>A gross figure of the kind the form reports would count every sold order before fees and without Discogs' tax: ${cents(L.soldGross)} for this month. The ${cents(L.soldGross - L.line1)} between that and line 1 is the first pressing, which belongs at the top of Schedule 1 if the form includes it, not on Schedule C.</p>
   </div>
   <h2>Sales tax</h2>
@@ -3174,7 +3176,7 @@ The Discogs selling fee, charged on item price and shipping (${DISCOGS_FEE_URL})
 
 ## One month worked through
 
-Invented orders: ${DISCOGS_EXAMPLE.map((r) => `${r.id} ${r.title} (${r.status}): item ${cents(r.itemCents)}, shipping ${cents(r.shippingCents)}, Discogs-collected tax ${cents(r.mfTaxCents)}, payout ${cents(r.payoutCents)}`).join("; ")}. The two flips: line 1 ${cents(L.line1)}, line 10 ${cents(L.line10)}, line 27a postage ${cents(L.postage)}, cost of goods ${cents(L.cogs)}; payouts ${cents(L.payouts)}; profit ${cents(L.profit)}. Gross of every sold order without tax: ${cents(L.soldGross)}; the ${cents(L.soldGross - L.line1)} gap is the seller's own record (Schedule 1 entry space if reported).
+Invented orders: ${DISCOGS_EXAMPLE.map((r) => `${r.id} ${r.title} (${r.status}): item ${cents(r.itemCents)}, shipping ${cents(r.shippingCents)}, Discogs-collected tax ${cents(r.mfTaxCents)}, payout ${cents(r.payoutCents)}`).join("; ")}. The two flips: line 1 ${cents(L.line1)}, line 10 ${cents(L.line10)}, line 27b postage ${cents(L.postage)}, cost of goods ${cents(L.cogs)}; payouts ${cents(L.payouts)}; profit ${cents(L.profit)}. Gross of every sold order without tax: ${cents(L.soldGross)}; the ${cents(L.soldGross - L.line1)} gap is the seller's own record (Schedule 1 entry space if reported).
 
 ## Sales tax
 
@@ -3330,7 +3332,7 @@ function grailedTaxes() {
     },
     {
       q: "Are Grailed fees tax deductible?",
-      a: "For a business, yes: Grailed's commission and the payment processing fee are costs of selling (Schedule C line 10, commissions and fees), and the shipping labels you pay for are line 27a. On your own clothes sold at a loss they deduct nothing, because that sale is not income to begin with.",
+      a: "For a business, yes: Grailed's commission and the payment processing fee are costs of selling (Schedule C line 10, commissions and fees), and the shipping labels you pay for are line 27b. On your own clothes sold at a loss they deduct nothing, because that sale is not income to begin with.",
     },
     {
       q: "Do I collect sales tax on Grailed sales?",
@@ -3364,7 +3366,7 @@ function grailedTaxes() {
 ${GRAILED_EXAMPLE.map(row).join("\n")}
       </tbody>
     </table></div>
-    <p>Leave out the cancelled order (no sale) and the overcoat (your own, sold for ${cents(ownSale)} after costing ${cents(own.paidCents)}). The two flips give, on the Schedule C worksheet: line 1, gross receipts, the sold prices and the shipping the buyers paid, without the tax Grailed collected, <strong>${cents(L.line1)}</strong>; line 10, commissions and fees (commission and processing), <strong>${cents(L.line10)}</strong>; line 27a, postage, the two labels, <strong>${cents(L.postage)}</strong>; cost of goods sold (Part III, onto line 4), <strong>${cents(L.cogs)}</strong>. Their payouts add up to ${cents(L.payouts)}, which is line 1 less line 10 and the labels. The profit before any other expense is <strong>${cents(L.profit)}</strong>.</p>
+    <p>Leave out the cancelled order (no sale) and the overcoat (your own, sold for ${cents(ownSale)} after costing ${cents(own.paidCents)}). The two flips give, on the Schedule C worksheet: line 1, gross receipts, the sold prices and the shipping the buyers paid, without the tax Grailed collected, <strong>${cents(L.line1)}</strong>; line 10, commissions and fees (commission and processing), <strong>${cents(L.line10)}</strong>; line 27b, postage, the two labels, <strong>${cents(L.postage)}</strong>; cost of goods sold (Part III, onto line 4), <strong>${cents(L.cogs)}</strong>. Their payouts add up to ${cents(L.payouts)}, which is line 1 less line 10 and the labels. The profit before any other expense is <strong>${cents(L.profit)}</strong>.</p>
     <p>A gross figure of the kind the form reports would count every sold order before fees and without Grailed's tax: ${cents(L.soldGross)} for this month. The ${cents(L.soldGross - L.line1)} between that and line 1 is the overcoat, which belongs at the top of Schedule 1 if the form includes it, not on Schedule C. One designer piece of your own can be most of a month's gross, which is why a 1099-K from a Grailed seller often looks far larger than the business.</p>
   </div>
   <h2>Sales tax</h2>
@@ -3395,7 +3397,7 @@ Grailed's commission, a payment processing fee, and a shipping label bought thro
 
 ## One month worked through
 
-Invented sales: ${GRAILED_EXAMPLE.map((r) => `${r.id} ${r.title} (${r.status}): price ${cents(r.itemCents)}, shipping ${cents(r.shippingCents)}, Grailed-collected tax ${cents(r.mfTaxCents)}, payout ${cents(r.payoutCents)}`).join("; ")}. The two flips: line 1 ${cents(L.line1)}, line 10 ${cents(L.line10)}, line 27a labels ${cents(L.postage)}, cost of goods ${cents(L.cogs)}; payouts ${cents(L.payouts)}; profit ${cents(L.profit)}. Gross of every sold order without tax: ${cents(L.soldGross)}; the ${cents(L.soldGross - L.line1)} gap is the seller's own coat (Schedule 1 entry space if reported).
+Invented sales: ${GRAILED_EXAMPLE.map((r) => `${r.id} ${r.title} (${r.status}): price ${cents(r.itemCents)}, shipping ${cents(r.shippingCents)}, Grailed-collected tax ${cents(r.mfTaxCents)}, payout ${cents(r.payoutCents)}`).join("; ")}. The two flips: line 1 ${cents(L.line1)}, line 10 ${cents(L.line10)}, line 27b labels ${cents(L.postage)}, cost of goods ${cents(L.cogs)}; payouts ${cents(L.payouts)}; profit ${cents(L.profit)}. Gross of every sold order without tax: ${cents(L.soldGross)}; the ${cents(L.soldGross - L.line1)} gap is the seller's own coat (Schedule 1 entry space if reported).
 
 ## Sales tax
 
@@ -3867,9 +3869,9 @@ ${NOT_TAX_ADVICE}`;
 // (importers/amazon.ts) and the worksheet's (services/books/schedule-c.ts): an Order's product sales and
 // promotional rebates are the item, its shipping and gift wrap credits are shipping charged (both line 1); a
 // Refund's item and shipping are line 2 and the fees it credits back lower line 10; a Service Fee is the
-// selling plan (line 27a, software and platform subscriptions) or advertising (line 8) by its description;
+// selling plan (line 27b, software and platform subscriptions) or advertising (line 8) by its description;
 // FBA Inventory Fees and Adjustments are line 10 (a reimbursement is a credit there, with a warning); a
-// Shipping Services label is line 27a postage; a Transfer, another marketplace and an unknown type are
+// Shipping Services label is line 27b postage; a Transfer, another marketplace and an unknown type are
 // skipped and named. test/site.test.mjs re-reads the fixture and those rules. Amazon's sales tax rule is
 // quoted from its Marketplace Tax Collection help page (amazon.com, nodeId 202211260), read 2026-11-28 in a
 // browser. No Amazon fee rate is stated: the report's charged amounts are what count.
@@ -3996,8 +3998,8 @@ function amazonTaxes() {
       r.line2 && `line 2 ${cents(r.line2)}`,
       r.line8 && `line 8 ${cents(r.line8)}`,
       r.line10 && `line 10 ${cents(r.line10)}`,
-      r.postage && `line 27a postage ${cents(r.postage)}`,
-      r.software && `line 27a subscriptions ${cents(r.software)}`,
+      r.postage && `line 27b postage ${cents(r.postage)}`,
+      r.software && `line 27b subscriptions ${cents(r.software)}`,
     ]
       .filter(Boolean)
       .join(", ");
@@ -4024,7 +4026,7 @@ function amazonTaxes() {
     },
     {
       q: "Where do the selling plan and advertising go?",
-      a: `${SITE_NAME} puts the monthly selling plan on line 27a with other software and platform subscriptions, Sponsored Products advertising on line 8, and FBA fulfillment and storage fees with the referral fees on line 10. It is a worksheet to check with your preparer, not a return.`,
+      a: `${SITE_NAME} puts the monthly selling plan on line 27b with other software and platform subscriptions, Sponsored Products advertising on line 8, and FBA fulfillment and storage fees with the referral fees on line 10. It is a worksheet to check with your preparer, not a return.`,
     },
   ];
   const exRows = AMAZON_EXAMPLE.map(
@@ -4055,7 +4057,7 @@ ${exRows}
     <p>Two more rows are left out, and the import names each:</p>
     <ul>${skipRows}</ul>
     <p class="muted">(The sample also has one row of a made-up type, there to test that a type the importer doesn't read yet is named on import rather than guessed at.)</p>
-    <p>On the Schedule C worksheet: line 1, gross receipts, <strong>${cents(L.line1)}</strong> (items after the seller's own promotion, and the $5.99 of shipping the buyer paid); line 2, returns, <strong>${cents(L.line2)}</strong>; line 8, advertising, <strong>${cents(L.line8)}</strong>; line 10, commissions and fees, <strong>${cents(L.line10)}</strong> (referral and FBA fees, storage and the report's regulatory fee, less the ${cents(-AMAZON_EXAMPLE[2].line10)} of referral fee the refund credited back and the ${cents(reimbursement.totalCents)} reimbursement); line 27a, <strong>${cents(L.postage)}</strong> of postage and <strong>${cents(L.software)}</strong> for the selling plan.</p>
+    <p>On the Schedule C worksheet: line 1, gross receipts, <strong>${cents(L.line1)}</strong> (items after the seller's own promotion, and the $5.99 of shipping the buyer paid); line 2, returns, <strong>${cents(L.line2)}</strong>; line 8, advertising, <strong>${cents(L.line8)}</strong>; line 10, commissions and fees, <strong>${cents(L.line10)}</strong> (referral and FBA fees, storage and the report's regulatory fee, less the ${cents(-AMAZON_EXAMPLE[2].line10)} of referral fee the refund credited back and the ${cents(reimbursement.totalCents)} reimbursement); line 27b, <strong>${cents(L.postage)}</strong> of postage and <strong>${cents(L.software)}</strong> for the selling plan.</p>
     <p>Line 1 less all of those is ${cents(L.line1 - L.line2 - L.line8 - L.line10 - L.postage - L.software)}, exactly the nine totals added up: the month cost this seller money before the items' cost even comes off. The ${cents(transfer.totalCents)} transfer is not in any line. Counting deposits as income would have put ${cents(-transfer.totalCents)} on line 1 for a month that lost money.</p>
     <p>The refund gave back ${cents(-AMAZON_EXAMPLE[2].line10)} of the ${cents(375)} referral fee charged on the sale; the report nets the two, and ${esc(SITE_NAME)} books what was actually credited. The ${cents(AMAZON_WITHHELD_TAX_CENTS)} of buyers' sales tax on the two orders is taken back out on the same rows as &ldquo;marketplace withheld tax&rdquo;, so it is in none of these lines.</p>
     <p class="muted">We state no Amazon fee rate: referral and FBA fees vary by category, size and date, and the charged amounts on your report are what count. Amazon's help page was read ${esc(AMAZON_CHECKED_ON)}. The sample uses the widely quoted US column layout; the importer matches columns by name and checks that each order's columns add up to its total.</p>
@@ -4085,7 +4087,7 @@ Federal threshold: over $20,000 and more than 200 transactions (${IRS_1099K_FAQ_
 
 ## One month, worked
 
-Invented example (the importer's sample Date Range Report, the rows it books): ${AMAZON_EXAMPLE.map((r) => `${r.date} ${r.type}: ${r.what}, total ${cents(r.totalCents)} -> ${where(r)}`).join("; ")}. Skipped and named: ${AMAZON_SKIPPED.map((r) => `${r.type} (${r.what}, ${cents(r.totalCents)}): ${r.why}`).join("; ")}. Schedule C: line 1 ${cents(L.line1)}, line 2 ${cents(L.line2)}, line 8 ${cents(L.line8)}, line 10 ${cents(L.line10)}, line 27a postage ${cents(L.postage)} and selling plan ${cents(L.software)}; together ${cents(L.net)}, the sum of the booked rows' totals. The transfer is not income. Buyers' sales tax (${cents(AMAZON_WITHHELD_TAX_CENTS)}) is withheld by Amazon on the same rows. FBA reimbursements are booked against fees with a warning; a preparer may put them on line 6. No Amazon fee rate is stated; help page read ${AMAZON_CHECKED_ON}.
+Invented example (the importer's sample Date Range Report, the rows it books): ${AMAZON_EXAMPLE.map((r) => `${r.date} ${r.type}: ${r.what}, total ${cents(r.totalCents)} -> ${where(r)}`).join("; ")}. Skipped and named: ${AMAZON_SKIPPED.map((r) => `${r.type} (${r.what}, ${cents(r.totalCents)}): ${r.why}`).join("; ")}. Schedule C: line 1 ${cents(L.line1)}, line 2 ${cents(L.line2)}, line 8 ${cents(L.line8)}, line 10 ${cents(L.line10)}, line 27b postage ${cents(L.postage)} and selling plan ${cents(L.software)}; together ${cents(L.net)}, the sum of the booked rows' totals. The transfer is not income. Buyers' sales tax (${cents(AMAZON_WITHHELD_TAX_CENTS)}) is withheld by Amazon on the same rows. FBA reimbursements are booked against fees with a warning; a preparer may put them on line 6. No Amazon fee rate is stated; help page read ${AMAZON_CHECKED_ON}.
 
 ## Sales tax
 
@@ -4333,7 +4335,7 @@ ${NOT_TAX_ADVICE}`;
 // "TikTok Shop 1099-K"). The worked example is the app's own fixture (apps/seller-books/test/fixtures/
 // tiktok-shop-statement.csv, an invented statement's Order details sheet) taken through the importer's
 // arithmetic (importers/tiktok.ts): an order's sale is Gross sales less Seller discount plus the
-// Customer-paid shipping fee, the label TikTok Shop charged is postage (line 27a), the referral and
+// Customer-paid shipping fee, the label TikTok Shop charged is postage (line 27b), the referral and
 // refund administration fees are line 10, affiliate commissions are advertising (line 8), a refund is
 // returns (line 2), an adjustment row is a charge (a logistics reimbursement credits postage, a deduction
 // is a fee), and the GBP and Reserve rows are skipped (services/books/schedule-c.ts). test/site.test.mjs
@@ -4407,7 +4409,7 @@ export const TIKTOK_EXAMPLE = [
     salesTaxCents: 0,
   },
 ];
-/** Schedule C lines 1, 2, 8, 10 and 27a; net is the settlement total; tax is the sales tax TikTok Shop collected. */
+/** Schedule C lines 1, 2, 8, 10 and 27b; net is the settlement total; tax is the sales tax TikTok Shop collected. */
 export function tiktokLines(rows = TIKTOK_EXAMPLE) {
   const sum = (f) => rows.reduce((a, r) => a + f(r), 0);
   return {
@@ -4415,7 +4417,7 @@ export function tiktokLines(rows = TIKTOK_EXAMPLE) {
     line2: sum((r) => r.refundCents),
     line8: sum((r) => r.affiliateCents),
     line10: sum((r) => r.feesCents),
-    line27a: sum((r) => r.shipCents),
+    line27b: sum((r) => r.shipCents),
     net: sum((r) => r.totalCents),
     salesTax: sum((r) => r.salesTaxCents),
   };
@@ -4472,7 +4474,7 @@ function tiktokShopTaxes() {
 ${exRows}
       </tbody>
     </table></div>
-    <p>On the Schedule C worksheet: line 1, gross receipts, <strong>${cents(L.line1)}</strong> (the three orders after the seller discount, with the ${cents(499)} the buyer paid for shipping); line 2, returns and allowances, <strong>${cents(L.line2)}</strong> (the refunded order); line 8, advertising, <strong>${cents(L.line8)}</strong> (the creator's commission); line 10, commissions and fees, <strong>${cents(L.line10)}</strong> (referral and refund administration fees, and the deduction); line 27a, postage, <strong>${cents(L.line27a)}</strong> (three labels less the ${cents(325)} logistics reimbursement). Line 1 less those four is ${cents(L.line1 - L.line2 - L.line8 - L.line10 - L.line27a)}, exactly the rows' Total settlement amounts added up; the items' cost comes off after that.</p>
+    <p>On the Schedule C worksheet: line 1, gross receipts, <strong>${cents(L.line1)}</strong> (the three orders after the seller discount, with the ${cents(499)} the buyer paid for shipping); line 2, returns and allowances, <strong>${cents(L.line2)}</strong> (the refunded order); line 8, advertising, <strong>${cents(L.line8)}</strong> (the creator's commission); line 10, commissions and fees, <strong>${cents(L.line10)}</strong> (referral and refund administration fees, and the deduction); line 27b, postage, <strong>${cents(L.line27b)}</strong> (three labels less the ${cents(325)} logistics reimbursement). Line 1 less those four is ${cents(L.line1 - L.line2 - L.line8 - L.line10 - L.line27b)}, exactly the rows' Total settlement amounts added up; the items' cost comes off after that.</p>
     <p class="muted">The ${cents(800)} seller discount on order 1 is not an expense: the sale is the price after it. Order 3 was sold in March and refunded on the April statement, so it shows in both line 1 and line 2, and its label and the ${cents(36)} refund administration fee stay as costs. The ${cents(L.salesTax)} of sales tax on the two kept orders is not on any line: TikTok Shop collected it for the states.</p>
   </div>
   <h2>Creator commissions</h2>
@@ -4503,7 +4505,7 @@ Federal threshold: more than $20,000 and more than 200 transactions (${IRS_1099K
 
 ## One statement worked through
 
-Invented example (the importer's sample Order details sheet, U.S. rows): ${TIKTOK_EXAMPLE.map((r) => `${r.title}: total ${cents(r.totalCents)}`).join("; ")}. Schedule C: line 1 ${cents(L.line1)}, line 2 ${cents(L.line2)}, line 8 ${cents(L.line8)} (creator commission), line 10 ${cents(L.line10)}, line 27a ${cents(L.line27a)}; net ${cents(L.net)}, the Total settlement amounts' total. Sales tax collected by TikTok Shop, ${cents(L.salesTax)}, is not income.
+Invented example (the importer's sample Order details sheet, U.S. rows): ${TIKTOK_EXAMPLE.map((r) => `${r.title}: total ${cents(r.totalCents)}`).join("; ")}. Schedule C: line 1 ${cents(L.line1)}, line 2 ${cents(L.line2)}, line 8 ${cents(L.line8)} (creator commission), line 10 ${cents(L.line10)}, line 27b ${cents(L.line27b)}; net ${cents(L.net)}, the Total settlement amounts' total. Sales tax collected by TikTok Shop, ${cents(L.salesTax)}, is not income.
 
 ## Questions
 
@@ -5356,7 +5358,7 @@ ${outRows}
   <h2>If a 1099-K comes</h2>
   <p>In the example, the buyer's card paid the mall, not you, so the card payments are the mall's. Ask your mall whether it sends any tax form for dealers' sales; this page does not guess. A payment app or marketplace that paid you directly reports on Form 1099-K once you are over the federal line: &ldquo;${esc(IRS_1099K_THRESHOLD_QUOTE)}&rdquo; (<a href="${IRS_1099K}">IRS</a>). No form does not mean no income: <a href="${href("/1099-k")}">the 1099-K page</a> says how one is matched to your books.</p>
   <h2>Keeping the books in ${esc(SITE_NAME)}</h2>
-  <p>Ask the mall for the month's statement as a spreadsheet or CSV, and import it as &ldquo;Another marketplace&rdquo;. ${esc(SITE_NAME)} shows your own header row and suggests which column is which; you confirm. On the example it picks the sold price rather than the tag, the commission as a commission and the card fee as a processing fee, the dealer net for the payout check, and leaves the voided ticket out with its reason. A row with a negative price is a return, with its commission credited back. If your mall files the sales tax, take the suggested sales tax column off before you import, so none of it is listed as yours to file; if you file it, keep it, and the tax handed back on a return lowers what you owe. Add the booth rent once a month as an expense in the under Expenses as Rent (line 20b)ldquo;rentunder Expenses as Rent (line 20b)rdquo; category (line 20b). Sell on eBay or Etsy too? They go in the same books.</p>
+  <p>Ask the mall for the month's statement as a spreadsheet or CSV, and import it as &ldquo;Another marketplace&rdquo;. ${esc(SITE_NAME)} shows your own header row and suggests which column is which; you confirm. On the example it picks the sold price rather than the tag, the commission as a commission and the card fee as a processing fee, the dealer net for the payout check, and leaves the voided ticket out with its reason. A row with a negative price is a return, with its commission credited back. If your mall files the sales tax, take the suggested sales tax column off before you import, so none of it is listed as yours to file; if you file it, keep it, and the tax handed back on a return lowers what you owe. Add the booth rent once a month as an expense in the &ldquo;rent&rdquo; category (line 20b). Sell on eBay or Etsy too? They go in the same books.</p>
   <p class="muted">Every figure on this page is invented and checked by <code>test/antique-mall-booth-taxes.test.mjs</code> against the app's own import. Rules and thresholds change; check them before you file.</p>
   <h2>Questions</h2>
 ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
@@ -5648,7 +5650,7 @@ ${NOT_TAX_ADVICE}`;
 // importer's rules (importers/shopify.ts): one sale per paid USD order, goods = Total - Shipping - Taxes,
 // shipping charged in gross receipts, the tax kept apart, Refunded Amount a return on the order's date;
 // from the Payments file only the fee on a charge (line 10), a chargeback a return and a won chargeback
-// its reversal, an adjustment a fee, a bill payment a subscription (line 27a); reserved funds, Shop Cash,
+// its reversal, an adjustment a fee, a bill payment a subscription (line 27b); reserved funds, Shop Cash,
 // marketplace sales tax, refund failures, other currencies and unknown types are left out with a reason
 // (services/books/schedule-c.ts sums the lines). test/shopify-taxes.test.mjs re-reads both fixtures and the
 // importer and checks every figure. Shopify's wording is quoted from its help centre's Markdown copies, read
@@ -5727,7 +5729,7 @@ export const SHOPIFY_PAYMENTS_KEPT = [
   {
     row: "Bill payment, 28 May",
     what: "the Shopify bill paid from the balance",
-    line: "27a",
+    line: "27b",
     cents: 3900,
   },
   {
@@ -5762,21 +5764,21 @@ export const SHOPIFY_PAYMENTS_LEFT_OUT = [
     "A type the importer does not know: named in the skip list, never guessed.",
   ],
 ];
-/** The two files' Schedule C lines: 1 gross receipts, 2 returns, 10 fees, 27a software and subscriptions. */
+/** The two files' Schedule C lines: 1 gross receipts, 2 returns, 10 fees, 27b software and subscriptions. */
 export function shopifyLines(orders = SHOPIFY_ORDERS, kept = SHOPIFY_PAYMENTS_KEPT) {
   const sum = (xs, f) => xs.reduce((a, r) => a + f(r), 0);
   const onLine = (l) => sum(kept, (r) => (r.line === l ? r.cents : 0));
   const line1 = sum(orders, (o) => o.totalCents - o.taxCents);
   const line2 = sum(orders, (o) => o.refundedCents) + onLine("2");
   const line10 = onLine("10");
-  const line27a = onLine("27a");
+  const line27b = onLine("27b");
   return {
     line1,
     line2,
     line10,
-    line27a,
+    line27b,
     tax: sum(orders, (o) => o.taxCents),
-    net: line1 - line2 - line10 - line27a,
+    net: line1 - line2 - line10 - line27b,
     // What Shopify Payments' 1099-K would count for these orders: what buyers paid through it, tax and
     // shipping included, before refunds and fees.
     box1a: sum(orders, (o) => (o.paidBy.startsWith("card") ? o.totalCents : 0)),
@@ -5810,7 +5812,7 @@ function shopifyTaxes() {
     },
     {
       q: "Are Shopify fees and my Shopify plan deductible?",
-      a: "For a business, yes. The processing fee on each card payment and a chargeback's fee are commissions and fees (line 10). The monthly plan and apps are a software subscription, which Seller Books lists on line 27a. Shopify Shipping labels are postage. The plan and labels are billed on your Shopify bill, not taken from sales, so add them from the bill or from the card that paid it unless the bill was paid from your Payments balance.",
+      a: "For a business, yes. The processing fee on each card payment and a chargeback's fee are commissions and fees (line 10). The monthly plan and apps are a software subscription, which Seller Books lists on line 27b. Shopify Shipping labels are postage. The plan and labels are billed on your Shopify bill, not taken from sales, so add them from the bill or from the card that paid it unless the bill was paid from your Payments balance.",
     },
     {
       q: "Do I count my Shopify payouts as income?",
@@ -5864,7 +5866,7 @@ ${ordersOut}
 ${keptRows}
       </tbody>
     </table></div>
-    <p>On the Schedule C worksheet: line 1, gross receipts, <strong>${cents(L.line1)}</strong> (the three orders' goods and the shipping buyers paid); line 2, returns and allowances, <strong>${cents(L.line2)}</strong> (the lamp's ${cents(2000)} refund; the jacket's chargeback and the won dispute cancel out within the year, though May alone would show ${cents(2000 + 9440)}); line 10, commissions and fees, <strong>${cents(L.line10)}</strong> (two processing fees and the chargeback fee); line 27a, software and subscriptions, <strong>${cents(L.line27a)}</strong> (the bill paid from the balance). That leaves ${cents(L.net)} before what the items cost you. For comparison, the Shopify Payments form would count ${cents(L.box1a)} for these orders: the two card orders' totals with their tax and shipping, before the lamp's refund and the fees; the mugs, not paid through Shopify Payments, are not on it.</p>
+    <p>On the Schedule C worksheet: line 1, gross receipts, <strong>${cents(L.line1)}</strong> (the three orders' goods and the shipping buyers paid); line 2, returns and allowances, <strong>${cents(L.line2)}</strong> (the lamp's ${cents(2000)} refund; the jacket's chargeback and the won dispute cancel out within the year, though May alone would show ${cents(2000 + 9440)}); line 10, commissions and fees, <strong>${cents(L.line10)}</strong> (two processing fees and the chargeback fee); line 27b, software and subscriptions, <strong>${cents(L.line27b)}</strong> (the bill paid from the balance). That leaves ${cents(L.net)} before what the items cost you. For comparison, the Shopify Payments form would count ${cents(L.box1a)} for these orders: the two card orders' totals with their tax and shipping, before the lamp's refund and the fees; the mugs, not paid through Shopify Payments, are not on it.</p>
     <p class="muted">The other 7 rows are left out, each for a reason:</p>
     <div class="table-scroll"><table>
       <thead><tr><th scope="col">Row</th><th scope="col">Why it is not income or a fee here</th></tr></thead>
@@ -5898,7 +5900,7 @@ Shopify (${SHOPIFY_SHOP_TAX_URL}): "${SHOPIFY_SHOP_TAX_QUOTE}" It shows as "Mark
 
 ## Two exports worked through
 
-Invented example (the importer's sample files). Orders kept: ${SHOPIFY_ORDERS.map((o) => `${o.order} ${o.title}: total ${cents(o.totalCents)}, shipping ${cents(o.shippingCents)}, tax ${cents(o.taxCents)}, refunded ${cents(o.refundedCents)}`).join("; ")}. Left out: ${SHOPIFY_ORDERS_LEFT_OUT.map(([a]) => a).join("; ")}. Payments rows kept: ${SHOPIFY_PAYMENTS_KEPT.map((r) => `${r.row}, ${r.what}, line ${r.line}, ${cents(r.cents)}`).join("; ")}. Left out: ${SHOPIFY_PAYMENTS_LEFT_OUT.map(([a]) => a).join("; ")}. Schedule C: line 1 ${cents(L.line1)}, line 2 ${cents(L.line2)}, line 10 ${cents(L.line10)}, line 27a ${cents(L.line27a)}; ${cents(L.net)} before cost of goods. Shopify Payments' form would count ${cents(L.box1a)} for these orders.
+Invented example (the importer's sample files). Orders kept: ${SHOPIFY_ORDERS.map((o) => `${o.order} ${o.title}: total ${cents(o.totalCents)}, shipping ${cents(o.shippingCents)}, tax ${cents(o.taxCents)}, refunded ${cents(o.refundedCents)}`).join("; ")}. Left out: ${SHOPIFY_ORDERS_LEFT_OUT.map(([a]) => a).join("; ")}. Payments rows kept: ${SHOPIFY_PAYMENTS_KEPT.map((r) => `${r.row}, ${r.what}, line ${r.line}, ${cents(r.cents)}`).join("; ")}. Left out: ${SHOPIFY_PAYMENTS_LEFT_OUT.map(([a]) => a).join("; ")}. Schedule C: line 1 ${cents(L.line1)}, line 2 ${cents(L.line2)}, line 10 ${cents(L.line10)}, line 27b ${cents(L.line27b)}; ${cents(L.net)} before cost of goods. Shopify Payments' form would count ${cents(L.box1a)} for these orders.
 
 ## Not in either file
 
@@ -5973,7 +5975,7 @@ export const DEPOP_EXAMPLE = [
     netCents: 7865,
   },
 ];
-/** The example's Schedule C lines: 1 gross receipts, 2 returns, 8 advertising (boosting), 10 fees, 27a postage. */
+/** The example's Schedule C lines: 1 gross receipts, 2 returns, 8 advertising (boosting), 10 fees, 27b postage. */
 export function depopLines(rows = DEPOP_EXAMPLE) {
   const sum = (f) => rows.reduce((a, r) => a + f(r), 0);
   return {
@@ -5981,7 +5983,7 @@ export function depopLines(rows = DEPOP_EXAMPLE) {
     line2: sum((r) => r.refundCents),
     line8: sum((r) => r.boostCents),
     line10: sum((r) => r.paymentFeeCents + r.depopFeeCents),
-    line27a: sum((r) => r.labelCents),
+    line27b: sum((r) => r.labelCents),
     tax: sum((r) => r.taxCents),
     net: sum((r) => r.netCents),
   };
@@ -6037,7 +6039,7 @@ function depopTaxes() {
 ${exRows}
       </tbody>
     </table></div>
-    <p>The Depop fee column reads $0.00 on both rows. On the Schedule C worksheet: line 1, gross receipts, <strong>${cents(L.line1)}</strong>; line 2, returns and allowances, <strong>${cents(L.line2)}</strong> (the coat); line 8, advertising, <strong>${cents(L.line8)}</strong> (boosting); line 10, commissions and fees, <strong>${cents(L.line10)}</strong>; line 27a, postage, <strong>${cents(L.line27a)}</strong>. Line 1 less lines 8, 10 and 27a is ${cents(L.line1 - L.line8 - L.line10 - L.line27a)}, exactly the two totals paid; the ${cents(L.tax)} of sales tax is in neither. The refund then comes off on line 2, and the items' cost after that.</p>
+    <p>The Depop fee column reads $0.00 on both rows. On the Schedule C worksheet: line 1, gross receipts, <strong>${cents(L.line1)}</strong>; line 2, returns and allowances, <strong>${cents(L.line2)}</strong> (the coat); line 8, advertising, <strong>${cents(L.line8)}</strong> (boosting); line 10, commissions and fees, <strong>${cents(L.line10)}</strong>; line 27b, postage, <strong>${cents(L.line27b)}</strong>. Line 1 less lines 8, 10 and 27b is ${cents(L.line1 - L.line8 - L.line10 - L.line27b)}, exactly the two totals paid; the ${cents(L.tax)} of sales tax is in neither. The refund then comes off on line 2, and the items' cost after that.</p>
     <p class="muted">The download has no separate refund date, so ${esc(SITE_NAME)} records a refund on the sale date and says so on import; move it if it fell in another year. Whether Depop returned any of its fee on a refund shows in your account, not in this file. Depop's <a href="${DEPOP_FEE_ARTICLE}">fee article</a> did not load when we checked (${esc(DEPOP_CHECKED_ON)}), so we state no processing or boosting rate as Depop's: your download's figures are what was charged. Depop documents what the file contains but not its exact column names, so the importer accepts several spellings; if yours is refused, the column-mapped import reads it.</p>
   </div>
   <h2>Selling fees</h2>
@@ -6065,7 +6067,7 @@ Federal threshold: over $20,000 and more than 200 transactions (${IRS_1099K_FAQ_
 
 ## Your payout is not your income
 
-Gross receipts are item price plus buyer shipping; the label is postage (27a), payment processing and selling fees line 10, boosting line 8 (advertising), refunds line 2. Sales tax is its own column and not income. Invented example (the importer's sample download): ${DEPOP_EXAMPLE.map((r) => `${r.title}: ${cents(r.itemCents)} + ${cents(r.shippingCents)} shipping, paid ${cents(r.netCents)}${r.refundCents ? `, refunded ${cents(r.refundCents)}` : ""}`).join("; ")}. Schedule C: line 1 ${cents(L.line1)}, line 2 ${cents(L.line2)}, line 8 ${cents(L.line8)}, line 10 ${cents(L.line10)}, line 27a ${cents(L.line27a)}; totals paid ${cents(L.net)}. Depop's fee article did not load on ${DEPOP_CHECKED_ON}; no processing or boosting rate is stated as Depop's.
+Gross receipts are item price plus buyer shipping; the label is postage (27b), payment processing and selling fees line 10, boosting line 8 (advertising), refunds line 2. Sales tax is its own column and not income. Invented example (the importer's sample download): ${DEPOP_EXAMPLE.map((r) => `${r.title}: ${cents(r.itemCents)} + ${cents(r.shippingCents)} shipping, paid ${cents(r.netCents)}${r.refundCents ? `, refunded ${cents(r.refundCents)}` : ""}`).join("; ")}. Schedule C: line 1 ${cents(L.line1)}, line 2 ${cents(L.line2)}, line 8 ${cents(L.line8)}, line 10 ${cents(L.line10)}, line 27b ${cents(L.line27b)}; totals paid ${cents(L.net)}. Depop's fee article did not load on ${DEPOP_CHECKED_ON}; no processing or boosting rate is stated as Depop's.
 
 ## Selling fees
 
@@ -6156,7 +6158,7 @@ export const ETSY_EXAMPLE = {
   feeCreditCents: 130,
 };
 const etsyItem = (o) => o.valueCents - o.discountCents;
-/** The example's Schedule C lines: 1 gross receipts, 2 returns, 8 advertising, 10 fees, 27a postage. */
+/** The example's Schedule C lines: 1 gross receipts, 2 returns, 8 advertising, 10 fees, 27b postage. */
 export function etsyLines(ex = ETSY_EXAMPLE) {
   const line1 = ex.orders.reduce((a, o) => a + etsyItem(o) + o.shippingCents, 0);
   const line10 =
@@ -6172,7 +6174,7 @@ export function etsyLines(ex = ETSY_EXAMPLE) {
     line2: ex.refundCents,
     line8: ex.adsCents,
     line10,
-    line27a: ex.labelCents,
+    line27b: ex.labelCents,
     tax,
     net,
   };
@@ -6242,7 +6244,7 @@ ${orderRows}
       </tbody>
     </table></div>
     <p>From the statement: transaction fees on the vase of ${cents(E.transactionCents)} (its price) and ${cents(E.transactionShippingCents)} (its shipping), a ${cents(E.listingCents)} listing fee, a ${cents(E.labelCents)} USPS label, ${cents(E.adsCents)} of Etsy Ads, and a ${cents(E.refundCents)} partial refund on order ${esc(two.id)} with ${cents(E.feeCreditCents)} of its transaction fee credited back.</p>
-    <p>On the Schedule C worksheet: line 1, gross receipts, <strong>${money(L.line1)}</strong> (items after the coupon plus shipping, without the ${cents(L.tax)} of tax); line 2, returns and allowances, <strong>${cents(L.line2)}</strong>; line 8, advertising, <strong>${cents(L.line8)}</strong> (Etsy Ads); line 10, commissions and fees, <strong>${cents(L.line10)}</strong> (processing, transaction and listing fees, less the credit); line 27a, postage, <strong>${cents(L.line27a)}</strong>. What is left is <strong>${money(L.net)}</strong>; the goods' cost comes off after that.</p>
+    <p>On the Schedule C worksheet: line 1, gross receipts, <strong>${money(L.line1)}</strong> (items after the coupon plus shipping, without the ${cents(L.tax)} of tax); line 2, returns and allowances, <strong>${cents(L.line2)}</strong>; line 8, advertising, <strong>${cents(L.line8)}</strong> (Etsy Ads); line 10, commissions and fees, <strong>${cents(L.line10)}</strong> (processing, transaction and listing fees, less the credit); line 27b, postage, <strong>${cents(L.line27b)}</strong>. What is left is <strong>${money(L.net)}</strong>; the goods' cost comes off after that.</p>
   </div>
   <h2>What Etsy's own rates give</h2>
   <p>Etsy's <a href="${ETSY_FEES_URL}">fees article</a> (read ${esc(ETSY_CHECKED_ON)}) gives the listing fee as &ldquo;${esc(ETSY_LISTING_QUOTE)}&rdquo; and the transaction fee as &ldquo;${esc(ETSY_TRANSACTION_QUOTE)}&rdquo; &ldquo;${esc(ETSY_TRANSACTION_SHIPPING_QUOTE)}&rdquo; The sample's vase follows it: 6.5% of ${cents(etsyItem(vase))} is ${cents(etsyTransactionFeeCents(etsyItem(vase)))}, and of ${cents(vase.shippingCents)} shipping ${cents(etsyTransactionFeeCents(vase.shippingCents))}; the ${cents(E.feeCreditCents)} credit is 6.5% of the ${cents(E.refundCents)} refund. The sample statement is short, though: it has no transaction fee rows for order ${esc(two.id)}, which at 6.5% of ${cents(etsyItem(two) + two.shippingCents)} would be ${cents(twoFee)}, so a real month's line 10 would be that much higher. On payment processing the article says only that it is a set rate plus a percent, and &ldquo;${esc(ETSY_PROCESSING_QUOTE)}&rdquo; The sample's processing fees are invented. ${esc(SITE_NAME)} applies none of these rates and books what your files say was charged.</p>
@@ -6271,7 +6273,7 @@ Federal threshold: over $20,000 and more than 200 transactions (${IRS_1099K_FAQ_
 
 ## Two files, line by line
 
-Sales from the Orders file; Etsy's other fees, labels, ads and refunds from the monthly payment account statement (its Sale, Tax, Deposit and processing rows skipped). Invented example (the importer's sample files): ${E.orders.map((o) => `order ${o.id}: ${cents(etsyItem(o))} after coupon + ${cents(o.shippingCents)} shipping, ${cents(o.taxCents)} tax, processing ${cents(o.processingCents)}`).join("; ")}; transaction fees ${cents(E.transactionCents)} + ${cents(E.transactionShippingCents)}; listing ${cents(E.listingCents)}; label ${cents(E.labelCents)}; Etsy Ads ${cents(E.adsCents)}; refund ${cents(E.refundCents)} with ${cents(E.feeCreditCents)} fee credit. Schedule C: line 1 ${money(L.line1)}, line 2 ${cents(L.line2)}, line 8 ${cents(L.line8)}, line 10 ${cents(L.line10)}, line 27a ${cents(L.line27a)}; net ${money(L.net)}.
+Sales from the Orders file; Etsy's other fees, labels, ads and refunds from the monthly payment account statement (its Sale, Tax, Deposit and processing rows skipped). Invented example (the importer's sample files): ${E.orders.map((o) => `order ${o.id}: ${cents(etsyItem(o))} after coupon + ${cents(o.shippingCents)} shipping, ${cents(o.taxCents)} tax, processing ${cents(o.processingCents)}`).join("; ")}; transaction fees ${cents(E.transactionCents)} + ${cents(E.transactionShippingCents)}; listing ${cents(E.listingCents)}; label ${cents(E.labelCents)}; Etsy Ads ${cents(E.adsCents)}; refund ${cents(E.refundCents)} with ${cents(E.feeCreditCents)} fee credit. Schedule C: line 1 ${money(L.line1)}, line 2 ${cents(L.line2)}, line 8 ${cents(L.line8)}, line 10 ${cents(L.line10)}, line 27b ${cents(L.line27b)}; net ${money(L.net)}.
 
 ## What Etsy's own rates give
 
@@ -6473,7 +6475,7 @@ ${lineRows}
     <p class="muted">${usd(ex.purchases)} was spent on stock, but only ${usd(l.line42)} is cost of goods sold this year. The ${usd(l.line41)} still on the shelves is next year's line 35, and becomes cost of goods when it sells.</p>
   </div>
   <h2>Bulk lots, bins and mystery boxes</h2>
-  <p>Part III needs a cost for each item that sold and each item still unsold, but a lot is bought for one price. ${esc(SITE_NAME)} spreads a lot's cost evenly over the items in it, or in proportion to each item's expected price when you choose that split, unless you type a cost for an item yourself; the shares always add back up to exactly what you paid. Which split suits a particular lot is your call: <a href="${href("/storage-unit-taxes")}">storage unit and pallet flipping taxes</a> works one unit both ways and shows how the choice moves profit between years. A sealed box of cards is the same rule: <a href="${href("/trading-card-taxes")}">sports card and Pokémon card taxes</a> splits one over its hits and its base cards. So is a season ticket package: <a href="${href("/ticket-resale-taxes")}">ticket resale taxes</a> splits one over its games. So is a thrift store receipt for a cartful of pieces: <a href="${href("/thrift-flipping-taxes")}">thrift flipping taxes</a> splits two hauls and works the year, sourcing miles included, to Schedule C. Estate sales bring a last-day box price, and online estate auctions a buyerA last-day box at an estate sale is the even-split case, and an online estate auction adds its premium and tax to the lot:rsquo;s premium and tax on the lot: <a href="${href("/estate-sale-flipping-taxes")}">estate and garage sale flipping taxes</a> works both, and says when a garage sale or an inherited estate is not a business at all. A library sale bag of used books is the even-split case: <a href="${href("/book-flipping-taxes")}">book flipping taxes</a> splits one and follows its books to Amazon's warehouse, the recycling bin and Schedule C. Refinishing adds cost after the purchase: <a href="${href("/furniture-flipping-taxes")}">furniture flipping taxes</a> puts the stain, the pulls and the hauler into each piece&rsquo;s cost and carries an unsold piece&rsquo;s into next year. A store receipt with sales tax and a coupon on it is shared by price: <a href="${href("/retail-arbitrage-taxes")}">retail arbitrage taxes</a> puts each item&rsquo;s part of the tax in its cost, with a return and a kept item worked to Schedule C. A release receipt with a pair to flip and a pair to wear on it is the same split: <a href="${href("/sneaker-reselling-taxes")}">sneaker reselling taxes</a> shares one by retail price, takes the worn pair out of line 36 and works StockX, eBay and a cash sale to Schedule C. The stock report then shows <a href="${href("/reseller-sell-through-rate")}">whether each lot has paid for itself</a>, along with sell-through and days to sell. Keeping purchases in a spreadsheet for now? The free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a> has a row per purchase, the lot rule and a year summary of these lines, and imports into ${esc(SITE_NAME)} later.</p>
+  <p>Part III needs a cost for each item that sold and each item still unsold, but a lot is bought for one price. ${esc(SITE_NAME)} spreads a lot's cost evenly over the items in it, or in proportion to each item's expected price when you choose that split, unless you type a cost for an item yourself; the shares always add back up to exactly what you paid. Which split suits a particular lot is your call: <a href="${href("/storage-unit-taxes")}">storage unit and pallet flipping taxes</a> works one unit both ways and shows how the choice moves profit between years. A sealed box of cards is the same rule: <a href="${href("/trading-card-taxes")}">sports card and Pokémon card taxes</a> splits one over its hits and its base cards. So is a season ticket package: <a href="${href("/ticket-resale-taxes")}">ticket resale taxes</a> splits one over its games. So is a thrift store receipt for a cartful of pieces: <a href="${href("/thrift-flipping-taxes")}">thrift flipping taxes</a> splits two hauls and works the year, sourcing miles included, to Schedule C. A last-day box at an estate sale is the even-split case, and an online estate auction adds its buyer&rsquo;s premium and tax to the lot: <a href="${href("/estate-sale-flipping-taxes")}">estate and garage sale flipping taxes</a> works both, and says when a garage sale or an inherited estate is not a business at all. A library sale bag of used books is the even-split case: <a href="${href("/book-flipping-taxes")}">book flipping taxes</a> splits one and follows its books to Amazon's warehouse, the recycling bin and Schedule C. Refinishing adds cost after the purchase: <a href="${href("/furniture-flipping-taxes")}">furniture flipping taxes</a> puts the stain, the pulls and the hauler into each piece&rsquo;s cost and carries an unsold piece&rsquo;s into next year. A store receipt with sales tax and a coupon on it is shared by price: <a href="${href("/retail-arbitrage-taxes")}">retail arbitrage taxes</a> puts each item&rsquo;s part of the tax in its cost, with a return and a kept item worked to Schedule C. A release receipt with a pair to flip and a pair to wear on it is the same split: <a href="${href("/sneaker-reselling-taxes")}">sneaker reselling taxes</a> shares one by retail price, takes the worn pair out of line 36 and works StockX, eBay and a cash sale to Schedule C. The stock report then shows <a href="${href("/reseller-sell-through-rate")}">whether each lot has paid for itself</a>, along with sell-through and days to sell. Keeping purchases in a spreadsheet for now? The free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a> has a row per purchase, the lot rule and a year summary of these lines, and imports into ${esc(SITE_NAME)} later.</p>
   <h2>Receipts for what you paid</h2>
   <p>Line 36 is only as good as the records behind it. <a href="${IRS_PUB_583}">IRS Publication 583</a> on inventory: &ldquo;${esc(INVENTORY_DOCS_QUOTE)}&rdquo; The documents it names are ${esc(
     INVENTORY_DOCS.map((d) => d.toLowerCase())
@@ -7146,7 +7148,7 @@ export const EQUIPMENT_EXAMPLE = [
 ];
 
 export function equipmentLine(cents) {
-  return cents > DE_MINIMIS_LIMIT_CENTS ? "Form 4562, then line 13" : "Line 27a, its own row";
+  return cents > DE_MINIMIS_LIMIT_CENTS ? "Form 4562, then line 13" : "Line 27b, its own row";
 }
 
 function homeOfficeAndEquipment() {
@@ -7267,7 +7269,7 @@ ${mistakes.map(([a, b]) => `      <tr><th scope="row">${esc(a)}</th><td>${esc(b)
     </tbody>
   </table></div>
   <h2>Home office and equipment in ${esc(SITE_NAME)}</h2>
-  <p>Save the space once for the year: its square feet, the whole home's, and the months you used it. The <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a> works out line 30 by the simplified method, holds it to line 29 and says so when it does, and the <a href="${href("/quarterly-estimated-tax")}">quarterly estimates</a> take it by the months to each period's end. Equipment has its own expense category: ${limit} or less an item lands on line 27a with a reminder of the election statement, anything over it is named for Form 4562 and left out of the totals with a warning, and a large office or supplies expense that may really be equipment is flagged. Or choose Form 8829 and enter the home's costs for the year: the worksheet fills the form line by line, puts line 36 on line 30, shows what the simplified method would give for the same space, and names what carries to next year.</p>
+  <p>Save the space once for the year: its square feet, the whole home's, and the months you used it. The <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a> works out line 30 by the simplified method, holds it to line 29 and says so when it does, and the <a href="${href("/quarterly-estimated-tax")}">quarterly estimates</a> take it by the months to each period's end. Equipment has its own expense category: ${limit} or less an item lands on line 27b with a reminder of the election statement, anything over it is named for Form 4562 and left out of the totals with a warning, and a large office or supplies expense that may really be equipment is flagged. Or choose Form 8829 and enter the home's costs for the year: the worksheet fills the form line by line, puts line 36 on line 30, shows what the simplified method would give for the same space, and names what carries to next year.</p>
   <h2>Questions</h2>
 ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
   ${notTaxAdvice}
@@ -7305,7 +7307,7 @@ ${mdList(mistakes.map(([a, b]) => `${a}: ${b}`))}
 
 ## Home office and equipment in ${SITE_NAME}
 
-Line 30 by the simplified method from the space saved for the year, held to line 29; quarterly estimates take it by months. Equipment at or under ${limit} on line 27a with the election reminder; over it, line 13 worked out for Form 4562 (bonus by default, section 179 or no bonus by choice, 5- or 7-year MACRS, business-use share), carried into later years. Or line 30 by Form 8829 from the home's costs, line by line, with the simplified figure beside it and the carryovers named; next year's form starts from them.
+Line 30 by the simplified method from the space saved for the year, held to line 29; quarterly estimates take it by months. Equipment at or under ${limit} on line 27b with the election reminder; over it, line 13 worked out for Form 4562 (bonus by default, section 179 or no bonus by choice, 5- or 7-year MACRS, business-use share), carried into later years. Or line 30 by Form 8829 from the home's costs, line by line, with the simplified figure beside it and the carryovers named; next year's form starts from them.
 
 ## Questions
 
@@ -7417,6 +7419,7 @@ ${dueRows}
     <li>90% of this year's tax, or</li>
     <li>100% of last year's total tax (110% if last year's adjusted gross income was over $150,000, or $75,000 married filing separately).</li>
   </ul>
+  <p>Both of last year's figures are on last year's Form 1040: total tax on line 24, adjusted gross income on line 11. "Over" means more than: AGI of exactly $150,000 stays at 100%. The $75,000 line follows how you file this year, not last year, so a couple who filed jointly last year and file separately now each compare last year's AGI to $75,000. In Seller Books you type both figures once and the estimated-tax page picks 100% or 110% and says which and why.</p>
   <p>Last year's tax is on last year's return, so it is a number you know in April. This year's depends on sales you have not made yet. The rules are in section 6654 of the tax code and on <a href="${IRS_2210}">Form 2210</a>.</p>
   <h2>Self-employment tax is most of it for many sellers</h2>
   <p>On top of income tax, reselling profit carries social security and Medicare: 15.3% of 92.35% of the profit (12.4% up to the year's social security wage base, $${num(SS_WAGE_BASE_2026)} in 2026, and 2.9% on all of it), and none when that 92.35% is under $400. Half of it is deducted before income tax is figured. See <a href="${IRS_SCHEDULE_SE}">Schedule SE</a>, and the line-by-line walk, worked at six profits and with a W-2 job, in <a href="${href("/self-employment-tax")}">self-employment tax for resellers</a>. Because the standard deduction can cover much of a small seller's income tax but not this, self-employment tax is often the larger part.</p>
@@ -8148,28 +8151,28 @@ export const DEDUCTION_LINES = [
   },
   {
     category: "shipping_postage",
-    line: "27a",
+    line: "27b",
     name: "Other expenses: postage and labels",
     examples:
       "Shipping labels you paid for and postage. Labels bought through a marketplace and shown in its report land here on their own.",
   },
   {
     category: "software_subscriptions",
-    line: "27a",
+    line: "27b",
     name: "Other expenses: software and subscriptions",
     examples:
       "Crosslisting and inventory tools, a store or seller subscription on a platform, bookkeeping software.",
   },
   {
     category: "equipment",
-    line: "27a",
+    line: "27b",
     name: "Other expenses: equipment under the de minimis limit",
     examples:
       "A camera, label printer, scale or shelving at $2,500 or less an item, with the election statement. Over that: Form 4562 and line 13.",
   },
   {
     category: "other",
-    line: "27a",
+    line: "27b",
     name: "Other expenses: other",
     examples: "A business cost that fits none of the lines above.",
   },
@@ -8179,7 +8182,7 @@ function taxDeductions() {
   const path = "/reseller-tax-deductions";
   const title = "Reseller tax deductions by Schedule C line";
   const description =
-    "Where resellers deduct each cost on Schedule C: fees on line 10, promoted listings on 8, mileage on 9, mailers on 22, labels on 27a, stock via cost of goods.";
+    "Where resellers deduct each cost on Schedule C: fees on line 10, promoted listings on 8, mileage on 9, mailers on 22, labels on 27b, stock via cost of goods.";
   const outside = [
     [
       "Stock you buy to resell",
@@ -8225,7 +8228,7 @@ function taxDeductions() {
     ],
     [
       "Deducting a laptop as office expense",
-      "Equipment you keep is not a supply. At $2,500 or less an item it can go on line 27a under the de minimis safe harbor, with its election statement; over that it is Form 4562.",
+      "Equipment you keep is not a supply. At $2,500 or less an item it can go on line 27b under the de minimis safe harbor, with its election statement; over that it is Form 4562.",
     ],
   ];
   const faqs = [
@@ -8243,7 +8246,7 @@ function taxDeductions() {
     },
     {
       q: "Can I deduct shipping supplies and labels?",
-      a: "Mailers, boxes and tape are supplies (line 22). Postage and shipping labels you pay for are usually listed under other expenses (line 27a). A label the buyer paid for still counts: the shipping they paid is in your gross receipts, and the label you bought is the expense.",
+      a: "Mailers, boxes and tape are supplies (line 22). Postage and shipping labels you pay for are usually listed under other expenses (line 27b). A label the buyer paid for still counts: the shipping they paid is in your gross receipts, and the label you bought is the expense.",
     },
     {
       q: `How does ${SITE_NAME} decide the line?`,
@@ -8281,7 +8284,7 @@ ${mistakes.map(([a, b]) => `      <tr><th scope="row">${esc(a)}</th><td>${esc(b)
   </table></div>
   <p>Which sales tax is yours to file at all, and which the marketplace already sent, is on <a href="${href("/reseller-sales-tax")}">sales tax for resellers</a>.</p>
   <h2>Deductions in ${esc(SITE_NAME)}</h2>
-  <p>The fees come from the reports you import, not from a typed-in total: each marketplace's own fee columns are read and filed on line 10, with promoted listings on line 8 and the labels bought through the platform on line 27a. Everything else is an expense with a category, typed in or read from a bank or card statement CSV, and each category above lands on its line on the <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a>, with meals halved and equipment split at the de minimis limit. On a statement, purchases that look like inventory, marketplace fees or fuel are left unticked with the reason, so a cost already counted elsewhere is not deducted twice. A year-end expense list gives every expense with the line it landed on, for you or your preparer.</p>
+  <p>The fees come from the reports you import, not from a typed-in total: each marketplace's own fee columns are read and filed on line 10, with promoted listings on line 8 and the labels bought through the platform on line 27b. Everything else is an expense with a category, typed in or read from a bank or card statement CSV, and each category above lands on its line on the <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a>, with meals halved and equipment split at the de minimis limit. On a statement, purchases that look like inventory, marketplace fees or fuel are left unticked with the reason, so a cost already counted elsewhere is not deducted twice. A year-end expense list gives every expense with the line it landed on, for you or your preparer.</p>
   <h2>Questions</h2>
 ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
   ${notTaxAdvice}
@@ -8305,7 +8308,7 @@ ${mdList(mistakes.map(([a, b]) => `${a}: ${b}`))}
 
 ## Deductions in ${SITE_NAME}
 
-Fees read from imported marketplace reports go to line 10 (advertising to line 8, platform labels to 27a). Other expenses have a category, typed in or read from a bank or card statement; each category lands on its line; meals halved; equipment split at the de minimis limit. Statement lines that look like inventory, fees or fuel are left unticked with the reason. A year-end expense list names each expense's line.
+Fees read from imported marketplace reports go to line 10 (advertising to line 8, platform labels to 27b). Other expenses have a category, typed in or read from a bank or card statement; each category lands on its line; meals halved; equipment split at the de minimis limit. Statement lines that look like inventory, fees or fuel are left unticked with the reason. A year-end expense list names each expense's line.
 
 ## Questions
 
@@ -10758,7 +10761,7 @@ export function thriftYear(ex = THRIFT_EXAMPLE) {
       9: mileage.cents,
       10: line10,
       22: ex.suppliesCents,
-      "27a": postage,
+      "27b": postage,
       28: line28,
       31: line5 - line28,
     },
@@ -10816,7 +10819,7 @@ ${itemRows(lot)}
     ["9", "Car and truck expenses (the four trips)", L[9]],
     ["10", "Commissions and fees (the marketplace's fees)", L[10]],
     ["22", "Supplies (poly mailers, tape, hangers)", L[22]],
-    ["27a", "Other expenses (shipping labels)", L["27a"]],
+    ["27b", "Other expenses (shipping labels)", L["27b"]],
     ["28", "Total expenses", L[28]],
     ["31", "Net profit", L[31]],
   ]
@@ -10909,7 +10912,7 @@ ${lineRows}
   </div>
   <p>The ${m.miles.toFixed(1)} sourcing miles are worth ${dollars(L[9])}: ${h1.miles.toFixed(1)} before July 1 at ${h1.cents}¢ and ${h2.miles.toFixed(1)} after at ${h2.cents}¢. ${L[9] > L[10] ? `That is more than the marketplace took in fees on all six sales (${dollars(L[10])}), and it is the line a flipper without a log leaves blank.` : "It is the line a flipper without a log leaves blank."} The three pieces still on the rack on December 31 carry ${dollars(P[41])} of cost into 2027 (line 41), where they come off as they sell. The flannel shirt's ${dollars(flannel.costCents)} is out of line 36 and in nobody's deduction. The bag, bought alone, simply costs what its receipt says.</p>
   <h2>The year in ${esc(SITE_NAME)}</h2>
-  <p>Import each marketplace's own sales report and the fees and labels land on lines 10 and 27a by themselves. On the Inventory page, &ldquo;Add a lot&rdquo; takes the haul's receipt total and one piece per line with its expected price (lines paste from a spreadsheet, and &ldquo;Fill from a receipt photo&rdquo; reads the total, date and store off the receipt and keeps the photo with the lot); &ldquo;by expected price&rdquo; shares the cost to the cent. Mark a piece you kept as personal use and line 36 leaves it out. Log trips as you go, or read a mileage tracker app's CSV export, and line 9 prices each trip at the rate on its date. The worksheet above is that app's arithmetic: <code>test/thrift-flipping-taxes.test.mjs</code> runs this year through it.</p>
+  <p>Import each marketplace's own sales report and the fees and labels land on lines 10 and 27b by themselves. On the Inventory page, &ldquo;Add a lot&rdquo; takes the haul's receipt total and one piece per line with its expected price (lines paste from a spreadsheet, and &ldquo;Fill from a receipt photo&rdquo; reads the total, date and store off the receipt and keeps the photo with the lot); &ldquo;by expected price&rdquo; shares the cost to the cent. Mark a piece you kept as personal use and line 36 leaves it out. Log trips as you go, or read a mileage tracker app's CSV export, and line 9 prices each trip at the rate on its date. The worksheet above is that app's arithmetic: <code>test/thrift-flipping-taxes.test.mjs</code> runs this year through it.</p>
   <h2>Questions</h2>
 ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
   <p class="muted">The rules quoted are from the IRS pages linked here and the eCFR text of Treas. Reg. 1.61-6, as quoted on this site's other pages; the year above is invented.</p>
@@ -10953,7 +10956,7 @@ ${mdList(
 - ${bag.title}: ${dollars(bag.costCents)}, ${fate(bag)}.
 - Trips: ${ex.trips.map((t) => `${t.date} ${t.miles} mi`).join(", ")}; ${m.miles} miles, line 9 ${dollars(L[9])}.
 
-Part III: line 36 ${dollars(P[36])} (purchases ${dollars(y.purchasesCents)} less ${dollars(y.keptCents)} kept), line 41 ${dollars(P[41])}, line 42 ${dollars(P[42])}. Schedule C: line 1 ${dollars(L[1])}, line 5 ${dollars(L[5])}, line 9 ${dollars(L[9])}, line 10 ${dollars(L[10])}, line 22 ${dollars(L[22])}, line 27a ${dollars(L["27a"])}, line 28 ${dollars(L[28])}, line 31 ${dollars(L[31])}. Fees are invented amounts, not any site's rate.
+Part III: line 36 ${dollars(P[36])} (purchases ${dollars(y.purchasesCents)} less ${dollars(y.keptCents)} kept), line 41 ${dollars(P[41])}, line 42 ${dollars(P[42])}. Schedule C: line 1 ${dollars(L[1])}, line 5 ${dollars(L[5])}, line 9 ${dollars(L[9])}, line 10 ${dollars(L[10])}, line 22 ${dollars(L[22])}, line 27b ${dollars(L["27b"])}, line 28 ${dollars(L[28])}, line 31 ${dollars(L[31])}. Fees are invented amounts, not any site's rate.
 
 ## Questions
 
@@ -11147,7 +11150,7 @@ ${itemRows(lot)}
     ["9", "Car and truck expenses (the four trips)", L[9]],
     ["10", "Commissions and fees (the marketplace's fees)", L[10]],
     ["22", "Supplies (boxes, bubble wrap, tape)", L[22]],
-    ["27a", "Other expenses (shipping labels)", L["27a"]],
+    ["27b", "Other expenses (shipping labels)", L["27b"]],
     ["28", "Total expenses", L[28]],
     ["31", "Net profit", L[31]],
   ]);
@@ -11253,7 +11256,7 @@ ${lineRows}
   </div>
   <p>The even split gives every piece of glassware the same ${dollars(item("plate").costCents)}, whatever it sold for. The auction's premium and tax are inside the lamp's ${dollars(lamp.costCents)} and the other pieces' shares, not on a line of their own. The ${m.miles.toFixed(1)} miles, ${rates}, are worth ${dollars(L[9])}, the first-day visit that bought nothing included. The unsold saucers and socket set carry ${dollars(P[41])} of cost into 2027 on line 41, where it comes off as they sell; the rug's ${dollars(rug.costCents)} is out of line 36 and in nobody's deduction. The garage sale finds simply cost what was paid for them.</p>
   <h2>The year in ${esc(SITE_NAME)}</h2>
-  <p>Import each marketplace's own sales report and the fees and labels land on lines 10 and 27a by themselves. On the Inventory page, &ldquo;Add a lot&rdquo; takes the box price or the auction invoice's total and one piece per line, shared evenly or &ldquo;by expected price&rdquo; to the cent (&ldquo;Fill from a receipt photo&rdquo; reads the total and the date off an invoice and keeps the photo with the lot). A garage sale find is an item with its own cost. Mark a piece you kept as personal use and line 36 leaves it out. Log trips as you go, or read a mileage tracker app's CSV export, and line 9 prices each trip at the rate on its date. The worksheet above is that app's arithmetic: <code>test/estate-sale-flipping-taxes.test.mjs</code> runs this year through it.</p>
+  <p>Import each marketplace's own sales report and the fees and labels land on lines 10 and 27b by themselves. On the Inventory page, &ldquo;Add a lot&rdquo; takes the box price or the auction invoice's total and one piece per line, shared evenly or &ldquo;by expected price&rdquo; to the cent (&ldquo;Fill from a receipt photo&rdquo; reads the total and the date off an invoice and keeps the photo with the lot). A garage sale find is an item with its own cost. Mark a piece you kept as personal use and line 36 leaves it out. Log trips as you go, or read a mileage tracker app's CSV export, and line 9 prices each trip at the rate on its date. The worksheet above is that app's arithmetic: <code>test/estate-sale-flipping-taxes.test.mjs</code> runs this year through it.</p>
   <h2>Questions</h2>
 ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
   <p class="muted">The rules quoted are from the IRS pages linked here and the eCFR text of Treas. Reg. 1.61-6, as quoted on this site's other pages; the year above, and the dresser, are invented.</p>
@@ -11292,7 +11295,7 @@ ${mdList(
 ${ex.singles.map((s) => `- ${s.title}: ${dollars(s.costCents)}, ${fate(item(s.id))}.`).join("\n")}
 - Trips: ${ex.trips.map((t) => `${t.date} ${t.miles} mi`).join(", ")}; ${m.miles} miles, line 9 ${dollars(L[9])}.
 
-Part III: line 36 ${dollars(P[36])} (purchases ${dollars(y.purchasesCents)} less ${dollars(y.keptCents)} kept), line 41 ${dollars(P[41])}, line 42 ${dollars(P[42])}. Schedule C: line 1 ${dollars(L[1])}, line 5 ${dollars(L[5])}, line 9 ${dollars(L[9])}, line 10 ${dollars(L[10])}, line 22 ${dollars(L[22])}, line 27a ${dollars(L["27a"])}, line 28 ${dollars(L[28])}, line 31 ${dollars(L[31])}. Premium, tax and fees are invented amounts, not any company's rate.
+Part III: line 36 ${dollars(P[36])} (purchases ${dollars(y.purchasesCents)} less ${dollars(y.keptCents)} kept), line 41 ${dollars(P[41])}, line 42 ${dollars(P[42])}. Schedule C: line 1 ${dollars(L[1])}, line 5 ${dollars(L[5])}, line 9 ${dollars(L[9])}, line 10 ${dollars(L[10])}, line 22 ${dollars(L[22])}, line 27b ${dollars(L["27b"])}, line 28 ${dollars(L[28])}, line 31 ${dollars(L[31])}. Premium, tax and fees are invented amounts, not any company's rate.
 
 ## Questions
 
@@ -11460,9 +11463,9 @@ export function bookYear(ex = BOOK_EXAMPLE) {
   const line10 = sum(sold, (i) => bookFees(i.sold));
   const postage = sum(sold, (i) => i.sold.labelCents);
   const softwareCents = ex.scoutingMonthCents * 12;
-  const line27a = postage + softwareCents;
+  const line27b = postage + softwareCents;
   const line5 = line1 - line42;
-  const line28 = line10 + ex.suppliesCents + line27a;
+  const line28 = line10 + ex.suppliesCents + line27b;
   return {
     items,
     purchasesCents,
@@ -11476,7 +11479,7 @@ export function bookYear(ex = BOOK_EXAMPLE) {
       5: line5,
       10: line10,
       22: ex.suppliesCents,
-      "27a": line27a,
+      "27b": line27b,
       28: line28,
       31: line5 - line28,
     },
@@ -11535,9 +11538,9 @@ function bookFlippingTaxes() {
     ["10", "Commissions and fees (referral and FBA fees, eBay's fees)", L[10]],
     ["22", "Supplies (mailers, tape, boxes)", L[22]],
     [
-      "27a",
+      "27b",
       `Other expenses: Media Mail labels ${dollars(y.postageCents)}, the scouting app ${dollars(y.softwareCents)}`,
-      L["27a"],
+      L["27b"],
     ],
     ["28", "Total expenses", L[28]],
     ["31", "Net profit", L[31]],
@@ -11579,7 +11582,7 @@ function bookFlippingTaxes() {
     },
     {
       q: "Is the scouting app deductible?",
-      a: `A subscription you pay for the business is a business expense. ${SITE_NAME} puts software and platform subscriptions on line 27a. The ${dollars(y.softwareCents)} here is an invented $9.99 a month for a full year, set against a cut-down list of books, which is why it looks large beside the sales.`,
+      a: `A subscription you pay for the business is a business expense. ${SITE_NAME} puts software and platform subscriptions on line 27b. The ${dollars(y.softwareCents)} here is an invented $9.99 a month for a full year, set against a cut-down list of books, which is why it looks large beside the sales.`,
     },
   ];
   const body = `<section class="wrap">
@@ -11594,7 +11597,7 @@ function bookFlippingTaxes() {
   <h2>Books that never sell</h2>
   <p>A lot of every bag is never going to sell. A book you send to recycling is out of stock, so it is not on line 41, and its share of the bag ends up in cost of goods sold for the year. A book you keep to read is different: <a href="${IRS_PUB_334}">Publication 334</a>, &ldquo;${esc(PUB_334_PERSONAL_QUOTE)}&rdquo; Its share comes out of line 36 and is never deducted. Donated books have their own rules: <a href="${href("/unsold-inventory")}">unsold inventory</a>.</p>
   <h2>The scouting app and postage</h2>
-  <p>The scouting app's subscription, the mailers and the Media Mail labels for books sold on eBay are costs of the business. Software and platform subscriptions go on line 27a, mailers and tape on line 22, and the labels on line 27a as postage; for FBA sales the fulfilment fee sits with Amazon's fees on line 10. <a href="${href("/reseller-tax-deductions")}">Reseller tax deductions by line</a> has the rest, and the drive to a library sale is on <a href="${href("/mileage-deduction")}">the mileage deduction</a> page.</p>
+  <p>The scouting app's subscription, the mailers and the Media Mail labels for books sold on eBay are costs of the business. Software and platform subscriptions go on line 27b, mailers and tape on line 22, and the labels on line 27b as postage; for FBA sales the fulfilment fee sits with Amazon's fees on line 10. <a href="${href("/reseller-tax-deductions")}">Reseller tax deductions by line</a> has the rest, and the drive to a library sale is on <a href="${href("/mileage-deduction")}">the mileage deduction</a> page.</p>
   <h2>One book flipper's year</h2>
   <div class="worked">
     <p class="muted">An invented 2026, cut down to one library-sale bag and two books bought alone. The bag is split evenly; the fees and the app's price are invented amounts, not any site's rate.</p>
@@ -11629,7 +11632,7 @@ ${lineRows}
   </div>
   <p>The ${atAmazon.length} books still at Amazon on December 31 carry ${dollars(P[41])} into 2027 (line 41), where they come off as they sell. The two recycled books' ${dollars(y.recycledCents)} is in line 42 with the books that sold. The gardening book's ${dollars(garden.costCents)} is out of line 36 and in nobody's deduction. The signed novel, bought alone for ${dollars(signed.costCents)}, simply costs what its receipt says, as does the ${esc(coding.title.split(",")[0].toLowerCase())} waiting at Amazon.</p>
   <h2>The year in ${esc(SITE_NAME)}</h2>
-  <p>Import Amazon's Date Range Report and eBay's transaction report and the referral, FBA and final value fees and the labels land on lines 10 and 27a by themselves. On the Inventory page, &ldquo;Add a lot&rdquo; takes the bag's price and one book per line (lines paste from a spreadsheet); &ldquo;evenly&rdquo; shares the cost to the cent. A book you sent in for FBA stays in stock until its sale is linked, so it counts on line 41 on December 31; mark a recycled book as written off and a kept one as personal use. The scouting app goes in as a software expense. The worksheet above is that app's arithmetic: <code>test/book-flipping-taxes.test.mjs</code> runs this year through it.</p>
+  <p>Import Amazon's Date Range Report and eBay's transaction report and the referral, FBA and final value fees and the labels land on lines 10 and 27b by themselves. On the Inventory page, &ldquo;Add a lot&rdquo; takes the bag's price and one book per line (lines paste from a spreadsheet); &ldquo;evenly&rdquo; shares the cost to the cent. A book you sent in for FBA stays in stock until its sale is linked, so it counts on line 41 on December 31; mark a recycled book as written off and a kept one as personal use. The scouting app goes in as a software expense. The worksheet above is that app's arithmetic: <code>test/book-flipping-taxes.test.mjs</code> runs this year through it.</p>
   <h2>Questions</h2>
 ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
   <p class="muted">The rules quoted are from the IRS pages linked here and the eCFR text of Treas. Reg. 1.61-6, as quoted on this site's other pages; the year above is invented.</p>
@@ -11665,7 +11668,7 @@ Recycled: out of stock, so its cost is in cost of goods sold. Kept to read: Publ
 ${mdList(ex.singles.map((s) => `${item(s.id).title}: ${dollars(item(s.id).costCents)}, ${fate(item(s.id))}.`))}
 - Scouting app: ${dollars(y.softwareCents)} for the year (invented). Supplies ${dollars(ex.suppliesCents)}.
 
-Part III: line 36 ${dollars(P[36])} (purchases ${dollars(y.purchasesCents)} less ${dollars(y.keptCents)} kept), line 41 ${dollars(P[41])}, line 42 ${dollars(P[42])}. Schedule C: line 1 ${dollars(L[1])}, line 5 ${dollars(L[5])}, line 10 ${dollars(L[10])}, line 22 ${dollars(L[22])}, line 27a ${dollars(L["27a"])}, line 28 ${dollars(L[28])}, line 31 ${dollars(L[31])}. Fees are invented amounts, not any site's rate.
+Part III: line 36 ${dollars(P[36])} (purchases ${dollars(y.purchasesCents)} less ${dollars(y.keptCents)} kept), line 41 ${dollars(P[41])}, line 42 ${dollars(P[42])}. Schedule C: line 1 ${dollars(L[1])}, line 5 ${dollars(L[5])}, line 10 ${dollars(L[10])}, line 22 ${dollars(L[22])}, line 27b ${dollars(L["27b"])}, line 28 ${dollars(L[28])}, line 31 ${dollars(L[31])}. Fees are invented amounts, not any site's rate.
 
 ## Questions
 
@@ -11844,7 +11847,7 @@ function resellerFeesCompared() {
     },
     {
       q: "Where do marketplace fees go on Schedule C?",
-      a: "Selling fees, commissions and payment processing fees are line 10, commissions and fees. Promoted listings, boosts and Bump are advertising, line 8. A shipping label bought through the marketplace is postage, which this site puts on line 27a. A fee charged to the buyer (Vinted's) is not yours and goes nowhere.",
+      a: "Selling fees, commissions and payment processing fees are line 10, commissions and fees. Promoted listings, boosts and Bump are advertising, line 8. A shipping label bought through the marketplace is postage, which this site puts on line 27b. A fee charged to the buyer (Vinted's) is not yours and goes nowhere.",
     },
     {
       q: "Why doesn't this page give Poshmark's or Mercari's fee?",
@@ -11875,7 +11878,7 @@ ${rowsHtml}
 ${FEES_NO_RATE.map(([slug, name, why]) => `    <li>${pageLink(slug, name)}: ${esc(why)}</li>`).join("\n")}
   </ul>
   <h2>Fees in your books</h2>
-  <p>Whatever the platform, the fee is a cost of the business, not a reduction of your sales: the sale goes on <a href="${href("/schedule-c-worksheet")}">Schedule C</a> line 1 at what the buyer paid you (without the tax the marketplace collected), and the fees on line 10, commissions and fees. Promoted listings and boosts are advertising, line 8; labels bought through the marketplace are postage, line 27a. Netting fees against sales gives the same profit but a line 1 that will not match a <a href="${href("/1099-k")}">Form 1099-K</a>, which reports gross. The full list is on <a href="${href("/reseller-tax-deductions")}">reseller tax deductions</a>.</p>
+  <p>Whatever the platform, the fee is a cost of the business, not a reduction of your sales: the sale goes on <a href="${href("/schedule-c-worksheet")}">Schedule C</a> line 1 at what the buyer paid you (without the tax the marketplace collected), and the fees on line 10, commissions and fees. Promoted listings and boosts are advertising, line 8; labels bought through the marketplace are postage, line 27b. Netting fees against sales gives the same profit but a line 1 that will not match a <a href="${href("/1099-k")}">Form 1099-K</a>, which reports gross. The full list is on <a href="${href("/reseller-tax-deductions")}">reseller tax deductions</a>.</p>
   <h2>Every platform's fees in one place</h2>
   <p>Selling on more than one of these? Import each platform's own sales report into ${esc(SITE_NAME)} and every fee lands on its line by itself: the fee each sale was charged, not a rate, so a fee change shows up in your books the day it shows up in your account. The profit report then shows what each platform left you after fees, labels and the cost of what sold, which is the comparison this table can only estimate.</p>
   <h2>Questions</h2>
@@ -11893,7 +11896,7 @@ No rate stated here:
 
 ${mdList(FEES_NO_RATE.map(([, name, why]) => `${name}: ${why}`))}
 
-On Schedule C: sales on line 1, fees on line 10, promoted listings on line 8, marketplace labels on line 27a.
+On Schedule C: sales on line 1, fees on line 10, promoted listings on line 8, marketplace labels on line 27b.
 
 ## Questions
 
@@ -12382,7 +12385,7 @@ export function furnitureYear(ex = FURNITURE_EXAMPLE) {
       9: mileage.cents,
       10: line10,
       22: ex.suppliesCents,
-      "27a": ex.sander.cents,
+      "27b": ex.sander.cents,
       28: line28,
       31: line5 - line28,
     },
@@ -12446,7 +12449,7 @@ function furnitureFlippingTaxes() {
     ["9", "Car and truck expenses (the five trips)", L[9]],
     ["10", "Commissions and fees (the one online sale)", L[10]],
     ["22", "Supplies (sandpaper, brushes, tack cloth, drop cloths)", L[22]],
-    ["27a", "Other expenses (the sander, under the de minimis limit)", L["27a"]],
+    ["27b", "Other expenses (the sander, under the de minimis limit)", L["27b"]],
     ["28", "Total expenses", L[28]],
     ["31", "Net profit", L[31]],
   ]);
@@ -12559,9 +12562,9 @@ ${mdList(
   ),
 )}
 - Trips: ${ex.trips.map((t) => `${t.date} ${t.miles} mi`).join(", ")}; ${m.miles} miles, line 9 ${dollars(L[9])}.
-- Supplies ${dollars(ex.suppliesCents)} (line 22); sander ${dollars(ex.sander.cents)} (line 27a, de minimis).
+- Supplies ${dollars(ex.suppliesCents)} (line 22); sander ${dollars(ex.sander.cents)} (line 27b, de minimis).
 
-Part III: line 36 ${dollars(P[36])}, line 38 ${dollars(P[38])}, line 39 ${dollars(P[39])}, line 40 ${dollars(P[40])}, line 41 ${dollars(P[41])}, line 42 ${dollars(P[42])}. Schedule C: line 1 ${dollars(L[1])}, line 5 ${dollars(L[5])}, line 9 ${dollars(L[9])}, line 10 ${dollars(L[10])}, line 22 ${dollars(L[22])}, line 27a ${dollars(L["27a"])}, line 28 ${dollars(L[28])}, line 31 ${dollars(L[31])}. ${SITE_NAME}'s worksheet gives the same Part III, with "Add to cost" keeping materials (line 38) and hauling (line 39) apart from the purchase price. The fee is an invented amount.
+Part III: line 36 ${dollars(P[36])}, line 38 ${dollars(P[38])}, line 39 ${dollars(P[39])}, line 40 ${dollars(P[40])}, line 41 ${dollars(P[41])}, line 42 ${dollars(P[42])}. Schedule C: line 1 ${dollars(L[1])}, line 5 ${dollars(L[5])}, line 9 ${dollars(L[9])}, line 10 ${dollars(L[10])}, line 22 ${dollars(L[22])}, line 27b ${dollars(L["27b"])}, line 28 ${dollars(L[28])}, line 31 ${dollars(L[31])}. ${SITE_NAME}'s worksheet gives the same Part III, with "Add to cost" keeping materials (line 38) and hauling (line 39) apart from the purchase price. The fee is an invented amount.
 
 ## Questions
 
@@ -12776,7 +12779,7 @@ export function arbitrageYear(ex = ARBITRAGE_EXAMPLE) {
       9: mileage.cents,
       10: line10,
       22: ex.suppliesCents,
-      "27a": postage,
+      "27b": postage,
       28: line28,
       31: line5 - line28,
     },
@@ -12853,7 +12856,7 @@ function retailArbitrageTaxes() {
     ["9", "Car and truck expenses (the four trips)", L[9]],
     ["10", "Commissions and fees (the marketplace's fees)", L[10]],
     ["22", "Supplies (mailers, boxes, tape, labels)", L[22]],
-    ["27a", "Other expenses (shipping labels)", L["27a"]],
+    ["27b", "Other expenses (shipping labels)", L["27b"]],
     ["28", "Total expenses", L[28]],
     ["31", "Net profit", L[31]],
   ]);
@@ -12976,7 +12979,7 @@ ${mdList(
 - Trips: ${ex.trips.map((t) => `${t.date} ${t.miles} mi`).join(", ")}; ${m.miles} miles, line 9 ${dollars(L[9])}.
 - Supplies ${dollars(ex.suppliesCents)} (line 22).
 
-Part III: line 36 ${dollars(P[36])}, line 40 ${dollars(P[40])}, line 41 ${dollars(P[41])}, line 42 ${dollars(P[42])}. Schedule C: line 1 ${dollars(L[1])}, line 5 ${dollars(L[5])}, line 9 ${dollars(L[9])}, line 10 ${dollars(L[10])}, line 22 ${dollars(L[22])}, line 27a ${dollars(L["27a"])}, line 28 ${dollars(L[28])}, line 31 ${dollars(L[31])}. The tax rate and fees are invented.
+Part III: line 36 ${dollars(P[36])}, line 40 ${dollars(P[40])}, line 41 ${dollars(P[41])}, line 42 ${dollars(P[42])}. Schedule C: line 1 ${dollars(L[1])}, line 5 ${dollars(L[5])}, line 9 ${dollars(L[9])}, line 10 ${dollars(L[10])}, line 22 ${dollars(L[22])}, line 27b ${dollars(L["27b"])}, line 28 ${dollars(L[28])}, line 31 ${dollars(L[31])}. The tax rate and fees are invented.
 
 ## In ${SITE_NAME}
 
@@ -13158,8 +13161,8 @@ export function crosslistYear(ex = CROSSLIST_EXAMPLE) {
   const line5 = line3 - line42;
   const toolCents = ex.toolMonthlyCents * 12;
   const line10 = sum("feeCents");
-  const line27a = sum("labelCents") + toolCents;
-  const line28 = line10 + ex.suppliesCents + line27a;
+  const line27b = sum("labelCents") + toolCents;
+  const line28 = line10 + ex.suppliesCents + line27b;
   const withForm = platforms.filter((p) => p.federalForm);
   return {
     platforms,
@@ -13175,7 +13178,7 @@ export function crosslistYear(ex = CROSSLIST_EXAMPLE) {
       5: line5,
       10: line10,
       22: ex.suppliesCents,
-      "27a": line27a,
+      "27b": line27b,
       28: line28,
       31: line5 - line28,
     },
@@ -13236,7 +13239,7 @@ function crosslistingTaxes() {
     ["5", "Gross profit", L[5]],
     ["10", "Commissions and fees, every platform's", L[10]],
     ["22", "Supplies (mailers, tape, tissue)", L[22]],
-    ["27a", "Other expenses (labels and the crosslisting tool)", L["27a"]],
+    ["27b", "Other expenses (labels and the crosslisting tool)", L["27b"]],
     ["28", "Total expenses", L[28]],
     ["31", "Net profit", L[31]],
   ]);
@@ -13263,7 +13266,7 @@ function crosslistingTaxes() {
     },
     {
       q: "Is a crosslisting tool's subscription deductible?",
-      a: `It is a cost of running the business, and ${SITE_NAME} puts software and platform subscriptions on line 27a, other expenses, with the item listed in Part V. Where it goes is a convention your preparer may change; what matters is that it is counted once.`,
+      a: `It is a cost of running the business, and ${SITE_NAME} puts software and platform subscriptions on line 27b, other expenses, with the item listed in Part V. Where it goes is a convention your preparer may change; what matters is that it is counted once.`,
     },
     {
       q: "When I list an item on three platforms, which cost goes where?",
@@ -13316,7 +13319,7 @@ ${lineRows}
       </tbody>
     </table></div>
   </div>
-  <p>${num(y.orders)} orders on four platforms make one line 1 and one line 10. The crosslisting tool (${dollars(y.toolCents)} for the year) sits beside the labels on line 27a, where ${esc(SITE_NAME)} puts software subscriptions. Driving to source stock or to the post office is <a href="${href("/mileage-deduction")}">mileage</a> on line 9; this year leaves it out.</p>
+  <p>${num(y.orders)} orders on four platforms make one line 1 and one line 10. The crosslisting tool (${dollars(y.toolCents)} for the year) sits beside the labels on line 27b, where ${esc(SITE_NAME)} puts software subscriptions. Driving to source stock or to the post office is <a href="${href("/mileage-deduction")}">mileage</a> on line 9; this year leaves it out.</p>
   <h2>The year in ${esc(SITE_NAME)}</h2>
   <p>Import each platform's report (eBay's Transaction report, Poshmark's sales report, Mercari's Gross Sales Report, Depop's sales export, and the others on the <a href="${href("/platforms")}">platforms page</a>); a re-imported file adds nothing twice. Add your stock once on the Inventory page, wherever it is listed, and link each item to the sale that sold it. Type a platform's box 1a into the 1099-K check and it adds up that platform's books three ways to show the gap. The profit and loss splits by platform, and the Schedule C worksheet adds them all up. <code>test/crosslisting-taxes.test.mjs</code> runs this year through the app's own profit and loss, worksheet and 1099-K check.</p>
   <h2>Questions</h2>
@@ -13352,7 +13355,7 @@ ${mdList(y.platforms.map((p) => `${p.name}: sales less refunds ${dollars(p.gross
 ## Schedule C (invented 2026)
 
 Part III: line 35 ${dollars(P[35])}, line 36 ${dollars(P[36])}, line 41 ${dollars(P[41])}, line 42 ${dollars(P[42])}.
-Lines: 1 ${dollars(L[1])}, 2 ${dollars(L[2])}, 3 ${dollars(L[3])}, 5 ${dollars(L[5])}, 10 ${dollars(L[10])}, 22 ${dollars(L[22])}, 27a ${dollars(L["27a"])} (labels and the crosslisting tool, ${dollars(y.toolCents)}), 28 ${dollars(L[28])}, 31 ${dollars(L[31])}.
+Lines: 1 ${dollars(L[1])}, 2 ${dollars(L[2])}, 3 ${dollars(L[3])}, 5 ${dollars(L[5])}, 10 ${dollars(L[10])}, 22 ${dollars(L[22])}, 27b ${dollars(L["27b"])} (labels and the crosslisting tool, ${dollars(y.toolCents)}), 28 ${dollars(L[28])}, 31 ${dollars(L[31])}.
 
 ## Questions
 
@@ -13521,7 +13524,7 @@ export function sneakerYear(ex = SNEAKER_EXAMPLE) {
       9: mileage.cents,
       10: line10,
       22: ex.suppliesCents,
-      "27a": postage,
+      "27b": postage,
       28: line28,
       31: line5 - line28,
     },
@@ -13586,7 +13589,7 @@ function sneakerResellingTaxes() {
     ["9", "Car and truck expenses (the three trips)", L[9]],
     ["10", "Commissions and fees (StockX's and eBay's)", L[10]],
     ["22", "Supplies (shipping boxes, tape, tissue)", L[22]],
-    ["27a", "Other expenses (the eBay label)", L["27a"]],
+    ["27b", "Other expenses (the eBay label)", L["27b"]],
     ["28", "Total expenses", L[28]],
     ["31", "Net profit", L[31]],
   ]);
@@ -13701,7 +13704,7 @@ ${mdList(y.items.map((i) => `${i.title}: ${i.note ?? `${dollars(i.priceCents)} r
 Trips: ${ex.trips.map((t) => `${t.date} ${t.miles} mi (${t.purpose})`).join("; ")}.
 
 Part III: line 36 ${dollars(P[36])}, line 41 ${dollars(P[41])}, line 42 ${dollars(P[42])}.
-Schedule C: line 1 ${dollars(L[1])}, line 9 ${dollars(L[9])}, line 10 ${dollars(L[10])}, line 22 ${dollars(L[22])}, line 27a ${dollars(L["27a"])}, line 28 ${dollars(L[28])}, line 31 ${dollars(L[31])}.
+Schedule C: line 1 ${dollars(L[1])}, line 9 ${dollars(L[9])}, line 10 ${dollars(L[10])}, line 22 ${dollars(L[22])}, line 27b ${dollars(L["27b"])}, line 28 ${dollars(L[28])}, line 31 ${dollars(L[31])}.
 
 ## Questions
 
@@ -14189,7 +14192,7 @@ ${NOT_TAX_ADVICE}`;
 // /shipping-costs: the searches resellers make about shipping ("are shipping costs tax deductible for resellers",
 // "where do shipping labels go on Schedule C", "is shipping the buyer paid income", "ebay shipping labels
 // taxes"). Shipping runs two ways and lands on different lines: what the buyer paid for shipping is a sale (line
-// 1), the label to send it is postage (line 27a, where the app puts it; a choice to make with a preparer), the
+// 1), the label to send it is postage (line 27b, where the app puts it; a choice to make with a preparer), the
 // mailers are supplies (line 22), and freight on stock coming to you is part of what the stock cost (Part III).
 // No new outside source: the freight-in quote is Publication 334's, as already quoted on the furniture page
 // (PUB_334_FREIGHT_IN_QUOTE); every other rule is what the app's worksheet does, read from its code. No platform
@@ -14301,7 +14304,7 @@ export function shipYear(ex = SHIP_EXAMPLE) {
       5: line5,
       10: line10,
       22: ex.suppliesCents,
-      "27a": postage,
+      "27b": postage,
       28: line28,
       31: line5 - line28,
     },
@@ -14345,7 +14348,7 @@ function shippingCosts() {
     ["5", "Gross profit", L[5]],
     ["10", "Commissions and fees", L[10]],
     ["22", "Supplies (mailers, tape, labels to print on)", L[22]],
-    ["27a", "Other expenses: postage, the three labels", L["27a"]],
+    ["27b", "Other expenses: postage, the three labels", L["27b"]],
     ["28", "Total expenses", L[28]],
     ["31", "Net profit", L[31]],
   ]);
@@ -14364,15 +14367,15 @@ function shippingCosts() {
   const faqs = [
     {
       q: "Is the shipping a buyer pays me income?",
-      a: `Yes. What the buyer paid for shipping is part of the sale, so it goes on Schedule C line 1 with the item price, and the label you bought with it is an expense. The two rarely match to the cent, which is why the label is not simply netted off. In the example on this page buyers paid ${dollars(y.buyerShipping)} for shipping and the labels cost ${dollars(L["27a"])}.`,
+      a: `Yes. What the buyer paid for shipping is part of the sale, so it goes on Schedule C line 1 with the item price, and the label you bought with it is an expense. The two rarely match to the cent, which is why the label is not simply netted off. In the example on this page buyers paid ${dollars(y.buyerShipping)} for shipping and the labels cost ${dollars(L["27b"])}.`,
     },
     {
       q: "Are shipping labels tax deductible for resellers?",
-      a: `Yes, a label to send a sale to a buyer is a cost of the business. ${SITE_NAME} puts labels on line 27a as postage, whether a marketplace's report charged them or you bought them at the counter and typed them in as a postage expense. Some preparers put them elsewhere; where yours go is a choice to make with your preparer, as long as each label is counted once.`,
+      a: `Yes, a label to send a sale to a buyer is a cost of the business. ${SITE_NAME} puts labels on line 27b as postage, whether a marketplace's report charged them or you bought them at the counter and typed them in as a postage expense. Some preparers put them elsewhere; where yours go is a choice to make with your preparer, as long as each label is counted once.`,
     },
     {
       q: "I offer free shipping. What do I deduct?",
-      a: `The label, the same as any other. Free shipping only means the buyer's shipping is inside the item price, so line 1 has nothing marked as shipping for that sale. In the example the ${esc(ex.sales[1].what.toLowerCase())} sold with free shipping and its ${dollars(ex.sales[1].labelCents)} label is on line 27a.`,
+      a: `The label, the same as any other. Free shipping only means the buyer's shipping is inside the item price, so line 1 has nothing marked as shipping for that sale. In the example the ${esc(ex.sales[1].what.toLowerCase())} sold with free shipping and its ${dollars(ex.sales[1].labelCents)} label is on line 27b.`,
     },
     {
       q: "Where does the shipping on stock I buy go?",
@@ -14393,7 +14396,7 @@ function shippingCosts() {
   <h2>Shipping the buyer paid: a sale</h2>
   <p>When a buyer pays $6 for shipping, that $6 is part of the sale. It goes on <a href="${href("/schedule-c-worksheet")}">Schedule C</a> line 1 with the item price, and a <a href="${href("/1099-k")}">Form 1099-K</a> counts it too. The label you then buy is a separate expense. They are kept apart because they rarely match: a buyer's flat rate can be more or less than the label you end up paying.</p>
   <h2>The label: postage</h2>
-  <p>A label to send a sale to a buyer is a cost of the business. ${esc(SITE_NAME)} puts labels on line 27a as postage. A label a marketplace sells you shows up in its report, and the import lands it there by itself: an eBay Shipping label row (<a href="${href("/ebay-taxes")}">eBay seller taxes</a>), the labels Mercari bought with the buyer's shipping money (<a href="${href("/mercari-taxes")}">Mercari taxes</a>), Poshmark's shipping discount and upgraded label (<a href="${href("/poshmark-taxes")}">Poshmark taxes</a>). A label bought at the post office counter or from a shipping site you pay yourself goes in as a postage expense. Some preparers report labels elsewhere; where yours go is a choice to make with your preparer, as long as each label is counted once.</p>
+  <p>A label to send a sale to a buyer is a cost of the business. ${esc(SITE_NAME)} puts labels on line 27b as postage. A label a marketplace sells you shows up in its report, and the import lands it there by itself: an eBay Shipping label row (<a href="${href("/ebay-taxes")}">eBay seller taxes</a>), the labels Mercari bought with the buyer's shipping money (<a href="${href("/mercari-taxes")}">Mercari taxes</a>), Poshmark's shipping discount and upgraded label (<a href="${href("/poshmark-taxes")}">Poshmark taxes</a>). A label bought at the post office counter or from a shipping site you pay yourself goes in as a postage expense. Some preparers report labels elsewhere; where yours go is a choice to make with your preparer, as long as each label is counted once.</p>
   <h2>Free shipping</h2>
   <p>Free shipping changes only where the buyer's money is labelled: it is all in the item price, and none of line 1 is marked as shipping for that sale. The label is still postage. Comparing what you net on a free-shipping listing with a buyer-pays one means comparing each sale's price and buyer's shipping, less its label and fees.</p>
   <h2>Boxes, mailers and tape: supplies</h2>
@@ -14432,9 +14435,9 @@ ${lineRows}
       </tbody>
     </table></div>
   </div>
-  <p>Buyers paid ${dollars(y.buyerShipping)} for shipping and the three labels cost ${dollars(L["27a"])}: the gap is a real cost of selling, visible only because the two are kept on their own lines. The ${dollars(ex.box.freightCents)} freight on the box is not an expense this year: ${dollars(soldFreight)} of it came off with the three jackets sold, and the ${esc(unsold.map((i) => i.title.toLowerCase()).join(", "))} carries ${dollars(unsoldFreight)} into 2027 inside its ${dollars(P[41])} on line 41. eBay's two payouts came to ${dollars(y.payouts)}, which is neither line 1 nor the profit: it is the sales less eBay's fees and labels, before the jackets' cost and the mailers.</p>
+  <p>Buyers paid ${dollars(y.buyerShipping)} for shipping and the three labels cost ${dollars(L["27b"])}: the gap is a real cost of selling, visible only because the two are kept on their own lines. The ${dollars(ex.box.freightCents)} freight on the box is not an expense this year: ${dollars(soldFreight)} of it came off with the three jackets sold, and the ${esc(unsold.map((i) => i.title.toLowerCase()).join(", "))} carries ${dollars(unsoldFreight)} into 2027 inside its ${dollars(P[41])} on line 41. eBay's two payouts came to ${dollars(y.payouts)}, which is neither line 1 nor the profit: it is the sales less eBay's fees and labels, before the jackets' cost and the mailers.</p>
   <h2>The year in ${esc(SITE_NAME)}</h2>
-  <p>Import a marketplace's report and the buyer's shipping goes to line 1 and its labels to line 27a by themselves. A label bought at the counter, and the mailers and tape, go in on the Expenses page as postage and as supplies. On the Inventory page, &ldquo;Add a lot&rdquo; takes the box's price and one jacket per line, and &ldquo;Add to cost&rdquo; on each jacket takes its share of the freight as &ldquo;Hauling or freight in&rdquo;, so the worksheet shows it on line 39 and the jacket carries it into cost of goods sold or closing inventory. The worksheet above is that app's arithmetic: <code>test/shipping-costs.test.mjs</code> runs this year through it.</p>
+  <p>Import a marketplace's report and the buyer's shipping goes to line 1 and its labels to line 27b by themselves. A label bought at the counter, and the mailers and tape, go in on the Expenses page as postage and as supplies. On the Inventory page, &ldquo;Add a lot&rdquo; takes the box's price and one jacket per line, and &ldquo;Add to cost&rdquo; on each jacket takes its share of the freight as &ldquo;Hauling or freight in&rdquo;, so the worksheet shows it on line 39 and the jacket carries it into cost of goods sold or closing inventory. The worksheet above is that app's arithmetic: <code>test/shipping-costs.test.mjs</code> runs this year through it.</p>
   <h2>Questions</h2>
 ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
   <p class="muted">The rule quoted is from Publication 334 as linked here and quoted on this site's other pages; the year above is invented. More on each expense line: <a href="${href("/reseller-tax-deductions")}">reseller tax deductions by line</a>.</p>
@@ -14443,7 +14446,7 @@ ${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
 <div class="wrap">${callToAction(path, { idPrefix: "shipping" })}</div>`;
   const text = `# ${title}
 
-Shipping lands on four Schedule C lines: the shipping a buyer pays (a sale, line 1), the label to send it (postage, line 27a in ${SITE_NAME}), mailers and tape (supplies, line 22), and freight on stock coming to you (part of the stock's cost, Part III).
+Shipping lands on four Schedule C lines: the shipping a buyer pays (a sale, line 1), the label to send it (postage, line 27b in ${SITE_NAME}), mailers and tape (supplies, line 22), and freight on stock coming to you (part of the stock's cost, Part III).
 
 ## Shipping the buyer paid
 
@@ -14451,7 +14454,7 @@ Part of the sale: line 1 with the item price, and counted on a 1099-K. The label
 
 ## Labels
 
-A cost of the business. ${SITE_NAME} puts them on line 27a as postage; marketplace labels arrive with the import, counter labels go in as a postage expense. Where yours go is a choice to make with your preparer; count each once. Free shipping: the label is still postage.
+A cost of the business. ${SITE_NAME} puts them on line 27b as postage; marketplace labels arrive with the import, counter labels go in as a postage expense. Where yours go is a choice to make with your preparer; count each once. Free shipping: the label is still postage.
 
 ## Supplies
 
@@ -14467,7 +14470,7 @@ Publication 334 (${IRS_PUB_334}), line 39: "${PUB_334_FREIGHT_IN_QUOTE}" It come
 ${mdList(ex.sales.map((s) => `${s.what}, ${s.how}: item ${dollars(s.itemCents)}, buyer shipping ${dollars(s.shippingChargedCents)}, label ${dollars(s.labelCents)}, fees ${dollars(s.feeCents)}.`))}
 - Supplies ${dollars(ex.suppliesCents)}.
 
-Part III: line 36 ${dollars(P[36])}, line 39 ${dollars(P[39])}, line 41 ${dollars(P[41])}, line 42 ${dollars(P[42])}. Schedule C: line 1 ${dollars(L[1])}, line 5 ${dollars(L[5])}, line 10 ${dollars(L[10])}, line 22 ${dollars(L[22])}, line 27a ${dollars(L["27a"])}, line 28 ${dollars(L[28])}, line 31 ${dollars(L[31])}. All amounts invented, not any platform's or carrier's rate.
+Part III: line 36 ${dollars(P[36])}, line 39 ${dollars(P[39])}, line 41 ${dollars(P[41])}, line 42 ${dollars(P[42])}. Schedule C: line 1 ${dollars(L[1])}, line 5 ${dollars(L[5])}, line 10 ${dollars(L[10])}, line 22 ${dollars(L[22])}, line 27b ${dollars(L["27b"])}, line 28 ${dollars(L[28])}, line 31 ${dollars(L[31])}. All amounts invented, not any platform's or carrier's rate.
 
 ## Questions
 
@@ -14746,7 +14749,7 @@ ${rows}
   <h2>How long to keep them</h2>
   <p>Generally until the period of limitations for the return runs out: 3 years after it is filed, 6 if the income left off is more than 25% of the gross income the return shows, and with no limit if no return was filed (Publication 583, &ldquo;How Long To Keep Records&rdquo;). For stock the clock starts later than you might think: &ldquo;${esc(KEEP_PROPERTY_QUOTE)} disposition.&rdquo; An item bought in 2024 that sells in 2026 is in <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a> on the 2026 return, so its receipt is needed until that return's period ends. And an item still unsold is in your <a href="${href("/year-end-inventory-count")}">year-end inventory</a> every year until it sells.</p>
   <h2>Next year, in ${esc(SITE_NAME)}</h2>
-  <p>The Inventory page has a &ldquo;Receipts for what you paid&rdquo; panel: for the year you pick, how many of the items you bought that year have a receipt behind their cost, how much cost has none, and the costliest items with nothing attached, so the hunt starts with the ones that matter. A receipt (a photo or PDF, up to five per purchase) goes on the lot it paid for and covers every item in it, or on an item bought on its own. The check counts any file attached; it does not judge whether a file is enough. A file you put together yourself (the statement line, the listing, the dated note) can be ticked as a &ldquo;Rebuilt record&rdquo; when you attach it, or marked later from the list: the panel then says how many items have only a rebuilt record, and the year-end ZIP puts REBUILT in each such file's name and lists them in its README, so your preparer sees which files are reconstructions.</p>
+  <p>The Inventory page has a &ldquo;Receipts for what you paid&rdquo; panel: for the year you pick, how many of the items you bought that year have a receipt behind their cost, how much cost has none, and the costliest items with nothing attached, so the hunt starts with the ones that matter. A receipt (a photo or PDF, up to five per purchase) goes on the lot it paid for and covers every item in it, or on an item bought on its own. The check counts any file attached; it does not judge whether a file is enough. A file you put together yourself (the statement line, the listing, the dated note) can be ticked as a &ldquo;Rebuilt record&rdquo; when you attach it, or marked later from the list: the panel then says how many items have only a rebuilt record, and the year-end ZIP puts REBUILT in each such file's name and lists them in its README, so your preparer sees which files are reconstructions. Expenses work the same way: a receipt on an expense (supplies, postage, fees) can be ticked as a rebuilt record when the card statement line or the order confirmation stands in for the vendor&rsquo;s receipt, and the year-end ZIP&rsquo;s <code>receipts/</code> folder names it the same way.</p>
   <p>&ldquo;Fill from a receipt photo&rdquo; on the &ldquo;Add a lot&rdquo; form reads a photo of a till receipt on your own device, fills in the total, date and store, and keeps the photo as the lot's receipt: take it at the till, before the paper fades. A <a href="${href("/reseller-inventory-spreadsheet")}">sourcing sheet</a> with a &ldquo;Receipt&rdquo; column brings its files in with it. At year end, every receipt is in the year's ZIP in <code>purchase-receipts/</code>, named by date, vendor and amount.</p>
   <p class="muted">IRS and statute wording read ${esc(NO_RECEIPTS_CHECKED_ON)} from the pages linked above. The year above is invented.</p>
   <h2>Questions</h2>
@@ -14831,7 +14834,18 @@ ${NOT_TAX_ADVICE}`;
 // in the year of the return (Publication 334's sentence as /retail-arbitrage-taxes quotes it, read 2026-11-30:
 // this session could reach no outside host). Every figure in the year is invented, and
 // test/reseller-returns.test.mjs runs it through the app's own buildScheduleC. No platform's fee or return policy
-// is stated.
+// is stated; eBay's own definitions of its Claim and Payment dispute rows are quoted (read 2026-12-02), as the
+// app's eBay importer books them (apps/seller-books/src/worker/services/importers/ebay.ts).
+// eBay's reconciliation help page (id 4847), read 2026-12-02: its definitions of two transaction report row types.
+export const EBAY_RECONCILE_URL =
+  "https://www.ebay.com/help/selling/fees-credits-invoices/reconciling-ebay-sales-transactions?id=4847";
+export const EBAY_RECONCILE_READ_ON = "2026-12-02";
+// The Claim definition is quoted in two parts around the name of eBay's buyer protection programme, whose last
+// word the site's honesty test bans from every page.
+export const EBAY_CLAIM_QUOTE = "Charges or credits related to";
+export const EBAY_CLAIM_CASES = "including Item Not Received cases and Not as Described returns";
+export const EBAY_DISPUTE_QUOTE =
+  "When a buyer requests their money back by reporting an issue with their order to their bank, credit card provider, PayPal, or other payment institution";
 export const RETURNS_YEAR = 2026;
 /** The invented year: four items, every kind of return the app books (cents). */
 export const RETURNS_EXAMPLE = {
@@ -15100,6 +15114,8 @@ ${rows}
     <p>Gross profit (line 5) <strong>${c(L.line5)}</strong>. Less ${c(L.line10)} of platform fees (line 10) and ${c(L.postage)} of labels (postage, in other expenses), the year's net is ${c(L.net)}.</p>
     <p class="muted">No platform's fee rate or return policy is stated: in this example each platform kept its fee on the refund, and yours may not. Publication 334's wording was read from irs.gov ${esc(ARBITRAGE_SOURCES_READ_ON)} (for 2025 returns); check the current edition before relying on it.</p>
   </div>
+  <h2>eBay claims and payment disputes</h2>
+  <p>eBay's transaction report has two more rows that move money back to a buyer. <a href="${EBAY_RECONCILE_URL}">eBay's reconciliation page</a> defines a Claim as &ldquo;${esc(EBAY_CLAIM_QUOTE)}&rdquo; refunds under eBay's buyer protection programme, &ldquo;${esc(EBAY_CLAIM_CASES)}&rdquo;, and a Payment dispute as &ldquo;${esc(EBAY_DISPUTE_QUOTE)}.&rdquo; When either pays the buyer, it is a refund like any other: line 2, with the sale left on line 1. When it pays you (eBay covers the claim, or the dispute is decided for you), it is not a second refund but the first one undone, so it comes back off line 2. A dispute opened in March and won in May leaves line 2 where it started for the year; split across two years, the refund is in the first and the reversal in the second.</p>
   <h2>Keeping the books in ${esc(SITE_NAME)}</h2>
   <p>Import a platform's report and its refunds land on line 2 by themselves, partial or full; where the report credits a fee back (Walmart's does), the credit comes off line 10. On a refund, &ldquo;Item came back?&rdquo; puts the item back in stock without making it a purchase. On the Inventory page, &ldquo;Returned to the store&rdquo; on an item from a lot asks the day and the refund: the same year, it lowers the lot's cost; a later year, it takes the refund off that year's line 36, and warns you if line 36 goes below zero. <code>test/reseller-returns.test.mjs</code> runs this page's year through the app's own Schedule C worksheet.</p>
   <h2>Questions</h2>
@@ -15122,6 +15138,10 @@ Not a second purchase. It is on hand again: in closing inventory (line 41) if st
 ## Stock returned to the store
 
 Publication 334: "${PUB_334_RETURNS_QUOTE}" (${IRS_PUB_334}). Same year: the purchase shrinks. Later year: the refund comes off that year's line 36; a restocking fee stays in cost of goods sold.
+
+## eBay claims and payment disputes
+
+eBay's reconciliation page (${EBAY_RECONCILE_URL}, read ${EBAY_RECONCILE_READ_ON}): a Claim is "${EBAY_CLAIM_QUOTE}" refunds under eBay's buyer protection programme, "${EBAY_CLAIM_CASES}"; a Payment dispute is "${EBAY_DISPUTE_QUOTE}". Paid to the buyer: a refund on line 2. Paid to you: the refund undone, off line 2.
 
 ## One invented year (${RETURNS_YEAR})
 
@@ -15320,6 +15340,442 @@ ${NOT_TAX_ADVICE}`;
   };
 }
 
+// /reseller-tax-software: the searches resellers make when they sit down to file ("how to enter ebay sales in
+// turbotax", "turbotax for resellers", "freetaxusa schedule c inventory", "h&r block cost of goods sold"). Every
+// program fills the same Schedule C, so the page works from the form's lines, not from any program's screens
+// (none of which this session could open): what to have ready, the order the form asks for it, and four entries
+// that go wrong, each priced on one invented 2026. TAX_SOFTWARE_EXAMPLE goes through the app's own buildScheduleC
+// in test/reseller-tax-software.test.mjs, so the "type this" column is the worksheet's, line for line.
+export const TAX_SOFTWARE_YEAR = 2026;
+export const TAX_SOFTWARE_EXAMPLE = {
+  /** Line 41 of the 2025 return, which is 2026's line 35: the two items still on hand on 2025-12-31. */
+  filedOpeningCents: 18500,
+  items: [
+    { title: "Denim jacket", bought: "2025-11-02", costCents: 11000, sold: "2026-02-10" },
+    { title: "Record player", bought: "2025-12-15", costCents: 7500, sold: null },
+    { title: "Wool coat", bought: "2026-03-05", costCents: 14000, sold: "2026-03-20" },
+    { title: "Leather bag", bought: "2026-07-11", costCents: 9000, sold: "2026-08-02" },
+    { title: "Camera lens", bought: "2026-08-15", costCents: 25000, sold: "2026-09-30" },
+    { title: "Brass lamp", bought: "2026-10-04", costCents: 6000, sold: null },
+  ],
+  /** One order per sold item, from the platform's own report (invented amounts, no platform's rate). */
+  orders: [
+    {
+      item: "Denim jacket",
+      itemCents: 26000,
+      shipCents: 1200,
+      feeCents: 3660,
+      adCents: 0,
+      labelCents: 1000,
+    },
+    {
+      item: "Wool coat",
+      itemCents: 32000,
+      shipCents: 1500,
+      feeCents: 4500,
+      adCents: 1300,
+      labelCents: 1200,
+    },
+    {
+      item: "Leather bag",
+      itemCents: 21000,
+      shipCents: 0,
+      feeCents: 4200,
+      adCents: 0,
+      labelCents: 0,
+    },
+    {
+      item: "Camera lens",
+      itemCents: 56000,
+      shipCents: 1500,
+      feeCents: 7600,
+      adCents: 0,
+      labelCents: 1400,
+    },
+  ],
+  /** A partial refund on the lens (a scratch the listing missed); the buyer kept it. */
+  refund: { date: "2026-10-05", cents: 5000 },
+  subscription: { date: "2026-06-01", cents: 6000 },
+  supplies: { date: "2026-04-10", cents: 4500 },
+  trips: [
+    { date: "2026-03-04", miles: 60 },
+    { date: "2026-08-14", miles: 80 },
+  ],
+};
+
+const tsItem = (title, ex = TAX_SOFTWARE_EXAMPLE) => ex.items.find((i) => i.title === title);
+
+/** The example in buildScheduleC's input shape. */
+export function taxSoftwareInput(ex = TAX_SOFTWARE_EXAMPLE) {
+  const sales = ex.orders.map((o) => {
+    const it = tsItem(o.item, ex);
+    const fees = [{ kind: "marketplace_fee", amountCents: o.feeCents }];
+    if (o.adCents) fees.push({ kind: "advertising", amountCents: o.adCents });
+    return {
+      kind: "order",
+      date: it.sold,
+      itemCents: o.itemCents,
+      shippingChargedCents: o.shipCents,
+      refundCents: 0,
+      shippingLabelCents: o.labelCents,
+      fees,
+      cogsCents: it.costCents,
+    };
+  });
+  sales.push({
+    kind: "refund",
+    date: ex.refund.date,
+    itemCents: 0,
+    shippingChargedCents: 0,
+    refundCents: ex.refund.cents,
+    shippingLabelCents: 0,
+    fees: [],
+    cogsCents: 0,
+  });
+  return {
+    year: TAX_SOFTWARE_YEAR,
+    sales,
+    charges: [
+      { date: ex.subscription.date, kind: "subscription", amountCents: ex.subscription.cents },
+    ],
+    expenses: [{ date: ex.supplies.date, category: "supplies", amountCents: ex.supplies.cents }],
+    items: ex.items.map((i) => ({
+      title: i.title,
+      acquiredDate: i.bought,
+      costCents: i.costCents,
+      status: i.sold ? "sold" : "in_stock",
+      disposedDate: i.sold,
+    })),
+    unallocatedLots: [],
+    businessMiles: ex.trips.reduce((s, t) => s + t.miles, 0),
+    mileageRateCents: null,
+    mileage: ex.trips,
+    filedOpeningCents: ex.filedOpeningCents,
+  };
+}
+
+/** The worksheet's lines for the example, worked by hand (the test checks the app gives the same). */
+export function taxSoftwareLines(ex = TAX_SOFTWARE_EXAMPLE) {
+  const y = String(TAX_SOFTWARE_YEAR);
+  const sum = (list, f) => list.reduce((s, x) => s + f(x), 0);
+  const line1 = sum(ex.orders, (o) => o.itemCents + o.shipCents);
+  const line2 = ex.refund.cents;
+  const line3 = line1 - line2;
+  const line35 = ex.filedOpeningCents;
+  const line36 = sum(
+    ex.items.filter((i) => i.bought.startsWith(y)),
+    (i) => i.costCents,
+  );
+  const line41 = sum(
+    ex.items.filter((i) => !i.sold),
+    (i) => i.costCents,
+  );
+  const line42 = line35 + line36 - line41;
+  const line5 = line3 - line42;
+  const line8 = sum(ex.orders, (o) => o.adCents);
+  const [h1, h2] = MILEAGE_RATES.filter((r) => r.from.startsWith(y));
+  const milesFirst = sum(
+    ex.trips.filter((t) => t.date <= h1.to),
+    (t) => t.miles,
+  );
+  const milesSecond = sum(
+    ex.trips.filter((t) => t.date >= h2.from),
+    (t) => t.miles,
+  );
+  const line9 = Math.round(milesFirst * h1.cents) + Math.round(milesSecond * h2.cents);
+  const line10 = sum(ex.orders, (o) => o.feeCents);
+  const line22 = ex.supplies.cents;
+  const postage = sum(ex.orders, (o) => o.labelCents);
+  const software = ex.subscription.cents;
+  const line27b = postage + software;
+  const line28 = line8 + line9 + line10 + line22 + line27b;
+  const line29 = line5 - line28;
+  return {
+    line1,
+    line2,
+    line3,
+    line4: line42,
+    line5,
+    line7: line5,
+    line8,
+    line9,
+    line10,
+    line22,
+    line27b,
+    postage,
+    software,
+    line28,
+    line29,
+    line31: line29,
+    line35,
+    line36,
+    line40: line35 + line36,
+    line41,
+    line42,
+    miles: milesFirst + milesSecond,
+    milesFirst,
+    milesSecond,
+    rateFirst: h1.cents,
+    rateSecond: h2.cents,
+  };
+}
+
+/** What each of the four mistakes does to line 31 in the example (positive = profit overstated). */
+export function taxSoftwareMistakes(ex = TAX_SOFTWARE_EXAMPLE) {
+  const L = taxSoftwareLines(ex);
+  const payouts = L.line3 - L.line10 - L.line8 - L.postage;
+  // 1. Payouts typed as line 1 (no line 2), with the fees, ads and labels still deducted.
+  const fromPayouts = payouts - L.line42 - L.line28;
+  // 2. Line 35 left at zero: last year's closing stock never reaches cost of goods sold.
+  const noOpening = L.line3 - (L.line36 - L.line41) - L.line28;
+  // 3. The year's stock purchases deducted as supplies, with no Part III.
+  const purchasesAsSupplies = L.line3 - (L.line28 + L.line36);
+  // 4. Every mile at one rate.
+  const atFirst = Math.round(L.miles * L.rateFirst);
+  const atSecond = Math.round(L.miles * L.rateSecond);
+  return {
+    payouts,
+    fromPayouts: { line31: fromPayouts, off: fromPayouts - L.line31 },
+    noOpening: { line31: noOpening, off: noOpening - L.line31 },
+    purchasesAsSupplies: { line31: purchasesAsSupplies, off: purchasesAsSupplies - L.line31 },
+    oneRate: { atFirst, atSecond, offFirst: L.line9 - atFirst, offSecond: L.line9 - atSecond },
+  };
+}
+
+function resellerTaxSoftware() {
+  const path = "/reseller-tax-software";
+  const title = "Filing reseller taxes in TurboTax or other tax software";
+  const description =
+    "Entering resale sales in TurboTax, H&R Block or FreeTaxUSA: what to have ready, Schedule C line by line, and four entries that go wrong.";
+  const ex = TAX_SOFTWARE_EXAMPLE;
+  const L = taxSoftwareLines(ex);
+  const M = taxSoftwareMistakes(ex);
+  const off = (c) => `${c > 0 ? "+" : c < 0 ? "−" : ""}${dollars(Math.abs(c))}`;
+  const typeRows = [
+    [
+      "Part I",
+      "1",
+      "Gross receipts or sales",
+      L.line1,
+      "Item sales plus the shipping buyers paid, from each platform's own report, before fees.",
+    ],
+    ["Part I", "2", "Returns and allowances", L.line2, "Refunds you gave, full or partial."],
+    [
+      "Part III",
+      "35",
+      "Inventory at beginning of year",
+      L.line35,
+      "Line 41 of last year's return, exactly.",
+    ],
+    ["Part III", "36", "Purchases", L.line36, "Stock bought this year, at cost."],
+    [
+      "Part III",
+      "41",
+      "Inventory at end of year",
+      L.line41,
+      "The cost of what was still on hand on December 31.",
+    ],
+    [
+      "Part III",
+      "42",
+      "Cost of goods sold",
+      L.line42,
+      "35 + 36 − 41; the program carries it to line 4.",
+    ],
+    ["Part II", "8", "Advertising", L.line8, "Promoted and boosted listing fees."],
+    [
+      "Part II",
+      "9",
+      "Car and truck expenses",
+      L.line9,
+      `${L.miles} business miles, each priced at the IRS rate on its date.`,
+    ],
+    ["Part II", "10", "Commissions and fees", L.line10, "Marketplace selling fees."],
+    ["Part II", "22", "Supplies", L.line22, "Mailers, tape, poly bags."],
+    [
+      "Part V / 27b",
+      "27b",
+      "Other expenses",
+      L.line27b,
+      `Listed by name in Part V, totalled on line 48: postage and labels ${dollars(L.postage)}, platform subscription ${dollars(L.software)}. Line 27b on the 2025 and later forms; line 27a is now the energy efficient commercial buildings deduction (Form 7205). A 2024 or earlier return had them the other way round.`,
+    ],
+    [
+      "Part II",
+      "31",
+      "Net profit",
+      L.line31,
+      "What the program should show; if it differs, find the line that does.",
+    ],
+  ];
+  const typeTable = typeRows
+    .map(
+      ([part, line, label, cents, note]) =>
+        `        <tr><td>${esc(part)}</td><th scope="row">${esc(line)}</th><td>${esc(label)}</td><td>${dollars(cents)}</td><td>${esc(note)}</td></tr>`,
+    )
+    .join("\n");
+  const itemRows = ex.items
+    .map(
+      (i) =>
+        `        <tr><th scope="row">${esc(i.title)}</th><td>${esc(rateDate(i.bought))}, ${esc(i.bought.slice(0, 4))}</td><td>${dollars(i.costCents)}</td><td>${i.sold ? `${esc(rateDate(i.sold))}, ${esc(i.sold.slice(0, 4))}` : "on hand Dec 31"}</td></tr>`,
+    )
+    .join("\n");
+  const mistakeRows = [
+    [
+      "Payouts typed as gross receipts, fees still deducted",
+      M.fromPayouts.line31,
+      M.fromPayouts.off,
+    ],
+    ["Line 35 left at zero", M.noOpening.line31, M.noOpening.off],
+    [
+      "Stock purchases deducted as supplies, no Part III",
+      M.purchasesAsSupplies.line31,
+      M.purchasesAsSupplies.off,
+    ],
+  ]
+    .map(
+      ([what, c, d]) =>
+        `        <tr><th scope="row">${esc(what)}</th><td>${dollars(c)}</td><td>${off(d)}</td></tr>`,
+    )
+    .join("\n");
+  const ready = [
+    `Your Schedule C worksheet for the year (or your own totals by line).`,
+    "Last year's return, for line 41: it becomes this year's line 35.",
+    "The cost of what was on hand on December 31, from a count or your item records.",
+    "Each Form 1099-K you received, to check against your sales, not to add to them.",
+    "Your mileage log, split at July 1 for 2026, and the car's details for Part IV: the date it went into business use, and its business, commuting and other miles.",
+    "Equipment bought during the year, with prices, and the square feet of any space at home used for stock.",
+    "The quarterly estimated payments you made, which go on Form 1040, not Schedule C.",
+  ];
+  const faqs = [
+    {
+      q: "How do I enter eBay or Poshmark sales in TurboTax?",
+      a: `As a business on Schedule C, not as a hobby or as personal sales. Gross receipts (line 1) are the year's item sales plus the shipping buyers paid, from each platform's own report, before fees; refunds go on line 2; fees, ads and labels go on their own expense lines; and what the items cost goes through Part III, cost of goods sold. Any program that prepares Schedule C asks for the same lines, because it is filling in the same form.`,
+    },
+    {
+      q: "Do I enter my 1099-K and my sales?",
+      a: `The sales a Form 1099-K reports are already inside your line 1: the form is a record of payments you received, not income on top of your sales. Enter gross receipts once, from your own books, and if your program asks about the form, attach it to this business rather than adding it as separate income. Your line 1 can differ from the form; why, and how to reconcile them, is on the 1099-K page.`,
+    },
+    {
+      q: "Where does cost of goods sold go in tax software?",
+      a: `Part III of Schedule C: inventory at the start of the year (line 35), purchases (36), inventory at the end of the year (41), and cost of goods sold (42), which the form carries to line 4. Line 35 must be last year's line 41. A program that starts a new year with no figure carried in leaves line 35 blank unless you type it, and in the example on this page that overstates profit by ${dollars(M.noOpening.off)}.`,
+    },
+    {
+      q: "Which inventory method do I pick?",
+      a: `The form asks how closing inventory is valued (line 33). The Schedule C instructions say: "${VALUATION_QUOTE}" A reseller who records each item at what it cost, as ${SITE_NAME} does, is valuing at cost. If you change methods from one year to the next, ask a preparer first.`,
+    },
+    {
+      q: "Does the 2026 mileage rate change matter?",
+      a: `Yes, if you drove for the business on both sides of July 1. The IRS rate was ${L.rateFirst} cents a mile to June 30, 2026 and ${L.rateSecond} cents from July 1. If your program asks for one figure of business miles, check how it prices a year with two rates; in the example, one rate for all ${L.miles} miles is off by ${dollars(Math.abs(M.oneRate.offFirst))} or ${dollars(Math.abs(M.oneRate.offSecond))}. The worksheet gives line 9 in dollars, priced by date, with the miles under each rate.`,
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">TurboTax, H&amp;R Block, FreeTaxUSA and the others all fill in the same Schedule C (Form 1040). So the work is not learning a program: it is having each line's figure ready and knowing the four places a reseller's numbers go wrong. This page shows both on one invented year, with the figures the ${esc(SITE_NAME)} worksheet gives for it.</p>
+  <h2>Have these ready before you open the program</h2>
+  ${list(ready)}
+  <h2>One invented 2026</h2>
+  <div class="worked">
+    <p class="muted">An invented reseller with six items: two left over from 2025 and four bought in 2026. Every price, fee and mile here is invented, not any platform's rate.</p>
+    <div class="table-scroll"><table>
+      <caption>The items</caption>
+      <thead><tr><th scope="col">Item</th><th scope="col">Bought</th><th scope="col">Cost</th><th scope="col">Sold</th></tr></thead>
+      <tbody>
+${itemRows}
+      </tbody>
+    </table></div>
+    <p>The four sales came to ${dollars(L.line1)} with the shipping buyers paid, one partial refund of ${dollars(L.line2)}, ${dollars(L.line10)} of selling fees, ${dollars(L.line8)} of promoted listings and ${dollars(L.postage)} of labels. Add a ${dollars(L.software)} store subscription, ${dollars(L.line22)} of mailers and ${L.miles} business miles (${L.milesFirst} in March, ${L.milesSecond} in August). The 2025 return showed ${dollars(L.line35)} of closing inventory.</p>
+  </div>
+  <h2>What to type, line by line</h2>
+  <p>The form's order: income first (Part I), then cost of goods sold (Part III, which feeds line 4), then expenses (Part II), with other expenses itemised in Part V. Your program may ask in a different order or in plain-language questions, but each answer lands on one of these lines.</p>
+  <div class="table-scroll"><table>
+    <caption>Schedule C ${TAX_SOFTWARE_YEAR}, the example's figures</caption>
+    <thead><tr><th scope="col">Part</th><th scope="col">Line</th><th scope="col">What the form calls it</th><th scope="col">Type</th><th scope="col">Where it comes from</th></tr></thead>
+    <tbody>
+${typeTable}
+    </tbody>
+  </table></div>
+  <p>Gross profit (line 5) is ${dollars(L.line5)}, total expenses (line 28) ${dollars(L.line28)}. With no home office (line 30) the net profit is ${dollars(L.line31)}, which also goes to Schedule SE for <a href="${href("/self-employment-tax")}">self-employment tax</a>. These are the worksheet's own figures: the page's test runs this year through the app.</p>
+  <h2>Four entries that go wrong</h2>
+  <h3>1. Payouts typed as sales</h3>
+  <p>The deposits in your bank are sales less fees, ads, labels and refunds: ${dollars(M.payouts)} here, against ${dollars(L.line1)} of gross receipts. Type the deposits on line 1 and the fees on their own lines as well, and the fees come off twice. Line 1 is the gross figure from each platform's report; the fees are deducted once, on lines 8, 10 and 27b. (A <a href="${href("/1099-k")}">Form 1099-K</a> reports the gross too, which is one more reason the deposits are the wrong number.)</p>
+  <h3>2. Line 35 left at zero</h3>
+  <p>Opening inventory is what was on hand when the year began, and it has to equal the closing inventory on last year's return. Left blank, the ${dollars(L.line35)} of stock carried in from 2025 never becomes cost of goods sold: the jacket's cost disappears when it sells, and so would the record player's if it sold next year.</p>
+  <h3>3. Stock purchases deducted as supplies</h3>
+  <p>Typing the year's ${dollars(L.line36)} of stock purchases as an expense skips Part III: it deducts what you bought, not what you sold. Here that drops the ${dollars(L.line35)} carried in and keeps the ${dollars(L.line41)} still on the shelf, so profit is off by the difference. In a year you buy heavily for the next one, it goes the other way. Inventory rules for small sellers, with the IRS wording: <a href="${href("/cost-of-goods-sold")}">cost of goods sold for resellers</a>.</p>
+  <div class="table-scroll"><table>
+    <caption>Line 31 in the example, done right and done wrong</caption>
+    <thead><tr><th scope="col">Entry</th><th scope="col">Net profit</th><th scope="col">Against ${dollars(L.line31)}</th></tr></thead>
+    <tbody>
+        <tr><th scope="row">The worksheet's lines</th><td>${dollars(L.line31)}</td><td>${dollars(0)}</td></tr>
+${mistakeRows}
+    </tbody>
+  </table></div>
+  <h3>4. Every mile at one rate</h3>
+  <p>The IRS changed the standard mileage rate on July 1, 2026, from ${L.rateFirst} to ${L.rateSecond} cents a mile. The example's ${L.milesFirst} March miles and ${L.milesSecond} August miles come to ${dollars(L.line9)} at their own rates; all ${L.miles} at the January rate would be ${dollars(M.oneRate.atFirst)}, and at the July rate ${dollars(M.oneRate.atSecond)}. A small sum here, more on a year of sourcing runs. Claiming line 9 also brings Part IV's questions about the car: <a href="${href("/mileage-deduction")}">the mileage deduction for resellers</a>.</p>
+  <h2>In ${esc(SITE_NAME)}</h2>
+  <p>Import each platform's own report, link the sales to your items, and log the miles; the Tax page then gives the Schedule C worksheet, as a PDF and a CSV, with the same lines as the table above, line 35 checked against the figure you type from last year's return, and line 9 priced by date. Keep it open beside your tax program and type each line across, or download the year-end ZIP for a preparer. Which line each kind of cost goes on: <a href="${href("/reseller-tax-deductions")}">reseller tax deductions by Schedule C line</a> and <a href="${href("/schedule-c-worksheet")}">the Schedule C worksheet</a>.</p>
+  <h2>Questions</h2>
+${faqs.map((q) => `  <h3>${esc(q.q)}</h3>\n  <p>${esc(q.a)}</p>`).join("\n")}
+  <p class="muted">TurboTax, H&amp;R Block and FreeTaxUSA are their owners' trademarks; none of them endorses ${esc(SITE_NAME)}, and this page describes no program's screens, plans or prices. ${esc(SITE_NAME)} does not prepare or file returns.</p>
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "taxsoftware" })}</div>`;
+  const text = `# ${title}
+
+Every tax program fills the same Schedule C (Form 1040). Have each line's figure ready, and watch four entries that go wrong. This page describes no program's screens.
+
+## Have ready
+
+${ready.map((r) => `- ${r}`).join("\n")}
+
+## One invented ${TAX_SOFTWARE_YEAR}, line by line
+
+| Part | Line | Form's name | Type | From |
+| --- | --- | --- | --- | --- |
+${typeRows.map(([p, l, n, c, w]) => `| ${p} | ${l} | ${n} | ${dollars(c)} | ${w} |`).join("\n")}
+
+Gross profit ${dollars(L.line5)}, total expenses ${dollars(L.line28)}, net profit ${dollars(L.line31)}. Six items: ${ex.items.map((i) => `${i.title} bought ${i.bought} for ${dollars(i.costCents)}${i.sold ? `, sold ${i.sold}` : ", on hand Dec 31"}`).join("; ")}.
+
+## Four entries that go wrong
+
+1. Payouts (${dollars(M.payouts)}) typed as line 1 with fees still deducted: net profit ${dollars(M.fromPayouts.line31)} (${off(M.fromPayouts.off)}).
+2. Line 35 left at zero: net profit ${dollars(M.noOpening.line31)} (${off(M.noOpening.off)}).
+3. Stock purchases deducted as supplies, no Part III: net profit ${dollars(M.purchasesAsSupplies.line31)} (${off(M.purchasesAsSupplies.off)}).
+4. Every mile at one rate: ${dollars(M.oneRate.atFirst)} or ${dollars(M.oneRate.atSecond)} against ${dollars(L.line9)} by date (${L.rateFirst} cents to June 30, 2026, ${L.rateSecond} cents from July 1).
+
+## In ${SITE_NAME}
+
+The Tax page gives the Schedule C worksheet (PDF and CSV) with these lines, line 35 checked against last year's return, line 9 priced by date, and a year-end ZIP for a preparer. ${SITE_NAME} does not prepare or file returns.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+TurboTax, H&R Block and FreeTaxUSA are their owners' trademarks; none endorses ${SITE_NAME}.
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Tax software", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 export function allPages() {
   return [
     home(),
@@ -15383,6 +15839,7 @@ export function allPages() {
     compare(),
     sellerLedgerAlternative(),
     quickbooksForResellers(),
+    resellerTaxSoftware(),
     a2xAlternative(),
     linkMyBooksAlternative(),
     myResellerGenieAlternative(),

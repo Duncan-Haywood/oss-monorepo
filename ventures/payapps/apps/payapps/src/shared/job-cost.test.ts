@@ -330,6 +330,23 @@ describe("parseCostPaste", () => {
     expect(r.rows.map((x) => x.amountCents)).toEqual([123_456]);
   });
 
+  it("reports a first row with a written-out date instead of skipping it as a header", () => {
+    // Before the fix the first row was taken for a header and dropped with no error, so the
+    // $1,200 cost vanished while the second row imported.
+    const r = parseCostPaste(["Oct 5 2026\t1200\tlabor", "2026-10-06\t300\tlabor"].join("\n"));
+    expect(r.errors.map((e) => e.row)).toEqual([1]);
+    expect(r.rows.map((x) => x.amountCents)).toEqual([30_000]);
+    const one = parseCostPaste("Oct 5, 2026\t$1,200.00");
+    expect(one.rows).toEqual([]);
+    expect(one.errors.map((e) => e.row)).toEqual([1]);
+  });
+
+  it("still skips a header row whose amount column is a title", () => {
+    const r = parseCostPaste(["Posted on,Amount (USD)", "2026-10-06,300"].join("\n"));
+    expect(r.errors).toEqual([]);
+    expect(r.rows.map((x) => x.amountCents)).toEqual([30_000]);
+  });
+
   it("validates calendar dates", () => {
     expect(parseCostDate("2028-02-29")).toBe("2028-02-29");
     expect(parseCostDate("2027-02-29")).toBeNull();
@@ -408,6 +425,32 @@ describe("committed costs", () => {
     expect(r.commitments[0]).toMatchObject({ openCents: 0, overInvoicedCents: 200_000 });
     expect(r.lines[0]?.estimateAtCompletionCents).toBe(600_000);
     expect(r.issues.map((i) => i.code)).toContain("commitment_over_invoiced");
+  });
+
+  it("keeps the budget basis, with no warning, when cost plus open commitments equals it exactly", () => {
+    const r = computeJobCost({
+      asOf: null,
+      lines: [line({ sovLineId: "A", scheduledValueCents: 1_000_000, budgetCents: 500_000 })],
+      entries: [{ ...cost(200_000, "A"), commitmentId: "S" }],
+      commitments: [{ id: "S", sovLineId: "A", committedOn: "2026-10-01", amountCents: 500_000 }],
+    });
+    expect(r.lines[0]?.openCommittedCents).toBe(300_000);
+    expect(r.lines[0]?.estimateBasis).toBe("budget");
+    expect(r.lines[0]?.estimateAtCompletionCents).toBe(500_000);
+    expect(r.issues.map((i) => i.code)).not.toContain("committed_over_estimate_line");
+  });
+
+  it("does not flag a commitment invoiced to exactly its amount", () => {
+    const r = computeJobCost({
+      asOf: null,
+      lines: [line({ sovLineId: "A", scheduledValueCents: 1_000_000, budgetCents: 500_000 })],
+      entries: [{ ...cost(400_000, "A"), commitmentId: "PO-1" }],
+      commitments: [
+        { id: "PO-1", sovLineId: "A", committedOn: "2026-10-01", amountCents: 400_000 },
+      ],
+    });
+    expect(r.commitments[0]).toMatchObject({ openCents: 0, overInvoicedCents: 0 });
+    expect(r.issues.map((i) => i.code)).not.toContain("commitment_over_invoiced");
   });
 
   it("raises a revised estimate when commitments pass it", () => {

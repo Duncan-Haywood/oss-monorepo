@@ -282,6 +282,7 @@ ${EXAMPLES.map(row).join("\n")}
 </ul>
 <p>When a prime flows 7012 down to you, the same questions apply to the cloud services your own suppliers use for the
 drawings you send them; <a href="/dfars-cybersecurity-clauses">DFARS cybersecurity clauses explained</a> covers the flow-down.</p>
+<p>For the day a CUI drawing has to go to a supplier, <a href="/how-to-send-cui-by-email">how to send CUI by email</a> sorts share links, encrypted email, the customer's portal and the rest.</p>
 <h2>Common questions</h2>
 ${faq.map((f) => `<details><summary>${f.q}</summary><p>${f.a}</p></details>`).join("\n")}
 <section class="sibling">

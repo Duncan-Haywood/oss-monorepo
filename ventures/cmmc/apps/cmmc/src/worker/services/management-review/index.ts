@@ -42,7 +42,7 @@ import { listNcrRows } from "../nonconforming";
 import { getOrg } from "../orgs";
 import { listObjectiveRows } from "../quality-objectives";
 import { listSuppliers } from "../suppliers";
-import { feedReceipts } from "../suppliers/receipts";
+import { feedReceipts, supplierReviewFactsFor } from "../suppliers/receipts";
 
 export type ReviewRow = typeof managementReview.$inferSelect;
 
@@ -117,35 +117,47 @@ function previousFinal(rows: readonly ReviewRow[], r: Pick<ReviewRow, "id" | "he
 /** Everything the figures are worked out from, read once for all the drafts on a page. */
 async function loadRecords(ctx: AppContext, orgId: string) {
   const on = today(ctx);
-  const [cas, audits, findings, gauges, cals, suppliers, incidents, objectives, ncrs, receipts] =
-    await Promise.all([
-      ctx.db.select().from(correctiveAction).where(eq(correctiveAction.orgId, orgId)).all(),
-      ctx.db.select().from(internalAudit).where(eq(internalAudit.orgId, orgId)).all(),
-      ctx.db
-        .select({ kind: auditFinding.kind, auditId: auditFinding.auditId })
-        .from(auditFinding)
-        .where(eq(auditFinding.orgId, orgId))
-        .all(),
-      gaugeList(ctx, orgId),
-      ctx.db
-        .select({
-          calibratedOn: gaugeCalibration.calibratedOn,
-          asFound: gaugeCalibration.asFound,
-          impact: gaugeCalibration.impact,
-        })
-        .from(gaugeCalibration)
-        .where(eq(gaugeCalibration.orgId, orgId))
-        .all(),
-      listSuppliers(ctx, orgId),
-      ctx.db
-        .select({ discoveredAt: incident.discoveredAt, closedOn: incident.closedOn })
-        .from(incident)
-        .where(eq(incident.orgId, orgId))
-        .all(),
-      listObjectiveRows(ctx, orgId),
-      listNcrRows(ctx, orgId),
-      feedReceipts(ctx, orgId),
-    ]);
+  const [
+    cas,
+    audits,
+    findings,
+    gauges,
+    cals,
+    suppliers,
+    incidents,
+    objectives,
+    ncrs,
+    receipts,
+    supplierReview,
+  ] = await Promise.all([
+    ctx.db.select().from(correctiveAction).where(eq(correctiveAction.orgId, orgId)).all(),
+    ctx.db.select().from(internalAudit).where(eq(internalAudit.orgId, orgId)).all(),
+    ctx.db
+      .select({ kind: auditFinding.kind, auditId: auditFinding.auditId })
+      .from(auditFinding)
+      .where(eq(auditFinding.orgId, orgId))
+      .all(),
+    gaugeList(ctx, orgId),
+    ctx.db
+      .select({
+        calibratedOn: gaugeCalibration.calibratedOn,
+        asFound: gaugeCalibration.asFound,
+        impact: gaugeCalibration.impact,
+      })
+      .from(gaugeCalibration)
+      .where(eq(gaugeCalibration.orgId, orgId))
+      .all(),
+    listSuppliers(ctx, orgId),
+    ctx.db
+      .select({ discoveredAt: incident.discoveredAt, closedOn: incident.closedOn })
+      .from(incident)
+      .where(eq(incident.orgId, orgId))
+      .all(),
+    listObjectiveRows(ctx, orgId),
+    listNcrRows(ctx, orgId),
+    feedReceipts(ctx, orgId),
+    supplierReviewFactsFor(ctx, orgId),
+  ]);
   const auditOn = new Map(audits.map((a) => [a.id, a.completedOn ?? a.plannedOn]));
   return {
     today: on,
@@ -173,6 +185,7 @@ async function loadRecords(ctx: AppContext, orgId: string) {
     objectives,
     ncrs,
     receipts,
+    supplierReview,
   } satisfies Omit<FactsInput, "periodFrom" | "periodTo" | "previous">;
 }
 

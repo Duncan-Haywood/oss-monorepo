@@ -55,6 +55,8 @@ export interface ToleranceRead {
     loosest: { label: string; plusMinusMm: number } | null;
     /** Where the sizes came from: the CAD file (the default) or the drawing's own dimensions. */
     from?: "cad" | "drawing";
+    /** The size is a radius or chamfer height, read on ISO 2768-1 table 2. */
+    feature?: "edge";
   };
 }
 
@@ -67,6 +69,8 @@ export interface PartSize {
   label: string;
   mm: number;
   from?: "cad" | "drawing";
+  /** A radius or chamfer height (ISO 2768-1 table 2); a linear size (table 1) when absent. */
+  feature?: "edge";
 }
 
 const fmtMm = (mm: number) => String(Number(mm.toFixed(mm < 10 ? 2 : 1)));
@@ -112,7 +116,8 @@ export function iso2768AtPartSizes(
   let tightest: (PartSize & { plusMinusMm: number }) | null = null;
   let loosest: (PartSize & { plusMinusMm: number }) | null = null;
   for (const s of sizes) {
-    const pm = iso2768PlusMinusMm(cls, s.mm);
+    const pm =
+      s.feature === "edge" ? iso2768EdgePlusMinusMm(cls, s.mm) : iso2768PlusMinusMm(cls, s.mm);
     if (pm == null) continue;
     const at = { ...s, plusMinusMm: pm };
     if (
@@ -196,6 +201,36 @@ export function iso2768PlusMinusMm(cls: string, sizeMm: number | null): number |
   if (!(sizeMm > 0.5)) return null;
   const i = ISO2768_SIZE_LIMITS_MM.findIndex((hi) => sizeMm <= hi);
   return i < 0 ? null : (row[i] ?? null);
+}
+
+/**
+ * ISO 2768-1 table 2, permissible deviations for broken edges (external radii and chamfer heights):
+ * the class's ± value in mm for 0.5-3 mm, over 3-6 mm and over 6 mm. Fine and medium share a row, as
+ * do coarse and very coarse. Looser than table 1 at the same size (R2 under m is ±0.2, a 2 mm length
+ * ±0.1), so a radius is the tightest size on a drawing only when its lengths are all large.
+ */
+export const ISO2768_EDGE_LIMITS_MM = [3, 6] as const;
+export const ISO2768_EDGE_MM: Record<string, readonly number[]> = {
+  f: [0.2, 0.5, 1],
+  m: [0.2, 0.5, 1],
+  c: [0.4, 1, 2],
+  v: [0.4, 1, 2],
+};
+
+/** "over 6 mm": the ISO 2768-1 table 2 range a radius or chamfer height falls in, or null below 0.5 mm. */
+export function iso2768EdgeRangeLabel(sizeMm: number): string | null {
+  if (!(sizeMm >= 0.5)) return null;
+  if (sizeMm <= 3) return "0.5-3 mm";
+  if (sizeMm <= 6) return "3-6 mm";
+  return "over 6 mm";
+}
+
+/** The class's ± in mm at a radius or chamfer height, or null for an unknown class or below 0.5 mm. */
+export function iso2768EdgePlusMinusMm(cls: string, sizeMm: number): number | null {
+  const row = ISO2768_EDGE_MM[cls.toLowerCase()];
+  if (!row || !(sizeMm >= 0.5)) return null;
+  const i = ISO2768_EDGE_LIMITS_MM.findIndex((hi) => sizeMm <= hi);
+  return row[i < 0 ? ISO2768_EDGE_LIMITS_MM.length : i] ?? null;
 }
 
 /**
@@ -392,6 +427,7 @@ export function readTolerances(
           partSize: {
             label: atPart.tightest.label,
             from: atPart.tightest.from ?? "cad",
+            ...(atPart.tightest.feature ? { feature: atPart.tightest.feature } : {}),
             loosest:
               loosest.plusMinusMm > half
                 ? { label: loosest.label, plusMinusMm: loosest.plusMinusMm }
@@ -508,9 +544,11 @@ export function toleranceNote(
             ps.from === "drawing"
               ? `, at the drawing's ${ps.label}`
               : `, at the part's ${ps.label} from its CAD file`
-          } (${iso2768RangeLabel(tightest.sizeMm)}, ISO 2768-1)${
-            ps.loosest ? `; ±${ps.loosest.plusMinusMm} mm at its ${ps.loosest.label}` : ""
-          }`
+          } (${
+            ps.feature === "edge"
+              ? `${iso2768EdgeRangeLabel(tightest.sizeMm)}, ISO 2768-1 table 2`
+              : `${iso2768RangeLabel(tightest.sizeMm)}, ISO 2768-1`
+          })${ps.loosest ? `; ±${ps.loosest.plusMinusMm} mm at its ${ps.loosest.label}` : ""}`
         : tightest.sizeMm != null
           ? `, for ${iso2768RangeLabel(tightest.sizeMm)} (ISO 2768-1)`
           : ", for a 6-30 mm feature (ISO 2768-1)"
