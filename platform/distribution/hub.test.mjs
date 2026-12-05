@@ -8,6 +8,8 @@ import { TEMPLATES, templateOf, toolItem, postItem, variant, digest, glen, pickT
 import { ADAPTERS } from './hub/adapters.mjs';
 import { READERS, reading, scoreboard, arrivals, collect, MIN_POSTS } from './hub/metrics.mjs';
 import { main, parseArgs, gatherItems, planAll, publish, writePack, toCsv, toMarkdown, EMAIL } from './hub.mjs';
+import { kit } from './hub/compose.mjs';
+import { loadPosts } from '../pages/writing.mjs';
 import { REFS } from '../counter/counter.mjs';
 
 const LONG = 'A very long description that keeps going. '.repeat(40);
@@ -58,7 +60,7 @@ test('every variant fits its platform, links back with its own tag, and only aut
         assert.ok(v.text.trimStart().startsWith(TEMPLATES[it.type].find((t) => t.id === v.template).marker));
       }
       if (v.kind === 'short') assert.ok(v.text.includes(v.link), `${p.id} carries the tagged link`);
-      if (it.type === 'tool' && v.kind !== 'link') assert.match(v.text + (v.script || ''), /open source/i);
+      if (it.type === 'tool' && v.kind !== 'link') assert.match(v.text + (v.script || ''), /source available/i);
     }
   }
   assert.ok(!variant(tool, byId('instagram')).text.includes('http'), 'instagram captions carry no dead links');
@@ -173,6 +175,11 @@ test('metrics: readings carry template and page; bluesky reader needs no login',
   assert.match(status.threads, /skipped/);
 });
 
+test('metrics: a post linking the retired github.io host is filed under the served page', () => {
+  const r = reading('bluesky', { id: 'old', text: 'See https://duncan-haywood.github.io/oss-monorepo/mileage-log/?ref=bluesky', metrics: {} });
+  assert.equal(r.page, 'https://marisstella.app/mileage-log/');
+});
+
 test('scoreboard: unmeasured arrivals are null, small samples are not ranked, shrinkage tames lucky posts', () => {
   const mk = (platform, n, eng, template = 'launch') => Array.from({ length: n }, (_, i) => ({ ...reading(platform, { id: `${platform}${i}`, text: `${TEMPLATES.tool.find((t) => t.id === template).marker}x`, metrics: { likes: eng } }) }));
   const readings = [...mk('threads', 2, 50), ...mk('bluesky', 20, 5, 'plain'), ...mk('mastodon', 10, 5, 'launch')];
@@ -284,4 +291,19 @@ test('toMarkdown: "Nothing to post" only when there is a note and no variants', 
   assert.match(toMarkdown({ platform: p, variants: [], note: 'x' }), /Nothing to post\./);
   assert.doesNotMatch(toMarkdown({ platform: p, variants: [v], note: 'x' }), /Nothing to post\./);
   assert.doesNotMatch(toMarkdown({ platform: p, variants: [], note: '' }), /Nothing to post\./);
+});
+
+test('hub kit --out writes each kit as markdown ending in one newline', async () => {
+  const p = loadPosts().find((x) => kit(postItem(x), PLATFORMS));
+  assert.ok(p, 'some real post yields a kit');
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'hub-kit-'));
+  await main(['kit', '--slug', p.slug, '--out', dir], { log: () => {} });
+  const files = await fs.readdir(dir);
+  assert.ok(files.length > 0);
+  for (const f of files) {
+    const text = await fs.readFile(path.join(dir, f), 'utf8');
+    assert.ok(!text.includes('NaN'), 'markdown, not NaN');
+    assert.ok(text.endsWith('\n'), 'ends with a newline');
+    assert.match(text, /## Thread: x/);
+  }
 });

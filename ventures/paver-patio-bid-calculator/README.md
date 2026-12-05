@@ -5,7 +5,7 @@ paver patio from the parts a published per-square-foot number cannot see —
 pattern waste, compacted-base cubic yards, edge restraint, and spoil haul-away
 — and shows the margin before the price goes out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/paver-patio-bid-calculator/
+**Live tool:** https://marisstella.app/paver-patio-bid-calculator/
 
 **Open [`index.html`](index.html) directly in a browser**, or serve this
 directory statically. It is a self-contained, zero-dependency page: no build
@@ -90,6 +90,14 @@ Events counted: `bid_calculated`, `job_preset_applied`, `pattern_changed`,
   or an engineered pavement design.
 - Crew hours assume one blended labor rate, not a split between machine
   operator and installers.
+- **Known gaps** ([quality audit 2026-11-22](../../portfolio/quality/audits/2026-11-22-paver-patio-bid-calculator.json)):
+  base stone is priced on compacted in-place cubic yards with no compaction
+  factor (suppliers sell loose yards or tons, typically 20-30% more), haul-away
+  is priced on in-place (bank) volume with no swell, and the base is not
+  extended past the paver edge as ICPI-style guidance recommends; together
+  about 7.6% low on the default patio. Raise the gravel and haul rates to
+  match until this is modelled. The pattern-change guard that keeps a
+  hand-edited waste figure is not covered by a test.
 
 ## Disclaimer
 
@@ -101,4 +109,4 @@ for meeting any obligation it helps you prepare for. To the maximum extent
 permitted by law, the authors accept no liability for any loss or damage
 arising from its use.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).

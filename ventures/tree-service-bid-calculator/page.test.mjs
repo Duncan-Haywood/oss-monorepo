@@ -141,7 +141,7 @@ test('the featureList and FAQ answer describe the share/save feature that now ex
   // a search engine and an AI answer engine each read a different one of
   // the two, and #3367 shipped the button without updating either.
   assert.ok(index.includes('Is my bid data uploaded anywhere?'));
-  const jsonLdAnswer = /"Is my bid data uploaded anywhere\?","acceptedAnswer":\{"@type":"Answer","text":"([^"]*(?:\\.[^"]*)*)"\}/
+  const jsonLdAnswer = /"Is my bid data uploaded anywhere\?","acceptedAnswer":\{"@type":"Answer","text":"((?:[^"\\]|\\.)*)"\}/
     .exec(index);
   assert.ok(jsonLdAnswer, 'the FAQPage JSON-LD entry for this question is missing');
   assert.match(jsonLdAnswer[1], /Copy bid link/, 'the JSON-LD privacy answer does not mention the share link');
@@ -182,4 +182,16 @@ test('index links one hop to the forestry-mulching-bid-calculator sibling', () =
     'index must link ../forestry-mulching-bid-calculator/ so crawlers reach it in one hop',
   );
   assert.match(index, /forestry mulching bid calculator/i);
+});
+
+test('README lists every usage event the page counts, and every localStorage key it writes', () => {
+  const readme = page('README.md');
+  const events = new Set([...index.matchAll(/count\('([a-z_]+)'/g)].map(m => m[1]));
+  for (const m of index.matchAll(/\? '([a-z_]+)' : '([a-z_]+)'/g)) { events.add(m[1]); events.add(m[2]); }
+  assert.ok(events.size >= 8);
+  for (const e of events) assert.match(readme, new RegExp('`' + e + '`'), `README is missing event ${e}`);
+  assert.doesNotMatch(readme, /only thing stored/);
+  for (const key of ['tree-service-bid', 'tree-service-bid-company', 'tree-service-bid-usage']) {
+    assert.match(readme, new RegExp('`' + key + '`'));
+  }
 });

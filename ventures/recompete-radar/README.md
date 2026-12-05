@@ -2,7 +2,7 @@
 
 Which federal contracts in my niche expire next, who holds them, and how locked-up is the market?
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/recompete-radar/
+**Live tool:** https://marisstella.app/recompete-radar/
 
 A free, private browser tool for small US government contractors. Enter a NAICS code (and optionally a state and set-aside). The page asks the public USAspending.gov API for contract awards, or reads a USAspending CSV you paste, and shows:
 
@@ -33,4 +33,4 @@ Tests: `node --test 'ventures/recompete-radar/*.test.mjs'`
 
 Join SAM.gov opportunity notices to calendar rows (needs a free SAM.gov API key supplied by the user), flag small-business set-aside history per office, and add multi-NAICS watchlists saved locally.
 
-Not affiliated with the U.S. government. Not legal or procurement advice. MIT licensed.
+Not affiliated with the U.S. government. Not legal or procurement advice. FSL-1.1-MIT licensed.

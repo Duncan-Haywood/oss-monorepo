@@ -8,7 +8,7 @@ one more unit of each bottleneck is worth and for how long, charges each
 product for the production it crowds out, and compares the plan with two
 rule-of-thumb plans. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/production-mix-optimizer/
+**Live tool:** https://marisstella.app/production-mix-optimizer/
 
 Open `index.html`. No build step, no dependencies. `node --test` runs the suite.
 
@@ -51,4 +51,4 @@ address you control.
 - Nothing runs on the author's accounts. The Docker image has not been built in the session that added these files,
   so build it once and open the page before relying on it. Tests: `node --test deploy.test.mjs`.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

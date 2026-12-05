@@ -7,11 +7,11 @@
   <meta name="description" content="Free calculator for freelance writers, copywriters, and ghostwriters comparing a per-word rate against a flat project fee for the same job -- computing the real effective hourly rate each pricing method pays once research and revision time are counted, and the price needed to hit an hourly income goal.">
   <meta property="og:title" content="Freelance Writer Rate Calculator — per-word vs. flat fee, free">
   <meta property="og:description" content="Compare a per-word rate against a flat project fee for the same writing job, by effective hourly rate -- not just the headline price. Entirely client-side.">
-  <link rel="canonical" href="https://duncan-haywood.github.io/monorepo-projects/freelance-writer-rate-calculator/">
+  <link rel="canonical" href="https://marisstella.app/freelance-writer-rate-calculator/">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Freelance Writer Rate Calculator","applicationCategory":"BusinessApplication","operatingSystem":"Any modern browser","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Compares a freelance writer's per-word rate against a flat per-project fee for the same job by effective hourly rate, counting research and revision hours alongside writing time, and solves for the per-word rate or flat fee needed to hit a target hourly income. Entirely client-side; nothing is uploaded.","featureList":"Per-word vs. flat-fee effective hourly comparison, research and revision time modeling, entry-level rate floor flag, ghostwriting premium note, target-hourly-rate solver"}
   </script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is a per-word rate or a flat project fee better for a freelance writer?","acceptedAnswer":{"@type":"Answer","text":"It depends on the job. A per-word rate only pays for words written -- it does not separately compensate research, interviews, outlining, or revision rounds. A flat fee prices the whole job, including that non-writing time. When a job has heavy research or several revision rounds, a flat fee usually pays a higher effective hourly rate than an equivalent per-word rate; when a job is fast to write with little revision, a good per-word rate can pay more per hour."}},{"@type":"Question","name":"What counts as a low per-word rate in 2026?","acceptedAnswer":{"@type":"Answer","text":"2026 freelance rate surveys put entry-level content writing at roughly $0.05-$0.10 per word, intermediate-to-senior generalist work at $0.10-$0.50 per word, and specialist work (legal, medical, expert B2B/fintech) at $0.50-$2.00+ per word. A 500-writer survey put the across-the-board average at $0.42/word; a survey of established copywriters put their average at $0.70/word -- the two differ because they sample different populations, not because either is wrong."}},{"@type":"Question","name":"Do ghostwriters charge more than bylined writers?","acceptedAnswer":{"@type":"Answer","text":"Most freelance writers do not charge extra for ghostwriting (no byline). Of the writers who do add a premium, most add 16-20% over their bylined rate for the same word count, per 2026 rate-guide surveys. This tool shows that range as information only -- it is never added to the numbers automatically."}},{"@type":"Question","name":"Why does research and revision time matter to the price?","acceptedAnswer":{"@type":"Answer","text":"A per-word rate is calculated only against the words in the final piece. If a job needs four hours of research and two revision rounds before the words are final, that time still has to be paid for somehow -- and a pure per-word rate does not do it. Rate guides describe switching from per-word to flat per-project pricing as the single most reliable way an established writer raises their real income, without ever raising the per-word figure they quote."}},{"@type":"Question","name":"Is this a rate card or a guarantee of what to charge?","acceptedAnswer":{"@type":"Answer","text":"No. This tool applies the hours and prices you enter to compute an effective hourly rate for the job as you describe it -- it does not know your market, your niche, or your client's budget, and it is not a substitute for your own judgment or a professional rate-card resource."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Is a per-word rate or a flat project fee better for a freelance writer?","acceptedAnswer":{"@type":"Answer","text":"For one job, whichever offer pays the bigger total also pays more per hour, because both are divided by the same hours. The difference is risk: a per-word rate pays more if the piece runs long, while a flat fee pays the same however long it runs or however many extra revision rounds the client asks for. A flat fee lets you price research and revision time in up front; a per-word rate only covers it if you set the rate high enough to include it. Use the target-hourly solver to see what either would need to be."}},{"@type":"Question","name":"What counts as a low per-word rate in 2026?","acceptedAnswer":{"@type":"Answer","text":"2026 freelance rate surveys put entry-level content writing at roughly $0.05-$0.10 per word, intermediate-to-senior generalist work at $0.10-$0.50 per word, and specialist work (legal, medical, expert B2B/fintech) at $0.50-$2.00+ per word. A 500-writer survey put the across-the-board average at $0.42/word; a survey of established copywriters put their average at $0.70/word -- the two differ because they sample different populations, not because either is wrong."}},{"@type":"Question","name":"Do ghostwriters charge more than bylined writers?","acceptedAnswer":{"@type":"Answer","text":"Most freelance writers do not charge extra for ghostwriting (no byline). In one 2026 survey of 213 writers (Peak Freelance), about a third of ghostwriters added a premium, most often around 16-20% over their bylined rate. This tool shows that range as information only -- it is never added to the numbers automatically."}},{"@type":"Question","name":"Why does research and revision time matter to the price?","acceptedAnswer":{"@type":"Answer","text":"A per-word rate is calculated only against the words in the final piece. If a job needs four hours of research and two revision rounds before the words are final, that time still has to be paid for. Counting it shows the real hourly rate a price pays, which is often far below what the per-word figure suggests, and tells you what to quote next time. Rate guides recommend pricing projects from your hourly target times your estimated hours, with a set number of revision rounds included."}},{"@type":"Question","name":"Is this a rate card or a guarantee of what to charge?","acceptedAnswer":{"@type":"Answer","text":"No. This tool applies the hours and prices you enter to compute an effective hourly rate for the job as you describe it -- it does not know your market, your niche, or your client's budget, and it is not a substitute for your own judgment or a professional rate-card resource."}}]}</script>
   <style>
     :root { font: 16px system-ui, sans-serif; color: #1b1f2a; background: #f4f2f7; }
     body { max-width: 1000px; margin: auto; padding: 28px; }
@@ -35,7 +35,7 @@
     th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: #4c5a68; }
     .finding { border-bottom: 1px solid #ece7f2; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
-    .finding h4 { margin: 0 0 4px; font-size: .98rem; }
+    .finding h3 { margin: 0 0 4px; font-size: .98rem; }
     .pill { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
     .pill.high { background: #fde8e8; color: #9a3412; }
     .pill.medium { background: #fdf0d5; color: #7c5e10; }
@@ -48,12 +48,14 @@
   <header>
     <p class="note">FREELANCE WRITER RATE CALCULATOR · RUNS IN YOUR BROWSER · NOTHING UPLOADED</p>
     <h1>Per-word rate or flat fee — which actually pays more per hour?</h1>
-    <p>A per-word rate only pays for the words in the final piece. Research,
-    interviews, outlining, and revision rounds are real hours the job costs
-    you — and a pure per-word rate does not compensate any of them. This
-    tool turns both pricing options into an <strong>effective hourly
-    rate</strong> for the same job, so you can see which one actually pays
-    more, not just which headline number looks bigger.</p>
+    <p>Research, interviews, outlining, and revision rounds are real hours
+    a writing job costs you. This tool counts them alongside writing time
+    and turns both offers into an <strong>effective hourly rate</strong>
+    for the same job, before and after US self-employment tax, then solves
+    for the per-word rate or flat fee that would hit your target hourly
+    rate. For a single job the bigger total always pays more per hour; what
+    the hours tell you is how much per hour, and whether either offer is
+    enough.</p>
     <p class="note">Nothing is uploaded. Your numbers are read in this
     browser and never leave your device — see the privacy note in the
     footer.</p>
@@ -134,7 +136,7 @@
       <li><strong>Does not estimate your writing speed or research time for
       you.</strong> You supply both directly; a first draft of an unfamiliar
       topic routinely runs slower than a writer's own average.</li>
-      <li><strong>No taxes, platform fees, or overhead.</strong> If you are
+      <li><strong>No income tax, platform fees, or overhead.</strong> US self-employment tax (15.3% on 92.35% of net, IRS Schedule SE) is shown; income tax, state tax and non-US taxes are not. If you are
       also comparing what a job posted through Upwork or Fiverr nets after
       that platform's cut, see the
       <a href="../freelance-platform-fee-calculator/">Upwork vs. Fiverr fee calculator</a>.</li>
@@ -147,13 +149,13 @@
   <section class="card">
     <h2>Common questions</h2>
     <h3>Is a per-word rate or a flat project fee better for a freelance writer?</h3>
-    <p>It depends on the job. A per-word rate only pays for words written -- it does not separately compensate research, interviews, outlining, or revision rounds. A flat fee prices the whole job, including that non-writing time. When a job has heavy research or several revision rounds, a flat fee usually pays a higher effective hourly rate than an equivalent per-word rate; when a job is fast to write with little revision, a good per-word rate can pay more per hour.</p>
+    <p>For one job, whichever offer pays the bigger total also pays more per hour, because both are divided by the same hours. The difference is risk: a per-word rate pays more if the piece runs long, while a flat fee pays the same however long it runs or however many extra revision rounds the client asks for. A flat fee lets you price research and revision time in up front; a per-word rate only covers it if you set the rate high enough to include it. Use the target-hourly solver to see what either would need to be.</p>
     <h3>What counts as a low per-word rate in 2026?</h3>
     <p>2026 freelance rate surveys put entry-level content writing at roughly $0.05-$0.10 per word, intermediate-to-senior generalist work at $0.10-$0.50 per word, and specialist work (legal, medical, expert B2B/fintech) at $0.50-$2.00+ per word. A 500-writer survey put the across-the-board average at $0.42/word; a survey of established copywriters put their average at $0.70/word -- the two differ because they sample different populations, not because either is wrong.</p>
     <h3>Do ghostwriters charge more than bylined writers?</h3>
-    <p>Most freelance writers do not charge extra for ghostwriting (no byline). Of the writers who do add a premium, most add 16-20% over their bylined rate for the same word count, per 2026 rate-guide surveys. This tool shows that range as information only -- it is never added to the numbers automatically.</p>
+    <p>Most freelance writers do not charge extra for ghostwriting (no byline). In one 2026 survey of 213 writers (Peak Freelance), about a third of ghostwriters added a premium, most often around 16-20% over their bylined rate. This tool shows that range as information only -- it is never added to the numbers automatically.</p>
     <h3>Why does research and revision time matter to the price?</h3>
-    <p>A per-word rate is calculated only against the words in the final piece. If a job needs four hours of research and two revision rounds before the words are final, that time still has to be paid for somehow -- and a pure per-word rate does not do it. Rate guides describe switching from per-word to flat per-project pricing as the single most reliable way an established writer raises their real income, without ever raising the per-word figure they quote.</p>
+    <p>A per-word rate is calculated only against the words in the final piece. If a job needs four hours of research and two revision rounds before the words are final, that time still has to be paid for. Counting it shows the real hourly rate a price pays, which is often far below what the per-word figure suggests, and tells you what to quote next time. Rate guides recommend pricing projects from your hourly target times your estimated hours, with a set number of revision rounds included.</p>
     <h3>Is this a rate card or a guarantee of what to charge?</h3>
     <p>No. This tool applies the hours and prices you enter to compute an effective hourly rate for the job as you describe it -- it does not know your market, your niche, or your client's budget, and it is not a substitute for your own judgment or a professional rate-card resource.</p>
   </section>
@@ -169,7 +171,7 @@
     <p>Quoting a whole book instead of an article? The <a href="../ghostwriter-book-quote-calculator/">ghostwriter book quote calculator</a> builds a flat fee from drafting, interview and revision hours and shows what a lower client budget really pays — nothing uploaded.</p>
     <p>Already have a rate and wondering about raising it? The <a href="../freelance-rate-increase-calculator/">freelance rate increase calculator</a> shows how many clients you can lose after a raise and still earn the same.</p>
     <p class="note">Just deciding by whether the number sounds fair? <a href="./vs-judging-a-quote-by-its-headline-number.html">See what judging a quote by its headline number alone misses</a>.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -190,7 +192,7 @@
     function renderFindings(container, findings) {
       container.innerHTML = findings.map((f) => `
         <div class="finding">
-          <h4><span class="pill ${f.severity}">${f.severity}</span>${f.title}</h4>
+          <h3><span class="pill ${f.severity}">${f.severity}</span>${f.title}</h3>
           <p>${f.detail}</p>
         </div>`).join("");
     }
@@ -218,13 +220,14 @@
         <tr><th scope="row">Research + revision hours</th><td>${result.nonWritingHours.toFixed(1)}</td></tr>
         <tr><th scope="row">Total hours</th><td>${result.totalHours.toFixed(1)}</td></tr>
         <tr><th scope="row">Per-word rate pays</th><td>${money(result.perWordTotal)} total (${money(result.perWordHourly)}/hr)</td></tr>
-        <tr><th scope="row">Flat fee pays</th><td>${money(result.flatFee)} total (${money(result.flatFeeHourly)}/hr)</td></tr>`;
+        <tr><th scope="row">Flat fee pays</th><td>${money(result.flatFee)} total (${money(result.flatFeeHourly)}/hr)</td></tr>
+        <tr><th scope="row">After US self-employment tax (14.1%; assumes your year&#39;s net earnings clear the $400 Schedule SE floor)</th><td>per-word ${money(result.perWordHourlyAfterSeTax)}/hr · flat fee ${money(result.flatFeeHourlyAfterSeTax)}/hr</td></tr>`;
 
       renderFindings(els.findings, result.findings);
       els.report.hidden = false;
       els.status.textContent = "";
       record("estimate_calculated");
-      els.report.scrollIntoView({ behavior: "smooth", block: "start" });
+      els.report.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     }
 
     $("#calculate").addEventListener("click", runCalculate);

@@ -5,7 +5,7 @@
 // Rules are the model residential code's usual limits, held as typed limits
 // (`limits`) because the edition in force is the user's to confirm: riser at
 // most 7-3/4 in, tread at least 10 in, no more than 3/8 in between the tallest
-// and shortest riser, 6 ft 8 in of headroom, 36 in clear width, 147 in of rise
+// and shortest riser, 6 ft 8 in of headroom, 36 in clear width, 151 in (12 ft 7 in, IRC R311.7.3) of rise
 // between landings, and 3-1/2 in of board left under each notch. The risers are
 // cut equal: total rise divided by the fewest risers that fit under the limit.
 //
@@ -16,7 +16,7 @@
 // the finished first step matches the rest once the tread is on.
 import { THICK, DEPTH, formatLength, formatInches } from "./engine.mjs";
 
-export const STAIR_LIMITS = { maxRiser: 7.75, minTread: 10, riserVariance: 0.375, headroom: 80, minWidth: 36, maxRise: 147, minThroat: 3.5, openRiserGap: 4 };
+export const STAIR_LIMITS = { maxRiser: 7.75, minTread: 10, riserVariance: 0.375, headroom: 80, minWidth: 36, maxRise: 151, minThroat: 3.5, openRiserGap: 4 };
 
 /** Longest span a stair tread board may run between stringers, by board thickness (typed, model-code-style figures: under 1-1/4 in 12 in, under 1-1/2 in 16 in, 1-1/2 in and thicker 24 in; the local book rules). */
 export function maxTreadSpan(thickness) { return thickness < 1.25 ? 12 : thickness < 1.5 ? 16 : 24; }
@@ -25,7 +25,7 @@ export function maxTreadSpan(thickness) { return thickness < 1.25 ? 12 : thickne
 export const RAIL_LIMITS = { guardHeight: 36, handrailMin: 34, handrailMax: 38, maxGap: 4, maxPostSpacing: 72, bottomGap: 4, maxBottomOpening: 6 };
 
 /** @typedef {{ sides?: number, handrail?: boolean, handrailHeight?: number, bracketSpacing?: number, balusterWidth?: number, railBoard?: string, postWidth?: number, limits?: Partial<typeof RAIL_LIMITS> }} Rail */
-/** @typedef {{ id?: string, rail?: Rail, totalRise: number, tread?: number, stringer?: string, width?: number, stringerSpacing?: number, treadThickness?: number, treadBoard?: string, treadGap?: number, nosing?: number, floorThickness?: number, openingLength?: number, openRisers?: boolean, riserBoard?: string, treadSpanMax?: number, limits?: Partial<typeof STAIR_LIMITS> }} Stair */
+/** @typedef {{ id?: string, rail?: Rail, totalRise: number, tread?: number, stringer?: string, width?: number, stringerSpacing?: number, treadThickness?: number, treadBoard?: string, treadGap?: number, nosing?: number, floorThickness?: number, openingLength?: number, openRisers?: boolean, riserBoard?: string, treadSpanMax?: number, limits?: Partial<typeof STAIR_LIMITS>, stringerCheck?: { liveLoad: number, deadLoad: number, Fb: number, Fv: number, E: number, deflLimit?: number, thickness?: number, connectorCapacity?: number, bearingFcPerp?: number, bearingLength?: number, notchedSupport?: boolean | number }, treadCheck?: { point: number, Fb: number, E: number, deflLimit?: number }, postCheck?: { point: number, Fb: number } }} Stair */
 
 export function sampleStair() {
   return { id: "Main stair", totalRise: 108, tread: 10, stringer: "2x12", width: 36, treadThickness: 1.5, treadBoard: "2x12", floorThickness: 11.25 + 0.75 + 0.5, nosing: 0.75 };
@@ -33,14 +33,34 @@ export function sampleStair() {
 
 /** @param {Stair} s */
 export function validateStair(s) {
+  if (s == null || typeof s !== "object" || Array.isArray(s)) return ["Stair settings are an object."];
   const L = { ...STAIR_LIMITS, ...(s.limits || {}) };
   const errors = [];
+  // Typed numbers only: a string passes `>=` by coercion and later throws (tread "10" -> comfort.toFixed), a zero maxRiser makes an endless riser count.
+  const isNum = (v) => typeof v === "number" && Number.isFinite(v);
+  for (const k of ["maxRiser", "minTread", "riserVariance", "headroom", "minWidth", "maxRise", "minThroat", "openRiserGap"]) {
+    if (!isNum(L[k]) || L[k] <= 0) errors.push(`Limit ${k} must be a number over 0.`);
+  }
+  for (const k of ["totalRise", "tread", "width", "stringerSpacing", "nosing", "treadThickness", "treadGap", "floorThickness", "openingLength"]) {
+    if (s[k] != null && !isNum(s[k])) errors.push(`${k} must be a number of inches.`);
+  }
+  for (const k of ["treadThickness", "floorThickness", "treadGap", "openingLength"]) {
+    if (isNum(s[k]) && s[k] < 0) errors.push(`${k} ${s[k]} in cannot be negative.`);
+  }
+  // A 1e9 in tread thickness gave ok: true. Guard limits for sanity, not code values.
+  for (const [k, max] of [["treadThickness", 6], ["floorThickness", 48], ["treadGap", 12], ["openingLength", 600], ["nosing", 6]]) {
+    if (isNum(s[k]) && s[k] > max) errors.push(`${k} ${s[k]} in is over ${max} in, outside what this layout checks.`);
+  }
+  if (isNum(s.stringerSpacing) && s.stringerSpacing > 0 && s.stringerSpacing < 2) errors.push(`Stringer spacing ${s.stringerSpacing} in is under 2 in; it would need thousands of stringers.`);
+  if (errors.length) return errors;
   if (!(s.totalRise >= 12)) errors.push("Total rise (finished floor to finished floor) must be at least 1 ft.");
+  // A typed riser limit at or above the rise left one riser and zero treads, laid out with ok: true (red-team 2026-11-25).
+  else if (Math.ceil(s.totalRise / L.maxRiser - 1e-9) < 2) errors.push(`A riser limit of ${L.maxRiser} in leaves one riser for ${formatLength(s.totalRise)}; a flight needs at least two risers (one tread).`);
   else if (s.totalRise > L.maxRise) errors.push(`A flight can rise at most ${formatLength(L.maxRise)} between landings; ${formatLength(s.totalRise)} needs a landing, so lay out each flight on its own.`);
   if (s.tread != null && !(s.tread >= L.minTread)) errors.push(`Tread ${s.tread} in is under the ${L.minTread} in minimum.`);
-  if (s.stringer && !(s.stringer in DEPTH)) errors.push(`Unknown stringer size ${s.stringer}.`);
-  if (s.treadBoard && !(s.treadBoard in DEPTH)) errors.push(`Unknown tread board size ${s.treadBoard}.`);
-  if (s.riserBoard && !(s.riserBoard in DEPTH)) errors.push(`Unknown riser board size ${s.riserBoard}.`);
+  if (s.stringer && !Object.hasOwn(DEPTH, s.stringer)) errors.push(`Unknown stringer size ${s.stringer}.`);
+  if (s.treadBoard && !Object.hasOwn(DEPTH, s.treadBoard)) errors.push(`Unknown tread board size ${s.treadBoard}.`);
+  if (s.riserBoard && !Object.hasOwn(DEPTH, s.riserBoard)) errors.push(`Unknown riser board size ${s.riserBoard}.`);
   if (s.width != null && !(s.width >= L.minWidth)) errors.push(`Stair width ${s.width} in is under the ${L.minWidth} in minimum.`);
   if (s.width != null && s.width > 120) errors.push("Stair width over 10 ft is outside what this layout checks.");
   if (s.stringerSpacing != null && !(s.stringerSpacing > 0 && s.stringerSpacing <= 48)) errors.push(`Stringer spacing ${s.stringerSpacing} in must be over 0 and at most 48 in.`);
@@ -53,9 +73,12 @@ export function validateStair(s) {
  * @param {{stock: {size: string, length: number}[]}} [plan]
  */
 export function layoutStair(input, plan) {
+  if (input == null || typeof input !== "object" || Array.isArray(input)) return { ok: false, id: "Stair", errors: ["Stair settings are an object."] };
   const s = { id: "Stair", tread: 10, stringer: "2x12", width: 36, riserBoard: null, treadThickness: 1.5, treadBoard: "2x12", treadGap: 0.25, nosing: 1, stringerSpacing: 16, floorThickness: 12.25, ...input };
   const L = { ...STAIR_LIMITS, ...(input.limits || {}) };
   const errors = validateStair({ ...s, limits: input.limits });
+  if (input.rail != null && (typeof input.rail !== "object" || Array.isArray(input.rail))) errors.push("rail must be an object.");
+  else if (input.rail && input.rail.sides != null && ![1, 2].includes(input.rail.sides)) errors.push(`rail.sides must be 1 or 2, not ${JSON.stringify(input.rail.sides)}.`);
   if (errors.length) return { ok: false, id: s.id, errors };
 
   // Fewest equal risers under the limit; a tread chosen by the person stays, else the 2R+T comfort rule (25 in) bounded below by the code minimum.
@@ -119,7 +142,9 @@ export function layoutStair(input, plan) {
     hardware: { topConnectors: stringers, footAnchors: stringers },
     // Stock (2026-10-30): the shortest listed board that holds one stringer, for the framer's buy list (null with no plan).
     stringerStock: plan ? { size: s.stringer, length: Math.min(...plan.stock.filter((x) => x.size === s.stringer && x.length >= stringerLength - 1e-9).map((x) => x.length)), count: stringers } : null,
-    stringerCheck: input.stringerCheck ? checkStringer({ stringer: { spacing: treadSpan, throat, count: stringers }, run }, input.stringerCheck) : null,
+    stringerCheck: input.stringerCheck ? checkStringer({ stringer: { spacing: treadSpan, throat, count: stringers, depth }, run }, input.stringerCheck) : null,
+    treadCheck: input.treadCheck ? checkTread({ span: treadSpan, thickness: s.treadThickness, width: bw }, input.treadCheck) : null,
+    postCheck: input.postCheck && rail ? checkGuardPost({ width: rail.posts.width, depth: rail.posts.width, height: rail.guardHeight }, input.postCheck) : null,
     treadBoards, openRisers: !!s.openRisers, riserBoards: s.openRisers ? 0 : risers, riserStock: riserBoards, width: s.width,
     minOpening: Math.ceil(minOpening * 16) / 16, opening, rail, marks, sumRise, notes, limits: L, nosing: s.nosing,
   };
@@ -136,6 +161,7 @@ export function layoutStair(input, plan) {
  * @param {string[]} notes
  */
 export function layoutRail(g, r, notes) {
+  if (!g || typeof g !== "object" || !(g.riser > 0) || !(g.tread > 0) || !(g.pitch > 0) || !(g.run > 0) || !r || typeof r !== "object") throw new TypeError("layoutRail needs the stair geometry (riser, tread, pitch, run) and a rail object; layoutStair checks these first.");
   const L = { ...RAIL_LIMITS, ...(r.limits || {}) };
   const sides = r.sides ?? 1, bw = r.balusterWidth ?? 1.5, post = r.postWidth ?? 3.5, board = r.railBoard ?? "2x4";
   const hh = r.handrailHeight ?? 36;
@@ -169,6 +195,8 @@ export function layoutRail(g, r, notes) {
  * @param {number} [sharedCorners]
  */
 export function layoutLandingGuard(edges, r = {}, sharedCorners = 0) {
+  if (!Array.isArray(edges) || !edges.length || edges.some((e) => typeof e !== "number" || !Number.isFinite(e) || e <= 0)) return /** @type {any} */ ({ ok: false, errors: ["layoutLandingGuard needs a list of open edge lengths in inches, each a positive number."] });
+  if (r == null || typeof r !== "object") r = {};
   const L = { ...RAIL_LIMITS, ...(r.limits || {}) };
   const bw = r.balusterWidth ?? 1.5, post = r.postWidth ?? 3.5, board = r.railBoard ?? "2x4", thick = 1.5;
   let posts = 0, balusters = 0, gapMax = 0;
@@ -208,31 +236,97 @@ export function stairCuts(l) {
  * simply supported beam spanning the total run with no mid support. The section is the throat under the notches
  * (the conservative cut-section, 1-1/2 in thick), for bending, shear at the support and deflection (span/240
  * unless `deflLimit`). A hand check for a framer or plan reviewer; the engineer of record's call governs.
- * @param {{stringer:{spacing:number, throat:number}, run:number}} l
- * @param {{liveLoad:number, deadLoad:number, Fb:number, Fv:number, E:number, deflLimit?:number, thickness?:number}} c
+ * @param {{stringer:{spacing:number, throat:number, count?:number, depth?:number}, run:number}} l
+ * @param {{liveLoad:number, deadLoad:number, Fb:number, Fv:number, E:number, deflLimit?:number, thickness?:number, connectorCapacity?:number, bearingFcPerp?:number, bearingLength?:number, notchedSupport?:boolean|number}} c
  */
 export function checkStringer(l, c) {
   const errors = [];
+  if (!l || typeof l !== "object" || !l.stringer || typeof l.stringer !== "object" || !(l.run > 0)) return { ok: false, errors: ["checkStringer needs a stair layout from layoutStair (with a stringer and a run)."], warnings: [] };
   for (const [k, lo, hi] of [["liveLoad", 1, 200], ["deadLoad", 0, 200], ["Fb", 10, 5000], ["Fv", 1, 500], ["E", 200000, 3000000]]) {
     if (c?.[k] == null || !(c[k] >= lo && c[k] <= hi)) errors.push(`stringerCheck.${k} must be typed, from ${lo} to ${hi} (${k === "liveLoad" || k === "deadLoad" ? "psf" : "psi"}); no default is shipped.`);
   }
   if (c?.deflLimit != null && !(c.deflLimit >= 120 && c.deflLimit <= 960)) errors.push("stringerCheck.deflLimit is the L/ ratio, from 120 to 960.");
-  if (errors.length) return { ok: false, errors };
+  if (c?.connectorCapacity != null && !(c.connectorCapacity >= 50 && c.connectorCapacity <= 20000)) errors.push("stringerCheck.connectorCapacity is lb per connector or fastener group, from 50 to 20000.");
+  if (c?.bearingFcPerp != null && !(c.bearingFcPerp >= 100 && c.bearingFcPerp <= 2000)) errors.push("stringerCheck.bearingFcPerp is the allowable compression perpendicular to grain in psi, from 100 to 2000.");
+  if (c?.bearingLength != null && !(c.bearingLength >= 1 && c.bearingLength <= 24)) errors.push("stringerCheck.bearingLength is the bearing length in inches, from 1 to 24 (3.5 unless typed).");
+  const boardDepth = /** @type {any} */ (l.stringer).depth;
+  if (c?.notchedSupport != null && c.notchedSupport !== false && !(c.notchedSupport === true ? boardDepth > 0 : c.notchedSupport > 0 && c.notchedSupport < boardDepth)) errors.push("stringerCheck.notchedSupport is true (the throat is what is left at the support) or the depth in inches left at the support, under the board's depth.");
+  if (errors.length) return { ok: false, errors, warnings: [] };
   const b = c.thickness ?? 1.5, d = l.stringer.throat, L = l.run;
-  if (!(d > 0)) return { ok: false, errors: ["The throat under the notches is zero or negative; there is no section to check."] };
+  if (!(d > 0)) return { ok: false, errors: ["The throat under the notches is zero or negative; there is no section to check."], warnings: [] };
   const w = ((c.liveLoad + c.deadLoad) * l.stringer.spacing) / 12 / 12; // lb per horizontal inch
   const M = (w * L * L) / 8, V = (w * L) / 2;
   const S = (b * d * d) / 6, I = (b * d ** 3) / 12;
   const fb = M / S, fv = (1.5 * V) / (b * d);
   const delta = (5 * w * L ** 4) / (384 * c.E * I), limit = L / (c.deflLimit ?? 240);
   const warnings = [];
+  // Bearing (2026-11-01): the end reaction over the stringer's thickness x bearing length, against a typed compression-perpendicular allowable (none shipped).
+  const bearingLength = c.bearingLength ?? 3.5, fcPerp = V / (b * bearingLength);
+  if (c.bearingFcPerp != null && fcPerp > c.bearingFcPerp) warnings.push(`Bearing stress ${fcPerp.toFixed(0)} psi over ${bearingLength} in exceeds the typed ${c.bearingFcPerp} psi: lengthen the bearing, add a ledger or bear on a wider member.`);
   if (fb > c.Fb) warnings.push(`Bending stress ${fb.toFixed(0)} psi in the throat exceeds the typed ${c.Fb} psi: use a deeper board, add a mid-flight support or a closer stringer spacing.`);
+  // Notch at the support (2026-11-01): a tension-face notch where the stringer bears cuts shear capacity to (2/3) Fv b dn (dn/d) (NDS 3.4.3.2 form), dn the depth left, d the board depth; typed Fv, none shipped.
+  const dn = c.notchedSupport === true ? d : typeof c.notchedSupport === "number" ? c.notchedSupport : null;
+  const notchCapacity = dn != null ? (2 / 3) * c.Fv * b * dn * (dn / boardDepth) : null;
+  if (notchCapacity != null && V > notchCapacity) warnings.push(`End shear ${V.toFixed(0)} lb exceeds ${notchCapacity.toFixed(0)} lb allowed with a notch leaving ${dn} in of a ${boardDepth} in board at the support: keep the full depth at the bearing, or hang it from a ledger or hanger.`);
   if (fv > c.Fv) warnings.push(`Shear stress ${fv.toFixed(0)} psi exceeds the typed ${c.Fv} psi at the support.`);
   if (delta > limit) warnings.push(`Deflection ${delta.toFixed(2)} in exceeds span/${c.deflLimit ?? 240} (${limit.toFixed(2)} in).`);
+  // Minimum throat (2026-11-01): the smallest section depth that passes each check at these loads, from the same formulas solved for d: bending sqrt(6M/(b Fb)), shear 1.5V/(b Fv), deflection cbrt(60 w L^4/(384 E b limit)).
+  const dBend = Math.sqrt((6 * M) / (b * c.Fb)), dShear = (1.5 * V) / (b * c.Fv), dDefl = Math.cbrt((12 * 5 * w * L ** 4) / (384 * c.E * b * limit));
+  const minThroat = Math.max(dBend, dShear, dDefl), minThroatGoverns = minThroat === dDefl ? "deflection" : minThroat === dBend ? "bending" : "shear";
   // Top reaction of the whole flight (every stringer), the figure to type into the floor's `headerCheck.stairReaction`; the live share is for that header's deflection.
   const n = l.stringer.count ?? null;
   const totalReaction = n ? n * V : null, totalReactionLive = n ? (n * V * c.liveLoad) / (c.liveLoad + c.deadLoad) : null;
-  return { ok: warnings.length === 0, fb, fv, delta, limit, Fb: c.Fb, Fv: c.Fv, M, V, reaction: V, totalReaction, totalReactionLive, throat: d, warnings, errors: [] };
+  // Top connection (2026-11-01): with a typed per-connector allowable (from the hanger or bolt maker's table; none shipped), how many carry one stringer's end reaction.
+  const connectorsNeeded = c.connectorCapacity ? Math.ceil(V / c.connectorCapacity - 1e-9) : null;
+  return { ok: warnings.length === 0, fb, fv, delta, limit, Fb: c.Fb, Fv: c.Fv, M, V, reaction: V, connectorsNeeded, connectorCapacity: c.connectorCapacity ?? null, notchCapacity, fcPerp: c.bearingFcPerp != null ? fcPerp : null, bearingLength: c.bearingFcPerp != null ? bearingLength : null, minBearingLength: c.bearingFcPerp != null ? V / (b * c.bearingFcPerp) : null, totalReaction, totalReactionLive, minThroat, minThroatGoverns, throat: d, warnings, errors: [] };
+}
+
+/**
+ * Tread board point-load check (2026-11-01), on typed figures only. The model residential code asks a stair tread
+ * to carry a concentrated load (300 lb on a small area at midspan) within a deflection limit; the load, the
+ * allowable bending stress and E are typed (no values shipped). One board is assumed to take the whole load
+ * (conservative: no sharing with the neighbouring board), simply supported between two stringers:
+ * M = P L / 4, fb = M / S, delta = P L^3 / (48 E I), limit L/`deflLimit` (240 unless typed). A hand check for a
+ * framer; the engineer of record's call governs.
+ * @param {{span:number, thickness:number, width:number}} t  span between stringers, board thickness and width (actual inches)
+ * @param {{point:number, Fb:number, E:number, deflLimit?:number}} c
+ */
+export function checkTread(t, c) {
+  const errors = [];
+  for (const [k, lo, hi] of [["point", 50, 2000], ["Fb", 10, 5000], ["E", 200000, 3000000]]) {
+    if (c?.[k] == null || !(c[k] >= lo && c[k] <= hi)) errors.push(`treadCheck.${k} must be typed, from ${lo} to ${hi} (${k === "point" ? "lb" : "psi"}); no default is shipped.`);
+  }
+  if (c?.deflLimit != null && !(c.deflLimit >= 120 && c.deflLimit <= 960)) errors.push("treadCheck.deflLimit is the L/ ratio, from 120 to 960.");
+  if (errors.length) return { ok: false, errors, warnings: [] };
+  const { span: L, thickness: b0, width: w0 } = t;
+  const M = (c.point * L) / 4, S = (w0 * b0 * b0) / 6, I = (w0 * b0 ** 3) / 12;
+  const fb = M / S, delta = (c.point * L ** 3) / (48 * c.E * I), limit = L / (c.deflLimit ?? 240);
+  const warnings = [];
+  if (fb > c.Fb) warnings.push(`Tread bending stress ${fb.toFixed(0)} psi under ${c.point} lb exceeds the typed ${c.Fb} psi: use thicker treads or a closer stringer spacing.`);
+  if (delta > limit) warnings.push(`Tread deflection ${delta.toFixed(3)} in under ${c.point} lb exceeds span/${c.deflLimit ?? 240} (${limit.toFixed(3)} in).`);
+  return { ok: warnings.length === 0, fb, delta, limit, M, Fb: c.Fb, point: c.point, warnings, errors: [] };
+}
+
+/**
+ * Guard post bending check (2026-11-01), on typed figures only. The model residential code asks a guard to resist a
+ * concentrated load (200 lb) applied at the top in any direction; the post is taken as a cantilever fixed at its
+ * attachment, so M = P h, about the weaker axis (S = d b^2 / 6, b the smaller face), fb = M / S against the typed
+ * allowable bending stress. This is the post's own bending only: the bolted or notched attachment to the stringer
+ * or rim usually governs and is not checked here. A hand check for a framer; the engineer of record's call governs.
+ * @param {{width:number, depth:number, height:number}} p  post faces and height from the attachment to the load (actual inches)
+ * @param {{point:number, Fb:number}} c
+ */
+export function checkGuardPost(p, c) {
+  const errors = [];
+  for (const [k, lo, hi] of [["point", 50, 2000], ["Fb", 10, 5000]]) {
+    if (c?.[k] == null || !(c[k] >= lo && c[k] <= hi)) errors.push(`postCheck.${k} must be typed, from ${lo} to ${hi} (${k === "point" ? "lb" : "psi"}); no default is shipped.`);
+  }
+  if (errors.length) return { ok: false, errors, warnings: [] };
+  const b = Math.min(p.width, p.depth), d = Math.max(p.width, p.depth);
+  const M = c.point * p.height, S = (d * b * b) / 6, fb = M / S;
+  const warnings = [];
+  if (fb > c.Fb) warnings.push(`Guard post bending stress ${fb.toFixed(0)} psi under ${c.point} lb at ${p.height} in exceeds the typed ${c.Fb} psi: use a larger post or a shorter guard.`);
+  return { ok: warnings.length === 0, fb, M, Fb: c.Fb, point: c.point, height: p.height, warnings, errors: [] };
 }
 
 export function stairText(l) {
@@ -251,6 +345,19 @@ export function stairText(l) {
   if (l.stringerCheck) {
     const k = l.stringerCheck;
     if (!k.errors.length) out.push(`  Stringer check (${formatInches(k.throat)} throat): bending ${k.fb.toFixed(0)} of ${k.Fb} psi, shear ${k.fv.toFixed(0)} of ${k.Fv} psi, deflection ${k.delta.toFixed(2)} of ${k.limit.toFixed(2)} in, end reaction ${k.reaction.toFixed(0)} lb each${k.totalReaction ? `, ${k.totalReaction.toFixed(0)} lb (${k.totalReactionLive.toFixed(0)} live) on the header the flight hangs from` : ""}${k.ok ? "" : " (FAILS)"}`);
+    if (k.minThroat != null) out.push(`  Throat: at least ${k.minThroat.toFixed(2)} in under the notches at these loads (${k.minThroatGoverns} governs; ${k.throat.toFixed(2)} in used)`);
+    if (k.minBearingLength != null) out.push(`  Bearing: at least ${k.minBearingLength.toFixed(2)} in of bearing length for the typed compression-perpendicular allowable (${k.bearingLength} in used)`);
+    if (k.connectorsNeeded) out.push(`  Top connection: ${k.reaction.toFixed(0)} lb per stringer at ${k.connectorCapacity} lb each needs ${k.connectorsNeeded} connector${k.connectorsNeeded === 1 ? "" : "s"} per stringer (you buy ${k.connectorsNeeded * l.stringer.count}); the connector's own table governs`);
+    for (const w of [...k.errors, ...k.warnings]) out.push(`  Note: ${w}`);
+  }
+  if (l.treadCheck) {
+    const k = l.treadCheck;
+    if (!k.errors.length) out.push(`  Tread check (${formatInches(l.stringer.spacing)} span, ${k.point} lb at midspan): bending ${k.fb.toFixed(0)} of ${k.Fb} psi, deflection ${k.delta.toFixed(3)} of ${k.limit.toFixed(3)} in${k.ok ? "" : " (FAILS)"}`);
+    for (const w of [...k.errors, ...k.warnings]) out.push(`  Note: ${w}`);
+  }
+  if (l.postCheck) {
+    const k = l.postCheck;
+    if (!k.errors.length) out.push(`  Guard post check (${k.point} lb at ${formatInches(k.height)}): bending ${k.fb.toFixed(0)} of ${k.Fb} psi in the post itself; its bolted attachment is not checked${k.ok ? "" : " (FAILS)"}`);
     for (const w of [...k.errors, ...k.warnings]) out.push(`  Note: ${w}`);
   }
   for (const n of l.notes) out.push(`  Note: ${n}`);
@@ -258,15 +365,16 @@ export function stairText(l) {
 }
 
 /**
- * A stair that rises more than one flight may (147 in by default) is split at a landing into two flights.
+ * A stair that rises more than one flight may (151 in by default) is split at a landing into two flights.
  * `landing` is `true` or `{ depth, landingRise, joist, spacing, deckBoard, openEdges }` (`openEdges`: "side" edges run the landing depth, "end" the width; each gets a guard). The landing is as deep as the
  * stair is wide (36 in at least), the usual code rule for a straight run or a turn; the rise is split in half
  * unless `landingRise` (finished floor to the landing surface) is typed. The stairwell opening applies to the
  * upper flight only. A turn does not change a count, so quarter-turns and straight runs buy the same lumber.
- * @param {Stair & { landing?: true | { openEdges?: string[], depth?: number, landingRise?: number, joist?: string, spacing?: number, deckBoard?: string } }} input
+ * @param {Stair & { landing?: true | { openEdges?: string[], depth?: number, landingRise?: number, joist?: string, spacing?: number, deckBoard?: string, postSpacing?: number, postSize?: string, soilBearing?: number, liveLoad?: number, deadLoad?: number, postCapacity?: number, postFc?: number, postEmin?: number, joistCheck?: any } }} input
  * @param {{stock: {size: string, length: number}[]}} [plan]
  */
 export function layoutStairWithLanding(input, plan) {
+  if (input == null || typeof input !== "object" || Array.isArray(input)) return { ok: false, id: "Stair", errors: ["Stair settings are an object."] };
   const L = { ...STAIR_LIMITS, ...(input.limits || {}) };
   const lc = typeof input.landing === "object" && input.landing ? input.landing : {};
   const id = input.id || "Stair";
@@ -283,7 +391,7 @@ export function layoutStairWithLanding(input, plan) {
   const upper = layoutStair({ ...rest, id: `${id}, upper flight`, totalRise: rise2, ...(openingLength != null ? { openingLength } : {}) }, plan);
   const errors = [...(lower.ok ? [] : lower.errors), ...(upper.ok ? [] : upper.errors)];
   const joistSize = lc.joist || "2x8", deckSize = lc.deckBoard || input.treadBoard || "2x12", spacing = lc.spacing || 16;
-  for (const [k, v] of [["joist", joistSize], ["deck board", deckSize]]) if (!(v in DEPTH)) errors.push(`Unknown landing ${k} size ${v}.`);
+  for (const [k, v] of [["joist", joistSize], ["deck board", deckSize]]) if (!Object.hasOwn(DEPTH, v)) errors.push(`Unknown landing ${k} size ${v}.`);
   if (errors.length) return { ok: false, id, errors };
   const joists = Math.ceil((width - THICK) / spacing - 1e-9) + 1;
   const deckBoards = Math.ceil((depth + 0.25) / (DEPTH[deckSize] + 0.25) - 1e-9);
@@ -294,7 +402,8 @@ export function layoutStairWithLanding(input, plan) {
     footprint: lower.run + depth + upper.run,
     posts: layoutLandingPosts(width, depth, rise1 - DEPTH[joistSize] - 1.5, lc.postSpacing ?? 96),
     postSlenderness: checkPostSlenderness(rise1 - DEPTH[joistSize] - 1.5, lc.postSize),
-    footings: lc.soilBearing != null ? sizeLandingFootings(width, depth, lc.postSpacing ?? 96, { soilBearing: lc.soilBearing, liveLoad: lc.liveLoad, deadLoad: lc.deadLoad, postCapacity: lc.postCapacity }) : null,
+    footings: lc.soilBearing != null ? sizeLandingFootings(width, depth, lc.postSpacing ?? 96, { soilBearing: lc.soilBearing, liveLoad: lc.liveLoad, deadLoad: lc.deadLoad, postCapacity: lc.postCapacity, extraLoad: flightPostLoad(lower, upper, width, lc.postSpacing ?? 96) }) : null,
+    joistCheck: lc.joistCheck ? checkLandingJoists({ size: joistSize, spacing: (width - THICK) / (joists - 1), span: depth }, lc.joistCheck) : null,
     guard: lc.openEdges?.length ? layoutLandingGuard(lc.openEdges.map((e) => (e === "end" ? width : depth)), input.rail || {}, Math.min(4, lc.openEdges.filter((e) => e === "end").length * lc.openEdges.filter((e) => e !== "end").length)) : null,
     notes: ["Landing posts are counted, not sized, and footings are not sized: the platform carries a stair load plus the flights' ends, so check post size, footings and the typed `postSpacing` (96 in unless set) against your code and the actual spans."],
   };
@@ -312,7 +421,10 @@ export function layoutStairWithLanding(input, plan) {
  * depth and an assumed 1-1/2 in of decking, so it is the post's length above the footing, not the footing depth.
  */
 export function layoutLandingPosts(width, depth, height, spacing = 96) {
-  if (!(width > 0 && depth > 0 && spacing > 0)) throw new RangeError("Landing width, depth and post spacing must be positive numbers.");
+  const num = (v) => typeof v === "number" && Number.isFinite(v);
+  if (!(num(width) && num(depth) && num(spacing) && width > 0 && depth > 0 && spacing > 0)) throw new RangeError("Landing width, depth and post spacing must be positive numbers.");
+  // 1e-9 in spacing gave 192 billion posts; 1e9 in a width gave 20 million. Guard limits, not code values.
+  if (spacing < 12 || width > 1200 || depth > 1200) throw new RangeError("Landing post spacing must be at least 12 in and the landing no wider or deeper than 100 ft.");
   const bays = (len) => Math.max(1, Math.ceil(len / spacing - 1e-9));
   const along = bays(width), across = bays(depth);
   const count = 2 * (along + across);
@@ -330,6 +442,7 @@ export const POST_SLENDERNESS_LIMIT = 50; // unbraced length over least face for
 export function checkPostSlenderness(height, postSize = "4x4") {
   const face = POST_FACE[postSize];
   if (!face) return { ok: false, postSize, warnings: [`Unknown landing post size ${postSize}; use 4x4 or 6x6.`] };
+  if (typeof height !== "number" || !Number.isFinite(height) || height <= 0) return { ok: false, postSize, warnings: ["Post height must be a number of inches over 0."] };
   const slenderness = height / face, maxHeight = POST_SLENDERNESS_LIMIT * face;
   const warnings = slenderness > POST_SLENDERNESS_LIMIT ? [`A ${postSize} post ${formatInches(height)} long is ${slenderness.toFixed(1)} times its face, over the limit of ${POST_SLENDERNESS_LIMIT}; use a 6x6 or brace it (a ${postSize} reaches ${formatInches(maxHeight)}).`] : [];
   return { ok: warnings.length === 0, postSize, face, height, slenderness, limit: POST_SLENDERNESS_LIMIT, maxHeight, warnings };
@@ -341,7 +454,7 @@ export function checkPostSlenderness(height, postSize = "4x4") {
  * for wet service and treatment; none is shipped. Compared with `load` (lb, the heaviest post's share from
  * `sizeLandingFootings`). Bracing, notches, stringer bolts, uplift and lateral load are not checked.
  */
-export function checkLandingPostColumn(height, postSize, load, { fc, emin } = {}) {
+export function checkLandingPostColumn(height, postSize, load, { fc, emin } = /** @type {{fc?: number, emin?: number}} */ ({})) {
   const face = POST_FACE[postSize];
   if (!face) return { ok: false, errors: [`Unknown landing post size ${postSize}; use 4x4 or 6x6.`] };
   if (!(fc >= 100 && fc <= 3000)) return { ok: false, errors: ["postFc is the post's compression parallel to grain in psi (100 to 3000)."] };
@@ -361,18 +474,66 @@ export function checkLandingPostColumn(height, postSize, load, { fc, emin } = {}
  * the guard are not added. `postCapacity` (lb, typed from your post table; no default) is compared with the heaviest
  * post's load and `postOk` says whether it holds. Returns the load, the area it needs, and a round and a square footing rounded up to the inch.
  */
-export function sizeLandingFootings(width, depth, spacing, { soilBearing, liveLoad = 40, deadLoad = 10, postCapacity } = {}) {
-  if (!(soilBearing > 0)) return { ok: false, errors: ["soilBearing must be a positive figure in psf."] };
-  if (!(width > 0 && depth > 0 && spacing > 0)) return { ok: false, errors: ["Landing width, depth and post spacing must be positive numbers."] };
+export function sizeLandingFootings(width, depth, spacing, { soilBearing, liveLoad = 40, deadLoad = 10, postCapacity, extraLoad = 0 } = /** @type {{soilBearing?: number, liveLoad?: number, deadLoad?: number, postCapacity?: number, extraLoad?: number}} */ ({})) {
+  const num = (v) => typeof v === "number" && Number.isFinite(v);
+  if (!(num(soilBearing) && soilBearing > 0)) return { ok: false, errors: ["soilBearing must be a positive figure in psf."] };
+  if (!(num(width) && num(depth) && num(spacing) && width > 0 && depth > 0 && spacing > 0)) return { ok: false, errors: ["Landing width, depth and post spacing must be positive numbers."] };
+  if (spacing < 12 || width > 1200 || depth > 1200) return { ok: false, errors: ["Post spacing must be at least 12 in and the landing no wider or deeper than 100 ft."] };
+  for (const [k, v] of /** @type {[string, any][]} */ ([["liveLoad", liveLoad], ["deadLoad", deadLoad], ["extraLoad", extraLoad]])) if (!num(v) || v < 0) return { ok: false, errors: [`${k} must be a number of pounds or psf, zero or more.`] };
+  if (postCapacity != null && !(num(postCapacity) && postCapacity > 0)) return { ok: false, errors: ["postCapacity must be a positive number of pounds."] };
   const bays = (len) => Math.max(1, Math.ceil(len / spacing - 1e-9));
   const along = bays(width), across = bays(depth);
   const bay = (width / along) * (depth / across) / 144; // sq ft
   const share = along > 1 || across > 1 ? 0.5 : 0.25;
-  const load = bay * share * (liveLoad + deadLoad);
+  const load = bay * share * (liveLoad + deadLoad) + (extraLoad > 0 ? extraLoad : 0);
   const area = (load / soilBearing) * 144; // sq in
   const round = Math.max(1, Math.ceil(2 * Math.sqrt(area / Math.PI) - 1e-9));
   const square = Math.max(1, Math.ceil(Math.sqrt(area) - 1e-9));
-  return { ok: true, soilBearing, liveLoad, deadLoad, tributary: bay * share, load, postCapacity: postCapacity ?? null, postOk: postCapacity > 0 ? load <= postCapacity : null, area, round, square, count: 2 * (along + across) };
+  return { ok: true, soilBearing, liveLoad, deadLoad, tributary: bay * share, extraLoad: extraLoad > 0 ? extraLoad : 0, load, postCapacity: postCapacity ?? null, postOk: postCapacity > 0 ? load <= postCapacity : null, area, round, square, count: 2 * (along + across) };
+}
+
+/**
+ * Extra load on the heaviest landing post from the flights that bear on the landing's edge (2026-11-01): the larger of
+ * the two flights' total stringer reactions (typed `stringerCheck`, live + dead; each flight bears on its own edge), spread
+ * along that edge's width as a line load. A mid-edge post takes a full bay of it (R / bays along), and with one bay
+ * a corner post takes half. Returns 0 when neither flight carries a stringer check. The landing's own platform load
+ * is separate (`sizeLandingFootings`); the guard and the wind are not added.
+ */
+export function flightPostLoad(lower, upper, width, spacing = 96) {
+  const r = Math.max(lower?.stringerCheck?.totalReaction ?? 0, upper?.stringerCheck?.totalReaction ?? 0);
+  if (!(r > 0)) return 0;
+  const along = Math.max(1, Math.ceil(width / spacing - 1e-9));
+  return along > 1 ? r / along : r / 2;
+}
+
+/**
+ * Strength check of the landing joists (2026-11-01), on typed figures only (none shipped): each joist a simple span of the
+ * landing's depth between the two rims, carrying `deadPsf + livePsf` over its tributary spacing. Bending, shear (1.5V/A)
+ * and live-load deflection (L/360 unless `deflLimit`). The rims, posts and flight reactions are not in it.
+ * @param {{size: string, spacing: number, span: number}} j
+ * @param {{deadPsf: number, livePsf: number, Fb: number, Fv: number, E: number, deflLimit?: number}} c
+ */
+export function checkLandingJoists(j, c) {
+  const errors = [];
+  const inr = (v, lo, hi) => Number.isFinite(v) && v >= lo && v <= hi;
+  if (!inr(c?.deadPsf, 0, 100)) errors.push("joistCheck.deadPsf is the dead load in psf, 0 to 100.");
+  if (!inr(c?.livePsf, 0, 200)) errors.push("joistCheck.livePsf is the live load in psf, 0 to 200.");
+  if (!inr(c?.Fb, 200, 4000)) errors.push("joistCheck.Fb is the joist's allowable bending stress in psi (200 to 4000), adjusted by you.");
+  if (!inr(c?.Fv, 50, 500)) errors.push("joistCheck.Fv is the joist's allowable shear stress in psi (50 to 500).");
+  if (!inr(c?.E, 200000, 3000000)) errors.push("joistCheck.E is the joist's modulus of elasticity in psi (200000 to 3000000).");
+  if (c?.deflLimit != null && !inr(c.deflLimit, 120, 720)) errors.push("joistCheck.deflLimit is the span ratio (L/360 by default), 120 to 720.");
+  if (!Object.hasOwn(DEPTH, j.size)) errors.push(`Unknown landing joist size ${j.size}.`);
+  if (errors.length) return { ok: false, errors };
+  const b = THICK, d = DEPTH[j.size], L = j.span, lim = c.deflLimit ?? 360;
+  const w = ((c.deadPsf + c.livePsf) * j.spacing) / 144, wl = (c.livePsf * j.spacing) / 144; // lb per inch
+  const M = (w * L * L) / 8, V = (w * L) / 2;
+  const fb = (6 * M) / (b * d * d), fv = (1.5 * V) / (b * d);
+  const delta = (5 * wl * L ** 4) / (384 * c.E * ((b * d ** 3) / 12)), limit = L / lim;
+  const warnings = [];
+  if (fb > c.Fb) warnings.push(`Landing joist bending ${fb.toFixed(0)} psi exceeds the typed ${c.Fb} psi: use a deeper joist or a closer spacing.`);
+  if (fv > c.Fv) warnings.push(`Landing joist shear ${fv.toFixed(0)} psi exceeds the typed ${c.Fv} psi.`);
+  if (delta > limit) warnings.push(`Landing joist live deflection ${delta.toFixed(2)} in exceeds L/${lim} (${limit.toFixed(2)} in).`);
+  return { ok: warnings.length === 0, size: j.size, span: L, spacing: j.spacing, M, V, fb, fv, delta, limit, warnings, errors: [] };
 }
 
 export function landingCuts(r) {
@@ -398,6 +559,10 @@ export function landingText(r) {
     ...(g.postSlenderness?.warnings ?? []).map((w) => `  Warning: ${w}`),
     ...(g.footings?.ok ? [`  Landing footings: heaviest post ${Math.round(g.footings.load)} lb (${g.footings.tributary.toFixed(1)} sq ft at ${g.footings.liveLoad + g.footings.deadLoad} psf) on ${g.footings.soilBearing} psf soil needs ${g.footings.area.toFixed(0)} sq in: ${g.footings.round} in round or ${g.footings.square} in square, ${g.footings.count} footings`] : []),
     ...(g.footings?.ok && g.footings.postOk != null ? [`  Landing post check: heaviest post ${Math.round(g.footings.load)} lb against your ${g.footings.postCapacity} lb capacity: ${g.footings.postOk ? "holds" : "OVER, use a larger post or a closer spacing"}`] : []),
+    ...(g.footings?.ok && g.footings.extraLoad > 0 ? [`  Landing post load includes ${Math.round(g.footings.extraLoad)} lb from the flights' stringer reactions`] : []),
+    ...(g.joistCheck?.ok !== undefined && g.joistCheck?.fb != null ? [`  Landing joist check (${g.joistCheck.size}, ${formatInches(g.joistCheck.span)} span at ${formatInches(g.joistCheck.spacing)}): bending ${g.joistCheck.fb.toFixed(0)} psi, shear ${g.joistCheck.fv.toFixed(0)} psi, live deflection ${g.joistCheck.delta.toFixed(2)} in of ${g.joistCheck.limit.toFixed(2)} in - ${g.joistCheck.ok ? "passes" : "FAILS"}`] : []),
+    ...(g.joistCheck?.warnings ?? []).map((w) => `  Warning: ${w}`),
+    ...(g.joistCheck && g.joistCheck.errors?.length ? g.joistCheck.errors.map((e) => `  Warning: ${e}`) : []),
     ...(g.postColumn?.ok ? [`  Landing post column (${g.postColumn.postSize}, typed fc and Emin): ${Math.round(g.postColumn.load)} lb of ${Math.round(g.postColumn.capacity)} lb (${(g.postColumn.utilisation * 100).toFixed(0)}%), Cp ${g.postColumn.cp.toFixed(2)} - ${g.postColumn.passes ? "passes" : "FAILS, use a larger post or a closer spacing"}`] : []),
     ...(g.postColumn && !g.postColumn.ok ? g.postColumn.errors.map((e) => `  Warning: ${e}`) : []),
     ...(g.guard ? [`  Landing guard (${g.guard.edges.length} open edge${g.guard.edges.length === 1 ? "" : "s"}, ${formatInches(g.guard.guardHeight)} high): ${g.guard.posts.count} posts, ${g.guard.balusters.count} balusters ${formatInches(g.guard.balusters.length)} with at most ${formatInches(g.guard.balusters.maxGap)} clear (limit ${formatInches(RAIL_LIMITS.maxGap)}), ${g.guard.guardRails.count} ${g.guard.guardRails.size} rails`] : []),
@@ -417,8 +582,9 @@ export function landingText(r) {
 // slightly undercuts, so a pass here is a pass by a hair of margin.
 export const WINDER_LIMITS = { winderWalkline: 12, winderWalkDepth: 10, winderMinDepth: 6, winderUniformity: 0.375 };
 
-/** @param {{ count?: number, turn?: number, innerRadius?: number, width?: number, treadThickness?: number, treadSpanMax?: number, limits?: Partial<typeof WINDER_LIMITS> }} w */
+/** @param {{ count?: number, turn?: number, innerRadius?: number, width?: number, treadThickness?: number, treadSpanMax?: number, straightTread?: number, limits?: Partial<typeof WINDER_LIMITS> }} w */
 export function checkWinders(w) {
+  if (w == null || typeof w !== "object" || Array.isArray(w)) return { ok: false, errors: ["Winder settings are an object."] };
   const L = { ...WINDER_LIMITS, ...(w.limits || {}) };
   const count = w.count ?? 3, turn = w.turn ?? 90, width = w.width ?? 36, r = w.innerRadius ?? 0;
   const errors = [];
@@ -448,7 +614,7 @@ export function winderText(c) {
   out.push(c.ok ? "  Winders pass the 6 in and 10 in rules as typed." : `  Winders fail: ${c.problems.join("; ")}. The smallest inner radius that passes is ${c.minInnerRadius.toFixed(1)} in.`);
   if (c.treads) {
     out.push(`  Straight-edge depths: ${c.chordNarrow.toFixed(2)} in narrow, ${c.chordWalk.toFixed(2)} in at ${c.limits.winderWalkline} in out, ${c.chordWide.toFixed(2)} in wide${c.chordPasses ? "" : " (a straight edge fails where the arc passes: add radius)"}`);
-    if (c.framing) out.push(`  Framing under the winders: ${c.framing.supports} radial supports of ${formatInches(c.framing.supportLength)} (${formatInches(c.framing.totalLength)} all told; ${c.framing.shared} shared by two treads), each tread spanning up to ${formatInches(c.framing.treadSpan)} between two of them at the wall end.${c.framing.spanOk == null ? " Check that span against your own tread table." : c.framing.spanOk ? ` Within the ${formatInches(c.framing.treadSpanMax)} most.` : ` Over the ${formatInches(c.framing.treadSpanMax)} most: add a support under each tread, use thicker treads or a smaller inner radius.`}`);
+    if (c.framing) out.push(`  Framing under the winders: ${c.framing.supports} radial supports of ${formatInches(c.framing.supportLength)} (${formatInches(c.framing.totalLength)} all told; ${c.framing.shared} shared by two treads), ${c.framing.boards ? `cut from ${c.framing.boards.count} ${formatInches(c.framing.boards.stock)} boards (${c.framing.boards.perBoard} to a board), ` : ""}each tread spanning up to ${formatInches(c.framing.treadSpan)} between two of them at the wall end.${c.framing.spanOk == null ? " Check that span against your own tread table." : c.framing.spanOk ? ` Within the ${formatInches(c.framing.treadSpanMax)} most.` : ` Over the ${formatInches(c.framing.treadSpanMax)} most: add a support under each tread, use thicker treads or a smaller inner radius.`}`);
     for (const t of c.treads) out.push(`  Winder tread ${t.index}: ${t.area.toFixed(1)} sq in, cut from a ${formatInches(t.blank.x)} x ${formatInches(t.blank.y)} blank`);
   }
   return out;
@@ -462,7 +628,7 @@ export function winderText(c) {
 // straight-edge ("chord") depth 2 x radius x sin(theta/2) at the narrow end,
 // 12 in out and the wide end. A chord is shorter than the arc `checkWinders`
 // measures, so `chordPasses` is the stricter answer for a straight edge.
-/** @param {{ count?: number, turn?: number, innerRadius?: number, width?: number, treadThickness?: number, treadSpanMax?: number, limits?: Partial<typeof WINDER_LIMITS> }} w */
+/** @param {{ count?: number, turn?: number, innerRadius?: number, width?: number, treadThickness?: number, treadSpanMax?: number, straightTread?: number, supportStock?: number, supportKerf?: number, limits?: Partial<typeof WINDER_LIMITS> }} w */
 export function layoutWinders(w) {
   const c = checkWinders(w);
   if (!c.problems) return c;
@@ -490,6 +656,14 @@ export function layoutWinders(w) {
   // is checked against `maxTreadSpan`; otherwise it is reported for your table.
   const tt = w.treadThickness, spanMax = typeof w.treadSpanMax === "number" ? w.treadSpanMax : typeof tt === "number" ? maxTreadSpan(tt) : null;
   const framing = { supports: count + 1, supportLength: width, totalLength: (count + 1) * width, treadSpan: chordWide, shared: count - 1, treadSpanMax: spanMax, spanOk: spanMax == null ? null : chordWide <= spanMax + 1e-9 };
+  // Stock boards for the supports (2026-11-08): typed `supportStock` length in inches; each support is one piece `width` long, so a board yields floor(stock / width) of them (kerf only if `supportKerf` is typed). Null when no stock is typed; a stock shorter than a support gives 0 pieces per board and is rejected in `boards`.
+  const ss = w.supportStock;
+  if (typeof ss === "number" && ss > 0) {
+    // Saw kerf (typed `supportKerf`, inches, 0 to 1/2, default 0): n pieces need n*width + (n-1)*kerf of board.
+    const kerf = typeof w.supportKerf === "number" && w.supportKerf >= 0 && w.supportKerf <= 0.5 ? w.supportKerf : 0;
+    const per = Math.floor((ss + kerf) / (width + kerf) + 1e-9);
+    framing.boards = per >= 1 ? { stock: ss, perBoard: per, count: Math.ceil((count + 1) / per), kerf } : null;
+  }
   return { ...c, treads, chordNarrow, chordWalk, chordWide, chordPasses, framing };
 }
 
@@ -511,4 +685,56 @@ export function linkStairReaction(plan, parseLength) {
   if (!sl.ok || !sk || sk.errors.length || !sk.totalReaction) return `headerCheck.stairFrom ${hc.stairFrom}: the stair's stringerCheck gave no reaction (${[...(sl.errors || []), ...(sk?.errors || [])].join("; ") || "check the stair"}).`;
   hc.stairReaction = sk.totalReaction; hc.stairReactionLive = sk.totalReactionLive;
   return null;
+}
+
+// Spiral stairs (2026-11-07): the model residential code's spiral exception
+// (IRC R311.7.10.1 as typed in SPIRAL_LIMITS; the edition is the user's to
+// confirm): 26 in clear width, a tread at least 6-3/4 in deep measured 12 in
+// from the narrow edge, a riser no taller than 9-1/2 in, 6 ft 6 in of headroom
+// and equal treads. Each of `treadsPerTurn` treads turns 360/treadsPerTurn
+// degrees about the centre pole; depth is radius x angle (the arc, as for
+// winders). Hand-arithmetic tests only; no real spiral stair plan or maker's table.
+export const SPIRAL_LIMITS = { minClearWidth: 26, walkline: 12, minWalkDepth: 6.75, maxRiser: 9.5, headroom: 78 };
+
+/** @param {{ totalRise: number, outerDiameter: number, poleDiameter?: number, treadsPerTurn?: number, handrailIntrusion?: number, limits?: Partial<typeof SPIRAL_LIMITS> }} s */
+export function checkSpiral(s) {
+  if (s == null || typeof s !== "object" || Array.isArray(s)) return { ok: false, errors: ["Spiral stair settings are an object."] };
+  const L = { ...SPIRAL_LIMITS, ...(s.limits || {}) };
+  const { totalRise, outerDiameter } = s, pole = s.poleDiameter ?? 4, per = s.treadsPerTurn ?? 12, rail = s.handrailIntrusion ?? 0;
+  const errors = [];
+  const fin = (/** @type {any} */ v) => typeof v === "number" && Number.isFinite(v);
+  // Typed limits as in validateStair: a zero or text maxRiser gave Infinity or NaN risers and a "NaN in" headroom line (red-team 2026-11-25).
+  for (const k of ["minClearWidth", "minWalkDepth", "maxRiser", "headroom"]) if (!(fin(L[k]) && L[k] > 0)) errors.push(`Limit ${k} must be a number over 0.`);
+  if (!(fin(L.walkline) && L.walkline >= 0)) errors.push("Limit walkline must be a number of 0 or more.");
+  for (const [k, v, max] of /** @type {[string, any, number][]} */ ([["totalRise", totalRise, 600], ["outerDiameter", outerDiameter, 240]])) {
+    if (!(fin(v) && v > 0)) errors.push(`${k} is a positive number of inches.`);
+    else if (v > max) errors.push(`${k} ${v} in is over ${max} in, outside what this check covers.`);
+  }
+  if (!(fin(pole) && pole >= 0)) errors.push("The pole diameter is zero or more.");
+  if (!Number.isInteger(per) || per < 3 || per > 60) errors.push("Treads per turn is a whole number from 3 to 60.");
+  if (!(fin(rail) && rail >= 0)) errors.push("The handrail intrusion is zero or more.");
+  if (!errors.length && outerDiameter <= pole) errors.push("The outer diameter must exceed the pole diameter.");
+  if (!errors.length && Math.ceil(totalRise / L.maxRiser - 1e-9) < 2) errors.push(`A ${totalRise} in rise is one riser under the ${L.maxRiser} in limit; a stair needs at least two.`);
+  if (errors.length) return { ok: false, errors };
+  const theta = (2 * Math.PI) / per, rOut = outerDiameter / 2, rPole = pole / 2;
+  const clearWidth = rOut - rPole - rail;
+  const walkDepth = (rPole + L.walkline) * theta;
+  const risers = Math.ceil(totalRise / L.maxRiser - 1e-9), riser = totalRise / risers;
+  const problems = [];
+  if (clearWidth < L.minClearWidth - 1e-9) problems.push(`clear width ${clearWidth.toFixed(2)} in is under ${L.minClearWidth} in`);
+  if (walkDepth < L.minWalkDepth - 1e-9) problems.push(`tread ${L.walkline} in from the narrow edge is ${walkDepth.toFixed(2)} in deep, under ${L.minWalkDepth} in`);
+  // Most treads per turn that still pass the depth rule, i.e. the steepest fan.
+  const maxPerTurn = Math.floor((2 * Math.PI * (rPole + L.walkline)) / L.minWalkDepth + 1e-9);
+  // Headroom: one full turn climbs per*riser; the opening above a tread must clear `headroom`.
+  const turnRise = per * riser, headroomOk = turnRise >= L.headroom - 1e-9;
+  if (!headroomOk) problems.push(`one turn climbs ${turnRise.toFixed(2)} in, under the ${L.headroom} in of headroom: the opening above would be too low`);
+  return { ok: problems.length === 0, risers, treads: risers - 1, riser, anglePerTread: 360 / per, clearWidth, walkDepth, maxTreadsPerTurn: maxPerTurn, turnRise, problems, limits: L };
+}
+
+export function spiralText(c) {
+  if (!c.problems) return c.errors.map((e) => `  - ${e}`);
+  return [
+    `  Spiral stair: ${c.risers} risers of ${c.riser.toFixed(3)} in (limit ${c.limits.maxRiser} in), ${c.treads} treads of ${c.anglePerTread.toFixed(1)} degrees, clear width ${c.clearWidth.toFixed(2)} in, ${c.walkDepth.toFixed(2)} in deep ${c.limits.walkline} in from the narrow edge`,
+    c.ok ? "  The spiral passes the rules as typed." : `  The spiral fails: ${c.problems.join("; ")}. At most ${c.maxTreadsPerTurn} treads per turn pass the depth rule.`,
+  ];
 }

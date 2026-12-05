@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { takeoff, samplePlan } from "./engine.mjs";
 import { budget } from "./budget.mjs";
-import { checkPenetrations, layoutFloor, floorCuts, joistCentres, sampleFloor, floorText } from "./floor.mjs";
+import { checkPenetrations, validateFloor, layoutFloor, floorCuts, joistCentres, sampleFloor, floorText } from "./floor.mjs";
 
 const plan = () => ({ ...samplePlan(), walls: [] });
 
@@ -97,7 +97,8 @@ test("a stairwell cuts the joists it crosses, doubles the trimmers and headers, 
   assert.equal(o.right, 144); // first joist at or past 136
   assert.equal(o.clearWidth, 48 - 1.5);
   const tails = l.joists.filter((j) => j.tail);
-  assert.equal(tails.length, 2 * 3); // joists at 112 and 128: front tail, rear tail, and the far span past the beam
+  assert.equal(tails.length, 2 * 2); // joists at 112 and 128: front tail and rear tail; their run past the beam is a full joist
+  assert.equal(l.joists.filter((j) => !j.tail && !j.trimmer && !j.header && (j.x + 0.75 === 112 || j.x + 0.75 === 128)).length, 2);
   const hdr = l.joists.filter((j) => j.header);
   assert.equal(hdr.length, 4);
   assert.ok(hdr.every((h) => h.length === 48 - 1.5));
@@ -212,6 +213,11 @@ test("a cantilever over a third of the span is flagged, and one over 8 ft is ref
   const m = layoutFloor({ ...sampleFloor(), depth: 192, beam: 96, cantilever: 96 }, plan());
   assert.ok(m.ok);
   assert.ok(m.notes.some((n) => /rule of thumb/.test(n)));
+  // past a beam the backspan is the rear joist piece (240 - 120 = 120 in), not the whole floor: 48 in out is 0.40 of it
+  // (0.20 of the 240 in floor, which the note used to quote and did not flag)
+  const b = layoutFloor({ ...sampleFloor(), depth: 240, beam: 120, cantilever: 48 }, plan());
+  assert.ok(b.ok, JSON.stringify(b.errors));
+  assert.ok(b.notes.some((n) => /0\.40 of the 10' 0" backspan/.test(n) && /rule of thumb/.test(n)), b.notes.join("\n"));
 });
 
 test("joist holes and notches: 2x10 (9.25 in deep) against hand-worked limits", () => {
@@ -342,4 +348,179 @@ test("header ties: straps = ceil(typed force / typed capacity), both required to
   assert.equal(layoutFloor({ ...sampleFloor(), openings: o, headerCheck: { ...hc, tieForce: 1000, tieCapacity: 1000 } }, plan()).headerChecks[0].ties, 1);
   assert.equal(layoutFloor({ ...sampleFloor(), openings: o, headerCheck: hc }, plan()).headerChecks[0].ties, null);
   assert.ok(layoutFloor({ ...sampleFloor(), openings: o, headerCheck: { ...hc, tieForce: 900 } }, plan()).errors.some((e) => /tieCapacity/.test(e)));
+});
+
+test("cantilever joist check matches hand statics (2x10 at 16 in, 8 ft backspan, 2 ft out)", () => {
+  const hc = { liveLoad: 40, deadLoad: 15, Fb: 1200, Fv: 150, E: 1600000 };
+  const l = layoutFloor({ ...sampleFloor(), beam: undefined, depth: 96, cantilever: 24, headerCheck: hc }, plan());
+  const c = l.cantileverCheck;
+  // w = 55 psf x 16/144 = 6.1111 lb/in; Ra = w (96^2 - 24^2)/(2 x 96) = 270.0; Rb = w x 120^2 / 192 = 458.33
+  assert.ok(Math.abs(c.reactions[0] - 6.1111111 * (9216 - 576) / 192) < 1e-6);
+  assert.ok(Math.abs(c.reactions[1] - 458.3333) < 1e-3);
+  assert.ok(Math.abs(c.reactions[0] + c.reactions[1] - 6.1111111 * 120) < 1e-4); // equilibrium
+  // negative moment w a^2 / 2 = 1760; positive Ra^2 / 2w = 5967 wins; S = 1.5 x 9.25^2 / 6 = 21.39 in^3
+  assert.ok(Math.abs(c.moment - (275 * 275) / (2 * 6.1111111)) < 1);
+  assert.ok(Math.abs(c.fb - c.moment / 21.390625) < 1e-6);
+  // tip deflection, live only: wL = 40 x 16/144 = 4.444; I = 1.5 x 9.25^3 / 12 = 98.93
+  const wL = 40 * 16 / 144, I = 1.5 * 9.25 ** 3 / 12;
+  assert.ok(Math.abs(c.defl - (wL * 24 ** 4 / (8 * 1.6e6 * I) + wL * 24 ** 3 * 96 / (6 * 1.6e6 * I))) < 1e-9);
+  assert.equal(c.uplift, 0); // dead 15 psf x 16/144 x 96 / 2 = 80 lb vs 6.111 x 576 / 192 = 18.3 lb... no uplift
+  assert.ok(l.notes.some((n) => /Cantilever joist, 2x10/.test(n)));
+});
+
+test("a long overhang on a short backspan fails and reports uplift on the near support", () => {
+  const hc = { liveLoad: 40, deadLoad: 10, Fb: 250, Fv: 150, E: 1600000 };
+  const l = layoutFloor({ ...sampleFloor(), beam: undefined, depth: 48, cantilever: 48, headerCheck: hc }, plan());
+  const c = l.cantileverCheck;
+  assert.equal(c.ok, false);
+  assert.ok(c.uplift > 0, "overhang equal to the backspan lifts the near support");
+  // dead on backspan 10 x 16/144 x 48 / 2 = 26.67 lb; all on overhang 50 x 16/144 x 48^2 / 96 = 133.33 lb
+  assert.ok(Math.abs(c.uplift - (133.3333 - 26.6667)) < 1e-3);
+  assert.ok(l.notes.some((n) => /FAILS/.test(n) && /tie-down/.test(n)));
+});
+
+test("no cantilever check without typed loads, and cantDeflLimit is range-checked", () => {
+  assert.equal(layoutFloor({ ...sampleFloor(), cantilever: 24 }, plan()).cantileverCheck, null);
+  const hc = { liveLoad: 40, deadLoad: 10, Fb: 1200, Fv: 150, E: 1600000, cantDeflLimit: 10 };
+  const l = layoutFloor({ ...sampleFloor(), cantilever: 24, headerCheck: hc }, plan());
+  assert.equal(l.ok, false);
+});
+
+test("validateFloor refuses hostile penetrations, limits and text loads (2026-11-04)", () => {
+  const bad = (patch) => validateFloor({ ...sampleFloor(), ...patch }, samplePlan());
+  assert.deepEqual(bad({ penetrations: [{ type: "hole", at: 60, size: 2 }] }), []);
+  // before: a hole with no size passed every comparison and read "ok"
+  assert.ok(bad({ penetrations: [{ type: "hole", at: 60 }] }).length);
+  assert.ok(bad({ penetrations: [{ type: "hole", at: 60, size: "2" }] }).length);
+  assert.ok(bad({ penetrations: [{ type: "hole", at: 60, size: NaN }] }).length);
+  assert.ok(bad({ penetrations: [{ type: "slot", at: 60, size: 2 }] }).length);
+  assert.ok(bad({ penetrations: [null] }).length); // before: raw TypeError
+  assert.ok(bad({ penetrations: "x" }).length);
+  assert.ok(bad({ penetrations: [{ type: "hole", at: 9999, size: 2 }] }).length);
+  assert.ok(bad({ limits: { hole: "0.9" } }).length);
+  assert.ok(bad({ headerCheck: { liveLoad: "40", deadLoad: 10, Fb: 1000, Fv: 150, E: 1.4e6 }, cantilever: 24 }).length);
+});
+
+test("subfloor adhesive: tubes from joist and rim feet, hand-counted, off by default", () => {
+  const base = layoutFloor(sampleFloor(), plan());
+  assert.equal(base.adhesive, null);
+  const l = layoutFloor({ ...sampleFloor(), adhesive: true, adhesivePrice: 6 }, plan());
+  const inches = l.joists.reduce((t, j) => t + j.length, 0) + l.rims.reduce((t, r) => t + r.length, 0);
+  // 3/8 in bead: pi/4 x 0.375^2 = 0.11045 cu in per inch; 28 oz tube = 50.53 cu in; 10% waste
+  const want = Math.ceil((inches * 0.110447 * 1.1) / (28 * 1.8047) - 1e-9);
+  assert.equal(l.adhesive.tubes, want);
+  assert.ok(want >= 10 && want < 60);
+  const b = budget({ floor: l }, {});
+  const line = b.lines.find((x) => x.item === "Subfloor adhesive tubes");
+  assert.equal(line.qty, want);
+  assert.equal(line.unitPrice, 6);
+  assert.ok(floorText(l).some((t) => t.includes("Adhesive")));
+});
+
+test("subfloor adhesive settings are validated", () => {
+  for (const bad of [{ adhesive: "yes" }, { adhesiveTubeOz: 2 }, { adhesiveBead: 3 }, { adhesiveWaste: 0.5 }])
+    assert.ok(validateFloor({ ...sampleFloor(), ...bad }, plan()).length > 0, JSON.stringify(bad));
+});
+
+test("subfloor fasteners: count from joist and rim feet, hand-counted, off by default", () => {
+  assert.equal(layoutFloor(sampleFloor(), plan()).fasteners, null);
+  const l = layoutFloor({ ...sampleFloor(), subfloorFasteners: true, fastenerPrice: 30 }, plan());
+  const inches = l.joists.reduce((t, j) => t + j.length, 0) + l.rims.reduce((t, r) => t + r.length, 0);
+  const want = Math.ceil((inches / 8) * 1.05 - 1e-9);
+  assert.equal(l.fasteners.count, want);
+  assert.equal(l.fasteners.boxes, Math.ceil(want / 1000));
+  const line = budget({ floor: l }, {}).lines.find((x) => x.item === "Subfloor fastener boxes");
+  assert.equal(line.qty, l.fasteners.boxes);
+  assert.equal(line.unitPrice, 30);
+  assert.ok(floorText(l).some((t) => t.includes("Fasteners")));
+  for (const bad of [{ subfloorFasteners: 1 }, { fastenerSpacing: 1 }, { fastenerBoxCount: 5 }, { fastenerWaste: 3 }])
+    assert.ok(validateFloor({ ...sampleFloor(), ...bad }, plan()).length > 0, JSON.stringify(bad));
+});
+
+test("subfloor fasteners: edge and field schedule on a plain floor, hand-counted", () => {
+  // 20 x 8 ft floor, 2x8 at 16 in, no rim: 96 in of joist length is covered by two 48 in courses of 240 in each.
+  const f = { id: "t", width: 240, depth: 96, joist: "2x8", spacing: 16, rim: false, subfloorFasteners: true, fastenerEdgeSpacing: 6, fastenerFieldSpacing: 12, fastenerWaste: 1 };
+  const l = layoutFloor(f, plan());
+  assert.ok(l.ok, JSON.stringify(l.errors));
+  const pieces = l.courses.reduce((n, c) => n + c.pieces.length, 0);
+  const interior = l.centres.filter((x) => x > 0 && x < 240).length; // joist lines strictly inside the floor
+  assert.equal(l.courses.length, 2);
+  assert.equal(pieces, 2 * 3); // 240 in = 96 + 96 + 48
+  // ends: 6 pieces x 2 x 48 in; field: 16 interior joists less none on a piece end... count independently below
+  let field = 0;
+  for (const c of l.courses) for (const p of c.pieces) field += 48 * l.centres.filter((x) => x > p.x + 1e-6 && x < p.x + p.length - 1e-6).length;
+  const want = Math.ceil((6 * 2 * 48) / 6 + field / 12 - 1e-9);
+  assert.equal(l.fasteners.count, want);
+  assert.equal(l.fasteners.schedule.edgeFeet, (6 * 2 * 48) / 12);
+  assert.ok(interior > 0 && l.fasteners.schedule.fieldFeet > 0);
+  // a rim adds the long edges of the first and last course
+  const r = layoutFloor({ ...f, rim: true }, plan());
+  assert.equal(r.fasteners.schedule.edgeFeet, (6 * 2 * 48 + 240 + 240) / 12);
+  for (const bad of [{ fastenerEdgeSpacing: 1 }, { fastenerFieldSpacing: 40 }])
+    assert.ok(validateFloor({ ...f, ...bad }, plan()).length > 0, JSON.stringify(bad));
+});
+
+test("framing nails: joist-end and rim counts hand-counted on a plain floor, off unless typed", () => {
+  assert.equal(layoutFloor(sampleFloor(), plan()).framingNails, null);
+  const l = layoutFloor({ ...sampleFloor(), joistEndNails: 3, rimNailSpacing: 16, joistNailPrice: 12 }, plan());
+  const pieces = l.joists.filter((j) => !j.header).length;
+  assert.equal(l.hangers.count, 0);
+  assert.equal(l.framingNails.bearingEnds, 2 * pieces);
+  assert.equal(l.framingNails.endNails, 6 * pieces);
+  assert.equal(l.framingNails.rimNails, l.rims.reduce((t, r) => t + Math.ceil(r.length / 16 - 1e-9), 0));
+  assert.equal(l.framingNails.boxes, Math.ceil(l.framingNails.count / 1000));
+  const line = budget({ floor: l }, {}).lines.find((x) => x.item === "Joist and rim nail boxes");
+  assert.equal(line.qty, l.framingNails.boxes);
+  assert.equal(line.unitPrice, 12);
+  for (const bad of [{ joistEndNails: 2.5 }, { joistEndNails: 40 }, { rimNailSpacing: 1 }, { joistNailBoxCount: 5 }])
+    assert.ok(validateFloor({ ...sampleFloor(), ...bad }, plan()).length > 0, JSON.stringify(bad));
+});
+
+test("framing nails: blocking end nails are two ends per piece, off unless typed", () => {
+  const f = { ...sampleFloor(), blockingRows: 1 };
+  const l = layoutFloor({ ...f, blockEndNails: 2 }, plan());
+  assert.ok(l.blocks.length > 0);
+  assert.equal(l.framingNails.blockNails, 4 * l.blocks.length);
+  assert.equal(l.framingNails.count, l.framingNails.blockNails);
+  assert.equal(layoutFloor(f, plan()).framingNails, null);
+  for (const bad of [2.5, -1, 21]) assert.ok(validateFloor({ ...f, blockEndNails: bad }, plan()).length > 0, String(bad));
+});
+
+test("framing nails: tail joist ends in hangers are not counted as bearing ends", () => {
+  const f = { ...sampleFloor(), openings: [{ x: 96, y: 96, width: 48, depth: 48 }], joistEndNails: 3 };
+  const l = layoutFloor(f, plan());
+  assert.ok(l.ok, JSON.stringify(l.errors));
+  assert.ok(l.hangers.tail > 0);
+  assert.equal(l.framingNails.bearingEnds, 2 * l.joists.filter((j) => !j.header).length - l.hangers.tail);
+});
+
+test("floor refuses a plan with no stock list, a bad opening entry and a null layout instead of throwing", () => {
+  for (const bad of [undefined, null, 5, {}, { stock: "x" }, { stock: [null] }]) {
+    const r = layoutFloor(sampleFloor(), bad);
+    assert.equal(r.ok, false);
+    assert.match(r.errors[0], /stock list/);
+  }
+  for (const o of [null, 5, "x"]) {
+    const r = layoutFloor({ ...sampleFloor(), openings: [o] }, plan());
+    assert.equal(r.ok, false);
+    assert.match(r.errors[0], /openings are a list of objects/);
+  }
+  assert.equal(layoutFloor({ ...sampleFloor(), openings: "x" }, plan()).ok, false);
+  assert.deepEqual(floorCuts(null), []);
+  assert.deepEqual(floorCuts(undefined), []);
+});
+
+// Red team 2026-11-26: the limits below were each only tested from the far side, so moving a bound by one step passed.
+test("floor limits accept their own boundary values", () => {
+  assert.ok(layoutFloor({ ...sampleFloor(), fastenerSpacing: 16 }, plan()).ok);
+  assert.ok(layoutFloor({ ...sampleFloor(), fastenerSpacing: 4 }, plan()).ok);
+  // an opening may end exactly a foot and a doubled header short of the far edge (336 - 12 - 3 = 321)
+  const edge = layoutFloor({ ...sampleFloor(), openings: [{ x: 100, y: 200, width: 36, depth: 121 }] }, plan());
+  assert.ok(edge.ok, JSON.stringify(edge.errors));
+  // two openings whose header zones just touch (3 in of doubled header each side) do not share a header
+  const a = { x: 100, y: 15, width: 36, depth: 60 }, b = { x: 100, y: 15 + 60 + 6, width: 36, depth: 60 };
+  const touch = layoutFloor({ ...sampleFloor(), openings: [a, b] }, plan());
+  assert.ok(touch.ok, JSON.stringify(touch.errors));
+  const over = layoutFloor({ ...sampleFloor(), openings: [a, { ...b, y: b.y - 1 }] }, plan());
+  assert.match(over.errors.join(" "), /too close/);
 });

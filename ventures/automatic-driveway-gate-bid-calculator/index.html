@@ -11,12 +11,12 @@
   <meta property="og:description" content="A 12-foot single aluminum swing on existing posts is not the same job as a 16-foot dual steel swing with masonry columns. Bid the style, the operators, and the extra work.">
   <meta property="og:type" content="website">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Automatic Driveway Gate Bid Calculator", "applicationCategory": "BusinessApplication", "operatingSystem": "Any (runs in a web browser)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "featureList": "Single swing versus dual swing versus slide, operators from leaf count, masonry columns, vehicle loops, solar versus AC trench, walk-away price, style comparison, proposed-price margin check, copyable customer-facing bid summary, saved bid that reopens on the next visit, shareable bid link, printable customer proposal with scope, deposit split, price-held date and signature line"}</script>
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What does this gate estimate include?","acceptedAnswer":{"@type":"Answer","text":"The price adds up operator kits by leaf count, the gate leaves themselves by opening width and material, new columns or posts when you are not reusing existing hardware, AC trenching or a solar kit, vehicle loops, a keypad, battery backup, extra remotes, edge sensors, a permit line, travel and equipment, overhead, and your target margin — all from the opening, style, and rates you enter, not a flat “automatic gate” price."}},{"@type":"Question","name":"Why does a dual swing cost more than a single swing on the same opening?","acceptedAnswer":{"@type":"Answer","text":"A dual-swing gate is priced as two operators and typically three new columns against a single swing’s one operator and two columns, and its own starting hours and material rates run a little higher besides. The three-way comparison prices your same opening under single-swing, dual-swing, and slide starting kits so you can see which style actually wins once columns and operators are counted."}},{"@type":"Question","name":"Does the gate material change more than just the leaf price?","acceptedAnswer":{"@type":"Answer","text":"Yes. Steel and wood carry a weight factor above aluminum, which raises both the leaf material cost and the hang hours for the same opening width, while vinyl and chain-link carry a weight factor below aluminum and lower both. Everything else — columns, power, loops, and access — prices the same regardless of leaf material."}},{"@type":"Question","name":"Is my data uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No account and no network requests — the calculator runs entirely in your browser. Your bid is saved in this browser’s local storage between visits, and a bid link you copy carries those same numbers in the page’s URL hash rather than sending anything to a server."}},{"@type":"Question","name":"What’s the difference between the bid price and the walk-away price?","acceptedAnswer":{"@type":"Answer","text":"The bid price already includes your target margin on top of labor, materials, and overhead. The walk-away price is the total cost underneath it — operators, leaves, columns, power, access hardware, and labor — the point below which the job stops being profitable at all."}},{"@type":"Question","name":"Does this check UL 325 safety requirements or electrical code?","acceptedAnswer":{"@type":"Answer","text":"No. This is not a gate specification, a UL 325 determination, a permit, an electrical design, or an engineering stamp. Loops, keypads, battery backup, and edge sensors are line items you choose to include; whether a specific installation meets the safety standard is a judgment call for whoever pulls the permit, not something this arithmetic decides."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What does this gate estimate include?","acceptedAnswer":{"@type":"Answer","text":"The price adds up operator kits by leaf count, the gate leaves themselves by opening width and material, new columns or posts when you are not reusing existing hardware, AC trenching or a solar kit, vehicle loops, a keypad, battery backup, extra remotes, edge sensors, a permit line, travel and equipment, overhead, and your target margin — all from the opening, style, and rates you enter, not a flat “automatic gate” price."}},{"@type":"Question","name":"Why does a dual swing cost more than a single swing on the same opening?","acceptedAnswer":{"@type":"Answer","text":"A dual-swing gate is priced as two operators and typically three new columns against a single swing’s one operator and two columns, and its own starting hours and material rates run a little higher besides. The three-way comparison prices your same opening under single-swing, dual-swing, and slide starting kits so you can see which style actually wins once columns and operators are counted."}},{"@type":"Question","name":"Does the gate material change more than just the leaf price?","acceptedAnswer":{"@type":"Answer","text":"Yes. Steel and wood carry a weight factor above aluminum, which raises both the leaf material cost and the hang hours for the same opening width, while vinyl and chain-link carry a weight factor below aluminum and lower both. Everything else — columns, power, loops, and access — prices the same regardless of leaf material."}},{"@type":"Question","name":"Is my data uploaded anywhere?","acceptedAnswer":{"@type":"Answer","text":"No account and no network requests — the calculator runs entirely in your browser. Your bid is saved in this browser’s local storage between visits, and a bid link you copy carries those same numbers in the page’s URL hash rather than sending anything to a server."}},{"@type":"Question","name":"What’s the difference between the bid price and the walk-away price?","acceptedAnswer":{"@type":"Answer","text":"The bid price already includes your target margin on top of labor, materials, and overhead. The walk-away price is the total cost underneath it — operators, leaves, columns, power, access hardware, and labor — the point below which the job stops being profitable at all."}},{"@type":"Question","name":"Does this check UL 325 safety requirements or electrical code?","acceptedAnswer":{"@type":"Answer","text":"No. This is not a gate specification, a UL 325 determination, a permit, an electrical design, or an engineering stamp. Loops, keypads, battery backup, and edge sensors are line items you choose to include; since the 2016 edition, UL 325 requires gate operators to use monitored external entrapment protection (photo eyes or edge sensors), and each entrapment zone of the gate needs it, so price one device per zone rather than one kit per job. Whether a specific installation complies is for the installer and the local inspector to confirm, not something this arithmetic decides."}}]}</script>
   <style>
     :root { color-scheme: light; font-family: system-ui, sans-serif; color: #1e2422; background: #e6e8e4; }
     body { max-width: 1060px; margin: 0 auto; padding: 32px 18px; }
     header { max-width: 740px; margin-bottom: 26px; }
-    h1 { font-size: clamp(2rem, 6vw, 3.4rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.05em; }
+    h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.05em; }
     p { line-height: 1.5; }
     .eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: .08em; color: #3d5a3a; margin: 0 0 6px; }
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .75fr); gap: 18px; align-items: start; }
@@ -113,7 +113,24 @@
       a { text-decoration: none; color: inherit; }
       @page { margin: 16mm; }
     }
-/* proposal:end */</style>
+/* proposal:end */
+    /* pf-result-column: on a wide window the result card owns the right-hand
+       column for every row and everything else stacks on the left, so the
+       sticky card has room to travel and never slides over the FAQ or the
+       proposal (docs/reports/polish-2026-11-11-result-column.md). */
+    @media (min-width: 781px) {
+      main.layout > :not(.result), main.layout > section:not(.result), main.layout > #proposalSection { grid-column: 1; }
+      main.layout > .result { grid-column: 2; grid-row: 1 / span 3; }
+    }
+</style>
+  <!-- select-span:start -->
+  <style>
+    /* A field whose longest choice is wider than its column takes the whole row, so the choice
+       reads in full instead of being cut under the arrow. Written by platform/pages/select-span.mjs
+       (docs/reports/polish-2026-11-14-select-span.md); re-run it after changing the options. */
+    div.fields > label:has(> #jobPresets) { grid-column: 1 / -1; }
+  </style>
+  <!-- select-span:end -->
 </head>
 <body>
   <header>
@@ -186,6 +203,7 @@
           <label>Site / travel hours <input id="siteHours" type="number" min="0" step="0.25" value="0.75"></label>
           <label>Operator kit each <input id="operatorEach" type="number" min="0" step="10" value="1450"></label>
           <label>Gate leaf / lf <input id="gatePerLf" type="number" min="0" step="1" value="85"></label>
+          <label>Leaf rates quoted at height (ft) <input id="rateHeightFt" type="number" min="1" step="0.25" value="5"></label>
           <label>Column / post each <input id="columnEach" type="number" min="0" step="5" value="0"></label>
           <label>Vehicle loop each <input id="loopEach" type="number" min="0" step="5" value="185"></label>
           <label>Keypad kit <input id="keypadKit" type="number" min="0" step="5" value="320"></label>
@@ -323,8 +341,7 @@
       <h3>Does this check UL 325 safety requirements or electrical code?</h3>
       <p>No. This is not a gate specification, a UL 325 determination, a permit, an electrical design,
         or an engineering stamp. Loops, keypads, battery backup, and edge sensors are line items you
-        choose to include; whether a specific installation meets the safety standard is a judgment call
-        for whoever pulls the permit, not something this arithmetic decides.</p>
+        choose to include; since the 2016 edition, UL 325 requires gate operators to use monitored external entrapment protection (photo eyes or edge sensors), and each entrapment zone of the gate needs it, so price one device per zone rather than one kit per job. Whether a specific installation complies is for the installer and the local inspector to confirm, not something this arithmetic decides.</p>
     </section>
   </main><!-- proposal:begin — generated by platform/proposal/adopt.mjs -->
   <!-- The proposal the customer receives. Hidden on screen until previewed, and
@@ -340,7 +357,7 @@
     <p><strong>Nothing leaves your browser.</strong> Every number stays on this device. Your bid is saved in this browser so it is still here next visit, and &ldquo;Start a fresh bid&rdquo; deletes it; a bid link you copy holds those same numbers in the address itself, so treat one like your rate sheet. Usage counts are anonymous tallies of which features were used, stored locally, and never include your opening width, wages, costs, or prices.</p>
     <p>Related: <a href="how-much-to-charge-to-install-an-automatic-gate.html">How much to charge to install an automatic gate</a>. Already run a field-service platform? See <a href="vs-jobber.html">this calculator vs. Jobber</a>. Still quoting a flat special? See <a href="vs-a-flat-4500-special.html">this calculator vs. a flat $4,500 special</a>.</p>
     <p>Pricing a lockout, rekey, or lock install on the same property instead of a gate? The <a href="../locksmith-bid-calculator/">locksmith bid calculator</a> prices labor, travel, after-hours premium, and a minimum service charge &mdash; nothing uploaded.</p>
-    <p class="support">Free and open source. If it wins you a job, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> &mdash; <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If it wins you a job, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> &mdash; <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -353,7 +370,7 @@
       suggestedPowerKit,
       suggestedStyleKit,
     } from './calc.mjs';
-    import { recordUsage, readOptOut, writeOptOut } from './usage.mjs';
+    import { recordUsage, readOptOut, writeOptOut, usageStorage } from './usage.mjs';
 // proposal:begin — generated by platform/proposal/adopt.mjs
     import {
       COMPANY_FIELDS, buildProposal, renderProposalHtml, scopeLines, loadCompany, saveCompany, forgetCompany,
@@ -366,7 +383,7 @@
       'openingWidthFt','leafHeightFt','loops','extraRemotes',
       'hoursTrip','hoursPerOperator','hoursPerLfGate','hoursPerColumn','hoursPerLoop',
       'hoursTrench','hoursSolar','hoursAccess','siteHours',
-      'operatorEach','gatePerLf','columnEach','loopEach','keypadKit','solarKit',
+      'operatorEach','gatePerLf','rateHeightFt','columnEach','loopEach','keypadKit','solarKit',
       'batteryKit','remoteEach','photoEyeKit','edgeKit','trenchMaterial','permitFee',
       'hourlyWage','burdenRate','travelAndEquipment','overheadRate','targetMargin',
       'proposedPrice',
@@ -396,7 +413,7 @@
     });
 
     function count(event) {
-      recordUsage(localStorage, el('usageOptOut').checked, event);
+      recordUsage(usageStorage(), el('usageOptOut').checked, event);
     }
 
     function applyKit(rates, ids, force) {
@@ -777,8 +794,15 @@
       };
     }
 
+    // Reading the `localStorage` global throws SecurityError when the
+    // visitor blocks site data. The business block is a convenience: with no
+    // store it is simply not remembered, and the proposal still prints.
+    function companyStorage() {
+      try { return localStorage; } catch { return null; }
+    }
+
     function restoreCompany() {
-      const saved = loadCompany(localStorage, COMPANY_KEY);
+      const saved = loadCompany(companyStorage(), COMPANY_KEY);
       for (const field of COMPANY_FIELDS) {
         if (saved[field]) el(field).value = saved[field];
       }
@@ -807,7 +831,7 @@
     function showProposal() {
       const result = calculateBid(readInput());
       const proposal = buildProposal(readProposalInput(result));
-      saveCompany(localStorage, COMPANY_KEY, Object.fromEntries(
+      saveCompany(companyStorage(), COMPANY_KEY, Object.fromEntries(
         COMPANY_FIELDS.map(field => [field, el(field).value]),
       ));
       el('proposalDoc').innerHTML =
@@ -852,7 +876,7 @@
       }
       el('proposalStatus').textContent = `Proposal ${proposal.reference} ready`;
       count('proposal_printed');
-      el('proposalDoc').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      el('proposalDoc').scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: 'start' });
       // After paint, so the browser renders the document before the sheet is
       // captured; without it an empty page can go to the printer.
       requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
@@ -863,7 +887,7 @@
     document.addEventListener('change', refreshProposal);
     el('printProposal').addEventListener('click', printProposal);
     el('forgetCompany').addEventListener('click', () => {
-      forgetCompany(localStorage, COMPANY_KEY);
+      forgetCompany(companyStorage(), COMPANY_KEY);
       for (const field of COMPANY_FIELDS) el(field).value = '';
       el('proposalDoc').hidden = true;
       el('proposalStatus').textContent = 'Business details removed from this device';
@@ -882,8 +906,8 @@
     {
       const usageControl = document.getElementById('usageOptOut');
       if (usageControl) {
-        usageControl.checked = readOptOut(localStorage);
-        usageControl.addEventListener('change', () => writeOptOut(localStorage, usageControl.checked));
+        usageControl.checked = readOptOut(usageStorage());
+        usageControl.addEventListener('change', () => writeOptOut(usageStorage(), usageControl.checked));
       }
     }
   </script>

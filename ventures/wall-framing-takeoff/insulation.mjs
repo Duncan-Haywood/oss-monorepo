@@ -8,14 +8,16 @@
 // the bag, with a coverage you type from the label; the bag count adds waste.
 // A 2x4 cavity is 3.5 in deep and a 2x6 5.5 in; the R-value is a label figure
 // you type (defaults: R-15 in 2x4, R-21 in 2x6), not computed.
+import { roofSpacing } from "./roof.mjs";
 import { formatLength, DEPTH, THICK } from "./engine.mjs";
 import { joistCentres } from "./floor.mjs";
 
 const DEFAULT_R = { "2x4": 15, "2x6": 21 };
 
+import { textNumberErrors } from "./numfields.mjs";
 /** @typedef {{ rValue?: number, rPerInch?: number, bagCuFt?: number, price?: number, heel?: number, baffles?: boolean, baffleLength?: number, baffleWidth?: number, ceiling?: { width: number, depth: number }[] }} Attic */
-/** @typedef {{ continuousR?: number, sheathingR?: number, drywallR?: number, insideFilmR?: number, outsideFilmR?: number, framingRPerInch?: number, assumedFramingFraction?: number, ceilingR?: number, ceilingFromAttic?: boolean, windowU?: number, doorU?: number, designDeltaF?: number, heatingDegreeDays?: number, slabEdgeF?: number, ach50?: number, nFactor?: number, volumeCuFt?: number }} Assembly */
-/** @typedef {{ bagSqFt?: number, waste?: number, rValue?: number, price?: number, attic?: Attic, rim?: boolean, assembly?: Assembly | boolean }} Insulation */
+/** @typedef {{ continuousR?: number, sheathingR?: number, drywallR?: number, insideFilmR?: number, outsideFilmR?: number, framingRPerInch?: number, assumedFramingFraction?: number, ceilingR?: number, ceilingFromAttic?: boolean, windowU?: number, doorU?: number, designDeltaF?: number, heatingDegreeDays?: number, heatingSystems?: {name?: string, efficiency: number, unitBtu: number, pricePerUnit: number}[], slabEdgeF?: number, ach50?: number, nFactor?: number, volumeCuFt?: number, ventFloorSqFt?: number, ventBedrooms?: number, ventRecoveryEff?: number }} Assembly */
+/** @typedef {{ bagSqFt?: number, waste?: number, rValue?: number, price?: number, attic?: Attic, rim?: boolean, assembly?: Assembly | boolean, partitions?: boolean }} Insulation */
 
 // Typical handbook layer values (ASHRAE Fundamentals), typed defaults: replace with your product's
 // label figures. Wood framing is R-1.25 per inch; 25% is the usual guessed framing fraction of a 16 in wall.
@@ -26,6 +28,11 @@ const SIZE_DEPTH = { "2x4": 3.5, "2x6": 5.5 };
 export function validateInsulation(d) {
   const e = [];
   if (d == null || typeof d !== "object" || Array.isArray(d)) return ["Insulation settings are an object."];
+  e.push(...textNumberErrors(d, ['bagSqFt', 'waste', 'rValue', 'price']));
+  if (d.attic && typeof d.attic === "object") e.push(...textNumberErrors(d.attic, ['rValue', 'rPerInch', 'bagCuFt', 'price', 'heel', 'baffleLength', 'baffleWidth']).map((x) => "Attic " + x));
+  if (d.assembly && typeof d.assembly === "object") e.push(...textNumberErrors(d.assembly, ['ach50', 'assumedFramingFraction', 'ceilingR', 'continuousR', 'designDeltaF', 'doorU', 'drywallR', 'framingRPerInch', 'heatingDegreeDays', 'insideFilmR', 'nFactor', 'outsideFilmR', 'sheathingR', 'slabEdgeF', 'ventBedrooms', 'ventFloorSqFt', 'ventRecoveryEff', 'volumeCuFt', 'windowU']).map((x) => "Assembly " + x));
+  if (e.length) return e;
+  if (d.partitions != null && typeof d.partitions !== "boolean") e.push("Insulation partitions is true (also fill interior partitions, e.g. sound batts) or false.");
   if (d.bagSqFt != null && !(d.bagSqFt >= 10 && d.bagSqFt <= 500)) e.push("Insulation bag coverage must be between 10 and 500 sq ft.");
   if (d.waste != null && !(d.waste >= 0 && d.waste <= 0.3)) e.push("Insulation waste must be between 0 and 0.3.");
   if (d.rValue != null && !(d.rValue > 0 && d.rValue <= 60)) e.push("R-value must be between 0 and 60.");
@@ -39,7 +46,19 @@ export function validateInsulation(d) {
     if (a.slabEdgeF != null && !(a.slabEdgeF >= 0 && a.slabEdgeF <= 2)) e.push("Assembly slabEdgeF must be between 0 and 2 (BTU/h per ft of edge per F).");
     for (const [k, lo, hi] of /** @type {const} */ ([["ach50", 0, 40], ["nFactor", 5, 40], ["volumeCuFt", 100, 200000]])) if (a[k] != null && !(a[k] >= lo && a[k] <= hi)) e.push(`Assembly ${k} must be between ${lo} and ${hi}.`);
     if ((a.ach50 != null || a.nFactor != null || a.volumeCuFt != null) && !(a.ach50 != null && a.nFactor != null && a.volumeCuFt != null)) e.push("Air leakage needs all three of ach50 (blower-door result), nFactor (climate/height divisor) and volumeCuFt.");
+    for (const [k, lo, hi] of /** @type {const} */ ([["ventFloorSqFt", 100, 50000], ["ventBedrooms", 0, 20], ["ventRecoveryEff", 0, 0.95]])) if (a[k] != null && !(a[k] >= lo && a[k] <= hi)) e.push(`Assembly ${k} must be between ${lo} and ${hi}.`);
+    if (a.ventBedrooms != null && a.ventBedrooms >= 0 && a.ventBedrooms <= 20 && !Number.isInteger(a.ventBedrooms)) e.push("Assembly ventBedrooms must be a whole number of bedrooms.");
+    if ((a.ventFloorSqFt != null) !== (a.ventBedrooms != null)) e.push("Ventilation needs both ventFloorSqFt (conditioned floor area) and ventBedrooms; ASHRAE 62.2 rate = 0.03 x floor area + 7.5 x (bedrooms + 1) cfm.");
+    if (a.ventRecoveryEff != null && a.ventFloorSqFt == null) e.push("ventRecoveryEff (heat-recovery effectiveness) needs ventFloorSqFt and ventBedrooms.");
     if (a.heatingDegreeDays != null && !(a.heatingDegreeDays > 0 && a.heatingDegreeDays <= 15000)) e.push("Assembly heatingDegreeDays must be between 0 and 15000 (F-days, base 65).");
+    if (a.heatingSystems != null) {
+      if (!Array.isArray(a.heatingSystems)) e.push("Assembly heatingSystems is a list of {name, efficiency, unitBtu, pricePerUnit}.");
+      else for (const s of a.heatingSystems) {
+        if (!s || !(s.efficiency > 0 && s.efficiency <= 8)) e.push("Each heating system needs an efficiency above 0 and at most 8 (AFUE as a fraction, e.g. 0.95, or a heat pump's seasonal COP).");
+        if (!s || !(s.unitBtu > 0)) e.push("Each heating system needs unitBtu, the heat in one priced unit of fuel (BTU per kWh, therm, gallon or cubic foot).");
+        if (!s || !(s.pricePerUnit >= 0)) e.push("Each heating system needs pricePerUnit, the price of one unit of fuel.");
+      }
+    }
     if (a.assumedFramingFraction != null && !(a.assumedFramingFraction > 0 && a.assumedFramingFraction < 0.6)) e.push("Assembly assumedFramingFraction must be between 0 and 0.6.");
   }
   const a = d.attic;
@@ -48,7 +67,8 @@ export function validateInsulation(d) {
     if (a.rPerInch != null && !(a.rPerInch >= 1 && a.rPerInch <= 8)) e.push("Attic R per inch must be between 1 and 8 (read it from the bag's coverage chart).");
     if (a.bagCuFt != null && !(a.bagCuFt > 0 && a.bagCuFt <= 200)) e.push("Attic bag volume must be between 0 and 200 cubic feet.");
     if (a.heel != null && !(a.heel >= 1 && a.heel <= 30)) e.push("Attic heel height must be between 1 and 30 inches (the clear height above the top plate at the eave).");
-    for (const c of a.ceiling || []) if (!(c.width > 0 && c.depth > 0)) e.push("Each attic ceiling rectangle needs a positive width and depth (inches).");
+    if (a.ceiling != null && !Array.isArray(a.ceiling)) e.push("Attic ceiling is a list of {width, depth} rectangles (inches).");
+    else for (const c of a.ceiling || []) if (!(c && c.width > 0 && c.depth > 0)) e.push("Each attic ceiling rectangle needs a positive width and depth (inches).");
   }
   return e;
 }
@@ -86,7 +106,7 @@ function layoutAttic(a, waste, drywall, roof) {
   if (a.baffles) {
     if (!(roof && roof.length > 0)) return { ok: false, errors: ["Eave baffles need a plan `roof` (its length and rafter or truss spacing give the bays)."] };
     // one baffle per bay between neighbouring rafters or trusses, on both eaves of a gable (the ridge-parallel sides)
-    const spacing = roof.trusses?.spacing ?? roof.spacing ?? 16;
+    const spacing = roofSpacing(roof); // as roof.mjs lays them: trusses default to 24 in, rafters to 16 (red team 2026-12-01)
     const bays = Math.ceil(roof.length / spacing - 1e-9);
     const baffleWidth = a.baffleWidth ?? 22.5; // vent chutes are sold to fit a 24 in o.c. bay (22.5 in clear between 1.5 in framing); a wider bay needs two
     const perEave = bays * Math.ceil((spacing - 1.5) / baffleWidth - 1e-9);
@@ -105,6 +125,9 @@ function layoutAttic(a, waste, drywall, roof) {
  * @param {{ walls: any[] }} result the takeoff result (members placed per wall)
  */
 export function layoutInsulation(d, plan, result) {
+  if (!plan || typeof plan !== "object" || !result || typeof result !== "object" || !Array.isArray(result.walls)) {
+    throw new TypeError("layoutInsulation needs a plan and a takeoff result with a walls list");
+  }
   let full = layoutWalls(d, plan, result);
   if (!full.ok) return full;
   if (d.rim) {
@@ -135,6 +158,20 @@ function addCeilingHeat(e, attic) {
   h.wallUA = h.ua; h.ua += ceilingUA;
   if (a.designDeltaF != null) h.designBtuh = h.ua * a.designDeltaF;
   if (a.heatingDegreeDays != null) h.annualKBtu = (h.ua * 24 * a.heatingDegreeDays) / 1000;
+  h.systems = heatingCosts(h.annualKBtu, a.heatingSystems);
+}
+
+/**
+ * Yearly fuel and cost to deliver the seasonal heat through each typed system: units = heat / (efficiency x
+ * BTU per unit), cost = units x typed price. No fuel price or efficiency is shipped.
+ * @param {number | null} annualKBtu @param {any[] | undefined} systems
+ */
+function heatingCosts(annualKBtu, systems) {
+  if (annualKBtu == null || !systems?.length) return null;
+  return systems.map((s, i) => {
+    const units = (annualKBtu * 1000) / (s.efficiency * s.unitBtu);
+    return { name: s.name || `system ${i + 1}`, units, cost: units * s.pricePerUnit };
+  });
 }
 
 /**
@@ -198,7 +235,8 @@ function effectiveR(walls, d) {
 function heatLoss(e, d, plan) {
   const a = e.settings;
   let win = 0, door = 0;
-  for (const w of plan.walls || []) for (const o of w.openings || []) {
+  // Interior doors (in sheathed:false partitions) are not in the shell.
+  for (const w of plan.walls || []) if (w.sheathed !== false) for (const o of w.openings || []) {
     const sq = (o.width * o.height) / 144;
     if (o.kind === "door") door += sq; else win += sq;
   }
@@ -212,13 +250,17 @@ function heatLoss(e, d, plan) {
   // Air leakage: natural ACH = ACH50 / N (typed); sensible load 0.018 BTU/h per cu ft per F (air density x specific heat).
   const achNat = a.ach50 != null ? a.ach50 / /** @type {number} */ (a.nFactor) : null;
   const infiltrationUA = achNat != null ? 0.018 * /** @type {number} */ (a.volumeCuFt) * achNat : null;
-  const ua = opaqueUA + (winUA ?? 0) + (doorUA ?? 0) + (slabEdgeUA ?? 0) + (infiltrationUA ?? 0);
+  // Mechanical ventilation: ASHRAE 62.2 whole-house rate, sensible load 1.08 BTU/h per cfm per F, less typed heat-recovery effectiveness.
+  const ventCfm = a.ventFloorSqFt != null ? 0.03 * a.ventFloorSqFt + 7.5 * (/** @type {number} */ (a.ventBedrooms) + 1) : null;
+  const ventilationUA = ventCfm != null ? 1.08 * ventCfm * (1 - (a.ventRecoveryEff ?? 0)) : null;
+  const ua = opaqueUA + (winUA ?? 0) + (doorUA ?? 0) + (slabEdgeUA ?? 0) + (infiltrationUA ?? 0) + (ventilationUA ?? 0);
   return {
-    achNat, infiltrationUA,
+    achNat, infiltrationUA, ventCfm, ventilationUA,
     slabEdgeFt: a.slabEdgeF != null ? edgeFt : null, slabEdgeUA,
     windowSqFt: win, doorSqFt: door, opaqueUA, windowUA: winUA, doorUA, ua, complete,
     designBtuh: a.designDeltaF != null ? ua * a.designDeltaF : null,
     annualKBtu: a.heatingDegreeDays != null ? (ua * 24 * a.heatingDegreeDays) / 1000 : null,
+    systems: heatingCosts(a.heatingDegreeDays != null ? (ua * 24 * a.heatingDegreeDays) / 1000 : null, a.heatingSystems),
   };
 }
 
@@ -232,15 +274,23 @@ function layoutWalls(d, plan, result) {
   /** @type {Map<string, number>} */
   const bySize = new Map();
   let framedSqIn = 0, panelSqIn = 0, openSqIn = 0;
+  /** @type {any[]} */
+  const partitions = [];
   for (const rw of result.walls) {
     const pw = plan.walls.find((/** @type {any} */ w) => w.id === rw.id) || {};
     const size = rw.stud || "2x4";
+    // A sheathed:false wall is an interior partition: no inside-outside heat flow, so it is left out of the
+    // shell (bags, effective R, heat loss) unless `partitions: true` asks for its cavities too (sound batts),
+    // which are then counted in their own row and never in the effective R or heat loss.
+    const interior = pw.sheathed === false;
+    if (interior && !d.partitions) continue;
     let top = 0;
     for (const m of rw.members) top = Math.max(top, m.y + m.h);
     const panel = rw.length * top;
     const framed = rw.members.reduce((/** @type {number} */ s, /** @type {any} */ m) => s + m.w * m.h, 0);
     const ro = (pw.openings || []).reduce((/** @type {number} */ s, /** @type {any} */ o) => s + o.width * o.height, 0);
     const cavity = Math.max(0, panel - framed - ro);
+    if (interior) { partitions.push({ id: rw.id, size, cavitySqFt: cavity / 144 }); continue; }
     panelSqIn += panel; framedSqIn += framed; openSqIn += ro;
     bySize.set(size, (bySize.get(size) || 0) + cavity);
     const opaque = framed + cavity; // panel less rough openings
@@ -251,11 +301,14 @@ function layoutWalls(d, plan, result) {
     const r = d.rValue ?? DEFAULT_R[/** @type {"2x4"|"2x6"} */ (size)] ?? null;
     return { size, cavitySqFt: sqFt, rValue: r, bags: Math.ceil((sqFt * (1 + waste)) / bag - 1e-9) };
   });
-  const bags = sizes.reduce((s, x) => s + x.bags, 0);
+  const partitionSqFt = partitions.reduce((s, x) => s + x.cavitySqFt, 0);
+  const partitionBags = d.partitions ? Math.ceil((partitionSqFt * (1 + waste)) / bag - 1e-9) : 0;
+  const bags = sizes.reduce((s, x) => s + x.bags, 0) + partitionBags;
   const assembly = d.assembly ? effectiveR(walls, d) : null;
   if (assembly) assembly.heat = heatLoss(assembly, d, plan);
   return {
     ok: true, errors: [], walls, sizes, bags, assembly, bagSqFt: bag, waste,
+    partitions: d.partitions ? { walls: partitions, cavitySqFt: partitionSqFt, bags: partitionBags } : null,
     cavitySqFt: sizes.reduce((s, x) => s + x.cavitySqFt, 0),
     framingShare: panelSqIn > 0 ? framedSqIn / panelSqIn : 0,
     openingSqFt: openSqIn / 144,
@@ -268,6 +321,8 @@ export function insulationText(d) {
   const l = [];
   l.push(`  ${d.bags} bags at ${d.bagSqFt} sq ft (${d.cavitySqFt.toFixed(0)} sq ft of open cavity plus ${(100 * d.waste).toFixed(0)}% waste; framing takes ${(100 * d.framingShare).toFixed(1)}% of the wall panels)`);
   for (const s of d.sizes) l.push(`    ${s.size} cavities: ${s.cavitySqFt.toFixed(0)} sq ft, R-${s.rValue ?? "?"} -> ${s.bags} bags`);
+  if (d.partitions) l.push(`    interior partitions (sound batts): ${d.partitions.cavitySqFt.toFixed(0)} sq ft -> ${d.partitions.bags} bags; not in the effective R or heat loss`);
+  else l.push("    exterior walls only: walls marked as partitions (no sheathing) are left out; set partitions to fill them too");
   if (d.cost != null) l.push(`  bags at ${d.price} each: ${d.cost.toFixed(2)}`);
   const e = d.assembly;
   if (e) {
@@ -276,11 +331,14 @@ export function insulationText(d) {
     const h = e.heat;
     if (h) {
       l.push(`  Wall heat loss (conduction): UA ${h.ua.toFixed(1)} BTU/h per F = opaque ${h.opaqueUA.toFixed(1)}${h.windowUA != null ? ` + windows ${h.windowUA.toFixed(1)} (${h.windowSqFt.toFixed(0)} sq ft)` : ""}${h.doorUA != null ? ` + doors ${h.doorUA.toFixed(1)} (${h.doorSqFt.toFixed(0)} sq ft)` : ""}${h.complete ? "" : ` (INCOMPLETE: type windowU/doorU for the ${h.windowUA == null && h.windowSqFt > 0 ? `${h.windowSqFt.toFixed(0)} sq ft of windows` : ""}${h.windowUA == null && h.windowSqFt > 0 && h.doorUA == null && h.doorSqFt > 0 ? " and " : ""}${h.doorUA == null && h.doorSqFt > 0 ? `${h.doorSqFt.toFixed(0)} sq ft of doors` : ""}; they are left out)`}`);
-      if (h.infiltrationUA != null) l.push(`    Air leakage: ${e.settings.ach50} ACH50 / N ${e.settings.nFactor} = ${h.achNat.toFixed(2)} natural air changes per hour x ${e.settings.volumeCuFt} cu ft x 0.018 adds ${h.infiltrationUA.toFixed(1)}; mechanical ventilation is not in it`);
+      if (h.slabEdgeUA != null) l.push(`    Slab edge: ${h.slabEdgeFt.toFixed(1)} ft of exterior wall x F-factor ${e.settings.slabEdgeF} adds ${h.slabEdgeUA.toFixed(1)} (the F-factor is the one you typed from your code table)`);
+      if (h.infiltrationUA != null) l.push(`    Air leakage: ${e.settings.ach50} ACH50 / N ${e.settings.nFactor} = ${h.achNat.toFixed(2)} natural air changes per hour x ${e.settings.volumeCuFt} cu ft x 0.018 adds ${h.infiltrationUA.toFixed(1)}${h.ventilationUA != null ? "" : "; mechanical ventilation is not in it"}`);
+      if (h.ventilationUA != null) l.push(`    Ventilation: ASHRAE 62.2 rate ${h.ventCfm.toFixed(1)} cfm (0.03 x ${e.settings.ventFloorSqFt} sq ft + 7.5 x (${e.settings.ventBedrooms} + 1)) x 1.08${e.settings.ventRecoveryEff ? ` x (1 - ${e.settings.ventRecoveryEff} recovery)` : ""} adds ${h.ventilationUA.toFixed(1)}; a typed rate other than 62.2 is not read`);
       if (h.ceilingUA != null) l.push(`    Ceiling under the attic: ${h.ceilingSqFt.toFixed(0)} sq ft at R-${h.ceilingR.toFixed(1)} adds ${h.ceilingUA.toFixed(1)} (walls ${h.wallUA.toFixed(1)}); the totals below include it`);
       if (h.designBtuh != null) l.push(`    Design load through the ${h.ceilingUA != null ? "shell" : "walls"}: ${Math.round(h.designBtuh).toLocaleString("en-US")} BTU/h at ${e.settings.designDeltaF} F inside-outside`);
       if (h.annualKBtu != null) l.push(`    Seasonal conduction: ${Math.round(h.annualKBtu).toLocaleString("en-US")} kBTU at ${e.settings.heatingDegreeDays} heating degree-days (base 65 F)`);
-      l.push(`    ${h.ceilingUA != null ? "Walls and flat ceiling only: floor, air leakage" : "Walls only: roof, floor, air leakage"} and ventilation are not in it, so it is not a Manual J load. Window and door U-factors and the climate figures are the ones you typed.`);
+      for (const y of h.systems || []) l.push(`    Heating cost, ${y.name}: ${y.units.toFixed(1)} units of fuel a year, ${y.cost.toFixed(2)} (efficiency and prices are the ones you typed)`);
+      { const out = [h.ceilingUA != null ? null : "roof", "floor", h.infiltrationUA != null ? null : "air leakage", h.ventilationUA != null ? null : "ventilation"].filter(Boolean); l.push(`    Not in it: ${out.join(", ")}; so it is not a Manual J load. Window and door U-factors and the climate figures are the ones you typed.`); }
     }
     l.push("    Layer values are typical handbook figures you can replace (insulation.assembly); windows, doors, air leakage and compressed batts are not in it. Not an energy-code compliance check.");
   }

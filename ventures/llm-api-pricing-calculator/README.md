@@ -10,7 +10,7 @@ usually while forgetting that cached tokens exist at all.
 **Browser tool** (no install, nothing uploaded): open
 [`index.html`](index.html) directly in a browser, or serve this directory
 statically. It is live at
-[`llm-api-pricing-calculator`](https://duncan-haywood.github.io/oss-monorepo/llm-api-pricing-calculator/)
+[`llm-api-pricing-calculator`](https://marisstella.app/llm-api-pricing-calculator/)
 in the portfolio's GitHub Pages catalogue — see `VENTURE.yaml`'s
 `links.production`. The static surface includes crawlable `robots.txt` and
 `sitemap.xml` files and a [guide on why cached tokens usually dominate an
@@ -71,7 +71,7 @@ identifiers, cookies, or third-party service involved. Toggle the checkbox on
 the page to turn it off; Do Not Track and Global Privacy Control disable it
 automatically. See `usage.mjs` / `usage.test.mjs`.
 
-Free and open source. [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood)
+Free to use and source available. [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood)
 is optional and never changes what the tool does.
 
 ## Tests

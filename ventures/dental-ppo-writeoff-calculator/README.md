@@ -4,7 +4,7 @@ What each insurance plan actually pays a dental practice, per carrier, in the
 practice's own dollars — and which of them buy chair time for less than the
 chair costs to keep open.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/dental-ppo-writeoff-calculator/
+**Live tool:** https://marisstella.app/dental-ppo-writeoff-calculator/
 
 Free, runs entirely in the browser, no account, no upload, no patient data.
 
@@ -129,6 +129,6 @@ No affiliation with, endorsement by, or sponsorship from any named company is im
 
 ## Licence
 
-MIT — see [LICENSE](LICENSE).
+FSL-1.1-MIT — see [LICENSE](LICENSE).
 [Sponsorship](https://github.com/sponsors/Duncan-Haywood) is entirely optional
 and never changes what the tool does.

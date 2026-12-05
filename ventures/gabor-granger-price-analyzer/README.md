@@ -5,7 +5,7 @@ survey respondent said they would buy at and see the demand curve, the revenue-m
 profit-maximising price for a unit cost you enter, price elasticity between tested prices and a bootstrap
 band on the best price.** Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/gabor-granger-price-analyzer/
+**Live tool:** https://marisstella.app/gabor-granger-price-analyzer/
 
 After using this, you can now **rank the prices you tested by revenue and profit and see how often a
 different sample would have picked a different one**.
@@ -43,5 +43,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

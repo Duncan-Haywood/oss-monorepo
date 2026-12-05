@@ -181,6 +181,11 @@ export const INPUT_FIELDS = [
   'monthlyLabelShipments',
 ];
 
+// The page passes each box's raw text, and `'' ?? default` keeps the '',
+// which Number() reads as 0: a cleared final value fee box silently computed
+// a 0% fee. A blank box with a non-zero default takes the default instead.
+const orDefault = (value, fallback) => (value === undefined || value === null || value === '' ? fallback : value);
+
 export function calculateOrder(input) {
   const number = (value, name) => {
     const result = Number(value);
@@ -189,8 +194,8 @@ export function calculateOrder(input) {
   };
   const price = number(input.price, 'Item price');
   const shippingCharged = number(input.shippingCharged ?? 0, 'Shipping charged');
-  const finalValueRate = number(input.finalValueRate ?? 13.6, 'Final value fee rate');
-  const fixedFee = number(input.fixedFee ?? 0.4, 'Per-order fixed fee');
+  const finalValueRate = number(orDefault(input.finalValueRate, 13.6), 'Final value fee rate');
+  const fixedFee = number(orDefault(input.fixedFee, 0.4), 'Per-order fixed fee');
   const promotedRate = number(input.promotedRate ?? 0, 'Promoted listings rate');
   const intlFeeRate = number(input.intlFeeRate ?? 0, 'International fee rate');
   const costOfGoods = number(input.costOfGoods ?? 0, 'Cost of goods');
@@ -200,8 +205,8 @@ export function calculateOrder(input) {
   const targetMargin = number(input.targetMargin ?? 0, 'Target margin');
   const returnRatePercent = number(input.returnRatePercent ?? 0, 'Expected return rate');
   const returnShippingCost = number(input.returnShippingCost ?? 0, 'Return shipping cost');
-  const feeRefundOnReturnPercent = number(input.feeRefundOnReturnPercent ?? 100, 'Fee refund on return');
-  const quantity = number(input.quantity ?? 1, 'Units');
+  const feeRefundOnReturnPercent = number(orDefault(input.feeRefundOnReturnPercent, 100), 'Fee refund on return');
+  const quantity = number(orDefault(input.quantity, 1), 'Units');
   if (!Number.isInteger(quantity) || quantity < 1) throw new Error('Units must be a whole number of at least 1');
   if (targetMargin >= 100) throw new Error('Target margin must be less than 100%');
   if (returnRatePercent > 100) throw new Error('Expected return rate must be at most 100%');
@@ -346,11 +351,11 @@ export function priceToMatchProfit(input, targetProfit) {
     if (!Number.isFinite(result) || result < 0) throw new Error(`${name} must be a non-negative number`);
     return result;
   };
-  const quantity = number(input.quantity ?? 1, 'Units');
+  const quantity = number(orDefault(input.quantity, 1), 'Units');
   if (!Number.isInteger(quantity) || quantity < 1) throw new Error('Units must be a whole number of at least 1');
   const shippingCharged = number(input.shippingCharged ?? 0, 'Shipping charged');
-  const finalValueRate = number(input.finalValueRate ?? 13.6, 'Final value fee rate');
-  const fixedFee = number(input.fixedFee ?? 0.4, 'Per-order fixed fee');
+  const finalValueRate = number(orDefault(input.finalValueRate, 13.6), 'Final value fee rate');
+  const fixedFee = number(orDefault(input.fixedFee, 0.4), 'Per-order fixed fee');
   const promotedRate = number(input.promotedRate ?? 0, 'Promoted listings rate');
   const intlFeeRate = number(input.intlFeeRate ?? 0, 'International fee rate');
   const costOfGoods = number(input.costOfGoods ?? 0, 'Cost of goods');
@@ -359,7 +364,8 @@ export function priceToMatchProfit(input, targetProfit) {
   const otherCost = number(input.otherCost ?? 0, 'Other cost');
   const percentRate = (finalValueRate + promotedRate + intlFeeRate) / 100;
   if (percentRate >= 1) return Infinity;
-  const fixedPerUnit = fixedFee + costOfGoods + shippingCost + packagingCost + otherCost;
+  // The fixed fee is per order, so a batch pays it once (as calculateOrder does).
+  const fixedPerUnit = fixedFee / quantity + costOfGoods + shippingCost + packagingCost + otherCost;
   const price = (profit / quantity + fixedPerUnit) / (1 - percentRate) - shippingCharged;
   return Math.round(Math.max(0, price) * 100) / 100;
 }
@@ -424,9 +430,11 @@ export function calculateSourcingCeiling(input, targetRoi) {
   const target = Number(targetRoi);
   if (!Number.isFinite(target) || target < 0) throw new Error('Target ROI must be a non-negative number');
   // Validate the seller's actual inputs first so a bad cost of goods or
-  // quantity is not silently replaced by the zero-cost, one-unit baseline.
+  // quantity is not silently replaced by the zero-cost baseline.
   const current = calculateOrder(input);
-  const baseline = calculateOrder({ ...input, costOfGoods: 0, quantity: 1 });
+  // Same quantity, so the one per-order fixed fee is spread across the batch
+  // the way calculateOrder spreads it, rather than charged to every unit.
+  const baseline = calculateOrder({ ...input, costOfGoods: 0 });
   const otherCashPerUnit = Number(input.shippingCost ?? 0) + Number(input.packagingCost ?? 0) + Number(input.otherCost ?? 0);
   const targetRate = target / 100;
   const numerator = baseline.unitProfit - targetRate * otherCashPerUnit;
@@ -649,7 +657,7 @@ export function listingFormatNote(comparison) {
     throw new Error('Listing-format comparison is missing rows');
   }
   const money = (value) => {
-    const format = (value) => `$${value.toFixed(2)}`;
+    const format = (value) => `$${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     const text = format(Math.abs(value));
     return value < 0 && /[1-9]/.test(text) ? `-${text}` : text;
   };
@@ -781,7 +789,7 @@ export function partialRefundNote(comparison) {
   }
   const money = (value) => {
     const sign = value < 0 ? '-' : '';
-    return `${sign}$${Math.abs(value).toFixed(2)}`;
+    return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
   const { partial, takeReturn, keepItemFull } = comparison;
   const gap = money(Math.abs(partial.kept - takeReturn.kept));
@@ -965,7 +973,7 @@ export function authenticityNote(comparison) {
   }
   const money = (value) => {
     const sign = value < 0 ? '-' : '';
-    return `${sign}$${Math.abs(value).toFixed(2)}`;
+    return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
   const { skip, authenticity } = comparison;
   const gap = money(Math.abs(authenticity.expectedProfit - skip.expectedProfit));
@@ -1177,7 +1185,7 @@ export function localPickupNote(comparison) {
   }
   const money = (value) => {
     const sign = value < 0 ? '-' : '';
-    return `${sign}$${Math.abs(value).toFixed(2)}`;
+    return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
   const { ship, pickup } = comparison;
   const gap = money(Math.abs(pickup.expectedProfit - ship.expectedProfit));
@@ -1435,7 +1443,7 @@ export function lotVsSinglesNote(comparison) {
   }
   const money = (value) => {
     const sign = value < 0 ? '-' : '';
-    return `${sign}$${Math.abs(value).toFixed(2)}`;
+    return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
   const { lot, singles } = comparison;
   const gap = money(Math.abs(singles.expectedProfit - lot.expectedProfit));
@@ -1664,7 +1672,7 @@ export function standardEnvelopeNote(comparison) {
   }
   const money = (value) => {
     const sign = value < 0 ? '-' : '';
-    return `${sign}$${Math.abs(value).toFixed(2)}`;
+    return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
   const { tracked, envelope } = comparison;
   const gap = money(Math.abs(envelope.expectedProfit - tracked.expectedProfit));
@@ -1912,7 +1920,7 @@ export function combinedShippingNote(comparison) {
   }
   const money = (value) => {
     const sign = value < 0 ? '-' : '';
-    return `${sign}$${Math.abs(value).toFixed(2)}`;
+    return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
   const { separate, combined } = comparison;
   const gap = money(Math.abs(combined.expectedProfit - separate.expectedProfit));
@@ -2061,7 +2069,7 @@ export function sellerInitiatedOfferNote(comparison) {
   }
   const money = (value) => {
     const sign = value < 0 ? '-' : '';
-    return `${sign}$${Math.abs(value).toFixed(2)}`;
+    return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
   const { wait, offer } = comparison;
   const gap = money(Math.abs(offer.expectedProfit - wait.expectedProfit));
@@ -2585,7 +2593,7 @@ export function promotedAdvancedNote(comparison) {
   }
   const money = (value) => {
     const sign = value < 0 ? '-' : '';
-    return `${sign}$${Math.abs(value).toFixed(2)}`;
+    return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
   const { skip, advanced } = comparison;
   const gap = money(Math.abs(advanced.expectedProfit - skip.expectedProfit));
@@ -2605,7 +2613,7 @@ export function promotedStandardNote(comparison) {
   }
   const money = (value) => {
     const sign = value < 0 ? '-' : '';
-    return `${sign}$${Math.abs(value).toFixed(2)}`;
+    return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
   const { skip, promote } = comparison;
   const gap = money(Math.abs(promote.expectedProfit - skip.expectedProfit));
@@ -2625,7 +2633,7 @@ export function promotedOffsiteNote(comparison) {
   }
   const money = (value) => {
     const sign = value < 0 ? '-' : '';
-    return `${sign}$${Math.abs(value).toFixed(2)}`;
+    return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
   const { skip, offsite } = comparison;
   const gap = money(Math.abs(offsite.expectedProfit - skip.expectedProfit));
@@ -2910,7 +2918,7 @@ export function quantityDiscountNote(comparison) {
   }
   const money = (value) => {
     const sign = value < 0 ? '-' : '';
-    return `${sign}$${Math.abs(value).toFixed(2)}`;
+    return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
   const { singles, discount } = comparison;
   const packedGap = money(Math.abs(discount.soldExpectedProfit - singles.soldExpectedProfit));
@@ -3153,7 +3161,7 @@ export function sellerCouponNote(comparison) {
   }
   const money = (value) => {
     const sign = value < 0 ? '-' : '';
-    return `${sign}$${Math.abs(value).toFixed(2)}`;
+    return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
   const { listed, coupon, drop } = comparison;
   const packedGap = money(Math.abs(coupon.soldExpectedProfit - listed.soldExpectedProfit));
@@ -3357,7 +3365,7 @@ export function immediatePaymentNote(comparison) {
   }
   const money = (value) => {
     const sign = value < 0 ? '-' : '';
-    return `${sign}$${Math.abs(value).toFixed(2)}`;
+    return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
   const { later, immediate } = comparison;
   const packedGap = money(Math.abs(immediate.soldExpectedProfit - later.soldExpectedProfit));
@@ -3600,7 +3608,7 @@ export function topRatedPlusNote(comparison) {
   }
   const money = (value) => {
     const sign = value < 0 ? '-' : '';
-    return `${sign}$${Math.abs(value).toFixed(2)}`;
+    return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
   const { standard, topRated } = comparison;
   const gap = money(Math.abs(topRated.expectedProfit - standard.expectedProfit));
@@ -3787,7 +3795,7 @@ export function managedReturnsNote(comparison) {
   }
   const money = (value) => {
     const sign = value < 0 ? '-' : '';
-    return `${sign}$${Math.abs(value).toFixed(2)}`;
+    return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
   const {
     winner,
@@ -4082,7 +4090,7 @@ export function globalShippingNote(comparison) {
   }
   const money = (value) => {
     const sign = value < 0 ? '-' : '';
-    return `${sign}$${Math.abs(value).toFixed(2)}`;
+    return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
   const { gsp, selfShip } = comparison;
   const packedGap = money(Math.abs(gsp.soldExpectedProfit - selfShip.soldExpectedProfit));
@@ -4270,7 +4278,7 @@ export function storeTiersNote(comparison) {
   }
   const money = (value) => {
     const sign = value < 0 ? '-' : '';
-    return `${sign}$${Math.abs(value).toFixed(2)}`;
+    return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
   const { winner, currentRate, extraKeptOnStarter, starter } = comparison;
   // A seller already on Starter (or a matching fee+rate) drops that
@@ -4438,7 +4446,7 @@ export function bestOfferNote(comparison) {
   }
   const money = (value) => {
     const sign = value < 0 ? '-' : '';
-    return `${sign}$${Math.abs(value).toFixed(2)}`;
+    return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
   const wait = comparison.acceptBeatsWait
     ? ` Accepting keeps ${money(Math.abs(comparison.extraKeptOnAccept))} more than waiting if you only have a ${comparison.chanceOfFullPricePct}% chance of the list price.`
@@ -4623,7 +4631,7 @@ export function freeShippingNote(comparison) {
   }
   const money = (value) => {
     const sign = value < 0 ? '-' : '';
-    return `${sign}$${Math.abs(value).toFixed(2)}`;
+    return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
   const { buyerPays, freeShip } = comparison;
   const stGap = money(Math.abs(freeShip.expectedProfit - buyerPays.expectedProfit));
@@ -4789,7 +4797,7 @@ export function internationalNote(comparison) {
   }
   const money = (value) => {
     const sign = value < 0 ? '-' : '';
-    return `${sign}$${Math.abs(value).toFixed(2)}`;
+    return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
   const buyer = comparison.rows.find((row) => row.id === 'intl_buyer_pays');
   const youShip = comparison.rows.find((row) => row.id === 'intl_you_ship');
@@ -5112,7 +5120,7 @@ export function packageProtectionNote(comparison) {
   }
   const money = (value) => {
     const sign = value < 0 ? '-' : '';
-    return `${sign}$${Math.abs(value).toFixed(2)}`;
+    return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
   const { skip, insure, signature } = comparison;
   const skipLine = `Skip protection at a ${skip.claimRatePercent}% item-not-received claim rate expects ${money(skip.expectedProfit)} after the typed return mix — a claim on that path leaves ${money(skip.claimProfit)}.`;
@@ -5411,7 +5419,7 @@ export function ebayLabelsNote(comparison) {
   }
   const money = (value) => {
     const sign = value < 0 ? '-' : '';
-    return `${sign}$${Math.abs(value).toFixed(2)}`;
+    return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   };
   const { ebay, third, postageOnly } = comparison;
   const ebayLine = `The ${money(ebay.labelCost)} eBay label at a ${ebay.claimRatePercent}% item-not-received claim rate expects ${money(ebay.expectedProfit)} after the typed return mix — a claim on that path leaves ${money(ebay.claimProfit)}.`;

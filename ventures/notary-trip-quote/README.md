@@ -2,7 +2,7 @@
 
 Mobile notaries can now quote an appointment from round-trip mileage, drive time, service time, waiting, witnesses, after-hours work, statutory fees, and a minimum appointment fee. This replaces a hand-built guess with a transparent number that can be copied into a booking conversation.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/notary-trip-quote/
+**Live tool:** https://marisstella.app/notary-trip-quote/
 
 Open `index.html` directly or serve this directory statically. It is a zero-dependency browser app: no account, network call, or API key. Run `node --test` for the arithmetic tests.
 
@@ -27,4 +27,4 @@ Everything runs locally in the browser. No appointment details, locations, names
 
 **No warranty.** This tool is provided free and as-is, without warranty of any kind, express or implied. It is not legal, tax, financial, or business advice, and it does not replace a qualified professional. **You are responsible for reviewing and verifying its output before relying on it**, and for meeting any obligation it helps you prepare for. To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from its use.
 
-MIT licensed. Publishing under the portfolio's public name remains owner-gated.
+FSL-1.1-MIT licensed. Publishing under the portfolio's public name remains owner-gated.

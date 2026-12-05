@@ -4,7 +4,7 @@ After using this, you know what your business expenses add up to, how much of
 that is deductible on each Schedule C line, which expenses are missing a receipt,
 and what to expect to save in tax.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/expense-tracker/
+**Live tool:** https://marisstella.app/expense-tracker/
 
 Free, no account, no watermark, works offline. Everything runs in your browser;
 entries are stored in `localStorage` on your device and never uploaded.
@@ -19,6 +19,6 @@ entries are stored in `localStorage` on your device and never uploaded.
 
 Run the tests: `node --test`. Serve `index.html` from any static host.
 
-Not legal, tax or financial advice; see the disclaimer on the page. MIT licensed.
+Not legal, tax or financial advice; see the disclaimer on the page. FSL-1.1-MIT licensed.
 
 - Income and profit: reads paid (or sent) invoices from [Invoice Maker](../invoice-maker/) on the same device, read-only, excluding sales tax, then shows net profit and a suggested tax set-aside at your rate

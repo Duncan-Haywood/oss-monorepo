@@ -2,7 +2,7 @@
 
 A free browser tool for real estate wholesalers: **enter the after-repair value (or paste sold comps), repairs and your end buyer's terms, and get the most you can offer the seller, whether their asking price works, and what your fee nets by assignment versus double close.**
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/wholesale-real-estate-offer-calculator/
+**Live tool:** https://marisstella.app/wholesale-real-estate-offer-calculator/
 
 After using this, you can **put a number on a seller's offer in a minute and know your fee survives the closing route you pick**, which used to be a 70%-rule scribble and a spreadsheet.
 
@@ -35,5 +35,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

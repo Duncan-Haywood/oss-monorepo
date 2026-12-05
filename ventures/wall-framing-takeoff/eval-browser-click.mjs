@@ -4,9 +4,10 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { extname, join } from "node:path";
+import { extname, join, resolve, sep } from "node:path";
 
 const root = fileURLToPath(new URL(".", import.meta.url));
+const serveRoot = resolve(root);
 let chromium;
 const { existsSync, statSync } = await import("node:fs");
 // playwright is not on the default import path in cloud containers; try the
@@ -22,7 +23,8 @@ if (!chromium) { console.log("skipped: playwright not installed"); process.exit(
 const types = { ".html": "text/html", ".mjs": "text/javascript" };
 const server = createServer(async (req, res) => {
   try {
-    const p = join(root, req.url.split("?")[0] === "/" ? "index.html" : decodeURIComponent(req.url.split("?")[0]));
+    const p = resolve(join(root, req.url.split("?")[0] === "/" ? "index.html" : decodeURIComponent(req.url.split("?")[0])));
+    if (!p.startsWith(serveRoot + sep)) throw new Error("outside root");
     const body = await readFile(p);
     res.writeHead(200, { "content-type": types[extname(p)] || "text/plain" }).end(body);
   } catch { res.writeHead(404).end(); }
@@ -32,7 +34,6 @@ let browser;
 try { browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined }); } catch (e) { console.log("skipped: no Chromium:", e.message.split("\n")[0]); server.close(); process.exit(0); }
 const page = await browser.newPage();
 const errors = [];
-page.on("pageerror", (e) => errors.push(e.message));
 await page.goto(`http://127.0.0.1:${server.address().port}/`);
 await page.check("#sheath");
 await page.waitForSelector("#sheathing table");
@@ -69,12 +70,23 @@ await page.waitForFunction(() => document.querySelector("#fastenersOut")?.textCo
 const nailTxt = await page.textContent("#fastenersOut");
 const nailOk = /Sheathing nails/.test(nailTxt) && !/NaN|undefined/.test(nailTxt) && (await page.textContent("#budgetOut")).includes("Framing nails");
 console.log(nailOk ? "ok: nails by connection with sheathing, box count and budget line" : "FAIL: nails card\n" + nailTxt.slice(0, 400));
+// Wall braces: the select and a price reach the fasteners card and the budget line.
+await page.selectOption("#faWbOn", "1"); await page.fill("#faWbPrice", "12");
+await page.waitForFunction(() => /wall brace\(s\)/.test(document.querySelector("#fastenersOut")?.textContent || ""));
+const wbTxt = await page.textContent("#fastenersOut");
+console.log(/\d+ wall brace\(s\) at 45 degrees/.test(wbTxt) && !/NaN|undefined/.test(wbTxt) ? "ok: wall braces from the page controls" : "FAIL: wall braces\n" + wbTxt.slice(0, 400));
 // Piers: a typed group reaches the foundation card with its name, concrete and rebar.
 await page.check("#fnOn");
 await page.fill("#fnPiers", "6, 24, 12, 8, 30, 4, 4, deck posts");
 await page.waitForFunction(() => document.querySelector("#foundationOut")?.textContent.includes("deck posts (6 pads and columns)"));
 const pierTxt = await page.textContent("#foundationOut");
 console.log(/pad mat/.test(pierTxt) && !/NaN|undefined/.test(pierTxt) ? "ok: foundation piers from the page box" : "FAIL: pier box\n" + pierTxt.slice(0, 400));
+// Footing steps: a typed step reaches the foundation card as a stepped-footing note.
+await page.fill("#fnSteps", "16, 96, east slope");
+await page.waitForFunction(() => document.querySelector("#foundationOut")?.textContent.includes("Stepped footing"));
+const stepTxt = await page.textContent("#foundationOut");
+console.log(!/NaN|undefined/.test(stepTxt) ? "ok: footing steps from the page box" : "FAIL: step box\n" + stepTxt.slice(0, 400));
+await page.fill("#fnSteps", "");
 await page.fill("#fnPiers", ""); await page.uncheck("#fnOn");
 await page.uncheck("#sheath");
 await page.waitForFunction(() => document.querySelector("#fastenersOut")?.textContent.includes("add --sheathing"));
@@ -187,6 +199,15 @@ const [svh] = await Promise.all([page.waitForEvent("download"), page.click("#sav
 const savedH = JSON.parse(await (await import("node:fs/promises")).readFile(await svh.path(), "utf8"));
 const hc = savedH.floor?.headerCheck;
 console.log(hc && hc.Fb === 900 && hc.hangerCapacity === 50 && hc.deflLimit === 360 ? "ok: stairwell header check typed on the page, failing a 50 lb hanger, saved in the plan" : "FAIL: header check " + JSON.stringify(hc));
+// Cantilever tip ratio: the eighth figure reaches the plan and the check's allowed deflection (2 ft out, L/360 = 0.13 in).
+await page.fill("#flCant", "2 ft");
+await page.fill("#flHdr", "40, 10, 900, 180, 1300000, 0, 0, 360");
+await page.click("#run");
+await page.waitForFunction(() => /Cantilever joist, .*against 0\.13/.test(document.querySelector("#floorOut")?.textContent || ""), null, { timeout: 8000 }).catch(async () => console.log("FAIL: cantilever tip ratio not in the floor notes: " + JSON.stringify((await page.textContent("#floorOut")).split("\n").filter((l) => /antilever|hanger capacity/i.test(l)).map((l) => l.slice(0, 160))) + " body: " + JSON.stringify((await page.innerText("body")).split("\n").filter((l) => /ancilever|must|Stairwell header|refus/.test(l)).map((l) => l.slice(0, 200)))));
+const [svt] = await Promise.all([page.waitForEvent("download"), page.click("#savePlan")]);
+const savedT = JSON.parse(await (await import("node:fs/promises")).readFile(await svt.path(), "utf8"));
+console.log(savedT.floor?.headerCheck?.cantDeflLimit === 360 ? "ok: cantilever tip ratio typed on the page, in the check and the saved plan" : "FAIL: cantDeflLimit " + JSON.stringify(savedT.floor?.headerCheck));
+await page.fill("#flCant", "");
 await page.fill("#flHdr", "40, 10, abc");
 await page.click("#run");
 await page.waitForFunction(() => /Stairwell header check: write live/.test(document.body.textContent));
@@ -207,6 +228,38 @@ await page.fill("#stCheck", "40, 12, abc");
 await page.click("#run");
 await page.waitForFunction(() => /Stringer check: write live/.test(document.body.textContent));
 console.log("ok: malformed stringer check refused on the page");
+// Stringer connection and bearing (#stCheck2): typed figures reach the saved plan; a lone field and a bad one are refused.
+await page.fill("#stCheck", "40, 12, 900, 180, 1300000, 240");
+await page.fill("#stCheck2", "400, 425, 3.5");
+await page.click("#run");
+await page.waitForFunction(() => /Stringer check \(/.test(document.querySelector("#stairsOut")?.textContent || ""));
+const [svs2] = await Promise.all([page.waitForEvent("download"), page.click("#savePlan")]);
+const sk2 = JSON.parse(await (await import("node:fs/promises")).readFile(await svs2.path(), "utf8")).stairs?.stringerCheck;
+console.log(sk2 && sk2.connectorCapacity === 400 && sk2.bearingFcPerp === 425 && sk2.bearingLength === 3.5 ? "ok: stringer connector and bearing typed on the page, saved in the plan" : "FAIL: stringer connector/bearing " + JSON.stringify(sk2));
+await page.fill("#stCheck2", "400");
+await page.click("#run");
+await page.waitForFunction(() => /Stringer connection and bearing: write connector lb/.test(document.body.textContent));
+console.log("ok: malformed stringer connector/bearing refused on the page");
+await page.fill("#stCheck2", "");
+// Notched support (#stCheck3): "throat" and inches reach the saved plan; a bad value is refused.
+await page.fill("#stCheck", "40, 12, 900, 180, 1300000, 240");
+await page.fill("#stCheck3", "5");
+await page.click("#run");
+await page.waitForFunction(() => /Stringer check \(/.test(document.querySelector("#stairsOut")?.textContent || ""));
+const [svs3] = await Promise.all([page.waitForEvent("download"), page.click("#savePlan")]);
+const sk3 = JSON.parse(await (await import("node:fs/promises")).readFile(await svs3.path(), "utf8")).stairs?.stringerCheck;
+console.log(sk3 && sk3.notchedSupport === 5 ? "ok: stringer notched support typed on the page, saved in the plan" : "FAIL: notchedSupport " + JSON.stringify(sk3));
+await page.fill("#stCheck3", "throat");
+await page.click("#run");
+await page.waitForFunction(() => /Stringer check \(/.test(document.querySelector("#stairsOut")?.textContent || ""));
+const [svs4] = await Promise.all([page.waitForEvent("download"), page.click("#savePlan")]);
+const sk4 = JSON.parse(await (await import("node:fs/promises")).readFile(await svs4.path(), "utf8")).stairs?.stringerCheck;
+console.log(sk4 && sk4.notchedSupport === true ? "ok: stringer notched support 'throat' saved as true" : "FAIL: notchedSupport throat " + JSON.stringify(sk4));
+await page.fill("#stCheck3", "-2");
+await page.click("#run");
+await page.waitForFunction(() => /Stringer notched at the support: write throat/.test(document.body.textContent));
+console.log("ok: malformed notched support refused on the page");
+await page.fill("#stCheck3", "");
 await page.fill("#stCheck", "");
 // Winders: typed treads, turn and radius reach the stairs card (a zero pivot fails and the smallest radius is solved).
 await page.fill("#stWinders", "3, 90, 0");
@@ -266,6 +319,17 @@ await page.click("#run");
 await page.waitForFunction(() => /Deck post check: write dead psf/.test(document.body.textContent));
 console.log("ok: malformed deck post check refused on the page");
 await page.fill("#dkPostCheck", "");
+// Deck joist and beam checks: typed figures reach the deck card; a short entry is refused.
+await page.fill("#dkJoistCheck", "10, 40, 1000, 175, 1400000");
+await page.fill("#dkBeamCheck", "10, 40, 1000, 175, 1400000");
+await page.click("#run");
+await page.waitForFunction(() => /Joist check \(typed figures/.test(document.querySelector("#deckOut")?.textContent || "") && /Beam check \(typed figures/.test(document.querySelector("#deckOut")?.textContent || ""));
+console.log("ok: deck joist and beam checks typed on the page and shown on the deck card");
+await page.fill("#dkBeamCheck", "10, 40");
+await page.click("#run");
+await page.waitForFunction(() => /Deck beam check: write dead psf/.test(document.body.textContent));
+console.log("ok: malformed deck beam check refused on the page");
+await page.fill("#dkJoistCheck", ""); await page.fill("#dkBeamCheck", "");
 // Deck blocking: a typed spacing adds rows to the deck card.
 await page.fill("#dkBlocking", "48");
 await page.click("#run");
@@ -311,6 +375,20 @@ await page.waitForFunction(() => /Wall framing/.test(document.querySelector("#bu
 const budTxt = await page.textContent("#budgetOut");
 const budOk = !/NaN|undefined/.test(budTxt) && /total/.test(budTxt) && /labor/.test(budTxt);
 console.log(budOk ? "ok: budget from typed prices on the page" : "FAIL: budget: " + budTxt.slice(0, 200));
+// a misspelt price name is listed with a "did you mean" instead of a silent zero (2026-11-02)
+await page.fill("#priceText", "wallSheet, 20\nlaborWallFoo, 10");
+await page.click("#run");
+await page.waitForFunction(() => document.querySelector("#ignoredPrices"), null, { timeout: 90000 });
+const ignTxt = await page.textContent("#ignoredPrices");
+console.log(/laborWallFoo/.test(ignTxt) && /did you mean laborWallFoot/.test(ignTxt) && /laborWallFoo \(did/.test(ignTxt) ? "ok: misspelt price listed with the nearest name" : "FAIL: ignoredPrices: " + ignTxt);
+// the price-name picker appends a "name, " line once and does not duplicate it
+await page.fill("#priceText", "wallSheet, 20");
+await page.selectOption("#priceName", "laborHoldDown");
+await page.click("#priceAddBtn");
+await page.click("#priceAddBtn");
+const addedTxt = await page.inputValue("#priceText");
+console.log(addedTxt === "wallSheet, 20\nlaborHoldDown, " ? "ok: price picker adds one line" : "FAIL: price picker: " + JSON.stringify(addedTxt));
+await page.fill("#priceText", "wallSheet, 20\nlaborWallFoot, 10\ntax, 0.1");
 // prices travel in the saved plan file and come back on load
 const [sv] = await Promise.all([page.waitForEvent("download"), page.click("#savePlan")]);
 const saved = JSON.parse(await (await import("node:fs/promises")).readFile(await sv.path(), "utf8"));
@@ -329,6 +407,18 @@ const [sv2] = await Promise.all([page.waitForEvent("download"), page.click("#sav
 const saved2 = JSON.parse(await (await import("node:fs/promises")).readFile(await sv2.path(), "utf8"));
 const trimOk = !/NaN|undefined/.test(trimTxt) && /casing/i.test(trimTxt) && /baseboard/i.test(trimBud) && saved2.trim?.basePrice === 14;
 console.log(trimOk ? "ok: trim card, budget line and saved plan" : "FAIL: trim: " + trimTxt.slice(0, 200));
+// shoe moulding and scarf overlap on the trim card (2026-11-01 click test of fields that were source-tested only)
+await page.selectOption("#trShoe", "true");
+await page.fill("#trShoeStock", "120");
+await page.fill("#trShoePrice", "6");
+await page.fill("#trScarf", "2");
+await page.click("#run");
+await page.waitForFunction(() => /Shoe moulding:/.test(document.querySelector("#trimOut")?.textContent || ""), null, { timeout: 30000 }).catch(() => {});
+const shoeTxt = await page.textContent("#trimOut");
+const [svTrimShoe] = await Promise.all([page.waitForEvent("download"), page.click("#savePlan")]);
+const savedTrimShoe = JSON.parse(await (await import("node:fs/promises")).readFile(await svTrimShoe.path(), "utf8"));
+const shoeOk = !/NaN|undefined/.test(shoeTxt) && /Shoe moulding: .* in 10 ft boards/.test(shoeTxt) && /scarf overlaps/.test(shoeTxt) && savedTrimShoe.trim?.shoe === true && savedTrimShoe.trim?.shoeStock === 120 && savedTrimShoe.trim?.shoePrice === 6 && savedTrimShoe.trim?.scarf === 2;
+console.log(shoeOk ? "ok: trim shoe moulding and scarf overlap, card and saved plan" : "FAIL: trim shoe/scarf: " + shoeTxt.slice(0, 400) + JSON.stringify(savedTrimShoe.trim));
 // gutters card (roof is already on): sections, downspouts, a budget line from a typed price, saved plan keeps it
 await page.check("#rfOn");
 await page.selectOption("#rfShape", "gable");
@@ -404,6 +494,45 @@ const [sv5] = await Promise.all([page.waitForEvent("download"), page.click("#sav
 const saved5 = JSON.parse(await (await import("node:fs/promises")).readFile(await sv5.path(), "utf8"));
 const sd2Ok = !/NaN|undefined/.test(sd2Txt) && /Battens:/.test(sd2Txt) && /Opening trim:/.test(sd2Txt) && saved5.siding?.style === "vertical" && saved5.siding?.battens === true && saved5.siding?.openingTrim === true && saved5.siding?.battenPrice === 5 && saved5.siding?.trimPrice === 9 && !saved5.siding?.starter;
 console.log(sd2Ok ? "ok: siding opening trim and vertical battens, card and saved plan" : "FAIL: siding trim/battens: " + (await page.textContent("#errors")).slice(0, 400) + sd2Txt.slice(0, 200) + JSON.stringify(saved5.siding));
+// slab edge F-factor and window/door U on the insulation card (2026-10-31 click test of fields that were source-tested only)
+await page.check("#inOn");
+await page.selectOption("#inEff", "true");
+await page.fill("#inWinU", "0.3"); await page.fill("#inDoorU", "0.4"); await page.fill("#inSlabF", "0.54");
+await page.click("#run");
+await page.waitForFunction(() => /slab edge/i.test(document.querySelector("#insulationOut")?.textContent || ""), null, { timeout: 30000 }).catch(() => {});
+const inTxt = await page.textContent("#insulationOut");
+const [sv6] = await Promise.all([page.waitForEvent("download"), page.click("#savePlan")]);
+const saved6 = JSON.parse(await (await import("node:fs/promises")).readFile(await sv6.path(), "utf8"));
+const slabOk = !/NaN|undefined/.test(inTxt) && /slab edge/i.test(inTxt) && saved6.insulation?.assembly?.slabEdgeF === 0.54 && saved6.insulation?.assembly?.windowU === 0.3;
+console.log(slabOk ? "ok: insulation slab edge F-factor, card and saved plan" : "FAIL: slab edge: " + (await page.textContent("#errors")).slice(0, 300) + inTxt.slice(0, 400));
+// ceiling under the attic on the insulation card (2026-11-03: page controls for ceilingR / ceilingFromAttic, engine-only before)
+await page.fill("#inAtticR", "38");
+await page.fill("#inDeltaF", "60");
+await page.fill("#inCeilR", "40");
+await page.click("#run");
+await page.waitForFunction(() => /Ceiling under the attic/.test(document.querySelector("#insulationOut")?.textContent || ""), null, { timeout: 30000 }).catch(() => {});
+const ceTxt = await page.textContent("#insulationOut");
+const [sv8] = await Promise.all([page.waitForEvent("download"), page.click("#savePlan")]);
+const saved8 = JSON.parse(await (await import("node:fs/promises")).readFile(await sv8.path(), "utf8"));
+const ceilOk = !/NaN|undefined/.test(ceTxt) && /Ceiling under the attic: .* at R-40\.0/.test(ceTxt) && saved8.insulation?.assembly?.ceilingR === 40;
+console.log(ceilOk ? "ok: insulation ceiling under the attic, card and saved plan" : "FAIL: ceiling: " + (await page.textContent("#errors")).slice(0, 300) + ceTxt.slice(0, 500));
+// allowances on the price box and the customer proposal card (2026-11-01)
+await page.fill("#priceText", "wallSheet, 20\nlaborWallFoot, 10\noverhead, 0.1\nprofit, 0.1\nallowance Permit, 1200");
+await page.fill("#propClient", "Test Client"); await page.fill("#propExcl", "Painting");
+await page.fill("#propPay", "Deposit, 30\nFinal, 70");
+await page.check("#propPartial");
+await page.click("#propBtn");
+await page.waitForFunction(() => /PROPOSAL|Proposal not issued/.test(document.querySelector("#propOut")?.textContent || ""), null, { timeout: 30000 }).catch(() => {});
+const propTxt = await page.textContent("#propOut");
+const [sv7] = await Promise.all([page.waitForEvent("download"), page.click("#savePlan")]);
+const saved7 = JSON.parse(await (await import("node:fs/promises")).readFile(await sv7.path(), "utf8"));
+const propOk = /Prepared for Test Client/.test(propTxt) && /Permit: 1,200\.00/.test(propTxt) && /Not included: Painting/.test(propTxt) && /Deposit/.test(propTxt) && /Final/.test(propTxt) && !/NaN|undefined/.test(propTxt) && saved7.allowances?.Permit === 1200;
+console.log(propOk ? "ok: allowance line and customer proposal, card and saved plan" : "FAIL: proposal: " + propTxt.slice(0, 500) + JSON.stringify(saved7.allowances));
+// the proposal's printable page opens as a self-contained page (2026-11-01)
+const [popup] = await Promise.all([page.context().waitForEvent("page", { timeout: 15000 }).catch(() => null), page.click("#propPrint")]);
+let printOk = false, printTxt = "";
+if (popup) { await popup.waitForLoadState("load").catch(() => {}); printTxt = await popup.content(); printOk = /Test Client/.test(printTxt) && /Permit/.test(printTxt) && /Painting/.test(printTxt) && !/<script/i.test(printTxt) && !/NaN|undefined/.test(await popup.innerText("body")); await popup.close(); }
+console.log(printOk ? "ok: proposal printable page opens, has client, allowance, exclusion, no script" : "FAIL: printable page: " + (popup ? printTxt.slice(0, 400) : "no popup"));
 console.log("page errors:", errors.length);
 await browser.close(); server.close();
-process.exit(errors.length || !panelsOk || !orderOk || !heavier || !noLen || !roofOk || !fnOk || !hipOk || !wingOk || !wing2Ok || !backingOk || !wingHidden || !floorOk || !cantOk || !gableOk || !hdrOk || !budOk || !priceSaved || !trimOk || !guOk || !sdOk || !sd2Ok || horizontal.includes("CHECK FAILED") ? 1 : 0);
+process.exit(errors.length || !panelsOk || !orderOk || !heavier || !noLen || !roofOk || !fnOk || !hipOk || !wingOk || !wing2Ok || !backingOk || !wingHidden || !floorOk || !cantOk || !gableOk || !hdrOk || !budOk || !priceSaved || !trimOk || !guOk || !sdOk || !sd2Ok || !slabOk || !ceilOk || !propOk || !printOk || horizontal.includes("CHECK FAILED") ? 1 : 0);

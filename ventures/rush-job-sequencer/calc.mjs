@@ -28,7 +28,7 @@ export function num(v, fallback = 0) {
   const n = typeof v === "number" ? v : Number.parseFloat(String(v ?? "").replace(/[$,%\s,]/g, ""));
   return Number.isFinite(n) ? n : fallback;
 }
-export const money = (n) => (n < 0 ? "-" : "") + "$" + Math.round(Math.abs(n)).toLocaleString("en-US");
+export const money = (n) => ((t) => (n < 0 && /[1-9∞]/.test(t) ? "-" : "") + t)("$" + Math.round(Math.abs(n)).toLocaleString("en-US"));
 export const hrs = (h) => (Math.round(h * 10) / 10).toLocaleString("en-US") + " h";
 
 export function cleanShared(s = {}) {
@@ -182,7 +182,7 @@ export function analyze(rawItems, rawShared) {
 }
 
 export function toCsv(a) {
-  const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
+  const q = (s) => { let v = String(s); if (/^[=+\-@\t\r]/.test(v) && !/^-?\d[\d,.]*$/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }; // formula injection guard (CWE-1236)
   const lines = [["position", "job", "starts at hour", "finishes at hour", "due at hour", "hours late", "lateness cost"].join(",")];
   a.plan.steps.forEach((s, i) => {
     lines.push([i + 1, q(s.name), s.begin.toFixed(2), s.finish.toFixed(2), s.due == null ? "" : s.due, s.late.toFixed(2), s.cost.toFixed(2)].join(","));

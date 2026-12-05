@@ -5,7 +5,7 @@ recurring property stop the way a crew actually runs one — turf, beds, and
 edging each at their own production rate, plus windshield time — and shows
 the margin before the price goes out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/lawn-care-bid-calculator/
+**Live tool:** https://marisstella.app/lawn-care-bid-calculator/
 
 **Open [`index.html`](index.html) directly in a browser**, or serve this
 directory statically. It is a self-contained, zero-dependency page: no build
@@ -27,7 +27,7 @@ spreadsheet guess from lot size alone.
 Small lawn-care operators are told to bid by lot size or price per acre.
 That rule cannot see the shape of the stop. A 10,000 sq ft suburban lawn
 mows in about half an hour at a common residential rate, but 350 sq ft of
-beds at 400 sq ft per hour is another 50 minutes, and an 18-minute drive
+beds at 400 sq ft per hour is another 52 minutes, and an 18-minute drive
 each way is 36 minutes of loaded labor on every visit. The mow is often the
 smallest slice. A per-acre bid on that stop is a route the operator is
 locked into for a season at a loss.
@@ -42,12 +42,16 @@ serviced.
 1. **Per-service labor.** Each row is a service with its own quantity and
    production rate (quantity one person covers per hour). Hours per visit =
    quantity ÷ rate. Acres convert to square feet before the rate is applied.
-2. **Travel.** One-way minutes × 2 ÷ 60. Windshield time is loaded labor.
+2. **Travel.** One-way minutes × 2 ÷ 60, times crew size: everyone on the
+   truck is paid for the drive.
 3. **Loaded labor.** Hourly wage × (1 + payroll burden %), applied to
    on-property hours plus travel. Crew size shortens clock time on site; it
-   does not reduce billed person-hours.
+   does not reduce on-property person-hours, and it multiplies travel.
 4. **Visit costs.** Fuel and dump per visit, times in-season monthly visits
-   (visits per week × 52/12 — not a flat 4).
+   (visits per week × 52/12 — not a flat 4). Equipment and other costs are
+   entered per calendar month and paid all year, so the in-season month
+   carries monthly × 52 ÷ service weeks: the season's bills recover all twelve
+   months.
 5. **Overhead.** A percentage markup on that direct cost. It is not applied
    to itself or to profit.
 6. **Price.** Cost ÷ (1 − target margin %), because margin is quoted as a
@@ -84,7 +88,8 @@ automatically when the browser sends Do Not Track or Global Privacy Control.
 See [`usage.mjs`](usage.mjs) and [`portfolio/usage/`](../../portfolio/usage/README.md).
 
 Events counted: `bid_calculated`, `service_added`, `service_removed`,
-`proposed_price_compared`, `summary_copied`. The copied draft includes the
+`proposed_price_compared`, `summary_copied`, `share_copied`,
+`proposal_printed`, `company_forgotten`. The copied draft includes the
 calculated walk-away monthly cost and monthly profit so the operator can review
 the guardrail alongside the proposed price.
 
@@ -95,6 +100,12 @@ the guardrail alongside the proposed price.
   not priced separately yet.
 - "Other service" rows are labelled `Service N` rather than a custom name.
 - Service weeks are a single annual count, not a week-by-week calendar.
+- Fixed in PR (quality fix 2026-11-25): equipment and other monthly costs are
+  now spread over the service weeks (monthly × 52 ÷ service weeks), so a $40
+  a month share on a 32-week season recovers the full $480 a year; travel is
+  charged per person on the truck; a blank cost field is an error, not a zero.
+  Audit:
+  [`portfolio/quality/audits/2026-11-19-lawn-care-bid-calculator.json`](../../portfolio/quality/audits/2026-11-19-lawn-care-bid-calculator.json).
 
 ## Disclaimer
 
@@ -105,4 +116,4 @@ costs and against a qualified professional before relying on it or submitting
 a bid. To the maximum extent permitted by law, the authors accept no
 liability for loss or damage arising from its use.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).

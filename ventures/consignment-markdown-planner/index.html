@@ -85,7 +85,7 @@
     <p>Same logic, zero dependencies, one command — reads a file or stdin:</p>
     <pre class="cmd">node cli.mjs plan items.csv --weeks 12 --lift 0.35 --levels 0,10,25,40,50 --json
 cat items.csv | node cli.mjs plan - --handling 2</pre>
-    <p class="note">Get <a href="cli.mjs" rel="noopener">cli.mjs</a> and <a href="engine.mjs" rel="noopener">engine.mjs</a> — Node 18+, nothing to install, no network call. More: <a href="how-should-a-consignment-shop-mark-down.html">How should a consignment shop mark down? 30/60/90-day schedule math</a>.</p>
+    <p class="note">Get <a href="cli.mjs" rel="noopener">cli.mjs</a> and <a href="engine.mjs" rel="noopener">engine.mjs</a> — Node 18+, nothing to install, no network call. More: <a href="how-should-a-consignment-shop-mark-down.html">How should a consignment shop mark down? 30/60-day schedule math</a>.</p>
   </section>
 
   <section class="card">
@@ -118,7 +118,7 @@ cat items.csv | node cli.mjs plan - --handling 2</pre>
     <p>Everything runs in your browser. The text you paste is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>plan_run</code>, <code>example_loaded</code>) are counted only in local storage and can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools on the same repo: <a href="../clearance-markdown-planner/">Clearance Markdown Planner</a>, <a href="../price-elasticity-estimator/">Price Elasticity Estimator</a> and <a href="../booth-rent-vs-commission/">Booth Rent vs Commission</a>.</p>
-    <p class="support">Free and open source. If this earned your shop a better season, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this earned your shop a better season, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -163,7 +163,7 @@ cat items.csv | node cli.mjs plan - --handling 2</pre>
       $("#findings").innerHTML = p.findings.map((f) => `<li>${escapeHtml(f.message)}</li>`).join("");
       $("#report-card").hidden = false;
       record("plan_run");
-      $("#report-card").scrollIntoView({ behavior: "smooth", block: "start" });
+      $("#report-card").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     }
 
     $("#analyze").addEventListener("click", renderReport);

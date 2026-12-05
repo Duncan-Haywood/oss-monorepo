@@ -5,7 +5,7 @@ plans (platform fee, included units, overage price, volume tier) and your custom
 margin, bill shock, customers who cost you money, what happens if customers pick the cheapest plan, and revenue
 as usage grows.** Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/usage-based-pricing-simulator/
+**Live tool:** https://marisstella.app/usage-based-pricing-simulator/
 
 After using this, you can now **see what a pricing shape earns from your own skewed customer base before you
 publish it**, which used to take a spreadsheet per plan and a guess about how customers would choose.
@@ -43,5 +43,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

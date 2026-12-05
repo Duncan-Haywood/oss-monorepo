@@ -11,7 +11,7 @@ actually costs to cover and know before you send the quote whether your
 extension fee protects your margin or quietly erodes it, which used to take
 a guess at the next slow listing.**
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/home-staging-bid-calculator/
+**Live tool:** https://marisstella.app/home-staging-bid-calculator/
 
 Open `index.html` directly, or serve this directory with
 `python3 -m http.server`. The deterministic calculation works with no
@@ -78,4 +78,4 @@ does not audit your books, verify a staging or listing agreement, predict how
 long a home will take to sell, or replace your own contract, insurance, or
 accountant.
 
-MIT licensed. See `LICENSE`.
+FSL-1.1-MIT licensed. See `LICENSE`.

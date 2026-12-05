@@ -5,7 +5,7 @@ const STOP = new Set("a an and are as at be by can do for from how i if in into 
 const BOILERPLATE = new Set(["nav", "header", "footer", "aside"]);
 const VOID = new Set(["br", "img", "input", "meta", "link", "hr", "source", "area", "base", "col", "embed", "wbr"]);
 const ENT = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " ", ndash: "-", mdash: "-", rsquo: "'", lsquo: "'", ldquo: '"', rdquo: '"' };
-const decode = (s) => s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => e[0] === "#" ? String.fromCodePoint(e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)) : (ENT[e.toLowerCase()] ?? m));
+const decode = (s) => s.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (m, e) => e[0] === "#" ? codePointOr(e[1] === "x" || e[1] === "X" ? parseInt(e.slice(2), 16) : parseInt(e.slice(1), 10)) : (ENT[e.toLowerCase()] ?? m));
 const attr = (tag, name) => { const m = new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i").exec(tag); return m ? decode(m[1] ?? m[2] ?? m[3]) : null; };
 
 /** Canonical form used as a page's identity: https-agnostic host, no hash, no tracking query, no index.html, no trailing slash except the root. */
@@ -117,6 +117,18 @@ export function analyze(input, opts = {}) {
   for (const p of parsed) { const id = normalizeUrl(p.url, p.url); if (id && !byId.has(id)) byId.set(id, { ...p, id }); }
   const pages = [...byId.values()];
   const host = pages.length ? new URL(pages[0].id).host : "";
+  // http/https and www./bare links to this site are the same site; a clean URL (/x) and its
+  // flat build file (/x.html) are the same page when only one of them exists.
+  const bare = (h) => h.toLowerCase().replace(/^www\./, "");
+  const sameSite = (u) => bare(new URL(u).host) === bare(host);
+  const proto = pages.length ? new URL(pages[0].id).protocol : "https:";
+  const resolveId = (to) => {
+    if (byId.has(to)) return to;
+    const u = new URL(to); u.protocol = proto; u.host = host;
+    const c = u.href;
+    const alts = u.search ? [c] : [c, c.replace(/\.html?$/i, ""), c + ".html", c + ".htm"];
+    return alts.find((a) => byId.has(a)) || c;
+  };
   const homeId = opts.home ? normalizeUrl(opts.home, pages[0]?.id) : [...pages].sort((a, b) => a.id.length - b.id.length)[0]?.id;
   const indexable = pages.filter((p) => !p.noindex);
   const ids = indexable.map((p) => p.id), idSet = new Set(ids);
@@ -126,9 +138,12 @@ export function analyze(input, opts = {}) {
   for (const p of indexable) {
     const row = new Map();
     for (const l of p.links) {
-      const to = l.href == null ? null : normalizeUrl(l.href, p.id);
-      if (!to) continue;
-      if (new URL(to).host !== host) { external.set(p.id, (external.get(p.id) || 0) + 1); continue; }
+      // Resolve against the document's own address: the id drops the trailing slash, so
+      // "../x/" from /a/b/ would otherwise land one level too high (quality audit 2026-11-20).
+      const raw = l.href == null ? null : normalizeUrl(l.href, p.url);
+      if (!raw) continue;
+      if (!sameSite(raw)) { external.set(p.id, (external.get(p.id) || 0) + 1); continue; }
+      const to = resolveId(raw);
       if (to === p.id) continue;
       if (!byId.has(to)) { broken.push({ from: p.id, to, text: l.text }); continue; }
       if (!idSet.has(to)) continue;
@@ -246,3 +261,7 @@ export function renderMarkdown(r) {
   }
   return L.join("\n");
 }
+
+// A character reference or escape past U+10FFFF (or not a number) becomes U+FFFD,
+// as HTML parsers do, instead of throwing a RangeError on a stranger's input.
+function codePointOr(n) { return Number.isInteger(n) && n >= 0 && n <= 0x10ffff ? String.fromCodePoint(n) : "\uFFFD"; }

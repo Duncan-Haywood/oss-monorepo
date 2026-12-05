@@ -43,6 +43,14 @@
     textarea { width: 100%; box-sizing: border-box; padding: 9px 10px; border: 1px solid #5a6485; border-radius: 7px; font: 15px system-ui, sans-serif; min-height: 84px; }
     #email { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; min-height: 420px; background: #fbfcff; }
   </style>
+  <!-- rows-reserve:start -->
+  <style>@media (scripting:enabled){html:not(.pf-rows-ready) #months:empty{min-height:1276px}}
+@media (scripting:enabled) and (min-width:328px){html:not(.pf-rows-ready) #months:empty{min-height:748px}}
+@media (scripting:enabled) and (min-width:444px){html:not(.pf-rows-ready) #months:empty{min-height:600px}}
+@media (scripting:enabled) and (min-width:564px){html:not(.pf-rows-ready) #months:empty{min-height:484px}}
+@media (scripting:enabled) and (min-width:680px){html:not(.pf-rows-ready) #months:empty{min-height:336px}}</style>
+  <script>addEventListener('DOMContentLoaded',function(){document.documentElement.classList.add('pf-rows-ready')})</script>
+  <!-- rows-reserve:end -->
 </head>
 <body>
   <header>
@@ -136,7 +144,7 @@
     <p>Everything runs in your browser. Revenue and cash figures are never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>update_built</code>, <code>example_loaded</code>, <code>text_copied</code>, <code>markdown_copied</code>, <code>csv_downloaded</code>, <code>file_saved</code>) are counted only in local storage on your device, never with any of your inputs, and are never sent anywhere. Switching them off below removes them and stays off on your next visit.</p>
     <p>Related tools: the <a href="../saas-efficiency-metrics-calculator/">SaaS efficiency metrics calculator</a>, the <a href="../cash-runway-planner/">cash runway planner</a> and the <a href="../mrr-waterfall-calculator/">MRR waterfall calculator</a>.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">

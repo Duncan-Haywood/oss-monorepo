@@ -5,7 +5,7 @@ A free tool that scans Dockerfiles for build-time secret exposure: `ENV` or
 handful of well-known credential files (`.env`, `id_rsa`, `.npmrc`,
 `.aws/credentials`, ...) into the build context.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/docker-build-secrets-check/
+**Live tool:** https://marisstella.app/docker-build-secrets-check/
 
 **What it is not:** a security audit, a compliance attestation, a value
 scanner, or a guarantee that your build has no secret exposure. It is a
@@ -34,7 +34,7 @@ instruction deletes the file it came from.
 - **arg-literal** -- an `ARG` instruction whose name looks like a secret and
   carries a literal default value in the Dockerfile itself.
 - **arg-declared** -- an `ARG` instruction whose name looks like a secret
-  with no default value. Advisory only: nothing is committed to the
+  with no default value, or an empty one (`ARG TOKEN=`). Advisory only: nothing is committed to the
   Dockerfile, but the instruction invites a `--build-arg` secret that
   BuildKit still records for the build unless mounted as a build secret.
 - **sensitive-copy** -- a `COPY` or `ADD` instruction naming a well-known

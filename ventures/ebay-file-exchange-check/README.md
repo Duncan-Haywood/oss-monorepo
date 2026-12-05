@@ -9,7 +9,7 @@ descriptions, each with its line number, plus a safe-fixes pass that converts th
 restores a UPC's zero only when the check digit confirms it. The file is read locally and never
 uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/ebay-file-exchange-check/
+**Live tool:** https://marisstella.app/ebay-file-exchange-check/
 
 ## Run it
 
@@ -32,7 +32,7 @@ node --test ventures/ebay-file-exchange-check/
 
 ## License
 
-MIT. See `LICENSE`.
+FSL-1.1-MIT. See `LICENSE`.
 
 ## No warranty
 

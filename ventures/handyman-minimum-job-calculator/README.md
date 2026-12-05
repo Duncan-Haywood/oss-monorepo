@@ -6,7 +6,7 @@ supply-run time every call costs. It shows the minimum trip charge, the smallest
 worth driving to at your quoted hourly rate, the lowest price for each job you list,
 and the hourly rate you actually keep once unpaid time is counted. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/handyman-minimum-job-calculator/
+**Live tool:** https://marisstella.app/handyman-minimum-job-calculator/
 
 Open `index.html`. No build step, no dependencies. `node --test` runs the suite.
 
@@ -18,4 +18,4 @@ licensing advice. It does not model taxes, permits, callbacks, unpaid invoices o
 local rules on unlicensed work. Unverified against a real business's books: tested on
 hand-calculated examples.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

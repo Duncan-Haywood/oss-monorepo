@@ -1,0 +1,64 @@
+NIST SP 800-88 Rev. 2, Guidelines for Media Sanitization (September 2025), https://doi.org/10.6028/NIST.SP.800-88r2
+Read 2026-11-30 from https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-88r2.pdf (pdftotext -layout). A work of the US government.
+Section 4.6, Documentation:
+
+4.6. Documentation
+Following sanitization, a certificate of sanitization (see Appendix C) should be completed for
+each ISM that has been sanitized, per the organization’s policies. A certification of sanitization
+may be a physical (e.g., piece of paper) or electronic record of the action taken. For example,
+some ISM include bar codes on the label for the model and serial numbers, so the person
+performing the sanitization might simply enter the details into a tracking application and scan
+each bar code as the ISM is sanitized. Automatic documentation can be important as some
+systems make physical access to the ISM very difficult.
+When fully completed, the certificate should record at least the following details:
+    •   Manufacturer
+
+    •   Model
+    •   Serial number
+    •   Organizationally assigned media or property number (if applicable)
+    •   Media type (i.e., hard copy or ISM)
+    •   Media source (e.g., user, computer)
+    •   Pre-sanitization confidentiality categorization (optional)
+    •   Sanitization method (i.e., clear, purge, destroy)
+    •   Sanitization technique (e.g., degauss, overwrite, block erase, CE)
+    •   Tool used, including version
+    •   Verification method
+    •   Information of individuals performing verification and validation:
+            o Name of person
+            o Position/title of person
+            o Date
+            o Location
+            o Contact information (e.g., phone number)
+            o Signature
+If the ISM has been successfully validated (see Sec. 4.5) and the sanitization results in a lower
+
+Appendix C, Sample Certificate of Sanitization (Fig. 2), text of the form:
+ CERTIFICATE OF SANITIZATION
+ PERSON PERFORMING SANITIZATION
+ Name: Title:
+ Organization: Location
+ Phone: Email:
+ MEDIA INFORMATION
+ Vendor/Make: Media Type:
+ Model Number: Serial Number:
+ Property Number: Source:
+ Classification: Operational/Damaged:
+ SANITIZATION DETAILS
+ Sanitization Method: □ Clear □ Purge □ Destroy
+ Sanitization Technique:
+ Tools Used (include version):
+ Verification/Status:
+ Validation:
+ Notes:
+ MEDIA DESTINATION/DISPOSITION
+ □ Internal Reuse □ External Reuse □ Recycling Facility □ Manufacturer □ Other (Specify)
+ Details:
+ SIGNATURE
+ I attest that the information provided on this statement is accurate to the best of my knowledge.
+ Signature: Date:
+ Concurrence
+ Name: Title:
+ Organization: Location
+ Phone: Email:
+ Signature: Date:
+ Fig. 2. Certificate of sanitization

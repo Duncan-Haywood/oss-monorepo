@@ -7,7 +7,7 @@ demo squares, equipment days, HVAC cleaning, a dumpster, occupied-home
 access, and a third-party clearance as their own hours — and shows the
 margin before the price goes out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/mold-remediation-bid-calculator/
+**Live tool:** https://marisstella.app/mold-remediation-bid-calculator/
 
 **Open [`index.html`](index.html) directly in a browser**, or serve this
 directory statically. It is a self-contained, zero-dependency page: no build
@@ -105,4 +105,4 @@ output before relying on it**, and for meeting any obligation it helps
 you prepare for. To the maximum extent permitted by law, the authors
 accept no liability for any loss or damage arising from its use.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).

@@ -3,7 +3,7 @@
 Find out why a PostgreSQL query is slow — from one `EXPLAIN (ANALYZE, BUFFERS)`
 plan, text or JSON, before you start guessing at indexes.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/postgres-explain-analyzer/
+**Live tool:** https://marisstella.app/postgres-explain-analyzer/
 
 ```
 psql -At -c "EXPLAIN (ANALYZE, BUFFERS, FORMAT JSON) SELECT ..." | node cli.mjs analyze -
@@ -43,4 +43,4 @@ No network call, no account, no analytics vendor. The browser page
 
 ## Licence
 
-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
+FSL-1.1-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.

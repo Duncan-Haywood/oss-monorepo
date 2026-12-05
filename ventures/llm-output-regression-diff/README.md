@@ -5,7 +5,7 @@ edit as JSONL, and get a per-case list of what broke: invalid JSON, lost keys, c
 refusals, unclosed code fences, truncation, lost numbers, lost lists/headings/code blocks, large length
 changes and low word overlap. Gate CI on the result.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/llm-output-regression-diff/
+**Live tool:** https://marisstella.app/llm-output-regression-diff/
 
 ```
 node cli.mjs diff baseline.jsonl candidate.jsonl
@@ -30,7 +30,7 @@ No network call, no model call, no API key, no account, no analytics vendor. The
 
 ## Licence
 
-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
+FSL-1.1-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
 
 > **No warranty.** This tool is provided free and as-is, without warranty of any
 > kind. It is not professional advice; verify its output before relying on it.

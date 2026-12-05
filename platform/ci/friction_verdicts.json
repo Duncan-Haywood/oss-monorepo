@@ -1,0 +1,612 @@
+{
+ "verdicts": [
+  {
+   "file": "ventures/saints-by-candlelight/PRODUCTION.md",
+   "match": "Next up.{0,80}(Done|struck)|Done.{0,20}list.{0,40}long|grep -v",
+   "verdict": "fixed",
+   "by": "PR #16132 (list_done.mjs moves done items to DONE.md; node --test fails while one is left)",
+   "at": "2026-11-15T20:24:00Z",
+   "note": "Episode list now holds only open suggestions (checked 2026-11-15)."
+  },
+  {
+   "file": "ventures/saints-by-candlelight/PRODUCTION.md",
+   "match": "github\\.io|300 MB",
+   "verdict": "fixed",
+   "by": "PRODUCTION.md Publishing section",
+   "at": "2026-11-15T20:24:01Z",
+   "note": "Now names marisstella.app and the creative prompt's 400 MB line (checked 2026-11-15)."
+  },
+  {
+   "file": "ventures/hearth-and-horizon/BIBLE.md",
+   "match": "Wet Bulb",
+   "verdict": "fixed",
+   "by": "BIBLE.md Next up",
+   "at": "2026-11-15T20:24:01Z",
+   "note": "The Wet Bulb proposal is gone from Next up; an empty shelf means write a proposal (BIBLE.md line 315)."
+  },
+  {
+   "file": "ventures/hearth-and-horizon/BIBLE.md",
+   "match": "(almost|nearly|mostly)( entirely)? (all )?.{0,10}Done (entries|lines)|hundreds of Done|360 lines|no (undone|open) proposals|Done lines have spilled",
+   "verdict": "fixed",
+   "by": "3573ba55d (bible_done.mjs moves Done proposals to DONE.md)",
+   "at": "2026-11-15T20:24:01Z",
+   "note": "Next up is ~25 lines of open proposals (checked 2026-11-15)."
+  },
+  {
+   "file": "portfolio/flagships.yaml",
+   "match": "(1,?9\\d\\d|2,?0\\d\\d) (of|against) (the )?2,?000|(at|near|against) the 2,?000[- ]char|2,?000[- ]char(acter)? cap",
+   "verdict": "by-design",
+   "by": "portfolio/router/validate.py FLAGSHIP_NEXT_MAX + flagship_field.py --landed/--replace",
+   "at": "2026-11-15T20:24:02Z",
+   "note": "The cap keeps allocate's table short; validate's error names the safe edit and --landed lists cut candidates; history belongs in the README."
+  },
+  {
+   "file": "docs/posts",
+   "match": "(160|110|70)[- ]char|description (limit|cap)|seo_title",
+   "verdict": "fixed",
+   "by": "0dfa820ed (allocate.py, pick_track.py and creative_due.py print the post front-matter caps)",
+   "at": "2026-11-15T20:24:46Z",
+   "note": "Every venture, research and creative brief now prints title <= 110, description 60-160, seo_title <= 70 before the first draft."
+  },
+  {
+   "file": "platform/ci/run_workflow_locally.py",
+   "match": "research-only|research \\+ docs/posts",
+   "verdict": "fixed",
+   "by": "PR #16456",
+   "at": "2026-11-16T04:46:10Z",
+   "note": "selects() reads only the pull_request block when one exists; post diffs still select portfolio-pages as PR CI does"
+  },
+  {
+   "file": "portfolio/flagships.yaml",
+   "match": "(?i)next:[^.]*(2,?000|cap|19\\d\\d (of|/))",
+   "verdict": "fixed",
+   "by": "portfolio/router/flagship_field.py FLAGSHIP_NEXT_TARGET (parks to 1,700, auto make-room) + one-time --trim of 11 rows",
+   "at": "2026-11-17T08:01:02Z",
+   "note": "Rows sat at the cap because parks stopped at 2,000; they now stop at 1,700 and all rows were trimmed to 1,502-1,692 on 2026-11-17."
+  },
+  {
+   "file": "docs/posts",
+   "match": "160-character description limit",
+   "verdict": "fixed",
+   "by": "check_post_frontmatter.py LIMITS + venture-preflight step 3 (posts the branch edits)",
+   "at": "2026-11-17T12:12:41Z",
+   "note": "2026-11-17 reports postdate the check; it already fails a 161-char description in under a second when run on the post"
+  },
+  {
+   "file": "research/heavy-hydraulics/HOSTS",
+   "match": "hugging ?face",
+   "verdict": "fixed",
+   "by": "315b8d30b",
+   "at": "2026-11-17T14:11:43Z",
+   "note": "HOSTS no longer asserts reachability; pick_track probes the host each run"
+  },
+  {
+   "file": "ventures/saints-by-candlelight/PRODUCTION.md",
+   "match": "suggestions' line|one 'suggestions'|next-up list",
+   "verdict": "fixed",
+   "by": "a07dbbade",
+   "at": "2026-11-17T14:11:43Z",
+   "note": "next-up list is one entry per line (#16880)"
+  },
+  {
+   "file": "platform/pages/README.md",
+   "match": "rebuild only a few|only a few venture pages",
+   "verdict": "fixed",
+   "by": "76d819e8f",
+   "at": "2026-11-17T14:11:43Z",
+   "note": "build.mjs --only=slug previews a few pages (#16813)"
+  },
+  {
+   "file": "portfolio/flagships.yaml",
+   "match": "chant-forge.*archive\\.org",
+   "verdict": "fixed",
+   "by": "e37d6c1ff",
+   "at": "2026-11-17T14:11:44Z",
+   "note": "chant-forge row has hosts: [archive.org], probed live by allocate.py (#16347)"
+  },
+  {
+   "file": "portfolio/research-tools/README.md",
+   "match": "registrations",
+   "verdict": "fixed",
+   "by": "9d92f5600",
+   "at": "2026-11-17T14:11:57Z",
+   "note": "README line 62 names register-tool.mjs; reports after it were sessions started before #16932 merged"
+  },
+  {
+   "file": "research/sensing-selfcal/tests/test_m4k.py",
+   "match": "nfev",
+   "verdict": "fixed",
+   "by": "test_m4k compares nfev with a same-process cold solve",
+   "at": "2026-11-18T14:17:26Z",
+   "note": "stored nfev not reproducible across SciPy builds (22/41 cold match)"
+  },
+  {
+   "file": "platform/ci/wait_for.py",
+   "match": "until with a 7000",
+   "verdict": "by-design",
+   "by": "platform/ci/wait_for.py main()",
+   "at": "2026-11-18T16:30:09Z",
+   "note": "rechecked 2026-11-18: --until 'false' --timeout 3 exits 1 with 'still failing'; an exit 0 comes from a pipe or chained command, which the docstring already warns against"
+  },
+  {
+   "file": "platform/ci/run_workflow_locally.py",
+   "match": "stops at the post front-matter check",
+   "verdict": "by-design",
+   "by": "run_workflow_locally.py POST_PRECHECK_STOP",
+   "at": "2026-11-18T16:30:09Z",
+   "note": "stopping before a multi-minute sweep on a quarter-second failure is the point; --no-post-check sweeps anyway"
+  },
+  {
+   "file": "portfolio/router/flagship_field.py",
+   "match": "new text included|still holds a 'next' clause|auto-parked an unrelated open item",
+   "verdict": "fixed",
+   "by": "holds_new fragment guard + implicit-park size refusal (this PR)",
+   "at": "2026-11-20T14:26:49Z",
+   "note": ""
+  },
+  {
+   "file": "portfolio/router/flagship_field.py",
+   "match": "two courses 2026-11-20",
+   "verdict": "fixed",
+   "by": "DATED_EVIDENCE in is_result (this PR)",
+   "at": "2026-11-20T18:23:46Z",
+   "note": ""
+  },
+  {
+   "file": "portfolio/router/flagship_field.py",
+   "match": "8 breps still unread|moved open item",
+   "verdict": "fixed",
+   "by": "numbered open-list items need shipped/landed to read as results (this PR)",
+   "at": "2026-11-20T20:22:54Z",
+   "note": ""
+  },
+  {
+   "file": "research/cell-fidelity/tests",
+   "match": "cost.json",
+   "verdict": "fixed",
+   "by": "PR #18661",
+   "at": "2026-11-24T22:09:00Z",
+   "note": "math.fsum in cost.py and tables.py; paper/*.json byte-identical on python 3.11, 3.12, 3.13 (re-checked 2026-11-24)"
+  },
+  {
+   "file": "ventures/machine-shop-guides/SOURCES.md",
+   "match": "acquisition.gov|ecfr",
+   "verdict": "fixed",
+   "by": "egress_probe.py",
+   "at": "2026-11-25T15:21:17Z",
+   "note": "platform/ci/egress_probe.py probes official hosts in parallel and prints the verified GSA FAR/DFARS fallback; cloud-session.md Outbound hosts points to it"
+  },
+  {
+   "file": "prompts/ventures/prompt-1.md",
+   "match": "(clone|cloning).{0,80}(refused|denied|blocked|classifier)|classifier.{0,60}clone",
+   "verdict": "fixed",
+   "by": "PR #18882 (cloud-session.md \"If step 2 is refused\": final, go to the public side) + PR #19002",
+   "at": "2026-11-25T17:15:39Z",
+   "note": "Refusal is environmental; the doc now says what to do. Reports after 07:10Z came from sessions started earlier."
+  },
+  {
+   "file": "prompts/ventures/prompt-1.md",
+   "match": "(open PRs?|parallel|concurrent).{0,120}(pay-app-guides|top bet|PayApps|front door|collid|saturat)|saturat",
+   "verdict": "fixed",
+   "by": "PR #18936 (allocate.py [bet N live PRs: ...; none on ...] note from front_door:) + PR #19002 (roadmap_claim.py)",
+   "at": "2026-11-25T17:15:39Z",
+   "note": "allocate.py names the busy and free public-side surfaces per bet; private ROADMAP items have a claim branch."
+  },
+  {
+   "file": "portfolio/monetization/bets.md",
+   "match": "(open PRs?|concurrent|overlapping|parallel|sessions).{0,120}(surface|saturat|free|claimed|spread|one app)|which bet surfaces",
+   "verdict": "fixed",
+   "by": "PR #18936 (allocate.py bet note reads open PR titles against flagships.yaml front_door:)",
+   "at": "2026-11-25T17:15:40Z",
+   "note": "The busy/free split per bet surface is printed by portfolio/router/allocate.py."
+  },
+  {
+   "file": ".github/prompts/verify-and-merge.md",
+   "match": "private.{0,40}(CI|jobs?).{0,80}(404|no runner|runner_id|seconds|\\bs\\b)",
+   "verdict": "fixed",
+   "by": "20d256bdb (ci_starvation --repo), 4af4ca8b8 (run_workflow_locally --repo-root); verify-and-merge 'Reading CI' names --repo",
+   "at": "2026-11-25T22:43:01Z",
+   "note": "Doc names --repo for private runs; later reports came from clones older than the fix (checked 2026-11-25)."
+  },
+  {
+   "file": ".github/prompts/cloud-session.md",
+   "match": "private.{0,40}(CI|jobs?).{0,80}(404|no runner|seconds|\\bs\\b)",
+   "verdict": "fixed",
+   "by": "4af4ca8b8: cloud-session.md 'Reaching private-monorepo' says starved, run_workflow_locally --repo-root",
+   "at": "2026-11-25T22:43:01Z",
+   "note": "Section now says how to verify private PRs (checked 2026-11-25)."
+  },
+  {
+   "file": "CLAUDE.md",
+   "match": "private.{0,60}(CI|jobs?).{0,80}(404|no runner|runner_id|seconds|\\bs\\b)|CI green.{0,40}private",
+   "verdict": "fixed",
+   "by": "this PR: CLAUDE.md 'Reading CI' names --repo and run_workflow_locally --repo-root",
+   "at": "2026-11-25T22:43:02Z",
+   "note": "Always-read file now carries the private-repo line (2026-11-25)."
+  },
+  {
+   "file": "CLAUDE.md",
+   "match": "risk_review.{0,80}(private|this repo|diff)",
+   "verdict": "fixed",
+   "by": "b8a1c79f2: cloud-session.md step 3 runs risk_review.py from the private clone",
+   "at": "2026-11-25T22:43:02Z",
+   "note": "Script diffs the cwd's git repo; doc says so (checked 2026-11-25)."
+  },
+  {
+   "file": ".github/prompts/cloud-session.md",
+   "match": "register_repo_root",
+   "verdict": "by-design",
+   "by": "cloud-session.md step 3 already says to skip it",
+   "at": "2026-11-25T22:43:17Z",
+   "note": "The wrong text is in add_repo's tool result, outside this repo; the doc is right (checked 2026-11-25)."
+  },
+  {
+   "file": "platform/ci/check_md_links.py",
+   "match": "hardware-bets",
+   "verdict": "fixed",
+   "by": "main: check_md_links hardware-bets.md clean, main_health 328/328",
+   "at": "2026-11-25T22:43:17Z",
+   "note": "bets.md landed; no dead links (checked 2026-11-25)."
+  },
+  {
+   "file": "portfolio/monetization/hardware-bets.md",
+   "match": "bets\\.md",
+   "verdict": "fixed",
+   "by": "main: check_md_links clean",
+   "at": "2026-11-25T22:43:18Z",
+   "note": "Link target exists on main now (checked 2026-11-25)."
+  },
+  {
+   "file": "prompts/process/backlog/README.md",
+   "match": "P075|P080|same (next )?(backlog )?id|next free number",
+   "verdict": "by-design",
+   "by": "5d247184e (P078): a duplicate id from parallel merges warns, main stays green",
+   "at": "2026-11-25T22:43:18Z",
+   "note": "Collisions still happen but cost a rename, not a red main (checked 2026-11-25)."
+  },
+  {
+   "file": ".github/prompts/cloud-session.md",
+   "match": "register_repo_root",
+   "verdict": "by-design",
+   "by": "cloud-session.md step 3 (line 46)",
+   "at": "2026-11-26T05:58:48Z",
+   "note": "Re-checked 2026-11-26: the doc says to skip register_repo_root; the stale text is in add_repo's tool result, outside this repo."
+  },
+  {
+   "file": "CLAUDE.md",
+   "match": "reset --hard",
+   "verdict": "fixed",
+   "by": "CLAUDE.md shallow-clone note (this PR)",
+   "at": "2026-11-26T05:59:35Z",
+   "note": "Names git merge --ff-only origin/main for refreshing the branch, next to checkout -B for starting it."
+  },
+  {
+   "file": "CLAUDE.md",
+   "match": "foreground .{0,3}sleep|sleep.{0,40}blocked",
+   "verdict": "fixed",
+   "by": "CLAUDE.md cloud-quirks parenthetical (this PR)",
+   "at": "2026-11-26T05:59:36Z",
+   "note": "Names wait_for.py and that a foreground sleep is blocked, beside run_in_background."
+  },
+  {
+   "file": "prompt.md",
+   "match": "allocate\\.py",
+   "verdict": "fixed",
+   "by": "cloud-session.md names portfolio/router/allocate.py",
+   "at": "2026-11-26T06:00:40Z",
+   "note": "The script exists at portfolio/router/allocate.py; the reports looked under portfolio/monetization/ (checked 2026-11-26)."
+  },
+  {
+   "file": ".github/prompts/cloud-session.md",
+   "match": "payapps-site",
+   "verdict": "fixed",
+   "by": "cloud-session.md step 3 (this PR)",
+   "at": "2026-11-26T06:00:41Z",
+   "note": "Step 3 now says to run the filtered pnpm install once per app the change touches."
+  },
+  {
+   "file": "platform/ci/friction_rank.py",
+   "match": "allocate",
+   "verdict": "fixed",
+   "by": "friction_verdicts.json prompt.md allocate.py verdict (this PR)",
+   "at": "2026-11-26T06:00:46Z",
+   "note": "The stale prompt.md cluster these reports point at is now settled with a verdict."
+  },
+  {
+   "file": "private-monorepo/CLAUDE.md",
+   "match": "pre-?installed",
+   "verdict": "fixed",
+   "by": "private PR 265",
+   "at": "2026-11-26T06:14:23Z",
+   "note": "CLAUDE.md now says a fresh clone has no node_modules and gives the pnpm install line (checked 2026-11-26)."
+  },
+  {
+   "file": "apps/einvoice-site",
+   "match": "biome",
+   "verdict": "fixed",
+   "by": "private PR 264 (root biome ci . clean)",
+   "at": "2026-11-26T06:14:24Z",
+   "note": "biome ci apps/einvoice-site and biome ci . both pass on private main after PR 264 (checked 2026-11-26)."
+  },
+  {
+   "file": "platform/ci/wait_for.py",
+   "match": "final check of the log|--until reads a shell command",
+   "verdict": "fixed",
+   "by": "this PR (wait_for reads the log once more at the deadline; a bare --until word is read as --marker, one code path)",
+   "at": "2026-11-26T20:09:04Z",
+   "note": ""
+  },
+  {
+   "file": ".github/prompts/cloud-session.md",
+   "match": "No projects matched",
+   "verdict": "fixed",
+   "by": "this PR: cloud-session.md step 3 says an app with no package.json has no install step",
+   "at": "2026-11-26T20:09:05Z",
+   "note": ""
+  },
+  {
+   "file": "platform/ci/roadmap_claim.py",
+   "match": "native[- ]speaker",
+   "verdict": "fixed",
+   "by": "roadmap-claim-person PR",
+   "at": "2026-11-26T20:21:42Z",
+   "note": "gate 'waits on a person' (native-speaker/human/lawyer review) and 'only if ... a market' as evidence"
+  },
+  {
+   "file": "platform/ci/slug_dupe.py",
+   "match": "deepening origin/main took over 30",
+   "verdict": "fixed",
+   "by": "PR #19473",
+   "at": "2026-11-26T20:59:17Z",
+   "note": "deepen skipped when GitHub PR-title search answers; 34 s -> 4 s"
+  },
+  {
+   "file": "CLAUDE.md",
+   "match": "wait_for",
+   "verdict": "fixed",
+   "by": "this PR",
+   "at": "2026-11-26T22:41:13Z",
+   "note": "wait_for reads a missing --until command given with a log as --marker; CLAUDE.md names --marker"
+  },
+  {
+   "file": "platform/ci/wait_for.py",
+   "match": "until",
+   "verdict": "fixed",
+   "by": "this PR",
+   "at": "2026-11-26T22:41:13Z",
+   "note": "multi-word --until pattern with a log is read as --marker"
+  },
+  {
+   "file": ".github/prompts/cloud-session.md",
+   "match": "migration_regen",
+   "verdict": "fixed",
+   "by": "platform/ci/migration_regen.py",
+   "at": "2026-11-27T02:20:10Z",
+   "note": "repo_relative() accepts absolute and cwd-relative app paths inside --repo; test_absolute_and_cwd_relative_paths"
+  },
+  {
+   "file": "platform/ci/quality_audit.py",
+   "match": "changed since audit: unknown",
+   "verdict": "fixed",
+   "by": "quality_audit.py refresh_main + with_main_marks",
+   "at": "2026-11-27T14:01:23Z",
+   "note": "2026-11-27 rerun on a shallow clone: queue fetched back to 2026-11-07 in 60 s and printed real 'changed since audit: N commit(s)' lines"
+  },
+  {
+   "file": ".github/prompts/cloud-session.md",
+   "match": "eCFR|ecfr",
+   "verdict": "fixed",
+   "by": "platform/ci/egress_hosts.json",
+   "at": "2026-11-27T14:01:24Z",
+   "note": "the www.ecfr.gov entry carries the versioner API + curl --compressed fallback; egress_probe.py prints it"
+  },
+  {
+   "file": "prompts/perf/prompt-0.md",
+   "match": "module-exclusive|scratch walker",
+   "verdict": "fixed",
+   "by": "this PR",
+   "at": "2026-11-27T14:01:25Z",
+   "note": "module-exclusive.mjs takes a .mjs entry; module-weight.mjs reads multi-app ventures and built Vite dist"
+  },
+  {
+   "file": "platform/perf/module-exclusive.mjs",
+   "match": "mjs root|HTML page",
+   "verdict": "fixed",
+   "by": "this PR",
+   "at": "2026-11-27T14:01:25Z",
+   "note": "a .mjs/.js argument's static imports are the roots"
+  },
+  {
+   "file": ".github/prompts/land-your-work.md",
+   "match": "stalled PR itself",
+   "verdict": "fixed",
+   "by": "this PR: land-your-work.md 'Ready PRs that stalled' says to re-land from your own branch when you cannot push to its branch",
+   "at": "2026-11-27T15:21:56Z",
+   "note": "the doc now names the harness push rule and the re-land path"
+  },
+  {
+   "file": "CLAUDE.md",
+   "match": "register_repo_root",
+   "verdict": "by-design",
+   "by": "cloud-session.md 'Reaching private-monorepo' step 3 says to skip it",
+   "at": "2026-11-27T17:20:50Z",
+   "note": "The wrong text is add_repo's tool result, outside this repo; CLAUDE.md points to cloud-session.md, which handles it (checked 2026-11-27)."
+  },
+  {
+   "file": ".github/prompts/cloud-session.md",
+   "match": "No projects matched",
+   "verdict": "fixed",
+   "by": "6893cbb7f (zero-dependency apps skip the install) + a25c6a3ce (cd to the root; --dir still resolves against the cwd)",
+   "at": "2026-11-27T17:21:18Z",
+   "note": "Every report after the 11-26 06:14Z verdict names a case those two commits now cover in step 3 (checked 2026-11-27)."
+  },
+  {
+   "file": "platform/ci/roadmap_claim.py",
+   "match": "einvoice-preflight #4",
+   "verdict": "fixed",
+   "by": "PR #19850",
+   "at": "2026-11-27T19:22:27Z",
+   "note": "legal step gate: DPA change asks are gated"
+  },
+  {
+   "file": "portfolio/monetization/bets.md",
+   "match": "CMMC",
+   "verdict": "fixed",
+   "by": "PR #19850",
+   "at": "2026-11-27T19:22:28Z",
+   "note": "ranking table names ventures/cmmc"
+  },
+  {
+   "file": "platform/ci/roadmap_claim.py",
+   "match": "takes only an item number",
+   "verdict": "fixed",
+   "by": "roadmap-claim-slug-arg",
+   "at": "2026-11-27T23:42:10Z",
+   "note": "--claim <slug> now claims it as --slug"
+  },
+  {
+   "file": "platform/ci/quality_audit.py",
+   "match": "for-profit filter",
+   "verdict": "fixed",
+   "by": "PR #19999",
+   "at": "2026-11-28T05:10:13Z",
+   "note": "queue/reaudit --paid filter to transition.json's proprietary rows"
+  },
+  {
+   "file": "CLAUDE.md",
+   "match": "npx biome",
+   "verdict": "fixed",
+   "by": "P110 block_npx_impostor.py hook",
+   "at": "2026-11-28T21:01:47Z",
+   "note": "PreToolUse hook refuses npx biome/tsc without a local binary"
+  },
+  {
+   "file": "platform/pages/llms-answers.test.mjs",
+   "match": "run_venture_tests",
+   "verdict": "fixed",
+   "by": "run_venture_tests.py PAGE_CHECKS includes llms-answers.test.mjs",
+   "at": "2026-11-28T21:01:52Z",
+   "note": "a named local run already runs it (checked 2026-11-28)"
+  },
+  {
+   "file": "CLAUDE.md",
+   "match": "prompts\\.test_|test_redteam|bare name",
+   "verdict": "fixed",
+   "by": "prompts/__init__.py + prompts/test_dotted_import.py",
+   "at": "2026-11-29T05:11:09Z",
+   "note": "prompts/__init__.py puts its folder on sys.path, so every prompts.test_<name> imports from the root"
+  },
+  {
+   "file": "ventures/einvoice-preflight/sitemap.xml",
+   "match": "two <loc>",
+   "verdict": "by-design",
+   "by": ".gitattributes",
+   "at": "2026-11-29T05:11:09Z",
+   "note": "the committed venture sitemap is never served: build.mjs renderVentureSitemap regenerates it from published pages; all committed sitemaps parse with one <loc> per <url> on 2026-11-29"
+  },
+  {
+   "file": "platform/ci/friction_rank.py",
+   "match": "record-verdict --match matched",
+   "verdict": "fixed",
+   "by": "process (critique) friction-rank-verdict-widen PR",
+   "at": "2026-11-29T11:21:44Z",
+   "note": "--record-verdict now widens the regex to every report in the clusters it touches and lists them"
+  },
+  {
+   "file": "platform/ci/test_*.py",
+   "match": "(?:shadows the stdlib)|python3\\ \\-m\\ unittest\\ platform\\.ci\\.test_x\\ fails\\ because\\ the\\ name\\ 'platform'\\ clashes",
+   "verdict": "fixed",
+   "by": "PR #20448",
+   "at": "2026-11-29T17:25:02Z",
+   "note": "main_health.py TEST_FILE runs any platform/ci test file as CI does; cloud-session.md points to it"
+  },
+  {
+   "file": "portfolio/monetization/bets.md",
+   "match": "(?:#3 has none yet)|Bet\\ \\#4\\ says\\ 'new\\ private\\-monorepo/apps/cmmc'\\ but\\ three\\ open\\ PRs\\ \\(\\#19601,\\ \\#19689,|The\\ ranking\\ table\\ still\\ says\\ bet\\ \\#4\\ CMMC\\ is\\ built\\ in\\ private\\-monorepo/apps/cmmc;",
+   "verdict": "fixed",
+   "by": "bets.md row 3 now names the owner's Impressum/Art. 27 items",
+   "at": "2026-11-29T23:02:46Z",
+   "note": "The '#3 has none yet' text is gone from bets.md (checked 2026-11-29)"
+  },
+  {
+   "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/ROADMAP.md",
+   "match": "platform/billing",
+   "verdict": "fixed",
+   "by": "be9ddab42 (checkout-on-paddle-part-1)",
+   "at": "2026-11-29T23:02:47Z",
+   "note": "Milestones 2026-11-27 says the separate Worker plan was dropped for platform/billing; Next item 1 is part 2 (checked 2026-11-29)"
+  },
+  {
+   "file": "ventures/machine-shop-guides/README.md",
+   "match": "manufacturing page",
+   "verdict": "fixed",
+   "by": "process friction-doc-edit-hints PR",
+   "at": "2026-11-29T23:02:48Z",
+   "note": "README now says the CTA links cmmc.marisstella.app/signup, as cta.mjs does"
+  },
+  {
+   "file": "platform/ci/roadmap_claim.py",
+   "match": "codec can't decode",
+   "verdict": "fixed",
+   "by": "platform/ci/edition_drift.py",
+   "at": "2026-11-30T16:46:21Z",
+   "note": "git() reads with errors=replace since 2026-11-30; --bets printed no edition_drift skipped line in this run"
+  },
+  {
+   "file": "prompts/process/prompt-2.md",
+   "match": "open PR",
+   "verdict": "fixed",
+   "by": "prompts/promptctl.py",
+   "at": "2026-11-30T16:46:22Z",
+   "note": "promptctl backlog marks rows an open PR names (backlog-open-prs); a run that has not pushed yet is covered by the claim-before-build rule (roadmap_claim.py process --slug)"
+  },
+  {
+   "file": "CLAUDE.md",
+   "match": "(?:Biome is not installed|whole payapps app|picked up a different biome)|Lint\\ command\\ for\\ venture\\ sites\\ isn't\\ named;\\ `npx\\ biome`\\ is\\ hook\\-blocked,\\ and\\ the|No\\ venture\\-level\\ note\\ that\\ cmmc\\ biome\\ must\\ run\\ as\\ `npx\\ \\-y\\ \\-p\\ @biomejs/biome@2\\.6\\.|The\\ seller\\-books\\-site\\ CI\\ runs\\ 'biome\\ ci',\\ but\\ the\\ cloud\\ container\\ has\\ no\\ biome;\\ |`npx\\ biome`\\ is\\ blocked\\ by\\ a\\ hook;\\ venture_lint\\.py\\ is\\ the\\ right\\ command\\ but\\ CLAUD|no\\ note\\ on\\ running\\ biome\\ in\\ a\\ cloud\\ session;\\ node_modules\\ has\\ no\\ biome\\ binary,\\ a",
+   "verdict": "fixed",
+   "by": "biome-lint-merge",
+   "at": "2026-11-30T20:45:31Z",
+   "note": "venture_lint.py is the one Biome entry (biome_changed.py merged in): workflow paths, pinned cached version, changed files only, --fix/--all; run_venture_tests --changed calls it"
+  },
+  {
+   "file": "prompt.md",
+   "match": "(?:no friction beyond the race)|Security\\ queue:\\ 2\\ queued,\\ both\\ already\\ claimed;\\ \\-\\-claim\\ handled\\ it\\ cleanly\\ \\(exit|Step\\ 0\\ security_next\\.py\\ \\-\\-claim:\\ 245\\ alerts\\ queued,\\ all\\ 245\\ claimed,\\ so\\ step\\ 0\\ w|Step\\ 0:\\ security_next\\.py\\ offered\\ alert\\ \\#1246\\ as\\ workable,\\ but\\ another\\ session\\ ha|security_next\\.py\\ \\-\\-claim\\ found\\ 2\\ alerts\\ both\\ already\\ claimed;\\ fine,\\ went\\ to\\ rout|security_next\\.py\\ \\-\\-claim\\ found\\ one\\ alert\\ and\\ another\\ run\\ had\\ already\\ claimed\\ it,|security_next\\.py\\ \\-\\-claim\\ listed\\ 1\\ alert,\\ already\\ claimed\\ by\\ another\\ run:\\ exit\\ 3\\ |security_next\\.py\\ \\-\\-claim\\ reported\\ 1\\ alert\\ already\\ claimed\\ and\\ none\\ workable;\\ fin|security_next\\.py\\ \\-\\-claim\\ reported\\ 1\\ alert\\ already\\ claimed\\ by\\ another\\ run;\\ nothin|security_next\\.py\\ \\-\\-claim\\ reported\\ 1\\ alert,\\ already\\ claimed\\ by\\ another\\ run;\\ fine,|security_next\\.py\\ \\-\\-claim\\ reported\\ 1\\ queued\\ alert\\ already\\ claimed;\\ exit\\ 3\\ as\\ docu|security_next\\.py\\ \\-\\-claim\\ reported\\ 1\\ queued\\ alert\\ already\\ claimed;\\ worked\\ as\\ docu|security_next\\.py\\ \\-\\-claim\\ reported\\ one\\ alert,\\ already\\ claimed\\ by\\ another\\ run;\\ ste|security_next\\.py\\ \\-\\-claim:\\ 245\\ alerts\\ queued,\\ all\\ 245\\ claimed\\ by\\ other\\ runs,\\ 0\\ wo|security_next\\.py\\ \\-\\-claim:\\ 245\\ alerts\\ queued,\\ all\\ 245\\ claimed\\ by\\ other\\ runs,\\ so\\ s|security_next\\.py\\ \\-\\-claim:\\ 245\\ alerts\\ queued,\\ all\\ 245\\ claimed,\\ 0\\ workable\\.\\ The\\ st|security_next\\.py\\ \\-\\-claim:\\ the\\ one\\ queued\\ alert\\ was\\ already\\ claimed;\\ fine,\\ took\\ \\~|security_next\\.py\\ \\-\\-claim:\\ the\\ only\\ queued\\ alert\\ \\(\\#1548\\)\\ was\\ claimed\\ by\\ another\\ r|security_next\\.py\\ reported\\ the\\ one\\ alert\\ \\(\\#1531\\)\\ as\\ unclaimed\\ while\\ its\\ claim\\ bra",
+   "verdict": "by-design",
+   "by": "prompt.md step 0",
+   "at": "2026-11-30T23:08:47Z",
+   "note": "reports a claim race that falls through to routing as documented; one tool call, not friction"
+  },
+  {
+   "file": "platform/ci/land_pr.py",
+   "match": "(?:no --draft and no --body)|`open`\\ has\\ no\\ \\-\\-draft\\ flag\\ \\(draft\\ is\\ the\\ default,\\ \\-\\-ready\\ opts\\ out\\);\\ passing\\ \\-\\-d",
+   "verdict": "fixed",
+   "by": "land-pr-inline-body PR",
+   "at": "2026-11-30T23:08:48Z",
+   "note": "open/body take --body text; open takes --draft (the default)"
+  },
+  {
+   "file": "platform/ci/security_next.py",
+   "match": "(?:claimed by other runs|0 workable)|\\-\\-claim\\ found\\ 1\\ queued\\ alert,\\ already\\ claimed;\\ fell\\ through\\ to\\ routing\\ in\\ one\\ ca|\\-\\-claim\\ reported\\ 1\\ queued\\ alert\\ already\\ claimed;\\ nothing\\ to\\ take,\\ went\\ to\\ route\\ |\\-\\-claim\\ reported\\ 1\\ queued\\ alert\\ already\\ claimed;\\ nothing\\ to\\ take,\\ went\\ to\\ step\\ 1|\\-\\-claim\\ reported\\ 1\\ queued\\ alert,\\ already\\ claimed\\ by\\ another\\ run;\\ exit\\ 3\\ as\\ docum|Listed\\ alert\\ \\#1248\\ as\\ workable,\\ but\\ `security\\-fix/code\\-scanning\\-1248`\\ already\\ ex|When\\ \\-\\-claim\\ found\\ nothing\\ workable\\ because\\ another\\ run\\ had\\ just\\ claimed\\ the\\ ale",
+   "verdict": "by-design",
+   "by": "origin/security-alerts:QUEUE.md 2026-12-01",
+   "at": "2026-12-01T02:59:21Z",
+   "note": "Exit 3 after a race is the claim working (prompt.md step 0 says claim before reading); the 245-claimed saturation drained to 1 queued alert by 2026-12-01"
+  },
+  {
+   "file": "CLAUDE.md",
+   "match": "(?:pyenv.py printed /usr/bin/python3.13 with pytest)|'a\\ bare\\ python3\\ often\\ lacks\\ pytest/numpy'\\ —\\ pyenv\\.py\\ installed\\ into\\ /usr/bin/pyt|Bare\\ python3\\ lacks\\ numpy;\\ platform/ci/pyenv\\.py\\ returned\\ /usr/bin/python3\\.13\\ at\\ o|Bare\\ python3\\ lacks\\ pytest;\\ pyenv\\.py\\ found\\ /usr/bin/python3\\.13\\ quickly,\\ as\\ the\\ no|Plain\\ python3\\ lacked\\ numpy;\\ pyenv\\.py\\ returned\\ /usr/bin/python3\\.13\\ in\\ about\\ a\\ min|Plain\\ python3\\ skipped\\ the\\ numpy\\-gated\\ test\\ \\(OK,\\ skipped=2\\)\\ while\\ python3\\.13\\ had\\ |Points\\ cloud\\ sessions\\ at\\ pyenv\\.py\\ for\\ numpy;\\ here\\ /usr/bin/python3\\.13\\ already\\ ha|Points\\ to\\ pyenv\\.py\\ for\\ numpy/pytest\\.\\ It\\ reported\\ success\\ for\\ 'numpy\\ scipy\\ statsm|Said\\ pythons\\ often\\ lack\\ numpy/sklearn;\\ pyenv\\.py\\ returned\\ /usr/bin/python3\\.13\\ whi|Says\\ 'PY=\\$\\(python3\\ platform/ci/pyenv\\.py\\ pytest\\ numpy\\)';\\ the\\ printed\\ interpreter\\ |Says\\ PY=\\$\\(python3\\ platform/ci/pyenv\\.py\\ numpy\\)\\ finds\\ an\\ interpreter;\\ it\\ printed\\ /|Says\\ PY=\\$\\(python3\\ platform/ci/pyenv\\.py\\ pytest\\ numpy\\)\\ finds\\ an\\ interpreter\\.\\ A\\ bar|Says\\ PY=\\$\\(python3\\ platform/ci/pyenv\\.py\\ pytest\\ numpy\\)\\ finds\\ an\\ interpreter;\\ here\\ |Says\\ a\\ bare\\ python3\\ often\\ lacks\\ pytest/numpy;\\ here\\ pytest\\ existed\\ on\\ PATH\\ \\(\\~/\\.lo|Says\\ bare\\ python3\\ often\\ lacks\\ pytest/numpy\\ and\\ to\\ use\\ pyenv\\.py;\\ here\\ python3\\ was|Says\\ bare\\ python3\\ often\\ lacks\\ pytest;\\ it\\ lacked\\ numpy\\ too,\\ and\\ pyenv\\.py\\ returned|Says\\ to\\ run\\ `PY=\\$\\(python3\\ platform/ci/pyenv\\.py\\ pytest\\ numpy\\)`,\\ but\\ pyenv\\.py\\ prin|Says\\ to\\ use\\ PY=\\$\\(python3\\ platform/ci/pyenv\\.py\\ pytest\\ numpy\\)\\ when\\ bare\\ python3\\ la|The\\ bare\\ python3\\ here\\ lacked\\ numpy;\\ /usr/bin/python3\\.13\\ had\\ it\\.\\ pyenv\\.py\\ is\\ ment|The\\ pyenv\\.py\\ hint\\ says\\ a\\ first\\ install\\ can\\ take\\ over\\ 120\\ s;\\ here\\ it\\ returned\\ /us|The\\ pyenv\\.py\\ hint\\ worked\\.\\ But\\ a\\ bare\\ `python3\\ \\-m\\ pytest`\\ in\\ the\\ venture\\ dir\\ hits|`PY=\\$\\(python3\\ platform/ci/pyenv\\.py\\ pytest\\ numpy\\)`\\ printed\\ /usr/bin/python3\\.13\\ bu|`PY=\\$\\(python3\\ platform/ci/pyenv\\.py\\ pytest\\ numpy\\)`\\ printed\\ /usr/bin/python3\\.13\\ wh|`PY=\\$\\(python3\\ platform/ci/pyenv\\.py\\ pytest\\)`\\ returned\\ bare\\ /usr/local/bin/python3|`pip\\ install\\ numpy\\ scipy`\\ installed\\ to\\ an\\ interpreter\\ other\\ than\\ `python3`;\\ the\\ |`platform/ci/pyenv\\.py\\ pytest\\ numpy`\\ printed\\ /usr/bin/python3\\.13\\ while\\ bare\\ pytho|`python3\\ platform/ci/pyenv\\.py\\ pytest\\ numpy`\\ printed\\ /usr/bin/python3\\.13\\ but\\ exit|`python3\\ platform/ci/pyenv\\.py\\ pytest\\ numpy`\\ printed\\ /usr/bin/python3\\.13,\\ which\\ a|`python3\\ platform/ci/pyenv\\.py\\ pytest\\ numpy`\\ returned\\ /usr/bin/python3\\.13\\ at\\ once|bare\\ python3\\ \\(/usr/local/bin\\)\\ lacks\\ numpy;\\ pyenv\\.py\\ returned\\ /usr/bin/python3\\.13|bare\\ python3\\ lacked\\ numpy;\\ pyenv\\.py\\ output\\ last\\ line\\ was\\ the\\ same\\ /usr/local/bin|bare\\ python3\\ lacks\\ numpy/PIL;\\ pyenv\\.py\\ returned\\ /usr/bin/python3\\.13\\ which\\ worked|bare\\ python3\\ lacks\\ numpy;\\ pyenv\\.py\\ output's\\ last\\ line\\ was\\ /usr/local/bin/python3|bare\\ python3\\ lacks\\ numpy;\\ pyenv\\.py\\ returned\\ /usr/bin/python3\\.13\\ at\\ once,\\ fine,\\ b|bare\\ python3\\ lacks\\ numpy;\\ pyenv\\.py\\ returned\\ /usr/bin/python3\\.13\\ instantly,\\ which|bare\\ python3\\ lacks\\ pytest;\\ /usr/bin/python3\\.13\\ had\\ pytest\\ and\\ yaml,\\ which\\ saved\\ |bare\\ python3\\ on\\ PATH\\ \\(/usr/local/bin\\)\\ is\\ 3\\.11\\ without\\ pip\\-installed\\ packages;\\ /u|cloud\\-session\\ pyenv\\ advice:\\ `python3\\ platform/ci/pyenv\\.py\\ pytest\\ numpy`\\ printed\\ |plain\\ python3\\ lacked\\ numpy/pytest;\\ pyenv\\.py\\ returned\\ /usr/bin/python3\\.13\\ at\\ once|platform/ci/pyenv\\.py\\ printed\\ /usr/bin/python3\\.13\\ \\(which\\ has\\ pytest\\ and\\ numpy\\)\\ wh|pyenv\\.py\\ is\\ described\\ as\\ possibly\\ slow;\\ here\\ the\\ first\\ call\\ returned\\ /usr/bin/py|pyenv\\.py\\ output\\ was\\ not\\ usable\\ as\\ an\\ interpreter\\ in\\ one\\ call;\\ /usr/bin/python3\\.1|pyenv\\.py\\ picked\\ /usr/bin/python3\\.13\\ with\\ numpy\\ already\\ present;\\ harmless,\\ but\\ th|pyenv\\.py\\ picked\\ /usr/local/bin/python3\\ for\\ pytest\\ even\\ though\\ a\\ bare\\ python3\\ \\-m\\ |pyenv\\.py\\ printed\\ /usr/bin/python3\\.13\\ \\(has\\ pytest\\)\\ but\\ bare\\ python3\\ lacks\\ pytest;|pyenv\\.py\\ printed\\ /usr/bin/python3\\.13\\ \\(no\\ numpy\\)\\ while\\ /usr/bin/python3\\ had\\ numpy|pyenv\\.py\\ printed\\ /usr/bin/python3\\.13\\ \\(which\\ has\\ numpy\\)\\ but\\ running\\ pytest\\ there\\ |pyenv\\.py\\ printed\\ /usr/bin/python3\\.13\\ after\\ installing\\ scipy/highspy,\\ but\\ a\\ bare\\ |pyenv\\.py\\ printed\\ /usr/bin/python3\\.13\\ but\\ plain\\ python3\\ on\\ PATH\\ lacked\\ numpy;\\ the|pyenv\\.py\\ printed\\ /usr/bin/python3\\.13\\ but\\ the\\ bare\\ `python3`\\ lacks\\ numpy;\\ easy\\ to|pyenv\\.py\\ printed\\ /usr/bin/python3\\.13\\ lacking\\ cma;\\ had\\ to\\ pip\\ install\\ into\\ /usr/l|pyenv\\.py\\ printed\\ /usr/bin/python3\\.13\\ while\\ bare\\ python3\\ is\\ /usr/local/bin/python|pyenv\\.py\\ printed\\ /usr/local/bin/python3\\ after\\ a\\ bare\\ python3\\ \\-m\\ pytest\\ had\\ just\\ |pyenv\\.py\\ printed\\ /usr/local/bin/python3\\ which\\ had\\ no\\ numpy\\ at\\ first;\\ a\\ bare\\ retr|pyenv\\.py\\ printed\\ /usr/local/bin/python3,\\ same\\ as\\ the\\ bare\\ python3\\ that\\ lacked\\ nu|pyenv\\.py\\ reported\\ /usr/bin/python3\\.13\\ but\\ the\\ shell's\\ python3\\.13\\ was\\ /usr/local/|pyenv\\.py\\ reported\\ pytest\\ installed\\ into\\ /usr/local/bin/python3,\\ but\\ the\\ first\\ py|pyenv\\.py\\ returned\\ /usr/bin/python3\\.13\\ after\\ installing;\\ a\\ direct\\ python3\\.13\\ call|pyenv\\.py\\ returned\\ /usr/bin/python3\\.13\\ but\\ a\\ bare\\ `python3`\\ \\(/usr/local/bin\\)\\ stil|pyenv\\.py\\ returned\\ /usr/bin/python3\\.13\\ while\\ plain\\ python3\\ is\\ older;\\ scripts\\ mean|pyenv\\.py\\ returned\\ /usr/bin/python3\\.13\\ with\\ pytest\\ and\\ numpy\\ but\\ without\\ matplotl|pyenv\\.py\\ with\\ pybamm==26\\.10\\.1\\.1\\ returned\\ /usr/bin/python3\\.13\\ at\\ once\\ \\(already\\ in|python3\\ lacked\\ pandapower;\\ pyenv\\.py\\ returned\\ /usr/bin/python3\\.13\\ which\\ had\\ it,\\ a|says\\ PY=\\$\\(python3\\ platform/ci/pyenv\\.py\\ pytest\\ numpy\\)\\ finds\\ an\\ interpreter;\\ it\\ in|says\\ a\\ bare\\ python3\\ lacks\\ pytest/numpy;\\ here\\ /usr/local/bin/python3\\ lacked\\ numpy|says\\ a\\ bare\\ python3\\ often\\ lacks\\ pytest;\\ true\\ here,\\ and\\ pybamm\\ lived\\ only\\ in\\ /usr|says\\ bare\\ python3\\ plus\\ pyenv\\.py\\ finds\\ numpy;\\ here\\ pyenv\\ reported\\ /usr/local/bin/|says\\ run\\ `PY=\\$\\(python3\\ platform/ci/pyenv\\.py\\ pytest\\ numpy\\)`;\\ plain\\ python3\\ here\\ l|the\\ pyenv\\.py\\ note\\ says\\ the\\ first\\ install\\ can\\ take\\ over\\ 120\\ s;\\ here\\ it\\ returned\\ /",
+   "verdict": "fixed",
+   "by": "platform/ci/pyenv.py bare-python3 warning",
+   "at": "2026-12-01T02:59:40Z",
+   "note": "pyenv.py now warns on stderr when the PATH python3 cannot import the modules, naming the path to use"
+  },
+  {
+   "file": "platform/ci/security_next.py",
+   "match": "(?:claimed by other runs|0 workable|saturated by claims)|12\\ alerts\\ queued,\\ all\\ 12\\ already\\ claimed:\\ none\\ workable,\\ went\\ to\\ route\\.",
+   "verdict": "fixed",
+   "by": "security_next.py stale_claims (security-next-stale-claims)",
+   "at": "2026-12-02T01:13:45Z",
+   "note": "claims older than 6 h that no open PR names, and no post-scan merged fix names, are offered again; 2026-12-02 the queue's top two (#1838 critical, #1758) were such claims"
+  }
+ ]
+}

@@ -29,7 +29,7 @@ node platform/daily/build.mjs --out=_site/dev/daily [--stats=_site/dev/stats.jso
 node --test platform/daily/*.test.mjs
 ```
 
-`portfolio-pages.yml` builds it after the dashboard on every publish and
+`priv-portfolio-pages.yml` builds it after the dashboard on every publish and
 every three hours. Editions cover the last seven complete UTC days and are
 rebuilt from git each time, so there is no stored state; each has a
 `facts.json` and both kinds are in `feed.xml` (Atom).
@@ -50,3 +50,9 @@ weekly: [`.github/prompts/daily-progress-post.md`](../../.github/prompts/daily-p
 ```
 node platform/daily/progress.mjs --cadence=daily|3day|weekly [--end=YYYY-MM-DD] [--json] [--ref=origin/main]
 ```
+
+## Usage-and-income blog posts
+
+`usage-report.mjs` and `usage-report-build.mjs` write a daily and a weekly
+blog post on site usage and income into `docs/posts/`: see
+[`USAGE_REPORT.md`](USAGE_REPORT.md).

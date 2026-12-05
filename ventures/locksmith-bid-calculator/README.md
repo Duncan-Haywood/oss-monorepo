@@ -11,7 +11,7 @@ after-hours premium and the minimum charge built in, which used to mean doing
 that math in your head on the phone or rounding to a number that quietly
 underpriced the trip.**
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/locksmith-bid-calculator/
+**Live tool:** https://marisstella.app/locksmith-bid-calculator/
 
 Open `index.html` directly, or serve this directory with
 `python3 -m http.server`. The deterministic calculation works with no
@@ -64,4 +64,4 @@ This calculator produces arithmetic observations from numbers you supply. It
 does not verify a locksmith license or bond, price a specific make or model
 of lock or fob, or replace your own insurance, contract, or accountant.
 
-MIT licensed. See `LICENSE`.
+FSL-1.1-MIT licensed. See `LICENSE`.

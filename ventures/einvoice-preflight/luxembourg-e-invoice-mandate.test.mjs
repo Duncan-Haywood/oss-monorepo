@@ -9,7 +9,7 @@ const sitemap = fs.readFileSync(new URL("./sitemap.xml", import.meta.url), "utf8
 test("carries the no-warranty disclaimer and licence line", () => {
   assert.match(html, /<strong>No warranty\.<\/strong>/);
   assert.match(html, /not legal, tax, financial, or accounting advice/i);
-  assert.match(html, /Free and open source/);
+  assert.match(html, /Free to use and source available/);
 });
 
 test("states the draft dates, flags the vendor sources and names the format", () => {
@@ -64,4 +64,11 @@ test("links to Belgium and the hub and the sitemap entry is its own url block", 
   assert.match(html, /href="belgium-e-invoice-mandate\.html"/);
   assert.match(html, /href="e-invoicing-mandates-by-country\.html"/);
   assert.match(sitemap, /<\/url>\s*<url>\s*<loc>[^<]*luxembourg-e-invoice-mandate\.html<\/loc>\s*<\/url>/);
+});
+
+test("states what the bill text says: usage fee, same-format corrections, no penalty provision", () => {
+  assert.match(html, /read directly on 2026-11-02|read from the bill on 2026-11-02/i);
+  assert.match(html, /usage fee/);
+  assert.match(html, /same format as the original/);
+  assert.match(html, /contains no fine or penalty/);
 });

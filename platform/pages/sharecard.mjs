@@ -231,30 +231,133 @@ export function markSvg(size = 32) {
   );
 }
 
-function inPolygon(pts, u, v) {
-  let inside = false;
+const STAR_REACH = {
+  cardinal: Math.max(...vertexRadii(MARK_GEOMETRY.cardinal)) + 0.001,
+  diagonal: Math.max(...vertexRadii(MARK_GEOMETRY.diagonal)) + 0.001,
+};
+function vertexRadii(pts) {
+  return pts.map(([x, y]) => Math.hypot(x - 0.5, y - 0.5));
+}
+
+/**
+ * The x of every polygon edge that the horizontal line at v crosses, by the
+ * even-odd point-in-polygon test's own condition and expression (the per-sample
+ * walk this replaced is kept in mark-raster.test.mjs as the reference). A sample
+ * (u, v) is inside exactly when an odd number of these are greater than u: the crossing depends only on v, so
+ * a row of samples (every sample of one pixel row shares its four v values)
+ * computes it once instead of once per sample (2026-11-19; the icons, favicon
+ * and site card drew 7.5 million samples per cold build process this way).
+ */
+function rowCrossings(pts, v) {
+  const xs = [];
   for (let i = 0, j = pts.length - 1; i < pts.length; j = i, i += 1) {
     const [xi, yi] = pts[i];
     const [xj, yj] = pts[j];
-    if ((yi > v) !== (yj > v) && u < ((xj - xi) * (v - yi)) / (yj - yi) + xi) inside = !inside;
+    if ((yi > v) !== (yj > v)) xs.push(((xj - xi) * (v - yi)) / (yj - yi) + xi);
   }
+  return xs;
+}
+
+function oddRight(xs, u) {
+  let inside = false;
+  for (let k = 0; k < xs.length; k += 1) if (u < xs[k]) inside = !inside;
   return inside;
 }
 
-/** The mark's colour at one unit-space sample, or null outside it. */
-function markSample(u, v, plate) {
+/** Both stars' crossings at v, memoised for the samples of one drawing. */
+function markRow(rows, v) {
+  let row = rows.get(v);
+  if (!row) {
+    row = { cardinal: rowCrossings(MARK_GEOMETRY.cardinal, v), diagonal: rowCrossings(MARK_GEOMETRY.diagonal, v) };
+    rows.set(v, row);
+  }
+  return row;
+}
+
+/**
+ * The mark's colour at one unit-space sample, or null outside it. `rows` is a
+ * Map the caller keeps for one drawing (see markRow); the answer is the
+ * per-sample polygon walk's (mark-raster.test.mjs pins the pixels).
+ */
+function markSample(u, v, plate, rows) {
   const g = MARK_GEOMETRY;
   const d = Math.hypot(u - 0.5, v - 0.5);
   if (d <= g.hub) return MARK_GOLD;
-  if (inPolygon(g.cardinal, u, v)) return MARK_PEARL;
-  if (inPolygon(g.diagonal, u, v)) return MARK_GOLD;
+  // Every shape lies inside its farthest vertex's circle (a convex hull of the
+  // star's points, vertices rounded to 4 decimals, hence the 0.001 margin), so
+  // a sample beyond that radius cannot hit it: skip the polygon walk. Exact.
+  if (d > g.disc) return null;
+  if (d <= STAR_REACH.cardinal && oddRight(markRow(rows, v).cardinal, u)) return MARK_PEARL;
+  if (d <= STAR_REACH.diagonal && oddRight(markRow(rows, v).diagonal, u)) return MARK_GOLD;
   if (d <= g.ring.outer && d >= g.ring.inner) return MARK_GOLD;
   if (plate && d <= g.disc) return MARK_NAVY;
   return null;
 }
 
-export function drawMark(canvas, left, top, size, { channels = 3, plate = true } = {}) {
+const MARK_COVERAGE = new Map();
+
+/**
+ * The mark's anti-aliased coverage for one size, as [dx, dy, r, g, b, alpha]
+ * per touched pixel relative to the mark's top-left. Only valid for integer
+ * `left`/`top`, where `x - left` is exact, so the samples equal a direct draw.
+ */
+function markCoverage(size, plate) {
+  const key = `${size}|${plate}`;
+  let cov = MARK_COVERAGE.get(key);
+  if (cov) return cov;
+  cov = [];
   const ss = 4;
+  const rows = new Map();
+  for (let dy = 0; dy < Math.ceil(size); dy += 1) {
+    for (let dx = 0; dx < Math.ceil(size); dx += 1) {
+      let hits = 0;
+      const sum = [0, 0, 0];
+      for (let sy = 0; sy < ss; sy += 1) {
+        for (let sx = 0; sx < ss; sx += 1) {
+          const u = (dx + (sx + 0.5) / ss) / size;
+          const v = (dy + (sy + 0.5) / ss) / size;
+          if (u < 0 || v < 0 || u > 1 || v > 1) continue;
+          const c = markSample(u, v, plate, rows);
+          if (!c) continue;
+          hits += 1;
+          sum[0] += c[0]; sum[1] += c[1]; sum[2] += c[2];
+        }
+      }
+      if (hits) cov.push([dx, dy, sum[0] / hits, sum[1] / hits, sum[2] / hits, hits / (ss * ss)]);
+    }
+  }
+  MARK_COVERAGE.set(key, cov);
+  return cov;
+}
+
+export function drawMark(canvas, left, top, size, { channels = 3, plate = true } = {}) {
+  if (!Number.isInteger(left) || !Number.isInteger(top)) return drawMarkDirect(canvas, left, top, size, { channels, plate });
+  for (const [dx, dy, r, g, b, a] of markCoverage(size, plate)) {
+    const x = left + dx;
+    const y = top + dy;
+    if (x < 0 || y < 0 || x >= canvas.width || y >= canvas.height) continue;
+    blendPixel(canvas, x, y, channels, [r, g, b], a);
+  }
+}
+
+function blendPixel(canvas, x, y, channels, c, a) {
+  const at = (y * canvas.width + x) * channels;
+  if (channels === 4) {
+    // Straight alpha over whatever is there (transparent for an icon).
+    const da = canvas.data[at + 3] / 255;
+    const oa = a + da * (1 - a);
+    for (let i = 0; i < 3; i += 1) {
+      canvas.data[at + i] = Math.round(oa ? (c[i] * a + canvas.data[at + i] * da * (1 - a)) / oa : 0);
+    }
+    canvas.data[at + 3] = Math.round(oa * 255);
+  } else {
+    for (let i = 0; i < 3; i += 1) canvas.data[at + i] = Math.round(canvas.data[at + i] + (c[i] - canvas.data[at + i]) * a);
+  }
+}
+
+function drawMarkDirect(canvas, left, top, size, { channels = 3, plate = true } = {}) {
+  const ss = 4;
+  const rows = new Map();
   for (let y = Math.floor(top); y < Math.ceil(top + size); y += 1) {
     for (let x = Math.floor(left); x < Math.ceil(left + size); x += 1) {
       let hits = 0;
@@ -264,7 +367,7 @@ export function drawMark(canvas, left, top, size, { channels = 3, plate = true }
           const u = (x + (sx + 0.5) / ss - left) / size;
           const v = (y + (sy + 0.5) / ss - top) / size;
           if (u < 0 || v < 0 || u > 1 || v > 1) continue;
-          const c = markSample(u, v, plate);
+          const c = markSample(u, v, plate, rows);
           if (!c) continue;
           hits += 1;
           sum[0] += c[0]; sum[1] += c[1]; sum[2] += c[2];
@@ -358,15 +461,32 @@ let INDEX = null;
 export function quantize(data, n = 256) {
   if (!HIST) { HIST = new Uint32Array(1 << 24); INDEX = new Uint16Array(1 << 24); }
   const pixels = data.length / 3;
-  const keys = [];
-  for (let i = 0; i < pixels; i += 1) {
-    const k = (data[i * 3] << 16) | (data[i * 3 + 1] << 8) | data[i * 3 + 2];
-    if (HIST[k] === 0) keys.push(k);
+  // Distinct colours, in first-seen order, in one typed array: the boxes below
+  // are [start, end) ranges of it, split in place by a stable counting sort on
+  // the box's widest channel (the same order `Array.sort` with a comparator on
+  // that channel gave, without the n log n comparator calls).
+  let keys = new Int32Array(4096);
+  let distinct = 0;
+  let prev = -1; let run = 0;
+  for (let i = 0, j = 0; i < pixels; i += 1, j += 3) {
+    const k = (data[j] << 16) | (data[j + 1] << 8) | data[j + 2];
+    // Flat areas repeat a colour: count the run, touch the 64 MB table once.
+    if (k === prev) { run += 1; continue; }
+    if (run) { HIST[prev] += run; run = 0; }
+    prev = k;
+    if (HIST[k] === 0) {
+      if (distinct === keys.length) { const grown = new Int32Array(distinct * 2); grown.set(keys); keys = grown; }
+      keys[distinct++] = k;
+    }
     HIST[k] += 1;
   }
-  const describe = (list) => {
+  if (run) HIST[prev] += run;
+  const scratch = new Int32Array(distinct);
+  const bucket = new Int32Array(257);
+  const describe = (start, end) => {
     let r0 = 255; let g0 = 255; let b0 = 255; let r1 = 0; let g1 = 0; let b1 = 0; let count = 0;
-    for (const k of list) {
+    for (let i = start; i < end; i += 1) {
+      const k = keys[i];
       const r = k >> 16; const g = (k >> 8) & 255; const b = k & 255;
       if (r < r0) r0 = r; if (r > r1) r1 = r;
       if (g < g0) g0 = g; if (g > g1) g1 = g;
@@ -375,28 +495,34 @@ export function quantize(data, n = 256) {
     }
     const spans = [r1 - r0, g1 - g0, b1 - b0];
     const span = Math.max(...spans);
-    return { list, count, axis: spans.indexOf(span), score: list.length > 1 ? span * Math.sqrt(count) : -1 };
+    return { start, end, count, axis: spans.indexOf(span), score: end - start > 1 ? span * Math.sqrt(count) : -1 };
   };
-  const boxes = [describe(keys)];
+  const boxes = [describe(0, distinct)];
   while (boxes.length < n) {
     let best = -1;
     for (let i = 0; i < boxes.length; i += 1) if (boxes[i].score > 0 && (best < 0 || boxes[i].score > boxes[best].score)) best = i;
     if (best < 0) break;
-    const { list, count, axis } = boxes[best];
+    const { start, end, count, axis } = boxes[best];
     const shift = [16, 8, 0][axis];
-    list.sort((a, b) => ((a >> shift) & 255) - ((b >> shift) & 255));
+    bucket.fill(0);
+    for (let i = start; i < end; i += 1) bucket[((keys[i] >> shift) & 255) + 1] += 1;
+    for (let c = 0; c < 256; c += 1) bucket[c + 1] += bucket[c];
+    for (let i = start; i < end; i += 1) scratch[start + bucket[(keys[i] >> shift) & 255]++] = keys[i];
+    keys.set(scratch.subarray(start, end), start);
     let acc = 0;
     let cut = 1;
-    for (let i = 0; i < list.length; i += 1) {
-      acc += HIST[list[i]];
-      if (acc >= count / 2) { cut = Math.max(1, Math.min(list.length - 1, i + 1)); break; }
+    const length = end - start;
+    for (let i = 0; i < length; i += 1) {
+      acc += HIST[keys[start + i]];
+      if (acc >= count / 2) { cut = Math.max(1, Math.min(length - 1, i + 1)); break; }
     }
-    boxes.splice(best, 1, describe(list.slice(0, cut)), describe(list.slice(cut)));
+    boxes.splice(best, 1, describe(start, start + cut), describe(start + cut, end));
   }
   const palette = Buffer.alloc(boxes.length * 3);
-  boxes.forEach(({ list }, i) => {
+  boxes.forEach(({ start, end }, i) => {
     let r = 0; let g = 0; let b = 0; let t = 0;
-    for (const k of list) {
+    for (let at = start; at < end; at += 1) {
+      const k = keys[at];
       const c = HIST[k];
       r += (k >> 16) * c; g += ((k >> 8) & 255) * c; b += (k & 255) * c; t += c;
       INDEX[k] = i;
@@ -406,10 +532,13 @@ export function quantize(data, n = 256) {
     palette[i * 3 + 2] = Math.round(b / t);
   });
   const indices = Buffer.alloc(pixels);
-  for (let i = 0; i < pixels; i += 1) {
-    indices[i] = INDEX[(data[i * 3] << 16) | (data[i * 3 + 1] << 8) | data[i * 3 + 2]];
+  let last = -1; let lastIndex = 0;
+  for (let i = 0, j = 0; i < pixels; i += 1, j += 3) {
+    const k = (data[j] << 16) | (data[j + 1] << 8) | data[j + 2];
+    if (k !== last) { last = k; lastIndex = INDEX[k]; }
+    indices[i] = lastIndex;
   }
-  for (const k of keys) HIST[k] = 0;
+  for (let i = 0; i < distinct; i += 1) HIST[keys[i]] = 0;
   return { palette, indices };
 }
 
@@ -562,7 +691,7 @@ export function renderCard({
   }
 
   // `highlight` is a phrase of the headline: its words, in order, are painted
-  // in the hero's gradient, as the homepage paints "use, inspect, and run".
+  // in the hero's gradient, as the homepage paints "price the job, check the fees".
   const norm = (word) => word.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
   const phrase = String(highlight).split(/\s+/).map(norm).filter(Boolean);
   const all = head.lines.flatMap((l) => l.split(' '));
@@ -611,14 +740,17 @@ export function renderCard({
 
 /**
  * The site's own card, for the hub and pages that belong to no section: the
- * homepage headline with the hero's gradient words, and the counts.
+ * homepage headline with the hero's gradient words, and the product status.
  */
 export function renderSiteCard({ address = '', subtitle = '', footer = '', site } = {}) {
   return renderCard({
     accent: '#d4ac58',
-    headline: 'Software and research that anyone can use, inspect, and run themselves.',
-    highlight: 'use, inspect, and run',
-    kicker: 'Open source · MIT licensed · Built in public',
+    // Mirrors the homepage hero (build.mjs, renderHub), so a shared link
+    // previews what the page now says: software for one kind of business,
+    // not a catalogue of free tools.
+    headline: 'Software built for your kind of business and the jobs it finds hardest.',
+    highlight: 'your kind of business',
+    kicker: 'Software for small businesses',
     subtitle,
     footer,
     site,

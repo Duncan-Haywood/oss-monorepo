@@ -18,24 +18,26 @@ const ALIASES = {
 
 export function parseCsv(text) {
   const rows = [];
-  let row = [], field = "", quoted = false;
-  const src = String(text ?? "").replace(/^﻿/, "");
+  // Each row carries a non-enumerable `line`: the file line it starts on,
+  // so a reader can name it after blank lines or quoted line breaks.
+  let row = [], field = "", quoted = false, line = 1, start = 1;
+  const src = String(text ?? "").replace(/^\uFEFF/, "");
   for (let i = 0; i < src.length; i++) {
     const c = src[i];
     if (quoted) {
       if (c === '"') { if (src[i + 1] === '"') { field += '"'; i++; } else quoted = false; }
-      else field += c;
+      else { field += c; if (c === "\n" || (c === "\r" && src[i + 1] !== "\n")) line++; }
     } else if (c === '"') quoted = true;
     else if (c === ",") { row.push(field); field = ""; }
     else if (c === "\n" || c === "\r") {
       if (c === "\r" && src[i + 1] === "\n") i++;
       row.push(field); field = "";
-      if (row.some((f) => f.trim() !== "")) rows.push(row);
-      row = [];
+      if (row.some((f) => f.trim() !== "")) rows.push(Object.defineProperty(row, "line", { value: start }));
+      row = []; start = ++line;
     } else field += c;
   }
   row.push(field);
-  if (row.some((f) => f.trim() !== "")) rows.push(row);
+  if (row.some((f) => f.trim() !== "")) rows.push(Object.defineProperty(row, "line", { value: start }));
   return rows;
 }
 
@@ -45,8 +47,17 @@ export function parseNumber(value) {
   if (!s || /^(--+|n\/a|na|-)$/i.test(s)) return null;
   let neg = false;
   if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
-  s = s.replace(/[$€£,%\s]/g, "");
+  s = s.replace(/[$€£%\s]/g, "");
   if (s.startsWith("-")) { neg = !neg; s = s.slice(1); }
+  // Commas in groups of three are thousands (1,234.50); a comma with one or
+  // two digits after it is a decimal comma (29,99 or 1.234,56, as an EU-locale
+  // export writes them); any other comma is ambiguous. Stripping every comma
+  // read €29,99 as 2999 (red team 2026-11-20).
+  if (s.includes(",")) {
+    if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, "");
+    else if (/^(\d+|\d{1,3}(\.\d{3})+),\d{1,2}$/.test(s)) s = s.replace(/\./g, "").replace(",", ".");
+    else return null;
+  }
   if (!/^\d*\.?\d+$|^\d+\.$/.test(s)) return null;
   const n = Number(s);
   return neg ? -n : n;
@@ -87,7 +98,7 @@ export function normalizeRows(table) {
   const skipped = [];
   for (let i = h + 1; i < table.length; i++) {
     const r = table[i];
-    const line = i + 1;
+    const line = table[i].line ?? i + 1;
     const first = String(r[0] ?? "").trim().toLowerCase();
     if (/^(total|totals|grand total|summary)\b/.test(first)) continue;
     const get = (f) => (cols[f] === undefined ? undefined : r[cols[f]]);
@@ -175,7 +186,7 @@ export function analyze(listings, opts = {}) {
 
 export function money(n) {
   const v = Math.round(n * 100) / 100;
-  return (v < 0 ? "-$" : "$") + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return ((t) => (v < 0 && /[1-9∞]/.test(t) ? "-$" : "$") + t)(Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 }
 export function pct(x, d = 1) {
   return Number.isFinite(x) ? (x * 100).toFixed(d) + "%" : "n/a";

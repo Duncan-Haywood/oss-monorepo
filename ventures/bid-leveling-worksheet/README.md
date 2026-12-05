@@ -5,7 +5,7 @@ procurement teams: **paste a subcontractor bid comparison, price the excluded an
 unaddressed scope at your own estimate, and see whether the low bid is still the low
 bid.** Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/bid-leveling-worksheet/
+**Live tool:** https://marisstella.app/bid-leveling-worksheet/
 
 After using this, you can now **compare bids on the same scope and catch the cheap bid
 that left out controls, permits or rigging**, which used to mean an afternoon of
@@ -28,4 +28,4 @@ spreadsheet formulas per trade.
 Not modelled: validity dates, alternates, unit prices, schedule, bonding, insurance,
 qualifications. It does not say who to hire. No warranty; see the page footer.
 
-Tests: `node --test`. MIT licensed (`LICENSE`); no secrets, no private dependencies.
+Tests: `node --test`. FSL-1.1-MIT licensed (`LICENSE`); no secrets, no private dependencies.

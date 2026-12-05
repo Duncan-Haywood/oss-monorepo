@@ -24,7 +24,7 @@
     textarea { min-height: 190px; font-family: ui-monospace, monospace; font-size: 14px; }
     button { border: 0; border-radius: 8px; padding: 11px 15px; background: #3f6d1a; color: #fff; font-weight: 700; cursor: pointer; margin: 14px 8px 0 0; }
     button.secondary { background: #e4eed8; color: #2b4a12; }
-    .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+    .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 18px; }
     .row3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
     .check { display: flex; gap: 8px; align-items: center; font-weight: 400; margin: 12px 0 0; }
     .check input { width: auto; }
@@ -48,6 +48,7 @@
   </style>
 </head>
 <body>
+<main>
   <p><a href="./">&larr; Cheapest meal plan optimizer</a></p>
   <h1>How to eat high-protein on a budget</h1>
   <p>"Cheap" and "high-protein" pull in different directions, and a grocery list built by instinct usually lands on the expensive side of both. The question is a puzzle with a known answer: the minimum-cost diet problem, one of the first linear programs ever solved. Give it foods, prices and targets, and it finds the cheapest combination that meets them.</p>
@@ -86,10 +87,12 @@
   <p>Next: <a href="./cheap-vegan-high-protein-meal-plan.html">a cheap vegan high-protein meal plan</a> and <a href="./what-protein-does-a-grocery-budget-buy.html">what protein a daily food budget buys</a> and <a href="./what-does-one-more-gram-of-protein-cost.html">what one more gram of protein costs</a>.</p>
   <p>Related: the <a href="../production-mix-optimizer/">production mix optimizer</a> and the <a href="../cut-list-optimizer/">cut list optimizer</a>, which solve the same kind of problem for a workshop.</p>
 
-  <footer>
+  
+</main>
+<footer>
     <p><strong>No warranty.</strong> Free and as-is, without warranty of any kind. It is not medical, dietary, nutrition, legal, tax or financial advice and does not replace a doctor or registered dietitian. The foods and prices in the example are approximate and illustrative, not quotes, and nothing here is a recommendation to eat any particular diet.</p>
     <p><strong>Independent.</strong> Not affiliated with any retailer, brand or diet programme, and none is named here.</p>
-    <p>Free and open source under an MIT licence. <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">Support</a> is entirely optional.</p>
+    <p>Free to use and source available under the FSL-1.1-MIT licence. <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">Support</a> is entirely optional.</p>
   </footer>
 </body>
 </html>

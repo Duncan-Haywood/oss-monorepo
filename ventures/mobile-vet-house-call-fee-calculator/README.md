@@ -5,7 +5,7 @@ times, supplies and fees and see the **loaded cost of one house call**, the visi
 surcharge** that reach your target margin, multi-pet and in-home euthanasia presets, the cost of
 no-shows, and the **profit for a day** of N visits at your average drive time. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/mobile-vet-house-call-fee-calculator/
+**Live tool:** https://marisstella.app/mobile-vet-house-call-fee-calculator/
 
 ## Model
 
@@ -20,4 +20,4 @@ The example numbers are illustrative, not a benchmark. Not veterinary, legal or 
 
 ## Run
 
-Open `index.html` in a browser. Tests: `node --test`. MIT licensed; no secrets, no accounts, no network calls.
+Open `index.html` in a browser. Tests: `node --test`. FSL-1.1-MIT licensed; no secrets, no accounts, no network calls.

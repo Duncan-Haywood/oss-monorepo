@@ -2,9 +2,9 @@
 
 Interactive business plan and platform demo for **Print Atelier** — an AI-first, software-driven marketplace that digitizes physical art, sells prints via POD, and pays artists 30% of net profit.
 
-**Live page:** https://duncan-haywood.github.io/oss-monorepo/print-atelier/
+**Live page:** https://marisstella.app/print-atelier/
 
-Artists preparing a print master can run a private, no-upload [print-file preflight](https://duncan-haywood.github.io/oss-monorepo/print-atelier/), compare up to five exports at a chosen print size, and download a dated technical record before ordering a paid proof.
+Artists preparing a print master can run a private, no-upload [print-file preflight](https://marisstella.app/print-atelier/), compare up to five exports at a chosen print size, and download a dated technical record before ordering a paid proof.
 
 **No warranty.** This tool is provided free and as-is, without warranty of any kind, express or implied. It is not printing, production, legal, or professional advice, and it does not replace a qualified printer or color manager. **You are responsible for reviewing and verifying its output before relying on it**, and for meeting any obligation it helps you prepare for. To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from its use.
 
@@ -43,7 +43,9 @@ Visit [http://localhost:3000](http://localhost:3000) for the business plan dashb
 | GTM Strategy | `GTMStrategy.tsx` | 4-phase plan with KPIs and launch calendar |
 | Platform Demo | `PlatformDemo.tsx` | Embedded storefront, artist portal, capture preview |
 
-## Live Demo Pages
+## Demo pages (local only)
+
+These routes run under `npm run dev` or `next build && next start`. None of them is deployed: the public site at https://marisstella.app/print-atelier/ serves only the free print-file preflight in `site/` (quality audit [2026-12-01](../../portfolio/quality/audits/2026-12-01-print-atelier.json), defect 6).
 
 | Route | Description |
 |-------|-------------|
@@ -98,7 +100,7 @@ src/
 
 ## Stack
 
-Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, Lucide icons.
+Next.js 16 (App Router), React 18, TypeScript, Tailwind CSS, Lucide icons.
 
 ## Autonomous orchestrator
 
@@ -111,3 +113,16 @@ Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, Lucide icons.
 | Setup guide | [docs/AUTOMATION_SETUP.md](docs/AUTOMATION_SETUP.md) |
 
 **One-time setup:** [cursor.com/automations](https://cursor.com/automations) → scheduled `0 * * * *` → attach this repo → paste the prompt file → enable Open pull request.
+
+## Known gaps
+
+From the quality audit of [2026-12-01](../../portfolio/quality/audits/2026-12-01-print-atelier.json) and its [re-audit](../../portfolio/quality/audits/2026-12-01-print-atelier-reaudit.json) (below the bar: correctness and verification 2). Open:
+
+- TIFF masters are refused; there is no bleed or colour-profile check; 11x17, 20x30, 24x30 and A-series sizes are not recognised.
+- No paid tier or checkout a customer can reach is deployed.
+
+Fixed on 2026-12-02 (quality fix): one card-fee model, Stripe's 2.9% + $0.30 (`STRIPE_CARD_RATE`, `STRIPE_CARD_FIXED` in `src/lib/marketplace.ts`), used by the storefront economics, Stripe Connect, checkout (the $0.30 once per session) and the projections page, so a $45 print ($18 fulfilment) pays the artist $7.51 everywhere; `tests/card-fee-model.test.ts` pins it.
+
+Fixed in PR #21126: whole-word web-export tokens (`spiderweb-8x10.jpg` is no longer blocked), a 149.9 DPI file shown as 149.9 rather than 150, checkout and Stripe totals pinned to hand-computed values (the three money-path mutants now fail the suite), no negative artist share on a loss-making order, and the Printful comparison's "sharp enough" and "connected store" wording.
+
+Fixed in PR #20971: portrait files measured sideways at a named size (2400x3000 at 11x14 showed 171 DPI, 214 by hand), the resolution guide's "a quarter at 24x30" (a third), the served `llms.txt` licence line, and this README's demo-page and Next.js version claims.

@@ -1,0 +1,146 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01EhTJVMznFcq9z6ifhGHBRr",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T07:56:33Z",
+  "ended": "2026-11-30T08:11:35Z",
+  "wall_minutes": 18.79,
+  "tokens_in": 10284145,
+  "tokens_out": 94757,
+  "cost_usd": 5.616,
+  "tool_calls": 71,
+  "task": "Bet #3 front door: EN 16931 rule pages for discounts, charges, periods, payee, breakdown rate, preceding invoice and item schemes (claim payment-allowance-rule-pages)",
+  "projects": [
+    "einvoice-preflight"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20607",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 1,
+  "outcome": "success",
+  "errors": [
+    "First push had a post description of 171 characters (cap 160); CI's Portfolio Pages test, validate and preflight all failed on it; fixed in the second commit.",
+    "A test helper replaced 20260801 then 20260831 in sequence, which undid the swap for the BR-29 CII case; fixed with one regex."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompt.md",
+      "issue": "Security queue empty and IDEAS empty; routing and roadmap_claim --bets pointed straight at a usable task (bet #3 front door). No friction there."
+    },
+    {
+      "file": "ventures/einvoice-preflight/rules/rules.test.mjs",
+      "issue": "The official-rule tests skip silently unless slimdom@4.3.5 and fontoxpath@3.34.0 are npm-installed in the venture dir (the versions are only in the CI workflow files); a one-line note in rules/README.md would save a grep."
+    },
+    {
+      "file": "docs/posts/2026-11-04-how-wrong-is-one-stud-per-foot.md",
+      "issue": "On main (15113a6ef), check_post_links.py reports ../framing-takeoff-from-an-ifc-model-what-a-real-house-gets-wrong/ missing although docs/posts/2026-11-30-framing-takeoff-from-an-ifc-model-what-a-real-house-gets-wrong.md exists; cause not investigated (another track's posts). It stops venture-preflight before the build for every venture, though no PR workflow runs the check."
+    },
+    {
+      "file": "platform/ci/check_irs_underpayment_rates.py",
+      "issue": "Runs in run_venture_tests.py's repository checks for an e-invoice change and always fails from a cloud session (irs.gov 403 through the proxy)."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "Ran the venture's tests and the preflight locally instead of waiting on CI only, because both were needed to read the description failure and the unrelated failures apart.",
+      "did": "Local run_venture_tests.py + venture-preflight.mjs",
+      "result": "Found and fixed the description; the remaining failures were already on main or caused by the network."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-29-cross-border-e-invoice-rejections-explained.md (extended: 'Update, 2026-11-30: discounts, freight, periods and the payee')",
+    "ventures/einvoice-preflight/rules/README.md (batch d section)"
+  ],
+  "goal": "$10k MRR via bet #3: search traffic for exact rule ids into the free checker and the paid fix-and-explain service",
+  "notes": "19 rules x 4 languages (76 pages + hubs). The official-rule test (slimdom 4.3.5 + fontoxpath 3.34.0) asserts the exact set of rules each mutation fires in UBL and CII, and that each snippet makes the file clean. Local: rules.test.mjs 18/18 pass; run_venture_tests.py einvoice-preflight: 3130 tests ok, failures only check_posts (my description, fixed), check_post_links (stud post, already on main) and check_irs_underpayment_rates (irs.gov 403).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "235383a7-73e0-51ab-999b-6b0f6be72b5d",
+    "transcripts": 1,
+    "first": "2026-11-30T07:56:33Z",
+    "last": "2026-11-30T08:15:20Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 67,
+        "input": 125,
+        "output": 94757,
+        "thinking": 7857,
+        "cache_read": 10070744,
+        "cache_write_5m": 0,
+        "cache_write_1h": 213276,
+        "api_equivalent_usd": 5.616,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 67,
+      "input": 125,
+      "output": 94757,
+      "thinking": 7857,
+      "cache_read": 10070744,
+      "cache_write_5m": 0,
+      "cache_write_1h": 213276,
+      "api_equivalent_usd": 5.616,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.979,
+    "tool_calls": 71,
+    "tools": {
+      "Bash": 70,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 18.79,
+      "active_minutes": 18.79,
+      "model_minutes": 13.51,
+      "tool_minutes": 5.28,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 10.0,
+      "basis": "19 validation rules researched against the official Schematron in two syntaxes, explanations written in 4 languages, plus a mutation test: about half a day of research and writing for a specialist",
+      "rate_usd_per_hour": 100.0,
+      "usd": 1000.0
+    },
+    "leverage": 178.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

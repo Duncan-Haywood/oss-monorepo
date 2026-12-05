@@ -7,7 +7,7 @@ prices, compares selling at weaning against finishing and selling breeding
 stock, and finds the flock size where the farm covers its fixed costs.
 Entirely client-side; nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/sheep-goat-flock-profit-planner/
+**Live tool:** https://marisstella.app/sheep-goat-flock-profit-planner/
 
 After using this, you can **see whether the flock pays, and which of weaning
 rate, hay or price it depends on**, instead of guessing from the sale price.
@@ -34,7 +34,7 @@ slaughter/direct-sale rules, insurance, and tax. Planning arithmetic, not advice
 
 ## License and privacy
 
-MIT. No warranty; not legal, tax, accounting or financial advice. Nothing
+FSL-1.1-MIT. No warranty; not legal, tax, accounting or financial advice. Nothing
 leaves your browser; usage counts are local, opt-out-able and honour Do Not
 Track.
 

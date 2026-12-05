@@ -9,6 +9,9 @@ import {
   buildEngineeringPage,
   describeRun,
   esc,
+  loadMerges,
+  loadMergesAsync,
+  MERGE_LIMIT,
   prKey,
   prState,
   renderEngineeringPage,
@@ -153,4 +156,32 @@ test('the real repository builds a page', async () => {
   assert.match(html, /<h1>Engineering status<\/h1>/);
   assert.ok(model.ventures.total > 0);
   assert.ok(model.recentRuns.length > 0);
+});
+
+test("the updates page's longer merge list, handed in, gives the page its own git log would", async () => {
+  // build.mjs passes updates.mjs's 2,500 merges instead of running a second
+  // log for 600; `git log -n` is a prefix of the longer one, so the page is
+  // byte-identical. `null` (no history) passes through rather than re-reading.
+  const longer = loadMerges(path.resolve(import.meta.dirname, '..', '..'), MERGE_LIMIT + 400);
+  const [own, handed, none] = await Promise.all(
+    [undefined, longer, null].map(async (merges) => {
+      const out = await fs.mkdtemp(path.join(os.tmpdir(), 'engineering-'));
+      const model = await buildEngineeringPage(out, '', { today: TODAY, merges });
+      return { model, html: await fs.readFile(path.join(out, 'engineering', 'index.html'), 'utf8') };
+    }),
+  );
+  assert.equal(handed.html, own.html);
+  assert.deepEqual(handed.model, own.model);
+  assert.equal(none.model.recentMerges, null);
+});
+
+test('loadMergesAsync reads the same merges as loadMerges, and null where it finds no history', async () => {
+  // build.mjs starts the changelog's log early with the async form; the
+  // updates, engineering and queue pages must see exactly what the sync form
+  // read (docs/history/pages-build-perf-2026-11-30-merge-log-off-thread.md).
+  const root = path.resolve(import.meta.dirname, '..', '..');
+  assert.deepEqual(await loadMergesAsync(root, 300), loadMerges(root, 300));
+  const bare = await fs.mkdtemp(path.join(os.tmpdir(), 'no-git-'));
+  assert.equal(loadMerges(bare, 10), null);
+  assert.equal(await loadMergesAsync(bare, 10), null);
 });

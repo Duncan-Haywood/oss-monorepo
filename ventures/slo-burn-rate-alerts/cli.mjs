@@ -8,6 +8,7 @@
 //   node cli.mjs plan --slo 99.9 --json
 
 import { budgetTable, buildPolicy, detectionTime, lint, generateRules, summarize, validateInputs, fmtDuration, promDuration, METHOD_NOTE } from "./engine.mjs";
+import { pathToFileURL } from "node:url";
 
 function parseArgs(argv) {
   const args = { json: false, period: 30, failOn: "error" };
@@ -52,7 +53,9 @@ export async function run(argv) {
 
   if (args.sub === "rules") {
     try {
-      return { exitCode: 0, output: generateRules({ name: args.name, slo: args.slo, periodDays: args.period, errors: args.errors, total: args.total }).trimEnd() };
+      // An unreachable threshold writes an alert that can never fire: still print the file, but fail like `plan` does.
+      const unreachable = lint(args.slo, args.period).some((f) => f.severity === "error");
+      return { exitCode: unreachable ? 1 : 0, output: generateRules({ name: args.name, slo: args.slo, periodDays: args.period, errors: args.errors, total: args.total }).trimEnd() };
     } catch (err) {
       return { exitCode: 2, output: err.message };
     }
@@ -80,7 +83,7 @@ export async function run(argv) {
   return { exitCode, output: lines.join("\n") };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const { exitCode, output } = await run(process.argv.slice(2));
   console.log(output);
   process.exitCode = exitCode;

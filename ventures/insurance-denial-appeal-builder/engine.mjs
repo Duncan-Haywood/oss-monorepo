@@ -410,7 +410,12 @@ export function deadlines({ plan = "commercial", received, today, statedDays = n
   return out;
 }
 
-const usd = (n) => (Number.isFinite(n) ? "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "");
+const usd = (n) => {
+  const format = (n) => (Number.isFinite(n) ? "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "");
+  if (!(Number(n) < 0)) return format(n);
+  const text = format(Math.abs(n));
+  return /[1-9]/.test(text) ? `-${text}` : text;
+};
 
 /** Draft the appeal letter. Plain text, written in the first person. */
 export function appealLetter(c) {
@@ -606,7 +611,7 @@ export function checklist(reasonId, { urgent = false } = {}) {
 }
 
 function icsEscape(s) {
-  return String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+  return String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r\n|\r|\n/g, "\\n");
 }
 
 function icsFold(line) {

@@ -48,3 +48,80 @@ test("waste, prices, text, and bad input", () => {
   assert.equal(layoutEaves({}, null).ok, false);
   assert.equal(layoutEaves({ waste: 0.9 }, gable()).ok, false);
 });
+
+test("a cross wing swaps 168 in of main eave for its own two eaves and two rakes (by hand)", () => {
+  const wing = { width: 144, projection: 192, side: "right", at: 240 };
+  const roof = layoutRoof({ ...sampleRoof(), wing }, plan());
+  assert.ok(roof.ok, JSON.stringify(roof.errors));
+  const e = layoutEaves({ waste: 0 }, roof);
+  assert.ok(e.ok, JSON.stringify(e.errors));
+  // eaves: 504 + (504 - (144 + 2 x 12)) + 2 x (12 rake + 192 out - 12 overhang) = 504 + 336 + 384 = 1224 in
+  assert.equal(e.wings, 1);
+  assert.equal(e.eaveFeet, 102);
+  // rakes: the main roof's four plus two wing slopes of (72 + 12) in run at 4/12... slope factor from the roof
+  const k = roof.slope / (roof.width / 2 + roof.overhang);
+  assert.ok(Math.abs(e.rakeFeet - (4 * roof.slope + 2 * 84 * k) / 12) < 0.05);
+  assert.ok(e.soffitSqFt > 84);
+});
+
+test("a wing at a different pitch is noted, not counted", () => {
+  const roof = layoutRoof({ ...sampleRoof(), wing: { width: 144, projection: 192, side: "right", at: 240, pitch: 3 } }, plan());
+  if (!roof.ok) return;
+  const e = layoutEaves({ waste: 0 }, roof);
+  assert.equal(e.wings, 0);
+  assert.match(eavesText(e).join("\n"), /own pitch/);
+});
+
+test("vented soffit panels: the ventilation intake area divided by one vented panel's label NFA", async () => {
+  const { layoutVentilation } = await import("./ventilation.mjs");
+  const roof = gable();
+  const vent = layoutVentilation({}, roof);
+  const nfa = 100;
+  const e = layoutEaves({ waste: 0, ventedPanelNfa: nfa }, roof, vent);
+  assert.equal(e.ok, true);
+  assert.equal(e.ventedPanels, Math.min(Math.ceil(vent.lowerSqIn / nfa - 1e-9), e.panels));
+  assert.match(eavesText(e).join("\n"), /Vented soffit:/);
+  // a panel that vents far more than needed still leaves at least one vented panel and never more than the order
+  const big = layoutEaves({ waste: 0, ventedPanelNfa: 400 }, roof, vent);
+  assert.equal(big.ventedFits, true);
+  // without the option or without a ventilation result nothing changes
+  assert.equal(layoutEaves({ waste: 0 }, roof, vent).ventedPanels, null);
+  assert.equal(layoutEaves({ waste: 0, ventedPanelNfa: nfa }, roof).ventedPanels, null);
+  assert.ok(validateEaves({ ventedPanelNfa: 0 }).length > 0);
+});
+
+test("frieze board by hand: a gable's two eave runs, packed and priced (2026-11-07)", async () => {
+  const { layoutRoof, sampleRoof } = await import("./roof.mjs");
+  const { samplePlan } = await import("./engine.mjs");
+  const roof = layoutRoof(sampleRoof(), { ...samplePlan(), walls: [] });
+  const off = layoutEaves({ waste: 0 }, roof);
+  assert.equal(off.frieze, null);
+  const on = layoutEaves({ waste: 0, frieze: true, friezePrice: 10 }, roof);
+  assert.ok(on.ok, JSON.stringify(on.errors));
+  // the frieze runs are the J-channel runs, so the feet match and the cost adds boards x price
+  assert.equal(on.frieze.feet, on.eaveFeet);
+  assert.equal(on.frieze.boards, 6); // each 504 in run = 2 x 192 + 120, and two 120 in offcuts do not fit one 192 in board
+  assert.equal(on.cost, on.frieze.boards * 10);
+  assert.ok(eavesText(on).some((x) => x.includes("Frieze board")));
+  assert.ok(layoutEaves({ frieze: "yes" }, roof).errors.length);
+  assert.ok(layoutEaves({ frieze: true, friezeStock: 10 }, roof).errors.length);
+});
+
+test("panels hung across the overhang: one piece the overhang deep per panel width of eave (by hand)", () => {
+  const long = plan();
+  for (const size of ["2x8", "2x10", "2x12"]) long.stock.push({ size, length: 288, price: 0 });
+  const roof = layoutRoof({ ...sampleRoof(), overhang: 16 }, long);
+  assert.ok(roof.ok, JSON.stringify(roof.errors));
+  const e = layoutEaves({ waste: 0, panelRun: "across" }, roof);
+  assert.ok(e.ok, JSON.stringify(e.errors));
+  // two eaves of 504 in: 42 pieces each, 16 in deep; a 144 in panel cuts 9, so 84 / 9 -> 10 panels
+  assert.equal(e.soffitPieces, 84);
+  assert.equal(e.panels, 10);
+  assert.equal(e.panelRun, "across");
+  // along the wall the same overhang takes 2 courses of 12 in panel: 2 x 2 x 504 in -> 14 panels
+  assert.equal(layoutEaves({ waste: 0, panelRun: "along" }, roof).panels, 14);
+  // across is the default (2026-12-01, soffit-across-default)
+  assert.equal(layoutEaves({ waste: 0 }, roof).panels, 10);
+  assert.match(eavesText(e)[0], /84 pieces of 12 in panel cut across the overhang -> 10 panels/);
+  assert.equal(layoutEaves({ panelRun: "diagonal" }, roof).ok, false);
+});

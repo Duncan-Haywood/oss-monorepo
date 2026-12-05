@@ -1,0 +1,307 @@
+{
+  "id": "AC-010",
+  "name": "Fine-knit over-the-knee socks with bow",
+  "category": "accessory",
+  "occasion": [
+    "day",
+    "work",
+    "travel"
+  ],
+  "description": "Fine-gauge over-the-knee socks in a soft cotton-silk blend, with a fine rib leg that hugs the calf and a comfort welt that stays up above the knee without silicone. A small double-faced satin bow sits on the outside of the top band. Warm enough for winter under a skirt or dress, smooth enough for a slim shoe.",
+  "design_details": [
+    "Over-the-knee length: welt sits about 8 cm above the knee at M",
+    "Fine 1x1 rib leg, single jersey foot, knitted at about 200 needles for a smooth surface",
+    "4 cm double welt plated with elastane, no silicone grip in the base version",
+    "15 mm double-faced satin bow, 5 cm wide, hand-tacked on the outside of each welt",
+    "Reciprocated heel and flat-linked toe"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M100 30 L168 30 C166 110 158 190 154 250 C150 290 150 316 150 332 C156 348 180 352 206 354 L246 356 C270 358 272 392 246 394 L128 394 C100 394 92 372 96 340 C98 300 94 260 98 220 C102 150 102 90 100 30 Z\" fill=\"#fff\"/><path d=\"M100 52 L166 52\" stroke-width=\"1\"/><path d=\"M100 48 L166 48\" stroke-dasharray=\"3 2\" stroke-width=\"0.8\"/><path d=\"M96 344 C110 350 122 372 124 394\" stroke-width=\"0.9\"/><path d=\"M240 356 C232 372 232 384 240 393\" stroke-width=\"0.9\"/><path d=\"M120 60 L118 330 M134 60 L132 330\" stroke-dasharray=\"1 4\" stroke-width=\"0.3\"/><g transform=\"translate(150 44) scale(0.8)\"><path d=\"M-2 3 L-11 24 L-6 22 L-3 27 L1 4 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M2 3 L11 24 L6 22 L3 27 L-1 4 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M0 0 C-12 -13 -27 -9 -25 1 C-23 10 -9 8 0 0 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M0 0 C12 -13 27 -9 25 1 C23 10 9 8 0 0 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M-5 -2 C-12 -4 -18 -2 -19 1 M5 -2 C12 -4 18 -2 19 1\" stroke-width=\"0.7\"/><rect x=\"-4\" y=\"-4.5\" width=\"8\" height=\"9\" rx=\"2\" fill=\"#fff\" stroke-width=\"1.6\"/></g></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><g transform=\"translate(300 0) scale(-1 1)\"><path d=\"M100 30 L168 30 C166 110 158 190 154 250 C150 290 150 316 150 332 C156 348 180 352 206 354 L246 356 C270 358 272 392 246 394 L128 394 C100 394 92 372 96 340 C98 300 94 260 98 220 C102 150 102 90 100 30 Z\" fill=\"#fff\"/><path d=\"M100 52 L166 52\" stroke-width=\"1\"/><path d=\"M100 48 L166 48\" stroke-dasharray=\"3 2\" stroke-width=\"0.8\"/><path d=\"M96 344 C110 350 122 372 124 394\" stroke-width=\"0.9\"/><path d=\"M240 356 C232 372 232 384 240 393\" stroke-width=\"0.9\"/><path d=\"M120 60 L118 330 M134 60 L132 330\" stroke-dasharray=\"1 4\" stroke-width=\"0.3\"/></g></svg>"
+  },
+  "base_size": "37-38 (EU)",
+  "size_range": [
+    "35-36",
+    "37-38",
+    "39-40",
+    "41-42"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Cotton-silk sock yarn",
+      "composition": "~60% combed cotton, 25% silk, 12% polyamide, 3% elastane",
+      "weight": "Fine gauge, ~200 needles",
+      "consumption": 0.07,
+      "unit": "kg",
+      "est_cost_per_unit": [
+        28,
+        55
+      ],
+      "alternatives": [
+        "Merino-silk (warmer, about 30% higher cost)",
+        "Mercerised cotton lisle with polyamide (lower cost)"
+      ],
+      "notes": "Per pair, including knitting waste; polyamide and elastane are plated for strength and recovery."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Satin ribbon bow",
+      "spec": "15 mm double-faced satin ribbon (qty in metres), tied and tacked",
+      "qty": 0.4,
+      "placement": "Outside of each welt",
+      "est_cost_each": [
+        1.2,
+        3
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Polyamide thread for tacking",
+      "qty": 1,
+      "est_cost_each": [
+        0.1,
+        0.3
+      ]
+    },
+    {
+      "name": "Header card and label",
+      "spec": "Printed card band with size and content",
+      "qty": 1,
+      "est_cost_each": [
+        0.3,
+        0.8
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Knitting",
+      "spec": "Single-cylinder hosiery machine with a rib dial for the 1x1 leg; double welt plated with covered elastane; reciprocated heel; foot in single jersey."
+    },
+    {
+      "area": "Toe",
+      "spec": "Flat linking (or seamless machine toe close) so there is no ridge."
+    },
+    {
+      "area": "Shaping",
+      "spec": "Leg fashioned by stitch-length control from the thigh to the ankle so it holds the calf without a tight welt."
+    },
+    {
+      "area": "Bow",
+      "spec": "Ribbon tied into a 5 cm bow, ends cut on the angle and heat-sealed, hand-tacked through the outer layer of the welt only."
+    },
+    {
+      "area": "Boarding",
+      "spec": "Steamed on long sock boards of the size and paired."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Foot length",
+      "how": "Heel line to toe tip, laid flat",
+      "base": 22.5,
+      "tol": 0.5,
+      "grade": 1.3
+    },
+    {
+      "code": "B",
+      "name": "Leg length",
+      "how": "Heel line to top of welt",
+      "base": 62,
+      "tol": 1.5,
+      "grade": 1.5
+    },
+    {
+      "code": "C",
+      "name": "Ankle width",
+      "how": "Across the ankle, laid flat, relaxed",
+      "base": 7.5,
+      "tol": 0.3,
+      "grade": 0.3
+    },
+    {
+      "code": "D",
+      "name": "Calf width",
+      "how": "Across the widest part of the calf, laid flat, relaxed",
+      "base": 11,
+      "tol": 0.4,
+      "grade": 0.4
+    },
+    {
+      "code": "E",
+      "name": "Top width",
+      "how": "Across the welt, laid flat, relaxed",
+      "base": 14,
+      "tol": 0.5,
+      "grade": 0.6
+    },
+    {
+      "code": "F",
+      "name": "Welt depth",
+      "how": "Welt height",
+      "base": 4,
+      "tol": 0.3,
+      "grade": 0
+    },
+    {
+      "code": "G",
+      "name": "Bow width",
+      "how": "Loop tip to loop tip",
+      "base": 5,
+      "tol": 0.3,
+      "grade": 0
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "otk",
+      "choices": [
+        {
+          "id": "knee",
+          "label": "Knee-high",
+          "instructions": "Shorten the leg 18 cm; welt sits just below the knee.",
+          "pom_delta": {
+            "B": -18,
+            "E": -4
+          },
+          "material_delta": -0.015,
+          "labour_delta_minutes": -2
+        },
+        {
+          "id": "otk",
+          "label": "Over the knee (base)"
+        },
+        {
+          "id": "thigh",
+          "label": "Thigh-high",
+          "instructions": "Lengthen 8 cm; add a 2 cm silicone-dot grip inside the welt.",
+          "pom_delta": {
+            "B": 8,
+            "E": 2
+          },
+          "material_delta": 0.01,
+          "labour_delta_minutes": 2,
+          "cost_delta": [
+            0.3,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bow",
+      "label": "Bow",
+      "default": "satin",
+      "choices": [
+        {
+          "id": "satin",
+          "label": "Satin ribbon bow (base)"
+        },
+        {
+          "id": "knit",
+          "label": "Knitted self bow",
+          "instructions": "A small knitted 1x1 rib strip folded into a bow instead of ribbon.",
+          "material_delta": 0.002,
+          "labour_delta_minutes": 3
+        },
+        {
+          "id": "none",
+          "label": "No bow",
+          "instructions": "Omit the bow.",
+          "labour_delta_minutes": -3
+        }
+      ]
+    },
+    {
+      "id": "grip",
+      "label": "Grip",
+      "default": "welt",
+      "choices": [
+        {
+          "id": "welt",
+          "label": "Elastane comfort welt only (base)"
+        },
+        {
+          "id": "silicone",
+          "label": "Silicone grip band",
+          "instructions": "Silicone dot band printed inside the welt for very slim thighs.",
+          "labour_delta_minutes": 1,
+          "cost_delta": [
+            0.3,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stitch",
+      "label": "Top pattern",
+      "default": "rib",
+      "choices": [
+        {
+          "id": "rib",
+          "label": "Plain fine rib (base)"
+        },
+        {
+          "id": "pointelle",
+          "label": "Pointelle heart band",
+          "instructions": "Knit a 4 cm pointelle band with a small heart motif below the welt.",
+          "labour_delta_minutes": 2
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Ivory",
+    "Blush",
+    "Grey"
+  ],
+  "mtm_measurements": [
+    "EU shoe size",
+    "Foot length (heel to longest toe, standing, each foot)",
+    "Calf circumference (widest point)",
+    "Thigh circumference 8 cm above the knee",
+    "Heel to knee length (standing)"
+  ],
+  "labour_minutes": [
+    20,
+    38
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Not a hand-made item: buy fine OTK socks in the client's size band and add the bow by hand, or skip the atelier route."
+    },
+    "mtm_factory": {
+      "notes": "Size comes from the EU shoe size band; the calf and thigh measurements choose between standard and wide-calf leg programmes at the mill. Single pairs carry a high share of freight and setup: bundle with a wardrobe order."
+    },
+    "bulk_factory": {
+      "notes": "A hosiery mill runs these routinely in four size bands; dye-lot minimums per colour. Check that the welt stays up on a leg form for an hour.",
+      "moq": [
+        300,
+        1000
+      ]
+    }
+  },
+  "qc": [
+    "Rib straight down the leg with no spiralling",
+    "Welt recovers and stays up on a size-correct leg form for 1 hour",
+    "Bow tacked on the outside of each sock (mirrored pair), centred, ends sealed",
+    "No holes, ladders or dropped stitches; toe seam flat",
+    "Measurements within tolerance on POM A-G"
+  ],
+  "care": "Machine wash 30 C gentle in a mesh bag, or hand wash; dry flat. Do not tumble dry or bleach.",
+  "labels": "No sewn-in label; size, content and care on the header card.",
+  "packaging": "Pair folded in thirds on a printed card band, bows uncrushed, in tissue.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "Over-the-knee socks with a small bow are a common generic style. No logo, branded jacquard or signature motif; the pointelle heart option is a simple geometric stitch pattern of our own."
+  },
+  "open_questions": [
+    "Whether a wide-calf leg programme is needed for clients above about 40 cm calf circumference"
+  ]
+}

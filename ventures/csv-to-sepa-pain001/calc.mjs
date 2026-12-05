@@ -7,6 +7,9 @@ export const VERSIONS = {
   "pain.001.001.09": { bic: "BICFI", wrapDate: true },
 };
 
+// SEPA Instant Credit Transfer (SCT Inst): the scheme's per-payment ceiling, in cents (EPC, 100 000 EUR since 9 Oct 2023).
+export const INSTANT_LIMIT_CENTS = 10000000n;
+
 export const IBAN_LENGTHS = {
   AD: 24, AT: 20, BE: 16, BG: 22, CH: 21, CY: 28, CZ: 24, DE: 22, DK: 18, EE: 20, ES: 24, FI: 18, FR: 27, GB: 22,
   GI: 23, GR: 27, HR: 21, HU: 28, IE: 22, IS: 26, IT: 27, LI: 21, LT: 20, LU: 20, LV: 21, MC: 27, MT: 31, NL: 18,
@@ -48,10 +51,30 @@ export function checkIban(raw) {
   if (mod97(iban) !== 1) return { ok: false, iban, problem: "fails the check-digit test (a character is wrong or two neighbours are swapped)" };
   return { ok: true, iban };
 }
+// ISO 3166-1 alpha-2 codes plus XK (Kosovo), the country part a BIC can carry (python-stdnum 2.2 `bic` uses the same
+// set; platform/ci/id_oracle/ found BICs with made-up countries such as XX passing here).
+const BIC_COUNTRIES = new Set([
+  "AD", "AE", "AF", "AG", "AI", "AL", "AM", "AO", "AQ", "AR", "AS", "AT", "AU", "AW", "AX", "AZ", "BA", "BB",
+  "BD", "BE", "BF", "BG", "BH", "BI", "BJ", "BL", "BM", "BN", "BO", "BQ", "BR", "BS", "BT", "BV", "BW", "BY",
+  "BZ", "CA", "CC", "CD", "CF", "CG", "CH", "CI", "CK", "CL", "CM", "CN", "CO", "CR", "CU", "CV", "CW", "CX",
+  "CY", "CZ", "DE", "DJ", "DK", "DM", "DO", "DZ", "EC", "EE", "EG", "EH", "ER", "ES", "ET", "FI", "FJ", "FK",
+  "FM", "FO", "FR", "GA", "GB", "GD", "GE", "GF", "GG", "GH", "GI", "GL", "GM", "GN", "GP", "GQ", "GR", "GS",
+  "GT", "GU", "GW", "GY", "HK", "HM", "HN", "HR", "HT", "HU", "ID", "IE", "IL", "IM", "IN", "IO", "IQ", "IR",
+  "IS", "IT", "JE", "JM", "JO", "JP", "KE", "KG", "KH", "KI", "KM", "KN", "KP", "KR", "KW", "KY", "KZ", "LA",
+  "LB", "LC", "LI", "LK", "LR", "LS", "LT", "LU", "LV", "LY", "MA", "MC", "MD", "ME", "MF", "MG", "MH", "MK",
+  "ML", "MM", "MN", "MO", "MP", "MQ", "MR", "MS", "MT", "MU", "MV", "MW", "MX", "MY", "MZ", "NA", "NC", "NE",
+  "NF", "NG", "NI", "NL", "NO", "NP", "NR", "NU", "NZ", "OM", "PA", "PE", "PF", "PG", "PH", "PK", "PL", "PM",
+  "PN", "PR", "PS", "PT", "PW", "PY", "QA", "RE", "RO", "RS", "RU", "RW", "SA", "SB", "SC", "SD", "SE", "SG",
+  "SH", "SI", "SJ", "SK", "SL", "SM", "SN", "SO", "SR", "SS", "ST", "SV", "SX", "SY", "SZ", "TC", "TD", "TF",
+  "TG", "TH", "TJ", "TK", "TL", "TM", "TN", "TO", "TR", "TT", "TV", "TW", "TZ", "UA", "UG", "UM", "US", "UY",
+  "UZ", "VA", "VC", "VE", "VG", "VI", "VN", "VU", "WF", "WS", "XK", "YE", "YT", "ZA", "ZM", "ZW",
+]);
 export function checkBic(raw) {
   const bic = String(raw ?? "").replace(/\s/g, "").toUpperCase();
   if (!bic) return { ok: true, bic: "" };
-  return /^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(bic) ? { ok: true, bic } : { ok: false, bic };
+  if (!/^[A-Z]{4}[A-Z]{2}[A-Z0-9]{2}([A-Z0-9]{3})?$/.test(bic)) return { ok: false, bic };
+  if (!BIC_COUNTRIES.has(bic.slice(4, 6))) return { ok: false, bic, problem: `its 5th and 6th letters, ${bic.slice(4, 6)}, are not a country code, and a BIC always names its bank's country there` };
+  return { ok: true, bic };
 }
 
 // Amount text to integer cents. Accepts 1200, 1200.5, 1,200.50, 1.200,50 and 1200,50; refuses anything ambiguous.
@@ -88,7 +111,7 @@ export function decodeBuffer(buf) {
   const b = new Uint8Array(buf);
   if (b[0] === 0xff && b[1] === 0xfe) return new TextDecoder("utf-16le").decode(b.subarray(2));
   if (b[0] === 0xfe && b[1] === 0xff) return new TextDecoder("utf-16be").decode(b.subarray(2));
-  return new TextDecoder("utf-8").decode(b).replace(/^﻿/, "");
+  return new TextDecoder("utf-8").decode(b).replace(/^\uFEFF/, "");
 }
 
 export function parseTable(text) {
@@ -147,7 +170,7 @@ function normaliseDate(s) {
 export const isoDate = (d) => d.toISOString().slice(0, 10);
 
 // Converts the CSV text to a pain.001 file. `settings`: debtorName, debtorIban, debtorBic, date (YYYY-MM-DD), version,
-// msgId, created (ISO local time, no zone), batchBooking. Returns { xml, findings, summary, payments }.
+// msgId, created (ISO local time, no zone), batchBooking, instant (SCT Inst: tags the batch INST, caps each payment at 100 000 EUR). Returns { xml, findings, summary, payments }.
 export function convert(text, settings = {}) {
   const findings = [];
   const add = (severity, line, title, detail) => findings.push({ severity, line: line || null, title, detail });
@@ -162,12 +185,13 @@ export function convert(text, settings = {}) {
   const dIban = checkIban(settings.debtorIban);
   if (!dIban.ok) add("error", null, "Your debit IBAN does not pass", `The debit IBAN ${dIban.problem}.`);
   const dBic = checkBic(settings.debtorBic);
-  if (!dBic.ok) add("error", null, "Your BIC is not valid", "A BIC is 8 or 11 letters and digits (for example COBADEFFXXX). Leave it blank if your bank allows that.");
+  if (!dBic.ok) add("error", null, "Your BIC is not valid", `${(dBic.problem ? "The BIC " + dBic.problem + ". " : "")}A BIC is 8 or 11 letters and digits (for example COBADEFFXXX). Leave it blank if your bank allows that.`);
   const date = normaliseDate(settings.date);
   if (!date) add("error", null, "Execution date missing", "Enter the date as YYYY-MM-DD, the day you want the money to leave your account.");
   else if ([0, 6].includes(date.getUTCDay())) add("warning", null, "Execution date is a weekend", "SEPA transfers settle on TARGET business days. Your bank will move this to the next one, or reject the file.");
   const today = settings.today ? new Date(Date.UTC(settings.today.getUTCFullYear(), settings.today.getUTCMonth(), settings.today.getUTCDate())) : null;
   if (date && today && date < today) add("error", null, "Execution date is in the past", "Pick today or a later business day.");
+  const instant = settings.instant === true;
   const created = settings.created || new Date().toISOString().slice(0, 19);
   const msgId = transliterate(String(settings.msgId || `MSG-${created.replace(/\D/g, "").slice(0, 14)}`)).slice(0, 35);
 
@@ -201,9 +225,12 @@ export function convert(text, settings = {}) {
     p.iban = ib.iban;
     const am = parseCents(cell(r, "amount"));
     if (!am.ok) { add("error", line, `Amount for ${p.name || "this row"} does not pass`, `"${cell(r, "amount")}" ${am.problem}.`); p.ok = false; }
-    else p.cents = am.cents;
+    else {
+      p.cents = am.cents;
+      if (instant && am.cents > INSTANT_LIMIT_CENTS) { add("error", line, `Amount for ${p.name || "this row"} is over the instant limit`, `SEPA Instant payments are capped at 100,000.00 EUR each; send this one as a normal credit transfer.`); p.ok = false; }
+    }
     const bic = checkBic(cell(r, "bic"));
-    if (!bic.ok) { add("error", line, `BIC for ${p.name || "this row"} is not valid`, "A BIC is 8 or 11 letters and digits. Leave the cell blank if it is not needed: SEPA payments are routed by the IBAN alone."); p.ok = false; }
+    if (!bic.ok) { add("error", line, `BIC for ${p.name || "this row"} is not valid`, `${bic.problem ? "The BIC " + bic.problem + ". " : ""}A BIC is 8 or 11 letters and digits. Leave the cell blank if it is not needed: SEPA payments are routed by the IBAN alone.`); p.ok = false; }
     p.bic = bic.bic;
     const rawRef = cell(r, "reference");
     p.ref = transliterate(rawRef).replace(/\s+/g, " ").trim();
@@ -231,11 +258,11 @@ export function convert(text, settings = {}) {
   const total = good.reduce((s, p) => s + p.cents, 0n);
   const summary = { rows: payments.length, payments: good.length, errors, warnings: findings.length - errors, total: formatCents(total), version };
   let xml = null;
-  if (!errors && good.length) xml = buildXml({ version, v, msgId, created, date: isoDate(date), debtorName, debtorIban: dIban.iban, debtorBic: dBic.bic, batch: settings.batchBooking !== false, payments: good });
+  if (!errors && good.length) xml = buildXml({ instant, version, v, msgId, created, date: isoDate(date), debtorName, debtorIban: dIban.iban, debtorBic: dBic.bic, batch: settings.batchBooking !== false, payments: good });
   return { xml, findings, summary, payments };
 }
 
-export function buildXml({ version, v, msgId, created, date, debtorName, debtorIban, debtorBic, batch, payments }) {
+export function buildXml({ instant = false, version, v, msgId, created, date, debtorName, debtorIban, debtorBic, batch, payments }) {
   const total = formatCents(payments.reduce((s, p) => s + p.cents, 0n));
   const e = xmlEscape;
   const dateEl = v.wrapDate ? `<ReqdExctnDt><Dt>${date}</Dt></ReqdExctnDt>` : `<ReqdExctnDt>${date}</ReqdExctnDt>`;
@@ -257,7 +284,7 @@ export function buildXml({ version, v, msgId, created, date, debtorName, debtorI
       <BtchBookg>${batch ? "true" : "false"}</BtchBookg>
       <NbOfTxs>${payments.length}</NbOfTxs>
       <CtrlSum>${total}</CtrlSum>
-      <PmtTpInf><SvcLvl><Cd>SEPA</Cd></SvcLvl></PmtTpInf>
+      <PmtTpInf><SvcLvl><Cd>SEPA</Cd></SvcLvl>${instant ? "<LclInstrm><Cd>INST</Cd></LclInstrm>" : ""}</PmtTpInf>
       ${dateEl}
       <Dbtr><Nm>${e(debtorName)}</Nm></Dbtr>
       <DbtrAcct><Id><IBAN>${debtorIban}</IBAN></Id></DbtrAcct>
@@ -279,7 +306,7 @@ export function buildXml({ version, v, msgId, created, date, debtorName, debtorI
 }
 
 export function findingsCsv(result) {
-  const q = (s) => `"${String(s ?? "").replace(/"/g, '""')}"`;
+  const q = (s) => { let v = String(s ?? ""); if (/^[=+\-@\t\r]/.test(v) && !/^-?\d[\d,.]*$/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }; // formula injection guard (CWE-1236)
   return ["severity,line,title,detail", ...result.findings.map((f) => [f.severity, f.line ?? "", q(f.title), q(f.detail)].join(","))].join("\n") + "\n";
 }
 

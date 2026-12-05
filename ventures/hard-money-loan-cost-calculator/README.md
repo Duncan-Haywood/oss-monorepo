@@ -2,7 +2,7 @@
 
 A free browser tool: **type a fix-and-flip deal and two hard money term sheets and see what each loan really costs** — interest on money actually drawn, points on the whole commitment, flat fees, a fee per draw, minimum-interest clauses and extension fees — as an effective annual rate, a profit figure and a return on your cash. It also shows what a late flip costs and the hold length at which the cheaper lender changes. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/hard-money-loan-cost-calculator/
+**Live tool:** https://marisstella.app/hard-money-loan-cost-calculator/
 
 After using this, you can **pick the lender whose total cost is lowest for your expected hold**, which used to mean comparing a headline rate against points in your head.
 
@@ -34,5 +34,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

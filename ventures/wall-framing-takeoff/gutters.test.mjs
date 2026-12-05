@@ -51,3 +51,62 @@ test("bad input and a missing roof are errors", () => {
   assert.equal(layoutGutters({ waste: 2 }, gable()).ok, false);
   assert.ok(guttersText(layoutGutters({}, gable())).length >= 4);
 });
+
+test("a cross wing swaps 168 in of main eave for its own two eave runs", () => {
+  const roof = layoutRoof({ ...sampleRoof(), wing: { width: 144, projection: 192, side: "right", at: 240 } }, plan());
+  const base = layoutGutters({ waste: 0 }, gable());
+  const g = layoutGutters({ waste: 0 }, roof);
+  assert.ok(g.ok, JSON.stringify(g.errors));
+  const er = roof.wings[0].eaveLineRun;
+  assert.equal(g.wings, 1);
+  assert.equal(g.runs, 4);
+  assert.equal(er, 192); // 12 rake + 192 out - 12 overhang, as in eaves.test
+  assert.equal(g.runFeet, 102); // 1008 - 168 + 2 x 192 = 1224 in, the same as the fascia run
+  assert.equal(g.endCaps, 8);
+  assert.ok(g.planSqFt > base.planSqFt);
+  assert.ok(g.downspouts >= base.downspouts);
+});
+
+test("a wing at a different pitch is noted, not counted, in gutters", () => {
+  const roof = layoutRoof({ ...sampleRoof(), wing: { width: 144, projection: 192, side: "right", at: 240, pitch: 3 } }, plan());
+  const g = layoutGutters({ waste: 0 }, roof);
+  assert.equal(g.wings, 0);
+  assert.equal(g.runs, 2);
+  assert.match(g.wingNotes[0], /own pitch/);
+});
+
+test("splash blocks: none by default, one per downspout when asked, priced", () => {
+  assert.equal(layoutGutters({ waste: 0 }, gable()).splashBlocks, 0);
+  const g = layoutGutters({ waste: 0, splashBlocks: true, splashBlockPrice: 6 }, gable());
+  assert.equal(g.splashBlocks, 4); // same 4 downspouts as the first test
+  assert.equal(g.cost, 24);
+  assert.ok(guttersText(g).join("\n").includes("4 splash blocks"));
+  assert.ok(validateGutters({ splashBlocks: "yes" }).length > 0);
+  assert.ok(validateGutters({ splashBlockPrice: -1 }).length > 0);
+});
+
+test("leaf guards: none by default, one section per gutter section when asked, priced", () => {
+  assert.equal(layoutGutters({ waste: 0 }, gable()).leafGuards, 0);
+  const base = layoutGutters({ waste: 0 }, gable());
+  const g = layoutGutters({ waste: 0, leafGuards: true, leafGuardPrice: 5 }, gable());
+  assert.equal(g.leafGuards, base.gutters);
+  assert.equal(g.cost, 5 * base.gutters);
+  assert.ok(guttersText(g).join("\n").includes("leaf guard sections"));
+  assert.ok(validateGutters({ leafGuards: 1 }).length > 0);
+  assert.ok(validateGutters({ leafGuardPrice: -1 }).length > 0);
+});
+
+test("sealant: none by default, tubes from joints when asked, priced", () => {
+  assert.equal(layoutGutters({ waste: 0 }, gable()).sealantTubes, 0);
+  const b = layoutGutters({ waste: 0 }, gable());
+  const g = layoutGutters({ waste: 0, sealant: true, jointsPerTube: 5, sealantPrice: 7 }, gable());
+  const splices = Math.max(0, b.gutters - b.runs);
+  const joints = splices + b.endCaps + 2 * b.outsideCorners + b.downspouts;
+  assert.equal(g.joints, joints);
+  assert.equal(g.sealantTubes, Math.ceil(joints / 5));
+  assert.equal(g.cost, 7 * g.sealantTubes);
+  assert.ok(guttersText(g).join("\n").includes("sealant tubes"));
+  assert.ok(validateGutters({ sealant: 1 }).length > 0);
+  assert.ok(validateGutters({ jointsPerTube: 0 }).length > 0);
+  assert.ok(validateGutters({ sealantPrice: -1 }).length > 0);
+});

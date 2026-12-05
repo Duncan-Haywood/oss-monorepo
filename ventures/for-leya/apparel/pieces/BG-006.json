@@ -1,0 +1,418 @@
+{
+ "id": "BG-006",
+ "name": "Large unlined leather tote",
+ "category": "bag",
+ "occasion": [
+  "work",
+  "day",
+  "travel"
+ ],
+ "description": "Large open tote cut from a single substantial full-grain leather, unlined so the finished flesh side is the interior. Side gussets folded in, two shoulder handles on box-stitched tabs, a hanging zip pocket and a key leash inside. Built light and simple so the leather does the work.",
+ "design_details": [
+  "Trapezoid body 44 cm wide at the top, 34 cm at the base, 32 cm tall, 14 cm base gusset",
+  "Front, base and back cut as one piece; side gussets set in with a butted, cross-stitched or lapped seam (see options)",
+  "Unlined: flesh side burnished and sealed with a clear finish so it does not shed",
+  "Top edge single layer, bevelled, sanded and painted, with one decorative edge-stitch line 6 mm below",
+  "Two 2.5 cm shoulder handles, 60 cm drop-free length (24 cm drop), two-ply, attached with box-stitched tabs (box with X)",
+  "Interior hanging zip pocket 24 x 16 cm in self-leather 0.9 mm and a 20 cm key leash with a trigger clip",
+  "Optional magnetic snap at CF top"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M90 172 L90 150 C90 48 210 48 210 150 L210 172 L200 172 L200 152 C200 62 100 62 100 152 L100 172 Z\" fill=\"#fff\"/><path d=\"M93 170 L93 151 C93 54 207 54 207 151 L207 170\" stroke-dasharray=\"2 2\" stroke-width=\"0.7\"/><path d=\"M40 166 L260 166 L238 344 L62 344 Z\" fill=\"#fff\"/><path d=\"M44 172 L256 172\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><path d=\"M40 166 L54 172 L64 344 M260 166 L246 172 L236 344\" stroke-width=\"0.8\"/><rect x=\"82\" y=\"160\" width=\"28\" height=\"34\" rx=\"2\" fill=\"#fff\"/><path d=\"M86 164 L106 164 L106 190 L86 190 Z M86 164 L106 190 M106 164 L86 190\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><rect x=\"182\" y=\"160\" width=\"28\" height=\"34\" rx=\"2\" fill=\"#fff\"/><path d=\"M186 164 L206 164 L206 190 L186 190 Z M186 164 L206 190 M206 164 L186 190\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M90 172 L90 150 C90 48 210 48 210 150 L210 172 L200 172 L200 152 C200 62 100 62 100 152 L100 172 Z\" fill=\"#fff\"/><path d=\"M93 170 L93 151 C93 54 207 54 207 151 L207 170\" stroke-dasharray=\"2 2\" stroke-width=\"0.7\"/><path d=\"M40 166 L260 166 L238 344 L62 344 Z\" fill=\"#fff\"/><path d=\"M44 172 L256 172\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><path d=\"M40 166 L54 172 L64 344 M260 166 L246 172 L236 344\" stroke-width=\"0.8\"/><rect x=\"82\" y=\"160\" width=\"28\" height=\"34\" rx=\"2\" fill=\"#fff\"/><path d=\"M86 164 L106 164 L106 190 L86 190 Z M86 164 L106 190 M106 164 L86 190\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><rect x=\"182\" y=\"160\" width=\"28\" height=\"34\" rx=\"2\" fill=\"#fff\"/><path d=\"M186 164 L206 164 L206 190 L186 190 Z M186 164 L206 190 M206 164 L186 190\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M40 60 L260 60 L238 260 L62 260 Z\" fill=\"#fff\"/><path d=\"M40 60 L260 60 L246 90 L54 90 Z\" stroke-width=\"1\"/><path d=\"M84 100 L216 100 L216 180 L84 180 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M90 112 L210 112\" stroke-width=\"2.2\"/><rect x=\"200\" y=\"107\" width=\"8\" height=\"10\" rx=\"1.5\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M88 104 L212 104 M88 176 L212 176 M88 104 L88 176 M212 104 L212 176\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><path d=\"M54 90 L62 260 M246 90 L238 260\" stroke-width=\"0.8\"/><rect x=\"110\" y=\"200\" width=\"18\" height=\"8\" rx=\"1\" stroke-width=\"1\"/><path d=\"M119 208 L119 228\" stroke-width=\"1\"/><circle cx=\"119\" cy=\"232\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/></svg>"
+ },
+ "base_size": "ONE",
+ "size_range": [
+  "ONE"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Full-grain vegetable or combination tanned cowhide",
+   "composition": "Bovine leather",
+   "weight": "1.8-2.0 mm",
+   "consumption": 10.5,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    6,
+    12
+   ],
+   "alternatives": [
+    "Chrome-tanned 1.6 mm milled (softer, slouchier, lighter)",
+    "Bridle leather 2.0 mm for the handles only"
+   ],
+   "notes": "Net ~7.2 sq ft (one-piece body 44 x 78 cm, gussets, handles 2-ply, tabs, pocket); one-piece body needs an unblemished run across the hide; ~45% waste."
+  },
+  {
+   "role": "pocket",
+   "name": "Thin calf or goat for pocket",
+   "composition": "Bovine or caprine leather",
+   "weight": "0.8-0.9 mm",
+   "consumption": 1.2,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    5,
+    10
+   ]
+  },
+  {
+   "role": "finish",
+   "name": "Flesh-side sealer / burnishing compound",
+   "composition": "Water-based gum tragacanth or acrylic sealer",
+   "consumption": 1,
+   "unit": "piece",
+   "est_cost_per_unit": [
+    1,
+    3
+   ]
+  }
+ ],
+ "trims": [
+  {
+   "name": "Pocket zip",
+   "spec": "#5 metal, 22 cm closed-end",
+   "qty": 1,
+   "placement": "Interior pocket",
+   "est_cost_each": [
+    1.5,
+    4
+   ]
+  },
+  {
+   "name": "Trigger clip",
+   "spec": "12 mm solid brass trigger snap",
+   "qty": 1,
+   "placement": "Key leash",
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Base feet",
+   "spec": "14 mm domed brass feet",
+   "qty": 4,
+   "placement": "Base",
+   "est_cost_each": [
+    0.3,
+    1
+   ]
+  },
+  {
+   "name": "Magnetic snap (option)",
+   "spec": "18 mm concealed magnetic snap",
+   "qty": 0,
+   "placement": "CF top",
+   "est_cost_each": [
+    0.5,
+    1.5
+   ]
+  },
+  {
+   "name": "Thread",
+   "spec": "Bonded polyester or linen thread Tex 70-90 (topstitch), Tex 40 (assembly), colour matched",
+   "qty": 1,
+   "est_cost_each": [
+    2,
+    5
+   ]
+  },
+  {
+   "name": "Edge paint",
+   "spec": "Water-based leather edge paint, colour matched, 3-4 coats sanded between",
+   "qty": 1,
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Adhesive",
+   "spec": "Water-based contact cement for leather (solvent-free preferred)",
+   "qty": 1,
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Maker's mark",
+   "spec": "Blind deboss of the service's mark on interior tab or lining patch (no metal plate)",
+   "qty": 1,
+   "placement": "Interior",
+   "est_cost_each": [
+    0.5,
+    2
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Clicking",
+   "spec": "One-piece body laid with the height running along the backbone; handles cut along the backbone; gussets may come from shoulder. Mark and avoid grain breaks in the top 8 cm."
+  },
+  {
+   "area": "Flesh side",
+   "spec": "Before assembly, slick and seal the flesh side of body and gussets; test a scrap for colour transfer."
+  },
+  {
+   "area": "Top edge",
+   "spec": "Bevel both sides, sand 220 then 400, edge paint 3-4 coats; decorative stitch line 6 mm below at 7 SPI."
+  },
+  {
+   "area": "Gussets",
+   "spec": "Default: lapped seam, gusset overlaps body 8 mm on the outside, two stitch rows, edges painted. Seams run from top edge to base corner; corners reinforced with a small inside patch."
+  },
+  {
+   "area": "Handles",
+   "spec": "Two plies cemented flesh to flesh (outer 1.2 mm, inner 1.0 mm), edge-stitched both sides, painted. Tabs 4 x 5 cm, box-and-X stitched through body with an inside reinforcing patch of 1.0 mm leather."
+  },
+  {
+   "area": "Pocket",
+   "spec": "Hanging zip pocket: zip set between two 0.9 mm panels, edges painted; stitched to back panel 5 cm below top through the reinforcement line."
+  },
+  {
+   "area": "Base",
+   "spec": "Four feet set through base with a 2 mm leatherboard patch inside; patch edges skived."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Top width",
+   "how": "Across top edge, fold to fold",
+   "base": 44,
+   "tol": 0.8,
+   "grade": 0
+  },
+  {
+   "code": "B",
+   "name": "Base width",
+   "how": "Across base, fold to fold",
+   "base": 34,
+   "tol": 0.5,
+   "grade": 0
+  },
+  {
+   "code": "C",
+   "name": "Height",
+   "how": "Base fold to top edge at centre",
+   "base": 32,
+   "tol": 0.5,
+   "grade": 0
+  },
+  {
+   "code": "D",
+   "name": "Base gusset",
+   "how": "Gusset width at base",
+   "base": 14,
+   "tol": 0.4,
+   "grade": 0
+  },
+  {
+   "code": "E",
+   "name": "Handle drop",
+   "how": "Top edge to top of handle at centre",
+   "base": 24,
+   "tol": 1,
+   "grade": 0
+  },
+  {
+   "code": "F",
+   "name": "Handle width",
+   "how": "Across handle",
+   "base": 2.5,
+   "tol": 0.1,
+   "grade": 0
+  },
+  {
+   "code": "G",
+   "name": "Handle spacing",
+   "how": "Between handle tabs, inner edges",
+   "base": 10,
+   "tol": 0.4,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "size",
+   "label": "Size",
+   "default": "large",
+   "choices": [
+    {
+     "id": "medium",
+     "label": "Medium 38 x 29 cm, 12 cm gusset",
+     "instructions": "Scale pattern; pocket 20 x 14 cm.",
+     "pom_delta": {
+      "A": -6,
+      "B": -5,
+      "C": -3,
+      "D": -2
+     },
+     "material_delta": -2.2,
+     "labour_delta_minutes": -15
+    },
+    {
+     "id": "large",
+     "label": "Large 44 x 32 cm (base, fits 15 inch laptop)"
+    },
+    {
+     "id": "weekender",
+     "label": "Extra large 50 x 36 cm, 16 cm gusset",
+     "instructions": "Scale pattern; handles widen to 3 cm; add base reinforcement board.",
+     "pom_delta": {
+      "A": 6,
+      "B": 6,
+      "C": 4,
+      "D": 2,
+      "F": 0.5
+     },
+     "material_delta": 3,
+     "labour_delta_minutes": 25,
+     "cost_delta": [
+      2,
+      5
+     ]
+    }
+   ]
+  },
+  {
+   "id": "handles",
+   "label": "Handle drop",
+   "default": "shoulder",
+   "choices": [
+    {
+     "id": "hand",
+     "label": "Hand-carry, 14 cm drop",
+     "pom_delta": {
+      "E": -10
+     },
+     "material_delta": -0.4
+    },
+    {
+     "id": "shoulder",
+     "label": "Shoulder, 24 cm drop (base)"
+    },
+    {
+     "id": "long",
+     "label": "Long shoulder over coats, 30 cm drop",
+     "pom_delta": {
+      "E": 6
+     },
+     "material_delta": 0.3
+    }
+   ]
+  },
+  {
+   "id": "gusset_seam",
+   "label": "Gusset seam",
+   "default": "lapped",
+   "choices": [
+    {
+     "id": "lapped",
+     "label": "Lapped, painted (base)"
+    },
+    {
+     "id": "turned",
+     "label": "Turned seam with welt (clean outside)",
+     "instructions": "Use 1.6 mm milled leather; sew inside out with a 1.2 mm welt and turn; edges skived; harder to turn in 1.8 mm.",
+     "labour_delta_minutes": 30
+    },
+    {
+     "id": "lined",
+     "label": "Add a removable cotton canvas liner",
+     "instructions": "Drop-in canvas liner with two pockets, snapped at the four top corners.",
+     "labour_delta_minutes": 30,
+     "cost_delta": [
+      8,
+      16
+     ]
+    }
+   ]
+  },
+  {
+   "id": "closure",
+   "label": "Closure",
+   "default": "open",
+   "choices": [
+    {
+     "id": "open",
+     "label": "Open top (base)"
+    },
+    {
+     "id": "magnet",
+     "label": "Concealed magnetic snap",
+     "instructions": "Set magnets behind two 4 cm leather patches inside the CF top.",
+     "labour_delta_minutes": 15,
+     "cost_delta": [
+      1.5,
+      4
+     ]
+    },
+    {
+     "id": "zip",
+     "label": "Zip-top panel",
+     "instructions": "Add two 4 cm zip panels joined to gussets with a 45 cm #5 metal zip.",
+     "material_delta": 0.6,
+     "labour_delta_minutes": 45,
+     "cost_delta": [
+      4,
+      9
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Natural veg-tan",
+  "Chestnut",
+  "Black",
+  "Dark green",
+  "Navy"
+ ],
+ "mtm_measurements": [
+  "Height",
+  "Shoulder to waist at the side (sets handle drop on the shoulder)",
+  "Laptop or folder size to carry",
+  "Whether usually carried over a coat"
+ ],
+ "labour_minutes": [
+  200,
+  330
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Independent leather workshop with a skiving machine (or bell skiver access), edge-paint station and a post-bed or cylinder-arm machine. One card/salpa mock-up to check proportions on the client before cutting leather. Simple to make; the cost is the one-piece hide panel."
+  },
+  "mtm_factory": {
+   "notes": "Leather-goods factory with a small-batch line. Send the cutting dies or digital pattern; ask for photos of previous painted-edge work and a sample of their edge finish before the first order. Handle drop set per client; body by size option."
+  },
+  "bulk_factory": {
+   "notes": "Quality-tier leather-goods factory. Expect clicking yield to vary hide to hide; quote with 10-15% hide reject allowance and agree a hide-grade standard (no grain breaks, healed scars only on gusset/back). Hide yield dominates cost; a two-piece body with a base seam saves ~15% leather if the client accepts the seam.",
+   "moq": [
+    30,
+    100
+   ]
+  }
+ },
+ "qc": [
+  "Top edge level within 0.5 cm; gusset seams straight top to base",
+  "Flesh side sealed: no lint or fibres transfer to a white cloth rubbed 10 times",
+  "Handles equal length within 0.5 cm; tabs withstand 15 kg static pull for 30 s",
+  "Edge paint even with no cracking at the handle bends",
+  "Measurements within tolerance on POM A-G"
+ ],
+ "care": "Wipe with a dry cloth; condition 2-3 times a year; veg-tan darkens in sun and marks with water, which is normal.",
+ "labels": "Blind-debossed maker's mark on the interior pocket; care/content card supplied (unlined bags have no fabric seam to carry a sewn label).",
+ "packaging": "Stuffed with tissue in a cotton dust bag, handles wrapped in tissue.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "An unlined trapezoid leather tote is a generic shape. No woven or intrecciato panels, no logo, no padlock or signature handle hardware; tab stitching is a plain box-and-X."
+ },
+ "open_questions": [
+  "One-piece body vs two pieces with a base seam (cost vs look).",
+  "Veg-tan (patinas, marks) or chrome-tanned (more water resistant)."
+ ]
+}

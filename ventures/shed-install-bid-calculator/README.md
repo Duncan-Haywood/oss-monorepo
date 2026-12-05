@@ -5,7 +5,7 @@ prices an install the way the trade actually loses money — pad, delivery
 miles, crane versus forklift, then ramp, windows, loft, and haul-away —
 and shows the margin before the price goes out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/shed-install-bid-calculator/
+**Live tool:** https://marisstella.app/shed-install-bid-calculator/
 
 **After using this, you can now** send a walk-away shed-install price that
 sees the pad and the delivery, **which used to take** matching a published
@@ -118,7 +118,7 @@ promise uptime, backups of anything you type, or that a URL will keep
 working. Do not use this as a system of record. If a tool needs to survive,
 export your inputs and run it yourself.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).
 
 ## Saving and sharing a bid
 

@@ -74,6 +74,8 @@ function daysBetween(fromIso, toIso) {
 // {lo, loInc, hi, hiInc} over [major, minor, patch] tuples. Supports ^ ~ >=
 // > <= < = , x-ranges, hyphen ranges, space-separated AND and ||. Prerelease
 // and build tags are ignored (a prerelease is treated as its release).
+// Numeric parts with a leading zero are rejected, as SemVer 2.0.0 section 2
+// and node-semver do. range.diff.test.mjs pins all of this to node-semver.
 const INF = Infinity;
 const ANY = Object.freeze({ lo: [0, 0, 0], loInc: true, hi: [INF, INF, INF], hiInc: false });
 
@@ -85,7 +87,7 @@ function cmp(a, b) {
 function parsePartial(text) {
   const s = text.trim().replace(/^v/i, "").replace(/^=\s*/, "");
   if (s === "") return { M: null, m: null, p: null };
-  const m = /^(\d+|[xX*])(?:\.(\d+|[xX*]))?(?:\.(\d+|[xX*]))?(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.exec(s);
+  const m = /^(0|[1-9]\d*|[xX*])(?:\.(0|[1-9]\d*|[xX*]))?(?:\.(0|[1-9]\d*|[xX*]))?(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/.exec(s);
   if (!m) return null;
   const num = (g) => (g === undefined || /^[xX*]$/.test(g) ? null : Number(g));
   const out = { M: num(m[1]), m: num(m[2]), p: num(m[3]) };
@@ -274,13 +276,52 @@ function parseToolVersions(text) {
   return null;
 }
 
+// A `# escape=` parser directive at the top of a Dockerfile (Windows files
+// use escape=`) changes the continuation character; under it a line ending
+// in a backslash path is not continued (red-team 2026-11-22, same fix as
+// docker-base-image-pin-check). Directives count only before anything else.
+function dockerEscape(text) {
+  let escape = "\\";
+  for (const line of text.split(/\r?\n/)) {
+    const m = /^#\s*([a-zA-Z][a-zA-Z0-9]*)\s*=\s*(.+?)\s*$/.exec(line.trim());
+    if (!m || !["syntax", "escape", "check"].includes(m[1].toLowerCase())) break;
+    if (m[1].toLowerCase() === "escape" && (m[2] === "\\" || m[2] === "`")) escape = m[2];
+  }
+  return escape;
+}
+
+// A heredoc opener as BuildKit reads one: a word of a RUN, COPY or ADD
+// shaped `<<NAME`, `<<-NAME`, `<<"NAME"` or `2<<NAME`. The lines up to a
+// line equal to NAME (leading tabs ignored for `<<-`) are its body, not
+// instructions, so a `FROM node:16` written into a nested Dockerfile by
+// `COPY <<EOF` is not this file's pin (red-team 2026-11-22, second run, same
+// fix as docker-base-image-pin-check).
+function heredocTerminators(instruction) {
+  const words = instruction.trim().split(/\s+/);
+  if (!/^(?:RUN|COPY|ADD)$/i.test(words[0] || "")) return [];
+  const out = [];
+  for (const word of words.slice(1)) {
+    const m = /^\d*<<(-?)(["']?)([^<"'\s]+)\2$/.exec(word);
+    if (m) out.push({ name: m[3], chomp: m[1] === "-" });
+  }
+  return out;
+}
+
 function dockerLogicalLines(text) {
   const out = [];
   let buf = "";
+  let heredocs = [];
+  const trailing = dockerEscape(text) === "`" ? /`\s*$/ : /\\\s*$/;
   for (const raw of text.split(/\r?\n/)) {
+    if (heredocs.length) {
+      const candidate = heredocs[0].chomp ? raw.replace(/^\t+/, "") : raw;
+      if (candidate === heredocs[0].name) heredocs.shift();
+      continue;
+    }
     if (/^\s*#/.test(raw) && buf === "") continue;
-    if (/\\\s*$/.test(raw)) { buf += raw.replace(/\\\s*$/, " "); continue; }
+    if (trailing.test(raw)) { buf += raw.replace(trailing, " "); continue; }
     out.push((buf + raw).trim());
+    heredocs = heredocTerminators(buf + raw);
     buf = "";
   }
   if (buf.trim()) out.push(buf.trim());
@@ -388,6 +429,7 @@ export const FINDING_KINDS = Object.freeze({
   MAJOR_DISAGREEMENT: "major-disagreement",
   EOL_NODE: "eol-node",
   ENGINES_UNBOUNDED: "engines-unbounded",
+  ENGINES_UNSATISFIABLE: "engines-unsatisfiable",
   EOL_SOON: "eol-soon",
   ENGINES_ALLOWS_EOL: "engines-allows-eol",
   UNRESOLVED_PIN: "unresolved-pin",
@@ -498,7 +540,9 @@ export function analyze(files, { today = isoToday() } = {}) {
   // 1. pins that cannot satisfy engines.node
   for (const pin of pins) {
     const { pkg } = governing(pin.file, true);
-    if (!pkg || intervalsIntersect(pin.intervals, pkg.intervals)) continue;
+    // An engines.node no version satisfies is reported once, as the root
+    // cause, in step 4 -- not as every pin "violating" it.
+    if (!pkg || !pkg.intervals.length || intervalsIntersect(pin.intervals, pkg.intervals)) continue;
     findings.push({
       kind: FINDING_KINDS.PIN_VIOLATES_ENGINES, severity: "risk", file: pin.file,
       message: `${label(pin)} pins Node.js \`${pin.raw}\`, but ${pkg.file} engines.node is \`${pkg.engines}\` -- no version matching the pin satisfies it.`,
@@ -546,6 +590,13 @@ export function analyze(files, { today = isoToday() } = {}) {
   // when its lower bound already allows an end-of-life major.
   for (const pkg of pkgs.values()) {
     if (!pkg.intervals) continue;
+    if (!pkg.intervals.length) {
+      findings.push({
+        kind: FINDING_KINDS.ENGINES_UNSATISFIABLE, severity: "risk", file: pkg.file,
+        message: `${pkg.file}: engines.node \`${pkg.engines}\` is satisfied by no Node.js version at all, so npm's engines check (EBADENGINE) fails on every Node.js version. Contradictory bounds, such as \`>=20 <18\` typed for \`>=18 <20\`, read this way.`,
+      });
+      continue;
+    }
     const pinned = pins.some((p) => governing(p.file, true).pkg === pkg);
     if (!hasUpperBound(pkg.intervals) && !pinned) {
       findings.push({

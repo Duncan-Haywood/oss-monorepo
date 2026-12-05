@@ -123,3 +123,23 @@ test("buildCheckoutFunnelMetrics marks live checkout ready when env and POD conf
   assert.equal(funnel.checkoutSessionReady, true);
   assert.ok(funnel.overallReadiness >= 80);
 });
+
+// Quality re-audit 2026-12-01: the earlier test only asserted signs, so taxing
+// the subtotal without shipping, or charging the card fee on the subtotal,
+// left every test green. Values below are recomputed by hand: tax on
+// (subtotal + shipping), Stripe's standard 2.9% + $0.30 on the order total.
+test("calculateCheckoutTotals matches a hand-computed order", () => {
+  const item = { artworkSlug: "a", title: "t", artistName: "n", retailPrice: 45, fulfillmentCost: 18, quantity: 1 };
+  // US: 45 + 6.95 = 51.95; tax 51.95 x 8.25% = 4.29; total 56.24; fee 56.24 x 2.9% + 0.30 = 1.93
+  const us = calculateCheckoutTotals([item], "US");
+  assert.equal(us.subtotal, 45);
+  assert.equal(us.shippingEstimate, 6.95);
+  assert.equal(us.taxEstimate, 4.29);
+  assert.equal(us.total, 56.24);
+  assert.equal(us.stripeProcessingFee, 1.93);
+  // EU, two prints: 90 + 9.50 = 99.50; VAT 20% = 19.90; total 119.40; fee 3.4626 + 0.30 = 3.76
+  const eu = calculateCheckoutTotals([{ ...item, quantity: 2 }], "EU");
+  assert.equal(eu.taxEstimate, 19.9);
+  assert.equal(eu.total, 119.4);
+  assert.equal(eu.stripeProcessingFee, 3.76);
+});

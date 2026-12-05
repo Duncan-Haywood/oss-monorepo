@@ -68,7 +68,7 @@ function features(text) {
 export function parseCsv(text) {
   const rows = [];
   let row = [], cur = "", q = false;
-  const s = String(text || "").replace(/^﻿/, "");
+  const s = String(text || "").replace(/^\uFEFF/, "");
   for (let i = 0; i < s.length; i++) {
     const c = s[i];
     if (q) {
@@ -91,7 +91,7 @@ export function parseCsv(text) {
 function csvCell(v) {
   const s = String(v ?? "");
   // Neutralise spreadsheet formula injection from pasted text.
-  const safe = /^[=+\-@]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s) ? "'" + s : s;
+  const safe = /^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s) ? "'" + s : s;
   return /[",\n\r]/.test(safe) ? '"' + safe.replace(/"/g, '""') + '"' : safe;
 }
 
@@ -265,7 +265,7 @@ export function toCsv(result) {
   return lines.join("\r\n") + "\r\n";
 }
 
-const mdCell = (s) => String(s ?? "").replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " ");
+const mdCell = (s) => String(s ?? "").replace(/[\\|]/g, "\\$&").replace(/\s*\n\s*/g, " ");
 export function toMarkdown(result) {
   const out = [`| ${COLUMNS.join(" | ")} |`, `| ${COLUMNS.map(() => "---").join(" | ")} |`];
   for (const r of result.rows) out.push(`| ${[r.id, r.question, r.category, r.kind, r.tier, r.score.toFixed(2), r.answer, r.source, r.flags.join("; "), r.status].map(mdCell).join(" | ")} |`);

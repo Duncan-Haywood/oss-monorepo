@@ -78,12 +78,16 @@ export function compute(raw) {
   if (scheme === "eis" && v.gain > 0) findings.push({ severity: "info", title: `EIS deferral postpones tax on ${money0(cgt.gain)} of gain (about ${money0(cgt.value)} at ${v.cgtRate}%). It comes back when the shares are sold or stop qualifying; it is a delay, not a saving.` });
   if (scheme === "seis" && cgt.saved > 0) findings.push({ severity: "medium", title: `SEIS reinvestment relief exempts half of ${money0(Math.min(v.gain, eligible))} of gain, saving ${money0(cgt.saved)} of CGT.` });
   findings.push({ severity: "medium", title: `If the company fails and the shares are worth nothing, loss relief at ${v.marginal}% leaves you about ${money0(totalLossNet)} out of pocket on ${money0(v.invest)} invested (${v.invest > 0 ? (totalLossNet / v.invest * 100).toFixed(0) : 0}%).` });
-  findings.push({ severity: "info", title: "Hold the shares at least three years or the income tax relief is withdrawn. Gains on qualifying shares sold after three years are free of CGT." });
+  // TCGA 1992 s150A(2)-(3): the CGT exemption needs income tax relief given, and is cut pro rata when it was restricted.
+  const cgtFree = relief <= 0 ? "With no income tax relief given, a gain on these shares is not CGT-free."
+    : unused > 0 ? `Gains on qualifying shares sold after three years are CGT-free only in proportion to the relief given (${money0(relief)} of ${money0(gross)}).`
+    : "Gains on qualifying shares sold after three years are free of CGT.";
+  findings.push({ severity: "info", title: `Hold the shares at least three years or the income tax relief is withdrawn. ${cgtFree}` });
   findings.push({ severity: "info", title: "Most early-stage companies fail. The relief reduces the downside; it does not remove it, and it does not make a poor investment a good one." });
 
   const obligations = [
     { title: "Check the company qualifies", why: "Ask the company for its advance assurance letter from HMRC. Age, size, trade, employee and funding limits decide whether the shares count." },
-    { title: "Check you qualify", why: "You must not be connected to the company: a stake of 30% or more, or being a paid director or employee beyond the permitted cases, usually rules you out." },
+    { title: "Check you qualify", why: "You must not be connected to the company: a stake of more than 30%, or being a paid director or employee beyond the permitted cases, usually rules you out." },
     { title: "Claim with the compliance certificate", why: "After the company trades, it sends you an EIS3 or SEIS3 certificate. Claim through your Self Assessment return or by asking HMRC to change your tax code." },
     { title: "Check the rates", why: "Limits and rates here were entered from memory for 2025/26. Confirm on GOV.UK before you invest." },
   ];

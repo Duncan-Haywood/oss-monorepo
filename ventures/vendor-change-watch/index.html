@@ -50,6 +50,7 @@
     footer { margin-top: 28px; border-top: 1px solid #d5dbe3; padding-top: 16px; }
     @media (max-width: 760px) { body { padding: 16px; } .grid, .fields { grid-template-columns: 1fr; } }
   </style>
+<style>/* mobile-overflow-guard */table{position:relative;display:block;max-width:100%;min-width:0!important;overflow-x:auto}code{overflow-wrap:anywhere}pre{max-width:100%;overflow-x:auto}fieldset,section,form,div,main{min-width:0}input,select,textarea{max-width:100%}</style>
 </head>
 <body>
   <header>
@@ -158,7 +159,7 @@ vendor-watch check</code></pre>
     <p><strong>No warranty.</strong> This tool is provided free and as-is, without warranty of any kind, express or implied. It is not legal, compliance, procurement, or security advice, and it does not replace a qualified professional or a real contract review. <strong>You are responsible for reviewing and verifying its output before relying on it</strong>, and for meeting any obligation it helps you prepare for. To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from its use, including reliance on a report that showed no change or on a change it did not detect.</p>
     <p><strong>Best-effort hosting, no SLA.</strong> These tools are free, experimental, and may be slow, broken, moved, or taken offline without notice. We do not promise uptime, backups of anything you type, or that a URL will keep working. Do not use this as a system of record. If a tool needs to survive, export your reports and run the CLI yourself.</p>
     <p>Everything runs in your browser. Your data is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>page_captured</code>, <code>report_built</code>, <code>example_loaded</code>, <code>report_copied</code>, <code>report_downloaded</code>) are counted only in local storage and can be deleted with the button above. Do Not Track and Global Privacy Control are honoured.</p>
-    <p class="support">Free and open source. If it caught a vendor change before it mattered, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If it caught a vendor change before it mattered, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
     <p class="note">Want a command-line diff you can run from cron? See <a href="../vendor-watch/">Vendor Watch</a>.</p>
   </footer>
 
@@ -189,7 +190,7 @@ vendor-watch check</code></pre>
     const escapeHtml = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const when = (iso) => {
       const d = new Date(iso);
-      return Number.isNaN(d.getTime()) ? String(iso) : d.toLocaleString();
+      return Number.isNaN(d.getTime()) ? String(iso) : d.toLocaleString('en-US');
     };
 
     function renderDiff(before, after) {
@@ -310,7 +311,7 @@ vendor-watch check</code></pre>
       renderReport(buildReport(saved.previous, snapshot));
       record("report_built");
       els.status.textContent = `Compared against the previous capture of ${vendor} — ${pageType}.`;
-      els.reportCard.scrollIntoView({ behavior: "smooth", block: "start" });
+      els.reportCard.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     });
 
     els.watches.addEventListener("click", (event) => {
@@ -321,7 +322,7 @@ vendor-watch check</code></pre>
         if (snapshots.length > 1) {
           renderReport(buildReport(snapshots[snapshots.length - 2], snapshots[snapshots.length - 1]));
           record("report_built");
-          els.reportCard.scrollIntoView({ behavior: "smooth", block: "start" });
+          els.reportCard.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
         }
       }
       if (forgetId) {

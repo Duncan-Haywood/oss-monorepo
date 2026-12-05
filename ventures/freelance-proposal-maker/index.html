@@ -164,7 +164,7 @@
     <p>Everything runs in your browser. What you type is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>proposal_printed</code>, <code>proposal_copied</code>, <code>proposal_downloaded</code>, <code>example_loaded</code>) are counted only in local storage on your device, never the content. Turn it off below.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Keep prospects in the <a href="../freelance-lead-tracker/">Freelance Lead Tracker</a>. When the client says yes, write the <a href="../freelance-contract-maker/">service agreement</a>, break the price down in <a href="../estimate-maker/">Estimate Maker</a>, track hours with <a href="../time-tracker/">Time Tracker</a>, bill with <a href="../invoice-maker/">Invoice Maker</a>, and see what to do next on the <a href="../freelance-dashboard/">Freelance Dashboard</a>. Check a contract a client sends with the <a href="../freelance-contract-checker/">Freelance Contract Checker</a>.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -243,7 +243,7 @@
     };
     $("#clear-all").onclick = () => { if (!confirm("Clear everything on this device? This cannot be undone.")) return; data = { ...DEFAULTS }; persist(); fill(); render(); };
     $("#load-example").onclick = () => {
-      const today = new Date().toISOString().slice(0, 10);
+      const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
       data = { ...DEFAULTS, contractor: "Ada Dev Studio (example)", client: "Acme Co (example)", title: "New marketing website", proposalDate: today,
         problem: "Most of your visitors arrive on a phone and leave before the pricing page loads. You want a site that turns them into booked calls.",
         approach: "Start with a short discovery call and a review of your analytics, then design and build mobile first.",

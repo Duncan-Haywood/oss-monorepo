@@ -4,7 +4,7 @@ A free browser tool for TikTok Shop sellers: **drop in your sales CSV and see
 what you actually take home.** The file is read in the browser; nothing is uploaded and
 no TikTok Shop account access is needed.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/tiktok-shop-settlement-analyzer/
+**Live tool:** https://marisstella.app/tiktok-shop-settlement-analyzer/
 
 After using this, you can now **see the service fee TikTok Shop actually took (observed, not
 assumed), your take-home per order, net revenue per product and per buyer, repeat-buyer
@@ -32,3 +32,15 @@ refund rate. See the page for what is not modelled.
 ## Run
 
 Open `index.html` through any static server. Tests: `node --test`.
+
+## Known gaps (quality audit 2026-11-20)
+
+From the census audit, [`2026-11-20-tiktok-shop-settlement-analyzer.json`](../../portfolio/quality/audits/2026-11-20-tiktok-shop-settlement-analyzer.json). Fixed in PR #17836: positive Adjustment rows read as refunds, year-first slash dates rejected, a Fiverr page label. Still open:
+
+Re-audit 2026-11-21 ([`2026-11-21-tiktok-shop-settlement-analyzer.json`](../../portfolio/quality/audits/2026-11-21-tiktok-shop-settlement-analyzer.json)): fixed in PR #18064, a positive adjustment (or reimbursement) counted as an order, taking a cost per order and an assumed fee; "Inactive" read as still clearing and "Unsettled" not. Also still open from it: three seeded mutants survive (date-range end day, refund-share severity threshold, net above gross in difference mode).
+
+- The engine is the Fiverr earnings analyzer with a TikTok skin. It has never been run on a real TikTok Shop settlement export, whose fee columns are negative and split by type (referral fee, affiliate commission, shipping).
+- The headline "TikTok Shop kept X%" counts affiliate commission paid to creators as TikTok's fee.
+- The refund administration fee (20% of the referral fee, capped at $5) is not modelled.
+- Fiverr and Upwork ideas remain on the page: tips, hours per order and withdrawal fees.
+- There is no reconciliation of settlements to payouts.

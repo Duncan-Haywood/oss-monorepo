@@ -52,6 +52,7 @@
     @media(max-width:820px){.summary{grid-template-columns:repeat(3,1fr)}}
     @media(max-width:480px){.summary{grid-template-columns:repeat(2,1fr)}}
   </style>
+<style>/* mobile-overflow-guard */table{position:relative;display:block;max-width:100%;min-width:0!important;overflow-x:auto}code{overflow-wrap:anywhere}pre{max-width:100%;overflow-x:auto}fieldset,section,form,div,main{min-width:0}input,select,textarea{max-width:100%}</style>
 </head>
 <body>
 <main>
@@ -115,7 +116,8 @@
     <p><strong>Best-effort hosting, no SLA.</strong> These tools are free, experimental, and may be slow, broken, moved, or taken offline without notice. We do not promise uptime, backups of anything you type, or that a URL will keep working. Do not use this as a system of record. If a tool needs to survive, export your inputs and run it yourself.</p>
     <p>Auditing an MCP server's launch config instead of an instruction file? See <a href="../mcp-config-risk-check/">MCP Config Risk Check</a>. Checking whether an AGENTS.md/CLAUDE.md's own file references still resolve? See the <a href="../agent-instructions-drift-check/">Agent Instructions Drift Check</a>. Checking a Claude Code settings.json's hooks and permissions instead? See <a href="../claude-code-settings-check/">Claude Code Settings Check</a>. Checking a Claude Code subagent definition instead? See <a href="../claude-code-subagent-check/">Claude Code Subagent Check</a>.</p>
     <p>Found something? See <a href="./how-to-remove-hidden-unicode-characters.html">how to remove hidden Unicode characters</a> once you've found them. Wondering why a careful read didn't catch it? See <a href="./vs-reading-the-file-by-hand.html">this tool vs. reading the file by hand</a>. Auditing live MCP servers instead of one piece of pasted text? See <a href="./vs-mcp-scan.html">this tool vs. MCP-Scan</a>.</p>
-    <p>Free and open source. <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> is optional and never changes what the tool does.</p>
+    <p>Checking translation files? Invisible characters hide there too, and the <a href="../icu-message-check/">ICU Message Check</a> finds the other ways an ICU MessageFormat string breaks: apostrophes that hide a {placeholder}, and plural forms a language needs.</p>
+    <p>Free to use and source available. <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> is optional and never changes what the tool does.</p>
   </footer>
 </main>
 <script type="module">
@@ -141,6 +143,8 @@ access_level = "‮user‬"; // a right-to-left override can also hide what a li
     "tag-character": "Unicode Tag character",
     "bom": "Byte-order mark",
     "soft-hyphen": "Soft hyphen",
+    "format-control": "Invisible format control",
+    "reserved-ignorable": "Reserved invisible code point",
     "bidi-override": "Bidi override (Trojan Source)",
     "bidi-embedding-isolate": "Bidi embedding/isolate",
     "bidi-mark": "Bidi directional mark",

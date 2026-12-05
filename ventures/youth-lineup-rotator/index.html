@@ -44,13 +44,22 @@
     code { background: #e8f2eb; padding: 1px 5px; border-radius: 4px; }
     @media (max-width: 720px) { body { padding: 16px; } }
   </style>
+  <!-- select-track:start -->
+  <style>
+    /* A grid whose longest drop-down choice is wider than its column gets columns wide enough for
+       it, so the choice reads in full instead of being cut under the arrow. Written by
+       platform/pages/select-track.mjs (docs/reports/polish-2026-11-14-select-track.md); re-run it
+       after changing the options. */
+    @media (min-width: 520px) { div.row:has(#balance) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 243px), 1fr)); } }
+  </style>
+  <!-- select-track:end -->
 </head>
 <body>
   <header>
     <p class="note">YOUTH LINEUP ROTATOR · RUNS IN YOUR BROWSER · NOTHING UPLOADED</p>
     <h1>Youth soccer lineup generator: equal playing time, no kid benched twice in a row</h1>
     <p>Type your roster and the positions on the field. Get a period-by-period lineup where every child plays about the same, the goalkeeper job is shared, your strongest players are spread across periods, and each substitution is spelled out for the sideline. Free, no sign-up, no app to install.</p>
-    <p class="note">Wondering how the numbers work out for your team size? Read <a href="./how-to-give-every-kid-equal-playing-time.html">how to give every kid equal playing time, with a worked example</a>.</p>
+    <p class="note">Wondering how the numbers work out for your team size? Read <a href="./how-to-give-every-kid-equal-playing-time.html">how to give every kid equal playing time, with a worked example</a>, or see <a href="./vs-a-whiteboard-or-spreadsheet-rotation.html">how the planner compares with a whiteboard or spreadsheet rotation</a>.</p>
   </header>
 
   <main>
@@ -149,7 +158,7 @@
     <p>Everything runs in your browser. Names, ratings and lineups are never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>lineup_made</code>, <code>reshuffled</code>, <code>example_loaded</code>, <code>text_copied</code>, <code>csv_downloaded</code>, <code>printed</code>, <code>messages_copied</code>, <code>roster_carried</code>, <code>link_made</code>, <code>link_opened</code>) are counted in your own browser's local storage and are never sent anywhere.</p>
     <p>Related tools: the <a href="../league-schedule-generator/">league schedule generator</a> for the season fixtures, and the <a href="../volunteer-shift-scheduler/">volunteer shift scheduler</a> for snack and field duty rotas.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -212,7 +221,7 @@
       record(kind);
       const spread = result.spread;
       $("#status").textContent = result.unfilled.length ? "Some positions could not be filled; see the notes above the lineup." : `Done. Playing time differs by ${spread} period${spread === 1 ? "" : "s"} at most.`;
-      $("#out").scrollIntoView({ behavior: "smooth", block: "start" });
+      $("#out").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     }
     $("#make").addEventListener("click", () => { seed = 1; make("lineup_made"); });
     $("#again").addEventListener("click", () => { seed = newSeed(); make("reshuffled"); });
@@ -246,6 +255,9 @@
       if (PRESETS[s.preset] || s.preset === "custom") $("#preset").value = s.preset;
       $("#minplay").value = s.minplay ?? "0"; $("#slots").value = s.slots ?? $("#slots").value; $("#periods").value = s.periods ?? 4; $("#minutes").value = s.minutes ?? 0;
       $("#players").value = s.players; $("#title").value = s.title ?? ""; $("#keepermax").value = s.keepermax ?? "1"; $("#balance").value = s.balance ?? "1";
+      // A value the select lacks (an older or hand-edited link) leaves it empty: fall back to the default.
+      for (const [id, dflt] of [["#minplay", "0"], ["#keepermax", "1"], ["#balance", "1"]]) if (!$(id).value) $(id).value = dflt;
+      if (!(Number($("#minutes").value) >= 0)) $("#minutes").value = 0;
       record("link_opened");
       make("lineup_made");
     }

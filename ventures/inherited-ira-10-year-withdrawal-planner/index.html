@@ -42,15 +42,26 @@
     .stats { font-size: .95rem; color: #333c46; margin-bottom: 10px; }
     footer { margin-top: 28px; border-top: 1px solid #d9dfe6; padding-top: 16px; }
   </style>
+  <!-- select-track:start -->
+  <style>
+    /* A grid whose longest drop-down choice is wider than its column gets columns wide enough for
+       it, so the choice reads in full instead of being cut under the arrow. Written by
+       platform/pages/select-track.mjs (docs/reports/polish-2026-11-14-select-track.md); re-run it
+       after changing the options. */
+    @media (min-width: 740px) { div.grid:has(#rmd) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 267px), 1fr)); } }
+  </style>
+  <!-- select-track:end -->
+<style>/* hero-fold */ header details.hero-more { margin: 0 0 12px; } header details.hero-more summary { cursor: pointer; font-weight: 600; color: #1f4a5d; padding: 4px 0; } header details.hero-more summary:focus-visible { outline: 3px solid #1f4a5d; outline-offset: 2px; border-radius: 4px; } header details.hero-more p { margin: 6px 0 0; }</style>
 </head>
 <body>
   <header>
     <p class="note">INHERITED IRA 10-YEAR RULE · 2026 BRACKETS · RUNS IN YOUR BROWSER · NOTHING UPLOADED</p>
     <h1>How much should you take from an inherited IRA each year?</h1>
-    <p>Most non-spouse heirs must empty an inherited IRA within 10 years. Enter the balance and your other income
+    <p class="answer-source" data-answer-lead>A non-spouse heir who is not an eligible designated beneficiary must empty an inherited IRA by December 31 of the 10th year after the owner's death, and if the owner had already reached their required beginning date, must also take a yearly minimum in years 1 to 9, with a 25% excise tax (10% if corrected within two years) on any shortfall. Source: IRC section 401(a)(9)(H) and section 4974, as described in IRS Publication 590-B. As of 2026-11-08.</p>
+    <details class="hero-more"><summary>What it plans</summary><p>Most non-spouse heirs must empty an inherited IRA within 10 years. Enter the balance and your other income
     and get a <strong>year-by-year withdrawal plan at the lowest federal tax</strong>, compared with waiting until
     year 10 and with equal withdrawals, plus the yearly <strong>required minimum</strong> if the owner had already
-    started theirs.</p>
+    started theirs.</p></details>
     <p class="note">Nothing is uploaded. Your numbers are read in this browser and never leave your device.</p>
   </header>
 <main>
@@ -126,7 +137,7 @@
     <p>Everything runs in your browser. Your numbers are never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>plan_calculated</code>, <code>example_loaded</code>) are counted only in local storage on your device. The counts can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related: the <a href="../roth-conversion-bracket-fill-calculator/">Roth conversion bracket-fill calculator</a>, the <a href="../rmd-calculator/">RMD calculator</a>, the <a href="../retirement-withdrawal-sequencer/">retirement withdrawal sequencer</a> and the <a href="../medicare-irmaa-cliff-calculator/">Medicare IRMAA cliff calculator</a>.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -173,7 +184,7 @@
       report.hidden = false;
       status.textContent = rmdRequired && !v("factor") ? `Used an approximate life-expectancy factor of ${approxLifeFactor(v("age"))} for age ${v("age")}; enter the exact IRS figure to be precise.` : "";
       record("plan_calculated");
-      report.scrollIntoView({ behavior: "smooth", block: "start" });
+      report.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     }
 
     $("#calculate").addEventListener("click", runCalculate);

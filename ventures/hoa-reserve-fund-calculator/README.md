@@ -11,7 +11,7 @@ that avoids that outcome, and both numbers are shown per unit: a one-time
 special-assessment estimate for doing nothing, and a phased monthly dues
 increase for fixing it now.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/hoa-reserve-fund-calculator/
+**Live tool:** https://marisstella.app/hoa-reserve-fund-calculator/
 
 Open `index.html` directly, or serve this directory with
 `python3 -m http.server`. Run the tests with:
@@ -56,4 +56,4 @@ This is a financial planning estimate based on your own assumptions, not a
 substitute for a state-mandated reserve study (e.g. Florida SB 4-D / SIRS)
 or advice from a licensed reserve specialist.
 
-MIT licensed. See `LICENSE`.
+FSL-1.1-MIT licensed. See `LICENSE`.

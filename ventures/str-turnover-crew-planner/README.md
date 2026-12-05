@@ -6,7 +6,7 @@ exact set of cleans with the highest profit, which of your one to three crews do
 fee each declined turnover would need, what a second or third crew adds, and what first-come and biggest-fee-first
 booking leave behind. Browser page or zero-dependency CLI.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/str-turnover-crew-planner/
+**Live tool:** https://marisstella.app/str-turnover-crew-planner/
 
 ```
 node cli.mjs plan turnovers.csv --crews 2 --start 09:00 --end 18:00 --hourly 40 --json
@@ -40,4 +40,4 @@ uploads it.
 
 ## Licence
 
-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
+FSL-1.1-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.

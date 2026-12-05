@@ -16,7 +16,9 @@ import { makeRecord, summary, buildEvidencePack, packSummary, entriesToCsv } fro
   const usagePreference = 'construction-evidence-log-usage-preference';
   // A few ventures import this file under `node --test`, with no DOM or a
   // stub one. Remembering a preference must not be what breaks that.
-  if (typeof document === 'undefined' || typeof localStorage === 'undefined') return;
+  if (typeof document === 'undefined') return;
+  // Even `typeof localStorage` throws when the visitor blocks site data.
+  try { if (typeof localStorage === 'undefined') return; } catch { return; }
   if (typeof document.getElementById !== 'function') return;
   const usageControl = document.getElementById('usage');
   if (!usageControl || typeof usageControl.addEventListener !== 'function') return;
@@ -31,7 +33,7 @@ import { makeRecord, summary, buildEvidencePack, packSummary, entriesToCsv } fro
 })();
 
 const $ = (id) => document.getElementById(id);
-const today = new Date().toISOString().slice(0, 10);
+const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
 $('date').value = today;
 let latest = null;
 
@@ -88,6 +90,8 @@ function truncate(text, max = 90) {
   return flat.length > max ? `${flat.slice(0, max - 1)}…` : flat;
 }
 
+const escHtml=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
 function renderEntries() {
   const entries = filteredEntries();
   const list = $('history-list');
@@ -97,7 +101,7 @@ function renderEntries() {
     const li = document.createElement('li');
     const info = document.createElement('div');
     const findingsBadge = e.findings.length ? ` <span class="badge warn">${e.findings.length} notes</span>` : '';
-    info.innerHTML = `<strong>${e.record.log.date || '(no date)'}</strong> — ${e.record.log.project || '(no project)'}${findingsBadge}<br><span class="muted">${truncate(e.record.log.work)}</span>`;
+    info.innerHTML = `<strong>${escHtml(e.record.log.date || '(no date)')}</strong> — ${escHtml(e.record.log.project || '(no project)')}${findingsBadge}<br><span class="muted">${escHtml(truncate(e.record.log.work))}</span>`;
     const del = document.createElement('button');
     del.type = 'button';
     del.className = 'secondary small';
@@ -236,7 +240,12 @@ $('download').addEventListener('click', () => {
 
 $('copy').addEventListener('click', async () => {
   if (!latest) return;
-  await navigator.clipboard.writeText(summary(latest));
+  try {
+    await navigator.clipboard.writeText(summary(latest));
+  } catch {
+    $('action-status').textContent = 'Copy was blocked by the browser. Use Download instead, or copy the summary by hand.';
+    return;
+  }
   $('action-status').textContent = 'Summary copied.';
   event('summary_copied');
 });

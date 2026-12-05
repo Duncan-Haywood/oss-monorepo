@@ -359,3 +359,25 @@ test('auditFromFlat groups the flat page values', () => {
   const r = auditFromFlat({ ...CARD, ...RECORDS, invoiceCsv: CSV });
   assert.equal(r.totals.recoverable, 3607.8);
 });
+
+test('delimiter: a tab-separated paste is split on tabs, commas in descriptions kept', () => {
+  const rows = parseInvoiceCsv('description\tqty\trate\tamount\nPick, each\t10\t0.5\t5');
+  assert.equal(rows[0].description, 'Pick, each');
+  assert.equal(rows[0].amount, 5);
+});
+
+test('delimiter: a comma header that contains a tab character stays comma-separated', () => {
+  const rows = parseInvoiceCsv('"Pick\tfee",10,0.5,5');
+  assert.equal(rows[0].description, 'Pick\tfee');
+  assert.equal(rows[0].qty, 10);
+});
+
+test('account minimum is judged on the corrected fuel surcharge (audit 2026-11-30)', () => {
+  const r = auditInvoice({
+    rateCard: { pickFirst: 1, accountMinimum: 1000, fuelSurchargePct: 4 },
+    records: { ordersShipped: 900 },
+    invoiceCsv: 'description,qty,rate,amount\nPick fee first unit,900,1,900\nFuel surcharge,1,150,150\nAccount minimum top-up,1,64,64\n',
+  });
+  // Fuel should be 4% of 900 = 36, so the 64 top-up is exactly owed: only the fuel's 114 is recoverable.
+  assert.equal(r.totals.recoverable, 114);
+});

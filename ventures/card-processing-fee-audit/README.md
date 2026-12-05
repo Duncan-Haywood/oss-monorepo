@@ -3,7 +3,7 @@
 A free, browser-only tool that splits one month of card processing fees into
 the part the card networks set and the part the processor keeps.
 
-**Live:** <https://duncan-haywood.github.io/oss-monorepo/card-processing-fee-audit/>
+**Live:** <https://marisstella.app/card-processing-fee-audit/>
 
 ## The problem
 
@@ -69,7 +69,7 @@ lookup of the rates on any particular account, and the page says that too.
 Open `index.html` in a browser. No build, no dependencies, no server.
 
 ```
-node --test          # 29 assertions across calc.mjs and usage.mjs
+node --test '*.test.mjs'   # calc, page, usage and comparison-page tests
 ```
 
 ## Privacy
@@ -102,5 +102,5 @@ yourself.
 
 ## Licence
 
-MIT — see [LICENSE](LICENSE). Support is optional and never changes what the
+FSL-1.1-MIT — see [LICENSE](LICENSE). Support is optional and never changes what the
 tool does: <https://github.com/sponsors/Duncan-Haywood>.

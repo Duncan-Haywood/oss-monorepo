@@ -1,0 +1,131 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01E5sJKkFZ1YsUdcJXZhapCn",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T03:09:05Z",
+  "ended": "2026-12-01T03:17:55Z",
+  "wall_minutes": 11.42,
+  "tokens_in": 10631607,
+  "tokens_out": 48912,
+  "cost_usd": 4.3333,
+  "tool_calls": 86,
+  "task": "bet #5 seller-books: /crosslisting-taxes front-door page, plus the app fix it surfaced (an order refunded in full is nothing sold)",
+  "projects": [
+    "seller-books"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20897",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 11,
+  "outcome": "success",
+  "errors": [
+    "gh api rate limit exhausted when opening the PR (reset ~2 min later; waited with wait_for.py --until)",
+    "site honesty test rejected a table caption mentioning 1099-K followed by table dollar figures; reworded the caption"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "issue": "roadmap_claim.py --bets reported every Next item waiting on demand and pointed at front-door pages for bet #5, which already has ~40 search pages; the useful work turned out to be a product gap found by building one more page, which the 'Start here' line does not suggest looking for"
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "no outside hosts reachable (irs.gov refused), so any new rule had to come from quotes already in pages.mjs; stated in roadmap_claim output, which helped"
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "ventures/seller-books/apps/seller-books-site /crosslisting-taxes (customer page for bet #5)",
+    "ventures/seller-books/apps/seller-books/ROADMAP.md Done entry"
+  ],
+  "goal": "move bet #5 toward paying multi-platform resellers: a search page for their own question, and correct books for their double sales",
+  "notes": "Local verification: seller-books-site node --test 306 pass; seller-books vitest unit 575 pass; worker suite 217 tests, 2 expectations updated in cogs-matching (eBay fixture's jeans order is refunded in full, so no longer 'missing cost', which is right) and targeted rerun of unlinked-sales + cogs-matching 8/8 pass; tsc clean; biome clean on changed files. No new post beyond the customer page itself (the page is the write-up).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "07b41ace-6ed1-5bf3-a0dc-5ae54297df1d",
+    "transcripts": 1,
+    "first": "2026-12-01T03:09:05Z",
+    "last": "2026-12-01T03:20:30Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 84,
+        "input": 159,
+        "output": 48912,
+        "thinking": 12299,
+        "cache_read": 10473990,
+        "cache_write_5m": 0,
+        "cache_write_1h": 157458,
+        "api_equivalent_usd": 4.3333,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 84,
+      "input": 159,
+      "output": 48912,
+      "thinking": 12299,
+      "cache_read": 10473990,
+      "cache_write_5m": 0,
+      "cache_write_1h": 157458,
+      "api_equivalent_usd": 4.3333,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.985,
+    "tool_calls": 86,
+    "tools": {
+      "Bash": 85,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 11.42,
+      "active_minutes": 11.42,
+      "model_minutes": 7.35,
+      "tool_minutes": 4.07,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "a page with tested worked example (~3h) plus a books fix with unit and worker tests (~3h)",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 138.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

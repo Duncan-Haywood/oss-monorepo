@@ -8,7 +8,7 @@ what each visitor leaves after crop and food cost, what a rainy season does to
 the result, and a profit grid across attendance and admission. Entirely
 client-side; nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/u-pick-farm-profit-planner/
+**Live tool:** https://marisstella.app/u-pick-farm-profit-planner/
 
 After using this, you can **set admission and decide how many crew days to
 staff** from your own numbers instead of copying the farm down the road.
@@ -33,7 +33,7 @@ advice.
 
 ## License and privacy
 
-MIT. No warranty; not legal, tax, accounting or financial advice. Nothing
+FSL-1.1-MIT. No warranty; not legal, tax, accounting or financial advice. Nothing
 leaves your browser; usage counts are local, opt-out-able and honour Do Not
 Track.
 

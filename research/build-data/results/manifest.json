@@ -1,42 +1,58 @@
 {
- "pulled": "2026-10-31",
+ "pulled": "2026-11-19",
  "max_rows": null,
  "cities": {
   "chicago": {
    "dataset": "ydr8-5enu",
    "host": "data.cityofchicago.org",
-   "rows": 851889,
-   "applied": 851540,
-   "issued": 851889,
+   "rows": 853516,
+   "applied": 853167,
+   "issued": 853516,
    "completed": 0,
-   "cost": 813427,
-   "both_applied_issued": 851540,
+   "cost": 814835,
+   "both_applied_issued": 853167,
    "negative_issue_lag": 81,
-   "negative_build_time": 0
+   "negative_build_time": 0,
+   "pulled": "2026-11-19"
   },
   "sf": {
    "dataset": "i98e-djp9",
    "host": "data.sf.gov",
-   "rows": 1297749,
-   "applied": 1296579,
-   "issued": 1233284,
-   "completed": 750239,
-   "cost": 1154048,
-   "both_applied_issued": 1232823,
+   "rows": 1298572,
+   "applied": 1297386,
+   "issued": 1234093,
+   "completed": 750934,
+   "cost": 1154873,
+   "both_applied_issued": 1233622,
    "negative_issue_lag": 2257,
-   "negative_build_time": 736
+   "negative_build_time": 736,
+   "pulled": "2026-11-19"
   },
   "austin": {
    "dataset": "3syk-w9eu",
    "host": "data.austintexas.gov",
-   "rows": 2383195,
-   "applied": 2383166,
-   "issued": 2383195,
-   "completed": 2184411,
-   "cost": 1190271,
-   "both_applied_issued": 2383166,
-   "negative_issue_lag": 860,
-   "negative_build_time": 3532
+   "rows": 2386174,
+   "applied": 2386145,
+   "issued": 2386174,
+   "completed": 2187174,
+   "cost": 1190654,
+   "both_applied_issued": 2386145,
+   "negative_issue_lag": 863,
+   "negative_build_time": 3535,
+   "pulled": "2026-11-19"
+  },
+  "seattle": {
+   "dataset": "76t5-zqzr",
+   "host": "data.seattle.gov",
+   "rows": 194353,
+   "applied": 148163,
+   "issued": 141370,
+   "completed": 108302,
+   "cost": 159117,
+   "both_applied_issued": 139220,
+   "negative_issue_lag": 15,
+   "negative_build_time": 10,
+   "pulled": "2026-11-19"
   }
  }
 }

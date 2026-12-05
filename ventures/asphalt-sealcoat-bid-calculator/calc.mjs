@@ -11,16 +11,22 @@
 // prep, striping, travel, and materials layer on. That is what separates a
 // defensible quote from a neighborhood special.
 
+// Starting coverage per surface type, in square feet per gallon of the sealer
+// as applied. Manufacturer data sheets give one rate for every coat (for
+// example SealMaster's PMCTS and PMM sheets: about 70 to 82 sq ft per gallon
+// of mixed material, each coat), so the second coat starts at the same figure
+// as the first. Both are editable on the page; replace them with your own
+// sealer's sheet.
 export const SURFACE_PRESETS = Object.freeze([
-  { id: 'driveway', label: 'Residential driveway', firstCoatSqFtPerGal: 90, secondCoatSqFtPerGal: 120 },
-  { id: 'parking-lot', label: 'Commercial parking lot', firstCoatSqFtPerGal: 80, secondCoatSqFtPerGal: 110 },
-  { id: 'court', label: 'Basketball / play court', firstCoatSqFtPerGal: 85, secondCoatSqFtPerGal: 115 },
-  { id: 'walkway', label: 'Walkway / apron', firstCoatSqFtPerGal: 95, secondCoatSqFtPerGal: 125 },
+  { id: 'driveway', label: 'Residential driveway', firstCoatSqFtPerGal: 90, secondCoatSqFtPerGal: 90 },
+  { id: 'parking-lot', label: 'Commercial parking lot', firstCoatSqFtPerGal: 80, secondCoatSqFtPerGal: 80 },
+  { id: 'court', label: 'Basketball / play court', firstCoatSqFtPerGal: 85, secondCoatSqFtPerGal: 85 },
+  { id: 'walkway', label: 'Walkway / apron', firstCoatSqFtPerGal: 95, secondCoatSqFtPerGal: 95 },
 ]);
 
 // First-coat coverage multiplier. Oxidized pavement drinks sealer; a recently
-// sealed lot does not. Second coat is already thinner and is not adjusted —
-// the first coat did the drinking.
+// sealed lot does not. The second and later coats are not adjusted: the first
+// coat already filled the oxidized texture.
 export const CONDITION_COVERAGE = Object.freeze({
   good: 1.2,
   oxidized: 1.0,
@@ -126,7 +132,7 @@ export function calculateBid(input) {
     if (coats > 4) throw new Error(`${label}: coats must be 4 or fewer`);
     const firstCoatSqFtPerGal = number(surface.firstCoatSqFtPerGal ?? 0, `${label}: first-coat coverage`, { allowZero: false });
     const secondCoatSqFtPerGal = number(surface.secondCoatSqFtPerGal ?? 0, `${label}: second-coat coverage`, { allowZero: false });
-    const firstGallons = squareFeet / (firstCoatSqFtPerGal * coverageMult);
+    const firstGallons = coats > 0 ? squareFeet / (firstCoatSqFtPerGal * coverageMult) : 0;
     const extraCoatGallons = coats > 1 ? (coats - 1) * (squareFeet / secondCoatSqFtPerGal) : 0;
     const gallons = firstGallons + extraCoatGallons;
     const applyHours = coats > 0 && squareFeet > 0 ? (squareFeet * coats) / sqFtPerCrewHour : 0;
@@ -188,7 +194,7 @@ export function calculateBid(input) {
   const price = totalCost / (1 - targetMargin / 100);
   const profit = price - totalCost;
 
-  const hasProposed = input.proposedPrice !== null && input.proposedPrice !== undefined && input.proposedPrice !== '';
+  const hasProposed = String(input.proposedPrice ?? '').trim() !== '';
   const proposedPrice = hasProposed ? number(input.proposedPrice, 'Price you are considering') : null;
 
   return {

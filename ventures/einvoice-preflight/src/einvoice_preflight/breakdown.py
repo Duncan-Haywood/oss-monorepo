@@ -10,10 +10,12 @@ correct. Findings never repeat invoice numbers or line descriptions.
 
 from __future__ import annotations
 
-from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
+from decimal import Decimal, ROUND_HALF_UP
 from typing import Any
 
-from .linenet import tax_groups, tax_key, tax_percent_of
+from .numbers import parse_decimal
+
+from .linenet import is_flat_tax_row, tax_groups, tax_key, tax_percent_of
 
 
 def inspect_tax_breakdown(invoice: dict[str, Any]) -> list[dict[str, str]]:
@@ -39,10 +41,10 @@ def inspect_tax_breakdown(invoice: dict[str, Any]) -> list[dict[str, str]]:
             "Provide tax_breakdown as an array of objects with tax_percent, taxable, and tax.",
             "/tax_breakdown",
         )]
-    return _check_rows(supplied, expected, with_category, unattributed)
+    return _check_rows(supplied, expected, with_category, unattributed, cen_rules(invoice))
 
 
-def _check_rows(rows: list[Any], expected: dict[Any, dict[str, Decimal]], with_category: bool, unattributed: bool) -> list[dict[str, str]]:
+def _check_rows(rows: list[Any], expected: dict[Any, dict[str, Decimal]], with_category: bool, unattributed: bool, tolerant: bool = False) -> list[dict[str, str]]:
     findings: list[dict[str, str]] = []
     seen: dict[Any, int] = {}
     for index, row in enumerate(rows):
@@ -58,6 +60,16 @@ def _check_rows(rows: list[Any], expected: dict[Any, dict[str, Decimal]], with_c
         percent = tax_percent_of(row)
         taxable = _money(row.get("taxable"))
         tax = _money(row.get("tax"))
+        # A flat-amount tax has no rate to check and no line group to match (breakdown.mjs).
+        if is_flat_tax_row(row):
+            if tax is None:
+                findings.append(_finding(
+                    "INV-038",
+                    f"Tax breakdown row {index + 1} tax amount is missing or invalid.",
+                    "Set tax to the flat amount charged under this tax scheme.",
+                    f"{path}/tax",
+                ))
+            continue
         if percent is None or percent < 0 or percent > 100:
             findings.append(_finding(
                 "INV-038",
@@ -96,7 +108,9 @@ def _check_rows(rows: list[Any], expected: dict[Any, dict[str, Decimal]], with_c
             ))
             continue
         expected_tax = (taxable * percent / Decimal("100")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-        if tax != expected_tax:
+        # PINT Oman: the row's tax may be the sum of its lines' own VAT amounts (linenet.py).
+        line_tax = (expected.get(key) or {}).get("line_tax")
+        if tax != expected_tax and not (line_tax is not None and not unattributed and tax == line_tax) and not (tolerant and br_co_17_tolerated(tax, expected_tax, percent)):
             findings.append(_finding(
                 "INV-038",
                 f"Tax breakdown row {index + 1} tax amount does not equal taxable times the percentage.",
@@ -122,7 +136,12 @@ def _check_rows(rows: list[Any], expected: dict[Any, dict[str, Decimal]], with_c
                 f"Set taxable to {group['taxable']} or correct the line nets.",
                 f"{path}/taxable",
             ))
-    for key in expected:
+    for key, group in expected.items():
+        # The mirror of the zero row above: lines whose nets sum to zero at a
+        # rate carry no tax, so no row is needed (ZATCA's prepayment-deduction
+        # line at the advance's old rate: quantity 0, net 0.00).
+        if group is not None and group["taxable"] == 0:
+            continue
         if key not in seen and not unattributed:
             findings.append(_finding(
                 "INV-038",
@@ -133,17 +152,51 @@ def _check_rows(rows: list[Any], expected: dict[Any, dict[str, Decimal]], with_c
     return findings
 
 
+def cen_rules(invoice: dict[str, Any]) -> bool:
+    """False for PINT and ZATCA files, which their own rule sets check (breakdown.mjs, cenRules)."""
+    spec = str(invoice.get("specification_id") or "")
+    profile = str(invoice.get("profile_id") or "").strip().lower()
+    return "pint" not in spec.lower() and not profile.startswith(("reporting:", "clearance:"))
+
+
+def br_co_17_tolerated(tax: Decimal | None, expected: Decimal | None, percent: Decimal | None) -> bool:
+    """EN 16931 BR-CO-17 as CEN's Schematron tests it (breakdown.mjs, brCo17Tolerated).
+
+    A row's VAT may differ from taxable x rate, rounded to cents, by less than one
+    currency unit; a rate that rounds to 0 needs a tax under 0.50. Opposite signs
+    stay blocking. The page reports a tolerated row as a warning; the CLI has no
+    warning severity, so it stays silent rather than fail a file CEN passes.
+    """
+    if tax is None or expected is None or percent is None or tax == expected:
+        return False
+    if (tax < 0 < expected) or (expected < 0 < tax):
+        return False
+    if percent.quantize(Decimal("1"), rounding=ROUND_HALF_UP) == 0:
+        return abs(tax) < Decimal("0.5")
+    return abs(tax - expected) < Decimal("1")
+
+
+def stated_breakdown_tax(invoice: dict[str, Any]) -> Decimal | None:
+    """Sum of the rows' tax when every row is exact or within BR-CO-17 (BR-CO-14), else None."""
+    rows = invoice.get("tax_breakdown")
+    if not isinstance(rows, list) or not rows or inspect_tax_breakdown(invoice):
+        return None
+    total = Decimal("0.00")
+    for row in rows:
+        tax = _money(row.get("tax")) if isinstance(row, dict) else None
+        if tax is None:
+            return None
+        total += tax
+    return total
+
+
 def _money(value: Any) -> Decimal | None:
     result = _number(value)
     return result.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP) if result is not None else None
 
 
 def _number(value: Any) -> Decimal | None:
-    try:
-        result = Decimal(str(value))
-    except (InvalidOperation, ValueError, TypeError):
-        return None
-    return result if result.is_finite() else None
+    return parse_decimal(value)
 
 
 def _finding(rule: str, message: str, fix: str, path: str) -> dict[str, str]:

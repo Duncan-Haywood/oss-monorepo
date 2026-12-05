@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { takeoff, samplePlan, formatLength } from "./engine.mjs";
-import { layoutStair, stairCuts, stairText, sampleStair, validateStair, layoutStairWithLanding, landingCuts, landingText, checkPostSlenderness, checkLandingPostColumn } from "./stairs.mjs";
-import { checkStringer } from "./stairs.mjs";
+import { layoutStair, stairCuts, stairText, sampleStair, validateStair, layoutStairWithLanding, landingCuts, landingText, checkPostSlenderness, checkLandingPostColumn, checkLandingJoists, flightPostLoad } from "./stairs.mjs";
+import { checkStringer, checkTread, checkGuardPost, layoutRail } from "./stairs.mjs";
 import { checkWinders, winderText, layoutLandingGuard } from "./stairs.mjs";
 
 const plan = () => ({ ...samplePlan(), walls: [] });
@@ -46,8 +46,8 @@ test("stairwell opening: headroom at the edge is x*R/T minus the floor above", (
   assert.ok(ok.opening.ok);
 });
 
-test("a rise over 147 in needs a landing; a narrow or shallow-tread stair is refused", () => {
-  assert.match(layoutStair({ totalRise: 150 }, plan()).errors[0], /landing/);
+test("a rise over 151 in needs a landing; a narrow or shallow-tread stair is refused", () => {
+  assert.match(layoutStair({ totalRise: 152 }, plan()).errors[0], /landing/);
   assert.match(layoutStair({ totalRise: 100, tread: 9 }, plan()).errors[0], /minimum/);
   assert.match(validateStair({ totalRise: 100, width: 30 })[0], /minimum/);
 });
@@ -77,9 +77,9 @@ test("stair lumber joins the cutting-stock order", () => {
   assert.match(stairText(l).join("\n"), /risers of/);
 });
 
-test("a rise of exactly 147 in is one flight; 147-1/8 in needs a landing", () => {
-  assert.deepEqual(validateStair({ totalRise: 147 }), []);
-  assert.match(validateStair({ totalRise: 147.125 })[0], /landing/);
+test("a rise of exactly 151 in is one flight; 151-1/8 in needs a landing", () => {
+  assert.deepEqual(validateStair({ totalRise: 151 }), []);
+  assert.match(validateStair({ totalRise: 151.125 })[0], /landing/);
 });
 
 test("the stringer angle is atan(riser/tread) in degrees", () => {
@@ -474,4 +474,271 @@ test("bad stringer spacing, nosing and landing dimensions are refused (2026-10-3
   assert.throws(() => S.layoutLandingPosts(NaN, 36, 40), RangeError);
   assert.equal(S.sizeLandingFootings(-36, 36, 96, { soilBearing: 1500 }).ok, false);
   assert.equal(S.layoutStair({ totalRise: 108 }).ok, true);
+});
+
+test("landing joist check by hand (2x8, 120 in span, 16 in o.c., 40 live + 10 dead)", () => {
+  // w = 50*16/144 = 5.5556 lb/in; M = w L^2/8 = 10000 lb-in; V = 333.33 lb; S = 1.5*7.25^2/6 = 13.1406 in^3
+  // fb = 761 psi; fv = 1.5*333.33/(1.5*7.25) = 45.98 psi; wl = 4.4444; I = 1.5*7.25^3/12 = 47.634
+  // delta = 5*4.4444*120^4/(384*1.4e6*47.634) = 0.18 in vs L/360 = 0.333 in
+  const r = checkLandingJoists({ size: "2x8", spacing: 16, span: 120 }, { deadPsf: 10, livePsf: 40, Fb: 900, Fv: 135, E: 1400000 });
+  assert.ok(Math.abs(r.fb - 761) < 1, String(r.fb));
+  assert.ok(Math.abs(r.fv - 45.98) < 0.05, String(r.fv));
+  assert.ok(Math.abs(r.delta - 0.18) < 0.005, String(r.delta));
+  assert.ok(r.ok);
+  const weak = checkLandingJoists({ size: "2x8", spacing: 16, span: 120 }, { deadPsf: 10, livePsf: 40, Fb: 700, Fv: 135, E: 1400000 });
+  assert.equal(weak.ok, false);
+  assert.equal(checkLandingJoists({ size: "2x8", spacing: 16, span: 120 }, { deadPsf: 10, livePsf: 40, Fb: 5, Fv: 135, E: 1400000 }).ok, false);
+});
+
+test("flights' stringer reactions add to the heaviest landing post", () => {
+  // single bay along (width 48 < 96): corner post takes half of the larger flight reaction
+  assert.equal(flightPostLoad({ stringerCheck: { totalReaction: 600 } }, { stringerCheck: { totalReaction: 800 } }, 48, 96), 400);
+  // width 120 at 60 in spacing: 2 bays, a mid-edge post takes a full bay: R / 2
+  assert.equal(flightPostLoad({ stringerCheck: { totalReaction: 600 } }, null, 120, 60), 300);
+  assert.equal(flightPostLoad({}, {}, 48, 96), 0);
+  const sc = { liveLoad: 40, deadLoad: 10, Fb: 900, Fv: 135, E: 1400000 };
+  const base = layoutStairWithLanding({ totalRise: 160, width: 48, landing: { depth: 120, soilBearing: 1500 } }, plan());
+  const withR = layoutStairWithLanding({ totalRise: 160, width: 48, stringerCheck: sc, landing: { depth: 120, soilBearing: 1500, joistCheck: { deadPsf: 10, livePsf: 40, Fb: 900, Fv: 135, E: 1400000 } } }, plan());
+  assert.ok(withR.ok, JSON.stringify(withR.errors));
+  assert.ok(withR.landing.footings.load > base.landing.footings.load);
+  assert.ok(withR.landing.footings.extraLoad > 0);
+  assert.ok(withR.landing.joistCheck.fb > 0);
+  assert.ok(landingText(withR).some((x) => x.includes("Landing joist check")));
+});
+
+test("tread check: hand arithmetic for a 2x12 tread on 16 in spans, and refusals", () => {
+  // 1.5 x 11.25 board, 16 in span, 300 lb: M = 1200 in-lb, S = 11.25*1.5^2/6 = 4.21875, fb = 284.44 psi
+  // I = 11.25*1.5^3/12 = 3.1640625; delta = 300*4096/(48*1.3e6*3.1640625) = 0.006223 in; limit 16/240 = 0.0667 in
+  const k = checkTread({ span: 16, thickness: 1.5, width: 11.25 }, { point: 300, Fb: 875, E: 1300000 });
+  assert.ok(k.ok && Math.abs(k.fb - 284.444) < 1e-2 && Math.abs(k.delta - 0.006223) < 1e-5 && Math.abs(k.limit - 16 / 240) < 1e-9);
+  // 1 in thick, 5.5 in wide decking at 16 in: S = 0.91667, fb = 1309 psi > 1000
+  const w = checkTread({ span: 16, thickness: 1, width: 5.5 }, { point: 300, Fb: 1000, E: 1200000 });
+  assert.ok(!w.ok && Math.abs(w.fb - 1309.09) < 0.01 && w.warnings.length >= 1);
+  const r = checkTread({ span: 16, thickness: 1.5, width: 11.25 }, { point: 300 });
+  assert.ok(!r.ok && r.errors.length === 2);
+});
+
+test("tread check runs from the stair input and prints", () => {
+  const l = layoutStair({ totalRise: 105, tread: 10, stringer: "2x12", width: 36, treadCheck: { point: 300, Fb: 875, E: 1300000 } }, plan());
+  assert.ok(l.treadCheck.ok);
+  assert.match(stairText(l).join("\n"), /Tread check/);
+  assert.equal(layoutStair({ totalRise: 105, tread: 10, stringer: "2x12", width: 36 }, plan()).treadCheck, null);
+});
+
+test("guard post check: hand arithmetic for a 4x4 post at 36 in, and refusals", () => {
+  // 3.5 x 3.5 post, 200 lb at 36 in: M = 7200 in-lb, S = 3.5^3/6 = 7.1458, fb = 1007.6 psi
+  const k = checkGuardPost({ width: 3.5, depth: 3.5, height: 36 }, { point: 200, Fb: 1200 });
+  assert.ok(k.ok && Math.abs(k.fb - 1007.58) < 0.01);
+  // a 2x4 on edge-wise weak axis: 1.5 x 3.5, S = 3.5*1.5^2/6 = 1.3125, fb = 5485.7
+  const w = checkGuardPost({ width: 1.5, depth: 3.5, height: 36 }, { point: 200, Fb: 1200 });
+  assert.ok(!w.ok && Math.abs(w.fb - 5485.71) < 0.01 && w.warnings.length === 1);
+  assert.ok(!checkGuardPost({ width: 3.5, depth: 3.5, height: 36 }, { point: 200 }).ok);
+});
+
+test("guard post check runs from the stair input and prints", () => {
+  const l = layoutStair({ totalRise: 105, tread: 10, stringer: "2x12", width: 36, rail: { sides: 1 }, postCheck: { point: 200, Fb: 1200 } }, plan());
+  assert.ok(l.postCheck.ok);
+  assert.match(stairText(l).join("\n"), /Guard post check/);
+  assert.equal(layoutStair({ totalRise: 105, tread: 10, stringer: "2x12", width: 36, rail: { sides: 1 } }, plan()).postCheck, null);
+});
+
+test("stringer top connection: connectors per stringer from the end reaction", () => {
+  const base = { stringer: { spacing: 16, throat: 5, count: 3 }, run: 100 };
+  const c = { liveLoad: 40, deadLoad: 10, Fb: 1200, Fv: 180, E: 1400000 };
+  // w = 50*16/144 = 5.5556 lb/in, V = w*100/2 = 277.8 lb
+  const none = checkStringer(base, c);
+  assert.equal(none.connectorsNeeded, null);
+  assert.equal(checkStringer(base, { ...c, connectorCapacity: 300 }).connectorsNeeded, 1);
+  assert.equal(checkStringer(base, { ...c, connectorCapacity: 100 }).connectorsNeeded, 3);
+  assert.ok(checkStringer(base, { ...c, connectorCapacity: 5 }).errors.length === 1);
+});
+
+test("stringer bearing: end reaction over thickness x length against a typed Fc-perp", () => {
+  const base = { stringer: { spacing: 16, throat: 5, count: 3 }, run: 100 };
+  const c = { liveLoad: 40, deadLoad: 10, Fb: 1200, Fv: 180, E: 1400000 };
+  // V = 277.78 lb; 1.5 in x 3.5 in = 5.25 sq in -> 52.9 psi; 1.5 x 1 = 1.5 sq in -> 185.2 psi
+  assert.equal(checkStringer(base, c).fcPerp, null);
+  const ok = checkStringer(base, { ...c, bearingFcPerp: 425 });
+  assert.ok(Math.abs(ok.fcPerp - 52.91) < 0.01 && ok.bearingLength === 3.5 && ok.ok);
+  // minimum length = 277.78 / (1.5 x 425) = 0.4357 in
+  assert.ok(Math.abs(ok.minBearingLength - 0.4357) < 0.0001);
+  assert.equal(checkStringer(base, c).minBearingLength, null);
+  const bad = checkStringer(base, { ...c, bearingFcPerp: 150, bearingLength: 1 });
+  assert.ok(Math.abs(bad.fcPerp - 185.19) < 0.01 && !bad.ok && /Bearing stress 185 psi/.test(bad.warnings[0]));
+  assert.equal(checkStringer(base, { ...c, bearingFcPerp: 50 }).errors.length, 1);
+  assert.equal(checkStringer(base, { ...c, bearingFcPerp: 425, bearingLength: 0 }).errors.length, 1);
+});
+
+test("stringer notched support: reduced end shear (2/3) Fv b dn (dn/d)", () => {
+  const base = { stringer: { spacing: 16, throat: 5, depth: 9.25, count: 3 }, run: 100 };
+  const c = { liveLoad: 40, deadLoad: 10, Fb: 1200, Fv: 180, E: 1400000 };
+  // 2/3 x 180 x 1.5 x 5 x (5/9.25) = 486.5 lb against V = 277.8 lb
+  assert.equal(checkStringer(base, c).notchCapacity, null);
+  const ok = checkStringer(base, { ...c, notchedSupport: true });
+  assert.ok(Math.abs(ok.notchCapacity - 486.49) < 0.01 && ok.ok);
+  // leave 3 in: 2/3 x 180 x 1.5 x 3 x (3/9.25) = 175.1 lb < 277.8
+  const bad = checkStringer(base, { ...c, notchedSupport: 3 });
+  assert.ok(Math.abs(bad.notchCapacity - 175.14) < 0.01 && !bad.ok && /End shear 278 lb exceeds 175 lb/.test(bad.warnings[0]));
+  assert.equal(checkStringer(base, { ...c, notchedSupport: 10 }).errors.length, 1);
+});
+
+test("stringer minimum throat: each check solved for depth, the largest governs", () => {
+  const base = { stringer: { spacing: 16, throat: 5, count: 3 }, run: 100 };
+  const c = { liveLoad: 40, deadLoad: 10, Fb: 1200, Fv: 180, E: 1400000 };
+  // w = 5.5556 lb/in, M = 6944.4 lb-in, V = 277.78 lb, limit = 100/240 = 0.41667 in
+  // bending sqrt(6*6944.4/(1.5*1200)) = 4.811; shear 1.5*277.78/(1.5*180) = 1.543; deflection cbrt(60*5.5556*1e8/(384*1.4e6*1.5*0.41667)) = 4.629
+  const r = checkStringer(base, c);
+  assert.ok(Math.abs(r.minThroat - 4.811) < 0.001 && r.minThroatGoverns === "bending");
+  // at the minimum throat bending stress equals the typed Fb
+  const at = checkStringer({ ...base, stringer: { ...base.stringer, throat: r.minThroat } }, c);
+  assert.ok(Math.abs(at.fb - 1200) < 1e-6);
+});
+
+test("validateStair refuses non-number inputs and zero limits instead of throwing", () => {
+  const base = sampleStair();
+  for (const bad of [{ tread: "10" }, { totalRise: "108" }, { width: "36" }, { treadThickness: -1 }, { treadThickness: "x" }, { openingLength: -5 }, { floorThickness: -2 }, { stringerSpacing: 1e-9 }, { limits: { maxRiser: 0 } }]) {
+    const r = layoutStair({ ...base, ...bad });
+    assert.equal(r.ok, false, JSON.stringify(bad));
+    assert.ok(r.errors.length > 0);
+  }
+  assert.equal(layoutStair(base).ok, true);
+});
+
+test("hostile landing and stair sizes are refused, not turned into billions of posts (2026-11-03)", async () => {
+  const { layoutLandingPosts, sizeLandingFootings } = await import("./stairs.mjs");
+  assert.throws(() => layoutLandingPosts(48, 48, 40, 1e-9), RangeError);
+  assert.throws(() => layoutLandingPosts(1e9, 48, 40, 96), RangeError);
+  assert.throws(() => layoutLandingPosts("48", 48, 40, 96), RangeError);
+  assert.equal(layoutLandingPosts(48, 48, 40, 96).count, 4); // normal case unchanged
+  assert.equal(sizeLandingFootings("48", 48, 96, { soilBearing: 1500 }).ok, false);
+  assert.equal(sizeLandingFootings(48, 48, 96, { soilBearing: "1500" }).ok, false);
+  assert.equal(sizeLandingFootings(48, 48, 1e-9, { soilBearing: 1500 }).ok, false);
+  assert.equal(sizeLandingFootings(48, 48, 96, { soilBearing: 1500, liveLoad: "40" }).ok, false);
+  assert.equal(sizeLandingFootings(48, 48, 96, { soilBearing: 1500 }).ok, true);
+  assert.equal(checkPostSlenderness("40", "4x4").ok, false);
+  assert.equal(checkPostSlenderness(-5, "4x4").ok, false);
+  assert.equal(checkPostSlenderness(40, "4x4").ok, true);
+  assert.ok(validateStair({ ...sampleStair(), treadThickness: 1e9 }).length > 0);
+  assert.ok(validateStair({ ...sampleStair(), nosing: 99 }).length > 0);
+  assert.deepEqual(validateStair(sampleStair()), []);
+});
+
+test("layoutStair refuses null/non-object settings and a bad rail with a reason (2026-11-07)", () => {
+  for (const bad of [null, undefined, 5, "x", []]) {
+    const r = layoutStair(bad, plan());
+    assert.equal(r.ok, false);
+    assert.match(r.errors[0], /object/);
+  }
+  for (const sides of ["x", -1, 0, 3, 1.5, NaN]) {
+    const r = layoutStair({ totalRise: 108, tread: 10, rail: { sides } }, plan());
+    assert.equal(r.ok, false, `sides ${sides}`);
+  }
+  assert.equal(layoutStair({ totalRise: 108, tread: 10, rail: "yes" }, plan()).ok, false);
+  assert.equal(layoutStair({ totalRise: 108, tread: 10, rail: { sides: 2 } }, plan()).ok, true);
+});
+
+import { checkSpiral, spiralText } from "./stairs.mjs";
+test("spiral stair: hand-computed", () => {
+  // 60 in outer diameter, 4 in pole, 12 treads per turn, 110 in rise.
+  const c = checkSpiral({ totalRise: 110, outerDiameter: 60, poleDiameter: 4, treadsPerTurn: 12 });
+  assert.equal(c.risers, 12); // ceil(110 / 9.5) = 12
+  assert.ok(Math.abs(c.riser - 110 / 12) < 1e-9);
+  assert.ok(Math.abs(c.clearWidth - 28) < 1e-9); // 30 - 2
+  assert.ok(Math.abs(c.walkDepth - 14 * (Math.PI / 6)) < 1e-9); // 7.330
+  assert.equal(c.ok, true);
+  assert.equal(c.maxTreadsPerTurn, 13); // floor(2 pi 14 / 6.75) = floor(13.03)
+  // 48 in outer diameter leaves 22 in clear: fails width.
+  const n = checkSpiral({ totalRise: 110, outerDiameter: 48 });
+  assert.equal(n.ok, false); assert.match(n.problems[0], /clear width/);
+  // 16 treads per turn: depth 14 * pi/8 = 5.50 in < 6.75.
+  const d = checkSpiral({ totalRise: 110, outerDiameter: 60, treadsPerTurn: 16 });
+  assert.equal(d.ok, false); assert.ok(d.problems.some((p) => /deep/.test(p)));
+  // Low rise per turn: 6 treads of 9 in = 54 in < 78 headroom.
+  assert.equal(checkSpiral({ totalRise: 54, outerDiameter: 60, treadsPerTurn: 6 }).ok, false);
+  assert.equal(checkSpiral({ totalRise: 0, outerDiameter: 60 }).ok, false);
+  assert.equal(checkSpiral({ totalRise: 100, outerDiameter: 3, poleDiameter: 4 }).ok, false);
+  assert.ok(spiralText(c)[0].includes("12 risers"));
+});
+
+test("checkStringer and layoutRail refuse what layoutStair did not make (2026-11-08)", () => {
+  for (const v of [null, 5, "x", {}]) {
+    const r = checkStringer(v, {});
+    assert.equal(r.ok, false);
+    assert.ok(r.errors[0].includes("layoutStair"));
+    assert.throws(() => layoutRail(v, {}, []), /layoutRail needs/);
+  }
+});
+
+test("winder support boards: 4 supports of 36 in from 96 in stock is 2 to a board, so 2 boards (hand)", () => {
+  const f = layoutWinders({ count: 3, innerRadius: 12, supportStock: 96 }).framing;
+  assert.deepEqual(f.boards, { stock: 96, perBoard: 2, count: 2, kerf: 0 });
+  assert.equal(layoutWinders({ count: 4, innerRadius: 16, width: 42, supportStock: 96 }).framing.boards.count, 3); // 5 supports, 2 per board
+  assert.equal(layoutWinders({ count: 3, innerRadius: 12, supportStock: 30 }).framing.boards, null);
+  assert.equal(layoutWinders({ count: 3, innerRadius: 12 }).framing.boards, undefined);
+});
+
+test("winder support boards with kerf: three 32 in supports fit 96 in only without kerf (hand)", () => {
+  const w = { count: 5, innerRadius: 12, width: 32, supportStock: 96 };
+  assert.equal(layoutWinders(w).framing.boards.count, 2); // 6 supports, 3 per board
+  const k = layoutWinders({ ...w, supportKerf: 0.125 }).framing.boards; // 96.25 needed
+  assert.equal(k.perBoard, 2);
+  assert.equal(k.count, 3); // 6 supports, 2 per board
+});
+
+test("2026-11-09: winder and landing-stair entry points refuse a missing settings object with a reason", () => {
+  for (const bad of [null, 5, "x", []]) {
+    assert.equal(checkWinders(bad).ok, false);
+    assert.equal(layoutStairWithLanding(bad).ok, false);
+  }
+});
+
+test("landing guard: refuses a bad edge list with a reason, not a TypeError", () => {
+  for (const bad of [null, undefined, {}, 5, [], [NaN], [-4], ["36"], [36, null]]) {
+    const g = /** @type {any} */ (layoutLandingGuard(/** @type {any} */ (bad)));
+    assert.equal(g.ok, false);
+    assert.match(g.errors[0], /open edge lengths/);
+  }
+  assert.equal(layoutLandingGuard([96], /** @type {any} */ (null)).posts.count, 3);
+});
+
+test("red-team 2026-11-25: a typed riser limit that leaves one riser is refused, not laid out as a flight with no treads", () => {
+  const r = layoutStair({ ...sampleStair(), limits: { maxRiser: 1000 } });
+  assert.equal(r.ok, false);
+  assert.match(r.errors.join(" "), /at least two risers/);
+  assert.equal(validateStair({ ...sampleStair(), limits: { maxRiser: 200 } }).length > 0, true);
+  // a looser but sane limit still lays out
+  assert.equal(layoutStair({ ...sampleStair(), limits: { maxRiser: 9 } }).ok, true);
+});
+
+test("red-team 2026-11-25: checkSpiral refuses bad typed limits and inputs instead of reporting NaN or Infinity", () => {
+  const base = { totalRise: 110, outerDiameter: 60 };
+  for (const bad of [{ limits: { maxRiser: 0 } }, { limits: { maxRiser: "x" } }, { limits: { minWalkDepth: 0 } }, { limits: { headroom: -1 } }, { limits: { walkline: NaN } }, { handrailIntrusion: Infinity }, { poleDiameter: Infinity }, { treadsPerTurn: 1e12 }, { totalRise: 1e12 }]) {
+    const r = checkSpiral({ ...base, ...bad });
+    assert.equal(r.ok, false, JSON.stringify(bad));
+    assert.ok(Array.isArray(r.errors) && r.errors.length > 0, JSON.stringify(bad));
+  }
+  assert.equal(checkSpiral(null).ok, false);
+  assert.equal(checkSpiral({ ...base, totalRise: 5 }).ok, false);
+  assert.equal(checkSpiral(base).ok, true);
+});
+
+// 2026-11-28: layoutStair passed no board depth to checkStringer, so notchedSupport (the page's field and the plan key)
+// was refused on every real stair; and a stringerCheck refused for a missing value made stairText throw (no warnings list).
+test("notched support works through layoutStair; a refused stringer check is reported, not thrown", () => {
+  const c = { liveLoad: 40, deadLoad: 10, Fb: 900, Fv: 180, E: 1600000 };
+  const three = layoutStair({ totalRise: 108, stringer: "2x12", stringerCheck: { ...c, notchedSupport: 3 } });
+  assert.deepEqual(three.stringerCheck.errors, []);
+  // 2/3 x 180 x 1.5 x 3 x (3 / 11.25) = 144 lb
+  assert.ok(Math.abs(three.stringerCheck.notchCapacity - 144) < 1e-9, String(three.stringerCheck.notchCapacity));
+  assert.ok(stairText(three).some((x) => /End shear \d+ lb exceeds 144 lb/.test(x)));
+  const throat = layoutStair({ totalRise: 108, stringer: "2x12", stringerCheck: { ...c, notchedSupport: true } });
+  const d = throat.stringer.throat;
+  assert.ok(Math.abs(throat.stringerCheck.notchCapacity - (2 / 3) * 180 * 1.5 * d * (d / 11.25)) < 1e-9);
+  const tooDeep = layoutStair({ totalRise: 108, stringer: "2x12", stringerCheck: { ...c, notchedSupport: 12 } });
+  assert.equal(tooDeep.stringerCheck.errors.length, 1);
+  const partial = layoutStair({ totalRise: 108, stringerCheck: { liveLoad: 40 } });
+  const text = stairText(partial);
+  assert.ok(text.some((x) => /Note: stringerCheck\.Fb must be typed/.test(x)));
+  assert.ok(!text.some((x) => /Stringer check \(/.test(x)));
+  assert.deepEqual(checkStringer(null, c).warnings, []);
 });

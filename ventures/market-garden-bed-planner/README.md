@@ -8,7 +8,7 @@ labor hour or unit of demand (the dual values from the same solution), compares 
 with sorting by profit per bed-foot, and runs a seeded simulation of yield and price
 swings. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/market-garden-bed-planner/
+**Live tool:** https://marisstella.app/market-garden-bed-planner/
 
 Open `index.html`. No build step, no dependencies. `node --test` runs the suite.
 
@@ -20,4 +20,4 @@ It plans capacity, not a calendar, and does not model planting windows, rotation
 or losses. Unverified on a working farm: tested against hand-solved examples and an
 exhaustive enumeration of the feasible corners.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

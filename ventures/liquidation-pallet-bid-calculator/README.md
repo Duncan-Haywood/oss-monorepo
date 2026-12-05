@@ -7,7 +7,7 @@ percentile outcomes, the maximum bid for a chance of loss you accept, the maximu
 profit, the recovery rate you need to break even, a sensitivity table on recovery, each line's contribution, and how
 much of the manifest's value sits in the top five lines. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/liquidation-pallet-bid-calculator/
+**Live tool:** https://marisstella.app/liquidation-pallet-bid-calculator/
 
 After using this, you can now **bid a number you can defend, know what recovery you are betting on, and see when one or
 two lines are carrying the whole pallet**.
@@ -51,5 +51,5 @@ Independent of liquidation platforms and marketplaces; none is named or ranked.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

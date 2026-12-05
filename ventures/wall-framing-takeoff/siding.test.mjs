@@ -53,6 +53,19 @@ test("a gable end counts its triangle, by hand", () => {
   assert.ok(Math.abs(s.runFeet * 12 - (16 * 120 + 120 + 96 + 72 + 48 + 24)) < 1e-9);
 });
 
+test("an opening that rises into the gable triangle cuts its courses and the wrap, by hand (2026-11-01)", () => {
+  // 120 wide, 6:12, eave 96, rise 30; window x 50..70, y 84..108 (head 108 is 12 in into the triangle)
+  const p = plan([{ id: "G", length: 120, gable: { pitch: 6 }, openings: [{ kind: "window", offset: 50, width: 20, height: 24, headerHeight: 108 }] }]);
+  const s = layoutSiding({ waste: 0, exposure: 6, stock: 240 }, p);
+  // courses y 0..78 (13): whole 120. Course 78..84: whole. Courses 84..90, 90..96: cut -> 50 + 50 each.
+  // triangle: up 0 (y96..102): left 0, right 120 -> 50 + 50; up 6 (102..108): left 12, right 108 -> 38 + 38;
+  // up 12 (108..114): head at 108 so not cut -> width 72; up 18: 48; up 24: 24
+  const expect = 14 * 120 + 2 * 100 + 100 + 76 + 72 + 48 + 24;
+  assert.ok(Math.abs(s.runFeet * 12 - expect) < 1e-9, `${s.runFeet * 12} vs ${expect}`);
+  // wall area less the full window (20 x 24), now that none of it is clipped away
+  assert.ok(Math.abs(s.netSqFt - (120 * 96 + 0.5 * 120 * 30 - 20 * 24) / 144) < 1e-9);
+});
+
 test("an off-centre peak: the far side has the steeper-or-shallower pitch to the same peak", () => {
   // 100 wide, peak at 25, 12:12 -> rise 25; far slope 25/75; up=10 -> 100 - 10 - 30 = 60
   const s = layoutSiding({ waste: 0, exposure: 10, stock: 240, height: 96 }, plan([{ id: "G", length: 100, gable: { pitch: 12, peak: 25 } }]));
@@ -80,16 +93,45 @@ test("opening trim: head, jambs and a window sill, packed by hand (2026-10-30)",
   assert.equal(layoutSiding({ trimWidth: 9 }, p).ok, false);
 });
 
+test("lap courses at a window's head and sill are notched and run on across it; the boards never fall below the net area (2026-11-28)", () => {
+  // 120 in wall, 96 in high, 8 in exposure: 12 courses. Window x 40..76, y 36..72 (36 x 36). It clears courses 5 to 8
+  // (y 40..72) edge to edge, so those split into 40 + 44 in; courses 4 (y 32..40) and 9 (y 72..80) only meet it and run on.
+  const p = plan([{ id: "A", length: 120, openings: [{ kind: "window", offset: 40, width: 36, height: 36, headerHeight: 72 }] }]);
+  const s = layoutSiding({ waste: 0, exposure: 8, stock: 144, height: 96 }, p);
+  assert.equal(s.courses, 12);
+  assert.ok(Math.abs(s.runFeet * 12 - (8 * 120 + 4 * (40 + 44))) < 1e-9);
+  // Before the fix every course the window touched split (6 x 84 + 6 x 120 = 1224 in), below the 1278 in the net area needs.
+  assert.ok(s.runFeet * 12 * 8 >= s.netSqFt * 144 - 1e-6);
+  // A random spread of walls and openings: the run times the exposure always covers the net area.
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 200; i++) {
+    const length = 96 + Math.floor(rnd() * 300), ops = [];
+    for (let x = 6; x < length - 30; x += 30 + Math.floor(rnd() * 60)) {
+      const width = 18 + Math.floor(rnd() * Math.min(48, length - x - 6)), height = 24 + Math.floor(rnd() * 56);
+      if (x + width > length) break;
+      ops.push({ kind: rnd() < 0.2 ? "door" : "window", offset: x, width, height: Math.min(height, 80), headerHeight: 80 });
+      x += width;
+    }
+    const exposure = 4 + Math.floor(rnd() * 5);
+    const r = layoutSiding({ waste: 0, exposure, stock: 144, height: 96 }, plan([{ id: "R", length, openings: ops }]));
+    assert.ok(r.ok);
+    assert.ok(r.runFeet * 12 * exposure >= r.netSqFt * 144 - 1e-6, `case ${i}`);
+  }
+});
+
 test("vertical siding: columns, pieces round an opening, gable and refusal, by hand (2026-10-30)", () => {
-  // 120 in wall, 8 ft high, 12 in boards: 10 columns; window x 40..76 (36 wide), y 36..72 touches columns 3,4,5,6 (x 36..84)
+  // 120 in wall, 8 ft high, 12 in boards: 10 columns; window x 40..76 (36 wide), y 36..72 touches columns 3,4,5,6 (x 36..84).
+  // Since 2026-11-28 only the columns it covers edge to edge (x 48..60, 60..72) are split; columns 3 and 6, which it
+  // clips by 8 and 4 in, are notched boards of full length.
   const p = plan([{ id: "A", length: 120, openings: [{ kind: "window", offset: 40, width: 36, height: 36, headerHeight: 72 }] }]);
   const s = layoutSiding({ waste: 0, style: "vertical", boardWidth: 12, stock: 96 }, p);
   assert.equal(s.style, "vertical");
   assert.equal(s.courses, 10);
-  // 6 full 96 in boards + 4 columns x (36 below + 24 above) = 576 + 240 = 816 in
-  assert.ok(Math.abs(s.runFeet * 12 - 816) < 1e-9);
-  // 6 boards of 96; the eight pieces of 36 and 24 pack into 96 in boards: 36+36+24 | 36+36+24 | 24+24 -> 3 boards
-  assert.equal(s.boards, 6 + 3);
+  // 8 full 96 in boards + 2 columns x (36 below + 24 above) = 768 + 120 = 888 in
+  assert.ok(Math.abs(s.runFeet * 12 - 888) < 1e-9);
+  // 8 boards of 96; the four pieces of 36 and 24 pack into 96 in boards: 36+36+24 | 24 -> 2 boards
+  assert.equal(s.boards, 8 + 2);
   assert.ok(sidingText(s)[0].includes("Siding (vertical)"));
   // gable: 120 wide, 6:12, 12 in columns; the column holding the peak (x 60) is 96 + 30 long; first column 96 + 0.5 * 12 = 102
   const g = layoutSiding({ waste: 0, style: "vertical", boardWidth: 12, stock: 144 }, plan([{ id: "G", length: 120, gable: { pitch: 6 } }]));
@@ -142,4 +184,114 @@ test("head flashing: one piece run per opening, packed by hand (2026-10-31)", ()
   assert.ok(sidingText(s).some((x) => x.includes("Head flashing: 2 opening(s), 9 ft")));
   assert.equal(layoutSiding({ headFlashing: "yes" }, p).ok, false);
   assert.equal(layoutSiding({ headFlashing: true, flashingExtend: 20 }, p).ok, false);
+});
+
+test("opening tape: sill and jamb runs summed by hand, whole rolls (2026-10-31)", () => {
+  // 36 x 48 window: 36+4 = 40 sill + 2 x (48+2) = 100 jamb = 140 in; 60 x 80 door: 64 + 2 x 82 = 228 in; total 368 in
+  const p = plan([{ id: "A", length: 240, openings: [{ kind: "window", offset: 20, width: 36, height: 48 }, { kind: "door", offset: 100, width: 60, height: 80 }] }]);
+  assert.equal(layoutSiding({ waste: 0 }, p).tape, null);
+  const s = layoutSiding({ waste: 0, openingTape: true, tapeRollFeet: 20, tapePrice: 12 }, p);
+  assert.equal(s.tape.openings, 2);
+  assert.ok(Math.abs(s.tape.feet - 368 / 12) < 1e-9); // 30.67 ft in 20 ft rolls
+  assert.equal(s.tape.rolls, 2);
+  assert.equal(s.cost, 24);
+  assert.ok(sidingText(s).some((x) => x.includes("Opening tape: 2 opening(s), 31 ft")));
+  assert.equal(layoutSiding({ openingTape: 1 }, p).ok, false);
+  assert.equal(layoutSiding({ openingTape: true, tapeRollFeet: 5 }, p).ok, false);
+});
+
+test("siding nails by hand: 12 courses of 144 in at 16 in, 1 row, waste 0", () => {
+  const p = plan([{ id: "A", length: 144 }]);
+  const off = layoutSiding({ waste: 0, exposure: 8, stock: 144 }, p);
+  assert.equal(off.nails, null);
+  const s = layoutSiding({ waste: 0, exposure: 8, stock: 144, nails: true, nailBoxPrice: 30 }, p);
+  assert.equal(s.nails.count, 12 * 144 / 16 + 12); // 108 along the runs, one per board end
+  assert.ok(Math.abs(s.nails.lb - 120 / 200) < 1e-9);
+  assert.equal(s.nails.boxes, 1);
+  assert.match(sidingText(s).join("\n"), /Siding nails: 120/);
+  const v = layoutSiding({ waste: 0, style: "vertical", stock: 96, nails: true, nailSpacing: 12, nailRows: 3, nailsPerLb: 100, nailBoxLb: 1 }, p);
+  assert.equal(v.nails.rows, 3);
+  assert.equal(v.nails.boxes, Math.ceil(v.nails.count / 100 / 1 - 1e-9));
+  assert.ok(validateSiding({ nails: "yes" }).length && validateSiding({ nailRows: 0 }).length);
+});
+
+test("caulk: opening perimeters and corner board edges by hand, whole tubes (2026-11-05)", () => {
+  // 36 x 48 window: 168 in; 60 x 80 door: 280 in; openings 448 in. Corners: 4 x 2 edges x wall height.
+  const p = plan([{ id: "A", length: 240, openings: [{ kind: "window", offset: 20, width: 36, height: 48 }, { kind: "door", offset: 100, width: 60, height: 80 }] }]);
+  assert.equal(layoutSiding({ waste: 0 }, p).caulk, null);
+  const s = layoutSiding({ waste: 0, caulk: true, corners: 0, caulkPrice: 5 }, p);
+  assert.ok(Math.abs(s.caulk.feet - 448 / 12) < 1e-9); // 37.33 ft
+  // 10.1 oz x 1.8047 = 18.23 cu in; 1/4 in fillet = 0.03125 sq in -> 583.3 in = 48.6 ft per tube -> 1 tube
+  assert.ok(Math.abs(s.caulk.feetPerTube - 48.61) < 0.01);
+  assert.equal(s.caulk.tubes, 1);
+  assert.equal(s.cost, 5);
+  const c = layoutSiding({ waste: 0, caulk: true, corners: 4 }, p);
+  assert.ok(Math.abs(c.caulk.feet - (448 + 8 * c.height) / 12) < 1e-9);
+  assert.equal(c.caulk.tubes, Math.ceil(c.caulk.feet / c.caulk.feetPerTube - 1e-9));
+  assert.ok(sidingText(s).some((x) => x.includes("Caulk: 37 ft")));
+  assert.equal(layoutSiding({ caulk: 1 }, p).ok, false);
+  assert.equal(layoutSiding({ caulk: true, caulkBead: 3 }, p).ok, false);
+});
+
+test("the not-counted line drops the flashing the takeoff did count", () => {
+  const p = { studLength: 92.625, defaultHeaderHeight: 82, walls: [{ id: "A", length: 240, openings: [{ kind: "window", offset: 60, width: 36, height: 48 }] }] };
+  const last = (d) => sidingText(layoutSiding(d, p)).at(-1);
+  assert.match(last({}), /trim, flashing, nails/);
+  assert.match(last({ headFlashing: true }), /trim, sill and jamb flashing, nails/);
+  assert.match(last({ openingTape: true }), /trim, head flashing, nails/);
+  assert.doesNotMatch(last({ headFlashing: true, openingTape: true }), /flashing/);
+});
+
+test("joints on studs: every joint on a stud, none over a joint in the course below, pieces fit the board", async () => {
+  const { studJointPieces } = await import("./siding.mjs");
+  // 36 ft run, 12 ft boards, 16 in studs: joints on studs 9 and 18 (144 and 288 in)
+  assert.deepEqual(studJointPieces(0, 432, 144, 16), { pieces: [144, 144, 144], joints: [9, 18] });
+  // the course below has a joint on stud 9: this one goes back to stud 8
+  assert.deepEqual(studJointPieces(0, 432, 144, 16, new Set([9])), { pieces: [128, 144, 144, 16], joints: [8, 17, 26] });
+  // a run that fits one board has no joint; a run starting off the layout ends its first piece on a stud
+  assert.deepEqual(studJointPieces(10, 150, 144, 16), { pieces: [140], joints: [] });
+  assert.deepEqual(studJointPieces(10, 300, 144, 16), { pieces: [134, 144, 12], joints: [9, 18] });
+  // a board shorter than two stud spaces cannot always reach a free stud
+  assert.equal(studJointPieces(0, 200, 30, 24, new Set([1])), null);
+  // random runs: pieces sum to the run, none over the board, joints on studs and off the course below
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+  for (let i = 0; i < 300; i++) {
+    const sp = [12, 16, 19.2, 24][i % 4], stock = 96 + Math.floor(rnd() * 145), a = rnd() * 100, b = a + 1 + rnd() * 900;
+    const below = new Set(Array.from({ length: 5 }, () => Math.floor(rnd() * 60)));
+    const r = studJointPieces(a, b, stock, sp, below);
+    assert.ok(r, `${a} ${b} ${stock} ${sp}`);
+    assert.ok(Math.abs(r.pieces.reduce((t, x) => t + x, 0) - (b - a)) < 1e-6);
+    assert.ok(r.pieces.every((x) => x > 0 && x <= stock + 1e-9));
+    assert.ok(r.joints.every((k) => !below.has(k) && k * sp > a && k * sp < b));
+  }
+});
+
+test("joints on studs in a layout: opt-in, lap only, never fewer boards, adjacent courses staggered", () => {
+  const plan = { studLength: 92.625, defaultHeaderHeight: 82.5, studSpacing: 16, walls: [{ id: "a", length: 480 }, { id: "b", length: 300, openings: [{ kind: "window", offset: 100, width: 36, height: 48 }] }] };
+  const any = /** @type {any} */ (layoutSiding({ waste: 0 }, plan)), on = /** @type {any} */ (layoutSiding({ waste: 0, joints: "studs" }, plan));
+  assert.ok(any.ok && on.ok);
+  assert.equal(any.joints, null);
+  assert.equal(on.joints.spacing, 16);
+  assert.ok(on.joints.count > 0);
+  assert.ok(on.boards >= any.boards);
+  assert.ok(Math.abs(on.runFeet - any.runFeet) < 1e-6);
+  assert.ok(sidingText(on).some((l) => l.includes("Butt joints:")));
+  assert.deepEqual(validateSiding({ joints: "studs", style: "vertical" }), ["Joints on studs belong to lap siding; vertical boards here do not splice."]);
+  assert.equal(validateSiding({ joints: "sometimes" }).length, 1);
+  assert.equal(validateSiding({ studSpacing: 4 }).length, 1);
+  assert.equal(/** @type {any} */ (layoutSiding({ joints: "studs", stock: 48, studSpacing: 40 }, { ...plan, walls: [{ id: "a", length: 600 }] })).ok, false);
+});
+
+test("red team 2026-12-01: nail boxes are priced in the total and their price is checked", () => {
+  const p = plan([{ id: "A", length: 144 }]);
+  // nailBoxPrice alone gave cost null, and with boardPrice the nails were left out of the total
+  const n = layoutSiding({ waste: 0, exposure: 8, stock: 144, nails: true, nailBoxPrice: 30 }, p);
+  assert.equal(n.nails.boxes, 1);
+  assert.equal(n.cost, 30);
+  const nb = layoutSiding({ waste: 0, exposure: 8, stock: 144, nails: true, nailBoxPrice: 30, boardPrice: 10 }, p);
+  assert.equal(nb.cost, nb.boards * 10 + 30);
+  assert.equal(layoutSiding({ waste: 0, exposure: 8, stock: 144, nailBoxPrice: 30, boardPrice: 10 }, p).cost, nb.boards * 10);
+  for (const bad of [-1, "abc", NaN, Infinity]) assert.equal(validateSiding({ nails: true, nailBoxPrice: /** @type {any} */ (bad) }).length, 1, String(bad));
+  assert.deepEqual(validateSiding({ openingTape: true, tapeRollFeet: 10 }), []);
 });

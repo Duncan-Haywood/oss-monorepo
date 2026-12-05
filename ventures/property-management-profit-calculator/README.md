@@ -8,7 +8,7 @@ profit at other portfolio sizes, the management fee that earns the most on an ow
 sensitivity you set, and whether winning another owner pays back. Entirely
 client-side.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/property-management-profit-calculator/
+**Live tool:** https://marisstella.app/property-management-profit-calculator/
 
 After using this, you can **see how many doors you need and what the next hire
 costs** before you take on the portfolio or the person.
@@ -36,7 +36,7 @@ arithmetic, not advice.
 
 ## License and privacy
 
-MIT. No warranty; not legal, tax, accounting or financial advice. Nothing leaves
+FSL-1.1-MIT. No warranty; not legal, tax, accounting or financial advice. Nothing leaves
 your browser; usage counts are local, opt-out-able and honour Do Not Track.
 
 ## Run the tests

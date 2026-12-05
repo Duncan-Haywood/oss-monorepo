@@ -27,6 +27,8 @@ test("dates must be real, and year-less birthdays are accepted", () => {
 test("FN is built from N in display order", () => {
   assert.equal(fnFromN("Rivera;Sam;J;Dr.;Jr."), "Dr. Sam J Rivera Jr.");
   assert.equal(fnFromN(";;;;"), "");
+  // A ";" inside a name part stays escaped in the built FN (a one-backslash JS string never escaped it).
+  assert.equal(fnFromN("Smith\\;Jones;Ann;;;"), "Ann Smith\\;Jones");
 });
 
 test("a clean card has no findings", () => {
@@ -83,4 +85,11 @@ test("a UTF-16 file decodes", () => {
 test("findings export as CSV with quoting", () => {
   const csv = findingsCsv(validate(sampleBrokenFile()));
   assert.match(csv, /^severity,line,title,detail,auto_fixed\r\n/);
+});
+
+test("cards that only match once FN and N are fixed are deduplicated in one pass (fuzz find, 2026-11-18)", () => {
+  const x = "BEGIN:VCARD\nVERSION:3.0\nFN:Lee Chen\nN:Chen;Lee;;;\nEND:VCARD\nBEGIN:VCARD\nVERSION:3.0\nN:Chen;Lee\nEND:VCARD";
+  const a = repair(x);
+  assert.equal((a.text.match(/BEGIN:VCARD/g) || []).length, 1);
+  assert.equal(repair(a.text).text, a.text, "a second repair changes nothing");
 });

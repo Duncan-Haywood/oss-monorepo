@@ -3,7 +3,7 @@
 A free tool that checks a URL's real HTTP redirect chain for the
 misconfigurations that quietly cost ranking signal and page-load latency:
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/redirect-chain-check/
+**Live tool:** https://marisstella.app/redirect-chain-check/
 
 - **Redirect loop** — an earlier URL in the chain reappears later in it, so
   the chain never terminates.
@@ -105,7 +105,7 @@ notice. The CLI has no such dependency — it's a script you run yourself.
 
 ## License
 
-[MIT](LICENSE). Free and open source —
+[FSL-1.1-MIT](LICENSE). Free to use and source available —
 [support](https://github.com/sponsors/Duncan-Haywood) is entirely optional
 and never changes what the tool does.
 

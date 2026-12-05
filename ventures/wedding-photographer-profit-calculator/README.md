@@ -8,7 +8,7 @@ your hourly target, how your own clients, a lead marketplace and shooting for a
 studio compare, and how many clients you can lose before a price raise costs
 money. No client or event details are needed; nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/wedding-photographer-profit-calculator/
+**Live tool:** https://marisstella.app/wedding-photographer-profit-calculator/
 
 Open `index.html`. No build step, no dependencies. `node --test` runs the suite.
 
@@ -22,4 +22,4 @@ seasonality, the extra bookings a marketplace or studio may send, or local marke
 prices. Unverified against a real photographer's books: tested on hand-calculated
 examples.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

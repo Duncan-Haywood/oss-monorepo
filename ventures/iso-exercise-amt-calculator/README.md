@@ -4,7 +4,7 @@ A free browser tool for employees with incentive stock options: **enter your inc
 how many you can exercise this year before the alternative minimum tax starts, and the AMT and cash
 needed if you exercise more.** Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/iso-exercise-amt-calculator/
+**Live tool:** https://marisstella.app/iso-exercise-amt-calculator/
 
 After using this, you can now **pick an exercise size that uses your AMT headroom instead of guessing**,
 which used to take a tax preparer running Form 6251 by hand at several sizes.
@@ -45,5 +45,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

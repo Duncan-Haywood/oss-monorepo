@@ -99,7 +99,7 @@
     <pre class="cmd" tabindex="0">node check.mjs https://example.com/sitemap.xml --json
 node check.mjs https://example.com/sitemap.xml --max-urls 200
 node check.mjs https://example.com/sitemap.xml --uniform-threshold 0.8 --uniform-min-count 10</pre>
-    <p class="note">Get <a href="https://github.com/Duncan-Haywood/monorepo-projects/tree/main/ventures/sitemap-lastmod-freshness-check" rel="noopener">check.mjs, fetch-url.mjs, and engine.mjs from the repo</a> — plain Node 18+, nothing to install. It only ever talks to the sitemap URL and the &lt;loc&gt; URLs that sitemap names — nothing goes through this site. Exit code 1 when a danger-severity finding is produced, the sitemap can't be fetched, or a URL's live headers can't be fetched (unverified is not the same as confirmed-clean).</p>
+    <p class="note">Get <a href="https://github.com/Duncan-Haywood/oss-monorepo/tree/main/ventures/sitemap-lastmod-freshness-check" rel="noopener">check.mjs, fetch-url.mjs, and engine.mjs from the repo</a> — plain Node 18+, nothing to install. It only ever talks to the sitemap URL and the &lt;loc&gt; URLs that sitemap names — nothing goes through this site. Exit code 1 when a danger-severity finding is produced, the sitemap can't be fetched, or a URL's live headers can't be fetched (unverified is not the same as confirmed-clean).</p>
   </section>
 
   <section class="card">
@@ -138,12 +138,12 @@ node check.mjs https://example.com/sitemap.xml --uniform-threshold 0.8 --uniform
     <p>Everything you paste runs in your browser and is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>check_run</code>, <code>example_loaded</code>) are counted only in local storage. Do Not Track and Global Privacy Control are honoured.</p>
     <p><label><input id="usageOptOut" type="checkbox"> Do not keep anonymous local usage counts</label></p>
     <p>Also worth a pass over the same sitemap: <a href="../canonical-tag-check/">Canonical Tag Checker</a> checks which URL a page's own <code>rel=canonical</code> link names as authoritative. <a href="../ai-crawler-access-check/">AI Crawler Access Check</a> checks whether your <code>robots.txt</code> actually allows the crawlers you think it does. <a href="../structured-data-drift-check/">Structured Data Drift Check</a> checks whether a page's JSON-LD still says what its visible text says. And before any of those matter, <a href="../subpath-robots-check/">Subpath Robots Check</a> answers whether your sitemap is ever read at all — a site published under a URL subpath cannot govern its own <code>robots.txt</code>, so the <code>Sitemap:</code> line in it is never seen.</p>
-    <p class="support">Free and open source. If this caught a faked freshness signal before Google did, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this caught a faked freshness signal before Google did, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
     import { buildReport } from './engine.mjs';
-    import { recordUsage, readOptOut, writeOptOut } from './usage.mjs';
+    import { recordUsage, readOptOut, writeOptOut, usageStorage } from './usage.mjs';
 
     const $ = (sel) => document.querySelector(sel);
     const els = {
@@ -203,7 +203,7 @@ node check.mjs https://example.com/sitemap.xml --uniform-threshold 0.8 --uniform
       }
       els.status.textContent = '';
       render();
-      recordUsage(localStorage, document.getElementById('usageOptOut')?.checked ?? false, 'check_run');
+      recordUsage(usageStorage(), document.getElementById('usageOptOut')?.checked ?? false, 'check_run');
     });
 
     // Built from string pieces so no closing/opening tag text appears
@@ -235,7 +235,7 @@ ${URLSET_CLOSE}`;
       els.xml.value = EXAMPLE;
       render();
       els.status.textContent = 'Worked example: six URLs all claiming the exact same date (uniform pattern), a future-dated lastmod (2099), an invalid calendar date (month 13, day 40), and a duplicate loc with conflicting dates.';
-      recordUsage(localStorage, document.getElementById('usageOptOut')?.checked ?? false, 'example_loaded');
+      recordUsage(usageStorage(), document.getElementById('usageOptOut')?.checked ?? false, 'example_loaded');
     });
 
     $('#clear').addEventListener('click', () => {
@@ -254,8 +254,8 @@ ${URLSET_CLOSE}`;
     {
       const usageControl = document.getElementById('usageOptOut');
       if (usageControl) {
-        usageControl.checked = readOptOut(localStorage);
-        usageControl.addEventListener('change', () => writeOptOut(localStorage, usageControl.checked));
+        usageControl.checked = readOptOut(usageStorage());
+        usageControl.addEventListener('change', () => writeOptOut(usageStorage(), usageControl.checked));
       }
     }
   </script>

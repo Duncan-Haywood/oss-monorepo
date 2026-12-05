@@ -1,0 +1,13 @@
+Wigley 4 x 0.4 x 0.25 m, 15 C fresh water; CW and CT on Ju's area 2.380 m2; tank CT 4.16e-3 at Fn 0.267
+-- tank point, HM-regression area (like-for-like HM) --
+m2: CW 1.103e-3, CT 5.076e-3 (+22.0% on tank)
+m4: CW 0.964e-3, CT 4.937e-3 (+18.7% on tank)
+-- ratio RW(m4 form)/RW(m2 form) and RT ratio over Fn, exact area --
+Fn    RW_m2[N]  RW_m4[N]  RW ratio  RT ratio
+0.10     0.001     0.001  1.00      1.000
+0.15     0.056     0.056  1.00      1.000
+0.20     0.552     0.531  0.96      0.998
+0.25     2.251     2.151  0.96      0.994
+0.30     4.894     5.204  1.06      1.013
+0.35     8.775     9.374  1.07      1.018
+0.40    22.775    22.009  0.97      0.986

@@ -10,7 +10,7 @@ on the other. It reports the ongoing annual cost, the year-one cost
 contractor hourly rate at which the two arrangements cost exactly the same.
 Nothing is uploaded; the arithmetic runs on the visitor's own device.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/employee-cost-calculator/
+**Live tool:** https://marisstella.app/employee-cost-calculator/
 
 ```
 cd ventures/employee-cost-calculator && node --test "*.test.mjs"
@@ -71,7 +71,7 @@ accept no liability for any loss or damage arising from its use.
 slow, broken, moved, or taken offline without notice. Do not use it as a
 system of record.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).
 
 ## Distribution
 

@@ -6,7 +6,7 @@ confidence interval, a sample ratio mismatch check, the Bayesian probability tha
 always-valid result that stays honest when you peeked at the test while it ran. A second panel plans sample size
 and duration before you start. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/ab-test-significance-calculator/
+**Live tool:** https://marisstella.app/ab-test-significance-calculator/
 
 After using this, you can now **tell a real lift from noise, catch a broken traffic split, and know how many
 visitors you need before launching a test**.
@@ -50,7 +50,7 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).
 
 ## What you use today, and what this does differently

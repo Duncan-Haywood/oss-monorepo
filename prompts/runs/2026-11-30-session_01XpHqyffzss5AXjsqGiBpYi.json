@@ -1,0 +1,127 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01XpHqyffzss5AXjsqGiBpYi",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow the instructions in ./prompt.md",
+  "input_sha256": "a95acf6830a32a2c29069de8f58ac9e91b9d15222370af23d20d85212df760f1",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T13:38:31Z",
+  "ended": "2026-11-30T13:46:45Z",
+  "wall_minutes": 8.42,
+  "tokens_in": 6967895,
+  "tokens_out": 33762,
+  "cost_usd": 3.2033,
+  "tool_calls": 57,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20690",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets pointed at bet #4 front-door pages first, but the CMMC site already covers the obvious searches (flow-down, policy templates, SSP, POA&M, SPRS); about 6 tool calls went on ruling out duplicates before switching to bet #6's 'waste factors' growth topic. A list of the searches already covered for each bet would save that time."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Wrote no new standalone post. I extended the existing front-door guide (how-much-siding.html) with a measured section instead, following the guidance to consolidate posts.",
+      "did": "extended how-much-siding.html",
+      "result": "a new section, table and FAQ, pinned to the bench by tests"
+    }
+  ],
+  "writeups": [
+    "ventures/wall-framing-takeoff/how-much-siding.html (extended: 'With every butt joint on a stud')"
+  ],
+  "goal": null,
+  "notes": "Security queue had nothing to take (245 alerts, all claimed). Ideas inbox empty. Routed to ventures; bet #1 has no free items; bet #4 front-door topics were already taken; took bet #6 growth topic waste factors (claim waste-factors-siding-butt-joints). Tests: free edition 1445 pass and paid edition 1582 pass, plus the paid edition's siding tests (28) re-run after the new ones were added. Chromium check of the siding calculator and the page at 390 px: no errors, no horizontal scroll.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "4ea37858-e8c0-5201-987e-90612b6c3ef4",
+    "transcripts": 1,
+    "first": "2026-11-30T13:38:31Z",
+    "last": "2026-11-30T13:46:57Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 56,
+        "input": 109,
+        "output": 33762,
+        "thinking": 8137,
+        "cache_read": 6822392,
+        "cache_write_5m": 0,
+        "cache_write_1h": 145394,
+        "api_equivalent_usd": 3.2033,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 56,
+      "input": 109,
+      "output": 33762,
+      "thinking": 8137,
+      "cache_read": 6822392,
+      "cache_write_5m": 0,
+      "cache_write_1h": 145394,
+      "api_equivalent_usd": 3.2033,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.979,
+    "tool_calls": 57,
+    "tools": {
+      "Bash": 57
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.42,
+      "active_minutes": 8.42,
+      "model_minutes": 5.15,
+      "tool_minutes": 3.27,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "engine change plus bench, page section and tests in two editions",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 187.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

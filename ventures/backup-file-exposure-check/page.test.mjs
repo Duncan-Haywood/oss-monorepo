@@ -70,10 +70,10 @@ test('the sponsor link points at the correct GitHub Sponsors profile', () => {
   assert.match(html, /https:\/\/github\.com\/sponsors\/Duncan-Haywood/);
 });
 
-test('the MIT license is linked on the index and vs pages', () => {
+test('the FSL-1.1-MIT license is linked on the index and vs pages', () => {
   for (const source of [html, vsHtml]) {
     assert.match(source, /href="LICENSE"/);
-    assert.match(source, /MIT licen[cs]e/);
+    assert.match(source, /FSL-1.1-MIT licen[cs]e/);
   }
 });
 
@@ -147,4 +147,9 @@ test('no page ever prints literal row-data / example customer content into the D
   // were something the tool "found" and is displaying; the page must state
   // plainly that row-data content is never shown.
   assert.match(html, /row-data statements? .*never (?:be )?(?:quoted|shown)/i);
+});
+
+test('the page verdict is not green, and says so, when some paths could not be checked', () => {
+  assert.match(html, /verdict \$\{report\.ok && !report\.incomplete \? 'ok' : 'bad'\}/);
+  assert.match(html, /could not be checked/);
 });

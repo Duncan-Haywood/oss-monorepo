@@ -6,7 +6,7 @@ sun tunnel in an existing chase versus a solar-venting glass unit with
 a new cut-in, tile flashing, and a drywall light shaft — and shows the
 margin before the price goes out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/skylight-install-bid-calculator/
+**Live tool:** https://marisstella.app/skylight-install-bid-calculator/
 
 **After using this, you can now** send a walk-away skylight price that
 sees the unit and the opening, **which used to take** matching a
@@ -126,7 +126,7 @@ promise uptime, backups of anything you type, or that a URL will keep
 working. Do not use this as a system of record. If a tool needs to survive,
 export your inputs and run it yourself.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).
 
 ## Saving and sharing a bid
 
@@ -153,3 +153,10 @@ to. The link is built in the browser and copied by you; the save is
 bid calculator here. Its field list is passed in from the page rather than kept
 in the module, so a field added to the form is saved and shareable without
 touching it; `page.test.mjs` fails if the two ever drift apart.
+
+## Known gaps (round 105 quality audit)
+
+From [`portfolio/quality/audits/2026-11-23-skylight-install-bid-calculator.json`](../../portfolio/quality/audits/2026-11-23-skylight-install-bid-calculator.json):
+
+- Fixed after the audit (2026-11-25, re-audit pending): a blank field is now an error naming it, and units, shafts and stories must be whole numbers; a tubular cut-in takes its own scope kit (1.2 h cut, no framing) and the type comparison prices the tube with no drywall shafts or shaft paint, with a warning when a tube is given shafts; the four surviving mutants each fail a hand-worked test now; the FAQ figures are pinned to the engine; the comparison table shows the extras share the comparison page promised.
+- No pitch input or steep-slope labour factor (the preset that said "steep asphalt" now says "asphalt"); no crew-size, permit or disposal line.

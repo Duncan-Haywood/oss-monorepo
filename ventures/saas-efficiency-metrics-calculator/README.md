@@ -4,7 +4,7 @@ A free browser calculator for SaaS founders and finance leads: **burn multiple, 
 number, Rule of 40 and runway from one quarter of numbers.** Entirely client-side;
 nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/saas-efficiency-metrics-calculator/
+**Live tool:** https://marisstella.app/saas-efficiency-metrics-calculator/
 
 After using this, you can now **see the three efficiency numbers investors ask about
 side by side, with benchmark bands and the burn cut or ARR growth needed to reach a 1.5
@@ -44,4 +44,4 @@ live only in local storage and can be turned off on the page.
 ## Run
 
 Static ES modules, no build step: open `index.html`, or `node --test`.
-MIT licensed; support is optional via GitHub Sponsors.
+FSL-1.1-MIT licensed; support is optional via GitHub Sponsors.

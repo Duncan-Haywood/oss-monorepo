@@ -6,7 +6,7 @@ every structural fault with its segment number, plus the documents as tables and
 After using this, you can know in seconds why a retailer rejected an EDI file or what a 997 is
 complaining about, which used to mean a ticket to an EDI provider or reading `*` and `~` by eye.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/edi-x12-order-checker/
+**Live tool:** https://marisstella.app/edi-x12-order-checker/
 
 **No data leaves the browser.** The file is read locally; a test asserts no network calls.
 
@@ -46,4 +46,4 @@ retailer, EDI network and standards body.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken,
 moved, or taken offline without notice. Do not use this as a system of record.
 
-MIT licensed. Support is optional: https://github.com/sponsors/Duncan-Haywood
+FSL-1.1-MIT licensed. Support is optional: https://github.com/sponsors/Duncan-Haywood

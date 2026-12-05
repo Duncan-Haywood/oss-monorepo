@@ -6,7 +6,7 @@ break-even drinks for a booking fee, a share of sales and a prepaid drink guaran
 setup and drive time. A table shows how each deal does if the crowd is half or 1.5 times what you expected.
 Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/coffee-cart-event-quote-calculator/
+**Live tool:** https://marisstella.app/coffee-cart-event-quote-calculator/
 
 After using this, you can now **quote an event with a number instead of a guess, and pick the deal that pays**,
 which used to be a gut call on the phone with the host.
@@ -21,4 +21,4 @@ Not modelled: tips, equipment depreciation, sales tax, multi-day events, weather
 holds no price data; the example numbers are made up. Not legal, tax or financial advice. No warranty; see
 the page footer.
 
-Tests: `node --test`. MIT licensed (`LICENSE`); no secrets, no private dependencies.
+Tests: `node --test`. FSL-1.1-MIT licensed (`LICENSE`); no secrets, no private dependencies.

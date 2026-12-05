@@ -5,7 +5,7 @@ drop the pain.001 XML file and see every error with its line number before the b
 rejects it, then rebuild the counts and control sums after a hand edit.** The file is read
 in the browser; nothing is uploaded and no login, bank account or API key is needed.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/sepa-payment-file-validator/
+**Live tool:** https://marisstella.app/sepa-payment-file-validator/
 
 After using this, you can now **find the IBAN that fails its check, the control sum that no
 longer matches the payments, the execution date that lands on a TARGET2 holiday and the
@@ -32,6 +32,10 @@ block and group transaction counts and control sums.
 
 `repair()` rewrites `NbOfTxs` and `CtrlSum` only. It never edits a payment: a wrong IBAN or
 amount is a payment decision, not a typo.
+
+## Checked against python-stdnum (2026-11-19)
+
+Gibraltar (GI) IBANs are accepted; before they were rejected as an unknown country. Found by the cross-venture identifier oracle, [`platform/ci/id_oracle/`](../../platform/ci/id_oracle/README.md); stdnum is a test-time oracle only, no bank or registry text was read beyond the registry data it carries.
 
 ## Run
 

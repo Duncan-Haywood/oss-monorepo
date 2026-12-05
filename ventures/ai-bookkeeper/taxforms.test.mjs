@@ -182,7 +182,8 @@ test("Schedule SE: 92.35% of profit, 15.3% under the wage base, half deductible"
   assert.equal(se.tax, 1412955);
   assert.equal(se.deduction, 706478);
   assert.equal(se.warnings.length, 0); // 2025 base matches the IRS Schedule SE instructions
-  assert.ok(selfEmployment(10000000, { year: 2026 }).warnings.some((w) => /unchecked/.test(w)));
+  assert.deepEqual(selfEmployment(10000000, { year: 2026 }).warnings, []);
+  assert.ok(selfEmployment(10000000, { year: 2028 }).warnings.some((w) => /No wage base/.test(w)));
 });
 
 test("Schedule SE: social security stops at the wage base, wages use it up, tiny and negative profits owe nothing", () => {
@@ -195,7 +196,7 @@ test("Schedule SE: social security stops at the wage base, wages use it up, tiny
   assert.ok(selfEmployment(1000000, { year: 2031 }).warnings.some((w) => /No wage base/.test(w)));
   const y27 = selfEmployment(30000000, { year: 2027 });
   assert.equal(y27.socialSecurity, Math.round(19230000 * 0.124)); // $192,300, SSA Oct 2026
-  assert.ok(y27.warnings.some((w) => /192,300/.test(w)));
+  assert.deepEqual(y27.warnings, []);
 });
 
 test("estimated payment dates roll off weekends", () => {
@@ -228,4 +229,14 @@ test("Second B Notice runs 30 business days from the B notice date; same-year se
   assert.equal(r.disregard, true);
   assert.equal(bNoticeDates("2026-10-05", { second: true, firstNotice: "2025-03-02" }).disregard, false);
   assert.equal(r.stopWithholdingWithinDays, 30);
+});
+
+test("the $400 Schedule SE threshold is inclusive: net earnings of exactly $400 are taxed (quality audit 2026-11-19)", () => {
+  // 433.13 x 0.9235 = 399.9956, which rounds to 400.00: SE line 4c is $400 or more, so it is taxed.
+  const at = selfEmployment(43313, { year: 2026 });
+  assert.equal(at.netEarnings, 40000);
+  assert.equal(at.tax, 4960 + 1160);
+  const under = selfEmployment(43312, { year: 2026 });
+  assert.equal(under.netEarnings, 39999);
+  assert.equal(under.tax, 0);
 });

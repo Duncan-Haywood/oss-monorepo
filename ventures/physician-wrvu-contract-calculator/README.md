@@ -5,7 +5,7 @@ threshold, dollars per wRVU, sign-on, other pay) and the wRVUs you expect to pro
 yearly value, your effective cash pay per wRVU, the volume where the offers pay the same, and how each moves
 if volume runs 30% low or high.** Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/physician-wrvu-contract-calculator/
+**Live tool:** https://marisstella.app/physician-wrvu-contract-calculator/
 
 After using this, you can now **see that a contract paying "$52 per wRVU" pays far less than $52 on the work
 you actually do**, because the incentive starts above a threshold; the tool shows the effective rate.
@@ -40,5 +40,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

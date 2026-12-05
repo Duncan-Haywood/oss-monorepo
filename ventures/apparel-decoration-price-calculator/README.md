@@ -7,7 +7,7 @@ costs them, and what the same job costs at every standard quantity tier.
 same cost model and know why the numbers differ, which used to mean applying
 one price list to both and finding out later.**
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/apparel-decoration-price-calculator/
+**Live tool:** https://marisstella.app/apparel-decoration-price-calculator/
 
 Open `index.html` directly, or serve this directory with
 `python3 -m http.server`. The calculation is deterministic and works with no
@@ -98,7 +98,7 @@ does not determine what your work is worth in your market, does not read your
 supplier invoices, and does not assess whether any wage, employment, or
 licensing rule applies to your shop.
 
-MIT licensed. See `LICENSE`. If it helped, [GitHub
+FSL-1.1-MIT licensed. See `LICENSE`. If it helped, [GitHub
 Sponsors](https://github.com/sponsors/Duncan-Haywood) is optional and never
 changes what the tool does.
 

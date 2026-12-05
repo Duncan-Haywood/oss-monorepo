@@ -10,7 +10,7 @@ retainer that would have hit a target rate in a chosen share of months. A hold-o
 check says when the hours have shifted enough that the history is not a forecast.
 Clients with fewer than 6 months are refused. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/freelance-retainer-vs-hourly-calculator/
+**Live tool:** https://marisstella.app/freelance-retainer-vs-hourly-calculator/
 
 Open `index.html`. No build step, no dependencies. `node --test` runs the suite.
 
@@ -22,4 +22,4 @@ legal, tax or financial advice. It does not model scope creep, rollover, late pa
 taxes or unlogged work. Unverified against a published dataset: tested on hand-counted
 logs and simulated hours with a known distribution.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

@@ -5,7 +5,7 @@ tutors, mobile detailers): **drop in your booking or sales export and see which 
 most and the least per booked hour.** The file is read in the browser. Nothing is uploaded and no
 scheduling-app login is needed.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/service-hourly-yield-analyzer/
+**Live tool:** https://marisstella.app/service-hourly-yield-analyzer/
 
 After using this, you can now **see revenue per booked hour by service, staff member, weekday and
 hour of day, which services earn under your average for the chair time they take, what a price
@@ -45,4 +45,4 @@ No warranty. Not legal, tax or financial advice. Estimates depend on the file an
 typed; verify before relying on them. Independent of every scheduling vendor named. Nothing is
 uploaded; usage events are counted only in local storage and can be switched off.
 
-MIT licence.
+FSL-1.1-MIT licence.

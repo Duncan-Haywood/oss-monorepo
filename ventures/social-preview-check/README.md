@@ -6,7 +6,7 @@ Open Graph and Twitter Card meta tags, fetches enough of its `og:image` /
 file's own header**, and classifies the result into the problems that
 actually break a shared link's preview:
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/social-preview-check/
+**Live tool:** https://marisstella.app/social-preview-check/
 
 - **Missing `og:title` / `og:description` / preview image** — nothing for a
   platform to render.
@@ -103,7 +103,7 @@ notice. The CLI has no such dependency — it's a script you run yourself.
 
 ## License
 
-[MIT](LICENSE). Free and open source —
+[FSL-1.1-MIT](LICENSE). Free to use and source available —
 [support](https://github.com/sponsors/Duncan-Haywood) is entirely optional
 and never changes what the tool does.
 

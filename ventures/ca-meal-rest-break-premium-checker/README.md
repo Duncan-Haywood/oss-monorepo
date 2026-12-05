@@ -4,7 +4,7 @@ Free, browser-only audit for California meal and rest break premium pay (Labor
 Code section 226.7). Paste timecards with the meal period and rest breaks taken.
 It reports:
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/ca-meal-rest-break-premium-checker/
+**Live tool:** https://marisstella.app/ca-meal-rest-break-premium-checker/
 
 - **Meal periods**: first meal not started by the end of hour five, shorter than
   30 minutes, or missing on a shift over five hours; the same for the second meal
@@ -33,4 +33,4 @@ with your wage order and an employment attorney.
 **Privacy.** Everything runs in your browser; names and timecards are never
 uploaded. Anonymous feature counts stay in local storage and can be switched off.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

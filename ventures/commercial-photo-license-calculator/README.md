@@ -2,7 +2,7 @@
 
 When a commercial client asks where, how long, and how widely they can use your images, this free browser-local worksheet turns that scope into a transparent starting quote. It separates the creative fee from usage rights, shows the assumptions, and creates a client-ready draft.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/commercial-photo-license-calculator/
+**Live tool:** https://marisstella.app/commercial-photo-license-calculator/
 
 After using this, you can explain a commercial image license line by line, which used to take rebuilding a spreadsheet for every client request.
 
@@ -24,4 +24,4 @@ The free product can later support paid hosted quote history, custom rate preset
 
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood) is optional and never changes what the tool does.
 
-MIT licensed.
+FSL-1.1-MIT licensed.

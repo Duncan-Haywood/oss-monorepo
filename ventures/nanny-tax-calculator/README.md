@@ -3,7 +3,7 @@
 A free browser tool: **type a nanny's rate and hours and see what employing them really costs, what they
 take home, and the gross rate behind a take-home number.** Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/nanny-tax-calculator/
+**Live tool:** https://marisstella.app/nanny-tax-calculator/
 
 After using this, you can **budget the true hourly cost of a household employee and agree a pay rate**
 instead of discovering the payroll taxes at filing time.
@@ -38,5 +38,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

@@ -1,0 +1,375 @@
+{
+  "generated_by": "portfolio/monetization/transition.py",
+  "depth_product_lines": 5000,
+  "counts": {
+    "mit-commons": 5,
+    "mit-deployer-run": 1,
+    "mit-lead-magnet": 1417,
+    "proprietary": 29
+  },
+  "models": {
+    "subscription": 17,
+    "one-off": 12
+  },
+  "proprietary": [
+    {
+      "venture": "payapps",
+      "source_lines": 185204,
+      "track": "proprietary",
+      "why": "flagship #1: the depth people pay for",
+      "model": "subscription",
+      "model_why": "description names an ongoing per-user cost ('Hosted')",
+      "third_party_licences": [],
+      "moved": null,
+      "move_order": 1
+    },
+    {
+      "venture": "jobshop-quote",
+      "source_lines": 134863,
+      "track": "proprietary",
+      "why": "flagship #2: the depth people pay for",
+      "model": "subscription",
+      "model_why": "description names an ongoing per-user cost ('Hosted')",
+      "third_party_licences": [
+        "ventures/jobshop-quote/packages/cad-features/test/fixtures/public/LICENSE-Apache-2.0.txt"
+      ],
+      "moved": null,
+      "move_order": 2
+    },
+    {
+      "venture": "einvoice-preflight",
+      "source_lines": 40924,
+      "track": "proprietary",
+      "why": "flagship #3: the depth people pay for",
+      "model": "subscription",
+      "model_why": "60+ countries of e-invoice rules that change every quarter; the cost is keeping them current",
+      "third_party_licences": [
+        "ventures/einvoice-preflight/eval/nfe-corpus/nfelib/LICENSE-nfelib",
+        "ventures/einvoice-preflight/fixtures/hungary-nav/LICENCE-NAV.md"
+      ],
+      "moved": {
+        "status": "moving",
+        "where": "free edition frozen 2026-11-24; import to private-monorepo apps/einvoice-preflight is next",
+        "free_tag": "einvoice-preflight-free-v1",
+        "paid_page": "https://marisstella.app/industries/eu-e-invoicing/"
+      },
+      "move_order": 3
+    },
+    {
+      "venture": "cmmc",
+      "source_lines": 113258,
+      "track": "proprietary",
+      "why": "flagship #4: the depth people pay for",
+      "model": "subscription",
+      "model_why": "description names an ongoing per-user cost ('Hosted')",
+      "third_party_licences": [],
+      "moved": null,
+      "move_order": 4
+    },
+    {
+      "venture": "seller-books",
+      "source_lines": 77740,
+      "track": "proprietary",
+      "why": "flagship #5: the depth people pay for",
+      "model": "subscription",
+      "model_why": "description names an ongoing per-user cost ('Hosted')",
+      "third_party_licences": [],
+      "moved": null,
+      "move_order": 5
+    },
+    {
+      "venture": "wall-framing-takeoff",
+      "source_lines": 19361,
+      "track": "proprietary",
+      "why": "flagship #6: the depth people pay for",
+      "model": "one-off",
+      "model_why": "runs in the user's browser or machine; no per-user cost to serve",
+      "third_party_licences": [],
+      "moved": {
+        "status": "moved",
+        "where": "private-monorepo apps/wall-framing-takeoff (PR #8, 2026-11-24)",
+        "free_tag": "wall-framing-takeoff-free-v1",
+        "paid_page": "https://marisstella.app/industries/construction/"
+      },
+      "move_order": 6
+    },
+    {
+      "venture": "ai-bookkeeper",
+      "source_lines": 18456,
+      "track": "proprietary",
+      "why": "flagship #8: the depth people pay for",
+      "model": "subscription",
+      "model_why": "holds a business's books, imports bank feeds and calls a model every month",
+      "third_party_licences": [],
+      "moved": null,
+      "move_order": 7
+    },
+    {
+      "venture": "changepoint-detector",
+      "source_lines": 16503,
+      "track": "proprietary",
+      "why": "flagship #10: the depth people pay for",
+      "model": "one-off",
+      "model_why": "statistics run on the user's own data in the browser or CLI; nothing to serve per user",
+      "third_party_licences": [],
+      "moved": null,
+      "move_order": 8
+    },
+    {
+      "venture": "shift-roster-builder",
+      "source_lines": 14124,
+      "track": "proprietary",
+      "why": "flagship #11: the depth people pay for",
+      "model": "subscription",
+      "model_why": "runs a server-side part (server.mjs): a monthly cost per user",
+      "third_party_licences": [],
+      "moved": null,
+      "move_order": 9
+    },
+    {
+      "venture": "photo-editing",
+      "source_lines": 78221,
+      "track": "proprietary",
+      "why": "flagship #12: the depth people pay for",
+      "model": "subscription",
+      "model_why": "the cull and pipeline run on the user's machine and stay free; the paid part is hosted proofing galleries, which have a per-user storage cost (models.yaml, 2026-11-25)",
+      "third_party_licences": [],
+      "moved": null,
+      "move_order": 10
+    },
+    {
+      "venture": "quick-pick-survey",
+      "source_lines": 24955,
+      "track": "proprietary",
+      "why": "flagship #13: the depth people pay for",
+      "model": "one-off",
+      "model_why": "runs in the user's browser or machine; no per-user cost to serve",
+      "third_party_licences": [],
+      "moved": null,
+      "move_order": 11
+    },
+    {
+      "venture": "league-schedule-generator",
+      "source_lines": 24883,
+      "track": "proprietary",
+      "why": "flagship #14: the depth people pay for",
+      "model": "subscription",
+      "model_why": "runs a server-side part (server.mjs): a monthly cost per user",
+      "third_party_licences": [],
+      "moved": null,
+      "move_order": 12
+    },
+    {
+      "venture": "ids-model-check",
+      "source_lines": 20307,
+      "track": "proprietary",
+      "why": "flagship #17: the depth people pay for",
+      "model": "one-off",
+      "model_why": "runs in the user's browser or machine; no per-user cost to serve",
+      "third_party_licences": [
+        "ventures/ids-model-check/samples/bsi-ifc43/LICENSE.md"
+      ],
+      "moved": null,
+      "move_order": 13
+    },
+    {
+      "venture": "xer-schedule-check",
+      "source_lines": 16734,
+      "track": "proprietary",
+      "why": "flagship #18: the depth people pay for",
+      "model": "one-off",
+      "model_why": "runs in the user's browser or machine; no per-user cost to serve",
+      "third_party_licences": [],
+      "moved": null,
+      "move_order": 14
+    },
+    {
+      "venture": "ifc-quantity-takeoff",
+      "source_lines": 11288,
+      "track": "proprietary",
+      "why": "flagship #19: the depth people pay for",
+      "model": "one-off",
+      "model_why": "runs in the user's browser or machine; no per-user cost to serve",
+      "third_party_licences": [],
+      "moved": null,
+      "move_order": 15
+    },
+    {
+      "venture": "local-site-studio",
+      "source_lines": 97025,
+      "track": "proprietary",
+      "why": "over 5000 lines of product code, more than a single-page tool",
+      "model": "subscription",
+      "model_why": "hosted sites for local businesses (hosting, domain, edits) are a monthly cost per customer",
+      "third_party_licences": [],
+      "moved": null,
+      "move_order": 16
+    },
+    {
+      "venture": "einvoice-pro",
+      "source_lines": 61174,
+      "track": "proprietary",
+      "why": "over 5000 lines of product code, more than a single-page tool",
+      "model": "subscription",
+      "model_why": "description names an ongoing per-user cost ('Hosted')",
+      "third_party_licences": [
+        "ventures/einvoice-pro/apps/einvoice-preflight/LICENSE",
+        "ventures/einvoice-pro/apps/einvoice-preflight/eval/nfe-corpus/nfelib/LICENSE-nfelib",
+        "ventures/einvoice-pro/apps/einvoice-preflight/fixtures/hungary-nav/LICENCE-NAV.md"
+      ],
+      "moved": null,
+      "move_order": 17
+    },
+    {
+      "venture": "for-leya",
+      "source_lines": 31455,
+      "track": "proprietary",
+      "why": "over 5000 lines of product code, more than a single-page tool",
+      "model": "one-off",
+      "model_why": "runs in the user's browser or machine; no per-user cost to serve",
+      "third_party_licences": [],
+      "moved": null,
+      "move_order": 18
+    },
+    {
+      "venture": "residential-takeoff",
+      "source_lines": 27236,
+      "track": "proprietary",
+      "why": "over 5000 lines of product code, more than a single-page tool",
+      "model": "subscription",
+      "model_why": "billed as a subscription for framing, roofing and siding lists (models.yaml, bet #6); the takeoff runs in the browser, so no file in the tree says so",
+      "third_party_licences": [
+        "ventures/residential-takeoff/apps/wall-framing-takeoff/LICENSE"
+      ],
+      "moved": null,
+      "move_order": 19
+    },
+    {
+      "venture": "ig-media-pipeline",
+      "source_lines": 22520,
+      "track": "proprietary",
+      "why": "over 5000 lines of product code, more than a single-page tool",
+      "model": "one-off",
+      "model_why": "runs in the user's browser or machine; no per-user cost to serve",
+      "third_party_licences": [],
+      "moved": null,
+      "move_order": 20
+    },
+    {
+      "venture": "shed-designer",
+      "source_lines": 20687,
+      "track": "proprietary",
+      "why": "has a paid model in models.yaml",
+      "model": "subscription",
+      "model_why": "runs a server-side part (claims-sync.test.mjs): a monthly cost per user",
+      "third_party_licences": [],
+      "moved": null,
+      "move_order": 21
+    },
+    {
+      "venture": "print-atelier",
+      "source_lines": 19420,
+      "track": "proprietary",
+      "why": "over 5000 lines of product code, more than a single-page tool",
+      "model": "subscription",
+      "model_why": "description names an ongoing per-user cost ('AI-first')",
+      "third_party_licences": [
+        "ventures/print-atelier/site/LICENSE"
+      ],
+      "moved": null,
+      "move_order": 22
+    },
+    {
+      "venture": "clothing-design-studio",
+      "source_lines": 14714,
+      "track": "proprietary",
+      "why": "over 5000 lines of product code, more than a single-page tool",
+      "model": "one-off",
+      "model_why": "runs in the user's browser or machine; no per-user cost to serve",
+      "third_party_licences": [],
+      "moved": null,
+      "move_order": 23
+    },
+    {
+      "venture": "pay-app-guides",
+      "source_lines": 13208,
+      "track": "proprietary",
+      "why": "over 5000 lines of product code, more than a single-page tool",
+      "model": "one-off",
+      "model_why": "runs in the user's browser or machine; no per-user cost to serve",
+      "third_party_licences": [],
+      "moved": null,
+      "move_order": 24
+    },
+    {
+      "venture": "babysitting-business-kit",
+      "source_lines": 11067,
+      "track": "proprietary",
+      "why": "over 5000 lines of product code, more than a single-page tool",
+      "model": "subscription",
+      "model_why": "runs a server-side part (automations-server.mjs): a monthly cost per user",
+      "third_party_licences": [],
+      "moved": null,
+      "move_order": 25
+    },
+    {
+      "venture": "machine-shop-guides",
+      "source_lines": 9386,
+      "track": "proprietary",
+      "why": "over 5000 lines of product code, more than a single-page tool",
+      "model": "subscription",
+      "model_why": "runs a server-side part (pdf-parser-sync.test.mjs): a monthly cost per user",
+      "third_party_licences": [],
+      "moved": null,
+      "move_order": 26
+    },
+    {
+      "venture": "retail-pilot-intel",
+      "source_lines": 9052,
+      "track": "proprietary",
+      "why": "over 5000 lines of product code, more than a single-page tool",
+      "model": "one-off",
+      "model_why": "runs in the user's browser or machine; no per-user cost to serve",
+      "third_party_licences": [],
+      "moved": null,
+      "move_order": 27
+    },
+    {
+      "venture": "real-estate-agent-photo-app",
+      "source_lines": 8114,
+      "track": "proprietary",
+      "why": "over 5000 lines of product code, more than a single-page tool",
+      "model": "subscription",
+      "model_why": "description names an ongoing per-user cost ('AI-first')",
+      "third_party_licences": [
+        "ventures/real-estate-agent-photo-app/site/LICENSE"
+      ],
+      "moved": null,
+      "move_order": 28
+    },
+    {
+      "venture": "sales-export-to-journal",
+      "source_lines": 6717,
+      "track": "proprietary",
+      "why": "over 5000 lines of product code, more than a single-page tool",
+      "model": "one-off",
+      "model_why": "runs in the user's browser or machine; no per-user cost to serve",
+      "third_party_licences": [],
+      "moved": null,
+      "move_order": 29
+    }
+  ],
+  "stay_mit": {
+    "mit-commons": [
+      "chant-forge",
+      "open-floor-robots",
+      "open-house-plans",
+      "open-robot-mower",
+      "open-tennis-robots"
+    ],
+    "mit-deployer-run": [
+      "sales-agent"
+    ]
+  },
+  "lead_magnets": 1417
+}

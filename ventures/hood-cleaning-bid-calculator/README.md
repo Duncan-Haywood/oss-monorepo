@@ -5,7 +5,7 @@ contractors. It prices a restaurant hood-cleaning stop the way the trade
 actually loses money by skipping — canopy, filters, duct, and fan as
 separate labor — and shows the margin before the price goes out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/hood-cleaning-bid-calculator/
+**Live tool:** https://marisstella.app/hood-cleaning-bid-calculator/
 
 **After using this, you can now send a system price (and know the hood-only
 number that would have lost the job), which used to take a spreadsheet
@@ -117,4 +117,4 @@ meeting any obligation it helps you prepare for. To the maximum extent
 permitted by law, the authors accept no liability for any loss or damage
 arising from its use.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).

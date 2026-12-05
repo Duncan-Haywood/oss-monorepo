@@ -4,7 +4,7 @@ A free browser tool for employees in an employee stock purchase plan: **enter yo
 prices, discount and lookback and see the after-tax result of selling at purchase, holding a year, or
 holding to a qualifying sale, plus the price below which waiting loses.** Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/espp-tax-calculator/
+**Live tool:** https://marisstella.app/espp-tax-calculator/
 
 After using this, you can now **decide sell-now versus hold with the tax and the price risk on one
 page**, and fix the 1099-B cost basis that otherwise taxes the discount twice, which used to take a
@@ -47,5 +47,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

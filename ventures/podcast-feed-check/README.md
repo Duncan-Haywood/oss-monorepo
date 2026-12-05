@@ -5,7 +5,7 @@ against the specific, documented requirements that cause an episode to be
 rejected by Apple Podcasts, dropped by a podcast app, or silently reappear
 to subscribers as "new" when it isn't:
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/podcast-feed-check/
+**Live tool:** https://marisstella.app/podcast-feed-check/
 
 - **Missing required channel elements** — title, description (or
   `itunes:summary`), language, link, cover artwork (`itunes:image`), at
@@ -112,7 +112,7 @@ notice. The CLI has no such dependency — it's a script you run yourself.
 
 ## License
 
-[MIT](LICENSE). Free and open source —
+[FSL-1.1-MIT](LICENSE). Free to use and source available —
 [support](https://github.com/sponsors/Duncan-Haywood) is entirely optional
 and never changes what the tool does.
 

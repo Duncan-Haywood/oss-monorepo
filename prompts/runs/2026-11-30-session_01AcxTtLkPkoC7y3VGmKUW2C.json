@@ -1,0 +1,136 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01AcxTtLkPkoC7y3VGmKUW2C",
+  "track": "security",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T09:06:19Z",
+  "ended": "2026-11-30T09:10:32Z",
+  "wall_minutes": 4.4,
+  "tokens_in": 1908991,
+  "tokens_out": 12645,
+  "cost_usd": 1.1048,
+  "tool_calls": 26,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20622",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "CLAUDE.md",
+      "issue": "Says to use GitHub MCP tools (create_pull_request etc.) in cloud sessions; none were loadable via ToolSearch this session, but `gh api` REST worked for creating and merging the PR."
+    },
+    {
+      "file": "git show origin/security-alerts:alerts/1555.md",
+      "issue": "The false-positive route (baseline.yaml) fingerprints the flagged line, which for a semgrep-registry YAML rule is the generic `run: |` line. A baseline entry would therefore accept any future real finding in the same file. The alert template doesn't warn about this."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "alerts/1555.md",
+      "why": "The finding is close to a false positive (curl piped into a fixed `python3 -c` JSON parser), and the template says to change no code for a false positive. A baseline entry would have accepted every `run: |` line in four control-plane workflows, so I split the pipe into fetch-then-parse instead.",
+      "did": "Code change in 4 workflows plus validator invariant 10 and tests.",
+      "result": "The validator flags all 6 sites on the old files and none after the fix; there is no exemption."
+    },
+    {
+      "file": "prompts/goals.md (Write about the work)",
+      "why": "A security fix rarely carries a post (prompts/security/prompt-0.md). The PR body and the validator docstring cover it.",
+      "did": "No post.",
+      "result": null
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Local checks: python3 platform/ci/validate_workflows.py -> All 153 workflow files are valid; on the pre-fix workflows it reports the 6 sites. cd platform/ci && python3 -m unittest test_validate_workflows -> 64 tests OK. risk_review.py: nothing blocked.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "45c3ce89-96d0-5199-a075-cc7c8565e5bb",
+    "transcripts": 1,
+    "first": "2026-11-30T09:06:19Z",
+    "last": "2026-11-30T09:10:43Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 26,
+        "input": 50,
+        "output": 12645,
+        "thinking": 3098,
+        "cache_read": 1848695,
+        "cache_write_5m": 0,
+        "cache_write_1h": 60246,
+        "api_equivalent_usd": 1.1048,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 26,
+      "input": 50,
+      "output": 12645,
+      "thinking": 3098,
+      "cache_read": 1848695,
+      "cache_write_5m": 0,
+      "cache_write_1h": 60246,
+      "api_equivalent_usd": 1.1048,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.968,
+    "tool_calls": 26,
+    "tools": {
+      "Bash": 25,
+      "ToolSearch": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 4.4,
+      "active_minutes": 4.4,
+      "model_minutes": 2.63,
+      "tool_minutes": 1.77,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.5,
+      "basis": "read 6 alerts, rewrite 6 token fetches, add a validator rule with tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 150.0
+    },
+    "leverage": 135.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

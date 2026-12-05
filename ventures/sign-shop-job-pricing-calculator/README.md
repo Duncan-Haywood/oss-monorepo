@@ -2,7 +2,7 @@
 
 A free browser tool for sign and banner shops: **type the size, quantity, material costs, shop and install time and the margin you want, and get the price that earns it.** It shows break-even, dollars left per shop hour, what the job earns if you match the market price per square foot, and how the price per piece falls with quantity. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/sign-shop-job-pricing-calculator/
+**Live tool:** https://marisstella.app/sign-shop-job-pricing-calculator/
 
 After using this, you can **quote from your own costs** instead of a flat per-square-foot rule that loses money on small, design-heavy or install jobs.
 
@@ -33,5 +33,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

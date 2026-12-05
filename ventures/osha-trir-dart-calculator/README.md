@@ -8,7 +8,7 @@ actually asks for. It also computes how many more injury-free hours it would
 take to dilute the current rate down to a stated target. Nothing is
 uploaded; the arithmetic runs on the visitor's own device.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/osha-trir-dart-calculator/
+**Live tool:** https://marisstella.app/osha-trir-dart-calculator/
 
 ```
 cd ventures/osha-trir-dart-calculator && node --test "*.test.mjs"
@@ -76,7 +76,7 @@ use.
 slow, broken, moved, or taken offline without notice. Do not use it as a
 system of record.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).
 
 ## Distribution
 

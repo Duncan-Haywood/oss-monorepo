@@ -107,7 +107,9 @@ shows median survival per row. `derive.py report` prints coverage (typed
 against measured) and rework by version and model.
 
 It never edits a record. Run `fetch` and `build` before `measure` in a
-review. It needs the full history (`git fetch --unshallow origin main`). The
+review. `build` deepens a shallow clone 21 days itself (`--history-days N`, 0 skips),
+which reaches the PRs whose window closed in the last week; a closed result is kept
+in `runs.json`, so coverage grows review by review without a full `--unshallow`. The
 research mirror it once pinned was cut over on 2026-10-16.
 
 ## Red team / blue team
@@ -117,7 +119,9 @@ band). A run seeds small bugs into one file at a time with
 `redteam.py campaign`, runs that file's own tests, and restores the file. The
 share caught is the **catch rate**. It also hunts for real defects, the
 **error rate**. Then it adds a test for every escaped bug that matters and
-proves it with `redteam.py rerun`. The mutants and their results go into the
+proves it with `redteam.py rerun`. It is a purple team (owner, 2026-11-03):
+real defects it finds it fixes, and `redteam.py open` lists any an earlier run
+left unpatched, which the next run fixes first. The mutants and their results go into the
 run record, and `measure` derives both rates from them under "Red team / blue
 team", so no rate is ever typed by hand.
 
@@ -143,8 +147,8 @@ python3 prompts/promptctl.py map [--track T]
 python3 prompts/promptctl.py validate
 python3 prompts/runcost.py attach prompts/runs/<record>.json --human-hours H --human-basis "..."
 python3 prompts/runcost.py report
-python3 prompts/derive.py fetch [--refresh] && python3 prompts/derive.py build && python3 prompts/derive.py report
-python3 prompts/redteam.py campaign|rerun|tally|targets
+python3 prompts/derive.py fetch [--refresh] [--limit N] && python3 prompts/derive.py build && python3 prompts/derive.py report
+python3 prompts/redteam.py campaign|rerun|tally|targets|open
 python3 -m unittest discover -s prompts
 ```
 

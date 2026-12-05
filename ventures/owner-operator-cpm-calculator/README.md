@@ -5,7 +5,7 @@ running — loaded miles, deadhead, fuel, the truck note, insurance, and
 per-mile reserves — and shows the all-in cost per mile plus the **loaded rate
 that actually covers the empty ones**.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/owner-operator-cpm-calculator/
+**Live tool:** https://marisstella.app/owner-operator-cpm-calculator/
 
 **Open [`index.html`](index.html) directly in a browser**, or serve this
 directory statically. It is a self-contained, zero-dependency page: no build
@@ -125,7 +125,7 @@ receipts, insurance, and notes, and against a qualified professional, before
 relying on it or booking a load. To the maximum extent permitted by law, the
 authors accept no liability for loss or damage arising from its use.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).
 
 ## Host your own copy
 

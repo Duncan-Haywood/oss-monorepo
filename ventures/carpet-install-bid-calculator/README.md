@@ -6,7 +6,7 @@ versus glue-down versus double-stick versus carpet tile, solid versus
 patterned waste, then stairs priced per step, tear-out, furniture
 move, and haul-away — and shows the margin before the price goes out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/carpet-install-bid-calculator/
+**Live tool:** https://marisstella.app/carpet-install-bid-calculator/
 
 **After using this, you can now** send a walk-away carpet-install
 price that sees the stairs and the waste, **which used to take**
@@ -123,7 +123,7 @@ promise uptime, backups of anything you type, or that a URL will keep
 working. Do not use this as a system of record. If a tool needs to survive,
 export your inputs and run it yourself.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).
 
 ## Saving and sharing a bid
 

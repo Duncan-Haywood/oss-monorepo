@@ -5,12 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>No-Show Fee Calculator for Service Businesses</title>
   <meta name="description" content="Free calculator for personal trainers, salons, tutors, and therapists: work out a defensible no-show fee, see whether overbooking the empty chairs still beats collecting it, and copy a cancellation policy." />
-  <link rel="canonical" href="https://duncan-haywood.github.io/monorepo-projects/no-show-fee-calculator/" />
+  <link rel="canonical" href="https://marisstella.app/no-show-fee-calculator/" />
 
   <meta property="og:type" content="website" />
   <meta property="og:title" content="No-Show &amp; Cancellation Fee Calculator" />
   <meta property="og:description" content="Work out a defensible no-show fee from your own prices and get a ready-to-copy cancellation policy. Free, runs entirely in your browser." />
-  <meta property="og:url" content="https://duncan-haywood.github.io/monorepo-projects/no-show-fee-calculator/" />
+  <meta property="og:url" content="https://marisstella.app/no-show-fee-calculator/" />
 
   <meta name="twitter:card" content="summary" />
   <meta name="twitter:title" content="No-Show &amp; Cancellation Fee Calculator" />
@@ -32,7 +32,7 @@
     },
     "description": "Free calculator that turns a service business's own appointment price, booking volume, and no-show rate into a defensible cancellation fee, an overbooking comparison, an estimate of annual revenue at risk, and a ready-to-copy cancellation policy.",
     "featureList": "No-show fee from your own price, annual exposure, fee-level comparison, deposit vs chasing the fee, 24-hour vs 48-hour waitlist refill, overbooking vs collecting the fee, overflow cost, ready-to-copy cancellation policy",
-    "url": "https://duncan-haywood.github.io/monorepo-projects/no-show-fee-calculator/"
+    "url": "https://marisstella.app/no-show-fee-calculator/"
   }
   </script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How much should I charge for a no-show or late cancellation?","acceptedAnswer":{"@type":"Answer","text":"There's no single right number, but a common starting point is charging close to the full service price for a true no-show (the slot usually can't be rebooked) and a partial fee for a late cancellation with some notice. This calculator turns your own price, notice window, and fee percentage into a specific number."}},{"@type":"Question","name":"Is a cancellation or no-show fee legal?","acceptedAnswer":{"@type":"Answer","text":"Charging a disclosed cancellation fee is common practice across many service industries and is generally enforceable when clients agree to it in advance, but rules vary by location, payment processor, and industry — some regions treat fees for medical or dental appointments differently, for example. This is not legal advice; check the requirements for your business type and location."}},{"@type":"Question","name":"How much notice should I require?","acceptedAnswer":{"@type":"Answer","text":"24 hours is the most common default — usually enough time to fill the slot from a waitlist. Businesses with longer or harder-to-fill sessions often use 48 hours instead. The table above compares same-day, 24-hour, and 48-hour windows using your own fill-rate assumption so you can see how much empty-slot cash a longer window actually recovers."}},{"@type":"Question","name":"Should I overbook or charge a no-show fee?","acceptedAnswer":{"@type":"Answer","text":"They recover different money. A fee pays you when the chair stays empty and you collect. Overbooking tries to fill that chair in advance and risks a double-booked hour when everyone shows. The table above compares a fee-only book to overbooking 50%, 100%, and 150% of your expected no-shows, plus matching the rate and dropping the fee. It does not tell you which policy to publish."}},{"@type":"Question","name":"Should I take a deposit instead of charging a no-show fee?","acceptedAnswer":{"@type":"Answer","text":"A deposit is collected when the client books, so a late cancel does not depend on a second collection attempt. A no-show fee is invoiced after the missed slot, so it only comes in at the rate you actually enforce. Compare the two on your own numbers above — this tool does not decide which is lawful or appropriate for your business."}}]}</script>
@@ -50,23 +50,6 @@
       no-show/late-cancellation fee — and hand clients a ready-to-use policy —
       <strong>which used to take</strong> guessing a number or copying a boilerplate
       template that doesn't match your prices.
-    </p>
-    <p class="tagline">
-      Already booking through scheduling software?
-      <a href="vs-acuity-scheduling.html">This calculator vs. Acuity Scheduling</a>
-      explains why the two sit next to each other: the platform carries and
-      enforces the policy, this page works out the number that goes in it.
-    </p>
-    <p class="tagline">
-      Pricing an upfront deposit instead of an after-the-fact fee? The
-      <a href="../appointment-deposit-calculator/">appointment deposit calculator</a>
-      turns your service price into a deposit amount, balance due, and draft
-      policy — nothing uploaded.
-    </p>
-    <p class="tagline">
-      Tempted to just pick a round number?
-      <a href="vs-a-flat-no-show-fee.html">Why a flat fee guess doesn't scale with your price</a>
-      shows what a flat $25 guess costs a $200 session versus a $35 one.
     </p>
   </header>
 
@@ -348,6 +331,27 @@
       </div>
     </section>
 
+    <section class="related-links" aria-labelledby="related-links">
+      <h2 id="related-links">Related guides and tools</h2>
+      <p class="tagline">
+      Already booking through scheduling software?
+      <a href="vs-acuity-scheduling.html">This calculator vs. Acuity Scheduling</a>
+      explains why the two sit next to each other: the platform carries and
+      enforces the policy, this page works out the number that goes in it.
+    </p>
+      <p class="tagline">
+      Pricing an upfront deposit instead of an after-the-fact fee? The
+      <a href="../appointment-deposit-calculator/">appointment deposit calculator</a>
+      turns your service price into a deposit amount, balance due, and draft
+      policy — nothing uploaded.
+    </p>
+      <p class="tagline">
+      Tempted to just pick a round number?
+      <a href="vs-a-flat-no-show-fee.html">Why a flat fee guess doesn't scale with your price</a>
+      shows what a flat $25 guess costs a $200 session versus a $35 one.
+    </p>
+    </section>
+
     <section aria-labelledby="faq-heading">
       <h2 id="faq-heading">Common questions</h2>
       <h3>How much should I charge for a no-show or late cancellation?</h3>
@@ -395,7 +399,7 @@
       <h2 id="usage-heading">Usage</h2>
       <p>
         Everything above runs in your browser. Nothing you type is ever uploaded — there
-        is no server, no account, and no analytics vendor. This calculator counts a small
+        is no server, no account, and only cookieless page analytics. This calculator counts a small
         number of anonymous events (which buttons were used, nothing about who used them)
         and keeps the count only in this browser, so it can tell whether anyone is using
         it at all. Your calculator numbers are also saved locally for convenience
@@ -431,8 +435,8 @@
 
   <footer>
     <p>
-      Free, open source (MIT licensed), no account required.
-      <a href="LICENSE">MIT licensed</a>.
+      Free, source available (FSL-1.1-MIT licensed), no account required.
+      the <a href="LICENSE">FSL-1.1-MIT licensed</a>.
       <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> is optional and never changes what the tool does.
     </p>
     <p>Not sure what your no-show rate is? The <a href="../appointment-no-show-analyzer/">appointment no-show analyzer</a> reads a booking export from your scheduling app and shows the rate, the revenue lost, and your repeat no-show clients &mdash; nothing uploaded.</p>

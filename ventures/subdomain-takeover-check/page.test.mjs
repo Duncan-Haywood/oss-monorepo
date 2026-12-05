@@ -69,10 +69,10 @@ test('the sponsor link points at the correct GitHub Sponsors profile', () => {
   assert.match(html, /https:\/\/github\.com\/sponsors\/Duncan-Haywood/);
 });
 
-test('the MIT license is linked on the index and vs pages', () => {
+test('the FSL-1.1-MIT license is linked on the index and vs pages', () => {
   for (const source of [html, vsHtml]) {
     assert.match(source, /href="LICENSE"/);
-    assert.match(source, /MIT licen[cs]e/);
+    assert.match(source, /FSL-1.1-MIT licen[cs]e/);
   }
 });
 
@@ -145,4 +145,19 @@ test('index links one hop to the caa-record-check sibling', () => {
     /href="\.\.\/caa-record-check\/"/,
     'index must link ../caa-record-check/ so crawlers reach the CAA checker in one hop',
   );
+});
+
+test('every provider count on the page, README and VENTURE.yaml equals the fingerprint table (quality audit 2026-11-12)', async () => {
+  const { PROVIDERS } = await import('./fingerprints.mjs');
+  for (const f of ['index.html', 'README.md', 'VENTURE.yaml']) {
+    const src = readFileSync(join(HERE, f), 'utf8');
+    const counts = [...src.matchAll(/(\d+)(?: known|-provider| providers)/g)].map((m) => Number(m[1]));
+    assert.ok(counts.length > 0, f);
+    for (const n of counts) assert.equal(n, PROVIDERS.length, `${f} says ${n}`);
+  }
+});
+
+test('the page verdict comes from analyze.mjs verdictFor, so a failed lookup is never shown as clean', () => {
+  assert.match(html, /verdictFor\(report\)/);
+  assert.doesNotMatch(html, /verdict \$\{report\.ok \?/);
 });

@@ -2,27 +2,12 @@
 // Mirrors src/einvoice_preflight/terms.py. Findings never repeat party
 // or account data. The expected due date may appear in the fix.
 
+import { parseIsoDate } from "./period.mjs";
+
+export { parseIsoDate };
+
 function finding(rule, message, fix, path) {
   return { rule, message, fix, path };
-}
-
-export function parseIsoDate(value) {
-  if (typeof value !== "string" || value.length !== 10 || value[4] !== "-" || value[7] !== "-") {
-    return null;
-  }
-  const year = Number(value.slice(0, 4));
-  const month = Number(value.slice(5, 7));
-  const day = Number(value.slice(8, 10));
-  if (![year, month, day].every((part) => Number.isInteger(part))) return null;
-  const date = new Date(Date.UTC(year, month - 1, day));
-  if (
-    date.getUTCFullYear() !== year
-    || date.getUTCMonth() !== month - 1
-    || date.getUTCDate() !== day
-  ) {
-    return null;
-  }
-  return date;
 }
 
 export function parseTermsDays(value) {
@@ -39,7 +24,7 @@ export function parseTermsDays(value) {
 }
 
 function isoFromUtcDate(date) {
-  const year = date.getUTCFullYear();
+  const year = String(date.getUTCFullYear()).padStart(4, "0");
   const month = String(date.getUTCMonth() + 1).padStart(2, "0");
   const day = String(date.getUTCDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
@@ -79,6 +64,17 @@ export function inspectPaymentTerms(invoice) {
   if (issue === null || due === null) return [];
   const expected = new Date(issue.getTime());
   expected.setUTCDate(expected.getUTCDate() + days);
+  // A due date is at most 9999-12-31 (parseIsoDate), so an expected date past
+  // it (or past what Date can hold, NaN) cannot match; naming it would suggest
+  // "NaN-NaN-NaN" or a five-digit year this checker rejects.
+  if (Number.isNaN(expected.getTime()) || expected.getUTCFullYear() > 9999) {
+    return [finding(
+      "INV-054",
+      "Payment due date does not match the issue date plus the stated terms days.",
+      "Correct payment.terms_days: the issue date plus that many days falls after year 9999.",
+      "/due_date",
+    )];
+  }
   if (due.getTime() !== expected.getTime()) {
     return [finding(
       "INV-054",

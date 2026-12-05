@@ -4,7 +4,7 @@ A free browser tool for Substack writers: **drop in your subscribers export CSV 
 how many readers pay, how long they stay and what is coming due.** The file is read in
 the browser; nothing is uploaded and no Substack login is needed.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/substack-subscriber-export-analyzer/
+**Live tool:** https://marisstella.app/substack-subscriber-export-analyzer/
 
 After using this, you can now **see paid, free, comp and former subscriber counts,
 free-to-paid conversion, paid churn and retention at 1, 3, 6 and 12 months, monthly
@@ -35,3 +35,11 @@ modelled.
 ## Run
 
 Open `index.html` through any static server. Tests: `node --test`.
+
+## Known gaps
+
+Found by quality audit round 84 ([`2026-11-19-substack-subscriber-export-analyzer.json`](../../portfolio/quality/audits/2026-11-19-substack-subscriber-export-analyzer.json)):
+
+- Fixed 2026-11-25: paid status was never read from `active_subscription`, so an export shaped like the one Ghost's Substack importer reads (`email, active_subscription, expiry, email_disabled, created_at`) showed 0 paid. When a file has no `plan` and no `first_payment_at` column, `active_subscription` true (or false with an expiry) now marks a paid or former subscriber, and type `ios_app` counts as paid. Where those columns exist they still decide. The real export's columns remain unconfirmed here.
+- Former subscribers with no expiry date drop out of the retention table, so retention can read 100% next to a 50% churn figure.
+- "Churn" is former over ever-paid across the file's whole life, not a monthly rate.

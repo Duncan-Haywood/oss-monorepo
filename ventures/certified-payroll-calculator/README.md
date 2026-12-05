@@ -7,7 +7,7 @@ wages plus fringe meet the project's wage determination, computes overtime
 bona fide benefit plan, and flags apprentices who exceed the approved
 apprentice-to-journeyman ratio.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/certified-payroll-calculator/
+**Live tool:** https://marisstella.app/certified-payroll-calculator/
 
 **Open [`index.html`](index.html) directly in a browser**, or serve this
 directory statically. It is a self-contained, zero-dependency page: no build
@@ -134,7 +134,7 @@ on it**, and for meeting any certified payroll or wage obligation it helps
 you check. To the maximum extent permitted by law, the authors accept no
 liability for any loss or damage arising from its use.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).
 
 ## WH-347 report builder
 

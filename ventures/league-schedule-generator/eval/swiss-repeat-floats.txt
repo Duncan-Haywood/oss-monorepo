@@ -1,0 +1,31 @@
+Repeat floats per event, 40 seeds per size, the same events with the rule off and on.
+down1/up1 = players floating the same way as the round before (a bye counts as down); down2/up2 = as two rounds before;
+floats/rd and gap/rd as in eval/swiss-matching.txt; strong/mild = boards where both players claimed one colour; ms = per round.
+
+players rounds  rule  failed  down1/ev  up1/ev down2/ev  up2/ev floats/rd  gap/rd strong/ev mild/ev  ms/rd
+      8      5  off       0    2.60    2.75    1.02    1.27      1.78    1.67      2.50    3.00     0.4
+      8      5  on        0    2.42    2.60    1.05    1.32      1.78    1.66      2.50    3.10     0.2
+      9      5  off       0    3.23    1.18    1.65    0.55      1.60    1.11      1.60    2.77     0.3
+      9      5  on        0    2.50    1.15    1.75    0.80      1.68    1.16      1.20    2.50     0.2
+     12      7  off       0    7.55    7.13    4.92    5.10      3.11    2.90      5.25    7.15     0.2
+     12      7  on        0    6.83    6.88    5.20    5.50      3.10    2.91      5.25    7.15     0.1
+     16      7  off       0    6.42    6.00    4.15    4.28      3.15    2.31      5.95    8.45     0.2
+     16      7  on        0    4.88    5.53    3.67    4.10      3.12    2.30      5.40    8.10     0.2
+     17      7  off       0    6.25    2.80    4.42    1.80      2.62    1.66      3.42    8.88     0.3
+     17      7  on        0    4.20    1.98    3.42    1.88      2.64    1.65      3.77    8.65     0.2
+     24      9  off       0    9.72    9.47    7.45    7.75      4.02    2.96     12.35   14.65     0.4
+     24      9  on        0    7.63    7.55    6.70    7.47      4.04    2.98     11.75   14.25     0.4
+     33      9  off       0    8.22    4.70    5.70    3.38      3.32    2.00      8.90   16.98     1.0
+     33      9  on        0    5.28    3.08    4.03    2.10      3.32    2.02      8.65   17.73     1.0
+     50      9  off       0    7.28    5.95    4.47    4.15      3.90    2.33     20.40   20.65     2.3
+     50      9  on        0    4.33    4.08    3.30    3.65      4.01    2.38     19.55   20.35     2.7
+     64     11  off       0   11.82    9.55    8.55    7.55      4.75    2.94     29.50   32.30     4.4
+     64     11  on        0    6.72    7.80    5.97    6.63      4.75    3.00     29.65   33.00     4.4
+    101      9  off       0    6.45    2.13    3.83    1.35      3.46    1.82     22.18   34.58    15.8
+    101      9  on        0    2.33    0.68    1.68    0.35      3.54    1.87     22.38   33.63    17.0
+    151     11  off       0   10.03    3.77    6.42    2.50      4.23    2.28     46.60   58.00    60.0
+    151     11  on        0    4.10    1.57    3.25    0.97      4.29    2.31     47.75   57.15    58.7
+
+All sizes, totals:
+  rule off: rounds 3560, failed 0, repeat down 3183, repeat up 2217, down 2 back 2104, up 2 back 1587, floats 12405, score gap 8057, absolute 0, strong 6346, mild 8296
+  rule on : rounds 3560, failed 0, repeat down 2048, repeat up 1715, down 2 back 1601, up 2 back 1391, floats 12523, score gap 8153, absolute 0, strong 6314, mild 8224

@@ -77,6 +77,7 @@
  */
 
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -87,14 +88,36 @@ import { publishedBaseUrl, SERVING_BRANCH } from '../pages/published-base-url.mj
 export const INDEXNOW_ENDPOINT = 'https://api.indexnow.org/indexnow';
 
 // The protocol's own ceiling (https://www.indexnow.org/documentation) — a
-// single request may name at most 10,000 URLs. This catalogue is under that
-// — 973 on the 2026-09-11 snapshot, counting every page the published
-// sitemaps enumerate and not just the one-per-venture catalogue entries — but
-// the margin is roughly 10x rather than the 40x it looked like when only
-// `catalog.json` was read, so the guard matters more than it did. It fails
-// loudly with a name for the fix (batch the calls) rather than filing a
-// request the API silently truncates.
+// single request may name at most 10,000 URLs. The site was 973 URLs on
+// 2026-09-11 and 10,023 by 2026-11-15, when the old guard ("this script does
+// not batch yet") began refusing every deploy's announcement: the step's red
+// was soft (it must not hold back the GitHub Pages deploy), so the deploy job
+// stayed green and nothing reached IndexNow. The CLI now sends
+// `batches(urls)`, each at most this many, in order.
 export const MAX_URLS_PER_REQUEST = 10000;
+
+/** Split `urls` into consecutive lists of at most `size` (the protocol ceiling). */
+export function batches(urls, size = MAX_URLS_PER_REQUEST) {
+  if (!Number.isInteger(size) || size < 1) throw new Error(`batch size must be a positive integer, got ${size}`);
+  const out = [];
+  for (let i = 0; i < urls.length; i += size) out.push(urls.slice(i, i + size));
+  return out;
+}
+
+/**
+ * POST every batch in order, stopping at the first one that is not accepted
+ * (a refused key or a missing egress will refuse the rest the same way, and
+ * the CLI reports that one). Returns one `{ size, result }` per batch sent.
+ */
+export async function submitInBatches({ baseUrl, urls, send = submit, size = MAX_URLS_PER_REQUEST }) {
+  const sent = [];
+  for (const list of batches(urls, size)) {
+    const result = await send(buildPayload({ baseUrl, urls: list }));
+    sent.push({ size: list.length, result });
+    if (!result.ok) break;
+  }
+  return sent;
+}
 
 // Exit code for "the request never left this machine". Distinct from 1 so a
 // caller can tell "this host cannot reach IndexNow" (expected, and not a
@@ -224,10 +247,11 @@ export async function urlsFromSitemaps(readFile, baseUrl) {
 
   // A root `<urlset>` (no index) is a legitimate small-site shape and needs
   // no second pass — its locs are already pages.
-  if (!isSitemapIndex(root)) return { urls: locsIn(root).sort(), warnings, childCount: 0 };
+  if (!isSitemapIndex(root)) return { urls: locsIn(root).sort(), warnings, childCount: 0, readCount: 0 };
 
   const children = locsIn(root);
   const urls = new Set();
+  let readCount = 0;
   for (const child of children) {
     if (!child.startsWith(baseUrl)) {
       warnings.push(`child sitemap ${child} is not under ${baseUrl} — skipped`);
@@ -240,9 +264,43 @@ export async function urlsFromSitemaps(readFile, baseUrl) {
       warnings.push(`child sitemap ${child} is named by sitemap.xml but absent from the artifact — skipped`);
       continue;
     }
+    readCount += 1;
     for (const loc of locsIn(xml)) urls.add(loc);
   }
-  return { urls: [...urls].sort(), warnings, childCount: children.length };
+  return { urls: [...urls].sort(), warnings, childCount: children.length, readCount };
+}
+
+/**
+ * Keep only the URLs this submission may name: same scheme and host as
+ * `baseUrl`, and at or under its path (which is where `keyLocation` sits).
+ *
+ * The IndexNow documentation says a request naming a URL off the declared
+ * `host`, or outside the folder the key file covers, is rejected as a whole
+ * (422), so one stray `<loc>` in a child sitemap cost the whole announcement.
+ * Quality audit 2026-11-07 (portfolio/quality/audits/2026-11-07-marketing.json,
+ * defect 0) reproduced it: a fixture's `evil.test` and `/outside/` URLs were
+ * both in the dry-run payload. Dropped URLs are returned so the caller can
+ * print them; a systematic drop must stay visible.
+ */
+export function scopeToSite(urls, baseUrl) {
+  const base = new URL(baseUrl);
+  const kept = [];
+  const dropped = [];
+  for (const url of urls) {
+    let parsed;
+    try {
+      parsed = new URL(url);
+    } catch {
+      dropped.push(url);
+      continue;
+    }
+    if (parsed.protocol === base.protocol && parsed.host === base.host && parsed.pathname.startsWith(base.pathname)) {
+      kept.push(url);
+    } else {
+      dropped.push(url);
+    }
+  }
+  return { kept, dropped };
 }
 
 /**
@@ -495,32 +553,207 @@ export async function submit(payload) {
   return { status: res.status, ok: res.ok, body };
 }
 
-function parseArgs(argv) {
-  const args = { submit: false, ref: 'gh-pages', dir: null, baseUrl: null };
+/**
+ * Unknown flags and a flag missing its value throw instead of being ignored:
+ * a typo such as `--sumbit` used to fall through to a dry run that looked
+ * like success (quality audit 2026-11-07, defect 2).
+ */
+export function parseArgs(argv) {
+  const args = { submit: false, ref: 'gh-pages', dir: null, baseUrl: null, previous: null, manifestOut: null };
+  const valued = {
+    '--ref': 'ref',
+    '--dir': 'dir',
+    '--base-url': 'baseUrl',
+    '--previous': 'previous',
+    '--manifest-out': 'manifestOut',
+  };
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === '--submit') args.submit = true;
-    else if (argv[i] === '--ref') args.ref = argv[++i];
-    else if (argv[i] === '--dir') args.dir = argv[++i];
-    else if (argv[i] === '--base-url') args.baseUrl = argv[++i];
+    const flag = argv[i];
+    if (flag === '--submit') args.submit = true;
+    else if (flag in valued) {
+      const value = argv[i + 1];
+      if (value === undefined || value.startsWith('--')) throw new Error(`${flag} needs a value`);
+      args[valued[flag]] = value;
+      i += 1;
+    } else throw new Error(`unknown argument ${JSON.stringify(flag)} (known: --submit, --ref, --dir, --base-url, --previous, --manifest-out)`);
   }
   return args;
+}
+
+// ---------------------------------------------------------------------------
+// Changed URLs only (2026-11-28). Kept in this file, not a module of its own,
+// because the deploy job runs it with secrets and .github/ci-policy.yaml
+// accepts this file (privileged_code_accepted), not a new one.
+
+/**
+ * Which URLs changed since the last deploy, so IndexNow hears about those and
+ * not about the whole site again.
+ *
+ * ## Why this exists
+ *
+ * Until 2026-11-28 every finished deploy of marisstella.app submitted every
+ * URL the sitemaps list: 13,349 of them in two requests on run 46086136040,
+ * and main deploys many times a day. The protocol asks for the opposite. The
+ * IndexNow FAQ (https://www.indexnow.org/faq, read through a search on
+ * 2026-11-28) says to submit URLs when content is added, updated or deleted,
+ * to submit only content that has actually changed, and to submit every URL
+ * only after a migration or redesign. Bing's getting-started page
+ * (https://www.bing.com/indexnow/getstarted) says the same: publish the URLs
+ * that changed. The documentation lists 429 as "Too Many Requests (potential
+ * Spam)". Resending 13,000 unchanged URLs dozens of times a day looks like
+ * that, and four weeks after the domain went live no search sampled from a
+ * session finds a single page of it (platform/seo/STATUS.md).
+ *
+ * ## How
+ *
+ * The deploy writes `indexnow-manifest.json` at the site root: for each URL
+ * it announces, a short hash of the file that serves it. Before the next
+ * deploy replaces the site, the workflow downloads the live manifest; after
+ * the deploy, `--previous <that file>` submits only the URLs
+ * whose hash differs, the new ones, and the removed ones (the FAQ asks for
+ * 404s too, so engines drop them). With no readable previous manifest (the
+ * first deploy, or a fetch that failed) it submits everything, as before.
+ *
+ * Pure functions apart from the reads `readFile` does; no network.
+ */
+
+export const MANIFEST_FILE = 'indexnow-manifest.json';
+/** With `--dir` and no `--previous`, a previous manifest saved here in the dir is used. */
+export const PREVIOUS_FILE = 'indexnow-previous.json';
+export const MANIFEST_VERSION = 1;
+
+/** A short content hash: 16 hex characters of SHA-256, plenty for change detection. */
+export function pageHash(text) {
+  return createHash('sha256').update(String(text)).digest('hex').slice(0, 16);
+}
+
+/**
+ * The files that might serve a URL, most likely first, as paths relative to
+ * the site root. `/x/` is `x/index.html`; an extensionless `/x/page` is
+ * `x/page.html` (the Workers static-asset pretty URL) or `x/page/index.html`;
+ * anything with an extension is itself. Null for a URL outside `baseUrl`.
+ */
+export function candidateFiles(url, baseUrl) {
+  if (!url.startsWith(baseUrl)) return null;
+  let rel = url.slice(baseUrl.length).split('#')[0].split('?')[0];
+  try {
+    rel = decodeURIComponent(rel);
+  } catch {
+    return null;
+  }
+  if (rel.split('/').includes('..')) return null;
+  if (rel === '' || rel.endsWith('/')) return [`${rel}index.html`];
+  const last = rel.slice(rel.lastIndexOf('/') + 1);
+  if (last.includes('.')) return [rel];
+  return [`${rel}.html`, `${rel}/index.html`, rel];
+}
+
+/**
+ * The manifest for these URLs: `{ version, pages: { url: hash } }`. A URL
+ * whose file cannot be read is left out, so it counts as new next time
+ * rather than as unchanged.
+ */
+export async function buildManifest(readFile, urls, baseUrl) {
+  const pages = {};
+  for (const url of urls) {
+    const files = candidateFiles(url, baseUrl);
+    if (!files) continue;
+    for (const file of files) {
+      let text;
+      try {
+        text = await readFile(file);
+      } catch {
+        continue;
+      }
+      pages[url] = pageHash(text);
+      break;
+    }
+  }
+  return { version: MANIFEST_VERSION, pages };
+}
+
+/**
+ * A previous manifest from its JSON text, or null when it is missing, not
+ * JSON, another version, or the wrong shape. Null means "submit everything".
+ */
+export function parseManifest(text) {
+  if (typeof text !== 'string' || text.trim() === '') return null;
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (!data || data.version !== MANIFEST_VERSION) return null;
+  const { pages } = data;
+  if (!pages || typeof pages !== 'object' || Array.isArray(pages)) return null;
+  for (const value of Object.values(pages)) if (typeof value !== 'string') return null;
+  return data;
+}
+
+/**
+ * What to announce, comparing the previous manifest with the current one:
+ * `added` (no previous hash), `changed` (a different hash), `removed` (in the
+ * previous manifest, gone now), and `unchanged`, a count. `urls` is the three
+ * lists together, sorted, which is what gets submitted.
+ */
+export function diffManifests(previous, current) {
+  const before = previous.pages;
+  const after = current.pages;
+  const added = [];
+  const changed = [];
+  const removed = [];
+  let unchanged = 0;
+  for (const [url, hash] of Object.entries(after)) {
+    if (!Object.hasOwn(before, url)) added.push(url);
+    else if (before[url] !== hash) changed.push(url);
+    else unchanged += 1;
+  }
+  for (const url of Object.keys(before)) if (!Object.hasOwn(after, url)) removed.push(url);
+  const urls = [...added, ...changed, ...removed].sort();
+  return { added: added.sort(), changed: changed.sort(), removed: removed.sort(), unchanged, urls };
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 
 if (isMain) {
-  const args = parseArgs(process.argv.slice(2));
+  let args;
+  try {
+    args = parseArgs(process.argv.slice(2));
+  } catch (err) {
+    console.error(`indexnow: ${err.message}`);
+    process.exit(2);
+  }
+  // The deploy job drops the live site's manifest into the announce copy
+  // under PREVIOUS_FILE, so its announce step needs no extra flag.
+  if (args.dir && !args.previous) {
+    const saved = path.join(args.dir, PREVIOUS_FILE);
+    try {
+      await fs.access(saved);
+      args.previous = saved;
+    } catch {
+      // None saved: every URL, as before.
+    }
+  }
   const readFile = readerFor(args);
-  const catalog = await readCatalog(readFile);
-
-  const resolved = resolveBaseUrl({
-    explicit: args.baseUrl,
-    catalog,
-    published: publishedBaseUrl(),
-    // publishedBaseUrl() reads the serving branch, so it is a second reading
-    // of *this* artifact only when this artifact is that branch's snapshot.
-    comparable: !args.dir && args.ref === SERVING_BRANCH,
-  });
+  // A missing ref or a bad --base-url is a user error with a message already
+  // written for it; print that, not a stack trace (audit 2026-11-07, defect 2).
+  let catalog;
+  let resolved;
+  try {
+    catalog = await readCatalog(readFile);
+    resolved = resolveBaseUrl({
+      explicit: args.baseUrl,
+      catalog,
+      published: publishedBaseUrl(),
+      // publishedBaseUrl() reads the serving branch, so it is a second reading
+      // of *this* artifact only when this artifact is that branch's snapshot.
+      comparable: !args.dir && args.ref === SERVING_BRANCH,
+    });
+  } catch (err) {
+    console.error(`indexnow: ${err?.message || err}`);
+    process.exit(1);
+  }
   if (resolved.source === 'conflict') {
     const { artifact, published, via } = resolved.conflict;
     console.error(
@@ -543,7 +776,9 @@ if (isMain) {
   try {
     const walked = await urlsFromSitemaps(readFile, baseUrl);
     fromSitemaps = walked.urls;
-    sitemapNote = `${fromSitemaps.length} from ${walked.childCount} published sitemap(s)`;
+    const read =
+      walked.readCount === walked.childCount ? `${walked.childCount}` : `${walked.readCount} of ${walked.childCount}`;
+    sitemapNote = `${fromSitemaps.length} from ${read} published sitemap(s)`;
     for (const warning of walked.warnings) console.error(`indexnow: warning — ${warning}`);
   } catch (err) {
     // Not fatal: the catalogue floor is still a correct, useful submission,
@@ -558,24 +793,63 @@ if (isMain) {
         `  ${err?.message || err}`,
     );
   }
-  const urls = [...new Set([...fromCatalog, ...fromSitemaps])].sort();
+  const { kept: allUrls, dropped } = scopeToSite([...new Set([...fromCatalog, ...fromSitemaps])].sort(), baseUrl);
+  if (dropped.length) {
+    console.error(
+      `indexnow: warning — ${dropped.length} URL(s) are not under ${baseUrl} and were left out ` +
+        '(IndexNow rejects a whole request that names one): ' +
+        `${dropped.slice(0, 5).join(', ')}${dropped.length > 5 ? ', …' : ''}`,
+    );
+  }
 
-  if (urls.length === 0) {
+  if (allUrls.length === 0) {
     console.error('indexnow: catalog.json named no URLs — refusing to submit an empty list.');
     process.exit(1);
   }
-  if (urls.length > MAX_URLS_PER_REQUEST) {
-    console.error(
-      `indexnow: ${urls.length} URLs exceeds the ${MAX_URLS_PER_REQUEST}-per-request protocol ` +
-        'limit. This script does not batch yet — split the call or extend it before running.',
-    );
-    process.exit(1);
-  }
 
+  // Only what changed since the last deploy ("Changed URLs only" above says why).
+  // The manifest is built only when asked for: it reads every page.
+  let urls = allUrls;
+  let changeNote = 'every URL (no --previous manifest given)';
+  if (args.previous || args.manifestOut) {
+    const current = await buildManifest(readFile, allUrls, baseUrl);
+    if (args.manifestOut) {
+      await fs.writeFile(args.manifestOut, `${JSON.stringify(current)}\n`);
+      console.log(`indexnow: wrote ${Object.keys(current.pages).length} page hash(es) to ${args.manifestOut}`);
+    }
+    if (args.previous) {
+      let text = null;
+      try {
+        text = await fs.readFile(args.previous, 'utf8');
+      } catch {
+        // Missing: the first deploy, or the live manifest could not be fetched.
+      }
+      const previous = parseManifest(text);
+      if (!previous) {
+        changeNote = `every URL (${args.previous} is missing or not a manifest)`;
+      } else {
+        const diff = diffManifests(previous, current);
+        const { kept } = scopeToSite(diff.urls, baseUrl);
+        urls = kept;
+        changeNote =
+          `changed since the last deploy: ${diff.added.length} added, ${diff.changed.length} changed, ` +
+          `${diff.removed.length} removed, ${diff.unchanged} unchanged and left out`;
+      }
+    }
+  }
+  if (urls.length === 0) {
+    console.log(`indexnow: nothing to announce; ${changeNote}.`);
+    process.exit(0);
+  }
   const payload = buildPayload({ baseUrl, urls });
+  const planned = batches(urls);
 
   console.log(`indexnow: ${urls.length} URL(s) from ${args.dir ? `dir ${args.dir}` : `ref ${args.ref}`}`);
+  if (planned.length > 1) {
+    console.log(`  batches:     ${planned.length} requests (${planned.map((b) => b.length).join(' + ')}; at most ${MAX_URLS_PER_REQUEST} each)`);
+  }
   console.log(`  sources:     ${fromCatalog.length} from catalog.json, ${sitemapNote}`);
+  console.log(`  submitting:  ${changeNote}`);
   console.log(`  origin:      ${baseUrl} (from ${resolved.source})`);
   console.log(`  host:        ${payload.host}`);
   console.log(`  keyLocation: ${payload.keyLocation}`);
@@ -588,7 +862,9 @@ if (isMain) {
 
   await assertKeyFilePublished(readFile);
 
-  const result = await submit(payload);
+  const sent = await submitInBatches({ baseUrl, urls });
+  const { result } = sent[sent.length - 1];
+  const where = planned.length > 1 ? ` (batch ${sent.length} of ${planned.length})` : '';
 
   // Both shapes of "this host cannot reach IndexNow" land here: the request
   // rejecting outright, and an egress proxy answering in IndexNow's place.
@@ -599,7 +875,7 @@ if (isMain) {
       ? `${result.status}, from this host's egress proxy rather than from IndexNow`
       : null;
   if (noEgress) {
-    console.error(`\nPOST ${INDEXNOW_ENDPOINT} -> ${noEgress}`);
+    console.error(`\nPOST ${INDEXNOW_ENDPOINT}${where} -> ${noEgress}`);
     if (result.body) console.error(`  ${String(result.body).trim()}`);
     console.error(
       'indexnow: the request never reached IndexNow, so nothing was submitted and nothing\n' +
@@ -610,10 +886,17 @@ if (isMain) {
     process.exit(EXIT_NO_EGRESS);
   }
 
-  console.log(`\nPOST ${INDEXNOW_ENDPOINT} -> ${result.status}`);
-  if (result.body) console.log(result.body);
+  for (const [i, s] of sent.entries()) {
+    const label = planned.length > 1 ? ` (batch ${i + 1} of ${planned.length}, ${s.size} URLs)` : '';
+    console.log(`\nPOST ${INDEXNOW_ENDPOINT}${label} -> ${s.result.status}`);
+    if (s.result.body) console.log(s.result.body);
+  }
   if (!result.ok) {
-    console.error('indexnow: submission was not accepted — see status and body above.');
+    const done = sent.slice(0, -1).reduce((n, s) => n + s.size, 0);
+    console.error(
+      `indexnow: submission was not accepted${where} — see status and body above` +
+        (done ? `; the ${done} URL(s) in earlier batches were accepted.` : '.'),
+    );
     process.exit(1);
   }
 }

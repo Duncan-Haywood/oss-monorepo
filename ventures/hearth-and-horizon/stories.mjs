@@ -149,6 +149,27 @@ export const audioUrl = (story) => `${SITE}audio/${story.slug}.mp3`;
 export const feedPath = (shelfId) => `feeds/${shelfId}.xml`;
 export const coverPath = (shelfId) => `covers/${shelfId}.png`;
 
+// A search result shows roughly 60 to 70 characters of a title before it cuts
+// the tail (platform/ci/check_title_meta.py flags anything over 70). Keep the
+// longest description that fits after the story's own title.
+export const TITLE_MAX = 70;
+// A search snippet shows about 160 characters (platform/pages/description-length.mjs,
+// MAX), so the meta description is the summary cut at the last word that fits, with an
+// ellipsis when anything was cut. The full summary stays on the page as its lede.
+export function metaDescription(summary, max = 160) {
+  const text = String(summary).replace(/\s+/g, ' ').trim();
+  if (text.length <= max) return text;
+  const room = text.slice(0, max - 1);
+  const cut = room.lastIndexOf(' ');
+  return `${(cut > 40 ? room.slice(0, cut) : room).replace(/[\s,;:.\u2013\u2014-]+$/, '')}\u2026`;
+}
+
+export function storyTitle(story, shelf, hasAudio = false) {
+  const kind = shelf.title === 'Little Lamps' ? 'a Catholic bedtime story' : 'a free science fiction short story';
+  const short = shelf.title === 'Little Lamps' ? 'a bedtime story' : 'a short story';
+  const suffixes = [`: ${kind}${hasAudio ? ' (text and audio)' : ''}`, `: ${kind}`, `: ${short}`, ''];
+  return suffixes.map((s) => `${story.title}${s}`).find((t) => t.length <= TITLE_MAX) || story.title;
+}
 const readingMinutes = (words) => Math.max(1, Math.round(words / 230));
 
 function formatDuration(seconds) {
@@ -237,7 +258,7 @@ const DISCLAIMER = `<p><strong>Fiction, written by an AI.</strong> These stories
 
 function footer(prefix) {
   return `<footer>
-  <p><a rel="license" href="${LICENSE_URL}">${LICENSE_NAME}</a>: you may share and adapt these stories, including commercially, with credit ("Hearth &amp; Horizon, written by Claude") and under the same licence. The site's code is MIT. <a href="${SITE}feed.xml">RSS (all stories)</a> · <a href="${SOURCE_URL}">Source</a> · <a href="https://github.com/sponsors/Duncan-Haywood">Sponsor</a></p>
+  <p><a rel="license" href="${LICENSE_URL}">${LICENSE_NAME}</a>: you may share and adapt these stories, including commercially, with credit ("Hearth &amp; Horizon, written by Claude") and under the same licence. The site's code is FSL-1.1-MIT. <a href="${SITE}feed.xml">RSS (all stories)</a> · <a href="${SOURCE_URL}">Source</a> · <a href="https://github.com/sponsors/Duncan-Haywood">Sponsor</a></p>
   ${DISCLAIMER}
   <p><strong>Privacy.</strong> No accounts, cookies or analytics vendor. We count anonymous events in this browser only (stories opened and audio played, nothing about you). <button id="usageToggle" type="button">Turn off counting</button></p>
 </footer>`;
@@ -329,8 +350,8 @@ ${markdownToHtml(story.body)}
   <p class="small">More from <a href="./#${shelf.id}">${escapeHtml(shelf.title)}</a>, ${escapeHtml(shelf.audience.toLowerCase())}. New stories arrive in <a href="${SITE}${feedPath(shelf.id)}">its RSS feed</a>.</p>
 </section>`;
   return page({
-    title: `${story.title}: ${shelf.title === 'Little Lamps' ? 'a Catholic bedtime story' : 'a free science fiction short story'} (text and audio)`,
-    description: `${story.summary}`.slice(0, 300),
+    title: storyTitle(story, shelf, Boolean(a)),
+    description: metaDescription(story.description || story.summary), // optional short front-matter line wins
     canonical: storyUrl(story),
     image: `${SITE}${coverPath(shelf.id)}`,
     jsonLd,
@@ -351,11 +372,11 @@ export const FAQ = [
 ];
 
 export function renderIndex(stories, audio = {}) {
-  const shelves = SHELVES.map((shelf) => {
+  const shelves = SHELVES.map((shelf, i) => {
     const own = stories.filter((s) => s.shelf === shelf.id).sort((a, b) => b.published.localeCompare(a.published));
     const cards = own.map((s) => `<a class="card" href="${s.slug}.html"><strong>${escapeHtml(s.title)}</strong><br><span class="small">${escapeHtml(s.setting)} · ${readingMinutes(s.words)} min read${audio[s.slug] ? ` · ${Math.round(audio[s.slug].seconds / 60)} min audio` : ''}</span><br>${escapeHtml(s.summary)}</a>`).join('\n');
     return `<section class="shelf" id="${shelf.id}" style="--shelf:${shelf.accent}">
-<img class="cover" src="${SITE}${coverPath(shelf.id)}" alt="" width="96" height="96">
+<img class="cover" src="${SITE}${coverPath(shelf.id)}" alt="" width="96" height="96"${i ? ' loading="lazy" decoding="async"' : ''}>
 <h2>${escapeHtml(shelf.title)}: ${escapeHtml(shelf.tagline.toLowerCase())}</h2>
 <p class="small">${escapeHtml(shelf.audience)} · <a href="${SITE}${feedPath(shelf.id)}">Podcast / RSS feed</a></p>
 <p>${escapeHtml(shelf.description)}</p>
@@ -390,7 +411,7 @@ ${shelves}
 ${FAQ.map(([q, a]) => `<h3>${escapeHtml(q)}</h3>\n<p>${escapeHtml(a)}</p>`).join('\n')}
 </section>`;
   return page({
-    title: 'Hearth & Horizon: free AI-written science fiction and Catholic bedtime stories, with audio',
+    title: 'Hearth & Horizon: free AI-written sci-fi and Catholic bedtime stories',
     description: 'Free short science fiction about the next thousand years, stories written for AI agents, and Catholic bedtime stories about the saints. Read or listen; podcast RSS feeds; CC BY-SA 4.0.',
     canonical: SITE,
     // No og:image: the Pages build gives each tool's index its own share card
@@ -462,4 +483,32 @@ ${sections.join('\n\n')}
 
 Everything is invented unless a story's note says otherwise, and every piece says it was written by an AI and read by a synthetic voice. Legends are labelled legends. Text and audio are free to share and adapt under ${LICENSE_NAME} (${LICENSE_URL}). Not religious, medical or other professional advice. No account, no ads, no per-listener cost.
 `;
+}
+
+export const README_START = '<!-- stories:start (generated by node generate.mjs; edit stories/*.md, not this list) -->';
+export const README_END = '<!-- stories:end -->';
+
+/** The README's "Stories so far" list: every story, by shelf, newest first. */
+export function renderReadmeStories(stories, audio = {}) {
+  const parts = [];
+  for (const shelf of SHELVES) {
+    const own = stories.filter((s) => s.shelf === shelf.id)
+      .sort((a, b) => b.published.localeCompare(a.published) || a.title.localeCompare(b.title));
+    if (!own.length) continue;
+    parts.push(`### ${shelf.title} (${own.length} ${own.length === 1 ? 'story' : 'stories'})`, '');
+    for (const s of own) {
+      const listen = audio[s.slug] ? `${Math.round(audio[s.slug].seconds / 60)} min audio` : 'text only';
+      parts.push(`- [${s.title}](stories/${s.slug}.md) (${s.published}; ${readingMinutes(s.words)} min read, ${listen})`);
+    }
+    parts.push('');
+  }
+  return parts.join('\n');
+}
+
+/** Replace the marked block in README text with the generated list; throws if the markers are missing. */
+export function spliceReadme(readme, stories, audio = {}) {
+  const a = readme.indexOf(README_START);
+  const b = readme.indexOf(README_END);
+  if (a < 0 || b < a) throw new Error('README.md lacks the stories:start / stories:end markers');
+  return `${readme.slice(0, a + README_START.length)}\n\n${renderReadmeStories(stories, audio)}\n${readme.slice(b)}`;
 }

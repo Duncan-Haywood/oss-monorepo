@@ -4,7 +4,7 @@ A free browser tool that splits a wedding budget across 14 categories using gues
 count, region, season and up to three priorities. Entirely client-side; nothing is
 uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/wedding-budget-allocator/
+**Live tool:** https://marisstella.app/wedding-budget-allocator/
 
 After using this, you can now **see where a total budget should go, what each extra
 guest costs, and how many guests make a tight budget realistic**, which used to mean
@@ -41,4 +41,4 @@ live only in local storage and can be turned off on the page.
 ## Run
 
 Static ES modules, no build step: open `index.html`, or `node --test`.
-MIT licensed; support is optional via GitHub Sponsors.
+FSL-1.1-MIT licensed; support is optional via GitHub Sponsors.

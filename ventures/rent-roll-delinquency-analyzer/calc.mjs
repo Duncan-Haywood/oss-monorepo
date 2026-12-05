@@ -12,7 +12,7 @@ export const CHRONIC_MIN_CHARGES = 3;
 
 const ALIASES = {
   due: ["due date", "charge date", "date due", "rent due", "period", "month", "due", "date", "posted", "posting date"],
-  unit: ["unit", "unit number", "unit #", "apt", "apartment", "property", "address", "tenant", "tenant name", "resident", "renter", "lease", "name"],
+  unit: ["unit", "unit number", "unit #", "apt", "apartment", "tenant", "tenant name", "resident", "renter", "lease", "property", "address", "name"],
   amount: ["amount due", "rent due amount", "charge amount", "charged", "rent amount", "monthly rent", "rent charged", "billed", "charge", "rent", "due amount", "amount"],
   paid: ["amount paid", "paid amount", "payment amount", "payments", "received", "collected", "payment", "paid"],
   paidOn: ["date paid", "paid date", "payment date", "paid on", "received date", "date received", "deposit date", "cleared"],
@@ -21,7 +21,7 @@ const ALIASES = {
 export function parseNumber(v, decimalComma = false) {
   let s = String(v ?? "").trim();
   if (s === "" || /^[-–—\s]+$/.test(s)) return 0;
-  const neg = /^\(.*\)$/.test(s) || /^[-−]/.test(s);
+  const neg = /\([^()]*\d[^()]*\)/.test(s) || /^[^0-9]*[-−–—]/.test(s);
   s = s.replace(/[^0-9.,]/g, "");
   s = decimalComma ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
   const n = Number(s);
@@ -45,24 +45,26 @@ export function detectDelimiter(text) {
 
 export function parseCsv(text, delim = ",") {
   const rows = [];
-  let row = [], field = "", quoted = false;
-  const src = String(text ?? "").replace(/^﻿/, "");
+  // Each row carries a non-enumerable `line`: the file line it starts on,
+  // so a reader can name it after blank lines or quoted line breaks.
+  let row = [], field = "", quoted = false, line = 1, start = 1;
+  const src = String(text ?? "").replace(/^\uFEFF/, "");
   for (let i = 0; i < src.length; i++) {
     const c = src[i];
     if (quoted) {
       if (c === '"') { if (src[i + 1] === '"') { field += '"'; i++; } else quoted = false; }
-      else field += c;
+      else { field += c; if (c === "\n" || (c === "\r" && src[i + 1] !== "\n")) line++; }
     } else if (c === '"') quoted = true;
     else if (c === delim) { row.push(field); field = ""; }
     else if (c === "\n" || c === "\r") {
       if (c === "\r" && src[i + 1] === "\n") i++;
       row.push(field); field = "";
-      if (row.some((f) => f.trim() !== "")) rows.push(row);
-      row = [];
+      if (row.some((f) => f.trim() !== "")) rows.push(Object.defineProperty(row, "line", { value: start }));
+      row = []; start = ++line;
     } else field += c;
   }
   row.push(field);
-  if (row.some((f) => f.trim() !== "")) rows.push(row);
+  if (row.some((f) => f.trim() !== "")) rows.push(Object.defineProperty(row, "line", { value: start }));
   return rows;
 }
 
@@ -70,10 +72,10 @@ export function parseWhen(v, dmy = false) {
   const s = String(v ?? "").trim();
   if (!s) return null;
   let y, mo, d, rest = "";
-  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(.*)$/);
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?!\d)(.*)$/);
   if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; rest = m[4]; }
   else {
-    m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})(.*)$/);
+    m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})(?!\d)(.*)$/);
     if (!m) return null;
     const a = +m[1], b = +m[2];
     y = +m[3]; if (y < 100) y += 2000;
@@ -95,14 +97,18 @@ export function parseWhen(v, dmy = false) {
 }
 
 export function detectDmy(values) {
-  let first = false, second = false;
+  // Dots ("03.06.2026") are the European day.month.year form; no locale
+  // writes month.day.year, so a dotted file is day-first unless a second part
+  // is above 12 (red team 2026-11-15).
+  let first = false, second = false, dotted = false;
   for (const v of values) {
-    const m = String(v ?? "").trim().match(/^(\d{1,2})[/.-](\d{1,2})[/.-]\d{2,4}/);
+    const m = String(v ?? "").trim().match(/^(\d{1,2})([/.-])(\d{1,2})\2\d{2,4}/);
     if (!m) continue;
     if (+m[1] > 12) first = true;
-    if (+m[2] > 12) second = true;
+    if (+m[3] > 12) second = true;
+    if (m[2] === ".") dotted = true;
   }
-  return first && !second;
+  return (first || dotted) && !second;
 }
 function findColumns(header) {
   const norm = header.map((h) => h.trim().toLowerCase());
@@ -120,14 +126,16 @@ const DAY = 86400000;
 const r2 = (n) => Math.round(n * 100) / 100;
 const isBlank = (s) => s === "" || /^[-–—\s]+$/.test(s);
 const norm = (s) => String(s ?? "").toLowerCase().replace(/\s+/g, " ").trim();
-const usd = (n) => (n < 0 ? "-" : "") + "$" + Math.abs(Math.round(n)).toLocaleString("en-US");
+const usd = (n) => ((t) => (n < 0 && /[1-9∞]/.test(t) ? "-" : "") + t)("$" + Math.abs(Math.round(n)).toLocaleString("en-US"));
 const monthKey = (t) => new Date(t).toISOString().slice(0, 7);
 const days = (a, b) => Math.round((a - b) / DAY);
 
 // Returns { items, skipped, columns, dmy, error }. An item is
 // { line, unit, due, amount, paid, paidOn } with amounts in dollars, positive.
 // A row with no amount but a payment is a payment-only line and is kept with
-// amount 0 so the money still counts as collected.
+// amount 0; a negative amount (a credit or concession) becomes the same kind of
+// line, money in rather than money owed. analyze() applies both to the unit's
+// oldest unpaid charge, the way a residential ledger applies payments.
 export function normalizeRows(table, { decimalComma = false } = {}) {
   const empty = { items: [], skipped: [], columns: {}, dmy: false };
   if (!table.length) return { ...empty, error: "The file is empty." };
@@ -143,7 +151,7 @@ export function normalizeRows(table, { decimalComma = false } = {}) {
   const items = [], skipped = [];
   for (let i = h + 1; i < table.length; i++) {
     const line = table[i];
-    const lineNo = i + 1;
+    const lineNo = table[i].line ?? i + 1;
     if (line.every((x) => !String(x).trim())) continue;
     const first = String(line[0] ?? "").trim().toLowerCase();
     if (/^(total|totals|subtotal|grand total|summary)\b/.test(first)) { skipped.push({ line: lineNo, reason: "total row" }); continue; }
@@ -159,7 +167,8 @@ export function normalizeRows(table, { decimalComma = false } = {}) {
     const paidRaw = get(line, "paidOn");
     const paidOn = isBlank(paidRaw) ? null : parseWhen(paidRaw, dmy);
     if (!isBlank(paidRaw) && !paidOn) { skipped.push({ line: lineNo, reason: "paid date not readable" }); continue; }
-    items.push({ line: lineNo, unit, due: due.t, amount: r2(Math.abs(amount)), paid: r2(Math.max(paid, 0)), paidOn: paidOn ? paidOn.t : null });
+    const credit = amount < 0;
+    items.push({ line: lineNo, unit, due: due.t, amount: credit ? 0 : r2(amount), paid: r2(Math.max(paid, 0) + (credit ? -amount : 0)), paidOn: paidOn ? paidOn.t : credit ? due.t : null, ...(credit ? { credit: true } : {}) });
   }
   if (!items.length) return { ...empty, skipped, columns: cols, dmy, error: "No charges could be read from the file. " + (skipped.length ? `${skipped.length} row(s) were skipped (first: line ${skipped[0].line}, ${skipped[0].reason}).` : "") };
   return { items, skipped, columns: cols, dmy };
@@ -185,9 +194,10 @@ export function analyze(rawItems, { asOf = null, graceDays = DEFAULT_GRACE_DAYS,
   // A payment dated after the as-of day had not happened yet on that day.
   const due = rawItems.filter((x) => x.due <= asOfT).map((x) => (x.paidOn !== null && x.paidOn > asOfT ? { ...x, paid: 0, paidOn: null } : x));
   if (!due.length) return { invalid: "No charges fall due on or before the date you chose." };
+  const loose = applyLoosePayments(due);
 
   // One record per charge: what is still owed, and how late it was paid or is.
-  const rows = due.map((x) => {
+  const rows = loose.items.map((x) => {
     const owed = r2(Math.max(x.amount - x.paid, 0));
     const over = r2(Math.max(x.paid - x.amount, 0));
     const paidInFull = x.amount > 0 && x.paid >= x.amount;
@@ -261,6 +271,7 @@ export function analyze(rawItems, { asOf = null, graceDays = DEFAULT_GRACE_DAYS,
   if (chronic.length) findings.push({ severity: "medium", title: `Habitually late: ${chronic.map((u) => u.label).join(", ")}`, detail: chronic.map((u) => `${u.label}: late on ${u.lateCount} of ${u.charges} charges (more than ${grace} day${grace === 1 ? "" : "s"} after due), averaging ${u.avgDaysLate.toFixed(1)} days`).join("; ") + `. A unit needs ${minCharges} late payments and half its charges late to be listed.` });
   if (lateRows.length && fee > 0) findings.push({ severity: "info", title: `${lateRows.length} charge${lateRows.length === 1 ? "" : "s"} paid late or still unpaid past the ${grace}-day grace, worth ${usd(lateFeesAllowed)} at a ${usd(fee)} fee`, detail: `An upper bound: it assumes your lease gives a flat ${usd(fee)} fee after ${grace} days and that local law permits it. Many places cap late fees, require a longer grace period, or forbid them, and a fee already charged is not in this file, so it is not netted off. Check before billing.` });
   if (partialCount) findings.push({ severity: "info", title: `${partialCount} charge${partialCount === 1 ? "" : "s"} paid in part`, detail: `${usd(rows.filter((x) => x.partial).reduce((s, x) => s + x.owed, 0))} is still owed on them. Whether accepting a part-payment affects a notice you have served depends on where you are; ask before you deposit one.` });
+  if (loose.rows) findings.push({ severity: "info", title: `${loose.rows} payment or credit row${loose.rows === 1 ? "" : "s"} applied to the oldest unpaid charges`, detail: `${usd(loose.amount)} on rows with no charge of their own was applied to the same unit's unpaid charges, oldest due date first, in payment-date order. A charge counts as paid on the date of the payment that cleared it.` });
   if (total.overpaid > 0) findings.push({ severity: "info", title: `${usd(total.overpaid)} was paid over what was charged`, detail: "Overpayments are not netted against other charges; they may be a prepayment or a wrong amount entered. They are shown here so the collected figure is not overstated." });
   if (undated) findings.push({ severity: "medium", title: "No payment dates were found", detail: "Without a Date Paid column, a paid charge's lateness is unknown, so on-time rates and habitually-late units cannot be worked out. Balances and aging are still correct." });
   if (total.owed === 0) findings.push({ severity: "info", title: "Nothing is owed as of " + dateStr(asOfT), detail: "Every charge that fell due on or before that date is paid in full." });
@@ -271,14 +282,44 @@ export function analyze(rawItems, { asOf = null, graceDays = DEFAULT_GRACE_DAYS,
   };
 }
 
-export const money = (n) => (Number.isFinite(n) ? (n < 0 ? "-" : "") + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "–");
+// Payment-only and credit rows (amount 0, paid > 0) carry money not tied to a
+// charge: most ledgers export charges and payments on separate rows. Apply that
+// money to the same unit's open charges, oldest due date first, taking payments
+// in date order; a charge cleared by one is paid on that payment's date. Money
+// left over stays on its row and shows as overpaid.
+function applyLoosePayments(list) {
+  const items = list.map((x) => ({ ...x }));
+  const units = new Map();
+  for (const x of items) { const k = norm(x.unit); (units.get(k) ?? units.set(k, []).get(k)).push(x); }
+  let rows = 0, amount = 0;
+  for (const group of units.values()) {
+    const payments = group.filter((x) => x.amount === 0 && x.paid > 0).sort((a, b) => (a.paidOn ?? a.due) - (b.paidOn ?? b.due));
+    const open = group.filter((x) => x.amount > 0 && x.paid < x.amount).sort((a, b) => a.due - b.due);
+    for (const p of payments) {
+      const when = p.paidOn ?? p.due;
+      const before = p.paid;
+      for (const c of open) {
+        if (p.paid <= 0) break;
+        const take = Math.min(r2(c.amount - c.paid), p.paid);
+        if (take <= 0) continue;
+        c.paid = r2(c.paid + take);
+        p.paid = r2(p.paid - take);
+        if (c.paid >= c.amount) c.paidOn = c.paidOn === null ? when : Math.max(c.paidOn, when);
+      }
+      if (p.paid < before) { rows++; amount += before - p.paid; }
+    }
+  }
+  return { items: items.filter((x) => x.amount > 0 || x.paid > 0), rows, amount: r2(amount) };
+}
+
+export const money = (n) => (Number.isFinite(n) ? ((t) => (n < 0 && /[1-9∞]/.test(t) ? "-" : "") + t)(Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })) : "–");
 export const pct = (n) => (Number.isFinite(n) ? (n * 100).toFixed(0) + "%" : "–");
 export const dateStr = (t) => new Date(t).toISOString().slice(0, 10);
 
 // Plain text for pasting into a note, an email to a partner or a bookkeeper.
 export function summaryText(r) {
   const s = r.summary;
-  const m = (n) => (Number.isFinite(n) ? (n < 0 ? "-" : "") + "$" + Math.abs(Math.round(n)).toLocaleString("en-US") : "n/a");
+  const m = (n) => (Number.isFinite(n) ? ((t) => (n < 0 && /[1-9∞]/.test(t) ? "-" : "") + t)("$" + Math.abs(Math.round(n)).toLocaleString("en-US")) : "n/a");
   const lines = [
     `Rent ledger ${dateStr(s.from)} to ${dateStr(s.to)}: ${s.charges} charges on ${s.units} unit(s), ${m(s.billed)} billed, ${m(s.collected)} collected (${pct(s.collectedRate)}), ${m(s.owed)} unpaid`,
   ];
@@ -316,4 +357,24 @@ export function sampleCsv() {
     }
   }
   return lines.join("\n");
+}
+
+// Decimal comma or decimal point, read from the amounts themselves: a last
+// separator followed by one or two digits ("12,50", "1.234,56" or "12.50",
+// "1,234.56") is a vote, as is a "1.234,"/"1,234." grouping pattern. With no
+// telling value (whole numbers, "1,234") a semicolon-delimited file is taken
+// as decimal comma, as before. `table` is the parsed rows, header included.
+export function detectDecimalComma(table, delim = ",") {
+  let comma = 0, dot = 0;
+  for (const row of table) {
+    for (const cell of row) {
+      const s = String(cell ?? "").trim();
+      if (!/\d/.test(s) || /[a-z]{3,}/i.test(s.replace(/usd|eur|gbp|cad|aud/gi, ""))) continue;
+      if (/^\d{1,4}[/.-]\d{1,2}[/.-]\d{2,4}/.test(s) || /\d:\d\d/.test(s)) continue;
+      const v = s.replace(/[^0-9.,]/g, "");
+      if (/,\d{1,2}$/.test(v) || /\.\d{3},/.test(v)) comma += 1;
+      else if (/\.\d{1,2}$/.test(v) || /,\d{3}\./.test(v)) dot += 1;
+    }
+  }
+  return comma === dot ? delim === ";" : comma > dot;
 }

@@ -6,7 +6,7 @@
   <title>Self-Employed Schedule C Categorizer — Sort Your Bank CSV Into Schedule C Lines</title>
   <meta name="description" content="Free tool for freelancers, sole proprietors and gig workers: drop in your bank or card CSV and get income and expenses sorted into Schedule C lines, with estimated-tax payments, health insurance and equipment held out, a platform-fee check against your 1099 gross, and a CSV for your preparer.">
   <meta property="og:title" content="Self-Employed Schedule C Categorizer — free, private, in your browser">
-  <meta property="og:description" content="Bank CSV to Schedule C lines: receipts, advertising, contract labor, supplies, meals at 50 percent, with estimated tax, health insurance and equipment held out. Nothing leaves your device.">
+  <meta property="og:description" content="Bank CSV to Schedule C lines, with meals at 50 percent and estimated tax, health insurance and equipment held out. Nothing leaves your device.">
   <link rel="canonical" href="./index.html">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Self-Employed Schedule C Categorizer", "applicationCategory": "BusinessApplication", "operatingSystem": "Any modern browser", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Reads a bank or card CSV and sorts every transaction into an IRS Schedule C line for freelancers, sole proprietors and gig workers, holding estimated-tax payments, health insurance, equipment, loans and transfers out of the expenses. Runs entirely in your browser; the file is never uploaded.", "featureList": "Schedule C line totals per business, built-in and custom keyword rules, gross receipts check against 1099 figures, platform-fee warning, meals at 50 percent, equipment flags, duplicate detection, transfer pairing, CSV download"}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I get my self-employment income and expenses onto Schedule C from a bank statement?", "acceptedAnswer": {"@type": "Answer", "text": "Export the year's transactions as CSV from each bank or card account you use for the business, drop them in here, and add a \u201ckeyword => category\u201d rule for anything the built-in rules do not know. The tool sorts every transaction into a Schedule C line (gross receipts on line 1, advertising line 8, contract labor line 11, supplies line 22, and so on), shows totals per business, and lists what it could not categorise. Everything runs in your browser; the file is not uploaded."}}, {"@type": "Question", "name": "Why are my deposits lower than my 1099-K?", "acceptedAnswer": {"@type": "Answer", "text": "Stripe, PayPal, Square, Etsy and gig apps usually pay out after taking their fee, so the bank shows the net. Gross receipts on line 1 are the gross amount, and the fee is a deduction on line 10. Type the gross from your 1099-K or the platform's year-end report and the tool shows the gap against the deposits it found."}}, {"@type": "Question", "name": "Are my estimated tax payments a business expense?", "acceptedAnswer": {"@type": "Answer", "text": "No. Payments to the IRS or a state for your own income and self-employment tax are credited on Form 1040, not deducted on Schedule C. The tool holds them out of the expenses and shows the total so you can reconcile Form 1040-ES."}}, {"@type": "Question", "name": "Is self-employed health insurance a Schedule C expense?", "acceptedAnswer": {"@type": "Answer", "text": "No. It is an adjustment on Schedule 1 with its own limits, as are SEP-IRA and solo 401(k) contributions. The tool holds those payments out and lists the total so a preparer can enter them in the right place."}}, {"@type": "Question", "name": "How are meals treated?", "acceptedAnswer": {"@type": "Answer", "text": "Business meals are deductible at 50 percent on line 24b. The tool shows the deductible half and the amount spent. Only meals with a business purpose count, and a preparer may ask who you met and why."}}, {"@type": "Question", "name": "Does it decide whether a laptop or camera is an expense or depreciable equipment?", "acceptedAnswer": {"@type": "Answer", "text": "No. Purchases over your limit, or worded like a computer, camera or machine, are held out or flagged. Small items can often be deducted at once under the de minimis safe harbor; larger ones are depreciated or expensed by election. That is a decision for you and your preparer."}}, {"@type": "Question", "name": "Is my bank data uploaded?", "acceptedAnswer": {"@type": "Answer", "text": "No. The file is read in this browser tab and never leaves your device. There are no accounts, cookies or analytics vendors, and no bank login is asked for."}}]}</script>
@@ -36,7 +36,7 @@
     th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: #4c5a68; }
     .finding { border-bottom: 1px solid #ece7f2; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
-    .finding h4 { margin: 0 0 4px; font-size: .98rem; }
+    .finding h3 { margin: 0 0 4px; font-size: .98rem; }
     .pill { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
     .pill.high { background: #fde8e8; color: #9a3412; }
     .pill.medium { background: #fdf0d5; color: #7c5e10; }
@@ -141,11 +141,11 @@
     <p>Everything runs in your browser. Your file is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>csv_categorized</code>, <code>example_loaded</code>) are counted only in local storage on your device. The counts can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related: <a href="../quarterly-estimated-tax-calendar/">quarterly estimated tax calendar</a>, <a href="../1099k-reconciliation-worksheet/">1099-K reconciliation worksheet</a>, <a href="../mileage-log/">mileage log</a>, <a href="../home-office-deduction-calculator/">home office deduction calculator</a>, <a href="../rental-property-schedule-e-categorizer/">rental property Schedule E categorizer</a>.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
-    import { parseCsv, detectDelimiter, decodeBuffer, normalizeBank, parseRules, parseBusinessRules, analyze, reportCsv, summaryText, sampleCsv, money, CATEGORIES } from "./calc.mjs";
+    import { parseCsv, detectDelimiter, decodeBuffer, normalizeBank, parseRules, parseBusinessRules, analyze, reportCsv, summaryText, sampleCsv, money, CATEGORIES, detectDecimalComma } from "./calc.mjs";
     import { record, setUsageOptOut, usageOptedOut } from "./usage.mjs";
 
     const $ = (sel) => document.querySelector(sel);
@@ -153,12 +153,12 @@
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     let last = null;
     const num = (id, dflt) => { const v = parseFloat($(id).value); return Number.isFinite(v) ? v : dflt; };
-    const usd = (n) => (n < 0 ? "-$" : "$") + money(Math.abs(n));
+    const usd = (n) => ((t) => (n < 0 && /[1-9∞]/.test(t) ? "-$" : "$") + t)(money(Math.abs(n)));
     $("#cat-names").textContent = Object.entries(CATEGORIES).filter(([k]) => k !== "uncategorised").map(([k]) => k).join(", ");
 
     function run(text) {
       const d = detectDelimiter(text);
-      const b = normalizeBank(parseCsv(text, d), { decimalComma: d === ";", invertSign: $("#invert").checked, dayFirst: $("#dayfirst").checked });
+      const b = normalizeBank(parseCsv(text, d), { decimalComma: detectDecimalComma(parseCsv(text, d), d), invertSign: $("#invert").checked, dayFirst: $("#dayfirst").checked });
       if (b.error) { status.textContent = b.error; report.hidden = true; return false; }
       const rules = parseRules($("#rules").value), biz = parseBusinessRules($("#props").value);
       const a = analyze(b.txns, { userRules: rules.rules, businessRules: biz.rules, equipmentLimit: num("#safe", 2500), year: num("#year", NaN), reportedReceipts: num("#reported", NaN) });
@@ -166,7 +166,7 @@
       last = a;
       const t = a.totals;
       $("#report-stats").innerHTML = `${t.txns} transaction(s) from ${t.from} to ${t.to}, <strong>${t.categorisedPct}%</strong> categorised. Income <strong>${usd(t.income)}</strong>, expenses <strong>${usd(t.expenses)}</strong>, net profit <strong>${usd(t.net)}</strong> before self-employment tax and depreciation.`;
-      $("#report-findings").innerHTML = a.findings.length ? a.findings.map((f) => `<div class="finding"><h4><span class="pill ${f.severity}">${f.severity}</span>${esc(f.title)}</h4><p>${esc(f.detail)}</p></div>`).join("") : `<p class="note">Nothing stands out in the file.</p>`;
+      $("#report-findings").innerHTML = a.findings.length ? a.findings.map((f) => `<div class="finding"><h3><span class="pill ${f.severity}">${f.severity}</span>${esc(f.title)}</h3><p>${esc(f.detail)}</p></div>`).join("") : `<p class="note">Nothing stands out in the file.</p>`;
       $("#by-business").innerHTML = a.businesses.map((p) => `<h4>${esc(p.business)}</h4><div class="scroll"><table><thead><tr><th scope="col">Line</th><th scope="col">Item</th><th class="n" scope="col">Amount</th></tr></thead><tbody><tr><td>1</td><th scope="row">Gross receipts or sales</th><td class="n">${money(p.receipts)}</td></tr>${p.otherIncome ? `<tr><td>6</td><th scope="row">Other business income</th><td class="n">${money(p.otherIncome)}</td></tr>` : ""}${p.lines.filter((l) => l.amount).map((l) => `<tr><td>${l.line}</td><th scope="row">${esc(l.label)}</th><td class="n">${money(l.amount)}</td></tr>`).join("")}<tr><td></td><th scope="row">Total expenses</th><td class="n">${money(p.expenses)}</td></tr><tr><td></td><th scope="row">Net profit before self-employment tax</th><td class="n">${money(p.net)}</td></tr></tbody></table></div><p class="note">${p.equipmentExcluded ? `Equipment and large purchases ${usd(p.equipmentExcluded)} held out. ` : ""}${p.estimatedTaxPaid ? `Estimated tax payments ${usd(p.estimatedTaxPaid)} held out. ` : ""}${p.scheduleOne ? `Health insurance or retirement ${usd(p.scheduleOne)} held out (Schedule 1).` : ""}</p>`).join("");
       $("#uncat").innerHTML = a.uncategorised.length ? a.uncategorised.map((r) => `<tr><td>${r.date}</td><td>${esc(r.desc)}</td><td class="n">${money(r.amount)}</td></tr>`).join("") : `<tr><td colspan="3">Every transaction was categorised.</td></tr>`;
       const flagged = a.bigItems.concat(a.personalish.filter((r) => !a.bigItems.includes(r)));
@@ -178,7 +178,7 @@
       $("#summary").value = summaryText(a);
       report.hidden = false;
       status.textContent = `Read ${b.txns.length} transaction(s).`;
-      report.scrollIntoView({ behavior: "smooth", block: "start" });
+      report.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       return true;
     }
 

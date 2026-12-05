@@ -2,7 +2,7 @@
 
 After using this, you have a Schedule E for each rental, with depreciation worked out, the rental-loss allowance applied, and the contractors who need a 1099-NEC listed, from a year of rent and expense rows that used to sit in a spreadsheet.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/rental-ledger/
+**Live tool:** https://marisstella.app/rental-ledger/
 
 Free, no account, no watermark, works offline. Everything runs in your browser; your data is stored in `localStorage` on your device and never uploaded.
 
@@ -22,4 +22,4 @@ Run the tests: `node --test`. Serve `index.html` from any static host.
 
 Sibling of [Schedule E Categorizer](../rental-property-schedule-e-categorizer/), [Rent Roll Delinquency Analyzer](../rent-roll-delinquency-analyzer/), [Repair or Replace Planner](../landlord-repair-or-replace-planner/), [Rental DSCR Calculator](../rental-dscr-calculator/) and [Renewal Rent Optimizer](../renewal-rent-optimizer/).
 
-Not legal, tax or financial advice; see the disclaimer on the page. MIT licensed.
+Not legal, tax or financial advice; see the disclaimer on the page. FSL-1.1-MIT licensed.

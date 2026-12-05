@@ -11,9 +11,9 @@ const LOW_SAMPLE = 5;
 export const money = (n) => {
   const v = Math.round((Number(n) + Number.EPSILON) * 100) / 100;
   const [i, f] = Math.abs(v).toFixed(2).split(".");
-  return (v < 0 ? "-" : "") + i.replace(/\B(?=(\d{3})+$)/g, ",") + "." + f;
+  return ((t) => (v < 0 && /[1-9∞]/.test(t) ? "-" : "") + t)(i.replace(/\B(?=(\d{3})+$)/g, ",") + "." + f);
 };
-const usd = (n) => (n < 0 ? "-$" : "$") + money(Math.abs(n));
+const usd = (n) => ((t) => (n < 0 && /[1-9∞]/.test(t) ? "-$" : "$") + t)(money(Math.abs(n)));
 const pct = (n, d) => (d > 0 ? (n / d) * 100 : null);
 const round2 = (n) => Math.round((n + Number.EPSILON) * 100) / 100;
 
@@ -31,7 +31,7 @@ export function decodeBuffer(buf) {
 // Comma, semicolon, tab or pipe: whichever appears most in the first non-empty
 // line outside quotes.
 export function detectDelimiter(text) {
-  const first = String(text).replace(/^﻿/, "").split(/\r\n|\n|\r/).find((l) => l.trim()) || "";
+  const first = String(text).replace(/^\uFEFF/, "").split(/\r\n|\n|\r/).find((l) => l.trim()) || "";
   const counts = { ",": 0, ";": 0, "\t": 0, "|": 0 };
   let inQ = false;
   for (const ch of first) {
@@ -47,7 +47,7 @@ export function detectDelimiter(text) {
 // Blank lines are dropped. Returns { rows, lines } where lines[i] is the
 // 1-based source line row i started on.
 export function parseCsv(text, delimiter = ",") {
-  const s = String(text).replace(/^﻿/, "");
+  const s = String(text).replace(/^\uFEFF/, "");
   const rows = [], lines = [];
   let row = [], field = "", inQ = false, line = 1, rowLine = 1, touched = false;
   const endField = () => { row.push(field); field = ""; };
@@ -188,7 +188,7 @@ const ALIASES = {
   start: ["start", "starttime", "startdate", "startdatetime", "date", "datetime", "appointmentdate", "appointmentdatetime", "appointmenttime", "scheduled", "scheduledtime", "scheduleddate", "when", "eventstartdate", "eventstarttime", "eventstart", "bookingdate", "bookingtime", "appointmentstart"],
   time: ["time", "starttime", "appointmenttime", "timeslot", "slot", "hour", "eventtime"],
   status: ["status", "appointmentstatus", "bookingstatus", "state", "outcome", "attendance", "result", "eventstatus"],
-  price: ["price", "serviceprice", "amount", "total", "cost", "fee", "rate", "charge", "revenue", "servicecost", "appointmentprice", "value", "paid", "amountpaid", "totalprice", "baseprice"],
+  price: ["price", "serviceprice", "amount", "total", "cost", "fee", "rate", "charge", "revenue", "servicecost", "appointmentprice", "value", "totalprice", "baseprice"],
   created: ["created", "createdat", "createddate", "createdon", "datecreated", "booked", "bookedat", "bookedon", "datebooked", "bookingcreated", "bookingcreatedat", "bookingcreateddate", "scheduledon", "scheduledat", "madeon", "requestedat"],
   cancelledAt: ["cancelledat", "canceledat", "cancelleddate", "canceleddate", "cancelledon", "canceledon", "datecancelled", "datecanceled", "cancellationdate", "cancellationtime", "cancellationdatetime", "cancelledtime", "canceledtime", "cancelleddatetime", "canceleddatetime", "timecancelled", "timecanceled"],
   id: ["id", "appointmentid", "bookingid", "confirmation", "confirmationnumber", "confirmationcode", "reference", "referencenumber", "uuid", "eventid", "reservationid", "ref"],
@@ -303,6 +303,8 @@ export function normalizeBookings(parsed, { dateOrder = "auto", decimalComma = f
       hasTime: dt.hasTime, hour: dt.hasTime ? d.getUTCHours() : null, dow: (d.getUTCDay() + 6) % 7,
       status, rawStatus, price, priceSource: price === null ? "missing" : "file",
       createdMs: c ? c.ms : null, cancelledMs: x ? x.ms : null,
+      // The booking system itself marked it late ("Late Cancel"): late even with no cancelled-at date.
+      markedLate: status === "cancelled" && /^(late|cancelledlate|canceledlate)/.test(key(rawStatus)),
     };
     const id = get(r, "id");
     const dupKey = id ? `id:${id}` : [clientKey, service.toLowerCase(), dt.ms, status, price].join("|");
@@ -399,7 +401,8 @@ export function analyze(records, opts = {}) {
       if (r.cancelledMs !== null) {
         notice = (r.start - r.cancelledMs) / HOUR_MS;
         late = notice < noticeHours;
-      } else noticeKnown = false;
+      } else if (r.markedLate) late = true;
+      else noticeKnown = false;
     }
     const lead = r.createdMs !== null ? (r.start - r.createdMs) / HOUR_MS : null;
     return { ...r, notice, late, noticeKnown, lead };
@@ -541,4 +544,27 @@ export function sampleCsv() {
     lines.push([c, email, svc, `${m}/${dd}/${y} ${time}`, status, i % 17 === 0 ? "" : price.toFixed(2), created.toISOString().slice(0, 10), cancelled].join(","));
   }
   return lines.join("\n");
+}
+
+// Decimal comma or decimal point, read from the amounts themselves: a last
+// separator followed by one or two digits ("12,50", "1.234,56" or "12.50",
+// "1,234.56") is a vote, as is a "1.234,"/"1,234." grouping pattern. With no
+// telling value (whole numbers, "1,234") a semicolon-delimited file is taken
+// as decimal comma, as before. `table` is the parsed rows, header included.
+export function detectDecimalComma(table, delim = ",") {
+  let comma = 0, dot = 0;
+  // parseCsv here returns { rows, lines }, not a bare array; reading it as an array threw
+  // "table is not iterable" on every file from 2026-11-14 to 2026-11-19.
+  const rows = Array.isArray(table) ? table : Array.isArray(table?.rows) ? table.rows : [];
+  for (const row of rows) {
+    for (const cell of row) {
+      const s = String(cell ?? "").trim();
+      if (!/\d/.test(s) || /[a-z]{3,}/i.test(s.replace(/usd|eur|gbp|cad|aud/gi, ""))) continue;
+      if (/^\d{1,4}[/.-]\d{1,2}[/.-]\d{2,4}/.test(s) || /\d:\d\d/.test(s)) continue;
+      const v = s.replace(/[^0-9.,]/g, "");
+      if (/,\d{1,2}$/.test(v) || /\.\d{3},/.test(v)) comma += 1;
+      else if (/\.\d{1,2}$/.test(v) || /,\d{3}\./.test(v)) dot += 1;
+    }
+  }
+  return comma === dot ? delim === ";" : comma > dot;
 }

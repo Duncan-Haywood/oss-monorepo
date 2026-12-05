@@ -53,7 +53,9 @@ import argparse
 import functools
 import json
 import os
+import bisect
 import re
+import subprocess
 import sys
 from dataclasses import dataclass, field, asdict
 from pathlib import Path
@@ -391,7 +393,7 @@ def rule_missing_referenced_script(wf: WorkflowFile, repo_root: Path) -> list[Fi
             if not isinstance(run, str):
                 continue
             for match in dict.fromkeys(SCRIPT_REFERENCE.findall(run)):
-                if (repo_root / match).exists():
+                if (repo_root / match).exists() or _tracked_in_sparse(repo_root, match):
                     continue
                 guarded = any(token in run for token in SILENCING)
                 line = wf.lines.get(("jobs", job.name, "steps", index, "run"))
@@ -705,15 +707,14 @@ def _expand_prompt_path(
 
     if "*" in normalised:
         if index is not None and _glob_regex(normalised) is not None:
-            rx = _glob_regex(normalised)
-            return sorted(f for f in index if rx.fullmatch(f))
+            return list(_glob_over_index(index, normalised))
         return sorted(
             str(p.relative_to(repo_root))
             for p in repo_root.glob(normalised)
             if p.is_file() and not _pruned(p, repo_root)
         )
 
-    if (repo_root / normalised).is_file():
+    if (repo_root / normalised).is_file() or _tracked_in_sparse(repo_root, normalised):
         return [normalised]
 
     if "/" not in normalised:
@@ -721,7 +722,7 @@ def _expand_prompt_path(
         # first: the naming document's own subtree, then the whole repository.
         scope = repo_root / base_dir if base_dir else repo_root
         if index is not None:
-            named = [f for f in index if f.rsplit("/", 1)[-1] == normalised]
+            named = _by_basename(index).get(normalised, [])
             if scope.is_dir() and scope != repo_root:
                 prefix = scope.relative_to(repo_root).as_posix() + "/"
                 scoped = [f for f in named if f.startswith(prefix)]
@@ -744,6 +745,58 @@ def _expand_prompt_path(
     return []
 
 
+_GLOB_MEMO: dict[int, tuple[Sequence[str], dict[str, list[str]], list[str]]] = {}
+
+
+def _glob_over_index(index: Sequence[str], normalised: str) -> list[str]:
+    """Files of `index` matching a wildcard spec, memoised per index object.
+
+    The closure resolves the same wildcard specs from many documents, and each
+    resolution was a full regex scan of the index (20 million `fullmatch`
+    calls per test run). The memo holds the index itself, as `_by_basename`
+    does, so a reused `id()` cannot return another list's answers. Callers get
+    a copy via `list(...)`.
+    """
+    hit = _GLOB_MEMO.get(id(index))
+    if hit is None or hit[0] is not index:
+        _GLOB_MEMO.clear()
+        hit = _GLOB_MEMO[id(index)] = (index, {}, sorted(index))
+    table = hit[1]
+    found = table.get(normalised)
+    if found is None:
+        rx = _glob_regex(normalised)
+        # Every match starts with the spec's literal text before its first
+        # `*`, so only that slice of the sorted index needs the regex.
+        ordered = hit[2]
+        prefix = normalised.split("*", 1)[0]
+        lo = bisect.bisect_left(ordered, prefix)
+        hi = bisect.bisect_left(ordered, prefix + "\U0010ffff") if prefix else len(ordered)
+        found = table[normalised] = [f for f in ordered[lo:hi] if rx.fullmatch(f)]
+    return found
+
+
+_BASENAME_MEMO: dict[int, tuple[Sequence[str], dict[str, list[str]]]] = {}
+
+
+def _by_basename(index: Sequence[str]) -> dict[str, list[str]]:
+    """Map basename -> files (in index order), built once per index object.
+
+    The bare-filename branch of `_expand_prompt_path` used to scan the whole
+    index per spec (about 2,900 specs x 47,000 files = 138 million `rsplit`
+    calls, 30 s of a 31 s run). The memo holds the index itself so a reused
+    `id()` can never return another list's map.
+    """
+    hit = _BASENAME_MEMO.get(id(index))
+    if hit is not None and hit[0] is index:
+        return hit[1]
+    table: dict[str, list[str]] = {}
+    for f in index:
+        table.setdefault(f.rsplit("/", 1)[-1], []).append(f)
+    _BASENAME_MEMO.clear()
+    _BASENAME_MEMO[id(index)] = (index, table)
+    return table
+
+
 def _pruned(path: Path, repo_root: Path) -> bool:
     return any(part in PRUNED_DIRS for part in path.relative_to(repo_root).parts)
 
@@ -753,15 +806,76 @@ def _file_index(repo_root: Path) -> list[str]:
 
     Walked once per closure, so a tree changed between two closures is seen.
     Like `Path.rglob` here, it does not descend into symlinked directories.
+    `os.scandir` entries answer `is_dir`/`is_file` from the directory read, so
+    a regular file costs no `stat` of its own (a symlink is followed, as
+    `os.path.isfile` did).
     """
-    files = []
-    for dirpath, dirnames, filenames in os.walk(repo_root):
-        dirnames[:] = [d for d in dirnames if d not in PRUNED_DIRS]
-        rel = Path(dirpath).relative_to(repo_root).as_posix()
-        for name in filenames:
-            if os.path.isfile(os.path.join(dirpath, name)):
-                files.append(name if rel == "." else f"{rel}/{name}")
+    files: list[str] = []
+    stack = [(str(repo_root), "")]
+    while stack:
+        top, rel = stack.pop()
+        try:
+            it = os.scandir(top)
+        except OSError:
+            continue
+        with it:
+            for entry in it:
+                name = entry.name
+                try:
+                    if entry.is_dir():
+                        if name not in PRUNED_DIRS and not entry.is_symlink():
+                            stack.append((entry.path, f"{rel}/{name}" if rel else name))
+                    elif entry.is_file():
+                        files.append(f"{rel}/{name}" if rel else name)
+                except OSError:
+                    continue
+    tracked = _sparse_tracked(repo_root)
+    if tracked:
+        # A sparse checkout leaves most tracked files off the disk, but they
+        # are still in the repository, which is what the closure counts.
+        on_disk = set(files)
+        files.extend(
+            f for f in tracked
+            if f not in on_disk and not any(part in PRUNED_DIRS for part in f.split("/"))
+        )
     return sorted(files)
+
+
+@functools.lru_cache(maxsize=None)
+def _sparse_tracked(repo_root: Path) -> frozenset[str]:
+    """Tracked files when `repo_root` is the top of a sparse checkout, else empty.
+
+    CI checks this repository out sparse (Markdown, `.github/` and this probe:
+    the only files whose contents the probe reads), because a full checkout
+    of ~80k files was two thirds of the job. The closure and R1 still have to
+    see every tracked path, so they consult git's index for the files the
+    sparse checkout left off the disk. A full checkout returns empty and the
+    probe reads the disk exactly as before, untracked files included.
+    """
+    root = str(repo_root)
+
+    def git(*args: str) -> str | None:
+        try:
+            proc = subprocess.run(
+                ["git", "-C", root, *args], capture_output=True, text=True, check=False
+            )
+        except OSError:
+            return None
+        return proc.stdout if proc.returncode == 0 else None
+
+    if (git("config", "--bool", "core.sparseCheckout") or "").strip() != "true":
+        return frozenset()
+    top = git("rev-parse", "--show-toplevel")
+    if top is None or Path(top.strip()).resolve() != Path(root).resolve():
+        return frozenset()
+    listed = git("ls-files", "-z")
+    return frozenset(f for f in (listed or "").split("\0") if f)
+
+
+def _tracked_in_sparse(repo_root: Path, rel: str) -> bool:
+    """Is `rel` a tracked file that a sparse checkout left off the disk?"""
+    tracked = _sparse_tracked(repo_root)
+    return bool(tracked) and os.path.normpath(rel) in tracked
 
 
 @functools.lru_cache(maxsize=None)

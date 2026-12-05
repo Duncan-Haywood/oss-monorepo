@@ -2,7 +2,7 @@
 
 A free browser tool for tutoring centers, music schools, studios and workshops: **enter the price and average sign-ups from past terms, plus seats, the minimum to run and what a class costs, and get the per-seat price with the highest expected profit per class offered.** It shows the chance the class runs, the chance it fills, break-even seats and the gain over your current price. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/class-price-and-minimum-optimizer/
+**Live tool:** https://marisstella.app/class-price-and-minimum-optimizer/
 
 ## Model
 
@@ -28,5 +28,5 @@ permitted by law, the authors accept no liability for any loss or damage arising
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).
