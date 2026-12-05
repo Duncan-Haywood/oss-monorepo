@@ -1,0 +1,138 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01E5sJKiuP3ARqroatFEi8pR",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T16:17:42Z",
+  "ended": "2026-12-05T16:24:42Z",
+  "wall_minutes": 7.15,
+  "tokens_in": 4725313,
+  "tokens_out": 65167,
+  "cost_usd": 3.7681,
+  "tool_calls": 68,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21671",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/quality_audit.py",
+      "issue": "sample listed 29 open round PRs (12 from today alone, rounds 141-152) as skipped; the open-round backlog is large enough that a reader cannot tell which are live claims and which are stalled."
+    },
+    {
+      "file": ".github/prompts/cloud-session.md",
+      "issue": "gov.uk and legislation.gov.uk did not resolve from this session, so the UK pension audit cited rules from knowledge; the network allowlist note does not mention these hosts."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "why": "Left the medium default-value defects (apiary loss 30% and bulk price $4.50; pension Class 3 year cost) and the 1977-78 SPA band dates in README Known gaps instead of fixing: default changes reshape every worked example and the SPA band fix changes the function's return shape; both are larger than 'small and safe'.",
+      "did": "Known gaps sections added linking the audit files",
+      "result": "recorded, not fixed"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-12-05-quality-audit-round-153.md"
+  ],
+  "goal": null,
+  "notes": "Seed 2026-12-05-m-687d, round 153. Subjects: ventures/uk-state-pension-ni-years-checker, ventures/apiary-profit-planner. Share meeting bar: 0 of 2 (both finished). Fix PR: #21671 (this PR) closes apiary defects 0,1,2,5 and pension defects 0,1,3,4,5. Spot-checked by hand: apiary year-1 profit 656.50 and newEquip 1249.50->199.50; pension worked example (SPA 2042-06-15, +6.89/wk, payback 2.575 y).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "17a4d604-4ef2-50f7-8c19-acdd4b4a0de7",
+    "transcripts": 3,
+    "first": "2026-12-05T16:17:42Z",
+    "last": "2026-12-05T16:24:51Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 61,
+        "input": 126,
+        "output": 65167,
+        "thinking": 22640,
+        "cache_read": 4459291,
+        "cache_write_5m": 184926,
+        "cache_write_1h": 80970,
+        "api_equivalent_usd": 3.7681,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 61,
+      "input": 126,
+      "output": 65167,
+      "thinking": 22640,
+      "cache_read": 4459291,
+      "cache_write_5m": 184926,
+      "cache_write_1h": 80970,
+      "api_equivalent_usd": 3.7681,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.944,
+    "tool_calls": 68,
+    "tools": {
+      "Bash": 53,
+      "WebFetch": 3,
+      "Agent": 2,
+      "Write": 2,
+      "Read": 2,
+      "ToolSearch": 2,
+      "WebSearch": 2,
+      "SubagentHandback": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.15,
+      "active_minutes": 4.09,
+      "model_minutes": 3.01,
+      "tool_minutes": 1.08,
+      "waiting_on_human_minutes": 3.06,
+      "human_prompts": 3,
+      "stalls": 0,
+      "subagent_minutes": 6.97
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 8.0,
+      "basis": "two domain audits (~3h each) plus fixes, tests and post",
+      "rate_usd_per_hour": 100.0,
+      "usd": 800.0
+    },
+    "leverage": 212.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
