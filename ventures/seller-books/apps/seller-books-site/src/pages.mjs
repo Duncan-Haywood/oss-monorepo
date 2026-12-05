@@ -3233,7 +3233,9 @@ export const TCGPLAYER_1099K_URL =
   "https://help.tcgplayer.com/hc/en-us/articles/29427153131031-1099-K-FAQ";
 export const TCGPLAYER_SALES_SUMMARY_URL =
   "https://help.tcgplayer.com/hc/en-us/articles/204666597-Sales-Summary-Report";
-export const TCGPLAYER_FEE_CALCULATOR_URL = "https://marisstella.app/tcgplayer-fee-calculator/";
+// The free calculator is a sibling in the same catalogue: relative, so a custom-domain build keeps no
+// reference to the default origin (platform/pages/custom-domain.test.mjs).
+export const TCGPLAYER_FEE_CALCULATOR_URL = "../tcgplayer-fee-calculator/";
 /** Level 1-4 marketplace seller rates from 10 February 2026 (basis points and cents). */
 export const TCGPLAYER_RATES = {
   commissionBp: 1075,
@@ -3429,7 +3431,7 @@ Level 1-4 marketplace seller: ${TCGPLAYER_RATES.commissionBp / 100}% commission 
 
 ## One month worked through
 
-Invented orders: ${TCGPLAYER_EXAMPLE.map((r) => `${r.id} ${r.title} (${r.status}): cards ${cents(r.itemCents)}, shipping ${cents(r.shippingCents)}, TCGplayer-collected tax ${cents(r.mfTaxCents)}, commission ${cents(r.commissionCents)}, transaction fee ${cents(r.transactionCents)}, payout ${cents(r.payoutCents)}`).join("; ")}. Completed orders: line 1 ${cents(L.line1)}, line 10 ${cents(L.line10)}, line 27b postage ${cents(L.postage)}, cost of goods ${cents(L.cogs)}; payouts ${cents(L.payouts)}; profit ${cents(L.profit)}. Fee share per order: ${L.shares.map((s) => `${s.id} ${s.percent}%`).join(", ")}. Free fee calculator: ${TCGPLAYER_FEE_CALCULATOR_URL}
+Invented orders: ${TCGPLAYER_EXAMPLE.map((r) => `${r.id} ${r.title} (${r.status}): cards ${cents(r.itemCents)}, shipping ${cents(r.shippingCents)}, TCGplayer-collected tax ${cents(r.mfTaxCents)}, commission ${cents(r.commissionCents)}, transaction fee ${cents(r.transactionCents)}, payout ${cents(r.payoutCents)}`).join("; ")}. Completed orders: line 1 ${cents(L.line1)}, line 10 ${cents(L.line10)}, line 27b postage ${cents(L.postage)}, cost of goods ${cents(L.cogs)}; payouts ${cents(L.payouts)}; profit ${cents(L.profit)}. Fee share per order: ${L.shares.map((s) => `${s.id} ${s.percent}%`).join(", ")}. A free TCGplayer fee calculator is in the same catalogue, at /tcgplayer-fee-calculator/.
 
 ## Sales tax
 
