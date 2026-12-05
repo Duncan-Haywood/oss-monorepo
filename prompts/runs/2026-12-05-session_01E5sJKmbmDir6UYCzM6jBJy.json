@@ -1,0 +1,409 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01E5sJKmbmDir6UYCzM6jBJy",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T02:18:12Z",
+  "ended": "2026-12-05T02:18:41Z",
+  "wall_minutes": 7.12,
+  "tokens_in": 5079388,
+  "tokens_out": 28102,
+  "cost_usd": 2.3311,
+  "tool_calls": 58,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21619",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "Ran `git checkout -p` with no stdin while reverting a planted guard check; it discarded nothing (EOF), and I reverted the plant by script.",
+    "land_pr.py merge returned 405: required check risk-review never reported. Every pull_request_target run (Risk review, Security gate) has ended startup_failure since 2026-12-02T22:33Z, so nothing has merged to main since 2026-12-02 (PR #21421: GitHub's default block on pull_request_target; owner ask allow-pull-request-target already queued and notified). PR #21619 is open, ready, 28/28 runnable checks green."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "Step 3 says to triage 'line changed' mutants by hand, but a fix that rewrites one regex into two (dropNumbering) gives two copies to mutate; the 'cover each copy' note is in the equivalent bullet, not under rerun's TRIAGE BY HAND. I found the second escaping copy only by mutating both."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' / land_pr.py checks --wait printed 'green: 28 check run(s)' and exited 0 while 3 required checks had never reported; only merge's 405 showed it. PR #21413/#21593 fix the reporting but cannot merge for the same reason. A run should check `decision_queue.py` for a gates-down ask before building."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "'Write about the work': no blog post. These are bug fixes to a paid product's file handling and a test-clock fix, not a story for customers; the PR body and this record hold the data.",
+      "did": "PR body and record only",
+      "result": "nothing lost; the next run can fold this into a PayApps changelog if one is wanted"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "Merge it yourself: impossible while the required pull_request_target gates fail at startup; owner action already requested by an earlier run",
+      "did": "left PR #21619 open and ready, did not re-notify the owner (ask already queued 2026-12-03), did not swap gates to pull_request",
+      "result": "work waits on the owner's Actions setting"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": " Guard added: attachments.test.ts fails if any Worker route builds a filename* header by hand (checked by planting the old pattern in rfis.ts). Two red-on-main worker tests (digest clock, GA affidavit on Fridays) fixed.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/attachments.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/attachments.test.ts test/unit/packet-photo.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 909022057,
+        "commit": "6aa46378f",
+        "sites": 93,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/attachments.ts",
+            "line": 198,
+            "col": 47,
+            "operator": "const-plus-one",
+            "before": "export const MAX_ATTACHMENTS_PER_CERTIFICATE = 10;",
+            "after": "export const MAX_ATTACHMENTS_PER_CERTIFICATE = 11;",
+            "line_text": "export const MAX_ATTACHMENTS_PER_CERTIFICATE = 10;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Cap stated on the marketing site (seo.ts and llms.txt: 'up to 10 files each'); new test reads that claim and checks it against the constant."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/attachments.ts",
+            "line": 209,
+            "col": 49,
+            "operator": "const-plus-one",
+            "before": "export const MAX_ATTACHMENTS_PER_CLOSEOUT_ITEM = 30;",
+            "after": "export const MAX_ATTACHMENTS_PER_CLOSEOUT_ITEM = 31;",
+            "line_text": "export const MAX_ATTACHMENTS_PER_CLOSEOUT_ITEM = 30;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No page states the close-out cap; pinned at 30 in a test with the O&M-manual reason, so a change has to be deliberate."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/attachments.ts",
+            "line": 241,
+            "col": 25,
+            "operator": "const-plus-one",
+            "before": "const m = /\\.([A-Za-z0-9]{1,8})$/.exec(name.trim());",
+            "after": "const m = /\\.([A-Za-z0-10]{1,8})$/.exec(name.trim());",
+            "line_text": "  const m = /\\.([A-Za-z0-9]{1,8})$/.exec(name.trim());",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "extensionOf dropped digits 2-9 from an extension; new extensionOf test (backup.7z, scan.mp4, a long .mp3 name shortened keeps .mp3)."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/attachments.ts",
+            "line": 241,
+            "col": 30,
+            "operator": "const-plus-one",
+            "before": "const m = /\\.([A-Za-z0-9]{1,8})$/.exec(name.trim());",
+            "after": "const m = /\\.([A-Za-z0-9]{1,9})$/.exec(name.trim());",
+            "line_text": "  const m = /\\.([A-Za-z0-9]{1,8})$/.exec(name.trim());",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Extension length bound: new test expects extensionOf('x.abcdefghi') to be ''."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/attachments.ts",
+            "line": 268,
+            "col": 46,
+            "operator": "const-plus-one",
+            "before": "const pad = (n: number) => String(n).padStart(2, \"0\");",
+            "after": "const pad = (n: number) => String(n).padStart(3, \"0\");",
+            "line_text": "const pad = (n: number) => String(n).padStart(2, \"0\");",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/attachments.ts",
+            "line": 324,
+            "col": 15,
+            "operator": "times-to-div",
+            "before": "if (n < 1024 * 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(1).replace(/\\.0$/, \"\")} MB`;",
+            "after": "if (n < 1024 / 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(1).replace(/\\.0$/, \"\")} MB`;",
+            "line_text": "  if (n < 1024 * 1024 * 1024) return `${(n / (1024 * 1024)).toFixed(1).replace(/\\.0$/, \"\")} MB`;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/attachments.ts",
+            "line": 382,
+            "col": 12,
+            "operator": "max-to-min",
+            "before": "height: Math.max(1, Math.floor(height * k)),",
+            "after": "height: Math.min(1, Math.floor(height * k)),",
+            "line_text": "    height: Math.max(1, Math.floor(height * k)),",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/attachments.ts",
+            "line": 411,
+            "col": 15,
+            "operator": "max-to-min",
+            "before": "const long = Math.max(width, height);",
+            "after": "const long = Math.min(width, height);",
+            "line_text": "  const long = Math.max(width, height);",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/punch-list.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/punch-list.test.ts src/shared/cash-digest.test.ts src/shared/closeout.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 414711147,
+        "commit": "6aa46378f",
+        "sites": 75,
+        "baseline_seconds": 0.7,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/punch-list.ts",
+            "line": 99,
+            "col": 10,
+            "operator": "const-plus-one",
+            "before": "done: 0,",
+            "after": "done: 1,",
+            "line_text": "    done: 0,",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/punch-list.ts",
+            "line": 100,
+            "col": 14,
+            "operator": "const-plus-one",
+            "before": "accepted: 0,",
+            "after": "accepted: 1,",
+            "line_text": "    accepted: 0,",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/punch-list.ts",
+            "line": 127,
+            "col": 23,
+            "operator": "and-to-or",
+            "before": "if (item.completedOn && item.completedOn > today) {",
+            "after": "if (item.completedOn || item.completedOn > today) {",
+            "line_text": "  if (item.completedOn && item.completedOn > today) {",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/punch-list.ts",
+            "line": 199,
+            "col": 16,
+            "operator": "const-plus-one",
+            "before": "if (s.toFix > 0) {",
+            "after": "if (s.toFix > 1) {",
+            "line_text": "  if (s.toFix > 0) {",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/punch-list.ts",
+            "line": 237,
+            "col": 41,
+            "operator": "const-plus-one",
+            "before": "line = line.replace(/^(?:p-?|#)?\\d{1,5}\\s*[.)\\]:-]?\\s+/i, \"\").trim();",
+            "after": "line = line.replace(/^(?:p-?|#)?\\d{1,6}\\s*[.)\\]:-]?\\s+/i, \"\").trim();",
+            "line_text": "    line = line.replace(/^(?:p-?|#)?\\d{1,5}\\s*[.)\\]:-]?\\s+/i, \"\").trim();",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Real defect found alongside: leading quantities were dropped. New tests keep a 6-digit CSI spec section ('087100 Door hardware') and '#087100' whole. [rerun: line changed; triage by hand] Triaged by hand (line rewritten into dropNumbering): the same {1,5}->{1,6} applied to the '#/P-' copy fails 'keeps a quantity or a spec section' (#087100), and applied to the punctuated copy fails it too ('081416: Adjust hardware'); 1 failed / 18 passed each time, file restored after."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/punch-list.ts",
+            "line": 240,
+            "col": 20,
+            "operator": "const-plus-one",
+            "before": "const loc = m?.[1]?.trim();",
+            "after": "const loc = m?.[2]?.trim();",
+            "line_text": "    const loc = m?.[1]?.trim();",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/punch-list.ts",
+            "line": 241,
+            "col": 21,
+            "operator": "const-plus-one",
+            "before": "const desc = m?.[2]?.trim();",
+            "after": "const desc = m?.[3]?.trim();",
+            "line_text": "    const desc = m?.[2]?.trim();",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/punch-list.ts",
+            "line": 306,
+            "col": 17,
+            "operator": "const-plus-one",
+            "before": "overdue: 1,",
+            "after": "overdue: 2,",
+            "line_text": "        overdue: 1,",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/payapps/apps/payapps/src/shared/attachments.ts",
+        "issue": "cleanFileName shortened a name over 120 characters with String.slice, which can cut an emoji's surrogate pair in half. The name was accepted and stored with a lone surrogate, and every download route then threw URIError in encodeURIComponent (a 500), so the file could never be downloaded. Reproduced: 'a'*115 + emoji + 'b'*20 + '.pdf' -> stored name ends '\\ud83d.pdf', encodeURIComponent throws. Fixed: lone surrogates dropped, cut never splits a pair, and the 12 hand-built Content-Disposition headers replaced by attachmentDisposition(), which also repairs names already stored.",
+        "patched": true
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/src/shared/punch-list.ts",
+        "issue": "parsePastedPunchList read any leading number of up to five digits as list numbering, so a pasted '12 LF base missing at lobby' was saved as 'LF base missing at lobby' and '3 cracked tiles' lost its count. Fixed: a marked number ('1.', '#3', 'P-004') still goes; a bare number goes only when it equals the item's place in the list.",
+        "patched": true
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/digest.test.ts",
+        "issue": "Red on main: the daily-report gaps test hardcoded the week of 2026-11-16 but read the digest preview through the route, which uses the real clock; it went red once that week passed. Fixed by previewing with the same dated context the send uses.",
+        "patched": true
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/ga-affidavit.test.ts",
+        "issue": "Red on main on Fridays: expected 'Send a copy ... in 7 days', but when the seventh day is a Saturday the app correctly says 6 days and explains why. Test now accepts the shortened count only with that explanation.",
+        "patched": true
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "34d44827-b8a2-574a-ad39-c8d32e77de17",
+    "transcripts": 1,
+    "first": "2026-12-05T02:18:12Z",
+    "last": "2026-12-05T02:25:20Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 57,
+        "input": 109,
+        "output": 28102,
+        "thinking": 7169,
+        "cache_read": 4982771,
+        "cache_write_5m": 0,
+        "cache_write_1h": 96508,
+        "api_equivalent_usd": 2.3311,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 57,
+      "input": 109,
+      "output": 28102,
+      "thinking": 7169,
+      "cache_read": 4982771,
+      "cache_write_5m": 0,
+      "cache_write_1h": 96508,
+      "api_equivalent_usd": 2.3311,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.981,
+    "tool_calls": 58,
+    "tools": {
+      "Bash": 58
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.12,
+      "active_minutes": 7.12,
+      "model_minutes": 4.36,
+      "tool_minutes": 2.76,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "senior engineer: reproduce 2 bugs, fix 12 routes, 2 flaky tests, mutation triage",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 171.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

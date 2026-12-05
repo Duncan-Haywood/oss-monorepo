@@ -11,7 +11,11 @@ import {
   updateCloseoutItemSchema,
 } from "@shared/api/schemas";
 import type { CloseoutItemDto } from "@shared/api/types";
-import { ATTACHMENT_CATEGORIES, type AttachmentCategory } from "@shared/attachments";
+import {
+  ATTACHMENT_CATEGORIES,
+  type AttachmentCategory,
+  attachmentDisposition,
+} from "@shared/attachments";
 import { closeoutEvents, type JobEventAction } from "@shared/job-history";
 import { Hono } from "hono";
 import { badRequest } from "../../lib/errors";
@@ -214,7 +218,7 @@ routes.get("/:itemId/attachments/:fileId", async (c) => {
       "Content-Type": row.contentType,
       "Content-Length": String(row.sizeBytes),
       // RFC 6266: an ASCII fallback plus the exact UTF-8 name.
-      "Content-Disposition": `attachment; filename="${row.fileName.replace(/[^\x20-\x7e]/g, "_")}"; filename*=UTF-8''${encodeURIComponent(row.fileName)}`,
+      "Content-Disposition": attachmentDisposition(row.fileName),
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
     },
