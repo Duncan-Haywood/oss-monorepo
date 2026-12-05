@@ -167,35 +167,40 @@
       "what": "Employee result adds the 5p passenger rate to the approved amount before computing the shortfall, so it reports tax relief on passenger miles the employer did not pay (8,000 miles at 45p + 2,000 unpaid passenger miles: 'claim £20 relief'; correct is none: ITEPA s233 passenger payments are exempt only when paid and are outside Mileage Allowance Relief)",
       "where": "ventures/uk-mileage-allowance-calculator/calc.mjs:68",
       "category": "domain-rule",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21646"
     },
     {
       "severity": "high",
       "what": "Self-employed mode offers a 20p-a-mile simplified deduction for bicycles; ITTOIA 2005 s94D simplified mileage covers cars, goods vehicles and motorcycles only (the repo's own uk-simplified-expenses-calculator says the same)",
       "where": "ventures/uk-mileage-allowance-calculator/calc.mjs:7",
       "category": "domain-rule",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21646"
     },
     {
       "severity": "medium",
       "what": "Self-employed mode adds 5p a mile for passengers to the simplified deduction; s94D has no passenger element",
       "where": "ventures/uk-mileage-allowance-calculator/calc.mjs:60",
       "category": "domain-rule",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21646"
     },
     {
       "severity": "medium",
       "what": "FAQ and FAQPage JSON-LD state 'Passengers add 5p a mile' with no qualification, backing the two wrong outputs above",
       "where": "ventures/uk-mileage-allowance-calculator/index.html:23",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21646"
     },
     {
       "severity": "medium",
       "what": "No test covers passenger miles in the employee shortfall or self-employed paths beyond the rate itself; a mutant removing passenger from the shortfall survived",
       "where": "ventures/uk-mileage-allowance-calculator/calc.test.mjs:30",
       "category": "untested-core",
-      "origin": "tests"
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21646"
     },
     {
       "severity": "low",
@@ -212,6 +217,6 @@
       "origin": "implementation"
     }
   ],
-  "fix_prs": [],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21646"],
   "verdict": "Not at the bar. A clean, small, private calculator whose headline numbers are right on the common path (car, employee, under- or over-paid), but it misapplies two tax rules a UK tax adviser would spot at once: it gives employees relief on passenger miles the employer did not pay, and it lets the self-employed claim simplified mileage for bicycles and passenger miles. Its FAQ states the passenger rule wrongly and its tests encode the same belief, so a seeded fix to the rule survived them. Fixed in this round's PR (calc.mjs, FAQ, two tests); a later round re-audits."
 }

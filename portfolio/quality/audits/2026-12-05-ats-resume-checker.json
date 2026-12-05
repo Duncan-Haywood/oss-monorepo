@@ -224,14 +224,16 @@
       "what": "Degree regex reads 'Scrum Master', 'MS Excel', 'MS Office', 'MS SQL' as a master's degree requirement; the page then tells the seeker 'Degree asked for: master. No degree at that level was found'",
       "where": "ventures/ats-resume-checker/match.mjs:396",
       "category": "logic-error",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21646"
     },
     {
       "severity": "high",
       "what": "Years required is the max of every '<n> years ... experience' in the posting, so company boilerplate ('30 years of experience serving clients') becomes 'Experience asked for: 30+ years'",
       "where": "ventures/ats-resume-checker/match.mjs:383",
       "category": "logic-error",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21646"
     },
     {
       "severity": "medium",
@@ -266,14 +268,16 @@
       "what": "vs-jobscan.html says this tool's only job is the format check with no posting, and that the keyword match has no scoring model, contradicting the shipped weighted 0-100 match (also in FAQ JSON-LD)",
       "where": "ventures/ats-resume-checker/vs-jobscan.html:95",
       "category": "stale-docs",
-      "origin": "maintenance"
+      "origin": "maintenance",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21646"
     },
     {
       "severity": "medium",
       "what": "Header and FAQ promise pasted text 'never leaves your device' while the same page's optional BYOK box sends resume and posting to a third-party provider (qualified only in the footer and the BYOK box)",
       "where": "ventures/ats-resume-checker/index.html:61",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21646"
     },
     {
       "severity": "medium",
@@ -308,9 +312,10 @@
       "what": "README privacy lists only check_run/example_loaded (page also records match_run, tailor_run); development command runs only checker.test.mjs of 75 tests",
       "where": "ventures/ats-resume-checker/README.md:113",
       "category": "stale-docs",
-      "origin": "maintenance"
+      "origin": "maintenance",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21646"
     }
   ],
-  "fix_prs": [],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21646"],
   "verdict": "A tidy, genuinely client-side ATS format check and posting keyword match: icon-font detection, the weighted match score (77% recomputed by hand to the term) and the invented-number guard are exactly right, the BYOK path makes only the one disclosed request and never stores the key, and every page loads cleanly. It does not meet the bar: the posting reader invents requirements a recruiter would never read there (Scrum Master or MS Excel -> master's degree, company tenure -> 30 years), the format check flags standard headings like 'Work History' and international phones as problems, 8 of 9 seeded mutants survive the 75 tests, and the Jobscan page and header privacy line contradict what the page now ships. Finished (every claimed feature works end to end), not yet expert-grade."
 }
