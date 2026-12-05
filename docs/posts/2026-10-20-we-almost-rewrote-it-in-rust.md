@@ -443,6 +443,22 @@ A new test fails if the code starts looking for a file the checkout leaves
 out, so the shortcut cannot quietly skip a tool. Notes:
 [`docs/history/ci-perf-2026-12-01-sibling-links-sparse.md`](/docs/history/ci-perf-2026-12-01-sibling-links-sparse.md).
 
+## 2026-12-05: a test run that waited half a minute to ask git a question
+
+The browser tests for PayApps, our pay application product, took about 80
+seconds in CI, and only about 40 of those were tests. The log showed a
+warning, "timeout of 3000ms exceeded", landing 25 to 39 seconds in, and the
+app's server only starting after it. The test runner, Playwright, records
+which commit a run tested. On a pull request it also asks git whether it has
+the commit the pull request is based on. Our CI checkout is deliberately thin:
+one commit, no file contents until needed. In a checkout like that, git
+doesn't answer "no". It quietly goes to GitHub to fetch the missing commit,
+and that took 22 seconds when we timed it alone. One setting turns the
+recording off (`captureGitInfo`). In a copy of CI's checkout, the time before
+the first test fell from 34-39 s to under 10 s, with the same ten tests
+passing. Notes:
+[`docs/history/bet-e2e-git-info-perf-2026-12-05.md`](/docs/history/bet-e2e-git-info-perf-2026-12-05.md).
+
 ## The general lesson
 
 "Rewrite it in Rust" assumes the time goes into your own code, running
