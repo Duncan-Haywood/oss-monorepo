@@ -36,6 +36,7 @@ module "site" {
   name                     = "marisstella"
   domain_name              = var.domain_name
   host_redirects           = var.host_redirects
+  moved_dirs               = var.moved_dirs
   enable_custom_domains    = var.enable_custom_domains
   route53_zone_id          = var.enable_custom_domains ? data.aws_route53_zone.site[0].zone_id : null
   app_origins              = var.app_origins

@@ -138,3 +138,9 @@ variable "edge_origin_verify_value" {
   default     = null
   sensitive   = true
 }
+
+variable "moved_dirs" {
+  description = "Top-level directories renamed after launch, old name to new (platform/pages/cloudflare/router.mjs MOVED_DIRS): requests under the old name answer 301 to the same path under the new one."
+  type        = map(string)
+  default     = {}
+}

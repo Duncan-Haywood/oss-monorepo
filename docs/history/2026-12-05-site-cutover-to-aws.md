@@ -1,0 +1,89 @@
+---
+kind: report
+topics: [hosting, aws]
+date: 2026-12-05
+---
+# 2026-12-05: marisstella.app moves from Cloudflare Workers to AWS CloudFront
+
+An agent ran the cutover inside the owner's credential window (a Cloudflare
+token expiring 2026-12-06 03:00 UTC; AWS through the owner's IAM Identity
+Center sign-in, permission set `OwnerAdmin`, 4-hour sessions). DNS stays on
+Cloudflare; its records now point at CloudFront.
+
+## What moved
+
+| Host | Before | After |
+|---|---|---|
+| `marisstella.app` | Worker `monorepo-projects-site` (custom domain) | CloudFront `E24ZN0F2I9NEKN`, S3 `marisstella-site-<shared-infra>` |
+| `www.marisstella.app` | no record (NXDOMAIN) | CloudFront, 301 to the apex |
+| `grants.marisstella.app` | Worker `grant-autopilot` (301 to `/grants/`) | CloudFront host redirect, 301 to `/grants/` |
+
+The cutover's verify: health from AWS on every host, every sitemap URL 200
+from AWS, `tofu plan` against Cloudflare zero changes. Not moved: the paid
+apps on their own subdomains (cmmc, payapps, jobshop-quote, seller-books,
+grants-demo) stay Cloudflare Workers until their own `apps.d` entries; the
+four SaaS-starter products in `apps.d/products.json` have no AWS deployment
+yet.
+
+## Steps, in order
+
+1. `stacks/site` phase 1 had been applied by hand on 2026-12-02 (state in
+   the shared-infra bucket `<shared-infra>-site-bootstrap-state`, us-east-2,
+   key `site/terraform.tfstate`); never in CI's apply list.
+2. `stacks/dns` applied (same bucket, key `dns/terraform.tfstate`): the
+   Route 53 zone, not authoritative. `records.json` from `cf_export.py`.
+3. `stacks/site` phase 2: ACM certificate for apex, www and grants; its three
+   validation CNAMEs added in Cloudflare (DNS only); CloudFront aliases.
+4. A fresh build of `main` published with `deploy/publish.mjs` (2,898
+   uploaded, 316 deleted).
+5. `cutover.py`: export, prepare, switch and verify for `site`, then
+   `grants-redirect` (single-account mode with the shared-infra session;
+   run state in the same bucket; `CUTOVER_ROLE_PROFILES` for the SES check
+   in the apps account).
+6. `site-publish` now trusts GitHub's immutable OIDC subject too, and
+   `priv-portfolio-pages.yml` gained `deploy-aws`, so every merge publishes
+   to CloudFront.
+
+## What went wrong
+
+- **About 5 minutes of 522/530 on the apex (22:4x UTC).** The switch's apply
+  deleted the Worker custom domain and created the CNAME in one go;
+  Cloudflare removes the Worker's DNS record a few seconds after the delete,
+  so the create was refused (error 81062), and the rollback ran only when
+  the dns step had finished, so it left the apex with no route. Restored by
+  hand (the same custom domain, recreated through the API). Fixed: the
+  switch retries 81062, the rollback always reverts.
+- Two more attempts switched cleanly and were rolled back by this session's
+  own network: `www.marisstella.app` was not on its egress allowlist, then
+  one request got no answer. Fixed: HTTP checks retry a request that got no
+  answer (status 0); real HTTP errors still fail.
+- Gates that could never pass on fresh state: `terraform_data.inputs` is
+  always a create (now ignored as state-only); the Email Routing catch-all
+  was imported twice (it is listed among the rules).
+- `tofu test` crashes on import blocks; the generated imports are now gated
+  on `var.adopt`, like `switch.tf`'s own.
+
+- **`/grants/` answered 404 for about 15 minutes, and `/petal-and-wing/`
+  lost its 301.** The Cloudflare router did more than serve files: it passed
+  `/grants/*` to the Grant Autopilot Worker (a service binding) and
+  redirected renamed directories (`MOVED_DIRS`). The cutover's crawl checks
+  sitemap URLs only, and `/grants/` is not in the static sitemap. Fixed:
+  CloudFront sends `/grants/*` to the Worker on a new origin-only custom
+  domain, `grants-app.marisstella.app` (`app_origins`), and the viewer-request
+  function does the `MOVED_DIRS` redirect (`moved_dirs`). Lesson for the
+  paid apps' moves: diff the old router's behaviour, not just the sitemap.
+
+## What is left
+
+- Seven days on (2026-12-12 or later): `retire` the Workers that serve
+  nothing (`monorepo-projects-site`, the shard Worker; `retire.json`), with a
+  new Cloudflare token.
+- The Cloudflare deploy in `priv-portfolio-pages.yml` still runs; remove it
+  at retire.
+- `stacks/site` and `stacks/dns` are not in CI's apply list and keep their
+  state in the shared-infra bucket; moving them under `priv-aws-apply.yml`
+  needs `stacks/github-oidc` applied (the site apply roles).
+- SES: the `marisstella.app` identity in the apps account is not verified
+  (its DKIM records are not in Cloudflare); email keeps its current sender.
+- The paid apps' own moves (`apps.d`), and private-monorepo's CI runners
+  (the owner's one console click on the CodeConnections connection).

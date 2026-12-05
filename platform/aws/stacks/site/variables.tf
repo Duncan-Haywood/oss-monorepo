@@ -36,7 +36,12 @@ variable "app_origins" {
     domain_name = string
     origin_path = optional(string, "")
   }))
-  default = {}
+  # Grant Autopilot stays a Cloudflare Worker until its own move; since the
+  # 2026-12-05 cutover CloudFront sends /grants/* to it on its origin-only
+  # custom domain (the Worker serves its own /grants/ prefix).
+  default = {
+    grants = { domain_name = "grants-app.marisstella.app" }
+  }
 }
 
 variable "github_oidc_provider_arn" {
@@ -105,4 +110,10 @@ variable "github_repository_id_form" {
   description = "The repository in GitHub's immutable OIDC subject form, owner@id/name@id (docs/reports/2026-11-26-github-oidc-subject-form.md). Null trusts the name form only."
   type        = string
   default     = "Duncan-Haywood@49566815/oss-monorepo@1315497858"
+}
+
+variable "moved_dirs" {
+  description = "Mirrors router.mjs MOVED_DIRS (the Cloudflare router's 301s for renamed directories)."
+  type        = map(string)
+  default     = { "petal-and-wing" = "for-leya" }
 }
