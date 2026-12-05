@@ -1,0 +1,141 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01EhTJVMjbwd4VQQyLgGjQfW",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md (scheduled)",
+  "input_sha256": "20453bb101005f0b2b7a2bbd00593c1743d9646a6ac22be06239cc431a0993d8",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T00:55:47Z",
+  "ended": "2026-12-05T01:07:48Z",
+  "wall_minutes": 14.15,
+  "tokens_in": 9079421,
+  "tokens_out": 38791,
+  "cost_usd": 3.7018,
+  "tool_calls": 83,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21610",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "Could not merge: main frozen since 2026-12-02; required gates risk-review, security-scan and adversarial-gate end in startup_failure on every pull_request_target run (needs the owner)."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets takes over 120 s, so it hit the foreground timeout; it had to be re-run in the background. Its NO OUTSIDE HOSTS and DEPLOY RED lines came out, but no GATES DOWN banner, even though no PR could merge (PR #21419, which adds one, is itself stuck behind the outage)."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' cannot be followed while pull_request_target gates fail at startup. Nothing in the root docs on main says what to do in that case; only unmerged PR branches do (PR #21608's report)."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "Merge it yourself: impossible while the required gates cannot start.",
+      "did": "Opened PR #21610 ready for review and left it to land when the gates return; did not re-land or duplicate the outage PRs.",
+      "result": "PR open, not merged."
+    },
+    {
+      "file": "prompt.md",
+      "why": "An owner notification was sent about the outage, although earlier runs had already reported the Cloudflare token expiry (PR #21571, PR #21584).",
+      "did": "Sent one consolidated notification: the token's 01:00 to 03:00 UTC validity window on 2026-12-02 (from tokens/verify), and the gate startup failures.",
+      "result": "Partly duplicated earlier pings; the next run should check slug_dupe and decision_queue before notifying."
+    }
+  ],
+  "writeups": [
+    "ventures/residential-takeoff/apps/wall-framing-takeoff/how-many-roofing-nails.html (customer page with bench data; no separate post: it is a front-door page, and posts cannot land during the freeze)"
+  ],
+  "goal": null,
+  "notes": "Security queue had none to take (exit 3), the ideas inbox was empty, and the route drew ventures/1. Found main frozen ~70 h. Built bet #6's roofing-nails front door: a bench showing that roof.mjs's 320-a-square default orders 27 to 36% too many nails for laminated shingles.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "efca2016-3df6-5b40-9270-0da9db1bdd4b",
+    "transcripts": 1,
+    "first": "2026-12-05T00:55:47Z",
+    "last": "2026-12-05T01:09:56Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 82,
+        "input": 154,
+        "output": 38791,
+        "thinking": 8648,
+        "cache_read": 8937024,
+        "cache_write_5m": 0,
+        "cache_write_1h": 142243,
+        "api_equivalent_usd": 3.7018,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 82,
+      "input": 154,
+      "output": 38791,
+      "thinking": 8648,
+      "cache_read": 8937024,
+      "cache_write_5m": 0,
+      "cache_write_1h": 142243,
+      "api_equivalent_usd": 3.7018,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.984,
+    "tool_calls": 83,
+    "tools": {
+      "Bash": 80,
+      "Write": 2,
+      "PushNotification": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 14.15,
+      "active_minutes": 14.15,
+      "model_minutes": 7.13,
+      "tool_minutes": 7.03,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "bench, test, page in two editions, outage diagnosis",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 108.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
