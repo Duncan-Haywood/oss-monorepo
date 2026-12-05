@@ -630,6 +630,15 @@ calculation. `node bible_done.mjs` moves new Done entries here.
   accessible toilet in 13 working days. The whole is 1/(16/22 + 6/22/4) =
   about 1.26 times faster (17.5 days), and no speed-up of estimating can
   beat 22/16 = 1.375. The electrician will not price an old board blind.
+- *(Done: Five and a Half Metres a Second, Gunn Building & Joinery (invented), Dunvarrow (invented), Caithness, Tue 27 Feb 2063 to Thu 13 Mar 2064; text only.)* **Five and a half metres a second** (Jensen's inequality,
+  reading a convex curve at the mean). A builder's office agent reads a 6 kW
+  turbine's power curve at the wind map's 5.5 m/s mean, predicts 5,730 kWh a
+  year (17.7-year payback against a grant's 12), and a parish hall committee
+  withdraws its bid. A crofter's fourteen years of monthly meter readings on
+  the same model (11,040 kWh a year) catch it; the textbook 6/pi factor then
+  overshoots by 16% because the machine has a cut-in and a cap; worked through
+  the curve hour by hour, 9,850 (7,500 to 12,300). The autumn round pays 40%,
+  not 50%. Construction setting serves the bets' trade readers.
 
 ## Little Lamps
 
