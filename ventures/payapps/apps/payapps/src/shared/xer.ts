@@ -82,7 +82,10 @@ export function parseXer(input: string): XerFile {
           raw += `\n${next}`;
           if (quoteCount(next) % 2 === 1) open = false;
         }
-        if (open) out.warnings.push(`line ${i + 1}: ${table} row ends inside a quoted value that never closes`);
+        if (open)
+          out.warnings.push(
+            `line ${i + 1}: ${table} row ends inside a quoted value that never closes`,
+          );
       }
       const vals = splitRow(raw).slice(1);
       const row: Record<string, string> = {};
