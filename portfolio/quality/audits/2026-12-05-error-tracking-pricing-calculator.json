@@ -206,14 +206,16 @@
       "what": "FAQ says prices are 'shown with an as-of line'; the line is a year phrase, not a date",
       "where": "ventures/error-tracking-pricing-calculator/index.html:102",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21654"
     },
     {
       "severity": "low",
       "what": "The annual column (monthly*12) is untested: mutant *11 survives",
       "where": "ventures/error-tracking-pricing-calculator/engine.mjs:41",
       "category": "untested-core",
-      "origin": "tests"
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21654"
     },
     {
       "severity": "low",
@@ -227,37 +229,42 @@
       "what": "CLI `--events \"\"` is read as 0 and prints a $0 report with exit 0 instead of exit 2",
       "where": "ventures/error-tracking-pricing-calculator/cli.mjs:146",
       "category": "input-handling",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21654"
     },
     {
       "severity": "low",
       "what": "Page: blank or negative volume shows the error but leaves the previous comparison visible beneath it",
       "where": "ventures/error-tracking-pricing-calculator/index.html:139",
       "category": "input-handling",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21654"
     },
     {
       "severity": "low",
       "what": "Page: negative growth is silently clamped to 0 (report says volume grows from 120,000 to 120,000) though the engine models declines to -50%",
       "where": "ventures/error-tracking-pricing-calculator/index.html:141",
       "category": "input-handling",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21654"
     },
     {
       "severity": "low",
       "what": "How-to page says 'Many vendors accept Sentry-compatible SDKs' with no file backing it (only GlitchTip is in scope)",
       "where": "ventures/error-tracking-pricing-calculator/how-to-choose-an-error-tracking-tool.html:22",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21654"
     },
     {
       "severity": "low",
       "what": "Footer related-links list has a stray '</a>.,' and README/footer say 'a event volume'",
       "where": "ventures/error-tracking-pricing-calculator/index.html:115",
       "category": "code-craft",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21654"
     }
   ],
-  "fix_prs": [],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21654"],
   "verdict": "A tidy, zero-dependency calculator whose arithmetic is right on its own table: four outputs recomputed by hand or in Python match to the cent, the budget gate exits 1/0 as documented, and the page reproduces the CLI. It does not meet the senior bar because the thing a FinOps lead checks first is weak: the rate cards are dated only 'as best known in 2025', carry no per-plan source, and could not be verified this session (vendor hosts blocked); the billing model is one generic quota-plus-overage line per vendor with no reserved vs on-demand rates, hard caps or spike protection; and the GlitchTip overage contradicts the product's own how-to page. Tests catch 3 of 4 seeded bugs (annual column untested). Finished (completeness 3), not at bar (correctness 2, claims 2, verification 2, domain 1)."
 }

@@ -25,6 +25,20 @@ contracts, sampling, grouping and each vendor's own definition of a billable eve
 and does not forecast an invoice. Not a quote, a guarantee or advice. Not affiliated with any
 vendor named.
 
+## Known gaps
+
+From the [2026-12-05 quality audit](../../portfolio/quality/audits/2026-12-05-error-tracking-pricing-calculator.json)
+(round 149), still open:
+
+- The default rate cards are dated only "2025" and carry no per-plan source or check date;
+  they have not been re-checked against each vendor's pricing page.
+- One overage rate per vendor is applied to every plan. Reserved versus pay-as-you-go
+  rates, hard caps that drop events instead of billing them, spike protection and an
+  enterprise ceiling are not modelled, so very large volumes price far too high.
+- GlitchTip's overage rate in particular is unverified.
+- Costs are rounded to cents before comparison, which can shift a crossover volume by a
+  few events.
+
 ## Privacy
 
 No network call, no account, no analytics vendor. The browser page (`index.html`) calculates
