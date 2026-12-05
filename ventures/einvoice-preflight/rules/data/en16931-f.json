@@ -661,7 +661,7 @@
   ],
   "en": {
    "title": "VAT total in accounting currency has more than two decimals",
-   "meaning": "When the invoice states a VAT accounting currency (BT-6), the VAT total in that currency (BT-111) may have at most two decimals. In CII the check compares the amount with itself rounded to cents, so 45.640 passes and only a real third decimal fails; with no BT-6 the rule does not apply. In UBL this rule's official test never fires (it compares the currency with an element that the tax amount does not have); there, too many decimals in BT-111 draw UBL-DT-01 instead.",
+   "meaning": "When the invoice states a VAT accounting currency (BT-6), the VAT total in that currency (BT-111) may have at most two decimals. In CII the check compares the amount with itself rounded to cents, so 45.640 passes and only a real third decimal fails; it also fails, next to BR-53, when BT-6 is given and no amount in that currency is; with no BT-6 the rule does not apply. In UBL this rule's official test never fires (it compares the currency with an element that the tax amount does not have); there, too many decimals in BT-111 draw UBL-DT-01 instead.",
    "causes": [
     "The VAT total was converted with the exchange rate and not rounded: 48.50 at 0.9412 is 45.6482.",
     "The software writes every amount with a fixed three or four decimals."
@@ -673,7 +673,7 @@
   },
   "de": {
    "title": "USt-Gesamtbetrag in Buchungswährung mit mehr als zwei Nachkommastellen",
-   "meaning": "Gibt die Rechnung eine Buchungswährung für die Umsatzsteuer an (BT-6), darf der Umsatzsteuer-Gesamtbetrag in dieser Währung (BT-111) höchstens zwei Nachkommastellen haben. In CII vergleicht die Prüfung den Betrag mit sich selbst auf Cent gerundet: 45.640 besteht, nur eine echte dritte Stelle fällt durch; ohne BT-6 gilt die Regel nicht. In UBL schlägt der offizielle Test dieser Regel nie an (er vergleicht die Währung mit einem Element, das der Steuerbetrag nicht hat); dort meldet zu viele Nachkommastellen in BT-111 stattdessen UBL-DT-01.",
+   "meaning": "Gibt die Rechnung eine Buchungswährung für die Umsatzsteuer an (BT-6), darf der Umsatzsteuer-Gesamtbetrag in dieser Währung (BT-111) höchstens zwei Nachkommastellen haben. In CII vergleicht die Prüfung den Betrag mit sich selbst auf Cent gerundet: 45.640 besteht, nur eine echte dritte Stelle fällt durch; sie schlägt auch an, neben BR-53, wenn BT-6 angegeben ist und kein Betrag in dieser Währung; ohne BT-6 gilt die Regel nicht. In UBL schlägt der offizielle Test dieser Regel nie an (er vergleicht die Währung mit einem Element, das der Steuerbetrag nicht hat); dort meldet zu viele Nachkommastellen in BT-111 stattdessen UBL-DT-01.",
    "causes": [
     "Der Umsatzsteuerbetrag wurde mit dem Wechselkurs umgerechnet und nicht gerundet: 48.50 zum Kurs 0.9412 sind 45.6482.",
     "Die Software schreibt jeden Betrag mit fest drei oder vier Nachkommastellen."
@@ -685,7 +685,7 @@
   },
   "fr": {
    "title": "TVA totale en devise comptable avec plus de deux décimales",
-   "meaning": "Quand la facture indique une devise de comptabilisation de la TVA (BT-6), le total de TVA dans cette devise (BT-111) peut avoir au plus deux décimales. En CII, le contrôle compare le montant à lui-même arrondi au centime : 45.640 passe et seule une vraie troisième décimale est rejetée ; sans BT-6, la règle ne s'applique pas. En UBL, le test officiel de cette règle ne se déclenche jamais (il compare la devise à un élément que le montant de taxe n'a pas) ; trop de décimales dans BT-111 y déclenchent UBL-DT-01.",
+   "meaning": "Quand la facture indique une devise de comptabilisation de la TVA (BT-6), le total de TVA dans cette devise (BT-111) peut avoir au plus deux décimales. En CII, le contrôle compare le montant à lui-même arrondi au centime : 45.640 passe et seule une vraie troisième décimale est rejetée ; elle se déclenche aussi, avec BR-53, quand BT-6 est indiqué sans montant dans cette devise ; sans BT-6, la règle ne s'applique pas. En UBL, le test officiel de cette règle ne se déclenche jamais (il compare la devise à un élément que le montant de taxe n'a pas) ; trop de décimales dans BT-111 y déclenchent UBL-DT-01.",
    "causes": [
     "Le total de TVA a été converti au taux de change sans arrondi : 48.50 au taux 0.9412 font 45.6482.",
     "Le logiciel écrit chaque montant avec trois ou quatre décimales fixes."
@@ -697,7 +697,7 @@
   },
   "nl": {
    "title": "Btw-totaal in boekhoudvaluta heeft meer dan twee decimalen",
-   "meaning": "Als de factuur een boekhoudvaluta voor de btw vermeldt (BT-6), mag het btw-totaal in die valuta (BT-111) hoogstens twee decimalen hebben. In CII vergelijkt de controle het bedrag met zichzelf afgerond op centen: 45.640 slaagt en alleen een echte derde decimaal faalt; zonder BT-6 geldt de regel niet. In UBL slaat de officiële test van deze regel nooit aan (hij vergelijkt de valuta met een element dat het belastingbedrag niet heeft); daar geven te veel decimalen in BT-111 UBL-DT-01.",
+   "meaning": "Als de factuur een boekhoudvaluta voor de btw vermeldt (BT-6), mag het btw-totaal in die valuta (BT-111) hoogstens twee decimalen hebben. In CII vergelijkt de controle het bedrag met zichzelf afgerond op centen: 45.640 slaagt en alleen een echte derde decimaal faalt; hij slaat ook aan, naast BR-53, als BT-6 er staat en geen bedrag in die valuta; zonder BT-6 geldt de regel niet. In UBL slaat de officiële test van deze regel nooit aan (hij vergelijkt de valuta met een element dat het belastingbedrag niet heeft); daar geven te veel decimalen in BT-111 UBL-DT-01.",
    "causes": [
     "Het btw-totaal is met de wisselkoers omgerekend en niet afgerond: 48.50 tegen 0.9412 is 45.6482.",
     "De software schrijft elk bedrag met vast drie of vier decimalen."

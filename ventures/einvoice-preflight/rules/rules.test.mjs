@@ -938,6 +938,7 @@ test("decimal (BR-DEC) pages' claims hold under the official EN 16931 rules", { 
   const cii15 = (v) => R(R(cii, "<ram:InvoiceCurrencyCode>EUR</ram:InvoiceCurrencyCode>", "<ram:TaxCurrencyCode>CHF</ram:TaxCurrencyCode><ram:InvoiceCurrencyCode>EUR</ram:InvoiceCurrencyCode>"), '<ram:TaxTotalAmount currencyID="EUR">0.00</ram:TaxTotalAmount>', `<ram:TaxTotalAmount currencyID="EUR">0.00</ram:TaxTotalAmount><ram:TaxTotalAmount currencyID="CHF">${v}</ram:TaxTotalAmount>`);
   await expect(cii15("45.640"), [], "CII BR-DEC-15 passes a trailing zero");
   await expect(cii15("45.6482"), ["BR-DEC-15"], "CII BR-DEC-15 fails a real third decimal");
+  await expect(R(cii, "<ram:InvoiceCurrencyCode>EUR</ram:InvoiceCurrencyCode>", "<ram:TaxCurrencyCode>CHF</ram:TaxCurrencyCode><ram:InvoiceCurrencyCode>EUR</ram:InvoiceCurrencyCode>"), ["BR-53", "BR-DEC-15"], "CII BR-DEC-15 also fires with BT-6 and no BT-111");
   // Allowances and charges: the snippets pass the decimal rules; a third decimal in amount or base fires its rule.
   const docAc = (x) => R(ubl, "<cac:TaxTotal>", `${x}\n  <cac:TaxTotal>`);
   const lineAc = (x) => R(ubl, "<cac:Item>", `${x}\n    <cac:Item>`);
