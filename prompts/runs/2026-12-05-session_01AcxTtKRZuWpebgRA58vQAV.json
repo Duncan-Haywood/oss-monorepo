@@ -27,11 +27,11 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 1,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     {
       "what": "First regeneration of en16931-cl.json used 2-space indent and rewrote the whole file; reverted and regenerated with the file's 1-space indent so the diff is additions only.",
@@ -44,6 +44,10 @@
     {
       "what": "Printed a full `ls` of einvoice-pro/apps/einvoice-preflight (700+ files) into context; should have used `ls | wc -l` or a glob.",
       "cost_minutes": 1
+    },
+    {
+      "what": "Merge refused (405): required checks risk-review and security-gate never reported because both pull_request_target workflows end in startup_failure on every PR since 2026-12-02 22:33 UTC. Outside the session's reach; owner notified; P128 opened.",
+      "cost_minutes": 15
     }
   ],
   "integrity_issues": [],
@@ -55,6 +59,10 @@
     {
       "file": "ventures/einvoice-pro/apps/einvoice-preflight/ROADMAP.md",
       "issue": "The open-item list for model-free explanations is scattered: 'Not done' notes on two Done entries plus the 'Known gaps' section. I found this task only by reading Done entries. A short 'Open' list under Known gaps would have pointed straight at it."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "Nothing covers a required check that ends in startup_failure (0 jobs, no message) on every PR. I spent about 15 minutes ruling out my PR before finding it repo-wide. A line saying 'compare against other PRs' runs of the same workflow first' would save that."
     }
   ],
   "deviations": [
@@ -70,7 +78,7 @@
     "ventures/einvoice-preflight/rules/README.md (Code lists, part 2)"
   ],
   "goal": "$10k MRR: bet #3 e-invoice fix-and-explain, the paid edition explains more official rules without a model; front-door SEO pages for exact error codes",
-  "notes": "Explore idea: finish the model-free official-rule catalog for BR-CL. Code names verified against OpenPeppol code list pages (fetched this run), sets equal to the rule test lists. Probe found: ZZZ charge-only, XK fails/1A passes, UBL BR-CL-08 reads any first # pair in a note, BR-CL-21/26 only check list membership. Security queue: 90 queued, all claimed (exit 3). Ideas inbox empty. Local verification: free edition `node --test` 2919 tests, 2902 pass, 0 fail, 17 skipped (official engine installed); paid pro/explain-official.test.mjs 7/7.",
+  "notes": "Explore idea: finish the model-free official-rule catalog for BR-CL. Code names verified against OpenPeppol code list pages (fetched this run), sets equal to the rule test lists. Probe found: ZZZ charge-only, XK fails/1A passes, UBL BR-CL-08 reads any first # pair in a note, BR-CL-21/26 only check list membership. Security queue: 90 queued, all claimed (exit 3). Ideas inbox empty. Local verification: free edition `node --test` 2919 tests, 2902 pass, 0 fail, 17 skipped (official engine installed); paid pro/explain-official.test.mjs 7/7. Not merged: required pull_request_target checks fail at startup repo-wide (P128); main unchanged since 2026-12-02 03:26 UTC.",
   "corrections": [],
   "redteam": null,
   "usage": {

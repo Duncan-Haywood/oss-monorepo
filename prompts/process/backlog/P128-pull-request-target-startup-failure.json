@@ -1,0 +1,26 @@
+{
+  "id": "P128",
+  "title": "Required pull_request_target checks (Risk review, Security gate) fail at startup on every PR, so nothing can merge",
+  "status": "open",
+  "owner": "owner",
+  "effect": 5,
+  "cost": 1,
+  "problem": "Since 2026-12-02 22:33 UTC (the last successful Risk review run), every run of priv-risk-review.yml and priv-security-gate.yml ends in startup_failure with 0 jobs and no message. Both are the only workflows on pull_request_target; every pull_request workflow on the same PRs starts and passes. Branch protection requires risk-review, so merges return 405 ('3 of 6 required status checks are expected'). main's newest commit is 2026-12-02 03:26 UTC. The workflow YAML parses, and the run's jobs list is empty. Agents cannot read Settings > Actions through the session proxy (403 on actions/permissions), so they can't find the cause.",
+  "evidence": [
+    "gh api repos/Duncan-Haywood/oss-monorepo/actions/workflows/priv-risk-review.yml/runs?status=success: newest 2026-12-02T22:33:41Z",
+    "runs created after 2026-12-05T10:00Z: Risk review startup_failure=8, Security gate startup_failure=5, every other workflow success/cancelled",
+    "PR #21667: 35 check runs green, merge refused 405 on 2026-12-05"
+  ],
+  "change": "Owner: check Settings > Actions (allowed actions and reusable-workflow policy, fork and pull_request_target policy, hosted-runner minutes or spending limit for ubuntu-latest) and githubstatus.com, then re-run one PR's Risk review to confirm. If the cause is hosted-runner billing, the two workflows could take runs-on from vars.CI_RUNNER like the others.",
+  "touches": [
+    ".github/workflows/priv-risk-review.yml",
+    ".github/workflows/priv-security-gate.yml"
+  ],
+  "metric": "Risk review runs ending in startup_failure per day",
+  "baseline": "57 of the last 57 pull_request_target Risk review runs listed on 2026-12-05",
+  "opened": "2026-12-05",
+  "source": "https://claude.ai/code/session_01AcxTtKRZuWpebgRA58vQAV",
+  "pr": null,
+  "result": null,
+  "history": []
+}
