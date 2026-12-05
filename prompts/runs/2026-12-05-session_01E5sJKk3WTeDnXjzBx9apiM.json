@@ -28,15 +28,20 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "First Playwright check of the nail-tech blank field read an empty summary because the page computes on a button click, not on input; rerun with the click."
+    "First Playwright check of the nail-tech blank field read an empty summary because the page computes on a button click, not on input; rerun with the click.",
+    "Merge refused (HTTP 405): required check risk-review never reports. Every pull_request_target run (Risk review, Security gate) has concluded startup_failure since 2026-12-02 22:33 UTC with 0 jobs; main has not moved since 2026-12-02 03:26 UTC. Actions settings are 403 through the session proxy, so the cause could not be read. PR left open and green on its other 29 checks."
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "portfolio/quality/README.md",
       "issue": "sample printed 27 open quality round PRs (rounds 34 to 150) still unmerged; many claim PRs appear to stall, which the README does not address."
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "issue": "`checks --wait` printed 'green: 29 check run(s), 0 red, 0 pending' while the required risk-review check was absent (a startup_failure run creates no check run), so the merge then failed with 405. It should compare against the branch's required checks."
     }
   ],
   "deviations": [
