@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "PR #21606 could not merge: required check risk-review never reports. Every Risk review and Security gate (pull_request_target) run since 2026-12-02T22:33Z ends in startup_failure on every branch; no commit has reached main since. Actions settings return 403 through the session proxy; owner notified."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": "platform/ci/quality_audit.py",
       "issue": "sample listed 15 open round PRs from 2026-12-03 (rounds 128-140) plus rounds 34, 82, 107 still open; stale claim PRs pile up and nothing closes or re-lands them."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "No guidance for a required pull_request_target check stuck in startup_failure repo-wide; land_pr.py merge returns 405 'Required status check risk-review is expected' and checks --wait reports green because the check run never exists."
     }
   ],
   "deviations": [
