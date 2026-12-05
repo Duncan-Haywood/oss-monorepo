@@ -26,16 +26,22 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 11,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "CI payapps job red at first: digest.test.ts and ga-affidavit.test.ts fail on main from 2026-12-05 (they read the real clock); fixed by carrying PR #21650's test hunks"
+    "CI payapps job red at first: digest.test.ts and ga-affidavit.test.ts fail on main from 2026-12-05 (they read the real clock); fixed by carrying PR #21650's test hunks",
+    "land_pr.py merge: HTTP 405, 'Required status check \"risk-review\" is expected'. Every pull_request_target run of the risk-review and security gates has ended in startup_failure since 2026-12-02 ~23:15 UTC (PR #21621). The PR is green on its 28 other checks and waits for the owner to fix the gates"
   ],
   "integrity_issues": [],
-  "doc_friction": [],
+  "doc_friction": [
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' has no branch for a repo-wide gate outage. This run only found the 3-day freeze (PR #21621, #21662) after its own merge returned 405. A line in CLAUDE.md, or a check in land_pr.py checks that says the required gates are down repo-wide, would have said so before the run started"
+    }
+  ],
   "deviations": [
     {
       "file": "prompts/goals.md",
