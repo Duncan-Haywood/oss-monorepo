@@ -50,6 +50,7 @@ module "site" {
     role_name                = "site-publish"
     oidc_provider_arn        = local.github_oidc_provider_arn
     subject                  = "repo:${var.github_repository}:environment:${var.publish_environment}"
+    extra_subjects           = var.immutable_github_repository == null ? [] : ["repo:${var.immutable_github_repository}:environment:${var.publish_environment}"]
     permissions_boundary_arn = var.permissions_boundary_arn
   }
 }

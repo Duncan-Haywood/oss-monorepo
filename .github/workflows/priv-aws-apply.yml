@@ -69,8 +69,9 @@ jobs:
       KILL_SWITCH_LIVE: ${{ vars.AWS_KILL_SWITCH_LIVE }}
       # Dependency order: org makes the accounts; baseline the roles in them;
       # app-identity reads llm's and email's outputs; cutover-access reads org's account IDs; ci-runners needs only org.
-      # spend comes last: in single-account mode its freeze names the roles
-      # that exist when it is applied (stacks/spend/freeze.tf).
+      # spend comes after the management stacks: in single-account mode its
+      # freeze names the roles that exist when it is applied (stacks/spend/freeze.tf).
+      # site has its own step at the end of this job (below).
       STACKS: org baseline llm email app-identity cutover-access ci-runners spend
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -145,6 +146,31 @@ jobs:
           name: ses-dns-records
           path: ${{ runner.temp }}/ses-dns-records.json
           retention-days: 7
+      # site: S3 + CloudFront for marisstella.app, phase 1 (the cloudfront.net
+      # address only; stacks/site/README.md, "Apply order"). It enters
+      # shared-infra through the member role, as ci-runners does. Its own step,
+      # last, so a failure here cannot hold up the stacks or the SES records above.
+      - name: tofu apply site
+        run: |
+          set -euo pipefail
+          dir="platform/aws/stacks/site"
+          tofu -chdir="$dir" init -input=false -lockfile=readonly \
+            -backend-config="bucket=${TF_VAR_state_bucket}" \
+            -backend-config="key=site/terraform.tfstate" \
+            -backend-config="region=${AWS_REGION}" \
+            -backend-config="kms_key_id=${STATE_KMS}"
+          tofu -chdir="$dir" plan -input=false -no-color -out=tfplan
+          tofu -chdir="$dir" apply -input=false -no-color tfplan
+          # Not secret: the publish job's inputs (stacks/site/ci/deploy-aws.job.yml).
+          {
+            echo "- applied \`site\`"
+            echo "### Site (phase 1)"
+            echo '```'
+            for o in bucket_name distribution_id distribution_domain_name publisher_role_arn; do
+              printf '%s = %s\n' "$o" "$(tofu -chdir="$dir" output -raw "$o")"
+            done
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
     outputs:
       apps_account_id: ${{ steps.out.outputs.apps_account_id }}
 

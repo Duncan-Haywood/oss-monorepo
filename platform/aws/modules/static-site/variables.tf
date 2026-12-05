@@ -97,18 +97,19 @@ variable "noncurrent_version_days" {
 }
 
 variable "publisher" {
-  description = "GitHub OIDC publisher role (s3 sync + invalidation only). Null creates none. subject is the exact OIDC sub claim allowed, e.g. repo:OWNER/REPO:environment:aws-prod; permissions_boundary_arn is the account's workload-boundary policy (stacks/github-oidc)."
+  description = "GitHub OIDC publisher role (s3 sync + invalidation only). Null creates none. subject is the exact OIDC sub claim allowed, e.g. repo:OWNER/REPO:environment:aws-prod; extra_subjects are further exact sub claims, such as GitHub's immutable form repo:OWNER@ID/REPO@ID:environment:aws-prod; permissions_boundary_arn is the account's workload-boundary policy (stacks/github-oidc)."
   type = object({
     role_name                = string
     oidc_provider_arn        = string
     subject                  = string
+    extra_subjects           = optional(list(string), [])
     permissions_boundary_arn = optional(string)
   })
   default = null
 
   validation {
-    condition     = var.publisher == null || !strcontains(try(var.publisher.subject, ""), "*")
-    error_message = "publisher.subject must be exact: no wildcards."
+    condition     = var.publisher == null || alltrue([for s in concat([try(var.publisher.subject, "")], try(var.publisher.extra_subjects, [])) : !strcontains(s, "*")])
+    error_message = "publisher.subject and extra_subjects must be exact: no wildcards."
   }
 }
 

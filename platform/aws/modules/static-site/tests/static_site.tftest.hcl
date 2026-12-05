@@ -231,9 +231,45 @@ run "publisher_role_is_least_privilege" {
   }
 
   assert {
-    condition     = jsondecode(aws_iam_role.publisher[0].assume_role_policy).Statement[0].Condition.StringEquals["token.actions.githubusercontent.com:sub"] == "repo:Duncan-Haywood/oss-monorepo:environment:aws-prod"
+    condition     = jsondecode(aws_iam_role.publisher[0].assume_role_policy).Statement[0].Condition.StringEquals["token.actions.githubusercontent.com:sub"] == ["repo:Duncan-Haywood/oss-monorepo:environment:aws-prod"]
     error_message = "The trust policy must pin the exact repository and environment."
   }
+}
+
+run "publisher_trusts_extra_exact_subjects" {
+  command = apply
+
+  variables {
+    publisher = {
+      role_name         = "site-publish"
+      oidc_provider_arn = "arn:aws:iam::111111111111:oidc-provider/token.actions.githubusercontent.com"
+      subject           = "repo:Duncan-Haywood/oss-monorepo:environment:aws-prod"
+      extra_subjects    = ["repo:Duncan-Haywood@49566815/oss-monorepo@1315497858:environment:aws-prod"]
+    }
+  }
+
+  assert {
+    condition = jsondecode(aws_iam_role.publisher[0].assume_role_policy).Statement[0].Condition.StringEquals["token.actions.githubusercontent.com:sub"] == [
+      "repo:Duncan-Haywood/oss-monorepo:environment:aws-prod",
+      "repo:Duncan-Haywood@49566815/oss-monorepo@1315497858:environment:aws-prod",
+    ]
+    error_message = "The trust policy accepts the name form and the immutable form of the same subject, and nothing else."
+  }
+}
+
+run "wildcard_extra_subject_is_rejected" {
+  command = plan
+
+  variables {
+    publisher = {
+      role_name         = "x"
+      oidc_provider_arn = "arn:aws:iam::111111111111:oidc-provider/token.actions.githubusercontent.com"
+      subject           = "repo:Duncan-Haywood/oss-monorepo:environment:aws-prod"
+      extra_subjects    = ["repo:Duncan-Haywood@49566815/*"]
+    }
+  }
+
+  expect_failures = [var.publisher]
 }
 
 run "wildcard_subject_is_rejected" {
