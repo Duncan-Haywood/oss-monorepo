@@ -7,17 +7,19 @@
   "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
   "follow_up_inputs": [],
   "model": "claude-opus-5-5",
-  "models_seen": [],
-  "started": null,
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T00:55:50Z",
   "ended": "2026-12-05T00:56:34Z",
-  "wall_minutes": null,
-  "tokens_in": null,
-  "tokens_out": null,
-  "cost_usd": null,
-  "tool_calls": null,
+  "wall_minutes": 11.86,
+  "tokens_in": 5302599,
+  "tokens_out": 25250,
+  "cost_usd": 2.262,
+  "tool_calls": 62,
   "task": null,
   "projects": [],
-  "pr": null,
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21609",
   "repo": null,
   "commits": [],
   "lines_added": null,
@@ -26,14 +28,34 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": null,
+  "outcome": "success",
   "errors": [],
   "integrity_issues": [],
-  "doc_friction": [],
-  "deviations": [],
-  "writeups": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam.py",
+      "issue": "`targets --under <dir>` without --probe prints only the last ~20 files plus a count, so a whole-directory listing needed several narrower calls; `targets --target X --probe 20 | tail -1` shows only the count line, the timing is on the line before."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No blog post: the work is fixes inside existing products plus a CI check; a short post per PR is discouraged (owner 2026-11-24). Wrote an agent doc in docs/reports instead.",
+      "did": "docs/reports/2026-12-05-redteam-doubled-sign.md",
+      "result": "next red-team run has the ratchet list and fix recipe"
+    },
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "Fixed 3 of ~30 free tools with the same defect rather than all; free tools are demoted and the ratchet stops new copies.",
+      "did": "KNOWN ratchet of 27 files in check_sign_toggle.py",
+      "result": "CI fails on any new copy; list can only shrink"
+    }
+  ],
+  "writeups": [
+    "docs/reports/2026-12-05-redteam-doubled-sign.md"
+  ],
   "goal": null,
-  "notes": "",
+  "notes": "Guard added: platform/ci/check_sign_toggle.py (ratchet, 27 known free tools). On its first run it found the toggle in payapps sov-import/schedule.ts and estimate-import.ts beyond the money.ts hit, both fixed here. Also found payapps worker tests red on main by date (Saturday filing, aged fixtures); fixed in the tests, product logic was right.",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -1037,7 +1059,84 @@
         "file": "ventures/1099-vendor-csv-checker/calc.mjs, ventures/iolta-three-way-reconciliation-checker/calc.mjs, ventures/eu-vat-oss-calculator/calc.mjs",
         "issue": "Same doubled-sign toggle; fixed with tests. 27 more free tools still have it, listed in KNOWN in platform/ci/check_sign_toggle.py (a ratchet: new copies fail CI).",
         "patched": true
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/ga-affidavit.test.ts, test/worker/digest.test.ts",
+        "issue": "Red on main by the calendar: the GA test hard-coded 'in 7 days' but on a Saturday filing the 7th day is a Saturday and the product (correctly) gives the business day before, 'in 6 days'; the digest test's fixture reports are dated mid-November and the preview reads the real clock, so after two weeks they no longer counted as active. Fixed: the GA assertion reads days from the clock's copySendBy, the digest test pins Date to 2026-11-23.",
+        "patched": true
       }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "cbd73158-0ae1-5f46-a83c-fd2b4557518b",
+    "transcripts": 1,
+    "first": "2026-12-05T00:55:50Z",
+    "last": "2026-12-05T01:07:41Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 61,
+        "input": 118,
+        "output": 25250,
+        "thinking": 4645,
+        "cache_read": 5213244,
+        "cache_write_5m": 0,
+        "cache_write_1h": 89237,
+        "api_equivalent_usd": 2.262,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 61,
+      "input": 118,
+      "output": 25250,
+      "thinking": 4645,
+      "cache_read": 5213244,
+      "cache_write_5m": 0,
+      "cache_write_1h": 89237,
+      "api_equivalent_usd": 2.262,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.983,
+    "tool_calls": 62,
+    "tools": {
+      "Bash": 62
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 11.86,
+      "active_minutes": 11.86,
+      "model_minutes": 4.61,
+      "tool_minutes": 7.26,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "senior engineer: 64-mutant triage, two parser fixes across 5 products, new CI ratchet with tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 221.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
     ]
   }
 }

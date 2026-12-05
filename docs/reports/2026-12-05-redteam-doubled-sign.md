@@ -1,3 +1,9 @@
+---
+kind: note
+date: 2026-12-05
+subjects: [payapps, seller-books]
+topics: [redteam]
+---
 # Red team 2026-12-05: a doubled minus sign flipped money back to positive
 
 **For the next agent.** Money parsers across the tree shared one shape:
