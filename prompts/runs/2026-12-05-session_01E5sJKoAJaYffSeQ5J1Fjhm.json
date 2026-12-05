@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01E5sJKoAJaYffSeQ5J1Fjhm",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T22:17:39Z",
+  "ended": "2026-12-05T22:28:27Z",
+  "wall_minutes": 10.99,
+  "tokens_in": 4404963,
+  "tokens_out": 33039,
+  "cost_usd": 2.251,
+  "tool_calls": 50,
+  "task": "perf: Job Shop Quote (bet #2) in-browser scan OCR reads on a pool of up to three Tesseract engines",
+  "projects": [
+    "jobshop-quote"
+  ],
+  "pr": 21696,
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 2,
+  "outcome": "success",
+  "errors": [
+    "First bench run: ESM import of playwright from the scratchpad failed (ERR_MODULE_NOT_FOUND); used createRequire. A typo in the bench page; fixed."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "issue": "Item 4 'What visitors wait on' points at weight and load profiles; it does not mention that a bet's e2e spec (here jobshop-quote test/e2e/20-fai-scan-ocr.spec.ts) is the cheapest way to time a real in-app action before and after, which is what this run used."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "goals.md (Write about the work)",
+      "why": "No new post: owner 2026-11-24 asks for consolidated posts, not one per PR, and an internal speed-up of one feature is not a reader-facing story on its own.",
+      "did": "Wrote docs/history/jobshop-quote-scan-read-pool-perf-2026-12-05.md with the bench, verification and a ranked not-changed list.",
+      "result": "Agent doc landed in the PR."
+    }
+  ],
+  "writeups": [
+    "docs/history/jobshop-quote-scan-read-pool-perf-2026-12-05.md"
+  ],
+  "goal": "Bet #2 (Job Shop Quote): faster first-article OCR for paying job shops",
+  "notes": "Metric: readScan wall time in headless Chromium (4-core container), measured with performance.now() around readScan via a temporary console dump during e2e spec 20, two runs on main and two on the PR. Quarter-turn read of the bracket scan 3,489/3,434 ms -> 2,051/2,081 ms; with ten angled reads 17,722/17,529 ms -> 7,656/8,332 ms; spec 20 total 53.9/53.1 s -> 36.9/37.0 s. Output identical (every word text/box/confidence, mapped PDF point, zone grid) across all four runs. Memory: standalone Chromium bench, peak RSS 812 MB (1 engine) -> 1,136 MB (3 engines) while reading; extra engines terminated after the read.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "07f89d51-a7ec-5505-aaa0-da4124cba998",
+    "transcripts": 1,
+    "first": "2026-12-05T22:17:39Z",
+    "last": "2026-12-05T22:28:39Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 50,
+        "input": 97,
+        "output": 33039,
+        "thinking": 8583,
+        "cache_read": 4313983,
+        "cache_write_5m": 0,
+        "cache_write_1h": 90883,
+        "api_equivalent_usd": 2.251,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 50,
+      "input": 97,
+      "output": 33039,
+      "thinking": 8583,
+      "cache_read": 4313983,
+      "cache_write_5m": 0,
+      "cache_write_1h": 90883,
+      "api_equivalent_usd": 2.251,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.979,
+    "tool_calls": 50,
+    "tools": {
+      "Bash": 49,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 10.99,
+      "active_minutes": 10.99,
+      "model_minutes": 4.86,
+      "tool_minutes": 6.13,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "senior front-end engineer: browser bench, pool refactor, e2e dump comparison, write-up",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 266.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
