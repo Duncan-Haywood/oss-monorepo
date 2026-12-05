@@ -1,0 +1,137 @@
+{
+  "date": "2026-12-03",
+  "session": "https://claude.ai/code/session_01AcxTtHwGmdMhbB6vUf3yNA",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-03T12:06:32Z",
+  "ended": "2026-12-03T12:32:07Z",
+  "wall_minutes": 25.86,
+  "tokens_in": 3971400,
+  "tokens_out": 21251,
+  "cost_usd": 1.808,
+  "tool_calls": 54,
+  "task": "perf: redteam targets/uninstalled_apps re-read each app's or venture's tests per file; index once per scan",
+  "projects": [
+    "prompts"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21471",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 2,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "issue": "Lists front doors and suites but not the prompts/ unittest suite itself; per-test timing showed one test taking 19.5 s of 37 s, an easy target the 'where to look' list never points at."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "No direct problem; slug_dupe.py next-step text suggests roadmap_claim.py <app>, and for a perf run outside an app the app is the track ('perf'), which worked."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "No docs/posts post: an internal tooling speed-up of the red-team scanner is of little interest to a reader; the history doc carries the write-up.",
+      "did": "history doc only",
+      "result": "history doc written"
+    }
+  ],
+  "writeups": [
+    "docs/history/redteam-targets-perf-2026-12-03.md"
+  ],
+  "goal": null,
+  "notes": "Metric: prompts unittest suite wall time (local, `time python3 -m unittest discover -s prompts`): 37.5 s before, 16.4 s after (Prompts CI step 4.1 job-min per 2 h at 14 s median). uninstalled_apps() 19.9 s -> 0.44 s; `redteam.py targets --under ventures/residential-takeoff` 84 s -> 3.7 s; whole-repo targets >600 s -> 103 s (contended). Equivalence: vitest_guards old vs new on all 1,087 vitest-app .ts files identical; suite_for old vs new on residential-takeoff's 359 files identical; whole-repo suite_for comparison run in background (result in PR body).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "373cbb4a-5ff7-5191-9b55-51ab7db86592",
+    "transcripts": 1,
+    "first": "2026-12-03T12:06:32Z",
+    "last": "2026-12-03T12:32:24Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 50,
+        "input": 97,
+        "output": 21251,
+        "thinking": 4267,
+        "cache_read": 3895875,
+        "cache_write_5m": 0,
+        "cache_write_1h": 75428,
+        "api_equivalent_usd": 1.808,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 50,
+      "input": 97,
+      "output": 21251,
+      "thinking": 4267,
+      "cache_read": 3895875,
+      "cache_write_5m": 0,
+      "cache_write_1h": 75428,
+      "api_equivalent_usd": 1.808,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.981,
+    "tool_calls": 54,
+    "tools": {
+      "Bash": 49,
+      "Edit": 2,
+      "ToolSearch": 1,
+      "TaskStop": 1,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 25.86,
+      "active_minutes": 25.86,
+      "model_minutes": 4.78,
+      "tool_minutes": 21.07,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "profile, two caching refactors with equivalence harness, write-up",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 165.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
