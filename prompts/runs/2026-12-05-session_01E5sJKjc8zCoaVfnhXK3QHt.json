@@ -1,0 +1,293 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01E5sJKjc8zCoaVfnhXK3QHt",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T11:17:41Z",
+  "ended": "2026-12-05T11:18:26Z",
+  "wall_minutes": 4.66,
+  "tokens_in": 3116249,
+  "tokens_out": 16209,
+  "cost_usd": 1.4977,
+  "tool_calls": 42,
+  "task": "redteam campaign on ventures/seller-books importers (bet #5)",
+  "projects": [
+    "seller-books"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21657",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 5,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "I ran `git checkout -- ventures/seller-books` meaning only to check status; the auto-mode classifier denied it, which kept the run's fixes. No harm done.",
+      "impact": "none"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "Step 1's targeting advice uses `git log --since=3.days --name-only origin/main`, but cloud clones are shallow and the command lists nothing. `git show --stat <sha>` per recent commit worked instead."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new blog post: a parser fix inside the app, with nothing new for customers to read; CLAUDE.md asks for consolidated posts, not one per PR.",
+      "did": "Wrote the fix rationale in the PR body and in the parseQuantity doc comment.",
+      "result": "Nothing to measure yet."
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Guard added (4b): a source lint in ventures/seller-books/apps/seller-books/test/unit/parse.test.ts fails on any parseInt/parseFloat/Number(row.get(...)) in an importer. On its first run it passes (the fix removed all ten call sites); before the fix it would have flagged ten. run_venture_tests.py seller-books: ok, 1470 tests, 47 s.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/seller-books/apps/seller-books/src/worker/services/importers/ebay.ts",
+        "test": "/home/user/oss-monorepo/ventures/seller-books/apps/seller-books/node_modules/.bin/vitest run --config vitest.unit.config.ts test/unit/detect-report.test.ts test/unit/importers.test.ts  (in ventures/seller-books/apps/seller-books)",
+        "seed": 1025999714,
+        "commit": "6aa46378f",
+        "sites": 68,
+        "baseline_seconds": 0.8,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/importers/ebay.ts",
+            "line": 18,
+            "col": 86,
+            "operator": "true-to-false",
+            "before": "date: { names: [\"Transaction creation date\", \"Transaction date\", \"Date\"], required: true },",
+            "after": "date: { names: [\"Transaction creation date\", \"Transaction date\", \"Date\"], required: false },",
+            "line_text": "  date: { names: [\"Transaction creation date\", \"Transaction date\", \"Date\"], required: true },",
+            "caught": false,
+            "seconds": 0.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test fed a file missing only the date column; now one does and expects ImportFormatError."
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/importers/ebay.ts",
+            "line": 61,
+            "col": 45,
+            "operator": "neq-flip",
+            "before": "if (currency && currency.toUpperCase() !== \"USD\") {",
+            "after": "if (currency && currency.toUpperCase() === \"USD\") {",
+            "line_text": "      if (currency && currency.toUpperCase() !== \"USD\") {",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/importers/ebay.ts",
+            "line": 101,
+            "col": 80,
+            "operator": "or-to-and",
+            "before": "quantity: Math.max(1, Number.parseInt(row.get(\"quantity\") ?? \"1\", 10) || 1),",
+            "after": "quantity: Math.max(1, Number.parseInt(row.get(\"quantity\") ?? \"1\", 10) && 1),",
+            "line_text": "          quantity: Math.max(1, Number.parseInt(row.get(\"quantity\") ?? \"1\", 10) || 1),",
+            "caught": true,
+            "seconds": 0.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/importers/ebay.ts",
+            "line": 119,
+            "col": 47,
+            "operator": "or-to-and",
+            "before": "const buyerMoneyBack = type === \"refund\" || type === \"claim\" || type === \"payment dispute\";",
+            "after": "const buyerMoneyBack = type === \"refund\" && type === \"claim\" || type === \"payment dispute\";",
+            "line_text": "      const buyerMoneyBack = type === \"refund\" || type === \"claim\" || type === \"payment dispute\";",
+            "caught": true,
+            "seconds": 0.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/importers/ebay.ts",
+            "line": 120,
+            "col": 33,
+            "operator": "neq-flip",
+            "before": "if (buyerMoneyBack && type !== \"refund\" && net != null && net > 0) {",
+            "after": "if (buyerMoneyBack && type === \"refund\" && net != null && net > 0) {",
+            "line_text": "      if (buyerMoneyBack && type !== \"refund\" && net != null && net > 0) {",
+            "caught": true,
+            "seconds": 0.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/importers/ebay.ts",
+            "line": 133,
+            "col": 30,
+            "operator": "const-plus-one",
+            "before": "shippingLabelCents: 0,",
+            "after": "shippingLabelCents: 1,",
+            "line_text": "          shippingLabelCents: 0,",
+            "caught": false,
+            "seconds": 0.9,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "The credit-to-seller case used objectContaining without the non-refund fields; now pins them at 0."
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/importers/ebay.ts",
+            "line": 144,
+            "col": 79,
+            "operator": "const-plus-one",
+            "before": "pushFee(fees, \"regulatory\", row.get(\"regulatory\"), col(\"regulatory\"), -1);",
+            "after": "pushFee(fees, \"regulatory\", row.get(\"regulatory\"), col(\"regulatory\"), -2);",
+            "line_text": "        pushFee(fees, \"regulatory\", row.get(\"regulatory\"), col(\"regulatory\"), -1);",
+            "caught": false,
+            "seconds": 0.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "The fixture's refund has no regulatory fee credit; a new case adds regulatory and international credits."
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/importers/ebay.ts",
+            "line": 159,
+            "col": 25,
+            "operator": "const-plus-one",
+            "before": "salesTaxCents: 0,",
+            "after": "salesTaxCents: 1,",
+            "line_text": "          salesTaxCents: 0,",
+            "caught": false,
+            "seconds": 0.9,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "The refund case did not pin salesTaxCents; now asserts 0 (eBay keeps the tax it hands back)."
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/importers/ebay.ts",
+            "line": 161,
+            "col": 23,
+            "operator": "max-to-min",
+            "before": "refundCents: Math.max(0, (gross ?? abs(net) ?? 0) - taxBack),",
+            "after": "refundCents: Math.min(0, (gross ?? abs(net) ?? 0) - taxBack),",
+            "line_text": "          refundCents: Math.max(0, (gross ?? abs(net) ?? 0) - taxBack),",
+            "caught": true,
+            "seconds": 0.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/seller-books/apps/seller-books/src/worker/services/importers/ebay.ts",
+            "line": 162,
+            "col": 30,
+            "operator": "const-plus-one",
+            "before": "shippingLabelCents: 0,",
+            "after": "shippingLabelCents: 1,",
+            "line_text": "          shippingLabelCents: 0,",
+            "caught": false,
+            "seconds": 0.9,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "The refund case did not pin shippingLabelCents; now asserts 0."
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/seller-books/apps/seller-books/src/worker/services/importers/parse.ts",
+        "issue": "Every Seller Books importer (eBay, Amazon, Etsy, Depop, Whatnot, TikTok, Shopify, PayPal, Walmart, mapped CSV) read Quantity with Number.parseInt, which stops at a thousands separator: a cell of \"1,200\" imported as 1 unit, so only one inventory item could be linked to a bulk order and cost of goods sold was understated. Reproduced with a failing test on the eBay fixture (quantity 1 instead of 1200). Fixed with a shared parseQuantity helper used by all ten importers.",
+        "patched": true
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "3b86c00f-8c7d-5be5-8a00-6f2ae4ac50b0",
+    "transcripts": 1,
+    "first": "2026-12-05T11:17:41Z",
+    "last": "2026-12-05T11:22:21Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 40,
+        "input": 76,
+        "output": 16209,
+        "thinking": 3479,
+        "cache_read": 3045662,
+        "cache_write_5m": 0,
+        "cache_write_1h": 70511,
+        "api_equivalent_usd": 1.4977,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 40,
+      "input": 76,
+      "output": 16209,
+      "thinking": 3479,
+      "cache_read": 3045662,
+      "cache_write_5m": 0,
+      "cache_write_1h": 70511,
+      "api_equivalent_usd": 1.4977,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.977,
+    "tool_calls": 42,
+    "tools": {
+      "Bash": 42
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 4.66,
+      "active_minutes": 4.66,
+      "model_minutes": 2.5,
+      "tool_minutes": 2.16,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "senior engineer: mutation triage, 5 tests, shared parser fix across 10 importers",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 200.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
