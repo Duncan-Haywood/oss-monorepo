@@ -3,6 +3,7 @@ import io
 import re
 import sys
 import tempfile
+import threading
 import unittest
 from contextlib import redirect_stdout
 from unittest import mock
@@ -63,17 +64,24 @@ class Unwired(unittest.TestCase):
         """One pool for checks, suites, node suites and EXTRA (2026-11-14); each
         item keeps its runner, and a timeout is re-run alone with that runner."""
         seen = []
-        calls = {"n": 0}
+        timed_out = []
+        lock = threading.Lock()
 
         def check(p):
             seen.append(("check", p))
             return p, 0, ""
 
         def suite(p):
-            calls["n"] += 1
             seen.append(("suite", p))
-            # The first call times out; the solo re-run passes.
-            return p, (u.main_health.TIMED_OUT if calls["n"] == 1 else 0), ""
+            # test_b.py's first call times out; its solo re-run passes. Keyed on the path, not
+            # on call order: test_b.py and portfolio/d/test_d.py both use run_suite in one
+            # thread pool, so "the first call" was either one, and when it was test_d.py,
+            # test_b.py ran once and the count below read 1 (main_health, 2026-12-05).
+            with lock:
+                first = p == "test_b.py" and not timed_out
+                if first:
+                    timed_out.append(p)
+            return p, (u.main_health.TIMED_OUT if first else 0), ""
 
         def node(p):
             seen.append(("node", p))
