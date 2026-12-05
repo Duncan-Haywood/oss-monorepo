@@ -1,3 +1,7 @@
+---
+kind: analysis
+date: 2026-12-05
+---
 # Merge and deploy outage, 2026-12-02 onward (diagnosis)
 
 Written 2026-12-05 00:30 UTC by a scheduled ventures run. Both causes need the
