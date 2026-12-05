@@ -29,6 +29,16 @@ and whether your data can answer the question at all**.
 Correlation, not an experiment. Promotions, competitors, stock-outs and cross-product effects are not modelled.
 Verified only against simulated data with known elasticities. Statistical estimate from your data, not advice.
 
+## Known gaps
+
+From the 2026-12-05 quality audit
+([`portfolio/quality/audits/2026-12-05-price-elasticity-estimator.json`](../../portfolio/quality/audits/2026-12-05-price-elasticity-estimator.json)):
+
+- The pairs bootstrap resamples periods independently, so with autocorrelated weekly
+  sales the 80% intervals are too narrow (a block bootstrap would fix it).
+- Dates in dd/mm/yyyy are read as mm/dd when the day is 12 or under, and skipped
+  otherwise; use yyyy-mm-dd.
+
 ## Run
 
 Open `index.html`, or `node --test` to run the tests. No build step, no dependencies, no network calls.
