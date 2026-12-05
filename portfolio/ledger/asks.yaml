@@ -297,6 +297,34 @@ decisions:
     once a deploy summary reports R2 on, and (2) once the secret is set or
     declined.
 
+- id: cloudflare-token-invalid
+  asks: []
+  prs: [21548]
+  gates: deployment
+  exposure: credential
+  opened: "2026-12-04"
+  action: >-
+    Replace the repository's Cloudflare API token secret (the workflow reads
+    `CLOUDFLARE_API_TOKEN`, then `CLOUDFLAREAPITOKEN`, then
+    `CLOUDFLARERESTRICTEDAPIKEY`). Every `priv-portfolio-pages.yml` run on
+    main since the last success at 2026-12-02 02:13 UTC (run 46793387326)
+    fails at "Deploy the shard Worker", where Cloudflare answers "Invalid
+    access token [code: 9109]" and "Authentication error [code: 10000]"
+    (run 47284165111). The token was revoked, expired or rolled; if it was
+    rolled while adding R2 in paid-app-deploy-settings, the new value never
+    reached the secret. Give the new token the same permissions, Workers
+    Scripts Edit plus R2 Edit. Nothing else is yours: the three-hourly
+    schedule or the next merge deploys with it.
+  unlocks:
+    - >-
+      marisstella.app publishes merges again. Until then nothing merged since
+      2026-12-02 is live, and check_site_fresh (in the changed-ventures job)
+      turns every PR that touches ventures red.
+  blocked_by: []
+  note: >-
+    Added 2026-12-04 by the security run that landed PR 21548, which saw the
+    red check. Remove it once a priv-portfolio-pages run on main succeeds.
+
 - id: einvoice-provider-identification
   asks: []
   prs: [19918]
