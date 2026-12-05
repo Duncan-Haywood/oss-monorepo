@@ -144,5 +144,45 @@ class QueueMarksClaimsTest(unittest.TestCase):
         self.assertIn("1 shown already have", out)
 
 
+class ReauditMarksClaimsTest(unittest.TestCase):
+    URL = "https://github.com/o/r/pull/1"
+
+    def audit(self, subject):
+        return {"subject": subject, "date": "2026-11-20", "status": "audited",
+                "_file": f"2026-11-20-{subject.split('/')[-1]}.json",
+                "fix_prs": [self.URL], "defects": [{"severity": "high", "what": "bug", "fixed_by": self.URL}]}
+
+    def run_reaudit(self, fix, old):
+        # 2026-12-01: 13 of 15 `reaudit --paid` rows were claimed and nothing said so (run-record doc friction).
+        audits = [self.audit(s) for s in ("ventures/aaa", "ventures/bbb", "ventures/ccc")]
+        args = argparse.Namespace(cmd="reaudit", seed="s", limit=10, no_prs=False, research=False, paid=False)
+        now = int(time.time())
+
+        def live(repo=None, now_=None, app=qc.APP):
+            return {k: (now - 120, "claim x") for k in (fix if app == qc.APP else old)}
+        buf = io.StringIO()
+        with mock.patch.object(m, "open_pr_titles", lambda: []), mock.patch.object(qc, "live_claims", live), \
+                contextlib.redirect_stdout(buf):
+            m.main_metrics(args, audits, {}, None, None)
+        return buf.getvalue()
+
+    def test_claimed_rows_go_last_and_are_marked(self):
+        out = self.run_reaudit(fix={"ventures-aaa"}, old={"bbb-reaudit"})
+        self.assertLess(out.index("ventures/ccc"), out.index("ventures/aaa"))
+        self.assertLess(out.index("ventures/ccc"), out.index("ventures/bbb"))
+        self.assertEqual(out.count("claimed 2 min ago by another session"), 2)
+        self.assertIn("2 of these have a live claim", out)
+        self.assertIn("quality_audit.py claim <subject> --note reaudit", out)
+
+    def test_no_claims_no_claim_lines(self):
+        out = self.run_reaudit(fix=set(), old=set())
+        self.assertNotIn("claimed", out.replace("live claim", ""))
+        self.assertNotIn("have a live claim", out)
+
+    def test_reaudit_slug(self):
+        self.assertEqual(qc.reaudit_slug("ventures/jobshop-quote"), "jobshop-quote-reaudit")
+        self.assertEqual(qc.reaudit_slug("platform/email"), "email-reaudit")
+
+
 if __name__ == "__main__":
     unittest.main()

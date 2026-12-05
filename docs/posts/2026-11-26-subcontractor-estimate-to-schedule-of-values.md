@@ -2,7 +2,7 @@
 title: "Subcontractor estimating: price the bid from your costs, then bill from the same numbers"
 seo_title: "Subcontractor estimate to proposal to schedule of values"
 date: 2026-11-26
-tags: [for-customers, payapps, construction, estimating, bid-alternates, price-list, bid-follow-up, schedule-of-values, job-costing, budget-by-cost-type, pay-app-guides]
+tags: [for-customers, payapps, construction, estimating, wall-framing-takeoff, bid-alternates, price-list, bid-follow-up, schedule-of-values, job-costing, budget-by-cost-type, pay-app-guides]
 description: "Price a bid from costs and a price list, add alternates, send prices only, follow up, then start the job's schedule of values and labor and material budgets."
 ---
 
@@ -177,6 +177,37 @@ with an item for each bid item whose price moved on the schedule-of-values line 
 (or a new line for a bid item the job does not have yet). It is pending like any other change order
 until the GC approves it. An add alternate the GC did not take is shown and left out.
 
+If the bid came from our residential takeoff, there is no file to export each time. Keep the
+takeoff's plan file (the one its page saves with "Save plan file") on the estimate once. When the
+plans change, choose the revised plan in its place and press "Re-run the takeoff from the kept
+plan": the takeoff runs in your browser and its material list goes into the same comparison, line
+for line what exporting its CSV and choosing that would give. The list's "Members cut from those
+boards" rows, the studs and plates the boards are cut into, are a check on the order rather than
+more to buy, so they are left off the comparison and the import.
+
+### The change order carries its cost, and approval moves the budget
+
+A change order changes two numbers: what you bill and what you expect to spend. If only the first
+moves, the job-cost report reads the new work as an overrun. Say Framing was budgeted at $4,500
+and the GC adds work you priced with $924 of material in it. Once that material is bought, Framing
+shows $924 over budget, though nothing went wrong.
+
+So each change order item can carry a cost budget change next to its price. It is the cost with
+tax and no markup, the same figure a won bid uses for the line's budget. A change order made from
+a revised takeoff fills it in for you, split by cost type. In the example above, Framing's cost
+budget change is -$178.50 (the $170.00 of material and its $8.50 of tax), all of it material. On
+a change order you type yourself, it is an optional box beside the amount.
+
+When the GC approves the change order, each line's job-cost budget moves by that amount. A line
+whose budget is split into labor, material and the rest moves type by type, so the split still adds
+up. A line the change order created gets the change as its budget. Two cases are left for you, and
+the change order says so ("moved the cost budgets +$250.00 of +$500.00: re-budget the rest by
+hand"): a line that has no budget yet, because a budget of only the change would look like the
+whole line's cost, and a deduct that would take a line, or one of its cost types, below $0. A
+pending or rejected change order moves nothing, and nothing moves on a plan without job costing.
+For a takeoff the tests check the rule against the estimate itself: after 200 random plan
+revisions, each line's budget after approval equals the budget a re-won bid would have set.
+
 ## Add and deduct alternates
 
 Bid forms often ask for alternates: "Alternate No. 1: provide a controls package, add $___" or
@@ -286,8 +317,9 @@ deduct that is only part of an item has to be set up as its own bid item. It doe
 quantities or tell you what markup the market will bear. It does not send anything to the GC:
 it drafts the email, and you attach the PDF and send it yourself. It does not yet remember when you
 last followed up on a bid. The budget split goes down to the five cost types, not to your own cost
-codes. A revised takeoff does not move the job's cost budgets with its change order, and its labor
-scaling is a straight proportion to material cost, not a labor-hours model: check both.
+codes. A revised takeoff's labor scaling is a straight proportion to material cost, not a
+labor-hours model, and an approved change order does not change a cost to complete you typed: check
+both.
 
 PayApps is our hosted pay-app billing for specialty subcontractors. It covers estimates,
 schedules of values, change orders, pay applications, retainage, lien waivers, RFIs,

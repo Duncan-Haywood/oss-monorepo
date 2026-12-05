@@ -119,11 +119,33 @@ class MainTest(unittest.TestCase):
         # b (already on the base) imports ../a/; the PR touches only a
         d = self.repo(["ventures/a/x.mjs"],
                       base={"ventures/b/y.mjs": "import '../a/x.mjs';\n"})
-        self.assertIn("  - ventures/a\n  - ventures/b\n", self.scope(d, "python"))
+        self.assertIn("  - ventures/a\n  - ventures/b\n", self.scope(d, "javascript-typescript"))
 
-    def test_shared_change_is_full(self):
+    def test_shared_change_is_full_apart_from_paused_research(self):
         d = self.repo(["ventures/a/x.mjs", "platform/ci/y.py"])
+        out = self.scope(d, "python")
+        self.assertEqual(out, BASE.replace("paths-ignore:\n", "paths-ignore:\n  - research/**\n"))
+        self.assertNotIn("\npaths:", out)
+
+    def test_a_research_change_keeps_research(self):
+        d = self.repo(["research/r/a.py", "platform/ci/y.py"])
         self.assertEqual(self.scope(d, "python"), BASE)
+
+    def test_a_language_the_pr_does_not_touch_is_anchor_only(self):
+        # PR #21211's shape: workflows, Python and Markdown, no JS at all.
+        d = self.repo([".github/workflows/w.yml", "platform/ci/y.py", "docs/n.md"])
+        out = self.scope(d, "javascript-typescript")
+        self.assertTrue(out.endswith("paths:\n  - " + cs.ANCHOR_DIR + "\n"), out)
+        self.assertNotIn("  - research/**", out)
+        self.assertNotIn("\npaths:", self.scope(d, "python"))
+        self.assertEqual(self.scope(d, "actions"), BASE)
+
+    def test_html_and_deletions_count_as_touching_javascript(self):
+        self.assertTrue(cs.touches_language(["docs/page.html"], "javascript-typescript"))
+        self.assertTrue(cs.touches_language(["a/b.TSX"], "javascript-typescript"))
+        self.assertFalse(cs.touches_language(["a/b.json", "c.md", "d.py"], "javascript-typescript"))
+        self.assertTrue(cs.touches_language(["x/stub.pyi"], "python"))
+        self.assertTrue(cs.touches_language(["anything"], "actions"))
 
     def test_git_failure_falls_back_to_full(self):
         d = self.repo(["ventures/a/x.mjs"])

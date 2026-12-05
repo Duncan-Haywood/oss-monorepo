@@ -111,14 +111,28 @@ def mutate_text(text: str, old: str, new: str, occurrence: int | None) -> tuple[
         raise ValueError("--old does not occur in the file" + absent_hint(text, old))
     if occurrence is None:
         if count > 1:
-            raise ValueError(f"--old occurs {count} times; widen it or pass --occurrence N")
+            raise ValueError(f"--old occurs {count} times; widen it or pass --occurrence N"
+                             + occurrence_lines(text, old))
         occurrence = 1
     if not 1 <= occurrence <= count:
-        raise ValueError(f"--occurrence {occurrence} but --old occurs {count} times")
+        raise ValueError(f"--occurrence {occurrence} but --old occurs {count} times"
+                         + occurrence_lines(text, old))
     at = -1
     for _ in range(occurrence):
         at = text.index(old, at + 1)
     return text[:at] + new + text[at + len(old):], text.count("\n", 0, at) + 1
+
+
+def occurrence_lines(text: str, old: str) -> str:
+    """Which line each match of `old` starts on, so the run picks --occurrence by
+    line, not by guessing: a 2026-12-01 auditor mutated the twin of the line it
+    meant (roofoutline.mjs: the rectilinear twin at line 298, not the angled
+    branch at line 250)."""
+    lines, at = [], text.find(old)
+    while at != -1:
+        lines.append(text.count("\n", 0, at) + 1)
+        at = text.find(old, at + 1)
+    return " (" + ", ".join(f"--occurrence {i}: line {n}" for i, n in enumerate(lines, 1)) + ")"
 
 
 def absent_hint(text: str, old: str) -> str:

@@ -442,6 +442,13 @@
       "when": 1796150000000,
       "tag": "0062_customer_addresses",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "6",
+      "when": 1796160169655,
+      "tag": "0063_shift_start",
+      "breakpoints": true
     }
   ]
 }

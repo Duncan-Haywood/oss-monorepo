@@ -9,15 +9,27 @@ then disagree. About twenty run records from 2026-11-25..26 hit this and worked
 out the same recipe by hand: take main's `migrations/` as it stands, drop your own
 migration, and run `drizzle-kit generate` again on the merged schema.
 
-    python3 platform/ci/migration_regen.py apps/payapps            # check (exit 1 on a clash)
+    python3 platform/ci/migration_regen.py                         # every app your branch adds a migration to
+    python3 platform/ci/migration_regen.py ventures/payapps/apps/payapps   # one app (exit 1 on a clash)
     git merge origin/main                                          # conflicts in migrations/meta are expected
-    python3 platform/ci/migration_regen.py apps/payapps --fix      # regenerate as the next number
+    python3 platform/ci/migration_regen.py --fix                   # regenerate as the next number
 
-The app is relative to --repo (default /home/user/private-monorepo); an absolute
-path, or one relative to the current folder, inside --repo works too. The check
-fetches `origin/main` (skip with --no-fetch) and compares the migrations your
-branch adds with the ones main has: a clash is a number main already uses, or one
-at or below main's newest.
+Since the bets moved into this repository's `ventures/` (2026-11-28 on), the
+collisions happen here too: seller-books clashed on 0022, then on 0027, 0028 and
+0029 in a single run, and payapps on 0110 (run records 2026-11-30..12-01; the
+run behind PR #21175 found no tool, as this one then only looked in
+private-monorepo). So --repo defaults to the git repository you are in
+(an app found only in /home/user/private-monorepo still resolves there), and with
+no app it checks every `migrations/` folder whose NNNN_*.sql files your branch
+adds. An app path may be repo-relative, absolute, or relative to the current
+folder. The check fetches `origin/main` with fetch_ref.py, which never cuts the
+shallow history (skip with --no-fetch), and compares the migrations your branch
+adds with the ones main has: a clash is a number main already uses, or one at or
+below main's newest.
+
+A folder with no `meta/_journal.json` holds hand-written migrations (the D1 site
+apps); --fix there renames your files to the numbers after main's newest, with
+no merge needed, and you grep for the old name in tests.
 
 --fix works during a merge with conflicts or after one, and refuses before it
 (the schema would lack main's tables, so drizzle would emit DROPs for them). It saves your migration
@@ -35,15 +47,20 @@ from __future__ import annotations
 
 import argparse
 import difflib
+import io
 import re
 import shlex
 import subprocess
 import sys
 import tempfile
-import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import fetch_ref  # noqa: E402
+
 NUM = re.compile(r"^(\d{4})_(.+)\.sql$")
+MIG_FILE = re.compile(r"^(?:(.*)/)?migrations/\d{4}_[^/]+\.sql$")
+PRIVATE = Path("/home/user/private-monorepo")
 
 
 def git(repo: Path, *args: str, check: bool = True) -> str:
@@ -87,6 +104,35 @@ def repo_relative(repo: Path, app: str) -> str:
     return rel.as_posix()
 
 
+def default_repo(app: str | None) -> Path:
+    """The git repository around the current folder; private-monorepo when only it has `app`."""
+    r = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True)
+    here = Path(r.stdout.strip()) if r.returncode == 0 and r.stdout.strip() else None
+    if app and not Path(app).is_absolute() and PRIVATE.is_dir():
+        if (here is None or not ((here / app).is_dir() or (Path.cwd() / app).is_dir())) \
+                and (PRIVATE / app).is_dir():
+            return PRIVATE
+    if here is None:
+        raise RuntimeError("not inside a git repository; pass --repo")
+    return here.resolve()
+
+
+def apps_with_new_migrations(repo: Path, base: str) -> list[str]:
+    """Folders holding a `migrations/NNNN_*.sql` that the working tree has and `base` lacks."""
+    files = git(repo, "ls-files", "-co", "--exclude-standard").splitlines()
+    dirs: dict[str, set[str]] = {}
+    for f in files:
+        m = MIG_FILE.match(f)
+        if m and "node_modules/" not in f:
+            dirs.setdefault(m.group(1) or ".", set()).add(f.rsplit("/", 1)[-1])
+    out = []
+    for app, names in sorted(dirs.items()):
+        mig = "migrations" if app == "." else f"{app}/migrations"
+        if names - set(base_files(repo, base, mig)):
+            out.append(app)
+    return out
+
+
 def analyse(repo: Path, app: str, base: str) -> dict:
     mig = f"{app.rstrip('/')}/migrations"
     if not (repo / mig).is_dir():
@@ -97,7 +143,9 @@ def analyse(repo: Path, app: str, base: str) -> dict:
     top = max(theirs.values(), default="0000")
     used = set(theirs.values())
     clashes = sorted(n for n, num in ours.items() if num in used or num <= top)
-    return {"mig": mig, "theirs": theirs, "ours": ours, "top": top, "clashes": clashes}
+    drizzle = (repo / mig / "meta" / "_journal.json").is_file()
+    return {"mig": mig, "theirs": theirs, "ours": ours, "top": top, "clashes": clashes,
+            "drizzle": drizzle}
 
 
 def check(info: dict, base: str) -> int:
@@ -112,9 +160,33 @@ def check(info: dict, base: str) -> int:
         same = [t for t, num in info["theirs"].items() if num == info["ours"][n]]
         print(f"CLASH: your {n}; {base} has {', '.join(same) or 'a newer ' + top}"
               f" (newest {top}).")
-    print("Merge main (conflicts in migrations/meta are expected), resolve the rest, then\n"
-          "run this again with --fix.")
+    if info.get("drizzle", True):
+        print("Merge main (conflicts in migrations/meta are expected), resolve the rest, then\n"
+              "run this again with --fix.")
+    else:
+        print("Hand-written migrations (no meta/_journal.json): --fix renames yours to the\n"
+              "numbers after main's newest; no merge needed first.")
     return 1
+
+
+def renumber(repo: Path, info: dict) -> int:
+    """Hand-written migrations: move each clashing file to the next free number after main's."""
+    mig, n = info["mig"], int(info["top"])
+    taken = set(info["theirs"].values()) | {num for f, num in info["ours"].items()
+                                            if f not in info["clashes"]}
+    tracked = set(git(repo, "ls-files", "--", mig).splitlines())
+    for old in info["clashes"]:
+        n += 1
+        while f"{n:04d}" in taken:
+            n += 1
+        new = f"{n:04d}_{NUM.match(old).group(2)}.sql"
+        if f"{mig}/{old}" in tracked:
+            git(repo, "mv", f"{mig}/{old}", f"{mig}/{new}")
+        else:
+            (repo / mig / old).rename(repo / mig / new)
+        print(f"renamed {mig}/{old} -> {new}")
+    print("grep for the old names (tests, docs) and update them.")
+    return 0
 
 
 def fix(repo: Path, app: str, base: str, info: dict, generate_cmd: str | None) -> int:
@@ -123,6 +195,11 @@ def fix(repo: Path, app: str, base: str, info: dict, generate_cmd: str | None) -
     if not ours:
         print(f"nothing to do: your branch adds no migration under {mig}.")
         return 0
+    if not info.get("drizzle", True):
+        if not info["clashes"]:
+            print(f"nothing to do: {', '.join(ours)} follow {base}'s newest ({info['top']}).")
+            return 0
+        return renumber(repo, info)
     # Generating before main is merged reads a schema without main's new tables, and
     # drizzle diffs it against main's snapshot: the "fix" would DROP them. Ask for the
     # merge (done, or in progress with base as MERGE_HEAD) first.
@@ -179,32 +256,49 @@ def fix(repo: Path, app: str, base: str, info: dict, generate_cmd: str | None) -
     return 1
 
 
+def fetch_base(repo: Path, base: str) -> None:
+    """Refresh origin/<branch> without moving the shallow boundary (a --depth fetch cut
+    the clone's history to N commits, CLAUDE.md, 2026-11-29)."""
+    buf = io.StringIO()
+    try:
+        code = fetch_ref.fetch_ref(base[len("origin/"):], cwd=repo, out=buf, timeout=120)
+    except subprocess.TimeoutExpired:
+        code = 1
+    if code == 1:
+        print(f"fetch failed ({buf.getvalue().strip()[-200:]}); comparing with the {base} you have",
+              file=sys.stderr)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    ap.add_argument("app", help="app folder relative to --repo, e.g. apps/payapps")
-    ap.add_argument("--repo", default="/home/user/private-monorepo")
+    ap.add_argument("app", nargs="?",
+                    help="app folder (e.g. ventures/payapps/apps/payapps); default: every app "
+                         "your branch adds a migration to")
+    ap.add_argument("--repo", help="default: the git repository you are in")
     ap.add_argument("--base", default="origin/main")
     ap.add_argument("--no-fetch", action="store_true", help="do not fetch the base first")
     ap.add_argument("--fix", action="store_true", help="regenerate your migration as the next number")
     ap.add_argument("--generate-cmd", help="command run in the app folder; {name} becomes your migration's name")
     a = ap.parse_args(argv)
-    repo = Path(a.repo).resolve()
     try:
+        repo = Path(a.repo).resolve() if a.repo else default_repo(a.app)
         if not a.no_fetch and a.base.startswith("origin/"):
-            t = time.time()
-            r = subprocess.run(["git", "-C", str(repo), "fetch", "-q", "--depth=50", "origin",
-                                f"{a.base[len('origin/'):]}:refs/remotes/{a.base}"],
-                               capture_output=True, text=True)
-            if r.returncode != 0:
-                print(f"fetch failed ({r.stderr.strip()[:200]}); comparing with the {a.base} you have",
-                      file=sys.stderr)
-            elif time.time() - t > 20:
-                print(f"(fetched {a.base} in {time.time() - t:.0f} s)", file=sys.stderr)
-        app = repo_relative(repo, a.app)
-        info = analyse(repo, app, a.base)
-        if a.fix:
-            return fix(repo, app, a.base, info, a.generate_cmd)
-        return check(info, a.base)
+            fetch_base(repo, a.base)
+        if a.app:
+            apps = [repo_relative(repo, a.app)]
+        else:
+            apps = apps_with_new_migrations(repo, a.base)
+            if not apps:
+                print(f"ok: your branch adds no numbered migration that {a.base} lacks.")
+                return 0
+        worst = 0
+        for app in apps:
+            if len(apps) > 1:
+                print(f"== {app}")
+            info = analyse(repo, app, a.base)
+            code = fix(repo, app, a.base, info, a.generate_cmd) if a.fix else check(info, a.base)
+            worst = max(worst, code)
+        return worst
     except RuntimeError as e:
         print(f"error: {e}", file=sys.stderr)
         return 2

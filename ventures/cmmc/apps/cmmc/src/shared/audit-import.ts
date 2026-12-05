@@ -6,7 +6,9 @@
 // (services/internal-audits/audit-import.ts); the browser shows the same preview. The programme's own
 // CSV export (auditProgrammeCsv) reads back in as no change.
 //
-// One row per audit (the list layout). Nothing is guessed that an auditor would read as a record:
+// Two layouts. The list: one row per audit. The month grid: one row per process or clause group,
+// one column per month, a mark (X, P, a date) in each month it is audited; each mark is one planned
+// audit, read under the rules below. Nothing is guessed that an auditor would read as a record:
 // - a row needs a planned date, a scope (clauses or a process) and an auditor, as the form does; a row
 //   missing one is left out and the preview says why. A title comes from the title column, else the
 //   process, else the clauses, and the preview shows which;
@@ -20,6 +22,19 @@
 // - the auditor is a member when the worker finds the name or email among the members; any other
 //   name is kept as an outside auditor, as the form allows;
 // - an audit with the same title and planned date as one already on the programme is left as it is.
+//
+// The month grid, in particular (planGridImport):
+// - its header row has three or more month columns ("Jan", "January", "Jan 2026", "Jan-26", "2026-01",
+//   or a date on the 1st, which is how Excel keeps a heading formatted as a month) and an audit,
+//   process or clauses column;
+// - the year comes from the month headings, else from the one year written above them (a title row
+//   such as "Internal audit schedule 2026"); with no year, two different years, or months without a
+//   year out of calendar order (a July-to-June year), the file is refused and the message says how
+//   to fix it, as a wrong year would put every audit twelve months out;
+// - a mark is read as the month's last day, as a month in the list is; a full date in that month
+//   is read as that day; a bare number is a mark, not a day (shops count with 1s);
+// - a mark that says done ("C", "Done", a tick) comes in planned, noted, since the grid gives no
+//   date done; "Cancelled" comes in cancelled; a status or date-done column is not read here.
 
 import { IMPORT_MAX_BYTES, IMPORT_MAX_ROWS, parseCsv } from "./controls/csv-import";
 import {
@@ -70,6 +85,8 @@ export interface AuditImportIssue {
 }
 
 export interface AuditImportPlan {
+  /** "grid": one column per month, a mark per audit; "list": one row per audit. */
+  layout: "list" | "grid";
   columns: Record<AuditColumnKind, string | null>;
   dates: DateOrderRead;
   rows: AuditImportRow[];
@@ -263,6 +280,43 @@ function findHeader(table: string[][]): number {
 
 const BLANK = /^(n ?a|none|nil|tbd|tba|-+)$/;
 
+type Short = (kind: AuditColumnKind, max: number) => string;
+
+/** A row's process, clauses and title (from the title column, else the process, else the clauses). */
+function readScope(
+  raw: (kind: AuditColumnKind) => string,
+  short: Short,
+  line: number,
+  issues: AuditImportIssue[],
+) {
+  const process = short("process", AUDIT_PROCESS_MAX);
+  const clauseCell = raw("clauses");
+  const clauses =
+    clauseCell && !BLANK.test(normalise(clauseCell)) ? parseAuditClauses(clauseCell) : null;
+  const clauseIds = clauses?.clauseIds ?? [];
+  let title = short("title", AUDIT_TITLE_MAX);
+  let titleFrom: AuditImportRow["titleFrom"] = "file";
+  if (!title && process) {
+    title = process.slice(0, AUDIT_TITLE_MAX);
+    titleFrom = "process";
+  } else if (!title && clauseIds.length) {
+    title = clauses?.all
+      ? "Whole quality system"
+      : `Clauses ${clauseIds.map((id) => id.replace(/^iso9001-/, "")).join(", ")}`.slice(
+          0,
+          AUDIT_TITLE_MAX,
+        );
+    titleFrom = "clauses";
+  }
+  const who = title ? `"${title.slice(0, 60)}"` : "This row";
+  const note = (message: string) => issues.push({ line, message: `${who}: ${message}` });
+  if (clauses?.unknown.length)
+    note(
+      `${clauses.unknown.map((u) => `"${u.slice(0, 30)}"`).join(", ")} ${clauses.unknown.length === 1 ? "is not an ISO 9001 clause" : "are not ISO 9001 clauses"} in this workspace's list; left out of the scope.`,
+    );
+  return { process, clauseIds, title, titleFrom, note };
+}
+
 /**
  * Read an audit programme. `today` (YYYY-MM-DD) refuses a done date in the future, as the form does;
  * `dateOrder` is the person's choice for numeric dates, else it is detected.
@@ -277,7 +331,13 @@ export function planAuditImport(
     string | null
   >;
   const issues: AuditImportIssue[] = [];
-  const plan: AuditImportPlan = { columns, dates: readDateOrder([], dateOrder), rows: [], issues };
+  const plan: AuditImportPlan = {
+    layout: "list",
+    columns,
+    dates: readDateOrder([], dateOrder),
+    rows: [],
+    issues,
+  };
   if (csv.length > IMPORT_MAX_BYTES) {
     issues.push({
       line: null,
@@ -294,11 +354,16 @@ export function planAuditImport(
     return plan;
   }
   const headerRow = findHeader(table);
+  const grid = findMonthGrid(table);
+  if (grid && (headerRow < 0 || grid.row <= headerRow)) {
+    planGridImport(plan, table, grid, dateOrder);
+    return plan;
+  }
   if (headerRow < 0) {
     issues.push({
       line: null,
       message:
-        'No header row with a planned date and an audit, process or clauses was found. Name the columns "Planned" and "Process" (or "Clauses") and import again. A schedule laid out as a grid of months with an X per audit is not read; list one audit per row.',
+        'No header row with a planned date and an audit, process or clauses was found. Name the columns "Planned" and "Process" (or "Clauses") and import again. A schedule laid out as a grid of months is read when its header row has three or more month columns (Jan, Feb, Mar) beside a "Process" or "Clauses" column.',
     });
     return plan;
   }
@@ -364,31 +429,7 @@ export function planAuditImport(
       return v.slice(0, max).trim();
     };
 
-    const process = short("process", AUDIT_PROCESS_MAX);
-    const clauseCell = raw("clauses");
-    const clauses =
-      clauseCell && !BLANK.test(normalise(clauseCell)) ? parseAuditClauses(clauseCell) : null;
-    const clauseIds = clauses?.clauseIds ?? [];
-    let title = short("title", AUDIT_TITLE_MAX);
-    let titleFrom: AuditImportRow["titleFrom"] = "file";
-    if (!title && process) {
-      title = process.slice(0, AUDIT_TITLE_MAX);
-      titleFrom = "process";
-    } else if (!title && clauseIds.length) {
-      title = clauses?.all
-        ? "Whole quality system"
-        : `Clauses ${clauseIds.map((id) => id.replace(/^iso9001-/, "")).join(", ")}`.slice(
-            0,
-            AUDIT_TITLE_MAX,
-          );
-      titleFrom = "clauses";
-    }
-    const who = title ? `"${title.slice(0, 60)}"` : "This row";
-    const note = (message: string) => issues.push({ line, message: `${who}: ${message}` });
-    if (clauses?.unknown.length)
-      note(
-        `${clauses.unknown.map((u) => `"${u.slice(0, 30)}"`).join(", ")} ${clauses.unknown.length === 1 ? "is not an ISO 9001 clause" : "are not ISO 9001 clauses"} in this workspace's list; left out of the scope.`,
-      );
+    const { process, clauseIds, title, titleFrom, note } = readScope(raw, short, line, issues);
 
     const plannedCell = raw("plannedOn");
     let plannedOn: string | null = null;
@@ -468,6 +509,276 @@ export function planAuditImport(
   if (!plan.rows.length && !issues.length)
     issues.push({ line: null, message: "No audit rows were found under the header." });
   return plan;
+}
+
+// ---- the month grid ----
+
+export interface GridMonth {
+  month: number;
+  /** Null when the heading is a month name alone ("Jan"). */
+  year: number | null;
+}
+
+/**
+ * A month grid's column heading: "Jan", "January", "Sept.", "Jan 2026", "Jan-26", "2026-01",
+ * "01/2026", or a date on the 1st (ISO or an Excel serial, how a heading formatted as a month is
+ * kept). Anything else, a date on another day included, is no month heading.
+ */
+export function parseGridMonth(cell: string): GridMonth | null {
+  const s = cell.trim();
+  let m = /^([A-Za-z]{3,9})\.?$/.exec(s);
+  if (m) {
+    const month = MONTHS[(m[1] ?? "").toLowerCase()];
+    return month ? { month, year: null } : null;
+  }
+  m = /^([A-Za-z]{3,9})\.?[ ,\-/']*(\d{2}|\d{4})$/.exec(s);
+  if (m) {
+    const month = MONTHS[(m[1] ?? "").toLowerCase()];
+    const y = Number(m[2]);
+    return month ? { month, year: y < 100 ? 2000 + y : y } : null;
+  }
+  const end = parseAuditMonth(s);
+  if (end) return { month: Number(end.slice(5, 7)), year: Number(end.slice(0, 4)) };
+  if (/^\d{4}-\d{2}-\d{2}(?:[ T][\d:.]+Z?)?$|^\d{5}(?:\.0+)?$/.test(s)) {
+    const d = parsePoamDate(s);
+    if (d?.endsWith("-01")) return { month: Number(d.slice(5, 7)), year: Number(d.slice(0, 4)) };
+  }
+  return null;
+}
+
+export interface MonthGrid {
+  /** 0-based index of the header row. */
+  row: number;
+  /** Column index -> the month its heading names. */
+  months: Map<number, GridMonth>;
+}
+
+const GRID_KINDS: AuditColumnKind[] = ["title", "process", "clauses", "auditor", "summary"];
+
+/** The first of the top 20 rows with three or more month headings and an audit, process or clauses. */
+export function findMonthGrid(table: string[][]): MonthGrid | null {
+  for (let r = 0; r < Math.min(table.length, 20); r++) {
+    const cells = table[r] ?? [];
+    const months = new Map<number, GridMonth>();
+    cells.forEach((v, c) => {
+      const m = parseGridMonth(v);
+      if (m) months.set(c, m);
+    });
+    if (months.size < 3) continue;
+    const scope = cells.some(
+      (v, c) => !months.has(c) && SCOPE_RES.some((re) => re.test(normalise(v))),
+    );
+    if (scope) return { row: r, months };
+  }
+  return null;
+}
+
+const DONE_MARK = /^(c|d|done|complete|completed|closed|conducted|performed|audited)$/;
+const TICK = /[\u2713\u2714\u2611\u2705]/;
+const CANCEL_MARK = /\bcancel+ed\b|^cancel+$/;
+
+function planGridImport(
+  plan: AuditImportPlan,
+  table: string[][],
+  grid: MonthGrid,
+  dateOrder?: DateOrder,
+) {
+  const { issues, columns } = plan;
+  plan.layout = "grid";
+  const header = table[grid.row] ?? [];
+  const monthCols = [...grid.months.keys()].sort((a, b) => a - b);
+  const label = (c: number) => (header[c] ?? "").trim();
+
+  // The year: on every heading, or the one year written above them.
+  const withYear = monthCols.filter((c) => grid.months.get(c)?.year !== null);
+  let year: number | null = null;
+  if (withYear.length && withYear.length < monthCols.length) {
+    issues.push({
+      line: grid.row + 1,
+      message: `Some month headings give a year and some do not (${label(withYear[0] as number)}, ${label(monthCols.find((c) => !withYear.includes(c)) as number)}). Give every month heading its year, as "Jan 2026", and import again.`,
+    });
+    return;
+  }
+  if (!withYear.length) {
+    const found = new Set<number>();
+    for (let r = 0; r <= grid.row; r++)
+      (table[r] ?? []).forEach((v, c) => {
+        if (r === grid.row && grid.months.has(c)) return;
+        for (const m of v.matchAll(/(?<!\d)(20\d{2})(?!\d)/g)) found.add(Number(m[1]));
+      });
+    const order = monthCols.map((c) => grid.months.get(c)?.month as number);
+    const calendar = order.every((m, i) => i === 0 || m > (order[i - 1] as number));
+    if (!calendar) {
+      issues.push({
+        line: grid.row + 1,
+        message: `The month headings run ${label(monthCols[0] as number)} to ${label(monthCols[monthCols.length - 1] as number)} without a year, so the year each month falls in cannot be read. Write each heading with its year, as "Jul 2026" and "Jan 2027", and import again.`,
+      });
+      return;
+    }
+    if (found.size !== 1) {
+      issues.push({
+        line: grid.row + 1,
+        message:
+          found.size === 0
+            ? 'The month headings give no year and none is written above them. Add the year to the title (as "Internal audit schedule 2026") or to each heading ("Jan 2026"), and import again.'
+            : `The month headings give no year and ${[...found].sort().join(" and ")} are both written above them. Write each heading with its year ("Jan 2026") and import again.`,
+      });
+      return;
+    }
+    year = [...found][0] as number;
+  }
+  const monthOf = (c: number) => {
+    const m = grid.months.get(c) as GridMonth;
+    return { month: m.month, year: m.year ?? (year as number) };
+  };
+  const seenMonths = new Map<string, number>();
+  for (const c of monthCols) {
+    const { month, year: y } = monthOf(c);
+    const k = `${y}-${month}`;
+    const prior = seenMonths.get(k);
+    if (prior !== undefined) {
+      issues.push({
+        line: grid.row + 1,
+        message: `The headings ${label(prior)} and ${label(c)} name the same month. Keep one column per month and import again.`,
+      });
+      return;
+    }
+    seenMonths.set(k, c);
+  }
+
+  // The other columns: audit, process, clauses, auditor, summary, as in the list.
+  const col = Object.fromEntries(AUDIT_COLUMN_KINDS.map((k) => [k, -1])) as Record<
+    AuditColumnKind,
+    number
+  >;
+  const taken = new Set<number>(monthCols);
+  for (const [kind, re] of HEADER_HINTS) {
+    if (!GRID_KINDS.includes(kind)) continue;
+    for (let c = 0; c < header.length; c++) {
+      if (taken.has(c)) continue;
+      const h = normalise(header[c] ?? "");
+      if (h && re.test(h)) {
+        taken.add(c);
+        col[kind] = c;
+        columns[kind] = label(c);
+        break;
+      }
+    }
+  }
+  columns.plannedOn = `${monthCols.length} month columns, ${label(monthCols[0] as number)} to ${label(monthCols[monthCols.length - 1] as number)}${year !== null ? ` (${year}, written above them)` : ""}`;
+  if (col.auditor < 0) {
+    issues.push({
+      line: null,
+      message:
+        'No auditor column was found, and every audit needs one (an auditor who does not audit their own work). Add an "Auditor" column beside the months and import again.',
+    });
+  }
+  plan.dates = readDateOrder(
+    monthCols.flatMap((c) =>
+      table
+        .slice(grid.row + 1)
+        .map((cells, i) => ({ line: grid.row + 2 + i, value: (cells[c] ?? "").trim() }))
+        .filter((x) => x.value),
+    ),
+    dateOrder,
+  );
+  const order = plan.dates.order;
+
+  const seen = new Map<string, number>();
+  for (let r = grid.row + 1; r < table.length; r++) {
+    const line = r + 1;
+    const cells = table[r] ?? [];
+    if (!cells.some((v) => v.trim())) continue;
+    const raw = (kind: AuditColumnKind) => {
+      const c = col[kind];
+      return c < 0 ? "" : unguard((cells[c] ?? "").replace(/\r\n?/g, "\n").trim());
+    };
+    const marks = monthCols
+      .map((c) => ({ c, value: (cells[c] ?? "").trim() }))
+      .filter((m) => m.value && !BLANK.test(normalise(m.value)));
+    const used = [
+      ...GRID_KINDS.filter((k) => raw(k) === UNCALCULATED).map((k) => LABEL[k]),
+      ...marks.filter((m) => m.value === UNCALCULATED).map((m) => label(m.c)),
+    ];
+    if (used.length) {
+      issues.push({
+        line,
+        message: `The ${used.join(" and ")} cell is a formula saved without its result; open the file in Excel, save it, and import again. The row is left out.`,
+      });
+      continue;
+    }
+    const short: Short = (kind, max) => {
+      const v = raw(kind).replace(/\s+/g, " ").trim();
+      if (BLANK.test(normalise(v))) return "";
+      if (v.length <= max) return v;
+      issues.push({
+        line,
+        message: `The ${LABEL[kind]} is over ${max} characters; the first ${max} are imported.`,
+      });
+      return v.slice(0, max).trim();
+    };
+    const { process, clauseIds, title, titleFrom, note } = readScope(raw, short, line, issues);
+    const auditorCell = short("auditor", AUDIT_NAME_MAX);
+    if (!marks.length) continue;
+    const missing: string[] = [];
+    if (!title || (!clauseIds.length && !process)) missing.push("clauses or process");
+    if (!auditorCell) missing.push("auditor");
+    if (missing.length) {
+      note(
+        `no ${missing.join(", no ")}, so its ${marks.length} audit${marks.length === 1 ? "" : "s"} (${marks.map((m) => label(m.c)).join(", ")}) ${marks.length === 1 ? "is" : "are"} left out.`,
+      );
+      continue;
+    }
+    const summary = raw("summary").slice(0, AUDIT_SUMMARY_MAX).trim();
+    for (const { c, value } of marks) {
+      const { month, year: y } = monthOf(c);
+      const mm = String(month).padStart(2, "0");
+      let plannedOn = monthEnd(y, month);
+      let plannedMonthOnly = true;
+      const text = normalise(value);
+      const asDate = /^\d{1,2}$/.test(value) ? null : parsePoamDate(value, order);
+      if (asDate) {
+        if (asDate.startsWith(`${y}-${mm}-`)) {
+          plannedOn = asDate;
+          plannedMonthOnly = false;
+        } else {
+          note(
+            `${label(c)} holds the date ${asDate}, which is not in that month; that audit is left out. Put the date in its own month's column, or a mark such as X.`,
+          );
+          continue;
+        }
+      }
+      let status: AuditStatus = "planned";
+      if (!asDate && CANCEL_MARK.test(text)) status = "cancelled";
+      else if (!asDate && (DONE_MARK.test(text) || TICK.test(value)))
+        note(
+          `the mark "${value.slice(0, 20)}" in ${label(c)} reads as done, but the grid gives no date done, so it comes in planned; mark it done on the Audits tab with the date.`,
+        );
+      const key = auditKey(title, plannedOn);
+      const prior = seen.get(key);
+      if (prior !== undefined) {
+        note(`same audit and planned date as line ${prior}; only line ${prior} is imported.`);
+        continue;
+      }
+      seen.set(key, line);
+      plan.rows.push({
+        line,
+        title,
+        titleFrom,
+        process,
+        clauseIds,
+        plannedOn,
+        plannedMonthOnly,
+        auditorCell,
+        status,
+        completedOn: null,
+        summary,
+      });
+    }
+  }
+  plan.rows.sort((a, b) => a.line - b.line || a.plannedOn.localeCompare(b.plannedOn));
+  if (!plan.rows.length && !issues.length)
+    issues.push({ line: null, message: "No marks were found in the month columns." });
 }
 
 /** How many rows of a sheet would import; the browser picks the sheet with the most. */

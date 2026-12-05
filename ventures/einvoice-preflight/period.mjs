@@ -100,3 +100,60 @@ export function inspectInvoicePeriod(invoice) {
   }
   return findings;
 }
+
+// The time of supply's other dates (2026-12-01, leistungsdatum-bench.mjs): the delivery date
+// BT-72 and the line periods BG-26. The official rules refuse a malformed date (CII-DT-097,
+// or the UBL schema's xs:date), a line period ending before it starts (BR-30) and a line
+// period with neither date (BR-CO-20); before this the built-in checks read none of them.
+const blank = (value) => value === undefined || value === null || value === "";
+
+export function inspectSupplyDates(invoice) {
+  if (!invoice || typeof invoice !== "object" || Array.isArray(invoice)) return [];
+  const findings = [];
+  const delivery = invoice.delivery_date;
+  if (!blank(delivery) && parseIsoDate(delivery) === null) {
+    findings.push(finding(
+      "INV-076",
+      "Delivery date (BT-72) is not a real date in the form the syntax asks for.",
+      "Write it as YYYY-MM-DD in JSON, YYYYMMDD with format=\"102\" in CII, or YYYY-MM-DD in UBL.",
+      "/delivery_date",
+    ));
+  }
+  const lines = Array.isArray(invoice.lines) ? invoice.lines : [];
+  lines.forEach((line, index) => {
+    if (!line || typeof line !== "object" || !("period" in line)) return;
+    const period = line.period;
+    if (period === null || period === "" || typeof period !== "object" || Array.isArray(period)) return;
+    const path = `/lines/${index}/period`;
+    if (blank(period.start) && blank(period.end)) {
+      findings.push(finding(
+        "INV-042",
+        `Line ${index + 1} has an invoicing period with neither a start nor an end date (BR-CO-20).`,
+        "Add the line period's start and end dates, or remove the empty line period.",
+        path,
+      ));
+      return;
+    }
+    const start = blank(period.start) ? null : parseIsoDate(period.start);
+    const end = blank(period.end) ? null : parseIsoDate(period.end);
+    for (const [key, raw, parsed] of [["start", period.start, start], ["end", period.end, end]]) {
+      if (!blank(raw) && parsed === null) {
+        findings.push(finding(
+          "INV-076",
+          `Line ${index + 1} period ${key} is not a real date in the form the syntax asks for.`,
+          "Write it as YYYY-MM-DD in JSON, YYYYMMDD with format=\"102\" in CII, or YYYY-MM-DD in UBL.",
+          `${path}/${key}`,
+        ));
+      }
+    }
+    if (start !== null && end !== null && end < start) {
+      findings.push(finding(
+        "INV-043",
+        `Line ${index + 1} period ends before it starts (BR-30).`,
+        "Set the line period's end to its start or a later date.",
+        `${path}/end`,
+      ));
+    }
+  });
+  return findings;
+}

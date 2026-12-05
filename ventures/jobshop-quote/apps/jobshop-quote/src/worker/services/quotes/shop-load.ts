@@ -18,9 +18,10 @@ import {
   MAX_CLOSED_DAYS,
   MAX_EXTRA_DAYS,
   orderLeadTime,
+  shiftHoursGone,
   shopLoad,
 } from "@shared/shop-load";
-import { shopDay } from "@shared/time-zone";
+import { shopDay, zonedMinutesOfDay } from "@shared/time-zone";
 import { isValidOrderQuantity, planQuantities } from "@shared/traveler";
 import { and, asc, eq, isNull } from "drizzle-orm";
 import type { AppContext } from "../../context";
@@ -35,7 +36,7 @@ import {
   shopClosedDays,
 } from "../../db/schema";
 import { badRequest, conflict, notFound } from "../../lib/errors";
-import { getSettings } from "../ratecard";
+import { getSettings, updateSettings } from "../ratecard";
 import { getQuote } from "./index";
 
 /** A won quote with no saved job counts as open for this many days after the win. */
@@ -113,6 +114,24 @@ export async function deleteClosedDay(ctx: AppContext, orgId: string, day: strin
     .delete(shopClosedDays)
     .where(and(eq(shopClosedDays.orgId, orgId), eq(shopClosedDays.day, day)));
   return { closedDays: await listClosedDays(ctx, orgId) };
+}
+
+/** Hours of today's shift already past on the shop's clock (0 with no shift start saved). */
+function hoursGoneNow(
+  ctx: AppContext,
+  settings: { shiftStart: string | null; timeZone: string | null },
+) {
+  return shiftHoursGone(
+    settings.shiftStart,
+    zonedMinutesOfDay(ctx.now().getTime(), settings.timeZone),
+  );
+}
+
+/** PUT /shop-load/shift-start: when the first shift starts ("07:00"); null counts today in full. */
+export async function setShiftStart(ctx: AppContext, orgId: string, shiftStart: string | null) {
+  const s = await updateSettings(ctx, orgId, { shiftStart });
+  ctx.logger.info("shop_load.shift_start_changed", { orgId, set: s.shiftStart !== null });
+  return { shiftStart: s.shiftStart };
 }
 
 /** The open jobs, ready for the scheduler. */
@@ -267,7 +286,8 @@ export async function getShopLoad(ctx: AppContext, orgId: string) {
     openWonDays: OPEN_WON_DAYS,
     closedDays,
     maxClosedDays: MAX_CLOSED_DAYS,
-    ...shopLoad(jobs, ms, today, asSet(closedDays)),
+    shiftStart: settings.shiftStart,
+    ...shopLoad(jobs, ms, today, asSet(closedDays), hoursGoneNow(ctx, settings)),
   };
 }
 
@@ -301,10 +321,11 @@ export async function getQuoteLeadTime(
   const closed = asSet(closedDays);
   const today = shopDay(ctx.now(), settings.timeZone);
   const startOn = firstWorkingDay(today, closed);
+  const hoursGone = hoursGoneNow(ctx, settings);
   // A won quote is already in the backlog; plan it against the other jobs only.
   const others = jobs.filter((j) => j.id !== quoteId);
   const lines = q.lines.map((l) => {
-    const times = leadTimes(l.inputs, l.partNumber, others, ms, today, closed);
+    const times = leadTimes(l.inputs, l.partNumber, others, ms, today, closed, hoursGone);
     return {
       lineId: l.id,
       partNumber: l.partNumber,
@@ -318,6 +339,7 @@ export async function getQuoteLeadTime(
     today,
     extraDays,
     closed,
+    hoursGone,
   );
   return { today, openJobs: others.length, lines, order };
 }

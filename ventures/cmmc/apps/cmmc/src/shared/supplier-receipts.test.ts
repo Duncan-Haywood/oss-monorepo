@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { reviewFacts } from "./management-review";
 import { derivedMonth, FEED_DEFAULTS, feedSource } from "./quality-objectives";
 import {
+  DEFAULT_REVIEW_POLICY,
   daysLate,
   type FeedReceipt,
   performanceOf,
@@ -10,8 +11,14 @@ import {
   receiptsCsv,
   receiptsOnTimeMonth,
   receiptsRejectedMonth,
+  type SupplierPerformance,
+  type SupplierReviewStatus,
   supplierPerformance,
+  supplierReviewFacts,
+  supplierReviews,
   validateReceipt,
+  validateReviewPolicy,
+  validateSupplierReview,
 } from "./supplier-receipts";
 
 const rcpt = (over: Partial<ReceiptLike> = {}): ReceiptLike => ({
@@ -214,5 +221,135 @@ describe("receiptsCsv", () => {
     );
     expect(lines[1]).toBe('2026-10-12,"Acme, Inc.",PO 1,\'=HYPERLINK(),2026-10-10,2,10,1,,');
     expect(lines[2]).toBe("2026-10-01,Acme,PO 1,,2026-10-10,0,10,0,,");
+  });
+});
+
+describe("supplier review", () => {
+  const perf = (over: Partial<SupplierPerformance> = {}): SupplierPerformance => ({
+    ...performanceOf("sup_a", [rcpt()]),
+    ...over,
+  });
+  const policy = { onTimeMin: 95, acceptedMin: 98, reviewEveryMonths: 12 };
+
+  it("validates the marks and the interval", () => {
+    expect(validateReviewPolicy(policy)).toEqual([]);
+    expect(validateReviewPolicy({ ...DEFAULT_REVIEW_POLICY })).toEqual([]);
+    expect(validateReviewPolicy({ ...policy, onTimeMin: 100.1 })).toHaveLength(1);
+    expect(validateReviewPolicy({ ...policy, acceptedMin: -1 })).toHaveLength(1);
+    expect(validateReviewPolicy({ ...policy, reviewEveryMonths: 5 })).toHaveLength(1);
+  });
+
+  it("validates a review's date and note", () => {
+    expect(validateSupplierReview({ reviewedOn: "2026-11-01", note: "" }, "2026-11-26")).toEqual(
+      [],
+    );
+    expect(
+      validateSupplierReview({ reviewedOn: "2026-11-27", note: "" }, "2026-11-26"),
+    ).toHaveLength(1);
+    expect(
+      validateSupplierReview({ reviewedOn: "26/11/2026", note: "" }, "2026-11-26"),
+    ).toHaveLength(1);
+    expect(
+      validateSupplierReview({ reviewedOn: "2026-11-01", note: "x".repeat(2001) }, "2026-11-26"),
+    ).toHaveLength(1);
+  });
+
+  it("flags only figures that exist and fall below a mark the shop set", () => {
+    const today = "2026-11-26";
+    const reviewed = [{ id: "sup_a", performanceReviewedOn: "2026-06-01" }];
+    // Exactly on the mark passes; just under fails.
+    expect(
+      supplierReviews([perf({ onTimePct: 95, acceptedPct: 98 })], reviewed, policy, today)[0]
+        ?.flags,
+    ).toEqual([]);
+    expect(
+      supplierReviews([perf({ onTimePct: 94.9, acceptedPct: 97.9 })], reviewed, policy, today)[0]
+        ?.flags,
+    ).toEqual(["below_on_time", "below_accepted"]);
+    // No promised dates: no on-time figure, so no on-time flag.
+    expect(supplierReviews([perf({ onTimePct: null })], reviewed, policy, today)[0]?.flags).toEqual(
+      [],
+    );
+    // No marks set: nothing below them.
+    expect(
+      supplierReviews(
+        [perf({ onTimePct: 0, acceptedPct: 0 })],
+        reviewed,
+        DEFAULT_REVIEW_POLICY,
+        today,
+      )[0]?.flags,
+    ).toEqual([]);
+  });
+
+  it("works out the next review, overdue on its date, and due soon within 30 days", () => {
+    const p = [perf()];
+    const at = (reviewedOn: string | null, today: string, months = 12) =>
+      supplierReviews(
+        p,
+        [{ id: "sup_a", performanceReviewedOn: reviewedOn }],
+        { ...policy, reviewEveryMonths: months },
+        today,
+      )[0];
+    expect(at(null, "2026-11-26")).toMatchObject({ flags: ["never_reviewed"], nextReviewOn: null });
+    expect(at("2025-11-26", "2026-11-26")).toMatchObject({
+      flags: ["review_overdue"],
+      nextReviewOn: "2026-11-26",
+    });
+    expect(at("2025-11-27", "2026-11-26")).toMatchObject({ flags: [], dueSoon: true });
+    expect(at("2026-06-01", "2026-11-26")).toMatchObject({
+      flags: [],
+      nextReviewOn: "2027-06-01",
+      dueSoon: false,
+    });
+    // 31 Aug + 6 months is the last day of February, not 3 March.
+    expect(at("2026-08-31", "2026-11-26", 6)?.nextReviewOn).toBe("2027-02-28");
+  });
+
+  it("writes the management review's lines", () => {
+    const s = (name: string, flags: SupplierReviewStatus["flags"]) => ({
+      supplierId: name,
+      name,
+      flags,
+      reviewedOn: null,
+      nextReviewOn: null,
+      dueSoon: false,
+    });
+    expect(supplierReviewFacts([], policy)).toEqual([]);
+    expect(
+      supplierReviewFacts([s("Acme", ["below_on_time", "review_overdue"]), s("Heat", [])], policy),
+    ).toEqual([
+      "Below your pass marks today (last 365 days): Acme (on time below your 95% mark).",
+      "Supplier performance reviews due today: 1 supplier of 2 with deliveries (Acme).",
+    ]);
+    expect(supplierReviewFacts([s("Heat", [])], { ...policy, acceptedMin: null })).toEqual([
+      "Every supplier with deliveries in the last 365 days meets your pass marks (on time 95%).",
+      "Supplier performance reviews: all 1 with deliveries reviewed within 12 months.",
+    ]);
+    expect(supplierReviewFacts([s("Heat", ["never_reviewed"])], DEFAULT_REVIEW_POLICY)[0]).toBe(
+      "No supplier pass marks set (Suppliers tab, Receiving log).",
+    );
+  });
+
+  it("reaches the management review's supplier input", () => {
+    const facts = reviewFacts({
+      periodFrom: "2026-01-01",
+      periodTo: "2026-11-26",
+      today: "2026-11-26",
+      previous: null,
+      correctiveActions: [],
+      audits: [],
+      findings: [],
+      gauges: [],
+      calibrations: [],
+      suppliers: [],
+      incidents: [],
+      objectives: [],
+      supplierReview: [
+        "Supplier performance reviews due today: 1 supplier of 1 with deliveries (Acme).",
+      ],
+    });
+    expect(facts.suppliers).toContain(
+      "Supplier performance reviews due today: 1 supplier of 1 with deliveries (Acme).",
+    );
   });
 });

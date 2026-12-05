@@ -124,3 +124,27 @@ export const priceListItems = sqliteTable(
   },
   (t) => [uniqueIndex("price_list_items_key_uq").on(t.orgId, t.matchKey)],
 );
+
+/**
+ * The takeoff plan an estimate was bid from (the residential takeoff's plan JSON), kept so a
+ * revised takeoff re-runs on the estimates page without a file (src/client/lib/takeoff-plan.ts).
+ * One per estimate, replaced whole; kept as text, never run on the server (migration 0125).
+ */
+export const estimateTakeoffPlans = sqliteTable(
+  "estimate_takeoff_plans",
+  {
+    estimateId: text("estimate_id")
+      .primaryKey()
+      .references(() => estimates.id, { onDelete: "cascade" }),
+    orgId: text("org_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    /** The file name it was chosen from ("framing-plan.json"). */
+    fileName: text("file_name").notNull(),
+    plan: text("plan").notNull(),
+    savedBy: text("saved_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("estimate_takeoff_plans_org_idx").on(t.orgId)],
+);

@@ -106,6 +106,13 @@ class CheckTests(unittest.TestCase):
         ("ventures/x/msp.test.mjs", 'xmlns="http://schemas.microsoft.com/project"', "C-outbound"),
         ("prompts/runs/2026-12-01-x.json", '"outbound": 3,', "L-email"),
         ("ventures/x/roof.mjs", '<a href="/drip-edge/">drip edge</a>', "L-email"),
+        # 2026-12-02: page prose, tests, French "ses" and the verb "resend".
+        ("ventures/x/story.html", "<p>No accounts, cookies or analytics vendor.</p>", "L-privacy"),
+        ("ventures/x/guide.html", "<p>Send the lien notice to the owner's address by email.</p>", "L-privacy"),
+        ("ventures/x/test/worker/a.test.ts", "const row = { email: 'a@example.invalid' };", "L-privacy"),
+        ("platform/ci/test_x.py", 'ADDRESS = "1 Main St"', "L-privacy"),
+        ("ventures/x/fr.html", "<p>Le sous-traitant et ses employés</p>", "L-email"),
+        ("ventures/x/app.js", "// resend the invoice when the client asks", "L-email"),
     ]
     LOUD = [
         ("ventures/x/auth.ts", "const session = await getSession(req);", "C-auth-payments"),
@@ -118,6 +125,14 @@ class CheckTests(unittest.TestCase):
         ("ventures/x/api.mjs", 'fetch("https://schema.org@evil.net/x")', "C-outbound"),
         ("ventures/x/mail.mjs", "// queue outbound emails to the lead list", "L-email"),
         ("docs/posts/x.md", "Start a drip campaign for new trials.", "L-email"),
+        ("ventures/x/src/customers.tsx", "<input value={c.address} />", "L-privacy"),
+        ("ventures/x/signup.html", '<input name="e" type="email">', "L-privacy"),
+        ("ventures/x/page.html", "<form action=/x method=post>", "L-privacy"),
+        ("ventures/x/page.html", "localStorage.setItem('k', v)", "L-privacy"),
+        ("ventures/x/page.html", '<script src="https://www.googletagmanager.com/gtag/js"></script>', "L-privacy"),
+        ("ventures/x/mail.ts", "const client = new SESv2Client({});", "L-email"),
+        ("ventures/x/mail.ts", "await resend.emails.send(msg);", "L-email"),
+        ("ventures/x/mail.ts", "import { Resend } from 'resend';", "L-email"),
     ]
 
     def test_reported_false_positives_stay_quiet(self):

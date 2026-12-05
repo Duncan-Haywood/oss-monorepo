@@ -1184,8 +1184,14 @@ def main_metrics(args, audits, pop, meets_bar, wilson) -> int:
         # Last: subjects an open PR already names, and those whose latest audit is itself a re-audit
         # from the last FRESH_REAUDIT_DAYS days, whose fix (often made in that re-audit's own PR) is
         # hours old; three sessions on 2026-11-28 skipped such rows by hand (run-record doc friction).
-        rows.sort(key=lambda r: (fresh_reaudit(r), bool(prs_naming(r["subject"], prs or []))))
+        # A live claim (a fix or re-audit session already on the subject) also goes last: on 2026-12-01
+        # 13 of 15 `reaudit --paid` rows had a claim/quality-fix branch, and two sessions found the free
+        # ones only by running `git ls-remote` per subject (run-record doc friction).
+        claimed = reaudit_claims(rows) if rows and not getattr(args, "no_prs", False) else {}
+        rows.sort(key=lambda r: (fresh_reaudit(r), r["subject"] in claimed,
+                                 bool(prs_naming(r["subject"], prs or []))))
         print(f"seed {args.seed}  (--seed {args.seed} repeats this order)")
+        now = time.time()
         for r in rows[: args.limit]:
             print(f"  {r['subject']}  audit {r['audit']}  {r['fixed']} of {r['defects']} defects counted fixed"
                   f" ({r['explicit']} marked, {r['high_fixed']} high)  fix PRs: {', '.join(str(p) for p in r['fix_prs'][:3])}")
@@ -1197,9 +1203,37 @@ def main_metrics(args, audits, pop, meets_bar, wilson) -> int:
                       " is usually worth more")
             for n, t in prs_naming(r["subject"], prs or [])[:2]:
                 print(f"      open PR naming it: #{n} {t[:80]}")
+            if r["subject"] in claimed:
+                ts, msg = claimed[r["subject"]]
+                print(f"      claimed {max(0, int((now - ts) / 60))} min ago by another session: {msg[:90]}")
+        n_claimed = sum(r["subject"] in claimed for r in rows)
+        if n_claimed:
+            print(f"{n_claimed} of these have a live claim (listed last): take an unclaimed row")
         print(f"{len(rows)} {'for-profit ' if getattr(args, 'paid', False) else ''}subjects have a recorded fix no later audit has checked. Re-audit one in a new file with"
               ' "drawn_by": "reaudit": check every earlier defect (fixed or not) against the code as it is now and say'
               " which the fix closed (portfolio/quality/README.md, \"Five modes\").")
         if n_paused:
             print(paused_note(n_paused, "subjects"))
+        if rows:
+            print("Before re-auditing: `python3 platform/ci/quality_audit.py claim <subject> --note reaudit`"
+                  " (exit 4: another session has it, take the next row)")
     return 0
+
+
+def reaudit_claims(rows: list[dict]) -> dict[str, tuple[int, str]]:
+    """{subject: (claim time, message)} for rows with a live claim: a `quality_audit.py claim` branch
+    (claim/quality-fix/<slug>) or the hand-made claim/quality/<name>-reaudit kind."""
+    import sys
+    import quality_claim
+    fix = quality_claim.live_claims()
+    old = quality_claim.live_claims(app="quality")
+    if fix is None or old is None:
+        print("(claim-branch read failed: another session may hold a row below)", file=sys.stderr)
+    fix, old = fix or {}, old or {}
+    out = {}
+    for r in rows:
+        s = r["subject"]
+        hit = fix.get(quality_claim.subject_slug(s)) or old.get(quality_claim.reaudit_slug(s))
+        if hit:
+            out[s] = hit
+    return out

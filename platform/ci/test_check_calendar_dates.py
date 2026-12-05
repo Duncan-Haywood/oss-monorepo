@@ -138,7 +138,8 @@ class CalendarDates(unittest.TestCase):
         self.assertEqual(out, "false", "if V8 starts refusing 30 February, this lint can go")
 
     def test_the_tree_is_clean(self):
-        self.assertEqual(c.scan([c.ROOT / "ventures", c.ROOT / "platform"]), [])
+        # main() as the unwired check runs it, so unwired_checks.COVERED_BY_TREE_TEST skips that second scan.
+        self.assertEqual(c.main([]), 0)
 
 
 if __name__ == "__main__":

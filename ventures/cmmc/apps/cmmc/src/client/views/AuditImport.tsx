@@ -106,11 +106,13 @@ export function AuditImport({
       <div className="space-y-3 text-sm text-stone-800">
         <p>
           Choose the internal audit schedule you keep now (.xlsx) or a CSV, such as this programme's
-          own export, one audit per row. A workbook is read in this browser and only the sheet you
-          pick is sent. Each row needs a planned date (a month alone is read as its last day), the
-          clauses or the process audited, and the auditor. Clauses can be numbers, sections ("8.5"),
-          ranges ("4.1-4.4") or "All". Audits already on the programme (same title and planned date)
-          are left as they are.
+          own export, one audit per row, or a grid with a column per month and an X in each month a
+          process is audited. A workbook is read in this browser and only the sheet you pick is
+          sent. Each row needs a planned date (a month alone is read as its last day), the clauses
+          or the process audited, and the auditor. Clauses can be numbers, sections ("8.5"), ranges
+          ("4.1-4.4") or "All". Audits already on the programme (same title and planned date) are
+          left as they are. In a grid, each mark is one audit on the month's last day (a date in the
+          cell is kept), and the year comes from the headings ("Jan 2026") or the title above them.
         </p>
         <p className="text-stone-600">
           An audit comes in done only with the date it was done, as the form asks; "Done" alone
@@ -267,7 +269,7 @@ export function AuditImport({
                   </thead>
                   <tbody className="divide-y divide-stone-100">
                     {preview.changes.map((c) => (
-                      <tr key={c.line} className="align-top">
+                      <tr key={`${c.line}:${c.plannedOn}`} className="align-top">
                         <td className="py-1 pr-2">{c.line}</td>
                         <td className="py-1 pr-2">
                           {c.title}

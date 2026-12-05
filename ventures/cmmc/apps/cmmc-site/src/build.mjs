@@ -40,6 +40,8 @@ import { buildPatchLogWorkbook, PATCH_LOG_FILE } from "./patch-antivirus-log.mjs
 import { buildPhysicalAccessWorkbook, PHYSICAL_FILE } from "./physical-access.mjs";
 import { publicPlans } from "./plans.mjs";
 import { buildPoamWorkbook, TEMPLATE_FILE } from "./poam-template.mjs";
+import { POLICY_FILE, policyCsv } from "./policy-templates.mjs";
+import { buildQualityObjectivesWorkbook, QO_FILE } from "./quality-objectives.mjs";
 import { buildRemoteAccessWorkbook, REMOTE_FILE } from "./remote-access.mjs";
 import { CROSSWALK_FILE, crosswalkCsv } from "./rev2-vs-rev3.mjs";
 import { buildRiskWorkbook, RISK_FILE } from "./risk-assessment.mjs";
@@ -427,6 +429,7 @@ export function build({
   files[AUDIT_SCHEDULE_FILE] = buildAuditScheduleWorkbook();
   files[COUNTERFEIT_FILE] = buildCounterfeitWorkbook();
   files[MR_FILE] = buildManagementReviewWorkbook();
+  files[QO_FILE] = buildQualityObjectivesWorkbook();
   files[DOC_LIST_FILE] = buildDocumentListWorkbook();
   files[SUPPLIER_LIST_FILE] = buildSupplierListWorkbook();
   files[VISITOR_LOG_FILE] = buildVisitorLogWorkbook();
@@ -451,6 +454,7 @@ export function build({
   files[OFFBOARDING_FILE] = buildOffboardingWorkbook();
   files[ASSET_FILE] = buildAssetInventoryWorkbook();
   files[CROSSWALK_FILE] = crosswalkCsv();
+  files[POLICY_FILE] = policyCsv();
   for (const [name, content] of Object.entries(files)) {
     const target = join(outDir, name);
     mkdirSync(dirname(target), { recursive: true });

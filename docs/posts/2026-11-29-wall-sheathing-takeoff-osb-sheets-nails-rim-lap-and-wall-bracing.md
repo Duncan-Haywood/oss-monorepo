@@ -2,6 +2,7 @@
 title: "Wall sheathing takeoff: OSB sheets, panel joints on studs, nails, rim lap and wall braces"
 seo_title: "Wall sheathing takeoff: sheet length, joints on studs, nails, braces"
 date: 2026-11-29
+updated: 2026-12-02
 tags: [for-customers, residential-takeoff, wall-framing-takeoff, construction, sheathing, estimating]
 description: "Wall sheathing takeoff on a 28 x 40 ft house: why 8 ft walls need 4x9 sheets, joints on studs, 16, 19.2 or 24 in, horizontal sheets, nails, rim lap, braces."
 ---
@@ -183,7 +184,10 @@ is the most useful thing anyone could send.
 The sheathing goes into the same order as the framing: the
 [wall framing takeoff](../../ventures/wall-framing-takeoff/) lays out the studs, plates and
 headers, sheathes the walls over them, adds the nailers and joint blocks to the lumber order and
-prints one list. The siding and house wrap that go over the sheathing are in the
+prints one list. The wall drawings ("Download wall drawings" on the page) outline every sheet in
+green on each wall's elevation with the same mark the sheet order uses (`W1-2`, say), so the crew
+hangs from the drawing instead of cross-referencing a table; gable walls draw their framing but
+no sheet outlines yet. The siding and house wrap that go over the sheathing are in the
 [siding takeoff guide](https://marisstella.app/writing/siding-takeoff-lap-board-and-batten-house-wrap-trim-and-flashing/),
 the headers that the joints land around in the
 [window and door headers guide](https://marisstella.app/writing/window-and-door-headers-size-plies-jacks-and-what-to-order/),

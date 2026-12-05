@@ -215,6 +215,15 @@ function allowanceCharges(parent, name) {
     }
     const reason = textOf(child, "Reason");
     if (reason) row.reason = reason;
+    // BT-98 / BT-105 (a code such as 95, Discount, stands in for the text under BR-33), and the
+    // percentage and base (BT-94/93, BT-101/100), so INV-051 can check amount = base x percent as
+    // it does for UBL. Direct children only: CategoryTradeTax has no such fields, but be exact.
+    const code = firstChild(child, "ReasonCode")?.text.trim();
+    if (code) row.reason_code = code;
+    const base = firstChild(child, "BasisAmount")?.text.trim();
+    if (base) row.base = parseDecimal(base) ?? base;
+    const percent = firstChild(child, "CalculationPercent")?.text.trim();
+    if (percent) row.percent = parseDecimal(percent) ?? percent;
     rows.push(row);
   }
   return rows;
@@ -390,6 +399,13 @@ export function parseCiiInvoice(source) {
   const lines = descendants(transaction || { name: "", children: [] }, "IncludedSupplyChainTradeLineItem")
     .map((line) => {
       const mapped = parseLine(line);
+      // BG-26, the line period, for BR-30/BR-CO-20 (INV-043, INV-042) and INV-076 (2026-12-01).
+      const linePeriod = firstChild(firstChild(line, "SpecifiedLineTradeSettlement"), "BillingSpecifiedPeriod");
+      if (linePeriod) {
+        const start = nestedText(linePeriod, "StartDateTime", "DateTimeString");
+        const end = nestedText(linePeriod, "EndDateTime", "DateTimeString");
+        mapped.period = { ...(start ? { start: isoDate(start) } : {}), ...(end ? { end: isoDate(end) } : {}) };
+      }
       if (headerReason && !mapped.tax_reason) mapped.tax_reason = headerReason;
       if (headerReasonCode && !mapped.tax_reason_code) mapped.tax_reason_code = headerReasonCode;
       return mapped;
@@ -443,7 +459,8 @@ export function parseCiiInvoice(source) {
   if (billing) {
     const start = nestedText(billing, "StartDateTime", "DateTimeString");
     const end = nestedText(billing, "EndDateTime", "DateTimeString");
-    if (start || end) invoice.period = { ...(start ? { start: isoDate(start) || start } : {}), ...(end ? { end: isoDate(end) || end } : {}) };
+    // An empty BG-14 is refused by BR-CO-19; an empty object makes it INV-042 (2026-12-01).
+    invoice.period = { ...(start ? { start: isoDate(start) || start } : {}), ...(end ? { end: isoDate(end) || end } : {}) };
   }
   // line_periods: every line carries BG-26, as BR-DE-TMP-32 asks when BT-72 and BG-14 are absent.
   const lineNodes = descendants(transaction || { name: "", children: [] }, "IncludedSupplyChainTradeLineItem");

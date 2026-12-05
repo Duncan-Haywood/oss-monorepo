@@ -398,7 +398,7 @@ ${stationsHtml()}
 own from what your shop really does.</p>
 <blockquote class="example">${SSP_EXAMPLE.map((l) => `<p>${esc(l)}</p>`).join("")}</blockquote>
 <p>The free <a href="${SSP_PATH}">SSP template</a> has the boundary and asset sections this goes in, and the
-<a href="${GUIDES.url}cmmc-scoping-worksheet.html">scoping worksheet</a> sorts your own assets into the five categories.</p>
+<a href="${GUIDES.url}cmmc-scoping-worksheet.html">scoping worksheet</a> sorts your own assets into the five categories. Whether to put the office in scope or keep CUI in a separate enclave: <a href="/cmmc-enclave">CMMC enclave or whole company</a>.</p>
 <h2>Old controllers and enduring exceptions</h2>
 <p>${cite("cfr-170-4", "32 CFR 170.4")} defines ${q("enduring")} ${q("enduringExamples")} ${q("enduringSpec")}
 It also defines ${q("testDef")} In our reading this is what lets a twenty-year-old control run CUI jobs: it is not

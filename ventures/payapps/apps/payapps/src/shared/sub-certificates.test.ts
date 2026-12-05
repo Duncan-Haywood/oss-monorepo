@@ -39,6 +39,11 @@ describe("vendorKey", () => {
     expect(vendorKey("Ace Drywall L.L.C.")).toBe("ace drywall");
     expect(vendorKey("  ace   drywall ")).toBe("ace drywall");
     expect(vendorKey("Smith & Sons Co")).toBe("smith and sons");
+    // Red team 2026-12-02: "Smith & Co." keyed as "smith and", so a certificate from "Smith" read
+    // as a different vendor and the sub showed a false missing-certificate gap.
+    expect(vendorKey("Smith & Co.")).toBe(vendorKey("Smith"));
+    expect(vendorKey("Smith and Company, Inc.")).toBe("smith");
+    expect(vendorKey("Smith & Sons")).not.toBe(vendorKey("Smith"));
   });
   it("strips dotted suffixes and stacked ones, whatever their order", () => {
     // A sub's certificate often carries its full legal name: "Co., L.L.C." or "P.C." must not
@@ -224,6 +229,63 @@ describe("subCertificateGaps", () => {
   it("skips a subcontract with a blank vendor", () => {
     expect(subCertificateGaps([job("  ")], [], TODAY)).toEqual([]);
   });
+
+  // Red team 2026-12-01: the newest certificate was read as in force even when its effective date
+  // had not come, so a sub whose policy lapsed and whose renewal starts next month read as current
+  // for the weeks it was uninsured.
+  it("does not count a renewal that has not started as cover today", () => {
+    const gaps = subCertificateGaps(
+      [job("Ace Drywall")],
+      [
+        cert({ id: "old", expiresOn: "2026-11-20" }),
+        cert({ id: "next", effectiveOn: "2026-12-15", expiresOn: "2027-12-15" }),
+        cert({ id: "wc", kind: "workers_comp" }),
+      ],
+      TODAY,
+    );
+    expect(gaps.map((g) => [g.kind, g.problem, g.certificateId])).toEqual([
+      ["general_liability", "expired", "old"],
+    ]);
+    expect(gaps[0]?.message).toContain("2026-12-15");
+  });
+  it("reports a coverage whose only certificate starts later as missing today, naming the start", () => {
+    const gaps = subCertificateGaps(
+      [job("Ace Drywall")],
+      [
+        cert({ id: "next", effectiveOn: "2026-12-15", expiresOn: "2027-12-15" }),
+        cert({ id: "wc", kind: "workers_comp" }),
+      ],
+      TODAY,
+    );
+    expect(gaps.map((g) => [g.kind, g.problem])).toEqual([["general_liability", "missing"]]);
+    expect(gaps[0]?.message).toContain("starts 2026-12-15");
+  });
+  it("is quiet when a renewal on file starts by the day the current one expires", () => {
+    const gaps = subCertificateGaps(
+      [job("Ace Drywall")],
+      [
+        cert({ id: "now", expiresOn: "2026-12-10" }),
+        cert({ id: "next", effectiveOn: "2026-12-10", expiresOn: "2027-12-10" }),
+        cert({ id: "wc", kind: "workers_comp" }),
+      ],
+      TODAY,
+    );
+    expect(gaps).toEqual([]);
+  });
+  it("still warns of the expiry when the renewal on file leaves a gap after it", () => {
+    const gaps = subCertificateGaps(
+      [job("Ace Drywall")],
+      [
+        cert({ id: "now", expiresOn: "2026-12-10" }),
+        cert({ id: "next", effectiveOn: "2026-12-20", expiresOn: "2027-12-20" }),
+        cert({ id: "wc", kind: "workers_comp" }),
+      ],
+      TODAY,
+    );
+    expect(gaps.map((g) => [g.problem, g.certificateId, g.daysLeft])).toEqual([
+      ["expiring", "now", 10],
+    ]);
+  });
 });
 
 describe("certificateRequestEmail", () => {
@@ -371,6 +433,19 @@ describe("subCertificateGaps with flowed-down requirements", () => {
         p1: [{ ...req, umbrellaCounts: true }],
       }),
     ).toEqual([]);
+  });
+
+  // Red team 2026-12-02: reading an untyped endorsement as shown ("?? true") escaped for primary
+  // and non-contributory; a certificate that never says so must not meet a job that asks for it.
+  it("reads endorsements the certificate does not mention as not shown", () => {
+    const [g] = subCertificateGaps([job("Ace Drywall")], [fullGl, wc], TODAY, {
+      p1: [{ ...GL, waiverOfSubrogation: true, primaryNoncontributory: true }],
+    }) as [SubCertificateGap];
+    expect(g.problem).toBe("short");
+    expect(g.shortfalls).toEqual([
+      "Waiver of subrogation is not shown on the certificate on file; the job's requirements ask for it.",
+      "Primary and non-contributory is not shown on the certificate on file; the job's requirements ask for it.",
+    ]);
   });
 
   it("adds a flowed-down coverage beyond GL and workers' comp as required", () => {

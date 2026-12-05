@@ -20,6 +20,7 @@ const daysAhead = (n: number) => daysAgo(-n);
 interface Preview {
   changes: {
     title: string;
+    plannedOn: string;
     clauses: string[];
     auditor: string;
     auditorIs: string;
@@ -106,6 +107,30 @@ describe("audit programme import", () => {
       api(path(t, "/audit-log"), { as: t.userId }),
     );
     expect(log.items.filter((e) => e.action === "internal_audit.import")).toHaveLength(1);
+  });
+
+  it("adds a month grid's marks as one planned audit each, and reads it back as no change", async () => {
+    const t = await setupTenant();
+    const year = Number(daysAhead(400).slice(0, 4));
+    const GRID = [
+      `Internal audit schedule ${year},,,,,,`,
+      "Process,Clauses,Auditor,Jan,Feb,Mar,Apr",
+      `Purchasing,8.4,${t.user.email},X,,,X`,
+      "Shipping,8.5.4,Outside Consultant,,,Cancelled,",
+    ].join("\n");
+    const p = await json<Preview>(send(t, { csv: GRID }));
+    expect(p.changes.map((c) => [c.title, c.plannedOn, c.auditorIs, c.status])).toEqual([
+      ["Purchasing", `${year}-01-31`, "member", "planned"],
+      ["Purchasing", `${year}-04-30`, "member", "planned"],
+      ["Shipping", `${year}-03-31`, "outside", "cancelled"],
+    ]);
+    await json<Preview>(send(t, { csv: GRID, apply: true }));
+    const got = await programme(t);
+    expect(got.audits).toHaveLength(3);
+    expect(got.audits.filter((a) => a.auditorUserId === t.userId)).toHaveLength(2);
+    const again = await json<Preview>(send(t, { csv: GRID }));
+    expect(again.changes).toEqual([]);
+    expect(again.alreadyListed).toBe(3);
   });
 
   it("previews on every plan; adding needs Level 2 + Quality", async () => {

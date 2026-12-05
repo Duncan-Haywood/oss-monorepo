@@ -25,9 +25,16 @@ Seller Hub > Payments > Reports > Transaction report (CSV). One row is one ledge
   `Item ID`, `Transaction ID`, `Reference ID`, `Description`.
 - **Types:**
   - `Order` → sale.
-  - `Refund` / `Claim` → refund, net of refunded tax, with fee credits.
+  - `Refund`, and a `Claim` or `Payment dispute` that pays the buyer (net below zero) → refund, net of refunded
+    tax, with fee credits.
+  - A `Claim` or `Payment dispute` that pays the seller (net above zero: eBay covering a claim, a dispute
+    decided for the seller) → a negative return that reverses the refund (as Shopify's "Chargeback won"), not
+    a second refund. eBay's reconciliation page
+    (help id 4847, read 2026-12-02) defines Claim as "Charges or credits related to eBay Money Back Guarantee
+    (eMBG) refunds".
   - `Shipping label` → postage charge.
-  - `Other fee` → advertising if the description mentions promoted listings, otherwise other.
+  - `Other fee` → advertising if the description mentions promoted listings, otherwise other; `Charge` and
+    `Adjustment` → other (a credit when the net is above zero).
   - `Payout` / `Transfer` / `Hold` → skipped.
 - **Confidence:** the first columns and the fee column names appear in eBay's reconciliation help page and in
   community posts. Exact dash and capitalisation are unconfirmed, and columns are customisable. Fee signs are

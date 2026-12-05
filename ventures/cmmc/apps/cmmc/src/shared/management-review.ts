@@ -288,6 +288,8 @@ export interface FactsInput {
   ncrs?: readonly NcrLike[];
   /** The receiving log (8.4). Optional so older callers and tests need not pass it. */
   receipts?: readonly FeedReceipt[];
+  /** Today's supplier-review lines (pass marks, reviews due; @shared/supplier-receipts). Optional. */
+  supplierReview?: readonly string[];
 }
 
 const inPeriod = (d: string | null, from: string, to: string) => !!d && d >= from && d <= to;
@@ -433,6 +435,7 @@ export function reviewFacts(d: FactsInput): ReviewFacts {
   // c 7: suppliers (deliveries in the receiving log, problems logged as corrective actions, and the
   // CMMC flow-down register).
   facts.suppliers.push(...receiptFacts(d.receipts ?? [], from, to));
+  facts.suppliers.push(...(d.supplierReview ?? []));
   const supplierCas = raised.filter((c) => c.source === "supplier");
   if (supplierCas.length || cas.length)
     facts.suppliers.push(

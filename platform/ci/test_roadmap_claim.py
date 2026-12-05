@@ -298,19 +298,43 @@ class LaunchListTest(unittest.TestCase):
 class ClaimRaceTest(unittest.TestCase):
     """Two clones of one remote: the second claim of an item loses; a stale one is retaken."""
 
+    @classmethod
+    def setUpClass(cls):
+        # The remote and its two clones are built once and copied per test. Building them
+        # in setUp took six git calls per test, 6.7 s of the suite's 17.5 s over 61 tests
+        # (2026-12-02, docs/history/ci-perf-2026-12-02-roadmap-claim-template-repo.md).
+        cls._template = tempfile.TemporaryDirectory()
+        t = Path(cls._template.name)
+        bare, a = t / "origin.git", t / "a"
+        run(t, "init", "-q", "--bare", "-b", "main", str(bare))
+        run(t, "clone", "-q", str(bare), str(a))
+        (a / "apps" / "payapps").mkdir(parents=True)
+        (a / "apps" / "payapps" / "ROADMAP.md").write_text(ROADMAP)
+        run(a, "add", "-A")
+        run(a, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "base")
+        run(a, "push", "-q", "origin", "HEAD:refs/heads/main")
+        run(t, "clone", "-q", str(bare), str(t / "b"))
+
+    @classmethod
+    def tearDownClass(cls):
+        cls._template.cleanup()
+
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         t = Path(self.tmp.name)
         bare, self.a, self.b = t / "origin.git", t / "a", t / "b"
         self.bare = bare
-        run(t, "init", "-q", "--bare", "-b", "main", str(bare))
-        run(t, "clone", "-q", str(bare), str(self.a))
-        (self.a / "apps" / "payapps").mkdir(parents=True)
-        (self.a / "apps" / "payapps" / "ROADMAP.md").write_text(ROADMAP)
-        run(self.a, "add", "-A")
-        run(self.a, "-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "-m", "base")
-        run(self.a, "push", "-q", "origin", "HEAD:refs/heads/main")
-        run(t, "clone", "-q", str(bare), str(self.b))
+        src = Path(self._template.name)
+        for name in ("origin.git", "a", "b"):
+            shutil.copytree(src / name, t / name, symlinks=True)
+        # Each clone's origin URL is the template's absolute path: point it at this test's
+        # copy, or a push here would land in the template every later test starts from.
+        for clone in (self.a, self.b):
+            cfg = clone / ".git" / "config"
+            text = cfg.read_text()
+            new = text.replace(str(src / "origin.git"), str(bare))
+            assert new != text and str(src) not in new, f"origin URL not repointed in {cfg}"
+            cfg.write_text(new)
         # No public copy unless a test makes one: the real repository must not leak in.
         self.public = mock.patch.object(rc, "PUBLIC_ROOT", t / "no-public-repo")
         self.public.start()
@@ -320,8 +344,14 @@ class ClaimRaceTest(unittest.TestCase):
         # which this setting does not reach (2026-11-30, docs/history/ci-perf-2026-11-30-unwired-hermetic-probes.md).
         self.no_probe = mock.patch.dict(os.environ, {"ROADMAP_CLAIM_PROBE": "off"})
         self.no_probe.start()
+        # No live portfolio/work/tasks.yaml: --bets parsed the real 56 kB file with PyYAML on
+        # every listing (0.12 s each, about 4 s of the suite), and its open tasks leaked into the
+        # output. The test that wants unblockers points TASKS_YAML at its own file.
+        self.tasks = mock.patch.object(rc, "TASKS_YAML", t / "no-tasks.yaml")
+        self.tasks.start()
 
     def tearDown(self):
+        self.tasks.stop()
         self.no_probe.stop()
         self.public.stop()
         self.tmp.cleanup()
@@ -410,7 +440,7 @@ class ClaimRaceTest(unittest.TestCase):
         self.assertNotIn("--2", ls)  # no second generation pushed over the live claim
         # A lock that clears while the command waits: the retry reads the claim as taken.
         with mock.patch.object(rc, "FETCH_WAITS", (0.01,)), \
-                mock.patch.object(rc.time, "sleep", lambda _s: lock.unlink()), \
+                mock.patch.object(rc.time, "sleep", lambda _s: lock.unlink(missing_ok=True)), \
                 contextlib.redirect_stderr(io.StringIO()) as err:
             code, out = self.main(self.b, "--claim", "2")
         self.assertEqual(code, 4, out)

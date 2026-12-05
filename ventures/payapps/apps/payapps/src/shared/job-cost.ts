@@ -582,8 +582,15 @@ export function parseCostPaste(text: string): CostPasteResult {
     const [dateCell = "", amountCell = "", catCell = "", itemCell = "", ...rest] = cells;
     const incurredOn = parseCostDate(dateCell);
     if (!incurredOn) {
-      // A first row whose first cell is not a date is a header.
-      if (rows.length === 0 && errors.length === 0 && /[a-z]/i.test(dateCell)) return;
+      // A first row whose date and amount cells are both words is a header. A row with a real
+      // amount is a cost with a date we cannot read: report it, never drop it silently.
+      if (
+        rows.length === 0 &&
+        errors.length === 0 &&
+        /[a-z]/i.test(dateCell) &&
+        parseAmount(amountCell) === null
+      )
+        return;
       errors.push({
         row: i + 1,
         message: `"${dateCell}" is not a date (use YYYY-MM-DD or M/D/YYYY)`,

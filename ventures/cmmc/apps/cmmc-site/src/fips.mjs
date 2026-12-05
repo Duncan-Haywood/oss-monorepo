@@ -342,6 +342,7 @@ ${PLACES.map(place).join("\n")}
 </table></div>
 <p>A cloud service that holds CUI has a second question beside this one, FedRAMP Moderate or equivalent:
 <a href="/cmmc-cloud-service-providers">do you need GCC High?</a> covers it.</p>
+<p>The commonest place 3.13.11 bites is email: <a href="/how-to-send-cui-by-email">how to send CUI by email</a> covers 3.13.8 in transit and the ways a small shop sends a CUI drawing.</p>
 <h2>Common questions</h2>
 ${faq.map((f) => `<details><summary>${f.q}</summary><p>${f.a}</p></details>`).join("\n")}
 <section class="sibling">

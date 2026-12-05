@@ -166,14 +166,16 @@
       "what": "A Stripe Balance 'all transactions' export (Title Case columns id, Type, Source, Amount, Fee, Net, Created (UTC), Transfer) matches no Stripe signature and is detected as Gumroad (80/80/80 tie, flagged only as 'close'); the refund, chargeback and billing fee are booked as -111.20 to Gumroad Sales. Forced to Stripe it reads, but the Transfer column is not taken as the payout id",
       "where": "ventures/sales-export-to-journal/calc.mjs:63",
       "category": "input-handling",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21206"
     },
     {
       "severity": "medium",
       "what": "Etsy rows whose amount sits in 'Fees & Taxes' (Amount '--') are journalled to Etsy Fees whatever their Type: Marketing (Etsy Ads) 3.00 and a Shipping label 5.12 went to Fees (12.85 instead of 4.73), and a Tax row would too, because the fee column is routed by k === 'sales' ? 'taxes' : 'fees'. The engine's own sample puts these amounts in Amount, so its tests never see the case (fee-row layout from memory of Etsy's CSV, not checked against a real download)",
       "where": "ventures/etsy-statement-to-journal/calc.mjs:219",
       "category": "logic-error",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21206"
     },
     {
       "severity": "low",
@@ -188,7 +190,8 @@
       "what": "The hub's own logic is weakly tested: raising the confidence threshold to 0.99 and dropping the error penalty both leave all 92 tests green; detect.test.mjs's 'balances' assertion holds by construction (clearing is the plug) and no hub test asserts reconciliation agrees, so an engine fee-sign flip passes detect.test.mjs and is caught only by the byte-identity check",
       "where": "ventures/sales-export-to-journal/detect.test.mjs:15",
       "category": "untested-core",
-      "origin": "tests"
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21206"
     },
     {
       "severity": "low",
@@ -210,9 +213,10 @@
       "what": "Amazon advertising rows are recognised only when 'advertising' is in amount-description or transaction-type; a ServiceFee row with amount-type 'Cost of Advertising' and description 'TransactionTotalAmount' (the layout as I recall Seller Central writing it, unverified) goes to Amazon Uncategorised with a warning",
       "where": "ventures/amazon-settlement-to-journal/calc.mjs:178",
       "category": "scope-gap",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21206"
     }
   ],
-  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20976"],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/20976", "https://github.com/Duncan-Haywood/oss-monorepo/pull/21206"],
   "verdict": "The hub gets the arithmetic right where it reads the file as intended: on hand-built Shopify, Amazon V2, Stripe reconciliation and Square exports every journal matched a hand computation to the cent, debits equalled credits, month-end splits were dated correctly and the payout proof agreed, and the 17 engines are byte-identical to their single-platform tools. It misses the bar on correctness, verification and claims (all 2): a Stripe balance-history export is detected as Gumroad and its refunds and chargebacks are booked as negative sales, Etsy ads and shipping labels collapse into Fees when the statement carries them in 'Fees & Taxes', the page promises a tax and shipping split that the Shopify and Stripe readers do not make (sales tax collected lands in revenue), it says unbalanced payouts are journalled to an uncategorised account when they are not, and two of three seeded mutants in the hub's own scoring survive 92 green tests."
 }

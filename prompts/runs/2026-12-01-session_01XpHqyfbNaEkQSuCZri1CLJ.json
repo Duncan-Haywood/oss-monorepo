@@ -1,0 +1,133 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqyfbNaEkQSuCZri1CLJ",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md (scheduled)",
+  "input_sha256": "20453bb101005f0b2b7a2bbd00593c1743d9646a6ac22be06239cc431a0993d8",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T22:38:50Z",
+  "ended": "2026-12-01T22:46:39Z",
+  "wall_minutes": 9.3,
+  "tokens_in": 7775494,
+  "tokens_out": 35414,
+  "cost_usd": 3.3936,
+  "tool_calls": 68,
+  "task": "bet #4 front door: CMMC policy templates page + CSV checklist (claim cmmc-policy-templates)",
+  "projects": [
+    "ventures/cmmc"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21200",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 6,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "EXCLUDED objective letters first written from a regex listing without letters (3.6.2[a], 3.11.2[c]/[d]); the module's own self-check threw, fixed to [b], [d]/[e] and recounted (115 -> 113)."
+    },
+    {
+      "what": "First preflight failed check_csv_formula_guard: the guard is a static regex that cannot see an imported csvCell; added a comment naming formula injection."
+    },
+    {
+      "what": "Page description first came to 162 chars, over the 160 budget; test caught it."
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/check_csv_formula_guard.py",
+      "issue": "Flags an exporter whose cells go through an imported, already-guarded csvCell; only a comment naming 'formula injection' clears it. Costs a 5-minute preflight rerun."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-11-25-cmmc-level-1-self-assessment-checklist.md (update section, 1 Dec 2026)"
+  ],
+  "goal": "$10k MRR: search traffic to bet #4 (CMMC workspace), the least-worked bet by front-door PRs",
+  "notes": "Security queue: 13 alerts, all claimed (exit 3). Ideas inbox empty. Route: ventures/1. --bets: no free Next item; start-here named bet #4 front door. Built /cmmc/cmmc-policy-templates: 113 of 320 NIST SP 800-171A objectives are write-down decisions (word rule, 6 named exclusions), by family, each linked to the template module whose NIST_IDS claims its requirement; CSV checklist. Verification: node --test test/*.test.mjs in cmmc-site 354/354 pass; biome clean; check_csv_formula_guard ok; venture-preflight cmmc rerun after fix (see PR).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "5ac48cb4-d56f-5371-912c-d8b2848bbb2b",
+    "transcripts": 1,
+    "first": "2026-12-01T22:38:50Z",
+    "last": "2026-12-01T22:48:08Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 65,
+        "input": 126,
+        "output": 35414,
+        "thinking": 8831,
+        "cache_read": 7630524,
+        "cache_write_5m": 0,
+        "cache_write_1h": 144844,
+        "api_equivalent_usd": 3.3936,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 65,
+      "input": 126,
+      "output": 35414,
+      "thinking": 8831,
+      "cache_read": 7630524,
+      "cache_write_5m": 0,
+      "cache_write_1h": 144844,
+      "api_equivalent_usd": 3.3936,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.981,
+    "tool_calls": 68,
+    "tools": {
+      "Bash": 66,
+      "Write": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.3,
+      "active_minutes": 9.3,
+      "model_minutes": 5.36,
+      "tool_minutes": 3.93,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "page module, tests, CSV and post for a compliance content page, by a developer who knows CMMC",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 176.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

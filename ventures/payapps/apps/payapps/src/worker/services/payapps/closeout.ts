@@ -294,7 +294,8 @@ export interface CloseoutBinderFile {
 }
 
 export interface CloseoutBinder {
-  contractor: { name: string };
+  /** The company, with the address and phone saved under Company details (null when not saved). */
+  contractor: { name: string; mailingAddress?: string | null; phone?: string | null };
   project: Pick<
     ProjectRow,
     | "name"
@@ -331,7 +332,11 @@ export async function loadCloseoutBinder(
     getProjectRow(ctx, orgId, projectId),
     rows(ctx, orgId, projectId),
     ctx.db
-      .select({ name: organization.name })
+      .select({
+        name: organization.name,
+        mailingAddress: organization.mailingAddress,
+        phone: organization.phone,
+      })
       .from(organization)
       .where(eq(organization.id, orgId))
       .get(),
@@ -362,7 +367,7 @@ export async function loadCloseoutBinder(
         })),
     );
   return {
-    contractor: { name: org.name },
+    contractor: { name: org.name, mailingAddress: org.mailingAddress, phone: org.phone },
     project,
     items: list.map((r) => toDto(r, day, counts.get(r.id) ?? 0)),
     files,

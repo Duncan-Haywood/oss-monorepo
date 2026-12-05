@@ -12,6 +12,51 @@ nothing to copy. No customers yet. Paid plans are dark
 
 ## Done (this MVP)
 
+- Florida's Claim of Lien drafted from the job (2026-12-01, Crew and up to print, fl-claim-of-lien;
+  closes the claim-of-lien half of the Florida Notice to Owner entry's "Not done"). A Florida sub
+  that is not paid records a claim of lien within 90 days of its last day (Fla. Stat. § 713.08(5)) and
+  serves it on the owner within 15 days of recording ((4)(c)); PayApps printed the Notice to Owner and
+  logged its service but left the claim itself to a blank form. Under "Notices served (Florida)",
+  "Draft the claim of lien" now prints § 713.08(3)'s form whole, word for word, its required warning
+  first (`packages/lien-waivers/src/fl-lien.ts`, snapshot `sources/fl-713-08.txt`, fetched from the
+  Florida Senate's 2026 Statutes), filled from the job: the company as lienor (its saved address on
+  one line), the GC as the party contracted with, the owner, the property's county, the contract sum
+  to date on the latest sent pay app as the "total value", what the sent pay apps leave unpaid plus
+  the retainage held as the amount unpaid, the first day furnished (saved for the Notice to Owner) and
+  the last (saved on the lien deadline panel), and the earliest Notice to Owner, contractor's copy and
+  subcontractor's copy in the log, each with the day it counts as served (fl-service.ts's rule: on
+  mailing within 40 days, else on delivery) and how it went with its tracking number. The legal
+  description and the notary's county are typed; blank optional lines print rules, as the statute's
+  "(if required)" clauses expect. The panel shows the 90-day record-by day (`flLienRecordBy`) and says
+  when no Notice to Owner is recorded. The package refuses an amount that is not dollars, nothing
+  unpaid, more unpaid than the total value, and a last day before the first; the notes quote §§
+  713.08(1)-(5) (each quote checked against the snapshot) and name § 713.31's fraudulent-lien rule.
+  Nothing is saved, so no privacy change. Routes `GET .../notices/fl/claim-of-lien`, `POST
+  .../notices/fl/claim-of-lien.pdf` (`services/payapps/fl-claim-of-lien.ts`; `txAppBalances` now also
+  returns the latest sent contract sum to date). Tests: `packages/lien-waivers/test/fl-lien.test.ts`
+  (the whole form against the snapshot, the warning first, the captions, every quote, the checks, the
+  90 and 15 days across a leap day and a year end), `test/worker/fl-claim-of-lien.test.ts` (prefill,
+  served days by mail and by carrier, plan gate, PDF, field errors, tenant isolation),
+  `test/unit/fl-claim-of-lien.test.tsx`; form fields pinned in `test/fixtures/form-fields.json`. The
+  marketing site, llms.txt and the Florida Notice to Owner guide say so. Why: Florida has the second
+  most specialty-trade establishments (44,445, bets.md), and the claim of lien is what the Notice to
+  Owner protects. Not done: a record of the claim as recorded (day, book and page) with the 15-day
+  service reminder on the cash page, the termination rule of § 713.08(5), Florida's contractor's
+  final payment affidavit (§ 713.06(3)(d)), and public jobs (§ 255.05 bond claims).
+- The company's address on the proposal and the other documents sent to the GC (2026-12-01, every
+  plan, company-address-estimate-pdfs; closes the second "Not done" of company-address-g702-sworn
+  below). The address and phone saved under Company details reached the G702 and the change order
+  request only; the proposal (the first document a GC sees from a sub), the RFI, the submittal
+  transmittal, the daily report, the T&M ticket and the close-out transmittal printed the company's
+  name alone. Each now prints the same small line under the name (`contractorContact` from
+  `application-pdf.ts`: address and "Tel." phone, the phone dropped first when the column is too
+  narrow, nothing when neither is saved), its loader reading the two columns
+  (`loadEstimateDocument`, `loadCloseoutBinder`, `loadSubmittalTransmittal`, `loadRfiDocument`,
+  `loadDailyReportDocument`, `loadTmTicketDocument`). Nothing new is stored; privacy policy version
+  2026-12-01.5 lists where the address is printed. Test: `test/worker/company-address-documents.test.ts`
+  downloads all six through their routes, before (no "Tel.") and after saving (the line, after the
+  name). Not done: the CSV summary's address row; the WIP, schedule, punch list and lookahead PDFs
+  (internal documents) keep the name alone; a phone that does not fit is dropped, not wrapped.
 - The takeoff's material list imports without its member check (2026-12-01, every plan, hand-off-estimating-takeoff-to-estimate-page): "Import from a spreadsheet" on an estimate now recognises the framing takeoff's material list by its exact header (`section,item,size,length,qty,unit,note[,cost]`) and leaves out its "Members cut from those boards" rows (the pieces the boards are cut into, already paid for in the boards) and its unpriced measurements in sq ft, ft or squares, each with a reason and one note. Before, the worked house's list came in as 34 lines, 15 of them $0 lines to "price", which would bill the lumber twice, and a $0 schedule-of-values line on winning; now 19. Any other sheet keeps every row, and a priced measurement is kept. `src/shared/estimate-import.ts`; tests: `estimate-import.test.ts` and `takeoff-handoff-parity.test.ts`, which runs the takeoff's real output (ventures/residential-takeoff) through import, estimate and `jobFromEstimate` and pins the figures its front-door page quotes.
 - The company's address on the G702, the change order request and the sworn statement (2026-12-01,
   every plan, company-address-g702-sworn; closes part of company-address-prefill's "Not done"). The
@@ -1657,7 +1702,8 @@ nothing to copy. No customers yet. Paid plans are dark
   Florida has the second most specialty-trade establishments (44,445, bets.md), and a late Notice to
   Owner loses the lien outright. Not done: a record of each notice served (as California's log), the
   45-day reminder in the cash page and the weekly email, the combined notice to contractor on bonded
-  and public jobs (§ 255.05, § 713.23), and the notice of nonpayment and claim of lien (§ 713.08).
+  and public jobs (§ 255.05, § 713.23), and the notice of nonpayment and claim of lien (§ 713.08)
+  (the claim of lien drafted from the job done 2026-12-01, fl-claim-of-lien, entry at the top).
 
 - Notice to Owner: Florida, part 2 (2026-11-27, Crew and up;
   notice-to-owner-florida-part-2-part-1). Under the Florida notice, "Notices served (Florida)": the
@@ -2892,7 +2938,8 @@ nothing to copy. No customers yet. Paid plans are dark
   and before this the only fix was editing each order by hand on each job. Not done: the same merge on open
   estimates' bid lines (a won bid already takes the merged spelling through `knownVendors`; landed
   2026-12-01, vendor-merge-estimate-lines, next entry), and a
-  QuickBooks vendor id kept with the name so a later import matches by id rather than spelling.
+  QuickBooks vendor id kept with the name so a later import matches by id rather than spelling
+  (landed 2026-12-01, qbo-vendor-id, below).
 
 - Subs and suppliers, the merge reaches open estimates' bid lines (2026-12-01, every member reads,
   Crew and up merges, vendor-merge-estimate-lines): the first Not done of the entry above. The
@@ -2915,7 +2962,53 @@ nothing to copy. No customers yet. Paid plans are dark
   (catalogue re-exported). Why: estimators type supplier names on bids before any order exists, and a
   bid carried with "abc supply, inc." while the jobs say "ABC Supply" kept showing the stray spelling
   on the bid's lines until the bid was won. Not done: the editor offering a merge
-  from the bid itself (today it suggests the known spelling as you type).
+  from the bid itself (today it suggests the known spelling as you type; landed 2026-12-01,
+  estimate-vendor-use-known, next entry).
+
+- Estimates, the company's spelling put on a bid's lines in one click (2026-12-01, every plan,
+  estimate-vendor-use-known): the Not done of the entry above. The editor already said "On your jobs
+  as ABC Supply; the won job uses that name" under a line typed "abc supply, inc.", but the bid kept
+  the stray spelling until it was won (or until someone ran the company-wide merge). Now that hint
+  has a button, "Use that name on this bid" (or "on the 3 lines" when other lines name the same
+  company), and above the lines a note counts every line spelled differently from the jobs with
+  "Use your jobs' spellings" to fix them all; both change the editor's rows, saved with Save lines
+  as any edit is. Only lines on material, equipment and subcontract keep a supplier; a name new to
+  the company, one already spelled its way, a blank and a different company on the key ("ABC Supply
+  West") are left alone, and only the vendor moves, so no amount does. Hidden on a won bid (its lines
+  are locked). Pure `withKnownSpellings` (optional `onlyKey`, a `vendorKey`) in `src/shared/estimate.ts`,
+  on `knownSpelling`. Tests: `src/shared/estimate.test.ts` (three spellings rewritten and five lines
+  left, amounts unchanged, input not mutated, one company only, nothing known, a second pass changes
+  nothing). The estimating section of the marketing site says so (catalogue re-exported). Why: a bid's
+  lines are printed nowhere by vendor, but the estimator reads them, and the merge page was the only
+  other way to tidy a bid. Not done: no component test renders the estimate page's buttons (the page
+  needs the router and query client; the logic is in the pure function), and no e2e test.
+
+- Subs and suppliers, QuickBooks vendor ids kept on imports (2026-12-01, Crew and up, as job costing
+  is, qbo-vendor-id): the "QuickBooks vendor id kept with the name" Not done of the merge entry
+  above. Costs and purchase orders imported from QuickBooks now keep the vendor they were paid to
+  (`qbo_vendor_id`, "<realm>:<vendor id>", migration 0127; a check's or card charge's payee only
+  when QuickBooks types it "Vendor", since an employee's or customer's id can equal a vendor's), and
+  a later import of the same vendor is saved under the name already saved for it here: renamed on
+  the job-cost page or merged on the Subs and suppliers page (the most recently changed row wins),
+  even after the vendor is renamed in QuickBooks. A vendor new to the import takes the company's
+  spelling of the same company from its purchase orders and subcontracts (`knownVendors` and
+  `vendorKey`, as a won bid does), so "abc supply, inc." in QuickBooks lands as "ABC Supply" and
+  "ABC Supply West" stays its own. Before importing, the list says "Imported as ABC Supply, the name
+  on your jobs" under such a line (`savedAs` on both line DTOs). Amounts, dates and numbers stay
+  QuickBooks'. `vendorId` on `ExpenseLine` and `PurchaseOrderLine` in `packages/qbo-sync` (both
+  product copies; the fake takes an explicit `vendorId` to model a rename); pure
+  `importedVendorName`, `qboVendorRef`, `savedAs` and `savedAsNote` in `src/shared/qbo-vendor.ts`;
+  `savedVendorNames` and `vendorNamer` in `src/worker/services/payapps/job-cost-qbo.ts`. Tests:
+  `packages/qbo-sync/test/costs.test.ts` (the id on bills, credits and orders; never an employee's or
+  customer's; one id across a rename in the fake), `src/shared/qbo-vendor.test.ts`,
+  `test/worker/job-cost-qbo-vendor.test.ts` (the id saved on a cost and an order; a rename here then
+  in QuickBooks; the company spelling for a new vendor and never a different company; the merged
+  spelling on the next import; another company's saved names never read),
+  `test/unit/job-cost-qbo.test.tsx` (the note, not on an imported line). `docs/QUICKBOOKS.md` says
+  so. Why: the job-cost page, lower-tier waivers and certificate gaps all key on the vendor name, and
+  every import from QuickBooks used to bring back the books' spelling, undoing a merge the next time
+  the bookkeeper entered a bill. Not done: rows imported before this carry no id (matched by name
+  only); the Subs and suppliers page does not yet show which spellings came from QuickBooks.
 
 - Purchase orders and subcontracts edited on the job-cost page (2026-12-01, Crew and up, as job costing
   is, commitment-po-number-edit): the "PO number a person gives the order once placed" Not done of the
@@ -2986,6 +3079,32 @@ nothing to copy. No customers yet. Paid plans are dark
   re-budgeted by hand today), labor scaled from the material change, and the takeoff page sending its
   list straight to a job without a file.
 
+- Estimates, part 2, the takeoff plan kept on the estimate (2026-12-01, every plan; takeoff-plan-on-job,
+  the "Not done" above and bet #6's suite step 3, "the plan kept on the job itself, so the re-run
+  happens there without a file"): "Compare a revised takeoff" now offers to keep the residential
+  takeoff's plan file (the JSON its page saves with "Save plan file") on the estimate. Kept, it shows
+  its name and date and a "Re-run the takeoff from the kept plan" button: the takeoff runs in this
+  browser on the copied takeoff modules (`src/client/vendor/takeoff/`, loaded only on that click) and
+  its material list goes through the estimate import into the same comparison a chosen CSV does, so
+  the same plan gives the same lines either way (tested). When the plans change, the revised plan
+  replaces the kept one ("Replace it with a revised plan") and the re-run compares it; "Remove the
+  kept plan" drops it. The server stores the text and never runs it: one row per estimate in
+  `estimate_takeoff_plans` (migration 0125, deleted with the estimate), `GET/PUT/DELETE
+  /api/orgs/:orgId/estimates/:id/takeoff-plan` (members read, editors write; a JSON object with a
+  `walls` list, at most 512 KB). The copy is `node apps/payapps/scripts/sync-takeoff.mjs` from
+  `ventures/residential-takeoff/apps/wall-framing-takeoff/planlist.mjs` and what it imports (the deploy
+  checks out this venture alone, so it cannot import across ventures); `src/shared/takeoff-vendor-parity.test.ts`
+  fails in `payapps CI` when the copy and its source differ. (The import's skipping of the list's
+  "Members cut from those boards" and measurement rows, landed the same day by takeoff-to-estimate,
+  applies to the re-run too.)
+  Tests: `test/worker/estimate-takeoff-plan.test.ts` (keep, replace, remove; not a plan, over the size,
+  an extra key refused; viewers read and cannot write; another company's route 404; deleted with the
+  estimate), `test/unit/takeoff-plan-rerun.test.ts` (re-run equals the exported CSV's lines, a longer
+  wall moves the comparison, a refused plan says why, the file check), `test/unit/kept-takeoff-plan-ui.test.tsx`
+  (keep, re-run into the comparison, replace, remove, a CSV refused before sending). Not done: the plan kept on the won job's own
+  page (it stays on the estimate the job came from), a plan edited in the suite rather than re-chosen,
+  and the free edition of the takeoff (`ventures/wall-framing-takeoff`) has no `planlist.mjs`.
+
 - Estimates, part 2, a revised takeoff's labor scaled with its material (2026-12-01, every plan, as
   the revised takeoff is; revised-takeoff-labor-scaled): the second Not done of the entry above. A
   "Scale labor with each bid item's material" box on "Compare a revised takeoff" scales each bid
@@ -3009,6 +3128,35 @@ nothing to copy. No customers yet. Paid plans are dark
   Not done: a labor-hours model per unit (hours per stud, per square) from the company's own past
   jobs, if people ask; the cost budgets moving with the change order (claimed separately,
   change-order-budget-move).
+
+- Change orders carry their cost, and approval moves the job's cost budgets (2026-12-01, the
+  budget on every plan's change orders, the move on plans with job costing, Crew and up;
+  change-order-budget-move): the first Not done of the revised-takeoff entry above ("the job's cost
+  budgets moved with the change order"). Each change order item takes an optional `budgetCents`
+  (cost with tax, no markup: the figure a won bid budgets the line at) and `budgetSplit` by cost
+  type (must add up, else 400). A change order made from a revised takeoff fills both from
+  `budgetByCategory` after minus before per bid item (`budgetDeltaCents`, `budgetDeltaByCategory`
+  on `TakeoffItemDelta`); the job page's change order form has an optional "Cost budget change"
+  box. Approving moves each line's budget in the same D1 batch as the approval
+  (`planBudgetMoves`): a split line type by type (the split still sums), an unsplit change on a
+  split line moves the line only (the rest shows "not split", as a hand-typed change does), a line
+  the change order created gets the change as its budget; a line with no budget, or a move taking
+  the line or a type below $0, is left and the change order says "moved the cost budgets +$250.00
+  of +$500.00: re-budget the rest by hand". Pending and rejected change orders and plans without
+  job costing move nothing. `change_orders.budget_moved_cents` records what moved (migration
+  0126, with `change_order_items.budget_cents`/`budget_split`). Pure
+  `src/shared/change-order-budget.ts`. Tests: `src/shared/change-order-budget.test.ts` (split,
+  unsplit, several items on a line, new line, no budget, below $0, the note, and 200 random
+  revisions where each line's budget after approval equals what `jobFromEstimate` on the revised
+  bid sets), `test/worker/change-order-budget.test.ts` (approve moves split, unsplit and new-line
+  budgets; skips; rejected, none stated and the free plan move nothing; a split that does not add
+  up is refused), `test/unit/takeoff-revision-ui.test.tsx` (the change order carries the budget,
+  the note). The change order and job-cost sections of the marketing site say so (catalogue
+  re-exported). Why: the price side of a change order moved the contract while the cost side
+  stayed at the bid, so every approved extra read as an overrun on the job-cost report and the WIP
+  schedule until someone re-budgeted the line by hand. Not done: a cost to complete the PM typed is
+  not moved (it is a forecast dated when typed); the budget box takes one figure, not a split, on a
+  hand-typed change order.
 
 - Job-cost page, a typed vendor matched to the company's own spelling (2026-12-01, Crew and up, as job
   costing is, commitment-vendor-match): the first half of the estimate-vendor-match-known Not done

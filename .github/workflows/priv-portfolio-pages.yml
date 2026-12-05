@@ -73,7 +73,12 @@ on:
 # anyone can merge on.
 concurrency:
   group: portfolio-pages-${{ github.ref }}
-  cancel-in-progress: false
+  # A pull request's run only gates that commit, so a newer push to the same
+  # branch makes it worthless: cancel it and free its runners (2026-12-01,
+  # with 16+ PRs an hour sharing one pool of hosted runners). `main` and the
+  # schedule never cancel a run in progress, so a deploy is never cut off
+  # half-way; GitHub still replaces the one pending run with the newest.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -86,13 +91,28 @@ jobs:
   # everything stays on GitHub Pages as before. A job-level `if:` cannot read
   # secrets, hence a job. `vars.PAGES_BASE_URL` still overrides the origin (a
   # custom domain, once its route is attached).
+  #
+  # It also finds the Cloudflare Web Analytics site token for the live site
+  # (platform/analytics/provision.mjs): the committed one in
+  # platform/analytics/site.json, else found or created through the API.
+  # That was its own `web-analytics` job until 2026-12-01; folded in here
+  # because each job in this chain waits for a free hosted runner, and on a
+  # busy day the two jobs ran 5 s and 8 s after waiting 23 and 12 minutes
+  # (run 46752590307; docs/history/ci-at-scale-2026-12-01.md). The build
+  # job, which runs every venture's code and restores caches, still never
+  # holds a Cloudflare credential; only the public site token crosses over,
+  # as an output. Never fails the run: with no token the pages ship without
+  # the beacon and the legal pages say analytics are off. The provisioning
+  # steps are skipped on pull requests.
   gate:
     runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.CI_RUNNER || 'ubuntu-latest' }}
-    permissions: {}
-    timeout-minutes: 2
+    permissions:
+      contents: read
+    timeout-minutes: 5
     outputs:
       cloudflare: ${{ steps.check.outputs.cloudflare }}
       base: ${{ steps.check.outputs.base }}
+      token: ${{ steps.provision.outputs.token }}
     steps:
       - id: check
         env:
@@ -108,6 +128,21 @@ jobs:
           echo "cloudflare=$cf" >> "$GITHUB_OUTPUT"
           echo "base=$base" >> "$GITHUB_OUTPUT"
           echo "Cloudflare: $cf; base URL: $base"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        if: github.event_name != 'pull_request' && steps.check.outputs.cloudflare == 'true'
+        with:
+          persist-credentials: false
+          sparse-checkout: platform/analytics
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        if: github.event_name != 'pull_request' && steps.check.outputs.cloudflare == 'true'
+        with:
+          node-version: "22"
+      - id: provision
+        if: github.event_name != 'pull_request' && steps.check.outputs.cloudflare == 'true'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CLOUDFLAREAPITOKEN || secrets.CLOUDFLARERESTRICTEDAPIKEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLAREACCOUNTID }}
+        run: node platform/analytics/provision.mjs
 
   # The test suites run beside the build, not before it. In series they took
   # 13-15 of the build job's 20 minutes, so on a busy day a slow runner hit
@@ -274,41 +309,8 @@ jobs:
           path: ${{ runner.temp }}/share-cards
           key: test-share-cards-${{ hashFiles('platform/pages/sharecard.mjs', 'platform/pages/fontraster.mjs', 'platform/pages/fonts/**') }}-${{ steps.cards.outputs.day }}
 
-  # The Cloudflare Web Analytics site token for the live site
-  # (platform/analytics/provision.mjs): the committed one in
-  # platform/analytics/site.json, else found or created through the API.
-  # Its own job so the build job, which runs every venture's code and
-  # restores caches, never holds a Cloudflare credential; only the public
-  # site token crosses over, as an output. Never fails the run: with no
-  # token the pages ship without the beacon and the legal pages say
-  # analytics are off. The step is skipped on pull requests.
-  web-analytics:
-    needs: gate
-    runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.CI_RUNNER || 'ubuntu-latest' }}
-    permissions:
-      contents: read
-    timeout-minutes: 5
-    outputs:
-      token: ${{ steps.provision.outputs.token }}
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        if: github.event_name != 'pull_request' && needs.gate.outputs.cloudflare == 'true'
-        with:
-          persist-credentials: false
-          sparse-checkout: platform/analytics
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
-        if: github.event_name != 'pull_request' && needs.gate.outputs.cloudflare == 'true'
-        with:
-          node-version: "22"
-      - id: provision
-        if: github.event_name != 'pull_request' && needs.gate.outputs.cloudflare == 'true'
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN || secrets.CLOUDFLAREAPITOKEN || secrets.CLOUDFLARERESTRICTEDAPIKEY }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID || secrets.CLOUDFLAREACCOUNTID }}
-        run: node platform/analytics/provision.mjs
-
   build:
-    needs: [gate, web-analytics]
+    needs: gate
     runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || vars.CI_RUNNER || 'ubuntu-latest' }}
     permissions:
       contents: read
@@ -461,7 +463,7 @@ jobs:
       - name: Build the site
         id: build-site
         env:
-          PAGES_WEB_ANALYTICS_TOKEN: ${{ needs.web-analytics.outputs.token }}
+          PAGES_WEB_ANALYTICS_TOKEN: ${{ needs.gate.outputs.token }}
           # A malformed post is left off a deploy with a warning rather than
           # stopping it (writing.mjs, loadPosts); pull requests stay strict.
           PAGES_SKIP_BAD_POSTS: ${{ github.event_name != 'pull_request' && '1' || '' }}
@@ -557,7 +559,7 @@ jobs:
       - name: Add the web analytics beacon to the late pages
         if: github.event_name != 'pull_request' && needs.gate.outputs.cloudflare == 'true'
         env:
-          PAGES_WEB_ANALYTICS_TOKEN: ${{ needs.web-analytics.outputs.token }}
+          PAGES_WEB_ANALYTICS_TOKEN: ${{ needs.gate.outputs.token }}
         run: node platform/analytics/web-analytics.mjs platform/pages/dist
 
       - name: Pack the site for Cloudflare

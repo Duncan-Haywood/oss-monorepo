@@ -61,7 +61,7 @@ it("shows the change and applies the revised lines to an open estimate", () => {
   ]);
 });
 
-it("sends a won bid's difference as one pending change order on the job's line", () => {
+it("sends a won bid's difference, with its cost budget, as one pending change order", () => {
   const onChangeOrder = vi.fn<(co: RevisionChangeOrder) => void>();
   render(
     <TakeoffRevisionPanel
@@ -76,16 +76,26 @@ it("sends a won bid's difference as one pending change order on the job's line",
         onChangeOrder,
         pending: false,
         created: false,
+        budgets: true,
       }}
     />,
   );
   compare();
   expect(screen.queryByText("Apply to the estimate's lines")).toBeNull();
+  // $80 cost and $4 tax: approval moves the job's cost budget by $84.00, on material.
+  expect(screen.getByTestId("revision-budget-note").textContent).toContain("+$84.00");
   fireEvent.click(screen.getByText("Create pending change order for +$92.40"));
   expect(onChangeOrder.mock.calls[0]?.[0]).toEqual({
     number: "CO-2",
     description: "Revised takeoff against EST-0007: Framing +$92.40",
-    items: [{ sovLineId: "sov_1", amountCents: 9240 }],
+    items: [
+      {
+        sovLineId: "sov_1",
+        amountCents: 9240,
+        budgetCents: 8400,
+        budgetSplit: { material: 8400 },
+      },
+    ],
   });
 });
 

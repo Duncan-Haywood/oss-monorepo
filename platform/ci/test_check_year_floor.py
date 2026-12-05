@@ -76,7 +76,8 @@ export function formatDate(isoDate) {
         self.assertEqual(missing, [])
 
     def test_the_tree_is_green(self):
-        self.assertEqual(c.scan([c.ROOT / "ventures"]), [])
+        # main() as the unwired check runs it, so unwired_checks.COVERED_BY_TREE_TEST skips that second scan.
+        self.assertEqual(c.main([]), 0)
 
 
 if __name__ == "__main__":

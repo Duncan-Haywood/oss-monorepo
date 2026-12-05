@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01EhTJVM6AfnyVUSQZphGoZR",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T21:56:23Z",
+  "ended": "2026-12-01T22:09:05Z",
+  "wall_minutes": 12.96,
+  "tokens_in": 4421896,
+  "tokens_out": 17771,
+  "cost_usd": 1.9205,
+  "tool_calls": 51,
+  "task": "perf: speed up a test step every venture session waits on",
+  "projects": [
+    "platform/ci"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21190",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 0,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "issue": "Items 1-4 are each mostly mined out (checkout dead ends, the bets' front doors are light, suites have flat profiles). Timing per test inside a CI-run unittest module, local mode against GITHUB_ACTIONS=true, found a 2x win in 5 minutes; the prompt could name that probe."
+    },
+    {
+      "file": "platform/ci/run_venture_tests.py",
+      "issue": "A forty-zero --since counts as a named run (named = bool(args.since)), so off Actions it runs the whole-tree type check, page checks and biome. Harmless on CI, but it made a unit test 18 s locally."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "why": "No new post in docs/posts: a 17 s test speed-up does not interest a reader.",
+      "did": "Wrote a docs/history note only.",
+      "result": "The history note carries the reading, the change and a ranked not-changed list."
+    }
+  ],
+  "writeups": [
+    "docs/history/ci-perf-2026-12-01-venture-runner-tests.md"
+  ],
+  "goal": null,
+  "notes": "Metric: wall time of `python3 -m unittest test_run_venture_tests` (the ventures-tests 'Runner unit tests' step, also run locally by run_workflow_locally --for-changes). Local before 33.5/33.1 s, after 15.6/15.9 s; GITHUB_ACTIONS=true before 14.4/14.9/14.5 s, after 13.5/12.7/12.8 s, interleaved, whole module, date +%s.%N on a 4-core container. Cause, from per-test timing and cProfile: test_an_all_zero_base_means_every_venture spent 18.3 s in the real typecheck.mjs (12.4 s), page_checks (3.3 s) and inherited_keys scans (3.6 s), and ignored their results. Fix: the existing --no-page-checks/--no-typecheck flags, a stubbed new_hits, plus new assertions that every ventures/ dir is selected. Mutation-checked: the test fails when the zero-base guard is removed. 66 tests OK. risk_review: nothing triggered. Before picking this: security queue had nothing to take (13 claimed), ideas inbox empty, ai-bookkeeper suite flat (353 files, max 3.1 s), the front doors light (10 kB gz), checkout documented as a dead end.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "79409c31-056d-510e-85d5-2f9bd3db77b1",
+    "transcripts": 1,
+    "first": "2026-12-01T21:56:23Z",
+    "last": "2026-12-01T22:09:21Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 50,
+        "input": 94,
+        "output": 17771,
+        "thinking": 4701,
+        "cache_read": 4334579,
+        "cache_write_5m": 0,
+        "cache_write_1h": 87223,
+        "api_equivalent_usd": 1.9205,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 50,
+      "input": 94,
+      "output": 17771,
+      "thinking": 4701,
+      "cache_read": 4334579,
+      "cache_write_5m": 0,
+      "cache_write_1h": 87223,
+      "api_equivalent_usd": 1.9205,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.98,
+    "tool_calls": 51,
+    "tools": {
+      "Bash": 49,
+      "Edit": 1,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 12.96,
+      "active_minutes": 12.96,
+      "model_minutes": 3.72,
+      "tool_minutes": 9.24,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.5,
+      "basis": "profile a suite, find the slow test, rewrite it with stronger assertions, mutation-check, time, write up",
+      "rate_usd_per_hour": 100.0,
+      "usd": 150.0
+    },
+    "leverage": 78.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

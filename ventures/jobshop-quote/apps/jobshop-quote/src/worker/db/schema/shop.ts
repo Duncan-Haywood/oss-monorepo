@@ -103,6 +103,12 @@ export const shopSettings = sqliteTable("shop_settings", {
    */
   workOrderPrefix: text("work_order_prefix"),
   workOrderStart: text("work_order_start"),
+  /**
+   * When the shop's first shift starts, "07:00" on the shop's own clock (shared/shop-load.ts
+   * SHIFT_START_RE). The shop load takes the hours of today already past off each machine's day;
+   * null counts today in full.
+   */
+  shiftStart: text("shift_start"),
   updatedAt: updatedAt(),
 });
 
