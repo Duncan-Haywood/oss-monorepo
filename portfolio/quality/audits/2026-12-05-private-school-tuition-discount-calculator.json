@@ -1,0 +1,240 @@
+{
+  "date": "2026-12-05",
+  "subject": "ventures/private-school-tuition-discount-calculator",
+  "stratum": "venture",
+  "seed": "2026-12-05-g-349e",
+  "round": 147,
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), quality round 147, see run record",
+  "status": "audited",
+  "professional": "an independent-school CFO / business officer who prepares the tuition and financial-aid budget for the board finance committee and reports to NAIS DASL; they check first that the discount rate uses the right denominator (gross tuition = sticker x enrolled) and numerator (which discounts: need-based aid, merit, remission, other), that the increase scenarios tie out, and whether they can budget next year's aid pool and compare to peers",
+  "scores": {
+    "correctness": 3,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 3,
+    "claims": 3,
+    "fitness": 2,
+    "domain": 2
+  },
+  "evidence": {
+    "correctness": "Hand-computed four input sets from the standard definitions (gross tuition = sticker x enrolled students; discount rate = total aid / gross tuition, the NAIS/NACUBO form, from memory; net tuition = gross - aid; break-even = fixed / (net per student - variable cost)) and ran calc.mjs solve() via scratchpad tu/run.mjs. Sample (worked example): gross 7,200,000, aid 2,120,000, net 5,080,000, rate 29.44%, surplus 30,000, break-even 297.9 -> 298; +4% held 281,056 / 28.31%, +4% scaled 196,934 / 29.44%, +6% held 404,856 / 27.78%, +6% scaled 279,182: all match the engine and the explainer. Set B (sticker 30,000; 100 full-pay, 50 at 15,000, 10 at 30,000; fixed 3,000,000; var 1,000; loss 0.5): expected gross 4,800,000, aid 1,050,000, net 3,750,000, rate 21.875%, surplus 590,000, break-even 133.70, +8% held 153.6 students, surplus 815,040, rate 20.255%; +8% scaled aid 1,088,640, surplus 734,400, rate 21.875%: observed identical. Set C (sticker 20,000, 100 at 5,000, fixed 1.6M, target 100,000): needed increase 200,000/2,000,000 = 10.0%: observed 10.0%. Set D (net per student below variable cost): break-even null with the right note. Arithmetic is right; capped below 4 because blank fields silently become 0 and the rate has only one numerator definition.",
+    "completeness": "Claimed features (README, VENTURE.yaml, index.html, llms.txt) checked end to end in node: discount rate, net tuition and per student, break-even enrolment, highest useful award (sticker - variable cost), held vs scaled aid scenarios with lost-families assumption, needed increase for a target surplus, copy-as-text, CSV (18 lines), save/load round-trip with validation. All worked; no stubs or TODOs; sitemap lists both pages; served-copy.mjs reports no placeholder origin in llms.txt/sitemap/robots/canonicals. The scenario grid is fixed at 0/2/4/6/8% (not claimed otherwise).",
+    "verification": "cd ventures/private-school-tuition-discount-calculator && node --test: 27 pass, 0 fail (0.09 s). The guide's worked example is recomputed from the engine in page.test.mjs, which is good. Five seeded mutants via quality_mutate.py: attrition divisor /100 -> /1000 caught; scenario variable cost on today's N instead of scenario students caught; break-even note threshold capacity -> N caught; shareOfAid (b.students*b.aid)/aid -> b.aid/aid SURVIVED (the 'Share of aid' column on the results table is untested); award validation aid > sticker -> aid >= sticker SURVIVED (that mutant rejects full-aid / full-remission groups, a real case, and no test enters an award equal to the sticker). 3 of 5 caught; the aggregate figures are well pinned, the per-group table and the boundary are not.",
+    "craft": "Read calc.mjs (167 lines, whole), index.html script, usage.mjs, all three test files. Small, readable, one engine shared by page, tests and guide; JSON-LD FAQ tested against visible text; inputs labelled; HTML escaped. Defects: index.html read() uses Number(field.value), so a cleared Fixed costs, Extra cost or Target field silently becomes 0 and passes validation (confirmed: solve with Number('') for all three returns ok:true); scenario enrolment is fractional (297.6 students) and only rounded at display; capacity accepts non-integers.",
+    "claims": "Backed: 'nothing uploaded' (page.test.mjs asserts no fetch/XHR/beacon; I grepped the same), the worked example figures (tests and my hand computation), FAQ 'aid grows with price -> rate stays the same' (true in the model, attrition is uniform), 'highest award that still adds money' (maxProfitableAward), usage events listed in the footer match the record() calls. Disclaimer: index.html footer, explainer footer, README, llms.txt, resultText last line. Independence line on index only. The explainer page carries the disclaimer but no usage counting and no opt-out (nothing is recorded there, so no false privacy claim). The '40% is worth a second look' note threshold is uncited but phrased as advice to look, not a benchmark.",
+    "fitness": "Walked the business officer's budget job. Today's discount rate and net tuition: done in two minutes with aid groups. Next year's aid pool: there is no input for a target discount rate or an aid budget, and the increase grid is fixed at 2/4/6/8%, so a 3.5% increase means editing the sticker by hand and losing the 'vs today' column. Divisional tuition (lower/middle/upper, day/boarding) cannot be entered: one sticker only, and a blended sticker rejects a full-aid upper-school award above it (confirmed: aid 35,000 at sticker 30,000 -> validation error). Peer comparison: NAIS DASL reports need-based aid and total tuition discount (need-based + merit + remission + other) separately; the tool has one 'award' field per group with no type, so the officer cannot produce the need-based rate and the total rate side by side. Usable for a board slide on today's rate and a rough increase trade-off; a CFO would hit the gaps in the first hour.",
+    "domain": "Compared against the NAIS / NACUBO discount-rate definitions (from memory, not re-read this session): discount rate = institutional aid / gross tuition revenue; NAIS DASL distinguishes need-based financial aid, merit aid, tuition remission for employees and other discounts (sibling, prepayment), and boards usually see both the need-based percentage and the total discount. The tool's formula matches the basic definition and its marginal-student reasoning (an award below sticker minus variable cost still adds money to an empty seat) is sound and well explained. Departures: one undifferentiated aid figure (no need/merit/remission split, so the rate is not comparable to a named peer benchmark and the page does not say which discounts to include); attrition is applied uniformly to every group under both policies, although holding aid in dollars raises aided families' net price by a far larger share than full-pay families' and they are the likelier leavers; a single sticker; the 40% warning threshold is uncited."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "Worked example (sample input): gross, aid, net, discount rate, surplus, break-even",
+      "method": "hand computation from the NAIS/NACUBO definition (aid / gross tuition, gross = sticker x enrolled; from memory): 300x24,000=7,200,000; aid 360,000+600,000+720,000+440,000=2,120,000; net 5,080,000; 29.44%; surplus 5,080,000-750,000-4,300,000=30,000; break-even 4,300,000/(16,933.33-2,500)=297.9",
+      "command": "cd ventures/private-school-tuition-discount-calculator && node -e \"import('./calc.mjs').then(m=>{const r=m.solve(m.sampleInput());console.log(r.gross,r.aid,r.net,r.discountRate,r.surplus,r.breakEvenStudents)})\"",
+      "expected": "7200000 2120000 5080000 0.2944 30000 297.9",
+      "observed": "7200000 2120000 5080000 0.29444444444444445 30000 297.92147806004624",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Explainer table +4% and +6%, aid held and scaled, 0.2% lost per 1%",
+      "method": "hand computation: +4% held: 297.6 students x 24,960 = 7,428,096 gross, aid 0.992x2,120,000 = 2,103,040, surplus 5,325,056-744,000-4,300,000 = 281,056, rate 28.31%; scaled aid x1.04 = 2,187,161.6, surplus 196,934; +6% held 404,856 / 27.78%; scaled 279,182",
+      "command": "node --test page.test.mjs (and the same solve() call)",
+      "expected": "281,056 / 28.3% / 196,934 / 29.4%; 404,856 / 27.8% / 279,182 / 29.4%",
+      "observed": "identical, and identical to the explainer rows",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Set B: sticker 30,000; 100 full-pay, 50 at 15,000, 10 at 30,000; fixed 3,000,000; var 1,000; loss 0.5%/1%",
+      "method": "hand computation: gross 4,800,000; aid 1,050,000; net 3,750,000; rate 21.875%; surplus 590,000; break-even 3,000,000/22,437.5 = 133.70; +8% held: 153.6 students x 32,400 = 4,976,640, aid 1,008,000, surplus 3,968,640-153,600-3,000,000 = 815,040, rate 20.255%; +8% scaled: aid 0.96x(50x16,200+10x32,400) = 1,088,640, surplus 734,400, rate 21.875%",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/a58ac094-076c-57e6-af32-c06701003add/scratchpad/tu/run.mjs",
+      "expected": "4800000 1050000 3750000 0.21875 590000 133.70; held 815040 0.20255; scaled 734400 0.21875",
+      "observed": "4800000 1050000 3750000 0.21875 590000 133.7047; held 815040.0000000009 0.202546; scaled 734400.0000000009 0.21875",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Set C: increase needed to hit a 100,000 target (sticker 20,000, 100 students at 5,000 aid, fixed 1,600,000, var 0)",
+      "method": "hand computation: surplus 1,500,000-1,600,000 = -100,000; gap 200,000; with aid held each student's net rises by sticker x p, so p = 200,000/2,000,000 = 10%",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/a58ac094-076c-57e6-af32-c06701003add/scratchpad/tu/run.mjs",
+      "expected": "rate 0.25, surplus -100000, needed 10.0%",
+      "observed": "0.25 -100000 gap 200000 needed 10 and note 'rise about 10.0%'",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Set D: net per student (1,000) below variable cost (2,000): break-even unreachable",
+      "method": "hand: unit contribution 1,000-2,000 < 0 so no finite break-even",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/a58ac094-076c-57e6-af32-c06701003add/scratchpad/tu/run.mjs",
+      "expected": "breakEvenStudents null and the 'enrolment alone cannot cover fixed costs' note",
+      "observed": "null with that note",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "test suite",
+      "method": "run",
+      "command": "cd ventures/private-school-tuition-discount-calculator && node --test",
+      "expected": "all pass",
+      "observed": "27 pass, 0 fail",
+      "result": "pass"
+    },
+    {
+      "dimension": "craft",
+      "what": "blank fixed cost, variable cost and target fields from the page",
+      "method": "index.html read() uses Number(value); Number('') === 0",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/a58ac094-076c-57e6-af32-c06701003add/scratchpad/tu/run.mjs (line 'blank')",
+      "expected": "a validation error for an empty required field",
+      "observed": "ok: true, computed with fixed costs 0",
+      "result": "fail"
+    },
+    {
+      "dimension": "fitness",
+      "what": "divisional tuition: an upper-school full-aid award (35,000) above a blended 30,000 sticker",
+      "method": "walk the job: one sticker field, so a school with lower/upper tiers must blend",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/a58ac094-076c-57e6-af32-c06701003add/scratchpad/tu/run.mjs (line 'tier')",
+      "expected": "a way to enter more than one tuition level",
+      "observed": "'Group 1: the average award cannot be more than the sticker price.'",
+      "result": "fail"
+    },
+    {
+      "dimension": "domain",
+      "what": "need-based vs total discount rate (NAIS DASL reports need-based aid, merit, remission and other discounts separately; from memory)",
+      "method": "read index.html inputs and calc.mjs bands",
+      "command": "cd ventures/private-school-tuition-discount-calculator && grep -n 'merit\\|remission\\|need-based' *.html calc.mjs",
+      "expected": "an award type per group, or a note on what to include",
+      "observed": "no matches: one undifferentiated award field",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "worked example on the explainer and the FAQ answer (29.4%, $5,080,000, 298 students, 212 full-pay equivalents)",
+      "method": "hand: 5,080,000/24,000 = 211.67 -> 212; others as above; page.test.mjs ties them to the engine",
+      "command": "node --test page.test.mjs",
+      "expected": "backed",
+      "observed": "backed",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "'nothing uploaded' / no analytics vendor",
+      "method": "grep for network calls in index.html, calc.mjs, usage.mjs",
+      "command": "grep -n 'fetch(\\|XMLHttpRequest\\|sendBeacon' ventures/private-school-tuition-discount-calculator/*.mjs ventures/private-school-tuition-discount-calculator/*.html",
+      "expected": "none",
+      "observed": "none; usage.mjs writes localStorage only, honours DNT/GPC and opt-out",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "disclaimer and usage tracking on each page",
+      "method": "read both footers",
+      "command": "grep -n 'No warranty\\|record(' ventures/private-school-tuition-discount-calculator/*.html",
+      "expected": "disclaimer and usage counting on index and explainer",
+      "observed": "disclaimer on both; usage counting and opt-out on index only; explainer has no usage tracking and no independence line",
+      "result": "partial"
+    },
+    {
+      "dimension": "completeness",
+      "what": "served llms.txt, sitemap, canonicals",
+      "method": "node platform/pages/served-copy.mjs",
+      "command": "node platform/pages/served-copy.mjs private-school-tuition-discount-calculator",
+      "expected": "no placeholder origins",
+      "observed": "no placeholder or retired origin left",
+      "result": "pass"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "calc.mjs:84",
+      "change": "(i.lossPer1Pct * pct) / 100 -> (i.lossPer1Pct * pct) / 1000",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:87",
+      "change": "t.students * i.variableCost -> N * i.variableCost (scenario surplus)",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:112",
+      "change": "r.breakEvenStudents > i.capacity -> r.breakEvenStudents > N",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:68",
+      "change": "shareOfAid (b.students * b.aid) / base.aid -> b.aid / base.aid",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:34",
+      "change": "b.aid > i.sticker -> b.aid >= i.sticker (rejects full-aid groups)",
+      "caught": false,
+      "test_cmd": "node --test"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "medium",
+      "what": "One undifferentiated 'award' per group: no split of need-based aid, merit aid, tuition remission and other discounts, and the page does not say which to include, so the discount rate cannot be put beside the NAIS need-based or total-discount benchmark a board compares against",
+      "where": "ventures/private-school-tuition-discount-calculator/calc.mjs:44",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "Single sticker price: divisional tuition (lower/middle/upper, day/boarding) cannot be entered, and a blended sticker rejects a full-aid award above it",
+      "where": "ventures/private-school-tuition-discount-calculator/calc.mjs:34",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "Attrition is applied uniformly to every aid group under both 'aid held' and 'aid grows' policies, so the held-aid scenario (which raises aided families' net price far more in percentage terms) shows the same losses as the scaled one; the held-aid surplus is optimistic and the page does not state the uniform assumption",
+      "where": "ventures/private-school-tuition-discount-calculator/calc.mjs:84",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "No way to budget next year's aid pool: no target discount rate or aid budget input, and the increase grid is fixed at 0/2/4/6/8%",
+      "where": "ventures/private-school-tuition-discount-calculator/calc.mjs:14",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "Blank Fixed costs, Extra cost per student or Target surplus fields become 0 via Number('') and pass validation, producing a confident wrong surplus",
+      "where": "ventures/private-school-tuition-discount-calculator/index.html:125",
+      "category": "input-handling",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "Tests do not pin the per-group 'Share of aid' column or the award = sticker boundary: two seeded mutants survived",
+      "where": "ventures/private-school-tuition-discount-calculator/calc.test.mjs:1",
+      "category": "untested-core",
+      "origin": "tests"
+    },
+    {
+      "severity": "low",
+      "what": "Explainer page has no usage counting (CLAUDE.md asks user-facing surfaces to carry it) and no independence line",
+      "where": "ventures/private-school-tuition-discount-calculator/tuition-discount-rate-explained.html:76",
+      "category": "other",
+      "origin": "claims"
+    },
+    {
+      "severity": "low",
+      "what": "The 'discount rate above 40% is worth a second look' note uses an uncited threshold",
+      "where": "ventures/private-school-tuition-discount-calculator/calc.mjs:114",
+      "category": "source-data",
+      "origin": "spec"
+    }
+  ],
+  "fix_prs": [],
+  "verdict": "The arithmetic is right: four hand-computed input sets and the explainer's worked example and scenario table reproduce to the dollar from the NAIS/NACUBO definition (aid / gross tuition), and every claim on the pages is backed. It misses the bar on verification (27 tests pass, but 2 of 5 seeded mutants survived: the per-group share-of-aid column and the award-equals-sticker boundary) and, on the median, a CFO would find the domain model thin: one undifferentiated aid figure (no need-based / merit / remission split for a peer comparison), one sticker price (no divisional tuition), uniform attrition under both aid policies, and no aid-pool or target-discount-rate input. Finished for what it claims; a good board-slide calculator, not yet a budget tool a business officer would sign off."
+}
