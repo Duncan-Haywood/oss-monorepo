@@ -1,0 +1,316 @@
+{
+  "date": "2026-12-05",
+  "subject": "ventures/ats-resume-checker",
+  "stratum": "venture",
+  "seed": "2026-12-05-g-6c52",
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), quality round 147, see run record",
+  "status": "audited",
+  "professional": "a senior technical recruiter / ATS administrator who has configured and screened through Workday, Greenhouse, Lever, iCIMS and Taleo (and the Textkernel/Sovren/DaXtra-class parsers behind several of them); they check first that a resume with standard headings, US or international contact details and dated roles is not flagged as broken, that real template artifacts (Word Symbol/Wingdings bullets, Font Awesome icons, two-column layouts) are caught, and that a keyword match reads the posting's real requirements (years, degree, hard skills) the way a screener would, without false requirements",
+  "scores": {
+    "correctness": 2,
+    "completeness": 3,
+    "verification": 1,
+    "craft": 3,
+    "claims": 2,
+    "fitness": 2,
+    "domain": 2
+  },
+  "evidence": {
+    "correctness": "Ran checker.mjs, match.mjs and tailor.mjs on resumes and postings I wrote (/tmp/claude-0/-home-user-oss-monorepo/5fadd126-fb73-524d-9fd1-df6a148e3433/scratchpad/ats/checks.mjs, m5.mjs). Right: Word Symbol bullet U+F0B7, Wingdings check U+F0FC and Font Awesome envelope U+F0E0 (code points from the Unicode PUA range and the fonts' published maps) are counted as 3 icon-font characters; a clean resume with Experience/Education/Skills, a US phone and dated roles gives no findings; a contact line moved to the end is flagged buried; the 200-character cut-off is exact (199 flagged, 200 not). Weighted match recomputed by hand from the algorithm the README documents: posting 'Data Analyst' with SQL/Python/Tableau in a requirements section -> python/sql/tableau importance (1+1 req)*2 hard = 4 each, 'data analyst' (1+2 title)+0.5 phrase = 3.5, total 15.5, covered 12 -> 77%; observed 77, terms and weights identical. inventedNumbers flags 25, 1,200 and 3 and not 40/18/12/2021, as computed by hand. Wrong: a posting asking for a 'Certified Scrum Master' or 'Advanced MS Excel' is reported as requiring a master's degree (match.mjs:396); a posting's company-tenure line ('a family firm with 30 years of experience') becomes 'Experience asked for: 30+ years' instead of 2 (match.mjs:383-386); 'Proficient in R' loses R entirely and lists 'know' as a missing term (match.mjs:299); 'K8s' once in requirements is dropped (match.mjs:343,360); standard headings 'WORK HISTORY / EDUCATION AND TRAINING / SKILLS & ABILITIES' raise 'No standard section heading recognized' (checker.mjs:36-54,88); a resume whose only contact is +44 20 7946 0958 or +49 30 901820 gets the high 'No email or phone number detected' (checker.mjs:66); a resume saying 'six years' and dated 2018-Present is told it 'does not state a number of years' (match.mjs:390). Held at 2: happy-path outputs are exact, a recruiter hits the misreads in the first hour.",
+    "completeness": "Claimed features walked in Chromium (Playwright, files served by page.route): format check with the worked example (4 findings: 3 icon-font characters, no standard heading, buried contact, no year, matching the status text); posting match with the example posting and a full resume (67%, 6 of 10 terms, years line shown); no-key wording suggestions (closest resume line named per missing term); BYOK path with a fake Anthropic key (one request to api.anthropic.com/v1/messages, aborted by my route, page fell back and said so); usage opt-out button and four disclosed events in localStorage; three content pages load with status 200, no page errors, no missing local links; no horizontal scroll at 375px. Served copy: node platform/pages/served-copy.mjs ats-resume-checker -> no placeholder or retired origin. No TODO/FIXME. Gaps are documentation drift, not missing features: README privacy lists only check_run/example_loaded (README.md:113), README development command runs only checker.test.mjs (README.md:121).",
+    "verification": "cd ventures/ats-resume-checker && node --test '*.test.mjs': 75 tests, 75 pass, 0 fail, 0.17 s. Nine seeded mutants via quality_mutate.py, one caught: mid-line gap threshold >=3 -> >=4 caught; buried-contact fraction 0.35 -> 0.9 SURVIVED; year range 20[0-4]x -> 20[0-1]x SURVIVED; too-short 200 -> 100 SURVIVED; requirements-section weight +1 -> +0 SURVIVED; hard-skill boost 2 -> 1 SURVIVED; master's degree regex disabled SURVIVED; years meets >= -> > SURVIVED; tailor closest-line threshold >=2 -> >=1 SURVIVED. Tests assert finding ids and orderings on far-from-threshold inputs, so every constant the README documents can move unnoticed.",
+    "craft": "Read checker.mjs, match.mjs, tailor.mjs, byok.mjs, usage.mjs (all whole), index.html script, page/match/tailor/usage tests. Small pure modules, no dependencies, escaped HTML output (escapeHtml / textContent), storage access guarded, byok.mjs kept byte-identical to platform/llm/byok.mjs by a test, provider error bodies never echoed. Against: classify() uses the display form, not the canonical alias, so 'k8s'/'js' are never hard skills (match.mjs:343); STOP lists 'strong' twice and both 'experience' and 'required' while REQ_HEAD/STRONG_CUE key on them; yearsRequired takes the max over every '<n> years ... experience' in the text, including company boilerplate; the heading regex is built by string interpolation from a list (safe today, brittle).",
+    "claims": "Backed: no-upload (only external request seen in Playwright was the user-chosen provider; match.test asserts no network/storage); key not stored (localStorage/sessionStorage/cookie checked after typing a fake key: absent); disclaimer and no-SLA on all pages and README; 'not an ATS score' on page; Jobscan non-affiliation and hedged Jobscan pricing; usage events on page match record() calls; DNT/GPC honoured (usage.test). Not backed: vs-jobscan.html says 'this tool's only job is the format check, with no posting' (line 95 and JSON-LD line 14) and the keyword match has 'no scoring model behind it' (line 71), while index.html ships a weighted 0-100 match; index.html:61 and the FAQ (line 159) say pasted text 'never leaves your device' with the BYOK box on the same page sending it to a provider; '(or a tab)' in the finding text, README and vs-checking-it-by-eye.html:55 is false (a single tab does not match MID_LINE_GAP, checked); 'well-documented'/'documented to break ATS text extraction' (README.md:5, index.html:56,140) cites no source anywhere in the subject; Jobscan feature claims rest on unnamed 'independent review coverage'; llms.txt:5 says 'estimates from the numbers typed in ... tax, financial' (boilerplate from a calculator).",
+    "fitness": "Walked a job seeker's job: paste an operations-coordinator resume, then a posting. Format check: no findings (right). Match: 67%, missing 'inventory management', 'compliance', 'problem solving', 'sap (nice to have)' (sensible), years line says the resume states no years although it says 'six years' and dates span 2018-Present. A seeker using a Work History heading, a UK phone, or applying to a Scrum Master/MS Office posting gets confident wrong advice (fix a heading that is fine, 'no contact info', 'master's degree asked for'). Useful as a free first pass; not something a recruiter would hand a candidate without caveats.",
+    "domain": "Compared with how commercial parsers work and with published resume-heading guidance (Indeed and Jobscan heading lists include 'Work History', 'Relevant Experience', combined 'Education and Certifications'). Sound: icon-font PUA detection, replacement-character detection, header/footer contact symptom, dates present. Departs: real parsers read the DOCX XML/PDF text layer with layout analysis, not the clipboard, so 'the same mechanical way' is a simplification the page states as fact (index.html:52-56); two-column PDFs typically copy out interleaved with single spaces, which the 4-space gap rule does not see, so the multi-column check misses the common case; heading recogniser needs an exact whole-line match from 17 phrasings; years and degree are read by regex with no notion of who is speaking (company vs requirement) and no date arithmetic, which is what Workday/Greenhouse-style parsers and screeners actually use."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "Icon-font bullets from real fonts: Word Symbol U+F0B7, Wingdings U+F0FC, Font Awesome envelope U+F0E0",
+      "method": "Unicode PUA range U+E000-U+F8FF and the fonts' published code points",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/5fadd126-fb73-524d-9fd1-df6a148e3433/scratchpad/ats/checks.mjs (C1)",
+      "expected": "private-use-glyphs with count 3",
+      "observed": "[ 'private-use-glyphs:3' ]",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Weighted match score for a 'Data Analyst' posting (SQL, Python, Tableau in Requirements, K8s line)",
+      "method": "hand computation from README rules: hard (1+1)*2=4 x3, 'data analyst' (1+2)+0.5=3.5; 12/15.5=77.4%",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/5fadd126-fb73-524d-9fd1-df6a148e3433/scratchpad/ats/m5.mjs; node /tmp/claude-0/-home-user-oss-monorepo/5fadd126-fb73-524d-9fd1-df6a148e3433/scratchpad/ats/checks.mjs (M5)",
+      "expected": "77, terms python 4, sql 4, tableau 4, data analyst 3.5",
+      "observed": "77; identical terms and importances",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Degree requirement read from a posting that asks for 'Certified Scrum Master' / 'Advanced MS Excel' and no degree",
+      "method": "plain reading of the posting (a screener's reading); Scrum Alliance CSM is a certification, MS = Microsoft",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/5fadd126-fb73-524d-9fd1-df6a148e3433/scratchpad/ats/checks.mjs (M1, M2)",
+      "expected": "degree: null",
+      "observed": "degree required 'master', meets false (both)",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Years required when the posting says '2+ years of experience' and 'a family firm with 30 years of experience'",
+      "method": "plain reading: the requirement is 2",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/5fadd126-fb73-524d-9fd1-df6a148e3433/scratchpad/ats/checks.mjs (M4)",
+      "expected": "years.required 2",
+      "observed": "years.required 30",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Headings 'WORK HISTORY', 'EDUCATION AND TRAINING', 'SKILLS & ABILITIES' on a clean resume",
+      "method": "published standard-heading guidance (Indeed, Jobscan heading lists name 'Work History')",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/5fadd126-fb73-524d-9fd1-df6a148e3433/scratchpad/ats/checks.mjs (C3)",
+      "expected": "no no-standard-headings finding",
+      "observed": "[ 'no-standard-headings' ]",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Contact detection with only an international phone (+44 20 7946 0958; +49 30 901820)",
+      "method": "ITU-T E.164 / Ofcom drama-number format",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/5fadd126-fb73-524d-9fd1-df6a148e3433/scratchpad/ats/checks.mjs (C4, C4b)",
+      "expected": "no no-contact-info finding",
+      "observed": "[ 'no-contact-info' ] (high) both",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Invented-number flag on model suggestions",
+      "method": "hand: resume has 40, 18, 12, 2021; suggestions add 25, 1,200, 3",
+      "command": "node -e (inventedNumbers on resume '$40k/day ... 18% ... 12 stores in 2021')",
+      "expected": "['25','1,200','3']",
+      "observed": "[ '25', '1,200', '3' ]",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Contact info moved to the last line (footer symptom) and 200-char threshold",
+      "method": "hand: first match fraction ~0.99 > 0.35; 199 < 200",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/5fadd126-fb73-524d-9fd1-df6a148e3433/scratchpad/ats/checks.mjs (C6, C8)",
+      "expected": "contact-info-buried; 199 flagged, 200 not",
+      "observed": "[ 'contact-info-buried' ]; true / false",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "'Proficient in R ... Must know R' posting",
+      "method": "R is a hard skill in analyst postings",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/5fadd126-fb73-524d-9fd1-df6a148e3433/scratchpad/ats/checks.mjs (M3)",
+      "expected": "'r' listed as a missing hard skill; no 'know' term",
+      "observed": "missing ['data analyst','know','modelling','sas','statistical']; R absent",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "'(or a tab)' mid-line gap rule claimed in finding text, README and vs-checking-it-by-eye.html",
+      "method": "three tab-separated date lines vs three 4-space lines",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/5fadd126-fb73-524d-9fd1-df6a148e3433/scratchpad/ats/m5.mjs",
+      "expected": "per claim: both flagged",
+      "observed": "one-tab lines: []; four-space lines: [ 'mid-line-gaps' ]",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "vs-jobscan.html says this tool's only job is the format check and the match has no scoring model",
+      "method": "compare with index.html step 3 and match.mjs score",
+      "command": "grep -n 'only job is the format check\\|no scoring model' vs-jobscan.html",
+      "expected": "page consistent with shipped keyword match",
+      "observed": "lines 14, 71, 95 contradict the shipped weighted 0-100 match",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "No-upload and key-not-stored promises",
+      "method": "Playwright with all non-local requests intercepted, fake key typed",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/5fadd126-fb73-524d-9fd1-df6a148e3433/scratchpad/ats/pw.cjs",
+      "expected": "only request is to the chosen provider; key absent from storage and cookies",
+      "observed": "external requests: ['https://api.anthropic.com/v1/messages']; key in storage: false; cookie empty",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "Pages load and work in a browser",
+      "method": "Playwright (page.route), click example, match, tailor; 375px viewport",
+      "command": "node /tmp/claude-0/-home-user-oss-monorepo/5fadd126-fb73-524d-9fd1-df6a148e3433/scratchpad/ats/pw.cjs",
+      "expected": "no page errors, results render, no horizontal scroll",
+      "observed": "all three content pages 200, no page errors except the intentionally aborted provider call; example 4 findings; match 67%; no h-scroll",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Served llms.txt / sitemap origins",
+      "method": "deploy rewrite simulation",
+      "command": "node platform/pages/served-copy.mjs ats-resume-checker",
+      "expected": "no placeholder origin",
+      "observed": "no placeholder or retired origin left",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "Test suite",
+      "method": "run",
+      "command": "node --test '*.test.mjs'",
+      "expected": "green",
+      "observed": "tests 75, pass 75, fail 0",
+      "result": "pass"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "checker.mjs:151",
+      "change": "Math.min(...contactAt) > 0.35 -> > 0.9",
+      "caught": false,
+      "test_cmd": "node --test '*.test.mjs'"
+    },
+    {
+      "where": "checker.mjs:171",
+      "change": "gapLines >= 3 -> >= 4",
+      "caught": true,
+      "test_cmd": "node --test '*.test.mjs'"
+    },
+    {
+      "where": "checker.mjs:67",
+      "change": "YEAR_RE 20[0-4]\\d -> 20[0-1]\\d",
+      "caught": false,
+      "test_cmd": "node --test '*.test.mjs'"
+    },
+    {
+      "where": "checker.mjs:104",
+      "change": "trimmed.length < 200 -> < 100",
+      "caught": false,
+      "test_cmd": "node --test '*.test.mjs'"
+    },
+    {
+      "where": "match.mjs:348",
+      "change": "requirements-section weight w += 1 -> w += 0",
+      "caught": false,
+      "test_cmd": "node --test '*.test.mjs'"
+    },
+    {
+      "where": "match.mjs:375",
+      "change": "hard-skill boost 2 -> 1",
+      "caught": false,
+      "test_cmd": "node --test '*.test.mjs'"
+    },
+    {
+      "where": "match.mjs:396",
+      "change": "master's degree regex disabled (master -> masterX)",
+      "caught": false,
+      "test_cmd": "node --test '*.test.mjs'"
+    },
+    {
+      "where": "match.mjs:458",
+      "change": "claimed >= need -> claimed > need",
+      "caught": false,
+      "test_cmd": "node --test '*.test.mjs'"
+    },
+    {
+      "where": "tailor.mjs:52",
+      "change": "bestScore >= 2 -> >= 1",
+      "caught": false,
+      "test_cmd": "node --test '*.test.mjs'"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "high",
+      "what": "Degree regex reads 'Scrum Master', 'MS Excel', 'MS Office', 'MS SQL' as a master's degree requirement; the page then tells the seeker 'Degree asked for: master. No degree at that level was found'",
+      "where": "ventures/ats-resume-checker/match.mjs:396",
+      "category": "logic-error",
+      "origin": "implementation"
+    },
+    {
+      "severity": "high",
+      "what": "Years required is the max of every '<n> years ... experience' in the posting, so company boilerplate ('30 years of experience serving clients') becomes 'Experience asked for: 30+ years'",
+      "where": "ventures/ats-resume-checker/match.mjs:383",
+      "category": "logic-error",
+      "origin": "implementation"
+    },
+    {
+      "severity": "medium",
+      "what": "Heading recogniser misses common standard headings (Work History, Relevant Experience, Education and Training, Skills & Abilities, Areas of Expertise): exact whole-line match against 17 phrasings, so a clean resume gets a medium 'no standard heading' finding",
+      "where": "ventures/ats-resume-checker/checker.mjs:36",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "PHONE_RE is North-American only; a resume whose only contact is an international number gets the high 'No email or phone number detected'",
+      "where": "ventures/ats-resume-checker/checker.mjs:66",
+      "category": "input-handling",
+      "origin": "implementation"
+    },
+    {
+      "severity": "medium",
+      "what": "Years claimed only from digits followed by 'years'; 'six years' and dated roles (2018 - Present) are reported as 'does not state a number of years'",
+      "where": "ventures/ats-resume-checker/match.mjs:390",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "Single-letter languages (R, C) are dropped as noise and words like 'know' become terms; alias-only mentions (k8s, js) are classified by display not canonical form, so are never hard skills and a single requirement mention is dropped",
+      "where": "ventures/ats-resume-checker/match.mjs:299",
+      "category": "logic-error",
+      "origin": "implementation"
+    },
+    {
+      "severity": "medium",
+      "what": "vs-jobscan.html says this tool's only job is the format check with no posting, and that the keyword match has no scoring model, contradicting the shipped weighted 0-100 match (also in FAQ JSON-LD)",
+      "where": "ventures/ats-resume-checker/vs-jobscan.html:95",
+      "category": "stale-docs",
+      "origin": "maintenance"
+    },
+    {
+      "severity": "medium",
+      "what": "Header and FAQ promise pasted text 'never leaves your device' while the same page's optional BYOK box sends resume and posting to a third-party provider (qualified only in the footer and the BYOK box)",
+      "where": "ventures/ats-resume-checker/index.html:61",
+      "category": "overclaim",
+      "origin": "claims"
+    },
+    {
+      "severity": "medium",
+      "what": "8 of 9 seeded mutants in documented thresholds and weights survive; tests never pin a threshold boundary, the 0.35 buried fraction, year range, req/hard weights, degree ranks or years comparison",
+      "where": "ventures/ats-resume-checker/match.test.mjs:88",
+      "category": "untested-core",
+      "origin": "tests"
+    },
+    {
+      "severity": "low",
+      "what": "Finding text, README and vs-checking-it-by-eye.html say a mid-line tab is flagged; MID_LINE_GAP needs 4+ whitespace characters so a single tab never matches; and single-space interleaving, the common two-column PDF copy, is not detected",
+      "where": "ventures/ats-resume-checker/checker.mjs:176",
+      "category": "overclaim",
+      "origin": "claims"
+    },
+    {
+      "severity": "low",
+      "what": "'well-documented' / 'documented to break ATS text extraction' and 'Most job applications go through an ATS' cite no source in the subject; Jobscan feature claims rest on unnamed 'independent review coverage'",
+      "where": "ventures/ats-resume-checker/index.html:140",
+      "category": "overclaim",
+      "origin": "claims"
+    },
+    {
+      "severity": "low",
+      "what": "llms.txt disclaimer is calculator boilerplate ('estimates from the numbers typed in ... tax, financial') and omits the BYOK data flow",
+      "where": "ventures/ats-resume-checker/llms.txt:5",
+      "category": "stale-docs",
+      "origin": "maintenance"
+    },
+    {
+      "severity": "low",
+      "what": "README privacy lists only check_run/example_loaded (page also records match_run, tailor_run); development command runs only checker.test.mjs of 75 tests",
+      "where": "ventures/ats-resume-checker/README.md:113",
+      "category": "stale-docs",
+      "origin": "maintenance"
+    }
+  ],
+  "fix_prs": [],
+  "verdict": "A tidy, genuinely client-side ATS format check and posting keyword match: icon-font detection, the weighted match score (77% recomputed by hand to the term) and the invented-number guard are exactly right, the BYOK path makes only the one disclosed request and never stores the key, and every page loads cleanly. It does not meet the bar: the posting reader invents requirements a recruiter would never read there (Scrum Master or MS Excel -> master's degree, company tenure -> 30 years), the format check flags standard headings like 'Work History' and international phones as problems, 8 of 9 seeded mutants survive the 75 tests, and the Jobscan page and header privacy line contradict what the page now ships. Finished (every claimed feature works end to end), not yet expert-grade."
+}
