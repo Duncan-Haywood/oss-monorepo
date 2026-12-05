@@ -339,14 +339,15 @@ async function checkOne(page, relative, viewport, into) {
   if (checked % 100 === 0) console.log(`  ...${checked}/${pages.length * RUNS.length}`);
 }
 
-// A renderer that crashes (or a tab that closes) fails every later goto in
-// that tab with "Page crashed": a full-size shard on 2026-12-05 lost 753 of its
-// 9,976 page-runs that way, all after one crash each in a few tabs, and the
-// one-tab loop before it would have lost the rest of the run. So a dead tab is
-// replaced and the page it failed on is measured once more in the new one; the
-// count is printed. A page that crashes its fresh tab too is still reported as
-// load-failed.
-const DEAD_TAB = /Page crashed|Target (page, context or browser )?(has been )?closed|has been closed/i;
+// A page that fails to load is measured once more, in a fresh tab. Two kinds
+// of failure made this necessary, both on a full-size shard (2,494 pages x 4
+// runs) on 2026-12-05. A renderer that crashes fails every later goto in its
+// tab with "Page crashed": 753 of 9,976 page-runs were lost that way, after a
+// few crashes. And 265 writing/ pages timed out or had their navigation
+// interrupted in one run, then all loaded cleanly when re-run alone, at 1 tab
+// and at 4. The one-tab loop before this had both weaknesses (one crash lost
+// the rest of the run). A page that fails in its fresh tab too is still
+// reported as load-failed, and the number of retries is printed.
 let recovered = 0;
 
 for (const [r, viewport] of RUNS.entries()) {
@@ -362,7 +363,7 @@ for (const [r, viewport] of RUNS.entries()) {
       const n = next++;
       await checkOne(page, pages[n], viewport, slots[r][n]);
       const last = slots[r][n].at(-1);
-      if (last?.rule === 'load-failed' && (page.isClosed() || DEAD_TAB.test(last.why))) {
+      if (last?.rule === 'load-failed') {
         await page.close().catch(() => {});
         page = await open();
         slots[r][n].length = 0;
@@ -388,7 +389,7 @@ const dismissedLine = dismissed
   ? `${dismissed} colour finding(s) inside sticky or scrolling panels passed when re-measured and are not counted.`
   : '';
 if (dismissedLine) console.log(`\n${dismissedLine}`);
-if (recovered) console.log(`${recovered} page-run(s) hit a crashed or closed tab; each was measured again in a fresh tab.`);
+if (recovered) console.log(`${recovered} page-run(s) failed to load and were measured once more in a fresh tab.`);
 if (CLICKS.length) console.log(`CLICK=${CLICKS.join(',')}: pressed on ${clicked} page run(s), each measured again after the click.`);
 
 if (findings.length === 0) {
