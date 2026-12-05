@@ -71,7 +71,8 @@ test("a long-repeat regex is rewritten to the same whole-string length test", as
   const { rewriteLongRepeat } = await import("./plain-schematron.mjs");
   assert.equal(rewriteLongRepeat("matches(.,'^(.{1,6826666})$')"),
     "(string-length(.) ge 1 and string-length(.) le 6826666 and not(matches(., '[\\n\\r]')))");
-  assert.equal(rewriteLongRepeat("matches(.,'^(.{1,200})$')"), "matches(.,'^(.{1,200})$')"); // small bounds untouched
+  assert.equal(rewriteLongRepeat("matches(.,'^(.{1,200})$')"),
+    "(string-length(.) ge 1 and string-length(.) le 200 and not(matches(., '[\\n\\r]')))");
 });
 
 test("CIUS-PT: an invoice with an attachment finishes (DT-CIUS-PT-111.1 used to hang)", async (t) => {
