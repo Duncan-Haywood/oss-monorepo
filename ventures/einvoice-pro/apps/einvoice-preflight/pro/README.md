@@ -47,7 +47,7 @@ meters an API.
 | `billing.mjs` | Paddle checkout, signed webhook to plan, portal, entitlement (packages/billing). |
 | `paddle-catalog.mjs` | Builds `../billing/paddle-catalog.json`, the Paddle catalog as code. |
 | `server.mjs` | The HTTP API (zero dependencies), public trial sign-up, email sign-in, and the workspace page at `/app`. |
-| `email.mjs` | The mail port: `ResendMailer` (`EMAIL_PROVIDER=resend`), `FakeMailer` (`FAKE_EXTERNALS=true`, prints instead of sending), bare-address checks and the two fixed DE/FR/EN/NL/PL messages. |
+| `email.mjs` | The mail port: `ResendMailer` (`EMAIL_PROVIDER=resend`), `FakeMailer` (`FAKE_EXTERNALS=true`, prints instead of sending), bare-address checks and the fixed DE/FR/EN/NL/PL messages (verification, sign-in, a client's upload link). |
 | `serve.mjs` | The hosted product's start command: `server.mjs` plus the free pages on one port (`../Dockerfile.pro`). |
 | `web/` | The accountant workspace page (`index.html`, `app.js`, `app.css`, `workspace-lib.mjs`): DE/FR/EN/NL/PL (Dutch and Polish unreviewed; legal texts English for NL and PL), no build step, no dependencies, served same-origin under a strict CSP. |
 
@@ -706,12 +706,30 @@ dashboard, its CSV and the summary email count it with no extra step.
   practical attack; the cap stops a scripted flood.
 - **Privacy:** the Privacy Policy (EN, DE, FR) lists the link's hash and timestamps and the IP
   cap; invoice contents are not stored, as for every batch.
+- **Emailing the link (2026-12-05, client-upload-link-email; built, switched off):** with
+  `UPLOAD_LINK_EMAIL=true` (and a mailer and `APP_URL`), the card takes the client's address and a
+  language (preset from the client's country) and "Create and email" makes the link and sends it
+  in one step; the API is `POST /v1/clients/:id/upload-link {days?, email, lang?}`, answering
+  `emailed` and `emailedTo` too. The message is fixed text (`uploadLinkMessage` in `pro/email.mjs`,
+  EN/DE/FR/NL/PL): the firm's and client's names, the link, its last day, and the firm's confirmed
+  sign-in address as the contact, since nobody reads the sender address. So a firm needs a
+  confirmed sign-in email first (409 `no_email`), and each firm can email at most
+  `UPLOAD_EMAILS_PER_DAY` (20) links in any 24 hours (429), so the workspace cannot be used to
+  send bulk mail; copying a link is never capped. Every check runs before the link is made, so a
+  refused send leaves the old link working; a send that fails after that still returns the new
+  link to copy (`emailed: false`). The client's address is not stored or logged.
+  **Why it is off:** the client's address is the firm's personal data, so Resend becomes a
+  sub-processor of Customer Personal Data, and `legal/dpa.md` 4.2 promises 30 days' notice
+  before one is added. To switch it on: add Resend to Annex III of the DPA and to the
+  Privacy Policy's list for this purpose (EN, DE, FR), announce it in the workspace and by email
+  to confirmed sign-in addresses, and set `UPLOAD_LINK_EMAIL=true` no earlier than 30 days later.
+  `GET /v1/signin/options` reports it as `uploadEmail`.
 
 Tests: `pro/upload-link.test.mjs` (memory and SQLite: create, upload, history, replace, revoke,
 expiry, deletion, the quota message, the IP cap, the page's headers and strings) and the store
 contract (`pro/store-contract.test.mjs`, all four backends including the D1 driver). Not done:
 native reads of the new DE/FR/NL/PL strings; a client choosing a period or adding a note; the
-link sent by email from the workspace (it is copied and sent by the firm today). Driven in
+link sent by email from the workspace is built but switched off until the DPA notice (above). Driven in
 Chromium on 2026-12-01 (Playwright, the Node server, memory store): the German page at phone width
 (390 px, no horizontal scroll, no console errors) sent a clean and a defective UBL file, both landed
 in the history as "upload"; a dead link showed the "not valid" message; the workspace card made,

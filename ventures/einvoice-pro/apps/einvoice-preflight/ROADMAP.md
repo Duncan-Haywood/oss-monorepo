@@ -510,8 +510,16 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   marked "sent by the client", so the dashboard and summary email count it. Workspace card to create, replace and
   stop a link; the client's page in DE/FR/EN/NL; public requests capped per IP; one 404 for every dead link; the
   Privacy Policy (EN/DE/FR) updated. `pro/upload-link.test.mjs` (6) and the store contract on all four backends.
-  pro/README.md "Client upload links". Not done: native reads of the new strings; the link emailed from the
-  workspace (copied by the firm today). Both pages driven in Chromium (README).
+  pro/README.md "Client upload links". Not done: native reads of the new strings. Both pages driven in Chromium (README).
+
+- Upload link emailed from the workspace (2026-12-05, client-upload-link-email; built, switched off): the card's
+  "Create and email" makes the link and sends it to the client in one step, in the client's language (preset from
+  its country), with the firm's confirmed sign-in address as the contact; 409 without one, 20 a firm per 24 hours,
+  checks before the link is made, `emailed: false` with the link to copy if the send fails, the address never
+  stored. Off unless `UPLOAD_LINK_EMAIL=true`: the client's address makes Resend a sub-processor of Customer
+  Personal Data, and the DPA (4.2) promises 30 days' notice first. `pro/upload-link.test.mjs` (+2), driven in
+  Chromium (German card, on and off). Not done: the Annex III and Privacy Policy entries and the notice, then the
+  switch (pro/README.md, "Emailing the link"); native reads of the email in DE/FR/NL/PL.
 
 ## Must do before a public launch
 

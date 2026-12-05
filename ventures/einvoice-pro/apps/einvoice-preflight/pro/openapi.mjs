@@ -216,9 +216,9 @@ export function openApiDocument(limits) {
         parameters: [{ $ref: "#/components/parameters/clientId" }],
         get: { tags: ["clients"], operationId: "getUploadLink", summary: "The client's upload link: when it expires and was last used (never the link).", responses: { 200: ok("The link, or null.", { type: "object", properties: { link: { type: ["object", "null"] } } }), 404: err("Error") } },
         post: {
-          tags: ["clients"], operationId: "createUploadLink", summary: "Make the client's upload link (shown once; replaces any earlier link).",
-          requestBody: jsonBody({ type: "object", properties: { days: { type: "integer", minimum: 1, maximum: 365, default: 90 } } }, false),
-          responses: { 201: ok("The link and its token.", { type: "object", properties: { link: { type: "object" }, token: { type: "string" }, path: { type: "string" }, url: { type: ["string", "null"] } } }), 400: err("Error"), 404: err("Error") },
+          tags: ["clients"], operationId: "createUploadLink", summary: "Make the client's upload link (shown once; replaces any earlier link). With `email`, the link is also emailed to the client, naming the firm's confirmed sign-in address as its contact.",
+          requestBody: jsonBody({ type: "object", properties: { days: { type: "integer", minimum: 1, maximum: 365, default: 90 }, email: { type: "string", format: "email", description: "Send the new link to this one address (the client)." }, lang: { type: "string", enum: ["en", "de", "fr", "nl", "pl"], description: "The email's language; English when unknown." } } }, false),
+          responses: { 201: ok("The link and its token; with `email`, whether it was sent.", { type: "object", properties: { link: { type: "object" }, token: { type: "string" }, path: { type: "string" }, url: { type: ["string", "null"] }, emailed: { type: "boolean" }, emailedTo: { type: "string" } } }), 400: err("Error"), 404: err("Error"), 409: err("Error"), 429: err("Error"), 503: err("Error") },
         },
         delete: { tags: ["clients"], operationId: "deleteUploadLink", summary: "Stop the client's upload link.", responses: { 204: ok("Stopped."), 404: err("Error") } },
       },

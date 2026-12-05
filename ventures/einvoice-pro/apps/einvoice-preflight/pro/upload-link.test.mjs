@@ -7,6 +7,7 @@ import { createServer } from "node:http";
 import { after, test } from "node:test";
 import { createProHandler, MAX_UPLOAD_FILES } from "./server.mjs";
 import { openSqliteStore } from "./sql-store.mjs";
+import { FakeMailer, uploadLinkMessage } from "./email.mjs";
 import { MemoryStore } from "./store.mjs";
 import { chunks, pickLang, STRINGS, tokenFromHash, tr } from "./web/upload.js";
 
@@ -183,5 +184,81 @@ test("upload page helpers: language, token, chunks, every string in every langua
   for (const [lang, table] of Object.entries(STRINGS)) {
     assert.deepEqual(Object.keys(table).sort(), Object.keys(STRINGS.en).sort(), lang);
     assert.match(table.privacy, /\S/, `${lang} carries the disclaimer`);
+  }
+});
+
+test("the upload link emailed to the client: checks first, fixed text, the firm's address as contact, a daily cap", async () => {
+  const clock = { now: new Date("2026-12-05T09:00:00Z") };
+  const store = new MemoryStore({ now: () => clock.now });
+  const mailer = new FakeMailer();
+  const mk = (env, m) => {
+    const server = createServer(createProHandler({ store, env: { ADMIN_TOKEN: "t", APP_URL: "https://app.example", UPLOAD_EMAILS_PER_DAY: "2", UPLOAD_LINK_EMAIL: "true", ...env }, now: () => clock.now, mailer: m }));
+    servers.push(server);
+    return new Promise((r) => server.listen(0, () => r(`http://127.0.0.1:${server.address().port}`)));
+  };
+  const base = await mk({}, mailer);
+  const res = await postJson(`${base}/v1/admin/accounts`, { name: "Kanzlei Weber" }, { authorization: "Bearer t", "content-type": "application/json" });
+  const acct = await res.json();
+  const auth = { authorization: `Bearer ${acct.apiKey}`, "content-type": "application/json" };
+  const client = await (await postJson(`${base}/v1/clients`, { name: "Muster Bau GmbH", country: "DE" }, auth)).json();
+  const linkUrl = `${base}/v1/clients/${client.id}/upload-link`;
+
+  assert.equal((await postJson(linkUrl, { email: "a@b.de, c@d.de" }, auth)).status, 400, "one address only");
+  const noEmail = await postJson(linkUrl, { email: "buchhaltung@muster-bau.de" }, auth);
+  assert.equal(noEmail.status, 409, "the firm confirms its own address first");
+  assert.equal((await noEmail.json()).error.code, "no_email");
+  assert.deepEqual(await (await fetch(linkUrl, { headers: auth })).json(), { link: null }, "a refused send makes no link");
+
+  const acctId = acct.account.id;
+  assert.equal(await store.setAccountEmail(acctId, "kanzlei@weber.de"), "ok");
+  const sent = await postJson(linkUrl, { email: " Buchhaltung@Muster-Bau.de ", lang: "de", days: 26 }, auth);
+  assert.equal(sent.status, 201);
+  const sj = await sent.json();
+  assert.equal(sj.emailed, true);
+  assert.equal(sj.emailedTo, "buchhaltung@muster-bau.de");
+  assert.equal(mailer.outbox.length, 1);
+  const msg = mailer.outbox[0];
+  assert.equal(msg.to, "buchhaltung@muster-bau.de");
+  assert.equal(msg.subject, "Kanzlei Weber: ein privater Link für Ihre Rechnungen");
+  assert.ok(msg.text.includes(`https://app.example/app/upload#t=${sj.token}`), "the link itself");
+  assert.ok(msg.text.includes("Muster Bau GmbH") && msg.text.includes("2026-12-31") && msg.text.includes("kanzlei@weber.de"));
+  const info = await (await postJson(`${base}/v1/upload/info`, { token: sj.token })).json();
+  assert.equal(info.client, "Muster Bau GmbH", "the emailed link works");
+
+  assert.equal((await postJson(linkUrl, { email: "x@muster-bau.de" }, auth)).status, 201);
+  const capped = await postJson(linkUrl, { email: "y@muster-bau.de" }, auth);
+  assert.equal(capped.status, 429, "UPLOAD_EMAILS_PER_DAY per firm");
+  assert.equal(mailer.outbox.length, 2);
+  assert.equal((await postJson(linkUrl, {}, auth)).status, 201, "copying the link is never capped");
+  clock.now = new Date(clock.now.getTime() + 86_400_001);
+  assert.equal((await postJson(linkUrl, { email: "y@muster-bau.de", lang: "xx" }, auth)).status, 201, "the cap slides");
+  assert.match(mailer.outbox.at(-1).subject, /^Kanzlei Weber: a private link/, "unknown language: English");
+
+  // A mailer that fails still leaves the new link to copy.
+  const broken = await mk({}, { name: "broken", send: async () => Promise.reject(new Error("down")) });
+  const bres = await postJson(`${broken}/v1/clients/${client.id}/upload-link`, { email: "z@muster-bau.de" }, auth);
+  assert.equal(bres.status, 201);
+  const bj = await bres.json();
+  assert.equal(bj.emailed, false);
+  assert.match(bj.url, /^https:\/\/app\.example\/app\/upload#t=/);
+
+  // No mailer, or the switch off (the default): 503, and the old link keeps working.
+  const off = await mk({}, null);
+  assert.equal((await postJson(`${off}/v1/clients/${client.id}/upload-link`, { email: "z@muster-bau.de" }, auth)).status, 503);
+  const dark = await mk({ UPLOAD_LINK_EMAIL: "" }, mailer);
+  assert.deepEqual(await (await fetch(`${dark}/v1/signin/options`)).json(), { email: true, uploadEmail: false }, "off unless UPLOAD_LINK_EMAIL=true");
+  assert.equal((await postJson(`${dark}/v1/clients/${client.id}/upload-link`, { email: "z@muster-bau.de" }, auth)).status, 503);
+  assert.deepEqual(await (await fetch(`${base}/v1/signin/options`)).json(), { email: true, uploadEmail: true });
+  assert.equal((await postJson(`${base}/v1/upload/info`, { token: bj.token })).status, 200);
+});
+
+test("upload link email: every language, names cannot add headers or placeholders", () => {
+  for (const lang of ["en", "de", "fr", "nl", "pl"]) {
+    const m = uploadLinkMessage(lang, { firm: "K\r\nBcc: evil@x.com", client: "{link} Co", link: "https://app.example/app/upload#t=abc", until: "2026-12-31", contact: "k@x.de" });
+    assert.ok(!/[\r\n]/.test(m.subject), lang);
+    assert.ok(!m.text.includes("\r") && !m.text.includes("\nBcc"), lang);
+    assert.equal(m.text.split("https://app.example/app/upload#t=abc").length, 2, `${lang}: the link once, the client name's {link} left as text`);
+    assert.ok(m.text.includes("{link} Co"), lang);
+    assert.ok(!/\{(firm|client|until|contact)\}/.test(m.text + m.subject), lang);
   }
 });
