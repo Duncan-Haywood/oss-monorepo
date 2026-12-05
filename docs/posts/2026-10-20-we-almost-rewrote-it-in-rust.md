@@ -443,6 +443,23 @@ A new test fails if the code starts looking for a file the checkout leaves
 out, so the shortcut cannot quietly skip a tool. Notes:
 [`docs/history/ci-perf-2026-12-01-sibling-links-sparse.md`](/docs/history/ci-perf-2026-12-01-sibling-links-sparse.md).
 
+## 2026-12-05: 2,900 tests waiting on one file
+
+The e-invoice checker's browser test suite has about 330 files, and Node's
+test runner works through them three at a time on a four-core machine. A
+timeline of when each file started and ended showed the problem at once:
+every file was done 80 s in, except the one that checks each rule page's
+claims against the official rules. It started at 62 s and ran alone for
+another 50 s. The suite took two minutes because the longest file happened
+to be scheduled near the end. Moving that file's slowest tests, unchanged,
+into four smaller files let them run side by side. Letting the runner use
+the fourth core as well (its own process only collects reports) brought the
+suite from about 124 s to about 101 s locally, with the same 2,919 tests and
+the same results. The work itself is still the official rules running in a
+JavaScript XPath engine, and two other open changes are making that engine
+faster. Notes:
+[`docs/history/einvoice-preflight-tests-perf-2026-12-05.md`](/docs/history/einvoice-preflight-tests-perf-2026-12-05.md).
+
 ## The general lesson
 
 "Rewrite it in Rust" assumes the time goes into your own code, running

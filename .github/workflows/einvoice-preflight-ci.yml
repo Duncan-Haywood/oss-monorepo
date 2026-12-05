@@ -85,7 +85,12 @@ jobs:
       # tests skip, and 128 of them never ran here (red-team finding,
       # 2026-11-11, fixed 2026-11-25). Pinned, not saved to a lockfile.
       - run: npm i --no-save --no-package-lock --ignore-scripts slimdom@4.3.5 fontoxpath@3.34.0
-      - run: node --test
+      # One file per core. Node's default is cores - 1, which leaves one of the
+      # runner's four idle: the files are CPU-bound (fontoxpath running the
+      # official rules) and the parent runner only collects their reports.
+      # 124 s -> 101 s on 4 cores with rules.test.mjs split
+      # (docs/history/einvoice-preflight-tests-perf-2026-12-05.md).
+      - run: node --test --test-concurrency="$(nproc)"
 
   examples:
     # The shipped examples are the tool's documentation. If a clean one starts
