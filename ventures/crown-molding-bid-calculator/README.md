@@ -109,6 +109,17 @@ Events counted: `bid_calculated`, `preset_applied`, `grade_changed`,
 - Structural backing, fire-rating, and product warranties are not
   designed here — that is the carpenter or the manufacturer.
 
+### Known gaps (quality audit 2026-12-05)
+
+From [the round 146 audit](../../portfolio/quality/audits/2026-12-05-crown-molding-bid-calculator.json):
+
+- Built-up stacking time is a flat 2 × "hours per stacked piece" per
+  job, whatever the run length (10 lf and 1,000 lf both get 0.7 h),
+  and the number of stacked pieces cannot be entered.
+- No stick-length or splice list: millwork is priced on billed linear
+  feet plus waste, not on the 8/12/16-ft sticks a carpenter buys.
+- A blank linear-feet value in the engine becomes 0 instead of an error.
+
 ## Disclaimer
 
 **No warranty.** This tool is provided free and as-is, without warranty of
