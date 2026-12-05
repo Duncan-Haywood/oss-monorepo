@@ -7,14 +7,16 @@
   "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
   "follow_up_inputs": [],
   "model": "claude-opus-5-5",
-  "models_seen": [],
-  "started": null,
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T09:17:33Z",
   "ended": "2026-12-05T09:21:15Z",
-  "wall_minutes": null,
-  "tokens_in": null,
-  "tokens_out": null,
-  "cost_usd": null,
-  "tool_calls": null,
+  "wall_minutes": 7.47,
+  "tokens_in": 8634322,
+  "tokens_out": 63959,
+  "cost_usd": 4.4227,
+  "tool_calls": 85,
   "task": null,
   "projects": [],
   "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21646",
@@ -26,14 +28,106 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "partial",
-  "errors": [],
+  "outcome": "success",
+  "errors": [
+    "First calc.mjs edit script aborted on a whitespace mismatch (no write); first new match tests used postings too short for matchPosting's posting-too-short guard; post title 9 chars over the cap."
+  ],
   "integrity_issues": [],
-  "doc_friction": [],
-  "deviations": [],
-  "writeups": [],
+  "doc_friction": [
+    {
+      "file": "portfolio/quality/README.md",
+      "issue": "Domain checks for UK tax tools need GOV.UK / legislation.gov.uk, which the session proxy refuses (403); the README's served-copy fallback covers marisstella.app only, not primary sources. Recomputation fell back to recalled statute plus a sibling tool."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "why": "Audited one subject myself rather than one agent per subject: the mileage tool is 113 lines of logic and an agent brief would cost more than the audit.",
+      "did": "Agent for ats-resume-checker, self for uk-mileage-allowance-calculator; re-ran the agent's two high findings myself (both reproduced).",
+      "result": "Both audits validated; fixes landed for both subjects."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-12-05-quality-audit-round-147.md"
+  ],
   "goal": null,
-  "notes": "In progress: round 147 seed 2026-12-05-g-6c52; ats-resume-checker audit pending.",
+  "notes": "Seed 2026-12-05-g-6c52, round 147, mode sample. Subjects: ventures/uk-mileage-allowance-calculator (2/3/2/3/2/2/2, not at bar), ventures/ats-resume-checker (2/3/1/3/2/2/2, not at bar). Share meeting the bar this round: 0 of 2; cumulative sampled 43 of 470 (Wilson 7-12%). Fix PR: https://github.com/Duncan-Haywood/oss-monorepo/pull/21646 (mileage: no MAR on unpaid passenger miles, no bicycle/passenger rate in s94D simplified mileage, FAQ; ATS: degree regex needs degree context, years-required prefers requirement sentences, privacy and vs-jobscan claims). 10 defects marked fixed_by; 4 tests that fail on main.",
   "corrections": [],
-  "redteam": null
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "5fadd126-fb73-524d-9fd1-df6a148e3433",
+    "transcripts": 2,
+    "first": "2026-12-05T09:17:33Z",
+    "last": "2026-12-05T09:25:02Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 87,
+        "input": 176,
+        "output": 63959,
+        "thinking": 16516,
+        "cache_read": 8404880,
+        "cache_write_5m": 124103,
+        "cache_write_1h": 105163,
+        "api_equivalent_usd": 4.4227,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 87,
+      "input": 176,
+      "output": 63959,
+      "thinking": 16516,
+      "cache_read": 8404880,
+      "cache_write_5m": 124103,
+      "cache_write_1h": 105163,
+      "api_equivalent_usd": 4.4227,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.973,
+    "tool_calls": 85,
+    "tools": {
+      "Bash": 81,
+      "Agent": 1,
+      "ReadNotifications": 1,
+      "Write": 1,
+      "SubagentHandback": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.47,
+      "active_minutes": 6.25,
+      "model_minutes": 5.36,
+      "tool_minutes": 0.89,
+      "waiting_on_human_minutes": 1.23,
+      "human_prompts": 5,
+      "stalls": 0,
+      "subagent_minutes": 4.52
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "two expert audits (~2h each) plus two fixes with tests and a post",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 135.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
 }
