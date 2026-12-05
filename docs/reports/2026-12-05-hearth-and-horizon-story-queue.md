@@ -1,3 +1,7 @@
+---
+kind: note
+date: 2026-12-05
+---
 # Hearth & Horizon: landing the story queue after the merge freeze
 
 2026-12-05, creative track. For whoever lands the open Hearth & Horizon PRs
