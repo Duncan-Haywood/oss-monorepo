@@ -155,6 +155,8 @@ describe("checkRequirements", () => {
       message:
         "Workers' compensation: the certificate on file expired 2026-03-01. Ask the broker for the renewal certificate.",
     });
+    // The expiry day itself is lapsed, not missing: the certificate stops on that day.
+    expect(checkRequirements([wc], [old], "2026-03-01")[0]?.gaps[0]?.kind).toBe("lapsed");
     const next = cert({
       id: "w2",
       kind: "workers_comp",
@@ -186,6 +188,15 @@ describe("words", () => {
     expect(formatLimit(12_345)).toBe("$123.45");
     expect(requirementText(req({ umbrellaCounts: true }))).toBe(
       "General liability: each occurrence $1,000,000, general aggregate $2,000,000, additional insured (umbrella may count)",
+    );
+    // An umbrella adds to limits only: a row with no limit says nothing about one.
+    expect(
+      requirementText(
+        req({ umbrellaCounts: true, eachOccurrenceCents: null, aggregateCents: null }),
+      ),
+    ).toBe("General liability: additional insured");
+    expect(requirementText(req({ umbrellaCounts: true, eachOccurrenceCents: null }))).toBe(
+      "General liability: general aggregate $2,000,000, additional insured (umbrella may count)",
     );
     expect(
       requirementText(

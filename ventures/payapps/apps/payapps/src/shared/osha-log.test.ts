@@ -70,9 +70,13 @@ describe("caseProblems", () => {
     expect(caseProblems(c({ outcome: "job_transfer" })).map((p) => p.field)).toEqual([
       "daysRestricted",
     ]);
+    // One day is enough for either.
+    expect(caseProblems(c({ outcome: "days_away", daysAway: 1 }))).toEqual([]);
+    expect(caseProblems(c({ outcome: "job_transfer", daysRestricted: 1 }))).toEqual([]);
   });
   it("puts a case with restricted days above an other case", () => {
     expect(caseProblems(c({ daysRestricted: 2 })).map((p) => p.field)).toEqual(["outcome"]);
+    expect(caseProblems(c({ daysRestricted: 1 })).map((p) => p.field)).toEqual(["outcome"]);
   });
   it("lets an employee's request make a privacy case of an illness only", () => {
     expect(caseProblems(c({ privacyReason: "illness_on_request" })).map((p) => p.field)).toEqual([
@@ -174,6 +178,21 @@ describe("coverage", () => {
     expect(cov("238130", 99)).toMatchObject({ file300A: true, file300And301: false });
     expect(cov("238130", 100)).toMatchObject({ file300A: true, file300And301: true });
     expect(cov("236115", 300)).toMatchObject({ file300A: true, file300And301: false });
+  });
+  it("files nothing when last year's headcount means the log is not required (§ 1904.41 covers records you must keep)", () => {
+    // Grew from 8 to 25 employees this year: no log is required for this year, so nothing is filed.
+    expect(cov("238210", 25, 8)).toMatchObject({
+      mustKeep: false,
+      file300A: false,
+      file300And301: false,
+    });
+    expect(cov("238130", 120, 10)).toMatchObject({ file300A: false, file300And301: false });
+    expect(cov("332710", 300, 10)).toMatchObject({ file300A: false, file300And301: false });
+    expect(cov("238210", 25, 8).reasons.join(" ")).toMatch(/nothing to file/);
+    expect(cov(null, null, 10)).toMatchObject({ file300A: false, file300And301: false });
+    // Required, or not known: the headcount rules decide as before.
+    expect(cov("238210", 25, 11)).toMatchObject({ mustKeep: true, file300A: true });
+    expect(cov("238210", 25, null)).toMatchObject({ mustKeep: null, file300A: true });
   });
   it("does not guess outside construction, except the 250-employee rule", () => {
     expect(cov("332710", 50)).toMatchObject({ file300A: null, file300And301: null });
