@@ -39,6 +39,10 @@
     {
       "file": "ventures/einvoice-preflight/rules/data/SCHEMA.md",
       "issue": "It does not mention that other hand-written pages (e-rechnung-fremdwaehrung.html, e-rechnung-rundungsdifferenz.html) have tests that require a link to every rule page that exists, so adding pages breaks those tests until their tables are relinked."
+    },
+    {
+      "file": "platform/ci/check_site_fresh.py",
+      "issue": "A stale live site (an owner-side token problem) fails every PR's changed-ventures job, so each run has to read the log to see that its own change is fine."
     }
   ],
   "deviations": [
@@ -53,6 +57,12 @@
       "why": "Write about the work: extended the consolidated customer post with an update section instead of writing a new post (CLAUDE.md asks for consolidated posts).",
       "did": "Added an update section to docs/posts/2026-11-29-cross-border-e-invoice-rejections-explained.md.",
       "result": "one post carries the work"
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "why": "changed-ventures was red only from check_site_fresh.py: the live site is 75 h stale because the Cloudflare API token in the deploy secrets is rejected (code 9109); all three venture suites in that job passed.",
+      "did": "Merged with --allow-red changed-ventures and notified the owner about the token.",
+      "result": "merged; the deploy stays blocked until the owner rotates the token"
     }
   ],
   "writeups": [
@@ -61,7 +71,7 @@
     "ventures/einvoice-pro/apps/einvoice-preflight/ROADMAP.md (Done entry)"
   ],
   "goal": null,
-  "notes": "Explore idea: close the no-model explanation gap for bet #3 one rule family at a time, starting with BR-DEC (the most mechanical). Found that BR-DEC-13/-15 never fire in UBL (a CEN artefact XPath bug) and compare values in CII.",
+  "notes": "Explore idea: close the no-model explanation gap for bet #3 one rule family at a time, starting with BR-DEC (the most mechanical). Found that BR-DEC-13/-15 never fire in UBL (a CEN artefact XPath bug) and compare values in CII. Also found: priv-portfolio-pages.yml has failed on every scheduled run since 2026-12-04 at the shard Worker deploy with Cloudflare 'Invalid access token' (9109); owner notified. Fixed the guides index printing '1013 pages' (formatCount) that the new pages tipped over 1,000.",
   "corrections": [],
   "redteam": null,
   "usage": {
