@@ -471,7 +471,20 @@ TAKE_SURVEY_TRIM = 0
 # ball's take fits inside one revolution, so every candidate fits as the step does). It adds the same to every sum, so
 # it cannot move the pick, but it pulls the best / step share toward 1 and hides the advice; such wheels are left out.
 # 1 (or 0) keeps every wheel. Chosen on ten stored sets, held out on two fresh ones (eval/take-survey-blind-2026-11-18.md).
+# Rechecked on the nine-point grid by the Pi's own advice (2026-11-19, eval/take-blind-nine-2026-11-19.md): fresh jittery
+# sets AA and AB named 30 of 60 spread takes at 1.5 against 22 with every wheel kept; 3 tied at 30, so 1.5 stays.
 TAKE_SURVEY_BLIND = 1.5
+# The candidate the straddle vote reads (2026-11-19, README "Straddling wheels vote on the short takes"). On a kept wheel
+# whose fit at this contact time places the take's parts across a revolution's edge, the candidate fitting better than
+# the step is a vote for it, worse a vote against; on the other wheels the two differ only by noise. On six stored
+# sets' 248 builds told TAKE_US = 0, straddling wheels of 1.3-2.5 ms takes voted 119 for and 7 against, of instant
+# builds 6 for and 45 against, while the non-straddling wheels split evenly (159 / 159, 56 / 57). The counts go out in
+# the TAKE_SURVEY frame; the Pi decides (host.TAKE_STRADDLE_MARGIN).
+TAKE_STRADDLE_US = 1500
+# A second vote, counted the same way at 2.5 ms (2026-11-19, README "A second straddle vote at 2.5 ms"): on ten stored
+# sets the 2.4-3.5 ms builds the 1.5 ms vote left at 0 voted 2.5 ms 292 for and 23 against, instant builds 13 and 172.
+# Sent as the TAKE_SURVEY frame's last two bytes; the Pi decides (host.TAKE_STRADDLE_LONG_MARGIN).
+TAKE_STRADDLE_LONG_US = 2500
 
 # The take survey's pick between grid sums (2026-11-18, eval/take-survey-fresh-2026-11-18.md): False refines the least
 # sum by `survey_pick`'s three-point parabola, True by `survey_spline_pick`'s natural spline on log(take + grid[1] / 2).
@@ -493,6 +506,12 @@ class ResidualSurvey:
         self.blind = blind          # > 1: leave out a wheel whose worst candidate is within this of its best
         self.blind_n = 0            # wheels left out as take-blind
         self.kept_n = 0             # wheels added to the sums (the TAKE_SURVEY frame's informative count, to 255)
+        self.vote = None            # index of the straddle vote's candidate (TAKE_STRADDLE_US), None: no vote
+        self.straddle_for = 0       # kept wheels straddling an edge at that candidate and fitting it better than the step
+        self.straddle_against = 0   # ... and fitting it worse
+        self.vote_long = None       # the same at TAKE_STRADDLE_LONG_US (2026-11-19)
+        self.long_for = 0
+        self.long_against = 0
         self.wheels = []
         self.n = 0
         self.trimmed = 0
@@ -500,13 +519,27 @@ class ResidualSurvey:
         self._sums = None
         self._sums_n = -1
 
-    def add(self, got):
+    def add(self, got, edge=False, edge_long=False):
+        """One wheel's squared rms per candidate; `edge`: its fit at the vote's candidate straddled a revolution's edge;
+        `edge_long`: the same at the long vote's candidate."""
         if self.blind > 1 and max(got) <= self.blind * min(got):
             self.blind_n += 1       # the same to every sum: cannot move the pick, only dilute the share
             self.n += 1
             return
         self.wheels.append(array("f", got))
         self.kept_n += 1
+        if edge and self.vote is not None:
+            v = got[self.vote]
+            if v < got[0]:
+                self.straddle_for += 1
+            elif v > got[0]:
+                self.straddle_against += 1
+        if edge_long and self.vote_long is not None:
+            v = got[self.vote_long]
+            if v < got[0]:
+                self.long_for += 1
+            elif v > got[0]:
+                self.long_against += 1
         if len(self.wheels) > SURVEY_KEEP:
             self.wheels.pop(0)
         self.n += 1
@@ -1036,7 +1069,10 @@ def drop_from_commands_steps(periods, ticks, min_fall=0.003, pre=4, after=8, tau
         es.append(e)
     num = sum((es[i] - es[i - 1]) ** 2 for i in range(1, nr))
     dw = num / sse if sse > 0 else 2.0
-    yield ("fit", (drop, w0 * before * 60e6, j1 - k + 1, tau, rms, se, dw))
+    # whether the take's parts, placed at the fitted t0, fall in more than one period (2026-11-19, README "Straddling
+    # wheels vote on the short takes"): only then does a spread candidate fit differently from the step
+    edge = bool(take) and any(t0 + take[0] < x <= t0 + take[-1] for x in T)
+    yield ("fit", (drop, w0 * before * 60e6, j1 - k + 1, tau, rms, se, dw, edge))
 
 
 # An ESC with its own speed loop (2026-11-18, README "An ESC with its own speed loop"). VESC-class firmware in a speed
@@ -1911,6 +1947,10 @@ class LaunchCheck:
         self.take_us = take_us
         # The contact-time survey (README "The contact time surveyed on the board"): `take_on` while the Pi asks for it.
         self.take_survey = ResidualSurvey(take_grid, TAKE_SURVEY_TRIM, TAKE_SURVEY_BLIND) if take_grid else None
+        if self.take_survey is not None and TAKE_STRADDLE_US in self.take_survey.grid:
+            self.take_survey.vote = self.take_survey.grid.index(TAKE_STRADDLE_US)
+        if self.take_survey is not None and TAKE_STRADDLE_LONG_US in self.take_survey.grid:
+            self.take_survey.vote_long = self.take_survey.grid.index(TAKE_STRADDLE_LONG_US)
         self.take_on = False
         self.esc_tau_us = esc_tau_us  # the ESC's own lag for the drop fit (config ESC_TAU_US; 0: the wheel's lag only)
         self.share, self.dip_min, self.check_ms = share, dip_min, check_ms
@@ -2221,6 +2261,7 @@ class LaunchCheck:
             e0 = edges0[k]
             tk = esc_lagged_ticks(snap[k], [(c - e0, us, u) for c, us, u in ticks[k]], self.esc_tau_us)
             got = []
+            edge = edge_long = False
             for c in ts.grid:
                 fit = None
                 # with the tau refinement the record's fit has: without it (refine=0, as the ESC-lag survey had until
@@ -2235,8 +2276,12 @@ class LaunchCheck:
                 if fit is None:
                     break
                 got.append(fit[4] * fit[4])
+                if c == TAKE_STRADDLE_US:
+                    edge = fit[7]
+                elif c == TAKE_STRADDLE_LONG_US:
+                    edge_long = fit[7]
             if len(got) == len(ts.grid):
-                ts.add(got)
+                ts.add(got, edge, edge_long)
 
     def take_report(self):
         """The contact-time survey for the TAKE_SURVEY frame: (wheels, least and refined contact time in 0.1 ms, each
@@ -2255,6 +2300,17 @@ class LaunchCheck:
     def take_kept(self):
         """The take survey's wheels summed (not left out as take-blind), for the TAKE_SURVEY frame's last byte."""
         return self.take_survey.kept_n if self.take_survey is not None else 0
+
+    def take_straddle(self):
+        """(kept wheels straddling an edge at TAKE_STRADDLE_US that fit it better than the step, that fit it worse), each
+        to 255, for the TAKE_SURVEY frame's last two bytes."""
+        ts = self.take_survey
+        return (0, 0) if ts is None else (min(255, ts.straddle_for), min(255, ts.straddle_against))
+
+    def take_straddle_long(self):
+        """The same at TAKE_STRADDLE_LONG_US (2026-11-19), for the TAKE_SURVEY frame's last two bytes."""
+        ts = self.take_survey
+        return (0, 0) if ts is None else (min(255, ts.long_for), min(255, ts.long_against))
 
     def _esc_survey(self, snap, ticks, edges0, targets):
         for k in (0, 1):
@@ -2514,8 +2570,11 @@ class Controller:
             rms = (list(tv[4]) + [65535] * P.TAKE_SURVEY_TIMES)[:P.TAKE_SURVEY_TIMES]
             kept = tv[5] if len(tv) > 5 else 255
             per = tv[6] if len(tv) > 6 else 1     # rms units per ppm (10: tenths, 2026-11-19); 1 for a whole-ppm report
+            sfor, sagainst = (tv[7], tv[8]) if len(tv) > 8 else (0, 0)   # straddle vote (2026-11-19)
+            lfor, lagainst = (tv[9], tv[10]) if len(tv) > 10 else (0, 0)  # the 2.5 ms vote (2026-11-19)
             out += P.encode(P.TAKE_SURVEY, tv[0], min(65535, tv[1]), min(65535, tv[2]), min(65535, tv[3]), *rms,
-                            min(255, kept), _clamp(per, 1, 255))
+                            min(255, kept), _clamp(per, 1, 255), _clamp(sfor, 0, 255), _clamp(sagainst, 0, 255),
+                            _clamp(lfor, 0, 255), _clamp(lagainst, 0, 255))
         # The lag the drop fit runs with rides along too (README "Checked before a calibration drill"): the Pi compares
         # it with the last survey before a drill's first ball, since a board told the wrong lag reads spin far off.
         tau = getattr(self.hw, "esc_tau_ms", None)

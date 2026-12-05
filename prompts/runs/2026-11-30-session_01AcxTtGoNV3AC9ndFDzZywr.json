@@ -1,0 +1,130 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01AcxTtGoNV3AC9ndFDzZywr",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T18:07:30Z",
+  "ended": "2026-11-30T18:14:52Z",
+  "wall_minutes": 7.88,
+  "tokens_in": 5885813,
+  "tokens_out": 24445,
+  "cost_usd": 2.601,
+  "tool_calls": 59,
+  "task": "CMMC Workspace (bet #4) getting-started checklist on the dashboard [cmmc-getting-started]",
+  "projects": [
+    "cmmc"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20757",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 10,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets pointed at the jobshop-quote ROADMAP 'Not done: getting-started checklist' note, but that work already had an open PR (#20750) and a claim branch; it costs a slug_dupe round trip before you find out. --bets could check claim branches against the 'Not done' gaps it lists."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No new or extended blog post: the work is in-app onboarding with no customer-facing search angle, and the CMMC guides are already crowded (49 front-door PRs in the window).",
+      "did": "Recorded the feature and its next steps in the app's ROADMAP Done entry, which is what the next run reads.",
+      "result": "Feature shipped. Nothing for readers this run."
+    }
+  ],
+  "writeups": [
+    "ventures/cmmc/apps/cmmc/ROADMAP.md (Done entry: getting-started checklist)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 21 alerts, all claimed (exit 3). IDEAS and requests both empty. Route: ventures/1. Bet #1 PayApps had no free ungated item. The bet #2 jobshop getting-started gap was taken (PR #20750). CMMC (bet #4) had no onboarding at all, so this adds a checklist read from records: shared logic, a GET route, a dashboard card. Checks run here: tsc --noEmit clean, biome check clean, vitest unit (getting-started + Dashboard: 24 passed), worker getting-started.test.ts (3 passed); full CMMC suites: unit 79 files / 819 tests passed, worker 37 files / 236 tests passed.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "ecd05bc0-da4d-5ef2-8dbf-19a72540b7ab",
+    "transcripts": 1,
+    "first": "2026-11-30T18:07:30Z",
+    "last": "2026-11-30T18:15:22Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 55,
+        "input": 105,
+        "output": 24445,
+        "thinking": 3654,
+        "cache_read": 5765899,
+        "cache_write_5m": 0,
+        "cache_write_1h": 119809,
+        "api_equivalent_usd": 2.601,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 55,
+      "input": 105,
+      "output": 24445,
+      "thinking": 3654,
+      "cache_read": 5765899,
+      "cache_write_5m": 0,
+      "cache_write_1h": 119809,
+      "api_equivalent_usd": 2.601,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.98,
+    "tool_calls": 59,
+    "tools": {
+      "Bash": 56,
+      "Write": 3
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.88,
+      "active_minutes": 7.88,
+      "model_minutes": 5.08,
+      "tool_minutes": 2.79,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "a mid-level full-stack dev adding an endpoint, a dashboard card and three test files to an unfamiliar Hono/React app",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 192.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

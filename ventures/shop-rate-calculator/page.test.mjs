@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { NUMERIC_IDS, OPTIONAL_NUMERIC_IDS, ALL_INPUT_IDS } from './calc.mjs';
 
+// Escape every regular-expression metacharacter so the text matches literally.
+const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
 const page = name => readFileSync(new URL(`./${name}`, import.meta.url), 'utf8');
 const markup = page('index.html');
 const ids = new Set([...markup.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
@@ -187,7 +190,7 @@ test('the worked comparison in the SEO copy is the number the calculator produce
   const money = n => `$${Math.round(n).toLocaleString('en-US')}`;
   assert.match(html, new RegExp(`\\$${comparison.currentRatePerHour.toFixed(2)} / h`));
   assert.match(html, new RegExp(`\\$${Math.abs(comparison.gapPerHour).toFixed(2)}`));
-  assert.match(html, new RegExp(money(Math.abs(comparison.annualGap)).replace('$', '\\$')));
+  assert.match(html, new RegExp(escapeRegExp(money(Math.abs(comparison.annualGap)))));
   assert.match(html, new RegExp(`${comparison.marginAtCurrentRate.toFixed(1)}%`));
   assert.match(html, new RegExp(`${Math.round(comparison.requiredBillableHours).toLocaleString('en-US')} h`));
   assert.match(html, new RegExp(`${comparison.requiredUtilization.toFixed(0)}%`));
@@ -311,4 +314,17 @@ test('index links one hop to the auto-repair-effective-labor-rate sibling', () =
 
 test('index links one hop to the handyman-minimum-job-calculator sibling', () => {
   assert.match(markup, /href="\.\.\/handyman-minimum-job-calculator\//);
+});
+
+test("the margin-vs-markup hint does the arithmetic right (quality round 95)", () => {
+  const html = page("index.html");
+  // 10% mark-up on $10,000 of cost: price $11,000, profit $1,000, margin 1,000/11,000 = 9.1%.
+  assert.doesNotMatch(html, /mark-up on \$10,000 of cost is \$909/);
+  assert.match(html, /\$1,000 of profit on an \$11,000 price, only a 9\.1% margin/);
+});
+
+test('the page shows the material markup the bill rate assumes', () => {
+  const html = page('index.html');
+  assert.match(html, /id="materialMarkup"/);
+  assert.match(html, /el\('materialMarkup'\)\.textContent/);
 });

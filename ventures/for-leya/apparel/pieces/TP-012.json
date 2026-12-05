@@ -1,0 +1,410 @@
+{
+ "id": "TP-012",
+ "name": "Premium fitted cotton-jersey tee",
+ "category": "top",
+ "occasion": [
+  "day",
+  "travel",
+  "work"
+ ],
+ "description": "Close-fitting crew-neck T-shirt in a dense, long-staple cotton jersey with a touch of shaping at the waist. Set-in short sleeves sit on the shoulder point and end mid-bicep. The 1x1 rib neckband is coverstitched flat and the back neck is taped so the neckline holds its shape after washing.",
+ "design_details": [
+  "Crew neck with 2 cm finished 1x1 cotton-elastane rib band, coverstitched",
+  "Self-fabric back-neck tape, shoulder to shoulder, edge-stitched",
+  "Set-in short sleeve ending mid-bicep, 2.5 cm twin-needle hem",
+  "Slight waist suppression (6 cm total) through curved side seams, no darts",
+  "Shaped side seams, not tubular, for a true fitted cut",
+  "2.5 cm twin-needle body hem"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M74 64 L34 122 L60 142 L64 118 Z\" fill=\"#fff\"/><path d=\"M226 64 L266 122 L240 142 L236 118 Z\" fill=\"#fff\"/><path d=\"M39 117 L62 134 M261 117 L238 134\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M116 50 L74 64 C72 90 66 108 64 118 C66 160 70 190 70 205 C68 240 64 270 62 300 L238 300 C236 270 232 240 230 205 C230 190 234 160 236 118 C234 108 228 90 226 64 L184 50 C176 70 124 70 116 50 Z\" fill=\"#fff\"/><path d=\"M63 292 L237 292\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M63 295.5 L237 295.5\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M110 52 C118 80 182 80 190 52\" stroke-width=\"1\"/><path d=\"M111 56 C120 84 180 84 189 56\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M74 64 L34 122 L60 142 L64 118 Z\" fill=\"#fff\"/><path d=\"M226 64 L266 122 L240 142 L236 118 Z\" fill=\"#fff\"/><path d=\"M39 117 L62 134 M261 117 L238 134\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M116 50 L74 64 C72 90 66 108 64 118 C66 160 70 190 70 205 C68 240 64 270 62 300 L238 300 C236 270 232 240 230 205 C230 190 234 160 236 118 C234 108 228 90 226 64 L184 50 C172 56 128 56 116 50 Z\" fill=\"#fff\"/><path d=\"M63 292 L237 292\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M63 295.5 L237 295.5\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M110 52 C124 62 176 62 190 52\" stroke-width=\"1\"/><path d=\"M111 56 C125 66 175 66 189 56\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M118 60 C130 70 170 70 182 60\" stroke-width=\"0.6\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M20 60 L280 60 L280 340 L20 340 Z\" fill=\"#fff\"/><path d=\"M60 60 C90 220 210 220 240 60\" stroke-width=\"1.5\"/><path d=\"M40 60 C72 260 228 260 260 60\" stroke-width=\"1.5\"/><path d=\"M44 60 C76 252 224 252 256 60\" stroke-dasharray=\"4 3\" stroke-width=\"1\"/><path d=\"M150 196 L150 236\" stroke-width=\"0.8\"/><path d=\"M40 300 L260 300\" stroke-dasharray=\"4 3\" stroke-width=\"1\"/><path d=\"M40 312 L260 312\" stroke-dasharray=\"4 3\" stroke-width=\"1\"/><path d=\"M40 324 L260 324\" stroke-width=\"0.8\"/></svg>"
+ },
+ "base_size": "M (UK 12 / US 8 / EU 40)",
+ "size_range": [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Compact-spun single jersey, mercerised optional",
+   "composition": "100% long-staple cotton (Supima or Egyptian Giza class)",
+   "weight": "170-190 gsm",
+   "width_cm": 160,
+   "consumption": 0.95,
+   "unit": "m",
+   "est_cost_per_unit": [
+    9,
+    18
+   ],
+   "alternatives": [
+    "95% cotton / 5% elastane jersey for more recovery",
+    "Silk-cotton jersey (higher cost, more drape)"
+   ],
+   "notes": "Open-width, pre-shrunk and compacted. Lay relaxed for 24 h before cutting; check spirality on a washed swatch (target under 3%). Consumption includes sleeves, band allowance and ~15% waste."
+  },
+  {
+   "role": "neck rib",
+   "name": "1x1 rib",
+   "composition": "95% cotton / 5% elastane, dyed to match",
+   "weight": "~220 gsm",
+   "width_cm": 90,
+   "consumption": 0.06,
+   "unit": "m",
+   "est_cost_per_unit": [
+    8,
+    16
+   ],
+   "notes": "Usually bought tubular; colour match to shell lot is the main risk."
+  }
+ ],
+ "trims": [
+  {
+   "name": "Back-neck tape",
+   "spec": "Self-fabric 1.2 cm folded strip, or 1 cm cotton herringbone tape",
+   "qty": 1,
+   "placement": "Back neck seam, shoulder to shoulder",
+   "est_cost_each": [
+    0.1,
+    0.4
+   ]
+  },
+  {
+   "name": "Shoulder stay",
+   "spec": "6 mm clear elastic or cotton tape",
+   "qty": 2,
+   "placement": "Shoulder seams",
+   "est_cost_each": [
+    0.05,
+    0.2
+   ]
+  },
+  {
+   "name": "Thread",
+   "spec": "Core-spun polyester Tex 24-27 overlock and coverstitch, colour matched",
+   "qty": 1,
+   "est_cost_each": [
+    0.5,
+    1.5
+   ]
+  },
+  {
+   "name": "Labels",
+   "spec": "Printed neck label (tagless) plus care/content label at left side seam",
+   "qty": 2,
+   "est_cost_each": [
+    0.2,
+    0.8
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Cutting",
+   "spec": "Single ply or low lay, relaxed fabric, grain checked against wales; no stretch while cutting."
+  },
+  {
+   "area": "Shoulders",
+   "spec": "4-thread overlock with stay tape caught in."
+  },
+  {
+   "area": "Neckband",
+   "spec": "Rib cut 88-90% of neckline length, joined CB with a flat seam, quartered and attached with 4-thread overlock, then coverstitched 3-needle flat on body."
+  },
+  {
+   "area": "Back neck",
+   "spec": "Self tape over back neck seam, edge-stitched both edges 1.5 mm, shoulder to shoulder."
+  },
+  {
+   "area": "Sleeves",
+   "spec": "Set in flat before side seams, 4-thread overlock; sleeve cap ease 0.5-1 cm only."
+  },
+  {
+   "area": "Side seams",
+   "spec": "Sleeve and side in one pass, 4-thread overlock, seam allowance pressed to back, bar-tack at underarm."
+  },
+  {
+   "area": "Hems",
+   "spec": "2.5 cm turned once, twin-needle coverstitch 6.4 mm gauge, 12 SPI; stitches checked for stretch without cracking."
+  },
+  {
+   "area": "Finishing",
+   "spec": "Steam press flat, no shine; wash test one sample per lot for torque and shrinkage."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Chest",
+   "how": "Across front 2.5 cm below underarm, doubled",
+   "base": 90,
+   "tol": 1,
+   "grade": 4
+  },
+  {
+   "code": "B",
+   "name": "Waist",
+   "how": "Narrowest point of side seam, doubled",
+   "base": 84,
+   "tol": 1,
+   "grade": 4
+  },
+  {
+   "code": "C",
+   "name": "Hem width",
+   "how": "Straight across hem, doubled",
+   "base": 92,
+   "tol": 1.5,
+   "grade": 4
+  },
+  {
+   "code": "D",
+   "name": "Body length",
+   "how": "HPS to hem",
+   "base": 62,
+   "tol": 1,
+   "grade": 1.5
+  },
+  {
+   "code": "E",
+   "name": "Across shoulder",
+   "how": "Shoulder point to shoulder point",
+   "base": 38,
+   "tol": 0.5,
+   "grade": 1
+  },
+  {
+   "code": "F",
+   "name": "Sleeve length",
+   "how": "Shoulder point to sleeve hem along top fold",
+   "base": 18,
+   "tol": 0.5,
+   "grade": 0.5
+  },
+  {
+   "code": "G",
+   "name": "Sleeve opening",
+   "how": "Across sleeve hem, doubled",
+   "base": 30,
+   "tol": 0.5,
+   "grade": 1
+  },
+  {
+   "code": "H",
+   "name": "Front neck drop",
+   "how": "HPS level to top of CF neckband seam",
+   "base": 8,
+   "tol": 0.5,
+   "grade": 0.3
+  },
+  {
+   "code": "J",
+   "name": "Neck width",
+   "how": "HPS to HPS, seam to seam",
+   "base": 17,
+   "tol": 0.5,
+   "grade": 0.5
+  },
+  {
+   "code": "K",
+   "name": "Neckband height",
+   "how": "Finished band at CF",
+   "base": 2,
+   "tol": 0.2,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "length",
+   "label": "Body length",
+   "default": "hip",
+   "choices": [
+    {
+     "id": "cropped",
+     "label": "Cropped to high hip",
+     "instructions": "Shorten 6 cm at lengthen/shorten line below waist; keep hem width.",
+     "pom_delta": {
+      "D": -6
+     },
+     "material_delta": -0.08
+    },
+    {
+     "id": "hip",
+     "label": "Hip (base)"
+    },
+    {
+     "id": "long",
+     "label": "Long, tuck-in length",
+     "instructions": "Lengthen 6 cm below waist; flare side 1 cm each side at hem.",
+     "pom_delta": {
+      "D": 6,
+      "C": 4
+     },
+     "material_delta": 0.08
+    }
+   ]
+  },
+  {
+   "id": "fit",
+   "label": "Fit",
+   "default": "fitted",
+   "choices": [
+    {
+     "id": "fitted",
+     "label": "Fitted (base, ~4 cm ease at chest)"
+    },
+    {
+     "id": "relaxed",
+     "label": "Relaxed straight",
+     "instructions": "Remove waist suppression, add 3 cm at chest; straight side seams.",
+     "pom_delta": {
+      "A": 6,
+      "B": 12,
+      "C": 6
+     },
+     "material_delta": 0.1
+    }
+   ]
+  },
+  {
+   "id": "sleeve",
+   "label": "Sleeve",
+   "default": "short",
+   "choices": [
+    {
+     "id": "cap",
+     "label": "Cap sleeve",
+     "instructions": "Shorten sleeve to 10 cm with slightly narrower opening.",
+     "pom_delta": {
+      "F": -8,
+      "G": -2
+     },
+     "material_delta": -0.05
+    },
+    {
+     "id": "short",
+     "label": "Short, mid-bicep (base)"
+    },
+    {
+     "id": "elbow",
+     "label": "Elbow length",
+     "instructions": "Lengthen sleeve 12 cm, taper opening to elbow + 3 cm ease.",
+     "pom_delta": {
+      "F": 12,
+      "G": -3
+     },
+     "material_delta": 0.1
+    },
+    {
+     "id": "long",
+     "label": "Long sleeve with 7 cm rib cuff",
+     "instructions": "Full-length fitted sleeve, rib cuff from neck rib stock.",
+     "pom_delta": {
+      "F": 42,
+      "G": -12
+     },
+     "material_delta": 0.3,
+     "labour_delta_minutes": 8,
+     "cost_delta": [
+      0.5,
+      1.5
+     ]
+    }
+   ]
+  },
+  {
+   "id": "neckline",
+   "label": "Neckline",
+   "default": "crew",
+   "choices": [
+    {
+     "id": "crew",
+     "label": "Crew (base)"
+    },
+    {
+     "id": "scoop",
+     "label": "Low scoop",
+     "instructions": "Drop CF neck 6 cm and widen 2 cm; narrow 1.5 cm self binding instead of rib.",
+     "pom_delta": {
+      "H": 6,
+      "J": 2,
+      "K": -0.5
+     },
+     "labour_delta_minutes": 4
+    },
+    {
+     "id": "v",
+     "label": "Shallow V",
+     "instructions": "V to 13 cm below HPS; mitred rib at CF V point.",
+     "pom_delta": {
+      "H": 5
+     },
+     "labour_delta_minutes": 8
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "White",
+  "Ecru",
+  "Black",
+  "Navy",
+  "Heather grey",
+  "Olive"
+ ],
+ "mtm_measurements": [
+  "Full bust",
+  "Underbust",
+  "Waist",
+  "High hip",
+  "Across shoulder (back)",
+  "Bicep",
+  "HPS to waist (front)",
+  "HPS to desired hem",
+  "Preferred ease (try-on of base sample)"
+ ],
+ "labour_minutes": [
+  24,
+  40
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Needs an overlocker and coverstitch; many dressmakers lack a coverstitch and will twin-needle on a lockstitch, which cracks on stretch. Fit on the client in a sample of the base size rather than a toile, since jersey behaves differently from calico."
+  },
+  "mtm_factory": {
+   "notes": "Straightforward for a cut-and-sew jersey line. Send a washed-sample shrinkage result with the pattern so they can pre-compensate length."
+  },
+  "bulk_factory": {
+   "notes": "Best route for repeats in several colours. Require pre-production wash test for spirality and shrinkage under 4%.",
+   "moq": [
+    100,
+    300
+   ]
+  }
+ },
+ "qc": [
+  "Side seams do not twist more than 2 cm after three home washes (40 C, tumble low)",
+  "Neckband lies flat, no rippling or gaping; recovers after stretching over a 58 cm head form",
+  "Coverstitch hems unbroken when stretched to 1.5x relaxed width",
+  "Shade match between rib and shell under D65 light",
+  "No holes, needle cuts or dropped stitches along seams",
+  "Measurements within tolerance on POM A-K"
+ ],
+ "care": "Machine wash 30 C inside out, gentle; dry flat or line dry; warm iron on reverse.",
+ "labels": "Printed tagless neck label; care/content label (composition, country of origin, RN/CA no. where required) at left side seam 8 cm above hem.",
+ "packaging": "Folded in thirds around tissue in a recyclable glassine bag.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "Plain crew-neck T-shirt is a generic garment type. No logo, embroidery, printed graphic or branded neck tape; label is the service's own."
+ },
+ "open_questions": [
+  "Cotton-elastane or 100% cotton shell: elastane fits closer and recovers better but makes the piece harder to recycle.",
+  "Whether to buy one shell colour per client in bulk (cheaper per metre) or per piece."
+ ]
+}

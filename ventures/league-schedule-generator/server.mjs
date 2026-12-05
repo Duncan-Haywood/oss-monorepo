@@ -26,6 +26,10 @@ import fs from "node:fs";
 import { timingSafeEqual } from "node:crypto";
 import { readSpec, buildSchedule, applyRainouts, applyWithdrawals, applyLateTeams, parseResults, parsePointSystem, standings, playoffBracket, playBracket, leaguePageHtml, scheduleIcs, sampleFields, WEEKDAYS, dayLabel } from "./calc.mjs";
 import { pathToFileURL } from "node:url";
+import { parseScheduleImport, importedSchedule, importSummary } from "./importschedule.mjs";
+import { parseDateList } from "./dates.mjs";
+import { embedKeyOk, parseEmbedOptions, embedHtml, EMBED_HEADERS, adminEmbedHtml } from "./embed.mjs";
+import { iconPng, manifestJson, SW_JS, pwaHeadHtml, pwaBodyHtml } from "./pwa.mjs";
 import { upcomingGames, parseAvailability, recordAvailability, availabilityHtml, shortTeamsHtml, dayNumber, parseRosters, parseContacts, availabilityCsv, remindersDue, EMAIL, REMINDER_DAYS } from "./availability.mjs";
 import { smtpConfig, sendMail } from "./mailer.mjs";
 import { parseSubOffer, recordSub, placeSub, subsHtml, placeButtonsHtml, freeSubsLine } from "./subs.mjs";
@@ -34,19 +38,36 @@ import { captainKey, captainTeam, reportableGames, parseReport, recordReport, re
 import { movableGames, tryMove, parseMoveRequest, recordMove, pruneMoves, openMoves, adminMovesHtml, captainMovesHtml, moveAskedEmail } from "./reschedule.mjs";
 import { parseNotice, addNotice, removeNotice, noticesHtml, adminNoticesHtml, noticeEmails } from "./announcements.mjs";
 import { spiritSettings, parseSpirit, recordSpirit, pruneSpirit, spiritTable, captainSpiritHtml, leagueSpiritHtml, adminSpiritHtml, spiritCsv, SPIRIT_MODES } from "./spirit.mjs";
+import { disciplineSettings, parseDiscipline, disciplineState, leagueDisciplineHtml, captainDisciplineHtml, adminDisciplineHtml, disciplineCsv } from "./discipline.mjs";
 import { cleanWaiverText, currentVersion, rememberVersion, parseSignature, parseWaiverForm, recordSignature, removeSignature, waiverFormHtml, registerWaiverHtml, waiverLinkHtml, adminWaiversHtml, waiversCsv, versionText } from "./waivers.mjs";
 import { MAX_TAG_QUESTIONS, MAX_SHEET, faSettings, faClosedReason, parseFreeAgent, allowJoin, addFreeAgent, suggestPlacements, placeFreeAgent, removeFreeAgent, placedEmails, freeAgentsCsv, joinFormHtml, joinedHtml, adminFreeAgentsHtml } from "./freeagents.mjs";
+import { readOfficials, settleOfficials, officialByKey, officialKey, parseOfficialRequest, officialAction, adminAssign, fillOpen, pinDealt, clearUpcoming, withOfficials, officialHtml, leagueOfficialsHtml, adminOfficialsHtml, droppedEmail } from "./officiating.mjs";
 import { regSettings, closedReason, parseRegistration, namesInUse, addRegistration, allowSignup, approveRegistration, declineRegistration, togglePaid, registrationsCsv, registerFormHtml, registeredHtml, adminRegistrationsHtml, signupEmail } from "./registration.mjs";
 
 const MAX_BODY = 64 * 1024;
-const TEXT_FIELDS = ["teams", "start", "skip", "blackouts", "courts", "times", "timeLimits", "courtLimits", "results", "rainouts", "withdrawals", "lateTeams", "scoring", "rosters", "contacts", "playoffResults"];
+const TEXT_FIELDS = ["imported", "teams", "start", "skip", "blackouts", "courts", "times", "timeLimits", "courtLimits", "results", "rainouts", "withdrawals", "lateTeams", "scoring", "rosters", "contacts", "playoffResults", "officials", "discipline"];
+
+/** Cards log -> { state, errors } against the built schedule (cards and suspensions, discipline.mjs). */
+function leagueDiscipline(fields, schedule, today) {
+  if (!String(fields.discipline || "").trim()) return null;
+  const p = parseDiscipline(fields.discipline, schedule.teams);
+  return { state: disciplineState(p.events, schedule, disciplineSettings(fields), today), errors: p.errors };
+}
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 const same = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
 
 const CSS = `body{font:16px/1.5 system-ui,sans-serif;max-width:60rem;margin:0 auto;padding:1rem;color:#1a1a1a}textarea,input{width:100%;font:inherit;box-sizing:border-box}textarea{font-family:ui-monospace,monospace;min-height:6rem}button{font:inherit;padding:.5rem 1rem;margin:.5rem .5rem .5rem 0}.note{color:#555;font-size:.9rem}.err{color:#b00020}.ok{color:#176f2c}`;
 const page = (title, body) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>${esc(title)}</title><style>${CSS}</style></head><body><h1>${esc(title)}</h1>${body}<p class="note">Self-hosted with <a href="https://marisstella.app/league-schedule-generator/">League Schedule Generator</a> (MIT). Check dates and venues with your organiser.</p></body></html>`;
 
-export function emptyState() { return { fields: { ...sampleFields(), results: "" }, published: false, pending: [], reports: {}, moves: {}, availability: {}, subs: {}, remindersSent: {}, notices: [], noticeSeq: 0, registrations: [], approvedSignups: [], regSeq: 0, freeAgents: [], placedAgents: [], faSeq: 0, waivers: [], waiverVersions: {}, waiverSeq: 0, spirit: {} }; }
+export function emptyState() { return { fields: { ...sampleFields(), results: "" }, published: false, pending: [], reports: {}, moves: {}, availability: {}, subs: {}, remindersSent: {}, notices: [], noticeSeq: 0, registrations: [], approvedSignups: [], regSeq: 0, freeAgents: [], placedAgents: [], faSeq: 0, waivers: [], waiverVersions: {}, waiverSeq: 0, spirit: {}, refPicks: {} }; }
+
+/** The league's officials and who officiates each game (officiating.mjs), or null when no officials are listed. */
+export function leagueOfficials(state, schedule) {
+  if (!schedule || !String(state.fields.officials || "").trim()) return null;
+  const { officials, errors } = readOfficials(state.fields, schedule.teams);
+  if (!officials.length) return null;
+  return { officials, errors, settled: settleOfficials(schedule, officials, state.refPicks || {}) };
+}
 
 const MAX_PENDING = 100;
 /** A score a team captain sends from the league page, as a pending request: team indexes and goals, nothing free-form. */
@@ -61,19 +82,32 @@ const resultLine = (teams, r) => `${teams[r.a]} ${r.ga} - ${r.gb} ${teams[r.b]}`
 
 /** Fields -> the same schedule, table and bracket the browser page shows. */
 export function buildLeague(f) {
-  const { spec, errors } = readSpec(f);
-  if (errors.length) return { error: errors[0] };
   let s;
-  try { s = buildSchedule(spec); } catch (e) { return { error: e.message }; }
   const warnings = [];
+  let importedResults = "";
+  if (String(f.imported || "").trim()) {
+    // A season made elsewhere (spreadsheet, platform export, calendar): run the league on it as it is.
+    const parsed = parseScheduleImport(f.imported);
+    if (!parsed.games.length) return { error: parsed.errors[0] || "No games were found in the imported schedule." };
+    if (parsed.teams.length < 2) return { error: "The imported schedule needs at least two teams." };
+    warnings.push(...parsed.errors, ...parsed.warnings);
+    const minutes = Math.min(600, Math.max(5, Math.trunc(Number(f.minutes)) || 60));
+    s = importedSchedule(parsed, { minutes, skipDays: parseDateList(f.skip || "").days });
+    importedResults = parsed.results.join("\n");
+  } else {
+    const { spec, errors } = readSpec(f);
+    if (errors.length) return { error: errors[0] };
+    try { s = buildSchedule(spec); } catch (e) { return { error: e.message }; }
+  }
   for (const [key, fn] of [["rainouts", applyRainouts], ["withdrawals", applyWithdrawals], ["lateTeams", applyLateTeams]]) {
     if (String(f[key] || "").trim()) { const r = fn(s, f[key]); s = r.schedule; warnings.push(...r.errors); }
   }
   let table = null, bracket = null, seeds = s.teams;
   const ps = parsePointSystem(f.scoring || "");
   if (ps.error) warnings.push(ps.error);
-  if (String(f.results || "").trim()) {
-    const pr = parseResults(f.results, s.teams);
+  const resultsText = [importedResults, String(f.results || "")].filter((x) => x.trim()).join("\n");
+  if (resultsText.trim()) {
+    const pr = parseResults(resultsText, s.teams);
     warnings.push(...pr.errors);
     table = standings(s.teams, pr.results, { win: ps.win, draw: ps.draw, loss: ps.loss, adjustments: pr.adjustments });
     seeds = table.map((r) => r.name);
@@ -110,7 +144,25 @@ export function calendarLinks(base, token, team) {
   return `<a href="${esc(webcal)}">subscribe</a> · <a href="${esc(google)}" rel="noopener">Google Calendar</a> · ${dl} · <input readonly value="${esc(feed)}" aria-label="Calendar address" style="width:auto;min-width:16rem;font-size:.8rem" onfocus="this.select()">`;
 }
 
-function leaguePage(state, token, base = null, today = dayNumber(Date.now()), captain = null) {
+/** The admin form's "Already have a schedule?" box, with what the last saved import read. */
+export function importFieldset(f) {
+  const text = String(f.imported || "");
+  let status = "";
+  if (text.trim()) {
+    const p = parseScheduleImport(text);
+    const sum = importSummary(p);
+    status = (sum ? `<p class="ok">Imported: ${esc(sum)} The season below is ignored while this box has games in it; empty it to build one instead.</p>` : "")
+      + (p.errors.length ? `<ul class="err">${p.errors.slice(0, 8).map((e) => `<li>${esc(e)}</li>`).join("")}${p.errors.length > 8 ? `<li>and ${p.errors.length - 8} more</li>` : ""}</ul>` : "")
+      + (p.warnings.length ? `<ul class="note">${p.warnings.slice(0, 5).map((e) => `<li>${esc(e)}</li>`).join("")}</ul>` : "");
+  }
+  return `<fieldset><legend>Already have a schedule?</legend>
+<p class="note">Paste the season you already have and the league page runs on it as it is: standings, rainout moves, calendar feeds, the website embed, availability, captains' score reports and officials. Copy the rows straight from Excel or Google Sheets (header row included), or paste a CSV export from TeamSnap, LeagueApps, SportsEngine or a club website, or the text of an .ics calendar. It needs a date column and either Home and Away columns or one column like "Hawks vs Owls" ("Owls @ Hawks" means Owls are away); time, location and Home Score / Away Score columns are read when present. Game length comes from the Minutes box; Skip dates are kept clear when a rained-out game is moved.</p>
+<label>Schedule to import (optional)<textarea name="imported" style="min-height:5rem" placeholder="Date	Time	Home	Away	Field">${esc(text)}</textarea></label>
+<label>Game length in minutes<input name="minutes" inputmode="numeric" value="${esc(f.minutes ?? 60)}" style="width:6rem"></label>
+${status}</fieldset>`;
+}
+
+function leaguePage(state, token, base = null, today = dayNumber(Date.now()), captain = null, now = Date.now(), official = null) {
   const out = buildLeague(state.fields);
   if (out.error) return page("League", `<p>The organiser has not published a valid league yet.</p>`);
   const html = leaguePageHtml(out.schedule, { title: "League schedule", table: out.table, bracket: out.bracket });
@@ -127,7 +179,18 @@ function leaguePage(state, token, base = null, today = dayNumber(Date.now()), ca
   const waiver = waiverLinkHtml(state, token, captain ? { team: out.schedule.teams[captain.team], rosters } : {});
   const sp = spiritSettings(state.fields);
   const spirit = (captain && sp.mode ? captainSpiritHtml(state.spirit || {}, reportableGames(out.schedule, today), captain.team, sp.mode, { token, cap: captain.key }) : "") + (sp.show ? leagueSpiritHtml(spiritTable(state.spirit || {}, out.schedule, sp.mode), sp.mode) : "");
-  return html.replace("<head>", '<head><meta name="robots" content="noindex">').replace("</h1>", `</h1>${news}`).replace("<footer>", `${cap}${spirit}${waiver}${avail}${subs}<h2>Add your team to your calendar</h2><ul>${cal}</ul>${calNote}${form}<footer>`);
+  const lo = leagueOfficials(state, out.schedule);
+  let refs = "";
+  if (lo) {
+    const q = `t=${encodeURIComponent(token)}&o=${official ? encodeURIComponent(official.key) : ""}`;
+    const feed = base ? `${base}/league/ics?${q}` : null;
+    const calendar = official ? (feed ? `<a href="${esc(feed.replace(/^https?:/, "webcal:"))}">subscribe</a> · ` : "") + `<a href="/league/ics?${esc(q)}">download</a>` : "";
+    refs = (official ? officialHtml(lo.settled, lo.officials, official.index, { token, key: official.key, today, calendar }) : "") + leagueOfficialsHtml(lo.settled, today);
+  }
+  const dq = leagueDiscipline(state.fields, out.schedule, today), dsets = disciplineSettings(state.fields);
+  const disc = dq ? (captain ? captainDisciplineHtml(dq.state, captain.team, out.schedule.teams) : "") + (dsets.show ? leagueDisciplineHtml(dq.state, out.schedule.teams) : "") : "";
+  const pwaHead = pwaHeadHtml(token, captain ? captain.key : null), pwaBody = pwaBodyHtml(now, { team: captain ? captain.team : null });
+  return html.replace("<head>", `<head><meta name="robots" content="noindex">${pwaHead}`).replace("</h1>", `</h1>${pwaBody}${news}`).replace("<footer>", `${refs}${cap}${disc}${spirit}${waiver}${avail}${subs}<h2>Add your team to your calendar</h2><ul>${cal}</ul>${calNote}${form}<footer>`);
 }
 
 function adminPage(state, key, note = "", today = dayNumber(Date.now()), env = process.env, base = null) {
@@ -140,7 +203,7 @@ function adminPage(state, key, note = "", today = dayNumber(Date.now()), env = p
   const csv = games.length ? `<p><a href="/admin/availability.csv?key=${k}">Download everyone's answers (CSV)</a> for the next games, with roster players who have not answered.</p>` : "";
   const smtp = smtpConfig(env);
   const mailNote = !smtp ? "Reminder emails are off: set SMTP_HOST, SMTP_FROM (and SMTP_USER, SMTP_PASS) on the server to send them from your own mail account." : smtp.error ? `Reminder emails are off: ${smtp.error}.` : `Reminder emails are on: a team still short ${REMINDER_DAYS} days out gets one email at these addresses${EMAIL.test(env.REMINDER_TO || "") ? ", copied to " + env.REMINDER_TO : ""}. ${Object.keys(state.remindersSent || {}).length} sent for the next games.`;
-  const parseNotes = [...rp.errors, ...cp.errors, ...(built.bracket?.errors ?? [])].slice(0, 8).map((e) => `<li>${esc(e)}</li>`).join("");
+  const parseNotes = [...rp.errors, ...cp.errors, ...(built.bracket?.errors ?? [])];
   const pending = (state.pending || []).map((r, i) => names[r.a] === undefined || names[r.b] === undefined ? "" : `<li>${esc(resultLine(names, r))} <form method="post" action="/admin/result?key=${k}" style="display:inline"><input type="hidden" name="i" value="${i}"><button name="act" value="approve">Approve</button><button name="act" value="decline">Decline</button></form></li>`).join("");
   const waiting = (pending ? `<h2>Scores waiting for you</h2><ul>${pending}</ul>` : "") + (built.schedule && state.published ? adminReportsHtml(openReports(state.reports || {}, built.schedule), key) + adminMovesHtml(openMoves(state.moves || {}, built.schedule), key) : "");
   const token = env.LEAGUE_TOKEN || "", capBase = base;
@@ -153,14 +216,21 @@ function adminPage(state, key, note = "", today = dayNumber(Date.now()), env = p
   const sp = spiritSettings(f);
   const spiritAdmin = sp.mode && built.schedule && state.published ? adminSpiritHtml(state.spirit || {}, built.schedule, sp.mode, today, key) : "";
   const spiritOpts = [["", "Off"], ...Object.entries(SPIRIT_MODES).map(([v, m]) => [v, m.label])].map(([v, l]) => `<option value="${v}"${(sp.mode || "") === v ? " selected" : ""}>${esc(l)}</option>`).join("");
-  return page("League admin", `${note}${signups}${freeAgents}${waiting}${short}${csv}${parseNotes ? `<ul class="err">${parseNotes}</ul>` : ""}
+  const lo = built.schedule ? leagueOfficials(state, built.schedule) : null;
+  const refAdmin = lo && state.published ? adminOfficialsHtml(lo.settled, lo.officials, { key, token, base, today, secret: key }) : "";
+  if (lo) parseNotes.push(...lo.errors);
+  const ds = disciplineSettings(f), dq = built.schedule ? leagueDiscipline(f, built.schedule, today) : null;
+  const discAdmin = dq ? adminDisciplineHtml(dq.state, names, dq.errors) + `<p><a href="/admin/discipline.csv?key=${k}">Download every ban (CSV)</a></p>` : "";
+  return page("League admin", `${note}${signups}${freeAgents}${waiting}${short}${csv}${parseNotes.length ? `<ul class="err">${parseNotes.slice(0, 8).map((e) => `<li>${esc(e)}</li>`).join("")}</ul>` : ""}
 <form method="post" action="/admin/save?key=${k}">
+${importFieldset(f)}
 <label>Season start (YYYY-MM-DD)<input name="start" value="${esc(f.start)}"></label>
 <label>Weekdays, comma separated (${WEEKDAYS.join(" ")})<input name="weekdays" value="${esc((f.weekdays || []).join(", "))}"></label>
 <label>Play-off spots (0 for none)<input name="playoff" value="${esc(f.playoff ?? 0)}"></label>
 <label>Players a team needs on the night (0 = do not flag short teams)<input name="minPlayers" inputmode="numeric" value="${esc(f.minPlayers ?? 0)}"></label>
 <label><input type="checkbox" name="double" value="1" style="width:auto" ${f.double ? "checked" : ""}> Double round robin</label>
-${area("teams", "Teams, one per line")}${area("courts", "Courts, one per line")}${area("times", "Time slots, e.g. 18:00, 19:00")}${area("skip", "Skip dates")}${area("blackouts", "Blackouts, e.g. Team: 2026-10-20")}${area("rainouts", "Rainouts")}${area("withdrawals", "Withdrawals")}${area("lateTeams", "Late teams")}${area("results", "Results, e.g. Hawks 3 - 2 Owls")}${area("playoffResults", "Play-off results, e.g. Hawks 2 - 1 Owls or Hawks 1 - 1 Owls (Hawks on penalties). They fill the bracket and never touch the table")}${area("rosters", "Rosters (optional), e.g. Hawks: Ana, Ben, Cara. Players pick their name from the list, and you see who has not answered")}${area("contacts", "Team contacts for reminder emails (optional), e.g. Hawks: captain@example.org")}
+<label><input type="checkbox" name="reverseLeg" value="1" style="width:auto" ${f.reverseLeg ? "checked" : ""}> Return leg in reverse order (fewer back-to-back home or away games)</label>
+${area("teams", "Teams, one per line")}${area("courts", "Courts, one per line")}${area("times", "Time slots, e.g. 18:00, 19:00")}${area("skip", "Skip dates")}${area("blackouts", "Blackouts, e.g. Team: 2026-10-20")}${area("rainouts", "Rainouts")}${area("withdrawals", "Withdrawals")}${area("lateTeams", "Late teams")}${area("results", "Results, e.g. Hawks 3 - 2 Owls")}${area("playoffResults", "Play-off results, e.g. Hawks 2 - 1 Owls or Hawks 1 - 1 Owls (Hawks on penalties). They fill the bracket and never touch the table")}${area("rosters", "Rosters (optional), e.g. Hawks: Ana, Ben, Cara. Players pick their name from the list, and you see who has not answered")}${area("contacts", "Team contacts for reminder emails (optional), e.g. Hawks: captain@example.org")}${area("officials", "Officials (optional), one per line: a name, their own team in brackets, the weekdays they can work, a game cap, e.g. Sam Ortiz (Hawks): Tue, Thu max 8. Every game gets one, and each official gets a private link to give games back and take open ones")}
 <fieldset><legend>Team sign-ups</legend>
 <label><input type="checkbox" name="regOpen" value="1" style="width:auto" ${rs.open ? "checked" : ""}> Open sign-ups at <code>/register</code> (a public page: share it anywhere)</label>
 <label>Fee per team, as you want it shown (optional), e.g. $450<input name="regFee" maxlength="60" value="${esc(f.regFee ?? "")}"></label>
@@ -182,10 +252,19 @@ ${area("teams", "Teams, one per line")}${area("courts", "Courts, one per line")}
 <fieldset><legend>Sportsmanship ratings (optional)</legend>
 <label>After each game, each captain rates the other team from their captain link<select name="spiritMode">${spiritOpts}</select></label>
 <label><input type="checkbox" name="spiritShow" value="1" style="width:auto" ${f.spiritShow ? "checked" : ""}> Show the sportsmanship table (averages only, never comments) on the league page</label>
-<p class="note">The five-category scale follows the shape of the score sheet ultimate leagues use (rules, fouls and contact, fair-mindedness, attitude, communication; 0 to 4 each, 2 for a normal game). Switching the scale starts the averages again; earlier ratings stay in the state file.</p></fieldset><p class="note">${esc(mailNote)} Rosters and contacts stay in this server's state file; players see first names on the league page, never the email addresses.</p>
+<p class="note">The five-category scale follows the shape of the score sheet ultimate leagues use (rules, fouls and contact, fair-mindedness, attitude, communication; 0 to 4 each, 2 for a normal game). Switching the scale starts the averages again; earlier ratings stay in the state file.</p></fieldset>
+<fieldset><legend>Cards, suspensions and scorers (optional)</legend>
+${area("discipline", "Cards log, one event per line: date, team, player, then yellow, second yellow, red (optionally a ban length, red 3), ban 2, or goal (optionally a count, goal 2). E.g. 2026-10-14 Hawks: Ana Lopez yellow")}
+<label>A ban after every this many yellows (0 = yellows never add up)<input name="yellowsPerBan" inputmode="numeric" value="${ds.yellowsPerBan}"></label>
+<label>Games banned for each yellow-card ban<input name="yellowBanGames" inputmode="numeric" value="${ds.yellowBanGames}"></label>
+<label><input type="checkbox" name="yellowEscalate" value="1" style="width:auto" ${ds.escalate ? "checked" : ""}> Each further yellow ban is longer (e.g. 5 yellows 1 game, 10 yellows 2, 15 yellows 3)</label>
+<label>Games banned for a straight red, unless the line gives a number<input name="redBanGames" inputmode="numeric" value="${ds.redBanGames}"></label>
+<label>Games banned for a sending off for two yellows<input name="secondYellowBanGames" inputmode="numeric" value="${ds.secondYellowBanGames}"></label>
+<label><input type="checkbox" name="disciplineShow" value="1" style="width:auto" ${ds.show ? "checked" : ""}> Show suspensions and top scorers on the league page</label>
+<p class="note">Bans are served in the player's team's own games after the game the card came in, and only games already played count, so a rained-out game serves nothing until it is played. Each captain's page shows their own team's suspensions either way. This keeps the count; your league's panel decides.</p></fieldset><p class="note">${esc(mailNote)} Rosters and contacts stay in this server's state file; players see first names on the league page, never the email addresses.</p>
 <label><input type="checkbox" name="notify" value="1" style="width:auto"${state.published ? "" : " disabled"}> Email teams whose upcoming games this save moves, cancels or adds (one email per team, to its contacts${smtp && !smtp.error ? "" : "; needs SMTP, see above"})</label>
 <button name="act" value="save">Save</button><button name="act" value="publish">Save and publish</button></form>
-${spiritAdmin}${notices}${waivers}${capLinks}<p class="note">${state.published ? "Published." : "Not published: players see nothing yet."} Player link: <code>/league?t=LEAGUE_TOKEN</code>. Sign-up page: <code>/register</code> (${rs.open ? "open" : "closed"}). Free agents: <code>/join</code> (${fs.open ? "open" : "closed"}).</p>`);
+${refAdmin}${discAdmin}${spiritAdmin}${notices}${waivers}${capLinks}${names.length && state.published ? adminEmbedHtml(key, base, names) : ""}<p class="note">${state.published ? "Published." : "Not published: players see nothing yet."} Player link: <code>/league?t=LEAGUE_TOKEN</code>. Sign-up page: <code>/register</code> (${rs.open ? "open" : "closed"}). Free agents: <code>/join</code> (${fs.open ? "open" : "closed"}).</p>`);
 }
 
 async function readForm(req) {
@@ -197,6 +276,7 @@ async function readForm(req) {
 export function handler(state, save, env = process.env, clock = Date.now, mail = sendMail) {
   const adminKey = env.ADMIN_KEY || "", token = env.LEAGUE_TOKEN || "";
   // Throttle guessing of the two URL secrets: MAX_FAILS wrong links from one address in WINDOW_MS locks it out for the rest of the window.
+  const icons = {};
   const MAX_FAILS = 10, WINDOW_MS = 15 * 60 * 1000, fails = new Map(), signups = new Map(), joins = new Map();
   const today = () => new Date(clock()).toISOString().slice(0, 10);
   // The public sign-up page: no secret in the link, so it is closed unless the organiser opened it,
@@ -253,20 +333,31 @@ export function handler(state, save, env = process.env, clock = Date.now, mail =
     const url = new URL(req.url, "http://x");
     if (url.pathname === "/healthz") return send(200, "ok\n", "text/plain");
     if (!adminKey || !token) return send(503, "Set ADMIN_KEY and LEAGUE_TOKEN.\n", "text/plain");
-    const isAdmin = url.pathname.startsWith("/admin"), isLeague = url.pathname.startsWith("/league");
+    // The offline worker and the app icons carry no secret, so they are served without a link.
+    if (req.method === "GET" && url.pathname === "/sw.js") return send(200, SW_JS, "text/javascript; charset=utf-8", { "cache-control": "no-cache", "service-worker-allowed": "/" });
+    if (req.method === "GET" && (url.pathname === "/icon-192.png" || url.pathname === "/icon-512.png")) return send(200, icons[url.pathname] ??= iconPng(url.pathname === "/icon-192.png" ? 192 : 512), "image/png", { "cache-control": "public, max-age=86400" });
+    const isAdmin = url.pathname.startsWith("/admin"), isLeague = url.pathname.startsWith("/league"), isEmbed = url.pathname === "/embed";
     const hops = String(req.headers["x-forwarded-for"] || "").split(",").map((h) => h.trim()).filter(Boolean);
     const who = hops.length ? hops[hops.length - 1] : req.socket.remoteAddress, now = Date.now();
     if (url.pathname === "/register") return register(req, send, who);
     if (url.pathname === "/join") return join(req, send, who);
-    if (!isAdmin && !isLeague) return send(404, "not found\n", "text/plain");
+    if (!isAdmin && !isLeague && !isEmbed) return send(404, "not found\n", "text/plain");
     let rec = fails.get(who);
     if (rec && now > rec.until) { fails.delete(who); rec = undefined; }
     if (rec && rec.n >= MAX_FAILS) return send(429, "too many wrong links; try again later\n", "text/plain", { "retry-after": String(Math.ceil((rec.until - now) / 1000)) });
-    if (isAdmin ? !same(url.searchParams.get("key") ?? "", adminKey) : !same(url.searchParams.get("t") ?? "", token)) {
+    if (isAdmin ? !same(url.searchParams.get("key") ?? "", adminKey) : isEmbed ? !embedKeyOk(adminKey, url.searchParams.get("k")) : !same(url.searchParams.get("t") ?? "", token)) {
       if (fails.size >= 5000) fails.clear();
       if (!rec) fails.set(who, rec = { n: 0, until: now + WINDOW_MS });
       rec.n++;
       return send(401, "link required\n", "text/plain");
+    }
+    // The club-website embed: read-only, framable by any site, keyed apart from the player link (embed.mjs).
+    if (isEmbed) {
+      if (req.method !== "GET") return send(405, "method not allowed\n", "text/plain", { allow: "GET" });
+      const out = state.published ? buildLeague(state.fields) : { error: "unpublished" };
+      if (out.error) return send(200, `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><p style="font:15px system-ui,sans-serif">The schedule is not published yet.</p>`, "text/html; charset=utf-8", EMBED_HEADERS);
+      const results = String(state.fields.results || "").trim() ? parseResults(state.fields.results, out.schedule.teams).results : [];
+      return send(200, embedHtml(out, results, parseEmbedOptions(url.searchParams, out.schedule.teams), dayNumber(clock())), "text/html; charset=utf-8", EMBED_HEADERS);
     }
     const t = url.searchParams.get("t");
     if (isLeague) {
@@ -282,7 +373,24 @@ export function handler(state, save, env = process.env, clock = Date.now, mail =
         }
         captain = { team: ti, key: c };
       }
-      if (req.method === "GET" && url.pathname === "/league") return send(200, state.published ? leaguePage(state, t, publicBase(req, env), dayNumber(clock()), captain) : page("League", "<p>No schedule has been published yet.</p>"));
+      // An official's link carries o=KEY, checked the same way.
+      let official = null;
+      const o = url.searchParams.get("o");
+      if (o !== null && o !== "" && state.published) {
+        const built = buildLeague(state.fields), lo = built.error ? null : leagueOfficials(state, built.schedule);
+        const oi = lo ? officialByKey(adminKey, lo.officials, o) : -1;
+        if (oi < 0) {
+          if (!rec) fails.set(who, rec = { n: 0, until: now + WINDOW_MS });
+          rec.n++;
+          return send(401, "this official's link is not valid (the name may have changed; ask the organiser for the new one)\n", "text/plain");
+        }
+        official = { index: oi, key: o, name: lo.officials[oi].name };
+      }
+      if (req.method === "GET" && url.pathname === "/league/manifest.webmanifest") {
+        const teams = state.published ? buildLeague(state.fields).schedule?.teams ?? [] : [];
+        return send(200, manifestJson({ name: "League schedule", token: t, cap: captain ? captain.key : null, team: captain ? teams[captain.team] : null }), "application/manifest+json", { "cache-control": "no-cache" });
+      }
+      if (req.method === "GET" && url.pathname === "/league") return send(200, state.published ? leaguePage(state, t, publicBase(req, env), dayNumber(clock()), captain, clock(), official) : page("League", "<p>No schedule has been published yet.</p>"));
       if (req.method === "POST" && url.pathname === "/league/report") {
         if (!captain) return send(401, "captain link required\n", "text/plain");
         const out = buildLeague(state.fields);
@@ -376,6 +484,31 @@ export function handler(state, save, env = process.env, clock = Date.now, mail =
         save();
         return send(200, page("Waiver signed", `<p class="ok">${w.replaced ? "Signed again" : "Signed"}: ${esc(w.sig.name)}${w.sig.minor ? ` (by ${esc(w.sig.guardian)}, parent or guardian)` : ""} for ${esc(w.sig.team)}, version ${esc(w.sig.version)}, ${esc(new Date(w.sig.at).toISOString().replace("T", " ").slice(0, 16))} UTC.</p><p class="note">The organiser keeps this record. Ask them if you need a copy of the text you signed.</p>${back}`));
       }
+      if (req.method === "GET" && url.pathname === "/league/ics" && official) {
+        const out = buildLeague(state.fields), lo = leagueOfficials(state, out.schedule);
+        return send(200, scheduleIcs(withOfficials(out.schedule, lo.settled), null, null, official.name, Number(url.searchParams.get("alarm")) || null), "text/calendar; charset=utf-8", { "content-disposition": `inline; filename="officiating.ics"`, "cache-control": "no-cache" });
+      }
+      if (req.method === "POST" && url.pathname === "/league/official") {
+        if (!official) return send(401, "official's link required\n", "text/plain");
+        const body = await readForm(req);
+        if (!body) return send(413, "too large\n", "text/plain");
+        const back = `<p><a href="/league?t=${esc(encodeURIComponent(t))}&amp;o=${esc(encodeURIComponent(o))}#official">Back to your games</a></p>`;
+        const r = parseOfficialRequest(body);
+        if (r.error) return send(400, page("Not saved", `<p class="err">${esc(r.error)}</p>${back}`));
+        const out = buildLeague(state.fields), lo = leagueOfficials(state, out.schedule), day = dayNumber(clock());
+        state.refPicks = state.refPicks || {};
+        pinDealt(state.refPicks, lo.settled, clock());
+        const w = officialAction(state.refPicks, lo.settled, lo.officials, official.index, r.req, day, clock());
+        if (w.error) { save(); return send(409, page("Not saved", `<p class="err">${esc(w.error)}</p>${back}`)); }
+        save();
+        const cfg = smtpConfig(env);
+        if (r.req.act === "drop" && cfg && !cfg.error && EMAIL.test(env.REMINDER_TO || "")) {
+          const base = publicBase(req, env);
+          const msg = droppedEmail(w.game, official.name, w.late, env.REMINDER_TO, base ? `${base}/admin` : "");
+          Promise.resolve().then(() => mail(cfg, msg)).catch((err) => console.error(`give-back email not sent: ${err.message}`));
+        }
+        return send(200, page(r.req.act === "drop" ? "Game given back" : "Game taken", `<p class="ok">${esc(w.message)}</p>${back}`));
+      }
       if (req.method === "GET" && url.pathname === "/league/ics") {
         const out = state.published ? buildLeague(state.fields) : { error: "unpublished" };
         const raw = url.searchParams.get("team"), all = raw === "all", i = Number(raw);
@@ -455,7 +588,9 @@ export function handler(state, save, env = process.env, clock = Date.now, mail =
       const f = { ...state.fields };
       for (const k of TEXT_FIELDS) f[k] = String(form.get(k) ?? "");
       f.weekdays = String(form.get("weekdays") || "").split(/[\s,]+/).filter((d) => WEEKDAYS.includes(d));
+      if (form.has("minutes")) f.minutes = Math.min(600, Math.max(5, Math.trunc(Number(form.get("minutes"))) || 60));
       f.double = form.get("double") === "1";
+      f.reverseLeg = form.get("reverseLeg") === "1";
       f.playoff = Math.trunc(Number(form.get("playoff")) || 0);
       f.minPlayers = Math.min(99, Math.max(0, Math.trunc(Number(form.get("minPlayers")) || 0)));
       f.regOpen = form.get("regOpen") === "1";
@@ -469,6 +604,9 @@ export function handler(state, save, env = process.env, clock = Date.now, mail =
       f.waiverText = cleanWaiverText(form.get("waiverText"));
       f.spiritMode = SPIRIT_MODES[form.get("spiritMode")] ? String(form.get("spiritMode")) : "";
       f.spiritShow = form.get("spiritShow") === "1";
+      for (const k of ["yellowsPerBan", "yellowBanGames", "redBanGames", "secondYellowBanGames"]) f[k] = String(form.get(k) ?? "").trim().slice(0, 3);
+      f.yellowEscalate = form.get("yellowEscalate") === "1";
+      f.disciplineShow = form.get("disciplineShow") === "1";
       const wasPublished = state.published, prev = wasPublished ? buildLeague(state.fields) : null;
       state.fields = f;
       rememberVersion(state, clock());
@@ -477,6 +615,8 @@ export function handler(state, save, env = process.env, clock = Date.now, mail =
         if (out.error) { save(); return send(400, adminPage(state, adminKey, `<p class="err">${esc(out.error)}</p>`, dayNumber(clock()), env, publicBase(req, env))); }
         state.published = true;
       }
+      // Pin the games dealt so far, so a later edit to the officials list leaves announced games alone.
+      if (state.published && !out.error) { const lo = leagueOfficials(state, out.schedule); if (lo) { state.refPicks = state.refPicks || {}; pinDealt(state.refPicks, lo.settled, clock()); } }
       save();
       let changeNote = "";
       if (wasPublished && prev && !prev.error && !out.error) {
@@ -502,10 +642,38 @@ export function handler(state, save, env = process.env, clock = Date.now, mail =
       }
       return send(303, "", "text/plain", { location: `${here}&note=${encodeURIComponent((out.error ? "Saved, but: " + out.error : "Saved." + (out.warnings.length ? " " + out.warnings.length + " warning(s): " + out.warnings[0] : "")) + changeNote)}` });
     }
+    if (req.method === "POST" && (url.pathname === "/admin/official" || url.pathname === "/admin/officials")) {
+      const out = buildLeague(state.fields), lo = out.error ? null : leagueOfficials(state, out.schedule);
+      if (!lo) return send(303, "", "text/plain", { location: `${here}&note=${encodeURIComponent("List officials and publish first.")}` });
+      state.refPicks = state.refPicks || {};
+      const day = dayNumber(clock());
+      let note;
+      if (url.pathname === "/admin/official") {
+        pinDealt(state.refPicks, lo.settled, clock());
+        const w = adminAssign(state.refPicks, lo.settled, lo.officials, String(form.get("fixture") || ""), String(form.get("name") || "").trim(), clock());
+        note = w.error ? w.error : `${w.game.homeName} v ${w.game.awayName}: ${String(form.get("name") || "").trim() || "open"}.`;
+      } else if (form.get("act") === "redeal") {
+        const n = clearUpcoming(state.refPicks, lo.settled, day);
+        pinDealt(state.refPicks, leagueOfficials(state, out.schedule).settled, clock());
+        note = `Dealt ${n} upcoming game${n === 1 ? "" : "s"} again.`;
+      } else {
+        pinDealt(state.refPicks, lo.settled, clock());
+        const n = fillOpen(state.refPicks, leagueOfficials(state, out.schedule).settled, lo.officials, day, clock());
+        note = `Filled ${n} open game${n === 1 ? "" : "s"}.`;
+      }
+      save();
+      return send(303, "", "text/plain", { location: `${here}&note=${encodeURIComponent(note)}#officials` });
+    }
     if (req.method === "GET" && url.pathname === "/admin/spirit.csv") {
       const out = buildLeague(state.fields);
       if (out.error) return send(404, "fix the league first\n", "text/plain");
       return send(200, "\ufeff" + spiritCsv(state.spirit || {}, out.schedule, spiritSettings(state.fields).mode), "text/csv; charset=utf-8", { "content-disposition": 'attachment; filename="sportsmanship.csv"', "cache-control": "no-store" });
+    }
+    if (req.method === "GET" && url.pathname === "/admin/discipline.csv") {
+      const out = buildLeague(state.fields);
+      if (out.error) return send(404, "fix the league first\n", "text/plain");
+      const dq = leagueDiscipline(state.fields, out.schedule, dayNumber(clock()));
+      return send(200, "\ufeff" + (dq ? disciplineCsv(dq.state, out.schedule.teams) : "player,team\r\n"), "text/csv; charset=utf-8", { "content-disposition": 'attachment; filename="suspensions.csv"', "cache-control": "no-store" });
     }
     if (req.method === "GET" && url.pathname === "/admin/waivers.csv") {
       return send(200, "\ufeff" + waiversCsv(state), "text/csv; charset=utf-8", { "content-disposition": 'attachment; filename="waivers.csv"', "cache-control": "no-store" });

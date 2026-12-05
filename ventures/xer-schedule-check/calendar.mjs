@@ -54,8 +54,11 @@ export function parseClndrData(s) {
 
 function hm(t) {
   const m = /^(\d{1,2}):(\d{2})$/.exec(t.trim());
-  if (!m) throw new Error(`calendar data: bad time '${t}'`);
-  return +m[1] * 60 + +m[2];
+  // 00:00 to 24:00 only: a time past the day's end (25:00, 17:60) would put
+  // working periods into the next day and silently shift every date
+  const v = m ? +m[1] * 60 + +m[2] : NaN;
+  if (!m || +m[2] > 59 || v > 24 * 60) throw new Error(`calendar data: bad time '${t}'`);
+  return v;
 }
 
 function periodOf(params) {
@@ -119,16 +122,18 @@ export class Calendar {
     return new Calendar({ id: row.clndr_id, name: row.clndr_name || "", week, exceptions, hoursPerDay: hpd });
   }
 
-  // Monday to Friday, `hours` a day from 08:00 with an hour's break at
-  // 12:00 once the day runs past noon (P6's own default pattern for 8 h)
-  static weekdays(hours = 8, id = "weekdays", name = "") {
+  // Monday to Friday (or the first `days` days from Monday: 6 adds
+  // Saturday, 7 is every day), `hours` a day from 08:00 with an hour's break
+  // at 12:00 once the day runs past noon (P6's own default pattern for 8 h)
+  static weekdays(hours = 8, id = "weekdays", name = "", days = 5) {
     const m = Math.round(hours * 60);
     const start = 8 * 60;
     let d;
     if (start + m <= 12 * 60) d = [[start, start + m]];
     else if (13 * 60 + (m - 240) <= DAY) d = [[start, 12 * 60], [13 * 60, 13 * 60 + (m - 240)]];
     else d = [[Math.max(0, DAY - m), DAY]];
-    return new Calendar({ id, name, week: [[], d, d, d, d, d, []], hoursPerDay: hours });
+    const week = [days >= 7 ? d : [], d, d, d, d, d, days >= 6 ? d : []];
+    return new Calendar({ id, name, week, hoursPerDay: hours });
   }
 
   static allDay() {
@@ -227,9 +232,23 @@ export class Calendar {
   // Working minutes from t1 to t2 (negative when t2 < t1).
   workBetween(t1, t2) {
     if (t2 < t1) return -this.workBetween(t2, t1);
-    let total = 0;
     const d1 = Math.floor(t1 / DAY);
     const d2 = Math.floor(t2 / DAY);
+    // A long span counts its whole days from week sums and the exception
+    // days inside it (binary search), not one day at a time: CPM calls this
+    // per activity and link, and a day walk made an 8,800-activity schedule
+    // spend 2.6 s here (docs/history/xer-schedule-check-cpm-perf-2026-11-26.md).
+    // Only the two end days are clamped to t1 and t2, as in the walk below.
+    if (d2 - d1 > 16 && Number.isFinite(t1) && Number.isFinite(t2)) {
+      const sums = this._daySums();
+      if (sums) return this._edgeWork(d1, t1, t2) + this._edgeWork(d2, t1, t2) + sums.whole(d1 + 1, d2 - 1);
+    }
+    return this._walkWork(d1, d2, t1, t2);
+  }
+
+  // working minutes of days d1..d2 clamped to [t1, t2], one day at a time
+  _walkWork(d1, d2, t1, t2) {
+    let total = 0;
     for (let d = d1; d <= d2; d++) {
       const base = d * DAY;
       for (const [a, b] of this.day(d)) {
@@ -239,5 +258,55 @@ export class Calendar {
       }
     }
     return total;
+  }
+
+  _edgeWork(d, t1, t2) {
+    return this._walkWork(d, d, t1, t2);
+  }
+
+  // Whole-day sums for workBetween, rebuilt when the week or the exceptions
+  // change (calreview.mjs adds exception days to a copy of a model's
+  // calendar). null when a period lies outside 0..24:00 or runs backwards,
+  // where a whole day is not simply the sum of its periods: those take the walk.
+  _daySums() {
+    const c = this._sums;
+    if (c && c.week === this.week && c.exc === this.exceptions && c.size === this.exceptions.size) return c.value;
+    const mins = (ps) => {
+      let m = 0;
+      for (const [a, b] of ps) {
+        if (!(a >= 0 && b <= DAY && b >= a)) return null;
+        m += b - a;
+      }
+      return m;
+    };
+    let value = null;
+    const wk = this.week.map((ps) => mins(ps || []));
+    if (this.week.length === 7 && wk.every((m) => m !== null)) {
+      const days = [...this.exceptions.keys()].filter((d) => Number.isInteger(d)).sort((a, b) => a - b);
+      const delta = [0]; // delta[k]: exception minus normal minutes over days[0..k-1]
+      let ok = days.length === this.exceptions.size;
+      for (const d of days) {
+        const m = mins(this.exceptions.get(d) || []);
+        if (m === null) { ok = false; break; }
+        delta.push(delta[delta.length - 1] + m - wk[(((d + 4) % 7) + 7) % 7]);
+      }
+      if (ok) {
+        const cum = [0]; // cum[k]: minutes of weekday indices 0..k-1, twice round
+        for (let k = 0; k < 14; k++) cum.push(cum[k] + wk[k % 7]);
+        const weekMin = cum[7];
+        const firstAt = (x) => { let lo = 0, hi = days.length; while (lo < hi) { const m = (lo + hi) >> 1; if (days[m] < x) lo = m + 1; else hi = m; } return lo; };
+        value = {
+          whole(lo, hi) {
+            if (hi < lo) return 0;
+            const n = hi - lo + 1;
+            const w = (((lo + 4) % 7) + 7) % 7;
+            const r = n % 7;
+            return Math.floor(n / 7) * weekMin + cum[w + r] - cum[w] + delta[firstAt(hi + 1)] - delta[firstAt(lo)];
+          },
+        };
+      }
+    }
+    this._sums = { week: this.week, exc: this.exceptions, size: this.exceptions.size, value };
+    return value;
   }
 }

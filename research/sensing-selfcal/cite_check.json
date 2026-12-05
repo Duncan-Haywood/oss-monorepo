@@ -1,4 +1,8 @@
 {
+ "doi:10.1016/0197-2456(86)90046-2": {
+  "checked": "2026-11-24",
+  "title": "Meta-analysis in clinical trials (1986)"
+ },
  "doi:10.1109/ICCV.2015.261": {
   "checked": "2026-11-18",
   "title": "Dense Continuous-Time Tracking and Mapping with Rolling Shutter RGB-D Cameras (2015)"
@@ -6,5 +10,13 @@
  "doi:10.1109/IROS.2012.6385773": {
   "checked": "2026-11-14",
   "title": "A benchmark for the evaluation of RGB-D SLAM systems (2012)"
+ },
+ "doi:10.1186/1471-2288-14-25": {
+  "checked": "2026-11-24",
+  "title": "The Hartung-Knapp-Sidik-Jonkman method for random effects meta-analysis is straightforward and considerably outperforms the standard DerSimonian-Laird method (2014)"
+ },
+ "doi:10.1186/s12874-015-0091-1": {
+  "checked": "2026-11-24",
+  "title": "Hartung-Knapp-Sidik-Jonkman approach and its modification for random-effects meta-analysis with few studies (2015)"
  }
 }

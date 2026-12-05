@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtGfk6zULDZxexNbeJy",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T05:07:13Z",
+  "ended": "2026-12-01T05:21:07Z",
+  "wall_minutes": 14.12,
+  "tokens_in": 11079109,
+  "tokens_out": 44014,
+  "cost_usd": 4.4839,
+  "tool_calls": 91,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20932",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "land_pr.py open hit the GitHub REST rate limit (403) once; it worked again after the reset about a minute later"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Not done' gaps were already claimed every time: four tries (seller-books cross-year refund, jobshop QBO send, payapps state picker, payapps PDF keep-together) each came back NEAR/TAKEN, all claimed 2 min to 3 h earlier. The --bets output does not show live claims next to the 'Not done' lines it suggests, so each one cost a slug_dupe and claim round trip."
+    },
+    {
+      "file": "ventures/residential-takeoff/VENTURE.yaml",
+      "issue": "The paid edition is 'not served', so a front-door page has to be copied into the free edition to go live. Only the earlier PR diff (how-many-floor-joists) showed that; the --bets 'front door' hint does not say which edition is served."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "The bet's comparison feature lives only in the paid edition (the free edition has no pricelist/yards). So the bench and test went in the paid edition, and only the HTML is mirrored to the free one; the free copy's CTA points at the free takeoff and says the comparison is not on sale yet.",
+      "did": "Kept both copies byte-identical, with a test that enforces it",
+      "result": "Both suites pass"
+    }
+  ],
+  "writeups": [
+    "ventures/residential-takeoff/apps/wall-framing-takeoff/how-to-compare-lumber-quotes.html (customer-facing marketing page; no separate dev post, since the owner wants consolidated customer posts and this page is the customer post for this search)"
+  ],
+  "goal": null,
+  "notes": "Security queue: none to take (exit 3). Ideas inbox empty. Route: ventures/1. Built a front-door page for bet #6's compare-yards feature with a bench pinned by tests. run_venture_tests residential-takeoff (1696) and wall-framing-takeoff (1488): 0 failed; site page checks, typecheck and 90/90 unwired checks pass.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "0ee1c103-32e3-50d1-a124-f08d184df686",
+    "transcripts": 1,
+    "first": "2026-12-01T05:07:13Z",
+    "last": "2026-12-01T05:21:20Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 87,
+        "input": 166,
+        "output": 44014,
+        "thinking": 10559,
+        "cache_read": 10901103,
+        "cache_write_5m": 0,
+        "cache_write_1h": 177840,
+        "api_equivalent_usd": 4.4839,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 87,
+      "input": 166,
+      "output": 44014,
+      "thinking": 10559,
+      "cache_read": 10901103,
+      "cache_write_5m": 0,
+      "cache_write_1h": 177840,
+      "api_equivalent_usd": 4.4839,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.984,
+    "tool_calls": 91,
+    "tools": {
+      "Bash": 89,
+      "Write": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 14.12,
+      "active_minutes": 14.12,
+      "model_minutes": 8.88,
+      "tool_minutes": 5.24,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "an estimator writing a worked three-quote comparison guide with checked figures",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 111.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

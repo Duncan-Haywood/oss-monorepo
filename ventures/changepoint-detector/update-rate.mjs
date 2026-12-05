@@ -64,20 +64,27 @@ export function partitionRates(z, { kind = 'bernoulli', mult = 1, penalty = null
   if (n > exactUpTo) return gridPartition(z, P, { kind, beta, minSegment, step: Math.ceil(n / exactUpTo) });
   const F = new Float64Array(n + 1).fill(Infinity), last = new Int32Array(n + 1);
   F[0] = -beta;
-  let cand = [0];
+  // cand holds the live start positions; fs[i] keeps F[cand[i]] + cost(cand[i], t) from the search so the
+  // pruning pass reuses it instead of computing the same cost a second time (same floats, same cuts).
+  let cand = new Int32Array(n + 1), nc = 1, keep = new Int32Array(n + 1);
+  const fs = new Float64Array(n + 1);
+  cand[0] = 0;
   for (let t = minSegment; t <= n; t++) {
     let best = Infinity, arg = 0;
-    for (const s of cand) {
+    for (let i = 0; i < nc; i++) {
+      const s = cand[i];
       if (t - s < minSegment) continue;
-      const v = F[s] + segmentCost(P, s, t, kind) + beta;
+      const c = F[s] + segmentCost(P, s, t, kind);
+      fs[i] = c;
+      const v = c + beta;
       if (v < best) { best = v; arg = s; }
     }
     F[t] = best; last[t] = arg;
     // PELT pruning (Killick, Fearnhead and Eckley 2012): drop s that can never be optimal again.
-    const keep = [];
-    for (const s of cand) if (t - s < minSegment || F[s] + segmentCost(P, s, t, kind) <= F[t]) keep.push(s);
-    if (t - minSegment + 1 >= minSegment) keep.push(t - minSegment + 1);
-    cand = keep;
+    let nk = 0;
+    for (let i = 0; i < nc; i++) { const s = cand[i]; if (t - s < minSegment || fs[i] <= best) keep[nk++] = s; }
+    if (t - minSegment + 1 >= minSegment) keep[nk++] = t - minSegment + 1;
+    const sw = cand; cand = keep; keep = sw; nc = nk;
   }
   const cuts = [];
   for (let t = n; t > 0; t = last[t]) if (last[t] > 0) cuts.push(last[t]);
@@ -95,6 +102,7 @@ function gridPartition(z, P, { kind, beta, minSegment, step }) {
   for (let t = step; t < n; t += step) pos.push(t);
   pos.push(n);
   const m = pos.length, F = new Float64Array(m).fill(Infinity), last = new Int32Array(m);
+  const fs = new Float64Array(m); // F[i] + cost(pos[i], t) from the search, reused by the pruning below
   F[0] = -beta;
   let cand = [0];
   for (let j = 1; j < m; j++) {
@@ -102,13 +110,15 @@ function gridPartition(z, P, { kind, beta, minSegment, step }) {
     let best = Infinity, arg = -1;
     for (const i of cand) {
       if (t - pos[i] < minSegment) continue;
-      const v = F[i] + segmentCost(P, pos[i], t, kind) + beta;
+      const c = F[i] + segmentCost(P, pos[i], t, kind);
+      fs[i] = c;
+      const v = c + beta;
       if (v < best) { best = v; arg = i; }
     }
     if (arg < 0) continue; // too close to the start for any segment
     F[j] = best; last[j] = arg;
     const keep = [];
-    for (const i of cand) if (t - pos[i] < minSegment || F[i] + segmentCost(P, pos[i], t, kind) <= F[j]) keep.push(i);
+    for (const i of cand) if (t - pos[i] < minSegment || fs[i] <= F[j]) keep.push(i);
     keep.push(j);
     cand = keep;
   }
@@ -377,7 +387,7 @@ export function updateRateLines(u, labels) {
     ? `a rounded walk carried forward on about ${pct(c.staleP)} of steps fits it better than the same walk only rounded, even allowing heavy-tailed jumps (likelihood ratio ${c.staleLR.toFixed(1)}, against 5.4 at the 1% level)`
     : `a move that ends two or more repeats is ${c.catchUpRatio.toFixed(1)}x the mean square of a move after a move`;
   const catchNote = caught.length
-    ? ` Around ${caught.map((c) => L(c.index)).join(', ')} most moves in the stickier stretch are one tick (${[...new Set(caught.map(tk))].join(' or ')}), but the moves that end runs of repeats grow with the run, as a stale figure catching up would (${caught.map(lrNote).join('; ')}), so those repeats read as staleness, not rounding.`
+    ? ` Around ${caught.map((c) => L(c.index)).join(', ')} most moves in the stickier stretch are one tick (${[...new Set(caught.map(tk))].join(' or ')}), but the moves that end runs of repeats grow with the run, as a stale figure catching up would (${caught.map(lrNote).join('; ')}), so those repeats read as staleness, not rounding. Trade prints resting at a bid or ask one tick wide can show the same pattern with nothing carried (on real exchange trades, 16 of 68 one-tick windows of prints were called stale: README "The shipped one-tick stale test on real one-tick feeds"), so for trade or quote data check the source's own timestamps before reading it as a stale feed.`
     : '';
   return [`Update-rate check: the share of steps that repeat the previous value exactly changed ${u.changes.length === 1 ? 'once' : `${u.changes.length} times`}: ${parts.join('; ')}.${why}${catchNote}`];
 }

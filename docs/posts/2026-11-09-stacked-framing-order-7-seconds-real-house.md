@@ -1,4 +1,5 @@
 ---
+folded_into: writing/how-a-framing-takeoff-picks-the-cheapest-lumber-order/
 title: "A whole-house lumber order on a real Revit model: 48 seconds to 7"
 seo_title: "Whole-house framing lumber order, cutting-stock optimiser, real IFC"
 date: 2026-11-09

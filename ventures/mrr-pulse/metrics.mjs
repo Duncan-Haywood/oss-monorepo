@@ -18,11 +18,36 @@ export function monthlyAmount(amount, interval, intervalCount = 1, quantity = 1)
 // and unpaid subscriptions are not revenue yet.
 export const COUNTED = new Set(["active", "past_due"]);
 
+// A map keyed by text a user controls (subscription ids from a CSV, price
+// nicknames). A plain {} answers "toString" or "constructor" with a function
+// and drops a "__proto__" key, so a plan named "toString" read NaN and an id
+// "__proto__" vanished from MRR (red team 2026-11-19). Read with has().
+// put() writes an own "__proto__" key into a plain object the way JSON.parse
+// does, so maps returned to callers stay plain objects.
+export const dict = (o) => Object.assign(Object.create(null), o);
+export const has = (o, k) => o != null && Object.hasOwn(o, k);
+export const put = (o, k, v) => {
+  if (k === "__proto__") Object.defineProperty(o, k, { value: v, writable: true, enumerable: true, configurable: true });
+  else o[k] = v;
+  return o;
+};
+
+// MRR maps are keyed by customer, not subscription: SaaS metrics count logos
+// (ChartMogul, Baremetrics and the usual definitions of logo churn and NRR all
+// do). Keyed by subscription, a customer who dropped an add-on read as a
+// churned logo, and one who swapped plans by cancel-and-create read as churn
+// plus new instead of expansion (quality audit 2026-11-21, defect 0). A
+// subscription with no customer id (a CSV with no customer column) stands for
+// its own customer, as in breakdown() (Stripe's sub_ and cus_ prefixes keep
+// the two kinds of id apart).
+export const customerKey = (s) => s.customer || s.id;
+const add = (o, k, v) => put(o, k, (has(o, k) ? o[k] : 0) + v);
+
 export function liveMap(subs, { countPastDue = true } = {}) {
   const out = {};
   for (const s of subs) {
     const ok = s.status === "active" || (countPastDue && s.status === "past_due");
-    if (ok && s.mrr > 0) out[s.id] = s.mrr;
+    if (ok && s.mrr > 0) add(out, customerKey(s), s.mrr);
   }
   return out;
 }
@@ -41,13 +66,31 @@ export const paidFrom = (s) => Math.max(s.created || 0, s.trialEnd || 0);
 const NEVER_PAID_STATUS = new Set(["incomplete", "incomplete_expired"]);
 const neverPaid = (s) => NEVER_PAID_STATUS.has(s.status) || Boolean(s.endedAt && s.endedAt <= paidFrom(s));
 
-export function mapAt(subs, t) {
+// When a subscription that is not paying now (unpaid, paused) and has no
+// ended_at stopped paying. Stripe records no date for either change, so it is
+// `stoppedAt` when the source knows one, otherwise "now": the subscription
+// paid until the sync that found it stopped and churns in the current month.
+// Before, it was dropped from every month, so 22 months of 5000 read 0 and its
+// churn was never booked (quality audit 2026-11-21, defect 2). Stripe's own
+// `paused` status only follows a trial that ended with no payment method, so
+// a CSV row marked paused with a trial end stopped there and never paid.
+const STOPPED_STATUS = new Set(["unpaid", "paused"]);
+export function stoppedAt(s, now) {
+  if (s.stoppedAt != null) return s.stoppedAt;
+  // A Stripe pause_collection keeps Stripe's status active (stripe.mjs reads it
+  // as paused with collectionPaused): it paid after any trial, so not this rule.
+  if (s.status === "paused" && s.trialEnd && !s.collectionPaused) return s.trialEnd;
+  return now;
+}
+
+export function mapAt(subs, t, now = Infinity) {
   const out = {};
   for (const s of subs) {
     if (!(s.mrr > 0) || !s.created || paidFrom(s) > t || NEVER_PAID_STATUS.has(s.status)) continue;
     if (s.endedAt && s.endedAt <= t) continue;
-    if (!s.endedAt && !["active", "past_due", "canceled"].includes(s.status)) continue;
-    out[s.id] = s.mrr;
+    if (!s.endedAt && STOPPED_STATUS.has(s.status)) { if (stoppedAt(s, now) <= t) continue; }
+    else if (!s.endedAt && !["active", "past_due", "canceled"].includes(s.status)) continue;
+    add(out, customerKey(s), s.mrr);
   }
   return out;
 }
@@ -57,13 +100,13 @@ export function mapAt(subs, t) {
 export function movements(prev, cur, ever = {}) {
   const m = { new: 0, expansion: 0, contraction: 0, churn: 0, reactivation: 0, newCount: 0, churnCount: 0, reactivationCount: 0 };
   for (const [id, v] of Object.entries(cur)) {
-    const p = prev[id];
+    const p = has(prev, id) ? prev[id] : undefined;
     if (p === undefined) {
-      if (ever[id]) { m.reactivation += v; m.reactivationCount++; } else { m.new += v; m.newCount++; }
+      if (has(ever, id) && ever[id]) { m.reactivation += v; m.reactivationCount++; } else { m.new += v; m.newCount++; }
     } else if (v > p) m.expansion += v - p;
     else if (v < p) m.contraction += p - v;
   }
-  for (const [id, p] of Object.entries(prev)) if (cur[id] === undefined) { m.churn += p; m.churnCount++; }
+  for (const [id, p] of Object.entries(prev)) if (!has(cur, id) || cur[id] === undefined) { m.churn += p; m.churnCount++; }
   return m;
 }
 
@@ -89,12 +132,12 @@ export function backfill(subs, now, months = 12) {
   const ever = {};
   const out = [];
   const d0 = new Date(now);
-  let prev = mapAt(subs, Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() - months + 1, 1) - 1);
-  for (const id of Object.keys(prev)) ever[id] = 1;
+  let prev = mapAt(subs, Date.UTC(d0.getUTCFullYear(), d0.getUTCMonth() - months + 1, 1) - 1, now);
+  for (const id of Object.keys(prev)) put(ever, id, 1);
   for (const { month, t } of monthEnds(now, months)) {
-    const cur = mapAt(subs, t);
+    const cur = mapAt(subs, t, now);
     const row = { ...emptyMonth(month), ...movements(prev, cur, ever), mrr: sum(cur), customers: Object.keys(cur).length, startMrr: sum(prev), startCustomers: Object.keys(prev).length, approximate: true };
-    for (const id of Object.keys(cur)) ever[id] = 1;
+    for (const id of Object.keys(cur)) put(ever, id, 1);
     out.push(row);
     prev = cur;
   }
@@ -108,7 +151,7 @@ export function applySync(state, cur, now) {
   const m = movements(state.last, cur, state.ever);
   for (const k of Object.keys(m)) row[k] += m[k];
   row.mrr = sum(cur); row.customers = Object.keys(cur).length; row.approximate = false;
-  for (const id of Object.keys(cur)) state.ever[id] = 1;
+  for (const id of Object.keys(cur)) put(state.ever, id, 1);
   state.last = cur; state.lastSyncAt = now;
   return m;
 }
@@ -151,7 +194,8 @@ export function minorExponent(currency = "usd") {
 }
 
 export function formatMoney(minor, currency = "usd") {
-  const major = minor / 10 ** minorExponent(currency);
+  // A change that rounds to nothing reads "$0", not "-$0" (red team 2026-11-19).
+  const raw = minor / 10 ** minorExponent(currency), major = Math.abs(raw) < 0.5 ? 0 : raw;
   try {
     return new Intl.NumberFormat("en-US", { style: "currency", currency: String(currency).toUpperCase(), maximumFractionDigits: 0 }).format(major);
   } catch { return `${major.toFixed(0)} ${currency}`; }
@@ -187,7 +231,7 @@ export function cohorts(subs, now, months = 12) {
 // to the headline MRR. atRisk is the past-due slice of that total (failed
 // payments still being retried): revenue to chase before it becomes churn. A customer with two subscriptions is one customer.
 export function breakdown(subs, { countPastDue = true, top = 5 } = {}) {
-  const plans = {}, customers = {};
+  const plans = dict(), customers = dict();
   let total = 0, atRisk = 0, atRiskSubs = 0;
   for (const s of subs) {
     const ok = s.status === "active" || (countPastDue && s.status === "past_due");
@@ -240,8 +284,8 @@ export function forecast(months, { horizon = 6, window = 3 } = {}) {
   return out;
 }
 
-// Customer concentration: how much of MRR sits with the largest subscriptions.
-// `live` is the {id: mrr} map of current subscriptions. Shares are of total
+// Customer concentration: how much of MRR sits with the largest customers.
+// `live` is the {customer: mrr} map from liveMap. Shares are of total
 // MRR; `top` lists the largest five by share only (no ids, so the API and the
 // dashboard carry no customer identifiers). Returns null with no MRR.
 export function concentration(live) {
@@ -250,7 +294,7 @@ export function concentration(live) {
   if (!total) return null;
   const share = (n) => v.slice(0, n).reduce((a, b) => a + b, 0) / total;
   const risk = share(1) >= 0.25 ? "high" : share(1) >= 0.1 || share(5) >= 0.5 ? "moderate" : "low";
-  return { subscriptions: v.length, top1: share(1), top5: share(5), top10: share(10), top: v.slice(0, 5).map((x) => x / total), risk };
+  return { customers: v.length, top1: share(1), top5: share(5), top10: share(10), top: v.slice(0, 5).map((x) => x / total), risk };
 }
 
 // Monthly history as CSV for a spreadsheet, an accountant or an investor deck.

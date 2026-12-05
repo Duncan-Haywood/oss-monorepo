@@ -45,7 +45,7 @@
     .warn { background: #fbf0d6; color: #5c460d; border-radius: 8px; padding: 8px 12px; margin: 8px 0; font-size: .92rem; }
     .legend span { display: inline-block; margin-right: 14px; font-size: .86rem; }
     .sw { display: inline-block; width: 11px; height: 11px; border-radius: 50%; vertical-align: middle; margin-right: 5px; box-sizing: border-box; }
-    .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+    .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 18px; }
     pre { background: #f2f5f9; border: 1px solid #dde3ec; border-radius: 8px; padding: 10px 12px; overflow-x: auto; font-size: .8rem; line-height: 1.45; }
     [hidden] { display: none !important; }
   </style>
@@ -222,11 +222,13 @@
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Free command line and agent access: <code>node cli.mjs places.csv --neighbors borders.csv --fdr</code> from the <a href="https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/spatial-autocorrelation" rel="noopener">source</a>.</p>
     <p>More tools for maps and many tests: <a href="../kriging-interpolation/">kriging interpolation</a> for the value between your sample points, <a href="../fdr-multiple-testing/">false-discovery-rate control</a> for many p-values at once, and <a href="../gaussian-process-regression/">Gaussian process regression</a> for smooth surfaces with uncertainty.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
   <script type="module">
     import { analyze, report } from "./engine.mjs";
-    import { US_INCOME_CSV, US_NEIGHBORS_CSV } from "./example-data.mjs";
+    let exampleDataLoad = null; // example-data.mjs is fetched after the page has loaded, off its critical path; an example press awaits it
+    const exampleData = () => (exampleDataLoad ??= import("./example-data.mjs").catch((e) => { exampleDataLoad = null; throw e; }));
+    addEventListener("load", () => exampleData().catch(() => {}), { once: true });
     import { record, setUsageOptOut, usageOptedOut } from "./usage.mjs";
     const $ = (sel) => document.querySelector(sel);
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -418,7 +420,8 @@
       $("#data").value = await file.text();
       $("#status").textContent = `Loaded ${file.name}.`;
     });
-    $("#ex-us").addEventListener("click", () => {
+    $("#ex-us").addEventListener("click", async () => {
+      const { US_INCOME_CSV, US_NEIGHBORS_CSV } = await exampleData();
       $("#data").value = US_INCOME_CSV; $("#neighbors").value = US_NEIGHBORS_CSV;
       $("#weights").value = "auto"; $("#vars").value = ""; $("#transform").value = "r";
       if (runAnalysis()) record("example_loaded");

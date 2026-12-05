@@ -35,8 +35,10 @@ owner: duncan
 # Liability: format and arithmetic checks on the user's own file; no warranty, not tax advice,
 # independent of the IRS, IRS and IRIS used nominatively.
 #
-# Every rule below is from memory of public IRS IRIS template / Pub 5717-style guidance; unverified.
-# No IRS template, schema or IRIS account was available. Specifically unverified: the column
+# Checked on irs.gov 2026-12-01: the TY2025 IRIS template formatting guidelines (column names, TIN
+# formats and types, name, address, city, ZIP, check-box, CF/SF, office code and account number rules)
+# and the Instructions for Forms 1099-MISC and 1099-NEC (2025 and Rev. December 2026 thresholds).
+# No IRIS account was available. Before that, every rule was from memory; the notes below date from then: the column
 # names and their order in the real IRIS CSV template (this tool uses its own layout and reads
 # names order-independently); the 1099-NEC threshold ($600 through 2025, $2,000 for payments
 # in 2026); the 1099-MISC per-box amounts ($600 most boxes, $10 royalties and substitute

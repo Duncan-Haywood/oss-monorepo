@@ -1,0 +1,392 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtHMynha1RYgEAtJmqj",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T21:26:47Z",
+  "ended": "2026-12-01T21:29:41Z",
+  "wall_minutes": 7.24,
+  "tokens_in": 4071176,
+  "tokens_out": 17707,
+  "cost_usd": 1.7709,
+  "tool_calls": 48,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21179",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "The step-3 note on equivalent mutants doesn't say to check for an earlier guard in the same loop. gauges-import's blank-row `continue` made a mutant equivalent, and it took a failed rerun plus a hand check to see that."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "Step 4b asks for an automated class-level guard. The two defects are domain rules (week counts, a close date in the future) with no lint-able shape across the repo.",
+      "did": "Added targeted tests in the existing suites instead, which CI runs on every PR.",
+      "result": "Both defects are guarded in CI. No new repo-wide check."
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "'Write about the work': a red-team fix in validation code has no reader-facing story worth a post.",
+      "did": "Put the write-up in this record and the PR body.",
+      "result": "No post."
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Picked CMMC (bet #4) because payapps and jobshop-quote had already had many red-team runs today. Ran `pnpm install --frozen-lockfile` in ventures/cmmc (14 s) so `targets` could see the vitest suites. Verification: tsc clean, 97 unit files / 983 tests passed, biome clean on the changed files.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/cmmc/apps/cmmc/src/shared/incidents.ts",
+        "test": "/home/user/oss-monorepo/ventures/cmmc/apps/cmmc/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/incidents.test.ts  (in ventures/cmmc/apps/cmmc)",
+        "seed": 230466221,
+        "commit": "f6c7c5ce9",
+        "sites": 156,
+        "baseline_seconds": 0.4,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/incidents.ts",
+            "line": 109,
+            "col": 64,
+            "operator": "const-plus-one",
+            "before": "const ISO_INSTANT = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,3})?)?Z$/;",
+            "after": "const ISO_INSTANT = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{2,3})?)?Z$/;",
+            "line_text": "const ISO_INSTANT = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d{1,3})?)?Z$/;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "new test: instants with 1 and 2 fractional digits accepted, 4 refused"
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/incidents.ts",
+            "line": 117,
+            "col": 14,
+            "operator": "lt-to-le",
+            "before": "return hour < 24 && minute < 60 && second < 60;",
+            "after": "return hour <= 24 && minute < 60 && second < 60;",
+            "line_text": "  return hour < 24 && minute < 60 && second < 60;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/incidents.ts",
+            "line": 117,
+            "col": 34,
+            "operator": "and-to-or",
+            "before": "return hour < 24 && minute < 60 && second < 60;",
+            "after": "return hour < 24 && minute < 60 || second < 60;",
+            "line_text": "  return hour < 24 && minute < 60 && second < 60;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/incidents.ts",
+            "line": 253,
+            "col": 24,
+            "operator": "eq-flip",
+            "before": "when: (r) => r.role === \"sub\",",
+            "after": "when: (r) => r.role !== \"sub\",",
+            "line_text": "    when: (r) => r.role === \"sub\",",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/incidents.ts",
+            "line": 355,
+            "col": 25,
+            "operator": "div-to-times",
+            "before": "const d = Math.floor(m / 1440);",
+            "after": "const d = Math.floor(m * 1440);",
+            "line_text": "  const d = Math.floor(m / 1440);",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "new test: fmtDuration over a day, and the reported_late message"
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/incidents.ts",
+            "line": 429,
+            "col": 17,
+            "operator": "false-to-true",
+            "before": "overdue: false,",
+            "after": "overdue: true,",
+            "line_text": "        overdue: false,",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "new test: a sub's untold higher tier in the preserve stage is never overdue"
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/incidents.ts",
+            "line": 481,
+            "col": 69,
+            "operator": "lt-to-le",
+            "before": "if (r.closedOn !== null && isInstant(r.discoveredAt) && r.closedOn < r.discoveredAt.slice(0, 10))",
+            "after": "if (r.closedOn !== null && isInstant(r.discoveredAt) && r.closedOn <= r.discoveredAt.slice(0, 10))",
+            "line_text": "  if (r.closedOn !== null && isInstant(r.discoveredAt) && r.closedOn < r.discoveredAt.slice(0, 10))",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "new test: closing on the day of discovery is accepted"
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/incidents.ts",
+            "line": 481,
+            "col": 95,
+            "operator": "const-plus-one",
+            "before": "if (r.closedOn !== null && isInstant(r.discoveredAt) && r.closedOn < r.discoveredAt.slice(0, 10))",
+            "after": "if (r.closedOn !== null && isInstant(r.discoveredAt) && r.closedOn < r.discoveredAt.slice(0, 11))",
+            "line_text": "  if (r.closedOn !== null && isInstant(r.discoveredAt) && r.closedOn < r.discoveredAt.slice(0, 10))",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "new test: closing on the day of discovery is accepted"
+          }
+        ]
+      },
+      {
+        "target": "ventures/cmmc/apps/cmmc/src/shared/gauges-import.ts",
+        "test": "/home/user/oss-monorepo/ventures/cmmc/apps/cmmc/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/gauges-import.test.ts test/unit/gauge-log-import.test.ts  (in ventures/cmmc/apps/cmmc)",
+        "seed": 176862423,
+        "commit": "f6c7c5ce9",
+        "sites": 129,
+        "baseline_seconds": 0.7,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/gauges-import.ts",
+            "line": 232,
+            "col": 15,
+            "operator": "neq-flip",
+            "before": "if (words[n] !== undefined) return { months: words[n] as number };",
+            "after": "if (words[n] === undefined) return { months: words[n] as number };",
+            "line_text": "  if (words[n] !== undefined) return { months: words[n] as number };",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/gauges-import.ts",
+            "line": 248,
+            "col": 42,
+            "operator": "const-plus-one",
+            "before": "const days = kind === \"weeks\" ? count * 7 : count;",
+            "after": "const days = kind === \"weeks\" ? count * 8 : count;",
+            "line_text": "  const days = kind === \"weeks\" ? count * 7 : count;",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "new test: 13/26/52/104 weeks; 52 weeks was itself a real defect (364 days unmapped), fixed"
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/gauges-import.ts",
+            "line": 254,
+            "col": 4,
+            "operator": "const-plus-one",
+            "before": "180: 6,",
+            "after": "181: 6,",
+            "line_text": "    180: 6,",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/gauges-import.ts",
+            "line": 425,
+            "col": 15,
+            "operator": "const-plus-one",
+            "before": "return c < 0 ? \"\" : unguard((table[r]?.[c] ?? \"\").replace(/\\r\\n?/g, \"\\n\").trim());",
+            "after": "return c < 1 ? \"\" : unguard((table[r]?.[c] ?? \"\").replace(/\\r\\n?/g, \"\\n\").trim());",
+            "line_text": "    return c < 0 ? \"\" : unguard((table[r]?.[c] ?? \"\").replace(/\\r\\n?/g, \"\\n\").trim());",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/gauges-import.ts",
+            "line": 437,
+            "col": 27,
+            "operator": "const-plus-one",
+            "before": "for (let r = headerRow + 1; r < table.length; r++) {",
+            "after": "for (let r = headerRow + 2; r < table.length; r++) {",
+            "line_text": "  for (let r = headerRow + 1; r < table.length; r++) {",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/gauges-import.ts",
+            "line": 461,
+            "col": 56,
+            "operator": "and-to-or",
+            "before": "if ((table[r] ?? []).some((v, c) => c !== col.tag && v.trim()))",
+            "after": "if ((table[r] ?? []).some((v, c) => c !== col.tag || v.trim()))",
+            "line_text": "      if ((table[r] ?? []).some((v, c) => c !== col.tag && v.trim()))",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "equivalent",
+            "caught_after_fix": false,
+            "note": "the loop skips a row with no non-blank cell before this line, and the tag cell's unguard() never turns a non-blank cell into '', so a row that reaches `if (!tag)` always has a non-blank cell in another column: `c !== col.tag && v.trim()` and `c !== col.tag || v.trim()` are both true there (also when there is no tag column, col.tag = -1). Checked by hand: the new test with a row of spaces passes with the mutant applied."
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/gauges-import.ts",
+            "line": 548,
+            "col": 16,
+            "operator": "or-to-and",
+            "before": "if (!read || read.months < CAL_INTERVAL_MIN || read.months > CAL_INTERVAL_MAX)",
+            "after": "if (!read && read.months < CAL_INTERVAL_MIN || read.months > CAL_INTERVAL_MAX)",
+            "line_text": "      if (!read || read.months < CAL_INTERVAL_MIN || read.months > CAL_INTERVAL_MAX)",
+            "caught": false,
+            "seconds": 0.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "new test: an unreadable interval and '0 months' are refused with the note"
+          },
+          {
+            "file": "ventures/cmmc/apps/cmmc/src/shared/gauges-import.ts",
+            "line": 572,
+            "col": 15,
+            "operator": "eq-flip",
+            "before": "if (status === \"active\" && intervalMonths === null) {",
+            "after": "if (status !== \"active\" && intervalMonths === null) {",
+            "line_text": "    if (status === \"active\" && intervalMonths === null) {",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/cmmc/apps/cmmc/src/shared/gauges-import.ts",
+        "issue": "parseIntervalMonths reads weeks but maps only lab day counts, so '52 weeks' (364 days) and '104 weeks' (728 days), the usual way a weeks-based gauge list writes annual and biennial, came in with no interval; an active gauge with no interval is left out of the import",
+        "patched": true
+      },
+      {
+        "file": "ventures/cmmc/apps/cmmc/src/shared/incidents.ts",
+        "issue": "validateIncident accepted a closedOn date in the future (every other date-only field in the app refuses one); a mistyped year closed the incident at once and hid its report-overdue warning and attention card",
+        "patched": true
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "c0f1f79d-4024-53a7-8b88-74b58828a011",
+    "transcripts": 1,
+    "first": "2026-12-01T21:26:47Z",
+    "last": "2026-12-01T21:34:02Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 48,
+        "input": 91,
+        "output": 17707,
+        "thinking": 4325,
+        "cache_read": 3993885,
+        "cache_write_5m": 0,
+        "cache_write_1h": 77200,
+        "api_equivalent_usd": 1.7709,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 48,
+      "input": 91,
+      "output": 17707,
+      "thinking": 4325,
+      "cache_read": 3993885,
+      "cache_write_5m": 0,
+      "cache_write_1h": 77200,
+      "api_equivalent_usd": 1.7709,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.981,
+    "tool_calls": 48,
+    "tools": {
+      "Bash": 48
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.24,
+      "active_minutes": 7.24,
+      "model_minutes": 4.01,
+      "tool_minutes": 3.23,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "senior engineer: read two modules, seed and triage 16 mutants, two fixes with tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 169.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

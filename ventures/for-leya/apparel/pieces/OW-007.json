@@ -1,0 +1,433 @@
+{
+ "id": "OW-007",
+ "name": "Wool cape coat with arm slits",
+ "category": "outerwear",
+ "occasion": [
+  "day",
+  "work",
+  "evening"
+ ],
+ "description": "Knee-length A-line cape coat in a wool-cashmere coating, falling from a shaped shoulder with no sleeves. A notch collar and four-button single-breasted front close it; welted vertical arm slits at the front let the hands out without opening the coat. Fully lined in cupro.",
+ "design_details": [
+  "Shaped shoulder with a dart from neck to shoulder point on each side so the cape sits on the body rather than tenting from the neck",
+  "Notch collar with 8 cm lapels, collar stand and under-collar in melton",
+  "Single-breasted, four 25 mm horn buttons, keyhole-free straight buttonholes",
+  "Vertical welted arm slits 16 cm long at the front, 2 cm double welts, set where the hands fall at rest",
+  "Centre back seam, no back vent; hem 5 cm, blind-stitched",
+  "Full cupro twill lining with a jump pleat at CB, free-hanging at hem with French tacks"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M130 42 Q100 50 78 100 C64 150 52 250 42 360 Q150 372 258 360 C248 250 236 150 222 100 Q200 50 170 42 Z\" fill=\"#fff\"/><path d=\"M126 34 Q150 28 174 34 L186 54 L174 60 L160 58 Q150 54 140 58 L126 60 L114 54 Z\" fill=\"#fff\"/><path d=\"M147 118 L102 72 L112 63 L126 60 L140 58 Z\" fill=\"#fff\"/><path d=\"M153 118 L198 72 L188 63 L174 60 L160 58 Z\" fill=\"#fff\"/><path d=\"M147 118 L147 366\" stroke-width=\"1.2\"/><path d=\"M143 122 L143 364\" stroke-width=\"1\" stroke-dasharray=\"3 2\"/><circle cx=\"154\" cy=\"140\" r=\"3.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"154\" cy=\"190\" r=\"3.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"154\" cy=\"240\" r=\"3.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"154\" cy=\"290\" r=\"3.2\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M90 172 L97 172 L100 236 L93 236 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M210 172 L203 172 L200 236 L207 236 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M86 168 L101 168 L104 240 L89 240 Z\" stroke-width=\"0.8\" stroke-dasharray=\"2 2\"/><path d=\"M214 168 L199 168 L196 240 L211 240 Z\" stroke-width=\"0.8\" stroke-dasharray=\"2 2\"/><path d=\"M48 352 Q150 363 252 352\" stroke-width=\"1\" stroke-dasharray=\"3 2\"/><path d=\"M110 60 L104 98 M190 60 L196 98\" stroke-width=\"0.8\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M130 42 Q100 50 78 100 C64 150 52 250 42 360 Q150 372 258 360 C248 250 236 150 222 100 Q200 50 170 42 Z\" fill=\"#fff\"/><path d=\"M126 34 Q150 28 174 34 L178 52 Q150 46 122 52 Z\" fill=\"#fff\"/><path d=\"M150 49 L150 368\" stroke-width=\"0.8\"/><path d=\"M112 56 L104 98 M188 56 L196 98\" stroke-width=\"0.8\"/><path d=\"M48 352 Q150 363 252 352\" stroke-width=\"1\" stroke-dasharray=\"3 2\"/><path d=\"M124 54 Q150 60 176 54\" stroke-width=\"0.8\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M60 40 L240 40 L240 360 L60 360 Z\" fill=\"#fff\"/><path d=\"M134 90 L166 90 L170 310 L138 310 Z\" fill=\"#fff\"/><path d=\"M126 82 L174 82 L178 318 L130 318 Z\" stroke-width=\"1\" stroke-dasharray=\"3 2\"/><path d=\"M150 90 L154 310\" stroke-width=\"1\"/><path d=\"M120 90 L114 90 M120 310 L114 310\" stroke-width=\"1.5\"/></svg>"
+ },
+ "base_size": "M (UK 12 / US 8 / EU 40)",
+ "size_range": [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Wool-cashmere coating, brushed face",
+   "composition": "90% wool, 10% cashmere",
+   "weight": "~550-600 gsm",
+   "width_cm": 150,
+   "consumption": 3.3,
+   "unit": "m",
+   "est_cost_per_unit": [
+    35,
+    70
+   ],
+   "alternatives": [
+    "100% wool melton 600 gsm (cheaper, firmer)",
+    "Double-faced wool for an unlined, hand-finished version (+labour, no lining)"
+   ],
+   "notes": "Brushed face has a nap: cut all pieces one way, nap down. Wide A-line panels nest poorly, so allow ~12% waste."
+  },
+  {
+   "role": "lining",
+   "name": "Cupro twill",
+   "composition": "100% cupro",
+   "weight": "~90 gsm",
+   "width_cm": 140,
+   "consumption": 3.0,
+   "unit": "m",
+   "est_cost_per_unit": [
+    8,
+    15
+   ]
+  },
+  {
+   "role": "interfacing",
+   "name": "Woven fusible for coatings",
+   "composition": "Cotton/viscose",
+   "weight": "~70 gsm",
+   "width_cm": 110,
+   "consumption": 1.0,
+   "unit": "m",
+   "est_cost_per_unit": [
+    5,
+    10
+   ],
+   "notes": "Fronts, facings, collar, slit welts and hem. Test fuse on the brushed coating."
+  },
+  {
+   "role": "under collar",
+   "name": "Wool melton",
+   "composition": "100% wool",
+   "weight": "~500 gsm",
+   "width_cm": 150,
+   "consumption": 0.15,
+   "unit": "m",
+   "est_cost_per_unit": [
+    20,
+    40
+   ]
+  }
+ ],
+ "trims": [
+  {
+   "name": "Front buttons",
+   "spec": "25 mm (40L) four-hole horn or corozo",
+   "qty": 4,
+   "placement": "CF",
+   "est_cost_each": [
+    1.5,
+    5
+   ]
+  },
+  {
+   "name": "Anchor buttons",
+   "spec": "15 mm flat plastic, behind each front button",
+   "qty": 4,
+   "placement": "Inside facing",
+   "est_cost_each": [
+    0.05,
+    0.2
+   ]
+  },
+  {
+   "name": "Spare button",
+   "spec": "As front, sewn to care label",
+   "qty": 1,
+   "est_cost_each": [
+    1.5,
+    5
+   ]
+  },
+  {
+   "name": "Shoulder support",
+   "spec": "Small felt/wadding shoulder shapes, 0.5 cm, to hold the shoulder line",
+   "qty": 2,
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Thread",
+   "spec": "Polyester core-spun Tex 40 for seams, silk buttonhole twist for buttonholes",
+   "qty": 1,
+   "est_cost_each": [
+    2,
+    5
+   ]
+  },
+  {
+   "name": "Labels",
+   "spec": "Woven main label, care/content label, hanger loop chain",
+   "qty": 3,
+   "est_cost_each": [
+    0.3,
+    1.5
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Cutting",
+   "spec": "Single ply, nap down, every piece on the same grain direction. Thread-trace the slit placement and roll line."
+  },
+  {
+   "area": "Shoulders",
+   "spec": "Neck-to-shoulder darts sewn, slashed and pressed open over a ham; small shoulder shapes tacked to the dart allowances to hold the line."
+  },
+  {
+   "area": "Arm slits",
+   "spec": "Double welt (2 x 1 cm) slit 16 cm long, fused behind, triangles secured, facing of lining-weight cupro inside so the hand passes cleanly; bar-tacked ends."
+  },
+  {
+   "area": "Collar and lapels",
+   "spec": "Fused fronts and top collar, melton under-collar cut on bias, hand pad-stitched along roll line; edges pressed and edge-stitched 0.6 cm (pick stitch in the atelier)."
+  },
+  {
+   "area": "Seams",
+   "spec": "1.5 cm plain seams pressed open, edges left raw since the coat is fully lined."
+  },
+  {
+   "area": "Lining",
+   "spec": "Bagged by machine at fronts, 2.5 cm CB jump pleat, slit openings finished through to the lining with a faced window. Hem free-hanging 2.5 cm above shell with 3 cm French tacks at seams."
+  },
+  {
+   "area": "Hem and press",
+   "spec": "5 cm hem, fused, catch-stitched by hand. Final press on a cape form with a pressing cloth, no shine."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Across shoulder",
+   "how": "Shoulder point to shoulder point along the shoulder curve",
+   "base": 40,
+   "tol": 1,
+   "grade": 1.2
+  },
+  {
+   "code": "B",
+   "name": "Chest",
+   "how": "Across at underarm level (12 cm below shoulder point), closed, doubled",
+   "base": 120,
+   "tol": 2,
+   "grade": 4
+  },
+  {
+   "code": "C",
+   "name": "Front length",
+   "how": "HPS to hem",
+   "base": 98,
+   "tol": 1,
+   "grade": 1
+  },
+  {
+   "code": "D",
+   "name": "Back length",
+   "how": "CB neck seam to hem",
+   "base": 96,
+   "tol": 1,
+   "grade": 1
+  },
+  {
+   "code": "E",
+   "name": "Hem sweep",
+   "how": "Along hem, closed, all round",
+   "base": 230,
+   "tol": 3,
+   "grade": 6
+  },
+  {
+   "code": "F",
+   "name": "Arm slit length",
+   "how": "Slit opening top to bottom",
+   "base": 16,
+   "tol": 0.3,
+   "grade": 0
+  },
+  {
+   "code": "G",
+   "name": "Slit position",
+   "how": "HPS straight down to top of slit",
+   "base": 42,
+   "tol": 0.5,
+   "grade": 0.5
+  },
+  {
+   "code": "H",
+   "name": "Lapel width",
+   "how": "Widest point, edge to roll line, perpendicular",
+   "base": 8,
+   "tol": 0.3,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "length",
+   "label": "Length",
+   "default": "knee",
+   "choices": [
+    {
+     "id": "hip",
+     "label": "Short cape, hip length",
+     "instructions": "Shorten 30 cm and reduce sweep; arm slits become side openings at the hem line - replace slits with open side seams from 42 cm down.",
+     "pom_delta": {
+      "C": -30,
+      "D": -30,
+      "E": -55
+     },
+     "material_delta": -1.0,
+     "labour_delta_minutes": -40
+    },
+    {
+     "id": "knee",
+     "label": "Knee (base)"
+    },
+    {
+     "id": "midi",
+     "label": "Midi",
+     "instructions": "Lengthen 18 cm, keep flare angle; add 1 cm to slit-to-hem balance check.",
+     "pom_delta": {
+      "C": 18,
+      "D": 18,
+      "E": 30
+     },
+     "material_delta": 0.6,
+     "labour_delta_minutes": 15
+    }
+   ]
+  },
+  {
+   "id": "collar",
+   "label": "Collar",
+   "default": "notch",
+   "choices": [
+    {
+     "id": "notch",
+     "label": "Notch collar (base)"
+    },
+    {
+     "id": "stand",
+     "label": "Funnel stand collar, concealed fly front",
+     "instructions": "Replace lapels with a 7 cm funnel stand; buttons concealed behind a fly placket. Extend to 5 buttons.",
+     "pom_delta": {
+      "H": -8
+     },
+     "material_delta": 0.1,
+     "labour_delta_minutes": 30,
+     "cost_delta": [
+      0,
+      2
+     ]
+    },
+    {
+     "id": "shawl",
+     "label": "Shawl collar with tie belt",
+     "instructions": "Grown-on shawl collar, no buttons, 5 cm self tie belt through internal side loops. Saves roughly $2-6 in materials/trims (not modelled as a negative delta).",
+     "pom_delta": {
+      "H": 2
+     },
+     "material_delta": 0.35,
+     "labour_delta_minutes": 20
+    }
+   ]
+  },
+  {
+   "id": "slits",
+   "label": "Arm openings",
+   "default": "welt",
+   "choices": [
+    {
+     "id": "welt",
+     "label": "Vertical welted slits (base)"
+    },
+    {
+     "id": "side",
+     "label": "Open side seams from shoulder line",
+     "instructions": "Leave side seam open 30 cm from 12 cm below shoulder; face openings; remove welts.",
+     "pom_delta": {
+      "F": 14
+     },
+     "labour_delta_minutes": -20
+    },
+    {
+     "id": "half_sleeve",
+     "label": "Inner half-sleeves",
+     "instructions": "Add knit-cuffed cupro inner sleeves joined behind the slits for warmth.",
+     "material_delta": 0,
+     "labour_delta_minutes": 50,
+     "cost_delta": [
+      10,
+      20
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lining",
+   "label": "Lining",
+   "default": "cupro",
+   "choices": [
+    {
+     "id": "cupro",
+     "label": "Cupro twill (base)"
+    },
+    {
+     "id": "silk",
+     "label": "Silk twill or printed silk",
+     "instructions": "Swap lining fabric; stay-stitch silk at CB and slit windows.",
+     "labour_delta_minutes": 15,
+     "cost_delta": [
+      45,
+      90
+     ]
+    },
+    {
+     "id": "unlined",
+     "label": "Unlined double-faced wool",
+     "instructions": "Change shell to double-faced wool; seams split and hand-closed, edges turned in and slip-stitched. Atelier only. Saves roughly $15-30 in materials/trims (not modelled as a negative delta).",
+     "material_delta": 0,
+     "labour_delta_minutes": 240
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Camel",
+  "Black",
+  "Charcoal",
+  "Navy",
+  "Oatmeal"
+ ],
+ "mtm_measurements": [
+  "Across back shoulder",
+  "Shoulder slope (or photo from behind)",
+  "Chest",
+  "Bicep circumference (arm movement inside the cape)",
+  "HPS to elbow (arm slit placement)",
+  "HPS to desired hem",
+  "Neck base",
+  "Height (with shoes)",
+  "Usual layers worn underneath"
+ ],
+ "labour_minutes": [
+  300,
+  450
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Good route; a tailor or coat maker handles this well. Toile in calico to set the shoulder darts and slit height on the client's arms at rest. Two fittings."
+  },
+  "mtm_factory": {
+   "notes": "Straightforward for a coat factory; slit height must be measured from the client (HPS to elbow), not graded."
+  },
+  "bulk_factory": {
+   "notes": "Low-risk coat construction; wide panels raise fabric cost per unit. Nap-down cutting must be specified.",
+   "moq": [
+    50,
+    150
+   ]
+  }
+ },
+ "qc": [
+  "Cape hangs level and balanced front to back on a size-correct form; hem level within 0.5 cm",
+  "Arm slit welts equal width, corners square with no fraying; slits symmetrical within 0.5 cm",
+  "Lapels roll evenly, collar sits on the neck with no gap at CB",
+  "Nap direction consistent across all panels",
+  "Lining does not pull or show below hem; jump pleat intact",
+  "Buttonholes clean, buttons shanked to the coating thickness",
+  "Measurements within tolerance on POM A-H"
+ ],
+ "care": "Dry clean only. Brush after wear with a soft clothes brush; hang on a broad-shouldered hanger.",
+ "labels": "Main label at CB neck facing; care/content label at left inside facing with spare button.",
+ "packaging": "Hung on a broad wooden shoulder hanger in a breathable garment bag.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "The cape coat with arm slits is a generic outerwear form. No branded hardware, monogram buttons, signature lining print or logo. Plain horn buttons, standard notch collar."
+ },
+ "open_questions": [
+  "Notch collar or funnel collar is the biggest look decision; confirm with the client before toile."
+ ]
+}

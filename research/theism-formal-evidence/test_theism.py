@@ -390,10 +390,6 @@ def test_e24_separability_block_algebra():
                     pairs.add((Rr, w))
     assert len(pairs) == 36
 
-if __name__ == "__main__":
-    for name, fn in list(globals().items()):
-        if name.startswith("test_"):
-            fn(); print("ok", name)
 
 
 def test_swinburne_reproduced_exactly():
@@ -449,3 +445,137 @@ def test_e27_separability_is_hypergraph_two_colouring():
         R = e27.frame(pts, edges)
         assert (e27.separable_bt(R, 0, 1) is not None) == e27.two_col(pts, edges)
         assert e27.separable_brute(R, len(R), 0, 1) == e27.two_col(pts, edges)
+
+
+def test_e28_frame_classes():
+    """E28: separability is NP-hard already on reflexive frames (H32 (e)), never holds once v
+    reaches w, always holds when v is on no cycle, and in transitive frames iff not v R v."""
+    e28 = _load("e28_frame_classes")
+    import itertools as it
+    for labs in it.product(e28.LABELS, repeat=3):
+        assert e28.cond_labels(labs) == e28.lemma(labs)
+    for edges in [((0, 1),), ((0,),), ((0, 1), (1, 2), (0, 2)), ((0, 1, 2), (0, 1))]:
+        pts = sorted({p for e in edges for p in e})
+        R = e28.kt_frame(pts, edges)
+        assert all(t in R[t] for t in R)
+        wit = e28.separable_bt(R, 0, 1)
+        assert (wit is not None) == e28.two_col(pts, edges)
+        if wit is not None:
+            assert e28.check_witness(R, 0, 1, *wit)
+    R = e28.kt_frame([0, 1], ((0, 1),))
+    assert e28.sep_lemma(R, 0, 1)
+    # transitive: S4 chain never separable; irreflexive successor separable
+    R = {0: [0, 1], 1: [1]}
+    assert e28.separable_bt(R, 0, 1) is None
+    R = {0: [1, 2], 1: [2], 2: [2]}
+    assert e28.separable_bt(R, 0, 1) is not None
+    # symmetric: never
+    R = {0: [1], 1: [0, 2], 2: [1]}
+    assert e28.separable_bt(R, 0, 1) is None
+    Rg = {0: [0], 1: [1, 5, 6], 2: [2, 4, 5], 3: [0, 1, 3], 4: [3, 4], 5: [3, 5], 6: [0, 3, 6]}
+    assert e28.gac(Rg, 2, 4) and not e28.separable_brute(Rg, 7, 2, 4)
+
+
+def test_e29_euclidean():
+    """E29: on Euclidean frames v is separable iff some successor of v is not a successor of
+    w (H33 b), never when w R w (c), and exactly when v has no back witness (d)."""
+    e29 = _load("e29_euclidean")
+    R = {0: [1], 1: [1, 2], 2: [1, 2]}
+    assert e29.is_eucl(R, 3)
+    assert e29.separable_brute(R, 3, 0, 1) and e29.rule(R, 0, 1) and not e29.back(R, 0, 1)
+    R = e29.eucl_closure({0: [0, 1], 1: [2], 2: []}, 3)
+    assert e29.is_eucl(R, 3) and 0 in R[0]
+    assert not e29.separable_brute(R, 3, 0, 1) and not e29.rule(R, 0, 1) and e29.back(R, 0, 1)
+    import random
+    rng = random.Random(0)
+    viol = dict.fromkeys(["a_same_successors", "b_rule", "c_refl_or_trans", "d_back", "e_trans_at_w"], 0)
+    for _ in range(200):
+        R = e29.eucl_closure({t: [s for s in range(4) if rng.random() < 0.3] for t in range(4)}, 4)
+        e29.check(R, 4, viol)
+    assert sum(viol.values()) == 0
+
+
+def test_e30_sat_encoding_matches_exhaustive_search():
+    """E30: the CNF of H34 (a) is satisfiable iff v is separable (stdlib DPLL, so no PySAT
+    needed), within its size bound, and decides E27's and E28's reduction frames."""
+    e30 = _load("e30_sat")
+    import itertools as it
+    for n in range(1, 4):
+        for rows in it.product(range(1 << n), repeat=n):
+            R = {t: [s for s in range(n) if rows[t] >> s & 1] for t in range(n)}
+            for w in range(n):
+                for v in R[w]:
+                    cl, a, s, nv = e30.encode(R, w, v)
+                    bv, bc = e30.size_bound(R, w, v)
+                    assert nv <= bv and len(cl) <= bc
+                    wit = e30.separable_sat(R, w, v, solver=e30.dpll)
+                    assert (wit is not None) == e30.separable_brute(R, n, w, v)
+                    if wit is not None:
+                        assert e30.check_witness(R, w, v, *wit)
+    fano = [(0, 1, 2), (0, 3, 4), (0, 5, 6), (1, 3, 5), (1, 4, 6), (2, 3, 6), (2, 4, 5)]
+    assert not e30.two_col_brute(7, fano) and e30.two_col_brute(7, fano[:6])
+    # K reduction of the Fano plane (not 2-colourable) and of the plane minus a line
+    assert e30.separable_sat(e30.kfr(list(range(7)), fano), 0, 1, solver=e30.dpll) is None
+    R6 = e30.kfr(list(range(7)), fano[:6])
+    assert e30.check_witness(R6, 0, 1, *e30.separable_sat(R6, 0, 1, solver=e30.dpll))
+    # KT reduction (plain DPLL is slow on its Fano frame, as backtracking is): a triangle
+    tri = [(0, 1), (1, 2), (0, 2)]
+    assert e30.separable_sat(e30.kt_frame([0, 1, 2], tri), 0, 1, solver=e30.dpll) is None
+    R2 = e30.kt_frame([0, 1, 2], tri[:2])
+    assert e30.check_witness(R2, 0, 1, *e30.separable_sat(R2, 0, 1, solver=e30.dpll))
+
+
+def test_e31_lean_enc_matches_encode_and_non_successors_separable():
+    """E31 (e): the clauses Lean's `Enc` admits equal E30's `encode` on every relation up to 3
+    worlds; every non-successor is separable (`sep_of_not_succ`); and the `need_succ` frame is
+    separable with an unsatisfiable encoding."""
+    e31 = _load("e31_sat_lean")
+    e30 = e31.e30
+    import itertools as it
+    for n in range(1, 4):
+        for bits in it.product(range(1 << n), repeat=n):
+            R = {t: [x for x in range(n) if bits[t] >> x & 1] for t in range(n)}
+            for w in range(n):
+                for v in range(n):
+                    if v in R[w]:
+                        assert set(e31.encode_named(R, w, v)) == e31.lean_clauses(R, w, v)
+                    else:
+                        assert e30.separable_brute(R, n, w, v)
+    d = {0: [], 1: [1]}
+    assert e30.separable_brute(d, 2, 0, 1)
+    assert e30.separable_sat(d, 0, 1, solver=e30.dpll) is None
+
+
+def test_e32_church_cruxes_rechecked_without_sat():
+    """Every reported MUS is unsatisfiable and minimal by logic.py's own checker; the
+    reported hitting sets meet every MUS. Needs no PySAT."""
+    import json
+    e32 = _load("e32_church_cruxes")
+    r = json.loads((Path(__file__).resolve().parent / "experiments" / "e32_church_cruxes" / "results.json").read_text())
+    muses = [x["mus"] for x in r["mus"]]
+    assert len(muses) == 12 and all(e32.recheck(x) for x in muses)
+    assert not any("fM" in x for x in muses)
+    for k, hs in r["hitting"].items():
+        sets = muses if k != "shared_only" else [x for x in muses if set(x) != {"a1", "dA1"}]
+        assert all(set(h) & set(s) for h in hs for s in sets)
+    # H3 refuted only at the Immaculate Conception: both of its sets force 3 contested claims
+    assert {d: v["min_contested"] for d, v in r["by_denial"].items()} == {
+        "dF": 2, "dP": 2, "dR": 2, "dI": 3, "dA1": 2, "dH": 2}
+
+
+def test_e32_enumeration_reproduces_with_sat():
+    import pytest
+    pytest.importorskip("pysat")
+    e32 = _load("e32_church_cruxes")
+    r = e32.run()
+    assert r["consistent"] == {"catholic": True, "orthodox": True}
+    assert r["n_mus"] == 12 and r["recheck_all_ok"] and r["e1_crosscheck"]["agree"]
+    assert [len(r["hitting"][k][0]) for k in ("any_contested", "catholic_only", "orthodox_only", "any_claim")] == [5, 5, 6, 2]
+    assert r["position_extensions"] == {"orthodox": ["sI", "sM"], "catholic": []}
+    assert r["membership_nontrivial"]["a2"] == 9 and r["membership_nontrivial"]["sV"] == 4
+
+
+if __name__ == "__main__":
+    for name, fn in list(globals().items()):
+        if name.startswith("test_"):
+            fn(); print("ok", name)

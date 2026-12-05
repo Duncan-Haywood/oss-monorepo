@@ -4,14 +4,18 @@
 Run with: python3 -m unittest portfolio/router/test_allocate.py
 (or: cd portfolio/router && python3 -m unittest test_allocate)
 """
-import copy
 import json
+import pickle
 import tempfile
 import unittest
 from pathlib import Path
+from urllib.parse import urlsplit
 
 from allocate import (
+    bet_side_note,
     claim_note,
+    load_bet_sides,
+    title_bets,
     claims_by_venture,
     deepen_to_window,
     recent_commits,
@@ -53,14 +57,15 @@ def load_ventures(*args, **kwargs):
     Twelve tests loaded the real tree, ~10 s each without libyaml (the CI
     runner's case). Calls with the default tree share one parse and get a deep
     copy, so a test that mutates its list cannot leak into another; calls with
-    their own directory still parse fresh.
+    their own directory still parse fresh. The copy is a pickle round trip,
+    about ten times cheaper than deepcopy (2 s of the module's 8 s, 2026-11-25).
     """
     global _REAL_VENTURES
     if args and args[0] != VENTURES_DIR or kwargs:
         return _load_ventures(*args, **kwargs)
     if _REAL_VENTURES is None:
-        _REAL_VENTURES = _load_ventures(VENTURES_DIR)
-    return copy.deepcopy(_REAL_VENTURES)
+        _REAL_VENTURES = pickle.dumps(_load_ventures(VENTURES_DIR), pickle.HIGHEST_PROTOCOL)
+    return pickle.loads(_REAL_VENTURES)
 
 
 def make(
@@ -522,6 +527,37 @@ class MeritTests(unittest.TestCase):
         self.assertTrue(all("merit" in item for item in queue))
 
 
+class ParsedYamlMemoTests(unittest.TestCase):
+    """_load_yaml parses each distinct text once but hands every caller its own objects."""
+
+    def test_fresh_objects_per_call_and_edits_reparse(self):
+        import allocate
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "VENTURE.yaml"
+            path.write_text("name: memo-probe\nkill_criteria:\n  - one\nwhen: 2026-11-25\n")
+            first = allocate._load_yaml(path)
+            first["kill_criteria"].append("leaked")
+            second = allocate._load_yaml(path)
+            self.assertEqual(second["kill_criteria"], ["one"])
+            self.assertIsNot(first, second)
+            self.assertEqual(type(second["when"]).__name__, "date")
+            path.write_text("name: memo-probe-2\n")
+            self.assertEqual(allocate._load_yaml(path), {"name": "memo-probe-2"})
+            path.write_text("")
+            self.assertEqual(allocate._load_yaml(path), {})
+
+    def test_memo_gives_the_same_ventures_as_a_cold_parse(self):
+        import allocate
+        warm = _load_ventures(VENTURES_DIR)
+        saved = dict(allocate._PARSED)
+        allocate._PARSED.clear()
+        try:
+            cold = _load_ventures(VENTURES_DIR)
+        finally:
+            allocate._PARSED.update(saved)
+        self.assertEqual(warm, cold)
+
+
 class LoadRealVenturesTests(unittest.TestCase):
     """Sanity check against the real repo layout, not just synthetic data."""
 
@@ -534,7 +570,9 @@ class LoadRealVenturesTests(unittest.TestCase):
             and (p / "VENTURE.yaml").is_file()
             and not (p / "NOT-A-VENTURE").is_file()
         }
-        self.assertEqual({v.name for v in ventures}, expected_dirs)
+        # Paid bets built only in private-monorepo come from their flagship `app:`.
+        app_only = {v.name for v in ventures if v.flagship_app and v.name not in expected_dirs}
+        self.assertEqual({v.name for v in ventures} - app_only, expected_dirs)
         self.assertTrue(ventures, "expected at least one venture with a VENTURE.yaml")
 
     def test_ranking_real_ventures_does_not_raise(self):
@@ -840,6 +878,16 @@ class FlagshipTests(unittest.TestCase):
         self.assertIn("archive.org REFUSED; github.com answers", out)
         self.assertNotIn("probed just now", venture_report("deep", [v]))
 
+    def test_venture_report_leaves_an_item_on_a_refused_host_unnumbered(self):
+        # friction 2026-11-21..24: hosts line said REFUSED, item still numbered
+        v = self.flag("deep", 0, "history. Next: fit the ramp on the github.com set; "
+                                 "next: a vintage read from alfred.stlouisfed.org")
+        out = venture_report("deep", [v], probe=lambda url: "github" in url)
+        self.assertIn("1. [next] fit the ramp on the github.com set", out)
+        self.assertIn("(alfred.stlouisfed.org REFUSED just now) a vintage read", out)
+        self.assertNotIn("2. [next]", out)
+        self.assertIn("2. [next] a vintage", venture_report("deep", [v]))
+
     def test_load_flagship_hosts_takes_a_list_or_a_string(self):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "flagships.yaml"
@@ -860,6 +908,38 @@ class FlagshipTests(unittest.TestCase):
             self.assertEqual(load_flagships(p), {})
             p.write_text("flagships:\n  - venture: a\n    next: do a\n  - venture: b\n")
             self.assertEqual(load_flagships(p), {"a": (0, "do a"), "b": (1, "")})
+
+    def test_bet_with_only_an_app_gets_a_deepen_row_pointing_at_it(self):
+        """A paid bet built only in private-monorepo (2026-11-24 ranking) has no
+        VENTURE.yaml here; its row is still routed, at its rank, to its `app:`."""
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            (root / "ventures" / "old-tool").mkdir(parents=True)
+            (root / "ventures" / "old-tool" / "VENTURE.yaml").write_text("name: old-tool\nstage: prototype\n")
+            (root / "ledger").mkdir()
+            flags = root / "flagships.yaml"
+            flags.write_text("flagships:\n"
+                             "  - venture: payapps\n    bet: 1\n    app: private-monorepo/apps/payapps\n"
+                             "    next: build pay apps\n"
+                             "  - venture: old-tool\n    demoted: no bet\n    next: old work\n")
+            vs = _load_ventures(root / "ventures", root / "ledger", root / "scores.json", flags)
+            by = {v.name: v for v in vs}
+            self.assertEqual(by["payapps"].flagship_rank, 0)
+            self.assertEqual(by["payapps"].flagship_app, "private-monorepo/apps/payapps")
+            self.assertIsNone(by["old-tool"].flagship_app)
+            self.assertEqual([v.name for v in rank(vs)][:2], ["payapps", "old-tool"])
+            task = next_task(by["payapps"])
+            self.assertTrue(task.startswith("Deepen (flagship 1): Work in private-monorepo/apps/payapps"))
+            self.assertIn("build pay apps", task)
+            self.assertIn("attach private-monorepo", task)
+            # Moved to this repository (PayApps, 2026-11-27): no private clone to attach.
+            flags.write_text(flags.read_text().replace("private-monorepo/apps/payapps",
+                                                       "ventures/payapps/apps/payapps"))
+            vs = _load_ventures(root / "ventures", root / "ledger", root / "scores.json", flags)
+            task = next_task({v.name: v for v in vs}["payapps"])
+            self.assertTrue(task.startswith("Deepen (flagship 1): Work in ventures/payapps/apps/payapps in this repository"))
+            self.assertIn("roadmap_claim.py payapps", task)
+            self.assertNotIn("attach private-monorepo", task)
 
     def test_every_listed_flagship_is_a_real_routable_venture(self):
         names = {v.name for v in load_ventures()}
@@ -973,6 +1053,38 @@ class StartHereTests(unittest.TestCase):
         self.assertIsNone(start_here(queue, live, now=now))
         self.assertIn("older open PRs: #17310", claim_note(stalled["a"], now=now))
 
+    def test_bet_side_note_groups_live_prs_by_surface(self):
+        # 2026-11-25: six open PRs worked bet 1's guides while its row (payapps)
+        # looked free, because none of their titles named "payapps".
+        from datetime import datetime, timezone
+        now = datetime(2026, 11, 25, 10, 0, tzinfo=timezone.utc)
+        sides = {"payapps": (1, ["pay-application-generator", "pay-app-guides"]),
+                 "jobshop-quote": (2, ["machine-shop-guides"]),
+                 "cmmc": (4, ["machine-shop-guides"])}
+        prs = [(18915, "pay-app-guides: cash forecast (bet #1 front door) + post", "2026-11-25T09:00:00Z"),
+               (18927, "docs: PayApps opening balance (private PRs 71, 72) agent doc (bet #1)", "2026-11-25T09:50:00Z"),
+               (18790, "pay-app-guides: Texas waivers", "2026-11-25T01:00:00Z"),
+               (18934, "machine-shop-guides: FAI checker (bets #2/#4 front door) + post", "2026-11-25T09:30:00Z"),
+               (18931, "quality fix: lawn-care-bid-calculator", "2026-11-25T09:40:00Z")]
+        note = bet_side_note("payapps", sides, prs, now=now)
+        self.assertIn("bet 1 live PRs", note)
+        self.assertIn("pay-app-guides #18915 (1h)", note)
+        self.assertIn("the app #18927 (0h)", note)
+        self.assertNotIn("18790", note)  # older than CLAIM_FRESH_HOURS
+        self.assertNotIn("18934", note)
+        self.assertIn("none on pay-application-generator", note)
+        self.assertIn("machine-shop-guides #18934", bet_side_note("cmmc", sides, prs, now=now))
+        self.assertEqual(bet_side_note("ai-bookkeeper", sides, prs, now=now), "")
+        self.assertEqual(bet_side_note("payapps", sides, None, now=now), "")
+        self.assertEqual(title_bets("x (bets #2/#4 front door)"), {2, 4})
+        self.assertEqual(title_bets("x (bet #1) and bets #3 and #5"), {1, 3, 5})
+        self.assertEqual(title_bets("alphabet #9"), set())
+
+    def test_every_bet_row_loads_its_front_doors(self):
+        sides = load_bet_sides()
+        self.assertIn("pay-app-guides", sides["payapps"][1])
+        self.assertEqual(sides["payapps"][0], 1)
+
     def test_session_spreads_concurrent_runs_over_free_rows(self):
         from datetime import datetime, timezone
         now = datetime(2026, 11, 11, 10, 0, tzinfo=timezone.utc)
@@ -987,6 +1099,121 @@ class StartHereTests(unittest.TestCase):
                          start_here(queue, {}, now=now, session="abc"))
         # One free row: every session gets it.
         self.assertEqual(start_here(queue[:2], {}, now=now, session="abc"), (1, "v0"))
+
+    def test_sessions_on_the_same_row_take_different_item_ranks(self):
+        # #18131/#18132, 2026-11-21: two sessions 7 s apart drew one row and
+        # both took its first item. The item rank hashes separately from the row.
+        from allocate import ITEM_SPREAD, item_rank, item_rank_note
+        self.assertEqual(item_rank(None), 1)
+        self.assertIn("first open item", item_rank_note(None))
+        ranks = [item_rank(f"session_{n}") for n in range(300)]
+        self.assertEqual(set(ranks), set(range(1, ITEM_SPREAD + 1)))
+        self.assertEqual(item_rank("abc"), item_rank("abc"))
+        # Of sessions sharing a row, about a third (not all) share an item rank.
+        queue = [{"venture": f"v{i}", "flagship": True, "task": "Deepen (flagship): x"}
+                 for i in range(6)]
+        by_row: dict = {}
+        for n in range(300):
+            by_row.setdefault(start_here(queue, {}, session=f"session_{n}"), []).append(
+                item_rank(f"session_{n}"))
+        same = total = 0
+        for rs in by_row.values():
+            for i in range(len(rs)):
+                for j in range(i + 1, len(rs)):
+                    total += 1
+                    same += rs[i] == rs[j]
+        self.assertLess(same / total, 0.45)
+        self.assertIn("not the first", item_rank_note(next(
+            f"s{n}" for n in range(50) if item_rank(f"s{n}") > 1)))
+
+    def test_open_items_number_buildable_then_marked_next_phrases(self):
+        # Seven records, 2026-11-22..23: "take the third open item" could not
+        # be counted in a run-on `next:`; --venture now prints a numbered list.
+        from allocate import open_items, item_rank_note
+        items = open_items(
+            "Public samples (a; b). Interpolated encode 2026-11-17; HDR+ bursts: prep",
+            "History (x; next on whitened bins); Next: the H 25 card raw; a Project open "
+            "of those rows; open: a real PA file, CDAR set. More open items: NEXT.md.")
+        self.assertEqual(items, [
+            ("buildable", "Public samples (a; b)"),
+            ("buildable", "Interpolated encode 2026-11-17"),
+            ("buildable", "HDR+ bursts: prep"),
+            ("next", "on whitened bins"),
+            ("next", "the H 25 card raw"),
+            ("next", "a real PA file, CDAR set"),
+        ])
+        self.assertEqual(open_items(None, None), [])
+        self.assertIn("numbered `items:` list", item_rank_note("abc"))
+
+    def test_items_list_numbers_only_buildable_entries(self):
+        # 2026-11-23 records: the list offered results ("X-Trans lift settled
+        # off") and person-needing entries ("a real club's night on it") first,
+        # so the item rank pointed at work no session could do.
+        from allocate import item_lines, item_skip
+        self.assertEqual(item_skip("X-Trans lift settled off"), "result")
+        self.assertEqual(item_skip("Interpolated sRGB encode 2026-11-17"), "result")
+        self.assertEqual(item_skip("WildReceipt all read, spent (eval/w.md)"), "result")
+        self.assertEqual(item_skip("B-spline rows 2026-11-18 (eval/ifcxml-twins.md)"), "result")
+        self.assertEqual(item_skip("a real club's night on it"), "needs outside input")
+        self.assertEqual(item_skip("a hosted model (needs a key), real bank text"),
+                         "needs outside input")
+        self.assertEqual(item_skip("a P6 import of the result"), "needs outside input")
+        self.assertEqual(item_skip("After 2026-12-01: rebuild from the tag", today="2026-11-23"),
+                         "waits for 2026-12-01")
+        # Open work stays numbered, even with a bracketed "landed"/"failed",
+        # a person's data as the subject, or a date in its evidence.
+        for body in ("find how a person's allowed areas come back (time off landed 2026-11-20)",
+                     "Coda reader: murmurs vs a reference (hiHold 8 failed on g)",
+                     "Next CAD: draw the bolts' tails past the nuts",
+                     "more real exports through eval/model-inventory.mjs",
+                     "After 2026-11-23: rebuild peppol-next-* and diff"):
+            self.assertEqual(item_skip(body, today="2026-11-23"), "", body)
+        lines = item_lines([("buildable", "X-Trans lift settled off"),
+                            ("buildable", "HDR+ bursts: prep"),
+                            ("next", "a real club's month")])
+        self.assertEqual(lines, ["  1. [buildable] HDR+ bursts: prep",
+                                 "  -  [buildable] (result) X-Trans lift settled off",
+                                 "  -  [next] (needs outside input) a real club's month"])
+        none = item_lines([("next", "a real tournament")])
+        self.assertIn("NEXT.md", none[0])
+
+    def test_items_list_skips_setup_advice_and_split_results(self):
+        # 2026-11-24: 11 of 53 numbered entries on main were setup or source
+        # lines, advice, or half of a result cut at ';' (photo-editing's item
+        # 2 "a 3-stop lift loses 0 of ..."), and four rows led with one.
+        from allocate import item_skip, open_items, item_lines
+        for body, why in (
+                ("tesseract via apt, RapidOCR via pip", "setup or source"),
+                ("Public samples, no key: github.com/x/y (sparse checkout)", "setup or source"),
+                ("DNG 1.7.1.0 spec PDF: URL in eval/opcode-spec-audit.md", "setup or source"),
+                ("Test files: bash eval/corpus-fetch.sh DIR (5 s)", "setup or source"),
+                ("CAD and firmware with no outside input (build123d: venv)", "setup or source"),
+                ("Each is a hard combinatorial search", "advice"),
+                ("judge its worth before taking it", "advice"),
+                ("preview runs from the QA branch, 1,138/1,138 unit asserts (eval/p.md)", "result")):
+            self.assertEqual(item_skip(body), why, body)
+        # Open work stays numbered: an open word beats a dated bracket, an
+        # unequal count is not a pass, a build cue beats a setup cue.
+        for body in ("figures in doubt 2026-11-23 (eval/in-doubt.md): HHS #1405",
+                     "47/49 on 8x9 night designs (a split or resumable search)",
+                     "Excel2IDS's tool runs here (venv: pip x): rerun it after changes"):
+            self.assertEqual(item_skip(body), "", body)
+        items = open_items(
+            "Interpolated sRGB encode 2026-11-17; a 3-stop lift loses 0 of the codes "
+            "(eval/shadow-lift.md). Every nut a joint; deep sockets 2026-11-22 (cad/README.md). "
+            "Next CAD: draw the bolts' tails; find the areas", None)
+        self.assertEqual([b for _, b in items], [
+            "Interpolated sRGB encode 2026-11-17; a 3-stop lift loses 0 of the codes "
+            "(eval/shadow-lift.md)",
+            "Every nut a joint; deep sockets 2026-11-22 (cad/README.md)",
+            "Next CAD: draw the bolts' tails", "find the areas"])
+        lines = item_lines(items)
+        self.assertEqual(lines[0], "  1. [buildable] Next CAD: draw the bolts' tails")
+        self.assertTrue(all("(result)" in l for l in lines[2:]), lines)
+        # The whole entry is judged; only the printed line is shortened.
+        long = "draw " + "x" * 200
+        self.assertEqual(open_items(long, None), [("buildable", long)])
+        self.assertTrue(item_lines([("buildable", long)])[0].endswith("\u2026"))
 
 
 class DateGateTests(unittest.TestCase):
@@ -1043,6 +1270,90 @@ class DateGateTests(unittest.TestCase):
         picks = {start_here([queue[0], dated], {}, now=now, session=f"s{n}", spread=6,
                             declined={"left"}) for n in range(40)}
         self.assertEqual(picks, {(2, "dated")})
+
+    def test_start_here_puts_refused_rows_after_reachable_ones(self):
+        # ai-bookkeeper, 2026-11-19: named by Start here while huggingface.co
+        # refused the session, nine times in one day.
+        from datetime import datetime, timezone
+        now = datetime(2026, 11, 19, 10, 0, tzinfo=timezone.utc)
+        task = "Deepen (flagship {}): BUILDABLE HERE: y -- Context: z"
+        queue = [{"venture": "hf", "flagship": True, "task": task.format(1)},
+                 {"venture": "ok", "flagship": True, "task": task.format(2)}]
+        refused = {"hf": ["huggingface.co"]}
+        self.assertEqual(start_here(queue, {}, now=now, refused=refused), (2, "ok"))
+        picks = {start_here(queue, {}, now=now, session=f"s{n}", spread=6, refused=refused)
+                 for n in range(40)}
+        self.assertEqual(picks, {(2, "ok")})
+        # Still named when nothing reachable is free, ahead of dated and declined rows.
+        dated = {"venture": "dated", "flagship": True,
+                 "task": "Deepen (flagship 3): BUILDABLE HERE: a (NOT YET: after 2099-01-01) -- Context: z"}
+        left = {"venture": "left", "flagship": True, "task": task.format(4)}
+        picks = {start_here([queue[0], dated, left], {}, now=now, session=f"s{n}", spread=6,
+                            declined={"left"}, refused=refused) for n in range(40)}
+        self.assertEqual(picks, {(1, "hf")})
+
+    def test_refused_rows_probes_each_needed_host_once(self):
+        from types import SimpleNamespace
+        from allocate import refused_rows
+        def row(name, hosts, buildable):
+            return SimpleNamespace(name=name, flagship=True, flagship_hosts=hosts,
+                                   flagship_buildable=buildable, flagship_next="see legacy.org")
+        rows = [row("hf", ["https://huggingface.co/", "https://raw.githubusercontent.com/"], "receipts"),
+                row("px", [], "frames from raw.pixls.us and github.com"),
+                row("gh", ["https://github.com"], "clone it"),
+                row("none", ["https://huggingface.co/"], "")]
+        asked = []
+        def probe(url):
+            asked.append(url)
+            return "huggingface" not in url and "pixls" not in url
+        self.assertEqual(refused_rows(rows, probe=probe),
+                         {"hf": ["huggingface.co"], "px": ["raw.pixls.us"]})
+        self.assertEqual(len(asked), len(set(asked)))
+        self.assertNotIn("legacy.org", {urlsplit(u).hostname for u in asked})  # `next:` prose is not probed
+        self.assertEqual(refused_rows([row("gh", [], "nothing hosted")], probe=probe), {})
+
+    def test_no_outside_input_buildable_skips_stale_hosts(self):
+        # chant-forge, 2026-11-21: "Coda reader, no outside input" with a
+        # hosts: archive.org left from an older item was demoted all day.
+        from types import SimpleNamespace
+        from allocate import need_hosts, refused_rows
+        def row(name, hosts, buildable):
+            return SimpleNamespace(name=name, flagship=True, flagship_hosts=hosts,
+                                   flagship_buildable=buildable, flagship_next="")
+        cf = row("cf", ["https://archive.org/"], "Coda reader, no outside input: fresh cells")
+        self.assertEqual(need_hosts(cf), [])
+        self.assertEqual(refused_rows([cf], probe=lambda u: False), {})
+        # A host the buildable prose itself names is still probed.
+        mixed = row("mx", ["https://archive.org/", "https://huggingface.co/"],
+                    "CAD with no outside input; scans from zenodo.org")
+        self.assertEqual(need_hosts(mixed), ["https://zenodo.org/"])
+        # Without the phrase, hosts: still counts.
+        self.assertEqual(need_hosts(row("x", ["https://archive.org/"], "scans")),
+                         ["https://archive.org/"])
+
+    def test_spent_host_is_not_needed(self):
+        # photo-editing, 2026-11-21 (P070): raw.pixls.us named only as "all
+        # read" demoted the row although its open work runs on github.com.
+        from types import SimpleNamespace
+        from allocate import need_hosts, refused_rows
+        pe = SimpleNamespace(
+            name="pe", flagship=True, flagship_next="",
+            flagship_hosts=["https://raw.pixls.us/", "https://github.com/"],
+            flagship_buildable="Public samples, no key: github.com/x/images "
+                               "(sparse checkout; ARW read, eval/a.md); raw.pixls.us "
+                               "(CC0, `curl -L`; its CIFF CRWs all read). Noise blend next.")
+        self.assertEqual(need_hosts(pe), ["https://github.com/"])
+        self.assertEqual(refused_rows([pe], probe=lambda u: "pixls" not in u), {})
+        # Named again in a clause that is not spent, it is needed.
+        pe.flagship_buildable += " Sweep raw.pixls.us Fuji files."
+        self.assertIn("https://raw.pixls.us/", need_hosts(pe))
+
+    def test_host_re_knows_co_ai_ru_but_not_file_names(self):
+        from allocate import _HOST_RE
+        found = [m.group(1) for m in _HOST_RE.finditer(
+            "receipts from huggingface.co and x.ai, yandex.ru; see README.md, calc.mjs, "
+            "eval/cord_images.py, flagships.yaml, a/b.co/c")]
+        self.assertEqual(found, ["huggingface.co", "x.ai", "yandex.ru"])
 
     def test_declined_rows_needs_more_leaves_than_works(self):
         from allocate import declined_rows
@@ -1233,7 +1544,7 @@ class ClaimCheckTest(unittest.TestCase):
         self.assertEqual(self.decide(prs, "x", mine=8)["verdict"], "HOLD")
 
     def test_mine_is_found_by_branch(self):
-        prs = [self.pr(2, "x: mine", "2026-11-12T14:05:00Z", branch="claude/me"),
+        prs = [self.pr(2, "x: claim", "2026-11-12T14:05:00Z", branch="claude/me"),
                self.pr(1, "x: theirs", "2026-11-12T14:00:00Z")]
         r = self.decide(prs, "x", branch="claude/me")
         self.assertEqual(r["mine"]["number"], 2)
@@ -1303,8 +1614,30 @@ class ClaimCheckTest(unittest.TestCase):
         r = self.decide(prs, "changepoint-detector", mine=15411, item="round 10 on NAB real series")
         self.assertEqual(r["verdict"], "HOLD")
         self.assertEqual([x["number"] for x in r["sharing"]], [15407])
-        # Without --item the check stays slug-only.
-        self.assertEqual(self.decide(prs, "changepoint-detector", mine=15411)["verdict"], "YIELD")
+        # Without --item, my own title names the item, so #15407 still shares.
+        r = self.decide(prs, "changepoint-detector", mine=15411)
+        self.assertEqual((r["verdict"], r["item_source"]), ("HOLD", "title"))
+        self.assertEqual([x["number"] for x in r["sharing"]], [15407])
+
+    def test_bare_title_without_item_stays_slug_only(self):
+        prs = [self.pr(1, "x: deferred revenue", "2026-11-12T14:00:00Z"),
+               self.pr(2, "x: claim (WIP)", "2026-11-12T14:05:00Z")]
+        r = self.decide(prs, "x", mine=2)
+        self.assertEqual((r["verdict"], r["item_source"]), ("YIELD", None))
+
+    def test_title_item_still_yields_to_the_same_item(self):
+        # 2026-11-24: #18645 (windows) made a later photo-editing session on another
+        # item YIELD on a bare check; a same-item title must still block.
+        prs = [self.pr(18645, "photo-editing: windows check for cull", "2026-11-12T14:00:00Z"),
+               self.pr(18650, "photo-editing: Lightroom keyword list", "2026-11-12T14:05:00Z"),
+               self.pr(18651, "photo-editing: windows check, second pass", "2026-11-12T14:06:00Z")]
+        self.assertEqual(self.decide(prs, "photo-editing", mine=18650)["verdict"], "HOLD")
+        r = self.decide(prs, "photo-editing", mine=18651)
+        self.assertEqual(r["verdict"], "YIELD")
+        self.assertEqual([x["number"] for x in r["older"]], [18645])
+        from claim_check import report
+        lines = report(self.decide(prs, "photo-editing", mine=18650), "photo-editing", self.NOW, 24)
+        self.assertIn("Item read from your PR title", lines[0])
 
     def test_item_still_yields_to_the_same_item_or_a_bare_claim(self):
         same = [self.pr(1, "x: deferred revenue register", "2026-11-12T14:00:00Z"),
@@ -1342,6 +1675,27 @@ class ClaimCheckTest(unittest.TestCase):
                         merged=cull)
         self.assertEqual(r["verdict"], "YIELD")
 
+    def test_shared_vocabulary_alone_shares_when_theirs_names_its_own_slice(self):
+        # 2026-11-21: #18036 (UDFs as Project XML fields) made #18037's session on
+        # "Project XML to P6 XER" YIELD on "project xml"; both merged.
+        kw = "xer-schedule-check"
+        merged = [self.merged_pr(n, f"xer-schedule-check: {t}", "2026-11-12T08:00:00Z",
+                                 "2026-11-12T09:00:00Z")
+                  for n, t in ((18029, "activity codes in Project XML"),
+                               (18022, "P6 XER to Microsoft Project XML converter"),
+                               (18005, "Microsoft Project XML resource calendars"))]
+        prs = [self.pr(18036, "xer-schedule-check: UDFs as Project XML Number/Date fields",
+                       "2026-11-12T14:00:00Z"),
+               self.pr(18037, "xer-schedule-check: Project XML to P6 XER", "2026-11-12T14:00:02Z")]
+        # The merged titles are already on the clone's main (main_at): vocabulary, not landings.
+        at = {"merged": merged, "main_at": self.NOW}
+        r = self.decide(prs, kw, mine=18037, item="Project XML to P6 XER", **at)
+        self.assertEqual(r["verdict"], "HOLD")
+        self.assertEqual([x["number"] for x in r["sharing"]], [18036])
+        # A shared word outside the vocabulary still blocks.
+        r = self.decide(prs, kw, mine=18037, item="UDFs in Project XML", **at)
+        self.assertEqual(r["verdict"], "YIELD")
+
     def test_item_words_drop_slug_and_claim_vocabulary(self):
         from claim_check import item_words, overlap
         self.assertEqual(item_words("ai-bookkeeper: claim (WIP) + post", "ai-bookkeeper"), set())
@@ -1357,6 +1711,7 @@ class ClaimCheckTest(unittest.TestCase):
         self.assertTrue(any(l.startswith("SHARE:") for l in lines), lines)
         self.assertTrue(any("#1 " in l for l in lines), lines)
         self.assertIn('--item "sales reader"', claim_recipe("x", "sales reader"))
+        self.assertIn("no `checkout -b`", claim_recipe("x"))  # the harness made the branch
         slug_only = report(self.decide(prs, "x", mine=2), "x", self.NOW, 24)
         self.assertTrue(any("--item" in l for l in slug_only), slug_only)
 
@@ -1389,12 +1744,13 @@ class ClaimCheckTest(unittest.TestCase):
         lines = report(r, "open-tennis-robots", now, 24, "edge-time drop fit")
         self.assertTrue(any(l.startswith("LANDED:") for l in lines), lines)
         self.assertTrue(any("#16574 (merged 2026-11-16T12:59:41Z, 5 min ago)" in l for l in lines), lines)
-        # A merge on another item, or a slug-only check, never blocks: busy flagships land daily.
+        # A merge on another item never blocks: busy flagships land daily.
         other = decide(mine, "open-tennis-robots", mine=16579, now=now, item="hopper refill alarm",
                        merged=merged[:1])
         self.assertEqual(other["verdict"], "HOLD")
-        self.assertEqual(decide(mine, "open-tennis-robots", mine=16579, now=now,
-                                merged=merged)["verdict"], "HOLD")
+        # Without --item, my title (it names the edge-time fit) catches the #16574 merge too.
+        bare = decide(mine, "open-tennis-robots", mine=16579, now=now, merged=merged)
+        self.assertEqual((bare["verdict"], bare["item_source"]), ("LANDED", "title"))
 
     def test_merges_the_clone_already_holds_and_one_word_overlaps_do_not_land(self):
         from datetime import datetime, timezone
@@ -1663,6 +2019,19 @@ class FoldedRowsTests(unittest.TestCase):
         self.assertNotIn("\n... and ", full.getvalue())
         self.assertEqual(len(full.getvalue().splitlines()) - len(text.splitlines()),
                          folded - sum(1 for l in text.splitlines() if l.startswith("... and ")))
+
+    def test_brief_keeps_start_here_and_drops_the_table(self):
+        import contextlib
+        import io
+        from allocate import main
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(main(["--no-deepen", "--no-claims", "--no-probe", "--brief"]), 0)
+        text = out.getvalue()
+        self.assertIn("Start here:", text)
+        self.assertIn("post front matter:", text)
+        self.assertNotIn("7d-commits", text)
+        self.assertLess(len(text), 10_000)
 
 
 class YieldRedirectTest(unittest.TestCase):

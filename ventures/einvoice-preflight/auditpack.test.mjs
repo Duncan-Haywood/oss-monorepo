@@ -2,8 +2,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { preflightDocuments } from "./report.mjs";
 import { auditPackHtml, safeColor, safeLogo, esc } from "./auditpack.mjs";
-import { CHECKOUT_URL } from "./checkout.mjs";
-import { buyLink, cleanKey, interpret, checkLicence } from "./licence.mjs";
+import { PADDLE } from "./checkout.mjs";
+import * as licence from "./licence.mjs";
+import { assertPackLicence } from "../../platform/billing/testkit.mjs";
 
 const good = { invoice_number: "A-1", issue_date: "2026-01-05", currency: "EUR", supplier: { id: "DE123", name: "Supplier GmbH" }, customer: { id: "DE456", name: "Customer GmbH" }, lines: [{ description: "Consulting", quantity: 2, unit_price: 100, tax_percent: 19, net: 200 }], totals: { net: 200, tax: 38, gross: 238 } };
 const bad = { ...good, invoice_number: "A-2", totals: { net: 200, tax: 38, gross: 999 } };
@@ -41,19 +42,26 @@ test("an empty or all-pass run still renders honestly", async () => {
   assert.match(auditPackHtml({ reports: [], readErrors: [] }, {}), /No invoice was checked/);
 });
 
-test("stays dark until a checkout link is set, and unlock never throws", async () => {
-  assert.equal(buyLink(CHECKOUT_URL), CHECKOUT_URL || null);
-  assert.equal(buyLink("http://x.test"), null);
-  assert.equal(cleanKey("short"), null);
-  assert.equal(interpret({ valid: true, license_key: { status: "disabled" } }).valid, false);
-  assert.equal(interpret({ valid: true, license_key: { status: "active" } }).valid, true);
-  assert.equal((await checkLicence("ABCD-1234-EFGH", { url: "" })).valid, false);
-  const boom = async () => { throw new Error("offline"); };
-  assert.equal((await checkLicence("ABCD-1234-EFGH", { url: "https://x.test/v", fetch: boom })).valid, false);
+test("licence: dark until the catalogue is set; only a key signed for this pack unlocks; never throws", async () => {
+  await assertPackLicence(licence, PADDLE, "einvoice-preflight");
 });
 
-test("the committed sample pack is what the code produces today", async () => {
+// The pack runs the official rules, which need slimdom and fontoxpath (CI installs both).
+const { plainAvailable } = await import("./plain-node.mjs");
+const noOfficial = plainAvailable() ? false : "npm i --no-save slimdom fontoxpath (the official rules)";
+
+test("the committed sample pack is what the code produces today", { skip: noOfficial }, async () => {
   const { samplePack } = await import("./build-sample-pack.mjs");
   const { readFileSync } = await import("node:fs");
   assert.equal(readFileSync(new URL("./sample-audit-pack.html", import.meta.url), "utf8"), await samplePack());
+});
+
+// Quality audit 2026-12-01: the pack was built without the official rules and showed
+// examples/ubl-invoice.xml as PASS although KoSIT's BR-DE-2 and BR-DE-9 failed it.
+test("the examples the sample pack calls clean pass the official rules too", { skip: noOfficial }, async () => {
+  const { readFileSync } = await import("node:fs");
+  const read = (f) => new Uint8Array(readFileSync(new URL(`./examples/${f}`, import.meta.url)));
+  const r = await preflightDocuments([{ name: "ubl-invoice.xml", source: read("ubl-invoice.xml") }, { name: "xrechnung-cii-invoice.xml", source: read("xrechnung-cii-invoice.xml") }], { schematron: true });
+  for (const x of r.reports) assert.equal(x.schematron, "ok", x.file);
+  for (const x of r.reports) assert.deepEqual(x.errors.filter((e) => e.severity !== "information").map((e) => e.rule), [], x.file);
 });

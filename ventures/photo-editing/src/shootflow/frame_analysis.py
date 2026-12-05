@@ -10,8 +10,13 @@ Python, so nothing beyond ffmpeg is needed:
 - ``noise_sigma`` / ``noise``: sensor grain as a standard deviation in 8-bit
   levels (Immerkaer's 3x3 mask, read with a median so edges do not count), and
   a 0..1 level of it; heavy grain costs up to 15% of ``technical_score``.
-- ``exposure``: closeness of mean luma to mid-grey, minus clipped shadows and
-  highlights.
+- ``exposure``: closeness of mean luma to mid-grey (level 120 of 255, about
+  sRGB 18% grey), minus clipped shadows and highlights. Luma is Rec. 709 /
+  sRGB (0.2126 R' + 0.7152 G' + 0.0722 B', ``LUMA_WEIGHTS``), applied the same
+  way to every source: ffmpeg's own ``format=gray`` uses BT.601 weights
+  (0.299, 0.587, 0.114) on RGB input, which reads a saturated red 22 levels too
+  bright and a green 33 too dark. The fixed target is a known limit: a
+  deliberately low-key or high-key frame scores as under or over exposed.
 - ``contrast``: luma standard deviation.
 - ``motion``: mean absolute difference between sampled frames (video only).
 - ``framing``: where the detail sits in the frame (detail-energy centroid against
@@ -57,6 +62,8 @@ FRAME_WIDTH = 320
 FRAME_HEIGHT = 180
 MAX_VIDEO_FRAMES = 12
 _FRAME_BYTES = FRAME_WIDTH * FRAME_HEIGHT
+# Rec. 709 / sRGB luma weights for gamma-encoded R'G'B'; they sum to 1.
+LUMA_WEIGHTS = (0.2126, 0.7152, 0.0722)
 _DURATION_PATTERN = re.compile(r"Duration:\s*(\d+):(\d+):(\d+(?:\.\d+)?)")
 _SHARPNESS_HALF_POINT = 60.0
 _DECODE_TIMEOUT_SECONDS = 300.0
@@ -932,7 +939,7 @@ def hamming_distance(hash_a: str, hash_b: str) -> int:
 def _decode_frames(
     tools: FfmpegTools, source: Path, *, media_type: str, duration: float | None
 ) -> list[bytes]:
-    scale = f"scale={FRAME_WIDTH}:{FRAME_HEIGHT}:flags=area,format=gray"
+    scale = f"scale={FRAME_WIDTH}:{FRAME_HEIGHT}:flags=area,{luma_filter()}"
     command = [tools.ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-i", f"file:{source}"]
     if media_type == "video":
         span = duration if duration and duration > 0 else float(MAX_VIDEO_FRAMES)
@@ -959,6 +966,20 @@ def _decode_frames(
         raise FfmpegMediaError(f"ffmpeg could not decode {source.name}: {detail or 'no stderr'}")
     data = completed.stdout
     return [data[i : i + _FRAME_BYTES] for i in range(0, len(data) - _FRAME_BYTES + 1, _FRAME_BYTES)]
+
+
+def luma_filter() -> str:
+    """The ffmpeg filter chain that turns any picture into Rec. 709 luma.
+
+    Each source goes to planar RGB first (YUV decoded with its own matrix),
+    then every channel becomes ``LUMA_WEIGHTS`` . (R', G', B'), so the final
+    ``format=gray`` sees R' = G' = B' and its own weights no longer matter.
+    """
+
+    mix = ":".join(
+        f"{out}{source}={weight}" for out in "rgb" for source, weight in zip("rgb", LUMA_WEIGHTS)
+    )
+    return f"format=gbrp,colorchannelmixer={mix},format=gray"
 
 
 def _probe_stream(tools: FfmpegTools, source: Path) -> tuple[float | None, float | None]:

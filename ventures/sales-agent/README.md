@@ -1,6 +1,6 @@
 # Sales Agent
 
-An open-source AI sales agent built in stages, with a person in the loop at
+A source-available (FSL-1.1-MIT) AI sales agent built in stages, with a person in the loop at
 every step that contacts someone. This is the long-term home for the owner's
 direction of 2026-10-21, "I want to make ai sales agents, this is a long term
 process"; the stages are in [`ROADMAP.md`](ROADMAP.md).
@@ -388,6 +388,16 @@ the quote. Notes are agent-written, not real calls.
 
 ## Files
 
+- `sources/wa-public-works.mjs`: a list source for `--crm`. Washington subcontractors on public works jobs,
+  from L&I's published prevailing-wage intents, the contractor registrations and the trades filed on each
+  intent, which name the company's trade in `Industry` (official open-data APIs; nothing scraped or guessed). It drops individuals, writes the list only outside a git working tree, and
+  `--summary` prints counts only. Built for PayApps (`ventures/payapps/outbound/README.md`).
+- `sources/dod-small-shops.mjs`: a list source for `--crm`. Small manufacturers (machine shops, turned parts,
+  aircraft parts, finishing and the rest of a NAICS list) that won DoD contracts in the window, from
+  USAspending.gov's award search (official API, no key), grouped by UEI and ranked by awards, buying commands and
+  recency. USAspending has no email or website, so those columns are left for a person to fill. Writes only
+  outside a git working tree; `--summary` prints counts only. Built for CMMC Workspace
+  (`ventures/cmmc/outbound/README.md`).
 - `engine.mjs`: reply parsing (headers, quoted history, signatures), date
   finding, the triage rules, the policy per category, draft templates that
   state only what the user typed, and `checkDraft` (no number absent from the

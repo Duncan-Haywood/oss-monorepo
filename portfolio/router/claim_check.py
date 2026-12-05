@@ -47,7 +47,8 @@ that shares a word of your item, or names no item at all (a bare "x: claim"),
 still blocks. A word in three or more recent titles on the slug (open or
 closed; "reader" on photo-editing) is the flagship's vocabulary: sharing only
 that one word is SHARE, while two shared words still block. Without --item
-the check is slug-only, as before. The words
+the check reads the item from your own PR's title ("photo-editing: windows
+check"); a title naming only the slug ("x: claim") keeps it slug-only. The words
 are matched literally, so read the SHARE titles: a judgment the tool cannot
 make (overlapping files under different names) is yours.
 
@@ -166,12 +167,24 @@ def overlap(title: str, keyword: str, item: str, vocab: frozenset = frozenset())
     on 2026-11-18 #17403 (Hasselblad 3FR reader) made the session taking
     photo-editing's IIQ S reader YIELD; it overrode, and both merged (#17420,
     its run record's deviations). Two shared words still block, which keeps
-    #17257/#17258 ("cull ... pans", both flagship words that day) a clash."""
+    #17257/#17258 ("cull ... pans", both flagship words that day) a clash.
+
+    Unless every shared word is vocabulary and their title also names a word
+    of its own (not vocabulary, not in my item): then it is a specific other
+    slice of the same domain, "other". On 2026-11-21 #18036 ("UDFs as Project
+    XML Number/Date fields") made the session on "Project XML to P6 XER" YIELD
+    on "project xml" alone; it overrode and both merged (#18037). #17257's
+    "cull 10% pans" names nothing beyond the vocabulary, so it still blocks."""
     theirs = item_words(title, keyword)
     if not theirs:
         return "bare"
-    shared = theirs & item_words(item, keyword)
-    return "same" if len(shared) >= 2 or shared - vocab else "other"
+    mine = item_words(item, keyword)
+    shared = theirs & mine
+    if shared - vocab:
+        return "same"
+    if len(shared) >= 2 and not (theirs - mine - vocab):
+        return "same"
+    return "other"
 
 
 def shares_item(title: str, keyword: str, item: str) -> bool:
@@ -212,7 +225,9 @@ def decide(prs: list[dict], keyword: str, mine: Optional[int] = None,
     `hours`) that name `keyword` go to "landed" when their title shares
     enough words of `item` (`shares_item`; verdict LANDED unless an open PR
     already makes it YIELD), else to "merged" (listed, never blocking).
-    Without `item` a merge never blocks. With no PR of mine (none by
+    Without `item`, the words of my own PR's title stand in for it (a
+    title naming only the slug and claim words leaves the check slug-only);
+    without either, a merge never blocks. With no PR of mine (none by
     `mine` or `branch`) and nothing older, the verdict is UNCLAIMED, not HOLD."""
     now = now or datetime.now(timezone.utc)
     since = now - timedelta(hours=hours)
@@ -234,6 +249,15 @@ def decide(prs: list[dict], keyword: str, mine: Optional[int] = None,
     else:
         older = sorted((r for r in rivals if key(r) < key(me)), key=key)
         newer = sorted((r for r in rivals if key(r) > key(me)), key=key)
+    # Why: runs title their PR "<slug>: <item>" (claim_recipe asks for it) and
+    # then run the bare check that allocate.py's Start-here line printed, so it
+    # was slug-only and yielded to an older PR on another item: three live
+    # doc_friction reports on 2026-11-22..24 (#18235, #18624, #18645 made
+    # sessions on other photo-editing items YIELD; rerun with --item gave HOLD).
+    # Your own title already names the item, so read it when --item is absent.
+    source = "flag" if item else None
+    if not item and me and item_words(me["title"], keyword):
+        item, source = me["title"], "title"
     sharing = []
     if item and item_words(item, keyword):
         mine_no = me["number"] if me else mine
@@ -263,7 +287,8 @@ def decide(prs: list[dict], keyword: str, mine: Optional[int] = None,
     others.sort(key=newest, reverse=True)
     verdict = "YIELD" if older else ("LANDED" if landed else ("HOLD" if me else "UNCLAIMED"))
     return {"verdict": verdict, "mine": me, "older": older, "newer": newer,
-            "sharing": sharing, "landed": landed, "merged": others}
+            "sharing": sharing, "landed": landed, "merged": others,
+            "item": item, "item_source": source}
 
 
 def recently_closed(repo: str = REPO, timeout: int = 15, pages: int = 2) -> Optional[list[dict]]:
@@ -440,9 +465,13 @@ def claim_recipe(keyword: str, item: Optional[str] = None) -> str:
     minutes each that way (doc_friction on allocate.py: einvoice-preflight,
     chant-forge, league-schedule-generator, quick-pick-survey), and quality
     runs committed placeholder posts to claim a seed. An empty commit is
-    enough to open the PR, and the squash merge drops it."""
+    enough to open the PR, and the squash merge drops it. It goes on the branch
+    you are on: cloud sessions start on a harness-made work branch, and runs that
+    chained `git checkout -b` first hit "already exists" (doc_friction
+    2026-11-19T09:38, 11:10)."""
     it = item or "<item>"
-    return (f"No diff yet? Claim now: `git commit --allow-empty -m \"{keyword}: {it} (claim)\"`, "
+    return (f"No diff yet? Claim now, on the branch you are on (no `checkout -b`): "
+            f"`git commit --allow-empty -m \"{keyword}: {it} (claim)\"`, "
             f"push, and open a draft PR titled '{keyword}: {it}' (name the item, so a second "
             f"session on another item can share the flagship; the squash merge drops the "
             f"empty commit), then `python3 portfolio/router/claim_check.py {keyword} --item \"{it}\"`.")
@@ -502,6 +531,10 @@ def report(result: dict, keyword: str, now: datetime, hours: float,
     me, older, newer = result["mine"], result["older"], result["newer"]
     sharing = result.get("sharing") or []
     lines = []
+    if result.get("item_source") == "title":
+        item = result["item"]
+        lines.append(f"Item read from your PR title (no --item given): '{item}'. "
+                     "Pass --item \"<words>\" if the title does not name the piece you are taking.")
     if me is None:
         lines.append(f"Your PR: none found (pass --pr N, or open your draft PR naming '{keyword}' first).")
         lines.append(claim_recipe(keyword, item))
@@ -522,7 +555,7 @@ def report(result: dict, keyword: str, now: datetime, hours: float,
         lines.append(f"LANDED: a PR merged since your clone of main names '{keyword}' and shares words "
                      f"of '{item}' (not an open claim, but this may be your item, already on main):")
         lines += ["  " + _line(r, now) for r in result["landed"]]
-        lines.append("Read its diff (`git fetch --depth=1 origin main`, then the flagship row): if it "
+        lines.append("Read its diff (`python3 platform/ci/fetch_ref.py main`, then the flagship row): if it "
                      "covers your item, take the next one; if yours is a different slice, go on and "
                      "say why in the run record.")
     elif me is None:

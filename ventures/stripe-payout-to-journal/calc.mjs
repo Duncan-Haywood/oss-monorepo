@@ -45,7 +45,10 @@ export function parseMapping(text) {
 export const mappingText = (mapping = defaultMapping()) => CATEGORY_ORDER.map((k) => `${k} = ${mapping[k]}`).join("\n");
 
 const dollars = (c) => ((t) => (c < 0 && /[1-9∞]/.test(t) ? "-" : "") + t)((Math.abs(c) / 100).toFixed(2));
-export const money = (c, cur = "USD") => ((t) => (c < 0 && /[1-9∞]/.test(t) ? "-" : "") + t)(Math.abs(c / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " " + cur);
+// One formatter, built once: toLocaleString with options builds a new Intl.NumberFormat on every call,
+// which was most of a large file's read time (same locale and options, so the same text).
+const MONEY_FMT = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const money = (c, cur = "USD") => ((t) => (c < 0 && /[1-9∞]/.test(t) ? "-" : "") + t)(MONEY_FMT.format(Math.abs(c / 100)) + " " + cur);
 
 // ---- parsing ----------------------------------------------------------------
 
@@ -106,8 +109,10 @@ export function parsePayouts(text, opts = {}) {
   const head = splitLine(lines[first], d).map(norm);
   const col = (...names) => { for (const n of names) { const i = head.indexOf(n); if (i >= 0) return i; } return -1; };
   const I = {
-    payout: col("automatic-payout-id", "payout-id", "payout"),
-    effective: col("automatic-payout-effective-at", "automatic-payout-effective-at-utc", "payout-date", "arrival-date"),
+    // The Balance "all transactions" export (Title Case: id, Type, Source, Amount, Fee, Net, ...) names
+    // the payout a row went out in "Transfer" and its date "Transfer Date (UTC)".
+    payout: col("automatic-payout-id", "payout-id", "payout", "transfer"),
+    effective: col("automatic-payout-effective-at", "automatic-payout-effective-at-utc", "payout-date", "arrival-date", "transfer-date"),
     id: col("balance-transaction-id", "id"),
     created: col("created", "created-utc", "created-date"),
     currency: col("currency"),
@@ -142,7 +147,8 @@ export function parsePayouts(text, opts = {}) {
     let gross = grossS === "" ? net : parseAmount(grossS), fee = feeS === "" ? 0 : parseAmount(feeS);
     if (Number.isNaN(gross) || Number.isNaN(fee)) { add("error", "Gross or fee is not a number", `Row ${get(cells, "id") || i + 1} was left out.`, i + 1); continue; }
     if (gross - fee !== net) add("error", `Gross minus fee does not equal net on ${get(cells, "id") || `line ${i + 1}`}`, `${money(gross)} - ${money(fee)} = ${money(gross - fee)}, but the row says ${money(net)}. The journal uses the net; check the file was not edited.`, i + 1);
-    const pid = get(cells, "payout") || UNPAID;
+    // A payout row with no payout column of its own is the payout: its source is the po_ id.
+    const pid = get(cells, "payout") || (cat === "payout" && /^po_/.test(get(cells, "source")) ? get(cells, "source") : "") || UNPAID;
     const s = bucket(pid);
     const cur = get(cells, "currency").toUpperCase();
     if (cur && s.currency && cur !== s.currency) add("warning", `Mixed currencies in payout ${pid}`, `${cur} row among ${s.currency} rows. Journals assume one currency per payout.`, i + 1);
@@ -172,6 +178,8 @@ export function categoryOf(row) {
   if (c === "charge" || c === "payment" || c === "payment_intent" || c === "capture") return "sales";
   if (c === "refund" || c === "payment_refund" || c === "refund_failure") return "refunds";
   if (c === "dispute" || c === "dispute_reversal" || c === "chargeback" || c === "payment_failure_refund") return "disputes";
+  // The Balance export writes a chargeback and its reversal as Type "adjustment" with this description.
+  if (c === "adjustment" && /chargeback|dispute/i.test(String(row.desc || ""))) return "disputes";
   if (FEE_CATS.test(c)) return "fees";
   if (c === "adjustment" || c === "transfer" || c === "payout_reversal" || c === "advance" || c === "advance_funding" || c === "other_adjustment" || c === "reserve_hold" || c === "reserve_release") return "other";
   return "uncategorised";

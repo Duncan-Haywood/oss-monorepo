@@ -177,11 +177,13 @@
     <p><strong>Best-effort hosting, no SLA.</strong> These tools are free, experimental, and may be slow, broken, moved, or taken offline without notice. We do not promise uptime, backups of anything you type, or that a URL will keep working. Do not use this as a system of record — nothing you enter is saved anywhere by this tool.</p>
     <p>Everything runs in your browser. Your file is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>dedupe_run</code>, <code>example_loaded</code>, <code>merged_downloaded</code>, <code>annotated_downloaded</code>) are counted only in local storage on your device. The counts can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
-    <p>Free and open source (MIT): <a href="https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/fuzzy-dedupe">source code</a>. Command line: <code>node cli.mjs contacts.csv --merged clean.csv</code>. If this helped you, you can <a href="https://github.com/sponsors/Duncan-Haywood">sponsor the project on GitHub</a>. It stays free either way.</p>
+    <p>Free to use and source available (FSL-1.1-MIT): <a href="https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/fuzzy-dedupe">source code</a>. Command line: <code>node cli.mjs contacts.csv --merged clean.csv</code>. If this helped you, you can <a href="https://github.com/sponsors/Duncan-Haywood">sponsor the project on GitHub</a>. It stays free either way.</p>
   </footer>
   <script type="module">
     import { analyze, parseCsv, guessTypes, FIELD_TYPES, annotatedCsv, mergedCsv, fmtPct } from "./engine.mjs";
-    import { CONTACTS, FEBRL1 } from "./example-data.mjs";
+    let exampleDataLoad = null; // example-data.mjs is fetched after the page has loaded, off its critical path; an example press awaits it
+    const exampleData = () => (exampleDataLoad ??= import("./example-data.mjs").catch((e) => { exampleDataLoad = null; throw e; }));
+    addEventListener("load", () => exampleData().catch(() => {}), { once: true });
     import { record, setUsageOptOut, usageOptedOut } from "./usage.mjs";
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -246,8 +248,8 @@
     }
 
     function load(text) { $("csv").value = text; parsed = null; readColumns(); record("example_loaded"); }
-    $("exContacts").addEventListener("click", () => { load(CONTACTS); run(); });
-    $("exFebrl").addEventListener("click", () => { load(FEBRL1); run(); });
+    $("exContacts").addEventListener("click", async () => { const { CONTACTS } = await exampleData(); load(CONTACTS); run(); });
+    $("exFebrl").addEventListener("click", async () => { const { FEBRL1 } = await exampleData(); load(FEBRL1); run(); });
     $("readCols").addEventListener("click", () => { parsed = null; readColumns(); });
     $("csv").addEventListener("input", () => { parsed = null; });
     $("file").addEventListener("change", async (e) => { const f = e.target.files[0]; if (!f) return; $("csv").value = await f.text(); parsed = null; readColumns(); });

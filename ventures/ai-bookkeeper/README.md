@@ -115,30 +115,33 @@ merchants a month, and a card paid from checking. Months are imported one at a
 time. Before each month, every earlier line is confirmed with its true account,
 as a person clearing the queue would. Auto-post is at 0.85.
 
+<!-- benchmark:start (generated: node eval/benchmark.mjs --readme) -->
 | month | lines | posted alone | wrong of those | transfers | review suggestions right | no suggestion |
 |---|---|---|---|---|---|---|
-| 01 | 247 | 0.0% | 0 | 10 (0 wrong) | 133/133 (100.0%) | 42.1% |
-| 02 | 239 | 7.5% | 0 | 10 (0 wrong) | 167/175 (95.4%) | 15.1% |
-| 03 | 242 | 23.6% | 0 | 10 (0 wrong) | 130/155 (83.9%) | 8.3% |
-| 04 | 244 | 44.3% | 0 | 10 (0 wrong) | 91/109 (83.5%) | 7.0% |
-| 05 | 234 | 54.7% | 1 (0.8%) | 10 (0 wrong) | 68/79 (86.1%) | 7.3% |
-| 06 | 240 | 58.3% | 0 | 10 (0 wrong) | 61/73 (83.6%) | 7.1% |
-| 07 | 245 | 57.6% | 0 | 10 (0 wrong) | 69/79 (87.3%) | 6.1% |
-| 08 | 240 | 60.4% | 0 | 10 (0 wrong) | 56/67 (83.6%) | 7.5% |
-| 09 | 232 | 65.1% | 0 | 10 (0 wrong) | 49/59 (83.1%) | 5.2% |
-| 10 | 240 | 65.8% | 0 | 10 (0 wrong) | 51/62 (82.3%) | 4.2% |
-| 11 | 248 | 65.3% | 0 | 10 (0 wrong) | 52/59 (88.1%) | 6.9% |
-| 12 | 241 | 69.3% | 0 | 10 (0 wrong) | 45/55 (81.8%) | 3.7% |
+| 01 | 247 | 0.0% | 0 | 10 (0 wrong) | 167/177 (94.4%) | 24.3% |
+| 02 | 237 | 7.6% | 0 | 10 (0 wrong) | 181/187 (96.8%) | 9.3% |
+| 03 | 242 | 23.6% | 0 | 10 (0 wrong) | 142/161 (88.2%) | 5.8% |
+| 04 | 244 | 43.9% | 0 | 10 (0 wrong) | 102/116 (87.9%) | 4.5% |
+| 05 | 234 | 54.7% | 1 (0.8%) | 10 (0 wrong) | 77/84 (91.7%) | 5.1% |
+| 06 | 240 | 58.3% | 0 | 10 (0 wrong) | 65/77 (84.4%) | 5.4% |
+| 07 | 244 | 57.8% | 0 | 10 (0 wrong) | 74/83 (89.2%) | 4.1% |
+| 08 | 240 | 60.4% | 0 | 10 (0 wrong) | 61/73 (83.6%) | 5.0% |
+| 09 | 232 | 65.1% | 0 | 10 (0 wrong) | 53/64 (82.8%) | 3.0% |
+| 10 | 239 | 65.3% | 0 | 10 (0 wrong) | 57/70 (81.4%) | 1.3% |
+| 11 | 247 | 65.2% | 0 | 10 (0 wrong) | 57/64 (89.1%) | 4.9% |
+| 12 | 241 | 69.3% | 0 | 10 (0 wrong) | 48/57 (84.2%) | 2.9% |
 
-Over months 4 to 12, 1,300 of 2,164 lines posted alone (60.1%), and 1 of those
-1,300 went to the wrong account. 90 transfer lines were paired, none wrongly.
-542 of 642 review suggestions were right (84.4%), and 132 lines (6.1%) had no
-suggestion. In total: 5 seeds, 2,892 lines, about one second.
+Over months 4 to 12, 1,296 of 2,161 lines posted alone (60.0%), and 1 of those
+1,296 went to the wrong account. 90 transfer lines were paired, none wrongly.
+594 of 688 review suggestions were right (86.3%), and 87 lines (4.0%) had no
+suggestion. Month 1, with nothing learned yet, had 167 of 177 built-in suggestions right
+(94.4%). In total: 5 seeds, 2,887 lines, about one second.
+<!-- benchmark:end -->
 `engine.test.mjs` pins the headline on seed 1.
 
 **Read this with care.** The data is synthetic, and the same person wrote the
-generator and the built-in keywords. So month 1's 100% (133 of 133 built-in
-suggestions right) flatters the keywords and says nothing about real banks.
+generator and the built-in keywords. So month 1's score on built-in
+suggestions (above) flatters the keywords and says nothing about real banks.
 The learning numbers are the honest part: they measure how fast memory and the
 classifier pick up a business's own payees through messy descriptions.
 That 60% is held down by the payees deliberately filed two ways and by the
@@ -1451,7 +1454,7 @@ What it says, with care: the held-out gain from the Seattle rules is small (one 
 
 ### Card payments as the banks print them, and a software LLC's own books (2026-11-15)
 
-`node eval/nevarro-ledger.mjs` reads the published books of a single-member software LLC (MIT-licensed hledger journals, fetched at run time at a pinned commit; nothing committed): its Bluevine business checking and its Chase Ink business card, 2023 to 2026, 314 bank lines, each filed by the owner. The CSV downloads are not in that repository, but every journal entry keeps the bank's own description, so these are the first real Bluevine lines read here and the fourth set of a business's own labels (after Mercury, Rocket Money and Open Collective).
+`node eval/nevarro-ledger.mjs` reads the published books of a single-member software LLC (FSL-1.1-MIT-licensed hledger journals, fetched at run time at a pinned commit; nothing committed): its Bluevine business checking and its Chase Ink business card, 2023 to 2026, 314 bank lines, each filed by the owner. The CSV downloads are not in that repository, but every journal entry keeps the bank's own description, so these are the first real Bluevine lines read here and the fourth set of a business's own labels (after Mercury, Rocket Money and Open Collective).
 
 1. **Card payments were not seen as transfers, on either side.** Chase cuts the card's payment line to `AUTOMATIC PAYMENT - THANK`; Bluevine writes the same payment as `CHASE CREDIT CRD, AUTOPAYBUS`. Neither matched a transfer keyword, so on a one-sided import (only the card, or only the checking account) the line got no suggestion at all, instead of the review note that says "looks like a transfer, import the other account". 1 of 35 card payments and 1 of 29 Bluevine transfers were suggested as transfers. The same gap ran through the 63 real exports in `eval/us-bank-exports.mjs`: Citi's `ONLINE PAYMENT, THANK YOU`, Amex's `ELECTRONIC PAYMENT RECEIVED-THANK`, and on the paying side `DISCOVER E-PAYMENT`, `CHASE CREDIT CRD AUTOPAY` and `... EPAY`, `AMERICAN EXPRESS ACH PMT`, `APPLECARD GSBANK PAYMENT`, `Citi Autopay`, `Synchrony Bank CC PYMT`. Truist's `CCPYMT WELLS FARGO CARD ... INTERNET PAYMENT` and `EPAY CHASE CREDIT CRD` were worse: suggested as Wages (6150), six lines, and `Citi Autopay` as Utilities (6140), three lines. Two new first rules in `BUILT_IN` (`categorize.mjs`): money in reading "payment, thank" (with "received" allowed between), and a card issuer's name next to a payment word (`e-payment`, `epay`, `autopay`, `ach pmt`, `pmt`, `pymt`, `payment`, `crcardpmt`). After: 35 of 35 and 27 of 29 (the two left are Square deposits, suggested as sales, which the owner books as transfers from a Square balance). On the 63 exports plus the Mint, Monarch, Rocket Money and Mercury files (14,054 lines), 234 lines changed and every one became a transfer: 225 had no suggestion, the 9 others are the Wages and Utilities lines above. Read by eye, all 234 are card payments. Left alone: `CITI FLEX PAY` (an instalment plan), `WELLS FARGO CARD DES:CRD` (no payment word), `VENMO PAYMENT`, a phone or utility bill paid "by payment", `Thankyou Points Redeemed`, and loan payments (`CITIZENS MTG PMT`, `SALAL CU LOAN PYMT`), which are a liability's principal and interest, not a card payment.
 2. **Keyword gaps on the LLC's vendors.** `CO SECRETARY STATE FEE` (the state's own wording, without "of") and `NC SEC OF STATE` were not filing fees, `GOOGLE *Workspace` missed the existing Workspace rule because of the `*`, and `Google Domains`, UptimeRobot, NodePing and Migadu had no rule. All now go to Taxes and licences (6110) or Software and subscriptions (6060), as does "registering a DBA". These were written looking at this file, so the keyword gain below is an upper bound; outside it the same change turned three more lines right (a Colorado filing fee on the Rocket Money file, a North Carolina one on a Wells Fargo download, `GOOGLE*DOMAINS` on a Fidelity card) and no other line.
@@ -2217,7 +2220,7 @@ US restaurant, fast-food and shop receipts on thermal paper, held in a hand or
 laid on a table and taken with a phone, 750 x 1000 pixels or smaller, curled,
 creased, faded, some with handwritten tips. 187 are in dollars; 13 are from
 Europe, Canada, India, the UK, Malaysia and the UAE. `eval/srd-fetch.mjs`
-fetches them at run time from a public MIT-licensed GitHub copy pinned to one
+fetches them at run time from a public FSL-1.1-MIT-licensed GitHub copy pinned to one
 commit; they are never committed here.
 
 **The labels were read by eye**, by four agent sessions working from the
@@ -3062,6 +3065,19 @@ to 165; unmeasured on CORD, which could not be fetched). Details:
 [`eval/sroie-five-readings-2026-11-18.md`](eval/sroie-five-readings-2026-11-18.md).
 Tests: `receipt-sroie-five.test.mjs`.
 
+### SROIE merchant names with RapidOCR leading (2026-11-18)
+
+With RapidOCR leading the readings, SROIE merchant names were 67-69% exact, against 83-86% from
+the dataset's own box text. RapidOCR mostly found the name; the reader then printed it as misread
+(`San Bhd`, `SONBHD`, `5dn Bhd`, `SDN 3HD`, `C0.`, `F00DICI0US`, `5/B`). On some slips a registration
+number in full-width or unclosed brackets (`(126926-H）`) made the right line fail, and glued
+boilerplate (`TQFORSHOPPING...`, `For feedtack`) was taken instead. The merchant line is now
+cleaned (`shopName`) and those lines are read for what they are. Held-out exact merchants
+**215 to 229 of 313 (68.7% to 73.2%)**, 14 better and none worse; dev 211 to 239; box text 261/270
+to 263/272; dates, totals and CORD unchanged. Details:
+[`eval/sroie-merchant-names-2026-11-18.md`](eval/sroie-merchant-names-2026-11-18.md). Tests:
+`receipt-sroie-merchant.test.mjs`.
+
 ### Russian slips: tesseract's Cyrillic model behind RapidOCR (2026-11-18)
 
 Would tesseract with its Russian model (`RECEIPT_OCR_CMD='tesseract {file} stdout --psm 6 -l rus+eng'`,
@@ -3100,6 +3116,14 @@ on either split; totals unchanged. It costs a few more seconds, and only on the 
 (14% to 24% of Russian slips). Details:
 [`eval/receipt-ocr-ru-bands-2026-11-19.md`](eval/receipt-ocr-ru-bands-2026-11-19.md). Tests:
 `receipt-seller-bands.test.mjs`.
+
+The page does the same since 2026-11-19 (`photoocr.mjs` `withSecondLook`). It draws the three
+bands on a canvas and reads them with the same RapidOCR reader in the browser. **In headless
+Chromium, held-out test sellers went from 105 to 114 of 146 (78.1%) and val from 116 to 121, with
+none lost.** Every seller the bands put first was right, and totals did not change. The status
+line says when a slip was read again. Details:
+[`eval/receipt-ocr-ru-page-bands-2026-11-19.md`](eval/receipt-ocr-ru-page-bands-2026-11-19.md).
+Tests: `receipt-seller-bands-page.test.mjs`.
 
 ### Russian slips with a Cyrillic recogniser (2026-11-18)
 
@@ -3156,6 +3180,23 @@ The CLI's `receipts FILE --rapidocr` says when a reading looks Cyrillic and `RAP
 is unset. It also reads with RapidOCR again: the flag reader removes what it reads, so a lone `--rapidocr`
 (without `--four-pass`) was spent by the first test and the photo went to tesseract.
 Tests: `receipt-script.test.mjs`.
+
+### Dates on US receipt photos (2026-11-19)
+
+Receipt dates had been measured only on SROIE (Malaysia, day-first). Four agent sessions read
+the date and shop name on all 200 SRD US photos by eye (`eval/srd/dates.jsonl`; 183 dates
+scored after duplicates and unreadable ones), and the page's reader got **115 of 183 right
+(62.8%)**: it could not read the month-word shapes US tills print (`Feb23'19`, `MAR.19'17`,
+`13-Jul-2018`, `Jun 26, 15`), nor those shapes with RapidOCR's clock glued to the year
+(`APR04'166:09PM`, `0ct011701:44PM`). Tesseract's `$`-as-`£` made 05/11/18 read as 5 November,
+and a sweepstakes end date beat the sale date. Now those shapes are read. A pound sign counts only
+before an amount, and only when no North American phone is printed. A US state and ZIP make a
+receipt month-first. A date two other readings agree on fills one the first reading missed (with
+a note). A year past next year is no date. **The page (five readings): 115 to 171 of 183 (93.4%)**,
+still 2 wrong. Tesseract's four alone: 82 to 130. SROIE dates and SRD totals and tax are
+unchanged. No held-out half: the rules were written from misses on all 183 photos. Shop names
+measured, not changed: 108 of 190 exact. Details:
+[`eval/srd-dates-2026-11-19.md`](eval/srd-dates-2026-11-19.md). Tests: `receipt-us-dates.test.mjs`.
 
 ### WildReceipt: 472 held-out photos from a new source (2026-11-17)
 
@@ -3444,7 +3485,7 @@ verifying its output before relying on it**, and for meeting any obligation it
 helps you prepare for. To the maximum extent permitted by law, the authors
 accept no liability for any loss or damage arising from its use.
 
-MIT licence (`LICENSE`).
+all-rights-reserved notice (`LICENSE`).
 
 ### Section 179 taxable-income limit (engine)
 
@@ -3520,7 +3561,7 @@ one per customer, part-payments, the `--min` cut); on the page (2026-10-22): und
 - bank2ynab's sample files, 2026-10-24 (`bank.mjs`, `textcodec.mjs`, `bank2ynab-samples.test.mjs`, 4 tests): imported the 40 files in bank2ynab's `test/test-data` (MIT, github.com/bank2ynab/bank2ynab; real column layouts, made-up rows) with the CLI. Six read nothing or lost lines; four fixed. A German card export (`Buchungsbetrag`, `Transaktionsbeschreibung`) and a UK card export (`Date Processed`) had no matching headers; `Pending` dates are now reported as pending rather than as unreadable. A Singapore export that puts a detail line (no date, no amount) under each transaction skipped every detail line with an "unreadable date" error; it now joins the description above. A Czech export in Windows-1250 with no letter unique to that codepage decoded as 1252 and read nothing; the codepage is now taken from Czech and Polish column names (`částka`, `účtu`, `Kwota`), and `Zaúčtovaná částka` and `Zpráva` are aliases. Not fixed: single-row header-less files (`dba33...csv`, `statement_1.csv`: one line is too little to infer columns from) and a Swedbank-style `.dat` (`kta_ei.dat`, pipe records). Still no real current export from a named bank.
 - Real Capital One card export, 2026-11-07 (`eval/capone-card.mjs`, `real-capone-card.test.mjs`, `categorize.mjs`): one public GitHub file (pythoninoffice/tutorials `sample_data/cc_statement.csv`, 533 rows of a Canadian card, no licence file, fetched at run time, never copied). The reader recognised the layout as `capital-one` and read all 533 rows, 18 payments in. Scored on the 135 purchases whose Capital One category names one account (Dining, Gas/Automotive, Phone/Cable, Fee/Interest, Insurance, Other Travel, Professional Services, Entertainment): before, 54.1% suggested, 95.9% right of suggested, 51.9% right of all, because the keywords were US-first and left PETROCAN, a bare SHELL, FIDO, PRESTO reloads and local restaurants blank. Added Canadian fuel, phone, transit, food, insurance and overlimit-fee descriptors: 82.2% suggested, 97.3% right of suggested, 80.0% right of all, 3 wrong. Tuned on this same file, so the after figures are optimistic; the 365 purchases in personal categories (Merchandise, "Internet" = Amazon Marketplace) are unscored. Still wrong: Intuit Canada (Capital One: Professional Services, ours: software), Eventbrite (ours: advertising), DHL (ours: shipping). Test lines are written, not copied.
 - Real Bank of America checking export, 2026-11-08 (`bank.mjs`, `bofa-split-memo.test.mjs`, 2 tests): a public GitHub file (ShiweiHe0713/MoneyChat, 662 rows Aug 2023 to May 2024; fetched at run time, never copied, personal data). Its own summary block disagreed with the rows read (credits 15,311.58 vs 15,236.58), which exposed a real fault: BofA writes a Zelle memo containing a comma as two cells, so the amount sat one cell right and was read from the tail of the memo (a -40.30 payment became +47.00, balance -40.30) with no warning. Fixed: when the amount cell is not an amount but the next cell is, the split text is rejoined. After the fix the summary matches and the file reads with 0 problems. Also read cleanly, no change: a real Chase checking export (782 rows, 2024), a newer BofA file and a Discover card file (the latter two look generated, so not counted as real).
-- Real business Chase checking export, 2026-11-09 (`categorize.mjs`, `third-party-wires.test.mjs`, 3 tests): a public MIT-licensed GitHub file (Delta-Compute/DeltaCFOAgent, 53 rows Apr to Jun 2024; fetched at run time, never copied). The reader took it as `chase-checking` with no problems. Found: outgoing wires to a named third party ($97,000 and $42,410) were suggested as own-account transfers, one even as a utility because the beneficiary bank's name tripped a keyword; ACH origination fees had no suggestion. Now wires and CHIPS or book-transfer credits that name a counterparty (VIA:, A/C:, B/O:) get no suggestion and wait for a person; ACH fees file as bank fees. 53 rows: 43 suggested, 0 wrong on read-through, 10 wait (the wires and credits, an ACH payment to a person). One bank, one company: not a rate.
+- Real business Chase checking export, 2026-11-09 (`categorize.mjs`, `third-party-wires.test.mjs`, 3 tests): a public FSL-1.1-MIT-licensed GitHub file (Delta-Compute/DeltaCFOAgent, 53 rows Apr to Jun 2024; fetched at run time, never copied). The reader took it as `chase-checking` with no problems. Found: outgoing wires to a named third party ($97,000 and $42,410) were suggested as own-account transfers, one even as a utility because the beneficiary bank's name tripped a keyword; ACH origination fees had no suggestion. Now wires and CHIPS or book-transfer credits that name a counterparty (VIA:, A/C:, B/O:) get no suggestion and wait for a person; ACH fees file as bank fees. 53 rows: 43 suggested, 0 wrong on read-through, 10 wait (the wires and credits, an ACH payment to a person). One bank, one company: not a rate.
 - Real Wells Fargo checking export, 2026-11-09 (`categorize.mjs`, `wells-fargo-real.test.mjs`, 3 tests): a public GitHub file in the headerless `"date","amount","*","","description"` layout (jmcroft7/local-money `src/data/wellsFargo.csv`, 71 rows Jan to Mar 2026, one person's spending, no licence file; fetched at run time, never copied). The reader named it `wells-fargo` and read all 71 rows with no problems: the first real file in that layout (HISTORY had only hand-written ones). Keyword layer on its 63 debits: 10 suggested before, 14 after. Added: `INS PREM` and Allstate, Travelers and other insurers (6030) and CenterPoint, Xcel and other energy utilities (6140). The other 49 are personal (groceries, streaming, gas stations, Apple Card and credit-union payments) and rightly blank; no labels, so right-of-suggested is unmeasured. Wells Fargo's own descriptors (`PURCHASE AUTHORIZED ON mm/dd ... S<digits> CARD ####`) carry the merchant mid-string and still match. Still no labelled business Wells Fargo book.
 - Real Amex exports, 2026-11-07 (`bank.mjs`, `amex-au-layout.test.mjs`, 2 tests): two public GitHub files in Amex's layout (bartonhammond/finance-nue, danTaler/Savvr; fetched at run time, never copied, personal data). The US one read correctly (signs flipped off its payment row). The Australian one, with a `Date Processed` column and `Amount ` with a trailing space, was not recognised as Amex, and with no payment row nothing flipped the signs, so every purchase was booked as money in with no warning. Fixed: the layout is sniffed with the extra column, and a file with `Card Member` always flips (Amex lists charges as positive). Plain `Date,Description,Amount` files are unchanged (guard test). Still no fresh Bank of America or Wells Fargo export.
 - ofxstatement plugins' layouts, 2026-11-04 (`ofxstatement-layouts.test.mjs`, 2 tests): the sdists of ofxstatement-revolut and ofxstatement-n26 on PyPI name the real column layouts (the OTP, PayPal and N26 sdists carry no sample files). Revolut (Type, Product, Started/Completed Date, Fee, State, Balance) and N26 read correctly as they are: pending and reverted rows are skipped with a named warning, the fee joins the amount. No code change; the tests guard it. Still no fresh export from Chase, Bank of America, Wells Fargo or Amex.
@@ -3538,7 +3579,7 @@ one per customer, part-payments, the `--min` cut); on the page (2026-10-22): und
 - Sales tax return property test, 2026-10-27 (`salestaxreturn-property.test.mjs`, 2 tests, made-up ledgers only): 150 seeded ledgers of invoices and credit notes with up to three jurisdictions, at monthly, quarterly and annual frequency; total tax equals the signed tax lines typed in, payable is tax less discount, and period totals match their rows. Every state's due-day rule gives a due date after the period that lands on a business day once moved. It passed first time; a flipped credit-note sign made it fail. It checks no state's real dates (state tax sites refused the session's proxy).
 - Hawaii semiannual sales tax (GET) return, 2026-10-28 (`salestaxreturn.test.mjs`, 1 test): the worksheet already gave calendar halves (Jan-Jun, Jul-Dec) due the 20th after, i.e. Jul 20 and Jan 20; the code comment calling this "not modelled" was stale and is fixed. Source is one 2026 third-party guide (trykintsugi.com) plus a 2009 bill that moved the date from month end to the 20th; HRS 237-30 and tax.hawaii.gov were not read, so check your own notice.
 - Annualized income check, 2026-10-30 (no code logic changed): the Schedule AI percentages (22.5, 45, 67.5, 90%) were matched to a search excerpt of the 2024 federal Form 2210, and the factors (4, 2.4, 1.5, 1) to Alabama and Iowa Schedule AI forms and a tax guide; the federal factors line and the second set of periods remain unread (irs.gov blocked). The worksheet's warning now says so.
-- Form 2210 read and the penalty added, 2026-11-11 (`annualized.mjs`, `penalty2210.mjs`, `annualized.test.mjs` +5 tests, `penalty2210.test.mjs` 7 tests). irs.gov answered from the session, so the 2025 Form 2210 and its instructions were read with pdftotext (the form's own text, not an excerpt). Schedule AI checked line by line: line 2 factors 4, 2.4, 1.5, 1 and line 20 percentages 22.5 to 90% as coded; the "second set of periods" (2/28, 4/30, 7/31, 11/30) is for estates and trusts only, so not modelling it is right for a sole proprietor. One real difference: Part II (self-employment tax) has its own lines, and line 28 is zero when the *period's* net earnings are under $400, where the old shortcut taxed the annualized figure (a $300 first quarter, annualized to $1,108 of earnings, was charged about $170 of SE tax). Part II now runs line by line (line 29 reproduces the printed $44,025 / $73,375 / $117,400 / $176,100 from the 2025 wage base; lines 32 and 34 the printed 0.496 ... 0.029). New: the underpayment penalty itself (Part III Section A lines 10 to 18 and the instructions' penalty worksheet), for the regular and the annualized installments, at the IRS quarterly underpayment rates read from irs.gov/payments/quarterly-interest-rates (2025 all 7%; 2026 Q1 7%, Q2 6%, Q3 7%, Q4 7%; 2027 Q1 not out, last rate used with a warning). The tests reproduce the instructions' Examples 1, 3 and 4 and Table 2's day counts. Example (4,000 earned by February, 100,000 by November 2025, single, 20,000 paid January 15): regular-method penalty 602.92, Schedule AI 37.28, both checked by hand. The CLI and page show both and say when box C lowers it; the page takes dated estimates. Not modelled: box D (actual withholding dates), the January 31 file-and-pay rule, waivers.
+- Form 2210 read and the penalty added, 2026-11-11 (`annualized.mjs`, `penalty2210.mjs`, `annualized.test.mjs` +5 tests, `penalty2210.test.mjs` 7 tests). irs.gov answered from the session, so the 2025 Form 2210 and its instructions were read with pdftotext (the form's own text, not an excerpt). Schedule AI checked line by line: line 2 factors 4, 2.4, 1.5, 1 and line 20 percentages 22.5 to 90% as coded; the "second set of periods" (2/28, 4/30, 7/31, 11/30) is for estates and trusts only, so not modelling it is right for a sole proprietor. One real difference: Part II (self-employment tax) has its own lines, and line 28 is zero when the *period's* net earnings are under $400, where the old shortcut taxed the annualized figure (a $300 first quarter, annualized to $1,108 of earnings, was charged about $170 of SE tax). Part II now runs line by line (line 29 reproduces the printed $44,025 / $73,375 / $117,400 / $176,100 from the 2025 wage base; lines 32 and 34 the printed 0.496 ... 0.029). New: the underpayment penalty itself (Part III Section A lines 10 to 18 and the instructions' penalty worksheet), for the regular and the annualized installments, at the IRS quarterly underpayment rates read from irs.gov/payments/quarterly-interest-rates (2025 all 7%; 2026 Q1 7%, Q2 6%, Q3 7%, Q4 7%; 2027 Q1 8%, added 2026-11-30 from IR-2026-144, before which the last rate was used with a warning; `python3 platform/ci/check_irs_underpayment_rates.py` compares the table with irs.gov). The tests reproduce the instructions' Examples 1, 3 and 4 and Table 2's day counts. Example (4,000 earned by February, 100,000 by November 2025, single, 20,000 paid January 15): regular-method penalty 602.92, Schedule AI 37.28, both checked by hand. The CLI and page show both and say when box C lowers it; the page takes dated estimates. Not modelled: box D (actual withholding dates), the January 31 file-and-pay rule, waivers.
 - Box D and the 2026 draft Form 2210, 2026-11-11 (`penalty2210.mjs`, `annualized.mjs`, `annualized-boxd.test.mjs` 6 tests). Box D (withholding treated as paid on the dates it was actually withheld, instructions "Line 11") is now modelled: pass dated withholding (`withheld: [{ date, cents }]`, CLI `--withheld DATE:$`, page "Tax withheld, with dates") and the penalty is figured with and without it, regular and annualized, and the result says whether to check box D. Withholding still never goes on the worksheet's line 1b. Worked example (made-up books: 80,000 earned in January 2025, 12,000 withheld, no estimates): the default quarter-a-date spread gives a 285.25 penalty; the same 12,000 withheld on February 15 gives 52.15 with box D; withheld on December 15 it would give 686.65 with box D, so leave it unchecked and the even spread hides the late withholding. The 2026 form: irs.gov posted an early-release draft (irs-dft/f2210--dft.pdf, "Form 2210 (2026) Created 4/16/26"), read with pdftotext and diffed line by line against the 2025 form. Schedule AI is the same apart from the years, line 29 ($46,125, $76,875, $123,000, $184,500: the 2026 wage base $184,500 prorated, an IRS-printed check of `SS_WAGE_BASE[2026]` that SSA pages could not give from here) and a new line 9b "Additional deductions"; Part III dates 4/15/26, 6/15/26, 9/15/26, 1/15/27; Part I line 3 is renamed "Refundable credits and other adjustments". The draft instructions posted with it are still the 2025 text, so line 9b's contents are unprinted; the 2025 instructions put the Schedule 1-A deductions (tips, overtime, car-loan interest, senior) in the line 14 adjustment. The senior deduction is taken; tips, overtime and car-loan interest are not, and every result says so. Each year's result now names the form it follows (2025 final, 2026 draft, later years unread). Not modelled still: the January 31 file-and-pay rule, waivers.
 - January 31 file-and-pay rule, 2026-11-11 (`penalty2210.mjs`, `annualized.mjs`, CLI `--paid-with-return DATE:$`, page "Tax paid with the return"; `penalty2210.test.mjs` +2 tests, `annualized.test.mjs` +1). From the 2025 instructions, "Line 11" (pdftotext of irs.gov/pub/irs-pdf/i2210.pdf): "If you file your return and pay the tax due by January 31, 2026, include on line 11, column (d), the amount of tax you pay with your tax return. In this case, you won't owe a penalty for the payment due on January 15, 2026." A payment marked `withReturn: true` dated after the January due date and by January 31 now goes in column (d); the worksheet applies what is left of it, after column (d), to earlier columns only (line 1b), never to (d) a second time. Filed February 2 it is an ordinary payment dated the filing day (Table 1), 18 days late on the January installment. Example (60,000 earned evenly through 2025, single, nothing else paid, 12,000 paid January 30): 349.80 as a plain late payment, 341.98 marked as paid with a return. The January 31 date moves past a weekend or DC holiday since 2026-11-14 (`fileAndPayDeadline` in `taxforms.mjs`; IRC 7503, "the last day prescribed ... for performing any act", applied to IRC 6654(h)): for tax year 2025 the last day is Monday, February 2, 2026, which secondary tax calendars also give; the 2025 Form 1040-ES itself was not read (irs.gov refused the session). 2024 stays January 31, 2025 (a Friday); 2026 moves to February 1, 2027. Pinned in `estimated-due-dates.test.mjs` and `penalty2210.test.mjs` (a February 2, 2026 payment owes nothing; February 3 is 19 days late). Also fixed: the missing-rate warning printed "7.000000000000001%". Open question for a reader who prepares returns: the instructions' "Do not enter any withheld federal income tax ... on line 1b" means a later column's withholding, which Section A line 14 uses for an earlier column's shortfall, never stops that earlier column's days, so with even withholding a shortfall in column (a) runs to April 15 while column (b) also shows its own full shortfall. This follows the text as printed, unchecked against the IRS's own computation or IRC 6654(b)(3)'s crediting order.
 
@@ -3559,3 +3600,5 @@ A bank CSV whose date column is headed `Time`, `Timestamp`, `Date/Time` or `Date
 `platform-exports-privacy.test.mjs` (5 tests, made-up rows, layouts from memory like the readers it covers) reads a Gumroad, Paddle, Patreon, Ko-fi and Lemon Squeezy export carrying a buyer name and email and asserts neither reaches a row description, which feeds the categorizer, payee memory and the CSV/QBO exports. All five passed with no code change; the test guards the property. Square's export was not added (its layout is covered in `square-export-net.test.mjs`). No real export seen.
 
 2026-11-08, `salestax return` filing notes for AZ and IN (`stateFilingNote`, `salestaxreturn.test.mjs`, 53 pass): Arizona's date stays the statutory 20th, with a note that ADOR's due-dates page lists later month-end paper and electronic deadlines and that one guide says penalties still run from the 20th; Indiana's 30th stays, with a note that guides conflict (20th for larger monthly filers). Kansas's 25th was confirmed by search excerpt of a KDOR notice, no change. Sources were search excerpts only: every state tax site (tn.gov, azdor.gov, in.gov, tax.nd.gov and others) is refused by the session proxy, so no page was read. Also tried and refused by the session's permission classifier: fetching strangers' real Wells Fargo exports from public GitHub repos (personal data); that route was not worked around, so Wells Fargo stays unmeasured on a real file.
+
+**Checkout moved to Paddle (2026-11-25).** The pack's Buy button now opens Paddle's overlay checkout, and its licence key is an Ed25519-signed token a separate billing Worker issues from Paddle's webhook and the page checks offline (`paddle.mjs`, a synced copy of `platform/billing/client.mjs`; `checkout.mjs` is generated from `platform/billing/catalogue.mjs`). The old Lemon Squeezy validate call is gone. It stays dark until the owner deploys that Worker and sets the catalogue's price id, client-side token and public key (`platform/billing/README.md`).

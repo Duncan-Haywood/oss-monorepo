@@ -9,7 +9,15 @@
 // is typed as an opening and so is not tiled; a niche's returns are not
 // counted). From the net area:
 //  - tiles: area plus waste (10%, 15% for `diagonal: true`) over the tile size
-//    plus the grout joint, whole tiles;
+//    plus the grout joint, whole tiles; then checked row by row: each straight-laid
+//    surface (not `diagonal`) is laid out from one corner with the tile's length
+//    across (`vertical: true` stands it on end), its full tiles plus the cut column
+//    and cut row, a cut piece taken from a tile that already gave one when it fits
+//    again (same surface only, no saw kerf, no breakage), less the whole tiles that
+//    fit inside an opening wherever the grid falls. When that count is the larger,
+//    it is the order (`layoutTiles`, `tileBasis: "layout"`): on large tiles and
+//    short walls the cut row and column waste more than 10%. Running bond and
+//    centred layouts are not modelled;
 //  - thinset: whole bags at a typed coverage (default 80 sq ft per bag);
 //  - grout: by joint volume (joint runs x joint width x tile thickness x
 //    density), whole bags, the same arithmetic flooring uses;
@@ -30,6 +38,26 @@ import { textNumberErrors } from "./numfields.mjs";
 
 const NUMS = ["tileWidth", "tileLength", "joint", "thickness", "waste", "diagonalWaste", "thinsetSqFtPerBag", "groutLbPerCuFt", "groutBagLb", "backerSheetSqFt", "backerWaste", "screwsPerSqFt", "membraneSqFtPerGal", "tilePrice", "thinsetPrice", "groutPrice", "backerPrice", "screwBoxPrice", "screwsPerBox", "membranePrice", "trimPieceLength", "trimWaste", "trimPrice"];
 const up = (/** @type {number} */ x) => Math.ceil(x - 1e-9);
+const down = (/** @type {number} */ x) => Math.floor(x + 1e-9);
+
+/**
+ * Tiles for one straight-laid surface, row by row from one corner: full tiles, the cut column
+ * and the cut row (a piece from a tile already cut when it fits again), the corner piece, less
+ * the whole tiles that fit inside each opening wherever the grid falls.
+ * @param {any} s surface @param {number} across tile size across the wall @param {number} upward tile size up the wall @param {number} j joint
+ */
+export function surfaceLayoutTiles(s, across, upward, j) {
+  const pw = across + j, ph = upward + j;
+  const cols = down((s.width + j) / pw), rows = down((s.height + j) / ph);
+  const cw = s.width - cols * pw, ch = s.height - rows * ph;
+  const cutW = cw > 1e-9 ? Math.min(cw, across) : 0, cutH = ch > 1e-9 ? Math.min(ch, upward) : 0;
+  let n = cols * rows;
+  if (cutW) n += up(rows / down(across / cutW));
+  if (cutH) n += up(cols / down(upward / cutH));
+  if (cutW && cutH) n += 1;
+  for (const o of s.openings || []) n -= Math.max(0, down(o.width / pw) - 1) * Math.max(0, down(o.height / ph) - 1);
+  return Math.max(0, n);
+}
 
 /** @param {any} d */
 export function validateWallTile(d) {
@@ -59,6 +87,7 @@ export function validateWallTile(d) {
     if (te.length) { e.push(...te.map((x) => `${w}: ${x}`)); return; }
     if (!(s.width > 0 && s.width <= 1000 && s.height > 0 && s.height <= 400)) { e.push(`${w} needs a width up to 1000 in and a height up to 400 in, both above 0.`); return; }
     if (s.openings != null && !Array.isArray(s.openings)) { e.push(`${w}: openings is a list.`); return; }
+    if (s.vertical != null && typeof s.vertical !== "boolean") { e.push(`${w}: vertical is true or false.`); return; }
     let open = 0;
     for (const o of s.openings || []) {
       if (!o || typeof o !== "object" || !(o.width > 0) || !(o.height > 0) || typeof o.width !== "number" || typeof o.height !== "number") { e.push(`${w}: each opening needs a width and a height above 0.`); return; }
@@ -75,7 +104,7 @@ export function layoutWallTile(d) {
   if (errors.length) return { ok: false, errors };
   const t = d.tile ?? {};
   const w = t.tileWidth ?? 3, l = t.tileLength ?? 6, j = t.joint ?? 0.125, th = t.thickness ?? 0.3125;
-  let trimIn = 0, base = 0, diag = 0, gross = 0, boardGross = 0, membraneGross = 0;
+  let trimIn = 0, base = 0, diag = 0, gross = 0, boardGross = 0, membraneGross = 0, layoutStraight = 0;
   const surfaces = [];
   for (const s of d.surfaces) {
     const grossSq = s.width * s.height / 144;
@@ -83,15 +112,21 @@ export function layoutWallTile(d) {
     const net = grossSq - open;
     gross += grossSq;
     for (const ed of new Set(s.trimEdges || [])) trimIn += ed === "top" || ed === "bottom" ? s.width : s.height;
-    if (s.diagonal) diag += net; else base += net;
+    let laid = null;
+    if (s.diagonal) diag += net; else { base += net; laid = s.vertical ? surfaceLayoutTiles(s, w, l, j) : surfaceLayoutTiles(s, l, w, j); layoutStraight += laid; }
     if (s.backer ?? d.backer ?? true) boardGross += grossSq;
     if (s.membrane ?? d.membrane ?? false) membraneGross += grossSq;
-    surfaces.push({ name: s.name ?? null, grossSqFt: grossSq, netSqFt: net });
+    surfaces.push({ name: s.name ?? null, grossSqFt: grossSq, netSqFt: net, layoutTiles: laid });
   }
   const area = base + diag;
   const need = base * (1 + (t.waste ?? 0.1)) + diag * (1 + (t.diagonalWaste ?? 0.15));
   const perTile = (w + j) * (l + j) / 144;
-  const tiles = up(need / perTile);
+  const areaTiles = up(need / perTile);
+  // The diagonal surfaces keep their area count; the straight ones are checked row by row.
+  const diagNeed = diag * (1 + (t.diagonalWaste ?? 0.15));
+  const layoutTiles = layoutStraight + (diag > 0 ? up(diagNeed / perTile) : 0);
+  const tiles = Math.max(areaTiles, layoutTiles);
+  const tileBasis = layoutTiles > areaTiles ? "layout" : "area";
   const thinsetBags = up(area / (t.thinsetSqFtPerBag ?? 80));
   const jointCuIn = 144 * (1 / (w + j) + 1 / (l + j)) * j * th;
   const groutLb = area * jointCuIn / 1728 * (t.groutLbPerCuFt ?? 100);
@@ -111,7 +146,7 @@ export function layoutWallTile(d) {
   const cost = priced ? lines.reduce((s, [n, p]) => s + (p != null ? n * p : 0), 0) : null;
   return {
     ok: true, errors: [], surfaces, count: surfaces.length, grossSqFt: gross, sqFt: area, orderSqFt: need,
-    tileWidth: w, tileLength: l, joint: j, tiles, thinsetBags, groutLb, groutBags,
+    tileWidth: w, tileLength: l, joint: j, tiles, areaTiles, layoutTiles, tileBasis, thinsetBags, groutLb, groutBags,
     backerSqFt: boardGross, backerSheets: boardSheets, backerSheetSqFt: sheetSq, screws, screwBoxes,
     membraneSqFt: membraneGross, membraneGallons: membraneGal, trimInches: trimIn, trimPieces, trimPieceLength: t.trimPieceLength ?? 96,
     prices: { tile: t.tilePrice ?? null, thinset: t.thinsetPrice ?? null, grout: t.groutPrice ?? null, backer: t.backerPrice ?? null, screwBox: t.screwBoxPrice ?? null, membrane: t.membranePrice ?? null, trim: t.trimPrice ?? null },
@@ -123,6 +158,7 @@ export function layoutWallTile(d) {
 export function wallTileText(p) {
   const l = [];
   l.push(`  Tile: ${p.sqFt.toFixed(1)} sq ft net on ${p.count} surface${p.count > 1 ? "s" : ""} (${p.grossSqFt.toFixed(1)} sq ft before openings) of ${p.tileWidth} x ${p.tileLength} in tile, ${p.joint} in joints -> ${p.tiles} tiles with waste, ${p.thinsetBags} bag${p.thinsetBags === 1 ? "" : "s"} thinset, ${p.groutLb.toFixed(1)} lb grout (${p.groutBags} bag${p.groutBags === 1 ? "" : "s"}).`);
+  if (p.tileBasis === "layout") l.push(`  Ordered by layout: laid row by row from a corner (length across unless a surface is vertical), the cut row and column take ${p.layoutTiles} tiles against ${p.areaTiles} from area plus waste. The layout count has no spare for breakage, and reuses offcuts only on the same surface.`);
   if (p.backerSheets) l.push(`  Backer board: ${p.backerSqFt.toFixed(1)} sq ft -> ${p.backerSheets} sheets of ${p.backerSheetSqFt} sq ft, ${p.screws} screws (${p.screwBoxes} box${p.screwBoxes === 1 ? "" : "es"}).`);
   if (p.membraneGallons) l.push(`  Waterproofing membrane: ${p.membraneSqFt.toFixed(1)} sq ft -> ${p.membraneGallons} gal.`);
   if (p.trimPieces) l.push(`  Edge trim: ${(p.trimInches / 12).toFixed(1)} ft of typed edges -> ${p.trimPieces} piece${p.trimPieces === 1 ? "" : "s"} of ${p.trimPieceLength} in.`);

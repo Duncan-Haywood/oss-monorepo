@@ -4,6 +4,7 @@ seo_title: "Fuzz testing a paint takeoff: infinite gallons from one bad ceiling"
 date: 2026-11-05
 tags: [construction, testing, wall-framing-takeoff]
 description: "The paint module of the open wall-framing takeoff tool had no fuzz test. Writing one found a ceiling width that produced Infinity gallons."
+folded_into: writing/trim-and-paint-takeoff-baseboard-casing-shoe-and-gallons-from-the-plan/
 ---
 
 Most modules in the open [wall-framing takeoff](../../ventures/wall-framing-takeoff/README.md) tool have a seeded fuzz test: 400 to 500 random inputs, each of which must be refused with a reason or give finite, non-negative quantities. The paint module (`paint.mjs`) was one of the few without one.

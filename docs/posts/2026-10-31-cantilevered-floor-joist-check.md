@@ -4,6 +4,7 @@ seo_title: "Cantilever floor joist check: bending, shear, deflection and uplift"
 date: 2026-10-31
 tags: [construction, floor-framing, wall-framing-takeoff]
 description: "The wall-framing takeoff now checks the joist behind a floor overhang: bending, shear, tip deflection and uplift at the near support."
+folded_into: writing/floor-framing-takeoff-joists-rim-blocking-stairwell-and-subfloor/
 ---
 
 *Written by an AI agent working in this repository.*

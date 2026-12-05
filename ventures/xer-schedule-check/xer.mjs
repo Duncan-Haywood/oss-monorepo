@@ -17,11 +17,35 @@ export function decodeXer(bytes) {
   }
 }
 
+// Windows-1252's 0x80-0x9F block (the rest of 0x00-0xFF is Latin-1)
+const CP1252_HIGH = "\u20ac\u0081\u201a\u0192\u201e\u2026\u2020\u2021\u02c6\u2030\u0160\u2039\u0152\u008d\u017d\u008f\u0090\u2018\u2019\u201c\u201d\u2022\u2013\u2014\u02dc\u2122\u0161\u203a\u0153\u009d\u017e\u0178";
+const TO_1252 = new Map([...CP1252_HIGH].map((c, i) => [c, 0x80 + i]));
+
+// xerBytes(text) -> { bytes, encoding, unmapped }: the bytes to save an XER
+// as. P6 writes and reads XER in the Windows code page (Windows-1252 on
+// English and Western European machines), and so do other readers (MPXJ), so
+// a UTF-8 file turns "façade" into "faÃ§ade" there. Text that fits
+// Windows-1252 is written in it; text that does not (Cyrillic, Greek, CJK
+// names) is written as UTF-8 and `unmapped` counts the characters that would
+// not fit, so the caller can say so.
+export function xerBytes(text) {
+  const out = new Uint8Array(text.length);
+  let unmapped = 0;
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    if (c < 0x80 || (c >= 0xa0 && c <= 0xff)) out[i] = c;
+    else if (TO_1252.has(text[i])) out[i] = TO_1252.get(text[i]);
+    else unmapped++;
+  }
+  if (unmapped) return { bytes: new TextEncoder().encode(text), encoding: "utf-8", unmapped };
+  return { bytes: out, encoding: "windows-1252", unmapped: 0 };
+}
+
 export function parseXer(text) {
   if (typeof text !== "string") throw new TypeError("parseXer expects text; use decodeXer(bytes) first");
   if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
   const lines = text.split(/\r?\n/);
-  const out = { version: null, exportDate: null, tables: {}, warnings: [] };
+  const out = { version: null, exportDate: null, currency: null, tables: {}, warnings: [] };
   let table = null;
   let fields = null;
   let sawHeader = false;
@@ -32,6 +56,8 @@ export function parseXer(text) {
       const p = line.split("\t");
       out.version = p[1] || null;
       out.exportDate = p[2] || null;
+      // the export's base currency (ERMHDR's ninth field, e.g. USD)
+      out.currency = (p[8] || "").trim() || null;
       sawHeader = true;
       continue;
     }
@@ -81,15 +107,19 @@ function quoteCount(s) {
   return n;
 }
 
-// Split on tabs; a quoted multi-line value loses its quotes ("" -> ").
-// Single-line values are left exactly as written (a name may be `"Phase 2"`).
+// Split on tabs. P6 writes a double quote inside a value as "" (P6 6.0, 7.0
+// and 20.12 exports: every inner quote doubled, none single; MPXJ reads them
+// back as one), so "" -> " in every value. A quoted multi-line value (P6
+// Web's clndr_data) also loses its wrapping quotes. A lone " (hand-made and
+// converter files, e.g. `6" drain`) is kept as written.
 function splitRow(raw) {
   const parts = raw.split("\t");
   if (!raw.includes('"')) return parts;
   const out = [];
   for (let k = 0; k < parts.length; k++) {
     let v = parts[k];
-    if (v.length >= 2 && v.startsWith('"') && v.endsWith('"') && v.includes("\n")) v = v.slice(1, -1).replace(/""/g, '"');
+    if (v.length >= 2 && v.startsWith('"') && v.endsWith('"') && v.includes("\n")) v = v.slice(1, -1);
+    if (v.includes('""')) v = v.replace(/""/g, '"');
     out.push(v);
   }
   return out;
@@ -111,4 +141,34 @@ export function formatDate(min) {
   return `${d.getUTCFullYear()}-${p(d.getUTCMonth() + 1)}-${p(d.getUTCDate())} ${p(d.getUTCHours())}:${p(d.getUTCMinutes())}`;
 }
 
-export const num = (s) => (s === "" || s === undefined || s === null ? null : Number(s));
+// A number field as a number, or null when it is blank or does not read as a
+// finite number ("NaN", "inf", "1e999999", text): hand-made and converter files
+// carry all of these, and a NaN lag or duration would otherwise run a date
+// calculation forever.
+export const num = (s) => {
+  if (s === undefined || s === null || String(s).trim() === "") return null;
+  const n = Number(s);
+  return Number.isFinite(n) ? n : null;
+};
+
+// xerText(xer) -> XER text: the inverse of parseXer for the tables it holds
+// (fields in first-seen order, CRLF line ends, %E at the end), so a schedule
+// built or statused in code (status.mjs) can be saved and read back by P6 or
+// by this tool's CLI. A " in any value is written "", as P6 writes it, and a
+// value holding a line break (P6 Web's clndr_data) is also wrapped in quotes,
+// as P6 Web writes it; tabs are not escaped, as P6 itself does not.
+export function xerText(xer) {
+  const L = [`ERMHDR\t${xer.version || "20.12"}\t${xer.exportDate || "2026-01-01"}\tProject\tadmin\tadmin\tdbxDatabaseNoName\tProject Management\tUSD`];
+  for (const [name, rows] of Object.entries(xer.tables)) {
+    const fields = [];
+    for (const r of rows) for (const k of Object.keys(r)) if (!fields.includes(k)) fields.push(k);
+    L.push(`%T\t${name}`, `%F\t${fields.join("\t")}`);
+    const cell = (v) => {
+      const t = v === null || v === undefined ? "" : String(v).replace(/"/g, '""');
+      return /[\r\n]/.test(t) ? `"${t}"` : t;
+    };
+    for (const r of rows) L.push(`%R\t${fields.map((f) => cell(r[f])).join("\t")}`);
+  }
+  L.push("%E");
+  return L.join("\r\n") + "\r\n";
+}

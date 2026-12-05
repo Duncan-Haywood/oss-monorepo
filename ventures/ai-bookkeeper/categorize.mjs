@@ -1015,6 +1015,11 @@ function mccPlurality(txn, model, ranked, off, d) {
   return { account, confidence: Math.min(n / (total + 0.5), MCC_MEMORY.pluralityConfidence), source: "mcc", reason: `the commonest account for the card network's category "${String(txn.mcc).slice(0, 40)}" here: ${n} of ${total} earlier lines, no majority`, alternatives: ranked.slice(0, 2) };
 }
 
+// A grocery shop on the business card is usually personal spending, not a deductible meal: the
+// suggestion stands (a caterer's or cafe's books do buy food there) but its reason says to check.
+// Quality re-audit 2026-12-01 (portfolio/quality/audits/2026-12-01-ai-bookkeeper-reaudit.json).
+const GROCERY = /safeway|instacart|trader joe|whole foods|kroger|publix|aldi\b|h-e-b|\bheb\b|99 ranch|\bhmart\b|food ?4 ?less|molly stone/;
+export const GROCERY_CAUTION = "; a grocery store: usually personal (owner draw), Meals only for food bought for the business";
 export function suggest(txn, model) {
   const off = model.skip ?? new Set();
   const text = String(txn.desc ?? "").toLowerCase().replace(/\s+/g, " ");
@@ -1058,7 +1063,8 @@ export function suggest(txn, model) {
     const [account, rd, re] = BUILT_IN[i];
     if (rd !== "any" && rd !== d) continue;
     if (account !== "transfer" && model.codes && !model.codes.has(account)) continue;
-    return { account, confidence: account === "transfer" ? 0.6 : 0.7, source: "built-in", reason: `built-in keyword "${(bi.match(re) ?? [""])[0].trim()}"`, alternatives: ranked.slice(0, 2) };
+    const caution = account === "6130" && GROCERY.test(bi) ? GROCERY_CAUTION : "";
+    return { account, confidence: account === "transfer" ? 0.6 : 0.7, source: "built-in", reason: `built-in keyword "${(bi.match(re) ?? [""])[0].trim()}"${caution}`, alternatives: ranked.slice(0, 2) };
   }
   // The card network's merchant category code: what kind of merchant it is, even for a
   // payee these books have never seen (mcc.mjs; measured in eval/scotgov-card.mjs).

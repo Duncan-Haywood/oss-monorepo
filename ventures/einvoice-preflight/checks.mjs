@@ -1,6 +1,12 @@
-// Format-neutral invoice checks. Mirrors src/einvoice_preflight/checks.py so
-// the browser page and the CLI report the same rule IDs, messages, and
-// cent-rounded arithmetic. This is an observation, not a legal validity claim.
+// Format-neutral invoice checks. src/einvoice_preflight/checks.py mirrors the
+// core of this file for the Python CLI, which reads JSON, UBL, CII and Factur-X
+// only, is silent on the warnings INV-061/063/064 (it lists INV-066 and INV-067 as
+// warnings, since 2026-11-29 and 2026-11-30), skips the
+// PDF envelope checks (PDF-001..006) and the profile options, and some fix texts
+// differ (README, NEXT.md). Norway and Switzerland VAT check digits run in both
+// since 2026-11-28.
+// eval/page-cli-parity.mjs measures where the two differ on the shipped files.
+// This is an observation, not a legal validity claim.
 
 import { headerAdjustmentNetDelta, inspectHeaderAdjustments } from "./adjustment.mjs";
 import { inspectPaymentBic } from "./bic.mjs";
@@ -9,26 +15,25 @@ import { inspectDocumentType } from "./document.mjs";
 import { inspectPartyEndpoint, inspectPartyIdentifiers, inspectLineSchemedIds } from "./endpoint.mjs";
 import { inspectPaymentIban } from "./iban.mjs";
 import { inspectPaymentMeans } from "./means.mjs";
-import { inspectInvoicePeriod } from "./period.mjs";
+import { inspectInvoicePeriod, inspectSupplyDates, parseIsoDate as isoDate } from "./period.mjs";
 import { inspectCommercialReferences } from "./reference.mjs";
 import { inspectPaymentRemittance } from "./remittance.mjs";
-import { inspectTaxExemption } from "./tax.mjs";
-import { inspectAccountingCurrencyTax } from "./taxcurrency.mjs";
+import { inspectGermanEInvoiceProfile } from "./de-profile.mjs";
+import { inspectExemptionReasonCodes, inspectGermanVatRates, inspectReverseChargeCategory, inspectReverseChargeParties, inspectTaxExemption } from "./tax.mjs";
+import { inspectUnitCodes } from "./units.mjs";
+import { inspectAccountingCurrencyTax, inspectTaxCurrency } from "./taxcurrency.mjs";
+import { inspectAttachments } from "./attachments.mjs";
 import { inspectLineExtension } from "./lineext.mjs";
 import { inspectPaymentTerms } from "./terms.mjs";
 import { inspectNlVatShape, inspectPartyVat } from "./vat.mjs";
 import { acceptedLineNet, flatTaxTotal, isNegativeInvoice, summedLineNet, taxGroups, taxPercentOf } from "./linenet.mjs";
-import { parseDecimal } from "./numbers.mjs";
+import { parseDecimal, roundHalfUpToCents } from "./numbers.mjs";
 import { inspectXmlValues } from "./xmlvalues.mjs";
 
 // numbers.mjs: the same reading as the CLI (no 0x64, no 1e400).
 const parseNumber = parseDecimal;
 
-export function roundHalfUpToCents(value) {
-  if (!Number.isFinite(value)) return null;
-  const sign = value < 0 ? -1 : 1;
-  return (sign * Math.round(Number((Math.abs(value) * 100).toPrecision(12)))) / 100;
-}
+export { roundHalfUpToCents };
 
 // Hungarian VAT is stated in whole forints, so a HUF invoice may round its tax
 // total to the unit instead of the cent. Accepted only when the stated total is
@@ -43,23 +48,18 @@ function money(value) {
   return parsed === null ? null : roundHalfUpToCents(parsed);
 }
 
-function isoDate(value) {
-  if (typeof value !== "string" || value.length !== 10 || value[4] !== "-" || value[7] !== "-") {
-    return null;
+function statedBreakdownTax(invoice, breakdownFindings) {
+  const rows = invoice.tax_breakdown;
+  if (!Array.isArray(rows) || rows.length === 0) return null;
+  if (breakdownFindings.some((f) => f.rule === "INV-038" && !f.severity)) return null;
+  if (!breakdownFindings.some((f) => f.rule === "INV-038" && f.severity === "warning")) return null;
+  let sum = 0;
+  for (const row of rows) {
+    const tax = row && typeof row === "object" ? money(row.tax) : null;
+    if (tax === null) return null;
+    sum = roundHalfUpToCents(sum + tax);
   }
-  const year = Number(value.slice(0, 4));
-  const month = Number(value.slice(5, 7));
-  const day = Number(value.slice(8, 10));
-  if (![year, month, day].every((part) => Number.isInteger(part))) return null;
-  const date = new Date(Date.UTC(year, month - 1, day));
-  if (
-    date.getUTCFullYear() !== year ||
-    date.getUTCMonth() !== month - 1 ||
-    date.getUTCDate() !== day
-  ) {
-    return null;
-  }
-  return date;
+  return sum;
 }
 
 export function checkInvoice(invoice) {
@@ -102,12 +102,9 @@ export function checkInvoice(invoice) {
     }
   }
 
-  if (
-    typeof invoice.currency !== "string" ||
-    invoice.currency.length !== 3 ||
-    invoice.currency === invoice.currency.toLowerCase() ||
-    invoice.currency !== invoice.currency.toUpperCase()
-  ) {
+  // ISO 4217 alpha-3 is three ASCII letters (BR-CL-04); before 2026-11-30 a
+  // case test let "E1R", "ÉUR" and "E R" through.
+  if (typeof invoice.currency !== "string" || !/^[A-Z]{3}$/.test(invoice.currency)) {
     fail("INV-004", "Currency is not a three-letter uppercase code.", "Use an ISO-style code such as EUR or GBP.", "/currency");
   }
 
@@ -199,14 +196,40 @@ export function checkInvoice(invoice) {
   for (const finding of inspectPaymentRemittance(invoice)) {
     fail(finding.rule, finding.message, finding.fix, finding.path, finding.severity);
   }
+  // INV-067 (a warning, ported from the paid edition 2026-11-30): ZUGFeRD MINIMUM / BASIC WL
+  // between German businesses is not an E-Rechnung (de-profile.mjs; de_profile.py in the CLI).
+  for (const finding of inspectGermanEInvoiceProfile(invoice)) {
+    fail(finding.rule, finding.message, finding.fix, finding.path, finding.severity);
+  }
   for (const finding of inspectDocumentType(invoice)) {
+    fail(finding.rule, finding.message, finding.fix, finding.path);
+  }
+  for (const finding of inspectReverseChargeParties(invoice)) {
+    fail(finding.rule, finding.message, finding.fix, finding.path);
+  }
+  for (const finding of inspectReverseChargeCategory(invoice)) {
+    fail(finding.rule, finding.message, finding.fix, finding.path, finding.severity);
+  }
+  for (const finding of inspectUnitCodes(invoice)) {
     fail(finding.rule, finding.message, finding.fix, finding.path);
   }
   for (const finding of inspectTaxExemption(invoice)) {
     fail(finding.rule, finding.message, finding.fix, finding.path);
   }
+  for (const finding of inspectExemptionReasonCodes(invoice)) {
+    fail(finding.rule, finding.message, finding.fix, finding.path);
+  }
+  for (const finding of inspectGermanVatRates(invoice)) {
+    fail(finding.rule, finding.message, finding.fix, finding.path, finding.severity);
+  }
   for (const finding of inspectAccountingCurrencyTax(invoice)) {
     fail(finding.rule, finding.message, finding.fix, finding.path);
+  }
+  for (const finding of inspectTaxCurrency(invoice)) {
+    fail(finding.rule, finding.message, finding.fix, finding.path, finding.severity);
+  }
+  for (const finding of inspectAttachments(invoice)) {
+    fail(finding.rule, finding.message, finding.fix, finding.path, finding.severity);
   }
   for (const finding of inspectLineExtension(invoice)) {
     fail(finding.rule, finding.message, finding.fix, finding.path);
@@ -214,11 +237,12 @@ export function checkInvoice(invoice) {
   // Factur-X / ZUGFeRD MINIMUM and BASIC WL carry totals and no lines, by design.
   const linesOptional = /[:#](minimum|basicwl)$/i.test(String(invoice.specification_id || "").trim());
   const noLines = !Array.isArray(invoice.lines) || invoice.lines.length === 0;
-  for (const finding of linesOptional && noLines ? [] : inspectTaxBreakdown(invoice)) {
-    fail(finding.rule, finding.message, finding.fix, finding.path);
+  const breakdownFindings = linesOptional && noLines ? [] : inspectTaxBreakdown(invoice);
+  for (const finding of breakdownFindings) {
+    fail(finding.rule, finding.message, finding.fix, finding.path, finding.severity);
   }
-  for (const finding of inspectInvoicePeriod(invoice)) {
-    fail(finding.rule, finding.message, finding.fix, finding.path);
+  for (const finding of [...inspectInvoicePeriod(invoice), ...inspectSupplyDates(invoice)]) {
+    fail(finding.rule, finding.message, finding.fix, finding.path, finding.severity);
   }
   for (const finding of inspectCommercialReferences(invoice)) {
     fail(finding.rule, finding.message, finding.fix, finding.path);
@@ -309,6 +333,10 @@ export function checkInvoice(invoice) {
     : {};
   const net = money(totals.net);
   const taxTotal = money(totals.tax);
+  // BR-CO-14: BT-110 is the sum of the rows' BT-117. When the breakdown has no
+  // blocking finding (its rows are exact or within BR-CO-17's one unit), a tax
+  // total equal to that sum is what the official rules accept.
+  const statedRowTax = statedBreakdownTax(invoice, breakdownFindings);
   const gross = money(totals.gross);
 
   if (net === null || (net < 0 && !negativeInvoice)) {
@@ -326,7 +354,7 @@ export function checkInvoice(invoice) {
     // nothing to compare
   } else if (taxTotal === null || (taxTotal < 0 && !negativeInvoice)) {
     fail("INV-015", "Invoice tax total is missing or invalid.", "Provide a non-negative numeric tax total.", "/totals/tax");
-  } else if (!(linesOptional && noLines) && !perRate.unattributed && flatTax !== null && taxTotal !== expectedTax && taxTotal !== lineTaxTotal && !wholeUnitTaxAgrees(invoice.currency, taxTotal, expectedTax)) {
+  } else if (!(linesOptional && noLines) && !perRate.unattributed && flatTax !== null && taxTotal !== expectedTax && taxTotal !== lineTaxTotal && taxTotal !== statedRowTax && !wholeUnitTaxAgrees(invoice.currency, taxTotal, expectedTax)) {
     fail("INV-018", "Invoice tax total does not match its line tax percentages.", `Set tax total to ${formatMoney(expectedTax)} or correct the line inputs.`, "/totals/tax");
   }
   if (gross === null || (gross < 0 && !negativeInvoice)) {

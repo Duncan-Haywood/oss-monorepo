@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { monthlyAmount, liveMap, movements, backfill, applySync, summarize, monthEnds, mapAt } from "./metrics.mjs";
+import { monthlyAmount, liveMap, movements, backfill, applySync, summarize, monthEnds, mapAt, put } from "./metrics.mjs";
 
 const D = (y, m, d) => Date.UTC(y, m - 1, d);
 
@@ -164,7 +164,7 @@ import { concentration } from "./metrics.mjs";
 
 test("concentration reports top-N shares and a risk band, with no ids", () => {
   const c = concentration({ a: 500, b: 300, c: 100, d: 100 });
-  assert.equal(c.subscriptions, 4);
+  assert.equal(c.customers, 4);
   assert.equal(c.top1, 0.5);
   assert.equal(c.top5, 1);
   assert.deepEqual(c.top, [0.5, 0.3, 0.1, 0.1]);
@@ -361,4 +361,166 @@ test("breakdown of no paying subscriptions reports nothing, not a phantom larges
   const b = breakdown([{ id: "t", status: "trialing", mrr: 500, created: 1 }]);
   assert.deepEqual(b.concentration, { customers: 0, top1: 0, top5: 0, topN: 5, largest: 0 });
   assert.equal(b.total, 0);
+});
+
+// Red team 2026-11-19: three mutants escaped this file's tests.
+test("applySync opens a new month with every movement at zero before folding the sync in", () => {
+  const st = { months: {}, last: { a: 100 }, ever: { a: 1 }, lastSyncAt: null };
+  applySync(st, { a: 100, n: 10 }, D(2026, 10, 15));
+  const r = st.months["2026-10"];
+  for (const k of ["expansion", "contraction", "churn", "reactivation", "churnCount", "reactivationCount"]) assert.equal(r[k], 0, k);
+  assert.equal(r.new, 10); assert.equal(r.newCount, 1);
+});
+
+test("forecast reads the last three complete months by default", () => {
+  const ms = ["2026-01", "2026-02", "2026-03", "2026-04", "2026-05", "2026-06"].map((m) => mo(m, 1000));
+  assert.deepEqual(forecast(ms).basis, ["2026-03", "2026-04", "2026-05"]);
+  assert.deepEqual(forecast(ms, { window: 5 }).basis, ["2026-01", "2026-02", "2026-03", "2026-04", "2026-05"]);
+});
+
+test("concentration leaves out zero-MRR subscriptions", () => {
+  const c = concentration({ a: 300, b: 100, free: 0 });
+  assert.equal(c.customers, 2);
+  assert.deepEqual(c.top, [0.75, 0.25]);
+});
+
+test("ids and plan names like toString, constructor or __proto__ are ordinary keys (red team 2026-11-19)", () => {
+  const now = Date.UTC(2026, 5, 15);
+  const subs = ["toString", "constructor", "__proto__", "hasOwnProperty"].map((id, i) => ({ id, customer: id, status: "active", mrr: 1000 * (i + 1), created: Date.UTC(2026, 4, 2), endedAt: null, plans: { [id]: 1000 * (i + 1) } }));
+  subs.forEach((s) => { s.plans = put({}, s.id, s.mrr); });
+  const live = liveMap(subs);
+  assert.deepEqual(Object.keys(live).sort(), ["__proto__", "constructor", "hasOwnProperty", "toString"]);
+  assert.equal(Object.values(live).reduce((a, b) => a + b, 0), 10000);
+  // New MRR, not reactivation or nothing: an unseen "toString" is new.
+  const m = movements({}, live, {});
+  assert.equal(m.new, 10000); assert.equal(m.newCount, 4); assert.equal(m.reactivation, 0);
+  assert.equal(movements(live, {}, {}).churn, 10000);
+  const h = backfill(subs, now, 3);
+  assert.equal(h.months.at(-2).new, 10000); assert.equal(h.months.at(-1).mrr, 10000);
+  const b = breakdown(subs);
+  assert.deepEqual(b.plans.map((p) => p.plan).sort(), ["__proto__", "constructor", "hasOwnProperty", "toString"]);
+  assert.equal(b.plans.reduce((a, p) => a + p.mrr, 0), 10000);
+  assert.equal(b.concentration.customers, 4);
+  assert.equal({}.mrr, undefined, "Object.prototype was not written to");
+  // State read back from JSON (plain objects) folds the same way.
+  const st = JSON.parse(JSON.stringify({ months: {}, last: {}, ever: {} }));
+  applySync(st, live, now);
+  assert.equal(st.months["2026-06"].new, 10000);
+  assert.ok(Object.hasOwn(st.ever, "__proto__") && Object.hasOwn(st.ever, "toString"));
+  assert.equal(applySync(st, live, now + 1000).new, 0);
+});
+
+test("forecast keeps a complete month with any positive starting MRR, however small", () => {
+  const f = forecast([mo("2026-01", 1), mo("2026-02", 1), mo("2026-03", 1)], { horizon: 1 });
+  assert.ok(f);
+  assert.deepEqual(f.basis, ["2026-01", "2026-02"]);
+});
+
+test("formatMoney never shows a negative zero for a change that rounds to nothing", async () => {
+  const { formatMoney } = await import("./metrics.mjs");
+  assert.equal(formatMoney(-30, "usd"), "$0");
+  assert.equal(formatMoney(-150, "usd"), "-$2");
+  assert.equal(formatMoney(-0.4, "jpy"), "¥0");
+});
+
+test("forecast counts contraction as a loss alongside churn (red team 2026-11-20)", () => {
+  // Contraction only: 100 of 1000 lost each month, so base rolls 1000 -> 900.
+  const ms = [mo("2026-01", 1000, { contraction: 100 }), mo("2026-02", 1000, { contraction: 100 }), mo("2026-03", 1000)];
+  assert.equal(forecast(ms, { horizon: 1 }).base[0], 900);
+  // Churn and contraction add: 50 + 50 of 1000.
+  const both = [mo("2026-01", 1000, { churn: 50, contraction: 50 }), mo("2026-02", 1000, { churn: 50, contraction: 50 }), mo("2026-03", 1000)];
+  assert.equal(forecast(both, { horizon: 1 }).base[0], 900);
+});
+
+// Quality re-audit 2026-11-21 (portfolio/quality/audits/2026-11-21-mrr-pulse.json):
+// dropping reactivation from the quick ratio's numerator survived every test.
+test("quick ratio counts reactivated MRR in its numerator", () => {
+  const months = [
+    { month: "2026-09", mrr: 1000, customers: 10, new: 100, expansion: 50, contraction: 50, churn: 150, reactivation: 100, newCount: 1, churnCount: 1, startMrr: 1000, startCustomers: 10 },
+    { month: "2026-10", mrr: 1050, customers: 10, new: 0, expansion: 0, contraction: 0, churn: 0, reactivation: 0, newCount: 0, churnCount: 0, startMrr: 1050, startCustomers: 10 },
+  ];
+  // By hand: (100 + 50 + 100) / (50 + 150) = 1.25; without reactivation it would be 0.75.
+  assert.equal(summarize(months).rates.quickRatio, 1.25);
+});
+
+// Quality audit 2026-11-21 (mrr-pulse, defect 0): customers, logo churn and the
+// movements were per subscription. These are the audit's two cases.
+import { customerKey } from "./metrics.mjs";
+test("an add-on dropped by a customer who stays is contraction, not logo churn", () => {
+  const T0 = Date.UTC(2026, 0, 10), now = Date.UTC(2026, 3, 15);
+  const subs = [
+    { id: "base1", customer: "cus_1", status: "active", mrr: 5000, created: T0, endedAt: null },
+    { id: "addon1", customer: "cus_1", status: "canceled", mrr: 1000, created: T0, endedAt: Date.UTC(2026, 2, 5) },
+    { id: "base2", customer: "cus_2", status: "active", mrr: 2000, created: T0, endedAt: null },
+  ];
+  const { months } = backfill(subs, now, 4);
+  const mar = months.find((m) => m.month === "2026-03");
+  assert.equal(mar.churnCount, 0); assert.equal(mar.churn, 0); assert.equal(mar.contraction, 1000);
+  assert.equal(mar.startCustomers, 2); assert.equal(mar.customers, 2);
+  const r = summarize(months).rates;
+  assert.equal(r.basis, "2026-03"); assert.equal(r.logoChurn, 0); assert.equal(r.revenueChurn, 0);
+});
+
+test("a plan swap by cancel-and-create is expansion, NRR 1.6, no logo churn", () => {
+  const state = { months: {}, last: liveMap([{ id: "old", customer: "cus_1", status: "active", mrr: 5000 }]), ever: {} };
+  for (const k of Object.keys(state.last)) state.ever[k] = 1;
+  const t = Date.UTC(2026, 9, 3);
+  state.months["2026-10"] = { month: "2026-10", mrr: 5000, customers: 1, new: 0, expansion: 0, contraction: 0, churn: 0, reactivation: 0, newCount: 0, churnCount: 0, reactivationCount: 0, startMrr: 5000, startCustomers: 1 };
+  const m = applySync(state, liveMap([{ id: "old", customer: "cus_1", status: "canceled", mrr: 5000 }, { id: "new", customer: "cus_1", status: "active", mrr: 8000 }]), t);
+  assert.deepEqual([m.expansion, m.churn, m.new, m.churnCount, m.newCount], [3000, 0, 0, 0, 0]);
+  const row = state.months["2026-10"];
+  const s = summarize([row, { ...row, month: "2026-11" }]);
+  assert.equal(s.rates.nrr, 1.6); assert.equal(s.rates.logoChurn, 0); assert.equal(s.customers, 1);
+});
+
+test("subscriptions with no customer id each stand for a customer", () => {
+  const live = liveMap([{ id: "x", status: "active", mrr: 100 }, { id: "y", status: "active", mrr: 200 }, { id: "z", customer: "cus_1", status: "active", mrr: 300 }]);
+  assert.deepEqual(live, { x: 100, y: 200, cus_1: 300 });
+  assert.equal(customerKey({ id: "sub_1" }), "sub_1");
+  assert.equal(concentration(liveMap([{ id: "a", customer: "c", status: "active", mrr: 100 }, { id: "b", customer: "c", status: "active", mrr: 100 }])).customers, 1);
+});
+
+test("an unpaid or collection-paused subscription paid until now: kept in past months, churned this month", async () => {
+  // Quality audit 2026-11-21, defect 2: 22 months of 5000 then unpaid read 0 in every month, and the churn was never booked.
+  const { stoppedAt } = await import("./metrics.mjs");
+  const now = D(2026, 11, 15);
+  for (const extra of [{ status: "unpaid" }, { status: "paused", collectionPaused: true, trialEnd: D(2025, 1, 15) }, { status: "paused" }]) {
+    const subs = [{ id: "s", mrr: 5000, created: D(2025, 1, 1), endedAt: null, ...extra }];
+    const { months } = backfill(subs, now, 12);
+    assert.deepEqual(months.slice(0, 11).map((m) => m.mrr), Array(11).fill(5000), extra.status);
+    assert.equal(months[11].mrr, 0);
+    assert.equal(months[11].churn, 5000);
+    assert.equal(months[11].churnCount, 1);
+    assert.equal(stoppedAt(subs[0], now), now);
+  }
+  // A known stop date wins: churned in that month, not this one.
+  const known = backfill([{ id: "s", mrr: 5000, created: D(2025, 1, 1), endedAt: null, status: "unpaid", stoppedAt: D(2026, 6, 10) }], now, 12).months;
+  // months run 2025-12 .. 2026-11, so June is index 6
+  assert.equal(known[6].month, "2026-06");
+  assert.deepEqual(known.map((m) => m.churn), [0, 0, 0, 0, 0, 0, 5000, 0, 0, 0, 0, 0]);
+  assert.equal(known[5].mrr, 5000);
+  assert.equal(known[6].mrr, 0);
+});
+
+test("Stripe's own paused status (trial ended, no payment method) never paid: no MRR, no churn", () => {
+  const now = D(2026, 11, 15);
+  const subs = [{ id: "t", mrr: 3000, created: D(2026, 5, 1), trialEnd: D(2026, 5, 15), endedAt: null, status: "paused" }];
+  const { months } = backfill(subs, now, 12);
+  assert.ok(months.every((m) => m.mrr === 0 && m.churn === 0 && m.new === 0));
+});
+
+test("an active subscription still counts at the last instant of a month and not before it starts", () => {
+  // Quality audit 2026-11-21, defect 5: the month-end boundary in mapAt survived mutation.
+  const end = D(2026, 3, 1) - 1;
+  const subs = [{ id: "a", mrr: 100, status: "canceled", created: D(2026, 1, 1), endedAt: D(2026, 3, 1) }, { id: "b", mrr: 50, status: "active", created: end }];
+  assert.deepEqual(mapAt(subs, end), { a: 100, b: 50 });
+  assert.deepEqual(mapAt(subs, end - 1), { a: 100 });
+  assert.deepEqual(mapAt(subs, D(2026, 3, 1)), { b: 50 });
+});
+
+test("quick ratio counts reactivation as gained MRR", () => {
+  // Quality audit 2026-11-21, defect 5: dropping the reactivation term left every test green.
+  const base = { month: "2026-10", startMrr: 1000, startCustomers: 2, new: 100, expansion: 0, reactivation: 300, contraction: 0, churn: 200, churnCount: 1 };
+  const s = summarize([base, { ...base, month: "2026-11" }]);
+  assert.equal(s.rates.quickRatio, 2);
 });

@@ -377,9 +377,34 @@ def test_buildable_refusal_lists_landed_clauses():
     assert "report landed work" in str(e.value)
 
 
+def test_refusal_names_a_landed_clause_in_the_runs_own_new(tmp_path, capsys):
+    # PR #18147's record: a buildable --replace whose NEW said "landed" got only
+    # "keep: (nothing; cut the clause)", with no sign the clause was its own.
+    f = tmp_path / "f.yaml"
+    f.write_text(DOC)
+    mine = "Wall area fill landed 2026-11-21 (eval/geometry-quantities.md)"
+    other = "Old drop fit landed 2026-11-16 (eval/drop.md)"
+    new = f"{other}; " + "y" * (ff.FLAGSHIP_BUILDABLE_MAX - 60) + f". {mine}."
+    assert ff.main(["a", "--field", "buildable", "--replace", "Something here.", new,
+                    "--file", str(f)]) == 1
+    err = capsys.readouterr().err
+    assert "Your NEW text reports landed work" in err
+    assert mine in err.partition("Your NEW text reports landed work")[2]
+    # another run's landed clause stays in the usual list, the run's own is named apart
+    hint = ff.landed_hint(f"{other}; {mine}.", 10, (mine,))
+    own, _, rest = hint.partition("1 clause(s) report landed work")
+    assert own.startswith("Your NEW text reports landed work") and mine in own
+    assert other in rest and mine not in rest
+    # with no --replace NEW to tell apart, every landed clause is listed as before
+    hint = ff.landed_hint(f"{other}; {mine}.", 10)
+    assert hint.startswith("2 clause(s) report landed work")
+    assert "Your NEW" not in hint
+    assert f.read_text() == DOC
+
+
 def test_new_budget_when_shortening_cannot_fit():
     assert ff.new_budget(("abc",), 10).startswith(". Your NEW text (3 chars) cannot fit")
-    assert ff.new_budget(("a", "b"), 1) == ""
+    assert ff.new_budget(("a", "b"), 5).startswith(". Your 2 NEW texts (2 chars together) cannot fit")
     assert ff.new_budget(("",), 1) == ""
 
 
@@ -415,7 +440,8 @@ def test_cli_refused_write_says_not_written(tmp_path, capsys):
     f = tmp_path / "flagships.yaml"
     f.write_text(doc)
     old = "(3) item 3 " + "w" * 183
-    assert ff.main(["b", "--file", str(f), "--replace", old, old + " " + "z" * 300]) == 1
+    assert ff.main(["b", "--file", str(f), "--notes-dir", str(tmp_path / "notes"),
+                    "--no-make-room", "--replace", old, old + " " + "z" * 300]) == 1
     assert "NOT WRITTEN" in capsys.readouterr().err and f.read_text() == doc
     # a read or a --check that fails is not a write attempt
     assert ff.main(["nosuch", "--file", str(f), "--field", "next"]) == 1
@@ -611,6 +637,32 @@ def test_history_pieces_ignore_regex_brackets():
     assert any(g.startswith("Types") for g in got)
 
 
+def test_history_pieces_keep_dated_pieces_with_their_own_next_step():
+    # changepoint-detector 2026-11-21: a shipped result whose sentence also
+    # names the next step (lower-case "next", or "next:" inside brackets) is
+    # open work, not history (PRs #17997, #18002, #18031)
+    v = ("History: README. Counts: count default ships 2026-11-20 (README); real shop "
+         "misses the 2011-09-01 build-up; next a bunched-count ramp cell. "
+         "Middle shipped 2026-11-21 (README: next Middle as count default). "
+         "Watch shipped 2026-11-19 (set-up page; next: its four links tried). "
+         "Types 2026-11-19 (eval/t.md). Next: a Revit export.")
+    got = [v[a:b] for a, b in ff.history_pieces(v)]
+    assert any(g.startswith("Types") for g in got)
+    assert not any("Counts" in g or "Middle" in g or "Watch" in g for g in got)
+
+
+def test_history_pieces_never_take_the_open_list_after_a_marker():
+    # ids-model-check 2026-11-22 (PR #18186): the items right after "next:"
+    # carried a date inside a bracket and moved to HISTORY.md whole, leaving
+    # "next:" dangling; and photo-editing's "dE 16, unsettled" (PR #18173)
+    v = ("History: README. Sets 2026-11-19 (eval/sets.md); next: a page route for bSDD; "
+         "Excel typing into the download (dropdowns 2026-11-19, eval/d.md: 0 of 476). "
+         "IIQ 2026-11-18 = LibRaw; IQ4 matrix dE 16, unsettled (eval/iiq-*). "
+         "Fill 2026-11-21 (eval/fill.md). Next: a BIM manager's table.")
+    got = [v[a:b] for a, b in ff.history_pieces(v)]
+    assert got == ["Fill 2026-11-21 (eval/fill.md)"]
+
+
 def test_archive_history_removes_cleanly_oldest_first():
     v = " ".join(ROW.split())
     out, moved = ff.archive_history(v, 0)
@@ -681,6 +733,8 @@ def test_real_rows_move_no_open_work_to_history():
             piece = v[a:b]
             assert ff.DATE.search(piece) and not ff.OPENISH.search(piece), (e["venture"], piece)
             assert a < ff.open_start(v) or a < [m.start() for m in ff.OPEN_MARK.finditer(v)][-1]
+            assert ff._aside(piece) or not any(
+                v[:a].rstrip().endswith(m.group()) for m in ff.OPEN_MARK.finditer(v)), (e["venture"], piece)
 
 
 # --- an undated result a park picks goes to HISTORY.md, not NEXT.md ---------
@@ -689,7 +743,16 @@ def test_real_rows_move_no_open_work_to_history():
     "lasting moves to more days: cut has the power (8 of 9 cells)",
     "two covariates: harmless one's warning 0 of 170 false finds, 1.27x bias (bar failed)",
     "(2) clumpy counts: NB1 shipped",
+    "(7) longest path shipped 2026-11-19 (floatpaths.mjs; eval/longest-path-2026-11-19.md: 26 of 26)",
+    "(5) foo exporter 2026-11-20 (eval/foo-2026-11-20.md)",
     "gapShape word on listed units (pulse faded 90%, 20% false)",
+    # dated entries that end on their evidence (DATED_EVIDENCE), PR #17951's row
+    "two courses 2026-11-20 (golf-courses.test.mjs)",
+    "facet-result cache 2026-11-18 (eval/applies-cache-2026-11-18.md: 68 IDS 7.9 to 4.6 s)",
+    "Americano scorer page 2026-11-19 (americano-night.html, night.mjs: live table)",
+    # a matched count is the evidence (PR #18170's record, xer-schedule-check)
+    "unassigned resources 2026-11-21 (--all-resources, 17/17 notes back)",
+    "resource tree as Group 2026-11-22 (502/502)",
 ])
 def test_is_result_finished_results(item):
     assert ff.is_result(item)
@@ -704,6 +767,18 @@ def test_is_result_finished_results(item):
     "bowling: most even of several dealings landed; left: 10 x 32 misses",
     "refresh the Bulgaria page when its draft passes",
     "the note quotes it",
+    # dated, with evidence, but open work follows the bracket or is the point
+    "home-and-away breaks exact since 2026-11-13 (eval/pair-exact.txt): a timetable search on it",
+    "quality round 89 (`audits/2026-11-19-r2.json`, craft 2): engine.mjs is 3,004 lines. Split it",
+    "golf two courses 2026-11-20 (README)",
+    "a rebuild after 2026-11-23 (eval/rebuild.md: needs the new feed)",
+    # a numbered open-list item holding its progress so far (PR #17963's record)
+    "(4) advanced breps on revolved/NURBS surfaces (8 in kleine_Wohnung; planes and "
+    "cylinders read 2026-11-20, 703 of 767 = IfcOpenShell to 0.1%; faceted openings as "
+    "signed tetrahedra; eval/advanced-breps-2026-11-20.md), overlapping shell pieces as a union",
+    "(4) loans: LendingClub rounds payments up (99.97% of 445k, README), `--round up`",
+    # a slash that is not a count over a total
+    "a P6 import 2026-11-22 (24/7 calendar)",
 ])
 def test_is_result_keeps_open_items_open(item):
     assert not ff.is_result(item)
@@ -782,10 +857,82 @@ def test_history_alone_and_dry_run(tmp_path, capsys):
     assert ff.read_value(f.read_text(), "a", "next") == "History: README. Next: a; b."
 
 
-def test_history_on_another_field_is_a_usage_error(tmp_path):
+def test_park_on_buildable_is_a_usage_error(tmp_path):
     f, extra = _row(tmp_path, "History: README. Next: a.")
     with pytest.raises(SystemExit):
-        ff.main(["a", "--field", "buildable", "--history", "a"] + extra)
+        ff.main(["a", "--field", "buildable", "--park", "a"] + extra)
+    with pytest.raises(SystemExit):
+        ff.main(["a", "--field", "why", "--history", "a"] + extra)
+
+
+def _buildable(tmp_path, value):
+    f, extra = _row(tmp_path, "History: README. Next: a.")
+    f.write_text(f.read_text() + "    buildable: >-\n      " + value + "\n")
+    return f, extra
+
+
+def test_history_on_buildable_frees_room_for_a_new_item(tmp_path, capsys):
+    # 2026-11-21..23: rows at 584-596 of 600, filled with results; a run's new
+    # item was refused and it could only cut its own text.
+    done = "Old reader all read, spent (eval/old-2026-11-17.md)"
+    value = "Corpus: bash eval/fetch.sh " + "x" * 480 + ". " + done + ". Tail item."
+    assert len(value) < ff.FLAGSHIP_BUILDABLE_MAX
+    f, extra = _buildable(tmp_path, value)
+    item = "Tail item; new item " + "n" * 60
+    before = f.read_text()
+    assert ff.main(["a", "--field", "buildable", "--replace", "Tail item", item] + extra) == 1
+    err = capsys.readouterr().err
+    assert "--field buildable --history" in err and f.read_text() == before
+    rc = ff.main(["a", "--field", "buildable", "--replace", "Tail item", item,
+                  "--history", done, "--dry-run"] + extra)
+    assert rc == 0 and f.read_text() == before
+    assert "1 to HISTORY.md" in capsys.readouterr().out
+    rc = ff.main(["a", "--field", "buildable", "--replace", "Tail item", item,
+                  "--history", done] + extra)
+    assert rc == 0
+    got = ff.read_value(f.read_text(), "a", "buildable")
+    assert done not in got and item in got and len(got) <= ff.FLAGSHIP_BUILDABLE_MAX
+    assert ff.read_value(f.read_text(), "a", "next") == "History: README. Next: a."
+    hist = (tmp_path / "ventures" / "a" / "HISTORY.md").read_text()
+    assert done in hist and "`buildable:`" in hist
+    assert "moved 1 result(s)" in capsys.readouterr().out
+
+
+def test_history_on_buildable_not_found_names_the_field(tmp_path, capsys):
+    f, extra = _buildable(tmp_path, "Only item.")
+    before = f.read_text()
+    assert ff.main(["a", "--field", "buildable", "--history", "absent"] + extra) == 1
+    err = capsys.readouterr().err
+    assert "not found in `buildable:`" in err and "--field buildable" in err
+    assert f.read_text() == before
+    assert not (tmp_path / "ventures" / "a" / "HISTORY.md").exists()
+
+
+def test_named_history_refuses_a_piece_with_its_own_open_step(tmp_path, capsys):
+    # 2026-11-23 (PR #18387's record): a named --history moved a result and
+    # its "; next ..." step to HISTORY.md, re-parked in NEXT.md by hand.
+    res = ("Risk run levelled 2026-11-22 (--levelled; eval/risk-levelled-2026-11-22.md)")
+    piece = res + "; next a commercial tool's levelled risk run to compare"
+    f, extra = _row(tmp_path, "History: README. Next: a; " + piece + "; b.")
+    before = f.read_text()
+    assert ff.main(["a", "--history", piece] + extra) == 1
+    err = capsys.readouterr().err
+    assert "is open work" in err and "--history " + ff.shlex.quote(res) in err
+    assert f.read_text() == before
+    assert not (tmp_path / "ventures" / "a" / "HISTORY.md").exists()
+    (tmp_path / "b").mkdir()
+    g, extra = _buildable(tmp_path / "b", "X passed 2026-11-20. Open: Y.")
+    assert ff.main(["a", "--field", "buildable", "--history", "X passed 2026-11-20. Open: Y"]
+                   + extra) == 1
+
+
+def test_open_tail_spares_finished_results():
+    for done in ("Kodak DCR 2026-11-18 = LibRaw (eval/kodak-dcr-*)", "R done",
+                 "next-gen reader shipped 2026-11-20 (a.mjs)",
+                 "SS/FF/SF oracle 2026-11-22 (2 faults fixed, open-source check)"):
+        assert ff.open_tail(done) == -1, done
+    assert ff.open_tail("Cards 2026-11-21 (discipline.mjs; next: a real league's cards)") > 0
+    assert ff.open_tail("officials 2026-11-20 (README), next a real league's referees") > 0
 
 
 def test_refusal_names_history_flags(tmp_path, capsys):
@@ -807,6 +954,173 @@ def test_refusal_names_history_flags(tmp_path, capsys):
 
 
 def test_history_candidates_skip_pointer_and_own_text():
-    v = "History and every measurement: README. Next: A passed 3 of 4; next a real file; B ships."
+    v = "History and every measurement: README. Next: A passed 3 of 4; a real file; B ships."
     got = ff.history_candidates(v, keep=("B ships",))
     assert got == ["A passed 3 of 4"]
+
+
+def test_history_candidates_never_orphan_the_open_step_after_a_result():
+    # 2026-11-22 (xer-schedule-check, 16:33 and 17:04): moving "X shipped ..."
+    # would leave "next a real series" in the row with no subject
+    v = ("History: README. Next, most valuable first: (10) earned value shipped 2026-11-20 "
+         "(evm.mjs; 2,020/2,020); next a real series. C passed 2026-11-21 (eval/c.md); "
+         "D passed 3 of 4 2026-11-22 (eval/d.md). Open: e; f.")
+    got = ff.history_candidates(v)
+    assert not any("earned value" in c for c in got)
+    assert "C passed 2026-11-21 (eval/c.md)" in got
+
+
+def test_history_candidates_split_an_item_at_its_sentences():
+    # the hint offered "a P6 import of the result. Contractor's monthly
+    # narrative 2026-11-22 (...)" whole, open step and all
+    v = ("History: README. Next: UDFs read 2026-11-22 (eval/u.md); next: a P6 import of the "
+         "result. Monthly narrative passed 2026-11-22 (eval/n.md: 40/40); a third thing. "
+         "Regen (cad/README.md): scope the bus on a 20% slow-down; more. Open: z.")
+    got = ff.history_candidates(v)
+    assert "Monthly narrative passed 2026-11-22 (eval/n.md: 40/40)" in got
+    assert not any("P6 import" in c for c in got)
+    assert not any(c.startswith("Regen") for c in got)  # undated sentence cut from its item
+
+
+def test_history_candidates_skip_labelled_and_conditional_items():
+    v = ("History: README. Next: (15) Drag 2026-11-22 (crash.mjs); a; "
+         "a dark frame to say if offset tables apply (5.2% gap); b. Open: z.")
+    assert ff.history_candidates(v) == []
+
+
+def test_new_budget_splits_the_cut_across_several_replacements():
+    a, b = "x" * 60, "y" * 40
+    got = ff.new_budget((a, b), 10)
+    assert "2 NEW texts are 100 characters together; at most 90 fit" in got
+    assert "60 -> 54" in got and "40 -> 36" in got
+    assert sum(int(n) for n in __import__("re").findall(r"-> (\d+)", got)) == 90
+
+
+def test_new_spanning_an_item_break_is_never_moved_or_parked(tmp_path, capsys):
+    # PRs #17798 and #17912: a NEW of "X ships (...); next Y" matched neither
+    # item whole, so "Counts: X ships (...)" read as a result and moved to
+    # HISTORY.md, and the run's next step went with it.
+    new = ('count default ships (README "A count default" ' + "d" * 200 + "); next the eager "
+           "ladder with it as Quiet, then real orders")
+    value = ("History: README. Next: (a) " + "a" * 1500 + "; (b) " + "b" * 250 + "; (c) cc; Counts: nb "
+             "ships opt-in; next a rule so it can be the default. joint drift (measured).")
+    assert len(value) < ff.FLAGSHIP_NEXT_MAX < len(value) + 200
+    f, extra = _row(tmp_path, value)
+    rc = ff.main(["a", "--replace", "nb ships opt-in; next a rule so it can be the default",
+                  new] + extra)
+    assert rc == 0, capsys.readouterr().err
+    got = ff.read_value(f.read_text(), "a", "next")
+    assert "Counts: " + new in got and "(c) cc" in got and "b" * 250 not in got
+    hist = tmp_path / "ventures" / "a" / "HISTORY.md"
+    assert not hist.exists() or "count default ships" not in hist.read_text()
+
+
+@pytest.mark.parametrize("piece, mine", [
+    ('Counts: count default ships (README "A count default")', True),
+    ("next the eager ladder with it as Quiet, then real orders", True),
+    ("an unrelated open item about something else", False),
+    ("the panel ships today with real orders", False),  # "real orders" is under 12
+])
+def test_holds_new_sees_partial_overlap(piece, mine):
+    keep = ('count default ships (README "A count default"); next the eager ladder with it '
+            "as Quiet, then real orders",)
+    assert ff.holds_new(piece, keep) is mine
+
+
+def test_implicit_park_refuses_to_move_a_big_item_for_a_small_overrun(tmp_path, capsys):
+    # PR #17900: an edit a few characters over the cap parked an unrelated open item.
+    big = "a real deployer's repository " + "q" * 700
+    value = "History: README. Next: (a) " + "a" * 1200 + "; own item; " + big + "."
+    f, extra = _row(tmp_path, value)
+    before = f.read_text()
+    grow = "own item " + "y" * (ff.FLAGSHIP_NEXT_MAX - len(value) + 10)
+    rc = ff.main(["a", "--replace", "own item", grow] + extra)
+    err = capsys.readouterr().err
+    assert rc == 1 and f.read_text() == before
+    assert "would park" in err and "Shorten your NEW text by" in err and "--make-room" in err
+    assert ff.main(["a", "--replace", "own item", grow, "--make-room"] + extra) == 0
+    assert big in (tmp_path / "ventures" / "a" / "NEXT.md").read_text()
+
+
+def test_named_history_survives_the_automatic_archive(tmp_path, capsys):
+    # PR #18422's record: "--history with a span plus --replace ... the history
+    # span did not land in HISTORY.md". The row stayed over the cap after the
+    # named piece came out, so archive_history ran and its return value
+    # replaced the list of named pieces: they left the row and reached no file.
+    head = "History: README. " + " ".join(
+        f"Result {i} 2026-11-{10 + i} (eval/r{i}.md: {'x' * 130})." for i in range(8))
+    mine = "Named result 63 of 64 right " + "n" * 100
+    value = head + " Next: (a) " + "a" * 200 + "; " + mine + "; (b) " + "b" * 100 + "."
+    assert len(value) < ff.FLAGSHIP_NEXT_MAX
+    f, extra = _row(tmp_path, value)
+    rc = ff.main(["a", "--replace", "; (b)", "; (c) " + "c" * 400 + "; (b)",
+                  "--history", mine] + extra)
+    assert rc == 0
+    got = ff.read_value(f.read_text(), "a", "next")
+    hist = (tmp_path / "ventures" / "a" / "HISTORY.md").read_text()
+    assert mine not in got
+    assert mine in hist  # the named piece, not only the automatic ones
+    assert "Result 0 2026-11-10" in hist and "Result 0" not in got
+
+
+def test_park_moves_a_dated_result_and_keeps_its_open_tail(tmp_path, capsys):
+    # PR #18514's record: the park filed "closed-eye flag 2026-11-24 (...):
+    # next Nikon AF grids, a real card, a Lightroom read" whole in NEXT.md,
+    # a result to the open list and the row's next steps out of the row.
+    tail = "next Nikon AF grids, a real card of 500+ raws with picks, a Lightroom read"
+    res = ("on-device closed-eye flag 2026-11-24 (1 closed face flagged, "
+           "eval/cull-closed-eyes-*; next a real blink set)")
+    assert ff.result_head(res + ": " + tail) == res
+    assert ff.reads_result(res) and not ff.is_result(res)
+    row = "History: README. Next: " + "; ".join(["x" * 190] * 9) + "; AF points; " + res + ": " + tail + "."
+    doc = DOC.replace("    next: >-\n      Only b.\n", "".join(ff.wrap("next", row)))
+    f = tmp_path / "flagships.yaml"
+    f.write_text(doc)
+    (tmp_path / "ventures" / "b").mkdir(parents=True)
+    base = ["b", "--file", str(f), "--ventures-dir", str(tmp_path / "ventures")]
+    new = "AF points; DNGs developed in-page 2026-11-24 (32 of 32, eval/raw-*) " + "d" * 60
+    assert ff.main(base + ["--replace", "AF points", new]) == 0
+    got = ff.read_value(f.read_text(), "b", "next")
+    assert tail in got and res not in got and "; next Nikon" in got
+    assert res in (tmp_path / "ventures" / "b" / "HISTORY.md").read_text()
+    assert not (tmp_path / "ventures" / "b" / "NEXT.md").exists()
+
+
+def test_reads_result_on_readme_cited_work():
+    # PR #18513's record: five shipped sources, each citing its README
+    # section, were parked to NEXT.md as an open item.
+    item = 'Plausible, Mixpanel (README "Mixpanel as a source"), Matomo'
+    readme = "# x\n\n## Mixpanel as a source\n\ntext\n"
+    assert ff.reads_result(item, readme)
+    assert not ff.reads_result(item, "# x\n")                    # no such section yet
+    assert not ff.reads_result("a real Mixpanel export (README \"Mixpanel as a source\")", readme)
+    assert not ff.reads_result('(1) AI layer (README "Mixpanel as a source")', readme)
+    assert ff.result_head("plain words: next a thing") == ""
+
+
+def test_park_and_history_for_a_private_flagship_go_to_the_notes_dir(tmp_path):
+    # Three 2026-11-25 run records: payapps lives in private-monorepo, so
+    # ventures/payapps/ does not exist and --park/--history refused with
+    # "no venture folder". The notes now go to portfolio/flagships/<v>/.
+    f = tmp_path / "flagships.yaml"
+    f.write_text(DOC)
+    notes = tmp_path / "flagships"
+    base = ["a", "--file", str(f), "--ventures-dir", str(tmp_path / "ventures"),
+            "--notes-dir", str(notes)]
+    assert ff.main(base + ["--park", "then a long tail of words that wraps."]) == 0
+    assert "then a long tail of words that wraps." in (notes / "a" / "NEXT.md").read_text()
+    assert not (tmp_path / "ventures").exists()
+    assert ff.main(base + ["--field", "buildable", "--replace", "Something here.",
+                           "Something here. A new open item.", "--history", "Something here."]) == 0
+    assert "Something here" in (notes / "a" / "HISTORY.md").read_text()
+
+
+def test_a_public_venture_folder_still_wins_over_the_notes_dir(tmp_path):
+    f = tmp_path / "flagships.yaml"
+    f.write_text(DOC)
+    (tmp_path / "ventures" / "a").mkdir(parents=True)
+    assert ff.main(["a", "--file", str(f), "--ventures-dir", str(tmp_path / "ventures"),
+                    "--notes-dir", str(tmp_path / "flagships"),
+                    "--park", "then a long tail of words that wraps."]) == 0
+    assert (tmp_path / "ventures" / "a" / "NEXT.md").exists()
+    assert not (tmp_path / "flagships").exists()

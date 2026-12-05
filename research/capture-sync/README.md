@@ -30,6 +30,24 @@ A research programme ([`PROPOSAL.md`](PROPOSAL.md), [`LOG.md`](LOG.md)) on **aud
 
 ![Predicted against observed miss rate per cell, real phones](experiments/threshold/libriwasn_pred_vs_obs.png)
 
+**Step 6c (2026-11-23): on a 30-minute take whose clock warms up, holding the line fails and gating the re-estimates to one frame does not.** Device 1's rate drifts by w (1 - exp(-t / 120 s)) after power-on (the warm-up shape Gburrek et al. 2022 describe; |w| 0, 5, 15, 30, 60 ppm swept) on top of a 17 ppm offset; 100 thirty-minute sessions, each with ten noise types at -10 dB, recorded through a new time-varying resampler ([`capture_sync.clock`](src/capture_sync/clock.py)). Share of the session more than a 30 fps frame off: **holding the coarse line 20.5% at 30 ppm and 58.6% at 60 ppm; the one-frame gated tracker 2.5% and 4.1%, its coarse step's own failure share**. The held line's error follows the analytic warm-up integral (it crosses a frame at a median 768 s at 60 ppm, against 749-826 s predicted). At 5-15 ppm holding costs about one point, all of it from sessions where the coarse offset is right but its rate is 9-66 ppm wrong, which only re-estimation repairs. So step 6b's "hold the line" does not survive long takes: the session tracker is the gated one. 5 of 7 pre-registered predictions held ([details](#step-6c-trackers-on-30-minute-sessions-whose-clock-warms-up-experimentstrackerwanderpy)).
+
+![Out-of-sync share by warm-up amplitude, and the held line's error over a 30-minute session](experiments/tracker/wander.png)
+
+**Step 6b (2026-11-22): once the coarse step searches clock rate, what should the tracker do with its re-estimates? On a constant-rate clock, nothing: hold the line.** Four trackers, all started from step 6a's joint lag-and-rate search, were run on the same 120 drifting sessions with the same seeds (6a's numbers reproduce to the digit). Mean share of a -10 dB session more than a 30 fps frame off: **holding the search's line, never updated: 0-4%, exactly the share of sessions whose search failed; re-estimates accepted only within one frame of the line ([`capture_sync.track`](src/capture_sync/track.py)): 0.5-5.1%; step 6a's PSR-median vote: 7.0-13.6%**. Keeping the coarse rate inside the vote changes nothing (within 0.1 points), so all of 6a's tracker loss was the vote letting far-off windows move the line. With the gate, 93-99.5% of noisy sessions stay in sync for 99% of their length, against 54-69% for 6a's tracker. 4 of 7 pre-registered predictions held; the gate costs up to 1.6 points over holding, from 16 sessions (1.4%) where an early line fit tilted. A held line cannot follow temperature wander, so wander is the next test ([details](#step-6b-what-the-tracker-should-do-with-its-re-estimates-experimentstrackergatedpy)).
+
+**Step 6a (2026-11-22): can the coarse step survive clock drift? Yes, by searching clock rate as well as lag.** Step 4d found that a 20 s GCC coarse step fails on drifting clocks because the delay moves during the window. A joint lag-and-rate search ([`sync.rate_lag_search`](src/capture_sync/sync.py): 1 s sub-windows of one recording, each correlated against the other, summed along every clock rate from -400 to 400 ppm in 5 ppm steps, the delay-Doppler search of radar and GNSS acquisition) was run on step 4d's 120 sessions with the same seeds. Share of -10 dB sessions whose coarse offset is more than a 30 fps frame off: **at 300 ppm 3.5-4.0% against 54-58% for the 20 s GCC; at 100 ppm 0% against 15-26%; at 17 ppm 2.5-4.0% against 1.5-3.0%** (the wider search costs one point where there is no drift to find). Summing the same sub-windows at rate 0 does not help (56.5-61% at 300 ppm), so the gain comes from the rate search. Started from it, step 4d's window tracker is out of sync **12.5-13.6% of the session at 300 ppm instead of 37.9-44.2%** and 7.1-7.3% at 100 ppm instead of 16.8-22.7%. 8 of 9 pre-registered predictions held ([details](#step-6a-a-coarse-step-that-searches-clock-rate-as-well-as-lag-experimentstrackerratelagpy)).
+
+**Step 4d (2026-11-21): does the sensor-network field's open tracker keep a drifting pair of recorders in sync better than GCC? No, because its coarse step fails; and clock drift breaks any long coarse correlation.** `paderwasn`'s online pipeline (plain-correlation coarse sync, then online weighted average coherence drift, WACD; Gburrek et al. 2022), ported to [`src/capture_sync/wacd.py`](src/capture_sync/wacd.py), was run against envelope-normalised GCC trackers on 120 twin sessions with device clocks 17 ppm (the real phones' rate), 100 or 300 ppm apart and ten real noise types at -10 dB. Mean share of the session more than a 30 fps frame off: **paderwasn 23.5-34% at 17 ppm, 57-58% at 100 ppm, 84-85% at 300 ppm, against 1.5-3% for a GCC coarse step held, 15-26% for GCC plus WACD and 38-44% for a GCC window tracker at 300 ppm**. Its plain coarse correlation is off by a frame in 23.5-34% of noisy sessions against 1.5-3% for GCC, and WACD's rate estimate then runs away (median error 8-177 ppm, against 0.02-0.66 ppm with no noise). Post hoc, with the drift switched off on the same sessions, GCC's 20 s coarse step fails in 0% of 300 ppm sessions instead of 54%: a 300 ppm clock moves the delay 6 ms in 20 s and smears the correlation peak. At phone-level drift, re-estimating every 5 s did worse than holding a good first estimate (6.3-8.0% against 1.5-3.0%) ([details](#step-4d-paderwasns-online-tracker-on-drifting-sessions-experimentsbaselinestrackerpy)).
+
+**Step 4c (2026-11-21): does the literature's multi-recording consistency step rescue the baselines when four devices record the same scene? No, and it barely helps GCC.** Kammerl et al. (2014) make many recordings' pairwise offsets agree before placing them. With four devices, all six pairs estimated by each of seven methods and the offsets placed by a confidence spanning tree or by closure-trimmed least squares (75,600 pair windows), envelope-normalised GCC's summed -10 dB failure falls only from 0.88 to 0.70-0.80 (1.08 to 0.87-1.02 in the wetter room), plain GCC's rises, and no baseline improves (Haitsma-Kalker 4.3, the rest 6.9-9.2). Pair failures come together: all four devices hear the same speech, so when one pair fails another of the anchor's fails 2.3-2.4x as often as chance for normalised GCC, and the baselines fail 68-91% of pairs, leaving no correct majority. The ground-truth-free closure flag keeps 90% of devices but lets 1.9-3.2% wrong through ([details](#step-4c-four-devices-and-kammerl-et-als-consistency-step-experimentsbaselinesconsistencypy)).
+
+**Step 4b (2026-11-20): do the baselines catch up with more audio? No: longer windows help GCC more.** Rerun at 2, 4 and 8 s windows (74,400 windows), every method fails less, but envelope-normalised GCC's summed -10 dB failure falls from 1.0 to 0.01 while the best baseline's (Haitsma-Kalker) falls from 4.5 to 0.9, so the ratio grows from 4.5x to 70-200x. Haitsma-Kalker needs about four times the audio for GCC's failure share; Kammerl-style feature correlation and landmarks at 8 s are still worse than plain GCC at 2 s ([details](#step-4b-the-same-baselines-at-4-and-8-s-windows-experimentsbaselineswinlengthpy)).
+
+**Step 4a (2026-11-20): do the multi-camera sync literature's own methods do better than GCC on short windows? No, not one of five.** On the same 62,000 2 s windows (step 3h's simulated rooms and ten real noise types, replayed bit for bit), envelope-normalised GCC was put against reimplementations of three lineages: frame-feature cross-correlation in the style of Kammerl et al. (2014) (spectral flatness, energy, zero-crossing rate), Wang (2003) landmark hashing (the Shazam method behind most open alignment tools) and Haitsma-Kalker (2002) binary fingerprints. At -10 dB the failure shares summed over ten noise types are **1.1-1.3 for envelope-normalised GCC against 4.3-4.9 for the best baseline (Haitsma-Kalker) and 6.6-8.9 for the rest**. With no noise all but landmarks are perfect, but GCC's median error is 0.01 ms against 0.4-2.6 ms. GCC's confidence is the only one that supports a useful 1% gate: it keeps 74% of -10 dB windows at 1.9% wrong, against at most 27% kept at 3-6% wrong for any baseline. Two literature claims did not reproduce here: spectral flatness did not beat energy, and landmarks did not shrug off one-sided bursts. Haitsma-Kalker bits did beat plain GCC on impulsive noise ([details](#step-4a-fingerprint-and-feature-baselines-on-equal-windows-experimentsbaselinesfingerprintpy)).
+
+**Step 3l (2026-11-19): what if the noise is partly heard by both devices, as in a real room?** Independent noise per microphone, which every earlier step used, turns out to be the worst case. With devices 3 m apart and noise at -10 dB, making a quarter of the noise power shared cuts failures summed over ten noise types from 3.3 to 0.7 (plain partial-whitening GCC) and from 1.1 to 0.14 (the envelope-normalised default, `fn`); shared steady and speech-like noise acts as signal, as a one-line coherent-SNR rule predicts for 7 of 10 types at rho 0.5. A confidence gate calibrated on fully independent noise keeps wrong-among-accepted at 0.1-1.0% at every mix while coverage rises from 64-70% to 98-99%. Shared repeating sounds still break it (looped door recordings 4.6-8.2% wrong). The first run said the opposite about the gate (4-6% wrong); that was the simulation handing both devices the same recording, found and corrected in the same step ([details](#step-3l-noise-partly-shared-partly-independent-experimentsgatenoisemixpy)).
+
 **Step 3k (2026-11-19): can the simulated room be calibrated to the real phones, and can a sync confidence gate be set in simulation and used on real phones?** Calibration: no. A gate set in simulation: yes, about as well as one set on real recordings. The simulated room (the programme's digital twin) was fitted to five real LibriWASN phones on two knobs it had never been checked on, the direct-to-reverberant ratio and a recorded noise floor, using white noise only, then tested on nine real noise types it never saw (124,000 simulated and 168,000 real 2 s windows; step 3h's simulated windows replayed bit for bit, 62 of 62 cells):
 
 - **No setting of the two knobs reproduces the phones.** In the twin, reverberation is either harmless or breaks noise-free windows too (8-9% a frame off at DRR -6 dB in the 800 ms room, against 0.1-0.4% on the phones), while the real phones are near perfect as recorded and lose 5-10% of windows to white noise. The fit cannot match both.
@@ -146,6 +164,36 @@ OMP_NUM_THREADS=1 python experiments/real-devices/twincal.py fit ~/ms-snsd /tmp/
 OMP_NUM_THREADS=1 python experiments/real-devices/twincal.py predict ~/ms-snsd /tmp/fit_k.npz /tmp/windows_j.npz /tmp/pred_k.npz --procs 4   # ~9 min
 python experiments/real-devices/twincal.py score /tmp/windows_j.npz /tmp/fit_k.npz /tmp/pred_k.npz && python experiments/real-devices/twincal_figure.py
 python experiments/real-devices/twinband.py ~/libriwasn ~/ms-snsd   # post hoc band shares, ~8 min on one core
+# step 3l: MS-SNSD as above; the first run, then the screened run (3l-b) the results are read from
+OMP_NUM_THREADS=1 python experiments/gate/noisemix.py collect ~/ms-snsd /tmp/windows_l.npz --procs 4   # ~15 min
+python experiments/gate/noisemix.py score /tmp/windows_l.npz   # noisemix_results.txt (reused recordings, kept for the record)
+python experiments/gate/noisemix_crossdraw.py ~/ms-snsd /tmp/windows_l.npz --chunks 4   # post hoc diagnosis, ~1.5 min
+OMP_NUM_THREADS=1 python experiments/gate/noisemix.py collect ~/ms-snsd /tmp/windows_lb.npz --procs 4 --screen   # ~20 min
+python experiments/gate/noisemix.py score /tmp/windows_lb.npz --screened && python experiments/gate/noisemix_figure.py
+# step 4a: MS-SNSD as above; step 3h's windows with five fingerprint/feature baselines, then the post hoc landmark sweep
+OMP_NUM_THREADS=1 python experiments/baselines/fingerprint.py collect ~/ms-snsd /tmp/windows_4a.npz --procs 4   # ~25 min
+python experiments/baselines/fingerprint.py score /tmp/windows_4a.npz && python experiments/baselines/fingerprint_figure.py
+# step 4c: four devices, all six pairs, and the multi-recording consistency step (check the noise split first)
+python experiments/baselines/consistency.py check ~/ms-snsd   # ~10 min
+OMP_NUM_THREADS=1 python experiments/baselines/consistency.py collect ~/ms-snsd /tmp/windows_4c.npz --procs 4   # ~31 min
+python experiments/baselines/consistency.py score /tmp/windows_4c.npz && python experiments/baselines/consistency_figure.py
+python experiments/baselines/consistency_why.py /tmp/windows_4c.npz   # post hoc diagnostics, ~15 min
+# step 4d: paderwasn's online tracker (ported to src/capture_sync/wacd.py) against windowed GCC on drifting sessions
+OMP_NUM_THREADS=1 python experiments/baselines/tracker.py collect ~/ms-snsd /tmp/rows_4d.json --procs 4   # ~50 min
+python experiments/baselines/tracker.py score /tmp/rows_4d.json && python experiments/baselines/tracker_figure.py
+# step 6a: the joint lag-and-rate coarse search on step 4d's sessions (same seeds; ~2 h on 4 cores)
+OMP_NUM_THREADS=1 python experiments/tracker/ratelag.py collect ~/ms-snsd /tmp/rows_6a.json --procs 4
+python experiments/tracker/ratelag.py score /tmp/rows_6a.json && python experiments/tracker/ratelag_figure.py
+# step 6c: 30-minute warm-up sessions (MS-SNSD as above; ~1 h 40 min on 3 workers, ~4 GB each)
+OMP_NUM_THREADS=1 python experiments/tracker/wander.py collect ~/ms-snsd /tmp/rows_6c.json --procs 3
+python experiments/tracker/wander.py score /tmp/rows_6c.json && python experiments/tracker/wander_figure.py /tmp/rows_6c.json
+# step 6b: four trackers started from 6a's search, on the same sessions (same seeds; ~17 min on 4 cores)
+OMP_NUM_THREADS=1 python experiments/tracker/gated.py collect ~/ms-snsd /tmp/rows_6b.json --procs 4
+python experiments/tracker/gated.py score /tmp/rows_6b.json && python experiments/tracker/gated_figure.py
+# step 4b: the same baselines at 2, 4 and 8 s windows
+OMP_NUM_THREADS=1 python experiments/baselines/winlength.py collect ~/ms-snsd /tmp/windows_4b.npz --procs 4   # ~70 min
+python experiments/baselines/winlength.py score /tmp/windows_4b.npz && python experiments/baselines/winlength_figure.py
+OMP_NUM_THREADS=1 python experiments/baselines/wang_sweep.py ~/ms-snsd --procs 4   # ~6 min
 python experiments/gate/noiseselect.py score /tmp/windows_i.npz && python experiments/gate/noiseselect_figure.py
 python experiments/gate/noiseimpulse.py score /tmp/windows_h.npz && python experiments/gate/noiseimpulse_figure.py
 python experiments/gate/noiseshared.py score /tmp/windows_f.npz   # noiseshared_results.txt, noiseshared_summary.json
@@ -414,6 +462,238 @@ Predictions: (a) replay held; (b) `ms` orders levels at AUROC 0.90 for 7 of 9 ty
 
 **Limits of step 3e.** Everything in step 3c's limits (simulated rooms, one speech corpus, noise independent per device). The tracker is a simplified minimum-statistics estimator with fixed smoothing and no bias compensation; Martin's full tracker, or a speech-presence-based one, might rank steady-but-coloured noise better, but cannot change the impulsive case, where the noise's bursts look like speech to any single-channel level estimate (an interpretation, not tested here). Context is 4 s; noise that changes kind within it is not modelled.
 
+## Step 6c: trackers on 30-minute sessions whose clock warms up (`experiments/tracker/wander.py`)
+
+The plan and predictions were pushed before the run ([`LOG.md`](LOG.md), 2026-11-23), with the analytic case worked out first: a held line misses the integral of every ppm its 20 s rate did not see, which for a first-order warm-up of |w| ppm (tau 120 s) peaks at 7.1, 21.2, 42.4 and 84.9 ms over 30 minutes for |w| = 5, 15, 30, 60.
+
+**Sessions.** The ten MS-SNSD speech blocks concatenated in rotated order and cut to 30 minutes (10 rotations x 2 reps per level; the rotations share speech, in a different order), the 200 ms room, step 2a's statistical impulse responses. Device 1 is switched on 10 s before the session; its rate is 17 ppm (step 1's Nexus to Pixel 6a rate) with a random sign plus w (1 - exp(-t / 120 s)) with its own random sign. [`capture_sync.clock.record`](src/capture_sync/clock.py) maps source sample m to device-1 sample phi(m) = m + 1e-6 sum eps and reads the source at phi's inverse with a 32-tap Kaiser sinc (unit tests: an analytic sinusoid under fast 300 ppm wander to 2e-3; `wacd.sim_sro` at constant rate, correlation above 0.99). Noise as steps 4d-6b: none, and ten types at -10 dB, independent per device.
+
+**Trackers**, all from step 6a's `rl1` (offset and rate from the first 20 s): `hold` (that line, never updated), `gated` (step 6b's: windows accepted only within one frame of the current line, a Theil-Sen line once 3 span 20 s), `gated60` (the same, but the accepted windows must span 60 s before their line replaces `rl1`'s rate).
+
+Share of the session more than a frame off, mean over the ten noise types at -10 dB, 20 sessions per level ([`wander_results.txt`](experiments/tracker/wander_results.txt)):
+
+| warm-up \|w\| | `rl1` coarse fail | `hold` | `gated` | `gated60` | `gated` minus `hold` (95% session bootstrap) | sessions >= 99% in sync, `hold` / `gated` |
+|---|---|---|---|---|---|---|
+| 0 ppm | 2.0% | 2.2% | 2.1% | 2.0% | -0.0 (-0.4 to +0.3) | 97.5% / 96.0% |
+| 5 ppm | 6.0% | 7.1% | 6.0% | 6.0% | -1.1 (-2.3 to +0.0) | 92.0% / 94.0% |
+| 15 ppm | 3.5% | 4.6% | 3.6% | 3.5% | -1.1 (-1.9 to -0.4) | 91.5% / 95.5% |
+| 30 ppm | 2.5% | 20.5% | 2.5% | 2.5% | -18.0 (-21.6 to -14.0) | 1.5% / 97.5% |
+| 60 ppm | 4.0% | 58.6% | 4.1% | 4.0% | -54.6 (-56.2 to -52.1) | 0.5% / 95.0% |
+
+Where `rl1`'s offset is right, the held line's median largest error is 5.3, 5.9, 19.9, 45.2 and 86.8 ms (analytic, without `rl1`'s rate error: 0, 7.1, 21.2, 42.4, 84.9 ms), and `gated`'s 0.1-0.5 ms. The held line goes a frame off in 1, 4, 10, 212 and 211 of about 215 right-started sessions per level; the 15 at 0-15 ppm all have `rl1`'s rate 9-66 ppm wrong, mostly under white noise. `gated` goes a frame off in 0-4.
+
+**Predictions** (5 of 7 held): (a) at 0 ppm `hold` within 1.5 points of the coarse failure share and never a frame off where `rl1` is right: refuted on the second half (1 session); (b) the same at 5 and 15 ppm, with the median largest error within 30% of analytic: refuted on "never" (4 and 10 sessions), the means and medians held; (c) primary, `gated` at least 10 points below `hold` at 30 and 60 ppm: held; (d) `gated` within 1.5 points of `hold` at 0-15 ppm: held; (e) `gated60` at or below `gated`: held, by at most 0.13 points; (f) H5 at 30 ppm, `gated` at least 90% and `hold` under 50%: held (97.5%, 1.5%); (g) at 60 ppm `hold`'s median first frame off within 15% of 749-826 s: held (768 s).
+
+**Limits.** Twin sessions only, one room. The warm-up is a first-order step with tau 120 s and swept amplitudes, not a measured trajectory (Gburrek et al. 2022 publish theirs on zenodo, which this session could not reach); no supply-voltage jitter or slow random walk. The 20 sessions per level share speech. The remaining loss is the 2-6% of sessions whose coarse offset is wrong, which no tracker here repairs.
+
+## Step 6b: what the tracker should do with its re-estimates (`experiments/tracker/gated.py`)
+
+The plan and predictions were pushed before the run ([`LOG.md`](LOG.md), 2026-11-22). Step 4d's and 6a's 120 sessions were replayed with the same seeds; every tracker starts from 6a's `rl1` (offset and rate from the first 20 s) and is scored every second after that. The windowed trackers share 4d's re-estimation (a 2 s envelope-normalised GCC window every 5 s, searched +-1.5 s around the current line, a Theil-Sen line through the last 120 s once 3 windows span 20 s) and differ only in which windows may move the line:
+
+| tracker | which windows move the line |
+|---|---|
+| `track_rl` | step 6a's: those at or above the history's median PSR; short of a fitted line, their flat median |
+| `kr` | the same vote, but short of a fitted line `rl1`'s rate through their median residual |
+| `gated` | only windows within one 30 fps frame of the current line; no PSR vote (`capture_sync.track`) |
+| `hold` | none: `rl1`'s line all session |
+
+Share of the session more than a frame off, mean over the ten noise types at -10 dB ([`gated_results.txt`](experiments/tracker/gated_results.txt)):
+
+| room, clock offset | `rl1` coarse fail | `track_rl` | `kr` | `gated` | `hold` | `gated` minus `track_rl` (95% session bootstrap) |
+|---|---|---|---|---|---|---|
+| 200 ms, 17 ppm | 4.0% | 8.9% | 8.7% | 5.0% | 4.0% | -3.9 (-6.8 to -1.2) |
+| 200 ms, 100 ppm | 0.0% | 7.3% | 7.3% | 0.5% | 0.0% | -6.8 (-8.7 to -4.9) |
+| 200 ms, 300 ppm | 3.5% | 13.6% | 13.7% | 5.1% | 3.5% | -8.6 (-11.1 to -6.0) |
+| 800 ms, 17 ppm | 2.5% | 7.0% | 7.0% | 2.7% | 2.5% | -4.2 (-6.5 to -2.1) |
+| 800 ms, 100 ppm | 0.0% | 7.1% | 7.1% | 0.5% | 0.0% | -6.7 (-9.0 to -4.4) |
+| 800 ms, 300 ppm | 4.0% | 12.5% | 12.5% | 4.1% | 4.0% | -8.5 (-11.2 to -5.8) |
+
+![Share of the session out of sync by clock offset for four trackers started from the joint lag-and-rate search](experiments/tracker/gated_oos.png)
+
+- **Holding is exactly as good as the coarse step.** Where `rl1` is right, the held line is never a frame off (its rate is within 5 ppm, under 1 ms over 190 s); where it is wrong (2-9 s off) nothing scored here recovers, since every window searches only +-1.5 s around the line.
+- **The vote was the problem, not the rate.** `kr` is within 0.1 points of `track_rl` everywhere: the rate 6a's tracker dropped for its first windows did not matter; windows far from the line moving it did.
+- **The gate keeps most of the benefit and can follow a changing rate.** Its final slope is closer to the truth than the held one where the start is right (median 0.13-1.01 ppm against 0-5 ppm), and 93-99.5% of -10 dB sessions stay in sync for 99% of their length (H5's criterion), against 54-69% for `track_rl` and 96-100% for `hold`.
+- **Where the gate loses** (read after the score): 16 of 1,172 right-started sessions (1.4%), out of sync 10-92% of each, all under white, air-conditioner, airport, babble or copy-machine noise; 13 end back in sync. Their final slopes are 0.8-360 ppm off, which suggests (untested) a first Theil-Sen line through three in-gate but tilted windows that then gates out the right ones.
+- Predictions: 4 of 7 held. (c) missed: `gated` is 1.55 points above `hold` at 300 ppm in the 200 ms room. (e) missed on its first half (keeping the rate did nothing). (f) missed: the gate's loss where the start is right is up to 1.6%, not 0.5%.
+- Limits: the twin only; one pair; a constant clock rate, which is exactly the case where holding cannot lose; 100 and 300 ppm are sweep values with no source; the gate width (one frame) was not swept.
+
+## Step 6a: a coarse step that searches clock rate as well as lag (`experiments/tracker/ratelag.py`)
+
+The plan and predictions were pushed before the run ([`LOG.md`](LOG.md), 2026-11-22). Step 4d's 120 sessions (two rooms, three clock offsets, ten speech blocks, two reps, none and ten noise types at -10 dB) were replayed with the same seeds, so `fnc` and `track` reproduce step 4d's numbers to the digit. Every coarse step sees the first 20 s of both envelope-normalised recordings and searches +-15 s.
+
+| coarse step | what it does |
+|---|---|
+| `fnc` | step 4d's envelope-normalised GCC (gamma 0.25) of the whole 20 s |
+| `inc1` | device 0's 20 s cut into 1 s sub-windows, each correlated against device 1's 20 s on a common lag axis, the curves summed at rate 0 (ablation) |
+| `rl1` | the same curves summed along every clock rate from -400 to 400 ppm in 5 ppm steps (sub-window k shifted by rate x its time from the centre); the (lag, rate) of the largest sum |
+| `rl2` | `rl1` with 2 s sub-windows |
+
+Coarse step more than a frame off, mean over the ten noise types at -10 dB ([`ratelag_results.txt`](experiments/tracker/ratelag_results.txt)):
+
+| room, clock offset | `fnc` | `inc1` | `rl1` | `rl2` | `rl1` minus `fnc` (95% session bootstrap) | `track` | `track_rl` |
+|---|---|---|---|---|---|---|---|
+| 200 ms, 17 ppm | 3.0% | 2.5% | 4.0% | 4.0% | +1.0 (+0.0 to +2.5) | 8.0% | 8.9% |
+| 200 ms, 100 ppm | 15.0% | 17.0% | 0.0% | 1.5% | -15.0 (-24.0 to -7.5) | 16.8% | 7.3% |
+| 200 ms, 300 ppm | 54.0% | 56.5% | 3.5% | 6.0% | -50.5 (-56.0 to -45.0) | 37.9% | 13.6% |
+| 800 ms, 17 ppm | 1.5% | 1.0% | 2.5% | 1.5% | +1.0 (+0.0 to +2.5) | 6.3% | 7.0% |
+| 800 ms, 100 ppm | 25.5% | 25.5% | 0.0% | 1.0% | -25.5 (-37.5 to -15.0) | 22.7% | 7.1% |
+| 800 ms, 300 ppm | 58.0% | 61.0% | 4.0% | 6.5% | -54.0 (-60.5 to -46.0) | 44.2% | 12.5% |
+
+`track` and `track_rl` are the share of the session out of sync for step 4d's window tracker started from `fnc` and from `rl1` (with `rl1`'s rate as its line until its window history gives one).
+
+![Coarse-step failure share by clock offset](experiments/tracker/ratelag_coarse.png)
+
+- **The rate search is what works.** Summing the 1 s curves at rate 0 (`inc1`) fails as often as the 20 s window (56.5-61% at 300 ppm), as it should: it is nearly the same correlation (exactly the same with no whitening). Shifting them along the right rate removes the smear: at 300 ppm with white noise, 0% fail against 60%.
+- **The remaining failures are wrong peaks, not small errors.** All 28 of `rl1`'s failed coarse steps at -10 dB are 1.9-9.3 s off; babble at 300 ppm carries the most (10% and 25%), where another talker in the noise offers a peak of its own.
+- **The rate comes for free, to the grid.** Where the offset is right, `rl1`'s median rate error is 0-5 ppm (17 ppm falls between grid points, 2-3 ppm; 100 ppm on the grid, 0; 300 ppm, 5 ppm, one step). 2 s sub-windows smear inside themselves and do slightly worse at 300 ppm (+2.5 points in both rooms, intervals above zero).
+- **The tracker is now the weak part.** With a good start, `track_rl` is still out of sync 12.5-13.6% of a 300 ppm session, three times its coarse step's failure share, and at 17 ppm 7.0-8.9% against the held offset's 1.5-3.0% (step 4d's finding, unchanged). Its re-estimation, a median-PSR vote over 2 s windows, is what loses: the next step for milestone 6.
+- **Cost:** 161 rates x 20 sub-windows over +-15 s is about 1.4 s for one 20 s pair on one core in numpy.
+- Predictions: 8 of 9 held. (c) missed narrowly: 3.5% in the 200 ms room at 300 ppm against at most 3%. (d) held at its edge (+1.0 point at 17 ppm).
+- Limits: the twin only (statistical rooms, MS-SNSD speech and noise, independent noise per device); one pair; drift is a constant rate (no temperature wander); 100 and 300 ppm are sweep values with no source; a 5 ppm rate grid over +-400 ppm, so a faster clock offset needs a wider grid (cost grows linearly with it).
+
+## Step 4d: paderwasn's online tracker on drifting sessions (`experiments/baselines/tracker.py`)
+
+The plan and predictions were pushed before the run ([`LOG.md`](LOG.md), 2026-11-21). Each session plays one MS-SNSD speech block to two devices in a statistical room (RT60 0.2 or 0.8 s). Device 1's clock runs 17 ppm (step 1's measured Nexus to Pixel 6a rate), 100 or 300 ppm (sweep values with no source) slow or fast, and it starts up to 8 s off. Independent noise goes on each device, none or each of the ten types at -10 dB. The trackers all start from the first 20 s and are scored every second after that (171-193 s per session):
+
+| tracker | what it does |
+|---|---|
+| `pw` | `paderwasn` as published: `coarse_sync` (argmax of plain correlation over 320,000 samples), then `OnlineWACD` with its defaults; delay = integer offset plus the estimator's own running SRO shift |
+| `pw_set` | the same with the experiment script's 40-estimate settling |
+| `fnc` | envelope-normalised GCC (gamma 0.25) over the first 20 s, held |
+| `fnc_wacd` | `fnc`'s offset as the coarse step, then online WACD |
+| `track` | `fnc`, then 2 s envelope-normalised GCC windows every 5 s around the prediction; Theil-Sen through the last 120 s of windows with PSR at or above their median |
+
+Mean out-of-sync share over the ten noise types at -10 dB ([`tracker_results.txt`](experiments/baselines/tracker_results.txt)):
+
+| room, clock offset | `pw` | `fnc` | `fnc_wacd` | `track` | `pw` minus `track` (95% session bootstrap) |
+|---|---|---|---|---|---|
+| 200 ms, 17 ppm | 34.0% | 3.0% | 3.0% | 8.0% | +26.0 (+17.9 to +33.9) |
+| 200 ms, 100 ppm | 57.0% | 15.8% | 15.0% | 16.8% | +40.2 (+31.7 to +48.3) |
+| 200 ms, 300 ppm | 83.5% | 73.1% | 54.0% | 37.9% | +45.6 (+38.6 to +54.1) |
+| 800 ms, 17 ppm | 23.5% | 1.5% | 1.5% | 6.3% | +17.2 (+10.8 to +23.1) |
+| 800 ms, 100 ppm | 58.4% | 26.0% | 25.4% | 22.7% | +35.7 (+26.6 to +43.1) |
+| 800 ms, 300 ppm | 84.5% | 75.3% | 58.0% | 44.2% | +40.3 (+32.5 to +47.6) |
+
+![Out-of-sync share by tracker and clock offset](experiments/baselines/tracker_oos.png)
+
+- With no noise every tracker is in sync at 17 ppm. At 300 ppm the held offset drifts out (41-44% of the session), while `track` stays at 0% and `pw` at 0-5%.
+- Online WACD is the more accurate rate estimator once the pair is aligned: median SRO error 0.02-0.66 ppm with no noise, against 0.08-0.92 ppm for `track`'s line. paderwasn's own coarse step is what loses (wrong in 23.5-85% of -10 dB sessions, against 1.5-58% for GCC's), and after a wrong coarse step WACD's estimate runs away (median 8-177 ppm off).
+- Post hoc ([`tracker_why.py`](experiments/baselines/tracker_why.py), [`tracker_why.txt`](experiments/baselines/tracker_why.txt)): the same 200 ms sessions replayed with the drift switched off. GCC's 20 s coarse step then fails in 0.0% of 300 ppm sessions instead of 54.0%, and plain correlation in 24.5% instead of 84.0%. Drift smears a long correlation peak. A 5 s coarse window avoids the smear but has too little audio (58.5-69.5% fail).
+- Predictions: 4 of 7 held outright and one held in one room of two. The tracker was predicted to match the held offset at 17 ppm and did not (it is 5 points worse). It keeps at least 99% of a session in sync in 63.5% of sessions, not the 80% predicted.
+- Limits: the twin only (LibriWASN's zenodo.org host was still refused); one pair; sessions of about 3.5 min; independent noise; the port was checked on synthetic signals (it recovers 80 ppm within 3 ppm), not compared with the original package, which this session's sandbox would not run.
+
+## Step 4c: four devices and Kammerl et al.'s consistency step (`experiments/baselines/consistency.py`)
+
+![Summed -10 dB failure share for seven methods, placed directly, by spanning tree and by trimmed least squares](experiments/baselines/consistency_sum10.png)
+
+**Question.** Steps 4a and 4b scored each method on one pair. Kammerl et al. (2014) synchronise many recordings at once and make the pairwise offsets agree first, which can repair a pair that jumped to a wrong peak. Do the literature's methods, or GCC, gain from that when a rig has four devices?
+
+**Method** (plan and predictions in `LOG.md` before the run). Four devices per trial hear one stretch of MS-SNSD speech through their own statistical impulse responses (RT60 0.2 or 0.8 s); each device's whole recording gets its own noise once per condition, so one noisy device spoils all three of its pairs. Noise files are split four ways with no file feeding two devices, checked by cross-correlating 1 s chunks across devices before any window was collected (Typing then drew from Typing_2 alone, since Typing_1's quarters recur in each other). All six pairs (2 s window, prior error +-1 s, search +-1.5 s) are estimated by step 4a's seven methods unchanged. Devices 1-3 are placed against device 0 by `direct` (the anchor's own pair), `mst` (maximum-confidence spanning tree) or `trim` (least squares over all pairs, dropping the worst-residual pair while it exceeds a frame and the rest stay connected; a device is *flagged consistent* when every kept residual is within a frame and it and the anchor keep two pairs each) (`src/capture_sync/consistency.py`). Kammerl et al.'s own global step could not be read here, so these are the two textbook versions. 21 conditions (none, ten types at 0 and -10 dB), 300 trials per room: 75,600 pair windows.
+
+**Results** ([`experiments/baselines/consistency_results.txt`](experiments/baselines/consistency_results.txt), post hoc [`consistency_why.txt`](experiments/baselines/consistency_why.txt)). Failure shares summed over the ten noise types at -10 dB, direct / mst / trim:
+
+| | `fn` | plain | `hk` | `kenergy` | `kflat` | `kzcr` | `wang` |
+|---|---|---|---|---|---|---|---|
+| 200 ms room | **0.88 / 0.70 / 0.80** | 3.51 / 3.96 / 3.69 | 4.33 / 4.28 / 4.29 | 6.91 / 6.99 / 6.94 | 6.86 / 6.93 / 6.87 | 7.73 / 7.87 / 7.87 | 8.87 / 8.71 / 9.02 |
+| 800 ms room | **1.08 / 0.87 / 1.02** | 3.97 / 4.44 / 4.25 | 4.90 / 5.05 / 4.86 | 7.39 / 7.58 / 7.49 | 7.53 / 7.73 / 7.58 | 8.06 / 8.17 / 8.11 | 9.07 / 9.03 / 9.23 |
+| closure flag at -10 dB: flagged / wrong among flagged | 91% / 1.9%, 90% / 3.2% | 69% / 19%, 66% / 23% | 65% / 21%, 63% / 27% | 56% / 55%, 55% / 61% | 55% / 51%, 52% / 61% | 50% / 64%, 51% / 68% | 16% / 77%, 18% / 81% |
+
+- **Four of seven predictions held.** No noise: 0% failures (a). `trim` lowers `fn`'s failures, barely: by 0.077 (95% session bootstrap 0.033-0.129) and 0.056 (0.001-0.108) (b). The weakest four baselines gain nothing (d). `fn` beats every baseline after consistency, and even placed directly (e, 20 of 20; gap 3.5 and 3.8). Failed: plain GCC gets *worse* with `trim` (c); the closure flag lets 1.9-3.2% wrong through, not 1% (f); the spanning tree beats trimming for `fn` (g; 0.70 against 0.80, 0.87 against 1.02).
+- **Why so little (post hoc).** Pair failures come together. At -10 dB, when one of the anchor's pairs fails, another fails 28% of the time for `fn` against a 12% marginal, and 61% against 39% for plain. All six pairs fail together in 7-10% of plain's trials, against 0.3-0.7% if failures were independent. All four devices hear the same speech, so a window short on usable speech fails every pair. The baselines fail 68-91% of pairs, so no correct majority is left for the graph to find.
+- **What the closure flag misses.** Shifts of a whole device (all three of its pairs off by the same lag), which no loop check can see, explain at most 2% of flagged failures, and anchor-wide shifts 1-13%. An untested guess: once trimming leaves a single loop, a wrong pair spreads its error around it and cannot be told from a right one.
+
+**For a rig builder.** Recording with more devices does not make up for a weak pairwise method, and the graph step adds only 5-20% to a good one. Choose pairs by the estimator's own confidence (the spanning tree) rather than by residual trimming. The closure flag is a calibration-free check that keeps 90% of devices at -10 dB, but at 2-3% wrong it is not a 1% gate.
+
+**Limitations.** Simulated rooms with real speech and noise; four devices at equal SNR (a rig with one quiet device would gain more from the graph); 2 s windows only; Kammerl et al.'s exact global step unread, so `mst` and `trim` stand in for it; the failure mechanisms are post hoc.
+
+## Step 4b: the same baselines at 4 and 8 s windows (`experiments/baselines/winlength.py`)
+
+![Summed -10 dB failure share against window length for GCC and five literature baselines](experiments/baselines/winlength_sum10.png)
+
+**Question.** Step 4a's baselines were designed for minutes of overlap, so 2 s may simply be too little audio for them. Do they catch up with GCC when they get 4 or 8 s?
+
+**Method** (plan and predictions in `LOG.md` before the run). Step 4a's harness and methods unchanged, at L = 2, 4 and 8 s; both rooms; 31 noise conditions; 400 trials per room and length with fresh seeds (74,400 windows). 16 s does not fit: VacuumCleaner's per-device noise is 17.3 s. Intervals are 95% session bootstraps over the ten speech sessions.
+
+**Results** ([`experiments/baselines/winlength_results.txt`](experiments/baselines/winlength_results.txt)). Failure shares summed over the ten noise types at -10 dB, 2 / 4 / 8 s:
+
+| | `fn` | plain | `hk` | `kenergy` | `kflat` | `kzcr` | `wang` |
+|---|---|---|---|---|---|---|---|
+| 200 ms room | **1.00 / 0.20 / 0.013** | 3.23 / 1.19 / 0.24 | 4.49 / 2.49 / 0.91 | 6.60 / 5.41 / 4.17 | 6.86 / 5.72 / 4.66 | 7.43 / 6.68 / 5.52 | 8.82 / 8.22 / 7.79 |
+| 800 ms room | **1.12 / 0.18 / 0.007** | 3.49 / 1.31 / 0.25 | 4.96 / 2.88 / 1.41 | 7.23 / 6.12 / 4.85 | 7.48 / 6.43 / 5.29 | 7.96 / 7.19 / 6.33 | 8.94 / 8.44 / 7.98 |
+| T4 gate at 8 s, kept / pooled wrong | 97% / 0.1% (both) | 72% / 1.2%, 64% / 1.7% | 79% / 1.6%, 62% / 3.7% | 41% / 5.0%, 20% / 4.2% | 32% / 5.0%, 16% / 3.5% | 22% / 4.1%, 10% / 3.4% | 4% / 5.6%, 2% / 2.2% |
+
+- **All seven predictions held.** Every method fails less with more audio, and `fn` still fails less than every baseline at 8 s (10 of 10). The best baseline's lead over `fn` shrinks in absolute terms (3.49, 95% interval 3.19-3.79, to 0.90, 0.76-1.10, in the drier room) but grows as a ratio, from 4.5x to 70x (200x in the wetter room).
+- **Per doubling of the window,** `fn`'s failures fall 5-25x, plain GCC's 3-5x, Haitsma-Kalker's about 2x, the frame-feature methods' 1.2-1.3x and landmarks' 1.07x. So Haitsma-Kalker needs about four times the audio for `fn`'s failure share (8 s for `fn`'s 2 s in the drier room, not quite in the wetter), and the feature methods at 8 s are still worse than plain GCC at 2 s.
+- **Landmarks recover with no noise** (0% at 8 s against 12-16% at 2 s) but not under noise (7.8-8.0 of 10 at 8 s).
+- `fn`'s confidence stays the best ranked (AUROC 0.999-1.000 at 8 s, `hk` 0.979-0.985), and its gate keeps 97% of -10 dB windows at 0.1% wrong.
+
+**Limitations.** As step 4a: simulated rooms with real speech and noise, pairwise windows, parameters mine except Haitsma-Kalker's. Lengths stop at 8 s because the shortest noise corpus stops there; past 8 s the baselines' trends are extrapolation.
+
+## Step 4a: fingerprint and feature baselines on equal windows (`experiments/baselines/fingerprint.py`)
+
+![Failure at -10 dB and the T4 gate's coverage for GCC and five literature baselines](experiments/baselines/fingerprint_fail.png)
+
+**Question.** Milestone 4: before claiming GCC with a confidence gate is the right tool for re-syncing cameras from a short window, compare it on equal windows with the methods the multi-camera sync literature uses. Those mostly do not correlate waveforms. Kammerl et al. (2014) cross-correlate frame-level audio features (their abstract reports spectral flatness beating zero-crossing rate and energy), Shrestha et al. (2007) match audio fingerprints, and most open alignment tools vote over Wang (2003) landmark hashes.
+
+**Method** (`src/capture_sync/fingerprint.py`, plan and predictions in `LOG.md` before the run). Step 3h's 62,000 2 s windows replayed bit for bit (62 of 62 cells of plain GCC and `fn` equal), each scored by seven estimators on the same (a, b) pair and the same +-1.5 s search:
+
+| method | what it correlates | confidence |
+|---|---|---|
+| plain | GCC, partial whitening gamma 0.25 | PSR |
+| `fn` | the same on audio divided by its 32 ms RMS envelope (step 3h, the default) | PSR |
+| `kflat`, `kenergy`, `kzcr` | normalised cross-correlation of spectral flatness, log energy or zero-crossing rate per 32 ms frame, 4 ms hop, 100-4000 Hz (Kammerl-style; frame settings mine) | PSR of that curve |
+| `wang` | landmark pairs of spectrogram peaks hashed as (f1, f2, dt), lag with most matching hashes (32 ms frames, 8 ms hop, 30 peaks/s, fan-out 5) | vote margin |
+| `hk` | Haitsma-Kalker 32-bit sub-fingerprints (0.37 s frames, 11.6 ms hop, 33 bands 300-2000 Hz, their parameters), lag of least bit-error rate | 0.5 minus the bit-error rate |
+
+Failure is more than a 30 fps frame from the speech truth. The gate is step 3h's T4 for every method on its own confidence. Kammerl et al.'s graph step over many recordings needs three or more devices and is not tested; their frame settings, and which fingerprint Shrestha et al. used, could not be read from this session.
+
+**Results** ([`experiments/baselines/fingerprint_results.txt`](experiments/baselines/fingerprint_results.txt)). Failure shares summed over the ten noise types (200 ms room / 800 ms room):
+
+| | `fn` | plain | `hk` | `kenergy` | `kflat` | `kzcr` | `wang` |
+|---|---|---|---|---|---|---|---|
+| no noise (share) | 0.000 / 0.000 | 0.000 / 0.000 | 0.000 / 0.000 | 0.000 / 0.000 | 0.000 / 0.000 | 0.000 / 0.004 | 0.144 / 0.173 |
+| +10 dB | 0.00 / 0.00 | 0.00 / 0.00 | 0.00 / 0.01 | 0.02 / 0.08 | 0.20 / 0.49 | 0.49 / 0.87 | 3.56 / 3.78 |
+| 0 dB | 0.01 / 0.01 | 0.01 / 0.01 | 0.35 / 0.49 | 1.22 / 1.80 | 2.29 / 3.08 | 2.78 / 3.70 | 6.40 / 6.56 |
+| -10 dB | **1.09 / 1.27** | 3.25 / 3.54 | 4.30 / 4.92 | 6.62 / 7.11 | 6.91 / 7.44 | 7.56 / 7.91 | 8.88 / 8.93 |
+| AUROC of own confidence, pooled | 0.981 / 0.984 | 0.856 / 0.865 | 0.963 / 0.959 | 0.917 / 0.855 | 0.909 / 0.862 | 0.892 / 0.847 | 0.839 / 0.823 |
+| T4 gate: -10 dB test windows kept, pooled wrong | 74% at 1.9% / 74% at 1.9% | 23% at 1.7% / 19% at 1.0% | 27% at 5.7% / 21% at 3.4% | 3% at 27% / 0.2% at 56% | 3% at 26% / 0.7% at 33% | 0% / 0% | 0.4% at 5% / 0.2% at 0% |
+| median error of successes, no noise | 0.00 ms | 0.01 ms | 1.6 / 2.4 ms | 0.4 / 0.6 ms | 0.6 / 0.8 ms | 1.0 / 1.7 ms | 2.6 / 2.0 ms |
+
+- **Primary prediction held, 10 of 10:** `fn` fails less than every baseline at -10 dB in both rooms, by a factor of about four against the best of them.
+- **Haitsma-Kalker is the strongest baseline and beats plain GCC on all four impulsive types in both rooms** (ShuttingDoor 4.4% against 21%, Typing 21% against 78%, 200 ms room), and loses on every steady and speech-like type (white noise 39% against 0.2%). Its binary sign-of-difference bits ignore a burst's size, as envelope normalisation does.
+- **Not reproduced:** spectral flatness did not beat energy (6.91 against 6.62 and 7.44 against 7.11; it did beat zero-crossing rate), and landmarks did not ignore one-sided bursts (0 of 4 impulsive types better than plain).
+- **Was the landmark baseline mistuned?** A post hoc sweep ([`wang_sweep_results.txt`](experiments/baselines/wang_sweep_results.txt), a quarter of the windows, written after the score) with denser peaks brings its no-noise failure from 11% to 1-2% in the drier room, but its -10 dB sum only from 8.8 to 8.1. Landmark voting is built for minutes of overlap; 2 s is too little.
+
+**Limitations.** Simulated rooms with real speech and noise, not the real phones (zenodo.org was refused this session). Parameters other than Haitsma-Kalker's are mine. Pairwise windows only: Kammerl et al.'s consistency step over many recordings, which is where their method is strongest, is untested. The baselines' thresholds use calibration quantiles as the gate grid, which suits any confidence scale.
+
+## Step 3l: noise partly shared, partly independent (`experiments/gate/noisemix.py`)
+
+**Question.** Steps 3c-3k gave each device its own noise, and step 3f one source heard by both. A rig hears a mix: a room's air conditioner reaches every microphone, a keyboard mostly one. How much of the noise must be shared before it stops hurting, does the default estimator `fn` keep its lead, and does a gate calibrated on independent noise still hold? Plan and predictions in [`LOG.md`](LOG.md), written before the run.
+
+**Method.** Each device's noise is sqrt(rho) &times; shared + sqrt(1 &minus; rho) &times; independent, each scaled to that device's speech power at &minus;10 dB, rho = 0, 0.25, 0.5, 0.75, 0.9, 1; devices 3 m apart (inside step 3f's 11.4 m bound, so the shared part alone is never a frame wrong). Independent draws are step 3c's, shared draws step 3f's, so rho 0 replays steps 3c and 3h and rho 1 replays step 3f (20 of 20 cells each). Plain gamma 0.25 GCC and `fn` on 120,000 2 s windows; errors against the clock truth at 30 fps. Gate: Mondrian-`snr_hat` LTT on `fn`'s PSR (alpha 1%, delta 0.1) calibrated on rho 0, sessions 0-4, tested at each rho on sessions 5-9. A model to test: shared noise inside the bound is signal, so the coherent SNR is 10 log10((1 + 10 rho) / (10 (1 &minus; rho))), &minus;10, &minus;3.3, +0.8, +5.3 and +10 dB for rho 0 to 0.9.
+
+**A correction, found after the first score.** The first run's mid-rho cells were wrong: the shared stretch came from all of a type's files while each device's independent stretch came from its own half, so 7-30% of windows gave one device's shared component and the other device's independent one the *same recording* at an arbitrary lag ([`noisemix_crossdraw.py`](experiments/gate/noisemix_crossdraw.py)); those windows failed 48-88%. It made VacuumCleaner fail 19% at rho 0.25 against 2.5% and 0% at the two ends, and the gate look broken (4.2-5.7% wrong among accepted). Step 3l-b redraws a shared stretch whose recording matches either independent one (peak normalised cross-correlation above 0.3, a threshold set after seeing the diagnostic); both runs' results are kept ([`noisemix_results.txt`](experiments/gate/noisemix_results.txt), [`noisemix_screened_results.txt`](experiments/gate/noisemix_screened_results.txt)). The numbers below are 3l-b.
+
+| -10 dB total, 2 s, 30 fps | 0.2 s room | 0.8 s room |
+|---|---|---|
+| plain, failure summed over ten types: rho 0 / 0.25 / 0.5 / 1 | 3.26 / 0.70 / 0.30 / 0.28 | 3.54 / 0.88 / 0.34 / 0.30 |
+| `fn`, the same | 1.09 / 0.14 / 0.06 / 0.05 | 1.26 / 0.21 / 0.09 / 0.07 |
+| coherent-SNR model right at rho 0.5 / 0.9 (types within 2 points) | 7 / 8 of 10 | 7 / 8 of 10 |
+| Typing, plain / `fn`: rho 0 / 0.5 / 1 | 78 / 6.0 / 2.4% ; 0.1 / 0.0 / 0.0% | 80 / 7.5 / 3.0% ; 0.0 / 0.4 / 0.1% |
+| ShuttingDoor (looped files), plain / `fn` at rho 1 | 25% / 4.7% | 27% / 7.0% |
+| AirConditioner, `fn` minus plain: rho 0 / 0.5 | +8.6 / +0.2 points | +7.0 / +0.3 points |
+| gate set on rho 0: pooled wrong among accepted, any rho | 0.41-0.69% | 0.09-0.98% |
+| ... kept: rho 0 / 0.25 / 1 | 70 / 92 / 99% | 64 / 89 / 98% |
+| ... types at 2%, rho above 0 (ShuttingDoor the miss) | 9 of 10 | 9 of 10 |
+
+![Failure against the shared fraction of the noise](experiments/gate/noisemix_fail.png)
+
+Predictions (3l-b): (a) replay held (rho 0 40 of 40; rho 1 11 of 20 equal step 3f, the rest changed by redraws); (b) plain falls with rho for 8 of 10 types held (9, the door the exception); (c) primary, the coherent-SNR model, **failed** at rho 0.5 (7 of 10; impulsive shared noise under plain GCC) and held at rho 0.9; (d) a quarter shared halves the failure for 5 of 10 held (9 and 8); (e) `fn` within 2 points of plain on fully shared noise held (10 of 10); (f) `fn` summed no worse than plain at every rho held; (g) the independent-noise gate at or under 2% pooled at every rho with rising coverage **held in 3l-b, failed in the first run** because of the reused recordings; (h) exploratory, the door passes the gate at 4.6-8.2% wrong at rho 0.75 or more.
+
+**Reading.** Inside the bound, independent noise per device is the worst case. Shared steady and speech-like noise acts as signal, at the rate the coherent-SNR rule gives, so a quarter shared already removes three quarters of the failures, and a gate calibrated with a noise source beside each microphone is conservative in a real room. `fn`'s one cost, on steady noise, is a cost of *independent* steady noise; it disappears once half the noise is shared. Plain GCC still fails on shared repeating sounds (typing 2-8%, looped doors 19-27%); `fn` fixes typing, not the door.
+
+**Limits of step 3l.** Simulated rooms and MS-SNSD recordings; one separation (3 m); the shared and independent parts are the same noise type; the screen's threshold was chosen after the diagnostic; the looped door files are a corpus artefact as much as a property of doors (step 3f). Real phones were out of reach this session (zenodo.org refused).
+
 ## Step 3k: calibrating the twin to the real phones (`experiments/real-devices/twincal.py`)
 
 **Question.** Step 3j found the statistical-room twin ranks noise types like the real phones but is optimistic about level (white noise at -10 dB: 5-10% of real windows a frame off against under 1% simulated). Can the twin be fitted to the phones on one cheap condition (white noise) and then predict the rest, and can a confidence gate be set in it and used on real phones? Plan and predictions were committed before the run ([`LOG.md`](LOG.md), 2026-11-19).
@@ -649,9 +929,10 @@ The pattern holds for every weighting: at 2 and 4 s, PHAT agrees in 3 of 12 cell
 
 - Why the threshold model overpredicts long windows on real phones (step 2b): keep per-window outputs, regress predicted against observed failure on window SNR, speech activity and L, and try a nonstationary (segment-wise) version of the true-lag peak variance.
 - Babble shared between devices (one crowd heard by both), and why PHAT wins in babble: a whitening that adapts to the noise spectrum, not a fixed gamma.
-- A mix of shared and independent noise (step 3f tested each alone), and real repeating sounds, where step 3f's looped door recordings gave several equal peaks; envelope-normalised GCC (step 3h, the default since step 3i found a kurtosis switch adds nothing) checked on step 3f's shared noise (the real-phone check is step 3j); a switch on a noise-only feature, for the babble windows where the two estimators fail apart; then the overlap subsets (two talkers at once) and the Paderborn time-varying-SRO set.
+- Real repeating sounds (step 3l: a mix of shared and independent noise is benign except for them), where step 3f's looped door recordings gave several equal peaks; envelope-normalised GCC (step 3h, the default since step 3i found a kurtosis switch adds nothing) checked on step 3f's shared noise (the real-phone check is step 3j); a switch on a noise-only feature, for the babble windows where the two estimators fail apart; then the overlap subsets (two talkers at once) and the Paderborn time-varying-SRO set.
 - After step 3k (DRR and a white floor cannot make the twin a level predictor; a gate set in the twin holds on the phones about as well as one set on them): give the twin each phone's measured microphone response (out-of-band share and tilt, `twinband.py`) and test it the same way; set a gate in the twin on speech-like noise, the class every gate still misses; and check a twin-set gate on a second real dataset.
-- Baselines on equal windows: a Kammerl et al. (2014) style fingerprint sync and `paderwasn`'s online tracker.
+- Baselines on equal windows, after step 4a (five feature, fingerprint and landmark baselines all lose to envelope-normalised GCC on 2 s windows): the same baselines on the real phones (4 and 8 s windows done in step 4b, the multi-recording consistency step in step 4c), `paderwasn`'s online tracker, and a consistency step for rigs whose devices differ in SNR, where one quiet device could carry the others.
+- Milestone 6, after step 6a (a joint lag-and-rate coarse step fails in 0-4% of drifting -10 dB sessions instead of 15-58%): a window tracker whose re-estimation does not lose to holding the first estimate (it is out of sync 12.5-13.6% of a 300 ppm session from a 3.5-4% coarse failure, and 7-9% at 17 ppm against 1.5-3% held): gate re-estimates on agreement with the line, or re-run the rate search on a sliding 20 s window; then the same tracker on LibriWASN's real phones.
 - Real ambient noise (licensed recordings) shared between devices, then owner camera clips with a clapper reference.
 
 ## Owner steps
@@ -662,7 +943,7 @@ Record two or more of your own cameras with a clap at the start and end and a ti
 
 Bates et al. (2023), arXiv:2104.08279 (*Annals of Statistics* 51(1), 149-178), and Martin (2001), doi:10.1109/89.928915, were checked by web search on 2026-11-15, because the proxy refused arxiv.org and doi.org. The Rice (1944) DOI and the MS-SNSD arXiv id were checked by web search on 2026-11-13, because `cite_check.py` could not reach doi.org or arxiv.org from that session.
 
-The full related-work list, each entry checked, is in [`PROPOSAL.md`](PROPOSAL.md). Cited here: Knapp and Carter (1976), [doi:10.1109/TASSP.1976.1162830](https://doi.org/10.1109/TASSP.1976.1162830); Schmalenstroeer, Gburrek and Haeb-Umbach (2023), LibriWASN, [arXiv:2308.10682](https://arxiv.org/abs/2308.10682); Chen et al. (2020), LibriCSS, [arXiv:2001.11482](https://arxiv.org/abs/2001.11482); Kammerl et al. (2014), [doi:10.1109/ICASSP.2014.6854474](https://doi.org/10.1109/ICASSP.2014.6854474); Ianniello (1982), [doi:10.1109/TASSP.1982.1163992](https://doi.org/10.1109/TASSP.1982.1163992); Rice (1944), "Mathematical analysis of random noise", *Bell System Technical Journal* 23(3), [doi:10.1002/j.1538-7305.1944.tb00874.x](https://doi.org/10.1002/j.1538-7305.1944.tb00874.x); Polack (1993), "Playing billiard in the concert hall: the mathematical foundations of geometrical room acoustics", *Applied Acoustics* 38, 235-244 (DOI not checked: doi.org was unreachable from this session; details from the author's publication list); Angelopoulos, Bates, Cand&egrave;s, Jordan and Lei (2021), "Learn then Test: calibrating predictive algorithms to achieve risk control", [arXiv:2110.01052](https://arxiv.org/abs/2110.01052); Reddy et al. (2019), "A scalable noisy speech dataset and online subjective test framework" (MS-SNSD), Interspeech, 1816-1820, [arXiv:1909.08050](https://arxiv.org/abs/1909.08050). Ma and Nikias (1996), "Joint estimation of time delay and frequency delay in impulsive noise using fractional lower order statistics", *IEEE Transactions on Signal Processing* 44(11), 2669-2687, [doi:10.1109/78.542175](https://doi.org/10.1109/78.542175) (checked by web search on 2026-11-18). Bates, Cand&egrave;s, Lei, Romano and Sesia (2023), "Testing for outliers with conformal p-values", *Annals of Statistics* 51(1), [arXiv:2104.08279](https://arxiv.org/abs/2104.08279); Martin (2001), "Noise power spectral density estimation based on optimal smoothing and minimum statistics", *IEEE Transactions on Speech and Audio Processing* 9(5), [doi:10.1109/89.928915](https://doi.org/10.1109/89.928915).
+The full related-work list, each entry checked, is in [`PROPOSAL.md`](PROPOSAL.md). Cited here: Knapp and Carter (1976), [doi:10.1109/TASSP.1976.1162830](https://doi.org/10.1109/TASSP.1976.1162830); Schmalenstroeer, Gburrek and Haeb-Umbach (2023), LibriWASN, [arXiv:2308.10682](https://arxiv.org/abs/2308.10682); Chen et al. (2020), LibriCSS, [arXiv:2001.11482](https://arxiv.org/abs/2001.11482); Kammerl et al. (2014), [doi:10.1109/ICASSP.2014.6854474](https://doi.org/10.1109/ICASSP.2014.6854474); Ianniello (1982), [doi:10.1109/TASSP.1982.1163992](https://doi.org/10.1109/TASSP.1982.1163992); Rice (1944), "Mathematical analysis of random noise", *Bell System Technical Journal* 23(3), [doi:10.1002/j.1538-7305.1944.tb00874.x](https://doi.org/10.1002/j.1538-7305.1944.tb00874.x); Polack (1993), "Playing billiard in the concert hall: the mathematical foundations of geometrical room acoustics", *Applied Acoustics* 38, 235-244 (DOI not checked: doi.org was unreachable from this session; details from the author's publication list); Angelopoulos, Bates, Cand&egrave;s, Jordan and Lei (2021), "Learn then Test: calibrating predictive algorithms to achieve risk control", [arXiv:2110.01052](https://arxiv.org/abs/2110.01052); Reddy et al. (2019), "A scalable noisy speech dataset and online subjective test framework" (MS-SNSD), Interspeech, 1816-1820, [arXiv:1909.08050](https://arxiv.org/abs/1909.08050). Ma and Nikias (1996), "Joint estimation of time delay and frequency delay in impulsive noise using fractional lower order statistics", *IEEE Transactions on Signal Processing* 44(11), 2669-2687, [doi:10.1109/78.542175](https://doi.org/10.1109/78.542175) (checked by web search on 2026-11-18). Bates, Cand&egrave;s, Lei, Romano and Sesia (2023), "Testing for outliers with conformal p-values", *Annals of Statistics* 51(1), [arXiv:2104.08279](https://arxiv.org/abs/2104.08279); Wang (2003), "An industrial-strength audio search algorithm", ISMIR 2003 (no DOI); Haitsma and Kalker (2002), "A highly robust audio fingerprinting system", ISMIR 2002 (no DOI); Shrestha, Barbieri and Weda (2007), "Synchronization of multi-camera video recordings based on audio", ACM Multimedia 2007, 545-548, [doi:10.1145/1291233.1291367](https://doi.org/10.1145/1291233.1291367) (checked by web search on 2026-11-20). Martin (2001), "Noise power spectral density estimation based on optimal smoothing and minimum statistics", *IEEE Transactions on Speech and Audio Processing* 9(5), [doi:10.1109/89.928915](https://doi.org/10.1109/89.928915).
 
 ## Outside dependencies
 

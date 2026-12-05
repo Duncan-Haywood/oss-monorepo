@@ -95,7 +95,7 @@ test("robots, sitemap, README, LICENSE and VENTURE.yaml exist", () => {
   assert.match(page("robots.txt"), /Allow: \//);
   assert.match(page("sitemap.xml"), /index\.html/);
   assert.match(page("README.md"), /No warranty/);
-  assert.match(page("LICENSE"), /MIT License/);
+  assert.match(page("LICENSE"), /Functional Source License/);
   assert.match(page("VENTURE.yaml"), /^name: candle-batch-cost-calculator$/m);
 });
 
@@ -108,4 +108,12 @@ test("related-tool links point at ventures that exist", () => {
 
 test("links to the pottery piece pricing calculator, a sibling maker tool", () => {
   assert.match(page("index.html"), /href="\.\.\/pottery-piece-pricing-calculator\/"/);
+});
+
+test("round 98: the pricing FAQ states the formula the code uses", async () => {
+  const { readFileSync } = await import("node:fs");
+  const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
+  assert.doesNotMatch(html, /by one minus the margin you want and by one minus the fees/);
+  assert.match(html, /minus the margin you want: for 10% fees and a 50% margin, cost ÷ 0\.40/);
+  assert.match(html, /wholesale platform's commission/);
 });

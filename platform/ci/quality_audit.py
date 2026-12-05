@@ -11,6 +11,8 @@ numbers (share meeting the bar, with Wilson intervals, by stratum and round).
     python3 platform/ci/quality_audit.py summary [--md]
     python3 platform/ci/quality_audit.py metrics [--md]   # detailed: gates, defect taxonomy, mutations, fixes, coverage
     python3 platform/ci/quality_audit.py census | queue | mode | coverage   # see quality_metrics.py
+    python3 platform/ci/quality_audit.py claim <subject> [--note N | --release]   # before fixing a queue row
+    python3 platform/ci/quality_audit.py touched [BASE]   # open defects in the subjects your diff touches
 
 Standard library only, so it runs in a bare container. It lives in platform/ci
 (tests: platform/ci/test_quality_audit.py) beside post_merge_review.py; the
@@ -27,6 +29,7 @@ import random
 import re
 import secrets
 import statistics
+import subprocess
 import sys
 from pathlib import Path
 
@@ -66,6 +69,32 @@ def flagships(path: Path = FLAGSHIPS) -> list[str]:
     return re.findall(r"^\s*-\s*venture:\s*([A-Za-z0-9._-]+)\s*$", path.read_text(), re.M)
 
 
+APP_VENTURE_RE = re.compile(r"^ventures/([A-Za-z0-9._-]+)/")
+
+
+def flagship_subjects(path: Path = FLAGSHIPS) -> list[str]:
+    """The subject each flagship is audited as, in file order: the venture directory of its `app:` when that lies
+    under ventures/, otherwise `ventures/<name>`.
+
+    The name alone sent the rotation to the frozen free editions after the 2026-11-27 moves: bet 3's
+    `venture: einvoice-preflight` and bet 6's `venture: wall-framing-takeoff` were each audited six times
+    while their paid apps (`app: ventures/einvoice-pro/...`, `ventures/residential-takeoff/...`) never were
+    (reflection 4, portfolio/quality/reflections/2026-12-01-the-paid-apps-were-not-in-the-draw.md)."""
+    if not path.exists():
+        return []
+    out: list[str] = []
+    for block in re.split(r"^\s*-\s*(?=venture:)", path.read_text(), flags=re.M)[1:]:
+        name = re.match(r"venture:\s*([A-Za-z0-9._-]+)\s*$", block, re.M)
+        if not name:
+            continue
+        app = re.search(r"^\s+app:\s*(\S+)\s*$", block, re.M)
+        m = APP_VENTURE_RE.match(app.group(1)) if app else None
+        subject = f"ventures/{m.group(1)}" if m else f"ventures/{name.group(1)}"
+        if subject not in out:
+            out.append(subject)
+    return out
+
+
 def subdirs(parent: Path) -> list[str]:
     if not parent.is_dir():
         return []
@@ -74,7 +103,7 @@ def subdirs(parent: Path) -> list[str]:
 
 def population(root: Path = ROOT) -> dict[str, list[str]]:
     return {
-        "flagship": [f"ventures/{n}" for n in flagships(root / "portfolio" / "flagships.yaml")],
+        "flagship": flagship_subjects(root / "portfolio" / "flagships.yaml"),
         "venture": [f"ventures/{n}" for n in subdirs(root / "ventures")],
         "research": [f"research/{n}" for n in subdirs(root / "research")],
         "platform": [f"platform/{n}" for n in subdirs(root / "platform")],
@@ -115,6 +144,72 @@ def remote_audits(local: list[dict], ref: str = "origin/main") -> list[dict]:
         return out
     except Exception:
         return []
+
+
+def refresh_main(timeout: int = 60) -> bool:
+    """`git fetch origin main` with no depth option, fail-soft, so origin/main reaches its tip.
+
+    A shallow clone keeps its boundary (the fetch stops at commits it already has), so this does not
+    mark the tip shallow the way a `--depth=1` fetch would, which made `changes_since` say
+    "unknown" for every row. Used by `queue`; `deepen_for` still reaches back to old audits."""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import shallow_repair
+        return shallow_repair.fetch(["-q", "origin", "main"], cwd=ROOT, timeout=timeout).returncode == 0
+    except Exception:
+        return False
+
+
+def with_main_marks(local: list[dict], ref: str = "origin/main") -> tuple[list[dict], int]:
+    """`local` audits with `ref`'s fix marks merged in, plus audits only `ref` has; and how many defects
+    gained a `fixed_by` that way.
+
+    `queue` read the checkout's own audit files, so a branch cut before another session's fix landed
+    listed that fix's rows as open: research/swe-cachecost defects 0-1 minutes after PR #19000 marked
+    them, and clothing-design-studio #0 two days after PR #18388 (run-record doc_friction on this file,
+    2026-11-25, three sessions). Marks are unioned per defect, so a mark this branch made itself and
+    main lacks is kept. A file whose defect list differs in length on `ref` is taken from `ref` whole.
+    Fail-soft: no git or no ref returns `local` unchanged."""
+    import subprocess
+    rel = AUDITS.relative_to(ROOT).as_posix()
+    try:
+        diff = subprocess.run(["git", "diff", "--name-only", "HEAD", ref, "--", rel + "/"],
+                              capture_output=True, text=True, timeout=20, cwd=ROOT)
+        if diff.returncode != 0:
+            return local, 0
+        changed = {Path(n).name for n in diff.stdout.split() if n.endswith(".json")}
+    except Exception:
+        return local, 0
+    out, gained = [], 0
+    for a in local:
+        if a.get("_file") not in changed:
+            out.append(a)
+            continue
+        try:
+            txt = subprocess.run(["git", "show", f"{ref}:{rel}/{a['_file']}"], capture_output=True,
+                                 text=True, timeout=20, cwd=ROOT)
+            theirs = json.loads(txt.stdout) if txt.returncode == 0 else None
+        except Exception:
+            theirs = None
+        if not isinstance(theirs, dict):
+            out.append(a)  # deleted on main, or unreadable: keep ours
+            continue
+        mine, main_d = a.get("defects") or [], theirs.get("defects") or []
+        if len(mine) != len(main_d):
+            theirs["_file"] = a["_file"]
+            gained += sum(1 for d in main_d if d.get("fixed_by")) - sum(1 for d in mine if d.get("fixed_by"))
+            out.append(theirs)
+            continue
+        merged = dict(a)
+        merged["defects"] = []
+        for d, m in zip(mine, main_d):
+            if not d.get("fixed_by") and m.get("fixed_by"):
+                d = dict(d, fixed_by=m["fixed_by"])
+                gained += 1
+            merged["defects"].append(d)
+        merged["fix_prs"] = list(dict.fromkeys((a.get("fix_prs") or []) + (theirs.get("fix_prs") or [])))
+        out.append(merged)
+    return out + remote_audits(local, ref), max(gained, 0)
 
 
 def free_seed(date: str, audits: list[dict]) -> str:
@@ -159,6 +254,11 @@ def post_limits() -> str:
 PR_ROUND_RE = re.compile(r"^quality:\s*round\s+(\d+)(?:\s*\(seed\s+([\w-]+)\))?", re.I)
 
 
+def claim_title(rnd: int, seed: str) -> str:
+    """The round PR title open_round_prs() reads back (PR_ROUND_RE)."""
+    return f"quality: round {rnd} (seed {seed})"
+
+
 def open_round_prs(timeout: int = 20) -> list[tuple[int, str | None]]:
     """(round, seed) of every open `quality: round N (seed S)` PR.
 
@@ -189,16 +289,30 @@ def parse_round_titles(titles) -> list[tuple[int, str | None]]:
     return out
 
 
+def diff_paths(base: str = "origin/main", root: Path = ROOT) -> list[str] | None:
+    """Files the working tree changes since its merge base with `base` (committed or not), or None with no base."""
+    def git(*a):
+        return subprocess.run(["git", *a], cwd=root, capture_output=True, text=True)
+    mb = git("merge-base", base, "HEAD")
+    if mb.returncode != 0 or not mb.stdout.strip():
+        return None
+    out = git("diff", "--name-only", mb.stdout.strip()).stdout.split("\n")
+    out += git("ls-files", "--others", "--exclude-standard").stdout.split("\n")
+    return sorted({p for p in out if p})
+
+
 def fetch_main(timeout: int = 60) -> bool:
-    """`git fetch --depth=1 origin main`, fail-soft. `sample` read a stale
+    """Refresh origin/main, fail-soft. `sample` read a stale
     origin/main and drew a seed round 58 had already used (doc_friction,
-    2026-11-13); the README's "fetch first" step was the fix, so do it here."""
-    import subprocess
+    2026-11-13); the README's "fetch first" step was the fix, so do it here.
+    Through fetch_ref, not `--depth=1`: a depth fetch in a shallow clone cut HEAD and
+    origin/main to one commit (976 -> 1 measured, 2026-11-29), which every later history
+    read in the session (changes_since, measure, slug_dupe) then paid for."""
+    import io
     try:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
-        import shallow_repair  # SIGTERM on timeout, so git does not leave .git/shallow.lock behind
-        return shallow_repair.fetch(["-q", "--depth=1", "origin", "main"], cwd=ROOT,
-                                    timeout=timeout).returncode == 0
+        import fetch_ref  # via shallow_repair: SIGTERM on timeout, no .git/shallow.lock left behind
+        return fetch_ref.fetch_ref("main", cwd=ROOT, out=io.StringIO(), timeout=timeout) != 1
     except Exception:
         return False
 
@@ -247,7 +361,9 @@ def validate_audit(a: dict) -> list[str]:
     if a.get("status") not in STATUSES:
         errs.append(f"{name}: status must be one of {STATUSES}")
     subj = a.get("subject", "")
-    if subj and not (ROOT / subj).exists():
+    # A flagship whose app lives in private-monorepo (flagships.yaml `app:`)
+    # has no public path; `sample` still draws it as ventures/<name>.
+    if subj and not (ROOT / subj).exists() and subj not in set(flagship_subjects(FLAGSHIPS)) | {f"ventures/{n}" for n in flagships(FLAGSHIPS)}:
         errs.append(f"{name}: subject {subj} is not a path in the repository")
     if a.get("status") == "audited":
         if not a.get("professional"):
@@ -274,7 +390,37 @@ def validate_audit(a: dict) -> list[str]:
         errs.append(f"{name}: fix_prs must be a list")
     if a.get("drawn_by", "sample") not in DRAWN_BY:
         errs.append(f"{name}: drawn_by must be one of {DRAWN_BY}")
+    errs += validate_reaudit(a, name)
     errs += validate_detail(a, name)
+    return errs
+
+
+def validate_reaudit(a: dict, name: str) -> list[str]:
+    """A re-audit says, for every defect of the audit it re-checks, how that audit counted it (`basis`) and what the
+    re-auditor found on arrival (`status`). Three of the first nine re-audits (2026-11-21) wrote this only in prose,
+    under three different keys, so the error rate of the blanket "fixed" reading had to be tallied by hand
+    (reflection 3, 2026-11-24). `quality_metrics.reaudit_outcomes` counts these rows."""
+    if a.get("drawn_by") != "reaudit" or a.get("status") != "audited":
+        return []
+    import quality_metrics as qm
+    errs = []
+    pa = a.get("prior_audit")
+    if not (isinstance(pa, str) and pa.startswith("portfolio/quality/audits/") and pa.endswith(".json")):
+        errs.append(f"{name}: a re-audit names the audit it re-checks ('prior_audit': portfolio/quality/audits/<file>.json)")
+    rows = a.get("prior_defects")
+    if not isinstance(rows, list) or not rows:
+        errs.append(f"{name}: a re-audit lists every earlier defect in 'prior_defects' "
+                    f"({{index, severity, basis, status, what}})")
+        return errs
+    for i, r in enumerate(rows):
+        if not isinstance(r.get("index"), int) or isinstance(r.get("index"), bool):
+            errs.append(f"{name}: prior_defects[{i}].index must be the defect's index in the prior audit")
+        if r.get("basis") not in qm.REAUDIT_BASES:
+            errs.append(f"{name}: prior_defects[{i}].basis must be one of {qm.REAUDIT_BASES} "
+                        "(how the prior audit counted it before this re-audit: its own fixed_by, the blanket fix_prs reading, or open)")
+        if r.get("status") not in qm.REAUDIT_STATUSES:
+            errs.append(f"{name}: prior_defects[{i}].status must be one of {qm.REAUDIT_STATUSES} "
+                        "(its state when you arrived; a fix your own PR makes goes in closed_by)")
     return errs
 
 
@@ -344,7 +490,9 @@ def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
 def summarize(audits: list[dict]) -> dict:
     """The scoreboard. Uses each subject's latest audit, so a re-audit after a fix replaces the old row."""
     latest: dict[str, dict] = {}
-    for a in sorted(audits, key=lambda x: (x.get("date", ""), x.get("_file", ""))):
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from quality_metrics import chronological
+    for a in chronological(audits):
         latest[a["subject"]] = a
     rows = [a for a in latest.values() if a.get("status") == "audited"]
     out = {"audits": len(audits), "subjects": len(latest), "unauditable": sum(1 for a in latest.values() if a.get("status") == "unauditable"), "strata": {}, "dimensions": {}, "defects": {s: 0 for s in SEVERITIES}, "rounds": {}}
@@ -397,8 +545,9 @@ def render_md(s: dict) -> str:
 
 # --- sampling ----------------------------------------------------------------
 
-def draw(seed: str, k: int = 2, k_platform: int = 1, audits: list[dict] | None = None, pop: dict[str, list[str]] | None = None, today: dt.date | None = None, exclude: set[str] | frozenset = frozenset()) -> list[dict]:
-    """Today's subjects: the least recently audited flagship, then uniform draws per stratum.
+def draw(seed: str, k: int = 2, k_platform: int = 1, audits: list[dict] | None = None, pop: dict[str, list[str]] | None = None, today: dt.date | None = None, exclude: set[str] | frozenset = frozenset(), k_research: int | None = None) -> list[dict]:
+    """Today's subjects: the least recently audited flagship, then uniform draws per stratum
+    (`k_research` research projects, default `k`; the CLI passes 0 while research is paused).
 
     `exclude` holds subjects another round in flight already drew (held_subjects)."""
     audits = load_audits() if audits is None else audits
@@ -416,7 +565,7 @@ def draw(seed: str, k: int = 2, k_platform: int = 1, audits: list[dict] | None =
         picked.append({"stratum": "flagship", "subject": order[0], "last_audited": last.get(order[0])})
         taken.add(order[0])
     flag = set(pop["flagship"])
-    for stratum, n in (("venture", k), ("research", k), ("platform", k_platform)):
+    for stratum, n in (("venture", k), ("research", k if k_research is None else k_research), ("platform", k_platform)):
         pool = [s for s in pop[stratum] if s not in taken and last.get(s, "") < cutoff and not (stratum == "venture" and s in flag)]
         for s in rng.sample(pool, min(n, len(pool))):
             picked.append({"stratum": stratum, "subject": s, "last_audited": last.get(s), "population": len(pop[stratum])})
@@ -461,8 +610,14 @@ def held_subjects(prs: list[tuple[int, str | None]], audits: list[dict], pop: di
 # the tool that runs first hands over the other modes' steps (README, "Five modes").
 MODE_STEPS = {
     "census": ("python3 platform/ci/quality_audit.py census --n 6", "docs/posts/<date>-quality-census-<slug>.md"),
-    "fix": ("python3 platform/ci/quality_audit.py queue --severity high", "docs/posts/<date>-quality-fix-<slug>.md"),
-    "reaudit": ("python3 platform/ci/quality_audit.py reaudit", "docs/posts/<date>-quality-reaudit-<slug>.md"),
+    # Fix and re-audit sessions extend the subject's existing quality post (CLAUDE.md, owner 2026-11-24:
+    # consolidated posts); 123 quality deviations by 2026-11-29 did that instead of the new-file name.
+    "fix": ("python3 platform/ci/quality_audit.py queue --severity high",
+            "extend the subject's existing post (`ls docs/posts/*quality*<slug>*`); "
+            "only if none, docs/posts/<date>-quality-fix-<slug>.md"),
+    "reaudit": ("python3 platform/ci/quality_audit.py reaudit",
+                "extend the subject's existing post (`ls docs/posts/*quality*<slug>*`); "
+                "only if none, docs/posts/<date>-quality-reaudit-<slug>.md"),
     "reflect": ("python3 platform/ci/quality_audit.py metrics --md",
                 "portfolio/quality/reflections/<date>-<slug>.md and docs/posts/<date>-quality-reflection-<slug>.md"),
 }
@@ -481,7 +636,8 @@ def mode_note(date: str, audits: list[dict]) -> str | None:
     """
     sys.path.insert(0, str(Path(__file__).parent))
     import quality_metrics as qm
-    m = qm.mode_for(date, None, qm.last_reflection(), len(qm.queue(audits, "high")), len(qm.reaudit_due(audits)))
+    m = qm.mode_for(date, None, qm.last_reflection(), len(qm.drop_paused(qm.queue(audits, "high"))[0]),
+                    len(qm.drop_paused(qm.reaudit_due(audits))[0]))
     if m["mode"] == "sample":
         return None
     cmd, post = MODE_STEPS.get(m["mode"], ("python3 platform/ci/quality_audit.py mode", "see the README"))
@@ -497,11 +653,13 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     sp = sub.add_parser("sample", help="draw this round's subjects")
     sp.add_argument("--seed", default=None, help="default: today's date, suffixed -b, -c ... past seeds audits already used, plus a random tail so concurrent sessions draw differently")
-    sp.add_argument("--k", type=int, default=2, help="subjects per venture and research stratum")
+    sp.add_argument("--k", type=int, default=2, help="subjects per venture stratum (and research, with --research)")
     sp.add_argument("--k-platform", type=int, default=1)
     sp.add_argument("--json", action="store_true")
     sp.add_argument("--offline", action="store_true", help="skip the origin/main fetch and the open-PR read")
     sp.add_argument("--anyway", action="store_true", help="print the draw even when today's mode is not sample")
+    paused_help = "include research/ subjects (left out by default: standalone research paused 2026-11-25)"
+    sp.add_argument("--research", action="store_true", help=paused_help)
     sub.add_parser("validate", help="check every audit file")
     sm = sub.add_parser("summary", help="the scoreboard over every audit")
     sm.add_argument("--md", action="store_true")
@@ -513,13 +671,17 @@ def main(argv: list[str] | None = None) -> int:
     ce.add_argument("--seed", default=None,
                     help="default: today's date plus a random tail, so concurrent census sessions draw differently")
     ce.add_argument("--no-prs", action="store_true", help="skip the open-PR search that passes over subjects in flight")
+    ce.add_argument("--research", action="store_true", help=paused_help)
     qu = sub.add_parser("queue", help="open defects with no fix PR, worst first")
     qu.add_argument("--severity", choices=SEVERITIES, default="medium")
     qu.add_argument("--limit", type=int, default=40)
     qu.add_argument("--no-git", action="store_true", help="skip the per-subject 'changed since audit' git check")
-    qu.add_argument("--no-prs", action="store_true", help="skip the open-PR search that marks rows another PR already names")
+    qu.add_argument("--no-prs", action="store_true",
+                    help="skip the open-PR search and the claim-branch read that mark rows another session already has")
     qu.add_argument("--seed", default=None,
                     help="default: today's date plus a random tail; subjects are shuffled by it within a severity")
+    qu.add_argument("--research", action="store_true", help=paused_help)
+    qu.add_argument("--paid", action="store_true", help="only the for-profit products (transition.py's numbered rows), which the quality prompt says to prefer")
     qu.add_argument("--oldest-first", action="store_true", help="the fixed order (oldest audit first), no shuffle")
     qu.add_argument("--no-fetch", action="store_true",
                     help="in a shallow clone, do not fetch main back to the oldest shown audit (the check may say unknown)")
@@ -530,22 +692,33 @@ def main(argv: list[str] | None = None) -> int:
     mf.add_argument("--all", action="store_true", help="every defect that has no fixed_by yet")
     mf.add_argument("--force", action="store_true", help="replace a different fixed_by")
     mf.add_argument("--dry-run", action="store_true")
+    to = sub.add_parser("touched", help="open defects in the subjects your diff touches, to mark the ones it fixed")
+    to.add_argument("base", nargs="?", default="origin/main", help="diff from the merge base with this ref")
+    cl = sub.add_parser("claim", help="claim a subject before fixing its defects (create-only branch; exit 4 if taken)")
+    cl.add_argument("subject", help="as queue prints it, e.g. research/energy-store-hx")
+    cl.add_argument("--note", default="", help="which defects this session fixes")
+    cl.add_argument("--release", action="store_true", help="drop your own claim")
     mo = sub.add_parser("mode", help="which mode today's quality session runs")
     mo.add_argument("--date", default=dt.date.today().isoformat())
     mo.add_argument("--seed", default=None)
+    mo.add_argument("--research", action="store_true", help="count research/ highs toward fix mode")
     ra = sub.add_parser("reaudit", help="subjects with a recorded fix that no later audit has checked, highs first")
     ra.add_argument("--limit", type=int, default=15)
     ra.add_argument("--seed", default=None, help="default: today's date plus a random tail, so parallel sessions spread out")
-    ra.add_argument("--no-prs", action="store_true", help="skip the open-PR search that puts subjects in flight last")
+    ra.add_argument("--no-prs", action="store_true",
+                    help="skip the open-PR search and the claim-branch read that put subjects in flight last")
+    ra.add_argument("--research", action="store_true", help=paused_help)
+    ra.add_argument("--paid", action="store_true", help="only the for-profit products (transition.py's numbered rows), which the quality prompt says to prefer")
     args = ap.parse_args(argv)
 
     if args.cmd == "sample":
+        # Fetched before the mode check, which reads origin/main's reflections (last_reflection).
+        fetched = False if args.offline else fetch_main()
         if not (args.seed or args.json or args.anyway):
             note = mode_note(dt.date.today().isoformat(), load_audits())
             if note:
                 print(note)
                 return 0
-        fetched = False if args.offline else fetch_main()
         prs = [] if args.offline else open_round_prs()
         local = load_audits()
         every = local + remote_audits(local)
@@ -554,7 +727,8 @@ def main(argv: list[str] | None = None) -> int:
         pop = population()
         # --seed reproduces a round, so its own claim PR is not another round in flight
         in_flight = held_subjects([(r, sd) for r, sd in prs if sd != args.seed], every, pop)
-        picks = draw(seed, args.k, args.k_platform, audits=every, pop=pop, exclude=in_flight)
+        picks = draw(seed, args.k, args.k_platform, audits=every, pop=pop, exclude=in_flight,
+                     k_research=None if args.research else 0)
         rnd = next_round(in_flight=tuple(r for r, _ in prs))
         if args.json:
             print(json.dumps({"seed": seed, "round": rnd, "subjects": picks}, indent=1))
@@ -569,12 +743,19 @@ def main(argv: list[str] | None = None) -> int:
                 if in_flight:
                     print(f"  subjects those rounds drew (replayed from their seeds, skipped): {', '.join(sorted(in_flight))}")
             print(f"  post {post_limits()}")
+            # A PR needs a commit, and two quality records (2026-11-19T04:38, 12:39) committed
+            # placeholder posts to claim a round; an empty commit is enough, and this title is
+            # the one open_round_prs() parses, so the next session skips this round and seed.
+            print(f"  claim now: git commit --allow-empty -m \"{claim_title(rnd, seed)}\", push, and open "
+                  f"a draft PR with that title (the squash merge drops the empty commit)")
             for p in picks:
                 extra = f" (of {p['population']})" if p.get("population") else ""
                 print(f"  {p['stratum']:<9} {p['subject']}{extra}  last audited: {p['last_audited'] or 'never'}")
             drawn = {p["stratum"] for p in picks}
             for st in STRATA:
-                if st not in drawn:
+                if st == "research" and not args.research:
+                    print(f"  {st:<9} none drawn: standalone research is paused since 2026-11-25 (--research draws it)")
+                elif st not in drawn:
                     days = FLAGSHIP_REAUDIT_DAYS if st == "flagship" else SKIP_DAYS
                     print(f"  {st:<9} none drawn: every subject was audited in the last {days} days (or none exist)")
         return 0
@@ -584,15 +765,41 @@ def main(argv: list[str] | None = None) -> int:
         sys.path.insert(0, str(Path(__file__).parent))
         import quality_mark_fixed
         return quality_mark_fixed.run(args.file, args.defects, args.pr, args.all, args.force, args.dry_run, validate_audit)
+    if args.cmd == "claim":
+        sys.path.insert(0, str(Path(__file__).parent))
+        import quality_claim
+        return quality_claim.claim(args.subject, args.note, args.release)
     audits = load_audits()
+    if args.cmd == "touched":
+        sys.path.insert(0, str(Path(__file__).parent))
+        import quality_metrics
+        paths = diff_paths(args.base)
+        if paths is None:
+            print(f"(no merge base with {args.base}: git fetch origin main, then re-run)", file=sys.stderr)
+            return 2
+        lines = quality_metrics.touched_lines(quality_metrics.touched(audits, paths))
+        print("\n".join(lines) if lines else f"No open quality defects in the subjects this diff touches ({len(paths)} file(s)).")
+        return 0
     if args.cmd == "census" and not args.seed:
         # The date alone gave every census session on a day the same draw (doc_friction, 2026-11-15T07:08).
         args.seed = claim_seed(dt.date.today().isoformat())
     if args.cmd == "reaudit" and not args.seed:
         args.seed = claim_seed(dt.date.today().isoformat())
     if args.cmd == "queue":
+        if not args.no_fetch and not args.no_git:
+            fetched = refresh_main()
+            audits, gained = with_main_marks(audits)
+            if not fetched:
+                print("(fetch of origin/main failed: fixes merged since the last fetch may still show as open)",
+                      file=sys.stderr)
+            if gained:
+                print(f"({gained} defect(s) marked fixed on origin/main but not in this checkout: left out)",
+                      file=sys.stderr)
         # Two fix sessions took the same top row the same minute (doc_friction, 2026-11-16T16:41).
         args.seed = None if args.oldest_first else (args.seed or claim_seed(dt.date.today().isoformat()))
+    if args.cmd == "mode" and not fetch_main():
+        # A stale clone missed that morning's reflection and drew `reflect` again (2026-12-01, ten records).
+        print("(fetch of origin/main failed: a reflection merged since the last fetch may be missed)", file=sys.stderr)
     if args.cmd in ("metrics", "coverage", "census", "queue", "mode", "reaudit"):
         sys.path.insert(0, str(Path(__file__).parent))
         import quality_metrics

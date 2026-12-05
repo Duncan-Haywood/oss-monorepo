@@ -60,21 +60,23 @@
     @media (min-width: 740px) { div.grid:has(#split) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 342px), 1fr)); } }
   </style>
   <!-- select-track:end -->
+<style>/* hero-fold */ header details.hero-more { margin: 0 0 12px; } header details.hero-more summary { cursor: pointer; font-weight: 600; color: #1f4a5d; padding: 4px 0; } header details.hero-more summary:focus-visible { outline: 3px solid #1f4a5d; outline-offset: 2px; border-radius: 4px; } header details.hero-more p { margin: 6px 0 0; }</style>
 </head>
 <body>
   <header>
-    <p class="note">STRIPE PAYOUT TO JOURNAL · RUNS IN YOUR BROWSER · NOTHING UPLOADED</p>
+    <p class="note">SHOPIFY PAYOUT TO JOURNAL · RUNS IN YOUR BROWSER · NOTHING UPLOADED</p>
     <h1>Turn a Shopify payout report into a Xero or QuickBooks journal</h1>
-    <p>Paste or drop the <strong>payout transactions CSV</strong> from Shopify admin (Payments &gt; Payouts &gt; Export). Every row is <strong>added up and checked against the payout</strong>, grouped into gross sales, Shopify fees, refunds, chargebacks, shipping labels and adjustments, and written as a <strong>balanced journal to a Shopify clearing account</strong> — <strong>split at month end</strong> when a payout straddles two months — for <strong>Xero, QuickBooks Online, QuickBooks Desktop (IIF)</strong> or plain CSV.</p>
+    <p class="lede">Paste or drop the <strong>payout transactions CSV</strong> from Shopify admin (Payments &gt; Payouts &gt; Export).</p>
+    <details class="hero-more"><summary>What it books and checks</summary><p>Every row is <strong>added up and checked against the payout</strong>, grouped into gross sales, Shopify fees, refunds, chargebacks, shipping labels and adjustments, and written as a <strong>balanced journal to a Shopify clearing account</strong> — <strong>split at month end</strong> when a payout straddles two months — for <strong>Xero, QuickBooks Online, QuickBooks Desktop (IIF)</strong> or plain CSV.</p></details>
     <p class="note">The report is read in this browser tab and never leaves your device. Only amounts, categories, dates and payout IDs are used. Independent of Shopify, Xero and Intuit. The report layout and the importer layouts are read from memory of public help documents; no real Shopify export and no live Xero or QuickBooks import was available when this was written.</p>
   </header>
 <main>
 
   <section class="card">
     <h2>1. Your Shopify report</h2>
-    <p class="note">The transactions CSV exported from a payout (Settings &gt; Payments &gt; Shopify Payments &gt; Payouts), or the all-transactions export. More than one payout per file is fine.</p>
     <label for="file">Choose a Shopify report</label>
-    <input type="file" id="file" accept=".txt,.csv,.tsv,text/plain">
+    <input type="file" id="file" aria-describedby="file-note" accept=".txt,.csv,.tsv,text/plain">
+    <p class="note file-note" id="file-note">The transactions CSV exported from a payout (Settings &gt; Payments &gt; Shopify Payments &gt; Payouts), or the all-transactions export. More than one payout per file is fine.</p>
     <label for="paste">…or paste the report text</label>
     <textarea id="paste" spellcheck="false" wrap="off" placeholder="automatic_payout_id,automatic_payout_effective_at,balance_transaction_id,created,available_on,currency,gross,fee,net,reporting_category ..."></textarea>
     <div class="grid">
@@ -101,9 +103,9 @@
     <p class="stats" id="report-stats"></p>
     <div id="report-findings"></div>
     <h3>Deposit check</h3>
-    <div class="scroll"><table><thead><tr><th scope="col">Payout</th><th scope="col">Payout date</th><th class="n" scope="col">Shopify states</th><th class="n" scope="col">Journals clear</th><th scope="col">Agrees</th></tr></thead><tbody id="recon"></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th scope="col">Payout</th><th scope="col">Payout date</th><th class="n" scope="col">Shopify states</th><th class="n" scope="col">Journals clear</th><th scope="col">Agrees</th></tr></thead><tbody id="recon"></tbody></table></div>
     <h3>Journals</h3>
-    <div class="scroll"><table><thead><tr><th scope="col">Journal</th><th scope="col">Date</th><th scope="col">Account</th><th class="n" scope="col">Debit</th><th class="n" scope="col">Credit</th><th scope="col">Memo</th></tr></thead><tbody id="journals"></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th scope="col">Journal</th><th scope="col">Date</th><th scope="col">Account</th><th class="n" scope="col">Debit</th><th class="n" scope="col">Credit</th><th scope="col">Memo</th></tr></thead><tbody id="journals"></tbody></table></div>
     <h3>Download</h3>
     <p><button type="button" id="dl-xero">Xero journal CSV</button> <button type="button" id="dl-qbo">QuickBooks Online CSV</button> <button type="button" id="dl-iif">QuickBooks Desktop IIF</button> <button type="button" id="dl-csv">Plain CSV</button></p>
     <p class="note">The accounts must already exist in your software under these names or codes. Post the journals, then match each bank deposit to Shopify clearing. <button type="button" class="secondary" id="download-findings">Download findings as CSV</button></p>
@@ -147,7 +149,7 @@
     <p>Everything runs in your browser. Your file is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>file_validated</code>, <code>example_loaded</code>, <code>csv_downloaded</code>, <code>journal_downloaded</code>) are counted only in local storage on your device. The counts can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools: <a href="../sales-export-to-journal/">sales export to journal</a> takes any of the eight platform exports and detects which one it is; the <a href="../square-sales-to-journal/">Square sales to journal converter</a> for Square, the <a href="../amazon-settlement-to-journal/">Amazon settlement to journal converter</a> does the same for Amazon sellers, the <a href="../etsy-statement-to-journal/">Etsy statement to journal converter</a> for Etsy, the <a href="../stripe-payout-to-journal/">Stripe payout to journal converter</a> for Stripe, the <a href="../paypal-activity-to-journal/">PayPal activity to journal converter</a> for PayPal accounts, the <a href="../shopify-payments-fee-analyzer/">Shopify Payments fee analyzer</a> shows what card fees cost a store, the <a href="../payment-reconciliation-workbench/">payment reconciliation workbench</a> matches payments against invoices, and the <a href="../bank-csv-to-qbo-converter/">bank CSV to QBO converter</a> brings in the bank side.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">

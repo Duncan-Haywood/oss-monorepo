@@ -3,6 +3,7 @@ title: "The window that ate the stud: siding joints with nothing behind them"
 date: 2026-10-29
 description: "Shed Designer's fuzz test found 70 of 1,500 random sheds with a 4 ft siding joint over bare air beside a door or window. Each now gets a nailer."
 tags: [shed-designer, framing, testing]
+folded_into: writing/reading-the-shed-instructions-like-a-carpenter/
 ---
 
 # The window that ate the stud

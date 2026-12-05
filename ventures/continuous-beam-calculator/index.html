@@ -66,7 +66,7 @@
 </head>
 <body>
   <header>
-    <p class="eyebrow">FOR BUILDERS, DECK AND FRAMING CONTRACTORS, DESIGNERS AND STUDENTS</p>
+    <p class="eyebrow">FOR BUILDERS, DECK AND FRAMING CREWS</p>
     <h1>What does a beam over several posts really carry?</h1>
     <p>Span tables and simple-span formulas stop at one span. Type a beam over any number of supports, with overhangs or fixed ends, and its loads, and get the exact moments, shears, post reactions (including uplift) and deflections, with the live load moved span by span to find the worst case for every point. Everything runs in your browser.</p>
     <p><a href="./why-pattern-live-load-matters.html">Why loading every span at once is not the worst case, with a worked two-span example</a></p>
@@ -155,7 +155,7 @@ udl L:240  # 40 psf over a 6 ft strip</textarea></label>
         <h3>Reactions</h3>
         <div class="tablewrap"><table id="reactTable"><thead><tr><th>Support</th><th>Type</th><th>Dead</th><th>Max</th><th>Min</th></tr></thead></table></div>
         <h3>Spans</h3>
-        <div class="tablewrap"><table id="spanTable"><thead><tr><th>Span</th><th>+M</th><th>−M</th><th>|V|</th><th>Live Δ</th><th>Total Δ</th><th>fb / Fb</th><th>fv / Fv</th></tr></thead></table></div>
+        <div class="tablewrap"><table id="spanTable" class="stack"><thead><tr><th>Span</th><th>+M</th><th>−M</th><th>|V|</th><th>Live Δ</th><th>Total Δ</th><th>fb / Fb</th><th>fv / Fv</th></tr></thead></table></div>
         <div id="notes"></div>
       </section>
     </div>
@@ -179,7 +179,7 @@ udl L:240  # 40 psf over a 6 ft strip</textarea></label>
 
   <footer>
     <p><strong>No warranty.</strong> Free and as-is. An elastic analysis of the figures you type, not engineering advice. It does not choose a member, apply adjustment factors, or check lateral-torsional buckling, bearing, notches, connections, vibration or the load path below the supports. Have a licensed engineer check any beam that carries people, and follow your local code and span tables.</p>
-    <p>Nothing leaves your browser: your beam is analysed here. <a href="https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/continuous-beam-calculator">Source and CLI</a> · <a href="LICENSE">MIT licence</a> · <a href="https://github.com/sponsors/Duncan-Haywood">Sponsor</a> · Related: <a href="../wall-framing-takeoff/">wall framing takeoff</a>, <a href="../wall-framing-takeoff/deck-lumber-calculator.html">deck lumber calculator</a>, <a href="../shed-designer/">shed designer</a></p>
+    <p>Nothing leaves your browser: your beam is analysed here. <a href="https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/continuous-beam-calculator">Source and CLI</a> · the <a href="LICENSE">FSL-1.1-MIT licence</a> · <a href="https://github.com/sponsors/Duncan-Haywood">Sponsor</a> · Related: <a href="../wall-framing-takeoff/">wall framing takeoff</a>, <a href="../wall-framing-takeoff/deck-lumber-calculator.html">deck lumber calculator</a>, <a href="../shed-designer/">shed designer</a></p>
     <label style="display:inline-flex;gap:6px;align-items:center;font-weight:400"><input id="usageOptOut" type="checkbox" style="width:auto"> Do not keep anonymous local usage counts</label>
   </footer>
 

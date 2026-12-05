@@ -82,3 +82,22 @@ test("the deposit box is read with the same amount parser as the report", async 
   assert.equal(parseAmount("1.234,56"), 123456);
   assert.equal(parseAmount("342.70"), 34270);
 });
+
+// Quality audit 2026-12-01 (portfolio/quality/audits/2026-12-01-sales-export-to-journal.json):
+// the page said a payout mismatch was journalled to an uncategorised account and that every row
+// was split into shipping and tax; neither held for the Shopify payout export.
+test("the page's payout-check and split claims match what the engines do", async () => {
+  const html = page("index.html");
+  assert.doesNotMatch(html, /uncategori[sz]ed account/);
+  assert.doesNotMatch(html, /splits every row into sales, shipping, tax/);
+  const { convert } = await import("./calc.mjs");
+  const csv = [
+    "Transaction Date,Type,Order,Card Brand,Card Source,Payout Status,Payout Date,Payout ID,Available On,Amount,Fee,Net,Currency",
+    "2026-10-30 10:00:00 -0400,charge,#1001,visa,online,paid,2026-11-03,98765,2026-11-03,100.00,3.20,96.80,USD",
+    "2026-11-01 10:00:00 -0400,refund,#1001,visa,online,paid,2026-11-03,98765,2026-11-03,-20.00,0.00,-20.00,USD",
+  ].join("\n");
+  const c = convert(csv, { platform: "shopify", expected: 7000 });
+  assert.ok(c.findings.some((f) => f.severity === "error" && /payout/i.test(f.title)), "a mismatch is reported as an error");
+  const cats = c.result.journals.flatMap((j) => j.lines.map((l) => l.category));
+  assert.ok(!cats.includes("uncategorised") && !cats.includes("uncategorized"), "no plug line is added");
+});

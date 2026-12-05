@@ -3,7 +3,8 @@
 Free, browser-only round-robin schedule maker for rec leagues, youth sports,
 pickleball, darts and chess clubs and office leagues. Paste the team names and
 pick a start date and weekday; it builds a single or double round robin with real
-dates, home and away balanced (the minimum possible breaks), courts and time
+dates, home and away balanced (the minimum possible breaks for a single round robin,
+n−2; the mirrored double has 3(n−2)), courts and time
 slots shared evenly, team blackout dates handled with makeup rounds, skip dates
 for holidays, and an optional single-elimination play-off bracket seeded from the
 standings you type. Also runs a challenge ladder (paste "Cy beat Ana" results; it moves players up, shows who may challenge whom and flags challenges beyond your reach limit). Exports a CSV, calendar (.ics) files for the league or one
@@ -14,9 +15,855 @@ team, a plain-text version to paste into a group chat, and a share link that car
 ## What you use today, and what this does differently
 
 - **A spreadsheet or a hand-drawn grid:** free, but home/away balance, byes in odd leagues and court sharing are easy to get wrong, and a rainout means redoing the sheet.
+- **Tournament platforms** (paid scheduling and registration for weekend events): this page lays out pools, brackets and fields for a weekend with no signup (`weekend-tournament-schedule.html`, below).
 - **League-management platforms** (TeamSnap, LeagueApps, SportsEngine and similar): registration, payments, team messaging and score apps, usually on a paid plan and with accounts for every team. This tool only makes and maintains the schedule: no signup, no upload, free.
-- **What this adds:** a fair round robin with the fewest possible home/away breaks, real dates with blackouts and holidays, calendar files per team, and rainout moves that change nothing else. The self-hosted league page (below) adds team sign-ups with a team cap, a waitlist and a fee paid on the organiser's own payment link; player waivers are signed on the same page (below); for card processing inside the sign-up, use a platform and paste this schedule into it.
+- **What this adds:** a fair round robin with the fewest possible home/away breaks for a single round robin (a mirrored double has 3(n−2)), real dates with blackouts and holidays, calendar files per team, and rainout moves that change nothing else. The self-hosted league page (below) adds team sign-ups with a team cap, a waitlist and a fee paid on the organiser's own payment link; player waivers are signed on the same page (below); for card processing inside the sign-up, use a platform and paste this schedule into it.
 - **Next season in one click:** "Start next season from this league" keeps the teams (minus withdrawals, plus late entrants), courts, times and weekdays, clears the old dates and results, and sets the start to the next chosen weekday eight weeks after the last match, so a returning organiser does not retype anything.
+
+## Bowling seasons that cannot be even: the page now says when its split is the best possible (2026-11-24, latest)
+
+44 bowling seasons were already proved to have no lane deal that gives every team its even split (every
+season exactly as long as the lane pairs, from 4 to 30 teams, and the 4-team leagues). The page said so,
+but not whether its own deal was as close as any deal could get. `eval/bowling-mirror-cpsat.py --soft`
+now lets counts leave their floor..ceil and minimises the same out-of-target total the page measures
+(`offBound`); `--hint` starts it from a stored answer.
+
+**Proved minimums.** CP-SAT proved the minimum on 39 of the 44 seasons (all up to 20 teams; 18 x 9 in
+152 s, 20 x 10 in 114 s). The page's own search already reaches it on 38. The 39th, 20 teams over 10
+weeks, had 22 counts off where 20 is the minimum; the CP-SAT answer is stored (`bowling-lane-near.mjs`)
+and the page now builds 20. For these 39 seasons the page now says the deal is the most even one possible
+(`laneOffMin`, `laneProvedBest` from `bowlingSchedule`, `bowling-lane-min.mjs`). On 22 to 30 teams the
+solver proved no useful bound in 600 s, so the page makes no such claim there.
+
+**Two big seasons closer.** 26 teams over 13 weeks went from 30 to 28 off (a new stored answer) and 26
+over 39 weeks from 14 to 12 (the stored answer, improved from its hint). Hinted runs on 24 x 11, 28 x 13,
+26 x 26, 28 x 14 and 28 x 28 kept the stored answers (3, 3, 10, 32, 16), and the mirror with 4 workers
+found nothing on 24 x 24 in 30 minutes. Every run: `eval/bowling-lane-min-2026-11-24.txt`;
+`node --test bowling.test.mjs`: 38 pass.
+
+## Big bowling leagues: 26 teams over 12 and over 38 weeks at an even lane split, from a mirror (2026-11-24, later)
+
+Two bowling seasons that every earlier solver had left off the even split are now at it: 26 teams over
+12 weeks (each team on 12 different lane pairs, never one twice; stored 3 off) and 26 teams over 38 weeks
+(every team on every pair 2 or 3 times; stored 1 off). The page builds both at the bound on every seed.
+
+**The idea.** The circle method's round r plays {r+k, r-k} (mod n-1) and {r, the fixed team}. Reflecting
+the teams, t -> W-1-t, turns round r into round W-1-r with the same matches in the same order. So
+`eval/bowling-mirror-cpsat.py --mirror` asks only for lane plans that look the same under that reflection,
+up to a fixed swap of pair labels (p <-> p xor 1). That halves the free choices and cuts the search the
+solver has to rule out. On 22 x 10 (already solved) the CP-SAT model went from 20.3 s to 0.4 s; on 26 x 12
+it found an answer in 24 s where pairwise CaDiCaL had none in 900 s; on 26 x 38 in 478 s, where kissat had
+none in 2,400 s.
+
+**Where it cannot help.** With an odd number of weeks the middle round is its own mirror image, which
+forces the label swap to be the identity; then the fixed team bowls on the same pair in weeks r and
+W-1-r, so its count is even on every pair but one. That rules out 24 x 11, 28 x 13 and 22 x 33 (checked:
+infeasible in 0.0 s), so the script refuses odd W. Kissat without the mirror found nothing for 24 x 11 and
+28 x 13 in 25 min each. The mirror found nothing on 24 x 24, 24 x 36, 26 x 26 and 28 x 28 in 25 min each on
+one core. Whether those seasons have a mirrored answer at all is still open. Every run is in
+`eval/bowling-mirror-2026-11-24.txt`; `bowling.test.mjs` checks both new seasons (36 pass).
+
+## Club player ratings: season-long Glicko-2 for singles and doubles (2026-11-24)
+
+**What it is.** `player-ratings.html` and `season-ratings.mjs`. Paste a season of results, one game
+per line (`2026-01-06 Ana & Ben 11-7 Cy & Dee`, `Ana 3-1 Cy`, `Ben beat Dee`), and every player gets
+a rating, a ± (2 x RD), a W-L record, a provisional flag, and win chances for any two sides. It copies
+the table, the ranked names (to paste into the box league or balanced teams pages) or a CSV.
+This is what clubs pay rating services for (DUPR for pickleball, UTR for tennis, club Elo
+spreadsheets), for the club's own results, with nothing uploaded.
+
+**Two methods.**
+- *Whole season at once* (`fitSeason`, the page default): a doubles Bradley-Terry fit on side averages
+  (the Elo scale, 400 points = 10:1), as a MAP estimate under a normal prior (sd 300, or a starting
+  rating and RD per player), by Newton steps on the full Hessian. Order-free. The ± is the Laplace RD.
+- *Glicko-2 period by period* (`createRater`, `rateSeason`): Glickman's steps 1 to 8 with the Illinois
+  volatility search. Periods are each date, ISO week, month or game. A player who sits out k periods
+  has step 6 applied k times. Doubles use a composite opponent: the virtual opponent's rating makes the
+  one-on-one gap equal to the gap between side averages, and its RD carries the partner's and the
+  opponents'. Home advantage is optional.
+- Both take `margin` in 0..1: the outcome is (1 - margin) x win + margin x the share of points won.
+
+**Checks.** `season-ratings.test.mjs` (13 tests): Glickman's worked example (1464.06, RD 151.52,
+volatility 0.05999) through both the bare update and the rater; doubles partner effect; RD growth
+when sitting out; ISO week keys at year ends; the fit is order-free and respects priors; parser and
+page (FAQ JSON-LD equals visible text, every usage event listed in the footer). Rendered in headless
+Chromium at 390 px with the example season: no console errors, no horizontal scroll.
+
+**Real data: 50,093 international football results** (`eval/season-ratings-football.mjs`, data
+martj42/international_results, CC0, fetched 2026-11-24, sha256 `c1773d3e...`; not committed). Each
+method predicts every match from earlier results only. Parameters were tuned on 1990-2009 and
+scored on 16,512 held-out matches from 2010 on. Brier is on the home side's expected score; log loss
+and accuracy are on decisive matches.
+
+| method (held out 2010-) | Brier | log loss | accuracy |
+|---|---|---|---|
+| base rate (home side's average) | 0.1824 | 0.6592 | 62.2% |
+| Elo, K 40, home 100 (tuned) | 0.1321 | 0.4809 | 76.8% |
+| World Football Elo constants (K by tournament, goal margin, home 100) | 0.1321 | **0.4725** | 77.3% |
+| Glicko-2, monthly periods, tau 2.5, home 100 (tuned) | **0.1301** | 0.4773 | 77.4% |
+| Glicko-2 monthly + goal margin 0.25 (tuned) | 0.1301 | 0.4801 | 77.5% |
+
+Paired bootstrap (2,000 resamples): Glicko-2 monthly beats tuned Elo on Brier (-0.0020, 95% CI
+-0.0026 to -0.0013) and on log loss (-0.0036, CI -0.0056 to -0.0016). Against World Football Elo it
+has a lower Brier (-0.0020, CI -0.0028 to -0.0012) but a higher log loss (+0.0048, CI +0.0024 to
++0.0073). It is better on draws and less sharp on decisive games, so it is not a clean win. Goal margin
+does not help Glicko-2 here: Brier is unchanged (CI -0.0002 to +0.0001) and log loss is worse at
+every margin tried (sweep in the eval file). Periods of one date did worse than monthly periods
+(Brier 0.1350). With global periods, every date anyone plays ages everyone else's RD, so a national
+team that plays monthly hits the RD cap. A club league, where everyone plays on league nights, does
+not have this problem. tau tuned to the top of its grid (2.5), so national team strength moves fast.
+
+**Synthetic club seasons** (`eval/season-ratings-doubles.mjs`, 200 seasons per cell, 16 players, true
+levels 1250-1750, games to 11 played rally by rally). Spearman rho to the true order:
+
+| | random-partner nights (12) | Mexicano nights (12) | box league rounds (8) | box league rounds (12) |
+|---|---|---|---|---|
+| win percentage | 0.705 | 0.676 | 0.651 | 0.731 |
+| points difference | 0.745 | 0.742 | 0.692 | 0.776 |
+| box ladder's own order | | | 0.773 | 0.785 |
+| Glicko-2, margin 0.5 | 0.693 | 0.707 | 0.841 | 0.887 |
+| whole-season fit, margin 0.5 (page default) | 0.718 | 0.738 | 0.849 | 0.891 |
+| whole-season fit, margin 1 | 0.750 | 0.749 | 0.866 | 0.907 |
+
+- **Negative result: Americano and Mexicano nights.** When partners rotate and everyone meets
+  everyone, a plain points-difference table orders players as well as any rating tried, and better
+  than sequential Glicko-2. Under a rally model, total points difference is close to a sufficient
+  statistic. So the page does not claim a better Americano order. There it adds the ±, win chances
+  and carrying ratings across nights.
+- **Where ratings win: one table across boxes.** On the same 200 box seasons, the default fit beat
+  the box ladder's order in 166 of 200 after 8 rounds and in 181 of 200 after 12. Glicko-2 at
+  margin 0.5 beat it in 174 and 184. After 2 rounds the ladder wins most seasons (fit 53 of 200),
+  because it starts from the club's seeding and the fit starts everyone level.
+- Points share is favoured by construction here, since the simulation is a rally model. The real
+  football data did not reward goal margin, so the page defaults to 0.5 as a hedge, not as a finding.
+
+**Not yet:** a real club's season (box league or pickleball ladder results with dates) to check
+the box-league claim on people. The two-week DUPR-style "reliability" display. Wiring the ranked names
+straight into `box-league.html` seeding (today they are copied and pasted).
+## Divisions drawn by location: the least travel between rivals (2026-11-24, newest)
+
+A regional league (youth soccer across towns, a county darts league, a school conference) splits its teams into
+divisions before anything is scheduled, and that split decides most of the season's driving: every team visits every
+division rival. `divisions-by-location.html` (module `regions.mjs`, CLI `node regions.mjs teams.txt --divisions 4
+[--apart apart.txt]`) takes each team's home ground as `Team @ lat, lon`, a number of divisions, optional keep-apart
+groups (`Hawks A, Hawks B`: every team on a line in a different division) and, optionally, the current divisions, and
+returns divisions of even size (within one team) with the least total great-circle distance between division rivals,
+each team's average and farthest trip, the saving against the current split, and a button that opens the
+multi-division scheduler with the divisions filled in (same `#d=` fragment, decoded by `decodeDivisionFields` in the
+test).
+
+The search is iterated local search: 64 starts (farthest-point seeds grown greedily, alternating with random splits),
+each improved by the best swap of two teams between divisions (or a move from a division one larger to one smaller)
+until none helps, then shaken by 2-4 random swaps and improved again 30 times. Keep-apart pairs are priced above the
+whole league's travel, so one is broken only when no split avoids it, and the page says so.
+
+How it was checked (`regions.test.mjs`, `eval/nfl-divisions.mjs`, output in `eval/nfl-divisions.txt`):
+
+- **60 random leagues of 8 to 12 teams** (2 to 4 divisions, uneven sizes included): the search's split equals the best
+  of every possible split each time; 15 more with two keep-apart groups equal the best split that honours them.
+- **A real 32-team map: the NFL**, each team placed at its stadium's town centre (GeoNames via the `geonamescache`
+  3.0.2 wheel, CC BY 4.0; `eval/nfl-stadium-towns.txt` lists the geonameid of each). The 2025 divisions put
+  43,953 km between rivals; the least-travel split of the same 32 into 8 divisions of 4 has 28,018 km (-36%; 89 of
+  400 starts reached it). Keeping the two conferences, each conference's 2,627,625 splits into 4 divisions of 4 were
+  all checked: the exhaustive best (18,821 km AFC, 17,853 km NFC, 36,674 km together, -17%) is the search's split
+  in 64 of 64 starts for each conference.
+- **Not proved: the 32-team split.** `eval/nfl-divisions-proof.mjs` is a branch and bound over all 5.9 x 10^19 splits
+  with a nearest-three-rivals bound; it did not finish in 10 minutes here, so 28,018 km is the best found, not a proved
+  least. A tighter bound (a matching or LP relaxation) is the next step if a proof is wanted.
+
+What it does not do: road drive times, team strength balance, or travel between away games on one trip. Next: a real
+league's list of grounds and its current divisions.
+
+## Big bowling leagues: 26 and 28 teams over 12 and 13 weeks, one count closer (2026-11-24, latest)
+
+Two of the short seasons where a team should meet every lane pair at most once moved closer to an even
+split: 26 teams over 12 weeks from 4 counts off to **3**, and 28 teams over 13 weeks from 4 to **3**
+(`bowling-lane-near.mjs`, re-checked by `bowling.test.mjs`; the page builds 3 on seeds 1 and 2 for both).
+
+The search (`eval/bowling-week-lns.c`) frees one whole week at a time and puts its matches back on the
+pairs by an exact assignment (the Hungarian method) against the other weeks' counts. That works because a
+team plays once a week, so a week's share of the count is a sum over (match, pair) cells. Ties go at random,
+so the walk crosses plateaus, and a random swap is forced after a long stall.
+
+| teams x weeks | stored before | now |
+|---|---|---|
+| 26 x 12 | 4 | **3** |
+| 28 x 13 | 4 | **3** |
+| 24 x 11 | 3 | 3 (four seeds, never 2) |
+
+It only helps on short seasons. On every longer or exact season in the near table the old tabu search's
+answers are far better (28 x 28: 22 against 16), and on 22 x 10, which SAT puts at 0, the walk stalls at 2.
+Two other ideas found nothing. Fixing most weeks of the stored 26 x 38 (1 off) and asking SAT to finish 16 or
+22 freed weeks found nothing in 25 minutes each. Writing out the counts every answer must satisfy (each team
+short on exactly one pair, each pair short on exactly two teams) made 22 x 10 slower, 54 s against 1.5 s.
+Every run: `eval/bowling-week-lns-2026-11-24.txt`.
+
+## Big bowling leagues: three more seasons at an even lane split, from a change of encoding (2026-11-24)
+
+Three bowling seasons had sat one count off an even lane split since 2026-11-23 (the table two
+sections down): 22 teams over 10 weeks, 22 over 21 and 24 over 23. Each now has every team on every
+lane pair `floor(W/P)` to `ceil(W/P)` times, stored in `bowling-lane-table.mjs` and checked by
+`bowling.test.mjs` (a permutation every week, off 0 on seeds 1 and 2).
+
+| teams x weeks | page before | page now | back-to-back repeats, before -> now |
+|---|---|---|---|
+| 22 x 10 | 1 | **0** (every team on 10 different pairs) | 0 -> 0 |
+| 22 x 21 | 1 | **0** | 20 -> 13 |
+| 24 x 23 | 1 | **0** | 19 -> 24 |
+
+The solver did not change; the way the CNF writes the count limits did. Same model as
+`eval/bowling-lane-table.py` (each week a permutation of matches onto pairs, week 1 fixed):
+
+- **22 x 10** has `ceil(10/11) = 1`: each team at most once on each pair. Written as a sequential
+  counter, CaDiCaL 1.5.3 found no answer in 420 s (2026-11-23) or in 180 s re-run today; written
+  pairwise (one clause per two of a team's matches) it answers in 14.7 s, and in 1.5 s with the
+  week permutations pairwise too. The four SAT scripts (`bowling-lane-table.py`, `bowling-lane-sat.py`,
+  `bowling-repeat-sat.py`, `bowling-bound-proof.py`) now use pairwise whenever the limit is 1.
+- **22 x 21 and 24 x 23** (1 to 2 visits per pair) fell to kissat 4.0.4 through python-sat with a
+  totalizer for the limits, in about 23 and 21 minutes on 4 shared cores; CaDiCaL with the sequential
+  counter had none in 420 s.
+- **Not found:** a cyclic family (pair = sigma(match) + c x round, mod P) has no answer for any of
+  the four; the wider family sigma(match) + tau(round) is UNSAT for 22 x 10 (proved), and gave nothing
+  in 400 s for the others. 24 x 11, 26 x 12 and 28 x 13 (also limit 1) gave nothing in 900 s with the
+  pairwise encoding, and 26 x 38 (2 to 3 visits) none in 2,400 s with kissat. Every run: `eval/bowling-encoding-2026-11-24.txt`; the runner is `eval/bowling-encoding.py`. CaDiCaL also solves 22 x 21 in about 4 minutes when "at most 2" is written as forbidden triples and "at least 1" as one clause (`direct`).
+
+The odd pair: 22 teams over 11 weeks is proved out of reach (`bowling-proofs.mjs`), yet 10 weeks
+is reachable. The 24 x 23 season trades 5 more back-to-back repeats for the even split; the page
+keeps balance first, as everywhere else on the bowling page.
+
+## Already have a schedule? The league page runs on it as it is (2026-11-23)
+
+Until now the self-hosted league page (`server.mjs`) only ran on a season it built itself. Most
+organisers who would host it already have a season: one they typed into a spreadsheet, or one exported
+from TeamSnap, LeagueApps, SportsEngine or a club website. They had to retype it as teams and dates
+and accept a different season, so standings, rainout moves, calendar feeds, the website embed,
+availability, captains' score reports and officials were out of reach for them.
+
+The admin form now has an "Already have a schedule?" box (`importschedule.mjs`). Paste:
+
+- rows copied straight from Excel or Google Sheets (they arrive tab-separated), header row included;
+- a CSV (comma or semicolon) with a date column and either Home and Away columns or one column like
+  `Hawks vs Owls` (`Owls @ Hawks` and `Owls at Hawks` mean Owls are away); time, location, location
+  details, event type and Home Score / Away Score columns are read when present;
+- the text of an `.ics` calendar (each event's SUMMARY is read as the matchup; other events are left out).
+
+What it reads: dates as `2026-10-06`, `10/6/2026`, `10/6/26`, `Tue 10/6/2026`, `Tuesday, October 6, 2026`,
+or date and time in one cell; slash dates are month-first unless some date in the column only makes
+sense day-first (`25/9/2026`), and then the whole column is read day-first and the box says so. Times
+as `18:30`, `6:30 PM`, `6.30 p.m.`, `19h15`, `noon`, or `TBD` for none. Team names merge across case
+and spacing. Rows that are not games (a practice in an Event Type column, a party in a calendar), and
+rows with a bye or a team still to be named (`BYE`, `TBD`), are left out and counted. A row it cannot
+read is named by line number with the reason, and the rest still import. A court double-booked or a
+team down for two games at the same time is warned, not refused.
+
+The season becomes the builder's own schedule object (`importedSchedule`): one round per date, courts
+in first-seen order, the file's weekdays as play days (where a rained-out game's make-up is looked for),
+fixture ids counted per pair as the builder does, and a doubleheader night kept as one. Scores in the
+file go into the table; scores typed in the Results box are added to them. Game length comes from a
+new Minutes box on the admin form. Emptying the import box goes back to building a season.
+
+**Checked** (`eval/import-roundtrip.mjs`, `eval/import-roundtrip.txt`): 12 built seasons (4 to 16 teams,
+single and double, three courts and three times, 819 games) written in every format this tool exports
+and read back. The schedule CSV, the Google/Outlook calendar CSV, the TeamSnap CSV and the `.ics` file
+each give back all 819 games with the same date, time, court, home and away, and all 110 team names.
+SportsEngine's upload template carries HQ team IDs and no names, so no reader can say who plays from it;
+the box says that in one line. `importschedule.test.mjs` covers pasted sheets, platform exports with
+practices and scores, European semicolon CSV with day-first dates, a folded `.ics`, bad rows named by
+line, the league page published from a paste, and a rainout moved inside an imported season.
+
+Not checked yet: a real league's own export. The formats above are the ones this tool writes and the
+column names the platforms document; a real file from a real organiser is the next test.
+
+## Big bowling leagues: 24 teams over 36 weeks from 26 counts off an even lane split to 4 (2026-11-23)
+
+A bowling league with 22 to 28 teams is common, and so is a 33- to 36-week season. Those were exactly
+the seasons the bowling page's lane search left furthest from an even split, and where the stored SAT
+answers stopped: 25 seasons of 22 to 28 teams had "no answer in 420 s" or were never run
+(`eval/bowling-lane-table.txt`). On a 24-team, 36-week season the page ended 26 counts outside
+"every team bowls every pair 3 times" (a team on one pair 2 times and another 4).
+
+- **A tabu search in C** (`eval/bowling-lane-tabu.c`): one lane-pair permutation per week; a move swaps
+  the pairs of two matches in one week (4 teams, 2 pairs, scored in O(1)); the cost is the total
+  out-of-bounds count; tabu on (week, match, pair) with aspiration, and a shake of a few weeks when it
+  stalls. It starts from the page's own plan (`eval/bowling-lane-start.mjs`). Two rounds, 120 s and 300 s
+  a season on 4 cores.
+- **The count model** (`eval/bowling-count-model.py`, CP-SAT) now takes a hint (`HINT=` a tabu answer,
+  renamed so week 1 is the identity the model fixes). Hinted, it solved 22 x 34 in 40 s; the other 23
+  timed out at 90 s, and it re-proved 28 x 14 impossible (a P-week season, already in `bowling-proofs.mjs`).
+- **Two seasons now at the bound**, stored in `bowling-lane-table.mjs`: 28 x 12 (tabu) and 22 x 34
+  (count model).
+- **Fifteen seasons closer than the page gets**, stored in a new `bowling-lane-near.mjs`
+  (`{ off, page, code }`, 5.6 kB). `assignLanes` starts its polish from the stored plan when there is no
+  answer at the bound and no lane limits (`nearPlan`: a permutation every week and no further off than
+  recorded, relabelled by the seed like the table, so a stale entry costs speed, never balance), then
+  walks and cuts repeats as before.
+
+| teams x weeks | page before | page now |
+|---|---|---|
+| 24 x 24 | 30 | **4** |
+| 24 x 36 | 26 | **4** |
+| 26 x 26 | 32 | **10** |
+| 28 x 28 | 40 | **16** |
+| 22 x 33 | 18 | **6** |
+| 26 x 39 | 30 | **14** |
+| 28 x 14 | 44 | **32** (proved: 0 is impossible) |
+| 26 x 38, 24 x 23, 22 x 21, 22 x 10 | 4, 3, 2, 2 | **1** each |
+| 28 x 12, 22 x 34 | 1, 1 | **0** |
+
+Over the 17 seasons, 251 counts off before and 103 now, the same on seeds 1 and 2, 0.5 to 1.3 s a
+season in Node (`node eval/bowling-lane-near-check.mjs`, `eval/bowling-lane-near.txt`). Eight seasons
+(24 x 25, 24 x 37, 26 x 14, 26 x 27, 26 x 40, 28 x 15, 28 x 27, 28 x 29) did not move: the
+tabu search ended where the page does. Whether 1 off is the least for 22 x 10, 22 x 21, 24 x 23 and
+26 x 38 is open: neither solver proved it either way (2026-11-24: 22 x 10, 22 x 21 and 24 x 23 are now at 0, section above; 26 x 38 is still 1). `bowling.test.mjs` checks every stored near
+entry (a permutation each week, exactly as far off as recorded, below its `page` figure) and that the
+page builds no worse than it on seeds 1 and 2.
+
+## The main page loads half the code: the season searches arrive only when a season asks (2026-11-23)
+
+The single-league page (`index.html`) is the one most visitors land on, and it was the last heavy one:
+226 kB gzip of modules before the first click. About half of that was code a plain round robin never runs:
+the carry-over search (`carryover.mjs`), the doubleheader night designs (`nights.mjs` with
+`session-designs.mjs` and `odd-designs.mjs`), and the break-minimising orienter with its WebAssembly
+(`orient.mjs`, `wasm/minplus-wasm.mjs`). `schedule.mjs` imported them statically, so every visit paid
+for them.
+
+Now `schedule.mjs` takes them by hand-off instead of import (`useSeasonSearches(carry, nights)`), and
+`needsSeasonSearches(spec)` says when a season reaches them: an even carry-over at 4+ teams, or 2+ games
+a night. `calc.mjs` hands both in as it loads, so the server, the CLI, every test and eval script build
+exactly as before. The page imports the feature modules directly (not `calc.mjs`) and, the first time a
+season needs the searches, fetches them ("Loading the season search..."), then builds. A season built
+without them asks for them by name rather than silently falling back to the circle method.
+The carry-over measure and the search's page settings moved to `carryover-core.mjs` (no imports), which
+`carryover.mjs` re-exports, because `readSpec` and `scheduleStats` use them on every season.
+
+| single-league page | modules | raw | gzip |
+|---|---|---|---|
+| before | 32 | 663 kB | 226 kB |
+| after, on load | **26** | **331 kB** | **110 kB** |
+| fetched on demand | 6 | 332 kB | 119 kB |
+
+(`node eval/page-weight.mjs . index.html`, `eval/page-weight.txt`.) Checked in Chromium
+(`node eval/browser-lazy-searches.mjs`, `eval/browser-lazy-searches.txt`): on load and after building the
+example season none of the six modules is fetched; ticking carry-over fetches them and shows the
+carry-over line; a doubleheader season (2 games a night, three time slots) builds with them; no page
+errors. The same five example seasons (plain, carry-over, home-and-away carry-over, doubleheaders,
+fewest-breaks pick) give identical rounds and stats on `main`'s code and this one.
+Tests: `page.test.mjs` holds the page to it (it may not reach `calc.mjs`, `carryover.mjs`, `nights.mjs`,
+`orient.mjs` or either design table; those two load through `import()` only), checks every imported name
+against the module it names, and builds in a fresh process from `schedule.mjs` alone: a plain season
+builds, a carry-over or doubleheader season asks for the searches, and after `useSeasonSearches` both
+match the seasons `calc.mjs` builds.
+
+## The multi-division page stops loading the season builder: 217 kB to 75 kB (2026-11-23)
+
+After `calc.mjs` was split (next section), the multi-division page was the one page left heavy for no
+reason: `divisions.mjs` builds its own season on shared courts, but it took seven small helpers from
+`schedule.mjs` (`csvRows`, `parseTimes`, `parseNameList`, `parseCourtClosures`, `courtClosedOn`,
+`relabelPlan`, `forfeitReport`). That one import line made the browser fetch `schedule.mjs` and everything
+behind it: the carry-over search (`carryover.mjs`, 41 kB gzip), the doubleheader night designs
+(`nights.mjs`, `session-designs.mjs`, `odd-designs.mjs`, 54 kB), and the break-minimising orienter with
+its WebAssembly (`orient.mjs`, `wasm/minplus-wasm.mjs`, 22 kB). None of it runs on that page.
+
+The seven helpers now live in `fields.mjs` (88 lines, imports only `dates.mjs`). `schedule.mjs` imports
+and re-exports them, and `calc.mjs` re-exports them through `schedule.mjs`, so every importer outside
+`divisions.mjs` is unchanged and the moved code is byte-for-byte the same.
+
+| multi-division page | modules | raw | gzip |
+|---|---|---|---|
+| before | 17 | 660 kB | 217 kB |
+| after | **11** | **235 kB** | **75 kB** |
+
+(`node eval/page-weight.mjs . multi-division-league-schedule.html`, `eval/page-weight.txt`.) Checked in
+Chromium: the page loads its 11 modules, "Load an example" then "Build the schedule" gives the same
+73-match, 11-night season with the validator's CHECKED line and no console errors.
+`page.test.mjs` now holds the multi-division page to the same rule as the eight one-format pages: it may
+not reach `calc.mjs`, `schedule.mjs`, `carryover.mjs` or `nights.mjs`. Only the single-league page
+(`index.html`, 226 kB) still loads the season builder, because it uses it.
+
+## One file became fifteen: eight pages load 67-93% less code (2026-11-23)
+
+`calc.mjs` had grown to 4,195 lines (quality audit round 87: "split by feature"), and every page that
+took one name from it fetched all of it, with the 147 kB carry-over search and the doubleheader night
+designs behind it. The Americano night scorer, which needs only `americano()` and `parseTeams()`, made a
+phone at the court download 215 kB gzip of code before its first tap.
+
+It is now split into feature modules beside it, and `calc.mjs` is a 44-line file that re-exports
+exactly the 142 names it exported before, so the single-league page, the server, the tests and the
+eval scripts import it unchanged. Each name's code is byte for byte what it was (checked: every export
+of the old file and the new one compared by `toString()` and value, 0 differ).
+
+| module | what is in it |
+|---|---|
+| `dates.mjs` | weekday names, ISO days, the next play day, date, weekday and clock parsing |
+| `names.mjs` | team names from a pasted list, and finding a typed name in it |
+| `schedule.mjs` | text fields, slot assignment, the dated season, the validator, rainouts, pins, withdrawals, late teams, shared grounds, linked teams |
+| `fields.mjs` | CSV rows, name and time lists, court closures, relabelling, forfeits (moved out of `schedule.mjs` later the same day, section above) |
+| `rounds.mjs` | circle-method rounds and their breaks |
+| `share.mjs` | the share link, the example league, next season's fields |
+| `rng.mjs` | the seeded generator every search shares |
+| `officials.mjs` | referees, umpires and scorers |
+| `outputs.mjs` | team views, CSV (plain, calendar, TeamSnap, SportsEngine), .ics, messages, text, printable HTML |
+| `standings.mjs` | results, the table and tie-breaks, the play-off race |
+| `pools.mjs`, `pool-play.mjs` | pools and crossover seeds; each pool's own season |
+| `brackets.mjs` | seed order, single and double elimination, bracket results |
+| `swiss-system.mjs` | Swiss results, checks and text (the pairer stays `swiss.mjs`) |
+| `americano.mjs`, `ladder.mjs` | Americano and Mexicano; ladder leagues |
+
+The other modules (`night.mjs`, `boxleague.mjs`, `practice.mjs`, `tournament.mjs`, `bowling.mjs`,
+`golf.mjs`, the server's helpers) now import from the module that holds each name.
+`carryover.mjs` and `orient.mjs` take `mulberry32` from `rng.mjs`, which ends the import cycle between
+the carry-over search and `calc.mjs`.
+
+**What a browser fetches** (`node eval/page-weight.mjs <dir> <pages>`: every module a page reaches,
+gzipped one file at a time as a server sends them; `eval/page-weight.txt`):
+
+| page | before | after |
+|---|---|---|
+| Americano night | 215 kB | **17 kB** |
+| balanced teams | 221 kB | **16 kB** |
+| box league | 219 kB | **36 kB** |
+| practice slots | 222 kB | **39 kB** |
+| Swiss pairing | 213 kB | **40 kB** |
+| weekend tournament | 237 kB | **61 kB** |
+| bowling league | 253 kB | **74 kB** |
+| golf league | 270 kB | **90 kB** |
+| multi-division | 251 kB | 217 kB (75 kB since the `fields.mjs` split above) |
+| single league (`index.html`) | 215 kB | 225 kB |
+
+The single-league page uses nearly every module, so it gains nothing, and pays 10 kB (5%): fifteen files
+compress less well apart than as one. That is the trade for the eight pages above. The multi-division
+page still loaded the season builder through `divisions.mjs`, which used its text-field parsers, until
+`fields.mjs` (section above).
+
+**Tests.** `page.test.mjs`: `calc.mjs` only re-exports its parts, each part imports only its siblings, and
+every page in the folder but the single-league page (and, until `fields.mjs`, the multi-division page) reaches none of `calc.mjs`, `schedule.mjs`, `carryover.mjs`, `nights.mjs`
+(followed import by import). `deploy.test.mjs` now follows `server.mjs`'s imports all the way down: the
+old check read only the names `server.mjs` imports itself, so an image missing `pools.mjs` would have
+passed it and failed on start (tried: dropping `pools.mjs` from the Dockerfile fails the new test).
+A headless Chromium load of the ten pages logs no errors, and the single-league page builds the example
+season.
+
+## Practice slots on shared fields (2026-11-21)
+
+`practice-schedule.html`, `practice.mjs` (search in `practice-worker.mjs`), guide
+`how-to-make-a-practice-schedule-for-shared-fields.html`. Youth soccer, baseball, flag football and rec
+basketball leagues hand every team one or two weekly practice slots on a few fields split into halves or
+quarters. Until now the generator scheduled games only; the practice grid was left to a spreadsheet.
+
+- **Why someone would use it:** the alternatives are a hand-made spreadsheet (first-come teams take the
+  good slots, coach clashes and over-full fields slip through) or the field-allocation modules in paid
+  league platforms (LeagueApps, SportsEngine, Demosphere and similar, with accounts and a per-season
+  fee). This takes plain lines, needs no account, keeps every hard rule, shares the misses fairly, says
+  when the grid is proved best, and gives each team a weekly calendar.
+- **Input:** field lines `name | days | hours | units at once` (a field in quarters is 4); team lines with
+  any of `coach Lee`, `2 units`, `2 a week`, `not Fri`, `games Sat`, `prefer Tue Thu`, `prefer 5-7pm`,
+  `by 7pm`, `after 5:30pm`. Pipes, tabs (a spreadsheet paste) or commas; mistakes named by line.
+- **Hard rules:** units per practice-length block, one practice a team a day, no-days and game days,
+  earliest start and latest finish, and a coach's teams never at overlapping times (back to back is fine).
+- **Fairness:** a practice off a preferred day misses 2, outside preferred times 2, two practices on
+  consecutive days 1. The search minimises the sum of each team's misses squared (two teams missing once
+  beats one team missing twice), with an unplaced practice costing more than every miss together.
+- **Proof on the page:** each team's best week with the fields to itself (every subset of its days,
+  `soloBest`) is a lower bound; when every team meets it the page says "proved". Unplaced practices come
+  with a reason: no window takes its units, none fits its days and hours, too few allowed days, or full
+  slots and who holds them.
+- **Search:** greedy start (most constrained teams first), then annealing with relocations and eviction
+  chains (evict holders of a block until it fits, rehouse each, depth up to 2), four reheats from the best,
+  three seeded restarts up to 80 practices. Same lists, same grid; "Try another timetable" changes the seed.
+- **Outputs:** grid by day and field with units used, each team's week and misses, text for the group
+  chat, CSV (formula-looking names defused), weekly repeating `.ics` per team or for all with skipped dates
+  as EXDATEs, a share link carrying the lists (rebuilt the same on the other device), print.
+
+- **Every other week (2026-11-21):** `every other week` (or `alternate weeks`, `biweekly`, `fortnightly`)
+  on a team line lets it take its slot on A weeks or B weeks, so two such teams share one slot by turns;
+  `A weeks` / `B weeks` fixes which. Capacity holds in each week on its own (a weekly team uses both), a
+  team keeps all its practices in one set of weeks (a whole-team flip move switches it), and a coach's
+  A-week and B-week teams may share a time. Grid cells show each week's use, text and CSV carry the
+  weeks, and its calendar repeats every two weeks (`INTERVAL=2`) with the first practice week an A week.
+  Checked against the extended CP-SAT model (`eval/practice-exact.txt`, "Every other week"): 83 of 84
+  proved optima matched on 100 leagues where a third of teams alternate; the one miss is a gap of 5 that
+  three of eight seeds find.
+
+Checked: `eval/practice-exact.txt`: against CP-SAT on 100 random leagues (60 at 75-105% of field capacity,
+40 at 40-70%), the search equals all 95 proved optima and beats CP-SAT's 20 s answer on one unproved case;
+median 0.5 s, max 1.9 s on the tight set. The first version matched 25 of 35; multi-holder eviction and
+restarts closed the gap. `practice.test.mjs` (20 tests, five for alternating weeks: parsing, every hard rule rechecked from scratch on
+25 random leagues, capacity mixes, coach clashes, the squared-miss trade, back-to-back days, the solo bound,
+outputs and calendar dates, the guide's grid recomputed from the module). Clicked through in Chromium at 390
+and 1200 px (example, reshuffle, calendar download, share link, reload; no console errors, no sideways
+scroll). Invented teams only; no league has run a season's practices on it yet, which is the next
+information.
+
+## Cards and suspensions served against the fixture list (2026-11-21)
+
+The self-hosted league page (`server.mjs`) keeps a **cards log** and works out who is suspended for which game
+(`discipline.mjs`). The organiser types one line per event under **Cards, suspensions and scorers** in `/admin`:
+
+```
+2026-10-14 Hawks: Ana Lopez yellow
+2026-10-14 Owls: Ben Ruiz second yellow
+2026-10-21 Owls: Cara Diaz red 3        (a red with the ban your panel set; plain "red" takes the default)
+2026-10-28 Wrens: Dan Ito ban 2         (a ban with no card)
+2026-10-21 Owls: Cara Diaz goal 2       (the scorers table)
+```
+
+- **Rules are settings:** a ban after every N yellows (default 5; 0 turns accumulation off), its length (default 1),
+  escalating bans if ticked (5 yellows 1 game, 10 yellows 2, 15 yellows 3, as many county associations run it), the
+  straight-red ban (default 1) and the two-yellow sending-off ban (default 1). A second yellow is a sending off and
+  is not added to the running yellow total.
+- **Serving:** each player's bans queue in card order and are served in their own team's fixtures strictly after
+  the card's game day (after rainouts, withdrawals and late teams are applied). Only games before today count as
+  served, so a rained-out game serves nothing until it is played on its new date, and the game on today's date is
+  still to miss. A ban longer than the fixtures left says how many games carry past the season (the league decides
+  what happens to them). A card dated on a day the team had no game is warned about and served from its next game.
+- **Who sees what:** `/admin` lists live bans with the games still to miss (date and opponent), players one yellow
+  from a ban, parse warnings, and **Download every ban (CSV)** (`/admin/discipline.csv`, formula cells guarded).
+  Each captain's page shows only their own team's suspensions and near-ban players, always. Tick **Show suspensions
+  and top scorers** and the league page lists suspensions and the ten top scorers for everyone.
+- **Alternatives:** a spreadsheet kept by hand, the discipline modules of association systems (e.g. FA Full-Time in
+  England) that only cover affiliated leagues, or paid league platforms. This one is free, needs no affiliation,
+  and ties the ban to the league's real, rainout-adjusted fixture list.
+- **Limits:** it counts; it is not a disciplinary process (no hearings, appeals or fines). Players are matched by
+  the name typed on the team, case-blind; two spellings are two players. Not yet used by a real league.
+- **Checked:** `discipline.test.mjs` (11 tests: settings, parsing and errors, serving only played games, a
+  rained-out game moved later, accumulation and escalation, queued bans, the second-yellow rule, carry-over,
+  off-day warnings, same name on two teams, escaping and the CSV guard, the whole server flow from the admin form to
+  captain, league page and CSV, and the guide's worked table recomputed). Guide:
+  `how-to-track-yellow-card-suspensions-in-a-rec-league.html`.
+
+## Weekend tournaments: referee crews for every game (2026-11-20)
+
+The weekend scheduler placed every game on a field; the referee assignor still worked out who
+officiates which game by hand. `tournament-referees.mjs` and the "Referees" box on
+`weekend-tournament-schedule.html` now give every game its crew.
+
+- **What you type.** One official per line, everything after the name optional:
+  `Ava Chen (Riverside Rapids): Sat, Sun 08:00-12:00; U10 Girls, U12 Boys assistant; max 4 a day;
+  max 2 in a row; plays U14 Boys/Summit Strikers`. The club in brackets is a team name and covers
+  that name in every division. "U12 Boys assistant" allows the assistant's place only in that
+  division; "assistant only" everywhere. A second box sets the crew size per division (`U14 Boys: 3`,
+  `all: 2`); the rest get one referee. Each faulty line is refused with the reason.
+- **Hard rules** (`validateReferees` re-checks them from the output alone): inside their hours and
+  divisions; the referee's place only where allowed; never their own club's pool game; never during
+  a game of the team they play for, with the turnover either side; one game at a time, with the
+  turnover kept for a walk to another field; daily and weekend caps; at most N games in a row (a gap
+  under the break, 30 min by default, keeps a run going; N is 3 unless set per person).
+- **The search.** Kick-off order, referee places before assistants; each place goes to the
+  eligible official with the fewest minutes so far, staying on the same field where possible. An
+  empty place then gets a depth-3 ejection chain: A takes it by handing one game to B, who may hand
+  one to C, up to three hand-overs, kept only if the whole chain fits. 80 shuffled passes, keeping
+  the fewest empty places, then the fewest risky knockout places, then the most even minutes, then
+  the fewest field changes. The sample takes about 0.3 s.
+- **Knockout games before the teams are known.** An official whose club has a team in the division
+  is kept off its knockout games where anyone else is free; when nobody is, the place is counted and
+  named. `refereesAfterResults` reads the results box once the bracket fills, lists every knockout
+  place where an official's own club now plays, and gives a fix that it re-checks against every
+  rule: a free official, or a swap with an official on a game at the same time.
+- **Exports.** Each official's sheet (`refereesText`), a load table (games, referee and assistant
+  counts, per day, hours, field changes, first and last), the schedule CSV with a column per crew
+  place and one official's CSV (`refereesCsv`), and for every empty place the count of officials
+  ruled out by each rule.
+- **Measured against an exact optimum** (`eval/referee-exact.mjs`, `eval/referee-exact.py`, CP-SAT;
+  `eval/referee-exact.txt`): on 60 random well-staffed weekends, the 36 where every place can be
+  filled were all filled, and the least number of empty places was matched in 57 of 59 proved cases
+  (2 extra empty places in 2,727). On 60 short-handed weekends: 51 of 58 (8 extra in 2,664); the
+  one-hand-over repair it replaced matched 47 (13 extra), a single pass 34. 0 rule breaks in any
+  output. The sample's one empty place (U14 assistant, Saturday 11:10) is proved unavoidable.
+- **Checked:** `tournament-referees.test.mjs` (7 tests): parsing and every error; the sample
+  assignment clean, deterministic, sheets and CSV in agreement; the validator catching each rule
+  broken by hand; caps a day, in all and in a row; an empty list; and 20 weekends played to the
+  champion where every flagged knockout clash got a fix that passes the validator. In Chromium: the
+  sample assigns on load, no console errors, no sideways scroll at 390 px.
+- **Not done:** made-up weekends and officials only, no real tournament yet; officials choosing
+  their own games on the league page; grades (a minimum referee level per division) and pay totals.
+
+## Weekend tournaments: results on the day fill the pools and the bracket (2026-11-20)
+
+The weekend scheduler below stopped at placeholders: every knockout game read "1st Pool A v 2nd
+Pool B" or "Winner SF1" until the director redrew the bracket by hand, usually on a whiteboard by
+the score table. Now `tournament-results.mjs` and the "Results on the day" box on
+`weekend-tournament-schedule.html` take the scores as they come in and play the weekend forward.
+
+- **What you type.** One game per line, any order, in the league formats (`Hawks 2 - 1 Owls`, `Owls
+  lost to Hawks 1-2`, `Hawks w/o Owls`); a level knockout score names its winner (`Hawks 1 - 1 Owls
+  (Hawks on penalties)`). A club often enters the same name in two age groups (the sample has North
+  Hills Hawks in U10 and U12), so a line whose two teams are both in more than one division is refused
+  with the fix: start it with the division (`U12 Boys: ...`) or put the division's name on a line
+  above a block of its results.
+- **Pool tables.** `standings` from `calc.mjs` per pool: points (3-1-0 or any win-draw-loss), then
+  head to head among teams level on points (or straight to goal difference), then goal difference,
+  then goals for. An optional **goal-difference cap** (the usual youth rule, often 3 to 5) counts a
+  9-0 as 4-0 for goal difference and goals for; the table still shows the real score in the grid.
+- **Knockout places.** A pool's places fill only when every game in it has a result, so a bracket
+  never shows a team that could still drop out. "Best 2nd-placed" places (when the number going
+  through is not a multiple of the pools) fill once every pool is done, compared **per game** (points,
+  then goal difference, then goals for per game played), so a runner-up from a pool of three is not
+  ranked below one from a pool of four for playing one game fewer. Teams level on everything are
+  listed in pool order with a note to settle it by the tournament's own rule.
+- **Bracket.** The division's bracket (the same crossover seeds and labels the schedule was built
+  with) gets the real names in its seed slots, then `playBracket` carries winners into "Winner SF1"
+  slots and losers into the third-place game. The grid shows names, scores and the winner in bold;
+  times and fields never move, so the results survive "Try another order".
+- **Wrong lines are named.** Each refused line gives its line number and the reason: a name not in
+  the division, two teams from different pools while the pools are unfinished ("this would be a
+  knockout game, but Valley United is not in the knockouts yet: Pool A still has games to play"), a
+  second line for a pool pair when neither went through, a level knockout score with no winner.
+- **A fix in the league table on the way.** `tieBreakNotes` said two teams were separated "on head to
+  head" whenever the head-to-head option was on, even when they were level on every tie-break, so the
+  "Still level: decide it by a play-off or a draw" note never showed on head-to-head tables. It now
+  says so only when the deeper head-to-head levels really differ (league page included).
+- **Exports.** `tournamentResultsText` (every pool table, the knockout places, each knockout game
+  with its result, the champion, runner-up and third, and the next twelve games) and
+  `tournamentResultsCsv` (the schedule with the teams filled in and a Result column; one team's games
+  with `team`).
+- **Checked:** `tournament-results.test.mjs` (7 tests): the sample weekend played to the end on 30
+  random score sets (every game has a result; every seed is the team at that place of its pool's final
+  table; every knockout slot holds a real team; times and fields unchanged; each final's teams are its
+  semifinal winners; champion, runner-up and third distinct); pool lines shuffled ten ways give the
+  same tables and seeds; division headings and prefixes; each error; the cap moving a tie; a 10-team
+  division in pools of 4, 3 and 3 whose best runner-up is the 4-pool's on points per game, played to
+  a champion; both exports. In Chromium at 390 px: 35 of the sample's 36 games typed in, champions
+  shown for U10 and U14, the U12 final waiting with its two semifinal winners named, no console
+  errors, no sideways scroll, and the results still there after a reload. Made-up weekends only; no
+  real tournament has used it yet.
+- **Not done:** a pair that meets in its pool and again in the knockouts takes its first line as the
+  pool game (so type pool results before that knockout result); a public
+  read-only results page for parents (the league's `/league` page does this for a season).
+
+## Weekend tournaments: every division on shared fields, pools then brackets (2026-11-20)
+
+A club tournament puts several age groups on a few fields over a weekend. Until now the generator
+made league seasons and one-pool days; a director with U10s on 7v7 pitches, U12s on 9v9 and U14s on
+full-size fields still built the weekend grid by hand. `tournament.mjs` and
+`weekend-tournament-schedule.html` do it.
+
+- **Input:** days with hours; fields with the sizes they take and closures ("Field 4: 7v7; closed Sun
+  12:00-15:00"); divisions as blocks ("U12 Boys: 60 min, 9v9, pools of 3, top 4, 3rd place, rest 60,
+  max 3 a day, knockouts Sun", then the teams best first); team arrival and departure limits
+  ("not before Sat 11:00", "not Sun"); teams that share a coach.
+- **Pools and seeds:** snake-drafted pools (`splitPools`), a round robin in each, then a knockout of
+  the top N seeded by `poolPlayoffSeeds` so poolmates meet late (with two pools: 1st A v 2nd B); when N
+  is not a multiple of the pools, the last places go to the best runners-up. `playoffBracket` makes
+  the rounds, byes and the third-place game.
+- **Placement:** randomized list scheduling. Games go in pool-round order, each at the earliest start
+  on any eligible field where the field has its turnover free on both sides, both teams have had their
+  rest and are under the day's cap, no arrival limit or closure is hit, and no coach-mate is playing.
+  Knockout games wait for every pool game of their division plus rest, and for their feeders; a
+  finalist's knockout rounds count toward the cap. About 120 orders are tried (rounds shuffled with a
+  jitter; on some tries the last day's pool games are held back to leave room for knockouts, the
+  divisions with the tightest game budget go first, and a division that had games left out moves up
+  the order on later tries) and the best kept: most placed, earliest finish, shortest longest wait,
+  least total waiting. `validateTournament` re-checks every rule from the output alone.
+- **Before the search:** a field-hours check per group of divisions sharing fields, and `capFits`, a
+  necessary condition on the daily cap: for every spread of the knockout rounds over the days, a pool
+  of n gets b_d = cap - rounds_d places per team on day d, and its n(n-1)/2 games fit only if they do
+  not exceed the sum of floor(n b_d / 2). It catches the parity case: five teams, top 4, 3 a day over
+  two days looks like 6 games in 6 places, but day 1 would need all five teams on three pool games (15
+  places, odd).
+- **Measured** (`node eval/tournament-search.mjs 200 1` and `200 2`, `eval/tournament-search.txt`):
+  400 random weekends (2 to 4 divisions of 4 to 12 teams, 4 to 8 fields of mixed sizes, one or two
+  days, shared coaches). 46 were refused by the parser (top N of N in one pool, no field of a size),
+  194 were warned up front, and no search placed every game in any of those. On the 160 with no
+  warning: every game placed in 83.3% / 88.2% (seeds 1 / 2) by one greedy pass, 92.9% / 96.1% at 120
+  tries (the page), 94.0% / 96.1% at 600; the longest wait between a team's games fell from about 320
+  to 250 minutes on average. 0 results broke a rule. Random weekends, not real tournaments.
+- **Checked:** `tournament.test.mjs` (sample weekend placed in full and clean; parsers; crossover and
+  best-runner-up seeds; a one-a-day cap spreading a pool; short field time; the validator catching a
+  moved game; exports; 40 random weekends clean; `capFits` cases) and `page.test.mjs` (page wiring).
+  The page was loaded in Chromium at phone width: 36 games, no errors, no sideways scroll.
+- **Not done:** (results typed into the bracket: above, 2026-11-20) referees for a tournament, a real tournament's
+  fields and divisions, an exact model for the 4 to 7% of warned-free weekends the search leaves
+  short (some may be infeasible: the checks are necessary, not sufficient).
+
+## The league on the club's own website: a read-only embed (2026-11-20)
+
+Clubs want the schedule on their own site, where new players and parents look. Until now an organiser could
+download a static `league-page.html`, which goes stale at the first rainout. The self-hosted server now serves
+`/embed?k=...` (`embed.mjs`): a small read-only page made for an `<iframe>` on Wix, Squarespace, WordPress, Google
+Sites or a hand-made site, rebuilt from the same state as `/league`, so a posted result or a moved game shows on
+the club page within a minute (it is cached 60 s).
+
+- **Its own key.** The player link (`LEAGUE_TOKEN`) can send scores, availability, sub offers and waiver
+  signatures, and a website's source is public. The embed key is `HMAC(ADMIN_KEY, "embed\nread-only")`, 22
+  characters: nothing new to configure, it opens `/embed` and nothing else, and changing `ADMIN_KEY` retires
+  every pasted copy. A wrong key counts against the same per-address limit as a wrong player link.
+- **What it shows:** next games (the next 3 match days by default, counting doubleheader rounds on one date as one
+  day), the latest 5 results (newest first, winners in bold, forfeits marked) and the table; optionally the whole
+  season. Options in the address: `show=next,results,table,season`, `team=N` or `team=Name` (that team's games,
+  results and byes, its row highlighted), `nights=1..20`, `results=0..20`, `theme=light|dark|auto`, `accent=hex`,
+  `title=`. Unknown values fall back to defaults, so a hand-edited snippet still shows something.
+- **The snippet** (organiser page, "On your club's website", one for the league and one per team) is the iframe
+  plus four lines of script: the embed posts its height to the parent and the script grows the iframe to fit, so
+  there is no scroll box inside the page on a phone. A builder that strips scripts shows it 600 px tall, scrolling.
+- **Headers:** `frame-ancestors *` (any site may frame it), `default-src 'none'`, `form-action 'none'`, inline
+  style and one inline script only; it loads nothing from elsewhere and has no forms.
+- **Alternatives today:** TeamSnap, LeagueApps and SportsEngine offer website schedule widgets as part of paid
+  plans; LeagueLineup and similar free hosts put the schedule on their site, with their ads, not yours. A pasted
+  table or PDF is free but goes stale. This one is free, ad-free, on the club's own page, and current.
+- **Checked:** `embed.test.mjs` (9 tests: key stability and exact check, option parsing and clamps, match days
+  not rounds, newest-first results (it caught `results=0` showing every result, since `slice(-0)` is the whole
+  list), escaping, the server route: 401 for the player token, the admin key and no key; 405 for POST; no form or
+  player token in the page; the embed key refused at `/league` and `/admin`; follows a posted result and the
+  server clock; the guide's FAQ and options). `eval/embed-browser.mjs` in real Chromium on a 390 px phone: a club
+  page on another origin pastes the snippet; the frame loads with no console or CSP errors, grows to fit with 0 px
+  left to scroll inside, no sideways scroll, and the dark theme applies (`eval/embed-browser.txt`; it caught the
+  first height being 4 px short, because `documentElement.scrollHeight` includes the frame's own height, fixed by
+  measuring the body). Not yet pasted into a real Wix or Squarespace site.
+- **Guide:** `how-to-put-a-league-schedule-on-your-website.html` (linked from the main page and the sitemap).
+
+## The player page on a phone's home screen, readable with no signal (2026-11-20)
+
+Players look up their next game at the field, where the signal is often one bar or none. The self-hosted league page
+(`/league?t=...`, and a captain's `&c=...` link) is now an installable web app that opens from the last copy the phone
+saved (`pwa.mjs`):
+
+- **Install:** the page links a web app manifest for that exact link (`/league/manifest.webmanifest?t=...`), so the
+  home-screen icon opens the player's or the captain's own page, standalone, named after the captain's team. Icons
+  (192 and 512 px, maskable) are PNGs drawn in `pwa.mjs` with `node:zlib`: still zero dependencies.
+- **No signal:** a service worker (`/sw.js`, no secret in it) touches only GET page loads of `/league`. It asks the
+  network first and saves each good answer per link (at most 6 links per phone); if the network fails, or takes more
+  than 4 s, it shows the saved copy with a yellow note: "No signal: this is the copy this phone saved 20/11/2026,
+  18:05. Scores and moves since then are not shown." A slow answer that arrives later still refreshes the copy for
+  next time. A refused link (401) never replaces a good copy. Admin pages, forms and calendar feeds are never cached.
+- **My team first:** the "Show only" team is remembered on the phone, and a captain's page starts on the captain's team.
+- **Alternatives today:** TeamSnap, LeagueApps and SportsEngine ship native apps with offline schedules, behind accounts
+  and per-team plans. This gives a self-hosted league the same "open it at the field" behaviour with no app store,
+  no account and no install beyond "Add to Home Screen".
+- **Checked:** `pwa.test.mjs` (icons decoded and CRC-checked, nothing outside the maskable circle but the background;
+  manifests for player and captain links; the worker run against stand-in caches: network first, offline copy marked,
+  never-opened link gets the "not saved yet" page, a 401 keeps the good copy, 6-link cap, a 4.8 s network answered from
+  the copy in under 4.5 s and saved afterwards; the server routes). `eval/offline-browser.mjs` in real Chromium:
+  worker controls the page, Chromium reads the manifest with no errors and reports no installability errors, offline
+  reload shows the saved fixtures with the note and the remembered team (`eval/offline-browser.txt`; it caught the
+  remembered team being restored before the filter existed, fixed). Not yet tried on a real phone at a real field.
+- **Limits:** a phone shows only what it saved the last time it had signal; a page opened for the first time offline
+  shows "not saved yet". iOS keeps a home-screen web app's saved data, but Safari may clear a site's storage after
+  weeks unused in the browser tab.
+
+## Golf leagues on two courses, or a 27-hole course's three nines (2026-11-20)
+
+`golf.mjs` (`parseRotation`, `parseCourses`, `playingHandicap`, `ratedDiff`), `golf-playoffs.mjs`,
+`golf-league-schedule.html`; tested in `golf-courses.test.mjs` (8 tests, every number worked by hand in its comments).
+
+**Who it is for.** Leagues that do not play one 18-hole course front/back: two clubs that take turns
+hosting, a home course and a sister course, or a 27-hole facility whose Red, White and Blue nines rotate.
+Until now the page assumed one card, so such a league had to score each course's nights by hand.
+
+- **Schedule.** An optional rotation, repeating over the season: "Oak front, Pine front, Oak back, Pine
+  back", or "Red, White, Blue" (a name alone is a 9-hole course). The whole league plays the same course a
+  night, as a course books a league; the CSV gains a Course column, the text and table name the course,
+  and the counts table shows each team's nights at each course. Play-off nights carry on the rotation.
+- **Cards.** One card per course under a "Course: Oak" line. A 9-hole card takes 9 pars and 9 index
+  numbers (odd or even ones, as 27-hole cards print them). Each night is scored on its own course's card,
+  tees included; a player's tees missing from a course they play, a rotation course with no card, an 18-hole
+  course with no nine named, or several cards for a one-course schedule are each named, not guessed.
+- **Rating and slope (optional, all courses or none).** Over par, a nine at a hard course counts like one
+  at an easy course, so a league that moves between them drifts. With "Rating:" and "Slope:" (per nine, or
+  the 18-hole numbers, halved for rating) the handicaps follow the World Handicap System's arithmetic: each
+  round's differential is (adjusted gross - rating) x 113 / slope; the league index is the average of the
+  rounds counted (one decimal, capped); tonight's strokes are handicap% x (index x slope / 113 + rating -
+  par), rounded, 0 to the cap. Entering handicaps are read as an index. Worked: index 10 at 90% is 8 strokes
+  on a par-36 nine rated 35.0/113 and 12 on one rated 37.5/135. Match play across tees keeps the par
+  adjustment above (it compares gross strokes, so it is still needed with rating - par in the handicap).
+
+**Limits.** One course a night (a league split over two courses on the same night is not modelled);
+a rated league index is still a league handicap, not a Handicap Index; the 18-hole rating halved per nine
+is an approximation when a card gives no 9-hole ratings. Not yet used by a real league.
+
+## Golf leagues: tee times rotated evenly, match play scored with handicaps (2026-11-20)
+
+`golf-league-schedule.html`, `golf.mjs`, `golf-tee-table.mjs`; tested in `golf.test.mjs`.
+
+**Who it is for.** Twilight nine-hole leagues of two-person teams at public and club courses. Today the
+league secretary keeps a spreadsheet, or pays for golf league software whose two core jobs are the weekly
+tee sheet and the match play points with handicap strokes (prices not checked here). This page does both, free, in the browser.
+
+**Schedule.** The round robin repeats over the season; the nine alternates front/back (front first or back
+first) or stays fixed; every group gets a tee time (first tee and minutes between groups) or a shotgun
+starting hole (1-9 or 10-18, then 1B, 2B...). An odd league's bye team keeps a tee time and plays the course.
+Tee times are dealt so each team has each slot as evenly as its weeks allow (floor/ceil of weeks over
+slots): a Hungarian assignment per week priced on the counts so far and on last week's slot, swept to a
+fixed point, random re-deals kept only when better, then a tabu search over in-week swaps aimed at the
+teams still off their share. For 6 seasons the search missed, a SAT solver's deal is stored and re-checked
+in the browser before use (`golf-tee-table.mjs`).
+
+**Measured** (`node eval/golf-tee-grid.mjs`, `eval/golf-tee-grid.txt`): 77 seasons, 4-20 teams by 10-22
+weeks. Every team at its share in 71 (849 of 868 teams); a hand rotation (each group one slot later each
+week) in 4 (90 of 868). The other 6 a SAT solver proved out of reach for this round robin
+(`eval/golf-tee-sat.py`, `eval/golf-tee-sat.txt`): 4 teams over 10, 14, 16, 20 and 22 weeks, 20 teams over
+10; the page says so (`boundProvedOutOfReach`). Worst build 1.1 s in Node. Repeats (same slot two weeks
+running) are counted and shown but come second to the share: 841 over the 77 seasons.
+
+**Weekly scoring** (`golfRecap`). Course card (par and stroke index, 18 holes), rosters, optional entering
+handicaps and hole-by-hole cards ("Ana: 5 4 6 3 5 4 5 6 4", "Ben absent"). Low v low handicap pairings;
+the higher handicap gets the difference in strokes on the nine's hardest holes (ranked by stroke index
+within the nine), a second round past 9. Points per hole (split on a half), per pairing low net, team low
+net (defaults 1, 1, 2: 22 a match). League handicap: handicap % of the average of the best N of the last M
+rounds' adjusted score over par, net double bogey cap per hole, rounded, capped (defaults 90%, 5 of 5,
+18); entering handicap, else the first card sets it that night. Absent: the opponent takes the pairing's
+holes and net point; the absentee counts par + 3 in the team net. Bye: each player against net par with
+their full handicap. A night worked by hand is in the tests (Hawks 12.5, Owls 9.5) and on the page.
+
+**Limits.** A league handicap only, not a Handicap Index under the World Handicap System; no score
+posting; subs play under the rostered name. Flighted play-offs and two-course leagues have landed since
+(sections below). Not yet used by a real league.
+
+**Tee rows and skins (2026-11-20, later).** The course card takes more sets of tees ("Par (forward):",
+"Index (forward):"; a tee giving one row keeps the main tees' other) and a roster marks a player's tees
+("Ben (forward)"). Handicaps are worked over the player's own par and net double bogey on their own holes.
+Across tees, the player whose tees have the higher par for the nine gets the difference as extra strokes
+(the World Handicap System's mixed-tee adjustment, applied here to a league handicap), on the receiver's own
+stroke index; team net is each net over own par, put on the main par. Skins (`skinsGame`): gross, net (a
+share of the handicap) or both; one low score on a hole wins it, a tie wins nothing or carries over; players
+on different tees compared against their own par; an optional entry makes a pot shared by the skins won, and
+a night with none won returns the entries. Worked by hand in `golf.test.mjs`: a forward-tee 5 against a 2
+(6 v 2 after the par step, 4 strokes on holes 1, 2, 4, 6; 5.5 - 4.5), the Hawks/Owls night's gross skins
+(Cy 5, Ana 3, hole 4 tied) and net skins (only hole 8 not tied, Dee), and carry-over (4 and 5 skins share a
+pot of 15 as 6.67 and 8.33).
+
+## Americano and Mexicano scorer (2026-11-19, `americano-night.html`, `night.mjs`)
+
+The Americano card on the main page builds a rotation sheet; it stopped there, so an organiser at the courts
+still kept score on paper or in a separate app. `americano-night.html` is the night itself, on one phone:
+
+- **Set up:** players, courts, rounds (empty = the full rotation for Americano, or keep drawing for Mexicano),
+  points per game (16, 21, 24 or 32 to a total, or any score) and the sit-out rule.
+- **Americano** deals every round at the start with `americano()` from `calc.mjs`, so the stored whist designs
+  apply (every size 4k or 4k+1 up to 64 on a court per four: everyone partners everyone once). **Mexicano** draws
+  round one at random and each later round from the table with `mexicanoNextRound()`; the draw button stays off
+  until the last round is fully scored.
+- **Scores court by court:** with a points total, typing one side fills the other; a pair that does not add up
+  (a game stopped by the clock) is kept and flagged. Both partners get their side's points; the table ranks by
+  total, then points difference, then wins, and ties share a rank.
+- **Sit-out credit:** `none`, `average` (the player's own points per game so far; the default) or `half` (half
+  the target), added only once that round is fully scored and shown separately. Measured on simulated nights
+  (`eval/sit-out-credit.mjs`, `.txt`: 2,000 nights per size 5-15, not multiples of four, 6 rounds to 24, hidden
+  skills, points drawn from a logistic model): with no credit the most skilled player wins 54.2% of nights, with
+  the average credit 62.5%; the credit changes the winner in 26.7% of nights, and in 72.8% the no-credit winner
+  had sat out fewer rounds than someone else. 6 players on 1 court is the control: everyone sits out equally and
+  no rule changes anything (0.0%). These are a model's numbers, not a real club's.
+- **Kept on the device:** the night is saved in `localStorage` after every score (a refresh or closed tab loses
+  nothing; storage blocked = the night lives in the tab). **Share** puts a read-only copy inside the link
+  (`#night=`, base64url JSON, checked by `checkNight` before it is shown); nothing goes to a server. Copy
+  standings as text, CSV (formula-guarded) or print.
+- **Checked:** `night.test.mjs` (10 tests: scores, sit-out rules, Mexicano draw from the table, exports, link
+  round trip and damaged links, every size 4-64 valid) and a Playwright pass at iPhone 13 width (example night,
+  auto-fill, resume after reload, read-only link, Mexicano draw; no console errors, no horizontal scroll).
+
+## Return leg in reverse order: a third fewer back-to-back home or away games (2026-11-20)
+
+A double round robin used to play its return leg as a straight mirror: round 1 again with venues swapped, then round 2, and so on. Across the halfway line that gives most teams a second home or away game in a row. A new option, "Play the return leg in reverse order" (page checkbox under Double round robin; `reverseLeg: true` in `readSpec`/`buildSchedule`/`roundRobin`; the self-hosted admin has the same box; it travels in share links), plays leg one's rounds backwards with venues swapped, so every team flips home/away at the halfway line.
+
+Measured over 4 to 20 teams (`node eval/reverse-leg.mjs`, `eval/reverse-leg.txt`):
+
+| | mirrored | reversed |
+|---|---|---|
+| breaks, even n | 3(n-2): 12 at 6 teams, 30 at 12, 54 at 20 | 2(n-2): 8, 20, 36 |
+| breaks, odd n | n-2: 3 at 5 teams, 17 at 19 | 0 |
+| worst team | 3 | 2 (even), 0 (odd) |
+| shortest rematch, weekly league | (n-1) weeks or more | 1 week |
+
+The cost is the last column: the pairs that close leg one open leg two, so they meet on consecutive weeks (the rematch report under the schedule shows it). That is why it is an option and not the default (quality audit round 87 named both sides). Each pair still plays once at each ground, and `validateSchedule` passes every size tested. With carry-over spreading on, the search picks its own second leg, so the option is not applied and a notice says so; with several games a night the reversed leg is kept (`reverse-leg.test.mjs`).
 
 ## Run your own league page (self-hosted)
 
@@ -26,7 +873,7 @@ play-off bracket, and add their own team's schedule to their calendar (`.ics`). 
 third party: zero dependencies, one JSON file on a disk you own.
 
 - **Alternatives today:** TeamSnap, LeagueApps and SportsEngine hold your players' data behind per-team accounts and
-  paid plans. This is the sign-up, publish-fixtures-and-table loop for one league, MIT-licensed. Team sign-ups take
+  paid plans. This is the sign-up, publish-fixtures-and-table loop for one league, FSL-1.1-MIT-licensed. Team sign-ups take
   the fee on the organiser's own payment link (it never handles a card); waivers, notices, availability and
   sportsmanship ratings are below. It has no in-app chat or card processing; use one of them if you need those.
 - **Secrets:** `ADMIN_KEY` unlocks `/admin`; `LEAGUE_TOKEN` is the secret in the player link. The server refuses to
@@ -34,6 +881,7 @@ third party: zero dependencies, one JSON file on a disk you own.
 - **Run:** `ADMIN_KEY=a LEAGUE_TOKEN=b STATE=./state.json node server.mjs`, or `docker compose up -d`
   (`docker-compose.yml`), Fly (`fly.toml`), or Render (`render.yaml`, deploy from your fork; it generates both
   secrets). Nothing runs on the author's accounts.
+- **On a phone, with no signal (2026-11-20):** the player and captain pages install to the home screen and open from the last saved copy when the field has no signal (`pwa.mjs`; section "The player page on a phone's home screen" above).
 - **Calendar feeds:** the player page links a subscribe-able feed for the whole league and each team (`webcal://`, Google Calendar, or the plain address). Optional `PUBLIC_URL=https://league.example.org` fixes the address in those links; without it the request's host is used (README "Calendar files that follow a rainout").
 - **Score reports:** the player page has a "Report a score" form. A report only waits in `/admin` ("Scores waiting for you"); **Approve** appends it to Results as `Hawks 3 - 2 Owls`, **Decline** drops it, and the table never changes until you approve. At most 100 wait at once.
 - **Captain links and confirmed scores (2026-11-18, `confirm.mjs`):** `/admin` lists one captain link per team (`/league?t=LEAGUE_TOKEN&c=KEY`; the key is an HMAC of the team name under `ADMIN_KEY`, 22 characters, nothing stored), and with SMTP on, **Email each team its captain link** sends each team's link to its contacts only. A captain's page shows their team's games from the last 21 days, each with its state and a score form. When the other captain sends the same score, the line (`Hawks 3 - 1 Owls`, home first) goes into Results straight away and the game is closed, so it cannot be added twice (reports are keyed by fixture id, which follows a rained-out game). Different scores, and games only one captain has reported, wait in `/admin` under **Captain reports** with both scores side by side and **Use Hawks's** / **Use Owls's** / **Clear reports** buttons; a captain can resend to fix a typo until the game is closed. A wrong captain key counts as a wrong link for the lockout. What this replaces: the organiser typing or approving every score, which is the chore score-confirmation in paid league apps exists to remove. Limits: anyone holding a team's captain link can report for that team (the same trust as the league link), a score the organiser typed by hand is not matched to a fixture, so do not also approve that game from captain reports, and nothing here is a dispute process: the organiser's choice is final. Tested in `confirm.test.mjs` (keys, confirm and dispute, the 21-day window, the full server flow and the emails); not yet used by a real league.
@@ -199,9 +1047,9 @@ third party: zero dependencies, one JSON file on a disk you own.
     a wrong admin key, and SMTP off). No real league has used it yet.
 - Tests: `node --test server.test.mjs deploy.test.mjs availability.test.mjs availability-roster.test.mjs registration.test.mjs confirm.test.mjs reschedule.test.mjs spirit.test.mjs freeagents.test.mjs`.
 
-Open `index.html`. No build step, no dependencies. `node --test` runs the suite.
+Open `index.html`. No build step, no dependencies. `node --test '*.test.mjs'` runs the suite.
 
-- `calc.mjs` - circle-method rounds with byes for odd leagues and home/away built
+- `calc.mjs` (re-exports the feature modules listed in "One file became fifteen" above) - circle-method rounds with byes for odd leagues and home/away built
   in, date planner, seeded simulated-annealing court and time-slot assignment,
   blackout handling, CSV / iCalendar / text exports, standings, play-off bracket,
   rainout rescheduling (cancel a night or one team's match; it moves to the
@@ -285,7 +1133,7 @@ size from 2 to 24 teams.
 **Privacy.** Everything runs in your browser; team names and dates are never
 uploaded. Anonymous feature counts stay in local storage and can be switched off.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.
 
 **Returning each season.** The last setup is remembered in this browser's local storage only (Clear forgets it); share-by-link still carries a setup inside the URL.
 
@@ -329,7 +1177,7 @@ MIT licence, see `LICENSE`.
 
 **Play-off race.** With results typed and a play-off size set, the page lists who has clinched a place, who is out, and how many more points clinch it for everyone still alive. With 12 or fewer games left it works through every win/draw/loss outcome (`playoffRace` in `calc.mjs`, cross-checked against brute force in the tests); with more it uses safe bounds that never call a team clinched or out wrongly. Ranked on points only, with ties on points counted against the team, so goal difference can only help a team shown as alive.
 
-**Swiss system.** Standings rank by score, then Buchholz, then Sonneborn-Berger (`sonnebornBerger` in `swissStandings`). For chess clubs, darts, board games and esports, "Pair next round" takes the players (best seed first) and the finished games (`Ana 1 - 0 Ben`, equal numbers are a draw, `Cy bye`) and pairs the next round Dutch style: same-score players meet top half against bottom half, nobody meets twice, the bye goes to the lowest-ranked player without one, and colours alternate. The table ranks by score then Buchholz, and a line `Dee out` withdraws a player (their games stay in the table, they are not paired again and the bye is re-chosen among those left), the page suggests ceil(log2 n) rounds (`swissPairings`, `swissStandings`, `validateSwiss` in `calc.mjs`; checked for no rematches and one bye each from 4 to 16 players). Not FIDE-certified pairing: it does not implement every FIDE floater or colour rule, so use an arbiter-approved program for rated events.
+**Swiss system.** Standings rank by score, then Buchholz, then Sonneborn-Berger (`sonnebornBerger` in `swissStandings`). For chess clubs, darts, board games and esports, "Pair next round" takes the players (best seed first) and the finished games (`Ana 1 - 0 Ben`, equal numbers are a draw, `Cy bye`) and pairs the next round Dutch style: same-score players meet top half against bottom half, nobody meets twice, the bye goes to the lowest-ranked player without one, and colours alternate. The table ranks by score then Buchholz, and a line `Dee out` withdraws a player (their games stay in the table, they are not paired again and the bye is re-chosen among those left), the page suggests ceil(log2 n) rounds (`swissPairings`, `swissStandings` in `swiss.mjs`, `validateSwiss` in `calc.mjs`; checked for no rematches and one bye each from 4 to 16 players). Since 2026-11-21 each round is one weighted matching with colour rules and a round of lookahead: see "Swiss rounds as one weighted matching" below. Since 2026-11-21 it also avoids repeat floats (see "Repeat floats" below). Since 2026-11-21 it also opens and writes FIDE TRF files and reads missed rounds (`Cy half bye`, `Cy absent`, `Ben forfeits to Ana`): see "FIDE TRF files, missed rounds and the 2025 bye rule" below. Since 2026-11-21 (later) score brackets are paired one at a time from the top, as the Dutch system does: see "Bracket-by-bracket Dutch pairing" below. Not FIDE-endorsed pairing: it follows the Dutch system's procedure closely but not exactly; replayed against six real events it reproduces 99.1% of the published later-round boards and 46 of the 48 later rounds exactly (59.5% for the whole-round matching it replaced; 95.9% before the 2026-11-22 S1-against-S2 transpositions, eval/swiss-stage-b.txt; see "Inside a bracket: S1 meets S2" below), so use an arbiter-approved program for rated events.
 
 **Calendar for multi-division leagues (2026-10-29).** `multi-division-league-schedule.html` gains "Download calendar (.ics)", and `divisionsIcs(schedule, { division, team, stamp, minutes })` in `divisions.mjs` writes one event per match for the whole league, one division or one team (summary, court and venue, division and round, official if assigned; floating local times, 60-minute games unless `minutes` is set). Test: every match appears once, per-division and per-team counts match, UIDs are unique, no line is over 75 bytes, and a 90-minute game ends where it should (`divisions.test.mjs`).
 
@@ -351,7 +1199,175 @@ MIT licence, see `LICENSE`.
 
 **Third-place match.** Tick "Third-place match" next to the play-off size (single elimination, four or more teams) and the losing semi-finalists play `3P` on the final's day (`playoffBracket(seeds, { thirdPlace: true })`). The share link now also carries the double-elimination and third-place ticks; the double-elimination tick was being dropped on open.
 
-## Tabu search finds whist designs for 48 and 60 players, and near-whist designs for 46, 54 and 62 (2026-11-19, latest)
+## 57 players: a whist design from the projective plane of order 7 (2026-11-19, newest)
+
+57 was the last whist size up to 64 with no stored design: 3.7 CPU-hours of starters and table matching,
+55 CPU-minutes of tabu search and 100 CPU-minutes on Z19 x| Z3 found nothing (sections below), so a
+57-player Americano night on 14 courts fell back to the greedy search. The search was the wrong tool;
+a structure finds it in seconds.
+
+**The construction.** 57 = 7^2 + 7 + 1, the number of points of the projective plane of order 7, and that
+plane has a cyclic model: its 57 lines are the translates D + s of the Singer difference set
+D = {0, 1, 3, 13, 32, 36, 43, 52} in Z57 (every nonzero difference of D occurs exactly once, so any two
+points lie on exactly one line). A line has 8 points, and 8 players have a whist design of their own
+(Wh(8), already stored). Seat that Wh(8) on every line the same way, shifted with the line. Then each
+pair of players, lying on exactly one line, partners exactly once and meets exactly twice across the
+whole season, which is what a whist design asks. What is left is fitting it into rounds: the base round
+must be the 14 tables of the Wh(8) on D, table i moved by its own shift t_i, with the 14 moved tables
+disjoint and covering every player but 0. Developing that base round over Z57 puts on each line D + s
+exactly the Wh(8) shifted by s. Choosing the shifts is an exact-cover problem (14 tables x 53 allowed
+shifts against 56 players), solved by dancing links; the seating of the Wh(8) on D is free, so the
+program tries random seatings until one has a cover.
+
+**Result** (`eval/whist-singer.c`, `eval/whist-singer.txt`): 10 of 10 seeds find a base round, after 1 to
+49 seatings, in 0.05 to 22 s (median under 4 s) on one core. The stored base passes `checkWhist` pair
+by pair when `eval/whist-bases-build.mjs` builds `whist-bases.mjs`, and a test checks that every one of
+its tables lies on a Singer line.
+
+Why the earlier searches missed it, as far as can be said: they searched base rounds with no structure,
+where a design is a needle (the starter section estimates about 0.5 designs per starter, and the tree's
+heavy tail ate the budget). Here every pair condition holds by construction, and only a disjointness
+problem with tens of solutions per seating remains.
+
+What it changes on the page (57 players, 14 courts, `americano` with and without designs, seed 57):
+
+| | rounds | games each | repeat partners | pairs never partnered | times a pair meets |
+|---|---|---|---|---|---|
+| before (greedy) | 57 | 56 | 87 | 87 | 0 to 5 |
+| now (design 57) | 57 | 56 | 0 | 0 | exactly 2 |
+
+It builds in 9 ms instead of about 300 ms. Stored now: every whist size from 4 to 64 (52 by the starter
+search, 57 by this construction); 51 still plays design 52 with one empty seat and near-whist covers
+every 4k+2 from 6 to 62. The same idea needs a projective plane whose lines hold a multiple of 4
+points, more than 4: order 3 fails (a Wh(4) table is a whole line, and two lines always meet), order 11 gives 133
+players, past the 64 the card takes. Tested in `whist.test.mjs` ("57 players on 14 courts play the
+Singer design", "every table of the stored base lies on one line").
+
+## A second route to 57, and one that reaches 69: a base round fixed by multiplying by 37 (2026-11-19)
+
+Another run on the same afternoon reached 57 by a different structure, before the Singer construction
+above landed. It is kept as a check and as a method for sizes that are not projective planes. The page
+still plays the Singer base (the build keeps the first file's base for a size).
+
+The units mod 57 have two involutions besides -1: 20 and 37. `eval/whist-involution.c` searches only
+base rounds that multiplication by m maps onto themselves. It starts from a random m-invariant layout
+(37 fixes 19 and 38, which must share a table as {19, 38} vs {x, 37x}; every other table is either fixed
+by m or paired with its image) and anneals with moves that swap p with q and m*p with m*q together.
+That swap commutes with the multiplier, so every state stays invariant. The cost is
+(partners(d) - 1)^2 + (opponents(d) - 2)^2 summed over the difference classes. The -1 multiplier was
+already ruled out (patterned starters, below), and an order-3 multiplier cannot fix a whist table.
+
+The multiplier was chosen on small cases first. At 21 and 33, the involution that is 1 mod 3 and -1 mod
+the other prime (13 and 10) finds a design in 2 to 10 s. The other involution (8 and 23) found nothing in
+10 s. At 57 that rule gives 37 (1 mod 3, -1 mod 19). **It found a design in 11 to 15 CPU-seconds in each of
+the four seeds that finished**; the other four were stopped once those had landed
+(`eval/whist-involution.txt`). The base passes `checkWhist` when developed, and `whist.test.mjs`
+("57 by multiplier 37") checks it pair by pair and checks that it is fixed by x -> 37x.
+
+Unlike the Singer route, this one is not tied to 7^2 + 7 + 1. Past the page's 64-player cap, the same
+rule (m = 22: 1 mod 3, -1 mod 23) found a design for 69 in 100 CPU-s, re-checked in Python. 77 (m = 43
+or 34) reached cost 4 and 6 in 120 s without one (`eval/whist-involution-over64.txt`, one seed each; not
+stored, since the page stops at 64).
+
+
+## Whist designs for 52 and near-whist for 58, by starter and table matching (2026-11-19)
+
+Every earlier search (`eval/whist-search.c`, `eval/whist-anneal.c`, `eval/whist-orbits.c`, the near-whist
+SAT) moved single players around the whole base round, and none found 52, 57 or near-whist 58 in 25 to
+130 CPU-minutes. `eval/whist-starter.c` splits the base round into two problems:
+
+1. **A starter**: pair up the points so the partner differences use each class {d, -d} exactly once
+   (for 58: 1 to 28 once, never 29, with two points out). Random backtracking finds one in microseconds.
+2. **A table matching**: pair up those partner pairs into tables so the four opponent differences of
+   each table cover each class exactly twice (58: at most twice, and 29 exactly once). This is solved
+   exactly, by backtracking on the opponent class with the fewest candidate tables left (for 4k+2, on
+   the partner pair with the fewest tables left, since one class is used only once).
+
+Why this should work: at 57 players a starter has 28 pairs, so 27!! = 2.1 x 10^14 ways to seat them at
+tables, and a seating whose 56 opponent differences land exactly twice in each of 28 classes has
+probability about 56! / (2^28 x 28^56) = 2.4 x 10^-15 if the differences fell at random. That is about
+0.5 designs per starter (0.9 at 52), so the program keeps drawing starters until a matching completes,
+giving up on a starter after a node budget.
+
+Results (`eval/whist-starter.txt`, one line per run; every base re-checked pair by pair by `checkWhist`
+or `checkNearWhist` when `eval/whist-bases-build.mjs` and `eval/near-whist-bases-build.mjs` store it):
+
+| players | group | found | before |
+|---|---|---|---|
+| 58 | Z58, near-whist | 2.8 s, the first starter (1.1 M nodes) | nothing in 25 CPU-min tabu or 2.2 h SAT; greedy |
+| 52 | Z51 + infinity | 18 CPU-min, the 8th starter (149 M nodes, 20 M per starter) | nothing in 60 CPU-min tabu; design 53 with an empty seat |
+| 57 | Z57 | nothing in 6 runs, 3.7 CPU-h: 153 starters at 3 M to 60 M nodes each, none matched |  nothing in 55 CPU-min tabu, 100 CPU-min on Z19 x\| Z3; greedy |
+
+The same program finds every smaller size quickly (21 in 28 ms, 33 in 1.6 s, 40 in 19 s, 45 in 13 s, 48
+in 1.4 s; near-whist 10 to 54 in under 15 s each), but the matching's search tree has a heavy tail:
+at 49 and 53, which have stored designs, it found nothing in 100 s with either 0.3 M or 2 M nodes per
+starter. So a found size says the method works there; a size not found says nothing. At 57 the per-starter
+budget made no difference either (85 starters at 3 M nodes, 32 at 8 M, 31 at 20 M, 5 at 60 M), so the next
+step there is a different structure, not more hours: starters on Z19 x| Z3, or a product construction.
+
+What it changes on the page, with a court for every four players (same players, courts and rounds;
+`americano` before and after, seeds as in the tests):
+
+- **52 players, 13 courts:** 51 rounds, 51 games each, every pair partners exactly once and meets
+  as opponents exactly twice, every court used every round. Before: design 53 with an empty seat,
+  53 rounds of 49 games each with one court idle, 52 partnerships never used.
+- **51 players, 12 courts:** design 52 with one empty seat: 51 rounds, 48 games each, no partner
+  twice, every pair meets once or twice. Before: the greedy search, 39 repeat partnerships and 90
+  pairs who never partner.
+- **58 players, 14 courts:** near-whist: 58 rounds, 56 games each, no partner twice, each player
+  misses exactly one partner (29 pairs never partner), every pair meets once or twice. Before: the
+  greedy search, 79 repeat partnerships and 108 pairs who never partner.
+
+Tested in `whist.test.mjs` ("52 and near-whist 58 ... 51 plays 52 with one empty seat").
+
+## Whist designs for 52 and 57: two more group structures, and why the shortcuts can't work (2026-11-19)
+
+52 and 57 players are the two whist sizes up to 64 with no stored design (52 plays design 53 with an
+empty seat; 57 falls back to the greedy search, which repeats 89 partnerships over 57 rounds at 14
+courts). Every search so far used one base round on a cyclic group (Z51 + infinity, Z57). This run
+tried two structures that search cannot reach, and checked the literature on why the shortcuts fail.
+
+**Why multipliers and patterned starters fail here (literature, not new).** A base round whose
+partner pairs are all {x, -x} is a *patterned starter* (Finizio's term), the shape the -1
+multiplier forces (the section below). For 4k+1 players it exists only if the size is 1 or 5 mod 12
+(Hu and Ge 2012, confirming Zhang and Chang 2009 and Abel, Anderson and Finizio 2011): 57 is 9 mod 12,
+so none exists. For 4k players on Z_v + infinity with v = 3 mod 12, it needs v = 3^(2a+1) v1 with
+v1 = 1 mod 12 (Hu and Ge): 51 = 3 x 17 and 17 is 5 mod 12, so none exists for 52 either. That
+explains, and proves, what the search found below. Source: the survey in Section 2.1 of
+arXiv:1911.07189 ("Partitionable sets, almost partitionable sets and their applications"), which
+cites those results. A whist design exists for every 4k and 4k+1 size (settled in the 1970s, same survey), so 52 and
+57 are a search problem, not an impossibility.
+
+**Two structures searched** (`eval/whist-orbits.c`, tabu search as in `eval/whist-anneal.c`, but over
+several base rounds or a non-abelian group; results in `eval/whist-orbits.txt`, found lines
+re-checked pair by pair with `checkWhist` by `eval/whist-orbits-check.mjs`):
+
+- **Non-abelian group Z19 x| Z3** (57 players; (a,b)(c,d) = (a + 7^b c, b + d)). Round g is g times
+  the base round. On the small case, Z7 x| Z3 (21 players), it finds a design in 68 ms. At 57 it
+  reached cost 2 (one difference class one game over, another one under) in every one of six runs:
+  2 x 20 min and 4 x 15 min, tenures 3 to 10, restarts every 1,000 to 50,000 steps, about 100 CPU-min.
+  At cost 2 the class over and the class under had different images in Z3 in 4 of 5 dumped states.
+  The level counts that image implies were checked and are satisfiable, so it is not that simple
+  an obstruction.
+- **Three levels, Z17 x {0,1,2} + infinity** (52 players) and Z19 x {0,1,2} (57): three base rounds,
+  each developed mod 17 or 19. It finds 16 players (Z5 x 3 + infinity) but nothing at 21, 28, 33 or
+  40 in 60 s, and its best at 52 in 2 x 20 min was cost 12. This is worse than the plain cyclic
+  search, so drop it.
+- **The base round fixed by (a,b) -> (-a,b)** on the non-abelian group (`WHIST_SIGMA`): 21 is never
+  found (3 x 20 s, cost 2-4), so this symmetry likely carries an obstruction like the -1
+  multiplier's. Not tried at 57.
+
+**57 on design 60 with three empty seats** (`eval/ghost-seats.mjs`, `eval/ghost-seats.txt`): of the
+34,220 choices of 3 ghost seats, 1,298 leave every real player within one game of the rest, with 0
+repeat partners. But each ghost sits at 59 tables and each pair of ghosts shares 3, so at most
+59 x 15 - (177 - 9) = 717 games are left. That is 12.15 busy courts a round of 14, under the 90% that
+`whistWorthIt` asks for (12.6), whichever seats are chosen. So the greedy search stays for 57.
+
+Nothing changes on the page. Next for 57: a SAT encoding on Z19 x| Z3 (the near-whist SAT in
+`eval/near-whist-sat.py` is the template), or a design built from smaller ones (product theorems,
+Anderson, Finizio and Leonard 1999) rather than more tabu hours.
+
+## Tabu search finds whist designs for 48 and 60 players, and near-whist designs for 46, 54 and 62 (2026-11-19, later)
 
 The sizes below were left on a fallback because 20 CPU-minutes of backtracking (`eval/whist-search.c`)
 found nothing for 48, 52, 57 or 60, and 15 minutes of annealing (`eval/near-whist-search.mjs`) nothing
@@ -437,6 +1453,46 @@ once or twice, against greedy's 45 repeat partners and pairs meeting up to 5 tim
 Tested in `whist.test.mjs` (stored sizes, full-court nights at 40, 41, 45, 49, 56 and 64, one-seat nights
 at 39 and 63, the field construction from 5 to 101).
 
+## Near-whist designs by SAT: slower than tabu, and two shortcuts ruled out (2026-11-19)
+
+The annealing search below stalled at 46 and 54 players (15 and 10 minutes, nothing). A SAT model of the same
+base round, `eval/near-whist-sat.py` (python-sat, CaDiCaL), finds **46** in 107 s (the tabu search above, landed the same day, found it in 9 s and its base is the one
+stored), and the developed design passes `checkNearWhist` (`eval/near-whist-check-line.mjs` checks a result line without storing it). It encodes
+pairs, not seats, so the table order and the eight seatings of a table never enter the search: P(p,q) for
+partners, T(p,q) for sharing a table (transitive, three table-mates each, so the tables are 4-cliques), opponents
+as T and not P, exactly two points out (point 0 fixed out by translation), and each distance 1..2k a
+cardinality constraint (partners exactly once, opponents at most twice, the half-circle distance never as
+partners and exactly once as opponents). On sizes already stored it takes 0.04 s (14), 0.4 s (22), 4 s (30),
+0.9 s (34) and 5 s (38) against annealing's 0.01 s, 1 s, 11 s, 4 s and 108 s; 42 with seed 0 found nothing in
+300 s, so run times are heavy-tailed and seeds matter (`eval/near-whist-sat.txt`).
+
+Two shortcuts that do not work, so the next run does not retry them:
+
+- **A design mapped onto itself by x -> c - x (a mirror) does not exist for any 4k+2.** The solver says UNSAT in
+  milliseconds for 6 to 30; the reason is short. A mirror sends a partner pair {a, b} to {c-a, c-b}, at the same
+  distance. Every distance is used once, so each partner pair must be its own mirror image, b = c - a, and its
+  distance c - 2a (or n minus it) has the parity of c, because n is even. The distances 1..2k include both
+  parities, so the other parity is never covered. (For whist designs on an odd
+  group, as in the section above, 2 is a unit and this parity argument does not apply.)
+- **A multiplier.** On Z46, Z58 and Z62 every unit of order above 2 fixes only 0 and n/2, and the half-circle
+  opponent pair would then repeat once per orbit (it must appear exactly once). Z54 has the order-3 unit 37
+  with 18 fixed points; the model with that symmetry is UNSAT in 0.3 s.
+
+**Which two points sit out.** A partner pair at an odd distance joins an even and an odd point; there are k
+odd distances in 1..2k. With 2k+1 even and 2k+1 odd points, the seated evens and odds pair up only if the
+two points out are an odd distance apart when k is even and an even distance apart when k is odd (every
+stored base agrees, `whist.test.mjs`). Multiplying a design by a unit gives another one, so the second point
+out can also be taken to be a divisor of n: `--out2 d` fixes it, which leaves one case for 62 (d = 2), two for
+58 (1, 29) and three for 54 (2, 6, 18).
+
+**Where SAT loses.** Plain runs of 50 minutes (54 with two seeds, 58, 62) and the `--out2` cases of 40 minutes
+(54 with d = 2, 58 with 1 and 29, 62 with 2) found nothing and proved nothing (`eval/near-whist-sat.txt`),
+while tabu found 54 in 9 s and 62 in 148 s. So for these sizes the local search is the tool, and SAT is
+worth it only for a proof of impossibility, which it did not reach. 58 is the one near-whist size up to 62
+that neither method has. The same restriction in the tabu search (`WHIST_OUT2=d` in `eval/whist-anneal.c`:
+the two points out fixed to 0 and d) did not change that: 58 with d = 1 and 29, tenures 4 and 6, restarts every
+50,000 steps, 15 minutes each on four cores, found nothing (`eval/whist-anneal.txt`).
+
 ## Americano for 4k+2 players: near-whist designs (2026-11-19)
 
 The whist designs below cover 4k and 4k+1 players (and 4k+3 with one empty seat). 6, 10, 14, 18, 22 ...
@@ -459,9 +1515,10 @@ needs partner distances 1..2k exactly once and never 2k+1, opponent distances 1.
 
 `eval/near-whist-search.mjs` finds the bases by simulated annealing on the base round (swap moves,
 short restarts): 6 to 34 in under 12 s each, 38 in 108 s, 42 in 45 s, 50 in 8.6 min; 46 found nothing in 15 min
-(seed 1) and 54 nothing in 10 min, so those stay on greedy (`eval/near-whist-search.txt`).
+(seed 1) and 54 nothing in 10 min (`eval/near-whist-search.txt`). 46, 54 and 62 have designs since (tabu search,
+section "Tabu search finds whist designs ..." above; 46 also by SAT).
 `eval/near-whist-bases-build.mjs` keeps only bases whose developed design passes `checkNearWhist`, an
-independent pair-by-pair check. Stored: 6, 10, 14, 18, 22, 26, 30, 34, 38, 42 and 50 players. Against the greedy search on the same
+independent pair-by-pair check. Stored: 6, 10, 14, 18, 22, 26, 30, 34, 38, 42, 46, 50, 54 and 62 players. Against the greedy search on the same
 players, courts and rounds (`eval/whist-vs-greedy.txt`, a court for every four players):
 
 | players | greedy repeat partners | greedy never partner | greedy opponents | near-whist repeat partners | near-whist never partner | near-whist opponents |
@@ -476,6 +1533,7 @@ players, courts and rounds (`eval/whist-vs-greedy.txt`, a court for every four p
 | 34 | 11 | 28 | 0-4 | 0 | 17 | 1-2 |
 | 38 | 15 | 34 | 0-5 | 0 | 19 | 1-2 |
 | 42 | 24 | 45 | 0-5 | 0 | 21 | 1-2 |
+| 46 | 37 | 60 | 0-5 | 0 | 23 | 1-2 |
 
 With fewer courts than tables the design is dealt into rounds as before (26 players on 3 courts: 52
 rounds, 0 repeats, against greedy's 25 on the same 52 rounds), and the page hints that round count.
@@ -4624,12 +5682,11 @@ rounds left go first, so they finish together) and which match gets which court 
 `printpack.mjs` builds one printable page set on the organiser's letterhead: a
 cover (league, season, logo, contact), the full schedule, one page per team
 (home/away, byes marked) and an optional rules page. It reuses the licence-key
-check from `ventures/wall-framing-takeoff` (`licence.mjs`; the provider's
-validate call is from memory of its docs and unrun). The card in `index.html`
-shows only when `CHECKOUT_URL` in `checkout.mjs` is a plain https link, which
-is empty today, so nothing is for sale. The schedule, CSV, calendar, web page
+check as the sibling packs (`licence.mjs`, `paddle.mjs`). The card in
+`index.html` shows only once `checkout.mjs` carries a Paddle price id (the
+2026-11-25 note below), so nothing is for sale today. The schedule, CSV, calendar, web page
 and score sheets stay free. The key is an honest-buyer convenience, not copy
-protection; the code is MIT. Checked: `node --test printpack.test.mjs`
+protection; the code is FSL-1.1-MIT. Checked: `node --test printpack.test.mjs`
 (5 cases: a page per team with each game once and the bye, escaping of every
 typed field, SVG and non-hex colour refused, the card dark, the key check never
 throwing offline); whole suite 312 passing. Not checked: a real checkout, or
@@ -4642,7 +5699,7 @@ the pack in a browser print dialog.
 - **Strength of the remaining schedule (2026-11-03).** `divisionsRemaining(schedule, resultsText)` in `divisions.mjs` lists, per division, each team's games left and the average points per game of the opponents still to face (opponents with no games count as the division average), hardest run-in first. CLI: `node divisions.mjs spec.json --results results.txt --remaining`. Informational, not a prediction. One `divisions.test.mjs` test on the made-up example league (70 tests pass) and a CLI run; no page button yet; made-up results only. The multi-division page got a "Download strength of remaining schedule" button on 2026-11-04 (browser-clicked in eval/browser-click.mjs, 25-line file from the made-up example league).
 - **Missing-scores chase list for multi-division leagues (2026-11-03).** `divisionsOverdue(schedule, resultsText, today)` in `divisions.mjs` lists every game dated before today with no typed result, per division and in date order (a pair's typed results are matched to its meetings earliest first, as the single-league `overdueResults` does; rejected lines are ignored, `divisionsStandings` already reports them). CLI: `node divisions.mjs spec.json --results results.txt --overdue [YYYY-MM-DD]`; page: "Download missing-scores list (text)". Checked by one `divisions.test.mjs` test on the made-up example league (68 tests pass), `page.test.mjs` (48 pass) and a CLI run. Not clicked in Chromium; made-up results only.
 - **Team withdrawals for multi-division leagues (2026-11-04).** `applyDivisionWithdrawals(schedule, text)` in `divisions.mjs` removes a team's remaining matches, one line per team: `U10/Hawks` (all remaining) or `2026-11-03 U10/Hawks` (on or after that night). Played matches stay, nothing else moves, a team of the same name in another division is untouched, and each notice names the opponents left with fewer games so the league can decide how earlier results count. `validateDivisions` accepts a withdrawn team's missing pairs (never more meetings than expected) and skips the home/away balance check for a division with a withdrawal. CLI: a `withdrawals` field in the spec JSON prints notices to stderr. Two `divisions.test.mjs` tests on the made-up example league (`divisions.test.mjs` + `page.test.mjs`: 127 pass); not on the page yet, made-up leagues only.
-- **Set scoring for volleyball (2026-11-03).** `standings(teams, results, { setScoring: true })` reads each score as sets won and awards points the FIVB way: a win by two or more sets earns the full win value (3) and the loser 0; a one-set win (3-2) earns 2 and the loser 1. Default scoring is unchanged. Checked by one calc.test.mjs test on made-up results (175 tests pass). A "Volleyball set scoring" checkbox on the single-league page (2026-11-04) passes it to the standings table and the download; checked by a page.test.mjs wiring test and, since 2026-11-04, clicked in Chromium (`node eval/browser-click-single.mjs`: three made-up teams, 3-2 and 3-0 results; unticked Aces 6, Blockers 0; ticked Aces 5, Blockers 1; unticking restores 6). Not checked against a real league's table.
+- **Set scoring for volleyball (2026-11-03).** `standings(teams, results, { setScoring: true })` reads each score as sets won and awards points the FIVB way: a win by two or more sets earns the full win value (3) and the loser 0; a one-set win (3-2) earns 2 and the loser 1. Default scoring is unchanged. Checked by one calc.test.mjs test on made-up results (175 tests pass). A "Volleyball set scoring" checkbox on the single-league page (2026-11-04) passes it to the standings table and the download; checked by a page.test.mjs wiring test and, since 2026-11-04, clicked in Chromium (`node eval/browser-click-single.mjs`: three made-up teams, 3-2 and 3-0 results; unticked Aces 6, Blockers 0; ticked Aces 5, Blockers 1; unticking restores 6). Not checked against a real league's table. **2026-11-20: the rest of the page now counts the same points.** Before, only the table used set scoring; the play-off race, play-off odds, weekly post and head-to-head mini-table counted plain wins, and on random volleyball leagues the race called a team clinched that could still finish fifth. One `matchPoints()` helper now feeds all of them. The race searches all five outcomes of a match (exact up to 8 remaining matches under set scoring, the same work as 3^12), and the odds simulate one-set wins as often as the typed results contain them. Checked by three calc.test.mjs tests that fail on the old code, one of them exhaustive over every 3-0/3-2/2-3/0-3 outcome in 60 random leagues.
 
 ## Clinch watch (multi-division, 2026-11-03)
 
@@ -4679,3 +5736,904 @@ still to play. Points only, ties counted against the team tested, so "clinched" 
 **Duty rota on the multi-division page (2026-11-10).** The snack stand / scoreboard / field set-up rota (CLI `--duties`, 2026-11-07) now has a box and a "Download team duty rota (text)" button on `multi-division-league-schedule.html`. It runs `assignDivisionDuties` and refuses to download if `validateDivisionDuties` finds a fault; bad lines are reported, not guessed. Checked: `page.test.mjs` (53 pass, one new source assertion), `divisions.test.mjs` (92 pass) and a Chromium click in `eval/browser-click.mjs` (download has the duties, 46 lines on the example league). Made-up league only; no real league's rota compared. Next: a per-team duty list in the print pack.
 
 **Team sheets with duties, to print (2026-11-10, later).** `divisionsTeamSheetsHtml(schedule, { title, contact, duties })` in `divisions.mjs` writes one printable page per team: its fixtures in date order (date, time, court, venue, home or away, opponent, official when assigned) with a "Your duty" column filled on the nights `assignDivisionDuties` gave it one, a games-and-duties count, the organiser's contact line, and a final duty-rota page night by night with unfilled slots marked "no team free, find a volunteer". A team with two games in a night carries its duty on the first row only. Teams that share a name in two divisions get a sheet each. Page: "Download team sheets to print" on `multi-division-league-schedule.html`, with a title and contact box; duties are optional (no duty column or rota page without them) and the download is refused when `validateDivisionDuties` finds a fault. CLI: `node divisions.mjs spec.json --team-sheets > sheets.html` (spec fields `duties`, `title`, `contact`). This is the multi-division counterpart of the single-league print pack and, unlike that one, free and unbranded (no logo or accent). Checked: `divisions.test.mjs` (93 pass; new test: every match on both teams' sheets, duty cells equal the rota rows and sit on the team's own night, rota page, unfilled marked, title and hostile team names escaped), `page.test.mjs` (54 pass), and the Chromium click in `eval/browser-click.mjs` (downloads `team-sheets.html` with the duty column and rota on the example league). Made-up league only; not printed on paper, no real league's rota compared.
+
+## Officials pick their own games on the league page (2026-11-20)
+
+`officiating.mjs`, wired into `server.mjs`. The organiser lists officials in the browser page's format
+(`Sam Ortiz (Hawks): Tue, Thu max 8`) in a new Officials box in `/admin`. Every game gets one official by
+`assignOfficials`' rule (least loaded, then fewest games with these teams), and saving pins those picks
+per fixture id, so adding an official later does not reshuffle games people were already told about,
+and a rained-out game keeps its official when the new night still suits them.
+
+Each official has a private link, `/league?t=LEAGUE_TOKEN&o=KEY` (KEY an HMAC of the name under
+ADMIN_KEY, like a captain's; a wrong key counts against the same lockout as a wrong token). It shows:
+
+- their upcoming games, with **Can't make it**: the game opens at once for everyone else; inside two
+  days it is flagged short notice and, with SMTP set, the organiser (REMINDER_TO) gets an email;
+- **open games they can take**: only those they are free for (weekday, not their own team, not
+  already on a game at that time, under their cap), so a take can never break a rule; a second
+  official who tries the same game is told someone took it first;
+- a calendar feed of only their games (`/league/ics?t=...&o=KEY`, the same fixture event ids), which
+  drops a given-back game and adds a taken one on the next poll.
+
+Every saved pick is re-checked each time the page is built. A pick a later change broke (the game
+moved to a night the official cannot work, the official's team joined, the name left the list) is
+taken off the game and named in `/admin` with the reason; nothing stays silently wrong. `/admin`
+also lists every game with no official, each with an Assign box holding only the officials free
+for it, plus **Fill open games** (the dealing rule over the open games) and **Deal upcoming games
+again**. The league page shows who officiates the next two game nights.
+
+Tested in `officiating.test.mjs` (6 tests: keys, dealing under the rules with `validateOfficials`
+re-checking from the output, pins surviving a new official, a broken pick named, a rainout keeping
+its official, give back / take / organiser assign / fill / deal again, and the full server flow with
+the email and the feed). No real league's officials have used it yet; that is the next information.
+
+## Flighted play-offs for golf leagues (2026-11-20)
+
+`golfPlayoffs(recap, season, opts)` in `golf-playoffs.mjs`, and a "Play-offs by flight" block on `golf-league-schedule.html` under the recap, turn the season's standings into the play-off nights: consecutive places cut into flights (as even as possible, larger first, or `sizes: [8, 2]`), a single-elimination bracket per flight (byes for the top seeds of an uneven field, optional third-place match), the date and nine of each round, and a tee time or shotgun hole for every group. Every flight's final is on the last night (a shorter flight starts later); a tie across a flight cut is named, never broken. Text and CSV. Tested in `golf-playoffs.test.mjs` (6 tests, hand-checked pairings); no real league's play-off night has used it yet.
+
+## Box leagues: even boxes, results, up and down (2026-11-21)
+
+`box-league.html` and `boxleague.mjs`. Squash, badminton, tennis, table tennis and racketball clubs
+run box leagues: members ranked, split into boxes of four to six, a round robin in each box over a
+few weeks that players book themselves, then the top of each box up and the bottom down. Until now
+the generator had a challenge ladder and promotion between whole divisions, but nothing for this
+format, which club organisers otherwise keep in a spreadsheet or pay a club platform for.
+
+- **Boxes:** `boxSizes(n, size)` uses the fewest boxes at or under the target, sizes within one,
+  bigger boxes on top, never a box under 3 (when the target cannot hold without one, one box fewer).
+  Checked for every n 3-200 and target 3-8.
+- **Results:** per match on the page (two scores, or a walkover to either player), or pasted from a
+  group chat (`Ana 3-1 Ben`, `Ana beat Ben 3-1`, `Ana w/o Ben`), with bad lines named by number.
+  Games scoring checks the winner has ceil(bestOf/2) games (best of 3, 5, 7); one-score scoring
+  takes any two different numbers.
+- **Tables:** win / loss / walkover-loss points and a per-game bonus, all settable (default 3/1/0,
+  no bonus); ties by head-to-head between exactly two, then game difference, games won, seeding.
+- **Closing a round:** top `up` and bottom `down` move (top and bottom boxes excepted); a player
+  with no match played (walkovers aside) drops whatever the table says and the box below sends its
+  next best up to fill the place; leavers removed, joiners at the foot of the bottom box or of a
+  named box (`Name: 2`); then the ranked list is re-split so boxes stay even. Every move is listed
+  with its reason, and any points tie on a movement line is named with what decided it.
+- Copy (boxes and fixtures, standings), CSV of every result (formula-looking names defused), print,
+  read-only share link carrying the league in the URL; saved in localStorage; nothing uploaded.
+- Guide: `how-to-run-a-box-league.html`, a worked 14-player example whose tables and moves a test
+  recomputes from the module.
+
+Checked: `boxleague.test.mjs` (20 tests: sizes over the whole grid, fixtures, scores, standings and
+both tie paths, pasted results, one and two up/down with upsets, no-shows above and on the
+relegation place, joiners and leavers, 12 rounds of random results on 37 players with 2 up 1 down
+keeping every player once and boxes even, text/CSV/link round trip, page wiring, the guide's
+numbers). Clicked through in Chromium at phone width (example league, typed and pasted results, a
+leaver and a joiner, close, reload resumes; no console errors, no sideways scroll). Made-up players
+only; no club has run a round on it yet, which is the next information.
+
+## Swiss rounds as one weighted matching (2026-11-21)
+
+`swiss.mjs` (the pairer, moved out of `calc.mjs`, which re-exports it) and `blossom.mjs` (Edmonds'
+blossom algorithm for maximum-weight matching in a general graph, O(n^3), no dependencies).
+
+The old pairer took the top player, gave that player the nearest-score opponent not yet met, and
+backtracked when the rest could not be paired. Colours were decided afterwards. It never paired a
+rematch, but it could not weigh one board against another, so it floated players it did not need
+to and handed out colour clashes that a different round would have avoided.
+
+Now every pair of players who have not met is an edge whose weight is a constant less a tiered
+penalty, and the round is the heaviest perfect matching:
+
+1. both players owed the same colour absolutely (colour gap past 1, or the same colour in the last
+   two games; FIDE forbids this) - left out of the graph, and only let back in, at the top tier,
+   when no round exists without one;
+2. the score gap, squared in half points;
+3. both players with a strong claim (gap of 1) on one colour;
+4. both with a mild claim (level, alternate from last game) on one colour;
+5. Dutch order: top half v bottom half inside a score group; the lowest of a group floats down to
+   meet the highest of the next.
+
+An odd field adds a bye vertex joined only to players without a bye, priced so it goes to the
+lowest scorer, lowest seed first. Colours then go to whoever is owed them (stronger claim, larger
+colour gap, alternate from the last round the two differed, higher seed), and in round 1 the top
+seed has white on board 1 with colours alternating down the boards. If the best round would leave
+no rematch-free round after it, each of its boards is forbidden in turn and the best round that
+keeps a next round possible is taken instead.
+
+**Checked.** `blossom.test.mjs`: the matching equals brute force on 1,500 random graphs of 2-10
+vertices both with and without the maximum-cardinality rule, and on 200 graphs with weights near
+1e13 (the top tier), so the tiers stay exact in doubles. `swiss.test.mjs` (8 tests): every round
+in 24 events of 6-10 players equals the exhaustive best on (forbidden colour boards, squared score
+gap); no player ends any of 30 events of 8-40 players with three of one colour running or a colour
+gap past 2; the bye goes to the lowest scorer without one; a forced clash is still paired and
+counted; the 6-player position that trapped itself after round 3 pairs a fourth round; a
+150-player round pairs in under a second.
+
+**Measured** (`node eval/swiss-matching.mjs 40`, `eval/swiss-matching.txt`): 40 simulated events
+for each of 11 sizes from 8 to 151 players (5-11 rounds, Elo-style results with draws, the same
+seeds for both pairers), 3,560 rounds each:
+
+| | old (one at a time) | new (whole round) |
+|---|---|---|
+| boards both owed the same colour absolutely | 11,457 | 0 |
+| boards both with a strong claim on one colour | 25,235 | 6,264 |
+| players ending with three of one colour running | 4,767 | 0 |
+| players ending with a colour gap past 2 | 2,420 | 0 |
+| floating boards (players on different scores) | 13,542 | 12,372 |
+| summed score gap | 8,798 | 8,103 |
+| pairing time per round, 151 players | 1.6 ms | 38 ms |
+
+Played as deep as they go (n-1 rounds even, n odd; 8 sizes from 6 to 20 players, 40 events each)
+the new pairer reached the last round in every event at 6, 7, 8, 10 and 16 players and fell at
+most 0.15 rounds short on average elsewhere; the old one stopped sooner than the new one in 59 of
+320 events and later in 2. Without the lookahead the new pairer was no better here (at 6 players
+it stopped sooner than the old one in 11 of 40), because a round that is best on its own can leave
+a field with no fresh opponents for the next one.
+
+The page's status line now says how many boards float and, when every possible round needs one,
+how many boards could not give both players their colour. The Swiss guide's worked example was
+redone on the new pairer: its round 2 now gives all six players their due colour where the old one
+gave two boards a clash, with the same single float.
+
+**Not done:** repeat-float rules (landed the same day, next section),
+accelerated pairings for big opens, the top-scorer colour exception in the last round, and a
+check against bbpPairings or JaVaFo on the same positions. No real event has been paired on it.
+
+## Repeat floats (2026-11-21)
+
+FIDE's Dutch rules (C.04.3, criteria C.14 to C.17) try not to float the same player the same way
+two rounds running: a player who was paired down last round (or took the bye, which counts as a
+downfloat) should not be paired down again, nor one paired up be paired up again, and the same
+two rounds back, in that order of priority. The pairer did not track floats before.
+
+`floatHistory(players, games, byes, byeRounds)` in `swiss.mjs` rebuilds who floated in every
+round from the games in the order they were played: a player's k-th game or bye is their round
+k, scores are taken before each round, and a bye is placed in its own round (`byeRounds`, which
+`parseSwissResults` now reads from where the `Cy bye` line sits among the results; without it,
+bye k is round k, as in an odd field). `swissPairings` adds a repeat-float tier to each board's
+penalty, between the colour tiers and the Dutch top-half order, as the Dutch criteria rank them:
+488 for a repeat downfloat, 244 for a repeat upfloat, 122 and 61 for the same two rounds back.
+Each step outweighs what the Dutch-order tier adds on one board (at most 60), and the whole tier
+on every board stays under one strong colour clash, so score gaps and strong claims rank strictly
+above it. Against mild colour claims it is weighed, not ranked: a round can trade one mild clash
+for several repeat floats. The pairing returns `repeats: {down, up}` and the page's status line
+says how many players float the same way as last round. `{ repeatFloats: false }` turns it off.
+
+**Checked** (`swiss.test.mjs`, 3 new tests): the float history on a hand-worked 3-player event
+with a bye each round; a 6-player position after two rounds where the rule pairs the two leaders
+(level) instead of floating the leader down a second time, taking a repeat upfloat instead
+(C.14 before C.15); and in 24 events of 6-10 players, every round's weighted repeat floats are
+within the Dutch-order slack (60 per board) of the fewest among all rematch-free rounds equal to
+it on absolute, score-gap, strong and mild colour tiers, enumerated exhaustively.
+
+**Measured** (`node eval/swiss-repeat-floats.mjs 40`, `eval/swiss-repeat-floats.txt`, 49 s): the
+same 440 simulated events as `eval/swiss-matching.txt` (8 to 151 players, 3,560 rounds), the
+rule off and on:
+
+| | off | on |
+|---|---:|---:|
+| players floated down again right after a downfloat or bye | 3,082 | **2,046** (-34%) |
+| players floated up again right after an upfloat | 2,593 | **1,711** (-34%) |
+| downfloats repeating two rounds back | 2,084 | 1,583 |
+| upfloats repeating two rounds back | 1,682 | 1,268 |
+| floating boards | 12,372 | 12,373 |
+| summed score gap | 8,105 | 8,077.5 |
+| boards both owed one colour absolutely | 0 | 0 |
+| strong / mild colour clashes | 6,264 / 8,221 | 6,368 / 8,355 |
+| events that stopped early | 0 | 0 |
+
+The largest fields gain most (151 players: repeat downfloats 8.2 to 3.8 per event, upfloats 6.0
+to 1.1), because a big score group has many ways to choose who floats. Strong colour clashes rose
+1.7%: a round never takes a strong clash to save a float (that tier ranks above), so the rise
+comes from the events running differently afterwards (other scores, other colour histories), not
+from a trade inside a round. The remaining repeats are mostly forced by an odd score group, where
+someone must float and the score tier comes first.
+Played as deep as they go (`node eval/swiss-matching.mjs 40`, rerun with the rule on; the file
+keeps the run before it), the pairer still reached the last round in every event at 6, 7, 8 and
+12 players and stopped before the old one-at-a-time pairer in 4 of 320 events (2 before; the old one stopped first in 62).
+
+**Not done:** the score-difference criteria among repeat floaters (C.18-C.21). The side-by-side
+with bbpPairings started on 2026-11-21 with its two published FIDE 2025 positions (next section).
+No real event has been paired on it.
+
+## FIDE TRF files, missed rounds and the 2025 bye rule (2026-11-21)
+
+A club that started an event in Swiss-Manager or Vega can now carry it on here, and an event run
+here can go to a rating officer or an endorsed pairing program. `trf.mjs` reads and writes the FIDE
+Tournament Report File (TRF-16, with the TRF(x) extensions JaVaFo and bbpPairings read, `XXR` for
+the number of rounds): `parseTrf` reads the fixed columns (start rank, name, rating, title,
+federation, FIDE id, points, and one 10-column block per round), `trfToResults` turns it into the
+page's two boxes, `swissToTrf` writes the page's event back out, and `pairingsList` prints a round
+in bbpPairings's output format (`boards`, then `white black` start ranks, `n 0` for the bye) so the
+two can be compared line for line. On the page: "Carry on an event ... open its FIDE TRF file"
+(read in the browser, nothing uploaded) and "Download TRF". Usage events `swiss_trf_opened` and
+`swiss_trf_downloaded`.
+
+A TRF carries rounds the results box could not say, so `parseSwissResults` learned them, read in
+order with each line placed in its round:
+
+- `Cy half bye`, `Cy full bye` (requested byes), `Cy absent` or `Cy zero bye` (no points);
+- `Ben forfeits to Ana` (and the existing `Ana w/o Ben`): Ana scores without playing. Before this
+  change a Swiss walkover was stored as a played game, so it gave both players a colour and banned
+  them from meeting again; now it is unplayed, as FIDE treats it and as bbpPairings's reader does
+  (only played games forbid a rematch, `forbiddenPairs` in its `dutch.cpp`);
+- a forfeit win or a full-point bye counts as having had the pairing bye (the 2025 Dutch rules;
+  bbpPairings's `eligibleForBye`), a half-point or zero bye does not;
+- a requested bye written after the last round's results is for the round about to be paired:
+  that player sits it out (`absent` in the result), which is how a TRF pre-enters an absence;
+- `# Round 2` lines are notes, skipped (the TRF import writes them).
+
+`swissPairings` takes the new fields (`extra` points, `byeBlocked`, `unplayed`, `absent`,
+`gameRounds` and `extraRounds` so float history keeps unplayed rounds in place) and two rules:
+
+- **C.9 of the 2025 Dutch rules**: the pairing bye goes to the player with the fewest unplayed
+  games, after score differences and before colours (`UNPLAYED` = 2.5e7 a game, three at most);
+- the bye's distance from the bottom of the table now counts twice inside the Dutch-order tier,
+  so it outweighs the in-group order of the boards it frees. Without it the C9 example tied (bye to
+  seed 3 or seed 4, both on 0 points) and took seed 3.
+- `groupOrder: "seed"` orders each score group by start rank, as the Dutch rules do; the page's
+  default stays Buchholz then Sonneborn-Berger, and a checkbox (ticked when a TRF is opened) picks
+  seed order.
+
+**Checked** (`trf.test.mjs`, 9 tests): bbpPairings's test suite encodes the two FIDE 2025 rule
+examples it must pair (`test/tests/dutch_2025_C5`, `dutch_2025_C9`, Apache-2.0; read as data, not
+run). Both now pair exactly as bbpPairings's expected output: C5 (an absence pre-entered for round
+3) `1 5 / 3 2 / 6 0`, and C9 `2 1 / 3 5 / 4 0`. Before this change C9 could not even be entered
+(no way to say "absent in round 1"), and with the absence but without the C9 rule the bye goes to
+seed 5, who had already missed round 1. A page event with a half bye, a forfeit and an absence
+goes page -> TRF -> page with every score, Buchholz, unplayed count and the next pairing
+unchanged; the TRF's points column matches the table for every player.
+
+**Measured** (the two simulations rerun on the same seeds, `eval/swiss-repeat-floats.txt` and
+`eval/swiss-matching.txt` now hold this code's runs): the doubled bye weight is close to neutral.
+With the repeat-float rule on, over 3,560 rounds: repeat down-floats 2,046 to 2,045, repeat
+up-floats 1,711 to 1,714, floats 12,373 to 12,391 (+0.15%), strong colour clashes 6,368 to 6,350;
+played to the end, the pairer stopped before the old one-at-a-time pairer in 4 of 320 events
+(the committed run before it said 2), with the same mean rounds.
+
+**Not done:** two positions are a start, not a side-by-side. bbpPairings still was not built (this
+session's tool policy refused running a fresh clone's Makefile, as an earlier one did) and
+lichess.org, whose Swiss events are paired by bbpPairings and export as TRF, did not answer through
+this session's proxy. A run that may build bbpPairings can now feed it `swissToTrf` output
+directly (`bbpPairings --dutch event.trf -p`) and diff against `pairingsList`. The Dutch rules'
+last-round exception for absolute colours of players above half the maximum score, and its
+transposition order inside a score group, are not modelled.
+
+## Checked against real published pairings (2026-11-21)
+
+`eval/swiss-vs-published.mjs` replays real Swiss events round by round: it opens each pre-round TRF
+the way the page does (`eval/swiss-replay.mjs`), pairs it, and counts how many of the boards the
+event actually used it reproduces. The events are gbtami/swisspairing's fixtures (MIT, fetched by
+`eval/swiss-vs-published-fetch.sh`, not copied here): six over-the-board events rebuilt from
+chess-results.com (Aeroflot Open 2026, Budapest Spring Festival A and B, Graz A, Prague D, Spring
+2026 ChessHouse; 83 to 357 players, 9 rounds) and three lichess events (paired there by bbpPairings).
+
+**Fixed:** a TRF name ending in a full stop (`Volodin Alexandr E.`, as chess-results writes them)
+could not be read back, because the results reader drops a trailing full stop; 38 of the 54
+chess-results rounds failed to open. `teamIndex` now also matches a name without its trailing full
+stop when only one name does.
+
+**Changed: the Dutch-order tier.** Measured first, the pairer reproduced 44.7% of later-round boards.
+Same-half pairs in a score group cost nearly nothing in the order tier, and colour-forced
+transpositions were tie-broken arbitrarily. Edge weights are now built at 1/2048 of the tiers
+(`FINE`; `ABS` 1e13 to 1e12, still above a board's lower tiers), an S1-S2 board costs `(h - i) x j`
+(the lexicographic transposition order, approximately) and a same-half board more than any
+transposition (`dutchOrderFine`). `dutchOrder: "legacy"` keeps the old order.
+
+| chess-results, players who played, board recall | before | now |
+|---|---|---|
+| rounds 2+, six events | 0.447 | 0.595 |
+| rounds 2+, the three held-out events | 0.428 | 0.578 |
+| round 1 (exact rounds) | 0.732 (4 of 6) | 0.732 (4 of 6) |
+| lichess, rounds 2+ | 0.475 | 0.521 |
+
+The decision rule was written down before scoring (`eval/swiss-vs-published.md`); the first variant
+failed it (tied weights swapped adjacent round-1 boards), and the corrected one shipped is a disclosed
+post-hoc retest. On the 440 simulated events: floats +1.1%, strong clashes -0.6%, repeat floats
+flat, up-floats two rounds back +8.5%, a 151-player round 33 to 59 ms. The Swiss guide's round 2
+now shows the Dutch pairing (Ben-Ana, Fay-Eli, Dee-Cy). Still not the Dutch system: 59.5% is closer,
+not equal; a bracket-by-bracket pass is next.
+
+## Bracket-by-bracket Dutch pairing (2026-11-21)
+
+`swissPairings` now pairs a round the way FIDE's Dutch system (C.04.3) does: one score bracket at
+a time, from the top (`pairing: "bracket"`, the default; `pairing: "matching"` keeps the whole-round
+matching above). For each bracket, the moved-down players (MDPs) from the bracket above come first,
+then its residents:
+
+1. **Stage A** is one maximum-weight matching over every player still unpaired, so the rest of
+   the round always stays pairable (criterion C4). Tiers on each board: a board inside the bracket
+   (C5, most pairs), score differences (C6), boards in the next bracket for the players floating
+   into it (C7), colours, repeat floats, a coarse Dutch order. Its boards inside the bracket decide
+   who is paired there and who floats down.
+2. **Stage B** works on the players paired in the bracket only. It holds the best colour and float
+   value fixed and chooses partners one S1 player at a time from the top, each taking the earliest
+   S2 player (then the S1 player nearest the boundary, an exchange) that still allows that value.
+   The MDPs are S1 against the residents first, then the residents left over split into their own
+   S1 and S2, as in the rules. The last optimal matching is reused while it already gives the next
+   S1 player their best partner, so a 357-player round 1 takes 1.1 s.
+3. **The pairing bye** (2025 C5) goes to the lowest score that still lets the rest of the round
+   pair, decided before any bracket, then by fewest unplayed games (C9) and from the bottom.
+
+If a bracket cannot be completed, or (with lookahead on) its round would leave no rematch-free round
+after it, the whole-round matching pairs instead; `method` says which one did.
+
+**Checked against real events** (`node eval/swiss-vs-published.mjs <fixtures>`, the same
+gbtami/swisspairing data as above; decision rule written first, `eval/swiss-bracket-dutch.md`):
+
+| condition `played`, rounds 2+ | whole-round matching | bracket by bracket |
+|---|---|---|
+| held-out chess-results events, board recall | 0.578 | 0.809 |
+| all six chess-results events, board recall | 0.595 | 0.891 |
+| exact rounds (chess-results, all rounds) | 5 | 15 |
+| lichess events, board recall | 0.521 | 0.590 |
+
+Aeroflot rounds 1-5 and Prague D rounds 1, 3 and 4 now come out board for board as the arbiters
+published them. The first full run had seen the held-out events before a completeness bug was fixed;
+the doc lists every change and when it was made. `swiss.test.mjs` adds three tests (a textbook
+round 2 where colours outrank the order, an odd group's lowest player floating to the top of the
+next, whole simulated events valid). The two tests that check the whole-round matching's own
+optimality now name `pairing: "matching"`. Still not the Dutch system to the letter (ChessHouse
+reads 0.527; the exact exchange order and the C.8 look-ahead are approximated), so it is still
+not a substitute for an endorsed program in a rated event.
+
+## FIDE exchange order between S1 and S2 (2026-11-21, later)
+
+When a score bracket cannot be paired top half against bottom half at its best colour and float
+value, the Dutch rules swap players between the halves in a fixed order (article 4.3: fewest
+swapped, then the smallest pairing-number difference, then the highest top-half number moved, then
+the lowest bottom-half number). The pairer now tries swaps in exactly that order (`exchangeFor` in
+`swiss.mjs`) and pairs the new top half only against the new bottom half; before, it offered a
+top-half player other top-half players from the middle up, which could pair two bottom-half
+players together. On the six real chess-results events: 4,290 to 4,297 published boards matched,
+later-round recall 89.1% to 89.3%, no round worse (Budapest B round 7 74% to 84%); lichess 636 to
+640 boards; 440 simulated events still all pair. Only 25 of 975 brackets needed a swap, so most
+of the remaining gap is elsewhere (NEXT.md). FIDE's colour-criteria order (C.12 before C.13) was
+also tried and changed no board. Measurements: `eval/swiss-exchange-order.md`.
+
+
+## The lichess gap is mostly the file's ratings, not the pairer (2026-11-22)
+
+On the six chess-results events the pairer now reproduces 99.2% of later-round boards, but on the
+three lichess Swiss events only 58.3% of all boards (689 of 1,182), and round 1, which has no
+history at all, only 12% and 16% on the two big events. Round 1 of a Dutch Swiss is just "top half
+against bottom half in rating order", so a 12% round 1 means the order is wrong, not the rules.
+
+The cause is the ratings in the file. lichess pairs each round on the players' live ratings, and the
+TRF it exports carries the ratings at export time: after the whole event (11 to 14 bullet and blitz
+games) and possibly weeks of other games. In the 2026-02-14 event, the top seed met the player the
+file ranks 67th of 148 present, not the 75th; the published round-1 boards are a clean top-half
+against bottom-half split, only in an order a few hundred rating points of drift away from the
+file's. The replay's recall also climbs round by round as the file's ratings get closer to the ones
+used (0.12, 0.39 ... 0.93, 0.85 on that event), which is what drift predicts and a rules defect
+would not.
+
+**Test** (`node eval/lichess-live-ratings.mjs <fixtures>/lichess [K ...]`): before replaying round k,
+each player's rating is walked back from the file's value over rounds k to the last, one game at a
+time, by K x (score - expected) (an Elo-style step standing in for lichess's Glicko-2, whose
+rating deviations the file does not hold), and the pairing numbers are re-sorted by that estimate.
+Condition `played`, as in `eval/swiss-vs-published.mjs`; full table `eval/lichess-live-ratings.txt`:
+
+| K | 0 (the file) | 4 | 8 | 10 | 12 | 14 | 20 | 30 |
+|---|---|---|---|---|---|---|---|---|
+| lichess boards matched | 689 (58.3%) | 721 | 758 | 789 | **803 (67.9%)** | 787 | 734 | 648 |
+| rounds 2+ recall | 64.2% | 67.8% | 70.1% | 73.3% | 73.4% | 72.9% | 68.9% | 61.4% |
+
+Every K from 4 to 20 beats the file's own ratings; past about 25 the walk overshoots and does worse. K was not chosen on the event it is scored on:
+leave one event out, the other two pick K = 12 each time, and the held-out events score 361/618
+(was 311), 341/448 (was 277) and 101/116 (unchanged): 803 of 1,182, 67.9%. The pairer was not
+changed. Round 1 stays low (0.24 and 0.28 on the big events) because a single K cannot undo
+Glicko-2 steps that differ per player, or games played outside the event.
+
+**What it means.** The lichess fixtures cannot score a Dutch pairer to the board until they carry
+the ratings each round was paired on; the 58% was mostly a measurement of rating drift. They stay
+in the replay as a regression check, now best read through this script. For the product nothing
+changes: a club pairs its own event from the ratings it enters, and the page pairs on those
+(FIDE's Dutch rules fix the order at the start). Test: `lichess-live-ratings.test.mjs` (the
+back-out's direction, and re-numbering keeps every pairing).
+
+## Big brackets kept the two-rounds-ago float rule (2026-11-22, later)
+
+After the S1-against-S2 fix (below), two of the 48 later rounds on the six chess-results events still
+differed, both first on **who floats**. Prague round 5, the 1-point bracket: 52 residents and one
+moved-down player, so one resident floats. The arbiters floated 332; the pairer floated 355, whose
+round-3 bye counts as a downfloat two rounds back (FIDE C.16). Both choices give 287 the same colour,
+so C.16 should have decided it, and the pairer ignored it.
+
+The cause was arithmetic, not the rules. `dutchFloaters` and `mdpFloaters` score each board and
+float seat by a 7-digit criteria vector (C.12 colours down to C.17 upfloats two rounds back) packed
+into one integer weight, and the weight must stay under 2^50 to stay exact. Every digit had radix
+"players + 1", so a 51-player remainder had room for only 5 digits and dropped C.16 and C.17. Any
+bracket over about 45 players lost them. `lexRadix` now gives each digit only the room it can use:
+a digit's total over one matching is at most the number of players who touch a board or seat where
+it is 1 (and at most the number of boards), so the C.16 digit in that bracket needs 3 values, not 52.
+All 7 digits fit; trailing ones are dropped only if even these bases pass 2^50.
+
+Replayed (`node eval/swiss-vs-published.mjs <fixtures> --pairing bracket`, condition `played`;
+`eval/swiss-big-brackets.txt`):
+
+| | chess-results boards | later rounds | exact rounds | lichess boards |
+|---|---|---|---|---|
+| before (eval/swiss-stage-b.txt) | 4,890 / 5,083 | 99.1% | 50 / 54 | 689 / 1,182 |
+| digits sized to what they can reach | **4,892** | **99.2%** | **51** | 689 |
+
+Prague now matches the published pairings in all nine rounds; five of the six events match every
+later round. The 440 simulated events (`eval/swiss-repeat-floats.mjs 40`,
+`eval/swiss-big-brackets-sim.txt`): every
+total is identical to before (repeat downfloats 2,137, upfloats 1,749, strong 6,591, mild 8,186), since
+no simulated bracket reached the size where digits were dropped.
+
+**Graz round 4 is left, and may not be the rules.** At 2.5 points (42 players, MDP 112 takes 3),
+the arbiters floated 21 (rated 2430, tenth in the bracket); the pairer floats 152, the bracket's
+last player. A new diagnostic, `node eval/swiss-bracket-colours.mjs <fixtures> <event> <round>
+<score>`, counts unmet colour claims on the boards touching a bracket: both pairings leave 2 boards
+with a shared claim (1 strong), both floaters claim black strongly, and neither has floated in the
+last two rounds. The 2-point bracket below repeats the pattern (they float 19, we float 274), again
+with no colour difference. With every criterion we model tied, the Dutch order floats the last S2
+player, so the published choice comes from something we do not see in the file (a criterion lower in
+the round, or an arbiter's change). Round 1 of Budapest B and Graz (the first round's order) and the
+lichess events (acceleration, late joiners) are the rest of the gap. Test: `lexRadix` keeps C.16 in a
+51-player bracket where the old radix kept 5 digits (`swiss.test.mjs`).
+
+## Inside a bracket: S1 meets S2, and MDPs choose first (2026-11-22)
+
+After the Dutch-order downfloaters (below), 25 of the 27 missed later rounds on the six
+chess-results events first differed only in **who meets whom** inside a bracket that already
+floated the right players (`eval/swiss-miss-brackets.mjs`). A new dump,
+`node eval/swiss-bracket-dump.mjs <fixtures> <event> <round> [score]`, prints one bracket's players
+with their colour history and last two floats beside our boards and the published ones. Reading
+the smallest two brackets by hand found two causes, both now fixed in `bracketMate`:
+
+1. **S1 could take a partner no transposition gives.** In a homogeneous bracket or remainder that
+   needs no exchange, the Dutch candidates are transpositions of S2: every board is S1 against S2.
+   `exchangeFor` returned nothing when no exchange was needed, so the S1 players then took their
+   partners with S1-S1 and S2-S2 boards allowed, and an S1 player could take an earlier S2 player
+   whenever some such matching reached the same colour value. Budapest B round 7, 1.5 points:
+   S1 = {57, 63, 66}, S2 = {67, 70, 83} after 71 floats; 63 (absolute white) has met 70.
+   The published round is the first transposition with one mild clash, 57-70, 63-67, 66-83; the
+   pairer gave 57 its first S2 player, 67, and reached one mild clash only through the S1-S1
+   board 63-66. `exchangeFor` now returns S1 and S2 unchanged in that case, and partners are
+   taken from S2 only. This was nearly the whole gap.
+2. **The MDPs were placed after the resident floaters were fixed.** The rules generate candidates
+   MDP by MDP: an MDP takes the earliest resident that still reaches the best value, and who floats
+   out of the remainder follows from that. Stage A had already chosen the resident floaters, so an
+   MDP could not take a resident whose pairing would make someone else float. Budapest A round 8,
+   5 points: MDP 25 and residents 1, 2, 9 are due black, 4, 18, 22 white; 1 has met 18 and 22.
+   Published: 25-4, so 1 floats. The pairer had floated 9, so 1 needed 4 and 25 took 18.
+   `mdpFloaters` now places each MDP on a matching over the paired players plus the resident
+   floaters, with one float seat per floater that any resident may take (priced by its
+   repeat-downfloat criteria, as in `dutchFloaters`). The new floaters are kept only if stage A,
+   with them barred from the bracket, reaches the same C.4 to C.7 value.
+
+Replayed (`node eval/swiss-vs-published.mjs <fixtures> --pairing bracket`, condition `played`;
+`--no-transpose` and `--no-mdp-first` switch each change off, and both off reproduce the earlier
+4,742 exactly):
+
+| | chess-results boards | later rounds | exact rounds | lichess boards |
+|---|---|---|---|---|
+| before (eval/swiss-dutch-floaters.txt) | 4,742 / 5,083 | 95.9% | 25 / 54 | 667 / 1,182 |
+| 2. MDPs first only | 4,746 | 95.9% | 25 | 669 |
+| 1. S1 against S2 only | 4,886 | 99.0% | 49 | 687 |
+| both (shipped) | **4,890** | **99.1%** | **50** | **689** |
+
+Aeroflot, Budapest A and ChessHouse now match the published pairings in all nine rounds, and
+Budapest B and Prague in every later round except Prague round 5 (1 board). The diagnostic after the change
+(`eval/swiss-miss-brackets.txt`): 2 of 48 later rounds differ, and in both the first difference is
+who floats (Graz round 4 at 2.5, Prague round 5 at 1); no round differs only in who meets whom.
+What is left on chess-results is those two rounds and round 1 of Budapest B and Graz (0.45 and 0.03:
+the first round's order, not the pairing rules). The lichess events (bbpPairings, with acceleration
+and late joiners) stay at 64% of later boards. Measurements: `eval/swiss-stage-b.txt`.
+
+On the 440 simulated events (`eval/swiss-repeat-floats.mjs 40`, `eval/swiss-stage-b-sim.txt`
+against `eval/swiss-dutch-floaters-sim.txt`, rule on): every event still pairs, absolute colour
+clashes 0, repeat downfloats 2,162 to 2,137, repeat upfloats 1,752 to 1,749, floats 12,423 to
+12,374, strong-colour boards 6,590 to 6,591, mild 8,163 to 8,186. Tests: `exchangeFor` returns
+S1/S2 when no exchange is needed, and `mdpFloaters` floats 1 in the Budapest A bracket
+(`swiss.test.mjs`).
+
+## Who floats down, chosen in Dutch order (2026-11-22)
+
+A new diagnostic, `eval/swiss-miss-brackets.mjs`, finds the highest score bracket where each missed
+round first differs from the published one and asks whether the two pairings already disagree on
+who floats down out of it. Before this change, of the 48 later rounds on the six chess-results
+events, 33 had a differing board; in 12 the first difference was **who floats**, in 21 only who meets
+whom. Reading those 12 brackets by hand gave three causes, each now fixed in `bracketMate`:
+
+1. **The floater's colour in the next bracket counted.** Stage A gave a cross-bracket board its
+   colour fit and its partner's up-float history, so a player floated because they would get their
+   colour against someone a bracket down. FIDE C.7 judges the downfloaters only by the pairs and
+   score differences they leave the next bracket; their colours are the next bracket's business.
+   Graz round 9: three players on 7 points, all due white; the arbiters paired 7-11 and floated 21,
+   the pairer floated 11 because 11 suited 10 (on 6.5) better.
+2. **The remainder was assumed to be the residents after the first M1.** When a moved-down player
+   could not take the first resident (a rematch), the coarse Dutch order judged the remainder's
+   S1/S2 split on the wrong players. Stage A now runs a second time with the remainder its MDP
+   boards actually leave (Aeroflot round 8, 5.5 points).
+3. **A coarse order picked the floaters.** In the rules, who floats out of a homogeneous remainder
+   falls out of the first candidate in Dutch order that reaches the best value: S1 takes the
+   earliest S2 players it can, and whoever is left in S2 floats; if no candidate without an exchange
+   reaches that value, exchanges are tried in article 4.3 order first. `dutchFloaters` replays
+   exactly that over the remainder plus stage A's floaters, with floating priced by the player's own
+   repeat-downfloat criteria (C.14, C.16) and an S1 player floating or pairing inside S1 counted as an
+   exchange. The new choice is kept only if stage A, with those players barred from the bracket,
+   still reaches the same value on C.4 to C.7 (the round completes, as many pairs, the same score
+   differences and next-bracket pairs); otherwise stage A's stands. Chesshouse round 9, 6 points:
+   the only candidates at the best value need one exchange, S1' = {6, 13}, and S2' = {12, 17, 25} in
+   order gives 6-12, 13-25, 17 down, as published; a greedy without the exchange order floated 12.
+
+Replayed (`node eval/swiss-vs-published.mjs <fixtures> --pairing bracket`, condition `played`,
+step by step):
+
+| | chess-results boards | later rounds | exact rounds | lichess boards |
+|---|---|---|---|---|
+| before (main, eval/swiss-bracketed-names.txt) | 4,694 / 5,083 | 94.8% | 19 / 54 | 640 / 1,182 |
+| 1. next-bracket colours out of the floater choice | 4,705 | 95.0% | 20 | 653 |
+| 2. + the remainder the MDPs leave | 4,703 | 95.0% | 21 | 658 |
+| 3. + Dutch-order floaters, fewest exchanges only | 4,740 | 95.8% | 24 | 661 |
+| 3. + exchanges in article 4.3 order (shipped) | **4,742** | **95.9%** | **25** | **667** |
+
+The `open` condition (the pairer also chooses who sits out) moves from 3,564 to 3,593 boards. No
+event got worse: Chesshouse 97.5% to 98.7% later-round recall, Budapest B 92.5% to 95.1%, Graz 91.7%
+to 93.1%, Prague 97.3% to 98.0%; the lichess events (bbpPairings) gain 2 to 5 points each. The
+diagnostic after the change (`eval/swiss-miss-brackets.txt`): 27 rounds differ, the first difference
+is who floats in 2 and only who meets whom in 25, so the gap left is mostly stage B (which S1
+player meets which S2 player inside a bracket that floats the right people). Tests: two brackets
+from the replay as unit cases in `swiss.test.mjs` (`dutchFloaters`), the second fails without the
+exchange order. Brackets over 160 players keep stage A's floaters (one matching per player).
+Measurements: `eval/swiss-dutch-floaters.txt`.
+
+The cost, on the 440 simulated events (`eval/swiss-repeat-floats.mjs 40`,
+`eval/swiss-dutch-floaters-sim.txt` against `eval/swiss-exchange-sim.txt`, rule on): every event still
+pairs and no board breaks an absolute colour claim, but repeat downfloats rise 2,120 to 2,162,
+repeat upfloats 1,699 to 1,752 and strong-colour boards 6,454 to 6,590 (mild 8,222 to 8,163). That is
+the price of no longer letting a floater's partner and colours in the next bracket steer the choice,
+which the Dutch rules do not do; the real events, which is what the rules are judged on, all
+improved.
+
+## Round 1 was paired on an earlier list (2026-11-22, later)
+
+The last two round-1 misses on the chess-results events (Budapest B 0.45, Graz 0.03 of boards) were
+not the pairing rules. Round 1 of a Dutch Swiss is fixed by the ranking alone: S1 meets S2 board by
+board. So the published round 1 spells out the order the arbiters ranked the bottom half in, and
+`eval/swiss-round1-ranking.mjs` reads it back: it takes the longest increasing run of S2 pairing
+numbers down the boards, calls everyone else moved, and puts each moved player in the slot their
+published board gives them. Then it replays every round of the event on that order.
+
+| Event | Moved in round 1 | Round 1 | Rounds 2-9 |
+|---|---|---|---|
+| Budapest B | 83 (no FIDE rating in the file, ranked last) paired as if ranked before 60 (1837) | 0.45 to exact | exact on the file's order; 4 of 8 miss on round 1's |
+| Graz A | 167 (2135) before 142 (2190); 232 (2043) before 166; 213 (2078) before 169; 273 and 275 (about 1950, at the end of the file) before 209 and 222 | 0.03 to exact | 7 of 8 exact on the file's order (round 4 is the miss below); none exact on round 1's |
+| Aeroflot, Budapest A, Prague, Chesshouse | none | exact | exact |
+
+So both events were paired in round 1 on a provisional list (late entries, a national rating for an
+unrated player, ratings changed after the draw) and from round 2 on the list the TRF carries, which is
+the re-sorted one. Neither order explains all nine rounds; the two together do, apart from Graz round
+4. The TRF has no field for the list a round was paired on, so the replay cannot know it; the page
+itself pairs round 1 on the list the organiser types, which is the right input. Nothing in the pairer
+changes. Measured: `eval/swiss-round1-ranking.txt` (54 rounds: 51 exact on the file's order, 41 on
+round 1's; round 1 alone, 6 of 6 exact on the inferred order).
+
+What is left on these six events is one round: Graz round 4, where the published pairing floats 21
+(2.5 points, rated 2430) out of the 2.5 bracket and the pairer floats 152 (ranked lower, the usual
+Dutch choice). That needs a reason we have not found in the file.
+
+## Players told apart by "(id)" kept their own results (2026-11-21, later)
+
+The results box treats a bracket at the end of a line as a note (`Hawks 3 - 2 Owls (OT)`). But the
+TRF reader tells two players with the same name apart as `Name (id)` (`trfNames`), so a game whose
+black player was `0 (154)` read as a game for `0`. chess-results' ChessHouse export puts a national
+id in the name field and five players without one all read `0`: player 114 was credited with three
+players' wins, two others with none, and rounds 7 and 9 would not open ("has a bye listed more than
+one round ahead"). That was the whole ChessHouse anomaly the last two write-ups put down to
+attendance. `parseResults` now reads the line with the bracket kept first and treats it as a note
+only when a name then fails to match; `(OT)` and `(forfeit)` notes still work, and a team called
+`Hawks (U12)` now reads too (`trf.test.mjs`, 2 tests that fail without the fix).
+
+On the replay (`node eval/swiss-vs-published.mjs <fixtures> --pairing bracket`, nothing else
+changed; `eval/swiss-bracketed-names.txt`): ChessHouse later-round recall **0.527 to 0.975**, exact
+rounds 1 to 5, rounds read 7 to 9. All six chess-results events: **89.3% to 94.8%** of published
+later-round boards, exact rounds 15 to 19 of 54. Every other event's numbers are unchanged. The
+`open` condition (the pairer chooses who sits out) moves from 69.5% to 75.0% on the same events.
+
+## A Swiss pairing page of its own (2026-11-22, later)
+
+`swiss-pairing.html` and `swiss-page.mjs`. The Swiss pairer had been one card among a dozen on the
+season page, reached from a how-to page that told visitors to look for it. A club organiser running
+a Swiss on a phone now gets one page: players one per line, strongest first or `Name, rating`
+(sorted by rating, unrated after in typed order: `parsePlayerLines`); **Pair next round**; a result
+select per board (1-0, draw, 0-1, a forfeit either way) and **Save results**, which writes the round
+as result lines into the results box (`roundResultLines`, read back by `parseSwissResults`); then
+standings with Buchholz and Sonneborn-Berger, and the next round. The round in progress and the
+event are kept in the device's storage, so a closed tab or a reload resumes mid-round. TRF files open
+(carry on a Swiss-Manager or Vega event) and download; pairings print as a wall sheet with blank
+result boxes. Usage events: `swiss_page_paired`, `swiss_page_saved`, `swiss_page_trf_opened`,
+`swiss_page_trf_downloaded`, `swiss_page_example` (local only, as everywhere on the site).
+
+Why someone would use it rather than what they have: Swiss-Manager and Vega are paid desktop
+programs (Swiss-Manager Windows-only); JaVaFo and bbpPairings are free but command-line engines that
+read and write TRF by hand; lichess and chess.com pair only games played on their sites. This is free,
+runs in any browser, and its accuracy against the endorsed programs is measured: on the six
+chess-results events, given who actually played each round, 51 of 54 rounds identical and 99.2% of
+boards from round 2 on (`eval/swiss-big-brackets.txt`). The page states that figure, says it is not
+FIDE-endorsed, and names the endorsed programs for rated events. `swiss-page.test.mjs` (6 tests): the
+rating sort, results written and read back as the same games and scores, a 15-player five-round event
+with no rematch or second bye, a TRF written from the page's results that reads back and pairs on, and
+the page's links, disclaimer and the accuracy figure checked against the replay file. Driven in
+Chromium at 390 px: example, pair, save (refused with boards missing), pair round 2, reload resumes
+round 2; no horizontal scroll, no console errors.
+
+## Stage B digits sized per criterion too (2026-11-22, later)
+
+The fault `lexRadix` fixed in the floater choice ("Big brackets kept the two-rounds-ago float
+rule") was also in stage B (`bracketMate`): one radix of paired/2 + 1 for all seven colour-and-float
+criteria kept all seven only up to 66 paired players, six to about 138, five to about 198, four to
+about 498, then three, so C.15 to C.17 were silently ignored in a big open's brackets. Stage B now
+sizes each digit with `lexRadix` over the bracket's paired players (in a homogeneous bracket the
+float digits touch no one and take base 1). Measured honestly (`eval/swiss-stage-b-radix.txt`): it
+changes nothing anyone has seen. The replay's played condition is identical; the open condition moves
+one Graz board of 5,083; simulated 101 to 301-player events give the same repeat-float counts; and on
+the same histories fed to both builds (`eval/swiss-stage-b-radix-diff.mjs`), 0 of 96 rounds differ in
+any board, including 301 players with 40% draws. A latent fault, now closed.
+
+## A result entered after the round was paired: Graz round 4, and "Check a round" (2026-11-22, later)
+
+Graz round 4 was the last later-round miss on the six chess-results events: at 2.5 points the
+arbiters floated 21 (rated 2430, tenth in the bracket) where the pairer floats 152, the bracket's last
+player, and the 2-point bracket below repeated it (they float 19, we float 274). Every criterion we
+model tied, so the earlier write-up left it as "something we do not see in the file".
+
+It is in the file, one round back. Read round 3's 21 v 89 (a 1-0 win for 21 in every TRF of the event)
+as a draw, and the replay gives **all 137 published boards of round 4 exactly**, colours included:
+21 then sits on 2 points, the 2.5 bracket is even and floats no one (152 meets 39 inside it, as
+published), and 21 meets 97 inside the 2-point group, which leaves 19 to float from it, as published.
+Round 5, paired on the file as it stands, matches exactly too, so the result read 1-0 again by then.
+The fixture's TRFs were all exported after the event (each a truncation of the final file), so they
+cannot show the result the arbiters had when they paired round 4; the simplest reading is a result
+entered as a draw (or not yet entered and taken as one) and corrected before round 5.
+
+How it was found: `node eval/swiss-result-flip.mjs <fixtures>` changes one earlier game's result at a
+time (each of the other two outcomes), re-pairs the round and keeps the changes that give the
+published round exactly (`eval/swiss-result-flip.txt`). On Graz round 4 it tries the 516 changes on
+games touching a player within half a point of the 2.5 group; 21 v 89 is the only exact one. The pairer
+itself is unchanged: the 51 of 54 rounds and 99.2% of later boards stand as measured on the file's
+results, and with that one game read as a draw the six events are exact in every round from 2 on
+(given, as that replay is, who played and who got the bye).
+
+A second miss turned up on the way, of a kind the replay had hidden. `eval/swiss-vs-published.mjs`
+enters everyone without a published board as absent, the pairing-allocated bye included, so the bye
+was never compared. Checking each round from the file that records it, Budapest A round 8 gives the
+bye to 82 (1.5 points) where the pairer gives it to 90 (1 point, also never had a bye, the same
+seven games played), and three boards follow from that. The one single-result explanation is round 4's
+90 v 82 read as a 90 win instead of the draw every file shows: weaker evidence than Graz, since it
+moves only the bye. ChessHouse round 8 also differs this way (82 of 84 boards, first at
+1 point), and no single result change explains it (114 tried). Both are open in NEXT.md.
+
+**On the page: "Check a round an arbiter paired"** (`round-check.mjs`, `round-check-worker.mjs`,
+`swiss-pairing.html`). Open a TRF that includes the round, pick it, and the page re-pairs it from the
+rounds before (Dutch rules, the replay above), says how many boards and colours match and whether the
+bye does, lists the differing boards highest score group first with each player's score, and, when
+they differ, searches single earlier results near the first difference (players on differing boards
+first, latest round first) and names the one that explains the round: "read round 3's Dehtiarov (21)
+– Dovgaliuk (89) as ½-½ instead of 1-0 and the re-pairing gives every board in the file". The search
+runs in a worker: on Graz round 4 (275 players) the page answers in about 13 s, on the 21st candidate.
+For an arbiter that is a second opinion on a round before it is published, and a pointer to the
+scoresheet when a result was keyed in wrong. Tests: `round-check.test.mjs` (clean rounds check clean,
+colours and bye compared, a corrected round-2 result named as the cause of round 3's difference).
+`eval/swiss-replay.mjs` now re-exports `replayRound` from `round-check.mjs`, so the eval scripts and
+the page share one replay.
+
+## The drawn colour, and colours and byes checked against the arbiters (2026-11-23)
+
+**A metric that measured nothing.** Every chess-results table so far reported colour agreement near
+0.50, and it read as "colours are a coin flip". It was the data: the published pairing lists in the
+fixtures are not in white-black order. Who had white in round k is in the next round's TRF (each game
+there has one `w` and one `b`), and against that the first-listed player had white on 2,283 of 4,549
+boards. `eval/swiss-vs-published.mjs` now scores chess-results colours against the next TRF (the last
+round, with no next file, is not scored). Measured that way, the pairer as it stood on 2026-11-22 already
+gave the arbiters' colours on **3,937 of 3,937** reproduced boards from round 2 on.
+
+**The drawn colour (FIDE C.04.3 E.5).** The only misses left were all 84 boards of Aeroflot round 1:
+that event's draw gave the top seed black (`first_round_color: black1`), and the pairer always gave the
+top seed white. `swissPairings` now takes `initialColour: "W" | "B"` (default `"W"`, the old behaviour):
+round 1 alternates down the boards from it, and on a later board where neither player has a colour
+claim (two late entrants, say) the higher-ranked player takes the initial colour when their pairing
+number is odd, the other one when even, as E.5 says (before, the higher-ranked always took white).
+Round 1 keeps board parity rather than start-rank parity: the two agree with no one missing, and on
+the two events paired on a provisional list (Graz r1, ChessHouse r1) board parity matched 91 of 91
+boards, rank parity 77. Results, played condition (`eval/swiss-colour-truth.txt`):
+
+| colours on reproduced boards | before | after |
+|---|---|---|
+| chess-results, rounds 1-8 | 4,274 / 4,358 | **4,358 / 4,358** |
+| lichess, all rounds | 664 / 689 | 677 / 689 |
+| lichess, rounds 2+ | 655 / 664 | 661 / 664 |
+
+Who meets whom is unchanged (51 of 54 rounds exact, 4,892 boards, both runs). Lichess's gain is its
+files' own `XXC black1` line in round 1 and E.5 on claimless boards later.
+
+**TRF files and the page.** `parseTrf` reads `XXC white1` / `XXC black1` (the bbpPairings/JaVaFo
+extension) as `initialColour`; `trfInitialColour` falls back to round 1 as played (the higher-ranked
+player on an odd start rank took the drawn colour; majority of boards), and `swissToTrf` writes the line
+back. The replay (`round-check.mjs`, so "Check a round" too) uses the XXC line, else round 1 as played
+when re-pairing a later round (never for round 1 itself, where it would read the answer), else white.
+`swiss-pairing.html` has a "Top seed's colour in round 1" choice, set from the file when a TRF is opened,
+kept with the event and written into a downloaded TRF. Tests: `swiss.test.mjs` (round 1 flips; claimless
+boards follow E.5 for both colours), `trf.test.mjs` (XXC read and written, round-1 inference both ways,
+unknown with no games), `swiss-page.test.mjs` (`pairNext` passes it).
+
+**The pairing bye on every round.** The replay entered the bye recipient as absent, so who got the bye
+was never compared on most rounds (only lone-null rounds were scored, 22, and never printed). A third
+condition, `bye`, keeps the players who played plus the recipient (read from the next TRF's `U`
+result; for the last round, a lone null seat) and lets the pairer choose: **21 of 24** chess-results
+rounds and **18 of 18** lichess rounds give the same player the bye. The three misses: Graz r1 (the
+provisional list above), Budapest A r8 (82 at 1.5 where the pairer gives 90 at 1.0) and ChessHouse r8
+(160 where the pairer gives 128). The last two are still open (NEXT.md).
+
+## The pairing bye, priced inside its own bracket (2026-11-23, later)
+
+ChessHouse round 8 was one of the two byes the pairer still gave to someone other than the arbiters
+(160 in the file, 128 from the pairer). It was not a late result: forcing the bye off 128 gave all 84
+boards and the arbiters' bye. The cause was the bye's own weight. In the last bracket, stage A charges
+a bye for how far its player sits from the bottom, so the lowest-ranked player takes it when everything
+else is equal, as FIDE's Dutch order does. That distance was counted against the whole field (170
+players), so the charge for giving it to 128, five places up a seven-player bracket, was 29 against
+Dutch-order costs of 0 to 700 for the boards it freed. It now counts places from the bottom of the
+bracket, on the same 0 to 1000 scale. In that bracket every pairing that keeps the halves intact
+gives 128 a strong colour clash, so an exchange is needed; the arbiters swapped the lower S1 player
+(153 for 158), which leaves 160 the bye, and the pairer now does the same.
+
+Measured (eval/swiss-bye-bracket.txt): byes **40 of 42** (was 39), exact bye-condition rounds 25 (was
+24), played-condition boards unchanged (51 of 54 chess-results rounds exact, 4,892 boards). One open-
+condition round (Budapest B r4, which seats four players the arbiters left out) loses its bye; with the
+real field it stays exact. The last chess-results bye miss besides Graz r1's provisional list is
+Budapest A r8, where one result read differently explains it and no bye rule can (82 has 1.5 points to
+90's 1.0 on the file). Test: `swiss.test.mjs`, "the pairing bye in the last bracket", an 11-player
+event of the same shape that the old weight fails.
+
+## Clinched and out, proved past 12 games left (2026-11-23)
+
+The race table ("who has clinched, who is out") worked through every finish when 12 or fewer games
+were left. Past that it used safe bounds that let every rival win all its games at once, including
+rivals who still play each other, so a team that could no longer be caught read "alive" for weeks.
+`race-exact.mjs` now answers the same three questions per team (worst place with ties lost, worst
+place with ties won, best place) by branch and bound. Only games between two teams still in doubt
+branch: a team already over the line, or one that cannot reach it by winning out, has its games
+settled the way that helps the question. For "fewest teams above", a game where every result pushes
+one of two teams over the line forces one more, and a greedy matching on those games is the lower
+bound. Each question gets a node budget (20,000; `nodeBudget` option, 0 keeps the bounds alone);
+when it runs out, the bound stands, so "clinched" and "out" are still never wrong. The page note
+says which of the three it was (every finish tried, proved by the search, or partly bounds).
+
+Checked:
+
+- `race-exact.test.mjs`: on 400 random part-played leagues small enough to enumerate (3 to 8 teams,
+  3-1-0, 2-1-0 and set scoring, point adjustments), the search's best and worst places, status and
+  "clinched unless tied" equal the enumeration's for every team; under budgets of 1, 5 and 30 nodes
+  it never claims a status the enumeration denies. A hand case: a leader on 61 with two chasers on
+  54 who meet twice; the bounds say third at worst, the search proves second.
+- `eval/race-real.mjs` (output `eval/race-real.txt`; data `eval/data/openfootball-results.json`,
+  18 top-flight seasons 2021-22 to 2024-25 with every score, openfootball, CC0): each season replayed
+  date by date, three races asked after every match date (title, top four, safety = the top n - 3),
+  6,144 tables. Wrong calls: 0 (no clinched team finishes outside, no eliminated one inside, the
+  search never contradicts the bounds). The search settled 131 team-races earlier than the bounds,
+  285 match dates in total: title 9 teams (15 dates), top four 39 (76), safety 83 (194, up to 6
+  dates early; Serie A 2023-24 12 teams, 33 dates). 87.4% of tables were proved in full; 14 ms per
+  table on average, slowest 673 ms.
+- Not checked: the leagues' real point deductions (openfootball carries none, so the final table is
+  the one the results give) and published clinch dates.
+
+Next: a worker for the slow tables (done the same day, "Slow race tables move to a worker"), and the same search for `magic` (points that guarantee a place),
+which still assumes every rival wins out (done the same day, next section).
+
+## Magic numbers, exact (2026-11-23)
+
+The race table's last column, "more points clinch it", still let every rival win all its games at
+once. In a 20-team league that means a team fighting relegation was told it needed points that only
+exist if the other 19 all win out against each other, which they cannot. Now the number is the
+smallest total `e` such that, however a team takes `e` or more points from its games left (wins
+against the teams chasing it, which also takes points off them, or draws), no finish of the other
+games leaves it outside the places; a tie at the cut still counts against it, as "clinched" does.
+
+How: `exactMagic` in `race-exact.mjs` asks, total by total from winning out downwards, "can the others
+stop it here?" with the same branch and bound as the race, the team's own games branching too and its
+running total checked against what its unplayed games can still add up to. A new cut: the games left
+hand the chasers at most one game's points between two of them, so only as many chasers can reach the
+line as the smallest shortfalls that supply covers. The safe number seeds the search (totals above it
+are already proved), and the team gets 1,000 nodes in all (`magicBudget`); where they run out, the
+safe number stands. Within the enumeration's 12 fixtures it is read off the enumeration directly. The
+old number also said "2 more points" where one 3-1-0 game left can only give 0, 1 or 3; numbers are
+now always a total the team can score. `magicBound` keeps the old number on each row.
+
+Checked:
+
+- `magic-exact.test.mjs`: on 300 random part-played leagues (3 to 7 teams, 3-1-0, 2-1-0 and set
+  scoring, point adjustments), a brute force over every finish gives each team's true number; the
+  enumeration route, the search route (every team, alive or not) and `playoffRace` all equal it.
+  Under budgets of 1, 5 and 30 nodes the number is never below the truth. Hand case: A on 60, two
+  chasers on 57 who meet twice, two places; the old number was 7, the true one 4 (at 63 both chasers
+  can draw level with A, at 64 they cannot), and the chasers get 7 where the old method had none.
+- `eval/magic-real.mjs` (output `eval/magic-real.txt`, same 18 openfootball seasons as above, every
+  match date, title / top four / safety): 98,622 alive team-dates. Wrong: 0 (11,385 times a team went
+  on to take its number, and every one finished in the places). Never above the old number, never
+  missing where the old one was set. Smaller than the old number on 30,085 team-dates; a number where
+  the old method had none on 13,689. Safety: 24,442 of 27,094 smaller, 18.9 points smaller on average,
+  up to 47. Top four: 4,998 of 6,677, by up to 8. Title: 645 of 1,565, by up to 4. Race and magic
+  together: 86 ms per table on average (14 ms before), slowest 810 ms.
+- Not checked: published "magic numbers" from a league or broadcaster, and head-to-head or goal
+  difference inside the number (it counts a points tie against the team by design).
+
+
+
+## Slow race tables move to a worker (2026-11-23)
+
+The race table answers at once on the page thread, with 20,000 search nodes per question. On real
+seasons that left 606 of 6,144 tables (9.9%) without every best and worst place proved. A team marked
+"alive" on one of those tables might already have clinched or be out, and its "more points clinch it"
+number might be higher than it needs to be. Now the page posts those tables to `race-worker.mjs`, a Web
+Worker, and keeps the quick table on screen meanwhile. The worker asks only the questions the status
+column needs, and only for the alive teams: can enough others finish level with or above it when it loses
+out (no: clinched), must enough finish strictly above it when it wins out (yes: out), and can enough
+finish strictly above it (no: clinched unless tied). It asks them in passes of 200,000 and then
+2,000,000 nodes per question, then works out the magic numbers with 20,000 nodes per team (the page
+thread allows 1,000). After each pass that changes something it posts the table, and the page redraws it
+and says how far the search got. It stops after 30 s, and the page gives up on it after 60 s. Each answer
+is a proof or nothing, so "clinched" and "out" stay never wrong. Typing new results or changing the
+play-off size drops an answer that comes back late.
+
+Checked:
+
+- `eval/race-budget.mjs` (output `eval/race-budget.txt`): the same 18 openfootball seasons (CC0) as
+  `eval/race-real.mjs`, every table the page thread leaves unproved. Wrong calls: 0 (against the final
+  table, against the page's own calls, and no magic number raised). The worker lowered 553 magic
+  numbers (616 points in all, 1.1 per number). It settled 3 statuses the page showed alive, which is
+  only 2 team-races earlier, by 3 match dates (Bayern safe from relegation in February 2022 and Real
+  Madrid in April 2023). Alive rows with a status question still open: 75 at the page's budget, 53
+  after the worker. 1.1 s per slow table on average, 18 s at the slowest, none hit the time box.
+  What we learned: on real tables the page thread's yes/no questions already settle almost every
+  status. What was left unproved was the exact best and worst place, which the page does not show,
+  and the magic numbers, which it does show.
+- `race-worker.test.mjs`: on 200 random leagues small enough to enumerate, forced onto the search
+  route with a 1-node page budget, every status the worker settles matches the full enumeration, and
+  "alive" is the truth whenever the worker reports nothing open. On real Serie A tables a bigger budget
+  never undoes a call or raises a number. The page tests check the worker wiring and that late
+  answers are dropped.
+- `eval/browser-race-worker.mjs` (output `eval/browser-race-worker.txt`), Chromium: Serie A 2023-24
+  after its 78th match date, typed into the page with 17 safe places. The quick table appears in about
+  0.7 s and says a longer search is running. The page answers a script call in 1 to 2 ms while the
+  worker runs. The worker answers after about 1.7 s, proves every status and lowers 5 magic numbers.
+  No page errors.
+
+Not checked: a real league's own published magic numbers, and phones slower than this container.
+
+## The supply cut in the race search (2026-11-23)
+
+The magic-number search had a cut the race search lacked. When the race asks "how many rivals can
+finish level with or above this team?", every game still to play between two rivals hands them at
+most one game's points between them (3 for a win in 3-1-0 scoring). So only as many rivals can reach
+the line as the smallest shortfalls those points cover: twelve chasers who each need 7 points and
+share 24 games (72 points at most) can put at most 10 over, however the games go. `extremeCount` now
+prunes any branch where that count cannot beat the best finish already found (`supplyReach` in
+`race-exact.mjs`, shared with `canStopAt`). The answers are the same; the search reaches them sooner,
+so more tables are proved inside the same 20,000-node budget instead of falling back to the safe
+bounds.
+
+A mirror cut for the other question ("fewest rivals that must finish above": each game hands out at
+least its smallest total, and a team that stays under the line can only hold so much) was tried and
+dropped: on the same real tables it saved 48 nodes in 72,736, because the best-rank question was
+already proved in 13,108 of 13,110 cases.
+
+Checked:
+
+- `race-exact.test.mjs`: the 400-league enumeration test and the tiny-budget test still pass (the
+  cut changes no answer); new hand cases for `supplyReach`, and a twelve-chaser race that took 379,540
+  nodes without the cut (past the budget, so the page showed bounds) and 6,907 with it.
+- Every third match date of the 18 openfootball seasons, every team, races with over 12 fixtures left
+  (39,330 questions), old against new in one process: nodes 4,071,227 to 2,450,880 (40% fewer), 0
+  answers differ; questions left unproved 181 to 102. Worst place 1,814,436 to 1,125,022 nodes, worst
+  place with ties won 2,184,055 to 1,253,170, best place unchanged (72,736).
+- `eval/race-real.mjs` (output `eval/race-real.txt`), old and new run side by side on the same
+  machine: wrong calls 0; tables proved in full 5,370 to 5,538 (87.4% to 90.1%). Safety now settles
+  88 team-races earlier than the bounds (was 83), 239 match dates in total (was 194), up to 14 dates
+  early (was 6); La Liga 2022-23 went from 28 to 38 dates gained. Title and top four unchanged.
+  Race and magic numbers together: 65.0 ms per table on average against 72.4 ms before on the same
+  run, slowest 650 ms against 811 ms. (The 14 ms in the race section above was the race alone,
+  measured before magic numbers were added.)
+- Not checked: a real league's published clinch dates (none in the data).
+
+**Checkout moved to Paddle (2026-11-25).** The pack's Buy button now opens Paddle's overlay checkout, and its licence key is an Ed25519-signed token a separate billing Worker issues from Paddle's webhook and the page checks offline (`paddle.mjs`, a synced copy of `platform/billing/client.mjs`; `checkout.mjs` is generated from `platform/billing/catalogue.mjs`). The old Lemon Squeezy validate call is gone. It stays dark until the owner deploys that Worker and sets the catalogue's price id, client-side token and public key (`platform/billing/README.md`).

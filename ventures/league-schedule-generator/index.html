@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%23471b7e'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EL%3C/text%3E%3C/svg%3E">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>League Schedule Generator — free round-robin schedule maker for clubs and rec leagues</title>
-  <meta name="description" content="Free round robin schedule generator. Paste your team names and get a fair league schedule with real dates, balanced home and away, courts and time slots shared evenly, blackout dates, an optional play-off bracket, and CSV, calendar and text exports. Runs in your browser; nothing is uploaded.">
+  <title>League Schedule Generator — free round-robin schedules for rec leagues</title>
+  <meta name="description" content="Free round robin schedule generator: paste team names for a fair league schedule with dates, balanced home and away, shared courts and CSV or calendar export.">
   <meta property="og:title" content="League Schedule Generator — free, private, in your browser">
   <meta property="og:description" content="Round-robin schedules for rec leagues, youth sports, pickleball, darts and chess clubs. Dates, courts, home and away, blackout dates and play-offs.">
   <link rel="canonical" href="./index.html">
@@ -65,13 +65,22 @@
     .pf-jump { --jump-fg: #17394a; --jump-line: #c9d6db; --jump-bg: #fff; --jump-hover: #1f4e5f; --jump-margin: 8px 0 0; }
     #guides h3 { font-size: 1rem; margin: 16px 0 6px; }
   </style>
+<style>/* cta-row-phone: when the call-to-action pair wraps on a phone, each button fills its line
+   instead of leaving a ragged stack (polish 2026-11-19). Checked by platform/pages/cta-row-phone.test.mjs. */
+@media (max-width: 560px) {
+  .cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
+  .cta-row > a.cta { flex: 1 1 auto; text-align: center; margin: 0; }
+}
+</style>
+<style>/* flagship-hero */ header .eyebrow { font-size: .78rem; font-weight: 700; letter-spacing: .08em; line-height: 1.5; color: #1f3b2d; margin: 0 0 8px; } header details.hero-more { margin: 0 0 12px; } header details.hero-more summary { cursor: pointer; font-weight: 600; color: #1f3b2d; padding: 4px 0; } header details.hero-more summary:focus-visible { outline: 3px solid #1f3b2d; outline-offset: 2px; border-radius: 4px; } header details.hero-more p { margin: 6px 0 0; }</style>
 </head>
 <body>
   <header>
-    <p class="note">LEAGUE SCHEDULE GENERATOR · RUNS IN YOUR BROWSER · NOTHING UPLOADED</p>
+    <p class="note eyebrow">LEAGUE SCHEDULE GENERATOR · FREE</p>
     <h1>Make a fair round-robin league schedule in a minute</h1>
-    <p>Paste the <strong>team names</strong>, pick a <strong>start date and weekday</strong>, and get every round with <strong>real dates</strong>, <strong>home and away balanced</strong>, <strong>courts and time slots shared evenly</strong>, and <strong>blackout dates</strong> handled. Export a <strong>CSV</strong>, a <strong>calendar file</strong> for the league or one team, or <strong>plain text</strong> for the group chat.</p>
     <p class="cta-row"><a class="cta" href="#make">Make a schedule</a> <a class="cta alt" href="#make" id="cta-example">Try an example</a></p>
+    <p class="lede">Paste the team names and pick a start date and weekday. Get every round with <strong>real dates</strong>, home and away balanced, and courts and time slots <strong>shared evenly</strong>.</p>
+    <details class="hero-more"><summary>Exports and blackout dates</summary><p>Blackout dates are skipped. Export a CSV, a calendar file for the league or for one team, or plain text for the group chat.</p></details>
     <p class="note">For rec leagues, youth sports, pickleball, darts and chess clubs and office leagues.</p>
     <nav class="pf-jump" aria-label="Guides"><a href="./how-to-make-a-round-robin-schedule.html">How a round robin works</a><a href="./round-robin-schedule-by-number-of-teams.html">Rounds for 3 to 16 teams</a><a href="./multi-division-league-schedule.html">Several divisions</a><a href="#guides">All guides (30)</a></nav>
   </header>
@@ -82,6 +91,7 @@
     <label for="teams">One team per line</label>
     <textarea id="teams" rows="8" placeholder="Net Ninjas&#10;Dink Dynasty&#10;Kitchen Kings&#10;Lob Squad&#10;Spin Doctors"></textarea>
     <div class="check"><input type="checkbox" id="double"><label for="double" style="display:inline;margin:0;font-weight:400">Double round robin (everyone plays everyone twice, once at each home)</label></div>
+    <div class="check"><input type="checkbox" id="reverseLeg"><label for="reverseLeg" style="display:inline;margin:0;font-weight:400">Play the return leg in reverse order (fewer back-to-back home or away games: 8 instead of 12 at 6 teams; the last pairs of the first half meet again the next week)</label></div>
     <div class="check"><input type="checkbox" id="carryOver"><label for="carryOver" style="display:inline;margin:0;font-weight:400">Spread who you meet next (carry-over): stop the same teams always playing right after the strongest side. Runs twelve searches in the background, side by side on your device's cores: a few seconds, up to about 35 on one core for 20 teams (a home-and-away season searches both halves, not a mirror of the first; either kind then squeezes four more seasons into the gaps between them and tries fewer back-to-back games on each season's own fixtures, about 3 to 9 more seconds); may add some back-to-back home or away games. <a href="./how-to-balance-carry-over-in-a-round-robin.html">Why</a></label></div>
     <input type="hidden" id="carryOverKeep" value="" aria-label="Season picked from the frontier list">
     <div><label for="carryOverPick">When spreading, run the searches and keep the one with</label><select id="carryOverPick"><option value="balanced" selected>a balance of even carry-over and few back-to-back home or away games</option><option value="fair">the most even carry-over</option><option value="breaks">fewer back-to-back home or away games</option><option value="fewest">the fewest back-to-back home or away games possible, then the most even carry-over</option></select></div>
@@ -245,7 +255,7 @@
 
   <section class="card" id="pack-card" aria-labelledby="h-pack" hidden>
     <h2 id="h-pack">Branded season print pack</h2>
-    <p class="note">Your schedule on your own letterhead: a cover with your league name and logo, the full schedule, and one page per team to hand out. Unlock it with a licence key. The code is MIT, so the key is an honest-buyer convenience, not copy protection; the schedule and every other download above stay free. Refunds: within 30 days of purchase on request to the address on your receipt (the seller of record handles payment, tax and refunds). Nothing you type is uploaded; only the key is sent to the licence server.</p>
+    <p class="note">Your schedule on your own letterhead: a cover with your league name and logo, the full schedule, and one page per team to hand out. Unlock it with a licence key. The code is FSL-1.1-MIT, so the key is an honest-buyer convenience, not copy protection; the schedule and every other download above stay free. Refunds: within 30 days of purchase on request to the address on your receipt (the seller of record handles payment, tax and refunds). Nothing you type is uploaded; only the key is sent to the licence server.</p>
     <p id="pack-buy-row" hidden><a id="pack-buy" class="cta" rel="noopener" target="_blank">Buy a licence key</a></p>
     <p><label>Licence key <input id="pack-key" aria-label="Licence key" style="width:18em" autocomplete="off"></label> <button type="button" class="secondary" id="pack-check">Check key</button> <span id="pack-state" role="status"></span></p>
     <div id="pack-fields" hidden>
@@ -275,12 +285,15 @@
   </section>
   <section class="card" id="swiss-card">
     <h2>Swiss system: pair the next round</h2>
-    <p class="note">For chess, darts, board-game and esports events where a full round robin takes too long. List the players best seed first (the Teams box above), type finished games below as <code>Ana 1 - 0 Ben</code> (equal numbers are a draw) or <code>Cy bye</code>, and get the next round's boards: players with the same score meet, nobody meets twice, the bye goes to someone who has not had one, and colours alternate. The table ranks by score, then Buchholz (the sum of your opponents' scores).</p>
+    <p class="note">For chess, darts, board-game and esports events where a full round robin takes too long. List the players best seed first (the Teams box above), type finished games below as <code>Ana 1 - 0 Ben</code> (equal numbers are a draw) or <code>Cy bye</code>, and get the next round's boards: players with the same score meet, nobody meets twice, the bye goes to someone who has not had one, and nobody gets one colour three times running or two more of one colour than the other. Each round is paired score group by score group from the top, the way FIDE's Dutch system does it, while checking that everyone below can still be paired; replayed against six real chess events it reproduces 89% of the boards the arbiters published from round 2 on. The table ranks by score, then Buchholz (the sum of your opponents' scores).</p>
     <label for="swiss-results">Finished games so far (all rounds)</label>
     <textarea id="swiss-results" rows="4" placeholder="Ana 1 - 0 Ben&#10;Cy 1 - 1 Dee&#10;Eve out"></textarea>
-    <p class="note">A line like <code>Eve out</code> removes a player who has left: their games stay in the table and nobody is paired with them again.</p>
+    <p class="note">A line like <code>Eve out</code> removes a player who has left: their games stay in the table and nobody is paired with them again. Missed rounds: <code>Cy half bye</code> or <code>Cy full bye</code> (requested byes), <code>Cy absent</code> (no points), <code>Ben forfeits to Ana</code> (Ana scores without playing; the two may still meet later). Write a requested bye after the last round's results and that player sits out the round being paired. As in FIDE's 2025 rules, a forfeit win or full-point bye counts as having had the bye, and the bye goes first to a player with no missed rounds.</p>
+    <p class="note"><label for="swiss-trf">Carry on an event from Swiss-Manager, Vega or another pairing program: open its FIDE TRF file (read in your browser, nothing is uploaded).</label> <input type="file" id="swiss-trf" accept=".trf,.txt,text/plain"> <span id="swiss-trf-msg" role="status"></span></p>
+    <p class="note"><input type="checkbox" id="swiss-seed"> <label for="swiss-seed">Order each score group by seed, as FIDE's Dutch rules do (otherwise by Buchholz, then Sonneborn-Berger)</label></p>
     <button type="button" id="build-swiss">Pair next round</button>
     <button type="button" class="secondary" id="dl-swiss">Download pairings (text)</button>
+    <button type="button" class="secondary" id="dl-swiss-trf">Download TRF (for a rating officer or an endorsed pairing program)</button>
     <p id="swiss-status" role="status" class="note"></p>
     <pre id="swiss-out"></pre>
   </section>
@@ -306,9 +319,24 @@
     <pre id="od-out"></pre>
   </section>
 
+  <section class="card" id="practice-card">
+    <h2>Practice slots on shared fields</h2>
+    <p class="note">For youth leagues that hand out weekly practice slots on fields split into halves and quarters. <a href="./practice-schedule.html">Open the practice schedule maker</a>: list fields with their hours and capacity, teams with their size, coach and wishes, and get a weekly grid that overfills no field, double-books no coach, keeps game days and early finishes, and spreads the misses fairly; then a weekly calendar for every team.</p>
+  </section>
+
+  <section class="card" id="regions-card">
+    <h2>Divisions by location: least travel for a regional league</h2>
+    <p class="note">Teams that play at their own grounds across several towns? <a href="./divisions-by-location.html">Split them into divisions by location</a>: even divisions with the least driving between rivals, a club's teams kept apart, and the saving against your current split, sent straight to the multi-division scheduler.</p>
+  </section>
+
+  <section class="card" id="box-card">
+    <h2>Box league: squash, badminton and tennis boxes</h2>
+    <p class="note">For clubs that rank their members into boxes of four to six, play a round over a few weeks, then move the top of each box up and the bottom down. <a href="./box-league.html">Open the box league manager</a>: even boxes, results typed or pasted from the group chat, tables with tie-breaks, and next round's boxes with joiners and leavers.</p>
+  </section>
+
   <section class="card" id="americano-card">
     <h2>Americano: rotating partners for doubles nights</h2>
-    <p class="note">For social padel, pickleball, badminton and tennis nights where everyone plays with and against as many different people as possible. List the players in the Teams box above, say how many courts you have and how many rounds, and get a sheet of who partners whom each round. Games and sit-outs are shared evenly; repeat partners are avoided as far as the round count allows and counted below. With 8, 9, 12, 13, 16, 17 ... 44 or 45 players (and 49, 53, 56, 61 or 64) and a court for every four, everyone partners everyone else exactly once and plays against each of them exactly twice (a whist design, <a href=\"./how-to-run-an-americano-tournament.html\">how it works</a>).</p>
+    <p class="note">For social padel, pickleball, badminton and tennis nights where everyone plays with and against as many different people as possible. List the players in the Teams box above, say how many courts you have and how many rounds, and get a sheet of who partners whom each round. Games and sit-outs are shared evenly; repeat partners are avoided as far as the round count allows and counted below. With 8, 9, 12, 13, 16, 17 ... 60, 61 or 64 players (every size of the form 4k or 4k+1 up to 64) and a court for every four, everyone partners everyone else exactly once and plays against each of them exactly twice (a whist design, <a href=\"./how-to-run-an-americano-tournament.html\">how it works</a>). To keep score on the night with a live leaderboard, use the <a href="./americano-night.html">Americano and Mexicano scorer</a>.</p>
     <label for="am-courts">Courts</label>
     <input id="am-courts" type="number" min="1" max="16" value="2">
     <label for="am-rounds">Rounds (blank = a sensible number)</label>
@@ -358,7 +386,7 @@
 
   <section class="card" id="league-page" aria-labelledby="h-league-page">
     <h2 id="h-league-page">Run your own league page</h2>
-    <p>Once the season is built, <code>server.mjs</code> (one file, no dependencies, MIT) puts it in front of your players on a server you own: one private link with every fixture and the table, calendar feeds that follow rainouts, a score-report form you approve, <strong>captain links</strong> so a score both captains report the same goes into the table without you, and <strong>who's playing</strong>: players mark In, Maybe or Out for their next games, and you see which teams are short of the players they need days before the night. It also takes <strong>team sign-ups</strong>: share one public link, captains enter their team and players, a cap puts late teams on a waitlist, the fee is paid on your own Stripe, Square or PayPal link, and one click adds an approved team to the schedule and rosters. Paste your own <strong>waiver</strong> text and players sign it from the league link (a guardian for a minor), with each team's unsigned players listed for you and their captain (<a href="./how-to-collect-player-waivers-for-a-rec-league.html">how waivers work</a>). Turn on <strong>sportsmanship ratings</strong> and each captain rates the other team after a game from their captain link: you see each team's average, the low ratings with their comments, and which teams mark everyone hard (<a href="./how-to-run-sportsmanship-ratings-in-a-rec-league.html">how ratings work</a>). Deploy it on Fly, Render or Docker from the <a href="https://github.com/Duncan-Haywood/oss-monorepo/tree/main/ventures/league-schedule-generator#run-your-own-league-page-self-hosted">README</a>; nothing runs on our accounts and no player needs one.</p>
+    <p>Once the season is built, <code>server.mjs</code> (one file, no dependencies, MIT) puts it in front of your players on a server you own: one private link with every fixture and the table, calendar feeds that follow rainouts, a score-report form you approve, <strong>captain links</strong> so a score both captains report the same goes into the table without you, and <strong>who's playing</strong>: players mark In, Maybe or Out for their next games, and you see which teams are short of the players they need days before the night. It also takes <strong>team sign-ups</strong>: share one public link, captains enter their team and players, a cap puts late teams on a waitlist, the fee is paid on your own Stripe, Square or PayPal link, and one click adds an approved team to the schedule and rosters. Paste your own <strong>waiver</strong> text and players sign it from the league link (a guardian for a minor), with each team's unsigned players listed for you and their captain (<a href="./how-to-collect-player-waivers-for-a-rec-league.html">how waivers work</a>). Turn on <strong>sportsmanship ratings</strong> and each captain rates the other team after a game from their captain link: you see each team's average, the low ratings with their comments, and which teams mark everyone hard (<a href="./how-to-run-sportsmanship-ratings-in-a-rec-league.html">how ratings work</a>). Keep a <strong>cards log</strong> and it works out every suspension from your rules (so many yellows, a red), serves each ban in the team's games actually played, so a rainout never counts, and shows each captain who sits out which game (<a href="./how-to-track-yellow-card-suspensions-in-a-rec-league.html">how suspensions are counted</a>). Put the schedule, latest results and table on your <strong>club website</strong> with a read-only embed code that updates itself (<a href="./how-to-put-a-league-schedule-on-your-website.html">how the embed works</a>). Deploy it on Fly, Render or Docker from the <a href="https://github.com/Duncan-Haywood/oss-monorepo/tree/main/ventures/league-schedule-generator#run-your-own-league-page-self-hosted">README</a>; nothing runs on our accounts and no player needs one.</p>
   </section>
 
   <section class="card" id="guides" aria-labelledby="h-guides">
@@ -366,9 +394,9 @@
     <h3>Round robins and leagues</h3>
     <ul class="pf-guide-list"><li><a href="./how-to-make-a-round-robin-schedule.html">How to make a round-robin schedule, with a worked example</a></li><li><a href="./multi-division-league-schedule.html">Several divisions sharing courts</a></li><li><a href="./how-to-schedule-a-round-robin-with-an-odd-number-of-teams.html">Byes with an odd number of teams</a></li><li><a href="./how-to-balance-home-and-away-games-in-a-round-robin.html">Balancing home and away games</a></li><li><a href="./how-to-balance-carry-over-in-a-round-robin.html">Carry-over: not always meeting the side that just played the strongest</a></li><li><a href="./how-to-schedule-a-league-with-limited-courts-and-time-slots.html">Fitting a league onto limited courts and time slots</a></li><li><a href="./how-to-reschedule-a-rained-out-league-game.html">Rescheduling a rained-out game</a></li><li><a href="./how-to-break-ties-in-league-standings.html">Breaking ties in the standings</a></li><li><a href="./how-to-assign-referees-to-a-league-schedule.html">Sharing referees fairly</a></li><li><a href="./how-to-make-a-fantasy-football-schedule.html">A fantasy football season with repeat weeks</a></li></ul>
     <h3>Other formats</h3>
-    <ul class="pf-guide-list pf-cols"><li><a href="./how-to-run-a-swiss-tournament.html">Swiss pairings</a></li><li><a href="./how-to-run-a-single-elimination-bracket.html">Single elimination: seeds and byes</a></li><li><a href="./how-to-run-a-double-elimination-tournament.html">Double elimination and the grand final reset</a></li><li><a href="./how-to-run-an-americano-tournament.html">Americano rotation</a></li><li><a href="./how-to-run-a-mexicano-tournament.html">Mexicano draw</a></li><li><a href="./how-to-run-a-ladder-league.html">Challenge ladder</a></li><li><a href="./balanced-teams.html">Balanced teams from a player list (skill, coed split, friend requests)</a></li></ul>
+    <ul class="pf-guide-list pf-cols"><li><a href="./swiss-pairing.html">Swiss pairing program: pair rounds, enter results by board, TRF in and out</a></li><li><a href="./how-to-run-a-swiss-tournament.html">Swiss pairings</a></li><li><a href="./how-to-run-a-box-league.html">Box leagues: boxes, points, up and down</a></li><li><a href="./how-to-make-a-practice-schedule-for-shared-fields.html">Practice slots on shared fields</a></li><li><a href="./how-to-run-a-single-elimination-bracket.html">Single elimination: seeds and byes</a></li><li><a href="./how-to-run-a-double-elimination-tournament.html">Double elimination and the grand final reset</a></li><li><a href="./how-to-run-an-americano-tournament.html">Americano rotation</a></li><li><a href="./how-to-run-a-mexicano-tournament.html">Mexicano draw</a></li><li><a href="./americano-night.html">Americano and Mexicano scorer: live leaderboard on your phone</a></li><li><a href="./how-to-run-a-ladder-league.html">Challenge ladder</a></li><li><a href="./balanced-teams.html">Balanced teams from a player list (skill, coed split, friend requests)</a></li><li><a href="./player-ratings.html">Club player ratings from your results: singles and doubles, Glicko-2</a></li></ul>
     <h3>Example schedules by sport</h3>
-    <ul class="pf-guide-list pf-cols"><li><a href="./pickleball-league-schedule.html">Pickleball: 8 teams, 2 courts</a></li><li><a href="./tennis-league-schedule.html">Tennis: early-only teams and court limits</a></li><li><a href="./youth-soccer-league-schedule.html">Youth soccer: 9 teams, 2 fields, byes</a></li><li><a href="./adult-softball-league-schedule.html">Adult softball: 6 teams, a blackout night</a></li><li><a href="./rec-basketball-league-schedule.html">Rec basketball: 10 teams, 2 courts</a></li><li><a href="./volleyball-league-schedule.html">Volleyball: closed gym nights</a></li><li><a href="./cornhole-league-schedule.html">Cornhole: 8 teams, a skipped holiday</a></li><li><a href="./darts-league-schedule.html">Darts: home and away, 6 pub teams</a></li><li><a href="./bowling-league-schedule.html">Bowling: lane pairs rotated evenly</a></li><li><a href="./chess-club-round-robin-schedule.html">Chess club: 7 players with byes</a></li></ul>
+    <ul class="pf-guide-list pf-cols"><li><a href="./pickleball-league-schedule.html">Pickleball: 8 teams, 2 courts</a></li><li><a href="./tennis-league-schedule.html">Tennis: early-only teams and court limits</a></li><li><a href="./youth-soccer-league-schedule.html">Youth soccer: 9 teams, 2 fields, byes</a></li><li><a href="./adult-softball-league-schedule.html">Adult softball: 6 teams, a blackout night</a></li><li><a href="./rec-basketball-league-schedule.html">Rec basketball: 10 teams, 2 courts</a></li><li><a href="./volleyball-league-schedule.html">Volleyball: closed gym nights</a></li><li><a href="./cornhole-league-schedule.html">Cornhole: 8 teams, a skipped holiday</a></li><li><a href="./darts-league-schedule.html">Darts: home and away, 6 pub teams</a></li><li><a href="./bowling-league-schedule.html">Bowling: lane pairs rotated evenly</a></li><li><a href="./golf-league-schedule.html">Golf: tee times rotated, match play scored</a></li><li><a href="./weekend-tournament-schedule.html">Weekend tournament: divisions on shared fields, pools then brackets</a></li><li><a href="./chess-club-round-robin-schedule.html">Chess club: 7 players with byes</a></li></ul>
     <h3>Look-up tables and templates</h3>
     <ul class="pf-guide-list"><li><a href="./round-robin-schedule-by-number-of-teams.html">Rounds and games for 3 to 16 teams</a></li><li><a href="./how-long-does-a-round-robin-tournament-take.html">How long a one-day round robin takes</a></li><li><a href="./tournament-bracket-by-number-of-teams.html">Byes, rounds and games for a 3 to 32 team bracket</a></li><li><a href="./round-robin-schedule-template.html">Ready-made round robin fixture lists for 4 to 16 teams</a></li><li><a href="./season-pack-for-league-organisers.html">A printable season pack for organisers (a planned paid extra; the schedule stays free)</a></li></ul>
   </section>
@@ -400,16 +428,28 @@
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tool: the <a href="../shift-cover-optimizer/">shift cover optimizer</a> for staff rotas the <a href="../volunteer-shift-scheduler/">volunteer shift scheduler</a> for the people who run your league day, the <a href="../tournament-pairing-manager/">tournament pairing manager</a> for Swiss events and brackets, and the <a href="../youth-lineup-rotator/">youth lineup rotator</a> for who plays where inside each game.</p>
     <p>Running the league committee? <a href="../meeting-action-items/">Meeting action items</a> turns your meeting notes into owned, dated action items and a follow-up email.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
-    import { tieBreakNotes, doubleEliminationBracket, blackoutsFromCsv, parseTeams, readSpec, buildSchedule, applyRainouts, changeNotices, applyPinnedMatches, applyWithdrawals, applyLateTeams, parseGrounds, applyGroundSharing, parseLinkedTeams, separateLinkedTeams, parseOfficials, assignOfficials, validateOfficials, validateSchedule, restReport, forfeitReport, homeAwayReport, byeReport, rematchReport, seasonCost, deadlineCheck, parseDate, slotFairness, teamSchedule, scheduleCsv, scheduleCalendarCsv, teamSnapCsv, sportsEngineCsv, seasonGridCsv, standingsCsv, scheduleIcs, scheduleText, teamMessages, officialMessages, leaguePageHtml, parseResults, parsePointSystem, standings, playoffBracket, playBracket, bracketText, playoffRace, playoffOdds, raceText, crossTable, seasonRecords, remainingFixtures, resultsCheck, overdueResults, weeklyUpdate, gamesLeft, scheduleStrength, buildPoolPlay, poolPlayoffSeeds, swissRounds, swissStandings, swissPairings, parseSwissResults, validateSwiss, swissText, oneDayTimetable, oneDayText, americano, validateAmericano, americanoStats, americanoText, parseMexicanoScores, mexicanoStandings, mexicanoNextRound, mexicanoText, parseLadderResults, ladderStandings, ladderText, dayLabel, WEEKDAYS, sampleFields, encodeFields, decodeFields, nextSeasonFields } from "./calc.mjs";
+    import { parseDate, dayLabel, WEEKDAYS } from "./dates.mjs";
+    import { parseTeams } from "./names.mjs";
+    import { blackoutsFromCsv, readSpec, buildSchedule, applyRainouts, changeNotices, applyPinnedMatches, applyWithdrawals, applyLateTeams, parseGrounds, applyGroundSharing, parseLinkedTeams, separateLinkedTeams, validateSchedule, restReport, forfeitReport, homeAwayReport, byeReport, rematchReport, seasonCost, deadlineCheck, slotFairness, useSeasonSearches, needsSeasonSearches } from "./schedule.mjs";
+    import { oneDayTimetable, oneDayText } from "./rounds.mjs";
+    import { sampleFields, encodeFields, decodeFields, nextSeasonFields } from "./share.mjs";
+    import { parseOfficials, assignOfficials, validateOfficials } from "./officials.mjs";
+    import { teamSchedule, scheduleCsv, scheduleCalendarCsv, teamSnapCsv, sportsEngineCsv, seasonGridCsv, standingsCsv, scheduleIcs, scheduleText, teamMessages, officialMessages, leaguePageHtml } from "./outputs.mjs";
+    import { tieBreakNotes, parseResults, parsePointSystem, standings, playoffRace, playoffOdds, raceText, crossTable, seasonRecords, remainingFixtures, resultsCheck, overdueResults, weeklyUpdate, gamesLeft, scheduleStrength } from "./standings.mjs";
+    import { poolPlayoffSeeds } from "./pools.mjs";
+    import { buildPoolPlay } from "./pool-play.mjs";
+    import { doubleEliminationBracket, playoffBracket, playBracket, bracketText } from "./brackets.mjs";
+    import { swissRounds, parseSwissResults, validateSwiss, swissText } from "./swiss-system.mjs";
+    import { americano, validateAmericano, americanoStats, americanoText, parseMexicanoScores, mexicanoStandings, mexicanoNextRound, mexicanoText } from "./americano.mjs";
+    import { parseLadderResults, ladderStandings, ladderText } from "./ladder.mjs";
+    import { swissStandings, swissPairings } from "./swiss.mjs";
     import { printPackHtml } from "./printpack.mjs";
-    import { singleAsDivisions, parseDivisionDuties, assignDivisionDuties, validateDivisionDuties, divisionsTeamSheetsHtml, divisionsDutiesText } from "./divisions.mjs";
-    import { carryOverTry, carryOverSummary, combineCarryOverTries, splitCarryOverTries, carryOverCandidatesText, carryOverDistinct, carryOverKeepText, carryOverKeepIndex, CARRY_OVER_GAP, CARRY_OVER_SQUEEZE, carryOverSqueeze, CARRY_OVER_POLISH, carryOverPolish, CARRY_OVER_FLOOR_PRICED, carryOverFloorPriced, carryOverPure } from "./carryover.mjs";
-    import { buyLink, checkLicence } from "./licence.mjs";
-    import { CHECKOUT_URL, VALIDATE_URL } from "./checkout.mjs";
+    import { CARRY_OVER_GAP, CARRY_OVER_SQUEEZE, CARRY_OVER_POLISH, CARRY_OVER_FLOOR_PRICED } from "./carryover-core.mjs";
+    import { wireBuyButton, checkLicence } from "./licence.mjs";
     import { record, setUsageOptOut, usageOptedOut } from "./usage.mjs";
 
     const $ = (s) => document.querySelector(s);
@@ -424,10 +464,27 @@
     let last = null;
     const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const later = (fn) => setTimeout(fn, 0);
+    // Loaded on first use, not with the page: divisions.mjs (team duties and team sheets, 139 kB, 40 kB gzip)
+    // and trf.mjs (the Swiss TRF file reader and writer) serve one card each, so the first screen does not wait for them.
+    const onDemand = (load) => { let p = null; return () => (p ??= load().catch((e) => { p = null; throw e; })); };
+    const divisionsModule = onDemand(() => import("./divisions.mjs"));
+    const trfModule = onDemand(() => import("./trf.mjs"));
+    // The carry-over search and the doubleheader night designs (carryover.mjs, nights.mjs and the orienter and
+    // WebAssembly behind them, about half this page's code) load the first time a season asks for an even
+    // carry-over or two or more games a night (needsSeasonSearches); a plain round robin never fetches them.
+    let carryOverTry, carryOverSummary, combineCarryOverTries, splitCarryOverTries, carryOverCandidatesText, carryOverDistinct, carryOverKeepText, carryOverKeepIndex, carryOverSqueeze, carryOverPolish, carryOverFloorPriced, carryOverPure;
+    let searchesLoaded = false;
+    const seasonSearches = onDemand(async () => {
+      const [carry, nights] = await Promise.all([import("./carryover.mjs"), import("./nights.mjs")]);
+      useSeasonSearches(carry, nights);
+      ({ carryOverTry, carryOverSummary, combineCarryOverTries, splitCarryOverTries, carryOverCandidatesText, carryOverDistinct, carryOverKeepText, carryOverKeepIndex, carryOverSqueeze, carryOverPolish, carryOverFloorPriced, carryOverPure } = carry);
+      searchesLoaded = true;
+    });
 
     function setFields(f) {
       $("#teams").value = f.teams;
       $("#double").checked = Boolean(f.double);
+      $("#reverseLeg").checked = Boolean(f.reverseLeg);
       $("#carryOver").checked = Boolean(f.carryOver);
       $("#carryOverPick").value = f.carryOverPick || "balanced";
       $("#carryOverKeep").value = f.carryOverKeep || "";
@@ -468,7 +525,7 @@
       const weekdays = [];
       for (let i = 0; i < 7; i++) if ($("#wd" + i).checked) weekdays.push(WEEKDAYS[i]);
       return {
-        teams: $("#teams").value, double: $("#double").checked, carryOver: $("#carryOver").checked, carryOverPick: $("#carryOverPick").value, carryOverKeep: $("#carryOverKeep").value, start: $("#start").value, weekdays,
+        teams: $("#teams").value, double: $("#double").checked, reverseLeg: $("#reverseLeg").checked, carryOver: $("#carryOver").checked, carryOverPick: $("#carryOverPick").value, carryOverKeep: $("#carryOverKeep").value, start: $("#start").value, weekdays,
         skip: $("#skip").value, blackouts: $("#blackouts").value, timeLimits: $("#timeLimits").value, courtLimits: $("#courtLimits").value, courtClosures: $("#courtClosures").value, courts: $("#courts").value, times: $("#times").value,
         seed: $("#seed").value, minutes: $("#minutes").value, rounds: $("#rounds").value, balanceSeeds: $("#balanceSeeds").checked, gamesPerNight: $("#gamesPerNight").value === "1" ? "" : $("#gamesPerNight").value,
         results: $("#results").value, playoff: $("#playoff").value, playoffDouble: $("#playoffDouble").checked, playoffThird: $("#playoffThird").checked, playoffResults: $("#playoffResults").value, pins: $("#pins").value, rainouts: $("#rainouts").value, withdrawals: $("#withdrawals").value, lateTeams: $("#lateTeams").value, finishBy: $("#finishBy").value, officials: $("#officials").value, grounds: $("#grounds").value, linked: $("#linked").value, scoring: $("#scoring").value,
@@ -483,6 +540,47 @@
         : `<tr><td>${esc(r.round)}</td><td>${dayLabel(r.day)}</td><td>${esc(r.time)}</td><td>${esc(r.court)}</td><td>${esc(r.opponent)}</td><td>${r.venue}</td></tr>`).join("");
     }
 
+    // The race table, and (2026-11-23) its slow tables asked again in race-worker.mjs with a bigger budget.
+    function raceNote(race) {
+      const how = race.rows.exact ? "Every way the remaining games could finish was checked."
+        : race.rows.proved ? "Too many games remain to try every finish one by one, so a search that skips the finishes that cannot change the answer proved every best and worst place."
+        : race.deep === "running" ? `Many games remain; a quick search proved what it could and a longer one is running in the background${race.settled ? ` (${race.settled} team(s) settled so far)` : ""}, so a team marked alive may yet be shown settled.`
+        : race.deep === "done" ? `Many games remain; a longer search in the background proved every team's status${race.settled ? ` and settled ${race.settled} the quick one could not` : ""}, so every team marked alive can still finish either side of the line.`
+        : race.deep === "partly" ? `Many games remain; a longer search in the background proved what it could in its time limit${race.settled ? ` and settled ${race.settled} team(s)` : ""}; the rest uses safe bounds, so a team marked alive may already be settled.`
+        : "Many games remain; a search proved what it could in its time limit and the rest uses safe bounds, so a team marked alive may already be settled.";
+      return `Top ${race.spots} qualify. ${how} Ranked on points only; a tie on points counts against the team, so "clinched" and "out" are never wrong, and goal difference can help a team marked alive. Chance is an estimate from playing the rest of the season out 4,000 times with each team's results so far: a guide, not a promise.`;
+    }
+    function renderRace(race) {
+      $("#race-note").textContent = raceNote(race);
+      $("#race tbody").innerHTML = race.rows.map((r) => `<tr><td>${esc(r.name)}</td><td class="n">${r.points}</td><td class="n">${r.left}</td><td class="n">${r.maxPoints}</td><td>${r.status === "clinched" ? "Clinched" : r.status === "eliminated" ? "Out" : "Alive"}</td><td class="n">${r.magic ?? "–"}</td><td class="n">${r.status === "clinched" ? "100%" : r.status === "eliminated" ? "0%" : Math.min(99, Math.max(1, Math.round(r.chance * 100))) + "%"}</td></tr>`).join("");
+    }
+    let raceWorker = null, raceAsk = 0;
+    function deepenRace(race) {
+      raceAsk++;
+      if (raceWorker) { raceWorker.terminate(); raceWorker = null; }
+      if (!race.ask || race.rows.exact || race.rows.proved) return;
+      const id = raceAsk;
+      try { raceWorker = new Worker("./race-worker.mjs", { type: "module" }); } catch { return; }
+      race.deep = "running";
+      $("#race-note").textContent = raceNote(race);
+      const w = raceWorker;
+      const stop = setTimeout(() => { if (raceWorker === w) { w.terminate(); raceWorker = null; race.deep = race.deep === "running" ? "partly" : race.deep; if (last && last.race === race) $("#race-note").textContent = raceNote(race); } }, 60000);
+      w.onmessage = (e) => {
+        const d = e.data || {};
+        if (d.final) { clearTimeout(stop); w.terminate(); if (raceWorker === w) raceWorker = null; }
+        if (d.id !== raceAsk || !last || last.race !== race) return; // the inputs changed since
+        if (d.error) { race.deep = null; $("#race-note").textContent = raceNote(race); return; }
+        const chance = new Map(race.rows.map((r) => [r.index, r.chance]));
+        const rows = d.rows.map((r) => ({ ...r, chance: chance.get(r.index) }));
+        rows.exact = d.exact; rows.proved = d.proved;
+        race.rows = rows;
+        race.deep = d.final ? (d.open ? "partly" : "done") : "running";
+        race.settled = d.settled;
+        renderRace(race);
+      };
+      w.onerror = () => { clearTimeout(stop); w.terminate(); if (raceWorker === w) raceWorker = null; race.deep = null; if (last && last.race === race) $("#race-note").textContent = raceNote(race); };
+      w.postMessage({ id, ...race.ask, seconds: 30 });
+    }
     function render(s, extra) {
       last = { s, ...extra };
       later(showDutyLine);
@@ -571,8 +669,8 @@
       $("#fairness").textContent = `Biggest gap between one team's most and least used court or time: ${sp()}. Home/away breaks per team: ${s.stats.breaks.join(", ")} (in team order).${slotNote(s)}${restNote(s)}${runNote(s)}${rematchNote(s)}${byeNote(s)}${costNote(s)}${deadlineNote(s)}`;
       $("#race-wrap").hidden = !extra.race;
       if (extra.race) {
-        $("#race-note").textContent = `Top ${extra.race.spots} qualify. ${extra.race.rows.exact ? "Every way the remaining games could finish was checked." : "Many games remain, so only the safe bounds are used: a team marked alive may already be settled."} Ranked on points only; a tie on points counts against the team, so "clinched" and "out" are never wrong, and goal difference can help a team marked alive. Chance is an estimate from playing the rest of the season out 4,000 times with each team's results so far: a guide, not a promise.`;
-        $("#race tbody").innerHTML = extra.race.rows.map((r) => `<tr><td>${esc(r.name)}</td><td class="n">${r.points}</td><td class="n">${r.left}</td><td class="n">${r.maxPoints}</td><td>${r.status === "clinched" ? "Clinched" : r.status === "eliminated" ? "Out" : "Alive"}</td><td class="n">${r.magic ?? "–"}</td><td class="n">${r.status === "clinched" ? "100%" : r.status === "eliminated" ? "0%" : Math.min(99, Math.max(1, Math.round(r.chance * 100))) + "%"}</td></tr>`).join("");
+        renderRace(extra.race);
+        deepenRace(extra.race);
       }
       $("#standings-wrap").hidden = !extra.table;
       if (extra.table) $("#standings tbody").innerHTML = extra.table.map((r) => `<tr><td class="n">${r.rank}</td><td>${esc(r.name)}</td><td class="n">${r.played}</td><td class="n">${r.won}</td><td class="n">${r.drawn}</td><td class="n">${r.lost}</td><td class="n">${r.gd}</td><td class="n">${r.points}</td><td class="n">${r.left}</td><td class="n">${r.oppAvg == null ? "–" : r.oppAvg.toFixed(2)}</td><td>${esc(r.form.split("").join(" "))}</td><td class="n">${esc(r.streak)}</td></tr>`).join("");
@@ -735,6 +833,11 @@
       let bracket = null;
       let extraMoves = [];
       if (errors.length) { status.textContent = errors.join(" "); return false; }
+      if (needsSeasonSearches(spec) && !searchesLoaded) {
+        status.textContent = "Loading the season search...";
+        seasonSearches().then(() => go(seedOverride, done), (e) => { status.textContent = `Could not load the season search (${e.message}). Check the connection and try again.`; if (done) done(false); });
+        return null;
+      }
       if (spec.carryOver && spec.teams.length >= 4) {
         const key = [spec.teams.length, spec.double, spec.seed].join("|");
         const hit = triesCache.get(key);
@@ -803,7 +906,7 @@
       const resText = $("#results").value;
       const ps = parsePointSystem($("#scoring").value);
       if (ps.error) warnings.push(ps.error);
-      const pts = { win: ps.win, draw: ps.draw, loss: ps.loss };
+      const pts = { win: ps.win, draw: ps.draw, loss: ps.loss, setScoring: $("#setscore").checked };
       if (resText.trim()) {
         const pr = parseResults(resText, s.teams);
         warnings.push(...pr.errors);
@@ -825,7 +928,7 @@
       if (resText.trim() && want >= 1 && want < s.teams.length) {
         const pr2 = parseResults(resText, s.teams);
         const left2 = remainingFixtures(s, pr2.results);
-        race = { spots: want, rows: playoffRace(s.teams, pr2.results, left2, want, { ...pts, adjustments: pr2.adjustments }) };
+        race = { spots: want, rows: playoffRace(s.teams, pr2.results, left2, want, { ...pts, adjustments: pr2.adjustments }), ask: { teams: s.teams, results: pr2.results, remaining: left2, spots: want, options: { ...pts, adjustments: pr2.adjustments } } };
         const odds = playoffOdds(s.teams, pr2.results, left2, want, { ...pts, adjustments: pr2.adjustments });
         race.rows.forEach((r) => { r.chance = odds[r.index].chance; });
       }
@@ -931,14 +1034,14 @@
       record("page_downloaded");
     });
     {
-      const buy = buyLink(CHECKOUT_URL);
+      const buy = wireBuyButton($("#pack-buy"), { onKey: (k) => { $("#pack-key").value = k; $("#pack-check").click(); }, onStatus: (m) => { if (m) $("#pack-state").textContent = m; } });
       let packLogo = "";
-      // Dark until a checkout link is set in checkout.mjs: no card, no Buy button.
-      if (buy) { $("#pack-buy").href = buy; $("#pack-buy-row").hidden = false; $("#pack-card").hidden = false; }
+      // Dark until checkout.mjs carries a Paddle price id (platform/billing/catalogue.mjs): no card, no Buy button.
+      if (buy) { $("#pack-buy-row").hidden = false; $("#pack-card").hidden = false; }
       $("#pack-logo").addEventListener("change", (e) => { const f = e.target.files[0]; if (!f) { packLogo = ""; return; } const r = new FileReader(); r.onload = () => { packLogo = String(r.result); }; r.readAsDataURL(f); });
       $("#pack-check").addEventListener("click", async () => {
         $("#pack-state").textContent = "Checking...";
-        const v = await checkLicence($("#pack-key").value, { url: VALIDATE_URL });
+        const v = await checkLicence($("#pack-key").value);
         $("#pack-state").textContent = v.valid ? "Key accepted." : "Not unlocked: " + v.reason + (buy ? "" : " (the print pack is not on sale yet)");
         $("#pack-fields").hidden = !v.valid;
         if (v.valid) record("print_pack_unlocked");
@@ -952,7 +1055,7 @@
     }
     // Team duties and team sheets: the one-division schedule in the multi-division shape (singleAsDivisions),
     // so the page uses the same rota and sheet code as multi-division-league-schedule.html.
-    function teamDuties() {
+    function teamDuties({ singleAsDivisions, parseDivisionDuties, assignDivisionDuties, validateDivisionDuties }) {
       if (!last) return null;
       const shaped = singleAsDivisions(last.s);
       const pd = parseDivisionDuties($("#duties").value);
@@ -962,8 +1065,10 @@
       const errors = validateDivisionDuties(shaped, pd.duties, result);
       return { shaped, duties: result, errors };
     }
-    function showDutyLine() {
-      const td = teamDuties();
+    async function showDutyLine() {
+      // No duty lines (blank or whitespace only) parse to no duties and no errors: same empty line, without loading divisions.mjs.
+      if (!last || !$("#duties").value.trim()) { $("#dl-duties").hidden = true; $("#duty-line").textContent = ""; return; }
+      const td = teamDuties(await divisionsModule());
       $("#dl-duties").hidden = !td?.duties;
       if (!td) { $("#duty-line").textContent = ""; return; }
       if (td.errors.length) { $("#duty-line").textContent = "Duties: " + td.errors.join(" "); return; }
@@ -972,15 +1077,19 @@
       $("#duty-line").textContent = `Duties: ${td.duties.rows.length} slots filled, ${t.length ? Math.min(...t) + " to " + Math.max(...t) : 0} per team` + (td.duties.unfilled.length ? `; ${td.duties.unfilled.length} slot(s) with no team free (marked "find a volunteer").` : ".");
     }
     $("#duties").addEventListener("input", showDutyLine);
-    $("#dl-team-sheets").addEventListener("click", () => {
-      const td = teamDuties();
+    $("#dl-team-sheets").addEventListener("click", async () => {
+      const divisions = await divisionsModule();
+      const { divisionsTeamSheetsHtml } = divisions;
+      const td = teamDuties(divisions);
       if (!td) { status.textContent = "Make a schedule first."; return; }
       if (td.errors.length) { $("#duty-line").textContent = "Not downloaded. Duties: " + td.errors.join(" "); return; }
       download("team-sheets.html", divisionsTeamSheetsHtml(td.shaped, { title: $("#sheetTitle").value || "Team sheets", contact: $("#sheetContact").value, duties: td.duties }), "text/html");
       record("team_sheets_downloaded");
     });
-    $("#dl-duties").addEventListener("click", () => {
-      const td = teamDuties();
+    $("#dl-duties").addEventListener("click", async () => {
+      const divisions = await divisionsModule();
+      const { divisionsDutiesText } = divisions;
+      const td = teamDuties(divisions);
       if (!td?.duties || td.errors.length) return;
       download("team-duties.txt", divisionsDutiesText(td.duties), "text/plain");
       record("duties_downloaded");
@@ -994,7 +1103,7 @@
     $("#copy-week").addEventListener("click", async () => {
       if (!last || !last.table) return;
       const pr = parseResults($("#results").value, last.s.teams);
-      const text = weeklyUpdate(last.s, pr.results, { adjustments: pr.adjustments, points: parsePointSystem($("#scoring").value), headToHead: $("#h2h").checked });
+      const text = weeklyUpdate(last.s, pr.results, { adjustments: pr.adjustments, points: parsePointSystem($("#scoring").value), headToHead: $("#h2h").checked, setScoring: $("#setscore").checked });
       try { await navigator.clipboard.writeText(text); status.textContent = "Copied the weekly update. Paste it into your group chat."; record("text_shared"); }
       catch { status.textContent = "Your browser blocked copying."; }
     });
@@ -1016,10 +1125,14 @@
     const SAVE_KEY = "league-schedule-generator:setup";
 
     let poolText = "";
-    $("#build-pools").addEventListener("click", () => later(() => {
+    $("#build-pools").addEventListener("click", () => later(async () => {
       const out = $("#pool-status");
       const { spec, errors } = readSpec(readFields());
       if (errors.length) { out.textContent = errors.join(" "); return; }
+      if (needsSeasonSearches(spec) && !searchesLoaded) {
+        out.textContent = "Loading the season search...";
+        try { await seasonSearches(); } catch (e) { out.textContent = `Could not load the season search (${e.message}). Check the connection and try again.`; return; }
+      }
       const k = Math.trunc(Number($("#pools").value) || 0);
       let play;
       const clubs = $("#grounds").value.trim() ? parseGrounds($("#grounds").value, spec.teams).groups.map((g) => g.map((i) => spec.teams[i])) : [];
@@ -1065,18 +1178,49 @@
       const parsed = parseSwissResults($("#swiss-results").value, players);
       if (parsed.errors.length) { out.textContent = parsed.errors.join(" "); return; }
       let round;
-      try { round = swissPairings(players, parsed.games, parsed.byes, parsed.withdrawn); } catch (e) { out.textContent = e.message; return; }
-      const problems = validateSwiss(players, parsed.games, parsed.byes, round, parsed.withdrawn);
+      try { round = swissPairings(players, parsed.games, parsed.byes, parsed.withdrawn, { ...parsed, groupOrder: $("#swiss-seed").checked ? "seed" : "buchholz" }); } catch (e) { out.textContent = e.message; return; }
+      const problems = validateSwiss(players, parsed.games, parsed.byes.concat(parsed.byeBlocked), round, parsed.withdrawn.concat(parsed.absent));
       if (problems.length) { out.textContent = problems.join(" "); return; }
-      const played = Math.max(0, ...swissStandings(players, parsed.games, parsed.byes).map((r) => r.played + r.byes));
-      const table = swissStandings(players, parsed.games, parsed.byes);
+      const played = parsed.rounds;
+      const table = swissStandings(players, parsed.games, parsed.byes, { extra: parsed.extra });
       swissOut = swissText(players, round, played + 1) + "\n\nStandings\n" +
         table.map((r) => `  ${r.rank}. ${r.name}  ${r.score} pts  Buchholz ${r.buchholz}  SB ${r.sonnebornBerger}`).join("\n");
       $("#swiss-out").textContent = swissOut;
-      out.textContent = `Round ${played + 1} of about ${swissRounds(players.length)} for ${players.length - parsed.withdrawn.length} players${parsed.withdrawn.length ? ` (${parsed.withdrawn.length} left the event)` : ""}. The pairing passed the check.`;
+      const floatNote = round.floaters ? ` ${round.floaters === 1 ? "1 board pairs" : round.floaters + " boards pair"} players on different scores (no closer round exists).` : " Every board pairs players on the same score.";
+      const rep = round.repeats ? round.repeats.down + round.repeats.up : 0;
+      const repeatNote = rep ? ` ${rep === 1 ? "1 player floats" : rep + " players float"} the same way as last round (repeat floats are avoided after score gaps and colours, the order FIDE's Dutch rules use).` : "";
+      const colourNote = round.clashes && round.clashes.absolute ? ` ${round.clashes.absolute} board${round.clashes.absolute === 1 ? "" : "s"} could not give both players their due colour: every possible round needs it.` : "";
+      out.textContent = `Round ${played + 1} of ${swissTotal || `about ${swissRounds(players.length)}`} for ${players.length - parsed.withdrawn.length - parsed.absent.length} players${parsed.withdrawn.length ? ` (${parsed.withdrawn.length} left the event)` : ""}${parsed.absent.length ? ` (${parsed.absent.length} sitting this round out)` : ""}.${floatNote}${repeatNote}${colourNote} The pairing passed the check.`;
       record("swiss_paired");
     }));
     $("#dl-swiss").addEventListener("click", () => { if (swissOut) download("swiss-pairings.txt", swissOut, "text/plain"); });
+    let swissName = "Swiss event";
+    let swissTotal = null;
+    $("#swiss-trf").addEventListener("change", async (ev) => {
+      const file = ev.target.files && ev.target.files[0];
+      const msg = $("#swiss-trf-msg");
+      if (!file) return;
+      const { parseTrf, trfToResults } = await trfModule();
+      const trf = parseTrf(await file.text());
+      if (!trf.players.length) { msg.textContent = "No player lines (001) found: is this a TRF file?"; return; }
+      const box = trfToResults(trf);
+      $("#teams").value = box.players.join("\n");
+      $("#swiss-results").value = box.results;
+      $("#swiss-seed").checked = true;
+      swissName = trf.name || file.name.replace(/\.[^.]+$/, "");
+      swissTotal = box.totalRounds;
+      const problems = trf.errors.concat(box.errors);
+      msg.textContent = `Read ${trf.players.length} players and ${box.rounds} round${box.rounds === 1 ? "" : "s"}${box.totalRounds ? ` of ${box.totalRounds}` : ""} from ${file.name}.${problems.length ? " " + problems.join(" ") : " Press Pair next round."}`;
+      record("swiss_trf_opened");
+    });
+    $("#dl-swiss-trf").addEventListener("click", async () => {
+      const { swissToTrf } = await trfModule();
+      const players = parseTeams($("#teams").value).teams;
+      const parsed = parseSwissResults($("#swiss-results").value, players);
+      if (parsed.errors.length) { $("#swiss-status").textContent = parsed.errors.join(" "); return; }
+      download("swiss-event.trf", swissToTrf(players, parsed, { name: swissName, totalRounds: swissTotal || swissRounds(players.length), standings: swissStandings(players, parsed.games, parsed.byes, { extra: parsed.extra }) }), "text/plain");
+      record("swiss_trf_downloaded");
+    });
 
     let odOut = "";
     $("#build-oneday").addEventListener("click", () => later(() => {

@@ -152,11 +152,38 @@ test("regexes inside a template literal's ${...} are found; the template text an
   assert.deepEqual(extractJsRegexes(src).map((r) => [r.line, r.pattern]), [[2, "(\\n\\s*-{3,}\\s*)+$"], [3, "e+f"], [4, "h+i"]]);
 });
 
-// quality audit 2026-11-19 (portfolio/quality/audits/2026-11-19-regex-redos-check.json): these hung V8 and were reported clean
-test("a flexible bounded count or an optional branch under a repeat is an error", () => {
-  assert.ok(rules("^([a-z0-9]{2,4})+$").includes("nested-quantifier"));
-  assert.ok(rules("^(a{2,4})+$").includes("nested-quantifier"));
-  assert.ok(rules("^([a-zA-Z0-9_\\.\\-])+\\@(([a-zA-Z0-9\\-])+\\.)+([a-zA-Z0-9]{2,4})+$").includes("nested-quantifier"));
-  assert.ok(rules("^(a|a?)+$").includes("overlapping-alternation"));
-  for (const p of ["^(a{3})+$", "^(?:ab{2,4})+$", "^(a?)+$", "^(\\d{3}-)+\\d{4}$", "(a|b?)+c"]) assert.deepEqual(rules(p), [], p);
+test("exact check: catches exponential shapes the heuristic rules miss, with an attack string", async () => {
+  const { exactAmbiguity } = await import("./engine.mjs");
+  for (const p of ["^(?:(?:bb)+)*$", "^(?:a|a?)+$", "(a{2,5})+$", "^(?:[ab]a+(?:[ab]|a))*$"]) {
+    const r = analyzePattern(p);
+    const f = r.findings.find((x) => x.severity === "error");
+    assert.ok(f, p);
+    assert.ok(f.attack && f.attack.pump, p);
+    const e = exactAmbiguity(p);
+    assert.equal(e.eda, true, p);
+    // The witness is a real word of the pattern's language prefix: the pattern matches a full reading of it.
+    assert.ok(new RegExp(p.replace(/\$$/, "")).test(e.prefix + e.pump.repeat(3)), p);
+  }
+  assert.ok(rules("^(?:(?:bb)+)*$").includes("ambiguous-repeat"));
+});
+
+test("exact check: proves delimited patterns safe and demotes a shape rule's false alarm to a warning", async () => {
+  const { exactAmbiguity } = await import("./engine.mjs");
+  for (const p of ["^([a-z]+\\.)*[a-z]+$", "^(?:b|cb)*$", "^(?:[ab][ab])+(?:a|b)*$"]) assert.deepEqual(exactAmbiguity(p), { eda: false, proof: true }, p);
+  // 'the ' and 'the end of ' share a prefix but never read the same text two ways (the sales-agent pattern's shape).
+  const f = analyzePattern("\\b(until) (the |the end of )*(monday)", "i").findings.find((x) => x.rule === "overlapping-alternation");
+  assert.equal(f.severity, "warn");
+  assert.equal(f.exactNotExponential, true);
+});
+
+test("exact check: stays out of what it cannot model, and of patterns that match before they can fail", async () => {
+  const { exactAmbiguity } = await import("./engine.mjs");
+  for (const p of ["(?=a)(a+)+$", "(a)\\1+", "(?>a+)+b", "a++b", "a\\bb"]) assert.equal(exactAmbiguity(p), null, p);
+  // A nullable, unanchored loop succeeds on its first greedy pass (the wall-framing-takeoff IFC statement splitter).
+  const r = exactAmbiguity("(?:'(?:[^']|'')*'|[^';])*;?");
+  assert.equal(r.eda, false);
+  assert.equal(r.proof, false);
+  assert.equal(r.matchesFirst, true);
+  // A bounded repeat cut short is not a proof of safety.
+  assert.equal(exactAmbiguity("^(?:a{1,9}b)+$").proof, false);
 });

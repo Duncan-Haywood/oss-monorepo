@@ -134,6 +134,32 @@ test("impossible calendar dates are rejected", () => {
   assert.ok(checkInvoice(invoice).some((error) => error.rule === "INV-003"));
 });
 
+// Number() reads "+8", " 8" and "-001" as numbers, so a length-and-dash check
+// alone let these through as valid dates; the Python mirror (date.fromisoformat)
+// rejects every one.
+const NOT_ISO = ["2026-+8-24", "2026- 8-24", "2026-08- 4", "2026-08-+4", "-001-08-24", "+202-08-24", "0000-08-24", "2026-\u0660\u0668-24"];
+
+test("dates with signs, spaces or non-ASCII digits are not ISO dates", () => {
+  for (const bad of NOT_ISO) {
+    const invoice = clone(VALID);
+    invoice.issue_date = bad;
+    invoice.due_date = bad;
+    const rules = new Set(checkInvoice(invoice).map((error) => error.rule));
+    assert.ok(rules.has("INV-003"), `issue_date ${JSON.stringify(bad)}`);
+    assert.ok(rules.has("INV-020"), `due_date ${JSON.stringify(bad)}`);
+  }
+});
+
+test("a year below 100 is a real date, as in the Python mirror", () => {
+  const invoice = clone(VALID);
+  invoice.issue_date = "0050-08-24";
+  invoice.due_date = "0050-09-23";
+  const rules = new Set(checkInvoice(invoice).map((error) => error.rule));
+  assert.ok(!rules.has("INV-003"));
+  assert.ok(!rules.has("INV-020"));
+  assert.ok(!rules.has("INV-021"));
+});
+
 test("non-object invoice fails with INV-001", () => {
   assert.equal(checkInvoice([]).length, 1);
   assert.equal(checkInvoice("nope")[0].rule, "INV-001");
@@ -244,4 +270,48 @@ test("half-cent VAT is rounded half up, not down by float noise (1.50 at 19% is 
   assert.equal(roundHalfUpToCents(1.5 * 19 / 100), 0.29);
   assert.equal(roundHalfUpToCents(14.5 * 7 / 100), 1.02);
   assert.equal(roundHalfUpToCents(-1.5 * 19 / 100), -0.29);
+});
+
+test("amounts of 10^10 and more keep their cents (quality audit 2026-11-19: 12 significant digits cut them)", () => {
+  assert.equal(roundHalfUpToCents(12345678901.23), 12345678901.23);
+  assert.equal(roundHalfUpToCents(13703703580.37), 13703703580.37);
+  assert.equal(roundHalfUpToCents(12345678901.23 * 11 / 100), 1358024679.14);
+  const idr = { ...clone(VALID), currency: "IDR",
+    lines: [{ description: "Work", quantity: 1, unit_price: 12345678901.23, tax_percent: 11, net: 12345678901.23 }],
+    totals: { net: 12345678901.23, tax: 1358024679.14, gross: 13703703580.37 } };
+  assert.deepEqual(checkInvoice(idr).filter((e) => e.severity !== "warning").map((e) => e.rule), []);
+});
+
+// Red team 2026-11-30: escaped mutants and a real defect in checks.mjs.
+test("currency (BT-5) must be three ASCII letters, as ISO 4217 alpha-3 is", () => {
+  for (const code of ["E1R", "ÉUR", "E R", "€UR"]) {
+    const invoice = clone(VALID);
+    invoice.currency = code;
+    assert.ok(checkInvoice(invoice).some((e) => e.rule === "INV-004"), code);
+  }
+  for (const code of ["EUR", "HUF", "XCG"]) {
+    const invoice = clone(VALID);
+    invoice.currency = code;
+    assert.ok(!checkInvoice(invoice).some((e) => e.rule === "INV-004"), code);
+  }
+});
+
+test("a free line (unit price 0) is valid", () => {
+  const invoice = clone(VALID);
+  invoice.lines.push({ description: "Free sample", quantity: 1, unit_price: 0, tax_percent: 19, net: 0 });
+  assert.deepEqual(checkInvoice(invoice), []);
+});
+
+test("a credit balance counts the rounding amount with its sign (BR-CO-16)", () => {
+  assert.deepEqual(totalsCase({ prepaid: 150, rounding: 0.01, due: -30.99 }), []);
+  assert.deepEqual(totalsCase({ prepaid: 150, rounding: 0.01, due: -31.01 }), ["INV-028", "INV-029"]);
+});
+
+test("prepaid above a gross below one unit is still reported", () => {
+  const rules = checkInvoice({
+    ...clone(VALID),
+    lines: [{ description: "Work", quantity: 1, unit_price: 0.5, tax_percent: 0, net: 0.5 }],
+    totals: { net: 0.5, tax: 0, gross: 0.5, prepaid: 0.8, due: 0 },
+  }).map((e) => e.rule);
+  assert.ok(rules.includes("INV-028"));
 });

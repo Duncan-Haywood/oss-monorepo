@@ -5,6 +5,7 @@ import http from "node:http";
 import fs from "node:fs";
 import { createMonitor } from "./monitor.mjs";
 import { handler } from "./server.mjs";
+import { loopbackBase } from "./test-helpers.mjs";
 
 test("healthz answers without the ping key so a host health check can reach it", async () => {
   const srv = http.createServer(handler(createMonitor({ config: {} }), () => {}));
@@ -16,11 +17,11 @@ test("healthz answers without the ping key so a host health check can reach it",
 
 test("healthz is open even when PING_KEY is set", async () => {
   const { spawn } = await import("node:child_process");
-  const p = spawn(process.execPath, [fileURLToPath(new URL("./server.mjs", import.meta.url))], { env: { ...process.env, PORT: "18787", PING_KEY: "k", CHECKS_JSON: '{"a":{"periodSeconds":60}}', STATE: "/tmp/ch-test-state.json" }, stdio: "pipe" });
-  await new Promise((r) => p.stdout.once("data", r));
-  const h = await fetch("http://127.0.0.1:18787/healthz");
-  const s = await fetch("http://127.0.0.1:18787/status");
-  const ok = await fetch("http://127.0.0.1:18787/status?key=k");
+  const p = spawn(process.execPath, [fileURLToPath(new URL("./server.mjs", import.meta.url))], { env: { ...process.env, PORT: "0", PING_KEY: "k", CHECKS_JSON: '{"a":{"periodSeconds":60}}', STATE: "/tmp/ch-test-state.json" }, stdio: "pipe" });
+  const base = await loopbackBase(p);
+  const h = await fetch(`${base}/healthz`);
+  const s = await fetch(`${base}/status`);
+  const ok = await fetch(`${base}/status?key=k`);
   assert.equal(h.status, 200);
   assert.equal(s.status, 401);
   assert.equal((await ok.json())[0].slug ?? "a", "a");

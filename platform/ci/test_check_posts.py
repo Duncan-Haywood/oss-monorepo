@@ -69,6 +69,14 @@ class T(unittest.TestCase):
                 self.assertEqual(check_posts.main(["--root", d, "--fix", str(target)]), 0)
             self.assertIn("tags: [benchmarks]", target.read_text(encoding="utf-8"))
 
+    def test_slug_reused_from_another_date_fails(self):
+        code, out = self._run({"2026-10-24-same.md": post(1), "2026-10-20-same.md": post(2, "other " * 80),
+                               "2026-10-20-not-same.md": post(3, "third " * 80)},
+                              ["2026-10-24-same.md"])
+        self.assertEqual(code, 1)
+        self.assertIn("slug already used by 2026-10-20-same.md", out)
+        self.assertNotIn("not-same", out)
+
     def test_nothing_changed_is_a_pass(self):
         lines = []
         self.assertEqual(check_posts.run([], out=lines.append), 0)
@@ -158,6 +166,22 @@ class WrongRoot(unittest.TestCase):
     def test_root_without_posts_refuses(self):
         with tempfile.TemporaryDirectory() as d:
             self.assertEqual(check_posts.main(["--root", d]), 2)
+
+
+class RealGit(unittest.TestCase):
+    """Red-team 2026-11-19: every other test passes a fake git, so two mutants
+    of _git (no captured output; success read as failure) escaped. This one
+    runs the real binary on a throwaway repository."""
+
+    def test_git_lines_on_success_and_none_on_failure(self):
+        import subprocess
+        with tempfile.TemporaryDirectory() as d:
+            self.assertIsNone(check_posts._git("rev-parse", "HEAD", root=d))
+            subprocess.run(["git", "init", "-q", d], check=True)
+            self.assertEqual(check_posts._git("rev-parse", "--is-inside-work-tree", root=d), ["true"])
+            (Path(d) / "docs" / "posts").mkdir(parents=True)
+            (Path(d) / "docs" / "posts" / "new.md").write_text("x\n", encoding="utf-8")
+            self.assertIn("docs/posts/new.md", check_posts._git("ls-files", "--others", root=d))
 
 
 if __name__ == "__main__":

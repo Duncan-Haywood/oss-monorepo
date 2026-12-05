@@ -96,7 +96,34 @@ def time_one(f, d, timeout, run=subprocess.run, clock=time.monotonic):
     return {"file": str(f.relative_to(d)), "seconds": clock() - start, "tests": ran(out), "status": status}
 
 
-def perf_history(slug, history=HISTORY):
+# A test-suite perf write-up named for its venture, not `ci-perf-...`:
+# residential-takeoff-tests-perf-2026-11-28.md, jobshop-quote-ocr-tests-perf-2026-11-30.md.
+# Only `ci-perf-*` was read, so --times showed "0 perf write-ups" for suites three runs
+# had just worked on and steered the next perf run back to them (run records 2026-11-30).
+# `<slug>-page-perf-...` is about a page, not the suite, so it stays out.
+NAMED = re.compile(r"^(?P<head>[a-z0-9-]+?)-tests?-perf-(?P<date>\d{4}-\d{2}-\d{2})")
+
+
+def venture_slugs(root=ROOT):
+    try:
+        return {p.name for p in (root / "ventures").iterdir() if p.is_dir()}
+    except OSError:
+        return set()
+
+
+def named_for(slug, head, others):
+    """True when a `<head>-tests-perf-<date>` file is about `slug`: head is the slug, or
+    the slug plus a sub-suite (`jobshop-quote-ocr`), but not a longer venture's slug
+    (`einvoice-pro` is not `einvoice`)."""
+    if head == slug:
+        return True
+    if not head.startswith(slug + "-"):
+        return False
+    parts = head.split("-")
+    return not any("-".join(parts[:i]) in others for i in range(len(slug.split("-")) + 1, len(parts) + 1))
+
+
+def perf_history(slug, history=HISTORY, others=None):
     """[(date, filename)] of the ci-perf write-ups about the venture, newest first.
 
     A write-up counts when its file name or its `# ` title names the slug, not
@@ -119,6 +146,11 @@ def perf_history(slug, history=HISTORY):
         if word.search(title) or slug in p.name:
             m = re.match(r"ci-perf-(\d{4}-\d{2}-\d{2})", p.name)
             rows.append((m.group(1) if m else "?", p.name))
+    others = venture_slugs() - {slug} if others is None else set(others) - {slug}
+    for p in sorted(history.glob("*perf-*.md")):
+        m = NAMED.match(p.name)
+        if m and not p.name.startswith("ci-perf-") and named_for(slug, m["head"], others):
+            rows.append((m["date"], p.name))
     return sorted(rows, reverse=True)
 
 

@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E">
+<title>Błędy faktury KSeF (FA(3)): które odrzuci, a które przejdą</title>
+<meta name="description" content="21 typowych błędów w fakturze FA(3) sprawdzonych: 14 KSeF odrzuci, 4 błędów w kwotach przejdzie do ewidencji. Sprawdź plik przed wysłaniem, w przeglądarce.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/bledy-faktury-ksef.html">
+<link rel="alternate" hreflang="en" href="poland-ksef-e-invoice-mandate.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Błędy faktury KSeF (FA(3)): które odrzuci, a które przejdą">
+<meta property="og:description" content="Sprawdzone na pliku: które typowe błędy w fakturze FA(3) KSeF odrzuca, a które błędy w kwotach przyjmuje bez słowa.">
+<meta property="og:locale" content="pl_PL">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Czy KSeF sprawdza kwoty na fakturze?","acceptedAnswer":{"@type":"Answer","text":"Nie. KSeF sprawdza zgodność pliku ze schematem FA(3) oraz to, co Ministerstwo Finansów wymienia przy przyjmowaniu plików (kodowanie, znaki, rozmiar, data wystawienia, duplikaty), ale nie liczy sum. W naszej próbie 4 z 21 typowych błędów to błędy w kwotach, które KSeF by przyjął; taka faktura trafia do ewidencji z błędem."}},{"@type":"Question","name":"Dlaczego KSeF odrzucił moją fakturę z datą 02.03.2026?","acceptedAnswer":{"@type":"Answer","text":"Schemat FA(3) przyjmuje daty tylko w formacie RRRR-MM-DD, czyli 2026-03-02. Tak samo kwoty: z kropką (1200.00), nie z przecinkiem. Plik z polskim zapisem daty lub kwoty jest niezgodny ze schematem i KSeF go odrzuca."}},{"@type":"Question","name":"Czy PL-001 do PL-025 to kody błędów KSeF?","acceptedAnswer":{"@type":"Answer","text":"Nie. To oznaczenia reguł tego narzędzia. KSeF zwraca własne kody (np. 440 dla duplikatu); tutaj każdy komunikat mówi, co jest nie tak i w którym elemencie pliku, żeby poprawić fakturę przed wysłaniem."}},{"@type":"Question","name":"Jak sprawdzić fakturę FA(3) przed wysłaniem do KSeF?","acceptedAnswer":{"@type":"Answer","text":"Przeciągnij plik XML do sprawdzarki tego narzędzia. Sprawdzenie działa w przeglądarce: plik nie jest nigdzie wysyłany, a narzędzie rozpoznaje FA(3) samo po przestrzeni nazw. Wynik pokazuje regułę, element i wskazówkę, co poprawić."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:1000px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:66ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;min-width:700px;border-collapse:collapse;margin:.6rem 0;font-size:.9rem}th,td{text-align:left;padding:7px 9px;border-bottom:1px solid #d3dbe4;vertical-align:top}td:first-child{white-space:nowrap}@media(max-width:600px){table.stack{min-width:0}table.stack td:first-child{white-space:normal}}th{font-size:.78rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.sev{font-size:.78rem;font-weight:600}.sev-schema,.sev-send{color:#a3271c}.sev-sums{color:#8a5a00}.sev-data{color:#3d4f5f}tr:target{background:#fff6d6}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}code{overflow-wrap:anywhere}</style>
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="poland-ksef-e-invoice-mandate.html" hreflang="en">KSeF: terminy (po angielsku)</a></p>
+<header>
+<h1>Błędy faktury KSeF: które plik odrzucą, a które przejdą</h1>
+<p class="lede">KSeF odrzuca plik niezgodny ze schematem FA(3) albo z zasadami przyjmowania plików, ale nie liczy kwot. Wbudowaliśmy 21 typowych błędów, każdy osobno, w poprawną fakturę FA(3) i sprawdziliśmy, co wychwyci sprawdzarka tego narzędzia. 14 z nich KSeF odrzuci, 4 to błędy w kwotach, które KSeF przyjmie, a 3 to błędy danych. Pod tabelą każda reguła z krótkim opisem, co poprawić.</p>
+<p><a class="cta" href="./#drop">Sprawdź fakturę FA(3) za darmo</a> <a class="cta alt" href="poland-ksef-e-invoice-mandate.html" hreflang="en">Terminy KSeF</a></p>
+</header>
+<section id="pomiar">
+<h2>Który błąd daje którą regułę</h2>
+<p>Punktem wyjścia jest przykładowa faktura VAT tego narzędzia (<code>examples/fa3-invoice.xml</code>, trzy wiersze w stawkach 23% i 8%), zgodna z opublikowanym schematem FA(3). W każdą kopię wbudowano dokładnie jeden błąd i sprawdzono ją tak, jak robi to sprawdzarka w przeglądarce. Ostatnia kolumna mówi, jak potraktuje taki plik KSeF, według grupy reguły poniżej.</p>
+<div class="table-wrap"><table class="stack">
+<thead><tr><th scope="col">Wbudowany błąd</th><th scope="col">Reguły sprawdzarki</th><th scope="col">KSeF</th></tr></thead>
+<tbody>
+<tr><td>Przykładowa faktura, poprawna</td><td>nic</td><td>przechodzi</td></tr>
+<tr><td>NIP sprzedawcy z błędną cyfrą kontrolną (5260250996)</td><td><a href="#r-PL-002">PL-002</a></td><td>błąd danych</td></tr>
+<tr><td>NIP z kreskami (526-025-09-95)</td><td><a href="#r-PL-002">PL-002</a>, <a href="#r-PL-015">PL-015</a></td><td><strong>KSeF odrzuca</strong></td></tr>
+<tr><td>brak numeru faktury (P_2)</td><td><a href="#r-PL-014">PL-014</a></td><td><strong>KSeF odrzuca</strong></td></tr>
+<tr><td>data wystawienia po polsku (02.03.2026 zamiast 2026-03-02)</td><td><a href="#r-PL-015">PL-015</a></td><td><strong>KSeF odrzuca</strong></td></tr>
+<tr><td>kwota z przecinkiem (1200,00)</td><td><a href="#r-PL-006">PL-006</a>, <a href="#r-PL-008">PL-008</a>, <a href="#r-PL-015">PL-015</a></td><td><strong>KSeF odrzuca</strong></td></tr>
+<tr><td>stawka zapisana jako „23%”</td><td><a href="#r-PL-004">PL-004</a>, <a href="#r-PL-006">PL-006</a></td><td><strong>KSeF odrzuca</strong></td></tr>
+<tr><td>ilość x cena nie daje wartości netto wiersza (P_11)</td><td><a href="#r-PL-005">PL-005</a>, <a href="#r-PL-006">PL-006</a></td><td><em>KSeF przyjmie, błąd zostaje</em></td></tr>
+<tr><td>suma netto stawki 23% (P_13_1) inna niż suma wierszy</td><td><a href="#r-PL-006">PL-006</a>, <a href="#r-PL-008">PL-008</a></td><td><em>KSeF przyjmie, błąd zostaje</em></td></tr>
+<tr><td>podatek (P_14_1) nie równa się 23% netto</td><td><a href="#r-PL-007">PL-007</a></td><td><em>KSeF przyjmie, błąd zostaje</em></td></tr>
+<tr><td>kwota należności ogółem (P_15) niezgodna z sumami</td><td><a href="#r-PL-008">PL-008</a></td><td><em>KSeF przyjmie, błąd zostaje</em></td></tr>
+<tr><td>ten sam numer wiersza (NrWierszaFa) dwa razy</td><td><a href="#r-PL-009">PL-009</a></td><td>błąd danych</td></tr>
+<tr><td>faktura w EUR bez podatku przeliczonego na PLN (P_14_1W)</td><td><a href="#r-PL-011">PL-011</a></td><td>błąd danych</td></tr>
+<tr><td>brak bloku Adnotacje</td><td><a href="#r-PL-014">PL-014</a></td><td><strong>KSeF odrzuca</strong></td></tr>
+<tr><td>WariantFormularza 2 (schemat FA(2))</td><td><a href="#r-PL-001">PL-001</a>, <a href="#r-PL-015">PL-015</a></td><td><strong>KSeF odrzuca</strong></td></tr>
+<tr><td>data wystawienia (P_1) za tydzień</td><td><a href="#r-PL-021">PL-021</a></td><td><strong>KSeF odrzuca</strong></td></tr>
+<tr><td>plik zapisany z BOM UTF-8 (EF BB BF)</td><td><a href="#r-PL-018">PL-018</a></td><td><strong>KSeF odrzuca</strong></td></tr>
+<tr><td>deklaracja kodowania windows-1250</td><td><a href="#r-PL-018">PL-018</a></td><td><strong>KSeF odrzuca</strong></td></tr>
+<tr><td>instrukcja przetwarzania (&lt;?xml-stylesheet?&gt;) w pliku</td><td><a href="#r-PL-018">PL-018</a></td><td><strong>KSeF odrzuca</strong></td></tr>
+<tr><td>znak sterujący w nazwie towaru (np. z kopiowania z Excela)</td><td><a href="#r-PL-019">PL-019</a></td><td><strong>KSeF odrzuca</strong></td></tr>
+<tr><td>plik ucięty w połowie (np. przerwany eksport)</td><td><a href="#r-PL-017">PL-017</a></td><td><strong>KSeF odrzuca</strong></td></tr>
+<tr><td>ta sama faktura (NIP sprzedawcy, rodzaj, numer P_2) wysłana drugi raz</td><td><a href="#r-PL-022">PL-022</a></td><td><strong>KSeF odrzuca</strong></td></tr>
+</tbody></table></div>
+<p class="note">Zmierzone 29 listopada 2026 skryptem <code>bledy-ksef-bench.mjs</code>; test strony powtarza pomiar. Kolumna „KSeF” to nasz opis według grup reguł, nie odpowiedź KSeF: plików nie wysyłaliśmy do KSeF. Warto zauważyć: kwota z przecinkiem łamie schemat i jednocześnie psuje sumy, a stawka „23%” zamiast „23” nie pasuje do listy kodów.</p>
+</section>
+<section>
+<h2>Schemat FA(3): KSeF odrzuca plik</h2>
+<p class="note">Plik niezgodny ze schematem FA(3) KSeF odrzuca w całości. Te reguły sprawdzają opublikowany schemat (XSD) tak jak KSeF: elementy, ich kolejność, typy wartości, atrybuty nagłówka.</p>
+<div class="table-wrap"><table class="stack">
+<thead><tr><th scope="col">Reguła</th><th scope="col">Co jest nie tak</th><th scope="col">Co zrobić</th></tr></thead>
+<tbody>
+<tr id="r-PL-001"><td><strong>PL-001</strong><br><span class="sev sev-schema">odrzuca</span></td><td>Plik nie jest fakturą FA(3): WariantFormularza nie wynosi 3 albo brak bloku Fa.</td><td>Wyeksportuj fakturę z programu w strukturze FA(3) (WariantFormularza 3); od 1 lutego 2026 KSeF przyjmuje tylko FA(3).</td></tr>
+<tr id="r-PL-004"><td><strong>PL-004</strong><br><span class="sev sev-schema">odrzuca</span></td><td>Stawka w wierszu (P_12) nie należy do listy FA(3).</td><td>Wpisz sam kod stawki: 23, 22, 8, 7, 5, 4, 3, „0 KR”, „0 WDT”, „0 EX”, zw, oo, „np I” lub „np II”, bez znaku %.</td></tr>
+<tr id="r-PL-012"><td><strong>PL-012</strong><br><span class="sev sev-schema">odrzuca</span></td><td>W pliku jest element, którego schemat FA(3) w tym miejscu nie przewiduje, albo jest go za dużo.</td><td>Usuń zbędny element albo przenieś go tam, gdzie schemat go dopuszcza; komunikat podaje ścieżkę.</td></tr>
+<tr id="r-PL-013"><td><strong>PL-013</strong><br><span class="sev sev-schema">odrzuca</span></td><td>Elementy są w złej kolejności albo treści nie da się dopasować do schematu.</td><td>Ułóż elementy w kolejności ze schematu FA(3); zwykle wystarczy eksport z programu zamiast ręcznej edycji XML.</td></tr>
+<tr id="r-PL-014"><td><strong>PL-014</strong><br><span class="sev sev-schema">odrzuca</span></td><td>Brakuje elementu wymaganego przez schemat FA(3), np. numeru faktury (P_2) lub bloku Adnotacje.</td><td>Uzupełnij wskazany element; Adnotacje są obowiązkowe także wtedy, gdy wszystkie odpowiedzi są przecząco (2 lub N).</td></tr>
+<tr id="r-PL-015"><td><strong>PL-015</strong><br><span class="sev sev-schema">odrzuca</span></td><td>Wartość nie pasuje do typu ze schematu: data, kwota, długość, wzorzec, zakres albo lista kodów.</td><td>Daty zapisuj jako RRRR-MM-DD, kwoty z kropką (1200.00), NIP jako 10 cyfr bez kresek.</td></tr>
+<tr id="r-PL-016"><td><strong>PL-016</strong><br><span class="sev sev-schema">odrzuca</span></td><td>Brak wymaganego atrybutu albo atrybut o stałej wartości ma inną wartość (np. kodSystemowy w KodFormularza).</td><td>Przepisz nagłówek dokładnie: KodFormularza kodSystemowy=&quot;FA (3)&quot; wersjaSchemy=&quot;1-0E&quot;.</td></tr>
+<tr id="r-PL-017"><td><strong>PL-017</strong><br><span class="sev sev-schema">odrzuca</span></td><td>XML nie jest poprawnie zbudowany: znacznik nie jest zamknięty albo zamyka się w złej kolejności; tak wygląda ucięty plik.</td><td>Wyeksportuj fakturę jeszcze raz i sprawdź, czy plik kończy się na &lt;/Faktura&gt;.</td></tr>
+</tbody></table></div>
+</section>
+<section>
+<h2>Przyjęcie pliku: KSeF odrzuca plik</h2>
+<p class="note">Kontrole, które Ministerstwo Finansów wymienia dla plików przyjmowanych przez KSeF: kodowanie, znaki, rozmiar, data wystawienia i duplikaty.</p>
+<div class="table-wrap"><table class="stack">
+<thead><tr><th scope="col">Reguła</th><th scope="col">Co jest nie tak</th><th scope="col">Co zrobić</th></tr></thead>
+<tbody>
+<tr id="r-PL-018"><td><strong>PL-018</strong><br><span class="sev sev-send">odrzuca</span></td><td>Kodowanie lub nagłówek pliku: KSeF przyjmuje tylko UTF-8 bez znacznika BOM i bez instrukcji przetwarzania poza deklaracją XML.</td><td>Zapisz plik jako UTF-8 bez BOM, z encoding=&quot;UTF-8&quot;, i usuń wiersze takie jak &lt;?xml-stylesheet?&gt;.</td></tr>
+<tr id="r-PL-019"><td><strong>PL-019</strong><br><span class="sev sev-send">odrzuca</span></td><td>W pliku są znaki, których XML nie dopuszcza albo które KSeF odrzuca (znaki sterujące, często z bazy danych lub z Excela).</td><td>Usuń te znaki (komunikat wskazuje pierwszy i wiersz); zniekształcone polskie litery popraw u źródła eksportu.</td></tr>
+<tr id="r-PL-020"><td><strong>PL-020</strong><br><span class="sev sev-send">odrzuca</span></td><td>Plik przekracza limit rozmiaru KSeF albo ma załącznik (Zalacznik), który KSeF przyjmuje tylko w sesji wsadowej.</td><td>Podziel fakturę albo wyślij ją w sesji wsadowej po włączeniu załączników w e-Urzędzie Skarbowym.</td></tr>
+<tr id="r-PL-021"><td><strong>PL-021</strong><br><span class="sev sev-send">odrzuca</span></td><td>Data wystawienia (P_1) jest późniejsza niż dzisiejsza data w Polsce.</td><td>Ustaw P_1 na dzień wystawienia albo wyślij fakturę w tym dniu lub później.</td></tr>
+<tr id="r-PL-022"><td><strong>PL-022</strong><br><span class="sev sev-send">odrzuca</span></td><td>Dwa pliki mają ten sam NIP sprzedawcy, rodzaj faktury i numer (P_2): KSeF odrzuca drugi jako duplikat (błąd 440).</td><td>Nadaj każdej fakturze własny numer P_2; oddziały pod jednym NIP potrzebują wspólnej numeracji.</td></tr>
+</tbody></table></div>
+</section>
+<section>
+<h2>Kwoty: KSeF ich nie liczy</h2>
+<p class="note">KSeF nie sprawdza rachunków na fakturze. Faktura z błędną sumą zostaje przyjęta i trafia do ewidencji z błędem; poprawić ją można już tylko fakturą korygującą. Dlatego warto policzyć przed wysłaniem.</p>
+<div class="table-wrap"><table class="stack">
+<thead><tr><th scope="col">Reguła</th><th scope="col">Co jest nie tak</th><th scope="col">Co zrobić</th></tr></thead>
+<tbody>
+<tr id="r-PL-005"><td><strong>PL-005</strong><br><span class="sev sev-sums">przyjmuje z błędem</span></td><td>W wierszu ilość (P_8B) razy cena jednostkowa netto (P_9A) nie daje wartości netto (P_11).</td><td>Popraw ilość, cenę lub wartość netto wiersza tak, by zgadzały się co do grosza.</td></tr>
+<tr id="r-PL-006"><td><strong>PL-006</strong><br><span class="sev sev-sums">przyjmuje z błędem</span></td><td>Suma netto dla stawki (P_13_n) nie zgadza się z wierszami w tej stawce, albo brak pola, choć wiersze ją mają.</td><td>Zsumuj wartości netto wierszy w każdej stawce i wpisz wynik w odpowiednie pole P_13_n.</td></tr>
+<tr id="r-PL-007"><td><strong>PL-007</strong><br><span class="sev sev-sums">przyjmuje z błędem</span></td><td>Podatek dla stawki (P_14_n) nie jest równy stawce od sumy netto (P_13_n).</td><td>Policz podatek od sumy netto danej stawki i zaokrąglij do grosza.</td></tr>
+<tr id="r-PL-008"><td><strong>PL-008</strong><br><span class="sev sev-sums">przyjmuje z błędem</span></td><td>Kwota należności ogółem (P_15) nie jest sumą kwot netto i podatku.</td><td>Wpisz w P_15 sumę wszystkich P_13_n i P_14_n (przy korekcie: różnicę).</td></tr>
+<tr id="r-PL-023"><td><strong>PL-023</strong><br><span class="sev sev-sums">przyjmuje z błędem</span></td><td>Na fakturze zaliczkowej lub rozliczeniowej (ZAL, ROZ albo ich korekcie) suma dla stawki nie zgadza się z podziałem płatności między stawki.</td><td>Podziel zapłatę według udziału każdej stawki w wartości brutto zamówienia; podatek = część × stawka / (100 + stawka).</td></tr>
+<tr id="r-PL-024"><td><strong>PL-024</strong><br><span class="sev sev-sums">przyjmuje z błędem</span></td><td>Wartość zamówienia (WartoscZamowienia) na fakturze zaliczkowej nie jest sumą netto i podatku wierszy zamówienia.</td><td>Wpisz w WartoscZamowienia wartość brutto zamówienia: sumę P_11NettoZ i P_11VatZ.</td></tr>
+<tr id="r-PL-025"><td><strong>PL-025</strong><br><span class="sev sev-sums">przyjmuje z błędem</span></td><td>W wierszu zamówienia ilość (P_8BZ) razy cena (P_9AZ) nie daje wartości netto (P_11NettoZ).</td><td>Popraw ilość, cenę lub wartość netto wiersza zamówienia co do grosza.</td></tr>
+</tbody></table></div>
+</section>
+<section>
+<h2>Pozostałe dane</h2>
+<p class="note">Sprawdzane tutaj, ale nie opisujemy ich jako powodu odrzucenia przez KSeF: cyfra kontrolna NIP, numery wierszy, podatek w PLN na fakturze walutowej.</p>
+<div class="table-wrap"><table class="stack">
+<thead><tr><th scope="col">Reguła</th><th scope="col">Co jest nie tak</th><th scope="col">Co zrobić</th></tr></thead>
+<tbody>
+<tr id="r-PL-002"><td><strong>PL-002</strong><br><span class="sev sev-data">nie twierdzimy, że odrzuca</span></td><td>NIP (sprzedawcy, nabywcy lub podmiotu trzeciego) nie przechodzi kontroli cyfry kontrolnej.</td><td>Przepisz NIP z dokumentu kontrahenta, bez kresek i spacji; najczęściej zamienione są dwie cyfry.</td></tr>
+<tr id="r-PL-009"><td><strong>PL-009</strong><br><span class="sev sev-data">nie twierdzimy, że odrzuca</span></td><td>Ten sam numer wiersza (NrWierszaFa) występuje dwa razy.</td><td>Ponumeruj wiersze kolejno 1, 2, 3… (w korekcie wiersz „przed”, StanPrzed, może powtórzyć numer wiersza „po”).</td></tr>
+<tr id="r-PL-011"><td><strong>PL-011</strong><br><span class="sev sev-data">nie twierdzimy, że odrzuca</span></td><td>Faktura w walucie obcej podaje podatek, ale bez podatku przeliczonego na złote (P_14_nW).</td><td>Dodaj P_14_nW: kwotę podatku przeliczoną na złote, po kursie, który stosujesz do VAT.</td></tr>
+</tbody></table></div>
+</section>
+<section>
+<h2>Dla biur rachunkowych</h2>
+<p>Płatna usługa, która objaśnia po polsku każdą regułę na fakturach wielu klientów naraz i prowadzi historię sprawdzeń, jest w przygotowaniu. Na razie niczego nie można kupić: <a href="https://marisstella.app/industries/eu-e-invoicing/" hreflang="en">wczesny dostęp</a>.</p>
+</section>
+<section id="faq">
+<h2>Najczęstsze pytania</h2>
+<h3>Czy KSeF sprawdza kwoty na fakturze?</h3>
+<p>Nie. KSeF sprawdza zgodność pliku ze schematem FA(3) oraz to, co Ministerstwo Finansów wymienia przy przyjmowaniu plików (kodowanie, znaki, rozmiar, data wystawienia, duplikaty), ale nie liczy sum. W naszej próbie 4 z 21 typowych błędów to błędy w kwotach, które KSeF by przyjął; taka faktura trafia do ewidencji z błędem.</p>
+<h3>Dlaczego KSeF odrzucił moją fakturę z datą 02.03.2026?</h3>
+<p>Schemat FA(3) przyjmuje daty tylko w formacie RRRR-MM-DD, czyli 2026-03-02. Tak samo kwoty: z kropką (1200.00), nie z przecinkiem. Plik z polskim zapisem daty lub kwoty jest niezgodny ze schematem i KSeF go odrzuca.</p>
+<h3>Czy PL-001 do PL-025 to kody błędów KSeF?</h3>
+<p>Nie. To oznaczenia reguł tego narzędzia. KSeF zwraca własne kody (np. 440 dla duplikatu); tutaj każdy komunikat mówi, co jest nie tak i w którym elemencie pliku, żeby poprawić fakturę przed wysłaniem.</p>
+<h3>Jak sprawdzić fakturę FA(3) przed wysłaniem do KSeF?</h3>
+<p>Przeciągnij plik XML do sprawdzarki tego narzędzia. Sprawdzenie działa w przeglądarce: plik nie jest nigdzie wysyłany, a narzędzie rozpoznaje FA(3) samo po przestrzeni nazw. Wynik pokazuje regułę, element i wskazówkę, co poprawić.</p>
+</section>
+<footer>
+<p><strong>Bez gwarancji (no warranty).</strong> To narzędzie jest bezpłatne i udostępniane bez jakiejkolwiek gwarancji, wyraźnej ani dorozumianej. Nie jest poradą prawną, podatkową, finansową ani księgową i nie zastępuje specjalisty (not legal, tax, financial, or accounting advice). <strong>Sprawdź wynik samodzielnie, zanim na nim polegasz.</strong> W granicach dozwolonych prawem autorzy nie odpowiadają za szkody wynikłe z użycia. Wynik sprawdzarki to obserwacja offline, a nie przyjęcie faktury przez KSeF; rozstrzyga KSeF i aktualne przepisy. Tekst polski napisał agent; nie czytał go jeszcze rodzimy użytkownik języka.</p>
+<p><strong>Nic nie opuszcza przeglądarki.</strong> Ta strona nie ładuje żadnego skryptu i niczego nie liczy; sprawdzarka działa lokalnie i zlicza tylko anonimowo, na Twoim urządzeniu, że sprawdzenie się odbyło, nigdy treści faktury.</p>
+<p class="support">Free to use and source available. Bezpłatne i z otwartym kodem: <a href="LICENSE" rel="noopener">kod na licencji FSL-1.1-MIT</a>; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> jest dobrowolny i nie zmienia działania narzędzia.</p>
+</footer>
+</main>
+</body></html>

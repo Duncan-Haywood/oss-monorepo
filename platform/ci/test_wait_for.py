@@ -1,7 +1,7 @@
 import os, sys, tempfile, unittest
 import contextlib, io
-import subprocess
-from wait_for import main, wait, wait_until, wait_pid, pid_alive, matching, wait_gone, ancestors
+import signal, subprocess
+from wait_for import until_missing, main, stale_marker, wait, wait_until, wait_pid, pid_alive, matching, wait_gone, ancestors
 
 
 class WaitFor(unittest.TestCase):
@@ -12,6 +12,32 @@ class WaitFor(unittest.TestCase):
             ok, lines = wait(p, timeout=1)
             self.assertTrue(ok)
             self.assertEqual(lines[-1], "DONE")
+
+    def test_marker_after_terminal_escapes_counts(self):
+        # run records 2026-11-26: vitest/playwright end on ESC[?25h with no newline, so
+        # `echo EXIT $?` wrote ESC[?25hEXIT 0 and two waits ran out 580 s on finished jobs
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "o.log")
+            for tail in ("\x1b[?25hEXIT 0\n", "\x1b[32m\x1b[0mDONE\n", "\x1b]0;title\x07exit 0\n"):
+                open(p, "w").write("ok\n" + tail)
+                ok, lines = wait(p, timeout=1, held=lambda: [(1, "bash")])
+                self.assertTrue(ok, tail)
+                self.assertNotIn("\x1b", lines[-1])
+
+    def test_marker_glued_to_the_last_line_counts_once_the_log_is_closed(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "o.log")
+            open(p, "w").write("tests 12 passed 100%EXIT 0\n")
+            t = [0.0]
+            clock, nap = (lambda: t[0]), (lambda s: t.__setitem__(0, t[0] + s))
+            # still held: the job may print more, so keep waiting
+            self.assertFalse(wait(p, timeout=3, clock=clock, nap=nap, held=lambda: [(1, "bash")])[0])
+            self.assertTrue(wait(p, timeout=1, held=lambda: [])[0])
+            # only the default markers, only on the last line, and not when /proc can't say
+            self.assertFalse(wait(p, marker="END", timeout=3, clock=clock, nap=nap, held=lambda: [])[0])
+            self.assertFalse(wait(p, timeout=3, clock=clock, nap=nap, held=lambda: None)[0])
+            open(p, "w").write("saw EXIT 0\nstill going\n")
+            self.assertFalse(wait(p, timeout=3, clock=clock, nap=nap, held=lambda: [])[0])
 
     def test_earlier_phase_marker_in_a_held_log_is_stale(self):
         # friction 2026-11-15: phase two appended to phase one's log; the old DONE ended both waits at once
@@ -28,6 +54,12 @@ class WaitFor(unittest.TestCase):
             # a second marker ending the log ends the wait even while held
             open(p, "a").write("DONE\n")
             self.assertTrue(wait(p, timeout=1, held=lambda: [(1, "bash")])[0])
+
+    def test_stale_marker_counts_quiet_lines_only_when_asked(self):
+        # red team 2026-11-24: the quiet=False default had no test of its own
+        lines, held = ["done", "phase 2"], lambda: [(1, "bash")]
+        self.assertFalse(stale_marker(lines, ("DONE",), held))
+        self.assertTrue(stale_marker(lines, ("DONE",), held, True))
 
     def test_real_holder_keeps_stale_marker_waiting(self):
         with tempfile.TemporaryDirectory() as d:
@@ -73,6 +105,33 @@ class WaitFor(unittest.TestCase):
             nap = lambda s: t.__setitem__(0, t[0] + s)
             self.assertFalse(wait(p, marker="DONE", timeout=3, clock=lambda: t[0], nap=nap)[0])
 
+    def test_marker_with_trailing_space_matches_as_a_word(self):
+        # friction 2026-11-19: --marker 'exit ' waited 540 s on a log ending 'exit 0'
+        from wait_for import is_marker
+        self.assertTrue(is_marker("exit 0", "exit "))
+        self.assertTrue(is_marker("  DONE  ", " DONE "))
+        self.assertFalse(is_marker("exited", "exit "))
+
+    def test_default_accepts_lower_case_echo_lines_only(self):
+        # friction 2026-11-12..19: `echo exit $?` logs needed --marker exit
+        from wait_for import is_quiet_marker
+        for line in ("exit 0", "exit 137", "done", "Done", "Exit -1", "  exit 2  "):
+            self.assertTrue(is_quiet_marker(line), line)
+        for line in ("done loading", "exit code 0", "exited 0", "Done in 3s", "", "doneish"):
+            self.assertFalse(is_quiet_marker(line), line)
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "o.log")
+            open(p, "w").write("tests ran\nexit 0\n")
+            ok, lines = wait(p, timeout=1, held=lambda: [])
+            self.assertTrue(ok)
+            t = [0.0]
+            nap = lambda s: t.__setitem__(0, t[0] + s)
+            # An explicit marker is still strict about case.
+            self.assertFalse(wait(p, marker="EXIT", timeout=3, clock=lambda: t[0], nap=nap)[0])
+            # An earlier phase's lower-case line in a held log is stale, as DONE is.
+            open(p, "w").write("done\nphase two\n")
+            self.assertFalse(wait(p, timeout=3, clock=lambda: t[0], nap=nap, held=lambda: [(1, "x")])[0])
+
     def test_marker_prefix_of_a_word_does_not_count(self):
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "o.log")
@@ -88,6 +147,29 @@ class WaitFor(unittest.TestCase):
         self.assertTrue(is_marker("exit: 1", "exit:"))
         self.assertFalse(is_marker("the rc=0 line", "rc="))
         self.assertFalse(is_marker("rc0", "rc="))
+        # Friction 2026-11-30 22:15: `--marker DONE-` on a log ending `DONE-0`.
+        self.assertTrue(is_marker("DONE-0", "DONE-"))
+        self.assertTrue(is_marker("BUILD#3", "BUILD#"))
+        self.assertFalse(is_marker("not DONE-0", "DONE-"))
+
+    def test_marker_with_a_digit_or_space_matches_anywhere(self):
+        # friction 2026-11-30/12-01: --marker 8091 timed out on 'einvoice-preflight on :8091: ...'
+        from wait_for import is_marker
+        self.assertTrue(is_marker("einvoice-preflight on :8091: ready", "8091"))
+        self.assertTrue(is_marker("server listening on port 3000", "listening on"))
+        self.assertFalse(is_marker("server started", "8091"))
+        # Plain words stay anchored.
+        self.assertFalse(is_marker("not DONE yet", "DONE"))
+
+    def test_timeout_says_when_the_marker_is_inside_a_line(self):
+        import contextlib, io
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "o.log")
+            open(p, "w").write("server READY on :80\n")
+            err = io.StringIO()
+            with contextlib.redirect_stderr(err):
+                self.assertEqual(main([p, "--marker", "READY", "--timeout", "0", "--ignore-restart"]), 1)
+            self.assertIn("inside the line", err.getvalue())
 
     def test_bare_marker_matches_name_equals_value(self):
         # friction 2026-11-16: --marker BUILD_EXIT timed out on a log ending BUILD_EXIT=0
@@ -123,18 +205,46 @@ class WaitFor(unittest.TestCase):
 
     def test_until_with_a_log_waits_for_its_marker_too(self):
         # friction 2026-11-16: a log given with --until was ignored; "condition met" came before the job's last line
+        # while the job still has the log open
+        import wait_for
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "o.log")
             open(p, "w").write("working\n")
             err = io.StringIO()
-            with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
-                self.assertEqual(main([p, "--until", "true", "--timeout", "1", "--ignore-restart"]), 1)
-            self.assertIn("no 'DONE' or 'EXIT' line", err.getvalue())
-            open(p, "a").write("timing 3.2 s\nDONE\n")
+            old, wait_for.holders = wait_for.holders, lambda path: [(4242, "bash -c job")]
+            try:
+                with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(main([p, "--until", "true", "--timeout", "1", "--ignore-restart"]), 1)
+                self.assertIn("no 'DONE' or 'EXIT' line", err.getvalue())
+                open(p, "a").write("timing 3.2 s\nDONE\n")
+                out = io.StringIO()
+                with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(out):
+                    self.assertEqual(main([p, "--until", "true", "--timeout", "1", "--ignore-restart"]), 0)
+                self.assertIn("timing 3.2 s", out.getvalue())
+            finally:
+                wait_for.holders = old
+
+    def test_until_with_a_closed_log_and_no_marker_returns_its_tail(self):
+        # friction 2026-11-21 (two records): the job had finished, but its log ended in a custom
+        # PDKDONE (or was the task's own output file) and the wait timed out on the default marker
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "o.log")
+            open(p, "w").write("step 1\nresult 0.93\nPDKDONE\n")
             out = io.StringIO()
             with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(out):
                 self.assertEqual(main([p, "--until", "true", "--timeout", "1", "--ignore-restart"]), 0)
-            self.assertIn("timing 3.2 s", out.getvalue())
+            self.assertIn("result 0.93", out.getvalue())
+            # without --until a closed log still needs its marker
+            with contextlib.redirect_stderr(io.StringIO()), contextlib.redirect_stdout(io.StringIO()):
+                self.assertEqual(main([p, "--timeout", "0", "--ignore-restart"]), 1)
+
+    def test_closed_ends_needs_a_known_empty_holder_list(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "o.log")
+            open(p, "w").write("x\n")
+            self.assertTrue(wait(p, timeout=0, held=lambda: [], closed_ends=True)[0])
+            self.assertFalse(wait(p, timeout=0, held=lambda: None, closed_ends=True)[0])
+            self.assertFalse(wait(p, timeout=0, held=lambda: [(1, "j")], closed_ends=True)[0])
 
     def test_until_with_a_missing_log_returns_once_the_condition_holds(self):
         # friction 2026-11-18: a log path that never existed waited 9 minutes after the condition was met
@@ -226,6 +336,37 @@ class WaitFor(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("still failing", err)
 
+    def test_a_marker_word_given_to_until_is_read_as_the_marker(self):
+        # friction 2026-11-26: `--until EXIT` on a log ending `EXIT 0` waited out 540 s
+        from wait_for import not_a_command
+        self.assertTrue(not_a_command("EXIT"))
+        self.assertTrue(not_a_command("DONE"))
+        for cmd in ("true", "exit 0", "test -f x", "python3 -c 'import os'", "./run.sh", "x=1"):
+            self.assertFalse(not_a_command(cmd), cmd)
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "o.log")
+            open(p, "w").write("work\nEXIT 0\n")
+            code, out, err = self._main(p, "--until", "EXIT", "--timeout", "1", "--ignore-restart")
+            self.assertEqual(code, 0)
+            self.assertIn("EXIT 0", out)
+            self.assertIn("read as the log's marker", err)
+        with self.assertRaises(SystemExit):
+            with contextlib.redirect_stderr(io.StringIO()):
+                main(["--until", "EXIT", "--timeout", "0"])
+
+    def test_wait_reads_the_log_once_more_at_the_deadline(self):
+        # friction 2026-11-26: the marker landed after the last read but before the deadline check
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "o.log")
+            t = [0.0]
+            def clock():  # the job writes its marker the moment the deadline arrives
+                if t[0] >= 10 and not os.path.exists(p):
+                    open(p, "w").write("DONE\n")
+                return t[0]
+            ok, _ = wait(p, timeout=10, interval=5, clock=clock, nap=lambda s: t.__setitem__(0, t[0] + s),
+                         held=lambda: [])
+            self.assertTrue(ok)
+
     def test_pattern_is_an_alias_for_marker(self):
         with tempfile.TemporaryDirectory() as d:
             p = os.path.join(d, "o.log")
@@ -301,6 +442,46 @@ class WaitFor(unittest.TestCase):
         # on) with an argparse error. Pin the boundary at 1, not 0 or 2.
         with contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(main(["--pid", "1", "--timeout", "0"]), 1)
+
+
+class UntilMarker(unittest.TestCase):
+    # run records 2026-11-26: `--until EXIT` with a log ran `EXIT` as a command and waited 540 s
+    def test_only_a_missing_program_exits_127(self):
+        self.assertTrue(until_missing("no-such-cmd-xyz --flag"))
+        self.assertFalse(until_missing("true"))
+        self.assertFalse(until_missing("false"))
+        self.assertFalse(until_missing("grep -q EXIT /nonexistent"))
+
+    def test_a_missing_command_warns_and_keeps_waiting(self):
+        err = io.StringIO()
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+            self.assertEqual(main(["--until", "no-such-cmd-xyz --flag", "--timeout", "0"]), 1)
+        self.assertIn("exit 127", err.getvalue())
+
+    def test_a_longer_pattern_with_a_log_is_read_as_the_marker(self):
+        # four run records 2026-11-26: `<log> --until "pass 5"` waited out 110 to 580 s
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "o.log")
+            open(p, "w").write("work\npass 5 of 5\n")
+            err = io.StringIO()
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+                self.assertEqual(main([p, "--until", "pass 5", "--timeout", "3", "--ignore-restart"]), 0)
+            self.assertIn("read as the log's marker", err.getvalue())
+            # an explicit --marker keeps --until a command (warns, then times out)
+            err = io.StringIO()
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+                self.assertEqual(main([p, "--until", "pass 5", "--marker", "pass", "--timeout", "0",
+                                       "--ignore-restart"]), 1)
+            self.assertIn("exit 127", err.getvalue())
+
+    def test_until_exit_with_a_log_reads_its_marker(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "o.log")
+            open(p, "w").write("work\nEXIT 0\n")
+            err = io.StringIO()
+            with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
+                self.assertEqual(main([p, "--until", "EXIT", "--timeout", "3", "--ignore-restart"]), 0)
+            self.assertIn("--marker EXIT", err.getvalue())
 
 
 class PidProbe(unittest.TestCase):
@@ -402,10 +583,34 @@ class PidProbe(unittest.TestCase):
 
 
 class LongerHint(unittest.TestCase):
+    def _main(self, *argv):
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            code = main(list(argv))
+        return code, out.getvalue(), err.getvalue()
+
     def test_short_timeouts_name_the_longer_form(self):
         import wait_for
         self.assertIn("--timeout 540", wait_for.longer(100))
-        self.assertEqual(wait_for.longer(540), "")
+        self.assertIn("run_in_background", wait_for.longer(100))
+
+    def test_a_long_timeout_still_names_the_background_route(self):
+        # A 540 s wait that timed out said nothing more, so 40-minute jobs took five calls.
+        import wait_for
+        hint = wait_for.longer(540)
+        self.assertIn("run_in_background", hint)
+        self.assertNotIn("--timeout 540", hint)
+
+    def test_every_timeout_line_says_timed_out(self):
+        # A chained `; grep` hides exit 1; the text itself must say the wait did not finish.
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "o.log")
+            open(p, "w").write("working\n")
+            for args in (("--until", "false", "--timeout", "0"), (p, "--timeout", "0"),
+                         ("--pid", str(os.getpid()), "--timeout", "0")):
+                code, _, err = self._main(*args)
+                self.assertEqual(code, 1, args)
+                self.assertTrue(err.startswith("wait_for: TIMED OUT (exit 1):"), (args, err))
 
 
 class Restart(unittest.TestCase):
@@ -468,17 +673,18 @@ class Restart(unittest.TestCase):
             self.assertIsNone(boot_time(os.path.join(d, "missing")))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class Gone(unittest.TestCase):
     """--gone NAME: wait on a job by name without matching wait_for or its shell
     (friction 2026-11-18: `pgrep -f '[b]owling...'` in a line naming the script matched itself)."""
 
     def test_waits_for_a_named_process_then_returns(self):
         tag = f"gone-test-{os.getpid()}"
-        p = subprocess.Popen(["sh", "-c", f"sleep 30 # {tag}"])
+        # Its own session, so the kill below reaches the shell's `sleep` too. Killing
+        # only the shell left the sleep holding the caller's stdout pipe for 30 s,
+        # and unwired_checks.py's capture_output run of this suite waited it out
+        # (docs/history/ci-perf-2026-11-20-unwired-orphans-and-fetch.md).
+        p = subprocess.Popen(["sh", "-c", f"sleep 30 # {tag}"], start_new_session=True,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         try:
             self.assertTrue(wait_until(f"grep -q {tag} /proc/{p.pid}/cmdline", timeout=5, interval=0.05))
             self.assertIn(p.pid, [pid for pid, _ in matching(tag)])
@@ -486,9 +692,12 @@ class Gone(unittest.TestCase):
                 self.assertEqual(main(["--gone", tag, "--timeout", "0"]), 1)
             self.assertIn(str(p.pid), err.getvalue())
         finally:
-            p.kill()
+            os.killpg(p.pid, signal.SIGKILL)
             p.wait()
-        self.assertEqual(matching(tag), [])
+        # SIGKILL reaches the shell's forked child (same group, same cmdline
+        # until it execs) asynchronously; under unwired_checks' six-way load it
+        # was still listed a moment after p.wait() (2026-11-25), so wait briefly.
+        self.assertTrue(wait_gone(tag, timeout=5, interval=0.05), matching(tag))
         with contextlib.redirect_stdout(io.StringIO()) as out:
             self.assertEqual(main(["--gone", tag, "--timeout", "1"]), 0)
         self.assertIn("no process matches", out.getvalue())
@@ -514,3 +723,7 @@ class Gone(unittest.TestCase):
         with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as e:
             main(["--gone", " ", "--timeout", "0"])
         self.assertEqual(e.exception.code, 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

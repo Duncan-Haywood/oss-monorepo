@@ -1,0 +1,457 @@
+{
+  "id": "SU-004",
+  "name": "Tailored waistcoat",
+  "category": "suit",
+  "occasion": [
+    "work",
+    "day",
+    "evening"
+  ],
+  "description": "Single-breasted four-button waistcoat with small notched lapels and a straight hem that covers the waistband, cut to be worn alone as a top or under a jacket. The back is in self fabric with an adjustable half-belt, so it looks finished when the jacket comes off. Fully lined in cupro.",
+  "design_details": [
+    "Small notched lapels, 4.5 cm wide, with a 2.5 cm notch; V opens to the top button 26 cm below HPS",
+    "Four 20L buttons at 6.5 cm spacing; womenswear wrap, wearer's right over left",
+    "Straight square hem at the front, covering the trouser or skirt waistband by about 6 cm",
+    "Two jetted hip pockets 11 cm and one welt breast pocket 8 x 1.8 cm on wearer's left",
+    "Front waist darts from bust to pocket; back darts and CB seam",
+    "Back in self fabric (not lining) with a 3 cm half-belt and 25 mm slide buckle at CB",
+    "Armholes cut close (3 cm below body underarm) so it can be worn without a shirt"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><g transform=\"matrix(-1 0 0 1 300 0)\"><path d=\"M136 62 L104 72 C102 100 94 126 88 150 C92 174 94 190 94 204 C92 236 90 262 88 288 L212 288 C210 262 208 236 206 204 C206 190 208 174 212 150 C206 126 198 100 196 72 L164 62 Z\" fill=\"#fff\"/><path d=\"M136 62 C144 68 156 68 164 62\" stroke-width=\"1\"/><path d=\"M164 62 L146 176 L136 62 Z\" fill=\"#fff\"/><path d=\"M140 66 C146 76 154 76 160 66\" stroke-width=\"1\"/><path d=\"M146 176 C136 150 124 124 118 102 L116 90 L126 90 L124 80 C128 72 132 66 136 62 Z\" fill=\"#fff\"/><path d=\"M146 176 C158 150 170 124 178 102 L182 90 L172 90 L174 80 C170 72 166 66 164 62 Z\" fill=\"#fff\"/><path d=\"M146 176 L146 288\"/><path d=\"M149 176 L149 284 M92 283 L208 283\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><circle cx=\"154\" cy=\"190\" r=\"3.2\" fill=\"#fff\"/><circle cx=\"154\" cy=\"216\" r=\"3.2\" fill=\"#fff\"/><circle cx=\"154\" cy=\"242\" r=\"3.2\" fill=\"#fff\"/><circle cx=\"154\" cy=\"268\" r=\"3.2\" fill=\"#fff\"/><path d=\"M120 120 C122 150 124 186 122 226\" stroke-width=\"1\"/><path d=\"M 180 120 C 178 150 176 186 178 226\" stroke-width=\"1\"/><path d=\"M100 238 L132 234 L132 238 L100 242 Z\" fill=\"#fff\"/><path d=\"M 200 238 L 168 234 L 168 238 L 200 242 Z\" fill=\"#fff\"/></g><path d=\"M172 122 L192 126 L192 131 L172 127 Z\" fill=\"#fff\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M136 62 C144 66 156 66 164 62 L196 72 C198 100 206 126 212 150 C208 174 206 190 206 204 C208 236 210 262 212 288 L88 288 C90 262 92 236 94 204 C94 190 92 174 88 150 C94 126 102 100 104 72 Z\" fill=\"#fff\"/><path d=\"M136 62 C144 70 156 70 164 62\" stroke-width=\"1\"/><path d=\"M150 66 L150 288\" stroke-width=\"1\"/><path d=\"M122 120 C124 160 126 186 124 230\" stroke-width=\"1\"/><path d=\"M 178 120 C 176 160 174 186 176 230\" stroke-width=\"1\"/><path d=\"M94 200 L144 200 L144 208 L94 208 Z\" fill=\"#fff\"/><path d=\"M 206 200 L 156 200 L 156 208 L 206 208 Z\" fill=\"#fff\"/><path d=\"M140 196 L158 196 L158 212 L140 212 Z\" fill=\"#fff\"/><path d=\"M149 196 L149 212\" stroke-width=\"1.2\"/><path d=\"M92 283 L208 283\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Wool suiting twill or crepe",
+      "composition": "100% wool worsted",
+      "weight": "~240-280 gsm",
+      "width_cm": 150,
+      "consumption": 0.95,
+      "unit": "m",
+      "est_cost_per_unit": [
+        28,
+        60
+      ],
+      "alternatives": [
+        "Match the cloth of an existing suit jacket in the client's wardrobe",
+        "Wool/linen 260 gsm for summer",
+        "Wool flannel for winter"
+      ],
+      "notes": "Self-fabric back uses ~0.3 m more than a traditional lining back."
+    },
+    {
+      "role": "lining",
+      "name": "Bemberg cupro twill lining",
+      "composition": "100% cupro",
+      "weight": "~70-85 gsm",
+      "width_cm": 140,
+      "consumption": 0.8,
+      "unit": "m",
+      "est_cost_per_unit": [
+        8,
+        18
+      ],
+      "alternatives": [
+        "Silk twill or silk habotai (warmer, more fragile, +$20-60 per jacket)",
+        "Viscose twill (cheaper)"
+      ],
+      "notes": "Body lining for fronts and back; pocketing jets in shell."
+    },
+    {
+      "role": "interfacing",
+      "name": "Lightweight woven fusible for facings, hems, pocket mouths and undercollar stand",
+      "composition": "cotton/polyester woven base, low-melt adhesive",
+      "weight": "~40-60 gsm",
+      "width_cm": 112,
+      "consumption": 0.5,
+      "unit": "m",
+      "est_cost_per_unit": [
+        4,
+        10
+      ],
+      "notes": "Test bond on the actual shell first: wool flannel and crepe can bubble or show strike-through."
+    },
+    {
+      "role": "pocketing",
+      "name": "Cotton pocketing twill",
+      "composition": "100% cotton",
+      "weight": "~110-130 gsm",
+      "width_cm": 150,
+      "consumption": 0.15,
+      "unit": "m",
+      "est_cost_per_unit": [
+        4,
+        9
+      ]
+    },
+    {
+      "role": "chest piece",
+      "name": "Lightweight hair canvas for fronts",
+      "composition": "wool/goat hair/viscose",
+      "weight": "~150-180 gsm",
+      "width_cm": 150,
+      "consumption": 0.25,
+      "unit": "m",
+      "est_cost_per_unit": [
+        15,
+        30
+      ],
+      "notes": "Front edge and armhole area only, keeps the V from collapsing."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Front buttons",
+      "spec": "20L real horn or corozo, 4-hole, no logo",
+      "qty": 4,
+      "placement": "CF wearer's left front",
+      "est_cost_each": [
+        1,
+        4
+      ]
+    },
+    {
+      "name": "Spare button",
+      "spec": "As above",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        4
+      ]
+    },
+    {
+      "name": "Slide buckle",
+      "spec": "25 mm prongless slide (ladder) buckle, brushed nickel or antique brass, plain, no logo",
+      "qty": 1,
+      "placement": "Half-belt at CB",
+      "est_cost_each": [
+        0.8,
+        3
+      ]
+    },
+    {
+      "name": "Stay tape",
+      "spec": "10 mm cotton tape on V edge and armholes (metres)",
+      "qty": 1.6,
+      "est_cost_each": [
+        0.3,
+        1
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Polyester core-spun Tex 27 for seams; silk buttonhole twist and basting cotton for hand work",
+      "qty": 1,
+      "est_cost_each": [
+        2,
+        6
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label at inside back neck; printed care/content label (fibre content, country of origin, RN/CA no. where required) in left inside seam",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Single ply, nap one way; match stripes at the front edge, across the V and at CB."
+    },
+    {
+      "area": "Fronts",
+      "spec": "Front darts pressed towards CF; hair canvas strip basted along front edge and armhole; V edge and lapel roll taped with 10 mm tape eased 0.3 cm over the bust to prevent gaping."
+    },
+    {
+      "area": "Lapels and collar",
+      "spec": "Small notched lapel cut-on with the front (no separate collar stand at back); top collar piece in shell joined at the gorge and running to the shoulder seam; back neck finished with a shell facing."
+    },
+    {
+      "area": "Pockets",
+      "spec": "Jetted hip pockets 11 cm, 3 mm jets; welt breast pocket 1.8 cm finished, ends hand-finished invisibly."
+    },
+    {
+      "area": "Lining",
+      "spec": "Fronts and back bagged with lining through the side seam (one side left open, closed by hand or edge-stitched); armholes and front edge turned and understitched; edges pick-stitched 0.5 cm by hand (atelier) or machine edge-stitched."
+    },
+    {
+      "area": "Back belt",
+      "spec": "Two 3 cm self-fabric tabs caught in the side seams at waist level, one threaded through the slide buckle at CB, adjustable 6 cm."
+    },
+    {
+      "area": "Buttonholes",
+      "spec": "Four vertical straight buttonholes 2 cm, hand-worked in silk twist at the atelier, machine-worked in factory; buttons sewn with a 2 mm thread shank."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Chest",
+      "how": "Buttoned, 2.5 cm below armhole, doubled",
+      "base": 92,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "Buttoned, at the third button, doubled",
+      "base": 78,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hem",
+      "how": "Buttoned, along hem, doubled",
+      "base": 94,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "Front length",
+      "how": "HPS straight down to front hem",
+      "base": 62,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "E",
+      "name": "CB length",
+      "how": "CB neck seam to hem",
+      "base": 54,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "F",
+      "name": "Across shoulder",
+      "how": "Shoulder point to shoulder point across back",
+      "base": 33,
+      "tol": 0.5,
+      "grade": 1
+    },
+    {
+      "code": "G",
+      "name": "Armhole depth",
+      "how": "Shoulder point straight down to underarm point",
+      "base": 21,
+      "tol": 0.5,
+      "grade": 0.6
+    },
+    {
+      "code": "H",
+      "name": "V depth",
+      "how": "HPS to top button centre",
+      "base": 26,
+      "tol": 0.5,
+      "grade": 0.5
+    },
+    {
+      "code": "I",
+      "name": "Lapel width",
+      "how": "Widest point, perpendicular to roll",
+      "base": 4.5,
+      "tol": 0.3,
+      "grade": 0
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "lapel",
+      "label": "Lapel",
+      "default": "notch",
+      "choices": [
+        {
+          "id": "notch",
+          "label": "Small notched lapel (base)"
+        },
+        {
+          "id": "none",
+          "label": "No lapel, plain V",
+          "instructions": "Omit lapel and top collar; front edge finished with facing and pick-stitch; back neck facing only.",
+          "pom_delta": {
+            "I": -4.5
+          },
+          "material_delta": -0.05,
+          "labour_delta_minutes": -25
+        },
+        {
+          "id": "shawl",
+          "label": "Shawl lapel",
+          "instructions": "Cut-on shawl collar meeting at a CB seam, 5 cm wide; no notch.",
+          "pom_delta": {
+            "I": 0.5
+          },
+          "labour_delta_minutes": 5
+        }
+      ]
+    },
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "standard",
+      "choices": [
+        {
+          "id": "standard",
+          "label": "Covers waistband (base)"
+        },
+        {
+          "id": "longline",
+          "label": "Longline, to high hip (+12 cm)",
+          "instructions": "Lengthen below the pocket line, add 2 cm side vents, five buttons.",
+          "pom_delta": {
+            "D": 12,
+            "E": 12,
+            "C": 6
+          },
+          "material_delta": 0.2,
+          "labour_delta_minutes": 15,
+          "cost_delta": [
+            1,
+            4
+          ]
+        },
+        {
+          "id": "pointed",
+          "label": "Classic pointed front hem",
+          "instructions": "Front hem cut to two points 5 cm below CF hem line; five buttons; hip pockets angled to follow the hem.",
+          "pom_delta": {
+            "D": 3
+          },
+          "labour_delta_minutes": 10,
+          "cost_delta": [
+            1,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "back",
+      "label": "Back",
+      "default": "self",
+      "choices": [
+        {
+          "id": "self",
+          "label": "Self fabric with half-belt (base)"
+        },
+        {
+          "id": "lining",
+          "label": "Traditional lining back (under a jacket only)",
+          "instructions": "Back in lining/silk twill, belt in lining; shell saving 0.3 m.",
+          "material_delta": -0.3,
+          "labour_delta_minutes": -5
+        },
+        {
+          "id": "satin",
+          "label": "Silk satin back, evening",
+          "instructions": "Back in silk satin to match SU-003 facings; press through organza.",
+          "material_delta": -0.3,
+          "cost_delta": [
+            15,
+            35
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "label": "Fit",
+      "default": "fitted",
+      "choices": [
+        {
+          "id": "fitted",
+          "label": "Fitted (base, ~4 cm bust ease, close armhole)"
+        },
+        {
+          "id": "relaxed",
+          "label": "Relaxed, over a shirt",
+          "instructions": "Add 4 cm at chest, 6 cm at waist; drop armhole 2 cm.",
+          "pom_delta": {
+            "A": 4,
+            "B": 6,
+            "C": 4,
+            "G": 2
+          },
+          "material_delta": 0.05
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Navy",
+    "Charcoal",
+    "Black",
+    "Camel",
+    "Cream",
+    "Match to suit"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Waist",
+    "High hip",
+    "Across shoulder",
+    "Across back",
+    "Across front",
+    "HPS to bust point",
+    "HPS to waist (front)",
+    "Nape to waist",
+    "Armhole depth / bicep at underarm",
+    "Desired finished front length (to where on the waistband)"
+  ],
+  "labour_minutes": [
+    170,
+    250
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "One toile fitting is enough for most clients; check V gaping without a shirt and that the armhole sits close."
+    },
+    "mtm_factory": {
+      "notes": "Any MTM line that makes suit waistcoats; flag that the back is self fabric and the waistcoat is worn as a top, so inside finish must be clean."
+    },
+    "bulk_factory": {
+      "notes": "Simple and fast in bulk; grade V tape and armhole depth carefully across sizes and fit on two bust cups.",
+      "moq": [
+        30,
+        100
+      ]
+    }
+  },
+  "qc": [
+    "V edge lies flat on the body with no gaping at the bust",
+    "Lapels and notches symmetric within 0.3 cm",
+    "Buttonholes clean and aligned with buttons; front edge plumb when buttoned",
+    "Armholes do not show lining from the outside; no pull at the shoulder",
+    "Half-belt slides and holds; tabs symmetric at side seams",
+    "Measurements within tolerance on POM A-I"
+  ],
+  "care": "Dry clean; brush and steam between wears; hang on a narrow padded hanger.",
+  "labels": "Main woven label at inside back neck facing; care/content label in left side seam lining, 8 cm above hem.",
+  "packaging": "Narrow padded hanger in a breathable garment bag, or folded flat with tissue at the lapels.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "A single-breasted lapelled waistcoat with a half-belt is a public-domain tailoring staple. Buttons and buckle are plain and unbranded; no designer label styling or signature hardware."
+  },
+  "open_questions": [
+    "Whether this waistcoat is cut to match a specific suit in the wardrobe (then use that cloth and lot).",
+    "Wear with or without a shirt underneath: changes armhole depth and ease."
+  ]
+}

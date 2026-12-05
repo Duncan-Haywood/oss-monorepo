@@ -760,6 +760,7 @@ def _run_develop_command(args: argparse.Namespace, *, stdout: TextIO) -> None:
         warp_kernel=args.warp_kernel,
         demosaic=args.demosaic,
         noise_from_frame=getattr(args, "noise_from_frame", True),
+        noise_read=getattr(args, "noise_read", "ship"),
         lens_db=_load_lens_db(args.lens_db) if args.lens_db else None,
         lens_name=args.lens,
         lens_focal=args.lens_focal,
@@ -1334,8 +1335,9 @@ def _build_parser() -> argparse.ArgumentParser:
         choices=("auto", "bilinear", "directional", "learned", "noise-aware"),
         default="auto",
         help=(
-            "How the sensor's colour mosaic becomes full colour: 'auto' (default) uses the directional demosaic "
-            "when numpy is installed and bilinear otherwise; 'directional' (numpy) builds green along the edges "
+            "How the sensor's colour mosaic becomes full colour: 'auto' (default) uses the noise-aware demosaic "
+            "when numpy is installed (since 2026-11-19; Bayer half size bins and reports directional) and bilinear "
+            "otherwise; 'directional' (numpy; the default until 2026-11-19) builds green along the edges "
             "(four directions on Fujifilm X-Trans, row and column on Bayer) and follows the smoother one, which cuts "
             "the zippering and false colour bilinear leaves on edges; 'learned' (Bayer, numpy; in C when a compiler is present) is directional "
             "with a per-pixel detail weight from a fitted model: a little sharper and truer on real photos, about 3x slower; "
@@ -1353,6 +1355,18 @@ def _build_parser() -> argparse.ArgumentParser:
             "raws, many DNGs): read the sensor noise from the frame itself (patch PCA on low-texture patches). On "
             "by default since 2026-11-17: on held-out tests no Bayer or X-Trans tile lost over 0.1 dB of detail "
             "against directional. --no-noise-from-frame falls back to the directional demosaic instead."
+        ),
+    )
+    develop.add_argument(
+        "--noise-read",
+        choices=("ship", "mpcws"),
+        default="ship",
+        help=(
+            "With a noise model read from the frame (Bayer raws with no NoiseProfile): 'ship' (the default) or "
+            "'mpcws', a read with an earlier colour ramp that falls back to 'ship' where it collapses. On 111 "
+            "real-noise phone bursts mpcws gained about 0.08 dB colour and 0.12 dB luma, on 11 camera raws with drawn "
+            "noise 0.12 dB colour and 0.22 dB luma, and on 9 more 0.12 dB colour and 0.20 dB luma, but on one tile of "
+            "those 9 it lost 0.13 dB luma where the true noise model did not, so it is opt-in."
         ),
     )
     develop.add_argument(
