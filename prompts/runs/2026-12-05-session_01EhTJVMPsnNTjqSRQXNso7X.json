@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "PR #21688 cannot merge: the required adversarial-gate check fails on every PR because main's verdict job sparse-checks-out .github and platform/ci but installs platform/security/locks/pyyaml.txt (since PR #21211). Fix is PR #21685, which needs an owner admin merge; main has not moved since 2026-12-02 03:26 UTC."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -47,7 +49,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Claimed alert #2026 (osv-scanner advisory against cross-spawn 7.0.6, dev-only transitive in local-site-studio). Bumped the lockfile to 7.1.2 to match the seven sibling ventures; vitest 239 files / 4059 tests pass.",
+  "notes": "Claimed alert #2026 (osv-scanner advisory against cross-spawn 7.0.6, dev-only transitive in local-site-studio). Bumped the lockfile to 7.1.2 to match the seven sibling ventures; vitest 239 files / 4059 tests pass. Left #21688 open and ready; it merges once #21685 lands and the gate is re-run. Owner notified.",
   "corrections": [],
   "redteam": null,
   "usage": {
