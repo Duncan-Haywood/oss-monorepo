@@ -165,6 +165,21 @@ test('totals combine apparel and jewelry, report unpriced lines', () => {
   assert.equal(t2.markup, env.markup.default);
 });
 
+test('order-level charges carry the markup, and balance is price less deposit at both ends', () => {
+  const lines = addLine([], { kind: 'apparel', id: 'DR-001', qty: 1 });
+  const t = cartTotals(lines, { env, pieces, depositPct: 0.3, markup: 0.4 });
+  assert.ok(t.orderLevel.length > 0);
+  for (const x of t.orderLevel) {
+    close(x.price[0], x.cost[0] * 1.4);
+    close(x.price[1], x.cost[1] * 1.4);
+  }
+  for (const i of [0, 1]) {
+    close(t.deposit[i], t.price[i] * 0.3);
+    close(t.balance[i], t.price[i] * 0.7);
+    close(t.deposit[i] + t.balance[i], t.price[i]);
+  }
+});
+
 test('a returning client is not charged a second fit block', () => {
   const lines = addLine([], { kind: 'apparel', id: 'DR-001', qty: 1 });
   const first = cartTotals(lines, { env, pieces });

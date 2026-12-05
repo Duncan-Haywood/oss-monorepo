@@ -129,6 +129,7 @@ export function orderEconomics(order, cat) {
   const unpriced = [];
   const routes = {};
   let implied = false;
+  const apparel = []; // priced apparel lines, summed in one orderTotals() call below
   for (const ln of order.lines || []) {
     const qty = Math.max(1, Math.floor(Number(ln.qty) || 1));
     const route = lineRoute(ln, order);
@@ -138,9 +139,12 @@ export function orderEconomics(order, cat) {
         const piece = cat && cat.get ? cat.get(ln.id) : null;
         if (!piece || piece.kind !== 'apparel') throw new Error('piece not in catalogue');
         if (!env) throw new Error('no cost rates loaded');
-        const t = orderTotals([{ piece: forPricing(piece), route, qty, options: ln.options || null }], env, markup, depositPct);
-        price = add(price, t.price);
-        cost = add(cost, t.cost);
+        // Priced alone only to find a bad option; the sums come from the whole
+        // order at once, so one-time charges (fit block, batch setup) are
+        // counted once per order, as the client's cart total counts them.
+        const item = { piece: forPricing(piece), route, qty, options: ln.options || null };
+        orderTotals([item], env, markup, depositPct);
+        apparel.push(item);
       } else {
         if (!isRange(ln.estimate)) throw new Error('no price estimate');
         const unit = ln.estimate.map(Number);
@@ -152,6 +156,11 @@ export function orderEconomics(order, cat) {
     } catch (e) {
       unpriced.push({ id: String(ln.id || ''), reason: String((e && e.message) || e) });
     }
+  }
+  if (apparel.length) {
+    const t = orderTotals(apparel, env, markup, depositPct);
+    price = add(price, t.price);
+    cost = add(cost, t.cost);
   }
   const margin = [price[0] - cost[0], price[1] - cost[1]];
   const midP = (price[0] + price[1]) / 2;
