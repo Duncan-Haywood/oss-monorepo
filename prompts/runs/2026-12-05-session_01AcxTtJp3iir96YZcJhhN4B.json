@@ -28,13 +28,19 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Merge refused (HTTP 405): required risk-review check never reported. Every pull_request_target run (Risk review, Security gate) ends startup_failure since 2026-12-02T22:35Z; no PR has merged since 2026-12-02 03:26 UTC. Known cause and owner ask: PR #21421 (GitHub blocks pull_request_target by default). Auto-merge enabled on PR #21618 so it lands when the gates start again."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "prompts/redteam/prompt-0.md",
       "issue": "Nothing open in step 0 and security queue fully claimed (104/104); both paths were quick. No friction beyond console.log output being swallowed by vitest's default reporter when probing a hypothesis (used a failing expect diff instead)."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' cannot be met while pull_request_target is blocked (since 2026-12-02); land_pr.py checks reported 'green: 27 check runs' with the required gates absent, and only the merge's 405 revealed it (PR #21413 / #21593 fix this, unmerged for the same reason)."
     }
   ],
   "deviations": [
