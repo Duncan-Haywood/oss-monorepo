@@ -46,6 +46,24 @@ than a waste allowance. A line with no price typed is listed as unpriced and lef
 total, never filled with a guess. Permits, delivery, equipment and disposal go in as typed lump
 sums; they count before overhead and profit and carry no tax or contingency.
 
+### Lines past the framing
+
+The table above is framing and floor only. If the bid also covers the interior, the same budget
+carries those lines from the same takeoff, each one the engine's own count times a price you type:
+
+- **Paint:** gallons (and five-gallon pails) from the wall area less openings, your coats and
+  coverage, priced from `paintGallon` / `paintPail` or the paint settings' own prices.
+- **Fireblocking:** the boards packed from the rows a tall wall needs at your typed interval,
+  priced from `fireblockBoard`.
+- **Drywall and insulation labor:** the sheet count times `laborDrywallSheet` (hang, tape and
+  finish) and the wall, rim and attic bag count times `laborInsulationBag`.
+- **Hardware:** plate straps and hold-downs from the joints and walls the layout placed
+  ([nails, hangers and ties](2026-11-27-framing-nails-hangers-and-ties-for-a-house.md)).
+
+Like every other line, each one is listed as unpriced when you type no price, and labor lines
+appear only once a labor rate is typed. No rate or price is shipped, and none of these lines has
+been compared with a real painter's, drywaller's or insulator's quote.
+
 ## Markup is not margin
 
 Overhead goes on the cost (10%, $1,101.77), then profit on cost plus overhead (10%, $1,211.95):

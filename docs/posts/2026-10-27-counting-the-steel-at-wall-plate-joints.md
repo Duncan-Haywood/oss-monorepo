@@ -3,6 +3,7 @@ title: "Counting the steel at wall plate joints"
 date: 2026-10-27
 description: "The wall-framing takeoff now counts straps across top-plate and cap-plate joints, and prices them in the budget, from the joints it already placed."
 tags: [construction, takeoff, wall-framing-takeoff]
+folded_into: writing/framing-nails-hangers-and-ties-for-a-house/
 ---
 
 # Counting the steel at wall plate joints
