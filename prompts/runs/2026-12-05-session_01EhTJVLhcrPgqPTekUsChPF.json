@@ -28,15 +28,20 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "payapps CI red on the first push: digest.test.ts and ga-affidavit.test.ts read the real clock and rotted on 2026-12-05 (red on main, not this change)"
+    "payapps CI red on the first push: digest.test.ts and ga-affidavit.test.ts read the real clock and rotted on 2026-12-05 (red on main, not this change)",
+    "merge refused (HTTP 405): every pull_request_target run (Risk review, Security gate) has ended in startup_failure since about 2026-12-02 22:33Z; main unchanged since 2026-12-02 03:26Z. Cause outside the tree (settings); owner notified and asked in portfolio/ledger/asks.yaml (pull-request-target-startup-failure)."
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/roadmap_claim.py",
       "issue": "a red main test is fixed in parallel by every payapps PR opened that day (5 copies seen); nothing tells a run that a fix for a red main is already claimed and in flight, nor lands that fix first as its own small PR"
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "No guidance for a required pull_request_target check that ends in startup_failure on every PR; several runs each re-diagnosed it, and nobody had put it in asks.yaml or notified the owner"
     }
   ],
   "deviations": [
@@ -55,7 +60,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Targets: payapps (bet #1) osha-log.ts, insurance-requirements.ts, timesheet-certified.ts (all <1 s suites). Guard: the new failing-first test in osha-log.test.ts plus 5 gap tests. No class-wide lint fit: the gaps were single boundary values, not a shared cause.",
+  "notes": "Targets: payapps (bet #1) osha-log.ts, insurance-requirements.ts, timesheet-certified.ts (all <1 s suites). Guard: the new failing-first test in osha-log.test.ts plus 5 gap tests. No class-wide lint fit: the gaps were single boundary values, not a shared cause. Guard added: land_pr.py checks now reports startup_failure workflow runs as red (3 new tests); on its first run against this PR it flagged Risk review and Security gate.",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -433,6 +438,12 @@
       {
         "file": "ventures/payapps/apps/payapps/src/shared/osha-log.ts",
         "issue": "coverage() said to e-file the 300A (and 300/301) when last year's peak headcount was ten or fewer, i.e. no log required this year (1904.1); 1904.41 covers only records you must keep. Reproduced: coverage({naics:'238210', peakEmployees:25, peakEmployeesYearBefore:8}).file300A === true.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21658"
+      },
+      {
+        "file": "platform/ci/land_pr.py",
+        "issue": "`checks` printed 'green' while required workflows had ended in startup_failure: such runs create no check runs, so they were invisible and the missing risk-review check only showed as HTTP 405 at merge, after a 30-minute wait. Reproduced on PR #21658 ('green: 28 check run(s)'). Now reads the head's workflow runs and reports the newest startup_failure per workflow as red, with a line saying it needs repository settings.",
         "patched": true,
         "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21658"
       }
