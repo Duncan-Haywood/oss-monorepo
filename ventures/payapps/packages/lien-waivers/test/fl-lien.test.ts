@@ -169,6 +169,25 @@ test("FL claim of lien refuses a missing owner, a bad amount, unpaid over total,
   assert.ok(renderNotice(f, { ...DATA, amountUnpaid: "$186,400.00" }).ok);
 });
 
+test("FL claim of lien reports every cross-check error at once, and accepts a one-day job", () => {
+  const f = flClaimOfLien();
+  // A bad amount must not hide dates out of order: the user fixes both in one pass.
+  const r = renderNotice(f, { ...DATA, totalValue: "lots", lastFurnishedOn: "2026-02-01" });
+  assert.equal(r.ok, false);
+  const fields = !r.ok ? r.errors.map((e) => e.field).sort() : [];
+  assert.deepEqual(fields, ["lastFurnishedOn", "totalValue"]);
+  // One bad amount is one error: no "more than the total" on top of it, even when it parses.
+  const one = renderNotice(f, { ...DATA, amountUnpaid: "$500,000.001" });
+  assert.equal(!one.ok && one.errors.length, 1, JSON.stringify(!one.ok && one.errors));
+  // Furnished on a single day: first and last are the same date, which is valid.
+  const sameDay = renderNotice(f, {
+    ...DATA,
+    firstFurnishedOn: DATA.lastFurnishedOn,
+    lastFurnishedOn: DATA.lastFurnishedOn,
+  });
+  assert.ok(sameDay.ok, JSON.stringify(!sameDay.ok && sameDay.errors));
+});
+
 test("FL claim of lien dates: 90 days to record, 15 days after recording to serve, calendar days", () => {
   assert.equal(flLienRecordBy("2026-09-18"), "2026-12-17");
   // Across a leap day and a year end; a Saturday 90th day is not moved.
