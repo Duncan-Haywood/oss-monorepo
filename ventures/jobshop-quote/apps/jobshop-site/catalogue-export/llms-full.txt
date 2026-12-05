@@ -2294,6 +2294,215 @@ The Early access plan is free and needs no card.
 
 Start free
 
+## How to quote chem film
+
+Source: https://marisstella.app/jobshop/how-to-quote-chem-film
+
+Guide
+
+## How to quote chem film
+
+Chem film (chromate conversion coating, often called by a brand name such as Alodine
+or Iridite) is a short dip on an aluminum line, so it is tempting to price it from the tank time or
+from a flat price per rack. The dip is the smallest part of the job. Every part is racked and unracked
+by hand, every load runs the same clean and deoxidize steps whatever is on it, and the bath check,
+first-piece check and certificate cost the same for 25 parts as for
+2,500. Here is the method, a worked example at 25, 250
+and 2,500 aluminum plates with a longer and a shorter dip, and what a flat per-rack list
+would have charged for the same work.
+
+### The method in seven steps
+
+- Read the purchase order for what changes the price. The alloy and its
+condition, the specification it names (for example MIL-DTL-5541) with its type and class, the
+colour (clear or gold), areas to mask or leave bare, whether rack marks are allowed and where, a
+certificate of conformance, any test it asks for, and packaging. A missing specification, type or
+class is a question to the customer, not a guess.
+
+- Work out a part's area. Every face the solution touches counts: both faces,
+the edges, bores and pockets. The area drives the chemistry and the waste treatment.
+
+- Find the parts per load. Chem film draws no current, so there is no rectifier
+limit as there is for anodizing: the load holds the parts per rack × the racks the tanks take
+together. Count the rack spots for this part, since a bigger or awkward part takes fewer.
+
+- Time the hands, then the line. Racking each part to a spot and unracking it
+after are minutes per part at the bench rate, whatever the tank time. The clean, rinse, deoxidize,
+rinse, conversion dip, rinses and dry are one cycle for the whole load; the cycle ÷ the parts in a
+load is each part's share, rounded up to the time you type.
+
+- Charge the once-per-job work once. The bath check before the job and the
+first-piece coverage check are setups; the certificate is written once per lot.
+
+- Add an allowance for parts that come back. Patchy, streaky or powdery film is
+stripped and run again, so plan the parts started, not just the parts shipped.
+
+- Add a lot charge, quote every quantity and check the loads. Repeat the sum at
+each break, count the loads the starts take, and set the result beside your price list before you
+send it.
+
+### A worked example
+
+Customer-supplied machined 6061 aluminum plates, 4 × 3 ×
+0.25 in, chem filmed on every face, quoted two ways: a longer dip for a heavier film
+and a shorter dip for a lighter one. Every number here is made up to show the
+arithmetic; they are not typical dip times, coating weights, rack sizes, chemistry costs,
+finishers' prices, rates or allowances for any alloy, specification, class, line, region or trade, and
+nothing here says which film, type or class a part needs. Use your own. The only physics is a plate's
+area.
+
+- Area: two faces of 4 × 3 and four edges at
+0.25 in thick come to 27.50 sq in,
+0.1910 sq ft.
+
+- Parts per load: a rack holds 20 plates, one to a spot, and
+the tanks take 3 racks, so a load is 60 parts.
+
+- Rack the parts at the Bench at
+$55.00 an hour: 0.75 min a part.
+
+- The line, chem film line at
+$90.00 an hour: 25 min of cleaning, deoxidizing, rinses and
+drying plus a 4 min dip is a 29 min load,
+0.4833 min a part, typed as 0.49. The 1 min
+dip makes a 26 min load, 0.4333 min a part, typed as
+0.44. The bath check is 15 min once per job.
+
+- Unrack, check coverage and bag at the Bench:
+0.3 min a part, and 10 min for the first-piece
+check once per job.
+
+- Chemistry and certificate: $0.30 a sq ft for the
+longer dip is $0.06 a part; $0.25 for the
+shorter one is $0.05. The certificate of conformance is
+$15.00 a lot. Both are marked up 20%.
+
+- Parts that come back: 2% of the parts started, so
+25, 250 and 2,500 are priced on 26,
+256 and 2,552 started.
+
+- Markup and lot charge: none on labor (the shop rates are taken to hold the margin
+already); a $150.00 minimum per line as the lot charge.
+
+Heavier film, longer dip, at three quantities. Each component is rounded to the cent, then summed; under a dollar a part the price each is rounded up to the tenth of a cent, otherwise to the cent.
+Line25 plates250 plates2,500 plates
+
+Parts started262562,552Setup (bath check, first-piece check)$31.67$31.67$31.67Run time (rack, line, unrack)$44.14$434.56$4,332.02Chemistry and certificate$16.50$30.00$165.00Cost$92.31$496.23$4,528.69Markup$3.30$6.00$33.00Lot charge (line minimum)$54.39$0.00$0.00Price each$6.00$2.01$1.83Line total$150.00$502.50$4,575.00
+
+Lighter film, shorter dip: the same plates, 3 min less in the tank per load.
+Line25 plates250 plates2,500 plates
+
+Parts started262562,552Setup (bath check, first-piece check)$31.67$31.67$31.67Run time (rack, line, unrack)$42.19$415.36$4,140.62Chemistry and certificate$16.25$27.50$140.00Cost$90.11$474.53$4,312.29Markup$3.25$5.50$28.00Lot charge (line minimum)$56.64$0.00$0.00Price each$6.00$1.93$1.74Line total$150.00$482.50$4,350.00
+
+Then count the loads the starts need, against the line minutes the per-part share charges:
+
+The line, longer dip: loads of 60 parts, 29 min each, at $90.00 an hour.
+PlatesStartedLoadsMinutes runMinutes chargedNot recovered
+25261 (last 26)2912.74$24.392502565 (last 16)145125.44$29.342,5002,55243 (last 32)1,2471,250.48$-5.22
+
+And set each quote beside a flat price list of $40.00 a rack with a
+$150.00 lot minimum (made up too), the kind of list that is quoted from the
+rack count alone:
+
+Racks the shipped plates fill (20 to a rack, a part-full rack counted whole), the flat list's charge, and each quote's line total.
+PlatesRacksFlat listLonger dipShorter dip
+252$150.00$150.00$150.0025013$520.00$502.50$482.502,500125$5,000.00$4,575.00$4,350.00
+
+What the tables show:
+
+- The small lot is all fixed cost. 25 plates start
+26, one load under half full of the 60 it holds: the line runs
+29 min while the shares charge 12.74,
+$24.39 not recovered. The $150.00 minimum adds
+$54.39 with the longer dip and
+$56.64 with the shorter, so both orders are
+$150.00, $6.00 a part.
+
+- The hands cost more than the tank. At 2,500 parts each one carries
+68.8¢ of racking and 27.5¢ of unracking and bagging,
+96.3¢ at the bench, against 73.5¢ of line time with the longer dip. A
+part that takes longer to wire, or needs masking, moves the price more than the dip does.
+
+- The dip time barely moves the price. 3 more
+minutes in the tank per load is 7.5¢ a part of line time; at
+2,500 plates the longer dip comes to $4,575.00 against
+$4,350.00, $225.00 or 4.9% more. Price the film the
+purchase order names, but don't expect the tank time alone to set the price.
+
+- A flat per-rack list overcharges here, and charges for empty spots. At
+2,500 plates the list's $5,000.00 is
+$425.00 over the longer-dip quote and $650.00
+over the shorter one: a bid a shop that works out its cost can beat. At 250 the last of
+13 racks holds 10 parts and is charged as
+full. The made-up list is simply set high for this part; the point is that a per-rack price only
+tracks cost while every part racks in the same time and the same number fit, so work out your own
+before you publish one.
+
+- The last load. 2,500 parts start 2,552:
+43 loads, the last with 32 parts on it. 2,469 parts
+start 2,520 and fit in 42 full loads; when the customer's count is near a load
+size, offer that quantity too.
+
+- Rounding the share up pays for part-full loads. The longer-dip share of
+0.4833 min typed as 0.49 is why the 2,500
+row charges a little more line time than its 43 loads run (a negative "not recovered"),
+while the 250 row, with a last load of 16, still falls
+$29.34 short.
+
+### Mistakes that lose money on jobs you win
+
+- Pricing from the dip time. The conversion tank is minutes per load; the racking,
+cleaning, deoxidizing and drying around it are most of the cost.
+
+- One price per rack for every part. A part that takes twice as long to wire, or
+fits half as many to a rack, costs more per rack. Check the list against the hands and the load.
+
+- Not asking about masking and rack marks. Bare areas for electrical contact, or
+contact points the drawing forbids, add minutes per part; quote them as their own step.
+
+- Leaving the paperwork off. A certificate costs the same on a small lot as a big
+one; price it per lot.
+
+- No lot charge. A load with a handful of parts runs the same cycle as a full
+one.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not measure surface area, count rack spots, count loads or keep a per-rack price
+list: you work out the area, the parts per load and each station's share, and type them in. Each quote
+line then carries the customer's parts as customer-supplied material (no material charge), one
+operation per station at that station's rate (bench and chem film line), the bath check and the
+first-piece check as setups charged once per quantity break, chemistry as an extra per part and the
+certificate as an extra per lot, the allowance for parts that come back as fallout, so the station
+shares are priced on the parts started, and the line minimum as the lot charge. Both tables are priced
+to the cent the app gives for the same inputs, checked by a test in its code. The load count and the
+per-rack check are yours. You can
+see how a quote is built.
+
+For chem film sent out to a finisher with a lot minimum rather than done in house, see
+how to quote outside
+processing; for anodizing on the same kind of racked aluminum line, with a rectifier,
+how to quote anodizing; for steel
+parts blackened in bulk baskets, how to
+quote black oxide; for the parts before they are filmed,
+how to quote a CNC machining
+job; for lot charges in general,
+machine shop minimum charges;
+for your rates, how to work out a shop
+hourly rate.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, does not say what a chem film specification, type or class requires
+or which finish a part needs, and the dip times, rack sizes, chemistry costs, prices and rates in it
+are made up. Brand names belong to their owners and are used only to name the process. Check every
+quote before you send it.
+
+### Quote your next chem film job this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
 ## How to quote plating
 
 Source: https://marisstella.app/jobshop/how-to-quote-plating
@@ -2906,7 +3115,9 @@ see how a quote is built.
 
 For anodizing sent out to a vendor with a lot minimum rather than done in house, see
 how to quote outside
-processing; for the parts before they are anodized,
+processing; for chem film (chromate conversion) on aluminum, racked on the same kind of line
+with no current, how to quote chem
+film; for the parts before they are anodized,
 how to quote a CNC machining
 job and how to quote
 deburring; for small parts plated in a barrel and priced per hundred,
@@ -7580,7 +7791,9 @@ how to quote plating; for stainless
 passivation on your own line, or as a passivator:
 how to quote passivation; for black
 oxide in bulk baskets, on your own line or as a finisher:
-how to quote black oxide; for what goes on the quote you send, the
+how to quote black oxide; for chem
+film on racked aluminum parts, on your own line or as a finisher:
+how to quote chem film; for what goes on the quote you send, the
 machine shop quote template.
 
 This page explains a common costing method. It is not accounting, tax,
@@ -9447,6 +9660,7 @@ Reading RFQ emails and PDF drawings with AI is built but not switched on in the 
 - How to quote plating
 - How to quote passivation
 - How to quote black oxide
+- How to quote chem film
 - How to quote cylindrical grinding
 - How to quote deburring
 - How to quote gear hobbing
