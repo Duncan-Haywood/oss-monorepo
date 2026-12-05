@@ -4,6 +4,16 @@ date: 2026-12-03
 ---
 # Why the merge gates stopped: GitHub blocks `pull_request_target` by default
 
+**Resolved (2026-12-05).** `pull_request_target` gate runs start again: the first
+run since 2026-12-02 that did not end `startup_failure` was created at
+2026-12-05T19:31Z (`gh api .../actions/runs?event=pull_request_target`), and the
+`adversarial-gate` sparse-checkout fault this note mentions below was fixed on main in
+922c45198 (PR #21685). Whether the owner added an event policy or GitHub changed
+its enforcement was not read: the proxy still refuses the policy endpoints. If gate
+runs again end `startup_failure` with no jobs, check the event policy first.
+The `allow-pull-request-target` owner ask was removed from `asks.yaml` as this
+note said to.
+
 Agent note, 2026-12-03 (process run, claim `pull-request-target-policy`).
 
 ## Finding
@@ -46,11 +56,3 @@ which is exactly what `pull_request_target` was chosen to avoid
 A separate fault waits behind this one. PR #21267 (sparse checkout misses
 `platform/security/locks/pyyaml.txt` in `adversarial-gate`) may still need the
 owner's admin merge once the gates start again (PR #21380).
-
-## For runs until then
-
-Don't re-land, re-run or push again to get a gate to start: nothing an
-agent pushes changes the outcome. PR #21413 (`land_pr.py checks` reports
-`BLOCKED ... never reported`) and PR #21419 (`--bets` prints GATES DOWN) make
-the tools say so. When the gates start again, delete this note's "For runs
-until then" section and the asks row.
