@@ -165,46 +165,53 @@
    "what": "First-year 1% discount is not applied to the 16.5% limited cost trader rate (HMRC allows 15.5% in the first year of registration). Overstates FRS cost by 1% of gross turnover and can flip the verdict: 60k IT consultant, goods 300, other 1,000, first year shows 'Standard wins by £140' when FRS wins by £580. A test (calc.test.mjs:26-28) pins the wrong rule.",
    "where": "ventures/uk-vat-flat-rate-scheme-calculator/calc.mjs:66",
    "category": "domain-rule",
-   "origin": "spec"
+   "origin": "spec",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15534"
   },
   {
    "severity": "medium",
    "what": "Sector table omits 'Catering services including restaurants and takeaways' (12.5%) and 'Any other activity not listed elsewhere' (12%); a restaurant cannot select its trade.",
    "where": "ventures/uk-vat-flat-rate-scheme-calculator/calc.mjs:13",
    "category": "source-data",
-   "origin": "spec"
+   "origin": "spec",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/15534"
   },
   {
    "severity": "medium",
    "what": "Leave limit not modelled: a business at £240,000 VAT-inclusive is told 'Flat Rate Scheme wins by £4,200' in the headline; the £230k test (and the £191,500 exception) only appears as text inside the join finding.",
    "where": "ventures/uk-vat-flat-rate-scheme-calculator/calc.mjs:91",
    "category": "logic-error",
-   "origin": "implementation"
+   "origin": "implementation",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21295"
   },
   {
    "severity": "medium",
    "what": "3 of 5 seeded mutants survive: LCT and capital boundaries and the sector table are untested against a source.",
    "where": "ventures/uk-vat-flat-rate-scheme-calculator/calc.test.mjs:1",
    "category": "untested-core",
-   "origin": "tests"
+   "origin": "tests",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21295"
   },
   {
    "severity": "low",
    "what": "Page claims it 'Covers' the 1% discount and the leave limit; README says you will 'know whether to join (or leave)'. Both overstate given the defects above.",
    "where": "ventures/uk-vat-flat-rate-scheme-calculator/index.html:87",
    "category": "overclaim",
-   "origin": "claims"
+   "origin": "claims",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21295"
   },
   {
    "severity": "low",
    "what": "LCT test is annual only; HMRC applies it per return period (£250 a quarter), so lumpy goods purchases are misjudged. Relevant-goods note omits vehicle parts and the goods-for-resale/hire exclusion.",
    "where": "ventures/uk-vat-flat-rate-scheme-calculator/calc.mjs:99",
    "category": "scope-gap",
-   "origin": "spec"
+   "origin": "spec",
+   "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21295"
   }
  ],
  "fix_prs": [
-  "https://github.com/Duncan-Haywood/oss-monorepo/pull/15534"
+  "https://github.com/Duncan-Haywood/oss-monorepo/pull/15534",
+  "https://github.com/Duncan-Haywood/oss-monorepo/pull/21295"
  ],
  "verdict": "A small, tidy FRS-vs-standard calculator whose arithmetic is right (builder, LCT 2% boundary and £2,000 capital boundary all recompute exactly) and whose existing sector rates match HMRC's table, but a VAT adviser would not sign it off: it withholds the first-year 1% from the 16.5% limited cost rate, which flips the verdict for exactly the newly registered contractors it targets; two HMRC sectors (catering, any other activity) are missing; and the headline recommends FRS to a business over the £230k leave limit. 3 of 5 seeded mutants survive. Correctness, claims and verification are all 2, so it does not meet the bar; finished-ness is 2."
 }

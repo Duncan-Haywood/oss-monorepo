@@ -6,7 +6,7 @@ Free, private browser tool for UK VAT-registered small businesses: enter your se
 
 After using this, you know whether to join (or leave) the Flat Rate Scheme, which used to take an accountant's spreadsheet.
 
-Known gaps (quality audit 2026-11-13, `portfolio/quality/audits/2026-11-13-uk-vat-flat-rate-scheme-calculator.json`): the limited cost trader test runs on annual figures, while HMRC applies it each return period (£250 a quarter); the £230,000 leave limit only appears as a note, so the verdict does not change for a business over it.
+Known gaps (quality audit 2026-11-13, `portfolio/quality/audits/2026-11-13-uk-vat-flat-rate-scheme-calculator.json`): the limited cost trader test runs on annual figures, while HMRC applies it each return period (£250 a quarter); the result says so. Fixed since: the 1% first-year discount on the 16.5% rate, the two missing sectors, and (2026-12-02) the join and leave limits now override the verdict instead of appearing only as a note.
 
 Open `index.html`. Tests: `node --test 'ventures/uk-vat-flat-rate-scheme-calculator/**/*.test.mjs'`.
 

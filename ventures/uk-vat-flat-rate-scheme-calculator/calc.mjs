@@ -8,6 +8,7 @@ export const LCT_PCT_OF_TURNOVER = 0.02; // goods under 2% of VAT-inclusive turn
 export const LCT_MIN_GOODS = 1000;       // ...or under GBP 1,000 a year
 export const JOIN_LIMIT = 150000;        // expected taxable turnover (ex VAT) to join
 export const LEAVE_LIMIT = 230000;       // total income (inc VAT) above which you must leave
+export const LEAVE_EXCEPTION = 191500;   // HMRC may let you stay if next 12 months' income (inc VAT) will be under this
 export const CAPITAL_RECLAIM_MIN = 2000; // single capital asset, VAT-inclusive
 
 export const SECTORS = [
@@ -89,22 +90,34 @@ export function compute(raw) {
   } else {
     findings.push({ severity: "info", title: `Your goods spend is ${((goodsInc / grossTurnover) * 100).toFixed(1)}% of turnover, above the 2% limited cost trader line, so the ${sectorRate}% sector rate${firstYear ? " less the 1% first-year discount" : ""} applies.` });
   }
-  if (better === "frs") findings.push({ severity: "high", title: `Flat Rate Scheme leaves ${money(saving)} a year more in your pocket than standard accounting.` });
-  else if (better === "standard") findings.push({ severity: "high", title: `Standard VAT accounting leaves ${money(-saving)} a year more in your pocket than the Flat Rate Scheme.` });
+  // Eligibility comes before the money: a scheme you cannot use does not "win" (quality audit 2026-11-13, defect 2).
+  // Join: expected taxable turnover excluding VAT of £150,000 or less. Leave: total income including VAT over
+  // £230,000, unless HMRC is satisfied the next 12 months' income will be under £191,500 (VAT Notice 733, s. 3 and 11).
+  const eligibility = grossTurnover > LEAVE_LIMIT ? "must-leave" : f.turnover > JOIN_LIMIT ? "cannot-join" : "ok";
+  if (eligibility === "must-leave") findings.push({ severity: "high", title: `Total income including VAT of ${money(grossTurnover)} is over the ${money(LEAVE_LIMIT)} leave limit: you cannot join the Flat Rate Scheme, and a member must leave it (unless HMRC is satisfied your income in the next 12 months will be under ${money(LEAVE_EXCEPTION)}). The comparison below is for reference only.` });
+  else if (eligibility === "cannot-join") findings.push({ severity: "high", title: `Expected taxable turnover over ${money(JOIN_LIMIT)} (excluding VAT) means you cannot join the Flat Rate Scheme. If you are already a member you may stay until total income including VAT passes ${money(LEAVE_LIMIT)}, so the comparison below only matters if you are.` });
+  const ref = eligibility === "ok" ? "" : " (for reference: you cannot join at this turnover)";
+  if (better === "frs") findings.push({ severity: eligibility === "ok" ? "high" : "info", title: `Flat Rate Scheme leaves ${money(saving)} a year more in your pocket than standard accounting${ref}.` });
+  else if (better === "standard") findings.push({ severity: eligibility === "ok" ? "high" : "info", title: `Standard VAT accounting leaves ${money(-saving)} a year more in your pocket than the Flat Rate Scheme${ref}.` });
   else findings.push({ severity: "info", title: "The two methods come out the same on these figures." });
-  if (f.turnover > JOIN_LIMIT) findings.push({ severity: "high", title: `Expected taxable turnover over ${money(JOIN_LIMIT)} (excluding VAT) means you cannot join the Flat Rate Scheme, and an existing member must leave once total income including VAT passes ${money(LEAVE_LIMIT)}.` });
   if (f.capitalSpend > 0 && capitalReclaim === 0) findings.push({ severity: "info", title: `Capital spend under ${money(CAPITAL_RECLAIM_MIN)} including VAT cannot be reclaimed under the Flat Rate Scheme.` });
   if (stdNet < 0) findings.push({ severity: "medium", title: "Standard accounting gives you a VAT refund on these figures, which the Flat Rate Scheme cannot (you always pay a positive amount)." });
 
   const obligations = [
     { title: "You still charge 20%", why: "You invoice customers VAT at the normal rate and show it on invoices. The flat rate only changes how much of the VAT-inclusive total you pay over to HMRC." },
     { title: "Rate applies to VAT-inclusive turnover", why: "The percentage is taken from your gross takings including VAT, which is why 14.5% of sales is not 14.5% of the net." },
-    { title: "Limited cost trader test every period", why: "HMRC expects you to test each VAT return. Relevant goods exclude capital items, vehicles, food and drink for you or staff, and fuel unless you are a transport business." },
+    { title: "Limited cost trader test every period", why: "HMRC applies the test to each VAT return, not the year: on quarterly returns the floor is £250 of goods a quarter, and 2% of that quarter's turnover. This tool tests the year as a whole, so if your goods purchases are lumpy you can be a limited cost trader in some quarters and not others. Relevant goods exclude capital items, food and drink for you or staff, vehicles, vehicle parts and fuel (unless you run a transport business with your own or leased vehicles), goods for resale or hire (unless selling or hiring is your main business), and gifts or promotional items." },
     { title: "Leaving and rejoining", why: "You can leave at any time, but if you leave you generally cannot rejoin for 12 months. Check GOV.UK before deciding." },
     { title: "Zero-rated and exempt sales", why: "This tool assumes every sale is standard-rated. Mixed supplies change the answer; speak to an accountant." },
   ];
 
-  return { errors: [], sector, firstYear, isLct, frsRate, grossTurnover, goodsInc, frsPayable, capitalReclaim, frsNet, outputVat, inputVat, stdNet, saving, better, findings, obligations };
+  const headline = eligibility === "must-leave"
+    ? `Over the £230,000 leave limit: the Flat Rate Scheme is not available at this turnover.`
+    : eligibility === "cannot-join"
+      ? `Over the £150,000 joining limit: you cannot join; ${better === "frs" ? `a current member would be ${money(saving)} a year better off staying` : better === "standard" ? `a current member would save ${money(-saving)} a year by leaving` : "for a current member the two methods come out the same"}.`
+      : better === "frs" ? `Flat Rate Scheme wins by ${money(saving)} a year.` : better === "standard" ? `Standard VAT accounting wins by ${money(-saving)} a year.` : "The two methods come out the same.";
+
+  return { errors: [], eligibility, headline, sector, firstYear, isLct, frsRate, grossTurnover, goodsInc, frsPayable, capitalReclaim, frsNet, outputVat, inputVat, stdNet, saving, better, findings, obligations };
 }
 
 export function summaryText(r) {
@@ -112,7 +125,7 @@ export function summaryText(r) {
   lines.push(`Sector: ${r.sector.label} (${r.sector.rate}%); rate used ${r.frsRate}%${r.isLct ? " (limited cost trader)" : ""}`);
   lines.push(`Flat Rate Scheme: pay HMRC ${money(r.frsNet)} (${money(r.frsPayable)} less ${money(r.capitalReclaim)} capital reclaim)`);
   lines.push(`Standard: output VAT ${money(r.outputVat)} less input VAT ${money(r.inputVat)} = ${money(r.stdNet)}`);
-  lines.push(r.better === "frs" ? `Flat Rate Scheme is better by ${money(r.saving)} a year` : r.better === "standard" ? `Standard accounting is better by ${money(-r.saving)} a year` : "Same result");
+  lines.push(r.headline);
   lines.push("Verify the rates and rules on GOV.UK before relying on this. Not tax advice.");
   return lines.join("\n");
 }

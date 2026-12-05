@@ -76,3 +76,57 @@ test("bad input is rejected", () => {
 test("summary text carries the disclaimer", () => {
   assert.match(summaryText(compute(base)), /Not tax advice/);
 });
+
+// Quality audit 2026-11-13, defect 2: over the £230,000 leave limit the headline said the scheme "wins".
+// Retail food at 4%, £200,000 ex VAT (£240,000 inc VAT), goods £10,000 (£12,000 inc VAT, 5% of turnover so not LCT):
+// FRS 4% x £240,000 = £9,600; standard £40,000 - £2,000 = £38,000; the scheme would "win" by £28,400 if it were available.
+const retailFood = () => SECTORS.find((s) => /Retailing food/.test(s.label)).id;
+test("over the £230,000 leave limit the verdict says the scheme is not available", () => {
+  const r = compute({ sector: retailFood(), turnover: "200000", goodsSpend: "10000", otherPurchases: "0", capitalSpend: "0", firstYear: "no" });
+  assert.equal(r.grossTurnover, 240000);
+  assert.equal(r.eligibility, "must-leave");
+  assert.equal(r.saving, 28400);
+  assert.match(r.headline, /not available/);
+  assert.doesNotMatch(r.headline, /wins/);
+  assert.match(summaryText(r), /not available/);
+  assert.ok(r.findings.some((f) => /£191,500/.test(f.title)));
+  assert.ok(!r.findings.some((f) => f.severity === "high" && /more in your pocket/.test(f.title)));
+});
+
+test("between the joining and leave limits: cannot join, a member may stay", () => {
+  // £170,000 ex VAT = £204,000 inc VAT: over £150,000, under £230,000. FRS 4% = £8,160; standard £34,000 - £2,000 = £32,000.
+  const r = compute({ sector: retailFood(), turnover: "170000", goodsSpend: "10000", otherPurchases: "0", capitalSpend: "0", firstYear: "no" });
+  assert.equal(r.eligibility, "cannot-join");
+  assert.equal(r.saving, 23840);
+  assert.match(r.headline, /cannot join; a current member would be £23,840\.00 a year better off staying/);
+  // £230,000 inc VAT exactly has not "passed" the limit.
+  assert.equal(compute({ ...base, turnover: "191666.67" }).eligibility, "cannot-join");
+  assert.equal(compute({ ...base, turnover: "150000" }).eligibility, "ok");
+});
+
+test("boundaries follow VAT Notice 733: 'less than' 2% and £1,000; capital 'of £2,000 or more'", () => {
+  // £100,000 ex VAT = £120,000 inc; 2% = £2,400; goods £2,000 = £2,400 inc VAT: not less than, so not LCT.
+  assert.equal(compute({ ...base, turnover: "100000", goodsSpend: "2000" }).isLct, false);
+  assert.equal(compute({ ...base, turnover: "100000", goodsSpend: "1999" }).isLct, true);
+  // £1,000 inc VAT exactly on a small turnover (2% of £12,000 = £240): not under £1,000, so not LCT.
+  assert.equal(compute({ ...base, turnover: "10000", goodsSpend: "833.34" }).isLct, false);
+  // A capital asset of exactly £2,000 inc VAT is reclaimable.
+  assert.equal(compute({ ...base, capitalSpend: "1666.67" }).capitalReclaim, 333.33);
+});
+
+test("sector rates spot-checked against the HMRC flat rate table (VAT Notice 733, s. 4.2)", () => {
+  const rate = (re) => SECTORS.find((s) => re.test(s.label)).rate;
+  assert.equal(rate(/^Accountancy/), 14.5);
+  assert.equal(rate(/^General building/), 9.5);
+  assert.equal(rate(/^Labour-only/), 14.5);
+  assert.equal(rate(/^Management consultancy/), 14);
+  assert.equal(rate(/^Hairdressing/), 13);
+  assert.equal(rate(/^Pubs/), 6.5);
+  assert.equal(rate(/^Post offices/), 5);
+});
+
+test("the result says the limited cost test is per VAT return, not annual", () => {
+  const ob = compute(base).obligations.find((o) => /Limited cost trader/.test(o.title));
+  assert.match(ob.why, /£250 of goods a quarter/);
+  assert.match(ob.why, /vehicle parts/);
+});
