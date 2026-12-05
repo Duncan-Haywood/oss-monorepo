@@ -698,7 +698,19 @@ python3 render_audio.py <slug>         # then node generate.mjs
 python3 make_covers.py                  # redraw the podcast covers
 python3 shelf_stats.py                  # compare the two science fiction shelves (counts behind the 2026-10-24 blog post)
 node overlap.mjs --unused                # unused subjects from subjects.txt, for a new Next up proposal
+git merge origin/main; node merge_main.mjs   # settle a story PR's conflicts with main, regenerate, test
 ```
+
+Every story PR rewrites the same generated files (the index, the feeds, the
+sitemap, `llms.txt`, the README list) and appends to `DONE.md`, so once one
+story merges, every other open story PR conflicts with main.
+[`merge_main.mjs`](merge_main.mjs) settles those: generated files are
+regenerated, two additions at the same place in a hand-kept file (a `DONE.md`
+entry, a craft-checklist paragraph) are both kept, and anything else (two
+edits to the same lines) is left for a person. It stages the merge, runs
+`node --test`, and leaves the commit to you. Rehearsed on 2026-12-05 against
+the 23 story PRs queued behind the frozen merge gates: all 23 merged in turn,
+tests green after each.
 
 Choosing which creative project a run writes for? `python3
 platform/ci/creative_due.py` (from the repository root) lists every shelf here,
