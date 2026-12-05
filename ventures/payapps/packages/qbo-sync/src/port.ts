@@ -132,6 +132,13 @@ export interface InvoiceInput extends TransactionTracking {
    */
   customerMemo?: string;
   /**
+   * The invoice's bill-to and ship-to blocks (QuickBooks `BillAddr` and `ShipAddr`, Line1 to
+   * Line5), one string per printed line, at most 5 of at most 500 characters. Omitted: QuickBooks
+   * fills them from the customer record.
+   */
+  billAddr?: readonly string[];
+  shipAddr?: readonly string[];
+  /**
    * Idempotency key, sent as `requestid` (see `PaymentInput.requestId`): one stable id per invoice,
    * so a retry after a lost response does not create the invoice twice.
    */
@@ -157,6 +164,8 @@ export interface Invoice {
   dueDate?: IsoDate;
   billEmail?: string;
   customerMemo?: string;
+  billAddr?: string[];
+  shipAddr?: string[];
   classId?: string;
   locationId?: string;
   totalCents: Cents;
@@ -421,6 +430,22 @@ function validateTracking(input: TransactionTracking, lines: InvoiceLineInput[])
 /** QuickBooks Online's limit on an invoice's customer message. */
 export const CUSTOMER_MEMO_MAX = 1000;
 
+/** QuickBooks' address: Line1 to Line5, each at most 500 characters. */
+export const ADDRESS_MAX_LINES = 5;
+export const ADDRESS_LINE_MAX = 500;
+
+function validateAddressLines(field: string, lines: readonly string[] | undefined): void {
+  if (lines === undefined) return;
+  if (lines.length > ADDRESS_MAX_LINES) {
+    throw new AccountingValidationError(`${field} has at most ${ADDRESS_MAX_LINES} lines`);
+  }
+  if (lines.some((l) => l.length > ADDRESS_LINE_MAX)) {
+    throw new AccountingValidationError(
+      `each ${field} line is at most ${ADDRESS_LINE_MAX} characters`,
+    );
+  }
+}
+
 export function validateInvoiceInput(input: InvoiceInput): void {
   if (!input.customerId) throw new AccountingValidationError("customerId is required");
   validateTracking(input, input.lines);
@@ -435,6 +460,8 @@ export function validateInvoiceInput(input: InvoiceInput): void {
   if (input.requestId !== undefined && !/^[A-Za-z0-9-]{1,50}$/.test(input.requestId)) {
     throw new AccountingValidationError("requestId must be 1-50 letters, digits or hyphens");
   }
+  validateAddressLines("billAddr", input.billAddr);
+  validateAddressLines("shipAddr", input.shipAddr);
   if (input.lines.length === 0) {
     throw new AccountingValidationError("an invoice needs at least one line");
   }

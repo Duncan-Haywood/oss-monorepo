@@ -103,6 +103,33 @@ export interface QboLine {
   LinkedTxn?: QboLinkedTxn[];
 }
 
+/** QuickBooks' PhysicalAddress, the free-form lines this package writes and reads. */
+export interface QboAddress {
+  Line1?: string;
+  Line2?: string;
+  Line3?: string;
+  Line4?: string;
+  Line5?: string;
+}
+
+const ADDRESS_KEYS = ["Line1", "Line2", "Line3", "Line4", "Line5"] as const;
+
+export function addressToQbo(lines: readonly string[]): QboAddress {
+  const out: QboAddress = {};
+  lines
+    .filter(Boolean)
+    .slice(0, ADDRESS_KEYS.length)
+    .forEach((l, i) => {
+      const key = ADDRESS_KEYS[i];
+      if (key) out[key] = l;
+    });
+  return out;
+}
+
+export function addressFromQbo(a: QboAddress | undefined): string[] {
+  return a ? ADDRESS_KEYS.map((k) => a[k] ?? "").filter(Boolean) : [];
+}
+
 export interface QboInvoice {
   Id: string;
   SyncToken: string;
@@ -112,6 +139,8 @@ export interface QboInvoice {
   DueDate?: string;
   BillEmail?: { Address?: string };
   CustomerMemo?: { value?: string };
+  BillAddr?: QboAddress;
+  ShipAddr?: QboAddress;
   ClassRef?: QboRef;
   DepartmentRef?: QboRef;
   TotalAmt?: number;
@@ -417,6 +446,8 @@ function toInvoice(i: QboInvoice): Invoice {
     ...(i.DueDate ? { dueDate: i.DueDate } : {}),
     ...(i.BillEmail?.Address ? { billEmail: i.BillEmail.Address } : {}),
     ...(i.CustomerMemo?.value ? { customerMemo: i.CustomerMemo.value } : {}),
+    ...(addressFromQbo(i.BillAddr).length ? { billAddr: addressFromQbo(i.BillAddr) } : {}),
+    ...(addressFromQbo(i.ShipAddr).length ? { shipAddr: addressFromQbo(i.ShipAddr) } : {}),
     ...(i.ClassRef?.value ? { classId: i.ClassRef.value } : {}),
     ...(i.DepartmentRef?.value ? { locationId: i.DepartmentRef.value } : {}),
     totalCents: amountToCents(i.TotalAmt),
@@ -556,6 +587,8 @@ export function invoiceToQbo(input: InvoiceInput): Record<string, unknown> {
     ...(input.privateNote ? { PrivateNote: input.privateNote } : {}),
     ...(input.billEmail ? { BillEmail: { Address: input.billEmail } } : {}),
     ...(input.customerMemo ? { CustomerMemo: { value: input.customerMemo } } : {}),
+    ...(input.billAddr?.some(Boolean) ? { BillAddr: addressToQbo(input.billAddr) } : {}),
+    ...(input.shipAddr?.some(Boolean) ? { ShipAddr: addressToQbo(input.shipAddr) } : {}),
     ...trackingRefs(input),
     Line: salesLines(input.lines),
   };
