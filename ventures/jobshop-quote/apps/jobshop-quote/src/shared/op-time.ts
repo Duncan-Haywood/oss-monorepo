@@ -7,6 +7,7 @@
 //
 // Pure arithmetic, no I/O, so the worker and the page agree and the tests can work it by hand.
 import type { CostInputs } from "./costing";
+import { sameRevision } from "./repeat-parts";
 import { operationMinutes } from "./shop-load";
 
 /** One clocked stretch on one operation. `endedAt` null: the clock is still running. */
@@ -217,7 +218,7 @@ export function clockedCycle(
  */
 export function withClockedCycles<
   T extends { operations: ReadonlyArray<{ cycleMinutesPerPart: number | null }> },
->(inputs: T, cycles: ReadonlyArray<ClockedCycle | null>): T {
+>(inputs: T, cycles: ReadonlyArray<{ cycleMinutesPerPart: number | null } | null>): T {
   const out = structuredClone(inputs) as T & {
     operations: { cycleMinutesPerPart: number | null }[];
   };
@@ -229,6 +230,77 @@ export function withClockedCycles<
 }
 
 /** How many of these operations have a clocked cycle time. */
-export function clockedCount(cycles: ReadonlyArray<ClockedCycle | null>): number {
+export function clockedCount(
+  cycles: ReadonlyArray<{ cycleMinutesPerPart: number | null } | null>,
+): number {
   return cycles.filter((c) => c !== null && c.cycleMinutesPerPart !== null).length;
+}
+
+// ---- The clocked cycle time averaged over several won jobs of the part --------------------------
+//
+// One job's clock is one sample: a machinist who forgot to stop the clock over lunch, or a first run
+// with a new fixture, moves it a long way. A part the shop runs every month has several clocked jobs,
+// and the next quote should start from all of them. The average pools the run time: the sum of each
+// job's (clocked - its quoted setup) over the sum of its parts started, so a 200-part job counts for
+// more than a 10-part one, as it does on the floor. Each job's own quoted setup comes out of its own
+// clock (setups differ job to job).
+//
+// An operation is pooled only with the same step of another job: the same position in the routing
+// on the same machine. A routing that moved an operation to another machine is a different process,
+// and its cycle time says nothing about this one. A job at another revision (both lines carry one and
+// they differ) is left out: the drawing may have changed.
+
+/** Won jobs pooled into an average, newest first: recent enough to reflect today's process. */
+export const MAX_AVERAGED_JOBS = 5;
+
+/** One won, clocked job of the part: its line's revision and routing, and `clockedCycle` per op. */
+export interface ClockedJob {
+  lineId: string;
+  revision: string | null;
+  operations: ReadonlyArray<{ machineId: string; setupMinutes: number | null }>;
+  cycles: ReadonlyArray<ClockedCycle | null>;
+}
+
+/** The pooled cycle time of one operation, the jobs it pooled and their parts started. */
+export type ClockedAverage = { cycleMinutesPerPart: number; jobs: number; starts: number } | null;
+
+/**
+ * Per operation of `target` (in its order), the cycle time averaged over the jobs that ran the same
+ * step with a clocked figure, or null when none did. `jobs` newest first; only the newest
+ * MAX_AVERAGED_JOBS at a matching revision with any clocked operation are pooled. Pure.
+ */
+export function averagedClockedCycles(
+  target: {
+    revision: string | null;
+    operations: ReadonlyArray<{ machineId: string }>;
+  },
+  jobs: ReadonlyArray<ClockedJob>,
+): ClockedAverage[] {
+  const pool = jobs
+    .filter(
+      (j) => sameRevision(j.revision, target.revision) !== false && clockedCount(j.cycles) > 0,
+    )
+    .slice(0, MAX_AVERAGED_JOBS);
+  return target.operations.map((op, i) => {
+    let run = 0;
+    let starts = 0;
+    let n = 0;
+    for (const j of pool) {
+      const jo = j.operations[i];
+      const c = j.cycles[i];
+      if (!jo || jo.machineId !== op.machineId || !c || c.cycleMinutesPerPart === null) continue;
+      // clockedCycle only gives a figure when the setup is entered and under the clocked minutes.
+      run += c.clockedMinutes - (jo.setupMinutes ?? 0);
+      starts += c.starts;
+      n++;
+    }
+    if (n === 0 || starts <= 0) return null;
+    const cycle = Math.round((run * 100) / starts) / 100;
+    return cycle > 0 ? { cycleMinutesPerPart: cycle, jobs: n, starts } : null;
+  });
+}
+
+/** The most jobs any one operation's average pooled (0: no operation has one). */
+export function averagedJobs(averages: ReadonlyArray<ClockedAverage>): number {
+  return averages.reduce((m, a) => Math.max(m, a?.jobs ?? 0), 0);
 }
