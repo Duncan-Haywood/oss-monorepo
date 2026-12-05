@@ -17,7 +17,12 @@ import { formatPerThousand, formatUnitPrice } from "@shared/currency";
 import type { CreatedCustomerLinkDto, CustomerLinksDto } from "@shared/customer-link";
 import { drawingSizesForPart } from "@shared/drawing-sizes";
 import { lineMaterialNotes } from "@shared/material-bar-setup";
-import { CLOCKED_GAP_TEXT, type ClockedCycle, hoursText } from "@shared/op-time";
+import {
+  CLOCKED_GAP_TEXT,
+  type ClockedAverage,
+  type ClockedCycle,
+  hoursText,
+} from "@shared/op-time";
 import { isEmailable, MAX_QUOTE_EMAIL_RECIPIENTS, parseRecipients } from "@shared/quote-email";
 import { isRevisable, quoteLabel } from "@shared/quote-label";
 import { isLookupablePartNumber, wonAtOtherRevision } from "@shared/repeat-parts";
@@ -1381,7 +1386,7 @@ function PartHistory({
       cycleTimes,
     }: {
       sourceLineId: string;
-      cycleTimes: "quoted" | "clocked";
+      cycleTimes: "quoted" | "clocked" | "averaged";
     }) =>
       api<QuoteDetailDto>(orgApi(orgId, `/quotes/${quoteId}/lines/${line.id}/copy-from`), {
         method: "POST",
@@ -1474,8 +1479,13 @@ function PartHistory({
                 {h.lostReason && <span className="text-stone-600">Lost: {h.lostReason}</span>}
                 {editable && (
                   <span className="ml-auto flex flex-wrap gap-2">
-                    {(["quoted", "clocked"] as const)
-                      .filter((cycleTimes) => cycleTimes === "quoted" || h.clockedOps > 0)
+                    {(["quoted", "clocked", "averaged"] as const)
+                      .filter(
+                        (cycleTimes) =>
+                          cycleTimes === "quoted" ||
+                          (cycleTimes === "clocked" && h.clockedOps > 0) ||
+                          (cycleTimes === "averaged" && h.averagedJobs >= 2),
+                      )
                       .map((cycleTimes) => (
                         <Button
                           key={cycleTimes}
@@ -1484,7 +1494,9 @@ function PartHistory({
                           title={
                             cycleTimes === "quoted"
                               ? "Copy material, blank, operations, finishing and extras; keep this line's quantities; price from today's rate card"
-                              : "The same copy, with each finished, clocked operation's cycle time set to the one the floor ran at on this job (clocked minutes less the quoted setup, over the parts started)"
+                              : cycleTimes === "clocked"
+                                ? "The same copy, with each finished, clocked operation's cycle time set to the one the floor ran at on this job (clocked minutes less the quoted setup, over the parts started)"
+                                : `The same copy, with each operation's cycle time averaged over the last ${h.averagedJobs} won, clocked jobs of this part that ran the same step on the same machine (their clocked minutes less each job's quoted setup, over all their parts started)`
                           }
                           onClick={() => {
                             if (
@@ -1497,7 +1509,11 @@ function PartHistory({
                             copy.mutate({ sourceLineId: h.lineId, cycleTimes });
                           }}
                         >
-                          {cycleTimes === "quoted" ? "Use these inputs" : "Use clocked cycle times"}
+                          {cycleTimes === "quoted"
+                            ? "Use these inputs"
+                            : cycleTimes === "clocked"
+                              ? "Use clocked cycle times"
+                              : `Use average of ${h.averagedJobs} jobs`}
                         </Button>
                       ))}
                   </span>
@@ -1514,7 +1530,7 @@ function PartHistory({
                   {h.operations
                     .map(
                       (o) =>
-                        `${o.machine}${o.retired ? " (retired)" : ""}: ${setupText(o.setupMinutes)}, ${cycleText(o.cycleMinutesPerPart)}${clockedText(o.clocked)}`,
+                        `${o.machine}${o.retired ? " (retired)" : ""}: ${setupText(o.setupMinutes)}, ${cycleText(o.cycleMinutesPerPart)}${clockedText(o.clocked)}${averagedText(o.averaged)}`,
                     )
                     .join("; ")}
                 </div>
@@ -1533,6 +1549,12 @@ function clockedText(c: ClockedCycle | null): string {
   if (!c) return "";
   if (c.cycleMinutesPerPart === null) return ` (clock: ${CLOCKED_GAP_TEXT[c.gap]})`;
   return `, ran at ${c.cycleMinutesPerPart} min a part (clocked ${hoursText(c.clockedMinutes)} for ${c.starts})`;
+}
+
+/** ", 8.1 min a part over 3 jobs (180 parts)" when an average pools at least two jobs. */
+function averagedText(a: ClockedAverage): string {
+  if (!a || a.jobs < 2) return "";
+  return `, ${a.cycleMinutesPerPart} min a part over ${a.jobs} jobs (${a.starts} parts)`;
 }
 
 function Extras({ inputs, setInputs }: { inputs: CostInputs; setInputs: (i: CostInputs) => void }) {

@@ -43,6 +43,7 @@ import {
   qboTxnLabel,
   suggestCostCategory,
 } from "@shared/job-cost-qbo";
+import { importedVendorName, qboVendorRef, savedAs } from "@shared/qbo-vendor";
 import { and, count, eq, inArray, isNotNull, isNull } from "drizzle-orm";
 import type { z } from "zod";
 import type { AppContext } from "../../context";
@@ -58,7 +59,7 @@ import type { Tenant } from "../../types";
 import { orgPlan } from "../billing";
 import { connectedBooks, rethrowQbo } from "../quickbooks";
 import { getProjectRow, loadBundle } from "./bundle";
-import { runBatches } from "./job-cost";
+import { knownVendors, runBatches } from "./job-cost";
 
 type Window = z.infer<typeof jobCostQboWindowSchema>;
 
@@ -316,6 +317,7 @@ export async function qboCostLines(
     orgId,
     lines.map((l) => sourceOf(realmId, l)),
   );
+  const nameOf = await vendorNamer(ctx, orgId, realmId, lines);
   return {
     from: w.from,
     to: w.to,
@@ -331,6 +333,7 @@ export async function qboCostLines(
         txnDate: l.txnDate,
         docNumber: l.docNumber ?? null,
         vendor: l.vendorName ?? null,
+        savedAs: savedAs(l.vendorName, nameOf(l.vendorName, l.vendorId)),
         account: l.itemName ?? l.accountName ?? null,
         description: l.description ?? null,
         amountCents: l.amountCents,
@@ -349,7 +352,69 @@ export async function qboCostLines(
   };
 }
 
-const clip = (v: string | undefined, n: number) => (v ? v.slice(0, n) : null);
+const clip = (v: string | undefined | null, n: number) => (v ? v.slice(0, n) : null);
+
+/**
+ * The names this company saved for QuickBooks vendors, by "<realm>:<vendor id>": the most recently
+ * changed cost or purchase order wins, so a rename or a merge on the Subs and suppliers page (which
+ * rewrites every row) is what a later import takes.
+ */
+async function savedVendorNames(
+  ctx: AppContext,
+  orgId: string,
+  refs: readonly string[],
+): Promise<Map<string, string>> {
+  const best = new Map<string, { name: string; at: number }>();
+  const keep = (ref: string | null, name: string | null, at: Date) => {
+    const n = name?.trim();
+    if (!ref || !n) return;
+    const t = at.getTime();
+    const was = best.get(ref);
+    if (!was || t > was.at) best.set(ref, { name: n, at: t });
+  };
+  const unique = [...new Set(refs)];
+  for (let i = 0; i < unique.length; i += IN_CHUNK) {
+    const slice = unique.slice(i, i + IN_CHUNK);
+    const costs = await ctx.db
+      .select({
+        ref: jobCostEntries.qboVendorId,
+        name: jobCostEntries.vendor,
+        at: jobCostEntries.updatedAt,
+      })
+      .from(jobCostEntries)
+      .where(and(eq(jobCostEntries.orgId, orgId), inArray(jobCostEntries.qboVendorId, slice)));
+    const orders = await ctx.db
+      .select({
+        ref: jobCostCommitments.qboVendorId,
+        name: jobCostCommitments.vendor,
+        at: jobCostCommitments.updatedAt,
+      })
+      .from(jobCostCommitments)
+      .where(
+        and(eq(jobCostCommitments.orgId, orgId), inArray(jobCostCommitments.qboVendorId, slice)),
+      );
+    for (const r of [...costs, ...orders]) keep(r.ref, r.name, r.at);
+  }
+  return new Map([...best].map(([ref, v]) => [ref, v.name]));
+}
+
+/** Names QuickBooks lines as they will be saved (`importedVendorName`), with two reads up front. */
+async function vendorNamer(
+  ctx: AppContext,
+  orgId: string,
+  realmId: string,
+  lines: readonly { vendorId?: string }[],
+): Promise<(vendorName: string | undefined, vendorId: string | undefined) => string | null> {
+  const refs = lines.flatMap((l) => qboVendorRef(realmId, l.vendorId) ?? []);
+  const [saved, known] = await Promise.all([
+    refs.length > 0 ? savedVendorNames(ctx, orgId, refs) : new Map<string, string>(),
+    knownVendors(ctx, orgId),
+  ]);
+  return (vendorName, vendorId) => {
+    const ref = qboVendorRef(realmId, vendorId);
+    return importedVendorName(vendorName, ref ? saved.get(ref) : null, known);
+  };
+}
 
 /**
  * Import the chosen lines as costs. Each is read again from QuickBooks; a line no longer there (or
@@ -399,6 +464,12 @@ export async function importQboCosts(
       `A job keeps up to ${MAX_COST_ENTRIES_PER_JOB.toLocaleString("en-US")} cost lines; import a narrower date range or combine older costs into monthly totals.`,
     );
   }
+  const nameOf = await vendorNamer(
+    ctx,
+    orgId,
+    realmId,
+    fresh.map((pick) => bySource.get(pick.source) as ExpenseLine),
+  );
   const rows = fresh.map((pick) => {
     const q = bySource.get(pick.source) as ExpenseLine;
     const label = qboTxnLabel(q.txnType, q.paymentType ?? null, q.amountCents);
@@ -410,7 +481,8 @@ export async function importQboCosts(
       incurredOn: q.txnDate,
       category: pick.category,
       amountCents: q.amountCents,
-      vendor: clip(q.vendorName, 200),
+      vendor: clip(nameOf(q.vendorName, q.vendorId), 200),
+      qboVendorId: qboVendorRef(realmId, q.vendorId),
       description: clip(q.description ?? q.itemName ?? q.accountName, 300),
       reference: clip(q.docNumber ? `${label} ${q.docNumber}` : label, 100),
       qboSource: pick.source,
@@ -557,6 +629,7 @@ export async function qboPurchaseOrderLines(
     orgId,
     lines.map((l) => poSourceOf(realmId, l)),
   );
+  const nameOf = await vendorNamer(ctx, orgId, realmId, lines);
   return {
     from: w.from,
     to: w.to,
@@ -570,6 +643,7 @@ export async function qboPurchaseOrderLines(
         txnDate: l.txnDate,
         docNumber: l.docNumber ?? null,
         vendor: l.vendorName ?? null,
+        savedAs: savedAs(l.vendorName, nameOf(l.vendorName, l.vendorId)),
         account: l.itemName ?? l.accountName ?? null,
         description: l.description ?? null,
         amountCents: l.amountCents,
@@ -637,6 +711,12 @@ export async function importQboPurchaseOrders(
       `A job keeps up to ${MAX_COMMITMENTS_PER_JOB.toLocaleString("en-US")} purchase orders and subcontracts.`,
     );
   }
+  const nameOf = await vendorNamer(
+    ctx,
+    orgId,
+    realmId,
+    fresh.map((pick) => bySource.get(pick.source) as PurchaseOrderLine),
+  );
   const rows = fresh.map((pick) => {
     const q = bySource.get(pick.source) as PurchaseOrderLine;
     return {
@@ -646,7 +726,8 @@ export async function importQboPurchaseOrders(
       sovLineId: pick.sovLineId,
       kind: commitmentKindFor(pick.category),
       category: pick.category,
-      vendor: clip(q.vendorName, 200) ?? "Vendor not named in QuickBooks",
+      vendor: clip(nameOf(q.vendorName, q.vendorId), 200) ?? "Vendor not named in QuickBooks",
+      qboVendorId: qboVendorRef(realmId, q.vendorId),
       reference: clip(q.docNumber ? `PO ${q.docNumber}` : "PO", 100),
       description: clip(q.description ?? q.itemName ?? q.accountName, 300),
       committedOn: q.txnDate,
