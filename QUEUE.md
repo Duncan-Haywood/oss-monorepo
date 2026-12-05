@@ -18,15 +18,10 @@ Scanned commit: `6aa46378fa14` (the commit most open alerts were last seen on). 
 - [high] #1881 `CVE-2026-107494` in `platform/counter/deploy/Dockerfile.caddy:1`: alerts/1881.md
 - [high] #1882 `CVE-2026-107494` in `ventures/ca-crypto-acb-calculator/Dockerfile:1`: alerts/1882.md
 - [high] #1883 `CVE-2026-107494` in `ventures/ca-crypto-acb-calculator/Dockerfile:1`: alerts/1883.md
-- [high] #1884 `CVE-2026-107494` in `ventures/trial-converter/Dockerfile:1`: alerts/1884.md
-- [high] #1885 `CVE-2026-107494` in `ventures/trial-converter/Dockerfile:1`: alerts/1885.md
 - [high] #1886 `CVE-2026-140252` in `ventures/trial-converter/Dockerfile:1`: alerts/1886.md
 - [high] #1887 `CVE-2026-107494` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1887.md
 - [high] #1888 `CVE-2026-107494` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1888.md
 - [high] #1889 `CVE-2026-140252` in `ventures/photo-nutrition-agent/self-host/Dockerfile:1`: alerts/1889.md
-- [high] #1890 `CVE-2026-32882` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1890.md
-- [high] #1891 `CVE-2026-84384` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1891.md
-- [high] #1892 `CVE-2026-84447` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1892.md
 - [high] #1893 `CVE-2026-140252` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/1893.md
 - [high] #1895 `CVE-2026-140044` in `platform/counter/deploy/Dockerfile.caddy:1`: alerts/1895.md
 - [high] #1896 `CVE-2026-140044` in `platform/counter/deploy/Dockerfile.caddy:1`: alerts/1896.md
@@ -37,9 +32,6 @@ Scanned commit: `6aa46378fa14` (the commit most open alerts were last seen on). 
 - [high] #1901 `CVE-2026-140044` in `ventures/ca-crypto-acb-calculator/Dockerfile:1`: alerts/1901.md
 - [high] #1902 `CVE-2026-140044` in `ventures/ca-crypto-acb-calculator/Dockerfile:1`: alerts/1902.md
 - [high] #1903 `CVE-2026-140044` in `ventures/ca-crypto-acb-calculator/Dockerfile:1`: alerts/1903.md
-- [high] #1904 `CVE-2026-140044` in `ventures/trial-converter/Dockerfile:1`: alerts/1904.md
-- [high] #1905 `CVE-2026-140044` in `ventures/trial-converter/Dockerfile:1`: alerts/1905.md
-- [high] #1906 `CVE-2026-140044` in `ventures/trial-converter/Dockerfile:1`: alerts/1906.md
 - [high] #1907 `CVE-2026-140234` in `ventures/trial-converter/Dockerfile:1`: alerts/1907.md
 - [high] #1908 `CVE-2026-140235` in `ventures/trial-converter/Dockerfile:1`: alerts/1908.md
 - [high] #1909 `CVE-2026-140236` in `ventures/trial-converter/Dockerfile:1`: alerts/1909.md
@@ -107,12 +99,6 @@ Scanned commit: `6aa46378fa14` (the commit most open alerts were last seen on). 
 - [high] #2014 `CVE-2026-107494` in `ventures/ig-media-pipeline/deploy/Dockerfile:1`: alerts/2014.md
 - [high] #2015 `CVE-2026-107494` in `ventures/ig-media-pipeline/deploy/Dockerfile:1`: alerts/2015.md
 - [high] #2016 `CVE-2026-107494` in `ventures/ig-media-pipeline/deploy/Dockerfile:1`: alerts/2016.md
-- [high] #2019 `CVE-2026-12912` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/2019.md
-- [high] #2020 `CVE-2026-52490` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/2020.md
-- [high] #2021 `CVE-2026-12912` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/2021.md
-- [high] #2022 `CVE-2026-52490` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/2022.md
-- [high] #2023 `CVE-2026-12912` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/2023.md
-- [high] #2024 `CVE-2026-52490` in `ventures/ubuntu-agent-server/docker/agent-runner/Dockerfile:1`: alerts/2024.md
 
 ## Triaged, awaiting dismissal
 
