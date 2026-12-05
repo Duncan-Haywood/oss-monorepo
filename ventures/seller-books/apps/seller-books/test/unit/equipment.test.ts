@@ -35,15 +35,15 @@ const line = (ws: ReturnType<typeof buildScheduleC>, l: string) =>
   ws.lines.find((x) => x.line === l);
 
 describe("equipment and the de minimis safe harbor", () => {
-  it("puts the limit itself on line 27a and one cent over it on Form 4562", () => {
+  it("puts the limit itself on line 27b and one cent over it on Form 4562", () => {
     expect(DE_MINIMIS_LIMIT_CENTS).toBe(250_000);
-    expect(expenseLine("equipment", 250_000)).toBe("27a:equipment");
+    expect(expenseLine("equipment", 250_000)).toBe("27b:equipment");
     expect(expenseLine("equipment", 250_001)).toBe(FORM_4562_LINE);
     // Only equipment splits: a large supplies row stays on its line.
     expect(expenseLine("supplies", 900_000)).toBe("22");
   });
 
-  it("expenses small equipment on its own 27a row and asks for the election", () => {
+  it("expenses small equipment on its own 27b row and asks for the election", () => {
     const ws = buildScheduleC({
       ...base,
       expenses: [
@@ -54,7 +54,7 @@ describe("equipment and the de minimis safe harbor", () => {
     });
     const row = ws.otherExpenses.find((l) => /de minimis/.test(l.label));
     expect(row?.amountCents).toBe(262_999);
-    expect(line(ws, "27a")?.amountCents).toBe(262_999);
+    expect(line(ws, "27b")?.amountCents).toBe(262_999);
     expect(line(ws, "28")?.amountCents).toBe(262_999);
     expect(line(ws, "29")?.amountCents).toBe(1_000_000 - 262_999);
     expect(line(ws, "13")).toBeUndefined();
@@ -65,7 +65,7 @@ describe("equipment and the de minimis safe harbor", () => {
     });
     const w = ws.warnings.find((x) => x.includes(DE_MINIMIS_ELECTION_TITLE));
     expect(w).toMatch(
-      /^2 equipment purchases of \$2500\.00 or less \(\$2629\.99 in all\) are on line 27a/,
+      /^2 equipment purchases of \$2500\.00 or less \(\$2629\.99 in all\) are on line 27b/,
     );
     expect(w).toMatch(/taxpayer identification number/);
   });
@@ -146,7 +146,7 @@ describe("equipment and the de minimis safe harbor", () => {
     const rows = parseCsv(toCsv(list.rows));
     const header = rows.findIndex((r) => r[0] === "Date");
     const lines = Object.fromEntries(rows.slice(header + 1, header + 3).map((r) => [r[1], r[3]]));
-    expect(lines).toEqual({ Laptop: "13 (Form 4562)", Printer: "27a" });
+    expect(lines).toEqual({ Laptop: "13 (Form 4562)", Printer: "27b" });
     const note = rows.find((r) => String(r[0]).startsWith("Equipment of $2500.00"));
     expect(note?.[0]).toContain(DE_MINIMIS_ELECTION_TITLE);
     expect(note?.[0]).toContain("1 over that ($2899.00) is for Form 4562");

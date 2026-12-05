@@ -89,7 +89,7 @@ describe("the Shopify taxes page", () => {
       } else if (type === "chargeback" || type === "chargeback won")
         kept.push({ line: "2", cents: -money(r.Amount) });
       else if (type === "adjustment") kept.push({ line: "10", cents: -money(r.Net) });
-      else if (type === "bill payment") kept.push({ line: "27a", cents: -money(r.Net) });
+      else if (type === "bill payment") kept.push({ line: "27b", cents: -money(r.Net) });
     }
     assert.deepEqual(
       kept,
@@ -110,7 +110,7 @@ describe("the Shopify taxes page", () => {
     assert.match(sc, /gross \+= s\.itemCents \+ s\.shippingChargedCents/);
     assert.match(
       sc,
-      /else if \(c\.kind === "subscription"\) add\("27a:software", c\.amountCents\)/,
+      /else if \(c\.kind === "subscription"\) add\("27b:software", c\.amountCents\)/,
     );
   });
 
@@ -119,7 +119,7 @@ describe("the Shopify taxes page", () => {
       line1: 16900,
       line2: 2000,
       line10: 1975,
-      line27a: 3900,
+      line27b: 3900,
       tax: 1000,
       net: 9025,
       box1a: 14300,

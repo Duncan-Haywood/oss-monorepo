@@ -589,7 +589,8 @@ downloads the minutes. Keep this file as the record of the reviews you held befo
 Level 2 + Quality plan${paidOn ? "" : " (not on sale yet)"}. Bringing figures to the meeting? The free
 <a href="/ncr-log-template">NCR log</a>, <a href="/gauge-calibration-log-template">gauge calibration log</a> and
 <a href="/approved-supplier-list-template">approved supplier list</a> each have a twelve-month summary sheet, and the
-<a href="/internal-audit-schedule-template">internal audit schedule</a> shows which sections were audited this year.</p>
+<a href="/internal-audit-schedule-template">internal audit schedule</a> shows which sections were audited this year, and the
+<a href="/iso-9001-quality-objectives-template">quality objectives template</a> gives each objective's months met for the objectives input.</p>
 <h2>Common questions</h2>
 ${faq.map((f) => `<details><summary>${f.q}</summary><p>${f.a}</p></details>`).join("\n")}
 <p class="muted">General information, not a certification or legal advice. Your registrar decides what your quality system needs. Not affiliated with ISO.</p>
