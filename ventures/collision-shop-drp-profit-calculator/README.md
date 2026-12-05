@@ -33,7 +33,10 @@ labor rate down in $1 steps.
 
 ## What this does not cover
 
-Whether the volume is delivered (the number is the insurer's promise, not a
+The "without the program" month assumes the jobs you already do for that insurer stay
+with you at your retail prices; in practice an insurer may pay a non-program shop only
+its "prevailing rate" and steer some of that work elsewhere, so for a keep-or-drop
+decision lower `repricedRos` or your retail rates to match. Whether the volume is delivered (the number is the insurer's promise, not a
 measurement), cycle-time scorecards, steering and consumer-choice rules, contract
 terms, effects on your retail jobs, seasonality and tax. Planning arithmetic, not
 advice. Not affiliated with any insurer or estimating system.
