@@ -414,7 +414,37 @@ pages"):
 The paid edition gives the same explanations with no AI model behind it, so
 an accountant who gets a `BR-CL-16` from a client's portal reads what to
 change, in their language. Eight code-list rules (`BR-CL-07`, `-08`, `-13`,
-`-15`, `-19`, `-20`, `-21`, `-26`) still have no page.
+`-15`, `-19`, `-20`, `-21`, `-26`) still had no page then; they have one since
+2026-12-05 (below).
+
+## Update, 2026-12-05: the last eight code lists
+
+`BR-CL-07` (the scheme of an invoiced object such as a meter or a project),
+`BR-CL-08` (a note's subject code), `BR-CL-13` (an item classification's
+list), `BR-CL-15` (an item's country of origin), `BR-CL-19` and `-20`
+(allowance and charge reason codes), `BR-CL-21` (an item's standard
+identifier scheme) and `BR-CL-26` (a delivery location's scheme) now have
+pages in all four languages, so every `BR-CL` rule the EN 16931 rules fire
+has one. The code names come from OpenPeppol's published code lists, whose
+lists match the rules' own exactly. Again each claim was checked by
+changing the example invoices and running the official rules:
+
+- **ZZZ works on a freight charge, not on a discount.** "Mutually defined"
+  is in the charge list (UNTDID 7161) and missing from the 19 allowance
+  codes EN 16931 keeps (UNTDID 5189). A discount is `95`; a charge with
+  `95` fails `BR-CL-20`. With no code at all, the reason text alone passes.
+- **Kosovo is 1A, not XK.** Many systems use `XK`; the official list fails
+  it and accepts `1A`. `UK` and `EL` (the Greek VAT prefix) fail too: the
+  codes are `GB` (`XI` for Northern Ireland) and `GR`.
+- **A # in a UBL note can fail the invoice.** UBL has no field for a note's
+  subject, so it is written as `#AAI#` at the start. The rule reads the
+  first two `#` signs anywhere in the note: `Batch #A1B# delivered` fails
+  `BR-CL-08`, while a four-letter code between them is not checked at all.
+- **Names where codes belong.** `CPV` and `UNSPSC` fail as classification
+  lists (the codes are `STI` and `TST`); `GTIN`, `EAN` and `160` fail as an
+  item scheme (it is `0160`), `GLN` and `88` as a delivery location scheme
+  (`0088`). Those two rules check only that the code is on the list, so
+  `0088` also passes as an item's scheme.
 
 ## Update, 2026-12-01: rent and standing invoices (Dauerrechnung)
 
