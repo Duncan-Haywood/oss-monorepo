@@ -247,9 +247,10 @@ export function parseHours(s: string): number | null {
   const t = withoutThousandsCommas(s.trim());
   if (t === null) return null;
   if (t === "" || t === "-") return 0;
-  const m = /^(-?)(\d+)(?:\.(\d{1,4}))?$/.exec(t);
-  if (!m) return null;
-  const v = Math.round(Number(`${m[2]}.${m[3] ?? "0"}`) * 100);
+  // ".5" (a leading point, as some payroll exports write half an hour) reads as 0.5.
+  const m = /^(-?)(\d*)(?:\.(\d{1,4}))?$/.exec(t);
+  if (!m || (m[2] === "" && m[3] === undefined)) return null;
+  const v = Math.round(Number(`${m[2] || "0"}.${m[3] ?? "0"}`) * 100);
   return m[1] === "-" ? -v : v;
 }
 

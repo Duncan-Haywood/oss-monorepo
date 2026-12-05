@@ -14,11 +14,13 @@ export function formatHours(hundredths: number): string {
   return s.replace(/\.?0+$/, "");
 }
 
-/** "8.5" -> 850; "" -> 0; null when not a number of hours with up to two decimals. */
+/** "8.5" -> 850; ".5" -> 50; "" -> 0; null when not a number of hours with up to two decimals. */
 export function parseHours(input: string): number | null {
   const s = input.trim();
   if (s === "") return 0;
-  const m = /^(\d{1,2})(?:\.(\d{0,2}))?$/.exec(s);
-  if (!m) return null;
-  return Number(m[1]) * 100 + Number((m[2] ?? "").padEnd(2, "0"));
+  // A leading point (".5", as calculators and many payroll exports write half an hour) reads; a
+  // lone "." does not.
+  const m = /^(\d{0,2})(?:\.(\d{0,2}))?$/.exec(s);
+  if (!m || (m[1] === "" && !m[2])) return null;
+  return Number(m[1] || "0") * 100 + Number((m[2] ?? "").padEnd(2, "0"));
 }

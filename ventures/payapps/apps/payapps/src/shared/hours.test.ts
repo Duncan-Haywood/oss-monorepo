@@ -13,6 +13,9 @@ describe("hours", () => {
     expect(parseHours("")).toBe(0);
     expect(parseHours("8.125")).toBeNull();
     expect(parseHours("100")).toBeNull();
+    expect(parseHours(".5")).toBe(50); // half an hour as a calculator writes it
+    expect(parseHours("0.5")).toBe(50);
+    expect(parseHours(".")).toBeNull();
     expect(payFor(850, 4_250)).toBe(36_125);
     expect(payFor(1, 50)).toBe(1); // 0.5 cent rounds half up
   });
