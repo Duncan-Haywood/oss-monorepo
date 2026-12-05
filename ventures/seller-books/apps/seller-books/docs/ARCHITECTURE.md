@@ -118,10 +118,10 @@ platform go in a `general` row.
   rate to the table when the IRS publishes it.
 - Line 10: other marketplace fees.
 - Line 24b: 50% of meals.
-- Line 27a: postage and subscriptions, listed in Part V.
+- Line 27b: postage and subscriptions, listed in Part V.
 - Equipment (2026-11-26, expense category `equipment`, no migration: `expense.category` is free text checked
   by the route's enum). `expenseLine` in `schedule-c.ts` splits it by price: $2,500 or less a row is its own
-  line 27a row, "Equipment expensed under the de minimis safe harbor" (Treas. Reg. 1.263(a)-1(f), the limit
+  line 27b row, "Equipment expensed under the de minimis safe harbor" (Treas. Reg. 1.263(a)-1(f), the limit
   for a taxpayer without an applicable financial statement since 2016, IRS Notice 2015-82), with a warning
   that it needs the yearly election statement ("Section 1.263(a)-1(f) de minimis safe harbor election", name,
   address and TIN, attached to a timely filed original return). Over $2,500 it is for Form 4562

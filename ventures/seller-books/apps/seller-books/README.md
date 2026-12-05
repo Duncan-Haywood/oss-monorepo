@@ -115,7 +115,7 @@ line, with 44c worked out as the total less business and commuting miles. It war
 exceed the total, when a business trip is logged before the vehicle went into business use, when 47a says "No" with
 trips logged, and names the lines still blank (`src/worker/services/books/vehicle.ts`, table `vehicle_year`).
 Equipment the seller keeps and uses (a camera, label printer, shelving, a laptop) has its own expense category:
-$2,500 or less an item lands on line 27a under the de minimis safe harbor, with a reminder of the election
+$2,500 or less an item lands on line 27b under the de minimis safe harbor, with a reminder of the election
 statement the return needs, and anything over it goes through Form 4562: the worksheet works out line 13
 from the choice saved on each item (bonus depreciation by default, at 100% after January 19, 2025 and the
 phase-down rate before; section 179, held to the shop's profit; or no bonus), the 5- or 7-year MACRS class
