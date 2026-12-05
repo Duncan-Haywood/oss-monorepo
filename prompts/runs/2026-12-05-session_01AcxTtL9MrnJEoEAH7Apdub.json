@@ -24,12 +24,17 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 4,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    {
+      "what": "land_pr.py merge returned HTTP 405 'Required status check \"risk-review\" is expected'",
+      "why": "priv-risk-review.yml and priv-security-gate.yml end in startup_failure (0 jobs) on every PR since about 2026-12-02 22:33 UTC; last 300 runs. Nothing has merged to main since 2026-12-02 03:26 UTC. Other pull_request_target workflows with the same pinned checkout still run, so the cause looks like a repo/account setting the proxy cannot read (actions/permissions is 403 here). Owner notified."
+    }
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +44,10 @@
     {
       "file": "ventures/*/packages/billing/test/node-test.d.ts",
       "issue": "The billing packages typecheck with no @types/node, so a new test that reads a file needs a module declaration added to the shared shim in all five copies; nothing says so until tsc fails."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "No guidance for a required check that ends in startup_failure on every PR (repo-wide); land_pr.py checks lists it nowhere because there is no check run, only a 405 on merge. A check in land_pr.py that names a required workflow's latest run conclusion would save the diagnosis."
     }
   ],
   "deviations": [
