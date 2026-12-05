@@ -18,7 +18,7 @@ and whether your data can answer the question at all**.
 - 400 pairs-bootstrap resamples (seeded, reproducible) give the 80% interval of the elasticity, of the best price and
   of the profit gain, and the share of resamples in which the best price beats the current one.
 - Best price: grid search between the lowest and highest price seen, never outside. When demand is elastic, the
-  textbook `cost·e/(e−1)` is shown as a reference. A best price on the edge of the range is flagged.
+  textbook `cost·e/(1+e)` (e negative: twice the cost at e = −2) is shown as a reference. A best price on the edge of the range is flagged.
 - Refuses: fewer than 12 rows, fewer than 3 price levels, or a price that barely moved (sd of ln price under 3%).
 - Flags: a non-negative slope (price raised in busy periods), price and time moving in a line, zero-unit rows.
 - Back-test: fit on the first 75%, predict the last 25%, compare with the same model without price.
