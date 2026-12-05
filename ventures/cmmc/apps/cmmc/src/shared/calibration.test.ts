@@ -1,6 +1,7 @@
 // The calibration register's pure rules, checked against hand-worked dates.
 import { describe, expect, it } from "vitest";
 import {
+  CAL_TEXT_MAX,
   type CalibrationLike,
   calibrationDueDates,
   calState,
@@ -10,6 +11,7 @@ import {
   gaugeIssues,
   gaugeListCsv,
   gaugesDue,
+  MAX_GAUGES_PER_ORG,
   nextDue,
   statusAfterCalibration,
   validateCalibration,
@@ -186,6 +188,20 @@ describe("checkGauges and gaugesDue", () => {
       openOutOfTolerance: 1,
     });
   });
+  it("never counts a gauge out of use as never calibrated", () => {
+    // Two out of use and none never calibrated, so a swapped test cannot cancel out.
+    const check = checkGauges(
+      [
+        gauge({ id: "x", status: "retired", dueOn: null }),
+        gauge({ id: "y", status: "retired", dueOn: "2020-01-01" }),
+        gauge({ id: "z", dueOn: "2027-06-01" }),
+      ].map((g) => ({ gauge: g, history: [] })),
+      TODAY,
+    );
+    expect(check.never).toBe(0);
+    expect(check.inUse).toBe(1);
+    expect(check.current).toBe(1);
+  });
   it("lists the recall: overdue oldest first, then due soon, then never", () => {
     expect(gaugesDue(list, TODAY).map((d) => d.tag)).toEqual(["E", "C", "B", "D"]);
   });
@@ -272,5 +288,14 @@ describe("correctiveActionFromCalibration", () => {
     expect(r.nonconformity).not.toContain("Readings");
     expect(r.nonconformity).toContain("As left: taken out of use.");
     expect(r.containment).toBe("Lots 12-14 re-measured on the CMM.");
+  });
+});
+
+describe("limits", () => {
+  // The worker and the importer quote these to the shop in their error messages ("A list holds at
+  // most 2000 gauges"); changing one is a product decision, so a test has to change with it.
+  it("keeps the published caps", () => {
+    expect(MAX_GAUGES_PER_ORG).toBe(2000);
+    expect(CAL_TEXT_MAX).toBe(4000);
   });
 });

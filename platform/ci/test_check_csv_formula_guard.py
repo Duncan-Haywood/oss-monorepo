@@ -77,6 +77,57 @@ class CsvFormulaGuard(unittest.TestCase):
         self.assertEqual(g.guard_exports(nested), set(), "a private helper's guard is not the export's")
         self.assertEqual(g.scan(d), ["ventures/a/unused.mjs", "ventures/b/export.mjs"])
 
+    def test_typescript_exporters_are_read_and_their_guards_followed(self):
+        # 2026-12-05 (red team): only .mjs files were read for exporters, so every TypeScript
+        # exporter in the paid apps went unchecked. Reading them needs the ways those apps reach a
+        # guard: a path alias, a regex constant, a wrapper, a re-export, and plain delegation.
+        app = "ventures/v/apps/v/src/"
+        unguarded_ts = "export function itemsCsv(rows: string[][]): string {\n  return rows.map((r) => r.join(\",\")).join(\"\\n\");\n}\n"
+        safe = ("const FORMULA_START = /^[=+\\-@\\t\\r]/;\nconst PLAIN = /^-?\\d+(\\.\\d+)?$/;\n"
+                "export function formulaSafe(s: string): string {\n  return FORMULA_START.test(s) && !PLAIN.test(s) ? `'${s}` : s;\n}\n")
+        wrapper = ('import { formulaSafe } from "@shared/csv-safe";\n'
+                   "export function csvCell(v: string): string {\n  const s = formulaSafe(v);\n  return s;\n}\n")
+        d = self.tree({
+            app + "shared/csv-safe.ts": safe,
+            app + "worker/export/csv.ts": wrapper,
+            # Passed as a callback through the wrapper, two hops from the regex.
+            app + "worker/cash.ts": 'import { csvCell } from "./export/csv";\n'
+                                    "export function cashCsv(r: string[][]) {\n  return r.map((x) => x.map(csvCell).join(\",\")).join(\"\\n\");\n}\n",
+            # Re-exported bare, then imported from the re-exporter.
+            app + "shared/rate-card.ts": 'import { csvCell } from "../worker/export/csv";\nexport { csvCell };\n',
+            app + "shared/customers.ts": 'import { csvCell } from "./rate-card";\n'
+                                         "export function customersCsv(r: string[]) {\n  return r.map(csvCell).join(\",\");\n}\n",
+            # Pure delegation to a module that guards its own cells.
+            app + "shared/gauges.ts": GUARDED.replace("export function toCsv", "export function gaugeListCsv"),
+            app + "worker/gauges.ts": 'import { gaugeListCsv } from "@shared/gauges";\n'
+                                      "export async function gaugeCsv(rows) {\n  return gaugeListCsv(rows);\n}\n",
+            # Delegates, but also writes cells of its own: not let off.
+            app + "worker/mixed.ts": 'import { gaugeListCsv } from "@shared/gauges";\n' + unguarded_ts + "gaugeListCsv(x);\n",
+            app + "worker/raw.ts": unguarded_ts,
+            app + "worker/marked.ts": "// csv-safe: importer-only. The agency's upload keeps text as typed.\n" + unguarded_ts,
+            app + "worker/raw.test.ts": unguarded_ts,
+            app + "worker/types.d.ts": unguarded_ts,
+        })
+        self.assertEqual(g.scan(d), [app + "worker/mixed.ts", app + "worker/raw.ts"])
+
+    def test_a_regex_constant_missing_a_character_is_no_guard(self):
+        weak = "const F = /^[=+@]/;\nexport function f(s) {\n  return F.test(s) ? `'${s}` : s;\n}\n"
+        self.assertEqual(g.guard_exports(weak), set())
+        full = weak.replace("[=+@]", "[=+\\-@\\t\\r]")
+        self.assertEqual(g.guard_exports(full), {"f"})
+
+    def test_aliases_resolve_inside_an_app_src_only(self):
+        rel = "ventures/v/apps/v/src/worker/a.ts"
+        self.assertIn("ventures/v/apps/v/src/shared/csv.ts", g._resolve(rel, "@shared/csv"))
+        self.assertIn("ventures/n/src/lib/x.ts", g._resolve("ventures/n/src/app/p.tsx", "@/lib/x"))
+        self.assertEqual(g._resolve("ventures/v/lib/a.ts", "@shared/csv"), [])
+        self.assertEqual(g._resolve(rel, "@unknown/csv"), [])
+
+    def test_is_guarded_matches_guard(self):
+        for text in (GUARDED, UNGUARDED, "if (/^[=@]/.test(v)) warn()", "x = '^[=+'", "// Formula Injection",
+                     "// CSV-injection", "// csv-safe: importer-only", "// CSV-SAFE: x", "unsafe: true", "injection"):
+            self.assertEqual(g.is_guarded(text), g.GUARD.search(text) is not None, text)
+
     def test_stale_baseline_entry_fails_so_the_list_shrinks(self):
         d = self.tree({"ventures/a/calc.mjs": GUARDED}, "ventures/a/calc.mjs\n")
         code, out = self.run_main(d)

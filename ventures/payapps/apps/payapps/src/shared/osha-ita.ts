@@ -259,6 +259,7 @@ export function itaRow(e: ItaEstablishment, s: OshaSummary): Record<ItaColumn, s
   };
 }
 
+// csv-safe: importer-only. OSHA's ITA batch upload stores text as typed, so no apostrophe (csv-safe.ts).
 /** A value quoted when it holds a comma, a quote or a line break, quotes doubled (the dictionary's rule). */
 export function itaCell(v: string): string {
   return /[",\r\n]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;

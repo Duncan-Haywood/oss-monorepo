@@ -75,3 +75,48 @@ test("generateSeoLandingPages still produces pages referenced by ad catalog feed
     assert.ok(seoSlugs.has(item.seoSlug));
   }
 });
+
+test("serializeMetaCatalogFeedCsv quotes every field that holds a comma, quote or line break", () => {
+  // 2026-12-05 (red team): link, brand and the custom labels were written raw, and the category
+  // quoted without doubling its quotes, so "Atelier, Inc." as a brand shifted every later column.
+  const feed = buildAdCatalogFeed({ baseUrl: "https://printatelier.com" });
+  const item = feed.items.find((i) => i.platform === "meta" && i.eligible);
+  assert.ok(item, "the sample catalog has an eligible Meta item");
+  const odd = {
+    ...item,
+    brand: "Atelier, Inc.",
+    googleProductCategory: 'Home > Decor > "Posters"',
+    customLabels: ["line\nbreak", 'say "hi"'],
+    title: "Plain title",
+  };
+  const csv = serializeMetaCatalogFeedCsv({ ...feed, items: [odd] }, "meta");
+  const nl = csv.indexOf("\n");
+  const head = csv.slice(0, nl);
+  const row = csv.slice(nl + 1);
+  const cols = head.split(",").length;
+  // A minimal RFC 4180 reader: count fields outside quotes.
+  const fields: string[] = [];
+  let cur = "";
+  let inQ = false;
+  for (let i = 0; i < row.length; i++) {
+    const ch = row[i];
+    if (inQ) {
+      if (ch === '"' && row[i + 1] === '"') {
+        cur += '"';
+        i++;
+      } else if (ch === '"') inQ = false;
+      else cur += ch;
+    } else if (ch === '"') inQ = true;
+    else if (ch === ",") {
+      fields.push(cur);
+      cur = "";
+    } else cur += ch;
+  }
+  fields.push(cur);
+  assert.equal(fields.length, cols);
+  assert.equal(fields[8], "Atelier, Inc.");
+  assert.equal(fields[9], 'Home > Decor > "Posters"');
+  assert.equal(fields[10], "line\nbreak");
+  assert.equal(fields[11], 'say "hi"');
+  assert.equal(fields[1], "Plain title");
+});

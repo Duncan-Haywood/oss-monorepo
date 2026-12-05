@@ -243,6 +243,14 @@ export function serializeAdCatalogFeedJson(feed: AdCatalogFeedResult, eligibleOn
   );
 }
 
+// csv-safe: importer-only. Meta and Merchant Center read this feed as data and keep text as typed, so
+// a leading apostrophe would show in the product title; cells are quoted, never defused.
+/** One feed field, quoted (quotes doubled) when it holds a comma, a quote or a line break (RFC 4180). */
+function feedCell(v: string | number): string {
+  const s = String(v);
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+}
+
 /** Meta / Google Merchant Center style CSV (subset of required fields). */
 export function serializeMetaCatalogFeedCsv(
   feed: AdCatalogFeedResult,
@@ -271,18 +279,20 @@ export function serializeMetaCatalogFeedCsv(
     .map((item) =>
       [
         item.id,
-        `"${item.title.replace(/"/g, '""')}"`,
-        `"${item.description.replace(/"/g, '""')}"`,
+        item.title,
+        item.description,
         item.availability,
         item.condition,
         item.price,
         item.link,
         item.imageLink,
         item.brand,
-        `"${item.googleProductCategory}"`,
+        item.googleProductCategory,
         item.customLabels[0] ?? "",
         item.customLabels[1] ?? "",
-      ].join(","),
+      ]
+        .map(feedCell)
+        .join(","),
     )
     .join("\n");
 
