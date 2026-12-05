@@ -9,7 +9,7 @@
   <meta property="og:description" content="Type your usage, get an estimated monthly bill and a ranked list of savings levers with dollar figures. No account, no upload.">
   <link rel="canonical" href="./index.html">
   <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "Datadog Bill Estimator", "applicationCategory": "DeveloperApplication", "operatingSystem": "Any modern browser; CLI needs Node.js 18+, no dependencies", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "description": "Estimate a monthly Datadog bill from your own usage numbers at editable list prices, and see a ranked list of the changes that cut it most (log exclusion filters, shorter retention, flex or archive, custom-metric tags, rightsizing, annual billing) with a dollar saving each. Runs in the browser or as a zero-dependency Node CLI with a --budget CI gate."}</script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does this read my Datadog account or invoice?", "acceptedAnswer": {"@type": "Answer", "text": "No. It reads only the usage numbers you type or paste and multiplies them by list prices you can edit. It cannot see your contract, committed-use discounts, how Datadog measures your hosts across the month, or your real invoice. Treat every figure as a way to compare options, never as what you will be charged."}}, {"@type": "Question", "name": "Where do the prices come from?", "acceptedAnswer": {"@type": "Answer", "text": "They are approximate public list prices from Datadog's pricing page as best known in early 2025, shown with an as-of date, and every one is editable. Datadog changes prices and packaging, so check datadoghq.com/pricing and your own contract before relying on a number."}}, {"@type": "Question", "name": "How is the saving for each lever calculated?", "acceptedAnswer": {"@type": "Answer", "text": "Each lever re-runs the estimate with one change applied under an assumption shown beside it (for example, an exclusion filter that drops 30% of indexed log events) and reports the difference. The assumptions are editable. Levers overlap, so the savings are not additive."}}, {"@type": "Question", "name": "Is my usage data uploaded anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "No. The browser page calculates in your own browser and never sends anything. The CLI reads a local file or stdin and makes no network call."}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Does this read my Datadog account or invoice?", "acceptedAnswer": {"@type": "Answer", "text": "No. It reads only the usage numbers you type or paste and multiplies them by list prices you can edit. It cannot see your contract, committed-use discounts, how Datadog measures your hosts across the month, or your real invoice. Treat every figure as a way to compare options, never as what you will be charged."}}, {"@type": "Question", "name": "Where do the prices come from?", "acceptedAnswer": {"@type": "Answer", "text": "They are approximate public list prices from Datadog's pricing page checked on 2026-12-05 (annual and month-to-month columns), shown with an as-of date, and every one is editable. Datadog changes prices and packaging, so check datadoghq.com/pricing and your own contract before relying on a number."}}, {"@type": "Question", "name": "How is the saving for each lever calculated?", "acceptedAnswer": {"@type": "Answer", "text": "Each lever re-runs the estimate with one change applied under an assumption shown beside it (for example, an exclusion filter that drops 30% of indexed log events) and reports the difference. The assumptions are editable. Levers overlap, so the savings are not additive."}}, {"@type": "Question", "name": "Is my usage data uploaded anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "No. The browser page calculates in your own browser and never sends anything. The CLI reads a local file or stdin and makes no network call."}}]}</script>
   <style>
     :root { font: 16px system-ui, sans-serif; color: #1b1f2a; background: #f2f4f7; }
     body { max-width: 1000px; margin: auto; padding: 28px; }
@@ -112,7 +112,7 @@ node cli.mjs estimate usage.csv --prices prices.json --assume assumptions.json</
     <h3>Does this read my Datadog account or invoice?</h3>
     <p>No. It reads only the usage numbers you type or paste and multiplies them by list prices you can edit. It cannot see your contract, committed-use discounts, how Datadog measures your hosts across the month, or your real invoice. Treat every figure as a way to compare options, never as what you will be charged.</p>
     <h3>Where do the prices come from?</h3>
-    <p>They are approximate public list prices from Datadog's pricing page as best known in early 2025, shown with an as-of date, and every one is editable. Datadog changes prices and packaging, so check datadoghq.com/pricing and your own contract before relying on a number.</p>
+    <p>They are approximate public list prices from Datadog's pricing page checked on 2026-12-05 (annual and month-to-month columns), shown with an as-of date, and every one is editable. Datadog changes prices and packaging, so check datadoghq.com/pricing and your own contract before relying on a number.</p>
     <h3>How is the saving for each lever calculated?</h3>
     <p>Each lever re-runs the estimate with one change applied under an assumption shown beside it (for example, an exclusion filter that drops 30% of indexed log events) and reports the difference. The assumptions are editable. Levers overlap, so the savings are not additive.</p>
     <h3>Is my usage data uploaded anywhere?</h3>
@@ -142,7 +142,7 @@ node cli.mjs estimate usage.csv --prices prices.json --assume assumptions.json</
     const priceRows = [];
     for (const [key, p] of Object.entries(prices)) {
       if (p.byRetention) {
-        for (const d of Object.keys(p.byRetention)) priceRows.push(`<tr><td>${escapeHtml(p.label)}: ${d} days</td><td colspan="2"><input type="number" step="0.01" min="0" data-ret="${d}" value="${p.byRetention[d]}"></td></tr>`);
+        for (const d of Object.keys(p.byRetention)) priceRows.push(`<tr><td>${escapeHtml(p.label)}: ${d} days</td><td><input type="number" step="0.01" min="0" data-ret="${d}" data-col="byRetention" value="${p.byRetention[d]}"></td><td><input type="number" step="0.01" min="0" data-ret="${d}" data-col="byRetentionMonthly" value="${p.byRetentionMonthly[d]}"></td></tr>`);
       } else {
         priceRows.push(`<tr><td>${escapeHtml(p.label)}</td><td><input type="number" step="0.01" min="0" data-price="${key}" data-col="annual" value="${p.annual}"></td><td><input type="number" step="0.01" min="0" data-price="${key}" data-col="monthly" value="${p.monthly}"></td></tr>`);
       }
@@ -152,14 +152,14 @@ node cli.mjs estimate usage.csv --prices prices.json --assume assumptions.json</
 
     function readPrices() {
       for (const el of document.querySelectorAll("[data-price]")) prices[el.dataset.price][el.dataset.col] = Math.max(0, Number(el.value) || 0);
-      for (const el of document.querySelectorAll("[data-ret]")) prices.logIndexPerMillion.byRetention[el.dataset.ret] = Math.max(0, Number(el.value) || 0);
+      for (const el of document.querySelectorAll("[data-ret]")) prices.logIndexPerMillion[el.dataset.col][el.dataset.ret] = Math.max(0, Number(el.value) || 0);
       for (const k of Object.keys(assumptions)) assumptions[k] = Math.max(0, Number($("#a-" + k).value) || 0);
     }
     function readUsage() {
       const u = {};
       for (const f of USAGE_FIELDS) {
         const v = $("#f-" + f.key).value;
-        u[f.key] = f.key === "billing" ? v : Number(v) || 0;
+        u[f.key] = f.key === "billing" ? v : Math.max(0, Number(v) || 0);
       }
       u.logs_retention_days = Number(u.logs_retention_days);
       return u;

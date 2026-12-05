@@ -34,6 +34,19 @@ the source (`PRICES_AS_OF`) and editable with `--prices`; check
 how Datadog meters hosts across the month, or your real invoice. Not a bill
 reader, a guarantee or advice. Not affiliated with Datadog, Inc.
 
+## Known gaps
+
+From the quality audit of 2026-12-05
+([`portfolio/quality/audits/2026-12-05-datadog-bill-estimator.json`](../../portfolio/quality/audits/2026-12-05-datadog-bill-estimator.json)).
+That audit's price defects are fixed: Pro now includes 5 containers per host,
+and the month-to-month column uses month-to-month list prices for log indexing,
+containers and synthetics. Still not modelled:
+
+- APM spans beyond the per-host allowance, RUM, and Flex Logs at its real rate
+  (the Flex lever assumes $0.30 per million events).
+- Datadog bills hosts on the 99th-percentile hourly count. Enter that number,
+  not a month-end count.
+
 ## Privacy
 
 No network call, no account, no analytics vendor. The browser page
