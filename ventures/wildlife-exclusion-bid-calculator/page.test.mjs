@@ -358,3 +358,26 @@ test('every field readInput() sets is a field the bid link and saved bid carry',
   const dropped = [...readIds].filter((id) => !carried.has(id));
   assert.deepEqual(dropped, [], `readInput() sets ${dropped.join(', ')} but BID_SPEC does not carry them`);
 });
+
+// Audit round 120 (portfolio/quality/audits/2026-11-30-wildlife-exclusion-bid-calculator.json):
+// the article said removing insulation left "a $2,700 bid" (the engine gives
+// $2,507.14) and the hero said "sixty feet of seal" for a 45 ft default job.
+// These read the shipped form's defaults, so a later edit to either side fails here.
+test('the article and hero figures match calc.mjs run on the shipped form defaults', async () => {
+  const { calculateBid } = await import('./calc.mjs');
+  const form = { species: 'raccoon', heightTier: 'two', scheduledMonth: 10, proposedPrice: null };
+  for (const m of index.matchAll(/<input id="([A-Za-z0-9]+)" type="(number|checkbox)"([^>]*)>/g)) {
+    const [, id, type, rest] = m;
+    if (type === 'checkbox') form[id] = /\bchecked\b/.test(rest);
+    else { const v = rest.match(/value="([^"]*)"/); if (v) form[id] = Number(v[1]); }
+  }
+  assert.equal(index.match(/fill\(el\('species'\)[^;]*'([a-z]+)'\);/)[1], form.species);
+  assert.equal(index.match(/fill\(el\('heightTier'\)[^;]*'([a-z]+)'\);/)[1], form.heightTier);
+  const money = (n) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const full = calculateBid(form);
+  assert.ok(article.includes(money(full.breakEvenPrice)), `article lacks walk-away ${money(full.breakEvenPrice)}`);
+  assert.ok(article.includes(money(full.price)), `article lacks bid ${money(full.price)}`);
+  const noInsulation = calculateBid({ ...form, insulationRemoveSqFt: 0, insulationReplaceSqFt: 0 });
+  assert.ok(article.includes(`into a ${money(noInsulation.price)} bid`), `article lacks ${money(noInsulation.price)}`);
+  assert.ok(index.includes(`${form.exclusionLinearFeet} feet of seal`), 'hero footage differs from the form default');
+});

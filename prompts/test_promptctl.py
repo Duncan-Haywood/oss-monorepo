@@ -85,6 +85,22 @@ class RouteTest(PromptTestCase):
                 r = promptctl.route(self.fx.root, rng=random.Random(seed))
                 self.assertNotEqual(r["track"], "review")
 
+    def test_a_skipped_due_review_says_why(self):
+        from unittest import mock
+        every = promptctl.load_routing(self.fx.root)["review_every"]
+        for i in range(every):
+            self.fx.run(f"r{i}.json", _record())
+        with mock.patch.object(promptctl, "review_claimed", return_value=20454):
+            r = promptctl.route(self.fx.root, rng=random.Random(0))
+        self.assertIn("review due but claimed by PR #20454", r["reason"])
+        r = promptctl.route(self.fx.root, skip_review=True, rng=random.Random(0))
+        self.assertIn("review due but skipped (--skip-review)", r["reason"])
+        data = json.loads((self.fx.root / "routing.json").read_text())
+        data["review_when_due"] = 1e-9
+        self.fx.routing(data)
+        r = promptctl.route(self.fx.root, rng=random.Random(0))
+        self.assertIn("review due but this run not drawn for it", r["reason"])
+
     def test_a_stale_review_claim_expires(self):
         from datetime import datetime, timezone
         now = datetime(2026, 11, 24, 12, tzinfo=timezone.utc)
@@ -95,6 +111,18 @@ class RouteTest(PromptTestCase):
         self.assertTrue(promptctl.live_review_claim([stale, fresh], now=now))
         self.assertTrue(promptctl.live_review_claim(
             [{"title": "Prompts: Review", "updated_at": "garbled"}], now=now))
+
+    def test_a_review_merged_hours_ago_holds_the_claim(self):
+        # A stale clone counts runs since an older review; a review that
+        # merged minutes ago must still stop the draw (2026-11-30).
+        from datetime import datetime, timezone
+        now = datetime(2026, 12, 1, 12, tzinfo=timezone.utc)
+        just = {"title": "prompts: review 2026-12-01", "state": "closed",
+                "updated_at": "2026-12-01T11:00:00Z", "merged_at": "2026-12-01T11:00:00Z"}
+        old = dict(just, merged_at="2026-12-01T06:00:00Z")
+        dropped = dict(just, merged_at=None)
+        self.assertEqual(promptctl.live_review_claim([just], now=now), just)
+        self.assertIsNone(promptctl.live_review_claim([old, dropped], now=now))
 
     def test_forced_track_uses_its_champion(self):
         r = promptctl.route(self.fx.root, track="research", rng=random.Random(0))
@@ -187,6 +215,18 @@ class RouteTest(PromptTestCase):
             r = promptctl.route(self.fx.root, rng=random.Random(seed), task=task)
             self.assertEqual(r["track"], "ventures")
         self.assertEqual(promptctl.route(self.fx.root, track="research")["track"], "research")
+
+    def test_a_security_alert_task_reaches_the_unweighted_security_track(self):
+        tracks = {"ventures": {"weight": 1}, "security": {"weight": 0},
+                  "research": {"weight": 0}}
+        task = "security: fix code-scanning alert #1546 (js/incomplete-url-substring-sanitization)"
+        self.assertEqual(promptctl.infer_track(task, tracks), "security")
+        # the exemption is for security only: a paused track stays paused
+        self.assertIsNone(promptctl.infer_track("finish the research paper", tracks))
+        # and the real routing names a security prompt that exists
+        real = promptctl.load_routing(promptctl.ROOT)["tracks"]["security"]
+        self.assertEqual(real["weight"], 0)
+        self.assertTrue(promptctl.prompt_path(promptctl.ROOT, "security", real["champion"]).is_file())
 
     def test_mrr_words_route_to_ventures(self):
         for task in ("work toward 10k MRR", "ship the paid tier for the top bet",
@@ -341,6 +381,15 @@ class ValidateTest(PromptTestCase):
         self.fx.edit_routing("ventures", weight=0)
         self.fx.edit_routing("research", weight=0)
         self.assertError("at least one non-review track needs a positive weight")
+
+    def test_a_record_quoting_a_scanner_flagged_literal_is_refused(self):
+        rec = _record()
+        rec["notes"] = "alert was a CSP source " + "ws" + "://cdn.test in a test"
+        self.fx.run("2026-10-12-a.json", rec)
+        self.assertError("full-repo security scan flags")
+        rec["notes"] = "alert was a plain-ws CSP source in a test"
+        self.fx.run("2026-10-12-a.json", rec)
+        self.assertFalse([e for e in promptctl.validate(self.fx.root) if "security scan" in e])
 
     def test_bad_records_are_named(self):
         self.fx.run("2026-10-12-a.json", _record(track="nope"))
@@ -638,6 +687,26 @@ class BacklogTest(PromptTestCase):
         self.assertIn("(blocked)", buf.getvalue())
         self.assertIn("Critique mode", buf.getvalue())
 
+    def test_backlog_marks_rows_an_open_pr_names(self):
+        self.put("P001-a.json", _item("P001"))
+        self.put("P002-a.json", _item("P002"))
+        prs = [(19681, "process: P001 fix the thing [p001]"), (5, "unrelated P0010 work")]
+        self.assertEqual(promptctl.backlog_open_prs(
+            [i for _, i in promptctl.load_backlog(self.fx.root)], prs), {"P001": [19681]})
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            promptctl.print_backlog(self.fx.root, prs=prs)
+        self.assertIn("(open PR #19681)", buf.getvalue())
+        self.assertNotIn("Critique mode", buf.getvalue())  # P002 is still free
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            promptctl.print_backlog(self.fx.root, prs=prs + [(7, "P002 too")])
+        self.assertIn("Critique mode", buf.getvalue())
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            promptctl.print_backlog(self.fx.root)  # PR list unknown: the old hint
+        self.assertIn("search them for its id", buf.getvalue())
+
     def test_backlog_title_filter_lists_only_workable_rows(self):
         self.put("P001-a.json", _item("P001", title="perf: owner thing", owner="owner"))
         self.put("P002-a.json", _item("P002", title="perf: free thing"))
@@ -652,7 +721,7 @@ class BacklogTest(PromptTestCase):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             promptctl.print_backlog(self.fx.root, "perf:")
-        self.assertIn("No agent-workable 'perf:' item (owner-owned or blocked: P001)", buf.getvalue())
+        self.assertIn("No agent-workable 'perf:' item (owner-owned, blocked or in an open PR: P001)", buf.getvalue())
 
     def test_bad_items_are_refused(self):
         cases = [
@@ -662,6 +731,8 @@ class BacklogTest(PromptTestCase):
             ("P001-a.json", _item("P001", evidence=[]), "evidence must be"),
             ("P001-a.json", _item("P001", status="done"), "names the pull request"),
             ("P001-a.json", _item("P001", status="dropped"), "says why"),
+            ("P001-a.json", _item("P001", owner="owner", change="Edit .github/ (CODEOWNERS)."),
+             "because of CODEOWNERS is stale"),
         ]
         for name, item, message in cases:
             self.put(name, item)
@@ -669,9 +740,14 @@ class BacklogTest(PromptTestCase):
             self.assertTrue(any(message in e for e in errors), (message, errors))
 
     def test_duplicate_ids_are_refused(self):
+        # When what the checkout adds is unknown (None), the strict check applies. Pinned rather
+        # than read from the environment: on a push to main backlog_files_added returns set() by
+        # design, and this test failed main's Prompts run on every merge of 2026-11-28 while
+        # passing in every PR.
         self.put("P001-a.json", _item("P001"))
         self.put("P001-b.json", _item("P001"))
-        self.assertTrue(any("also used by" in e for e in promptctl.validate(self.fx.root)))
+        with unittest.mock.patch.object(promptctl, "backlog_files_added", lambda root=None: None):
+            self.assertTrue(any("also used by" in e for e in promptctl.validate(self.fx.root)))
 
     def test_duplicate_already_on_main_warns_and_one_this_branch_adds_fails(self):
         self.put("P001-a.json", _item("P001"))

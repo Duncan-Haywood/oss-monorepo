@@ -9,6 +9,7 @@ import { createBillingProvider } from "../ports/billing";
 import { fileStoreKind } from "../ports/file-store";
 import { acceptLegal, legalStatus } from "../services/legal";
 import { createOrg, listOrgsForUser } from "../services/orgs";
+import { createSampleOrg } from "../services/orgs/sample";
 import type { AppEnv } from "../types";
 
 /**
@@ -35,6 +36,27 @@ export const me = new Hono<AppEnv>()
     const memberships = await listOrgsForUser(c.var.ctx, u.id);
     return c.json({ user: u, memberships, legal: await legalStatus(c.var.ctx, u.id) });
   })
+  /**
+   * The sample workspace: a made-up shop's Level 1 or Level 2 records to look around (one of each per
+   * account). Here,
+   * not under /api/orgs, because /api/orgs/<anything> is an organization id behind requireOrg.
+   */
+  .post(
+    "/sample-workspace",
+    requireUser,
+    validate("json", z.object({ level: z.union([z.literal(1), z.literal(2)]).default(1) })),
+    async (c) => {
+      const userId = c.var.user?.id ?? "";
+      if (!(await legalStatus(c.var.ctx, userId)).acceptedAt) {
+        throw new AppError(
+          403,
+          "legal_not_accepted",
+          "Accept the Terms of Service, Privacy Policy, Refund Policy and Acceptable Use Policy first.",
+        );
+      }
+      return c.json(await createSampleOrg(c.var.ctx, userId, c.req.valid("json").level), 201);
+    },
+  )
   /** Accept the current Terms, Privacy, Refund and Acceptable Use documents (the version shown). */
   .post(
     "/legal/accept",

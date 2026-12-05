@@ -253,6 +253,20 @@ nav[aria-label="Main"] a[aria-current="page"] {
   font-weight: 700;
 }
 
+/* The hero's jump to the app screenshots, which sit about two screens down on a phone. */
+.hero-jump {
+  margin-top: 0.9rem;
+  font-size: 0.95rem;
+}
+
+.hero-jump a::after {
+  content: " \2193";
+}
+
+#shots-h {
+  scroll-margin-top: 1.25rem;
+}
+
 /* sections */
 .hero {
   background: var(--neutral-0);
@@ -483,6 +497,25 @@ textarea {
   }
 }
 
+/* One wide strip on its own row (the change order log), never squeezed beside a phone column. */
+@media (min-width: 52rem) {
+  .shots-single {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The Crew-plan row: a heading of its own, then the tall lien waiver card beside the two QuickBooks
+   cards stacked, so the two columns end near the same height. */
+.shots-sub {
+  margin-top: 2.75rem;
+}
+
+.shots-stack {
+  display: grid;
+  gap: 1.75rem;
+  min-width: 0;
+}
+
 .shot {
   margin: 0;
   min-width: 0;
@@ -527,6 +560,13 @@ textarea {
 .feature .shot {
   margin-top: 1.25rem;
   max-width: 52rem;
+}
+
+/* A still cut to one card (lien waivers, QuickBooks) is narrower than the column: show it at its own
+   pixel size rather than stretched and soft; wider ones still shrink to fit. */
+.feature .shot img {
+  width: auto;
+  max-width: 100%;
 }
 
 /* hero worked example (src/site/example.ts) */

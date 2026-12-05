@@ -33,8 +33,10 @@ input only. To gate each run, add required reviewers to the `jobshop-quote-produ
    ones already in D1 are still read from there, so nothing has to be copied (2026-11-27).
 4. Applies D1 migrations **before** the new code goes live, so migrations must stay backward
    compatible.
-5. Syncs `billing/paddle-catalog.json` to Paddle when `JOBSHOP_BILLING_API_KEY` is set and reads the
-   price ids back (never pasted by hand).
+5. Syncs `billing/paddle-catalog.json` to Paddle with the Paddle key (`JOBSHOP_BILLING_API_KEY`, else
+   the shared `BILLING_API_KEY` / `PADDLE_API_KEY`) and reads the price ids back (never pasted by hand);
+   then sets up the notification destination and the `/pay` checkout page's client-side token
+   ([BILLING.md](BILLING.md), "Turning it on"). Skipped on a workers.dev address.
 6. `wrangler deploy` with `APP_ENV=production`, `APP_URL`, `EMAIL_FROM`, `BILLING_PROVIDER` and
    `INBOUND_EMAIL_DOMAIN`. `LLM_MODEL` (`claude-haiku-5-5`) and the LLM spend caps come from
    `wrangler.jsonc`.
@@ -62,8 +64,9 @@ binding above. The workflow itself has not run yet.
 | `JOBSHOP_EMAIL_FROM` | variable | sender; default `Job Shop Quote <no-reply@marisstella.app>`, domain onboarded to Email Service ([EMAIL.md](EMAIL.md)) |
 | `JOBSHOP_ANTHROPIC_API_KEY` | secret | AI extraction of RFQs. The workflow in this repository reads only this name (no fallback to the shared `ANTHROPIC_API_KEY`, so the spend is an explicit choice). Without it, "Extract with AI" answers 503 and the rest of the app works. |
 | `JOBSHOP_AUTH_SECRET` | secret | optional; overrides the generated one |
-| `JOBSHOP_BILLING_PROVIDER` | variable | `paddle` turns checkout on once the two Paddle secrets are set; default `none` ([BILLING.md](BILLING.md)) |
-| `JOBSHOP_BILLING_API_KEY`, `JOBSHOP_BILLING_WEBHOOK_SECRET` | secrets | paid plans |
+| `JOBSHOP_BILLING_PROVIDER` | variable | `paddle` turns checkout on once the host is approved in Paddle; default `none` ([BILLING.md](BILLING.md)) |
+| `JOBSHOP_BILLING_API_KEY` | secret | optional: the shared `BILLING_API_KEY` / `PADDLE_API_KEY` is used when unset |
+| `JOBSHOP_BILLING_WEBHOOK_SECRET` | secret | optional: the deploy creates the destination and its secret when unset |
 | `JOBSHOP_BILLING_PRICE_IDS` | secret | fallback only, when the catalog sync fails |
 | `JOBSHOP_INBOUND_EMAIL` | variable | `on` makes the deploy apply `email-routing.json` (Email Routing on `rfq.marisstella.app`, subaddressing, the rule `rfq@` → this worker) and then turn RFQs by email on; a failed setup leaves them off ([EMAIL.md](EMAIL.md), "Routing as code") |
 | `CLOUDFLARE_EMAIL_ROUTING_TOKEN` | secret | for that step: Zone → Email Routing Rules Edit, Zone Settings Edit, DNS Read on the zone; falls back to the deploy token |
@@ -84,7 +87,9 @@ stripped from the deploy config so the offline demo can never reach production.
   `POLICY_VERSION` in `src/shared/legal.ts` so every user is asked to accept the new version.
 - Done 2026-11-27: the workflow ran (46013246899, 46018975911), `/api/health` reports `email: true`,
   and the host is the default `jobshop-quote.marisstella.app` (`JOBSHOP_DOMAIN` unset).
-- Owner: Paddle secrets and a notification destination (docs/BILLING.md) to sell the paid plans.
+- Owner: approve `jobshop-quote.marisstella.app` in Paddle's Website approval, then set
+  `JOBSHOP_BILLING_PROVIDER=paddle`; the deploy does the key, destination and checkout page itself
+  (docs/BILLING.md, "Turning it on").
 - Owner, optional: an Intuit developer app and the three `JOBSHOP_QBO_*` secrets for QuickBooks
   Online invoices (docs/QUICKBOOKS.md, "Turning it on").
 

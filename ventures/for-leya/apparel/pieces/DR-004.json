@@ -1,0 +1,466 @@
+{
+  "id": "DR-004",
+  "name": "Long-sleeve silk velvet column gown with keyhole back",
+  "category": "dress",
+  "occasion": [
+    "evening"
+  ],
+  "description": "Floor-length column gown in silk-viscose velvet with a high round neck, long fitted sleeves and a teardrop keyhole at the centre back closed with a covered button and rouleau loop. Shaped with side bust darts and waist darts rather than seams so the velvet pile reads unbroken. Fully lined in silk-cupro so it slides on.",
+  "design_details": [
+    "High jewel neckline at the front, finished with a bias velvet-faced edge",
+    "Long one-piece fitted sleeves with a slight forward curve, 1.5 cm longer than the wrist bone, 10 cm invisible zip at the back wrist",
+    "CB teardrop keyhole approx. 20 cm deep, closed at the neck with one self-covered button and rouleau loop",
+    "Side bust darts and front/back waist darts; no princess seams to keep the pile uninterrupted",
+    "CB invisible zip from keyhole base to high hip; CB seam continues to the hem with a 50 cm walking slit",
+    "Full lining in silk-cupro blend; hand-finished 4 cm hem"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M110 40 C98 48 94 70 92 100 L80 218 L96 222 L106 120 C108 104 110 92 112 82 Z\" fill=\"#fff\"/><path d=\"M190 40 C202 48 206 70 208 100 L220 218 L204 222 L194 120 C192 104 190 92 188 82 Z\" fill=\"#fff\"/><path d=\"M82 210 L97 214\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M218 210 L203 214\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M134 28 C140 40 160 40 166 28 L190 40 C190 60 188 72 188 82 C190 105 182 125 180 140 C186 160 192 175 192 190 C195 260 198 320 200 380 C165 388 135 388 100 380 C102 320 105 260 108 190 C108 175 114 160 120 140 C118 125 110 105 112 82 C112 72 110 60 110 40 Z\" fill=\"#fff\"/><path d=\"M137 32 C143 41 157 41 163 32\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M112 98 L132 104\" stroke-width=\"0.8\"/><path d=\"M188 98 L168 104\" stroke-width=\"0.8\"/><path d=\"M132 114 L134 142 L132 176\" stroke-width=\"0.8\"/><path d=\"M168 114 L166 142 L168 176\" stroke-width=\"0.8\"/><path d=\"M102 374 C135 381 165 381 198 374\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M110 40 C98 48 94 70 92 100 L80 218 L96 222 L106 120 C108 104 110 92 112 82 Z\" fill=\"#fff\"/><path d=\"M190 40 C202 48 206 70 208 100 L220 218 L204 222 L194 120 C192 104 190 92 188 82 Z\" fill=\"#fff\"/><path d=\"M82 210 L97 214\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M218 210 L203 214\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M134 28 C140 32 160 32 166 28 L190 40 C190 60 188 72 188 82 C190 105 182 125 180 140 C186 160 192 175 192 190 C195 260 198 320 200 380 C165 388 135 388 100 380 C102 320 105 260 108 190 C108 175 114 160 120 140 C118 125 110 105 112 82 C112 72 110 60 110 40 Z\" fill=\"#fff\"/><path d=\"M150 36 C140 52 140 94 150 110 C160 94 160 52 150 36 Z\" fill=\"#fff\"/><path d=\"M147 29 A2.5 2.5 0 1 0 147 34 A2.5 2.5 0 1 0 147 29 Z\" stroke-width=\"1\"/><path d=\"M152 29 C160 28 160 35 152 34\" stroke-width=\"1\"/><path d=\"M150 110 L150 380\" stroke-width=\"0.8\"/><path d=\"M153 112 L153 200\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M148 200 L156 200\" stroke-width=\"1\"/><path d=\"M130 112 L132 142 L130 178\" stroke-width=\"0.8\"/><path d=\"M170 112 L168 142 L170 178\" stroke-width=\"0.8\"/><path d=\"M102 374 C135 381 165 381 198 374\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M20 70 L110 40 C130 52 170 52 190 40 L280 70 L280 380 L20 380 Z\" fill=\"#fff\"/><path d=\"M112 47 C132 58 168 58 188 47\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M150 62 C124 130 124 270 150 320 C176 270 176 130 150 62 Z\" fill=\"#fff\"/><path d=\"M150 76 C131 134 131 266 150 306 C169 266 169 134 150 76 Z\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M140 43 A7 7 0 1 0 140 57 A7 7 0 1 0 140 43 Z\" fill=\"#fff\"/><path d=\"M158 46 L136 45 C127 45 127 55 136 55 L158 54\" stroke-width=\"1\"/><path d=\"M150 326 L150 380\" stroke-width=\"0.8\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Silk-viscose velvet",
+      "composition": "Typically ~18% silk / 82% viscose",
+      "weight": "~170 gsm",
+      "width_cm": 140,
+      "consumption": 3.6,
+      "unit": "m",
+      "est_cost_per_unit": [
+        30,
+        65
+      ],
+      "alternatives": [
+        "Pure silk velvet (rare, higher cost)",
+        "Cotton velveteen for a day version",
+        "Polyester stretch velvet for a washable version"
+      ],
+      "notes": "All pieces cut single ply in the same pile direction (pile up for depth of colour); no reversed pieces. Consumption includes one-way layout."
+    },
+    {
+      "role": "lining",
+      "name": "Cupro-silk lining twill",
+      "composition": "Typically cupro/silk blend",
+      "weight": "~70 gsm",
+      "width_cm": 140,
+      "consumption": 2.8,
+      "unit": "m",
+      "est_cost_per_unit": [
+        12,
+        25
+      ],
+      "alternatives": [
+        "Silk habotai (slipperier, less durable)"
+      ]
+    },
+    {
+      "role": "interfacing",
+      "name": "Silk organza (neckline, keyhole, zip stays)",
+      "composition": "100% silk",
+      "weight": "~35 gsm",
+      "width_cm": 140,
+      "consumption": 0.3,
+      "unit": "m",
+      "est_cost_per_unit": [
+        15,
+        25
+      ],
+      "notes": "Sew-in only; fusibles crush velvet pile."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Invisible zip",
+      "spec": "Concealed coil #3, 45 cm, colour matched",
+      "qty": 1,
+      "placement": "Centre back",
+      "est_cost_each": [
+        2,
+        5
+      ]
+    },
+    {
+      "name": "Sleeve zips",
+      "spec": "Concealed coil #3, 10 cm",
+      "qty": 2,
+      "placement": "Back wrist",
+      "est_cost_each": [
+        1,
+        2.5
+      ]
+    },
+    {
+      "name": "Covered button",
+      "spec": "15 mm self-covered with velvet (or silk satin if velvet too bulky), shank",
+      "qty": 1,
+      "placement": "Top of keyhole",
+      "est_cost_each": [
+        0.8,
+        2.5
+      ]
+    },
+    {
+      "name": "Rouleau loop",
+      "spec": "Self-bias silk satin rouleau, 4 mm",
+      "qty": 1,
+      "placement": "Top of keyhole",
+      "est_cost_each": [
+        0.2,
+        0.6
+      ]
+    },
+    {
+      "name": "Hanging loops",
+      "spec": "6 mm satin ribbon, 2 x 30 cm",
+      "qty": 2,
+      "placement": "Waist seam allowances",
+      "est_cost_each": [
+        0.2,
+        0.5
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Silk or fine polyester (Tex 18-24), colour matched",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label, printed care/content label at left side seam",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Single ply, pile running up, pattern weights; mark with tailor's tacks not chalk. Shell and lining cut separately; sleeves cut as left/right."
+    },
+    {
+      "area": "Sewing velvet",
+      "spec": "Walking foot, 10-11 SPI, size 70/10 microtex; pin within seam allowances only. Hand-baste seams before machining to stop creep. Press only on a needle board or a towel, steam from the wrong side, never press flat on the pile."
+    },
+    {
+      "area": "Darts and seams",
+      "spec": "Darts sewn and slashed, pressed open over a needle board. Seams 1.5 cm pressed open, edges overlocked (3-thread)."
+    },
+    {
+      "area": "Neckline and keyhole",
+      "spec": "Organza stay at neck and keyhole edges. Faced with lining-weight silk to reduce bulk, understitched, edge rolled 2 mm to the inside, hand-pick-stitched invisible. Rouleau loop inserted in the right-hand CB neck seam."
+    },
+    {
+      "area": "Sleeves",
+      "spec": "Set in with ease, cap eased with two rows of basting and steamed on the ham; 10 cm invisible zip at back wrist; sleeve lining bagged and hand-felled at armhole."
+    },
+    {
+      "area": "Lining",
+      "spec": "Lining 1.5 cm wider at hip for ease, machine-bagged at neck and keyhole, hand-felled around zip; free-hanging 2.5 cm shorter than shell, French tacks at side seams."
+    },
+    {
+      "area": "Hem and slit",
+      "spec": "CB slit 50 cm, mitred, faced with lining. Shell hem 4 cm, hand catch-stitched to organza strip so the stitches do not show through the pile."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "Across front 2.5 cm below underarm, doubled",
+      "base": 92,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "Narrowest point, doubled",
+      "base": 76,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hip",
+      "how": "20 cm below waist, doubled",
+      "base": 100,
+      "tol": 1.5,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "CB length",
+      "how": "CB neck to hem",
+      "base": 150,
+      "tol": 1.5,
+      "grade": 1.5
+    },
+    {
+      "code": "E",
+      "name": "Sleeve length",
+      "how": "Shoulder point to wrist edge",
+      "base": 62,
+      "tol": 0.5,
+      "grade": 0.5
+    },
+    {
+      "code": "F",
+      "name": "Bicep",
+      "how": "2.5 cm below underarm, doubled",
+      "base": 30,
+      "tol": 0.5,
+      "grade": 1.5
+    },
+    {
+      "code": "G",
+      "name": "Wrist opening",
+      "how": "Zip closed, doubled",
+      "base": 17,
+      "tol": 0.3,
+      "grade": 0.5
+    },
+    {
+      "code": "H",
+      "name": "Keyhole depth",
+      "how": "Top of CB neck to keyhole base",
+      "base": 20,
+      "tol": 0.5,
+      "grade": 0
+    },
+    {
+      "code": "J",
+      "name": "Across shoulder",
+      "how": "Shoulder point to shoulder point",
+      "base": 38,
+      "tol": 0.5,
+      "grade": 1
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "keyhole",
+      "label": "Back opening",
+      "default": "keyhole",
+      "choices": [
+        {
+          "id": "keyhole",
+          "label": "Teardrop keyhole (base)"
+        },
+        {
+          "id": "deep_v",
+          "label": "Deep V back to waist",
+          "instructions": "Replace keyhole with a V to 3 cm above the natural waist, stay-taped with 6 mm twill tape; zip shortened; add hidden bra clips at shoulders.",
+          "pom_delta": {
+            "H": 22
+          },
+          "material_delta": -0.1,
+          "labour_delta_minutes": 30,
+          "cost_delta": [
+            1,
+            2
+          ]
+        },
+        {
+          "id": "closed",
+          "label": "Closed back",
+          "instructions": "Remove keyhole; CB zip to neck with hook and eye.",
+          "pom_delta": {
+            "H": -20
+          },
+          "material_delta": 0,
+          "labour_delta_minutes": -25
+        }
+      ]
+    },
+    {
+      "id": "sleeve",
+      "label": "Sleeve",
+      "default": "long_fitted",
+      "choices": [
+        {
+          "id": "long_fitted",
+          "label": "Long fitted (base)"
+        },
+        {
+          "id": "bracelet",
+          "label": "Bracelet length",
+          "instructions": "Shorten 6 cm, remove wrist zips, widen wrist 2 cm.",
+          "pom_delta": {
+            "E": -6,
+            "G": 2
+          },
+          "material_delta": -0.1,
+          "labour_delta_minutes": -20
+        },
+        {
+          "id": "long_flared",
+          "label": "Long flared cuff",
+          "instructions": "Add a 15 cm circular flare from the elbow-to-wrist seam, rolled hem, no wrist zip.",
+          "pom_delta": {
+            "G": 14
+          },
+          "material_delta": 0.4,
+          "labour_delta_minutes": 25
+        }
+      ]
+    },
+    {
+      "id": "neckline",
+      "label": "Front neckline",
+      "default": "jewel",
+      "choices": [
+        {
+          "id": "jewel",
+          "label": "High jewel (base)"
+        },
+        {
+          "id": "boat",
+          "label": "Bateau",
+          "instructions": "Widen neckline 4 cm each side, raise CF 1 cm; reduce across shoulder 2 cm.",
+          "pom_delta": {
+            "J": -2
+          }
+        },
+        {
+          "id": "cowl",
+          "label": "Soft front cowl",
+          "instructions": "Cut front on the bias with a 6 cm cowl in self; add lined cowl facing.",
+          "material_delta": 0.6,
+          "labour_delta_minutes": 40
+        }
+      ]
+    },
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "floor",
+      "choices": [
+        {
+          "id": "floor",
+          "label": "Floor (base)"
+        },
+        {
+          "id": "midi",
+          "label": "Midi",
+          "instructions": "Shorten 35 cm; slit shortened to 25 cm.",
+          "pom_delta": {
+            "D": -35
+          },
+          "material_delta": -0.6,
+          "labour_delta_minutes": -10
+        },
+        {
+          "id": "pool",
+          "label": "Slight pool / train",
+          "instructions": "Lengthen CB 15 cm with a curved hem.",
+          "pom_delta": {
+            "D": 15
+          },
+          "material_delta": 0.3,
+          "labour_delta_minutes": 15
+        }
+      ]
+    },
+    {
+      "id": "lining",
+      "label": "Lining",
+      "default": "cupro_silk",
+      "choices": [
+        {
+          "id": "cupro_silk",
+          "label": "Cupro-silk (base)"
+        },
+        {
+          "id": "silk_crepe",
+          "label": "Silk crepe de chine",
+          "instructions": "Same pattern; hand-finish lining hem.",
+          "material_delta": 0,
+          "labour_delta_minutes": 10,
+          "cost_delta": [
+            20,
+            40
+          ]
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Black",
+    "Bottle green",
+    "Oxblood",
+    "Midnight navy",
+    "Aubergine"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Waist",
+    "High hip",
+    "Full hip",
+    "Across back",
+    "Shoulder point to bust point",
+    "Nape to waist",
+    "Shoulder to waist (front)",
+    "Waist to floor (with chosen shoes)",
+    "Height (with shoes worn)",
+    "Neck base circumference",
+    "Shoulder point to wrist (arm bent slightly)",
+    "Bicep",
+    "Wrist",
+    "Across shoulders"
+  ],
+  "labour_minutes": [
+    380,
+    520
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Best route; velvet must be handled by a maker with pile experience and a needle board. Toile in a stable knit-backed velveteen or cotton to fit sleeves; two fittings."
+    },
+    "mtm_factory": {
+      "notes": "Viable if the factory has a walking-foot line and pile-pressing equipment; ask for samples of velvet evening wear. One toile on first order."
+    },
+    "bulk_factory": {
+      "notes": "Velvet has higher fabric reject (pile crush, shading); plan 6-8% reject. One-way layout raises consumption.",
+      "moq": [
+        30,
+        80
+      ]
+    }
+  },
+  "qc": [
+    "Pile direction consistent across all pieces under side light; no shading at seams",
+    "No crushed pile, shine or press marks anywhere on the face",
+    "Keyhole symmetric within 0.3 cm; button and loop close without pulling",
+    "Sleeves hang forward without twisting; wrist zips concealed",
+    "Lining does not show at neckline, keyhole or hem",
+    "Measurements within tolerance on POM A-J"
+  ],
+  "care": "Specialist dry clean only. Steam from the reverse to lift pile; never iron. Hang; do not fold.",
+  "labels": "Main woven label at CB lining below keyhole; care/content label (silk/viscose velvet shell, cupro/silk lining, country of origin, RN/CA no. where required) at left side lining seam.",
+  "packaging": "Hung on a padded hanger with hanging loops, in a breathable garment bag; tissue between sleeves and body to avoid pile crush.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "Long-sleeve velvet column with keyhole back is a generic evening archetype. No branded buttons, signature embroidery or logo hardware; the button is self-covered."
+  },
+  "open_questions": [
+    "Exact silk/viscose ratio depends on the mill; confirm composition label against the bought fabric.",
+    "Client choice of pile direction (pile up is richer in colour, pile down is smoother to touch)."
+  ]
+}

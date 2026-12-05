@@ -1,0 +1,523 @@
+{
+  "id": "DR-016",
+  "name": "Satin mermaid evening gown with godet hem",
+  "category": "dress",
+  "occasion": [
+    "evening"
+  ],
+  "description": "Strapless floor-length gown in silk duchesse satin with a sweetheart neckline, fitted through bust, waist and hip to just above the knee, then released into a mermaid flare by seven inset godets with a short back sweep. Built on an inner corselet of cotton coutil with spiral-steel boning and a grosgrain waist stay so the bodice holds without straps. Lined in silk crepe de chine, CB invisible zip.",
+  "design_details": [
+    "Sweetheart neckline, CF dip 3 cm, edge stayed with 0.6 cm twill tape and understitched",
+    "Eight-panel body: princess seams front and back plus side seams, fitted to 8 cm above the knee",
+    "Seven godets: two in the front princess seams, two in the back princess seams, one in each side seam and one at CB; apex ~62 cm below waist",
+    "Back sweep 10 cm longer than front at CB",
+    "Inner corselet: cotton coutil, 12 spiral-steel bones, 2.5 cm grosgrain waist stay with hooks",
+    "Hem faced with 5 cm horsehair braid for a crisp flare",
+    "CB invisible zip 60 cm to high hip, hook and eye at top"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M108 80 C112 68 124 60 132 62 C140 64 146 70 150 76 C154 70 160 64 168 62 C176 60 188 68 192 80 C190 110 186 145 186 170 C194 195 198 212 196 228 C192 255 186 272 182 288 C196 320 220 358 244 382 C190 390 110 390 56 382 C80 358 104 320 118 288 C114 272 108 255 104 228 C102 212 106 195 114 170 C114 145 110 110 108 80 Z\" fill=\"#fff\"/><path d=\"M131 62 C132 90 133 120 133 170 C133 200 130 220 130 240 L131 290\" stroke-width=\"1\"/><path d=\"M169 62 C168 90 167 120 167 170 C167 200 170 220 170 240 L169 290\" stroke-width=\"1\"/><path d=\"M131 290 L112 387\" stroke-width=\"1\"/><path d=\"M131 290 L148 388\" stroke-width=\"1\"/><path d=\"M169 290 L152 388\" stroke-width=\"1\"/><path d=\"M169 290 L188 387\" stroke-width=\"1\"/><path d=\"M60 377 C110 385 190 385 240 377\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M112 80 C116 72 124 66 132 67 C140 69 146 75 150 81 C154 75 160 69 168 67 C176 66 184 72 188 80\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M108 86 C130 91 170 91 192 86 C190 110 186 145 186 170 C194 195 198 212 196 228 C192 255 186 272 182 288 C198 322 222 358 246 382 C200 398 100 398 54 382 C80 358 104 320 118 288 C114 272 108 255 104 228 C102 212 106 195 114 170 C114 145 110 110 108 86 Z\" fill=\"#fff\"/><path d=\"M150 90 L150 300\" stroke-width=\"1\"/><path d=\"M147 91 L147 220\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M153 91 L153 220\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M147 220 L153 220\" stroke-width=\"1\"/><path d=\"M128 90 C130 120 131 150 131 170 C131 200 128 220 128 240 L129 290\" stroke-width=\"1\"/><path d=\"M172 90 C170 120 169 150 169 170 C169 200 172 220 172 240 L171 290\" stroke-width=\"1\"/><path d=\"M129 290 L108 387\" stroke-width=\"1\"/><path d=\"M129 290 L144 391\" stroke-width=\"1\"/><path d=\"M171 290 L156 391\" stroke-width=\"1\"/><path d=\"M171 290 L192 387\" stroke-width=\"1\"/><path d=\"M150 300 L140 394\" stroke-width=\"1\"/><path d=\"M150 300 L160 394\" stroke-width=\"1\"/><path d=\"M58 377 C110 392 190 392 242 377\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M60 130 C68 96 96 82 118 86 C134 90 144 100 150 112 C156 100 166 90 182 86 C204 82 232 96 240 130 C236 190 232 250 232 300 L68 300 C68 250 64 190 60 130 Z\" fill=\"#fff\"/><path d=\"M100 88 C104 140 106 200 104 300\" stroke-width=\"1\"/><path d=\"M200 88 C196 140 194 200 196 300\" stroke-width=\"1\"/><path d=\"M82 110 L82 292\" stroke-width=\"0.8\"/><path d=\"M86 110 L86 292\" stroke-width=\"0.8\"/><path d=\"M110 110 L110 292\" stroke-width=\"0.8\"/><path d=\"M114 110 L114 292\" stroke-width=\"0.8\"/><path d=\"M130 110 L130 292\" stroke-width=\"0.8\"/><path d=\"M134 110 L134 292\" stroke-width=\"0.8\"/><path d=\"M166 110 L166 292\" stroke-width=\"0.8\"/><path d=\"M170 110 L170 292\" stroke-width=\"0.8\"/><path d=\"M186 110 L186 292\" stroke-width=\"0.8\"/><path d=\"M190 110 L190 292\" stroke-width=\"0.8\"/><path d=\"M214 110 L214 292\" stroke-width=\"0.8\"/><path d=\"M218 110 L218 292\" stroke-width=\"0.8\"/><path d=\"M68 262 L232 262\" stroke-dasharray=\"6 3\" stroke-width=\"1.2\"/><path d=\"M140 258 L146 266 M154 258 L160 266\" stroke-width=\"1\"/><path d=\"M66 136 C74 104 98 92 118 95 C134 98 144 108 150 120 C156 108 166 98 182 95 C202 92 226 104 234 136\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Silk duchesse satin",
+      "composition": "100% silk",
+      "weight": "~180-220 gsm",
+      "width_cm": 140,
+      "consumption": 4.6,
+      "unit": "m",
+      "est_cost_per_unit": [
+        50,
+        100
+      ],
+      "alternatives": [
+        "Silk-faced satin (silk face, acetate/viscose back) at lower cost",
+        "Polyester duchesse satin for a much cheaper version with similar body",
+        "Silk crepe-back satin for a softer, more fluid mermaid"
+      ],
+      "notes": "All panels one way (satin shades). Godets cut with CF of godet on straight grain. Consumption includes the back sweep and ~12% waste; larger sizes or longer trains can reach 5+ m."
+    },
+    {
+      "role": "underlining",
+      "name": "Silk organza",
+      "composition": "100% silk",
+      "weight": "~35 gsm",
+      "width_cm": 140,
+      "consumption": 2.4,
+      "unit": "m",
+      "est_cost_per_unit": [
+        15,
+        25
+      ],
+      "notes": "Underlines every body panel to the knee so seams and inner structure do not shadow through the satin."
+    },
+    {
+      "role": "corselet",
+      "name": "Cotton coutil",
+      "composition": "100% cotton herringbone coutil",
+      "weight": "~250-300 gsm",
+      "width_cm": 150,
+      "consumption": 0.6,
+      "unit": "m",
+      "est_cost_per_unit": [
+        18,
+        35
+      ]
+    },
+    {
+      "role": "lining",
+      "name": "Silk crepe de chine",
+      "composition": "100% silk",
+      "weight": "12-14 momme",
+      "width_cm": 140,
+      "consumption": 3.0,
+      "unit": "m",
+      "est_cost_per_unit": [
+        18,
+        32
+      ],
+      "alternatives": [
+        "Cupro or acetate lining for a lower-cost version"
+      ]
+    },
+    {
+      "role": "interfacing",
+      "name": "Fusible woven interfacing",
+      "composition": "Cotton/viscose woven",
+      "weight": "~60 gsm",
+      "width_cm": 90,
+      "consumption": 0.3,
+      "unit": "m",
+      "est_cost_per_unit": [
+        5,
+        10
+      ],
+      "notes": "Neckline facing and zip allowances."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Spiral steel boning",
+      "spec": "7 mm spiral steel, cut and tipped, 18-30 cm lengths",
+      "qty": 12,
+      "placement": "Corselet seams and bone channels",
+      "est_cost_each": [
+        0.8,
+        2
+      ]
+    },
+    {
+      "name": "Bone casing",
+      "spec": "Cotton twill casing 11 mm",
+      "qty": 4,
+      "placement": "Corselet, metres",
+      "est_cost_each": [
+        1,
+        2.5
+      ]
+    },
+    {
+      "name": "Grosgrain waist stay",
+      "spec": "2.5 cm petersham/grosgrain ribbon, cut to waist + 6 cm, two hook-and-bar sets",
+      "qty": 1,
+      "placement": "Inside waist",
+      "est_cost_each": [
+        3,
+        7
+      ]
+    },
+    {
+      "name": "Horsehair braid",
+      "spec": "5 cm polyester crin/horsehair braid, metres",
+      "qty": 5,
+      "placement": "Hem facing",
+      "est_cost_each": [
+        1,
+        2.5
+      ]
+    },
+    {
+      "name": "Invisible zip",
+      "spec": "No. 5 heavy invisible zip, 60 cm",
+      "qty": 1,
+      "placement": "CB",
+      "est_cost_each": [
+        2,
+        5
+      ]
+    },
+    {
+      "name": "Twill tape",
+      "spec": "0.6 cm cotton twill tape, metres",
+      "qty": 1,
+      "placement": "Neckline stay",
+      "est_cost_each": [
+        0.5,
+        1.5
+      ]
+    },
+    {
+      "name": "Silicone gripper tape",
+      "spec": "1.5 cm, metres",
+      "qty": 0.8,
+      "placement": "Inside top edge of corselet",
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Silk thread for hand finishing; polyester core-spun Tex 24 for construction",
+      "qty": 1,
+      "est_cost_each": [
+        2,
+        5
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label on corselet; care/content label at left lining side seam",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting and underlining",
+      "spec": "Satin cut single ply, one way, with weights; each body panel thread-basted to its organza underlining and handled as one layer. Mark godet apex points with tailor tacks."
+    },
+    {
+      "area": "Body seams",
+      "spec": "1.5 cm princess and side seams, sewn to godet apex, pressed open over a seam roll with a silk cloth; allowances catch-stitched to the organza."
+    },
+    {
+      "area": "Godets",
+      "spec": "Godet slits stayed at apex with an organza patch; godet set in from apex outward on each side separately, stitching stopping exactly at the apex. Godets cut on straight grain at their centre to hang evenly; hang 24 h before levelling the hem."
+    },
+    {
+      "area": "Corselet",
+      "spec": "Separate coutil corselet, princess-seamed, sewn and fitted to the client first; bones in seam-allowance casings and in channels at CF, side front, side and side back; top edge 1 cm below the shell edge. Grosgrain waist stay tacked at seams, closes with hook-and-bars at CB under the zip."
+    },
+    {
+      "area": "Neckline",
+      "spec": "Shell neckline stayed with twill tape eased 0.5 cm across the bust to hug the body; faced, understitched; corselet and lining joined to facing; silicone gripper inside the top edge."
+    },
+    {
+      "area": "Closure",
+      "spec": "Heavy invisible zip in CB to high hip, allowances fused; lining hand-felled to the zip tape."
+    },
+    {
+      "area": "Hem",
+      "spec": "After 24 h hang, level on the client or a size-correct form with shoes; 5 cm horsehair braid stitched to the hem edge, turned, catch-stitched; lining hemmed separately 3 cm shorter, French-tacked at seams."
+    },
+    {
+      "area": "Stitching",
+      "spec": "12-14 SPI, size 70/10 microtex needle; new needle per gown to avoid snags in the satin."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "Around the fullest point of the bodice, closed",
+      "base": 90,
+      "tol": 0.5,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "At waist stay, closed",
+      "base": 70,
+      "tol": 0.5,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hip",
+      "how": "20 cm below waist, closed",
+      "base": 98,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "Front length",
+      "how": "CF top edge to hem",
+      "base": 132,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "E",
+      "name": "Hem sweep",
+      "how": "Along hem edge, all round",
+      "base": 380,
+      "tol": 6,
+      "grade": 8
+    },
+    {
+      "code": "F",
+      "name": "Knee circumference",
+      "how": "Around body at godet apex level, closed",
+      "base": 92,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "G",
+      "name": "Godet apex height",
+      "how": "Waist to godet apex",
+      "base": 62,
+      "tol": 0.5,
+      "grade": 0.5
+    },
+    {
+      "code": "H",
+      "name": "Back sweep",
+      "how": "Extra length at CB vs CF at floor",
+      "base": 10,
+      "tol": 1,
+      "grade": 0
+    },
+    {
+      "code": "J",
+      "name": "Top edge to waist (CF)",
+      "how": "CF neckline dip to waist",
+      "base": 24,
+      "tol": 0.5,
+      "grade": 0.6
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "neckline",
+      "label": "Neckline / support",
+      "default": "strapless",
+      "choices": [
+        {
+          "id": "strapless",
+          "label": "Strapless sweetheart (base)"
+        },
+        {
+          "id": "straps",
+          "label": "Sweetheart with 1.5 cm self straps",
+          "instructions": "Add bias-faced 1.5 cm self straps anchored to corselet at front and back princess seams; keep boning.",
+          "material_delta": 0.15,
+          "labour_delta_minutes": 40
+        },
+        {
+          "id": "off_shoulder",
+          "label": "Off-shoulder band",
+          "instructions": "Add an 8 cm folded satin band around the upper arms, joined at the side seams, with clear elastic inside the band.",
+          "material_delta": 0.4,
+          "labour_delta_minutes": 90,
+          "cost_delta": [
+            1,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "flare",
+      "label": "Flare point",
+      "default": "knee",
+      "choices": [
+        {
+          "id": "high",
+          "label": "Trumpet (flare from mid-thigh)",
+          "instructions": "Raise godet apex 12 cm; widen godets 20%.",
+          "pom_delta": {
+            "G": -12,
+            "E": 60
+          },
+          "material_delta": 0.5,
+          "labour_delta_minutes": 15
+        },
+        {
+          "id": "knee",
+          "label": "Mermaid at knee (base)"
+        },
+        {
+          "id": "low",
+          "label": "Low mermaid (flare below knee)",
+          "instructions": "Lower apex 8 cm; narrow knee 2 cm; check the client can walk and sit in a toile.",
+          "pom_delta": {
+            "G": 8,
+            "F": -2,
+            "E": -40
+          },
+          "labour_delta_minutes": 20
+        }
+      ]
+    },
+    {
+      "id": "train",
+      "label": "Train",
+      "default": "sweep",
+      "choices": [
+        {
+          "id": "none",
+          "label": "Floor all round",
+          "instructions": "Level hem at floor; omit extra CB length.",
+          "pom_delta": {
+            "H": -10
+          },
+          "material_delta": -0.2
+        },
+        {
+          "id": "sweep",
+          "label": "Sweep +10 cm (base)"
+        },
+        {
+          "id": "court",
+          "label": "Short train +40 cm",
+          "instructions": "Lengthen CB and two back godets into a 40 cm train; add a hidden bustle loop and button.",
+          "pom_delta": {
+            "H": 30,
+            "E": 40
+          },
+          "material_delta": 0.9,
+          "labour_delta_minutes": 60,
+          "cost_delta": [
+            1,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "godet_fill",
+      "label": "Godet fullness",
+      "default": "satin",
+      "choices": [
+        {
+          "id": "satin",
+          "label": "Self satin godets (base)"
+        },
+        {
+          "id": "tulle",
+          "label": "Satin godets with tulle under-godets",
+          "instructions": "Add a layer of silk or nylon tulle godets beneath each satin godet for extra lift, hemmed with a narrow rolled edge.",
+          "labour_delta_minutes": 90,
+          "cost_delta": [
+            25,
+            70
+          ]
+        },
+        {
+          "id": "contrast",
+          "label": "Pleated chiffon godets",
+          "instructions": "Replace satin godets with knife-pleated silk chiffon godets (outsourced pleating); horsehair only on satin panels.",
+          "material_delta": -1.2,
+          "labour_delta_minutes": 60,
+          "cost_delta": [
+            80,
+            160
+          ]
+        }
+      ]
+    },
+    {
+      "id": "back",
+      "label": "Back",
+      "default": "straight",
+      "choices": [
+        {
+          "id": "straight",
+          "label": "Straight strapless back (base)"
+        },
+        {
+          "id": "low_v",
+          "label": "Low V to waist with corselet beneath",
+          "instructions": "Cut shell back into a V to waist; corselet back raised to bra-line and covered in self satin; zip shortened.",
+          "labour_delta_minutes": 120,
+          "cost_delta": [
+            2,
+            5
+          ]
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Black",
+    "Champagne",
+    "Midnight",
+    "Garnet",
+    "Ivory"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "High bust",
+    "Underbust",
+    "Waist",
+    "High hip",
+    "Full hip",
+    "Thigh",
+    "Knee",
+    "Bust point to bust point",
+    "Underbust to waist",
+    "Waist to hip",
+    "Waist to knee",
+    "Waist to floor (with chosen shoes)",
+    "Nape to waist",
+    "Height"
+  ],
+  "labour_minutes": [
+    720,
+    1080
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "The natural route. Fit the coutil corselet first, then a full calico toile with godets, then a basted shell; three fittings minimum, the last in the client's shoes for the hem."
+    },
+    "mtm_factory": {
+      "notes": "Only an eveningwear/bridal MTM factory; ask for photos of boned strapless bodices and godet insertions. Expect a toile and two fittings even on this route."
+    },
+    "bulk_factory": {
+      "notes": "Possible at bridal factories, but each unit still needs hand-finished hem and corselet; savings are modest and returns for fit are high.",
+      "moq": [
+        20,
+        60
+      ]
+    }
+  },
+  "qc": [
+    "Bodice stays up without straps when the client raises both arms (fitting test); no gaping at the top edge",
+    "Godet apexes clean with no pucker or hole; godets hang evenly with CF of each godet vertical",
+    "Hem level within 0.5 cm at front, smooth rise into the back sweep; horsehair invisible from outside",
+    "Bones do not show through as ridges on the satin face; no bone tips worn through casings",
+    "No needle marks, shine or water spots on the satin",
+    "Zip invisible and runs smoothly over the boned bodice",
+    "Measurements within tolerance on POM A-J"
+  ],
+  "care": "Professional dry clean only (silk, boned). Store hanging by the inside hanger loops in a breathable bag; steam with care from the inside.",
+  "labels": "Main woven label on corselet at CB; care/content label (shell 100% silk, lining 100% silk, country of origin, RN/CA no. where required) at left lining side seam.",
+  "packaging": "Hung from inner hanger loops on a padded hanger, bodice stuffed with tissue, hem rolled loosely in tissue; long breathable garment bag.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "Mermaid gowns with godets and boned strapless bodices are long-standing generic eveningwear constructions. No logos, embroidery motifs, signature lace or branded hardware; plain duchesse satin."
+  },
+  "open_questions": [
+    "Silk duchesse vs silk-faced satin: the difference is roughly a third to a half of the shell fabric cost; confirm with the client after seeing swatches.",
+    "Exact shoes for the event must be at the hem fitting.",
+    "Boning type: spiral steel is the default; synthetic whalebone is lighter but less supportive for a larger bust."
+  ]
+}

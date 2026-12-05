@@ -12,6 +12,7 @@ const ui = {
   langLabel: "Taal",
   nav: {
     accountants: "Boekhouders",
+    example: "Voorbeeld",
     api: "API",
     pricing: "Prijzen",
     "deadlines-de": "Duitsland",
@@ -53,6 +54,17 @@ const ui = {
     vendor: "Leverancier van facturatie- of boekhoudsoftware",
     business: "Onderneming die facturen verstuurt of ontvangt",
     other: "Andere",
+  },
+  sample: {
+    rule: "Regel",
+    explanation: "Wat het betekent en wat u moet doen",
+    warning: "waarschuwing",
+    clears: "lost op",
+    // The engine's fix labels exist in en/de/fr only; the Dutch names live here.
+    fixLabels: {
+      "currency-case": "Valutacode in hoofdletters schrijven",
+      "date-format": "Datums schrijven in de vorm die het schema vraagt",
+    },
   },
   form: {
     email: "Zakelijk e-mailadres",
@@ -139,6 +151,41 @@ ${c.deadlineSummary()}
 `,
   }),
 
+  example: (c) => ({
+    title: "Voorbeeld: een geweigerde XRechnung, uitgelegd en verbeterd",
+    description:
+      "De echte uitvoer van de e-factuurcontrole voor één voorbeeld-XRechnung: elke fout in begrijpelijk Nederlands uitgelegd, de veilige correcties als diff en wat een mens moet nakijken. Beide bestanden om te downloaden.",
+    body: `<h1>Een geweigerde XRechnung, uitgelegd en verbeterd</h1>
+<p class="lead">Deze pagina toont de echte uitvoer van de dienst voor één voorbeeldfactuur, geen schets. Bij het bouwen van de site lopen dezelfde stappen controleren, uitleggen en verbeteren als in de werkruimte, en een test faalt zodra pagina en product van elkaar afwijken.</p>
+
+<h2>De factuur</h2>
+<p>Een XRechnung 3.0 in CII-syntaxis van een adviesbureau aan een Duits stadsbestuur, met vier fouten die factuursoftware en handmatige aanpassingen echt maken: de factuurdatum geschreven als 02.09.2026, de valuta als "eur", één verkeerd cijfer in de Leitweg-ID en een contactpersoon van de verkoper zonder telefoonnummer. De partijen zijn verzonnen. ${c.sample.inputLink("Het bestand downloaden zoals het werd opgeladen")} (${c.sample.bytes} bytes).</p>
+
+<h2>Wat de controle teruggeeft</h2>
+<p>Het profiel werd uit het bestand afgeleid (${c.esc(c.sample.profile)}). Resultaat: niet geslaagd, met ${c.sample.counts.blocking} fouten en ${c.sample.counts.warnings} waarschuwing. Elk punt in begrijpelijk Nederlands:</p>
+${c.sample.findings()}
+
+<h2>Wat verbeterd werd, en hoe</h2>
+<p>${c.sample.counts.fixes} correcties vroegen geen nieuwe gegevens, dus stelt de dienst ze voor:</p>
+${c.sample.fixes()}
+<p>Een correctie blijft alleen staan als het verbeterde bestand de regel haalt waarop ze mikt en geen nieuwe bevinding oplevert. De wijziging als diff:</p>
+${c.sample.diff()}
+<p>${c.sample.fixedLink("Het verbeterde bestand downloaden")}. De rest van de XML is byte voor byte ongewijzigd.</p>
+
+<h2>Wat een mens moet nakijken</h2>
+<p>Het verbeterde bestand heeft nog ${c.sample.counts.remaining} bevindingen. Daarvoor zijn gegevens nodig die alleen de verkoper heeft; de dienst zegt dus welke en vraagt ernaar in plaats van te gokken: de juiste Leitweg-ID komt van de koper, het telefoonnummer van de verkoper en de leveringsdatum uit wat er echt gebeurd is.</p>
+${c.sample.remaining()}
+
+<h2>Wat dit voorbeeld niet toont</h2>
+<ul>
+<li>Dit voorbeeld werd alleen met onze eigen controles gemaakt. In de dienst lopen ook de officiële Schematron-regels van EN 16931 en XRechnung waar de server ze geïnstalleerd heeft; elk resultaat zegt of ze liepen, en hun bevindingen worden op dezelfde manier uitgelegd.</li>
+<li>Geen enkele controle beslist of de btw-behandeling juist is, of dat een Leitweg-ID bestaat: alleen de vorm en de controlecijfers (${c.a("home", "wat wel en niet gecontroleerd wordt")}).</li>
+</ul>
+<p>Boekhouders zien hetzelfde resultaat per klant, in het Nederlands, Frans, Duits of Engels (${c.a("accountants", "formules voor boekhouders")}); softwareleveranciers krijgen het als JSON via de ${c.a("api", "API")}.</p>
+<p><a class="cta" href="${c.link("early-access")}">Vroege toegang aanvragen</a></p>
+`,
+  }),
+
   accountants: (c) => ({
     title: "E-facturatieplan per klant, voor boekhouders",
     description:
@@ -158,7 +205,12 @@ ${c.deadlineSummary()}
 
 <h2>Al uw klanten in één oogopslag</h2>
 <p>De werkruimte toont elke klant met zijn status over de laatste 7 tot 365 dagen: welke klanten facturen hebben gestuurd die nog falen, welke regels het vaakst falen, en wie al een tijd niet is gecontroleerd. De klanten die u nodig hebben, staan bovenaan. Download dezelfde tabel als csv voor uw eigen dossier. Ze wordt opgebouwd uit de controlegeschiedenis alleen (bestandsnamen, controlesommen en regel-id's), dus ze telt niet mee voor uw factuurtegoed.</p>
+<p>Bij elke klant staat ook vanaf wanneer hij e-facturen moet uitreiken. In België is dat voor alle btw-plichtige ondernemingen sinds 1 januari 2026; voor klanten in Duitsland, Frankrijk, Polen, Spanje, de VAE en Oman kiest u één keer de grootteklasse (in Duitsland een omzet vorig jaar boven of onder € 800.000), nooit de omzet zelf. De data komen uit onze gedocumenteerde pagina's met termijnen. Klanten bij wie de plicht binnen zes maanden begint, worden gemarkeerd, en de optionele samenvattingsmail telt ze.</p>
+<p>Uw klantenlijst hoeft u niet over te typen: exporteer hem als CSV uit uw boekhoudprogramma of een spreadsheet, of kies direct de Excel-werkmap (.xlsx), en importeer hem in één keer. De werkruimte herkent kolomnamen in het Nederlands, Engels, Duits, Frans of Pools, haalt het land uit het btw-nummer als die kolom ontbreekt, en toont vóór het opslaan wat hij toevoegt, bijwerkt of overslaat. Rijen die hij niet kan lezen, worden met hun rijnummer gemeld, nooit geraden.</p>
+<p>Geen facturen meer najagen per e-mail: geef elke klant een privé-uploadlink. De klant zet zijn facturen daar neer, zonder account; elk bestand wordt gecontroleerd, verschijnt in de geschiedenis van die klant met de vermelding "verstuurd door de klant" en telt mee in uw abonnement zoals elke andere factuur. De klant ziet of elk bestand in orde is en de regelcodes, nooit uw andere klanten of uw verbruik. U kunt een link op elk moment vervangen of stoppen.</p>
 
+<h2>Eindfacturen die de voorschotten aftrekken</h2>
+<p>Voor klanten in de bouw: laad de voorschotfacturen van een opdracht (type 875 of 326) samen met de eindfactuur (877, of 876 voor een gedeeltelijke eindfactuur) op. Elk bestand wordt zoals gewoonlijk apart gecontroleerd; daarna wordt de eindfactuur tegen de andere gelezen: trekt ze af wat die gefactureerd hebben, trekt ze het bedrag zonder btw af in plaats van met btw, en welke voorschotfactuur wordt genoemd maar ontbreekt, of is opgeladen maar niet genoemd. Een eindfactuur die niets aftrekt, doorstaat elke officiële regel: geen validator meldt ze. Het zijn waarschuwingen ter beoordeling (een gedeeltelijke betaling of korting kan een verschil verklaren), geen fouten, zonder meerkost. De meldingen zelf zijn voorlopig in het Engels.</p>
 <h2>Prijzen voor kantoren</h2>
 ${c.plansTable()}
 <p class="small">Voorgestelde prijzen voor de vroege toegang, exclusief btw. Hoe we ze bepalen: ${c.a("pricing", "prijzen")}.</p>
@@ -230,6 +282,9 @@ Authorization: Bearer epk_…
       "explanation": { "lang": "en", "source": "checker", "title": "IssueDate \\"24.08.2026\\" is …", "action": "…" } }
   ]
 }</code></pre>
+
+<h2>OpenAPI-document</h2>
+<p>De hele API staat beschreven in een OpenAPI 3.1-document op <code>GET /v1/openapi.json</code>, openbaar en zonder sleutel: genereer er een client in uw taal mee, of importeer het in Postman of Insomnia. Het vermeldt elk endpoint, elke parameter, de limieten, de <code>x-usage-*</code>-headers en de velden van elk antwoord (account, verbruiksoverzicht, klantendashboard, PDF-concept), en tests vergelijken het bij elke wijziging met de routes en de echte antwoorden van de server.</p>
 
 <h2>Prijzen per verbruik</h2>
 ${c.meterTable()}

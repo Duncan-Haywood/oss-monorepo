@@ -22,6 +22,15 @@ export const JOBSHOP = {
     "Turn an RFQ package (drawings, quantities, material) into a priced quote you check before it goes out.",
 };
 
+/**
+ * The free machine-shop guides on the same domain (ventures/machine-shop-guides): the front door both products share.
+ * Guide topics live on one of the two sites, never both (docs/reports/2026-11-28-cmmc-front-door-duplicates.md).
+ */
+export const GUIDES = {
+  name: "Machine shop guides",
+  url: "https://marisstella.app/machine-shop-guides/",
+};
+
 /** Date the CMMC phase status and the competitor prices were last re-verified. */
 export const STATUS_CHECKED = "2026-11-24";
 
@@ -78,11 +87,44 @@ export const SOURCES = [
     checked: STATUS_CHECKED,
   },
   {
+    id: "cfr-170-3",
+    title: "32 CFR 170.3, Applicability (the four implementation phases in (e))",
+    url: "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/subpart-A/section-170.3",
+    publisher: "eCFR",
+    checked: "2026-11-29",
+    note: "Read from the eCFR versioner API at the 2026-11-01 point in time, 29 Nov 2026; one version listed, dated 16 Dec 2024.",
+  },
+  {
+    id: "fr-2025-17359",
+    title:
+      "DFARS: Assessing Contractor Implementation of Cybersecurity Requirements (DFARS Case 2019-D041), final rule, 90 FR 43560",
+    url: "https://www.federalregister.gov/documents/2025/09/10/2025-17359/defense-federal-acquisition-regulation-supplement-assessing-contractor-implementation-of",
+    publisher: "Federal Register",
+    checked: "2026-11-29",
+    note: "Published 10 Sep 2025, effective 10 Nov 2025 (Federal Register API, read 29 Nov 2026); no later CMMC rule was listed there.",
+  },
+  {
     id: "cfr-170-21",
     title: "32 CFR 170.21, Plan of Action and Milestones requirements",
     url: "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/subpart-D/section-170.21",
     publisher: "eCFR",
     checked: STATUS_CHECKED,
+  },
+  {
+    id: "cfr-170-19",
+    title: "32 CFR 170.19, CMMC scoping",
+    url: "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/subpart-D/section-170.19",
+    publisher: "eCFR",
+    checked: "2026-11-26",
+    note: "Table 3 to (c)(1), the five Level 2 asset categories (read 25 Nov 2026), table 4 to (c)(2)(i), external service provider scoping, and (c)(2)(ii), the SSP, service description and CRM; read in full from the eCFR versioner API, 26 Nov 2026 (apps/cmmc/docs/SOURCES.md).",
+  },
+  {
+    id: "cfr-170-4",
+    title: "32 CFR 170.4, Acronyms and definitions",
+    url: "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/subpart-A/section-170.4",
+    publisher: "eCFR",
+    checked: "2026-11-30",
+    note: "Operational Technology, Test Equipment, Specialized Assets and Enduring Exception; read on the eCFR versioner API (2026-11-01 point in time), 30 Nov 2026; text kept in fixtures/cfr170/.",
   },
   {
     id: "far-52-204-21",
@@ -100,6 +142,14 @@ export const SOURCES = [
     note: "Level 1 (Self) is assessed annually and entered in SPRS; where an SP 800-171A objective says CUI, read FCI (170.15(c)(1)(i)).",
   },
   {
+    id: "cfr-170-23",
+    title: "32 CFR 170.23, Application to subcontractors",
+    url: "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/subpart-C/section-170.23",
+    publisher: "eCFR",
+    checked: "2026-11-26",
+    note: "Level 1 (Self) for FCI only, at least Level 2 (Self) for CUI, Level 2 (C3PAO) for CUI under a Level 2 (C3PAO) or Level 3 prime; quoted verbatim and hash-pinned in apps/cmmc src/shared/suppliers.ts, read 26 Nov 2026.",
+  },
+  {
     id: "cfr-170-22",
     title: "32 CFR 170.22, Affirmation",
     url: "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/subpart-D/section-170.22",
@@ -114,6 +164,22 @@ export const SOURCES = [
     publisher: "eCFR",
     checked: "2026-11-27",
     note: "Level 2 (Self): assessed against NIST SP 800-171A every three years, results in SPRS, affirmed at each assessment and annually; a POA&M closed out within 180 days. Read on the LII copy of the eCFR.",
+  },
+  {
+    id: "cfr-170-17",
+    title: "32 CFR 170.17, CMMC Level 2 certification assessment and affirmation requirements",
+    url: "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-G/part-170/subpart-D/section-170.17",
+    publisher: "eCFR",
+    checked: "2026-11-29",
+    note: "Paragraph (c)(4), artifact retention and integrity, and (a)(1)(i), what goes into eMASS; read on the eCFR versioner API (2026-11-01 point in time), 29 Nov 2026; text kept in fixtures/cfr170/.",
+  },
+  {
+    id: "fips-180-4",
+    title: "FIPS 180-4, Secure Hash Standard (SHS)",
+    url: "https://csrc.nist.gov/pubs/fips/180-4/upd1/final",
+    publisher: "NIST",
+    checked: "2026-11-29",
+    note: 'Specifies the SHA family of hash algorithms, SHA-256 among them, used "to detect whether messages have been changed since the digests were generated".',
   },
   {
     id: "cfr-170-14",
@@ -149,6 +215,38 @@ export const SOURCES = [
     note: "The assessment objectives Level 1 and Level 2 requirements are checked against.",
   },
   {
+    id: "iso-9001-2015",
+    title: "ISO 9001:2015, Quality management systems: Requirements",
+    url: "https://www.iso.org/standard/62085.html",
+    publisher: "ISO",
+    checked: "2026-11-26",
+    note: "Named for clause numbers and headings only (7.1.5, monitoring and measuring resources; 8.4, control of externally provided processes, products and services); no text of the standard is quoted. apps/cmmc checked the clause headings against the standard's contents page on 26 Nov 2026 (its docs/SOURCES.md).",
+  },
+  {
+    id: "nist-800-88r2",
+    title: "NIST SP 800-88 Rev. 2, Guidelines for Media Sanitization",
+    url: "https://csrc.nist.gov/pubs/sp/800/88/r2/final",
+    publisher: "NIST CSRC",
+    checked: "2026-11-30",
+    note: "September 2025. Section 4.6 lists what a certificate of sanitization should record; Appendix C is the sample certificate. Saved in apps/cmmc-site/fixtures/sanitization/.",
+  },
+  {
+    id: "nist-800-88r2-faq",
+    title: "Frequently Asked Questions for NIST SP 800-88r2",
+    url: "https://csrc.nist.gov/files/pubs/sp/800/88/r2/final/docs/sp800-88r2-faq.pdf",
+    publisher: "NIST CSRC",
+    checked: "2026-11-30",
+    note: "16 July 2026. Q6: multi-pass overwriting is unnecessary; Q8: degaussing is a purge technique, not destroy, and can fail on flash.",
+  },
+  {
+    id: "nist-800-88r1",
+    title: "NIST SP 800-88 Rev. 1 (withdrawn)",
+    url: "https://csrc.nist.gov/pubs/sp/800/88/r1/final",
+    publisher: "NIST CSRC",
+    checked: "2026-11-30",
+    note: "Withdrawn on 26 September 2025 and superseded by Rev. 2.",
+  },
+  {
     id: "nist-800-171r2",
     title: "NIST SP 800-171 Rev. 2, Protecting CUI in Nonfederal Systems and Organizations",
     url: "https://csrc.nist.gov/pubs/sp/800/171/r2/upd1/final",
@@ -162,6 +260,89 @@ export const SOURCES = [
     publisher: "DoD, Defense Pricing and Contracting",
     checked: STATUS_CHECKED,
     note: "Scoring starts at 110 and subtracts 1, 3 or 5 points per requirement not met; the lowest score is -203.",
+  },
+  {
+    id: "nist-cmvp",
+    title: "Cryptographic Module Validation Program (CMVP)",
+    url: "https://csrc.nist.gov/projects/cryptographic-module-validation-program",
+    publisher: "NIST CSRC",
+    checked: "2026-11-29",
+    note: "FIPS 140-2 modules accepted for protecting CUI through September 21, 2026, then placed on the Historical list; saved in apps/cmmc-site/fixtures/fips/.",
+  },
+  {
+    id: "nist-cmvp-modules",
+    title: "CMVP Validated Modules (and the validated modules search)",
+    url: "https://csrc.nist.gov/projects/cryptographic-module-validation-program/validated-modules",
+    publisher: "NIST CSRC",
+    checked: "2026-11-29",
+    note: "What Active, Historical and Revoked certificates mean; certificates are issued for cryptographic modules.",
+  },
+  {
+    id: "nist-cmvp-transition",
+    title: "FIPS 140-3 Transition Effort",
+    url: "https://csrc.nist.gov/projects/fips-140-3-transition-effort",
+    publisher: "NIST CSRC",
+    checked: "2026-11-29",
+    note: "Transition schedule: all FIPS 140-2 certificates placed on the Historical List on September 22, 2026.",
+  },
+  {
+    id: "far-52.246-26",
+    title: "FAR 52.246-26, Reporting Nonconforming Items (AUG 2024)",
+    url: "https://www.ecfr.gov/current/title-48/section-52.246-26",
+    publisher: "eCFR",
+    checked: "2026-12-01",
+    note: "Counterfeit and suspect counterfeit items, the 60-day notice and GIDEP report, and the flow-down; read on the eCFR versioner API (2026-11-01 point in time), text kept in fixtures/counterfeit/.",
+  },
+  {
+    id: "far-46.317",
+    title: "FAR 46.317, Reporting nonconforming items (when 52.246-26 is used)",
+    url: "https://www.ecfr.gov/current/title-48/section-46.317",
+    publisher: "eCFR",
+    checked: "2026-12-01",
+    note: "Read on the eCFR versioner API; text kept in fixtures/counterfeit/.",
+  },
+  {
+    id: "dfars-252.246-7008",
+    title: "DFARS 252.246-7008, Sources of Electronic Parts (JAN 2023)",
+    url: "https://www.ecfr.gov/current/title-48/section-252.246-7008",
+    publisher: "eCFR",
+    checked: "2026-12-01",
+    note: "Read on the eCFR versioner API; text kept in fixtures/counterfeit/.",
+  },
+  {
+    id: "dfars-252.246-7007",
+    title:
+      "DFARS 252.246-7007, Contractor Counterfeit Electronic Part Detection and Avoidance System (JAN 2023)",
+    url: "https://www.ecfr.gov/current/title-48/section-252.246-7007",
+    publisher: "eCFR",
+    checked: "2026-12-01",
+    note: "Read on the eCFR versioner API; text kept in fixtures/counterfeit/.",
+  },
+  {
+    id: "dfars-246.870",
+    title:
+      "DFARS 246.870-2 and 246.870-3, contractors' counterfeit electronic part detection and avoidance: policy and clauses",
+    url: "https://www.ecfr.gov/current/title-48/section-246.870-3",
+    publisher: "eCFR",
+    checked: "2026-12-01",
+    note: "246.870-3(a)(2): 252.246-7007 is not used in small business set-asides. Read on the eCFR versioner API; text kept in fixtures/counterfeit/.",
+  },
+  {
+    id: "dfars-231.205-71",
+    title:
+      "DFARS 231.205-71, Costs related to counterfeit electronic parts and suspect counterfeit electronic parts",
+    url: "https://www.ecfr.gov/current/title-48/section-231.205-71",
+    publisher: "eCFR",
+    checked: "2026-12-01",
+    note: "Read on the eCFR versioner API; text kept in fixtures/counterfeit/.",
+  },
+  {
+    id: "iaqg-9100-key-changes",
+    title: "IAQG, IA9100 Key Change Summary (November 2023)",
+    url: "https://iaqg.org/wp-content/uploads/2019/10/IA9100-Key-Changes-Clause-View.pdf",
+    publisher: "IAQG",
+    checked: "2026-11-29",
+    note: "Source of the AS9100D sub-clause numbers and headings (8.1.4, prevention of counterfeit parts) used here; apps/cmmc docs/SOURCES.md ('AS9100D') holds the file hash. No text of AS9100D is quoted.",
   },
   {
     id: "dfars-7012",
@@ -178,6 +359,14 @@ export const SOURCES = [
     publisher: "eCFR",
     checked: "2026-11-28",
     note: "CUI, CUI Basic and CUI Specified; read on the eCFR versioner API, 28 Nov 2026; text kept in fixtures/cui/.",
+  },
+  {
+    id: "cfr-2002-14",
+    title: "32 CFR 2002.14, Safeguarding (Controlled Unclassified Information)",
+    url: "https://www.ecfr.gov/current/title-32/subtitle-B/chapter-XX/part-2002/subpart-B/section-2002.14",
+    publisher: "eCFR",
+    checked: "2026-12-01",
+    note: "Reasonable precautions, shipping and mailing CUI, and NIST SP 800-171 for non-Federal systems; read on the eCFR versioner API, 1 Dec 2026; text kept in fixtures/cui-email/.",
   },
   {
     id: "cfr-2002-20",
@@ -363,6 +552,56 @@ export const SOURCES = [
     url: "https://www.sprs.csd.disa.mil/pdf/training/AffirmingOfficialTutorialforCMMC-Transcript.pdf",
     publisher: "DoD SPRS (NSLC Portsmouth)",
     checked: "2026-11-28",
+  },
+  {
+    id: "itar-120",
+    title:
+      "22 CFR Part 120, ITAR: Purpose and Definitions (120.33, 120.50, 120.54, 120.56, 120.62, 120.63)",
+    url: "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-120",
+    publisher: "eCFR",
+    checked: "2026-11-29",
+    note: "Technical data, export, activities that are not exports, release, U.S. person and foreign person; read on the eCFR versioner API (2026-11-01 point in time), 29 Nov 2026; text kept in fixtures/itar/.",
+  },
+  {
+    id: "itar-122-1",
+    title: "22 CFR 122.1, Registration: requirements, exemptions, and purpose (ITAR)",
+    url: "https://www.ecfr.gov/current/title-22/chapter-I/subchapter-M/part-122/section-122.1",
+    publisher: "eCFR",
+    checked: "2026-11-29",
+    note: "Read on the eCFR versioner API, 29 Nov 2026; text kept in fixtures/itar/.",
+  },
+  {
+    id: "ear-734",
+    title: "15 CFR 734.13 and 734.18, Export; activities that are not exports (EAR)",
+    url: "https://www.ecfr.gov/current/title-15/subtitle-B/chapter-VII/subchapter-C/part-734",
+    publisher: "eCFR",
+    checked: "2026-11-29",
+    note: "Deemed exports and the encryption carve-out; read on the eCFR versioner API, 29 Nov 2026; text kept in fixtures/itar/.",
+  },
+  {
+    id: "cui-registry-expt",
+    title: "CUI Registry, CUI Category: Export Controlled",
+    url: "https://www.archives.gov/cui/registry/category-detail/export-control",
+    publisher: "National Archives (NARA), CUI Executive Agent",
+    checked: "2026-11-29",
+    note: "Category description and banner markings (CUI//SP-EXPT); page text kept in fixtures/itar/.",
+  },
+  {
+    id: "ms-logon-message",
+    title:
+      "Interactive logon: Message text for users attempting to log on (Windows security policy setting)",
+    url: "https://learn.microsoft.com/en-us/previous-versions/windows/it-pro/windows-10/security/threat-protection/security-policy-settings/interactive-logon-message-text-for-users-attempting-to-log-on",
+    publisher: "Microsoft Learn",
+    checked: "2026-12-01",
+    note: "The message title and text settings, their Group Policy location, defaults and the legal/HR approval advice; page text kept in fixtures/banner/.",
+  },
+  {
+    id: "openbsd-sshd-config",
+    title: "sshd_config(5), OpenSSH daemon configuration file",
+    url: "https://man.openbsd.org/sshd_config",
+    publisher: "OpenBSD manual pages",
+    checked: "2026-12-01",
+    note: "The Banner keyword; entry text kept in fixtures/banner/.",
   },
 ];
 

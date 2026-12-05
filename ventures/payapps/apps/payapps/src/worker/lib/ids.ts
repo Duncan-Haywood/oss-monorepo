@@ -3,6 +3,7 @@ const ALPHABET = "0123456789abcdefghjkmnpqrstvwxyz";
 
 export type IdPrefix =
   | "org"
+  | "scrt"
   | "mem"
   | "inv"
   | "usr"
@@ -22,6 +23,8 @@ export type IdPrefix =
   | "aal"
   | "ins"
   | "cdoc"
+  | "osha"
+  | "cdh"
   | "ich"
   | "ireq"
   | "jcb"
@@ -30,6 +33,7 @@ export type IdPrefix =
   | "jcc"
   | "rfi"
   | "pch"
+  | "swc"
   | "sca"
   | "hol"
   | "clo"
@@ -41,6 +45,8 @@ export type IdPrefix =
   | "dly"
   | "tmt"
   | "tmr"
+  | "tmc"
+  | "tsr"
   | "crw"
   | "tme";
 

@@ -2,7 +2,10 @@
 
 Bet #3 in [`portfolio/monetization/bets.md`](../../portfolio/monetization/bets.md): a workspace for
 accountants and small invoicing vendors that checks XRechnung, ZUGFeRD/Factur-X, Peppol BIS and other
-EN 16931 invoices, explains each failed rule in plain German, French, Dutch or English, and offers a
+EN 16931 invoices, explains each failed rule of its own in plain German, French, Dutch or English, and
+194 official CEN, KoSIT, Peppol and French BR-FR rules in the same languages from our public rule pages
+(any other official rule shows its original message with a notice unless a language model is
+configured, which the deploy does not yet do), and offers a
 safely corrected file where the fix is mechanical. Hosted SaaS on Cloudflare Workers, sold by
 subscription through the owner's merchant of record (Paddle), dark until the owner sets the Paddle
 keys. **Not tax or legal advice; a passed check means the listed rules passed, nothing more.**
@@ -60,11 +63,12 @@ private copy's later Python changes are still in `private-monorepo` for porting 
 
 ## Where the work happens
 
-Until the deploy has run from here, scheduled runs may still build in `private-monorepo`. Refresh this
-copy with `ventures/einvoice-pro/sync-from-private.sh <clone>`, which audits first and stops on a block
-finding, then re-applies the fixes the public checks forced (listed in
-[docs/reports/2026-11-27-move-einvoice-pro-public.md](../../docs/reports/2026-11-27-move-einvoice-pro-public.md)).
-Once it deploys from here, build here and remove the private copy (DEPLOY.md, "Then").
+This directory is the only source (the first deploy waits on the owner's items in DEPLOY.md, "Then"). Every private-monorepo commit to `apps/einvoice-preflight` since 2026-11-25 is in
+this copy (checked 2026-11-28 at private `1ee07fc`: each commit's added lines were found here,
+apart from doc sentences reworded since), so there is nothing left to bring over. The `sync-from-private.sh` refresh script was deleted on 2026-11-28:
+it replaced `apps/` wholesale and would have reverted every change made here since the move. The
+private copy is retired (task `retire-private-copies` in
+[`portfolio/work/tasks.yaml`](../../portfolio/work/tasks.yaml)); don't edit it.
 
 ## Disclaimer
 

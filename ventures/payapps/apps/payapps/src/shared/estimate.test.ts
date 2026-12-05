@@ -9,9 +9,17 @@ import {
   type EstimateRates,
   estimateLabel,
   jobFromEstimate,
+  knownSpelling,
   lineProblems,
+  lineVendor,
+  MAX_BID_ITEMS,
+  purchaseOrdersFromEstimate,
+  subcontractsFromEstimate,
+  vendorSpeller,
   winProblems,
+  withKnownSpellings,
 } from "./estimate";
+import { vendorKey } from "./sub-certificates";
 
 const rates: EstimateRates = {
   markupBps: { labor: 1500, material: 1000, equipment: 0, subcontract: 500, other: 0 },
@@ -141,6 +149,18 @@ describe("checks", () => {
       "Line 2: the quantity is below 0.",
     ]);
   });
+  // Red team 2026-12-01: the two boundaries below let seeded mutants through.
+  it("takes a zero quantity (a placeholder line) without complaint", () => {
+    expect(lineProblems([line("A", "labor", 0, 1)])).toEqual([]);
+  });
+  it("a job with exactly the maximum number of bid items can be won, one more cannot", () => {
+    const items = (n: number) =>
+      Array.from({ length: n }, (_, i) => line(`Item ${i}`, "labor", 1, 1));
+    expect(winProblems(computeEstimate(items(MAX_BID_ITEMS), rates))).toEqual([]);
+    expect(winProblems(computeEstimate(items(MAX_BID_ITEMS + 1), rates))).toEqual([
+      `A job takes at most ${MAX_BID_ITEMS} schedule-of-values lines; combine bid items.`,
+    ]);
+  });
   it("labels and keys", () => {
     expect(estimateLabel(7)).toBe("EST-0007");
     expect(bidItemKey("  Duct   Work ")).toBe("duct work");
@@ -240,5 +260,331 @@ describe("alternates", () => {
       expect(job.lines.reduce((s, l) => s + l.originalCents, 0)).toBe(job.contractSumCents);
       expect(job.lines.map((l) => l.itemNumber)).toEqual(job.lines.map((_, i) => String(i + 1)));
     }
+  });
+});
+
+describe("subcontractsFromEstimate", () => {
+  const sub = (bidItem: string, vendor: string | null, cost: number, description = "quote") => ({
+    ...line(bidItem, "subcontract", 1, cost),
+    unit: "LS",
+    description,
+    vendor,
+  });
+
+  it("makes one subcontract per sub and job line, at the quoted cost without markup", () => {
+    const lines = [
+      line("Ductwork", "labor", 10, 50), // no sub
+      sub("Ductwork", "Acme Insulation", 4200, "Duct wrap"),
+      sub("Ductwork", " acme   insulation ", 300, "Pipe wrap"), // same sub, other spelling
+      sub("Controls", "Bright Controls", 9875.5, "BAS"),
+      sub("Controls", null, 100), // no sub named
+      { ...line("Controls", "material", 1, 50), vendor: "Supply House" }, // not a subcontract line
+    ];
+    const r = computeEstimate(lines, rates);
+    expect(subcontractsFromEstimate(lines, r)).toEqual([
+      {
+        jobLine: 0,
+        vendor: "Acme Insulation",
+        amountCents: 450_000,
+        description: "Duct wrap; Pipe wrap",
+      },
+      { jobLine: 1, vendor: "Bright Controls", amountCents: 987_550, description: "BAS" },
+    ]);
+  });
+
+  it("follows the alternates the GC accepted onto the job's lines", () => {
+    const lines = [
+      sub("Base", "Base Sub", 1000),
+      sub("Generator", "Gen Co", 5000),
+      sub("Canopy", "Canopy Co", 2000),
+    ];
+    const alts = { generator: "deduct" as const, canopy: "add" as const };
+    const r = computeEstimate(lines, rates, alts);
+    // Base bid: the deduct alternate stays in, the add alternate is out.
+    expect(subcontractsFromEstimate(lines, r).map((s) => [s.vendor, s.jobLine])).toEqual([
+      ["Base Sub", 0],
+      ["Gen Co", 1],
+    ]);
+    // Both accepted: the generator is deducted, the canopy added, and the lines renumber.
+    expect(
+      subcontractsFromEstimate(lines, r, ["Generator", "Canopy"]).map((s) => [s.vendor, s.jobLine]),
+    ).toEqual([
+      ["Base Sub", 0],
+      ["Canopy Co", 1],
+    ]);
+  });
+
+  it("skips a quote that totals $0 and trims long descriptions", () => {
+    const long = "x".repeat(400);
+    const lines = [sub("A", "Zero Co", 0), sub("A", "Long Co", 10, long)];
+    const out = subcontractsFromEstimate(lines, computeEstimate(lines, rates));
+    expect(out.map((s) => s.vendor)).toEqual(["Long Co"]);
+    expect(out[0]?.description).toHaveLength(300);
+  });
+
+  it("reads the vendor on subcontract, material and equipment lines only", () => {
+    expect(lineVendor({ category: "subcontract", vendor: "  A  B " })).toBe("A B");
+    expect(lineVendor({ category: "subcontract", vendor: " " })).toBeNull();
+    expect(lineVendor({ category: "material", vendor: "Supply House" })).toBe("Supply House");
+    expect(lineVendor({ category: "equipment", vendor: "Rentals" })).toBe("Rentals");
+    expect(lineVendor({ category: "labor", vendor: "Crew" })).toBeNull();
+    expect(lineVendor({ category: "other", vendor: "Permit office" })).toBeNull();
+    expect(lineVendor({ category: "subcontract" })).toBeNull();
+  });
+});
+
+describe("purchaseOrdersFromEstimate", () => {
+  const buy = (
+    bidItem: string,
+    category: "material" | "equipment" | "subcontract",
+    vendor: string | null,
+    qty: number,
+    unitCost: number,
+    description = "quote",
+  ) => ({ ...line(bidItem, category, qty, unitCost), description, vendor });
+
+  // Worked by hand. Ductwork's material: 1,250.00 + 33.33 (ABC) + 416.67 (Ferguson) + 100.00 (no
+  // supplier) = 1,800.00, taxed 7.5% = 135.00. ABC's share: 135.00 × 1,283.33 / 1,800.00 = 96.249..,
+  // down to 96.24; Ferguson's: 135.00 × 416.67 / 1,800.00 = 31.250.., down to 31.25. Equipment is not
+  // taxed. The 7.49 of tax left is the unsupplied line's and the rounding.
+  it("makes one order per supplier, job line and cost type, at cost with the tax share", () => {
+    const lines = [
+      line("Ductwork", "labor", 10, 50), // labor names no supplier
+      buy("Ductwork", "material", "ABC Supply", 100, 12.5, "Galvanized sheet"),
+      buy("Ductwork", "material", " abc  supply ", 10, 3.333, "Screws"), // same supplier
+      buy("Ductwork", "material", "Ferguson", 1, 416.67, "Registers"),
+      buy("Ductwork", "material", null, 1, 100), // no supplier named
+      buy("Ductwork", "equipment", "Sunbelt Rentals", 2, 150, "Scissor lift"),
+      buy("Ductwork", "subcontract", "Acme Insulation", 1, 4200), // a subcontract, not an order
+      buy("Controls", "equipment", "abc supply", 1, 50, "Lift"), // other item: its own order
+    ];
+    const r = computeEstimate(lines, rates);
+    expect(r.bidItems[0]?.taxCents).toBe(13_500);
+    expect(purchaseOrdersFromEstimate(lines, r)).toEqual([
+      {
+        jobLine: 0,
+        vendor: "ABC Supply",
+        category: "material",
+        amountCents: 128_333 + 9_624,
+        taxCents: 9_624,
+        description: "Galvanized sheet; Screws",
+      },
+      {
+        jobLine: 0,
+        vendor: "Ferguson",
+        category: "material",
+        amountCents: 41_667 + 3_125,
+        taxCents: 3_125,
+        description: "Registers",
+      },
+      {
+        jobLine: 0,
+        vendor: "Sunbelt Rentals",
+        category: "equipment",
+        amountCents: 30_000,
+        taxCents: 0,
+        description: "Scissor lift",
+      },
+      {
+        // One company, one spelling across the job: the bid's first.
+        jobLine: 1,
+        vendor: "ABC Supply",
+        category: "equipment",
+        amountCents: 5_000,
+        taxCents: 0,
+        description: "Lift",
+      },
+    ]);
+    // The subcontract is still made from its own line, and only it.
+    expect(subcontractsFromEstimate(lines, r).map((s) => s.vendor)).toEqual(["Acme Insulation"]);
+  });
+
+  it("gives a supplier of all an item's material exactly the item's tax", () => {
+    const lines = [
+      buy("Framing", "material", "Yard", 37, 7.19),
+      buy("Framing", "material", "yard", 3, 41.5),
+    ];
+    const r = computeEstimate(lines, rates);
+    const [po] = purchaseOrdersFromEstimate(lines, r);
+    expect(po?.taxCents).toBe(r.bidItems[0]?.taxCents);
+    expect(po?.amountCents).toBe((r.bidItems[0]?.costCents ?? 0) + (r.bidItems[0]?.taxCents ?? 0));
+  });
+
+  it("never passes an item's tax across random suppliers", () => {
+    let seed = 7;
+    const rnd = () => {
+      seed = (seed * 1_103_515_245 + 12_345) % 2_147_483_648;
+      return seed / 2_147_483_648;
+    };
+    const names = ["A", "B", "C", null];
+    for (let t = 0; t < 200; t++) {
+      const lines = Array.from({ length: 1 + Math.floor(rnd() * 8) }, () =>
+        buy("X", "material", names[Math.floor(rnd() * 4)] ?? null, 1 + rnd() * 50, rnd() * 900),
+      );
+      const r = computeEstimate(lines, { ...rates, materialTaxBps: Math.floor(rnd() * 1500) });
+      const pos = purchaseOrdersFromEstimate(lines, r);
+      const tax = pos.reduce((s, p) => s + p.taxCents, 0);
+      expect(tax).toBeLessThanOrEqual(r.bidItems[0]?.taxCents ?? 0);
+      expect(pos.reduce((s, p) => s + p.amountCents, 0)).toBeLessThanOrEqual(
+        (r.bidItems[0]?.costCents ?? 0) + (r.bidItems[0]?.taxCents ?? 0),
+      );
+    }
+  });
+
+  it("follows the accepted alternates and skips $0 quotes", () => {
+    const lines = [
+      buy("Base", "material", "Base Yard", 1, 100),
+      buy("Canopy", "material", "Canopy Steel", 1, 900),
+      buy("Base", "material", "Free Co", 1, 0),
+    ];
+    const r = computeEstimate(lines, rates, { canopy: "add" });
+    expect(purchaseOrdersFromEstimate(lines, r).map((p) => [p.vendor, p.jobLine])).toEqual([
+      ["Base Yard", 0],
+    ]);
+    expect(
+      purchaseOrdersFromEstimate(lines, r, ["Canopy"]).map((p) => [p.vendor, p.jobLine]),
+    ).toEqual([
+      ["Base Yard", 0],
+      ["Canopy Steel", 1],
+    ]);
+  });
+});
+
+describe("matching a bid's subs and suppliers to the company's own", () => {
+  const buy = (
+    bidItem: string,
+    category: "material" | "equipment" | "subcontract",
+    vendor: string | null,
+    qty: number,
+    unitCost: number,
+  ) => ({ ...line(bidItem, category, qty, unitCost), description: "quote", vendor });
+
+  it("spells a name as the company does, ignoring case, punctuation and suffixes", () => {
+    const spell = vendorSpeller(["ABC Supply", "Summit Rigging, LLC", "Smith & Sons"]);
+    expect(spell("abc supply, inc.").name).toBe("ABC Supply");
+    expect(spell("A.B.C. Supply Co").name).toBe("ABC Supply");
+    expect(spell("Summit Rigging").name).toBe("Summit Rigging, LLC");
+    expect(spell("smith and sons").name).toBe("Smith & Sons");
+    // A new name keeps its first spelling, and a later spelling of it follows.
+    expect(spell("Graybar Electric").name).toBe("Graybar Electric");
+    expect(spell("GRAYBAR ELECTRIC INC").name).toBe("Graybar Electric");
+    // A different company is not merged: "ABC Supply West" is not "ABC Supply".
+    expect(spell("ABC Supply West").name).toBe("ABC Supply West");
+    // A name of only a suffix still matches itself, not every other name.
+    expect(spell("Inc.").name).toBe("Inc.");
+    expect(spell("inc.").name).toBe("Inc.");
+  });
+
+  it("the first known spelling of a company wins", () => {
+    expect(vendorSpeller(["Ferguson", "FERGUSON INC"])("ferguson enterprises").name).toBe(
+      "ferguson enterprises",
+    );
+    expect(vendorSpeller(["Ferguson", "FERGUSON INC"])("ferguson, inc").name).toBe("Ferguson");
+  });
+
+  it("makes one order and one subcontract per company, written as on its jobs", () => {
+    const lines = [
+      buy("Ductwork", "material", "abc supply inc", 10, 10),
+      buy("Ductwork", "material", "ABC Supply, Inc.", 5, 10), // the same order
+      buy("Ductwork", "subcontract", "acme insulation", 1, 500),
+      buy("Ductwork", "subcontract", "Acme Insulation LLC", 1, 250), // the same subcontract
+    ];
+    const r = computeEstimate(lines, rates);
+    const known = ["ABC Supply", "Acme Insulation, L.L.C."];
+    const pos = purchaseOrdersFromEstimate(lines, r, [], known);
+    expect(pos.map((p) => [p.vendor, p.amountCents - p.taxCents])).toEqual([
+      ["ABC Supply", 15_000],
+    ]);
+    const subs = subcontractsFromEstimate(lines, r, [], known);
+    expect(subs.map((s) => [s.vendor, s.amountCents])).toEqual([
+      ["Acme Insulation, L.L.C.", 75_000],
+    ]);
+    // With nothing on the company's jobs, the two spellings still make one of each.
+    expect(purchaseOrdersFromEstimate(lines, r).map((p) => p.vendor)).toEqual(["abc supply inc"]);
+    expect(subcontractsFromEstimate(lines, r).map((s) => s.vendor)).toEqual(["acme insulation"]);
+  });
+
+  it("never changes an amount: random spellings total the same as one spelling", () => {
+    const forms = [
+      "ABC Supply",
+      "abc supply",
+      "A.B.C. Supply, Inc.",
+      "ABC SUPPLY LLC",
+      " abc  supply co ",
+    ];
+    let seed = 7;
+    const rand = () => {
+      seed = (seed * 48271) % 2147483647;
+      return seed / 2147483647;
+    };
+    for (let n = 0; n < 100; n++) {
+      const lines = Array.from({ length: 1 + Math.floor(rand() * 8) }, () =>
+        buy(
+          rand() < 0.5 ? "A" : "B",
+          "material",
+          forms[Math.floor(rand() * forms.length)] ?? null,
+          1 + Math.floor(rand() * 40),
+          Math.round(rand() * 9_000) / 100,
+        ),
+      );
+      const r = computeEstimate(lines, rates);
+      const one = lines.map((l) => ({ ...l, vendor: "ABC Supply" }));
+      const r1 = computeEstimate(one, rates);
+      const got = purchaseOrdersFromEstimate(lines, r, [], ["ABC Supply"]);
+      const want = purchaseOrdersFromEstimate(one, r1);
+      expect(got).toEqual(want);
+    }
+  });
+
+  it("tells the editor the spelling the won job will use", () => {
+    const known = ["ABC Supply", "Ferguson"];
+    expect(knownSpelling("abc supply, inc.", known)).toBe("ABC Supply");
+    expect(knownSpelling("ABC Supply", known)).toBeNull(); // already so
+    expect(knownSpelling("  ABC   Supply ", known)).toBeNull();
+    expect(knownSpelling("Graybar", known)).toBeNull();
+    expect(knownSpelling("", known)).toBeNull();
+  });
+});
+
+describe("withKnownSpellings: the editor's 'Use your jobs' spellings'", () => {
+  const known = ["ABC Supply", "Ferguson", "Smith Electric LLC"];
+  const rows = [
+    { category: "material" as const, vendor: "abc supply, inc.", costCents: 100 },
+    { category: "material" as const, vendor: "A.B.C. Supply Co", costCents: 200 },
+    { category: "material" as const, vendor: "ABC Supply West", costCents: 300 },
+    { category: "subcontract" as const, vendor: "smith electric", costCents: 400 },
+    { category: "labor" as const, vendor: "abc supply", costCents: 500 },
+    { category: "equipment" as const, vendor: "", costCents: 600 },
+    { category: "material" as const, vendor: "Ferguson", costCents: 700 },
+    { category: "material" as const, vendor: "Graybar", costCents: 800 },
+  ];
+
+  it("rewrites every other spelling of a known company, and nothing else", () => {
+    const out = withKnownSpellings(rows, known);
+    expect(out.changed).toBe(3);
+    expect(out.rows.map((r) => r.vendor)).toEqual([
+      "ABC Supply",
+      "ABC Supply",
+      "ABC Supply West", // a different company
+      "Smith Electric LLC",
+      "abc supply", // labor lines carry no supplier
+      "",
+      "Ferguson", // already the company's spelling
+      "Graybar", // new to the company
+    ]);
+    expect(out.rows.map((r) => r.costCents)).toEqual(rows.map((r) => r.costCents));
+    expect(rows[0]?.vendor).toBe("abc supply, inc."); // input untouched
+  });
+
+  it("with onlyKey moves only that company's lines", () => {
+    const out = withKnownSpellings(rows, known, vendorKey("abc supply, inc."));
+    expect(out.changed).toBe(2);
+    expect(out.rows[3]?.vendor).toBe("smith electric");
+    expect(out.rows[1]?.vendor).toBe("ABC Supply");
+  });
+
+  it("changes nothing with no known names, and a second pass changes nothing", () => {
+    expect(withKnownSpellings(rows, []).changed).toBe(0);
+    expect(withKnownSpellings(withKnownSpellings(rows, known).rows, known).changed).toBe(0);
   });
 });

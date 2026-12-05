@@ -119,5 +119,8 @@ describe("computeCostTypes", () => {
     expect(isSplit(null)).toBe(false);
     expect(isSplit({ other: 0 })).toBe(true);
     expect(splitSum({ labor: 1, other: 2 })).toBe(3);
+    expect(splitSum(null)).toBe(0);
+    expect(splitSum(undefined)).toBe(0);
+    expect(splitSum({})).toBe(0);
   });
 });

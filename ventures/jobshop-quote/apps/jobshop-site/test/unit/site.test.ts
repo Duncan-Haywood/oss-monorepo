@@ -1,9 +1,13 @@
 // The SEO/AEO contract (same checks as apps/grants' scripts/check-seo.mjs) plus the copy rules.
 import { AI_CRAWLERS, buildSite, fileFor, mainText, resolveBuildOptions } from "@site/build";
 import { CMMC_SITE_URL, LAUNCH, type Launch } from "@site/config";
+import { E2_FACTS, E2_MFG_FEATURES, E2_READ, E2_SOURCES } from "@site/e2-alternative";
 import { esc } from "@site/html";
+import { JB_INTEGRATIONS, JB_READ, JB_ROWS, JB_SOURCES } from "@site/jobboss-alternative";
 import { statusLine } from "@site/layout";
-import { AI_OFF, ALTERNATIVES, SHOTS } from "@site/pages";
+import { AI_OFF, AI_OFF_SHORT, ALTERNATIVES, SHOTS } from "@site/pages";
+import { PP_ERPS, PP_READ, PP_ROWS, PP_SOURCES } from "@site/paperless-alternative";
+import { PS_INTEGRATIONS, PS_READ, PS_ROWS, PS_SOURCES } from "@site/proshop-alternative";
 import { CSV_FILE } from "@site/quote-template";
 import { RFQ_CSV_FILE } from "@site/rfq-checklist";
 import { PUBLIC_ROUTES, publicRoutes } from "@site/routes";
@@ -176,13 +180,21 @@ describe("copy rules (README: honesty)", () => {
   });
 
   it("says AI reading is off wherever it describes it, while it is off", () => {
-    for (const path of ["/how-it-works", "/faq"]) {
-      expect(pages.find((p) => p.route.path === path)?.html).toContain(esc(AI_OFF));
-    }
+    expect(pages.find((p) => p.route.path === "/faq")?.html).toContain(esc(AI_OFF));
+    expect(pages.find((p) => p.route.path === "/how-it-works")?.html).toContain(esc(AI_OFF_SHORT));
     const home = mainText(pages.find((p) => p.route.path === "/")?.html ?? "");
     expect(home).toContain("Not switched on yet: reading RFQ emails and drawings with AI");
     expect(home).not.toMatch(/Forward an RFQ email or drop in a PDF drawing/);
     expect(files.get("llms.txt")).toContain("not switched on in the hosted app yet");
+  });
+
+  it("walks through what the hosted app does while AI reading is off, with the note once", () => {
+    const how = pages.find((p) => p.route.path === "/how-it-works")?.html ?? "";
+    expect(how.split(esc(AI_OFF_SHORT)).length - 1).toBe(1);
+    expect(how).toContain("It fills in what the RFQ states, and shows where");
+    expect(how).not.toContain("A second, separate pass checks every extracted value");
+    expect(how).not.toContain("intake address, or upload the PDF drawings");
+    expect(how).not.toContain("Steps marked as not switched on yet");
   });
 
   it("makes no customer, testimonial, rating or time-saved claims", () => {
@@ -274,6 +286,141 @@ describe("/compare", () => {
   it("says what the app does not do, AI reading included while it is off", () => {
     expect(page).toContain("What it does not do");
     expect(page).toContain(esc(AI_OFF));
+    expect(page).toContain("not on sale yet");
+  });
+});
+
+describe("/paperless-parts-alternative", () => {
+  const page = pages.find((p) => p.route.path === "/paperless-parts-alternative")?.html ?? "";
+  it("is built, linked from /compare and the footer, and in the sitemap", () => {
+    expect(page).toContain("<h1>A Paperless Parts alternative for smaller job shops</h1>");
+    expect(files.get("sitemap.xml")).toContain(`${SITE}/paperless-parts-alternative`);
+    const compare = pages.find((p) => p.route.path === "/compare")?.html ?? "";
+    expect(compare).toContain('href="/jobshop/paperless-parts-alternative"');
+    expect(pages.find((p) => p.route.path === "/")?.html).toContain(
+      'href="/jobshop/paperless-parts-alternative"',
+    );
+  });
+  it("cites Paperless Parts' own page and the read date on every row", () => {
+    expect(PP_READ).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    for (const r of PP_ROWS) {
+      const src = PP_SOURCES[r.source];
+      expect(src.url).toMatch(/^https:\/\/www\.paperlessparts\.com\//);
+      expect(page).toContain(esc(src.url));
+    }
+    expect(page).toContain(`read ${PP_READ}`);
+  });
+  it("counts the ERP list it cites and quotes no price for Paperless Parts", () => {
+    expect(page).toContain(`${PP_ERPS.length} ERPs listed`);
+    for (const r of PP_ROWS) expect(r.paperless, r.topic).not.toMatch(/\$\d/);
+  });
+  it("says where Paperless Parts fits better and what this app does not do", () => {
+    expect(page).toContain("When Paperless Parts is the better choice");
+    expect(page).toContain("Not for CUI or export-controlled drawings");
+    expect(page).toContain("No ERP connection");
+    expect(page).toContain("not affiliated with");
+    expect(page).toContain("AI reading is not switched on yet");
+    expect(page).toContain("not on sale yet");
+  });
+});
+
+describe("/jobboss-alternative", () => {
+  const page = pages.find((p) => p.route.path === "/jobboss-alternative")?.html ?? "";
+  it("is built, linked from /compare and the footer, and in the sitemap", () => {
+    expect(page).toContain("A JobBOSS² alternative for shops that mainly need quoting");
+    expect(files.get("sitemap.xml")).toContain(`${SITE}/jobboss-alternative`);
+    const compare = pages.find((p) => p.route.path === "/compare")?.html ?? "";
+    expect(compare).toContain('href="/jobshop/jobboss-alternative"');
+    expect(pages.find((p) => p.route.path === "/")?.html).toContain(
+      'href="/jobshop/jobboss-alternative"',
+    );
+  });
+  it("cites ECI's own page and the read date on every row", () => {
+    expect(JB_READ).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    for (const r of JB_ROWS) {
+      const src = JB_SOURCES[r.source];
+      expect(src.url).toMatch(/^https:\/\/www\.ecisolutions\.com\/products\/jobboss2\//);
+      expect(page).toContain(esc(src.url));
+    }
+    expect(page).toContain(`read ${JB_READ}`);
+  });
+  it("counts the integrations it cites and quotes no price for JobBOSS²", () => {
+    expect(page).toContain(`${JB_INTEGRATIONS.length} named on the page`);
+    for (const r of JB_ROWS) expect(r.jobboss, r.topic).not.toMatch(/\$\d/);
+  });
+  it("says where JobBOSS² fits better and what this app does not do", () => {
+    expect(page).toContain("When JobBOSS² is the better choice");
+    expect(page).toContain("There is no JobBOSS² connection");
+    expect(page).toContain("No ERP connection");
+    expect(page).toContain("not affiliated with");
+    expect(page).toContain("AI reading is not switched on yet");
+    expect(page).toContain("not on sale yet");
+  });
+});
+
+describe("/proshop-alternative", () => {
+  const page = pages.find((p) => p.route.path === "/proshop-alternative")?.html ?? "";
+  it("is built, linked from /compare and the footer, and in the sitemap", () => {
+    expect(page).toContain("A ProShop alternative for shops that mainly need quoting");
+    expect(files.get("sitemap.xml")).toContain(`${SITE}/proshop-alternative`);
+    const compare = pages.find((p) => p.route.path === "/compare")?.html ?? "";
+    expect(compare).toContain('href="/jobshop/proshop-alternative"');
+    expect(pages.find((p) => p.route.path === "/")?.html).toContain(
+      'href="/jobshop/proshop-alternative"',
+    );
+  });
+  it("cites ProShop's own page and the read date on every row", () => {
+    expect(PS_READ).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    for (const r of PS_ROWS) {
+      const src = PS_SOURCES[r.source];
+      expect(src.url).toMatch(/^https:\/\/proshoperp\.com\//);
+      expect(page).toContain(esc(src.url));
+    }
+    expect(page).toContain(`read ${PS_READ}`);
+  });
+  it("counts the integrations it cites and quotes no price for ProShop", () => {
+    expect(page).toContain(`${PS_INTEGRATIONS.length} named on the page`);
+    for (const r of PS_ROWS) expect(r.proshop, r.topic).not.toMatch(/\$\d/);
+  });
+  it("says where ProShop fits better and what this app does not do", () => {
+    expect(page).toContain("When ProShop is the better choice");
+    expect(page).toContain("There is no ProShop connection");
+    expect(page).toContain("Not for CUI or export-controlled drawings");
+    expect(page).toContain("not affiliated with");
+    expect(page).toContain("AI reading is not switched on yet");
+    expect(page).toContain("not on sale yet");
+  });
+});
+
+describe("/e2-shop-system-alternative", () => {
+  const page = pages.find((p) => p.route.path === "/e2-shop-system-alternative")?.html ?? "";
+  it("is built, linked from /compare and the footer, and in the sitemap", () => {
+    expect(page).toContain("An E2 Shop System alternative");
+    expect(files.get("sitemap.xml")).toContain(`${SITE}/e2-shop-system-alternative`);
+    const compare = pages.find((p) => p.route.path === "/compare")?.html ?? "";
+    expect(compare).toContain('href="/jobshop/e2-shop-system-alternative"');
+    expect(pages.find((p) => p.route.path === "/")?.html).toContain(
+      'href="/jobshop/e2-shop-system-alternative"',
+    );
+  });
+  it("cites ECI's own page and the read date on every fact", () => {
+    expect(E2_READ).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    for (const f of E2_FACTS) {
+      const src = E2_SOURCES[f.source];
+      expect(src.url).toMatch(/^https:\/\/www\.(ecisolutions|shoptech)\.com\//);
+      expect(page).toContain(esc(src.url));
+    }
+    expect(page).toContain(`read ${E2_READ}`);
+    expect(page).toContain(E2_MFG_FEATURES[0]);
+  });
+  it("never claims E2 is discontinued, and quotes no price for ECI", () => {
+    expect(page).not.toMatch(/end[- ]of[- ]life|discontinued|sunset/i);
+    for (const f of E2_FACTS) expect(f.fact, f.when).not.toMatch(/\$\d/);
+  });
+  it("says what this app does not do and that there is no E2 connection", () => {
+    expect(page).toContain("is not an ERP");
+    expect(page).toContain("There is no E2 connection");
+    expect(page).toContain("not affiliated with ECI");
     expect(page).toContain("not on sale yet");
   });
 });

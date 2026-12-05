@@ -13,11 +13,27 @@
 // original contract was completed, terminated or abandoned (§ 53.052(d)). Both come from dates the
 // contractor saves on the job (PayApps cannot know when a contract ends), and both remind only while
 // the job's pay apps show retainage held.
+//
+// Retainage, part 4 (2026-11-28): the day the retainage lien affidavit was filed, saved with the job,
+// stops the "must be filed" reminder. From that day the § 53.055 copies to the owner and the original
+// contractor are due within five days (recorded as "affidavit-copy" notices), and the § 53.158(a)
+// suit to foreclose by the first anniversary of the last day to file; both remind while retainage is
+// held.
+//
+// Part 6 (2026-11-29): the lien affidavit for unpaid labor or materials (§ 53.052(b), (c)), due the
+// 15th day of the fourth month after the month of the job's last day of work (third, residential),
+// read from the last-furnished day saved on the job. Its filing day, saved with the job, gives the
+// § 53.055 copies ("lien-affidavit-copy" notices) and the § 53.158(a) suit, and stops the job's
+// Texas lien deadline line, which until then is what reminds to file.
 import {
   TX_NOTICE_RECIPIENTS,
   type TxDeadline,
+  type TxDeliveryMethod,
   type TxNoticeKind,
   type TxNoticeRecipient,
+  txAffidavitCopyDue,
+  txForeclosureSuitDue,
+  txLienAffidavitDue,
   txMonthlyNoticeDue,
   txRetainageAffidavitDue,
   txRetainageNoticeDue,
@@ -52,21 +68,25 @@ export interface TxUnpaidMonth {
 
 const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
 
-/** YYYY-MM months from `from`'s month to `to`'s, both included (at most 12). */
+/**
+ * YYYY-MM months from `from`'s month to `to`'s, both included, oldest first: at most the 12 that end
+ * at `to`'s month. A longer period keeps its newest months, whose notices may still be due; counting
+ * forward from `from` dropped them (red team 2026-11-29).
+ */
 function monthsOf(from: string, to: string): string[] {
   const a = from.slice(0, 7);
   const b = to.slice(0, 7);
   if (!MONTH.test(a) || !MONTH.test(b) || b < a) return MONTH.test(b) ? [b] : [];
   const out: string[] = [];
-  let [y, m] = a.split("-").map(Number) as [number, number];
+  let [y, m] = b.split("-").map(Number) as [number, number];
   for (let i = 0; i < 12; i++) {
     const cur = `${y}-${String(m).padStart(2, "0")}`;
-    out.push(cur);
-    if (cur === b) break;
-    m += 1;
-    if (m > 12) {
-      m = 1;
-      y += 1;
+    out.unshift(cur);
+    if (cur === a) break;
+    m -= 1;
+    if (m < 1) {
+      m = 12;
+      y -= 1;
     }
   }
   return out;
@@ -176,6 +196,8 @@ export interface TxRetainageDates {
   /** YYYY-MM-DD the original contract (the GC's) was completed, terminated or abandoned. */
   originalEndedOn: string | null;
   originalEndedHow: TxOriginalEndedHow | null;
+  /** YYYY-MM-DD the retainage lien affidavit was filed with the county clerk; null or absent until then. */
+  affidavitFiledOn?: string | null;
 }
 
 export interface TxRetainageDeadlines {
@@ -183,6 +205,18 @@ export interface TxRetainageDeadlines {
   notice: (TxDeadline & { basis: "claimant" | "original"; missing: TxNoticeRecipient[] }) | null;
   /** § 53.052(d): null until the original contract's end is saved. */
   affidavit: TxDeadline | null;
+  /** Set once the affidavit's filing day is saved. */
+  filed: TxAffidavitFiled | null;
+}
+
+export interface TxAffidavitFiled {
+  filedOn: string;
+  /** Filed after the § 53.052(d) date (after § 53.003(e)); null when that date is not known. */
+  late: boolean | null;
+  /** § 53.055: the copies, five days after filing, with who has none recorded. */
+  copy: TxDeadline & { missing: TxNoticeRecipient[] };
+  /** § 53.158(a): the suit to foreclose; null when the last day to file is not known. */
+  suit: TxDeadline | null;
 }
 
 /**
@@ -216,16 +250,41 @@ export function txRetainageDeadlines(
   } catch {
     affidavit = null;
   }
-  return { notice, affidavit };
+  let filed: TxAffidavitFiled | null = null;
+  try {
+    if (dates.affidavitFiledOn) {
+      const copied = new Set(
+        sends.filter((s) => s.kind === "affidavit-copy").map((s) => s.recipient),
+      );
+      filed = {
+        filedOn: dates.affidavitFiledOn,
+        late: affidavit ? dates.affidavitFiledOn > affidavit.due : null,
+        copy: {
+          ...txAffidavitCopyDue(dates.affidavitFiledOn),
+          missing: TX_NOTICE_RECIPIENTS.filter((r) => !copied.has(r)),
+        },
+        // § 53.158(a) counts from "the last day a claimant may file"; § 53.003(e) may extend that day
+        // past a weekend, but counting from the unextended day can only remind early, never late.
+        suit: affidavit ? txForeclosureSuitDue(affidavit.statutory) : null,
+      };
+    }
+  } catch {
+    filed = null;
+  }
+  return { notice, affidavit, filed };
 }
 
 /** The retainage reminder starts this many days before the lien affidavit's date. */
 export const TX_AFFIDAVIT_REMINDER_DAYS = 30;
+/** The foreclosure suit reminder starts this many days before § 53.158(a)'s date. */
+export const TX_SUIT_REMINDER_DAYS = 60;
 
 /**
  * The cash page's (and the weekly email's) sentences for a Texas job's retainage, while retainage is
  * held: the § 53.057 notice from the day its start is saved until 30 days after a missed date, while
- * a recipient has none recorded; and the § 53.052(d) affidavit in the 30 days up to its date.
+ * a recipient has none recorded; the § 53.052(d) affidavit in the 30 days up to its date, until its
+ * filing is saved; then the § 53.055 copies while one is not recorded (until 30 days after their
+ * date), and the § 53.158(a) suit in the 60 days up to its date.
  */
 export function txRetainageTexts(
   d: TxRetainageDeadlines,
@@ -256,7 +315,29 @@ export function txRetainageTexts(
     }
   }
   const a = d.affidavit;
-  if (a) {
+  const f = d.filed;
+  if (f) {
+    const c = f.copy;
+    const left = days(asOf, c.due);
+    if (c.missing.length > 0 && asOf >= f.filedOn && left >= -TX_MISSED_DAYS_AFTER) {
+      const who = c.missing.map((r) => WHO[r]).join(" and ");
+      const rolled = c.holidays.length ? `, moved past ${c.holidays.join(" and ")}` : "";
+      out.push(
+        left >= 0
+          ? `Texas lien affidavit for retainage filed ${f.filedOn}: send a copy to ${who} ${left === 0 ? "today" : left === 1 ? "tomorrow" : `in ${left} days`}, by ${c.due}${rolled} (Tex. Prop. Code § 53.055), and record it on the job.`
+          : `Texas lien affidavit for retainage filed ${f.filedOn}: its copy to ${who} was due ${c.due} and none is recorded (Tex. Prop. Code § 53.055). If you sent it, record it on the job; if not, ask a construction lawyer whether the lien still holds.`,
+      );
+    }
+    const s = f.suit;
+    if (s) {
+      const until = days(asOf, s.due);
+      if (until >= 0 && until <= TX_SUIT_REMINDER_DAYS) {
+        out.push(
+          `Texas retainage lien (${held} held): a suit to foreclose it must be brought by ${s.due}, ${until === 0 ? "today" : until === 1 ? "tomorrow" : `in ${until} days`}, the first anniversary of the last day to file the affidavit (Tex. Prop. Code § 53.158(a)), unless the record owner agreed in writing to extend it and the agreement was recorded. Talk to a construction lawyer.`,
+        );
+      }
+    }
+  } else if (a) {
     const left = days(asOf, a.due);
     if (left >= 0 && left <= TX_AFFIDAVIT_REMINDER_DAYS) {
       const when = left === 0 ? "today" : left === 1 ? "tomorrow" : `in ${left} days`;
@@ -266,4 +347,158 @@ export function txRetainageTexts(
     }
   }
   return out;
+}
+
+/** The dates a Texas job saves for its lien affidavit for unpaid labor or materials (§ 53.052(b)-(c)). */
+export interface TxWorkAffidavitDates {
+  /** YYYY-MM-DD the company last provided labor or materials (the job's last-furnished day). */
+  lastFurnishedOn: string | null;
+  /** YYYY-MM-DD the affidavit was filed with the county clerk; null until then. */
+  filedOn: string | null;
+}
+
+export interface TxWorkAffidavit {
+  /** § 53.052(b)-(c): null until the last day of work is saved. */
+  affidavit: TxDeadline | null;
+  /** Set once the filing day is saved. */
+  filed: TxAffidavitFiled | null;
+}
+
+/**
+ * The lien affidavit for unpaid work: its last day from the job's last-furnished day, and once filed
+ * the § 53.055 copies (with who has no "lien-affidavit-copy" recorded) and the § 53.158(a) suit.
+ * Dates that do not parse give null rather than an error (the API checks them on save).
+ */
+export function txWorkAffidavit(
+  dates: TxWorkAffidavitDates,
+  residential: boolean,
+  sends: readonly TxSendFacts[],
+): TxWorkAffidavit {
+  let affidavit: TxDeadline | null = null;
+  try {
+    if (dates.lastFurnishedOn) {
+      affidavit = txLienAffidavitDue(dates.lastFurnishedOn.slice(0, 7), residential);
+    }
+  } catch {
+    affidavit = null;
+  }
+  let filed: TxAffidavitFiled | null = null;
+  try {
+    if (dates.filedOn) {
+      const copied = new Set(
+        sends.filter((s) => s.kind === "lien-affidavit-copy").map((s) => s.recipient),
+      );
+      filed = {
+        filedOn: dates.filedOn,
+        late: affidavit ? dates.filedOn > affidavit.due : null,
+        copy: {
+          ...txAffidavitCopyDue(dates.filedOn),
+          missing: TX_NOTICE_RECIPIENTS.filter((r) => !copied.has(r)),
+        },
+        // As for retainage: counted from the unextended last day, so it can only remind early.
+        suit: affidavit ? txForeclosureSuitDue(affidavit.statutory) : null,
+      };
+    }
+  } catch {
+    filed = null;
+  }
+  return { affidavit, filed };
+}
+
+/**
+ * The cash page's (and the weekly email's) sentences for a filed Texas lien affidavit for unpaid work,
+ * while the job's sent pay apps still have a balance: the § 53.055 copies while one is not recorded
+ * (from the filing day until 30 days after their date), and the § 53.158(a) suit in the 60 days up to
+ * its date. Before the filing there is nothing here: the job's lien deadline line reminds to file.
+ */
+export function txWorkAffidavitTexts(
+  d: TxWorkAffidavit,
+  outstandingCents: number,
+  asOf: string,
+): string[] {
+  const f = d.filed;
+  if (!f || outstandingCents <= 0) return [];
+  const owed = formatCents(outstandingCents);
+  const out: string[] = [];
+  const c = f.copy;
+  const left = days(asOf, c.due);
+  if (c.missing.length > 0 && asOf >= f.filedOn && left >= -TX_MISSED_DAYS_AFTER) {
+    const who = c.missing.map((r) => WHO[r]).join(" and ");
+    const rolled = c.holidays.length ? `, moved past ${c.holidays.join(" and ")}` : "";
+    out.push(
+      left >= 0
+        ? `Texas lien affidavit for unpaid work filed ${f.filedOn}: send a copy to ${who} ${left === 0 ? "today" : left === 1 ? "tomorrow" : `in ${left} days`}, by ${c.due}${rolled} (Tex. Prop. Code § 53.055), and record it on the job.`
+        : `Texas lien affidavit for unpaid work filed ${f.filedOn}: its copy to ${who} was due ${c.due} and none is recorded (Tex. Prop. Code § 53.055). If you sent it, record it on the job; if not, ask a construction lawyer whether the lien still holds.`,
+    );
+  }
+  const s = f.suit;
+  if (s) {
+    const until = days(asOf, s.due);
+    if (until >= 0 && until <= TX_SUIT_REMINDER_DAYS) {
+      out.push(
+        `Texas lien for unpaid work (${owed} owed): a suit to foreclose it must be brought by ${s.due}, ${until === 0 ? "today" : until === 1 ? "tomorrow" : `in ${until} days`}, the first anniversary of the last day to file the affidavit (Tex. Prop. Code § 53.158(a)), unless the record owner agreed in writing to extend it and the agreement was recorded. Talk to a construction lawyer.`,
+      );
+    }
+  }
+  return out;
+}
+
+// Part 7 (2026-11-29): the lien affidavit itself (§ 53.054), drafted from the job. Two of its items
+// come from this module: the months of unpaid work (§ 53.054(a)(3)) and each notice of claim sent to
+// the owner with its date and method (§ 53.054(a)(8)), both asked of a claimant other than an
+// original contractor. The form is packages/lien-waivers/src/tx-affidavit.ts.
+
+/** The facts of a recorded notice the affidavit's item 8 lists. */
+export interface TxAffidavitSend extends TxSendFacts {
+  sentOn: string;
+  method: TxDeliveryMethod;
+  tracking: string | null;
+}
+
+/** How each § 53.003(b) method reads in the affidavit's sentence ("sent ..."). */
+const SENT_HOW: Record<TxDeliveryMethod, string> = {
+  "certified-mail": "by certified mail",
+  "in-person": "in person",
+  "traceable-private": "by traceable private delivery with proof of receipt",
+};
+
+/**
+ * The months the job's sent pay apps bill, oldest first: for the retainage affidavit, whose item 3 is
+ * the work the retainage was withheld from, paid or not (§ 53.054(a)(3)).
+ */
+export function txBilledMonths(apps: readonly TxAppBalance[]): { workMonth: string }[] {
+  const months = new Set<string>();
+  for (const a of apps) {
+    if (!a.sent) continue;
+    for (const m of monthsOf(a.periodFrom, a.periodTo)) months.add(m);
+  }
+  return [...months].sort().map((workMonth) => ({ workMonth }));
+}
+
+/** § 53.054(a)(3): the unpaid months, oldest first, as "March 2026, April 2026"; "" when none. */
+export function txAffidavitMonths(months: readonly Pick<TxUnpaidMonth, "workMonth">[]): string {
+  return months.map((m) => txMonthName(m.workMonth)).join(", ");
+}
+
+/**
+ * § 53.054(a)(8): one line per notice of claim recorded as sent to the owner (the § 53.056 monthly
+ * notices and the § 53.057 retainage notice; copies of a filed affidavit are not notices of claim),
+ * oldest first, with its date, what it claimed, the method and the tracking number; "" when none.
+ */
+export function txAffidavitNoticeLines(sends: readonly TxAffidavitSend[]): string {
+  return sends
+    .filter(
+      (s) => s.recipient === "owner" && (s.kind === "labor-materials" || s.kind === "retainage"),
+    )
+    .slice()
+    .sort((a, b) => (a.sentOn < b.sentOn ? -1 : a.sentOn > b.sentOn ? 1 : 0))
+    .map((s) => {
+      const what =
+        s.kind === "retainage"
+          ? "notice of claim for unpaid retainage"
+          : `notice of claim for unpaid labor or materials${s.workMonth ? `, ${txMonthName(s.workMonth)} work` : ""}`;
+      const how = SENT_HOW[s.method] ?? s.method;
+      return `${s.sentOn}: ${what}, sent ${how}${s.tracking ? ` (${s.tracking})` : ""}`;
+    })
+    .join("\n");
 }

@@ -162,3 +162,37 @@ export function delayTotalsText(g: Pick<ActivityDelays, "dayCount" | "hours" | "
   const notStated = g.hoursNotStated ? `, ${g.hoursNotStated} without hours stated` : "";
   return `${days}, ${round2(g.hours)} h lost${notStated}`;
 }
+
+export interface DelayDaysPicked {
+  /** Distinct dates with a recorded delay in the picked part of the log. */
+  days: number;
+  firstOn: string | null;
+  lastOn: string | null;
+}
+
+/**
+ * The days of the log a change order's backup would print: `activityId` (null or "": every
+ * activity) and inclusive `from`/`to` ISO dates, as the attach form picks them. A date counts once
+ * however many reports name a delay on it. It is a count of what the reports record, offered as the
+ * calendar days a time extension asks for only when the user says so: PayApps does not decide how
+ * much time a delay earns.
+ */
+export function delayDaysPicked(
+  log: Pick<DelayLog, "groups">,
+  pick: { activityId?: string | null; from?: string | null; to?: string | null } = {},
+): DelayDaysPicked {
+  const only = pick.activityId || null;
+  const from = pick.from || null;
+  const to = pick.to || null;
+  const dates = new Set<string>();
+  for (const g of log.groups) {
+    if (only !== null && g.activityId !== only) continue;
+    for (const d of g.days) {
+      if (from && d.reportDate < from) continue;
+      if (to && d.reportDate > to) continue;
+      dates.add(d.reportDate);
+    }
+  }
+  const sorted = [...dates].sort();
+  return { days: sorted.length, firstOn: sorted[0] ?? null, lastOn: sorted.at(-1) ?? null };
+}

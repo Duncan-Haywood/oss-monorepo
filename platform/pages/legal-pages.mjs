@@ -29,7 +29,7 @@ export const LEGAL_OPERATOR = Object.freeze({
 });
 
 /** The date the text of these documents last changed. Bump with any edit. */
-export const LEGAL_UPDATED = '2026-11-27';
+export const LEGAL_UPDATED = '2026-12-01';
 
 const esc = (s) => String(s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -215,7 +215,9 @@ ${feedback ? `        <li>Early-access sign-ups: at most one year from the sign-
       tools, guides, research and downloads on it (the "Site"), operated by ${esc(LEGAL_OPERATOR.name)}
       ("we", "us"). By using the Site you agree to them. If you do not agree, do not use the Site. Our
       paid products are governed by their own terms of service, which you accept when you sign up;
-      if those conflict with these, the product terms win for that product.</p>
+      if those conflict with these, the product terms win for that product. Paid products are paid for
+      through Paddle, our merchant of record, with a 30-day money-back guarantee: see the
+      ${link('refunds/', 'Refund Policy')} and ${link('pricing/', 'Pricing')}.</p>
 
       <h2>1. The free tools</h2>
       <p>The free tools are provided free of charge, for general information. They are not legal,

@@ -3,7 +3,7 @@ title: "Re-audit: Retail Pilot Intel counts the right store on the right Rome da
 seo_title: "Store conversion by local day: POS timestamps need a time zone"
 date: 2026-11-28
 tags: [quality-audit, evaluation, retail, retail-pilot-intel]
-description: "Retail Pilot Intel re-checked against its 2026-11-19 audit: the high defect is closed, 6 of 11 fixed, and claims and fitness still miss the bar."
+description: "Retail Pilot Intel re-checked twice: the high defect closed 2026-11-28; by 2026-12-01 it meets the bar on the gates but still has no door-counter import."
 ---
 
 Retail Pilot Intel joins door counts to point-of-sale receipts so a small shop
@@ -95,3 +95,48 @@ fail. Scores are recorded before these fixes; a later round re-checks them.
   hour of that day goes to the day before. Rome is not affected.
 
 These are listed in the product's README under "Known gaps".
+
+## Update, 2026-12-01: second re-audit
+
+A second re-check ([audit file](../../portfolio/quality/audits/2026-12-01-retail-pilot-intel-reaudit.json))
+tested all eight defects from the 2026-11-28 file against `main`, then fixed the
+ones still open, in [PR #20972](https://github.com/Duncan-Haywood/oss-monorepo/pull/20972).
+
+**Verdict: meets the bar on the computed gates, still not finished.**
+Correctness, claims and verification all score 3 and the median is 3. Fitness is
+still 1, because nothing feeds door counts in.
+
+The four fixes recorded on 2026-11-28 hold. A till time with no offset,
+`2026-08-19T23:30:00`, now becomes 21:30 UTC whether the import runs on a UTC
+host or a New York one. That matches Python's `zoneinfo`. `usd` is kept as USD,
+and `US$` is rejected with a reason. The page and `llms.txt` now say
+"source-visible" and label the demo screens. Both rounding mutants that survived
+the last two audits now fail the tests.
+
+The four low defects carried over were all still open. This PR fixes them, and
+each fix comes with a test that fails on the old code:
+
+- Semicolon- and tab-delimited exports now import, and so do files that start
+  with Excel's byte-order mark. A header without the required columns now gets
+  one message that names the missing columns, instead of a "missing" error on
+  every row. Italian header names and euro decimals (`285,00`) still have to be
+  mapped before import.
+- A malformed JSON file in the inbox is named, left where it is and reported.
+  The rest of the inbox still syncs, and the database handle is closed.
+- In Havana and Santiago, where the spring clock change skips midnight, the day
+  now starts at the jump (05:00 UTC in Havana on 2026-03-08), as `zoneinfo`
+  says.
+- The privacy page now covers art. 4 of the Statuto dei Lavoratori. A door camera
+  that can see staff needs an agreement with the union representatives (RSU or
+  RSA), or authorisation from the Ispettorato Nazionale del Lavoro, before it is
+  switched on.
+
+**New this round.** On the autumn night, 02:30 happens twice in Rome. The
+importer read it as the later of the two times (01:30 UTC). `zoneinfo` (fold=0)
+and Temporal's "compatible" rule both take the earlier one, 00:30 UTC. Shops
+are rarely open at that hour, but the same rule now applies everywhere, and a
+test pins it.
+
+Still open: there is no door-counter import, the schema runs on every database
+open, and the till's own Italian headers aren't mapped.
+

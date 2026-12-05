@@ -41,7 +41,8 @@ export const SWORN_STATE_LABELS: Record<SwornState, string> = {
 };
 
 export const swornRowSchema = z.object({
-  name: text(160).min(1, "Enter each party's name"),
+  /** Up to 200, the same as a job-costing vendor, so rows prefilled from commitments always save. */
+  name: text(200).min(1, "Enter each party's name"),
   address: text(300).default(""),
   phone: text(40).default(""),
   /** Type of improvement or work furnished. */
@@ -99,7 +100,7 @@ export const swornDraftSchema = swornStatementSchema.extend({
   projectName: text(200).default(""),
   contractorName: text(200).default(""),
   statementDate: text(10).default(""),
-  rows: z.array(swornRowSchema.extend({ name: text(160).default("") })).max(MAX_SWORN_ROWS),
+  rows: z.array(swornRowSchema.extend({ name: text(200).default("") })).max(MAX_SWORN_ROWS),
 });
 export type SwornDraftInput = z.input<typeof swornDraftSchema>;
 export type SwornDraft = z.output<typeof swornDraftSchema>;
@@ -354,7 +355,10 @@ export function latestPayApp<T extends Pick<PayAppDto, "number">>(apps: readonly
   return apps.reduce<T | null>((a, b) => (a && a.number >= b.number ? a : b), null);
 }
 
-/** The header fields from the job and its latest pay application. */
+/**
+ * The header fields from the job and its latest pay application. `contractorAddress` is the
+ * company's saved mailing address (People and company → Company details), on one line.
+ */
 export function swornHeaderFromProject(
   p: Pick<
     ProjectDetailDto,
@@ -362,6 +366,7 @@ export function swornHeaderFromProject(
   >,
   orgName: string,
   today: string,
+  contractorAddress = "",
 ): Omit<SwornStatementInput, "rows"> {
   const app = latestPayApp(p.payApps);
   return {
@@ -372,7 +377,7 @@ export function swornHeaderFromProject(
     ownerName: p.ownerName ?? "",
     givenTo: p.gcName,
     contractorName: orgName,
-    contractorAddress: "",
+    contractorAddress: contractorAddress.slice(0, 300),
     payApp: app ? `No. ${app.number}, period to ${app.periodTo}` : "",
     statementDate: today,
     contractSumCents: p.sovTotalCents,
@@ -390,3 +395,99 @@ export function swornAffirmation(s: Pick<SwornStatement, "contractorName">): str
 
 export const SWORN_STATEMENT_NOTICE =
   "Prepared with PayApps from the figures entered. The columns follow what Illinois (770 ILCS 60/5) and Michigan (MCL 570.1110) ask a sworn statement to list; the heading, affirmation and notary block are our own words, not either statute's form. Where the owner, lender, title company or statute prescribes a form, copy these figures onto it. Not legal advice. Sign only what you know to be true: a knowingly false sworn statement can be a crime.";
+
+/**
+ * Saved copies: the statement as it was printed for each pay application, kept so last month's can
+ * be printed again exactly as signed, after the draft has moved on to this month's figures. One copy
+ * per pay application: saving again for the same application replaces it (a corrected statement),
+ * and a statement that names no application is keyed by its date instead.
+ */
+export const MAX_SWORN_COPIES = 240;
+
+/** What makes two copies "the same statement": the pay application named, else the date. */
+export function swornCopyKey(s: Pick<SwornStatement, "payApp" | "statementDate">): string {
+  const app = s.payApp.trim().toLowerCase().replace(/\s+/g, " ");
+  return app ? `app:${app}` : `date:${s.statementDate}`;
+}
+
+/** One saved copy as listed (the statement itself is read from its own route). */
+export interface SwornCopyDto {
+  id: string;
+  state: SwornState;
+  payApp: string;
+  statementDate: string;
+  givenTo: string;
+  partyCount: number;
+  owingCents: number;
+  balanceCents: number;
+  /** ISO timestamps: when it was first kept, and when it was last replaced. */
+  createdAt: string;
+  updatedAt: string;
+  savedByName: string | null;
+}
+
+export interface SwornCopyDetailDto extends SwornCopyDto {
+  statement: SwornStatement;
+}
+
+/**
+ * This statement against the last one given on the job. Amounts paid to date and earned to date
+ * (paid + owing + retainage) only go up from one draw to the next, and a party listed once stays
+ * listed: an owner, lender or title company reads the statements side by side, and a party that
+ * drops off or a paid figure that falls is the first thing they ask about. Own forces is left out
+ * (its figures are the contractor's own). Parties are matched by name, ignoring case and spacing;
+ * several rows for one party are added together.
+ */
+export function compareWithPrevious(
+  current: Pick<SwornStatement, "rows" | "statementDate">,
+  previous: Pick<SwornStatement, "rows" | "statementDate" | "payApp">,
+): SwornIssue[] {
+  const issues: SwornIssue[] = [];
+  const label = `the statement given ${previous.statementDate}${previous.payApp ? ` (${previous.payApp})` : ""}`;
+  const byParty = (rows: readonly SwornRow[]) => {
+    const m = new Map<string, { name: string; paid: number; earned: number }>();
+    for (const r of rows) {
+      const k = norm(r.name);
+      if (!k || isOwnForces(r.name)) continue;
+      const e = m.get(k) ?? { name: r.name.trim(), paid: 0, earned: 0 };
+      e.paid += r.paidCents;
+      e.earned += r.paidCents + r.owingCents + r.retainageCents;
+      m.set(k, e);
+    }
+    return m;
+  };
+  if (current.statementDate && current.statementDate < previous.statementDate) {
+    issues.push({
+      level: "warning",
+      where: "Statement date",
+      message: `Dated before ${label}. Check the date, or whether this is meant to replace that one`,
+    });
+  }
+  const now = byParty(current.rows);
+  for (const [k, was] of byParty(previous.rows)) {
+    const is = now.get(k);
+    if (!is) {
+      issues.push({
+        level: "warning",
+        where: was.name,
+        message: `On ${label} but not on this one. Keep a party listed with what it has been paid even when nothing more is owed; one that drops off between statements will be asked about`,
+      });
+      continue;
+    }
+    if (is.paid < was.paid) {
+      issues.push({
+        level: "warning",
+        where: was.name,
+        message: `Already paid is ${formatCents(is.paid)}, less than the ${formatCents(was.paid)} on ${label}. Paid to date only goes up; check the figure, or explain a refund or back-charge with the statement`,
+      });
+    }
+    if (is.earned < was.earned) {
+      issues.push({
+        level: "warning",
+        where: was.name,
+        message: `Paid, owing and retainage come to ${formatCents(is.earned)}, less than the ${formatCents(was.earned)} on ${label}. Work billed last time is still earned; an amount owing then is paid or still owing now`,
+      });
+    }
+  }
+  return issues;
+}

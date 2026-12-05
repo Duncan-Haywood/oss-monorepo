@@ -21,6 +21,12 @@ describe("money", () => {
     assert.equal(amountToCents(0.1 + 0.2), 30);
     assert.equal(amountToCents("-3000.00"), -300000);
     assert.equal(amountToCents(undefined), 0);
+    // Red team 2026-11-30: past 2**53 cents the result was silently inexact; tiny negatives gave -0.
+    assert.throws(() => amountToCents(1e21), RangeError);
+    assert.throws(() => amountToCents("12345678901234567890.12"), RangeError);
+    assert.ok(Object.is(amountToCents(-5e-7), 0));
+    assert.ok(Object.is(amountToCents("-0.004"), 0));
+    assert.equal(amountToCents("90071992547.41"), 9_007_199_254_741);
     assert.throws(() => centsToAmount(1.5), /integer/);
   });
 
@@ -38,7 +44,7 @@ describe("money", () => {
     assert.equal(amountToCents(7), 700);
     assert.equal(amountToCents("0.5"), 50);
     assert.equal(amountToCents(1e-7), 0);
-    assert.equal(amountToCents(-2e21), -2e23);
+    assert.throws(() => amountToCents(-2e21), RangeError); // -2e23 "cents" is not exact
     assert.throws(() => amountToCents("1,234.56"), RangeError);
   });
 
@@ -48,6 +54,9 @@ describe("money", () => {
     assert.equal(applyRateBps(104, 1000), 10);
     assert.equal(applyRateBps(0, 1000), 0);
     assert.equal(applyRateBps(1, 0), 0);
+    // A single cent survives the zero check (red team, 2026-11-29: `r === 1 ? 0` escaped).
+    assert.equal(applyRateBps(1, 10_000), 1);
+    assert.equal(applyRateBps(-1, 10_000), -1);
   });
 
   it("stays exact when amount x rate passes 2**53 (red team, 2026-11-28)", () => {
@@ -56,6 +65,10 @@ describe("money", () => {
     assert.equal(applyRateBps(-1_256_937_572_779, 8181), -1_028_300_628_290);
     assert.equal(applyRateBps(Number.MAX_SAFE_INTEGER, 10_000), Number.MAX_SAFE_INTEGER);
     assert.equal(applyRateBps(7_445_912_308_986_909, 8478), 6_312_644_455_559_101);
+    // Past 2**53 a remainder of half or more still rounds up (red team, 2026-11-29: a mutant that
+    // never rounded up in the BigInt branch escaped, since every case above rounds down).
+    assert.equal(applyRateBps(Number.MAX_SAFE_INTEGER, 5001), 4_504_500_347_295_970);
+    assert.equal(applyRateBps(-Number.MAX_SAFE_INTEGER, 5001), -4_504_500_347_295_970);
   });
 });
 

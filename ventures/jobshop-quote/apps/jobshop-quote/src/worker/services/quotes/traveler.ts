@@ -20,11 +20,28 @@ import { getRateCardDto } from "../ratecard";
 import { getQuote } from "./index";
 import { renderTravelerPdf } from "./traveler-pdf";
 
+/**
+ * The link a traveler operation's QR code opens: the signed-in page that marks the part's job done
+ * through that operation (client route /app/:orgId/quotes/:quoteId/op/:lineId/:n, n = 1 for Op 10).
+ * About 130 bytes on the production host, a version 8 code at level M.
+ */
+export const opDoneUrl = (
+  env: { APP_URL: string },
+  orgId: string,
+  quoteId: string,
+  lineId: string,
+  opsDone: number,
+) =>
+  `${env.APP_URL.replace(/\/+$/, "")}/app/${encodeURIComponent(orgId)}/quotes/${encodeURIComponent(quoteId)}/op/${encodeURIComponent(lineId)}/${opsDone}`;
+
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-/** A real YYYY-MM-DD day: 2026-02-30 is refused, not rolled over to March. */
+/**
+ * A real YYYY-MM-DD day: 2026-02-30 is refused, not rolled over to March, and so is a year before
+ * 1900 (a two-digit typo: a browser date box keeps "26" as 0026, and 0202 would print as is).
+ */
 export function isCalendarDay(v: string): boolean {
-  if (!ISO_DAY.test(v)) return false;
+  if (!ISO_DAY.test(v) || v < "1900") return false;
   const y = Number(v.slice(0, 4));
   const m = Number(v.slice(5, 7));
   const d = Number(v.slice(8, 10));
@@ -37,6 +54,8 @@ export interface TravelerQuery {
   due?: string;
   /** Quantity to make per line id. */
   quantities: Record<string, number>;
+  /** `qr=0`: leave out the code beside each operation (they are printed by default). */
+  noQr?: boolean;
 }
 
 /** Read `due` and `qty.<lineId>` from the query string; bad values are a 400, not a default. */
@@ -49,6 +68,9 @@ export function parseTravelerQuery(query: Record<string, string>): TravelerQuery
         throw badRequest("The due date must be YYYY-MM-DD");
       }
       out.due = v;
+    } else if (k === "qr") {
+      if (v !== "0" && v !== "1") throw badRequest("qr must be 0 or 1");
+      if (v === "0") out.noQr = true;
     } else if (k.startsWith("qty.")) {
       if (v === "") continue;
       const n = Number(v);
@@ -105,10 +127,14 @@ export async function travelerPdf(
       revNumber: q.revNumber,
       customerCompany: q.customerCompany,
       poNumber: q.poNumber,
+      workOrderNumber: q.workOrderNumber,
       dueDate: query.due ?? null,
       printedOn: shopDay(ctx.now(), card.settings.timeZone),
     },
     lines,
+    query.noQr
+      ? undefined
+      : (lineId, opsDone) => opDoneUrl(ctx.env, orgId, quoteId, lineId, opsDone),
   );
   return { bytes, label: `${quoteFileLabel(q.quoteNumber, q.revNumber)} traveler` };
 }

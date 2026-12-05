@@ -104,3 +104,37 @@ test("Miller notice refuses a missing amount, a missing party and a bad date", (
     "lastDay",
   ]);
 });
+
+// Red-team run of 2026-11-28: a notice dated before the last day it claims for rendered, so a
+// claimant could print a notice saying work was last done on a day after the notice itself.
+test("a notice dated before its own last day is refused, naming the last day", () => {
+  const r = renderNotice(millerActNotice(), { ...DATA, noticeDate: "2026-10-01" });
+  assert.equal(r.ok, false);
+  if (r.ok) return;
+  assert.deepEqual(
+    r.errors.map((e) => [e.field, e.code]),
+    [["lastDay", "INVALID_DATE"]],
+  );
+  assert.match(r.errors[0]?.message ?? "", /after the date of the notice/);
+});
+
+test("a notice dated on its last day renders", () => {
+  assert.ok(renderNotice(millerActNotice(), { ...DATA, noticeDate: DATA.lastDay }).ok);
+});
+
+// Red-team run of 2026-11-30: the notice's amount had no check beyond "not blank", so a notice
+// claiming "$0.00", "none" or "1e5" rendered. § 3133(b)(2) asks for the amount claimed "with
+// substantial accuracy"; the same dollars-and-cents check as the Texas affidavit now applies.
+test("Miller notice refuses an amount that is zero or does not read as dollars and cents", () => {
+  for (const amountClaimed of ["$0.00", "none", "-5", "0x10", "1e5", "$48,250.005"]) {
+    const r = renderNotice(millerActNotice(), { ...DATA, amountClaimed });
+    assert.equal(r.ok, false, amountClaimed);
+    if (!r.ok)
+      assert.deepEqual(
+        r.errors.map((e) => [e.field, e.code]),
+        [["amountClaimed", "INVALID_MONEY"]],
+        amountClaimed,
+      );
+  }
+  assert.ok(renderNotice(millerActNotice(), { ...DATA, amountClaimed: "$0.50" }).ok);
+});

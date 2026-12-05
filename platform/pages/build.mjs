@@ -36,7 +36,7 @@ import { promisify } from 'node:util';
 import { decodeEntities } from './entities.mjs';
 import { REFS as CHANNEL_REFS, SOURCE_HOSTS, SOURCE_LABELS, sourceOf } from '../counter/counter.mjs';
 import { FUNNEL_ATTRS, FUNNEL_TOKEN_RE } from '../counter/core.mjs';
-import { buildEngineeringPage, ENGINEERING_PATH, REPO_URL } from './engineering.mjs';
+import { buildEngineeringPage, ENGINEERING_PATH, loadMergesAsync, REPO_URL } from './engineering.mjs';
 import { buildManufacturingPage } from './industry-manufacturing.mjs';
 import { buildConstructionPage, CONSTRUCTION_PATH } from './industry-construction.mjs';
 import { buildPayappsSite } from './payapps-site.mjs';
@@ -52,13 +52,14 @@ import { AGENT_POSTS_DIR, AGENTS_PATH, buildWriting, descriptionHtml, loadPosts,
 import { loadPages, resolvePostTitleClashes } from './page-identity.mjs';
 import { addModulePreloads, flattenWorkerGraphs } from './preload.mjs';
 import { COOKIES_PATH, legalDocuments, legalFooterHtml, PRIVACY_PATH, TERMS_PATH } from './legal-pages.mjs';
+import { paidProductDocuments, PRICING_PATH, REFUNDS_PATH, resolvePaidProducts } from './paid-products-legal.mjs';
 import { applyDir as applyTheme } from '../theme/apply.mjs';
 import { injectDir as injectWebAnalytics, normaliseToken as normaliseAnalyticsToken, resolveToken as resolveAnalyticsToken } from '../analytics/web-analytics.mjs';
 import { buildStories, STORIES_PATH, STORY_VENTURES } from './stories.mjs';
 import { buildProducts, productSitemapPaths, PRODUCT_CARD_CSS, renderProductGrid, PRODUCTS_PATH, INDUSTRIES_PATH, industryPath } from './products.mjs';
 import { PRODUCT_LINES, softwareLines, hardwareLines, INDUSTRIES as BUSINESS_INDUSTRIES, buildFirstHref, usableSentence } from './business.mjs';
 import { buildLab } from './lab.mjs';
-import { buildUpdates, CHANGELOG_PATH, UPDATES_PATH } from './updates.mjs';
+import { buildUpdates, CHANGELOG_MERGES, CHANGELOG_PATH, UPDATES_PATH } from './updates.mjs';
 import { buildQueue, clip, QUEUE_PATH } from './queue.mjs';
 import { AUDIENCES, MIN_AUDIENCE_TOOLS, audienceGroups, audienceMatches, audiencePageId, audiencesFor } from './audiences.mjs';
 import {
@@ -208,7 +209,7 @@ import {
 import { servedPath } from './served-path.mjs';
 import { completeArticleJsonLd } from './article-ld.mjs';
 import { COMPANY_SUMMARY, IN_DEVELOPMENT, INDUSTRIES, LIVE_PRODUCTS, OPEN_FREE } from './company.mjs';
-import { liveIndustries, pruneDoors, renderPageDoor, renderToolDoor } from './front-doors.mjs';
+import { footerPitch, liveIndustries, pruneDoors, renderPageDoor, renderToolDoor } from './front-doors.mjs';
 import { loadFunnel, offerTable, OFFER_ATTR, renderProductOffer } from './product-offer.mjs';
 import { acquireBuildLock, waitForBuildLock } from './build-lock.mjs';
 
@@ -274,6 +275,9 @@ export const ENTRY_CANDIDATES = ['index.html', path.join('site', 'index.html')];
 export const ENTRY_OVERRIDES = {
   // Six electronics calculators behind their own hub page.
   'ai-engineering-academy': 'tools',
+  // Custom-order storefront; apparel/ and jewelry/ beside it hold maker
+  // specs and CAD, which are not published.
+  'for-leya': 'store',
 };
 
 // Pages a venture writes from its own engine at build time: generated-pages.mjs.
@@ -4215,6 +4219,22 @@ const CATEGORY_RULES = [
     card: 'Make and check music in your browser: chant into MIDI choir lines, loudness and true-peak checks, and a release kit.',
     blurb: 'Make and check music in your browser: turn public-domain Gregorian chant into MIDI choir lines with genre backing, check a mix for loudness and true peak, and build a release kit for streaming.',
     test: (slug) => ['chant-forge'].includes(slug),
+  },
+  {
+    // Added 2026-12-01 when `petal-and-wing` would have been the catch-all's
+    // sixth tool (CATCH_ALL_MAX is 5). Listing the six showed no shared axis
+    // among them, and none of the named sections fits: they serve a business,
+    // a seller, a household budget or a developer, while this is a shop a
+    // person orders a garment or a ring from, made to their measurements and
+    // priced at cost plus a stated markup. Like `music`, it starts with one
+    // member; other made-to-order shops belong here, not in `marketplace`
+    // (sellers costing their own goods) or `services` (a business quoting).
+    id: 'made-to-order',
+    title: 'Made-to-order clothing & jewelry',
+    accent: '#7a3b5e',
+    card: 'Clothes and jewelry made for one person, configured in the browser and priced in the open at cost plus a stated markup.',
+    blurb: 'Clothes and jewelry made for one person: pick a piece, tailor it, measure from your phone and see an itemised estimate, priced in the open at cost plus a stated markup.',
+    test: (slug) => ['for-leya'].includes(slug),
   },
 ];
 
@@ -11428,7 +11448,15 @@ const SCROLL_A11Y_SCRIPT = `
  * A classic script, as both were inline. It sits at the end of the body, after
  * the markup it reads, and neither half needs to run before the venture's own
  * module: the counter records a page view and the scroll pass waits for
- * `DOMContentLoaded` or measures immediately, whichever comes first.
+ * `DOMContentLoaded` or measures immediately, whichever comes first. *
+ * Deferred on every page, tool pages included. Until 2026-11-30 the tool-page
+ * footer (`injectChrome`) loaded it parser-blocking while the hub, category,
+ * compare and guide pages already deferred it: on a throttled phone the
+ * parser stopped at the end of the body for the fetch, so first paint and the
+ * venture's own modules waited on it. Deferred, the median of 9 interleaved
+ * loads of /pay-app-guides/ (4x CPU, 150 ms, 1.6 Mbit/s) moved FCP 568 -> 516
+ * ms, LCP 684 -> 616 ms, DOMContentLoaded 968 -> 922 ms and blocking 50 -> 2 ms
+ * (docs/history/pf-site-defer-perf-2026-11-30.md).
  */
 export const CHROME_MODULE_FILE = 'pf-site.js';
 
@@ -12430,7 +12458,7 @@ ${noSla}${isEntry && baseUrl && hasCiChannels(slug) ? renderCiInstall(slug, base
     <p class="pf-support">${sponsorsNote()}</p>
   </div>
 </aside>
-<script src="${escapeHtml(`${toRoot}${CHROME_MODULE_FILE}`)}" ${CHROME_SLUG_ATTR}="${escapeHtml(slug)}"></script>`;
+<script src="${escapeHtml(`${toRoot}${CHROME_MODULE_FILE}`)}" ${CHROME_SLUG_ATTR}="${escapeHtml(slug)}" defer></script>`;
 
   // A link now, not a `<style>` body: one file at the site root, fetched once
   // and served from cache for every other tool on the site. See
@@ -12563,6 +12591,8 @@ export async function addSiteChrome({ outDir, surfaces, baseUrl = DEFAULT_BASE_U
     const related = (relatedTable.get(surface.slug) ?? relatedTools(surfaces, surface.slug)).map(named);
     // The trail's tool name, the same on every page in the tool (`names` above).
     const crumbName = named(surface).title;
+    // The footer's one pitch, the same on every page in the tool.
+    const pitch = footerPitch({ slug: surface.slug, offers, live: liveDoors });
     // Read once per venture; several pages in a directory load the same script.
     const scriptCache = new Map();
     const styleCache = new Map();
@@ -12598,11 +12628,11 @@ export async function addSiteChrome({ outDir, surfaces, baseUrl = DEFAULT_BASE_U
         // electronics academy's index pages are hubs; their calculators are
         // pages inside them).
         browserTool: (names.get(surface.slug)?.browserTool ?? true) || hasOwnControls(html),
-        // One pitch per footer: a tool that already names a specific product
-        // (`product-offer.mjs`) keeps that line and gets no industry door.
-        door: offers.has(surface.slug) ? '' : renderToolDoor({ slug: surface.slug, toRoot, live: liveDoors }),
-        offer: offers.get(surface.slug) ?? null,
-        offerName: offers.has(surface.slug) ? names.get(offers.get(surface.slug).product)?.name : '',
+        // One pitch per footer (`footerPitch`): an open paid bet's door wins,
+        // else the hand-picked product offer, else a door still in development.
+        door: pitch.door ? renderToolDoor({ slug: surface.slug, toRoot, live: liveDoors }) : '',
+        offer: pitch.offer,
+        offerName: pitch.offer ? names.get(pitch.offer.product)?.name : '',
       })), toRoot);
       // After the chrome, which guarantees the canonical this repairs, and read
       // from the venture's *own* markup: a deep SEO page inside a tool has its
@@ -12840,7 +12870,7 @@ export function renderHubSitemap(baseUrl, categoryIds = [], compareProductKeys =
     // reaches only by following a footer link on a page it happened to find.
     .concat([`  <url><loc>${baseUrl}${ABOUT_PATH}</loc></url>`])
     // The legal pages, on the same terms.
-    .concat([PRIVACY_PATH, TERMS_PATH, COOKIES_PATH].map((p) => `  <url><loc>${baseUrl}${p}</loc></url>`))
+    .concat([PRIVACY_PATH, TERMS_PATH, COOKIES_PATH, REFUNDS_PATH, PRICING_PATH].map((p) => `  <url><loc>${baseUrl}${p}</loc></url>`))
     // The assistant's page, on the same terms: hub-level, so listed here or nowhere.
     .concat([`  <url><loc>${baseUrl}${ASK_PATH}</loc></url>`])
     // Open custom development, on the same terms.
@@ -13011,7 +13041,33 @@ export function withLlmsAsOf(text, updated, before) {
   return `${text.replace(/\s+$/, '')}\n\n${line}\n`;
 }
 
-export function renderProductLlmsTxt({ slug, title, description, fullDescription, updated, before }, baseUrl) {
+/**
+ * How a product's own LICENSE reads, for the generated llms.txt. The served
+ * directory is sometimes a subfolder (`ventures/print-atelier/site`), so the
+ * search walks up to the venture root. Before 2026-12-01 every generated file
+ * said "FSL-1.1-MIT-licensed", including for the paid products whose LICENSE
+ * reserves all rights (quality audit 2026-12-01-print-atelier, defect 1).
+ */
+export function productLicenceLabel(sourceDir) {
+  let dir = path.resolve(sourceDir);
+  for (let i = 0; i < 4; i += 1) {
+    const file = path.join(dir, 'LICENSE');
+    if (existsSync(file)) return licenceLabelFromText(readFileSync(file, 'utf8'));
+    if (path.basename(path.dirname(dir)) === 'ventures' || path.dirname(dir) === dir) break;
+    dir = path.dirname(dir);
+  }
+  return null;
+}
+
+export function licenceLabelFromText(text) {
+  const head = String(text).slice(0, 400);
+  if (/Functional Source License,? Version 1\.1,? MIT Future License/i.test(head)) return 'FSL-1.1-MIT-licensed';
+  if (/All rights reserved/i.test(head) && !/Permission is hereby granted/i.test(text)) return 'source-available (all rights reserved, not open source)';
+  if (/^\s*MIT License/i.test(head) || /Permission is hereby granted, free of charge/i.test(text)) return 'MIT-licensed';
+  return null;
+}
+
+export function renderProductLlmsTxt({ slug, title, description, fullDescription, updated, before, licence }, baseUrl) {
   const asOf = llmsAsOfLine(updated, before) ? `\n${llmsAsOfLine(updated, before)}\n` : '';
   const one = (t) => String(t ?? '').replace(/\s+/g, ' ').trim();
   const body = one(fullDescription || description);
@@ -13022,7 +13078,7 @@ export function renderProductLlmsTxt({ slug, title, description, fullDescription
 ## Pages
 
 - [The tool](${baseUrl}${slug}/): the tool itself, with its own notes and disclaimer.
-- [Source and README](https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/${slug}): FSL-1.1-MIT-licensed code, tests and notes.
+- [Source and README](https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/${slug}): ${licence === undefined ? 'FSL-1.1-MIT-licensed' : licence || 'see its LICENSE file for the terms of the'} code, tests and notes.
 - [All tools](${baseUrl}llms.txt): the catalogue this tool belongs to.
 
 ## Limits
@@ -13126,6 +13182,7 @@ export function renderLlmsTxt(surfaces, baseUrl, compareProductGroups = [], guid
     `- [Privacy Policy](${baseUrl}${PRIVACY_PATH}): what the site collects (request data seen by the host, Cloudflare${analyticsOn() ? '; cookieless Cloudflare Web Analytics' : ''}${counterOn() ? '; aggregate daily page counts on a first-party counter' : ''}; email and feedback you send), why, and your rights. The [Terms of Use](${baseUrl}${TERMS_PATH}) and [Cookie Policy](${baseUrl}${COOKIES_PATH}) sit beside it.`,
     `- [Open hardware designs for businesses](${baseUrl}${HARDWARE_PATH}): robots for tennis clubs (ball collection), cleaning companies (floor cleaning) and grounds crews (a wire-free mower), open house plans for builders, and construction robotics research, each with its honest stage. Every design is FSL-1.1-MIT licensed (MIT two years after release) and at the CAD and simulation stage: nothing has been built, nothing is for sale, and there are no prices or dates. Each card links the site's feedback form so a business can say it would use one.`,
     // Full file only: the short index sits at its 50,000-byte cap (build.test.mjs).
+    ...(full ? [`- [Pricing](${baseUrl}${PRICING_PATH}): the paid products sold on this site, each linked to its own plans and prices; the [Refund Policy](${baseUrl}${REFUNDS_PATH}) beside it: payment through Paddle as merchant of record; a full refund within 30 days of the first paid subscription payment (or of a one-off purchase).`] : []),
     ...(full ? [`- [Online sellers](${baseUrl}${ONLINE_SELLERS_PATH}): resellers on eBay, Etsy, Poshmark, Mercari, Whatnot, Depop: profit after fees, payouts, cost of goods, mileage, Schedule C; Seller Books (in development) and free tools.`] : []),
     // Full file only, like the online sellers line (short index at its cap).
     ...(full ? [`- [E-invoicing deadlines and fixes for SMEs and accountants](${baseUrl}${INDUSTRY_E_INVOICING_PATH}): when businesses in Germany, France, Belgium and Poland must send structured e-invoices, each date linked to the official government page with the day it was read; the common problems (rejected invoices, unreadable validation errors, XRechnung vs ZUGFeRD vs Factur-X, accountants with many clients); the free E-invoice Preflight checker, and the paid fix-and-explain product, which is in development (early access only). Not tax advice.`] : []),
@@ -13704,6 +13761,12 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
   const researchBuild = buildResearchPage(outDir, base);
   pending.research = researchBuild;
   researchBuild.catch(() => {});
+  // The changelog's git log (2,500 merges, ~3 s), started now in a child
+  // process and awaited by buildUpdates, so git walks the history while the
+  // build does the rest instead of blocking the main thread
+  // (docs/history/pages-build-perf-2026-11-30-merge-log-off-thread.md).
+  // It never rejects: a failed log resolves to null, as loadMerges returns.
+  const changelogMerges = loadMergesAsync(REPO_ROOT, CHANGELOG_MERGES);
 
   // Listed before the generators run, and anything they rewrite is kept:
   // only what was already on disk, and not the build's own output, is skipped.
@@ -13866,7 +13929,7 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
     const ownLlmsDoc = existsSync(path.join(destination, 'llms.txt'));
     const sourceDate = (file) => sourceDates.get(path.relative(REPO_ROOT, path.join(surface.sourceDir, file)).split(path.sep).join('/'));
     if (!ownLlmsDoc) {
-      await fs.writeFile(path.join(destination, 'llms.txt'), renderProductLlmsTxt({ slug: surface.slug, title, description, fullDescription, updated: sourceDate('index.html'), before: sourceDates.historyStart }, base));
+      await fs.writeFile(path.join(destination, 'llms.txt'), renderProductLlmsTxt({ slug: surface.slug, title, description, fullDescription, updated: sourceDate('index.html'), before: sourceDates.historyStart, licence: productLicenceLabel(surface.sourceDir) }, base));
     } else {
       const own = path.join(destination, 'llms.txt');
       const text = await fs.readFile(own, 'utf8');
@@ -14138,11 +14201,6 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
     .map((entry) => `${RESEARCH_TOPICS_DIR}/${entry.name}`)
     .sort();
 
-  // The engineering status page: what the agent fleet shipped, is working on,
-  // spent and is blocked on, read from the committed run records and history.
-  // `noindex` and in no sitemap; see `engineering.mjs`.
-  await buildEngineeringPage(outDir, base);
-
   // PayApps' own marketing site (paid bet #1), copied in whole from the app's committed
   // static export, without the catalogue chrome (`payapps-site.mjs`). Before the
   // construction page, which links it.
@@ -14151,6 +14209,12 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
   // static app with the paid path dark (`residential-takeoff-app.mjs`). Before the construction
   // page, which links it.
   const residentialTakeoffApp = await buildResidentialTakeoffApp(outDir, { baseUrl: base });
+  // The site-wide Refund Policy and Pricing pages (paid-products-legal.mjs), after every paid
+  // product's own site is written, since each row links the pages that product's site shipped.
+  for (const doc of Object.values(paidProductDocuments({ toRoot: '../', products: resolvePaidProducts(outDir) }))) {
+    await fs.mkdir(path.join(outDir, doc.path), { recursive: true });
+    await fs.writeFile(path.join(outDir, doc.path, 'index.html'), renderLegalPage({ doc, surfaces, baseUrl: base }));
+  }
   const extraSitemaps = [...payappsSite, ...jobshopSite, ...sellerBooksSite].filter((rel) =>
     rel === 'payapps/sitemap.xml' || rel === 'jobshop/sitemap.xml' || rel === 'seller-books/sitemap.xml');
 
@@ -14190,7 +14254,14 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
     researchSlugs: new Set(researchSlugs),
     titles: new Map(surfaces.map((s) => [s.slug, s.title])),
     socialCard: `${base}${SOCIAL_CARD_FILE}`,
+    merges: changelogMerges,
   });
+
+  // The engineering status page: what the agent fleet shipped, is working on,
+  // spent and is blocked on, read from the committed run records and history.
+  // `noindex` and in no sitemap; see `engineering.mjs`. After the updates page,
+  // whose merges it reads (cut to its own 600) instead of a second git log.
+  await buildEngineeringPage(outDir, base, { merges: updatesData?.merges });
 
   // The work queue (see `queue.mjs`): a read-only view of what the agents
   // take next, in prompt.md's order, from the same files they read.

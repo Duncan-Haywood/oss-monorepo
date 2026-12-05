@@ -17,7 +17,16 @@ import {
   type MachineDto,
   type MaterialDto,
 } from "./api";
-import { clean, csvField, type Grid, nameKey, normHeader, readNumber } from "./rate-card-import";
+import {
+  clean,
+  csvField,
+  type Grid,
+  isBlankCell,
+  nameKey,
+  normHeader,
+  plainDecimal,
+  readNumber,
+} from "./rate-card-import";
 
 export interface CutSpeedImportValues {
   machine: string;
@@ -154,7 +163,6 @@ function mapHeader(cells: string[]): Mapped & { hits: number } {
 // Sheet
 
 const TOTAL_ROW = /^(sub-?)?totals?\b|^grand total/i;
-const BLANK = new Set(["", "-", "–"]);
 
 /** Reads a cut chart from a grid of cell text (a CSV, a paste, or one worksheet). Never throws. */
 export function readCutSpeedSheet(grid: Grid): CutSpeedSheet {
@@ -214,7 +222,7 @@ export function readCutSpeedSheet(grid: Grid): CutSpeedSheet {
     for (const [i, col] of m.cols) {
       if (col.field === "machine" || col.field === "material") continue;
       const cell = clean(cells[i] ?? "");
-      if (BLANK.has(cell)) continue;
+      if (isBlankCell(cell)) continue;
       const n = readNumber(cell.replace(/\s*(ipm|in\/min|mm\/min|m\/min|s|sec|ms)\.?$/i, ""));
       if (n === null) {
         errs.push(`${col.label}: "${cell.slice(0, 30)}" is not a number`);
@@ -386,8 +394,7 @@ export function cutSpeedTemplateCsv(): string {
   return `${CUT_SPEED_TEMPLATE_HEADERS.join(",")}\r\n`;
 }
 
-const real = (n: number | null) =>
-  n === null ? "" : /e/i.test(String(n)) ? n.toFixed(12).replace(/\.?0+$/, "") : String(n);
+const real = (n: number | null) => (n === null ? "" : plainDecimal(n));
 
 /**
  * The shop's cut speeds as a CSV (UTF-8 with a byte-order mark), sorted by machine then material,

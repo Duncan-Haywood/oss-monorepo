@@ -193,3 +193,32 @@ export function decodeInputs(source) {
   }
   return result;
 }
+
+/**
+ * What a share link would leave out: rows past MAX_ROWS and requirement text
+ * past MAX_ROW_TEXT (or an opportunity name past MAX_TEXT). The page says so
+ * when the link is copied, so neither sender nor recipient believes a cut note
+ * arrived whole (quality audit 2026-11-19, defect 6).
+ */
+export function shareCuts(inputs) {
+  const items = Array.isArray(inputs && inputs.items) ? inputs.items : [];
+  const droppedRows = Math.max(0, items.length - MAX_ROWS);
+  let cutCells = 0;
+  for (const item of items.slice(0, MAX_ROWS)) {
+    for (const key of ['name', 'owner', 'note']) {
+      const value = item && typeof item[key] === 'string' ? stripControlChars(item[key]).trim() : '';
+      if (value.length > MAX_ROW_TEXT) cutCells += 1;
+    }
+  }
+  const name = inputs && typeof inputs.opportunity === 'string' ? stripControlChars(inputs.opportunity).trim() : '';
+  if (name.length > MAX_TEXT) cutCells += 1;
+  return { droppedRows, cutCells };
+}
+
+/** The notice for `shareCuts`, or '' when nothing is cut. */
+export function shareCutNotice({ droppedRows, cutCells }) {
+  const parts = [];
+  if (droppedRows) parts.push(`${droppedRows} row${droppedRows === 1 ? '' : 's'} past the first ${MAX_ROWS} ${droppedRows === 1 ? 'is' : 'are'} not in the link`);
+  if (cutCells) parts.push(`${cutCells} field${cutCells === 1 ? ' was' : 's were'} cut to ${MAX_ROW_TEXT} characters (the opportunity name to ${MAX_TEXT})`);
+  return parts.length ? `Heads up: ${parts.join('; ')}. Send the Markdown report for the full text.` : '';
+}

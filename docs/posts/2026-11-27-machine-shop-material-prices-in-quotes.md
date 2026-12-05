@@ -2,6 +2,7 @@
 title: "Keeping material prices current in machine-shop quotes"
 seo_title: "Machine shop quoting: keep material prices current"
 date: 2026-11-27
+updated: 2026-11-29
 tags: [jobshop-quote, for-customers, cnc, quoting, materials, ventures]
 description: "Rate cards typed in once quote old metal prices. Date each price, import supplier sheets, keep cwt and metre exact, edit bar setups, see quotes touched."
 ---
@@ -155,6 +156,38 @@ Draft lines priced with the old setup say so, the same way they do for a price c
 was priced with 1018 CRS 1 in round at 0.125 in cut allowance, 144 in bars (3 in remnant); the
 rate card now has 0.1875 in cut allowance, 144 in bars (3 in remnant). Re-price to use it." Sent
 quotes keep what they went out at.
+
+## Tube bought in sticks (added 2026-11-29)
+
+The same bar setup prices bent tube. A tube bender's part starts as a cut length: the drawing's legs
+less the *bend gain* at each bend (the two tangents, 2 × CLR × tan(angle ÷ 2), less the arc the tube
+follows), plus the straight the clamp grips, which is trimmed off after bending, plus the saw kerf.
+Put the developed length on the line as the blank, the grip and kerf on the material row as its cut
+allowance and the stick as its bar length, and the quote counts cut lengths per stick and charges
+whole sticks. The new guide,
+[How to quote tube bending](https://marisstella.app/jobshop/how-to-quote-tube-bending), works a
+made-up stainless seat-back frame with four 90° bends through it. Four bends on a 2 in radius make
+the part 3.43 in shorter than its summed legs, three cut lengths fit a 20 ft stick with 12.92 in of
+drop, and charging whole sticks instead of the length used adds $3.39 a frame at 200 and $57.60 on a
+one-off. Every rate and price in it is invented to show the method, and the guide's table is priced
+to the cent the app gives, both ways, by a test in its code.
+
+## When the customer supplies the material (added 2026-11-29)
+
+The other end of the material question is the job with no material price at all: the customer ships
+castings, forgings or bar and you quote the machining. Marking the line's material customer-supplied
+prices it with no material line, rather than as free stock, but three things change around it. You
+need more castings than parts, because a casting defect (porosity, shrink, short stock) only shows once
+you cut; the quote should say who pays for the machining on a bad one; and the material markup that
+carries some shops' margin is gone. The new guide,
+[How to quote machining castings](https://marisstella.app/jobshop/how-to-quote-castings), works a
+made-up aluminum pump housing three ways. At an assumed 2% shop scrap and 6% casting rejects the
+customer should ship 218 castings for 200 housings. Folding the rejects into the fallout adds $578.00
+to the 200-piece line, while billing the same 13 expected rejects at a stated $15.63 each (the work done
+before the defect shows) would recover $203.19, since fallout prices every extra start through the whole
+routing. The same housing from 6061 billet quotes $99.35 more a part at 200, which is what the
+customer's casting and its pattern have to beat. Every rate, time and reject rate in it is made up, and
+a test prices the guide's table to the cent the app gives, all three ways.
 
 ## What comes next
 

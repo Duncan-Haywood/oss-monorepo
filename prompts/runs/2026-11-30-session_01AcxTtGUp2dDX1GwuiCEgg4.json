@@ -1,0 +1,320 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01AcxTtGUp2dDX1GwuiCEgg4",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T13:07:41Z",
+  "ended": "2026-11-30T13:09:28Z",
+  "wall_minutes": 8.98,
+  "tokens_in": 3633928,
+  "tokens_out": 15737,
+  "cost_usd": 1.6415,
+  "tool_calls": 46,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20682",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "A stray `cat > file` with no heredoc in a probe command blocked on stdin and ran to the 120 s timeout; stopped it with TaskStop."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "Says 'when the same line text appears twice in a file, cover each copy': true here (the retainage wording in lienDeadlineText and stateBondText), but the campaign output does not say which function a line belongs to, so it took a second look to see the escaped copy was stateBondText's."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No post written: a red-team run fixing a wording defect in a paid product's lien panel has no reader-facing story beyond the PR.",
+      "did": "Wrote the findings into the PR body and this record.",
+      "result": "Nothing customer-facing to fold into a post."
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: 245 alerts all claimed, nothing to take. Ideas inbox empty. Route drew redteam. Target: payapps lien-deadline.ts (bet #1, changed in the last 3 days). 12 mutants, 8 caught -> 12/12 after. Guard added: grid over all 33 lien states asserting the rule words never contradict an entered completion date. Verification: pnpm test:unit in apps/payapps 188 files / 1937 passed / 4 skipped; tsc clean; biome clean.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/lien-deadline.test.ts src/shared/deadline-calendar.test.ts src/shared/lien-deadline-parity.test.ts src/shared/miller-log.test.ts src/shared/public-jobs.test.ts src/shared/state-bond.test.ts test/unit/lien-deadline-panel.test.tsx  (in ventures/payapps/apps/payapps)",
+        "seed": 609970830,
+        "commit": "34f69ac39",
+        "sites": 183,
+        "baseline_seconds": 1.1,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+            "line": 287,
+            "col": 22,
+            "operator": "const-plus-one",
+            "before": "completionDays: 180,",
+            "after": "completionDays: 181,",
+            "line_text": "      completionDays: 180,",
+            "caught": true,
+            "seconds": 1.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+            "line": 429,
+            "col": 49,
+            "operator": "const-plus-one",
+            "before": "commercial: { type: \"days_after_last\", days: 90 },",
+            "after": "commercial: { type: \"days_after_last\", days: 91 },",
+            "line_text": "    commercial: { type: \"days_after_last\", days: 90 },",
+            "caught": true,
+            "seconds": 1.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+            "line": 491,
+            "col": 86,
+            "operator": "const-plus-one",
+            "before": "return new Date(Date.UTC(y, m - 1 + months, Math.min(d, last))).toISOString().slice(0, 10);",
+            "after": "return new Date(Date.UTC(y, m - 1 + months, Math.min(d, last))).toISOString().slice(1, 10);",
+            "line_text": "  return new Date(Date.UTC(y, m - 1 + months, Math.min(d, last))).toISOString().slice(0, 10);",
+            "caught": true,
+            "seconds": 1.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+            "line": 497,
+            "col": 36,
+            "operator": "plus-to-minus",
+            "before": "return new Date(Date.UTC(y, m - 1 + months, 15)).toISOString().slice(0, 10);",
+            "after": "return new Date(Date.UTC(y, m - 1 - months, 15)).toISOString().slice(0, 10);",
+            "line_text": "  return new Date(Date.UTC(y, m - 1 + months, 15)).toISOString().slice(0, 10);",
+            "caught": true,
+            "seconds": 1.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+            "line": 553,
+            "col": 30,
+            "operator": "le-to-lt",
+            "before": "if (a.workThisPeriodCents <= 0 || !isCalendarDate(a.periodFrom)) continue;",
+            "after": "if (a.workThisPeriodCents < 0 || !isCalendarDate(a.periodFrom)) continue;",
+            "line_text": "    if (a.workThisPeriodCents <= 0 || !isCalendarDate(a.periodFrom)) continue;",
+            "caught": true,
+            "seconds": 1.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+            "line": 709,
+            "col": 69,
+            "operator": "ge-to-gt",
+            "before": "input.completedOn && (!rule.latestOfOwn || input.completedOn >= fromOn)",
+            "after": "input.completedOn && (!rule.latestOfOwn || input.completedOn > fromOn)",
+            "line_text": "        input.completedOn && (!rule.latestOfOwn || input.completedOn >= fromOn)",
+            "caught": false,
+            "seconds": 1.1,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Nevada completion on the last day of work: the mutant reads it as not entered (usedLast true, 'counted from' words). New test pins completion == last furnished."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+            "line": 751,
+            "col": 44,
+            "operator": "and-to-or",
+            "before": "if (rule.type === \"earlier_of_completion\" && !input.completedOn) {",
+            "after": "if (rule.type === \"earlier_of_completion\" || !input.completedOn) {",
+            "line_text": "  if (rule.type === \"earlier_of_completion\" && !input.completedOn) {",
+            "caught": true,
+            "seconds": 1.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+            "line": 810,
+            "col": 42,
+            "operator": "plus-to-minus",
+            "before": "const owedCents = owed.outstandingCents + owed.retainageHeldCents;",
+            "after": "const owedCents = owed.outstandingCents - owed.retainageHeldCents;",
+            "line_text": "  const owedCents = owed.outstandingCents + owed.retainageHeldCents;",
+            "caught": true,
+            "seconds": 1.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+            "line": 814,
+            "col": 38,
+            "operator": "lt-to-le",
+            "before": "if (left > LIEN_REMIND_DAYS || left < -LIEN_PASSED_DAYS) return null;",
+            "after": "if (left > LIEN_REMIND_DAYS || left <= -LIEN_PASSED_DAYS) return null;",
+            "line_text": "  if (left > LIEN_REMIND_DAYS || left < -LIEN_PASSED_DAYS) return null;",
+            "caught": false,
+            "seconds": 1.1,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No test sat on the 30th day after; new test checks day 30 shows and day 31 is silent."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+            "line": 822,
+            "col": 12,
+            "operator": "eq-flip",
+            "before": "d.basis === \"entered\"",
+            "after": "d.basis !== \"entered\"",
+            "line_text": "    d.basis === \"entered\"",
+            "caught": true,
+            "seconds": 1.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+            "line": 862,
+            "col": 57,
+            "operator": "gt-to-ge",
+            "before": "owed.retainageHeldCents > 0 && owed.outstandingCents > 0",
+            "after": "owed.retainageHeldCents > 0 && owed.outstandingCents >= 0",
+            "line_text": "    owed.retainageHeldCents > 0 && owed.outstandingCents > 0",
+            "caught": false,
+            "seconds": 1.1,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "stateBondText's own copy of the retainage wording was untested (lienDeadlineText's copy was). New state-bond test covers outstanding 0 and 1 cent."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+            "line": 862,
+            "col": 59,
+            "operator": "const-plus-one",
+            "before": "owed.retainageHeldCents > 0 && owed.outstandingCents > 0",
+            "after": "owed.retainageHeldCents > 0 && owed.outstandingCents > 1",
+            "line_text": "    owed.retainageHeldCents > 0 && owed.outstandingCents > 0",
+            "caught": false,
+            "seconds": 1.1,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "stateBondText's own copy of the retainage wording was untested (lienDeadlineText's copy was). New state-bond test covers outstanding 0 and 1 cent."
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/payapps/apps/payapps/src/shared/lien-deadline.ts",
+        "issue": "Nevada (latest-of rule): with a completion date entered before the last day of work, the job page's rule read '90 days after completion ... (counted from your last furnishing, which cannot be later than completion)', contradicting the date the user just entered, and flagged usedLastFurnishingAsCompletion although completion was entered. The date itself was right; the free calculator's wording was right. Fixed wording and flag; grid test over all 33 states guards the class.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20682"
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "4b4c986a-dbe6-53f1-b48f-6f46873c5340",
+    "transcripts": 1,
+    "first": "2026-11-30T13:07:41Z",
+    "last": "2026-11-30T13:16:40Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 44,
+        "input": 86,
+        "output": 15737,
+        "thinking": 3857,
+        "cache_read": 3556959,
+        "cache_write_5m": 0,
+        "cache_write_1h": 76883,
+        "api_equivalent_usd": 1.6415,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 44,
+      "input": 86,
+      "output": 15737,
+      "thinking": 3857,
+      "cache_read": 3556959,
+      "cache_write_5m": 0,
+      "cache_write_1h": 76883,
+      "api_equivalent_usd": 1.6415,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.979,
+    "tool_calls": 46,
+    "tools": {
+      "Bash": 42,
+      "Edit": 2,
+      "ToolSearch": 1,
+      "TaskStop": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.98,
+      "active_minutes": 8.98,
+      "model_minutes": 3.39,
+      "tool_minutes": 5.59,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "an engineer seeding and triaging 12 mutants, finding and fixing one wording defect with tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 182.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

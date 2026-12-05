@@ -11,6 +11,7 @@ import type {
   PriceItemDto,
   PriceListDto,
   PriceMergeDto,
+  ProjectDetailDto,
   ProjectDto,
 } from "@shared/api/types";
 import {
@@ -24,13 +25,21 @@ import {
   type EstimateLineInput,
   type EstimateRates,
   jobFromEstimate,
+  knownSpelling,
+  lineVendor,
   MAX_ESTIMATE_LINES,
   MAX_MARKUP_BPS,
+  MAX_VENDOR_LENGTH,
+  purchaseOrdersFromEstimate,
+  subcontractsFromEstimate,
+  VENDOR_CATEGORIES,
+  withKnownSpellings,
 } from "@shared/estimate";
 import type { ImportedEstimateLine } from "@shared/estimate-import";
 import { COST_CATEGORIES, COST_CATEGORY_LABELS, type CostCategory } from "@shared/job-cost";
 import { formatBps, formatCents, parsePercentToBps } from "@shared/money";
 import { itemsFromLines, linesOnList, priceKey, searchItems } from "@shared/price-list";
+import { vendorKey } from "@shared/sub-certificates";
 import {
   extendCents,
   formatUnitPrice,
@@ -46,7 +55,8 @@ import { ErrorText } from "../components/error";
 import { EstimateEmailDraft } from "../components/estimate-email";
 import { EstimateImport } from "../components/estimate-import";
 import { meQuery } from "../components/layout";
-import { api, orgPath } from "../lib/api";
+import { type RevisionChangeOrder, TakeoffRevisionPanel } from "../components/takeoff-revision";
+import { api, orgPath, projectPath } from "../lib/api";
 import { mergeMessage } from "./price-list";
 
 const STATUS_CLASS: Record<EstimateSummaryDto["status"], string> = {
@@ -368,10 +378,12 @@ export interface LineForm {
   quantity: string;
   unit: string;
   unitCost: string;
+  /** Whose quote the line carries: the sub, or the supplier on material and equipment lines. */
+  vendor: string;
 }
 
 let lineKey = 0;
-const lineFormOf = (l: EstimateDetailDto["lines"][number]): LineForm => ({
+const lineFormOf = (l: EstimateLineInput): LineForm => ({
   key: ++lineKey,
   bidItem: l.bidItem,
   category: l.category,
@@ -379,6 +391,7 @@ const lineFormOf = (l: EstimateDetailDto["lines"][number]): LineForm => ({
   quantity: quantityDecimal(l.quantityMilli),
   unit: l.unit ?? "",
   unitCost: unitPriceDecimal(l.unitCostMicros),
+  vendor: l.vendor ?? "",
 });
 
 const isBlank = (r: LineForm) =>
@@ -398,6 +411,7 @@ export function withImported(rows: LineForm[], lines: ImportedEstimateLine[]): L
       quantity: quantityDecimal(l.quantityMilli),
       unit: l.unit ?? "",
       unitCost: unitPriceDecimal(l.unitCostMicros),
+      vendor: l.vendor ?? "",
     })),
   ].slice(0, MAX_ESTIMATE_LINES);
 }
@@ -412,6 +426,7 @@ export function rowFromPrice(item: PriceItemDto, bidItem: string): LineForm {
     quantity: "",
     unit: item.unit ?? "",
     unitCost: unitPriceDecimal(item.unitCostMicros),
+    vendor: "",
   };
 }
 
@@ -452,6 +467,7 @@ export function parseLines(rows: LineForm[]): { lines: EstimateLineInput[] } | {
       quantityMilli: q,
       unit: r.unit.trim() || null,
       unitCostMicros: u,
+      vendor: lineVendor(r),
     });
   }
   return { lines };
@@ -473,6 +489,10 @@ export function EstimatePage() {
     contractDate: string;
     retainage: string;
     accepted: string[];
+    /** Make each sub's quote a subcontract on the job. */
+    subcontracts: boolean;
+    /** Make each supplier's quote a purchase order on the job. */
+    purchaseOrders: boolean;
   } | null>(null);
   const [alts, setAlts] = useState<Alternates | null>(null);
   const [pick, setPick] = useState<{ query: string; category: CostCategory | "" } | null>(null);
@@ -527,10 +547,13 @@ export function EstimatePage() {
   });
   const markWon = useMutation({
     mutationFn: (body: Record<string, unknown>) =>
-      api<{ estimate: EstimateDetailDto; project: ProjectDto; budgetsSet: boolean }>(
-        `${path}/win`,
-        { method: "POST", body },
-      ),
+      api<{
+        estimate: EstimateDetailDto;
+        project: ProjectDto;
+        budgetsSet: boolean;
+        subcontractsAdded: number;
+        purchaseOrdersAdded: number;
+      }>(`${path}/win`, { method: "POST", body }),
     onSuccess: async (r) => {
       await refresh(r.estimate);
       await qc.invalidateQueries({ queryKey: ["projects", orgId] });
@@ -539,6 +562,21 @@ export function EstimatePage() {
         params: { orgId, projectId: r.project.id },
       });
     },
+  });
+  // A won bid's revised takeoff becomes a pending change order on its job.
+  const wonProjectId = q.data?.status === "won" ? q.data.projectId : null;
+  const wonJob = useQuery({
+    queryKey: ["project", orgId, wonProjectId],
+    queryFn: () => api<ProjectDetailDto>(projectPath(orgId, wonProjectId ?? "")),
+    enabled: wonProjectId !== null,
+  });
+  const revisionCo = useMutation({
+    mutationFn: (co: RevisionChangeOrder) =>
+      api<ProjectDetailDto>(projectPath(orgId, wonProjectId ?? "", "/change-orders"), {
+        method: "POST",
+        body: { number: co.number, description: co.description, items: co.items },
+      }),
+    onSuccess: (d) => qc.setQueryData(["project", orgId, wonProjectId], d),
   });
   const remove = useMutation({
     mutationFn: () => api(path, { method: "DELETE" }),
@@ -572,6 +610,14 @@ export function EstimatePage() {
   const job = win
     ? jobFromEstimate({ bidItems: e.bidItems, totals: e.totals, lineCostCents: [] }, win.accepted)
     : null;
+  const saved = {
+    bidItems: e.bidItems,
+    totals: e.totals,
+    lineCostCents: e.lines.map((l) => l.costCents),
+  };
+  const known = e.knownVendors ?? [];
+  const subs = win ? subcontractsFromEstimate(e.lines, saved, win.accepted, known) : [];
+  const orders = win ? purchaseOrdersFromEstimate(e.lines, saved, win.accepted, known) : [];
   const dirtyLines =
     "lines" in parsed &&
     (!sameAlts(liveAlts, e.alternates) ||
@@ -584,10 +630,12 @@ export function EstimatePage() {
             quantityMilli: l.quantityMilli,
             unit: l.unit,
             unitCostMicros: l.unitCostMicros,
+            vendor: l.vendor,
           })),
         ));
   const setRow = (i: number, patch: Partial<LineForm>) =>
     setRows(rows.map((r, k) => (k === i ? { ...r, ...patch } : r)));
+  const respelled = withKnownSpellings(rows, known);
   const lastItem = rows.length ? (rows[rows.length - 1]?.bidItem ?? "") : "";
   const listItems = prices.data?.items ?? [];
   const listPrices = withListPrices(rows, listItems);
@@ -655,6 +703,25 @@ export function EstimatePage() {
           Lines with the same bid item add up to one line on the proposal, and one line of the job's
           schedule of values when you win.
         </p>
+        {!locked && respelled.changed > 0 && (
+          <p className="mb-2 text-xs text-slate-600">
+            {respelled.changed === 1
+              ? "1 line names a sub or supplier"
+              : `${respelled.changed} lines name subs or suppliers`}{" "}
+            spelled differently from your jobs.{" "}
+            <button type="button" className="underline" onClick={() => setRows(respelled.rows)}>
+              Use your jobs' spellings
+            </button>{" "}
+            (then Save lines; amounts do not change).
+          </p>
+        )}
+        {known.length > 0 && (
+          <datalist id="estimate-known-vendors">
+            {known.map((v) => (
+              <option key={v} value={v} />
+            ))}
+          </datalist>
+        )}
         <table className="w-full min-w-[760px] text-sm">
           <thead>
             <tr className="text-left text-slate-500">
@@ -704,6 +771,54 @@ export function EstimatePage() {
                       value={r.description}
                       onChange={(ev) => setRow(i, { description: ev.target.value })}
                     />
+                    {VENDOR_CATEGORIES.includes(r.category) && (
+                      <input
+                        className="input mt-1"
+                        aria-label={r.category === "subcontract" ? "Subcontractor" : "Supplier"}
+                        placeholder={
+                          r.category === "subcontract"
+                            ? "Sub (from the quote)"
+                            : r.category === "equipment"
+                              ? "Rental house (from the quote)"
+                              : "Supplier (from the quote)"
+                        }
+                        maxLength={MAX_VENDOR_LENGTH}
+                        disabled={locked}
+                        value={r.vendor}
+                        list={known.length ? "estimate-known-vendors" : undefined}
+                        onChange={(ev) => setRow(i, { vendor: ev.target.value })}
+                      />
+                    )}
+                    {VENDOR_CATEGORIES.includes(r.category) &&
+                      (() => {
+                        const as = knownSpelling(r.vendor, known);
+                        if (!as) return null;
+                        const same = withKnownSpellings(rows, known, vendorKey(r.vendor)).changed;
+                        return (
+                          <p className="mt-1 text-xs text-slate-500">
+                            On your jobs as {as}; the won job uses that name.
+                            {!locked && (
+                              <>
+                                {" "}
+                                <button
+                                  type="button"
+                                  className="underline"
+                                  aria-label={`Use ${as} on this bid`}
+                                  onClick={() =>
+                                    setRows(
+                                      withKnownSpellings(rows, known, vendorKey(r.vendor)).rows,
+                                    )
+                                  }
+                                >
+                                  {same > 1
+                                    ? `Use that name on the ${same} lines`
+                                    : "Use that name on this bid"}
+                                </button>
+                              </>
+                            )}
+                          </p>
+                        );
+                      })()}
                   </td>
                   <td>
                     <input
@@ -766,6 +881,7 @@ export function EstimatePage() {
                     quantity: "",
                     unit: "",
                     unitCost: "",
+                    vendor: "",
                   },
                 ])
               }
@@ -921,6 +1037,39 @@ export function EstimatePage() {
             />
           </div>
         )}
+        {!locked && "lines" in parsed && parsed.lines.length > 0 && (
+          <div className="mt-2">
+            <TakeoffRevisionPanel
+              label={e.label}
+              bidLines={parsed.lines}
+              rates={rates}
+              alternates={liveAlts}
+              onApply={(lines) => setRows(lines.map(lineFormOf))}
+              planPath={`${path}/takeoff-plan`}
+            />
+          </div>
+        )}
+        {locked && wonJob.data && (
+          <div className="mt-2">
+            <TakeoffRevisionPanel
+              label={e.label}
+              bidLines={e.lines}
+              rates={rates}
+              alternates={e.alternates}
+              planPath={`${path}/takeoff-plan`}
+              won={{
+                accepted: e.acceptedAlternates,
+                sov: wonJob.data.sovLines,
+                changeOrderNumbers: wonJob.data.changeOrders.map((c) => c.number),
+                onChangeOrder: (co) => revisionCo.mutate(co),
+                pending: revisionCo.isPending,
+                created: revisionCo.isSuccess,
+                budgets: e.budgetsOnWin,
+              }}
+            />
+            <ErrorText error={revisionCo.error} />
+          </div>
+        )}
         <ErrorText error={saveLines.error} />
       </section>
 
@@ -1050,7 +1199,15 @@ export function EstimatePage() {
               type="button"
               className="btn"
               disabled={e.winProblems.length > 0 || dirtyLines}
-              onClick={() => setWin({ contractDate: "", retainage: "10", accepted: [] })}
+              onClick={() =>
+                setWin({
+                  contractDate: "",
+                  retainage: "10",
+                  accepted: [],
+                  subcontracts: true,
+                  purchaseOrders: true,
+                })
+              }
             >
               Won: start the job
             </button>
@@ -1132,6 +1289,45 @@ export function EstimatePage() {
                   ? "Each line's cost budget is set to the bid item's cost with tax."
                   : "Cost budgets come with job costing on Crew and up; the schedule of values is set either way."}
               </p>
+              {e.budgetsOnWin && subs.length > 0 && (
+                <label className="flex items-start gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    className="mt-1"
+                    checked={win.subcontracts}
+                    onChange={(ev) => setWin({ ...win, subcontracts: ev.target.checked })}
+                  />
+                  <span>
+                    Add the subs' quotes as subcontracts on the job ({subs.length}:{" "}
+                    {subs
+                      .slice(0, 3)
+                      .map((s) => `${s.vendor} ${formatCents(s.amountCents)}`)
+                      .join(", ")}
+                    {subs.length > 3 ? `, and ${subs.length - 3} more` : ""}), so job costing counts
+                    them as cost to come. Change the amounts once the subcontracts are signed.
+                  </span>
+                </label>
+              )}
+              {e.budgetsOnWin && orders.length > 0 && (
+                <label className="flex items-start gap-2 text-sm">
+                  <input
+                    type="checkbox"
+                    className="mt-1"
+                    checked={win.purchaseOrders}
+                    onChange={(ev) => setWin({ ...win, purchaseOrders: ev.target.checked })}
+                  />
+                  <span>
+                    Add the suppliers' quotes as purchase orders on the job ({orders.length}:{" "}
+                    {orders
+                      .slice(0, 3)
+                      .map((o) => `${o.vendor} ${formatCents(o.amountCents)}`)
+                      .join(", ")}
+                    {orders.length > 3 ? `, and ${orders.length - 3} more` : ""}), so job costing
+                    counts the material and rentals as cost to come. Material includes its share of
+                    the sales tax. Change the amounts once the orders are placed.
+                  </span>
+                </label>
+              )}
               <div className="grid gap-3 sm:grid-cols-2">
                 <Field
                   label="Contract date"
@@ -1156,6 +1352,8 @@ export function EstimatePage() {
                     contractDate: win.contractDate || null,
                     retainagePctBps: bps,
                     acceptedAlternates: win.accepted,
+                    subcontracts: win.subcontracts,
+                    purchaseOrders: win.purchaseOrders,
                   });
                 }}
               >

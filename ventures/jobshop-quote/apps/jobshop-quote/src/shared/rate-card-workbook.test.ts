@@ -63,6 +63,9 @@ const finishing: FinishingOpDto[] = [
     perPartCents: 350,
     lotChargeCents: 15_000,
     outsideService: true,
+    // A code of digits with a leading zero stays text in Excel, so it imports unchanged.
+    vendor: "Acme Plating",
+    supplierCode: "0042",
     leadDays: 7,
     active: true,
   },
@@ -83,12 +86,16 @@ const card: RateCardDto = {
     defaultLeadTimeText: null,
     quoteTerms: null,
     emailSignature: null,
+    followUpTemplate: null,
     prefillRepeatParts: true,
     defaultFalloutBps: null,
     timeZone: null,
     currency: null,
     hasLogo: false,
     materialPriceMaxAgeDays: 90,
+    workOrderPrefix: null,
+    workOrderStart: null,
+    shiftStart: null,
   },
   machines: [
     machine({}),
@@ -162,6 +169,24 @@ describe("rate card workbook", () => {
     expect(got[3]?.[want[0]?.indexOf("Stock description") ?? -1]).toBe("1.50");
     // The formula-looking name comes back without the CSV's protective apostrophe, as typed.
     expect((await tabGrid("Machines")).map((r) => r[0])).toContain("=HYPERLINK(1)");
+    const fin = await tabGrid("Finishing");
+    expect(fin[1]?.[fin[0]?.indexOf("Supplier code") ?? -1]).toBe("0042");
+    expect(fin[1]?.[fin[0]?.indexOf("Vendor") ?? -1]).toBe("Acme Plating");
+    const sheet = rateCardWorkbookSheets(card).find((t) => t.name === "Finishing");
+    const header = sheet?.grid[0] ?? [];
+    expect(sheet?.textColumns).toContain(header.indexOf("Supplier code"));
+    // Number columns stay numbers in Excel (a text cell would not add up or sort).
+    for (const h of ["Per-part charge", "Lot charge", "Lead days"]) {
+      const i = header.findIndex((x) => x.trim().toLowerCase() === h.toLowerCase());
+      if (i >= 0) expect(sheet?.textColumns).not.toContain(i);
+    }
+    const machines = rateCardWorkbookSheets(card).find((t) => t.name === "Machines");
+    const numeric = (machines?.grid[0] ?? []).flatMap((h, i) =>
+      /rate|minutes|seconds|feed|speed/i.test(h) ? [i] : [],
+    );
+    expect(numeric.length).toBeGreaterThan(0);
+    for (const i of numeric) expect(machines?.textColumns).not.toContain(i);
+    expect(machines?.textColumns).toContain(0);
   });
 
   it.each(["machines", "materials", "finishing-ops"] as const)(
@@ -246,5 +271,8 @@ describe("rate card workbook", () => {
     expect(sheetKindFor(" machines ")).toBe("machines");
     expect(sheetKindFor("Outside services")).toBe("finishing-ops");
     expect(sheetKindFor("Sheet1")).toBeNull();
+    // Digits are part of the name: "Settings 2024" is not the settings tab.
+    expect(sheetKindFor("Settings2024")).toBeNull();
+    expect(sheetKindFor("Machines9")).toBeNull();
   });
 });

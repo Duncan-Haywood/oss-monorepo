@@ -265,6 +265,56 @@ describe("buildNyCpr", () => {
     expect(n.duesCents).toBe(0);
   });
 
+  // Guards from the 2026-11-30 red-team run (each failed a seeded mutant that escaped).
+  it("takes the WH-347 middle initial when the New York middle name is blank", () => {
+    const r = buildNyCpr(payroll(), job, workers, ids);
+    expect(r.employees[0]?.middleName).toBe("M");
+    expect(r.xml).toContain("<middleName>M</middleName>");
+    const named = buildNyCpr(
+      payroll(),
+      job,
+      [{ ...workers[0], middleName: "Michael" }, workers[1]],
+      ids,
+    );
+    expect(named.employees[0]?.middleName).toBe("Michael");
+  });
+
+  it("the second address line holds 42 characters and no more", () => {
+    const at = (n: number) =>
+      buildNyCpr(payroll(), job, [{ ...workers[0], address2: "x".repeat(n) }, workers[1]], ids);
+    expect(at(42).xml).not.toBeNull();
+    const over = at(43);
+    expect(over.xml).toBeNull();
+    expect(
+      over.issues.some((i) => i.message.includes("second address line") && i.level === "error"),
+    ).toBe(true);
+  });
+
+  it("a plan with no credit for the worker adds no zero-rate supplement", () => {
+    // Johnson's credits are [1_200, 0]: the annuity plan pays her nothing.
+    const r = buildNyCpr(payroll(), job, workers, ids);
+    const b = r.employees[1]?.supplements ?? [];
+    expect(b.map((s) => s.type)).toEqual(["Health/Welfare", "Other Benefit (Type)"]);
+    expect(b.every((s) => s.stRateCents > 0 && s.otRateCents > 0)).toBe(true);
+  });
+
+  it("net pay of exactly zero is allowed; below zero is an error", () => {
+    const base = buildNyCpr(payroll(), job, workers, ids).employees[1];
+    if (!base) throw new Error("second employee");
+    const withOther = (otherCents: number) => {
+      const p = payroll();
+      const w1 = { ...p.workers[1], otherCents, otherNote: "Garnishment" };
+      return buildNyCpr(payroll({ workers: [p.workers[0], w1] }), job, workers, ids);
+    };
+    const zero = withOther(base.netCents);
+    expect(zero.employees[1]?.netCents).toBe(0);
+    expect(zero.issues.some((i) => i.message.includes("Net pay is below zero"))).toBe(false);
+    const below = withOther(base.netCents + 1);
+    expect(below.employees[1]?.netCents).toBe(-1);
+    expect(below.issues.some((i) => i.message.includes("Net pay is below zero"))).toBe(true);
+    expect(below.xml).toBeNull();
+  });
+
   // NYSDOL's XSD is not vendored (it is NYSDOL's file); point NY_CPR_XSD at a downloaded copy of
   // https://dol.ny.gov/certpayrollxsd (a zip holding NYDOL_CertPayroll UPDATED.xsd) to check the
   // output with xmllint.

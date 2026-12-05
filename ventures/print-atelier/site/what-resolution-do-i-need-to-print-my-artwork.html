@@ -61,7 +61,7 @@
       "name": "Why does my file pass at one size and fail at another?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Because the pixel count is fixed and the inches are not. Spreading the same pixels over a larger sheet lowers the implied DPI in direct proportion, so a master that comfortably clears a floor at 8x10 can be less than half of it at 16x20 and a quarter of it at 24x30. This is the most common surprise for an artist listing one file at several sizes, and it is why it is worth checking against the largest size you plan to offer rather than the smallest."
+        "text": "Because the pixel count is fixed and the inches are not. Spreading the same pixels over a larger sheet lowers the implied DPI in direct proportion, so a master has half its 8x10 DPI at 16x20 and a third of it at 24x30 (8/16 and 8/24), so one that comfortably clears a floor at 8x10 can fall well below it at the larger sizes. This is the most common surprise for an artist listing one file at several sizes, and it is why it is worth checking against the largest size you plan to offer rather than the smallest."
       }
     }
   ]
@@ -161,7 +161,7 @@
   <h3>Does the DPI setting saved in the file matter?</h3>
   <p>Not for whether the file is big enough. The DPI field stored in a JPEG or TIFF header is only a suggested print size; it carries no pixels with it, and changing it from 72 to 300 in an image editor without resampling leaves the file identical. What matters is the pixel dimensions and the inches you are printing them across. That is why the checker on this site reads the actual decoded width and height rather than trusting the metadata.</p>
   <h3>Why does my file pass at one size and fail at another?</h3>
-  <p>Because the pixel count is fixed and the inches are not. Spreading the same pixels over a larger sheet lowers the implied DPI in direct proportion, so a master that comfortably clears a floor at 8x10 can be less than half of it at 16x20 and a quarter of it at 24x30. This is the most common surprise for an artist listing one file at several sizes, and it is why it is worth checking against the largest size you plan to offer rather than the smallest.</p>
+  <p>Because the pixel count is fixed and the inches are not. Spreading the same pixels over a larger sheet lowers the implied DPI in direct proportion, so a master has half its 8x10 DPI at 16x20 and a third of it at 24x30 (8/16 and 8/24), so one that comfortably clears a floor at 8x10 can fall well below it at the larger sizes. This is the most common surprise for an artist listing one file at several sizes, and it is why it is worth checking against the largest size you plan to offer rather than the smallest.</p>
 
   <footer>
     <h2>Disclaimer</h2>

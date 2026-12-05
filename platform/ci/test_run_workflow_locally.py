@@ -265,6 +265,20 @@ class Collect(unittest.TestCase):
         self.assertEqual(steps[0].status, "skipped")
         self.assertIn("expression", steps[0].reason)
 
+    def test_a_step_that_narrows_the_checkout_is_skipped_and_later_steps_still_run(self):
+        steps, _ = self.collect("""
+            jobs:
+              a:
+                steps:
+                  - name: narrow
+                    run: git sparse-checkout set --no-cone /platform/ci/
+                  - name: check
+                    run: echo checked
+        """)
+        self.assertEqual([s.status for s in steps], ["skipped", "pending"])
+        self.assertTrue(steps[0].narrows)
+        self.assertIn("full tree", steps[0].reason)
+
     def test_a_step_whose_env_needs_an_expression_is_skipped(self):
         """`priv-portfolio-pages.yml`'s post-deploy check: the command is plain
         bash, but PAGE_URL comes from the deploy action's output, so locally
@@ -404,11 +418,26 @@ class Screen(unittest.TestCase):
     def test_branch_deletion_is_refused(self):
         self.assertIsNotNone(self.screened("git push origin --delete stale"))
 
+    def test_sparse_checkout_of_the_local_clone_is_skipped_not_run(self):
+        step = runner.Step("j", "n", 'git sparse-checkout set --no-cone "${patterns[@]}"', ".")
+        self.assertIsNone(runner.screen(step))  # the job is not held
+        runner.execute(step, 5)
+        self.assertEqual(step.status, "skipped")
+        self.assertIn("sparse-checkout", step.reason)
+        self.assertIsNone(runner.checkout_only(runner.Step("j", "n", "git sparse-checkout list", ".")))
+
     def test_infra_apply_is_refused(self):
         self.assertEqual(self.screened("tofu apply -auto-approve"), "infra apply")
 
     def test_a_github_api_write_is_refused(self):
         self.assertIsNotNone(self.screened("gh api repos/x/y -X DELETE"))
+
+    def test_narrowing_the_checkout_is_caught_and_listing_is_not(self):
+        # Skipped at parse time (NARROWS_CHECKOUT), not refused: the job's other steps still run.
+        self.assertIsNone(self.screened("git sparse-checkout set --no-cone a b"))
+        self.assertTrue(runner.NARROWS_CHECKOUT.search('git sparse-checkout set --no-cone "${p[@]}"'))
+        self.assertTrue(runner.NARROWS_CHECKOUT.search("git sparse-checkout add ventures/x"))
+        self.assertIsNone(runner.NARROWS_CHECKOUT.search("git sparse-checkout list"))
 
     def test_a_github_api_read_is_allowed(self):
         self.assertIsNone(self.screened("gh api repos/x/y/commits"))
@@ -662,6 +691,17 @@ class Execute(unittest.TestCase):
         on it. Under /bin/sh `set -o pipefail` is a syntax error, and the tool
         would report a false failure on working code."""
         self.assertEqual(self.run_one("set -euo pipefail; true").status, "ok")
+
+    def test_step_script_reaches_bash_as_argv_not_a_shell_string(self):
+        """Code-scanning #1563: the script is passed as `bash -c <script>`,
+        never through Python's `shell=True` path."""
+        step = runner.Step("j", "n", "true", ".")
+        with mock.patch.object(runner.subprocess, "run", wraps=subprocess.run) as run:
+            runner.execute(step, timeout=60)
+        args, kwargs = run.call_args
+        self.assertEqual(args[0], [runner.SHELL, "-c", "true"])
+        self.assertFalse(kwargs.get("shell", False))
+        self.assertEqual(step.status, "ok")
 
     def test_bash_only_syntax_does_not_read_as_a_repository_failure(self):
         self.assertEqual(self.run_one("[[ 1 == 1 ]]").status, "ok")
@@ -3014,23 +3054,50 @@ class DeferredPageChecks(unittest.TestCase):
         code, out = self._run(["docs/posts/p.md", "prompts/runs/r.json", "ventures/x/a.py"], root)
         self.assertEqual((code, out), (0, ""))
 
-    def test_the_sweep_calls_it_only_when_portfolio_pages_is_deferred(self):
-        sel = DeferHeavyOnProse.SEL
+    def _sweep(self, changed, page_rc, **kw):
+        # page_checks is stubbed: left real, it ran every platform/pages test
+        # file inside this unit test (76 of the suite's 93 s, 2026-11-29).
         args = argparse.Namespace(for_changes="origin/main", list=False, workflow_timeout=0,
                                   no_post_check=True, no_browser_sweeps=True,
-                                  no_research_tests=True, full=False, only=None)
+                                  no_research_tests=True, full=False, only=None, **kw)
+        with mock.patch.object(runner, "changed_paths", return_value=changed), \
+             mock.patch.object(runner, "pick_workflows",
+                               return_value=(DeferHeavyOnProse.SEL, [])), \
+             mock.patch.object(runner, "uncommitted_note", return_value=None), \
+             mock.patch.object(runner, "_run_selected", return_value=0), \
+             mock.patch.object(runner, "page_checks", return_value=page_rc) as wide, \
+             mock.patch.object(runner, "deferred_page_checks", return_value=1) as pc, \
+             contextlib.redirect_stdout(io.StringIO()):
+            code = runner.run_for_changes(args)
+        return code, wide, pc
+
+    def test_the_sweep_calls_it_only_when_portfolio_pages_is_deferred(self):
         for changed, expect in ((["ventures/x/index.html"], True),
                                 (["platform/pages/build.mjs"], False)):
-            with mock.patch.object(runner, "changed_paths", return_value=changed), \
-                 mock.patch.object(runner, "pick_workflows", return_value=(sel, [])), \
-                 mock.patch.object(runner, "uncommitted_note", return_value=None), \
-                 mock.patch.object(runner, "_run_selected", return_value=0), \
-                 mock.patch.object(runner, "deferred_page_checks", return_value=1) as pc, \
-                 contextlib.redirect_stdout(io.StringIO()):
-                code = runner.run_for_changes(args)
+            code, wide, pc = self._sweep(changed, 0, no_page_checks=True)
+            wide.assert_not_called()
             self.assertEqual(pc.called, expect, changed)
             if expect:
                 self.assertEqual(code, 1)
+
+    def test_the_wide_page_checks_cover_it(self):
+        # page_checks() runs a superset of PAGE_CHECKS; a verdict from it
+        # (pass or fail) means the narrow slice would only repeat files.
+        for page_rc in (0, 1):
+            code, wide, pc = self._sweep(["ventures/x/index.html"], page_rc)
+            wide.assert_called_once()
+            pc.assert_not_called()
+            self.assertEqual(code, runner.NO_VERDICT if page_rc == 0 else 1)
+        # A timed-out wide run gave no verdict, so the narrow slice still runs.
+        code, wide, pc = self._sweep(["ventures/x/index.html"], runner.NO_VERDICT)
+        pc.assert_called_once()
+        self.assertEqual(code, 1)
+
+    def test_no_page_checks_file_is_left_out_of_the_wide_run(self):
+        # The skip above is sound only while no PAGE_CHECKS file is one
+        # page_checks() leaves out.
+        from run_venture_tests import PAGE_CHECKS
+        self.assertFalse(set(PAGE_CHECKS) & set(runner.PAGE_CHECK_SKIP))
 
 
 class BrowserSweepPrecheck(unittest.TestCase):

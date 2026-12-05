@@ -480,6 +480,7 @@ ventures/flooring-bid-calculator/usage.mjs
 ventures/flsa-regular-rate-overtime-audit/usage.mjs
 ventures/food-truck-event-margin-calculator/usage.mjs
 ventures/food-truck-prep-mix-optimizer/usage.mjs
+ventures/for-leya/store/assets/usage.js
 ventures/forestry-mulching-bid-calculator/usage.mjs
 ventures/form-2290-hvut-calculator/usage.mjs
 ventures/form-5500-late-filing-calculator/usage.mjs

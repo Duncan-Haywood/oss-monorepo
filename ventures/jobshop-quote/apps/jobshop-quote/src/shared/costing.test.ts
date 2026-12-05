@@ -4,6 +4,7 @@ import {
   blankFromFlatPattern,
   blankVolumeIn3,
   blankWeightLb,
+  breakTotalAddsUp,
   type CostInputs,
   computeCost,
   type DrillingMachine,
@@ -16,6 +17,7 @@ import {
   MAX_DRILLED_DIAMETER_IN,
   type RateCard,
   type SheetMetalMachine,
+  setupText,
   startsFor,
   suggestBendingOperation,
   suggestCuttingOperation,
@@ -84,6 +86,15 @@ const bracket: CostInputs = {
   extras: [],
 };
 
+const emptyLine: CostInputs = {
+  quantities: [1],
+  customerSuppliedMaterial: false,
+  material: null,
+  operations: [],
+  finishing: [],
+  extras: [],
+};
+
 function priced(inputs: CostInputs, rc = card) {
   const out = computeCost(rc, inputs);
   if (!out.ok) throw new Error(`unexpected issues: ${JSON.stringify(out.issues)}`);
@@ -129,6 +140,114 @@ describe("computeCost", () => {
       unitPriceCents: 3_298,
       totalCents: 329_800,
     });
+  });
+
+  it("prices the marketing stills' bracket at the stills shop's markups (hand-checked)", () => {
+    // test/stills/capture.stills.ts asserts these prices on screen before it takes the quote
+    // stills: BRK-1001, a 4 x 3 x 0.5 in 6061 blank, 60 min setup, 12 min a part on a $95/h mill,
+    // anodize $3 a part with a $150 lot minimum, at labor 25%, material 20%, outside 15%.
+    const stillsCard: RateCard = {
+      ...card,
+      laborMarkupBps: 2_500,
+      materialMarkupBps: 2_000,
+      outsideServiceMarkupBps: 1_500,
+      minimumLineCents: 0,
+    };
+    const r = priced(
+      {
+        ...bracket,
+        quantities: [10, 50, 100],
+        material: {
+          materialId: "al",
+          blank: { shape: "rect", lengthIn: 4, widthIn: 3, thicknessIn: 0.5 },
+          partsPerStock: null,
+        },
+      },
+      stillsCard,
+    );
+    // qty 10: cost 2,896 + 9,500 + 19,000 + 15,000 = 46,396; markup 579 (20% of 2,896)
+    //   + 7,125 (25% of 28,500) + 2,250 (15% of 15,000) = 9,954; 56,350 / 10 = $56.35.
+    // qty 50: cost 14,479 + 9,500 + 95,000 + 15,000 = 133,979; markup 2,896 + 26,125 + 2,250 =
+    //   31,271; 165,250 / 50 = $33.05.
+    // qty 100: cost 28,958 + 9,500 + 190,000 + 30,000 = 258,458; markup 5,792 + 49,875 + 4,500 =
+    //   60,167; 318,625 / 100 = 3,186.25, rounded up to $31.87.
+    expect(
+      r.breaks.map((b) => [b.costCents, b.markupCents, b.unitPriceCents, b.totalCents]),
+    ).toEqual([
+      [46_396, 9_954, 5_635, 56_350],
+      [133_979, 31_271, 3_305, 165_250],
+      [258_458, 60_167, 3_187, 318_700],
+    ]);
+  });
+
+  it("prices the marketing stills' turned valve stem at the stills shop's markups (hand-checked)", () => {
+    // test/stills/capture.stills.ts asserts these on screen before the turned-part still: VS-75, a
+    // 0.75 in x 2.25 in round blank of 303 stainless bought by the foot at $9.50/ft (the $6.20/lb
+    // the shop pays, x 1.532 lb a foot of 0.75 in round at 0.289 lb/in3) in 144 in bars with a
+    // 0.125 in cut allowance and a 3 in remnant, 45 min setup and 4 min a part on a $105/h lathe,
+    // no finish, labor 25%, material 20%.
+    const stillsCard: RateCard = {
+      ...card,
+      laborMarkupBps: 2_500,
+      materialMarkupBps: 2_000,
+      outsideServiceMarkupBps: 1_500,
+      minimumLineCents: 0,
+      machines: [
+        { id: "lathe", name: "Okuma LB3000", hourlyRateCents: 10_500, setupRateCents: null },
+      ],
+      materials: [
+        {
+          id: "ss",
+          name: "303 stainless bar",
+          pricingBasis: "per_ft",
+          pricePerLbCents: null,
+          densityLbPerIn3: null,
+          stockPriceCents: null,
+          stockDescription: "0.75 in round",
+          pricePerFootCents: 950,
+          cutAllowanceIn: 0.125,
+          barLengthIn: 144,
+          barRemnantIn: 3,
+          scrapBps: 0,
+          minChargeCents: 4_000,
+        },
+      ],
+    };
+    const r = priced(
+      {
+        quantities: [50, 200, 500],
+        customerSuppliedMaterial: false,
+        material: {
+          materialId: "ss",
+          blank: { shape: "round", diameterIn: 0.75, lengthIn: 2.25 },
+          partsPerStock: null,
+        },
+        operations: [
+          { machineId: "lathe", label: "Op 10 turn", setupMinutes: 45, cycleMinutesPerPart: 4 },
+        ],
+        finishing: [],
+        extras: [],
+      },
+      stillsCard,
+    );
+    // 2.25 + 0.125 = 2.375 in a part; (144 - 3) / 2.375 = 59.4 -> 59 parts a bar; a bar is
+    // 12 ft x $9.50 = 11,400 cents. Bars: 50 -> 1, 200 -> ceil(200 / 59) = 4, 500 -> 9.
+    expect(r.basis[0]).toMatch(/2\.375 in per part at \$9\.50\/ft.*59 parts per bar/);
+    // Setup 45 min at $105/h = 7,875; run 4 min = 700 a part.
+    // qty 50: 11,400 + 7,875 + 35,000 = 54,275; markup 2,280 + 10,719 = 12,999; 67,274 / 50
+    //   -> $13.46.
+    // qty 200: 45,600 + 7,875 + 140,000 = 193,475; markup 9,120 + 36,969 = 46,089; 239,564 / 200
+    //   -> $11.98.
+    // qty 500: 102,600 + 7,875 + 350,000 = 460,475; markup 20,520 + 89,469 = 109,989;
+    //   570,464 / 500 -> $11.41.
+    expect(r.breaks.map((b) => b.materialCents)).toEqual([11_400, 45_600, 102_600]);
+    expect(
+      r.breaks.map((b) => [b.costCents, b.markupCents, b.unitPriceCents, b.totalCents]),
+    ).toEqual([
+      [54_275, 12_999, 1_346, 67_300],
+      [193_475, 46_089, 1_198, 239_600],
+      [460_475, 109_989, 1_141, 570_500],
+    ]);
   });
 
   it("unit price falls as quantity rises (setup and lot charges amortise)", () => {
@@ -195,6 +314,61 @@ describe("computeCost", () => {
     expect(r.snapshot.machines).toEqual([card.machines[0]]);
     expect(r.snapshot.finishingOps).toEqual([card.finishingOps[0]]);
     expect(r.snapshot.laborMarkupBps).toBe(2500);
+  });
+
+  it("prices a part that costs cents to the tenth of a cent, not up to the whole cent (hand-checked)", () => {
+    // 0.06 min a part at $95/h = 9.5 cents, plus 25% labor markup = 11.875 cents each, no minimum.
+    const cents = priced(
+      {
+        ...emptyLine,
+        quantities: [1_000, 10_000, 1_005],
+        customerSuppliedMaterial: true,
+        operations: [
+          { machineId: "vmc", label: "Stamp", setupMinutes: 0, cycleMinutesPerPart: 0.06 },
+        ],
+      },
+      { ...card, minimumLineCents: 0 },
+    );
+    expect(cents.breaks[0]).toMatchObject({
+      quantity: 1_000,
+      costCents: 9_500,
+      markupCents: 2_375,
+      unitPriceMills: 119, // ceil(11.875 cents to the tenth): $0.119 each, $119.00 per 1,000
+      unitPriceCents: 12, // the same price rounded up to the cent, for whole-cent readers
+      totalCents: 11_900, // was 12,000 at a price each rounded up to 12 cents: 1.05% over
+    });
+    expect(cents.breaks[1]).toMatchObject({ unitPriceMills: 119, totalCents: 119_000 });
+    // 1,005 is not a multiple of 10: a tenth-of-a-cent price would leave a part of a cent, so whole cents.
+    expect(cents.breaks[2]?.unitPriceMills).toBeUndefined();
+    expect(cents.breaks[2]).toMatchObject({ unitPriceCents: 12, totalCents: 12_060 });
+    for (const b of cents.breaks) expect(breakTotalAddsUp(b)).toBe(true);
+    // A part priced at a dollar or more each stays in whole cents.
+    for (const b of priced(bracket).breaks) expect(b.unitPriceMills).toBeUndefined();
+  });
+
+  it("checks a stored break adds up, in mills when it has them", () => {
+    expect(
+      breakTotalAddsUp({
+        quantity: 1_000,
+        unitPriceCents: 12,
+        unitPriceMills: 119,
+        totalCents: 11_900,
+      }),
+    ).toBe(true);
+    expect(
+      breakTotalAddsUp({
+        quantity: 1_000,
+        unitPriceCents: 12,
+        unitPriceMills: 119,
+        totalCents: 12_000,
+      }),
+    ).toBe(false);
+    expect(breakTotalAddsUp({ quantity: 1_000, unitPriceCents: 12, totalCents: 12_000 })).toBe(
+      true,
+    );
+    expect(
+      breakTotalAddsUp({ quantity: 10, unitPriceCents: 1, unitPriceMills: 1.5, totalCents: 1.5 }),
+    ).toBe(false);
   });
 
   it("is deterministic", () => {
@@ -333,6 +507,18 @@ describe("computeCost", () => {
           ],
         }),
       ).toEqual(["operation_needs_cycle_time"]);
+    });
+    it("blocks an operation whose Setup box was cleared, but prices a typed 0 setup", () => {
+      // quality re-audit 2026-12-01: a cleared box used to arrive as 0 and price no setup silently.
+      const op = { machineId: "vmc", label: "Mill", setupMinutes: null, cycleMinutesPerPart: 12 };
+      expect(codes({ ...bracket, operations: [op] })).toEqual(["operation_needs_setup_time"]);
+      expect(
+        codes({ ...bracket, operations: [{ ...op, cycleMinutesPerPart: null }] }).sort(),
+      ).toEqual(["operation_needs_cycle_time", "operation_needs_setup_time"]);
+      // A second operation on a machine already set up legitimately has 0 setup.
+      expect(codes({ ...bracket, operations: [{ ...op, setupMinutes: 0 }] })).toEqual([]);
+      expect(setupText(null)).toBe("setup not entered");
+      expect(setupText(45)).toBe("setup 45 min");
     });
     it("blocks an operation with no setup and no cycle time, but allows a setup-only one", () => {
       const op = { machineId: "vmc", label: "Program", setupMinutes: 0, cycleMinutesPerPart: 0 };
@@ -506,6 +692,16 @@ describe("sheet-metal suggestions from a DXF flat pattern", () => {
       label: "Cut from DXF: 84.3 in at 300 in/min + 5 pierces × 1.5 s",
       setupMinutes: 15,
       cycleMinutesPerPart: 0.41,
+    });
+  });
+
+  it("uses a machine whose cut speed is under 1 in/min (thick plate on a waterjet)", () => {
+    // 84.25 / 0.5 = 168.5 min + 5 × 1.5 s = 0.125 min -> 168.625, rounded up to 168.63
+    expect(
+      suggestCuttingOperation(flat, [mill, { ...laser, cutSpeedInPerMin: 0.5 }]),
+    ).toMatchObject({
+      machineId: "laser",
+      cycleMinutesPerPart: 168.63,
     });
   });
 
@@ -807,6 +1003,15 @@ describe("peck cycles on deep holes", () => {
     });
   });
 
+  it("converts the peck seconds to minutes once per cycle", () => {
+    // 1.5 in at Ø0.25 pecked every 0.25×D: 24 plunges, 23 pecks × 6 s = 138 s = 2.3 min;
+    // 1.5 in at 6 in/min = 0.25 min; 2.55
+    const op = suggestDrillingOperation(deepHole, [
+      { ...vmc, peckDepthDiameters: 0.25, secondsPerPeck: 6 },
+    ]);
+    expect(op?.cycleMinutesPerPart).toBe(2.55);
+  });
+
   it("only flags deep holes when the rate card lacks either peck value", () => {
     for (const m of [
       { ...vmc, peckDepthDiameters: 1 },
@@ -869,6 +1074,15 @@ describe("drilling at the line material's feed", () => {
     });
     // 3 in at 15 in/min = 0.2 min
     expect(suggestDrillingOperation(plate, [vmc], [], al, feeds)?.cycleMinutesPerPart).toBe(0.6);
+  });
+
+  it("uses a material feed under 1 in/min", () => {
+    // 6 × 4 s = 0.4 min; 3 in at 0.5 in/min = 6 min
+    const slow = [{ machineId: "vmc", materialId: "ss304", drillFeedInPerMin: 0.5 }];
+    expect(suggestDrillingOperation(plate, [vmc], [], ss304, slow)).toMatchObject({
+      label: "Drill from CAD: 6 holes × 4 s + 3 in deep at 0.5 in/min (feed for 304 SS plate)",
+      cycleMinutesPerPart: 6.4,
+    });
   });
 
   it("chooses the machine with a feed for the material over the others", () => {

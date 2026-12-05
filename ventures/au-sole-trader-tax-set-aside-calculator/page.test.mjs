@@ -60,3 +60,10 @@ test("sibling tools linked from the page exist", () => {
   const html = page("index.html");
   for (const m of html.matchAll(/href="\.\.\/([a-z0-9-]+)\/"/g)) assert.ok(readFileSync(new URL(`../${m[1]}/VENTURE.yaml`, import.meta.url)), m[1]);
 });
+
+test("instalment dates on the page are the ATO quarterly dates, and the bold total row is the total", () => {
+  const html = page("index.html");
+  assert.doesNotMatch(html, /28 May/);
+  assert.equal((html.match(/28 October, 28 February, 28 April and 28 July/g) || []).length, 2);
+  assert.match(html, /k === "Total to set aside" \? "total"/);
+});

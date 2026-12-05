@@ -1,9 +1,9 @@
 ---
-title: "Retainage caps on public work in twenty-six states, and a free SOV calculator"
+title: "Retainage caps on public work in thirty-one states, and a free SOV calculator"
 seo_title: "Public retainage caps by state: CA, TX, FL, NY, OH, SC and 20 more"
 date: 2026-11-24
 tags: [construction, subcontractors, retainage, pay-applications, lien-waivers, pay-app-guides, for-customers]
-description: "Statutory caps on retainage for public construction in 26 states, each linked to the official statute, plus a free continuation-sheet calculator."
+description: "Statutory caps on retainage for public construction in 31 states, each linked to the official statute, plus a free continuation-sheet calculator."
 ---
 
 Retainage is the 5 or 10 percent of every progress payment an owner holds
@@ -155,7 +155,41 @@ the job is 50% complete "no further retainage shall be withheld"; what was
 held stays until final completion and acceptance, unless the contract allows
 an escrow account or deposited securities instead. Alabama Department of
 Transportation highway, bridge and road contracts carry no retainage at all.
-That makes 26 states.
+That made 26 states.
+
+**Louisiana, Maryland, Colorado, Wyoming and New Jersey, added at the end of
+2026-11-28**, each read on the state's own site (New Jersey from the
+Legislature's full-text statutes file):
+
+- **Louisiana sizes the cap by the project.** La. R.S. 38:2248(A) bars a
+  public contract from withholding "more than ten percent of the contract
+  price on projects of less than five hundred thousand dollars, and five
+  percent" at $500,000 or more, until 45 days after the formal acceptance is
+  recorded. The owner may hold back no more than the value of the punch
+  list, and the section cannot be waived. DOTD contracts are outside it.
+- **Maryland's 5% flows down.** On a State construction contract with full
+  payment and performance security, retainage "may not exceed 5% of the
+  total amount" (State Fin. & Proc. §13-225(b)), and a prime may not hold a
+  higher percentage from a sub than the State holds from it, nor a sub from
+  its own subs (§13-225(c), (d)).
+- **Colorado pays at least 95%** of the value of completed work on a public
+  contract over $150,000 (C.R.S. §24-91-103(1)(a)), so 5% is the ceiling
+  there; a smaller contract is not limited by this section.
+- **Wyoming holds no more than 5%** of the value of work completed (W.S.
+  16-6-702(b)), paid on the 41st day after the substantial completion notice
+  is published (§16-6-116(a)(iii)).
+- **New Jersey is the lowest yet: 2%.** A county, city or other local
+  contracting unit withholds 2% of each partial payment on a contract over
+  $100,000 (N.J.S.A. 40A:11-16.3). School boards hold 5% where the contractor
+  has no performance bond or once $500,000 or less of the contract is left,
+  and 2% otherwise (18A:18A-40.3).
+
+Rhode Island's §37-12-10 was read too and left out: it lets the awarding
+authority keep up to 5% only on contracts under $500,000, at substantial
+completion, which is not a general cap. That makes 31 states. In PayApps a
+10% rate on a Louisiana state or local job reads as within the cap but
+dropping to 5% on a $500,000 project; 5% on a New Jersey job is flagged as
+allowed only in the school board cases.
 
 Some states set when retainage is paid without capping the rate. Vermont's
 9 V.S.A. §4005 is one: retainage is paid within 30 days after final

@@ -218,3 +218,18 @@ describe("planDocumentImport", () => {
     );
   });
 });
+
+describe("planDocumentImport duplicates (red team 2026-11-29)", () => {
+  it("imports a later row with a document number whose first row was left out", () => {
+    const p = planDocumentImport(
+      [
+        "Document number,Title,Revision,Origin,Issuer",
+        "QP-1,One,A,External,",
+        "QP-1,One,A,Internal,",
+      ].join("\n"),
+      TODAY,
+    );
+    expect(p.rows.map((r) => r.line)).toEqual([3]);
+    expect(p.issues.some((i) => /same document number/.test(i.message))).toBe(false);
+  });
+});

@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
   acceptLinkLine,
-  customerResponseSchema,
   declinedReason,
   MAX_RESPONSE_NOTE,
   priceAcceptance,
 } from "./customer-link";
+import { customerResponseSchema } from "./customer-response-schema";
 import { composeQuoteEmail, quoteEmailFooter } from "./quote-email";
 
 const lines = [

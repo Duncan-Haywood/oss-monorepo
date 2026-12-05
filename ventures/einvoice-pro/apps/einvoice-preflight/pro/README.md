@@ -24,10 +24,11 @@ meters an API.
 
 | File | What it does |
 |---|---|
-| `explain-catalog.mjs` | Deterministic DE/FR/EN template per rule id: all 92 built-in INV/XR/PP/FR/PDF ids (a test checks none is missing) plus the PRO rules. |
+| `explain-catalog.mjs` | Deterministic DE/FR/EN template per rule id: every built-in INV/XR/PP/FR/PDF id (a test checks none is missing) plus the PRO rules. |
 | `explain-catalog-ksef.mjs` | Poland's KSeF FA(3) rules (PL-001..PL-025): EN/DE/FR and Polish templates, merged into the catalog. `lang=pl` explains these in Polish; any other rule in Polish gets the English template with a Polish notice (`pro/explain-ksef.test.mjs`). |
 | `explain-catalog-nl.mjs` | Dutch (`lang=nl`) text for every rule except the KSeF ones (111 ids), for Flemish and Dutch accountants: Belgium has required structured B2B e-invoices over Peppol since 1 January 2026. Codes, BT numbers, URNs and amounts are copied unchanged from the English text, and a test holds them to it (`pro/explain-nl.test.mjs`); a KSeF rule in Dutch gets the English template with a Dutch notice. Drafted by the agent, not yet read by a native speaker. |
-| `explain.mjs` | Template, else model (long tail, guarded, cached), else checker text. |
+| `explain-catalog-official.mjs` | Generated (`node pro/build-official-catalog.mjs`) from the free edition's rule-page data (`ventures/einvoice-preflight/rules/data/*.json`): 194 official rules (EN 16931 BR-*/BR-CO-*, XRechnung BR-DE-*, Peppol, French BR-FR-*), the page's title and fix steps as [title, action] in every language the page exists in (EN/FR always, DE but for BR-FR, NL for EN 16931 and Peppol). Shown without a model, with a notice that it is the general text (figures in it are examples) and a link to the full page in that language; Polish, and a language a page lacks, get English with the English-only notice. `pro/explain-official.test.mjs` fails when the committed module drifts from the data. Added 2026-12-01 after the quality audit found 0 of 154 templates covered an official id. |
+| `explain.mjs` | Template, else the official rule page's text, else model (long tail, guarded, cached), else checker text. |
 | `llm.mjs`, `fake-llm.mjs` | `llm.complete({ purpose, ... })` port. The real adapter wraps `@anthropic-ai/sdk` (loaded lazily, not a dependency of this folder); `FakeLlm` has a handler for every purpose (`explain.rule`). Model: `LLM_MODEL`, default `claude-haiku-5-5` (cheapest-model rule; the refusal fallback beta is sent only to models that offer it). |
 | `rules.mjs` | `PRO-DEC-001` amounts with more than 2 decimals (BR-DEC), `PRO-DATE-001` dates not in XSD form, `PRO-CUR-001` missing currency code, `PRO-SUM-001` totals exact to the cent (BR-CO-10/13/15/16; the built-in rules allow a tolerance).; `PRO-DE-001` a ZUGFeRD / Factur-X MINIMUM or BASIC WL file from a German seller (or under the XRechnung profile), which the BMF does not count as an e-invoice. Also `detectProfile` for `profile=auto`. |
 | `pdf-text.mjs` | The text layer of a PDF as positioned lines and table cells (text matrix x CTM, font widths, an em-sized gap splits cells). Zero-dependency, bounded loops; FlateDecode through `DecompressionStream`, so it runs in Node and on Workers. |
@@ -35,6 +36,7 @@ meters an API.
 | `fixes.mjs` | The safe-fix whitelist (below). |
 | `diff.mjs` | Exact text edits and a unified diff built from them. |
 | `check.mjs` | validate, explain, propose fixes, re-validate. |
+| `progress.mjs` | Final invoice against its progress invoices: in one batch, each 876/877 read with the 875/326 invoices it settles, `PRO-JOB-001`..`006`. See "Final invoices and progress invoices" below. |
 | `dashboard.mjs` | The cross-client overview: each client's status (needs attention, OK, not checked lately, never checked), pass rate, still-failing invoices and most frequent rules over a window, built from the run history only; and its CSV (formula cells neutralised, BOM for Excel). |
 | `digest.mjs` | The client summary email: the dashboard's counts and rule ids, weekly or monthly, to the account's confirmed sign-in address when it opted in; DE/FR/EN/NL/PL; sent by the admin call `POST /v1/admin/digest/send`, once per account and period. See "The client summary email" below. |
 | `store.mjs` | Accounts, hashed API keys, clients, runs, monthly usage. `MemoryStore`, `FileStore` (one JSON file). |
@@ -61,6 +63,7 @@ Only these, each shown as a diff, never silent:
 | `currency-missing` | adds `DocumentCurrencyCode` (UBL) | amounts name zero or several currencies |
 | `peppol-process` | adds the Peppol billing process id (BT-23) | the document is self-billing (389), or a different id is present |
 | `skonto-form` | rewrites a Skonto entry in the payment terms (BT-20) as `#SKONTO#TAGE=n#PROZENT=n.nn#` with its line break, when it differs only in writing: case, spaces, a decimal comma, one or no decimals, a `%`, a missing `#` at either end, two entries on one line (BR-DE-18, XR-013) | Skonto written only in words, more than two decimals, a thousands separator, or anything else whose meaning would be a guess |
+| `attachments` | an attached file's MIME code read from its first bytes (PDF, PNG, JPEG) or only written wrong (`application/PDF`, `image/jpg`); base64 written as a `data:` URL, URL-safe or without padding, rewritten as plain base64; a missing file name made from the document reference (BT-122); a repeated name, or one differing only in case, given `-2`; `TypeCode 916` on a CII supporting document with none (INV-073, INV-074, BR-DE-22) | a ZIP container (Excel, OpenDocument, Word or a plain ZIP), an old Office file, a missing document reference (BR-52), a CII document with another TypeCode, content that is not base64 in any form, and any file that needs converting |
 
 A fix is kept only if the corrected file clears the finding it targets and raises no new
 finding; otherwise it is reported under `skipped` with the reason (and the findings it
@@ -79,6 +82,7 @@ is at the top of `server.mjs`. In short:
 GET  /app                          the workspace page (sign up, sign in with the key, clients, batches, API keys)
 GET  /app/terms | /app/privacy | /app/dpa   the Terms of Service, Privacy Policy and Data Processing Agreement (pro/legal/*.md)
 GET  /v1/legal                     their titles and versions
+GET  /v1/openapi.json              this API as an OpenAPI 3.1 document (pro/openapi.mjs; public, no key)
 POST /v1/signup                    {name, acceptTerms: true, termsVersion?} -> trial account + API key (shown once);
                                    the account records the Terms version; a stale termsVersion gets 409
 POST /v1/admin/accounts            (ADMIN_TOKEN)  -> account + first API key (shown once)
@@ -88,7 +92,8 @@ POST /v1/check?explain=0           plain validation: verdict + the checker's Eng
                                    schematron=1 the official Schematron where installed (the workspace sends it)
 POST /v1/convert?profile=en16931   raw plain-PDF body -> {draft, fields, missing, checks, ready}: the creator's draft
                                    read from the PDF, every value with its source line (not metered; "PDF to ZUGFeRD")
-POST /v1/clients                   an accountant's client
+POST /v1/clients                   an accountant's client {name, country?, vatId?, reference?, size?: large|small}
+PATCH /v1/clients/:id              change any of those fields (size: the class for the e-invoicing start date)
 POST /v1/clients/:id/batches       {documents:[{name, content, encoding?}]} -> run + results
 GET  /v1/clients/:id/history       runs, newest first
 GET  /v1/dashboard?days=30         every client at a glance, attention first; &format=csv&lang=de|fr|en for a spreadsheet
@@ -114,6 +119,36 @@ the plan gets `429 quota_exceeded`. "Explained" is likewise one unit per invoice
 needed the model (template explanations are free). Each response carries
 `x-usage-documents-used/-limit/-charged` and `x-usage-explained-used/-limit`. Run history keeps file names, SHA-256 hashes, rule ids and fix
 ids, never invoice contents.
+
+### The OpenAPI document (2026-12-01, metered-validation-api-openapi)
+
+`GET /v1/openapi.json` serves the customer-facing API as an OpenAPI 3.1 document, public and
+without a key, with `cache-control: public, max-age=300` and `access-control-allow-origin: *` so
+a vendor's docs tool or Swagger UI can fetch it. It is written by hand in `pro/openapi.mjs`; the
+limits it states (largest invoice and PDF, batch size, convert profiles and formats) come from
+`server.mjs`'s own constants on each call. Operator routes (`/v1/admin/*`, `/api/admin/*`) and the
+Paddle webhook are left out (`OPERATOR_ROUTES`). `pro/openapi.test.mjs` keeps it honest against
+the real handler: every `/v1` route in `server.mjs` is documented or listed as an operator route;
+every documented operation reaches a route (never `No such route.`, never a 5xx it does not
+list); every `$ref` resolves and path parameters are declared; and a real `/v1/check` answer
+(explained with fixes, `explain=0`, and `profile=auto`) carries only the keys `CheckResult`
+declares and every documented `x-usage-*` header.
+
+Field by field (2026-12-01, openapi-response-schemas): the pricing table (`PlanCatalog`, `Plan`
+with the `api` plan's `MeterRates`), the account (`AccountView`: `Account`, `AccountPlan`,
+`Usage`, the `api` plan's running `UsageStatement` with its `Settlement`, `Subscription`), the
+month's statement, keys, clients, runs (`Run`, `RunFile`, `RunJob`), the client dashboard
+(`Dashboard`, `ClientSummary`, `Mandate`), the PDF converter's answer (`ConvertResult` with
+`DraftField`s and the printed totals), the `Draft` the creator reads (`Party`, `DraftLine`,
+`Adjustment`, every field `generate.mjs` takes) and the build answer (`BuildResult`,
+`BuildTotals`, `Problem`). `pro/openapi-schemas.test.mjs` checks real answers against them with a
+small strict validator (types, enums, required keys, and no key the schema leaves out): the `api`
+plan and a trial account, a batch with fixes, history and a run, a dashboard with an `attention`
+and a `never` client, five test PDFs converted (German and French, with discounts) and built as
+Factur-X, CII and UBL, a draft that cannot be built, and `examples/draft-invoice.json` against
+`Draft`. Removing a declared field fails it (checked by hand: `overageCents`, `mandateInDays`).
+Not done: the batch's `jobs` (the full construction job, `pro/progress.mjs`) and `/v1/legal` stay
+plain objects.
 
 ## The metered API plan (2026-11-27)
 
@@ -233,6 +268,11 @@ front of a person:
   It costs one unit, counted by the SHA-256 of the XML, so rebuilding the same invoice (a Factur-X
   PDF differs only in its timestamp) is free. A draft the creator cannot build returns its errors,
   unmetered.
+- Profiles: EN 16931, XRechnung, Peppol BIS 3 and, since 2026-11-30, France (the BR-FR rules the
+  French platforms run). Under France the screen adds the billing mode (BT-23: S1 services, B1 goods,
+  M1 both) and the three coded payment notes (PMD, PMT, AAB), pre-filled with the creator's texts and
+  editable; both parties have a SIREN / registration row under every profile. The creator refuses a
+  French draft without the seller's SIREN, the billing mode or a note, naming the BR-FR rule.
 - The download stays locked while a marked value is unconfirmed, and while the built file's net, VAT or
   total differs from the amount printed on the PDF (`convertBlockers` in `web/workspace-lib.mjs`):
   the e-invoice must carry the amounts of the invoice that was sent. Any edit after a build hides the
@@ -347,6 +387,45 @@ checker (`pro/pdf-draft-part3-page-break.test.mjs`, with the running-head, other
 and centred-layout cases).
 
 Not yet (ROADMAP, "PDF to ZUGFeRD, part 3"): scans (OCR).
+
+## Final invoices and progress invoices (2026-11-29)
+
+A construction job is billed as progress invoices (Abschlagsrechnung, type code 875, or a partial
+invoice, 326) and settled by a final invoice (Schlussrechnung, 877; Teilschlussrechnung, 876), which
+must deduct what the progress invoices billed. The free tool's `abschlagsrechnung-bench.mjs` measured
+that a final invoice that deducts nothing, or deducts net instead of gross, passes EN 16931, KoSIT and
+Peppol: each file is valid alone. When the accountant checks the job's invoices in one batch,
+`POST /v1/clients/:id/batches` now also returns `jobs` (only when a batch holds an 876 or 877):
+
+| Rule | Severity | Says |
+|---|---|---|
+| `PRO-JOB-001` | warning | the final invoice deducts nothing (no BT-113, no minus lines) |
+| `PRO-JOB-002` | warning | it deducts the progress invoices' net, not gross, and by how much too much is asked |
+| `PRO-JOB-003` | warning | it deducts another amount: both figures and the difference (a short payment or Skonto can explain it) |
+| `PRO-JOB-004` | information | a progress invoice named in BT-25 is not in the batch |
+| `PRO-JOB-005` | warning | a progress invoice in the batch (same seller, buyer, currency, issued before) is not named |
+| `PRO-JOB-006` | information | the deduction matches, as paid in advance (BT-113) or as minus lines |
+
+The settled invoices are the ones named in BT-25 (the UBL and CII readers now keep every reference
+as `preceding_invoices` when there are two or more), else the same parties' 875/326 invoices issued
+on or before it. The expected deduction is the sum of their amounts due (BT-115), right both for
+progress invoices that bill only the period and for cumulative ones. Arithmetic on parsed totals in
+cents, no model, not metered, never blocking: each file's own verdict stays the checker's. The
+workspace shows one card per job above the files. Messages in DE/FR/EN/NL/PL (Dutch and Polish added
+2026-11-30, not yet read by a native speaker).
+
+**In the history and the dashboard (2026-11-30).** Each run keeps its jobs as `jobs` (`RunJob` in
+`progress.mjs`): the final invoice's file name, its status (`ok`, `check`, `incomplete`), the rule ids
+and the file names of the progress invoices it settles; a BT-25 the batch did not contain is counted,
+never named; no amounts, invoice numbers or texts, so the history keeps the same kinds of data it
+already kept per file (DPA Annex I). SQL stores add a `runs.jobs` column on start (`ADDED_COLUMNS`).
+The workspace's history lists them under the run's files. In `GET /v1/dashboard` a client with a final
+invoice to check counts as "needs attention" even when every file passes (`jobs`, `jobsToCheck`,
+`openJobs` per client, totals too; the latest reading of a final invoice by file name counts, so
+checking the corrected file again under the same name closes it); the dashboard table and its CSV
+have a "Final invoices to check" column (the CSV's last column, in all five languages). The summary
+email is unchanged. Not yet: a job split across two batches (over 50 files) is read per batch.
+Tests: `pro/progress.test.mjs`, `pro/dashboard.test.mjs`, `pro/store-contract.test.mjs`.
 
 ## The readable view (2026-11-27)
 
@@ -482,6 +561,9 @@ address stops it whatever the setting says.
 - **What it says:** how many clients need attention and how many invoices are still failing, how
   many clients were not checked in the window or never, invoices checked, passed and passed after a
   fix, the five most frequent rule ids, and a link to `/app`. Weekly covers 7 days, monthly 30.
+  Since 2026-11-30 also how many final invoices deduct the earlier progress invoices wrong (the
+  dashboard's "Final invoices to check", `progress.mjs`) and their PRO-JOB rule ids; a client that
+  needs attention only for such a job no longer reads "with 0 invoice(s) still failing".
   Subject: "Kanzlei A: 1 von 3 Mandanten mit Handlungsbedarf" (or "no open errors").
 - **What it never says:** a client's name, VAT id or reference, a file name, invoice contents or
   amounts. Client records are the customer's personal data under the DPA, where the mail provider
@@ -510,6 +592,130 @@ address stops it whatever the setting says.
 Tests: `pro/digest.test.mjs` (periods, the text in five languages, the opt-in and the send on a
 socket: once per period, retry after a failure, the limit, off without a mailer) and the client
 summary case in `pro/store-contract.test.mjs`.
+
+## Each client's e-invoicing start date (2026-12-01, accountant client dashboard part 4)
+
+The question an accounting firm gets from every client before 2027 is "from when do *we* have to
+send e-invoices?". In Germany the answer depends on the client's prior-year turnover (above
+€800,000: 1 January 2027, otherwise 1 January 2028), in France on its size class (large and
+mid-size: 1 September 2026, SMEs and micro: 1 September 2027), and so on. The firm sets one
+**size class** per client (`large`: above the country's first threshold, `small`: at or below
+it); the turnover itself is never asked for or stored.
+
+- `pro/mandate.mjs` holds the table: DE, FR, ES, PL, AE and OM by size, BE one date for all
+  (1 January 2026). The dates are the free tool's (`whichapplies.mjs` and the country pages);
+  `pro/mandate.test.mjs` fails if the two disagree or if the workspace's labels
+  (`web/workspace-lib.mjs` `SIZE_THRESHOLDS`) drift. Countries outside the table (NL has no B2B
+  issuing mandate yet) show no date and are never asked for a size.
+- Poland has a third class, `micro` (added 2026-12-01): invoiced sales of PLN 10,000 or less a
+  month, gross, the KSeF's last wave, due 1 January 2027 (`BY_SIZE.PL.micro`, checked against the
+  free tool's note and the Poland page). The picker offers it only for Polish clients; elsewhere a
+  stored `micro` reads as `small`. The class is still a size class, never a sales figure, so the
+  Privacy Policy's wording stands. The single-invoice limit of PLN 450 is not a client class and
+  is not placed; a client that passes the monthly limit during 2026 must start then, which only
+  the accountant can see.
+- The dashboard gives each client `mandate` ({date, basis, size, page}), `mandateInDays` and
+  `sizeMissing`, and the totals `issuing` (started), `issuingSoon` (within 180 days),
+  `nextIssuingDate` and `sizeMissing`. The table has a "Must issue e-invoices from" column (a
+  date starting within 180 days is marked), the CSV the same column in five languages.
+- The summary email adds two lines when there is something to say: how many clients start
+  issuing within 180 days and the first date, and how many have no size class. Counts and a date
+  only, never which client.
+- The workspace asks for the size when a client is added (only for a country in the table, with
+  the threshold in the page's currency format) and offers it next to each client for changes.
+- The size class is a stored client field, so the Privacy Policy and the DPA's Annex I.B list it
+  (version 2026-12-01, EN, DE and FR). Nothing is deployed yet, so no account needs the advance
+  notice the DPA's section 10.4 asks for; once accounts exist, a change like this one is announced
+  in the workspace first.
+- **Not done:** the start dates are planning estimates from secondary guides on the country
+  pages, several marked there as unread primary texts; the receiving duties (DE since 2025, FR
+  from September 2026) are not shown per client, since they apply to everyone.
+
+Tests: `pro/mandate.test.mjs` (13: the table against `whichapplies.mjs`, labels, the dashboard,
+the CSV, the email in five languages, the memory and SQL stores including a database created
+before the column, and the PATCH route with another account's client).
+
+## Importing the client list (2026-12-01, client-list-import)
+
+An accountant with forty clients should not fill in forty forms. "Import clients from a CSV file"
+on the workspace page (and `POST /v1/clients/import {csv, update?}`, `?dryRun=1` to preview) reads
+the list an accounting program or a spreadsheet exports (`client-import.mjs`, pure):
+
+- **Columns** by their header, exact names only, in EN/DE/FR/NL/PL: name (`Mandant`, `Raison
+  sociale`, `Klantnaam`, `Nazwa`, …), country, VAT id (`USt-IdNr.`, `N° TVA`, `BTW-nummer`, `NIP`),
+  reference (`Mandantennummer`, `Code client`, `Klantnummer`, …) and size (`Größe`: `groß`/`klein`,
+  `PME`, `GE`, …; `micro`/`mikro`/`TPE` keep the `micro` class for Poland's last KSeF wave). The workspace's own dashboard CSV reads back in all five languages.
+- **Format**: comma, semicolon or tab (taken from the header line), RFC 4180 quotes, a BOM; the page
+  decodes UTF-8 and falls back to Windows-1252, which German and French Excel still write
+  (`decodeCsvBytes` in `web/workspace-lib.mjs`). At most 512 KiB and 1,000 rows.
+- **Never guessed**: a row with no name, a country that is not a code or a known name, a size that
+  is not a known word: each is listed by line, and the client is imported without the unreadable
+  field (or not at all, for no name). An empty country cell takes the VAT id's prefix (`EL` → GR).
+- **Matching**: by reference, else by name (case and accents ignored), but never two clients with
+  the same name and different references. A match is skipped, or with "update" gets the row's
+  non-empty values (an empty cell never clears a field). New clients stop at the plan's limit and
+  the rest are reported as `limit`.
+- **Preview first**: choosing the file runs the dry run and shows counts and every problem; nothing
+  is written until "Import". It reads only fields the client form already has, so the Privacy
+  Policy and DPA Annex I.B are unchanged.
+
+Tests: `pro/client-import.test.mjs` (10). Driven in Chromium at phone width with a Windows-1252
+DATEV-style file: 3 clients added, a missing name and an unknown size listed by row, no console
+errors, no horizontal scroll.
+
+**Excel workbooks** (2026-12-01, accountant-client-dashboard-xlsx-import). The same card takes an
+`.xlsx` file. The page reads the workbook's first visible sheet (`readXlsxRows` in
+`web/workspace-lib.mjs`: the zip read in the page, parts inflated with the platform's
+`DecompressionStream`, no library) and hands its rows to the same `POST /v1/clients/import` as
+tab-separated CSV (`rowsToImportText`). Each line is the sheet's row, so "Row 6" is the row Excel shows. It
+reads shared and inline strings (rich text joined), numbers as Excel stored them, TRUE/FALSE, a
+formula's cached result. An error cell reads as empty. The page names the sheet it read. Refused with a
+reason, in the page's language: an old `.xls` or a password-protected workbook (both in the OLE
+container: "save it as .xlsx or CSV"), a file that is not a workbook, an empty first sheet, and a
+file over 5 MB or a part that inflates past 16 MB (a zip bomb stops while inflating, whatever its
+header claims). The server is unchanged: the import still takes text, at most 512 KiB.
+Tests: `pro/client-import-xlsx.test.mjs` (6), including a workbook LibreOffice 24.2 wrote
+(`testdata/mandanten-libreoffice.xlsx`). Not tried on a file Microsoft Excel itself saved, nor on a
+DATEV `.xlsx` export. Dates are not converted, because no client field is a date.
+
+## Client upload links (2026-12-01, accountant-client-dashboard-client-upload-link)
+
+The firm gives each client a private link, and the client drops its invoices there instead of
+emailing them. There is no account for the client: the link is the credential. Each file is
+checked like a batch and lands in that client's history, marked "sent by the client", so the
+dashboard, its CSV and the summary email count it with no extra step.
+
+- **Making a link:** the client's screen in the workspace has an "Upload link for this client"
+  card (create, replace, stop), or `POST /v1/clients/:id/upload-link {days?}` (1 to 365, 90 by
+  default). The link is `/app/upload#t=<secret>` (with `APP_URL` in front when it is set) and is
+  shown once: the store keeps its SHA-256 only, one link per client, and a new one stops the old.
+  `GET` shows when it expires and was last used; `DELETE` stops it; deleting the client deletes it.
+- **The client's page** (`pro/web/upload.html`, `upload.js`; DE, FR, EN, NL by `?lang=` or the
+  browser): it shows the firm's name and the client's, so the client sees it is the right link,
+  then takes files by drop or picker, five per request (the API takes up to 20, 1 MB each). The
+  secret stays in the URL fragment, which browsers never send to a server or a Referer; the page
+  posts it in the JSON body. The client sees each file's verdict, error count and rule ids, never
+  the firm's usage, other clients or history.
+- **What it costs the firm:** each new invoice is one unit of the firm's plan, once a month by
+  hash, as for a batch. Uploads use the built-in explanation texts only, never the model budget,
+  and apply no fixes (the accountant does that). When the plan's month is used up the client is
+  told to ask the accountant, without the firm's numbers.
+- **Abuse limits:** public requests are capped per client IP (`UPLOAD_PER_IP_PER_HOUR`, 60) and
+  per process per day (`UPLOAD_PER_DAY`, 20,000); an unknown, revoked, expired or malformed link
+  always gets the same 404 `link_invalid`. Tokens are 256 random bits, so guessing is not a
+  practical attack; the cap stops a scripted flood.
+- **Privacy:** the Privacy Policy (EN, DE, FR) lists the link's hash and timestamps and the IP
+  cap; invoice contents are not stored, as for every batch.
+
+Tests: `pro/upload-link.test.mjs` (memory and SQLite: create, upload, history, replace, revoke,
+expiry, deletion, the quota message, the IP cap, the page's headers and strings) and the store
+contract (`pro/store-contract.test.mjs`, all four backends including the D1 driver). Not done:
+native reads of the new DE/FR/NL/PL strings; a client choosing a period or adding a note; the
+link sent by email from the workspace (it is copied and sent by the firm today). Driven in
+Chromium on 2026-12-01 (Playwright, the Node server, memory store): the German page at phone width
+(390 px, no horizontal scroll, no console errors) sent a clean and a defective UBL file, both landed
+in the history as "upload"; a dead link showed the "not valid" message; the workspace card made,
+showed and replaced a link and the history showed "sent by the client".
 
 ## Paid path: dark
 

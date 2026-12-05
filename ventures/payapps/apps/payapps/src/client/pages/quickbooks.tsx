@@ -17,6 +17,7 @@ import { useState } from "react";
 import { ErrorText } from "../components/error";
 import { meQuery } from "../components/layout";
 import { api, orgPath } from "../lib/api";
+import { localDay } from "../lib/local-today";
 
 const REASONS: Record<string, string> = {
   access_denied: "The connection was cancelled on Intuit's page.",
@@ -25,8 +26,6 @@ const REASONS: Record<string, string> = {
   unknown_state: "That connection link was already used or was started by someone else.",
   not_admin: "Only an admin of this company can connect QuickBooks.",
 };
-
-const day = (iso: string) => new Date(iso).toLocaleDateString();
 
 export function QuickBooksPage() {
   const { orgId } = useParams({ from: "/orgs/$orgId/quickbooks" });
@@ -130,8 +129,8 @@ export function QuickBooksPage() {
             <p>
               Connected to QuickBooks company {s.connection.realmId}
               {s.connection.environment !== "production" ? ` (${s.connection.environment})` : ""} on{" "}
-              {day(s.connection.connectedAt)}. Reconnect before {day(s.connection.refreshExpiresAt)}{" "}
-              if no invoice is sent until then.
+              {localDay(s.connection.connectedAt)}. Reconnect before{" "}
+              {localDay(s.connection.refreshExpiresAt)} if no invoice is sent until then.
             </p>
             {isAdmin && (
               <button

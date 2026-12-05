@@ -3,7 +3,7 @@
 // here in the browser and only the chosen sheet is sent as CSV; the server reads that text
 // (src/shared/personnel-import.ts).
 
-import { gridToCsv, looksLikeWorkbook } from "@shared/controls/sheet-import";
+import { gridToCsv, looksLikeWorkbook } from "@shared/controls/sheet-csv";
 import type { Training } from "@shared/personnel";
 import { type DateOrder, personRowsIn, TRAINING_CHOICES } from "@shared/personnel-import";
 import { readXlsx } from "@shared/xlsx";

@@ -4,6 +4,8 @@ import {
   CURRENCY_NAMES,
   currencyPrefix,
   formatMoney,
+  formatPerThousand,
+  formatUnitPrice,
   headerCurrencyMark,
   isShopCurrency,
   markFits,
@@ -53,6 +55,39 @@ describe("formatMoney", () => {
     expect(isShopCurrency("JPY")).toBe(false);
     expect(shopCurrency(" eur ")).toBe("EUR");
     expect(shopCurrency(undefined)).toBe("USD");
+  });
+});
+
+describe("formatUnitPrice", () => {
+  it("prints a price each to the tenth of a cent when the break carries mills", () => {
+    expect(formatUnitPrice({ unitPriceCents: 16, unitPriceMills: 153 }, null)).toBe("$0.153");
+    expect(formatUnitPrice({ unitPriceCents: 1, unitPriceMills: 5 }, "EUR")).toBe("€0.005");
+    expect(formatUnitPrice({ unitPriceCents: 1_234, unitPriceMills: null }, null)).toBe("$12.34");
+    expect(formatUnitPrice({ unitPriceCents: 1_234 }, "CHF")).toBe("CHF 12.34");
+    expect(formatPerThousand({ unitPriceMills: 153 }, null)).toBe("$153.00 per 1,000");
+    expect(formatPerThousand({}, null)).toBeNull();
+  });
+
+  it("the cover note states the tenth-of-a-cent price and its price per 1,000 as facts", () => {
+    const ctx = coverNoteContext({
+      shopName: "Acme",
+      customerName: "Buyer",
+      quoteNumber: "Q-1",
+      validUntil: null,
+      leadTimeText: null,
+      notes: null,
+      lines: [
+        {
+          partNumber: "CLIP-1",
+          description: null,
+          breaks: [
+            { quantity: 10_000, unitPriceCents: 16, unitPriceMills: 153, totalCents: 153_000 },
+          ],
+          includes: [],
+        },
+      ],
+    });
+    expect(ctx).toContain("Qty 10000: $0.153 each ($153.00 per 1,000), $1,530.00 total");
   });
 });
 

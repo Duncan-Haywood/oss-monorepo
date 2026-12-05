@@ -7,6 +7,7 @@ import {
   base64ToBytes,
   changeOrderDescription,
   jpegInfo,
+  materialCents,
   nextChangeOrderNumber,
   nextTicketNumber,
   parsePercentToBps,
@@ -37,6 +38,22 @@ const ticket = (over: Partial<TmTicketFacts> = {}): TmTicketFacts => ({
 });
 
 describe("priceTicket", () => {
+  it("rounds a material line half up to the cent even where the float product falls short", () => {
+    // Red team 2026-11-29: 0.145 x 100 is 14.499999999999998 in floating point, so the line
+    // read 14 cents, not the 15 that half up gives (250 of 180,000 quantity and cost pairs).
+    const m = (quantity: number, unitCostCents: number) =>
+      materialCents({ description: "Wire", quantity, unit: null, unitCostCents });
+    expect(m(0.145, 100)).toBe(15);
+    expect(m(0.575, 100)).toBe(58);
+    expect(m(0.29, 50)).toBe(15);
+    expect(m(0.125, 1)).toBe(0);
+    expect(m(1_000_000, 1_000_000)).toBe(1_000_000_000_000);
+    for (let q = 1; q <= 5000; q++) {
+      for (const c of [1, 3, 50, 100, 999]) {
+        expect(m(q / 1000, c)).toBe(Math.floor((q * c) / 1000 + 0.5));
+      }
+    }
+  });
   it("prices each section and marks it up on its own subtotal", () => {
     const p = priceTicket(ticket());
     // Labor: 2 x 3.5 x 98.50 = 689.50; 1 x 3.5 x 55.25 = 193.375 -> 193.38 (half up). 882.88.
@@ -94,6 +111,10 @@ describe("tmTicketProblem", () => {
     ],
     [{ equipment: [{ description: "Lift", hours: 25, rateCents: 1 }] }, /Equipment line 1/],
     [{ laborMarkupBps: 10_001 }, /Labor markup/],
+    // A fraction of a basis point or NaN is not a markup (red team 2026-11-29: the integer check
+    // alone stood between them and the price).
+    [{ laborMarkupBps: 1250.5 }, /Labor markup/],
+    [{ materialMarkupBps: Number.NaN }, /Material markup/],
   ] as const)("refuses %j", (over, msg) => {
     expect(tmTicketProblem(ticket(over as Partial<TmTicketFacts>), latest)).toMatch(msg);
   });
@@ -223,5 +244,27 @@ describe("signature JPEG", () => {
     let bin = "";
     for (const b of copy) bin += String.fromCharCode(b);
     expect(signatureProblem(btoa(bin))).toMatch(/too large/);
+  });
+  it("accepts a frame at the edges: 1 pixel wide, exactly 1600 high (red team 2026-11-29)", () => {
+    const frame = (width: number, height: number) => {
+      const copy = (base64ToBytes(SIGNATURE_JPEG_B64) as Uint8Array).slice();
+      for (let i = 2; i < copy.length - 9; i++) {
+        if (copy[i] === 0xff && (copy[i + 1] === 0xc0 || copy[i + 1] === 0xc2)) {
+          copy[i + 5] = height >> 8;
+          copy[i + 6] = height & 0xff;
+          copy[i + 7] = width >> 8;
+          copy[i + 8] = width & 0xff;
+          break;
+        }
+      }
+      let bin = "";
+      for (const b of copy) bin += String.fromCharCode(b);
+      return btoa(bin);
+    };
+    expect(jpegInfo(base64ToBytes(frame(1, 40)) as Uint8Array)?.width).toBe(1);
+    expect(signatureProblem(frame(1, 40))).toBeNull();
+    expect(signatureProblem(frame(120, 1600))).toBeNull();
+    expect(signatureProblem(frame(120, 1601))).toMatch(/too large/);
+    expect(signatureProblem(frame(1600, 40))).toBeNull();
   });
 });

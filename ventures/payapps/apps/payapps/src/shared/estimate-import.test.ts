@@ -195,17 +195,162 @@ describe("the takeoff's material list", () => {
     expect(r.lines.map((l) => [l.bidItem, l.description, l.quantityMilli, l.unit])).toEqual([
       ["Walls", "stud 2x4 8' 0\"", 146_000, "pcs"],
       ["Walls", "plate 2x4 16' 0\"", 22_000, "pcs"],
-      ["Roof", "roof area", 24_600, "squares"],
     ]);
     // 598.60 / 146 = 4.10; 184.80 / 22 = 8.40.
-    expect(r.lines.map((l) => l.unitCostMicros)).toEqual([4_100_000, 8_400_000, 0]);
+    expect(r.lines.map((l) => l.unitCostMicros)).toEqual([4_100_000, 8_400_000]);
+  });
+
+  it("leaves out the roof area, a measurement and not something to buy", () => {
+    expect(r.skipped[1]).toEqual({
+      source: "row 5",
+      reason: "a measurement on the takeoff, not something to buy",
+    });
+    expect(r.notes).toContain(
+      "Read as the takeoff's material list: 1 measurement (areas and lengths, not purchases) left out.",
+    );
+  });
+
+  it("leaves out the member check under the boards, which would bill the lumber twice", () => {
+    const m = ok(
+      readEstimatePaste(
+        `${csv}\nMembers cut from those boards,2x4 stud,2x4,,130,pcs,,\nMembers cut from those boards,2x4 king,2x4,,35,pcs,,`,
+      ),
+    );
+    expect(m.lines).toHaveLength(2);
+    expect(m.skipped.map((x) => x.reason).slice(2)).toEqual([
+      "a member cut from the boards above (a check on the order), not more to buy",
+      "a member cut from the boards above (a check on the order), not more to buy",
+    ]);
+    expect(m.notes).toContain(
+      "Read as the takeoff's material list: 2 member rows (the pieces the boards are cut into, already paid for in the boards) and 1 measurement (areas and lengths, not purchases) left out.",
+    );
+    expect(m.notes.some((n) => /no unit cost/.test(n))).toBe(false);
+  });
+
+  it("keeps a priced measurement row, and keeps every row of a sheet that is not the takeoff's", () => {
+    const priced = ok(
+      readEstimatePaste(`${csv.split("\n")[0]}\nRoof,underlayment,,,24.6,squares,,246.00`),
+    );
+    expect(priced.lines.map((l) => [l.quantityMilli, l.unit])).toEqual([[24_600, "squares"]]);
+    const other = ok(
+      readEstimatePaste(
+        "Section,Item,Qty,Unit,Cost\nMembers cut from those boards,stud,130,pcs,\nRoof,roof area,24.6,squares,",
+      ),
+    );
+    expect(other.lines).toHaveLength(2);
   });
 
   it("carries the warning into the notes and leaves it off the lines", () => {
     expect(r.notes[0]).toBe(
       "The file warns: 1 wall not on this list: 1: walls: W3: opening wider than wall",
     );
-    expect(r.skipped).toEqual([{ source: "row 2", reason: "a warning row, not a cost" }]);
+    expect(r.skipped[0]).toEqual({ source: "row 2", reason: "a warning row, not a cost" });
+  });
+
+  it("skips the priced list's closing total row, so it is never a cost line", () => {
+    // The takeoff page's priced download ends with this row (2026-11-30, priced-material-list-download).
+    const t = ok(
+      readEstimatePaste(
+        `${csv}\nTotal,Total material cost (priced rows),,,,,1 row to buy has no price and is not in this total,783.40`,
+      ),
+    );
+    expect(t.lines).toHaveLength(2);
+    expect(t.skipped[2]).toEqual({
+      source: "row 6",
+      reason: "a total row (the estimate adds its own)",
+    });
+  });
+});
+
+describe("the supplier or sub whose quote a line carries", () => {
+  it("reads a Supplier column onto material, equipment and subcontract lines only", () => {
+    const r = ok(
+      readEstimateGrid([
+        ["Bid item", "Category", "Description", "Qty", "Unit", "Unit cost", "Supplier"],
+        ["Ductwork", "Material", "26 ga duct", "1200", "LB", "2.15", "ABC Supply"],
+        ["Ductwork", "Equipment", "Scissor lift", "1", "WK", "450", "Sunbelt  Rentals"],
+        ["Ductwork", "Sub", "Duct insulation", "", "", "", ""],
+        ["Ductwork", "Labor", "Hang duct", "40", "HR", "68", "Own crew"],
+        ["Ductwork", "Subcontract", "Balancing", "1", "LS", "1800", "Acme TAB"],
+      ]),
+    );
+    expect(r.lines.map((l) => [l.category, l.vendor ?? null])).toEqual([
+      ["material", "ABC Supply"],
+      ["equipment", "Sunbelt Rentals"],
+      ["labor", null],
+      ["subcontract", "Acme TAB"],
+    ]);
+    expect(r.columns).toContain('Supplier or sub: "Supplier"');
+    expect(r.notes).toContain(
+      "1 supplier cell is on labor or other lines and was left off: only material, equipment and subcontract lines carry a supplier or sub.",
+    );
+  });
+
+  it("puts the file's one supplier on lines with no supplier cell, and the row's own cell wins", () => {
+    const r = ok(
+      readEstimatePaste(
+        "Description\tQty\tUnit\tUnit cost\tVendor\n2x4 8 ft\t146\tpcs\t4.10\t\n" +
+          "Tyvek\t3\tRL\t189.50\tCity Lumber\n",
+        { defaultVendor: "  84 Lumber ", defaultBidItem: "Framing" },
+      ),
+    );
+    expect(r.lines.map((l) => l.vendor)).toEqual(["84 Lumber", "City Lumber"]);
+  });
+
+  it("gives a takeoff material list, which names no supplier, the one the estimator typed", () => {
+    const r = ok(
+      readEstimatePaste(
+        `section,item,size,length,qty,unit,note,cost\nWalls,stud,2x4,"8' 0""",146,pcs,,598.60`,
+        { defaultVendor: "ABC Supply" },
+      ),
+    );
+    expect(r.lines[0]?.vendor).toBe("ABC Supply");
+    expect(r.notes).toContain(
+      'No supplier column: material, equipment and subcontract lines carry "ABC Supply".',
+    );
+    // With no name typed, nothing is guessed.
+    expect(
+      ok(readEstimatePaste("Description,Qty,Unit cost\nstud,1,4", {})).lines[0]?.vendor,
+    ).toBeUndefined();
+  });
+
+  it("leaves the name off a bid-sheet row with material and sub costs, and says why", () => {
+    const r = ok(
+      readEstimateGrid(
+        [
+          ["Description", "Qty", "Mat unit", "Labor unit", "Sub", "Vendor"],
+          ["Roof drains", "4", "210", "95", "", "Ferguson"],
+          ["Fire caulk", "", "", "", "4500", "Ferguson"],
+          ["Roof curbs", "2", "300", "", "", ""],
+        ],
+        { defaultVendor: "Ferguson" },
+      ),
+    );
+    // Row 2: material and labor, one vendor-carrying cost; row 3: subcontract only; row 4 uses the
+    // default. None has two vendor-carrying costs, so all carry it.
+    expect(r.lines.map((l) => [l.category, l.vendor ?? null])).toEqual([
+      ["labor", null],
+      ["material", "Ferguson"],
+      ["subcontract", "Ferguson"],
+      ["material", "Ferguson"],
+    ]);
+    const two = ok(
+      readEstimateGrid([
+        ["Description", "Qty", "Mat unit", "Sub unit", "Vendor"],
+        ["Roof drains", "4", "210", "150", "Ferguson"],
+      ]),
+    );
+    expect(two.lines.map((l) => l.vendor ?? null)).toEqual([null, null]);
+    expect(two.lines[0]?.flags).toContain(
+      'supplier "Ferguson" not set: the row has costs in more than one of material, equipment and subcontract',
+    );
+  });
+
+  it("shortens a name past 200 characters and flags it", () => {
+    const long = "A".repeat(250);
+    const r = ok(readEstimatePaste(`Description,Qty,Unit cost,Supplier\nstud,1,4,${long}`));
+    expect(r.lines[0]?.vendor).toHaveLength(200);
+    expect(r.lines[0]?.flags).toContain("supplier shortened to 200 characters");
   });
 });
 

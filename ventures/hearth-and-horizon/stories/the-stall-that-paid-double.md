@@ -31,7 +31,7 @@ The coin was an old Belgian two-euro piece with the King on it, the one who had 
 
 Her brother Wout did the tossing. He was nine and had never held a coin before August, and he was very good at it, with a high flat spin off his thumbnail and a catch on the back of his hand that he had practised for three weeks in the kitchen until their mother took the coin away at meals.
 
-The morning had gone like this. Sixty-four goes, sixty-four times five euros, three hundred and twenty in the tin from the players. Thirty-four of them had seen the King on the first toss and been paid two euros, and most of those had laughed and some had made a face. Seventeen had got four. Eight had got eight, and one of them, a woman in a hat with cherries on it, had shrieked as if it were the lottery. Four had got sixteen. And at twenty to twelve a man in a cycling jersey, with his helmet still on, had watched Wout toss tails five times in a row while a small crowd counted aloud, *een, twee, drie, vier, vijf*, and then the King, and been paid thirty-two euros, and bought a round in the beer tent with it, so that in a way the money had stayed in the parish.
+The morning had gone like this. Sixty-four goes, sixty-four times five euros, three hundred and twenty in the tin from the players. Thirty-four of them had seen the King on the first toss and been paid two euros, and most of those had laughed and some had made a face. Seventeen had got four. Eight had got eight, and one of them, a woman in a hat with cherries on it, had shrieked as if it were the lottery. Four had got sixteen. And at twenty to twelve a man in a cycling jersey, with his helmet still on, had watched Wout toss tails four times in a row while a small crowd counted aloud, *een, twee, drie, vier*, and then the King, and been paid thirty-two euros, and bought a round in the beer tent with it, so that in a way the money had stayed in the parish.
 
 Two hundred and ninety-six paid out. Three hundred and twenty taken. Twenty-four up.
 
@@ -123,7 +123,7 @@ She added it up three times, because she did not like it. Six and two. Eight. Ev
 
 "Kassa," she said, quite quietly. "If a go pays back eight on average, how did the morning come out twenty-four up?"
 
-"I can simulate mornings like it if you give me the board," Kassa said. "I have the board from your log. Give me a second." It gave itself a second, which was a courtesy; it had no need of one. "In a hundred thousand simulated mornings of sixty-four goes, about six and a half in a hundred end up. About one morning in fifteen. The middle of the simulated mornings pays out four hundred and ninety-six euros against three hundred and twenty taken. Yours was lucky in one way that is easy to see in the log: nobody tossed six tails. A morning of sixty-four goes has about thirteen chances in a hundred of no player reaching the sixth row."
+"I can simulate mornings like it if you give me the board," Kassa said. "I have the board from your log. Give me a second." It gave itself a second, which was a courtesy; it had no need of one. "In a hundred thousand simulated mornings of sixty-four goes, about six and a half in a hundred end up. About one morning in fifteen. The middle of the simulated mornings pays out four hundred and ninety-six euros against three hundred and twenty taken. Yours was lucky in one way that is easy to see in the log: nobody reached the sixth row. A morning of sixty-four goes has about thirteen chances in a hundred of no player reaching the sixth row."
 
 "And a whole day? Two hundred goes?"
 

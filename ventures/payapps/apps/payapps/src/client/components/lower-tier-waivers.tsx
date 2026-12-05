@@ -34,9 +34,11 @@ import { useMemo, useState } from "react";
 import { api, orgPath, projectPath } from "../lib/api";
 import { uploadFile } from "./attachments";
 import { ErrorText } from "./error";
+import { KnownVendorHint, KnownVendorsList } from "./known-vendor";
 
 /** What the backup packet can include: a waiver filed as anything else would be left out of it. */
 const PACKET_EXTENSIONS = ["pdf", "jpg", "jpeg", "png"];
+const LOWER_TIER_KNOWN_LIST = "lower-tier-known-vendors";
 const WAIVER_ACCEPT = "application/pdf,.pdf,image/jpeg,.jpg,.jpeg,image/png,.png";
 
 /** A reason the file cannot be filed as a signed waiver, or null (the Worker checks again). */
@@ -105,6 +107,14 @@ export function LowerTierWaiversPanel(props: {
             current: d.items,
           })
         : [],
+    [d, jc.data],
+  );
+  // The company's own spellings for the typed party box: its commitments' vendors (most used first,
+  // JobCostDto.knownVendors) and the parties on the last application's list.
+  const known = useMemo(
+    () => [
+      ...new Set([...(jc.data?.knownVendors ?? []), ...(d?.previous ?? []).map((p) => p.party)]),
+    ],
     [d, jc.data],
   );
   const [unticked, setUnticked] = useState<Set<string>>(new Set());
@@ -478,15 +488,20 @@ export function LowerTierWaiversPanel(props: {
               ]);
             }}
           >
-            <label className="grid gap-1">
-              <span className="text-slate-600">Supplier or sub-subcontractor</span>
-              <input
-                className="input"
-                value={party}
-                maxLength={200}
-                onChange={(e) => setParty(e.target.value)}
-              />
-            </label>
+            <div>
+              <label className="grid gap-1">
+                <span className="text-slate-600">Supplier or sub-subcontractor</span>
+                <input
+                  className="input"
+                  value={party}
+                  maxLength={200}
+                  list={known.length ? LOWER_TIER_KNOWN_LIST : undefined}
+                  onChange={(e) => setParty(e.target.value)}
+                />
+              </label>
+              <KnownVendorsList names={known} id={LOWER_TIER_KNOWN_LIST} />
+              <KnownVendorHint typed={party} known={known} onUse={setParty} />
+            </div>
             <label className="grid gap-1">
               <span className="text-slate-600">Kind</span>
               <select

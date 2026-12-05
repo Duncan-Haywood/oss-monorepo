@@ -1,5 +1,6 @@
 // Repair the arithmetic of a UN/CEFACT CII invoice (XRechnung CII, ZUGFeRD,
-// the XML inside a Factur-X PDF), and nothing else. Same contract as
+// the XML inside a Factur-X PDF), and nothing else (attachments go through
+// repair-attachments.mjs first, 2026-11-30). Same contract as
 // repair-ubl.mjs: edits happen on the original text so every untouched byte
 // stays, only amounts the lines fully determine are recomputed (line totals,
 // each header tax group's basis and tax, the monetary summation, with header
@@ -11,6 +12,7 @@
 
 import { checkInvoice, roundHalfUpToCents, wholeUnitTaxAgrees } from "./checks.mjs";
 import { parseCiiInvoice } from "./cii.mjs";
+import { repairAttachmentsXml, withAttachments } from "./repair-attachments.mjs";
 import { fmt, tagRe, num, firstChild } from "./repair-ubl.mjs";
 
 const P = "(?:[\\w.-]+:)?";
@@ -27,6 +29,12 @@ function taxKey(block) {
 
 export function repairCii(source) {
   const text = typeof source === "string" ? source : new TextDecoder().decode(source);
+  // Attachments first (repair-attachments.mjs), then the amounts on the result.
+  const att = repairAttachmentsXml(text, parseCiiInvoice(text), "cii");
+  return withAttachments(repairCiiAmounts(att.xml), att, () => checkInvoice(parseCiiInvoice(text)));
+}
+
+function repairCiiAmounts(text) {
   const before = checkInvoice(parseCiiInvoice(text));
   const changes = [];
   const skipped = [];

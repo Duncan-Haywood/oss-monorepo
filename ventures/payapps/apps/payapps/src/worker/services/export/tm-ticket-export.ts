@@ -18,6 +18,7 @@ import {
   tmLabel,
 } from "@shared/tm-tickets";
 import type { TmTicketDocument } from "../payapps/tm-tickets";
+import { contractorContact } from "./application-pdf";
 import { csvCell } from "./csv";
 import { SAMPLE_TM_TICKET_MARK } from "./model";
 import { fitText, PdfDocument, type PdfPage, wrapText } from "./pdf";
@@ -158,6 +159,7 @@ export function tmTicketPdf(doc: TmTicketDocument): Uint8Array {
       colW - 16,
     );
     labelValue(page, M + 8 + colW, y, "Contractor", contractor.name, colW - 16);
+    contractorContact(page, M + 8 + colW, y + 21, contractor, colW - 16);
     labelValue(page, M + 8 + 2 * colW, y, "General contractor", project.gcName, colW - 16);
     y += 30;
     labelValue(page, M + 8, y, "Location on site", t.location ?? "", colW - 16);
@@ -334,6 +336,19 @@ export function tmTicketPdf(doc: TmTicketDocument): Uint8Array {
     page.line(M, y, M + 240, y, 0.5);
     page.text(M, y + 10, "Date", { size: 7 });
     if (t.signedOn) page.text(M, y - 4, t.signedOn, { size: 9.5 });
+    if (t.signedRemotely) {
+      const at = t.signedRemotely.at.slice(0, 16).replace("T", " ");
+      page.text(
+        M + 270,
+        y - 4,
+        fitText(
+          `Signed through a link emailed to ${t.signedRemotely.email}, ${at} UTC`,
+          width - 270,
+          7.5,
+        ),
+        { size: 7.5 },
+      );
+    }
 
     y += 30;
     ensure(16);

@@ -18,6 +18,10 @@ test("inputs have labels and the page never sends numbers anywhere", () => {
   assert.doesNotMatch(html, /fetch\(|XMLHttpRequest|sendBeacon/);
 });
 
+test("page links the powder coating quoting guide on the Job Shop Quote site", () => {
+  assert.match(page("index.html"), /href="https:\/\/marisstella\.app\/jobshop\/how-to-quote-powder-coating"/);
+});
+
 test("page states what is not modelled", () => {
   assert.match(page("index.html"), /Not modelled/);
 });

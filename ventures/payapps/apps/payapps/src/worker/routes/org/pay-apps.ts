@@ -15,6 +15,7 @@ import {
   ownerPaidManySchema,
   ownerPaidSchema,
   payAppLinesSchema,
+  quickbooksJointShareSchema,
   recordPaymentSchema,
   retainageReleaseSchema,
   unrecordedPaymentSchema,
@@ -97,8 +98,11 @@ import {
 } from "../../services/payapps/waivers";
 import {
   autoSendPayment,
+  jointShareOptions,
   payAppQuickBooks,
+  sendCertificateCredit,
   sendInterestInvoice,
+  sendJointShare,
   sendPayApp,
   sendPayment,
   sendShortCredit,
@@ -275,6 +279,78 @@ routes.post("/:payAppId/payments/:paymentId/quickbooks", editor, async (c) => {
     amountCents: pm?.amountCents,
     date: pm?.receivedOn,
   });
+  return c.json(out);
+});
+
+// A joint check's supplier share (docs/QUICKBOOKS.md, "Joint checks"): the vendors, the supplier's
+// open bills (`?vendorId=` for another vendor than the matched one) and bank accounts for the form.
+routes.get("/:payAppId/payments/:paymentId/quickbooks/joint-share", editor, async (c) => {
+  const { orgId, projectId, payAppId } = ids(c);
+  const vendorId = c.req.query("vendorId") || undefined;
+  if (vendorId !== undefined && !/^[0-9A-Za-z-]{1,40}$/.test(vendorId)) {
+    throw badRequest("Not a QuickBooks vendor id.");
+  }
+  return c.json(
+    await jointShareOptions(
+      c.var.ctx,
+      orgId,
+      projectId,
+      payAppId,
+      c.req.param("paymentId"),
+      vendorId,
+    ),
+  );
+});
+
+// The share sent as a bill payment to the supplier, or marked as already entered there by hand.
+routes.post(
+  "/:payAppId/payments/:paymentId/quickbooks/joint-share",
+  editor,
+  validate("json", quickbooksJointShareSchema),
+  async (c) => {
+    const { orgId, projectId, payAppId } = ids(c);
+    const paymentId = c.req.param("paymentId");
+    const body = c.req.valid("json");
+    const out = await sendJointShare(
+      c.var.ctx,
+      orgId,
+      projectId,
+      payAppId,
+      paymentId,
+      c.var.tenant.userId,
+      body,
+    );
+    const pm = out.payments.find((p) => p.paymentId === paymentId);
+    const d = await detail(c, payAppId);
+    const marked = "alreadyInQuickBooks" in body;
+    await log(c, marked ? "quickbooks_joint_share_marked" : "quickbooks_joint_share_sent", d, {
+      amountCents: pm?.jointPayeeCents ?? undefined,
+      date: pm?.receivedOn,
+      note: (marked ? pm?.jointPayee : pm?.jointShare?.vendorName) ?? undefined,
+    });
+    return c.json(out);
+  },
+);
+
+// The GC's cut on the certificate, as a QuickBooks credit memo applied to the invoice (the next
+// application bills it again); or marked as entered there by hand (`?already=1`).
+routes.post("/:payAppId/quickbooks/certificate-credit", editor, async (c) => {
+  const { orgId, projectId, payAppId } = ids(c);
+  const already = c.req.query("already") === "1";
+  const out = await sendCertificateCredit(
+    c.var.ctx,
+    orgId,
+    projectId,
+    payAppId,
+    c.var.tenant.userId,
+    { alreadyInQuickBooks: already },
+  );
+  await log(
+    c,
+    already ? "quickbooks_certificate_credit_marked" : "quickbooks_certificate_credit_sent",
+    await detail(c, payAppId),
+    { amountCents: out.certificateCredit?.sent?.amountCents },
+  );
   return c.json(out);
 });
 
@@ -459,6 +535,9 @@ routes.post("/:payAppId/payments", editor, validate("json", recordPaymentSchema)
     amountCents: input.amountCents,
     date: input.receivedOn,
     reference: input.reference?.trim() || null,
+    ...(input.jointPayee?.trim()
+      ? { jointPayee: input.jointPayee.trim(), jointPayeeCents: input.jointPayeeCents }
+      : {}),
   });
   const sent = await autoSend(c, paymentId);
   return c.json({ ...sent.d, quickbooksAuto: sent.quickbooksAuto }, 201);
@@ -562,8 +641,14 @@ routes.delete("/:payAppId", editor, async (c) => {
 routes.get("/:payAppId/application.pdf", async (c) => {
   const { orgId, projectId, payAppId } = ids(c);
   const data = await loadApplicationDocument(c.var.ctx, orgId, projectId, payAppId);
-  const bytes = applicationPdf(data);
-  return download(bytes.slice().buffer, "application/pdf", exportFileName(data, "pdf"));
+  // ?pencil=1: a draft printed as the pencil copy the GC reviews before the official application.
+  const pencil = c.req.query("pencil") === "1" && data.payApp.status === "draft";
+  const bytes = applicationPdf(data, { pencil });
+  return download(
+    bytes.slice().buffer,
+    "application/pdf",
+    exportFileName(data, "pdf", pencil ? "-pencil" : ""),
+  );
 });
 
 // The application plus its backup files in one PDF to send the GC (any member). `files` names the
@@ -580,7 +665,9 @@ routes.get("/:payAppId/packet.pdf", async (c) => {
           .map((s) => s.trim())
           .filter(Boolean);
   if (chosen && chosen.length > 40) throw badRequest("Choose at most 40 files");
-  const packet = await buildPayAppPacket(c.var.ctx, orgId, projectId, payAppId, chosen);
+  const packet = await buildPayAppPacket(c.var.ctx, orgId, projectId, payAppId, chosen, {
+    pencil: c.req.query("pencil") === "1",
+  });
   return packetResponse(packet);
 });
 
@@ -638,7 +725,8 @@ routes.patch(
   async (c) => {
     const { orgId, payAppId } = ids(c);
     const id = c.req.param("waiverId");
-    const w = await setWaiverStatus(c.var.ctx, orgId, payAppId, id, c.req.valid("json").status);
+    const { status, sentOn } = c.req.valid("json");
+    const w = await setWaiverStatus(c.var.ctx, orgId, payAppId, id, status, sentOn);
     await log(c, "waiver_status_changed", null, {
       waiverKind: w.kind,
       waiverStatus: w.status,

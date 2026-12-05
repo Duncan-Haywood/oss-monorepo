@@ -1129,24 +1129,34 @@ function lpStart(A, b, c, spare) {
   const z = new Float64Array(W);
   for (let j = 0; j < n; j++) z[j] = -b[j];
   const basis = Array.from({ length: m }, (_, r) => n + r);
-  return { m, n, W, T, z, basis, cap: m + spare, nzIdx: new Int32Array(W) };
+  // norm[r] caches lpDualSettle's 1 + |row r|^2 while fresh[r] is 1; a pivot that changes a
+  // row clears its flag (perf, 2026-11-30).
+  return { m, n, W, T, z, basis, cap: m + spare, nzIdx: new Int32Array(W), norm: new Float64Array(m + spare), fresh: new Uint8Array(m + spare) };
 }
 
 function lpPivot(lp, leave, enter) {
-  const { m, W, T, z, nzIdx } = lp;
+  const { m, n, W, T, z, nzIdx, fresh } = lp;
   const pr = T[leave];
   const pv = pr[enter];
   // The pivot row of a cutting-stock tableau is mostly zeros: touch only its nonzero
-  // columns (subtracting f * 0 changes nothing, so the result is identical).
+  // columns (subtracting f * 0 changes nothing, so the result is identical). The spare
+  // slack columns n + m .. W - 2 belong to rows not added yet and are zero in every row
+  // (and in z), so the scan stops at n + m and takes the right-hand side W - 1 on its own.
+  const used = n + m;
   let nz = 0;
-  for (let j = 0; j < W; j++) {
+  for (let j = 0; j < used; j++) {
     if (pr[j] !== 0) { pr[j] /= pv; nzIdx[nz++] = j; }
   }
+  if (pr[W - 1] !== 0) { pr[W - 1] /= pv; nzIdx[nz++] = W - 1; }
+  fresh[leave] = 0;
   for (let r = 0; r < m; r++) {
     if (r === leave) continue;
     const row = T[r];
     const f = row[enter];
-    if (f !== 0) for (let k = 0; k < nz; k++) { const j = nzIdx[k]; row[j] -= f * pr[j]; }
+    if (f !== 0) {
+      fresh[r] = 0;
+      for (let k = 0; k < nz; k++) { const j = nzIdx[k]; row[j] -= f * pr[j]; }
+    }
   }
   const f = z[enter];
   for (let k = 0; k < nz; k++) { const j = nzIdx[k]; z[j] -= f * pr[j]; }
@@ -1199,9 +1209,16 @@ function lpAddRow(lp, counts, c, settle = true) {
   for (let r = 0; r < lp.m; r++) {
     const v = basis[r];
     const f = v < n ? counts[v] : 0;
-    if (f !== 0) { const tr = T[r]; for (let j = 0; j < W; j++) if (tr[j] !== 0) row[j] -= f * tr[j]; }
+    if (f !== 0) {
+      // Columns n + lp.m .. W - 2 are zero in every existing row (see lpPivot).
+      const tr = T[r];
+      const used = n + lp.m;
+      for (let j = 0; j < used; j++) if (tr[j] !== 0) row[j] -= f * tr[j];
+      if (tr[W - 1] !== 0) row[W - 1] -= f * tr[W - 1];
+    }
   }
   T.push(row);
+  lp.fresh[lp.m] = 0;
   basis.push(n + lp.m);
   lp.m++;
   return settle ? lpDualSettle(lp) : true;
@@ -1209,25 +1226,36 @@ function lpAddRow(lp, counts, c, settle = true) {
 
 /** Dual simplex pivots until every right-hand side is nonnegative; false if they did not settle. */
 function lpDualSettle(lp) {
-  const { W, T } = lp;
+  const { n, W, T, norm, fresh } = lp;
   const { z } = lp;
   for (let iter = 0; iter < 20000; iter++) {
+    // Columns n + m .. W - 2 are zero in every row (see lpPivot), so no loop below reads them.
+    const used = n + lp.m;
     let leave = -1;
     let score = 0;
     for (let r = 0; r < lp.m; r++) {
       const v = T[r][W - 1];
       if (v >= -1e-9) continue;
       // Approximate dual steepest edge: infeasibility squared over the row's norm squared.
-      const tr = T[r];
-      let nn = 1;
-      for (let j = 0; j < W - 1; j++) if (tr[j] !== 0) nn += tr[j] * tr[j];
-      const sc = (v * v) / nn;
+      // nn >= 1, so the score is at most v * v: a row whose v * v cannot beat the best so
+      // far is skipped without its norm (the same row wins; perf, 2026-11-30).
+      const v2 = v * v;
+      if (!(v2 > score)) continue;
+      let nn = norm[r];
+      if (!fresh[r]) {
+        const tr = T[r];
+        nn = 1;
+        for (let j = 0; j < used; j++) if (tr[j] !== 0) nn += tr[j] * tr[j];
+        norm[r] = nn;
+        fresh[r] = 1;
+      }
+      const sc = v2 / nn;
       if (sc > score) { score = sc; leave = r; }
     }
     if (leave < 0) return true;
     let enter = -1;
     let best = Infinity;
-    for (let j = 0; j < W - 1; j++) {
+    for (let j = 0; j < used; j++) {
       const a = T[leave][j];
       if (a < -1e-12) {
         const q = Math.max(0, z[j]) / -a;

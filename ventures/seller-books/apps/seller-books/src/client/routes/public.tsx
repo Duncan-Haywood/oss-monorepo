@@ -11,7 +11,8 @@ import { LegalFooter, LegalGate, LegalLinks } from "./legal";
 
 export interface Me {
   user: { id: string; email: string; name: string };
-  memberships: { orgId: string; orgName: string; role: string }[];
+  /** `sample`: the made-up sample shop (src/shared/sample-shop.ts). */
+  memberships: { orgId: string; orgName: string; role: string; sample?: boolean }[];
   /** Whether this user accepted the current Terms, Privacy, Refund and Acceptable Use documents. */
   legal: LegalStatusDto;
 }
@@ -245,6 +246,13 @@ export function OrgsPage() {
       await navigate({ to: "/o/$orgId", params: { orgId } });
     },
   });
+  const trySample = useMutation({
+    mutationFn: () => api<{ orgId: string }>("/api/orgs/sample", { method: "POST", body: {} }),
+    onSuccess: async ({ orgId }) => {
+      await qc.invalidateQueries({ queryKey: ["me"] });
+      await navigate({ to: "/o/$orgId", params: { orgId } });
+    },
+  });
   if (me.isLoading) return null;
   if (!me.data) {
     void navigate({ to: "/login" });
@@ -260,7 +268,7 @@ export function OrgsPage() {
             <Link to="/o/$orgId" params={{ orgId: m.orgId }} className="text-brand-700 underline">
               {m.orgName}
             </Link>{" "}
-            <span className="text-xs text-stone-500">({m.role})</span>
+            <span className="text-xs text-stone-500">({m.sample ? "made-up data" : m.role})</span>
           </li>
         ))}
         {me.data.memberships.length === 0 && (
@@ -286,6 +294,25 @@ export function OrgsPage() {
         </button>
       </form>
       <ErrorText error={create.error} />
+      {!me.data.memberships.some((m) => m.sample) && (
+        <div className="mt-6 border-t border-stone-200 pt-4" data-testid="try-sample">
+          <p className="text-sm text-stone-700">
+            No reports to hand yet? Open a sample shop: a made-up year of eBay sales, stock,
+            expenses and mileage, run through the same importers your own files will go through. It
+            is a separate shop, so nothing in it reaches your own books; delete it from its Shop
+            settings.
+          </p>
+          <button
+            className="btn mt-2"
+            type="button"
+            onClick={() => trySample.mutate()}
+            disabled={trySample.isPending}
+          >
+            {trySample.isPending ? "Making the sample shop..." : "Try a sample shop"}
+          </button>
+          <ErrorText error={trySample.error} />
+        </div>
+      )}
     </AuthShell>
   );
 }

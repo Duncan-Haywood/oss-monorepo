@@ -97,6 +97,33 @@ export function formatMoney(
 }
 
 /**
+ * A price each: "$0.153" when the break is priced to the tenth of a cent (`unitPriceMills`), else
+ * to the cent as `formatMoney` prints it.
+ */
+export function formatUnitPrice(
+  b: { unitPriceCents: number; unitPriceMills?: number | null },
+  currency: string | null | undefined,
+): string {
+  if (b.unitPriceMills == null) return formatMoney(b.unitPriceCents, currency);
+  const m = Math.round(Math.abs(b.unitPriceMills));
+  const whole = Math.floor(m / 1000)
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const frac = (m % 1000).toString().padStart(3, "0");
+  return `${b.unitPriceMills < 0 ? "-" : ""}${currencyPrefix(currency)}${whole}.${frac}`;
+}
+
+/** "$153.00 per 1,000" for a break priced in mills, else null (the price each says it all). */
+export function formatPerThousand(
+  b: { unitPriceMills?: number | null },
+  currency: string | null | undefined,
+): string | null {
+  return b.unitPriceMills == null
+    ? null
+    : `${formatMoney(b.unitPriceMills * 100, currency)} per 1,000`;
+}
+
+/**
  * Strips any currency marker a person types or a sheet carries before or after an amount ("$",
  * "CA$", "€", "£", "CHF", "85.00 EUR"), leaving the number text. Thousands commas stay for the
  * caller's own parse.

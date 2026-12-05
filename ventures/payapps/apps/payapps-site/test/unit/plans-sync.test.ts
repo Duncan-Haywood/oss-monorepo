@@ -79,4 +79,41 @@ describe("pricing page matches the app's plans", () => {
       expect(p.annualPriceCents, p.key).toBe(want);
     }
   });
+  // The app grants lien waivers, QuickBooks and job costing per plan (billing.ts gates on the
+  // flags); the pricing page must sell each on the plans that get it and no other
+  // (red team 2026-11-29: the sync covered prices and limits, not these).
+  it("sells lien waivers, QuickBooks and job costing on exactly the plans the app grants them", () => {
+    const src = readFileSync(APP_PLANS, "utf8");
+    const blocks = src
+      .slice(src.indexOf("export const PLAN_LIST"))
+      .split(/\n\s*\{\n/)
+      .slice(1);
+    const flag = (key: string, name: string) => {
+      const b = blocks.find((x) => x.includes(`key: "${key}"`)) ?? "";
+      const v = new RegExp(`${name}: (true|false)`).exec(b)?.[1];
+      expect(v, `${key} ${name}`).toBeDefined();
+      return v === "true";
+    };
+    const linesOf = (key: string): string[] =>
+      (PLANS.find((p) => p.key === key)?.features ?? []).flatMap((f) => {
+        const parent = /^Everything in (\w+)$/.exec(f)?.[1];
+        const from = parent && PLANS.find((p) => p.name === parent);
+        return from ? linesOf(from.key) : [f];
+      });
+    for (const p of PLANS) {
+      const lines = linesOf(p.key);
+      expect(
+        lines.some((f) => /lien waiver/i.test(f)),
+        `${p.key} lien`,
+      ).toBe(flag(p.key, "lienWaivers"));
+      expect(
+        lines.some((f) => /QuickBooks/.test(f)),
+        `${p.key} qbo`,
+      ).toBe(flag(p.key, "quickbooks"));
+      expect(
+        lines.some((f) => /^Job cost/.test(f)),
+        `${p.key} job cost`,
+      ).toBe(flag(p.key, "jobCosting"));
+    }
+  });
 });

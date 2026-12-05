@@ -13,6 +13,706 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 
 ## Done
 
+- Suspect and counterfeit parts register (2026-12-01, suspect-parts-register, Level 2 + Quality to record, readable
+  on every plan): the in-app side of the AS9100D 8.1.4 row, which until now pointed at the Suppliers tab with nothing
+  there for it, and the app home for the free counterfeit parts register on the marketing site (counterfeit-parts-
+  prevention, PR #20852). Why: a suspect lot at an aerospace shop has a 60-day clock (FAR 52.246-26 (b)(2) and (b)(4),
+  where flowed down) and an auditor asks for the record; a spreadsheet cannot remind anyone. A Suspect and counterfeit
+  parts card on the Suppliers tab with the template's Suspect items fields, lists and Check (same words, same order),
+  Report by worked out, open rows first, a summary line (open, needing action, due to report in 14 days), CSV in the
+  template's column order. App rules beyond the template: report dates not before the date aware or in the future;
+  "Used" only once shown authentic; closing needs a disposition other than Held. `suspect_part` table (migration
+  0036), `src/shared/suspect-parts.ts`, `services/suspect-parts/index.ts`, `client/views/SuspectParts.tsx`; tests in
+  `src/shared/suspect-parts.test.ts` (hand-worked dates and checks), `test/worker/suspect-parts.test.ts` (D1 round trip,
+  numbering, rules, tenants, plan, roles) and `SuspectParts.test.tsx`. Not done: an import of the template's Suspect
+  items sheet (the next slice: the headers are fixed, so it is a narrow reader), the Sources and Screening sheets in the
+  app, a suspect item raised straight from a receiving-log row or into an NCR, the 8.1.4 row's readiness reading the
+  register, a reminder email before the 60 days end, and the management review counting the period's suspect items.
+- Supplier review: pass marks and periodic review (2026-12-01, as9100-additions-supplier-review, Level 2 +
+  Quality to record, readable on every plan): the receiving log's "Not done: a shop-set pass mark that flags a
+  supplier for review", and the AS9100 additions topic's supplier part. Why: AS9100D 8.4.1.1 c asks for a
+  periodic review of each supplier's conformity and on-time delivery (IAQG's clarification table, row 8.4.1.1,
+  already hashed in docs/SOURCES.md), and ISO 9001 8.4.1 for re-evaluation against criteria the shop sets; the
+  log had the figures but nothing compared them or said when a supplier was last reviewed. An admin sets the
+  shop's own on-time and accepted marks (each optional, none suggested) and an interval of 3, 6, 12 or 24
+  months; each supplier's row on the performance table flags below a mark, never reviewed, review overdue,
+  and shows the next review date (amber within 30 days); an editor records the review's date and decision.
+  The management review's supplier input gains the suppliers below the marks and the reviews due today.
+  Migration 0035 (three `org_profile` columns, two `supplier` columns), `supplierReviews` and
+  `supplierReviewFacts` in `src/shared/supplier-receipts.ts`, `PUT /supplier-receipts/settings`,
+  `POST /suppliers/:id/performance-review`; tests in `supplier-receipts.test.ts` (unit, boundary and
+  month-end cases), `test/worker/supplier-review.test.ts` (D1 round trip, plan, roles, tenants, review facts)
+  and `Receipts.test.tsx`. Not done: review dates in the calendar file, a review history (only the latest
+  review is kept; the audit log has each one), a per-supplier page, an approved-supplier status that follows
+  the decision.
+- Answers for a prime's supplier questionnaire (2026-12-01, supplier-questionnaire-answers, every plan; Level 2
+  rows once the workspace or its latest affirmation is Level 2): every year a prime, or its supply-chain portal,
+  asks each sub the same questions, and the answers were spread over five tabs. A card on the Affirmations tab
+  answers them from the records alone (`customerAnswers`, `src/shared/customer-answers.ts`): legal name and CAGE;
+  level, status and CMMC Status Date (flagged when the latest affirmation is another level than the workspace's, or
+  Conditional); the latest affirmation and official; the SPRS score beside the workspace's score today (flagged
+  when they differ or the workspace cannot score); due dates from `affirmationSchedule` (flagged when overdue);
+  open POA&M items, late ones and the 180-day closeout date; 3.12.4; cloud services holding CUI and their FedRAMP
+  basis; the incident plan's DIBNet filer and certificate state; and flow-down from `checkSuppliers`. Each answer
+  names the tab it came from, and an empty record says "not recorded" with what to add, never a guess. Downloads:
+  Word for the prime (question and answer, escaped so a shop's text cannot forge a cell) and CSV with basis,
+  source, state and to-do (formula-guarded). `GET /customer-answers`, `.csv`, `.docx`; reads only, every member,
+  404 across orgs. No migration. Tests: `src/shared/customer-answers.test.ts` (complete Level 2, empty workspace,
+  score mismatch, Conditional with late POA&M items, overdue affirmation, CUI cloud with no basis and expired
+  certificate, supplier gap, Level 1), `test/worker/customer-answers.test.ts` (records from five tabs, both
+  downloads, viewer, cross-tenant), `src/client/views/CustomerAnswers.test.tsx`. Why: a prime's questionnaire is
+  where a sub's CMMC work meets the customer who pays it; answering it in minutes from records that are already
+  kept is the visible payoff of keeping them. Not done: the prime's own spreadsheet layout (each portal differs),
+  and a shareable read-only link for the prime.
+
+- Objective gaps on the dashboard (2026-12-01, objective-evidence-gaps-dashboard, every plan): the
+  evidence-per-objective entry's "Not done: objective-level gaps on the dashboard (it still checks per requirement)".
+  A requirement whose files are all tagged to other objectives passed the dashboard's check while its own page
+  warned "Marked met with no evidence", so a shop working from the dashboard never saw it. `evidenceCoverage`
+  (`src/shared/controls/evidence-coverage.ts`) takes per-requirement backing and returns
+  `objectivesWithoutEvidence` (requirement, NIST number, the met objectives no tagged file names) and
+  `objectivesMetWithoutEvidence`: any status but not applicable, left out when the requirement is already in
+  `withoutEvidence`; anything untagged (a file, a link, a kept artifact, a provider's CRM) backs every objective,
+  and for Level 2 a Level 1 file on the same NIST number counts whole or by its tags.
+  `evidenceBackingByControl` (services/evidence) replaces `evidenceCountsByControl` and returns count, whole and
+  tagged per requirement in one pass; `GET /score` passes it. The dashboard's missing-evidence note gains a second
+  list, and the requirements filter gains "Objective met, no evidence". The requirement page now counts a kept
+  artifact as backing the whole requirement, as the dashboard does (it warned before). Tests:
+  `evidence-coverage.test.ts` (unit and worker: tagged file, tagged and untagged link, kept artifact),
+  `Dashboard.test.tsx`. Not done: a provider's CRM still does not clear the requirement page's per-objective
+  warning (the page has no CRM flag per provider), and the SSP does not mention objective gaps (it goes to the
+  assessor).
+- Quality objectives template (2026-12-01, quality-objectives-template, marketing site):
+  `/iso-9001-quality-objectives-template` and a free `iso-9001-quality-objectives-template.xlsx`, the front door
+  for the Objectives register: an Objectives sheet (up to 50, `MAX_OBJECTIVES_PER_ORG`) and a Results sheet whose
+  first eight headers are `objectivesCsv`'s, counting months as `objectiveStanding` and `missedRun` do (met,
+  missing for ended months with no result, the current month only once recorded, retired objectives expected to
+  their retired month, two consecutive misses flagged for a corrective action), a Summary and a Read me with six
+  example objectives (four are `FEED_DEFAULTS` measures word for word; targets labelled examples). Linked from
+  home, what it does and the management review template. Test: `apps/cmmc-site/test/quality-objectives.test.mjs`
+  (reads the app's source for limits, headers, messages and measures; LibreOffice recalculation). Not done: an
+  import of the Results sheet into the register (the app has no objectives import; build it if shops ask).
+- On-time delivery from a shipments export (2026-12-01, objective-from-shipments, Level 2 + Quality to record,
+  preview on every plan): the customer half of the "supplier on-time delivery" gap objective-from-gauges-suppliers
+  left, and the objective most small shops track first and primes score them on. The app holds no shipments, so
+  rather than a second shipping log, "Fill from a shipments file" on a typed objective reads the order-line export
+  the shop's ERP or shipping log already makes (.xlsx or CSV): each ended month gets lines shipped on or before
+  the promised date / lines shipped, with up to three late lines named in its note ("SO-1003/1 (promised
+  2026-10-20, shipped 2026-10-31, 11 days late)"). Header words pick the promised date (promise or commit
+  first, then due, then required or requested, then scheduled), the ship date (never a header naming a plan,
+  so "Requested ship date" is not when it shipped), the order, job or packing slip with its line number, and the
+  customer. Rules (`src/shared/shipments-import.ts`, pure): no ship date is not shipped (counted once, left out);
+  a ship date after today, a shipped line with no promise and an unreadable date are left out and named; the
+  month is the ship month and the current month waits until it ends; lines, not pieces; 0 to 30 days' grace the
+  shop chooses; one customer's figure on its own for a prime's scorecard. The preview lists each month with the
+  typed result it would replace (a confirm before replacing); months before the objective's first month or after
+  it was retired are left out and said so; a fed objective refuses (409). One update, one audit entry
+  (`quality_objective.results_import`). No migration. `POST /quality-objectives/:id/shipments-import`,
+  `importShipments` in `services/quality-objectives`, `src/client/views/ShipmentsImport.tsx`. Tests:
+  `src/shared/shipments-import.test.ts`, `test/worker/shipments-import.test.ts`,
+  `src/client/views/ShipmentsImport.test.tsx`. Not done: header words checked against real ERP exports once
+  shops send theirs; an early-shipment window (some primes count more than N days early as not on time);
+  pieces-weighted on-time (supplier on-time delivery now comes from the receiving log, supplier-receiving-log); a free on-time delivery
+  template on the marketing site whose columns the import reads.
+- Receiving log and supplier performance (2026-12-01, supplier-receiving-log, Level 2 + Quality to record, readable on
+  every plan): the first "Not done" of objective-from-gauges-suppliers ("supplier on-time delivery ... needs a
+  receiving log first"). Why: ISO 9001 8.4 asks a shop to monitor its suppliers' performance, AS9100D names on-time
+  delivery, and the management review's "Supplier performance" input had only the CMMC flow-down gaps and
+  supplier CAs to say. The Suppliers tab gains a Receiving log card: each delivery's supplier, PO, item, promised
+  date (optional), received date, pieces and pieces rejected at receiving (and the NCR for them); per supplier over
+  the last 365 days, worst first, the on-time share (over deliveries with a promised date), late count and mean
+  days late, accepted share, and rejected deliveries with no NCR named. Two objective feeds, `sup_on_time` and
+  `sup_rejected` (no migration: `feed` is text), by the month each delivery arrived; the review's supplier input
+  gains the period's deliveries, on-time share, late deliveries by supplier and pieces rejected. CSV export.
+  `supplier_receipt` table (migration 0034, cascades with its supplier), `src/shared/supplier-receipts.ts`,
+  `services/suppliers/receipts.ts`, `client/views/Receipts.tsx`; tests in `supplier-receipts.test.ts` (unit, hand-
+  worked), `test/worker/supplier-receipts.test.ts` (D1 round trip, tenants, plan, roles, cascade, objective feed,
+  review) and `Receipts.test.tsx`. Not done: an import of a receiving log the shop already keeps in Excel, a
+  receipt raised straight into an NCR (the NCR number is typed), open POs (a delivery not yet in is not counted
+  until it arrives), a shop-set pass mark that flags a supplier for review, a per-supplier page.
+
+- Audit schedule Summary counts clause ranges (2026-12-01, audit-schedule-summary-ranges, cmmc-site): the "Summary does
+  not count ranges" the template entry below left. Why: a shop that plans "Clauses 4-6" or "8.5 to 9.1" in one audit
+  saw sections 5 and 6 (or 9) marked "No" on the free workbook's Summary while the workspace's import read them as
+  covered, so the sheet told them to plan audits they already had. A hidden "Clause reading" sheet now reads each row's
+  clauses cell as the import does, as far as plain formulas can (spaces, "ISO 9001", "clause", "section" dropped; "to",
+  "through" and dashes as a range; ",", "/", "&", "and" as separators; up to 8 parts per cell) into the first and last
+  section of each part, and the Summary counts a section when any part reaches it. No LET, TEXTSPLIT or REGEX, so it
+  still opens in older Excel, Sheets and LibreOffice. `CLAUSE_EXAMPLES` in `apps/cmmc-site/src/audit-schedule.mjs`
+  holds fourteen cells and the sections they read to; LibreOffice recalculates them in
+  `apps/cmmc-site/test/audit-schedule.test.mjs` (and fails with one expected section removed), and
+  `test/unit/audit-schedule-template.test.ts` checks the same list against `parseAuditClauses`. Not done: a reversed
+  range inside one section ("4.4-4.1") still counts its section on the sheet where the import notes it as unknown; more
+  than 8 parts in one cell are not counted.
+
+- Free security assessment and continuous monitoring template on the marketing site (2026-12-01,
+  security-assessment-monitoring-template; front door for 3.12.1 and 3.12.3, 5 points each, never on a POA&M):
+  `/cmmc-continuous-monitoring-template` and `cmmc-security-assessment-continuous-monitoring-template.xlsx`
+  (`apps/cmmc-site/src/security-assessment.mjs`). A Schedule sheet prefilled with the 14 families (requirement
+  count and points from `sprs.mjs`) for the shop's own frequency in days, whose Check reads the Assessments log
+  (a complete row for the family or for All within the frequency: Never assessed, Assessment overdue, In order);
+  an Assessments log (date, family, requirements, SP 800-171A method, assessor, result, findings, POA&M item: a
+  result short of Effective is not complete until both are written); a Monitoring sheet (activity, requirements
+  watched, every N days, owner, last done, last result, follow-up). SP 800-171 sets no frequency: the yearly cycle
+  and the nine suggested checks are labelled ours. Linked from CA.L2-3.12.1, CA.L2-3.12.3 and home; the SSP post
+  gains a section. `test/security-assessment.test.mjs` (LibreOffice recalculates every Check and the Summary). Not
+  done: the app has no per-family assessment schedule or monitoring list (it keeps the three-yearly
+  self-assessment and annual affirmation dates); build one if shops ask.
+- Free internal audit schedule template (2026-12-01, internal-audit-schedule-template): the "no free audit schedule
+  template on the marketing site yet" that internal-audit-schedule-import below left. `/internal-audit-schedule-template`
+  on cmmc-site serves `internal-audit-schedule-template.xlsx`: an Audit programme sheet whose eight headers are the
+  ones "Download programme (CSV)" writes (`auditProgrammeCsv`), so template, import and export are one layout; a
+  worked-out Check per row in the import's order (no planned date, scope or auditor: left out; done only with a date
+  done not in the future; cancelled; a month typed as text flagged; then overdue, due within 30 days or planned); a
+  Summary with done in the last 12 months, still to do, overdue, and a table of sections 4 to 10 covered when audited
+  in the last 12 months or planned (`AUDIT_COVERAGE_MONTHS`, per section rather than the app's per clause); a Read me.
+  Linked from home, What it does and the management review template. Tests: `apps/cmmc-site/test/audit-schedule.test.mjs`
+  (headers are the export's, LibreOffice recalculates twelve rows and the coverage table, "All" covers every section,
+  the build serves it in the sitemap and llms.txt), `test/unit/audit-schedule-template.test.ts` (the browser's reader
+  picks the sheet, each header on its own field, statuses, sections and window are the app's, filled rows import as
+  the Check says, a text month reads as its last day). Not done: the Summary does not count ranges ("4.1-4.4"), which
+  the import reads; the import reads the month-grid layout since 2026-12-01 (audit-schedule-month-grid).
+
+- Provider CRM files count as evidence (2026-12-01, crm-evidence-coverage, every plan to read, Level 2 to record
+  providers): closes part of the evidence-per-control entry's "Not done: files attached through other tabs". A
+  provider's customer responsibility matrix linked as a file on the Providers tab now counts, in
+  `evidenceCountsByControl` (services/evidence), for each requirement the CRM gives wholly to the provider, so a
+  shop whose cloud email provider carries SC.L2-3.13.11 is not told to upload the same matrix to every requirement.
+  A shared requirement is not counted (the shop's own part still needs its own file), a provider marked with no
+  CRM file counts for nothing, and the join on `evidence.org_id` keeps another org's file id from counting.
+  Deleting the file clears the link (existing `unlinkProviderEvidence`) and the requirements are uncovered again.
+  Dashboard note and the marketing site's features line say so. Test: `test/worker/evidence-coverage.test.ts`
+  ("counts a provider's CRM file ..."). Not done: the service description file is not counted (it describes the
+  service, not who carries which requirement); a policy's approved text is not counted as a file (it covers the
+  policy part of a requirement only); a CRM file is not tagged to assessment objectives, so it does not back an objective marked met.
+- Internal audit schedule as a month grid (2026-12-01, audit-schedule-month-grid, preview on every plan, recording
+  on Level 2 + Quality): the "a schedule laid out as a month grid ... is refused rather than read" that
+  internal-audit-schedule-import below left. "Import an audit schedule" now also reads the layout many shops keep:
+  one row per process or clause group, a column per month, a mark in each month it is audited. A header row with
+  three or more month headings ("Jan", "January", "Jan 2026", "Jan-26", "2026-01", or a date on the 1st, which is
+  how Excel keeps a heading formatted as a month; `parseGridMonth`) beside an audit, process or clauses column is
+  read as a grid (`findMonthGrid`); each mark is one planned audit on the month's last day, as a month in the list
+  is, or on the day when the cell holds a full date in that month (a date in another month's column is left out,
+  noted). A bare number is a mark, not a day. The year comes from the headings or from the one year written above
+  them; no year, two years, mixed headings or month names out of calendar order (a July-to-June year) refuse the
+  file with a message saying how to fix it, since a wrong year moves every audit twelve months. A done mark ("C",
+  "Done", a tick) comes in planned with a note (the grid gives no date done, and the list's rule is a date or
+  nothing); "Cancelled" comes in cancelled. Auditor, audit, process, clauses and notes columns are read as in the
+  list; status and date-done columns are not. Same title and planned date as an audit on the programme is left
+  alone, so a grid imported twice is no change. `planGridImport` in `src/shared/audit-import.ts` (the scope and
+  title reading moved to `readScope`, shared with the list); the preview's row key is line and date, since a grid
+  row gives several audits. Tests: `src/shared/audit-import.test.ts` (headings, the grid with a title-row year,
+  dates in and out of their month, done and cancelled marks, a row with no auditor, headings with years across a
+  July-to-June year, the four refusals, bare numbers, a list with a Month column still read as a list),
+  `test/worker/audit-import.test.ts` (a grid previewed, applied with the auditor linked, re-read as no change). The
+  README, the marketing site's what-it-does line and an FAQ on `/internal-audit-schedule-template` say so. Not done:
+  a grid with one column per week or quarter; the free template stays one audit per row; checked against
+  invented grids only, not a shop's real file.
+- Audit schedule import and programme CSV (2026-12-01, internal-audit-schedule-import): the "same for internal
+  audits" a master list entry left as Next. "Import an audit schedule" on the Audits tab reads the internal audit
+  programme a shop keeps in Excel (or CSV), one audit per row, into planned, done or cancelled audits, so the
+  dashboard card, the calendar file and clause coverage work from the first day; "Download programme (CSV)"
+  exports the programme in the columns the import reads (read back, it changes nothing). The rules
+  (`src/shared/audit-import.ts`, pure): a row needs a planned date, a scope and an auditor, as the form does; a
+  month with no day is read as its last day; clauses read as numbers, sections, ranges or "All", the rest named
+  and left out; done only with a date done not in the future; an auditor linked only when one member's name or
+  email matches, else kept as an outside auditor; same title and planned date as an audit on the programme is
+  left alone. `services/internal-audits/audit-import.ts`, `POST /audits/import`, `GET /audits/export.csv`,
+  `src/client/views/AuditImport.tsx`. Tests: `src/shared/audit-import.test.ts` (clauses, months, a schedule
+  under a title row, done and future dates, the export read back), `test/worker/audit-import.test.ts` (preview,
+  apply, coverage from a done audit, export and the same file twice as no change, the plan gate, viewers,
+  tenants), `Audits.test.tsx`. Not done: a schedule laid out as a month grid (one column per month, an X per
+  audit) is refused rather than read (read since 2026-12-01, audit-schedule-month-grid, above); findings from past audits are not imported; no free audit schedule
+  template on the marketing site yet (its columns would be the export's).
+
+
+
+
+
+- Quality objectives filled from the gauge list (2026-12-01, objective-from-gauges-suppliers, Level 2 + Quality to set,
+  readable on every plan): the first "Not done" of objective-from-ncr-log below. Two more feeds, no migration (`feed`
+  is text): `cal_on_time` (each calibration due date falling in an ended month is met when the gauge's next
+  calibration is on or before it; the month's figure is the share met, 100% when nothing fell due; a missed date on
+  a gauge since taken out of use is left out, since the list keeps no status history) and `cal_out_of_tolerance`
+  (calibrations done in the month found out of tolerance). Notes name the late gauges and due dates. The form
+  now fills the direction too (at least 100% for on time). `calibrationsDue`/`gaugeFeedMonth`/`derivedMonth` in
+  `src/shared/quality-objectives.ts`, `feedCalibrations` in the calibration service; tests in
+  `quality-objectives.test.ts` and `test/worker/quality-objectives.test.ts`. Not done: supplier on-time delivery
+  (the supplier list keeps CMMC status, not deliveries, so there is nothing to read yet: it needs a receiving log
+  first; done 2026-12-01, supplier-receiving-log, above), a per-org currency label.
+- Evidence per assessment objective (2026-12-01, evidence-per-objective, Level 2 plan to tag a Level 2 requirement's
+  files, Level 1 free): closes "Implemented with no evidence"'s "a file tagged to 3.1.1[a] rather than the
+  requirement" and the evidence-links entry's "links to an assessment objective". Taken as table stakes rather than
+  "once assessors ask": a C3PAO decides MET per SP 800-171A objective and asks for the artifact behind each, so a
+  workspace that only knows "this requirement has a file" leaves the shop to map objectives by hand the week before.
+  A file on a requirement backs the whole requirement until it is tagged to some of its objectives; the tags live
+  on the file for the requirement it was uploaded to and on the link for a linked requirement (`objective_ids` on
+  `evidence` and `control_evidence_link`, migration 0033), so one policy can back 3.1.1[a] and 3.1.2[b].
+  `PUT /controls/:controlId/evidence/:evidenceId/objectives {objectiveIds}` (editor; empty list = whole
+  requirement; ids from another requirement are a 400, a file not on the requirement a 404). The requirement
+  page's objectives list names the files behind each objective (or how many whole-requirement files back it) and
+  warns on every objective marked met with nothing behind it; each file has a "Backs ..." picker.
+  `objectiveEvidence`/`normaliseObjectiveIds` in `src/shared/controls/objective-evidence.ts`; tests in
+  `objective-evidence.test.ts` and `test/worker/evidence-objectives.test.ts`. Not done: objective tags on kept
+  artifacts (hash only) and on the artifact hash list, objective-level gaps on the dashboard (it still checks per
+  requirement), and a tag picker at upload time.
+- Free employee offboarding checklist on the marketing site (2026-12-01, offboarding-checklist-template; front
+  door for the People page): `/cmmc-offboarding-checklist` and `cmmc-offboarding-checklist.xlsx`
+  (`apps/cmmc-site/src/offboarding-checklist.mjs`). One row per person who leaves or transfers (the app's
+  `DEPARTURE_LABEL` words), four Yes/No questions and a date per step: access removed, shared passwords changed,
+  devices and media back, keys collected or codes changed, CUI files handed over, a transfer's new access set. A
+  worked-out Check names the first open step; access more than one day after the last day is flagged unless Notes
+  says why (our default; SP 800-171 Rev. 2 sets no limit, and the page says so). The Read me maps 3.9.2's three
+  SP 800-171A objectives from `official-text.json`. Linked from PS.L2-3.9.2, the training records page and home.
+  `test/offboarding-checklist.test.mjs` (17 rows recalculated in LibreOffice). Not done: no import into the People
+  page (the app keeps one "access removed on" date per person, not each step); the steps as a per-person checklist
+  in the app if shops ask.
+- Remote access and wireless template (2026-12-01, remote-access-register, marketing site; front door for the Level 2
+  plan): `/cmmc-remote-access-wireless-template` and a free `cmmc-remote-access-wireless-template.xlsx` for the
+  seven requirements no free template covered yet, AC.L2-3.1.12 to 3.1.17 and SC.L2-3.13.7 (23 points of the 110
+  between them; four are 5-point requirements that cannot wait on a POA&M). A Remote access sheet lists every way in
+  from outside, blocked ones included (VPN, remote desktop gateway, the IT provider's remote support tool, the machine
+  builder's line, web sign-in) with its access control point, encryption and FIPS validation, MFA, session control and
+  monitoring, split tunneling and authorized admin work; a Wireless sheet lists every Wi-Fi network with its
+  authorization date, authentication and encryption, and does not ask a guest network kept apart from the CUI systems
+  for strong settings. The 17 SP 800-171A objectives come from `official-text.json`; points and POA&M verdicts from
+  `sprs.mjs`/`poam-rules.mjs`. Linked from the seven requirement pages. `apps/cmmc-site/src/remote-access.mjs`,
+  `test/remote-access.test.mjs` (LibreOffice recalculation of every Check branch and the Summary). Not done: a register
+  inside the app (the file is evidence on 3.1.12 and linked to the others today), if shops ask; per-session remote
+  logs stay in the maintenance log (3.7.5).
+
+- Quality objectives filled from the NCR log (2026-12-01, objective-from-ncr-log, Level 2 + Quality to set,
+  readable on every plan): closes ncr-cost's "a cost objective that fills its months from the log by itself".
+  An objective's "Results come from" is typed (the default) or one of three NCR-log figures: NCRs raised,
+  pieces found nonconforming (the NCR quantity) or cost of nonconforming parts (cents / 100, uncosted NCRs
+  counted as nothing and said so in the note). `quality_objective.feed`, migration 0032; `feed` on POST/PATCH.
+  Every ended month from the first month to the retired month takes the log's figure by found date (the current
+  month waits until it ends, so an at-most target is not "met" on the 3rd); a month with no NCRs is a zero. The
+  results are stored and re-derived on every read of the register, the CSV and the management review
+  (`syncFed`, written only when a figure changed, not audited; the switch is), so an NCR edited or backdated
+  shows at once; a corrective action raised on a run of missed months keeps its link. Typed results are refused
+  (409) on a fed objective; switching back to typed keeps the log's figures. Picking a feed on the form fills
+  the log's measure and unit and an at-most target. `feedMonth`/`feedResults` in
+  `src/shared/quality-objectives.ts`; tests in `quality-objectives.test.ts`, `views/Objectives.test.tsx` and
+  `test/worker/quality-objectives.test.ts`. Not done: other figures already in the app (gauges calibrated on
+  time from the Gauges tab, supplier on-time from the supplier list), a per-org currency label.
+- NCR log template cost column (2026-12-01, ncr-log-template-cost, marketing site): the first "Not done" of
+  ncr-cost below. The free `ncr-log-template.xlsx` gains an optional Cost column (after Date closed, before the two
+  worked-out columns; a decimal of at least 0, shown #,##0.00 with no currency sign) that the workspace's import
+  reads as `costCents`. Its Summary adds the cost recorded over twelve months, how many NCRs carry one, the cost by
+  disposition, and a cost-by-month block (this month and the eleven before, oldest first, by month found) whose
+  figures go straight into a scrap-cost objective. Recalculated in LibreOffice in `cmmc-site/test/ncr-log.test.mjs`
+  (an older NCR's cost stays out); `test/unit/ncr-log-import.test.ts` imports 1250.5 as 125050 cents and a blank
+  as null. Two shared styles (money, inputMoney) appended to `assessment-sheet.mjs` STYLES. Not done: the
+  objective feed (PR 20916) and a per-org currency label.
+- One evidence file, several requirements (2026-12-01, evidence-per-control-shared-files; growth path "evidence per
+  control"): a file uploaded to one requirement can be linked to any other from that requirement's Evidence card
+  ("Link a file you already uploaded"), the way the ISO 9001 clauses already shared files. Table stakes: one
+  policy, roster or screenshot routinely backs several of the 110 requirements, and re-uploading it put the same
+  bytes on the artifact hash list twice under different rows. `control_evidence_link` (migration 0031; unique per
+  org, requirement and file; cascades with the file). `POST /controls/:controlId/evidence-links {evidenceId}`
+  (editor; the Level 2 plan for a Level 2 requirement, as uploading needs; a link to the requirement the file was
+  uploaded to is a 200 no-op) and `DELETE /evidence-links/:linkId` (removes the link only; any plan). The
+  requirement page lists linked files after its own, marked "linked from <requirement>" with Unlink instead of
+  Delete; deleting the file removes its links. The SSP's "Evidence files on record" counts linked files (each file
+  once per requirement), the AI statement and procedure drafts see linked files' titles, and the artifact hash
+  list's Requirement column names every requirement ("AC.L2-3.1.1; AC.L2-3.1.2"). Test:
+  `test/worker/evidence-links.test.ts`. Not done: linking a kept artifact (hash only) to several requirements,
+  and a bulk "link to these requirements" picker on upload, if shops ask; links to an assessment objective
+  rather than a whole requirement once assessors ask for objective-level evidence.
+- Cost of nonconforming parts (2026-12-01, ncr-cost, Level 2 + Quality to record, readable on every plan): the
+  "scrap cost per NCR for the quality objectives" from Nonconforming parts, part 2, taken as table stakes (every QMS
+  a quality manager compares sells a cost-of-poor-quality figure). An NCR carries an optional cost in cents of the
+  shop's own currency (`nonconforming_report.cost_cents`, migration 0030; `costCents` on POST/PATCH, null clears;
+  shown with no currency sign and never converted). `ncrCostSummary` totals the NCRs found in a window by
+  disposition, costliest part (case-insensitive part number) and calendar month, counting only costed NCRs and
+  saying how many are not; `GET /ncrs` returns it for twelve calendar months (this month and the eleven before it, `costWindowStart`; thirteen before the 2026-12-01 re-audit),
+  shown as a card on the NCRs tab whose monthly figures go straight into a scrap-cost objective; the management
+  review's nonconformities input gains one line for its period. The CSV gains a Cost column, and the import reads
+  a cost column ("Cost", "Scrap cost ($)", "COPQ", not "Cost center"), noting a cell that is not an amount and
+  importing the NCR without it. `parseMoney` reads "1,250.50", "$1,250", "80 USD" and refuses "80,50" (a comma
+  is a thousands mark here). Unit tests in `src/shared/nonconforming.test.ts`, `ncr-import.test.ts`,
+  `views/Ncrs.test.tsx`; worker test in `test/worker/nonconforming.test.ts`. Not done: a Cost column in the
+  site's free NCR log template (its formula columns sit after the imported ones, so it needs the LibreOffice
+  recalculation test redone); a cost objective that fills its months from the log by itself rather than by
+  copying; a per-org currency label.
+
+- Counterfeit parts front door (2026-12-01, counterfeit-parts-prevention, marketing site): the "counterfeit-parts register
+  on the 8.1.4 row" from ISO 9001 part 3's Next item, started as a free page and workbook rather than an app feature nobody
+  has asked for yet. `/counterfeit-parts-prevention` says which rules reach a small shop (FAR 52.246-26 for any item, bar
+  stock and fasteners included, flowed down for higher-level quality and critical items and not for commercial products;
+  DFARS 252.246-7008 and -7007 for electronic parts, 7007 only from CAS-covered primes and never in small business
+  set-asides), the 60-day notice and GIDEP report, and the twelve 7007(c) areas as an outline for a small shop's
+  procedure, all quoted from eCFR text saved in `apps/cmmc-site/fixtures/counterfeit/` (hash-pinned). The free
+  `counterfeit-parts-register.xlsx` keeps suspect items with their report-by date and a check, sources in the 7008 order,
+  and alert screening. `apps/cmmc-site/src/counterfeit-parts.mjs`, `test/counterfeit-parts.test.mjs` (LibreOffice
+  recalculation). Not done: a register inside the app (the 8.1.4 row takes the file as evidence today), if aerospace
+  shops ask; the GIDEP report itself stays with the shop.
+
+- Free management review template (2026-12-01, management-review-template, front door for the Level 2 + Quality
+  plan): the marketing site's `/iso-9001-management-review-template` serves a free .xlsx of the minutes, with this
+  app's twelve inputs and three decisions in its order and words (`apps/cmmc-site/src/management-review.mjs`;
+  `test/unit/management-review-template.test.ts` fails if `REVIEW_INPUTS`/`REVIEW_OUTPUTS`, the 12-month interval
+  or the 100-action limit drift), an Actions sheet, and a Summary that names the first gap in `finaliseProblems`'
+  order (dates, held, present, inputs, decisions, actions), recalculated in LibreOffice in seven cases. Linked
+  from home, what it does and the 2026-11-28 management review post. Not done: an import of past reviews from
+  the file into the Mgmt review tab (no shop has asked), and AS9100's on-time delivery input as its own row.
+
+- Implemented with no evidence (2026-12-01, evidence-per-control-implemented-without-evidence, every plan): the
+  "evidence per control" growth topic, started where the ISO side already was. The clause checklist has flagged
+  "in place with no evidence file" since 2026-11-25; the CMMC requirements, the wedge, had no such check, so a shop
+  could mark all 110 implemented, see a score, and meet the gap at the assessment. `evidenceCoverage` (pure,
+  `src/shared/controls/evidence-coverage.ts`) lists the requirements whose status is "implemented" with no
+  uploaded or linked file and no kept artifact (not applicable needs a reason, not a file, so it is left out); for Level 2
+  a file on the Level 1 requirement mapped to the same NIST number counts, so a shop that started on Level 1 is
+  not told to upload twice. `evidenceCountsByControl` (services/evidence) counts per requirement in SQL, no names
+  leave the query. `GET /score` returns `evidenceCoverage` beside the score (which it never changes); the
+  dashboard shows the first eight with a link to the requirements, and the requirements list gains an
+  "Implemented, no evidence" filter. Marketing site's features list says so. Tests:
+  `src/shared/controls/evidence-coverage.test.ts`, `test/worker/evidence-coverage.test.ts` (uploads, kept
+  artifacts, another org's files never counted), `views/Dashboard.test.tsx`. Not done: evidence per assessment
+  objective (a file tagged to 3.1.1[a] rather than the requirement), files attached through other tabs (a
+  policy's or provider's file counts only when it is on or linked to the requirement), and the line in the SSP's
+  self-assessment summary, left out because the SSP goes to the assessor.
+
+- Onboarding in the owner's metrics (2026-11-30, sample-workspace-funnel): the Sample workspace entry's "Not done:
+  counting how many sign-ups open the sample before their own". `GET /api/admin/metrics` now carries `activation`,
+  the getting-started checklist counted across organizations (reached and stalled per step, all and created in the
+  window; assets and colleague optional because only some checklists have them), each org decided by
+  `gettingStartedSteps()` from grouped counts with the plan resolved by the new pure `planFor()`, and the profile's
+  text tested for "filled" inside SQL so it never leaves the database; and `sampleWorkspace`, counted by account:
+  opened (all, in the window), still open, a real organization after, before or not at all, and real-org accounts
+  that never opened it. The opening is kept in a new `sample_opening` table (migration 0029, backfilled from the
+  samples that exist), because removing a sample deletes its organization and audit rows. Code
+  `services/admin/activation.ts`; test `test/worker/admin-activation.test.ts` (three orgs at three stages, a sample
+  left out, a wrong-level affirmation, no tenant text in the body, an opening that survives removal and reopening).
+  Not done: showing both in the operator console, which is not in this repository; the opening is per account
+  (the first sample of either level), so Level 1 and Level 2 openings are not told apart, and "opened before
+  upgrading" (the Level 2 sample's note) needs the paid plans on to mean anything.
+
+- Getting-started reminder emails (2026-11-30, cmmc-getting-started-emails): the getting-started checklist's other
+  "Next, if sign-ups stall", the two emails Job Shop Quote and PayApps send. From the daily cron after the
+  affirmation reminders: "Start the Level n self-assessment" once, 3 to 30 days after an organization is created,
+  while nothing is assessed (the Controls tab or "Import spreadsheet"); "Next for <org>: <step>" once, 7 to 60 days
+  after, when something is assessed and the checklist is open, listing what is done and linking the next step's tab.
+  Owners only, on by default, a switch under the dashboard checklist (`GET|PUT .../getting-started/emails`,
+  `member_notifications.getting_started`), a signed one-click stop link signed for its own list
+  (`/api/unsubscribe/getting-started`, the `/unsubscribe` page reads `list=getting-started`). Claimed in
+  `onboarding_email_sent` before the send (migration 0028), released when no owner was reached; samples never get
+  one. Privacy Policy says so (POLICY_VERSION 2026-11-30.1). `src/shared/onboarding-email.ts`,
+  `services/getting-started/reminders.ts`; tests `src/shared/onboarding-email.test.ts`,
+  `test/worker/getting-started-reminders.test.ts`; rules in docs/EMAIL.md. Not done: counting which step shops
+  stall on, once sign-ups are counted (the counting is in the owner's metrics, done the same day,
+  sample-workspace-funnel, above).
+
+- Level 2 sample workspace (2026-11-30, cmmc-level2-sample, every plan; closes the sample workspace's first "not
+  done"): "Open the Level 2 sample" beside "Open the sample shop" (`POST /api/me/sample-workspace` with
+  `{"level":2}`) opens the same made-up shop now holding CUI in an enclave, with all 110 requirements recorded
+  (a statement for each implemented one, a "Sample:" note on each gap), so a free-plan shop reads what the paid
+  plan produces: SPRS score 98, the SSP and a six-item POA&M. The gaps teach the rules: 3.13.11 takes the reduced
+  3-point deduction (encryption not FIPS-validated), four 1-point requirements are open and on the POA&M, and
+  3.11.2 (5 points) is partly in place, so the conditional check lists it as the one blocker. Read only on the
+  free plan (the existing Level 2 gate, unchanged; a PATCH gets 402); POA&M dates count from the day it is
+  opened, so none starts overdue. No product is named, so the sample claims no product's validation. Marker
+  `{"sample":true,"level":2}` (every existing sample check still matches); `/api/me` memberships carry
+  `sampleLevel`; one of each level per account. The banner says the score, why it is not Conditional and that
+  it is read only on the plan. `src/shared/sample-workspace-level2.ts`; tests in
+  `sample-workspace-level2.test.ts` (score, blocker, POA&M eligibility), `test/worker/sample-workspace.test.ts`
+  and `Sample.test.tsx`. Not done: counting how many free sign-ups open it before upgrading.
+
+- Sample workspace (2026-11-30, cmmc-sample-workspace): the getting-started checklist's "Next, if sign-ups stall".
+  "Open the sample shop" on the Create-your-organization card (`POST /api/me/sample-workspace`; it sits under
+  `/api/me` because every `/api/orgs/<x>` path is an organization id behind requireOrg) opens a separate
+  organization for a made-up 18-person CNC shop at Level 1: the system profile filled, all 15 requirements
+  recorded (11 implemented with a statement, 2 partial, 1 not implemented, 1 not assessed, each gap with a
+  next-step note), so the dashboard, getting-started card and SSP have something to show. Data in
+  `src/shared/sample-workspace.ts`, written in one batch (`src/worker/services/orgs/sample.ts`). Marked only by
+  `organization.metadata = {"sample":true}` (no migration). One per account; refused a checkout and new
+  members; left out of the operator's org counts, active orgs and account lists (`notSampleOrg()` in
+  `services/admin/metrics.ts`); its SSP says "SAMPLE DATA" under the title. A banner above every tab says what
+  it is, with "Create your own organization" and, for its owner, "Remove the sample" (`DELETE /api/orgs/:orgId`,
+  owner only, refuses any organization that is not a sample, deletes uploaded files first, then the
+  organization and its rows by cascade). Tests: `src/shared/sample-workspace.test.ts`,
+  `test/worker/sample-workspace.test.ts`. Not done: a Level 2 sample (done the same day, cmmc-level2-sample, above), and counting how many sign-ups open the sample before their own (done the same day, sample-workspace-funnel, above).
+
+- Corrective-action log import (2026-11-30, corrective-action-log-import): onboarding for a shop that already keeps a
+  CAR or CAPA spreadsheet. "Import a corrective-action log" on the Audits tab reads it (.xlsx sheet in the browser,
+  or CSV, the log's own export included) into the clause 10.2 log, like the NCR, gauge and document imports: preview
+  on every plan, apply on Level 2 + Quality, one `corrective_action.import` audit entry. A row needs the date raised
+  and the nonconformity; the shop's CAR numbers are kept, rows without one get CA-nnnn after them, numbers already
+  in the log are left alone (the export reads back as no change). Stages follow the form's rules: an action done
+  only with a root cause, a check or closing only on top of an action done and dated no earlier, never in the
+  future; "Closed" in a status cell alone is noted, not read. A closed row with no "what was checked" says so in
+  its notes in words rather than inventing a check. The owner is linked only when a name or email is exactly one
+  member's. `src/shared/ca-import.ts`, `services/internal-audits/import.ts`, `src/client/views/CaImport.tsx`; tests
+  `src/shared/ca-import.test.ts`, `test/worker/ca-import.test.ts`. The free CAPA log template followed the same day
+  (capa-log-template): `ventures/machine-shop-guides/corrective-action-log-template.html` and `.xlsx`, the
+  export's 17 columns plus "Checked by", Check due and Stage as formulas, overdue shading, linked from this
+  dialog; `src/shared/ca-log-template.test.ts` runs the blank file and a filled copy through this import. Not
+  done: checking the header words against real CAPA logs once shops send theirs.
+
+- Getting-started checklist (2026-11-30, cmmc-getting-started): onboarding for a shop that has just signed up. The
+  dashboard opens with "Getting started: n of m done", each step ticked from the shop's own records, never by hand:
+  the system profile (legal name, system name and description filled), every requirement of the level assessed
+  ("3 of 15 assessed"), a first evidence file, the asset inventory (Level 2), a colleague added or invited (plans
+  with more than one seat, so the free plan is not nudged toward a seat it does not have) and the SPRS affirmation
+  recorded at that level. Each open step has "Open", which goes to the tab it is done on. A plan that cannot record
+  Level 2 gets the Level 1 list, so every step shown can be done on it. The card is gone once every step is done,
+  and "Hide" removes it in that browser (localStorage, wrapped so blocked storage only hides it for the visit).
+  `GET /api/orgs/:orgId/getting-started` (every member; counts only), `src/shared/getting-started.ts`, unit tests in
+  `src/shared/getting-started.test.ts` and `src/client/views/Dashboard.test.tsx`, the route in
+  `test/worker/getting-started.test.ts` (each step from its record, the free plan's list, tenant isolation). Why:
+  a new shop landed on a dashboard of cards with no word on where to start; PayApps, Job Shop Quote and
+  Seller Books all have a first-run path. Next, if sign-ups stall: a sample workspace like PayApps' sample job, and
+  the getting-started emails PayApps sends.
+
+- SSP as a Word document (2026-11-30, ssp-docx): the SSP tab's "Download Word" (`GET .../ssp/download.docx?level=`)
+  gives `ssp-level-<n>.docx`, the format primes and assessors take, beside the Markdown download that was the only
+  one. Written from the same Markdown with no library (`src/shared/docx.ts`, stored ZIP from `src/shared/zip-write.ts`,
+  copied from PayApps): the title, the not-a-certification notice in a box, sections as Word's own Heading 1 to 3 (the
+  110 requirements are Heading 3, so the navigation pane and an inserted table of contents list them), bullets, the
+  asset, provider and POA&M tables with a header row repeated on each page, and a footer with the plan's title, level,
+  date and "Page n of m". The renderer's escapes (a shop's `## text` or `|`) stay text; an underscore inside a word and
+  an unpaired marker print as written; control characters a paste can carry are dropped so Word never refuses the file.
+  Checked: every part passes xmllint, LibreOffice opens it and prints a 26-page Level 2 plan (unit tests in
+  `src/shared/docx.test.ts`, the route in `test/worker/ssp-docx.test.ts`). The free SSP template page says the
+  workspace's plan downloads as .docx. Next, if shops ask: the POA&M and the policy manual as .docx the same way.
+
+- Document master list template (2026-11-30, document-master-list-template, marketing site):
+  `/document-master-list-template` and a free `document-master-list-template.xlsx` for ISO 9001 clause 7.5, the
+  quality side's first record an auditor asks for and the one ISO import with no free template until now: a Master
+  list sheet (400 rows) whose headers are the master list import's own (`src/shared/documents-import.ts`
+  HEADER_HINTS), the app's type, status and 12/24/36-month interval words in its drop-downs, the next review worked
+  out as the import does (the later of approval and last review plus the interval, month ends clamped), and an
+  Auditor's check per row (obsolete, not released, external not recorded, released with no approver, review overdue
+  or due within 60 days) that the import never reads; a Summary and a Read me. `apps/cmmc-site/src/document-master-list.mjs`;
+  `test/document-master-list.test.mjs` recalculates twelve cases in LibreOffice, `test/unit/document-master-list-import.test.ts`
+  here imports it with the app's reader. Linked from home and What it does. Next, if shops ask: the same for internal audits (their import done 2026-12-01, internal-audit-schedule-import; the free template not yet).
+
+- Sign-up spellings (2026-11-30, signup-aliases): `/?signup` (PayApps' spelling) opened Sign in; it now
+  opens Create account like `/signup` (`?signup=0`, `false` or `no` excepted), and `/SignUp` in any case
+  does too (`src/client/lib/auth-mode.ts`). Checked in a browser on the built client.
+- Risk assessment template (2026-11-29, risk-assessment-template, marketing site): `/cmmc-risk-assessment-template`
+  and a free `cmmc-risk-assessment-template.xlsx` for RA.L2-3.11.1-3.11.3: a risk register, a vulnerability list with
+  a worked-out Fix by, a scan log (scheduled or new-vulnerability; systems, applications or both) and a Settings sheet
+  holding the defined frequencies the SP 800-171A objectives ask for (our defaults). Linked from the three RA
+  requirement pages, home and the SSP template post. Next, if shops ask: a risk register and scan log inside the app,
+  with the scan due date in the calendar.
+- Incident response plan template (2026-11-29, incident-response-plan-template, marketing site):
+  `/cmmc-incident-response-plan-template` and a free `cmmc-incident-response-plan-template.xlsx` for 3.6.1-3.6.3:
+  the Incident response tab's own fields (lead, DIBNet reporter, certificate holder and expiry, officials and
+  authorities told, a procedure per activity, test interval, approval), a Contacts and a Tests sheet, a Summary of
+  the gaps that stop approval (the same list as `approvalProblems()`) and the next test date. Phases and test kinds
+  checked against `src/shared/incident-response.ts`; nine DFARS 7012 quotes against the saved clause. Linked from
+  the IR requirement pages, home and the SSP template post. No import: typed in, or kept as evidence on 3.6.1.
+- Asset inventory template (2026-11-29, asset-inventory-template, marketing site): `/cmmc-asset-inventory-template`
+  and a free `cmmc-asset-inventory-template.xlsx`: an Asset list sheet whose imported headers are `assetsCsv`'s export
+  header in order (Asset, Category, Specialized asset type, Type, Location, Provided by, Owner, Notes), its category and
+  kind lists the app's labels, plus four columns the import skips (Make and model, Software or firmware version and
+  Last reviewed on for 3.4.1's inventory; On the network diagram for table 3's diagram line), a Check today in
+  `checkInventory`/`categoryProblem` order then the diagram and the review interval, a Summary per category with
+  `checkInventory`'s whole-list messages and a Read me with table 3 word for word and the six 3.4.1 objectives.
+  Linked from home, what it does and CM.L2-3.4.1. Tests: `apps/cmmc-site/test/asset-inventory.test.mjs`
+  (LibreOffice recalculation), `test/unit/asset-inventory-import.test.ts` (the app's importer on the published
+  file). Next, if shops ask: make, model and version as asset fields in the app, so 3.4.1's inventory lives there too.
+- Training records template (2026-11-29, training-records-template, marketing site): `/cmmc-training-records-template`
+  and a free `cmmc-training-records-template.xlsx` for AT.L2-3.2.1-3.2.3 and PS.L2-3.9.1-3.9.2: a People sheet
+  whose first nineteen headers are `personnelCsv`'s export header word for word (so the roster import reads every
+  column but the worked-out ones), a Next due per training (EDATE on the Summary's interval, default 12 months,
+  "Not trained", blank where it does not apply), a Check today in `checkPersonnel`'s order, a Summary per
+  requirement and a Read me mapping the 13 SP 800-171A objectives (from official-text.json). Linked from home,
+  what it does and the five requirement pages. Tests: `apps/cmmc-site/test/training-records.test.mjs` (LibreOffice
+  recalculation), `test/unit/training-records-import.test.ts` (the app's importer on the published file). Next,
+  if shops ask: the interval read from the file's Summary into the org's refresher setting on import.
+- Configuration management template (2026-11-30, configuration-baseline-template, marketing site):
+  `/cmmc-configuration-management-template` and a free `cmmc-configuration-management-template.xlsx` for
+  CM.L2-3.4.1-3.4.9: Baselines (one per kind of system, with the ports, protocols and services needed and what is
+  turned off, how settings are enforced and when the systems were last checked), a Change log whose Check compares
+  the impact-analysis, decision and made-on dates (3.4.3, 3.4.4), a Software allow-list or deny-list (3.4.8), and a
+  Settings sheet for the choices SP 800-171A asks to be defined (policy, who installs and how monitored, change
+  restrictions and their approval; 12-month review, our default). Summary and a Read me mapping the 44 objectives
+  (from official-text.json). Linked from home and the nine CM requirement pages. Kept as evidence, no import. Test:
+  `apps/cmmc-site/test/config-management.test.mjs` (LibreOffice recalculation). Next, if shops ask: baselines and a
+  change log inside the app, systems picked from the asset inventory.
+- Audit log review template (2026-11-30, audit-log-review-template, marketing site): `/cmmc-audit-log-review-template`
+  and a free `cmmc-audit-log-review-template.xlsx` for AU.L2-3.3.1 to AU.L2-3.3.9, the first template for the Audit
+  and Accountability family (15 points; 3.3.1, 3.3.2 and 3.3.5 cannot sit on a POA&M): a Log sources sheet with a
+  Check per source (user named, days kept against the retention, protected, clock synced, failure alert, managers,
+  event types review), a Reviews sheet (log reviews, event types reviews, alert tests, with what was found and
+  done), a Settings sheet for the ten things SP 800-171A asks to be defined (our default numbers), a Summary and a
+  Read me mapping the 29 objectives. Linked from home and the nine AU pages; kept as evidence, no import. Test:
+  `apps/cmmc-site/test/audit-log.test.mjs` (LibreOffice recalculation, the DFARS 7012(e) quotation against the
+  saved clause). Next, if shops ask: a log review record inside the app, sources picked from the asset inventory.
+- Patch and antivirus log template (2026-11-30, flaw-remediation-log-template, marketing site):
+  `/cmmc-patch-and-antivirus-log-template` and a free `cmmc-patch-and-antivirus-log-template.xlsx` for SI.L1-b.1.xii
+  to SI.L1-b.1.xv (NIST SP 800-171 3.14.1, 3.14.2, 3.14.4, 3.14.5), the last Level 1 family with no template: a
+  Settings sheet for the identify, report and correct-by-severity time frames and the scan frequency SP 800-171A asks
+  to be specified (our defaults; fix windows shared with the risk assessment template), a Flaws sheet with a
+  worked-out Fix by and a Check, a Protection sheet (product or None with a reason, real-time scanning, automatic
+  updates, definitions date, scheduled and last full scan), a Summary and a Read me mapping the 12 objectives.
+  Linked from home and the eight SI pages (L1 and L2); kept as evidence, no import. Test:
+  `apps/cmmc-site/test/patch-antivirus-log.test.mjs` (LibreOffice recalculation). Next, if shops ask: an import of a
+  Microsoft Defender or Intune device export into the Protection sheet, and flaws tracked inside the app.
+- User access list template (2026-11-30, user-access-list-template, marketing site): `/cmmc-user-access-list-template`
+  and a free `cmmc-user-access-list-template.xlsx` for AC.L1-b.1.i, AC.L1-b.1.ii, IA.L1-b.1.v and IA.L1-b.1.vi
+  (NIST SP 800-171 3.1.1, 3.1.2, 3.5.1, 3.5.2): an Accounts sheet (person or process, system, username, kind,
+  role, approval, sign-in check, still needed, disabled, yearly review as our default), a Devices sheet (type,
+  owner, how it is verified, still in use, removed) and a Roles sheet (what each role may and may not do; the
+  Accounts Role column picks from it and flags one it does not define), each with a worked-out Check, a Summary
+  and a Read me mapping the 14 SP 800-171A objectives (from level1Requirements(), FCI read for CUI). Linked from
+  home and the four requirement pages; kept as evidence, no import. Test: `apps/cmmc-site/test/access-list.test.mjs`
+  (LibreOffice recalculation). Next, if shops ask: an import from a Microsoft 365 or Google Workspace user export.
+- External systems and network boundary template (2026-11-30, external-connections-template, marketing site):
+  `/cmmc-external-systems-boundary-template` and a free `cmmc-external-systems-boundary-template.xlsx` for
+  AC.L1-b.1.iii, AC.L1-b.1.iv, SC.L1-b.1.x and SC.L1-b.1.xi (NIST SP 800-171 3.1.20, 3.1.22, 3.13.1, 3.13.5): an
+  External systems sheet (kind, connection or use, contract information on it, how verified, how limited, approval,
+  ended, yearly review as our default; a personal account holding contract information is flagged, our reading),
+  Publishers and Post reviews (poster checked against Publishers, a review dated after the post and contract
+  information posted anyway flagged), and Boundaries (internet edge, key internal, public-facing subnetwork; device,
+  monitoring, control, protection, separation), each with a worked-out Check, a Summary and a Read me mapping the 21
+  SP 800-171A objectives. With the access list, visitor log and sanitization log, and the SI log once PR #20606
+  (open at the time) lands, every Level 1 requirement but PE.L1-b.1.viii has a template. Linked from home and the eight requirement pages; kept as
+  evidence, no import. Test: `apps/cmmc-site/test/boundary-register.test.mjs` (LibreOffice recalculation). Next, if
+  shops ask: the external systems list inside the app, fed from the SSP's external service provider table.
+- Maintenance log template (2026-11-30, maintenance-log-template, marketing site): `/cmmc-maintenance-log-template`
+  and a free `cmmc-maintenance-log-template.xlsx` for MA.L2-3.7.1-3.7.6: a Maintenance log sheet (one row per
+  job, on site, remote or off site: who did it, access authorization and who supervised, approved tools,
+  diagnostic media scanned, MFA and closed session for remote jobs, sanitized first for off-site jobs) and a
+  People and tools sheet (technicians, providers, tools, remote access methods and techniques allowed, who
+  approved them, yearly review as our default), each with a worked-out Check, a Summary and a Read me mapping
+  the ten SP 800-171A objectives (from official-text.json). Linked from home and the six MA requirement pages;
+  3.7.3's how-it-was-wiped detail points to the media sanitization log. Kept as evidence, no import. Test:
+  `apps/cmmc-site/test/maintenance-log.test.mjs` (LibreOffice recalculation). Next, if shops ask: a maintenance
+  log inside the app, its systems picked from the asset inventory.
+- Removable media log template (2026-11-30, media-protection-log-template, marketing site):
+  `/cmmc-removable-media-log-template` and a free `cmmc-removable-media-log-template.xlsx` for MP.L2-3.8.1, 3.8.2
+  and 3.8.4 to 3.8.9 (3.8.3 has the sanitization log): a Media register (number, named owner, holds, CUI marked,
+  distribution limitation, encryption, locked place, users, machines it may go in, status, last seen; Check flags no
+  owner, unmarked CUI, encryption not FIPS-validated, lost, retired with no sanitization record, not seen in 12
+  months, the last labelled our default) and a Transport log (who carried it, to whom, protected by, due back,
+  received by; Check reads the register row so CUI that left unprotected or claimed encryption the stick lacks is
+  flagged), a Summary and a Read me mapping the 13 SP 800-171A objectives (from official-text.json). Linked from
+  home, the CNC machines page (whose USB stick station now points here) and the eight requirement pages. Kept as
+  evidence, no import. Test: `apps/cmmc-site/test/media-protection.test.mjs` (LibreOffice recalculation). Next, if
+  shops ask: a media register inside the app, its machines picked from the asset inventory.
+- Identification and authentication template (2026-11-30, authentication-policy-template, marketing site):
+  `/cmmc-identification-authentication-template` and a free `cmmc-identification-authentication-template.xlsx`
+  for IA.L2-3.5.3 to IA.L2-3.5.11: a Settings sheet with the values SP 800-171A asks to be defined or specified
+  (identifier reuse period, inactivity period, minimum length and complexity, change of characters, generations
+  remembered, MFA methods; all labelled our defaults, with who approved them), an Accounts sheet (privileged,
+  local and network sign-in, MFA on each, replay resistance, status, last sign-in checked against the inactivity
+  period) and a Systems sheet (password settings checked against Settings, temporary passwords, stored and sent
+  protected, hidden as typed, identifiers not reused, idle accounts disabled; single sign-on rows name the system
+  they sign in through), each with a worked-out Check, a Summary and a Read me mapping the 19 SP 800-171A
+  objectives (from official-text.json). Linked from home and the nine IA Level 2 requirement pages; 3.5.1/3.5.2
+  stay in the user access list. Kept as evidence, no import. Test: `apps/cmmc-site/test/authentication.test.mjs`
+  (LibreOffice recalculation, default and stricter Settings). Next, if shops ask: the accounts list inside the
+  app, read from a Microsoft 365 or Google Workspace sign-in report export.
+- Physical access list template (2026-11-30, physical-access-list-template, marketing site):
+  `/cmmc-physical-access-list-template` and a free `cmmc-physical-access-list-template.xlsx` for PE.L1-b.1.viii
+  (NIST SP 800-171 3.10.1), the last Level 1 requirement with no template, plus two columns marked Level 2 for 3.10.2:
+  an Areas sheet (what is there, contract information there or not, how entry is limited, who approves, how it is
+  watched, power/network/cooling protected, last walk-through) and a People allowed sheet (areas by name or All, key
+  or badge, who authorized and when, still needed, removed on, last reviewed), each with a worked-out Check (an area
+  holding contract information that is not limited, has no approver or that nobody still allowed may enter; someone
+  who no longer needs access but is not removed; yearly review as our default), a Summary and a Read me mapping the
+  eight SP 800-171A objectives. Every Level 1 requirement now has a free template. Linked from home, PE.L1-b.1.viii
+  and the 3.10.1 and 3.10.2 pages; kept as evidence, no import. Test: `apps/cmmc-site/test/physical-access.test.mjs`
+  (LibreOffice recalculation). Next, if shops ask: the areas and people inside the app, people picked from the user
+  access list.
+- Visitor log template (2026-11-29, visitor-log-template, marketing site): `/cmmc-visitor-log-template` and
+  a free `cmmc-visitor-log-template.xlsx` for PE.L1-b.1.ix (NIST SP 800-171 3.10.3-3.10.5): a Visitor log
+  sheet (escort, sign-out, visitor badge) and an Access devices sheet (keys, badges, codes by label, holder,
+  returned or revoked, holder left, yearly inventory as our default), each with a worked-out Check, a
+  Summary and a Read me mapping the six SP 800-171A objectives (from official-text.json) to where the file
+  shows them. Linked from the PE.L1-b.1.ix page and home; kept as evidence on the requirement, no import.
+  Next, if shops ask: a visitor log inside the app (sign-in on a tablet at the front door).
+- NCR log import and the free NCR log template (2026-11-29, ncr-log-import, preview on every plan, adding on
+  Level 2 + Quality): "Import an NCR log" on the NCRs tab reads the red-tag spreadsheet a shop keeps now
+  (.xlsx sheet or CSV, the log's own export included) into the NCR log. Needs the date found, what is wrong,
+  part or job and a whole-number quantity per row; keeps the shop's own NCR numbers (rows without one are
+  numbered NCR-nnnn after them; a number already in the log is left alone, so re-importing changes nothing);
+  each later stage (disposition, re-inspection, closing) comes in only when `validateNcr` accepts it, else the
+  NCR comes in at the step before with the file's words in its disposition notes; a corrective-action number
+  is linked only when that CA is in the workspace's log. One D1 batch, one audit entry.
+  `src/shared/ncr-import.ts`, `services/nonconforming/import.ts`, `views/NcrImport.tsx`; unit and worker
+  tests. The marketing site's `/ncr-log-template` (`apps/cmmc-site/src/ncr-log.mjs`) serves a free .xlsx
+  whose headers the import reads, its status column worked out to `ncrStatus` (LibreOffice-recalculated in
+  `test/ncr-log.test.mjs`; read by the app's importer in `test/unit/ncr-log-import.test.ts`).
+
+- AS9100D aerospace additions, part 1 (2026-11-29, as9100-additions-part-1, Level 2 + Quality to record,
+  readable on every plan): the eight numbered sub-clauses AS9100D adds with no ISO 9001 counterpart (8.1.1
+  operational risk management, 8.1.2 configuration management, 8.1.3 product safety, 8.1.4 prevention of
+  counterfeit parts, 8.4.1.1 the approved supplier list and its review, 8.5.1.1 production equipment, tools
+  and programs, 8.5.1.2 special processes, 8.5.1.3 production process verification) as their own block on
+  the ISO 9001 tab, collapsed until opened or started. Same status, owner, notes and evidence as an ISO
+  clause, with a pointer to the tab where the records usually already live (Suppliers, Gauges, Documents,
+  People). Own readiness figure; the ISO 9001 percentage, the dashboard card and the internal audits'
+  clause list are unchanged. The gap report gains an AS9100D section once a row is started. Numbers from
+  two IAQG documents and the licensed EN 9100:2018 preview, hashed in docs/SOURCES.md ("AS9100D"); not
+  checked against a full copy, and the page says so; three headings are our description and say so. No
+  migration (ids `as9100d-<number>` in the existing tables). `src/shared/quality/as9100d.ts`, unit and
+  worker tests.
+- Nonconforming parts (2026-11-29, nonconforming-parts-log, Level 2 + Quality): the ISO 9001 8.7 NCR log a
+  machine shop keeps as red tags or a spreadsheet, on its own NCRs tab. Where found, part/rev, job, pieces,
+  what is wrong, containment; disposition (use as is, rework, repair, scrap, return to supplier) with who and
+  when; re-inspection required to close rework and repair; closed NCRs change only by reopening. A customer
+  approval prompt (never a rule) on use-as-is and repair. "Raise a corrective action" opens CA-nnnn drafted
+  from the NCR and links it back. Repeat parts (2+ NCRs in twelve months) listed; the management review's
+  nonconformities input counts the period's NCRs. CSV export. Migration 0026. `src/shared/nonconforming.ts`,
+  `src/worker/services/nonconforming`, `src/client/views/Ncrs.tsx`; tests in all three layers.
+- Kept artifacts (2026-11-30, artifact-hash-only-records, Level 1 on every plan, Level 2 with the Level 2
+  plan): closes the hash list's "not done". A requirement's page has "Kept on your systems" beside Evidence:
+  the browser hashes the chosen file with Web Crypto (refused over 2 GB before reading, since `digest` takes
+  the whole buffer) and posts only the name, size, SHA-256 and a free-text "where it is kept"
+  (`POST .../evidence/kept`, JSON; the server lower-cases the hash, refuses anything not 64 hex characters,
+  strips the path from the name with `safeFileName`). Table `kept_artifact`, migration 0027. Those lines join
+  the artifact hash CSV and the `.sha256` file, with a new "Where the file is" column ("Uploaded to this
+  workspace" / "Kept on your systems: ..."); "Uploaded" is now "Added". The SSP's evidence count per
+  requirement includes them. Editors record and remove; removal is audited. The form says the name, title and
+  location are stored, so keep CUI out of them. `src/client/views/KeptArtifacts.tsx`; tests in
+  `test/worker/artifact-list.test.ts` (tenancy, plan gate, viewer refused, CSV and manifest) and
+  `KeptArtifacts.test.tsx` (FIPS 180-4 "abc" vector, the body sent has no file). Not done: a kept file's
+  location checked again later (the app cannot see the shop's drive; `sha256sum -c` on the .sha256 file does).
+- Artifact hash list (2026-11-29, artifact-hash-list, every plan): 32 CFR 170.17(c)(4) asks the shop for "a
+  list of the artifact names, the return value of the hashing algorithm, and the hashing algorithm" for the
+  C3PAO to upload to eMASS, and 170.16(c)(4)/170.17(c)(4) keep the evidence six years from the CMMC Status
+  Date (read on the eCFR versioner API, 2026-11-01 point in time, 29 Nov 2026; the text is saved in
+  `apps/cmmc-site/fixtures/cfr170/`, hash-pinned in that site's `test/artifact-hashes.test.mjs`). Every
+  upload already stored its SHA-256, so "Artifact hashes (CSV)" on the Controls tab
+  (`GET .../evidence/artifact-list.csv`) lists name, hash, algorithm first, then the requirement, title,
+  size, upload date and "keep until" (six years from the latest status date on the Affirmations page on or
+  after the upload; a February 29 status date keeps to March 1), and flags one name for two contents or the
+  same file twice. ".sha256" (`.../evidence/artifact-list.sha256`) is the same hashes in `sha256sum -c`
+  format for the copies kept on the shop's own drive. Pure in `src/shared/artifact-list.ts`. Front door: the
+  free in-browser hasher at https://marisstella.app/cmmc/cmmc-artifact-hashing, for files with CUI that
+  never come here. Hashing files that live only in the shop's systems from inside the app: done 2026-11-30, kept artifacts (artifact-hash-only-records, above).
+- Incidents, part 3a (2026-11-29, ssp-incident-response, Level 2 SSP): the SSP's 3.6.1, 3.6.2 and 3.6.3
+  requirements each print one line from the Incidents tab, as of the day it is generated, beside the evidence
+  count and the People tab's lines: whether the plan is approved and on what date, how many of the six 3.6.1
+  activities have a written procedure and which do not; that incidents go in the register with the 7012(c)
+  72-hour clock, whether the authorities and the officials told are listed, and the medium assurance
+  certificate's state (no holder, no expiry date, expires, within 60 days, expired); the last test, the next
+  due date (overdue marked) and the interval, said to be the shop's choice. The SSP goes to primes and
+  assessors, so the lines carry no names, contacts, incident count or titles (tests check all four).
+  `irSspLines` in `src/shared/incident-response.ts`, `renderSsp({ incidentResponse })`; unit, render and
+  worker tests.
+
+- Incident response plan and tests (2026-11-28, incident-response-plan, every plan): Incidents, part 2. Under
+  the register, one plan per org for 3.6.1 and 3.6.2[c]-[d]: lead, deputy, who files on DIBNet, who holds the
+  DFARS 252.204-7012(c)(3) medium assurance certificate and its expiry (quoted verbatim from the DITA source the
+  register pins; hash in `incident-response.test.ts`), the officials and authorities told (prefilled with what
+  7012 names), contacts, and a procedure per 3.6.1 phase, each tied to its 800-171A objective letter (checked
+  against the control library in the test). Approval is an admin step refused until every phase and both lists
+  are written; any edit returns the plan to draft. Tests for 3.6.3 (tabletop, walkthrough, simulation, a real
+  incident reviewed): date (not in the future), scenario, participants, phases exercised, findings, actions with
+  owner and due/done dates. The next test date is the latest test plus the shop's interval (6/12/24 months, 12 by
+  default; NIST sets none and every text says so). An objectives list (3.6.1[a]-[g], 3.6.2[a]-[d], 3.6.3[a]) says
+  which records evidence each one; the dashboard's incident card gets a readiness line; the calendar file and link
+  get the next test, the certificate's expiry and open actions per date (counts only). Plan and test downloads as
+  Markdown. `src/shared/incident-response.ts`, `services/incident-response`, migration 0025,
+  `src/client/views/IncidentResponse.tsx`. Privacy and Terms updated (POLICY_VERSION 2026-11-28.7).
+
 - Cyber incident register (2026-11-28, incident-register, every plan): an Incidents tab and a dashboard card for
   NIST SP 800-171 3.6.1 and 3.6.2 (5 points each in the SPRS score) and the two DFARS 252.204-7012 clocks: the
   report to DIBNet within 72 hours of discovery (paragraph (a)) and images kept at least 90 days from the report
@@ -490,6 +1190,53 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   page (ticks kept, result, noindex), the same functions the Worker runs (tested equal); the submit
   button sends `calc=1`, so "nothing ticked" scores 110 instead of showing no result. The app's sign-in
   screen opens on "Create account" at `/signup` or `?mode=signup` (`src/client/lib/auth-mode.ts`).
+- Internal audits, part 3, the audit report (2026-11-28, audit-report): "Download audit report" on
+  each audit in the Audits tab, `GET /audits/:id/report.md` (every member, tenant-scoped, no-store).
+  Status and dates, auditor (member or outside) and the independence line (names the clauses in scope
+  the auditor owns on the checklist), scope by clause number and heading, the summary, every finding
+  ordered major, minor, observation, improvement, with what was seen and the corrective action it
+  opened (reference, stage, due or closed date, owner) or "none opened yet" for a nonconformity, what is
+  still open for that audit (the Audits tab's own checks), and blank sign-off lines. The record clause
+  9.2 asks a shop to keep for each audit's results, built from what the workspace holds; no ISO text.
+  Typed text is quoted line by line with Markdown characters escaped, so a summary starting "#" or "---"
+  stays text. `auditReportMarkdown` in `src/shared/internal-audits.ts`, `auditReport` in
+  `services/internal-audits`; unit, worker (viewer reads, other tenant 404) and view tests.
+
+- Enduring exceptions and temporary deficiencies (2026-11-28, cmmc-enduring-exceptions; the medium
+  defect the 2026-11-26 and 2026-11-28 audits left open): an implemented Level 2 requirement can carry
+  an enduring exception (described with its mitigations) or a temporary deficiency (its operational plan
+  of action), 32 CFR 170.24(b)(1)(i)-(ii). With a non-blank description it scores MET even with an
+  objective not met, is listed in `exceptions` rather than `objectiveConflicts`, and the SSP prints the
+  description under the requirement and the list in section 5. Level 1 ignores it and the API refuses
+  it there; any status but Implemented clears the kind and keeps the text. Migration 0023. Control
+  import now counts its bound values per row from the table (the new column took a row from 7 to 8
+  and broke the 110-row import), `test/worker/control-import.test.ts`. Audit:
+  `portfolio/quality/audits/2026-11-28-cmmc-reaudit-b.json`.
+
+- Enduring exceptions, part 2 (2026-11-28, cmmc-enduring-exceptions-part-2): 32 CFR 170.24(b)(1)(i),
+  (ii), (c)(2)(i)(B)(5) and the 170.4 definitions of "Enduring Exception" and "Temporary deficiency"
+  re-read on eCFR and pinned verbatim in `official-text.json` (`exceptionRules`), extracted by
+  `scripts/extract_official_text.py` (the rest of the file was re-extracted unchanged); the first
+  audit's reading matched. Neither kind counts on 3.12.4, the SSP itself (`EXCEPTION_REFUSED_NIST_IDS`):
+  the API refuses it, the score and the SSP ignore one saved before, and the requirement page says why.
+- Login banner front door (2026-12-01, login-banner-template): `/cmmc-login-banner` on the marketing site, for
+  searches such as "CMMC login banner" and "AC.L2-3.1.9": the requirement and objectives, NIST's discussion
+  (humans-only, secondary notices, posters in lieu of a banner, counsel approves the wording), Microsoft's two
+  "Interactive logon: Message title/text" settings and their Group Policy location, OpenSSH's `Banner`, and a free
+  in-browser builder for the text (company, optional contact, CUI and export-controlled lines). Linked from the
+  AC.L2-3.1.9 page (a home link was dropped: that paragraph conflicted with three parallel runs). Not done: macOS steps (Apple's support pages were rate limited from the session), a
+  banner field in the app's SSP for 3.1.9, if shops ask.
+- Terms, Privacy Policy, Refund Policy and Acceptable Use on the marketing site (2026-12-01, claim
+  `cmmc-site-legal`; jobshop-quote's `jobshop-site-legal` entry left "CMMC's marketing site has the same gap").
+  Why: Paddle's account verification reads pricing, terms, privacy and a refund policy on the merchant's
+  domain, and that review is what stands between the Level 2 plans and a paying shop. Before this,
+  https://marisstella.app/cmmc/terms and `/refunds` answered 404, and the app's `/legal/*` pages are a
+  single-page app a reviewer without JavaScript sees as an empty shell. `apps/cmmc-site/src/legal.mjs` now
+  renders this app's own `docs/legal/{terms,refunds,privacy,acceptable-use}.md` (the text the app asks users
+  to accept, so there is one source) to static `/terms`, `/refunds`, `/privacy-policy` and `/acceptable-use`
+  on the open build, linked from every footer, the pricing page and the site's privacy notice, and listed in
+  the sitemap and llms.txt. `apps/cmmc-site/test/legal.test.mjs` checks every heading, list item, table cell
+  and paragraph of each document reaches its page. Not done: Seller Books' site (its own open PR #20977).
 
 ## Must do before a public launch
 
@@ -543,6 +1290,19 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   imports it with `readWorkbookForImport` and `planPoamImport` (text and Excel-number dates). Linked from
   the POA&M rules page. Next: the same `from=` read once checkout is on.
 
+- Customer responsibility matrix page (2026-11-28, cmmc-customer-responsibility-matrix, cmmc-site):
+  `/cmmc-customer-responsibility-matrix` is a free reader for the matrix an MSP or cloud provider sends.
+  It runs this app's own `planCrmImport` (and the sheet, id and xlsx readers it uses) in the browser:
+  `browserCrmModules()` in `apps/cmmc-site/src/crm-reader.mjs` strips the types from
+  `src/shared/{crm-import,controls/csv-import,controls/level1,controls/level2,controls/sheet-import,xlsx}.ts`
+  at site build time (Node's `module.stripTypeScriptTypes`) and renames the imports to flat files, so the
+  page and the Providers screen read a matrix the same way and a fix here reaches both. The result puts
+  each of the 110 requirements with the provider, shared, the shop, or "not in the matrix", with SPRS
+  points (the four groups hold all 313), lists and a CSV. The 32 CFR 170.19 quotations are
+  `ESP_QUOTES` word for word (test checks it), the DFARS 7012(b)(2)(ii)(D) line is in the saved clause.
+  Linked from "What it does". Recording providers stays on Level 2. Next: read its `from=` sign-ups once
+  counted; the per-party X layout as a second example if people bring that layout.
+
 - Document control, part 3b: master list import (2026-11-28, document-master-list-import). "Import a
   master list" on the Documents tab reads the list a shop keeps now (.xlsx, read in the browser with only
   the chosen sheet sent, or CSV, this register's own export included): number and title required; type
@@ -588,27 +1348,113 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
   worker tests. Privacy policy lists the new fields (POLICY_VERSION 2026-11-28.3); docs/SOURCES.md,
   "Calibration".
 
+- Management review, part 1 (2026-11-28, management-review): the ISO 9001 9.3 record every certified shop
+  produces once a year, and the one the workspace's other quality records feed. A "Mgmt review" tab: start a
+  review on a meeting date (the period runs from the day after the last final review's period, else twelve
+  months back); each of the twelve inputs (9.3.2 a to f, our own wording, no ISO text) shows the figures the
+  workspace works out for the period: the last review's actions done, open and past due; complaints and
+  returns logged as corrective actions; corrective actions raised by source, closed, open, past due, found not
+  effective; internal audits done, findings by grade, planned audits missed; gauges in use, calibrations,
+  out-of-tolerance results without an impact record, gauges overdue; supplier problems and gaps on the CMMC
+  flow-down register; cyber incidents. Each line says it counts logged records only. A note per input, the
+  three outputs (9.3.3), actions with owner and due date. Finalising refuses minutes with an input neither
+  figured nor noted, an output left blank, an action without owner or date, a future meeting or no one named;
+  then the figures are kept as they stood and only an action's done date changes. Next due (twelve months or a
+  set date), open and overdue actions, minutes as Markdown. Migration 0022; `src/shared/management-review.ts`,
+  `services/management-review`, `/reviews` routes, `Reviews.tsx`; unit and worker tests. Privacy lists the
+  new fields (POLICY_VERSION 2026-11-28.5); docs/SOURCES.md, "Management review".
+- Management review, part 2 (2026-11-28, management-review-due-dates): the next review's due date (from the
+  latest final review's own next date, else 12 months on) goes into the downloaded `.ics` and the subscribable
+  link as one "Management review due" event per org (its UID carries no date, so a new review moves it), and
+  open actions from final reviews as one event per due date with a count ("Management review action due: 2
+  actions"), same 60- and 7-day alarms, never an action's text or owner (`reviewDueDates`). A "Management
+  review" dashboard card on Level 2 + Quality: next due date (amber within 30 days, red past it, or "none
+  finalised yet"), drafts waiting, open and past-due actions, and the actions past due or due within 30 days
+  with their owners (`reviewActionsDue`, `GET /reviews/summary`, which reads only the review rows, not the
+  records a draft's figures need). A draft's actions count nowhere until the minutes are final. Privacy and
+  the calendar pages say the link carries these counts (POLICY_VERSION 2026-11-28.6); unit, component and
+  worker tests.
+
+- Gauges and calibration, part 2 (2026-11-28, gauges-and-calibration-part-2-part-1-the): calibration due
+  dates in the calendar. The downloaded `.ics` and the subscribable link carry one event per date for gauges
+  in use falling due ("Calibration due: 3 gauges", UID per org and date, the same 60- and 7-day alarms),
+  never a gauge's id, description or location; reference-only, out-of-service and retired gauges and gauges
+  never calibrated add no event (the last show on the recall list). A "Gauge calibration" dashboard card on
+  Level 2 + Quality: in use / overdue / due within 30 days / never calibrated counts, the recall list's first
+  8 lines in its order (overdue oldest first, due soon, never), and the out-of-tolerance results with no
+  impact record. The Affirmations tab, the Privacy Policy (POLICY_VERSION 2026-11-28.4) and docs/SECURITY.md
+  say what the file and link now carry. `calibrationDueDates` in `src/shared/calibration.ts`,
+  `calibrationDueDatesFor` in `services/calibration`, `renderAffirmationCalendar({ calibrationDue })`,
+  `CalibrationCard`; unit, component and worker tests (grouping, skipped states, no gauge ids in the file
+  or link, cross-tenant).
+
+- Level 1 requirement pages (2026-11-29, level-1-requirement-pages, cmmc-site): one page per Level 1 requirement at
+  `/ac-l1-b-1-i` and so on (the Level 1 page's anchors), for searches by requirement id: FAR text, objectives read as
+  FCI, our evidence example, and the Level 2 requirements it matches with their SPRS points, all from
+  `level1-requirements.mjs` and `requirement-pages.mjs`. Linked from the Level 1 hub and from each Level 2 page's "Also
+  in Level 1?" line. Each page's sign-up is tagged with its own path. Next: read which of them bring sign-ups once the
+  `from=` tags have counts.
+
+- Management review, part 4a (2026-11-30, management-review-corrective-action, Level 2 + Quality): a quality
+  objective that missed its target two months running (the latest results, in consecutive calendar months; a
+  met month or a month with no result ends the run) shows "Raise a corrective action" on the register. It opens
+  CA-nnnn in the corrective-action log against clause 6.2, source "Other", raised today, its nonconformity
+  drafted from the objective, its target, each missed month's figure and note; the number is written on the
+  run's latest month (in the results JSON, no migration) and shown on the register and the results table. One
+  link per run: a second press is refused while the action exists; deleting it frees the run; a corrected
+  figure keeps the link; a run that ends and starts again raises its own. Two months is this register's
+  default, not a rule of ISO 9001. `missedRun` and `correctiveActionFromObjective` in
+  `src/shared/quality-objectives.ts`, `raiseObjectiveCorrectiveAction` in `services/quality-objectives`,
+  `POST /quality-objectives/:id/corrective-action`; unit, component and worker tests.
+
+## Outbound
+
+- Part 1 (2026-11-30, dod-machine-shop-prospects): who to ask first. `ventures/sales-agent/sources/dod-small-shops.mjs`
+  reads USAspending.gov's award search for DoD contracts to small businesses under ten manufacturing NAICS codes
+  and ranks the recipients: 2,305 US companies in the year to 2026-11-30 (1,223 aircraft parts, 561 fabricated
+  metal, 160 machine shops), 963 with an award in the last 180 days. No email or website in the source, so a
+  person finds the contact. Figures, API caps worked around and next steps:
+  [../../outbound/README.md](../../outbound/README.md).
+
 ## Next
 
-- Gauges and calibration, part 2 (part 1, the list, calibrations, out-of-tolerance impact and the CSV, done
-  2026-11-28): due dates in the calendar file and subscribable link and a dashboard card (as documents and
-  audits have); an existing gauge list from CSV/.xlsx (the master list import's pattern); a "Raise a
-  corrective action" button that opens CA-nnnn from an out-of-tolerance result; then AS9100 and customer
-  flow-down asks (gauge R&R records) if shops ask
-- Incidents, part 2 (part 1 done 2026-11-28): an incident-response plan and test record for 3.6.1 and 3.6.3
-  (who files on DIBNet, who holds the medium assurance certificate, a tabletop exercise logged with its date),
-  evidence files linked to an incident, and the SSP's 3.6.x statements naming the register, if shops ask
-
-- Internal audits, part 3 (calendar dates and the dashboard card done 2026-11-27): an audit report
-  (Markdown) per audit, and evidence files linked to a finding or an effectiveness check, if shops ask
+- Management review, part 4 (part 1 done 2026-11-28; part 2, the next review's due date and open review
+  actions in the calendar file, the subscribable link and a dashboard card, done 2026-11-28,
+  management-review-due-dates; part 3, quality objectives kept as their own records with a result per
+  month so input 9.3.2 c 2 fills itself, and a results CSV, done 2026-11-28, quality-objectives; part 4a,
+  "Raise a corrective action" from an objective missed two months running, done 2026-11-30): the same
+  from a review action, a reminder in the calendar file when last month's result is not in, if shops ask
+- Gauges and calibration, part 4 (the free gauge calibration log template on the marketing site, its headers the
+  import's, done 2026-11-29, gauge-calibration-log-template; part 1, the list, calibrations, out-of-tolerance impact and the CSV, done
+  2026-11-28; part 2, due dates in the calendar file and link and the dashboard card, done 2026-11-28;
+  part 3, an existing gauge list from CSV/.xlsx with last calibrations recorded only where their result is
+  known, done 2026-11-28; the "Raise a corrective action" button that opens CA-nnnn from an
+  out-of-tolerance result and writes its number on the calibration, done 2026-11-28): AS9100 and
+  customer flow-down asks (gauge R&R records), and the gauge's CA stage (closed or not) shown on the
+  calibration, if shops ask
+- Incidents, part 3 (part 1, the register, and part 2, the response plan and tests, done 2026-11-28; the SSP's
+  3.6.x lines from the plan and tests done 2026-11-29): evidence files linked to an incident or a test, and a
+  test action raised as a corrective action, if shops ask
+- Internal audits, part 4 (calendar dates and the dashboard card done 2026-11-27; the audit report
+  done 2026-11-28): evidence files linked to a finding or an effectiveness check, and the report as a
+  PDF, if shops ask
 - Document control, part 3 (review dates in the calendar and the dashboard done 2026-11-27; the
   master list import done 2026-11-28; the controlled copy file per revision done 2026-11-28): check the
   import's header words against real master lists once shops send theirs; a "file changed since
   release" warning if shops replace files in place (today a new upload is a new evidence row, so the
   recorded SHA-256 already pins the released bytes)
-- ISO 9001, part 3 (the headings checked against the 2015 contents page done 2026-11-26): AS9100D's
-  aerospace additions once a source is in hand; filter the clause list to "mine" once shops with
-  several owners ask
+- Nonconforming parts, part 2 (part 1, the NCR log, done 2026-11-29; the NCR log import and the free
+  template, done 2026-11-29, ncr-log-import): check the import's header words against real NCR logs once
+  shops send theirs; photos and inspection reports as
+  evidence files on an NCR, an NCR raised from an out-of-tolerance gauge's affected parts, and a printable red
+  tag, if shops ask (cost per NCR done 2026-12-01, ncr-cost)
+- ISO 9001, part 3 (the headings checked against the 2015 contents page done 2026-11-26; AS9100D's own
+  sub-clauses done 2026-11-29, as9100-additions-part-1): AS9100D, part 2: the additions inside ISO
+  clauses (9.1.2 on-time delivery, 8.5.4 foreign objects and the rest) as notes on the ISO rows, and
+  the three headings that are our description, once a full copy or a source printing them is in hand;
+  a first article inspection log (AS9102 forms 1 to 3 per part and revision) and a counterfeit-parts
+  register on the 8.1.4 and 8.5.1.3 rows if aerospace shops ask; filter the clause list to "mine" once
+  shops with several owners ask
 - Import, part 4 (the POA&M sheet and its day/month date order done 2026-11-26): check the header
   phrases of both imports against a real NIST SSP/POA&M template or a prime's questionnaire once
   shops send real files
@@ -635,5 +1481,10 @@ No customers yet ([../../DEPLOY.md](../../DEPLOY.md), "First deploy").
 - Suppliers, part 2 (the register checked against DFARS 252.204-7021 done 2026-11-26; calendar and dashboard
   done 2026-11-26; the level suggested from 32 CFR 170.23, quoted from eCFR, done 2026-11-26, part 4): save
   the prime contract's level per supplier (a form-only input now) if shops flow down under several primes;
-  the supplier list import (part 5, done 2026-11-28): check its header words against real ASLs once shops
-  share them
+  the supplier list import (part 5, done 2026-11-28; the free approved supplier list template on the
+  marketing site, its CMMC headers the import's and its ISO 9001 8.4 columns kept in the file, done 2026-11-29,
+  approved-supplier-list-template): check its header words against real ASLs once shops share them; import the
+  ISO approval columns too if shops ask
+- Enduring exceptions, part 3 (part 2, the eCFR text pinned and 3.12.4 refused, done 2026-11-28):
+  carry temporary deficiencies into a dated operational-plan-of-action list with review dates if
+  shops ask

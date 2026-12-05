@@ -16,15 +16,23 @@
 //   price     = max(cost + markup, line minimum); unit price = ceil(price / q); total = unit × q
 // All money is integer cents (minor units) of the shop's currency (shared/currency.ts). Each component
 // is rounded to the cent once, then summed.
-import { z } from "zod";
+
+import { MAX_FALLOUT_BPS } from "./costing-limits";
+import { type Blank, type CostInputs, costInputsSchema } from "./costing-schema";
 import { formatMoney } from "./currency";
 import type { MaterialPricing } from "./enums";
 import { exactMoneyText, footPriceCents, lbPriceCents } from "./material-price";
 
-export const MAX_QUANTITY_BREAKS = 8;
-export const MAX_QUANTITY = 1_000_000;
-/** Fallout above 50% means starting more than twice the order: a process to fix, not to quote. */
-export const MAX_FALLOUT_BPS = 5_000;
+export {
+  MAX_FALLOUT_BPS,
+  MAX_PARTS_PER_STOCK,
+  MAX_QUANTITY,
+  MAX_QUANTITY_BREAKS,
+} from "./costing-limits";
+export type { Blank, CostInputs } from "./costing-schema";
+// The line-input schemas live in costing-schema.ts, so a browser page that only needs the helpers
+// below does not download zod; they are re-exported here for the worker and the tests.
+export { blankSchema, costInputsSchema } from "./costing-schema";
 
 // ---- Rate card (the shop's own numbers) ----
 
@@ -103,71 +111,7 @@ export interface RateCard extends RateSettings {
   finishingOps: RateFinishingOp[];
 }
 
-// ---- Estimator inputs (one quote line) ----
-
-const inches = z.number().positive().max(10_000);
-
-export const blankSchema = z.discriminatedUnion("shape", [
-  z.object({ shape: z.literal("rect"), lengthIn: inches, widthIn: inches, thicknessIn: inches }),
-  z.object({ shape: z.literal("round"), diameterIn: inches, lengthIn: inches }),
-  z.object({ shape: z.literal("weight"), weightLb: z.number().positive().max(100_000) }),
-]);
-export type Blank = z.infer<typeof blankSchema>;
-
-const cents = z.number().int().min(0).max(1_000_000_000);
-const minutes = z.number().min(0).max(100_000);
-
-export const costInputsSchema = z.object({
-  quantities: z.array(z.number().int().min(1).max(MAX_QUANTITY)).min(1).max(MAX_QUANTITY_BREAKS),
-  /**
-   * The shop's material. Null is allowed only with `customerSuppliedMaterial: true`, so a line where
-   * nobody chose a material can never price as if material were free.
-   */
-  customerSuppliedMaterial: z.boolean().default(false),
-  material: z
-    .object({
-      materialId: z.string().min(1),
-      blank: blankSchema.nullable().default(null),
-      partsPerStock: z.number().int().min(1).max(100_000).nullable().default(null),
-    })
-    .nullable(),
-  operations: z
-    .array(
-      z.object({
-        machineId: z.string().min(1),
-        label: z.string().max(120).default(""),
-        setupMinutes: minutes,
-        /**
-         * Null: not entered yet. Pricing is blocked until the estimator types a time (0 is allowed
-         * for a setup-only operation such as programming or first-article inspection).
-         */
-        cycleMinutesPerPart: minutes.nullable(),
-      }),
-    )
-    .max(30)
-    .default([]),
-  /**
-   * Expected fallout (scrap parts) in basis points of the parts started: 300 = 3%. Machine time,
-   * per-part finishing and material are priced on the starts needed to ship each quantity good.
-   * Separate from a material's scrapBps, which is kerf, facing and drop on the blank weight.
-   */
-  falloutBps: z.number().int().min(0).max(MAX_FALLOUT_BPS).optional(),
-  finishing: z
-    .array(z.object({ opId: z.string().min(1) }))
-    .max(20)
-    .default([]),
-  extras: z
-    .array(
-      z.object({
-        label: z.string().min(1).max(120),
-        perPartCents: cents.default(0),
-        lotCents: cents.default(0),
-      }),
-    )
-    .max(20)
-    .default([]),
-});
-export type CostInputs = z.infer<typeof costInputsSchema>;
+// ---- Estimator inputs (one quote line): schemas in costing-schema.ts ----
 
 /** Inputs for a new line before the estimator has filled anything in. */
 export const emptyCostInputs = (quantities: number[] = [1]): CostInputs => ({
@@ -182,6 +126,10 @@ export const emptyCostInputs = (quantities: number[] = [1]): CostInputs => ({
 /** "cycle 4.5 min/part", or "cycle not entered" for an operation whose time is still blank. */
 export const cycleText = (cycleMinutesPerPart: number | null) =>
   cycleMinutesPerPart === null ? "cycle not entered" : `cycle ${cycleMinutesPerPart} min/part`;
+
+/** "setup 45 min", or "setup not entered" for an operation whose Setup box was cleared. */
+export const setupText = (setupMinutes: number | null) =>
+  setupMinutes === null ? "setup not entered" : `setup ${setupMinutes} min`;
 
 /**
  * The quote editor's "Fallout %" box: "" is none (undefined), "3" or "2.5%" is 300 or 250 bps.
@@ -230,8 +178,42 @@ export interface CostBreak {
   markupCents: number;
   /** Added to reach the line minimum (0 when the price already exceeds it). */
   minimumAdjustmentCents: number;
+  /**
+   * The price each in whole cents. When `unitPriceMills` is set this is that price rounded up to
+   * the cent, kept for readers that print whole cents; the total comes from the mills.
+   */
   unitPriceCents: number;
+  /**
+   * The price each to the tenth of a cent (1/1000 of the currency unit), set on a break priced under
+   * a dollar each at a quantity that is a multiple of 10: rounding a 15-cent part up to the whole
+   * cent added about 4% to its line, to the tenth of a cent it adds under 1%. Absent on every other
+   * break, and on breaks priced before 2026-11-30.
+   */
+  unitPriceMills?: number;
   totalCents: number;
+}
+
+/** Breaks priced under this many cents each, at a quantity divisible by 10, are priced in mills. */
+export const MILLS_BELOW_CENTS = 100;
+
+/**
+ * True when a break's total is exactly its quantity times its price each (in mills when it carries
+ * them). The engine always stores it so; anything else is not a price it made.
+ */
+export function breakTotalAddsUp(b: {
+  quantity: number;
+  unitPriceCents: number;
+  unitPriceMills?: number | null;
+  totalCents: number;
+}): boolean {
+  if (b.unitPriceMills != null) {
+    return (
+      Number.isSafeInteger(b.unitPriceMills) &&
+      b.unitPriceMills >= 0 &&
+      b.totalCents * 10 === b.unitPriceMills * b.quantity
+    );
+  }
+  return b.totalCents === b.unitPriceCents * b.quantity;
 }
 
 /** The rate-card rows a result used, copied so a saved quote never changes when rates do. */
@@ -264,6 +246,7 @@ export type CostIssueCode =
   | "material_not_chosen"
   | "no_operations"
   | "operation_needs_cycle_time"
+  | "operation_needs_setup_time"
   | "operation_has_no_time";
 
 export interface CostIssue {
@@ -374,6 +357,12 @@ export function computeCost(rateCard: RateCard, rawInputs: CostInputs): CostOutc
       issues.push({
         code: "operation_needs_cycle_time",
         message: `Enter the cycle minutes per part for operation ${i + 1} (${name}); 0 for a setup-only operation`,
+      });
+    }
+    if (op.setupMinutes === null) {
+      issues.push({
+        code: "operation_needs_setup_time",
+        message: `Enter the setup minutes for operation ${i + 1} (${name}); 0 if the machine is already set up`,
       });
     } else if (op.setupMinutes === 0 && op.cycleMinutesPerPart === 0) {
       issues.push({
@@ -511,7 +500,7 @@ export function computeCost(rateCard: RateCard, rawInputs: CostInputs): CostOutc
     if (!machine) continue;
     const setupRate = machine.setupRateCents ?? machine.hourlyRateCents;
     basis.push(
-      `${op.label || machine.name} on ${machine.name}: ${fmt(op.setupMinutes, 1)} min setup at ${money(
+      `${op.label || machine.name} on ${machine.name}: ${fmt(op.setupMinutes ?? 0, 1)} min setup at ${money(
         setupRate,
       )}/h, ${fmt(op.cycleMinutesPerPart ?? 0, 2)} min per part at ${money(machine.hourlyRateCents)}/h`,
     );
@@ -569,7 +558,7 @@ export function computeCost(rateCard: RateCard, rawInputs: CostInputs): CostOutc
     for (const { op, machine } of ops) {
       if (!machine) continue;
       setupCents += roundCents(
-        (op.setupMinutes / 60) * (machine.setupRateCents ?? machine.hourlyRateCents),
+        ((op.setupMinutes ?? 0) / 60) * (machine.setupRateCents ?? machine.hourlyRateCents),
       );
       runCents += roundCents(
         ((op.cycleMinutesPerPart ?? 0) / 60) * machine.hourlyRateCents * starts,
@@ -594,7 +583,16 @@ export function computeCost(rateCard: RateCard, rawInputs: CostInputs): CostOutc
       roundCents(extrasCents * pct(rateCard.materialMarkupBps));
     const priced = costCents + markupCents;
     const minimumAdjustmentCents = Math.max(0, rateCard.minimumLineCents - priced);
-    const unitPriceCents = Math.ceil((priced + minimumAdjustmentCents) / q);
+    const lineCents = priced + minimumAdjustmentCents;
+    // A part priced in cents is priced each to the tenth of a cent (mills), so rounding the price
+    // each up does not add percents to the line; only at a quantity divisible by 10, so the total
+    // stays a whole number of cents and exactly quantity × price each.
+    const inMills = lineCents < MILLS_BELOW_CENTS * q && q % 10 === 0;
+    const unitPriceMills = inMills ? Math.ceil((lineCents * 10) / q) : undefined;
+    const unitPriceCents =
+      unitPriceMills !== undefined ? Math.ceil(unitPriceMills / 10) : Math.ceil(lineCents / q);
+    const totalCents =
+      unitPriceMills !== undefined ? (unitPriceMills * q) / 10 : unitPriceCents * q;
     return {
       quantity: q,
       starts,
@@ -607,7 +605,8 @@ export function computeCost(rateCard: RateCard, rawInputs: CostInputs): CostOutc
       markupCents,
       minimumAdjustmentCents,
       unitPriceCents,
-      totalCents: unitPriceCents * q,
+      ...(unitPriceMills !== undefined ? { unitPriceMills } : {}),
+      totalCents,
     };
   });
 

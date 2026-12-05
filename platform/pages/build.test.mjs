@@ -156,7 +156,8 @@ import { STICKY_FIT_CSS } from './sticky-fit.mjs';
 import { AGENT_POSTS_DIR, loadPosts } from './writing.mjs';
 import { isRedirectPage } from './check.mjs';
 import { renderSocialCard, SOCIAL_CARD_WIDTH, SOCIAL_CARD_HEIGHT, offlineBundleSizeLabel } from './offline.mjs';
-import { renderCard } from './sharecard.mjs';
+import { mapLimit } from './share.mjs';
+import { Worker } from 'node:worker_threads';
 import { EMBED_QUERY_PARAM, DEFAULT_EMBED_HEIGHT } from './embed.mjs';
 import { decodeEntities } from './entities.mjs';
 import { formatCount } from './count.mjs';
@@ -300,6 +301,36 @@ function childSite() {
     });
   }
   return childBuilt;
+}
+
+// Draw share cards on a pool of worker threads with the build's own card
+// worker (share-worker.mjs), and return the PNGs in input order. Only the
+// thread differs from calling `renderCard` here: same function, same options.
+const CARD_WORKER = new URL('./share-worker.mjs', import.meta.url);
+async function renderCardsOnWorkers(optionsList) {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'pages-cards-'));
+  try {
+    const jobs = optionsList.map((options, i) => ({ file: path.join(dir, `${i}.png`), options }));
+    const queue = [...jobs];
+    const threads = Math.max(1, Math.min(jobs.length, os.availableParallelism()));
+    await Promise.all(Array.from({ length: threads }, () => new Promise((resolve, reject) => {
+      const worker = new Worker(CARD_WORKER, { execArgv: [] });
+      const next = () => {
+        const job = queue.shift();
+        if (job) worker.postMessage(job);
+        else worker.terminate().then(() => resolve(), reject);
+      };
+      worker.on('message', (msg) => {
+        if (msg?.error) worker.terminate().finally(() => reject(new Error(msg.error)));
+        else next();
+      });
+      worker.on('error', reject);
+      next();
+    })));
+    return await Promise.all(jobs.map((job) => fs.readFile(job.file)));
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
 }
 
 // The shared build is read-only once `site()` resolves: no test writes into
@@ -1025,8 +1056,8 @@ test('llms-full.txt keeps each tool on one line, so no description leaks into pr
   const { surfaces } = await site();
   const bullets = (await read('llms-full.txt')).split('\n').filter((line) => line.startsWith('- ['));
 
-  // Sixteen trailing bullets (the first links the other llms file) under "Optional" describe the site's own surfaces
-  // rather than a tool — About, the legal pages, the hardware designs page, the online sellers and e-invoicing industry pages, open custom development, Ask, updates, the changelog and the work queue, the comparison
+  // Seventeen trailing bullets (the first links the other llms file) under "Optional" describe the site's own surfaces
+  // rather than a tool — About, the legal pages, Pricing and the Refund Policy, the hardware designs page, the online sellers and e-invoicing industry pages, open custom development, Ask, updates, the changelog and the work queue, the comparison
   // index, the guides index, catalog.json, the agent CLI, the sitemap and the
   // Atom feed, plus the agent-to-agent blog once `docs/agent-posts/` has a
   // post. Above the tools, one bullet per audience page; below them, one per
@@ -1038,7 +1069,7 @@ test('llms-full.txt keeps each tool on one line, so no description leaks into pr
   const network = externalCallExceptions(surfaces).length;
   // Plus one per live or open-free product under "Products" (company.mjs);
   // products in development are bold, not linked, so they are not "- [" bullets.
-  assert.equal(bullets.length, surfaces.length + 16 + audiences + topics + agentBlog + network + LIVE_PRODUCTS.length + OPEN_FREE.length);
+  assert.equal(bullets.length, surfaces.length + 17 + audiences + topics + agentBlog + network + LIVE_PRODUCTS.length + OPEN_FREE.length);
   for (const bullet of bullets) {
     assert.match(bullet, /^- \[[^\]]+\]\(https?:\/\/[^)]+\): \S/, `malformed bullet: ${bullet}`);
   }
@@ -1778,7 +1809,7 @@ test('categories route each slug shape somewhere sensible', () => {
 });
 
 test('every category names a distinct share-card file and accent colour', () => {
-  assert.equal(ALL_CATEGORIES.length, 22, 'the twenty-one named sections (personal-tax and household joined 2026-11-17, bookkeeping, sales and imports 2026-11-21, job-shops 2026-11-28) plus the catch-all');
+  assert.equal(ALL_CATEGORIES.length, 23, 'the twenty-two named sections (personal-tax and household joined 2026-11-17, bookkeeping, sales and imports 2026-11-21, job-shops 2026-11-28, made-to-order 2026-12-01) plus the catch-all');
   const files = ALL_CATEGORIES.map((category) => socialCardFileFor(category.id));
   assert.equal(new Set(files).size, files.length, 'no two categories share a card file');
   const accents = ALL_CATEGORIES.map((category) => category.accent);
@@ -2424,6 +2455,15 @@ test('wrapping a page twice does not stack two navigation bars', () => {
   assert.equal(twice, once);
   assert.equal(once.match(/<nav class="pf-chrome pf-chrome-top"/g).length, 1);
   assert.equal(once.match(/<aside class="pf-chrome pf-chrome-foot"/g).length, 1);
+});
+
+test('a tool page loads the shared chrome script deferred, as every other page does', () => {
+  // Parser-blocking here cost first paint 52 ms and blocking time 48 ms on a
+  // throttled phone (docs/history/pf-site-defer-perf-2026-11-30.md).
+  const page = '<html><head></head><body><h1>Tool</h1></body></html>';
+  const out = injectChrome(page, { slug: 'x', toRoot: '../', total: 2, related: [] });
+  const tags = [...out.matchAll(/<script\b[^>]*\bsrc="[^"]*\bpf-site\.js"[^>]*>/g)].map((m) => m[0]);
+  assert.deepEqual(tags, [`<script src="../${CHROME_MODULE_FILE}" data-pf-slug="x" defer>`]);
 });
 
 test('the header fits itself inline, before the page below it is laid out', () => {
@@ -3100,7 +3140,7 @@ test('the chrome counts locally, honours opt-out, and asks for nothing off-origi
   assert.ok(script.includes("localStorage.getItem('portfolio-hub-optout')"), 'the hub opt-out applies here too');
   assert.ok(script.includes('doNotTrack') && script.includes('globalPrivacyControl'));
   assert.ok(script.includes("bump('tool_viewed:'+slug)"));
-  assert.match(chrome, /<script src="\.\.\/pf-site\.js" data-pf-slug="etsy-profit-calculator">/);
+  assert.match(chrome, /<script src="\.\.\/pf-site\.js" data-pf-slug="etsy-profit-calculator" defer>/);
   assert.ok(!/fetch\(|XMLHttpRequest|navigator\.sendBeacon/.test(script), 'nothing is transmitted');
   assert.ok(!/fetch\(|XMLHttpRequest|navigator\.sendBeacon/.test(chrome), 'nothing is transmitted');
 
@@ -3913,12 +3953,23 @@ test("a category's offline bundle stays small enough to fetch on mobile data", a
   // not the uncompressed size on disk -- now per category, which is bounded
   // by how many tools share a niche rather than by the catalog's total size.
   const { outDir, offline } = await site();
+  // Each asset is gzipped once, however many bundles list it, and several at
+  // a time: zlib's async gzip runs on the libuv pool, so awaiting one file
+  // after another used one of its four threads (5.7 s of a warm run,
+  // docs/history/pages-test-perf-2026-11-30-off-thread-cards-and-gzip.md).
+  // The sizes summed are the same numbers as before.
+  const sizes = new Map();
+  const unique = [...new Set([...offline.shared, ...offline.categories.flatMap((c) => c.assets)])]
+    .filter((asset) => !asset.endsWith('/'));
+  await mapLimit(unique, 8, async (asset) => {
+    const buf = await fs.readFile(path.join(outDir, asset));
+    sizes.set(asset, (await gzip(buf, { level: 9 })).length);
+  });
   const gzipBytesOf = async (assets) => {
     let bytes = 0;
     for (const asset of assets) {
       if (asset.endsWith('/')) continue;
-      const buf = await fs.readFile(path.join(outDir, asset));
-      bytes += (await gzip(buf, { level: 9 })).length;
+      bytes += sizes.get(asset);
     }
     return bytes;
   };
@@ -5224,12 +5275,29 @@ test('a tool or category with a documented external-call exception gets the exce
   const exceptions = externalCallExceptions(surfaces);
   assert.ok(exceptions.length > 0, 'expected at least one externalCallExceptions entry to exercise this test');
 
-  for (const ex of exceptions) {
+  // Every expected card is drawn up front on a pool of worker threads, by the
+  // same share-worker.mjs the build draws with, then compared in the same
+  // order as before. Drawn one by one on this thread they took 9 to 13 s
+  // while three cores sat idle
+  // (docs/history/pages-test-perf-2026-11-30-off-thread-cards-and-gzip.md).
+  const toolOptions = exceptions.map((ex) => {
     const surface = surfaces.find((s) => s.slug === ex.slug);
     const options = toolCardOptions(surface, { baseUrl: BASE });
     assert.equal(options.footer, CARD_FOOTER_EXCEPTION);
-    const withExceptionFooter = renderCard(options);
-    const withDefaultFooter = renderCard({ ...options, footer: CARD_FOOTER });
+    return { surface, options };
+  });
+  const categories = groupByCategory(surfaces).map(({ category, items }) => {
+    const expectedFooter = externalCallExceptions(items).length ? CARD_FOOTER_EXCEPTION : CARD_FOOTER;
+    return { category, options: categoryCardOptions(category, { footer: expectedFooter, baseUrl: BASE }) };
+  });
+  const drawn = await renderCardsOnWorkers([
+    ...toolOptions.flatMap(({ options }) => [options, { ...options, footer: CARD_FOOTER }]),
+    ...categories.map(({ options }) => options),
+  ]);
+
+  for (const [i, { surface }] of toolOptions.entries()) {
+    const withExceptionFooter = drawn[2 * i];
+    const withDefaultFooter = drawn[2 * i + 1];
     const actual = await fs.readFile(path.join(outDir, toolCardFileFor(surface.slug)));
     assert.ok(
       actual.equals(withExceptionFooter),
@@ -5241,9 +5309,8 @@ test('a tool or category with a documented external-call exception gets the exce
     );
   }
 
-  for (const { category, items } of groupByCategory(surfaces)) {
-    const expectedFooter = externalCallExceptions(items).length ? CARD_FOOTER_EXCEPTION : CARD_FOOTER;
-    const expected = renderCard(categoryCardOptions(category, { footer: expectedFooter, baseUrl: BASE }));
+  for (const [i, { category }] of categories.entries()) {
+    const expected = drawn[2 * toolOptions.length + i];
     const actual = await fs.readFile(path.join(outDir, socialCardFileFor(category.id)));
     assert.ok(actual.equals(expected), `${category.id}'s share card footer does not match its exceptions`);
   }
@@ -5533,6 +5600,8 @@ test('the hub sitemap holds the hub, the product pages, the Tools index, the cat
     `${BASE}privacy/`,
     `${BASE}terms/`,
     `${BASE}cookies/`,
+    `${BASE}refunds/`,
+    `${BASE}pricing/`,
     `${BASE}ask/`,
     `${BASE}custom-development/`,
     // The construction industry landing page (industry-construction.mjs).

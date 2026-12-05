@@ -156,12 +156,12 @@ export const MODULE_PAGES: readonly ModulePage[] = [
     "lien-waiver-software",
     "Lien waiver software",
     "Lien waiver software for subcontractors · PayApps",
-    "Lien waivers tracked per pay app, statutory forms in the states whose text we checked, the unconditional waiver you owe once paid, and lien deadlines per job.",
+    "Lien waivers tracked per pay app, statutory forms in the states whose text we checked, and the unconditional waiver you owe once paid, prefilled from the job.",
     {
       h1: "Lien waivers tracked on every pay app",
       intro:
-        "Each payment's waiver (conditional or unconditional, progress or final) is prefilled from the job and the amount, printed on the state's statutory form where we have checked the text, and marked sent. When the money arrives, you are reminded of the unconditional waiver you now owe.",
-      plan: `${CREW_UP} The lien deadline and the public-job bond dates on each job are on every plan.`,
+        "Each payment's waiver (conditional or unconditional, progress or final) is prefilled from the job and the amount, printed on the state's statutory form where we have checked the text, and marked sent on the day it went out, which can be days before you mark it. When the money arrives, you are reminded of the unconditional waiver you now owe.",
+      plan: `${CREW_UP} The lien deadline and the public-job bond dates on each job are on every plan (see lien deadlines and notices).`,
       guides: [
         {
           label: "Lien waiver forms by state",
@@ -171,10 +171,51 @@ export const MODULE_PAGES: readonly ModulePage[] = [
           label: "Conditional vs unconditional lien waivers",
           path: "/pay-app-guides/conditional-vs-unconditional-lien-waivers.html",
         },
+        {
+          label: "Renuncia de gravamen condicional e incondicional (en español)",
+          path: "/pay-app-guides/es-renuncia-de-gravamen-condicional-e-incondicional.html",
+        },
         { label: "Free lien waiver log", path: "/pay-app-guides/lien-waiver-log.html" },
         {
           label: "Miller Act payment bond claims",
           path: "/pay-app-guides/miller-act-payment-bond-claims.html",
+        },
+      ],
+    },
+  ),
+  module(
+    "lien-deadlines",
+    "lien-deadline-software",
+    "Lien deadlines and notices",
+    "Lien deadline and preliminary notice software for subs · PayApps",
+    "Mechanics lien deadlines per job in 32 states and DC, Miller Act and state bond claim dates on public jobs, and statutory preliminary notices from the job.",
+    {
+      h1: "Lien deadlines and notices on every job",
+      intro:
+        "Each job shows the last day to protect your right to be paid, from its state and your last day on site: the mechanics lien deadline on a private job, the Miller Act or the state's bond claim steps on a public one. The cash page and the weekly email warn you 45 days ahead while the job still owes you money. On a Texas job, the lien affidavit itself is drafted from the job, with every unpaid month and every notice of claim you logged.",
+      plan: `${EVERY_PLAN} The preliminary notices, the Miller Act notice, the Texas lien affidavits (unpaid work and retainage) and their logs are Crew plan and up.`,
+      guides: [
+        {
+          label: "Mechanics lien deadline calculator",
+          path: "/mechanics-lien-deadline-calculator/",
+        },
+        {
+          label: "Miller Act payment bond claims",
+          path: "/pay-app-guides/miller-act-payment-bond-claims.html",
+        },
+        {
+          label: "State payment bond claims",
+          path: "/pay-app-guides/state-payment-bond-claims.html",
+        },
+        {
+          label: "California preliminary notice",
+          path: "/pay-app-guides/california-preliminary-notice.html",
+        },
+        { label: "Florida Notice to Owner", path: "/pay-app-guides/florida-notice-to-owner.html" },
+        { label: "Texas notices of claim", path: "/pay-app-guides/texas-lien-notice.html" },
+        {
+          label: "Notice of intent to lien",
+          path: "/pay-app-guides/notice-of-intent-to-lien.html",
         },
       ],
     },
@@ -188,10 +229,11 @@ export const MODULE_PAGES: readonly ModulePage[] = [
     {
       h1: "What you're owed, across every job",
       intro:
-        "One report of every application you have sent: billed, paid, still owed and retainage held, with due dates from each subcontract's pay terms and the most overdue application named, so you know who to call this week.",
+        "One report of every application you have sent: billed, paid, still owed and retainage held, with due dates from each subcontract's pay terms and the most overdue application named, so you know who to call this week. A joint check made out to you and a supplier is recorded whole with the supplier's share, so the report shows what went to suppliers apart from the cash you kept.",
       plan: EVERY_PLAN,
       guides: [
         { label: "Pay app cash forecast", path: "/pay-app-guides/pay-app-cash-forecast.html" },
+        { label: "Joint checks", path: "/pay-app-guides/joint-checks.html" },
         { label: "Prompt payment laws by state", path: "/pay-app-guides/prompt-payment-laws.html" },
         { label: "When the GC pays short", path: "/pay-app-guides/paid-short.html" },
         { label: "Pay-if-paid clauses", path: "/pay-app-guides/pay-if-paid-clauses.html" },
@@ -308,7 +350,7 @@ export const MODULE_PAGES: readonly ModulePage[] = [
     {
       h1: "Daily reports from the job site",
       intro:
-        "One report per job and day, with the crew and man-hours, the work done, delays and the hours they cost, deliveries, inspections and photos, kept with the job and printed as a PDF for a day or a date range.",
+        "One report per job and day, with the crew and man-hours, the work done, delays and the hours they cost, deliveries, inspections and photos, kept with the job and printed as a PDF for a day or a date range. Written on a phone with no signal, a report is kept on the device and sent when the signal is back.",
       plan: EVERY_PLAN,
       guides: [
         {
@@ -323,11 +365,11 @@ export const MODULE_PAGES: readonly ModulePage[] = [
     "tm-ticket-app",
     "T&M tickets",
     "T&M ticket app: signed on site, billed as a change order · PayApps",
-    "Time and material tickets per job, signed by the GC's representative on the device, priced from the job's rate sheet and billed together as one change order.",
+    "T&M tickets per job, signed by the GC's rep on the device or through an emailed link, priced from the job's rate sheet and billed as one change order.",
     {
       h1: "T&M tickets signed on site, billed as a change order",
       intro:
-        "Write each time-and-material ticket on the job with its labor, material and equipment, get the GC's representative to sign it on the device or on paper, and turn the signed, priced tickets into one change order for their total.",
+        "Write each time-and-material ticket on the job with its labor, material and equipment, get the GC's representative to sign it on the device, on paper or on their own phone through an emailed link, and turn the signed, priced tickets into one change order for their total. A ticket saved with no signal is kept on the device and sent when the signal is back.",
       plan: EVERY_PLAN,
       guides: [{ label: "T&M tickets", path: "/pay-app-guides/tm-tickets.html" }],
     },
@@ -361,7 +403,7 @@ export const MODULE_PAGES: readonly ModulePage[] = [
     {
       h1: "RFIs, and the extra work they lead to",
       intro:
-        "Number and log each request for information you send the GC, print it as a PDF with a response box, and record the answer. An answered RFI that changes the price or the time with no change order linked is flagged, so the extra work gets billed.",
+        "Number and log each request for information you send the GC, print it as a PDF with a response box, and record the answer. An answered RFI that changes the price or the time with no change order linked is flagged, so the extra work gets billed. Once it is priced, the change order request quotes the answer and sends the RFI and the GC's response with its backup.",
       plan: EVERY_PLAN,
       guides: [{ label: "How to write an RFI", path: "/pay-app-guides/how-to-write-an-rfi.html" }],
     },
@@ -375,7 +417,7 @@ export const MODULE_PAGES: readonly ModulePage[] = [
     {
       h1: "Estimates and proposals that become the job",
       intro:
-        "Price a bid from labor, material, equipment and subcontract lines rolled into bid items, with markup per category and alternates, and send a proposal PDF. When the bid is won, its items become the job's schedule of values.",
+        "Price a bid from labor, material, equipment and subcontract lines rolled into bid items, with markup per category and alternates, and send a proposal PDF. When the bid is won, its items become the job's schedule of values; with job costing (Crew and up), each line's cost budget comes from the bid, each sub's quote becomes a subcontract on the job and each supplier's or rental house's quote a purchase order, material with its sales tax.",
       plan: EVERY_PLAN,
       guides: [
         {
@@ -397,6 +439,10 @@ export const MODULE_PAGES: readonly ModulePage[] = [
         "List the activities you plan on each job with the crew, the start and finish and the activity each waits for. Move them together when the GC's schedule slips, and print the three-week lookahead for the coordination meeting.",
       plan: EVERY_PLAN,
       guides: [
+        {
+          label: "Free three-week lookahead template (Excel)",
+          path: "/pay-app-guides/three-week-lookahead-template.html",
+        },
         {
           label: "Free construction daily report template",
           path: "/pay-app-guides/daily-report-template.html",
@@ -465,6 +511,69 @@ export const MODULE_PAGES: readonly ModulePage[] = [
           path: "/pay-app-guides/conditional-vs-unconditional-lien-waivers.html",
         },
         { label: "Joint checks", path: "/pay-app-guides/joint-checks.html" },
+      ],
+    },
+  ),
+  module(
+    "insurance",
+    "insurance-certificate-tracking",
+    "Insurance certificates",
+    "Certificate of insurance tracking for subcontractors · PayApps",
+    "Certificates of insurance with expiry warnings on the pay app, renewals drafted for each GC, requirements checked, and your own subs' certificates tracked.",
+    {
+      h1: "Certificates of insurance, tracked with your pay apps",
+      intro:
+        "Keep the certificates your GCs ask for with their dates, limits and files. PayApps warns you 30 days before one lapses, lists the GCs to send the renewal to, drafts the email, and shows each job's subcontract insurance requirements as met or as a gap, on the job and on the draft pay app. The certificates your own subs give you are tracked too: every subcontract on an open job is checked for a current general liability and workers' compensation certificate (a renewal counts from the day it starts, so the weeks between a lapsed policy and its renewal show as a gap), a requirement you mark as flowing down to your subs is checked against the limits and endorsements on their certificates, and a request email is drafted for each sub that falls short. Each sub's certificate keeps its ACORD 25 PDF and endorsements with it, ready when your insurer's premium audit asks for them.",
+      plan: EVERY_PLAN,
+      guides: [
+        {
+          label: "Certificates of insurance for subcontractors",
+          path: "/pay-app-guides/certificate-of-insurance-for-subcontractors.html",
+        },
+        { label: "Certificate of insurance gap checker", path: "/coi-expiry-gap-checker/" },
+      ],
+    },
+  ),
+  module(
+    "compliance-documents",
+    "contractor-license-tracking",
+    "Licenses and documents",
+    "Contractor license and compliance document tracking · PayApps",
+    "Track contractor's licenses, W-9, bonding letter, EMR and OSHA 300A with expiry warnings on the pay app and the list ready for a GC's prequalification form.",
+    {
+      h1: "Contractor's licenses and compliance documents, kept with your pay apps",
+      intro:
+        "Keep every paper a GC asks a subcontractor for besides insurance: licenses by state, W-9, bonding letter, safety program, EMR letter, OSHA 300A and DBE certifications, each with its file and expiry date. PayApps warns you 30 days before one lapses, flags it on the draft pay app, adds the files to the backup in one click and lists them all as text for the next prequalification form. Tick which jobs' GCs you sent each one to, and a renewal names every GC that needs the new copy, PayApps drafts the email to each of them (one email a GC when you renew several papers together), and each pay app says which documents its GC already has. The OSHA 300A itself comes from the injury log PayApps keeps: the log's totals, your establishment and the executive's certification on one page to sign and post from February 1 to April 30, marked as a draft while anything it needs is missing.",
+      plan: EVERY_PLAN,
+      guides: [
+        {
+          label: "Subcontractor prequalification",
+          path: "/pay-app-guides/subcontractor-prequalification.html",
+        },
+        {
+          label: "Certificates of insurance for subcontractors",
+          path: "/pay-app-guides/certificate-of-insurance-for-subcontractors.html",
+        },
+      ],
+    },
+  ),
+  module(
+    "osha-log",
+    "osha-300-log-software",
+    "OSHA 300 log",
+    "OSHA 300 log software for construction contractors · PayApps",
+    "Keep the OSHA 300 injury log for every job on one company log, print the 300A to post, write 301 reports and download OSHA's upload file.",
+    {
+      h1: "OSHA 300 log, 300A and 301 reports for construction contractors",
+      intro:
+        "Keep one company injury and illness log with every job's cases on it, numbered by year, with privacy cases printed as \"Privacy case\". The year's 300A totals follow from the log, print as a page to sign and post from February 1 to April 30, and download as the CSV OSHA's Injury Tracking Application takes, checked before you file. Each case gets its 301 incident report, with a separate copy for an employee representative. When a GC's prequalification form asks for your 300A, keep the signed copy's file on the Licenses and documents page beside your EMR letter and safety program.",
+      plan: "Every plan, including Free on one job. Editors only, since the log holds employee health information.",
+      guides: [
+        {
+          label: "Subcontractor prequalification",
+          path: "/pay-app-guides/subcontractor-prequalification.html",
+        },
+        { label: "TRIR and DART rate calculator", path: "/osha-trir-dart-calculator/" },
       ],
     },
   ),

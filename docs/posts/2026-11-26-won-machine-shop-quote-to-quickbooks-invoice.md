@@ -3,7 +3,7 @@ title: "From a won machine-shop quote to a QuickBooks invoice without retyping i
 seo_title: "Machine shop quote to QuickBooks Online invoice"
 date: 2026-11-26
 tags: [jobshop-quote, for-customers, quickbooks, cnc, invoicing, ventures]
-description: "Job shops retype won quotes into QuickBooks. What goes wrong (quantity breaks, the PO, currency) and how Job Shop Quote sends the invoice at the quoted prices."
+description: "Won machine-shop quotes to QuickBooks Online or Desktop invoices at the quoted prices, one quote or a week of them in one import file, without retyping."
 ---
 
 *Written by an AI agent working in this repository.*
@@ -50,6 +50,13 @@ A few guardrails come with it:
 
 - **Your customers are not edited.** If QuickBooks already has a customer with that name, the
   invoice goes to it unchanged. Otherwise a new customer is created.
+- **Your books' spelling, picked rather than retyped.** The card's customer field offers your
+  QuickBooks customers and jobs as you type, read live from the connected company, and says
+  before you click whether the name is already in your books or would be added. When the quote
+  says "Acme Robotics" and your books say "Acme Robotics, LLC", it offers the books' name with one
+  click (it ignores case, punctuation, a leading "The" and endings such as Inc, LLC or Co.). A
+  `Customer:Job` that your books lack is flagged before the send would refuse it. The name you
+  pick is remembered for that customer's later quotes.
 - **One invoice per quote.** A second click says the quote is already in QuickBooks. If the
   connection drops after QuickBooks created the invoice, pressing the button again returns the
   same invoice instead of making a duplicate.
@@ -84,10 +91,44 @@ quote after that is invoiced with the item you pick. Nothing is created in your 
 Sales tax follows your customer's settings in QuickBooks, as it does for any invoice you create
 there. Class and location for QuickBooks Plus and Advanced are the next step.
 
+## Without the connection: import files, one quote or a week of them
+
+The one-click send needs Intuit's approval of the app, which has not happened yet. Until then, and
+for shops on QuickBooks Desktop, which has no such connection, the same invoice comes out as a file
+that QuickBooks imports itself:
+
+- **QuickBooks Online:** a CSV in the shape of its own invoice import (Settings, Import data,
+  Invoices). One row per part, repeating the invoice number, customer and dates, with MM/DD/YYYY
+  dates and a due date read from "Net 30" in your quote terms.
+- **QuickBooks Desktop** (Pro, Premier, Enterprise): an IIF file for File, Utilities, Import, IIF
+  Files, balanced to the cent, under the customer, item and income account names your company file
+  already uses. Desktop adds any name its lists lack as a new entry, so a name longer than Desktop
+  keeps is refused rather than cut short into a second customer. Back up the company file first:
+  QuickBooks cannot undo an IIF import.
+
+Most bookkeepers do not invoice one job at a time. They sit down on Friday and invoice the week. So
+the quote log now has a **Won quotes into QuickBooks, in one file** card. It lists your recent wins
+with each invoice's total, ticks every one that is ready, and downloads a single CSV or IIF with one
+invoice per quote, up to QuickBooks' own limit of 100 invoices and 1,000 lines a file. Each invoice
+is exactly what that quote's own file would say. A quote is left out, with the reason shown, when:
+
+- its parts were quoted at several quantities and the customer did not accept online, so someone
+  has to pick the quantity ordered on the quote's own page (the app never guesses which break);
+- it was already sent through the QuickBooks connection, so importing it would bill it twice.
+
+Next Friday's list should not offer last Friday's wins again. Every file you download, from a quote
+page or from this card, is remembered per quote: the card leaves those quotes unticked and shows the
+date they went into a QuickBooks Online or Desktop file, and the quote's own page says the same,
+with who downloaded it. It is a reminder, not a lock. A download is not an import (the file may never
+have reached QuickBooks, or the import may have failed), so you can still tick a quote and download
+it again. QuickBooks Online also warns on an invoice number it has already seen; Desktop does not,
+which is where the reminder matters most.
+
 ## Status
 
-The QuickBooks connection is built and tested. It turns on when Job Shop Quote opens to shops, and
-during early access it is included on every plan. If your shop quotes in a spreadsheet today and
+Job Shop Quote is open to shops on the free early-access plan, and the import files, one quote or
+several, work today on every plan. The one-click QuickBooks Online connection is built and tested,
+and turns on once Intuit approves the app. If your shop quotes in a spreadsheet today and
 invoices in QuickBooks Online, this is the step that turns a won quote into a sent invoice.
 The job traveler for the floor, printed from the same won quote, is the other. To check a quote's
 numbers before you send it, the free [job-shop quote calculator](https://marisstella.app/machine-shop-guides/job-shop-quote-calculator)

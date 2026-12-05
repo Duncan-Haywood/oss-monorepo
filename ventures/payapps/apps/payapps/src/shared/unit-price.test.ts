@@ -5,6 +5,8 @@ import {
   formatQuantity,
   formatUnitPrice,
   isUnitPriced,
+  MAX_QUANTITY_MILLI,
+  MAX_UNIT_PRICE_MICROS,
   parseQuantity,
   parseUnitPrice,
   quantityDecimal,
@@ -44,6 +46,10 @@ describe("parsing and formatting", () => {
     expect(parseQuantity("1,2345")).toBeNull();
     expect(parseQuantity("")).toBeNull();
     expect(parseQuantity("-")).toBeNull();
+    // A one-thousandth correction keeps its sign; a quantity over the cap is refused.
+    expect(parseQuantity("-0.001")).toBe(-1);
+    expect(parseQuantity("1000000000")).toBe(1_000_000_000_000);
+    expect(parseQuantity("1000000000.001")).toBeNull();
   });
   it("reads unit prices with up to six decimals, never negative", () => {
     expect(parseUnitPrice("$145.50")).toBe(145_500_000);
@@ -51,6 +57,9 @@ describe("parsing and formatting", () => {
     expect(parseUnitPrice("1,250")).toBe(1_250_000_000);
     expect(parseUnitPrice("0.1234567")).toBeNull();
     expect(parseUnitPrice("-5")).toBeNull();
+    // Zero and a sub-cent price read as typed (the line form, not the parser, refuses zero).
+    expect(parseUnitPrice("0")).toBe(0);
+    expect(parseUnitPrice("0.000001")).toBe(1);
   });
   it("formats for people and for spreadsheet cells", () => {
     expect(formatQuantity(1_200_000)).toBe("1,200");
@@ -101,6 +110,22 @@ describe("unitPricingProblem", () => {
     expect(
       unitPricingProblem({ unit: "CY", unitPriceMicros: 0, quantityMilli: null }, base),
     ).toMatch(/more than zero/);
+  });
+  // Red team 2026-12-02: the upper bounds escaped (> vs >=, <= vs <), and a price or quantity over
+  // the cap was told it "must be more than zero".
+  it("takes a price and a quantity right at their caps, and names the cap one past it", () => {
+    const capPrice = { unit: "CY", unitPriceMicros: MAX_UNIT_PRICE_MICROS, quantityMilli: null };
+    expect(unitPricingProblem(capPrice, base)).toBeNull();
+    expect(
+      unitPricingProblem({ ...capPrice, unitPriceMicros: MAX_UNIT_PRICE_MICROS + 1 }, base),
+    ).toMatch(/^The unit price is at most \$/);
+    const one = { unit: "CY", unitPriceMicros: 1, quantityMilli: MAX_QUANTITY_MILLI };
+    const ext = extendCents(MAX_QUANTITY_MILLI, 1);
+    expect(unitPricingProblem(one, { ...base, originalCents: ext })).toBeNull();
+    expect(unitPricingProblem({ ...one, quantityMilli: MAX_QUANTITY_MILLI + 1 }, base)).toMatch(
+      /^The contract quantity is at most /,
+    );
+    expect(unitPricingProblem({ ...one, quantityMilli: 0 }, base)).toMatch(/more than zero/);
   });
   it("lets a change-order line have a unit price but no quantity", () => {
     const co = { originalCents: 0, isChangeOrderLine: true };

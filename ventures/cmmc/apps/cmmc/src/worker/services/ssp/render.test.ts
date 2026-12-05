@@ -82,6 +82,31 @@ describe("renderSsp", () => {
     expect(md).toContain("scored as not met");
   });
 
+  it("counts a described enduring exception as MET and prints it under the requirement", () => {
+    const md = renderSsp({
+      ...base,
+      records: [
+        ...base.records,
+        {
+          controlId: "AC.L2-3.1.2",
+          status: "implemented",
+          partialCredit: null,
+          objectiveResults: { "3.1.2[a]": "not_met" },
+          metException: "enduring_exception",
+          metExceptionDetail: "## Legacy CMM PC on a vendor OS; isolated VLAN.",
+          statement: "Role-based access.",
+          draftStatement: null,
+          ownerName: null,
+        },
+      ],
+    });
+    expect(md).not.toContain("scored as not met");
+    expect(md).toContain("Enduring exceptions, assessed as MET under 32 CFR 170.24(b)(1)(i)");
+    expect(md).toContain("objectives not met: 3.1.2[a]");
+    expect(md).toContain("**Enduring exception and mitigations:**");
+    expect(md).toContain("\\## Legacy CMM PC");
+  });
+
   it("says no score can be produced without an SSP", () => {
     const md = renderSsp({ ...base, records: [] });
     expect(md).toContain("not computable");
@@ -232,5 +257,23 @@ describe("renderSsp asset inventory", () => {
       expect(renderSsp(base)).not.toContain("Personnel records");
       expect(renderSsp({ ...base, level: 1, personnel })).not.toContain("Personnel records");
     });
+  });
+
+  it("prints the Incidents tab's line under each 3.6.x requirement, on Level 2 only", () => {
+    const incidentResponse = {
+      "IR.L2-3.6.1":
+        "- Incident response records (Incidents tab, as of 2026-11-29): Plan approved.",
+      "IR.L2-3.6.3": "- Incident response records (Incidents tab, as of 2026-11-29): No test.",
+    };
+    const md = renderSsp({ ...base, incidentResponse });
+    const at = (id: string) => {
+      const start = md.indexOf(`#### ${id} `);
+      return md.slice(start, md.indexOf("\n#### ", start + 1));
+    };
+    expect(at("IR.L2-3.6.1")).toContain(incidentResponse["IR.L2-3.6.1"]);
+    expect(at("IR.L2-3.6.3")).toContain(incidentResponse["IR.L2-3.6.3"]);
+    expect(at("IR.L2-3.6.2")).not.toContain("Incidents tab");
+    expect(md.match(/Incidents tab/g)).toHaveLength(2);
+    expect(renderSsp({ ...base, level: 1, incidentResponse })).not.toContain("Incidents tab");
   });
 });

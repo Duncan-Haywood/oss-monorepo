@@ -34,5 +34,5 @@
 - The page and the Python CLI do not run the same rules (Norway and Switzerland VAT, profiles, PDF checks are JS only; fix texts differ), though `checks.mjs` and the page say they do. Fourth audit to report it.
 - CI skipping the official route: done 2026-11-27 (`einvoice-pro-ci.yml` installs slimdom and fontoxpath).
 - Remainder-10 Bulgarian and Czech VAT numbers: tested 2026-11-27 (`vat.test.mjs`).
-- Free-tree fixes not yet in this copy: docs/reports/2026-11-27-einvoice-free-paid-drift.md, "What is still open".
-- The cent-rounding idiom is copied in seven files; one integer-cents helper would remove the class of bug.
+- Free-tree fixes: the checker ones ported 2026-11-28 (docs/reports/2026-11-27-einvoice-free-paid-drift.md, "2026-11-28"); open: the Python-parity, calendar and page-only items there.
+- The cent-rounding idiom: one `numbers.mjs` helper since 2026-11-28 for checks, adjustment, breakdown and linenet; `cfdi.mjs` and `repair-ubl.mjs` keep n-decimal copies.

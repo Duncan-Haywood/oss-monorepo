@@ -174,12 +174,22 @@ and until a notice to the owner is recorded the cash page and the weekly "money 
 carry a reminder. It changes as the dates pass: before day 40 it says mail it certified; between
 day 40 and day 45 it says hand delivery or a carrier is safer, because mail now counts only once it
 arrives; after day 45 it says plainly that a late notice is "a complete defense to enforcement of a
-lien". The contractor's copy doesn't keep the reminder open, since only a sub-subcontractor or a
-supplier to a subcontractor owes it, but the reminder names it.
+lien".
 
-Not covered yet: attaching the mail log or tracking printout to each record (California's records
-already take files), § 713.18(3)'s rule for a notice returned "refused" or "unclaimed", and the
-combined notice to contractor on bonded and public jobs (§ 255.05, § 713.23).
+Who hired you on the job decides whether the contractor's copy is owed, so the panel asks: the
+contractor (you are a subcontractor, or a supplier to the contractor), a subcontractor (you are a
+sub-subcontractor, or a supplier to a subcontractor) or a sub-subcontractor (you supply one). From
+the second tier down the reminder waits on the contractor's copy as well as the owner's notice, since
+the statute makes that copy "a prerequisite to perfecting a lien" too, and it clears only when both
+are recorded. A supplier to a sub-subcontractor is also reminded to serve the subcontractor if it
+knows the subcontractor's name and address. With nothing saved, the reminder waits on the owner and
+names the copy as conditional.
+
+Each record also keeps its files (the mail log or tracking printout § 713.18(2)(c) asks for, the
+green card, a returned envelope), and a notice that comes back "refused", "unclaimed" or not
+forwardable counts as served the day it was mailed (§ 713.18(3)).
+
+Not covered yet: the combined notice to contractor on bonded and public jobs (§ 255.05, § 713.23).
 
 PayApps is open: pay applications with retainage and change orders are free on one job, no card.
 Lien waivers, notices, QuickBooks and job costing are in the paid plans, which are not on sale yet.

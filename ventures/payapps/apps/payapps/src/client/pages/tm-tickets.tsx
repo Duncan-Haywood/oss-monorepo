@@ -2,7 +2,14 @@
 // docs/TM-TICKETS.md). Extra work written up the day it is done (labor, material, equipment), signed
 // by the GC's representative on the device or on paper, priced, and billed on a change order. Each
 // ticket downloads as a priced PDF or a field copy; a change order's tickets as its backup PDF.
-import type { TmRateSheetDto, TmTicketDto, TmTicketLogDto } from "@shared/api/types";
+import type {
+  DailyReportDto,
+  DailyReportLogDto,
+  TmRateSheetDto,
+  TmTicketDto,
+  TmTicketLogDto,
+} from "@shared/api/types";
+import { dayLabel } from "@shared/daily-reports";
 import { centsToDecimal, formatCents, parseDollarsToCents } from "@shared/money";
 import {
   bpsText,
@@ -16,15 +23,19 @@ import {
   startingMarkups,
   TM_TICKETS_NOTE,
   type TmRates,
+  ticketCrewFromReport,
   tmLabel,
   tmTicketProblem,
 } from "@shared/tm-tickets";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { AttachmentsPanel } from "../components/attachments";
+import { KeptDraftNote, QueuedNote, useDeviceDraft } from "../components/device-draft";
 import { ErrorText } from "../components/error";
+import { SignaturePad } from "../components/signature-pad";
 import { api, projectPath } from "../lib/api";
+import { nextTicketNumber, useOutbox } from "../lib/outbox";
 import { RateSheetPanel } from "./tm-rate-sheet";
 
 interface LaborForm {
@@ -95,6 +106,33 @@ export const emptyTmForm = (
 });
 
 const moneyText = (c: number | null) => (c === null ? "" : centsToDecimal(c));
+
+const lines = (v: unknown, keys: string[]) =>
+  Array.isArray(v) &&
+  v.every((l) => !!l && typeof l === "object" && keys.every((k) => typeof l[k] === "string"));
+
+/** A ticket form read back from this device's storage (lib/outbox.ts). */
+export function isTmForm(v: unknown): v is TmForm {
+  const f = v as Record<string, unknown> | null;
+  return (
+    !!f &&
+    [
+      "number",
+      "workDate",
+      "description",
+      "location",
+      "directedBy",
+      "reference",
+      "laborMarkup",
+      "materialMarkup",
+      "equipmentMarkup",
+      "notes",
+    ].every((k) => typeof f[k] === "string") &&
+    lines(f.labor, ["trade", "workers", "hoursEach", "rate"]) &&
+    lines(f.material, ["description", "quantity", "unit", "unitCost"]) &&
+    lines(f.equipment, ["description", "hours", "rate"])
+  );
+}
 
 export const tmFormOf = (t: TmTicketDto): TmForm => ({
   number: String(t.number),
@@ -580,82 +618,105 @@ function Fields({
 }
 
 /**
- * A signature pad: pointer strokes on a white canvas, exported as a baseline JPEG (what the PDF
- * writer embeds). `onChange` gets the base64 JPEG, or null once cleared.
+ * Signing by email link (services/payapps/tm-sign-requests.ts): the GC's representative gets a link
+ * to read the work and quantities and sign on their phone. Shows the latest request, withdraws it,
+ * or sends a new one (which replaces it).
  */
-function SignaturePad({ onChange }: { onChange: (jpeg: string | null) => void }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  const drawing = useRef(false);
-  const inked = useRef(false);
-  useEffect(() => {
-    const c = ref.current;
-    const g = c?.getContext("2d");
-    if (!c || !g) return;
-    g.fillStyle = "#fff";
-    g.fillRect(0, 0, c.width, c.height);
-  }, []);
-  const at = (e: React.PointerEvent<HTMLCanvasElement>) => {
-    const c = e.currentTarget;
-    const r = c.getBoundingClientRect();
-    return {
-      x: ((e.clientX - r.left) * c.width) / r.width,
-      y: ((e.clientY - r.top) * c.height) / r.height,
-    };
-  };
-  const done = () => {
-    if (!drawing.current) return;
-    drawing.current = false;
-    const c = ref.current;
-    if (c && inked.current) {
-      onChange(c.toDataURL("image/jpeg", 0.85).replace(/^data:image\/jpeg;base64,/, ""));
-    }
-  };
-  const clear = () => {
-    const c = ref.current;
-    const g = c?.getContext("2d");
-    if (!c || !g) return;
-    g.fillStyle = "#fff";
-    g.fillRect(0, 0, c.width, c.height);
-    inked.current = false;
-    onChange(null);
-  };
+function SignRequestPanel({
+  t,
+  base,
+  onDone,
+  onClose,
+}: {
+  t: TmTicketDto;
+  base: string;
+  onDone: () => Promise<unknown>;
+  onClose: () => void;
+}) {
+  const r = t.signRequest;
+  const [name, setName] = useState(r?.signerName ?? t.directedBy ?? "");
+  const [email, setEmail] = useState(r?.signerEmail ?? "");
+  const send = useMutation({
+    mutationFn: () =>
+      api<TmTicketDto>(`${base}/${encodeURIComponent(t.id)}/sign-request`, {
+        method: "POST",
+        body: { signerName: name.trim(), signerEmail: email.trim() },
+      }),
+    onSuccess: onDone,
+  });
+  const withdraw = useMutation({
+    mutationFn: () =>
+      api<TmTicketDto>(`${base}/${encodeURIComponent(t.id)}/sign-request`, { method: "DELETE" }),
+    onSuccess: onDone,
+  });
+  const status =
+    r &&
+    {
+      pending: r.emailSent
+        ? `Link emailed to ${r.signerName} (${r.signerEmail}) on ${r.sentAt.slice(0, 10)}${r.sentByName ? ` by ${r.sentByName}` : ""}; it works until ${r.expiresAt.slice(0, 10)}.`
+        : `A link for ${r.signerName} (${r.signerEmail}) was made on ${r.sentAt.slice(0, 10)}, but no email went out: send it again, or have them sign on this device.`,
+      signed: `Signed through the link sent to ${r.signerEmail}.`,
+      canceled: `The link sent to ${r.signerEmail} on ${r.sentAt.slice(0, 10)} was withdrawn.`,
+      expired: `The link sent to ${r.signerEmail} on ${r.sentAt.slice(0, 10)} expired unsigned.`,
+    }[r.status];
   return (
-    <div className="space-y-1">
-      <canvas
-        ref={ref}
-        width={600}
-        height={200}
-        aria-label="Signature pad: sign with a finger, stylus or mouse"
-        className="block w-full max-w-md touch-none rounded border border-slate-400 bg-white"
-        onPointerDown={(e) => {
-          e.currentTarget.setPointerCapture(e.pointerId);
-          drawing.current = true;
-          const g = e.currentTarget.getContext("2d");
-          const p = at(e);
-          g?.beginPath();
-          g?.moveTo(p.x, p.y);
-        }}
-        onPointerMove={(e) => {
-          if (!drawing.current) return;
-          const g = e.currentTarget.getContext("2d");
-          if (!g) return;
-          const p = at(e);
-          g.lineWidth = 3;
-          g.lineCap = "round";
-          g.lineJoin = "round";
-          g.strokeStyle = "#111";
-          g.lineTo(p.x, p.y);
-          g.stroke();
-          inked.current = true;
-        }}
-        onPointerUp={done}
-        onPointerCancel={done}
-        onPointerLeave={done}
-      />
-      <button type="button" className="text-sm underline" onClick={clear}>
-        Clear the signature
-      </button>
-    </div>
+    <form
+      className="space-y-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        send.mutate();
+      }}
+    >
+      <p className="text-sm">
+        Email the GC's representative a link to sign {tmLabel(t.number)} on their phone. They see
+        the work and quantities, not the prices, and sign with a finger. The link works once, for 14
+        days, and stops working if the work or quantities change.
+      </p>
+      {status && <p className="text-sm text-slate-700">{status}</p>}
+      <div className="flex flex-wrap items-end gap-2">
+        <label className="text-sm">
+          Name
+          <input
+            className="input block w-48"
+            required
+            maxLength={120}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </label>
+        <label className="text-sm">
+          Email
+          <input
+            type="email"
+            className="input block w-64"
+            required
+            maxLength={254}
+            placeholder="super@builder.example"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+        </label>
+      </div>
+      {(send.error || withdraw.error) && <ErrorText error={send.error ?? withdraw.error} />}
+      <div className="flex flex-wrap gap-2">
+        <button type="submit" className="btn" disabled={send.isPending}>
+          {r?.status === "pending" ? "Send a new link" : "Send the link"}
+        </button>
+        {r?.status === "pending" && (
+          <button
+            type="button"
+            className="btn-secondary"
+            disabled={withdraw.isPending}
+            onClick={() => withdraw.mutate()}
+          >
+            Withdraw the link
+          </button>
+        )}
+        <button type="button" className="btn-secondary" onClick={onClose}>
+          Close
+        </button>
+      </div>
+    </form>
   );
 }
 
@@ -745,6 +806,10 @@ function SignForm({
     </form>
   );
 }
+
+/** The sheet new tickets on this job start from: its own, else the company's default. */
+const sheetInUse = (d: Pick<TmTicketLogDto, "rateSheet" | "companyRateSheet">) =>
+  d.rateSheet ?? d.companyRateSheet ?? null;
 
 function TicketBody({
   t,
@@ -843,7 +908,12 @@ function TicketBody({
           <p>
             Signed by {t.signedName}
             {t.signedTitle ? `, ${t.signedTitle}` : ""} on {t.signedOn}
-            {t.hasSignatureImage ? "" : " (on paper)"}.
+            {t.signedRemotely
+              ? ` through the link emailed to ${t.signedRemotely.email}`
+              : t.hasSignatureImage
+                ? ""
+                : " (on paper)"}
+            .
           </p>
           {t.hasSignatureImage && (
             <img
@@ -867,6 +937,100 @@ function TicketBody({
 
 const canBill = (t: TmTicketDto) => t.stage === "signed" && t.pricing.totalCents !== null;
 
+/** Where a new ticket's crew came from, shown above its labor lines until it is saved. */
+export interface FromReportNote {
+  reportDate: string;
+  manHours: number;
+  otherCompanies: string[];
+}
+
+/**
+ * A new ticket started from a daily report (`ticketCrewFromReport`): the report's date and the
+ * contractor's own crew as the labor lines, blank rates filled from the job's rates. The rest of the
+ * form (number, markups, any material or equipment typed) stays. Null when the report has no
+ * own-crew line to copy.
+ */
+export function tmFormFromDailyReport(
+  f: TmForm,
+  report: Pick<DailyReportDto, "reportDate" | "crew">,
+  rates: TmRates,
+): { form: TmForm; note: FromReportNote } | null {
+  const c = ticketCrewFromReport(report.crew);
+  if (c.labor.length === 0) return null;
+  const form = withJobRates(
+    {
+      ...f,
+      workDate: report.reportDate,
+      labor: c.labor.map((l) => ({
+        trade: l.trade,
+        workers: String(l.workers),
+        hoursEach: qtyText(l.hoursEach),
+        rate: "",
+      })),
+    },
+    rates,
+  );
+  return {
+    form,
+    note: { reportDate: report.reportDate, manHours: c.manHours, otherCompanies: c.otherCompanies },
+  };
+}
+
+/** The `?fromReport=<id>` the daily reports page links with, read once. */
+const fromReportParam = () =>
+  typeof window === "undefined"
+    ? null
+    : new URLSearchParams(window.location.search).get("fromReport");
+
+/** "Start from a daily report": the job's reports with an own-crew line, newest first. */
+function FromDailyReport({
+  reports,
+  onPick,
+}: {
+  reports: DailyReportDto[] | undefined;
+  onPick: (r: DailyReportDto) => void;
+}) {
+  if (!reports) return <p className="text-sm text-slate-500">Loading daily reports…</p>;
+  const usable = reports.filter((r) => ticketCrewFromReport(r.crew).labor.length > 0);
+  if (usable.length === 0) return null;
+  return (
+    <label className="block text-sm">
+      Start from a daily report{" "}
+      <select
+        className="input inline-block w-auto"
+        value=""
+        onChange={(e) => {
+          const r = usable.find((x) => x.id === e.target.value);
+          if (r) onPick(r);
+        }}
+      >
+        <option value="">Pick a day to copy its crew…</option>
+        {usable.map((r) => {
+          const c = ticketCrewFromReport(r.crew);
+          return (
+            <option key={r.id} value={r.id}>
+              {dayLabel(r.reportDate)}: {c.labor.map((l) => l.trade).join(", ")} (
+              {qtyText(c.manHours)} man-hours)
+            </option>
+          );
+        })}
+      </select>
+    </label>
+  );
+}
+
+function FromReportBanner({ note }: { note: FromReportNote }) {
+  return (
+    <p className="text-sm text-amber-800" role="status">
+      Crew copied from the daily report of {dayLabel(note.reportDate)} ({qtyText(note.manHours)}{" "}
+      man-hours). The report counts the whole day: change the workers and hours to the time spent on
+      this extra work before the GC signs.
+      {note.otherCompanies.length > 0 &&
+        ` Left off: ${note.otherCompanies.join(", ")} (other companies' crews are not this ticket's labor).`}
+    </p>
+  );
+}
+
 export function TmTicketsPage() {
   const { orgId, projectId } = useParams({ from: "/orgs/$orgId/projects/$projectId/tm-tickets" });
   const base = projectPath(orgId, projectId, "/tm-tickets");
@@ -874,10 +1038,18 @@ export function TmTicketsPage() {
   const qc = useQueryClient();
   const q = useQuery({ queryKey: key, queryFn: () => api<TmTicketLogDto>(base) });
   const [form, setForm] = useState<TmForm | null>(null);
+  const [fromReport, setFromReport] = useState<FromReportNote | null>(null);
+  const [wantReport, setWantReport] = useState<string | null>(fromReportParam);
+  const reportsQ = useQuery({
+    queryKey: ["daily-reports", orgId, projectId],
+    queryFn: () => api<DailyReportLogDto>(projectPath(orgId, projectId, "/daily-reports")),
+    enabled: form !== null || wantReport !== null,
+  });
   const [editing, setEditing] = useState<{ id: string; form: TmForm; signed: boolean } | null>(
     null,
   );
   const [signing, setSigning] = useState<string | null>(null);
+  const [requesting, setRequesting] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [filesOf, setFilesOf] = useState<string | null>(null);
   const [picked, setPicked] = useState<Set<string>>(new Set());
@@ -887,15 +1059,47 @@ export function TmTicketsPage() {
   );
   const refresh = () => qc.invalidateQueries({ queryKey: key });
   const today = new Date().toISOString().slice(0, 10);
+  const draft = useDeviceDraft("tm-ticket", orgId, projectId, form, isTmForm);
+  const outbox = useOutbox();
+  const newForm = (d: TmTicketLogDto) =>
+    emptyTmForm(
+      nextTicketNumber(outbox, base, d.nextNumber),
+      today,
+      sheetInUse(d) || d.items[0] ? startingMarkups(sheetInUse(d), d.items[0]) : undefined,
+    );
+  // Opened from a daily report's "T&M ticket" link: start the new ticket from that report's crew.
+  useEffect(() => {
+    const d = q.data;
+    const reports = reportsQ.data?.items;
+    if (!wantReport || !d || !reports) return;
+    setWantReport(null);
+    const r = reports.find((x) => x.id === wantReport);
+    const started = d.canEdit && r ? tmFormFromDailyReport(newForm(d), r, d.rates) : null;
+    if (started) {
+      setForm(started.form);
+      setFromReport(started.note);
+    }
+  });
 
+  const [queued, setQueued] = useState(false);
   const add = useMutation({
-    mutationFn: (f: TmForm) =>
-      api<TmTicketDto>(base, {
-        method: "POST",
-        body: tmTicketBody(f, q.data?.latestDate ?? f.workDate),
-      }),
+    mutationFn: (f: TmForm) => {
+      const body = tmTicketBody(f, q.data?.latestDate ?? f.workDate);
+      return draft.saveOrQueue(() => api<TmTicketDto>(base, { method: "POST", body }), {
+        path: base,
+        body,
+        label: `T&M ticket ${body.number}, ${f.workDate}`,
+        form: f,
+      });
+    },
     onSuccess: async (t) => {
       setForm(null);
+      setFromReport(null);
+      if (t === "queued") {
+        setQueued(true);
+        return;
+      }
+      setQueued(false);
       setOpen(t.id);
       await refresh();
     },
@@ -956,7 +1160,6 @@ export function TmTicketsPage() {
   if (!q.data) return <p className="text-sm text-slate-500">Loading…</p>;
   const d = q.data;
   const s = d.summary;
-  const latest = d.items[0];
   const pickedTotal = d.items
     .filter((t) => picked.has(t.id))
     .reduce((sum, t) => sum + (t.pricing.totalCents ?? 0), 0);
@@ -1012,24 +1215,39 @@ export function TmTicketsPage() {
       <RateSheetPanel
         base={base}
         sheet={d.rateSheet}
+        company={d.companyRateSheet}
         draft={d.rateSheetDraft}
         canEdit={d.canEdit}
+        canSetCompany={d.canSetCompanyRateSheet}
         onSaved={refresh}
       />
 
-      {d.canEdit && !form && (
+      {queued && <QueuedNote what="the ticket" />}
+
+      {d.canEdit && !form && draft.kept && (
+        <KeptDraftNote
+          what={`T&M ticket ${draft.kept.form.number}`}
+          kept={draft.kept}
+          onContinue={(f) => {
+            setQueued(false);
+            setForm(f);
+          }}
+          onDiscard={() => {
+            draft.clear();
+            setQueued(false);
+          }}
+        />
+      )}
+
+      {d.canEdit && !form && !draft.kept && (
         <button
           type="button"
           className="btn"
-          onClick={() =>
-            setForm(
-              emptyTmForm(
-                d.nextNumber,
-                today,
-                d.rateSheet || latest ? startingMarkups(d.rateSheet, latest) : undefined,
-              ),
-            )
-          }
+          onClick={() => {
+            setQueued(false);
+            setForm(newForm(d));
+            setFromReport(null);
+          }}
         >
           New T&amp;M ticket
         </button>
@@ -1038,6 +1256,17 @@ export function TmTicketsPage() {
       {form && (
         <section className="card space-y-2">
           <h2 className="font-semibold">New T&amp;M ticket</h2>
+          <FromDailyReport
+            reports={reportsQ.data?.items}
+            onPick={(r) => {
+              const started = tmFormFromDailyReport(form, r, d.rates);
+              if (started) {
+                setForm(started.form);
+                setFromReport(started.note);
+              }
+            }}
+          />
+          {fromReport && <FromReportBanner note={fromReport} />}
           <form
             className="space-y-3"
             onSubmit={(e) => {
@@ -1050,13 +1279,21 @@ export function TmTicketsPage() {
               set={setForm}
               rates={d.rates}
               signed={false}
-              fromSheet={!!d.rateSheet}
+              fromSheet={!!sheetInUse(d)}
             />
             <div className="flex gap-2">
               <button type="submit" className="btn" disabled={add.isPending}>
                 Save ticket
               </button>
-              <button type="button" className="btn-secondary" onClick={() => setForm(null)}>
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => {
+                  draft.clear();
+                  setForm(null);
+                  setFromReport(null);
+                }}
+              >
                 Cancel
               </button>
             </div>
@@ -1296,13 +1533,24 @@ export function TmTicketsPage() {
                               Unsign
                             </button>
                           ) : (
-                            <button
-                              type="button"
-                              className="underline"
-                              onClick={() => setSigning(t.id)}
-                            >
-                              Sign
-                            </button>
+                            <>
+                              <button
+                                type="button"
+                                className="underline"
+                                onClick={() => setSigning(t.id)}
+                              >
+                                Sign
+                              </button>
+                              {" · "}
+                              <button
+                                type="button"
+                                className="underline"
+                                title="Email the GC's representative a link to sign on their phone"
+                                onClick={() => setRequesting(requesting === t.id ? null : t.id)}
+                              >
+                                {t.signRequest?.status === "pending" ? "Link sent" : "Send to sign"}
+                              </button>
+                            </>
                           )}
                           {" · "}
                           <button
@@ -1353,7 +1601,7 @@ export function TmTicketsPage() {
                             set={(f) => setEditing({ ...editing, form: f })}
                             rates={d.rates}
                             signed={editing.signed}
-                            fromSheet={!!d.rateSheet}
+                            fromSheet={!!sheetInUse(d)}
                           />
                           <div className="flex gap-2">
                             <button type="submit" className="btn" disabled={save.isPending}>
@@ -1368,6 +1616,18 @@ export function TmTicketsPage() {
                             </button>
                           </div>
                         </form>
+                      </td>
+                    </tr>
+                  )}
+                  {requesting === t.id && !t.signedName && !t.changeOrderId && (
+                    <tr>
+                      <td className="td bg-slate-50" colSpan={cols}>
+                        <SignRequestPanel
+                          t={t}
+                          base={base}
+                          onDone={refresh}
+                          onClose={() => setRequesting(null)}
+                        />
                       </td>
                     </tr>
                   )}
@@ -1387,7 +1647,7 @@ export function TmTicketsPage() {
                   {open === t.id && editing?.id !== t.id && (
                     <tr>
                       <td className="td bg-slate-50" colSpan={cols}>
-                        <TicketBody t={t} base={base} sheet={d.rateSheet} />
+                        <TicketBody t={t} base={base} sheet={sheetInUse(d)} />
                       </td>
                     </tr>
                   )}

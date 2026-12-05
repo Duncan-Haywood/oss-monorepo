@@ -11,7 +11,7 @@
 // not make a quality system conform to ISO 9001 or AS9100.
 
 import { addDays, daysBetween, isIsoDate } from "./affirmation";
-import { addMonths } from "./security-policies";
+import { addMonths } from "./calendar-date";
 
 export const DOC_KINDS = [
   "quality_manual",

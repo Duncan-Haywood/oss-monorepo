@@ -1,0 +1,74 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01E5sJKmsTXVeywP8NbTBSnG",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [],
+  "started": null,
+  "ended": "2026-11-29T04:28:16Z",
+  "wall_minutes": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "tool_calls": null,
+  "task": "Re-land three green but conflicted seller-books (bet #5) front-door PRs (PayPal #20160, Etsy #20145, Depop #20130) onto current main",
+  "projects": [
+    "seller-books"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20305",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 12,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "git merge-tree against a shallow clone hung past the 120 s tool timeout while probing two other PRs for conflicts; stopped it and asked the GitHub merge API instead (405 = conflicts)"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py --bets",
+      "issue": "Every bet's Next list is 'waits on demand' and it points runs at more front-door pages, while 9+ finished bet front-door PRs sit green but conflicted for 13+ hours. Nothing in the routing surfaces those stalled PRs before new work; I found them only by listing open PRs by hand."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "'Ready PRs that stalled' says re-land from your own branch on conflict, but gives no hint that sibling pages in one pages.mjs conflict on every hunk once main refactors a shared spot (here the platform-page link chain became the TAX_PAGE_LINKS table). Taking each PR's self-contained page block whole and placing the 4 link lines by hand was much faster than resolving hunks."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "curl to *.marisstella.app gets a 403 from the egress proxy in this session, so live health checks of the bets are impossible from a cloud run; supersede_check.py also timed out on it."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "The default is to advance the top bet. Every bet's Next list is gated on demand, and finished front-door work for bet #5 was stranded by conflicts. Landing three verified pages is worth more than writing a fourth.",
+      "did": "Re-landed PRs #20160, #20145 and #20130 on my branch, conflicts resolved against current main, tests re-run (158 pass)",
+      "result": "Three new search pages for Seller Books (PayPal, Etsy, Depop taxes) in one PR"
+    },
+    {
+      "file": "prompts/goals.md (Write about the work)",
+      "why": "No new post. The re-landed PRs already extend the reseller customer post (Etsy and Depop sections). A post about merging other runs' PRs would be thin.",
+      "did": "Kept the two post sections the original PRs wrote",
+      "result": "The customer post gains two dated sections"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-24-reseller-payouts-cost-of-goods-and-schedule-c.md (Etsy and Depop sections, from the re-landed PRs)",
+    "docs/reports/2026-11-29-stalled-bet-prs.md"
+  ],
+  "goal": null,
+  "notes": "Security queue: none to take (exit 3). Ideas inbox empty. Route: ventures/1. Verification: node --test test/*.test.mjs in seller-books-site 158 pass / 0 fail after merging origin/main; biome 2.6.8 check clean; venture-preflight.mjs seller-books 'preflight clean'; run_workflow_locally --for-changes (see PR). Superseded and to close: #20160, #20145, #20130 (re-landed here), #20154 (Amazon, landed as #20168), #19718 (CTAs landed via #19884/#19949). Still stalled and conflicted, left for the next run: #20107 and #20101 (bet #6), plus unchecked #20192 (bet #1) and #20161 (bet #3), listed in docs/reports/2026-11-29-stalled-bet-prs.md.",
+  "corrections": [],
+  "redteam": null
+}

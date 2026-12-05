@@ -13,6 +13,7 @@ strips the types; wrangler/esbuild bundles it). Adding a package.json would need
 | `src/mrr.ts` | MRR from the price each Paddle webhook recorded (`packages/billing` `SubscriptionPrice`): month and year cycles only, per currency, discounted or unpriced subscriptions counted separately and never guessed. |
 | `src/activation.ts` | Activation funnel: companies that reached each getting-started step and the required step each stalled on, for all companies and those created in the window. The product passes booleans per step from its own checklist rules (payapps: `ActivationFunnel` on `/metrics`). |
 | `src/contract.ts` `SignupSources` | Sign-ups by the page on our sites whose Start free link they came from (`from=`), with how many have a company, reached the product's first real outcome and pay now. Optional (payapps, seller-books and jobshop-quote: `sources` on `/metrics`). |
+| `src/contract.ts` `Coverage` | Which jurisdictions customers' records name (a job's state) per rule set, with records, companies and paying companies, and whether the product's rules cover each: the measured ask behind "if customers ask" work. Optional (payapps: `coverage` on `/metrics`). |
 | `src/buckets.ts` | Zero-filled UTC day and ISO-week series. |
 | `src/notify.ts` | Owner email text (new paid subscription, daily digest) and the off-by-default switch (`OWNER_NOTIFICATIONS=on` + a real sender + an admin email). Only name, email, org and plan. |
 

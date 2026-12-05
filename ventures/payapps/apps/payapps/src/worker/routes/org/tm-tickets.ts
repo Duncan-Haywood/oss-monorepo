@@ -9,6 +9,7 @@ import {
   tmChangeOrderSchema,
   tmRateSheetSchema,
   tmSignatureSchema,
+  tmSignRequestSchema,
   tmTicketSchema,
   updateTmTicketSchema,
 } from "@shared/api/schemas";
@@ -30,6 +31,7 @@ import { MAX_UPLOAD_REQUEST_BYTES, purgeFiles } from "../../services/payapps/att
 import { getProjectRow } from "../../services/payapps/bundle";
 import { recordJobEvents } from "../../services/payapps/job-history";
 import { buildTmTicketPacket, packetResponse } from "../../services/payapps/packet";
+import { cancelSignRequest, createSignRequest } from "../../services/payapps/tm-sign-requests";
 import {
   addTmTicketFile,
   deleteTmTicketFile,
@@ -40,11 +42,14 @@ import {
 import {
   changeOrderFromTickets,
   createTmTicket,
+  deleteCompanyTmRateSheet,
   deleteTmRateSheet,
   deleteTmTicket,
   getTmTicket,
   loadTmTicketDocument,
   loadTmTicketLog,
+  otherTmRateSheets,
+  saveCompanyTmRateSheet,
   saveTmRateSheet,
   signTmTicket,
   tmSignatureImage,
@@ -56,6 +61,7 @@ import type { AppEnv } from "../../types";
 
 const routes = new Hono<AppEnv>();
 const editor = requireRole("editor");
+const admin = requireRole("admin");
 const projectId = (c: { req: { param: (k: "projectId") => string | undefined } }) =>
   c.req.param("projectId") ?? "";
 /** `?prices=0` prints the field copy (quantities and blank signature lines, no money). */
@@ -175,6 +181,26 @@ routes.post("/change-order", editor, validate("json", tmChangeOrderSchema), asyn
 });
 
 /** The job's rate sheet: replaced whole (PUT) or removed (DELETE); read with the log. */
+/** The company's other jobs' sheets, for "Copy from another job" (editors fill the form from one). */
+routes.get("/rate-sheet/others", editor, async (c) =>
+  c.json(await otherTmRateSheets(c.var.ctx, c.var.tenant.orgId, projectId(c))),
+);
+
+/**
+ * The company's default sheet, set from any job's T&M page: jobs with no sheet of their own bill at
+ * it. Admins only (it reaches every job); read with each job's log.
+ */
+routes.put("/rate-sheet/company", admin, validate("json", tmRateSheetSchema), async (c) => {
+  await getProjectRow(c.var.ctx, c.var.tenant.orgId, projectId(c));
+  return c.json(await saveCompanyTmRateSheet(c.var.ctx, c.var.tenant, c.req.valid("json")));
+});
+
+routes.delete("/rate-sheet/company", admin, async (c) => {
+  await getProjectRow(c.var.ctx, c.var.tenant.orgId, projectId(c));
+  await deleteCompanyTmRateSheet(c.var.ctx, c.var.tenant.orgId);
+  return c.json({ ok: true });
+});
+
 routes.put("/rate-sheet", editor, validate("json", tmRateSheetSchema), async (c) =>
   c.json(await saveTmRateSheet(c.var.ctx, c.var.tenant, projectId(c), c.req.valid("json"))),
 );
@@ -226,6 +252,45 @@ routes.delete("/:ticketId/signature", editor, async (c) => {
   const after = await unsignTmTicket(ctx, tenant, projectId(c), ticketId);
   await logTicket(c, projectId(c), before, after);
   return c.json(after);
+});
+
+// Signing by email link (services/payapps/tm-sign-requests.ts): an editor sends the GC's
+// representative a link to sign an unsigned ticket, or withdraws the pending one.
+routes.post("/:ticketId/sign-request", editor, validate("json", tmSignRequestSchema), async (c) => {
+  const { ctx, tenant } = c.var;
+  const ticketId = c.req.param("ticketId");
+  const body = c.req.valid("json");
+  const after = await createSignRequest(ctx, tenant, projectId(c), ticketId, body);
+  await logEvents(c, projectId(c), ticketId, [
+    {
+      action: "tm_ticket_signature_requested",
+      data: {
+        ticketNumber: after.number,
+        signedBy: body.signerName.trim(),
+        sentTo: after.signRequest?.signerEmail ?? body.signerEmail,
+      },
+    },
+  ]);
+  return c.json(after, 201);
+});
+
+routes.delete("/:ticketId/sign-request", editor, async (c) => {
+  const { ctx, tenant } = c.var;
+  const ticketId = c.req.param("ticketId");
+  const { canceled, ticket } = await cancelSignRequest(ctx, tenant, projectId(c), ticketId);
+  if (canceled) {
+    await logEvents(c, projectId(c), ticketId, [
+      {
+        action: "tm_ticket_signature_request_canceled",
+        data: {
+          ticketNumber: ticket.number,
+          signedBy: canceled.signerName,
+          sentTo: canceled.signerEmail,
+        },
+      },
+    ]);
+  }
+  return c.json(ticket);
 });
 
 routes.get("/:ticketId/signature.jpg", async (c) => {

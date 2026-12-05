@@ -15,7 +15,7 @@ test("a sourcing sheet previews, imports, links an earlier order by SKU, and doe
 
   await nav(page, "Inventory");
   const sheet = card(page, "Import your sourcing sheet");
-  await sheet.locator('input[type="file"]').setInputFiles(fixture("sourcing-sheet.csv"));
+  await sheet.getByLabel("Sourcing sheet (CSV)").setInputFiles(fixture("sourcing-sheet.csv"));
   await sheet.getByRole("button", { name: "Preview" }).click();
   // Vase $4.00, three jeans sharing the $10.00 row total, Pyrex $1,015.50, coat $12.00.
   await expect(
@@ -37,10 +37,56 @@ test("a sourcing sheet previews, imports, links an earlier order by SKU, and doe
   await expect(items.getByRole("row", { name: /Levi's 501 jeans/ })).toHaveCount(3);
 
   // The same file again: everything is already in the books, so there is nothing to import.
-  await sheet.locator('input[type="file"]').setInputFiles(fixture("sourcing-sheet.csv"));
+  await sheet.getByLabel("Sourcing sheet (CSV)").setInputFiles(fixture("sourcing-sheet.csv"));
   await sheet.getByRole("button", { name: "Preview" }).click();
   await expect(
     sheet.getByText(/^Would add 0 items costing \$0\.00 .* 6 already in your books/),
   ).toBeVisible();
   await expect(sheet.getByRole("button", { name: /^Import \d+ items$/ })).toHaveCount(0);
+});
+
+// The sheet's receipt column (sourcing-row-receipt): files chosen with the sheet are matched by name in the
+// preview, kept with the lot or the row's item on import, and the year's proof counts them as covered.
+test("receipt files named in a sourcing sheet are kept with their lot and item", async ({
+  page,
+}) => {
+  await signUpWithShop(page, { tag: "sheet-receipts", shop: "Receipt Resale" });
+  await nav(page, "Inventory");
+  const sheet = card(page, "Import your sourcing sheet");
+  const csv = [
+    "Item,Cost,Date Bought,Lot,Receipt",
+    "Wool coat,30.00,2026-03-04,Estate sale,estate-0304.pdf",
+    "Lamp,,2026-03-04,Estate sale,",
+    "Pyrex bowl,6.00,2026-03-05,,pyrex.jpg",
+    "Mug,1.00,2026-03-06,,mug.pdf",
+  ].join("\n");
+  await sheet.getByLabel("Sourcing sheet (CSV)").setInputFiles({
+    name: "sheet.csv",
+    mimeType: "text/csv",
+    buffer: Buffer.from(csv),
+  });
+  const jpeg = Buffer.alloc(64, 7);
+  jpeg.set([0xff, 0xd8, 0xff, 0xe0]);
+  await sheet.getByLabel(/Receipt files the sheet names/).setInputFiles([
+    {
+      name: "estate-0304.pdf",
+      mimeType: "application/pdf",
+      buffer: Buffer.from("%PDF-1.4\n% estate\n%%EOF\n"),
+    },
+    { name: "PYREX.JPG", mimeType: "image/jpeg", buffer: jpeg },
+  ]);
+  await sheet.getByRole("button", { name: "Preview" }).click();
+  await expect(
+    sheet.getByText("3 receipt files named for new purchases; 2 of them among the files you chose"),
+  ).toBeVisible();
+  await expect(
+    sheet.getByText(/Not among the chosen files, so not to be attached: mug\.pdf/),
+  ).toBeVisible();
+
+  await sheet.getByRole("button", { name: "Import 4 items" }).click();
+  await expect(sheet.getByText("Kept 2 receipts with their purchases.")).toBeVisible();
+  const proof = page.locator("section").filter({ hasText: "Receipts for what you paid" });
+  // The lot's receipt covers its two items, the bowl has its own, the mug has none.
+  await expect(proof).toContainText("3 of 4");
+  await expect(page.getByRole("row", { name: /Estate sale/ }).first()).toContainText("1 receipt");
 });

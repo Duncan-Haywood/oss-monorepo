@@ -78,6 +78,30 @@ export interface MatchedDeposit extends PayoutDeposit {
   excluded: boolean;
 }
 
+/**
+ * One month of Zelle money in against the sales typed in as made off the marketplaces ("direct"). Zelle
+ * moves money bank to bank and sends no sales report and, by its own FAQ, no Form 1099-K, so a sale paid
+ * by Zelle is in the books only if the seller typed it in. Direct sales also hold cash sales, so typed-in
+ * sales above the Zelle total prove nothing; Zelle money above them is what may be missing.
+ */
+export interface ZelleMonth {
+  month: string;
+  zelleCents: number;
+  zelleCount: number;
+  /** What buyers paid on the direct sales dated that month (sales and shipping, less refunds). */
+  directSalesCents: number;
+  /** Zelle money in above the direct sales typed in, never below zero. */
+  uncoveredCents: number;
+}
+
+export interface ZelleCheck {
+  zelleCents: number;
+  zelleCount: number;
+  directSalesCents: number;
+  uncoveredCents: number;
+  months: ZelleMonth[];
+}
+
 export interface ReconcilePayoutsResult {
   from: string;
   to: string;
@@ -85,6 +109,8 @@ export interface ReconcilePayoutsResult {
   platforms: PayoutPlatform[];
   deposits: MatchedDeposit[];
   otherDepositsCents: number;
+  /** Null when no counted deposit is a Zelle payment. */
+  zelle: ZelleCheck | null;
   findings: string[];
   disclaimer: string;
 }
@@ -141,6 +167,44 @@ export function monthsBetween(from: string, to: string): string[] {
 /** A gap is worth a finding above $25 and above 15% of what the books expect (a few days' payouts held). */
 export function gapThreshold(expectedCents: number) {
   return Math.max(2500, Math.round(Math.abs(expectedCents) * 0.15));
+}
+
+/** A bank line for money received by Zelle ("ZELLE FROM J SMITH", "Zelle payment from ...", "ZELLE CREDIT"). */
+export function isZelle(description: string): boolean {
+  return /(^|[^a-z])zelle([^a-z]|$)/i.test(description);
+}
+
+/** Zelle deposits that name no platform, month by month, against the direct sales the books hold. */
+export function zelleCheck(
+  months: readonly string[],
+  deposits: readonly MatchedDeposit[],
+  books: readonly PayoutBooksCell[],
+): ZelleCheck | null {
+  const zelle = deposits.filter((d) => !d.platform && !d.excluded && isZelle(d.description));
+  if (zelle.length === 0) return null;
+  const rows: ZelleMonth[] = months.map((month) => {
+    const inMonth = zelle.filter((d) => d.date.slice(0, 7) === month);
+    const zelleCents = inMonth.reduce((s, d) => s + d.amountCents, 0);
+    const directSalesCents = books
+      .filter((b) => b.platform === "direct" && b.month === month)
+      .reduce((s, b) => s + b.revenueCents, 0);
+    return {
+      month,
+      zelleCents,
+      zelleCount: inMonth.length,
+      directSalesCents,
+      uncoveredCents: Math.max(0, zelleCents - directSalesCents),
+    };
+  });
+  const sum = (k: "zelleCents" | "zelleCount" | "directSalesCents" | "uncoveredCents") =>
+    rows.reduce((s, r) => s + r[k], 0);
+  return {
+    zelleCents: sum("zelleCents"),
+    zelleCount: sum("zelleCount"),
+    directSalesCents: sum("directSalesCents"),
+    uncoveredCents: sum("uncoveredCents"),
+    months: rows,
+  };
 }
 
 // Names that also show up on money in that is not a payout: a refund of a purchase, a personal transfer.
@@ -266,6 +330,14 @@ export function reconcilePayouts(input: ReconcilePayoutsInput): ReconcilePayouts
     findings.push(
       `${usd(otherDepositsCents)} of other money in names no platform. If some of it is sales (Zelle, cash deposited), make sure those sales are entered as sales made off the marketplaces.`,
     );
+  const zelle = zelleCheck(months, deposits, books);
+  // Under a dollar is rounding or a test payment, not a sale.
+  for (const m of zelle?.months ?? []) {
+    if (m.uncoveredCents < 100) continue;
+    findings.push(
+      `Zelle, ${m.month}: ${usd(m.zelleCents)} came in by Zelle (${m.zelleCount} payment${m.zelleCount === 1 ? "" : "s"}) and ${usd(m.directSalesCents)} of sales made off the marketplaces is typed in for that month, so up to ${usd(m.uncoveredCents)} may be sales not in the books. Zelle sends no sales report: type in the sales it paid for, and untick the Zelle lines below that were not sales (a split bill, money from family).`,
+    );
+  }
 
   return {
     from: input.from,
@@ -274,6 +346,7 @@ export function reconcilePayouts(input: ReconcilePayoutsInput): ReconcilePayouts
     platforms,
     deposits,
     otherDepositsCents,
+    zelle,
     findings,
     disclaimer: PAYOUT_DISCLAIMER,
   };

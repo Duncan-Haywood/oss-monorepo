@@ -212,7 +212,7 @@ def recent_programme_commits(slug, hours=6):
 def history_covers(hours):
     """True when origin/main's history in this clone reaches back `hours` (always, unshallowed).
 
-    A --depth=40 fetch reached only ~3 h of main on 2026-11-12, so a "clear in 6h" verdict
+    A 40-commit shallow fetch reached only ~3 h of main on 2026-11-12, so a "clear in 6h" verdict
     read from it was really "clear in 3h"."""
     if not is_shallow():
         return True

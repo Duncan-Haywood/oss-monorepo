@@ -72,6 +72,29 @@ export interface ActivationFunnel {
   cohorts: ActivationCohort[];
 }
 
+/**
+ * A product's sample workspace (made-up data to look around in before typing your own), counted by
+ * account: who opened it, and whether they went on to create a real organization. Accounts, not
+ * organizations, because the sample is deleted when its owner removes it.
+ */
+export interface SampleWorkspaceFunnel {
+  definition: string;
+  /** Accounts that ever opened the sample. */
+  opened: number;
+  /** Of those, opened inside the window. */
+  openedInWindow: number;
+  /** Sample organizations that still exist (not removed by their owner). */
+  stillOpen: number;
+  /** Opened the sample, then joined or created a real organization later. */
+  ownOrgAfter: number;
+  /** Already in a real organization when they opened the sample. */
+  ownOrgBefore: number;
+  /** Opened the sample and are in no real organization yet. */
+  noOwnOrg: number;
+  /** Accounts in a real organization that never opened the sample: the other road in. */
+  ownOrgWithoutSample: number;
+}
+
 /** GET /api/admin/metrics for a product app (signed-in accounts + Paddle subscriptions). */
 export interface ProductAdminMetrics {
   contractVersion: typeof ADMIN_CONTRACT_VERSION;
@@ -139,6 +162,8 @@ export interface ProductAdminMetrics {
    * (never tenant content: counts only). Absent or null when the product has no such steps.
    */
   activation?: ActivationFunnel | null;
+  /** Absent or null when the product has no sample workspace. */
+  sampleWorkspace?: SampleWorkspaceFunnel | null;
 }
 
 /** GET /api/admin/metrics for a marketing site's early-access list. */

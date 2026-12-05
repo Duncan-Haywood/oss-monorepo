@@ -162,4 +162,23 @@ it("names the file after the job", () => {
   expect(trimblePaySovFileName({ number: null, name: "Elm St / Unit 2" }, "csv")).toBe(
     "Elm-St-Unit-2-trimble-pay-sov.csv",
   );
+  // A long job name is cut to 60 characters before the suffix.
+  expect(trimblePaySovFileName({ number: null, name: "A".repeat(80) })).toBe(
+    `${"A".repeat(60)}-trimble-pay-sov.xlsx`,
+  );
+});
+
+// Red team 2026-12-01: guards for mutants that escaped this suite.
+describe("guessRoles and readTrimblePayGrid, column edges", () => {
+  it("fills column A when it is the one left", () => {
+    expect(guessRoles(["", "Description", "Scheduled Value"])).toEqual([
+      "item",
+      "description",
+      "value",
+    ]);
+  });
+  it("reads column C's own header, not column D's", () => {
+    const r = readTrimblePayGrid([[], ["Item", "Description", "Scheduled Value", "Cost Code"]]);
+    expect(r.ok && r.template.roles).toEqual(["item", "description", "value"]);
+  });
 });

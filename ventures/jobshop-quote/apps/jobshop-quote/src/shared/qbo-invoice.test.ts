@@ -7,7 +7,10 @@ import {
   invoiceImportCsv,
   invoiceLineDescription,
   invoiceMemo,
+  invoicesImportCsv,
   planQuoteInvoice,
+  QBO_IMPORT_MAX_INVOICES,
+  QBO_IMPORT_MAX_ROWS,
   qboDocNumber,
   usDate,
 } from "./qbo-invoice";
@@ -116,6 +119,25 @@ describe("what the invoice says", () => {
     expect(invoiceMemo({ quoteNumber: 1001, revNumber: 1, poNumber: null })).toBe(
       "Per our quote Q-1001.",
     );
+    expect(
+      invoiceMemo({
+        quoteNumber: 1001,
+        revNumber: 2,
+        poNumber: "4500123",
+        workOrderNumber: "1042",
+      }),
+    ).toBe("Your PO 4500123. Work order 1042. Per our quote Q-1001 Rev 2.");
+    expect(
+      invoiceMemo({
+        quoteNumber: 1007,
+        revNumber: 1,
+        poNumber: null,
+        workOrderNumber: " WO  24-117 ",
+      }),
+    ).toBe("Work order WO 24-117. Per our quote Q-1007.");
+    expect(
+      invoiceMemo({ quoteNumber: 1007, revNumber: 1, poNumber: null, workOrderNumber: null }),
+    ).toBe("Per our quote Q-1007.");
   });
 
   it("sends only into books kept in the shop's currency", () => {
@@ -160,6 +182,44 @@ describe("invoiceImportCsv (QuickBooks Online's invoice import)", () => {
     expect(csv.split("\r\n")[1]).toBe(
       "Q7,Acme,12/15/2026,01/29/2027,Machined parts,X,3,12345.07,37035.21,Per our quote Q-7.",
     );
+  });
+
+  it("carries a price each to the tenth of a cent as a three-decimal rate, and refuses one that does not add up", () => {
+    const clip: InvoiceableLine = {
+      id: "c",
+      partNumber: "CLIP-1",
+      revision: null,
+      description: null,
+      breaks: [{ quantity: 10_000, unitPriceCents: 16, unitPriceMills: 153, totalCents: 153_000 }],
+    };
+    const plan = planQuoteInvoice([clip], [], null);
+    if (!plan.ok) throw new Error(plan.error);
+    expect(plan.lines[0]).toMatchObject({ unitPriceMills: 153, totalCents: 153_000 });
+    const csv = invoiceImportCsv({
+      docNumber: "Q8",
+      customer: "Acme",
+      invoiceDay: "2026-12-01",
+      dueDays: 30,
+      memo: "Per our quote Q-8.",
+      itemName: "Stampings",
+      lines: plan.lines,
+    });
+    expect(csv.split("\r\n")[1]).toBe(
+      "Q8,Acme,12/01/2026,12/31/2026,Stampings,CLIP-1,10000,0.153,1530.00,Per our quote Q-8.",
+    );
+    const off = planQuoteInvoice(
+      [
+        {
+          ...clip,
+          breaks: [
+            { quantity: 10_000, unitPriceCents: 16, unitPriceMills: 153, totalCents: 160_000 },
+          ],
+        },
+      ],
+      [],
+      null,
+    );
+    expect(off.ok).toBe(false);
   });
 
   it("makes a formula-looking cell inert, and refuses what QuickBooks would not take", () => {
@@ -230,12 +290,83 @@ describe("dueDaysFromTerms", () => {
     expect(dueDaysFromTerms("Payment terms: Net 45. FOB origin.")).toBe(45);
     expect(dueDaysFromTerms("net-15")).toBe(15);
     expect(dueDaysFromTerms("NET10")).toBe(10);
-    expect(dueDaysFromTerms("Due on receipt")).toBe(30);
+    expect(dueDaysFromTerms("Net 0")).toBe(0);
+    expect(dueDaysFromTerms("Net 365")).toBe(365);
+    expect(dueDaysFromTerms("Net 366")).toBe(30);
     expect(dueDaysFromTerms(null)).toBe(30);
     expect(dueDaysFromTerms("Net 900")).toBe(30);
     expect(dueDaysFromTerms("Internet 5")).toBe(30);
   });
+  it("reads due on receipt, COD and cash in advance as 0 days", () => {
+    expect(dueDaysFromTerms("Due on receipt")).toBe(0);
+    expect(dueDaysFromTerms("Payment due upon receipt of invoice.")).toBe(0);
+    expect(dueDaysFromTerms("COD")).toBe(0);
+    expect(dueDaysFromTerms("Terms: C.O.D. FOB origin")).toBe(0);
+    expect(dueDaysFromTerms("Cash in advance for first orders")).toBe(0);
+    // A Net N wins over a receipt phrase about something else, and a word that merely contains
+    // "cod" is not COD.
+    expect(dueDaysFromTerms("Net 30; samples due on receipt")).toBe(30);
+    expect(dueDaysFromTerms("Barcode labels included")).toBe(30);
+    expect(dueDaysFromTerms("Encoder housing")).toBe(30);
+  });
   it("formats US dates", () => {
     expect(usDate("2027-01-05")).toBe("01/05/2027");
+  });
+});
+
+describe("invoicesImportCsv (several invoices in one import file)", () => {
+  const one = {
+    docNumber: "Q1001",
+    customer: "Acme",
+    invoiceDay: "2026-11-30",
+    dueDays: 30,
+    memo: "Per our quote Q-1001.",
+    itemName: "Machined parts",
+    lines: [{ description: "X", quantity: 2, unitPriceCents: 500, totalCents: 1000 }],
+  };
+  const two = {
+    ...one,
+    docNumber: "Q1002",
+    customer: "Northwind Fab",
+    dueDays: 15,
+    memo: "Your PO 88. Per our quote Q-1002.",
+    lines: [
+      { description: "Y", quantity: 1, unitPriceCents: 4200, totalCents: 4200 },
+      { description: "Z", quantity: 10, unitPriceCents: 150, totalCents: 1500 },
+    ],
+  };
+
+  it("writes the header once, then each invoice's rows with its own number, customer and dates", () => {
+    expect(invoicesImportCsv([one, two]).split("\r\n")).toEqual([
+      INVOICE_CSV_HEADER.join(","),
+      "Q1001,Acme,11/30/2026,12/30/2026,Machined parts,X,2,5.00,10.00,Per our quote Q-1001.",
+      "Q1002,Northwind Fab,11/30/2026,12/15/2026,Machined parts,Y,1,42.00,42.00,Your PO 88. Per our quote Q-1002.",
+      "Q1002,Northwind Fab,11/30/2026,12/15/2026,Machined parts,Z,10,1.50,15.00,Your PO 88. Per our quote Q-1002.",
+      "",
+    ]);
+    // One invoice is the single-invoice file.
+    expect(invoicesImportCsv([one])).toBe(invoiceImportCsv(one));
+  });
+
+  it("refuses an empty file, a number twice, and QuickBooks' 100-invoice and 1,000-row limits", () => {
+    expect(() => invoicesImportCsv([])).toThrow(/needs an invoice/);
+    expect(() => invoicesImportCsv([one, { ...one, customer: "Other" }])).toThrow(
+      /Q1001 is in the file twice/,
+    );
+    const many = Array.from({ length: QBO_IMPORT_MAX_INVOICES + 1 }, (_, i) => ({
+      ...one,
+      docNumber: `Q${3000 + i}`,
+    }));
+    expect(() => invoicesImportCsv(many)).toThrow(/at most 100 invoices/);
+    expect(() => invoicesImportCsv(many.slice(0, QBO_IMPORT_MAX_INVOICES))).not.toThrow();
+    const line = one.lines[0];
+    if (!line) throw new Error("no line");
+    const wide = Array.from({ length: 11 }, (_, i) => ({
+      ...one,
+      docNumber: `Q${4000 + i}`,
+      lines: Array.from({ length: 91 }, () => line),
+    }));
+    expect(wide.reduce((n, w) => n + w.lines.length, 0)).toBeGreaterThan(QBO_IMPORT_MAX_ROWS);
+    expect(() => invoicesImportCsv(wide)).toThrow(/at most 1000 rows/);
   });
 });

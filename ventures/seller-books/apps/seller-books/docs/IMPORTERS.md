@@ -25,9 +25,16 @@ Seller Hub > Payments > Reports > Transaction report (CSV). One row is one ledge
   `Item ID`, `Transaction ID`, `Reference ID`, `Description`.
 - **Types:**
   - `Order` → sale.
-  - `Refund` / `Claim` → refund, net of refunded tax, with fee credits.
+  - `Refund`, and a `Claim` or `Payment dispute` that pays the buyer (net below zero) → refund, net of refunded
+    tax, with fee credits.
+  - A `Claim` or `Payment dispute` that pays the seller (net above zero: eBay covering a claim, a dispute
+    decided for the seller) → a negative return that reverses the refund (as Shopify's "Chargeback won"), not
+    a second refund. eBay's reconciliation page
+    (help id 4847, read 2026-12-02) defines Claim as "Charges or credits related to eBay Money Back Guarantee
+    (eMBG) refunds".
   - `Shipping label` → postage charge.
-  - `Other fee` → advertising if the description mentions promoted listings, otherwise other.
+  - `Other fee` → advertising if the description mentions promoted listings, otherwise other; `Charge` and
+    `Adjustment` → other (a credit when the net is above zero).
   - `Payout` / `Transfer` / `Hold` → skipped.
 - **Confidence:** the first columns and the fee column names appear in eBay's reconciliation help page and in
   community posts. Exact dash and capitalisation are unconfirmed, and columns are customisable. Fee signs are
@@ -488,6 +495,59 @@ export. **Before launch, run one real business-account export through it.**
   APP") on a bank statement is set against the Cash App sales, and the check notes it may be friends-and-family
   money cashed out.
 
+## Walmart Marketplace: reconciliation report (added 2026-11-30)
+
+Seller Center > Payments > Statements, **Download** (the guide says to choose a version from the dropdown; the
+recon report is the detailed one), or the Recon Report API's CSV (`/v3/report/reconreport/reconFile`). For
+resellers who also list on Walmart (online arbitrage, wholesale, WFS). Until then a Walmart seller had no way in:
+the column-mapped import reads one row as one sale, and this report is not laid out that way.
+
+**The layout is long: one row is one amount of one order line.** A sale with shipping is several rows sharing
+the order and line numbers, each with its own `Amount Type` and `Amount`. The importer groups the rows of one
+order line, transaction type and posted day back into one sale.
+
+**How sure we are: the names are Walmart's own; the signs are not documented.** Column names are the keys of
+Walmart's "Recon Report JSON" sample (developer.walmart.com/us-marketplace/docs/recon-report-json, read
+2026-11-30): `Period Start Date`, `Period End Date`, `Currency`, `Transaction Type`, `Transaction Description`,
+`Transaction Posted Timestamp`, `Transaction Key`, `Customer Order #`, `Customer Order line #`, `Purchase Order #`,
+`Purchase Order line #`, `Amount`, `Amount Type`, `Ship Qty`, `Partner Item Id`, `Partner GTIN`, `Partner Item
+Name`, `Product Tax Code`, `Ship to State`, `Ship to City`, `Ship to Zipcode`, `Contract Category`, `Product
+Type`, `Shipping Method`, `Fulfillment Type`. The Seller Center guide ("Payment statements and transactions",
+marketplacelearn.walmart.com, read 2026-11-30) spells some differently (`Walmart.com Order #`, `Walmart.com PO
+#`, `Walmart.com Order Line #`, `Partner Item ID`); those are accepted too. The guide lists the Amount Types
+(Product price, Shipping, Product tax, Shipping tax, Other tax (fees), Commission on product, Commission on
+shipping, Product tax withheld, Shipping tax withheld, Other tax (fees) withheld) and two transaction types, sale
+and refund; the API reference adds `ADJMNT` and the JSON sample a `PaymentSummary` row. **Neither page says how
+amounts are signed**, so on sale and refund rows the importer reads what an amount is from its Amount Type and
+the row's Transaction Type, and its size only (a test feeds the same file with every sign dropped and gets the
+same books). The one signed type is `Fee/Reimbursement` (negative a charge, positive a reimbursement), as
+Synder's help page on Walmart fees describes it. `test/fixtures/walmart-recon-report.csv` is written to these
+names with invented orders; it is not a real export. **Before launch, run one real export through it.**
+
+- **Required:** `Transaction Type`, `Amount Type`, `Amount`, `Transaction Posted Timestamp` (or `Transaction
+  Date Time`).
+- **Also read:** the order, PO and line numbers (to group rows), `Partner Item Name` (title), `Partner Item Id`
+  (SKU), `Ship Qty`, `Transaction Description`, `Currency` (USD only).
+- **Sale rows,** by Amount Type: `Product Price` → goods; `Shipping` → shipping the buyer paid; `Product Tax`,
+  `Shipping Tax`, `Other Tax (fees)` → sales tax (not income); the `... Withheld` types → the tax Walmart kept to
+  remit as the marketplace facilitator, so it nets out of the payout; `Commission on Product` and `Commission on
+  Shipping` → commission (Walmart's referral fee); any `WFS ...` type → fulfillment; `Fee/Reimbursement` → other,
+  by its sign. A sale whose tax is more than what was withheld gets a warning: Walmart collects the tax in the
+  states that tax online sales, so the seller should check before filing any of it.
+- **Refund rows:** a refund of goods and shipping (not the tax, which goes back through Walmart), with the
+  commission credited back as a negative fee.
+- **`ADJMNT` rows and rows with no order:** charges. WFS fees → fulfillment; `Fee/Reimbursement` → other, or
+  advertising if the description says so; a positive amount is a credit, and the import warns that a WFS
+  reimbursement for lost stock may belong on line 6, as for Amazon.
+- **Skipped, each with its reason:** `PaymentSummary` (the statement's total), any currency other than USD, any
+  transaction type or Amount Type not listed above (named, never guessed).
+- **Not read:** the summarized "Payments Report" layout (one row per order line with `Gross Sales Revenue`,
+  `Commission from Sale` and similar columns): a file of that shape is refused with the columns expected.
+- **Ids:** a hash of the transaction type, order, PO, line and posted day, so a re-import of the same statement
+  adds nothing.
+- **Sales tax:** Walmart counts as a marketplace that collects the tax (`src/shared/sales-tax.ts`), so its tax
+  is never on the seller's own sales tax report.
+
 ## Column-mapped CSV: Grailed, StockX, Vinted and any other marketplace (added 2026-11-27)
 
 Imports page > "Another platform: match the columns yourself". For a marketplace with no fixed importer
@@ -527,6 +587,10 @@ refund and net payout, plus up to six fee columns each filed under a fee kind. C
 - **Confidence:** nothing about any platform's layout is assumed, so there is nothing to verify per
   platform. The test fixture `test/fixtures/mapped-any-marketplace.csv` is written for the test and is not
   any platform's export.
+  `test/fixtures/grailed-sales-sheet.csv` (invented, added 2026-11-29) is a seller's own sheet of Grailed
+  sold listings, the kind this page asks Grailed sellers to keep: it goes through the real import with the
+  suggested mapping in `test/unit/mapped-import.test.ts` ("the /grailed-taxes worked month"), and the site's
+  `/grailed-taxes` page works the same month to Schedule C (`seller-books-site/test/grailed-taxes.test.mjs`).
 - **Order status (added 2026-11-28):** an optional column; a row whose status reads cancelled, canceled,
   voided, declined, failed or rejected is skipped with the status as the reason.
 - **A price that is an order total (added 2026-11-28):** `priceIncludes` (`shipping`, `salesTax`), two ticks
@@ -569,6 +633,96 @@ fixed importer: `reverb` is a column-mapped platform, and the seller confirms ea
 - **Payout check:** a bank line naming REVERB matches the platform by its key (`matchPlatform`).
 - **Test:** `test/unit/mapped-import.test.ts`, "an order-total export like Reverb's": headers written from the
   field list above for the test, not a Reverb export.
+  The same file, "the /reverb-taxes worked month": `test/fixtures/reverb-orders-like.csv` (invented, same
+  headers) through the real import with the suggested mapping; the site's `/reverb-taxes` page works that month
+  to Schedule C, and `seller-books-site/test/reverb-taxes.test.mjs` checks the page against the fixture.
+
+### Discogs (added 2026-11-29, column-mapped)
+
+Discogs sells recorded music (vinyl, CDs, cassettes). Its help article "How can I get a detailed overview of my
+transaction history?" (support.discogs.com, article 4422862070029) describes the monthly fee statement: an .xlsx
+with the same headers in a CSV version, columns for the order number, the fee tax's country, rate and amount, the
+Discogs fee with its tax, the seller payout and PayPal fees, the Discogs payout and the total payout, each with a
+currency column, and a payout that is the order total less any tax Discogs collected, the fee tax, the Discogs
+fees and the PayPal fees. Read through a search-engine excerpt on 2026-11-29 (support.discogs.com returns 403 to
+this environment); the orders export's exact header text was not seen. So `discogs` is a column-mapped platform.
+
+- **What the mapping is for:** price = the item price; shipping = shipping; tax = the tax you set for the
+  buyer's state (not a column of tax Discogs collected); net = total payout; fees = the Discogs fee, the fee tax
+  (filed as "other") and the PayPal fee (payment processing). The selling fee is charged on the item price plus
+  shipping ([Discogs & Taxes FAQ, PayPal Payments Solution FAQ](https://support.discogs.com/hc/articles/4409783155981),
+  via search excerpts 2026-11-29), but, as everywhere, nothing is worked out from a rate: the fee is the column.
+- **Suggestions (added the same day, all platforms):** a tax charged on a fee ("Fee Tax Amount", "VAT on
+  fees") is suggested as a fee of kind "other", never as sales tax; a rate or percentage column ("Fee Tax
+  Rate") is never suggested as an amount; a column of marketplace facilitator tax is never suggested as the
+  seller's sales tax.
+- **Sales tax, the mixed case:** Discogs says order taxes under US marketplace facilitator laws (and EU and UK
+  VAT, AU and NZ GST) go to Discogs, which remits them, while "Remote and Resident US sales tax" goes to the
+  seller (PayPal Payments Solution FAQ, and "Understanding the Discogs selling fee", article 7485742491789, via
+  search excerpts 2026-11-29); its 2019 announcement, quoted on its forum, says sellers cannot opt out in the
+  facilitator states. A matched file may hold either, so `taxCollector("discogs") === "seller"`, and the sales
+  tax report carries `SELLER_TAX_CAVEATS.discogs`, like Shopify's: showing tax that is not the seller's is the
+  safer mistake. Which states Discogs collects in was not read (its US sales tax article did not answer).
+- **Payout check:** a bank line naming DISCOGS matches by its key (`matchPlatform`); most Discogs payouts arrive
+  through PayPal, whose own import covers that money.
+- **Test:** `test/unit/mapped-import.test.ts`, "a fee statement like Discogs'": headers written from the
+  description above for the test, not a Discogs export.
+  The same layout, "the /discogs-taxes worked month": `test/fixtures/discogs-orders-like.csv` (invented) through
+  the real import with the suggested mapping; the site's `/discogs-taxes` page works that month to Schedule C,
+  and `seller-books-site/test/discogs-taxes.test.mjs` checks the page against the fixture.
+
+### OfferUp (added 2026-11-29, column-mapped)
+
+OfferUp is a local marketplace with nationwide shipping. Its help centre documents no sales export that we could
+find, so `offerup` is a column-mapped platform: a seller keeps a sheet of their shipped sales and matches its
+columns once. help.offerup.com and offerup.com refuse this environment (403 at the proxy), so its articles were read
+through search-engine excerpts on 2026-11-29 and nothing is quoted from them.
+
+- **Sales tax:** OfferUp's "Understanding sales tax" article
+  (help.offerup.com, article 360032329751) says it calculates, collects and remits sales tax on shipped sales under
+  marketplace facilitator laws in most states (Delaware, Montana, New Hampshire and Oregon named as exceptions),
+  and not on in-person or off-platform sales. A matched file holds shipped sales, so OfferUp's tax counts as the
+  marketplace's (`taxCollector("offerup") === "marketplace"`); in-person sales are typed in as direct sales, and
+  any tax the seller charged on those is theirs.
+- **1099-K:** its "Form 1099-K and tax reporting" article (article 360032336471) says the form counts only shipped
+  sales processed through Stripe, at the federal $20,000 and 200-transaction line (some states lower), and that
+  in-person sales facilitated by OfferUp are not on it. The books count both kinds either way.
+- **Fees:** no OfferUp rate is stated anywhere in the app or the site; the fee is the column the seller marks.
+- **Test:** `test/unit/mapped-import.test.ts`, "the /offerup-taxes worked month":
+  `test/fixtures/offerup-shipped-sales.csv` (invented) through the real import with the suggested mapping; the
+  site's `/offerup-taxes` page works that month to Schedule C, with one local cash sale typed in, and
+  `seller-books-site/test/offerup-taxes.test.mjs` checks the page against the fixture.
+
+### Ticket resale sites (added 2026-11-30, column-mapped as "Another marketplace")
+
+- No ticket site (StubHub, SeatGeek, Vivid Seats, Ticketmaster resale) has a built-in importer or its own
+  platform entry: none of their seller exports could be read from the build environment, and who collects tax
+  on a ticket resale (admissions taxes, state resale rules) varies by state, so the "Another marketplace"
+  caveat on the sales tax report is the honest default. `test/fixtures/ticket-resale-sales.csv` is an
+  invented sheet (Order ID, Sold Date, Item, Status, Sale Price, Seller Fee, Payout): the suggested mapping
+  takes "Seller Fee" as a commission (line 10), and the cancelled show is skipped. It is the broker's year on the
+  site's `/ticket-resale-taxes` page. A `stubhub` platform entry waits on a real export and a sourced answer to
+  who collected its tax.
+
+### Vinted: the fee is the buyer's (added 2026-11-29)
+
+Vinted says there are no selling fees: its fee (renamed from the Buyer Protection fee) is added to the buyer's
+total at checkout ([vinted.com/help/1653](https://www.vinted.com/help/1653),
+[/help/342](https://www.vinted.com/help/342), read through search-engine excerpts on 2026-11-29). So a Vinted
+seller's payout is the item price, and a "Vinted Fee" column copied from the order into a seller's sheet is the
+buyer's money. Before this, `suggestMapping` suggested any column with "fee" in its name as the seller's fee, so
+that column would have cut the seller's profit by fees they never paid.
+
+- **Rule:** `suggestMapping(headers, platform)` leaves out a fee column whose name says the buyer paid it
+  (`buyer`, `protection`: "Buyer Protection Fee", "Buyer Fee") on every platform, and "Vinted Fee" when the file
+  is imported as `vinted` (`BUYER_NAMED_FEE`); imported as another platform, "Vinted Fee" is still a fee. A
+  Vinted seller's paid extras ("Bump Fee") are still suggested, as advertising. The left-out columns come back
+  as `buyerFees`, and the import form says why each was not suggested; the seller can still add it as a fee.
+- **1099-K:** no Vinted help article on the 1099-K turned up, so nothing about Vinted's form is stated.
+- **Test:** `test/unit/mapped-import.test.ts`, "the /vinted-taxes worked month" and "a fee the buyer paid is
+  not suggested as the seller's": `test/fixtures/vinted-sales-sheet.csv` (invented) through the real import;
+  the site's `/vinted-taxes` page works that month to Schedule C, and
+  `seller-books-site/test/vinted-taxes.test.mjs` checks the page against the fixture.
 
 ## Your own sourcing sheet (inventory, not a marketplace report)
 

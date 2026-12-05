@@ -43,6 +43,11 @@ export const shopSettings = sqliteTable("shop_settings", {
   quoteTerms: text("quote_terms"),
   /** Plain text under the estimator's message on every quote email (shared/quote-email.ts). */
   emailSignature: text("email_signature"),
+  /**
+   * The follow-up email form's starting message, with {contact}-style placeholders
+   * (shared/follow-up-template.ts); null keeps the built-in draft.
+   */
+  followUpTemplate: text("follow_up_template"),
   nextQuoteNumber: integer("next_quote_number").notNull().default(1001),
   /**
    * The shop's inbound RFQ address is `rfq+{inboundToken}@{INBOUND_EMAIL_DOMAIN}`
@@ -92,6 +97,18 @@ export const shopSettings = sqliteTable("shop_settings", {
    * warning (shared/material-price.ts). Null turns it off.
    */
   materialPriceMaxAgeDays: integer("material_price_max_age_days").default(90),
+  /**
+   * Work order series (shared/work-order.ts): the prefix written before the count ("WO-") and the
+   * number to count from, digits kept as typed ("0001"). Null is no prefix and the default, 1001.
+   */
+  workOrderPrefix: text("work_order_prefix"),
+  workOrderStart: text("work_order_start"),
+  /**
+   * When the shop's first shift starts, "07:00" on the shop's own clock (shared/shop-load.ts
+   * SHIFT_START_RE). The shop load takes the hours of today already past off each machine's day;
+   * null counts today in full.
+   */
+  shiftStart: text("shift_start"),
   updatedAt: updatedAt(),
 });
 
@@ -117,9 +134,30 @@ export const memberNotifications = sqliteTable(
      * (services/quotes/follow-ups.ts). On unless the member turns it off; no row means on.
      */
     quoteFollowUp: bool("quote_follow_up").notNull().default(true),
+    /**
+     * The getting-started reminders to a shop's owners (services/onboarding-reminders.ts). On
+     * unless the member turns it off; no row means on.
+     */
+    gettingStarted: bool("getting_started").notNull().default(true),
     updatedAt: updatedAt(),
   },
   (t) => [primaryKey({ columns: [t.orgId, t.userId] })],
+);
+
+/**
+ * One row per getting-started reminder a shop was sent (kind "no-rfq" or "first-send",
+ * shared/onboarding-email.ts). Inserted before the send, so each goes at most once per shop even
+ * when cron runs overlap; a send that reached nobody deletes its row so a later run can try again.
+ */
+export const onboardingEmails = sqliteTable(
+  "onboarding_emails",
+  {
+    orgId: orgId(),
+    kind: text("kind").notNull(),
+    /** UTC day it was claimed (YYYY-MM-DD). */
+    sentOn: text("sent_on").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.kind] })],
 );
 
 export const machines = sqliteTable(
@@ -150,6 +188,11 @@ export const machines = sqliteTable(
     peckDepthDiameters: real("peck_depth_diameters"),
     /** Drills and mills: seconds per extra peck (retract to clear chips and return); null if unknown. */
     secondsPerPeck: real("seconds_per_peck"),
+    /**
+     * Came with the sample rate card (shared/sample-rate-card.ts): made-up rates a new shop starts
+     * from. Any edit except retiring makes the row the shop's own and clears it.
+     */
+    isSample: bool("is_sample").notNull().default(false),
     active: bool("active").notNull().default(true),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -196,6 +239,11 @@ export const materials = sqliteTable(
     barRemnantIn: real("bar_remnant_in"),
     scrapBps: integer("scrap_bps").notNull().default(0),
     minChargeCents: cents("min_charge_cents").notNull().default(0),
+    /**
+     * Came with the sample rate card (shared/sample-rate-card.ts): made-up rates a new shop starts
+     * from. Any edit except retiring makes the row the shop's own and clears it.
+     */
+    isSample: bool("is_sample").notNull().default(false),
     active: bool("active").notNull().default(true),
     /**
      * When the price it charges by ($/lb or $/stock piece, shared/material-price.ts) last changed:
@@ -334,7 +382,16 @@ export const finishingOps = sqliteTable(
     perPartCents: cents("per_part_cents").notNull().default(0),
     lotChargeCents: cents("lot_charge_cents").notNull().default(0),
     outsideService: bool("outside_service").notNull().default(false),
+    /** The outside service's vendor ("Acme Plating"), shown with the step on the first article forms. */
+    vendor: text("vendor"),
+    /** The customer's approval code for that vendor: AS9102 Form 2's Special Process Supplier Code. */
+    supplierCode: text("supplier_code"),
     leadDays: integer("lead_days"),
+    /**
+     * Came with the sample rate card (shared/sample-rate-card.ts): made-up rates a new shop starts
+     * from. Any edit except retiring makes the row the shop's own and clears it.
+     */
+    isSample: bool("is_sample").notNull().default(false),
     active: bool("active").notNull().default(true),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

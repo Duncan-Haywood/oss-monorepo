@@ -6,15 +6,29 @@ import { join } from "node:path";
 import { after, before, describe, test } from "node:test";
 import { build, fileFor } from "../build.mjs";
 import { BASE_PATH, FEATURES, PLATFORMS, SITE_URL, TIERS } from "../src/content.mjs";
-import { esc } from "../src/html.mjs";
+import { esc, STACK_MIN_COLUMNS, stackTables } from "../src/html.mjs";
 import {
   ALTERNATIVES,
+  AMAZON_CHECKED_ON,
+  AMAZON_EXAMPLE,
+  AMAZON_SKIPPED,
+  AMAZON_TAX_QUOTE,
+  AMAZON_TAX_URL,
+  AMAZON_WITHHELD_TAX_CENTS,
+  amazonLines,
   COGS_EXAMPLE,
   COMPARE_CHECKED_ON,
   cogsLines,
   DE_MINIMIS_ELECTION_TITLE,
   DE_MINIMIS_LIMIT_CENTS,
   DEDUCTION_LINES,
+  DEPOP_CHECKED_ON,
+  DEPOP_EXAMPLE,
+  DEPOP_FEE_NEWS_QUOTE,
+  DEPOP_FEE_NEWS_URL,
+  DEPOSIT_EXAMPLE,
+  depopLines,
+  depositExampleFigures,
   EBAY_CHECKED_ON,
   EBAY_EXAMPLE,
   EBAY_FEES_QUOTE,
@@ -25,9 +39,18 @@ import {
   ESTIMATE_DUE_DATES_2026,
   ESTIMATE_EXAMPLE,
   ESTIMATE_RESULT,
+  ETSY_CHECKED_ON,
+  ETSY_EXAMPLE,
+  ETSY_FEES_URL,
+  ETSY_LISTING_QUOTE,
+  ETSY_TAX_URL,
+  ETSY_TRANSACTION_QUOTE,
+  ETSY_TRANSACTION_SHIPPING_QUOTE,
   ebayLines,
   ebayPublishedFeeCents,
   equipmentLine,
+  etsyLines,
+  etsyTransactionFeeCents,
   FACEBOOK_CHECKED_ON,
   FACEBOOK_EXAMPLE,
   FACEBOOK_FEE,
@@ -38,8 +61,16 @@ import {
   HOME_OFFICE_RATE_CENTS,
   homeOfficeLines,
   MARKETPLACE_SELLER_STATES,
+  MERCARI_1099K_URL,
+  MERCARI_CHECKED_ON,
+  MERCARI_COMPLETED_QUOTE,
+  MERCARI_EXAMPLE,
+  MERCARI_GROSS_QUOTE,
+  MERCARI_SALES_TAX_QUOTE,
+  MERCARI_SALES_TAX_URL,
   MILEAGE_EXAMPLE,
   MILEAGE_RATES,
+  mercariLines,
   mileageLines,
   PERSONAL_ITEM_EXAMPLE,
   POSH_REMIT_QUOTE,
@@ -52,18 +83,40 @@ import {
   SELLER_COLLECTED_SALES,
   SHOTS,
   STOCK_EXAMPLE,
+  STOCKX_CHECKED_ON,
+  STOCKX_EXAMPLE,
+  STOCKX_EXPORT_URL,
+  STOCKX_FEE_BASE_QUOTE,
+  STOCKX_FEES_QUOTE,
+  STOCKX_FEES_URL,
+  STOCKX_GROSS_QUOTE,
+  STOCKX_HYPERWALLET_QUOTE,
+  STOCKX_LEVEL1,
+  STOCKX_LISTINGS_QUOTE,
+  STOCKX_LIVE_QUOTE,
+  STOCKX_TAX_URL,
   stockExampleFigures,
+  stockxFees,
+  stockxLines,
+  TIKTOK_1099K_FAQ_URL,
+  TIKTOK_CHECKED_ON,
+  TIKTOK_EXAMPLE,
+  tiktokLines,
   WHATNOT_1099K_QUOTE,
   WHATNOT_1099K_URL,
   WHATNOT_CHECKED_ON,
   WHATNOT_EXAMPLE,
+  WHATNOT_FEE,
+  WHATNOT_FEE_CHECK,
   WHATNOT_FEE_TAX_URL,
+  WHATNOT_FEES_URL,
   WHATNOT_GIVEAWAY_QUOTE,
   WHATNOT_GIVEAWAY_URL,
   WHATNOT_PAYPAL_QUOTE,
   WHATNOT_SALES_TAX_QUOTE,
   WHATNOT_SALES_TAX_URL,
   whatnotLines,
+  whatnotPublishedFeesCents,
 } from "../src/pages.mjs";
 
 let out;
@@ -84,7 +137,7 @@ after(() => rmSync(out, { recursive: true, force: true }));
 function fileForServed(path) {
   const rel = path.slice(BASE_PATH.length) || "/";
   if (rel.startsWith("/api/")) return null;
-  if (/\.(txt|xml|css|svg|xlsx|webp)$/.test(rel)) return rel.slice(1);
+  if (/\.(txt|xml|css|svg|xlsx|webp|ics)$/.test(rel)) return rel.slice(1);
   return fileFor(rel.replace(/\/$/, "") || "/");
 }
 
@@ -118,10 +171,13 @@ describe("pages", () => {
         "PayPal",
         "Venmo",
         "Cash App",
+        "Walmart",
         "Grailed",
         "StockX",
         "Vinted",
         "Reverb",
+        "Discogs",
+        "OfferUp",
       ],
     );
     for (const f of ["llms.txt", "llms-full.txt", "sitemap.xml", "robots.txt", "404.html"]) {
@@ -229,6 +285,17 @@ describe("honesty rules", () => {
   const allText = () =>
     [...pages.map(htmlOf), read("llms.txt"), read("llms-full.txt")].join("\n").toLowerCase();
 
+  // A botched find-and-replace once left "a buyerA last-day box ... lot:rsquo;s" on the cost of goods
+  // page and "Rent (line 20b)ldquo;rentunder" on the antique mall page: an entity name with its "&"
+  // lost shows as raw text to every reader. Any entity name must follow "&".
+  test("no HTML entity has lost its ampersand", () => {
+    const broken = /(?<![&a-z])(?:[lr][sd]quo|[mn]dash|nbsp|hellip|middot);/gi;
+    for (const page of pages) {
+      const found = htmlOf(page).match(broken);
+      assert.equal(found, null, `${page.path}: entity without "&": ${found}`);
+    }
+  });
+
   test("every page says what is open, what is not on sale, and not tax advice", () => {
     for (const page of pages) {
       const html = htmlOf(page);
@@ -256,7 +323,9 @@ describe("honesty rules", () => {
   });
 
   test("no testimonials, ratings, savings claims or fear marketing", () => {
-    const text = allText();
+    // The one guarantee allowed is the refund policy's own heading (/refunds renders the app's
+    // docs/legal/refunds.md, a promise the app's terms bind it to); any other "guarantee" still fails.
+    const text = allText().replaceAll("30-day money-back guarantee", "");
     for (const banned of [
       "testimonial",
       "aggregaterating",
@@ -467,11 +536,11 @@ describe("the home office and equipment page", () => {
       150000,
       "300 cap",
     );
-    assert.equal(equipmentLine(250000), "Line 27a, its own row", "exactly the limit is de minimis");
+    assert.equal(equipmentLine(250000), "Line 27b, its own row", "exactly the limit is de minimis");
     assert.equal(equipmentLine(250001), "Form 4562, then line 13");
     assert.deepEqual(
       EQUIPMENT_EXAMPLE.map((e) => equipmentLine(e.cents)),
-      ["Line 27a, its own row", "Line 27a, its own row", "Form 4562, then line 13"],
+      ["Line 27b, its own row", "Line 27b, its own row", "Form 4562, then line 13"],
     );
     const html = htmlOf(page());
     assert.match(html, /An invented example/);
@@ -495,7 +564,7 @@ describe("the home office and equipment page", () => {
       "https://www.irs.gov/forms-pubs/about-form-4562",
     ])
       assert.ok(html.includes(url), url);
-    assert.match(html, /regular method \(Form 8829\) and the depreciation itself are not built/);
+    assert.match(html, /choose Form 8829 and enter the home's costs/);
     assert.match(html, /not carried forward/);
     assert.ok(html.includes('"@type":"FAQPage"'));
   });
@@ -540,11 +609,11 @@ describe("the quarterly estimated tax page", () => {
     assert.equal(e.projected.se.tax, r.seTax);
     assert.equal(e.projected.incomeTax, r.incomeTax);
     assert.equal(e.projected.total, r.total);
-    assert.deepEqual(e.safeHarbor, {
-      current90: r.current90,
-      prior: r.prior,
-      required: r.required,
-    });
+    const { current90, prior, required, priorPercent } = e.safeHarbor;
+    assert.deepEqual(
+      { current90, prior, required, priorPercent },
+      { current90: r.current90, prior: r.prior, required: r.required, priorPercent: 100 },
+    );
     assert.deepEqual(
       e.rows.map((x) => x.regularInstallment),
       r.regular,
@@ -709,6 +778,7 @@ describe("the sales tax for resellers page", () => {
       "stockx",
       "vinted",
       "reverb",
+      "offerup",
     ])
       assert.ok(!channels.includes(m), m);
   });
@@ -880,7 +950,7 @@ describe("the Poshmark taxes page", () => {
     assert.match(imp, /shippingLabelCents: shipDiscount \+ upgraded/);
     assert.match(imp, /\/cancel\//);
     const sc = appFile("src/worker/services/books/schedule-c.ts");
-    assert.match(sc, /add\("27a:postage", s\.shippingLabelCents\)/);
+    assert.match(sc, /add\("27b:postage", s\.shippingLabelCents\)/);
     assert.match(sc, /gross \+= s\.itemCents \+ s\.shippingChargedCents/);
   });
 
@@ -891,11 +961,11 @@ describe("the Poshmark taxes page", () => {
       poshFee: 2150,
       texas: 6,
       line10: 2156,
-      line27a: 199,
+      line27b: 199,
       net: 7645,
     });
     const L = poshmarkLines();
-    assert.equal(L.line1 - L.line10 - L.line27a, L.net);
+    assert.equal(L.line1 - L.line10 - L.line27b, L.net);
     const html = htmlOf(page());
     for (const s of ["$100.00", "$21.56", "$21.50", "$0.06", "$1.99", "$76.45", "$9.60", "$2.95"])
       assert.ok(html.includes(s), s);
@@ -1009,7 +1079,7 @@ describe("the eBay taxes page", () => {
     assert.match(imp, /itemCents: abs\(parseMoney\(row\.get\("itemSubtotal"\)\)\)/);
     const sc = appFile("src/worker/services/books/schedule-c.ts");
     assert.match(sc, /gross \+= s\.itemCents \+ s\.shippingChargedCents/);
-    assert.match(sc, /if \(c\.kind === "shipping_label"\) add\("27a:postage", c\.amountCents\)/);
+    assert.match(sc, /if \(c\.kind === "shipping_label"\) add\("27b:postage", c\.amountCents\)/);
     assert.match(sc, /add\(c\.kind === "advertising" \? "8" : "10", c\.amountCents\)/);
   });
 
@@ -1019,12 +1089,12 @@ describe("the eBay taxes page", () => {
       line2: 4500,
       line8: 1240,
       line10: 18768,
-      line27a: 875,
+      line27b: 875,
       tax: 8143,
       net: 104117,
     });
     const L = ebayLines();
-    assert.equal(L.line1 - L.line2 - L.line8 - L.line10 - L.line27a, L.net);
+    assert.equal(L.line1 - L.line2 - L.line8 - L.line10 - L.line27b, L.net);
     // 13.6% of $48.30 is $6.5688, so $6.57, plus $0.40 on an order over $10; $0.30 at $10 or less.
     assert.equal(ebayPublishedFeeCents(4830), 697);
     assert.equal(ebayPublishedFeeCents(1000), 136 + 30);
@@ -1120,7 +1190,7 @@ describe("the Whatnot taxes page", () => {
     assert.match(imp, /only USD is supported/);
     const sc = appFile("src/worker/services/books/schedule-c.ts");
     assert.match(sc, /else returns \+= s\.refundCents/);
-    assert.match(sc, /if \(c\.kind === "shipping_label"\) add\("27a:postage", c\.amountCents\)/);
+    assert.match(sc, /if \(c\.kind === "shipping_label"\) add\("27b:postage", c\.amountCents\)/);
   });
 
   test("the Schedule C lines, by hand", () => {
@@ -1128,11 +1198,11 @@ describe("the Whatnot taxes page", () => {
       line1: 10500,
       line2: 4000,
       line10: 1275,
-      line27a: 624,
+      line27b: 624,
       net: 4601,
     });
     const L = whatnotLines();
-    assert.equal(L.line1 - L.line2 - L.line10 - L.line27a, L.net);
+    assert.equal(L.line1 - L.line2 - L.line10 - L.line27b, L.net);
     const html = htmlOf(page());
     for (const s of ["$105.00", "$40.00", "$12.75", "$6.24", "$46.01", "$9.07", "$0.13", "$4.99"])
       assert.ok(html.includes(s), s);
@@ -1167,6 +1237,49 @@ describe("the Whatnot taxes page", () => {
       assert.match(u, /^https:\/\/help\.whatnot\.com\/hc\/en-us\/articles\/\d+-/);
   });
 
+  test("the two sales' fees match Whatnot's published US rates and the fixture's fee columns", () => {
+    const [head, ...lines] = appFile("test/fixtures/whatnot-orders-report.csv").trim().split("\n");
+    const cols = head.split(",");
+    const at = (row, name) => row.split(",")[cols.indexOf(name)];
+    const money = (v) => Math.round(Number(v || "0") * 100);
+    assert.deepEqual(WHATNOT_FEE, {
+      commissionRate: 0.08,
+      processingRate: 0.029,
+      processingFixedCents: 30,
+    });
+    for (const r of WHATNOT_FEE_CHECK) {
+      const row = lines.find((l) => at(l, "Listing Title").startsWith(r.title));
+      assert.ok(row, r.title);
+      assert.equal(r.priceCents, money(at(row, "Post Coupon Price")), r.title);
+      assert.equal(r.buyerPaidCents, money(at(row, "Buyer Paid")), r.title);
+      assert.equal(r.commissionCents, money(at(row, "Commission Fee")), r.title);
+      assert.equal(r.processingCents, money(at(row, "Payment Processing Fee")), r.title);
+      assert.deepEqual(
+        whatnotPublishedFeesCents(r),
+        [r.commissionCents, r.processingCents],
+        r.title,
+      );
+      const ex = WHATNOT_EXAMPLE.find((e) => e.title.startsWith(r.title));
+      const feeTax =
+        money(at(row, "Tax on Commission")) + money(at(row, "Tax on Payment Processing Fee"));
+      assert.equal(ex.feesCents, r.commissionCents + r.processingCents + feeTax, r.title);
+    }
+    const html = htmlOf(page());
+    assert.ok(html.includes(`href="${WHATNOT_FEES_URL}"`));
+    assert.match(
+      WHATNOT_FEES_URL,
+      /^https:\/\/help\.whatnot\.com\/hc\/en-us\/articles\/4847069165965-/,
+    );
+    for (const x of [
+      "$2.00 commission on $25.00",
+      "$1.23 processing on the buyer's $32.05",
+      "$6.00 commission on $75.00",
+      "$2.94 processing on the buyer's $91.18",
+      "21 September 2026",
+    ])
+      assert.ok(html.includes(x), x);
+  });
+
   test("linked from the Whatnot platform page, every footer, llms.txt and the sitemap", () => {
     const link = `href="${BASE_PATH}/whatnot-taxes"`;
     assert.ok(
@@ -1177,6 +1290,701 @@ describe("the Whatnot taxes page", () => {
     assert.ok(htmlOf(pages.find((p) => p.path === "/")).includes(link));
     assert.ok(read("llms.txt").includes(`${BASE_PATH}/whatnot-taxes)`));
     assert.ok(read("sitemap.xml").includes(`${BASE_PATH}/whatnot-taxes`));
+  });
+});
+
+describe("the Mercari taxes page", () => {
+  const page = () => pages.find((p) => p.path === "/mercari-taxes");
+  const appFile = (rel) =>
+    readFileSync(new URL(`../../seller-books/${rel}`, import.meta.url), "utf8");
+
+  test("the example is the importer's own fixture: its completed rows, dated by Completed Date", () => {
+    const [head, ...lines] = appFile("test/fixtures/mercari-sales-report.csv").trim().split("\n");
+    const cells = (l) => l.slice(1, -1).split('","');
+    const cols = cells(head);
+    const at = (row, name) => cells(row)[cols.indexOf(name)];
+    const money = (v) => Math.round(Number(v) * 100);
+    const done = lines.filter(
+      (l) =>
+        at(l, "Order Status") === "Completed" &&
+        /^\d{4}-\d{2}-\d{2}$/.test(at(l, "Completed Date")),
+    );
+    assert.equal(done.length, MERCARI_EXAMPLE.length);
+    done.forEach((l, i) => {
+      const r = MERCARI_EXAMPLE[i];
+      assert.equal(r.title, at(l, "Item Title"));
+      assert.equal(r.sold, at(l, "Sold Date"));
+      assert.equal(r.completed, at(l, "Completed Date"));
+      assert.equal(r.itemCents, money(at(l, "Item Price")));
+      assert.equal(r.buyerShipCents, money(at(l, "Buyer Shipping Fee")));
+      assert.equal(r.sellerShipCents, money(at(l, "Seller Shipping Fee")));
+      assert.equal(r.feeCents, money(at(l, "Mercari Selling Fee")));
+      assert.equal(money(at(l, "Payment Processing Fee")), 0);
+      assert.equal(r.adjustmentCents, money(at(l, "Shipping Adjustment Fee")));
+      assert.equal(r.salesTaxCents, money(at(l, "Sales Tax Charged to Buyer")));
+      assert.equal(r.netCents, money(at(l, "Net Seller Proceeds")));
+      // Each row reconciles as the importer checks it: item − fees − seller shipping = net.
+      assert.equal(r.itemCents - r.feeCents - r.adjustmentCents - r.sellerShipCents, r.netCents);
+    });
+    // The rules the page describes are the importer's and the worksheet's.
+    const imp = appFile("src/worker/services/importers/mercari.ts");
+    assert.match(imp, /completedText !== "" \? "completedDate" : "soldDate"/);
+    assert.match(imp, /shippingLabelCents: sellerShip \+ buyerShip/);
+    assert.match(imp, /shippingChargedCents: buyerShip/);
+    assert.match(imp, /Order not completed yet/);
+    const sc = appFile("src/worker/services/books/schedule-c.ts");
+    assert.match(sc, /add\("27b:postage", s\.shippingLabelCents\)/);
+    assert.match(sc, /gross \+= s\.itemCents \+ s\.shippingChargedCents/);
+  });
+
+  test("the Schedule C lines, by hand", () => {
+    assert.deepEqual(mercariLines(), {
+      items: 8000,
+      buyerShip: 599,
+      line1: 8599,
+      line10: 985,
+      line27b: 1849,
+      salesTax: 640,
+      net: 5765,
+    });
+    const L = mercariLines();
+    assert.equal(L.line1 - L.line10 - L.line27b, L.net);
+    const html = htmlOf(page());
+    for (const s of ["$85.99", "$9.85", "$18.49", "$57.65", "$6.40", "$92.39", "2026-01-03"])
+      assert.ok(html.includes(s), s);
+    assert.ok(html.includes("so it is a 2026 sale"));
+  });
+
+  test("Mercari's own words, sourced and dated; no fee rate stated", () => {
+    const html = htmlOf(page());
+    assert.match(MERCARI_CHECKED_ON, /^\d{4}-\d{2}-\d{2}$/);
+    for (const s of [
+      MERCARI_1099K_URL,
+      MERCARI_SALES_TAX_URL,
+      MERCARI_COMPLETED_QUOTE,
+      MERCARI_GROSS_QUOTE,
+      MERCARI_SALES_TAX_QUOTE,
+      "https://www.irs.gov/newsroom/form-1099-k-faqs-general-information",
+      "over $20,000 and more than 200 transactions",
+      "We state no Mercari fee rate",
+      '"@type":"FAQPage"',
+    ])
+      assert.ok(html.includes(s), s);
+    assert.ok(!/\d+(\.\d+)?% (selling )?fee/i.test(html));
+    // Mercari's tax is the marketplace's in the app's sales tax report.
+    const st = appFile("src/shared/sales-tax.ts");
+    assert.match(st, /eBay, Poshmark, Mercari/);
+    assert.ok(!/"mercari"/.test(st.slice(st.indexOf("SELLER_COLLECTED"), st.indexOf("]);"))));
+  });
+
+  test("linked from the Mercari platform page, every footer, llms.txt and the sitemap", () => {
+    const link = `href="${BASE_PATH}/mercari-taxes"`;
+    const platform = htmlOf(pages.find((p) => p.path === "/platforms/mercari"));
+    assert.ok(platform.includes(link));
+    assert.ok(platform.includes("three sales worked through"));
+    assert.ok(
+      !htmlOf(pages.find((p) => p.path === "/platforms/ebay")).includes(
+        `${link}>Mercari taxes</a>.</p>`,
+      ),
+    );
+    assert.ok(htmlOf(pages.find((p) => p.path === "/")).includes(link));
+    assert.ok(read("llms.txt").includes(`${BASE_PATH}/mercari-taxes)`));
+    assert.ok(read("sitemap.xml").includes(`${BASE_PATH}/mercari-taxes`));
+  });
+});
+
+describe("the StockX taxes page", () => {
+  const page = () => pages.find((p) => p.path === "/stockx-taxes");
+  const appFile = (rel) =>
+    readFileSync(new URL(`../../seller-books/${rel}`, import.meta.url), "utf8");
+
+  test("each sale's fees at the published Level 1 rates, by hand; the minimum never binds", () => {
+    assert.deepEqual(STOCKX_LEVEL1, {
+      transactionBp: 900,
+      processingBp: 300,
+      minimumFeeCents: 500,
+    });
+    assert.deepEqual(
+      STOCKX_EXAMPLE.map((r) => stockxFees(r.priceCents)),
+      [
+        { transaction: 1980, processing: 660, payout: 19360 },
+        { transaction: 1350, processing: 450, payout: 13200 },
+        { transaction: 855, processing: 285, payout: 8360 },
+      ],
+    );
+    for (const r of STOCKX_EXAMPLE) assert.ok(r.priceCents * 0.09 > STOCKX_LEVEL1.minimumFeeCents);
+    // Below $55.56 the $5.00 minimum takes over.
+    assert.equal(stockxFees(4000).transaction, 500);
+  });
+
+  test("the Schedule C lines, by hand", () => {
+    const L = stockxLines();
+    assert.deepEqual(L, { line1: 46500, line10: 5580, cogs: 33000, payouts: 40920, profit: 7920 });
+    assert.equal(L.line1 - L.line10, L.payouts);
+    assert.ok(L.profit < L.payouts / 5);
+    const html = htmlOf(page());
+    for (const s of [
+      "$465.00",
+      "$55.80",
+      "$330.00",
+      "$409.20",
+      "$79.20",
+      "$19.80",
+      "$2.85",
+      "$83.60",
+    ])
+      assert.ok(html.includes(s), s);
+  });
+
+  test("the app reads StockX's fees from the seller's file, never from a rate", () => {
+    const mapping = appFile("src/shared/column-mapping.ts");
+    assert.match(mapping, /"stockx"/);
+    const mapped = appFile("src/worker/services/importers/mapped.ts");
+    assert.match(mapped, /Math\.abs\(v\)/);
+    assert.doesNotMatch(mapped, /0\.09|900|STOCKX/);
+    assert.match(appFile("src/shared/sales-tax.ts"), /StockX/);
+    assert.match(htmlOf(page()), /not from a rate/);
+  });
+
+  test("StockX's own words, quoted with their sources and the dated check", () => {
+    const html = htmlOf(page());
+    assert.match(STOCKX_CHECKED_ON, /^\d{4}-\d{2}-\d{2}$/);
+    const quoted = (q) => q.replaceAll("'", "&#39;").replaceAll('"', "&quot;");
+    for (const s of [
+      STOCKX_FEES_URL,
+      STOCKX_TAX_URL,
+      STOCKX_EXPORT_URL,
+      "https://www.irs.gov/newsroom/form-1099-k-faqs-general-information",
+      '"@type":"FAQPage"',
+    ])
+      assert.ok(html.includes(s), s);
+    for (const q of [
+      STOCKX_FEES_QUOTE,
+      STOCKX_FEE_BASE_QUOTE,
+      STOCKX_LIVE_QUOTE,
+      STOCKX_LISTINGS_QUOTE,
+      STOCKX_GROSS_QUOTE,
+      STOCKX_HYPERWALLET_QUOTE,
+    ])
+      assert.ok(html.includes(q) || html.includes(quoted(q)), q);
+    for (const u of [STOCKX_FEES_URL, STOCKX_TAX_URL, STOCKX_EXPORT_URL])
+      assert.match(u, /^https:\/\/stockx\.com\//);
+    assert.match(html, /secondary summary/);
+  });
+
+  test("linked from the StockX platform page, every footer, llms.txt and the sitemap", () => {
+    const link = `href="${BASE_PATH}/stockx-taxes"`;
+    assert.ok(htmlOf(pages.find((p) => p.path === "/platforms/stockx")).includes(link));
+    assert.ok(htmlOf(pages.find((p) => p.path === "/")).includes(link));
+    assert.ok(read("llms.txt").includes(`${BASE_PATH}/stockx-taxes)`));
+    assert.ok(read("sitemap.xml").includes(`${BASE_PATH}/stockx-taxes`));
+  });
+});
+
+describe("the Amazon taxes page", () => {
+  const page = () => pages.find((p) => p.path === "/amazon-taxes");
+  const appFile = (rel) =>
+    readFileSync(new URL(`../../seller-books/${rel}`, import.meta.url), "utf8");
+
+  test("the example is the importer's own fixture: every amazon.com row it books, with its total", () => {
+    const lines = appFile("test/fixtures/amazon-date-range-report.csv").trim().split("\n");
+    const h = lines.findIndex((l) => l.startsWith('"date/time"'));
+    const cells = (l) => l.slice(1, -1).split('","');
+    const cols = cells(lines[h]);
+    const at = (row, name) => cells(row)[cols.indexOf(name)];
+    const money = (v) => Math.round(Number(v) * 100);
+    const rows = lines.slice(h + 1);
+    const booked = rows.filter(
+      (l) =>
+        at(l, "marketplace") === "amazon.com" &&
+        !["Transfer", "Something New"].includes(at(l, "type")),
+    );
+    assert.equal(booked.length, AMAZON_EXAMPLE.length);
+    booked.forEach((l, i) => {
+      const r = AMAZON_EXAMPLE[i];
+      assert.equal(r.type, at(l, "type"));
+      assert.ok(r.what.startsWith(at(l, "description")), r.what);
+      assert.equal(r.totalCents, money(at(l, "total")));
+      assert.ok(
+        at(l, "date/time").startsWith(
+          new Date(`${r.date}T12:00:00Z`).toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+            timeZone: "UTC",
+          }),
+        ),
+      );
+    });
+    // Each order's line 1 is product sales + promotional rebates + shipping credits; the refund's line 2 is
+    // the item refunded; line 10 is every fee column (charged positive) of the row.
+    const fees = ["selling fees", "fba fees", "other transaction fees", "Regulatory Fee", "other"];
+    booked.forEach((l, i) => {
+      const r = AMAZON_EXAMPLE[i];
+      const item =
+        money(at(l, "product sales")) +
+        money(at(l, "promotional rebates")) +
+        money(at(l, "shipping credits"));
+      if (r.type === "Order") {
+        assert.equal(r.line1, item);
+        assert.equal(r.line10, -fees.reduce((a, f) => a + money(at(l, f)), 0));
+      }
+      if (r.type === "Refund") {
+        assert.equal(r.line2, -item);
+        assert.equal(r.line10, -fees.reduce((a, f) => a + money(at(l, f)), 0));
+      }
+    });
+    const withheld = booked
+      .filter((l) => at(l, "type") === "Order")
+      .reduce((a, l) => a - money(at(l, "marketplace withheld tax")), 0);
+    assert.equal(withheld, AMAZON_WITHHELD_TAX_CENTS);
+    // The skipped rows are the fixture's.
+    const transfer = rows.find((l) => at(l, "type") === "Transfer");
+    assert.equal(AMAZON_SKIPPED[0].totalCents, money(at(transfer, "total")));
+    const ca = rows.find((l) => at(l, "marketplace") === "amazon.ca");
+    assert.equal(AMAZON_SKIPPED[1].totalCents, money(at(ca, "total")));
+    // The rules the page describes are the importer's and the worksheet's.
+    const imp = appFile("src/worker/services/importers/amazon.ts");
+    assert.match(imp, /transfer: "skip"/);
+    assert.match(imp, /fbainventoryfee: "fulfillment"/);
+    assert.match(imp, /shippingservices: "shipping_label"/);
+    assert.match(imp, /\/subscription\/\.test\(d\)/);
+    assert.match(imp, /only amazon\.com, in USD, is supported/);
+    assert.match(imp, /may belong on line 6 \(other income\)/);
+    const sc = appFile("src/worker/services/books/schedule-c.ts");
+    assert.match(sc, /if \(c\.kind === "shipping_label"\) add\("27b:postage", c\.amountCents\)/);
+    assert.match(
+      sc,
+      /else if \(c\.kind === "subscription"\) add\("27b:software", c\.amountCents\)/,
+    );
+    assert.match(sc, /else add\(c\.kind === "advertising" \? "8" : "10", c\.amountCents\)/);
+    assert.match(sc, /gross \+= s\.itemCents \+ s\.shippingChargedCents/);
+    assert.match(sc, /else returns \+= s\.refundCents/);
+  });
+
+  test("the Schedule C lines, by hand, add back up to the rows' totals", () => {
+    const L = amazonLines();
+    assert.deepEqual(L, {
+      line1: 6999,
+      line2: 2500,
+      line8: 1234,
+      line10: 975,
+      postage: 610,
+      software: 3999,
+      net: -2319,
+    });
+    assert.equal(L.line1 - L.line2 - L.line8 - L.line10 - L.postage - L.software, L.net);
+    const html = htmlOf(page());
+    for (const s of [
+      "$69.99",
+      "$25.00",
+      "$12.34",
+      "$9.75",
+      "$6.10",
+      "$39.99",
+      "−$23.19",
+      "$4.90",
+      "−$200.00",
+    ])
+      assert.ok(html.includes(s), s);
+    assert.ok(!html.includes("Something New"));
+  });
+
+  test("Amazon's own words, sourced and dated; no fee rate stated", () => {
+    const html = htmlOf(page());
+    assert.match(AMAZON_CHECKED_ON, /^\d{4}-\d{2}-\d{2}$/);
+    for (const s of [
+      AMAZON_TAX_URL,
+      esc(AMAZON_TAX_QUOTE),
+      "https://www.irs.gov/newsroom/form-1099-k-faqs-general-information",
+      "https://www.irs.gov/instructions/i1099k",
+      "over $20,000 and more than 200 transactions",
+      "We state no Amazon fee rate",
+      '"@type":"FAQPage"',
+    ])
+      assert.ok(html.includes(s), s);
+    assert.ok(!/\d+(\.\d+)?% (referral |selling )?fee/i.test(html));
+    const st = appFile("src/shared/sales-tax.ts");
+    assert.ok(!/"amazon"/.test(st.slice(st.indexOf("SELLER_COLLECTED"), st.indexOf("]);"))));
+  });
+
+  test("linked from the Amazon platform page, every footer, llms.txt and the sitemap", () => {
+    const link = `href="${BASE_PATH}/amazon-taxes"`;
+    const platform = htmlOf(pages.find((p) => p.path === "/platforms/amazon"));
+    assert.ok(platform.includes(link));
+    assert.ok(platform.includes("one month's report worked through"));
+    assert.ok(
+      !htmlOf(pages.find((p) => p.path === "/platforms/ebay")).includes(
+        `${link}>Amazon taxes</a>.</p>`,
+      ),
+    );
+    assert.ok(htmlOf(pages.find((p) => p.path === "/")).includes(link));
+    assert.ok(read("llms.txt").includes(`${BASE_PATH}/amazon-taxes)`));
+    assert.ok(read("sitemap.xml").includes(`${BASE_PATH}/amazon-taxes`));
+  });
+});
+
+describe("the TikTok Shop taxes page", () => {
+  const page = () => pages.find((p) => p.path === "/tiktok-shop-taxes");
+  const appFile = (rel) =>
+    readFileSync(new URL(`../../seller-books/${rel}`, import.meta.url), "utf8");
+
+  test("the example is the importer's own fixture, row for row", () => {
+    const [head, ...lines] = appFile("test/fixtures/tiktok-shop-statement.csv").trim().split("\n");
+    const cols = head.split(",");
+    const at = (row, name) => row.split(",")[cols.indexOf(name)];
+    const money = (v) => Math.round(Number(v || "0") * 100);
+    const neg = (c) => 0 - c || 0;
+    const booked = lines.filter((l) => at(l, "Currency") === "USD" && at(l, "Type") !== "Reserve");
+    assert.equal(lines.length - booked.length, 2, "the GBP row and the Reserve row are skipped");
+    assert.equal(booked.length, TIKTOK_EXAMPLE.length);
+    booked.forEach((l, i) => {
+      const r = TIKTOK_EXAMPLE[i];
+      assert.equal(r.totalCents, money(at(l, "Total settlement amount")), r.title);
+      const type = at(l, "Type");
+      if (type === "Order") {
+        const sale =
+          money(at(l, "Gross sales")) +
+          money(at(l, "Seller discount")) +
+          money(at(l, "Customer-paid shipping fee"));
+        assert.equal(r.saleCents, sale, r.title);
+        assert.equal(r.refundCents, neg(money(at(l, "Gross sales refund"))), r.title);
+        const fees = ["Referral fee", "Transaction fee", "Refund administration fee"]
+          .map((c) => neg(money(at(l, c))))
+          .reduce((a, b) => a + b, 0);
+        assert.equal(r.feesCents, fees, r.title);
+        assert.equal(r.affiliateCents, neg(money(at(l, "Affiliate commission"))), r.title);
+        // Label postage: buyer-paid shipping less the net Shipping column (the importer's rule).
+        assert.equal(
+          r.shipCents,
+          money(at(l, "Customer-paid shipping fee")) - money(at(l, "Shipping")),
+          r.title,
+        );
+        assert.equal(r.salesTaxCents, r.refundCents ? 0 : money(at(l, "Sales tax payment")));
+        assert.equal(r.kind, r.refundCents ? "refunded" : "order");
+      } else {
+        const adj = money(at(l, "Adjustment amount"));
+        if (/reimbursement/i.test(type)) assert.equal(r.shipCents, -adj, r.title);
+        else assert.equal(r.feesCents, -adj, r.title);
+      }
+      assert.equal(
+        r.saleCents - r.refundCents - r.feesCents - r.affiliateCents - r.shipCents,
+        r.totalCents,
+        r.title,
+      );
+    });
+    const imp = appFile("src/worker/services/importers/tiktok.ts");
+    assert.match(imp, /\["affiliateCommission", "advertising"\]/);
+    assert.match(imp, /\["referralFee", "commission"\]/);
+    assert.match(imp, /\["refundAdminFee", "commission"\]/);
+    assert.match(
+      imp,
+      /if \(\/shipping\|logistic\|label\|postage\/\.test\(t\)\) return "shipping_label"/,
+    );
+    assert.match(imp, /\/reserve\|payout\|withdraw\|transfer\/\.test\(t\)\) return "skip"/);
+    assert.match(imp, /only US shops, in USD, are supported/);
+    const sc = appFile("src/worker/services/books/schedule-c.ts");
+    assert.match(sc, /gross \+= s\.itemCents \+ s\.shippingChargedCents/);
+    assert.match(sc, /add\(f\.kind === "advertising" \? "8" : "10", f\.amountCents\)/);
+    assert.match(sc, /if \(c\.kind === "shipping_label"\) add\("27b:postage", c\.amountCents\)/);
+  });
+
+  test("the Schedule C lines, by hand", () => {
+    assert.deepEqual(tiktokLines(), {
+      line1: 9199,
+      line2: 3000,
+      line8: 640,
+      line10: 578,
+      line27b: 1224,
+      net: 3757,
+      salesTax: 431,
+    });
+    const L = tiktokLines();
+    assert.equal(L.line1 - L.line2 - L.line8 - L.line10 - L.line27b, L.net);
+    const html = htmlOf(page());
+    for (const s of ["$91.99", "$30.00", "$6.40", "$5.78", "$12.24", "$37.57", "$4.31", "$3.25"])
+      assert.ok(html.includes(s), s);
+  });
+
+  test("sources linked, the check dated, FAQ markup present", () => {
+    const html = htmlOf(page());
+    assert.match(TIKTOK_CHECKED_ON, /^\d{4}-\d{2}-\d{2}$/);
+    assert.match(TIKTOK_1099K_FAQ_URL, /^https:\/\/seller-us\.tiktok\.com\/university\//);
+    assert.ok(
+      html.includes(TIKTOK_1099K_FAQ_URL) ||
+        html.includes(TIKTOK_1099K_FAQ_URL.replaceAll("&", "&amp;")),
+      "TikTok Shop's 1099-K FAQ",
+    );
+    for (const s of [
+      "https://www.irs.gov/newsroom/form-1099-k-faqs-general-information",
+      '"@type":"FAQPage"',
+    ])
+      assert.ok(html.includes(s), s);
+  });
+
+  test("linked from the TikTok Shop platform page, every footer, llms.txt and the sitemap", () => {
+    const link = `href="${BASE_PATH}/tiktok-shop-taxes"`;
+    assert.ok(
+      htmlOf(pages.find((p) => p.path === "/platforms/tiktok-shop")).includes(
+        "one statement worked through",
+      ),
+    );
+    assert.ok(htmlOf(pages.find((p) => p.path === "/")).includes(link));
+    assert.ok(read("llms.txt").includes(`${BASE_PATH}/tiktok-shop-taxes)`));
+    assert.ok(read("sitemap.xml").includes(`${BASE_PATH}/tiktok-shop-taxes`));
+  });
+});
+
+describe("the Etsy taxes page", () => {
+  const page = () => pages.find((p) => p.path === "/etsy-taxes");
+  const appFile = (rel) =>
+    readFileSync(new URL(`../../seller-books/${rel}`, import.meta.url), "utf8");
+  const cells = (line) => {
+    const out = [];
+    let cur = "";
+    let q = false;
+    for (const c of line) {
+      if (c === '"') q = !q;
+      else if (c === "," && !q) {
+        out.push(cur);
+        cur = "";
+      } else cur += c;
+    }
+    out.push(cur);
+    return out;
+  };
+  const table = (rel) => {
+    const [head, ...rest] = appFile(rel).trim().split("\n");
+    const cols = cells(head);
+    return rest.map(cells).map((r) => (name) => r[cols.indexOf(name)]);
+  };
+  const money = (v) => (!v || v === "--" ? 0 : Math.round(Number(v.replace(/[$,]/g, "")) * 100));
+
+  test("the example is the importer's own two fixtures, row for row", () => {
+    const orders = table("test/fixtures/etsy-sold-orders.csv");
+    assert.equal(orders.length, ETSY_EXAMPLE.orders.length);
+    orders.forEach((at, i) => {
+      const o = ETSY_EXAMPLE.orders[i];
+      assert.equal(o.id, at("Order ID"));
+      assert.equal(o.valueCents, money(at("Order Value")));
+      assert.equal(o.discountCents, money(at("Discount Amount")));
+      assert.equal(o.shippingCents, money(at("Shipping")) - money(at("Shipping Discount")));
+      assert.equal(o.taxCents, money(at("Sales Tax")));
+      assert.equal(o.totalCents, money(at("Order Total")));
+      assert.equal(o.processingCents, money(at("Card Processing Fees")));
+      assert.equal(at("Currency"), "USD");
+      assert.equal(at("Status"), "Completed");
+    });
+    const st = table("test/fixtures/etsy-statement.csv");
+    const net = (pred) => st.filter(pred).map((at) => money(at("Net")));
+    const E = ETSY_EXAMPLE;
+    assert.deepEqual(
+      net((at) => at("Title").startsWith("Transaction fee:")),
+      [-E.transactionCents],
+    );
+    assert.deepEqual(
+      net((at) => at("Title").startsWith("Transaction fee (shipping)")),
+      [-E.transactionShippingCents],
+    );
+    assert.deepEqual(
+      net((at) => at("Title") === "Listing fee"),
+      [-E.listingCents],
+    );
+    assert.deepEqual(
+      net((at) => at("Type") === "Shipping"),
+      [-E.labelCents],
+    );
+    assert.deepEqual(
+      net((at) => at("Type") === "Marketing"),
+      [-E.adsCents],
+    );
+    assert.deepEqual(
+      net((at) => at("Type") === "Refund"),
+      [-E.refundCents],
+    );
+    assert.deepEqual(
+      net((at) => at("Title") === "Credit for transaction fee"),
+      [E.feeCreditCents],
+    );
+    // Everything else is skipped: the sale, the processing fee (on the Orders file), the tax and the deposit.
+    const used = (at) =>
+      /^Transaction fee|^Listing fee$|^Credit for transaction fee$/.test(at("Title")) ||
+      ["Shipping", "Marketing", "Refund"].includes(at("Type"));
+    assert.deepEqual(
+      st.filter((at) => !used(at)).map((at) => at("Type")),
+      ["Sale", "Fee", "Tax", "Deposit"],
+    );
+    assert.equal(st.filter((at) => !used(at))[1]("Title"), "Processing fee");
+    // The importer and Schedule C code do what the page says.
+    const imp = appFile("src/worker/services/importers/etsy.ts");
+    assert.match(imp, /itemCents: Math\.max\(0, value - discount\)/);
+    assert.match(imp, /shippingChargedCents: Math\.max\(0, shipping - shipDiscount\)/);
+    assert.match(imp, /pushFee\(fees, "payment_processing", row\.get\("cardFees"\)/);
+    assert.match(imp, /if \(\/processing fee\/\.test\(t\)\) return "skip"/);
+    assert.match(
+      imp,
+      /type === "sale" \|\| type === "deposit" \|\| type === "payment" \|\| type === "tax"/,
+    );
+    assert.match(imp, /type === "marketing"\s*\? "advertising"/);
+    const sc = appFile("src/worker/services/books/schedule-c.ts");
+    assert.match(sc, /gross \+= s\.itemCents \+ s\.shippingChargedCents/);
+    assert.match(sc, /if \(c\.kind === "shipping_label"\) add\("27b:postage", c\.amountCents\)/);
+    assert.match(sc, /add\(c\.kind === "advertising" \? "8" : "10", c\.amountCents\)/);
+  });
+
+  test("the Schedule C lines and Etsy's 6.5%, by hand", () => {
+    assert.deepEqual(etsyLines(), {
+      line1: 11270,
+      line2: 2000,
+      line8: 300,
+      line10: 562,
+      line27b: 510,
+      tax: 662,
+      net: 7898,
+    });
+    // The app's own books test nets Etsy's May at $92.70 - $8.62 - $5.10: the same $78.98.
+    assert.equal(9270 - 862 - 510, etsyLines().net);
+    // 6.5% of $34.20 is $2.223, of $6.50 $0.4225, of $20.00 $1.30, of $72.00 $4.68.
+    assert.equal(etsyTransactionFeeCents(3420), ETSY_EXAMPLE.transactionCents);
+    assert.equal(etsyTransactionFeeCents(650), ETSY_EXAMPLE.transactionShippingCents);
+    assert.equal(etsyTransactionFeeCents(2000), ETSY_EXAMPLE.feeCreditCents);
+    assert.equal(etsyTransactionFeeCents(7200), 468);
+    const html = htmlOf(page());
+    for (const s of [
+      "$112.70",
+      "$20.00",
+      "$3.00",
+      "$5.62",
+      "$5.10",
+      "$6.62",
+      "$78.98",
+      "$4.68",
+      "$34.20",
+    ])
+      assert.ok(html.includes(s), s);
+  });
+
+  test("Etsy's words quoted with their sources; the sample's gaps said", () => {
+    const html = htmlOf(page());
+    assert.match(ETSY_CHECKED_ON, /^\d{4}-\d{2}-\d{2}$/);
+    for (const s of [
+      ETSY_FEES_URL,
+      ETSY_TAX_URL,
+      ETSY_TRANSACTION_QUOTE,
+      ETSY_TRANSACTION_SHIPPING_QUOTE,
+      ETSY_LISTING_QUOTE,
+      "One invented month",
+      "it has no transaction fee rows for order 3022222222",
+      "The sample's processing fees are invented",
+      "https://www.irs.gov/newsroom/form-1099-k-faqs-general-information",
+      "over $20,000 and more than 200 transactions",
+      '"@type":"FAQPage"',
+    ])
+      assert.ok(html.includes(s.replaceAll("'", "&#39;")) || html.includes(s), s);
+  });
+
+  test("linked from the Etsy platform page, every footer, llms.txt and the sitemap", () => {
+    const link = `href="${BASE_PATH}/etsy-taxes"`;
+    const plat = htmlOf(pages.find((p) => p.path === "/platforms/etsy"));
+    assert.ok(plat.includes(link));
+    assert.ok(plat.includes("one month of the Orders file and statement worked through"));
+    assert.ok(htmlOf(pages.find((p) => p.path === "/")).includes(link));
+    assert.ok(read("llms.txt").includes(`${BASE_PATH}/etsy-taxes)`));
+    assert.ok(read("sitemap.xml").includes(`${BASE_PATH}/etsy-taxes`));
+  });
+});
+
+describe("the Depop taxes page", () => {
+  const page = () => pages.find((p) => p.path === "/depop-taxes");
+  const appFile = (rel) =>
+    readFileSync(new URL(`../../seller-books/${rel}`, import.meta.url), "utf8");
+
+  test("the example is the importer's own fixture, row for row", () => {
+    const [head, ...lines] = appFile("test/fixtures/depop-sales.csv").trim().split("\n");
+    const cols = head.split(",");
+    const at = (row, name) => row.split(",")[cols.indexOf(name)];
+    const money = (v) => (v ? Math.round(Number(v.replace("$", "")) * 100) : 0);
+    assert.equal(lines.length, DEPOP_EXAMPLE.length);
+    lines.forEach((l, i) => {
+      const r = DEPOP_EXAMPLE[i];
+      assert.equal(r.title, at(l, "Description"));
+      assert.equal(r.itemCents, money(at(l, "Item price")));
+      assert.equal(r.shippingCents, money(at(l, "Buyer shipping cost")));
+      assert.equal(r.labelCents, money(at(l, "USPS Cost")));
+      assert.equal(r.taxCents, money(at(l, "Sales tax")));
+      assert.equal(r.paymentFeeCents, money(at(l, "Depop Payments fee")));
+      assert.equal(r.depopFeeCents, money(at(l, "Depop fee")));
+      assert.equal(r.boostCents, money(at(l, "Boosting fee")));
+      assert.equal(r.refundCents, money(at(l, "Refunded")));
+      assert.equal(r.netCents, money(at(l, "Total")));
+      // The total paid is the sale less the label and the fees; the sales tax is not in it.
+      assert.equal(
+        r.netCents,
+        r.itemCents +
+          r.shippingCents -
+          r.labelCents -
+          r.paymentFeeCents -
+          r.depopFeeCents -
+          r.boostCents,
+      );
+    });
+    // The importer files the columns where the page says, and the worksheet groups them so.
+    const imp = appFile("src/worker/services/importers/depop.ts");
+    assert.match(imp, /pushFee\(fees, "payment_processing", row\.get\("paymentFee"\)/);
+    assert.match(imp, /pushFee\(fees, "commission", row\.get\("sellingFee"\)/);
+    assert.match(imp, /pushFee\(fees, "advertising", row\.get\("boostingFee"\)/);
+    assert.match(imp, /shippingLabelCents: abs\(parseMoney\(row\.get\("labelCost"\)\)\)/);
+    assert.match(imp, /kind: "refund"/);
+    assert.match(imp, /refund recorded on the sale date/);
+    const sc = appFile("src/worker/services/books/schedule-c.ts");
+    assert.match(sc, /gross \+= s\.itemCents \+ s\.shippingChargedCents/);
+    assert.match(sc, /else returns \+= s\.refundCents/);
+    assert.match(sc, /add\(f\.kind === "advertising" \? "8" : "10", f\.amountCents\)/);
+    // Depop is a marketplace in the app's sales tax report.
+    const st = appFile("src/shared/sales-tax.ts");
+    assert.ok(!/"depop"/.test(st.slice(st.indexOf("SELLER_COLLECTED"), st.indexOf("]);"))));
+  });
+
+  test("the Schedule C lines, by hand", () => {
+    assert.deepEqual(depopLines(), {
+      line1: 12200,
+      line2: 9500,
+      line8: 176,
+      line10: 524,
+      line27b: 1740,
+      tax: 936,
+      net: 9760,
+    });
+    const L = depopLines();
+    assert.equal(L.line1 - L.line8 - L.line10 - L.line27b, L.net);
+    const html = htmlOf(page());
+    for (const s of ["$122.00", "$95.00", "$1.76", "$5.24", "$17.40", "$9.36", "$97.60", "$78.65"])
+      assert.ok(html.includes(s), s);
+  });
+
+  test("no Depop rate stated as fact; sources and the dated check", () => {
+    const html = htmlOf(page());
+    assert.match(DEPOP_CHECKED_ON, /^\d{4}-\d{2}-\d{2}$/);
+    assert.ok(html.includes(`did not load when we checked (${DEPOP_CHECKED_ON})`));
+    assert.ok(html.includes("we state no processing or boosting rate as Depop's"));
+    assert.ok(!/3\.3%|\$0\.45|8%|12%/.test(html), "no third-party rate");
+    for (const s of [
+      DEPOP_FEE_NEWS_URL,
+      DEPOP_FEE_NEWS_QUOTE,
+      "https://www.irs.gov/newsroom/form-1099-k-faqs-general-information",
+      "over $20,000 and more than 200 transactions",
+      '"@type":"FAQPage"',
+    ])
+      assert.ok(html.includes(s), s);
+  });
+
+  test("linked from the Depop platform page, every footer, llms.txt and the sitemap", () => {
+    const link = `href="${BASE_PATH}/depop-taxes"`;
+    assert.ok(htmlOf(pages.find((p) => p.path === "/platforms/depop")).includes(link));
+    assert.ok(!htmlOf(pages.find((p) => p.path === "/platforms/ebay")).includes("Taxes on Depop"));
+    assert.ok(htmlOf(pages.find((p) => p.path === "/")).includes(link));
+    assert.ok(read("llms.txt").includes(`${BASE_PATH}/depop-taxes)`));
+    assert.ok(read("sitemap.xml").includes(`${BASE_PATH}/depop-taxes`));
   });
 });
 
@@ -1394,6 +2202,97 @@ describe("the sell-through page", () => {
   });
 });
 
+describe("the reconcile payouts page", () => {
+  const page = () => pages.find((p) => p.path === "/reconcile-payouts");
+  // The app's own deposit check (TypeScript, loaded by Node's type stripping).
+  const check = async (exclude = DEPOSIT_EXAMPLE.exclude) => {
+    const { reconcilePayouts } = await import("../../seller-books/src/shared/reconcile-payouts.ts");
+    const { PLATFORMS, PLATFORM_LABELS } = await import("../../seller-books/src/shared/enums.ts");
+    const ex = DEPOSIT_EXAMPLE;
+    return reconcilePayouts({
+      from: ex.from,
+      to: ex.to,
+      deposits: ex.deposits,
+      books: ex.books,
+      exclude,
+      platforms: PLATFORMS,
+      labels: PLATFORM_LABELS,
+    });
+  };
+
+  test("the worked example's figures are what the app's deposit check gives", async () => {
+    const r = await check();
+    const f = depositExampleFigures();
+    assert.deepEqual(r.months, f.months);
+    assert.equal(r.otherDepositsCents, f.otherDepositsCents);
+    assert.deepEqual(
+      r.platforms.map((p) => p.platform),
+      f.platforms.map((p) => p.platform),
+    );
+    for (const mine of f.platforms) {
+      const app = r.platforms.find((p) => p.platform === mine.platform);
+      assert.equal(app.label, mine.label);
+      for (const k of ["expectedCents", "depositsCents", "depositCount", "gapCents", "status"])
+        assert.equal(app[k], mine[k], `${mine.platform} ${k}`);
+      assert.deepEqual(app.months, mine.months, `${mine.platform} months`);
+    }
+    // Every deposit the page names a platform for is matched to it by the app.
+    const matched = Object.fromEntries(r.deposits.map((d) => [d.line, d.platform]));
+    assert.equal(matched[25], null, "the Zelle line names no platform");
+    assert.equal(matched[17], "amazon");
+  });
+
+  test("the findings the page describes are the ones the app writes", async () => {
+    const r = await check();
+    const has = (re) =>
+      assert.ok(
+        r.findings.some((x) => re.test(x)),
+        `no finding ${re}`,
+      );
+    has(
+      /^Mercari, 2026-09: \$112\.00 deposited and no Mercari sales in the books that month or the month before/,
+    );
+    has(/^Mercari: \$201\.70 more deposited than the books expect/);
+    has(/^Poshmark: the books expect \$251\.20 in payouts over these months and no deposit/);
+    has(/^eBay: deposits of \$1,265\.50 are within \$201\.90 of the \$1,346\.00 the books expect/);
+    has(/^\$45\.00 of other money in names no platform/);
+    // August's Mercari deposits follow July's sales, so the app names no August finding (as the page says).
+    assert.ok(!r.findings.some((x) => x.startsWith("Mercari, 2026-08")));
+    // Left ticked, the Amazon refund reads as Amazon sales missing from the books.
+    const unticked = await check([]);
+    assert.equal(unticked.platforms.find((p) => p.platform === "amazon")?.status, "no_books");
+  });
+
+  test("it leads with the formula, shows the figures, and has FAQ JSON-LD", () => {
+    const html = htmlOf(page());
+    assert.match(
+      html,
+      /<p class="lead"><strong>What a platform should have paid you for a month = /,
+    );
+    for (const s of [
+      "$1,346.00",
+      "$1,265.50",
+      "$80.50 short",
+      "$201.70 over",
+      "$251.20",
+      "$112.00",
+      "$23.99",
+      "$45.00",
+    ])
+      assert.ok(html.includes(s), `${s} is not on the page`);
+    assert.ok(html.includes('"@type":"FAQPage"') || html.includes('"@type": "FAQPage"'));
+    assert.match(html, /invented/);
+  });
+
+  test("the deposit check card links to it, and it is in llms.txt and the sitemap", () => {
+    assert.equal(FEATURES.find((f) => f.key === "deposit-check").guide, "/reconcile-payouts");
+    const link = `href="${BASE_PATH}/reconcile-payouts"`;
+    assert.ok(htmlOf(pages.find((p) => p.path === "/1099-k")).includes(link));
+    assert.ok(read("llms.txt").includes(`${BASE_PATH}/reconcile-payouts)`));
+    assert.ok(read("sitemap.xml").includes(`${BASE_PATH}/reconcile-payouts<`));
+  });
+});
+
 describe("feature cards on the home page", () => {
   // The stills carry "what it does"; each card is a short summary, the full text behind a
   // disclosure (still in the HTML and llms-full.txt), and a link to its guide page.
@@ -1438,5 +2337,64 @@ describe("feature cards on the home page", () => {
       if (f.guide) assert.ok(linksTo(card[0], `${BASE_PATH}${f.guide}`), `${f.key}: no guide link`);
     }
     assert.ok(read("llms-full.txt").includes(FEATURES[0].body.slice(0, 80)));
+  });
+});
+
+describe("wide tables stack on a phone", () => {
+  // stackTables (src/html.mjs) gives every table with a header row of STACK_MIN_COLUMNS or more
+  // columns class="table-stack" and a data-label on each body cell after the first, which
+  // assets/site.css lays out as one card per row under 640 px. Measured at 390 px: 15 of 42 tables
+  // scrolled inside their box before, 0 after.
+  test("it labels each body cell with its column header, and leaves the first cell and narrow tables alone", () => {
+    const wide = `<table>
+<thead><tr><th scope="col">Order</th><th scope="col">Item &amp; shipping</th><th scope="col">Fees</th><th scope="col">Net</th></tr></thead>
+<tbody><tr><th scope="row">Jeans</th><td>$45.00</td><td class="nowrap">$6.34</td><td></td></tr></tbody>
+</table>`;
+    assert.equal(
+      stackTables(wide),
+      `<table class="table-stack">
+<thead><tr><th scope="col">Order</th><th scope="col">Item &amp; shipping</th><th scope="col">Fees</th><th scope="col">Net</th></tr></thead>
+<tbody><tr><th scope="row">Jeans</th><td data-label="Item &amp; shipping">$45.00</td><td class="nowrap" data-label="Fees">$6.34</td><td data-label="Net"></td></tr></tbody>
+</table>`,
+    );
+    const narrow = `<table><thead><tr><th>A</th><th>B</th><th>C</th></tr></thead><tbody><tr><td>1</td><td>2</td><td>3</td></tr></tbody></table>`;
+    assert.equal(STACK_MIN_COLUMNS, 4);
+    assert.equal(stackTables(narrow), narrow);
+    const noHead = `<table><tbody><tr><th scope="row">Sales</th><td>$1</td><td>$2</td><td>$3</td></tr></tbody></table>`;
+    assert.equal(stackTables(noHead), noHead);
+    const markupHead = `<table><thead><tr><th>A</th><th><abbr>B</abbr></th><th>C</th><th>D</th></tr></thead><tbody><tr><td>1</td><td>2</td><td>3</td><td>4</td></tr></tbody></table>`;
+    assert.equal(stackTables(markupHead), markupHead);
+  });
+
+  test("every built table with four or more header columns stacks, with a label on every cell after the first", () => {
+    let stacked = 0;
+    for (const page of pages) {
+      const html = htmlOf(page);
+      for (const [, attrs, inner] of html.matchAll(/<table([^>]*)>([\s\S]*?)<\/table>/g)) {
+        const head = inner.match(/<thead>([\s\S]*?)<\/thead>/);
+        const cols = head ? [...head[1].matchAll(/<th\b/g)].length : 0;
+        if (cols < STACK_MIN_COLUMNS) {
+          assert.doesNotMatch(attrs, /table-stack/, page.path);
+          continue;
+        }
+        stacked++;
+        assert.match(attrs, /class="table-stack"/, page.path);
+        const body = inner.slice(head.index + head[0].length);
+        for (const [row] of body.matchAll(/<tr\b[\s\S]*?<\/tr>/g)) {
+          const cells = [...row.matchAll(/<(td|th)\b([^>]*)>/g)];
+          assert.equal(cells.length, cols, `${page.path}: a row's cells match its header`);
+          for (const [, , a] of cells.slice(1)) assert.match(a, /data-label="[^"]+"/, page.path);
+        }
+      }
+    }
+    assert.ok(stacked >= 14, `stacked ${stacked}`);
+  });
+
+  test("site.css stacks .table-stack only on a phone", () => {
+    const css = readFileSync(new URL("../assets/site.css", import.meta.url), "utf8");
+    assert.match(
+      css,
+      /@media \(max-width: 640px\) \{[\s\S]*?\.table-stack \[data-label\]::before \{\s*content: attr\(data-label\);/,
+    );
   });
 });

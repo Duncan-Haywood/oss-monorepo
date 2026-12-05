@@ -1,7 +1,7 @@
 // The job's preliminary notice of right to lien, where the state's statute prescribes one
 // (Arizona's preliminary twenty day notice, § 33-992.01, with the § 33-992.02 acknowledgment of
 // receipt, California's §§ 8102 and 8202 for private works, Florida's Notice to Owner, § 713.06(2)(c), Michigan's
-// notice of furnishing, MCL 570.1109, Texas'
+// notice of furnishing, MCL 570.1109, Ohio's notice of furnishing, § 1311.05, Texas'
 // notices of claim for unpaid labor or materials and for unpaid retainage, §§ 53.056 and 53.057, and
 // Wyoming's § 29-10-101(a) today, from packages/lien-waivers). Where a state has more than one, the
 // user picks which to print; Texas also gets its monthly deadlines (tx-notice-dates.tsx). The values come from the job and the company; the user checks them, adds
@@ -16,8 +16,10 @@ import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { api, downloadPost } from "../lib/api";
 import { CaNoticeLog } from "./ca-notice-log";
+import { CompanyAddressHint } from "./company-details";
 import { ErrorText } from "./error";
 import { FlNoticeLog } from "./fl-notice-log";
+import { StateSelect } from "./state-select";
 import { TxNoticeDates } from "./tx-notice-dates";
 import { TxNoticeLog } from "./tx-notice-log";
 
@@ -26,6 +28,7 @@ const STATE_NAMES: Record<string, string> = {
   CA: "California",
   FL: "Florida",
   MI: "Michigan",
+  OH: "Ohio",
   TX: "Texas",
   WY: "Wyoming",
 };
@@ -37,6 +40,10 @@ export function LienNoticesPanel(props: { orgId: string; base: string }) {
   const q = useQuery({ queryKey: ["notices", url], queryFn: () => api<NoticeOverviewDto>(url) });
   const o = q.data;
   const [formId, setFormId] = useState("");
+  // The job's property state (from the new-job form or the lien panel) preselects the picker.
+  useEffect(() => {
+    if (o?.state && !state) setState(o.state);
+  }, [o?.state, state]);
   const notice = o?.notices.find((n) => n.id === formId) ?? o?.notices[0];
   const [values, setValues] = useState<Record<string, string>>({});
   useEffect(() => {
@@ -46,7 +53,7 @@ export function LienNoticesPanel(props: { orgId: string; base: string }) {
 
   const print = useMutation({
     mutationFn: () => {
-      if (!notice) throw new Error("Enter the job's state first");
+      if (!notice) throw new Error("Choose the job's state first");
       const fields: Record<string, string> = {};
       for (const f of notice.fields) {
         const v = values[f.key]?.trim();
@@ -83,14 +90,19 @@ export function LienNoticesPanel(props: { orgId: string; base: string }) {
           </p>
         )}
         {o?.enabled && (
-          <label>
+          <label htmlFor="notice-state">
             <span className="text-slate-600">Job's state</span>{" "}
-            <input
-              className="input w-20 uppercase"
-              maxLength={2}
+            <StateSelect
+              id="notice-state"
               value={state}
-              onChange={(e) => setState(e.target.value.toUpperCase())}
-              aria-label="Job's state for the notice (two letters)"
+              onChange={setState}
+              saved={o.state}
+              ariaLabel="Job's state for the notice"
+              lead={{
+                codes: o.states,
+                label: "Statutory notice in PayApps",
+                otherLabel: "No statutory notice in PayApps",
+              }}
             />
           </label>
         )}
@@ -135,6 +147,7 @@ export function LienNoticesPanel(props: { orgId: string; base: string }) {
                   {n}
                 </p>
               ))}
+              <CompanyAddressHint orgId={orgId} fields={notice.fields} prefill={o.prefill} />
             </div>
             <div className="grid gap-2 sm:grid-cols-2">
               {notice.fields.map((f) => (

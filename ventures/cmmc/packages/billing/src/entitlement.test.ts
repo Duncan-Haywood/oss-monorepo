@@ -73,4 +73,13 @@ describe("checkQuota", () => {
     assert.equal(checkQuota(5, 7).remaining, 0);
     assert.equal(checkQuota(5, 3, 3).allowed, false);
   });
+
+  it("fails closed on negative or non-finite requests and a negative counter", () => {
+    assert.equal(checkQuota(5, 5, -10).allowed, false);
+    assert.equal(checkQuota(5, 0, Number.NaN).allowed, false);
+    assert.equal(checkQuota(5, 0, Number.NEGATIVE_INFINITY).allowed, false);
+    assert.equal(checkQuota(5, -100).remaining, 5);
+    assert.equal(checkQuota(5, 4, 0).allowed, true);
+    assert.equal(checkQuota(Number.POSITIVE_INFINITY, 10).allowed, true);
+  });
 });

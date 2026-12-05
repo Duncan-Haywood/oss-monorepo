@@ -1,12 +1,34 @@
 // Schedule C worksheet, 1099-K threshold notes (with sources), a 1099-K checked against the books, and members.
-import { PLATFORM_LABELS, PLATFORMS, type Platform } from "@shared/enums";
+import {
+  type MemberRole,
+  PLATFORM_LABELS,
+  PLATFORMS,
+  type Platform,
+  ROLE_RANK,
+} from "@shared/enums";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { EmptyRangeHint, useBooksSpan } from "../components/empty-range";
+import {
+  draftFrom,
+  Form8829Fields,
+  type Form8829Input,
+  Form8829Lines,
+  type Form8829Result,
+  inputFrom,
+  type PriorForm8829,
+} from "../components/form-8829";
+import {
+  type PartIVLine,
+  PartIVLines,
+  type Vehicle,
+  VehicleForm,
+} from "../components/vehicle-card";
 import { api, orgPath, usd } from "../lib/api";
 import { apiUrl } from "../lib/base-path";
 import { useOrgId } from "./org";
-import { ErrorText } from "./public";
+import { ErrorText, useMe } from "./public";
 
 interface ScLine {
   line: string;
@@ -36,6 +58,12 @@ interface Worksheet {
     unpricedMiles: number;
   } | null;
   homeOffice: HomeOffice | null;
+  form8829?: Form8829Result | null;
+  priorForm8829?: PriorForm8829 | null;
+  /** Form 8995 lines 2, 3, 4 and 16 for this business (services/books/qbi-carryforward.ts). */
+  form8995?: { lines: ScLine[]; source: "typed" | "books"; savedFigures: boolean };
+  vehicle: Vehicle | null;
+  partIV: { lines: PartIVLine[] };
   openingInventory: { booksCents: number; filedCents: number | null };
   unlinkedSales: {
     orders: number;
@@ -44,6 +72,21 @@ interface Worksheet {
     itemsOnHandCents: number;
   } | null;
   depreciation: Depreciation | null;
+  donations: {
+    items: {
+      title: string;
+      sku: string | null;
+      acquiredDate: string;
+      donatedDate: string;
+      costCents: number;
+      valueCents: number;
+      fromOpening: boolean;
+      deductibleCents: number;
+    }[];
+    costCents: number;
+    openingCostCents: number;
+    deductibleCents: number;
+  } | null;
 }
 
 type DepMethod = "bonus" | "section_179" | "no_bonus";
@@ -241,21 +284,33 @@ interface HomeOffice {
   officeSqft: number;
   homeSqft: number | null;
   months: number[];
+  regular?: Form8829Input | null;
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const ALL_MONTHS = MONTHS.map((_, i) => i + 1);
 
-/** Line 30 by the simplified method: the space, the whole home and the months, saved per tax year. */
+/**
+ * Line 30: the space, the whole home and the months, saved per tax year, by the simplified method or by
+ * Form 8829 (the regular method, from the home's actual costs).
+ */
 function HomeOfficeCard({
   orgId,
   year,
   saved,
+  result,
+  prior,
 }: {
   orgId: string;
   year: number;
   saved: HomeOffice | null;
+  result: Form8829Result | null;
+  prior: PriorForm8829 | null;
 }) {
+  const [method, setMethod] = useState<"simplified" | "regular">(
+    saved?.regular ? "regular" : "simplified",
+  );
+  const [draft, setDraft] = useState(() => draftFrom(saved?.regular, prior));
   const qc = useQueryClient();
   const [office, setOffice] = useState(saved ? String(saved.officeSqft) : "");
   const [home, setHome] = useState(saved?.homeSqft != null ? String(saved.homeSqft) : "");
@@ -268,7 +323,8 @@ function HomeOfficeCard({
         body: {
           officeSqft: Math.round(Number(office)),
           homeSqft: home.trim() ? Math.round(Number(home)) : null,
-          months,
+          months: method === "regular" ? ALL_MONTHS : months,
+          regular: method === "regular" ? inputFrom(draft) : null,
         },
       }),
     onSuccess: done,
@@ -283,15 +339,48 @@ function HomeOfficeCard({
     );
   return (
     <section className="card space-y-3" data-testid="home-office">
-      <h2 className="font-medium">Line 30: business use of your home (simplified method)</h2>
-      <p className="text-sm text-stone-600">
-        $5 a square foot of the space you use for the business, at most 300 square feet, for the
-        months you used it, and never more than line 29. Nothing above that limit carries to next
-        year under this method. A space usually has to be used regularly and only for the business;
-        storing your inventory is an exception when your home is the business's only fixed location
-        (IRS Publication 587). Whether your space qualifies, and whether Form 8829's actual expenses
-        would give more, is for you or your preparer.
-      </p>
+      <h2 className="font-medium">Line 30: business use of your home</h2>
+      <div className="flex flex-wrap gap-4 text-sm" role="radiogroup" aria-label="Method">
+        <label className="flex items-center gap-1">
+          <input
+            type="radio"
+            name="home-office-method"
+            checked={method === "simplified"}
+            onChange={() => setMethod("simplified")}
+          />
+          Simplified method
+        </label>
+        <label className="flex items-center gap-1">
+          <input
+            type="radio"
+            name="home-office-method"
+            checked={method === "regular"}
+            onChange={() => setMethod("regular")}
+          />
+          Form 8829 (actual costs)
+        </label>
+      </div>
+      {method === "regular" ? (
+        <p className="text-sm text-stone-600">
+          Form 8829 takes the business share (business square feet over the whole home's) of the
+          home's mortgage interest, taxes, insurance, rent, utilities and repairs, plus depreciation
+          if you own it, held to line 29; what the limit cuts carries to next year. A space usually
+          has to be used regularly and only for the business; storing your inventory counts even
+          when the space is not only for the business, if your home is the business's only fixed
+          location (Instructions for Form 8829). Depreciation you take lowers the home's basis when
+          you sell it. Whether your space qualifies, and which method to use, is for you or your
+          preparer.
+        </p>
+      ) : (
+        <p className="text-sm text-stone-600">
+          $5 a square foot of the space you use for the business, at most 300 square feet, for the
+          months you used it, and never more than line 29. Nothing above that limit carries to next
+          year under this method. A space usually has to be used regularly and only for the
+          business; storing your inventory is an exception when your home is the business's only
+          fixed location (IRS Publication 587). Whether your space qualifies, and whether Form
+          8829's actual expenses would give more, is for you or your preparer.
+        </p>
+      )}
       <form
         className="flex flex-wrap items-end gap-3"
         onSubmit={(e) => {
@@ -310,32 +399,42 @@ function HomeOfficeCard({
           />
         </label>
         <label>
-          <span className="label">Whole home (sq ft, optional)</span>
+          <span className="label">
+            Whole home (sq ft{method === "regular" ? "" : ", optional"})
+          </span>
           <input
             className="input w-32"
             inputMode="numeric"
+            required={method === "regular"}
             value={home}
             onChange={(e) => setHome(e.target.value)}
           />
         </label>
-        <fieldset className="w-full">
-          <legend className="label">
-            Months used for the business (15 days or more that month)
-          </legend>
-          <div className="flex flex-wrap gap-3">
-            {MONTHS.map((name, i) => (
-              <label key={name} className="flex items-center gap-1 text-sm">
-                <input
-                  type="checkbox"
-                  checked={months.includes(i + 1)}
-                  onChange={() => toggle(i + 1)}
-                />
-                {name}
-              </label>
-            ))}
-          </div>
-        </fieldset>
-        <button className="btn" type="submit" disabled={save.isPending || months.length === 0}>
+        {method === "regular" && <Form8829Fields draft={draft} onChange={setDraft} prior={prior} />}
+        {method === "simplified" && (
+          <fieldset className="w-full">
+            <legend className="label">
+              Months used for the business (15 days or more that month)
+            </legend>
+            <div className="flex flex-wrap gap-3">
+              {MONTHS.map((name, i) => (
+                <label key={name} className="flex items-center gap-1 text-sm">
+                  <input
+                    type="checkbox"
+                    checked={months.includes(i + 1)}
+                    onChange={() => toggle(i + 1)}
+                  />
+                  {name}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
+        <button
+          className="btn"
+          type="submit"
+          disabled={save.isPending || (method === "simplified" && months.length === 0)}
+        >
           Save for {year}
         </button>
         {saved && (
@@ -350,6 +449,7 @@ function HomeOfficeCard({
         )}
       </form>
       <ErrorText error={save.error ?? remove.error} />
+      {result && saved?.regular && <Form8829Lines result={result} />}
     </section>
   );
 }
@@ -455,7 +555,27 @@ function Lines({ lines }: { lines: ScLine[] }) {
 export function ScheduleCPage() {
   const orgId = useOrgId();
   const [year, setYear] = useState(new Date().getFullYear());
+  const role = useMe().data?.memberships.find((m) => m.orgId === orgId)?.role;
+  const canEdit = role != null && (ROLE_RANK[role as MemberRole] ?? 0) >= ROLE_RANK.editor;
+  const span = useBooksSpan(orgId);
   const [rate, setRate] = useState("");
+  // The one rate saved with the year's estimated-tax figures (owner and admins save them; every member
+  // reads the rate alone), filled in until the seller types their own, so this year's line 9 matches the
+  // one an earlier-year carryover into a later Form 8829 is priced at (services/books/service.ts,
+  // `priorForm8829Carryover`), whatever the member's role.
+  const [rateTyped, setRateTyped] = useState(false);
+  const savedRate = useQuery({
+    queryKey: ["saved-mileage-rate", orgId, year],
+    queryFn: () =>
+      api<{ year: number; mileageRate: number | null }>(
+        orgPath(orgId, `/reports/mileage-rate/${year}`),
+      ),
+    staleTime: Number.POSITIVE_INFINITY,
+  });
+  const savedMileageRate = savedRate.data?.mileageRate ?? null;
+  useEffect(() => {
+    if (!rateTyped) setRate(savedMileageRate == null ? "" : String(savedMileageRate));
+  }, [rateTyped, savedMileageRate]);
   const rateParam =
     rate.trim() && Number.isFinite(Number(rate)) ? `&mileageRate=${Number(rate)}` : "";
   const q = useQuery({
@@ -483,8 +603,16 @@ export function ScheduleCPage() {
             inputMode="decimal"
             placeholder="IRS by date"
             value={rate}
-            onChange={(e) => setRate(e.target.value)}
+            onChange={(e) => {
+              setRateTyped(true);
+              setRate(e.target.value);
+            }}
           />
+          {!rateTyped && savedMileageRate != null && (
+            <span className="block text-xs text-stone-500" data-testid="saved-mileage-rate">
+              Saved with your {year} estimated-tax figures
+            </span>
+          )}
         </label>
         <a
           className="btn-secondary"
@@ -540,6 +668,15 @@ export function ScheduleCPage() {
           Everything for your preparer (ZIP)
         </a>
       </div>
+      <EmptyRangeHint
+        orgId={orgId}
+        from={`${year}-01-01`}
+        to={`${year}-12-31`}
+        rangeHasRows={span.data ? span.data.years.includes(year) : undefined}
+        canEdit={canEdit}
+        what="sales, charges, expenses or trips"
+        onShowYear={setYear}
+      />
       <p className="rounded-md border border-accent-100 bg-accent-100/50 p-3 text-sm text-accent-700">
         {ws?.disclaimer ?? "Worksheet only: not a tax return and not tax advice."} Line 9 prices
         each trip at the IRS standard mileage rate for business in force on the day it was driven
@@ -583,6 +720,42 @@ export function ScheduleCPage() {
                 to the stock they sold.
               </p>
             )}
+            {ws.donations && (
+              <div className="mt-3">
+                <h3 className="text-sm font-medium">Donated stock (IRS Publication 526)</h3>
+                <p className="text-xs text-slate-600">
+                  Each item's cost is in line 42 above. Stock from opening inventory can instead be
+                  a charitable deduction on Schedule A, of at most the smaller of its value and
+                  cost; if you claim it, that amount comes out of line 35. Bought and donated this
+                  year: no charitable deduction. Count each cost once.
+                </p>
+                <table className="mt-1 text-sm">
+                  <thead>
+                    <tr className="text-left">
+                      <th className="pr-4 font-normal">Donated</th>
+                      <th className="pr-4 font-normal">Item</th>
+                      <th className="pr-4 font-normal">Cost</th>
+                      <th className="pr-4 font-normal">Value</th>
+                      <th className="font-normal">Most to deduct</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {ws.donations.items.map((d) => (
+                      <tr key={`${d.donatedDate}-${d.title}-${d.sku}-${d.acquiredDate}`}>
+                        <td className="pr-4">{d.donatedDate}</td>
+                        <td className="pr-4">
+                          {d.title}
+                          {d.sku && <span className="ml-1 text-xs text-slate-500">{d.sku}</span>}
+                        </td>
+                        <td className="pr-4">{usd(d.costCents)}</td>
+                        <td className="pr-4">{usd(d.valueCents)}</td>
+                        <td>{d.fromOpening ? usd(d.deductibleCents) : `none (bought ${year})`}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
             <FiledOpeningForm
               key={`${year}-${ws.openingInventory.filedCents}`}
               orgId={orgId}
@@ -592,7 +765,7 @@ export function ScheduleCPage() {
           </section>
           <section className="card">
             <h2 className="mb-2 font-medium">Part IV: vehicle</h2>
-            <p className="text-sm">Line 44a business miles: {ws.businessMiles.toFixed(1)}</p>
+            <PartIVLines lines={ws.partIV.lines} />
             {ws.mileagePricing && ws.mileagePricing.byRate.length > 0 && (
               <table className="mt-2 text-sm">
                 <caption className="text-left text-slate-600">Line 9 by rate</caption>
@@ -618,17 +791,39 @@ export function ScheduleCPage() {
                 </tbody>
               </table>
             )}
+            <VehicleForm
+              key={`${year}-${JSON.stringify(ws.vehicle)}`}
+              orgId={orgId}
+              year={year}
+              saved={ws.vehicle}
+            />
           </section>
           <HomeOfficeCard
             key={`${year}-${JSON.stringify(ws.homeOffice)}`}
             orgId={orgId}
             year={year}
             saved={ws.homeOffice}
+            result={ws.form8829 ?? null}
+            prior={ws.priorForm8829 ?? null}
           />
           {ws.otherExpenses.length > 0 && (
             <section className="card">
               <h2 className="mb-2 font-medium">Part V: other expenses</h2>
               <Lines lines={ws.otherExpenses} />
+            </section>
+          )}
+          {ws.form8995 && (
+            <section className="card">
+              <h2 className="mb-1 font-medium">Form 8995: qualified business income</h2>
+              <p className="mb-2 text-sm text-stone-600">
+                This business's lines on the QBI deduction form, and the loss to keep for next year.
+                Lines 5 to 15 need the whole return; the{" "}
+                <Link to="/o/$orgId/estimated-tax" params={{ orgId }} className="underline">
+                  estimated-tax page
+                </Link>{" "}
+                works them out with your other income.
+              </p>
+              <Lines lines={ws.form8995.lines} />
             </section>
           )}
         </>
@@ -800,8 +995,10 @@ function Reconcile1099k() {
       <ErrorText error={run.error} />
       {r && (
         <div className="space-y-3">
+          {/* Both tables stack on a phone (.table-stack): unstacked, the month table's Difference
+              column sat past the card's edge at 390 px. */}
           <div className="overflow-x-auto">
-            <table className="table">
+            <table className="table table-stack" data-testid="reconcile-bases">
               <thead>
                 <tr>
                   <th>Books total</th>
@@ -816,8 +1013,12 @@ function Reconcile1099k() {
                       {b.label}
                       {b.key === r.closest ? (r.matches ? " (matches)" : " (closest)") : ""}
                     </td>
-                    <td className="text-right">{usd(b.booksCents)}</td>
-                    <td className="text-right">{usd(b.differenceCents)}</td>
+                    <td className="num" data-label="Books">
+                      {usd(b.booksCents)}
+                    </td>
+                    <td className="num" data-label="Form minus books">
+                      {usd(b.differenceCents)}
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -825,7 +1026,7 @@ function Reconcile1099k() {
           </div>
           {r.months && (
             <div className="overflow-x-auto">
-              <table className="table">
+              <table className="table table-stack" data-testid="reconcile-months">
                 <thead>
                   <tr>
                     <th>Month</th>
@@ -839,10 +1040,16 @@ function Reconcile1099k() {
                   {r.months.map((m, i) => (
                     <tr key={m.month}>
                       <td>{MONTH_SHORT[i]}</td>
-                      <td className="text-right">{m.booksOrders}</td>
-                      <td className="text-right">{usd(m.booksCents)}</td>
-                      <td className="text-right">{m.formCents == null ? "" : usd(m.formCents)}</td>
-                      <td className="text-right">
+                      <td className="num" data-label="Orders">
+                        {m.booksOrders}
+                      </td>
+                      <td className="num" data-label="Books">
+                        {usd(m.booksCents)}
+                      </td>
+                      <td className="num" data-label="Form">
+                        {m.formCents == null ? "" : usd(m.formCents)}
+                      </td>
+                      <td className="num" data-label="Difference">
                         {m.differenceCents == null ? "" : usd(m.differenceCents)}
                       </td>
                     </tr>

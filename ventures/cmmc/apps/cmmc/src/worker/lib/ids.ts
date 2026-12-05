@@ -3,6 +3,9 @@ const ALPHABET = "0123456789abcdefghjkmnpqrstvwxyz";
 
 export type IdPrefix =
   | "org"
+  | "ncr"
+  | "rcv"
+  | "cfp"
   | "per"
   | "mem"
   | "usr"
@@ -14,6 +17,7 @@ export type IdPrefix =
   | "aff"
   | "qcl"
   | "qln"
+  | "cln"
   | "aal"
   | "ast"
   | "esp"
@@ -27,8 +31,13 @@ export type IdPrefix =
   | "afn"
   | "cap"
   | "inc"
+  | "irt"
   | "gau"
-  | "gca";
+  | "gca"
+  | "mrv"
+  | "mra"
+  | "qob"
+  | "kpa";
 
 export function newId(prefix: IdPrefix): string {
   const bytes = new Uint8Array(20);

@@ -12,6 +12,7 @@
 //
 // Zero dependencies. Runs in Node 20+ and in the browser (create.html).
 
+import { AMBIGUOUS_UNITS, UNIT_ALIASES, UNIT_CODES as BR_CL_23_UNITS } from "./units.mjs";
 import { roundHalfUpToCents } from "./checks.mjs";
 import { paymentTermsText } from "./profile.mjs";
 
@@ -69,6 +70,11 @@ export const HR_OUT_OF_SCOPE = {
 };
 const hrOutOfScope = (label) => (Object.hasOwn(HR_OUT_OF_SCOPE, label) ? HR_OUT_OF_SCOPE[label] : { text: "", scheme: "VAT" });
 // Invoice type codes on which a line may go without a KPD class (HR-BR-25): advance invoices and credit notes.
+/** Invoice type codes (BT-3) the creator writes for an invoice, besides 381 for a credit note. */
+export const INVOICE_TYPE_CODES = new Set(["380", "326", "386", "875", "876", "877"]);
+// France's BR-FR-04 accepts 16 type codes and rejects 326, 875, 876 and 877; of the codes this creator
+// writes it keeps 380 and 386 (facture d'acompte). Measured in facture-acompte-bench.mjs.
+export const FR_INVOICE_TYPE_CODES = new Set(["380", "386"]);
 const HR_NO_KPD = new Set(["386", "81", "83", "261", "262", "296", "308", "381", "396", "420", "458", "532"]);
 
 const NEEDS_REASON = new Set(["E", "AE", "K", "G", "O"]);
@@ -91,13 +97,8 @@ function luhnOk(digits) {
   return sum % 10 === 0;
 }
 const CATEGORIES = new Set(["S", "Z", ...NEEDS_REASON]);
-const UNIT_CODES = new Set(["C62", "HUR", "DAY", "MON", "KGM", "LTR", "MTR", "MTK", "KMT", "WEE", "ANN", "SET", "PCE"]);
-const UNIT_ALIASES = {
-  piece: "C62", pieces: "C62", pcs: "C62", unit: "C62", units: "C62", item: "C62",
-  hour: "HUR", hours: "HUR", h: "HUR", hr: "HUR",
-  day: "DAY", days: "DAY", month: "MON", months: "MON", week: "WEE", weeks: "WEE", year: "ANN",
-  kg: "KGM", l: "LTR", m: "MTR", m2: "MTK", km: "KMT", set: "SET", flat: "C62", "flat rate": "C62",
-};
+// The codes the creator writes from a typed unit; any code BR-CL-23 accepts is taken as written.
+const UNIT_CODES = BR_CL_23_UNITS;
 
 const esc = (value) =>
   String(value ?? "")
@@ -125,8 +126,9 @@ function dateOk(value) {
 function unitCode(raw) {
   const t = text(raw);
   if (!t) return "C62";
-  if (UNIT_CODES.has(t.toUpperCase())) return t.toUpperCase();
-  return UNIT_ALIASES[t.toLowerCase()] || "";
+  // A word first ("m" is a metre, "t" a tonne), then any code BR-CL-23 accepts.
+  if (Object.hasOwn(UNIT_ALIASES, t.toLowerCase())) return UNIT_ALIASES[t.toLowerCase()];
+  return UNIT_CODES.has(t.toUpperCase()) ? t.toUpperCase() : "";
 }
 
 function normalizeParty(raw, role) {
@@ -167,6 +169,20 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
   const fr = profile === "france";
 
   const kind = /credit/i.test(text(d.document_type)) ? "credit_note" : "invoice";
+  // BT-3 for an invoice: 380 by default; 326 (Teilrechnung) and the construction codes 875
+  // (Abschlagsrechnung), 876 (Teilschlussrechnung) and 877 (Schlussrechnung) that XRechnung's
+  // BR-DE-17 lists. Measured per profile in abschlagsrechnung-bench.mjs.
+  const typeCodeIn = text(d.type_code);
+  let typeCode = kind === "credit_note" ? "381" : "380";
+  if (typeCodeIn) {
+    if (kind === "credit_note") {
+      if (typeCodeIn !== "381") err("type_code", "A credit note is written with type code 381; leave type_code empty.");
+    } else if (!INVOICE_TYPE_CODES.has(typeCodeIn)) {
+      err("type_code", `Type code "${typeCodeIn}" is not one this creator writes. Use 380 (invoice), 326 (partial invoice), 386 (prepayment invoice), 875 (progress invoice, construction), 876 (partial final invoice, construction) or 877 (final invoice, construction).`);
+    } else if (fr && !FR_INVOICE_TYPE_CODES.has(typeCodeIn)) {
+      err("type_code", `France rejects type code ${typeCodeIn} (BR-FR-04). Use 386 for a facture d'acompte and 380 for the final invoice (facture de solde), which deducts what was paid (BT-113) and names the acompte invoices (BT-25).`);
+    } else typeCode = typeCodeIn;
+  }
   const currency = (text(d.currency) || "EUR").toUpperCase();
   if (!/^[A-Z]{3}$/.test(currency)) err("currency", "Currency must be a 3-letter ISO 4217 code such as EUR.");
   const number = text(d.number);
@@ -202,6 +218,10 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
       warn("seller.contact", "XRechnung requires a seller contact with name, phone and email (BR-DE-2, -5, -6, -7).");
     }
     if (!seller.street || !seller.postal_code) warn("seller.street", "XRechnung requires the seller's street and postal code (BR-DE-3, BR-DE-4).");
+    // BR-DE-8, BR-DE-9 (fatal): the buyer's city (BT-52) and post code (BT-53). A trade business's
+    // paper invoice to a regular customer often names the customer only; every such XRechnung
+    // failed both rules (handwerker-bench.mjs, 2026-11-29).
+    if (!buyer.city || !buyer.postal_code) warn("buyer.city", "XRechnung requires the buyer's city and post code (BR-DE-8, BR-DE-9).");
     if (!text(d.payment && d.payment.iban) && !(d.payment && d.payment.means)) {
       warn("payment", "XRechnung requires payment instructions (BR-DE-1): add an IBAN or a payment means code.");
     }
@@ -252,7 +272,11 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
       err(`${path}.tax_percent`, "Croatia's standard-rate labels are HR:PDV25, HR:PDV13 and HR:PDV5 (HR-BR-CL-1): use 25, 13 or 5.");
     }
     if (NEEDS_REASON.has(category) && !reason) {
-      err(`${path}.tax_reason`, `Category ${category} needs an exemption reason, e.g. "Reverse charge" (AE), "Intra-community supply" (K), "Kleinunternehmer § 19 UStG" (E).`);
+      // EN 16931 accepts a VATEX code alone (BR-AE-10 and the like), but the creator wants the
+      // text: German law asks for the words on the invoice itself (§ 14a Abs. 5 UStG for AE).
+      err(`${path}.tax_reason`, category === "AE"
+        ? `Category AE needs an exemption reason as text, even with a VATEX code: in Germany § 14a (5) UStG asks for "Steuerschuldnerschaft des Leistungsempfängers" on the invoice.`
+        : `Category ${category} needs an exemption reason, e.g. "Reverse charge" (AE), "Intra-community supply" (K), "Kleinunternehmer § 19 UStG" (E).`);
     }
     if (percent === null) return null;
     if (fr && !reason_code && category === "E" && /293\s*B/i.test(reason)) reason_code = "VATEX-FR-FRANCHISE";
@@ -271,7 +295,11 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
     const price = num(l.unit_price);
     if (price === null || price < 0) err(`${path}.unit_price`, "Unit price must be a number, 0 or more (use a credit note for refunds).");
     const unit = unitCode(l.unit);
-    if (!unit) err(`${path}.unit`, `Unknown unit "${text(l.unit)}". Use a UN/ECE code (C62 piece, HUR hour, DAY, MON, KGM...) or hours/days/pieces.`);
+    if (!unit) {
+      const u = text(l.unit).toLowerCase();
+      const ambiguous = Object.hasOwn(AMBIGUOUS_UNITS, u) ? AMBIGUOUS_UNITS[u] : null;
+      err(`${path}.unit`, `Unknown unit "${text(l.unit)}". ${ambiguous ? `Write ${ambiguous.en}.` : "Use a UN/ECE code (C62 piece, HUR hour, DAY, MON, KGM...) or hours/days/pieces."}`);
+    }
     const tax = taxOf(l, path);
     if (hr && text(l.kpd) && !/^\d{2}\.\d{2}\.\d{2}$/.test(text(l.kpd))) {
       err(`${path}.kpd`, "KPD 2025 class as six digits in pairs, e.g. 62.20.30 (HR-BR-25, HR-BR-CL-2).");
@@ -369,6 +397,36 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
   if (kind === "credit_note" && !text(d.original_invoice)) {
     warn("original_invoice", "A credit note should name the invoice it corrects (BT-25).");
   }
+  // More preceding invoices (BG-3 repeats): a final invoice naming each progress invoice it settles.
+  const preceding = [];
+  if (d.preceding_invoices !== undefined && d.preceding_invoices !== null && d.preceding_invoices !== "") {
+    if (!Array.isArray(d.preceding_invoices)) err("preceding_invoices", "preceding_invoices must be a list of { number, date }.");
+    else d.preceding_invoices.forEach((p0, i) => {
+      const p = p0 && typeof p0 === "object" ? p0 : { number: p0 };
+      const n = text(p.number);
+      const when = text(p.date);
+      if (!n) return err(`preceding_invoices[${i}].number`, "Each preceding invoice needs its number (BT-25).");
+      if (when && !dateOk(when)) return err(`preceding_invoices[${i}].date`, "A preceding invoice's date must be a real date as YYYY-MM-DD.");
+      preceding.push({ number: n, date: when });
+    });
+  }
+  if ((typeCode === "876" || typeCode === "877") && !prepaid && !text(d.original_invoice) && !preceding.length) {
+    warn("prepaid", "A final invoice usually settles the progress invoices before it: enter what was paid on them (BT-113) and name them (BT-25), or ask your tax adviser how to settle them (§ 14 Abs. 5 UStG).");
+  }
+  // A French final invoice after deposits: BT-113 without BT-25 leaves the buyer unable to match the
+  // acomptes, and BT-25 without BT-113 bills the whole price again (facture-acompte-bench.mjs).
+  if (fr && typeCode === "380" && preceding.length && !prepaid && !(Array.isArray(d.lines) && d.lines.some((l) => num(l && l.quantity) < 0 || num(l && l.unit_price) < 0))) {
+    warn("prepaid", "You name earlier invoices (BT-25) but deduct nothing: if they are factures d'acompte that were paid, enter the amount paid, VAT included (BT-113), or the buyer is asked for the whole price again.");
+  }
+  if (fr && typeCode === "380" && prepaid && !preceding.length && !text(d.original_invoice)) {
+    warn("preceding_invoices", "You deduct an amount already paid (BT-113): name the factures d'acompte it settles (BT-25, with their dates) so the buyer can match them.");
+  }
+  if (typeCode === "386" && profile === "xrechnung") {
+    warn("type_code", "XRechnung's BR-DE-17 warns on 386: it lists 326, 380, 384, 389, 381 and 875 to 877. For construction, a progress invoice is 875; ask the buyer which code they accept.");
+  }
+  if (typeCode === "386" && prepaid) {
+    warn("prepaid", "A prepayment invoice (386) bills the deposit itself; an amount already paid (BT-113) belongs on the final invoice.");
+  }
   const originalDate = text(d.original_invoice_date);
   if (originalDate && !dateOk(originalDate)) err("original_invoice_date", "The original invoice's date must be a real date as YYYY-MM-DD.");
   if (hr && text(d.original_invoice) && !originalDate) err("original_invoice_date", "Croatia requires the referenced invoice's issue date (BT-26, HR-BR-6).");
@@ -401,12 +459,17 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
   else if (seller.name && !seller.vat_id && !seller.company_id && !seller.legal_id) {
     err("seller.company_id", "With no VAT ID, EN 16931 still needs a seller identifier (BR-CO-26: BT-29, BT-30 or BT-31); a tax number (BT-32) does not count. Give company_id: a register number (e.g. HRB 12345), or the supplier number your customer gave you.");
   }
+  // Reverse charge (AE, in Germany § 13b UStG) needs the buyer's VAT ID (BT-48) or legal
+  // registration (BT-47) (BR-AE-02 to -04); the seller's VAT ID or tax number is required above.
+  if (items.some((l) => l.category === "AE") && !buyer.vat_id && !buyer.legal_id) {
+    err("buyer.vat_id", "Reverse charge (AE) needs the buyer's VAT ID (BT-48) or legal registration ID (BT-47) (BR-AE-02): ask your customer for their VAT ID (in Germany the USt-IdNr.), or give their register number (e.g. HRB 12345) as legal_id.");
+  }
   // Intra-community supply (K) needs the date of supply and the country the goods go to (BR-IC-11, -12).
   const hasK = lines.some((l) => l.category === "K");
   // The deliver-to address (BT-70, BT-75 to BT-80). France made it a mandatory mention from
   // 1 September 2026 when the goods go somewhere other than the billing address (DGFiP FAQ 3.4).
   const da = d.delivery_address && typeof d.delivery_address === "object" ? d.delivery_address : null;
-  const deliveryAddress = da ? {
+  let deliveryAddress = da ? {
     name: text(da.name), street: text(da.street), street2: text(da.street2),
     city: text(da.city), postal_code: text(da.postal_code), country: text(da.country).toUpperCase(),
   } : null;
@@ -416,6 +479,17 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
   }
   const deliveryCountry = text(d.delivery_country).toUpperCase() || (deliveryAddress && deliveryAddress.country) || (hasK ? buyer.country : "");
   if (deliveryCountry && !/^[A-Z]{2}$/.test(deliveryCountry)) err("delivery_country", "Deliver-to country must be a 2-letter ISO code (BT-80).");
+  // XRechnung: a deliver-to address (BG-15) needs its city and post code (BR-DE-10, BR-DE-11, fatal in
+  // KoSIT's Schematron). Before 2026-11-29 an intra-community supply (K) was written with the country
+  // alone and every such XRechnung failed both rules (xrechnung-erstellen-bench.mjs). When the goods go
+  // to the buyer's country and no other address is given, the buyer's address is the deliver-to address.
+  if (profile === "xrechnung" && deliveryCountry && !(deliveryAddress && deliveryAddress.city && deliveryAddress.postal_code)) {
+    if (!deliveryAddress && deliveryCountry === buyer.country && buyer.city && buyer.postal_code) {
+      deliveryAddress = { name: "", street: buyer.street, street2: "", city: buyer.city, postal_code: buyer.postal_code, country: deliveryCountry };
+    } else {
+      warn("delivery_address", "XRechnung requires the deliver-to city (BT-77) and post code (BT-78) whenever a deliver-to address or country is given (BR-DE-10, BR-DE-11): add them in delivery_address, or give the buyer's city and post code when the goods go to the buyer.");
+    }
+  }
   if (deliveryAddress && text(d.delivery_country) && deliveryAddress.country && text(d.delivery_country).toUpperCase() !== deliveryAddress.country) {
     err("delivery_country", "delivery_country and delivery_address.country differ: give the country once, in delivery_address.");
   }
@@ -453,7 +527,6 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
       err("buyer.vat_id", "Croatia requires the buyer's VAT ID (BT-48) on an invoice with an S, Z, E or AE line, allowance or charge (HR-BR-S-1 to -AE-3).");
     }
     if (hasO) err("lines", "On a Croatian invoice use E with the reason (the Porezna uprava's own sample for a seller outside the VAT system writes E, HR:E, \"Nije u sustavu PDV-a\"): category O would forbid the VAT IDs that HR-CIUS requires (BR-O-02).");
-    const typeCode = kind === "credit_note" ? "381" : "380";
     lines.forEach((l, i) => {
       if (!l.kpd && !HR_NO_KPD.has(typeCode)) err(`lines[${i}].kpd`, "Croatia requires a KPD 2025 class on every invoice line, e.g. 62.20.30 for IT services (HR-BR-25).");
     });
@@ -509,6 +582,10 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
         if (!notes.some((n) => n.subject === code)) err("notes", `France requires a note with subject code ${code} (BR-FR-05), e.g. { "subject": "${code}", "text": "${example}" }.`);
       }
     }
+    // BR-FR-CO-05 (fatal): a credit note names the corrected invoice with its date (BT-25 and BT-26).
+    if (kind === "credit_note" && text(d.original_invoice) && !originalDate) {
+      warn("original_invoice_date", "France requires the corrected invoice's date (BT-26) next to its number on a credit note (BR-FR-CO-05).");
+    }
     if (!seller.endpoint) warn("seller.endpoint", "France requires the seller's electronic address (BT-34, BR-FR-13): the address your platform registered for you in the directory (annuaire).");
     if (!buyer.endpoint) warn("buyer.endpoint", "France requires the buyer's electronic address (BT-49, BR-FR-12): look it up in the directory (annuaire), or ask your customer or your platform.");
   }
@@ -530,9 +607,9 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
     errors,
     warnings,
     doc: {
-      profile, kind, number, issue_date: issue, due_date: due, currency,
+      profile, kind, type_code: typeCode, number, issue_date: issue, due_date: due, currency,
       buyer_reference: text(d.buyer_reference), order_reference: text(d.order_reference),
-      original_invoice: text(d.original_invoice), original_invoice_date: originalDate && dateOk(originalDate) ? originalDate : "", note: text(d.note),
+      original_invoice: text(d.original_invoice), original_invoice_date: originalDate && dateOk(originalDate) ? originalDate : "", preceding, note: text(d.note),
       period: period && (period.start || period.end) ? { start: text(period.start), end: text(period.end) } : null,
       delivery_date: delivery && dateOk(delivery) ? delivery : "", delivery_country: deliveryCountry,
       delivery_address: deliveryAddress, vat_on_debits: vatOnDebits,
@@ -617,7 +694,7 @@ function hrExtensionXml(doc) {
 export function toUbl(doc) {
   const credit = doc.kind === "credit_note";
   const root = credit ? "CreditNote" : "Invoice";
-  const prof = PROFILES[doc.profile];
+  const prof = Object.hasOwn(PROFILES, doc.profile) ? PROFILES[doc.profile] : undefined;
   const cur = doc.currency;
   const o = [];
   o.push(`<?xml version="1.0" encoding="UTF-8"?>`);
@@ -638,7 +715,7 @@ export function toUbl(doc) {
   o.push(`  <cbc:IssueDate>${doc.issue_date}</cbc:IssueDate>`);
   if (hr && doc.issue_time) o.push(`  <cbc:IssueTime>${doc.issue_time}</cbc:IssueTime>`);
   if (!credit && doc.due_date) o.push(`  <cbc:DueDate>${doc.due_date}</cbc:DueDate>`);
-  o.push(`  <cbc:${credit ? "CreditNoteTypeCode>381</cbc:CreditNoteTypeCode" : "InvoiceTypeCode>380</cbc:InvoiceTypeCode"}>`);
+  o.push(`  <cbc:${credit ? "CreditNoteTypeCode>381</cbc:CreditNoteTypeCode" : `InvoiceTypeCode>${doc.type_code || "380"}</cbc:InvoiceTypeCode`}>`);
   if (doc.note) o.push(`  <cbc:Note>${esc(doc.note)}</cbc:Note>`);
   // A coded note in UBL: "#CODE#text", the convention of Peppol BIS and the French rules.
   for (const n of doc.notes || []) o.push(`  <cbc:Note>${esc(n.subject ? `#${n.subject}#${n.text}` : n.text)}</cbc:Note>`);
@@ -655,6 +732,10 @@ export function toUbl(doc) {
   if (doc.original_invoice) {
     const when = doc.original_invoice_date ? `<cbc:IssueDate>${doc.original_invoice_date}</cbc:IssueDate>` : "";
     o.push(`  <cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>${esc(doc.original_invoice)}</cbc:ID>${when}</cac:InvoiceDocumentReference></cac:BillingReference>`);
+  }
+  for (const p of doc.preceding || []) {
+    const when = p.date ? `<cbc:IssueDate>${p.date}</cbc:IssueDate>` : "";
+    o.push(`  <cac:BillingReference><cac:InvoiceDocumentReference><cbc:ID>${esc(p.number)}</cbc:ID>${when}</cac:InvoiceDocumentReference></cac:BillingReference>`);
   }
   const operator = hr && doc.seller.operator
     ? `\n    <cac:SellerContact>\n      <cbc:ID>${esc(doc.seller.operator.oib)}</cbc:ID>\n      <cbc:Name>${esc(doc.seller.operator.name)}</cbc:Name>\n    </cac:SellerContact>`
@@ -785,7 +866,7 @@ function ciiParty(tag, p) {
 }
 
 export function toCii(doc) {
-  const prof = PROFILES[doc.profile];
+  const prof = Object.hasOwn(PROFILES, doc.profile) ? PROFILES[doc.profile] : undefined;
   const cur = doc.currency;
   const o = [];
   o.push(`<?xml version="1.0" encoding="UTF-8"?>`);
@@ -800,7 +881,7 @@ export function toCii(doc) {
   o.push(`  </rsm:ExchangedDocumentContext>`);
   o.push(`  <rsm:ExchangedDocument>`);
   o.push(`    <ram:ID>${esc(doc.number)}</ram:ID>`);
-  o.push(`    <ram:TypeCode>${doc.kind === "credit_note" ? 381 : 380}</ram:TypeCode>`);
+  o.push(`    <ram:TypeCode>${doc.kind === "credit_note" ? 381 : doc.type_code || 380}</ram:TypeCode>`);
   o.push(`    <ram:IssueDateTime>\n${ciiDate(doc.issue_date)}\n    </ram:IssueDateTime>`);
   if (doc.note) o.push(`    <ram:IncludedNote><ram:Content>${esc(doc.note)}</ram:Content></ram:IncludedNote>`);
   for (const n of doc.notes || []) o.push(`    <ram:IncludedNote><ram:Content>${esc(n.text)}</ram:Content>${n.subject ? `<ram:SubjectCode>${esc(n.subject)}</ram:SubjectCode>` : ""}</ram:IncludedNote>`);
@@ -900,7 +981,13 @@ export function toCii(doc) {
   if (t.prepaid) o.push(`        <ram:TotalPrepaidAmount>${fixed(t.prepaid)}</ram:TotalPrepaidAmount>`);
   o.push(`        <ram:DuePayableAmount>${fixed(t.due)}</ram:DuePayableAmount>`);
   o.push(`      </ram:SpecifiedTradeSettlementHeaderMonetarySummation>`);
-  if (doc.original_invoice) o.push(`      <ram:InvoiceReferencedDocument><ram:IssuerAssignedID>${esc(doc.original_invoice)}</ram:IssuerAssignedID></ram:InvoiceReferencedDocument>`);
+  // BT-25 with its date, BT-26 (qdt, declared here so files without a reference are unchanged): France's
+  // BR-FR-CO-05 rejects a credit note whose reference has no date (creer-facture-electronique-bench.mjs).
+  const refs = [...(doc.original_invoice ? [{ number: doc.original_invoice, date: doc.original_invoice_date }] : []), ...(doc.preceding || [])];
+  for (const r of refs) {
+    const when = r.date ? `<ram:FormattedIssueDateTime><qdt:DateTimeString xmlns:qdt="urn:un:unece:uncefact:data:standard:QualifiedDataType:100" format="102">${r.date.replace(/-/g, "")}</qdt:DateTimeString></ram:FormattedIssueDateTime>` : "";
+    o.push(`      <ram:InvoiceReferencedDocument><ram:IssuerAssignedID>${esc(r.number)}</ram:IssuerAssignedID>${when}</ram:InvoiceReferencedDocument>`);
+  }
   o.push(`    </ram:ApplicableHeaderTradeSettlement>`);
   o.push(`  </rsm:SupplyChainTradeTransaction>`);
   o.push(`</rsm:CrossIndustryInvoice>`);

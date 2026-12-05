@@ -31,6 +31,8 @@ export default defineConfig({
           BILLING_PROVIDER: "none",
           FAKE_EXTERNALS: "true",
           AUTH_SECRET: E2E_AUTH_SECRET,
+          // The stills run (playwright.stills.config.ts) pins the server's clock; the e2e suite does not.
+          ...(process.env.E2E_NOW ? { FAKE_NOW: process.env.E2E_NOW } : {}),
         };
       },
     }),

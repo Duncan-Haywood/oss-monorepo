@@ -6,9 +6,17 @@
 import {
   canCreateKey,
   convertBlockers,
+  decodeCsvBytes,
+  isOle,
+  isZip,
+  readXlsxRows,
+  rowsToImportText,
+  XlsxError,
+  IMPORT_TEXT,
   convertRows,
   discountText,
   diffName,
+  draftForBuild,
   fixedName,
   formatEuro,
   fromBase64,
@@ -22,10 +30,13 @@ import {
   setPath,
   shiftLineFields,
   shiftLinePaths,
+  sizeChoices,
+  sizeLabels,
   summarizeResult,
   toBase64,
   usageShare,
   withDiscount,
+  withProfileDefaults,
 } from "./workspace-lib.mjs";
 
 /** @typedef {"de" | "fr" | "en" | "nl" | "pl"} Lang */
@@ -96,6 +107,27 @@ const T = {
     topRules: "Most frequent rules",
     dashTotals: "{c} clients · {f} invoices · {o} still failing · {a} need attention",
     addClient: "Add client",
+    imp: "Import clients from a CSV or Excel file",
+    impP: "A list exported from your accounting program or a spreadsheet: the first row names the columns (name, country, VAT ID, reference, size). CSV with commas, semicolons or tabs, or an Excel workbook (.xlsx, its first sheet). Nothing is saved until you press Import.",
+    impChoose: "Choose CSV or Excel file",
+    impUpdate: "Update clients already in the list (an empty cell changes nothing)",
+    impPreview: "{n} new · {u} to update · {s} skipped · {e} rows with a problem",
+    impDone: "{n} added · {u} updated · {s} skipped",
+    impGo: "Import",
+    impLine: "Row {l}",
+    impNoName: "no client name, not imported",
+    impCountry: "country not read, imported without one",
+    impSize: "size not read, imported without one",
+    impExists: "already in your list",
+    impDuplicate: "repeats a row above",
+    impLimit: "over your plan's client limit",
+    impUnchanged: "nothing to change",
+    impCols: "Columns read: {c}",
+    impSheet: "Sheet read: {s}",
+    xlsx_old: "This is an old .xls file or a password-protected workbook. Save it in Excel as .xlsx (without a password) or as CSV, then choose it again.",
+    xlsx_bad: "This file could not be read as an Excel workbook (.xlsx). Save it as .xlsx or CSV and choose it again.",
+    xlsx_too_large: "The workbook is too large (over 5 MB). Save just the client list as .xlsx or CSV.",
+    xlsx_empty: "The workbook's first sheet is empty. Put the client list on the first sheet, or save it as CSV.",
     clientName: "Company name",
     country: "Country (DE, FR, …)",
     vatId: "VAT ID",
@@ -132,7 +164,26 @@ const T = {
     fixesApplied: "Safe fixes applied",
     notFixed: "Not fixed automatically",
     ai: "AI",
+    rulePage: "Full explanation of this rule",
     refused: "Not sent",
+    jobTitle: "Final invoice and progress invoices",
+    jobOk: "Deductions match",
+    jobCheck: "Check the deduction",
+    jobIncomplete: "Not all progress invoices in this batch",
+    jobSettles: "Settles",
+    jobNote: "Read across the files of this batch; it does not change any file's result.",
+    jobsToCheck: "Final invoices to check",
+    size: "Size (sets the e-invoicing start date)",
+    sizeNone: "not set",
+    sizeLarge: "Prior-year turnover above {t}",
+    sizeSmall: "Prior-year turnover of {t} or less",
+    sizeLargeFR: "Large or mid-size company (GE, ETI)",
+    sizeSmallFR: "Small or micro business (PME, TPE)",
+    sizeMicro: "Invoiced sales of {t} or less a month, gross",
+    issuesFrom: "Must issue e-invoices from",
+    sizeMissing: "set the size",
+    issuesNote: "Start dates come from the published national timetables for domestic B2B invoices (Germany, France, Belgium, Poland, Spain, UAE, Oman); they are estimates for planning, not tax advice.",
+    jobFinal: "Final invoice",
     tooLarge: "larger than 1 MB",
     empty: "empty file",
     files: "files",
@@ -236,6 +287,27 @@ const T = {
     topRules: "Häufigste Regeln",
     dashTotals: "{c} Mandanten · {f} Rechnungen · {o} noch fehlerhaft · {a} mit Handlungsbedarf",
     addClient: "Mandant hinzufügen",
+    imp: "Mandanten aus einer CSV- oder Excel-Datei importieren",
+    impP: "Eine Liste aus Ihrem Kanzleiprogramm (etwa DATEV) oder einer Tabelle: Die erste Zeile benennt die Spalten (Mandant, Land, USt-IdNr., Mandantennummer, Größe). CSV mit Komma, Semikolon oder Tabulator oder eine Excel-Mappe (.xlsx, das erste Tabellenblatt). Gespeichert wird erst, wenn Sie auf Importieren klicken.",
+    impChoose: "CSV- oder Excel-Datei wählen",
+    impUpdate: "Bereits vorhandene Mandanten aktualisieren (eine leere Zelle ändert nichts)",
+    impPreview: "{n} neu · {u} zu aktualisieren · {s} übersprungen · {e} Zeilen mit Problem",
+    impDone: "{n} hinzugefügt · {u} aktualisiert · {s} übersprungen",
+    impGo: "Importieren",
+    impLine: "Zeile {l}",
+    impNoName: "kein Mandantenname, nicht importiert",
+    impCountry: "Land nicht erkannt, ohne Land importiert",
+    impSize: "Größe nicht erkannt, ohne Größe importiert",
+    impExists: "bereits in Ihrer Liste",
+    impDuplicate: "wiederholt eine Zeile weiter oben",
+    impLimit: "über der Mandantenzahl Ihres Tarifs",
+    impUnchanged: "nichts zu ändern",
+    impCols: "Erkannte Spalten: {c}",
+    impSheet: "Gelesenes Tabellenblatt: {s}",
+    xlsx_old: "Das ist eine alte .xls-Datei oder eine kennwortgeschützte Mappe. Speichern Sie sie in Excel als .xlsx (ohne Kennwort) oder als CSV und wählen Sie sie erneut.",
+    xlsx_bad: "Diese Datei ließ sich nicht als Excel-Mappe (.xlsx) lesen. Speichern Sie sie als .xlsx oder CSV und wählen Sie sie erneut.",
+    xlsx_too_large: "Die Mappe ist zu groß (über 5 MB). Speichern Sie nur die Mandantenliste als .xlsx oder CSV.",
+    xlsx_empty: "Das erste Tabellenblatt der Mappe ist leer. Legen Sie die Mandantenliste auf das erste Blatt oder speichern Sie sie als CSV.",
     clientName: "Firmenname",
     country: "Land (DE, FR, …)",
     vatId: "USt-IdNr.",
@@ -272,7 +344,26 @@ const T = {
     fixesApplied: "Angewendete sichere Korrekturen",
     notFixed: "Nicht automatisch korrigiert",
     ai: "KI",
+    rulePage: "Ausführliche Erklärung dieser Regel",
     refused: "Nicht gesendet",
+    jobTitle: "Schlussrechnung und Abschlagsrechnungen",
+    jobOk: "Abzüge stimmen",
+    jobCheck: "Abzug prüfen",
+    jobIncomplete: "Nicht alle Abschlagsrechnungen in diesem Stapel",
+    jobSettles: "Rechnet ab",
+    jobNote: "Aus den Dateien dieses Stapels zusammen gelesen; das Ergebnis der einzelnen Dateien ändert sich nicht.",
+    jobsToCheck: "Schlussrechnungen zu prüfen",
+    size: "Größe (bestimmt den Start der E-Rechnungspflicht)",
+    sizeNone: "nicht angegeben",
+    sizeLarge: "Vorjahresumsatz über {t}",
+    sizeSmall: "Vorjahresumsatz bis {t}",
+    sizeLargeFR: "Großes oder mittleres Unternehmen (GE, ETI)",
+    sizeSmallFR: "Kleines oder Kleinstunternehmen (PME, TPE)",
+    sizeMicro: "Fakturierter Umsatz bis {t} brutto im Monat",
+    issuesFrom: "E-Rechnungen ausstellen ab",
+    sizeMissing: "Größe angeben",
+    issuesNote: "Die Startdaten stammen aus den veröffentlichten nationalen Zeitplänen für inländische B2B-Rechnungen (Deutschland, Frankreich, Belgien, Polen, Spanien, VAE, Oman); sie sind Schätzungen zur Planung, keine Steuerberatung.",
+    jobFinal: "Schlussrechnung",
     tooLarge: "größer als 1 MB",
     empty: "leere Datei",
     files: "Dateien",
@@ -376,6 +467,27 @@ const T = {
     topRules: "Règles les plus fréquentes",
     dashTotals: "{c} clients · {f} factures · {o} encore non conformes · {a} à traiter",
     addClient: "Ajouter un client",
+    imp: "Importer des clients depuis un fichier CSV ou Excel",
+    impP: "Une liste exportée de votre logiciel comptable ou d'un tableur : la première ligne nomme les colonnes (raison sociale, pays, n° TVA, référence, taille). Un CSV avec virgules, points-virgules ou tabulations, ou un classeur Excel (.xlsx, sa première feuille). Rien n'est enregistré avant que vous cliquiez sur Importer.",
+    impChoose: "Choisir le fichier CSV ou Excel",
+    impUpdate: "Mettre à jour les clients déjà présents (une cellule vide ne change rien)",
+    impPreview: "{n} nouveaux · {u} à mettre à jour · {s} ignorés · {e} lignes avec un problème",
+    impDone: "{n} ajoutés · {u} mis à jour · {s} ignorés",
+    impGo: "Importer",
+    impLine: "Ligne {l}",
+    impNoName: "pas de nom de client, non importée",
+    impCountry: "pays non reconnu, importé sans pays",
+    impSize: "taille non reconnue, importé sans taille",
+    impExists: "déjà dans votre liste",
+    impDuplicate: "répète une ligne précédente",
+    impLimit: "au-delà du nombre de clients de votre offre",
+    impUnchanged: "rien à modifier",
+    impCols: "Colonnes lues : {c}",
+    impSheet: "Feuille lue : {s}",
+    xlsx_old: "C'est un ancien fichier .xls ou un classeur protégé par mot de passe. Enregistrez-le dans Excel au format .xlsx (sans mot de passe) ou CSV, puis choisissez-le à nouveau.",
+    xlsx_bad: "Ce fichier n'a pas pu être lu comme un classeur Excel (.xlsx). Enregistrez-le en .xlsx ou en CSV et choisissez-le à nouveau.",
+    xlsx_too_large: "Le classeur est trop volumineux (plus de 5 Mo). Enregistrez seulement la liste des clients en .xlsx ou en CSV.",
+    xlsx_empty: "La première feuille du classeur est vide. Placez la liste des clients sur la première feuille ou enregistrez-la en CSV.",
     clientName: "Raison sociale",
     country: "Pays (FR, DE, …)",
     vatId: "N° de TVA",
@@ -412,7 +524,26 @@ const T = {
     fixesApplied: "Corrections sûres appliquées",
     notFixed: "Non corrigé automatiquement",
     ai: "IA",
+    rulePage: "Explication complète de cette règle",
     refused: "Non envoyé",
+    jobTitle: "Facture finale et factures d'acompte",
+    jobOk: "Les déductions concordent",
+    jobCheck: "Vérifier la déduction",
+    jobIncomplete: "Toutes les factures d'acompte ne sont pas dans ce lot",
+    jobSettles: "Solde",
+    jobNote: "Lu sur l'ensemble des fichiers de ce lot ; le résultat de chaque fichier ne change pas.",
+    jobsToCheck: "Factures finales à vérifier",
+    size: "Taille (fixe la date de début de la facturation électronique)",
+    sizeNone: "non renseignée",
+    sizeLarge: "Chiffre d'affaires de l'année précédente supérieur à {t}",
+    sizeSmall: "Chiffre d'affaires de l'année précédente de {t} ou moins",
+    sizeLargeFR: "Grande entreprise ou ETI",
+    sizeSmallFR: "PME ou microentreprise (TPE)",
+    sizeMicro: "Ventes facturées de {t} TTC ou moins par mois",
+    issuesFrom: "Doit émettre des factures électroniques à partir du",
+    sizeMissing: "indiquer la taille",
+    issuesNote: "Les dates de début viennent des calendriers nationaux publiés pour les factures B2B domestiques (Allemagne, France, Belgique, Pologne, Espagne, Émirats arabes unis, Oman) ; ce sont des estimations pour planifier, pas un conseil fiscal.",
+    jobFinal: "Facture finale",
     tooLarge: "plus de 1 Mo",
     empty: "fichier vide",
     files: "fichiers",
@@ -517,6 +648,27 @@ const T = {
     topRules: "Najczęstsze reguły",
     dashTotals: "Klienci: {c} · faktury: {f} · nadal błędne: {o} · wymaga uwagi: {a}",
     addClient: "Dodaj klienta",
+    imp: "Import klientów z pliku CSV lub Excel",
+    impP: "Lista wyeksportowana z programu księgowego lub arkusza: pierwszy wiersz nazywa kolumny (nazwa, kraj, NIP / nr VAT, numer referencyjny, wielkość). CSV z przecinkami, średnikami lub tabulatorami albo skoroszyt Excel (.xlsx, jego pierwszy arkusz). Nic nie zostanie zapisane, dopóki nie klikniesz Importuj.",
+    impChoose: "Wybierz plik CSV lub Excel",
+    impUpdate: "Aktualizuj klientów, którzy są już na liście (pusta komórka niczego nie zmienia)",
+    impPreview: "Nowi: {n} · do aktualizacji: {u} · pominięci: {s} · wiersze z problemem: {e}",
+    impDone: "Dodani: {n} · zaktualizowani: {u} · pominięci: {s}",
+    impGo: "Importuj",
+    impLine: "Wiersz {l}",
+    impNoName: "brak nazwy klienta, nie zaimportowano",
+    impCountry: "nie rozpoznano kraju, zaimportowano bez kraju",
+    impSize: "nie rozpoznano wielkości, zaimportowano bez niej",
+    impExists: "już jest na liście",
+    impDuplicate: "powtarza wcześniejszy wiersz",
+    impLimit: "ponad limit klientów w Twoim planie",
+    impUnchanged: "nic do zmiany",
+    impCols: "Rozpoznane kolumny: {c}",
+    impSheet: "Odczytany arkusz: {s}",
+    xlsx_old: "To stary plik .xls lub skoroszyt chroniony hasłem. Zapisz go w Excelu jako .xlsx (bez hasła) lub CSV i wybierz ponownie.",
+    xlsx_bad: "Tego pliku nie udało się odczytać jako skoroszytu Excel (.xlsx). Zapisz go jako .xlsx lub CSV i wybierz ponownie.",
+    xlsx_too_large: "Skoroszyt jest za duży (ponad 5 MB). Zapisz samą listę klientów jako .xlsx lub CSV.",
+    xlsx_empty: "Pierwszy arkusz skoroszytu jest pusty. Umieść listę klientów w pierwszym arkuszu lub zapisz ją jako CSV.",
     clientName: "Nazwa firmy",
     country: "Kraj (PL, DE, FR, …)",
     vatId: "NIP / numer VAT",
@@ -553,7 +705,26 @@ const T = {
     fixesApplied: "Zastosowane bezpieczne poprawki",
     notFixed: "Nie poprawiono automatycznie",
     ai: "AI",
+    rulePage: "Pełne wyjaśnienie tej reguły (po angielsku)",
     refused: "Nie wysłano",
+    jobTitle: "Faktura końcowa i faktury zaliczkowe",
+    jobOk: "Potrącenia się zgadzają",
+    jobCheck: "Sprawdź potrącenie",
+    jobIncomplete: "Nie wszystkie faktury zaliczkowe są w tej partii",
+    jobSettles: "Rozlicza",
+    jobNote: "Odczytane łącznie z plików tej partii; wynik poszczególnych plików się nie zmienia.",
+    jobsToCheck: "Faktury końcowe do sprawdzenia",
+    size: "Wielkość (wyznacza datę startu e-fakturowania)",
+    sizeNone: "nie podano",
+    sizeLarge: "Sprzedaż w poprzednim roku powyżej {t}",
+    sizeSmall: "Sprzedaż w poprzednim roku do {t}",
+    sizeLargeFR: "Duże lub średnie przedsiębiorstwo (GE, ETI)",
+    sizeSmallFR: "Małe lub mikroprzedsiębiorstwo (PME, TPE)",
+    sizeMicro: "Sprzedaż udokumentowana fakturami do {t} brutto miesięcznie",
+    issuesFrom: "Obowiązek wystawiania e-faktur od",
+    sizeMissing: "podaj wielkość",
+    issuesNote: "Daty startu pochodzą z opublikowanych krajowych harmonogramów dla krajowych faktur B2B (Niemcy, Francja, Belgia, Polska, Hiszpania, ZEA, Oman); są szacunkami do planowania, nie poradą podatkową.",
+    jobFinal: "Faktura końcowa",
     tooLarge: "większy niż 1 MB",
     empty: "pusty plik",
     files: "pliki",
@@ -657,6 +828,27 @@ const T = {
     topRules: "Meest voorkomende regels",
     dashTotals: "{c} klanten · {f} facturen · {o} nog afgekeurd · {a} met actie nodig",
     addClient: "Klant toevoegen",
+    imp: "Klanten importeren uit een CSV- of Excel-bestand",
+    impP: "Een lijst uit uw boekhoudprogramma of een spreadsheet: de eerste rij noemt de kolommen (klantnaam, land, btw-nummer, klantnummer, grootte). Een CSV met komma's, puntkomma's of tabs, of een Excel-werkmap (.xlsx, het eerste blad). Er wordt niets opgeslagen tot u op Importeren klikt.",
+    impChoose: "CSV- of Excel-bestand kiezen",
+    impUpdate: "Klanten die al in de lijst staan bijwerken (een lege cel verandert niets)",
+    impPreview: "{n} nieuw · {u} bij te werken · {s} overgeslagen · {e} rijen met een probleem",
+    impDone: "{n} toegevoegd · {u} bijgewerkt · {s} overgeslagen",
+    impGo: "Importeren",
+    impLine: "Rij {l}",
+    impNoName: "geen klantnaam, niet geïmporteerd",
+    impCountry: "land niet herkend, zonder land geïmporteerd",
+    impSize: "grootte niet herkend, zonder grootte geïmporteerd",
+    impExists: "staat al in uw lijst",
+    impDuplicate: "herhaalt een rij hierboven",
+    impLimit: "boven het aantal klanten van uw abonnement",
+    impUnchanged: "niets te wijzigen",
+    impCols: "Gelezen kolommen: {c}",
+    impSheet: "Gelezen blad: {s}",
+    xlsx_old: "Dit is een oud .xls-bestand of een met een wachtwoord beveiligde werkmap. Sla het in Excel op als .xlsx (zonder wachtwoord) of als CSV en kies het opnieuw.",
+    xlsx_bad: "Dit bestand kon niet als Excel-werkmap (.xlsx) worden gelezen. Sla het op als .xlsx of CSV en kies het opnieuw.",
+    xlsx_too_large: "De werkmap is te groot (meer dan 5 MB). Sla alleen de klantenlijst op als .xlsx of CSV.",
+    xlsx_empty: "Het eerste blad van de werkmap is leeg. Zet de klantenlijst op het eerste blad of sla haar op als CSV.",
     clientName: "Bedrijfsnaam",
     country: "Land (NL, BE, …)",
     vatId: "Btw-nummer",
@@ -693,7 +885,26 @@ const T = {
     fixesApplied: "Toegepaste veilige correcties",
     notFixed: "Niet automatisch gecorrigeerd",
     ai: "AI",
+    rulePage: "Volledige uitleg van deze regel",
     refused: "Niet verzonden",
+    jobTitle: "Eindfactuur en voorschotfacturen",
+    jobOk: "Aftrek klopt",
+    jobCheck: "Controleer de aftrek",
+    jobIncomplete: "Niet alle voorschotfacturen zitten in deze batch",
+    jobSettles: "Verrekent",
+    jobNote: "Gelezen over de bestanden van deze batch; het resultaat van elk bestand verandert niet.",
+    jobsToCheck: "Eindfacturen te controleren",
+    size: "Grootte (bepaalt de startdatum van e-facturatie)",
+    sizeNone: "niet ingevuld",
+    sizeLarge: "Omzet vorig jaar boven {t}",
+    sizeSmall: "Omzet vorig jaar van {t} of minder",
+    sizeLargeFR: "Grote of middelgrote onderneming (GE, ETI)",
+    sizeSmallFR: "Kleine of micro-onderneming (PME, TPE)",
+    sizeMicro: "Gefactureerde omzet van {t} of minder per maand, incl. btw",
+    issuesFrom: "E-facturen uitreiken vanaf",
+    sizeMissing: "grootte invullen",
+    issuesNote: "De startdata komen uit de gepubliceerde nationale tijdschema's voor binnenlandse B2B-facturen (Duitsland, Frankrijk, België, Polen, Spanje, VAE, Oman); het zijn schattingen voor de planning, geen belastingadvies.",
+    jobFinal: "Eindfactuur",
     tooLarge: "groter dan 1 MB",
     empty: "leeg bestand",
     files: "bestanden",
@@ -1470,6 +1681,24 @@ function dashboardPanel() {
           h("td", { class: "num" }, pct(c.passRate)),
           h("td", { class: "num" }, open),
           h("td", { class: "small" }, c.topRules.map((/** @type {any} */ r) => `${r.rule} (${r.files})`).join(", ")),
+          // Final invoices whose deduction needs checking (pro/progress.mjs, kept in the history since 2026-11-30).
+          h(
+            "td",
+            { class: "num" },
+            c.openJobs?.length
+              ? h("details", {}, h("summary", {}, String(c.jobsToCheck)), h("ul", { class: "small" }, ...c.openJobs.map((/** @type {any} */ j) => h("li", {}, `${j.file}${j.rules.length ? ` · ${j.rules.join(", ")}` : ""}`))))
+              : String(c.jobsToCheck ?? 0),
+          ),
+          // When the client must start issuing structured e-invoices (pro/mandate.mjs, added 2026-12-01).
+          h(
+            "td",
+            {},
+            c.mandate
+              ? h("span", { class: c.mandateInDays !== null && c.mandateInDays > 0 && c.mandateInDays <= 180 ? "badge warn" : "" }, new Date(`${c.mandate.date}T00:00:00Z`).toLocaleDateString(state.lang, { timeZone: "UTC" }))
+              : c.sizeMissing
+                ? h("span", { class: "small" }, t("sizeMissing"))
+                : "–",
+          ),
         );
       });
       const tt = d.totals;
@@ -1481,10 +1710,11 @@ function dashboardPanel() {
           h(
             "table",
             { class: "dash" },
-            h("thead", {}, h("tr", {}, ...[t("clientName"), "", t("lastChecked"), t("invoices"), t("passRate"), t("stillFailing"), t("topRules")].map((x) => h("th", { scope: "col" }, x)))),
+            h("thead", {}, h("tr", {}, ...[t("clientName"), "", t("lastChecked"), t("invoices"), t("passRate"), t("stillFailing"), t("topRules"), t("jobsToCheck"), t("issuesFrom")].map((x) => h("th", { scope: "col" }, x)))),
             h("tbody", {}, ...rows),
           ),
         ),
+        h("p", { class: "small" }, t("issuesNote")),
       );
     } catch (e) {
       body.replaceChildren(errorBox(e));
@@ -1498,6 +1728,39 @@ function dashboardPanel() {
   );
   load();
   return section;
+}
+
+/**
+ * An existing client's size class, saved on change (PATCH /v1/clients/:id); nothing for a country
+ * whose e-invoicing start does not depend on size.
+ * @param {any} c @param {HTMLElement} msg
+ */
+function clientSizeSelect(c, msg) {
+  const labels = sizeLabels(c.country ?? "", /** @type {any} */ (T[state.lang]), state.lang);
+  if (!labels) return "";
+  const id = `size-${c.id}`;
+  const sel = /** @type {HTMLSelectElement} */ (
+    h(
+      "select",
+      {
+        id,
+        onchange: async () => {
+          msg.replaceChildren();
+          try {
+            const updated = await api("PATCH", `/v1/clients/${encodeURIComponent(c.id)}`, { size: sel.value });
+            c.size = updated.size;
+            await clientsView();
+          } catch (err) {
+            sel.value = c.size ?? "";
+            msg.replaceChildren(errorBox(err));
+          }
+        },
+      },
+      ...sizeChoices(labels, t("sizeNone")).map((o) => h("option", { value: o.value }, o.label)),
+    )
+  );
+  sel.value = c.size ?? "";
+  return h("label", { for: id, class: "small" }, `${t("size")} `, sel);
 }
 
 async function clientsView() {
@@ -1515,9 +1778,22 @@ async function clientsView() {
     msg.replaceChildren(errorBox(e));
   }
   const name = /** @type {HTMLInputElement} */ (h("input", { id: "cname", required: true, maxlength: "200" }));
-  const country = /** @type {HTMLInputElement} */ (h("input", { id: "ccountry", maxlength: "2", size: "3" }));
+  const country = /** @type {HTMLInputElement} */ (h("input", { id: "ccountry", maxlength: "2", size: "3", oninput: () => sizeOptions() }));
   const vat = /** @type {HTMLInputElement} */ (h("input", { id: "cvat", maxlength: "30" }));
   const ref = /** @type {HTMLInputElement} */ (h("input", { id: "cref", maxlength: "100" }));
+  // The size class sets the client's e-invoicing start date (pro/mandate.mjs); shown only for
+  // countries where the date depends on it.
+  const size = /** @type {HTMLSelectElement} */ (h("select", { id: "csize" }));
+  const sizeLabel = h("label", { for: "csize", hidden: true }, t("size"), size);
+  function sizeOptions() {
+    const labels = sizeLabels(country.value, /** @type {any} */ (T[state.lang]), state.lang);
+    sizeLabel.hidden = !labels;
+    if (!labels) return size.replaceChildren();
+    const keep = size.value;
+    const choices = sizeChoices(labels, t("sizeNone"));
+    size.replaceChildren(...choices.map((o) => h("option", { value: o.value }, o.label)));
+    size.value = choices.some((o) => o.value === keep) ? keep : "";
+  }
   const add = h(
     "form",
     {
@@ -1526,7 +1802,7 @@ async function clientsView() {
         e.preventDefault();
         msg.replaceChildren();
         try {
-          await api("POST", "/v1/clients", { name: name.value, country: country.value, vatId: vat.value, reference: ref.value });
+          await api("POST", "/v1/clients", { name: name.value, country: country.value, vatId: vat.value, reference: ref.value, size: sizeLabel.hidden ? "" : size.value });
           await clientsView();
         } catch (err) {
           msg.replaceChildren(errorBox(err));
@@ -1541,6 +1817,7 @@ async function clientsView() {
       h("label", { for: "ccountry" }, t("country"), country),
       h("label", { for: "cvat" }, t("vatId"), vat),
       h("label", { for: "cref" }, t("reference"), ref),
+      sizeLabel,
     ),
     h("button", { type: "submit" }, t("addClient")),
   );
@@ -1556,6 +1833,7 @@ async function clientsView() {
             h(
               "span",
               { class: "row" },
+              clientSizeSelect(c, msg),
               h(
                 "button",
                 {
@@ -1589,7 +1867,96 @@ async function clientsView() {
         ),
       )
     : h("p", {}, t("noClients"));
-  show(header(), accountPanel() ?? "", msg, convertCard(), state.clients.length ? dashboardPanel() : "", h("section", { class: "card" }, h("h2", {}, t("clients")), list), add, state.account ? keysPanel() : "", state.account && state.emailOn ? emailPanel() : "", footer());
+  show(header(), accountPanel() ?? "", msg, convertCard(), state.clients.length ? dashboardPanel() : "", h("section", { class: "card" }, h("h2", {}, t("clients")), list), add, importCard(msg), state.account ? keysPanel() : "", state.account && state.emailOn ? emailPanel() : "", footer());
+}
+
+/**
+ * Import a client list from CSV (POST /v1/clients/import): choosing a file runs a dry run and
+ * shows what would happen; "Import" then writes it. @param {HTMLElement} msg
+ */
+function importCard(msg) {
+  /** @param {string} s @param {Record<string, unknown>} v */
+  const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => String(v[k] ?? ""));
+  const out = h("div", { "aria-live": "polite" });
+  const update = /** @type {HTMLInputElement} */ (h("input", { type: "checkbox", id: "impupdate" }));
+  const input = /** @type {HTMLInputElement} */ (h("input", { type: "file", accept: ".csv,.txt,.xlsx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", class: "visually-hidden", id: "impfile" }));
+  /** @type {string | null} */
+  let csv = null;
+  /** The Excel sheet the list came from, "" for a CSV. */
+  let sheet = "";
+  /** @param {any} r */
+  const problems = (r) => {
+    const items = [
+      ...r.errors.map((/** @type {any} */ e) => [e.line, IMPORT_TEXT[/** @type {keyof typeof IMPORT_TEXT} */ (e.code)] ? t(IMPORT_TEXT[/** @type {keyof typeof IMPORT_TEXT} */ (e.code)]) : e.message]),
+      ...r.skipped.map((/** @type {any} */ s) => [s.line, `${s.name}: ${t(IMPORT_TEXT[/** @type {keyof typeof IMPORT_TEXT} */ (s.reason)] ?? "impExists")}`]),
+    ].sort((a, b) => a[0] - b[0]);
+    return items.length ? h("ul", { class: "import-notes" }, ...items.map(([l, text]) => h("li", {}, `${fill(t("impLine"), { l })}: ${text}`))) : "";
+  };
+  /** @param {boolean} dryRun */
+  async function send(dryRun) {
+    msg.replaceChildren();
+    const r = await api("POST", `/v1/clients/import${dryRun ? "?dryRun=1" : ""}`, { csv, update: update.checked });
+    const cols = Object.values(r.columns ?? {}).join(", ");
+    const counts = { n: r.created.length, u: r.updated.length, s: r.skipped.length, e: r.errors.length };
+    return { r, head: [sheet ? h("p", { class: "muted" }, fill(t("impSheet"), { s: sheet })) : "", cols ? h("p", { class: "muted" }, fill(t("impCols"), { c: cols })) : "", h("p", {}, h("strong", {}, fill(t(dryRun ? "impPreview" : "impDone"), counts)))] };
+  }
+  async function preview() {
+    if (csv === null) return;
+    try {
+      const { r, head } = await send(true);
+      const go = h(
+        "button",
+        {
+          type: "button",
+          disabled: !r.created.length && !r.updated.length,
+          onclick: async () => {
+            try {
+              const done = await send(false);
+              csv = null;
+              input.value = "";
+              await clientsView();
+              msg.replaceChildren(h("div", { class: "card" }, ...done.head, problems(done.r)));
+            } catch (err) {
+              msg.replaceChildren(errorBox(err));
+            }
+          },
+        },
+        t("impGo"),
+      );
+      out.replaceChildren(...head, problems(r), go);
+    } catch (err) {
+      out.replaceChildren(errorBox(err));
+    }
+  }
+  input.addEventListener("change", async () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    sheet = "";
+    if (isZip(bytes) || isOle(bytes)) {
+      // An Excel workbook: its first visible sheet becomes the CSV the import already reads.
+      try {
+        const x = await readXlsxRows(bytes);
+        csv = rowsToImportText(x.rows);
+        sheet = x.sheet;
+      } catch (err) {
+        csv = null;
+        out.replaceChildren(h("p", { class: "error", role: "alert" }, err instanceof XlsxError ? t(err.code) : String(err)));
+        return;
+      }
+    } else csv = decodeCsvBytes(bytes);
+    await preview();
+  });
+  update.addEventListener("change", () => preview());
+  return h(
+    "section",
+    { class: "card" },
+    h("h2", {}, t("imp")),
+    h("p", {}, t("impP")),
+    h("label", { for: "impupdate", class: "check" }, update, ` ${t("impUpdate")}`),
+    h("p", {}, h("label", { for: "impfile", class: "button secondary" }, t("impChoose")), input),
+    out,
+  );
 }
 
 /** @param {any} r one batch result */
@@ -1659,6 +2026,7 @@ function resultCard(r, source) {
       h("p", {}, h("code", {}, row.rule), " ", row.blocking ? "" : `(${row.severity}) `, h("strong", {}, row.title || row.message)),
       row.action ? h("p", {}, row.action) : null,
       row.title ? h("p", { class: "small" }, row.message) : null,
+      row.url ? h("p", { class: "small" }, h("a", { href: row.url, target: "_blank", rel: "noopener noreferrer" }, t("rulePage"))) : null,
       row.source === "llm" || row.notice ? h("p", { class: "small notice" }, row.source === "llm" ? `${t("ai")}: ` : "", row.notice) : null,
     ),
   );
@@ -1692,6 +2060,27 @@ function resultCard(r, source) {
   );
 }
 
+/** A final invoice against the progress invoices it settles. @param {any} job */
+function jobCard(job) {
+  const ok = job.status === "ok";
+  const badge = h("span", { class: ok ? "badge ok" : "badge bad" }, ok ? t("jobOk") : job.status === "check" ? t("jobCheck") : t("jobIncomplete"));
+  const settles = (job.settles ?? []).map((/** @type {any} */ p) => p.number || p.file).join(", ");
+  return h(
+    "article",
+    { class: "card result job" },
+    h("h3", {}, badge, " ", `${t("jobTitle")}: ${job.final?.number || job.final?.file || ""}`),
+    settles ? h("p", { class: "small" }, `${t("jobSettles")}: ${settles}`) : null,
+    h(
+      "ul",
+      { class: "findings" },
+      ...(job.findings ?? []).map((/** @type {any} */ f) =>
+        h("li", { class: "finding" }, h("p", {}, h("code", {}, f.rule), ` (${f.severity}) `, f.message)),
+      ),
+    ),
+    h("p", { class: "small" }, t("jobNote")),
+  );
+}
+
 /** @param {any} run */
 function runRow(run) {
   const tt = run.totals ?? {};
@@ -1701,7 +2090,17 @@ function runRow(run) {
     {},
     h("span", {}, when),
     h("span", { class: "small" }, ` · ${tt.files ?? 0} ${t("files")}: ${tt.passed ?? 0} ${t("passed")}, ${tt.failed ?? 0} ${t("failed")}, ${tt.fixable ?? 0} ${t("fixable")}`),
-    h("ul", { class: "small" }, ...(run.files ?? []).map((/** @type {any} */ f) => h("li", {}, `${f.status === "pass" ? "✓" : "✗"} ${f.file}${f.origin === "convert" ? ` · ${ct("fromConvert")}` : ""}${f.rules?.length ? ` · ${f.rules.join(", ")}` : ""}`))),
+    h("ul", { class: "small" }, ...(run.files ?? []).map((/** @type {any} */ f) => h("li", {}, `${f.status === "pass" ? "✓" : "✗"} ${f.file}${f.origin === "convert" ? ` · ${ct("fromConvert")}` : f.origin === "upload" ? ` · ${ut("fromUpload")}` : ""}${f.rules?.length ? ` · ${f.rules.join(", ")}` : ""}`))),
+    // The batch's final invoices read against its progress invoices (Run.jobs, since 2026-11-30).
+    run.jobs?.length
+      ? h(
+          "ul",
+          { class: "small" },
+          ...run.jobs.map((/** @type {any} */ j) =>
+            h("li", {}, `${j.status === "ok" ? "✓" : "!"} ${t("jobFinal")} ${j.file}: ${j.status === "ok" ? t("jobOk") : j.status === "check" ? t("jobCheck") : t("jobIncomplete")}${j.settles?.length ? ` · ${t("jobSettles")}: ${j.settles.join(", ")}` : ""}${j.rules?.length ? ` · ${j.rules.join(", ")}` : ""}`),
+          ),
+        )
+      : null,
   );
 }
 
@@ -1751,6 +2150,8 @@ async function clientView() {
           const file = batch[i] && batch[i].name === one.file ? batch[i] : batch.find((f) => f.name === one.file);
           results.append(resultCard(one, file ? { file, q } : undefined));
         });
+        // Final invoices read against the progress invoices in the same batch (pro/progress.mjs).
+        for (const job of r.jobs ?? []) results.prepend(jobCard(job));
       }
     } catch (e) {
       msg.replaceChildren(errorBox(e));
@@ -1821,10 +2222,173 @@ async function clientView() {
     ),
     msg,
     results,
+    uploadLinkCard(c),
     h("section", { class: "card" }, h("h2", {}, t("history")), historyList),
     footer(),
   );
   await loadHistory();
+}
+
+// ---------- Client upload links (pro/README.md, "Client upload links") ----------
+
+/** The upload-link card's texts. The Polish and Dutch are the agent's, not yet read by a native speaker. */
+const UT = {
+  en: {
+    h: "Upload link for this client",
+    p: "Send your client a private link. They drop their invoices there, without an account; each file is checked and appears in this client's history, counted against your plan like a batch. Only the built-in explanations are used, and no fixes are applied.",
+    none: "No link yet.",
+    active: "A link is active until {date}.",
+    lastUsed: "Last used {date}.",
+    expired: "The link expired on {date}.",
+    create: "Create link",
+    replace: "Replace link",
+    replaceNote: "Replacing the link stops the old one working.",
+    revoke: "Stop the link",
+    copy: "Copy",
+    copied: "Copied.",
+    shownOnce: "Copy the link now: it is shown only once. Anyone with it can send files to this client's history until it expires or you stop it.",
+    fromUpload: "sent by the client",
+  },
+  de: {
+    h: "Upload-Link für diesen Mandanten",
+    p: "Senden Sie Ihrem Mandanten einen privaten Link. Dort legt er seine Rechnungen ab, ohne Konto; jede Datei wird geprüft, erscheint im Verlauf dieses Mandanten und zählt wie ein Stapel zu Ihrem Tarif. Es werden nur die eingebauten Erläuterungen verwendet und keine Korrekturen angewendet.",
+    none: "Noch kein Link.",
+    active: "Ein Link gilt bis {date}.",
+    lastUsed: "Zuletzt genutzt am {date}.",
+    expired: "Der Link ist am {date} abgelaufen.",
+    create: "Link erstellen",
+    replace: "Link ersetzen",
+    replaceNote: "Wenn Sie den Link ersetzen, funktioniert der alte nicht mehr.",
+    revoke: "Link sperren",
+    copy: "Kopieren",
+    copied: "Kopiert.",
+    shownOnce: "Kopieren Sie den Link jetzt: Er wird nur einmal angezeigt. Wer ihn hat, kann Dateien in den Verlauf dieses Mandanten senden, bis er abläuft oder Sie ihn sperren.",
+    fromUpload: "vom Mandanten gesendet",
+  },
+  fr: {
+    h: "Lien de dépôt pour ce client",
+    p: "Envoyez à votre client un lien privé. Il y dépose ses factures, sans compte ; chaque fichier est contrôlé, apparaît dans l'historique de ce client et compte dans votre formule comme un lot. Seules les explications intégrées sont utilisées, sans correction automatique.",
+    none: "Pas encore de lien.",
+    active: "Un lien est actif jusqu'au {date}.",
+    lastUsed: "Dernière utilisation le {date}.",
+    expired: "Le lien a expiré le {date}.",
+    create: "Créer le lien",
+    replace: "Remplacer le lien",
+    replaceNote: "Remplacer le lien désactive l'ancien.",
+    revoke: "Désactiver le lien",
+    copy: "Copier",
+    copied: "Copié.",
+    shownOnce: "Copiez le lien maintenant : il n'est affiché qu'une fois. Toute personne qui l'a peut envoyer des fichiers dans l'historique de ce client jusqu'à son expiration ou sa désactivation.",
+    fromUpload: "envoyé par le client",
+  },
+  pl: {
+    h: "Link do przesyłania dla tego klienta",
+    p: "Wyślij klientowi prywatny link. Klient przesyła tam faktury bez zakładania konta; każdy plik jest sprawdzany, pojawia się w historii tego klienta i liczy się do Twojego planu jak partia. Używane są tylko wbudowane wyjaśnienia, bez automatycznych poprawek.",
+    none: "Brak linku.",
+    active: "Link jest aktywny do {date}.",
+    lastUsed: "Ostatnio użyty {date}.",
+    expired: "Link wygasł {date}.",
+    create: "Utwórz link",
+    replace: "Zastąp link",
+    replaceNote: "Zastąpienie linku wyłącza poprzedni.",
+    revoke: "Wyłącz link",
+    copy: "Kopiuj",
+    copied: "Skopiowano.",
+    shownOnce: "Skopiuj link teraz: jest pokazywany tylko raz. Każdy, kto go ma, może przesyłać pliki do historii tego klienta, dopóki link nie wygaśnie lub go nie wyłączysz.",
+    fromUpload: "przesłane przez klienta",
+  },
+  nl: {
+    h: "Uploadlink voor deze klant",
+    p: "Stuur uw klant een privélink. Daar zet de klant zijn facturen neer, zonder account; elk bestand wordt gecontroleerd, verschijnt in de geschiedenis van deze klant en telt mee in uw abonnement zoals een batch. Alleen de ingebouwde uitleg wordt gebruikt en er worden geen correcties toegepast.",
+    none: "Nog geen link.",
+    active: "Er is een link geldig tot {date}.",
+    lastUsed: "Laatst gebruikt op {date}.",
+    expired: "De link is verlopen op {date}.",
+    create: "Link maken",
+    replace: "Link vervangen",
+    replaceNote: "Als u de link vervangt, werkt de oude niet meer.",
+    revoke: "Link stoppen",
+    copy: "Kopiëren",
+    copied: "Gekopieerd.",
+    shownOnce: "Kopieer de link nu: hij wordt maar één keer getoond. Iedereen die hem heeft, kan bestanden naar de geschiedenis van deze klant sturen tot hij verloopt of u hem stopt.",
+    fromUpload: "verstuurd door de klant",
+  },
+};
+/** @param {keyof typeof UT.en} k @param {Record<string, string>} [vars] */
+const ut = (k, vars = {}) =>
+  ((Object.hasOwn(UT, state.lang) ? /** @type {any} */ (UT)[state.lang] : UT.en)[k] ?? UT.en[k]).replace(/\{(\w+)\}/g, (/** @type {string} */ _, /** @type {string} */ v) => vars[v] ?? "");
+
+/** @param {any} c the client */
+function uploadLinkCard(c) {
+  const base = `/v1/clients/${encodeURIComponent(c.id)}/upload-link`;
+  const body = h("div");
+  const msg = h("div");
+  const day = (/** @type {string} */ iso) => new Date(iso).toLocaleDateString(state.lang);
+
+  /** @param {any} link @param {{ url?: string | null, path?: string } | null} fresh */
+  function paint(link, fresh) {
+    const live = link && new Date(link.expiresAt).getTime() > Date.now();
+    const lines = [
+      h("p", {}, !link ? ut("none") : live ? ut("active", { date: day(link.expiresAt) }) : ut("expired", { date: day(link.expiresAt) })),
+      link?.lastUsedAt ? h("p", { class: "small" }, ut("lastUsed", { date: day(link.lastUsedAt) })) : null,
+    ];
+    if (fresh) {
+      const full = fresh.url ?? `${location.origin}${fresh.path}`;
+      const copyMsg = h("span", { class: "small", "aria-live": "polite" });
+      lines.push(
+        h("p", { class: "warn" }, ut("shownOnce")),
+        h("p", {}, h("code", { class: "key" }, full)),
+        h(
+          "p",
+          { class: "row" },
+          h(
+            "button",
+            {
+              type: "button",
+              onclick: async () => {
+                try {
+                  await navigator.clipboard.writeText(full);
+                  copyMsg.textContent = ut("copied");
+                } catch {
+                  /* the link stays selectable */
+                }
+              },
+            },
+            ut("copy"),
+          ),
+          copyMsg,
+        ),
+      );
+    }
+    const buttons = h(
+      "p",
+      { class: "row" },
+      h("button", { type: "button", class: link ? "secondary" : "", onclick: () => act("POST") }, link ? ut("replace") : ut("create")),
+      link ? h("button", { type: "button", class: "secondary", onclick: () => act("DELETE") }, ut("revoke")) : null,
+    );
+    body.replaceChildren(...lines.filter(Boolean), buttons, link ? h("p", { class: "small" }, ut("replaceNote")) : "");
+  }
+
+  /** @param {"POST" | "DELETE"} method */
+  async function act(method) {
+    msg.replaceChildren();
+    try {
+      if (method === "POST") {
+        const r = await api("POST", base, {});
+        paint(r.link, r);
+      } else {
+        await api("DELETE", base);
+        paint(null, null);
+      }
+    } catch (e) {
+      msg.replaceChildren(errorBox(e));
+    }
+  }
+
+  api("GET", base)
+    .then((r) => paint(r.link, null))
+    .catch((e) => msg.replaceChildren(errorBox(e)));
+  return h("section", { class: "card" }, h("h2", {}, ut("h")), h("p", { class: "small" }, ut("p")), body, msg);
 }
 
 // ---------- PDF to e-invoice (pro/README.md, "PDF to ZUGFeRD") ----------
@@ -1847,6 +2411,7 @@ const CT = {
     format: "File",
     fFacturx: "Factur-X / ZUGFeRD (PDF)", fCii: "CII XML", fUbl: "UBL XML",
     convProfile: "Profile",
+    gFrance: "France (BR-FR rules)",
     build: "Build and check",
     building: "Building and checking…",
     download: "Download e-invoice",
@@ -1895,6 +2460,7 @@ const CT = {
     format: "Datei",
     fFacturx: "Factur-X / ZUGFeRD (PDF)", fCii: "CII-XML", fUbl: "UBL-XML",
     convProfile: "Profil",
+    gFrance: "Frankreich (BR-FR-Regeln)",
     build: "Erstellen und prüfen",
     building: "Wird erstellt und geprüft…",
     download: "E-Rechnung herunterladen",
@@ -1943,6 +2509,7 @@ const CT = {
     format: "Fichier",
     fFacturx: "Factur-X / ZUGFeRD (PDF)", fCii: "XML CII", fUbl: "XML UBL",
     convProfile: "Profil",
+    gFrance: "France (règles BR-FR)",
     build: "Créer et contrôler",
     building: "Création et contrôle…",
     download: "Télécharger la facture électronique",
@@ -1991,6 +2558,7 @@ const CT = {
     format: "Plik",
     fFacturx: "Factur-X / ZUGFeRD (PDF)", fCii: "XML CII", fUbl: "XML UBL",
     convProfile: "Profil",
+    gFrance: "Francja (reguły BR-FR)",
     build: "Utwórz i sprawdź",
     building: "Tworzenie i sprawdzanie…",
     download: "Pobierz e-fakturę",
@@ -2039,6 +2607,7 @@ const CT = {
     format: "Bestand",
     fFacturx: "Factur-X / ZUGFeRD (pdf)", fCii: "CII-XML", fUbl: "UBL-XML",
     convProfile: "Profiel",
+    gFrance: "Frankrijk (BR-FR-regels)",
     build: "Opbouwen en controleren",
     building: "Bezig met opbouwen en controleren…",
     download: "E-factuur downloaden",
@@ -2081,6 +2650,7 @@ const FIELD_T = {
     name: "Name", street: "Street", postal_code: "Postcode", city: "City", country: "Country (DE, FR, …)",
     vat_id: "VAT ID", tax_number: "Tax number", "contact.name": "Contact name", "contact.email": "Contact e-mail",
     "contact.phone": "Contact phone", endpoint: "E-invoice address", iban: "IBAN", bic: "BIC", terms: "Payment terms",
+    billing_mode: "Billing mode (BT-23: S1 services, B1 goods, M1 both)", legal_id: "SIREN / registration no.", note_PMD: "Late-payment penalties (PMD)", note_PMT: "Recovery fee (PMT)", note_AAB: "Early-payment discount (AAB)",
   },
   de: {
     number: "Rechnungsnummer", issue_date: "Rechnungsdatum", due_date: "Fälligkeitsdatum", delivery_date: "Leistungsdatum",
@@ -2088,6 +2658,7 @@ const FIELD_T = {
     name: "Name", street: "Straße", postal_code: "PLZ", city: "Ort", country: "Land (DE, FR, …)",
     vat_id: "USt-IdNr.", tax_number: "Steuernummer", "contact.name": "Ansprechpartner", "contact.email": "Kontakt-E-Mail",
     "contact.phone": "Kontakt-Telefon", endpoint: "E-Rechnungsadresse", iban: "IBAN", bic: "BIC", terms: "Zahlungsbedingungen",
+    billing_mode: "Rahmen der Rechnungsstellung (BT-23: S1 Leistungen, B1 Waren, M1 beides)", legal_id: "SIREN / Registernummer", note_PMD: "Verzugszinsen (PMD)", note_PMT: "Mahnpauschale (PMT)", note_AAB: "Skonto (AAB)",
   },
   fr: {
     number: "N° de facture", issue_date: "Date de facture", due_date: "Échéance", delivery_date: "Date de livraison",
@@ -2095,6 +2666,7 @@ const FIELD_T = {
     name: "Nom", street: "Rue", postal_code: "Code postal", city: "Ville", country: "Pays (DE, FR, …)",
     vat_id: "N° TVA", tax_number: "N° fiscal", "contact.name": "Contact", "contact.email": "E-mail du contact",
     "contact.phone": "Téléphone du contact", endpoint: "Adresse de facturation électronique", iban: "IBAN", bic: "BIC", terms: "Conditions de paiement",
+    billing_mode: "Cadre de facturation (BT-23 : S1 services, B1 biens, M1 mixte)", legal_id: "SIREN / n° d'immatriculation", note_PMD: "Pénalités de retard (PMD)", note_PMT: "Indemnité de recouvrement (PMT)", note_AAB: "Escompte (AAB)",
   },
   pl: {
     number: "Numer faktury", issue_date: "Data wystawienia", due_date: "Termin płatności", delivery_date: "Data dostawy",
@@ -2102,6 +2674,7 @@ const FIELD_T = {
     name: "Nazwa", street: "Ulica", postal_code: "Kod pocztowy", city: "Miasto", country: "Kraj (DE, FR, …)",
     vat_id: "NIP UE", tax_number: "Numer podatkowy", "contact.name": "Osoba kontaktowa", "contact.email": "E-mail kontaktowy",
     "contact.phone": "Telefon kontaktowy", endpoint: "Adres e-faktur", iban: "IBAN", bic: "BIC", terms: "Warunki płatności",
+    billing_mode: "Tryb fakturowania (BT-23: S1 usługi, B1 towary, M1 oba)", legal_id: "SIREN / numer rejestrowy", note_PMD: "Odsetki za zwłokę (PMD)", note_PMT: "Opłata za windykację (PMT)", note_AAB: "Skonto (AAB)",
   },
   nl: {
     number: "Factuurnummer", issue_date: "Factuurdatum", due_date: "Vervaldatum", delivery_date: "Leveringsdatum",
@@ -2109,6 +2682,7 @@ const FIELD_T = {
     name: "Naam", street: "Straat", postal_code: "Postcode", city: "Plaats", country: "Land (NL, BE, …)",
     vat_id: "Btw-nummer", tax_number: "Fiscaal nummer", "contact.name": "Contactpersoon", "contact.email": "E-mail contactpersoon",
     "contact.phone": "Telefoon contactpersoon", endpoint: "E-factuuradres", iban: "IBAN", bic: "BIC", terms: "Betalingsvoorwaarden",
+    billing_mode: "Factureringskader (BT-23: S1 diensten, B1 goederen, M1 beide)", legal_id: "SIREN / registratienummer", note_PMD: "Rente bij te late betaling (PMD)", note_PMT: "Incassovergoeding (PMT)", note_AAB: "Korting bij vroege betaling (AAB)",
   },
 };
 
@@ -2188,7 +2762,7 @@ async function convertView() {
       if (!res.ok) throw new ApiError(res.status, data?.error?.code ?? "error", data?.error?.message ?? res.statusText);
       resetConvert();
       conv.result = data;
-      conv.draft = structuredClone(data.draft ?? {});
+      conv.draft = withProfileDefaults(structuredClone(data.draft ?? {}), conv.profile);
       conv.toConfirm = [...(data.toConfirm ?? [])];
     } catch (e) {
       msg.replaceChildren(errorBox(e));
@@ -2231,12 +2805,12 @@ async function convertView() {
         value: row.value,
         type: row.kind === "date" ? "date" : "text",
         maxlength: row.kind === "country" ? "2" : "200",
-        placeholder: row.kind === "endpoint" ? ct("endpointHint") : null,
+        placeholder: row.kind === "endpoint" ? ct("endpointHint") : row.kind === "code" ? "S1 / B1 / M1" : null,
       })
     );
     field.addEventListener("input", () => {
       let v = /** @type {unknown} */ (field.value.trim());
-      if (row.kind === "country") v = String(v).toUpperCase();
+      if (row.kind === "country" || row.kind === "code") v = String(v).toUpperCase();
       if (row.kind === "endpoint") {
         const ep = parseEndpoint(String(v));
         if (ep === null) {
@@ -2467,16 +3041,17 @@ async function convertView() {
     h("select", { id: "cformat" }, ...[["facturx", "fFacturx"], ["cii", "fCii"], ["ubl", "fUbl"]].map(([v, k]) => h("option", { value: v, selected: v === conv.format }, ct(/** @type {any} */ (k)))))
   );
   const profile = /** @type {HTMLSelectElement} */ (
-    h("select", { id: "cprofile" }, ...[["en16931", "EN 16931"], ["xrechnung", "XRechnung"], ["peppol", "Peppol BIS 3"]].map(([v, label]) => h("option", { value: v, selected: v === conv.profile }, label)))
+    h("select", { id: "cprofile" }, ...[["en16931", "EN 16931"], ["xrechnung", "XRechnung"], ["peppol", "Peppol BIS 3"], ["france", "France (BR-FR)"]].map(([v, label]) => h("option", { value: v, selected: v === conv.profile }, label)))
   );
   format.addEventListener("change", () => { conv.format = format.value; edited(); drawFooter(); });
-  profile.addEventListener("change", () => { conv.profile = profile.value; edited(); drawFooter(); });
+  // France shows its own rows (billing mode, the coded notes, pre-filled here), so the fields redraw.
+  profile.addEventListener("change", () => { conv.profile = profile.value; conv.draft = withProfileDefaults(conv.draft, conv.profile); edited(); draw(); });
 
   async function build() {
     msg.replaceChildren();
     status.textContent = ct("building");
     try {
-      conv.built = await api("POST", `/v1/convert/build?lang=${state.lang}`, { draft: conv.draft, format: conv.format, profile: conv.profile });
+      conv.built = await api("POST", `/v1/convert/build?lang=${state.lang}`, { draft: draftForBuild(conv.draft, conv.profile), format: conv.format, profile: conv.profile });
     } catch (e) {
       msg.replaceChildren(errorBox(e));
     }
@@ -2498,7 +3073,7 @@ async function convertView() {
     msg.replaceChildren();
     status.textContent = ct("saving");
     try {
-      conv.built = await api("POST", `/v1/convert/build?lang=${state.lang}`, { draft: conv.draft, format: conv.format, profile: conv.profile, clientId: conv.clientId });
+      conv.built = await api("POST", `/v1/convert/build?lang=${state.lang}`, { draft: draftForBuild(conv.draft, conv.profile), format: conv.format, profile: conv.profile, clientId: conv.clientId });
     } catch (e) {
       msg.replaceChildren(errorBox(e));
     }
@@ -2579,7 +3154,7 @@ async function convertView() {
       body.replaceChildren(h("p", { class: "error" }, r.reason === "no_text" ? ct("noText") : r.reason === "encrypted" ? ct("encrypted") : ct("unreadable")));
       return;
     }
-    const view = { ...r, draft: conv.draft, fields: r.fields };
+    const view = { ...r, draft: conv.draft, fields: r.fields, profile: conv.profile };
     const groups = convertRows(view).map((g) =>
       h(
         "section",

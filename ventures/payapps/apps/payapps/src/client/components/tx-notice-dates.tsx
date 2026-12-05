@@ -11,7 +11,7 @@ import {
 } from "@lien-waivers/tx-dates";
 import { useState } from "react";
 
-const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+const MONTH = /^(19|[2-9]\d)\d{2}-(0[1-9]|1[0-2])$/; // from 1900: "0026-03" is a year typed half-way
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 function monthName(m: string) {
@@ -42,6 +42,16 @@ function retainageDates(ended: string) {
   }
 }
 
+// A month field mid-typing gives years like "0002-03", which tx-dates refuses with a RangeError;
+// show nothing for it rather than let the throw take the page down.
+function lienAffidavitDue(last: string, residential: boolean) {
+  try {
+    return txLienAffidavitDue(last, residential);
+  } catch {
+    return null;
+  }
+}
+
 export function TxNoticeDates() {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
@@ -50,7 +60,7 @@ export function TxNoticeDates() {
 
   const last = MONTH.test(to) ? to : from;
   const months = MONTH.test(from) && MONTH.test(last) ? schedule(from, last, residential) : null;
-  const affidavit = MONTH.test(last) ? txLienAffidavitDue(last, residential) : null;
+  const affidavit = MONTH.test(last) ? lienAffidavitDue(last, residential) : null;
   const retainage = DATE.test(ended) ? retainageDates(ended) : null;
   const retNotice = retainage?.notice;
   const retAffidavit = retainage?.affidavit;

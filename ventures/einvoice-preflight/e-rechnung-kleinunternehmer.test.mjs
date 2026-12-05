@@ -18,7 +18,7 @@ test("German page with the disclaimer and the licence line", () => {
 });
 
 test("the built-in check finds the missing reason and, as XRechnung, the missing tax number", () => {
-  const xr = [[], [], ["INV-035"], ["XR-009"], [], ["INV-035"], [], ["INV-022"], []];
+  const xr = [[], ["XR-015"], ["INV-035"], ["XR-009"], [], ["INV-035"], [], ["INV-022"], []];
   const zf = [[], [], ["INV-035"], [], [], ["INV-035"], [], ["INV-022"], []];
   assert.equal(rows.length, VARIANTS.length);
   rows.forEach((r, i) => {
@@ -27,6 +27,7 @@ test("the built-in check finds the missing reason and, as XRechnung, the missing
   });
   assert.match(html, /\(INV-035\)/);
   assert.match(html, /\(XR-009\)/);
+  assert.match(html, /\(XR-015, /);
   assert.match(html, /\(INV-022\)/);
 });
 

@@ -4,7 +4,7 @@
 // are the ones each revision stored. A picker compares with any earlier revision (`?from=`), and
 // against the one it replaces the card previews the customer-safe lines the PDF can print.
 import type { QuoteChangesDto, QuoteDetailDto, QuoteRevisionsDto } from "@shared/api";
-import { cycleText } from "@shared/costing";
+import { cycleText, setupText } from "@shared/costing";
 import { customerChangeSummary } from "@shared/quote-change-summary";
 import type { ExtraChange, FieldChange, LineChange, OperationChange } from "@shared/quote-diff";
 import { quoteLabel } from "@shared/quote-label";
@@ -34,8 +34,8 @@ function delta(from: number | null, to: number | null) {
   );
 }
 
-const minutes = (m: { setupMinutes: number; cycleMinutesPerPart: number | null } | null) =>
-  m ? `setup ${m.setupMinutes} min, ${cycleText(m.cycleMinutesPerPart)}` : "—";
+const minutes = (m: { setupMinutes: number | null; cycleMinutesPerPart: number | null } | null) =>
+  m ? `${setupText(m.setupMinutes)}, ${cycleText(m.cycleMinutesPerPart)}` : "—";
 
 const extraMoney = (e: ExtraChange["from"]) =>
   e

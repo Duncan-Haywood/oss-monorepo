@@ -14,24 +14,28 @@ measurements to improve the sub-prompts and the documentation.
 
 Owner, 2026-10-30 and 2026-11-24: security findings are fixed "as soon as they arise",
 the backlog is cleared, and new ones are stopped "before they hit main". So, unless the
-starting message names a task, read the security queue first:
-`python3 platform/ci/security_next.py` prints the top alert that no run has claimed and no
-triage note has cleared (exit 0), or says there is none (exit 3); `--claim` takes it with a
-push that fails if another run got there first. It reads
-`origin/security-alerts:QUEUE.md`, the claim branches and the triage notes for you.
+starting message names a task, claim from the security queue first:
+`python3 platform/ci/security_next.py --claim` takes the top alert that no run has claimed and
+no triage note has cleared (exit 0; a claim over 6 h old that no open PR names counts as dropped), with a push that fails if another run got there first, or
+says there is none (exit 3). Claim before reading the alert, not after: with about sixteen runs
+an hour, a plain read (no `--claim`) lists the same top alert to several of them, and the
+minutes spent reading it are when another run claims it (five sessions, 2026-11-26 to 29). It
+reads `origin/security-alerts:QUEUE.md`, the claim branches and the triage notes for you.
 
 - It lists alerts: take the top one with no `security-fix/code-scanning-<n>` branch
-  (`git ls-remote`); its `alerts/<n>.md` says how. This comes before ideas, website
+  (`git ls-remote`); its `alerts/<n>.md` says how. The run is on the `security` track:
+  follow [`prompts/security/prompt-0.md`](prompts/security/prompt-0.md), not a drawn route. This comes before ideas, website
   requests and routing, every run, until the queue is empty. An alert you read and find
   harmless goes in `platform/security/codeql-triage.json` with its reason; the queue then
   lists it under "Triaged, awaiting dismissal", which is not work for a session.
   The queue mirrors the last *completed* analysis of `main`, about an hour behind merges:
-  QUEUE.md names the scanned commit, so check `git log <sha>..origin/main` for a bulk fix first.
+  `--claim` skips an alert whose flagged line has left main since the scan; one that only moved is still offered.
 - It says `Unavailable:`: the alerts cannot be read (usually CodeQL has no analysis on
   `main`). Check the last `CodeQL` and `Security alert queue` runs on `main`, fix what
   is broken if it is outside the control plane, and otherwise note it in the run record's
   `doc_friction` and go to step 1.
 - It says none to take (empty, all claimed or triaged), or the branch does not exist yet: go to step 1.
+  This is the usual result, not `doc_friction`: 49 records said so in three days and buried real reports.
 
 `priv-codeql.yml` analyses `main` on every merge; `priv-security-alert-queue.yml` regenerates the
 queue hourly. Your own PR must also pass the `codeql gate (...)` jobs: a finding on a line you
@@ -72,7 +76,7 @@ reason. What is built for a request stays MIT licensed under the repository
 owner's copyright.
 
 If the message that started the session names a specific task, pass its track:
-`route --track ventures|research|process|explore|redteam|creative|polish|perf|quality|review` (otherwise
+`route --track ventures|research|process|explore|redteam|creative|polish|perf|quality|security|review` (otherwise
 the draw can send you elsewhere).
 A direct request ([`human-requests.md`](.github/prompts/human-requests.md))
 that fits no track takes the closest one by the work's nature (`process` for repo or
@@ -104,8 +108,8 @@ deviation (step 3). That is how the defaults improve
 ([`prompts/steering.md`](prompts/steering.md)).
 
 The router picks the review track itself once enough runs have merged since
-the last review (`review_when_due`). If an open pull request titled `prompts: review`, updated in the last day, already
-exists, another run has claimed that review; route again with `--skip-review`.
+the last review (`review_when_due`), unless a `prompts: review` pull request
+holds it (open and updated in the last day, or merged in the last 3 hours).
 
 `explore` (free choice), `creative` (stories, podcasts), `polish` (design, SEO
 and AEO, until a set date), `perf` (performance) and `quality` (seeded-random

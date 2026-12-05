@@ -9,13 +9,15 @@
 // ("2026-W48", "2026-11") is claimed in the store before the send, so a repeated call sends
 // nothing twice; a failed send releases its claim and the next call retries it.
 //
-// What the email holds: counts, dates, rule ids and the firm's own account name. Never a client's
+// What the email holds: counts, dates, rule ids and the firm's own account name; since 2026-11-30
+// also how many final invoices deduct earlier invoices wrong (pro/progress.mjs) and their PRO-JOB ids. Never a client's
 // name, VAT id or reference, a file name, invoice contents or amounts. Client records are the
 // customer's personal data under the DPA (pro/legal/dpa.md, Annex I), and the mail provider is
 // listed there as receiving account data only, so a client's identity stays in the workspace:
 // the email says how many clients need attention and links to them. Plain text from fixed
 // templates; the firm name has control characters stripped.
 import { dashboardFor } from "./dashboard.mjs";
+import { SOON_DAYS } from "./mandate.mjs";
 import { oneLine } from "./email.mjs";
 
 /** @typedef {import("./dashboard.mjs").Dashboard} Dashboard */
@@ -66,8 +68,13 @@ const T = {
     intro: "E-invoice summary for {firm}, the last {days} days ({since} to {today}).",
     totals: "Invoices checked: {files}. Passed: {passed}. Passed after a fix: {fixed}. Still failing: {open}.",
     attention: "Clients that need attention: {n}, with {open} invoice(s) still failing.",
+    attentionJobsOnly: "Clients that need attention: {n}.",
+    jobs: "Final invoices whose deduction of earlier invoices needs checking: {n}.",
+    jobRules: "Rules: {rules}.",
     idle: "Clients not checked in the last {days} days: {n}.",
     never: "Clients never checked: {n}.",
+    issuingSoon: "Clients whose duty to issue structured e-invoices starts in the next {days} days: {n} (the first on {date}).",
+    sizeMissing: "Clients with no size class set, so no e-invoicing start date: {n}.",
     topRules: "Most frequent rules across all clients: {rules}",
     noneOpen: "Every invoice checked in this period passed or was fixed.",
     open: "Open the workspace for the files, explanations and fixed copies:\n{link}",
@@ -82,8 +89,13 @@ const T = {
     intro: "E-Rechnungs-Übersicht für {firm}, die letzten {days} Tage ({since} bis {today}).",
     totals: "Geprüfte Rechnungen: {files}. Bestanden: {passed}. Nach Korrektur bestanden: {fixed}. Noch fehlerhaft: {open}.",
     attention: "Mandanten mit Handlungsbedarf: {n}, mit {open} noch fehlerhaften Rechnung(en).",
+    attentionJobsOnly: "Mandanten mit Handlungsbedarf: {n}.",
+    jobs: "Schlussrechnungen, deren Abzug der Abschlagsrechnungen zu prüfen ist: {n}.",
+    jobRules: "Regeln: {rules}.",
     idle: "Mandanten, die in den letzten {days} Tagen nicht geprüft wurden: {n}.",
     never: "Noch nie geprüfte Mandanten: {n}.",
+    issuingSoon: "Mandanten, deren Pflicht zur Ausstellung strukturierter E-Rechnungen in den nächsten {days} Tagen beginnt: {n} (die erste am {date}).",
+    sizeMissing: "Mandanten ohne Größenklasse und daher ohne Startdatum für die E-Rechnung: {n}.",
     topRules: "Häufigste Regeln über alle Mandanten: {rules}",
     noneOpen: "Jede in diesem Zeitraum geprüfte Rechnung hat bestanden oder wurde korrigiert.",
     open: "Öffnen Sie den Arbeitsbereich für die Dateien, Erklärungen und korrigierten Fassungen:\n{link}",
@@ -98,8 +110,13 @@ const T = {
     intro: "Synthèse e-facture pour {firm}, les {days} derniers jours (du {since} au {today}).",
     totals: "Factures contrôlées : {files}. Conformes : {passed}. Conformes après correction : {fixed}. Encore non conformes : {open}.",
     attention: "Clients à traiter : {n}, avec {open} facture(s) encore non conforme(s).",
+    attentionJobsOnly: "Clients à traiter : {n}.",
+    jobs: "Factures finales dont la déduction des acomptes est à vérifier : {n}.",
+    jobRules: "Règles : {rules}.",
     idle: "Clients non contrôlés depuis {days} jours : {n}.",
     never: "Clients jamais contrôlés : {n}.",
+    issuingSoon: "Clients dont l'obligation d'émettre des factures électroniques commence dans les {days} prochains jours : {n} (la première le {date}).",
+    sizeMissing: "Clients sans catégorie de taille, donc sans date de début de la facturation électronique : {n}.",
     topRules: "Règles les plus fréquentes, tous clients confondus : {rules}",
     noneOpen: "Chaque facture contrôlée sur la période est conforme ou a été corrigée.",
     open: "Ouvrez l'espace de travail pour les fichiers, les explications et les copies corrigées :\n{link}",
@@ -114,8 +131,13 @@ const T = {
     intro: "E-factuuroverzicht voor {firm}, de laatste {days} dagen ({since} tot {today}).",
     totals: "Gecontroleerde facturen: {files}. Goedgekeurd: {passed}. Goedgekeurd na correctie: {fixed}. Nog afgekeurd: {open}.",
     attention: "Klanten die actie vragen: {n}, met {open} factuur/facturen nog afgekeurd.",
+    attentionJobsOnly: "Klanten die actie vragen: {n}.",
+    jobs: "Eindfacturen waarvan de verrekening van voorschotfacturen gecontroleerd moet worden: {n}.",
+    jobRules: "Regels: {rules}.",
     idle: "Klanten niet gecontroleerd in de laatste {days} dagen: {n}.",
     never: "Klanten nooit gecontroleerd: {n}.",
+    issuingSoon: "Klanten voor wie de plicht om gestructureerde e-facturen uit te reiken in de komende {days} dagen begint: {n} (de eerste op {date}).",
+    sizeMissing: "Klanten zonder grootteklasse, dus zonder startdatum voor e-facturatie: {n}.",
     topRules: "Meest voorkomende regels bij alle klanten: {rules}",
     noneOpen: "Elke factuur die in deze periode is gecontroleerd, is goedgekeurd of gecorrigeerd.",
     open: "Open de werkruimte voor de bestanden, uitleg en gecorrigeerde versies:\n{link}",
@@ -130,8 +152,13 @@ const T = {
     intro: "Podsumowanie e-faktur dla {firm}, ostatnie {days} dni (od {since} do {today}).",
     totals: "Sprawdzone faktury: {files}. Poprawne: {passed}. Poprawne po korekcie: {fixed}. Nadal błędne: {open}.",
     attention: "Klienci wymagający uwagi: {n}; nadal błędne faktury: {open}.",
+    attentionJobsOnly: "Klienci wymagający uwagi: {n}.",
+    jobs: "Faktury końcowe, w których trzeba sprawdzić odliczenie zaliczek: {n}.",
+    jobRules: "Reguły: {rules}.",
     idle: "Klienci niesprawdzani w ostatnich {days} dniach: {n}.",
     never: "Klienci nigdy niesprawdzani: {n}.",
+    issuingSoon: "Klienci, których obowiązek wystawiania ustrukturyzowanych e-faktur zaczyna się w ciągu najbliższych {days} dni: {n} (pierwszy {date}).",
+    sizeMissing: "Klienci bez podanej klasy wielkości, więc bez daty rozpoczęcia e-fakturowania: {n}.",
     topRules: "Najczęstsze reguły u wszystkich klientów: {rules}",
     noneOpen: "Każda faktura sprawdzona w tym okresie jest poprawna lub została poprawiona.",
     open: "Otwórz obszar roboczy, aby zobaczyć pliki, wyjaśnienia i poprawione wersje:\n{link}",
@@ -147,6 +174,18 @@ const fill = (tpl, vars) => tpl.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? Str
 
 /** @param {{ rule: string, files: number }[]} rules */
 const ruleList = (rules) => rules.map((r) => `${oneLine(r.rule, 60)} (${r.files})`).join(", ");
+
+/**
+ * The PRO-JOB rule ids behind the final invoices to check, most frequent first (ids only: the
+ * dashboard keeps a client's open jobs capped, so no count is given that could undercount).
+ * @param {Dashboard} d
+ */
+function jobRuleIds(d) {
+  /** @type {Map<string, number>} */
+  const n = new Map();
+  for (const c of d.clients) for (const j of c.openJobs ?? []) for (const r of j.rules) n.set(r, (n.get(r) ?? 0) + 1);
+  return [...n].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, 5).map(([r]) => oneLine(r, 60));
+}
 
 /**
  * The summary as one plain-text email, or null when the account has no clients (nothing to say).
@@ -169,10 +208,18 @@ export function digestMessage(d, o) {
   ];
   /** @type {string[]} */
   const status = [];
-  if (tot.attention) status.push(fill(t.attention, { n: tot.attention, open: tot.open }));
+  if (tot.attention && tot.open) status.push(fill(t.attention, { n: tot.attention, open: tot.open }));
+  else if (tot.attention) status.push(fill(t.attentionJobsOnly, { n: tot.attention }));
   else status.push(t.noneOpen);
+  if (tot.jobsToCheck) {
+    const ids = jobRuleIds(d);
+    status.push(fill(t.jobs, { n: tot.jobsToCheck }) + (ids.length ? ` ${fill(t.jobRules, { rules: ids.join(", ") })}` : ""));
+  }
   if (tot.idle) status.push(fill(t.idle, { days: d.days, n: tot.idle }));
   if (tot.never) status.push(fill(t.never, { n: tot.never }));
+  // The issuing duty (pro/mandate.mjs): counts and the earliest date only, never which client.
+  if (tot.issuingSoon && tot.nextIssuingDate) status.push(fill(t.issuingSoon, { days: SOON_DAYS, n: tot.issuingSoon, date: tot.nextIssuingDate }));
+  if (tot.sizeMissing) status.push(fill(t.sizeMissing, { n: tot.sizeMissing }));
   parts.push(status.join("\n"));
   if (d.topRules.length) parts.push(fill(t.topRules, { rules: ruleList(d.topRules.slice(0, 5)) }));
   parts.push(fill(t.open, { link: o.link }));

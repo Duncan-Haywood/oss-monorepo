@@ -43,9 +43,11 @@ import {
   type InsuranceRequirement,
   LIMIT_LABELS,
 } from "./insurance-requirements";
-import { PdfUnreadable } from "./pdf/reader";
-import { extractText, type PdfText } from "./pdf/text";
-import { type Ocr, type OcrProgress, ocrText } from "./sov-import/ocr";
+// The PDF reader (pdf/reader, pdf/text, sov-import/ocr: about 33 kB gzipped in the browser build) is
+// imported only when a PDF is chosen, in exhibitLinesFromPdf, so the job page that shows this form
+// does not download it on every visit (docs/history/payapps-project-page-perf-2026-11-30.md).
+import type { PdfText } from "./pdf/text";
+import type { Ocr, OcrProgress } from "./sov-import/ocr";
 
 /** One value read, and the sentence it came from (trimmed). */
 export interface ExhibitEvidence {
@@ -749,6 +751,11 @@ export async function exhibitLinesFromPdf(
   bytes: Uint8Array,
   options: ExhibitPdfOptions = {},
 ): Promise<{ ok: true; lines: string[]; ocr: boolean } | { ok: false; error: string }> {
+  const [{ PdfUnreadable }, { extractText }, { ocrText }] = await Promise.all([
+    import("./pdf/reader"),
+    import("./pdf/text"),
+    import("./sov-import/ocr"),
+  ]);
   let text: PdfText;
   try {
     text = await extractText(bytes);

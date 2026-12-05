@@ -43,6 +43,41 @@ export const HEADER_NAV = [
   { path: "/faq", label: "FAQ" },
 ];
 
+/** Header cells that turn a table into a stacked one on a phone. Three-column tables stay tables: the
+ * sales-tax table's question headers, repeated on every one of its 31 rows, made it 6,400 px tall. */
+export const STACK_MIN_COLUMNS = 4;
+
+/**
+ * Every <table> with a <thead> of STACK_MIN_COLUMNS or more columns gets class="table-stack" and a
+ * data-label (its column's header text, already escaped) on each body cell, so site.css can lay each
+ * row out as a card on a phone: the first cell as its title, then "label ... figure" lines. Done once
+ * here for every page rather than by hand in each guide (the app's .table-stack, made automatic).
+ * Tables without a header row (the label/figure "worked" tables) are left alone: they fit already.
+ * Header text is used as-is (already escaped); a header holding markup leaves its table unstacked.
+ */
+export function stackTables(html) {
+  return html.replace(/<table>([\s\S]*?)<\/table>/g, (whole, inner) => {
+    const head = inner.match(/<thead>([\s\S]*?)<\/thead>/);
+    if (!head) return whole;
+    const labels = [...head[1].matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/g)].map((m) =>
+      m[1].replace(/\s+/g, " ").trim(),
+    );
+    // A header with markup in it leaves the table as it is rather than being stripped into a label.
+    if (labels.length < STACK_MIN_COLUMNS || labels.some((l) => l.includes("<"))) return whole;
+    const body = inner.replace(/<tr\b[^>]*>[\s\S]*?<\/tr>/g, (row, offset) => {
+      if (offset >= head.index && offset < head.index + head[0].length) return row;
+      let i = 0;
+      return row.replace(/<(td|th)\b([^>]*)>/g, (cell, tag, attrs) => {
+        const label = labels[i++];
+        return i === 1 || !label || /data-label=/.test(attrs)
+          ? cell
+          : `<${tag}${attrs} data-label="${label}">`;
+      });
+    });
+    return `<table class="table-stack">${body}</table>`;
+  });
+}
+
 /** JSON-LD inside <script type="application/ld+json">: escape "<" so the data can't close the tag. */
 const jsonLdTag = (data) =>
   `<script type="application/ld+json">${JSON.stringify(data).replace(/</g, "\\u003c")}</script>`;
@@ -98,7 +133,7 @@ ${ld}
   </div>
 </header>
 <main id="main">
-${page.body}
+${stackTables(page.body)}
 </main>
 <footer class="site-footer">
   <div class="wrap footer-grid">
@@ -120,17 +155,60 @@ ${page.body}
       <a href="${href("/poshmark-taxes")}">Poshmark taxes</a>
       <a href="${href("/ebay-taxes")}">eBay taxes</a>
       <a href="${href("/whatnot-taxes")}">Whatnot taxes</a>
+      <a href="${href("/mercari-taxes")}">Mercari taxes</a>
+      <a href="${href("/stockx-taxes")}">StockX taxes</a>
+      <a href="${href("/reverb-taxes")}">Reverb taxes</a>
+      <a href="${href("/discogs-taxes")}">Discogs taxes</a>
+      <a href="${href("/grailed-taxes")}">Grailed taxes</a>
+      <a href="${href("/offerup-taxes")}">OfferUp taxes</a>
+      <a href="${href("/vinted-taxes")}">Vinted taxes</a>
+      <a href="${href("/amazon-taxes")}">Amazon taxes</a>
+      <a href="${href("/walmart-taxes")}">Walmart taxes</a>
+      <a href="${href("/tiktok-shop-taxes")}">TikTok Shop taxes</a>
+      <a href="${href("/paypal-taxes")}">PayPal taxes</a>
+      <a href="${href("/venmo-taxes")}">Venmo taxes</a>
+      <a href="${href("/cash-app-taxes")}">Cash App taxes</a>
+      <a href="${href("/zelle-taxes")}">Zelle taxes</a>
+      <a href="${href("/square-taxes")}">Square taxes</a>
+      <a href="${href("/antique-mall-booth-taxes")}">Antique mall booth taxes</a>
+      <a href="${href("/shopify-taxes")}">Shopify taxes</a>
+      <a href="${href("/etsy-taxes")}">Etsy taxes</a>
+      <a href="${href("/depop-taxes")}">Depop taxes</a>
       <a href="${href("/cost-of-goods-sold")}">Cost of goods sold</a>
+      <a href="${href("/storage-unit-taxes")}">Storage unit taxes</a>
+      <a href="${href("/trading-card-taxes")}">Trading card taxes</a>
+      <a href="${href("/unsold-inventory")}">Unsold inventory</a>
+      <a href="${href("/reseller-no-receipts")}">No receipts</a>
+      <a href="${href("/ticket-resale-taxes")}">Ticket resale taxes</a>
+      <a href="${href("/thrift-flipping-taxes")}">Thrift flipping taxes</a>
+      <a href="${href("/estate-sale-flipping-taxes")}">Estate sale flipping taxes</a>
+      <a href="${href("/book-flipping-taxes")}">Book flipping taxes</a>
+      <a href="${href("/furniture-flipping-taxes")}">Furniture flipping taxes</a>
+      <a href="${href("/retail-arbitrage-taxes")}">Retail arbitrage taxes</a>
+      <a href="${href("/sneaker-reselling-taxes")}">Sneaker reselling taxes</a>
+      <a href="${href("/crosslisting-taxes")}">Crosslisting taxes</a>
+      <a href="${href("/reseller-returns")}">Returns and refunds</a>
+      <a href="${href("/reseller-tax-software")}">Filing in tax software</a>
+      <a href="${href("/shipping-costs")}">Shipping costs</a>
+      <a href="${href("/reseller-fees-compared")}">Reseller fees compared</a>
+      <a href="${href("/year-end-inventory-count")}">Year-end inventory count</a>
       <a href="${href("/reseller-inventory-spreadsheet")}">Inventory spreadsheet</a>
       <a href="${href("/mileage-deduction")}">Mileage deduction</a>
       <a href="${href("/home-office-and-equipment")}">Home office and equipment</a>
       <a href="${href("/reseller-tax-deductions")}">Reseller tax deductions</a>
       <a href="${href("/reseller-sales-tax")}">Sales tax for resellers</a>
       <a href="${href("/quarterly-estimated-tax")}">Quarterly estimated tax</a>
+      <a href="${href("/reseller-tax-calendar")}">Reseller tax calendar</a>
+      <a href="${href("/self-employment-tax")}">Self-employment tax</a>
+      <a href="${href("/qbi-deduction")}">QBI deduction</a>
+      <a href="${href("/reseller-llc")}">Do I need an LLC?</a>
+      <a href="${href("/quickbooks-for-resellers")}">QuickBooks for resellers</a>
       <a href="${href("/compare")}">Compare</a>
       <a href="${href("/pricing")}">Pricing</a>
       <a href="${href("/faq")}">Questions</a>
       <a href="${href("/privacy")}">Privacy</a>
+      <a href="${href("/terms")}">Terms</a>
+      <a href="${href("/refunds")}">Refunds</a>
       <a href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a>
     </nav>
   </div>

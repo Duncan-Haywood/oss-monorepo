@@ -11,6 +11,7 @@ import {
   PAID_LATE_WINDOW_DAYS,
   type PaidLateApp,
 } from "@shared/cash-report";
+import { dayWord } from "@shared/day-word";
 import {
   type FollowUpEmail,
   type FollowUpKind,
@@ -463,8 +464,8 @@ export function FollowUpEmails({
                   {" "}
                   · {job.gcName}
                   {app.daysPastDue > 0
-                    ? ` · ${app.daysPastDue} days past due`
-                    : ` · ${app.ageDays} days old`}
+                    ? ` · ${dayWord(app.daysPastDue)} past due`
+                    : ` · ${dayWord(app.ageDays)} old`}
                 </span>
               </span>
               <button

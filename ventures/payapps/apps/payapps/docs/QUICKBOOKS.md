@@ -223,6 +223,38 @@ it to the application's invoice (`sendShortCredit` in `services/quickbooks.ts`, 
 - Not yet run against an Intuit sandbox: the credit memo and the zero-payment application
   (`packages/qbo-sync/README.md`, "Not yet verified").
 
+### A cut on the certificate (credit memo)
+
+When the GC certifies less than an application's line 8 and the application is not closed short,
+the cut is billed again on the next application's line 8 (its `certificate_gap` invoice line; see
+"What gets written"). Without a credit, QuickBooks then shows the cut open twice, on the earlier
+invoice and on the next one, so the A/R aging there is high by the cut. On the earlier application's
+QuickBooks panel, **Credit the cut in QuickBooks** (editors;
+`POST .../pay-apps/:payAppId/quickbooks/certificate-credit`) writes one credit memo to the GC for
+the cut and applies it to that invoice, leaving the certified amount open
+(`sendCertificateCredit` in `services/quickbooks.ts`, planned by `planQboCertificateCredit` in
+`src/shared/qbo-credit.ts`). `qbo_certificate_credit_syncs` keeps one row per pay application
+(migration 0109).
+
+- **When.** The invoice is in QuickBooks and the certified amount is below its total. Payments need
+  not all be there: the invoice's open balance must equal its total less the payments PayApps sent,
+  and at least the cut must be open; anything else is 409 `quickbooks_balance_mismatch`, nothing
+  sent, and **Already in QuickBooks** (`?already=1`) records a credit entered by hand.
+- **Closed short instead.** An application closed short does not show this card: its balance
+  closed short credit carries the cut as its second line, so one memo covers both. Sent the other
+  way round (the cut credited, then the application closed short), the short credit sees the cut
+  already credited and credits only the amount closed short.
+- **What is written.** Number `CG` + the invoice number's tail (`PA24-117-03` becomes
+  `CG24-117-03`), dated the day the certificate was recorded, on the item the job's work lines use,
+  one line "Certified by the GC at ..., below the ... billed (pay application #n); the difference is
+  billed again on the next application". Applying, QuickBooks' own automatic application, retries
+  and idempotency keys work as for the balance closed short.
+- **Later payments** on the application expect the invoice's open balance less this credit.
+- **A corrected certificate** after the credit was sent: the panel shows the credited amount and
+  says to correct the memo in QuickBooks by hand; PayApps never edits or voids anything there.
+- History: `quickbooks_certificate_credit_sent` and `quickbooks_certificate_credit_marked`.
+- Not yet run against an Intuit sandbox (as for the other credit memos).
+
 ### Sent as soon as recorded (opt-in)
 
 An admin can turn on **Send each payment to QuickBooks as soon as it is recorded** on the QuickBooks
@@ -250,6 +282,43 @@ its reason. A payment whose invoice is in another QuickBooks company than the on
 listed and flagged, without buttons. The sample job is left out, and the card hides while the
 integration is dark or nothing is waiting. Each payment is joined to its invoice, application and
 job within the org (`org_id` on every join).
+
+### Joint checks (the supplier's share as a bill payment)
+
+A joint check (`pay_app_payments.joint_payee`, `joint_payee_cents`) is received in full on the
+invoice like any payment: the GC paid all of it. The supplier's share then leaves the company, by
+endorsement or by a check after the deposit. Under the payment's row in the panel, once the check
+itself is in QuickBooks (sent or marked by hand), an editor can **Send as a bill payment**: PayApps
+reads the company's vendors, picks the one named like the supplier on the check (case, punctuation
+and "Inc."/"LLC" ignored; nothing is picked when none or two match), lists that vendor's open bills
+with the oldest ones covering the share ticked, and the company's bank accounts
+(`GET .../payments/:paymentId/quickbooks/joint-share[?vendorId=]`). Sending
+(`POST` same path, `{vendorId, bankAccountId, billIds}`) writes one QuickBooks `BillPayment`:
+
+| Field | Value |
+| --- | --- |
+| `VendorRef` | the vendor picked |
+| `PayType`, `CheckPayment.BankAccountRef` | `Check`, the bank account picked (the one the check was deposited to, so the check in and the share out net to what was kept) |
+| `TotalAmt` | the share |
+| `TxnDate`, `DocNumber` | the day the check was received, its check number (21 characters at most) |
+| `Line[]` | the share spread over the bills picked, oldest first, each up to its open balance, each `LinkedTxn` `TxnType` `Bill` |
+| `PrivateNote` | the supplier, the check number, the application and the job |
+
+Refused, with nothing sent: a payment that is not a joint check; the check not yet in QuickBooks, or
+in another company; a vendor, bank account or bill not in the connected company (bills are re-read
+before sending); bills that owe less than the share (the rest would sit there as a vendor
+prepayment: enter the supplier's bill first); a bill the older ones already cover; a second send.
+The requestid key (from the org and payment) returns the first bill payment on a retry after a lost
+response. **Already in QuickBooks** records a share entered by hand. Either is one row in
+`qbo_joint_share_syncs` (migration 0117) and a history line (`quickbooks_joint_share_sent`,
+`_marked`); deleting the payment then warns that both the payment and the share are in QuickBooks.
+The field names are Intuit's v3 schema (`Finance.xsd` in Intuit's Java SDK: `BillPayment`,
+`BillPaymentCheck`, `BillPaymentTypeEnum` `Check`/`CreditCard`; `AccountTypeEnum` `Bank`; read
+2026-11-30), tested against hand-written fixtures and the in-memory fake, not yet a sandbox company.
+Bills are queried by `VendorRef` and their `Balance` filtered in PayApps, since the schema marks
+`Balance` filterable for QuickBooks Desktop only. Rules: `src/shared/joint-share.ts`; service
+`sendJointShare` and `jointShareOptions` in `services/quickbooks.ts`; adapter `payBills`,
+`listOpenBills`, `listVendors`, `listBankAccounts` in `packages/qbo-sync`.
 
 ### Late-payment interest (its own invoice)
 
@@ -342,6 +411,17 @@ instead. Nothing is written to QuickBooks.
   `job_cost_entries.qbo_source`, unique per org, so a second import (or two at once) skips it. A
   line imported into another job linked to the same customer shows as such and cannot be imported
   again.
+- **The vendor's name is yours.** Each imported cost and purchase order keeps the QuickBooks vendor
+  it was paid to, `<realm>:<vendor id>`, in `qbo_vendor_id` (migration 0127): the bill's
+  `VendorRef`, or a check's or card charge's `EntityRef` only when its `type` is "Vendor" (an
+  employee's or customer's id can equal a vendor's). A later import of the same vendor is saved
+  under the name already saved for it here (renamed on the job-cost page, or merged on the Subs and
+  suppliers page; the most recently changed row wins), even after the vendor is renamed in
+  QuickBooks; a vendor new to the import takes the spelling already on the company's purchase
+  orders and subcontracts when it is the same company (`vendorKey`: "abc supply, inc." is saved as
+  "ABC Supply", "ABC Supply West" is not). The list says "Imported as ABC Supply, the name on your
+  jobs" under such a line before it is imported (`savedAs`); amounts and every other field are
+  QuickBooks'. Costs and orders imported before 2026-12-01 carry no id and are matched by name only.
 - **Changed since.** When a bill is edited in QuickBooks after it was imported, the list shows the
   amount in PayApps next to QuickBooks' figure; the cost is not changed on its own. Edit or delete
   it on the page (a deleted cost can be imported again).

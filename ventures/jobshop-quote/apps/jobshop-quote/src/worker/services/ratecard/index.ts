@@ -126,7 +126,8 @@ export async function confirmMaterialPrices(
   const [first, ...more] = rows.flatMap((r) => [
     ctx.db
       .update(materials)
-      .set({ priceSetAt: at })
+      // Confirming a price with the supplier makes it the shop's, so a sample row stops being one.
+      .set({ priceSetAt: at, isSample: false })
       .where(and(eq(materials.id, r.id), eq(materials.orgId, orgId))),
     ctx.db
       .insert(materialPriceChanges)
@@ -261,6 +262,16 @@ export async function loadRateCard(ctx: AppContext, orgId: string): Promise<Rate
 }
 
 export type RateKind = "machines" | "materials" | "finishing-ops";
+
+/**
+ * An edit makes a sample row (shared/sample-rate-card.ts) the shop's own: any change but retiring
+ * clears its sample flag, so the rate card and quote lines stop calling its rate made up.
+ */
+function owned<T extends { active?: boolean | null }>(v: T): T & { isSample?: boolean } {
+  const keys = Object.keys(v);
+  if (keys.length === 1 && keys[0] === "active" && v.active === false) return v;
+  return { ...v, isSample: false };
+}
 type MachineValues = Omit<typeof machines.$inferInsert, "id" | "orgId">;
 type MaterialValues = Omit<typeof materials.$inferInsert, "id" | "orgId">;
 type FinishingValues = Omit<typeof finishingOps.$inferInsert, "id" | "orgId">;
@@ -339,7 +350,7 @@ export async function updateMachine(
   }
   const [row] = await ctx.db
     .update(machines)
-    .set(v)
+    .set(owned(v))
     .where(and(eq(machines.id, id), eq(machines.orgId, orgId)))
     .returning();
   if (!row) throw notFound("Machine");
@@ -366,7 +377,7 @@ export async function updateMaterial(
   if (Object.keys(v).length === 0) return materialDto(cur);
   const where = and(eq(materials.id, id), eq(materials.orgId, orgId));
   if (!priceChanged(cur, v)) {
-    const [row] = await ctx.db.update(materials).set(v).where(where).returning();
+    const [row] = await ctx.db.update(materials).set(owned(v)).where(where).returning();
     if (!row) throw notFound("Material");
     return materialDto(row);
   }
@@ -375,7 +386,7 @@ export async function updateMaterial(
   const [rows] = await ctx.db.batch([
     ctx.db
       .update(materials)
-      .set({ ...v, priceSetAt: at })
+      .set({ ...owned(v), priceSetAt: at })
       .where(where)
       .returning(),
     ctx.db
@@ -414,7 +425,7 @@ export async function updateFinishingOp(
   }
   const [row] = await ctx.db
     .update(finishingOps)
-    .set(v)
+    .set(owned(v))
     .where(and(eq(finishingOps.id, id), eq(finishingOps.orgId, orgId)))
     .returning();
   if (!row) throw notFound("Finishing operation");
@@ -478,7 +489,8 @@ export async function importRateCard(
   const stmts = writes.map((r) => {
     const { name: _n, ...rest } = r.values;
     if (r.action === "update" && r.id) {
-      let set = rest as Record<string, unknown>;
+      // An imported row is the shop's own, sample or not.
+      let set = { ...rest, isSample: false } as Record<string, unknown>;
       const cur = body.kind === "materials" ? byId.get(r.id) : undefined;
       if (cur) {
         const patch = rest as Partial<MaterialValues>;

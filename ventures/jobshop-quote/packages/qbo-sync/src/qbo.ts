@@ -11,11 +11,16 @@ import {
   type Account,
   type AccountInput,
   type AccountingSync,
+  type BillPayment,
+  type BillPaymentApplication,
+  type BillPaymentInput,
   type CreditApplicationInput,
   type CreditMemo,
   type CreditMemoInput,
   type Customer,
   type CustomerInput,
+  type CustomerList,
+  type CustomerListEntry,
   DEFAULT_RETAINAGE_ACCOUNT_NAME,
   DEFAULT_RETAINAGE_ITEM_NAME,
   type Invoice,
@@ -23,6 +28,7 @@ import {
   type InvoiceLine,
   type Item,
   type ItemInput,
+  type OpenBill,
   type Payment,
   type PaymentApplication,
   type PaymentInput,
@@ -31,6 +37,8 @@ import {
   type TrackingCategory,
   type TrackingPrefs,
   type TransactionTracking,
+  type Vendor,
+  validateBillPaymentInput,
   validateCreditApplicationInput,
   validateCreditMemoInput,
   validateInvoiceInput,
@@ -59,6 +67,9 @@ export interface QboCustomer {
   DisplayName: string;
   CompanyName?: string;
   PrimaryEmailAddr?: { Address?: string };
+  FullyQualifiedName?: string;
+  Job?: boolean;
+  Active?: boolean;
 }
 
 export interface QboItem {
@@ -138,6 +149,38 @@ export interface QboPayment {
   Line?: QboLine[];
 }
 
+export interface QboVendor {
+  Id: string;
+  DisplayName: string;
+  Active?: boolean;
+}
+
+export interface QboBill {
+  Id: string;
+  VendorRef: QboRef;
+  DocNumber?: string;
+  TxnDate?: string;
+  DueDate?: string;
+  TotalAmt?: number;
+  Balance?: number;
+}
+
+/**
+ * Field names from Intuit's v3 schema (`Finance.xsd` in Intuit's Java SDK, `BillPayment`,
+ * `BillPaymentCheck`, `BillPaymentTypeEnum`; the PHP SDK's `IPPBillPayment`; read 2026-11-30).
+ */
+export interface QboBillPayment {
+  Id: string;
+  SyncToken: string;
+  VendorRef: QboRef;
+  PayType?: string;
+  CheckPayment?: { BankAccountRef?: QboRef };
+  TotalAmt?: number;
+  TxnDate?: string;
+  DocNumber?: string;
+  Line?: QboLine[];
+}
+
 export interface QboCreditMemo {
   Id: string;
   SyncToken: string;
@@ -190,6 +233,11 @@ export class QboApiError extends Error {
  * Escape a value for a single-quoted literal in a QuickBooks query.
  * Backslash-escapes `\` and `'`. Verify names containing quotes against your sandbox company.
  */
+/** QuickBooks' largest page for one query. */
+export const QUERY_PAGE_SIZE = 1000;
+/** Pages read before a list stops and reports itself truncated (10,000 rows). */
+export const QUERY_MAX_PAGES = 10;
+
 export function escapeQueryValue(value: string): string {
   return value.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
 }
@@ -253,6 +301,28 @@ export class QboClient {
     });
     const rows = res.QueryResponse?.[entity];
     return Array.isArray(rows) ? (rows as T[]) : [];
+  }
+
+  /**
+   * Every row of a query, a page at a time: QuickBooks returns at most 1000 rows per query, so
+   * one `maxresults 1000` read silently drops the rest. Stops after `QUERY_MAX_PAGES` pages and
+   * says so in `truncated`.
+   */
+  async queryPages<T>(entity: string, where: string): Promise<{ rows: T[]; truncated: boolean }> {
+    const rows: T[] = [];
+    for (let page = 0; page < QUERY_MAX_PAGES; page++) {
+      const sql = `select * from ${entity}${where ? ` where ${where}` : ""} startposition ${
+        page * QUERY_PAGE_SIZE + 1
+      } maxresults ${QUERY_PAGE_SIZE}`;
+      const res = await this.request<{ QueryResponse?: Record<string, unknown> }>("GET", "query", {
+        query: { query: sql },
+      });
+      const got = res.QueryResponse?.[entity];
+      const list = Array.isArray(got) ? (got as T[]) : [];
+      rows.push(...list);
+      if (list.length < QUERY_PAGE_SIZE) return { rows, truncated: false };
+    }
+    return { rows, truncated: true };
   }
 
   /** `requestId` goes out as `requestid`, QuickBooks' idempotency key for creates. */
@@ -376,6 +446,49 @@ function toPayment(p: QboPayment): Payment {
   };
 }
 
+function toBillPayment(b: QboBillPayment): BillPayment {
+  const appliedTo: BillPaymentApplication[] = [];
+  for (const line of b.Line ?? []) {
+    for (const linked of line.LinkedTxn ?? []) {
+      if (linked.TxnType === "Bill") {
+        appliedTo.push({ billId: linked.TxnId, amountCents: amountToCents(line.Amount) });
+      }
+    }
+  }
+  return {
+    id: b.Id,
+    syncToken: b.SyncToken,
+    vendorId: b.VendorRef.value,
+    ...(b.CheckPayment?.BankAccountRef?.value
+      ? { bankAccountId: b.CheckPayment.BankAccountRef.value }
+      : {}),
+    totalCents: amountToCents(b.TotalAmt),
+    ...(b.TxnDate ? { txnDate: b.TxnDate } : {}),
+    ...(b.DocNumber ? { docNumber: b.DocNumber } : {}),
+    appliedTo,
+  };
+}
+
+function toOpenBill(b: QboBill): OpenBill {
+  return {
+    id: b.Id,
+    vendorId: b.VendorRef.value,
+    ...(b.DocNumber ? { docNumber: b.DocNumber } : {}),
+    ...(b.TxnDate ? { txnDate: b.TxnDate } : {}),
+    ...(b.DueDate ? { dueDate: b.DueDate } : {}),
+    totalCents: amountToCents(b.TotalAmt),
+    balanceCents: amountToCents(b.Balance),
+  };
+}
+
+/** Oldest first: by date, then by id so two bills on one day keep a stable order. */
+export function byBillDate(a: OpenBill, b: OpenBill): number {
+  return (
+    (a.txnDate ?? "").localeCompare(b.txnDate ?? "") ||
+    a.id.localeCompare(b.id, "en", { numeric: true })
+  );
+}
+
 function toCreditMemo(c: QboCreditMemo): CreditMemo {
   return {
     id: c.Id,
@@ -461,6 +574,26 @@ export function paymentToQbo(input: PaymentInput): Record<string, unknown> {
   };
 }
 
+/**
+ * A check to a vendor applied to its bills: `PayType` "Check" with the bank account in
+ * `CheckPayment.BankAccountRef`, one line per bill linking it as `TxnType` "Bill".
+ */
+export function billPaymentToQbo(input: BillPaymentInput): Record<string, unknown> {
+  return {
+    VendorRef: { value: input.vendorId },
+    PayType: "Check",
+    CheckPayment: { BankAccountRef: { value: input.bankAccountId } },
+    TotalAmt: centsToAmount(input.totalCents),
+    ...(input.txnDate ? { TxnDate: input.txnDate } : {}),
+    ...(input.docNumber ? { DocNumber: input.docNumber } : {}),
+    ...(input.privateNote ? { PrivateNote: input.privateNote } : {}),
+    Line: input.applyTo.map((a) => ({
+      Amount: centsToAmount(a.amountCents),
+      LinkedTxn: [{ TxnId: a.billId, TxnType: "Bill" }],
+    })),
+  };
+}
+
 // ---- The adapter ----
 
 export class QuickBooksOnlineSync implements AccountingSync {
@@ -509,6 +642,24 @@ export class QuickBooksOnlineSync implements AccountingSync {
     return toCustomer(updated);
   }
 
+  async listCustomers(): Promise<CustomerList> {
+    // Queries return active customers only unless asked otherwise; `Active` is checked anyway.
+    const { rows, truncated } = await this.client.queryPages<QboCustomer>("Customer", "");
+    const customers = rows
+      .filter((c) => c.Active !== false && c.DisplayName)
+      .map(
+        (c): CustomerListEntry => ({
+          id: c.Id,
+          displayName: c.DisplayName,
+          fullName: c.FullyQualifiedName || c.DisplayName,
+          ...(c.CompanyName ? { companyName: c.CompanyName } : {}),
+          job: c.Job === true,
+        }),
+      )
+      .sort((a, b) => a.fullName.localeCompare(b.fullName));
+    return { customers, truncated };
+  }
+
   async findItemByName(name: string): Promise<Item | null> {
     const i = await this.one<QboItem>("Item", `Name = '${escapeQueryValue(name)}'`);
     return i ? toItem(i) : null;
@@ -534,7 +685,10 @@ export class QuickBooksOnlineSync implements AccountingSync {
   }
 
   async listSaleItems(): Promise<Item[]> {
-    const rows = await this.client.query<QboItem>("Item", "Type IN ('Service', 'NonInventory')");
+    const { rows } = await this.client.queryPages<QboItem>(
+      "Item",
+      "Type IN ('Service', 'NonInventory')",
+    );
     return rows
       .filter((i) => i.IncomeAccountRef?.value)
       .map(toItem)
@@ -622,6 +776,54 @@ export class QuickBooksOnlineSync implements AccountingSync {
     );
   }
 
+  async listVendors(): Promise<Vendor[]> {
+    const { rows } = await this.client.queryPages<QboVendor>("Vendor", "");
+    return rows
+      .filter((v) => v.Active !== false)
+      .map((v) => ({ id: v.Id, displayName: v.DisplayName }))
+      .sort((a, b) => a.displayName.localeCompare(b.displayName));
+  }
+
+  async listOpenBills(vendorId: string): Promise<OpenBill[]> {
+    // Balance is filtered here rather than in the query: Intuit's schema marks Bill.Balance
+    // filterable for QuickBooks Desktop only.
+    const { rows } = await this.client.queryPages<QboBill>(
+      "Bill",
+      `VendorRef = '${escapeQueryValue(vendorId)}'`,
+    );
+    return rows
+      .map(toOpenBill)
+      .filter((b) => b.balanceCents > 0)
+      .sort(byBillDate);
+  }
+
+  async listBankAccounts(): Promise<Account[]> {
+    const { rows } = await this.client.queryPages<QboAccount & { Active?: boolean }>(
+      "Account",
+      "AccountType = 'Bank'",
+    );
+    return rows
+      .filter((a) => a.Active !== false)
+      .map(toAccount)
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  async payBills(input: BillPaymentInput): Promise<BillPayment> {
+    validateBillPaymentInput(input);
+    return toBillPayment(
+      await this.client.create<QboBillPayment>(
+        "BillPayment",
+        billPaymentToQbo(input),
+        input.requestId,
+      ),
+    );
+  }
+
+  async getBillPayment(id: string): Promise<BillPayment | null> {
+    const b = await this.one<QboBillPayment>("BillPayment", `Id = '${escapeQueryValue(id)}'`);
+    return b ? toBillPayment(b) : null;
+  }
+
   async getTrackingPrefs(): Promise<TrackingPrefs> {
     const res = await this.client.request<{ Preferences?: QboPreferences }>("GET", "preferences");
     return trackingPrefsFromQbo(res.Preferences);
@@ -629,7 +831,7 @@ export class QuickBooksOnlineSync implements AccountingSync {
 
   private async listTracking(entity: "Class" | "Department"): Promise<TrackingCategory[]> {
     // Queries return active entities only unless asked otherwise (as for items).
-    const rows = await this.client.query<QboTrackingEntity>(entity, "");
+    const { rows } = await this.client.queryPages<QboTrackingEntity>(entity, "");
     return rows
       .filter((r) => r.Active !== false)
       .map(toTrackingCategory)

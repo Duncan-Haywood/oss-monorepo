@@ -255,9 +255,9 @@ test("runEnds tells a hip from a valley from anything else", () => {
   const p = ro.eaveLine, band = 48 / slopeFactor(6);
   // side 3 (index 2): a hip at its outside start, a valley at its inside end; its first course's run is
   // [0, 240 + band]
-  assert.deepEqual(runEnds(p, 2, 0, band, [], 0, 240 + band), { left: "hip", right: "valley" });
+  assert.deepEqual(runEnds(p, 2, 0, band, [], 0, 240 + band), { left: "hip", right: "valley", mL: 1, mR: 1 });
   // a run that is not the section's (cut short) is neither
-  assert.deepEqual(runEnds(p, 2, 0, band, [], 10, 200), { left: null, right: null });
+  assert.deepEqual(runEnds(p, 2, 0, band, [], 10, 200), { left: null, right: null, mL: 1, mR: 1 });
 });
 
 const stockLong = ["2x8", "2x10", "2x12"].flatMap((size) => [96, 120, 144, 168, 192, 240, 288, 336].map((length) => ({ size, length, price: length / 12 })));

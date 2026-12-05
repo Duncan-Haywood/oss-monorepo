@@ -243,7 +243,8 @@ export async function deleteRfi(ctx: AppContext, orgId: string, projectId: strin
 }
 
 export interface RfiDocument {
-  contractor: { name: string };
+  /** The company, with the address and phone saved under Company details (null when not saved). */
+  contractor: { name: string; mailingAddress?: string | null; phone?: string | null };
   project: Pick<
     ProjectRow,
     | "name"
@@ -274,7 +275,11 @@ export async function loadRfiDocument(
     getProjectRow(ctx, orgId, projectId),
     getRow(ctx, orgId, projectId, rfiId),
     ctx.db
-      .select({ name: organization.name })
+      .select({
+        name: organization.name,
+        mailingAddress: organization.mailingAddress,
+        phone: organization.phone,
+      })
       .from(organization)
       .where(eq(organization.id, orgId))
       .get(),
@@ -284,7 +289,7 @@ export async function loadRfiDocument(
   if (!org) throw notFound("Organization");
   const day = today(ctx);
   return {
-    contractor: { name: org.name },
+    contractor: { name: org.name, mailingAddress: org.mailingAddress, phone: org.phone },
     project,
     rfi: toDto(row, coNumbers, day, new Map([[row.id, files.length]])),
     attached: files
@@ -343,4 +348,39 @@ export async function companyRfiInputs(
 /** Overdue RFIs across the company's active jobs (the sample job included: it is on the page). */
 export async function listOverdueRfis(ctx: AppContext, orgId: string): Promise<OverdueRfi[]> {
   return overdueRfis(await companyRfiInputs(ctx, orgId), today(ctx));
+}
+
+/**
+ * The RFIs a change order prices (their change order set to it), by number, with every file kept
+ * with each, oldest first: the request's "Based on RFI" section and its backup.
+ */
+export async function rfisForChangeOrder(
+  ctx: AppContext,
+  orgId: string,
+  projectId: string,
+  changeOrderId: string,
+) {
+  const rows = await ctx.db
+    .select()
+    .from(rfis)
+    .where(
+      and(
+        eq(rfis.orgId, orgId),
+        eq(rfis.projectId, projectId),
+        eq(rfis.changeOrderId, changeOrderId),
+      ),
+    )
+    .orderBy(asc(rfis.number))
+    .all();
+  return Promise.all(
+    rows.map(async (r) => ({
+      id: r.id,
+      number: r.number,
+      subject: r.subject,
+      answeredOn: r.answeredOn,
+      answeredBy: r.answeredBy,
+      answer: r.answer,
+      fileRows: await rfiFileRows(ctx, orgId, projectId, r.id),
+    })),
+  );
 }

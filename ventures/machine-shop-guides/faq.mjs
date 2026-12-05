@@ -14,6 +14,7 @@
 // page.test.mjs fails if a page has no entry here or its block is out of date.
 import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { isMoved } from "./moved.mjs";
 
 export const FAQ = {
   "index.html": [
@@ -33,14 +34,6 @@ export const FAQ = {
       "No. Each requirement is met or not met in its entirety, there is no point score, and 32 CFR 170.21 allows no plan of action and milestones at Level 1. Every one of the 15 has to be met before you claim the level."],
     ["How often is the Level 1 self-assessment done?",
       "Every year. The result goes into SPRS with the level, date, scope and CAGE codes, and an Affirming Official affirms compliance at the end of each self-assessment and every year after (32 CFR 170.22)."],
-  ],
-  "cmmc-level-1-vs-level-2.html": [
-    ["What is the difference between CMMC Level 1 and Level 2?",
-      "Level 1 is the 15 basic requirements of FAR 52.204-21, self-assessed every year, met or not met with no score. Level 2 is the 110 requirements of NIST SP 800-171 Rev. 2, scored from 110 down, assessed every three years by yourself or by a C3PAO, with an annual affirmation."],
-    ["How do I know if my shop handles CUI or only FCI?",
-      "The contract tells you. Look for DFARS 252.204-7012, 7019, 7020 and 7021 in your purchase orders and flow-downs, and for drawings or models that arrive marked CUI. If every contract only involves FCI, such as purchase orders and delivery schedules, you are looking at Level 1."],
-    ["Is CMMC Phase 2 suspended?",
-      "As of 24 November 2026, yes. Phase 2, which would have required C3PAO Level 2 certification from 10 November 2026, was suspended by the Department of War on 13 July 2026. Self-assessments, DFARS 252.204-7012 and the SPRS score requirements of 7019 and 7020 still apply."],
   ],
   "cmmc-subcontractor-flow-down.html": [
     ["What CMMC level does my subcontractor need?",
@@ -99,16 +92,6 @@ export const FAQ = {
       "180 days from the Conditional CMMC Status Date. For Level 2 (Self) the closeout self-assessment is posted to SPRS within that time; for Level 2 (C3PAO) a C3PAO performs the closeout assessment. If the 180 days pass without a closeout, the Conditional status expires."],
     ["When is the next CMMC assessment due?",
       "A year after the CMMC Status Date for Level 1 (Self), and three years after it for Level 2, by yourself or by a C3PAO. A POA&M closeout does not restart the three years: they count from the original status date."],
-  ],
-  "how-to-submit-sprs-score.html": [
-    ["How do I submit my SPRS score?",
-      "Log in to PIEE with the SPRS Cyber Vendor User role, open SPRS, then Cyber Reports, pick your CAGE hierarchy and run it. For a NIST SP 800-171 Basic Assessment, choose Add New Assessment on the NIST SP 800-171 Assessments tab and enter the date, score, scope, plan of action completion date, CAGE codes and the SSP's name, version and date. SPRS stores the result; it does not perform the assessment."],
-    ["What PIEE role do I need to enter an SPRS score?",
-      "SPRS Cyber Vendor User. It lets you enter, edit or delete NIST SP 800-171 and CMMC information for every CAGE in your company hierarchy. The Contractor/Vendor (Support Role) is view only. Your company's Contractor Account Administrator (CAM) approves the request; until then the SPRS tile can show but not work."],
-    ["What CMMC Level 2 self-assessment score can be affirmed in SPRS?",
-      "Only 110, which gives a Final Level 2 Self-Assessment valid three years with annual affirmations, and 88 to 109, which gives a Conditional status valid 180 days. If an open requirement is one that may not go on a POA&M, SPRS gives No CMMC Status whatever the score."],
-    ["Who affirms a CMMC self-assessment in SPRS?",
-      "The Affirming Official: the senior person responsible for the company's CMMC compliance, with their own PIEE account and the Cyber Vendor User role. Whoever entered the assessment can send it to them with Transfer to AO; the AO reviews it, ticks the affirmation statement and chooses Affirm."],
   ],
   "cmmc-cost.html": [
     ["How much does CMMC certification cost a small business?",
@@ -198,6 +181,16 @@ export const FAQ = {
     ["Should a machine shop have one shop rate or a rate per machine?",
       "A rate per machine prices work more accurately when the machines cost very different amounts to own and run: a single blended rate undercharges hours on the expensive machines and overcharges hours on the cheap ones. The page gives both the per-machine rates and the blended one."],
   ],
+  "certificate-of-conformance-template.html": [
+    ["What is a certificate of conformance for machined parts?",
+      "A signed statement from the shop, shipped with the parts, that they were made and inspected to the purchase order and the drawing at the revision shown. It lists the PO, part number and revision, quantity, material and heat or lot, and the outside processes, over a signature from someone in the shop."],
+    ["What is the difference between a certificate of conformance and a material cert?",
+      "The material cert, or mill test report, comes from the mill and says what the metal is: its heat, chemistry and properties. The certificate of conformance comes from the shop and says the finished parts meet the order. Aerospace and defense POs usually ask for both, plus the outside processors' certs."],
+    ["Who should sign a certificate of conformance?",
+      "A person in the shop who can vouch for the inspection, usually the quality manager or the owner, with their title and the date. A shop with an ISO 9001 or AS9100 quality system names who may sign in its own procedures."],
+    ["What does FAR 52.246-15 require on a certificate of conformance?",
+      "Where the contract carries the clause and the contract administration office has authorized it in writing, the shop ships with a certificate in the clause's own wording: the date, the contractor, the contract number, the carrier and the shipping document, and that the supplies conform in all respects to the contract requirements. This page prints that wording word for word."],
+  ],
   "drawing-review.html": [
     ["What should I check on a part drawing before quoting?",
       "The title block (part number, revision, material, finish), whether the revision table's last row matches it, the general tolerance block, every numbered note, the tightest tolerances and surface finishes, and any distribution or export marking."],
@@ -231,6 +224,14 @@ export const FAQ = {
       "No. Clause 9.2 asks for auditors chosen so the audit is objective and impartial, which in practice means nobody audits their own work. In a small shop people audit each other's areas, or an outside auditor covers what the quality lead owns."],
     ["What is the difference between a major and a minor nonconformity?",
       "The standard does not grade findings; registrars do. A major is a requirement not met at all, or a lapse that could let bad product reach the customer. A minor is a single lapse in a system that otherwise works. Both need a corrective action; an observation or improvement need not."],
+  ],
+  "corrective-action-log-template.html": [
+    ["What goes in a corrective action log?",
+      "One row per corrective action: a reference, the date raised and where it came from, the nonconformity, the correction made at once, the root cause, the corrective action, the owner with due and done dates, the effectiveness check (when, by whom, what was checked and whether it worked), the stage and the date closed."],
+    ["What is the difference between a CAPA log and a CAR log?",
+      "Mostly the name. CAPA (corrective and preventive action) comes from medical and older ISO practice; CAR (corrective action request or report) is common in machine shops and with aerospace customers. ISO 9001:2015 asks for corrective action under clause 10.2 and handles prevention through risk, so one log covers both."],
+    ["When should a corrective action be closed?",
+      "After a check that found it worked: a look at the parts, lots or records made since the action was done, often about 90 days later, written down with who checked and what they found. If the check found it did not work, mark it not effective, go back to the cause and open a new action."],
   ],
   "corrective-action-report.html": [
     ["What is the difference between a correction and a corrective action?",
@@ -282,7 +283,7 @@ export function apply(html, name) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const dir = new URL("./", import.meta.url);
-  for (const name of readdirSync(dir).filter((f) => f.endsWith(".html"))) {
+  for (const name of readdirSync(dir).filter((f) => f.endsWith(".html") && !isMoved(f))) {
     const file = new URL(name, dir);
     const html = readFileSync(file, "utf8");
     const out = apply(html, name);

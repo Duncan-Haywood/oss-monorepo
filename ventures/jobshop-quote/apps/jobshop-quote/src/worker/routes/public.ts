@@ -4,7 +4,7 @@
 // send-verification-email) and password reset (request-password-reset, reset-password); account
 // mail goes through ctx.email (services/auth/emails.ts).
 import { createOrgSchema } from "@shared/api";
-import { customerResponseSchema } from "@shared/customer-link";
+import { customerResponseSchema } from "@shared/customer-response-schema";
 import { Hono } from "hono";
 import { z } from "zod";
 import { badRequest } from "../lib/errors";

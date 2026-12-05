@@ -118,10 +118,10 @@ platform go in a `general` row.
   rate to the table when the IRS publishes it.
 - Line 10: other marketplace fees.
 - Line 24b: 50% of meals.
-- Line 27a: postage and subscriptions, listed in Part V.
+- Line 27b: postage and subscriptions, listed in Part V.
 - Equipment (2026-11-26, expense category `equipment`, no migration: `expense.category` is free text checked
   by the route's enum). `expenseLine` in `schedule-c.ts` splits it by price: $2,500 or less a row is its own
-  line 27a row, "Equipment expensed under the de minimis safe harbor" (Treas. Reg. 1.263(a)-1(f), the limit
+  line 27b row, "Equipment expensed under the de minimis safe harbor" (Treas. Reg. 1.263(a)-1(f), the limit
   for a taxpayer without an applicable financial statement since 2016, IRS Notice 2015-82), with a warning
   that it needs the yearly election statement ("Section 1.263(a)-1(f) de minimis safe harbor election", name,
   address and TIN, attached to a timely filed original return). Over $2,500 it is for Form 4562
@@ -337,6 +337,9 @@ Org (`/api/orgs/:orgId`)
 - `GET|PUT|DELETE /reports/estimated-tax/settings/:year` (owner, admin) `{ filing, wages, otherIncome,
   withholding, priorYearTax|null, priorAgiOver150k, mileageRate|null, paid[4] }` (dollars; cents in D1)
   → `{ year, settings: {..., updatedAt} | null }`
+- `GET /reports/mileage-rate/:year` (every member) → `{ year, mileageRate|null }`: the saved figures' one rate
+  alone, for the Schedule C page's rate box, so editors and viewers see line 9 at the rate an earlier year's
+  Form 8829 carryover uses
 - `POST /reports/1099k-reconcile` `{ year, platform, box1a, months?[12] (null for a blank box), box3? }`
   (dollars; a body, nothing stored) → `{ bases[3] (key, label, booksCents, differenceCents = form − books),
   closest, matches, toleranceCents, refundsCents, booksOrders, box3Transactions, months (null, or 12 rows of
@@ -452,8 +455,11 @@ apps/jobshop-quote, apps/payapps and apps/cmmc):
   (`src/shared/getting-started.ts`, `GET /api/orgs/:orgId/getting-started`): import a report, add stock
   costs, link sales to items, log expenses or mileage. Each step is a row count in the shop's own books, so
   it ticks itself for every member and device and nothing about it is stored; editors and above see it,
-  it goes once all four are done, and "Hide" is a per-browser convenience. Next, once real shops are
-  counted: which step most of them stall on (an admin-metrics count per step) and change that step.
+  it goes once all four are done, and "Hide" is a per-browser convenience. The owner's metrics carry the
+  same checklist counted across shops since 2026-11-30 (`services/admin/activation.ts`, the contract's
+  `activation` field, as PayApps sends it): for every shop and for shops made in the window, how many reached
+  each step and on which step each stalled, from row counts only, sample shops left out. Next, once rows
+  exist: change the step most shops stall on.
 - Sign-ups by source (2026-11-28, `signup-source`): the 15 free marketplace tools, the marketing site and the
   online sellers, products and about pages send `from=`; the owner metrics' `sources` rows say which page brought
   accounts, how many have a shop, imported a report and pay. Next, once rows exist: put effort behind the pages

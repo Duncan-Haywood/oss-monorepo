@@ -35,6 +35,26 @@ export function usesFakeEmail(env: Pick<Env, "APP_ENV" | "FAKE_EXTERNALS">): boo
   return env.APP_ENV === "test" || env.FAKE_EXTERNALS === "true";
 }
 
+/**
+ * The offline demo's clock (FAKE_EXTERNALS=true, never production): with FAKE_NOW set to an ISO
+ * instant, the server's "today" starts there when the isolate first asks and runs at real speed from
+ * then on, so a scripted run (the marketing stills, test/stills) gets the same dates on every
+ * capture and the order of events still holds. Anything else, or an unparseable value, is the real
+ * clock.
+ */
+export function demoClock(
+  env: Pick<Env, "APP_ENV" | "FAKE_EXTERNALS" | "FAKE_NOW">,
+): (() => Date) | null {
+  if (env.APP_ENV === "production" || env.FAKE_EXTERNALS !== "true" || !env.FAKE_NOW) return null;
+  const anchor = Date.parse(env.FAKE_NOW);
+  if (!Number.isFinite(anchor)) return null;
+  if (demoStart === null || demoStart.anchor !== anchor)
+    demoStart = { anchor, realStart: Date.now() };
+  const start = demoStart;
+  return () => new Date(start.anchor + (Date.now() - start.realStart));
+}
+let demoStart: { anchor: number; realStart: number } | null = null;
+
 export function createAppContext(rawEnv: Env, overrides: Partial<Omit<AppContext, "env">> = {}) {
   assertRuntimeEnv(rawEnv);
   // FILES is R2 when bound, else D1 (ports/file-store.ts), so attachments work before R2 is switched on.
@@ -47,6 +67,6 @@ export function createAppContext(rawEnv: Env, overrides: Partial<Omit<AppContext
     email: overrides.email ?? (usesFakeEmail(env) ? fakeEmail : createEmailSender(env, logger)),
     qbo: overrides.qbo === undefined ? createQboGateway(env) : overrides.qbo,
     logger,
-    now: overrides.now ?? (() => new Date()),
+    now: overrides.now ?? demoClock(env) ?? (() => new Date()),
   } satisfies AppContext;
 }

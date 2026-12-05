@@ -98,8 +98,12 @@ export function parseMoney(raw: string | undefined | null): number | null {
   s = s.replace(/,/g, "");
   if (!/^\d+(\.\d+)?$|^\.\d+$/.test(s)) throw new Error(`Not an amount: ${JSON.stringify(raw)}`);
   const [whole = "0", frac = ""] = s.split(".");
-  // Round half away from zero at the cent.
-  const cents = Number(whole) * 100 + Math.round(Number(`0.${frac || "0"}`) * 100);
+  // Round half away from zero at the cent, on the digits as written: Number("0.285") * 100 is
+  // 28.4999... in binary floating point, which Math.round took down to 28.
+  const cents =
+    Number(whole) * 100 +
+    Number(frac.slice(0, 2).padEnd(2, "0")) +
+    ((frac[2] ?? "0") >= "5" ? 1 : 0);
   return negative ? -cents : cents;
 }
 
@@ -181,6 +185,27 @@ export interface Table<F extends string> {
   matched: Partial<Record<F, string>>;
 }
 
+/** "a Poshmark My Sales Report", "an eBay Transaction report". */
+export const withArticle = (label: string) => `${/^[aeiou]/i.test(label) ? "an" : "a"} ${label}`;
+
+// How well a file's header fits a report: the number of the report's known columns its header row has.
+// readTable reports it here while `measureHeaderFit` runs a parser. Parsers are synchronous, so nothing
+// else can run readTable in between.
+let fitSink: number[] | null = null;
+
+/** Runs `parse` and returns its result with the most columns any of its header rows matched. */
+export function measureHeaderFit<T>(parse: () => T): { result: T; fit: number } {
+  const outer = fitSink;
+  const sink: number[] = [];
+  fitSink = sink;
+  try {
+    const result = parse();
+    return { result, fit: sink.length ? Math.max(...sink) : 0 };
+  } finally {
+    fitSink = outer;
+  }
+}
+
 /**
  * Finds the header row (the first row, within the first 30, that contains every required column; eBay
  * puts a few lines of preamble above it), then maps each field to its column by any of its known names.
@@ -216,10 +241,11 @@ export function readTable<F extends string>(
   }
   if (headerIdx < 0) {
     throw new ImportFormatError(
-      `This doesn't look like a ${label}: missing required columns.`,
+      `This doesn't look like ${withArticle(label)}: missing required columns.`,
       required.map((f) => ({ field: f, expectedOneOf: spec[f].names })),
     );
   }
+  if (fitSink) fitSink.push(Object.keys(index).length);
   const header = all[headerIdx] ?? [];
   const matched: Partial<Record<F, string>> = {};
   for (const f of fields) {

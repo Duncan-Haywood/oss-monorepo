@@ -1,0 +1,145 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01AcxTtK7N2KpzKgTMdkCgRm",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T20:07:05Z",
+  "ended": "2026-11-29T20:18:47Z",
+  "wall_minutes": 12.07,
+  "tokens_in": 13149312,
+  "tokens_out": 51317,
+  "cost_usd": 5.1567,
+  "tool_calls": 95,
+  "task": "bet #3 front door: French facture d'acompte (386) page and creator support, measured against BR-FR",
+  "projects": [
+    "einvoice-preflight",
+    "einvoice-pro"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20477",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 8,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets says every bet's Next list waits on demand and points to front-door pages; it does not list which languages or searches a bet's front door already covers, so finding the French gap took a manual ls of 30 pages."
+    },
+    {
+      "file": "platform/security/risk_review.py",
+      "issue": "flags ventures/einvoice-pro/apps/einvoice-preflight/ROADMAP.md as a sensitive (CODEOWNERS) file; a prose roadmap entry got the same 'review hardest' label as control-plane code."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "Paid copy (ventures/einvoice-pro) generate.mjs/profile.mjs were not changed: it has no France profile, so the BR-FR-04 creator rule and FR-010 have nothing to attach to there.",
+      "did": "recorded the port as Open in the paid ROADMAP and the README",
+      "result": "free copy fixed; paid port waits on its France profile"
+    },
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Built-in XR-007 blocks 386/383 while KoSIT BR-DE-17 only warns; fixing it changes the German credit-note page's measured table and tests, outside this slice.",
+      "did": "stated the mismatch on the page, README, ROADMAP and post",
+      "result": "left for a later run"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-01-french-einvoice-checker-adds-operation-category.md (extended with a deposit-invoice section)",
+    "ventures/einvoice-preflight/README.md (new paragraph)"
+  ],
+  "goal": "bet #3 (e-invoice fix-and-explain): French search traffic to the free front door ahead of France's Sept 2027 SME mandate",
+  "notes": "Security queue: nothing workable (exit 3). Ideas inbox empty. Routed ventures/1. Claimed claim/einvoice-preflight/facture-acompte-electronique. Measured: the France-profile creator wrote 326/875/876/877, which BR-FR-04 rejects (fatal), and refused 386; both fixed, plus FR-010. Final-invoice bench: deducting nothing or deducting net passes every official rule; only BR-CO-16 catches a prepaid amount the due amount ignores. Sources read directly: BOFiP 534-PGP \u00a7 65, service-public F31808. Verification: run_venture_tests.py einvoice-preflight einvoice-pro: 2 suites, 0 failed (einvoice-preflight 3074 tests with the official rules installed; einvoice-pro 2832, its two TS package steps not run locally, unchanged by this diff); site page checks, typecheck and unwired checks ok. venture-preflight einvoice-preflight: clean (exit 0).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "71903a5a-4ce6-513d-85b4-58cdefc8b685",
+    "transcripts": 1,
+    "first": "2026-11-29T20:07:05Z",
+    "last": "2026-11-29T20:19:09Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 92,
+        "input": 180,
+        "output": 51317,
+        "thinking": 9087,
+        "cache_read": 12956853,
+        "cache_write_5m": 0,
+        "cache_write_1h": 192279,
+        "api_equivalent_usd": 5.1567,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 92,
+      "input": 180,
+      "output": 51317,
+      "thinking": 9087,
+      "cache_read": 12956853,
+      "cache_write_5m": 0,
+      "cache_write_1h": 192279,
+      "api_equivalent_usd": 5.1567,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.985,
+    "tool_calls": 95,
+    "tools": {
+      "Bash": 88,
+      "Write": 3,
+      "ToolSearch": 2,
+      "WebSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 12.07,
+      "active_minutes": 12.07,
+      "model_minutes": 8.7,
+      "tool_minutes": 3.37,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "bench + page + creator/check change + tests, by a developer who knows EN 16931",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 116.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

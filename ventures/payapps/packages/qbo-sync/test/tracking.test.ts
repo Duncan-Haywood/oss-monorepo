@@ -110,8 +110,26 @@ describe("classes and locations", () => {
     );
     assert.equal(
       http.requests[0]?.url.searchParams.get("query"),
-      "select * from Class maxresults 1000",
+      "select * from Class startposition 1 maxresults 1000",
     );
+  });
+
+  it("pages classes past the 1000-row query limit", async () => {
+    const page = (from: number, count: number) => ({
+      json: {
+        QueryResponse: {
+          Class: Array.from({ length: count }, (_, i) => ({
+            Id: String(from + i),
+            Name: `C${String(from + i).padStart(4, "0")}`,
+          })),
+        },
+      },
+    });
+    const { http, sync } = setup([page(1, 1000), page(1001, 1)]);
+    const classes = await sync.listClasses();
+    assert.equal(classes.length, 1001);
+    assert.equal(classes.at(-1)?.fullName, "C1001");
+    assert.equal(http.requests.length, 2);
   });
 
   it("reads one location from the Department entity, inactive as gone", async () => {

@@ -1,11 +1,13 @@
 // The seller's own figures for the quarterly estimated-tax page, saved per shop and tax year: filing
-// status, wages, withholding, other income, last year's tax, the mileage rate and the estimated payments
-// sent toward each due date. Dollars at the API, integer cents in D1. Every query filters by orgId.
+// status, wages, withholding, other income, last year's tax, the mileage rate, a QBI loss carried in and the
+// estimated payments sent toward each due date. Dollars at the API, integer cents in D1. Every query filters by orgId.
+
+import type { Filing } from "@shared/estimated-tax";
 import { and, eq } from "drizzle-orm";
 import type { AppContext } from "../../context";
 import { estimateSettings } from "../../db/schema";
 
-export type Filing = "single" | "mfj" | "hoh";
+export type { Filing };
 
 /** As the page and the API carry them: dollars, `paid` one per due date (April, June, September, January). */
 export interface EstimateSettings {
@@ -15,7 +17,11 @@ export interface EstimateSettings {
   withholding: number;
   priorYearTax: number | null;
   priorAgiOver150k: boolean;
+  /** Last year's AGI (Form 1040 line 11), or null when not entered. Optional on input: older clients omit it. */
+  priorYearAgi?: number | null;
   mileageRate: number | null;
+  /** Qualified business loss carried in (Form 8995 line 3, positive dollars); null = from the books. */
+  qbiLossCarryforward: number | null;
   paid: [number, number, number, number];
   updatedAt?: string;
 }
@@ -40,7 +46,10 @@ export async function getEstimateSettings(
     withholding: toDollars(row.withholdingCents),
     priorYearTax: row.priorYearTaxCents == null ? null : toDollars(row.priorYearTaxCents),
     priorAgiOver150k: row.priorAgiOver150k,
+    priorYearAgi: row.priorYearAgiCents == null ? null : toDollars(row.priorYearAgiCents),
     mileageRate: row.mileageRate,
+    qbiLossCarryforward:
+      row.qbiLossCarryforwardCents == null ? null : toDollars(row.qbiLossCarryforwardCents),
     paid: [
       toDollars(row.paidQ1Cents),
       toDollars(row.paidQ2Cents),
@@ -64,7 +73,10 @@ export async function putEstimateSettings(
     withholdingCents: toCents(s.withholding),
     priorYearTaxCents: s.priorYearTax == null ? null : toCents(s.priorYearTax),
     priorAgiOver150k: s.priorAgiOver150k,
+    priorYearAgiCents: s.priorYearAgi == null ? null : toCents(s.priorYearAgi),
     mileageRate: s.mileageRate,
+    qbiLossCarryforwardCents:
+      s.qbiLossCarryforward == null ? null : toCents(Math.max(0, s.qbiLossCarryforward)),
     paidQ1Cents: toCents(s.paid[0]),
     paidQ2Cents: toCents(s.paid[1]),
     paidQ3Cents: toCents(s.paid[2]),

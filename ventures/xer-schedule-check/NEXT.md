@@ -8,17 +8,17 @@ From `portfolio/quality/audits/2026-11-28-xer-schedule-check.json`; each changes
 a published score, so each needs its own change across the page, CLI, report,
 ribbon, trend and GAO views rather than a one-line fix:
 
-- Points with nothing to measure still score PASS and count in "N of 14 pass":
-  missed tasks 0/0 and BEI n/a on all four unprogressed public files, CPLI 1
-  when there is no must-finish-by date (`dcma.mjs`, points 11, 13, 14). Report
-  them n/a and out of the pass count.
 - Every start milestone is exempt from needing a predecessor and every finish
   milestone from a successor (`dcma.mjs`, point 1); assessors exempt only the
   project's start and finish (CCA exempts 3 open finish milestones).
 - Points 2-4 count links whose predecessor is a level-of-effort or WBS summary
   activity (698 on CCA; FS share 84.0% with them, 85.0% without).
-- Seeded bugs in the SF backward lag and the start-float type branch of
-  `cpm.mjs` still pass every test; point 12's pass margin is untested.
+- The SF backward lag out of a *finished* predecessor (`cpm.mjs:703`, the
+  `lc.subWork(sv.lf, rel.lag)` arm) runs only under a non-default
+  `bwDoneFS` variant, so no test on the default engine can reach it; either
+  test it under that variant or drop the arm. (The live SF lag, the
+  start-float branch and point 12's margin are pinned in
+  `cpm-mutants.test.mjs` since 2026-11-29.)
 
 ## Parked from flagships.yaml `next:`
 

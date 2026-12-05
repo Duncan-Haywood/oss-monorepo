@@ -10,9 +10,9 @@ import {
   winLossCsv,
   winLossReport,
 } from "@shared/win-loss";
-import { and, desc, eq, gte, inArray, type SQL } from "drizzle-orm";
+import { and, count, desc, eq, gte, inArray, lte, type SQL } from "drizzle-orm";
 import type { AppContext } from "../../context";
-import { quoteLines, quotes, routings, shopSettings, user } from "../../db/schema";
+import { quoteFollowUps, quoteLines, quotes, routings, shopSettings, user } from "../../db/schema";
 
 /** Most recent decided quotes read for one report; older ones are left out and the page says so. */
 export const MAX_ANALYTICS_QUOTES = 2_000;
@@ -41,6 +41,7 @@ async function decidedQuotes(
       status: quotes.status,
       customerCompany: quotes.customerCompany,
       decidedAt: quotes.decidedAt,
+      sentAt: quotes.sentAt,
       headlineTotalCents: quotes.headlineTotalCents,
       wonAmountCents: quotes.wonAmountCents,
       lostReason: quotes.lostReason,
@@ -77,6 +78,26 @@ async function decidedQuotes(
           .where(and(eq(quoteLines.orgId, orgId), ...where))
           .all();
 
+  // Follow-ups logged up to each quote's decision, counted in SQL with the same filter (a note
+  // logged after the quote was marked won says nothing about what won it).
+  const followUpRows =
+    kept.length === 0
+      ? []
+      : await ctx.db
+          .select({ quoteId: quoteFollowUps.quoteId, n: count() })
+          .from(quoteFollowUps)
+          .innerJoin(quotes, and(eq(quotes.id, quoteFollowUps.quoteId), eq(quotes.orgId, orgId)))
+          .where(
+            and(
+              eq(quoteFollowUps.orgId, orgId),
+              lte(quoteFollowUps.createdAt, quotes.decidedAt),
+              ...where,
+            ),
+          )
+          .groupBy(quoteFollowUps.quoteId)
+          .all();
+  const followUps = new Map(followUpRows.map((r) => [r.quoteId, r.n]));
+
   const byQuote = new Map<string, DecidedQuote>();
   for (const r of kept) {
     byQuote.set(r.id, {
@@ -91,6 +112,8 @@ async function decidedQuotes(
       estimatorId: r.estimatorId,
       estimatorName: r.estimatorName,
       lines: [],
+      sentAt: r.sentAt?.toISOString() ?? null,
+      followUps: followUps.get(r.id) ?? 0,
     });
   }
   lineRows.sort((a, b) => a.position - b.position);

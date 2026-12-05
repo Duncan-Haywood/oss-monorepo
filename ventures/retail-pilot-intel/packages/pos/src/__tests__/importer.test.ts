@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { importSaleEventsFromCsv } from "../importer.js";
+import { importSaleEventsFromCsv, posTimeToUtcIso } from "../importer.js";
 
 const SAMPLE_CSV =
   "receipt_id,closed_at,sku,quantity,unit_price_cents\n" +
@@ -222,4 +222,37 @@ test("importSaleEventsFromCsv upper-cases a currency code and rejects one that i
     ],
   );
   assert.equal(issues.filter((i) => /ISO 4217/.test(i.reason)).length, 2);
+});
+
+// 2026-11-19 and 2026-11-28 quality audits: a semicolon export (the usual
+// Italian/European till format) imported 0 baskets, every row "missing".
+test("importSaleEventsFromCsv reads a semicolon-delimited export with a byte-order mark", () => {
+  const csv =
+    "\uFEFFreceipt_id;closed_at;sku;quantity;unit_price_cents;description\n" +
+    'RCP-1;2026-08-19T10:00:00+02:00;LEATHER-BAG-01;2;28500;"Borsa; pelle"\n' +
+    "RCP-1;2026-08-19T10:00:00+02:00;DISC;1;-2000;\n";
+  const { events, issues } = importSaleEventsFromCsv(csv, "pilot-leather-01");
+  assert.deepEqual(issues, []);
+  assert.equal(events.length, 1);
+  assert.equal(events[0].total_cents, 2 * 28500 - 2000);
+});
+
+test("importSaleEventsFromCsv reports missing header columns once, naming them", () => {
+  const csv = "scontrino;data;articolo;qta;prezzo\nR1;2026-08-19 10:00;X;1;285,00\nR2;2026-08-19 11:00;Y;1;90,00\n";
+  const { events, issues } = importSaleEventsFromCsv(csv, "pilot-leather-01");
+  assert.equal(events.length, 0);
+  assert.equal(issues.length, 1);
+  assert.equal(issues[0].rowNumber, 1);
+  assert.match(issues[0].reason, /missing column\(s\) receipt_id, closed_at, sku, quantity, unit_price_cents; found: scontrino, data/);
+});
+
+// Expected values from Python's zoneinfo with fold=0 (Temporal's
+// "compatible" rule), not from this code. 2026-12-01 re-audit: Rome 02:30 on
+// the autumn night occurs twice and was read as the later one (01:30Z).
+test("posTimeToUtcIso reads repeated and skipped wall times like zoneinfo fold=0", () => {
+  assert.equal(posTimeToUtcIso("2026-10-25T02:30:00"), "2026-10-25T00:30:00.000Z");
+  assert.equal(posTimeToUtcIso("2026-03-29T02:30:00"), "2026-03-29T01:30:00.000Z");
+  assert.equal(posTimeToUtcIso("2026-08-19T23:30:00.250"), "2026-08-19T21:30:00.250Z");
+  assert.equal(posTimeToUtcIso("2026-11-01T00:30:00", "America/Havana"), "2026-11-01T04:30:00.000Z");
+  assert.equal(posTimeToUtcIso("2026-03-08T00:30:00", "America/Havana"), "2026-03-08T05:30:00.000Z");
 });

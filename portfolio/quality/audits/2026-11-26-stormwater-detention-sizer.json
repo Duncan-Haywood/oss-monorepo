@@ -211,7 +211,8 @@
       "what": "No NRCS Type I/IA/II/III 24-h distribution or Atlas 14 temporal pattern; most US drainage manuals require one for the 2- to 100-yr design storms, so a PE must redo the hydrology (disclosed as not modelled).",
       "where": "ventures/stormwater-detention-sizer/detention.mjs:54",
       "category": "scope-gap",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20404"
     },
     {
       "severity": "low",
@@ -254,6 +255,6 @@
       "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/19656"
     }
   ],
-  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/19225", "https://github.com/Duncan-Haywood/oss-monorepo/pull/19656"],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/19225", "https://github.com/Duncan-Haywood/oss-monorepo/pull/19656", "https://github.com/Duncan-Haywood/oss-monorepo/pull/20404"],
   "verdict": "Meets the bar narrowly, as a screening tool. Every output recomputed (rain depth, TR-55 runoff, NEH-630 UH peak, orifice+weir at peak stage, and a full independent modified-Puls run) matches to 4 decimals, the tests are strong (31 pass, core routing and orifice mutants caught) and every page number is pinned to the engine. It falls short where a site PE would look first: the reported weir is the suppressed Francis equation at H/L 3.7, and with end contractions the example's 100-yr stage rises 0.90 ft, eating the freeboard; depth is taken from the last storm not the highest; and there are no NRCS 24-h distributions. As a free front door it leads to no paid product."
 }

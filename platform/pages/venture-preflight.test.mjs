@@ -3,7 +3,7 @@ import fs from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { buildProblem, localOnlyFiles, localOnlySummary, splitLocalOnly, changedPostPaths, checkProblems, COUNT_CHECKS, countProblem, inheritedKeysProblem, launchedProblems, notListedNote, placementProblems, postProblem, routerProblem, SITE_BUILD_TESTS, siteTestFiles, siteTestProblem, touchesRouterInputs, treeCheckArgs, treeCheckProblem } from './venture-preflight.mjs';
+import { buildProblem, localOnlyFiles, localOnlySummary, splitLocalOnly, changedPostPaths, checkProblems, COUNT_CHECKS, countProblem, inheritedKeysProblem, launchedProblems, notListedNote, placementProblems, PRODUCT_SITE_MODULES, productSites, postProblem, routerProblem, SITE_BUILD_TESTS, siteTestFiles, siteTestProblem, touchesRouterInputs, treeCheckArgs, treeCheckProblem } from './venture-preflight.mjs';
 
 async function fixture(launched) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'pf-'));
@@ -223,4 +223,29 @@ test('the moved paid apps are not catalogue entries, so preflight skips their la
     try { await fs.access(path.join(path.dirname(new URL(import.meta.url).pathname), '..', '..', 'ventures', app)); } catch { continue; }
     assert.equal(slugs.has(app), false, `${app} is listed; the preflight would demand a launch date for it`);
   }
+});
+
+test('a deployed app\'s served site directory counts as its own in check output', () => {
+  const r = checkProblems({ stdout: '  jobshop/index.html: description 174 chars\n  jobshop-x/a.html: bad\n', stderr: '' }, 'jobshop-quote', ['jobshop']);
+  assert.deepEqual(r.failures, ['jobshop/index.html: description 174 chars']);
+  assert.equal(r.other.length, 1);
+});
+
+test('notListedNote keeps the build for an app whose marketing site the catalogue serves', () => {
+  const note = notListedNote('cmmc', os.tmpdir(), 'cmmc');
+  assert.match(note, /serve its marketing site at \/cmmc\//);
+  assert.match(note, /build and check\.mjs still run/);
+  assert.doesNotMatch(note, /site build do not apply/);
+});
+
+test('productSites maps each served product site to its venture, and build.mjs builds every one', async () => {
+  const dir = path.dirname(new URL(import.meta.url).pathname);
+  const sites = await productSites();
+  assert.equal(sites.cmmc, 'cmmc');
+  assert.equal(sites['jobshop-quote'], 'jobshop');
+  const build = await fs.readFile(path.join(dir, 'build.mjs'), 'utf8');
+  for (const [file] of PRODUCT_SITE_MODULES) assert.match(build, new RegExp(`from '\\./${file.replace('.', '\\.')}'`), `build.mjs no longer imports ${file}`);
+  // A new product-site module (platform/pages/*-site.mjs) must join the list, or its app's preflight skips the build.
+  const modules = (await fs.readdir(dir)).filter((f) => /-site\.mjs$/.test(f));
+  for (const f of modules) assert.ok(PRODUCT_SITE_MODULES.some(([m]) => m === f), `${f} is missing from PRODUCT_SITE_MODULES`);
 });

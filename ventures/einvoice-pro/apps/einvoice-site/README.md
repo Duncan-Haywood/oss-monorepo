@@ -18,6 +18,7 @@ e-invoice "fix and explain" service (the product itself is built separately in
 |---|---|---|---|---|
 | Home: deadlines, what fix-and-explain does, what is and is not checked | `/de/` | `/fr/` | `/en/` | `/nl/` |
 | Accountants: a plan per client | `/de/steuerberater/` | `/fr/experts-comptables/` | `/en/accountants/` | `/nl/boekhouders/` |
+| Worked example: one sample XRechnung with four mistakes, the engine's real findings and explanations, the two safe fixes as a diff, the three findings left for a person, both files to download (`/sample/`) | `/de/beispiel/` | `/fr/exemple/` | `/en/example/` | `/nl/voorbeeld/` |
 | API for invoicing software vendors: the response, validation-only `explain=0`, how usage is billed, the early-access form with "vendor" chosen | `/de/api/` | `/fr/api/` | `/en/api/` | `/nl/api/` |
 | Pricing (from `content/pricing.mjs`) | `/de/preise/` | `/fr/tarifs/` | `/en/pricing/` | `/nl/prijzen/` |
 | Germany deadlines | `/de/fristen/deutschland/` | `/fr/echeances/allemagne/` | `/en/deadlines/germany/` | `/nl/termijnen/duitsland/` |
@@ -45,6 +46,8 @@ site.config.mjs           languages, product name (working name "E-Invoice Prefl
 content/deadlines.mjs     every date and rule the site states, with official source + check date
 content/pricing.mjs       plans, API meter, cost model (docs/PRICING.md explains it)
 content/routes.mjs        page ids and slugs per language
+content/sample-report.json  the worked example's engine output (written by build-sample.mjs)
+build-sample.mjs          runs ../einvoice-preflight/pro/check.mjs on the sample, writes the JSON
 content/i18n/{de,fr,en,nl}.mjs   copy per language
 migrations/0001_early_access.sql   D1 schema (0003 widens the lang CHECK to nl)
 docs/PRICING.md           pricing proposal (cost-plus)
@@ -55,11 +58,25 @@ test/                     node:test suites (build, pricing, worker against node:
 
 ```bash
 node build.mjs                 # dev build for http://localhost:8787
-node --test test/*.test.mjs    # 39 tests
+node --test test/*.test.mjs    # 52 tests
+node build-sample.mjs          # after an engine change: rewrite the example's JSON (test/sample.test.mjs fails until you do)
 ```
 
 Lint/format with the root biome config: `pnpm exec biome check --write apps/einvoice-site` from the
 repo root.
+
+## The worked example
+
+The "example" page is generated, never hand-written: `build-sample.mjs` takes the engine's valid
+XRechnung CII example, puts in four mistakes (a German-style issue date, "eur", one wrong Leitweg-ID
+digit, no seller phone), runs the paid pipeline (`checkInvoice` with `fix: true`, profile detected) in
+de, fr, en and nl, re-validates the corrected file independently, and writes `content/sample-report.json`.
+`build.mjs` renders that file and serves the upload and the corrected file under `/sample/`; it never
+imports the engine, so the build stays dependency-free. `test/sample.test.mjs` regenerates the JSON and
+fails on any difference, so the page cannot claim what the product no longer does. The page says the
+example ran our own checks only (no official Schematron). The Dutch fix labels are site copy
+(`ui.sample.fixLabels` in `nl.mjs`: the engine's labels exist in en/de/fr only) and need the same native
+read as the rest of the Dutch site.
 
 ## Deadlines: sources and how they were checked
 

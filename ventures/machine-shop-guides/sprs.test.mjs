@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { REQUIREMENTS, MAX_SCORE } from "./sprs-data.mjs";
+import { REQUIREMENTS, MAX_SCORE, POAM_PROHIBITED } from "./sprs-data.mjs";
 import { scoreSprs, gapsToCsv, CONDITIONAL_MIN } from "./sprs.mjs";
 
 const all = (status) => Object.fromEntries(REQUIREMENTS.map((r) => [r.id, status]));
@@ -74,6 +74,22 @@ test("conditional check: 88 floor and only 1-point gaps (or 3.13.11 partial)", (
   st["3.1.5"] = "not_met"; // 3 points
   s = scoreSprs(st);
   assert.deepEqual(s.conditional.blocking, ["3.1.5"]);
+  assert.equal(s.conditional.possible, false);
+});
+
+test("conditional boundary: exactly 88 qualifies, 87 does not (32 CFR 170.21)", () => {
+  const st = all("met");
+  const ones = REQUIREMENTS.filter((r) => r.weight === 1 && !(r.id in POAM_PROHIBITED));
+  assert.ok(ones.length >= 23);
+  for (const r of ones.slice(0, 22)) st[r.id] = "not_met";
+  let s = scoreSprs(st);
+  assert.equal(s.score, 88);
+  assert.equal(s.conditional.scoreOk, true);
+  assert.equal(s.conditional.possible, true);
+  st[ones[22].id] = "not_met";
+  s = scoreSprs(st);
+  assert.equal(s.score, 87);
+  assert.equal(s.conditional.scoreOk, false);
   assert.equal(s.conditional.possible, false);
 });
 

@@ -247,6 +247,23 @@ class QualityAuditTest(unittest.TestCase):
         used = [audit(seed=f"2026-11-13{s}") for s in ("", "-b", "-c", "-d", "-e")]
         assert q.free_seed("2026-11-13", used + [{"seed": "2026-11-13-f"}]) == "2026-11-13-g"
 
+    def test_flagship_subject_follows_the_paid_app(self):
+        # Bets 3 and 6 kept `venture:` names of their frozen free editions after the 2026-11-27 moves, so the
+        # rotation audited those and never the paid apps (reflection 4).
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            fy = Path(d) / "flagships.yaml"
+            fy.write_text("flagships:\n"
+                          "  - venture: free-edition\n    bet: 3\n    front_door: [free-edition]\n"
+                          "    app: ventures/paid-pro/apps/free-edition\n    why: >-\n      text\n"
+                          "  - venture: same\n    app: ventures/same/apps/same\n"
+                          "  - venture: private-only\n    app: private-monorepo/apps/x\n"
+                          "  - venture: no-app\n")
+            assert q.flagship_subjects(fy) == ["ventures/paid-pro", "ventures/same", "ventures/private-only",
+                                               "ventures/no-app"]
+        pop = q.population()
+        assert "ventures/einvoice-pro" in pop["flagship"] and "ventures/einvoice-preflight" not in pop["flagship"]
+
     def test_population_reads_the_repository(self):
         pop = q.population()
         assert pop["flagship"] and all(p.startswith("ventures/") for p in pop["flagship"])
@@ -278,14 +295,15 @@ class ModeNote(unittest.TestCase):
         import contextlib, io, sys
         sys.path.insert(0, str(Path(__file__).parent))
         import quality_metrics as qm
-        real = qm.mode_for
+        real, real_fetch = qm.mode_for, q.fetch_main
         out = io.StringIO()
         try:
             qm.mode_for = lambda *a, **k: {"mode": mode, "why": "w"}
+            q.fetch_main = lambda *a, **k: True  # no network in tests
             with contextlib.redirect_stdout(out):
                 rc = q.main(argv)
         finally:
-            qm.mode_for = real
+            qm.mode_for, q.fetch_main = real, real_fetch
         return rc, out.getvalue()
 
     def test_every_other_mode_names_its_command_and_post(self):
@@ -296,6 +314,8 @@ class ModeNote(unittest.TestCase):
         for cmd, post in q.MODE_STEPS.values():
             self.assertTrue(cmd.startswith("python3 platform/ci/quality_audit.py "))
             self.assertIn("docs/posts/<date>-quality-", post)
+        for mode in ("fix", "reaudit"):  # consolidated posts: extend first, new file only if none
+            self.assertTrue(q.MODE_STEPS[mode][1].startswith("extend the subject's existing post"))
 
     def test_sample_withholds_the_draw_on_another_modes_day(self):
         # Five quality runs on 2026-11-17 reported the draw-versus-mode clash although a NOTE sat above the draw.

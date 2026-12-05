@@ -52,3 +52,25 @@ test("hostile layouts are refused with a reason, not a raw error or a hang (2026
   }
   assert.equal(layoutFireblock({}, { walls: [{ id: "a", members: v(142.5) }] }).ok, true);
 });
+
+test("by hand: a shed-roof wall blocks every bay whose taller stud is over the limit, not only the tallest bays", async () => {
+  const { takeoff, samplePlan } = await import("./engine.mjs");
+  // 192 in wall at 4:12 with its high point at the far end: studs at 15-1/4 in o.c. grow by 16/3 in a bay.
+  // The layout cuts the stud at 79-1/4 in to 119.54 in (the one at 63-1/4 in to 114.21 in); with the bottom
+  // plate (1.5) and two top plates (3) the wall there is 124.04 in, over 120, so every bay from the 63-1/4 in stud on needs
+  // one row: 63-79, 79-95, 95-111, 111-127, 127-143, 143-159, 159-175, 175-190-1/2 = 8 bays.
+  // Before 2026-11-30 the sloped plates' bounding boxes set one wall top and only 2 bays were counted.
+  const plan = { ...samplePlan(), walls: [{ id: "Shed", length: 192, stud: "2x4", corner: true, gable: { pitch: 4, peak: 192 } }] };
+  const f = layoutFireblock({ intervalFt: 10 }, takeoff(plan));
+  assert.equal(f.walls[0].bays, 8);
+  assert.equal(f.walls[0].rows, 1);
+  assert.equal(f.pieces, 8);
+  assert.match(fireblockText(f).join("\n"), /Shed: 1 row x 8 bays = 8 blocks \(sloped top/);
+  // at a 5 ft limit every bay needs 1 or 2 rows; the text gives the range
+  const g = layoutFireblock({ intervalFt: 5 }, takeoff(plan));
+  assert.equal(g.walls[0].rowsMin, 1);
+  assert.equal(g.walls[0].rows, 2);
+  assert.match(fireblockText(g).join("\n"), /Shed: 1 to 2 rows over \d+ bays/);
+  // typed rows still apply to every bay
+  assert.equal(layoutFireblock({ rows: 2 }, takeoff(plan)).walls[0].rowsMin, 2);
+});

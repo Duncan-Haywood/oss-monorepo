@@ -4,11 +4,14 @@ import {
   csvField,
   EXPORT_HEADERS,
   exportRateCsv,
+  isBlankCell,
   type MaterialImportValues,
   normHeader,
+  plainDecimal,
   planRateImport,
   readMachineKind,
   readMoneyCell,
+  readNumber,
   readPercentCell,
   readRateSheet,
   TEMPLATE_HEADERS,
@@ -46,14 +49,54 @@ describe("cells", () => {
     expect(r.ok && r.value).toBe(33);
     expect(r.ok && r.warning).toMatch(/rounded/);
   });
+  it("flags a comma-thousands amount for a shop whose currency writes a decimal comma", () => {
+    // "4,250" is 4250 to a US shop but 4.25 to a German one pricing steel per kg: never silent.
+    for (const cur of ["EUR", "SEK", "NOK", "DKK", "PLN"]) {
+      const r = readMoneyCell("4,250", cur);
+      expect(r.ok && r.value, cur).toBe(425_000);
+      expect(r.ok && r.warning, cur).toMatch(/4250.*decimal/);
+    }
+    expect(readMoneyCell("4,250 €", "EUR").ok && readMoneyCell("4,250 €", "EUR")).toMatchObject({
+      warning: expect.stringMatching(/decimal/),
+    });
+    // A dot-decimal shop, a decimal already written, or a second group is not ambiguous.
+    expect(readMoneyCell("4,250")).toEqual({ ok: true, value: 425_000 });
+    expect(readMoneyCell("4,250", "GBP")).toEqual({ ok: true, value: 425_000 });
+    expect(readMoneyCell("4,25", "EUR")).toEqual({ ok: true, value: 425 });
+    expect(readMoneyCell("4.250", "EUR")).toEqual({ ok: true, value: 425 });
+    expect(readMoneyCell("1,250.50", "EUR")).toEqual({ ok: true, value: 125_050 });
+  });
   it("refuses what is not a clear amount", () => {
     for (const s of ["-5", "(5)", "call", "#REF!", "95 per kg", "1.2.3"])
       expect(readMoneyCell(s).ok, s).toBe(false);
+  });
+  it("reads Excel's accounting zero in the shop's currency, and nothing else, as 0", () => {
+    for (const [s, cur] of [
+      ["$ -", "USD"],
+      ["$  -  ", "USD"],
+      ["$—", null],
+      ["- €", "EUR"],
+      ["USD -", "USD"],
+    ] as const) {
+      const r = readMoneyCell(s, cur);
+      expect(r.ok && r.value, s).toBe(0);
+      expect(r.ok && r.warning, s).toMatch(/accounting format/);
+    }
+    // Another currency's zero is still refused, and a negative amount is still negative.
+    expect(readMoneyCell("€ -", "USD").ok).toBe(false);
+    for (const s of ["-", "-5", "$ -5", "- 5 €", "call -"])
+      expect(readMoneyCell(s, "USD").ok, s).toBe(false);
+  });
+  it("reads every kind of lone dash as a blank cell", () => {
+    for (const s of ["", "  ", "-", "\u2010", "\u2011", "\u2012", "–", "—", "−", " — "])
+      expect(isBlankCell(s), JSON.stringify(s)).toBe(true);
+    for (const s of ["0", "--", "-5", "n/a", "$ -"]) expect(isBlankCell(s), s).toBe(false);
   });
   it("needs a % sign for a fraction, so 0.05 is never silently 0.05% or 5%", () => {
     expect(readPercentCell("5%")).toEqual({ ok: true, value: 500 });
     expect(readPercentCell("10")).toEqual({ ok: true, value: 1_000 });
     expect(readPercentCell("0")).toEqual({ ok: true, value: 0 });
+    expect(readPercentCell("1")).toEqual({ ok: true, value: 100 }); // a bare 1 is 1%, not ambiguous
     expect(readPercentCell("2,5 %")).toEqual({ ok: true, value: 250 });
     const r = readPercentCell("0.05");
     expect(r.ok).toBe(false);
@@ -109,6 +152,31 @@ describe("readRateSheet", () => {
       },
       { name: "Okuma LB3000", kind: "lathe", hourlyRateCents: 11_000, defaultSetupMinutes: 90 },
       { name: "Brother S700", hourlyRateCents: 8_500, defaultSetupMinutes: 30 },
+    ]);
+  });
+
+  it("skips a dash in any form, and reads an accounting-format zero (red team, 2026-12-01)", () => {
+    const sheet = readRateSheet(
+      "machines",
+      parseCsv(
+        [
+          "Machine,Shop rate ($/hr),Setup rate",
+          "Haas VF-2,95,-",
+          "Okuma LB3000,110,–",
+          "Brother S700,85,—",
+          "Mazak QTN,120,−",
+          "Saw,40,$ -",
+        ].join("\n"),
+      ),
+      "USD",
+    );
+    expect(sheet.errors).toEqual([]);
+    expect(sheet.rows.map((r) => r.values)).toEqual([
+      { name: "Haas VF-2", hourlyRateCents: 9_500 },
+      { name: "Okuma LB3000", hourlyRateCents: 11_000 },
+      { name: "Brother S700", hourlyRateCents: 8_500 },
+      { name: "Mazak QTN", hourlyRateCents: 12_000 },
+      { name: "Saw", hourlyRateCents: 4_000, setupRateCents: 0 },
     ]);
   });
 
@@ -170,6 +238,117 @@ describe("readRateSheet", () => {
       pricePerLbCents: 525,
       pricingBasis: "per_lb",
     });
+  });
+
+  it("reads a finishing sheet's vendor names and supplier approval codes", () => {
+    const sheet = readRateSheet(
+      "finishing-ops",
+      parseCsv(
+        [
+          "Process,Per part,Lot charge,Vendor,Approval code,Vendor CAGE",
+          "Anodize Type II,3.00,150,Acme Plating,SP-0042,1ABC2",
+          "Passivate,0.50,75,yes,,",
+          "Deburr,0.40,,in-house,,",
+        ].join("\n"),
+      ),
+    );
+    expect(sheet.columns.map((c) => [c.header, c.field])).toEqual([
+      ["Process", "name"],
+      ["Per part", "perPartCents"],
+      ["Lot charge", "lotChargeCents"],
+      ["Vendor", "vendor"],
+      ["Approval code", "supplierCode"],
+    ]);
+    expect(sheet.ignored.map((i) => i.header)).toEqual(["Vendor CAGE"]);
+    expect(sheet.errors).toEqual([]);
+    // A yes/no in the Vendor column is the outside-service flag, as the column was read before.
+    expect(sheet.rows.map((r) => r.values)).toEqual([
+      {
+        name: "Anodize Type II",
+        perPartCents: 300,
+        lotChargeCents: 15_000,
+        vendor: "Acme Plating",
+        supplierCode: "SP-0042",
+      },
+      { name: "Passivate", perPartCents: 50, lotChargeCents: 7_500, outsideService: true },
+      { name: "Deburr", perPartCents: 40, outsideService: false },
+    ]);
+    const plan = planRateImport("finishing-ops", sheet.rows, []);
+    expect(plan.errors).toEqual([]);
+    expect(plan.rows[0]?.values).toMatchObject({
+      outsideService: true,
+      vendor: "Acme Plating",
+      supplierCode: "SP-0042",
+    });
+    expect(plan.rows[0]?.warnings).toEqual([
+      'vendor "Acme Plating" given, so saved as an outside service',
+    ]);
+    expect(plan.rows[2]?.values).toMatchObject({ outsideService: false, vendor: null });
+  });
+
+  it("tells vendor names, codes and the outside flag apart by header", () => {
+    const fields = (header: string) =>
+      readRateSheet("finishing-ops", parseCsv(`Finish,Per part,${header}\nAnodize,1,x\n`))
+        .columns.slice(2)
+        .map((c) => c.field);
+    expect(fields("Vendor")).toEqual(["vendor"]);
+    expect(fields("Supplier name")).toEqual(["vendor"]);
+    expect(fields("Outside vendor name")).toEqual(["vendor"]);
+    expect(fields("Outside vendor")).toEqual(["outsideService"]);
+    expect(fields("Outsourced?")).toEqual(["outsideService"]);
+    expect(fields("Supplier code")).toEqual(["supplierCode"]);
+    expect(fields("Vendor #")).toEqual(["supplierCode"]);
+    expect(fields("Special process supplier code")).toEqual(["supplierCode"]);
+    expect(fields("Customer approval no.")).toEqual(["supplierCode"]);
+    expect(fields("CAGE code")).toEqual([]);
+  });
+
+  it("keeps an explicit in-house mark over a vendor in the same row", () => {
+    const sheet = readRateSheet(
+      "finishing-ops",
+      parseCsv("Finish,Per part,Outside service,Vendor,Supplier code\nTumble,0.25,no,Bob,C-1\n"),
+    );
+    expect(sheet.rows[0]?.values).toEqual({
+      name: "Tumble",
+      perPartCents: 25,
+      outsideService: false,
+      vendor: "Bob",
+      supplierCode: "C-1",
+    });
+    const plan = planRateImport("finishing-ops", sheet.rows, []);
+    expect(plan.errors).toEqual([]);
+    expect(plan.rows[0]?.values).toMatchObject({
+      outsideService: false,
+      vendor: null,
+      supplierCode: null,
+    });
+    expect(plan.rows[0]?.warnings).toEqual([
+      "marked in-house, so its vendor and supplier code are not saved",
+    ]);
+  });
+
+  it("a vendor added to an outside service on the card is the one change", () => {
+    const card: FinishingOpDto[] = [
+      {
+        id: "fin_9",
+        name: "Zinc plate",
+        perPartCents: 80,
+        lotChargeCents: 9_500,
+        outsideService: true,
+        vendor: null,
+        supplierCode: null,
+        leadDays: 5,
+        active: true,
+      },
+    ];
+    const sheet = readRateSheet(
+      "finishing-ops",
+      parseCsv("Finish,Per part,Vendor,Supplier code\nzinc plate,0.80,Metro Plating,QA-17\n"),
+    );
+    const plan = planRateImport("finishing-ops", sheet.rows, card);
+    expect(plan.errors).toEqual([]);
+    expect(plan.rows[0]?.changes).toEqual(["Vendor", "Supplier code"]);
+    expect(plan.rows[0]?.warnings).toEqual([]);
   });
 
   it("reads finishing vendors with in-house flags and lead times in weeks", () => {
@@ -559,6 +738,8 @@ describe("planRateImport", () => {
       perPartCents: 300,
       lotChargeCents: 15_000,
       outsideService: true,
+      vendor: "Acme Plating",
+      supplierCode: "SP-114",
       leadDays: 10,
       active: true,
     };
@@ -569,6 +750,8 @@ describe("planRateImport", () => {
     );
     expect(plan.rows[0]?.values).toMatchObject({
       outsideService: true,
+      vendor: "Acme Plating",
+      supplierCode: "SP-114",
       leadDays: 10,
       perPartCents: 350,
     });
@@ -687,6 +870,8 @@ describe("export for the round trip", () => {
       perPartCents: 350,
       lotChargeCents: 15_000,
       outsideService: true,
+      vendor: "Acme Plating, Inc.",
+      supplierCode: "SP-0042",
       leadDays: 7,
       active: true,
     },
@@ -696,6 +881,8 @@ describe("export for the round trip", () => {
       perPartCents: 25,
       lotChargeCents: 0,
       outsideService: false,
+      vendor: null,
+      supplierCode: null,
       leadDays: null,
       active: true,
     },
@@ -912,6 +1099,21 @@ describe("sheet size and nest gap on materials", () => {
         undefined,
         undefined,
       ]);
+    }
+  });
+});
+
+describe("plainDecimal", () => {
+  it("writes exponent-form numbers as plain digits the importer reads back unchanged", () => {
+    expect(plainDecimal(1.2345678e-7)).toBe("0.00000012345678");
+    expect(plainDecimal(1e-7)).toBe("0.0000001");
+    expect(plainDecimal(5e-324)).toMatch(/^0\.0+5$/);
+    expect(plainDecimal(1.5e21)).toBe("1500000000000000000000");
+    expect(plainDecimal(-2.5e-9)).toBe("-0.0000000025");
+    expect(plainDecimal(0.6)).toBe("0.6");
+    expect(plainDecimal(4.5)).toBe("4.5");
+    for (const n of [1e-7, 1.2345678e-7, 3.000001e-8, 9.99999999e-7, 0.000123, 12.5, 1000]) {
+      expect(readNumber(plainDecimal(n))).toBe(n);
     }
   });
 });

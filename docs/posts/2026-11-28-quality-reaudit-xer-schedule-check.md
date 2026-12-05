@@ -80,5 +80,69 @@ The open items are listed in the product's `NEXT.md`. Each changes a published
 score across the page, CLI, written report, ribbon and trend views, so each
 needs its own change.
 
+## Fixed 2026-11-29: a point with nothing to measure is n/a, not a pass
+
+The worst of the open defects is fixed. Before the fix, three points scored
+PASS when the file gave them nothing to measure, and those passes counted in
+the headline "N of 14 pass":
+
+- **Missed tasks (11) and BEI (14)** with no activity due by the data date.
+  Before, missed tasks read 0% of 0 and BEI read n/a, and both showed PASS.
+  This happened on all four unprogressed public files.
+- **CPLI (13)** with no must-finish-by date. Before, the tool took zero float
+  against a missing target, so CPLI came out as exactly 1.0 and passed.
+
+On the public Expressway file, 3 of its 8 passes were of this kind. DCMA
+measures missed tasks and BEI over work the baseline had due by the data date,
+and CPLI against the contract completion date. Without that work or that date,
+the point has no score, and it should not count as a pass.
+
+Now each of those points reads **n/a**: on the page, in the CLI (`N/A`), in
+the written review, the WBS ribbon and the health trend. It is left out of the
+count, so the headline reads "5 of 13 pass (1 not measurable on this file:
+point 13)". The GAO view no longer counts these points as tests passed toward
+its practice ratings. The tool's own example has a must-finish-by date and work
+due, so it still reads 6 of 14 pass.
+
+The change comes with `dcma-na.test.mjs`. Two seeded bugs put the old
+behaviour back, one for missed tasks and one for CPLI, and the new tests catch
+both (`platform/ci/quality_mutate.py`). The full suite passes: 637 tests. A
+later audit will re-score the product. The fix doesn't change this audit's
+scores.
+
+Still open after this fix: the three seeded bugs listed above (fixed the
+next day, below), and the two small departures from DCMA's counting rules (milestone exemptions, links
+out of LOE and WBS-summary activities).
+
+## Fixed 2026-11-29: the three surviving seeded bugs now fail a test
+
+The three seeded bugs that still passed every test now each fail one. The
+new tests are in `cpm-mutants.test.mjs`, and each is small enough to work by
+hand on a Monday-to-Friday, 8-hour calendar:
+
+- **Critical path test (point 12).** A1 (10 days) is linked start-to-start to
+  A2 (20 days), and A2 finishes the project. A1 drives the finish, but only
+  through its start. Add 600 days to A1 and the finish moves 590 days, not
+  600, because A2 doesn't move. The tool now reads 590 and fails the point.
+  With the pass margin cut to 300 days, it passed.
+- **Start-to-finish lag in the backward pass.** A1 is linked start-to-finish
+  with a 10-day lag to A2, and A2's late finish is day 20. So A1 has to start
+  by day 10, which gives it 10 days of float. Drop the lag and A1's only limit
+  is its own duration: 15 days of float.
+- **Start float.** P6 lets a project report start float, finish float or
+  the smaller of the two. In this engine those differ only in one case: an
+  activity whose remaining duration is zero but whose labour row still has
+  work left, so its late start is that work's length before its late finish.
+  With three days left and the project finishing on 19 December, finish float
+  is 10 days and start float 7. The test checks all three float settings.
+
+`platform/ci/quality_mutate.py` re-ran each seeded bug against the new file,
+and each was caught. The full suite passes with 641 tests.
+
+One arm can't be tested on the default engine: the start-to-finish lag out of
+a *finished* predecessor. That code runs only under a non-default engine
+setting, so the product's `NEXT.md` lists it to test or remove. A later
+audit will re-score verification. This fix doesn't change this audit's score.
+
 *Screening metrics, not a verdict on a schedule. Not affiliated with Oracle
 or the DCMA.*

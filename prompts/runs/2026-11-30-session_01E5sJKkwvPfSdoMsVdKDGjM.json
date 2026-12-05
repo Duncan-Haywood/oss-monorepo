@@ -1,0 +1,265 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01E5sJKkwvPfSdoMsVdKDGjM",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T16:11:44Z",
+  "ended": "2026-11-30T16:15:16Z",
+  "wall_minutes": 10.21,
+  "tokens_in": 3318229,
+  "tokens_out": 16888,
+  "cost_usd": 1.6005,
+  "tool_calls": 42,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20731",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "Ran redteam.py rerun and run_venture_tests.py at the same time; rerun mutates checks.mjs in place, so the venture run could have read a mutant. Re-ran checks.test.mjs alone afterwards: 33/33 pass.",
+    "First placed edition-parity.test.mjs in the paid edition's directory; its own CI sparse-checks out only ventures/einvoice-pro, so the import of the free edition failed (ERR_MODULE_NOT_FOUND). Moved it to platform/ci/einvoice-edition-parity.test.mjs, which unwired_checks.py runs on every PR with a full checkout."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "Claiming 'einvoice-preflight' printed that it lives at ventures/einvoice-pro/apps/einvoice-preflight, yet ventures/einvoice-preflight also exists as the free MIT edition with its own checks.mjs; nothing in the redteam prompt says a venture has two diverging copies that each need the fix."
+    },
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "Says a new platform/ci/test_* needs no workflow edit, but not that a venture's own <slug>-ci.yml uses a sparse checkout, so a test importing a sibling venture must live under platform/ci."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "No post or agent doc: a one-rule validator fix plus tests tells a reader nothing new; the PR body and this record hold the detail.",
+      "did": "Wrote the guard (edition-parity.test.mjs) instead of a post.",
+      "result": "Guard fails 3 cases when only one edition is fixed."
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Guard added: platform/ci/einvoice-edition-parity.test.mjs compares core rules between the free and paid editions over 27 inputs; with the paid fix reverted it failed 3 currency cases. Catch rate 0.50 before, 1.00 of non-equivalent after. Complements platform/ci/edition_drift.py, which reports rule ids and lines missing from the paid copy but not a behaviour difference on the same rule id.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/einvoice-preflight/checks.mjs",
+        "test": "node --test ventures/einvoice-preflight/abrasf.test.mjs ventures/einvoice-preflight/abschlagsrechnung-e-rechnung.test.mjs ventures/einvoice-preflight/adjustment.test.mjs ventures/einvoice-preflight/ae-volume-discount.test.mjs ventures/einvoice-preflight/albania-e-invoice-mandate.test.mjs ventures/einvoice-preflight/argentina-arca-e-invoice-mandate.test.mjs ventures/einvoice-preflight/armenia-src-e-invoice-mandate.test.mjs ventures/einvoice-preflight/aside.test.mjs ventures/einvoice-preflight/auditpack.test.mjs ventures/einvoice-preflight/australia-e-invoice-mandate.test.mjs ventures/einvoice-preflight/austria-e-invoice-mandate.test.mjs ventures/einvoice-preflight/avoir-facture-electronique.test.mjs ventures/einvoice-preflight/azerbaijan-e-qaime-e-invoice-mandate.test.mjs ventures/einvoice-preflight/baisa.test.mjs ventures/einvoice-preflight/bangladesh-nbr-e-invoice-mandate.test.mjs ventures/einvoice-preflight/belgium-e-invoice-mandate.test.mjs ventures/einvoice-preflight/benin-e-mecef-e-invoice-mandate.test.mjs ventures/einvoice-preflight/bic.test.mjs ventures/einvoice-preflight/bledy-ksef-page.test.mjs ventures/einvoice-preflight/bolivia-sin-e-invoice-mandate.test.mjs ventures/einvoice-preflight/br-fr-codes-page.test.mjs ventures/einvoice-preflight/br-fr-en.test.mjs ventures/einvoice-preflight/br-fr.test.mjs ventures/einvoice-preflight/brazil-nfe-e-invoice-mandate.test.mjs ventures/einvoice-preflight/brco17-tolerance.test.mjs ventures/einvoice-preflight/breakdown.test.mjs ventures/einvoice-preflight/bulgaria-e-invoice-mandate.test.mjs ventures/einvoice-preflight/cdar.test.mjs ventures/einvoice-preflight/cfdi.test.mjs ventures/einvoice-preflight/checks.test.mjs ventures/einvoice-preflight/chile-sii-e-invoice-mandate.test.mjs ventures/einvoice-preflight/china-fapiao-e-invoice-mandate.test.mjs ventures/einvoice-preflight/cii.test.mjs ventures/einvoice-preflight/cius-ro-base.test.mjs ventures/einvoice-preflight/colombia-dian-e-invoice-mandate.test.mjs ventures/einvoice-preflight/costa-rica-hacienda-e-invoice-mandate.test.mjs ventures/einvoice-preflight/cote-divoire-fne-e-invoice-mandate.test.mjs ventures/einvoice-preflight/creditlink.test.mjs ventures/einvoice-preflight/creer-facture-electronique.test.mjs ventures/einvoice-preflight/croatia-e-invoice-mandate.test.mjs ventures/einvoice-preflight/cyprus-e-invoice-mandate.test.mjs ventures/einvoice-preflight/czech-republic-e-invoice-mandate.test.mjs ventures/einvoice-preflight/deadlines-page.test.mjs ventures/einvoice-preflight/denmark-e-invoice-mandate.test.mjs ventures/einvoice-preflight/document.test.mjs ventures/einvoice-preflight/dominican-republic-dgii-e-invoice-mandate.test.mjs ventures/einvoice-preflight/dsf.test.mjs ventures/einvoice-preflight/e-invoicing-mandates-by-country.test.mjs ventures/einvoice-preflight/e-rechnung-archivieren.test.mjs ventures/einvoice-preflight/e-rechnung-aus-excel.test.mjs ventures/einvoice-preflight/e-rechnung-empfangen.test.mjs ventures/einvoice-preflight/e-rechnung-handwerker.test.mjs ventures/einvoice-preflight/e-rechnung-kleinunternehmer.test.mjs ventures/einvoice-preflight/e-rechnung-pflicht-2027.test.mjs ventures/einvoice-preflight/e-rechnung-pflichtangaben.test.mjs ventures/einvoice-preflight/e-rechnung-pruefen.test.mjs ventures/einvoice-preflight/e-rechnung-reverse-charge-13b.test.mjs ventures/einvoice-preflight/e-rechnung-steuerberater.test.mjs ventures/einvoice-preflight/ecuador-sri-e-invoice-mandate.test.mjs ventures/einvoice-preflight/egypt-eta-e-invoice-mandate.test.mjs ventures/einvoice-preflight/el-salvador-dte-e-invoice-mandate.test.mjs ventures/einvoice-preflight/endpoint.test.mjs ventures/einvoice-preflight/estonia-e-invoice-mandate.test.mjs ventures/einvoice-preflight/ethiopia-eis-e-invoice-mandate.test.mjs ventures/einvoice-preflight/examples.test.mjs ventures/einvoice-preflight/fa3-payment-split.test.mjs ventures/einvoice-preflight/fa3.test.mjs ventures/einvoice-preflight/facturae-signature.test.mjs ventures/einvoice-preflight/facturae.test.mjs ventures/einvoice-preflight/facture-acompte-electronique.test.mjs ventures/einvoice-preflight/facture-electronique-btp.test.mjs ventures/einvoice-preflight/facture-electronique-micro-entrepreneur.test.mjs ventures/einvoice-preflight/facturx-pdf.test.mjs ventures/einvoice-preflight/facturx.test.mjs ventures/einvoice-preflight/fatturapa.test.mjs ventures/einvoice-preflight/finland-e-invoice-mandate.test.mjs ventures/einvoice-preflight/flat-tax.test.mjs ventures/einvoice-preflight/flux10.test.mjs ventures/einvoice-preflight/france-e-invoice-mandate.test.mjs ventures/einvoice-preflight/france-profile.test.mjs ventures/einvoice-preflight/generate-charges.test.mjs ventures/einvoice-preflight/generate-france.test.mjs ventures/einvoice-preflight/generate-hr.test.mjs ventures/einvoice-preflight/generate.test.mjs ventures/einvoice-preflight/georgia-rs-e-invoice-mandate.test.mjs ventures/einvoice-preflight/germany-e-invoice-mandate.test.mjs ventures/einvoice-preflight/ghana-e-vat-e-invoice-mandate.test.mjs ventures/einvoice-preflight/greece-mydata-e-invoice-mandate.test.mjs ventures/einvoice-preflight/guatemala-sat-fel-e-invoice-mandate.test.mjs ventures/einvoice-preflight/gutschrift-e-rechnung.test.mjs ventures/einvoice-preflight/hungary-e-invoice-mandate.test.mjs ventures/einvoice-preflight/hungary-nav-chain.test.mjs ventures/einvoice-preflight/hungary-nav.test.mjs ventures/einvoice-preflight/iban.test.mjs ventures/einvoice-preflight/india-gst-e-invoice-mandate.test.mjs ventures/einvoice-preflight/indonesia-coretax-e-invoice-mandate.test.mjs ventures/einvoice-preflight/ireland-e-invoice-mandate.test.mjs ventures/einvoice-preflight/isdoc.test.mjs ventures/einvoice-preflight/israel-allocation-number-e-invoice-mandate.test.mjs ventures/einvoice-preflight/italy-sdi-e-invoice-mandate.test.mjs ventures/einvoice-preflight/japan-invoice-system-e-invoice-mandate.test.mjs ventures/einvoice-preflight/jordan-jofotara-e-invoice-mandate.test.mjs ventures/einvoice-preflight/kazakhstan-is-esf-e-invoice-mandate.test.mjs ventures/einvoice-preflight/kenya-etims-e-invoice-mandate.test.mjs ventures/einvoice-preflight/large-amount-rounding.test.mjs ventures/einvoice-preflight/latvia-e-invoice-mandate.test.mjs ventures/einvoice-preflight/leitweg-id-pruefen.test.mjs ventures/einvoice-preflight/line-taxtotal.test.mjs ventures/einvoice-preflight/lineext.test.mjs ventures/einvoice-preflight/lithuania-e-invoice-mandate.test.mjs ventures/einvoice-preflight/luxembourg-e-invoice-mandate.test.mjs ventures/einvoice-preflight/malawi-mra-eis-e-invoice-mandate.test.mjs ventures/einvoice-preflight/malaysia-myinvois-e-invoice-mandate.test.mjs ventures/einvoice-preflight/malta-e-invoice-mandate.test.mjs ventures/einvoice-preflight/mandate-calendar.test.mjs ventures/einvoice-preflight/mandate-countdown.test.mjs ventures/einvoice-preflight/mauritania-stt-e-invoice-mandate.test.mjs ventures/einvoice-preflight/mauritius-e-invoice-mandate.test.mjs ventures/einvoice-preflight/means.test.mjs ventures/einvoice-preflight/mexico-cfdi-e-invoice-mandate.test.mjs ventures/einvoice-preflight/mixed-vat-page.test.mjs ventures/einvoice-preflight/moldova-e-factura-e-invoice-mandate.test.mjs ventures/einvoice-preflight/more-countries.test.mjs ventures/einvoice-preflight/morocco-e-invoice-mandate.test.mjs ventures/einvoice-preflight/namibia-namra-e-invoice-mandate.test.mjs ventures/einvoice-preflight/national-sniff.test.mjs ventures/einvoice-preflight/negative-invoice.test.mjs ventures/einvoice-preflight/netherlands-e-invoice-mandate.test.mjs ventures/einvoice-preflight/new-zealand-e-invoice-mandate.test.mjs ventures/einvoice-preflight/nfe-event.test.mjs ventures/einvoice-preflight/nfe-rtc-events.test.mjs ventures/einvoice-preflight/nfe.test.mjs ventures/einvoice-preflight/nfse.test.mjs ventures/einvoice-preflight/nigeria-mbs-e-invoice-mandate.test.mjs ventures/einvoice-preflight/norway-e-invoice-mandate.test.mjs ventures/einvoice-preflight/nouvelles-mentions-obligatoires-facture-2026.test.mjs ventures/einvoice-preflight/number-lexical.test.mjs ventures/einvoice-preflight/numbers.test.mjs ventures/einvoice-preflight/official-good-cases.test.mjs ventures/einvoice-preflight/official.test.mjs ventures/einvoice-preflight/oman-fawtara-e-invoice-mandate.test.mjs ventures/einvoice-preflight/page-create.test.mjs ventures/einvoice-preflight/page-engine-split.test.mjs ventures/einvoice-preflight/page.test.mjs ventures/einvoice-preflight/pakistan-fbr-e-invoice-mandate.test.mjs ventures/einvoice-preflight/panama-dgi-sfep-e-invoice-mandate.test.mjs ventures/einvoice-preflight/paraguay-dnit-e-invoice-mandate.test.mjs ventures/einvoice-preflight/party-ids.test.mjs ventures/einvoice-preflight/pdf-envelope.test.mjs ventures/einvoice-preflight/peppol-factuur-controleren.test.mjs ventures/einvoice-preflight/peppol-next.test.mjs ventures/einvoice-preflight/peppol-profile.test.mjs ventures/einvoice-preflight/peppol-readiness.test.mjs ventures/einvoice-preflight/peppol-selfbilling.test.mjs ventures/einvoice-preflight/period.test.mjs ventures/einvoice-preflight/peru-sunat-e-invoice-mandate.test.mjs ventures/einvoice-preflight/philippines-bir-eis-e-invoice-mandate.test.mjs ventures/einvoice-preflight/pint-current.test.mjs ventures/einvoice-preflight/pint-jp-my-ae-om.test.mjs ventures/einvoice-preflight/poland-ksef-e-invoice-mandate.test.mjs ventures/einvoice-preflight/portugal-e-invoice-mandate.test.mjs ventures/einvoice-preflight/profile.test.mjs ventures/einvoice-preflight/qatar-e-invoice-mandate.test.mjs ventures/einvoice-preflight/r056-2-reach.test.mjs ventures/einvoice-preflight/reference.test.mjs ventures/einvoice-preflight/remittance.test.mjs ventures/einvoice-preflight/repair-cii.test.mjs ventures/einvoice-preflight/repair-facturx.test.mjs ventures/einvoice-preflight/repair-fuzz.test.mjs ventures/einvoice-preflight/repair-pint.test.mjs ventures/einvoice-preflight/repair-ubl.test.mjs ventures/einvoice-preflight/repair.test.mjs ventures/einvoice-preflight/report-plain-route.test.mjs ventures/einvoice-preflight/report.test.mjs ventures/einvoice-preflight/romania-e-factura-e-invoice-mandate.test.mjs ventures/einvoice-preflight/rule-reference-page.test.mjs ventures/einvoice-preflight/rules/rules.test.mjs ventures/einvoice-preflight/rwanda-eis-e-invoice-mandate.test.mjs ventures/einvoice-preflight/saudi-arabia-zatca-e-invoice-mandate.test.mjs ventures/einvoice-preflight/schematron.test.mjs ventures/einvoice-preflight/sdi-codes-page.test.mjs ventures/einvoice-preflight/sdi-receipt.test.mjs ventures/einvoice-preflight/serbia-e-invoice-mandate.test.mjs ventures/einvoice-preflight/server.test.mjs ventures/einvoice-preflight/singapore-invoicenow-e-invoice-mandate.test.mjs ventures/einvoice-preflight/skonto-e-rechnung.test.mjs ventures/einvoice-preflight/skonto.test.mjs ventures/einvoice-preflight/slovakia-e-invoice-mandate.test.mjs ventures/einvoice-preflight/slovakia-profile.test.mjs ventures/einvoice-preflight/slovenia-e-invoice-mandate.test.mjs ventures/einvoice-preflight/south-korea-e-invoice-mandate.test.mjs ventures/einvoice-preflight/spain-verifactu-e-invoice-mandate.test.mjs ventures/einvoice-preflight/sweden-e-invoice-mandate.test.mjs ventures/einvoice-preflight/switzerland-e-invoice-mandate.test.mjs ventures/einvoice-preflight/taiwan-gui-e-invoice-mandate.test.mjs ventures/einvoice-preflight/tanzania-efd-vfd-e-invoice-mandate.test.mjs ventures/einvoice-preflight/tax-rep-vat.test.mjs ventures/einvoice-preflight/tax.test.mjs ventures/einvoice-preflight/taxcurrency.test.mjs ventures/einvoice-preflight/terms.test.mjs ventures/einvoice-preflight/thailand-rd-e-invoice-mandate.test.mjs ventures/einvoice-preflight/tunisia-el-fatoora-e-invoice-mandate.test.mjs ventures/einvoice-preflight/turkey-e-invoice-mandate.test.mjs ventures/einvoice-preflight/uae-e-invoice-mandate.test.mjs ventures/einvoice-preflight/ubl.test.mjs ventures/einvoice-preflight/uganda-efris-e-invoice-mandate.test.mjs ventures/einvoice-preflight/uk-e-invoice-mandate.test.mjs ventures/einvoice-preflight/ukraine-erpn-e-invoice-mandate.test.mjs ventures/einvoice-preflight/uruguay-dgi-e-invoice-mandate.test.mjs ventures/einvoice-preflight/uzbekistan-soliq-e-invoice-mandate.test.mjs ventures/einvoice-preflight/vat.test.mjs ventures/einvoice-preflight/verifier-facture-electronique.test.mjs ventures/einvoice-preflight/vietnam-e-invoice-mandate.test.mjs ventures/einvoice-preflight/visualiser-facture-electronique.test.mjs ventures/einvoice-preflight/vs-avalara.test.mjs ventures/einvoice-preflight/whichapplies.test.mjs ventures/einvoice-preflight/xmlvalues-national.test.mjs ventures/einvoice-preflight/xmlvalues.test.mjs ventures/einvoice-preflight/xrechnung-anzeigen.test.mjs ventures/einvoice-preflight/xrechnung-erstellen.test.mjs ventures/einvoice-preflight/xrechnung-fehler-page.test.mjs ventures/einvoice-preflight/xrechnung-oder-zugferd.test.mjs ventures/einvoice-preflight/zambia-smart-invoice-e-invoice-mandate.test.mjs ventures/einvoice-preflight/zatca-stamp.test.mjs ventures/einvoice-preflight/zugferd-fehler.test.mjs  (in .)",
+        "seed": 987111446,
+        "commit": "f18833e7a",
+        "sites": 296,
+        "baseline_seconds": 10.6,
+        "baseline_skipped": 106,
+        "mutants": [
+          {
+            "file": "ventures/einvoice-preflight/checks.mjs",
+            "line": 245,
+            "col": 20,
+            "operator": "const-plus-one",
+            "before": "let expectedNet = 0;",
+            "after": "let expectedNet = 1;",
+            "line_text": "  let expectedNet = 0;",
+            "caught": true,
+            "seconds": 10.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/einvoice-preflight/checks.mjs",
+            "line": 265,
+            "col": 32,
+            "operator": "lt-to-le",
+            "before": "if (price === null || price < 0) {",
+            "after": "if (price === null || price <= 0) {",
+            "line_text": "    if (price === null || price < 0) {",
+            "caught": false,
+            "seconds": 10.2,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "A free line (unit_price 0) was never tested; added 'a free line (unit price 0) is valid'."
+          },
+          {
+            "file": "ventures/einvoice-preflight/checks.mjs",
+            "line": 281,
+            "col": 28,
+            "operator": "or-to-and",
+            "before": "if (supplied === null || supplied !== lineNet) {",
+            "after": "if (supplied === null && supplied !== lineNet) {",
+            "line_text": "      if (supplied === null || supplied !== lineNet) {",
+            "caught": true,
+            "seconds": 10.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/einvoice-preflight/checks.mjs",
+            "line": 360,
+            "col": 50,
+            "operator": "plus-to-minus",
+            "before": "&& due === roundHalfUpToCents(gross - prepaid + roundingValue);",
+            "after": "&& due === roundHalfUpToCents(gross - prepaid - roundingValue);",
+            "line_text": "    && due === roundHalfUpToCents(gross - prepaid + roundingValue);",
+            "caught": false,
+            "seconds": 10.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No credit-balance case carried a rounding amount; added a BR-CO-16 case with rounding 0.01."
+          },
+          {
+            "file": "ventures/einvoice-preflight/checks.mjs",
+            "line": 367,
+            "col": 42,
+            "operator": "const-plus-one",
+            "before": "} else if (gross !== null && gross >= 0 && prepaid > gross && !creditBalance) {",
+            "after": "} else if (gross !== null && gross >= 1 && prepaid > gross && !creditBalance) {",
+            "line_text": "    } else if (gross !== null && gross >= 0 && prepaid > gross && !creditBalance) {",
+            "caught": false,
+            "seconds": 9.8,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "No overpayment test had a gross under one unit; added gross 0.50 with prepaid 0.80."
+          },
+          {
+            "file": "ventures/einvoice-preflight/checks.mjs",
+            "line": 374,
+            "col": 122,
+            "operator": "ge-to-gt",
+            "before": "} else if (gross !== null && (gross >= 0 || negativeInvoice) && (prepaid === undefined || prepaid === null || prepaid >= 0)) {",
+            "after": "} else if (gross !== null && (gross >= 0 || negativeInvoice) && (prepaid === undefined || prepaid === null || prepaid > 0)) {",
+            "line_text": "    } else if (gross !== null && (gross >= 0 || negativeInvoice) && (prepaid === undefined || prepaid === null || prepaid >= 0)) {",
+            "caught": true,
+            "seconds": 9.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/einvoice-preflight/checks.mjs",
+            "line": 375,
+            "col": 44,
+            "operator": "and-to-or",
+            "before": "const applied = prepaid !== undefined && prepaid !== null && prepaid >= 0 ? prepaid : 0;",
+            "after": "const applied = prepaid !== undefined || prepaid !== null && prepaid >= 0 ? prepaid : 0;",
+            "line_text": "      const applied = prepaid !== undefined && prepaid !== null && prepaid >= 0 ? prepaid : 0;",
+            "caught": false,
+            "seconds": 9.8,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "The enclosing branch only runs when prepaid is undefined, null or >= 0; with || the mutant gives applied = prepaid for null too, and gross - null equals gross - 0 in JS, so expectedDue is unchanged."
+          },
+          {
+            "file": "ventures/einvoice-preflight/checks.mjs",
+            "line": 390,
+            "col": 23,
+            "operator": "or-to-and",
+            "before": "if (!(key in totals) || totals[key] === null || totals[key] === \"\") return undefined;",
+            "after": "if (!(key in totals) && totals[key] === null || totals[key] === \"\") return undefined;",
+            "line_text": "  if (!(key in totals) || totals[key] === null || totals[key] === \"\") return undefined;",
+            "caught": true,
+            "seconds": 10.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/einvoice-preflight/checks.mjs",
+        "issue": "INV-004 accepted a currency code that is not three ASCII letters ('E1R', 'ÉUR', 'E R'): the case test passed any string with no lowercase letters. Same defect in src/einvoice_preflight/checks.py (str.isupper) and in the paid copy ventures/einvoice-pro/apps/einvoice-preflight/checks.mjs. Fixed with /^[A-Z]{3}$/ (BR-CL-04, ISO 4217 alpha-3).",
+        "patched": true
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "a62ce475-f983-5bfc-9770-f275d118c6dd",
+    "transcripts": 1,
+    "first": "2026-11-30T16:11:44Z",
+    "last": "2026-11-30T16:21:57Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 41,
+        "input": 79,
+        "output": 16888,
+        "thinking": 2950,
+        "cache_read": 3241379,
+        "cache_write_5m": 0,
+        "cache_write_1h": 76771,
+        "api_equivalent_usd": 1.6005,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 41,
+      "input": 79,
+      "output": 16888,
+      "thinking": 2950,
+      "cache_read": 3241379,
+      "cache_write_5m": 0,
+      "cache_write_1h": 76771,
+      "api_equivalent_usd": 1.6005,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.977,
+    "tool_calls": 42,
+    "tools": {
+      "Bash": 42
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 10.21,
+      "active_minutes": 10.21,
+      "model_minutes": 2.59,
+      "tool_minutes": 7.62,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "find, fix in 3 copies, tests and parity guard",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 187.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

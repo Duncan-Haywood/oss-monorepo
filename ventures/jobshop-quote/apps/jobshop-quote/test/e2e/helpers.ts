@@ -87,3 +87,48 @@ export async function addBasicRateCard(page: Page) {
   await finishing.getByRole("button", { name: "Add finish" }).click();
   await expect(finishing.getByRole("cell", { name: "Anodize Type II black" })).toBeVisible();
 }
+
+/** One plain-text email as the shop's mail server would hand it over (RFC 5322, CRLF lines). */
+export function rawEmail(m: {
+  from: string;
+  to: string;
+  subject: string;
+  messageId: string;
+  inReplyTo?: string;
+  text: string;
+}): string {
+  const headers = [
+    `From: ${m.from}`,
+    `To: ${m.to}`,
+    `Subject: ${m.subject}`,
+    `Message-ID: ${m.messageId}`,
+    ...(m.inReplyTo ? [`In-Reply-To: ${m.inReplyTo}`, `References: ${m.inReplyTo}`] : []),
+    "Date: Mon, 30 Nov 2026 14:00:00 +0000",
+    "MIME-Version: 1.0",
+    "Content-Type: text/plain; charset=utf-8",
+  ];
+  return `${headers.join("\r\n")}\r\n\r\n${m.text.replace(/\r?\n/g, "\r\n")}\r\n`;
+}
+
+/**
+ * Delivers a raw email to the worker's own `email` handler (src/worker/index.ts, then
+ * services/inbound), through the dev server's local trigger route: the same code path Cloudflare
+ * Email Routing takes in production, with nothing sent anywhere. The e2e server sets
+ * INBOUND_EMAIL_DOMAIN (vite.e2e.config.ts). Resolves to null when the handler accepted the message,
+ * or to the SMTP reject text the sender would get (message.setReject).
+ */
+export async function deliverEmail(
+  request: APIRequestContext,
+  m: { from: string; to: string; raw: string },
+): Promise<string | null> {
+  const q = new URLSearchParams({ from: m.from, to: m.to });
+  const res = await request.post(`/cdn-cgi/handler/email?${q}`, {
+    data: m.raw,
+    headers: { "Content-Type": "message/rfc822" },
+  });
+  const body = await res.text();
+  if (res.status() === 200) return null;
+  const rejected = /^Worker rejected email with the following reason: (.*)$/s.exec(body);
+  if (rejected) return rejected[1] as string;
+  throw new Error(`email trigger: ${res.status()} ${body.slice(0, 300)}`);
+}

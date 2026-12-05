@@ -148,6 +148,8 @@ describe("AuditsView", () => {
   it("opens a corrective action from a finding and records a check", async () => {
     const { posts } = setup(true);
     fireEvent.click(await screen.findByText("Open"));
+    const report = await screen.findByText("Download audit report");
+    expect(report.getAttribute("href")).toMatch(/\/api\/orgs\/[^/]+\/audits\/[^/]+\/report\.md$/);
     fireEvent.click(await screen.findByText("Open a corrective action"));
     await waitFor(() => expect(posts).toHaveLength(1));
     expect(posts[0]?.url).toContain("/audits/iau_1/findings/afn_1/corrective-action");
@@ -159,6 +161,15 @@ describe("AuditsView", () => {
     fireEvent.click(screen.getByText("Record the check"));
     await waitFor(() => expect(posts).toHaveLength(2));
     expect(posts[1]?.body).toMatchObject({ effective: true, notes: "20 lots, no burrs." });
+  });
+
+  it("opens the audit schedule import and links the programme's CSV", async () => {
+    setup(true);
+    const csv = await screen.findByText("Download programme (CSV)");
+    expect(csv.getAttribute("href")).toBe("/api/orgs/org_1/audits/export.csv");
+    fireEvent.click(screen.getByText("Import an audit schedule"));
+    expect(await screen.findByText("Import an audit schedule from a spreadsheet")).toBeTruthy();
+    expect(screen.getByLabelText("Audit schedule file")).toBeTruthy();
   });
 
   it("is read only without the quality plan", async () => {

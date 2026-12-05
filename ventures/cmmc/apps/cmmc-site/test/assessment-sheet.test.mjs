@@ -13,6 +13,7 @@ import {
   buildWorkbook,
   COLUMNS,
   LAST,
+  S,
   SHEET_FILE,
   SHEET_PATH,
   STATUSES,
@@ -219,4 +220,57 @@ test("LibreOffice recalculates every case to the calculator's score and status",
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }
+});
+
+test("cell styles: requirement text wraps, points are integers, the Score title row holds one cell", () => {
+  // Mutation gaps (redteam 2026-11-29): a flipped style test left the requirement text unwrapped
+  // or the point columns as text, and every earlier test stayed green.
+  const files = unzip(buildWorkbook());
+  const sheet = files["xl/worksheets/sheet1.xml"];
+  const letter = (key) => String.fromCharCode(65 + COLUMNS.findIndex((c) => c.key === key));
+  const styleOf = (xml, ref) => xml.match(new RegExp(`<c r="${ref}" s="(\\d+)"`))?.[1];
+  for (const r of sheetRows()) {
+    assert.equal(styleOf(sheet, `${letter("text")}${r.row}`), String(S.wrap), `text ${r.code}`);
+    assert.equal(styleOf(sheet, `${letter("points")}${r.row}`), String(S.int), `points ${r.code}`);
+    assert.equal(styleOf(sheet, `${letter("lost")}${r.row}`), String(S.int), `lost ${r.code}`);
+    assert.equal(
+      styleOf(sheet, `${letter("status")}${r.row}`),
+      String(S.input),
+      `status ${r.code}`,
+    );
+  }
+  const score = files["xl/worksheets/sheet2.xml"];
+  assert.match(score, /<row r="1"><c r="A1" s="1" t="inlineStr">.*?<\/c><\/row>/);
+  assert.equal(styleOf(score, "B1"), undefined, "the title row has no B cell");
+});
+
+test("zip headers: the central directory repeats each local header's flags and method", () => {
+  // A reader such as Excel checks the two agree; a field written one byte off broke that silently.
+  const buf = buildWorkbook();
+  const local = [];
+  let p = 0;
+  while (buf.readUInt32LE(p) === 0x04034b50) {
+    local.push({ flags: buf.readUInt16LE(p + 6), method: buf.readUInt16LE(p + 8), at: p });
+    p += 30 + buf.readUInt16LE(p + 26) + buf.readUInt16LE(p + 28) + buf.readUInt32LE(p + 18);
+  }
+  const central = [];
+  while (buf.readUInt32LE(p) === 0x02014b50) {
+    central.push({
+      flags: buf.readUInt16LE(p + 8),
+      method: buf.readUInt16LE(p + 10),
+      at: buf.readUInt32LE(p + 42),
+    });
+    p += 46 + buf.readUInt16LE(p + 28) + buf.readUInt16LE(p + 30) + buf.readUInt16LE(p + 32);
+  }
+  assert.equal(buf.readUInt32LE(p), 0x06054b50, "end of central directory follows");
+  assert.equal(central.length, local.length);
+  assert.deepEqual(central, local);
+  for (const e of local) assert.deepEqual([e.flags, e.method], [0x0800, 8]);
+});
+
+test("the page names NIST SP 800-171 correctly", async () => {
+  const { buildPages } = await import("../src/pages.mjs");
+  const page = buildPages().find((p) => p.path === SHEET_PATH);
+  assert.match(page.body, /<p class="lead">One workbook for a NIST SP 800-171 self-assessment/);
+  assert.doesNotMatch(page.body, /SP 8(?!00-171)\d\d-\d/);
 });

@@ -26,9 +26,9 @@
 <section>
 <h2>Was geprüft wird</h2>
 <ul>
-<li><strong>Rechenwerk:</strong> Positionsbeträge, Nachlässe und Zuschläge, Umsatzsteueraufschlüsselung, Gesamt- und Zahlbetrag. Passt eine Summe nicht, zeigt der Prüfer die Abweichung; die Arithmetik einer JSON-, UBL-, CII- oder ZUGFeRD-Datei lässt sich mit einem Klick neu berechnen.</li>
+<li><strong>Rechenwerk:</strong> Positionsbeträge, Nachlässe und Zuschläge, Umsatzsteueraufschlüsselung, Gesamt- und Zahlbetrag. Passt eine Summe nicht, zeigt der Prüfer die Abweichung; die Arithmetik einer JSON-, UBL-, CII- oder ZUGFeRD-Datei lässt sich mit einem Klick neu berechnen. Welcher Cent Rundungsdifferenz abgewiesen wird und welcher durchkommt: <a href="e-rechnung-rundungsdifferenz.html">Rundungsdifferenz in der E-Rechnung</a>.</li>
 <li><strong>XRechnung-Pflichtangaben:</strong> Käuferreferenz (BT-10) und die Prüfziffern der Leitweg-ID (<a href="leitweg-id-pruefen.html">Leitweg-ID einzeln prüfen</a>), Kontaktdaten des Verkäufers, Zahlungsanweisungen.</li>
-<li><strong>Kennungen:</strong> Format der USt-IdNr., IBAN-Prüfziffer, BIC; Gutschriften ohne Bezug auf die ursprüngliche Rechnung.</li>
+<li><strong>Kennungen:</strong> Format der USt-IdNr., IBAN-Prüfziffer, BIC; Gutschriften ohne Bezug auf die ursprüngliche Rechnung (<a href="gutschrift-e-rechnung.html">Gutschrift, Rechnungskorrektur, Storno: welcher Code?</a>); § 13b-Rechnungen ohne USt-IdNr. des Kunden (<a href="e-rechnung-reverse-charge-13b.html">§ 13b UStG als E-Rechnung</a>); steuerfreie Positionen mit erfundenem VATEX-Code (<a href="e-rechnung-steuerfrei.html">E-Rechnung bei steuerfreien Umsätzen</a>); Steuersätze, die es in Deutschland nicht gibt, etwa 0,07 statt 7 (<a href="e-rechnung-mehrere-steuersaetze.html">E-Rechnung mit 7 % und 19 %</a>); Einheiten wie „Std“, „qm“ oder „psch“ statt der Codes HUR, MTK und LS (<a href="e-rechnung-handwerker.html">E-Rechnung für Handwerker</a>); Skonto in Worten statt als #SKONTO#-Zeile (<a href="skonto-e-rechnung.html">Skonto in der E-Rechnung</a>); fehlendes Leistungsdatum, fehlende Straße und nur die Steuernummer ohne Verkäuferkennung (<a href="e-rechnung-pflichtangaben.html">Pflichtangaben der E-Rechnung</a>); eine Steuerwährung ohne Steuerbetrag in Euro bei Rechnungen in US-Dollar oder Franken (<a href="e-rechnung-fremdwaehrung.html">E-Rechnung in Fremdwährung</a>); Anhänge als Word-Datei, ZIP oder „image/jpg“, doppelte Dateinamen und Anhänge, die sich nicht öffnen lassen (<a href="e-rechnung-anhang.html">Anhänge in der E-Rechnung</a>); Mietrechnungen und Dauerrechnungen mit verkehrtem Leistungszeitraum oder steuerfreier Wohnung ohne Befreiungsgrund (<a href="e-rechnung-vermietung.html">E-Rechnung bei Vermietung</a>).</li>
 <li><strong>Offizielle Regelwerke, im Browser:</strong> das EN-16931-Schematron und die XRechnung-Regeln der KoSIT (BR-DE), aus den veröffentlichten Regeldateien, die mit dieser Seite ausgeliefert werden.</li>
 </ul>
 <p>Eingelesen werden XRechnung als UBL oder CII, ZUGFeRD- und Factur-X-PDFs (die eingebettete XML) und JSON. Jede Abweichung kommt mit Regel-ID und Korrekturvorschlag.</p>
@@ -49,11 +49,13 @@
 </div>
 <p>Eine E-Rechnung ist eine Rechnung in einem strukturierten elektronischen Format nach EN 16931, das eine elektronische Verarbeitung ermöglicht; ein einfaches PDF ist keine. XRechnung und ZUGFeRD ab Version 2.0.1 erfüllen die Anforderungen, mit Ausnahme der ZUGFeRD-Profile MINIMUM und BASIC-WL.</p>
 <p class="fine">Quellen: <a href="https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html" rel="noopener">BMF, Fragen und Antworten zur E-Rechnung</a>; weitere Nichtbeanstandungsregeln im <a href="https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/2026-10-15-obligatorische-elektronische-rechnung.pdf?__blob=publicationFile" rel="noopener">BMF-Schreiben vom 15. Oktober 2026</a>. Zuletzt am 27. November 2026 mit dem Text des BMF abgeglichen. Ausnahmen (etwa für Kleinbetragsrechnungen) und Einzelfälle regelt das BMF; dies ist eine Zusammenfassung, keine Steuerberatung.</p>
+<p>Welche Rechnung Sie in Ihrem Fall noch als Papier oder PDF senden dürfen, nach Jahr, Vorjahresumsatz und Ausnahmen: <a href="e-rechnung-pflicht-2027.html">E-Rechnung Pflicht 2027 auswerten</a>.</p>
 </section>
 <section>
 <h2>Häufige Fehlermeldungen, erklärt</h2>
 <p>Ein Portal oder Ihr Kunde hat eine Rechnung mit einem Code zurückgewiesen? Jede dieser Seiten sagt, was die Regel verlangt, warum sie meist verletzt wird und wie die korrigierte XML aussieht.</p>
 <ul>
+<li>Gemessen, welcher typische Fehler welchen Code auslöst und ob er zur Ablehnung führt: <a href="xrechnung-fehler.html">XRechnung-Fehler</a>; für die PDF-Hülle einer ZUGFeRD-Rechnung: <a href="zugferd-fehler.html">ZUGFeRD-Fehler</a></li>
 <li><a href="rules/de/br-de-15.html"><strong>BR-DE-15</strong></a>: Käuferreferenz (Leitweg-ID) fehlt</li>
 <li><a href="rules/de/br-de-2.html"><strong>BR-DE-2</strong></a>: Kontaktdaten des Verkäufers fehlen</li>
 <li><a href="rules/de/br-de-1.html"><strong>BR-DE-1</strong></a>: Zahlungsanweisungen fehlen</li>
@@ -72,11 +74,11 @@
 </section>
 <section>
 <h2>XRechnung oder ZUGFeRD?</h2>
-<p>Beide gelten als E-Rechnung, aber die XRechnung verlangt mehr Angaben. Welche, an derselben Rechnung gemessen: <a href="xrechnung-oder-zugferd.html">XRechnung oder ZUGFeRD, der Unterschied</a>. Als Kleinunternehmer nach § 19 UStG: <a href="e-rechnung-kleinunternehmer.html">E-Rechnung für Kleinunternehmer</a>.</p>
+<p>Beide gelten als E-Rechnung, aber die XRechnung verlangt mehr Angaben. Welche, an derselben Rechnung gemessen: <a href="xrechnung-oder-zugferd.html">XRechnung oder ZUGFeRD, der Unterschied</a>. Wo das Leistungsdatum steht und was die Regeln daran prüfen: <a href="e-rechnung-leistungsdatum.html">Leistungsdatum in der E-Rechnung</a>. Als Kleinunternehmer nach § 19 UStG: <a href="e-rechnung-kleinunternehmer.html">E-Rechnung für Kleinunternehmer</a>. Für Rechnungen bis 250 Euro: <a href="e-rechnung-kleinbetragsrechnung.html">Kleinbetragsrechnung und E-Rechnung</a>. Mit Rabatt oder Versandkosten: <a href="e-rechnung-rabatt.html">Rabatt in der E-Rechnung</a>. Beim Empfang, welche Fehler ein Validator meldet und welche das BMF für unbeachtlich hält: <a href="e-rechnung-empfangen.html">E-Rechnung empfangen</a>. Nach dem Empfang: <a href="e-rechnung-archivieren.html">E-Rechnung archivieren</a>, was aufbewahrt werden muss und was ein Validator nicht sieht.</p>
 </section>
 <section>
 <h2>Noch keine E-Rechnung?</h2>
-<p>Der kostenlose <a href="create.html" hreflang="en">E-Rechnungs-Ersteller</a> (englische Oberfläche) macht aus einem Formular eine UBL- oder CII-XML oder eine ZUGFeRD-/Factur-X-PDF und prüft sie vor dem Download.</p>
+<p>Der kostenlose <a href="xrechnung-erstellen.html">XRechnung-Ersteller</a> (deutsche Oberfläche, mit Beispielen für § 13b, § 19 UStG und Behörden) macht aus einem Formular eine UBL- oder CII-XML oder eine ZUGFeRD-/Factur-X-PDF und prüft sie vor dem Download. Rechnungen in einer Excel-Liste? <a href="e-rechnung-aus-excel.html">E-Rechnung aus Excel</a> macht aus der CSV-Datei viele XRechnungen auf einmal.</p>
 </section>
 <section>
 <h2>Für Steuerberater und Rechnungsteams</h2>

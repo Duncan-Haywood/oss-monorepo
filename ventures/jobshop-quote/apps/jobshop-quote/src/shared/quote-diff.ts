@@ -59,8 +59,8 @@ export interface OperationChange {
   kind: "added" | "removed" | "changed";
   machine: string;
   label: string;
-  from: { setupMinutes: number; cycleMinutesPerPart: number | null } | null;
-  to: { setupMinutes: number; cycleMinutesPerPart: number | null } | null;
+  from: { setupMinutes: number | null; cycleMinutesPerPart: number | null } | null;
+  to: { setupMinutes: number | null; cycleMinutesPerPart: number | null } | null;
 }
 
 export interface ExtraChange {

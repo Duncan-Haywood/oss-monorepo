@@ -11,8 +11,12 @@ function shift(ds, n) { const t = new Date(ds + "T00:00:00Z"); t.setUTCDate(t.ge
 function weekdayBack(ds) { let d = ds; for (;;) { const w = new Date(d + "T00:00:00Z").getUTCDay(); if (w !== 0 && w !== 6) return d; d = shift(d, -1); } }
 /** @param {string} a @param {string} b */
 function daysBetween(a, b) { return Math.round((new Date(b + "T00:00:00Z").getTime() - new Date(a + "T00:00:00Z").getTime()) / 86400000); }
-/** @param {any} v */
-function isDate(v) { return typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && (() => { const d = new Date(v + "T00:00:00Z"); return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v; })(); }
+/**
+ * A real YYYY-MM-DD day from 1990 to 2100, the range schedule() accepts. A year outside it is a typo
+ * (a browser date box keeps "26" as 0026), which read as a real day made an item 730,727 days late.
+ * @param {any} v
+ */
+export function isDate(v) { return typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v) && v >= "1990" && v < "2101" && (() => { const d = new Date(v + "T00:00:00Z"); return !isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v; })(); }
 
 /**
  * @param {any} sched result of schedule() (ok: true)
@@ -23,7 +27,7 @@ export function procurement(sched, orders, today) {
   const errors = [];
   if (!sched || !sched.ok) return { ok: false, errors: ["The schedule has problems; fix them first (--schedule).", ...(sched && Array.isArray(sched.errors) ? sched.errors.map((/** @type {any} */ e) => String(e)) : [])] };
   if (!Array.isArray(orders) || !orders.length) return { ok: false, errors: ["Add `orders` to the plan's schedule: [{item, for: activityId, leadDays}]."] };
-  if (today != null && !isDate(today)) return { ok: false, errors: [`today "${today}" is not a date (YYYY-MM-DD).`] };
+  if (today != null && !isDate(today)) return { ok: false, errors: [`today "${today}" is not a date (YYYY-MM-DD, 1990 to 2100).`] };
   const byId = new Map(sched.rows.map((/** @type {any} */ r) => [r.id, r]));
   const rows = [];
   orders.forEach((o, i) => {

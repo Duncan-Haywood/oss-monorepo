@@ -13,11 +13,17 @@
 // under its reason, and the unconditional waiver it asks for covers only the money received.
 // Reopening (or deleting a payment) puts the balance back as owed.
 import type { PayAppStatus, PayTermsBasis, ShortCloseReason } from "./enums";
+import { lowerTierPartyKey } from "./lower-tier-waivers";
 import { formatCents } from "./money";
 
 export interface PaymentInput {
   amountCents: number;
   receivedOn: string; // YYYY-MM-DD
+  /**
+   * A joint check's share endorsed over to the second payee (a supplier); null or absent on an
+   * ordinary payment. The whole amount still counts against the application.
+   */
+  jointPayeeCents?: number | null;
 }
 
 export const expectedCents = (
@@ -235,3 +241,100 @@ export function ownerPaidManyProblem(
 /** The balance that closing short would record: expected less received, never negative. */
 export const shortBalanceCents = (expected: number, payments: readonly PaymentInput[]) =>
   Math.max(0, expected - receivedCents(payments));
+
+// Joint checks. A GC worried that a supplier will lien the job pays the subcontractor with a check
+// made out to the sub and the supplier together; the supplier endorses it and the two split it (by a
+// joint check agreement, or by a split agreed at the bank). For the application the GC has paid the
+// whole check, so the whole amount is a payment; what the contractor actually kept is the amount less
+// the supplier's share. The supplier has been paid that share, so the contractor usually owes the GC
+// that supplier's unconditional waiver for it. Whether an endorsement without a written split waives
+// the supplier's claim (the "joint check rule") depends on the state: the free joint check guide
+// (pay-app-guides/joint.mjs) explains it; nothing here decides it.
+
+/** Why a joint payee and its share cannot go on a payment of `amountCents`, or null when they can. */
+export function jointShareProblem(
+  amountCents: number,
+  jointPayee: string | null | undefined,
+  jointPayeeCents: number | null | undefined,
+): string | null {
+  const payee = jointPayee?.trim() ?? "";
+  const share = jointPayeeCents ?? null;
+  if (!payee && share === null) return null;
+  if (!payee) return "Name the supplier the joint check was also made out to";
+  if (share === null) return `Enter ${payee}'s share of the joint check`;
+  if (!Number.isSafeInteger(share) || share <= 0)
+    return "The supplier's share must be more than $0.00";
+  if (share > amountCents) {
+    return `${payee}'s share cannot be more than the ${formatCents(amountCents)} check`;
+  }
+  return null;
+}
+
+/** Money paid on the application that was endorsed over to suppliers on joint checks. */
+export const jointToSuppliersCents = (payments: readonly Pick<PaymentInput, "jointPayeeCents">[]) =>
+  payments.reduce((s, p) => s + Math.max(0, p.jointPayeeCents ?? 0), 0);
+
+/** One supplier paid through joint checks on an application, with what it was paid. */
+export interface JointCheckPayee {
+  party: string;
+  cents: number;
+  /** The latest of its joint checks, YYYY-MM-DD: the waiver covers payment through it. */
+  lastReceivedOn: string;
+  /** The references (check numbers) of those checks, in order received, blanks left out. */
+  references: string[];
+}
+
+/**
+ * The suppliers paid by joint check on one application, one per supplier (names compared as the
+ * lower-tier list compares them: case, spacing and trailing punctuation aside), shares summed, in
+ * the order first paid.
+ */
+export function jointCheckPayees(
+  payments: readonly {
+    receivedOn: string;
+    reference?: string | null;
+    jointPayee?: string | null;
+    jointPayeeCents?: number | null;
+  }[],
+): JointCheckPayee[] {
+  const out = new Map<string, JointCheckPayee>();
+  for (const p of [...payments].sort((a, b) => a.receivedOn.localeCompare(b.receivedOn))) {
+    const party = p.jointPayee?.trim();
+    const cents = p.jointPayeeCents ?? 0;
+    if (!party || cents <= 0) continue;
+    const k = lowerTierPartyKey(party);
+    const row = out.get(k);
+    const ref = p.reference?.trim();
+    if (row) {
+      row.cents += cents;
+      if (p.receivedOn > row.lastReceivedOn) row.lastReceivedOn = p.receivedOn;
+      if (ref) row.references.push(ref);
+    } else {
+      out.set(k, { party, cents, lastReceivedOn: p.receivedOn, references: ref ? [ref] : [] });
+    }
+  }
+  return [...out.values()];
+}
+
+/** The note a lower-tier waiver row tracked from a joint check carries. Our words only. */
+export function jointCheckWaiverNote(j: JointCheckPayee): string {
+  const checks = j.references.length ? ` (check ${j.references.join(", ")})` : "";
+  return `Paid ${formatCents(j.cents)} by joint check${checks}, last received ${j.lastReceivedOn}.`;
+}
+
+/**
+ * The joint-check suppliers with no unconditional waiver on the application's lower-tier list yet:
+ * the ones to offer "track their waiver" for. A conditional waiver from the same supplier does not
+ * count: the money has been paid, so the waiver that matches it is unconditional.
+ */
+export function jointPayeesWithoutWaiver(
+  payees: readonly JointCheckPayee[],
+  lowerTier: readonly { party: string; kind: string }[],
+): JointCheckPayee[] {
+  const covered = new Set(
+    lowerTier
+      .filter((r) => r.kind.startsWith("unconditional"))
+      .map((r) => lowerTierPartyKey(r.party)),
+  );
+  return payees.filter((j) => !covered.has(lowerTierPartyKey(j.party)));
+}

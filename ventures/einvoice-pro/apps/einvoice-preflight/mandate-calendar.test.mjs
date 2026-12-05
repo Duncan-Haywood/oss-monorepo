@@ -43,3 +43,17 @@ test("written files match the hub (run node mandate-calendar.mjs)", () => {
   assert.equal(fs.readFileSync(new URL("./mandate-dates.json", import.meta.url), "utf8"), json);
   assert.equal(fs.readFileSync(new URL("./mandate-calendar.ics", import.meta.url), "utf8"), ics);
 });
+
+// Ported 2026-11-30 from the free edition.
+const row = (td) => `<tbody><tr><th scope="row"><a href="x.html">X</a></th><td>${td}</td><td>Planned</td></tr></tbody>`;
+
+test("full month names parse; a word that only starts like a month does not", () => {
+  assert.deepEqual(parseHub(row("From 1 September 2027; 2 Sept 2027")).map((e) => e.date), ["2027-09-01", "2027-09-02"]);
+  assert.equal(parseHub(row("From 1 Janx 2028; 1 Junior 2028")).length, 0);
+});
+
+test("a day the month does not have fails the build instead of writing a bad DTSTART", () => {
+  assert.throws(() => parseHub(row("B2B from 31 Feb 2027")), /31 Feb 2027.*not a calendar date/);
+  assert.throws(() => parseHub(row("From 29 Feb 2027")), /not a calendar date/);
+  assert.equal(parseHub(row("From 29 Feb 2028"))[0].date, "2028-02-29");
+});

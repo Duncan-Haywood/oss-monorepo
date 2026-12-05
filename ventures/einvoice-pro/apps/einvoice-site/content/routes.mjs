@@ -11,6 +11,12 @@ export const PAGES = [
     index: true,
     priority: "0.9",
   },
+  {
+    id: "example",
+    slug: { de: "beispiel", fr: "exemple", en: "example", nl: "voorbeeld" },
+    index: true,
+    priority: "0.8",
+  },
   { id: "api", slug: { de: "api", fr: "api", en: "api", nl: "api" }, index: true, priority: "0.8" },
   {
     id: "pricing",

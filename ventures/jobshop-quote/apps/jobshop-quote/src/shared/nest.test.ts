@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { nestYield, sheetStockOf } from "./nest";
+import { costInputsSchema, MAX_PARTS_PER_STOCK } from "./costing";
+import { nestYield, partsPerSheetFromNest, sheetStockOf } from "./nest";
 
 const sheet = (widthIn: number, lengthIn: number, gapIn = 0) => ({ widthIn, lengthIn, gapIn });
 
@@ -41,6 +42,37 @@ describe("nestYield", () => {
     expect(r?.blocks.some((b) => b.turned)).toBe(true);
     expect(r?.blocks.some((b) => !b.turned)).toBe(true);
     expect(r?.utilisation).toBeCloseTo(30 / 35, 9);
+  });
+
+  it("tries a block of a single column beside the rest", () => {
+    // 2 × 3 parts on a 5 × 6 sheet: one turned column (3 in across, three along) and one plain
+    // column in the 2 in strip beside it (two along) make 5; any split of two or more columns
+    // leaves no room, and either orientation alone fits 4.
+    const r = nestYield(2, 3, sheet(5, 6));
+    expect(r?.partsPerSheet).toBe(5);
+    expect(r?.blocks).toEqual([
+      { across: 1, along: 3, turned: true },
+      { across: 1, along: 2, turned: false },
+    ]);
+  });
+
+  it("skips the split search past 400 pieces along an edge (the runtime cap)", () => {
+    // 401 plain columns of 2 × 3 fit across 803 in, so only the homogeneous and row splits are
+    // tried: 935. A column split would find 936; raising the cap trades that one part for a
+    // search that grows with the square of the pieces along the edge.
+    expect(nestYield(2, 3, sheet(803, 7))?.partsPerSheet).toBe(935);
+    expect(nestYield(2, 3, sheet(7, 803))?.partsPerSheet).toBe(935);
+  });
+
+  it("is null for a part thinner than the thousandth it is counted in (never Infinity)", () => {
+    // 0.0004 in rounds to 0 thousandths: with no gap the pitch was 0 and the count Infinity,
+    // which priced the line's material at 0 sheets.
+    expect(nestYield(0.0004, 2, sheet(48, 96))).toBeNull();
+    expect(nestYield(2, 0.0004, sheet(48, 96))).toBeNull();
+    expect(nestYield(0.0004, 0.0004, sheet(48, 96))).toBeNull();
+    // With a gap too: a side too thin to measure leaves the count to the estimator.
+    expect(nestYield(0.0004, 2, sheet(48, 96, 0.125))).toBeNull();
+    expect(nestYield(0.0005, 2, sheet(48, 96, 0.125))?.partsPerSheet).toBeGreaterThan(0);
   });
 
   it("turns the part when only the turned way fits", () => {
@@ -100,6 +132,36 @@ describe("nestYield", () => {
     const r = nestYield(0.375, 0.5, sheet(60, 144, 0.0625));
     expect(r?.partsPerSheet).toBeGreaterThan(30_000);
     expect(performance.now() - t).toBeLessThan(2_000);
+  });
+});
+
+describe("partsPerSheetFromNest", () => {
+  const flat = (widthIn: number, heightIn: number) => ({
+    widthIn,
+    heightIn,
+    confidence: "high" as const,
+  });
+
+  it("counts a flat pattern on the material's sheet, and stays out of a low-confidence read", () => {
+    expect(partsPerSheetFromNest(flat(2, 3), sheet(7, 5))).toBe(5);
+    expect(partsPerSheetFromNest({ ...flat(2, 3), confidence: "low" }, sheet(7, 5))).toBeNull();
+    expect(partsPerSheetFromNest(null, sheet(7, 5))).toBeNull();
+    expect(partsPerSheetFromNest(flat(2, 3), null)).toBeNull();
+  });
+
+  it("only gives a count the line's inputs accept, so the draft still saves", () => {
+    // 0.1 in squares on a 60 × 144 sheet with no gap: 864,000, past what a line stores.
+    expect(nestYield(0.1, 0.1, sheet(60, 144))?.partsPerSheet).toBeGreaterThan(MAX_PARTS_PER_STOCK);
+    expect(partsPerSheetFromNest(flat(0.1, 0.1), sheet(60, 144))).toBeNull();
+    expect(partsPerSheetFromNest(flat(0.0004, 2), sheet(48, 96))).toBeNull();
+    const n = partsPerSheetFromNest(flat(0.5, 0.5), sheet(60, 144));
+    expect(n).toBe(34_560);
+    const inputs = costInputsSchema.safeParse({
+      quantities: [1],
+      material: { materialId: "m", partsPerStock: n },
+      operations: [],
+    });
+    expect(inputs.success).toBe(true);
   });
 });
 

@@ -2,9 +2,10 @@
 // (control_record.draft_statement); it reaches the SSP only after a person accepts or edits it.
 import { and, eq } from "drizzle-orm";
 import type { AppContext } from "../../context";
-import { controlRecord, evidence, organization } from "../../db/schema";
+import { controlRecord, organization } from "../../db/schema";
 import { audit } from "../audit";
 import { ensureRecord, getRecord, requireControl } from "../controls";
+import { evidenceTitlesFor } from "../evidence";
 import { getProfile } from "../orgs";
 import {
   buildDraftContext,
@@ -30,11 +31,8 @@ export async function draftStatement(
       .where(eq(organization.id, orgId))
       .get(),
     getProfile(ctx, orgId),
-    ctx.db
-      .select({ title: evidence.title })
-      .from(evidence)
-      .where(and(eq(evidence.orgId, orgId), eq(evidence.controlId, controlId)))
-      .all(),
+    // Uploaded to this requirement or linked to it from another.
+    evidenceTitlesFor(ctx, orgId, controlId),
   ]);
   const context = buildDraftContext({
     orgName: org?.name ?? "",

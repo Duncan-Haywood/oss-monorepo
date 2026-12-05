@@ -66,12 +66,20 @@ test("missing start is INV-042", () => {
   const findings = inspectInvoicePeriod(invoice({ end: "2026-07-31" }));
   assert.deepEqual(findings.map((item) => item.rule), ["INV-042"]);
   assert.equal(findings[0].path, "/period/start");
+  assert.equal(findings[0].severity, "warning"); // BR-CO-19 allows one date alone
 });
 
 test("missing end is INV-042", () => {
   const findings = inspectInvoicePeriod(invoice({ start: "2026-07-01" }));
   assert.deepEqual(findings.map((item) => item.rule), ["INV-042"]);
   assert.equal(findings[0].path, "/period/end");
+  assert.equal(findings[0].severity, "warning"); // an open-ended Dauerrechnung
+});
+
+test("a period with neither date stays a blocking INV-042", () => {
+  const findings = inspectInvoicePeriod(invoice({}));
+  assert.deepEqual(findings.map((item) => item.rule), ["INV-042"]);
+  assert.equal(findings[0].severity, undefined);
 });
 
 test("invalid start is INV-042 and does not echo the date", () => {
@@ -140,4 +148,25 @@ test("UBL reversed period is INV-043", () => {
   assert.ok(errors.some((item) => item.rule === "INV-043" && item.path === "/period/end"));
   assert.ok(errors.every((item) => !item.message.includes("2026-07-31")));
   assert.ok(errors.every((item) => !item.message.includes("2026-07-01")));
+});
+
+// Ported from the free edition (ventures/einvoice-preflight), free/paid drift 2026-11-28.
+test("parseIsoDate matches Python's date.fromisoformat on odd input", () => {
+  for (const bad of ["2026-+7-01", "2026- 7-01", "2026-07- 1", "-001-01-01", "+202-01-01", "0000-01-01", "2026-\u0660\u0667-01"]) {
+    assert.equal(parseIsoDate(bad), null, JSON.stringify(bad));
+    assert.deepEqual(inspectInvoicePeriod(invoice({ start: bad, end: "2026-07-31" })).map((f) => f.path), ["/period/start"], bad);
+  }
+  assert.equal(parseIsoDate("0050-01-01").toISOString().slice(0, 10), "0050-01-01");
+  assert.equal(parseIsoDate("0099-12-31").toISOString().slice(0, 10), "0099-12-31");
+  assert.equal(parseIsoDate("0050-02-29"), null);
+  assert.equal(parseIsoDate("2024-02-29").toISOString().slice(0, 10), "2024-02-29");
+});
+
+// Ported from the free edition (ventures/einvoice-preflight), free/paid drift 2026-12-01.
+// Red team 2026-12-01: an array period is "not an object", not "missing both dates".
+test("array period is reported as not an object", () => {
+  const findings = inspectInvoicePeriod({ period: ["2026-07-01", "2026-07-31"] });
+  assert.equal(findings.length, 1);
+  assert.equal(findings[0].rule, "INV-042");
+  assert.match(findings[0].message, /not an object/);
 });

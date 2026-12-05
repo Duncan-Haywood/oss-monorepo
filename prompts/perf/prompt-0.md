@@ -32,7 +32,7 @@ setting, a library choice, a clone or an algorithm, never in a slow language.
 
 ## Where to look, in order
 
-Fetch `origin/main` before any sweep (`git fetch --depth=1 origin main`):
+Fetch `origin/main` before any sweep (`python3 platform/ci/fetch_ref.py main`):
 a clone hours stale once sent a run to a page another perf run had fixed the
 day before.
 
@@ -42,12 +42,14 @@ day before.
    P086 are owner rows, and thirty-odd runs from 2026-11-20 to 25 reported
    re-checking them for nothing. Since 2026-11-24 only `priv-*` workflows and
    the gate scripts in `.github/CODEOWNERS` wait for the owner; other
-   workflow changes land after `ci-policy` and the risk review. The pool
-   reading below mostly lands on `priv-*` workflows too (2026-11-25), so a
+   workflow changes land after `ci-policy` and the risk review. A
    for-profit product's front door (item 4, `transition.py`) is often the
    quicker target.
 2. **A fresh reading of the runner pool**:
-   `python3 platform/ci/ci_profile.py --runs 600 --top 25`. Take the largest
+   `python3 platform/ci/ci_profile.py --runs 600 --top 25`. It lists only
+   workflows an agent may change (the `priv-*` rows that topped it for a week
+   get one summary line; `--all` lists them) and caches the reading for an
+   hour, so `--steps 25` afterwards costs no API calls. Take the largest
    consumer nobody is working on. Checkout share, queue time and jobs per PR
    head are the pool-wide numbers to move.
 3. **The slowest local step an agent session waits on**: the Pages build and
@@ -63,6 +65,9 @@ day before.
    `module-exclusive.mjs ventures/<slug>/index.html` (or an `<entry>.mjs`)
    answer in seconds. A bet's Vite app (`ventures/<bet>`) is read from its
    built `dist/`: run its `vite build` first (payapps' app page: 113 kB gz).
+   `node platform/perf/route-closure.mjs <dist>/client/assets` then lists each lazy
+   route's full download (entry included) and which chunks it adds: a page
+   that imports another page for one helper shows up there.
    Weight is often not the lever, so measure the wait itself: a CPU profile
    of load and of the first action on a realistic large input (a tool whose
    first click runs every engine is compute-bound; count calls before
@@ -72,6 +77,12 @@ day before.
    by the page's modulepreload links). `node platform/pages/page-bench.mjs
    --pages=<a>,<b>` takes the before and after on a built site (median
    DOMContentLoaded, LCP, blocking, requests; header has its options).
+   A bet's Cloudflare Worker cold start: copy its built `dist/` aside, rebuild,
+   then `node platform/perf/worker-startup.mjs <before dir> <after dir>`
+   (interleaved `wrangler check startup` next to a do-nothing floor). Don't run
+   `wrangler check startup -c <copy>` from the app's directory: there it
+   profiles the app's own current `dist/` and ignores `-c` (2026-11-28,
+   `cmmc-worker-cold-start-perf-2026-11-28.md`).
 
 ## How to work
 

@@ -50,7 +50,8 @@ export function checkDocumentNumber(raw) {
 // Indian financial year (April to March) of an ISO date, as "2025-26".
 export function financialYear(isoDate) {
   const m = /^(\d{4})-(\d{2})-\d{2}$/.exec(isoDate || "");
-  if (!m) return null;
+  // A year before 1900 is a two-digit-year typo (0026), not a GST financial year.
+  if (!m || Number(m[1]) < 1900) return null;
   const y = Number(m[1]) - (Number(m[2]) < 4 ? 1 : 0);
   return `${y}-${String((y + 1) % 100).padStart(2, "0")}`;
 }

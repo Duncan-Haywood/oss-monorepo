@@ -15,7 +15,6 @@
 // unsupported rather than guessed.
 
 import {
-  add3,
   Box3,
   type BSpline,
   bsplineAt,
@@ -282,9 +281,19 @@ function sampleCurve(
       const sweep = sweepBetween(t0, t1, closed, sense);
       const n = Math.max(4, Math.ceil((Math.abs(sweep) / (Math.PI * 2)) * FULL_CIRCLE_SAMPLES));
       const pts: Vec3[] = [p0];
+      const { o, x: ex, y: ey } = fr;
       for (let i = 1; i < n; i++) {
         const t = t0 + (sweep * i) / n;
-        pts.push(add3(fr.o, add3(scale3(fr.x, a * Math.cos(t)), scale3(fr.y, b * Math.sin(t)))));
+        // o + (x·a·cos t + y·b·sin t), in add3/scale3's operation order, without the temporaries
+        const ac = a * Math.cos(t);
+        const bs = b * Math.sin(t);
+        pts.push(
+          v3(
+            o.x + (ex.x * ac + ey.x * bs),
+            o.y + (ex.y * ac + ey.y * bs),
+            o.z + (ex.z * ac + ey.z * bs),
+          ),
+        );
       }
       pts.push(p1);
       return { pts, exact: true };
@@ -330,9 +339,36 @@ function sampleCurve(
 
 // ---- faces ----
 
+/**
+ * A face boundary's sampled points, packed x, y, z, x, y, z, ... (24 bytes a point; a {x, y, z}
+ * object costs over 100 in V8). A drilled plate's circles are sampled at 1440 points each, so
+ * this is what a file's memory goes on.
+ */
 interface LoopPts {
-  pts: Vec3[];
+  xyz: Float64Array;
   outer: boolean;
+}
+
+function packPts(pts: Vec3[]): Float64Array {
+  const out = new Float64Array(pts.length * 3);
+  for (let i = 0; i < pts.length; i++) {
+    const p = pts[i] as Vec3;
+    out[3 * i] = p.x;
+    out[3 * i + 1] = p.y;
+    out[3 * i + 2] = p.z;
+  }
+  return out;
+}
+
+/** Reverse packed points in place, point by point. */
+function reversePts(xyz: Float64Array): void {
+  for (let i = 0, j = xyz.length - 3; i < j; i += 3, j -= 3) {
+    for (let c = 0; c < 3; c++) {
+      const t = xyz[i + c] as number;
+      xyz[i + c] = xyz[j + c] as number;
+      xyz[j + c] = t;
+    }
+  }
 }
 
 interface Body {
@@ -389,15 +425,21 @@ interface FaceInfo {
   exact: boolean;
 }
 
+/** An edge's samples, packed as in LoopPts. */
+interface PackedEdge {
+  xyz: Float64Array;
+  exact: boolean;
+}
+
 class Sampler {
-  private cache = new Map<number, Sampled>();
+  private cache = new Map<number, PackedEdge>();
   box = new Box3();
   private readonly m: Model;
   constructor(m: Model) {
     this.m = m;
   }
 
-  edge(edgeCurve: Instance): Sampled {
+  edge(edgeCurve: Instance): PackedEdge {
     const hit = this.cache.get(edgeCurve.id);
     if (hit) return hit;
     const p0 = this.m.point(edgeCurve.args[1]);
@@ -406,8 +448,9 @@ class Sampler {
     if (!p0 || !p1) s = { pts: [], exact: false };
     else s = sampleCurve(this.m, this.m.get(edgeCurve.args[3]), p0, p1, bool(edgeCurve.args[4]));
     for (const p of s.pts) this.box.add(p);
-    this.cache.set(edgeCurve.id, s);
-    return s;
+    const e = { xyz: packPts(s.pts), exact: s.exact };
+    this.cache.set(edgeCurve.id, e);
+    return e;
   }
 
   face(face: Instance): FaceInfo {
@@ -425,21 +468,49 @@ class Sampler {
       if (!bound) continue;
       const loop = this.m.get(bound.args[1]);
       const boundSense = bool(bound.args[2]);
-      const pts: Vec3[] = [];
+      let xyz: Float64Array;
       if (loop?.type === "EDGE_LOOP" && Array.isArray(loop.args[1])) {
+        const edges: { s: PackedEdge; forward: boolean }[] = [];
+        let cap = 0;
         for (const oe of loop.args[1]) {
           const oriented = this.m.get(oe);
           const ec = this.m.get(oriented?.args[3]);
           if (!oriented || !ec) continue;
           const s = this.edge(ec);
           if (!s.exact) exact = false;
-          const seq = bool(oriented.args[4]) ? s.pts : [...s.pts].reverse();
-          for (const p of seq) {
-            const last = pts[pts.length - 1];
-            if (!last || len3(sub3(last, p)) > 1e-12) pts.push(p);
+          edges.push({ s, forward: bool(oriented.args[4]) });
+          cap += s.xyz.length;
+        }
+        // each edge's points, reversed when the edge runs against the loop, skipping a point that
+        // repeats the one before it
+        const buf = new Float64Array(cap);
+        let n = 0;
+        for (const { s, forward } of edges) {
+          const sp = s.xyz;
+          const count = sp.length / 3;
+          for (let j = 0; j < count; j++) {
+            const at = 3 * (forward ? j : count - 1 - j);
+            const x = sp[at] as number;
+            const y = sp[at + 1] as number;
+            const z = sp[at + 2] as number;
+            if (
+              n === 0 ||
+              Math.hypot(
+                (buf[n - 3] as number) - x,
+                (buf[n - 2] as number) - y,
+                (buf[n - 1] as number) - z,
+              ) > 1e-12
+            ) {
+              buf[n] = x;
+              buf[n + 1] = y;
+              buf[n + 2] = z;
+              n += 3;
+            }
           }
         }
+        xyz = n === cap ? buf : buf.slice(0, n);
       } else if (loop?.type === "POLY_LOOP" && Array.isArray(loop.args[1])) {
+        const pts: Vec3[] = [];
         for (const p of loop.args[1]) {
           const q = this.m.point(p);
           if (q) {
@@ -447,13 +518,14 @@ class Sampler {
             this.box.add(q);
           }
         }
+        xyz = packPts(pts);
       } else if (loop?.type === "VERTEX_LOOP") {
         const q = this.m.point(loop.args[1]);
         if (q) this.box.add(q);
         continue;
-      }
-      if (!boundSense) pts.reverse();
-      loops.push({ pts, outer: bound.type === "FACE_OUTER_BOUND" });
+      } else xyz = new Float64Array(0);
+      if (!boundSense) reversePts(xyz);
+      loops.push({ xyz, outer: bound.type === "FACE_OUTER_BOUND" });
     }
     return { surfaceType, surface, sameSense: bool(face.args[3]), loops, exact };
   }
@@ -465,18 +537,26 @@ function complexSurfaceName(e: Instance): string {
 }
 
 /** Area and centroid of a planar loop, in the plane's frame. Signed by winding around fr.z. */
-function planarMoments(pts: Vec3[], fr: Frame): { area: number; cx: number; cy: number } {
+function planarMoments(xyz: Float64Array, fr: Frame): { area: number; cx: number; cy: number } {
   let a2 = 0;
   let mx = 0;
   let my = 0;
-  const n = pts.length;
+  const n = xyz.length / 3;
+  const { o, x: ex, y: ey } = fr;
   for (let i = 0; i < n; i++) {
-    const p = sub3(pts[i] as Vec3, fr.o);
-    const q = sub3(pts[(i + 1) % n] as Vec3, fr.o);
-    const px = dot3(p, fr.x);
-    const py = dot3(p, fr.y);
-    const qx = dot3(q, fr.x);
-    const qy = dot3(q, fr.y);
+    // dot3(sub3(p, o), x) and the like, written out so no vector is allocated per point
+    const a = 3 * i;
+    const b = 3 * ((i + 1) % n);
+    const pdx = (xyz[a] as number) - o.x;
+    const pdy = (xyz[a + 1] as number) - o.y;
+    const pdz = (xyz[a + 2] as number) - o.z;
+    const qdx = (xyz[b] as number) - o.x;
+    const qdy = (xyz[b + 1] as number) - o.y;
+    const qdz = (xyz[b + 2] as number) - o.z;
+    const px = pdx * ex.x + pdy * ex.y + pdz * ex.z;
+    const py = pdx * ey.x + pdy * ey.y + pdz * ey.z;
+    const qx = qdx * ex.x + qdy * ex.y + qdz * ex.z;
+    const qy = qdx * ey.x + qdy * ey.y + qdz * ey.z;
     const c = px * qy - qx * py;
     a2 += c;
     mx += (px + qx) * c;
@@ -488,31 +568,52 @@ function planarMoments(pts: Vec3[], fr: Frame): { area: number; cx: number; cy: 
 }
 
 /** Newell normal × area of a polygon (orientation from the winding). */
-function newell(pts: Vec3[]): Vec3 {
+function newell(xyz: Float64Array): Vec3 {
   let x = 0;
   let y = 0;
   let z = 0;
-  for (let i = 0; i < pts.length; i++) {
-    const p = pts[i] as Vec3;
-    const q = pts[(i + 1) % pts.length] as Vec3;
-    x += (p.y - q.y) * (p.z + q.z);
-    y += (p.z - q.z) * (p.x + q.x);
-    z += (p.x - q.x) * (p.y + q.y);
+  const n = xyz.length / 3;
+  for (let i = 0; i < n; i++) {
+    const a = 3 * i;
+    const b = 3 * ((i + 1) % n);
+    const px = xyz[a] as number;
+    const py = xyz[a + 1] as number;
+    const pz = xyz[a + 2] as number;
+    const qx = xyz[b] as number;
+    const qy = xyz[b + 1] as number;
+    const qz = xyz[b + 2] as number;
+    x += (py - qy) * (pz + qz);
+    y += (pz - qz) * (px + qx);
+    z += (px - qx) * (py + qy);
   }
   return v3(x / 2, y / 2, z / 2);
 }
 
 /** ½ ∮ p × dp over closed loops: ∫ n dA of the surface they bound (n by the loops' winding). */
 function vectorArea(loops: LoopPts[]): Vec3 {
-  let a = v3(0, 0, 0);
+  // add3(a, cross3(p, q)) summed component by component, then scale3(a, 0.5)
+  let ax = 0;
+  let ay = 0;
+  let az = 0;
   for (const l of loops) {
-    const n = l.pts.length;
+    const xyz = l.xyz;
+    const n = xyz.length / 3;
     if (n < 2) continue;
     for (let i = 0; i < n; i++) {
-      a = add3(a, cross3(l.pts[i] as Vec3, l.pts[(i + 1) % n] as Vec3));
+      const a = 3 * i;
+      const b = 3 * ((i + 1) % n);
+      const px = xyz[a] as number;
+      const py = xyz[a + 1] as number;
+      const pz = xyz[a + 2] as number;
+      const qx = xyz[b] as number;
+      const qy = xyz[b + 1] as number;
+      const qz = xyz[b + 2] as number;
+      ax = ax + (py * qz - pz * qy);
+      ay = ay + (pz * qx - px * qz);
+      az = az + (px * qy - py * qx);
     }
   }
-  return scale3(a, 0.5);
+  return v3(ax * 0.5, ay * 0.5, az * 0.5);
 }
 
 /**
@@ -521,17 +622,38 @@ function vectorArea(loops: LoopPts[]): Vec3 {
  */
 function cylinderPatchArea(loops: LoopPts[], fr: Frame): number {
   let circ = 0;
+  const { o, z } = fr;
   for (const l of loops) {
-    const n = l.pts.length;
+    const xyz = l.xyz;
+    const n = xyz.length / 3;
     for (let i = 0; i < n; i++) {
-      const p = l.pts[i] as Vec3;
-      const q = l.pts[(i + 1) % n] as Vec3;
-      const mid = sub3(scale3(add3(p, q), 0.5), fr.o);
-      const t = dot3(mid, fr.z);
-      const radial = sub3(mid, scale3(fr.z, t));
-      if (len3(radial) === 0) continue;
-      const theta = cross3(fr.z, norm3(radial));
-      circ += t * dot3(theta, sub3(q, p));
+      const a = 3 * i;
+      const b = 3 * ((i + 1) % n);
+      const px = xyz[a] as number;
+      const py = xyz[a + 1] as number;
+      const pz = xyz[a + 2] as number;
+      const qx = xyz[b] as number;
+      const qy = xyz[b + 1] as number;
+      const qz = xyz[b + 2] as number;
+      // mid = (p + q)/2 − o; radial = mid − z·(mid·z); θ̂ = z × radial/|radial|; circ += t·θ̂·(q − p),
+      // in the vector helpers' operation order without allocating them
+      const mx = (px + qx) * 0.5 - o.x;
+      const my = (py + qy) * 0.5 - o.y;
+      const mz = (pz + qz) * 0.5 - o.z;
+      const t = mx * z.x + my * z.y + mz * z.z;
+      const rx = mx - z.x * t;
+      const ry = my - z.y * t;
+      const rz = mz - z.z * t;
+      const rl = Math.hypot(rx, ry, rz);
+      if (rl === 0) continue;
+      const inv = 1 / rl;
+      const nx = rx * inv;
+      const ny = ry * inv;
+      const nz = rz * inv;
+      const tx = z.y * nz - z.z * ny;
+      const ty = z.z * nx - z.x * nz;
+      const tz = z.x * ny - z.y * nx;
+      circ += t * (tx * (qx - px) + ty * (qy - py) + tz * (qz - pz));
     }
   }
   return -circ;
@@ -549,9 +671,9 @@ function faceFlux(m: Model, f: FaceInfo, degrees: boolean): number | string {
     case "PLANE": {
       const fr = m.frame(f.surface?.args[1]);
       if (!fr) return "plane without a placement";
-      const usable = f.loops.filter((l) => l.pts.length >= 3);
+      const usable = f.loops.filter((l) => l.xyz.length >= 9);
       if (!usable.length) return 0;
-      const areas = usable.map((l) => Math.abs(planarMoments(l.pts, fr).area));
+      const areas = usable.map((l) => Math.abs(planarMoments(l.xyz, fr).area));
       let outerIdx = usable.findIndex((l) => l.outer);
       if (outerIdx < 0) outerIdx = areas.indexOf(Math.max(...areas));
       const net = areas.reduce((s, a, i) => s + (i === outerIdx ? a : -a), 0);
@@ -586,7 +708,12 @@ function faceFlux(m: Model, f: FaceInfo, degrees: boolean): number | string {
     case "NONE": {
       // faceted face without a surface: trust the loop winding
       let flux = 0;
-      for (const l of f.loops) if (l.pts.length >= 3) flux += dot3(newell(l.pts), l.pts[0] as Vec3);
+      for (const l of f.loops)
+        if (l.xyz.length >= 9)
+          flux += dot3(
+            newell(l.xyz),
+            v3(l.xyz[0] as number, l.xyz[1] as number, l.xyz[2] as number),
+          );
       return flux;
     }
     default:
@@ -620,13 +747,81 @@ function shellVolume(
 
 // ---- cylinders ----
 
+/**
+ * Items keyed by a point on a grid of `cell`-sized cubes. `find` returns the earliest-added item
+ * that passes `match`, looking only in the 27 cells around the point, so `match` must reject
+ * every item whose point is more than cell/2 away on some axis. A cell of 0 or a non-finite
+ * one (no items, or a NaN radius) keeps a single list, which is the plain linear find.
+ */
+class AxisPointIndex<T> {
+  private cells = new Map<string, { at: number; item: T }[]>();
+  private all: { at: number; item: T }[] = [];
+  private n = 0;
+  private cell: number;
+  constructor(cell: number) {
+    this.cell = cell;
+  }
+  private key(x: number, y: number, z: number): string {
+    return `${x},${y},${z}`;
+  }
+  private coords(p: Vec3): [number, number, number] | null {
+    const c = this.cell;
+    if (!(c > 0) || !Number.isFinite(c)) return null;
+    const x = Math.floor(p.x / c);
+    const y = Math.floor(p.y / c);
+    const z = Math.floor(p.z / c);
+    // a NaN or infinite point, or one so far out that neighbouring cells are no longer distinct
+    if (!Number.isSafeInteger(x) || !Number.isSafeInteger(y) || !Number.isSafeInteger(z))
+      return null;
+    return [x, y, z];
+  }
+  add(p: Vec3, item: T): void {
+    const e = { at: this.n++, item };
+    const q = this.coords(p);
+    if (!q) {
+      this.all.push(e);
+      return;
+    }
+    const k = this.key(q[0], q[1], q[2]);
+    const list = this.cells.get(k);
+    if (list) list.push(e);
+    else this.cells.set(k, [e]);
+  }
+  find(p: Vec3, match: (item: T) => boolean): T | undefined {
+    let best: { at: number; item: T } | undefined;
+    const consider = (list: { at: number; item: T }[] | undefined): void => {
+      if (!list) return;
+      for (const e of list) {
+        if (best && e.at > best.at) break;
+        if (match(e.item)) {
+          best = e;
+          break;
+        }
+      }
+    };
+    // items with no cell can match anything; a point with no cell checks every item in order
+    consider(this.all);
+    const q = this.coords(p);
+    if (!q) {
+      for (const list of this.cells.values()) consider(list);
+      return best?.item;
+    }
+    for (let dx = -1; dx <= 1; dx++)
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dz = -1; dz <= 1; dz++)
+          consider(this.cells.get(this.key(q[0] + dx, q[1] + dy, q[2] + dz)));
+    return best?.item;
+  }
+}
+
 interface CylFace {
   r: number;
   hole: boolean;
   axisDir: Vec3;
   axisPt: Vec3;
   frame: Frame;
-  pts: Vec3[];
+  /** the face's loops, packed (LoopPts) */
+  pts: Float64Array[];
 }
 
 function cylinders(
@@ -655,14 +850,21 @@ function cylinders(
       axisDir: z,
       axisPt,
       frame: fr,
-      pts: f.loops.flatMap((l) => l.pts),
+      pts: f.loops.map((l) => l.xyz),
     });
   }
-  // group faces sharing an axis line and radius
+  // group faces sharing an axis line and radius. Both matches below need the axis points within
+  // reach(r) = 10·max(1e-6, r·1e-6), so a grid of cells twice the largest reach finds every
+  // candidate in the 27 cells around a point; the first match in insertion order is kept, as a
+  // linear find would (a perforated plate's thousands of holes made that quadratic).
+  const reach = (r: number): number => Math.max(1e-6, r * 1e-6) * 10;
+  let cell = 0;
+  for (const c of cyl) cell = Math.max(cell, 2 * reach(c.r));
   const groups: CylFace[][] = [];
+  const groupIndex = new AxisPointIndex<CylFace[]>(cell);
   for (const c of cyl) {
     const tol = Math.max(1e-6, c.r * 1e-6);
-    const g = groups.find((gr) => {
+    const g = groupIndex.find(c.axisPt, (gr) => {
       const h = gr[0] as CylFace;
       return (
         h.hole === c.hole &&
@@ -672,24 +874,38 @@ function cylinders(
       );
     });
     if (g) g.push(c);
-    else groups.push([c]);
+    else {
+      const gr = [c];
+      groups.push(gr);
+      groupIndex.add(c.axisPt, gr);
+    }
   }
   const full = new Map<string, CylinderGroup>();
   // full hole cylinders by axis line, whatever their radius (a counterbore is one location)
-  const axes: { dir: Vec3; pt: Vec3; diameters: Set<number>; lo: number; hi: number }[] = [];
+  type Axis = { dir: Vec3; pt: Vec3; diameters: Set<number>; lo: number; hi: number };
+  const axes: Axis[] = [];
+  const axisIndex = new AxisPointIndex<Axis>(cell);
   let partial = 0;
   for (const g of groups) {
     const h = g[0] as CylFace;
     const angles: number[] = [];
     let lo = Number.POSITIVE_INFINITY;
     let hi = Number.NEGATIVE_INFINITY;
+    const { o, x: ex, y: ey, z: ez } = h.frame;
     for (const f of g) {
-      for (const p of f.pts) {
-        angles.push(angleIn(h.frame, p));
-        const t = dot3(sub3(p, h.frame.o), h.frame.z);
-        lo = Math.min(lo, t);
-        hi = Math.max(hi, t);
-      }
+      for (const xyz of f.pts)
+        for (let i = 0; i < xyz.length; i += 3) {
+          // angleIn(h.frame, p) and dot3(sub3(p, o), z), without the temporary vectors
+          const dx = (xyz[i] as number) - o.x;
+          const dy = (xyz[i + 1] as number) - o.y;
+          const dz = (xyz[i + 2] as number) - o.z;
+          angles.push(
+            Math.atan2(dx * ey.x + dy * ey.y + dz * ey.z, dx * ex.x + dy * ex.y + dz * ex.z),
+          );
+          const t = dx * ez.x + dy * ez.y + dz * ez.z;
+          lo = Math.min(lo, t);
+          hi = Math.max(hi, t);
+        }
     }
     angles.sort((a, b) => a - b);
     let gap = angles.length
@@ -715,29 +931,39 @@ function cylinders(
       // extent along the canonical axis, from the canonical axis point, so groups compare
       let a0 = Number.POSITIVE_INFINITY;
       let a1 = Number.NEGATIVE_INFINITY;
+      const ap = h.axisPt;
+      const ad = h.axisDir;
       for (const f of g) {
-        for (const p of f.pts) {
-          const t = dot3(sub3(p, h.axisPt), h.axisDir);
-          a0 = Math.min(a0, t);
-          a1 = Math.max(a1, t);
-        }
+        for (const xyz of f.pts)
+          for (let i = 0; i < xyz.length; i += 3) {
+            const t =
+              ((xyz[i] as number) - ap.x) * ad.x +
+              ((xyz[i + 1] as number) - ap.y) * ad.y +
+              ((xyz[i + 2] as number) - ap.z) * ad.z;
+            a0 = Math.min(a0, t);
+            a1 = Math.max(a1, t);
+          }
       }
       const tol = Math.max(1e-6, h.r * 1e-6) * 10;
-      const axis = axes.find(
+      const axis = axisIndex.find(
+        h.axisPt,
         (x) => len3(cross3(x.dir, h.axisDir)) < 1e-6 && len3(sub3(x.pt, h.axisPt)) <= tol,
       );
       if (axis) {
         axis.diameters.add(diameter);
         axis.lo = Math.min(axis.lo, a0);
         axis.hi = Math.max(axis.hi, a1);
-      } else
-        axes.push({
+      } else {
+        const x: Axis = {
           dir: h.axisDir,
           pt: h.axisPt,
           diameters: new Set([diameter]),
           lo: a0,
           hi: a1,
-        });
+        };
+        axes.push(x);
+        axisIndex.add(h.axisPt, x);
+      }
     }
   }
   const holeAxes: HoleAxis[] = axes

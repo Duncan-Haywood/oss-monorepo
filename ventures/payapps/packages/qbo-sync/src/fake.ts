@@ -7,17 +7,21 @@ import {
   type AccountInput,
   type AccountingSync,
   AccountingValidationError,
+  type BillPayment,
+  type BillPaymentInput,
   type CreditApplicationInput,
   type CreditMemo,
   type CreditMemoInput,
   type Customer,
   type CustomerInput,
+  type CustomerList,
   DEFAULT_RETAINAGE_ACCOUNT_NAME,
   DEFAULT_RETAINAGE_ITEM_NAME,
   type Invoice,
   type InvoiceInput,
   type Item,
   type ItemInput,
+  type OpenBill,
   type Payment,
   type PaymentInput,
   type RetainageSetup,
@@ -25,6 +29,8 @@ import {
   type TrackingCategory,
   type TrackingPrefs,
   type TransactionTracking,
+  type Vendor,
+  validateBillPaymentInput,
   validateCreditApplicationInput,
   validateCreditMemoInput,
   validateInvoiceInput,
@@ -33,11 +39,17 @@ import {
 
 export class FakeAccountingSync implements AccountingSync {
   readonly customers = new Map<string, Customer>();
+  /** Jobs (sub-customers) by customer id: the parent's id (tests add them; the port never does). */
+  readonly jobParents = new Map<string, string>();
   readonly items = new Map<string, Item>();
   readonly accounts = new Map<string, Account>();
   readonly invoices = new Map<string, Invoice>();
   readonly payments = new Map<string, Payment>();
   readonly creditMemos = new Map<string, CreditMemo>();
+  readonly vendors = new Map<string, Vendor>();
+  readonly bills = new Map<string, OpenBill>();
+  readonly billPayments = new Map<string, BillPayment>();
+  private readonly billPaymentsByRequestId = new Map<string, BillPayment>();
   private readonly paymentsByRequestId = new Map<string, Payment>();
   private readonly invoicesByRequestId = new Map<string, Invoice>();
   private readonly creditMemosByRequestId = new Map<string, CreditMemo>();
@@ -100,6 +112,35 @@ export class FakeAccountingSync implements AccountingSync {
     });
     this.customers.set(updated.id, updated);
     return { ...updated };
+  }
+
+  /** Adds a job (sub-customer) under `parentId`, as a shop would in QuickBooks (tests). */
+  addJob(parentId: string, displayName: string): Customer {
+    if (!this.customers.has(parentId))
+      throw new AccountingValidationError(`unknown customer ${parentId}`);
+    const c: Customer = { id: this.nextId(), syncToken: "0", displayName };
+    this.customers.set(c.id, c);
+    this.jobParents.set(c.id, parentId);
+    return { ...c };
+  }
+
+  private fullName(id: string): string {
+    const c = this.customers.get(id);
+    const parent = this.jobParents.get(id);
+    return parent ? `${this.fullName(parent)}:${c?.displayName ?? ""}` : (c?.displayName ?? "");
+  }
+
+  async listCustomers(): Promise<CustomerList> {
+    const customers = [...this.customers.values()]
+      .map((c) => ({
+        id: c.id,
+        displayName: c.displayName,
+        fullName: this.fullName(c.id),
+        ...(c.companyName ? { companyName: c.companyName } : {}),
+        job: this.jobParents.has(c.id),
+      }))
+      .sort((a, b) => a.fullName.localeCompare(b.fullName));
+    return { customers, truncated: false };
   }
 
   async findItemByName(name: string): Promise<Item | null> {
@@ -434,5 +475,111 @@ export class FakeAccountingSync implements AccountingSync {
       );
     }
     return { account, item };
+  }
+  /** Adds a vendor (tests and the demo). */
+  addVendor(displayName: string): Vendor {
+    const v = { id: this.nextId(), displayName };
+    this.vendors.set(v.id, v);
+    return { ...v };
+  }
+
+  /** Adds a vendor bill, unpaid (tests and the demo). */
+  addBill(input: {
+    vendorId: string;
+    totalCents: number;
+    docNumber?: string;
+    txnDate?: string;
+    dueDate?: string;
+  }): OpenBill {
+    const b: OpenBill = {
+      id: this.nextId(),
+      vendorId: input.vendorId,
+      ...(input.docNumber ? { docNumber: input.docNumber } : {}),
+      ...(input.txnDate ? { txnDate: input.txnDate } : {}),
+      ...(input.dueDate ? { dueDate: input.dueDate } : {}),
+      totalCents: input.totalCents,
+      balanceCents: input.totalCents,
+    };
+    this.bills.set(b.id, b);
+    return { ...b };
+  }
+
+  /** Adds a bank account (tests and the demo). */
+  addBankAccount(name: string): Account {
+    const a: Account = { id: this.nextId(), syncToken: "0", name, accountType: "Bank" };
+    this.accounts.set(a.id, a);
+    return { ...a };
+  }
+
+  async listVendors(): Promise<Vendor[]> {
+    return [...this.vendors.values()]
+      .map((v) => ({ ...v }))
+      .sort((a, b) => a.displayName.localeCompare(b.displayName));
+  }
+
+  async listOpenBills(vendorId: string): Promise<OpenBill[]> {
+    return [...this.bills.values()]
+      .filter((b) => b.vendorId === vendorId && b.balanceCents > 0)
+      .map((b) => ({ ...b }))
+      .sort(
+        (a, b) =>
+          (a.txnDate ?? "").localeCompare(b.txnDate ?? "") ||
+          a.id.localeCompare(b.id, "en", { numeric: true }),
+      );
+  }
+
+  async listBankAccounts(): Promise<Account[]> {
+    return [...this.accounts.values()]
+      .filter((a) => a.accountType === "Bank")
+      .map((a) => ({ ...a }))
+      .sort((a, b) => a.name.localeCompare(b.name));
+  }
+
+  async payBills(input: BillPaymentInput): Promise<BillPayment> {
+    this.calls.push({ method: "payBills", input });
+    validateBillPaymentInput(input);
+    const prior = input.requestId ? this.billPaymentsByRequestId.get(input.requestId) : undefined;
+    if (prior) return structuredClone(prior);
+    if (!this.vendors.has(input.vendorId)) {
+      throw new AccountingValidationError(`unknown vendor ${input.vendorId}`);
+    }
+    if (this.accounts.get(input.bankAccountId)?.accountType !== "Bank") {
+      throw new AccountingValidationError(`account ${input.bankAccountId} is not a bank account`);
+    }
+    for (const a of input.applyTo) {
+      const bill = this.bills.get(a.billId);
+      if (!bill) throw new AccountingValidationError(`unknown bill ${a.billId}`);
+      if (bill.vendorId !== input.vendorId) {
+        throw new AccountingValidationError(`bill ${a.billId} belongs to another vendor`);
+      }
+      if (a.amountCents > bill.balanceCents) {
+        throw new AccountingValidationError(
+          `payment of ${a.amountCents} exceeds bill ${a.billId} balance ${bill.balanceCents}`,
+        );
+      }
+    }
+    for (const a of input.applyTo) {
+      const bill = this.bills.get(a.billId);
+      if (bill)
+        this.bills.set(bill.id, { ...bill, balanceCents: bill.balanceCents - a.amountCents });
+    }
+    const payment: BillPayment = {
+      id: this.nextId(),
+      syncToken: "0",
+      vendorId: input.vendorId,
+      bankAccountId: input.bankAccountId,
+      totalCents: input.totalCents,
+      ...(input.txnDate ? { txnDate: input.txnDate } : {}),
+      ...(input.docNumber ? { docNumber: input.docNumber } : {}),
+      appliedTo: input.applyTo.map((a) => ({ ...a })),
+    };
+    this.billPayments.set(payment.id, payment);
+    if (input.requestId) this.billPaymentsByRequestId.set(input.requestId, payment);
+    return structuredClone(payment);
+  }
+
+  async getBillPayment(id: string): Promise<BillPayment | null> {
+    const b = this.billPayments.get(id);
+    return b ? structuredClone(b) : null;
   }
 }

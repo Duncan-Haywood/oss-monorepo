@@ -1,6 +1,6 @@
 # Auftragsverarbeitungsvertrag
 
-**Version 2026-11-26** · Maris Stella Labs LLC
+**Version 2026-12-01** · Maris Stella Labs LLC
 
 **Unverbindliche Übersetzung.** Diese deutsche Fassung dient nur dem besseren Verständnis. Verbindlich ist allein die englische Fassung des Data Processing Agreement unter /app/dpa; weichen die Fassungen voneinander ab, gilt die englische. Die Standardvertragsklauseln selbst gelten in der Fassung, die das Amtsblatt der Europäischen Union veröffentlicht hat.
 
@@ -138,7 +138,7 @@ Der Anbieter wird:
 | | |
 | --- | --- |
 | Kategorien betroffener Personen | In den Rechnungen, die der Kunde sendet, genannte Personen: Ansprechpartner bei Verkäufern und Käufern, Einzelunternehmer und andere natürliche Personen, die Rechnungen ausstellen oder empfangen, und Zahlungsempfänger. In den Mandanteneinträgen, die der Kunde anlegt, genannte Personen, wenn ein Mandant eine natürliche Person oder ein Einzelunternehmer ist |
-| Kategorien personenbezogener Daten | In Rechnungen (nur im Arbeitsspeicher gelesen, nicht gespeichert): Namen, Post- und E-Mail-Adressen, Telefonnummern, Umsatzsteuer- und Steuerkennungen, Bankkontokennungen (IBAN, BIC), Referenzen sowie die berechneten Waren oder Leistungen und Beträge. In Mandanteneinträgen (gespeichert): Name, Land und Umsatzsteuer-Identifikationsnummer des Mandanten und das eigene Kürzel des Kunden. Im Prüfverlauf (gespeichert): vom Kunden gewählte Dateinamen, Dateigrößen, SHA-256-Hashes der Dateien, bestanden oder nicht bestanden, Regel-IDs und Korrektur-IDs. In Erklärungen: der Text eines Befunds, der einen Wert aus der Rechnung zitieren kann, etwa ein Datum, einen Code oder eine Kennung |
+| Kategorien personenbezogener Daten | In Rechnungen (nur im Arbeitsspeicher gelesen, nicht gespeichert): Namen, Post- und E-Mail-Adressen, Telefonnummern, Umsatzsteuer- und Steuerkennungen, Bankkontokennungen (IBAN, BIC), Referenzen sowie die berechneten Waren oder Leistungen und Beträge. In Mandanteneinträgen (gespeichert): Name, Land und Umsatzsteuer-Identifikationsnummer des Mandanten, das eigene Kürzel des Kunden und, wenn der Kunde sie angibt, eine Größenklasse (über oder unter der Schwelle des Landes für die E-Rechnungspflicht), aus der das Startdatum der E-Rechnungspflicht des Mandanten angezeigt wird. Im Prüfverlauf (gespeichert): vom Kunden gewählte Dateinamen, Dateigrößen, SHA-256-Hashes der Dateien, bestanden oder nicht bestanden, Regel-IDs und Korrektur-IDs. In Erklärungen: der Text eines Befunds, der einen Wert aus der Rechnung zitieren kann, etwa ein Datum, einen Code oder eine Kennung |
 | Sensible Daten | Keine nötig oder zu erwarten. Der Kunde sollte keine Rechnungen senden, die besondere Kategorien von Daten (Art. 9 DSGVO) offenlegen, außer er muss es; tut er es, gelten die Maßnahmen in Anhang II, und die Rechnung wird nicht gespeichert |
 | Häufigkeit der Übermittlung | Laufend, jedes Mal, wenn der Kunde eine Rechnung prüft oder den Arbeitsbereich nutzt |
 | Art der Verarbeitung | Einlesen jeder Rechnung im Arbeitsspeicher; Prüfung anhand der veröffentlichten Regeln; Vorschlag formaler Korrekturen und deren erneute Prüfung; Verfassen verständlicher Erklärungen; Speichern von Mandanteneinträgen und Prüfverlauf; Rückgabe von Ergebnissen, korrigierten Dateien und Diffs an den Kunden; Löschung |

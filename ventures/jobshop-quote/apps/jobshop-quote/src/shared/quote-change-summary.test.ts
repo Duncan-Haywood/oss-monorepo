@@ -93,6 +93,13 @@ describe("customerChangeSummary", () => {
     ]);
   });
 
+  it("names a part number change without calling it a revision", () => {
+    const b = line({ id: "l2", partNumber: "BRK-1002" });
+    const out = summary(quote([line()]), quote([b]));
+    expect(out.join("\n")).not.toContain("part revision");
+    expect(out.join("\n")).toContain("BRK-1001");
+  });
+
   it("prints the lead time change and no other header field", () => {
     expect(
       summary(

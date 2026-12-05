@@ -4,6 +4,7 @@
 //   dist/seller-books/<page>.html         every page from src/pages.mjs
 //   dist/seller-books/assets/*            stylesheet + favicon
 //   dist/seller-books/*.xlsx              the free inventory spreadsheet and its example (src/inventory-sheet.mjs)
+//   dist/seller-books/reseller-tax-calendar-<year>.ics   the tax calendar download (src/tax-calendar.mjs)
 //   dist/seller-books/sitemap.xml, robots.txt, llms.txt, llms-full.txt
 //
 // Usage: node build.mjs [--out <dir>]
@@ -27,11 +28,12 @@ import { canonicalUrl, layout } from "./src/html.mjs";
 import { OUTPUTS as SHEETS } from "./src/inventory-sheet.mjs";
 import { launch, setLaunch } from "./src/launch.mjs";
 import { allPages } from "./src/pages.mjs";
+import { CALENDAR_YEAR, ICS_FILE, resellerCalendar, toIcs } from "./src/tax-calendar.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 
 /** Content date for <lastmod>; bump when the copy changes (kept fixed so builds are reproducible). */
-export const LAST_UPDATED = "2026-11-28";
+export const LAST_UPDATED = "2026-12-01";
 
 /** Same list as apps/grants/scripts/prerender.mjs AI_CRAWLERS. */
 export const AI_CRAWLERS = [
@@ -110,7 +112,7 @@ Facts to keep straight: federal Form 1099-K reporting applies when a platform's 
 
 ## Product
 
-${["/", "/schedule-c-worksheet", "/1099-k", "/personal-items-or-business", "/facebook-marketplace-taxes", "/poshmark-taxes", "/ebay-taxes", "/whatnot-taxes", "/cost-of-goods-sold", "/reseller-inventory-spreadsheet", "/reseller-sell-through-rate", "/mileage-deduction", "/home-office-and-equipment", "/reseller-tax-deductions", "/reseller-sales-tax", "/quarterly-estimated-tax", "/compare", "/pricing", "/faq", ...(launch().open ? [] : ["/early-access"])].map(link).join("\n")}
+${["/", "/schedule-c-worksheet", "/1099-k", "/personal-items-or-business", "/facebook-marketplace-taxes", "/poshmark-taxes", "/ebay-taxes", "/whatnot-taxes", "/mercari-taxes", "/stockx-taxes", "/reverb-taxes", "/discogs-taxes", "/grailed-taxes", "/offerup-taxes", "/vinted-taxes", "/amazon-taxes", "/walmart-taxes", "/tiktok-shop-taxes", "/paypal-taxes", "/venmo-taxes", "/cash-app-taxes", "/zelle-taxes", "/square-taxes", "/antique-mall-booth-taxes", "/shopify-taxes", "/etsy-taxes", "/depop-taxes", "/cost-of-goods-sold", "/storage-unit-taxes", "/trading-card-taxes", "/unsold-inventory", "/reseller-no-receipts", "/ticket-resale-taxes", "/thrift-flipping-taxes", "/estate-sale-flipping-taxes", "/book-flipping-taxes", "/furniture-flipping-taxes", "/retail-arbitrage-taxes", "/sneaker-reselling-taxes", "/crosslisting-taxes", "/reseller-returns", "/shipping-costs", "/reseller-fees-compared", "/year-end-inventory-count", "/reseller-inventory-spreadsheet", "/reseller-sell-through-rate", "/reconcile-payouts", "/mileage-deduction", "/home-office-and-equipment", "/reseller-tax-deductions", "/reseller-sales-tax", "/quarterly-estimated-tax", "/reseller-tax-calendar", "/self-employment-tax", "/qbi-deduction", "/reseller-llc", "/quickbooks-for-resellers", "/reseller-tax-software", "/compare", "/seller-ledger-alternative", "/a2x-alternative", "/link-my-books-alternative", "/my-reseller-genie-alternative", "/pricing", "/faq", ...(launch().open ? [] : ["/early-access"])].map(link).join("\n")}
 
 ## Platforms
 
@@ -119,6 +121,9 @@ ${["/platforms", ...PLATFORMS.map((p) => `/platforms/${p.slug}`)].map(link).join
 ## Optional
 
 ${link("/privacy")}
+${link("/terms")}
+${link("/refunds")}
+${link("/acceptable-use")}
 - [Full text of these pages](${SITE_URL}/llms-full.txt)
 - Contact: ${CONTACT_EMAIL}
 `;
@@ -130,6 +135,13 @@ export function llmsFullTxt(pages) {
     .map((p) => `<!-- ${canonicalUrl(p.path)} -->\n\n${p.text}`);
   return `# ${SITE_NAME}: full text\n\n> ${summary()}\n\n${parts.join("\n\n---\n\n")}\n`;
 }
+
+/** The reseller tax calendar as an .ics file, the same events as /reseller-tax-calendar. */
+export const calendarFile = () =>
+  toIcs(resellerCalendar(CALENDAR_YEAR), {
+    name: `${SITE_NAME}: reseller tax calendar ${CALENDAR_YEAR + 1}`,
+    siteUrl: SITE_URL,
+  });
 
 export function build(outDir = join(HERE, "dist")) {
   rmSync(outDir, { recursive: true, force: true });
@@ -146,6 +158,7 @@ export function build(outDir = join(HERE, "dist")) {
     copyFileSync(join(HERE, "assets", f), join(base, "assets", f));
   }
   for (const [name, bytes] of Object.entries(SHEETS)) write(name, bytes());
+  write(ICS_FILE, calendarFile());
   write("sitemap.xml", sitemap(pages));
   write("robots.txt", robots());
   write("llms.txt", llmsTxt(pages));

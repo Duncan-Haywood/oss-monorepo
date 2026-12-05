@@ -23,8 +23,8 @@
 // county) and as recorded, at which point the affidavit of nonpayment "shall be deemed void".
 //
 // Pure, computed on read; the filing is the only thing stored. The day the waiver was marked sent stands in for the day
-// it was signed (Georgia's forms are dated by hand); the text says so. Calendar days, not moved for
-// weekends or holidays. No package import: the client bundles src/shared, and this must stay small
+// it was signed (Georgia's forms are dated by hand); the text says so. Calendar days, never moved
+// later for weekends or holidays (an earlier file-by day is named, below). No package import: the client bundles src/shared, and this must stay small
 // (test/unit/ga-waiver-clock.test.ts checks the count against packages/lien-waivers' gaNinetyDays).
 //
 // Mississippi (2026-11-26): Miss. Code Ann. § 85-7-419(5)(b) is Georgia's rule with other numbers.
@@ -47,8 +47,19 @@
 // text names both days. The two days to the owner's copy leave out the Saturdays, Sundays and legal
 // holidays in between (a period under seven days). Georgia's own rule (O.C.G.A. § 1-3-1) is not
 // read, so Georgia still counts plain calendar days.
+//
+// Georgia's file-by day (2026-12-01, ga-ninety-days-business-day): the 90th day still counts in
+// calendar days, but when it is a Saturday, a Sunday or an observed federal holiday the county
+// clerk's office is usually closed, so the clock also names the last business day on or before it
+// (`fileBy`, from federal-holidays.ts' `actByOnOrBefore`, the same safe act-by date the lien
+// deadlines use). PayApps has not read O.C.G.A. § 1-3-1, Georgia's time-computation rule, so it
+// never moves the day later; the earlier day is safe whichever way that rule reads. The seven days
+// to the owner's copy get the same treatment (`copySendBy`), since a post office is closed on
+// Sundays and federal holidays. Georgia's own state holidays (O.C.G.A. § 1-4-1, set each year by
+// the Governor) are not known, so the text asks the user to check the clerk's hours.
 import { msLegalHoliday, msPeriodEnd } from "@lien-waivers/ms-dates";
 import type { GaContractorCopy, WaiverKind, WaiverStatus } from "./enums";
+import { actByOnOrBefore, actByReason } from "./federal-holidays";
 import { formatCents } from "./money";
 
 /** The states whose waivers run a nonpayment clock, and what differs between them. */
@@ -162,6 +173,11 @@ export interface GaWaiverClock {
    * the period to, and why it moved.
    */
   lastDay?: { on: string; daysLeft: number; because: string };
+  /**
+   * Georgia only, when endsOn is a Saturday, Sunday or observed federal holiday: the last business
+   * day on or before it, when the clerk's office is likely open. Never later than endsOn.
+   */
+  fileBy?: { on: string; daysLeft: number; because: string };
   /** How much of the waiver's amount is not recorded as received. */
   unpaidCents: number;
   waiverAmountCents: number;
@@ -174,6 +190,11 @@ export interface GaWaiverClock {
     copyDueOn: string;
     /** Days from today to copyDueOn; negative once passed. */
     copyDaysLeft: number;
+    /**
+     * Georgia only, when copyDueOn is a Saturday, Sunday or observed federal holiday: the last
+     * business day on or before it, to mail the copy by.
+     */
+    copySendBy?: { on: string; daysLeft: number; because: string };
   };
 }
 
@@ -204,9 +225,10 @@ export function gaWaiverClocks(
     const unpaid = w.amountCents - Math.max(0, receivedCents);
     const filed = w.gaAffidavit;
     if (unpaid <= 0 && !filed) continue;
-    const start = utc(w.sentOn);
+    // A real calendar day, not just YYYY-MM-DD: Date.parse rolls 2026-02-30 over to 2 March, and
+    // msPeriodEnd throws on it, which would take the whole cash report down (red team, 2026-11-28).
+    if (!isCalendarDay(w.sentOn) || Number.isNaN(utc(today))) continue;
     const now = utc(today);
-    if (Number.isNaN(start) || Number.isNaN(now)) continue;
     const endsOn = addDays(w.sentOn, rule.days);
     const days = (iso: string) => Math.round((utc(iso) - now) / DAY_MS);
     const clock: GaWaiverClock = {
@@ -233,16 +255,25 @@ export function gaWaiverClocks(
         clock.lastDay = { on: p.lastDay, daysLeft: days(p.lastDay), because: closedBecause(p) };
       }
     }
-    if (filed && ISO_DAY.test(filed.filedOn) && !Number.isNaN(utc(filed.filedOn))) {
+    if (rule.state === "GA") {
+      const by = businessDayBefore(endsOn);
+      if (by) clock.fileBy = { ...by, daysLeft: days(by.on) };
+    }
+    if (filed && isCalendarDay(filed.filedOn)) {
       const copyDueOn =
         rule.state === "MS"
           ? msPeriodEnd(filed.filedOn, rule.copyDays).lastDay
           : addDays(filed.filedOn, rule.copyDays);
+      const sendBy = rule.state === "GA" ? businessDayBefore(copyDueOn) : null;
       clock.filing = {
         ...filed,
         late: filed.filedOn > (clock.lastDay?.on ?? endsOn),
         copyDueOn,
         copyDaysLeft: days(copyDueOn),
+        // A send-by day before the filing itself (filed on a Saturday) would ask the impossible.
+        ...(sendBy && sendBy.on >= filed.filedOn
+          ? { copySendBy: { ...sendBy, daysLeft: days(sendBy.on) } }
+          : {}),
       };
     }
     out.push(clock);
@@ -251,6 +282,9 @@ export function gaWaiverClocks(
 }
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+/** YYYY-MM-DD and on the calendar (2026-02-30 is not). */
+const isCalendarDay = (iso: string) =>
+  ISO_DAY.test(iso) && !Number.isNaN(utc(iso)) && addDays(iso, 0) === iso;
 const WEEKDAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 
 /** Why the 60th day moved: "a Saturday", or "a Friday, Christmas Day" (a legal holiday). */
@@ -258,6 +292,21 @@ function closedBecause(p: { calendarEnd: string }): string {
   const weekday = WEEKDAYS[new Date(utc(p.calendarEnd)).getUTCDay()] ?? "";
   const holiday = msLegalHoliday(p.calendarEnd);
   return holiday ? `a ${weekday}, ${holiday}, a legal holiday` : `a ${weekday}`;
+}
+
+/**
+ * The last business day on or before `iso` and why it moved ("a Saturday", "Christmas Day, a
+ * federal holiday"), or null when `iso` is itself a business day.
+ */
+function businessDayBefore(iso: string): { on: string; because: string } | null {
+  const { on } = actByOnOrBefore(iso);
+  if (on === iso) return null;
+  // actByReason says "a weekend" (or "a weekend, and Independence Day comes just before it"); name the day.
+  const because = (actByReason(iso) ?? "not a business day").replace(
+    /^a weekend/,
+    `a ${WEEKDAYS[new Date(utc(iso)).getUTCDay()]}`,
+  );
+  return { on, because };
 }
 
 const plural = (n: number) => `${n} day${n === 1 ? "" : "s"}`;
@@ -279,15 +328,24 @@ export function gaClockText(c: GaWaiverClock): string {
   }
   if (f) {
     const late = f.late
-      ? ` That date is after the ${r.days} days ended on ${c.endsOn}; the statute asks for the filing before they end, so ask counsel where the waiver stands.`
+      ? ` That date is after the ${r.days} days ended on ${c.lastDay?.on ?? c.endsOn}; the statute asks for the filing before they end, so ask counsel where the waiver stands.`
       : "";
     if (!f.copySentOn) {
+      const sb = f.copySendBy;
+      const sendOn = sb && sb.daysLeft >= 0 ? sb : null;
+      const dueOn = sendOn?.on ?? f.copyDueOn;
+      const left = sendOn?.daysLeft ?? f.copyDaysLeft;
       const when =
-        f.copyDaysLeft > 0
-          ? `by ${f.copyDueOn}, in ${plural(f.copyDaysLeft)}`
-          : f.copyDaysLeft === 0
-            ? `by ${f.copyDueOn}, today`
-            : `by ${f.copyDueOn}, ${plural(-f.copyDaysLeft)} ago`;
+        left > 0
+          ? `by ${dueOn}, in ${plural(left)}`
+          : left === 0
+            ? `by ${dueOn}, today`
+            : `by ${dueOn}, ${plural(-left)} ago`;
+      const sendNote = sendOn
+        ? ` The seventh day, ${f.copyDueOn}, is ${sendOn.because}, when post offices are usually closed, so this is the business day before it.`
+        : sb && f.copyDaysLeft >= 0
+          ? ` The seventh day, ${f.copyDueOn}, is ${sb.because}; if no post office near you is open, ask counsel whether a later mailing counts.`
+          : "";
       const contractor = !r.contractorCopy
         ? ""
         : f.contractorCopy === "not-owed"
@@ -297,7 +355,7 @@ export function gaClockText(c: GaWaiverClock): string {
             : f.contractorCopy === "owed"
               ? " Send one to the contractor at the address on the notice of commencement too."
               : " If you have no contract with the owner and a notice of commencement was filed, send one to the contractor at the address on that notice too.";
-      return `${name}: the affidavit of nonpayment for the lien waiver on application #${c.number} was filed in ${f.county} County on ${f.filedOn}. Send a copy by registered or certified mail or statutory overnight delivery to the property's owner ${when} (${r.cite}).${contractor} Then record the copy as sent.${late}`;
+      return `${name}: the affidavit of nonpayment for the lien waiver on application #${c.number} was filed in ${f.county} County on ${f.filedOn}. Send a copy by registered or certified mail or statutory overnight delivery to the property's owner ${when} (${r.cite}).${sendNote}${contractor} Then record the copy as sent.${late}`;
     }
     if (gaContractorCopyPending(f, c.state)) {
       const ask =
@@ -335,9 +393,14 @@ export function gaClockText(c: GaWaiverClock): string {
     c.state === "MS"
       ? "the amount in the waiver is deemed paid in full anyway unless you file an affidavit of nonpayment in the property's county first and send the owner a copy"
       : "the waiver becomes effective anyway unless you file an affidavit of nonpayment in the property's county first";
+  const fb = c.fileBy;
   const movedNote = moved
     ? ` The ${r.days}th day is ${moved.because}, so Miss. Code Ann. § 1-3-67 (by § 85-7-425) runs the period to the end of ${moved.on}; the clerk's office is closed on the ${r.days}th day, so file before it if you can.`
-    : "";
+    : fb && fb.daysLeft >= 0
+      ? ` The ${r.days}th day is ${fb.because}, when the clerk's office is usually closed, so file by ${fb.on}${fb.daysLeft === 0 ? ", today" : `, in ${plural(fb.daysLeft)}`}. PayApps does not count on Georgia's time-computation rule (O.C.G.A. § 1-3-1) moving the day later, and county and state holidays can differ from the federal ones, so check the clerk's hours.`
+      : fb
+        ? ` The ${r.days}th day is ${fb.because}, and the business day before it, ${fb.on}, has passed. Ask the clerk whether the affidavit can still be filed in time, and ask counsel before relying on a later day.`
+        : "";
   return `${name}: the lien waiver for application #${c.number} was marked sent ${c.signedOn} and ${unpaid}; ${when}. If it is not paid by then, ${anyway} (${r.cite}).${movedNote} PayApps prints the affidavit from the waiver and records it once filed. If the money came in, record the payment.`;
 }
 

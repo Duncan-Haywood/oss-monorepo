@@ -3,6 +3,15 @@
 // belong to the same shop, so another shop's line id is a 404, never its inputs.
 import type { PartHistoryDto, PartHistoryItemDto, RfqPartHistoryDto } from "@shared/api";
 import {
+  averagedClockedCycles,
+  averagedJobs,
+  type ClockedCycle,
+  type ClockedJob,
+  clockedCount,
+  MAX_AVERAGED_JOBS,
+  withClockedCycles,
+} from "@shared/op-time";
+import {
   copyInputs,
   isLookupablePartNumber,
   MAX_PART_HISTORY,
@@ -13,8 +22,9 @@ import {
 import { and, asc, desc, eq, inArray, ne, sql } from "drizzle-orm";
 import type { AppContext } from "../../context";
 import { machines, materials, quoteLines, quotes, rfqFiles, rfqParts, rfqs } from "../../db/schema";
-import { notFound } from "../../lib/errors";
+import { conflict, notFound } from "../../lib/errors";
 import { updateLine } from "./index";
+import { clockedCycles } from "./op-time";
 
 async function getLine(ctx: AppContext, orgId: string, quoteId: string, lineId: string) {
   const line = await ctx.db
@@ -142,6 +152,14 @@ async function historyForPart(
     list.push({ id: f.id, fileName: f.fileName });
     filesByRfq.set(f.rfqId, list);
   }
+  // What the floor clocked on each won job shown (time clock per operation), so the next quote of
+  // the part can start from the cycle times it actually ran at. At most MAX_PART_HISTORY quotes.
+  const clockedByQuote = new Map<string, Map<string, ClockedCycle[]>>();
+  for (const id of new Set(shown.filter((r) => r.quote.status === "won").map((r) => r.quote.id)))
+    clockedByQuote.set(id, await clockedCycles(ctx, orgId, id));
+  // The part's recent won, clocked jobs, for each item's averaged cycle times (the same set
+  // "Use average" copies from).
+  const jobs = await recentClockedJobs(ctx, orgId, part.partNumber, excludeQuoteId);
   const machineName = new Map(machineRows.map((m) => [m.id, m.name]));
   const activeMachine = new Set(machineRows.filter((m) => m.active).map((m) => m.id));
   const materialName = new Map(materialRows.map((m) => [m.id, m.name]));
@@ -150,6 +168,11 @@ async function historyForPart(
     const snapMachines = new Map(l.snapshot?.machines.map((m) => [m.id, m.name]) ?? []);
     const snapMaterials = new Map(l.snapshot?.materials.map((m) => [m.id, m.name]) ?? []);
     const matId = l.inputs.material?.materialId ?? null;
+    const clocked = clockedByQuote.get(q.id)?.get(l.id) ?? null;
+    const averaged = averagedClockedCycles(
+      { revision: l.revision, operations: l.inputs.operations },
+      jobs,
+    );
     const item: PartHistoryItemDto = {
       lineId: l.id,
       quoteId: q.id,
@@ -165,12 +188,16 @@ async function historyForPart(
         quantity: b.quantity,
         unitPriceCents: b.unitPriceCents,
       })),
-      operations: l.inputs.operations.map((o) => ({
+      operations: l.inputs.operations.map((o, i) => ({
         machine: snapMachines.get(o.machineId) ?? machineName.get(o.machineId) ?? "Unknown machine",
         setupMinutes: o.setupMinutes,
         cycleMinutesPerPart: o.cycleMinutesPerPart,
         retired: !activeMachine.has(o.machineId),
+        clocked: clocked?.[i] ?? null,
+        averaged: averaged[i] ?? null,
       })),
+      clockedOps: clocked ? clockedCount(clocked) : 0,
+      averagedJobs: averagedJobs(averaged),
       material: matId
         ? (snapMaterials.get(matId) ?? materialName.get(matId) ?? "Unknown material")
         : l.inputs.customerSuppliedMaterial
@@ -183,6 +210,50 @@ async function historyForPart(
     };
     return item;
   });
+}
+
+/**
+ * The shop's won jobs of a part number (other than `excludeQuoteId`), newest decided first, with
+ * each operation's clocked cycle time: the jobs `averagedClockedCycles` pools. Reads at most
+ * 2 x MAX_AVERAGED_JOBS won lines and keeps those with a clocked operation. Scoped by orgId.
+ */
+async function recentClockedJobs(
+  ctx: AppContext,
+  orgId: string,
+  partNumber: string,
+  excludeQuoteId: string | null,
+): Promise<ClockedJob[]> {
+  if (!isLookupablePartNumber(partNumber)) return [];
+  const key = partNumberKey(partNumber);
+  const rows = await ctx.db
+    .select({ line: quoteLines, quoteId: quotes.id })
+    .from(quoteLines)
+    .innerJoin(quotes, and(eq(quotes.id, quoteLines.quoteId), eq(quotes.orgId, orgId)))
+    .where(
+      and(
+        eq(quoteLines.orgId, orgId),
+        eq(quotes.status, "won"),
+        excludeQuoteId ? ne(quoteLines.quoteId, excludeQuoteId) : undefined,
+        eq(sql`upper(trim(${quoteLines.partNumber}))`, key),
+      ),
+    )
+    .orderBy(
+      desc(sql`coalesce(${quotes.decidedAt}, ${quotes.sentAt}, ${quotes.createdAt})`),
+      desc(quotes.quoteNumber),
+    )
+    .limit(MAX_AVERAGED_JOBS * 2)
+    .all();
+  const byQuote = new Map<string, Map<string, ClockedCycle[]>>();
+  const out: ClockedJob[] = [];
+  for (const { line: l, quoteId } of rows) {
+    if (partNumberKey(l.partNumber) !== key) continue;
+    if (!byQuote.has(quoteId)) byQuote.set(quoteId, await clockedCycles(ctx, orgId, quoteId));
+    const cycles = byQuote.get(quoteId)?.get(l.id) ?? [];
+    if (clockedCount(cycles) === 0) continue;
+    out.push({ lineId: l.id, revision: l.revision, operations: l.inputs.operations, cycles });
+    if (out.length === MAX_AVERAGED_JOBS) break;
+  }
+  return out;
 }
 
 /** Part numbers per won-lines query (D1 allows 100 bound parameters; two more are used). */
@@ -252,21 +323,51 @@ export async function copyLineFrom(
   quoteId: string,
   lineId: string,
   sourceLineId: string,
+  cycleTimes: "quoted" | "clocked" | "averaged" = "quoted",
 ) {
   const line = await getLine(ctx, orgId, quoteId, lineId);
   const source = await ctx.db
-    .select({ inputs: quoteLines.inputs, routingIds: quoteLines.routingIds })
+    .select({
+      inputs: quoteLines.inputs,
+      routingIds: quoteLines.routingIds,
+      quoteId: quoteLines.quoteId,
+      partNumber: quoteLines.partNumber,
+      revision: quoteLines.revision,
+    })
     .from(quoteLines)
     .where(and(eq(quoteLines.id, sourceLineId), eq(quoteLines.orgId, orgId)))
     .get();
   if (!source || sourceLineId === lineId) throw notFound("Earlier quote line");
+  let inputs = copyInputs(source.inputs, line.inputs);
+  if (cycleTimes === "clocked") {
+    // The cycle times the floor ran at on that won job, where an operation is done and clocked.
+    const cycles = (await clockedCycles(ctx, orgId, source.quoteId)).get(sourceLineId) ?? [];
+    if (clockedCount(cycles) === 0)
+      throw conflict(
+        "No operation of that part has a clocked cycle time yet: clock it on the traveler and mark it done",
+      );
+    inputs = withClockedCycles(inputs, cycles);
+  } else if (cycleTimes === "averaged") {
+    // Each operation's cycle time pooled over the part's recent won, clocked jobs that ran the
+    // same step (shared/op-time.ts, averagedClockedCycles): the figures the history shows.
+    const jobs = await recentClockedJobs(ctx, orgId, source.partNumber, quoteId);
+    const averaged = averagedClockedCycles(
+      { revision: source.revision, operations: source.inputs.operations },
+      jobs,
+    );
+    if (clockedCount(averaged) === 0)
+      throw conflict(
+        "No won job of that part has a clocked cycle time for these operations yet: clock them on the traveler and mark them done",
+      );
+    inputs = withClockedCycles(inputs, averaged);
+  }
   return updateLine(
     ctx,
     orgId,
     quoteId,
     lineId,
     // The source line's routing record comes with its inputs (win/loss by routing).
-    { inputs: copyInputs(source.inputs, line.inputs), routingIds: source.routingIds },
+    { inputs, routingIds: source.routingIds },
     // Copying from another line than the one the label names makes the label untrue.
     { dropPrefillLabel: line.prefilledFrom?.lineId !== sourceLineId },
   );

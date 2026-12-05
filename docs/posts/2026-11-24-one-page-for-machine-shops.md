@@ -2,6 +2,7 @@
 title: "One page for machine shops: quoting, CMMC and the free tools already here"
 seo_title: "Software for CNC job shops: quoting, CMMC, ISO 9001"
 date: 2026-11-24
+updated: 2026-12-02
 tags: [manufacturing, machine-shops, cmmc, quoting, iso-9001, for-customers]
 description: "Quoting software (Job Shop Quote) and a CMMC workspace, both free to start, and free tools for CNC shops, mapped to four shop problems."
 ---
@@ -1346,6 +1347,35 @@ an owner per clause, audits planned and done, and a flag for any clause not
 audited in 12 months. It is part of the Level 2 + Quality plan, which is not
 on sale yet.
 
+## Update, 28 November 2026: each audit in the workspace downloads as its report
+
+The free checklist above gives one audit as a Markdown report. The
+workspace's Audits tab now does the same for every audit it holds, with the
+follow-up the free page cannot see: open an audit and press "Download audit
+report".
+
+The report is built from what the tab already records. It gives the status
+and dates, the auditor (a member or someone from outside), the ISO 9001
+clauses in scope by number and heading, and the audit's summary. Every finding
+follows, majors first, with what the auditor saw. Under each one is the
+corrective action it opened, with its reference, its stage (find the cause,
+take the action, check it worked, closed), its due or closed date and its
+owner. A nonconformity with no action yet says so in bold. An "Independence"
+line names any clause in scope that the auditor owns on the ISO 9001
+checklist, because that means they audited their own work. A "Still open"
+list repeats the tab's own checks for that one audit: an overdue action, a
+missed effectiveness check, a nonconformity with no corrective action. It
+ends with blank sign-off lines for the auditor and for management.
+
+Clause 9.2 asks a shop to keep a record of each audit's results, and this is
+that record, written from the data, not retyped. As with the checklist, no
+ISO text is quoted. Text you typed is quoted line by line, so a summary that
+starts with "#" or "---" stays as text and does not turn into a heading or
+end the section. The report is a record-keeping aid. It is not a
+certification body's audit result. Every member can download it, viewers
+included. Recording audits needs the Level 2 + Quality plan, which is not on
+sale yet.
+
 ## Update, 28 November 2026: a register for cyber incidents, with the 72-hour clock
 
 If a defense PO carries DFARS 252.204-7012 and an incident touches a system
@@ -1383,3 +1413,743 @@ It's on every plan, including the free Level 1 plan. A 72-hour clock shouldn't
 sit behind a paywall. The quotes were re-read from GSA's published text of the
 clause (MAY 2024) on 28 November 2026. The register files nothing with DoD and
 isn't legal advice: the version of the clause in your contract governs.
+
+## Update, 28 November 2026: a certificate of conformance that receiving won't send back
+
+The signed certificate of conformance (C of C) in the box is often the first
+thing a buyer's receiving inspector reads, before anyone measures a part. When
+it has no revision, no heat number, or a quantity that doesn't match the
+packing slip, the shipment can sit on a hold shelf. The new
+[free certificate of conformance template](https://marisstella.app/machine-shop-guides/certificate-of-conformance-template.html)
+takes the shop, the PO, the ship date and the packing slip. For each part it
+takes the number and revision, quantities ordered and shipped, the material and
+spec, the heat or lot, the outside processes with their supplier and cert
+number, and the certs in the box. It checks the certificate the way receiving
+does and prints it.
+
+The check sorts what it finds into two kinds. Some things get the certificate
+sent back: no PO, revision, material or signer, or a quantity that isn't a
+whole number of parts. Others are worth a look: a partial shipment or an
+overshipment (many POs refuse overshipment), no heat or lot, a plating or heat-treat
+line with no cert number, or a heat number with no mill test report listed. A
+blank heat prints as a line to write on, and a missing revision prints as "not
+given". Nothing is guessed.
+
+You choose the statement above the signature. It can be the shop's own, the
+wording the customer's PO asks for, or, on a federal contract that carries FAR
+52.246-15, the clause's own certificate wording word for word with its blanks
+filled in. That clause applies only once the contract administration office has
+authorized the certificate in writing. The page quotes the sentences that say
+so, checked against GSA's published text of the clause on 28 November 2026.
+
+[Job Shop Quote](https://jobshop-quote.marisstella.app/sign-up?from=blog%2Fcertificate-of-conformance)
+already prints the packing slip and this certificate from a won quote, with the
+part, revision, material and outside processes taken from the estimate, so
+nobody types them twice. The template is for shops that aren't using it yet.
+Both run in the browser. The template keeps nothing, and it inspects nothing:
+the certificate is the shop's own statement, signed by a person in the shop.
+
+## Update, 29 November 2026: quoting waterjet work
+
+Waterjet jobs get quoted by the inch more often than any other process, and a
+price per inch is only right for the plate, thickness, edge and hole count it
+came from. The [waterjet quoting guide](https://marisstella.app/jobshop/how-to-quote-waterjet-cutting)
+works one made-up job through: a 1 inch aluminium flange plate with a bore and
+six bolt holes. Each profile is timed at the speed its edge needs, the pierces
+are added, and the garnet and wear parts are charged per minute the jet is on.
+The part's share of the plate includes the skeleton, and the bore is reamed on
+a mill because the jet won't hold it to size. The example is quoted at 1, 10
+and 50 plates.
+
+The numbers are invented and labelled that way. A test in Job Shop Quote's code
+prices the same inputs with the app's costing engine and checks every figure to
+the cent. It runs the job a second time with the outside cut at the slow speed
+too, which shows what over-specifying an edge costs. The page also says where
+the app stops: from a DXF it suggests one cut operation at a single speed, with
+no lead-ins, so a part that needs two edge qualities has its time split by hand.
+
+## Update, 29 November 2026: quoting plasma work
+
+On a plasma table the cut is usually the cheap part of the quote. The
+[plasma quoting guide](https://marisstella.app/jobshop/how-to-quote-plasma-cutting)
+works a made-up 1/2 inch steel base plate with four bolt holes through, priced
+at 1, 25 and 100 plates. The consumables are priced two ways at once: per start,
+because electrode and nozzle life is counted in starts, and per minute the arc
+is on. Five starts end up as 83% of the consumables. The four holes are a
+quarter of the path, but because they're cut slower and each one is its own
+pierce, they take half the arc time and three quarters of the consumables. At
+100 plates the steel is 48% of the cost and the cutting much less, so a better
+nest moves the price more than a faster cut does.
+
+The guide also prices the same plate with the holes drilled instead of cut,
+which a hole that has to fit a bolt closely often needs. Drilling saves arc time
+and consumables but adds drill time and a second setup, so here it costs more
+at every quantity. Quote it when the drawing needs it, and say on the quote
+which way you priced. The numbers are invented and labelled that way, and a test
+in Job Shop Quote's code checks both versions against the app's costing engine
+to the cent.
+
+## Update, 29 November 2026: zones on a scanned drawing
+
+AS9102 Form 3 asks where each characteristic is on the drawing, usually as a
+zone such as C4, read off the letters and numbers round the border. Job Shop
+Quote already filled the zone in on drawings that have a text layer, and it
+could read a scanned drawing's dimensions by OCR in the browser. It couldn't
+read a scan's zone border, so on a scan the inspector typed every zone by hand.
+The OCR read of the whole sheet skips the border labels: each one is a single
+character sitting between two frame lines, and on our test scan it read none of
+the 24.
+
+Now each label is found as a character-sized mark near the sheet's edge. Each
+one is cut out on its own, without the frame lines next to it, and read
+separately. On a noisy 200 dpi test scan all 24 labels came back right. The
+zones then follow the same rules as on a drawing with text: the labels must
+run in order and be evenly spaced. If one is misread on the top edge, it is
+taken from the bottom edge. A point beyond the labels that were read is left
+blank, and the screen doesn't guess it from the nearest label. On that scan,
+the rows drafted by OCR got D7, C4 and B3, the same zones the original PDF's
+text gives. The whole read still runs in the browser, and the drawing isn't
+sent anywhere. The [first article page](https://marisstella.app/jobshop/first-article-inspection-software)
+says what the screen does and where it stops.
+
+## Update, 29 November 2026: quoting the hardware in a sheet-metal part
+
+Plenty of sheet-metal parts leave the shop with self-clinching nuts, studs and
+standoffs pressed in, and often a bag of loose screws as well. On a quote the
+hardware looks like a few cents a piece. Most of what it costs isn't the
+pieces. A new guide, [how to quote hardware insertion and
+kitting](https://marisstella.app/jobshop/how-to-quote-hardware-insertion),
+works through a made-up aluminum chassis panel at 10, 50 and 200:
+
+- **The press costs more than the stocked hardware.** Fourteen pieces take
+  2.29 minutes a panel at the press. At the example's rate that's $2.86, against
+  $1.73 for the stocked nuts and studs, which includes a 3% allowance for
+  pieces lost at the press.
+- **Each hardware type is a separate pass.** Every type needs its own tooling,
+  and every panel gets picked up and handled again. Two more nuts of a type
+  already on the part add seconds. One new type adds a whole pass.
+- **The box decides the small order.** The standoffs only come in a box of
+  500, so the $325 box comes to $32.50 a panel at 10. Priced per piece, it
+  would be $1.30 a panel.
+
+The price each goes from $104.20 at 10 panels to $31.29 at 200. All the figures
+are made up, and the guide says so. A test in Job Shop Quote's code prices the
+same inputs with the app's costing engine and checks every figure to the cent.
+The guide also says where the app stops: it doesn't read hardware tables or
+time a press. The estimator works out those times and types them in.
+
+## Update, 29 November 2026: 5-axis or 3-axis, priced both ways
+
+A 5-axis machine bills more an hour, and what it saves is setups. The
+[5-axis quoting guide](https://marisstella.app/jobshop/how-to-quote-5-axis-machining)
+takes a made-up aluminum housing with features on five faces and quotes it
+two ways at 1, 10 and 50 parts. On a 3-axis VMC that means five vise setups
+with soft jaws and 2.5 hours of programming. On a 5-axis machine run 3+2, it's
+one clamping on a dovetail, with a taller blank, an op to cut the dovetail and
+one to cut it off, and three hours of programming. In this example the 5-axis
+routing's setups come to $67 less, and its run cost a part is within a dime of
+the 3-axis one: fewer minutes at a higher rate. The dovetail stock adds
+material to every part, though, so the 5-axis quotes lower at 1 and 10 and
+higher at 50. The two lines cross at 17 parts.
+
+That crossover belongs to this part, not to 5-axis work in general, and the
+guide lists what moves it. If the tolerance between features on different faces
+needs one clamping, the answer is the 5-axis whatever the quantity. Job Shop
+Quote doesn't pick the routing. You copy a quote line, change its operations and
+blank, and it prices both. The numbers are invented and labelled that way, and
+a test in the app's code checks both routings and the crossover against its
+costing engine to the cent.
+## Update, 29 November 2026: quoting surface grinding
+
+Grinding is where a quote that divides the stock by one down feed goes
+wrong. The [surface grinding guide](https://marisstella.app/jobshop/how-to-quote-surface-grinding)
+works one made-up job through: an A2 die plate, sawn, milled oversize,
+hardened by a vendor, then ground on both faces to 0.750 ±0.0002 in with two
+edges ground square. The stock on each face is split into roughing, finishing
+and spark-out passes, each pass into strokes from the crossfeed, and each
+stroke is timed from the face's length and overtravel at the table speed. In
+the example the last two thousandths, at a fine crossfeed, take 84% of each
+face's time.
+
+The numbers are invented and labelled that way. A test in Job Shop Quote's code
+prices the same inputs with the app's costing engine and checks every figure to
+the cent, and runs the job again with twice the grind stock left by the mill.
+The page says where the app stops: it does not work out grinding times, which
+are typed per face. Its tolerance check does read the 0.750 ±0.0002 callout as a
+precision tolerance that often means grinding, and the same test checks that.
+
+## Update, 29 November 2026: charging for a fixture once, not every order
+
+A job that needs a dedicated fixture or a custom form tool raises the same
+question every time: charge the tooling once, fold it into the parts, or spread
+it over the customer's forecast. The [tooling and NRE guide](https://marisstella.app/jobshop/how-to-quote-tooling-and-nre)
+prices one made-up job all three ways: a thin-wall housing whose second
+operation needs a fixture plate and a ground groove tool, costing the shop
+$1,024.63 and priced at $1,103.38. On the first order, a separate one-time line
+and the tooling folded into the lot come to nearly the same total. What differs
+is the piece price the buyer compares: $110.73 against $66.60 at 25 parts.
+
+The bigger difference shows up on the repeats. Leave the tooling on a line that
+is copied for every reorder, and after four lots of 250 the customer has paid
+$4,410.00 for tooling priced at $1,103.38. Spread it at $1.03 a part over a
+1,000-part forecast, and the first lot recovers $295.00. The shop gets the rest
+only if the forecast ships. The guide also lists what a quote should say
+about the tooling: who owns it, how long it is kept, and what a drawing
+revision does to it.
+
+The figures are invented and labelled that way. A test in Job Shop Quote's code
+prices every line with the app's costing engine and checks each break to the
+cent. The app has no tooling field. The fixture's design and machining go on
+as operations with setup time only, and the bought items as extras per lot,
+which is how the page says to enter them.
+
+## Update, 29 November 2026: Swiss or lathe, priced both ways
+
+A Swiss-type lathe bills more an hour, takes hours to set up and wants ground
+bar. The [Swiss machining quoting guide](https://marisstella.app/jobshop/how-to-quote-swiss-machining)
+takes a made-up stainless pin with a cross hole and a drilled back end and
+quotes it two ways at 100, 1,000 and 5,000 pins. On the Swiss it is one
+operation: the back end is cut on the sub-spindle while the main side cuts the
+next part, so the cycle is the longer side plus the pick-off, 0.36 min, not
+the 0.51 min the cuts would take one after another. On a CNC lathe and a mill
+it is three operations, each handling every part, 1.51 machine-and-bench
+minutes a pin, with the small diameters held to the lathe's spindle limit. In
+this example the lathe quotes lower at 100 ($5.94 against $7.12 each), and the
+Swiss quotes lower from 197 pins on ($1.10 against $2.31 at 5,000).
+
+That crossover belongs to this part. The guide lists what moves it, from a
+back side that sets the pace to a lathe with live tools of its own. Job Shop
+Quote doesn't time lathe cuts or pick the machine. You type the times, set the
+ground and cold-drawn bar up as two materials with their own remnants, copy
+the quote line, and it prices both. The figures are invented and labelled that
+way, and a test in the app's code checks both routings and the crossover
+against its costing engine to the cent.
+
+## Update, 29 November 2026: what the buyer changed after you read the RFQ
+
+A buyer's first email is rarely the last. "Make that 200 pcs" or "rev C is
+the one" comes in as a reply after the estimator has already read the RFQ
+and confirmed the parts. Job Shop Quote adds that reply to the RFQ it
+answers, but pressing "Re-extract" only redoes the parts the AI read and
+nobody has checked yet. A part the estimator confirmed, or typed in by hand,
+stays exactly as they left it, so the quote could go out at the old quantity.
+
+The RFQ page now opens with a card, "New since the last AI read". It shows
+the text the later replies added and any files they brought, and it names
+the confirmed and hand-entered parts that Re-extract will not change, so the
+estimator checks those parts against the reply. The card goes away after the
+next read. It also works for shops without AI reading turned on, where the
+rule reader does the reading. A test in the app's code sends the RFQ, reads
+it, confirms a part, sends a reply, and checks that the card names the reply's
+text, its new file and the confirmed part, and that a second read clears it.
+
+## Update, 29 November 2026: one lead time for the whole quote
+
+The quote page's "Lead time from shop load" card used to plan each part on
+its own, behind the jobs already on the floor. Most RFQs carry more than one
+part, and on a small shop those parts often go through the same machine. Say
+a quote has two parts. The first needs 16 hours on the one mill and the second
+needs 8. The card showed one done in two days and the other in one, and both
+lines were right, but the order as a whole needs three days on that mill.
+The estimator then typed "1 week ARO" into the quote's lead time field and
+added finishing and shipping in their head.
+
+The card now also plans the whole quote as one order. Every part runs at
+its largest quantity break, so the date holds whichever break the customer
+picks, and parts on the same machine wait for each other. The estimator types
+how many working days finishing, outside services and shipping add, from 0
+to 60. The card prints the day the machine work is done, the day the parts
+ship and "N weeks ARO". One button puts that text in the quote's lead time
+field, which the PDF and the customer's page already print. If any part
+can't be planned (a blank cycle time, or a machine with no hours a day set),
+the order gets no date, and the card says why rather than guessing.
+
+It is still an estimate built from the routings on your quotes, not a
+schedule. Holidays and work already done on open jobs are not counted, and
+the days for finishing and shipping are only the number you type. A test in
+the app's code puts two parts on one mill and checks that they take 2 and 1
+days alone, 3 together and 6 with 3 days added. The [shop load and lead time
+page](https://marisstella.app/jobshop/machine-shop-lead-time) describes it.
+
+## Update, 30 November 2026: quoting an assembly
+
+When a customer sends an assembly drawing with a bill of materials, the quote
+has three kinds of line in it: parts the shop makes, parts it buys, and the
+build itself. A new guide, [how to quote an
+assembly](https://marisstella.app/jobshop/how-to-quote-assembly), works
+through a made-up conveyor idler (two machined end brackets, one turned shaft,
+bought bearings, retaining rings and screws) at 5, 25 and 100 assemblies:
+
+- **Made parts are quoted at the quantity you make.** There are two brackets
+  in each assembly, so the bracket line is quoted at 10, 50 and 200. Count the
+  bracket once per assembly instead, and the 100-assembly order comes to
+  $5,137.00 instead of $7,009.00. That's $1,872.00 short, and the shop still
+  has to make every one of those parts.
+- **Line minimums add up.** At 5 assemblies, $124.60 of the $932.90 order is
+  the $250 line minimum topping up the shaft line and the assembly line. The
+  app applies its minimum to each line, so a shop whose minimum is meant per
+  order has to decide that before quoting a small assembly.
+- **Time the build step by step.** Two bearings pressed, two rings, four
+  screws torqued and marked, a spin check and handling come to 320 seconds,
+  or 5.34 minutes an assembly. The first build and the kitting, 65 minutes a
+  lot, are 40% of the assembly line's cost at 5 and 3% at 100.
+
+The price per assembly goes from $186.58 at 5 to $70.09 at 100. All the
+figures are made up, and the guide says so. A test in Job Shop Quote's code
+prices every line with the app's costing engine and checks every figure to the
+cent. The guide also says where the app stops: it has no bill of materials or
+parent line and doesn't time a build. Each made part is its own quote line,
+and the assembly is one more.
+
+## Update, 30 November 2026: quoting powder coating done in house
+
+Plenty of fabrication shops run their own powder line, and the question their
+customers ask is "how much a square foot?". A new guide, [how to quote powder
+coating](https://marisstella.app/jobshop/how-to-quote-powder-coating), works
+a made-up 11 ga guard panel (24 × 18 in, a 1 in flange all round, six tapped
+holes, the customer's own parts) through the line at 8, 48 and 200 panels,
+once in a custom colour and once in the shop's standing black:
+
+- **One price per square foot doesn't fit both.** The 7.17 sq ft panel comes
+  out at $5.57 a sq ft for 8 in the custom colour and $2.50 for 200 in black.
+- **The colour change is a setup.** The custom colour's 45-minute booth
+  cleanout takes its setups from $83.33 to $147.08, so at 8 panels the price
+  is $39.91 each against $29.22 for black.
+- **Powder is the small part.** Even sprayed with no reclaim, the custom
+  powder is $4.18 a panel against $14.22 of line time.
+- **Check the oven batches.** 48 panels fill three batches of 16, but a 3%
+  recoat allowance makes 50 starts, and the last 2 need a fourth batch: 21.5
+  oven minutes, $32.25, that a per-part share of the oven never charges.
+
+Every rate, speed and efficiency in it is made up, and the guide says so. A
+test in Job Shop Quote's code prices both colours with the app's costing
+engine and checks every figure to the cent. The guide also says where the app
+stops: it doesn't measure area or work out powder, and it charges each part
+its share of the oven, so the batch check is the estimator's. The free
+[powder coating job price
+calculator](https://marisstella.app/powder-coating-job-price-calculator/) now
+links to it.
+
+## Update, 30 November 2026: quoting heat treating by the load
+
+Heat treaters, and machine shops with their own furnace, get asked for a
+price per pound, but a furnace runs a whole load whether it holds one part or
+sixty. A new guide, [how to quote heat
+treating](https://marisstella.app/jobshop/how-to-quote-heat-treating), works a
+made-up 4140 shaft (1.5 in × 10 in, 5.02 lb, the customer's own parts) through
+a hardening furnace and a temper furnace at 25, 60 and 235 shafts, priced by
+each shaft's share of a load and then checked against the whole loads the
+furnaces really run:
+
+- **The lot charge has to cover a load.** 25 shafts are 26 starts in one
+  load. The $450 lot charge lifts the line from $316.69 to $450.00, but
+  running that load costs $640.77, so the job loses $190.77.
+- **A re-treat allowance can cost a whole load.** 60 shafts fill one
+  hardening load of 60 exactly, but a 2% re-treat allowance makes 62 starts,
+  and the last 2 run a 180-minute cycle on their own: the line is $403.47
+  short. Offering 58 keeps the starts in one load.
+- **Breaks that fill loads quote right.** 235 shafts are 240 starts, exactly
+  four hardening loads and two temper loads, and the line lands within $0.18
+  of the whole-load cost.
+- **Price per pound is an output.** The same shaft comes out at $3.59, $2.11
+  and $1.87 a pound at the three quantities.
+
+Every rate, soak time and load limit in it is made up, and the guide says it
+is not a recipe for 4140. A test in Job Shop Quote's code prices the three
+breaks with the app's costing engine and checks every figure to the cent. The
+guide also says where the app stops: it doesn't model a furnace or count
+loads, so the load check is the estimator's.
+
+## Update, 30 November 2026: quoting metal stamping by the strip
+
+A stamped part costs cents, so the things that decide its price are ones a
+machining quote barely notices. A new guide, [how to quote metal
+stamping](https://marisstella.app/jobshop/how-to-quote-metal-stamping), works a
+made-up 0.060 in cold-rolled steel bracket (2 in × 3 in flat, 4.6 sq in net)
+through a one-out progressive die at 1,000, 10,000 and 50,000, priced to the
+cent of Job Shop Quote's costing engine:
+
+- **The strip, not the part, is the steel.** Run short side along the strip,
+  each bracket uses a 2.125 in × 3.375 in piece of coil and only 64% of it ends
+  up as part. Turned the other way it uses $69.56 of steel per 1,000 instead of
+  $67.21: $282 over a 120,000-part program, decided before the die is built.
+  The skeleton's scrap value, $3.51 per 1,000 at a made-up 8¢ a pound, barely
+  moves the price.
+- **Price per thousand, not to the cent.** At 50,000 the priced cost is
+  $153.92 per 1,000, 15.392¢ a bracket. Rounded up to 16¢ each, the line is
+  $304.18 (about 4%) higher. Job Shop Quote rounds the price each up to the
+  whole cent, so the guide says plainly to quote the line total or a price per
+  thousand for parts like these.
+- **A die spread over a forecast can cost more than the part.** A made-up
+  $24,000 die over a 120,000-part forecast adds 20¢ a bracket (23¢ after the
+  app's markup on extras) to a 16¢ part. If the customer buys 40,000 and moves
+  on, $16,000 of the die is never paid.
+
+Every number in the example is made up to show the arithmetic. The guide is
+linked from the site footer, the sheet-metal module and the sheet metal and
+tooling guides.
+
+## Update, 30 November 2026: quoting anodizing by the load
+
+Anodizers, and machine shops with their own anodize line, are often asked for
+a price per square foot, but the line runs a whole load whether it holds a
+dozen parts or a full rack, and the rectifier, not the rack, can set how full
+a load gets. A new guide, [how to quote
+anodizing](https://marisstella.app/jobshop/how-to-quote-anodizing), works a
+made-up 6061 housing (5 × 3 × 1.25 in, 50 sq in, four tapped holes plugged,
+the customer's own parts) through plugging, racking, the line and the dye and
+seal tanks at 12, 96 and 400 housings, in clear and in black:
+
+- **The rectifier sets the load.** At the example's 18 amps per square foot a
+  housing draws 6.25 A, so a 300 A rectifier drives 48 housings even though
+  the racks hold 60.
+- **The lot charge pays for the near-empty load.** 12 housings are 13 starts
+  in one 80-minute load, but their shares charge 21.71 minutes: $92.29 of
+  line time unpaid. The $250 lot charge lifts the line to $250.08, and clear
+  and black then cost the customer the same.
+- **A redo allowance can cost a load.** 96 housings would be two full loads,
+  but a 4% strip-and-redo allowance makes 100 starts and the last 4 run a third
+  load: $115.58 not recovered. 92 housings fill two loads.
+- **Power is pennies; handling is the cost.** Power is $0.01 a housing and
+  chemistry $0.10, against $7.26 of station time at 400. The price per square
+  foot comes out at $60.02, $24.28 and $23.21 at the three quantities in clear.
+
+Every current, voltage, tank time and rate in it is made up, and the guide
+does not say what an anodize specification requires. A test in Job Shop
+Quote's code prices both finishes with the app's costing engine and checks
+every figure to the cent. The app doesn't size a rectifier load or count
+loads, so that arithmetic is the estimator's, and the guide says so.
+
+## Update, 30 November 2026: between centers or centerless
+
+A plain hardened pin can be ground two ways, and the two quotes cross over at
+a quantity a shop can work out before it prices. A new guide, [how to quote
+cylindrical grinding](https://marisstella.app/jobshop/how-to-quote-cylindrical-grinding),
+works a made-up 4140 pin (0.7500 ±0.0002 in across, 3 in long, turned with
+0.010 in on the diameter, hardened by a vendor) both ways at 10, 100 and
+1,000 pins:
+
+- **Between centers, the wheel takes half the stock a side.** 0.005 in a side
+  is 8 roughing, 10 finishing and 3 spark-out passes; at 100 surface ft/min a
+  0.75 in pin turns 509.3 rpm, and the finishing passes are about 70% of the
+  0.86 grinding minutes. Loading, gauging and unloading (1.5 min) are most of
+  the pin's 2.36 min on the grinder.
+- **Centerless, the regulating wheel sets the feed.** An 8 in wheel at 30 rpm
+  tilted 3° feeds pins through at 39.46 in/min; 3 roughing and 2 finishing
+  passes are 0.81 min a pin with the handling, and no center holes, but the
+  setup is 90 minutes against 30.
+- **The crossover is 18 pins.** At 10 pins centers is $476.80 and centerless
+  $502.10; at 17 centers is still cheaper; from 18 centerless is. At 100 pins
+  it is $9.91 each against $12.67, and at 1,000, $6.92 against $10.20.
+
+Every speed, feed, infeed, wheel setting and rate in it is made up. A test in
+Job Shop Quote's code prices both routes with the app's costing engine, checks
+every figure to the cent and checks the crossover at 17 and 18. The app does
+not time grinding or pick the route, so that arithmetic is the estimator's,
+and the guide says so.
+
+## Update, 1 December 2026: deburring, by hand or by the bowl load
+
+"Break all sharp edges" is on most drawings, and deburring often goes on the
+quote as a guessed minute. A new guide, [how to quote
+deburring](https://marisstella.app/jobshop/how-to-quote-deburring), works a
+made-up 6061 bracket (36 in of edge, 12 hole edges, two of them inside a cross
+hole) both ways at 10, 100 and 1,000 brackets:
+
+- **By hand it is 3.70 min a part.** 36 in at 24 in/min, 12 hole edges at
+  0.15 min and 0.4 min of handling: $3.70 a bracket at the bench, against
+  $11.00 of machining. Typed as "1 min, deburr" it would under-price each
+  bracket by $2.70.
+- **In a vibratory bowl it is a share of a load.** A 5,184 cu in bowl at a
+  5:1 media ratio holds 108 brackets; the 120 min cycle, the 20 min of loading
+  and separating and $6.00 of media and compound are shared over them, the two
+  hidden hole edges are still touched up by hand, and the first load is typed
+  as a setup so ten parts pay for a whole cycle.
+- **The bowl is cheaper from 36 parts.** At 10 brackets hand is $491.80 and
+  the bowl $552.60; at 100, $22.19 each against $23.76; at 1,000, $20.43
+  against $22.77.
+
+Every speed, time, load size and rate in it is made up. A test in Job Shop
+Quote's code prices both routes with the app's costing engine, checks every
+figure to the cent and checks the crossover at 35 and 36. The app does not
+measure edges or model a bowl load, so that arithmetic is the estimator's,
+and the guide says so.
+
+## Update, 1 December 2026: hobbing gears one at a time or stacked
+
+On a narrow gear the hob spends a large part of every cycle running in to
+full depth, and stacking blanks on the arbor shares that run-in. A new guide,
+[how to quote gear hobbing](https://marisstella.app/jobshop/how-to-quote-gear-hobbing),
+works a made-up 1045 spur gear (36 teeth, 12 diametral pitch, 0.75 in face,
+bored and keyed, black oxided by a vendor) one blank at a time and five to a
+stack at 10, 50 and 250 gears:
+
+- **The approach is 44% of a single gear's travel.** A 2.5 in hob cutting
+  0.1875 in deep reaches full depth after √(0.1875 × 2.3125) = 0.658 in, so
+  one gear is 1.508 in of travel and 8.89 min at the made-up feed; five on the
+  arbor are 5.32 min a gear.
+- **A short last stack pays the whole approach.** Six gears are one full
+  stack and one gear on its own: 5.91 min a gear against 5.32 for five.
+- **Stacking pays from 5 gears.** At 4 the longer stack setup still costs
+  more ($418.20 against $411.68); at 50 gears stacked is $28.56 each against
+  $33.76, and at 250, $24.87 against $30.52.
+
+Every speed, feed, hob size and rate in it is made up. A test in Job Shop
+Quote's code prices both routes with the app's costing engine, hob regrinds
+included as a bought cost a gear, checks every figure to the cent and checks
+the crossover at 4 and 5. The app has no gear model, so that arithmetic is
+the estimator's, and the guide says so.
+
+## Update, 1 December 2026: quoting barrel plating by the hundred
+
+Platers are asked for a price per pound or per piece, but a barrel runs a
+whole load whether it holds a thousand pins or a full barrel, and on parts
+worth a few cents each a price rounded to the cent is a large share of the
+job. A new guide, [how to quote
+plating](https://marisstella.app/jobshop/how-to-quote-plating), works a
+made-up job of plain steel pins (1/4 × 1-1/2 in, the customer's own parts)
+through barrel zinc plating with a clear chromate at 1,000, 10,000 and
+100,000 pins, as plated and with a relief bake, priced per hundred:
+
+- **The barrel's weight limit sets the load.** A hundred pins weigh 2.091 lb,
+  so a 40 lb barrel takes 19 hundreds, though the example's 150 A rectifier
+  could drive 21 at 8 amps per square foot.
+- **Faraday's law times the plating.** At that current density and a made-up
+  75% cathode efficiency, zinc builds about 7.24 millionths of an inch a
+  minute, so 0.0003 in takes 41.4 minutes under current, called 42.
+- **Per hundred, not per pin.** The line's share per pin, 0.0379 minutes,
+  becomes 0.04 when typed to the hundredth: 5.6% more than ran. Per hundred
+  it is 3.79 minutes, and 100,000 pins come to $7.45 a hundred.
+- **The lot charge pays for the small barrel.** 1,000 pins are 11 hundreds in
+  one 72-minute load whose shares charge 41.69 minutes: $42.94 of line time
+  unpaid. The $250 lot charge covers it, and plated and baked then cost the
+  same.
+- **A bake is a lot of its own.** 10,000 pins fill the oven about half (103
+  of 191 hundreds) but it runs the whole 4-hour cycle: $55.11 of oven time
+  the per-hundred share does not charge.
+
+Every current, efficiency, thickness, bake time and rate in it is made up,
+and the guide does not say what a plating specification requires or whether
+a part needs a bake. A test in Job Shop Quote's code prices both variants
+with the app's costing engine and checks every figure to the cent; the
+barrel load, plating time and load counts are the estimator's arithmetic,
+
+## Update, 1 December 2026: a keyway on the press or on the lathe
+
+A keyway can be push broached on the arbor press in a couple of passes, or
+single-point broached on the lathe that already turned the part, a few
+thousandths a stroke. A new guide,
+[how to quote broaching](https://marisstella.app/jobshop/how-to-quote-broaching),
+works a made-up 1018 hub (1.5 in long, 1.000 in bore, a 1/4 in keyway 0.125 in
+deep) both ways at 10, 50 and 250 hubs:
+
+- **The press is quick but needs the broach.** Two passes with a shim are
+  2.00 min a hub at the press's rate, but the shop has no broach for this
+  bore, so a $260.00 broach and bushing goes on the order.
+- **The lathe needs nothing new but pays its rate on every stroke.** 84
+  strokes at 0.0015 in plus 2 spring strokes, each 1.7 in out and back with a
+  reversal, are 3.55 min a hub at the lathe's rate.
+- **Buying the broach pays from 77 hubs.** At 76 the lathe is $1,532.92
+  against $1,534.44 pushed; at 77 the press is $1,549.24 against $1,551.55. At
+  10 hubs the lathe is $31.98 each against $57.65, and at 250 the press is
+  $16.62 against $19.30.
+
+Every depth, feed, time, broach price and rate in it is made up. A test in
+Job Shop Quote's code prices both routes with the app's costing engine (the
+broach as a bought cost per lot, the insert's wear as one a hub), checks
+every figure to the cent and checks the crossover at 76 and 77. The app has
+no broaching model, so the passes and strokes are the estimator's arithmetic,
+and the guide says so.
+
+## Update, 1 December 2026: laser marking one at a time or on a fixture plate
+
+A laser mark takes seconds, and the handling around it takes most of the
+minute. A new guide,
+[how to quote laser marking](https://marisstella.app/jobshop/how-to-quote-laser-marking),
+works a made-up batch of customer-supplied anodized housings, each marked
+with a part number, a serial and a Data Matrix code, then the code graded and
+the serial logged, at 25, 250 and 1,000 parts:
+
+- **The laser marks for 40% of the cycle.** 16.3 s of marking sits inside
+  0.672 min a part one at a time; the rest is the door, the load and the
+  unload.
+- **A 12-pocket plate cuts that to 0.448 min a part**, one door cycle a plate
+  and a short jump between parts; a 13th part pays a whole door cycle alone.
+- **A new plate pays from 449 parts, a kept one from 72.** Made on this
+  order, the plate costs more at 250 ($492.50 against $420.00 one at a time);
+  kept from an earlier order, the same 250 are $355.00. At 1,000 the plate is
+  $1.35 each, or $1.22 kept, against $1.56.
+
+Every time and rate in it is made up. A test in Job Shop Quote's code prices
+all three routes with the app's costing engine as customer-supplied parts,
+checks every figure to the cent and checks both crossovers either side. The
+app does not time marks or plan fixtures, so that arithmetic is the
+estimator's, and the guide says so.
+
+## Update, 1 December 2026: quoting passivation by the basket
+
+A passivation quote is often a price each with a lot minimum, but what the
+line spends is trips: a basket holds only so many stainless parts that must
+not touch or trap acid, and a trip with 26 parts in it runs the same cycle as
+a full one. A new guide, [how to quote
+passivation](https://marisstella.app/jobshop/how-to-quote-passivation), works
+a made-up job of turned 303 stainless fittings (1 in across, 1/2 in bore, 2 in
+long, the customer's own parts) at 50, 500 and 5,000, in citric acid with a
+certificate and in nitric acid with a lab test sent out once per lot:
+
+- **Spots, not weight, fill the basket.** A fitting weighs 0.342 lb, so the
+  made-up 60 lb basket could take 175, but its 120 spots hold 120. Quoting by
+  the pound would charge a heavy part more for the same spot.
+- **The last trip is the expensive one.** 500 fittings with a 1% allowance
+  start 506: three trips of 240, the last with 26 parts, and $66.88 of line
+  time the per-part shares do not pay for. 475 start 480 and fit two full
+  trips, a quantity worth offering beside the customer's count.
+- **Fixed costs set the small lot.** At 50 fittings the $150 lot charge sets
+  the citric price ($3.00 each); in nitric the lab's $185 is 69% of the cost
+  and the order is $300 on its own. At 5,000 the two come to $0.571 and
+  $0.688 each, priced to the tenth of a cent as the app does under a dollar.
+
+Every tank time, basket size, chemistry cost, lab price and rate in it is
+made up, and the guide does not say what a passivation specification
+requires or which method or test a part needs. A test in Job Shop Quote's
+code prices both variants with the app's costing engine and checks every
+figure to the cent; the basket, trip and trip counts are the estimator's
+arithmetic, and the guide says so.
+
+## Update, 1 December 2026: a rolled shell, pre-bent or trimmed
+
+A three-roll plate roll cannot bend the last few inches of a plate, so a
+rolled shell comes out with a flat at each end. A new guide,
+[how to quote plate rolling](https://marisstella.app/jobshop/how-to-quote-plate-rolling),
+works a made-up A36 shell (30 in inside diameter, 3/8 in plate, 36 in long,
+one seam in three passes) two ways at 1, 4 and 12 shells:
+
+- **Cut the blank to the mean diameter.** π × (30 + 0.375) = 95.426 in; less
+  a 1/16 in root gap, a 95.375 in blank. π × the inside diameter would be
+  1.178 in short, and π × the outside diameter 1.178 in long.
+- **Pre-bend the ends on the press brake**, with 90 minutes to find and prove
+  a die for the radius, or **roll with a 5 in flat at each end and trim them**
+  with a track torch: 38.3 lb more plate and two cuts on every shell.
+- **Pre-bending pays from 5 shells.** At 4 trimming is $1,780.96 against
+  $1,784.64 pre-bent; at 5 pre-bending is $2,168.65 against $2,196.30. One
+  shell is $534.92 trimmed against $632.71 pre-bent; at 12, pre-bent is
+  $404.71 each against $425.31.
+
+Every speed, pass count, allowance, time and rate in it is made up. A test in
+Job Shop Quote's code prices both routes with the app's costing engine (the
+plate by the pound from the blank's size, wire and gas as a bought cost a
+shell), checks every figure to the cent and checks the crossover at 4 and 5.
+The app has no rolling model, so the developed length, passes and weld times
+are the estimator's arithmetic, and the guide says so.
+
+## Update, 1 December 2026: cutting a thread or rolling it
+
+A drawing with an external thread on a turned part leaves the estimator a
+choice the RFQ does not make: single-point the thread on the lathe, with no
+extra setup, or turn a smaller blank and roll the thread between dies, with a
+long setup and a much shorter cycle. A new guide, [how to quote thread
+rolling](https://marisstella.app/jobshop/how-to-quote-thread-rolling), quotes
+a made-up 1018 stud with a 3/8-16 thread both ways at 25, 250 and 2,500
+studs:
+
+- **Single-point time is the returns, not the cut.** Twelve passes (ten
+  infeed, two spring) cut for under a hundredth of a minute each, but the
+  made-up retract and return of 0.05 min a pass is 84% of the 0.71 min
+  thread.
+- **Rolling time is the handling.** The dies form the thread in 15 stud
+  revolutions, 0.014 min at the stud's 1,078 rpm; the dies opening and
+  loading the part make up the rest of the 0.19 min.
+- **The setup decides the short run.** The roller's 60 min setup costs
+  $64.17 more than the threading tool's; cutting stays cheaper up to 70
+  studs and rolling wins from 71. At 2,500 studs the made-up price is $3.39
+  each rolled against $4.27 cut.
+
+The site's arithmetic is a small copy of the app's, and a test in Job Shop
+Quote's code prices both routes with the app's costing engine (inserts and
+die wear as bought costs per stud), checks every figure to the cent and the
+crossover at 70 and 71. The app times tapped holes from a CAD model but not
+external threads, so the threading and rolling minutes are the estimator's,
+and the guide says so. Every rate, speed, depth and die figure in it is made
+up and labelled so.
+
+## Update, 1 December 2026: quoting a honed bore by the stock you leave it
+
+A honed bore is priced less by the hone than by the boring before it: the
+stock left on the diameter sets the hone minutes and the stone wear on every
+part. A new guide, [how to quote
+honing](https://marisstella.app/jobshop/how-to-quote-honing), works a made-up
+1045 steel sleeve (2.25 in across, 4 in long, a 1.5000 in through bore) at 10,
+50 and 250, two ways: semi-finish bored and honed from 0.004 in, or
+finish-bored on the lathe first and honed from 0.001 in.
+
+- **Stock is time.** At the made-up removal rate of 0.001 in a minute, the
+  hone spends 5.00 minutes on a sleeve from 0.004 in and 2.00 from 0.001 in;
+  load, gauge and spark-out are a minute of each. The stones follow the
+  stock: 60 cents a sleeve against 15.
+- **The pass has a setup.** The finish-bore pass is 1.47 lathe minutes a
+  sleeve and 15 minutes to prove the bar, so at 10 sleeves the bored route is
+  still cheaper; from 14 sleeves the finish-bored route is ($484.40 against
+  $484.68), and at 250 it is $26.63 each against $28.24.
+- **The saving is only real if the bore is.** If the boring's taper,
+  out-of-round or feed marks are deeper than the stock, the hone reaches size
+  before they clean up and the part is scrap; the guide says so.
+
+Every stock, removal rate, feed, time, stone price and rate in it is made up.
+A test in Job Shop Quote's code prices both routes with the app's costing
+engine, checks every figure to the cent and checks the crossover either side.
+The app does not time a hone or choose the stock, so that arithmetic is the
+estimator's, and the guide says so.
+
+## Update, 1 December 2026: deep holes, and why pecking is mostly not cutting
+
+A long hole is priced by how its chips get out. A new guide, [how to quote
+gun drilling](https://marisstella.app/jobshop/how-to-quote-gun-drilling),
+works a made-up 4140 shaft (1.25 in across, 8 in long, a 0.375 in hole
+through it, 21 diameters deep) at 10, 100 and 500, two ways: peck drilled on
+the CNC lathe with an extra-long drill, or gun drilled in one pass.
+
+- **Pecking is mostly travel.** With a full retract the drill goes back to
+  the top after each of the 32 pecks and rapids down to where it stopped: 256
+  in of rapid travel for an 8 in hole. Cutting is 2.22 of the 4.14 minutes;
+  the rest is rapids and dwells. Twice the depth at the same peck is 1,024 in,
+  about four times.
+- **The gun drill wins a part and loses a lot.** It is about $1.60 cheaper a
+  shaft before markup, but its 60-minute setup costs $86.25 more a lot than
+  the long drill's. At 10 shafts pecking is $39.30 each against $46.17; from
+  50 shafts the gun drill is cheaper ($1,583.50 against $1,585.00), and at 500
+  it is $28.41 each against $29.99.
+
+Every speed, feed, peck, penetration rate, tool life and rate in it is made
+up. A test in Job Shop Quote's code prices both routes with the app's costing
+engine, checks every figure to the cent and checks the crossover either side.
+The app does not time drilling cycles, so that arithmetic is the estimator's,
+and the guide says so.
+
+## Update, 2 December 2026: black oxide, and when a price per pound stops working
+
+Small steel parts go down a black oxide line in bulk baskets, so per-pound
+price lists are common. A new guide, [how to quote black
+oxide](https://marisstella.app/jobshop/how-to-quote-black-oxide), works a
+made-up 1018 steel spacer (1.5 in across, a 3/4 in bore, 1 in long, 0.376 lb)
+at 100, 1,000 and 10,000, arriving clean from machining and arriving scaled
+from heat treat, then sets each quote beside a flat list of 75¢ a pound with
+a $125 lot minimum.
+
+- **Weight fills a bulk basket.** 50 lb ÷ 0.376 lb is 132 spacers a basket,
+  264 a trip of two baskets. A 45-minute trip is 0.1705 min a part, typed as
+  0.18; with a 15-minute pickle for scaled parts, 0.23.
+- **The small lot is the minimum either way.** 100 spacers come to $125 clean
+  or scaled, $3.32 a pound, so a per-pound list needs its lot minimum for
+  this order.
+- **The flat list loses on the big and the scaled orders.** At 10,000 clean
+  spacers the quote is $3,150 (84¢ a pound) and the list charges $2,823.02,
+  below the $3,124.26 cost. Scaled, the quote is $3,950 and the list charges
+  the same $2,823.02, $1,126.98 short, because the pickle adds time to every
+  trip while the steel weighs the same.
+
+Every rate, tank time, basket size, chemistry cost and list price in it is
+made up; the point is to work out a cost per pound from the trip before
+publishing a list. A test in Job Shop Quote's code prices both conditions
+with the app's costing engine and checks every figure to the cent. The app
+does not measure area, fill baskets or keep a per-pound list, so that
+arithmetic is the estimator's, and the guide says so.

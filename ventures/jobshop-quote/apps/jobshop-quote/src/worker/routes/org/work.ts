@@ -3,11 +3,15 @@
 import {
   copyLineFromSchema,
   createQuoteSchema,
+  customerAddressSchema,
   emailFollowUpSchema,
   emailQuoteSchema,
   fileUnitsSchema,
   followUpSettingsSchema,
+  invoiceBatchCsvSchema,
+  invoiceBatchIifSchema,
   invoiceCsvSchema,
+  invoiceIifSchema,
   logFollowUpSchema,
   outcomeSchema,
   quoteLinePatchSchema,
@@ -20,6 +24,8 @@ import {
   winLossQuerySchema,
 } from "@shared/api";
 import { computeCost } from "@shared/costing";
+import { ROLE_RANK } from "@shared/enums";
+import { form2SaveSchema } from "@shared/fai-forms";
 import { faiSaveSchema } from "@shared/fai-results";
 import { Hono } from "hono";
 import { createMiddleware } from "hono/factory";
@@ -27,7 +33,19 @@ import { z } from "zod";
 import { AppError, badRequest } from "../../lib/errors";
 import { validate } from "../../lib/validate";
 import { requireRole } from "../../middleware/tenant";
-import { quoteInvoiceCsv, quoteQuickBooks, sendQuoteInvoice } from "../../services/quickbooks";
+import { quoteCustomerAddress, saveQuoteCustomerAddress } from "../../services/customer-addresses";
+import {
+  clearQuoteFileExport,
+  quoteInvoiceCsv,
+  quoteInvoiceIif,
+  quoteQuickBooks,
+  sendQuoteInvoice,
+} from "../../services/quickbooks";
+import {
+  invoiceBatchCsv,
+  invoiceBatchIif,
+  invoiceBatchList,
+} from "../../services/quickbooks-batch";
 import {
   addLine,
   createQuote,
@@ -72,20 +90,26 @@ import {
   addFiles,
   addPart,
   characteristicsCsv,
+  clearRfqBodyText,
   createRfq,
+  createSampleRfq,
   deletePart,
+  deleteRfqFile,
   extractRfq,
   getFaiSheet,
   getFile,
   getRfq,
   listRfqs,
   measureFile,
+  removeSampleRfq,
   saveFaiSheet,
   setFileUnits,
   type UploadedFile,
   updatePart,
   updateRfq,
 } from "../../services/rfq";
+import { balloonedDrawing } from "../../services/rfq/balloons";
+import { faiFormsCsv, getFaiForms, saveFaiForm2 } from "../../services/rfq/fai-forms";
 import type { AppEnv } from "../../types";
 
 const est = requireRole("estimator");
@@ -143,9 +167,17 @@ export const rfqRoutes = new Hono<AppEnv>()
     const rfq = await createRfq(c.var.ctx, t.orgId, t.userId, { ...parsed.data, files: [] });
     return c.json(rfq, 201);
   })
+  .post("/sample", est, async (c) => {
+    const t = c.var.tenant;
+    return c.json(await createSampleRfq(c.var.ctx, t.orgId, t.userId), 201);
+  })
   .get("/:rfqId", async (c) =>
     c.json(await getRfq(c.var.ctx, c.var.tenant.orgId, c.req.param("rfqId"))),
   )
+  .delete("/:rfqId", est, async (c) => {
+    await removeSampleRfq(c.var.ctx, c.var.tenant.orgId, c.req.param("rfqId"));
+    return c.json({ ok: true });
+  })
   .patch("/:rfqId", est, validate("json", rfqCustomerPatchSchema), async (c) =>
     c.json(
       await updateRfq(c.var.ctx, c.var.tenant.orgId, c.req.param("rfqId"), c.req.valid("json")),
@@ -209,6 +241,68 @@ export const rfqRoutes = new Hono<AppEnv>()
       },
     });
   })
+  // First article, part 2b: AS9102 Forms 1 and 2 drafted from the RFQ, the shop and the drawing.
+  .get("/:rfqId/files/:fileId/forms-1-2.csv", async (c) => {
+    const { csv, fileName } = await faiFormsCsv(
+      c.var.ctx,
+      c.var.tenant.orgId,
+      c.req.param("rfqId"),
+      c.req.param("fileId"),
+    );
+    return new Response(`\uFEFF${csv}`, {
+      headers: {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": contentDisposition(fileName),
+        "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "private, no-store",
+      },
+    });
+  })
+  .get("/:rfqId/files/:fileId/first-article/forms", async (c) =>
+    c.json(
+      await getFaiForms(c.var.ctx, c.var.tenant.orgId, c.req.param("rfqId"), c.req.param("fileId")),
+    ),
+  )
+  .put(
+    "/:rfqId/files/:fileId/first-article/forms",
+    est,
+    validate("json", form2SaveSchema),
+    async (c) => {
+      const t = c.var.tenant;
+      return c.json(
+        await saveFaiForm2(
+          c.var.ctx,
+          t.orgId,
+          t.userId,
+          c.req.param("rfqId"),
+          c.req.param("fileId"),
+          c.req.valid("json"),
+        ),
+      );
+    },
+  )
+  // First article: the drawing with a numbered balloon beside each characteristic in the list.
+  .get("/:rfqId/files/:fileId/ballooned.pdf", async (c) => {
+    const { pdf, fileName, placed, unplaced, byZone, byClick } = await balloonedDrawing(
+      c.var.ctx,
+      c.var.tenant.orgId,
+      c.req.param("rfqId"),
+      c.req.param("fileId"),
+    );
+    return new Response(pdf as Uint8Array<ArrayBuffer>, {
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": contentDisposition(fileName),
+        "Content-Security-Policy": "default-src 'none'; sandbox",
+        "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "private, no-store",
+        "X-Balloons-Placed": String(placed),
+        "X-Balloons-Unplaced": unplaced.slice(0, 200).join(","),
+        "X-Balloons-By-Zone": byZone.slice(0, 200).join(","),
+        "X-Balloons-By-Click": byClick.slice(0, 200).join(","),
+      },
+    });
+  })
   // First article, part 2: the inspection screen for one drawing (results, accept / reject).
   .get("/:rfqId/files/:fileId/first-article", async (c) =>
     c.json(
@@ -252,6 +346,20 @@ export const rfqRoutes = new Hono<AppEnv>()
       ),
     ),
   )
+  // Controlled data (src/shared/controlled-data.ts): remove a file or the email text from an RFQ.
+  .delete("/:rfqId/files/:fileId", est, async (c) =>
+    c.json(
+      await deleteRfqFile(
+        c.var.ctx,
+        c.var.tenant.orgId,
+        c.req.param("rfqId"),
+        c.req.param("fileId"),
+      ),
+    ),
+  )
+  .delete("/:rfqId/body-text", est, async (c) =>
+    c.json(await clearRfqBodyText(c.var.ctx, c.var.tenant.orgId, c.req.param("rfqId"))),
+  )
   .delete("/:rfqId/parts/:partId", est, async (c) =>
     c.json(
       await deletePart(c.var.ctx, c.var.tenant.orgId, c.req.param("rfqId"), c.req.param("partId")),
@@ -291,6 +399,46 @@ export const quoteRoutes = new Hono<AppEnv>()
         "X-Content-Type-Options": "nosniff",
         "Cache-Control": "private, no-store",
         ...(truncated ? { "X-Truncated": "true" } : {}),
+      },
+    });
+  })
+  // Several won quotes in one QuickBooks import file (services/quickbooks-batch.ts). Any member,
+  // like the single-quote files: they hold only what the quote pages show. Each download records
+  // which quotes it carried (services/quickbooks-exports.ts).
+  .get("/invoice-batch", async (c) => c.json(await invoiceBatchList(c.var.ctx, c.var.tenant.orgId)))
+  .post("/quickbooks-batch.csv", validate("json", invoiceBatchCsvSchema), async (c) => {
+    const { csv, count } = await invoiceBatchCsv(
+      c.var.ctx,
+      c.var.tenant.orgId,
+      c.req.valid("json"),
+      c.var.tenant.userId,
+    );
+    const day = c.var.ctx.now().toISOString().slice(0, 10);
+    return new Response(`\uFEFF${csv}`, {
+      headers: {
+        "Content-Type": "text/csv; charset=utf-8",
+        "Content-Disposition": contentDisposition(`invoices-${count}-${day}-quickbooks.csv`),
+        "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "private, no-store",
+      },
+    });
+  })
+  .post("/quickbooks-batch.iif", validate("json", invoiceBatchIifSchema), async (c) => {
+    const { bytes, count } = await invoiceBatchIif(
+      c.var.ctx,
+      c.var.tenant.orgId,
+      c.req.valid("json"),
+      c.var.tenant.userId,
+    );
+    const day = c.var.ctx.now().toISOString().slice(0, 10);
+    return new Response(bytes, {
+      headers: {
+        "Content-Type": "application/octet-stream",
+        "Content-Disposition": contentDisposition(
+          `invoices-${count}-${day}-quickbooks-desktop.iif`,
+        ),
+        "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "private, no-store",
       },
     });
   })
@@ -342,6 +490,7 @@ export const quoteRoutes = new Hono<AppEnv>()
         c.req.param("quoteId"),
         c.req.param("lineId"),
         c.req.valid("json").sourceLineId,
+        c.req.valid("json").cycleTimes,
       ),
     ),
   )
@@ -405,7 +554,11 @@ export const quoteRoutes = new Hono<AppEnv>()
   // A follow-up email to the customer about the sent quote, logged as a follow-up once it is sent.
   .get("/:quoteId/follow-up-email", async (c) => {
     const t = c.var.tenant;
-    return c.json(await followUpEmailForm(c.var.ctx, t.orgId, t.userId, c.req.param("quoteId")));
+    return c.json(
+      await followUpEmailForm(c.var.ctx, t.orgId, t.userId, c.req.param("quoteId"), {
+        canSaveTemplate: ROLE_RANK[t.role] >= ROLE_RANK.admin,
+      }),
+    );
   })
   .post("/:quoteId/follow-up-email", est, validate("json", emailFollowUpSchema), async (c) => {
     const t = c.var.tenant;
@@ -448,6 +601,22 @@ export const quoteRoutes = new Hono<AppEnv>()
       },
     });
   })
+  // The customer's saved bill-to and ship-to (any member reads; estimators save): used on every
+  // later quote PDF and packing slip for this customer.
+  .get("/:quoteId/customer-address", async (c) =>
+    c.json(await quoteCustomerAddress(c.var.ctx, c.var.tenant.orgId, c.req.param("quoteId"))),
+  )
+  .put("/:quoteId/customer-address", est, validate("json", customerAddressSchema), async (c) =>
+    c.json(
+      await saveQuoteCustomerAddress(
+        c.var.ctx,
+        c.var.tenant.orgId,
+        c.req.param("quoteId"),
+        c.var.tenant.userId,
+        c.req.valid("json"),
+      ),
+    ),
+  )
   // Packing slip and certificate of conformance once a quote is won:
   // `?ship=YYYY-MM-DD&qty.<lineId>=N&lot.<lineId>=H123&signer=Name, title&to=line1%0Aline2&coc=0`.
   .get("/:quoteId/shipment.pdf", async (c) => {
@@ -473,16 +642,22 @@ export const quoteRoutes = new Hono<AppEnv>()
   )
   .post("/:quoteId/quickbooks", est, validate("json", sendQuoteInvoiceSchema), async (c) => {
     const t = c.var.tenant;
+    const body = c.req.valid("json");
     return c.json(
       await sendQuoteInvoice(
         c.var.ctx,
         t.orgId,
         c.req.param("quoteId"),
         t.userId,
-        c.req.valid("json").choices,
+        body.choices,
+        body.customerName,
       ),
     );
   })
+  // "Not imported": forget that this quote went into a QuickBooks file (services/quickbooks-exports.ts).
+  .delete("/:quoteId/quickbooks-file", async (c) =>
+    c.json(await clearQuoteFileExport(c.var.ctx, c.var.tenant.orgId, c.req.param("quoteId"))),
+  )
   // The same invoice as a QuickBooks Online import file, for a shop without the connection.
   .post("/:quoteId/quickbooks.csv", validate("json", invoiceCsvSchema), async (c) => {
     const body = c.req.valid("json");
@@ -492,11 +667,31 @@ export const quoteRoutes = new Hono<AppEnv>()
       c.req.param("quoteId"),
       body.choices,
       body.dueDays,
+      c.var.tenant.userId,
+      body.customerName,
     );
     return new Response(`\uFEFF${csv}`, {
       headers: {
         "Content-Type": "text/csv; charset=utf-8",
         "Content-Disposition": contentDisposition(`invoice-${docNumber}-quickbooks.csv`),
+        "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "private, no-store",
+      },
+    });
+  })
+  // The same invoice as a QuickBooks Desktop IIF file (Windows-1252, as Desktop reads it).
+  .post("/:quoteId/quickbooks.iif", validate("json", invoiceIifSchema), async (c) => {
+    const { bytes, docNumber } = await quoteInvoiceIif(
+      c.var.ctx,
+      c.var.tenant.orgId,
+      c.req.param("quoteId"),
+      c.req.valid("json"),
+      c.var.tenant.userId,
+    );
+    return new Response(bytes, {
+      headers: {
+        "Content-Type": "application/octet-stream",
+        "Content-Disposition": contentDisposition(`invoice-${docNumber}-quickbooks-desktop.iif`),
         "X-Content-Type-Options": "nosniff",
         "Cache-Control": "private, no-store",
       },

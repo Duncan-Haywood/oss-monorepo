@@ -8,6 +8,7 @@ import etsyStatementCsv from "../fixtures/etsy-statement.csv?raw";
 import poshCsv from "../fixtures/poshmark-my-sales-report.csv?raw";
 import shopifyOrdersCsv from "../fixtures/shopify-orders-export.csv?raw";
 import shopifyTxCsv from "../fixtures/shopify-payments-transactions.csv?raw";
+import walmartCsv from "../fixtures/walmart-recon-report.csv?raw";
 import { api, BASE, json, setupTenant } from "./helpers";
 
 type Summary = {
@@ -62,7 +63,9 @@ describe("auth + orgs", () => {
     const me = await json<{ memberships: { orgId: string; role: string }[] }>(
       await api("/api/me", { headers: { Cookie: cookie } }),
     );
-    expect(me.memberships).toEqual([{ orgId, orgName: "Sam's Resale", role: "owner" }]);
+    expect(me.memberships).toEqual([
+      { orgId, orgName: "Sam's Resale", role: "owner", sample: false },
+    ]);
   });
 
   it("rejects cross-origin writes and anonymous access", async () => {
@@ -135,9 +138,16 @@ describe("imports", () => {
     const { userId, orgId } = await setupTenant();
     const res = await upload(userId, orgId, "mercari_sales_report", poshCsv);
     expect(res.status).toBe(400);
-    const body = await json<{ error: { message: string; details: { field: string }[] } }>(res);
-    expect(body.error.message).toMatch(/Mercari Gross Sales Report/);
-    expect(body.error.details.map((d) => d.field)).toContain("itemId");
+    const body = await json<{
+      error: {
+        message: string;
+        details: { suggestedReport: string; missing: { field: string }[] };
+      };
+    }>(res);
+    // It names the report the file is (test/worker/wrong-report.test.ts), and keeps what was missing.
+    expect(body.error.message).toMatch(/not “Mercari: Gross Sales Report”/);
+    expect(body.error.details.suggestedReport).toBe("poshmark_my_sales_report");
+    expect(body.error.details.missing.map((d) => d.field)).toContain("itemId");
   });
 
   it("viewers cannot import", async () => {
@@ -408,7 +418,32 @@ describe("Amazon: the Date Range Report", () => {
     // Fees: 3.75 + 4.20 + 6.75 + 0.13 - 3.00 credited back + 3.21 x 2 storage - 8.50 reimbursement.
     expect(line("10")).toBe(975);
     // Part V: the selling plan (39.99) and the label bought through Amazon (6.10).
-    expect(line("27a")).toBe(4609);
+    expect(line("27b")).toBe(4609);
+  });
+});
+
+describe("Walmart: the reconciliation report", () => {
+  it("rebuilds sales from one row per amount and books them once, into the worksheet", async () => {
+    const { userId, orgId } = await setupTenant();
+    const first = await json<Summary>(
+      await upload(userId, orgId, "walmart_recon_report", walmartCsv, "recon.csv"),
+    );
+    expect(first).toMatchObject({ salesCreated: 3, chargesCreated: 2, rowsSkipped: 2 });
+    const again = await json<Summary>(
+      await upload(userId, orgId, "walmart_recon_report", walmartCsv),
+    );
+    expect(again).toMatchObject({ salesCreated: 0, chargesCreated: 0, duplicatesSkipped: 5 });
+
+    const ws = await json<{ lines: { line: string; amountCents: number | null }[] }>(
+      await api(`/api/orgs/${orgId}/reports/schedule-c?year=2026&mileageRate=70`, { as: userId }),
+    );
+    const line = (l: string) => ws.lines.find((x) => x.line === l)?.amountCents;
+    // Goods + shipping: (24.98 + 5.99) + 40.00. The tax Walmart withheld is not income.
+    expect(line("1")).toBe(7097);
+    expect(line("2")).toBe(2498);
+    // Commission 3.75 + 0.90 + 6.00, WFS 7.10, less 3.75 credited back on the return, WFS storage 4.25,
+    // less the 12.00 lost-stock reimbursement.
+    expect(line("10")).toBe(625);
   });
 });
 

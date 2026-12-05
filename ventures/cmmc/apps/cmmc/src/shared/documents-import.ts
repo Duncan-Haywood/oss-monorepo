@@ -14,7 +14,7 @@
 // members by name or email only when exactly one member matches.
 //
 // ISO 9001's text is copyrighted, so nothing here quotes it (docs/SOURCES.md, "Document control").
-import { IMPORT_MAX_BYTES, IMPORT_MAX_ROWS, parseCsv } from "./controls/csv-import";
+import { IMPORT_MAX_BYTES, IMPORT_MAX_ROWS, parseCsv } from "./controls/csv-parse";
 import {
   type DateOrder,
   type DateOrderRead,
@@ -398,7 +398,7 @@ export function planDocumentImport(
       });
       continue;
     }
-    seen.set(key, line);
+    // The number is claimed only when the row is imported (below): a row left out does not take it.
     const note = (message: string) => issues.push({ line, message: `${docNumber}: ${message}` });
     if (docNumber.length > DOC_NUMBER_MAX || !CLEAN.test(docNumber)) {
       note(
@@ -553,6 +553,7 @@ export function planDocumentImport(
       note(`${errors.join(" ")} The row is left out.`);
       continue;
     }
+    seen.set(key, line);
     plan.rows.push({
       line,
       ...fields,

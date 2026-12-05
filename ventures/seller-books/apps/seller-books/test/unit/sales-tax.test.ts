@@ -3,7 +3,9 @@
 import { parseCsv } from "@shared/csv";
 import {
   quarterOf,
+  type SalesTaxCellInput,
   SELLER_TAX_CAVEATS,
+  SELLER_TAX_CHANNELS,
   salesTaxCsvRows,
   sellerSalesTaxRows,
   taxCollector,
@@ -141,6 +143,51 @@ describe("the P&L's sales tax split", () => {
     const csv = salesTaxCsvRows(rows, (p) => p);
     expect(csv[1]?.[7]).toBe(SELLER_TAX_CAVEATS.shopify);
   });
+
+  it("counts Discogs' matched tax as the seller's, with the facilitator caveat", () => {
+    expect(taxCollector("discogs")).toBe("seller");
+    const rows = sellerSalesTaxRows(
+      buildPnl("2026-01-01", "2026-12-31", {
+        sales: [
+          sale({ platform: "discogs", date: "2026-04-01", itemCents: 2500, salesTaxCents: 150 }),
+        ],
+        charges: [],
+        expenses: [],
+      }).cells,
+    );
+    expect(rows.map((r) => [r.platform, r.taxCollectedCents])).toEqual([["discogs", 150]]);
+    const csv = salesTaxCsvRows(rows, (p) => p);
+    expect(csv[1]?.[7]).toBe(SELLER_TAX_CAVEATS.discogs);
+    expect(SELLER_TAX_CAVEATS.discogs).toMatch(/marketplace facilitator/);
+  });
+});
+
+describe("which seller-collected months get a row", () => {
+  const cell = (o: Partial<SalesTaxCellInput> = {}): SalesTaxCellInput => ({
+    platform: "shopify",
+    month: "2026-04",
+    sellerSalesTaxCents: 0,
+    sellerSalesTaxRefundedCents: 0,
+    itemSalesCents: 0,
+    shippingChargedCents: 0,
+    refundsCents: 0,
+    ...o,
+  });
+
+  it("drops a month with nothing in it, and keeps one with any single amount", () => {
+    expect(sellerSalesTaxRows([cell()])).toEqual([]);
+    for (const field of [
+      "sellerSalesTaxCents",
+      "sellerSalesTaxRefundedCents",
+      "itemSalesCents",
+      "shippingChargedCents",
+      "refundsCents",
+    ] as const) {
+      expect(sellerSalesTaxRows([cell({ [field]: 1 }), cell({ month: "2026-05" })])).toHaveLength(
+        1,
+      );
+    }
+  });
 });
 
 describe("Square refunds carry the tax handed back", () => {
@@ -172,5 +219,12 @@ describe("Square refunds carry the tax handed back", () => {
       "0.00",
       "",
     ]);
+  });
+});
+
+describe("OfferUp (column-mapped)", () => {
+  it("counts the tax on shipped OfferUp sales as OfferUp's: it collects it as the marketplace", () => {
+    expect(taxCollector("offerup")).toBe("marketplace");
+    expect(SELLER_TAX_CHANNELS).not.toContain("offerup");
   });
 });

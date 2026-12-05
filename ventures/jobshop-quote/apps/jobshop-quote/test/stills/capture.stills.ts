@@ -6,14 +6,15 @@
 //
 // Only what the hosted app does today is shown: AI reading of RFQs is not switched on there, so the
 // part is entered by hand and the blank and operations are typed on the quote line. Every name is
-// invented and the site's captions say so. The quote's figures are asserted against the hand check in
-// test/e2e/01-rfq-to-quote.spec.ts (same rate card, same part), so a still can never show a price the
-// arithmetic doesn't back.
+// invented and the site's captions say so. The quote's figures are asserted against a hand check:
+// test/e2e/01-rfq-to-quote.spec.ts's rate card and part, at the markups set below (labor 25%, material
+// 20%, outside 15%), worked in src/shared/costing.test.ts ("the marketing stills' bracket"), so a still
+// can never show a price the arithmetic doesn't back.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { card, field } from "../e2e/helpers";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -42,9 +43,61 @@ async function toSite(page: Page, name: string) {
   );
 }
 
+/** Fills the rate card's markups: labor as given, material 20%, outside services 15%. */
+async function setMarkups(page: Page, labor: string) {
+  const rules = card(page, "Shop and pricing rules");
+  await field(rules, "Labor markup %").fill(labor);
+  await field(rules, "Material markup %").fill("20");
+  await field(rules, "Outside service markup %").fill("15");
+}
+
+/** Opens the rate card, sets the markups and saves them. */
+async function saveMarkups(page: Page, orgPath: string, labor: string) {
+  await page.goto(`${orgPath}/rate-card`);
+  await setMarkups(page, labor);
+  await card(page, "Shop and pricing rules").getByRole("button", { name: "Save" }).click();
+  await settle(page);
+  await page.reload();
+  await expect(field(card(page, "Shop and pricing rules"), "Labor markup %")).toHaveValue(labor);
+}
+
 async function settle(page: Page) {
   await page.waitForLoadState("networkidle");
   await page.evaluate(() => document.fonts.ready);
+}
+
+/**
+ * Fails when a select's chosen option is wider than the box shows: the Machine select once read
+ * "Okuma LB30…" in the turned still at 1280 px. Measures the option text in the select's own font
+ * against its width less padding and the native arrow (about 24 px).
+ */
+async function expectSelectUnclipped(select: Locator) {
+  const room = await select.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    const ctx = document.createElement("canvas").getContext("2d");
+    if (!ctx) return 0;
+    ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    const text = el.querySelector("option:checked")?.textContent ?? "";
+    const box = el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight) - 24;
+    return box - ctx.measureText(text).width;
+  });
+  expect(room, "selected option is cut off").toBeGreaterThanOrEqual(0);
+}
+
+/**
+ * Fails when a field label wraps: at 1280 px the quote line's "Setup min" and "Cycle min/pc" labels
+ * once took two lines each and pushed their inputs off the Machine select's row. Compares each
+ * label span's height with one line of its own line-height. `labels` are plain words (unescaped).
+ */
+async function expectLabelsOneLine(scope: Locator, labels: string[]) {
+  for (const label of labels) {
+    const span = scope.locator("label > span", { hasText: new RegExp(`^${label}$`) }).first();
+    const lines = await span.evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return Math.round(el.getBoundingClientRect().height / parseFloat(cs.lineHeight));
+    });
+    expect(lines, `label "${label}" wraps`).toBe(1);
+  }
 }
 
 /** The viewport (not the full page): the site shows these at a fixed aspect ratio. */
@@ -83,18 +136,26 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
     await expect(machines.getByRole("cell", { name })).toBeVisible();
   }
   const materials = card(page, "Materials");
-  for (const [name, perLb, density, min] of [
-    ["Aluminum 6061-T6 plate", "4.50", "0.0975", "25"],
-    ["303 stainless bar", "6.20", "0.289", "40"],
-  ] as const) {
-    await field(materials, "Name").fill(name);
-    await field(materials, "$/lb").fill(perLb);
-    await field(materials, "Density lb/in³").fill(density);
-    await field(materials, "Scrap %").fill("10");
-    await field(materials, "Minimum charge $").fill(min);
-    await materials.getByRole("button", { name: "Add material" }).click();
-    await expect(materials.getByRole("cell", { name })).toBeVisible();
-  }
+  await field(materials, "Name").fill("Aluminum 6061-T6 plate");
+  await field(materials, "$/lb").fill("4.50");
+  await field(materials, "Density lb/in³").fill("0.0975");
+  await field(materials, "Scrap %").fill("10");
+  await field(materials, "Minimum charge $").fill("25");
+  await materials.getByRole("button", { name: "Add material" }).click();
+  await expect(materials.getByRole("cell", { name: "Aluminum 6061-T6 plate" })).toBeVisible();
+  // Bar stock by the foot, as a supplier's bar price list quotes it: $9.50/ft is the $6.20/lb the
+  // shop pays for 303, at 1.532 lb a foot of 0.75 in round. Bought in 12 ft bars with a 3 in
+  // remnant, so the turned part's breakdown says how many parts a bar makes and charges whole bars.
+  await field(materials, "Name").fill("303 stainless bar");
+  await field(materials, "Priced").selectOption("per_ft");
+  await field(materials, "$ per foot").fill("9.50");
+  await field(materials, "Stock size").fill("0.75 in round");
+  await field(materials, "Cut allowance (in)").fill("0.125");
+  await field(materials, "Bar length (in)").fill("144");
+  await field(materials, "Remnant (in)").fill("3");
+  await field(materials, "Minimum charge $").fill("40");
+  await materials.getByRole("button", { name: "Add material" }).click();
+  await expect(materials.getByRole("cell", { name: "303 stainless bar" })).toBeVisible();
   const finishing = card(page, "Finishing and outside services");
   await field(finishing, "Name").fill("Anodize Type II black");
   await field(finishing, "$ per part").fill("3");
@@ -118,6 +179,8 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
   await field(rules, "Terms (printed on quotes)").fill(
     "Net 30. FOB our dock. Material certs on request. Prices are for the quantities shown.",
   );
+  // A shop's ordinary markups (a new shop starts at 0%, which left Win/loss's markup tiles at 0.0%).
+  await setMarkups(page, "25");
   await rules.getByRole("button", { name: "Save" }).click();
   await settle(page);
   const logo = await page.evaluate(async () => {
@@ -204,19 +267,19 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
   await field(line, "Thickness in").fill("0.5");
   await line.getByRole("button", { name: "+ Operation" }).click();
   await field(line, "Op").fill("Op 10 mill");
-  await field(line, "Setup min").fill("60");
-  await field(line, "Cycle min/pc").fill("12");
+  await field(line, "Setup").fill("60");
+  await field(line, "Cycle").fill("12");
   await line.getByRole("button", { name: "Save line" }).click();
   await expect(line.getByText("priced", { exact: true })).toBeVisible();
 
-  // The hand check in 01-rfq-to-quote.spec.ts: unit $46.40 / $26.80 / $25.85, total $464 / $1,340 /
-  // $2,585.
+  // The hand check in costing.test.ts: unit $56.35 / $33.05 / $31.87, total $563.50 / $1,652.50 /
+  // $3,187.00 (01-rfq-to-quote.spec.ts's $46.40 / $26.80 / $25.85 at 0% markups).
   const rows = line.locator("table tbody tr");
   await expect(rows).toHaveCount(3);
   for (const [i, unit, total] of [
-    [0, "$46.40", "$464.00"],
-    [1, "$26.80", "$1,340.00"],
-    [2, "$25.85", "$2,585.00"],
+    [0, "$56.35", "$563.50"],
+    [1, "$33.05", "$1,652.50"],
+    [2, "$31.87", "$3,187.00"],
   ] as const) {
     await expect(rows.nth(i).locator("td").nth(7)).toHaveText(unit);
     await expect(rows.nth(i).locator("td").nth(8)).toHaveText(total);
@@ -225,6 +288,8 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
   // The quote line from its heading down: inputs on the left, the priced table and breakdown right.
   await line.evaluate((el) => el.scrollIntoView({ block: "start" }));
   await page.evaluate(() => window.scrollBy(0, -16));
+  await expectSelectUnclipped(field(line, "Machine"));
+  await expectLabelsOneLine(line, ["Machine", "Op", "Setup", "Cycle"]);
   await shot(page, "quote-line-desktop");
 
   // The same quote on a phone, in the same signed-in session.
@@ -272,19 +337,21 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
   await c.goto(linkPath);
   await expect(c.getByText("Example Precision", { exact: true })).toBeVisible();
   // The customer's page carries the prices, never the costs behind them.
-  for (const unit of ["$46.40", "$26.80", "$25.85"])
+  for (const unit of ["$56.35", "$33.05", "$31.87"])
     await expect(c.getByText(unit).first()).toBeVisible();
   await expect(c.getByText("$95.00")).toHaveCount(0);
   await settle(c);
-  // Down to the "Sent with" line under the cards (the legal links below it are left out).
-  const sentWith = await c.getByText(/^Sent with /).boundingBox();
-  if (!sentWith) throw new Error("the customer page's footer line is missing");
+  // Down to the bottom of the accept card, so the still stops at the accept button: the terms card
+  // and footer below it would make the site's home band a phone-length column at desktop width, and
+  // the terms are already on the PDF still beside it.
+  const accept = await card(c, "Accept this quote").boundingBox();
+  if (!accept) throw new Error("the customer page's accept card is missing");
   await c.screenshot({
     path: join(OUT, "customer-quote-phone.png"),
     fullPage: true,
     animations: "disabled",
     caret: "hide",
-    clip: { x: 0, y: 0, width: 390, height: Math.ceil(sentWith.y + sentWith.height + 20) },
+    clip: { x: 0, y: 0, width: 390, height: Math.ceil(accept.y + accept.height + 12) },
   });
 
   // The PDF as sent, first page, rasterised by poppler's pdftoppm (Chromium's headless mode has no
@@ -323,6 +390,8 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
 
   // The quote log: three more made-up RFQs quoted the same way, one won, one lost, one still a
   // draft, so the log, its totals and the follow-up list show a shop's week rather than one quote.
+  // The rush job is quoted at 45% labor markup (the rate card's markups are shop-wide, so they are
+  // raised for it and put back after), so Win/loss's markup bands and tiles have two figures to show.
   const more = [
     {
       subject: "Sensor plates",
@@ -351,6 +420,7 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
       setup: "40",
       cycle: "15",
       outcome: "lost",
+      laborMarkup: "45",
     },
     {
       subject: "Fixture blocks",
@@ -367,7 +437,10 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
       outcome: "draft",
     },
   ] as const;
+  let sensorPlatesUrl = "";
   for (const m of more) {
+    const rush = "laborMarkup" in m ? m.laborMarkup : null;
+    if (rush) await saveMarkups(page, orgPath, rush);
     await page.getByRole("link", { name: "RFQs" }).click();
     const rfq = card(page, "New RFQ");
     await field(rfq, "Subject").fill(m.subject);
@@ -404,10 +477,11 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
     await field(ln, "Thickness in").fill(m.t);
     await ln.getByRole("button", { name: "+ Operation" }).click();
     await field(ln, "Op").fill("Op 10 mill");
-    await field(ln, "Setup min").fill(m.setup);
-    await field(ln, "Cycle min/pc").fill(m.cycle);
+    await field(ln, "Setup").fill(m.setup);
+    await field(ln, "Cycle").fill(m.cycle);
     await ln.getByRole("button", { name: "Save line" }).click();
     await expect(ln.getByText("priced", { exact: true })).toBeVisible();
+    if (m.outcome === "won") sensorPlatesUrl = page.url();
     if (m.outcome === "draft") continue;
     await page.getByRole("button", { name: "Mark sent" }).click();
     const outcome = card(page, "Outcome");
@@ -420,18 +494,144 @@ test("stills of a made-up machine shop quote", async ({ page, browser }) => {
       await outcome.getByRole("button", { name: "Lost", exact: true }).click();
     }
     await expect(page.getByText(m.outcome, { exact: true }).first()).toBeVisible();
+    if (rush) await saveMarkups(page, orgPath, "25");
   }
   await page.goto(orgPath);
   await expect(card(page, "Quote log").getByRole("row")).toHaveCount(5);
   await shot(page, "quote-log-desktop");
 
+  // Shop load and win/loss, after the quote log still so it keeps its four quotes as they were. The
+  // first quote (sent, above) is won too, and both won jobs get a quantity ordered and a due date a
+  // few weeks out, so shop load has two open jobs on the mill; a lathe job follows the Win/loss still.
+  // The dates follow the day the stills are taken; the site's captions say so.
+  const isoIn = (d: number) => new Date(Date.now() + d * 86_400_000).toISOString().slice(0, 10);
+  await page.goto(quoteUrl);
+  const firstOutcome = card(page, "Outcome");
+  await field(firstOutcome, "PO number").fill("PO-2291");
+  await firstOutcome.getByRole("button", { name: "Won", exact: true }).click();
+  await expect(page.getByText("won", { exact: true }).first()).toBeVisible();
+  for (const [url, ordered, dueIn] of [
+    [quoteUrl, "50", 21],
+    [sensorPlatesUrl, "100", 14],
+  ] as const) {
+    await page.goto(url);
+    const job = card(page, /^Job$/);
+    await expect(job).toBeVisible();
+    await field(job, "Due").fill(isoIn(dueIn));
+    await job.getByLabel(/quantity ordered$/).fill(ordered);
+    await job.getByRole("button", { name: "Save job" }).click();
+    await settle(page);
+  }
+  // Win/loss before the turned part below is won, so the still keeps its three decided quotes.
+  await page.goto(`${orgPath}/win-loss`);
+  await expect(page.getByRole("heading", { level: 1, name: "Win/loss" })).toBeVisible();
+  await expect(page.getByText("2 won / 3 decided")).toBeVisible();
+  await shot(page, "win-loss-desktop");
+
+  // A turned part for the lathe, so shop load has two machines loaded rather than a busy mill and
+  // an idle lathe: 303 stainless round bar, 0.75 in across and 2.25 in a part (with the cut-off),
+  // bought by the foot in 12 ft bars (59 parts a bar after the cut allowance and remnant),
+  // one turning op on the Okuma, quoted at 50, 200 and 500 and won at 200, due in 18 days. Its priced
+  // line is the turned-part still: figures hand-checked in costing.test.ts ("the marketing stills'
+  // turned valve stem").
+  await page.getByRole("link", { name: "RFQs" }).click();
+  const turnedRfq = card(page, "New RFQ");
+  await field(turnedRfq, "Subject").fill("Valve stems");
+  await field(turnedRfq, "Paste the RFQ email").fill("Please quote VS-75, drawing attached.");
+  await turnedRfq.getByRole("button", { name: "Create and extract" }).click();
+  await page.waitForURL(/\/rfqs\/[^/]+$/);
+  await expect(page.getByRole("heading", { level: 1, name: "Valve stems" })).toBeVisible();
+  const turnedWho = card(page, "Customer");
+  await field(turnedWho, "Company").fill("Sample Fluidics Inc.");
+  await field(turnedWho, "Contact").fill("Lee Sample");
+  await turnedWho.getByRole("button", { name: "Save" }).click();
+  await settle(page);
+  while ((await parts.count()) > 0) {
+    const n = await parts.count();
+    await parts.first().getByRole("button", { name: "Remove" }).click();
+    await expect(parts).toHaveCount(n - 1);
+  }
+  await page.getByRole("button", { name: "Add part by hand" }).click();
+  await field(parts.first(), "Part number").fill("VS-75");
+  const turned = card(page, /^VS-75/);
+  await field(turned, "Description").fill("Valve stem");
+  await field(turned, "Quantities").fill("50, 200, 500");
+  await field(turned, "Rate-card material").selectOption({ label: "303 stainless bar" });
+  await turned.getByRole("button", { name: "Save" }).click();
+  await settle(page);
+  await turned.getByRole("button", { name: "Confirm" }).click();
+  await expect(turned.getByText("confirmed", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Quote 1 confirmed part" }).click();
+  await page.waitForURL(/\/quotes\/[^/]+$/);
+  const turnedLine = card(page, /^VS-75/);
+  await field(turnedLine, "Blank").selectOption({ label: "Round bar (Ø×L in)" });
+  await field(turnedLine, "Diameter in").fill("0.75");
+  await field(turnedLine, "Length in").fill("2.25");
+  await turnedLine.getByRole("button", { name: "+ Operation" }).click();
+  await field(turnedLine, "Machine").selectOption({ label: "Okuma LB3000 lathe" });
+  await field(turnedLine, "Op").fill("Op 10 turn");
+  await field(turnedLine, "Setup").fill("45");
+  await field(turnedLine, "Cycle").fill("4");
+  await turnedLine.getByRole("button", { name: "Save line" }).click();
+  await expect(turnedLine.getByText("priced", { exact: true })).toBeVisible();
+  const turnedRows = turnedLine.locator("table tbody tr");
+  await expect(turnedRows).toHaveCount(3);
+  for (const [i, unit, total] of [
+    [0, "$13.46", "$673.00"],
+    [1, "$11.98", "$2,396.00"],
+    [2, "$11.41", "$5,705.00"],
+  ] as const) {
+    await expect(turnedRows.nth(i).locator("td").nth(7)).toHaveText(unit);
+    await expect(turnedRows.nth(i).locator("td").nth(8)).toHaveText(total);
+  }
+  await expect(turnedLine.getByText(/59 parts per bar, whole bars charged/)).toBeVisible();
+  await turnedLine.evaluate((el) => el.scrollIntoView({ block: "start" }));
+  await page.evaluate(() => window.scrollBy(0, -16));
+  await expectSelectUnclipped(field(turnedLine, "Machine"));
+  await expectLabelsOneLine(turnedLine, ["Machine", "Op", "Setup", "Cycle"]);
+  await shot(page, "quote-line-turned-desktop");
+  await page.getByRole("button", { name: "Mark sent" }).click();
+  const turnedOutcome = card(page, "Outcome");
+  await field(turnedOutcome, "PO number").fill("PO-4460");
+  await turnedOutcome.getByRole("button", { name: "Won", exact: true }).click();
+  await expect(page.getByText("won", { exact: true }).first()).toBeVisible();
+  const turnedJob = card(page, /^Job$/);
+  await expect(turnedJob).toBeVisible();
+  await field(turnedJob, "Due").fill(isoIn(18));
+  await turnedJob.getByLabel(/quantity ordered$/).fill("200");
+  await turnedJob.getByRole("button", { name: "Save job" }).click();
+  await settle(page);
+
+  await page.goto(`${orgPath}/shop-load`);
+  const loadMachines = card(page, "Machines");
+  for (const [name, hours] of [
+    ["Haas VF-2", "16"],
+    ["Okuma LB3000 lathe", "8"],
+  ] as const) {
+    const row = loadMachines.getByRole("row").filter({ hasText: name });
+    await row.getByLabel("Hours per day").fill(hours);
+    await row.getByRole("button", { name: "Save" }).click();
+    await settle(page);
+  }
+  await expect(card(page, "Open jobs (3)")).toBeVisible();
+  await expect(loadMachines.getByRole("row").filter({ hasText: "Haas VF-2" })).toContainText(
+    "2 jobs",
+  );
+  await expect(
+    loadMachines.getByRole("row").filter({ hasText: "Okuma LB3000 lathe" }),
+  ).toContainText("1 job");
+  await shot(page, "shop-load-desktop");
+
   for (const name of [
     "quote-log-desktop",
     "rate-card-desktop",
     "quote-line-desktop",
+    "quote-line-turned-desktop",
     "quote-phone",
     "customer-quote-phone",
     "customer-pdf",
+    "shop-load-desktop",
+    "win-loss-desktop",
   ])
     await toSite(page, name);
   expect(orgPath).toMatch(/^\/app\//);

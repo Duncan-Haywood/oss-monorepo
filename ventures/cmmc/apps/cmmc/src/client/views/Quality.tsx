@@ -1,6 +1,7 @@
 // ISO 9001:2015 clause checklist on the same evidence as the CMMC requirements.
 // Everyone reads it; recording needs the Level 2 + Quality plan (the server's 402 is the gate).
 import {
+  type AerospaceClauseDto,
   ISO9001_SECTIONS,
   type Iso9001Section,
   QUALITY_STATUS_LABEL,
@@ -54,7 +55,13 @@ export function QualityView({
   const memberList = members.data?.items ?? [];
   const canRecord = info.plan.quality && info.role !== "viewer";
   const r = data.data?.readiness;
-  const current = data.data?.items.find((i) => i.id === selected) ?? null;
+  const aero = data.data?.aerospace;
+  const [showAero, setShowAero] = useState(false);
+  const aeroOpen = showAero || aero?.started === true;
+  const current: QualityClauseDto | AerospaceClauseDto | null =
+    data.data?.items.find((i) => i.id === selected) ??
+    aero?.items.find((i) => i.id === selected) ??
+    null;
   return (
     <div className="space-y-4">
       {!info.plan.quality && <QualityReadOnly info={info} onUpgrade={onUpgrade} />}
@@ -141,6 +148,68 @@ export function QualityView({
                 </div>
               );
             })}
+            {aero && (
+              <div className="border-t border-stone-200 pt-3">
+                <h3 className="mb-1 flex items-center justify-between gap-2 text-xs font-semibold uppercase tracking-wide text-stone-500">
+                  <span>AS9100D aerospace additions</span>
+                  {!aero.started && (
+                    <button
+                      type="button"
+                      className="text-xs font-normal normal-case text-brand-700 underline"
+                      aria-expanded={aeroOpen}
+                      onClick={() => setShowAero((v) => !v)}
+                    >
+                      {aeroOpen ? "Hide" : "Show"}
+                    </button>
+                  )}
+                </h3>
+                {!aeroOpen ? (
+                  <p className="px-2 text-xs text-stone-600">
+                    {aero.items.length} sub-clauses AS9100D adds for aviation, space and defence
+                    work (risk, configuration, counterfeit parts, first article). Not counted in the
+                    ISO 9001 figures above.
+                  </p>
+                ) : (
+                  <>
+                    <p className="px-2 pb-1 text-xs text-stone-600">
+                      {aero.readiness.percentInPlace === null
+                        ? "Not assessed yet."
+                        : `${aero.readiness.percentInPlace}% in place`}
+                      {aero.readiness.gaps > 0 && `, ${aero.readiness.gaps} gap(s)`}. Counted apart
+                      from ISO 9001. {aero.verification.note}
+                    </p>
+                    <ul className="divide-y divide-stone-100">
+                      {aero.items.map((c) => (
+                        <li key={c.id}>
+                          <button
+                            type="button"
+                            onClick={() => setSelected(c.id)}
+                            aria-current={selected === c.id ? "true" : undefined}
+                            className={`flex w-full items-start justify-between gap-2 px-2 py-1.5 text-left text-sm hover:bg-stone-50 ${selected === c.id ? "bg-brand-50" : ""}`}
+                          >
+                            <span className="min-w-0">
+                              <span className="font-mono text-xs text-stone-500">{c.number}</span>{" "}
+                              {c.title}
+                              {!c.headingChecked && (
+                                <span className="ml-1 text-xs text-stone-500">
+                                  (our description)
+                                </span>
+                              )}
+                              {c.evidence.length > 0 && (
+                                <span className="ml-1 text-xs text-stone-500">
+                                  ({c.evidence.length} file{c.evidence.length === 1 ? "" : "s"})
+                                </span>
+                              )}
+                            </span>
+                            <QBadge status={c.status} />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </div>
+            )}
           </div>
         </Card>
         {current ? (
@@ -202,10 +271,11 @@ function ClauseDetail({
   members,
 }: {
   orgId: string;
-  clause: QualityClauseDto;
+  clause: QualityClauseDto | AerospaceClauseDto;
   canRecord: boolean;
   members: Member[];
 }) {
+  const aerospace = "headingChecked" in clause;
   const qc = useQueryClient();
   const [status, setStatus] = useState<QualityStatus>(clause.status);
   const [notes, setNotes] = useState(clause.notes);
@@ -284,16 +354,26 @@ function ClauseDetail({
   const linked = new Set(clause.evidence.map((e) => e.id));
   const linkable = (files.data?.items ?? []).filter((f) => !linked.has(f.id));
   return (
-    <Card title={`${clause.number} ${clause.title}`}>
+    <Card title={`${aerospace ? "AS9100D " : ""}${clause.number} ${clause.title}`}>
       <div className="space-y-4">
         <div className="text-sm text-stone-700">
           <p>
             <span className="font-medium">What shops usually keep:</span> {clause.prompt}
           </p>
           <p className="mt-1 text-xs text-stone-500">
-            Our reminder, not the standard's text. Read clause {clause.number} in your copy of ISO
-            9001:2015.
+            {aerospace
+              ? `Our reminder, not the standard's text. Read clause ${clause.number} in your copy of AS9100D or EN 9100:2018.`
+              : `Our reminder, not the standard's text. Read clause ${clause.number} in your copy of ISO 9001:2015.`}
+            {aerospace &&
+              !clause.headingChecked &&
+              " The heading here is our description; your copy prints the standard's own."}
           </p>
+          {aerospace && clause.seeAlso.length > 0 && (
+            <p className="mt-1 text-xs text-stone-600">
+              The records often already live on the {clause.seeAlso.join(", ")} tab
+              {clause.seeAlso.length === 1 ? "" : "s"}: link those files here.
+            </p>
+          )}
           {clause.relatedControls.length > 0 && (
             <p className="mt-1 text-xs text-stone-600">
               Evidence on {clause.relatedControls.join(", ")} often serves this clause too and is

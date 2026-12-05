@@ -11,6 +11,8 @@ PayApps is a hosted pay-application tool for subcontractors: your schedule of va
 
 [Start free on one job](https://payapps.marisstella.app/?signup&from=payapps-site) [See what it does](https://marisstella.app/payapps/features)
 
+[See it in the app: screenshots of a sample job](#shots-h)
+
 Worked example Application #2, period to Oct 31 · a made-up electrical job
 
 LineScheduledComplete
@@ -31,15 +33,21 @@ $41,000.00
 $23,000.00
 0%
 
-Completed and stored to date$102,100.00
+5 Exam-room circuits (CO 1)
+$9,500.00
+50%
 
-Retainage held (10%)−$10,210.00
+Contract sum to date (CO 1 +$9,500.00)$219,500.00
+
+Completed and stored to date$106,850.00
+
+Retainage held (10%)−$10,685.00
 
 Less previous certificates−$52,560.00
 
-Current payment due$39,330.00
+Current payment due$43,605.00
 
-Figures computed by the same pay-app math the app runs. Line 3's fixtures are stored on site, not yet installed: they count toward the total and carry retainage.
+Figures computed by the same pay-app math the app runs. Line 3's fixtures are stored on site, not yet installed: they count toward the total and carry retainage. Line 5 is change order 1, approved Oct 14, so it bills on this application.
 
 ## What it looks like in the app
 
@@ -51,10 +59,26 @@ The continuation sheet (open it for full size). Type this month's work and store
 The summary on a phone, for checking the numbers from the truck before you send it.
 
 [](https://marisstella.app/payapps/shots/job-desktop.webp)
-The job: its schedule of values, locked once the first application went out, the exports GC portals ask for, and change orders below.
+The job: every application with its status and amount due, and the schedule of values with each line's original and current value, so a line a change order opened shows where it came from.
 
 [](https://marisstella.app/payapps/shots/cash-desktop.webp)
 Cash and retainage across every job: application #1 is paid, so what is left is the 10% held on it, and the report says how long it has been held.
+
+[](https://marisstella.app/payapps/shots/change-order-desktop.webp)
+The change order log: CO 1 was approved on Oct 14, inside application #2's period, so its new line bills on #2 and the summary's line 2 shows +$9,500.00.
+
+### On the Crew plan: lien waivers and QuickBooks
+
+Application #1 again, after the GC's check came in. The unconditional waiver it now needs is drafted on Arizona's statutory form, and the invoice and the payment go to QuickBooks Online without typing either twice. See [pricing](https://marisstella.app/payapps/pricing) for what each plan includes.
+
+[](https://marisstella.app/payapps/shots/lien-waivers-desktop.webp)
+Lien waivers on application #1: the conditional waiver is marked sent on Sep 30, the day it went out with the application, and with the check recorded the card asks for the unconditional one, drafted on Arizona's statutory form for the amount actually paid.
+
+[](https://marisstella.app/payapps/shots/quickbooks-desktop.webp)
+Application #1 as the invoice it becomes in QuickBooks: each line's work, the 10% retainage on its own line, and line 8 as the total. Nothing is sent until you press the button.
+
+[](https://marisstella.app/payapps/shots/quickbooks-sent-desktop.webp)
+After the button: the invoice is in QuickBooks, and the GC's check 10418, recorded once in PayApps, is applied to it there, so the invoice's open balance in QuickBooks matches PayApps without typing the payment twice.
 
 ## What billing day looks like for a lot of subs
 
@@ -135,13 +159,13 @@ Each job starts from the SOV in your subcontract, with the contract sum and reta
 
 - Import your own .xlsx, CSV or PDF bid breakdown (a PDF printed from Excel or an estimating program, or a scan: a searchable PDF's text layer is read, and a scan of pictures only, even one fed in sideways or upside down, is read by OCR in your browser, up to ten pages, with a note to check it against the paper): the file is read in your browser and never uploaded, title blocks, division headings, subtotals and totals are left out (each listed with its row), and the sheet's own total is checked against its lines and the contract sum
 - Or paste rows from Excel or Google Sheets, copy another job's lines, or type them in
-- Starting mid-job? Enter your last application from the old spreadsheet or software as the opening balance and carry on from the next number
+- Starting mid-job? Enter your last application from the old spreadsheet or software as the opening balance and carry on from the next number, or fill it from that application's continuation sheet (.xlsx or CSV, read in your browser): work completed per line, line 6 and line 5a, and retainage already released on a finished line, each shown for you to check before saving
 - GC on Procore asking for a detailed subcontractor SOV? Choose the CSV template the GC's commitment gives you, place each of your lines under one of their positions, see the totals against theirs, and download the filled template to import; save the placement with the job for the monthly Procore invoice. Columns and the GC's cells are kept as they are; built from Procore's published instructions, not yet tried on a live Procore project
 - GC on GCPay asking for your schedule of values breakdown? Download it as the Excel file GCPay's Upload button takes (Item Number, Description and Value, base contract only, as GCPay's subcontractor guide sets out), with a check that the lines add up to the contract amount before GCPay refuses the submission. Built from GCPay's published subcontractor guide, not yet tried on a live GCPay project
 - Unit-price contracts: give a line its quantity, unit and unit price (3,400 LF of curb at $18.25) and bill it each month by the quantity installed. The dollars are always quantity × unit price to the cent, the quantity to date is on the screen, the CSV and the PDF, and GCPay's five-column unit-price SOV (Units, Unit Description, Unit Value) downloads from the same job
 
 [](https://marisstella.app/payapps/shots/job-desktop.webp)
-The job: its schedule of values, locked once the first application went out, the exports GC portals ask for, and change orders below.
+The job: every application with its status and amount due, and the schedule of values with each line's original and current value, so a line a change order opened shows where it came from.
 
 [More on schedule of values](https://marisstella.app/payapps/schedule-of-values-software)
 
@@ -156,11 +180,10 @@ Enter work completed this period and materials presently stored per line; the co
 - Summary page: original contract sum, net change by change orders, total completed and stored to date, retainage, less previous certificates, current payment due
 - PDF in a familiar application-and-continuation-sheet layout (our own layout, not an AIA document), plus CSV
 - Draft, submitted, certified and paid, with the GC's certified amount where it differs; history that can't be rewritten
-- Lender, title company or owner asking for a contractor's sworn statement (the Illinois and Michigan kind)? The job's sworn statement page lists everyone who supplied labor or material, prefilled from its purchase orders and subcontracts, checked against the contract sum and the pay app's amount due, and prints as a PDF with a jurat for the notary. The list of parties and what each was paid is saved with the job, so next month's statement starts from this month's on any computer. Which statement a draw needs, and whether it is complete, is yours to check
+- Lender, title company or owner asking for a contractor's sworn statement (the Illinois and Michigan kind)? The job's sworn statement page lists everyone who supplied labor or material, prefilled from its purchase orders and subcontracts, checked against the contract sum and the pay app's amount due, and prints as a PDF with a jurat for the notary. The list of parties and what each was paid is saved with the job, so next month's statement starts from this month's on any computer. Each statement you print is kept with its pay application, so last month's prints again exactly as it was sent, and next month's is checked against it for a party dropped or paid to date going down. Which statement a draw needs, and whether it is complete, is yours to check
 - GC wants it notarized? Turn on the notary block for that job and the summary page carries a jurat with blanks and a seal box under your signature
 - Attach the backup to each pay app: stored-material invoices, certified payroll, insurance certificates, photos, the signed copy the GC returns
-- Keep your certificates of insurance (general liability, auto, workers' comp, umbrella and others) with their policy dates: a note on the projects page 30 days before one expires, and a warning on any draft pay app dated on or after an expiry, or within 30 days before it, so a lapsed certificate doesn't hold up the payment. Tick which jobs' GCs hold each certificate: the renewal then lists every GC to send it to, drafts the email to each one from the certificate's details (you attach the PDF and send it from your own mail), and each pay app says whether its GC has the certificate on file. Type what each job's subcontract requires (coverages, minimum limits, additional insured, waiver of subrogation, primary and non-contributory, whether an umbrella may count), or read it from the subcontract's insurance exhibit PDF in your browser, each value shown with the sentence it came from for you to check, and each requirement shows as met or as a gap in words, on the job and on its draft pay app. It checks what you typed from the certificate, not the policy itself
-- Keep your other compliance papers beside them: contractor's licenses by state with class and number, business license, W-9 (the date you signed it; the tax ID number is never a typed field), bonding letter, safety program, EMR letter, OSHA 300A summary and DBE/MBE/WBE certifications. Keep each one's file with it (the license card, the bonding letter PDF, and the signed W-9 only if you choose) and add it to a pay application's backup in one click. The same 30-day note and pay app warning when one with an expiry date is about to lapse, and the whole list as text to paste into a GC's prequalification form. It reads what you type and does not check a license with the state board
+- Certificates of insurance, licenses and your other compliance papers, with their expiry warnings on the pay app, are under Insurance certificates and Licenses and compliance documents, below
 - One PDF to send the GC: the application, an index of every attached file and the page it starts on, then the PDF and photo backup, every page numbered (files a PDF can't hold, like spreadsheets, are listed to send separately); change orders get the same packet with their pricing backup
 
 [](https://marisstella.app/payapps/shots/pay-app-2-desktop.webp)
@@ -187,6 +210,10 @@ Built · in testing
 Approved change orders add to or deduct from existing lines, or create new ones, and flow into the next pay app, counted in the period they were approved so the summary page matches the GC's records.
 
 - The change-order log per job, with approval dates
+- Type what the change adds to your cost next to its price: when the GC approves it, the line's job-cost budget moves by that amount (by labor, material and the rest when it came from a revised takeoff), so new scope is not reported as an overrun
+
+[](https://marisstella.app/payapps/shots/change-order-desktop.webp)
+The change order log: CO 1 was approved on Oct 14, inside application #2's period, so its new line bills on #2 and the summary's line 2 shows +$9,500.00.
 
 [More on change orders](https://marisstella.app/payapps/change-order-tracking)
 
@@ -224,19 +251,83 @@ Built · in testing
 
 ## Lien waivers per pay app
 
-Track the waiver each payment needs (conditional or unconditional, progress or final), prefilled from the job and the amount, and marked sent. Crew plan and up.
+Track the waiver each payment needs (conditional or unconditional, progress or final), prefilled from the job and the amount, and marked sent on the day it went out. Crew plan and up.
 
 - Prints the state's statutory form where we have checked the text against the statute: Arizona, California, Florida, Georgia, Michigan, Mississippi, Nevada, Texas, Utah and Wyoming, plus Missouri's residential final waiver and Massachusetts' partial waiver and subordination of lien (its pay-app lines filled from the application); a general form in states with no statutory form
 - Once a payment arrives, a reminder for the unconditional waiver you now owe, for the amount actually paid
-- The lien deadline on every job (every plan): the last day to record a mechanics lien in Arizona, California, Colorado, Florida, Georgia, Michigan, Minnesota, Nevada, New York, North Carolina, Ohio, Oregon, Texas, Utah, Virginia or Washington, from the property's state and your last day on site, with the statute cited, and a warning on the cash page and in the weekly email 45 days ahead on any job that still owes you money
-- Public jobs (every plan): on a federal job, the Miller Act payment bond dates in place of a lien date (the 90-day notice to the prime and the one-year limit on the suit, 40 U.S.C. § 3133(b)), and in Crew and up the 90-day notice itself drafted from the job (the unpaid amount with retainage, the sub you worked for, your last day) and printed as a PDF; on a state or local job, the state's payment bond claim steps (the notices and the suit limit) dated from your last day and the public body's acceptance in Texas, Florida, New York, Virginia, Washington, Arizona, North Carolina and Ohio, and your retainage checked against the state's cap on public work in 25 states, with the statute linked
-- Preliminary notices from the job page where the statute sets the wording or contents: California (private works), Florida's Notice to Owner, Texas' notices of claim and Wyoming so far, prefilled from the job
-- Texas: the § 53.056 notice of claim for unpaid labor or materials and the § 53.057 notice of claim for unpaid retainage, word for word, with the 15th-of-the-month date for each unpaid month (rolled past weekends and Texas legal holidays), the retainage notice's 30 days and the lien affidavit dates; the months read from the job's unpaid pay apps, a log of each notice sent, and a reminder on the cash page and in the weekly email before each month's date; save the day your contract (or the GC's) ended and the retainage notice and retainage lien affidavit get their own reminder while retainage is held
-- Florida: the § 713.06 Notice to Owner word for word, with the 45-day last day to serve it and the 40-day last day to mail it so service counts on mailing (§ 713.18), from the day you first furnished work; record each notice and copy served (owner, contractor, the notice of commencement's designee) with how and when it went, see when each counts as served, and get a reminder on the cash page and in the weekly email until the owner has one
-- California: record each preliminary notice you give, see the 20-day deadline from the day you first furnished work, get a reminder until the owner and GC have one, print the § 8118 proof of notice declaration, and keep the mailing receipt and return receipt with each notice
+- Lien deadlines, preliminary notices and public-job bond claims are under Lien deadlines and notices, below (the deadlines on every plan)
 - We don't tell you which waiver to sign or what it means for your rights: that is a question for your attorney
 
+[](https://marisstella.app/payapps/shots/lien-waivers-desktop.webp)
+Lien waivers on application #1: the conditional waiver is marked sent on Sep 30, the day it went out with the application, and with the check recorded the card asks for the unconditional one, drafted on Arizona's statutory form for the amount actually paid.
+
 [More on lien waiver software](https://marisstella.app/payapps/lien-waiver-software)
+
+Built · in testing
+
+## Lien deadlines and notices
+
+Every job shows the last day to protect your right to be paid: the mechanics lien deadline on a private job, the Miller Act bond dates on a federal one, and the state's payment bond claim steps on a state or local one, each dated from the job's state and your last day on site, with the statute cited. The deadlines are on every plan; the notices printed from the job and their logs are Crew and up.
+
+- The last day to record a mechanics lien in thirty-two states and the District of Columbia (Alabama, Alaska, Arizona, California, Colorado, Delaware, Florida, Georgia, Idaho, Kansas, Kentucky, Maine, Maryland, Michigan, Minnesota, Montana, Nebraska, Nevada, New York, North Carolina, North Dakota, Ohio, Oregon, Pennsylvania, Rhode Island, South Carolina, South Dakota, Texas, Utah, Virginia, Washington and Wyoming, and the District of Columbia), from the property's state and your last day on site, with the statute cited
+- A warning on the cash page and in the weekly email 45 days ahead on any job that still owes you money, so a deadline is not found the week it passes
+- Every deadline in the calendar you already use: a private link you subscribe to from Google Calendar, Outlook or Apple Calendar puts each job's lien or bond claim date there with a two-week reminder, beside the payment due dates by your pay terms, insurance and license expiry dates, RFIs and submittals due back, and punch list and close-out items due. It updates by itself, and making a new link stops the old one
+- Act-by dates step back past weekends and observed federal holidays, when the recorder or clerk is closed, and the job page says which holiday moved the date; state-only holidays are not counted, so check your county's
+- Federal jobs: the Miller Act dates in place of a lien date (the 90-day notice to the prime and the one-year limit on the suit, 40 U.S.C. § 3133(b)); in Crew and up the 90-day notice drafted from the job (the unpaid amount with retainage, the sub you worked for, your last day) as a PDF, a log of each notice sent with its delivery date, and the mailing and return receipts kept with each notice. A notice delivered in time moves the job on to the suit date
+- State and local public jobs: the state's payment bond claim steps (the notices and the suit limit; in Kentucky, its lien on public funds) dated from your last day and the public body's acceptance in forty states and the District of Columbia, with the next step on the cash page and in the weekly email 45 days ahead, and your retainage checked against the state's cap on public work in thirty-one states, with the statute linked
+- Preliminary notices printed from the job page where the statute sets the wording or the form, prefilled from the job: Arizona's preliminary twenty day notice, California's preliminary notice (private works), Florida's Notice to Owner, Michigan's and Ohio's notices of furnishing, Texas' notices of claim and Wyoming's notice of right to lien
+- California: record each preliminary notice you give, see the 20-day deadline from the day you first furnished work, get a reminder until the owner and GC have one, print the § 8118 proof of notice declaration, and keep the mailing receipt and return receipt with each notice
+- Florida: the § 713.06 Notice to Owner word for word, with the 45-day last day to serve it and the 40-day last day to mail it so service counts on mailing (§ 713.18), from the day you first furnished work; record each notice and copy served (owner, contractor, the notice of commencement's designee) with how and when it went, see when each counts as served, keep its mail log, tracking record or returned envelope with it, and get a reminder on the cash page and in the weekly email until the owner has one; then the § 713.08 claim of lien word for word, drafted from the job (the total value and the amount unpaid from your sent pay apps, the first and last days you furnished, and the Notice to Owner and copies you recorded), with the 90-day last day to record it
+- Texas: the § 53.056 notice of claim for unpaid labor or materials and the § 53.057 notice of claim for unpaid retainage, word for word, with the 15th-of-the-month date for each unpaid month (rolled past weekends and Texas legal holidays), the retainage notice's 30 days and the lien affidavit dates; the months read from the job's unpaid pay apps, a log of each notice sent with its receipts, and a reminder on the cash page and in the weekly email before each month's date
+- Not yet: counting the 20 or 21 days on the job and a log of notices served for Arizona, Michigan and Ohio (they print, but you track the date yourself), and lien deadlines in the states not listed
+- We work out dates from what the statute says and the dates you enter; we don't tell you whether you have lien or bond rights on a job or how to file. That is a question for your attorney
+
+[More on lien deadlines and notices](https://marisstella.app/payapps/lien-deadline-software)
+
+Built · in testing
+
+## Insurance certificates
+
+Keep the certificates of insurance your GCs ask for, typed from each certificate with its policy dates and limits. PayApps warns you before one lapses, tells you which GCs to send the renewal to, and checks each job's subcontract insurance requirements against what is on file. Every plan.
+
+- Keep your certificates of insurance (general liability, auto, workers' comp, umbrella and others) with their policy dates: a note on the projects page 30 days before one expires, and a warning on any draft pay app dated on or after an expiry, or within 30 days before it, so a lapsed certificate doesn't hold up the payment. Tick which jobs' GCs hold each certificate: the renewal then lists every GC to send it to, drafts the email to each one from the certificate's details (you attach the PDF and send it from your own mail), and each pay app says whether its GC has the certificate on file. Type what each job's subcontract requires (coverages, minimum limits, additional insured, waiver of subrogation, primary and non-contributory, whether an umbrella may count), or read it from the subcontract's insurance exhibit PDF in your browser, each value shown with the sentence it came from for you to check, and each requirement shows as met or as a gap in words, on the job and on its draft pay app. It checks what you typed from the certificate, not the policy itself
+- Each certificate keeps its files: the certificate PDF your agent sends (usually an ACORD 25), the additional insured and waiver of subrogation endorsements and the policy pages, up to 10 a certificate, taken with a phone camera if need be; a draft pay app lists them, each one click from its backup packet
+- A job's insurance requirement shows as met (by which certificate, and whether the umbrella made up the limit) or as a gap with each reason in words: no certificate, expired, not yet started, a limit below the requirement with both figures, a limit not typed (never assumed met), or an endorsement not shown
+- Reading the subcontract's insurance exhibit happens in your browser and nothing is uploaded: a PDF (a scan through in-browser OCR), a text file or pasted text; limits set by contract size are picked by the job's original contract sum, and nothing is saved until you check it and press Save
+- The weekly email lists every certificate expired or expiring within 30 days, soonest first, with the GCs that hold it
+- It reads what you typed from the certificate, not the policy, and it does not tell you whether your coverage meets a contract or the law: that is a question for your insurance agent or attorney
+
+[More on insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+
+Built · in testing
+
+## Licenses and compliance documents
+
+Keep the papers a GC asks for besides insurance in one place: contractor's licenses, business license, W-9, bonding letter, safety program, EMR letter, OSHA 300A summary and DBE/MBE/WBE certifications, with their files and expiry dates. PayApps warns you before one lapses and puts them in a pay app's backup in one click. Every plan.
+
+- Contractor's licenses by state with class, number and issuing board, plus business license, W-9, the surety's bonding letter (capacity as you typed it), safety program, EMR letter, OSHA 300A summary, DBE/MBE/WBE certification and anything else a GC asks for
+- An expiry date is optional (a W-9 has none and is never warned about); with one, a note on the projects page 30 days before it lapses and a warning on any draft pay app dated on or after it, or within 30 days before it
+- Each document keeps up to 10 files (the license card or board printout, the bonding letter PDF, the EMR letter), and a draft pay app offers them as backup, an expired or expiring one marked
+- A W-9 never keeps its number as a typed field, since that number is your EIN or SSN; its signed file is kept only if you tick that you choose to
+- "For a prequalification form" lists every active document as text to paste into a GC's subcontractor prequalification form, licenses first, an expired one marked EXPIRED
+- It reads what you typed and does not check a license with the state board or tell you which licenses a job needs: ask the board or your attorney
+- The OSHA 300 injury log, the 300A summary and the 301 incident reports are their own section: see OSHA recordkeeping below
+
+[More on licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+
+Built · in testing
+
+## OSHA recordkeeping
+
+Keep the OSHA 300 injury and illness log for every job on one company log, print the 300A summary to sign and post, write each case's 301 incident report, and download the 300A as the file OSHA's Injury Tracking Application takes. Whether a case is recordable stays your call, and PayApps files nothing with OSHA. Every plan, editors only.
+
+- The OSHA 300 log: every job's injury and illness cases on one company log, privacy concern cases shown as "Privacy case", day counts capped at 180, the year's 300A totals, the dates to post (February 1 to April 30) and, at 20 or more employees in construction, to file by March 2, each rule quoted from 29 CFR part 1904. For that filing, the 300A as the CSV OSHA's Injury Tracking Application takes by file upload, checked against OSHA's data dictionary before you download it, with your EIN typed for the file and never saved. Whether a case is recordable is your call; PayApps files nothing with OSHA. Editors only
+- The OSHA 301 incident report for each case: all eighteen numbered fields of OSHA's Form 301 under their own numbers, the name, case number and date taken from the log, the facility asked only when treatment was away from the worksite and the date of death only for a death, a warning when a name, phone number or Social Security number is typed where OSHA asks for none (fields 14 to 17), and a PDF in two copies: the whole report for the employee, and the case section only for an authorized employee representative (29 CFR 1904.35)
+- The 300A summary as a one-page PDF to sign and post: the log's totals under the 300's column letters, your establishment, industry, NAICS code, average employees and hours worked, and the executive's certification with a line to sign, marked as a draft while anything it needs is missing
+- Who has to keep the log (more than ten employees last year) and who files electronically (the 300A at 20 to 249 employees in construction, or 250 or more), shown from the year's facts you type, construction codes only
+- It keeps what you type and prints it in OSHA's layout; it does not decide whether a case is recordable or file anything with OSHA. Ask your safety consultant, insurer or OSHA's own guidance for that call
+
+[More on osha 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 Built · in testing
 
@@ -249,6 +340,12 @@ Send each pay app to QuickBooks Online as an invoice to the GC, with retainage o
 - Your own items, per job or per line, and on QuickBooks Plus or Advanced the job's class and location, so the profit and loss runs by job type or division
 - Sent once: a retry finds the invoice instead of making a second one
 - Only connected when an admin asks for it, and you can disconnect it at any time
+
+[](https://marisstella.app/payapps/shots/quickbooks-desktop.webp)
+Application #1 as the invoice it becomes in QuickBooks: each line's work, the 10% retainage on its own line, and line 8 as the total. Nothing is sent until you press the button.
+
+[](https://marisstella.app/payapps/shots/quickbooks-sent-desktop.webp)
+After the button: the invoice is in QuickBooks, and the GC's check 10418, recorded once in PayApps, is applied to it there, so the invoice's open balance in QuickBooks matches PayApps without typing the payment twice.
 
 [More on quickbooks online](https://marisstella.app/payapps/quickbooks-retainage-invoicing)
 
@@ -268,8 +365,12 @@ Give each schedule-of-values line a cost budget from your bid, then enter or pas
 
 - Budget, cost to date and what is left on every line, with cost percent next to billed percent
 - Each line's budget split into labor, material, equipment, subcontract and other, against the costs entered in each, so labor running over shows even when the line total looks fine
+- An approved change order moves the budgets of the lines it changes by the cost it states, so a $9,200 extra is not read as a $9,200 overrun; a line with no budget yet is left for you to set
 - When a line's budget no longer holds, the project manager types a cost to complete and the estimate, percent complete and projected profit follow it
 - Purchase orders and lower-tier subcontracts per job: put each invoice against one, see what is still open, and the estimate never drops below cost plus open commitments
+- A subcontract whose sub's general liability or workers' compensation certificate is missing, expired or expiring says so on the job, and the cost form says it again before you enter that sub's invoice, so a payment to an uninsured sub is a choice, not an accident
+- One list of your subs and suppliers across every job: a company saved two ways ("ABC Supply" and "abc supply, inc.") is flagged and merged into one spelling in a click, on your jobs and on the lines of your open bids, so its spend, lower-tier waivers and insurance check count as one company; no amount or date changes. Typing a new PO, subcontract or cost, the vendor box suggests those names and offers your spelling of a typed one, as do the lower-tier waiver list and the sub certificate form
+- Bills and purchase orders imported from QuickBooks come in under the name you keep for that vendor, matched by QuickBooks' vendor id, so a merge or rename here holds even after the bookkeeper renames the vendor in QuickBooks
 - A WIP schedule across your jobs: percent complete by cost, earned revenue, over and under billing, projected gross profit
 - CSV for your accountant and a PDF of the WIP schedule for your surety or bank; it is a working schedule, not a financial statement
 - Crew plan and up
@@ -403,8 +504,9 @@ Built · in testing
 Price the bid from cost lines (labor, material, equipment, subcontract, other) rolled up into bid items, with markup set per category and sales tax on material. Send the GC a proposal PDF, and when you win, the bid starts the job: its bid items become the schedule of values you bill against.
 
 - Bring in the bid sheet you already keep: an .xlsx or CSV, a supplier's quote, a takeoff material list, or rows pasted from Excel or Google Sheets. It is read in your browser and never uploaded
-- Columns are found by their headers, a unit cost per category (material, labor, equipment, sub) gives one line each, and totals and unreadable rows are left out with the reason
+- Columns are found by their headers, a unit cost per category (material, labor, equipment, sub) gives one line each, and totals and unreadable rows are left out with the reason. A Supplier or Vendor column, or the one name typed for a supplier's quote, goes on the material, equipment and sub lines, so the won bid's purchase orders and subcontracts need no retyping. A name already on your jobs is matched however it was typed ("abc supply, inc." is your ABC Supply), so one company gets one order, and one click puts your spelling on every line of the bid that names that company
 - Nothing is guessed: a line with no price comes in at $0 and is marked to be priced, and a unit cost worked out from a total is marked for you to check
+- Plans revised? Compare the re-run takeoff with the bid: what was added, taken off or changed quantity, priced at the bid's own unit costs, tax and markup, with each bid item's labor scaled to its material if you choose. An open bid takes the revised lines; a won one becomes a pending change order on the job's matching lines
 - A company price list: material prices, labor and equipment rates and sub quotes typed once, or read from a supplier's price sheet, and picked into any estimate. Save an estimate's lines to the list, and bring an older bid up to the list's prices before you send it
 - Add and deduct alternates, numbered on the proposal with a box for the GC to tick; when you win, the accepted ones decide the job's schedule of values
 - The proposal shows prices only, with includes, excludes, the date it lapses and an acceptance block; your costs and markup stay yours
@@ -421,8 +523,9 @@ Extra work the GC's superintendent asks for gets paid when there is a ticket wri
 
 - Labor by trade with workers and hours, material with quantities and units, equipment hours; rates can wait until the office prices it
 - The GC's representative signs on the screen (or on paper); once signed, the work and the quantities are locked, and rates and markups can still be set
+- Super already left the site? Email them a link: they read the work and quantities (no prices) on their phone and sign with a finger. The link works once, for 14 days, and stops working if the quantities change; you get an email when it is signed, they get their own copy of what they signed with the ticket as a PDF, and you are reminded two days before an unsigned link expires
 - Labor, material and equipment markups, each on its own subtotal, carried to the next ticket; rates already used on the job fill in on request
-- A rate sheet per job from the subcontract's T&M terms (labor by trade, equipment, material, markups), drafted from the job's tickets in one click; a ticket priced off the sheet says so before it goes to the GC
+- A rate sheet per job from the subcontract's T&M terms (labor by trade, equipment, material, markups), drafted from the job's tickets in one click; a ticket priced off the sheet says so before it goes to the GC; a company default sheet covers every job whose subcontract sets no rates of its own
 - Signed tickets not on a change order yet are listed in the weekly money-to-chase email, job by job, with the oldest work date
 - Signed, priced tickets become one pending change order on an existing or new schedule-of-values line, and count in pay apps once the GC approves it
 - The job's headline figure: signed work not yet on a change order, with the oldest ticket's date
@@ -561,6 +664,10 @@ A job you haven't closed. When a job is finished, close it and its slot frees up
 ### What happens if I downgrade or stop paying?
 
 Nothing is hidden or deleted. You can still read, export and download everything on every job. Starting new pay apps or jobs past the Free limits needs a paid plan again.
+
+### Can I get all my data out?
+
+Yes, on every plan and after you cancel. A company admin downloads every record in one ZIP from the Billing page: a spreadsheet per table (jobs, schedules of values, change orders, pay apps, payments, waivers, notices, logs, costs), the same data as JSON, and the attached files if you choose. Each pay app also downloads as PDF, CSV and Excel.
 
 ### Why price by jobs and not by contract value?
 
@@ -802,11 +909,10 @@ Enter work completed this period and materials presently stored per line; the co
 - Summary page: original contract sum, net change by change orders, total completed and stored to date, retainage, less previous certificates, current payment due
 - PDF in a familiar application-and-continuation-sheet layout (our own layout, not an AIA document), plus CSV
 - Draft, submitted, certified and paid, with the GC's certified amount where it differs; history that can't be rewritten
-- Lender, title company or owner asking for a contractor's sworn statement (the Illinois and Michigan kind)? The job's sworn statement page lists everyone who supplied labor or material, prefilled from its purchase orders and subcontracts, checked against the contract sum and the pay app's amount due, and prints as a PDF with a jurat for the notary. The list of parties and what each was paid is saved with the job, so next month's statement starts from this month's on any computer. Which statement a draw needs, and whether it is complete, is yours to check
+- Lender, title company or owner asking for a contractor's sworn statement (the Illinois and Michigan kind)? The job's sworn statement page lists everyone who supplied labor or material, prefilled from its purchase orders and subcontracts, checked against the contract sum and the pay app's amount due, and prints as a PDF with a jurat for the notary. The list of parties and what each was paid is saved with the job, so next month's statement starts from this month's on any computer. Each statement you print is kept with its pay application, so last month's prints again exactly as it was sent, and next month's is checked against it for a party dropped or paid to date going down. Which statement a draw needs, and whether it is complete, is yours to check
 - GC wants it notarized? Turn on the notary block for that job and the summary page carries a jurat with blanks and a seal box under your signature
 - Attach the backup to each pay app: stored-material invoices, certified payroll, insurance certificates, photos, the signed copy the GC returns
-- Keep your certificates of insurance (general liability, auto, workers' comp, umbrella and others) with their policy dates: a note on the projects page 30 days before one expires, and a warning on any draft pay app dated on or after an expiry, or within 30 days before it, so a lapsed certificate doesn't hold up the payment. Tick which jobs' GCs hold each certificate: the renewal then lists every GC to send it to, drafts the email to each one from the certificate's details (you attach the PDF and send it from your own mail), and each pay app says whether its GC has the certificate on file. Type what each job's subcontract requires (coverages, minimum limits, additional insured, waiver of subrogation, primary and non-contributory, whether an umbrella may count), or read it from the subcontract's insurance exhibit PDF in your browser, each value shown with the sentence it came from for you to check, and each requirement shows as met or as a gap in words, on the job and on its draft pay app. It checks what you typed from the certificate, not the policy itself
-- Keep your other compliance papers beside them: contractor's licenses by state with class and number, business license, W-9 (the date you signed it; the tax ID number is never a typed field), bonding letter, safety program, EMR letter, OSHA 300A summary and DBE/MBE/WBE certifications. Keep each one's file with it (the license card, the bonding letter PDF, and the signed W-9 only if you choose) and add it to a pay application's backup in one click. The same 30-day note and pay app warning when one with an expiry date is about to lapse, and the whole list as text to paste into a GC's prequalification form. It reads what you type and does not check a license with the state board
+- Certificates of insurance, licenses and your other compliance papers, with their expiry warnings on the pay app, are under Insurance certificates and Licenses and compliance documents, below
 - One PDF to send the GC: the application, an index of every attached file and the page it starts on, then the PDF and photo backup, every page numbered (files a PDF can't hold, like spreadsheets, are listed to send separately); change orders get the same packet with their pricing backup
 
 [](https://marisstella.app/payapps/shots/pay-app-2-desktop.webp)
@@ -838,6 +944,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Retainage tracking](https://marisstella.app/payapps/retainage-tracking)
 - [Change orders](https://marisstella.app/payapps/change-order-tracking)
 - [Lien waiver software](https://marisstella.app/payapps/lien-waiver-software)
+- [Lien deadlines and notices](https://marisstella.app/payapps/lien-deadline-software)
 - [Receivables and cash](https://marisstella.app/payapps/construction-receivables)
 - [QuickBooks Online](https://marisstella.app/payapps/quickbooks-retainage-invoicing)
 - [Job cost and WIP](https://marisstella.app/payapps/job-costing-wip-schedule)
@@ -853,6 +960,9 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Crew timesheets](https://marisstella.app/payapps/crew-timesheet-app)
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
+- [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -877,13 +987,13 @@ Each job starts from the SOV in your subcontract, with the contract sum and reta
 
 - Import your own .xlsx, CSV or PDF bid breakdown (a PDF printed from Excel or an estimating program, or a scan: a searchable PDF's text layer is read, and a scan of pictures only, even one fed in sideways or upside down, is read by OCR in your browser, up to ten pages, with a note to check it against the paper): the file is read in your browser and never uploaded, title blocks, division headings, subtotals and totals are left out (each listed with its row), and the sheet's own total is checked against its lines and the contract sum
 - Or paste rows from Excel or Google Sheets, copy another job's lines, or type them in
-- Starting mid-job? Enter your last application from the old spreadsheet or software as the opening balance and carry on from the next number
+- Starting mid-job? Enter your last application from the old spreadsheet or software as the opening balance and carry on from the next number, or fill it from that application's continuation sheet (.xlsx or CSV, read in your browser): work completed per line, line 6 and line 5a, and retainage already released on a finished line, each shown for you to check before saving
 - GC on Procore asking for a detailed subcontractor SOV? Choose the CSV template the GC's commitment gives you, place each of your lines under one of their positions, see the totals against theirs, and download the filled template to import; save the placement with the job for the monthly Procore invoice. Columns and the GC's cells are kept as they are; built from Procore's published instructions, not yet tried on a live Procore project
 - GC on GCPay asking for your schedule of values breakdown? Download it as the Excel file GCPay's Upload button takes (Item Number, Description and Value, base contract only, as GCPay's subcontractor guide sets out), with a check that the lines add up to the contract amount before GCPay refuses the submission. Built from GCPay's published subcontractor guide, not yet tried on a live GCPay project
 - Unit-price contracts: give a line its quantity, unit and unit price (3,400 LF of curb at $18.25) and bill it each month by the quantity installed. The dollars are always quantity × unit price to the cent, the quantity to date is on the screen, the CSV and the PDF, and GCPay's five-column unit-price SOV (Units, Unit Description, Unit Value) downloads from the same job
 
 [](https://marisstella.app/payapps/shots/job-desktop.webp)
-The job: its schedule of values, locked once the first application went out, the exports GC portals ask for, and change orders below.
+The job: every application with its status and amount due, and the schedule of values with each line's original and current value, so a line a change order opened shows where it came from.
 
 ## Plans
 
@@ -911,6 +1021,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Retainage tracking](https://marisstella.app/payapps/retainage-tracking)
 - [Change orders](https://marisstella.app/payapps/change-order-tracking)
 - [Lien waiver software](https://marisstella.app/payapps/lien-waiver-software)
+- [Lien deadlines and notices](https://marisstella.app/payapps/lien-deadline-software)
 - [Receivables and cash](https://marisstella.app/payapps/construction-receivables)
 - [QuickBooks Online](https://marisstella.app/payapps/quickbooks-retainage-invoicing)
 - [Job cost and WIP](https://marisstella.app/payapps/job-costing-wip-schedule)
@@ -926,6 +1037,9 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Crew timesheets](https://marisstella.app/payapps/crew-timesheet-app)
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
+- [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -979,6 +1093,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Schedule of values](https://marisstella.app/payapps/schedule-of-values-software)
 - [Change orders](https://marisstella.app/payapps/change-order-tracking)
 - [Lien waiver software](https://marisstella.app/payapps/lien-waiver-software)
+- [Lien deadlines and notices](https://marisstella.app/payapps/lien-deadline-software)
 - [Receivables and cash](https://marisstella.app/payapps/construction-receivables)
 - [QuickBooks Online](https://marisstella.app/payapps/quickbooks-retainage-invoicing)
 - [Job cost and WIP](https://marisstella.app/payapps/job-costing-wip-schedule)
@@ -994,6 +1109,9 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Crew timesheets](https://marisstella.app/payapps/crew-timesheet-app)
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
+- [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1017,6 +1135,10 @@ Log each change order on the job; once approved it adds to or deducts from exist
 Approved change orders add to or deduct from existing lines, or create new ones, and flow into the next pay app, counted in the period they were approved so the summary page matches the GC's records.
 
 - The change-order log per job, with approval dates
+- Type what the change adds to your cost next to its price: when the GC approves it, the line's job-cost budget moves by that amount (by labor, material and the rest when it came from a revised takeoff), so new scope is not reported as an overrun
+
+[](https://marisstella.app/payapps/shots/change-order-desktop.webp)
+The change order log: CO 1 was approved on Oct 14, inside application #2's period, so its new line bills on #2 and the summary's line 2 shows +$9,500.00.
 
 ## Plans
 
@@ -1044,6 +1166,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Schedule of values](https://marisstella.app/payapps/schedule-of-values-software)
 - [Retainage tracking](https://marisstella.app/payapps/retainage-tracking)
 - [Lien waiver software](https://marisstella.app/payapps/lien-waiver-software)
+- [Lien deadlines and notices](https://marisstella.app/payapps/lien-deadline-software)
 - [Receivables and cash](https://marisstella.app/payapps/construction-receivables)
 - [QuickBooks Online](https://marisstella.app/payapps/quickbooks-retainage-invoicing)
 - [Job cost and WIP](https://marisstella.app/payapps/job-costing-wip-schedule)
@@ -1059,6 +1182,9 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Crew timesheets](https://marisstella.app/payapps/crew-timesheet-app)
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
+- [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1073,32 +1199,31 @@ Built · in testing
 
 # Lien waivers tracked on every pay app
 
-Each payment's waiver (conditional or unconditional, progress or final) is prefilled from the job and the amount, printed on the state's statutory form where we have checked the text, and marked sent. When the money arrives, you are reminded of the unconditional waiver you now owe.
+Each payment's waiver (conditional or unconditional, progress or final) is prefilled from the job and the amount, printed on the state's statutory form where we have checked the text, and marked sent on the day it went out, which can be days before you mark it. When the money arrives, you are reminded of the unconditional waiver you now owe.
 
 [Start free on one job](https://payapps.marisstella.app/?signup&from=payapps-site%2Fmodule%2Flien-waivers)
 
 ## What it does
 
-Track the waiver each payment needs (conditional or unconditional, progress or final), prefilled from the job and the amount, and marked sent. Crew plan and up.
+Track the waiver each payment needs (conditional or unconditional, progress or final), prefilled from the job and the amount, and marked sent on the day it went out. Crew plan and up.
 
 - Prints the state's statutory form where we have checked the text against the statute: Arizona, California, Florida, Georgia, Michigan, Mississippi, Nevada, Texas, Utah and Wyoming, plus Missouri's residential final waiver and Massachusetts' partial waiver and subordination of lien (its pay-app lines filled from the application); a general form in states with no statutory form
 - Once a payment arrives, a reminder for the unconditional waiver you now owe, for the amount actually paid
-- The lien deadline on every job (every plan): the last day to record a mechanics lien in Arizona, California, Colorado, Florida, Georgia, Michigan, Minnesota, Nevada, New York, North Carolina, Ohio, Oregon, Texas, Utah, Virginia or Washington, from the property's state and your last day on site, with the statute cited, and a warning on the cash page and in the weekly email 45 days ahead on any job that still owes you money
-- Public jobs (every plan): on a federal job, the Miller Act payment bond dates in place of a lien date (the 90-day notice to the prime and the one-year limit on the suit, 40 U.S.C. § 3133(b)), and in Crew and up the 90-day notice itself drafted from the job (the unpaid amount with retainage, the sub you worked for, your last day) and printed as a PDF; on a state or local job, the state's payment bond claim steps (the notices and the suit limit) dated from your last day and the public body's acceptance in Texas, Florida, New York, Virginia, Washington, Arizona, North Carolina and Ohio, and your retainage checked against the state's cap on public work in 25 states, with the statute linked
-- Preliminary notices from the job page where the statute sets the wording or contents: California (private works), Florida's Notice to Owner, Texas' notices of claim and Wyoming so far, prefilled from the job
-- Texas: the § 53.056 notice of claim for unpaid labor or materials and the § 53.057 notice of claim for unpaid retainage, word for word, with the 15th-of-the-month date for each unpaid month (rolled past weekends and Texas legal holidays), the retainage notice's 30 days and the lien affidavit dates; the months read from the job's unpaid pay apps, a log of each notice sent, and a reminder on the cash page and in the weekly email before each month's date; save the day your contract (or the GC's) ended and the retainage notice and retainage lien affidavit get their own reminder while retainage is held
-- Florida: the § 713.06 Notice to Owner word for word, with the 45-day last day to serve it and the 40-day last day to mail it so service counts on mailing (§ 713.18), from the day you first furnished work; record each notice and copy served (owner, contractor, the notice of commencement's designee) with how and when it went, see when each counts as served, and get a reminder on the cash page and in the weekly email until the owner has one
-- California: record each preliminary notice you give, see the 20-day deadline from the day you first furnished work, get a reminder until the owner and GC have one, print the § 8118 proof of notice declaration, and keep the mailing receipt and return receipt with each notice
+- Lien deadlines, preliminary notices and public-job bond claims are under Lien deadlines and notices, below (the deadlines on every plan)
 - We don't tell you which waiver to sign or what it means for your rights: that is a question for your attorney
+
+[](https://marisstella.app/payapps/shots/lien-waivers-desktop.webp)
+Lien waivers on application #1: the conditional waiver is marked sent on Sep 30, the day it went out with the application, and with the check recorded the card asks for the unconditional one, drafted on Arizona's statutory form for the amount actually paid.
 
 ## Plans
 
-Crew plan and up. The lien deadline and the public-job bond dates on each job are on every plan. See [pricing](https://marisstella.app/payapps/pricing); every module works on the same jobs, so nothing is entered twice.
+Crew plan and up. The lien deadline and the public-job bond dates on each job are on every plan (see lien deadlines and notices). See [pricing](https://marisstella.app/payapps/pricing); every module works on the same jobs, so nothing is entered twice.
 
 ## Free guides on this
 
 - [Lien waiver forms by state](https://marisstella.app/pay-app-guides/lien-waiver-forms-by-state.html)
 - [Conditional vs unconditional lien waivers](https://marisstella.app/pay-app-guides/conditional-vs-unconditional-lien-waivers.html)
+- [Renuncia de gravamen condicional e incondicional (en español)](https://marisstella.app/pay-app-guides/es-renuncia-de-gravamen-condicional-e-incondicional.html)
 - [Free lien waiver log](https://marisstella.app/pay-app-guides/lien-waiver-log.html)
 - [Miller Act payment bond claims](https://marisstella.app/pay-app-guides/miller-act-payment-bond-claims.html)
 
@@ -1106,7 +1231,7 @@ Crew plan and up. The lien deadline and the public-job bond dates on each job ar
 
 ### Which PayApps plans include it?
 
-Crew plan and up. The lien deadline and the public-job bond dates on each job are on every plan. Free on one job with no card. Paid plans for more jobs are not on sale yet.
+Crew plan and up. The lien deadline and the public-job bond dates on each job are on every plan (see lien deadlines and notices). Free on one job with no card. Paid plans for more jobs are not on sale yet.
 
 ### Is PayApps new?
 
@@ -1118,6 +1243,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Schedule of values](https://marisstella.app/payapps/schedule-of-values-software)
 - [Retainage tracking](https://marisstella.app/payapps/retainage-tracking)
 - [Change orders](https://marisstella.app/payapps/change-order-tracking)
+- [Lien deadlines and notices](https://marisstella.app/payapps/lien-deadline-software)
 - [Receivables and cash](https://marisstella.app/payapps/construction-receivables)
 - [QuickBooks Online](https://marisstella.app/payapps/quickbooks-retainage-invoicing)
 - [Job cost and WIP](https://marisstella.app/payapps/job-costing-wip-schedule)
@@ -1133,6 +1259,9 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Crew timesheets](https://marisstella.app/payapps/crew-timesheet-app)
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
+- [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1142,12 +1271,96 @@ PayApps is not affiliated with the American Institute of Architects (AIA) and do
 
 ---
 
+<!-- https://marisstella.app/payapps/lien-deadline-software -->
+Built · in testing
+
+# Lien deadlines and notices on every job
+
+Each job shows the last day to protect your right to be paid, from its state and your last day on site: the mechanics lien deadline on a private job, the Miller Act or the state's bond claim steps on a public one. The cash page and the weekly email warn you 45 days ahead while the job still owes you money. On a Texas job, the lien affidavit itself is drafted from the job, with every unpaid month and every notice of claim you logged.
+
+[Start free on one job](https://payapps.marisstella.app/?signup&from=payapps-site%2Fmodule%2Flien-deadlines)
+
+## What it does
+
+Every job shows the last day to protect your right to be paid: the mechanics lien deadline on a private job, the Miller Act bond dates on a federal one, and the state's payment bond claim steps on a state or local one, each dated from the job's state and your last day on site, with the statute cited. The deadlines are on every plan; the notices printed from the job and their logs are Crew and up.
+
+- The last day to record a mechanics lien in thirty-two states and the District of Columbia (Alabama, Alaska, Arizona, California, Colorado, Delaware, Florida, Georgia, Idaho, Kansas, Kentucky, Maine, Maryland, Michigan, Minnesota, Montana, Nebraska, Nevada, New York, North Carolina, North Dakota, Ohio, Oregon, Pennsylvania, Rhode Island, South Carolina, South Dakota, Texas, Utah, Virginia, Washington and Wyoming, and the District of Columbia), from the property's state and your last day on site, with the statute cited
+- A warning on the cash page and in the weekly email 45 days ahead on any job that still owes you money, so a deadline is not found the week it passes
+- Every deadline in the calendar you already use: a private link you subscribe to from Google Calendar, Outlook or Apple Calendar puts each job's lien or bond claim date there with a two-week reminder, beside the payment due dates by your pay terms, insurance and license expiry dates, RFIs and submittals due back, and punch list and close-out items due. It updates by itself, and making a new link stops the old one
+- Act-by dates step back past weekends and observed federal holidays, when the recorder or clerk is closed, and the job page says which holiday moved the date; state-only holidays are not counted, so check your county's
+- Federal jobs: the Miller Act dates in place of a lien date (the 90-day notice to the prime and the one-year limit on the suit, 40 U.S.C. § 3133(b)); in Crew and up the 90-day notice drafted from the job (the unpaid amount with retainage, the sub you worked for, your last day) as a PDF, a log of each notice sent with its delivery date, and the mailing and return receipts kept with each notice. A notice delivered in time moves the job on to the suit date
+- State and local public jobs: the state's payment bond claim steps (the notices and the suit limit; in Kentucky, its lien on public funds) dated from your last day and the public body's acceptance in forty states and the District of Columbia, with the next step on the cash page and in the weekly email 45 days ahead, and your retainage checked against the state's cap on public work in thirty-one states, with the statute linked
+- Preliminary notices printed from the job page where the statute sets the wording or the form, prefilled from the job: Arizona's preliminary twenty day notice, California's preliminary notice (private works), Florida's Notice to Owner, Michigan's and Ohio's notices of furnishing, Texas' notices of claim and Wyoming's notice of right to lien
+- California: record each preliminary notice you give, see the 20-day deadline from the day you first furnished work, get a reminder until the owner and GC have one, print the § 8118 proof of notice declaration, and keep the mailing receipt and return receipt with each notice
+- Florida: the § 713.06 Notice to Owner word for word, with the 45-day last day to serve it and the 40-day last day to mail it so service counts on mailing (§ 713.18), from the day you first furnished work; record each notice and copy served (owner, contractor, the notice of commencement's designee) with how and when it went, see when each counts as served, keep its mail log, tracking record or returned envelope with it, and get a reminder on the cash page and in the weekly email until the owner has one; then the § 713.08 claim of lien word for word, drafted from the job (the total value and the amount unpaid from your sent pay apps, the first and last days you furnished, and the Notice to Owner and copies you recorded), with the 90-day last day to record it
+- Texas: the § 53.056 notice of claim for unpaid labor or materials and the § 53.057 notice of claim for unpaid retainage, word for word, with the 15th-of-the-month date for each unpaid month (rolled past weekends and Texas legal holidays), the retainage notice's 30 days and the lien affidavit dates; the months read from the job's unpaid pay apps, a log of each notice sent with its receipts, and a reminder on the cash page and in the weekly email before each month's date
+- Not yet: counting the 20 or 21 days on the job and a log of notices served for Arizona, Michigan and Ohio (they print, but you track the date yourself), and lien deadlines in the states not listed
+- We work out dates from what the statute says and the dates you enter; we don't tell you whether you have lien or bond rights on a job or how to file. That is a question for your attorney
+
+## Plans
+
+Every plan, including Free on one job. The preliminary notices, the Miller Act notice, the Texas lien affidavits (unpaid work and retainage) and their logs are Crew plan and up. See [pricing](https://marisstella.app/payapps/pricing); every module works on the same jobs, so nothing is entered twice.
+
+## Free guides on this
+
+- [Mechanics lien deadline calculator](https://marisstella.app/mechanics-lien-deadline-calculator/)
+- [Miller Act payment bond claims](https://marisstella.app/pay-app-guides/miller-act-payment-bond-claims.html)
+- [State payment bond claims](https://marisstella.app/pay-app-guides/state-payment-bond-claims.html)
+- [California preliminary notice](https://marisstella.app/pay-app-guides/california-preliminary-notice.html)
+- [Florida Notice to Owner](https://marisstella.app/pay-app-guides/florida-notice-to-owner.html)
+- [Texas notices of claim](https://marisstella.app/pay-app-guides/texas-lien-notice.html)
+- [Notice of intent to lien](https://marisstella.app/pay-app-guides/notice-of-intent-to-lien.html)
+
+## Common questions
+
+### Which PayApps plans include it?
+
+Every plan, including Free on one job. The preliminary notices, the Miller Act notice, the Texas lien affidavits (unpaid work and retainage) and their logs are Crew plan and up. Free on one job with no card. Paid plans for more jobs are not on sale yet.
+
+### Is PayApps new?
+
+Yes. It opened in November 2026 and has no customers, reviews or published results yet. Everything on this page works in the app today; check every figure before you send it.
+
+## The rest of PayApps
+
+- [Pay application software](https://marisstella.app/payapps/pay-application-software)
+- [Schedule of values](https://marisstella.app/payapps/schedule-of-values-software)
+- [Retainage tracking](https://marisstella.app/payapps/retainage-tracking)
+- [Change orders](https://marisstella.app/payapps/change-order-tracking)
+- [Lien waiver software](https://marisstella.app/payapps/lien-waiver-software)
+- [Receivables and cash](https://marisstella.app/payapps/construction-receivables)
+- [QuickBooks Online](https://marisstella.app/payapps/quickbooks-retainage-invoicing)
+- [Job cost and WIP](https://marisstella.app/payapps/job-costing-wip-schedule)
+- [Certified payroll](https://marisstella.app/payapps/certified-payroll-software)
+- [GC portal billing](https://marisstella.app/payapps/gc-portal-billing)
+- [Submittal log](https://marisstella.app/payapps/submittal-log-software)
+- [Daily reports](https://marisstella.app/payapps/daily-report-app)
+- [T&M tickets](https://marisstella.app/payapps/tm-ticket-app)
+- [Punch list](https://marisstella.app/payapps/punch-list-app)
+- [RFI log](https://marisstella.app/payapps/rfi-log-software)
+- [Estimates](https://marisstella.app/payapps/subcontractor-estimating-software)
+- [Job schedule and lookahead](https://marisstella.app/payapps/subcontractor-scheduling-software)
+- [Crew timesheets](https://marisstella.app/payapps/crew-timesheet-app)
+- [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
+- [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
+- [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
+
+[Every feature, built and next](https://marisstella.app/payapps/features)
+
+PayApps is not affiliated with the American Institute of Architects (AIA) and does not produce AIA Contract Documents. Nothing on this site is legal advice.
+
+[Start free on one job](https://payapps.marisstella.app/?signup&from=payapps-site%2Fmodule%2Flien-deadlines)
+
+---
+
 <!-- https://marisstella.app/payapps/construction-receivables -->
 Built · in testing
 
 # What you're owed, across every job
 
-One report of every application you have sent: billed, paid, still owed and retainage held, with due dates from each subcontract's pay terms and the most overdue application named, so you know who to call this week.
+One report of every application you have sent: billed, paid, still owed and retainage held, with due dates from each subcontract's pay terms and the most overdue application named, so you know who to call this week. A joint check made out to you and a supplier is recorded whole with the supplier's share, so the report shows what went to suppliers apart from the cash you kept.
 
 [Start free on one job](https://payapps.marisstella.app/?signup&from=payapps-site%2Fmodule%2Fcash)
 
@@ -1171,6 +1384,7 @@ Every plan, including Free on one job. See [pricing](https://marisstella.app/pay
 ## Free guides on this
 
 - [Pay app cash forecast](https://marisstella.app/pay-app-guides/pay-app-cash-forecast.html)
+- [Joint checks](https://marisstella.app/pay-app-guides/joint-checks.html)
 - [Prompt payment laws by state](https://marisstella.app/pay-app-guides/prompt-payment-laws.html)
 - [When the GC pays short](https://marisstella.app/pay-app-guides/paid-short.html)
 - [Pay-if-paid clauses](https://marisstella.app/pay-app-guides/pay-if-paid-clauses.html)
@@ -1192,6 +1406,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Retainage tracking](https://marisstella.app/payapps/retainage-tracking)
 - [Change orders](https://marisstella.app/payapps/change-order-tracking)
 - [Lien waiver software](https://marisstella.app/payapps/lien-waiver-software)
+- [Lien deadlines and notices](https://marisstella.app/payapps/lien-deadline-software)
 - [QuickBooks Online](https://marisstella.app/payapps/quickbooks-retainage-invoicing)
 - [Job cost and WIP](https://marisstella.app/payapps/job-costing-wip-schedule)
 - [Certified payroll](https://marisstella.app/payapps/certified-payroll-software)
@@ -1206,6 +1421,9 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Crew timesheets](https://marisstella.app/payapps/crew-timesheet-app)
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
+- [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1234,6 +1452,12 @@ Send each pay app to QuickBooks Online as an invoice to the GC, with retainage o
 - Sent once: a retry finds the invoice instead of making a second one
 - Only connected when an admin asks for it, and you can disconnect it at any time
 
+[](https://marisstella.app/payapps/shots/quickbooks-desktop.webp)
+Application #1 as the invoice it becomes in QuickBooks: each line's work, the 10% retainage on its own line, and line 8 as the total. Nothing is sent until you press the button.
+
+[](https://marisstella.app/payapps/shots/quickbooks-sent-desktop.webp)
+After the button: the invoice is in QuickBooks, and the GC's check 10418, recorded once in PayApps, is applied to it there, so the invoice's open balance in QuickBooks matches PayApps without typing the payment twice.
+
 ## Plans
 
 Crew plan and up. See [pricing](https://marisstella.app/payapps/pricing); every module works on the same jobs, so nothing is entered twice.
@@ -1260,6 +1484,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Retainage tracking](https://marisstella.app/payapps/retainage-tracking)
 - [Change orders](https://marisstella.app/payapps/change-order-tracking)
 - [Lien waiver software](https://marisstella.app/payapps/lien-waiver-software)
+- [Lien deadlines and notices](https://marisstella.app/payapps/lien-deadline-software)
 - [Receivables and cash](https://marisstella.app/payapps/construction-receivables)
 - [Job cost and WIP](https://marisstella.app/payapps/job-costing-wip-schedule)
 - [Certified payroll](https://marisstella.app/payapps/certified-payroll-software)
@@ -1274,6 +1499,9 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Crew timesheets](https://marisstella.app/payapps/crew-timesheet-app)
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
+- [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1298,8 +1526,12 @@ Give each schedule-of-values line a cost budget from your bid, then enter or pas
 
 - Budget, cost to date and what is left on every line, with cost percent next to billed percent
 - Each line's budget split into labor, material, equipment, subcontract and other, against the costs entered in each, so labor running over shows even when the line total looks fine
+- An approved change order moves the budgets of the lines it changes by the cost it states, so a $9,200 extra is not read as a $9,200 overrun; a line with no budget yet is left for you to set
 - When a line's budget no longer holds, the project manager types a cost to complete and the estimate, percent complete and projected profit follow it
 - Purchase orders and lower-tier subcontracts per job: put each invoice against one, see what is still open, and the estimate never drops below cost plus open commitments
+- A subcontract whose sub's general liability or workers' compensation certificate is missing, expired or expiring says so on the job, and the cost form says it again before you enter that sub's invoice, so a payment to an uninsured sub is a choice, not an accident
+- One list of your subs and suppliers across every job: a company saved two ways ("ABC Supply" and "abc supply, inc.") is flagged and merged into one spelling in a click, on your jobs and on the lines of your open bids, so its spend, lower-tier waivers and insurance check count as one company; no amount or date changes. Typing a new PO, subcontract or cost, the vendor box suggests those names and offers your spelling of a typed one, as do the lower-tier waiver list and the sub certificate form
+- Bills and purchase orders imported from QuickBooks come in under the name you keep for that vendor, matched by QuickBooks' vendor id, so a merge or rename here holds even after the bookkeeper renames the vendor in QuickBooks
 - A WIP schedule across your jobs: percent complete by cost, earned revenue, over and under billing, projected gross profit
 - CSV for your accountant and a PDF of the WIP schedule for your surety or bank; it is a working schedule, not a financial statement
 - Crew plan and up
@@ -1330,6 +1562,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Retainage tracking](https://marisstella.app/payapps/retainage-tracking)
 - [Change orders](https://marisstella.app/payapps/change-order-tracking)
 - [Lien waiver software](https://marisstella.app/payapps/lien-waiver-software)
+- [Lien deadlines and notices](https://marisstella.app/payapps/lien-deadline-software)
 - [Receivables and cash](https://marisstella.app/payapps/construction-receivables)
 - [QuickBooks Online](https://marisstella.app/payapps/quickbooks-retainage-invoicing)
 - [Certified payroll](https://marisstella.app/payapps/certified-payroll-software)
@@ -1344,6 +1577,9 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Crew timesheets](https://marisstella.app/payapps/crew-timesheet-app)
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
+- [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1404,6 +1640,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Retainage tracking](https://marisstella.app/payapps/retainage-tracking)
 - [Change orders](https://marisstella.app/payapps/change-order-tracking)
 - [Lien waiver software](https://marisstella.app/payapps/lien-waiver-software)
+- [Lien deadlines and notices](https://marisstella.app/payapps/lien-deadline-software)
 - [Receivables and cash](https://marisstella.app/payapps/construction-receivables)
 - [QuickBooks Online](https://marisstella.app/payapps/quickbooks-retainage-invoicing)
 - [Job cost and WIP](https://marisstella.app/payapps/job-costing-wip-schedule)
@@ -1418,6 +1655,9 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Crew timesheets](https://marisstella.app/payapps/crew-timesheet-app)
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
+- [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1473,6 +1713,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Retainage tracking](https://marisstella.app/payapps/retainage-tracking)
 - [Change orders](https://marisstella.app/payapps/change-order-tracking)
 - [Lien waiver software](https://marisstella.app/payapps/lien-waiver-software)
+- [Lien deadlines and notices](https://marisstella.app/payapps/lien-deadline-software)
 - [Receivables and cash](https://marisstella.app/payapps/construction-receivables)
 - [QuickBooks Online](https://marisstella.app/payapps/quickbooks-retainage-invoicing)
 - [Job cost and WIP](https://marisstella.app/payapps/job-costing-wip-schedule)
@@ -1487,6 +1728,9 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Crew timesheets](https://marisstella.app/payapps/crew-timesheet-app)
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
+- [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1544,6 +1788,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Retainage tracking](https://marisstella.app/payapps/retainage-tracking)
 - [Change orders](https://marisstella.app/payapps/change-order-tracking)
 - [Lien waiver software](https://marisstella.app/payapps/lien-waiver-software)
+- [Lien deadlines and notices](https://marisstella.app/payapps/lien-deadline-software)
 - [Receivables and cash](https://marisstella.app/payapps/construction-receivables)
 - [QuickBooks Online](https://marisstella.app/payapps/quickbooks-retainage-invoicing)
 - [Job cost and WIP](https://marisstella.app/payapps/job-costing-wip-schedule)
@@ -1558,6 +1803,9 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Crew timesheets](https://marisstella.app/payapps/crew-timesheet-app)
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
+- [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1572,7 +1820,7 @@ Built · in testing
 
 # Daily reports from the job site
 
-One report per job and day, with the crew and man-hours, the work done, delays and the hours they cost, deliveries, inspections and photos, kept with the job and printed as a PDF for a day or a date range.
+One report per job and day, with the crew and man-hours, the work done, delays and the hours they cost, deliveries, inspections and photos, kept with the job and printed as a PDF for a day or a date range. Written on a phone with no signal, a report is kept on the device and sent when the signal is back.
 
 [Start free on one job](https://payapps.marisstella.app/?signup&from=payapps-site%2Fmodule%2Fdaily-reports)
 
@@ -1614,6 +1862,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Retainage tracking](https://marisstella.app/payapps/retainage-tracking)
 - [Change orders](https://marisstella.app/payapps/change-order-tracking)
 - [Lien waiver software](https://marisstella.app/payapps/lien-waiver-software)
+- [Lien deadlines and notices](https://marisstella.app/payapps/lien-deadline-software)
 - [Receivables and cash](https://marisstella.app/payapps/construction-receivables)
 - [QuickBooks Online](https://marisstella.app/payapps/quickbooks-retainage-invoicing)
 - [Job cost and WIP](https://marisstella.app/payapps/job-costing-wip-schedule)
@@ -1628,6 +1877,9 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Crew timesheets](https://marisstella.app/payapps/crew-timesheet-app)
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
+- [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1642,7 +1894,7 @@ Built · in testing
 
 # T&M tickets signed on site, billed as a change order
 
-Write each time-and-material ticket on the job with its labor, material and equipment, get the GC's representative to sign it on the device or on paper, and turn the signed, priced tickets into one change order for their total.
+Write each time-and-material ticket on the job with its labor, material and equipment, get the GC's representative to sign it on the device, on paper or on their own phone through an emailed link, and turn the signed, priced tickets into one change order for their total. A ticket saved with no signal is kept on the device and sent when the signal is back.
 
 [Start free on one job](https://payapps.marisstella.app/?signup&from=payapps-site%2Fmodule%2Ftm-tickets)
 
@@ -1652,8 +1904,9 @@ Extra work the GC's superintendent asks for gets paid when there is a ticket wri
 
 - Labor by trade with workers and hours, material with quantities and units, equipment hours; rates can wait until the office prices it
 - The GC's representative signs on the screen (or on paper); once signed, the work and the quantities are locked, and rates and markups can still be set
+- Super already left the site? Email them a link: they read the work and quantities (no prices) on their phone and sign with a finger. The link works once, for 14 days, and stops working if the quantities change; you get an email when it is signed, they get their own copy of what they signed with the ticket as a PDF, and you are reminded two days before an unsigned link expires
 - Labor, material and equipment markups, each on its own subtotal, carried to the next ticket; rates already used on the job fill in on request
-- A rate sheet per job from the subcontract's T&M terms (labor by trade, equipment, material, markups), drafted from the job's tickets in one click; a ticket priced off the sheet says so before it goes to the GC
+- A rate sheet per job from the subcontract's T&M terms (labor by trade, equipment, material, markups), drafted from the job's tickets in one click; a ticket priced off the sheet says so before it goes to the GC; a company default sheet covers every job whose subcontract sets no rates of its own
 - Signed tickets not on a change order yet are listed in the weekly money-to-chase email, job by job, with the oldest work date
 - Signed, priced tickets become one pending change order on an existing or new schedule-of-values line, and count in pay apps once the GC approves it
 - The job's headline figure: signed work not yet on a change order, with the oldest ticket's date
@@ -1685,6 +1938,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Retainage tracking](https://marisstella.app/payapps/retainage-tracking)
 - [Change orders](https://marisstella.app/payapps/change-order-tracking)
 - [Lien waiver software](https://marisstella.app/payapps/lien-waiver-software)
+- [Lien deadlines and notices](https://marisstella.app/payapps/lien-deadline-software)
 - [Receivables and cash](https://marisstella.app/payapps/construction-receivables)
 - [QuickBooks Online](https://marisstella.app/payapps/quickbooks-retainage-invoicing)
 - [Job cost and WIP](https://marisstella.app/payapps/job-costing-wip-schedule)
@@ -1699,6 +1953,9 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Crew timesheets](https://marisstella.app/payapps/crew-timesheet-app)
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
+- [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1755,6 +2012,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Retainage tracking](https://marisstella.app/payapps/retainage-tracking)
 - [Change orders](https://marisstella.app/payapps/change-order-tracking)
 - [Lien waiver software](https://marisstella.app/payapps/lien-waiver-software)
+- [Lien deadlines and notices](https://marisstella.app/payapps/lien-deadline-software)
 - [Receivables and cash](https://marisstella.app/payapps/construction-receivables)
 - [QuickBooks Online](https://marisstella.app/payapps/quickbooks-retainage-invoicing)
 - [Job cost and WIP](https://marisstella.app/payapps/job-costing-wip-schedule)
@@ -1769,6 +2027,9 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Crew timesheets](https://marisstella.app/payapps/crew-timesheet-app)
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
+- [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1783,7 +2044,7 @@ Built · in testing
 
 # RFIs, and the extra work they lead to
 
-Number and log each request for information you send the GC, print it as a PDF with a response box, and record the answer. An answered RFI that changes the price or the time with no change order linked is flagged, so the extra work gets billed.
+Number and log each request for information you send the GC, print it as a PDF with a response box, and record the answer. An answered RFI that changes the price or the time with no change order linked is flagged, so the extra work gets billed. Once it is priced, the change order request quotes the answer and sends the RFI and the GC's response with its backup.
 
 [Start free on one job](https://payapps.marisstella.app/?signup&from=payapps-site%2Fmodule%2Frfis)
 
@@ -1821,6 +2082,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Retainage tracking](https://marisstella.app/payapps/retainage-tracking)
 - [Change orders](https://marisstella.app/payapps/change-order-tracking)
 - [Lien waiver software](https://marisstella.app/payapps/lien-waiver-software)
+- [Lien deadlines and notices](https://marisstella.app/payapps/lien-deadline-software)
 - [Receivables and cash](https://marisstella.app/payapps/construction-receivables)
 - [QuickBooks Online](https://marisstella.app/payapps/quickbooks-retainage-invoicing)
 - [Job cost and WIP](https://marisstella.app/payapps/job-costing-wip-schedule)
@@ -1835,6 +2097,9 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Crew timesheets](https://marisstella.app/payapps/crew-timesheet-app)
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
+- [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1849,7 +2114,7 @@ Built · in testing
 
 # Estimates and proposals that become the job
 
-Price a bid from labor, material, equipment and subcontract lines rolled into bid items, with markup per category and alternates, and send a proposal PDF. When the bid is won, its items become the job's schedule of values.
+Price a bid from labor, material, equipment and subcontract lines rolled into bid items, with markup per category and alternates, and send a proposal PDF. When the bid is won, its items become the job's schedule of values; with job costing (Crew and up), each line's cost budget comes from the bid, each sub's quote becomes a subcontract on the job and each supplier's or rental house's quote a purchase order, material with its sales tax.
 
 [Start free on one job](https://payapps.marisstella.app/?signup&from=payapps-site%2Fmodule%2Festimates)
 
@@ -1858,8 +2123,9 @@ Price a bid from labor, material, equipment and subcontract lines rolled into bi
 Price the bid from cost lines (labor, material, equipment, subcontract, other) rolled up into bid items, with markup set per category and sales tax on material. Send the GC a proposal PDF, and when you win, the bid starts the job: its bid items become the schedule of values you bill against.
 
 - Bring in the bid sheet you already keep: an .xlsx or CSV, a supplier's quote, a takeoff material list, or rows pasted from Excel or Google Sheets. It is read in your browser and never uploaded
-- Columns are found by their headers, a unit cost per category (material, labor, equipment, sub) gives one line each, and totals and unreadable rows are left out with the reason
+- Columns are found by their headers, a unit cost per category (material, labor, equipment, sub) gives one line each, and totals and unreadable rows are left out with the reason. A Supplier or Vendor column, or the one name typed for a supplier's quote, goes on the material, equipment and sub lines, so the won bid's purchase orders and subcontracts need no retyping. A name already on your jobs is matched however it was typed ("abc supply, inc." is your ABC Supply), so one company gets one order, and one click puts your spelling on every line of the bid that names that company
 - Nothing is guessed: a line with no price comes in at $0 and is marked to be priced, and a unit cost worked out from a total is marked for you to check
+- Plans revised? Compare the re-run takeoff with the bid: what was added, taken off or changed quantity, priced at the bid's own unit costs, tax and markup, with each bid item's labor scaled to its material if you choose. An open bid takes the revised lines; a won one becomes a pending change order on the job's matching lines
 - A company price list: material prices, labor and equipment rates and sub quotes typed once, or read from a supplier's price sheet, and picked into any estimate. Save an estimate's lines to the list, and bring an older bid up to the list's prices before you send it
 - Add and deduct alternates, numbered on the proposal with a box for the GC to tick; when you win, the accepted ones decide the job's schedule of values
 - The proposal shows prices only, with includes, excludes, the date it lapses and an acceptance block; your costs and markup stay yours
@@ -1891,6 +2157,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Retainage tracking](https://marisstella.app/payapps/retainage-tracking)
 - [Change orders](https://marisstella.app/payapps/change-order-tracking)
 - [Lien waiver software](https://marisstella.app/payapps/lien-waiver-software)
+- [Lien deadlines and notices](https://marisstella.app/payapps/lien-deadline-software)
 - [Receivables and cash](https://marisstella.app/payapps/construction-receivables)
 - [QuickBooks Online](https://marisstella.app/payapps/quickbooks-retainage-invoicing)
 - [Job cost and WIP](https://marisstella.app/payapps/job-costing-wip-schedule)
@@ -1905,6 +2172,9 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Crew timesheets](https://marisstella.app/payapps/crew-timesheet-app)
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
+- [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -1942,6 +2212,7 @@ Every plan, including Free on one job. See [pricing](https://marisstella.app/pay
 
 ## Free guides on this
 
+- [Free three-week lookahead template (Excel)](https://marisstella.app/pay-app-guides/three-week-lookahead-template.html)
 - [Free construction daily report template](https://marisstella.app/pay-app-guides/daily-report-template.html)
 
 ## Common questions
@@ -1961,6 +2232,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Retainage tracking](https://marisstella.app/payapps/retainage-tracking)
 - [Change orders](https://marisstella.app/payapps/change-order-tracking)
 - [Lien waiver software](https://marisstella.app/payapps/lien-waiver-software)
+- [Lien deadlines and notices](https://marisstella.app/payapps/lien-deadline-software)
 - [Receivables and cash](https://marisstella.app/payapps/construction-receivables)
 - [QuickBooks Online](https://marisstella.app/payapps/quickbooks-retainage-invoicing)
 - [Job cost and WIP](https://marisstella.app/payapps/job-costing-wip-schedule)
@@ -1975,6 +2247,9 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Crew timesheets](https://marisstella.app/payapps/crew-timesheet-app)
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
+- [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -2031,6 +2306,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Retainage tracking](https://marisstella.app/payapps/retainage-tracking)
 - [Change orders](https://marisstella.app/payapps/change-order-tracking)
 - [Lien waiver software](https://marisstella.app/payapps/lien-waiver-software)
+- [Lien deadlines and notices](https://marisstella.app/payapps/lien-deadline-software)
 - [Receivables and cash](https://marisstella.app/payapps/construction-receivables)
 - [QuickBooks Online](https://marisstella.app/payapps/quickbooks-retainage-invoicing)
 - [Job cost and WIP](https://marisstella.app/payapps/job-costing-wip-schedule)
@@ -2045,6 +2321,9 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Job schedule and lookahead](https://marisstella.app/payapps/subcontractor-scheduling-software)
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
+- [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -2102,6 +2381,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Retainage tracking](https://marisstella.app/payapps/retainage-tracking)
 - [Change orders](https://marisstella.app/payapps/change-order-tracking)
 - [Lien waiver software](https://marisstella.app/payapps/lien-waiver-software)
+- [Lien deadlines and notices](https://marisstella.app/payapps/lien-deadline-software)
 - [Receivables and cash](https://marisstella.app/payapps/construction-receivables)
 - [QuickBooks Online](https://marisstella.app/payapps/quickbooks-retainage-invoicing)
 - [Job cost and WIP](https://marisstella.app/payapps/job-costing-wip-schedule)
@@ -2116,6 +2396,9 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Job schedule and lookahead](https://marisstella.app/payapps/subcontractor-scheduling-software)
 - [Crew timesheets](https://marisstella.app/payapps/crew-timesheet-app)
 - [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
+- [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
@@ -2173,6 +2456,7 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Retainage tracking](https://marisstella.app/payapps/retainage-tracking)
 - [Change orders](https://marisstella.app/payapps/change-order-tracking)
 - [Lien waiver software](https://marisstella.app/payapps/lien-waiver-software)
+- [Lien deadlines and notices](https://marisstella.app/payapps/lien-deadline-software)
 - [Receivables and cash](https://marisstella.app/payapps/construction-receivables)
 - [QuickBooks Online](https://marisstella.app/payapps/quickbooks-retainage-invoicing)
 - [Job cost and WIP](https://marisstella.app/payapps/job-costing-wip-schedule)
@@ -2187,9 +2471,231 @@ Yes. It opened in November 2026 and has no customers, reviews or published resul
 - [Job schedule and lookahead](https://marisstella.app/payapps/subcontractor-scheduling-software)
 - [Crew timesheets](https://marisstella.app/payapps/crew-timesheet-app)
 - [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
+- [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
 
 [Every feature, built and next](https://marisstella.app/payapps/features)
 
 PayApps is not affiliated with the American Institute of Architects (AIA) and does not produce AIA Contract Documents. Nothing on this site is legal advice.
 
 [Start free on one job](https://payapps.marisstella.app/?signup&from=payapps-site%2Fmodule%2Flower-tier-waivers)
+
+---
+
+<!-- https://marisstella.app/payapps/insurance-certificate-tracking -->
+Built · in testing
+
+# Certificates of insurance, tracked with your pay apps
+
+Keep the certificates your GCs ask for with their dates, limits and files. PayApps warns you 30 days before one lapses, lists the GCs to send the renewal to, drafts the email, and shows each job's subcontract insurance requirements as met or as a gap, on the job and on the draft pay app. The certificates your own subs give you are tracked too: every subcontract on an open job is checked for a current general liability and workers' compensation certificate (a renewal counts from the day it starts, so the weeks between a lapsed policy and its renewal show as a gap), a requirement you mark as flowing down to your subs is checked against the limits and endorsements on their certificates, and a request email is drafted for each sub that falls short. Each sub's certificate keeps its ACORD 25 PDF and endorsements with it, ready when your insurer's premium audit asks for them.
+
+[Start free on one job](https://payapps.marisstella.app/?signup&from=payapps-site%2Fmodule%2Finsurance)
+
+## What it does
+
+Keep the certificates of insurance your GCs ask for, typed from each certificate with its policy dates and limits. PayApps warns you before one lapses, tells you which GCs to send the renewal to, and checks each job's subcontract insurance requirements against what is on file. Every plan.
+
+- Keep your certificates of insurance (general liability, auto, workers' comp, umbrella and others) with their policy dates: a note on the projects page 30 days before one expires, and a warning on any draft pay app dated on or after an expiry, or within 30 days before it, so a lapsed certificate doesn't hold up the payment. Tick which jobs' GCs hold each certificate: the renewal then lists every GC to send it to, drafts the email to each one from the certificate's details (you attach the PDF and send it from your own mail), and each pay app says whether its GC has the certificate on file. Type what each job's subcontract requires (coverages, minimum limits, additional insured, waiver of subrogation, primary and non-contributory, whether an umbrella may count), or read it from the subcontract's insurance exhibit PDF in your browser, each value shown with the sentence it came from for you to check, and each requirement shows as met or as a gap in words, on the job and on its draft pay app. It checks what you typed from the certificate, not the policy itself
+- Each certificate keeps its files: the certificate PDF your agent sends (usually an ACORD 25), the additional insured and waiver of subrogation endorsements and the policy pages, up to 10 a certificate, taken with a phone camera if need be; a draft pay app lists them, each one click from its backup packet
+- A job's insurance requirement shows as met (by which certificate, and whether the umbrella made up the limit) or as a gap with each reason in words: no certificate, expired, not yet started, a limit below the requirement with both figures, a limit not typed (never assumed met), or an endorsement not shown
+- Reading the subcontract's insurance exhibit happens in your browser and nothing is uploaded: a PDF (a scan through in-browser OCR), a text file or pasted text; limits set by contract size are picked by the job's original contract sum, and nothing is saved until you check it and press Save
+- The weekly email lists every certificate expired or expiring within 30 days, soonest first, with the GCs that hold it
+- It reads what you typed from the certificate, not the policy, and it does not tell you whether your coverage meets a contract or the law: that is a question for your insurance agent or attorney
+
+## Plans
+
+Every plan, including Free on one job. See [pricing](https://marisstella.app/payapps/pricing); every module works on the same jobs, so nothing is entered twice.
+
+## Free guides on this
+
+- [Certificates of insurance for subcontractors](https://marisstella.app/pay-app-guides/certificate-of-insurance-for-subcontractors.html)
+- [Certificate of insurance gap checker](https://marisstella.app/coi-expiry-gap-checker/)
+
+## Common questions
+
+### Which PayApps plans include it?
+
+Every plan, including Free on one job. Free on one job with no card. Paid plans for more jobs are not on sale yet.
+
+### Is PayApps new?
+
+Yes. It opened in November 2026 and has no customers, reviews or published results yet. Everything on this page works in the app today; check every figure before you send it.
+
+## The rest of PayApps
+
+- [Pay application software](https://marisstella.app/payapps/pay-application-software)
+- [Schedule of values](https://marisstella.app/payapps/schedule-of-values-software)
+- [Retainage tracking](https://marisstella.app/payapps/retainage-tracking)
+- [Change orders](https://marisstella.app/payapps/change-order-tracking)
+- [Lien waiver software](https://marisstella.app/payapps/lien-waiver-software)
+- [Lien deadlines and notices](https://marisstella.app/payapps/lien-deadline-software)
+- [Receivables and cash](https://marisstella.app/payapps/construction-receivables)
+- [QuickBooks Online](https://marisstella.app/payapps/quickbooks-retainage-invoicing)
+- [Job cost and WIP](https://marisstella.app/payapps/job-costing-wip-schedule)
+- [Certified payroll](https://marisstella.app/payapps/certified-payroll-software)
+- [GC portal billing](https://marisstella.app/payapps/gc-portal-billing)
+- [Submittal log](https://marisstella.app/payapps/submittal-log-software)
+- [Daily reports](https://marisstella.app/payapps/daily-report-app)
+- [T&M tickets](https://marisstella.app/payapps/tm-ticket-app)
+- [Punch list](https://marisstella.app/payapps/punch-list-app)
+- [RFI log](https://marisstella.app/payapps/rfi-log-software)
+- [Estimates](https://marisstella.app/payapps/subcontractor-estimating-software)
+- [Job schedule and lookahead](https://marisstella.app/payapps/subcontractor-scheduling-software)
+- [Crew timesheets](https://marisstella.app/payapps/crew-timesheet-app)
+- [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
+- [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
+
+[Every feature, built and next](https://marisstella.app/payapps/features)
+
+PayApps is not affiliated with the American Institute of Architects (AIA) and does not produce AIA Contract Documents. Nothing on this site is legal advice.
+
+[Start free on one job](https://payapps.marisstella.app/?signup&from=payapps-site%2Fmodule%2Finsurance)
+
+---
+
+<!-- https://marisstella.app/payapps/contractor-license-tracking -->
+Built · in testing
+
+# Contractor's licenses and compliance documents, kept with your pay apps
+
+Keep every paper a GC asks a subcontractor for besides insurance: licenses by state, W-9, bonding letter, safety program, EMR letter, OSHA 300A and DBE certifications, each with its file and expiry date. PayApps warns you 30 days before one lapses, flags it on the draft pay app, adds the files to the backup in one click and lists them all as text for the next prequalification form. Tick which jobs' GCs you sent each one to, and a renewal names every GC that needs the new copy, PayApps drafts the email to each of them (one email a GC when you renew several papers together), and each pay app says which documents its GC already has. The OSHA 300A itself comes from the injury log PayApps keeps: the log's totals, your establishment and the executive's certification on one page to sign and post from February 1 to April 30, marked as a draft while anything it needs is missing.
+
+[Start free on one job](https://payapps.marisstella.app/?signup&from=payapps-site%2Fmodule%2Fcompliance-documents)
+
+## What it does
+
+Keep the papers a GC asks for besides insurance in one place: contractor's licenses, business license, W-9, bonding letter, safety program, EMR letter, OSHA 300A summary and DBE/MBE/WBE certifications, with their files and expiry dates. PayApps warns you before one lapses and puts them in a pay app's backup in one click. Every plan.
+
+- Contractor's licenses by state with class, number and issuing board, plus business license, W-9, the surety's bonding letter (capacity as you typed it), safety program, EMR letter, OSHA 300A summary, DBE/MBE/WBE certification and anything else a GC asks for
+- An expiry date is optional (a W-9 has none and is never warned about); with one, a note on the projects page 30 days before it lapses and a warning on any draft pay app dated on or after it, or within 30 days before it
+- Each document keeps up to 10 files (the license card or board printout, the bonding letter PDF, the EMR letter), and a draft pay app offers them as backup, an expired or expiring one marked
+- A W-9 never keeps its number as a typed field, since that number is your EIN or SSN; its signed file is kept only if you tick that you choose to
+- "For a prequalification form" lists every active document as text to paste into a GC's subcontractor prequalification form, licenses first, an expired one marked EXPIRED
+- It reads what you typed and does not check a license with the state board or tell you which licenses a job needs: ask the board or your attorney
+- The OSHA 300 injury log, the 300A summary and the 301 incident reports are their own section: see OSHA recordkeeping below
+
+## Plans
+
+Every plan, including Free on one job. See [pricing](https://marisstella.app/payapps/pricing); every module works on the same jobs, so nothing is entered twice.
+
+## Free guides on this
+
+- [Subcontractor prequalification](https://marisstella.app/pay-app-guides/subcontractor-prequalification.html)
+- [Certificates of insurance for subcontractors](https://marisstella.app/pay-app-guides/certificate-of-insurance-for-subcontractors.html)
+
+## Common questions
+
+### Which PayApps plans include it?
+
+Every plan, including Free on one job. Free on one job with no card. Paid plans for more jobs are not on sale yet.
+
+### Is PayApps new?
+
+Yes. It opened in November 2026 and has no customers, reviews or published results yet. Everything on this page works in the app today; check every figure before you send it.
+
+## The rest of PayApps
+
+- [Pay application software](https://marisstella.app/payapps/pay-application-software)
+- [Schedule of values](https://marisstella.app/payapps/schedule-of-values-software)
+- [Retainage tracking](https://marisstella.app/payapps/retainage-tracking)
+- [Change orders](https://marisstella.app/payapps/change-order-tracking)
+- [Lien waiver software](https://marisstella.app/payapps/lien-waiver-software)
+- [Lien deadlines and notices](https://marisstella.app/payapps/lien-deadline-software)
+- [Receivables and cash](https://marisstella.app/payapps/construction-receivables)
+- [QuickBooks Online](https://marisstella.app/payapps/quickbooks-retainage-invoicing)
+- [Job cost and WIP](https://marisstella.app/payapps/job-costing-wip-schedule)
+- [Certified payroll](https://marisstella.app/payapps/certified-payroll-software)
+- [GC portal billing](https://marisstella.app/payapps/gc-portal-billing)
+- [Submittal log](https://marisstella.app/payapps/submittal-log-software)
+- [Daily reports](https://marisstella.app/payapps/daily-report-app)
+- [T&M tickets](https://marisstella.app/payapps/tm-ticket-app)
+- [Punch list](https://marisstella.app/payapps/punch-list-app)
+- [RFI log](https://marisstella.app/payapps/rfi-log-software)
+- [Estimates](https://marisstella.app/payapps/subcontractor-estimating-software)
+- [Job schedule and lookahead](https://marisstella.app/payapps/subcontractor-scheduling-software)
+- [Crew timesheets](https://marisstella.app/payapps/crew-timesheet-app)
+- [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
+- [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
+- [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [OSHA 300 log](https://marisstella.app/payapps/osha-300-log-software)
+
+[Every feature, built and next](https://marisstella.app/payapps/features)
+
+PayApps is not affiliated with the American Institute of Architects (AIA) and does not produce AIA Contract Documents. Nothing on this site is legal advice.
+
+[Start free on one job](https://payapps.marisstella.app/?signup&from=payapps-site%2Fmodule%2Fcompliance-documents)
+
+---
+
+<!-- https://marisstella.app/payapps/osha-300-log-software -->
+Built · in testing
+
+# OSHA 300 log, 300A and 301 reports for construction contractors
+
+Keep one company injury and illness log with every job's cases on it, numbered by year, with privacy cases printed as "Privacy case". The year's 300A totals follow from the log, print as a page to sign and post from February 1 to April 30, and download as the CSV OSHA's Injury Tracking Application takes, checked before you file. Each case gets its 301 incident report, with a separate copy for an employee representative. When a GC's prequalification form asks for your 300A, keep the signed copy's file on the Licenses and documents page beside your EMR letter and safety program.
+
+[Start free on one job](https://payapps.marisstella.app/?signup&from=payapps-site%2Fmodule%2Fosha-log)
+
+## What it does
+
+Keep the OSHA 300 injury and illness log for every job on one company log, print the 300A summary to sign and post, write each case's 301 incident report, and download the 300A as the file OSHA's Injury Tracking Application takes. Whether a case is recordable stays your call, and PayApps files nothing with OSHA. Every plan, editors only.
+
+- The OSHA 300 log: every job's injury and illness cases on one company log, privacy concern cases shown as "Privacy case", day counts capped at 180, the year's 300A totals, the dates to post (February 1 to April 30) and, at 20 or more employees in construction, to file by March 2, each rule quoted from 29 CFR part 1904. For that filing, the 300A as the CSV OSHA's Injury Tracking Application takes by file upload, checked against OSHA's data dictionary before you download it, with your EIN typed for the file and never saved. Whether a case is recordable is your call; PayApps files nothing with OSHA. Editors only
+- The OSHA 301 incident report for each case: all eighteen numbered fields of OSHA's Form 301 under their own numbers, the name, case number and date taken from the log, the facility asked only when treatment was away from the worksite and the date of death only for a death, a warning when a name, phone number or Social Security number is typed where OSHA asks for none (fields 14 to 17), and a PDF in two copies: the whole report for the employee, and the case section only for an authorized employee representative (29 CFR 1904.35)
+- The 300A summary as a one-page PDF to sign and post: the log's totals under the 300's column letters, your establishment, industry, NAICS code, average employees and hours worked, and the executive's certification with a line to sign, marked as a draft while anything it needs is missing
+- Who has to keep the log (more than ten employees last year) and who files electronically (the 300A at 20 to 249 employees in construction, or 250 or more), shown from the year's facts you type, construction codes only
+- It keeps what you type and prints it in OSHA's layout; it does not decide whether a case is recordable or file anything with OSHA. Ask your safety consultant, insurer or OSHA's own guidance for that call
+
+## Plans
+
+Every plan, including Free on one job. Editors only, since the log holds employee health information. See [pricing](https://marisstella.app/payapps/pricing); every module works on the same jobs, so nothing is entered twice.
+
+## Free guides on this
+
+- [Subcontractor prequalification](https://marisstella.app/pay-app-guides/subcontractor-prequalification.html)
+- [TRIR and DART rate calculator](https://marisstella.app/osha-trir-dart-calculator/)
+
+## Common questions
+
+### Which PayApps plans include it?
+
+Every plan, including Free on one job. Editors only, since the log holds employee health information. Free on one job with no card. Paid plans for more jobs are not on sale yet.
+
+### Is PayApps new?
+
+Yes. It opened in November 2026 and has no customers, reviews or published results yet. Everything on this page works in the app today; check every figure before you send it.
+
+## The rest of PayApps
+
+- [Pay application software](https://marisstella.app/payapps/pay-application-software)
+- [Schedule of values](https://marisstella.app/payapps/schedule-of-values-software)
+- [Retainage tracking](https://marisstella.app/payapps/retainage-tracking)
+- [Change orders](https://marisstella.app/payapps/change-order-tracking)
+- [Lien waiver software](https://marisstella.app/payapps/lien-waiver-software)
+- [Lien deadlines and notices](https://marisstella.app/payapps/lien-deadline-software)
+- [Receivables and cash](https://marisstella.app/payapps/construction-receivables)
+- [QuickBooks Online](https://marisstella.app/payapps/quickbooks-retainage-invoicing)
+- [Job cost and WIP](https://marisstella.app/payapps/job-costing-wip-schedule)
+- [Certified payroll](https://marisstella.app/payapps/certified-payroll-software)
+- [GC portal billing](https://marisstella.app/payapps/gc-portal-billing)
+- [Submittal log](https://marisstella.app/payapps/submittal-log-software)
+- [Daily reports](https://marisstella.app/payapps/daily-report-app)
+- [T&M tickets](https://marisstella.app/payapps/tm-ticket-app)
+- [Punch list](https://marisstella.app/payapps/punch-list-app)
+- [RFI log](https://marisstella.app/payapps/rfi-log-software)
+- [Estimates](https://marisstella.app/payapps/subcontractor-estimating-software)
+- [Job schedule and lookahead](https://marisstella.app/payapps/subcontractor-scheduling-software)
+- [Crew timesheets](https://marisstella.app/payapps/crew-timesheet-app)
+- [Close-out documents](https://marisstella.app/payapps/construction-closeout-documents)
+- [Lower-tier waivers](https://marisstella.app/payapps/lower-tier-lien-waiver-tracking)
+- [Insurance certificates](https://marisstella.app/payapps/insurance-certificate-tracking)
+- [Licenses and documents](https://marisstella.app/payapps/contractor-license-tracking)
+
+[Every feature, built and next](https://marisstella.app/payapps/features)
+
+PayApps is not affiliated with the American Institute of Architects (AIA) and does not produce AIA Contract Documents. Nothing on this site is legal advice.
+
+[Start free on one job](https://payapps.marisstella.app/?signup&from=payapps-site%2Fmodule%2Fosha-log)

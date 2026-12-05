@@ -1,8 +1,9 @@
 // The job's T&M rate sheet, on the T&M tickets page (src/shared/tm-tickets.ts, TmRateSheet;
 // docs/TM-TICKETS.md). The labor, equipment and material rates and the markups the subcontract
 // fixes: new tickets start from its markups and "Fill blank rates" takes its rates first. Saved
-// whole; saving it never reprices a ticket already written.
-import type { TmRateSheetDto } from "@shared/api/types";
+// whole; saving it never reprices a ticket already written. A company default sheet, set by an
+// admin from any job, stands in on every job that has no sheet of its own.
+import type { TmOtherRateSheetDto, TmRateSheetDto } from "@shared/api/types";
 import { centsToDecimal, formatCents, parseDollarsToCents } from "@shared/money";
 import {
   bpsText,
@@ -100,27 +101,114 @@ export function rateSheetBody(f: RateSheetForm): TmRateSheet {
   return sheet;
 }
 
+/**
+ * The form filled from another job's sheet: the same rates and markups, and a "where from" that
+ * says which job they came from, since this job's subcontract may set its own (the editor checks
+ * and saves; nothing is saved by copying).
+ */
+export function copiedFormOf(o: TmOtherRateSheetDto): RateSheetForm {
+  const from = `Copied from ${o.projectName}${o.sheet.source ? ` (${o.sheet.source})` : ""}`;
+  return { ...rateSheetFormOf(o.sheet), source: from.slice(0, 300) };
+}
+
+/** The form filled from the company's default sheet, to save as this job's own (and change). */
+export function companyFormOf(c: TmRateSheet): RateSheetForm {
+  const from = `Company default${c.source ? ` (${c.source})` : ""}`;
+  return { ...rateSheetFormOf(c), source: from.slice(0, 300) };
+}
+
+/** The picker's label for one job's sheet. */
+export function otherSheetLabel(o: TmOtherRateSheetDto): string {
+  const n = count(o.sheet);
+  return `${o.projectName} (${o.gcName}${o.closed ? ", closed" : ""}): ${n} rate${n === 1 ? "" : "s"}, changed ${o.updatedAt.slice(0, 10)}`;
+}
+
 const count = (s: TmRateSheet) => s.labor.length + s.equipment.length + s.material.length;
+
+/** The rates, markups and "last changed" line of a saved sheet (the job's or the company's). */
+function SheetView({ sheet }: { sheet: TmRateSheetDto }) {
+  return (
+    <>
+      {sheet.source && <p className="text-slate-600">From: {sheet.source}</p>}
+      <div className="grid gap-3 md:grid-cols-3">
+        {KINDS.map(({ kind, title, per }) => (
+          <div key={kind}>
+            <h3 className="text-xs uppercase tracking-wide text-slate-500">
+              {title} ({per})
+            </h3>
+            {sheet[kind].length === 0 ? (
+              <p className="text-slate-500">None on the sheet</p>
+            ) : (
+              <ul>
+                {sheet[kind].map((l) => (
+                  <li key={l.name} className="flex justify-between gap-2 tabular-nums">
+                    <span>{l.name}</span>
+                    <span>
+                      {formatCents(l.rateCents)}
+                      {l.unit ? ` / ${l.unit}` : ""}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        ))}
+      </div>
+      <p className="text-slate-600">
+        Markups: labor{" "}
+        {sheet.laborMarkupBps === null ? "not set" : `${bpsText(sheet.laborMarkupBps)}%`} · material{" "}
+        {sheet.materialMarkupBps === null ? "not set" : `${bpsText(sheet.materialMarkupBps)}%`} ·
+        equipment{" "}
+        {sheet.equipmentMarkupBps === null ? "not set" : `${bpsText(sheet.equipmentMarkupBps)}%`}.{" "}
+        {count(sheet)} rate{count(sheet) === 1 ? "" : "s"}
+        {sheet.updatedByName ? `, last changed by ${sheet.updatedByName}` : ""} on{" "}
+        {sheet.updatedAt.slice(0, 10)}.
+      </p>
+    </>
+  );
+}
+
+/** What the form saves to: this job's sheet, or the company's default for every job. */
+type Target = "job" | "company";
 
 export function RateSheetPanel({
   base,
   sheet,
+  company = null,
   draft,
   canEdit,
+  canSetCompany = false,
   onSaved,
 }: {
   /** The job's T&M tickets API path. */
   base: string;
   sheet: TmRateSheetDto | null;
+  /** The company's default sheet, used while the job has none of its own. */
+  company?: TmRateSheetDto | null;
   /** A first sheet from the rates already on the job's tickets. */
   draft: TmRateSheet | null;
   canEdit: boolean;
+  /** Admins set the company default. */
+  canSetCompany?: boolean;
   onSaved: () => Promise<unknown>;
 }) {
   const [form, setForm] = useState<RateSheetForm | null>(null);
+  const [target, setTarget] = useState<Target>("job");
+  const open = (f: RateSheetForm, t: Target = "job") => {
+    setPicking(false);
+    setTarget(t);
+    setForm(f);
+  };
+  const [picking, setPicking] = useState(false);
+  const others = useMutation({
+    mutationFn: () => api<TmOtherRateSheetDto[]>(`${base}/rate-sheet/others`),
+  });
   const save = useMutation({
     mutationFn: (f: RateSheetForm) =>
-      api(`${base}/rate-sheet`, { method: "PUT", body: rateSheetBody(f) }),
+      api(target === "company" ? `${base}/rate-sheet/company` : `${base}/rate-sheet`, {
+        method: "PUT",
+        body: rateSheetBody(f),
+      }),
     onSuccess: async () => {
       setForm(null);
       await onSaved();
@@ -128,6 +216,10 @@ export function RateSheetPanel({
   });
   const remove = useMutation({
     mutationFn: () => api(`${base}/rate-sheet`, { method: "DELETE" }),
+    onSuccess: onSaved,
+  });
+  const removeCompany = useMutation({
+    mutationFn: () => api(`${base}/rate-sheet/company`, { method: "DELETE" }),
     onSuccess: onSaved,
   });
 
@@ -144,19 +236,42 @@ export function RateSheetPanel({
             <button
               type="button"
               className="underline"
-              onClick={() => setForm(rateSheetFormOf(sheet))}
+              onClick={() =>
+                open(
+                  sheet
+                    ? rateSheetFormOf(sheet)
+                    : company
+                      ? companyFormOf(company)
+                      : rateSheetFormOf(null),
+                )
+              }
             >
-              {sheet ? "Edit the rate sheet" : "Set up a rate sheet"}
+              {sheet
+                ? "Edit the rate sheet"
+                : company
+                  ? "Give this job its own sheet"
+                  : "Set up a rate sheet"}
             </button>
             {!sheet && draft && (
               <button
                 type="button"
                 className="underline"
-                onClick={() => setForm(rateSheetFormOf(draft))}
+                onClick={() => open(rateSheetFormOf(draft))}
               >
                 Start from the rates on this job's tickets
               </button>
             )}
+            <button
+              type="button"
+              className="underline"
+              disabled={others.isPending}
+              onClick={() => {
+                setPicking(true);
+                others.mutate();
+              }}
+            >
+              Copy from another job
+            </button>
             {sheet && (
               <button
                 type="button"
@@ -179,7 +294,55 @@ export function RateSheetPanel({
         )}
       </div>
 
-      {!form && !sheet && (
+      {!form && picking && (
+        <section className="space-y-1" aria-label="Copy a rate sheet from another job">
+          {others.isPending && <p className="text-slate-600">Reading your other jobs' sheets…</p>}
+          {others.data && others.data.length === 0 && (
+            <p className="text-slate-600">
+              None of your other jobs has a rate sheet yet. Set one up here and the next job can
+              copy it.
+            </p>
+          )}
+          {others.data && others.data.length > 0 && (
+            <>
+              <p className="text-slate-600">
+                Pick a job to fill the form with its rates and markups. Check them against this
+                job's subcontract before you save{sheet ? "; saving replaces this job's sheet" : ""}
+                .
+              </p>
+              <ul className="space-y-1">
+                {others.data.map((o) => (
+                  <li key={o.projectId}>
+                    <button
+                      type="button"
+                      className="text-left underline"
+                      onClick={() => open(copiedFormOf(o))}
+                    >
+                      {otherSheetLabel(o)}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          <button type="button" className="underline" onClick={() => setPicking(false)}>
+            Close
+          </button>
+          <ErrorText error={others.error} />
+        </section>
+      )}
+
+      {!form && !sheet && company && (
+        <div className="space-y-2">
+          <p className="text-slate-600">
+            This job has no rate sheet of its own, so it uses the company default below. Give it its
+            own when its subcontract sets different rates.
+          </p>
+          <SheetView sheet={company} />
+        </div>
+      )}
+
+      {!form && !sheet && !company && (
         <p className="text-slate-600">
           No rate sheet for this job. Enter the labor, equipment and material rates and the markups
           from the subcontract's T&amp;M terms once, and every new ticket starts from them.
@@ -189,50 +352,59 @@ export function RateSheetPanel({
 
       {!form && sheet && (
         <div className="space-y-2">
-          {sheet.source && <p className="text-slate-600">From: {sheet.source}</p>}
-          <div className="grid gap-3 md:grid-cols-3">
-            {KINDS.map(({ kind, title, per }) => (
-              <div key={kind}>
-                <h3 className="text-xs uppercase tracking-wide text-slate-500">
-                  {title} ({per})
-                </h3>
-                {sheet[kind].length === 0 ? (
-                  <p className="text-slate-500">None on the sheet</p>
-                ) : (
-                  <ul>
-                    {sheet[kind].map((l) => (
-                      <li key={l.name} className="flex justify-between gap-2 tabular-nums">
-                        <span>{l.name}</span>
-                        <span>
-                          {formatCents(l.rateCents)}
-                          {l.unit ? ` / ${l.unit}` : ""}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            ))}
-          </div>
-          <p className="text-slate-600">
-            Markups: labor{" "}
-            {sheet.laborMarkupBps === null ? "not set" : `${bpsText(sheet.laborMarkupBps)}%`} ·
-            material{" "}
-            {sheet.materialMarkupBps === null ? "not set" : `${bpsText(sheet.materialMarkupBps)}%`}{" "}
-            · equipment{" "}
-            {sheet.equipmentMarkupBps === null
-              ? "not set"
-              : `${bpsText(sheet.equipmentMarkupBps)}%`}
-            . {count(sheet)} rate{count(sheet) === 1 ? "" : "s"}
-            {sheet.updatedByName ? `, last changed by ${sheet.updatedByName}` : ""} on{" "}
-            {sheet.updatedAt.slice(0, 10)}.
-          </p>
+          <SheetView sheet={sheet} />
           <p className="text-xs text-slate-500">
             New tickets start with these markups, and "Fill blank rates" uses these rates before any
             rate from an earlier ticket. Changing the sheet does not reprice tickets already
             written; a ticket whose rate differs from the sheet says so.
           </p>
         </div>
+      )}
+
+      {!form && canSetCompany && (sheet || company) && (
+        <p className="space-x-3 text-xs text-slate-600">
+          <span>
+            {company
+              ? `Company default: ${count(company)} rate${count(company) === 1 ? "" : "s"}, used on every job without its own sheet.`
+              : "No company default yet: jobs without a sheet use their own tickets' rates."}
+          </span>
+          {sheet && (
+            <button
+              type="button"
+              className="underline"
+              onClick={() => open(rateSheetFormOf(sheet), "company")}
+            >
+              Make this job's sheet the company default
+            </button>
+          )}
+          {company && (
+            <button
+              type="button"
+              className="underline"
+              onClick={() => open(rateSheetFormOf(company), "company")}
+            >
+              Edit the company default
+            </button>
+          )}
+          {company && (
+            <button
+              type="button"
+              className="underline"
+              disabled={removeCompany.isPending}
+              onClick={() => {
+                if (
+                  window.confirm(
+                    "Remove the company default rate sheet? Jobs with their own sheet keep it, and tickets already written keep their rates.",
+                  )
+                ) {
+                  removeCompany.mutate();
+                }
+              }}
+            >
+              Remove the company default
+            </button>
+          )}
+        </p>
       )}
 
       {form && (
@@ -243,6 +415,12 @@ export function RateSheetPanel({
             save.mutate(form);
           }}
         >
+          {target === "company" && (
+            <p className="text-amber-800">
+              Editing the company default: every job without its own sheet starts its new tickets
+              from it. Tickets already written keep their rates.
+            </p>
+          )}
           <label className="block">
             Where the rates come from (optional)
             <input
@@ -334,7 +512,7 @@ export function RateSheetPanel({
           </div>
           <div className="flex gap-2">
             <button type="submit" className="btn" disabled={save.isPending}>
-              Save rate sheet
+              {target === "company" ? "Save company default" : "Save rate sheet"}
             </button>
             <button type="button" className="btn-secondary" onClick={() => setForm(null)}>
               Cancel
@@ -344,6 +522,7 @@ export function RateSheetPanel({
         </form>
       )}
       <ErrorText error={remove.error} />
+      <ErrorText error={removeCompany.error} />
     </section>
   );
 }

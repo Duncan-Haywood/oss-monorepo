@@ -18,7 +18,8 @@ export interface JobEventInput {
   projectId: string;
   action: JobEventAction;
   subjectId?: string | null;
-  actorUserId: string;
+  /** Null when nobody signed in did it (a T&M ticket signed through an emailed link). */
+  actorUserId: string | null;
   data?: JobEventData;
 }
 

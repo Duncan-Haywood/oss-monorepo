@@ -7,9 +7,11 @@ import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { FollowUpQueueCard } from "../components/follow-up";
+import { GettingStartedCard, GettingStartedEmails } from "../components/getting-started";
 import { Badge, Card, Select, STATUS_TONE } from "../components/ui";
 import { api, money, orgApi, queryClient } from "../lib/api";
 import { canAdmin, canEstimate, useOrg, useOrgId, useShopDay } from "./layout";
+import { InvoiceBatchCard } from "./quickbooks";
 
 export function QuoteLogPage() {
   const orgId = useOrgId();
@@ -28,6 +30,7 @@ export function QuoteLogPage() {
   const s = stats.data;
   return (
     <div className="flex flex-col gap-4">
+      <GettingStartedCard orgId={orgId} />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Open (sent)" value={String(s?.byStatus.sent ?? "—")} />
         <Stat
@@ -90,6 +93,9 @@ export function QuoteLogPage() {
                   <td>{q.customerCompany}</td>
                   <td>
                     <Badge tone={STATUS_TONE[q.status]}>{q.status}</Badge>
+                    {q.status === "won" && q.workOrderNumber && (
+                      <span className="ml-1 text-xs text-stone-600">WO {q.workOrderNumber}</span>
+                    )}
                     {q.lostReason && (
                       <span className="ml-1 text-xs text-stone-500">{q.lostReason}</span>
                     )}
@@ -104,7 +110,9 @@ export function QuoteLogPage() {
           </table>
         )}
         <ExpiryEmails orgId={orgId} />
+        <GettingStartedEmails orgId={orgId} />
       </Card>
+      <InvoiceBatchCard orgId={orgId} />
     </div>
   );
 }

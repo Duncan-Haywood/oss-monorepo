@@ -10,7 +10,12 @@
 // review interval for policies: the interval is the org's choice and the template says so.
 
 import { daysBetween } from "./affirmation";
+import { addMonths } from "./calendar-date";
 import { CONTROLS, type ControlDef, FAMILIES, type FamilyCode } from "./controls";
+
+// Lives in calendar-date so the modules that only need the date sum (audits, calibration, reviews,
+// the dashboard through them) do not pull the whole control library into their browser chunk.
+export { addMonths };
 
 export const POLICY_FAMILIES = Object.keys(FAMILIES) as FamilyCode[];
 export const POLICY_STATUSES = ["draft", "approved"] as const;
@@ -31,21 +36,6 @@ export const familyRequirements = (family: FamilyCode): ControlDef[] =>
   CONTROLS[2].filter((c) => c.family === family);
 
 export const defaultPolicyTitle = (family: FamilyCode) => `${FAMILIES[family]} Policy`;
-
-const parse = (s: string) => {
-  const [y, m, d] = s.split("-").map(Number) as [number, number, number];
-  return { y, m, d };
-};
-
-/**
- * The same day `months` later. A day the target month lacks (31 Aug + 6 months) becomes that
- * month's last day, never the 1st of the next: a review date a day early is safe, a day late is not.
- */
-export function addMonths(date: string, months: number): string {
-  const { y, m, d } = parse(date);
-  const lastDay = new Date(Date.UTC(y, m - 1 + months + 1, 0)).getUTCDate();
-  return new Date(Date.UTC(y, m - 1 + months, Math.min(d, lastDay))).toISOString().slice(0, 10);
-}
 
 export type ReviewState = "none" | "never_approved" | "current" | "due_soon" | "overdue";
 

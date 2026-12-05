@@ -11,12 +11,42 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { ACCESS_LIST_FILE, buildAccessListWorkbook } from "./access-list.mjs";
+import { HASH_PATH, HASH_SCRIPT } from "./artifact-hashes.mjs";
 import { buildWorkbook, SHEET_FILE } from "./assessment-sheet.mjs";
+import { ASSET_FILE, buildAssetInventoryWorkbook } from "./asset-inventory.mjs";
+import { AUDIT_LOG_FILE, buildAuditLogWorkbook } from "./audit-log.mjs";
+import { AUDIT_SCHEDULE_FILE, buildAuditScheduleWorkbook } from "./audit-schedule.mjs";
+import { AUTH_FILE, buildAuthWorkbook } from "./authentication.mjs";
+import { BOUNDARY_FILE, buildBoundaryWorkbook } from "./boundary-register.mjs";
+import { buildConfigWorkbook, CM_FILE } from "./config-management.mjs";
+import { buildCounterfeitWorkbook, COUNTERFEIT_FILE } from "./counterfeit-parts.mjs";
+import { browserCrmModules, CRM_PATH, CRM_SCRIPT, EXAMPLE_CSV } from "./crm-reader.mjs";
+import { buildDocumentListWorkbook, DOC_LIST_FILE } from "./document-master-list.mjs";
+import { buildGaugeLogWorkbook, GAUGE_LOG_FILE } from "./gauge-log.mjs";
+import { buildIncidentPlanWorkbook, IR_PLAN_FILE } from "./incident-plan.mjs";
 import { launchFromEnv, launchState, signinUrl, signupUrl } from "./launch.mjs";
+import { buildLeastPrivilegeWorkbook, LP_FILE } from "./least-privilege.mjs";
+import { BANNER_PATH, BANNER_SCRIPT } from "./login-banner.mjs";
+import { buildMaintenanceWorkbook, MAINTENANCE_FILE } from "./maintenance-log.mjs";
+import { buildManagementReviewWorkbook, MR_FILE } from "./management-review.mjs";
+import { buildMediaLogWorkbook, MEDIA_LOG_FILE } from "./media-protection.mjs";
+import { buildSanitizationWorkbook, SANITIZATION_FILE } from "./media-sanitization.mjs";
+import { buildMobileWorkbook, MOBILE_FILE } from "./mobile-devices.mjs";
+import { buildNcrLogWorkbook, NCR_LOG_FILE } from "./ncr-log.mjs";
+import { buildOffboardingWorkbook, OFFBOARDING_FILE } from "./offboarding-checklist.mjs";
 import { buildPages, humanDate, SHOTS, statusBox } from "./pages.mjs";
+import { buildPatchLogWorkbook, PATCH_LOG_FILE } from "./patch-antivirus-log.mjs";
+import { buildPhysicalAccessWorkbook, PHYSICAL_FILE } from "./physical-access.mjs";
 import { publicPlans } from "./plans.mjs";
 import { buildPoamWorkbook, TEMPLATE_FILE } from "./poam-template.mjs";
+import { POLICY_FILE, policyCsv } from "./policy-templates.mjs";
+import { buildQualityObjectivesWorkbook, QO_FILE } from "./quality-objectives.mjs";
+import { buildRemoteAccessWorkbook, REMOTE_FILE } from "./remote-access.mjs";
 import { CROSSWALK_FILE, crosswalkCsv } from "./rev2-vs-rev3.mjs";
+import { buildRiskWorkbook, RISK_FILE } from "./risk-assessment.mjs";
+import { buildScWorkbook, SC_FILE } from "./sc-protection.mjs";
+import { buildSecurityAssessmentWorkbook, CA_FILE } from "./security-assessment.mjs";
 import {
   DEFAULT_BASE_PATH,
   DEFAULT_SITE_URL,
@@ -25,6 +55,10 @@ import {
   SOURCES,
   STATUS_CHECKED,
 } from "./site.mjs";
+import { buildSspDocx, SSP_FILE } from "./ssp-template.mjs";
+import { buildSupplierListWorkbook, SUPPLIER_LIST_FILE } from "./supplier-list.mjs";
+import { buildTrainingRecordsWorkbook, TRAINING_FILE } from "./training-records.mjs";
+import { buildVisitorLogWorkbook, VISITOR_LOG_FILE } from "./visitor-log.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const APP = resolve(HERE, "..");
@@ -204,6 +238,9 @@ ${indexable ? `<link rel="canonical" href="${url}">` : '<meta name="robots" cont
 <link rel="alternate" type="text/plain" title="llms.txt" href="/llms.txt">
 ${indexable ? `<script type="application/ld+json">${jsonLd(page, siteUrl)}</script>` : ""}
 ${launch.open && page.path === "/sprs-score-calculator" ? SPRS_SCRIPT : ""}
+${launch.open && page.path === CRM_PATH ? CRM_SCRIPT : ""}
+${launch.open && page.path === HASH_PATH ? HASH_SCRIPT : ""}
+${launch.open && page.path === BANNER_PATH ? BANNER_SCRIPT : ""}
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -215,7 +252,7 @@ ${page.body}
 <p><strong>${launch.open ? "Free Level 1 plan." : "Early access."}</strong> Not a C3PAO or assessor; not affiliated with or endorsed by the DoD or the Cyber AB.
 Using this workspace does not certify your shop or guarantee any score or assessment result.
 This site is general information, not legal advice, and comes with no warranty.</p>
-<p>Also for machine shops: <a href="${JOBSHOP.url}">${JOBSHOP.name}</a> · <a href="/privacy">Privacy</a> · <a href="/llms.txt">llms.txt</a></p>
+<p>Also for machine shops: <a href="${JOBSHOP.url}">${JOBSHOP.name}</a> · <a href="/privacy">Privacy</a>${launch.open ? ' · <a href="/terms">Terms</a> · <a href="/refunds">Refunds</a> · <a href="/acceptable-use">Acceptable use</a>' : ""} · <a href="/llms.txt">llms.txt</a></p>
 </footer>
 </body>
 </html>
@@ -364,6 +401,18 @@ export function build({
   if (launch.open) {
     files["sprs.js"] = browserSprs();
     files["sprs-page.js"] = readFileSync(join(HERE, "sprs-page.js"), "utf8");
+    // The customer responsibility matrix reader: the workspace's own reader, types stripped.
+    Object.assign(files, browserCrmModules());
+    files["crm-page.js"] = readFileSync(join(HERE, "crm-page.js"), "utf8");
+    files["crm-summary.js"] = readFileSync(join(HERE, "crm-summary.mjs"), "utf8");
+    // The artifact hasher: its pure part as written, and the page script.
+    files["artifact-hash-lib.js"] = readFileSync(join(HERE, "artifact-hash-lib.mjs"), "utf8");
+    files["artifact-hash-page.js"] = readFileSync(join(HERE, "artifact-hash-page.js"), "utf8");
+    // The login banner builder: its pure part as written, and the page script.
+    files["login-banner-lib.js"] = readFileSync(join(HERE, "login-banner-lib.mjs"), "utf8");
+    files["login-banner-page.js"] = readFileSync(join(HERE, "login-banner-page.js"), "utf8");
+    files["crm-example.js"] =
+      `// Built from src/crm-reader.mjs EXAMPLE_CSV; do not edit.\nexport const EXAMPLE_CSV = ${JSON.stringify(EXAMPLE_CSV)};\n`;
   }
   files["llms-full.txt"] = `${full.join("\n").trim()}\n`;
   files["styles.css"] = readFileSync(join(HERE, "styles.css"), "utf8");
@@ -374,7 +423,38 @@ export function build({
   if (launch.open)
     for (const s of Object.values(SHOTS)) files[s.file] = readFileSync(join(APP, "assets", s.file));
   files[TEMPLATE_FILE] = buildPoamWorkbook();
+  files[SSP_FILE] = buildSspDocx();
+  files[GAUGE_LOG_FILE] = buildGaugeLogWorkbook();
+  files[NCR_LOG_FILE] = buildNcrLogWorkbook();
+  files[AUDIT_SCHEDULE_FILE] = buildAuditScheduleWorkbook();
+  files[COUNTERFEIT_FILE] = buildCounterfeitWorkbook();
+  files[MR_FILE] = buildManagementReviewWorkbook();
+  files[QO_FILE] = buildQualityObjectivesWorkbook();
+  files[DOC_LIST_FILE] = buildDocumentListWorkbook();
+  files[SUPPLIER_LIST_FILE] = buildSupplierListWorkbook();
+  files[VISITOR_LOG_FILE] = buildVisitorLogWorkbook();
+  files[PHYSICAL_FILE] = buildPhysicalAccessWorkbook();
+  files[REMOTE_FILE] = buildRemoteAccessWorkbook();
+  files[ACCESS_LIST_FILE] = buildAccessListWorkbook();
+  files[BOUNDARY_FILE] = buildBoundaryWorkbook();
+  files[PATCH_LOG_FILE] = buildPatchLogWorkbook();
+  files[MAINTENANCE_FILE] = buildMaintenanceWorkbook();
+  files[AUTH_FILE] = buildAuthWorkbook();
+  files[LP_FILE] = buildLeastPrivilegeWorkbook();
+  files[CA_FILE] = buildSecurityAssessmentWorkbook();
+  files[AUDIT_LOG_FILE] = buildAuditLogWorkbook();
+  files[CM_FILE] = buildConfigWorkbook();
+  files[SANITIZATION_FILE] = buildSanitizationWorkbook();
+  files[MEDIA_LOG_FILE] = buildMediaLogWorkbook();
+  files[MOBILE_FILE] = buildMobileWorkbook();
+  files[SC_FILE] = buildScWorkbook();
+  files[RISK_FILE] = buildRiskWorkbook();
+  files[IR_PLAN_FILE] = buildIncidentPlanWorkbook();
+  files[TRAINING_FILE] = buildTrainingRecordsWorkbook();
+  files[OFFBOARDING_FILE] = buildOffboardingWorkbook();
+  files[ASSET_FILE] = buildAssetInventoryWorkbook();
   files[CROSSWALK_FILE] = crosswalkCsv();
+  files[POLICY_FILE] = policyCsv();
   for (const [name, content] of Object.entries(files)) {
     const target = join(outDir, name);
     mkdirSync(dirname(target), { recursive: true });

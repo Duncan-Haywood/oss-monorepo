@@ -1,5 +1,6 @@
 // One project: schedule of values, change orders and pay applications.
 import type { PayAppDetailDto, ProjectDetailDto, RfiDto, SovLineDto } from "@shared/api/types";
+import { changeOrderBudgetNote } from "@shared/change-order-budget";
 import { lastEmailedText } from "@shared/change-order-email";
 import { formatBps, formatCents, parseDollarsToCents } from "@shared/money";
 import { changeOrderDraftFromRfi, rfiLabel } from "@shared/rfi";
@@ -16,11 +17,12 @@ import {
 } from "@shared/unit-price";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
-import { Fragment, useRef, useState } from "react";
+import { Fragment, lazy, Suspense, useRef, useState } from "react";
 import { AttachmentsPanel } from "../components/attachments";
 import { BillingCutoff } from "../components/billing-cutoff";
 import { ChangeOrderEmailDraft } from "../components/change-order-email";
 import { Closeout } from "../components/closeout";
+import { DailyReportBackup } from "../components/daily-report-backup";
 import { ErrorText } from "../components/error";
 import { GcBillingContact, GcContact } from "../components/gc-billing-contact";
 import { GcpaySov } from "../components/gcpay-sov";
@@ -29,7 +31,6 @@ import { JobInsuranceRequirements } from "../components/insurance-requirements";
 import { JobSchedule } from "../components/job-schedule";
 import { LateInterestSetting } from "../components/late-interest";
 import { meQuery } from "../components/layout";
-import { LienDeadlinePanel } from "../components/lien-deadline";
 import { LienNoticesPanel } from "../components/lien-notices";
 import { NotaryBlockSwitch } from "../components/notary-block";
 import { OpeningBalance } from "../components/opening-balance";
@@ -42,6 +43,14 @@ import { DelayBackup } from "../components/schedule-delays";
 import { SovImport } from "../components/sov-import";
 import { TrimblePaySov } from "../components/trimble-pay-sov";
 import { api, projectPath } from "../lib/api";
+
+// The lien deadline panel carries every state's lien, bond and retainage rules
+// (shared/public-jobs.ts and shared/lien-deadline.ts, about 29 kB gz), near the
+// foot of the page. Loading it after the page renders keeps those rules off the
+// job page's first download (docs/history/payapps-project-page-lien-panel-perf-2026-11-30.md).
+const LienDeadlinePanel = lazy(() =>
+  import("../components/lien-deadline").then((m) => ({ default: m.LienDeadlinePanel })),
+);
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -116,6 +125,7 @@ export function ProjectPage() {
     target: "",
     newItem: "",
     amount: "",
+    budget: "",
     sent: "",
     days: "",
   });
@@ -136,10 +146,22 @@ export function ProjectPage() {
       const days = co.days.trim();
       if (days !== "" && !/^\d{1,4}$/.test(days))
         throw new Error("Enter the contract time requested in whole calendar days (0 for none)");
+      // The cost budget change (optional): approving the change order moves the line's job-cost
+      // budget by it (src/shared/change-order-budget.ts).
+      const budgetText = co.budget.trim();
+      const budgetCents = budgetText === "" ? null : parseDollarsToCents(budgetText);
+      if (budgetText !== "" && budgetCents === null)
+        throw new Error(
+          "Enter the cost budget change in dollars (negative for a deduction), or leave it blank",
+        );
       const item =
         co.target === "new"
-          ? { newLine: { itemNumber: co.newItem, description: co.description }, amountCents: cents }
-          : { sovLineId: co.target, amountCents: cents };
+          ? {
+              newLine: { itemNumber: co.newItem, description: co.description },
+              amountCents: cents,
+              budgetCents,
+            }
+          : { sovLineId: co.target, amountCents: cents, budgetCents };
       return api<ProjectDetailDto>(path("/change-orders"), {
         method: "POST",
         body: {
@@ -168,6 +190,7 @@ export function ProjectPage() {
         target: "",
         newItem: "",
         amount: "",
+        budget: "",
         sent: "",
         days: "",
       });
@@ -486,8 +509,11 @@ export function ProjectPage() {
             {formatCents(p.originalContractSumCents)}. They must match before you submit.
           </p>
         )}
-        <table className="w-full">
-          <thead>
+        {/* On a phone the seven columns needed 571 px in a 356 px card, so the money and the
+            Remove button sat off to the right. Below `sm` each line is a wrapped block: item,
+            description and current value, then pricing, retainage and a remove button. */}
+        <table className="w-full max-sm:block">
+          <thead className="max-sm:hidden">
             <tr>
               <th className="th">Item</th>
               <th className="th">Description</th>
@@ -508,17 +534,20 @@ export function ProjectPage() {
               <th className="th" />
             </tr>
           </thead>
-          <tbody>
+          <tbody className="max-sm:block">
             {p.sovLines.map((l) => (
-              <tr key={l.id}>
-                <td className="td">{l.itemNumber}</td>
-                <td className="td">
+              <tr
+                key={l.id}
+                className="max-sm:flex max-sm:flex-wrap max-sm:items-baseline max-sm:gap-x-2 max-sm:gap-y-1 max-sm:border-b max-sm:border-slate-100 max-sm:py-2"
+              >
+                <td className="td max-sm:border-0 max-sm:p-0 max-sm:font-medium">{l.itemNumber}</td>
+                <td className="td max-sm:min-w-0 max-sm:grow max-sm:basis-1/2 max-sm:border-0 max-sm:p-0">
                   {l.description}
                   {l.changeOrderId && (
                     <span className="ml-1 text-xs text-slate-500">(from CO)</span>
                   )}
                 </td>
-                <td className="td">
+                <td className="td max-sm:order-1 max-sm:border-0 max-sm:p-0">
                   <LineUnitPrice
                     key={`${l.id}:${l.unit}:${l.unitPriceMicros}:${l.quantityMilli}:${l.originalCents}`}
                     line={l}
@@ -527,9 +556,17 @@ export function ProjectPage() {
                     onSaved={setData}
                   />
                 </td>
-                <td className="td text-right">{formatCents(l.originalCents)}</td>
-                <td className="td text-right">{formatCents(l.currentCents)}</td>
-                <td className="td text-right">
+                <td className="td text-right max-sm:hidden">{formatCents(l.originalCents)}</td>
+                <td className="td text-right max-sm:ml-auto max-sm:border-0 max-sm:p-0">
+                  {formatCents(l.currentCents)}
+                  {l.currentCents !== l.originalCents && (
+                    <div className="text-xs text-slate-500 sm:hidden">
+                      was {formatCents(l.originalCents)}
+                    </div>
+                  )}
+                </td>
+                <td className="td text-right max-sm:order-1 max-sm:ml-auto max-sm:border-0 max-sm:p-0">
+                  <span className="mr-1 text-xs text-slate-500 sm:hidden">Retainage</span>
                   <LineRetainage
                     key={`${l.id}:${l.retainagePctBps}`}
                     line={l}
@@ -538,27 +575,44 @@ export function ProjectPage() {
                     onSaved={setData}
                   />
                 </td>
-                <td className="td text-right">
+                <td className="td text-right max-sm:order-1 max-sm:border-0 max-sm:p-0">
+                  {/* A "Remove" link sat alone on a third line per row on a phone; there it is a
+                      28 px icon button at the end of the pricing and retainage line. */}
                   <button
                     type="button"
-                    className="text-xs text-red-700 underline"
+                    className="text-xs text-red-700 underline max-sm:inline-flex max-sm:size-7 max-sm:items-center max-sm:justify-center max-sm:rounded max-sm:border max-sm:border-red-200 max-sm:no-underline"
+                    aria-label={`Remove item ${l.itemNumber}`}
+                    title="Remove this line"
                     onClick={() => removeLine.mutate(l.id)}
                   >
-                    Remove
+                    <span className="max-sm:hidden">Remove</span>
+                    <svg
+                      className="size-3.5 sm:hidden"
+                      viewBox="0 0 16 16"
+                      aria-hidden="true"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                    >
+                      <path d="M4 4l8 8M12 4l-8 8" />
+                    </svg>
                   </button>
                 </td>
               </tr>
             ))}
-            <tr>
-              <td className="td font-semibold" colSpan={3}>
+            <tr className="max-sm:flex max-sm:py-2">
+              <td className="td font-semibold max-sm:border-0 max-sm:p-0" colSpan={3}>
                 Total
               </td>
-              <td className="td text-right font-semibold">{formatCents(p.sovTotalCents)}</td>
-              <td className="td text-right font-semibold">
+              <td className="td text-right font-semibold max-sm:hidden">
+                {formatCents(p.sovTotalCents)}
+              </td>
+              <td className="td text-right font-semibold max-sm:ml-auto max-sm:border-0 max-sm:p-0">
                 {formatCents(p.sovLines.reduce((s, l) => s + l.currentCents, 0))}
               </td>
-              <td className="td" />
-              <td className="td" />
+              <td className="td max-sm:hidden" />
+              <td className="td max-sm:hidden" />
             </tr>
           </tbody>
         </table>
@@ -682,13 +736,16 @@ export function ProjectPage() {
 
       <section id="change-orders" className="card scroll-mt-4 overflow-x-auto">
         <h2 className="mb-2 font-semibold">Change orders</h2>
-        <table className="w-full">
-          <tbody>
+        {/* On a phone the five columns squeezed the description to three lines and the card
+            scrolled sideways, so below `sm` each change order is a wrapped block: number,
+            description and amount on one line, the status under them, then the actions. */}
+        <table className="w-full max-sm:block">
+          <tbody className="max-sm:block">
             {p.changeOrders.map((c) => (
               <Fragment key={c.id}>
-                <tr>
-                  <td className="td font-medium">{c.number}</td>
-                  <td className="td">
+                <tr className="max-sm:flex max-sm:flex-wrap max-sm:items-baseline max-sm:gap-x-3 max-sm:border-b max-sm:border-slate-100 max-sm:py-2">
+                  <td className="td font-medium max-sm:border-0 max-sm:p-0">{c.number}</td>
+                  <td className="td max-sm:min-w-0 max-sm:flex-1 max-sm:border-0 max-sm:p-0">
                     {c.description}
                     <div className="text-xs text-slate-500">
                       {c.items
@@ -696,8 +753,10 @@ export function ProjectPage() {
                         .join(" · ")}
                     </div>
                   </td>
-                  <td className="td text-right">{formatCents(c.totalCents)}</td>
-                  <td className="td">
+                  <td className="td text-right max-sm:border-0 max-sm:p-0">
+                    {formatCents(c.totalCents)}
+                  </td>
+                  <td className="td max-sm:mt-1 max-sm:w-full max-sm:border-0 max-sm:p-0">
                     {c.status}
                     {c.approvedOn && ` ${c.approvedOn}`}
                     {c.status === "approved" && c.countsFrom && (
@@ -728,8 +787,16 @@ export function ProjectPage() {
                           ? "no time added"
                           : `+${c.scheduleDays} calendar day${c.scheduleDays === 1 ? "" : "s"}`}
                     </div>
+                    {changeOrderBudgetNote(c) && (
+                      <div
+                        className="text-xs text-slate-500"
+                        title="The job-cost budget change on this change order (cost with tax). Approving it moves the lines' budgets, so the job-cost report counts the new scope against a budget that includes it."
+                      >
+                        {changeOrderBudgetNote(c)}
+                      </div>
+                    )}
                   </td>
-                  <td className="td text-right">
+                  <td className="td max-sm:mt-1 max-sm:w-full max-sm:border-0 max-sm:p-0 sm:text-right">
                     <a
                       className="mr-2 text-xs underline"
                       href={path(`/change-orders/${encodeURIComponent(c.id)}/request.pdf`)}
@@ -744,7 +811,7 @@ export function ProjectPage() {
                     <a
                       className="mr-2 text-xs underline"
                       href={path(`/change-orders/${encodeURIComponent(c.id)}/packet.pdf`)}
-                      title="The change order PDF, an index and its PDF and photo backup in one PDF (not the signed copy)"
+                      title="The change order PDF, an index and its PDF and photo backup in one PDF (not the signed copy), with any RFI it prices and that RFI's files"
                     >
                       PDF + backup
                     </a>
@@ -853,8 +920,8 @@ export function ProjectPage() {
                   </td>
                 </tr>
                 {filesFor === c.id && (
-                  <tr>
-                    <td className="td bg-slate-50" colSpan={5}>
+                  <tr className="max-sm:block">
+                    <td className="td bg-slate-50 max-sm:block" colSpan={5}>
                       <AttachmentsPanel
                         base={path(`/change-orders/${encodeURIComponent(c.id)}`)}
                         holder="changeOrder"
@@ -863,13 +930,19 @@ export function ProjectPage() {
                       <DelayBackup
                         projectBase={path("")}
                         base={path(`/change-orders/${encodeURIComponent(c.id)}`)}
+                        scheduleDays={c.scheduleDays}
+                        onScheduleSet={c.status === "pending" ? setData : undefined}
+                      />
+                      <DailyReportBackup
+                        projectBase={path("")}
+                        base={path(`/change-orders/${encodeURIComponent(c.id)}`)}
                       />
                     </td>
                   </tr>
                 )}
                 {emailFor === c.id && c.status === "pending" && (
-                  <tr>
-                    <td className="td bg-slate-50" colSpan={5}>
+                  <tr className="max-sm:block">
+                    <td className="td bg-slate-50 max-sm:block" colSpan={5}>
                       <ChangeOrderEmailDraft
                         key={[c.id, p.gcPmName, p.gcPmEmail, c.submittedOn, c.totalCents].join("|")}
                         project={p}
@@ -885,8 +958,8 @@ export function ProjectPage() {
                   </tr>
                 )}
                 {historyFor === c.id && (
-                  <tr>
-                    <td className="td bg-slate-50" colSpan={5}>
+                  <tr className="max-sm:block">
+                    <td className="td bg-slate-50 max-sm:block" colSpan={5}>
                       <HistoryPanel
                         base={path(`/change-orders/${encodeURIComponent(c.id)}`)}
                         title={`Change order ${c.number} history`}
@@ -990,45 +1063,62 @@ export function ProjectPage() {
           >
             Add change order
           </button>
+          <label className="col-span-2 flex items-center gap-2 text-xs text-slate-500 sm:col-span-6">
+            <span className="shrink-0">Cost budget change ($, optional)</span>
+            <input
+              className="input w-32 text-right"
+              inputMode="decimal"
+              aria-label="Cost budget change in dollars (optional)"
+              title="What the change adds to your cost on the line (cost with tax, without markup). On plans with job costing, approving the change order moves the line's job-cost budget by it."
+              value={co.budget}
+              onChange={(e) => setCo({ ...co, budget: e.target.value })}
+            />
+          </label>
         </form>
         <ErrorText error={addCo.error} />
       </section>
 
-      <div id="rfis" className="scroll-mt-4">
-        <RfiLog
-          base={projectPath(orgId, projectId, "")}
-          job={p}
-          changeOrders={p.changeOrders}
-          from={from}
-          onStartChangeOrder={startFromRfi}
-        />
-      </div>
+      {/* Each module's own section carries its anchor (#rfis, #schedule, #punch-list, #closeout);
+          wrappers here once repeated those ids, so the page had two of each. */}
+      <RfiLog
+        base={projectPath(orgId, projectId, "")}
+        job={p}
+        changeOrders={p.changeOrders}
+        from={from}
+        onStartChangeOrder={startFromRfi}
+      />
 
-      <div id="schedule" className="scroll-mt-4">
-        <JobSchedule base={projectPath(orgId, projectId, "")} job={p} />
-      </div>
+      <JobSchedule base={projectPath(orgId, projectId, "")} job={p} />
 
-      <div id="punch-list" className="scroll-mt-4">
-        <PunchList base={projectPath(orgId, projectId, "")} job={p} from={from} />
-      </div>
+      <PunchList base={projectPath(orgId, projectId, "")} job={p} from={from} />
 
-      <div id="closeout" className="scroll-mt-4">
-        <Closeout base={projectPath(orgId, projectId, "")} job={p} from={from} />
-      </div>
+      <Closeout base={projectPath(orgId, projectId, "")} job={p} from={from} />
 
       <JobInsuranceRequirements
         orgId={orgId}
         projectId={projectId}
         contractSumCents={p.originalContractSumCents}
       />
-      <LienDeadlinePanel
-        path={projectPath(orgId, projectId)}
-        project={p}
-        onSaved={async () => {
-          await qc.invalidateQueries({ queryKey: key });
-          await qc.invalidateQueries({ queryKey: ["cash", orgId] });
-        }}
-      />
+      <Suspense
+        fallback={
+          <details className="card max-w-3xl" aria-busy="true">
+            <summary className="cursor-pointer font-semibold">
+              Lien and bond deadlines (loading)
+            </summary>
+          </details>
+        }
+      >
+        <LienDeadlinePanel
+          path={projectPath(orgId, projectId)}
+          project={p}
+          onSaved={async () => {
+            await qc.invalidateQueries({ queryKey: key });
+            await qc.invalidateQueries({ queryKey: ["cash", orgId] });
+            // The waiver list carries the job's notice answers (Georgia, Massachusetts) and place.
+            await qc.invalidateQueries({ queryKey: ["waivers"] });
+          }}
+        />
+      </Suspense>
       <LienNoticesPanel orgId={orgId} base={projectPath(orgId, projectId)} />
 
       <HistoryPanel
@@ -1227,7 +1317,7 @@ function LineRetainage(props: {
     <span className="inline-flex flex-col items-end">
       <span className="inline-flex items-center gap-1">
         <input
-          className="input w-16 text-right"
+          className="input w-16 max-sm:w-14 text-right"
           inputMode="decimal"
           aria-label={`Retainage % for item ${line.itemNumber}`}
           placeholder="job"

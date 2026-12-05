@@ -20,10 +20,12 @@ import {
 import type {
   PayAppQuickBooksDto,
   QuickBooksAutoSendDto,
+  QuickBooksCertificateCreditDto,
   QuickBooksInterestInvoiceDto,
   QuickBooksInterestInvoicesDto,
   QuickBooksInvoiceLineDto,
   QuickBooksItemsDto,
+  QuickBooksJointShareOptionsDto,
   QuickBooksLineItemsDto,
   QuickBooksPaymentDto,
   QuickBooksShortCreditDto,
@@ -33,8 +35,16 @@ import type {
 } from "@shared/api/types";
 import { payDueOn, projectCash } from "@shared/cash-report";
 import { type MemberRole, ROLE_RANK } from "@shared/enums";
+import { allocateJointShare, matchVendor, suggestBills } from "@shared/joint-share";
 import { formatCents } from "@shared/money";
-import { planQboCredit, QboCreditPlanError, qboCreditDocNumber } from "@shared/qbo-credit";
+import {
+  certificateCutCents,
+  planQboCertificateCredit,
+  planQboCredit,
+  QboCreditPlanError,
+  qboCertificateCreditDocNumber,
+  qboCreditDocNumber,
+} from "@shared/qbo-credit";
 import { planQboInterest, QboInterestPlanError, qboInterestDocNumber } from "@shared/qbo-interest";
 import { planQboInvoice, QboInvoicePlanError, qboDocNumber } from "@shared/qbo-invoice";
 import { and, asc, count, eq, isNotNull, isNull, lt, sql } from "drizzle-orm";
@@ -44,10 +54,12 @@ import {
   payAppPayments,
   payApps,
   projects,
+  qboCertificateCreditSyncs,
   qboConnections,
   qboCreditMemoSyncs,
   qboInterestInvoiceSyncs,
   qboInvoiceSyncs,
+  qboJointShareSyncs,
   qboOauthStates,
   qboPaymentSyncs,
   sovLines,
@@ -756,14 +768,17 @@ export async function payAppQuickBooks(
   projectId: string,
   payAppId: string,
 ): Promise<PayAppQuickBooksDto> {
-  const [status, p, sent, paymentSyncs, credit] = await Promise.all([
+  const [status, p, sent, paymentSyncs, credit, certCredit, shareSyncs] = await Promise.all([
     quickbooksStatus(ctx, orgId),
     planFor(ctx, orgId, projectId, payAppId),
     syncRow(ctx, orgId, payAppId),
     paymentSyncRows(ctx, orgId, payAppId),
     creditRow(ctx, orgId, payAppId),
+    certificateCreditRow(ctx, orgId, payAppId),
+    jointShareSyncRows(ctx, orgId, payAppId),
   ]);
   const synced = new Map(paymentSyncs.map((r) => [r.paymentId, r]));
+  const shares = new Map(shareSyncs.map((r) => [r.paymentId, r]));
   const payments = p.payments.map((pm): QuickBooksPaymentDto => {
     const r = synced.get(pm.id);
     return {
@@ -778,6 +793,9 @@ export async function payAppQuickBooks(
             sentAt: r.createdAt.toISOString(),
           }
         : null,
+      jointPayee: pm.jointPayee,
+      jointPayeeCents: pm.jointPayeeCents,
+      jointShare: jointShareDto(shares.get(pm.id)),
     };
   });
   let preview: PayAppQuickBooksDto["preview"] = null;
@@ -811,7 +829,9 @@ export async function payAppQuickBooks(
             description: l.description,
             amountCents: l.amountCents,
             itemName:
-              l.kind === "work" ? ((l.sovLineId && own.get(l.sovLineId)) ?? workItemName) : null,
+              l.kind === "work" || l.kind === "certificate_gap"
+                ? ((l.sovLineId && own.get(l.sovLineId)) ?? workItemName)
+                : null,
           }),
         ),
         totalCents: plan.totalCents,
@@ -840,6 +860,53 @@ export async function payAppQuickBooks(
     previewProblem,
     payments,
     shortCredit: shortCreditDto(p.app, payments, credit),
+    certificateCredit: certificateCreditDto(p.app, sent?.totalCents ?? null, credit, certCredit),
+  };
+}
+
+async function certificateCreditRow(ctx: AppContext, orgId: string, payAppId: string) {
+  return ctx.db
+    .select()
+    .from(qboCertificateCreditSyncs)
+    .where(
+      and(
+        eq(qboCertificateCreditSyncs.orgId, orgId),
+        eq(qboCertificateCreditSyncs.payAppId, payAppId),
+      ),
+    )
+    .get();
+}
+
+/**
+ * The cut on the certificate, once the invoice is in QuickBooks. Hidden when there is no cut, and
+ * when the application is closed short and not credited this way: the balance closed short credit
+ * then carries the cut as its second line (`planQboCredit`), so one memo covers both.
+ */
+function certificateCreditDto(
+  app: Awaited<ReturnType<typeof planFor>>["app"],
+  invoiceTotalCents: number | null,
+  shortCredit: CreditRow | undefined,
+  row: Awaited<ReturnType<typeof certificateCreditRow>>,
+): QuickBooksCertificateCreditDto | null {
+  if (invoiceTotalCents === null) return null;
+  const cents = certificateCutCents(invoiceTotalCents, app.certifiedAmountCents);
+  if (!row) {
+    if (cents === 0 || shortCredit || app.shortClosedCents) return null;
+  }
+  return {
+    cents,
+    certifiedAmountCents: app.certifiedAmountCents ?? invoiceTotalCents,
+    invoiceTotalCents,
+    sent: row
+      ? {
+          creditMemoId: row.creditMemoId,
+          docNumber: row.docNumber,
+          byHand: row.creditMemoId === null,
+          applied: row.applied,
+          amountCents: row.amountCents,
+          sentAt: row.createdAt.toISOString(),
+        }
+      : null,
   };
 }
 
@@ -949,7 +1016,9 @@ export async function sendPayApp(
       const own = await lineItems(books, conn.realmId, p.project, p.sov, plan.lines);
       // The job's or company's item, only when some work line has no item of its own.
       const needsContract = plan.lines.some(
-        (l) => l.kind === "work" && !(l.sovLineId && own.has(l.sovLineId)),
+        (l) =>
+          l.kind === "certificate_gap" ||
+          (l.kind === "work" && !(l.sovLineId && own.has(l.sovLineId))),
       );
       const contract = needsContract ? await workItem(books, conn, p.project) : null;
       const workItemId = (sovLineId: string | null) => {
@@ -983,7 +1052,10 @@ export async function sendPayApp(
         ...(billEmail !== null ? { billEmail } : {}),
         privateNote: `Pay application #${p.app.number}, ${p.project.name}, period ${period}. Sent from PayApps.`,
         lines: plan.lines.map((l) => ({
-          itemId: l.kind === "work" ? workItemId(l.sovLineId) : retainage.item.id,
+          itemId:
+            l.kind === "work" || l.kind === "certificate_gap"
+              ? workItemId(l.sovLineId)
+              : retainage.item.id,
           amountCents: l.amountCents,
           description: l.description,
           ...(tracking.lineClassId ? { classId: tracking.lineClassId } : {}),
@@ -1002,6 +1074,7 @@ export async function sendPayApp(
         totalCents: invoice.totalCents,
         lineCount: invoice.lines.length,
         syncedBy: userId,
+        createdAt: ctx.now(),
       })
       .onConflictDoNothing();
     ctx.logger.info("quickbooks.invoice_sent", { orgId, payAppId, invoiceId: invoice.id });
@@ -1163,6 +1236,7 @@ export async function sendPayment(
     invoiceId: invoiceRow.invoiceId,
     amountCents: payment.amountCents,
     syncedBy: userId,
+    createdAt: ctx.now(),
   };
   if (opts.alreadyInQuickBooks) {
     await ctx.db
@@ -1180,9 +1254,14 @@ export async function sendPayment(
         `Invoice ${invoiceRow.docNumber} is no longer in QuickBooks. Enter this payment there by hand, then mark it as already in QuickBooks.`,
       );
     }
-    const credit = await creditRow(ctx, orgId, p.app.id);
+    const [credit, certCredit] = await Promise.all([
+      creditRow(ctx, orgId, p.app.id),
+      certificateCreditRow(ctx, orgId, p.app.id),
+    ]);
     const sentCents =
-      already.reduce((s, r) => s + r.amountCents, 0) + (credit?.applied ? credit.amountCents : 0);
+      already.reduce((s, r) => s + r.amountCents, 0) +
+      (credit?.applied ? credit.amountCents : 0) +
+      (certCredit?.applied ? certCredit.amountCents : 0);
     const expectedOpen = invoice.totalCents - sentCents;
     if (invoice.balanceCents !== expectedOpen) {
       throw new AppError(
@@ -1217,6 +1296,232 @@ export async function sendPayment(
     });
   } catch (e) {
     rethrowQbo(e, "the payment");
+  }
+  return payAppQuickBooks(ctx, orgId, projectId, payAppId);
+}
+
+async function jointShareSyncRows(ctx: AppContext, orgId: string, payAppId: string) {
+  return ctx.db
+    .select()
+    .from(qboJointShareSyncs)
+    .where(and(eq(qboJointShareSyncs.orgId, orgId), eq(qboJointShareSyncs.payAppId, payAppId)))
+    .all();
+}
+
+function jointShareDto(
+  r: Awaited<ReturnType<typeof jointShareSyncRows>>[number] | undefined,
+): QuickBooksPaymentDto["jointShare"] {
+  if (!r) return null;
+  return {
+    qboBillPaymentId: r.qboBillPaymentId,
+    byHand: r.qboBillPaymentId === null,
+    vendorName: r.vendorName,
+    bankAccountName: r.bankAccountName,
+    amountCents: r.amountCents,
+    sentAt: r.createdAt.toISOString(),
+  };
+}
+
+/** The idempotency key for one joint check's supplier share, stable across retries. */
+async function jointShareRequestId(orgId: string, paymentId: string) {
+  return (await sha256Hex(`payapps-qbo-joint-share:${orgId}:${paymentId}`)).slice(0, 32);
+}
+
+/** The joint check payment and the QuickBooks connection, or the reason the share cannot go. */
+async function jointShareContext(
+  ctx: AppContext,
+  orgId: string,
+  projectId: string,
+  payAppId: string,
+  paymentId: string,
+) {
+  await assertNotSample(ctx, orgId, projectId);
+  const qbo = gatewayOrThrow(ctx);
+  await assertQuickBooks(ctx, orgId);
+  const p = await planFor(ctx, orgId, projectId, payAppId);
+  const payment = p.payments.find((pm) => pm.id === paymentId);
+  if (!payment) throw notFound("Payment");
+  if (!payment.jointPayee || !payment.jointPayeeCents || payment.jointPayeeCents <= 0) {
+    throw conflict("This payment is not a joint check with a supplier share.");
+  }
+  const conn = await connectionRow(ctx, orgId);
+  if (!conn)
+    throw conflict("Connect QuickBooks first (an admin can do it on the QuickBooks page).");
+  return {
+    qbo,
+    p,
+    conn,
+    payment: {
+      ...payment,
+      jointPayee: payment.jointPayee,
+      jointPayeeCents: payment.jointPayeeCents,
+    },
+  };
+}
+
+/**
+ * What the joint-share form offers: the company's vendors (the one named like the supplier on the
+ * check picked), that vendor's open bills with the oldest ones covering the share ticked, and the
+ * bank accounts. Reads QuickBooks; writes nothing.
+ */
+export async function jointShareOptions(
+  ctx: AppContext,
+  orgId: string,
+  projectId: string,
+  payAppId: string,
+  paymentId: string,
+  vendorId: string | undefined,
+): Promise<QuickBooksJointShareOptionsDto> {
+  const { qbo, conn, payment } = await jointShareContext(
+    ctx,
+    orgId,
+    projectId,
+    payAppId,
+    paymentId,
+  );
+  try {
+    const books: AccountingSync = qbo.books(tokenStore(ctx, qbo, orgId), conn.realmId);
+    const [vendors, banks] = await Promise.all([books.listVendors(), books.listBankAccounts()]);
+    const matched = matchVendor(payment.jointPayee, vendors);
+    if (vendorId !== undefined && !vendors.some((v) => v.id === vendorId)) {
+      throw badRequest("That vendor is not in the connected QuickBooks company.");
+    }
+    const vid = vendorId ?? matched?.id ?? null;
+    const bills = vid ? await books.listOpenBills(vid) : [];
+    return {
+      payee: payment.jointPayee,
+      shareCents: payment.jointPayeeCents,
+      vendors: vendors.map((v) => ({ id: v.id, displayName: v.displayName })),
+      matchedVendorId: matched?.id ?? null,
+      vendorId: vid,
+      bills: bills.map((b) => ({
+        id: b.id,
+        docNumber: b.docNumber ?? null,
+        txnDate: b.txnDate ?? null,
+        dueDate: b.dueDate ?? null,
+        totalCents: b.totalCents,
+        balanceCents: b.balanceCents,
+      })),
+      suggestedBillIds: suggestBills(payment.jointPayeeCents, bills),
+      bankAccounts: banks.map((a) => ({ id: a.id, name: a.name })),
+    };
+  } catch (e) {
+    rethrowQbo(e, "the supplier's bills");
+  }
+}
+
+export type JointShareInput =
+  | { alreadyInQuickBooks: true }
+  | { vendorId: string; bankAccountId: string; billIds: string[] };
+
+/**
+ * Sends a joint check's supplier share to QuickBooks as a bill payment by check to the supplier,
+ * out of the bank account picked and applied to the supplier's bills picked (oldest first, each up
+ * to its open balance; `allocateJointShare`). The whole check must already be in QuickBooks as a
+ * payment on the invoice, so the books never show the supplier paid before the GC's money came in;
+ * the two then net to what the company kept. Every cent of the share must land on a bill: a share
+ * larger than the bills picked is refused rather than left as a vendor prepayment. The requestid
+ * key makes a retry after a lost response return the first bill payment, never a second.
+ */
+export async function sendJointShare(
+  ctx: AppContext,
+  orgId: string,
+  projectId: string,
+  payAppId: string,
+  paymentId: string,
+  userId: string,
+  input: JointShareInput,
+): Promise<PayAppQuickBooksDto> {
+  const { qbo, p, conn, payment } = await jointShareContext(
+    ctx,
+    orgId,
+    projectId,
+    payAppId,
+    paymentId,
+  );
+  const prior = await ctx.db
+    .select({ id: qboJointShareSyncs.paymentId })
+    .from(qboJointShareSyncs)
+    .where(and(eq(qboJointShareSyncs.orgId, orgId), eq(qboJointShareSyncs.paymentId, payment.id)))
+    .get();
+  if (prior) throw conflict("This supplier share is already in QuickBooks.");
+  const row = {
+    paymentId: payment.id,
+    orgId,
+    payAppId: p.app.id,
+    realmId: conn.realmId,
+    amountCents: payment.jointPayeeCents,
+    syncedBy: userId,
+    createdAt: ctx.now(),
+  };
+  if ("alreadyInQuickBooks" in input) {
+    await ctx.db
+      .insert(qboJointShareSyncs)
+      .values({ ...row, qboBillPaymentId: null, vendorName: payment.jointPayee })
+      .onConflictDoNothing();
+    ctx.logger.info("quickbooks.joint_share_marked", { orgId, payAppId, paymentId: payment.id });
+    return payAppQuickBooks(ctx, orgId, projectId, payAppId);
+  }
+  const paymentRow = (await paymentSyncRows(ctx, orgId, p.app.id)).find(
+    (r) => r.paymentId === payment.id,
+  );
+  if (!paymentRow) {
+    throw conflict(
+      "Send the check itself to QuickBooks first (or mark it as already there): the whole check is received on the invoice, then the supplier's share is paid out of it.",
+    );
+  }
+  if (paymentRow.realmId !== conn.realmId) {
+    throw conflict(
+      "This check is in a different QuickBooks company from the one connected now. Enter the supplier's share in that company by hand.",
+    );
+  }
+  try {
+    const books: AccountingSync = qbo.books(tokenStore(ctx, qbo, orgId), conn.realmId);
+    const [vendors, banks, bills] = await Promise.all([
+      books.listVendors(),
+      books.listBankAccounts(),
+      books.listOpenBills(input.vendorId),
+    ]);
+    const vendor = vendors.find((v) => v.id === input.vendorId);
+    if (!vendor) throw badRequest("That vendor is not in the connected QuickBooks company.");
+    const bank = banks.find((a) => a.id === input.bankAccountId);
+    if (!bank) throw badRequest("Pick one of the company's bank accounts in QuickBooks.");
+    const plan = allocateJointShare(payment.jointPayeeCents, bills, input.billIds, formatCents);
+    if (!plan.ok) throw conflict(plan.problem);
+    const ref = payment.reference?.trim().slice(0, QBO_REF_MAX);
+    const created = await books.payBills({
+      vendorId: vendor.id,
+      bankAccountId: bank.id,
+      totalCents: payment.jointPayeeCents,
+      txnDate: payment.receivedOn,
+      ...(ref ? { docNumber: ref } : {}),
+      privateNote:
+        `Joint check share: ${payment.jointPayee}'s part of the GC's check${ref ? ` ${ref}` : ""} on pay application #${p.app.number} (${p.project.name}). Sent from PayApps.`.slice(
+          0,
+          4000,
+        ),
+      applyTo: plan.applyTo,
+      requestId: await jointShareRequestId(orgId, payment.id),
+    });
+    await ctx.db
+      .insert(qboJointShareSyncs)
+      .values({
+        ...row,
+        qboBillPaymentId: created.id,
+        vendorId: vendor.id,
+        vendorName: vendor.displayName,
+        bankAccountName: bank.name,
+        billIds: JSON.stringify(plan.applyTo.map((a) => a.billId)),
+      })
+      .onConflictDoNothing();
+    ctx.logger.info("quickbooks.joint_share_sent", {
+      orgId,
+      payAppId,
+      paymentId: payment.id,
+      qboBillPaymentId: created.id,
+    });
+  } catch (e) {
+    rethrowQbo(e, "the supplier's share");
   }
   return payAppQuickBooks(ctx, orgId, projectId, payAppId);
 }
@@ -1290,6 +1595,7 @@ export async function sendShortCredit(
     realmId: conn.realmId,
     invoiceId: invoiceRow.invoiceId,
     syncedBy: userId,
+    createdAt: ctx.now(),
   };
   if (opts.alreadyInQuickBooks) {
     await ctx.db
@@ -1308,7 +1614,9 @@ export async function sendShortCredit(
       );
     }
     const paidCents = syncs.reduce((s, r) => s + r.amountCents, 0);
-    const expectedOpen = invoice.totalCents - paidCents;
+    const certCredit = await certificateCreditRow(ctx, orgId, app.id);
+    const expectedOpen =
+      invoice.totalCents - paidCents - (certCredit?.applied ? certCredit.amountCents : 0);
     const ids = await creditRequestIds(orgId, app.id);
     let memo = await books.findCreditMemoByDocNumber(docNumber);
     if (memo && memo.customerId !== invoice.customerId) {
@@ -1394,6 +1702,181 @@ export async function sendShortCredit(
       .values({ ...row, creditMemoId: memo.id, docNumber, amountCents: plan.totalCents, applied })
       .onConflictDoNothing();
     ctx.logger.info("quickbooks.credit_sent", {
+      orgId,
+      payAppId,
+      creditMemoId: memo.id,
+      applied,
+    });
+  } catch (e) {
+    rethrowQbo(e, "the credit memo");
+  }
+  return payAppQuickBooks(ctx, orgId, projectId, payAppId);
+}
+
+/** Idempotency keys for the certificate credit memo and for applying it, stable across retries. */
+async function certificateCreditRequestIds(orgId: string, payAppId: string) {
+  const memo = (await sha256Hex(`payapps-qbo-cert-credit:${orgId}:${payAppId}`)).slice(0, 32);
+  const apply = (await sha256Hex(`payapps-qbo-cert-credit-apply:${orgId}:${payAppId}`)).slice(
+    0,
+    32,
+  );
+  return { memo, apply };
+}
+
+/**
+ * Sends the GC's cut on an application's certificate (certified below the invoice's line 8) to
+ * QuickBooks as a credit memo to the GC, applied to that invoice, so the invoice shows only the
+ * certified amount open. The next application bills the cut again (its `certificate_gap` line);
+ * without this credit QuickBooks shows the cut open on both invoices.
+ *
+ * Payments need not all be in QuickBooks first: the check is against the payments PayApps has sent
+ * there (and any credit for a balance closed short), and the invoice must still have the cut open.
+ * A balance closed short already credited in QuickBooks carried the cut itself, so this is refused.
+ * Like `sendShortCredit`, it reads the invoice back to see whether QuickBooks applied the credit on
+ * its own, applies it otherwise, and on a retry finds the memo by its number (CG + the tail).
+ */
+export async function sendCertificateCredit(
+  ctx: AppContext,
+  orgId: string,
+  projectId: string,
+  payAppId: string,
+  userId: string,
+  opts: SendPaymentOptions = {},
+): Promise<PayAppQuickBooksDto> {
+  await assertNotSample(ctx, orgId, projectId);
+  const qbo = gatewayOrThrow(ctx);
+  await assertQuickBooks(ctx, orgId);
+  const p = await planFor(ctx, orgId, projectId, payAppId);
+  const { app } = p;
+  const conn = await connectionRow(ctx, orgId);
+  if (!conn)
+    throw conflict("Connect QuickBooks first (an admin can do it on the QuickBooks page).");
+  const invoiceRow = await syncRow(ctx, orgId, app.id);
+  if (!invoiceRow) {
+    throw conflict(
+      "Send the application to QuickBooks first: the credit is applied to its invoice.",
+    );
+  }
+  if (invoiceRow.realmId !== conn.realmId) {
+    throw conflict(
+      `Invoice ${invoiceRow.docNumber} is in a different QuickBooks company from the one connected now. Enter this credit in that company by hand.`,
+    );
+  }
+  const cut = certificateCutCents(invoiceRow.totalCents, app.certifiedAmountCents);
+  if (cut === 0) {
+    throw conflict(
+      "The GC certified this application at or above what was billed: there is no cut to credit.",
+    );
+  }
+  if (await certificateCreditRow(ctx, orgId, app.id)) {
+    throw conflict("The cut on this certificate is already in QuickBooks as a credit.");
+  }
+  const shortCredit = await creditRow(ctx, orgId, app.id);
+  if (shortCredit || app.shortClosedCents) {
+    throw conflict(
+      "This application is closed short: send the balance closed short as a credit memo instead, which carries the cut on the certificate as its second line.",
+    );
+  }
+  const docNumber = qboCertificateCreditDocNumber(invoiceRow.docNumber);
+  const row = {
+    payAppId: app.id,
+    orgId,
+    realmId: conn.realmId,
+    invoiceId: invoiceRow.invoiceId,
+    syncedBy: userId,
+    createdAt: ctx.now(),
+  };
+  if (opts.alreadyInQuickBooks) {
+    await ctx.db
+      .insert(qboCertificateCreditSyncs)
+      .values({ ...row, creditMemoId: null, docNumber: null, amountCents: cut })
+      .onConflictDoNothing();
+    ctx.logger.info("quickbooks.certificate_credit_marked", { orgId, payAppId });
+    return payAppQuickBooks(ctx, orgId, projectId, payAppId);
+  }
+  try {
+    const books: AccountingSync = qbo.books(tokenStore(ctx, qbo, orgId), conn.realmId);
+    const invoice = await books.getInvoice(invoiceRow.invoiceId);
+    if (!invoice) {
+      throw conflict(
+        `Invoice ${invoiceRow.docNumber} is no longer in QuickBooks. Enter the credit there by hand, then mark it as already in QuickBooks.`,
+      );
+    }
+    const syncs = await paymentSyncRows(ctx, orgId, app.id);
+    const expectedOpen = invoice.totalCents - syncs.reduce((s, r) => s + r.amountCents, 0);
+    const ids = await certificateCreditRequestIds(orgId, app.id);
+    let memo = await books.findCreditMemoByDocNumber(docNumber);
+    if (memo && memo.customerId !== invoice.customerId) {
+      throw conflict(
+        `QuickBooks already has a credit memo numbered ${docNumber} for another customer. Rename it in QuickBooks, then send again.`,
+      );
+    }
+    let open = invoice.balanceCents;
+    if (memo && open === expectedOpen - memo.totalCents) open = expectedOpen;
+    if (open !== expectedOpen) {
+      throw new AppError(
+        409,
+        "quickbooks_balance_mismatch",
+        `QuickBooks shows ${formatCents(invoice.balanceCents)} open on invoice ${invoiceRow.docNumber}; PayApps expected ${formatCents(expectedOpen)}. A payment or credit may already be entered there, or the invoice was changed. If the credit is there, mark it as already in QuickBooks; nothing was sent.`,
+      );
+    }
+    const plan = planQboCertificateCredit({
+      appNumber: app.number,
+      invoiceTotalCents: invoice.totalCents,
+      certifiedAmountCents: app.certifiedAmountCents,
+      openCents: open,
+    });
+    if (memo && memo.totalCents !== plan.totalCents) {
+      throw conflict(
+        `QuickBooks already has a credit memo numbered ${docNumber} for ${formatCents(memo.totalCents)}, not the ${formatCents(plan.totalCents)} PayApps would send. Check it in QuickBooks, then mark the credit as already there or rename that memo.`,
+      );
+    }
+    const txnDate = (app.certifiedAt ?? new Date()).toISOString().slice(0, 10);
+    if (!memo) {
+      const item = await workItem(books, conn, p.project);
+      const tracking = await sendTracking(books, conn.realmId, p.project);
+      memo = await books.createCreditMemo({
+        ...tracking.header,
+        customerId: invoice.customerId,
+        docNumber,
+        txnDate,
+        privateNote: `Cut on the certificate of pay application #${app.number}, ${p.project.name} (invoice ${invoiceRow.docNumber}): certified ${formatCents(app.certifiedAmountCents ?? 0)} of ${formatCents(invoice.totalCents)}, billed again on the next application. Sent from PayApps.`,
+        lines: plan.lines.map((l) => ({
+          itemId: item.id,
+          amountCents: l.amountCents,
+          description: l.description,
+          ...(tracking.lineClassId ? { classId: tracking.lineClassId } : {}),
+        })),
+        requestId: ids.memo,
+      });
+    }
+    const target = expectedOpen - plan.totalCents;
+    let after = await books.getInvoice(invoice.id);
+    let applied = after?.balanceCents === target;
+    if (!applied) {
+      const current = await books.getCreditMemo(memo.id);
+      if (
+        current &&
+        current.remainingCents >= plan.totalCents &&
+        after?.balanceCents === expectedOpen
+      ) {
+        await books.applyCreditMemo({
+          customerId: invoice.customerId,
+          invoiceId: invoice.id,
+          creditMemoId: memo.id,
+          amountCents: plan.totalCents,
+          txnDate,
+          requestId: ids.apply,
+        });
+        after = await books.getInvoice(invoice.id);
+        applied = after?.balanceCents === target;
+      }
+    }
+    await ctx.db
+      .insert(qboCertificateCreditSyncs)
+      .values({ ...row, creditMemoId: memo.id, docNumber, amountCents: plan.totalCents, applied })
+      .onConflictDoNothing();
+    ctx.logger.info("quickbooks.certificate_credit_sent", {
       orgId,
       payAppId,
       creditMemoId: memo.id,
@@ -1613,7 +2096,13 @@ export async function sendInterestInvoice(
   const txnDate = late.settled?.on ?? today;
   const invoiceRow = await syncRow(ctx, orgId, app.id);
   const docNumber = qboInterestDocNumber(qboDocNumber(b.project, app.number));
-  const row = { payAppId: app.id, orgId, realmId: conn.realmId, syncedBy: userId };
+  const row = {
+    payAppId: app.id,
+    orgId,
+    realmId: conn.realmId,
+    syncedBy: userId,
+    createdAt: ctx.now(),
+  };
   const markBilled = async (note: string): Promise<InterestBilledMark | null> => {
     if (late.settled) return null;
     const change = await setInterestSettlement(ctx, orgId, projectId, app.id, {

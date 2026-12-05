@@ -150,7 +150,7 @@ export function RfiLog(props: {
       ].filter(Boolean)
     : [];
   return (
-    <section className="card" id={RFI_LOG_ANCHOR} ref={section}>
+    <section className="card scroll-mt-4" id={RFI_LOG_ANCHOR} ref={section}>
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-semibold">
           RFIs{" "}
@@ -176,9 +176,13 @@ export function RfiLog(props: {
         </p>
       )}
       {log && log.items.length > 0 && (
+        // On a phone the seven columns squeezed the subject to one word a line and pushed the
+        // actions out of the card (447 px of table in a 324 px box), so below `sm` each RFI is a
+        // wrapped block like the change orders: number and subject, then status and change
+        // order, then the actions.
         <div className="overflow-x-auto">
-          <table className="w-full text-sm">
-            <thead>
+          <table className="w-full text-sm max-sm:block">
+            <thead className="max-sm:hidden">
               <tr className="text-left text-slate-600">
                 <th className="th">No.</th>
                 <th className="th">Subject</th>
@@ -189,7 +193,7 @@ export function RfiLog(props: {
                 <th className="th" />
               </tr>
             </thead>
-            <tbody>
+            <tbody className="max-sm:block">
               {log.items.map((r) => (
                 <RfiRow
                   key={r.id}
@@ -341,25 +345,27 @@ function RfiRow(props: {
   const email = rfiEmail(props.job, r, props.from, props.today);
   return (
     <>
-      <tr className="border-t align-top">
-        <td className="td whitespace-nowrap">{r.number}</td>
-        <td className="td">
+      <tr className="border-t align-top max-sm:flex max-sm:border-t-0 max-sm:border-b max-sm:border-slate-100 max-sm:flex-wrap max-sm:items-baseline max-sm:gap-x-3 max-sm:gap-y-1 max-sm:py-2">
+        <td className="td whitespace-nowrap max-sm:border-0 max-sm:p-0 max-sm:font-medium">
+          {r.number}
+        </td>
+        <td className="td max-sm:min-w-0 max-sm:flex-1 max-sm:basis-3/4 max-sm:border-0 max-sm:p-0">
           {r.subject}
           {r.reference && <div className="text-xs text-slate-500">{r.reference}</div>}
         </td>
         <td className="td hidden whitespace-nowrap sm:table-cell">{r.sentOn ?? "-"}</td>
         <td className="td hidden whitespace-nowrap sm:table-cell">{r.responseDueOn ?? "-"}</td>
-        <td className={`td whitespace-nowrap ${STATUS_CLASS[r.status]}`}>
+        <td className={`td whitespace-nowrap max-sm:border-0 max-sm:p-0 ${STATUS_CLASS[r.status]}`}>
           {status}
           {r.answeredOn && <div className="text-xs">{r.answeredOn}</div>}
         </td>
-        <td className="td">
+        <td className="td max-sm:border-0 max-sm:p-0">
           {r.changeOrderNumber ? (
             `CO ${r.changeOrderNumber}`
           ) : r.needsChangeOrder ? (
             <span className="font-semibold text-amber-700">Needs one</span>
           ) : (
-            "-"
+            <span className="max-sm:hidden">-</span>
           )}
           {props.onStartChangeOrder && canStartChangeOrder(r) && (
             <div>
@@ -373,7 +379,7 @@ function RfiRow(props: {
             </div>
           )}
         </td>
-        <td className="td whitespace-nowrap text-right">
+        <td className="td whitespace-nowrap text-right max-sm:flex max-sm:basis-full max-sm:flex-wrap max-sm:gap-x-3 max-sm:border-0 max-sm:p-0 max-sm:text-left">
           <button className="link" type="button" onClick={() => props.onToggle("edit")}>
             {r.answeredOn ? "Details" : "Answer / edit"}
           </button>{" "}
@@ -399,15 +405,15 @@ function RfiRow(props: {
         </td>
       </tr>
       {expanded === "edit" && (
-        <tr>
-          <td className="td bg-slate-50" colSpan={7}>
+        <tr className="max-sm:block">
+          <td className="td bg-slate-50 max-sm:block" colSpan={7}>
             <RfiEditor key={`${r.id}:${r.sentOn}:${r.answeredOn}:${r.changeOrderId}`} {...props} />
           </td>
         </tr>
       )}
       {expanded === "files" && (
-        <tr>
-          <td className="td bg-slate-50" colSpan={7}>
+        <tr className="max-sm:block">
+          <td className="td bg-slate-50 max-sm:block" colSpan={7}>
             <AttachmentsPanel
               base={`${url}/${encodeURIComponent(r.id)}`}
               holder="rfi"
@@ -418,8 +424,8 @@ function RfiRow(props: {
         </tr>
       )}
       {expanded === "email" && email && (
-        <tr>
-          <td className="td bg-slate-50 text-sm" colSpan={7}>
+        <tr className="max-sm:block">
+          <td className="td bg-slate-50 text-sm max-sm:block" colSpan={7}>
             <p className="mb-1 text-slate-600">
               {email.kind === "send" ? "Email this RFI" : "Follow up on this RFI"}
               {email.to

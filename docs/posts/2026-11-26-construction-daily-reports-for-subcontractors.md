@@ -83,11 +83,15 @@ as a full one. It also answers the question before anyone asks it.
 
 ## Make it quick enough that it gets done
 
-Daily reports get skipped when they take too long. Two things help:
+Daily reports get skipped when they take too long. Three things help:
 
 - **Start from yesterday.** On most days the crew and the equipment on site are the same as
   yesterday, so copy them and type only what changed. Don't copy the weather or the work, though:
   those have to be that day's.
+- **Write it on site, before you leave.** A report typed that evening from memory is thinner
+  and easier to question than one written while the crew is still there. Basements, steel decks
+  and rural sites often have no signal, so the tool you use has to keep what you typed until it
+  can send it; paper or a phone note that gets copied later is the fallback.
 - **Send them in batches.** Some GCs want a week's reports every Monday, and a month's reports
   make good backup for the pay application. One PDF for a date range saves sending twenty
   attachments.
@@ -124,6 +128,12 @@ for subcontractors, on every plan:
   history with who did it and when, so an edit made after the day is visible;
 - a PDF per report, one PDF for a week or a month (up to three months), and the whole log as CSV;
 - the weather is what you type: nothing is fetched or filled in for you.
+- no signal on site: PayApps installs to the phone's home screen, a report you are typing is
+  kept on the phone if you leave the page, and one saved with no connection waits on the phone
+  and goes to the server by itself when the signal is back (added 2026-11-29). Open the job's
+  daily reports once with signal first; a page never opened before does not load offline. If the
+  server turns a waiting report down (a report for that day already exists), it stays on the
+  phone with the reason until you edit or discard it;
 
 Daily reports are on every plan, and PayApps is open: free on one active job, with no card.
 [Start free](https://marisstella.app/industries/construction/). The paid plans (more jobs and users, lien waivers, QuickBooks and job costing) are not on sale yet.

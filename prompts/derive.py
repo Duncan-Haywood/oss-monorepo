@@ -69,7 +69,14 @@ CI_COMMITS = 30
 PR_URL_RE = re.compile(r"github\.com/([^/\s]+/[^/\s]+)/pull/(\d+)")
 # Machine-written or vendored paths: churn there says nothing about rework.
 EXCLUDED = (re.compile(r"^(gitops/prod/|prompts/runs/|prompts/derived/)"),
-            re.compile(r"(^|/)(package-lock\.json|[^/]*\.min\.(js|css)|[^/]*\.lock)$"))
+            re.compile(r"(^|/)(package-lock\.json|[^/]*\.min\.(js|css)|[^/]*\.lock)$"),
+            # Podcast feeds generate.mjs rewrites on every episode: 14,000 lines whose `blame -M`
+            # took 7 s each, and whose survival only measures the generator (2026-11-29).
+            re.compile(r"(^|/)(feed\.xml|feeds/[^/]+\.xml)$"))
+# A file one PR adds this many lines to is generated (a 205,628-line STEP assembly, a results
+# JSON): its survival says nothing about the work, and one blame of it took over 90 s, which is
+# most of why a review's build ran 10 minutes (2026-11-29). Its lines are left out of the count.
+MAX_BLAME_LINES = 10_000
 # In this repository research/ is a copy of the upstream repository, whose own PRs measure it.
 MIRRORED = re.compile(r"^research/")
 
@@ -337,23 +344,36 @@ def rework(sha: str, number: int, merged_at: str, head: str, cwd: Path = REPO_RO
     parents = git("rev-list", "--parents", "-n1", sha, cwd=cwd).split()[1:]
     ours = set(git("rev-list", f"{parents[0]}..{sha}", cwd=cwd).split()) if parents else {sha}
     base = parents[0] if parents else git("hash-object", "-t", "tree", "/dev/null", cwd=cwd).strip()
-    added = {}
+    added, generated = {}, 0
     for line in git("diff", "--numstat", "--no-renames", base, sha, cwd=cwd).splitlines():
         a, _, path = line.split("\t", 2)
-        if a != "-" and int(a) > 0 and not excluded(path, skip_mirror):
+        if a == "-" or int(a) == 0 or excluded(path, skip_mirror):
+            continue
+        if int(a) > MAX_BLAME_LINES:
+            generated += int(a)
+        else:
             added[path] = int(a)
+    # A file no later commit in the window changed still holds every line the PR left in it, so
+    # blaming it at the PR's own commit walks one commit, not the window's thousand (2026-11-29:
+    # 1.8 s for a 40-line post; most files a PR adds are never touched again).
+    touched = set(git("diff", "--name-only", "--no-renames", sha, end, cwd=cwd).splitlines()
+                  ) if added and end != sha else set()
     alive = 0
     for path in added:
         # Only the window's commits can own a line we count: stopping the walk at the PR's base
         # halves a blame's time on a long history and gives the same `ours` count.
-        span = f"{parents[0]}..{end}" if parents else end
+        tip = end if path in touched else sha
+        span = f"{parents[0]}..{tip}" if parents else tip
         blame = git("blame", "--porcelain", "-M", span, "--", path, cwd=cwd, check=False)
         alive += sum(1 for ln in blame.splitlines()
                      if re.match(r"^[0-9a-f]{40} \d+ \d+", ln) and ln[:40] in ours)
     total = sum(added.values())
-    return {"window": "closed", "window_end": end, "reverted": reverted, "followups": followups,
-            "lines_added": total, "lines_alive": min(alive, total),
-            "survival": round(min(alive, total) / total, 3) if total else None}
+    out = {"window": "closed", "window_end": end, "reverted": reverted, "followups": followups,
+           "lines_added": total, "lines_alive": min(alive, total),
+           "survival": round(min(alive, total) / total, 3) if total else None}
+    if generated:
+        out["lines_generated"] = generated
+    return out
 
 
 # --------------------------------------------------------------------------
@@ -488,7 +508,8 @@ def report(root: Path = ROOT) -> str:
     lines += ["Rows with fewer than about 10 measured PRs are too few to compare. "
               "Survival counts lines `git blame -M` still attributes to the PR; a file moved "
               "across files or rewritten by a generator reads as churn, and generated paths "
-              "are excluded (`EXCLUDED` in `prompts/derive.py`)."]
+              "are excluded (`EXCLUDED` in `prompts/derive.py`), as is any file a PR adds over "
+              f"{MAX_BLAME_LINES:,} lines to (`lines_generated`)."]
     return "\n".join(lines) + "\n"
 
 

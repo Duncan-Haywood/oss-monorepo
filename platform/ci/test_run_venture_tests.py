@@ -12,6 +12,17 @@ from unittest import mock
 
 import run_venture_tests as rvt
 
+# A named local run starts the real unwired tree checks, which scan the real
+# tree (about 40 s). Every test runs without them; TreeChecks and the one
+# Selection test that drives them use REAL_START with a fake run_everything.
+REAL_START = rvt.start_tree_checks
+
+
+def setUpModule():
+    patcher = mock.patch.object(rvt, "start_tree_checks", lambda: None)
+    patcher.start()
+    unittest.addModuleCleanup(patcher.stop)
+
 
 class FakeVentures(unittest.TestCase):
     def setUp(self):
@@ -299,6 +310,28 @@ class FakeVentures(unittest.TestCase):
                 self.assertEqual(rvt.main(["--no-elsewhere", "--no-page-checks", "web"]), 0)
 
 
+    def test_a_named_local_run_type_checks_opted_in_files(self):
+        # A TS diagnostic went red only in CI: the local pass skipped tsc (2026-11-28).
+        self.venture("typed", {"a.mjs": "// @ts-check\nexport const x = 1;\n",
+                               "a.test.mjs": "import test from 'node:test'; test('t', () => {});"})
+        self.venture("plain", {"a.test.mjs": "import test from 'node:test'; test('t', () => {});"})
+        pages = self.root / ".pages"
+        pages.mkdir(exist_ok=True)
+        (pages / "typecheck.mjs").write_text(
+            "console.log('saw ' + process.argv.slice(2).join(' ')); process.exit(1);")
+        with mock.patch.object(rvt, "PAGES", pages), mock.patch.object(rvt, "ON_ACTIONS", False):
+            with mock.patch("sys.stdout") as out:
+                self.assertEqual(rvt.main(["--no-elsewhere", "typed", "plain"]), 1)
+            printed = "".join(c.args[0] for c in out.write.call_args_list if c.args)
+            self.assertIn("FAIL // @ts-check files", printed)
+            self.assertIn("saw typed", printed)
+            self.assertNotIn("plain", printed.split("saw ", 1)[1].splitlines()[0])
+            with mock.patch("sys.stdout"):
+                self.assertEqual(rvt.main(["--no-elsewhere", "plain"]), 0)
+                self.assertEqual(rvt.main(["--no-elsewhere", "--no-typecheck", "typed"]), 0)
+            with mock.patch.object(rvt, "ON_ACTIONS", True), mock.patch("sys.stdout"):
+                self.assertEqual(rvt.main(["--no-elsewhere", "typed"]), 0)
+
     def test_page_checks_include_the_llms_answers_sync(self):
         # A FAQ edit without re-running llms-answers.mjs merged red (PR #19965).
         self.assertIn("llms-answers.test.mjs", rvt.PAGE_CHECKS)
@@ -310,6 +343,45 @@ class FakeVentures(unittest.TestCase):
                      "og-description-length.test.mjs"):
             self.assertIn(name, rvt.PAGE_CHECKS)
             self.assertTrue((rvt.ROOT / "platform" / "pages" / name).is_file(), name)
+
+
+class TreeChecks(unittest.TestCase):
+    """A named local run runs the unwired check_*.py scripts CI runs
+    (2026-11-28: check_cli_entry.py and check_smooth_scroll.py failed only in CI)."""
+
+    def _run(self, results=None, error=None):
+        import unwired_checks
+        seen = {}
+
+        def fake(**kw):
+            seen.update(kw)
+            if error:
+                raise error
+            kw["not_run"].append("check_x.py")
+            return results
+
+        with mock.patch.object(unwired_checks, "run_everything", fake), \
+                mock.patch("sys.stdout") as out:
+            red = rvt.finish_tree_checks(REAL_START())
+        return red, "".join(c.args[0] for c in out.write.call_args_list if c.args), seen
+
+    def test_checks_only_cut_to_changed_paths(self):
+        red, printed, seen = self._run([("check_a.py", 0, "")])
+        self.assertFalse(red)
+        self.assertTrue(seen["checks_only"])
+        self.assertIn("ok   unwired tree checks: 1/1 pass, 1 read no changed path", printed)
+
+    def test_a_red_check_fails_and_names_how_to_reproduce(self):
+        red, printed, _ = self._run([("check_a.py", 0, ""), ("check_b.py", 1, "bad line")])
+        self.assertTrue(red)
+        self.assertIn("FAIL unwired tree checks: 1/2 pass", printed)
+        self.assertIn("check_b.py", printed)
+        self.assertIn("bad line", printed)
+
+    def test_a_crash_fails_rather_than_reading_as_a_pass(self):
+        red, printed, _ = self._run(error=RuntimeError("boom"))
+        self.assertTrue(red)
+        self.assertIn("did not run (RuntimeError: boom)", printed)
 
 
 class Report(unittest.TestCase):
@@ -451,12 +523,22 @@ class Selection(unittest.TestCase):
 
     def test_an_all_zero_base_means_every_venture(self):
         # A push that creates a branch reports `before` as forty zeros.
-        with mock.patch.object(rvt, "since_slugs") as since, \
-                mock.patch.object(rvt, "has_tests", return_value=False), \
-                mock.patch("sys.stdout"):
-            rvt.main(["--since", "0" * 40, "--no-unwired"])
-            rvt.main(["--since", "", "--no-unwired"])
-        since.assert_not_called()
+        # Off Actions, the zero base counts as a named run, so it also ran the
+        # whole-tree type check, page checks and biome (15 of this suite's
+        # 32 s locally); they have tests of their own, so they are skipped
+        # here, and the selection itself is asserted instead.
+        every = {d.name for d in rvt.VENTURES.iterdir() if d.is_dir()}
+        for base in ("0" * 40, ""):
+            with self.subTest(base=base), \
+                    mock.patch.object(rvt, "since_slugs") as since, \
+                    mock.patch.object(rvt, "has_tests", return_value=False) as has, \
+                    mock.patch.object(rvt.inherited_keys, "new_hits", return_value=[]) as lint, \
+                    mock.patch("sys.stdout"):
+                self.assertEqual(rvt.main(["--since", base, "--no-unwired",
+                                           "--no-page-checks", "--no-typecheck"]), 0)
+            since.assert_not_called()
+            self.assertEqual({c.args[0] for c in has.call_args_list}, every)
+            self.assertEqual(set(lint.call_args.args[0]), every)
 
     def test_since_runs_the_checks_no_workflow_names_and_fails_on_a_red_one(self):
         # 30 of 60 check_*.py ran in no PR; #15195 put a stray </head> on main.
@@ -472,9 +554,17 @@ class Selection(unittest.TestCase):
                 mock.patch.object(unwired_checks, "run_everything") as ran, \
                 mock.patch("sys.stdout"):
             self.assertEqual(rvt.main(["--since", "abc123", "--no-unwired"]), 0)
-            # Unknown named slug: exit 1 (a typo must not read as a pass), and
-            # without --since the unwired checks still do not run.
+        ran.assert_not_called()
+        # Unknown named slug: exit 1 (a typo must not read as a pass). A named
+        # local run runs the tree checks alone, not the unwired unit tests.
+        with mock.patch.object(rvt, "ON_ACTIONS", False), \
+                mock.patch.object(rvt, "start_tree_checks", REAL_START), \
+                mock.patch.object(unwired_checks, "run_everything", return_value=[]) as ran, \
+                mock.patch("sys.stdout"):
             self.assertEqual(rvt.main(["someventure-that-is-not-here"]), 1)
+            self.assertTrue(ran.call_args.kwargs["checks_only"])
+            ran.reset_mock()
+            rvt.main(["--no-unwired", "someventure-that-is-not-here"])
         ran.assert_not_called()
 
     def test_the_biggest_suite_starts_first(self):
@@ -711,6 +801,90 @@ class NoPyYAML(unittest.TestCase):
             _, lines = self.main_lines(["--since", "0" * 40, "--no-unwired"])
         finder.assert_not_called()
         self.assertNotIn("PART", lines)
+
+
+class JsSteps(unittest.TestCase):
+    """A named local run runs the venture's own pnpm/npm test steps (2026-12-01: payapps', cmmc's
+    and seller-books' vitest suites were PART and run by hand, or not at all)."""
+
+    venture = FakeVentures.venture
+    PASS = "const test = require('node:test'); test('t', () => {});\n"
+    FAIL = "const test = require('node:test'); test('t', () => { throw new Error('boom'); });\n"
+    WF = ("jobs:\n  t:\n    defaults:\n      run:\n        working-directory: ventures/ws/app\n"
+          "    steps:\n      - run: npm ci\n      - run: node --test unit.test.js\n"
+          "      - run: npx playwright test\n")
+
+    def setUp(self):
+        FakeVentures.setUp(self)
+        top = tempfile.TemporaryDirectory()
+        self.addCleanup(top.cleanup)
+        (Path(top.name) / "ventures").symlink_to(self.root)
+        patcher = mock.patch.object(rvt, "ROOT", Path(top.name))
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        (self.wf / "ws-ci.yml").write_text(self.WF)
+        self.bin = self.root / ".bin"
+        self.bin.mkdir()
+        rvt.JS_RESULT.clear()
+
+    def fake_npm(self, body):
+        npm = self.bin / "npm"
+        npm.write_text("#!/bin/sh\n" + body)
+        npm.chmod(0o755)
+        env = mock.patch.dict("os.environ", {"PATH": f"{self.bin}:{__import__('os').environ['PATH']}"})
+        env.start()
+        self.addCleanup(env.stop)
+
+    def main(self, *argv):
+        with mock.patch.object(rvt, "ON_ACTIONS", False), mock.patch("builtins.print") as printed:
+            code = rvt.main([*argv, "ws"])
+        return code, " ".join(str(c.args[0]) for c in printed.call_args_list if c.args)
+
+    def test_the_steps_run_and_only_the_browser_one_is_named(self):
+        self.venture("ws", {"app/unit.test.js": self.PASS})
+        code, lines = self.main()
+        self.assertEqual(code, 0, lines)
+        self.assertIn("incl. 1 pnpm/npm test step(s) of ws-ci.yml", lines)
+        self.assertIn("NOT run here (browser end-to-end steps are left to CI): 1 step(s)", lines)
+        self.assertNotIn("node --test unit.test.js`", lines)
+
+    def test_a_failing_step_fails_the_venture(self):
+        self.venture("ws", {"app/unit.test.js": self.FAIL})
+        code, lines = self.main()
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL ws", lines)
+        self.assertIn("boom", lines)
+
+    def test_no_js_leaves_them_named(self):
+        self.venture("ws", {"app/unit.test.js": self.PASS,
+                            "x.test.mjs": "import test from 'node:test'; test('t', () => {});\n"})
+        code, lines = self.main("--no-js")
+        self.assertEqual(code, 0, lines)
+        self.assertIn("NOT run here: 2 step(s) of ws-ci.yml", lines)
+        self.assertNotIn("pnpm/npm test step(s)", lines)
+
+    def test_the_workspace_is_installed_first(self):
+        self.venture("ws", {"app/unit.test.js": self.PASS, "package-lock.json": "{}"})
+        self.fake_npm("mkdir node_modules\n")
+        code, lines = self.main()
+        self.assertEqual(code, 0, lines)
+        self.assertTrue((self.root / "ws" / "node_modules").is_dir())
+        self.assertIn("incl. 1 pnpm/npm test step(s)", lines)
+
+    def test_an_unreachable_registry_is_part_not_fail(self):
+        self.venture("ws", {"app/unit.test.js": self.FAIL, "package-lock.json": "{}"})
+        self.fake_npm("echo 'npm ERR! code ENOTFOUND' >&2\nexit 1\n")
+        code, lines = self.main()
+        self.assertEqual(code, 0, lines)
+        self.assertIn("PART ws", lines)
+        self.assertIn("could not reach the registry", lines)
+
+    def test_a_lockfile_out_of_step_fails(self):
+        self.venture("ws", {"app/unit.test.js": self.PASS, "package-lock.json": "{}"})
+        self.fake_npm("echo 'npm ERR! lockfile out of sync with package.json' >&2\nexit 1\n")
+        code, lines = self.main()
+        self.assertEqual(code, 1, lines)
+        self.assertIn("FAIL ws", lines)
 
 
 if __name__ == "__main__":

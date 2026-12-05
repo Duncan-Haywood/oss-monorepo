@@ -110,6 +110,8 @@ class Cursor {
     }
     if (c === '"') {
       const end = s.indexOf('"', this.i + 1);
+      // indexOf's -1 would set the cursor to 0 and re-read the file from its start, forever.
+      if (end < 0) throw new Error("unterminated binary");
       const v = s.slice(this.i + 1, end);
       this.i = end + 1;
       return v;
@@ -130,6 +132,7 @@ class Cursor {
     }
     if (c === ".") {
       const end = s.indexOf(".", this.i + 1);
+      if (end < 0) throw new Error("unterminated enumeration");
       const v = this.name(s.slice(this.i + 1, end));
       this.i = end + 1;
       return { enum: v };
@@ -213,6 +216,8 @@ export function parseStep(text: string): StepFile {
         parts = [{ type, args: cur.list() }];
       }
       cur.expect(";");
+      // Every statement must end past where it began; anything else would loop on one upload.
+      if (cur.i <= stmtStart) throw new Error("parser moved backwards");
       const first = parts[0] as Part;
       instances.set(id, {
         id,

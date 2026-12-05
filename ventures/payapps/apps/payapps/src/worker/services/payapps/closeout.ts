@@ -11,6 +11,7 @@ import type {
 import type { CloseoutDto, CloseoutItemDto } from "@shared/api/types";
 import {
   type CloseoutKind,
+  type CompanyCloseoutInput,
   closeoutDateProblem,
   closeoutDaysOverdue,
   closeoutReadiness,
@@ -20,9 +21,9 @@ import {
   summarizeCloseout,
 } from "@shared/closeout";
 import { summarizePunchList } from "@shared/punch-list";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, isNotNull, isNull } from "drizzle-orm";
 import type { AppContext } from "../../context";
-import { closeoutFiles, closeoutItems, organization, punchItems } from "../../db/schema";
+import { closeoutFiles, closeoutItems, organization, projects, punchItems } from "../../db/schema";
 import { badRequest, notFound } from "../../lib/errors";
 import { newId } from "../../lib/ids";
 import { getProjectRow, loadBundle, type ProjectBundle, type ProjectRow } from "./bundle";
@@ -113,6 +114,17 @@ export async function listCloseout(
   };
 }
 
+/** One document as the API returns it (the job history compares it before and after a change). */
+export async function getCloseoutItem(
+  ctx: AppContext,
+  orgId: string,
+  projectId: string,
+  itemId: string,
+): Promise<CloseoutItemDto> {
+  const counts = await closeoutFileCounts(ctx, orgId, projectId);
+  return toDto(await getRow(ctx, orgId, projectId, itemId), today(ctx), counts.get(itemId) ?? 0);
+}
+
 async function getRow(ctx: AppContext, orgId: string, projectId: string, itemId: string) {
   const row = await ctx.db
     .select()
@@ -179,7 +191,7 @@ export async function addStandardCloseout(
   orgId: string,
   projectId: string,
   input: CloseoutStandardBody,
-): Promise<CloseoutDto> {
+): Promise<CloseoutDto & { added: string[] }> {
   await getProjectRow(ctx, orgId, projectId);
   const existing = await rows(ctx, orgId, projectId);
   const kinds = existing.map((r) => r.kind as CloseoutKind);
@@ -207,7 +219,9 @@ export async function addStandardCloseout(
   );
   const [first, ...rest] = inserts;
   if (first) await ctx.db.batch([first, ...rest]);
-  return listCloseout(ctx, orgId, projectId);
+  const list = await listCloseout(ctx, orgId, projectId);
+  // The titles added, for the job history row (`added` is not part of the API's response body).
+  return Object.assign(list, { added: wanted.map((w) => w.title) });
 }
 
 export async function updateCloseoutItem(
@@ -280,7 +294,8 @@ export interface CloseoutBinderFile {
 }
 
 export interface CloseoutBinder {
-  contractor: { name: string };
+  /** The company, with the address and phone saved under Company details (null when not saved). */
+  contractor: { name: string; mailingAddress?: string | null; phone?: string | null };
   project: Pick<
     ProjectRow,
     | "name"
@@ -317,7 +332,11 @@ export async function loadCloseoutBinder(
     getProjectRow(ctx, orgId, projectId),
     rows(ctx, orgId, projectId),
     ctx.db
-      .select({ name: organization.name })
+      .select({
+        name: organization.name,
+        mailingAddress: organization.mailingAddress,
+        phone: organization.phone,
+      })
       .from(organization)
       .where(eq(organization.id, orgId))
       .get(),
@@ -348,10 +367,49 @@ export async function loadCloseoutBinder(
         })),
     );
   return {
-    contractor: { name: org.name },
+    contractor: { name: org.name, mailingAddress: org.mailingAddress, phone: org.phone },
     project,
     items: list.map((r) => toDto(r, day, counts.get(r.id) ?? 0)),
     files,
     today: day,
   };
+}
+
+/**
+ * Close-out documents with a due date, not sent, not accepted and not waived, across the company's
+ * active jobs, for the weekly email (src/shared/cash-digest.ts picks the overdue ones). Closed jobs
+ * are left out, as the punch list, RFI and submittal lists leave them out.
+ */
+export async function companyCloseoutInputs(
+  ctx: AppContext,
+  orgId: string,
+  opts: { excludeSample?: boolean } = {},
+): Promise<(CompanyCloseoutInput & { id: string })[]> {
+  const conds = [
+    eq(closeoutItems.orgId, orgId),
+    eq(projects.orgId, orgId),
+    eq(projects.status, "active"),
+    isNotNull(closeoutItems.dueOn),
+    isNull(closeoutItems.sentOn),
+    isNull(closeoutItems.acceptedOn),
+  ];
+  if (opts.excludeSample) conds.push(eq(projects.isSample, false));
+  return ctx.db
+    .select({
+      id: closeoutItems.id,
+      projectId: closeoutItems.projectId,
+      projectName: projects.name,
+      projectNumber: projects.number,
+      gcName: projects.gcName,
+      title: closeoutItems.title,
+      requiredBy: closeoutItems.requiredBy,
+      dueOn: closeoutItems.dueOn,
+      sentOn: closeoutItems.sentOn,
+      acceptedOn: closeoutItems.acceptedOn,
+      waivedNote: closeoutItems.waivedNote,
+    })
+    .from(closeoutItems)
+    .innerJoin(projects, eq(projects.id, closeoutItems.projectId))
+    .where(and(...conds))
+    .all();
 }

@@ -83,6 +83,14 @@ export function GaAffidavitForm(props: { base: string; waiverId: string; enabled
                   you can.
                 </>
               )}
+              {o.clock.fileBy && o.clock.fileBy.daysLeft >= 0 && (
+                <>
+                  {" "}
+                  That day is {o.clock.fileBy.because}, when the clerk's office is usually closed,
+                  so file by <strong>{o.clock.fileBy.on}</strong>. PayApps does not count on
+                  Georgia's time-computation rule moving the day later; check the clerk's hours.
+                </>
+              )}
             </p>
           )}
           {o.form.notes.map((n) => (

@@ -3,7 +3,9 @@ import {
   CA_NOTICE_METHODS,
   CA_NOTICE_RECIPIENTS,
   FL_NOTICE_RECIPIENTS,
+  FL_RETURN_REASONS,
   FL_SERVICE_METHODS,
+  FL_TIERS,
   TX_DELIVERY_METHODS,
   TX_NOTICE_RECIPIENTS,
 } from "@lien-waivers";
@@ -31,6 +33,7 @@ import {
   MAX_BID_ITEMS,
   MAX_ESTIMATE_LINES,
   MAX_MARKUP_BPS,
+  MAX_VENDOR_LENGTH,
 } from "../estimate";
 import {
   MAX_PROCORE_DESCRIPTION_LENGTH,
@@ -47,6 +50,9 @@ import {
   MAX_LATE_INTEREST_SOURCE,
 } from "../late-interest";
 import { LOWER_TIER_PARTY_KINDS, MAX_LOWER_TIER_PER_PAY_APP } from "../lower-tier-waivers";
+import { MILLER_SERVICE_METHODS } from "../miller-log";
+import { OSHA_301_SEX } from "../osha-301";
+import { OSHA_CASE_TYPES, OSHA_DAY_CAP, OSHA_OUTCOMES, OSHA_PRIVACY_REASONS } from "../osha-log";
 import { MAX_OWNER_PAID_BATCH } from "../payments";
 import {
   MAX_PRICE_CODE_LENGTH,
@@ -54,6 +60,8 @@ import {
   MAX_PRICE_LIST_BATCH,
   MAX_PRICE_NOTE_LENGTH,
 } from "../price-list";
+import { countyName } from "../property-place";
+import { PROPERTY_TYPES } from "../property-type";
 import { MILLER_TIERS, PUBLIC_OWNERS } from "../public-jobs";
 import { PUNCH_SOURCES } from "../punch-list";
 import { RFI_IMPACTS } from "../rfi";
@@ -118,6 +126,14 @@ export const addMemberSchema = z.object({
   role: z.enum(MEMBER_ROLES).exclude(["owner"]),
 });
 export const updateMemberSchema = z.object({ role: z.enum(MEMBER_ROLES) });
+/**
+ * The company's own mailing address and telephone (migration 0121), filled into the claimant
+ * blanks of the state waivers and notices. A blank clears one; a field left out is kept.
+ */
+export const updateCompanySchema = z.object({
+  mailingAddress: optText(300),
+  phone: optText(40),
+});
 /** Invite someone (with or without an account) by email. Owners are made, not invited. */
 export const inviteMemberSchema = addMemberSchema;
 
@@ -159,6 +175,27 @@ const projectFields = z.object({
   gaNocFiled: z.boolean().nullish(),
   /** Georgia: the contractor's name and address as the notice of commencement shows them. */
   gaNocContractor: optText(300),
+  /** Massachusetts: a notice of contract was filed or recorded for the job (null: not known). */
+  maNoticeOfContract: z.boolean().nullish(),
+  /** The property type where a state's waiver form turns on it (Missouri); null: not said. */
+  propertyType: z.enum(PROPERTY_TYPES).nullish(),
+  /**
+   * The county the property is in. Saved without a trailing "County" (the forms print the word
+   * themselves); a blank clears it.
+   */
+  propertyCounty: z
+    .string()
+    .trim()
+    .max(80)
+    .transform((v) => countyName(v) || null)
+    .nullish(),
+  /** The city or town the property is in; a blank clears it. */
+  propertyCity: z
+    .string()
+    .trim()
+    .max(80)
+    .transform((v) => v || null)
+    .nullish(),
   /** Lien deadline: the property's state (two letters; null clears it). */
   lienState: z
     .string()
@@ -174,6 +211,10 @@ const projectFields = z.object({
   workCompletedOn: isoDate.nullish(),
   /** Lien deadline (California, Arizona): the day the owner recorded a notice of completion. */
   noticeOfCompletionOn: isoDate.nullish(),
+  /** A California public job: no notice of completion was recorded (Civ. Code §§ 9204, 9356(b)). */
+  noNoticeOfCompletion: z.boolean().optional(),
+  /** A Kentucky public job: the day the lien statement was filed with the county clerk. */
+  kyLienFiledOn: isoDate.nullish(),
   /** A public job: "federal" (Miller Act) or "state_local"; null makes it private again. */
   publicOwner: z.enum(PUBLIC_OWNERS).nullish(),
   /** Federal job: who the company contracted with; null when not said. */
@@ -238,6 +279,25 @@ export const openingSchema = z.object({
 /** Contract time a change order asks for, in calendar days (up to five years). */
 const scheduleDays = z.number().int().min(0).max(1825);
 
+/**
+ * A change order item's cost budget change (cost with tax), moved onto the line's job-cost budget
+ * when the change order is approved, and that change by cost type (signed: a deduct takes off).
+ * Omitted or null: none stated (src/shared/change-order-budget.ts).
+ */
+const coBudgetSplitSchema = z
+  .object({
+    labor: cents.optional(),
+    material: cents.optional(),
+    equipment: cents.optional(),
+    subcontract: cents.optional(),
+    other: cents.optional(),
+  })
+  .strict();
+const coBudgetFields = {
+  budgetCents: cents.nullish(),
+  budgetSplit: coBudgetSplitSchema.nullish(),
+};
+
 export const changeOrderSchema = z
   .object({
     number: text(30),
@@ -249,10 +309,11 @@ export const changeOrderSchema = z
     items: z
       .array(
         z.union([
-          z.object({ sovLineId: z.string().min(1), amountCents: cents }),
+          z.object({ sovLineId: z.string().min(1), amountCents: cents, ...coBudgetFields }),
           z.object({
             newLine: z.object({ itemNumber: text(20), description: text(300) }),
             amountCents: cents,
+            ...coBudgetFields,
           }),
         ]),
       )
@@ -261,7 +322,21 @@ export const changeOrderSchema = z
     /** An answered RFI on the same job with no change order yet: linked to the new one. */
     rfiId: z.string().min(1).max(64).nullish(),
   })
-  .strict();
+  .strict()
+  .superRefine((v, ctx) => {
+    v.items.forEach((item, i) => {
+      const split = item.budgetSplit;
+      if (!split) return;
+      const sum = Object.values(split).reduce((s, c) => s + (c ?? 0), 0);
+      if (item.budgetCents == null || sum !== item.budgetCents) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["items", i, "budgetSplit"],
+          message: "A budget split by cost type must add up to the item's budget change",
+        });
+      }
+    });
+  });
 export const approveChangeOrderSchema = z.object({ approvedOn: isoDate });
 /** Record (or clear) the date a pending change order went to the GC. */
 export const changeOrderSentSchema = z.object({ submittedOn: isoDate.nullable() }).strict();
@@ -342,6 +417,8 @@ export const estimateLinesSchema = z
             quantityMilli: z.number().int().min(0).max(MAX_QUANTITY_MILLI),
             unit: z.string().trim().max(MAX_UNIT_LENGTH).nullish(),
             unitCostMicros: z.number().int().min(0).max(MAX_UNIT_PRICE_MICROS),
+            /** The sub quoting a subcontract line; ignored on other categories. */
+            vendor: z.string().trim().max(MAX_VENDOR_LENGTH).nullish(),
           })
           .strict(),
       )
@@ -368,6 +445,16 @@ export const winEstimateSchema = z
     decidedOn: isoDate.nullish(),
     /** The alternates the GC accepted, by bid item; left out, none (the base bid). */
     acceptedAlternates: z.array(text(MAX_BID_ITEM_LENGTH)).max(MAX_BID_ITEMS).optional(),
+    /**
+     * Each sub named on a subcontract line becomes a subcontract on the job for its quote (on plans
+     * with job costing). Left out, true.
+     */
+    subcontracts: z.boolean().optional(),
+    /**
+     * Each supplier named on a material or equipment line becomes a purchase order on the job for
+     * its quote (on plans with job costing). Left out, true.
+     */
+    purchaseOrders: z.boolean().optional(),
   })
   .strict();
 export type EstimateInputBody = z.infer<typeof estimateSchema>;
@@ -598,6 +685,15 @@ export const delayBackupSchema = z
     to: isoDate.nullish(),
   })
   .strict();
+/** One daily report printed and kept with a change order as backup; `withFiles` adds the day's
+ * photos and files after it (the report's own packet), else the report alone. */
+export const dailyReportBackupSchema = z
+  .object({
+    reportId: z.string().min(1).max(64),
+    withFiles: z.boolean().default(true),
+  })
+  .strict();
+export type DailyReportBackupBody = z.infer<typeof dailyReportBackupSchema>;
 export type DelayLogQuery = z.infer<typeof delayLogQuerySchema>;
 export type DelayBackupBody = z.infer<typeof delayBackupSchema>;
 export type DailyReportInputBody = z.infer<typeof dailyReportSchema>;
@@ -671,6 +767,27 @@ export const tmSignatureSchema = z
     signatureJpeg: z.string().max(MAX_SIGNATURE_BASE64).nullish(),
   })
   .strict();
+/** POST .../tm-tickets/:ticketId/sign-request: email the GC's representative a link to sign. */
+export const tmSignRequestSchema = z
+  .object({
+    signerName: text(120),
+    signerEmail: z.string().trim().toLowerCase().max(254).email("Enter the signer's email address"),
+  })
+  .strict();
+/**
+ * POST /api/tm-sign/:token: the representative signs through the emailed link. A drawn signature is
+ * required (nobody can sign "on paper" through a link) and so is the statement they confirm.
+ */
+export const tmRemoteSignSchema = z
+  .object({
+    signedName: text(120),
+    signedTitle: optText(120),
+    /** The signer's own calendar date (the browser's), checked like an on-device signature. */
+    signedOn: isoDate,
+    signatureJpeg: z.string().min(1).max(MAX_SIGNATURE_BASE64),
+    confirm: z.literal(true),
+  })
+  .strict();
 /** POST .../tm-tickets/change-order: signed, priced tickets billed by one new change order. */
 export const tmChangeOrderSchema = z
   .object({
@@ -709,6 +826,8 @@ export type TmTicketInputBody = z.infer<typeof tmTicketSchema>;
 export type TmTicketUpdateBody = z.infer<typeof updateTmTicketSchema>;
 export type TmSignatureBody = z.infer<typeof tmSignatureSchema>;
 export type TmChangeOrderBody = z.infer<typeof tmChangeOrderSchema>;
+export type TmSignRequestBody = z.infer<typeof tmSignRequestSchema>;
+export type TmRemoteSignBody = z.infer<typeof tmRemoteSignSchema>;
 
 export const createPayAppSchema = z.object({
   periodFrom: isoDate,
@@ -761,6 +880,12 @@ export const recordPaymentSchema = z.object({
   receivedOn: isoDate,
   /** Check number, ACH trace or other reference. */
   reference: z.string().trim().max(120).nullish(),
+  /**
+   * A joint check: the supplier named on it as a second payee, and the share endorsed over to it.
+   * Both or neither; the share is checked against the amount by jointShareProblem.
+   */
+  jointPayee: z.string().trim().max(200).nullish(),
+  jointPayeeCents: cents.min(1).nullish(),
 });
 
 /**
@@ -880,6 +1005,8 @@ export const caNoticeSendSchema = z.object({
 });
 /** PUT /projects/:id/notices/fl/first-furnished: the § 713.06(2)(a) start date (null clears it). */
 export const flFirstFurnishedSchema = z.object({ firstFurnishedOn: isoDate.nullable() });
+/** PUT /projects/:id/notices/fl/tier: who the company contracted with on the job (null clears it). */
+export const flTierSchema = z.object({ tier: z.enum(FL_TIERS).nullable() });
 /** POST /projects/:id/notices/fl/sends: record a Florida Notice to Owner (or a copy) as served. */
 export const flNoticeSendSchema = z.object({
   recipient: z.enum(FL_NOTICE_RECIPIENTS),
@@ -887,10 +1014,37 @@ export const flNoticeSendSchema = z.object({
   method: z.enum(FL_SERVICE_METHODS),
   sentOn: isoDate,
   deliveredOn: isoDate.nullish(),
+  /** How it came back undelivered (§ 713.18(3)); never with deliveredOn. */
+  returnedAs: z.enum(FL_RETURN_REASONS).nullish(),
   tracking: z.string().trim().max(100).nullish(),
 });
-/** PATCH /projects/:id/notices/fl/sends/:sendId: the delivery date, once the evidence is back. */
-export const flNoticeDeliveredSchema = z.object({ deliveredOn: isoDate.nullable() });
+/**
+ * PATCH /projects/:id/notices/fl/sends/:sendId: the delivery date once the evidence is back, or how
+ * the notice came back undelivered (§ 713.18(3)). Either or both; a key left out keeps its value.
+ */
+export const flNoticeDeliveredSchema = z
+  .object({
+    deliveredOn: isoDate.nullable().optional(),
+    returnedAs: z.enum(FL_RETURN_REASONS).nullable().optional(),
+  })
+  .refine((v) => v.deliveredOn !== undefined || v.returnedAs !== undefined, {
+    message: "Send deliveredOn or returnedAs",
+  });
+/** POST /projects/:id/notices/miller/sends: record a Miller Act 90-day notice as sent to the prime. */
+export const millerNoticeSendSchema = z.object({
+  recipientNameAddress: z
+    .string()
+    .trim()
+    .min(1, "Enter the prime contractor and its address")
+    .max(500),
+  method: z.enum(MILLER_SERVICE_METHODS),
+  sentOn: isoDate,
+  deliveredOn: isoDate.nullish(),
+  tracking: z.string().trim().max(100).nullish(),
+  amountClaimedCents: z.number().int().min(0).max(1_000_000_000_00).nullish(),
+});
+/** PATCH /projects/:id/notices/miller/sends/:sendId: the delivery date, once the receipt is back. */
+export const millerNoticeDeliveredSchema = z.object({ deliveredOn: isoDate.nullable() });
 /** PUT /projects/:id/notices/tx/project-kind: residential or not (§ 53.001(10)); null stops tracking. */
 export const txProjectKindSchema = z.object({
   projectKind: z.enum(["commercial", "residential"]).nullable(),
@@ -910,13 +1064,53 @@ export const txRetainageDatesSchema = z
     path: ["originalEndedHow"],
   });
 export type TxRetainageDatesBody = z.infer<typeof txRetainageDatesSchema>;
+/**
+ * PUT /projects/:id/notices/tx/affidavit-filing: the day the retainage lien affidavit was filed with
+ * the county clerk (§ 53.052(d)) and its instrument number; a null day clears both.
+ */
+export const txAffidavitFilingSchema = z.object({
+  filedOn: isoDate.nullable(),
+  recording: z.string().trim().max(100).nullish(),
+});
+export type TxAffidavitFilingBody = z.infer<typeof txAffidavitFilingSchema>;
+/**
+ * PUT /projects/:id/notices/tx/lien-affidavit-filing: the day the lien affidavit for unpaid labor or
+ * materials was filed (§ 53.052(b)-(c)) and its instrument number; same body as the retainage one.
+ */
+export const txLienAffidavitFilingSchema = txAffidavitFilingSchema;
+/**
+ * POST /projects/:id/notices/tx/lien-affidavit.pdf: the § 53.054 lien affidavit drafted from the job
+ * (nothing is saved); `homestead` adds § 53.254(f)'s notice at the top of the page, `retainage` prints
+ * the affidavit claiming a lien for unpaid retainage.
+ */
+export const txLienAffidavitPdfSchema = z.object({
+  homestead: z.boolean().optional(),
+  /** The retainage version (§ 53.052(d), § 53.057(f)) instead of the one for unpaid work. */
+  retainage: z.boolean().optional(),
+  fields: z
+    .record(z.string().max(64), z.string().max(4000))
+    .refine((r) => Object.keys(r).length <= 20, "Too many fields"),
+});
+export type TxLienAffidavitPdfBody = z.infer<typeof txLienAffidavitPdfSchema>;
+/**
+ * POST /projects/:id/notices/fl/claim-of-lien.pdf: Florida's Claim of Lien (Fla. Stat. § 713.08(3))
+ * drafted from the job; nothing is saved.
+ */
+export const flClaimOfLienPdfSchema = z.object({
+  fields: z
+    .record(z.string().max(64), z.string().max(4000))
+    .refine((r) => Object.keys(r).length <= 30, "Too many fields"),
+});
+export type FlClaimOfLienPdfBody = z.infer<typeof flClaimOfLienPdfSchema>;
 /** POST /projects/:id/notices/tx/sends: a Texas notice of claim recorded as sent to one recipient. */
 export const txNoticeSendSchema = z
   .object({
-    kind: z.enum(["labor-materials", "retainage"]),
+    kind: z.enum(["labor-materials", "retainage", "affidavit-copy", "lien-affidavit-copy"]),
     workMonth: z
       .string()
       .regex(/^\d{4}-(0[1-9]|1[0-2])$/, "Use YYYY-MM")
+      // From 1900 on, as isoDate: "0026-03" is a two-digit year typo (red team 2026-12-01).
+      .refine((m) => m >= "1900", "Use YYYY-MM with a four-digit year")
       .nullish(),
     recipient: z.enum(TX_NOTICE_RECIPIENTS),
     recipientNameAddress: z.string().trim().min(1, "Enter who it went to").max(500),
@@ -925,11 +1119,20 @@ export const txNoticeSendSchema = z
     tracking: z.string().trim().max(100).nullish(),
     amountCents: cents.min(0).nullish(),
   })
-  .refine((b) => b.kind === "retainage" || Boolean(b.workMonth), {
+  .refine((b) => b.kind !== "labor-materials" || Boolean(b.workMonth), {
     message: "Enter the month of the unpaid work",
     path: ["workMonth"],
   });
-export const updateWaiverSchema = z.object({ status: z.enum(WAIVER_STATUSES) });
+/**
+ * PATCH .../waivers/:id: mark a waiver sent or back to draft. `sentOn` is the day it went out (a
+ * waiver often goes with the application and is marked sent days later); omitted, it is today.
+ */
+export const updateWaiverSchema = z
+  .object({ status: z.enum(WAIVER_STATUSES), sentOn: isoDate.optional() })
+  .refine((v) => v.status === "sent" || v.sentOn === undefined, {
+    message: "Only a sent waiver has a sent date",
+    path: ["sentOn"],
+  });
 /**
  * PUT .../waivers/:id/ga-affidavit/filing: record Georgia's affidavit of nonpayment as filed, and
  * later its copy to the owner (O.C.G.A. § 44-14-366(g)(2)). The copy's day and method go together.
@@ -988,8 +1191,10 @@ export const gaPaidAffidavitSchema = z
   });
 
 export type ProjectInput = z.infer<typeof projectSchema>;
+export type UpdateCompanyInput = z.infer<typeof updateCompanySchema>;
 export type CaNoticeSendBody = z.infer<typeof caNoticeSendSchema>;
 export type FlNoticeSendBody = z.infer<typeof flNoticeSendSchema>;
+export type MillerNoticeSendBody = z.infer<typeof millerNoticeSendSchema>;
 export type TxNoticeSendBody = z.infer<typeof txNoticeSendSchema>;
 export type OpeningInputBody = z.infer<typeof openingSchema>;
 export type CreateWaiverInput = z.infer<typeof createWaiverSchema>;
@@ -1037,6 +1242,24 @@ export const reminderSettingSchema = z.object({ on: z.boolean() }).strict();
 
 /** PUT /api/orgs/:orgId/quickbooks/auto-payments: send payments as they are recorded, or not. */
 export const quickbooksAutoPaymentsSchema = z.object({ enabled: z.boolean() }).strict();
+
+const qboId = z.string().regex(/^[0-9A-Za-z-]{1,40}$/, "Not a QuickBooks id");
+
+/**
+ * POST .../payments/:paymentId/quickbooks/joint-share: send a joint check's supplier share to
+ * QuickBooks as a bill payment (vendor, bank account, the bills it paid), or mark it as already
+ * entered there by hand.
+ */
+export const quickbooksJointShareSchema = z.union([
+  z.object({ alreadyInQuickBooks: z.literal(true) }).strict(),
+  z
+    .object({
+      vendorId: qboId,
+      bankAccountId: qboId,
+      billIds: z.array(qboId).min(1).max(50),
+    })
+    .strict(),
+]);
 
 /**
  * PUT /api/orgs/:orgId/digest: turn the weekly "money to chase" email on or off for yourself, and
@@ -1092,6 +1315,43 @@ export const updateInsuranceCertificateSchema = z
     ...certificateCoverageFields,
   })
   .strict();
+/** A sub-subcontractor's certificate of insurance (src/shared/sub-certificates.ts). */
+const subCertificateFields = {
+  email: optEmail,
+  label: optText(120),
+  carrier: optText(200),
+  policyNumber: optText(100),
+  /** The job it was issued for; null or absent: every job. */
+  projectId: z.string().trim().min(1).max(64).nullish(),
+  effectiveOn: isoDate.nullish(),
+  notes: optText(2000),
+  additionalInsured: z.boolean().optional(),
+  waiverOfSubrogation: z.boolean().optional(),
+  primaryNoncontributory: z.boolean().optional(),
+  eachOccurrenceCents: limitCents.nullish(),
+  aggregateCents: limitCents.nullish(),
+};
+export const subCertificateSchema = z
+  .object({
+    vendor: z.string().trim().min(1, "Enter the subcontractor's name").max(200),
+    kind: z.enum(INSURANCE_KINDS),
+    expiresOn: isoDate,
+    ...subCertificateFields,
+  })
+  .strict()
+  .refine((v) => !v.effectiveOn || v.effectiveOn < v.expiresOn, {
+    message: "The expiry date must be after the effective date",
+    path: ["expiresOn"],
+  });
+export const updateSubCertificateSchema = z
+  .object({
+    vendor: z.string().trim().min(1).max(200).optional(),
+    kind: z.enum(INSURANCE_KINDS).optional(),
+    expiresOn: isoDate.optional(),
+    ...subCertificateFields,
+    archived: z.boolean().optional(),
+  })
+  .strict();
 /** A company document (license, W-9, bonding letter...; src/shared/company-documents.ts). */
 const companyDocumentFields = {
   label: optText(120),
@@ -1135,6 +1395,7 @@ export const insuranceRequirementsSchema = z
             waiverOfSubrogation: z.boolean().optional(),
             primaryNoncontributory: z.boolean().optional(),
             umbrellaCounts: z.boolean().optional(),
+            flowsDown: z.boolean().optional(),
           })
           .strict(),
       )
@@ -1153,6 +1414,8 @@ export const insuranceHoldersSchema = z
       .max(500),
   })
   .strict();
+/** The jobs whose GC holds a company document, replacing the list (services/company-document-holders.ts). */
+export const documentHoldersSchema = insuranceHoldersSchema;
 /** A file kept with an insurance certificate, to copy onto a pay application as backup. */
 export const copyInsuranceFileSchema = z
   .object({
@@ -1425,3 +1688,165 @@ export const workerWeekSchema = z
 export const postTimesheetWeekSchema = z
   .object({ burdenBps: z.number().int().min(0).max(TIMESHEET_MAX_BURDEN_BPS).default(0) })
   .strict();
+
+/** An OSHA 300 Log case (src/shared/osha-log.ts). Day counts are calendar days, capped at 180. */
+const oshaDays = z
+  .number()
+  .int()
+  .min(0)
+  .max(OSHA_DAY_CAP, "Enter 180 for a longer count (§ 1904.7(b)(3)(vii))");
+const oshaCaseFields = {
+  projectId: z.string().min(1).max(64).nullish(),
+  caseNumber: optText(20),
+  jobTitle: optText(120),
+  location: optText(300),
+  daysAway: oshaDays.default(0),
+  daysRestricted: oshaDays.default(0),
+  privacyReason: z.enum(OSHA_PRIVACY_REASONS).nullish(),
+};
+export const oshaCaseSchema = z
+  .object({
+    employeeName: text(200),
+    occurredOn: isoDate,
+    description: text(2000),
+    outcome: z.enum(OSHA_OUTCOMES),
+    caseType: z.enum(OSHA_CASE_TYPES),
+    ...oshaCaseFields,
+  })
+  .strict();
+export const updateOshaCaseSchema = z
+  .object({
+    employeeName: text(200).optional(),
+    occurredOn: isoDate.optional(),
+    description: text(2000).optional(),
+    outcome: z.enum(OSHA_OUTCOMES).optional(),
+    caseType: z.enum(OSHA_CASE_TYPES).optional(),
+    projectId: z.string().min(1).max(64).nullish(),
+    caseNumber: optText(20),
+    jobTitle: optText(120),
+    location: optText(300),
+    daysAway: oshaDays.optional(),
+    daysRestricted: oshaDays.optional(),
+    privacyReason: z.enum(OSHA_PRIVACY_REASONS).nullish(),
+  })
+  .strict();
+const count = (max: number) => z.number().int().min(0).max(max).nullish();
+/** PUT /osha-log/years/:year: what the 300A asks besides the totals. */
+export const oshaYearSchema = z
+  .object({
+    establishmentName: optText(200),
+    establishmentAddress: optText(300),
+    establishmentStreet: optText(100),
+    establishmentCity: optText(100),
+    establishmentState: z
+      .string()
+      .trim()
+      .regex(/^([A-Za-z]{2})?$/, "The state is a two-letter postal code")
+      .nullish(),
+    establishmentZip: z
+      .string()
+      .trim()
+      .regex(/^(\d{5}(-?\d{4})?)?$/, "A ZIP code is five or nine digits")
+      .nullish(),
+    naics: z
+      .string()
+      .trim()
+      .regex(/^(\d{2,6})?$/, "A NAICS code is 2 to 6 digits")
+      .nullish(),
+    peakEmployees: count(1_000_000),
+    averageEmployees: count(1_000_000),
+    hoursWorked: count(2_000_000_000),
+    certifiedBy: optText(200),
+    certifiedTitle: optText(120),
+    certifiedOn: isoDate.nullish(),
+  })
+  .strict();
+
+/** PUT /osha-log/cases/:id/incident-report: the OSHA 301 as typed (src/shared/osha-301.ts). */
+const hhmm = z
+  .string()
+  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, "Enter a time as HH:MM (00:00 to 23:59)")
+  .nullish();
+const usState = z
+  .string()
+  .trim()
+  .transform((s) => s.toUpperCase())
+  .refine((s) => s === "" || /^[A-Z]{2}$/.test(s), "Use the two-letter state code")
+  .nullish();
+const zip = z
+  .string()
+  .trim()
+  .regex(/^(\d{5}(-\d{4})?)?$/, "A ZIP code is 5 digits (or ZIP+4)")
+  .nullish();
+export const osha301Schema = z
+  .object({
+    employeeStreet: optText(200),
+    employeeCity: optText(100),
+    employeeState: usState,
+    employeeZip: zip,
+    dateOfBirth: isoDate.nullish(),
+    dateHired: isoDate.nullish(),
+    sex: z.enum(OSHA_301_SEX).nullish(),
+    physicianName: optText(200),
+    facilityName: optText(200),
+    facilityStreet: optText(200),
+    facilityCity: optText(100),
+    facilityState: usState,
+    facilityZip: zip,
+    treatedAwayFromWorksite: z.boolean().nullish(),
+    emergencyRoom: z.boolean().nullish(),
+    hospitalizedOvernight: z.boolean().nullish(),
+    timeBeganWork: hhmm,
+    timeOfEvent: hhmm,
+    timeCannotBeDetermined: z.boolean().default(false),
+    activityBefore: optText(2000),
+    whatHappened: optText(2000),
+    injuryOrIllness: optText(1000),
+    objectOrSubstance: optText(500),
+    dateOfDeath: isoDate.nullish(),
+    completedBy: optText(200),
+    completedTitle: optText(120),
+    completedPhone: optText(40),
+    completedOn: isoDate.nullish(),
+  })
+  .strict();
+
+/**
+ * POST /api/orgs/:orgId/vendors/merge: rewrite the `from` spellings of a sub or supplier as `into`
+ * on the company's commitments, costs and sub certificates (services/payapps/vendors.ts).
+ * `sameCompany` confirms a merge of names that read as different companies (a typo).
+ */
+export const vendorMergeSchema = z
+  .object({
+    from: z.array(z.string().max(400)).min(1).max(40),
+    into: z.string().trim().min(1, "Enter the spelling to keep").max(200),
+    sameCompany: z.boolean().optional(),
+  })
+  .strict();
+
+/** The largest takeoff plan an estimate keeps (src/client/lib/takeoff-plan.ts says the same). */
+export const MAX_TAKEOFF_PLAN_CHARS = 512 * 1024;
+/** PUT /estimates/:id/takeoff-plan: the plan JSON, kept as text and never run on the server. */
+export const estimateTakeoffPlanSchema = z
+  .object({
+    fileName: z.string().trim().min(1).max(200),
+    plan: z
+      .string()
+      .min(2)
+      .max(MAX_TAKEOFF_PLAN_CHARS, "This plan is over 512 KB.")
+      .refine((s) => {
+        try {
+          const v: unknown = JSON.parse(s);
+          return (
+            !!v &&
+            typeof v === "object" &&
+            !Array.isArray(v) &&
+            Array.isArray((v as { walls?: unknown }).walls)
+          );
+        } catch {
+          return false;
+        }
+      }, 'Not a takeoff plan: a JSON object with a "walls" list.'),
+  })
+  .strict();
+export type EstimateTakeoffPlanBody = z.infer<typeof estimateTakeoffPlanSchema>;

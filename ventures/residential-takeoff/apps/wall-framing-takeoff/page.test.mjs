@@ -58,13 +58,33 @@ test("every static control has a label, and generated rows label their inputs", 
 
 test("the module script imports only local files, its names exist, and it parses", async () => {
   const html = page("index.html");
-  assert.deepEqual([...html.matchAll(/from "([^"]+)"/g)].map((m) => m[1]).sort(), ["./bidletter.mjs", "./bidlevel.mjs", "./bidpackage.mjs", "./billing.mjs", "./budget.mjs", "./compare.mjs", "./dxf.mjs", "./engine.mjs", "./headers.mjs", "./ifcwasm.mjs", "./licence.mjs", "./materiallist.mjs", "./panels.mjs", "./plans.mjs", "./pricelist.mjs", "./schedule.mjs", "./sensitivity.mjs", "./sketch.mjs", "./stepwall.mjs", "./usage.mjs"]);
+  assert.deepEqual([...html.matchAll(/from "([^"]+)"/g)].map((m) => m[1]).sort(), ["./bidletter.mjs", "./bidlevel.mjs", "./bidpackage.mjs", "./billing.mjs", "./budget.mjs", "./compare.mjs", "./engine.mjs", "./headers.mjs", "./ifcwasm.mjs", "./licence.mjs", "./panels.mjs", "./plans.mjs", "./sensitivity.mjs", "./sketch.mjs", "./stepwall.mjs", "./usage.mjs"]);
   const names = html.match(/import \{([^}]+)\} from "\.\/engine\.mjs"/)[1].split(",").map((s) => s.trim());
   const engine = await import("./engine.mjs");
   for (const name of names) assert.ok(name in engine, name);
   const src = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
   assert.doesNotThrow(() => new Function(src.replace(/^\s*import .*$/gm, "")));
   assert.doesNotMatch(page("engine.mjs"), /^\s*import\s/m);
+});
+
+// The DXF reader (46 kB raw), the schedule solver, sketch-to-plan, the price-list
+// reader and the material list run only on one click or file pick each, so they
+// are not on the first screen's static graph (docs/history/
+// residential-takeoff-page-perf-2026-11-29.md). This keeps them off it and checks
+// each loaded module has the names the page reads from it.
+test("click-only modules load on use, not with the page", async () => {
+  const html = page("index.html");
+  const src = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
+  const statics = [...src.matchAll(/^\s*import [^;]*from "([^"]+)"/gm)].map((m) => m[1]);
+  const uses = { "./dxf.mjs": ["planFromDxf"], "./schedule.mjs": ["schedule", "scheduleText", "sampleSchedule", "resolveRates"], "./sketchplan.mjs": ["planFromSketch"], "./pricelist.mjs": ["readPriceList", "applyPriceList"], "./materiallist.mjs": ["materialList", "materialListCsv"] };
+  for (const [m, names] of Object.entries(uses)) {
+    assert.ok(!statics.includes(m), `${m} is a static import`);
+    assert.ok(src.includes(`await lib("${m}")`), `${m} is not loaded with lib()`);
+    const mod = await import(m);
+    for (const n of names) assert.equal(typeof mod[n], "function", `${m} ${n}`);
+  }
+  assert.doesNotMatch(page("sketch.mjs"), /from "\.\/dxf\.mjs"/, "sketch.mjs must not pull the DXF reader onto the page's static graph");
+  assert.equal((src.match(/await lib\("\.\/dxf\.mjs"\); if \(!dx\) return;/g) || []).length, 2);
 });
 
 test("plan-section modules load on the first run that needs them, and bind what they export", async () => {
@@ -234,7 +254,7 @@ test("the page offers a header table and the engine's auto header option", () =>
 
 test("the schedule card is wired to schedule.mjs and its events are declared", () => {
   const html = page("index.html");
-  assert.match(html, /from "\.\/schedule\.mjs"/);
+  assert.match(html, /await lib\("\.\/schedule\.mjs"\)/);
   for (const id of ["schedIn", "schedEx", "schedRun", "schedOut", "schedHol", "schedWx"]) assert.match(html, new RegExp(`id="${id}"`));
   for (const ev of ["schedule_run", "schedule_example_loaded"]) assert.match(html, new RegExp(`<code>${ev}</code>`));
 });
@@ -660,8 +680,8 @@ test("every page links to every other page (internal linking for readers and cra
 
 test("the schedule card resolves per/rate durations from the takeoff before it runs", () => {
   const html = page("index.html");
-  assert.match(html, /import \{[^}]*resolveRates[^}]*\} from "\.\/schedule\.mjs"/);
-  assert.match(html, /resolveRates\(input, \{ \.\.\.last\.result/);
+  assert.match(html, /const sm = await lib\("\.\/schedule\.mjs"\); if \(!sm\) return;/);
+  assert.match(html, /sm\.resolveRates\(input, \{ \.\.\.last\.result/);
 });
 
 test("index.html price hint lists every labor rate the budget reads", () => {
@@ -1060,6 +1080,10 @@ test("the door and window schedule page: FAQ matches its data and the stated fig
   const b = layoutOpeningSchedule({ unitAllowance: 0.75 }, d);
   assert.deepEqual([b.rows[2].unitWidth, b.rows[2].unitHeight], [47.25, 59.25]);
   assert.equal(openingScheduleCsv(a).split("\n").length, 6);
+  // The code-screen FAQ's figures: two windows flagged near a door (14 and 22 in), every window an egress "check".
+  const notes = a.rows.flatMap((r) => r.locations.map((x) => x.note).filter(Boolean));
+  assert.deepEqual(notes, ["14 in from a door: check R308.4.2 safety glazing", "22 in from a door: check R308.4.2 safety glazing"]);
+  assert.ok(a.rows.filter((r) => r.kind === "window").every((r) => /^check:/.test(r.egress) && r.safetyGlazing == null && r.sillHeight <= 44));
 });
 
 test("the floor calculator page: FAQ matches its data and the stated figures are what the engine gives", async () => {
@@ -1077,9 +1101,9 @@ test("the floor calculator page: FAQ matches its data and the stated figures are
   const a = layoutFloor(d, samplePlan());
   assert.equal(a.ok, true);
   assert.equal(a.joists.length, 19); assert.equal(a.rims.length, 4); assert.equal(a.blocks.length, 18);
-  assert.equal(a.sheets.count, 14); assert.equal(a.sheets.area, 336); assert.equal(a.sheets.waste, 0.25);
+  assert.equal(a.sheets.count, 11); assert.equal(a.sheets.area, 336); assert.equal((100 * a.sheets.waste).toFixed(1), "4.5");
   const b = layoutFloor({ ...d, spacing: 24 }, samplePlan());
-  assert.equal(b.joists.length, 13); assert.equal(b.blocks.length, 12); assert.equal(b.sheets.count, 14);
+  assert.equal(b.joists.length, 13); assert.equal(b.blocks.length, 12); assert.equal(b.sheets.count, 11);
 });
 
 test("the foundation calculator page: FAQ matches its data and the stated figures are what the engine gives", async () => {
@@ -1247,9 +1271,12 @@ test("the soffit and fascia page: FAQ matches its data and the stated figures ar
   assert.equal(g.eaveFeet, 84); assert.equal(g.soffitSqFt, 84); assert.equal(g.panels, 8); assert.equal(g.fascia, 11); assert.equal(g.channel, 8);
   const b = layoutEaves({ rakeSoffit: true, frieze: true }, roof("gable", 12));
   assert.equal(Math.round(b.soffitSqFt), 142); assert.equal(b.panels, 14); assert.equal(b.channel, 14); assert.equal(b.frieze.boards, 11);
-  // hip: 2 x 43 ft + 2 x 27 ft = 140 ft of eave, two courses of 12 in panels
-  const h = layoutEaves({}, roof("hip", 18));
+  // hip: 2 x 43 ft + 2 x 27 ft = 140 ft of eave, two courses of 12 in panels along the wall
+  const h = layoutEaves({ panelRun: "along" }, roof("hip", 18));
   assert.equal(h.eaveFeet, 140); assert.equal(h.eaveCourses, 2); assert.equal(h.soffitSqFt, 210); assert.equal(h.panels, 27); assert.equal(h.fascia, 11); assert.equal(h.channel, 14);
+  // hung across (the default): 140 pieces 18 in long, 8 to a 12 ft panel = 18, +10% = 20
+  const ha = layoutEaves({}, roof("hip", 18));
+  assert.equal(ha.soffitPieces, 140); assert.equal(ha.panels, 20);
 });
 
 test("the wall sheathing page: FAQ matches its data and the stated figures are what the engine gives", async () => {
@@ -1270,9 +1297,9 @@ test("the wall sheathing page: FAQ matches its data and the stated figures are w
   const a = run({});
   assert.equal(a.summary.sheets, 32); assert.equal(a.order.label, "4x9"); assert.equal(Math.round(a.summary.areaBought), 1152); assert.equal(Math.round(a.summary.areaCovered), 1036);
   const b = run({ windows: 6, doors: 2 });
-  assert.equal(b.summary.sheets, 33); assert.equal(Math.round(b.summary.areaBought), 1188); assert.equal(Math.round(b.summary.areaCovered), 923); assert.equal(Math.round(b.summary.waste * 100), 22);
+  assert.equal(b.summary.sheets, 32); assert.equal(Math.round(b.summary.areaBought), 1152); assert.equal(Math.round(b.summary.areaCovered), 923); assert.equal(Math.round(b.summary.waste * 100), 20); // 33 sheets before 2026-11-26, when openings were centred too close together
   const c = run({ windows: 6, doors: 2, orientation: "horizontal" });
-  assert.equal(c.summary.sheets, 27); assert.equal(c.summary.panels, 38); assert.equal(c.order.label, "4x12");
+  assert.equal(c.summary.sheets, 38); assert.equal(c.summary.panels, 52); assert.equal(c.order.label, "4x8"); assert.equal(Math.round(c.summary.areaBought), 1216); // 27 sheets of 4x12 (1,296 sq ft) until 2026-12-01, when a 1/8 in rip kerf stopped being charged between strips
   // an 8 ft wall is 97-1/8 in: one 4x8 sheet cannot cover it
   const h8 = houseSheathingPlan({ length: 480, width: 288, height: "8ft", windows: 0, doors: 0, sheetLength: 96 });
   assert.equal(sheathe(h8.plan, takeoff(h8.plan)).ok, false);

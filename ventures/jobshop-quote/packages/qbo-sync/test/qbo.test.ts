@@ -107,6 +107,23 @@ describe("QboClient basics", () => {
       (e: unknown) => e instanceof QboApiError && e.retryable,
     );
   });
+
+  // Red team 2026-11-30: only 429 was tested, so `status > 500` (a 500 read as final) escaped.
+  for (const [status, retryable] of [
+    [500, true],
+    [503, true],
+    [499, false],
+    [404, false],
+  ] as const) {
+    it(`reads ${status} as ${retryable ? "retryable" : "final"}`, async () => {
+      const { sync } = setup([{ status, json: {} }]);
+      await assert.rejects(
+        sync.getPayment("1"),
+        (e: unknown) =>
+          e instanceof QboApiError && e.status === status && e.retryable === retryable,
+      );
+    });
+  }
 });
 
 describe("customers", () => {
@@ -179,6 +196,83 @@ describe("items", () => {
         ["13", "Conduit and wire", "NonInventory", "80", "Materials Income"],
         ["12", "Electrical Labor", "Service", "79", "Construction Income"],
       ],
+    );
+  });
+
+  it("pages past QuickBooks' 1000-row query limit, so item 1001 onward still lists", async () => {
+    // Red team, 2026-11-28: one `maxresults 1000` query dropped every item past the first page
+    // from the billing-item pickers with no error.
+    const item = (n: number) => ({
+      Id: String(n),
+      Name: `Item ${String(n).padStart(4, "0")}`,
+      Type: "Service",
+      IncomeAccountRef: { value: "79", name: "Construction Income" },
+    });
+    const page = (from: number, count: number) => ({
+      json: { QueryResponse: { Item: Array.from({ length: count }, (_, i) => item(from + i)) } },
+    });
+    const { http, sync } = setup([page(1, 1000), page(1001, 2)]);
+    const items = await sync.listSaleItems();
+    assert.equal(items.length, 1002);
+    assert.equal(items.at(-1)?.name, "Item 1002");
+    assert.deepEqual(
+      http.requests.map((r) => r.url.searchParams.get("query")),
+      [
+        "select * from Item where Type IN ('Service', 'NonInventory') startposition 1 maxresults 1000",
+        "select * from Item where Type IN ('Service', 'NonInventory') startposition 1001 maxresults 1000",
+      ],
+    );
+  });
+
+  it("lists customers and jobs by full name, paging, with jobs as Customer:Job", async () => {
+    const cust = (n: number) => ({
+      Id: String(n),
+      SyncToken: "0",
+      DisplayName: `C ${String(n).padStart(4, "0")}`,
+    });
+    const first = Array.from({ length: 1000 }, (_, i) => cust(i + 1));
+    const second = [
+      {
+        Id: "2001",
+        SyncToken: "0",
+        DisplayName: "Acme Robotics, LLC",
+        CompanyName: "Acme Robotics",
+      },
+      {
+        Id: "2002",
+        SyncToken: "0",
+        DisplayName: "Line 4 fixtures",
+        FullyQualifiedName: "Acme Robotics, LLC:Line 4 fixtures",
+        Job: true,
+      },
+      { Id: "2003", SyncToken: "0", DisplayName: "Gone Co", Active: false },
+    ];
+    const { http, sync } = setup([
+      { json: { QueryResponse: { Customer: first } } },
+      { json: { QueryResponse: { Customer: second } } },
+    ]);
+    const list = await sync.listCustomers();
+    assert.equal(list.truncated, false);
+    assert.equal(list.customers.length, 1002);
+    assert.deepEqual(list.customers.slice(0, 2), [
+      {
+        id: "2001",
+        displayName: "Acme Robotics, LLC",
+        fullName: "Acme Robotics, LLC",
+        companyName: "Acme Robotics",
+        job: false,
+      },
+      {
+        id: "2002",
+        displayName: "Line 4 fixtures",
+        fullName: "Acme Robotics, LLC:Line 4 fixtures",
+        job: true,
+      },
+    ]);
+    assert.ok(!list.customers.some((c) => c.displayName === "Gone Co"));
+    assert.equal(
+      http.requests[1]?.url.searchParams.get("query"),
+      "select * from Customer startposition 1001 maxresults 1000",
     );
   });
 
@@ -560,5 +654,63 @@ describe("invoices and payments", () => {
     );
     assert.equal(memo?.remainingCents, 0);
     assert.equal(memo?.totalCents, 500_000);
+  });
+});
+
+describe("list reads page", () => {
+  it("calls the single-page client.query only to read one row", async () => {
+    // A guard for the class of the 2026-11-28 red-team defect: a list built on one
+    // `maxresults 1000` query loses every row past the first page with no error.
+    const { readdirSync, readFileSync } = await import("node:fs");
+    const dir = new URL("../src/", import.meta.url);
+    const offenders: string[] = [];
+    for (const f of readdirSync(dir).filter((n) => n.endsWith(".ts"))) {
+      const src = readFileSync(new URL(f, dir), "utf8");
+      for (const [i, line] of src.split("\n").entries()) {
+        if (/\.query<[^>]+>\(/.test(line) && !/,\s*1\)/.test(line)) offenders.push(`${f}:${i + 1}`);
+      }
+    }
+    assert.deepEqual(offenders, [], "use client.queryPages for a list");
+  });
+});
+
+describe("reading invoice lines", () => {
+  // Red team 2026-11-30: no test read an invoice line carrying UnitPrice, so flipping the
+  // `UnitPrice !== undefined` check (unit price dropped, or a 0 on every priced-less line) escaped.
+  it("maps Qty and UnitPrice to cents, and leaves them off a line without them", async () => {
+    const { sync } = setup([
+      {
+        json: {
+          QueryResponse: {
+            Invoice: [
+              {
+                Id: "1048",
+                SyncToken: "0",
+                CustomerRef: { value: "58" },
+                Line: [
+                  {
+                    Amount: 75,
+                    DetailType: "SalesItemLineDetail",
+                    SalesItemLineDetail: { ItemRef: { value: "12" }, Qty: 3, UnitPrice: 25.005 },
+                  },
+                  {
+                    Amount: 10,
+                    DetailType: "SalesItemLineDetail",
+                    SalesItemLineDetail: { ItemRef: { value: "13" } },
+                  },
+                ],
+                TotalAmt: 85,
+                Balance: 85,
+              },
+            ],
+          },
+        },
+      },
+    ]);
+    const inv = await sync.getInvoice("1048");
+    assert.deepEqual(inv?.lines, [
+      { itemId: "12", amountCents: 7_500, qty: 3, unitPriceCents: 2_501 },
+      { itemId: "13", amountCents: 1_000 },
+    ]);
   });
 });

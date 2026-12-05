@@ -10,6 +10,7 @@ const ui = {
   langLabel: "Sprache",
   nav: {
     accountants: "Steuerberater",
+    example: "Beispiel",
     api: "API",
     pricing: "Preise",
     "deadlines-de": "Deutschland",
@@ -51,6 +52,12 @@ const ui = {
     vendor: "Anbieter von Rechnungs- oder Buchhaltungssoftware",
     business: "Unternehmen, das Rechnungen sendet oder empfängt",
     other: "Sonstiges",
+  },
+  sample: {
+    rule: "Regel",
+    explanation: "Was das bedeutet und was zu tun ist",
+    warning: "Warnung",
+    clears: "behebt",
   },
   form: {
     email: "Geschäftliche E-Mail-Adresse",
@@ -137,6 +144,42 @@ ${c.deadlineSummary()}
 `,
   }),
 
+  example: (c) => ({
+    title: "Beispiel: eine abgelehnte XRechnung, erklärt und korrigiert",
+    description:
+      "Die echte Ausgabe der E-Rechnungs-Prüfung für eine Beispiel-XRechnung: jeder Fehler verständlich auf Deutsch erklärt, die sicheren Korrekturen als Diff und was ein Mensch klären muss. Beide Dateien zum Herunterladen.",
+    body: `<h1>Eine abgelehnte XRechnung, erklärt und korrigiert</h1>
+<p class="lead">Diese Seite zeigt die tatsächliche Ausgabe des Dienstes für eine Beispielrechnung, kein Schaubild. Beim Bau der Website laufen dieselben Schritte Prüfen, Erklären und Korrigieren wie im Arbeitsbereich, und ein Test schlägt fehl, sobald Seite und Produkt voneinander abweichen.</p>
+
+<h2>Die Rechnung</h2>
+<p>Eine XRechnung 3.0 in CII-Syntax von einem Beratungsunternehmen an eine Stadtverwaltung, mit vier Fehlern, wie sie Rechnungsprogramme und Handkorrekturen tatsächlich machen: das Rechnungsdatum als 02.09.2026 geschrieben, die Währung als „eur“, eine falsche Ziffer in der Leitweg-ID und ein Ansprechpartner des Verkäufers ohne Telefonnummer. Die Beteiligten sind erfunden. ${c.sample.inputLink("Die Datei so herunterladen, wie sie hochgeladen wurde")} (${c.sample.bytes} Byte).</p>
+
+<h2>Was die Prüfung zurückgibt</h2>
+<p>Das Profil wurde aus der Datei erkannt (${c.esc(c.sample.profile)}). Ergebnis: nicht bestanden, mit ${c.sample.counts.blocking} Fehlern und ${c.sample.counts.warnings} Warnung. Jeder Punkt verständlich auf Deutsch:</p>
+${c.sample.findings()}
+${c.sample.bmfKind === "pflichtangabe" ? `<p>Bei deutschen Rechnungen sagt das Ergebnis auch, welche Art von Fehler nach dem BMF-Schreiben zur obligatorischen E-Rechnung (${c.sourceLink("bmfLetter2025")}) vorliegt: hier eine Pflichtangabe nach § 14 Abs. 4 Satz 1 Nr. ${c.sample.bmfItems.join(", ")} UStG (das Ausstellungsdatum), nicht eine Datei, die gar nicht als E-Rechnung zählt.</p>` : ""}
+
+<h2>Was korrigiert wurde, und wie</h2>
+<p>${c.sample.counts.fixes} Korrekturen brauchten keine neuen Angaben, also schlägt der Dienst sie vor:</p>
+${c.sample.fixes()}
+<p>Eine Korrektur bleibt nur, wenn die korrigierte Datei die Regel besteht, auf die sie zielt, und keinen neuen Befund auslöst. Die Änderung als Diff:</p>
+${c.sample.diff()}
+<p>${c.sample.fixedLink("Die korrigierte Datei herunterladen")}. Das XML ist sonst Byte für Byte unverändert.</p>
+
+<h2>Was ein Mensch klären muss</h2>
+<p>Die korrigierte Datei hat noch ${c.sample.counts.remaining} Befunde. Dafür braucht es Angaben, die nur der Verkäufer hat; der Dienst sagt also, welche, und fragt nach, statt zu raten: Die richtige Leitweg-ID kommt vom Auftraggeber, die Telefonnummer vom Verkäufer und das Leistungsdatum aus dem, was tatsächlich geliefert wurde.</p>
+${c.sample.remaining()}
+
+<h2>Was dieses Beispiel nicht zeigt</h2>
+<ul>
+<li>Dieses Beispiel wurde nur mit unseren eigenen Prüfungen erzeugt. Im Dienst laufen zusätzlich die offiziellen Schematron-Regeln der EN 16931 und der XRechnung, wo der Server sie installiert hat; jedes Ergebnis sagt, ob sie liefen, und ihre Befunde werden genauso erklärt.</li>
+<li>Keine Prüfung entscheidet, ob die umsatzsteuerliche Behandlung stimmt oder ob eine Leitweg-ID existiert: nur ihre Form und Prüfziffern (${c.a("home", "was geprüft wird und was nicht")}).</li>
+</ul>
+<p>Steuerberater sehen dasselbe Ergebnis je Mandant, auf Deutsch, Französisch, Niederländisch oder Englisch (${c.a("accountants", "Pläne für Steuerberater")}); Softwareanbieter erhalten es als JSON über die ${c.a("api", "API")}.</p>
+<p><a class="cta" href="${c.link("early-access")}">Frühzugang anfragen</a></p>
+`,
+  }),
+
   accountants: (c) => ({
     title: "E-Rechnung: ein Plan pro Mandant, für Steuerberater",
     description:
@@ -156,7 +199,12 @@ ${c.deadlineSummary()}
 
 <h2>Alle Mandanten auf einen Blick</h2>
 <p>Der Arbeitsbereich zeigt jeden Mandanten mit seinem Stand der letzten 7 bis 365 Tage: wer Rechnungen geschickt hat, die noch fehlerhaft sind, welche Regeln am häufigsten verletzt werden und wer länger nicht geprüft wurde. Mandanten mit Handlungsbedarf stehen oben. Dieselbe Tabelle gibt es als CSV für Ihre eigenen Unterlagen. Sie entsteht allein aus dem Prüfverlauf (Dateinamen, Prüfsummen und Regel-IDs) und zählt daher nicht gegen Ihr Rechnungskontingent.</p>
+<p>Zu jedem Mandanten steht außerdem, ab wann er E-Rechnungen ausstellen muss: Sie wählen einmal seine Größenklasse (in Deutschland Vorjahresumsatz über oder bis 800.000 €, in Frankreich groß und mittel oder klein und kleinst, in Polen zusätzlich die letzte KSeF-Welle mit fakturierten Umsätzen bis 10.000 PLN im Monat, ab 1. Januar 2027), nie den Umsatz selbst. Abgedeckt sind Deutschland, Frankreich, Belgien, Polen, Spanien, die VAE und Oman, mit den Daten aus unseren belegten Fristenseiten. Mandanten, deren Pflicht innerhalb von sechs Monaten beginnt, sind markiert, und die optionale Übersichts-E-Mail zählt sie.</p>
+<p>Ihre Mandantenliste müssen Sie nicht abtippen: Exportieren Sie sie als CSV aus Ihrem Kanzleiprogramm (etwa DATEV) oder einer Tabelle, oder wählen Sie direkt die Excel-Mappe (.xlsx), und importieren Sie sie in einem Schritt. Der Arbeitsbereich erkennt die Spaltennamen auf Deutsch, Englisch, Französisch, Niederländisch oder Polnisch (auch <em>Mandantennummer</em> und <em>Mandant</em>), entnimmt das Land der USt-IdNr., wenn die Spalte fehlt, und zeigt vor dem Speichern, was er anlegt, aktualisiert oder überspringt. Zeilen, die er nicht lesen kann, nennt er mit Zeilennummer, statt zu raten.</p>
+<p>Schluss mit Rechnungen per E-Mail: Geben Sie jedem Mandanten einen privaten Upload-Link. Der Mandant legt seine Rechnungen dort ab, ohne Konto; jede Datei wird geprüft, erscheint im Verlauf dieses Mandanten mit dem Vermerk „vom Mandanten gesendet“ und zählt wie jede andere Rechnung zu Ihrem Tarif. Der Mandant sieht, ob jede Datei in Ordnung ist, und ihre Regelcodes, nie Ihre anderen Mandanten oder Ihre Nutzung. Sie können einen Link jederzeit ersetzen oder sperren.</p>
 
+<h2>Schlussrechnungen, die die Abschläge abziehen</h2>
+<p>Für Mandanten am Bau: die Abschlagsrechnungen eines Auftrags (Rechnungsart 875 oder 326) zusammen mit der Schlussrechnung (877, bei einer Teilschlussrechnung 876) hochladen. Jede Datei wird wie gewohnt einzeln geprüft; danach wird die Schlussrechnung gegen die übrigen gelesen: ob sie abzieht, was diese berechnet haben, ob sie netto statt brutto abzieht, und welche Abschlagsrechnung genannt, aber nicht hochgeladen, oder hochgeladen, aber nicht genannt ist. Eine Schlussrechnung, die nichts abzieht, besteht jede offizielle Regel; kein Validator meldet sie. Es sind Warnungen zu Ihrer Beurteilung (eine gekürzte Zahlung oder Skonto kann eine Differenz erklären), keine Fehler, und sie kosten nichts extra.</p>
 <h2>Preise für Kanzleien</h2>
 ${c.plansTable()}
 <p class="small">Vorgeschlagene Preise für den Frühzugang, zzgl. USt. Wie wir sie festlegen: ${c.a("pricing", "Preise")}.</p>
@@ -228,6 +276,9 @@ Authorization: Bearer epk_…
       "explanation": { "lang": "en", "source": "checker", "title": "IssueDate \\"24.08.2026\\" is …", "action": "…" } }
   ]
 }</code></pre>
+
+<h2>OpenAPI-Dokument</h2>
+<p>Die ganze API ist in einem OpenAPI-3.1-Dokument unter <code>GET /v1/openapi.json</code> beschrieben, öffentlich und ohne Schlüssel: Erzeugen Sie daraus einen Client in Ihrer Sprache oder importieren Sie es in Postman oder Insomnia. Es nennt jeden Endpunkt, jeden Parameter, die Grenzen, die <code>x-usage-*</code>-Header und die Felder jeder Antwort (Konto, Nutzungsaufstellung, Mandanten-Dashboard, PDF-Entwurf); Tests gleichen es bei jeder Änderung mit den Routen und den echten Antworten des Servers ab.</p>
 
 <h2>Nutzungsbasierte Preise</h2>
 ${c.meterTable()}

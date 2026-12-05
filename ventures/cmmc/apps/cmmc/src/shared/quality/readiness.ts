@@ -170,9 +170,25 @@ export interface QualityClauseDto extends QualityClause {
   evidence: QualityEvidenceRef[];
 }
 
+export interface AerospaceClauseDto extends QualityClauseDto {
+  headingChecked: boolean;
+  source: string;
+  seeAlso: readonly string[];
+}
+
 export interface QualityChecklistResponse {
   standard: string;
   verification: { checkedAgainstCopy: boolean; note: string };
+  /** ISO 9001 clauses only: `readiness` and the dashboard never count the aerospace rows. */
   items: QualityClauseDto[];
   readiness: QualityReadiness;
+  /** AS9100D's own sub-clauses, with their own readiness (src/shared/quality/as9100d.ts). */
+  aerospace: {
+    standard: string;
+    verification: { checkedAgainstCopy: boolean; note: string };
+    items: AerospaceClauseDto[];
+    readiness: QualityReadiness;
+    /** True once any aerospace row has a status, an owner or a linked file. */
+    started: boolean;
+  };
 }

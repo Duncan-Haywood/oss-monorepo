@@ -3,12 +3,15 @@ import type {
   CaNoticeMethod,
   CaNoticeRecipient,
   FlNoticeRecipient,
+  FlReturnReason,
   FlServedBasis,
   FlServiceMethod,
+  FlTier,
   TxDeliveryMethod,
   TxNoticeKind,
   TxNoticeRecipient,
 } from "@lien-waivers";
+import type { BudgetSplit } from "../change-order-budget";
 import type {
   CloseoutKind,
   CloseoutReadiness,
@@ -42,8 +45,19 @@ import type { LateInterestMethod, LateInterestPer } from "../late-interest";
 import type { LegalStatusDto } from "../legal";
 import type { LienDeadlineResult } from "../lien-deadline";
 import type { LowerTierPartyKind, LowerTierStatus, LowerTierSummary } from "../lower-tier-waivers";
+import type { MillerServiceMethod } from "../miller-log";
+import type { Osha301Fields } from "../osha-301";
+import type {
+  OshaCaseType,
+  OshaCoverage,
+  OshaDates,
+  OshaOutcome,
+  OshaPrivacyReason,
+  OshaSummary,
+} from "../osha-log";
 import type { PayAppEventAction, PayAppEventData } from "../pay-app-history";
 import type { ComputedApplication, Warning } from "../payapp-math";
+import type { PropertyType } from "../property-type";
 import type { MillerTier, PublicOwner } from "../public-jobs";
 import type { PunchListSummary, PunchSource, PunchStatus } from "../punch-list";
 import type { ReleasePlan } from "../retainage-release";
@@ -55,6 +69,7 @@ import type {
   ScheduleSummary,
 } from "../schedule";
 import type { DelayLog } from "../schedule-delays";
+import type { SubCertificateGap } from "../sub-certificates";
 import type { SubmittalAction, SubmittalType } from "../submittals";
 import type {
   TmEquipmentLine,
@@ -66,6 +81,7 @@ import type {
   TmTicketStage,
   TmTicketSummary,
 } from "../tm-tickets";
+import type { VendorGroup } from "../vendor-spellings";
 import type { WaiverToSend } from "../waiver-followup";
 
 export interface MeDto {
@@ -73,6 +89,13 @@ export interface MeDto {
   memberships: { orgId: string; orgName: string; role: MemberRole }[];
   /** The current policy version and when this user accepted it (null: not yet). */
   legal: LegalStatusDto;
+}
+
+/** The company's own details the forms fill in (GET/PATCH /api/orgs/:orgId/company). */
+export interface CompanyDto {
+  name: string;
+  mailingAddress: string | null;
+  phone: string | null;
 }
 
 export interface MemberDto {
@@ -143,12 +166,24 @@ export interface ProjectDto {
   gaNocFiled: boolean | null;
   /** Georgia: the contractor's name and address as the notice of commencement shows them, or null. */
   gaNocContractor: string | null;
+  /** Massachusetts: a notice of contract was filed or recorded (true), was not (false), or not known. */
+  maNoticeOfContract: boolean | null;
+  /** The property type where a state's waiver form turns on it (src/shared/property-type.ts), or null. */
+  propertyType: PropertyType | null;
+  /** The county the property is in, without the word "County" ("Travis"), or null. */
+  propertyCounty: string | null;
+  /** The city or town the property is in, or null. */
+  propertyCity: string | null;
   /** Lien deadline inputs (src/shared/lien-deadline.ts): the property's state, or null. */
   lienState: string | null;
   lienResidential: boolean;
   lastFurnishedOn: string | null;
   workCompletedOn: string | null;
   noticeOfCompletionOn: string | null;
+  /** A California public job: the contractor checked that no notice of completion was recorded. */
+  noNoticeOfCompletion: boolean;
+  /** A Kentucky public job: the day the lien statement was filed (KRS 376.230); dates the suit. */
+  kyLienFiledOn: string | null;
   /** A public job (src/shared/public-jobs.ts): "federal", "state_local", or null (private). */
   publicOwner: PublicOwner | null;
   /** Federal job: who the company contracted with, or null when not said. */
@@ -228,7 +263,17 @@ export interface ChangeOrderDto {
   /** Date it was entered here (YYYY-MM-DD, UTC). */
   createdOn: string;
   totalCents: number;
-  items: { id: string; sovLineId: string; amountCents: number }[];
+  /** The items' cost budget changes added up; null when none is stated. */
+  budgetCents: number | null;
+  /** The job-cost budget its approval moved; null: none moved (src/shared/change-order-budget.ts). */
+  budgetMovedCents: number | null;
+  items: {
+    id: string;
+    sovLineId: string;
+    amountCents: number;
+    budgetCents: number | null;
+    budgetSplit: BudgetSplit | null;
+  }[];
 }
 
 export interface RfiDto {
@@ -442,6 +487,8 @@ export interface EstimateLineDto {
   quantityMilli: number;
   unit: string | null;
   unitCostMicros: number;
+  /** The sub quoting a subcontract line, or null. */
+  vendor: string | null;
   /** quantity × unit cost, in cents. */
   costCents: number;
 }
@@ -482,6 +529,12 @@ export interface EstimateDetailDto extends EstimateSummaryDto {
   alternates: Alternates;
   /** Won: the keys of the alternates the GC accepted; [] otherwise. */
   acceptedAlternates: string[];
+  /**
+   * The subs and suppliers already on the company's jobs' commitments, most used first (at most
+   * 500): the spellings a won bid's subcontracts and purchase orders take, and the editor's
+   * suggestions for a line's supplier or sub.
+   */
+  knownVendors: string[];
 }
 
 export interface EstimateListDto {
@@ -537,6 +590,9 @@ export interface PaymentDto {
   amountCents: number;
   receivedOn: string;
   reference: string | null;
+  /** A joint check: the second payee (a supplier) and its share of the check; both null otherwise. */
+  jointPayee: string | null;
+  jointPayeeCents: number | null;
   createdAt: string;
 }
 
@@ -690,9 +746,10 @@ export interface NoticeFormDto {
 export interface NoticeOverviewDto {
   /** Whether the org's plan includes lien waivers and notices (Crew and up). */
   enabled: boolean;
+  /** The query's state, else the job's property state (`lienState`), else null. */
   state: string | null;
   notices: NoticeFormDto[];
-  /** States with an encoded notice (Arizona, California, Florida, Michigan, Texas and Wyoming today). */
+  /** States with an encoded notice (Arizona, California, Florida, Michigan, Ohio, Texas and Wyoming today). */
   states: string[];
   prefill: Record<string, string>;
   /** The job's owner as entered on the job, if any: the notice goes to the record owner. */
@@ -724,6 +781,29 @@ export interface MillerNoticeDto {
   lastFurnishedOn: string | null;
   /** The notice's 90th day (moved back to a Friday on a weekend), when the last day is saved. */
   noticeDueOn: string | null;
+  /** The notices recorded as sent, oldest first (src/shared/miller-log.ts reads each). */
+  sends: MillerNoticeSendDto[];
+  methods: { id: MillerServiceMethod; label: string }[];
+  /** The earliest notice delivered on time by a named method; the date shown moves to the suit's. */
+  givenOn: string | null;
+}
+
+/** A Miller Act 90-day notice recorded as sent to the prime contractor. */
+export interface MillerNoticeSendDto {
+  id: string;
+  recipientNameAddress: string;
+  method: MillerServiceMethod;
+  sentOn: string;
+  deliveredOn: string | null;
+  tracking: string | null;
+  amountClaimedCents: number | null;
+  /** The day it counts as given (delivered, or served by a process server); null until known. */
+  givenOn: string | null;
+  /** Against the notice's due date; null when either is unknown. */
+  onTime: boolean | null;
+  timing: string;
+  /** Files kept with it: the receipts and proof of delivery (services/payapps/miller-notice-files.ts). */
+  fileCount: number;
 }
 
 /** A Texas notice of claim recorded as sent to one recipient. */
@@ -737,10 +817,12 @@ export interface TxNoticeSendDto {
   sentOn: string;
   tracking: string | null;
   amountCents: number | null;
-  /** The § 53.056 deadline for its month (after § 53.003(e)); null for retainage. */
+  /** The § 53.056 deadline for its month, or the § 53.055 copy's (after § 53.003(e)); null for retainage. */
   dueOn: string | null;
   onTime: boolean | null;
   timing: string;
+  /** Files kept with it: the receipts and proof of receipt (services/payapps/tx-notice-files.ts). */
+  fileCount: number;
 }
 
 /** A month of work the job's pay apps show as unpaid, with its § 53.056 notice date. */
@@ -769,6 +851,62 @@ export interface TxNoticeLogDto {
   recipientPrefill: Partial<Record<TxNoticeRecipient, string>>;
   /** The saved contract end dates and the retainage deadlines they give (§§ 53.057, 53.052(d)). */
   retainage: TxRetainageDto;
+  /** The lien affidavit for unpaid labor or materials (§ 53.052(b)-(c)) and its filing. */
+  workAffidavit: TxWorkAffidavitDto;
+}
+
+export interface TxWorkAffidavitDto {
+  /** The job's last day of work as saved on the job page; null when not entered. */
+  lastFurnishedOn: string | null;
+  /** What the job's sent pay apps leave unpaid, retainage on them included, cents. */
+  outstandingCents: number;
+  /** § 53.052(b)-(c): null until the last day of work is saved. */
+  affidavit: { statutory: string; due: string; holidays: string[] } | null;
+  /** The saved filing; same shape as the retainage affidavit's. Copies are "lien-affidavit-copy". */
+  filing: TxRetainageDto["filing"];
+}
+
+/** The Texas lien affidavit (§ 53.054) drafted from the job (services/payapps/tx-lien-affidavit.ts). */
+export interface TxLienAffidavitDto {
+  /** Whether the org's plan includes lien waivers and notices (Crew and up). */
+  enabled: boolean;
+  /** "retainage" for the affidavit claiming unpaid retainage (§ 53.052(d)), else unpaid work. */
+  kind: "work" | "retainage";
+  /** The retainage held on the job's latest sent pay app, cents (the retainage version's amount). */
+  retainageHeldCents: number;
+  /** For the retainage version: whether the original contract's end is saved (its due date). */
+  originalEndedOn: string | null;
+  notice: NoticeFormDto;
+  prefill: Record<string, string>;
+  /** The job's street address on file, shown beside the legal description (which it may not be). */
+  location: string | null;
+  /** What the job's sent pay apps leave unpaid, retainage on them included, cents. */
+  outstandingCents: number;
+  /** The months those pay apps cover (item 3; for retainage, every billed month) and the notices of
+   * claim to the owner recorded (item 8). */
+  unpaidMonthCount: number;
+  ownerNoticeCount: number;
+}
+
+/** Florida's Claim of Lien (§ 713.08) drafted from the job (services/payapps/fl-claim-of-lien.ts). */
+export interface FlClaimOfLienDto {
+  /** Whether the org's plan includes lien waivers and notices (Crew and up). */
+  enabled: boolean;
+  notice: NoticeFormDto;
+  prefill: Record<string, string>;
+  /** The job's street address on file, shown beside the legal description (which it may not be). */
+  location: string | null;
+  /** What the job's sent pay apps leave unpaid, cents (retainage not included). */
+  outstandingCents: number;
+  /** The retainage held on the latest sent pay app, cents; added to the amount unpaid. */
+  retainageHeldCents: number;
+  /** The contract sum to date on the latest sent pay app, cents: the total value. */
+  contractSumToDateCents: number;
+  /** The last day furnished, from the lien deadline panel, and 90 days after it (§ 713.08(5)). */
+  lastFurnishedOn: string | null;
+  recordBy: string | null;
+  /** Whether a Notice to Owner is recorded as served (it fills the form's service line). */
+  ownerNoticeServed: boolean;
 }
 
 export interface TxRetainageDto {
@@ -788,6 +926,21 @@ export interface TxRetainageDto {
   } | null;
   /** § 53.052(d): null until the original contract's end is saved. */
   affidavit: { statutory: string; due: string; holidays: string[] } | null;
+  /** The saved filing of the retainage lien affidavit; null until its day is saved. */
+  filing: {
+    filedOn: string;
+    /** The county clerk's instrument or document number. */
+    recording: string | null;
+    /** Filed after the § 53.052(d) date; null when that date is not known. */
+    late: boolean | null;
+    /** § 53.055: the copies' last day (five days after filing, after § 53.003(e)). */
+    copyDue: string;
+    copyHolidays: string[];
+    /** Who has no "affidavit-copy" notice recorded. */
+    copyMissing: TxNoticeRecipient[];
+    /** § 53.158(a): the suit to foreclose; null when the last day to file is not known. */
+    suitDue: string | null;
+  } | null;
 }
 
 /** A Florida Notice to Owner, or a copy, recorded as served on one person. */
@@ -798,6 +951,8 @@ export interface FlNoticeSendDto {
   method: FlServiceMethod;
   sentOn: string;
   deliveredOn: string | null;
+  /** How it came back undelivered (§ 713.18(3)(a)2.); null when not returned. */
+  returnedAs: FlReturnReason | null;
   tracking: string | null;
   /** When it counts as served (§ 713.18); null without a first day, or when a delivery date is needed. */
   servedOn: string | null;
@@ -806,6 +961,8 @@ export interface FlNoticeSendDto {
   onTime: boolean | null;
   /** One line on how it counts, from the package; null without a first day. */
   timing: string | null;
+  /** Files kept with it: the mail log, tracking or delivery proof (services/payapps/fl-notice-files.ts). */
+  fileCount: number;
 }
 
 export interface FlNoticeLogDto {
@@ -815,9 +972,17 @@ export interface FlNoticeLogDto {
   /** First day plus 40 calendar days (§ 713.18(2)(b)), or null. */
   mailBy: string | null;
   sends: FlNoticeSendDto[];
-  /** Recipients the reminder waits on (the owner) with no notice recorded yet. */
+  /**
+   * Recipients the reminder waits on with no notice recorded yet: the owner, and the contractor
+   * when the saved tier is a subcontractor or below (§ 713.06(2)(a)).
+   */
   missing: FlNoticeRecipient[];
+  /** Who the company contracted with on the job, or null when not saved. */
+  tier: FlTier | null;
+  tiers: { id: FlTier; label: string }[];
   methods: { id: FlServiceMethod; label: string }[];
+  /** The ways back § 713.18(3)(a)2. names, for a mailed or carried notice. */
+  returnReasons: { id: FlReturnReason; label: string }[];
   recipients: { id: FlNoticeRecipient; label: string }[];
   /** Name and address the job already holds for each recipient. */
   recipientPrefill: Partial<Record<FlNoticeRecipient, string>>;
@@ -865,8 +1030,13 @@ export interface WaiverOverviewDto {
   suggestedKind: WaiverKind;
   /** Prefill from the job and pay app; the editor shows only the keys the chosen form declares. */
   prefill: Record<string, string | number>;
-  /** Forms for `state` (the query's, else the last waiver's on this job), or [] when none is known. */
+  /**
+   * Forms for `state` (the query's, else the last waiver's on this job, else the job's property
+   * state), or [] when none is known.
+   */
   state: string | null;
+  /** States whose statutory waiver text is encoded (the panel's picker lists them first). */
+  statutoryStates: string[];
   forms: WaiverFormDto[];
   /**
    * Forms offered beside `forms` for only some jobs in the state, each with `appliesTo`
@@ -878,6 +1048,10 @@ export interface WaiverOverviewDto {
    * affidavit of nonpayment's copy to the contractor and says where that copy goes.
    */
   gaNoc: { filed: boolean | null; contractor: string | null };
+  /** The job's property type, which starts Missouri's unconditional final waiver on its form. */
+  propertyType: PropertyType | null;
+  /** The job's Massachusetts notice of contract, which starts a conditional progress waiver on § 32(4)'s form. */
+  maNoticeOfContract: boolean | null;
 }
 
 /** QuickBooks Online for one company (docs/QUICKBOOKS.md). */
@@ -1005,7 +1179,7 @@ export interface QuickBooksJobTrackingDto {
 }
 
 export interface QuickBooksInvoiceLineDto {
-  kind: "work" | "retainage_held" | "retainage_released";
+  kind: "work" | "certificate_gap" | "retainage_held" | "retainage_released";
   /** The schedule-of-values line for a work line; null for the retainage line. */
   sovLineId: string | null;
   description: string;
@@ -1051,6 +1225,28 @@ export interface PayAppQuickBooksDto {
   payments: QuickBooksPaymentDto[];
   /** The balance closed short, and whether it is a credit memo in QuickBooks yet; null when none. */
   shortCredit: QuickBooksShortCreditDto | null;
+  certificateCredit: QuickBooksCertificateCreditDto | null;
+}
+
+/**
+ * The GC's cut on the certificate (certified below the invoice's line 8) as a QuickBooks credit
+ * memo on this invoice, since the next application bills it again (docs/QUICKBOOKS.md, "A cut on
+ * the certificate"). Null when there is no cut, or the balance closed short credit already took it.
+ */
+export interface QuickBooksCertificateCreditDto {
+  /** The cut now: the invoice's total less the certified amount. */
+  cents: number;
+  certifiedAmountCents: number;
+  invoiceTotalCents: number;
+  sent: {
+    creditMemoId: string | null;
+    docNumber: string | null;
+    byHand: boolean;
+    applied: boolean;
+    /** What was credited; differs from `cents` when the certified amount was corrected since. */
+    amountCents: number;
+    sentAt: string;
+  } | null;
 }
 
 /** A balance closed short as a QuickBooks credit memo (docs/QUICKBOOKS.md, "Balance closed short"). */
@@ -1087,6 +1283,44 @@ export interface QuickBooksPaymentDto {
     byHand: boolean;
     sentAt: string;
   } | null;
+  /** A joint check: the supplier named on it and its share; both null otherwise. */
+  jointPayee: string | null;
+  jointPayeeCents: number | null;
+  /** The supplier's share as a QuickBooks bill payment; null until sent or marked by hand. */
+  jointShare: {
+    /** The QuickBooks bill payment id; null when it was entered in QuickBooks by hand. */
+    qboBillPaymentId: string | null;
+    byHand: boolean;
+    vendorName: string | null;
+    bankAccountName: string | null;
+    amountCents: number;
+    sentAt: string;
+  } | null;
+}
+
+/**
+ * GET .../payments/:paymentId/quickbooks/joint-share: what the form needs to send a joint check's
+ * supplier share to QuickBooks as a bill payment (docs/QUICKBOOKS.md, "Joint checks").
+ */
+export interface QuickBooksJointShareOptionsDto {
+  payee: string;
+  shareCents: number;
+  vendors: { id: string; displayName: string }[];
+  /** The vendor whose name matches the supplier on the check, when exactly one does. */
+  matchedVendorId: string | null;
+  /** The vendor the bills below belong to (the one asked for, else the match); null for none. */
+  vendorId: string | null;
+  bills: {
+    id: string;
+    docNumber: string | null;
+    txnDate: string | null;
+    dueDate: string | null;
+    totalCents: number;
+    balanceCents: number;
+  }[];
+  /** The bills ticked by default: the oldest ones whose balances cover the share. */
+  suggestedBillIds: string[];
+  bankAccounts: { id: string; name: string }[];
 }
 
 /** Answer of POST .../pay-apps/:payAppId/retainage-release (preview, or applied with `detail`). */
@@ -1225,6 +1459,8 @@ export interface CompanyDocumentDto {
   daysLeft: number | null;
   /** The files kept with it (the license card, the bonding letter PDF), newest first. */
   files: InsuranceFileDto[];
+  /** The jobs whose GC has been sent it (documents page, "Sent to…"), by job name. */
+  holders: CertificateHolder[];
   updatedAt: string;
 }
 
@@ -1232,6 +1468,50 @@ export interface CompanyDocumentListDto {
   /** Active first, then archived; each group by expiry date (no date last). */
   items: CompanyDocumentDto[];
   /** The server's today (UTC, YYYY-MM-DD) the statuses were computed on. */
+  today: string;
+}
+
+/** One sub-subcontractor certificate (GET /api/orgs/:orgId/sub-certificates). */
+export interface SubCertificateDto {
+  id: string;
+  vendor: string;
+  email: string | null;
+  kind: InsuranceKind;
+  label: string | null;
+  carrier: string | null;
+  policyNumber: string | null;
+  /** The job it was issued for, or null for every job. */
+  projectId: string | null;
+  projectName: string | null;
+  effectiveOn: string | null;
+  expiresOn: string;
+  additionalInsured: boolean;
+  waiverOfSubrogation: boolean;
+  primaryNoncontributory: boolean;
+  /** The limits the certificate shows, in cents; null when not typed. */
+  eachOccurrenceCents: number | null;
+  aggregateCents: number | null;
+  notes: string | null;
+  archived: boolean;
+  /** The files kept with it (the ACORD 25 PDF, endorsements), newest first. */
+  files: InsuranceFileDto[];
+  /** On the server's today (UTC). */
+  status: "current" | "expiring" | "expired";
+  daysLeft: number;
+  updatedAt: string;
+}
+
+export interface SubCertificateListDto {
+  /** Active first, then archived; each by vendor, then expiry date. */
+  items: SubCertificateDto[];
+  /**
+   * Open-job subcontracts without a current GL or workers' comp certificate on file, or whose
+   * certificate falls short of a requirement the job flows down to subs.
+   */
+  gaps: SubCertificateGap[];
+  /** Distinct subcontract vendor names on open jobs, for the form's suggestions. */
+  vendors: string[];
+  /** The server's today (UTC, YYYY-MM-DD). */
   today: string;
 }
 
@@ -1317,6 +1597,17 @@ export interface JobCostDto {
   costTypes: CostTypeReport;
   /** The saved split per line (sovLineId to cents by type), for the edit form. */
   costTypeSplits: Record<string, CostTypeSplit>;
+  /**
+   * This job's lower-tier subs with a general liability or workers' compensation certificate
+   * missing, expired or expiring (src/shared/sub-certificates.ts, jobSubCertificateGaps): warned
+   * about on their subcontracts and before a cost is entered for them. Empty on a closed job.
+   */
+  subInsuranceGaps: SubCertificateGap[];
+  /**
+   * The subs and suppliers on the company's jobs (every job's commitments, most used spelling
+   * first): the vendor boxes suggest them, and a typed spelling of one is offered the company's own.
+   */
+  knownVendors: string[];
 }
 
 /** One job's row on the org's WIP schedule. */
@@ -1392,6 +1683,12 @@ export interface JobCostQboLineDto {
   txnDate: string;
   docNumber: string | null;
   vendor: string | null;
+  /**
+   * The name the import saves when it differs from QuickBooks' spelling: the name already saved
+   * for that QuickBooks vendor (renamed or merged here), or the company's spelling of the same
+   * company. Null when the import keeps QuickBooks' spelling.
+   */
+  savedAs: string | null;
   account: string | null;
   description: string | null;
   /** Signed: credits are negative. */
@@ -1427,6 +1724,8 @@ export interface JobCostQboPoLineDto {
   /** The PO number. */
   docNumber: string | null;
   vendor: string | null;
+  /** As on JobCostQboLineDto. */
+  savedAs: string | null;
   account: string | null;
   description: string | null;
   amountCents: number;
@@ -1562,6 +1861,10 @@ export interface TmTicketDto {
   signedOn: string | null;
   /** A drawn signature is kept (GET .../signature.jpg); false when signed on paper or unsigned. */
   hasSignatureImage: boolean;
+  /** Signed through an emailed link: the address it went to and when (ISO); null otherwise. */
+  signedRemotely: { email: string; at: string } | null;
+  /** The latest emailed signature request for this ticket, or null when none was sent. */
+  signRequest: TmSignRequestDto | null;
   changeOrderId: string | null;
   changeOrderNumber: string | null;
   stage: TmTicketStage;
@@ -1573,8 +1876,63 @@ export interface TmTicketDto {
   updatedAt: string;
 }
 
+/** An emailed request to sign a T&M ticket (services/payapps/tm-sign-requests.ts). */
+export interface TmSignRequestDto {
+  id: string;
+  signerName: string;
+  signerEmail: string;
+  /** "expired" is read from the clock; "canceled" includes a request replaced by a newer one. */
+  status: "pending" | "signed" | "canceled" | "expired";
+  /** False when no email left PayApps (no mail service, or the send failed). */
+  emailSent: boolean;
+  sentByName: string | null;
+  sentAt: string;
+  expiresAt: string;
+  signedAt: string | null;
+}
+
+/**
+ * What the signer sees at /sign/tm/<token>: the field copy (work and quantities, no prices), whose
+ * ticket it is, and where the request stands. `state` other than "open" means nothing can be signed.
+ */
+export interface TmRemoteSignDto {
+  state: "open" | "signed" | "expired" | "canceled" | "changed" | "closed";
+  contractorName: string;
+  projectName: string;
+  gcName: string;
+  signerName: string;
+  ticket: {
+    number: number;
+    workDate: string;
+    description: string;
+    location: string | null;
+    directedBy: string | null;
+    reference: string | null;
+    labor: { trade: string; workers: number; hoursEach: number }[];
+    material: { description: string; quantity: number; unit: string | null }[];
+    equipment: { description: string; hours: number }[];
+    manHours: number;
+  };
+  /** Once signed: who and when. */
+  signed: { name: string; title: string | null; on: string } | null;
+  expiresAt: string;
+  /** The last date the signature may carry (tomorrow in UTC), and the work date it cannot precede. */
+  latestDate: string;
+}
+
 export interface TmRateSheetDto extends TmRateSheet {
   updatedByName: string | null;
+  updatedAt: string;
+}
+
+/** Another job's rate sheet, offered as a starting point for this job's (GET rate-sheet/others). */
+export interface TmOtherRateSheetDto {
+  projectId: string;
+  projectName: string;
+  gcName: string;
+  /** Closed jobs are offered too: last year's job is often the best template. */
+  closed: boolean;
+  sheet: TmRateSheet;
   updatedAt: string;
 }
 
@@ -1591,6 +1949,11 @@ export interface TmTicketLogDto {
   rates: TmRates;
   /** The job's rate sheet, or null when none is saved. */
   rateSheet: TmRateSheetDto | null;
+  /**
+   * The company's default sheet, or null. A job with no sheet of its own uses it: new tickets start
+   * from its markups and blank rates fill from it.
+   */
+  companyRateSheet: TmRateSheetDto | null;
   /** A first draft of the sheet from the rates on this job's tickets (null with no priced line). */
   rateSheetDraft: TmRateSheet | null;
   /** The job's schedule-of-values lines, for the change order the tickets go on. */
@@ -1599,6 +1962,8 @@ export interface TmTicketLogDto {
   suggestedChangeOrderNumber: string;
   /** Editors and up write tickets; viewers read. */
   canEdit: boolean;
+  /** Admins and owners set the company's default sheet, since it reaches every job. */
+  canSetCompanyRateSheet: boolean;
 }
 
 /** A price-list item (src/shared/price-list.ts). */
@@ -1720,4 +2085,109 @@ export interface TimesheetPostDto {
   skipped: number;
   jobs: { projectId: string; projectName: string; added: number; skipped: number }[];
   week: TimesheetWeekDto;
+}
+
+/** One OSHA 300 Log case as typed, with the name the log prints (src/shared/osha-log.ts). */
+export interface OshaCaseDto {
+  id: string;
+  projectId: string | null;
+  projectName: string | null;
+  caseNumber: string;
+  employeeName: string;
+  /** "Privacy case" for a privacy concern case, else the employee's name. */
+  logName: string;
+  jobTitle: string | null;
+  occurredOn: string;
+  location: string | null;
+  description: string;
+  outcome: OshaOutcome;
+  daysAway: number;
+  daysRestricted: number;
+  caseType: OshaCaseType;
+  privacyReason: OshaPrivacyReason | null;
+  updatedAt: string;
+}
+
+export interface OshaYearDto {
+  year: number;
+  establishmentName: string | null;
+  /** One line; joined from the parts below when they are typed. */
+  establishmentAddress: string | null;
+  establishmentStreet: string | null;
+  establishmentCity: string | null;
+  establishmentState: string | null;
+  establishmentZip: string | null;
+  naics: string | null;
+  peakEmployees: number | null;
+  averageEmployees: number | null;
+  hoursWorked: number | null;
+  certifiedBy: string | null;
+  certifiedTitle: string | null;
+  certifiedOn: string | null;
+}
+
+/** GET /osha-log?year=: one year's log, its 300A totals, dates and who keeps and files. */
+export interface OshaLogDto {
+  year: number;
+  /** Years with a case or a saved summary, newest first (always including this one). */
+  years: number[];
+  companyName: string;
+  cases: OshaCaseDto[];
+  summary: OshaSummary;
+  settings: OshaYearDto;
+  coverage: OshaCoverage;
+  dates: OshaDates;
+  /** What the 300A still lacks before it can be certified and posted. */
+  missing: string[];
+  today: string;
+}
+
+/** GET /osha-log/cases/:id/incident-report: the case's OSHA 301 (src/shared/osha-301.ts). */
+export interface Osha301Dto {
+  caseId: string;
+  /** Fields 1, 10 and 11, and what the rules need, from the case on the log. */
+  caseNumber: string;
+  employeeName: string;
+  occurredOn: string;
+  outcome: OshaOutcome;
+  privacyReason: OshaPrivacyReason | null;
+  /** The case's description on the log, shown beside fields 14 to 17. */
+  logDescription: string;
+  /** The typed fields; all blank (and `saved` false) before the first save. */
+  fields: Osha301Fields;
+  saved: boolean;
+  updatedAt: string | null;
+  /** The form's fields still blank (those that apply), as "3) Date of birth". */
+  missing: string[];
+  /** Names, phone numbers or SSNs typed in fields 14 to 17. */
+  warnings: string[];
+}
+
+/** GET /api/orgs/:orgId/vendors: the company's subs and suppliers, grouped by company. */
+export interface VendorDirectoryDto {
+  groups: VendorGroup[];
+  /** Companies saved under two or more spellings. */
+  duplicates: number;
+  /** Merging is in the Crew plan and up (with job costing); every member reads. */
+  canEdit: boolean;
+}
+
+/** POST /api/orgs/:orgId/vendors/merge: what was rewritten. */
+export interface VendorMergeResultDto {
+  into: string;
+  merged: string[];
+  commitments: number;
+  costs: number;
+  certificates: number;
+  /** Bid lines on open (draft and sent) estimates renamed. */
+  bidLines: number;
+}
+
+/** GET /estimates/:id/takeoff-plan: the plan kept on the estimate, or null. */
+export interface EstimateTakeoffPlanDto {
+  fileName: string;
+  /** The plan JSON as it was chosen. */
+  plan: string;
+  /** ISO time it was kept or last replaced. */
+  updatedAt: string;
 }

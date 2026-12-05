@@ -262,7 +262,11 @@ Intuit's canonical reference pages, worth reading once the network allows `devel
 - `listSaleItems` and `getItem` rely on two query behaviours: that `Type IN ('Service',
   'NonInventory')` is accepted in an Item query, and that queries return active entities only
   unless `Active` is named (so `getItem` reads an inactive item as gone). `IncomeAccountRef.name`
-  is read for display only and may be absent; nothing depends on it.
+  is read for display only and may be absent; nothing depends on it. Every list read (items,
+  classes, locations, and the job-cost reads below) goes through `QboClient.queryPages`, which
+  pages with `startposition N maxresults 1000` up to 10,000 rows: until 2026-11-28 the item and
+  class pickers read one 1000-row page and silently dropped the rest (red team). A test fails if
+  a list calls the single-page `client.query` again.
 - Reading job costs (`src/costs.ts`, added 2026-11-26): `select * from Bill|Purchase|VendorCredit
   where TxnDate >= '…' and TxnDate <= '…' startposition N maxresults 1000`, and `select * from
   Customer` the same way. The entity and field names (`VendorRef`, `EntityRef`, `PaymentType`,

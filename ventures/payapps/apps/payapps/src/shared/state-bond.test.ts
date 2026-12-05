@@ -3,8 +3,9 @@
 // state-bond-claims.txt). The example: a sub whose last day on the job was Friday 10 July 2026,
 // on work the public body accepted on Monday 14 December 2026.
 import { describe, expect, it } from "vitest";
+import { isCalendarDate } from "./calendar-date";
 import { stateBondText } from "./lien-deadline";
-import { STATE_BOND_RULES, STATE_BOND_STATES, stateBondClaim } from "./public-jobs";
+import { isCalendarDay, STATE_BOND_RULES, STATE_BOND_STATES, stateBondClaim } from "./public-jobs";
 
 const LAST = "2026-07-10";
 const ACCEPTED = "2026-12-14";
@@ -22,7 +23,7 @@ const dueOf = (r: ReturnType<typeof checked>, citation: string) =>
   r.steps.find((s) => s.citation === citation)?.dueOn;
 
 describe("state bond claims", () => {
-  it("covers the thirty-four states and the District read, each with a statute link on its legislature's site", () => {
+  it("covers the forty states and the District read, each with a statute link on its legislature's site", () => {
     expect(STATE_BOND_STATES).toEqual([
       "AK",
       "AL",
@@ -32,9 +33,11 @@ describe("state bond claims", () => {
       "DC",
       "DE",
       "FL",
+      "HI",
       "IA",
       "ID",
       "KS",
+      "KY",
       "LA",
       "MA",
       "MD",
@@ -46,11 +49,14 @@ describe("state bond claims", () => {
       "NC",
       "ND",
       "NE",
+      "NJ",
+      "NM",
       "NV",
       "NY",
       "OH",
       "OK",
       "OR",
+      "PA",
       "RI",
       "SC",
       "SD",
@@ -58,13 +64,46 @@ describe("state bond claims", () => {
       "UT",
       "VA",
       "WA",
+      "WV",
       "WY",
     ]);
     for (const s of STATE_BOND_STATES) {
       const rule = STATE_BOND_RULES[s];
       expect(rule?.url).toMatch(/^https:\/\//);
-      expect(["2026-11-27", "2026-11-28"]).toContain(rule?.checkedOn);
+      expect(["2026-11-27", "2026-11-28", "2026-11-29", "2026-12-01"]).toContain(rule?.checkedOn);
     }
+  });
+
+  it("Pennsylvania: a 90-day notice for a sub's sub under both statutes; the one-year suit is not dated", () => {
+    const r = checked("PA", "second", ACCEPTED);
+    // 10 July + 90 days = Thursday 8 October 2026.
+    expect(dueOf(r, "Act 385 \u00a7 4(b); 62 Pa.C.S. \u00a7 903(d)(2)")).toBe("2026-10-08");
+    const suit = r.steps.find((s) => s.citation === "42 Pa.C.S. \u00a7 5523(3)");
+    // Even with acceptance entered, the statute names no day to count from.
+    expect(suit?.dueOn).toBeNull();
+    expect(suit?.waitsFor).toMatch(/accrued/);
+    expect(r.dated.map((s) => s.citation)).toEqual([
+      "Act 385 \u00a7 4(b); 62 Pa.C.S. \u00a7 903(d)(2)",
+    ]);
+    expect(checked("PA", "first").steps.map((s) => s.citation)).toEqual([
+      "42 Pa.C.S. \u00a7 5523(3)",
+    ]);
+    expect(STATE_BOND_RULES.PA?.url).toMatch(/^https:\/\/www\.palegis\.us\//);
+  });
+
+  it("New Jersey: a sub's sub notifies before work; the statement and the suit both by one year from the last day", () => {
+    const r = checked("NJ", "second");
+    const before = r.steps.find((s) => s.citation === "N.J.S.A. 2A:44-145 (notice before work)");
+    expect(before?.who).toBe("not-prime");
+    expect(before?.dueOn).toBeNull();
+    expect(before?.waitsFor).toMatch(/start work/);
+    // One year from Friday 10 July 2026 is Saturday 10 July 2027: the Friday before.
+    const statement = r.steps.find((s) => s.citation === "N.J.S.A. 2A:44-145");
+    expect(statement?.statutoryOn).toBe("2027-07-10");
+    expect(statement?.dueOn).toBe("2027-07-09");
+    expect(dueOf(r, "N.J.S.A. 2A:44-146")).toBe("2027-07-09");
+    expect(checked("NJ", "first").steps.every((s) => s.who === "all")).toBe(true);
+    expect(STATE_BOND_RULES.NJ?.notes.join(" ")).toMatch(/90 days after both/);
   });
 
   it("Virginia: 90-day notice for a sub's sub, one-year suit for everyone", () => {
@@ -102,8 +141,17 @@ describe("state bond claims", () => {
     const r = checked("TX", "second", ACCEPTED);
     expect(dueOf(r, "Tex. Gov't Code § 2253.047(c)")).toBe("2026-09-15");
     expect(dueOf(r, "Tex. Gov't Code § 2253.041")).toBe("2026-10-15");
-    // 14 December + 90 days = Sunday 14 March 2027 -> Friday 12 March.
-    expect(dueOf(r, "Tex. Gov't Code § 2253.046")).toBe("2027-03-12");
+    // § 2253.046 counts from final completion of the contract, which falls between the sub's last
+    // day and the acceptance: the earlier day, 10 July + 90 = Thursday 8 October, is never late.
+    expect(dueOf(r, "Tex. Gov't Code § 2253.046")).toBe("2026-10-08");
+    // With only the acceptance known: 14 December + 90 = Sunday 14 March 2027 -> Friday 12 March.
+    const accOnly = stateBondClaim("TX", {
+      tier: "second",
+      lastFurnishedOn: null,
+      acceptedOn: ACCEPTED,
+    });
+    if (accOnly?.kind !== "checked") throw new Error("expected checked");
+    expect(dueOf(accOnly, "Tex. Gov't Code § 2253.046")).toBe("2027-03-12");
     // The suit runs from the day the notice is mailed, which PayApps does not know.
     const suit = r.steps.find((s) => s.citation === "Tex. Gov't Code § 2253.078(b)");
     expect(suit?.dueOn).toBeNull();
@@ -302,6 +350,112 @@ describe("state bond claims", () => {
     expect(checked("DC", "remote").notes[0]).toMatch(/further down the chain/);
   });
 
+  it("Kentucky: a lien on public funds, the statement 60 days after the month of the last day; the suit waits on the filing day", () => {
+    const ky = checked("KY", "second");
+    // Last day 10 July 2026: the month ends 31 July, + 60 days = Tuesday 29 September 2026.
+    expect(dueOf(ky, "KRS 376.230")).toBe("2026-09-29");
+    expect(ky.dated.map((s) => s.citation)).toEqual(["KRS 376.230"]);
+    // The delivery and the suit count from the filing, which PayApps does not know.
+    expect(ky.steps.map((s) => [s.citation, s.waitsFor])).toEqual([
+      ["KRS 376.230", null],
+      ["KRS 376.240", "the day you file the lien statement with the county clerk"],
+      ["KRS 376.260(1)", "the day you file the lien statement with the county clerk"],
+    ]);
+    // Everyone files, a first-tier sub included.
+    expect(checked("KY", "first").steps).toHaveLength(3);
+    // A last day in March: 31 March + 60 = Saturday 30 May 2026, so act by Friday 29 May.
+    const march = stateBondClaim("KY", {
+      tier: "first",
+      lastFurnishedOn: "2026-03-02",
+      acceptedOn: null,
+    });
+    if (march?.kind !== "checked") throw new Error("expected KY");
+    expect(march.steps[0]?.statutoryOn).toBe("2026-05-30");
+    expect(march.steps[0]?.dueOn).toBe("2026-05-29");
+    expect(STATE_BOND_RULES.KY?.remedy).toBe("lien on public funds");
+    expect(ky.notes.join(" ")).toMatch(/45A\.190/);
+    // The reminder names the lien, not a bond, and does not say public work cannot be liened.
+    const t =
+      stateBondText(
+        ky,
+        { outstandingCents: 1_000_000, retainageHeldCents: 0 },
+        "2026-09-20",
+        "second",
+      ) ?? "";
+    expect(t).toMatch(/^Kentucky lien on public funds in 9 days: File a lien statement/);
+    expect(t).not.toMatch(/no lien on public work/);
+    expect(t).toMatch(/§ 376\.210\(3\)/);
+    const passed =
+      stateBondText(
+        ky,
+        { outstandingCents: 1_000_000, retainageHeldCents: 0 },
+        "2026-10-05",
+        "second",
+      ) ?? "";
+    expect(passed).toMatch(/^Kentucky lien on public funds step passed on 2026-09-29/);
+    expect(passed).toContain("what is left on the lien.");
+    // Red team 2026-12-01: `retainageHeldCents > 0` -> `> 1` escaped; a single held cent is retainage.
+    const cent =
+      stateBondText(ky, { outstandingCents: 0, retainageHeldCents: 1 }, "2026-09-20", "second") ??
+      "";
+    expect(cent).toContain("$0.01 of retainage is still held on this job");
+  });
+
+  it("Kentucky: the filing day entered ends the filing step and dates the six-month suit", () => {
+    // Filed 31 August 2026: six months is 28 February 2027 (no 31st), a Sunday, so act by Friday 26 February.
+    const ky = stateBondClaim("KY", {
+      tier: "second",
+      lastFurnishedOn: "2026-07-10",
+      acceptedOn: null,
+      lienFiledOn: "2026-08-31",
+    });
+    if (ky?.kind !== "checked") throw new Error("expected KY");
+    const [file, deliver, suit] = ky.steps;
+    expect(file?.dueOn).toBeNull();
+    expect(file?.waitsFor).toBeNull();
+    expect(file?.rule).toBe("filed on 2026-08-31");
+    expect(deliver?.dueOn).toBeNull();
+    expect(deliver?.waitsFor).toBeNull();
+    expect(deliver?.rule).toMatch(/^now: the statement was filed on 2026-08-31/);
+    expect(suit?.statutoryOn).toBe("2027-02-28");
+    expect(suit?.dueOn).toBe("2027-02-26");
+    expect(suit?.rule).toMatch(/filing the statement on 2026-08-31/);
+    expect(ky.dated.map((x) => x.citation)).toEqual(["KRS 376.260(1)"]);
+    // The reminder moves on from the filing to the suit.
+    const t =
+      stateBondText(
+        ky,
+        { outstandingCents: 500_000, retainageHeldCents: 0 },
+        "2027-01-20",
+        "second",
+      ) ?? "";
+    expect(t).toMatch(
+      /^Kentucky lien on public funds in 37 days: Bring suit to enforce the lien .* by 2027-02-26/,
+    );
+    // A plain mid-month filing: 10 September 2026 + six months = Wednesday 10 March 2027.
+    const sept = stateBondClaim("KY", {
+      tier: "first",
+      lastFurnishedOn: "2026-07-10",
+      acceptedOn: null,
+      lienFiledOn: "2026-09-10",
+    });
+    if (sept?.kind !== "checked") throw new Error("expected KY");
+    expect(sept.steps[2]?.dueOn).toBe("2027-03-10");
+    // Only Kentucky reads the filing day.
+    const tx = stateBondClaim("TX", {
+      tier: "second",
+      lastFurnishedOn: "2026-07-10",
+      acceptedOn: null,
+      lienFiledOn: "2026-08-31",
+    });
+    const txPlain = stateBondClaim("TX", {
+      tier: "second",
+      lastFurnishedOn: "2026-07-10",
+      acceptedOn: null,
+    });
+    expect(tx).toEqual(txPlain);
+  });
+
   it("Alaska: 90-day notice by registered mail for a sub's sub; the suit waits on final settlement", () => {
     const ak = checked("AK", "second", ACCEPTED);
     // 10 July + 90 days = Thursday 8 October 2026.
@@ -317,6 +471,29 @@ describe("state bond claims", () => {
       "AS 36.25.020(c)",
     ]);
     expect(ak.notes.join(" ")).toMatch(/one-half of a contract up to \$1,000,000/);
+  });
+
+  it("New Mexico: 90-day notice by registered mail for a sub's sub; the suit waits on final settlement", () => {
+    const nm = checked("NM", "second", ACCEPTED);
+    // 10 July + 90 days = Thursday 8 October 2026.
+    expect(dueOf(nm, "NMSA 1978, \u00a7 13-4-19(B)")).toBe("2026-10-08");
+    const suit = nm.steps.find((s) => s.citation === "NMSA 1978, \u00a7 13-4-19(D)");
+    // Acceptance entered or not, the statute counts from the public body's final settlement.
+    expect(suit?.dueOn).toBeNull();
+    expect(suit?.waitsFor).toMatch(/final settlement/);
+    expect(nm.dated.map((s) => s.citation)).toEqual(["NMSA 1978, \u00a7 13-4-19(B)"]);
+    expect(checked("NM", "first").steps.map((s) => s.citation)).toEqual([
+      "NMSA 1978, \u00a7 13-4-19(D)",
+    ]);
+    expect(checked("NM", "remote").steps.map((s) => s.citation)).toEqual([
+      "NMSA 1978, \u00a7 13-4-19(B)",
+      "NMSA 1978, \u00a7 13-4-19(D)",
+    ]);
+    const notes = STATE_BOND_RULES.NM?.notes.join(" ") ?? "";
+    expect(notes).toMatch(/\$25,000/);
+    expect(notes).toMatch(/no less than 50%/);
+    expect(notes).toMatch(/no judgment is entered within 30 days/);
+    expect(STATE_BOND_RULES.NM?.url).toMatch(/^https:\/\/nmonesource\.com\//);
   });
 
   it("Wyoming: no notice from any tier; the suit counts from the posted final completion date", () => {
@@ -342,6 +519,43 @@ describe("state bond claims", () => {
     expect(notes).toMatch(/no notice to the contractor/);
     expect(notes).toMatch(/30 days after that notice ends/);
     expect(notes).toMatch(/\$100,000/);
+  });
+
+  it("West Virginia: § 38-2-39 sets no notice and no suit date, so nothing is dated and the bond's terms are named", () => {
+    for (const tier of ["first", "second", "remote", null] as const) {
+      const wv = checked("WV", tier, ACCEPTED);
+      expect(wv.steps.map((s) => s.citation)).toEqual(["W. Va. Code § 38-2-39"]);
+      expect(wv.dated).toEqual([]);
+      expect(wv.steps[0]?.who).toBe("all");
+      expect(wv.steps[0]?.statutoryOn).toBeNull();
+      expect(wv.steps[0]?.waitsFor).toMatch(/bond's own claim terms/);
+    }
+    // Below a subcontractor the statute's own words replace the generic tier caution.
+    const remote = checked("WV", "remote");
+    expect(remote.notes[0]).toMatch(/"delivered to him"/);
+    expect(remote.notes.join(" ")).not.toMatch(/how the state reads "subcontractor"/);
+    const notes = STATE_BOND_RULES.WV?.notes.join(" ") ?? "";
+    expect(notes).toMatch(/sets no notice to the contractor or the surety and no deadline/);
+    expect(notes).toMatch(/PayApps suggests \(the statute does not say this\)/);
+    expect(notes).toMatch(/clerk of the county court/);
+    expect(notes).toMatch(/no mechanics' lien on a public building/);
+    expect(notes).toMatch(/§ 5-22-1\(e\)/);
+  });
+
+  it("Hawaii: everyone notifies the contractor and surety within 90 days; one year to sue, from your own last day", () => {
+    const hi = checked("HI", "first");
+    // 10 July + 90 days = Thursday 8 October 2026. One year on, 10 July 2027, is a Saturday, so
+    // Friday 9 July 2027 (the statute counts from the contract's last day, never earlier than yours).
+    expect(hi.steps.map((s) => s.citation)).toEqual(["HRS § 103D-324(d)", "HRS § 103D-324(e)"]);
+    expect(dueOf(hi, "HRS § 103D-324(d)")).toBe("2026-10-08");
+    expect(dueOf(hi, "HRS § 103D-324(e)")).toBe("2027-07-09");
+    expect(hi.steps.every((s) => s.who === "all")).toBe(true);
+    expect(hi.steps[0]?.act).toMatch(/contractor and the surety/);
+    const notes = STATE_BOND_RULES.HI?.notes.join(" ") ?? "";
+    expect(notes).toMatch(/first-tier subs included/);
+    expect(notes).toMatch(/\$25,000/);
+    expect(notes).toMatch(/State is paid first/);
+    expect(STATE_BOND_RULES.HI?.url).toMatch(/^https:\/\/data\.capitol\.hawaii\.gov\//);
   });
 
   it("Rhode Island: 90-day notice for a sub's sub, two years to sue", () => {
@@ -390,10 +604,14 @@ describe("state bond claims", () => {
     expect(ca.steps.map((s) => s.citation)).toEqual([
       "Cal. Civ. Code §§ 9300, 9304",
       "Cal. Civ. Code § 9356",
+      "Cal. Civ. Code § 9560(b), (c)",
       "Cal. Civ. Code § 9502(a), (b)",
       "Cal. Civ. Code § 9558",
     ]);
     expect(ca.steps[0]?.waitsFor).toMatch(/first furnished/);
+    // § 9560(b): a claimant who missed the preliminary notice has 15 days after the recording:
+    // Monday 14 December + 15 = Tuesday 29 December.
+    expect(dueOf(ca, "Cal. Civ. Code § 9560(b), (c)")).toBe("2026-12-29");
     // Monday 14 December 2026 + 30 days = Wednesday 13 January 2027 (§ 9356(a), a notice of completion
     // recorded on the day of acceptance); + 90 more = Tuesday 13 April (§ 9502(b)); six months after the
     // period = Tuesday 13 July (§ 9558).
@@ -401,14 +619,16 @@ describe("state bond claims", () => {
     expect(dueOf(ca, "Cal. Civ. Code § 9502(a), (b)")).toBe("2027-04-13");
     expect(dueOf(ca, "Cal. Civ. Code § 9558")).toBe("2027-07-13");
     expect(ca.dated.map((s) => s.citation)).toEqual([
+      "Cal. Civ. Code § 9560(b), (c)",
       "Cal. Civ. Code § 9356",
       "Cal. Civ. Code § 9502(a), (b)",
       "Cal. Civ. Code § 9558",
     ]);
-    // A first-tier sub (in contract with the direct contractor) gives no preliminary notice (§ 9300(b)(2)).
-    expect(checked("CA", "first", ACCEPTED).steps.map((s) => s.citation)).not.toContain(
-      "Cal. Civ. Code §§ 9300, 9304",
-    );
+    // A first-tier sub (in contract with the direct contractor) gives no preliminary notice (§ 9300(b)(2)),
+    // so it has no late notice to the surety either.
+    const first = checked("CA", "first", ACCEPTED).steps.map((s) => s.citation);
+    expect(first).not.toContain("Cal. Civ. Code §§ 9300, 9304");
+    expect(first).not.toContain("Cal. Civ. Code § 9560(b), (c)");
     // Accepted Friday 11 December: day 30 is Sunday 10 January, moved back to Friday the 8th; the suits
     // count from the statute's own day, Saturday 10 April and Saturday 10 July, each moved to the Friday.
     const fri = checked("CA", "second", "2026-12-11");
@@ -416,11 +636,125 @@ describe("state bond claims", () => {
     expect(fri.steps[1]?.statutoryOn).toBe("2027-01-10");
     expect(dueOf(fri, "Cal. Civ. Code § 9502(a), (b)")).toBe("2027-04-09");
     expect(dueOf(fri, "Cal. Civ. Code § 9558")).toBe("2027-07-09");
+    // Day 15 is Saturday 26 December; Friday the 25th is Christmas, so Thursday the 24th.
+    expect(dueOf(fri, "Cal. Civ. Code § 9560(b), (c)")).toBe("2026-12-24");
     // With no acceptance entered, nothing is dated, and the notes say how the earliest date is chosen.
     const open = checked("CA", null);
     expect(open.dated).toEqual([]);
-    expect(open.steps[3]?.waitsFor).toMatch(/stop payment notice period/);
+    expect(open.steps[4]?.waitsFor).toMatch(/stop payment notice period/);
     expect(open.notes.join(" ")).toMatch(/earliest the deadlines can fall/);
+  });
+
+  it("California: marked none recorded, the 90- and 75-day periods apply once § 9204(a)'s 15 days pass", () => {
+    const at = (today: string | null, extra: { recorded?: string; state?: string } = {}) => {
+      const r = stateBondClaim(extra.state ?? "CA", {
+        tier: "second",
+        lastFurnishedOn: LAST,
+        acceptedOn: ACCEPTED,
+        completionRecordedOn: extra.recorded ?? null,
+        noNoticeRecorded: true,
+        today,
+      });
+      if (r?.kind !== "checked") throw new Error("expected checked");
+      return r;
+    };
+    // Accepted Monday 14 December 2026; a notice may be recorded through Tuesday 29 December
+    // (§ 9204(a)). On Tuesday 5 January 2027 none was: the stop payment notice runs 90 days from
+    // completion, Sunday 14 March, so Friday 12 March (§ 9356(b)); the late notice to the surety 75
+    // days, Saturday 27 February, so Friday the 26th (§ 9560(b)); the stop payment notice suit 90
+    // days after the period, Saturday 12 June, so Friday the 11th (§ 9502(b)); the bond suit six
+    // months after it, Tuesday 14 September (§ 9558).
+    const late = at("2027-01-05");
+    expect(dueOf(late, "Cal. Civ. Code § 9356")).toBe("2027-03-12");
+    expect(late.steps.find((s) => s.citation === "Cal. Civ. Code § 9356")?.statutoryOn).toBe(
+      "2027-03-14",
+    );
+    expect(dueOf(late, "Cal. Civ. Code § 9560(b), (c)")).toBe("2027-02-26");
+    expect(dueOf(late, "Cal. Civ. Code § 9502(a), (b)")).toBe("2027-06-11");
+    expect(dueOf(late, "Cal. Civ. Code § 9558")).toBe("2027-09-14");
+    expect(late.steps.find((s) => s.citation === "Cal. Civ. Code § 9356")?.rule).toMatch(
+      /90 days after completion .*§ 9356\(b\)/,
+    );
+    expect(late.notes[0]).toMatch(/ended 2026-12-29 \(§ 9204\(a\)\)/);
+    // Through the fifteenth day itself one may still be recorded, so the earlier dates stand.
+    for (const today of ["2026-12-20", "2026-12-29"]) {
+      const open = at(today);
+      expect(dueOf(open, "Cal. Civ. Code § 9356")).toBe("2027-01-13");
+      expect(dueOf(open, "Cal. Civ. Code § 9560(b), (c)")).toBe("2026-12-29");
+      expect(open.notes[0]).toMatch(/may still record one through 2026-12-29/);
+    }
+    // Without today the mark moves no date.
+    expect(dueOf(at(null), "Cal. Civ. Code § 9356")).toBe("2027-01-13");
+    // A recording date entered wins over the mark, which then adds no note.
+    const rec = at("2027-01-05", { recorded: "2026-12-28" });
+    expect(dueOf(rec, "Cal. Civ. Code § 9356")).toBe("2027-01-27");
+    expect(rec.notes.join(" ")).not.toMatch(/You marked/);
+    // With no acceptance entered nothing is dated and the mark adds nothing.
+    const none = stateBondClaim("CA", {
+      tier: "second",
+      lastFurnishedOn: LAST,
+      acceptedOn: null,
+      noNoticeRecorded: true,
+      today: "2027-01-05",
+    });
+    expect(none?.kind === "checked" && none.dated).toEqual([]);
+    // Other states ignore the mark.
+    const tx = (mark: boolean) =>
+      stateBondClaim("TX", {
+        tier: "second",
+        lastFurnishedOn: LAST,
+        acceptedOn: ACCEPTED,
+        noNoticeRecorded: mark,
+        today: "2027-01-05",
+      });
+    expect(tx(true)).toEqual(tx(false));
+  });
+
+  it("California: a recorded notice of completion moves every date to count from the recording", () => {
+    const at = (recorded: string | null, state = "CA") => {
+      const r = stateBondClaim(state, {
+        tier: "second",
+        lastFurnishedOn: LAST,
+        acceptedOn: ACCEPTED,
+        completionRecordedOn: recorded,
+      });
+      if (r?.kind !== "checked") throw new Error("expected checked");
+      return r;
+    };
+    // Recorded Monday 28 December, two weeks after acceptance (§ 9204 allows 15 days): the late
+    // notice to the surety is due Tuesday 12 January (§ 9560(b)), the stop payment notice Wednesday
+    // 27 January (§ 9356(a)), its suit 90 days later on Tuesday 27 April (§ 9502(b)) and the bond
+    // suit six months after the period on Tuesday 27 July (§ 9558).
+    const rec = at("2026-12-28");
+    expect(dueOf(rec, "Cal. Civ. Code § 9560(b), (c)")).toBe("2027-01-12");
+    expect(dueOf(rec, "Cal. Civ. Code § 9356")).toBe("2027-01-27");
+    expect(dueOf(rec, "Cal. Civ. Code § 9502(a), (b)")).toBe("2027-04-27");
+    expect(dueOf(rec, "Cal. Civ. Code § 9558")).toBe("2027-07-27");
+    expect(rec.steps.find((s) => s.citation === "Cal. Civ. Code § 9356")?.rule).toMatch(
+      /notice of completion was recorded/,
+    );
+    expect(rec.steps.find((s) => s.citation === "Cal. Civ. Code § 9558")?.waitsFor).toBeNull();
+    // A notice of cessation can be recorded before acceptance; the dates follow the recording.
+    expect(dueOf(at("2026-11-30"), "Cal. Civ. Code § 9356")).toBe("2026-12-30");
+    // With no acceptance entered, the recording alone dates every step.
+    const only = stateBondClaim("CA", {
+      tier: "second",
+      lastFurnishedOn: LAST,
+      acceptedOn: null,
+      completionRecordedOn: "2026-12-28",
+    });
+    expect(only?.kind === "checked" && only.dated.length).toBe(4);
+    // No recording: unchanged, counted from acceptance.
+    expect(dueOf(at(null), "Cal. Civ. Code § 9356")).toBe("2027-01-13");
+    // Other states ignore the field: Texas dates the same with or without it.
+    const tx = (rec: string | null) =>
+      stateBondClaim("TX", {
+        tier: "second",
+        lastFurnishedOn: LAST,
+        acceptedOn: ACCEPTED,
+        completionRecordedOn: rec,
+      });
+    expect(tx("2026-12-28")).toEqual(tx(null));
   });
 
   it("Colorado: both steps wait on the published final settlement date, so none is dated", () => {
@@ -480,9 +814,9 @@ describe("state bond claims", () => {
   });
 
   it("names an unsupported state and returns nothing without a state", () => {
-    expect(stateBondClaim("PA", { tier: null, lastFurnishedOn: LAST, acceptedOn: null })).toEqual({
+    expect(stateBondClaim("GA", { tier: null, lastFurnishedOn: LAST, acceptedOn: null })).toEqual({
       kind: "unsupported",
-      state: "PA",
+      state: "GA",
     });
     expect(stateBondClaim("", { tier: null, lastFurnishedOn: LAST, acceptedOn: null })).toBeNull();
   });
@@ -509,7 +843,7 @@ describe("state bond claim reminder on the cash page", () => {
     expect(
       stateBondText(va(), { outstandingCents: 0, retainageHeldCents: 0 }, "2026-09-20", "second"),
     ).toBeNull();
-    const pa = stateBondClaim("PA", { tier: null, lastFurnishedOn: LAST, acceptedOn: null });
+    const pa = stateBondClaim("GA", { tier: null, lastFurnishedOn: LAST, acceptedOn: null });
     expect(pa?.kind).toBe("unsupported");
     expect(stateBondText(pa, owed, "2026-09-20")).toBeNull();
     expect(stateBondText(null, owed, "2026-09-20")).toBeNull();
@@ -531,6 +865,11 @@ describe("state bond claim reminder on the cash page", () => {
       "The next step still open: bring suit on the payment bond by 2027-07-09 (within one year after your last day of labor or material, Va. Code § 2.2-4341(C)).",
     );
     expect(t).toContain("Ask a construction attorney what is left on the bond.");
+    // Exactly 30 days after, the passed step still leads (red team 2026-11-30: `>= -30` → `> -30`
+    // escaped the suite).
+    expect(stateBondText(va(), owed, "2026-11-07", "second")).toContain(
+      "step passed on 2026-10-08",
+    );
     // 31 days after, and the suit still months away: quiet again.
     expect(stateBondText(va(), owed, "2026-11-08", "second")).toBeNull();
     // 45 days before the suit date, it comes back.
@@ -557,5 +896,95 @@ describe("state bond claim reminder on the cash page", () => {
     expect(stateBondText(first, owed, "2027-06-30", "first")).toContain(
       "Bring suit on the payment bond",
     );
+  });
+
+  it("a remote tier reads the statute's own words where it names its claimants (AL, WY, MA)", () => {
+    const al = checked("AL", "remote");
+    expect(al.notes[0]).toContain("any person that has furnished labor, materials, or supplies");
+    const wy = checked("WY", "remote");
+    expect(wy.notes[0]).toContain("W.S. 16-6-112(a)(ii)");
+    const ma = checked("MA", "remote");
+    expect(ma.notes[0]).toContain("pursuant to a contract with the general contractor");
+    expect(ma.notes[0]).toContain("may not reach you");
+    // A state with no words of its own keeps the generic caution.
+    expect(checked("VA", "remote").notes[0]).toContain('how the state reads "subcontractor"');
+  });
+
+  it("reads the excerpts added 2026-11-28 (AZ 20 days, FL retainage conditions, MA half bond, NJ range)", () => {
+    const az = checked("AZ", "second");
+    const pre = az.steps.find((s) => s.act.includes("preliminary twenty-day"));
+    expect(pre?.citation).toContain("§ 33-992.01(C), (E)");
+    expect(pre?.rule).toContain("within 20 days after you first furnish");
+    expect(pre?.dueOn).toBeNull();
+    expect(STATE_BOND_RULES.FL?.notes.join(" ")).toContain("120 days after one is (§ 255.05(10))");
+    expect(STATE_BOND_RULES.MA?.notes.join(" ")).toContain(
+      "at least one-half of the contract price",
+    );
+    expect(STATE_BOND_RULES.NJ?.law).toBe("N.J.S.A. 2A:44-143 to 2A:44-148");
+  });
+
+  it("keeps its copy of isCalendarDate in step with calendar-date.ts", () => {
+    for (const d of [
+      "2026-02-28",
+      "2028-02-29",
+      "2026-02-29",
+      "2026-02-30",
+      "2026-13-01",
+      "2026-00-10",
+      "0026-03-02",
+      "1900-01-01",
+      "1899-12-31",
+      "2026-3-2",
+      "garbage",
+      "",
+      null,
+      20260302,
+    ]) {
+      expect(isCalendarDay(d), String(d)).toBe(isCalendarDate(d));
+    }
+  });
+
+  it("reads a stored date that is not a calendar day as not entered (red team 2026-11-30)", () => {
+    // The API checked only the shape before 2026-11-27, so an older row can hold 2026-13-01 or
+    // 2026-02-30. The first threw a RangeError (taking the cash page down); the second rolled over to
+    // 2 March and dated every step from a day the contractor never entered.
+    for (const bad of ["2026-13-01", "2026-02-30", "garbage"]) {
+      const r = stateBondClaim("VA", { tier: "second", lastFurnishedOn: bad, acceptedOn: bad });
+      expect(r?.kind).toBe("checked");
+      if (r?.kind === "checked") expect(r.dated).toEqual([]);
+      const ky = stateBondClaim("KY", {
+        tier: "second",
+        lastFurnishedOn: LAST,
+        acceptedOn: null,
+        lienFiledOn: bad,
+      });
+      expect(ky).toEqual(checked("KY", "second"));
+      const ca = stateBondClaim("CA", {
+        tier: "second",
+        lastFurnishedOn: LAST,
+        acceptedOn: ACCEPTED,
+        completionRecordedOn: bad,
+        noNoticeRecorded: true,
+        today: bad,
+      });
+      expect(ca?.kind).toBe("checked");
+    }
+  });
+
+  it("names retainage alone only when nothing else is outstanding (red team 2026-11-30)", () => {
+    const ky = checked("KY", "second");
+    const text = (outstandingCents: number) =>
+      stateBondText(ky, { outstandingCents, retainageHeldCents: 400_000 }, "2026-09-20", "second");
+    expect(text(0)).toContain("$4,000.00 of retainage is still held");
+    expect(text(1)).toContain("$4,000.01 is still owed on this job (retainage included)");
+    // One cent of retainage still counts as retainage held, beside other money owed.
+    expect(
+      stateBondText(
+        ky,
+        { outstandingCents: 400_000, retainageHeldCents: 1 },
+        "2026-09-20",
+        "second",
+      ),
+    ).toContain("$4,000.01 is still owed on this job (retainage included)");
   });
 });

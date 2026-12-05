@@ -22,7 +22,7 @@ inputs:
     required: false
     default: ''
   start:
-    description: 'Command that starts the app (e.g. "npm start"). Use with wait-for.'
+    description: 'Command that starts the app (e.g. "npm start"). It runs without a shell, so put pipes, && or $VARS in a package.json script. Use with wait-for.'
     required: false
     default: ''
   wait-for:

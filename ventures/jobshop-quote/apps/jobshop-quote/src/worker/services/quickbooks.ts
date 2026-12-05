@@ -21,6 +21,7 @@ import {
   type TokenStore,
 } from "@qbo-sync";
 import type {
+  QuickBooksCustomersDto,
   QuickBooksItemsDto,
   QuickBooksStatusDto,
   QuoteInvoiceLineDto,
@@ -28,6 +29,7 @@ import type {
 } from "@shared/api";
 import { shopCurrency } from "@shared/currency";
 import { type MemberRole, ROLE_RANK } from "@shared/enums";
+import { invoiceIif, QBD_DEFAULTS, toWindows1252 } from "@shared/qbd-iif";
 import {
   currencyMismatch,
   dueDaysFromTerms,
@@ -52,8 +54,17 @@ import { AppError, badRequest, conflict } from "../lib/errors";
 import { sha256Hex } from "../lib/hash";
 import { openJson, sealJson } from "../lib/token-box";
 import type { QboGateway } from "../ports/accounting";
+import {
+  booksNamesFor,
+  customerKey,
+  rememberBooksNames,
+  resolveBooksName,
+  typedByKey,
+} from "./quickbooks-customers";
+import { clearFileExport, fileExportsFor, recordFileExports } from "./quickbooks-exports";
 import { getQuote } from "./quotes";
 import { getSettings } from "./ratecard";
+import { assertNotSampleQuote } from "./rfq";
 
 const TOKEN_PURPOSE = "qbo-tokens-v1";
 const STATE_TTL_MS = 10 * 60_000;
@@ -84,6 +95,12 @@ async function connectionRow(ctx: AppContext, orgId: string) {
 type ConnectionRow = NonNullable<Awaited<ReturnType<typeof connectionRow>>>;
 
 /** The shop's chosen item, when it was chosen in the company now connected (else null: default). */
+/** The item name an Online import file bills with: the connected company's chosen item, else the default. */
+export async function onlineImportItemName(ctx: AppContext, orgId: string): Promise<string> {
+  const conn = await connectionRow(ctx, orgId);
+  return conn ? (chosenItem(conn)?.name ?? QBO_NAMES.partsItem) : QBO_NAMES.partsItem;
+}
+
 function chosenItem(conn: ConnectionRow): { id: string; name: string } | null {
   return conn.invoiceItemId && conn.invoiceItemRealmId === conn.realmId
     ? { id: conn.invoiceItemId, name: conn.invoiceItemName ?? conn.invoiceItemId }
@@ -291,12 +308,16 @@ export async function quoteQuickBooks(
   quoteId: string,
 ): Promise<QuoteQuickBooksDto> {
   const q = await getQuote(ctx, orgId, quoteId);
-  const [conn, sent, accepted, settings] = await Promise.all([
+  const [conn, sent, accepted, settings, files] = await Promise.all([
     connectionRow(ctx, orgId),
     sentRow(ctx, orgId, quoteId),
     acceptedChoices(ctx, orgId, quoteId),
     getSettings(ctx, orgId),
+    fileExportsFor(ctx, orgId, [quoteId]),
   ]);
+  const booksName = (await booksNamesFor(ctx, orgId, [q.customerCompany])).get(
+    customerKey(q.customerCompany),
+  );
   return {
     available: ctx.qbo !== null,
     connected: conn !== undefined,
@@ -314,14 +335,60 @@ export async function quoteQuickBooks(
     docNumber: qboDocNumber(q.quoteNumber, q.revNumber),
     memo: invoiceMemo(q),
     defaultDueDays: dueDaysFromTerms(settings.quoteTerms),
+    inFile: files.get(quoteId) ?? null,
+    booksCustomer: booksName ?? null,
   };
+}
+
+/**
+ * The customer name a single-quote file carries (services/quickbooks-customers.ts): typed in this
+ * request (blank meaning the quote's company), else the remembered name, else the company.
+ */
+async function fileCustomer(
+  ctx: AppContext,
+  orgId: string,
+  company: string,
+  typed: string | undefined,
+): Promise<string> {
+  if (typed !== undefined)
+    return resolveBooksName(company, typedByKey([{ company, booksName: typed }]), new Map());
+  return resolveBooksName(company, new Map(), await booksNamesFor(ctx, orgId, [company]));
+}
+
+/** After a file is built: remember a name typed for this customer (blank forgets it). */
+async function rememberTyped(
+  ctx: AppContext,
+  orgId: string,
+  userId: string | null,
+  company: string,
+  typed: string | undefined,
+) {
+  if (typed !== undefined)
+    await rememberBooksNames(ctx, orgId, userId, [{ company, booksName: typed }]);
+}
+
+/**
+ * "Not imported": forgets that this quote went into a QuickBooks file (docs/QUICKBOOKS.md, "Which
+ * quotes went into a file"), for the bookkeeper whose import failed or who never used the file, so
+ * the quote log's batch card ticks it again. Any member, like the download it undoes; a quote of
+ * another shop is a 404 and nothing is touched. Returns the card's data, now without the note.
+ */
+export async function clearQuoteFileExport(
+  ctx: AppContext,
+  orgId: string,
+  quoteId: string,
+): Promise<QuoteQuickBooksDto> {
+  await getQuote(ctx, orgId, quoteId);
+  await clearFileExport(ctx, orgId, quoteId);
+  return quoteQuickBooks(ctx, orgId, quoteId);
 }
 
 /**
  * A won quote as a QuickBooks Online invoice-import CSV (docs/QUICKBOOKS.md, "Without the
  * connection"): the same plan, number, memo and item name as the send, for a shop whose QuickBooks
- * is not connected (or whose server has no Intuit keys). Records nothing: importing is the
- * bookkeeper's step, and QuickBooks itself says whether the number is already used.
+ * is not connected (or whose server has no Intuit keys). Importing is the bookkeeper's
+ * step and QuickBooks itself says whether the number is already used; the download is recorded
+ * (services/quickbooks-exports.ts) so the batch card can say the quote already went into a file.
  */
 export async function quoteInvoiceCsv(
   ctx: AppContext,
@@ -329,22 +396,25 @@ export async function quoteInvoiceCsv(
   quoteId: string,
   choices: InvoiceChoice[],
   dueDays: number,
+  userId: string | null = null,
+  customerName?: string | undefined,
 ): Promise<{ csv: string; docNumber: string }> {
   const q = await getQuote(ctx, orgId, quoteId);
   if (q.status !== "won") {
     throw conflict("Only a won quote becomes an invoice: record the win first.");
   }
-  const [accepted, settings, conn] = await Promise.all([
+  const [accepted, settings, conn, customer] = await Promise.all([
     acceptedChoices(ctx, orgId, quoteId),
     getSettings(ctx, orgId),
     connectionRow(ctx, orgId),
+    fileCustomer(ctx, orgId, q.customerCompany, customerName),
   ]);
   const plan = planQuoteInvoice(q.lines, choices, accepted);
   if (!plan.ok) throw badRequest(plan.error, plan.missing ? { lines: plan.missing } : undefined);
   const docNumber = qboDocNumber(q.quoteNumber, q.revNumber);
   const csv = invoiceImportCsv({
     docNumber,
-    customer: q.customerCompany,
+    customer,
     invoiceDay: shopDay(ctx.now(), settings.timeZone),
     dueDays,
     memo: invoiceMemo(q),
@@ -352,7 +422,68 @@ export async function quoteInvoiceCsv(
     lines: plan.lines,
   });
   ctx.logger.info("quickbooks.quote_invoice_csv", { orgId, quoteId, lines: plan.lines.length });
+  await recordFileExports(ctx, orgId, userId, "csv", "single", [
+    { quoteId, docNumber, totalCents: plan.totalCents },
+  ]);
+  await rememberTyped(ctx, orgId, userId, q.customerCompany, customerName);
   return { csv, docNumber };
+}
+
+/**
+ * A won quote as a QuickBooks Desktop IIF file (docs/QUICKBOOKS.md, "QuickBooks Desktop"): the same
+ * plan, number and memo as the Online send and CSV, with the customer, item and income account
+ * named as the shop's Desktop lists name them. Recorded like the CSV
+ * (services/quickbooks-exports.ts).
+ */
+export async function quoteInvoiceIif(
+  ctx: AppContext,
+  orgId: string,
+  quoteId: string,
+  body: {
+    choices: InvoiceChoice[];
+    dueDays: number;
+    customerName?: string | undefined;
+    itemName?: string | undefined;
+    incomeAccount?: string | undefined;
+    terms?: string | undefined;
+  },
+  userId: string | null = null,
+): Promise<{ bytes: Uint8Array<ArrayBuffer>; docNumber: string }> {
+  const q = await getQuote(ctx, orgId, quoteId);
+  if (q.status !== "won") {
+    throw conflict("Only a won quote becomes an invoice: record the win first.");
+  }
+  const [accepted, settings, customer] = await Promise.all([
+    acceptedChoices(ctx, orgId, quoteId),
+    getSettings(ctx, orgId),
+    fileCustomer(ctx, orgId, q.customerCompany, body.customerName),
+  ]);
+  const plan = planQuoteInvoice(q.lines, body.choices, accepted);
+  if (!plan.ok) throw badRequest(plan.error, plan.missing ? { lines: plan.missing } : undefined);
+  const docNumber = qboDocNumber(q.quoteNumber, q.revNumber);
+  let iif: string;
+  try {
+    iif = invoiceIif({
+      docNumber,
+      customer,
+      invoiceDay: shopDay(ctx.now(), settings.timeZone),
+      dueDays: body.dueDays,
+      memo: invoiceMemo(q),
+      itemName: body.itemName || QBD_DEFAULTS.item,
+      incomeAccount: body.incomeAccount || QBD_DEFAULTS.incomeAccount,
+      terms: body.terms,
+      lines: plan.lines,
+    });
+  } catch (e) {
+    // The only refusals left are names QuickBooks Desktop would cut short: say which.
+    throw badRequest(e instanceof Error ? e.message : "This invoice cannot be written as IIF");
+  }
+  ctx.logger.info("quickbooks.quote_invoice_iif", { orgId, quoteId, lines: plan.lines.length });
+  await recordFileExports(ctx, orgId, userId, "iif", "single", [
+    { quoteId, docNumber, totalCents: plan.totalCents },
+  ]);
+  await rememberTyped(ctx, orgId, userId, q.customerCompany, body.customerName);
+  return { bytes: toWindows1252(iif), docNumber };
 }
 
 /** The connected company's books, or a 409 when there is no connection. */
@@ -384,6 +515,32 @@ export async function listInvoiceItems(
     };
   } catch (e) {
     rethrowQbo(e, "the item list");
+  }
+}
+
+/**
+ * The connected company's active customers and jobs, read live, so the estimator picks the name the
+ * books already use instead of typing a near-copy that QuickBooks would add as a second customer.
+ * Names go to the browser only; logs carry the count.
+ */
+export async function listBooksCustomers(
+  ctx: AppContext,
+  orgId: string,
+): Promise<QuickBooksCustomersDto> {
+  const { books } = await connectedBooks(ctx, orgId);
+  try {
+    const { customers, truncated } = await books.listCustomers();
+    ctx.logger.info("quickbooks.customers_listed", { orgId, count: customers.length, truncated });
+    return {
+      customers: customers.map((c) => ({
+        name: c.fullName,
+        company: c.companyName ?? null,
+        job: c.job,
+      })),
+      truncated,
+    };
+  } catch (e) {
+    rethrowQbo(e, "the customer list");
   }
 }
 
@@ -460,6 +617,33 @@ async function partsItem(books: AccountingSync, conn: ConnectionRow) {
   });
 }
 
+/**
+ * The QuickBooks customer a sent invoice goes to: the name the shop's books use (typed on the card,
+ * else remembered, else the quote's company), found by its display name. An existing customer is
+ * used as it is: the shop's own record in QuickBooks is never edited. A name QuickBooks lacks is
+ * added, with the quote's company as its company name, as the import would add it. A
+ * "Customer:Job" name (the form Desktop files use) is found by the job's own name, which QuickBooks
+ * Online keeps unique across customers and jobs, and is never created: a job made here would be a
+ * top-level customer, not a job under the parent, so the estimator is asked to add it in
+ * QuickBooks first.
+ */
+async function sendCustomer(books: AccountingSync, booksName: string, company: string) {
+  const name = booksName.trim().slice(0, 500);
+  const colon = name.lastIndexOf(":");
+  if (colon >= 0) {
+    const job = name.slice(colon + 1).trim();
+    const found = job ? await books.findCustomerByDisplayName(job) : null;
+    if (found) return found;
+    throw conflict(
+      `QuickBooks has no customer or job named "${job || name}". Add the job under its customer in QuickBooks, then send again, or type the customer's name without a job.`,
+    );
+  }
+  return (
+    (await books.findCustomerByDisplayName(name)) ??
+    (await books.upsertCustomer({ displayName: name, companyName: company.trim().slice(0, 100) }))
+  );
+}
+
 /** Stable per quote and shop, so a retry after a lost response is the same create to QuickBooks. */
 async function invoiceRequestId(orgId: string, quoteId: string) {
   return (await sha256Hex(`jobshop-quote/qbo-invoice/${orgId}/${quoteId}`)).slice(0, 32);
@@ -471,12 +655,14 @@ export async function sendQuoteInvoice(
   quoteId: string,
   userId: string,
   choices: InvoiceChoice[],
+  customerName?: string | undefined,
 ): Promise<QuoteQuickBooksDto> {
   const qbo = gatewayOrThrow(ctx);
   const q = await getQuote(ctx, orgId, quoteId);
   if (q.status !== "won") {
     throw conflict("Only a won quote becomes an invoice: record the win first.");
   }
+  await assertNotSampleQuote(ctx, orgId, q.rfqId, "sent to QuickBooks");
   const conn = await connectionRow(ctx, orgId);
   if (!conn) throw conflict("Connect QuickBooks first (an admin can do it on the rate card page).");
   const existing = await sentRow(ctx, orgId, quoteId);
@@ -485,7 +671,10 @@ export async function sendQuoteInvoice(
   const accepted = await acceptedChoices(ctx, orgId, quoteId);
   const plan = planQuoteInvoice(q.lines, choices, accepted);
   if (!plan.ok) throw badRequest(plan.error, plan.missing ? { lines: plan.missing } : undefined);
-  const settings = await getSettings(ctx, orgId);
+  const [settings, booksName] = await Promise.all([
+    getSettings(ctx, orgId),
+    fileCustomer(ctx, orgId, q.customerCompany, customerName),
+  ]);
   const docNumber = qboDocNumber(q.quoteNumber, q.revNumber);
   const billed: QuoteInvoiceLineDto[] = plan.lines.map((l) => ({
     lineId: l.lineId,
@@ -493,6 +682,7 @@ export async function sendQuoteInvoice(
     description: l.description,
     quantity: l.quantity,
     unitPriceCents: l.unitPriceCents,
+    ...(l.unitPriceMills != null ? { unitPriceMills: l.unitPriceMills } : {}),
     totalCents: l.totalCents,
   }));
 
@@ -510,11 +700,7 @@ export async function sendQuoteInvoice(
     }
     if (!invoice) {
       const item = await partsItem(books, conn);
-      // An existing customer is used as it is: the shop's own record in QuickBooks is never edited.
-      const name = q.customerCompany.trim().slice(0, 500);
-      const customer =
-        (await books.findCustomerByDisplayName(name)) ??
-        (await books.upsertCustomer({ displayName: name, companyName: name.slice(0, 100) }));
+      const customer = await sendCustomer(books, booksName, q.customerCompany);
       invoice = await books.createInvoice({
         customerId: customer.id,
         docNumber,
@@ -526,7 +712,9 @@ export async function sendQuoteInvoice(
           itemId: item.id,
           description: l.description,
           qty: l.quantity,
-          unitPriceCents: l.unitPriceCents,
+          // A rate to the tenth of a cent is not whole cents: send the quantity and the amount, and
+          // QuickBooks shows the rate as amount ÷ quantity (the same price each, exactly).
+          ...(l.unitPriceMills == null ? { unitPriceCents: l.unitPriceCents } : {}),
           amountCents: l.totalCents,
         })),
       });
@@ -548,6 +736,7 @@ export async function sendQuoteInvoice(
       sentBy: userId,
     })
     .onConflictDoNothing();
+  await rememberTyped(ctx, orgId, userId, q.customerCompany, customerName);
   ctx.logger.info("quickbooks.quote_invoice_sent", { orgId, quoteId, invoiceId });
   return quoteQuickBooks(ctx, orgId, quoteId);
 }

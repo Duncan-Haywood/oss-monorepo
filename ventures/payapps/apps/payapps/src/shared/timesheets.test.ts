@@ -99,6 +99,16 @@ describe("computeWeek", () => {
     expect(w.rows[1]?.wagesCents).toBe(23_100);
   });
 
+  it("reads the seven days of the week and nothing past them", () => {
+    // A row carrying an eighth entry (a stale client, a day off the end) adds no hours or pay.
+    const w = computeWeek(
+      [ana],
+      [{ workerId: "w1", projectId: "A", sovLineId: null, hours: [800, 0, 0, 0, 0, 0, 0, 800] }],
+    );
+    expect(w.workers[0]).toMatchObject({ total: 800, byDay: [800, 0, 0, 0, 0, 0, 0] });
+    expect(w.totals.hours).toBe(800);
+  });
+
   it("keeps hours with no rate and counts nothing for them", () => {
     const w = computeWeek(
       [ana, ben],

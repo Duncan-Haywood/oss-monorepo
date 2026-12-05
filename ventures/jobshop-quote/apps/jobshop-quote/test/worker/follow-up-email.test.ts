@@ -228,4 +228,47 @@ describe("follow-up email", () => {
     );
     expect(testFakes.email.sent).toHaveLength(0);
   });
+
+  it("starts from the shop's follow-up template when an admin saved one", async () => {
+    const t = await setupTenant();
+    const q = await sentQuote(t);
+    const settings = (body: Record<string, unknown>, as = t.userId) =>
+      api(t.path("/settings"), { method: "PATCH", as, json: body });
+
+    const before = await form(t, q.id);
+    expect(before).toMatchObject({ fromTemplate: false, canSaveTemplate: true });
+    expect(before.templateFacts).toMatchObject({
+      customerName: "Sam Buyer",
+      quoteLabel: `Q-${q.quoteNumber}`,
+      sentDay: today(),
+      shopName: "Test Shop",
+    });
+
+    // A typo is refused with the placeholder named, and nothing is saved.
+    const typo = await settings({ followUpTemplate: "Hi {contct}, about {quote}" });
+    expect(typo.status).toBe(400);
+    expect(await typo.text()).toContain("{contct}");
+
+    const saved = await json<{ followUpTemplate: string | null }>(
+      settings({ followUpTemplate: "Hi {contact},\r\n\r\nAny news on {quote} ({sent})?\r\n\r\n" }),
+    );
+    expect(saved.followUpTemplate).toBe("Hi {contact},\n\nAny news on {quote} ({sent})?");
+    const after = await form(t, q.id);
+    expect(after.fromTemplate).toBe(true);
+    expect(after.defaultMessage).toBe(
+      `Hi Sam Buyer,\n\nAny news on Q-${q.quoteNumber} (${today()})?`,
+    );
+
+    // Estimators get the template but may not change it; the settings PATCH stays admin-only.
+    const estimator = await addMember(t.orgId, "estimator");
+    const theirs = await form(t, q.id, estimator);
+    expect(theirs).toMatchObject({ fromTemplate: true, canSaveTemplate: false });
+    expect((await settings({ followUpTemplate: "Hey {contact}" }, estimator)).status).toBe(403);
+
+    // Clearing it brings the built-in draft back.
+    await json(settings({ followUpTemplate: null }));
+    const cleared = await form(t, q.id);
+    expect(cleared.fromTemplate).toBe(false);
+    expect(cleared.defaultMessage).toContain("I'm following up on our quote");
+  });
 });

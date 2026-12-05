@@ -24,47 +24,103 @@ const fixture = (n: string) =>
   new Uint8Array(readFileSync(new URL(`../../../test/fixtures/${n}`, import.meta.url)));
 
 // The engine in Node: the same WebAssembly build and English model the app serves under /ocr/.
+// Each test that reads real pictures gets its own engine (a Tesseract worker thread), so the three
+// run at once instead of one after another: 7 page reads at ~2.5 s each were 18 s of the unit suite's
+// 19 s wall clock, all in this file (docs/history/payapps-ocr-tests-perf-2026-11-29.md). An engine of
+// its own also keeps one test's setParameters from landing between another's read calls.
 const require = createRequire(import.meta.url);
 const langPath = `${dirname(require.resolve("@tesseract.js-data/eng/package.json"))}/4.0.0_best_int`;
-let engine: Promise<Awaited<ReturnType<typeof import("tesseract.js")["createWorker"]>>> | null =
-  null;
-const tesseract: Ocr = async ({ image, dpi, upsideDown }) => {
-  const { createWorker, OEM, PSM } = await import("tesseract.js");
-  engine ??= createWorker("eng", OEM.LSTM_ONLY, { langPath, cacheMethod: "none", gzip: true });
-  const w = await engine;
-  await w.setParameters({
-    tessedit_pageseg_mode: PSM.AUTO,
-    user_defined_dpi: String(dpi),
-    preserve_interword_spaces: "1",
-  });
-  const r = await w.recognize(
-    Buffer.from(image.bytes),
-    upsideDown ? { rotateRadians: Math.PI } : {},
-    { blocks: true, text: false },
-  );
-  return linesFromTesseract(r.data.blocks as unknown as TesseractBlock[]);
-};
+type TesseractWorker = Awaited<ReturnType<typeof import("tesseract.js")["createWorker"]>>;
+const engines: Promise<TesseractWorker>[] = [];
+function tesseractEngine(): Ocr {
+  let engine: Promise<TesseractWorker> | null = null;
+  return async ({ image, dpi, upsideDown }) => {
+    const { createWorker, OEM, PSM } = await import("tesseract.js");
+    if (!engine) {
+      engine = createWorker("eng", OEM.LSTM_ONLY, { langPath, cacheMethod: "none", gzip: true });
+      engines.push(engine);
+    }
+    const w = await engine;
+    await w.setParameters({
+      tessedit_pageseg_mode: PSM.AUTO,
+      user_defined_dpi: String(dpi),
+      preserve_interword_spaces: "1",
+    });
+    const r = await w.recognize(
+      Buffer.from(image.bytes),
+      upsideDown ? { rotateRadians: Math.PI } : {},
+      { blocks: true, text: false },
+    );
+    return linesFromTesseract(r.data.blocks as unknown as TesseractBlock[]);
+  };
+}
 afterAll(async () => {
-  if (engine) await (await engine).terminate();
+  await Promise.all(engines.map(async (e) => (await e).terminate()));
 });
 
-describe("scans with no text layer, read by Tesseract", () => {
-  // The same bid breakdown as bid-breakdown-chrome.pdf: 48 lines, $1,120,223.00, tilted 1.5 degrees.
-  for (const [name, kind] of [
-    ["sov-scan-pictures-jpeg.pdf", "grey JPEG pages"],
-    ["sov-scan-pictures-g4.pdf", "black-and-white CCITT Group 4 pages"],
-  ] as const) {
-    it(`reads every line and the sheet's total from ${kind}`, { timeout: 120_000 }, async () => {
-      const pages: number[] = [];
-      const r = await importSovFile(name, fixture(name), {
-        ocr: tesseract,
-        onOcrProgress: (page, of) => pages.push(page, of),
+describe.concurrent("scans read by Tesseract", () => {
+  describe("scans with no text layer, read by Tesseract", () => {
+    // The same bid breakdown as bid-breakdown-chrome.pdf: 48 lines, $1,120,223.00, tilted 1.5 degrees.
+    for (const [name, kind] of [
+      ["sov-scan-pictures-jpeg.pdf", "grey JPEG pages"],
+      ["sov-scan-pictures-g4.pdf", "black-and-white CCITT Group 4 pages"],
+    ] as const) {
+      it(`reads every line and the sheet's total from ${kind}`, { timeout: 120_000 }, async () => {
+        const pages: number[] = [];
+        const r = await importSovFile(name, fixture(name), {
+          ocr: tesseractEngine(),
+          onOcrProgress: (page, of) => pages.push(page, of),
+        });
+        if (!r.ok) throw new Error(r.error);
+        expect(pages).toEqual([1, 2, 2, 2]);
+        expect(r.scanned).toBe(true);
+        expect(r.notes[0]).toMatch(/^Read from the scan's pictures by OCR in your browser/);
+        // Every line and the sheet's own total, through whatever this Tesseract build misreads.
+        expect(r.lines).toHaveLength(48);
+        expect(r.totalCents).toBe(112_022_300);
+        expect(r.lines[0]).toMatchObject({
+          description: "Mobilization, bonds and insurance",
+          originalCents: 1_850_000,
+        });
+        expect(r.lines[47]?.originalCents).toBe(4_625_050);
+        expect(r.checks).toEqual([]);
+        if (kind === "grey JPEG pages") {
+          // Item numbers come through, with an OCR slip: the first one's spaces are lost.
+          expect(r.lines[0]?.itemNumber).toBe("011000");
+          expect(r.lines[2]?.itemNumber).toBe("26 01 00");
+        } else {
+          // The comma in $9,200.00 read as a full stop, put right and said so; the cost-code column
+          // reads too unevenly to be a column ("011000", "26 0100", "26 02 00"), so lines are numbered.
+          expect(r.lines[1]?.originalCents).toBe(920_000);
+          expect(r.notes).toContain(
+            "One amount was read as 9.200.00, the comma before the thousands read as a full stop: no amount is written that way, so it was read with the comma. Check it on the paper.",
+          );
+          expect(r.notes).toContain("48 lines had no item number and were numbered in order.");
+        }
       });
+    }
+  });
+
+  describe("a scan on its side, read by Tesseract", () => {
+    it("reads a page on its side and a picture stored on its side", {
+      timeout: 180_000,
+    }, async () => {
+      // sov-scan-pictures-g4.pdf's pages turned: page 1 shows the sheet on its side (text running
+      // down, which Tesseract reads as it is); page 2's picture holds it the other way (text running
+      // up, read half turned) and is placed upright on the page.
+      const turns: boolean[] = [];
+      const tesseract = tesseractEngine();
+      const engine: Ocr = (r) => {
+        turns.push(r.upsideDown === true);
+        return tesseract(r);
+      };
+      const r = await importSovFile(
+        "sov-scan-pictures-sideways.pdf",
+        fixture("sov-scan-pictures-sideways.pdf"),
+        { ocr: engine },
+      );
       if (!r.ok) throw new Error(r.error);
-      expect(pages).toEqual([1, 2, 2, 2]);
-      expect(r.scanned).toBe(true);
-      expect(r.notes[0]).toMatch(/^Read from the scan's pictures by OCR in your browser/);
-      // Every line and the sheet's own total, through whatever this Tesseract build misreads.
+      expect(turns).toEqual([false, false, true]);
       expect(r.lines).toHaveLength(48);
       expect(r.totalCents).toBe(112_022_300);
       expect(r.lines[0]).toMatchObject({
@@ -73,53 +129,10 @@ describe("scans with no text layer, read by Tesseract", () => {
       });
       expect(r.lines[47]?.originalCents).toBe(4_625_050);
       expect(r.checks).toEqual([]);
-      if (kind === "grey JPEG pages") {
-        // Item numbers come through, with an OCR slip: the first one's spaces are lost.
-        expect(r.lines[0]?.itemNumber).toBe("011000");
-        expect(r.lines[2]?.itemNumber).toBe("26 01 00");
-      } else {
-        // The comma in $9,200.00 read as a full stop, put right and said so; the cost-code column
-        // reads too unevenly to be a column ("011000", "26 0100", "26 02 00"), so lines are numbered.
-        expect(r.lines[1]?.originalCents).toBe(920_000);
-        expect(r.notes).toContain(
-          "One amount was read as 9.200.00, the comma before the thousands read as a full stop: no amount is written that way, so it was read with the comma. Check it on the paper.",
-        );
-        expect(r.notes).toContain("48 lines had no item number and were numbered in order.");
-      }
+      expect(r.notes).toContain(
+        "Page 1 of the scan lies on its side or upside down, so it was read turned the right way up.",
+      );
     });
-  }
-});
-
-describe("a scan on its side, read by Tesseract", () => {
-  it("reads a page on its side and a picture stored on its side", {
-    timeout: 180_000,
-  }, async () => {
-    // sov-scan-pictures-g4.pdf's pages turned: page 1 shows the sheet on its side (text running
-    // down, which Tesseract reads as it is); page 2's picture holds it the other way (text running
-    // up, read half turned) and is placed upright on the page.
-    const turns: boolean[] = [];
-    const engine: Ocr = (r) => {
-      turns.push(r.upsideDown === true);
-      return tesseract(r);
-    };
-    const r = await importSovFile(
-      "sov-scan-pictures-sideways.pdf",
-      fixture("sov-scan-pictures-sideways.pdf"),
-      { ocr: engine },
-    );
-    if (!r.ok) throw new Error(r.error);
-    expect(turns).toEqual([false, false, true]);
-    expect(r.lines).toHaveLength(48);
-    expect(r.totalCents).toBe(112_022_300);
-    expect(r.lines[0]).toMatchObject({
-      description: "Mobilization, bonds and insurance",
-      originalCents: 1_850_000,
-    });
-    expect(r.lines[47]?.originalCents).toBe(4_625_050);
-    expect(r.checks).toEqual([]);
-    expect(r.notes).toContain(
-      "Page 1 of the scan lies on its side or upside down, so it was read turned the right way up.",
-    );
   });
 });
 

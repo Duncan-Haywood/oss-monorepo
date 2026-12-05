@@ -4,6 +4,7 @@ seo_title: "Bid leveling bug: a negative quantity ranked as the lowest bid"
 date: 2026-11-04
 tags: [construction, wall-framing-takeoff, bid-leveling, bugs]
 description: "Probing our bid-leveling code: a negative quantity, a repeated bidder, or leaving out a line a rival priced as a lump sum could change who looked cheapest."
+folded_into: writing/how-to-level-subcontractor-bids-short-quantities-exclusions-and-lump-sums/
 ---
 
 Bid leveling lines up each subcontractor's bid against the quantities in a

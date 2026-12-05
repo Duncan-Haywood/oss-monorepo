@@ -1,6 +1,6 @@
 # Data Processing Agreement
 
-**Version 2026-11-26** · Maris Stella Labs LLC
+**Version 2026-12-01** · Maris Stella Labs LLC
 
 This Data Processing Agreement (the "**DPA**") forms part of the Terms of Service (the "**Agreement**") between **Maris Stella Labs LLC**, a Colorado limited liability company ("**Provider**"), and the firm or company that holds an account for the e-invoice workspace and API (the "**Service**") ("**Customer**"). It applies automatically, without a signature, whenever Provider processes Customer Personal Data on Customer's behalf and that processing is subject to the EU GDPR, the UK GDPR or the Swiss Federal Act on Data Protection. A Customer that wants a copy signed by both parties can ask at hello@marisstella.app; the signed copy has the same terms.
 
@@ -136,7 +136,7 @@ Provider shall:
 | | |
 | --- | --- |
 | Categories of data subjects | People named in the invoices Customer sends: contacts at sellers and buyers, sole traders and other individuals who issue or receive invoices, and payees. People named in the client records Customer creates, where a client is an individual or a sole trader |
-| Categories of personal data | In invoices (read in memory only, not stored): names, postal and email addresses, phone numbers, VAT and tax identifiers, bank account identifiers (IBAN, BIC), references and the goods or services and amounts invoiced. In client records (stored): client name, country, VAT identifier and Customer's own reference. In the check history (stored): file names Customer chose, file sizes, SHA-256 hashes of the files, pass or fail, rule ids and fix ids. In explanations: the text of a finding, which can quote one value from the invoice, such as a date, a code or an identifier |
+| Categories of personal data | In invoices (read in memory only, not stored): names, postal and email addresses, phone numbers, VAT and tax identifiers, bank account identifiers (IBAN, BIC), references and the goods or services and amounts invoiced. In client records (stored): client name, country, VAT identifier, Customer's own reference and, if Customer sets it, a size class (above or below the country's e-invoicing threshold) used to show the client's e-invoicing start date. In the check history (stored): file names Customer chose, file sizes, SHA-256 hashes of the files, pass or fail, rule ids and fix ids. In explanations: the text of a finding, which can quote one value from the invoice, such as a date, a code or an identifier |
 | Sensitive data | None is needed or expected. Customer should not send invoices that reveal special categories of data (GDPR Article 9) unless it has to; if it does, the measures in Annex II apply, and the invoice is not stored |
 | Frequency of the transfer | Continuous, each time Customer checks an invoice or uses the workspace |
 | Nature of the processing | Parsing each invoice in memory; validating it against the published rules; proposing formal corrections and re-validating them; writing plain-language explanations; storing client records and check history; returning results, corrected files and diffs to Customer; deletion |

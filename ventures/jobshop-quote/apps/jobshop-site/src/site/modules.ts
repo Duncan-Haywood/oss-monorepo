@@ -25,7 +25,9 @@ export function moduleFaqs(launch: Launch, m: ModuleData): readonly ModuleFaq[] 
 
 export function modulePage(ctx: RenderContext, m: ModuleData): Html {
   const others = MODULES.filter((x) => x !== m);
-  const shot = m.shot ? shotFigure(ctx, SHOTS[m.shot.key], m.shot.caption) : "";
+  const shot = [m.shot, ...(m.moreShots ?? [])].flatMap((s) =>
+    s ? [shotFigure(ctx, SHOTS[s.key], s.caption)] : [],
+  );
   return html`<section class="page-head">
   <div class="container narrow">
     <p class="eyebrow"><span class="dot" aria-hidden="true"></span>${ctx.launch.open ? "In the app today" : "Built · in development"}</p>

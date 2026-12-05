@@ -42,10 +42,21 @@ export const rfqs = sqliteTable(
       .$defaultFn(() => []),
     extractedAt: ts("extracted_at"),
     /**
+     * The email text's length when it was last read (Extract / Re-extract): text a later email
+     * appends past it is "new since the last read" (shared/since-read.ts). Null before the first
+     * read and for RFQs read before this was recorded; reset to 0 when the text is cleared.
+     */
+    readBodyChars: integer("read_body_chars"),
+    /**
      * When the AI first read this RFQ: the moment it counted against the plan's monthly RFQ
      * allowance (services/billing.ts). Set once; re-extraction never counts again.
      */
     countedAt: ts("counted_at"),
+    /**
+     * The sample RFQ a new shop can try (shared/sample-rfq.ts): invented customer and parts, read by
+     * the rule reader (no AI, no allowance), shown with a banner and removable with its quotes.
+     */
+    isSample: bool("is_sample").notNull().default(false),
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),

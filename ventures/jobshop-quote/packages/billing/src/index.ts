@@ -10,6 +10,7 @@ export * from "./paddle.ts";
 export * from "./paddle-catalog.ts";
 export * from "./paddle-checkout-page.ts";
 export * from "./paddle-key.ts";
+export * from "./paddle-webhook.ts";
 export * from "./period.ts";
 export * from "./price-keys.ts";
 export * from "./pricing.ts";

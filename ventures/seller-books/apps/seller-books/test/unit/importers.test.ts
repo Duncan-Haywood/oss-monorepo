@@ -15,6 +15,7 @@ import {
 import { parseSquareTransactions } from "@worker/services/importers/square";
 import { parseTiktokShopStatement } from "@worker/services/importers/tiktok";
 import { parseVenmoStatement } from "@worker/services/importers/venmo";
+import { parseWalmartReconReport } from "@worker/services/importers/walmart";
 import { parseWhatnotOrdersReport } from "@worker/services/importers/whatnot";
 import { describe, expect, it } from "vitest";
 
@@ -76,11 +77,63 @@ describe("eBay transaction report", () => {
     expect(refund ? refund.refundCents - -sumFees(refund.fees) : 0).toBe(-(refund?.netCents ?? 0));
   });
 
+  // eBay's reconciliation page (help id 4847, read 2026-12-02): Claim is "Charges or credits related to eBay
+  // Money Back Guarantee (eMBG) refunds"; Payment dispute is a buyer asking their bank for the money back.
+  describe("claims and payment disputes", () => {
+    const text = fixture("ebay-transaction-report.csv");
+    const refundLine = text.split("\n").find((l) => l.includes('"Refund"')) ?? "";
+    // The fixture without its Refund row, so each case adds exactly one row of its own.
+    const header = text.split("\n").filter((l) => !l.includes('"Refund"'));
+    const withRow = (row: string) => parseEbayTransactionReport([...header, row].join("\n"));
+    const asType = (type: string) => refundLine.replace('"Refund"', `"${type}"`);
+    const asCredit = (type: string) =>
+      asType(type).replace('"-39.06"', '"45.00"').replace('"-48.30"', '"45.00"');
+
+    it("books a claim or payment dispute that pays the buyer as a refund, like a Refund row", () => {
+      for (const type of ["Claim", "Payment dispute"]) {
+        const refunds = withRow(asType(type)).sales.filter((x) => x.kind === "refund");
+        expect(refunds, type).toHaveLength(1);
+        expect(refunds[0], type).toMatchObject({ refundCents: 4500, netCents: -3906 });
+        expect(withRow(asType(type)).charges.some((c) => c.description?.startsWith(type))).toBe(
+          false,
+        );
+      }
+    });
+
+    it("books a claim or dispute credited to the seller as a reversed return, not a second refund", () => {
+      for (const type of ["Claim", "Payment dispute"]) {
+        const parsed = withRow(asCredit(type));
+        expect(
+          parsed.sales.filter((x) => x.kind === "refund"),
+          type,
+        ).toEqual([
+          expect.objectContaining({
+            orderId: "01-11111-22222",
+            date: "2026-02-02",
+            refundCents: -4500,
+            netCents: 4500,
+            fees: [],
+          }),
+        ]);
+        expect(
+          parsed.charges.some((c) => c.description?.startsWith(type)),
+          type,
+        ).toBe(false);
+      }
+      // A buyer's dispute and the seller's win, both in one file, leave returns at zero (as Shopify's do).
+      const both = withRow(`${asType("Payment dispute")}\n${asCredit("Payment dispute")}`);
+      const refunds = both.sales.filter((x) => x.kind === "refund");
+      expect(refunds.reduce((sum, x) => sum + x.refundCents, 0)).toBe(0);
+    });
+  });
+
   it("turns labels and promoted-listing fees into account charges", () => {
     expect(r.charges.map((c) => [c.kind, c.amountCents, c.date])).toEqual([
       ["shipping_label", 875, "2026-01-06"],
       ["advertising", 1240, "2026-01-31"],
     ]);
+    // The label belongs to order 01-11111-22222; the fee row's "--" is eBay's empty cell, not an order number.
+    expect(r.charges.map((c) => c.orderId)).toEqual(["01-11111-22222", null]);
   });
 
   it("gives every row a stable id so a re-import is detected", () => {
@@ -961,5 +1014,86 @@ describe("Cash App activity", () => {
     expect(() => parseCashAppReport("Date,Amount\n2026-01-01,5")).toThrow(ImportFormatError);
     // A Venmo statement is not mistaken for a Cash App file.
     expect(() => parseCashAppReport(fixture("venmo-statement.csv"))).toThrow(ImportFormatError);
+  });
+});
+
+describe("Walmart Marketplace reconciliation report (one row per amount)", () => {
+  const r = parseWalmartReconReport(fixture("walmart-recon-report.csv"));
+  const orders = r.sales.filter((s) => s.kind === "order");
+
+  it("puts each order line's amount rows back together as one sale", () => {
+    expect(r.platform).toBe("walmart");
+    expect(r.rowCount).toBe(19);
+    expect(orders.map((o) => [o.date, o.orderId, o.sku, o.quantity])).toEqual([
+      ["2026-03-03", "200000000000001", "LEGO-1021", 1],
+      ["2026-03-05", "200000000000002", "MUG-SET", 2],
+    ]);
+    const [own, wfs] = orders;
+    // Goods and buyer-paid shipping are income; the tax Walmart withheld to remit is not, and nets out.
+    expect(own).toMatchObject({ itemCents: 2498, shippingChargedCents: 599, salesTaxCents: 206 });
+    expect(own?.fees.map((f) => [f.kind, f.amountCents])).toEqual([
+      ["commission", 375],
+      ["commission", 90],
+    ]);
+    expect(own?.netCents).toBe(2498 + 599 - 375 - 90);
+    expect(wfs?.fees.map((f) => [f.kind, f.amountCents])).toEqual([
+      ["commission", 600],
+      ["fulfillment", 710],
+    ]);
+    expectReconciles(r.sales);
+    expect(r.warnings.some((w) => w.includes("more tax than Walmart withheld"))).toBe(false);
+  });
+
+  it("books a return as a refund of goods and shipping, with the commission credited back", () => {
+    const refund = r.sales.find((s) => s.kind === "refund");
+    expect(refund).toMatchObject({
+      date: "2026-03-09",
+      orderId: "200000000000001",
+      refundCents: 2498,
+    });
+    expect(refund?.fees).toEqual([
+      { kind: "commission", amountCents: -375, sourceColumn: "Amount (Commission on Product)" },
+    ]);
+    expect(refund?.netCents).toBe(-2498 + 375);
+  });
+
+  it("reads sizes, not signs, on sale and refund rows", () => {
+    // A report that writes every amount as positive gives the same books.
+    const unsigned = fixture("walmart-recon-report.csv").replace(/,-(\d)/g, ",$1");
+    const u = parseWalmartReconReport(unsigned);
+    expect(u.sales.map((s) => [s.kind, s.itemCents, s.refundCents, s.fees])).toEqual(
+      r.sales.map((s) => [s.kind, s.itemCents, s.refundCents, s.fees]),
+    );
+  });
+
+  it("turns adjustments into charges: WFS storage as fulfillment, a reimbursement as a credit", () => {
+    expect(r.charges.map((c) => [c.date, c.kind, c.amountCents])).toEqual([
+      ["2026-03-12", "fulfillment", 425],
+      ["2026-03-13", "other", -1200],
+    ]);
+    expect(r.warnings.some((w) => w.startsWith("1 reimbursements"))).toBe(true);
+    const again = parseWalmartReconReport(fixture("walmart-recon-report.csv"));
+    expect(again.charges.map((c) => c.externalId)).toEqual(r.charges.map((c) => c.externalId));
+    expect(again.sales.map((s) => s.externalId)).toEqual(r.sales.map((s) => s.externalId));
+  });
+
+  it("skips the payment summary and amount types it does not know, saying why", () => {
+    expect(r.skipped.map((s) => s.reason)).toEqual([
+      "PaymentSummary row (money movement, not income)",
+      'Amount type "Brand New Amount" is not one Seller Books reads yet',
+    ]);
+  });
+
+  it("warns when a sale's tax was not withheld, and refuses a file without the long-form columns", () => {
+    const kept = fixture("walmart-recon-report.csv")
+      .split("\n")
+      .filter((l) => !l.includes("TK-INVENTED-02") || !l.includes("Withheld"))
+      .join("\n");
+    expect(
+      parseWalmartReconReport(kept).warnings.some((w) => w.startsWith("1 sales show more tax")),
+    ).toBe(true);
+    expect(() => parseWalmartReconReport("Walmart.com Order #,Gross Sales Revenue\n1,2\n")).toThrow(
+      ImportFormatError,
+    );
   });
 });

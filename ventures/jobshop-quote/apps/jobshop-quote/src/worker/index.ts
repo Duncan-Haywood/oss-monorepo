@@ -2,6 +2,7 @@ import { createApp } from "./app";
 import { createAppContext } from "./context";
 import type { Env } from "./env";
 import { receiveEmail } from "./services/inbound";
+import { remindGettingStarted } from "./services/onboarding-reminders";
 import { expireQuotes } from "./services/quotes";
 import { remindExpiringQuotes } from "./services/quotes/expiry-reminders";
 import { remindFollowUps } from "./services/quotes/follow-ups";
@@ -35,6 +36,8 @@ export default {
         .then(() => remindExpiringQuotes(app))
         // Then each estimator's sent quotes due for a follow-up (follow-ups.ts), once per due day.
         .then(() => remindFollowUps(app))
+        // Then the getting-started reminders to new shops' owners (onboarding-reminders.ts).
+        .then(() => remindGettingStarted(app))
         .then(() => undefined),
     );
   },

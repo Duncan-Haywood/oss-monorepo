@@ -98,7 +98,7 @@ const POAM_LABEL = {
 function requirementBlock(r) {
   const label = Object.hasOwn(POAM_LABEL, r.poam.status) ? POAM_LABEL[r.poam.status] : "";
   return `<section class="requirement" id="${anchor(r.code)}">
-<h4>${r.code}</h4>
+<h4><a href="/${anchor(r.code)}">${r.code}</a></h4>
 <p>${esc(r.text)}</p>
 <p class="muted">${r.kind === "basic" ? "Basic" : "Derived"} requirement · ${r.weight === 0 ? "no points (but no score without it)" : `${r.weight} point${r.weight === 1 ? "" : "s"}`} · ${label} · ${r.objectives.length} objective${r.objectives.length === 1 ? "" : "s"}</p>
 <ul>${r.objectives.map((o) => `<li><span class="muted">${o.id}</span> ${esc(o.text)}</li>`).join("")}</ul>
@@ -192,7 +192,7 @@ objectives of any requirement (${c.mostObjectives.count}).</p>
 <p>Requirement text from ${cite("nist-800-171r2", "NIST SP 800-171 Rev. 2")}; objectives from
 ${cite("nist-800-171a", "NIST SP 800-171A")}, numbered as there ([a], [b], ...); point values from the
 ${cite("dod-methodology", "DoD Assessment Methodology")}; POA&amp;M rule from ${cite("cfr-170-21", "32 CFR 170.21")}.
-The "usually shows" line under each family is our own example, not part of the rule. Jump to a family: ${famLinks}.</p>
+Each requirement number opens its own page. The "usually shows" line under each family is our own example, not part of the rule. Jump to a family: ${famLinks}.</p>
 ${c.families
   .map(
     (

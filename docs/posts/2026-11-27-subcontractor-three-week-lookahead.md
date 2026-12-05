@@ -2,7 +2,7 @@
 title: "A subcontractor's three-week lookahead: keeping your own schedule when the GC's slips"
 seo_title: "Subcontractor three-week lookahead: schedule, sequence and slips"
 date: 2026-11-27
-tags: [for-customers, payapps, construction, scheduling, lookahead, subcontractors, holidays, p6, delays, time-extension]
+tags: [for-customers, payapps, construction, scheduling, lookahead, subcontractors, holidays, p6, delays, time-extension, pay-app-guides, templates]
 description: "A subcontractor's own lookahead: check its sequence, skip holidays, start from the GC's P6 file, move it after a slip, log delays by activity."
 ---
 
@@ -35,6 +35,20 @@ activities, in the order your crews do them, with dates you can defend.
   to come or curing before you cover.
 - **Percent complete, updated weekly.** It should agree with what you bill. If the lookahead says
   rough-in is 30% and the pay application bills 60%, the GC will notice.
+
+### A free spreadsheet to start from
+
+If you want to try this before using any software, the
+[free three-week lookahead template](https://marisstella.app/pay-app-guides/three-week-lookahead-template.html)
+(Excel, and it opens in Google Sheets) has these columns: activity, area, crew, start, workdays,
+the constraint it waits for and whether that has cleared. The finish date is computed in
+workdays, skipping the holidays you list. A 15-day bar grid starts on the Monday of whatever date
+you type, and each row gets a check: a start on a weekend or holiday, work marked not ready that
+starts this week, or work that runs past week 3. The filled-in example is a drywall sub's three
+weeks from Monday 4 January 2027, with Martin Luther King Jr. Day as the holiday. Hang board,
+starting Monday 11 January for 6 workdays, skips the 18th and finishes Tuesday 19 January. The
+spreadsheet plans one job and keeps no history. The rest of this post covers what it leaves out:
+the sequence check, moving everything after a slip, and crews shared across jobs.
 
 ## Check the sequence
 
@@ -161,7 +175,10 @@ for subcontractors, on every plan:
   up, the schedule lists the days and hours per activity, and the delay log (each day's hours,
   weather and the delay as written) prints as a PDF for one activity or all, in a date range. On
   a change order, "Attach the delay log" keeps it with the change order's files as backup. It
-  adds up what was typed and never turns hours into days;
+  adds up what was typed and never turns hours into days. Since 2026-11-29 the same form counts the
+  days the picked log covers (a date with two reports counts once) and, while the change order is
+  pending, one click asks for that many calendar days on it. Whether those days earn time is for
+  your subcontract and the GC; nothing is filled in until you click;
 - the GC's P6 schedule imported (added 2026-11-27): choose the `.xer` file, find your activities
   by ID, name or WBS, and tick them. The file is read in your browser and is not uploaded. Dates,
   percent complete and the driving finish-to-start link come across, and any other links are

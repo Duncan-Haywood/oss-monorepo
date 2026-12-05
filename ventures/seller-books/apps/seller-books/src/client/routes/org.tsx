@@ -12,6 +12,7 @@ import { SELLER_TAX_CAVEATS, sellerSalesTaxRows, totalsBy } from "@shared/sales-
 import { useQuery } from "@tanstack/react-query";
 import { Link, Outlet, useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
+import { EmptyRangeHint } from "../components/empty-range";
 import { GettingStartedCard } from "../components/getting-started";
 import { QuickBooksExport } from "../components/quickbooks-export";
 import { api, orgPath, usd } from "../lib/api";
@@ -83,6 +84,25 @@ export function OrgLayout() {
         </button>
       </aside>
       <main className="flex-1 p-4 md:p-8">
+        {membership?.sample && (
+          <div
+            role="note"
+            className="mb-4 rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
+            data-testid="sample-banner"
+          >
+            <strong>Sample shop.</strong> Every sale, item, fee, expense and trip here is made up,
+            to show what the books do with a seller's own reports; none of it is tax information
+            about anyone. When you are ready, go to{" "}
+            <Link to="/orgs" className="underline">
+              your shops
+            </Link>{" "}
+            and make your own, then delete this one from{" "}
+            <Link to="/o/$orgId/settings" params={{ orgId }} className="underline">
+              Shop settings
+            </Link>
+            .
+          </div>
+        )}
         {/* A user who has not accepted the current documents sees the notice instead of the books. */}
         <LegalGate>
           <Outlet />
@@ -286,7 +306,8 @@ export function PnlPage() {
     queryKey: ["pnl", orgId, from, to],
     queryFn: () => api<PnlReport>(orgPath(orgId, `/reports/pnl?${range}`)),
   });
-  const t = q.data?.total;
+  const rangeHasRows = q.data ? q.data.cells.length > 0 : undefined;
+  const t = rangeHasRows ? q.data?.total : undefined;
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-end gap-3">
@@ -315,6 +336,18 @@ export function PnlPage() {
       <GettingStartedCard orgId={orgId} canEdit={canEdit} />
       <QuickBooksExport orgId={orgId} from={from} to={to} />
       <ErrorText error={q.error} />
+      <EmptyRangeHint
+        orgId={orgId}
+        from={from}
+        to={to}
+        rangeHasRows={rangeHasRows}
+        canEdit={canEdit}
+        what="sales, charges or expenses"
+        onShowYear={(y) => {
+          setFrom(`${y}-01-01`);
+          setTo(`${y}-12-31`);
+        }}
+      />
       {t && (
         <>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">

@@ -5,6 +5,7 @@
 import type {
   EstimateInputBody,
   EstimateLinesBody,
+  EstimateTakeoffPlanBody,
   EstimateUpdateBody,
   WinEstimateBody,
 } from "@shared/api/schemas";
@@ -13,6 +14,7 @@ import type {
   EstimateLineDto,
   EstimateListDto,
   EstimateSummaryDto,
+  EstimateTakeoffPlanDto,
   ProjectDto,
 } from "@shared/api/types";
 import {
@@ -25,16 +27,26 @@ import {
   estimateLabel,
   jobFromEstimate,
   lineProblems,
+  lineVendor,
+  purchaseOrdersFromEstimate,
+  subcontractsFromEstimate,
   winProblems,
 } from "@shared/estimate";
 import { and, asc, desc, eq, inArray, max, ne } from "drizzle-orm";
 import type { AppContext } from "../../context";
-import { estimateAlternates, estimateLines, estimates, organization } from "../../db/schema";
+import {
+  estimateAlternates,
+  estimateLines,
+  estimates,
+  estimateTakeoffPlans,
+  jobCostCommitments,
+  organization,
+} from "../../db/schema";
 import { badRequest, conflict, notFound } from "../../lib/errors";
 import { newId } from "../../lib/ids";
 import type { Tenant } from "../../types";
 import { orgPlan } from "../billing";
-import { setBudgets, setCostTypeBudgets } from "./job-cost";
+import { knownVendors, runBatches, setBudgets, setCostTypeBudgets } from "./job-cost";
 import { addSovLines, createProject } from "./projects";
 
 type EstimateRow = typeof estimates.$inferSelect;
@@ -61,6 +73,7 @@ const lineInput = (l: LineRow): EstimateLineInput => ({
   quantityMilli: l.quantityMilli,
   unit: l.unit,
   unitCostMicros: l.unitCostMicros,
+  vendor: l.vendor,
 });
 
 const alternatesMap = (rows: AlternateRow[]): Alternates =>
@@ -165,11 +178,12 @@ export async function getEstimate(
   orgId: string,
   estimateId: string,
 ): Promise<EstimateDetailDto> {
-  const [row, lines, alts, { plan }] = await Promise.all([
+  const [row, lines, alts, { plan }, vendors] = await Promise.all([
     getRow(ctx, orgId, estimateId),
     linesOf(ctx, orgId, estimateId),
     alternateRowsOf(ctx, orgId, estimateId),
     orgPlan(ctx, orgId),
+    knownVendors(ctx, orgId),
   ]);
   const alternates = alternatesMap(alts);
   const result = computeEstimate(lines.map(lineInput), ratesOf(row), alternates);
@@ -181,6 +195,7 @@ export async function getEstimate(
     quantityMilli: l.quantityMilli,
     unit: l.unit,
     unitCostMicros: l.unitCostMicros,
+    vendor: l.vendor,
     costCents: result.lineCostCents[i] ?? 0,
   }));
   return {
@@ -191,6 +206,7 @@ export async function getEstimate(
     budgetsOnWin: plan.jobCosting,
     alternates,
     acceptedAlternates: alts.filter((a) => a.accepted).map((a) => a.bidItemKey),
+    knownVendors: vendors,
   };
 }
 
@@ -289,6 +305,7 @@ export async function setEstimateLines(
     quantityMilli: l.quantityMilli,
     unit: nullIfBlank(l.unit?.trim()),
     unitCostMicros: l.unitCostMicros,
+    vendor: lineVendor({ category: l.category, vendor: l.vendor }),
   }));
   const problems = lineProblems(lines);
   if (problems.length) throw badRequest(problems.slice(0, 5).join(" "));
@@ -307,7 +324,7 @@ export async function setEstimateLines(
       .where(and(eq(estimateLines.orgId, orgId), eq(estimateLines.estimateId, estimateId))),
     ...chunk(
       lines.map((l, i) => ({ id: newId("esl"), orgId, estimateId, sortOrder: i + 1, ...l })),
-      // D1 caps bound parameters per statement (100); each row binds 10.
+      // D1 caps bound parameters per statement (100); each row binds 11.
       9,
     ).map((rows) => ctx.db.insert(estimateLines).values(rows)),
     ctx.db
@@ -356,13 +373,17 @@ export interface WinResult {
   project: ProjectDto;
   /** False when the plan has no job costing: the budgets were not set (the job's SOV was). */
   budgetsSet: boolean;
+  /** Subcontracts made from the subs' quotes on the estimate (0 without job costing). */
+  subcontractsAdded: number;
+  /** Purchase orders made from the suppliers' quotes on the estimate (0 without job costing). */
+  purchaseOrdersAdded: number;
 }
 
 /**
  * Marks the estimate won and creates its job: the GC, location and contract sum from the estimate,
  * one schedule-of-values line per bid item in the job (the base bid with the accepted alternates) at
  * its price, and (on plans with job costing) each line's cost budget at the item's cost with tax,
- * split by cost type as it was bid.
+ * split by cost type as it was bid, and each sub's quote as a subcontract on its line.
  */
 export async function winEstimate(
   ctx: AppContext,
@@ -373,9 +394,10 @@ export async function winEstimate(
   const { orgId } = tenant;
   const row = await getRow(ctx, orgId, estimateId);
   if (row.status === "won") throw conflict("This estimate is already won");
-  const [lines, alts] = await Promise.all([
+  const [lines, alts, vendors] = await Promise.all([
     linesOf(ctx, orgId, estimateId),
     alternateRowsOf(ctx, orgId, estimateId),
+    knownVendors(ctx, orgId),
   ]);
   const result = computeEstimate(lines.map(lineInput), ratesOf(row), alternatesMap(alts));
   const accepted = [...new Set((input.acceptedAlternates ?? []).map(bidItemKey))];
@@ -463,12 +485,94 @@ export async function winEstimate(
     });
     budgetsSet = true;
   }
-  return { estimate: await getEstimate(ctx, orgId, estimateId), project, budgetsSet };
+  // Each sub's quote as a lower-tier subcontract on its line, committed the day the bid was won, so
+  // the job's cost to come counts it from the start (src/shared/job-cost.ts). A person can change or
+  // delete them like any other commitment.
+  let subcontractsAdded = 0;
+  if (plan.jobCosting && ids.length > 0 && input.subcontracts !== false) {
+    const committedOn = input.decidedOn ?? today(ctx);
+    const reference = estimateLabel(row.number);
+    const rows = subcontractsFromEstimate(lines.map(lineInput), result, accepted, vendors).flatMap(
+      (sub) => {
+        const sovLineId = ids[sub.jobLine];
+        if (!sovLineId) return [];
+        return [
+          {
+            id: newId("jcc"),
+            orgId,
+            projectId: project.id,
+            sovLineId,
+            kind: "subcontract" as const,
+            category: "subcontract" as const,
+            vendor: sub.vendor,
+            reference: `Quote on ${reference}`,
+            description: sub.description,
+            committedOn,
+            amountCents: sub.amountCents,
+            createdBy: tenant.userId,
+          },
+        ];
+      },
+    );
+    // A new job has no commitments yet, and an estimate's lines (at most 1,000) cannot pass the
+    // job's cap. Fourteen bound parameters a row (the timestamps too), so seven rows a statement under D1's 100.
+    await runBatches(
+      ctx,
+      chunk(rows, 7).map((r) => ctx.db.insert(jobCostCommitments).values(r)),
+    );
+    subcontractsAdded = rows.length;
+  }
+  // Each supplier's quote (material with its share of the sales tax, equipment rental) as a purchase
+  // order on its line, the same way: the job's cost to come counts the material bought for it from
+  // the start, and a person edits the amount once the order is placed.
+  let purchaseOrdersAdded = 0;
+  if (plan.jobCosting && ids.length > 0 && input.purchaseOrders !== false) {
+    const committedOn = input.decidedOn ?? today(ctx);
+    const reference = estimateLabel(row.number);
+    const rows = purchaseOrdersFromEstimate(
+      lines.map(lineInput),
+      result,
+      accepted,
+      vendors,
+    ).flatMap((po) => {
+      const sovLineId = ids[po.jobLine];
+      if (!sovLineId) return [];
+      return [
+        {
+          id: newId("jcc"),
+          orgId,
+          projectId: project.id,
+          sovLineId,
+          kind: "purchase_order" as const,
+          category: po.category,
+          vendor: po.vendor,
+          reference: `Quote on ${reference}`,
+          description: po.description,
+          committedOn,
+          amountCents: po.amountCents,
+          createdBy: tenant.userId,
+        },
+      ];
+    });
+    await runBatches(
+      ctx,
+      chunk(rows, 7).map((r) => ctx.db.insert(jobCostCommitments).values(r)),
+    );
+    purchaseOrdersAdded = rows.length;
+  }
+  return {
+    estimate: await getEstimate(ctx, orgId, estimateId),
+    project,
+    budgetsSet,
+    subcontractsAdded,
+    purchaseOrdersAdded,
+  };
 }
 
 /** What the proposal PDF prints. */
 export interface EstimateDocument {
-  contractor: { name: string };
+  /** The company, with the address and phone saved under Company details (null when not saved). */
+  contractor: { name: string; mailingAddress?: string | null; phone?: string | null };
   estimate: EstimateDetailDto;
   /** The proposal's date: the day it was sent, else today. */
   dated: string;
@@ -482,11 +586,85 @@ export async function loadEstimateDocument(
   const [estimate, org] = await Promise.all([
     getEstimate(ctx, orgId, estimateId),
     ctx.db
-      .select({ name: organization.name })
+      .select({
+        name: organization.name,
+        mailingAddress: organization.mailingAddress,
+        phone: organization.phone,
+      })
       .from(organization)
       .where(eq(organization.id, orgId))
       .get(),
   ]);
   if (!org) throw notFound("Organization");
-  return { contractor: { name: org.name }, estimate, dated: estimate.sentOn ?? today(ctx) };
+  return {
+    contractor: { name: org.name, mailingAddress: org.mailingAddress, phone: org.phone },
+    estimate,
+    dated: estimate.sentOn ?? today(ctx),
+  };
+}
+
+// The takeoff plan kept on an estimate (schema/estimates.ts, estimateTakeoffPlans): stored as the
+// text that was chosen, read back for the estimates page to re-run in the browser. Never parsed for
+// anything but the shape check in the request schema, never run here.
+
+const planDto = (r: typeof estimateTakeoffPlans.$inferSelect): EstimateTakeoffPlanDto => ({
+  fileName: r.fileName,
+  plan: r.plan,
+  updatedAt: r.updatedAt.toISOString(),
+});
+
+export async function getTakeoffPlan(
+  ctx: AppContext,
+  orgId: string,
+  estimateId: string,
+): Promise<EstimateTakeoffPlanDto | null> {
+  await getRow(ctx, orgId, estimateId);
+  const row = await ctx.db
+    .select()
+    .from(estimateTakeoffPlans)
+    .where(
+      and(eq(estimateTakeoffPlans.orgId, orgId), eq(estimateTakeoffPlans.estimateId, estimateId)),
+    )
+    .get();
+  return row ? planDto(row) : null;
+}
+
+export async function setTakeoffPlan(
+  ctx: AppContext,
+  tenant: Tenant,
+  estimateId: string,
+  input: EstimateTakeoffPlanBody,
+): Promise<EstimateTakeoffPlanDto> {
+  await getRow(ctx, tenant.orgId, estimateId);
+  const now = ctx.now();
+  await ctx.db
+    .insert(estimateTakeoffPlans)
+    .values({
+      estimateId,
+      orgId: tenant.orgId,
+      fileName: input.fileName,
+      plan: input.plan,
+      savedBy: tenant.userId,
+      createdAt: now,
+      updatedAt: now,
+    })
+    .onConflictDoUpdate({
+      target: estimateTakeoffPlans.estimateId,
+      set: { fileName: input.fileName, plan: input.plan, savedBy: tenant.userId, updatedAt: now },
+      // the estimate id is the key; the org check keeps a row of another org (impossible, as the
+      // estimate is checked above) from being overwritten all the same
+      setWhere: eq(estimateTakeoffPlans.orgId, tenant.orgId),
+    });
+  const kept = await getTakeoffPlan(ctx, tenant.orgId, estimateId);
+  if (!kept) throw notFound("Takeoff plan");
+  return kept;
+}
+
+export async function deleteTakeoffPlan(ctx: AppContext, orgId: string, estimateId: string) {
+  await getRow(ctx, orgId, estimateId);
+  await ctx.db
+    .delete(estimateTakeoffPlans)
+    .where(
+      and(eq(estimateTakeoffPlans.orgId, orgId), eq(estimateTakeoffPlans.estimateId, estimateId)),
+    );
 }

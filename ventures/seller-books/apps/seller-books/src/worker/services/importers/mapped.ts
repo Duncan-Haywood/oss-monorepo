@@ -139,7 +139,9 @@ export function parseMappedCsv(
           quantity,
           itemCents: 0,
           shippingChargedCents: 0,
-          salesTaxCents: 0,
+          // The tax handed back with it (a mapped tax column on a refund row) is stored apart, as the Square
+          // importer does: it lowers the sales tax the seller collected and is never part of the refund.
+          salesTaxCents: taxIn,
           // Item and shipping back; when the total held the tax, that part went back as tax, not income.
           refundCents: Math.abs(price) + shippingIn,
           shippingLabelCents: 0,

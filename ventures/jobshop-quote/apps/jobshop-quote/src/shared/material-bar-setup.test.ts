@@ -36,6 +36,8 @@ describe("barSetupMoved", () => {
     expect(barSetupMoved(noBar, { ...noBar, cutAllowanceIn: 0 })).toBe(false);
     // A remnant left on a row with no bar length is never read.
     expect(barSetupMoved(noBar, { ...noBar, barRemnantIn: 4 })).toBe(false);
+    // With a bar, no remnant and a 0 in remnant cost the same.
+    expect(barSetupMoved({ ...bar, barRemnantIn: null }, { ...bar, barRemnantIn: 0 })).toBe(false);
     // Snapshots from before per-foot pricing have no bar fields at all.
     const { cutAllowanceIn: _a, barLengthIn: _b, barRemnantIn: _r, ...bare } = noBar;
     expect(barSetupMoved(bare, noBar)).toBe(false);
@@ -66,6 +68,13 @@ describe("barSetupText", () => {
     );
     expect(barSetupText({ ...bar, barLengthIn: null, scrapBps: 0 })).toBe(
       "0.125 in cut allowance, by length used",
+    );
+    // No remnant on a bar row says none; the smallest scrap (1 bp) is still said.
+    expect(barSetupText({ ...bar, barRemnantIn: null })).toBe(
+      "0.125 in cut allowance, 144 in bars",
+    );
+    expect(barSetupText({ ...bar, barLengthIn: null, scrapBps: 1 })).toBe(
+      "0.125 in cut allowance, by length used plus 0.01% scrap",
     );
   });
 });

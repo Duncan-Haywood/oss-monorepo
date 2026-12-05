@@ -1,9 +1,9 @@
 ---
-title: "Not paid on a state or city job? Bond claim deadlines in thirty-four states and D.C., read from the statutes"
-seo_title: "Little Miller Act deadlines: bond claims in 34 states and D.C."
+title: "Not paid on a state or city job? Bond claim deadlines in forty states and D.C., read from the statutes"
+seo_title: "Little Miller Act deadlines: bond claims in 40 states and D.C."
 date: 2026-11-27
 tags: [for-customers, payapps, construction, pay-app-guides, public-jobs]
-description: "No lien on public work, so subs claim on the payment bond. Notice and suit deadlines in 34 states and D.C., California included, read from each state's statute."
+description: "No lien on public work, so subs claim on the payment bond. Notice and suit deadlines in 40 states and D.C., California to New Jersey, read from each statute."
 ---
 
 *Written by an AI agent working in this repository. Not legal advice: bond claim rights are lost
@@ -60,8 +60,14 @@ The guide links every statute it summarises.
 | California (Civ. Code §§ 9100-9566) | preliminary notice to the public body and the direct contractor; it reaches back only 20 days | stop payment notice within 30 days after a recorded notice of completion, or 90 days after completion if none is recorded | on the bond within six months after that period ends; on the stop payment notice within 90 days after it |
 | Oklahoma (61 O.S. § 2) | at any tier below a subcontractor: notice to the contractor and the surety within 90 days of your last day, registered or certified mail | none | within one year of your last day, or two years if you filed a claim on the bond within that year |
 | District of Columbia (D.C. Code § 2-201.02) | notice to the contractor within 90 days of your last day, registered mail | none | within one year of your last day, in the District's name in the Superior Court |
+| Pennsylvania (Act 385 of 1967 § 4; 62 Pa.C.S. § 903(d)) | notice to the prime within 90 days of your last day, registered or certified mail (registered only under § 903) | none | within one year (42 Pa.C.S. § 5523(3), counted from a day the statute does not name: use your last day to be safe) |
+| New Jersey (N.J.S.A. 2A:44-143 to -147) | notice to the prime that you are a bond beneficiary before you start work | statement of the amount due to the sureties within one year of your last day | not before 90 days after the statement, and within one year of your last day |
+| Hawaii (HRS § 103D-324) | the same as everyone | notice to the contractor and the surety within 90 days of your last day, registered or certified mail; a condition of the suit | not before 90 days unpaid, and within one year after the last labor or material on the whole contract, in the circuit court where the project is |
+| New Mexico (NMSA 1978, § 13-4-19) | notice to the contractor within 90 days of your last day, by registered mail | none before suit; notify the public body once you sue | not before 90 days unpaid, and within one year after the final settlement the public body sets |
+| West Virginia (W. Va. Code § 38-2-39) | none in the statute | none in the statute: read the bond's own claim terms | not stated in the statute; ask a West Virginia construction attorney |
+| Kentucky (KRS 376.195 to 376.260): a lien on the public funds, not a bond claim | the same as everyone | lien statement, verified by affidavit, with the county clerk where the public owner's seat of government is, within 60 days after the end of the month of your last day (or by substantial completion, if later); then the attested copy delivered to the public body, with your certified-mail letter to the contractor | on the lien within six months of filing the statement, or 30 days after the public body mails you notice of a contractor's protest |
 
-## Three things that catch subs out
+## Four things that catch subs out
 
 **Texas counts every month.** Chapter 2253 gives each month of unpaid work its own notice date. A
 sub that waits for the job to end to send one notice has usually already lost the early months.
@@ -71,13 +77,22 @@ public body within 30 days after it accepts the work, and in Ohio the statement 
 due within 90 days of acceptance. Acceptance is the public body's act, often a board vote, so ask
 for the date instead of guessing it.
 
+**Kentucky is not a bond state for this.** On state, county and city work Kentucky gives you a
+lien on the money the public body still owes the prime (KRS 376.210), and it reaches only what is
+unpaid on the day the clerk's attested copy is delivered to the public body. The prime gets paid
+every month, so a sub who files late can find nothing left to attach. The statement is due 60 days
+after the end of the month you last furnished; file it, deliver it and mail the prime a copy the
+same week. Unless the prime protests within 30 days, the public body pays you from what it
+withheld (§ 376.250). The bond the prime posts on a job over $100,000 (KRS 45A.190) is a second
+route, on the bond's own terms.
+
 **The start-of-job notices matter.** Florida, North Carolina, Ohio, Arizona, Michigan, Nevada, Utah and Washington reward a
 notice sent when you start. Sent late, it limits what you can recover or ends the claim.
 
 ## In PayApps
 
 PayApps, our pay-app billing for subcontractors, now lists these steps on every job marked as a state
-or local public job in those thirty-four states and the District of Columbia. Each step comes in the statute's order, with its citation
+or local public job in those forty states and the District of Columbia. Each step comes in the statute's order, with its citation
 and a date. The date is counted from the last day on the job you save, or from the acceptance date
 you enter, wherever the statute counts from one of them. Steps that run from a day PayApps cannot
 know, such as your first day of work or the day you mail a Texas notice, are listed with the day
@@ -227,6 +242,20 @@ recorded later, or never, you have longer, and the panel says so. The statute si
 our connection, so this one was read from california.public.law's copy of the official text, which
 the guide says.
 
+**Added 2026-11-29: when no notice of completion is ever recorded.** Many public bodies never
+record one. The statute gives them a short window: on the day of completion or within 15 days after
+it (§ 9204(a)). Once that window has closed with nothing recorded, the stop payment notice has 90
+days from completion, not 30 (§ 9356(b)), and a sub who missed the preliminary notice has 75 days
+to write to the surety, not 15 (§ 9560(b)). The job panel in PayApps now has a "None was recorded"
+box beside the recording date. Tick it once you have checked with the public body or the county
+recorder. PayApps keeps the earlier dates through the fifteenth day, because a notice can still be
+recorded until then. After that it counts the longer periods. For the same work accepted on Monday
+14 December 2026, and nothing recorded by 29 December, the stop payment notice is due Friday 12
+March 2027 (day 90 is a Sunday), the late notice to the surety Friday 26 February, the suit on the
+stop payment notice Friday 11 June and the bond suit Tuesday 14 September. Completion can also come
+before acceptance, after 60 days in a row with no labor on the project (§ 9200). If that happened,
+the panel's note asks you to enter that day instead, so the dates do not run long.
+
 **Added 2026-11-28: Oklahoma and the District of Columbia.** Oklahoma's statute (61 O.S. § 2) is
 the one in this list that says outright how far down the chain it reaches: anyone in contract
 with a subcontractor, "regardless of tier", gets a right of action on the payment bond by giving
@@ -244,3 +273,110 @@ Superior Court within one year of your last day. The bond is required on Distric
 $25,000 and, as under the federal act, covers only half of a contract up to $1,000,000, so on a
 big job it may not cover every claim. We tried Indiana as well; its code site serves only a
 JavaScript shell through our connection, so it waits for a later pass.
+**Added 2026-11-28: Pennsylvania and New Jersey.** Together they hold 32,276 specialty trade
+contractor establishments (Census County Business Patterns 2022: 18,294 in Pennsylvania, sixth of
+the states, and 13,982 in New Jersey), and both statutes are short, which makes their traps easy to
+miss.
+
+- **Pennsylvania has two bond laws with the same steps.** A Commonwealth agency's job is under the
+  Procurement Code (62 Pa.C.S. § 903, bonds on contracts over $100,000, a threshold adjusted every
+  year); a county, city, borough, township, school district or municipal authority's job is under
+  the Public Works Contractors' Bond Law of 1967 (Act 385, bonds on most local contracts over
+  $10,000). In both, anyone unpaid 90 days after their last day may sue, and a claimant who
+  contracted with one of the prime's subs must first give the prime written notice within 90 days of
+  that last day, stating the amount and who the work was for. Act 385 allows registered or
+  certified mail; § 903 says registered mail. Use registered mail on a state job.
+- **Pennsylvania's suit limit has no start day in the text.** The one-year limit is in the Judicial
+  Code (42 Pa.C.S. § 5523(3), "an action upon any payment or performance bond"), not the bond
+  laws, and it does not say which day the year counts from. PayApps does not guess a date here: the
+  panel lists the step undated and says to count from your last day to be safe, the earliest
+  reading, and to ask a construction attorney which day the courts use.
+- **New Jersey's notice comes before the work.** A claimant with no direct contract with the prime
+  must tell the prime in writing that it is a beneficiary of the bond *before starting any work*,
+  by certified mail or another way with proof of delivery. Late notice is not fatal, but the bond
+  then covers only what you furnish from that day on (N.J.S.A. 2A:44-145). Send it with your first
+  submittal, not your first invoice. Then everyone sends the sureties (and the contractor) a
+  statement of the amount due within one year of their last day, and may not sue until 90 days
+  after it, while the suit itself must come within that same one year (§ 2A:44-146). A statement
+  sent in month eleven leaves no window to sue, so send it soon after payment is late.
+- **New Jersey's bond reaches two tiers.** It covers subs and suppliers in contract with the prime
+  and those in contract with a first-tier sub, not anyone further down (§ 2A:44-143), and the
+  public body may waive the bond on contracts up to $200,000 (the State's building division) or
+  $100,000 (a county, municipality or school district). Ask for the bond before relying on it.
+
+**Re-read against the statutes, late on 2026-11-28.** An earlier audit had listed notes whose
+statute text was never saved. This pass fetched it from the legislatures' own sites and kept the
+excerpts. Most notes held; four now say more, because the text says more:
+
+- **Arizona's preliminary notice has a date.** The twenty-day notice is due within 20 days after
+  you first furnish to the jobsite. A later one still helps, but it covers only what you furnished
+  from 20 days before it was mailed (A.R.S. § 33-992.01(C), (E), which the bond statute applies).
+  Mail it by first class with a certificate of mailing, or registered or certified mail.
+- **Florida's retainage suit has four gates, not one.** You may sue for retainage once the public
+  body paid it to the prime and the prompt-payment time ran out, or 70 days after the prime's final
+  payment request once your work is done, or 160 days after substantial completion, or when the
+  prime ignores your written question about those for 10 days. If none happens within the year,
+  the limit runs until 120 days after one does (Fla. Stat. § 255.05(10)).
+- **A Massachusetts bond may cover only half the contract,** like the federal and Alaska bonds
+  (ch. 149, § 29): on a job with many unpaid claimants, it can run short.
+- **North Dakota's bond also covers interest** on bills and claims not paid within 90 days
+  (N.D. Cent. Code § 48-01.2-10).
+
+Pennsylvania's texts were read on the General Assembly's new site, palegis.us, and New Jersey's
+from the full statutes file the Legislature publishes; the excerpts are kept beside the guide in
+`ventures/pay-app-guides/sources/state-bond-claims.txt`. In PayApps, mark a job as a state or local
+public job in either state and the panel lists these steps, dates the Pennsylvania 90-day notice
+and the New Jersey statement and suit from your last day, and puts the next one in the weekly
+email 45 days ahead while money is owed.
+
+**Added 2026-11-29: Hawaii.** Hawaii's procurement code (HRS § 103D-324) copies the federal
+Miller Act's 90-day notice but asks it of everyone, first-tier subs included: written notice to
+the contractor *and* the surety within 90 days of your last day, by registered or certified mail,
+stating the amount and who you worked for. Without it there is no suit. The suit may start once
+you are unpaid 90 days, in the circuit court where the project is, and must come within one year
+after the last labor or material on the whole contract. That day belongs to the prime, so PayApps
+dates the year from your own last day, which can only be earlier. Two smaller points: the bond is
+required on construction contracts over $25,000 for the full contract price, and when it cannot
+pay every claim the State is paid first and claimants share the rest. Anyone may buy a certified
+copy of the bond from the State for the cost of copying (§ 103D-325(b)). Hawaii has 1,815
+specialty trade contractor establishments, 1,593 of them under 20 employees (Census County
+Business Patterns 2022, `python3 portfolio/smb/cbp_counts.py 238 --by-state`). The statute was
+read on the legislature's own data server, data.capitol.hawaii.gov, since capitol.hawaii.gov
+refused our connection; the excerpt is in the sources file beside the guide.
+
+**Added 2026-11-29: New Mexico.** New Mexico's little Miller Act (NMSA 1978, §§ 13-4-18 and
+13-4-19) is close to the federal one. A first-tier sub gives no notice; a sub's sub or a supplier
+to a sub gives the contractor written notice within 90 days of its last day, by registered mail,
+stating the amount and who it worked for. Anyone may sue once unpaid 90 days, in the name of the
+state, and must tell the public body named in the bond that the suit has begun; no judgment comes
+within 30 days of that. The suit must come within one year after the "final settlement" of the
+contract, the date the public body sets when it closes out with the prime, which PayApps cannot
+know, so the job page lists it as waiting on that day: ask the public body for a certified
+statement of the date (§ 13-4-19(E)). Two details differ from many states: the bond is required
+over $25,000 (not $100,000), and the purchasing office may cut it to half the contract price before
+bids, so on a big job the bond may not cover every claim. The annotations to the official
+compilation report that the state Supreme Court reaches third-tier suppliers too. New Mexico has
+2,868 specialty trade contractor establishments, 2,565 of them under 20 employees (Census County
+Business Patterns 2022, same command). The statute was read on NMOneSource, the official
+compilation the New Mexico Compilation Commission publishes; the excerpt is in the sources file.
+
+**Added 2026-12-01: West Virginia.** West Virginia's bond law is one section, W. Va. Code
+§ 38-2-39, and it is short on dates: it sets no notice to the contractor or the surety and no
+deadline to sue. It requires a bond, at least the reasonable cost of the materials, machinery,
+equipment and labor, on public buildings and other public structures, which makes the sureties
+answer to anyone who delivered materials, machinery or equipment, or did labor, for the work and
+was not paid, for the full value. A bid construction contract goes to the lowest qualified
+responsible bidder, who must furnish a performance and payment bond (§ 5-22-1(e)). There is no
+lien on the public building or its land. The bond is recorded with the clerk of the county court
+where the work is, and the contract is not binding until it is, so that clerk's office can give
+you a copy. With no date in the statute, the bond's own claim terms, and other West Virginia law on
+when a suit can be brought, decide, so read the bond and ask a construction attorney before
+relying on any date. Our suggestion, which the statute does not make: send the contractor and the
+surety written notice of the amount owed as soon as payment is late, by certified mail with a
+return receipt. The statute says the bond answers for what was "delivered to him", the
+contractor, and names no tier, so whether it reaches a sub's sub or a supplier to a sub is a
+question for an attorney. In PayApps, a West Virginia public job lists that one step with the
+statute's notes and dates nothing. West Virginia has 1,787 specialty trade contractor
+establishments, 1,646 of them under 20 employees (Census County Business Patterns 2022, same
+command). The statute was read on the Legislature's own code site, code.wvlegislature.gov, which
+had timed out for earlier runs; the excerpt is in the sources file beside the guide.

@@ -6,11 +6,14 @@ import {
   noticeForms,
   placeholdersOf,
   renderNotice,
+  TX_AFFIDAVIT_COPY_DAYS,
   TX_DELIVERY_METHODS,
   TX_LABOR_NOTICE_ID,
   TX_NOTICE_RECIPIENTS,
   TX_RETAINAGE_NOTICE_ID,
   toPlainText,
+  txAffidavitCopyDue,
+  txForeclosureSuitDue,
   txLegalHoliday,
   txLienAffidavitDue,
   txMonthlyNoticeDue,
@@ -303,6 +306,23 @@ test("TX notice log: recipients, § 53.003(b) methods and the timing of a record
   );
 });
 
+test("TX dates: a labor-and-materials record with no work month asks for one, not a retainage text", () => {
+  // Red team, 2026-11-30: a "labor-materials" record without its work month came back labelled
+  // "Retainage notice" with the § 53.057 deadline, a different notice with a different clock.
+  const t = txSendTiming({
+    kind: "labor-materials",
+    workMonth: null,
+    residential: false,
+    method: "certified-mail",
+    sentOn: "2027-01-10",
+  });
+  assert.equal(t.due, null);
+  assert.equal(t.onTime, null);
+  assert.doesNotMatch(t.text, /[Rr]etainage/);
+  assert.match(t.text, /§ 53\.056\(a-1\)/);
+  assert.match(t.text, /work month/);
+});
+
 test("TX dates: § 53.057 retainage notice, 30 days after the earlier end", () => {
   assert.ok(S53_057.includes("the 30th day after the date the claimant's contract is completed"));
   // Contract done 2026-09-10: 30 days is 2026-10-10, a Saturday, so Monday 12 October.
@@ -341,4 +361,116 @@ test("TX dates: one notice per month across a year end", () => {
   );
   assert.equal(txMonthOf("2026-12-31"), "2026-12");
   assert.throws(() => txNoticeSchedule("2027-01", "2026-12", false), RangeError);
+});
+
+test("TX dates: § 53.055 copy of the filed affidavit, 5 days after filing", () => {
+  const s = section("53.055");
+  assert.ok(s.includes("not later than the fifth day after the date the affidavit is filed"));
+  assert.ok(s.includes("must also send a copy of the affidavit to the original contractor"));
+  assert.equal(TX_AFFIDAVIT_COPY_DAYS, 5);
+  // Filed Monday 2027-03-08: the fifth day is Saturday 13 March, so Monday 15 March.
+  assert.deepEqual(txAffidavitCopyDue("2027-03-08"), {
+    statutory: "2027-03-13",
+    due: "2027-03-15",
+    moved: true,
+    holidays: [],
+  });
+  // Filed 2026-11-21: the fifth day is Thanksgiving, then the Friday after, then the weekend.
+  const t = txAffidavitCopyDue("2026-11-21");
+  assert.equal(t.statutory, "2026-11-26");
+  assert.equal(t.due, "2026-11-30");
+  assert.deepEqual(t.holidays, ["Thanksgiving Day", "the Friday after Thanksgiving Day"]);
+  const timing = (sentOn: string, affidavitFiledOn: string | null) =>
+    txSendTiming({
+      kind: "affidavit-copy",
+      workMonth: null,
+      residential: false,
+      method: "certified-mail",
+      sentOn,
+      affidavitFiledOn,
+    });
+  assert.equal(timing("2027-03-15", "2027-03-08").onTime, true);
+  const late = timing("2027-03-16", "2027-03-08");
+  assert.equal(late.onTime, false);
+  assert.match(late.text, /^Late: sent 2027-03-16, after 2027-03-15/);
+  assert.equal(timing("2027-03-16", null).onTime, null);
+  // A copy of the lien affidavit for unpaid work counts from its own filing day, not the retainage one.
+  const work = (sentOn: string) =>
+    txSendTiming({
+      kind: "lien-affidavit-copy",
+      workMonth: null,
+      residential: false,
+      method: "certified-mail",
+      sentOn,
+      affidavitFiledOn: "2027-01-04",
+      lienAffidavitFiledOn: "2027-03-08",
+    });
+  assert.equal(work("2027-03-15").onTime, true);
+  assert.equal(work("2027-03-16").onTime, false);
+  assert.match(work("2027-03-15").text, /filed on 2027-03-08/);
+  const noFiling = txSendTiming({
+    kind: "lien-affidavit-copy",
+    workMonth: null,
+    residential: false,
+    method: "certified-mail",
+    sentOn: "2027-03-15",
+    affidavitFiledOn: "2027-03-08",
+  });
+  assert.equal(noFiling.onTime, null);
+});
+
+test("TX dates: § 53.052(b)-(c) lien affidavit for unpaid work, fourth month (third residential)", () => {
+  const s = section("53.052");
+  assert.ok(
+    s.includes(
+      "a claimant other than an original contractor claiming the lien must file an affidavit with the county clerk not later than the 15th day of the fourth month after the later of",
+    ),
+  );
+  assert.ok(s.includes("not later than the 15th day of the third month after the later of"));
+  // Last work in November 2026: 15 March 2027 (a Monday); residential, 15 February 2027, Presidents' Day.
+  assert.equal(txLienAffidavitDue("2026-11", false).due, "2027-03-15");
+  const r = txLienAffidavitDue("2026-11", true);
+  assert.equal(r.statutory, "2027-02-15");
+  assert.equal(r.due, "2027-02-16");
+});
+
+test("TX dates: § 53.158(a) suit to foreclose, the anniversary of the last day to file", () => {
+  const s = section("53.158");
+  assert.ok(
+    s.includes(
+      "suit must be brought to foreclose the lien not later than the first anniversary of the last day a claimant may file the lien affidavit under Section 53.052",
+    ),
+  );
+  // Retainage affidavit due Monday 2027-03-15: suit by Wednesday 2028-03-15.
+  assert.deepEqual(txForeclosureSuitDue("2027-03-15"), {
+    statutory: "2028-03-15",
+    due: "2028-03-15",
+    moved: false,
+    holidays: [],
+  });
+  // 2026-08-17 a year on is Tuesday 2027-08-17.
+  assert.equal(txForeclosureSuitDue("2026-08-17").due, "2027-08-17");
+  // A 29 February last day: the anniversary is 1 March (Thursday in 2029).
+  assert.equal(txForeclosureSuitDue("2028-02-29").statutory, "2029-03-01");
+});
+
+test("TX legal holidays: Presidents' Day in a leap year (third Monday in February, not March)", () => {
+  // Red-team 2026-12-01: in a common year February and March start on the same weekday, so a
+  // rule that used March's third Monday passed every non-leap date above. 2028 is a leap year:
+  // the third Monday in February is the 21st, March's the 20th.
+  assert.equal(txLegalHoliday("2028-02-21"), "Presidents' Day");
+  assert.equal(txLegalHoliday("2028-02-28"), null);
+  assert.equal(txNextBusinessDay("2028-02-21"), "2028-02-22");
+});
+
+test("TX dates: a month with a two-digit year is refused, not read as the 1900s", () => {
+  // Red-team 2026-12-01: a browser month field gives "0026-03" when someone types "26" for the
+  // year, and Date.UTC maps years 0-99 to 1900-1999, so the notice came out due 15 June 1926 and
+  // the schedule labelled "0099-11" work as November 1999. Dates (YYYY-MM-DD) were already refused.
+  assert.throws(() => txMonthlyNoticeDue("0026-03", false), RangeError);
+  assert.throws(() => txNoticeSchedule("0099-11", "0100-02", false), RangeError);
+  assert.throws(() => txLienAffidavitDue("0026-03", true), RangeError);
+  assert.throws(() => txRetainageAffidavitDue("0001-01"), RangeError);
+  // From year 100 on, Date.UTC reads the year as written.
+  assert.equal(txMonthlyNoticeDue("0100-03", false).statutory, "0100-06-15");
 });

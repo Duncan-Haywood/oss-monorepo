@@ -2,19 +2,61 @@
 // Links inside bodies use site paths ("/pricing"); the build prefixes the base path.
 // Copy rules: see the header of site.mjs and docs/CLAIMS.md.
 
+import { ACCESS_LIST_PATH, accessListPage } from "./access-list.mjs";
+import { hashPage } from "./artifact-hashes.mjs";
 import { assessmentSheetPage } from "./assessment-sheet.mjs";
+import { ASSET_PATH, assetInventoryPage } from "./asset-inventory.mjs";
+import { AUDIT_LOG_PATH, auditLogPage } from "./audit-log.mjs";
+import { auditSchedulePage } from "./audit-schedule.mjs";
+import { AUTH_PATH, authPage } from "./authentication.mjs";
+import { BOUNDARY_PATH, boundaryPage } from "./boundary-register.mjs";
+import { cloudProvidersPage } from "./cloud-providers.mjs";
+import { TIMELINE_PATH, timelinePage } from "./cmmc-timeline.mjs";
+import { cncPage } from "./cnc-machines.mjs";
 import { COMPARE_PATH, comparePage } from "./compare.mjs";
+import { CM_PATH, configManagementPage } from "./config-management.mjs";
+import { counterfeitPage } from "./counterfeit-parts.mjs";
+import { crmPage } from "./crm-reader.mjs";
+import { cuiEmailPage } from "./cui-email.mjs";
 import { dfarsClausesPage } from "./dfars-clauses.mjs";
+import { documentListPage } from "./document-master-list.mjs";
+import { enclavePage } from "./enclave.mjs";
 import { fciCuiPage } from "./fci-cui.mjs";
-import { appLegalUrl, launchState, signinUrl, signupUrl } from "./launch.mjs";
+import { FIPS_PATH, fipsPage } from "./fips.mjs";
+import { gaugeLogPage } from "./gauge-log.mjs";
+import { IR_PLAN_PATH, incidentPlanPage } from "./incident-plan.mjs";
+import { itarPage } from "./itar-cmmc.mjs";
+import { launchState, signinUrl, signupUrl } from "./launch.mjs";
+import { LP_PATH, leastPrivilegePage } from "./least-privilege.mjs";
+import { legalPages } from "./legal.mjs";
+import { level1RequirementPages } from "./level1-requirement-pages.mjs";
 import { level1RequirementsPage } from "./level1-requirements.mjs";
 import { level2RequirementsPage } from "./level2-requirements.mjs";
+import { loginBannerPage } from "./login-banner.mjs";
+import { MAINTENANCE_PATH, maintenanceLogPage } from "./maintenance-log.mjs";
+import { managementReviewPage } from "./management-review.mjs";
+import { MEDIA_LOG_PATH, mediaLogPage } from "./media-protection.mjs";
+import { SANITIZATION_PATH, sanitizationPage } from "./media-sanitization.mjs";
+import { MOBILE_PATH, mobileDevicePage } from "./mobile-devices.mjs";
+import { ncrLogPage } from "./ncr-log.mjs";
+import { OFFBOARDING_PATH, offboardingPage } from "./offboarding-checklist.mjs";
+import { PATCH_LOG_PATH, patchLogPage } from "./patch-antivirus-log.mjs";
+import { PHYSICAL_PATH, physicalAccessPage } from "./physical-access.mjs";
 import { publicPlans } from "./plans.mjs";
 import { poamRulesPage } from "./poam-rules.mjs";
 import { poamTemplatePage } from "./poam-template.mjs";
+import { POLICY_PATH, policyTemplatesPage } from "./policy-templates.mjs";
+import { qualityObjectivesPage } from "./quality-objectives.mjs";
+import { remoteAccessPage } from "./remote-access.mjs";
+import { requirementPages } from "./requirement-pages.mjs";
 import { REV3_PATH, rev2VsRev3Page } from "./rev2-vs-rev3.mjs";
+import { RISK_PATH, riskAssessmentPage } from "./risk-assessment.mjs";
+import { SC_PATH, scProtectionPage } from "./sc-protection.mjs";
+import { CA_PATH, securityAssessmentPage } from "./security-assessment.mjs";
+import { SELF_VS_C3PAO_PATH, selfVsC3paoPage } from "./self-vs-c3pao.mjs";
 import {
   CONSENT_TEXT,
+  GUIDES,
   JOBSHOP,
   SHORT_NAME,
   SITE_NAME,
@@ -24,6 +66,10 @@ import {
 } from "./site.mjs";
 import { MIN_SCORE, RESULT_MARKER, renderForm } from "./sprs.mjs";
 import { SPRS_SUBMIT_PATH, sprsSubmitPage } from "./sprs-submit.mjs";
+import { SSP_PATH, sspTemplatePage } from "./ssp-template.mjs";
+import { supplierListPage } from "./supplier-list.mjs";
+import { TRAINING_PATH, trainingRecordsPage } from "./training-records.mjs";
+import { VISITOR_LOG_PATH, visitorLogPage } from "./visitor-log.mjs";
 
 /** "2026-11-24" -> "24 Nov 2026" */
 export function humanDate(iso) {
@@ -191,6 +237,10 @@ const sprsFaq = [
     a: "No, except for the two partial credits (3.5.3 and 3.13.11). A requirement counts as met only when every one of its NIST SP 800-171A assessment objectives is met.",
   },
   {
+    q: "What about a machine that cannot meet a requirement, like an old CNC controller?",
+    a: "32 CFR 170.24(b)(1) assesses two cases as met at Level 2: an enduring exception, where full compliance is not feasible (test equipment, a controller on a vendor-locked OS), described with its mitigations in the system security plan; and a temporary deficiency after implementation, addressed in an operational plan of action. The CMMC Workspace records either on an implemented requirement, with its description, and prints both in the SSP. Neither can cover 3.12.4, the SSP itself: an exception has to be described in the SSP, and without an up to date SSP no assessment can be completed. Level 1 has no such exception.",
+  },
+  {
     q: "Is this score official?",
     a: "No. It applies the published scoring rules to your ticks. Your shop's senior official makes the self-assessment and posts the score and affirmation in SPRS, and the score is only as good as the evidence behind each tick.",
   },
@@ -233,16 +283,16 @@ ${open ? shotsSection() : ""}
     (${cite("cfr-170-21", "32 CFR 170.21")} lists the ones that can't).</p></li>
     <li><h3>SPRS score</h3><p>Your score under the ${cite("dod-methodology", "DoD Assessment Methodology")}, recalculated as you
     close items, with the point value of each open requirement so you fix the expensive ones first.</p></li>
-    <li><h3>ISO 9001 / AS9100 records</h3><p>Document control, internal audits, corrective actions and the gauge calibration list
-    next to the security work, because the same people do both in a small shop.</p></li>
+    <li><h3>ISO 9001 / AS9100 records</h3><p>Document control (start from the free <a href="/document-master-list-template">document master list template</a>), internal audits (start from the free <a href="/internal-audit-schedule-template">internal audit schedule template</a>), corrective actions, the log of nonconforming parts (NCRs) with their disposition and re-inspection (start from the free <a href="/ncr-log-template">NCR log template</a>), the gauge calibration list (start from the free <a href="/gauge-calibration-log-template">gauge calibration log</a>), the approved supplier list (start from the free <a href="/approved-supplier-list-template">approved supplier list template</a>), suspect counterfeit parts and the 60-day report (see <a href="/counterfeit-parts-prevention">counterfeit parts prevention</a>), quality objectives with a result per month (start from the free <a href="/iso-9001-quality-objectives-template">quality objectives template</a>), and the
+    management review (start from the free <a href="/iso-9001-management-review-template">management review template</a>), its figures filled in from those records and its next date and open actions in your own calendar, next to the security work, because the same people do both in a small shop.</p></li>
   </ul>
 </section>
 <section>
   <h2>Who it is for</h2>
   <p>Shops of roughly 5 to 100 people that machine or fabricate parts for defense or aerospace primes, have no full-time
-  security staff, and need to post a Level 1 or Level 2 self-assessment. DoD estimates ${cite("venable-size", "229,818 small entities")}
+  security staff, and need to post a Level 1 or Level 2 self-assessment (and to keep records such as an <a href="${OFFBOARDING_PATH}">offboarding checklist</a> for each person who leaves). DoD estimates ${cite("venable-size", "229,818 small entities")}
   among the 337,968 contractors the CMMC rule affects.</p>
-  <p>Not sure which level applies? Read <a href="/cmmc-level-1-vs-level-2">CMMC Level 1 vs Level 2</a>, or go straight to the <a href="/cmmc-level-1-requirements">15 Level 1 requirements</a>. Want a number first? Try the free <a href="/sprs-score-calculator">SPRS score calculator</a>. Weighing tools? See <a href="${COMPARE_PATH}">CMMC compliance software compared</a>. Heard about Rev. 3? See <a href="${REV3_PATH}">NIST 800-171 Rev. 2 vs Rev. 3</a>.</p>
+  <p>Not sure which level applies? Read <a href="/cmmc-level-1-vs-level-2">CMMC Level 1 vs Level 2</a>, or go straight to the <a href="/cmmc-level-1-requirements">15 Level 1 requirements</a> (and the free <a href="${ACCESS_LIST_PATH}">user access list template</a> for the four about accounts and devices, the free <a href="${BOUNDARY_PATH}">external systems and boundary template</a> for the four about outside systems, public posting and the network edge, the free <a href="${PATCH_LOG_PATH}">patch and antivirus log</a> for the four about updates and malicious code, the free <a href="${PHYSICAL_PATH}">physical access list template</a> and <a href="${VISITOR_LOG_PATH}">visitor log template</a> for the two physical access ones, and the free <a href="${SANITIZATION_PATH}">media sanitization log</a> for wiping and destroying drives). Handling CUI? Keep the people side of Level 2 in the free <a href="${TRAINING_PATH}">training records template</a> and the systems in the free <a href="${ASSET_PATH}">asset inventory template</a>. Want a number first? Try the free <a href="/sprs-score-calculator">SPRS score calculator</a>. Writing policies? See the <a href="${POLICY_PATH}">CMMC policy decisions checklist</a>. Writing the system security plan? Start from the free <a href="${SSP_PATH}">SSP template</a> (Word). Writing the incident response plan? Start from the free <a href="${IR_PLAN_PATH}">incident response plan template</a>. Assessing risk and scanning for vulnerabilities? Use the free <a href="${RISK_PATH}">risk assessment template</a>. Logging repairs and remote sessions by the IT provider? Use the free <a href="${MAINTENANCE_PATH}">maintenance log template</a>. Setting up MFA and password rules? Use the free <a href="${AUTH_PATH}">identification and authentication template</a>. Taking admin rights off everyday accounts and keeping duties apart? Use the free <a href="${LP_PATH}">least privilege and separation of duties template</a>. Keeping and reviewing audit logs? Use the free <a href="${AUDIT_LOG_PATH}">audit log review template</a>. Numbering USB sticks and logging media that leaves the shop? Use the free <a href="${MEDIA_LOG_PATH}">removable media log template</a>. Phones, tablets and personal devices reading shop email? Use the free <a href="${MOBILE_PATH}">mobile device and BYOD register</a>. Encrypting CUI, setting the firewall to deny by default and turning off VPN split tunneling? Use the free <a href="${SC_PATH}">system and communications protection template</a>. Writing baseline configurations and logging changes? Use the free <a href="${CM_PATH}">configuration management template</a>. Scheduling control assessments and the checks you run in between? Use the free <a href="${CA_PATH}">security assessment and continuous monitoring template</a>. Weighing tools? See <a href="${COMPARE_PATH}">CMMC compliance software compared</a>. Heard about Rev. 3? See <a href="${REV3_PATH}">NIST 800-171 Rev. 2 vs Rev. 3</a>. Wondering when it applies? See the <a href="${TIMELINE_PATH}">CMMC timeline</a>.</p>
 </section>
 <section>
   <h2>What it is not</h2>
@@ -275,7 +325,7 @@ ${statusBox()}
   <tbody>
     <tr><th scope="row">Protects</th><td>Federal Contract Information (FCI)</td><td>Controlled Unclassified Information (CUI)</td></tr>
     <tr><th scope="row">Requirements</th><td><a href="/cmmc-level-1-requirements">15 safeguarding requirements</a>, ${cite("far-52-204-21", "FAR 52.204-21")}</td><td><a href="/cmmc-level-2-requirements">110 requirements</a>, ${cite("nist-800-171r2", "NIST SP 800-171 Rev. 2")}</td></tr>
-    <tr><th scope="row">Assessment</th><td>Self-assessment every year</td><td>Self-assessment or third-party (C3PAO) assessment every three years, as the contract states</td></tr>
+    <tr><th scope="row">Assessment</th><td>Self-assessment every year</td><td>Self-assessment or third-party (C3PAO) assessment every three years, as the contract states (<a href="${SELF_VS_C3PAO_PATH}">self vs C3PAO, row by row</a>)</td></tr>
     <tr><th scope="row">Affirmation</th><td>Annual, by a senior official, in SPRS</td><td>After each assessment and annually, in SPRS</td></tr>
     <tr><th scope="row">POA&amp;M allowed?</th><td>No: every requirement must be met</td><td>Yes, for a conditional status: score of at least 88/110, only eligible items open, closed within 180 days (${cite("cfr-170-21", "32 CFR 170.21")})</td></tr>
     <tr><th scope="row">Score</th><td>Met or not met</td><td>SPRS score from 110 down to -203 (${cite("dod-methodology", "DoD Assessment Methodology")})</td></tr>
@@ -298,11 +348,27 @@ encryption can cost 5 points each, and without an SSP the assessment cannot be c
 cloud services), and for each requirement how it is met. The Plan of Action and Milestones lists each requirement that is not
 met yet, what you will do and by when. Not every requirement may be on it: see
 <a href="/cmmc-poam-eligible-requirements">which requirements can go on a POA&amp;M</a>, all 110 listed.</p>
+<h2>What usually puts a small shop in Level 2 scope</h2>
+<p>CUI rarely stays in one place. A drawing arrives by email, is saved to a shared folder, opened on a CAM workstation, turned
+into a program that goes to a machine controller, and printed for the operator and the inspector. Each of those is a system or
+a piece of media that may be in scope. Shops often cut the work by keeping CUI in one enclave: one email account or file share
+for CUI jobs, a small set of workstations, and a written procedure for prints. Whether that fits your shop is a scoping
+decision under 32 CFR 170.19, worth getting right before you write the SSP; the free
+<a href="${GUIDES.url}cmmc-scoping-worksheet.html">CMMC scoping worksheet</a> sorts your
+assets into its categories, and <a href="/cmmc-enclave">CMMC enclave or whole company</a> counts one shop under both.</p>
+<h2>Two common mistakes</h2>
+<ul>
+  <li><strong>Posting 110 because the policies exist.</strong> A requirement is met when it is implemented and you have
+  evidence, not when a template says it is. A senior official affirms the score you post, and a false affirmation carries
+  legal risk.</li>
+  <li><strong>Treating the Phase 2 suspension as a pause on everything.</strong> DFARS 252.204-7012 and the SPRS score
+  requirements of 7019 and 7020 did not stop on 13 Jul 2026.</li>
+</ul>
 <h2>Where does the rollout stand?</h2>
 <p>Phase 1, in effect since 10 Nov 2025, mainly brings Level 1 and Level 2 self-assessments into contracts (${cite("dod-cio-cmmc", "DoD CIO")}).
 Phase 2 would have made third-party Level 2 assessments a general contract condition from 10 Nov 2026; it was suspended on
 13 Jul 2026 while a reform task force reviews the program (${cite("war-gov-phase2", "release")}). The underlying rule, 32 CFR Part 170, was not repealed,
-and the safeguarding duties of ${cite("dfars-7012", "DFARS 252.204-7012")} still apply to CUI.</p>
+and the safeguarding duties of ${cite("dfars-7012", "DFARS 252.204-7012")} still apply to CUI. Every phase, its date and the November 2028 switch are on the <a href="${TIMELINE_PATH}">CMMC timeline</a>.</p>
 <h2>Where does ISO 9001 fit?</h2>
 <p>ISO 9001 (and AS9100 for aerospace) is a quality management standard, separate from CMMC. It does not count toward a CMMC
 assessment, but both need controlled documents, records, internal audits and corrective actions, so a small shop can run them
@@ -328,14 +394,21 @@ ${open ? 'Everything on the left is in the workspace today; what each plan inclu
   <h2>Does</h2>
   <ul class="check">
     <li>Asks plain questions about your shop (machines, network, who has access, which vendors and clouds) and drafts the SSP from your answers only. Anything you have not answered stays marked as a gap; nothing is filled in for you.</li>
-    <li>Tracks each of the 15 Level 1 or 110 Level 2 requirements as met, not met or not applicable, with the evidence you attach.</li>
+    <li>Tracks each of the 15 Level 1 or 110 Level 2 requirements as met, not met or not applicable, with the evidence you attach. Upload a file once and link it to every requirement it backs (the access control policy behind 3.1.1, 3.1.2 and 3.1.5, one training roster behind 3.2.1 and 3.2.2): it shows on each requirement page, counts in each SSP entry, is hashed once and lists every requirement on the artifact hash list.</li>
+    <li>Hashes every evidence file with SHA-256 as it arrives and downloads the <a href="/cmmc-artifact-hashing">artifact hash list</a> a C3PAO asks for, with a keep-until date six years from your CMMC Status Date. The dashboard lists every requirement you marked implemented that has no evidence file or recorded hash yet (a cloud or managed service provider's responsibility matrix, linked once, covers the requirements it gives wholly to that provider), and the requirements list filters to them, so the gaps an assessor would find first are a work list before you enter a score in SPRS. A file can also be tagged to the assessment objectives it shows (3.1.1[a], 3.1.1[d]), the way an assessor checks them, and a requirement's page names every objective you marked met that no file backs; the dashboard lists those objectives across all 110 requirements, with a filter for them in the requirements list.</li>
     <li>Imports the self-assessment spreadsheet you already keep: choose the Excel workbook (or a CSV), preview which requirements change, then apply. The workbook is read in your browser and only the assessment sheet is sent. Statuses, owners, notes and implementation statements come across; rows it cannot read are listed by line, not guessed.</li>
-    <li>Keeps the Level 2 asset inventory by the five scoping categories of 32 CFR 170.19(c), and imports the asset list you already have (an Excel workbook, a CSV, or the CSV from the free scoping worksheet). The category is your decision: a row without one is listed, not guessed. Link your network diagram of the assessment scope to the inventory, and the SSP names it.</li>
+    <li>Keeps the Level 2 asset inventory by the five scoping categories of 32 CFR 170.19(c), and imports the asset list you already have (an Excel workbook, a CSV, the CSV from the free scoping worksheet, or the free <a href="${ASSET_PATH}">asset inventory template</a>). The category is your decision: a row without one is listed, not guessed. Link your network diagram of the assessment scope to the inventory, and the SSP names it.</li>
+    <li>Records your external service providers (MSP, MSSP, cloud) by table 4 of 32 CFR 170.19(c)(2): what each holds, the FedRAMP basis for a cloud provider with CUI, and which requirements it carries or shares, read from the provider's own customer responsibility matrix (.xlsx or CSV) in your browser. The SSP's provider section is written from it. Try the reader free on <a href="/cmmc-customer-responsibility-matrix">the CRM page</a>.</li>
     <li>Calculates your SPRS score with the DoD Assessment Methodology weights and shows which open items cost the most points.</li>
     <li>Builds the POA&amp;M, flags requirements that may not sit on one, and reminds owners before the 180-day close-out. Already keep one in Excel? Import it: dates written month first (12/31/2026) or day first (31/12/2026) are read in the order the sheet uses, and anything unclear is listed by line, not guessed.</li>
-    <li>Keeps the subcontractor and supplier register DFARS 252.204-7021 asks for: what each order sends (CUI, FCI or neither), the level flowed down, the supplier's CMMC status, its date and latest affirmation, and whether the status was checked before award, with the date each stops being current. Imports the approved-supplier list you already keep in Excel; what an order sends is never guessed, and an approval column such as "Approved" is never read as a CMMC status.</li>
+    <li>Keeps the subcontractor and supplier register DFARS 252.204-7021 asks for: what each order sends (CUI, FCI or neither), the level flowed down, the supplier's CMMC status, its date and latest affirmation, and whether the status was checked before award, with the date each stops being current. Imports the approved-supplier list you already keep in Excel (or start from the free <a href="/approved-supplier-list-template">approved supplier list template</a>, whose CMMC columns it reads); what an order sends is never guessed, and an approval column such as "Approved" is never read as a CMMC status. Log each delivery as it comes in (the date the PO promised, the date it arrived, the pieces rejected at receiving and the NCR raised for them) and each supplier's on-time and accepted share over the last year works itself out, worst first, ready for your supplier evaluation (ISO 9001 8.4) and the management review's supplier performance input. The app sets no pass mark; your approved-supplier rules do.</li>
     <li>Reminds the senior official about the annual affirmation and keeps the record of what was affirmed and when.</li>
-    <li>Keeps ISO 9001 / AS9100 records (document control, internal audits, corrective actions) beside the CMMC work, and imports the master document list you already keep in Excel. A revision counts as released only where your list gives its approval date; the rest come in as drafts, listed by line, not guessed. Link the approved file of each revision as its controlled copy: the history keeps its name and SHA-256, so you can show an auditor which file was released. Keeps the gauge list too: every caliper, micrometer and pin gauge with its interval, certificate and due date, a recall list of what is overdue or due in 30 days, and, when a gauge is found out of tolerance, a record of what it measured since its last good calibration.</li>
+    <li>Answers the questions primes send their suppliers every year (CMMC level and status, SPRS score and affirmation date, open POA&amp;M items, cloud services holding CUI and their FedRAMP basis, incident reporting, flow-down to your own suppliers) from the records you already keep, each answer naming the tab it came from and "not recorded" where you have nothing, as a Word file for the prime and a CSV with the to-dos.</li>
+    <li>Keeps ISO 9001 / AS9100 records (document control, internal audits, corrective actions) beside the CMMC work, and imports the master document list you already keep in Excel (or start from the free <a href="/document-master-list-template">document master list template</a>, whose columns it reads). A revision counts as released only where your list gives its approval date; the rest come in as drafts, listed by line, not guessed. Link the approved file of each revision as its controlled copy: the history keeps its name and SHA-256, so you can show an auditor which file was released. Each internal audit downloads as a report: scope, auditor, findings with what was seen and the corrective action each opened, and what is still open. Already plan your internal audits in a spreadsheet? Import the schedule (or start from the free <a href="/internal-audit-schedule-template">internal audit schedule template</a>, whose columns it reads), one audit per row, or the grid many shops keep with a column per month and an X in each month a process is audited: each needs a planned date (a month will do), the clauses or process and the auditor, an audit counts as done only where the row gives the date it was done, and the programme downloads as CSV in the same columns. Keeps the gauge list too: every caliper, micrometer and pin gauge with its interval, certificate and due date, a recall list of what is overdue or due in 30 days (on the dashboard, and as alarms in your own calendar 60 and 7 days ahead), and, when a gauge is found out of tolerance, a record of what it measured since its last good calibration. Already keep a gauge list in Excel? Import it (or start from the free <a href="/gauge-calibration-log-template">gauge calibration log template</a>, whose columns it reads): a last calibration is recorded only where the list gives its result or you state it, so nothing on the list is a calibration nobody can vouch for. Keeps the log of nonconforming parts (NCRs) too: where they were found, the disposition with who decided it and when, the re-inspection of reworked parts, a corrective action opened from an NCR in one click, the parts that keep coming back, and what the bad parts cost you: enter a cost on each NCR and see the last twelve months by disposition, part and month, ready for a scrap-cost objective and the management review. Already keep a red-tag log in Excel? Import it (or start from the free <a href="/ncr-log-template">NCR log template</a>): your NCR numbers are kept, and a disposition comes in only where the row says who and when. Your corrective-action (CAR or CAPA) log imports the same way: your CAR numbers are kept, open actions keep their owners and due dates, and an action counts as closed only where the row gives the date it was checked.</li>
+    <li>Keeps your quality objectives (ISO 9001 6.2) as records (or start from the free <a href="/iso-9001-quality-objectives-template">quality objectives template</a>, which counts the months the same way): on-time delivery, returns in ppm, first article passed first time, each with an at-least or at-most target, an owner and a result per month. The management review (or start from the free <a href="/iso-9001-management-review-template">management review template</a>) then fills in its objectives input from those months (met in 8 of 11, the latest result, the months nobody recorded) instead of someone copying figures off a whiteboard, and the results download as a CSV. NCR counts, pieces found wrong and scrap cost can fill their months straight from the NCR log, and calibrations done on time and gauges found out of tolerance straight from the gauge list, and supplier deliveries on time and pieces rejected at receiving straight from the receiving log, so nobody adds them up at month end. On-time delivery comes from the shipments export your ERP already makes (JobBOSS, E2, ProShop or a spreadsheet, with a promised date and a ship date per line): each ended month gets the share of lines shipped on time, for every customer or for one prime, with the late lines named in the month's note. An objective missed two months running offers a corrective action, opened in the log with the missed months already written in.</li>
+    <li>Reviews your suppliers the way AS9100D 8.4.1.1 asks: log each delivery and every supplier's on-time and accepted shares over the last year work themselves out. Set your own pass marks (the app suggests none) and a review interval, and each supplier is flagged when it falls below a mark or its review is due. You record the review date and your decision, and the management review lists both.</li>
+    <li>Keeps the cyber incident register (3.6.1, 3.6.2) with the DFARS 252.204-7012 clocks: the DIBNet report due 72 hours after discovery and images kept at least 90 days after it. Beside it, the incident response plan an assessor asks to see before any incident: who leads, who files on DIBNet and holds the medium assurance certificate (with its expiry in your calendar), who inside and outside the company is told, and your own procedure for each of the six phases 3.6.1 names. Record each tabletop exercise for 3.6.3, with its findings and actions, and the next test date follows from the interval you choose. On every plan, the free one included.</li>
+    <li>Keeps personnel and training records for 3.2.1 to 3.2.3 and 3.9.1 to 3.9.2: each person's security awareness, role-based and insider threat training with its refresher date on your interval, screening before CUI access, and the date access was removed when someone left or transferred. Imports a roster or a training provider's completion export (or start from the free <a href="${TRAINING_PATH}">training records template</a>, and keep each departure's steps in the free <a href="${OFFBOARDING_PATH}">offboarding checklist</a>; the training template's columns are the People export's own); a training date never moves backwards, and which requirement a course counts for is your choice, never read from its title.</li>
     <li>Exports the SSP, POA&amp;M and score worksheet as documents you own and can hand to an assessor or prime.</li>
   </ul>
 </section>
@@ -382,7 +455,7 @@ copy there too and use the workspace for drafting with the CUI details left out.
   <li><strong>AI drafting.</strong> Draft wording is generated only from your own answers and is marked as a draft for you to
   check. Your documents are not used to train AI models.</li>
   <li><strong>Export and deletion.</strong> You can export everything at any time. When you close the account, your documents
-  and evidence files are deleted; provider backups and logs roll off on their normal schedules${open ? ` (<a href="${appLegalUrl(launch, "privacy")}">privacy policy</a>, "Retention")` : ""}.</li>
+  and evidence files are deleted; provider backups and logs roll off on their normal schedules${open ? ` (<a href="/privacy-policy">privacy policy</a>, "Retention")` : ""}.</li>
   <li><strong>Logs.</strong> Request logs record what happened (who, which record, when), not the content of your documents.</li>
 </ul>
 <h2>What this site stores today</h2>
@@ -421,7 +494,7 @@ ${RESULT_MARKER}
 <h2>How the score works</h2>
 <p>Start at 110. Each of the 110 requirements you do not fully meet subtracts its point value: 5, 3 or 1. Two requirements
 have a partial value of 3 instead of 5: multi-factor authentication (3.5.3) used for remote and privileged users but not yet
-for everyone, and encryption of CUI (3.13.11) that is not FIPS-validated. The system security plan (3.12.4) has no points,
+for everyone, and encryption of CUI (3.13.11) that is not FIPS-validated (<a href="${FIPS_PATH}">what FIPS-validated means</a>). The system security plan (3.12.4) has no points,
 but without one no score can be produced. With every point-bearing requirement open, the score is ${MIN_SCORE}.</p>
 ${renderForm()}
 <h2>Common questions</h2>
@@ -439,13 +512,57 @@ ${cta}`,
     },
     poamRulesPage({ cite, statusBox, sourcesList, cta }),
     level1RequirementsPage({ cite, statusBox, sourcesList, cta }),
+    ...level1RequirementPages({ cite, statusBox, sourcesList, cta }),
     level2RequirementsPage({ cite, statusBox, sourcesList, cta }),
+    ...requirementPages({ cite, statusBox, sourcesList, cta }),
     rev2VsRev3Page({ cite, statusBox, sourcesList, cta }),
     dfarsClausesPage({ cite, statusBox, sourcesList, cta }),
     fciCuiPage({ cite, statusBox, sourcesList, cta }),
+    itarPage({ cite, statusBox, sourcesList, cta }),
+    policyTemplatesPage({ cite, statusBox, sourcesList, cta }),
+    cncPage({ cite, statusBox, sourcesList, cta }),
+    enclavePage({ cite, statusBox, sourcesList, cta }),
+    timelinePage({ cite, statusBox, sourcesList, cta }),
+    crmPage({ cite, statusBox, sourcesList, cta, open }),
+    cloudProvidersPage({ cite, statusBox, sourcesList, cta }),
+    fipsPage({ cite, statusBox, sourcesList, cta }),
+    cuiEmailPage({ cite, statusBox, sourcesList, cta }),
+    loginBannerPage({ cite, statusBox, sourcesList, cta }),
     sprsSubmitPage({ cite, statusBox, sourcesList, cta }),
+    hashPage({ cite, statusBox, sourcesList, cta, open }),
+    selfVsC3paoPage({ cite, statusBox, sourcesList, cta }),
     assessmentSheetPage({ cite, statusBox, sourcesList, cta, paidOn: launch.paidOn }),
     poamTemplatePage({ cite, statusBox, sourcesList, cta, paidOn: launch.paidOn }),
+    sspTemplatePage({ cite, statusBox, sourcesList, cta, paidOn: launch.paidOn }),
+    gaugeLogPage({ cite, statusBox, sourcesList, cta, paidOn: launch.paidOn }),
+    ncrLogPage({ cite, sourcesList, cta, paidOn: launch.paidOn }),
+    auditSchedulePage({ cite, sourcesList, cta, paidOn: launch.paidOn }),
+    managementReviewPage({ cite, sourcesList, cta, paidOn: launch.paidOn }),
+    qualityObjectivesPage({ cite, sourcesList, cta, paidOn: launch.paidOn }),
+    documentListPage({ cite, sourcesList, cta, paidOn: launch.paidOn }),
+    supplierListPage({ cite, sourcesList, cta, paidOn: launch.paidOn }),
+    counterfeitPage({ cite, sourcesList, cta, paidOn: launch.paidOn }),
+    visitorLogPage({ cite, statusBox, sourcesList, cta }),
+    physicalAccessPage({ cite, statusBox, sourcesList, cta }),
+    remoteAccessPage({ cite, statusBox, sourcesList, cta }),
+    accessListPage({ cite, statusBox, sourcesList, cta }),
+    boundaryPage({ cite, statusBox, sourcesList, cta }),
+    patchLogPage({ cite, statusBox, sourcesList, cta }),
+    maintenanceLogPage({ cite, statusBox, sourcesList, cta }),
+    authPage({ cite, statusBox, sourcesList, cta }),
+    leastPrivilegePage({ cite, statusBox, sourcesList, cta }),
+    securityAssessmentPage({ cite, statusBox, sourcesList, cta }),
+    auditLogPage({ cite, statusBox, sourcesList, cta }),
+    configManagementPage({ cite, statusBox, sourcesList, cta }),
+    sanitizationPage({ cite, statusBox, sourcesList, cta }),
+    mediaLogPage({ cite, statusBox, sourcesList, cta }),
+    mobileDevicePage({ cite, statusBox, sourcesList, cta }),
+    scProtectionPage({ cite, statusBox, sourcesList, cta }),
+    incidentPlanPage({ cite, statusBox, sourcesList, cta }),
+    riskAssessmentPage({ cite, statusBox, sourcesList, cta }),
+    trainingRecordsPage({ cite, sourcesList, cta, paidOn: launch.paidOn }),
+    offboardingPage({ cite, statusBox, sourcesList, cta }),
+    assetInventoryPage({ cite, sourcesList, cta, paidOn: launch.paidOn }),
     comparePage({ cite, statusBox, sourcesList, cta, paidOn: launch.paidOn }),
     open
       ? pricingPage(launch)
@@ -524,6 +641,7 @@ feedback on what the workspace gets wrong.</p>
 <p class="muted">We store what you enter here as described in the <a href="/privacy">privacy notice</a>. No testimonials,
 no sales calls unless you ask for one.</p>`,
     },
+    ...(open ? legalPages() : []),
     open
       ? privacyPage(launch)
       : {
@@ -653,7 +771,7 @@ ${plans.map(card).join("\n")}
 </ul>
 <p>AI statement drafts are counted per organization per calendar month and are always saved as drafts for you to check.
 Drafting is switched on separately from sign-up; until it is, you write each statement yourself and nothing else changes.
-No plan certifies your shop or guarantees a score. Refunds and cancellation: the <a href="${appLegalUrl(launch, "refunds")}">refund policy</a>.</p>
+No plan certifies your shop or guarantees a score. Refunds and cancellation: the <a href="/refunds">refund policy</a> (a full refund within 30 days of your first payment) and the <a href="/terms">terms</a>.</p>
 <h2>How this compares</h2>
 <div class="table-wrap"><table>
   <caption>Published prices, checked ${humanDate(STATUS_CHECKED)}</caption>
@@ -702,8 +820,9 @@ from <code>static.cloudflareinsights.com</code> stops it and the pages still wor
 <a href="https://marisstella.app/privacy/">privacy policy</a> has the details.</p>
 <h2>The workspace</h2>
 <p>Signing up happens in the workspace at <a href="${app}">${new URL(app).host}</a>, under its own
-<a href="${appLegalUrl(launch, "privacy")}">privacy policy</a> (what it stores, the services it uses, how long, and how to
-close your account) and <a href="${appLegalUrl(launch, "terms")}">terms</a>.</p>`,
+<a href="/privacy-policy">privacy policy</a> (what it stores, the services it uses, how long, and how to
+close your account), its <a href="/terms">terms</a>, <a href="/refunds">refund policy</a> and
+<a href="/acceptable-use">acceptable use policy</a>.</p>`,
   };
 }
 

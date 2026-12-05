@@ -6,7 +6,9 @@
 // they are saved with the rest.
 //
 // What is read: the bid item (a column, or the heading row above a group), the cost category, a
-// description, the quantity, the unit, and the unit cost or the extended total. A bid sheet with a
+// description, the quantity, the unit, the unit cost or the extended total, and the supplier, rental
+// house or sub whose quote the line carries (a "Supplier" or "Vendor" column, or one name for the
+// whole file: a supplier's own quote is one supplier). A bid sheet with a
 // unit cost or total per category (material, labor, equipment, sub) gives one cost line per
 // category with a cost. What is never guessed: a unit cost from nothing. A line with a quantity and
 // no cost comes in at $0 a unit and is flagged so the estimator prices it; a unit cost worked out
@@ -14,7 +16,13 @@
 // quantity × unit cost does not match its printed total keeps the quantity and unit cost (the
 // estimate's own math) and is flagged.
 
-import { type EstimateLineInput, MAX_BID_ITEM_LENGTH, MAX_ESTIMATE_LINES } from "./estimate";
+import {
+  type EstimateLineInput,
+  MAX_BID_ITEM_LENGTH,
+  MAX_ESTIMATE_LINES,
+  MAX_VENDOR_LENGTH,
+  VENDOR_CATEGORIES,
+} from "./estimate";
 import { COST_CATEGORIES, COST_CATEGORY_LABELS, type CostCategory } from "./job-cost";
 import { normalizeHeader } from "./payroll-report";
 import { parseCsv } from "./sov-import/csv";
@@ -52,7 +60,8 @@ export type EstimateImportField =
   | "quantity"
   | "unit"
   | "unitCost"
-  | "total";
+  | "total"
+  | "vendor";
 
 export interface EstimateImportOk {
   ok: true;
@@ -76,6 +85,11 @@ export interface EstimateImportOptions {
   defaultCategory?: CostCategory;
   /** Worksheet name, prefixed to each source. */
   sheet?: string | null;
+  /**
+   * Supplier, rental house or sub for material, equipment and subcontract lines with no vendor
+   * column (or a blank cell in it): a supplier's quote names one supplier for the whole file.
+   */
+  defaultVendor?: string;
   /** Lines already in the estimate: the import stops at MAX_ESTIMATE_LINES in all. */
   existingLines?: number;
 }
@@ -177,6 +191,23 @@ const HEADERS: [EstimateImportField, readonly string[]][] = [
       "net amount",
     ],
   ],
+  [
+    "vendor",
+    [
+      "supplier",
+      "supplier name",
+      "vendor",
+      "vendor name",
+      "quoted by",
+      "quote from",
+      "subcontractor name",
+      "sub name",
+      "subcontractor",
+      "rental house",
+      "rental company",
+      "distributor",
+    ],
+  ],
 ];
 
 // A bid sheet with money per category: "Material unit", "Labor $/unit", "Mat'l total", "Sub".
@@ -198,6 +229,21 @@ const TOTAL_SUFFIXES = [
   "extension",
   "total cost",
 ];
+
+// The takeoff's supplier material list (apps/wall-framing-takeoff, `materialListCsv`) has exactly this
+// header. Two kinds of its rows are not things to buy, the same rows its own `toBuy` leaves out of the
+// unpriced count: the "Members cut from those boards" section (the studs, plates and headers the
+// boards above are cut into, a check on the order) and measurements given in sq ft, ft or squares
+// with no cost (roof area, eave and ridge lengths). Imported, they became $0 lines to "price", which
+// would bill the lumber twice.
+const TAKEOFF_HEADER = "section,item,size,length,qty,unit,note";
+const TAKEOFF_MEMBERS = "members cut from those boards";
+const TAKEOFF_MEASURE_UNITS = new Set(["sq ft", "ft", "squares"]);
+function isTakeoffList(header: string[]): boolean {
+  const h = header.map((c) => normalizeHeader(clean(c))).filter(Boolean);
+  const base = h.slice(0, 7).join(",");
+  return base === TAKEOFF_HEADER && (h.length === 7 || (h.length === 8 && h[7] === "cost"));
+}
 
 const TOTAL_ROW =
   /^(grand )?totals?:?$|^(grand )?totals? (bid|cost|estimate|price|amount|of|for|material|labor|labour|equipment|direct|this)\b|^totals? \(|^sum$|^sub-?\s?totals?\b|\bsubtotal\b|^total (for )?(division|div\.?|section|phase)\b/i;
@@ -342,6 +388,7 @@ const FIELD_LABELS: Record<EstimateImportField, string> = {
   unit: "Unit",
   unitCost: "Unit cost",
   total: "Total",
+  vendor: "Supplier or sub",
 };
 
 /** The header row: the one in the first rows that matches the most fields. */
@@ -467,6 +514,7 @@ export function readEstimateGrid(
   const defaultBidItem = clean(options.defaultBidItem) || "Base bid";
   const room = Math.max(0, MAX_ESTIMATE_LINES - (options.existingLines ?? 0));
   const prefix = options.sheet ? `${options.sheet} ` : "";
+  const defaultVendor = clean(options.defaultVendor);
 
   const lines: ImportedEstimateLine[] = [];
   const skipped: EstimateImportSkip[] = [];
@@ -476,6 +524,10 @@ export function readEstimateGrid(
   let over = 0;
   let unpriced = 0;
   let badCategories = 0;
+  let vendorsDropped = 0;
+  const takeoff = isTakeoffList(grid[layout.headerRow] ?? []);
+  let takeoffChecks = 0;
+  let takeoffMeasures = 0;
 
   for (let r = layout.headerRow + 1; r < grid.length; r++) {
     const row = grid[r] ?? [];
@@ -491,6 +543,23 @@ export function readEstimateGrid(
       const said = row.map(clean).filter(Boolean).slice(1).join(": ");
       notes.push(`The file warns: ${said.slice(0, 400)}`);
       skipped.push({ source, reason: "a warning row, not a cost" });
+      continue;
+    }
+    if (takeoff && normalizeHeader(bidCell) === TAKEOFF_MEMBERS) {
+      takeoffChecks += 1;
+      skipped.push({
+        source,
+        reason: "a member cut from the boards above (a check on the order), not more to buy",
+      });
+      continue;
+    }
+    if (
+      takeoff &&
+      TAKEOFF_MEASURE_UNITS.has(cell(row, "unit").toLowerCase()) &&
+      cell(row, "total") === ""
+    ) {
+      takeoffMeasures += 1;
+      skipped.push({ source, reason: "a measurement on the takeoff, not something to buy" });
       continue;
     }
     if (TOTAL_ROW.test(label) || (!label && row.some((c) => TOTAL_ROW.test(clean(c))))) {
@@ -549,6 +618,22 @@ export function readEstimateGrid(
       continue;
     }
     const bidItem = (bidCell || heading || defaultBidItem).slice(0, MAX_BID_ITEM_LENGTH);
+    // Whose quote: the row's own cell, else the file's one name. Kept on material, equipment and
+    // subcontract lines only (the estimate drops it on labor and other). A bid-sheet row with costs
+    // in two of those categories names one company for two different quotes, so the name is left
+    // off and flagged rather than guessing which cost it belongs to.
+    const vendorCell = cell(row, "vendor");
+    const vendorCosts = costs.filter((c) => VENDOR_CATEGORIES.includes(c.category));
+    const rowVendor = vendorCell || defaultVendor;
+    let vendorFlag: string | null = null;
+    let vendor: string | null = null;
+    if (rowVendor && vendorCosts.length > 1) {
+      vendorFlag = `supplier "${rowVendor.slice(0, 30)}" not set: the row has costs in more than one of material, equipment and subcontract`;
+    } else if (rowVendor && vendorCosts.length > 0) {
+      vendor = rowVendor.slice(0, MAX_VENDOR_LENGTH);
+      if (rowVendor.length > MAX_VENDOR_LENGTH)
+        vendorFlag = `supplier shortened to ${MAX_VENDOR_LENGTH} characters`;
+    } else if (vendorCell && vendorCosts.length === 0) vendorsDropped += 1;
     for (const { category, cost } of costs) {
       if (lines.length >= room) {
         over += 1;
@@ -556,6 +641,8 @@ export function readEstimateGrid(
       }
       const flags = [...cost.flags];
       if (categoryFlag) flags.push(categoryFlag);
+      const keepsVendor = VENDOR_CATEGORIES.includes(category);
+      if (vendorFlag && keepsVendor) flags.push(vendorFlag);
       if (desc.length > MAX_DESCRIPTION) flags.push("description shortened to 300 characters");
       let unit = cost.unit;
       if (unit && unit.length > MAX_UNIT_LENGTH) {
@@ -570,6 +657,7 @@ export function readEstimateGrid(
         quantityMilli: cost.quantityMilli,
         unit,
         unitCostMicros: cost.unitCostMicros,
+        ...(vendor && keepsVendor ? { vendor } : {}),
         source,
         flags,
       });
@@ -584,6 +672,17 @@ export function readEstimateGrid(
           ? `No cost lines read: ${skipped.length} row${skipped.length === 1 ? " was" : "s were"} skipped (first, ${skipped[0]?.source}: ${skipped[0]?.reason}).`
           : "No cost lines under the header row.",
     };
+  if (takeoffChecks + takeoffMeasures > 0)
+    notes.push(
+      `Read as the takeoff's material list: ${[
+        takeoffChecks > 0 &&
+          `${takeoffChecks} member row${takeoffChecks === 1 ? "" : "s"} (the pieces the boards are cut into, already paid for in the boards)`,
+        takeoffMeasures > 0 &&
+          `${takeoffMeasures} measurement${takeoffMeasures === 1 ? "" : "s"} (areas and lengths, not purchases)`,
+      ]
+        .filter(Boolean)
+        .join(" and ")} left out.`,
+    );
   if (over > 0)
     notes.push(
       `${over} more line${over === 1 ? " was" : "s were"} left out: an estimate takes at most ${MAX_ESTIMATE_LINES} lines.`,
@@ -595,6 +694,14 @@ export function readEstimateGrid(
   if (badCategories > 0)
     notes.push(
       `${badCategories} category cell${badCategories === 1 ? "" : "s"} did not read as labor, material, equipment, subcontract or other and ${badCategories === 1 ? "was" : "were"} set to ${COST_CATEGORY_LABELS[defaultCategory]}.`,
+    );
+  if (vendorsDropped > 0)
+    notes.push(
+      `${vendorsDropped} supplier cell${vendorsDropped === 1 ? " is" : "s are"} on labor or other lines and ${vendorsDropped === 1 ? "was" : "were"} left off: only material, equipment and subcontract lines carry a supplier or sub.`,
+    );
+  if (fields.vendor === undefined && defaultVendor && lines.some((l) => l.vendor))
+    notes.push(
+      `No supplier column: material, equipment and subcontract lines carry "${defaultVendor.slice(0, MAX_VENDOR_LENGTH)}".`,
     );
   if (fields.bidItem === undefined) {
     notes.push(

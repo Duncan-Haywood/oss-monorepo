@@ -287,6 +287,29 @@ test("POST /v1/convert/build: the confirmed draft becomes a checked Factur-X, me
   assert.equal(peppolPdf.ok, false);
   assert.ok(peppolPdf.errors.some((e) => e.path === "profile"));
 
+  // France (2026-11-30): a French draft with its SIREN, billing mode and coded notes is built as a
+  // Factur-X and checked with the BR-FR rules; without the SIREN the creator refuses it (BR-FR-10).
+  const fr = {
+    number: "F-2026-014", issue_date: "2026-11-20", due_date: "2026-12-20", delivery_date: "2026-11-19", currency: "EUR", billing_mode: "S1",
+    notes: [
+      { subject: "PMD", text: "Pénalités de retard : taux d'intérêt de la BCE majoré de 10 points." },
+      { subject: "PMT", text: "Indemnité forfaitaire pour frais de recouvrement : 40 euros." },
+      { subject: "AAB", text: "Pas d'escompte pour paiement anticipé." },
+    ],
+    seller: { name: "Camille Martin EI", street: "12 rue des Lilas", postal_code: "69003", city: "Lyon", country: "FR", legal_id: "123456782", vat_id: "FR11123456782", endpoint: { scheme: "0225", id: "123456782" } },
+    buyer: { name: "Atelier Exemple SARL", street: "4 avenue de la République", postal_code: "75011", city: "Paris", country: "FR", legal_id: "987654324", vat_id: "FR14987654324", endpoint: { scheme: "0225", id: "987654324" } },
+    payment: { iban: "FR7630006000011234567890189" },
+    lines: [{ description: "Création d'un site vitrine", quantity: 1, unit: "pieces", unit_price: 1200, tax_percent: 0, tax_category: "E", tax_reason: "TVA non applicable, art. 293 B du CGI" }],
+  };
+  const frPdf = await (await post({ draft: fr, format: "facturx", profile: "france" })).json();
+  assert.equal(frPdf.ok, true, JSON.stringify(frPdf.errors));
+  assert.equal(frPdf.profile, "france");
+  assert.equal(frPdf.contentType, "application/pdf");
+  assert.equal(frPdf.check.findings.filter((f) => !f.severity || f.severity === "error" || f.severity === "fatal").length, 0, JSON.stringify(frPdf.check.findings));
+  const frNoSiren = await (await post({ draft: { ...fr, seller: { ...fr.seller, legal_id: "" } }, format: "cii", profile: "france" })).json();
+  assert.equal(frNoSiren.ok, false);
+  assert.ok(frNoSiren.errors.some((e) => e.path === "seller.legal_id"));
+
   // Refusals.
   assert.equal((await fetch(`${base}/v1/convert/build`, { method: "POST", body: "{}" })).status, 401);
   assert.equal((await post({ draft, format: "docx" })).status, 400);

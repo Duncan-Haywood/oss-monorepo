@@ -131,6 +131,21 @@ describe("California notices given: history and files", () => {
     expect((await overview(t.base, t.as)).ca?.sends[0]?.fileCount).toBe(1);
   });
 
+  it("the § 8118 proof PDF lists the receipts kept with the record, not the signed copy", async () => {
+    const proof = () => api(`${t.path}/proof.pdf`, { as: t.as }).then((r) => r.text());
+    expect(await proof()).not.toContain("Documents on file for this notice");
+    await upload(t.path, t.as, "PS Form 3800 receipt.jpg", "jpeg-bytes", "backup");
+    await upload(t.path, t.as, "Green card.pdf", "%PDF-1.4", "photo");
+    await upload(t.path, t.as, "signed proof.pdf", "%PDF-1.4", "signed");
+    const body = await proof();
+    // The PDF escapes parentheses and wraps long lines, so the checks stop short of them.
+    expect(body).toContain("Documents on file for this notice");
+    expect(body).toContain("PS Form 3800 receipt.jpg: Mailing receipt");
+    expect(body).toContain("Green card.pdf: Proof of delivery");
+    expect(body.indexOf("PS Form 3800 receipt.jpg")).toBeLessThan(body.indexOf("Green card.pdf"));
+    expect(body).not.toContain("signed proof.pdf");
+  });
+
   it("refuses page-like types, and counts notice files in the one storage limit", async () => {
     expect((await upload(t.path, t.as, "receipt.html", "<script>")).status).toBe(400);
     expect((await upload(t.path, t.as, "receipt.pdf", "x", "secret")).status).toBe(400);

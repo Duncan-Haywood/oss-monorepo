@@ -8,7 +8,9 @@ import type {
   ProjectDetailDto,
   ProjectDto,
 } from "@shared/api/types";
+import type { CashDigest } from "@shared/cash-digest";
 import { addDays, type CashReport } from "@shared/cash-report";
+import { digestEmail } from "@worker/services/payapps/digest";
 import { describe, expect, it } from "vitest";
 import { addToOrg, api, call, createTestUser, grantPlan, setupTenant } from "./helpers";
 
@@ -177,6 +179,53 @@ describe("close-out checklist", () => {
     expect(again.summary.toSend).toBe(first.items.length);
   });
 
+  it("records added, sent, accepted, not required, changed and removed in the job history", async () => {
+    const { url, base, as } = await job();
+    const item = await call<CloseoutItemDto>(url, {
+      method: "POST",
+      as,
+      expect: 201,
+      json: { kind: "warranty", title: "One-year warranty letter", dueOn: "2026-11-20" },
+    });
+    await call(`${url}/${item.id}`, { method: "PATCH", as, json: { sentOn: "2026-11-24" } });
+    await call(`${url}/${item.id}`, {
+      method: "PATCH",
+      as,
+      json: { acceptedOn: "2026-11-25", acceptedBy: "Dana Ruiz" },
+    });
+    // Sending back what is already there writes nothing.
+    await call(`${url}/${item.id}`, { method: "PATCH", as, json: { sentOn: "2026-11-24" } });
+    const surety = await call<CloseoutItemDto>(url, {
+      method: "POST",
+      as,
+      expect: 201,
+      json: { kind: "consent_of_surety", title: "Consent of surety" },
+    });
+    await call(`${url}/${surety.id}`, {
+      method: "PATCH",
+      as,
+      json: { waivedNote: "Job is not bonded", requiredBy: "Spec 01 77 00" },
+    });
+    await call(`${url}/${surety.id}`, { method: "DELETE", as });
+    await call(`${url}/standard`, { method: "POST", as, expect: 201, json: { bonded: false } });
+
+    const csv = await (await api(`${base}/history.csv`, { as })).text();
+    for (const line of [
+      "Close-out, One-year warranty letter: added to the checklist, due 2026-11-20",
+      "Close-out, One-year warranty letter: sent to the GC on 2026-11-24",
+      "Close-out, One-year warranty letter: accepted by the GC on 2026-11-25, by Dana Ruiz",
+      "Close-out, Consent of surety: added to the checklist",
+      "Close-out, Consent of surety changed: where it is required",
+      "Close-out, Consent of surety: marked not required: Job is not bonded",
+      "Close-out, Consent of surety: removed from the checklist",
+      // The warranty is already on the list, so the standard list adds the other five.
+      "Close-out: the standard list added, 5 documents (",
+    ]) {
+      expect(csv).toContain(line);
+    }
+    expect(csv.split("sent to the GC on 2026-11-24")).toHaveLength(2);
+  });
+
   it("says what stands between the job and its retainage, then nothing", async () => {
     const { url, base, as } = await job();
     await billAndSubmit(base, as, 1_000_000);
@@ -303,5 +352,52 @@ describe("close-out checklist", () => {
     expect((await api(`${b.url}/${itA.id}`, { method: "DELETE", as: b.as })).status).toBe(404);
     const still = await call<CloseoutDto>(a.url, { as: a.as });
     expect(still.items[0]?.title).toBe("A");
+  });
+});
+
+describe("close-out documents in the weekly email", () => {
+  it("lists a job's overdue documents until they are sent or marked not required", async () => {
+    const { url, as, orgId, projectId } = await job("Mesa Clinic TI");
+    const preview = async () =>
+      (await call<{ preview: CashDigest | null }>(`/api/orgs/${orgId}/digest`, { as })).preview;
+    const add = (title: string, dueOn: string | null, requiredBy: string | null = null) =>
+      call<CloseoutItemDto>(url, {
+        method: "POST",
+        as,
+        expect: 201,
+        json: { kind: "other", title, dueOn, requiredBy },
+      });
+    await add("Not due yet", addDays(today(), 3));
+    await add("No due date", null);
+    expect((await preview())?.closeoutJobs ?? []).toEqual([]);
+
+    const asBuilts = await add("As-built drawings", addDays(today(), -9), "Spec 01 78 00");
+    const warranty = await add("Warranty letter", addDays(today(), -2));
+    const d = await preview();
+    expect(d?.closeoutJobs).toHaveLength(1);
+    expect(d?.closeoutJobs[0]).toMatchObject({ projectId, overdue: 2, daysOverdue: 9 });
+    if (!d) throw new Error("expected a preview");
+    const mail = digestEmail(
+      d,
+      { orgId, orgName: "Volt Electric", userName: "Sam" },
+      { APP_URL: "https://app.example" },
+    );
+    expect(mail.text).toContain("Close-out documents past due");
+    expect(mail.text).toContain("from your close-out checklists");
+    expect(mail.text).toMatch(
+      /Mesa Clinic TI \(Harbor Builders\): 2 close-out documents past due\. Longest: As-built drawings \(Spec 01 78 00\), due \d{4}-\d{2}-\d{2}, 9 days ago\. https:\/\/app\.example\/orgs\/[^/]+\/projects\/[^/#]+#closeout/,
+    );
+    expect(mail.html).toContain("#closeout");
+
+    // Sent to the GC: no longer the contractor's to chase.
+    await call(`${url}/${asBuilts.id}`, { method: "PATCH", as, json: { sentOn: today() } });
+    expect((await preview())?.closeoutJobs[0]).toMatchObject({ overdue: 1, daysOverdue: 2 });
+    // Not required on this job: off the list too.
+    await call(`${url}/${warranty.id}`, {
+      method: "PATCH",
+      as,
+      json: { waivedNote: "GC waived it" },
+    });
+    expect((await preview())?.closeoutJobs ?? []).toEqual([]);
   });
 });

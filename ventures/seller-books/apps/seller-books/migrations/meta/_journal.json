@@ -141,6 +141,90 @@
       "when": 1795862622939,
       "tag": "0019_purchase_receipts",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "6",
+      "when": 1795947778775,
+      "tag": "0020_vehicle_year",
+      "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "6",
+      "when": 1796018476393,
+      "tag": "0021_inventory_donated",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "6",
+      "when": 1796044351758,
+      "tag": "0022_lot_split_by_receipt",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "6",
+      "when": 1796049480419,
+      "tag": "0023_inventory_added_costs",
+      "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "6",
+      "when": 1796052086742,
+      "tag": "0024_item_cost_additions",
+      "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "6",
+      "when": 1796077303573,
+      "tag": "0025_item_store_refund",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "6",
+      "when": 1796080878177,
+      "tag": "0026_home_office_form_8829",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "6",
+      "when": 1796119960104,
+      "tag": "0027_purchase_receipt_rebuilt",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "6",
+      "when": 1796145652990,
+      "tag": "0028_estimate_calendar_feed",
+      "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "6",
+      "when": 1796152153861,
+      "tag": "0029_qbi_loss_carryforward",
+      "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "6",
+      "when": 1796163215367,
+      "tag": "0030_expense_receipt_rebuilt",
+      "breakpoints": true
+    },
+    {
+      "idx": 31,
+      "version": "6",
+      "when": 1796170876006,
+      "tag": "0031_estimate_prior_year_agi",
+      "breakpoints": true
     }
   ]
 }

@@ -77,6 +77,17 @@ describe("week and hours helpers", () => {
     expect(looksLikeFullSsn("6789")).toBe(false);
     expect(looksLikeFullSsn("EMP-0042")).toBe(false);
   });
+
+  it("a full SSN with dots, or behind a label, is still a full SSN (red team 2026-11-30)", () => {
+    expect(looksLikeFullSsn("123.45.6789")).toBe(true);
+    expect(looksLikeFullSsn("SSN 123-45-6789")).toBe(true);
+    expect(looksLikeFullSsn("#123456789")).toBe(true);
+    expect(looksLikeFullSsn("ssn:123 45 6789")).toBe(true);
+    // Not nine digits in a row: an employee number or the last four stays allowed.
+    expect(looksLikeFullSsn("EMP-00042")).toBe(false);
+    expect(looksLikeFullSsn("xxx-xx-6789")).toBe(false);
+    expect(looksLikeFullSsn("1234567890")).toBe(false); // ten digits is not an SSN
+  });
 });
 
 describe("computeCertifiedPayroll", () => {
@@ -224,6 +235,79 @@ describe("computeCertifiedPayroll", () => {
     expect(p.boxes[3]).toBe(true);
     expect(p.boxes[4]).toBe(true);
     expect(hasErrors(p)).toBe(false);
+  });
+
+  it("an overtime-only row under 1.5 times the WD basic rate is flagged (red team 2026-11-30)", () => {
+    // No straight time, so no ST rate typed: the OT rate was compared with nothing.
+    const p = compute({
+      workers: [
+        worker({
+          rows: [
+            row({
+              st: [0, 0, 0, 0, 0, 0, 0],
+              ot: [0, 0, 0, 0, 0, 0, 800],
+              stRateCents: 0,
+              otRateCents: 3_000,
+              requiredBasicCents: 4_000,
+            }),
+          ],
+        }),
+      ],
+    });
+    const warn = p.issues.filter((i) => i.level === "warning").map((i) => i.message);
+    expect(
+      warn.some((m) =>
+        /overtime rate \(\$30\.00\) is under 1.5 times the wage determination's basic rate/.test(m),
+      ),
+    ).toBe(true);
+    // An OT rate at 1.5 x the WD basic is fine, and a row already warned against its ST rate
+    // is not warned twice.
+    const ok = compute({
+      workers: [
+        worker({
+          rows: [
+            row({ ot: [0, 0, 0, 0, 0, 0, 800], otRateCents: 6_300, requiredBasicCents: 4_200 }),
+          ],
+        }),
+      ],
+    });
+    expect(ok.issues.some((i) => /overtime rate/.test(i.message))).toBe(false);
+    const once = compute({
+      workers: [
+        worker({
+          rows: [
+            row({ ot: [0, 0, 0, 0, 0, 0, 800], otRateCents: 5_000, requiredBasicCents: 4_000 }),
+          ],
+        }),
+      ],
+    });
+    expect(once.issues.filter((i) => /overtime rate/.test(i.message))).toHaveLength(1);
+  });
+
+  it("only a registered apprentice with no level is asked for one", () => {
+    const ask = /level of progression/;
+    expect(compute({ workers: [worker()] }).issues.some((i) => ask.test(i.message))).toBe(false);
+    const ra = (level: string) =>
+      compute({
+        workers: [worker({ rows: [row({ status: "RA", apprenticeLevel: level })] })],
+        apprenticeships: [{ program: "IBEW/NECA JATC", registeredWith: "OA" }],
+      }).issues.some((i) => ask.test(i.message));
+    expect(ra("")).toBe(true);
+    expect(ra("2nd year 60%")).toBe(false);
+  });
+
+  it("text limits sit where the form's boxes do", () => {
+    const ok = (input: Record<string, unknown>) =>
+      certifiedPayrollSchema.safeParse({ ...base, ...input }).success;
+    expect(ok({ businessName: "B".repeat(200) })).toBe(true);
+    expect(ok({ businessName: "B".repeat(201) })).toBe(false);
+    const level = (n: number) =>
+      ok({ workers: [worker({ rows: [row({ apprenticeLevel: "L".repeat(n) })] })] });
+    expect(level(60)).toBe(true);
+    expect(level(61)).toBe(false);
+    // A one-letter program name is a name; an empty one is not.
+    expect(ok({ apprenticeships: [{ program: "X", registeredWith: "OA" }] })).toBe(true);
+    expect(ok({ apprenticeships: [{ program: " ", registeredWith: "OA" }] })).toBe(false);
   });
 
   it("the schema refuses more programs or plans than the form has room for", () => {

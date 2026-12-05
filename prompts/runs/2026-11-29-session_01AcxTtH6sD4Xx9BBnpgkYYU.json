@@ -1,0 +1,136 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01AcxTtH6sD4Xx9BBnpgkYYU",
+  "track": "polish",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T00:07:15Z",
+  "ended": "2026-11-29T00:13:33Z",
+  "wall_minutes": 6.44,
+  "tokens_in": 5429877,
+  "tokens_out": 27184,
+  "cost_usd": 2.4676,
+  "tool_calls": 59,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20258",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/polish_next.py",
+      "issue": "Named item 1 as the next open item although a parallel session had started it minutes earlier; its PR (#20256) opened only after this run began, so the work was duplicated and dropped. Run slug_dupe on the item's keyword right before the first push, not just at pick time."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/polish/prompt-0.md",
+      "why": "Took the note's item 5 (product code: inbound email threading) rather than a visual/SEO pass, after PR #20256 took items 1 and 4",
+      "did": "Built thread-follow-up file intake for emailed RFQs with tests and docs",
+      "result": "344 worker tests pass"
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "No new post: a server-side intake change is described in docs/EMAIL.md and the polish note; not worth a separate reader post under the consolidation rule",
+      "did": "Agent doc in docs/reports only",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "docs/reports/polish-2026-11-29-jobshop-inbound-thread.md"
+  ],
+  "goal": null,
+  "notes": "Duplicate of PR #20256 (material hint + AI_OFF) built and dropped (branch reset to main, force-with-lease on own branch, no PR had been opened). Verification: jobshop-quote tsc clean; vitest worker 58 files / 344 tests pass; biome clean.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "1c72bb20-ea21-5992-9a2c-4e01e38eb6b4",
+    "transcripts": 1,
+    "first": "2026-11-29T00:07:15Z",
+    "last": "2026-11-29T00:13:42Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 58,
+        "input": 111,
+        "output": 27184,
+        "thinking": 4949,
+        "cache_read": 5322390,
+        "cache_write_5m": 0,
+        "cache_write_1h": 107376,
+        "api_equivalent_usd": 2.4676,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 58,
+      "input": 111,
+      "output": 27184,
+      "thinking": 4949,
+      "cache_read": 5322390,
+      "cache_write_5m": 0,
+      "cache_write_1h": 107376,
+      "api_equivalent_usd": 2.4676,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.98,
+    "tool_calls": 59,
+    "tools": {
+      "Bash": 56,
+      "ToolSearch": 1,
+      "mcp__github__pull_request_read": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.44,
+      "active_minutes": 6.44,
+      "model_minutes": 4.71,
+      "tool_minutes": 1.73,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "design, implement and test email-thread file intake for a SaaS worker",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 202.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

@@ -323,3 +323,43 @@ footer.site {
     margin: 0 auto;
   }
 }
+
+/* Customer responsibility matrix reader (/cmmc-customer-responsibility-matrix) */
+.crm-reader form label {
+  display: block;
+  margin-top: 0.75rem;
+  font-weight: 600;
+}
+.crm-reader form input[type="text"],
+.crm-reader form input[type="file"] {
+  display: block;
+  width: 100%;
+  max-width: 28rem;
+  margin-top: 0.25rem;
+}
+.crm-reader button {
+  margin-top: 0.75rem;
+}
+
+/* Login banner builder (/cmmc-login-banner) */
+#banner-form label {
+  font-weight: 600;
+}
+#banner-form input:not([type="checkbox"]) {
+  display: block;
+  width: 100%;
+  max-width: 28rem;
+  margin-top: 0.25rem;
+  font: inherit;
+}
+pre[id^="banner-out"] {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.75rem;
+  overflow-x: auto;
+  font-size: 0.9rem;
+}
+pre.wrap {
+  white-space: pre-wrap;
+}

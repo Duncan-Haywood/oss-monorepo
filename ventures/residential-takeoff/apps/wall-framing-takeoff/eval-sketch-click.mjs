@@ -52,6 +52,8 @@ await page.selectOption("#skTool", "door"); await page.fill("#skWidth", "36"); a
 await page.selectOption("#skTool", "window"); await page.fill("#skWidth", "48"); await click(240, 84);
 check((await page.textContent("#skInfo")).startsWith("5 walls, 1 door, 1 window"), "sketch counts: " + await page.textContent("#skInfo"));
 await page.click("#skUse");
+// "Use this sketch" loads sketchplan.mjs on demand, so wait for it before counting the table
+await page.waitForFunction(() => /^Sketch loaded/.test(document.querySelector("#status")?.textContent || ""), null, { timeout: 5000 }).catch(() => {});
 const rows = await page.evaluate(() => document.querySelectorAll("#walls tr").length);
 check(rows === 5, "walls table has 5 rows (" + rows + ")");
 await page.click("#run");
@@ -94,6 +96,16 @@ const e0 = await toScreen(y2 - 1, 0), e1 = await toScreen(y2 + 11, 0);
 await page.mouse.move(e0.x, e0.y); await page.mouse.down(); await page.mouse.move(e1.x, e1.y, { steps: 6 }); await page.mouse.up();
 const [z1, z2] = await openingX();
 check(Math.abs(z1 - y1) < 1 && Math.abs(z2 - z1 - 48) < 1.5, `dragging its right edge 1 ft widens it to 48 in (${z1}-${z2})`);
+// drag the door off the top wall onto the right-hand wall: it moves there, width kept, centred where dropped
+const openingLine = () => page.evaluate(() => { const l = document.querySelector("#skSvg line[data-opening]"); return ["x1", "y1", "x2", "y2"].map((k) => Number(l.getAttribute(k))); });
+const m0 = await toScreen((z1 + z2) / 2, 0), m1 = await toScreen(240, 96);
+await page.mouse.move(m0.x, m0.y); await page.mouse.down(); await page.mouse.move(m1.x, m1.y, { steps: 10 }); await page.mouse.up();
+const [ax1, ay1, ax2, ay2] = await openingLine();
+check(Math.abs(ax1 - 240) < 1 && Math.abs(ax2 - 240) < 1 && Math.abs(Math.abs(ay2 - ay1) - (z2 - z1)) < 1.5 && Math.abs((ay1 + ay2) / 2 - 96) < 13,
+  `dragging the door onto another wall moves it there, width kept (${ax1},${ay1} -> ${ax2},${ay2})`);
+await page.click("#skUndo");
+const [bx1, by1, bx2, by2] = await openingLine();
+check(Math.abs(by1) < 1 && Math.abs(by2) < 1 && Math.abs(bx1 - z1) < 1, `undo puts the door back on its own wall (${bx1},${by1} -> ${bx2},${by2})`);
 // the drawing survives a reload, and Clear forgets it
 const wallsBefore = await page.evaluate(() => document.querySelectorAll("#skSvg text").length);
 await page.reload();

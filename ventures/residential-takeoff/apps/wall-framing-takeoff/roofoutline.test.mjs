@@ -152,3 +152,26 @@ test("roofFromOutline refuses a hip with wings and an outline it cannot split, a
   const wide = roofFromOutline([[0, 0], [480, 0], [480, 240], [240, 240], [240, 480], [0, 480]], { pitch: 6, rafter: "2x8" }, check);
   assert.equal(wide.ok, false);
 });
+
+// Quality audit 2026-12-01 (portfolio/quality/audits/2026-12-01-residential-takeoff.json): the sloped
+// area of an angled outline is the eave-line plan area times the slope factor, checked here so a change
+// at the angled branch fails this module's own tests, not only the wider suite.
+test("angled outline: sloped area is the eave-line plan area times sqrt(1 + (pitch/12)^2)", () => {
+  const F = 12;
+  const r = outlineRoof([[0, 0], [30 * F, 0], [40 * F, 10 * F], [40 * F, 30 * F], [0, 30 * F]], { pitch: 6, overhang: 12 });
+  assert.equal(r.angled, true);
+  assert.ok(r.planSqFt > r.footprintSqFt, "the overhang adds plan area");
+  assert.equal(r.footprintSqFt, 1150); // 40 x 30 less the 10 x 10 / 2 corner
+  assert.ok(Math.abs(r.slopedSqFt - r.planSqFt * Math.sqrt(1 + 0.25)) < 1e-9);
+  assert.ok(Math.abs(r.squares - r.slopedSqFt / 100) < 1e-9);
+});
+
+test("L-shaped all-hip outline matches a hand takeoff (area, sloped area, eave, valley)", () => {
+  const F = 12;
+  const r = outlineRoof([[0, 0], [40 * F, 0], [40 * F, 16 * F], [24 * F, 16 * F], [24 * F, 30 * F], [0, 30 * F]], { pitch: 8, overhang: 12 });
+  // 976 sq ft footprint + 140 ft perimeter x 1 ft + 4 net convex corners x 1 sq ft = 1,120 sq ft of eave-line plan.
+  assert.ok(Math.abs(r.planSqFt - 1120) < 1e-9);
+  assert.ok(Math.abs(r.slopedSqFt - 1120 * Math.sqrt(1 + (8 / 12) ** 2)) < 1e-9); // 1,346.07
+  assert.ok(Math.abs(r.eaveFeet - 148) < 1e-9);
+  assert.ok(Math.abs(r.valleyFeet - 9 * Math.sqrt(2 + (8 / 12) ** 2)) < 1e-9); // 14.07 ft
+});

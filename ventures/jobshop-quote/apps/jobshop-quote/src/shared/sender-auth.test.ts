@@ -134,6 +134,20 @@ describe("verifySenders", () => {
     ).toMatchObject({ fromVerified: true, dkim: "pass" });
   });
 
+  it("does not take a failed or missing DKIM signature as aligned, however its domain reads", () => {
+    // Red team 2026-11-28: no test sent an aligned dkim=fail alone, so loosening the pass check let a
+    // forged From with a broken signature from the buyer's domain past the sender allowlist.
+    for (const r of ["fail", "neutral", "none", "temperror"]) {
+      expect(
+        verifySenders(
+          cfHeader(`dkim=${r} header.d=acme.example; dmarc=none`),
+          null,
+          "buyer@acme.example",
+        ),
+      ).toMatchObject({ fromVerified: false });
+    }
+  });
+
   it("fails what failed", () => {
     expect(
       verifySenders(

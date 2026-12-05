@@ -249,6 +249,33 @@ describe("buildIlCtp", () => {
     expect(msgs).toContain("Worker 1 (Doe): Enter the street address");
   });
 
+  it("asks again when any one of the demographics is blank", () => {
+    const full = ids[0] as IlId;
+    for (const blank of ["race", "ethnicity", "gender"] as const) {
+      const r = buildIlCtp(payroll(), job(), workers(), [{ ...full, [blank]: " " }, ids[1]]);
+      expect(r.csv).toBeNull();
+      expect(r.issues.some((i) => i.level === "error" && i.message.startsWith("Enter race"))).toBe(
+        true,
+      );
+    }
+  });
+
+  it("prints the Illinois classification over the WH-347 one, and zero extras by default", () => {
+    const ws = workers();
+    ws[0] = { ...ws[0], rows: [{ classification: "Carpenter - Millwright" }] };
+    const [row] = buildIlCtp(payroll(), job(), ws, ids).rows;
+    if (!row) throw new Error("row");
+    expect(col(row, "WorkClassification")).toBe("Carpenter - Millwright");
+    expect(col(row, "AddOT15")).toBe("0");
+    expect(col(row, "AddOT20")).toBe("0");
+  });
+
+  it("reports no other-project straight hours when there were none", () => {
+    const [row] = buildIlCtp(payroll(), job(), workers(), ids).rows;
+    if (!row) throw new Error("row");
+    expect(col(row, "TotalNonPrevailingStraightHoursWorked")).toBe("0");
+  });
+
   it("warns that cash in lieu has no column", () => {
     const p = payroll();
     const r0 = p.workers[0]?.rows[0];
@@ -297,6 +324,7 @@ describe("helpers", () => {
     });
     expect(next.city).toBe("Peoria");
     expect(next.otherHours).toEqual([0, 0, 0, 0, 0, 0, 0]);
+    expect(next.otherOtHundredths).toBe(0);
     expect(next.rows?.[0]?.dtHundredths).toBe(0);
   });
 });

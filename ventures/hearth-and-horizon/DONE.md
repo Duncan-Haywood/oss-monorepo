@@ -395,6 +395,43 @@ calculation. `node bible_done.mjs` moves new Done entries here.
 - *(Done: The Toast That Stayed Pale, Holbeck, Leeds, 2026-11-26.)* *The toast that stayed pale*  (proposed 2026-11-26): the Maillard reaction. In the 2060s a parish breakfast club for rough sleepers replaces its old gas grill with a combination steam oven bought on an energy grant, and the toast comes out warm, dry-ish and white. A first pass: browning by the Maillard reaction (sugars with amino acids) and caramelisation goes fast only well above the boiling point of water, at surface temperatures of roughly 140 °C and up; while a surface is wet, evaporation holds it near 100 °C at sea level, and in a saturated steam cavity it cannot dry, so it cannot brown, whatever the oven's dial says. Bagels and pretzels are boiled before baking for the same reason (and lye on a pretzel speeds the browning by raising the pH). Work before drafting: published temperature ranges for the Maillard reaction and for caramelising sucrose (say 'about' where sources differ), how long a slice of bread takes to dry its surface under a grill of a given power, what a combi oven's dry-heat and fan modes really do, and the energy per slice of grill against oven so the grant's saving is a real number. The failed first try is turning the oven up; the reasonable no is the grant officer who will not fund a second appliance; the final image is a smell. Fiction, not food-safety advice. 'Maillard', 'steam oven' and 'browning' are unused in `overlap.mjs`; 'toast' appears only in passing.
 - *(Done: The Seed That Came Out on Top, Ghent, 2026-11-27.)* *The seed that came out on top*  (proposed 2026-11-26): the Brazil nut effect (granular convection and size segregation). In the 2050s a seed library for a ring of community gardens ships wildflower mixes by cargo bike in big tubs, and the gardens at the end of the route get mostly the large seeds while the small ones (poppy, foxglove) settle to the bottom of each tub on the cobbles. Work before drafting: what the published experiments say about why large particles rise in a vibrated bed (convection rolls down the walls, smaller grains filling the gaps beneath a lifted large one; Rosato and others, 1987; Knight, Jaeger and Nagel, 1993), when the reverse happens (density and air effects), real seed sizes and sowing rates per square metre for a typical mix, and an honest fix (packing by size and remixing at the garden, or sand as a carrier, as sowers use). The failed first try is shaking the tub harder; the reasonable no is a grower who will not pre-pack fifty small sachets; the final image is a sound. 'Brazil nut', 'granular' and 'muesli' are unused in `overlap.mjs`.
 - *(Done: The Column That Never Got Shorter, Sośnina Wielka, 2026-11-28; text only.)* *The column that never got shorter* (proposed and drafted 2026-11-28 from the unused `subjects.txt` line 'sunk cost'): a Polish village parish's half-built hall wing whose cost to finish grows every January; the bookkeeping agent's first table prints the spent money as 'written off' in red and loses the room, the second compares two futures from today, with the condition under which finishing is still right; a closed millennium school (tysiąclatka) built partly by the objector's grandfather. Checked: Easter 2056 (2 April), every weekday, the mortality arithmetic and the wall tonnage.
+- *(Done: The Wall Built Twice, Porto, 2026-11-28; text only.)* *The wall built twice* (sound insulation, the mass law and a gap; proposed 2026-11-28): Porto, February 2053. A night nurse in a split flat owned by a small Catholic housing charity can hear every word from the widower next door; the charity pays a plasterer to double the wall's mass, which by the mass law (about 6 dB per doubling of surface mass, roughly 20 log10(m f) - 47) should take it from about 46 to 52 dB at 500 Hz. It buys 0.16 dB, because a 1.4 mm crack the length of the wall under the cornice (about 60 cm² open) carries most of the sound: composite loss 10 log10(S / sum of S_i tau_i). The maintenance agent works the gap out from the shortfall; the treasurer says no to more money; the plasterer finds she may have left that head joint unpacked herself in 2012. Numbers: wall 4.2 x 2.9 m, 90 kg/m² bare, 180 doubled; 32.9 before, 33.0 after the second skin, about 47 measured once sealed (the rest round by floor and ceiling).
+- *(Done: The Light That Stays In, Barangay Malinaw (invented), Aurora, Philippines, Thu 10 to Fri 11 Oct 2052; text only.)* **The light that stays in.** Total internal reflection in a
+  typhoon-night fibre repair in an invented barangay in the hills of Aurora
+  province, Philippines, Thursday 10 October 2052. A fallen tree cuts the
+  barangay's only link; a dying man's son is a seafarer in the Gulf and a
+  landslide closes the road. The network cooperative's linewoman does a
+  temporary mechanical splice in the rain against the engineer's reasonable
+  "no" (you will do it twice). Numbers: critical angle 48.6° for water, 41.8°
+  for glass, about 84.5° at a core of 1.4682 and NA 0.14; the ray picture's
+  bend limit (about 2 mm) against the data sheet's (centimetres), and why; a
+  link budget of 7.7 dB against 11 dB, with a pinched cable tie costing 4.6 dB
+  (about 65% of the light) found by the red glow of a visual fault locator.
+  The chapel's prayer leader leads the prayers for the dying; the anointing
+  waits for the priest behind the landslide.
+- *(Done: The Ninth Morning, Dalayap, Pampanga, 2053; text only.)* **The ninth morning.** Prisoner's dilemma and tit for tat
+  (subjects.txt, unused): two bibingka stalls side by side outside an invented
+  parish in Pampanga for the nine dawn Masses of Simbang Gabi, 16 to 24 December
+  2053. A returned ship's cook undercuts the old seller on the second morning, she
+  matches, both lose; his phone assistant lays out the payoffs (cutting pays more
+  whatever she does, and both cutting pays each less than neither), declines to
+  help draft a price agreement (Philippine Competition Act, RA 10667, 2015), and
+  explains Axelrod's tournaments (about 1980; Rapoport's TIT FOR TAT won). The
+  last-morning temptation (backward induction) is answered by what the matrix
+  leaves out: they will be neighbours on the same street next December.
+- *(Done: Forty-Four in February, Karuthi (invented), near Othaya, Nyeri County, Kenya, Sat 12 Jan to Tue 26 Mar 2058; text only.)* 80/20 log 1,600 of 2,000 h by 12 of 60 (top three 900, 45%, not the 64% a recursive 80/20 gives); equal share 33.3 h/yr, 2 h 47 min a month, four times the 48's 8.3 h average; February 124 of 167 h, 43 of 60; dry-run lockout 14 to 16 Feb, bottom kiosk about a day dry; pump about 5 m3/h at 50 Hz, about 4 at 44 against a dry-season yield of about 4, 7 sun hours = 28 m3 = 280 households x 100 L; five critical tasks with one name each; kiosk walks 8 per kiosk, 6.5 a year, 3.25 h each, 156 h, share 20% to 25.8%; pull about 105 kg on 70 m (all figures illustrative). **Forty-Four in February** (proposed 2026-11-29): the
+  80/20 rule in a volunteer rota. A village water committee near Othaya, Nyeri
+  County, Kenya, January to March 2058, reads its year's log: 12 of 60 members
+  logged 1,600 of 2,000 hours, and the chair tries an equal rota (33 hours a
+  year, 2.8 a month each). February's pump lockout (dry-run trips at the
+  borehole's dry-season yield) shows the risk was never fairness but one name
+  on each critical task; the fix is a second name per task, the old mechanic's
+  undocumented rule (turn the drive down to 44 Hz in February) written down,
+  and a count of covered tasks instead of hours. Not Arrow (*Three Winners for
+  One Hall*) nor the Pareto front (*Four of the Six*).
+- *(Done: The Chain on the Chapel Wall, an invented village near Koudougou, Burkina Faso, 2051; text only.)* *The chain on the chapel wall* (proposed 2026-11-30): a parish school in an invented village near Koudougou, Burkina Faso, 2051, roofs a new classroom with a one-brick (12 cm) mud-brick vault, 3.2 m span, 1.6 m rise, because timber is scarce and a sheet roof is an oven. Inverted hanging chain (Hooke's *ut pendet continuum flexile*): the bare catenary carries its own weight with the thrust on the centre line, where a semicircle that thin would need about 17 cm (t/R about 0.107). But the roof is filled flat with earth, and the fill, heavy at the haunches, drives the thrust 34 mm off centre in a 120 mm vault (outside the middle third): the test bay cracks along both inside haunches. The fix is the chain again with sand bags in proportion to the fill (Gaudí's hanging model), re-hung three times (12 cm, 1 cm, 2 mm). The reasonable no is the old mason whose round vaults stood because they were two bricks thick. Not catenary sag of a line (*The Bunting That Would Not Go Straight*) or buckling (*Twice as Long*).
+- *(Done: The Beads That Leap, Shackleton Ridge Works and Ołbin, Wrocław, Mon 3 to Sun 9 May 2094; text only. Story's α = 0.12, β = 0 (assumed, not the paper's values): h1/h2 = 0.136; 1.5 m drop gives 20.5 cm on both worlds at 4.09 m/s (Earth) and 1.66 m/s (Moon), 50 m in about 12.6 s and 31 s; Slate's first figure 1.24 m; 12 m shaft gives 1.64 m at 4.70 m/s (Earth 11.6), about 15 s; light delay rounded to 1.25 s.)* *The beads that leap* (proposed 2026-11-30): the chain fountain (Mould effect). A bead chain piled in a jar, its end dropped over the rim, rises in an arch above the jar before falling, because the pile pushes up on each rod as it is snatched into motion (J. S. Biggins and M. Warner, 'Understanding the chain fountain', *Proc. R. Soc. A* 470, 2014). With an upward push αλv² at the pile and βλv² at the floor, the fountain height over the drop is h1/h2 = α/(1 − α − β), and v² = g(h1 + h2)/(1 − β): gravity sets the speed, not the height. A school at Shackleton Ridge Works (2094) and a twinned class in Wrocław run the same 50 m chain on a live link; the tutor agent predicts the lunar fountain six times higher, the table run gives the same 20 cm, half a minute slow; the 12 m shelter shaft gives 1.6 m at about Earth table speed. The reasonable no is the safety officer who keeps the refuge shaft clear. 'chain fountain' is unused in `overlap.mjs`.
+- *(Done: Fifteen Straight Letters, Ravensker (invented), Holderness coast, East Riding of Yorkshire, Mon 2 Sep to Tue 8 Oct 2058; text only.)* *Fifteen straight letters* (proposed and written 2026-12-01): the pigeonhole principle. A Victorian stone chapel on the eroding Holderness coast (invented Ravensker, East Riding of Yorkshire, Sep to Oct 2058) is taken down to be rebuilt inland, and a retired mason cuts two letters on the bed of each of its 912 dressed stones from the fifteen capitals made only of straight strokes (225 pairs). The move's catalogue agent says that however the pairs are handed out, at least one goes on five stones; the method statement the diocese approved fixes two letters, so a third is not quick to add, and a crayoned course number washes off in the equinox gale. The fix is a box the stone carries itself: seven bed heights on the mason's gauge rod (1,575 boxes), with the 255 mm size (301 stones, 76 more than any lettering can tell apart) split into quoins and flat stones. Numbers: classes 74, 58, 186, 301 (140 + 161), 142, 96 and 55 odd shapes; 468 cut by the storm, of which only 23 voussoirs share letters with bellcote stones (263 ordinary stones would have shared by the end if cut in order); from then on letters are cut from one list per class, no third letter needed. 'pigeonhole', 'erosion' and 'Holderness' are unused in `overlap.mjs`.
 
 ## For Other Minds
 
@@ -506,6 +543,57 @@ calculation. `node bible_done.mjs` moves new Done entries here.
   it asks the plant to move the deadline, holds the heaters, and rewrites the
   message with the decision in its first line. 'cold weather', 'maturity' and
   'accelerator' are unused in `overlap.mjs`.
+- *(Done: Where the Letter Came From, Keldwith, North Yorkshire Dales, Jan to Feb 2061, 2026-11-28; text only.)* Numbers used: 300 houses, 27 streets, 24 damp callbacks 2058-60, Rowan Garth 4 of 9 (expected 0.72, local p 0.0031); 20,000 shuffles seed 2061: streets 4.0%, runs of neighbours 29.9%, with types and years 31.9%; blinded inspection 9 + 15 drawn by lot, £3,360; no ground water; bridged cavities 2 of 9 and 3 of 15 (5 of 24, Wilson 9-40%); land-drain quote £38,000; agent Perp, Frances Lund, Walter Thwaite, Hilary Alderson (No. 7), Kaurs (No. 3), Pickerings (No. 5), Dinsdales (No. 9), surveyor Dev Rathod, site manager Lee Harker. *Where the letter came from* (proposed 2026-11-28): the look-elsewhere effect. A Dales builder's office agent gets a letter from four of the nine households on one street of the firm's 300 houses: damp callbacks in 2058-60, 4 of 9 against 24 of 300, and a £38,000 land-drainage quote. The agent's first report gives the street's own p (about 0.003, hypergeometric). The turn is a retired bricklayer asking how the agent chose the street: the letter chose it. Worked: the chance that some one of 27 streets looks that extreme by chance is about 4%; any run of three or more neighbouring houses on a street, about 29%. The overcorrection ('so it's chance') is refused too; the fix is a blinded inspection with a sample drawn by lot and a prediction written down first, which finds no ground water and a fault (mortar droppings bridging the cavity) spread across the firm's houses, not the street. Keep clear of *Toss It Again* (pre-set tests and corrections) and *The Forty Cuts* (the agent's own search): here the data drew the circle and someone else did the looking.
+- *(Done: Twenty-One Weeks, Brackett Falls, Vermont, 2026-11-28.)* **The list and what the list leaves out**  (planning fallacy and reference-class forecasting).
+  A small builder's office agent in Orleans County, Vermont, schedules a parish
+  hall addition bottom-up from the firm's own task records: 21 weeks with
+  contingency, five weeks to spare before the food shelf's lease ends on Fri
+  31 Oct 2064. The lead carpenter says they have never built one on the
+  programme. The firm's 26 past additions ran a median 1.28 times their
+  programme (11 of 26 inside 26/21); the tasks themselves ran only about 7%
+  long, the rest was waiting, ledge, weather and changes. A compressed plan
+  fails too: the nine tightest past plans ran 1.45. The honest answer is about
+  4 in 10 by the date; the owner pays the Grange's November rent if they are late.
+- *(Done: The Line Above Your Name, Toledo, 2026-11-29.)* **Unskilled and unaware, or just sorted**  An electrical contractor's office agent in Toledo, Ohio, 2060, charts a code-update quiz the Dunning-Kruger way: the bottom ten guessed the 59th percentile and scored the 12th, and the training manager moves to pull them off sign-off. An old master electrician asks what the top ten guessed. A constant guess of 61 for everyone draws nearly the same chart; sorted by guess, the guesses carry a little information at every level (r about 0.3); the other half of the quiz puts the bottom ten near the 23rd percentile. The fix is per-question "sure / not sure" boxes for everyone, not a label for ten.
+- *(Done: The Van Every Other Week, Basso Wall & Ceiling (invented), Spokane, Mon 3 to Mon 31 Jan 2061; text only.)* **The van every other week**  (mediation, the
+  bus-route subject in `subjects.txt`, moved to a drywall contractor). An
+  office agent at a Spokane wall-and-ceiling firm finds that a crew van,
+  alternating weeks between two downtown jobs with no parking, raises board
+  hung per crew-day (about 4,730 against 4,490 sq ft). It regresses output on
+  the van and on start time together, finds the van's own coefficient near
+  zero (start time costs about 10 sq ft a minute), and recommends returning
+  the van and adopting a 7:00 start rule. A foreman's "no": the van is why
+  they start on time. Re-run: the alternation is as good as random, the whole
+  241 sq ft is the 24-minute earlier start, the breakdown days and a free
+  garage week show the path, and the start rule would have moved the cost to
+  twelve hangers walking 1.1 km in the dark. Construction setting serves the
+  bets' trade readers.
+- *(Done: All Four by Friday, Thornley & Lund (invented), Brindle Fold (invented), near Preston, Lancashire, Mon 6 Jul to Thu 3 Sep 2065; text only.)* **All four by Friday** (merge bias,
+  merge-event bias in PERT schedules). A builder's office agent averages four
+  above-ceiling trades' on-time records (ductwork 17/20, sprinklers 16/20,
+  electrical 18/24, data 9/10) to tell a primary school its reception wing is
+  82% likely to be ready for the close-up, and advises against a £3,400 cabin
+  extension and a £2,900 second electrical crew. The site manager's "no": her
+  book has 4 of 11 four-trade ceilings closed on the day. Multiplied, 46%;
+  making the weakest trade certain buys at most 61%; within-a-week records
+  give 83% for a close-up moved into the decorators' week of float (90% with
+  electrical certain). The school buys the cabin; the late trade turns out to
+  be the sprinklers (a lowered library ceiling, eleven drops re-cut), not the
+  electricians everyone watched; the cabin goes unused.
+- *(Done: The Lowest of Five, Warwick, Queensland, 2026-12-01.)* **The lowest of five**  The winner's curse in construction tendering. A Warwick, Queensland builder's estimating agent proved its prices unbiased by re-pricing 40 finished jobs (mean error under 1%), then won 11 of 48 live tenders and lost money on the renovations. The jobs you win are the ones you priced lowest of five; a site walk (a screwdriver on the bearers) cuts the spread, and padding the price does not.
+- *(Done: Sixteen Hours of Slack, Batchley & Webb Precision (invented), Redditch, Worcestershire, Mon 2 Mar to Fri 3 Jul 2071; text only.)* **Sixteen hours of slack** (Kingman's
+  formula, utilisation and queueing at a bottleneck machine). A machine shop's
+  agent is asked whether a bracket contract (240 a week, 9.6 hours) can be
+  taken on the five-axis without moving the ten-day lead time, and scales the
+  32-hour queue by the 15% added load: 37 hours, lead time 7.8 days, yes. The
+  setter's "no": the spring of 2069 at 90%, nothing under three weeks. The
+  shop's own waits (20, 32, 69 hours at 70%, 80%, 90%) fit Kingman's
+  V x u/(1-u) x t with V = 1 and t = 8 hours, and give 92 hours at 92%
+  (11.25-day lead time). Slack falls from 16 to 6.4 hours a week. A Saturday
+  morning shift (88 hours, 84%) gives 41 hours, the same 2.3 days the wrong
+  memo promised, for about £15,000 a year against £41,500. Observed after:
+  43 hours. Job-shop setting serves the quoting bet's readers.
+- *(Done: The Closer Goes In Last, Ballinvarra (invented), Co. Kilkenny, Mon 12 to Wed 28 Sep 2067; text only.)* Tolerance stack-up with a shared (common-cause) error: bay 9,034 / 9,041 mm, nine 1,000 mm carcasses, fillers from 32 mm stock at least 12 mm, so +10 / -23 mm; 1,140 carcasses on 96 jobs, sd 0.62 = within-job 0.15 + between-job 0.60; independent (root-sum-square) run sd 1.86 mm, about 1 in 28 million; shared part adds linearly, run sd 5.42 mm, about 1 in 31; fence zeroed 1.5 mm long, every carcass passes ±2 mm, run 9,013.8, fillers 10.1 mm; closer remade at 988.05 to a bench-measured 8,012.15, run 9,000.2; cost one spoiled carcass (about EUR 640) and an empty end bay at the Saturday opening. Keep clear of merge bias (*All Four by Friday*) and multiple comparisons.
 
 ## Little Lamps
 
@@ -608,3 +696,19 @@ calculation. `node bible_done.mjs` moves new Done entries here.
 - *(Done: Isidore and the Rope at the Well, Seville, 2026-11-27.)* *Isidore and the rope at the well*  (4 April, optional memorial of Saint Isidore, bishop and doctor of the Church, in the General Roman Calendar; proposed 2026-11-27): after *Romuald and the Little Houses in the Forest* (learning to be still), one about learning slowly: the boy who found his lessons too hard, ran off, and saw how a rope had worn a groove into the stone lip of a well. Check before drafting: his dates (born about 560, probably at Cartagena; bishop of Seville from about 600 after his brother Leander; died 4 April 636), the *Etymologies*, and where the well story first appears (it is usually told as a later tradition, so tell it as one). Keep his elder brother Leander as the stern but loving teacher (the reasonable "no"). An invented child, perhaps a water-carrier's son who shows him the well. 'Isidore of Seville' is unused in `overlap.mjs` (Isidore the Farmer is a different saint, *Isidore and the Angels Who Ploughed*).
 - *(Done: Joachim and Anne and the Sparrows' Nest, Jerusalem, 2026-11-27; text only.)* *Joachim and Anne and the sparrows' nest* (26 July, General Roman Calendar, memorial of Saints Joachim and Anne, parents of the Blessed Virgin Mary; proposed 2026-11-27): Mary's parents, told from the **Protoevangelium of James** (second century), which is the only source for their names and story and is not Scripture: say so in the welcome and the note. Joachim's offering refused at the Temple because he has no child; his forty days in the wilderness; Anne in her garden under a laurel tree seeing a sparrows' nest; the angel's message to each; the meeting at the gate (later art's Golden Gate); Mary's birth, her seven steps at six months, and at three her welcome at the Temple with girls carrying lamps, where she danced on the step. Bedtime frame: grandparents (Jesus's grandparents; the World Day for Grandparents and the Elderly, fourth Sunday of July since 2021). Check each detail against M. R. James's translation (1924) before drafting; the presentation of Mary (21 November) and her nativity (8 September) are feasts drawn from this text.
 - *(Done: Eligius and the Two Golden Seats, Paris, 2026-11-28.)* *Eligius and the two golden seats* (1 December, Saint Eligius, bishop, in the Roman Martyrology; not on the General Roman Calendar, so say so; proposed 2026-11-28): after *Bonaventure and the Name at the Bedside* (a great man at small work), one about honest work with other people's materials: the goldsmith from near Limoges who, given gold for one seat for King Clothar II, made two, and later spent his wealth freeing captives. Check before drafting: his dates (born about 588 at Chaptelat near Limoges; trained under the goldsmith Abbo; at court under Clothar II and Dagobert I; founded Solignac; bishop of Noyon from 641; died 1 December, about 660), that the main source is the *Life of Eligius* attributed to his friend Audoin of Rouen, surviving in a later reworked form, and that the horse's leg he took off to shoe is a late-medieval legend (leave it to the note). An invented child, perhaps a girl who sweeps the workshop floor for gold dust. 'Eligius' is unused in `overlap.mjs`.
+- *(Done: Norbert and the Storm on the Road to Vreden, Xanten, Vreden and Prémontré, 1115 to 1134; text only.)* **Norbert and the Storm on the Road to Vreden.** Saint Norbert of Xanten
+  (c. 1080 to 6 June 1134; 6 June, optional memorial): the court cleric in fine clothes thrown
+  from his horse by a lightning strike in 1115, the question "Lord, what do you want me to do?"
+  and the answer from Psalm 34 (33 Vulgate) "turn from evil and do good, seek peace and pursue
+  it", as his twelfth-century lives tell it; the fine clothes given up, the barefoot peacemaker,
+  and the white canons at Prémontré (Christmas 1121). An invented girl in Xanten sees him before
+  and after and learns the verse.
+- *(Done: Faustina and the Soup at the Gate, Kraków, 2026-11-29.)* **Faustina and the Soup at the Gate**  Kraków
+  (Łagiewniki), about 1937: Sister Faustina Kowalska on duty at the convent
+  gate, and an invented girl, Zosia, who is afraid of the big gate, the dark
+  road home and the ragged old man in the soup queue. Faustina gives her five
+  words to say when she is afraid ("Jesus, I trust in you") and treats every
+  caller as if he were Christ. The young man at the gate is told after the
+  story as what Faustina wrote in her diary, a private revelation, never as
+  something a character saw. Feast 5 October (optional memorial in the General
+  Roman Calendar since 2020).

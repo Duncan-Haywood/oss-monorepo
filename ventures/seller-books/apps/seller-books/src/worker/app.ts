@@ -12,6 +12,7 @@ import { requireOrg } from "./middleware/tenant";
 import adminRoutes from "./routes/admin";
 import authRoutes from "./routes/auth";
 import billingRoutes from "./routes/billing";
+import calendarRoutes from "./routes/calendar";
 import healthRoutes from "./routes/health";
 import invitationRoutes from "./routes/invitations";
 import legalRoutes from "./routes/legal";
@@ -43,6 +44,9 @@ export function createApp() {
   app.route("/api/billing", billingRoutes);
   // The reminder email's signed stop link: no session, and mail apps POST it from their own servers.
   app.route("/api/unsubscribe", unsubscribeRoutes);
+  // A calendar app's subscription to the estimated-tax dates: the secret token in the path is the
+  // credential, and calendar servers send no Origin (routes/calendar.ts).
+  app.route("/api/calendar", calendarRoutes);
 
   app.use("/api/*", originCheck);
   // Durable per-IP and per-account limits in front of Better Auth (middleware/auth-rate-limit.ts).

@@ -111,3 +111,46 @@ What the episode does with that:
 The episode closes the woman of Shunem's arc that episode 77 opened, and adds
 one sequel to the series list: the four men at the gate of Samaria and the
 empty Aramean camp (Second Kings 7:3-16).
+
+## A day of good news: episode 186 and the empty camp
+
+[The Four Men at the Gate of Samaria](../../ventures/saints-by-candlelight/episodes/186-the-four-men-at-the-gate-of-samaria.md),
+episode 186, is that sequel: Second Kings 7:3-16, with Elisha's word from
+7:1-2. It is text only, for the same reason as the two above, and runs
+about 6,300 spoken words, some forty minutes.
+
+Ben-hadad of Aram has besieged Samaria until "a donkey's head was sold for
+eighty shekels of silver" (6:25). Elisha says that "tomorrow about this time"
+a measure of fine flour will sell for a shekel in the gate (7:1), and the
+king's captain answers, "If the Lord should make windows in heaven, could
+this thing be?" (7:2). Four men with a skin disease, living outside the gate
+as Leviticus 13:46 required, reason their way to the enemy camp: "If they
+spare our lives, we shall live; and if they kill us, we shall but die"
+(7:4). They set out "at twilight" (7:5), and the Arameans fled "at twilight"
+(7:7), because "the Lord had made the army of the Arameans hear the sound of
+chariots". The men eat, hide silver from two tents, then stop: "We are not
+doing right. This day is a day of good news, and we are keeping silent"
+(7:9).
+
+What the episode does with that:
+
+- **The noise is the Lord's, not the men's.** A popular retelling has the
+  four men's footsteps magnified into an army's. The text does not say so,
+  and the narrator says it does not.
+- **The hunger stays offstage.** Chapter six's account of the famine inside
+  the walls is gestured at in one sentence, and the captain trampled in the
+  gate (7:17-20) is named in the spoken notes and left for daylight reading.
+- **A tradition, labelled.** The Talmud (Sanhedrin 107b) names the four as
+  Gehazi and his sons. The episode gives that as a tradition and leaves the
+  men unnamed, as the book does.
+- **Gospel as a reading.** The Greek of 7:9 calls it a day of *euangelia*,
+  good news. The wind-down links it to the empty tomb and Isaiah 52:7 as a
+  Christian reading, not as the text's own claim.
+- **Invention, labelled.** The way the narrator tells the four apart (a
+  stick, a limp, a cough, the youngest), their small talk, a sleepy
+  gatekeeper and a loaf left on the stone afterwards are ours, and the
+  welcome, the notes and the `fiction` field say so.
+
+It adds two entries to the series list: Elisha at Damascus with Hazael
+(Second Kings 8:7-15), and Elisha's last illness with King Joash and the
+arrow at the window (Second Kings 13:14-21).

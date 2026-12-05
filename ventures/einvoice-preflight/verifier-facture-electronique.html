@@ -62,14 +62,28 @@
 <li><a href="rules/fr/br-cl-14.html"><strong>BR-CL-14</strong></a> : code pays non conforme à l'ISO 3166-1</li>
 <li><a href="rules/fr/peppol-en16931-r003.html"><strong>PEPPOL-EN16931-R003</strong></a> : ni référence acheteur ni numéro de commande</li>
 </ul>
+<p>Les rejets propres à la France, avec le message de FNFE-MPE, les causes, la correction et un exemple XML :</p>
+<ul>
+<li><a href="rules/fr/br-fr-05.html"><strong>BR-FR-05</strong></a> : mention PMT, PMD ou AAB absente (indemnité, pénalités, escompte)</li>
+<li><a href="rules/fr/br-fr-08.html"><strong>BR-FR-08</strong></a> : cadre de facturation absent ou non autorisé</li>
+<li><a href="rules/fr/br-fr-10.html"><strong>BR-FR-10</strong></a> et <a href="rules/fr/br-fr-11.html"><strong>BR-FR-11</strong></a> : SIREN du vendeur, SIREN de l'acheteur sur une facture B2B</li>
+<li><a href="rules/fr/br-fr-12.html"><strong>BR-FR-12</strong></a>, <a href="rules/fr/br-fr-13.html"><strong>BR-FR-13</strong></a> et <a href="rules/fr/br-fr-21.html"><strong>BR-FR-21</strong></a> : adresses électroniques de l'acheteur et du vendeur, schéma 0225</li>
+<li><a href="rules/fr/br-fr-01.html"><strong>BR-FR-01</strong></a>, <a href="rules/fr/br-fr-02.html"><strong>BR-FR-02</strong></a> et <a href="rules/fr/br-fr-04.html"><strong>BR-FR-04</strong></a> : numéro de facture et code de type de document</li>
+<li><a href="rules/fr/br-fr-co-04.html"><strong>BR-FR-CO-04</strong></a>, <a href="rules/fr/br-fr-co-05.html"><strong>BR-FR-CO-05</strong></a> et <a href="rules/fr/br-fr-co-07.html"><strong>BR-FR-CO-07</strong></a> : facture rectificative, avoir sans facture d'origine, échéance avant la date de facture</li>
+</ul>
 <p><a href="rules/fr/index.html">Toutes les règles expliquées en français</a>. Pour les codes français : <a href="br-fr-error-codes.html" hreflang="en">tous les codes BR-FR et BR-FR-CDV</a> (en anglais, avec le texte français de FNFE-MPE).</p>
+<p>Vous avez reçu une facture et voulez seulement la lire ? <a href="visualiser-facture-electronique.html">Visualiser une facture électronique</a> : Factur-X, UBL ou CII affichés comme une facture, sans envoi.</p>
 </section>
 <section>
 <h2>Pas encore de facture électronique ?</h2>
-<p>Le <a href="create.html" hreflang="en">créateur de factures électroniques</a> gratuit (interface en anglais) transforme un formulaire en XML UBL ou CII, ou en PDF Factur-X, et le vérifie avant le téléchargement. Son profil France écrit le SIREN, le cadre de facturation et les mentions codées que demandent les règles BR-FR. Micro-entrepreneur en franchise en base ? Voir <a href="facture-electronique-micro-entrepreneur.html">la facture électronique du micro-entrepreneur, mesurée</a>. Les quatre mentions ajoutées le 1er septembre 2026, leur champ et ce que les règles laissent passer : <a href="nouvelles-mentions-obligatoires-facture-2026.html">nouvelles mentions obligatoires</a>.</p>
+<p>Le <a href="creer-facture-electronique.html">créateur de factures électroniques</a> gratuit transforme un formulaire en XML UBL ou CII, ou en PDF Factur-X, et le vérifie avant le téléchargement. Son profil France écrit le SIREN, le cadre de facturation et les mentions codées que demandent les règles BR-FR. Facture d'acompte (386) et facture de solde qui la déduit : <a href="facture-acompte-electronique.html">ce que les règles laissent passer</a>. Micro-entrepreneur en franchise en base ? Voir <a href="facture-electronique-micro-entrepreneur.html">la facture électronique du micro-entrepreneur, mesurée</a>. Les quatre mentions ajoutées le 1er septembre 2026, leur champ et ce que les règles laissent passer : <a href="nouvelles-mentions-obligatoires-facture-2026.html">nouvelles mentions obligatoires</a>. Un avoir à envoyer : <a href="avoir-facture-electronique.html">avoir et facture électronique, le code et la référence</a>.</p>
+<p>Votre plateforme ou votre client a renvoyé un statut 213 Rejetée ou 210 Refusée ? <a href="facture-electronique-rejetee-refusee.html">Ce que veut dire chaque code motif</a>, et lesquels se corrigent dans le fichier.</p>
+<p>Vos ventes aux particuliers, vos clients à l'étranger ou vos encaissements partent en <a href="facture-electronique-e-reporting.html">e-reporting (flux 10)</a> : qui est concerné, quand, et 16 erreurs de fichier passées aux contrôles officiels.</p>
+<p>Pas encore de plateforme agréée ? <a href="plateforme-agreee-facture-electronique.html">La liste officielle de la DGFiP, comptée</a> (159 opérateurs au 23 novembre 2026), et les questions à poser avant d'en choisir une.</p>
 </section>
 <section>
 <h2>Pour les experts-comptables et les équipes de facturation</h2>
+<p>Ce que les règles officielles laissent passer, et que le cabinet doit relire : <a href="facture-electronique-expert-comptable.html">facture électronique, la liste de relecture de l'expert-comptable</a> (42 erreurs mesurées).</p>
 <p>Un service payant, qui explique chaque règle enfreinte en français clair, propose un fichier corrigé et vérifie les factures de nombreux clients à la fois, est en développement. Rien n'est encore en vente : <a href="https://marisstella.app/industries/eu-e-invoicing/">accès anticipé et calendrier</a>.</p>
 </section>
 <section id="faq">

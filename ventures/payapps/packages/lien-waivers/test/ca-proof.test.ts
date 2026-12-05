@@ -137,6 +137,30 @@ test("personal delivery needs no documents; § 415.20 states the completion date
   assert.match(left, /complete five days after mailing, on November 17, 2026/);
 });
 
+test("the files kept with the record are listed by name and kind, in order; none, no list", () => {
+  const text = toPlainText(
+    caProofOfNotice({
+      ...INPUT,
+      filesKept: [
+        { name: "PS Form 3800 receipt.jpg", kind: "Mailing receipt" },
+        { name: " ", kind: "Other" },
+        { name: "Green card.pdf", kind: "Proof of delivery" },
+      ],
+    }),
+  );
+  assert.match(text, /Documents on file for this notice \(attach a copy of each\)/);
+  const receipt = text.indexOf("PS Form 3800 receipt.jpg: Mailing receipt");
+  const card = text.indexOf("Green card.pdf: Proof of delivery");
+  assert.ok(receipt > 0 && card > receipt, "both listed, oldest first");
+  // Listed after the § 8118(b) checklist and before the declarant's statement.
+  assert.ok(receipt > text.indexOf("Accompanying documentation"));
+  assert.ok(card < text.indexOf("I gave the notice described above"));
+  assert.doesNotMatch(text, /: Other/);
+  for (const filesKept of [undefined, []]) {
+    assert.doesNotMatch(toPlainText(caProofOfNotice({ ...INPUT, filesKept })), /Documents on file/);
+  }
+});
+
 test("refuses a blank required value or a bad date", () => {
   assert.throws(() => caProofOfNotice({ ...INPUT, place: " " }), /place is required/);
   assert.throws(() => caProofOfNotice({ ...INPUT, on: "11/12/2026" }), RangeError);

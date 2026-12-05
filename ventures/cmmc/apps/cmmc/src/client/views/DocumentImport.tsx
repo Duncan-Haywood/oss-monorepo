@@ -3,7 +3,7 @@
 // the revision in force and its approval, and applies it. A workbook is read here in the browser and
 // only the chosen sheet is sent as CSV; the server reads that text (src/shared/documents-import.ts,
 // services/documents/import.ts). The preview works on every plan; adding needs Level 2 + Quality.
-import { gridToCsv, looksLikeWorkbook } from "@shared/controls/sheet-import";
+import { gridToCsv, looksLikeWorkbook } from "@shared/controls/sheet-csv";
 import {
   DOC_KIND_LABEL,
   DOC_STATUS_LABEL,

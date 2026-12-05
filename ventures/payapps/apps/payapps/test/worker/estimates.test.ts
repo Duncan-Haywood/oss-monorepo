@@ -3,7 +3,7 @@
 // schedule of values (and, on Crew and up, its cost budgets). Editors write, viewers read; another
 // company's estimates answer 404; the Free plan's one active job holds back a second win.
 import type { EstimateDetailDto, EstimateListDto, ProjectDetailDto } from "@shared/api/types";
-import { jobCostBudgets } from "@worker/db/schema";
+import { jobCostBudgets, jobCostCommitments } from "@worker/db/schema";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { addToOrg, api, call, createTestUser, grantPlan, setupTenant, testDb } from "./helpers";
@@ -210,6 +210,236 @@ describe("estimates", () => {
     const after = await call<EstimateDetailDto>(`${base}/${b.id}`, { as });
     expect(after.status).toBe("draft");
     expect(after.projectId).toBeNull();
+  });
+
+  it("carries each sub's quote to the job as a subcontract on its line (Crew)", async () => {
+    const { base, as, orgId } = await tenant("crew");
+    const e = await call<EstimateDetailDto>(base, { method: "POST", as, expect: 201, json: body });
+    const quoted = [
+      ...lines.slice(0, 2),
+      { ...lines[2], vendor: "  Summit   Rigging " },
+      {
+        ...lines[2],
+        description: "Second pick",
+        unitCostMicros: 800_000_000,
+        vendor: "summit rigging",
+      },
+      // A name sent on a labor line is not kept.
+      { ...lines[0], bidItem: "Equipment setting", quantityMilli: 1_000, vendor: "Nobody" },
+    ];
+    const saved = await call<EstimateDetailDto>(`${base}/${e.id}/lines`, {
+      method: "PUT",
+      as,
+      json: { lines: quoted },
+    });
+    expect(saved.lines.map((l) => l.vendor)).toEqual([
+      null,
+      null,
+      "Summit Rigging",
+      "summit rigging",
+      null,
+    ]);
+    const won = await call<{ project: { id: string }; subcontractsAdded: number }>(
+      `${base}/${e.id}/win`,
+      { method: "POST", as, expect: 201, json: { decidedOn: "2026-12-15" } },
+    );
+    expect(won.subcontractsAdded).toBe(1);
+    const rows = await testDb()
+      .select()
+      .from(jobCostCommitments)
+      .where(eq(jobCostCommitments.projectId, won.project.id));
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      kind: "subcontract",
+      category: "subcontract",
+      vendor: "Summit Rigging",
+      reference: `Quote on ${e.label}`,
+      description: "Crane and rigging; Second pick",
+      committedOn: "2026-12-15",
+      amountCents: 400_000,
+      createdBy: as,
+    });
+    const job = await call<ProjectDetailDto>(`/api/orgs/${orgId}/projects/${won.project.id}`, {
+      as,
+    });
+    expect(rows[0]?.sovLineId).toBe(job.sovLines[1]?.id);
+  });
+
+  it("carries each supplier's quote to the job as a purchase order with its tax (Crew)", async () => {
+    const { base, as, orgId } = await tenant("crew");
+    const e = await call<EstimateDetailDto>(base, { method: "POST", as, expect: 201, json: body });
+    const quoted = [
+      lines[0],
+      { ...lines[1], vendor: " Ferguson  HVAC " },
+      {
+        bidItem: "Equipment setting",
+        category: "equipment",
+        description: "Forklift, one week",
+        quantityMilli: 1_000,
+        unit: "WK",
+        unitCostMicros: 450_000_000,
+        vendor: "Sunbelt Rentals",
+      },
+      lines[2],
+    ];
+    const saved = await call<EstimateDetailDto>(`${base}/${e.id}/lines`, {
+      method: "PUT",
+      as,
+      json: { lines: quoted },
+    });
+    expect(saved.lines.map((l) => l.vendor)).toEqual([
+      null,
+      "Ferguson HVAC",
+      "Sunbelt Rentals",
+      null,
+    ]);
+    const won = await call<{
+      project: { id: string };
+      subcontractsAdded: number;
+      purchaseOrdersAdded: number;
+    }>(`${base}/${e.id}/win`, {
+      method: "POST",
+      as,
+      expect: 201,
+      json: { decidedOn: "2026-12-15" },
+    });
+    expect(won.purchaseOrdersAdded).toBe(2);
+    expect(won.subcontractsAdded).toBe(0);
+    const rows = await testDb()
+      .select()
+      .from(jobCostCommitments)
+      .where(eq(jobCostCommitments.projectId, won.project.id));
+    const job = await call<ProjectDetailDto>(`/api/orgs/${orgId}/projects/${won.project.id}`, {
+      as,
+    });
+    // 1,450 lb at $4.875 is $7,068.75; 7.5% tax is $530.16 (the item's whole tax: one supplier).
+    expect(rows.find((r) => r.vendor === "Ferguson HVAC")).toMatchObject({
+      kind: "purchase_order",
+      category: "material",
+      reference: `Quote on ${e.label}`,
+      description: "Galvanized duct",
+      committedOn: "2026-12-15",
+      amountCents: 706_875 + 53_016,
+      sovLineId: job.sovLines[0]?.id,
+    });
+    expect(rows.find((r) => r.vendor === "Sunbelt Rentals")).toMatchObject({
+      kind: "purchase_order",
+      category: "equipment",
+      amountCents: 45_000,
+      sovLineId: job.sovLines[1]?.id,
+    });
+  });
+
+  it("writes a won bid's subs and suppliers as they are already spelled on the company's jobs", async () => {
+    const { base, as, orgId } = await tenant("crew");
+    // A first job already orders from "ABC Supply" and subcontracts "Summit Rigging, LLC".
+    const first = await call<EstimateDetailDto>(base, {
+      method: "POST",
+      as,
+      expect: 201,
+      json: body,
+    });
+    await call(`${base}/${first.id}/lines`, {
+      method: "PUT",
+      as,
+      json: {
+        lines: [
+          { ...lines[1], vendor: "ABC Supply" },
+          { ...lines[2], vendor: "Summit Rigging, LLC" },
+        ],
+      },
+    });
+    await call(`${base}/${first.id}/win`, { method: "POST", as, expect: 201, json: {} });
+    // The second bid types them another way, twice over for the supplier.
+    const e = await call<EstimateDetailDto>(base, { method: "POST", as, expect: 201, json: body });
+    const saved = await call<EstimateDetailDto>(`${base}/${e.id}/lines`, {
+      method: "PUT",
+      as,
+      json: {
+        lines: [
+          { ...lines[1], vendor: "abc supply, inc." },
+          { ...lines[1], description: "Hangers", vendor: "A.B.C. Supply Co" },
+          { ...lines[2], vendor: "summit rigging" },
+        ],
+      },
+    });
+    expect(saved.knownVendors).toEqual(
+      expect.arrayContaining(["ABC Supply", "Summit Rigging, LLC"]),
+    );
+    const won = await call<{
+      project: { id: string };
+      subcontractsAdded: number;
+      purchaseOrdersAdded: number;
+    }>(`${base}/${e.id}/win`, { method: "POST", as, expect: 201, json: {} });
+    expect(won.purchaseOrdersAdded).toBe(1);
+    expect(won.subcontractsAdded).toBe(1);
+    const rows = await testDb()
+      .select()
+      .from(jobCostCommitments)
+      .where(eq(jobCostCommitments.projectId, won.project.id));
+    expect(rows.map((r) => r.vendor).sort()).toEqual(["ABC Supply", "Summit Rigging, LLC"]);
+    // Another company's vendors are never offered.
+    const other = await tenant("crew");
+    const theirs = await call<EstimateDetailDto>(other.base, {
+      method: "POST",
+      as: other.as,
+      expect: 201,
+      json: body,
+    });
+    expect(theirs.knownVendors).toEqual([]);
+    expect(orgId).not.toBe(other.orgId);
+  });
+
+  it("adds no purchase orders when asked not to", async () => {
+    const { base, as } = await tenant("crew");
+    const e = await call<EstimateDetailDto>(base, { method: "POST", as, expect: 201, json: body });
+    await call(`${base}/${e.id}/lines`, {
+      method: "PUT",
+      as,
+      json: {
+        lines: [
+          { ...lines[1], vendor: "Ferguson" },
+          { ...lines[2], vendor: "Summit" },
+        ],
+      },
+    });
+    const won = await call<{ subcontractsAdded: number; purchaseOrdersAdded: number }>(
+      `${base}/${e.id}/win`,
+      { method: "POST", as, expect: 201, json: { purchaseOrders: false } },
+    );
+    expect(won.purchaseOrdersAdded).toBe(0);
+    expect(won.subcontractsAdded).toBe(1);
+  });
+
+  it("adds no subcontracts when asked not to, or on Free", async () => {
+    const crew = await tenant("crew");
+    const free = await tenant();
+    for (const [t, json] of [
+      [crew, { subcontracts: false }],
+      [free, {}],
+    ] as const) {
+      const e = await call<EstimateDetailDto>(t.base, {
+        method: "POST",
+        as: t.as,
+        expect: 201,
+        json: body,
+      });
+      await call(`${t.base}/${e.id}/lines`, {
+        method: "PUT",
+        as: t.as,
+        json: { lines: [{ ...lines[2], vendor: "Summit Rigging" }] },
+      });
+      const won = await call<{ project: { id: string }; subcontractsAdded: number }>(
+        `${t.base}/${e.id}/win`,
+        { method: "POST", as: t.as, expect: 201, json },
+      );
+      expect(won.subcontractsAdded).toBe(0);
+      const rows = await testDb()
+        .select()
+        .from(jobCostCommitments)
+        .where(eq(jobCostCommitments.projectId, won.project.id));
+      expect(rows).toHaveLength(0);
+    }
   });
 
   it("refuses to win an empty estimate", async () => {

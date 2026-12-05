@@ -153,7 +153,7 @@ export function windowItems(w) {
 export function reviewItems(a, c = null, r = null, w = null) {
   const out = [...riskItems(riskFor(a, r)), ...windowItems(windowsFor(a, w))];
   for (const k of a.checks) {
-    if (k.pass) continue;
+    if (k.pass || k.na) continue;
     // the critical path test with nothing to delay: the finish has no driving logic
     if (k.id === 12 && k.value === null && k.items.length) {
       out.push({ severity: "medium", source: `DCMA 12. ${k.name}`, measure: "could not run",
@@ -295,7 +295,7 @@ export function reviewHtml(a, c = null, meta = {}) {
     ["Data date", p.dataDate || "n/a"],
     ["Forecast finish (recomputed from the logic)", `${p.finish || "n/a"}${p.storedFinish && p.storedFinish !== p.finish ? `; the file stores ${p.storedFinish}` : ""}`],
     ["Contract or must-finish date", p.mustFinish ? `${p.mustFinish}${late ? " (forecast is later)" : ""}` : "none in the file"],
-    ["DCMA 14-point assessment", `${a.passed} of 14 pass`],
+    ["DCMA 14-point assessment", `${a.passed} of ${a.measured ?? 14} pass${a.notMeasured?.length ? ` (${a.notMeasured.length} not measurable on this file)` : ""}`],
   ];
   if (c) {
     summary.push(["Previous update", `data date ${c.previous.dataDate}, forecast finish ${c.previous.finish}`]);
@@ -318,7 +318,7 @@ export function reviewHtml(a, c = null, meta = {}) {
 ${table(["Activity", "Name", "Detail"], shown.map((r) => [r.code, r.name, r.why]))}${more}</section>`;
   }).join("\n");
 
-  const score = table(["#", "Point", "Result", "Threshold", ""], a.checks.map((k) => [k.id, k.name, `${fmtVal(k.value, k.unit)}${k.total ? ` (${k.count}/${k.total})` : ""}`, k.threshold, k.value === null ? "n/a" : k.pass ? "pass" : "fail"]));
+  const score = table(["#", "Point", "Result", "Threshold", ""], a.checks.map((k) => [k.id, k.name, `${fmtVal(k.value, k.unit)}${k.total ? ` (${k.count}/${k.total})` : ""}`, k.threshold, k.na || k.value === null ? "n/a" : k.pass ? "pass" : "fail"]));
   const path = table(["Activity", "Name", "Start", "Finish", "Float (days)"], a.drivingPath.slice(0, limit).map((d) => [d.code, d.name, d.start, d.finish, d.float]));
 
   let changes = "";

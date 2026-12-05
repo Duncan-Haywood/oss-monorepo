@@ -1,7 +1,7 @@
 // Schedule-of-values import: a contractor's own Excel workbook or CSV in, the lines to add to a project out.
 // Runs in the browser; the file is never uploaded, only the lines the user confirms go to the bulk SOV endpoint.
 import { parseCsv } from "./csv";
-import { importSovPdf, type PdfImportOptions } from "./pdf";
+import type { PdfImportOptions } from "./pdf";
 import { findSov, pickSov, type SovImportResult } from "./schedule";
 import { ImportError, readXlsx } from "./xlsx";
 
@@ -10,7 +10,6 @@ export type { Ocr, OcrLine, OcrProgress, OcrRequest, OcrWord } from "./ocr";
 export type { OpeningFill, OpeningFillOk, OpeningTargetLine, OpeningUnmatched } from "./opening";
 export { openingFromImport, overScheduled, placeUnmatched } from "./opening";
 export type { PdfImportOptions, PdfTable } from "./pdf";
-export { importSovPdf, tablesFromText } from "./pdf";
 export type {
   ImportCheck,
   ImportedBilling,
@@ -50,7 +49,10 @@ export async function importSovFile(
       return fail("Save the sheet as .xlsx or CSV first (File → Save As), then choose that file.");
     const looksPdf =
       bytes[0] === 0x25 && bytes[1] === 0x50 && bytes[2] === 0x44 && bytes[3] === 0x46;
-    if (lower.endsWith(".pdf") || looksPdf) return await importSovPdf(bytes, options);
+    // The PDF reader (./pdf and the pdf/ modules under it) loads only when a PDF is chosen, so the
+    // job page that offers this import does not download it on every visit.
+    if (lower.endsWith(".pdf") || looksPdf)
+      return await (await import("./pdf")).importSovPdf(bytes, options);
     return findSov(parseCsv(new TextDecoder().decode(bytes)));
   } catch (e) {
     if (e instanceof ImportError) return fail(e.message);

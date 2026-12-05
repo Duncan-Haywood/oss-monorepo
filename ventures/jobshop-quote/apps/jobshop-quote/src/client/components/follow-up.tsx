@@ -17,6 +17,7 @@ import {
   NEXT_FOLLOW_UP_PRESETS,
   nextFollowUpError,
 } from "@shared/follow-up";
+import { followUpTemplateError, toFollowUpTemplate } from "@shared/follow-up-template";
 import { MAX_QUOTE_EMAIL_MESSAGE, parseRecipients } from "@shared/quote-email";
 import { quoteLabel } from "@shared/quote-label";
 import { addDays } from "@shared/time-zone";
@@ -186,6 +187,18 @@ export function FollowUpEmailForm({
     },
     onError: () => invalidateFollowUps(orgId, quoteId),
   });
+  // "Save as the shop's template": this message with the quote's own facts put back as placeholders,
+  // so the next follow-up on any quote starts from it (admins; PATCH /settings).
+  const template = d ? toFollowUpTemplate(messageValue, d.templateFacts) : "";
+  const templateError = template ? followUpTemplateError(template) : null;
+  const saveTemplate = useMutation({
+    mutationFn: () =>
+      api(orgApi(orgId, "/settings"), { method: "PATCH", body: { followUpTemplate: template } }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: ["rate-card", orgId] });
+      void queryClient.invalidateQueries({ queryKey: followUpEmailKey(orgId, quoteId) });
+    },
+  });
   if (form.error) return <ErrorText error={form.error} />;
   if (!d) return <p className="text-sm text-stone-500">Loading…</p>;
   return (
@@ -205,8 +218,29 @@ export function FollowUpEmailForm({
           onChange={(e) => setMessage(e.target.value)}
         />
       </Field>
-      {d.signature && (
-        <p className="text-xs text-stone-500">The shop signature goes under the message.</p>
+      <p className="text-xs text-stone-500">
+        {d.fromTemplate ? "Started from the shop's follow-up template (rate card). " : ""}
+        {d.signature ? "The shop signature goes under the message." : ""}
+      </p>
+      {d.canSaveTemplate && (
+        <div className="flex flex-wrap items-center gap-2 text-xs text-stone-600">
+          <Button
+            variant="ghost"
+            onClick={() => saveTemplate.mutate()}
+            disabled={saveTemplate.isPending || !template.trim() || Boolean(templateError)}
+            title={template ? `Saved as:\n${template}` : undefined}
+          >
+            {saveTemplate.isPending ? "Saving…" : "Save as the shop's follow-up template"}
+          </Button>
+          {saveTemplate.isSuccess && !saveTemplate.isPending && (
+            <span>
+              Saved: follow-ups on every quote now start from it, with this quote's contact, number,
+              sent day and your name as placeholders.
+            </span>
+          )}
+          {templateError && <span className="text-amber-800">{templateError}</span>}
+          <ErrorText error={saveTemplate.error} />
+        </div>
       )}
       <label className="flex items-center gap-2 text-sm text-stone-700">
         <input

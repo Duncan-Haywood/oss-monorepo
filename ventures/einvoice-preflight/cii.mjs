@@ -4,9 +4,10 @@
 // Amounts stay the strings written in the file so the checks convert them
 // once. DTD and entity declarations are rejected by parseXmlTree.
 
-import { parseXmlTree, registrationPlace, xmlValue } from "./ubl.mjs";
+import { assertCompleteXml, parseXmlTree, registrationPlace, xmlValue } from "./ubl.mjs";
 import { parseDecimal } from "./numbers.mjs";
 import { unreadableLeaves } from "./xmlvalues.mjs";
+import { normalizeDocumentType } from "./document.mjs";
 
 const CII_NS = "urn:un:unece:uncefact:data:standard:CrossIndustryInvoice:100";
 
@@ -153,6 +154,8 @@ function partyFrom(tradeParty) {
     name: nestedText(tradeParty, "Name"),
   };
   if (vatId) mapped.vat_id = vatId;
+  // BT-29 / BT-46 with or without a scheme: one of the seller identifiers BR-CO-26 accepts (XR-015).
+  if (nestedText(tradeParty, "ID") || nestedText(tradeParty, "GlobalID")) mapped.has_party_id = true;
   const address = firstChild(tradeParty, "PostalTradeAddress");
   if (address) {
     const street = nestedText(address, "LineOne");
@@ -212,6 +215,15 @@ function allowanceCharges(parent, name) {
     }
     const reason = textOf(child, "Reason");
     if (reason) row.reason = reason;
+    // BT-98 / BT-105 (a code such as 95, Discount, stands in for the text under BR-33), and the
+    // percentage and base (BT-94/93, BT-101/100), so INV-051 can check amount = base x percent as
+    // it does for UBL. Direct children only: CategoryTradeTax has no such fields, but be exact.
+    const code = firstChild(child, "ReasonCode")?.text.trim();
+    if (code) row.reason_code = code;
+    const base = firstChild(child, "BasisAmount")?.text.trim();
+    if (base) row.base = parseDecimal(base) ?? base;
+    const percent = firstChild(child, "CalculationPercent")?.text.trim();
+    if (percent) row.percent = parseDecimal(percent) ?? percent;
     rows.push(row);
   }
   return rows;
@@ -260,6 +272,12 @@ function parseLine(line) {
   };
   const baseQuantity = textOf(price, "BasisQuantity");
   if (baseQuantity) mapped.price_base_quantity = baseQuantity;
+  // The unit codes as written (BT-130, BT-150), for INV-069 (units.mjs).
+  const unitAttr = (node) => (node && node.attrs && typeof node.attrs.unitCode === "string" ? node.attrs.unitCode : null);
+  const quantityUnit = unitAttr(firstChild(delivery, "BilledQuantity"));
+  if (quantityUnit !== null) mapped.unit_code = quantityUnit;
+  const baseUnit = unitAttr(firstChild(price, "BasisQuantity"));
+  if (baseUnit !== null) mapped.base_quantity_unit = baseUnit;
   const adjustments = allowanceCharges(settlement, "SpecifiedTradeAllowanceCharge");
   if (adjustments.length) mapped.adjustments = adjustments.map(({ kind, amount }) => ({ kind, amount }));
   const category = nestedText(tax, "CategoryCode");
@@ -293,6 +311,7 @@ function vatBreakdown(settlement) {
       tax_amount: textOf(tax, "CalculatedAmount"),
       tax_category: textOf(tax, "CategoryCode"),
       exemption_reason: firstNonEmpty(textOf(tax, "ExemptionReason"), textOf(tax, "ExemptionReasonCode")),
+      exemption_reason_code: textOf(tax, "ExemptionReasonCode"),
     };
     if (row.tax_percent || row.taxable_amount || row.tax_amount || row.tax_category || row.exemption_reason) {
       rows.push(row);
@@ -314,6 +333,8 @@ function totalsFrom(settlement) {
   const marked = currency ? taxAmounts.filter((node) => node.attrs && node.attrs.currencyID === currency) : [];
   return {
     tax_accounting_currency: marked.length === 2 && marked[0] === taxNode ? marked[1].text.trim() : "",
+    // The currencyID of every document-level TaxTotalAmount, for INV-071/072 (BT-6 and BT-111).
+    tax_amount_currencies: taxAmounts.map((node) => (node.attrs && node.attrs.currencyID ? String(node.attrs.currencyID).trim() : "")),
     net: textOf(summation, "TaxBasisTotalAmount") || textOf(summation, "LineTotalAmount"),
     tax: taxNode ? taxNode.text.trim() : "",
     gross: textOf(summation, "GrandTotalAmount"),
@@ -360,6 +381,7 @@ function paymentTermsDays(settlement) {
 
 export function parseCiiInvoice(source) {
   const tree = parseXmlTree(source);
+  assertCompleteXml(tree);
   const root = descendants(tree, "CrossIndustryInvoice")[0];
   if (!root) throw new Error("CII document root must be CrossIndustryInvoice");
 
@@ -370,11 +392,22 @@ export function parseCiiInvoice(source) {
   const typeCode = textOf(header, "TypeCode");
   const breakdown = vatBreakdown(settlement);
   const headerReason = breakdown.find((row) => row.exemption_reason)?.exemption_reason || "";
+  // The VATEX code too (as ubl.mjs reads it), so INV-070 can tell an intra-EU K supply coded
+  // VATEX-EU-IC from a reverse charge miscoded as E (red team 2026-11-30).
+  const headerReasonCode = breakdown.find((row) => row.exemption_reason_code)?.exemption_reason_code || "";
 
   const lines = descendants(transaction || { name: "", children: [] }, "IncludedSupplyChainTradeLineItem")
     .map((line) => {
       const mapped = parseLine(line);
+      // BG-26, the line period, for BR-30/BR-CO-20 (INV-043, INV-042) and INV-076 (2026-12-01).
+      const linePeriod = firstChild(firstChild(line, "SpecifiedLineTradeSettlement"), "BillingSpecifiedPeriod");
+      if (linePeriod) {
+        const start = nestedText(linePeriod, "StartDateTime", "DateTimeString");
+        const end = nestedText(linePeriod, "EndDateTime", "DateTimeString");
+        mapped.period = { ...(start ? { start: isoDate(start) } : {}), ...(end ? { end: isoDate(end) } : {}) };
+      }
       if (headerReason && !mapped.tax_reason) mapped.tax_reason = headerReason;
+      if (headerReasonCode && !mapped.tax_reason_code) mapped.tax_reason_code = headerReasonCode;
       return mapped;
     });
 
@@ -384,7 +417,10 @@ export function parseCiiInvoice(source) {
     issue_date: isoDate(nestedText(header, "IssueDateTime", "DateTimeString") || textOf(header, "DateTimeString")),
     currency: textOf(settlement, "InvoiceCurrencyCode"),
     source_format: "cii",
-    document_type: typeCode === "381" ? "credit_note" : "invoice",
+    // CII has one root for every kind, so the type code alone says what the document is: 261, 396,
+    // 502 and 503 are credit notes as 381 is, 383 a debit note (before 2026-11-29 only 381 counted,
+    // so a valid 261 self-billed credit note was called a mismatch, INV-034; avoir-bench.mjs).
+    document_type: ["credit_note", "debit_note"].includes(normalizeDocumentType(typeCode)) ? normalizeDocumentType(typeCode) : "invoice",
     supplier: partyFrom(firstChild(agreement, "SellerTradeParty")),
     customer: partyFrom(firstChild(agreement, "BuyerTradeParty")),
     lines,
@@ -415,6 +451,22 @@ export function parseCiiInvoice(source) {
   // contexts match them as they do the seller's (added 2026-11-17).
   const deliverTo = sideParty(firstChild(firstChild(transaction, "ApplicableHeaderTradeDelivery"), "ShipToTradeParty"));
   if (deliverTo) invoice.delivery_party = deliverTo;
+  // The time of supply (§ 14 Abs. 4 Satz 1 Nr. 6 UStG): BT-72, the billing period BG-14 and any
+  // line period BG-26, read for XR-014 (e-rechnung-pflichtangaben, 2026-11-30).
+  const deliveryDate = nestedText(firstChild(transaction, "ApplicableHeaderTradeDelivery"), "ActualDeliverySupplyChainEvent", "OccurrenceDateTime", "DateTimeString");
+  if (deliveryDate) invoice.delivery_date = isoDate(deliveryDate) || deliveryDate;
+  const billing = firstChild(settlement, "BillingSpecifiedPeriod");
+  if (billing) {
+    const start = nestedText(billing, "StartDateTime", "DateTimeString");
+    const end = nestedText(billing, "EndDateTime", "DateTimeString");
+    // An empty BG-14 is refused by BR-CO-19; an empty object makes it INV-042 (2026-12-01).
+    invoice.period = { ...(start ? { start: isoDate(start) || start } : {}), ...(end ? { end: isoDate(end) || end } : {}) };
+  }
+  // line_periods: every line carries BG-26, as BR-DE-TMP-32 asks when BT-72 and BG-14 are absent.
+  const lineNodes = descendants(transaction || { name: "", children: [] }, "IncludedSupplyChainTradeLineItem");
+  if (lineNodes.length && lineNodes.every((line) => firstChild(firstChild(line, "SpecifiedLineTradeSettlement"), "BillingSpecifiedPeriod"))) {
+    invoice.line_periods = true;
+  }
   const due = isoDate(nestedText(settlement, "SpecifiedTradePaymentTerms", "DueDateDateTime", "DateTimeString")
     || nestedText(settlement, "DueDateDateTime", "DateTimeString"));
   if (due) invoice.due_date = due;
@@ -422,19 +474,50 @@ export function parseCiiInvoice(source) {
   // BT-25: the invoice a credit note reverses (BG-3), in the settlement header.
   const original = nestedText(settlement, "InvoiceReferencedDocument", "IssuerAssignedID");
   if (original) invoice.original_invoice = original;
+  const originalDate = nestedText(settlement, "InvoiceReferencedDocument", "FormattedIssueDateTime", "DateTimeString");
+  if (original && originalDate) invoice.original_invoice_date = isoDate(originalDate) || originalDate;
+  if (lines.length && descendants(transaction || { name: "", children: [] }, "IncludedSupplyChainTradeLineItem")
+    .some((line) => nestedText(line, "SpecifiedLineTradeSettlement", "InvoiceReferencedDocument", "IssuerAssignedID"))) {
+    invoice.line_invoice_references = true;
+  }
   const buyerRef = textOf(agreement, "BuyerReference");
   if (buyerRef) invoice.buyer_reference = buyerRef;
   const specification = nestedText(firstChild(root, "ExchangedDocumentContext"), "GuidelineSpecifiedDocumentContextParameter", "ID");
   if (specification) invoice.specification_id = specification;
+  // BG-24, the supporting documents (INV-073/074, attachments.mjs). TypeCode 50 is the tender
+  // reference (BT-17) and 130 the invoiced object (BT-18), not supporting documents.
+  const supporting = agreement ? agreement.children.filter((child) => child.name === "AdditionalReferencedDocument") : [];
+  const attachments = supporting
+    .filter((doc) => !["50", "130"].includes(nestedText(doc, "TypeCode")))
+    .map((doc) => {
+      const file = firstChild(doc, "AttachmentBinaryObject");
+      const attrs = (file && file.attrs) || {};
+      return {
+        syntax: "cii",
+        id: nestedText(doc, "IssuerAssignedID"),
+        type_code: nestedText(doc, "TypeCode"),
+        uri: nestedText(doc, "URIID"),
+        embedded: Boolean(file),
+        mime: attrs.mimeCode ?? null,
+        filename: attrs.filename ?? null,
+        content: file ? file.text : "",
+      };
+    });
+  if (attachments.length) invoice.attachments = attachments;
   const businessProcess = nestedText(firstChild(root, "ExchangedDocumentContext"), "BusinessProcessSpecifiedDocumentContextParameter", "ID");
   if (businessProcess) invoice.profile_id = businessProcess;
   const orderRef = nestedText(agreement, "BuyerOrderReferencedDocument", "IssuerAssignedID");
   if (orderRef) invoice.order_reference = orderRef;
   if (headerReason) invoice.tax_exemption_reason = headerReason;
+  if (headerReasonCode) invoice.tax_exemption_reason_code = headerReasonCode;
   if (totals.prepaid !== "") invoice.totals.prepaid = totals.prepaid;
   if (totals.payable !== "") { invoice.totals.payable = totals.payable; invoice.totals.due = totals.payable; }
   if (totals.rounding !== "") invoice.totals.rounding = totals.rounding;
   if (totals.tax_accounting_currency !== "") invoice.totals.tax_accounting_currency = totals.tax_accounting_currency;
+  // BT-6, the VAT accounting currency, and the currencies the VAT total is given in (INV-071/072).
+  const taxCurrencyNode = settlement ? firstChild(settlement, "TaxCurrencyCode") : null;
+  if (taxCurrencyNode) invoice.tax_currency = taxCurrencyNode.text.trim();
+  if (totals.tax_amount_currencies.length) invoice.tax_amount_currencies = totals.tax_amount_currencies;
 
   const taxBreakdown = [];
   for (const row of breakdown) {

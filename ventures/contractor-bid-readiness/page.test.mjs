@@ -42,9 +42,9 @@ test("index links one hop to the certified-payroll-calculator sibling", () => {
 test('the ready summary still states the deadline, so a past-due bid never reads only "Ready" (quality audit 2026-11-19)', async () => {
   const { readFileSync } = await import('node:fs');
   const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
-  const m = html.match(/latest\.ready\?`([^`]*)`/);
-  assert.ok(m, 'ready template found');
-  assert.match(m[1], /deadlineSentence\(latest\.daysRemaining,latest\)/);
+  // The sentence itself is model.mjs's summaryText, tested in model.test.mjs.
+  assert.match(html, /const text=summaryText\(latest\);/);
+  assert.match(html, /import \{[^}]*summaryText[^}]*\} from '\.\/model\.mjs'/);
 });
 
 test('the check reads the due time and zone and shows the urgency label (quality audit 2026-11-19, defects 0 and 2)', async () => {
@@ -57,4 +57,12 @@ test('the check reads the due time and zone and shows the urgency label (quality
   for (const zone of html.match(/<select id="timeZone">(.*?)<\/select>/)[1].matchAll(/value="([^"]+)"/g)) {
     assert.doesNotThrow(() => new Intl.DateTimeFormat('en-US', { timeZone: zone[1] }), zone[1]);
   }
+});
+
+test('the checklist is saved as the visitor types and restored on load (quality audit 2026-11-19, defect 4)', () => {
+  assert.match(html, /from '\.\/draft\.mjs'/);
+  assert.match(html, /addEventListener\('input', edited\)/);
+  assert.match(html, /const saved = loadDraft\(draftStorage\(\)\)/);
+  assert.match(html, /id="newChecklist"/);
+  assert.doesNotMatch(html, /not saved between opportunities automatically/);
 });

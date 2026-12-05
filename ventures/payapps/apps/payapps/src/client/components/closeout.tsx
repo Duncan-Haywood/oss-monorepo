@@ -151,7 +151,7 @@ export function Closeout(props: {
       ].filter(Boolean)
     : [];
   return (
-    <section className="card" id={CLOSEOUT_ANCHOR} ref={section}>
+    <section className="card scroll-mt-4" id={CLOSEOUT_ANCHOR} ref={section}>
       <h2 className="mb-2 font-semibold">
         Close-out and retainage{" "}
         <span className="text-sm font-normal text-slate-600">

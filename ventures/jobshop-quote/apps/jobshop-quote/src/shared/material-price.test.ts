@@ -52,6 +52,8 @@ describe("price age", () => {
     expect(isPriceStale("2031-03-31T12:00:00Z", 90, now)).toBe(true);
     expect(isPriceStale("2020-01-01T00:00:00Z", null, now)).toBe(false);
     expect(isPriceStale("2020-01-01T00:00:00Z", 0, now)).toBe(false);
+    // a negative limit is off, not "every price is stale"
+    expect(isPriceStale("2020-01-01T00:00:00Z", -30, now)).toBe(false);
   });
   it("words the age", () => {
     expect(ageText(0)).toBe("today");
@@ -93,6 +95,14 @@ describe("priceChangeText", () => {
         "EUR",
       ),
     ).toMatch(/down 5\.3% from/);
+    // a rise under 1% is still up
+    expect(
+      priceChangeText(
+        { ...perLb, pricePerLbCents: 402, createdAt: at },
+        { ...perLb, createdAt: at },
+        null,
+      ),
+    ).toBe("$4.02/lb, up 0.5% from $4.00/lb");
     expect(priceChangeText({ ...perLb, createdAt: at }, { ...perLb, createdAt: at }, null)).toBe(
       "$4.00/lb, unchanged",
     );

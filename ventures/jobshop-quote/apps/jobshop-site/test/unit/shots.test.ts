@@ -5,7 +5,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildSite } from "@site/build";
 import { LAUNCH } from "@site/config";
-import { SHOTS } from "@site/pages";
+import { MODULES } from "@site/module-data";
+import { AFTER_SENT, PHONE_SHOT_MAX_WIDTH, SHOTS } from "@site/pages";
 import { describe, expect, it } from "vitest";
 
 const SHOTS_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "public", "shots");
@@ -47,6 +48,50 @@ describe("app screenshots", () => {
       }
     },
   );
+
+  it("never blows a phone still up to a desktop column", () => {
+    // A phone still in a figure of its own would otherwise run the column's width (1,670 px tall at
+    // 1280 on the quote-acceptance page before 2026-11-29).
+    for (const s of Object.values(SHOTS).filter((x) => x.width <= PHONE_SHOT_MAX_WIDTH)) {
+      for (const p of html) {
+        for (const fig of p.match(/<figure class="[^"]*"[\s\S]*?<\/figure>/g) ?? []) {
+          if (!fig.includes(`/shots/${s.file}"`)) continue;
+          expect(fig, s.file).toMatch(/^<figure class="[^"]*\bshot-phone\b/);
+        }
+      }
+    }
+  });
+
+  it("keeps the customer-page still short enough for the home band", () => {
+    // Cropped at the accept card: the terms are on the PDF still beside it.
+    expect(SHOTS.customerPage.height).toBeLessThanOrEqual(960);
+  });
+
+  it("shows what happens after a quote is sent on the home page, each still linked to its module page", () => {
+    // Before 2026-11-29 the home band stopped at the quote log; Win/loss and Shop load were only on
+    // their own module pages.
+    const home = files.get("index.html") as string;
+    const strip = home.match(/<div class="shot-strip">[\s\S]*?<\/div>/)?.[0] ?? "";
+    expect(AFTER_SENT.map((a) => a.shot)).toEqual(["quoteLog", "winLoss", "shopLoad"]);
+    for (const a of AFTER_SENT) {
+      const m = MODULES.find((x) => x.id === a.module);
+      expect(m, a.module).toBeDefined();
+      expect(strip).toContain(`<img src="/shots/${SHOTS[a.shot].file}"`);
+      expect(strip).toContain(`href="${m?.path}"`);
+      // A desktop still: thumbnails of phone stills would be blown up, not shrunk.
+      expect(SHOTS[a.shot].width).toBeGreaterThan(PHONE_SHOT_MAX_WIDTH);
+    }
+  });
+
+  it("shows a turned part's quote line on the turning guide and the quoting module page", () => {
+    // Before 2026-11-29 the only quote-line still was the milled bracket, on pages that sell turning.
+    const quoting = MODULES.find((m) => m.id === "quoting");
+    for (const page of ["how-to-quote-cnc-turning", quoting?.path.slice(1)]) {
+      const p = [...files].find(([f]) => f === `${page}.html` || f === `${page}/index.html`)?.[1];
+      expect(p, page).toBeDefined();
+      expect(p as string, page).toContain(`<img src="/shots/${SHOTS.quoteLineTurned.file}"`);
+    }
+  });
 
   it("says the shop and part are made up, on the home page", () => {
     expect(files.get("index.html")).toContain("The shop, customer and part are made up");

@@ -24,6 +24,8 @@
 // working schedule for the contractor and their accountant, not financial statements: a projected
 // loss is flagged, not booked.
 
+import { parseDollarsToCents } from "./money";
+
 export const COST_CATEGORIES = ["labor", "material", "equipment", "subcontract", "other"] as const;
 export type CostCategory = (typeof COST_CATEGORIES)[number];
 
@@ -555,21 +557,7 @@ export function parseCostDate(s: string): string | null {
 }
 
 function parseAmount(s: string): number | null {
-  let t = s.trim().replace(/[$,\s]/g, "");
-  let neg = false;
-  if (/^\(.*\)$/.test(t)) {
-    neg = true;
-    t = t.slice(1, -1);
-  }
-  if (t.startsWith("-")) {
-    neg = !neg;
-    t = t.slice(1);
-  }
-  const m = /^(\d+)(?:\.(\d{1,2}))?$/.exec(t);
-  if (!m) return null;
-  const cents = Number(m[1]) * 100 + Number((m[2] ?? "").padEnd(2, "0"));
-  if (!Number.isSafeInteger(cents)) return null;
-  return neg && cents !== 0 ? -cents : cents;
+  return parseDollarsToCents(s);
 }
 
 function parseCategory(s: string): CostCategory | null {
@@ -594,8 +582,15 @@ export function parseCostPaste(text: string): CostPasteResult {
     const [dateCell = "", amountCell = "", catCell = "", itemCell = "", ...rest] = cells;
     const incurredOn = parseCostDate(dateCell);
     if (!incurredOn) {
-      // A first row whose first cell is not a date is a header.
-      if (rows.length === 0 && errors.length === 0 && /[a-z]/i.test(dateCell)) return;
+      // A first row whose date and amount cells are both words is a header. A row with a real
+      // amount is a cost with a date we cannot read: report it, never drop it silently.
+      if (
+        rows.length === 0 &&
+        errors.length === 0 &&
+        /[a-z]/i.test(dateCell) &&
+        parseAmount(amountCell) === null
+      )
+        return;
       errors.push({
         row: i + 1,
         message: `"${dateCell}" is not a date (use YYYY-MM-DD or M/D/YYYY)`,

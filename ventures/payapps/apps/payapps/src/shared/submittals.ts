@@ -412,6 +412,8 @@ export function submittalsToChase(
   );
 }
 
+// Kept local, not imported from ./day-word: ventures/pay-app-guides loads this file with node's own
+// TypeScript loader, which cannot resolve an extensionless import.
 const dayWord = (n: number) => `${n} day${n === 1 ? "" : "s"}`;
 
 /**

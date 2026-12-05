@@ -1,5 +1,7 @@
 // Request schemas (validated by the Worker, used as types by the SPA) and response DTO types.
+
 import { z } from "zod";
+import type { ControlledMark } from "./controlled-data";
 import {
   type CostBreak,
   type CostInputs,
@@ -18,14 +20,25 @@ import {
 } from "./enums";
 import type { FieldSource } from "./extraction";
 import { MAX_FOLLOW_UP_DAYS, MAX_FOLLOW_UP_NOTE } from "./follow-up";
+import {
+  cleanFollowUpTemplate,
+  type FollowUpTemplateFacts,
+  followUpTemplateError,
+  MAX_FOLLOW_UP_TEMPLATE,
+} from "./follow-up-template";
 import { CAD_UNITS, type GeometryFeatures } from "./geometry";
 import { MAX_PRICE_AGE_DAYS_LIMIT } from "./material-price";
 import type { MaterialImpact } from "./material-price-impact";
+import type { ClockedAverage, ClockedCycle } from "./op-time";
 import type { QuoteChanges } from "./quote-diff";
 import type { PrefillSource } from "./repeat-parts";
 import { MAX_ALLOWED_SENDERS, type RefusedSender } from "./sender-allowlist";
+import { normalShiftStart, SHIFT_START_RE } from "./shop-load";
+import type { SinceRead } from "./since-read";
 import { canonicalTimeZone } from "./time-zone";
-import type { WinLossReport } from "./win-loss";
+import type { PartSize } from "./tolerance";
+import { WIN_LOSS_WINDOWS, type WinLossReport, type WinLossWindow } from "./win-loss";
+import { workOrderInput, workOrderPrefixInput, workOrderStartInput } from "./work-order";
 
 const cents = z.number().int().min(0).max(1_000_000_000);
 const bps = z.number().int().min(0).max(100_000);
@@ -48,6 +61,16 @@ export const shopSettingsPatchSchema = z
     defaultLeadTimeText: shortText.nullable(),
     quoteTerms: z.string().max(4000).nullable(),
     emailSignature: z.string().max(1000).nullable(),
+    /** The follow-up email form's starting message, with {contact}-style placeholders; null is the built-in draft. */
+    followUpTemplate: z
+      .string()
+      .max(MAX_FOLLOW_UP_TEMPLATE)
+      .superRefine((v, zctx) => {
+        const error = followUpTemplateError(v);
+        if (error) zctx.addIssue({ code: "custom", message: error });
+      })
+      .transform((v) => cleanFollowUpTemplate(v))
+      .nullable(),
     prefillRepeatParts: z.boolean(),
     /** Fallout every new quote line starts with, basis points (300 = 3%); null is none. */
     defaultFalloutBps: z.number().int().min(1).max(MAX_FALLOUT_BPS).nullable(),
@@ -71,6 +94,10 @@ export const shopSettingsPatchSchema = z
     currency: z.enum(SHOP_CURRENCIES).nullable(),
     /** Warn on draft lines whose material price is older than this; null is off. */
     materialPriceMaxAgeDays: z.number().int().min(1).max(MAX_PRICE_AGE_DAYS_LIMIT).nullable(),
+    /** Written before every counted work order number ("WO-"); null is none. */
+    workOrderPrefix: workOrderPrefixInput,
+    /** The work order number to count from, digits only ("5000", "0001"); null is 1001. */
+    workOrderStart: workOrderStartInput,
   })
   .partial();
 
@@ -181,14 +208,30 @@ export type MaterialRateImportBody = z.infer<typeof materialRateImportSchema>;
 
 /** POST /rate-card/materials/confirm-prices (admins): "Still good", dated now, prices unchanged. */
 /** ?minPct= on GET /rate-card/materials/price-impact: blank or absent is 0 (every change). */
+/**
+ * The rate card's preview of the next work order number: the series as typed (blank is the
+ * default), read the same way the settings save reads it, so a refused prefix or start is a 400
+ * with the save's own message.
+ */
+export const workOrderPreviewQuerySchema = z.object({
+  prefix: z.string().nullable().default(null).pipe(workOrderPrefixInput),
+  start: z.string().nullable().default(null).pipe(workOrderStartInput),
+});
+export interface WorkOrderPreviewDto {
+  next: string;
+}
 export const materialPriceImpactQuerySchema = z.object({
   minPct: z.coerce.number().min(0).max(1000).default(0),
 });
-/** A calendar day typed as YYYY-MM-DD (a supplier's price-list date), refused if it is not a real day. */
+/**
+ * A calendar day typed as YYYY-MM-DD (a supplier's price-list date, a due or ship day), refused if it
+ * is not a real day or its year is before 1900 (a two-digit typo: a browser date box keeps "26" as 0026).
+ */
 export const calendarDaySchema = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, "use YYYY-MM-DD")
   .refine((d) => {
+    if (d < "1900") return false;
     const t = Date.parse(`${d}T00:00:00Z`);
     return Number.isFinite(t) && new Date(t).toISOString().slice(0, 10) === d;
   }, "not a real day");
@@ -318,6 +361,9 @@ export const finishingOpFieldsSchema = z.object({
   perPartCents: cents,
   lotChargeCents: cents,
   outsideService: z.boolean(),
+  /** An outside service's vendor, and the customer's approval code for it (AS9102 Form 2). */
+  vendor: z.string().trim().max(120).nullable(),
+  supplierCode: z.string().trim().max(120).nullable(),
   leadDays: z.number().int().min(0).max(365).nullable(),
   active: z.boolean(),
 });
@@ -326,6 +372,8 @@ export const finishingOpInputSchema = finishingOpFieldsSchema.extend({
   perPartCents: ff.perPartCents.default(0),
   lotChargeCents: ff.lotChargeCents.default(0),
   outsideService: ff.outsideService.default(false),
+  vendor: ff.vendor.default(null),
+  supplierCode: ff.supplierCode.default(null),
   leadDays: ff.leadDays.default(null),
   active: ff.active.default(true),
 });
@@ -389,6 +437,8 @@ export const rfqPartPatchSchema = z
     finishingOpIds: z.array(z.string().max(40)).max(20),
     /** Hole diameters (in, from the part's CAD file) the estimator marked as threaded. */
     tappedHoleDiametersIn: z.array(z.number().positive().max(100)).max(50),
+    /** The RFQ's measured CAD file this part is made from; null for none. */
+    geometryFileId: z.string().max(40).nullable(),
     dueDate: z.iso.date().nullable(),
     notes: z.string().trim().max(2000).nullable(),
     confirmed: z.boolean(),
@@ -455,6 +505,8 @@ export const outcomeSchema = z.discriminatedUnion("outcome", [
     outcome: z.literal("won"),
     poNumber: shortText.nullable().default(null),
     wonAmountCents: cents.nullable().default(null),
+    /** The shop's work order number; blank keeps the quote's, or gives it the next one. */
+    workOrderNumber: workOrderInput,
   }),
   z.object({
     outcome: z.literal("lost"),
@@ -481,6 +533,8 @@ export interface MachineDto {
   secondsPerTappedHole: number | null;
   peckDepthDiameters: number | null;
   secondsPerPeck: number | null;
+  /** Came with the sample rate card: made up until edited (shared/sample-rate-card.ts); absent is false. */
+  isSample?: boolean;
   active: boolean;
 }
 export interface MaterialDto {
@@ -503,6 +557,8 @@ export interface MaterialDto {
   barRemnantIn: number | null;
   scrapBps: number;
   minChargeCents: number;
+  /** Came with the sample rate card: made up until edited (shared/sample-rate-card.ts); absent is false. */
+  isSample?: boolean;
   active: boolean;
   /** ISO time the price it charges by last changed (shared/material-price.ts). */
   priceSetAt: string;
@@ -565,7 +621,11 @@ export interface FinishingOpDto {
   perPartCents: number;
   lotChargeCents: number;
   outsideService: boolean;
+  vendor: string | null;
+  supplierCode: string | null;
   leadDays: number | null;
+  /** Came with the sample rate card: made up until edited (shared/sample-rate-card.ts); absent is false. */
+  isSample?: boolean;
   active: boolean;
 }
 export interface ShopSettingsDto {
@@ -583,6 +643,8 @@ export interface ShopSettingsDto {
   quoteTerms: string | null;
   /** Under the estimator's message on every quote email. */
   emailSignature: string | null;
+  /** The follow-up email form starts from this (placeholders filled, shared/follow-up-template.ts); null is the built-in draft. */
+  followUpTemplate: string | null;
   /** A new quote from an RFQ pre-fills lines from the last won quote of the same part and revision. */
   prefillRepeatParts: boolean;
   /** Fallout every new quote line starts with, basis points (300 = 3%); null is none. */
@@ -595,6 +657,12 @@ export interface ShopSettingsDto {
   hasLogo: boolean;
   /** Draft lines warn when their material price is older than this many days; null is off. */
   materialPriceMaxAgeDays: number | null;
+  /** Written before every counted work order number ("WO-"); null is none. */
+  workOrderPrefix: string | null;
+  /** The work order number to count from, digits as typed; null is 1001 (shared/work-order.ts). */
+  workOrderStart: string | null;
+  /** When the first shift starts, "07:00" on the shop's clock; null counts today in full on the shop load. */
+  shiftStart: string | null;
 }
 export interface RateCardDto {
   settings: ShopSettingsDto;
@@ -619,6 +687,11 @@ export interface RfqFileDto {
   pageCount: number | null;
   conversionError: string | null;
   geometry: GeometryFeatures | null;
+  /**
+   * A metric drawing PDF's untoleranced dimensions read from its text (shared/drawing-sizes.ts), so a
+   * general class (ISO 2768-m) with no size is read at each one; empty for other files.
+   */
+  drawingSizes: PartSize[];
   /**
    * A STEP or DXF file over 1 MB is stored without measuring it (the upload stays fast and cannot
    * run out of CPU); `POST .../files/:fileId/measure` measures it in a request of its own. Over 6 MB
@@ -660,6 +733,8 @@ export interface RfqDto {
   extractionWarnings: string[];
   /** "email" when it came in through the shop's inbound address (services/inbound). */
   source: "manual" | "email";
+  /** The sample RFQ a new shop can try (shared/sample-rfq.ts): invented, removable, never emailed. */
+  isSample: boolean;
   fromAddress: string | null;
   /** What email intake skipped or could not read. */
   intakeNotes: string[];
@@ -708,6 +783,16 @@ export interface QuoteFollowUpEmailsDto {
   quoteFollowUp: boolean;
 }
 export const quoteFollowUpEmailsSchema = z.object({ quoteFollowUp: z.boolean() }).strict();
+
+/**
+ * GET|PUT /notifications/getting-started: the member's own getting-started reminders
+ * (services/onboarding-reminders.ts). `sentToRole`: only owners are sent them.
+ */
+export interface GettingStartedEmailsDto {
+  gettingStarted: boolean;
+  sentToRole: boolean;
+}
+export const gettingStartedEmailsSchema = z.object({ gettingStarted: z.boolean() }).strict();
 
 /** POST /quotes/:id/follow-ups: what happened, and the next follow-up shop day (null: no more). */
 export const logFollowUpSchema = z
@@ -782,8 +867,18 @@ export type RfqDetailDto = RfqDto & {
   allowance: { pages: number; units: number; counted: number };
   /** Who reads it on "Extract": the AI model, or the rule reader when AI is not switched on. */
   reader: "ai" | "rules";
+  /**
+   * CUI, export-control and DFARS/CMMC markings found in the subject, email text and files
+   * (src/shared/controlled-data.ts). A "stop" mark keeps the RFQ away from the AI reader.
+   */
+  controlled: ControlledMark[];
   parts: RfqPartDto[];
   quoteIds: string[];
+  /**
+   * What a later email added after the last read (shared/since-read.ts): its text and files, and
+   * the confirmed or hand-entered parts a re-read keeps. Null when nothing new or never read.
+   */
+  sinceRead: SinceRead | null;
 };
 
 export interface QuoteLineDto {
@@ -833,6 +928,8 @@ export interface QuoteDto {
   lostReason: string | null;
   poNumber: string | null;
   wonAmountCents: number | null;
+  /** The job's work order number, given when the quote was won (shared/work-order.ts). */
+  workOrderNumber: string | null;
   /** Quote follow-up: the shop day this sent quote is next due for a follow-up (null: none). */
   followUpOn: string | null;
   createdAt: string;
@@ -840,7 +937,19 @@ export interface QuoteDto {
 export type QuoteDetailDto = QuoteDto & { lines: QuoteLineDto[] };
 
 /** POST /quotes/:id/lines/:lineId/copy-from: copy an earlier line's cost inputs onto this one. */
-export const copyLineFromSchema = z.object({ sourceLineId: z.string().min(1).max(64) }).strict();
+export const copyLineFromSchema = z
+  .object({
+    sourceLineId: z.string().min(1).max(64),
+    /**
+     * "clocked": each operation's cycle time is the one the floor ran at on that won job (its
+     * clocked minutes less the quoted setup, over the parts started; shared/op-time.ts), where the
+     * operation is done and clocked; the rest copy as quoted. 409 when no operation has one.
+     * "averaged": each operation's cycle time pooled over the part's last few won, clocked jobs
+     * that ran the same step (shared/op-time.ts, `averagedClockedCycles`); 409 when none has one.
+     */
+    cycleTimes: z.enum(["quoted", "clocked", "averaged"]).default("quoted"),
+  })
+  .strict();
 
 /** One earlier quote of the same part number (GET /quotes/:id/lines/:lineId/history). */
 export interface PartHistoryItemDto {
@@ -865,10 +974,24 @@ export interface PartHistoryItemDto {
    */
   operations: {
     machine: string;
-    setupMinutes: number;
+    setupMinutes: number | null;
     cycleMinutesPerPart: number | null;
     retired: boolean;
+    /**
+     * On a won job only: the cycle time this operation ran at by the time clock, or why there is
+     * none (shared/op-time.ts, `clockedCycle`); null on a quote that was not won.
+     */
+    clocked: ClockedCycle | null;
+    /**
+     * This operation's cycle time averaged over the part's recent won, clocked jobs that ran the
+     * same step (same position, same machine, same or unknown revision), or null when none did.
+     */
+    averaged: ClockedAverage;
   }[];
+  /** Operations with a clocked cycle time ("Use clocked cycle times" needs at least one). */
+  clockedOps: number;
+  /** The most jobs any operation's average pooled ("Use average of N jobs" shows from 2). */
+  averagedJobs: number;
   material: string | null;
   poNumber: string | null;
   lostReason: string | null;
@@ -914,8 +1037,8 @@ export interface QuoteStatsDto {
 
 // ---- Win/loss analytics (services/quotes/analytics.ts, shared/win-loss.ts) ----------------------
 
-export const WIN_LOSS_WINDOWS = ["90", "365", "all"] as const;
-export type WinLossWindow = (typeof WIN_LOSS_WINDOWS)[number];
+// The windows live in win-loss.ts, so the Win/loss page imports them without this file (and zod).
+export { WIN_LOSS_WINDOWS, type WinLossWindow } from "./win-loss";
 export const winLossQuerySchema = z.object({ window: z.enum(WIN_LOSS_WINDOWS).default("365") });
 
 export interface WinLossDto extends WinLossReport {
@@ -1015,6 +1138,12 @@ export interface FollowUpEmailFormDto {
   signature: string | null;
   /** Follow-up emails already sent for this quote. */
   followUpEmails: number;
+  /** True when defaultMessage came from the shop's follow-up template rather than the built-in draft. */
+  fromTemplate: boolean;
+  /** This quote's facts, so the form can turn an edited message back into a template. */
+  templateFacts: FollowUpTemplateFacts;
+  /** The signed-in member may save the shop's template (admins; PATCH /settings). */
+  canSaveTemplate: boolean;
 }
 
 export interface FollowUpEmailResultDto {
@@ -1022,6 +1151,16 @@ export interface FollowUpEmailResultDto {
   /** The quote's follow-up log after the email was logged on it. */
   followUps: QuoteFollowUpsDto;
 }
+
+// ---- Customer address (services/customer-addresses.ts, shared/customer-address.ts) ---------------
+
+/** PUT /quotes/:id/customer-address: newline-separated lines; both blank forgets the address. */
+export const customerAddressSchema = z
+  .object({
+    billTo: z.string().max(1000),
+    shipTo: z.string().max(1000).default(""),
+  })
+  .strict();
 
 // ---- QuickBooks Online (services/quickbooks.ts, shared/qbo-invoice.ts, docs/QUICKBOOKS.md) ---------
 
@@ -1039,6 +1178,12 @@ export const sendQuoteInvoiceSchema = z
       )
       .max(200)
       .default([]),
+    /**
+     * The customer as the shop's QuickBooks names it, with the CSV's rule (below): omitted, the
+     * remembered name, else the quote's company; blank, the quote's company and the remembered name
+     * is forgotten. Remembered once the invoice is in QuickBooks.
+     */
+    customerName: z.string().trim().max(41).optional(),
   })
   .strict();
 
@@ -1050,8 +1195,114 @@ export const invoiceCsvSchema = z
   .object({
     choices: sendQuoteInvoiceSchema.shape.choices,
     dueDays: z.number().int().min(0).max(365),
+    /**
+     * The customer as the shop's QuickBooks names it, remembered for this customer's later files
+     * (docs/QUICKBOOKS.md, "Customer names as your books spell them"). Omitted: the remembered
+     * name, else the quote's company; blank: the quote's company, and the remembered name is
+     * forgotten.
+     */
+    customerName: z.string().trim().max(41).optional(),
   })
   .strict();
+
+/**
+ * POST /quotes/:id/quickbooks.iif: the same invoice for QuickBooks Desktop. The names are the ones
+ * the shop's QuickBooks lists use (Desktop adds any name it lacks as a new list entry); blank means
+ * the remembered customer name (else the quote's company), "Machined parts" and "Sales"; the customer
+ * name follows the CSV's rule.
+ */
+export const invoiceIifSchema = z
+  .object({
+    choices: sendQuoteInvoiceSchema.shape.choices,
+    dueDays: z.number().int().min(0).max(365),
+    customerName: z.string().trim().max(41).optional(),
+    itemName: z.string().trim().max(31).optional(),
+    incomeAccount: z.string().trim().max(31).optional(),
+    /** Payment terms as the shop's Terms list names them; omitted or blank writes none. */
+    terms: z.string().trim().max(31).optional(),
+  })
+  .strict();
+
+/**
+ * POST /quotes/quickbooks-batch.csv and .iif: several won quotes in one QuickBooks import file
+ * (docs/QUICKBOOKS.md, "Several won quotes in one file"). Each quote is billed at the quantities its
+ * customer accepted online, else its lines' only breaks; one due date for every invoice.
+ */
+/**
+ * Customer names typed on the batch card, one per customer company: each is used for that
+ * customer's invoices in the file and remembered (blank forgets it). Customers not listed use the
+ * remembered name, else the quote's company.
+ */
+const batchCustomerNames = z
+  .array(
+    z
+      .object({
+        customer: z.string().trim().min(1).max(200),
+        name: z.string().trim().max(41),
+      })
+      .strict(),
+  )
+  .max(100)
+  .optional();
+
+export const invoiceBatchCsvSchema = z
+  .object({
+    quoteIds: z.array(z.string().min(1).max(64)).min(1).max(100),
+    dueDays: z.number().int().min(0).max(365),
+    customerNames: batchCustomerNames,
+  })
+  .strict();
+
+export const invoiceBatchIifSchema = z
+  .object({
+    quoteIds: z.array(z.string().min(1).max(64)).min(1).max(100),
+    dueDays: z.number().int().min(0).max(365),
+    customerNames: batchCustomerNames,
+    itemName: z.string().trim().max(31).optional(),
+    incomeAccount: z.string().trim().max(31).optional(),
+    terms: z.string().trim().max(31).optional(),
+  })
+  .strict();
+
+export interface InvoiceBatchItemDto {
+  quoteId: string;
+  /** "Q-1001" or "Q-1001 Rev 2". */
+  label: string;
+  /** The invoice number in QuickBooks: "Q1001", "Q1001-R2". */
+  docNumber: string;
+  customerCompany: string;
+  /** The customer's name as the shop's QuickBooks spells it, when one was typed (null: the company). */
+  booksCustomer: string | null;
+  poNumber: string | null;
+  decidedAt: string | null;
+  /** The invoice total, or null when it cannot be planned without a pick on the quote. */
+  totalCents: number | null;
+  lineCount: number;
+  /** Set when the quote was already sent through the QuickBooks connection. */
+  inQuickBooks: string | null;
+  /** The latest import file the quote went into, if any: unticked by default, never refused. */
+  inFile: QuickBooksFileExportDto | null;
+  /** Why the quote cannot go in a file (null: ready). */
+  problem: string | null;
+}
+
+/** A QuickBooks import file a quote went into (docs/QUICKBOOKS.md, "Which quotes went into a file"). */
+export interface QuickBooksFileExportDto {
+  /** "csv": QuickBooks Online; "iif": QuickBooks Desktop. */
+  format: "csv" | "iif";
+  docNumber: string;
+  totalCents: number;
+  exportedAt: string;
+  exportedByName: string | null;
+}
+
+/** GET /quotes/invoice-batch: recently won quotes, newest win first. */
+export interface InvoiceBatchDto {
+  items: InvoiceBatchItemDto[];
+  defaultDueDays: number;
+  maxInvoices: number;
+  maxRows: number;
+}
 
 export interface QuickBooksStatusDto {
   /** False until the owner sets the Intuit app's keys on this server (dark). */
@@ -1082,12 +1333,20 @@ export interface QuickBooksItemsDto {
   defaultAccountName: string;
 }
 
+/** The connected company's active customers and jobs, for the send card's picker. */
+export interface QuickBooksCustomersDto {
+  customers: { name: string; company: string | null; job: boolean }[];
+  /** QuickBooks had more than the 10,000 read; type a name the list lacks. */
+  truncated: boolean;
+}
+
 export interface QuoteInvoiceLineDto {
   lineId: string;
   partNumber: string;
   description: string;
   quantity: number;
   unitPriceCents: number;
+  unitPriceMills?: number;
   totalCents: number;
 }
 
@@ -1110,8 +1369,12 @@ export interface QuoteQuickBooksDto {
   docNumber: string;
   /** The message printed on the invoice (PO and quote). */
   memo: string;
-  /** Days until due for the import file: "Net N" from the quote terms, else 30. */
+  /** Days until due for the import file: "Net N" from the quote terms, 0 for due on receipt or COD, else 30. */
   defaultDueDays: number;
+  /** The latest import file this quote went into, if any. */
+  inFile: QuickBooksFileExportDto | null;
+  /** The customer's name as the shop's QuickBooks spells it, when one was typed (null: the company). */
+  booksCustomer: string | null;
 }
 
 // ---- Billing (docs/BILLING.md) --------------------------------------------------------------------
@@ -1163,7 +1426,13 @@ export interface BillingDto {
 
 // ---- Shop load and lead time (shared/shop-load.ts) ----
 
-/** PUT /quotes/:id/job: a won quote's due date, quantities ordered per line, and shipped day. */
+/** Most operations a quote line has (costing.ts caps the estimate at 30). */
+export const MAX_LINE_OPERATIONS = 30;
+
+/**
+ * PUT /quotes/:id/job: a won quote's due date, quantities ordered per line, shipped day, and per
+ * line the operations done (the first N in the estimate's order; 0 clears).
+ */
 export const shopJobSchema = z
   .object({
     dueOn: calendarDaySchema.nullable().default(null),
@@ -1172,11 +1441,87 @@ export const shopJobSchema = z
       .default({})
       .refine((r) => Object.keys(r).length <= 200, "too many lines"),
     shippedOn: calendarDaySchema.nullable().default(null),
+    opsDone: z
+      .record(z.string().min(1).max(64), z.number().int().min(0).max(MAX_LINE_OPERATIONS))
+      .default({})
+      .refine((r) => Object.keys(r).length <= 200, "too many lines"),
   })
   .strict();
 export type ShopJobInput = z.infer<typeof shopJobSchema>;
 
+/**
+ * PUT /quotes/:id/job/ops-done: one part's operations done (the first N in the estimate's order),
+ * leaving the rest of the job as saved. The traveler's QR code page sends it.
+ */
+export const jobOpsDoneSchema = z
+  .object({
+    lineId: z.string().min(1).max(64),
+    opsDone: z.number().int().min(0).max(MAX_LINE_OPERATIONS),
+  })
+  .strict();
+export type JobOpsDoneInput = z.infer<typeof jobOpsDoneSchema>;
+
+/**
+ * POST /quotes/:id/job/op-time: start or stop the clock on one operation of a won job's part (the
+ * traveler's QR code page). Starting stops the caller's clock running anywhere else in the shop.
+ */
+export const opTimeClockSchema = z
+  .object({
+    lineId: z.string().min(1).max(64),
+    op: z.number().int().min(1).max(MAX_LINE_OPERATIONS),
+    action: z.enum(["start", "stop"]),
+  })
+  .strict();
+export type OpTimeClockInput = z.infer<typeof opTimeClockSchema>;
+
 /** PUT /shop-load/machines/:machineId: hours a day the machine runs, Monday to Friday; null clears. */
 export const machineHoursSchema = z
   .object({ hoursPerDay: z.number().min(0.5).max(24).nullable() })
+  .strict();
+
+/** PUT /shop-load/shift-start: when the first shift starts ("07:00", 24-hour clock); null clears it. */
+export const shiftStartSchema = z
+  .object({
+    shiftStart: z
+      .string()
+      .max(5)
+      .regex(SHIFT_START_RE, "use a 24-hour time such as 07:00")
+      .transform((v) => normalShiftStart(v) as string)
+      .nullable(),
+  })
+  .strict();
+
+/** POST /shop-load/closed-days: days the shop is closed (typed, or the federal list it then edits). */
+export const addClosedDaysSchema = z
+  .object({
+    days: z
+      .array(
+        z
+          .object({
+            day: calendarDaySchema,
+            name: z.string().trim().min(1, "Name the day").max(80),
+          })
+          .strict(),
+      )
+      .min(1)
+      .max(50),
+  })
+  .strict();
+export type AddClosedDaysInput = z.infer<typeof addClosedDaysSchema>;
+
+/** A day the shop is closed, as GET /shop-load lists it. */
+export interface ClosedDayDto {
+  day: string;
+  name: string;
+}
+
+// ---- Customers (services/customers.ts, shared/customers.ts) ------------------------------------------
+
+/** Save a listed customer's address from the customers page (the quote's card uses its own route). */
+export const listedCustomerAddressSchema = z
+  .object({
+    company: z.string().min(1).max(200),
+    billTo: z.string().max(1000),
+    shipTo: z.string().max(1000).default(""),
+  })
   .strict();

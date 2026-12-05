@@ -2,11 +2,13 @@
 // by the merchant of record (Paddle), who handles card details, tax and invoices; this page never
 // sees a card number.
 import type { BillingDto, PlanDto } from "@shared/api/types";
+import { ROLE_RANK } from "@shared/enums";
 import { formatCents } from "@shared/money";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { useState } from "react";
 import { ErrorText } from "../components/error";
+import { meQuery } from "../components/layout";
 import { api, orgPath } from "../lib/api";
 
 const limit = (n: number | null) => (n === null ? "unlimited" : String(n));
@@ -22,6 +24,9 @@ function price(p: PlanDto, interval: "month" | "year") {
 export function BillingPage() {
   const { orgId } = useParams({ from: "/orgs/$orgId/billing" });
   const [interval, setBillingInterval] = useState<"month" | "year">("month");
+  const me = useQuery(meQuery);
+  const myRole = me.data?.memberships.find((m) => m.orgId === orgId)?.role ?? "viewer";
+  const isAdmin = ROLE_RANK[myRole] >= ROLE_RANK.admin;
   const billing = useQuery({
     queryKey: ["billing", orgId],
     queryFn: () => api<BillingDto>(orgPath(orgId, "/billing")),
@@ -161,6 +166,33 @@ export function BillingPage() {
           </p>
         </section>
       )}
+      <section className="card space-y-2" aria-labelledby="your-data">
+        <h2 id="your-data" className="text-lg font-semibold">
+          Your data
+        </h2>
+        <p className="text-sm text-slate-700">
+          Download every record your company keeps here (jobs, schedules of values, change orders,
+          pay applications, payments, waivers, notices, logs, costs, estimates and the rest) as one
+          ZIP: a spreadsheet per table, the same data as JSON, and a list of every attached file. It
+          is yours on every plan, including after you cancel.
+        </p>
+        {isAdmin ? (
+          <p className="flex flex-wrap gap-3 text-sm">
+            <a className="btn" href={orgPath(orgId, "/export")} download>
+              Download all data
+            </a>
+            <a className="btn" href={`${orgPath(orgId, "/export")}?files=1`} download>
+              With attached files
+            </a>
+          </p>
+        ) : (
+          <p className="text-sm text-slate-600">Only company admins can download it.</p>
+        )}
+        <p className="text-xs text-slate-500">
+          "With attached files" puts up to 25 MB of files in the ZIP; any beyond that are marked in
+          its files.csv, to download from their records.
+        </p>
+      </section>
     </div>
   );
 }

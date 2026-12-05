@@ -11,20 +11,38 @@ import type {
   GaugeOwner,
   GaugeStatus,
 } from "@shared/calibration";
-import type { FamilyCode, ImplementationStatus, PartialCreditKey } from "@shared/controls";
+import type {
+  FamilyCode,
+  ImplementationStatus,
+  MetExceptionKind,
+  PartialCreditKey,
+} from "@shared/controls";
 import type { DocEventKind, DocKind, DocOrigin, DocStatus } from "@shared/document-control";
 import type { ObjectiveResult, PoamStatus } from "@shared/enums";
+import type { IrAction, IrContact, IrPhase, IrTestKind } from "@shared/incident-response";
 import type { Affects, ClauseAnswer, IncidentRole, TimelineEntry, Tri } from "@shared/incidents";
 import type { AuditStatus, CaSource, FindingKind } from "@shared/internal-audits";
+import type {
+  ReviewAction,
+  ReviewFacts,
+  ReviewInputKey,
+  ReviewOutputKey,
+  ReviewStatus,
+} from "@shared/management-review";
+import type { Disposition, NcrSource } from "@shared/nonconforming";
+import type { OnboardingKind } from "@shared/onboarding-email";
 import type { DepartureKind } from "@shared/personnel";
 import type { QualityStatus } from "@shared/quality";
+import type { MonthlyResult, ObjectiveDirection, ObjectiveFeed } from "@shared/quality-objectives";
 import type { PolicyStatus } from "@shared/security-policies";
 import type { ControlShare, EspData } from "@shared/service-providers";
 import type { InfoFlowed, SupplierLevel, SupplierStatus } from "@shared/suppliers";
+import type { Authentic, HowFound, SuspectDisposition } from "@shared/suspect-parts";
 import {
   index,
   integer,
   primaryKey,
+  real,
   sqliteTable,
   text,
   uniqueIndex,
@@ -56,6 +74,11 @@ export const orgProfile = sqliteTable("org_profile", {
   networkDiagramEvidenceId: text("network_diagram_evidence_id"),
   /** Months between refresher trainings (People tab); the org's own choice, NIST sets none. */
   trainingRefreshMonths: integer("training_refresh_months").notNull().default(12),
+  /** The shop's own supplier pass marks (Receiving log; @shared/supplier-receipts), in %; null = none. */
+  supplierOnTimeMin: integer("supplier_on_time_min"),
+  supplierAcceptedMin: integer("supplier_accepted_min"),
+  /** Months between each supplier's performance review (AS9100D 8.4.1.1 c); the shop's choice. */
+  supplierReviewMonths: integer("supplier_review_months").notNull().default(12),
   updatedAt: updatedAt(),
 });
 
@@ -68,6 +91,10 @@ export const controlRecord = sqliteTable(
     controlId: text("control_id").notNull(),
     status: text("status").$type<ImplementationStatus>().notNull().default("not_assessed"),
     partialCredit: text("partial_credit").$type<PartialCreditKey>(),
+    /** 32 CFR 170.24(b)(1)(i)-(ii): enduring exception or temporary deficiency (Level 2, implemented). */
+    metException: text("met_exception").$type<MetExceptionKind>(),
+    /** The SSP description and mitigations, or the operational plan of action. */
+    metExceptionDetail: text("met_exception_detail").notNull().default(""),
     ownerUserId: text("owner_user_id").references(() => user.id, { onDelete: "set null" }),
     notes: text("notes").notNull().default(""),
     /** The accepted implementation statement (human-reviewed). Only this goes in the SSP. */
@@ -97,10 +124,64 @@ export const evidence = sqliteTable(
     sha256: text("sha256").notNull(),
     /** Always `orgs/{orgId}/evidence/{id}`. */
     r2Key: text("r2_key").notNull(),
+    /**
+     * The SP 800-171A objectives of `control_id` this file backs ("3.1.1[a]"); null or empty for
+     * the whole requirement (migration 0033).
+     */
+    objectiveIds: json<string[]>("objective_ids"),
     uploadedBy: text("uploaded_by").references(() => user.id, { onDelete: "set null" }),
     createdAt: createdAt(),
   },
   (t) => [index("evidence_org_control_idx").on(t.orgId, t.controlId)],
+);
+
+/**
+ * One evidence file serving more requirements than the one it was uploaded to: the access
+ * control policy behind 3.1.1, 3.1.2 and 3.1.5, a training roster behind 3.2.1 and 3.2.2. The
+ * file keeps its own `evidence.control_id`; a link adds a requirement, and unlinking never
+ * deletes the file (the ISO 9001 checklist's `quality_evidence_link` works the same way).
+ */
+export const controlEvidenceLink = sqliteTable(
+  "control_evidence_link",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgRef(),
+    controlId: text("control_id").notNull(),
+    evidenceId: text("evidence_id")
+      .notNull()
+      .references(() => evidence.id, { onDelete: "cascade" }),
+    /** The objectives of the linked requirement this file backs; null for all of them (0033). */
+    objectiveIds: json<string[]>("objective_ids"),
+    linkedBy: text("linked_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    uniqueIndex("control_link_org_control_evidence_uq").on(t.orgId, t.controlId, t.evidenceId),
+    index("control_link_org_evidence_idx").on(t.orgId, t.evidenceId),
+  ],
+);
+
+/**
+ * An artifact the shop keeps on its own systems (it holds CUI, or is too large to upload): the
+ * browser hashed it and sent only the name, size and SHA-256, so the file itself never reaches
+ * this workspace. It sits on the artifact hash list (32 CFR 170.17(c)(4)) beside the uploads.
+ */
+export const keptArtifact = sqliteTable(
+  "kept_artifact",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgRef(),
+    controlId: text("control_id"),
+    title: text("title").notNull(),
+    fileName: text("file_name").notNull(),
+    sizeBytes: integer("size_bytes").notNull(),
+    sha256: text("sha256").notNull(),
+    /** Where the shop keeps the file ("Engineering file server, \\fs01\cmmc"), free text. */
+    keptAt: text("kept_at").notNull().default(""),
+    recordedBy: text("recorded_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("kept_artifact_org_control_idx").on(t.orgId, t.controlId)],
 );
 
 export const poamItem = sqliteTable(
@@ -214,9 +295,27 @@ export const memberNotifications = sqliteTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     affirmationReminders: bool("affirmation_reminders").notNull().default(true),
+    /** The getting-started reminder emails (services/getting-started/reminders.ts), owners only. */
+    gettingStarted: bool("getting_started").notNull().default(true),
     updatedAt: updatedAt(),
   },
   (t) => [primaryKey({ columns: [t.orgId, t.userId] })],
+);
+
+/**
+ * One row per getting-started reminder (services/getting-started/reminders.ts): claimed before the
+ * send so each kind goes at most once per organization, and deleted again when no one was reached.
+ */
+export const onboardingEmailSent = sqliteTable(
+  "onboarding_email_sent",
+  {
+    orgId: orgRef(),
+    kind: text("kind").$type<OnboardingKind>().notNull(),
+    sentAt: ts("sent_at")
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.kind] })],
 );
 
 /**
@@ -349,10 +448,84 @@ export const supplier = sqliteTable(
     /** Where the SPRS screenshot or the supplier's statement is kept. */
     evidenceRef: text("evidence_ref").notNull().default(""),
     notes: text("notes").notNull().default(""),
+    /** The last periodic review of its delivery performance (AS9100D 8.4.1.1 c), and what was decided. */
+    performanceReviewedOn: text("performance_reviewed_on"),
+    performanceReviewNote: text("performance_review_note").notNull().default(""),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
   },
   (t) => [index("supplier_org_idx").on(t.orgId)],
+);
+
+/**
+ * The receiving log (ISO 9001 8.4, @shared/supplier-receipts): one delivery from a supplier, with the
+ * date promised, the date received and the pieces rejected at receiving inspection. Deleting the
+ * supplier deletes its receipts (migration 0034).
+ */
+export const supplierReceipt = sqliteTable(
+  "supplier_receipt",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgRef(),
+    supplierId: text("supplier_id")
+      .notNull()
+      .references(() => supplier.id, { onDelete: "cascade" }),
+    poRef: text("po_ref").notNull().default(""),
+    item: text("item").notNull().default(""),
+    dueOn: text("due_on"),
+    receivedOn: text("received_on").notNull(),
+    quantity: integer("quantity").notNull(),
+    rejectedQty: integer("rejected_qty").notNull().default(0),
+    ncrRef: text("ncr_ref").notNull().default(""),
+    notes: text("notes").notNull().default(""),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("supplier_receipt_org_received_idx").on(t.orgId, t.receivedOn),
+    index("supplier_receipt_supplier_idx").on(t.supplierId),
+  ],
+);
+
+/**
+ * The suspect and counterfeit parts register (AS9100D 8.1.4, FAR 52.246-26; @shared/suspect-parts): one
+ * item the shop has reason to suspect is counterfeit, from the day it became aware to the day it was
+ * dealt with. The supplier is kept as written, so an item from a seller not on the Suppliers tab can be
+ * recorded (migration 0036).
+ */
+export const suspectPart = sqliteTable(
+  "suspect_part",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgRef(),
+    ref: text("ref").notNull(),
+    awareOn: text("aware_on").notNull(),
+    item: text("item").notNull(),
+    supplier: text("supplier").notNull().default(""),
+    poRef: text("po_ref").notNull().default(""),
+    lot: text("lot").notNull().default(""),
+    quantity: text("quantity").notNull().default(""),
+    electronic: bool("electronic").notNull().default(false),
+    howFound: text("how_found").$type<HowFound>().notNull().default("receiving"),
+    why: text("why").notNull(),
+    quarantine: text("quarantine").notNull().default(""),
+    notifiedOn: text("notified_on"),
+    gidepOn: text("gidep_on"),
+    noGidepReason: text("no_gidep_reason").notNull().default(""),
+    instructions: text("instructions").notNull().default(""),
+    authentic: text("authentic").$type<Authentic>().notNull().default("pending"),
+    disposition: text("disposition").$type<SuspectDisposition>(),
+    closedOn: text("closed_on"),
+    notes: text("notes").notNull().default(""),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("suspect_part_org_aware_idx").on(t.orgId, t.awareOn),
+    uniqueIndex("suspect_part_org_ref_idx").on(t.orgId, t.ref),
+  ],
 );
 
 /**
@@ -654,6 +827,51 @@ export const incident = sqliteTable(
 );
 
 /**
+ * The incident response plan (IR.L2-3.6.1, 3.6.2[c]-[d]; src/shared/incident-response): one per
+ * organization. Who leads, reports on DIBNet and holds the medium assurance certificate, who is told,
+ * the shop's procedure per phase, and the test interval it chose.
+ */
+export const incidentResponsePlan = sqliteTable("incident_response_plan", {
+  orgId: text("org_id")
+    .primaryKey()
+    .references(() => organization.id, { onDelete: "cascade" }),
+  lead: text("lead").notNull().default(""),
+  deputy: text("deputy").notNull().default(""),
+  dibnetReporter: text("dibnet_reporter").notNull().default(""),
+  certificateHolder: text("certificate_holder").notNull().default(""),
+  certificateExpires: text("certificate_expires"),
+  internalOfficials: text("internal_officials").notNull().default(""),
+  externalAuthorities: text("external_authorities").notNull().default(""),
+  contacts: json<IrContact[]>("contacts").notNull(),
+  phases: json<Partial<Record<IrPhase, string>>>("phases").notNull(),
+  testIntervalMonths: integer("test_interval_months").notNull().default(12),
+  approvedOn: text("approved_on"),
+  approvedBy: text("approved_by").notNull().default(""),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+/** A test of the incident response capability (IR.L2-3.6.3): a tabletop, walkthrough or simulation. */
+export const incidentResponseTest = sqliteTable(
+  "incident_response_test",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgRef(),
+    heldOn: text("held_on").notNull(),
+    kind: text("kind").$type<IrTestKind>().notNull(),
+    scenario: text("scenario").notNull(),
+    participants: text("participants").notNull().default(""),
+    phases: json<IrPhase[]>("phases").notNull(),
+    findings: text("findings").notNull().default(""),
+    actions: json<IrAction[]>("actions").notNull(),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("incident_response_test_org_idx").on(t.orgId, t.heldOn)],
+);
+
+/**
  * The gauge and instrument list (ISO 9001 7.1.5): one row per gauge, with its interval. Its last
  * calibration and due date are read from `gauge_calibration`, newest first.
  */
@@ -722,4 +940,97 @@ export const gaugeCalibration = sqliteTable(
     createdAt: createdAt(),
   },
   (t) => [index("gauge_calibration_gauge_idx").on(t.orgId, t.gaugeId, t.calibratedOn)],
+);
+
+/**
+ * An ISO 9001 management review (clause 9.3; src/shared/management-review): the meeting, the period
+ * it looked at, who took part, the notes on each input, the decisions and the actions. While a draft,
+ * the figures for each input are worked out from the records when read; finalising keeps them as
+ * they stood (`facts`), so the minutes do not change when a record does. After that, only an action's
+ * done date is written.
+ */
+export const managementReview = sqliteTable(
+  "management_review",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgRef(),
+    heldOn: text("held_on").notNull(),
+    periodFrom: text("period_from").notNull(),
+    periodTo: text("period_to").notNull(),
+    attendees: text("attendees").notNull().default(""),
+    status: text("status").$type<ReviewStatus>().notNull().default("draft"),
+    inputs: json<Partial<Record<ReviewInputKey, string>>>("inputs").notNull(),
+    outputs: json<Partial<Record<ReviewOutputKey, string>>>("outputs").notNull(),
+    actions: json<ReviewAction[]>("actions").notNull(),
+    facts: json<ReviewFacts>("facts"),
+    nextReviewOn: text("next_review_on"),
+    finalisedOn: text("finalised_on"),
+    finalisedBy: text("finalised_by").references(() => user.id, { onDelete: "set null" }),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("management_review_org_idx").on(t.orgId, t.heldOn)],
+);
+
+/** ISO 9001 6.2 quality objectives: the register, with a result per month kept as JSON. */
+export const qualityObjective = sqliteTable(
+  "quality_objective",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgRef(),
+    title: text("title").notNull(),
+    measure: text("measure").notNull().default(""),
+    unit: text("unit").notNull().default(""),
+    direction: text("direction").$type<ObjectiveDirection>().notNull(),
+    target: real("target").notNull(),
+    owner: text("owner").notNull().default(""),
+    startMonth: text("start_month").notNull(),
+    retiredOn: text("retired_on"),
+    /** "manual" (typed in) or an NCR-log figure the results fill from (migration 0032). */
+    feed: text("feed").$type<ObjectiveFeed>().notNull().default("manual"),
+    results: json<MonthlyResult[]>("results").notNull(),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("quality_objective_org_idx").on(t.orgId)],
+);
+
+/** Nonconforming parts (ISO 9001 8.7): one NCR per batch of bad pieces found, with its disposition. */
+export const nonconformingReport = sqliteTable(
+  "nonconforming_report",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgRef(),
+    ref: text("ref").notNull(),
+    foundOn: text("found_on").notNull(),
+    source: text("source").$type<NcrSource>().notNull(),
+    partNumber: text("part_number").notNull().default(""),
+    partRev: text("part_rev").notNull().default(""),
+    jobRef: text("job_ref").notNull().default(""),
+    customer: text("customer").notNull().default(""),
+    supplier: text("supplier").notNull().default(""),
+    quantity: integer("quantity").notNull(),
+    description: text("description").notNull(),
+    containment: text("containment").notNull().default(""),
+    disposition: text("disposition").$type<Disposition>(),
+    dispositionBy: text("disposition_by").notNull().default(""),
+    dispositionOn: text("disposition_on"),
+    customerApproval: text("customer_approval").notNull().default(""),
+    dispositionNotes: text("disposition_notes").notNull().default(""),
+    reinspectedOn: text("reinspected_on"),
+    reinspectedBy: text("reinspected_by").notNull().default(""),
+    closedOn: text("closed_on"),
+    correctiveActionRef: text("corrective_action_ref").notNull().default(""),
+    /** The shop's own cost of the nonconformity, in cents of its currency; null when not recorded. */
+    costCents: integer("cost_cents"),
+    createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    uniqueIndex("nonconforming_report_org_ref_uq").on(t.orgId, t.ref),
+    index("nonconforming_report_org_found_idx").on(t.orgId, t.foundOn),
+  ],
 );

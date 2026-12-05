@@ -12,6 +12,14 @@
 - (2026-11-21) overlapping shell pieces as a union
 - (2026-11-23, eval/turned-figure-2026-11-23.md) The reference script now names IfcOpenShell meshes with faces turned the wrong way. Left: kleine_Wohnung #172368 (all three figures over its box) and the not-closed #160849/#172538, looked at on the model; the 5 tessellation-gap breps: landed 2026-11-23 (eval/curved-sag-2026-11-23.md, sag added back: 4 of 5 within 0.012%); kleine_Wohnung #207997 settled 2026-11-23 (eval/off-edges-2026-11-23.md: its faces are polynomial cubics 0.042 mm inside its circular edges; this tool reads the faces, IfcOpenShell the circles; note and `surface-off-edges` reason added; next maybe a tighter bound integrated round the boundary only); loosening the surface tolerance for speed once areas also count the sag; the same check run on the other public models with advanced breps.
 
+## Quality re-audit 2026-12-01
+
+From `portfolio/quality/audits/2026-12-01-ifc-quantity-takeoff-reaudit.json` (hand-written model `eval/audit-2026-12-01/audit-ft.ifc`):
+
+- Oblique extrusion: member length and cross-section are read normal to the profile plane (`geom.mjs` IFCEXTRUDEDAREASOLID sets `axis` from the placement), so a raking member reads its rise (8 ft) not its length (10 ft). A fix needs the sweep length (depth x |placed direction|) rather than the extent along the direction (10.6 ft on that member, since its ends are cut level), and a re-check of the stored CrossSectionArea agreement on the public models.
+- A partial-depth recess is deducted from a slab's net plan area only when it reaches the mid-depth cut: a 0.26 ft recess in a 0.5 ft slab takes off its 4 ft2, a 0.24 ft one nothing. Volumes are right either way; decide whether recesses reduce plan area at all (a QS would not deduct one from the soffit).
+- `geom.mjs` 3,278 lines, `qto.mjs` 2,001: still growing (open since 2026-11-28).
+
 ## Curved walls (landed 2026-11-23, eval/curved-side-area-2026-11-23.md)
 
 - (landed 2026-11-23, eval/triangulated-arc-breps-2026-11-23.md) Triangulated breps on an arc: ARK_NUS's two (a duct along the foot, faces matching the axis to 0.02%) and 8 ISSUE_129 tunnel walls measured, 55 to 65 of 134. (ISSUE_129 #36735, #148665 landed 2026-11-23, eval/half-round-ends-2026-11-23.md: not cutters but a half ring's two ends on one plane through the centre, and opening cuts sharing planes; a plane's spread round the foot now decides.) Left: recesses lined at other angles than facing the centre; facets leaning over 2 degrees (battered walls).

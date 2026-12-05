@@ -96,7 +96,6 @@ ventures/ebike-rental-fleet-profit-calculator/calc.mjs
 ventures/economic-nexus-threshold-tracker/calc.mjs
 ventures/economic-nexus-threshold-tracker/orders.mjs
 ventures/edi-x12-order-checker/calc.mjs
-ventures/einvoice-preflight/report.mjs
 ventures/esthetician-studio-profit-calculator/calc.mjs
 ventures/etsy-listing-csv-check/calc.mjs
 ventures/eu-data-act-checker/calc.mjs

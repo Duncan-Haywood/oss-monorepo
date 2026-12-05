@@ -90,6 +90,34 @@ or give it to customers; each message becomes an RFQ in the shop's inbox.
   ("New address": mail to the old one is refused from then on) or turn it off
   (`GET|DELETE /inbound-email`, `POST /inbound-email/rotate`). The token sits on `shop_settings`
   (unique index), so one address maps to one shop.
+- **A later email in the thread:** a message whose In-Reply-To or References names an emailed
+  RFQ's Message-ID, from that RFQ's sender (or a verified colleague, below), while the RFQ is still "new" or "extracted", goes onto
+  that RFQ instead of opening another (`threadParent`, `addFollowUp`). Its readable attachments are
+  stored there: a file the RFQ already holds (same SHA-256) is skipped, so a redelivery or a
+  re-attached drawing adds nothing, and new STEP/DXF files link to parts by the upload rule. What
+  the buyer wrote above the quoted message (`newReplyText` in `src/shared/reply-text.ts` cuts at
+  "On ... wrote:", Gmail's wrapped form of it, "-----Original Message-----" and an Outlook
+  "From:/Sent:" block, and drops `>` lines) is added to the end of the RFQ's email text under
+  "--- Later email in this thread from <sender> ---", so the estimator sees it and the next "Read
+  with AI" reads it (2026-11-29; before then a text-only reply opened a new RFQ). Text the body
+  already holds is not added twice, and a reply that is only the quoted message adds nothing. An
+  intake note says what was added and from whom, and on an RFQ already read by the AI asks for
+  another read. **A colleague's reply** joins too (2026-11-29): another address at the RFQ
+  sender's exact domain (not a subdomain), when that domain is not a free mailbox provider
+  (`FREE_MAIL_DOMAINS` in `src/shared/colleague.ts`: two gmail.com addresses say nothing about each
+  other; the list holds the big webmail providers and, since 2026-11-30, the common UK, Canadian,
+  Australian and European consumer ISP mailboxes) and Cloudflare's results vouch for the address (DMARC or aligned DKIM for the From header,
+  else SPF for the envelope). A claimed but unverified colleague opens a new RFQ. The text and note
+  name the colleague, not the original sender. The same verified-address check also finds the
+  sender's own reply when it comes through a mailing service's bounce envelope. Someone else (a
+  forward), a quoted or archived RFQ or a failed DMARC check opens a new RFQ as before. **New since
+  the last read** (2026-11-29): each read records the email text's length (`rfqs.read_body_chars`);
+  text appended past it and files stored after `extracted_at` show in an amber card at the top of
+  the RFQ page (`sinceLastRead` in `src/shared/since-read.ts`), with the confirmed or hand-entered
+  parts named, since "Re-extract" replaces only unconfirmed AI parts and keeps those as they are.
+  The next read clears it; clearing the email text resets the mark to 0. Tests:
+  `test/worker/inbound-thread.test.ts`, `src/shared/reply-text.test.ts`,
+  `src/shared/colleague.test.ts`, `src/shared/since-read.test.ts`.
 - **What is kept:** subject, the envelope sender (`rfqs.from_address`, shown as "Received by
   email from"), the Message-ID (a unique index per shop, so a redelivery returns the same RFQ), the
   text body (the first text/plain part, else the HTML part turned into text by a scanner, never
@@ -157,7 +185,13 @@ Each member chooses "Email me when an RFQ arrives" for themselves on the RFQs pa
 (`PUT /inbound-email/notify` `{ notify }`, any role; `notifyMe` on `GET /inbound-email`; table
 `member_notifications`, migration 0010). Off by default; nobody can set it for someone else.
 
-- **When:** once per new emailed RFQ, after it is stored. A redelivery of the same Message-ID, a
+- **When:** once per new emailed RFQ, after it is stored, and once per later email in an RFQ's
+  thread whose files were added to it ("Files added to an RFQ by email: <subject>", 2026-11-29), or
+  whose new text alone was added ("A reply was added to an RFQ by email: <subject>", 2026-11-29:
+  "make that 200 pcs" matters as much as a new drawing). The reply's text is never in the notice;
+  a reply that is only the quoted message adds nothing and sends nothing. On an RFQ already
+  extracted, the notice says to press "Re-extract" instead of "Extract with AI".
+  A redelivery of the same Message-ID, a
   refused message and a manually pasted RFQ send nothing.
 - **To whom:** current members of that shop with it on (a removed member's row is ignored), one
   message each with only their own address in To, at most 25 per RFQ. Where sign-in needs a confirmed
@@ -175,6 +209,16 @@ Tests: `src/shared/mime.test.ts` (headers, encodings, multiparts, forwarded mail
 `test/worker/inbound-email.test.ts` (roles, cross-shop isolation, duplicates, refusals, the RFQ
 through extraction, arrival emails: own setting only, opted-in current members only, none on a
 redelivery, a failed send keeps the RFQ, defanged text).
+
+End to end in the browser: `test/e2e/24-emailed-rfq-reply.spec.ts` (2026-11-30). The e2e server sets
+`INBOUND_EMAIL_DOMAIN=rfq.e2e.test` (`test/e2e/vite.e2e.config.ts`), and `deliverEmail` in
+`test/e2e/helpers.ts` posts a raw message to the dev server's local email trigger
+(`/cdn-cgi/handler/email?from=&to=`, served by `@cloudflare/vite-plugin` from Miniflare), which runs
+the worker's own `email` handler: the path Email Routing takes in production, with no route added to
+the app. A 200 is accepted; a 400 carries the `setReject` text. The spec turns the address on in the
+UI, refuses an unknown address, reads and confirms the emailed RFQ, then checks that the buyer's
+reply in the thread lands on it as "New since the last read" (new line only, the confirmed part
+named) and that a stranger citing the same Message-ID gets an RFQ of their own.
 
 
 ### Routing as code (`email-routing.json`, `scripts/email-routing.mjs`, 2026-11-26)
@@ -250,6 +294,13 @@ Tests: `test/worker/quote-expiry-reminder.test.ts`.
   one was sent), the shop signature, and a footer: "Following up on quote Q-1001 from <shop>, sent
   <day>.", "Attached again: Q-1001.pdf." when the PDF is ticked (the same frozen file, checked
   against its SHA-256 like the quote email), valid-until, and who replies reach.
+- **The shop's template (2026-12-01):** when an admin has saved a follow-up template on the rate
+  card (`shop_settings.follow_up_template`, `src/shared/follow-up-template.ts`), the form starts
+  from it instead of the built-in draft, with `{contact}`, `{quote}`, `{sent}`, `{sender}` and
+  `{shop}` filled from the quote ("there" and "recently" when the contact or sent day is missing).
+  Any other `{...}` is refused when the template is saved (400, naming it). Admins can also save the
+  message on the form as the template: this quote's facts are turned back into placeholders. The
+  estimator always edits and sends; nothing goes out from the template alone.
 - **Threading:** a reply to the last email sent for the quote. Subject `Re: <that email's subject>`
   (`Following up: Quote Q-1001 from <shop>` when nothing was emailed from the app). References: the
   RFQ's thread when the follow-up goes back to the RFQ's sender (`quoteEmailThread`), then each
@@ -263,6 +314,49 @@ Tests: `test/worker/quote-expiry-reminder.test.ts`.
 - **Same rules as the quote email:** estimators only, a confirmed sender address, at most 5
   recipients, and the shared 30 per shop per hour and 5 per quote per day (`quote_emails.kind` =
   `follow_up` rows count with the quote emails).
+
+## Getting-started reminders (`services/onboarding-reminders.ts`, `src/shared/onboarding-email.ts`, 2026-11-30)
+
+- **What and when:** two plain-text emails, each at most once per shop, from the daily cron after the
+  quote emails. Both are written from the same checklist the quote log shows (`shared/getting-started.ts`),
+  so an email never calls a step done that the page does not.
+  - **No RFQ yet** (`no-rfq`): the shop was created 3 to 30 days ago and has no real RFQ (the
+    sample never counts). How to bring one in (paste it, or forward it to the shop's RFQ address and
+    press "Extract"), the rate card's missing rows first when it has none, and the sample RFQ.
+  - **First quote out** (`first-send`): created 5 to 60 days ago, a real RFQ in and no quote sent.
+    What is done (of the four required steps), then the next step with its link (the RFQ to price,
+    the draft to send), and "Mark sent" for a quote sent from the estimator's own mail.
+- **Once only:** a row in `onboarding_emails` (primary key shop + kind) is inserted before the send,
+  so overlapping runs never mail twice. A shop checked and not due (its state does not call for it,
+  or no owner would get it) is not claimed and is checked again the next day while inside its
+  window; a send that reached nobody deletes the row so a later run can try. Up to 300 shops per
+  kind per run, oldest first.
+- **To whom:** the shop's owners only, with a confirmed address where sign-in needs one and a safe
+  address (`isSafeEmailAddress`). On by default; each owner turns it off for themselves at the foot of
+  the quote log while the checklist is open (`GET|PUT /notifications/getting-started`,
+  `member_notifications.getting_started`; the GET says `sentToRole: false` to non-owners, who see no
+  switch). Turning it back on never repeats a reminder already sent.
+- **One-click stop link (2026-11-30, `reminder-email-stop-link`):** each email carries the owner's
+  own signed link, as a line under the footer (`/unsubscribe?list=onboarding&o=&u=&t=`, a page
+  with a "Stop the reminders" button, no sign-in) and as RFC 8058 headers (`List-Unsubscribe:
+  <APP_URL/api/unsubscribe/onboarding?o=&u=&t=>`, `List-Unsubscribe-Post:
+  List-Unsubscribe=One-Click`), so a mail app's "Unsubscribe" button works too. The token is an
+  HMAC-SHA256 of the list label, shop id and user id under `AUTH_SECRET` (`lib/unsubscribe-token.ts`,
+  ported from PayApps), never expires, and only stops this list for this member at this shop. GET
+  reads (mail scanners open links); POST sets `member_notifications.getting_started` off, the same
+  switch as the quote log's. A bad or partial link answers 404; a member who has left the shop is
+  a no-op. Without `AUTH_SECRET` (local dev) the emails go without the link. Mounted before the
+  session middleware and after the Origin check (mail providers' POSTs send no Origin; a
+  cross-site browser POST is refused). Tests: `src/worker/lib/unsubscribe-token.test.ts`,
+  `test/worker/onboarding-reminders.test.ts` ("one-click stop link").
+- **What it names:** the shop's display name (on one line, 80 characters), the shop's own RFQ or
+  quote ids in links, nothing from a customer. From: EMAIL_FROM as "Job Shop Quote"; no Reply-To.
+- **Failures:** logged with the shop and user ids (addresses replaced by `[address]`); the cron
+  never stops on one.
+
+Tests: `src/shared/onboarding-email.test.ts` (wording, what each says and when it is null),
+`test/worker/onboarding-reminders.test.ts` (windows, once only, owners only, the switch, a failed
+send released).
 
 ## When verification is required
 

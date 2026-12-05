@@ -26,7 +26,7 @@ export const EXCLUDED = new Set(["plain/cius-hr-ubl.json", "plain/zatca-en16931-
 
 /** The folders the Worker needs, each with the file names it takes. */
 export const SOURCES = /** @type {const} */ ([
-  { dir: "pro/web", match: /^(index\.html|app\.js|app\.css|workspace-lib\.mjs)$/, binary: false },
+  { dir: "pro/web", match: /^(index\.html|app\.js|app\.css|workspace-lib\.mjs|upload\.html|upload\.js)$/, binary: false },
   { dir: "pro/legal", match: /^(terms|privacy|dpa)\.md$/, binary: false },
   { dir: "pro/legal/de", match: /^(terms|privacy|dpa)\.md$/, binary: false },
   { dir: "pro/legal/fr", match: /^(terms|privacy|dpa)\.md$/, binary: false },

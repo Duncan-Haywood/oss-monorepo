@@ -527,3 +527,18 @@ allow:
     contains: upload/security-events:write
     reason: the upload job of the full-repo scanner reading sends its SARIF to code scanning (github/codeql-action/upload-sarif, the pinned SHA priv-codeql.yml already uses); it runs no repository code, only download-artifact and the upload action, while the scan itself runs in a read-only job; manual dispatch only (task sec-codeowners-scan-gate, docs/reports/2026-11-27-full-repo-security-scan.md lands with it)
     added: 2026-11-27
+  - rule: agent-tooling-changed
+    path: .claude/settings.json
+    contains: 'python3 "$CLAUDE_PROJECT_DIR/.claude/hooks/block_npx_impostor.py"'
+    reason: P107 PreToolUse hook (PR #20220) that only refuses a bare npx of biome/tsc without a local binary; it reads stdin and checks one path exists, runs nothing, fetches nothing, holds no credentials, and exits 0 on bad input, so it can only narrow what agents run
+    added: 2026-11-28
+  - rule: workflow-escalation
+    path: .github/workflows/priv-jobshop-quote-deploy.yml
+    contains: BILLING_API_KEY
+    reason: "the shared Paddle API key, read only when JOBSHOP_BILLING_API_KEY is unset (the owner holds one Paddle secret, 2026-11-27), for the catalog sync, the notification destination and checkout page steps and the wrangler secret bulk push to the jobshop-quote Worker, exactly as priv-payapps-deploy.yml reads it; never logged; catalog items stay tagged custom_data.app=jobshop-quote"
+    added: 2026-11-28
+  - rule: workflow-escalation
+    path: .github/workflows/priv-jobshop-quote-deploy.yml
+    contains: PADDLE_API_KEY
+    reason: "the shared Paddle API key, read only when JOBSHOP_BILLING_API_KEY is unset (the owner holds one Paddle secret, 2026-11-27), for the catalog sync, the notification destination and checkout page steps and the wrangler secret bulk push to the jobshop-quote Worker, exactly as priv-payapps-deploy.yml reads it; never logged; catalog items stay tagged custom_data.app=jobshop-quote"
+    added: 2026-11-28

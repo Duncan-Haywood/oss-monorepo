@@ -47,7 +47,21 @@ export function parseXmlTree(source) {
     }
     stack[stack.length - 1].text += token;
   }
+  // A file that ends with elements still open is not XML at all: a download or mail transfer
+  // that broke off, or a save that did not finish (added 2026-11-29: a truncated XRechnung used
+  // to reach the CII reader as a half tree and fail with "Cannot read properties of null").
+  // The tree stays lenient for the national readers that name a cut-off file themselves
+  // (PL-017, IT-022); the UBL and CII readers refuse it through assertCompleteXml().
+  if (stack.length > 1 || /<[^>]*$/.test(text.trimEnd())) root.incomplete = stack.length > 1 ? stack[stack.length - 1].name : "#tag";
   return root;
+}
+
+/** Throws a plain message for a tree parseXmlTree() marked incomplete. The BMF counts such a
+ * file as a format error, a "sonstige Rechnung" (letter of 15 Oct 2025, Rn. 6a). */
+export function assertCompleteXml(tree) {
+  if (!tree || !tree.incomplete) return;
+  const open = tree.incomplete === "#tag" ? "" : ` (<${tree.incomplete}> is never closed)`;
+  throw new Error(`The file ends before the XML is complete${open}: it was probably cut off in a download, mail transfer or save. This is not a readable e-invoice; ask the sender for the file again.`);
 }
 
 function descendants(node, name) {
@@ -267,6 +281,8 @@ function party(node) {
   const mapped = { id: partyIdentifier(partyNode), name };
   const vatId = partyVatId(partyNode);
   if (vatId) mapped.vat_id = vatId;
+  // BT-29 / BT-46: one of the seller identifiers BR-CO-26 accepts (XR-015).
+  if (nestedText(partyNode, "PartyIdentification", "ID")) mapped.has_party_id = true;
   const addressNode = descendants(partyNode, "PostalAddress")[0];
   if (addressNode) {
     const street = textOf(addressNode, "StreetName", false);
@@ -504,17 +520,23 @@ function creditReasonCodes(root) {
 }
 
 function billingReference(root) {
+  return billingReferenceWithDate(root).id;
+}
+
+/** The first BillingReference/InvoiceDocumentReference with an ID, and its IssueDate (BT-26). */
+function billingReferenceWithDate(root) {
   for (const ref of descendants(root, "BillingReference")) {
     for (const invoiceRef of descendants(ref, "InvoiceDocumentReference")) {
       const value = textOf(invoiceRef, "ID", false);
-      if (value) return value;
+      if (value) return { id: value, date: textOf(invoiceRef, "IssueDate", false) };
     }
   }
-  return "";
+  return { id: "", date: "" };
 }
 
 export function parseUblInvoice(source) {
   const tree = parseXmlTree(source);
+  assertCompleteXml(tree);
   const root = descendants(tree, "Invoice")[0]
     || descendants(tree, "CreditNote")[0]
     || descendants(tree, "DebitNote")[0];
@@ -535,6 +557,10 @@ export function parseUblInvoice(source) {
     const priceNode = line.children.find((child) => child.name === "Price");
     const baseQuantity = priceNode ? textOf(priceNode, "BaseQuantity", false) : "";
     const adjustments = lineAdjustments(line);
+    // The unit codes as written (BT-130, BT-150), for INV-069 (units.mjs).
+    const unitAttr = (node) => (node && node.attrs && typeof node.attrs.unitCode === "string" ? node.attrs.unitCode : null);
+    const quantityUnit = unitAttr(line.children.find((child) => child.name === kind.quantity));
+    const baseUnit = unitAttr(priceNode && priceNode.children.find((child) => child.name === "BaseQuantity"));
     return {
       description: textOf(line, "Name"),
       quantity: asNumber(textOf(line, kind.quantity)),
@@ -545,9 +571,12 @@ export function parseUblInvoice(source) {
       ...(parseDecimal(lineTaxAmount(line)) !== null ? { tax_amount: parseDecimal(lineTaxAmount(line)) } : {}),
       ...(parseDecimal(lineAmountWithVat(line)) !== null ? { amount_with_vat: parseDecimal(lineAmountWithVat(line)) } : {}),
       ...(baseQuantity ? { price_base_quantity: asNumber(baseQuantity) } : {}),
+      ...(quantityUnit !== null ? { unit_code: quantityUnit } : {}),
+      ...(baseUnit !== null ? { base_quantity_unit: baseUnit } : {}),
       ...(adjustments.length ? { adjustments } : {}),
       ...taxCategoryFields(category),
       ...lineSchemeIds(line),
+      ...linePeriod(line),
     };
   });
 
@@ -581,6 +610,7 @@ export function parseUblInvoice(source) {
     || textOf(root, "CreditNoteTypeCode", false)
     || textOf(root, "DebitNoteTypeCode", false);
   const original = billingReference(root);
+  const originalDate = billingReferenceWithDate(root).date;
   const reasons = creditReasonCodes(root);
   const invoice = {
     invoice_number: textOf(root, "ID"),
@@ -593,6 +623,7 @@ export function parseUblInvoice(source) {
     document_type: kind.type === "invoice" && normalizeDocumentType(typeCode) === "debit_note" ? "debit_note" : kind.type,
     ...(typeCode ? { document_code: typeCode } : {}),
     ...(original ? { original_invoice: original } : {}),
+    ...(original && originalDate ? { original_invoice_date: originalDate } : {}),
     ...(reasons.length ? { credit_reason_codes: reasons } : {}),
     currency: textOf(root, "DocumentCurrencyCode"),
     supplier: party(supplier),
@@ -606,6 +637,14 @@ export function parseUblInvoice(source) {
       ...optionalMonetaryTotals(total),
     },
   };
+  // BT-6, the VAT accounting currency, and the currencies the VAT total is given in (INV-071/072).
+  const taxCurrencyNode = root.children.find((child) => child.name === "TaxCurrencyCode");
+  if (taxCurrencyNode) invoice.tax_currency = taxCurrencyNode.text.trim();
+  const taxAmountCurrencies = taxTotals.map((item) => {
+    const amount = item.children.find((child) => child.name === "TaxAmount");
+    return amount && amount.attrs && amount.attrs.currencyID ? String(amount.attrs.currencyID).trim() : "";
+  });
+  if (taxAmountCurrencies.length) invoice.tax_amount_currencies = taxAmountCurrencies;
   const payee = sideParty(root, "PayeeParty");
   if (payee) invoice.payee_party = payee;
   // BG-11 also carries BT-63, its VAT number (INV-022/023/064; read since 2026-11-17).
@@ -644,9 +683,37 @@ export function parseUblInvoice(source) {
   if (breakdown.length) invoice.tax_breakdown = breakdown;
   const period = invoicePeriod(root);
   if (period) invoice.period = period;
+  // BT-72 and line periods BG-26: the time of supply, read for XR-014 (2026-11-30).
+  const delivery = root.children.find((child) => child.name === "Delivery");
+  const deliveryDate = delivery ? textOf(delivery, "ActualDeliveryDate", false) : "";
+  if (deliveryDate) invoice.delivery_date = deliveryDate;
+  // line_periods: every line carries BG-26, as BR-DE-TMP-32 asks when BT-72 and BG-14 are absent.
+  const lineNodes = root.children.filter((child) => child.name === "InvoiceLine" || child.name === "CreditNoteLine");
+  if (lineNodes.length && lineNodes.every((line) => line.children.some((c) => c.name === "InvoicePeriod"))) invoice.line_periods = true;
   Object.assign(invoice, commercialReferences(root));
   const specification = textOf(root, "CustomizationID", false);
   if (specification) invoice.specification_id = specification;
+  // BG-24, the supporting documents (INV-073/074, attachments.mjs). DocumentTypeCode 130 is the
+  // invoiced object identifier (BT-18), not a supporting document.
+  const attachments = root.children
+    .filter((child) => child.name === "AdditionalDocumentReference")
+    .filter((doc) => textOf(doc, "DocumentTypeCode", false) !== "130")
+    .map((doc) => {
+      const attachment = doc.children.find((child) => child.name === "Attachment");
+      const file = attachment ? attachment.children.find((child) => child.name === "EmbeddedDocumentBinaryObject") : null;
+      const attrs = (file && file.attrs) || {};
+      const idNode = doc.children.find((child) => child.name === "ID");
+      return {
+        syntax: "ubl",
+        id: idNode ? idNode.text.trim() : "",
+        uri: attachment ? nestedText(attachment, "ExternalReference", "URI") : "",
+        embedded: Boolean(file),
+        mime: attrs.mimeCode ?? null,
+        filename: attrs.filename ?? null,
+        content: file ? file.text : "",
+      };
+    });
+  if (attachments.length) invoice.attachments = attachments;
   const businessProcess = textOf(root, "ProfileID", false);
   if (businessProcess) invoice.profile_id = businessProcess;
   const adjustments = headerAdjustments(root);
@@ -726,12 +793,26 @@ function commercialReferences(root) {
   return extras;
 }
 
+// BG-26, the line period, for BR-30/BR-CO-20 (INV-043, INV-042) and INV-076 (2026-12-01).
+function linePeriod(line) {
+  const node = line.children.find((child) => child.name === "InvoicePeriod");
+  if (!node) return {};
+  const start = textOf(node, "StartDate", false);
+  const end = textOf(node, "EndDate", false);
+  return { period: { ...(start ? { start } : {}), ...(end ? { end } : {}) } };
+}
+
 function invoicePeriod(root) {
   for (const child of root.children) {
     if (child.name !== "InvoicePeriod") continue;
     const start = textOf(child, "StartDate", false);
     const end = textOf(child, "EndDate", false);
-    if (!start && !end) continue;
+    // BG-14 with only the VAT point date code (BT-8) is allowed; with nothing at all BR-CO-19
+    // refuses it, and an empty object makes it INV-042 (2026-12-01).
+    if (!start && !end) {
+      if (child.children.some((c) => c.name === "DescriptionCode")) continue;
+      return {};
+    }
     const period = {};
     if (start) period.start = start;
     if (end) period.end = end;

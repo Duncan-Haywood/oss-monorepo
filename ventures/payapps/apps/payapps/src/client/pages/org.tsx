@@ -1,20 +1,21 @@
 // Projects of one company + new project form.
 import type { ProjectDto } from "@shared/api/types";
-import { parseOuterLimitDays, parsePayTermsDays } from "@shared/cash-report";
 import type { PayTermsBasis } from "@shared/enums";
 import { formatBps, formatCents, parseDollarsToCents, parsePercentToBps } from "@shared/money";
+import { parseOuterLimitDays, parsePayTermsDays } from "@shared/pay-dates";
+import { newJobPlace } from "@shared/property-place";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
+import { DocumentsAlert, InsuranceAlert, SubInsuranceAlert } from "../components/compliance-alerts";
 import { ErrorText } from "../components/error";
 import { GettingStartedPanel } from "../components/getting-started";
 import { LowerTierToChaseAlert } from "../components/lower-tier-waivers";
 import { OuterLimitInput, PayTermsBasisSelect } from "../components/pay-terms";
 import { OverdueRfisAlert } from "../components/rfis";
+import { StateSelect } from "../components/state-select";
 import { SubmittalsToChaseAlert } from "../components/submittals-to-chase";
 import { api, orgPath } from "../lib/api";
-import { DocumentsAlert } from "./documents";
-import { InsuranceAlert } from "./insurance";
 
 const empty = {
   name: "",
@@ -26,6 +27,10 @@ const empty = {
   gcPmEmail: "",
   ownerName: "",
   architectName: "",
+  location: "",
+  propertyState: "",
+  propertyCounty: "",
+  propertyCity: "",
   contractDate: "",
   contractSum: "",
   retainage: "10",
@@ -60,6 +65,12 @@ export function OrgPage() {
           "Enter the outer limit as a number of days from 1 to 365, or leave it blank",
         );
       }
+      const place = newJobPlace({
+        address: f.location,
+        state: f.propertyState,
+        county: f.propertyCounty,
+        city: f.propertyCity,
+      });
       return api<ProjectDto>(orgPath(orgId, "/projects"), {
         method: "POST",
         body: {
@@ -79,6 +90,7 @@ export function OrgPage() {
           payTermsDays,
           payTermsBasis: f.payTermsBasis,
           payTermsOuterDays,
+          ...place,
         },
       });
     },
@@ -118,6 +130,7 @@ export function OrgPage() {
       <GettingStartedPanel orgId={orgId} />
       <InsuranceAlert orgId={orgId} />
       <DocumentsAlert orgId={orgId} />
+      <SubInsuranceAlert orgId={orgId} />
       <OverdueRfisAlert orgId={orgId} />
       <SubmittalsToChaseAlert orgId={orgId} />
       <LowerTierToChaseAlert orgId={orgId} />
@@ -148,8 +161,17 @@ export function OrgPage() {
               <Link to="/orgs/$orgId/documents" params={{ orgId }} className="underline">
                 Licenses
               </Link>
+              <Link to="/orgs/$orgId/osha-log" params={{ orgId }} className="underline">
+                OSHA log
+              </Link>
+              <Link to="/orgs/$orgId/sub-insurance" params={{ orgId }} className="underline">
+                Subs' insurance
+              </Link>
+              <Link to="/orgs/$orgId/vendors" params={{ orgId }} className="underline">
+                Subs and suppliers
+              </Link>
               <Link to="/orgs/$orgId/team" params={{ orgId }} className="underline">
-                People
+                People and company
               </Link>
               <Link to="/orgs/$orgId/quickbooks" params={{ orgId }} className="underline">
                 QuickBooks
@@ -245,6 +267,43 @@ export function OrgPage() {
           })}
           {field("ownerName", "Owner")}
           {field("architectName", "Architect / engineer")}
+          {/* Asked once here so the lien deadline and every state form that prints the county or
+              town start filled (job-county-town); the job page's lien panel changes them later. */}
+          {field(
+            "location",
+            "Job address (optional, printed on change orders, RFIs and daily reports)",
+            {
+              maxLength: 300,
+              placeholder: "e.g. 1200 Peachtree St NE",
+              autoComplete: "off",
+            },
+          )}
+          <div className="flex flex-wrap gap-2">
+            <span className="block w-full text-sm sm:w-48">
+              <label htmlFor="new-project-state" className="text-slate-600">
+                State
+              </label>
+              <StateSelect
+                id="new-project-state"
+                value={f.propertyState}
+                onChange={(code) => setF({ ...f, propertyState: code })}
+                ariaLabel="State the property is in (optional)"
+              />
+            </span>
+            <span className="min-w-0 flex-1">
+              {field("propertyCounty", "County", {
+                maxLength: 80,
+                placeholder: "e.g. Fulton",
+                "aria-label": "County the property is in (optional)",
+              })}
+            </span>
+            <span className="min-w-0 flex-1">
+              {field("propertyCity", "City or town", {
+                maxLength: 80,
+                "aria-label": "City or town the property is in (optional)",
+              })}
+            </span>
+          </div>
           {field("contractDate", "Subcontract date", { type: "date" })}
           {field("contractSum", "Original contract sum ($)", {
             required: true,

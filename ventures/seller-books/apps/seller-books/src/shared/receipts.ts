@@ -49,6 +49,16 @@ export function receiptExtension(fileName: string): ReceiptExtension | null {
   return ext && ext in RECEIPT_TYPES ? (ext as ReceiptExtension) : null;
 }
 
+/** The key two spellings of one file name share: the name after any folder, lower case. */
+export function receiptKey(name: string): string {
+  return receiptBaseName(name).toLowerCase();
+}
+
+/** The file's own name, without the folder a sheet may write before it ("Receipts/IMG_1.jpg"). */
+export function receiptBaseName(name: string): string {
+  return (name.trim().split(/[\\/]/).pop() ?? "").trim();
+}
+
 /** HEIF brands a phone writes (Apple's heic, mif1 from others, heix/hevc/heim/heis for variants). */
 const HEIF_BRANDS = new Set([
   "heic",
@@ -169,29 +179,46 @@ export interface ProofItem {
   costCents: number;
 }
 
+type ReceiptTargets = { lots: ReadonlySet<string>; items: ReadonlySet<string> };
+
+const coveredBy = (i: ProofItem, t: ReceiptTargets) =>
+  t.items.has(i.id) || (i.lotId != null && t.lots.has(i.lotId));
+
 /**
  * Which items have a purchase receipt behind their cost: their own, or their lot's (one receipt covers
- * every item in the lot). A zero-cost item needs none and is counted apart.
+ * every item in the lot). A zero-cost item needs none and is counted apart. `original` (the lots and items
+ * with at least one file not marked rebuilt) splits out the covered items whose only files are rebuilt
+ * records; left out, every file counts as an original.
  */
 export function purchaseProof(
   items: ProofItem[],
-  withReceipt: { lots: ReadonlySet<string>; items: ReadonlySet<string> },
+  withReceipt: ReceiptTargets,
+  original: ReceiptTargets = withReceipt,
 ) {
   let covered = 0;
   let coveredCents = 0;
   let zeroCost = 0;
+  let rebuiltOnly = 0;
+  let rebuiltOnlyCents = 0;
   const missing: ProofItem[] = [];
   for (const i of items) {
     if (i.costCents <= 0) zeroCost++;
-    else if (withReceipt.items.has(i.id) || (i.lotId != null && withReceipt.lots.has(i.lotId))) {
+    else if (coveredBy(i, withReceipt)) {
       covered++;
       coveredCents += i.costCents;
+      if (!coveredBy(i, original)) {
+        rebuiltOnly++;
+        rebuiltOnlyCents += i.costCents;
+      }
     } else missing.push(i);
   }
   return {
     items: items.length,
     covered,
     coveredCents,
+    /** Of the covered items, those whose only files are rebuilt records. */
+    rebuiltOnly,
+    rebuiltOnlyCents,
     zeroCost,
     missing: missing.length,
     missingCents: missing.reduce((s, i) => s + i.costCents, 0),

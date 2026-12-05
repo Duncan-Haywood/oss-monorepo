@@ -7,7 +7,13 @@ import type { BatchItem } from "drizzle-orm/batch";
 import { Hono } from "hono";
 import { z } from "zod";
 import { rowsPerInsert } from "../../db/client";
-import { inventoryItem, inventoryLot, sale } from "../../db/schema";
+import {
+  inventoryItem,
+  inventoryLot,
+  itemCostAddition,
+  purchaseReceipt,
+  sale,
+} from "../../db/schema";
 import { badRequest, notFound } from "../../lib/errors";
 import { newId } from "../../lib/ids";
 import { validate } from "../../lib/validate";
@@ -21,12 +27,15 @@ import {
   purchaseProofForYear,
   purchaseReceiptCounts,
   readPurchaseReceipt,
+  setPurchaseReceiptRebuilt,
 } from "../../services/books/purchase-receipts";
 import { reallocateLot } from "../../services/books/service";
 import { importInventorySheet } from "../../services/importers/inventory-store";
 import type { AppEnv } from "../../types";
 import { MAX_IMPORT_BYTES } from "./imports";
 import { isoDate, page, pageQuery, positiveCents } from "./schemas";
+
+const dollarsText = (cents: number) => `$${(cents / 100).toFixed(2)}`;
 
 const routes = new Hono<AppEnv>();
 
@@ -39,7 +48,10 @@ const lotInput = z.object({
   acquiredDate: isoDate,
   vendor: text(200).nullish(),
   totalCostCents: positiveCents,
-  /** "even" (default) or "value": items without a typed-in cost share it by their expected price. */
+  /**
+   * "even" (default), "value" (items without a typed-in cost share it by their expected price) or "receipt"
+   * (by their price on the receipt, so sales tax and receipt-wide discounts are spread over them).
+   */
   splitBy: z.enum(LOT_SPLITS).optional(),
   notes: text(2000).nullish(),
   /** Optional items to create in the lot right away. */
@@ -53,6 +65,8 @@ const lotInput = z.object({
         source: text(200).nullish(),
         /** What the seller expects it to sell for (the "value" split). */
         estimatedValueCents: positiveCents.nullish(),
+        /** Its price on the receipt, before tax (the "receipt" split). */
+        receiptPriceCents: positiveCents.nullish(),
       }),
     )
     .max(500)
@@ -70,8 +84,11 @@ routes.get("/lots", async (c) => {
     .select({
       lotId: inventoryItem.lotId,
       costCents: inventoryItem.costCents,
+      materialsCents: inventoryItem.materialsCents,
+      otherCostsCents: inventoryItem.otherCostsCents,
       costIsManual: inventoryItem.costIsManual,
       estimatedValueCents: inventoryItem.estimatedValueCents,
+      receiptPriceCents: inventoryItem.receiptPriceCents,
       status: inventoryItem.status,
     })
     .from(inventoryItem)
@@ -80,7 +97,11 @@ routes.get("/lots", async (c) => {
   return c.json({
     items: lots.map((l) => {
       const mine = items.filter((i) => i.lotId === l.id);
-      const carried = mine.reduce((s, i) => s + i.costCents, 0);
+      // What was put into an item after buying it is not part of the lot's cost.
+      const carried = mine.reduce(
+        (s, i) => s + i.costCents - i.materialsCents - i.otherCostsCents,
+        0,
+      );
       const shared = mine.filter((i) => !i.costIsManual);
       return {
         ...l,
@@ -89,6 +110,8 @@ routes.get("/lots", async (c) => {
         unallocatedCents: Math.max(0, l.totalCostCents - carried),
         /** Items sharing the cost with no expected price: a "value" lot is split evenly while any. */
         missingValueCount: shared.filter((i) => !i.estimatedValueCents).length,
+        /** Items sharing the cost with no receipt price: a "receipt" lot is split evenly while any. */
+        missingReceiptPriceCount: shared.filter((i) => !i.receiptPriceCents).length,
         receiptCount: receipts.lots.get(l.id) ?? 0,
       };
     }),
@@ -120,6 +143,7 @@ routes.post("/lots", requireRole("editor"), validate("json", lotInput), async (c
     costIsManual: i.costCents != null,
     source: i.source || null,
     estimatedValueCents: i.estimatedValueCents || null,
+    receiptPriceCents: i.receiptPriceCents || null,
   }));
   const chunk = rowsPerInsert(inventoryItem);
   for (let i = 0; i < rows.length; i += chunk)
@@ -210,6 +234,8 @@ const itemInput = z.object({
   source: text(200).nullish(),
   /** What the seller expects it to sell for (weights its share of a lot split by value). */
   estimatedValueCents: positiveCents.nullish(),
+  /** Its price on the lot's receipt, before tax (weights its share of a lot split by receipt). */
+  receiptPriceCents: positiveCents.nullish(),
 });
 
 routes.get(
@@ -276,6 +302,7 @@ routes.post("/items", requireRole("editor"), validate("json", itemInput), async 
     costIsManual: body.costCents != null,
     source: body.source || null,
     estimatedValueCents: body.estimatedValueCents || null,
+    receiptPriceCents: body.receiptPriceCents || null,
   });
   if (body.lotId) await reallocateLot(c.var.ctx, orgId, body.lotId);
   const row = await c.var.ctx.db
@@ -325,6 +352,13 @@ routes.patch(
       disposedDate: isoDate.nullish(),
       /** Expected price; null clears it. */
       estimatedValueCents: positiveCents.nullish(),
+      /** Price on the lot's receipt, before tax; null clears it. */
+      receiptPriceCents: positiveCents.nullish(),
+      /**
+       * A written-off item given to charity: what it was worth that day (fair market value; 0 when worthless).
+       * Null clears it (written off, not donated). Only on an item written off, or being written off.
+       */
+      donatedValueCents: positiveCents.nullish(),
     }),
   ),
   async (c) => {
@@ -347,9 +381,16 @@ routes.patch(
     if (body.acquiredDate !== undefined) patch.acquiredDate = body.acquiredDate;
     if (body.estimatedValueCents !== undefined)
       patch.estimatedValueCents = body.estimatedValueCents || null;
+    if (body.receiptPriceCents !== undefined)
+      patch.receiptPriceCents = body.receiptPriceCents || null;
     if (body.costCents !== undefined) {
       if (body.costCents === null && !item.lotId)
         throw badRequest("An item outside a lot needs its cost.");
+      const added = item.materialsCents + item.otherCostsCents;
+      if (body.costCents !== null && body.costCents < added)
+        throw badRequest(
+          `This item's cost includes ${dollarsText(added)} of materials and other costs added to it, so it cannot be less than that.`,
+        );
       patch.costIsManual = body.costCents !== null;
       if (body.costCents !== null) patch.costCents = body.costCents;
     }
@@ -361,12 +402,31 @@ routes.patch(
           throw badRequest("disposedDate is required when an item leaves inventory.");
         patch.disposedDate = body.disposedDate;
       }
+      // A donation is a kind of write-off: leaving that status leaves the donation behind.
+      if (body.status !== "written_off") patch.donatedValueCents = null;
+      // So is a later-year return to the store: putting the item back in stock (or calling it sold or used)
+      // undoes the return, and its refund no longer lowers that year's purchases.
+      if (body.status !== "written_off") patch.storeRefundCents = null;
     }
+    if (body.donatedValueCents !== undefined && body.donatedValueCents !== null) {
+      if ((body.status ?? item.status) !== "written_off")
+        throw badRequest("Only an item written off can be marked donated; write it off first.");
+      if (item.storeRefundCents != null && body.status === undefined)
+        throw badRequest(
+          "This item went back to the store for a refund, so it cannot also be donated. Put it back in stock first if that was a mistake.",
+        );
+      patch.donatedValueCents = body.donatedValueCents;
+    } else if (body.donatedValueCents === null) patch.donatedValueCents = null;
     await db
       .update(inventoryItem)
       .set(patch)
       .where(and(eq(inventoryItem.id, item.id), eq(inventoryItem.orgId, orgId)));
-    if (item.lotId && (body.costCents !== undefined || body.estimatedValueCents !== undefined))
+    if (
+      item.lotId &&
+      (body.costCents !== undefined ||
+        body.estimatedValueCents !== undefined ||
+        body.receiptPriceCents !== undefined)
+    )
       await reallocateLot(c.var.ctx, orgId, item.lotId);
     return c.json(
       await db
@@ -375,6 +435,278 @@ routes.patch(
         .where(and(eq(inventoryItem.id, item.id), eq(inventoryItem.orgId, orgId)))
         .get(),
     );
+  },
+);
+
+// "Add to cost": materials or other costs (hauling) put into an item after it was bought. Each amount is a dated
+// row (item_cost_addition) and raises the item's cost and its materials or other-costs total, so it sits in closing
+// inventory while the item waits and leaves with it when it sells, and the Schedule C worksheet puts it on Part III
+// line 38 (materials and supplies) or 39 (other costs) in the year of its date, not on line 36 with what the item
+// cost to buy. With no date it is dated the day the item was bought. A negative amount takes back one typed in by
+// mistake, never below zero. Items in a lot take it too: the lot's split shares only the buying cost
+// (services/books/service.ts, reallocateLot). Only an item still in stock: one that has left inventory has its
+// cost of goods in a year that may be filed.
+routes.get("/items/:id/added-cost", async (c) => {
+  const { orgId } = c.var.tenant;
+  const db = c.var.ctx.db;
+  const item = await db
+    .select()
+    .from(inventoryItem)
+    .where(and(eq(inventoryItem.id, c.req.param("id")), eq(inventoryItem.orgId, orgId)))
+    .get();
+  if (!item) throw notFound("Item");
+  const rows = await db
+    .select()
+    .from(itemCostAddition)
+    .where(and(eq(itemCostAddition.orgId, orgId), eq(itemCostAddition.itemId, item.id)))
+    .orderBy(itemCostAddition.date, itemCostAddition.createdAt);
+  const dated = rows.reduce((s, r) => s + r.amountCents, 0);
+  return c.json({
+    items: rows,
+    boughtCents: item.costCents - item.materialsCents - item.otherCostsCents,
+    /** Added before amounts were dated: counted in the year the item was bought. */
+    undatedCents: item.materialsCents + item.otherCostsCents - dated,
+  });
+});
+
+routes.post(
+  "/items/:id/added-cost",
+  requireRole("editor"),
+  validate(
+    "json",
+    z.object({
+      kind: z.enum(["materials", "other"]),
+      amountCents: z.number().int().min(-100_000_000).max(100_000_000),
+      date: isoDate.optional(),
+      note: text(200).nullish(),
+    }),
+  ),
+  async (c) => {
+    const { orgId } = c.var.tenant;
+    const { kind, amountCents, date, note } = c.req.valid("json");
+    if (amountCents === 0) throw badRequest("Type an amount other than zero.");
+    const db = c.var.ctx.db;
+    const item = await db
+      .select()
+      .from(inventoryItem)
+      .where(and(eq(inventoryItem.id, c.req.param("id")), eq(inventoryItem.orgId, orgId)))
+      .get();
+    if (!item) throw notFound("Item");
+    if (item.status !== "in_stock")
+      throw badRequest("Only an item in stock can take added cost: this one has left inventory.");
+    if (item.returnSaleId)
+      throw badRequest(
+        "This item came back on a refund at its original cost; add to the cost of a new item instead.",
+      );
+    const day = date ?? item.acquiredDate;
+    if (day < item.acquiredDate)
+      throw badRequest(`The date is before the item was bought (${item.acquiredDate}).`);
+    const column = kind === "materials" ? "materialsCents" : "otherCostsCents";
+    const next = item[column] + amountCents;
+    if (next < 0)
+      throw badRequest(
+        `Only ${dollarsText(item[column])} of ${kind === "materials" ? "materials" : "other costs"} has been added to this item.`,
+      );
+    const col = kind === "materials" ? inventoryItem.materialsCents : inventoryItem.otherCostsCents;
+    await db.batch([
+      db.insert(itemCostAddition).values({
+        id: newId("ica"),
+        orgId,
+        itemId: item.id,
+        date: day,
+        kind,
+        amountCents,
+        note: note || null,
+      }),
+      db
+        .update(inventoryItem)
+        .set({
+          [column]: sql`${col} + ${amountCents}`,
+          costCents: sql`${inventoryItem.costCents} + ${amountCents}`,
+        })
+        .where(and(eq(inventoryItem.id, item.id), eq(inventoryItem.orgId, orgId))),
+    ]);
+    return c.json(
+      await db
+        .select()
+        .from(inventoryItem)
+        .where(and(eq(inventoryItem.id, item.id), eq(inventoryItem.orgId, orgId)))
+        .get(),
+    );
+  },
+);
+
+/** Removes one dated amount (and takes it off the item), while the item is in stock. */
+routes.delete("/items/:id/added-cost/:aid", requireRole("editor"), async (c) => {
+  const { orgId } = c.var.tenant;
+  const db = c.var.ctx.db;
+  const item = await db
+    .select()
+    .from(inventoryItem)
+    .where(and(eq(inventoryItem.id, c.req.param("id")), eq(inventoryItem.orgId, orgId)))
+    .get();
+  if (!item) throw notFound("Item");
+  if (item.status !== "in_stock")
+    throw badRequest("This item has left inventory; its cost stays as it was when it left.");
+  const row = await db
+    .select()
+    .from(itemCostAddition)
+    .where(
+      and(
+        eq(itemCostAddition.id, c.req.param("aid")),
+        eq(itemCostAddition.orgId, orgId),
+        eq(itemCostAddition.itemId, item.id),
+      ),
+    )
+    .get();
+  if (!row) throw notFound("Added cost");
+  const column = row.kind === "materials" ? "materialsCents" : "otherCostsCents";
+  if (item[column] - row.amountCents < 0)
+    throw badRequest("Removing this would take the item's added cost below zero.");
+  const col =
+    row.kind === "materials" ? inventoryItem.materialsCents : inventoryItem.otherCostsCents;
+  await db.batch([
+    db
+      .delete(itemCostAddition)
+      .where(and(eq(itemCostAddition.id, row.id), eq(itemCostAddition.orgId, orgId))),
+    db
+      .update(inventoryItem)
+      .set({
+        [column]: sql`${col} - ${row.amountCents}`,
+        costCents: sql`${inventoryItem.costCents} - ${row.amountCents}`,
+      })
+      .where(and(eq(inventoryItem.id, item.id), eq(inventoryItem.orgId, orgId))),
+  ]);
+  return c.json({ ok: true });
+});
+
+// "Returned to the store" (2026-11-30, returned-to-store): an item from a lot taken back for a refund, in one
+// step. The item leaves the books, the lot's total drops by the refund and the rest of the lot is split again,
+// so the store's money back comes off the year's purchases (IRS Publication 334: "Reduce your purchases by
+// any returns") and nothing of the returned item stays in closing inventory. A refund below the item's share
+// (a restocking fee, a coupon the store takes back) leaves the difference in the lot, carried by what is
+// left. The lot's notes keep a line naming what went back, when, and for how much; a receipt kept on the item
+// itself moves to the lot, so the proof of the purchase is not deleted with it. Refused: an item not in a
+// lot (delete it instead), one no longer in stock, one with costs added to it (take those back first, since
+// they were not bought from the store), a refund above the lot's total and a date before the lot was bought.
+//
+// A return in a later year than the lot (2026-11-30, return-later-year; a December haul taken back in
+// January) does not lower the lot: that would rewrite the year it was bought, whose purchases and closing
+// inventory may already be filed. The item stays on the books, written off on the day it went back with the
+// refund kept on it (`storeRefundCents`): the year bought keeps it as a purchase on hand at December 31, and
+// the year of the return has it in opening inventory, out of closing inventory, and its refund off line 36
+// (services/books/schedule-c.ts). The lot's split and the receipt stay as they are.
+routes.post(
+  "/items/:id/return-to-store",
+  requireRole("editor"),
+  validate(
+    "json",
+    z.object({
+      /** What the store gave back, sales tax included. */
+      refundCents: positiveCents,
+      /** The day it went back; today when left out. */
+      date: isoDate.optional(),
+    }),
+  ),
+  async (c) => {
+    const { orgId } = c.var.tenant;
+    const body = c.req.valid("json");
+    const db = c.var.ctx.db;
+    const item = await db
+      .select()
+      .from(inventoryItem)
+      .where(and(eq(inventoryItem.id, c.req.param("id")), eq(inventoryItem.orgId, orgId)))
+      .get();
+    if (!item) throw notFound("Item");
+    if (!item.lotId)
+      throw badRequest(
+        "Only an item in a lot is returned this way; delete an item bought on its own instead.",
+      );
+    if (item.status !== "in_stock")
+      throw badRequest("Only an item still in stock can go back to the store.");
+    if (item.materialsCents + item.otherCostsCents !== 0)
+      throw badRequest(
+        "This item has materials or other costs added to it; take those back first, since the store does not refund them.",
+      );
+    const lot = await db
+      .select()
+      .from(inventoryLot)
+      .where(and(eq(inventoryLot.id, item.lotId), eq(inventoryLot.orgId, orgId)))
+      .get();
+    if (!lot) throw notFound("Lot");
+    const date = body.date ?? new Date().toISOString().slice(0, 10);
+    if (date < lot.acquiredDate)
+      throw badRequest(
+        `The lot was bought on ${lot.acquiredDate}; a return cannot be before that.`,
+      );
+    if (body.refundCents > lot.totalCostCents)
+      throw badRequest(
+        `The refund (${dollarsText(body.refundCents)}) is more than the lot's total (${dollarsText(lot.totalCostCents)}).`,
+      );
+    const line = `Returned to the store ${date}: ${item.title}${item.sku ? ` (${item.sku})` : ""}, ${dollarsText(body.refundCents)} back.`;
+    const notes = (lot.notes ? `${lot.notes}\n${line}` : line).slice(-2000);
+    if (date.slice(0, 4) !== lot.acquiredDate.slice(0, 4)) {
+      // Later year: keep the item and the lot as they are, write the item off with the refund on it.
+      await db.batch([
+        db
+          .update(inventoryItem)
+          .set({
+            status: "written_off",
+            disposedDate: date,
+            donatedValueCents: null,
+            storeRefundCents: body.refundCents,
+          })
+          .where(and(eq(inventoryItem.id, item.id), eq(inventoryItem.orgId, orgId))),
+        db
+          .update(inventoryLot)
+          .set({ notes })
+          .where(and(eq(inventoryLot.id, lot.id), eq(inventoryLot.orgId, orgId))),
+      ]);
+      return c.json({
+        ok: true,
+        lotId: lot.id,
+        laterYear: true,
+        totalCostCents: lot.totalCostCents,
+        /** The item's cost less the refund: in cost of goods sold in the year of the return. */
+        keptInLotCents: 0,
+        notRefundedCents: item.costCents - body.refundCents,
+        purchasesLoweredInYear: Number(date.slice(0, 4)),
+        warnings: [] as string[],
+      });
+    }
+    const totalCostCents = lot.totalCostCents - body.refundCents;
+    await db.batch([
+      // A buyer's refund that brought this item back keeps pointing at another item of its order, if any.
+      db
+        .update(sale)
+        .set({
+          inventoryItemId: sql`(select ii.id from inventory_item ii where ii.org_id = ${orgId} and ii.sold_by_sale_id = "sale"."id" and ii.id <> ${item.id} order by ii.acquired_date, ii.id limit 1)`,
+        })
+        .where(and(eq(sale.orgId, orgId), eq(sale.inventoryItemId, item.id))),
+      db
+        .update(purchaseReceipt)
+        .set({ itemId: null, lotId: lot.id })
+        .where(and(eq(purchaseReceipt.orgId, orgId), eq(purchaseReceipt.itemId, item.id))),
+      db
+        .delete(inventoryItem)
+        .where(and(eq(inventoryItem.id, item.id), eq(inventoryItem.orgId, orgId))),
+      db
+        .update(inventoryLot)
+        .set({ totalCostCents, notes })
+        .where(and(eq(inventoryLot.id, lot.id), eq(inventoryLot.orgId, orgId))),
+    ]);
+    const result = await reallocateLot(c.var.ctx, orgId, lot.id);
+    return c.json({
+      ok: true,
+      lotId: lot.id,
+      totalCostCents,
+      /** What the item carried before it went back, less the refund: left in the lot (a restocking fee). */
+      keptInLotCents: Math.max(0, item.costCents - body.refundCents),
+      itemCount: result.itemCount,
+      unallocatedCents: result.unallocatedCents,
+      warnings: result.warnings,
+      splitUsed: result.splitUsed,
+    });
   },
 );
 
@@ -540,7 +872,7 @@ routes.post(
     for (const part of slices(ids)) {
       const res = await db
         .update(inventoryItem)
-        .set({ status: "in_stock", disposedDate: null })
+        .set({ status: "in_stock", disposedDate: null, storeRefundCents: null })
         .where(
           and(
             eq(inventoryItem.orgId, orgId),
@@ -582,7 +914,14 @@ for (const kind of ["lot", "item"] as const) {
   routes.post(
     base,
     requireRole("editor"),
-    validate("query", z.object({ name: z.string().trim().min(1).max(255) })),
+    validate(
+      "query",
+      z.object({
+        name: z.string().trim().min(1).max(255),
+        // A record put together after the fact (rebuilt-receipt-label), not the seller's own receipt.
+        rebuilt: z.enum(["0", "1"]).optional(),
+      }),
+    ),
     async (c) => {
       const declared = Number(c.req.header("Content-Length") ?? "0");
       if (declared > MAX_RECEIPT_BYTES) {
@@ -597,6 +936,7 @@ for (const kind of ["lot", "item"] as const) {
           fileName: c.req.valid("query").name,
           bytes: body,
           userId: c.var.tenant.userId,
+          rebuilt: c.req.valid("query").rebuilt === "1",
         },
       );
       return c.json(row, 201);
@@ -618,6 +958,21 @@ for (const kind of ["lot", "item"] as const) {
       },
     });
   });
+  routes.patch(
+    `${base}/:receiptId`,
+    requireRole("editor"),
+    validate("json", z.object({ rebuilt: z.boolean() }).strict()),
+    async (c) => {
+      const row = await setPurchaseReceiptRebuilt(
+        c.var.ctx,
+        c.var.tenant.orgId,
+        target(String(c.req.param("id"))),
+        String(c.req.param("receiptId")),
+        c.req.valid("json").rebuilt,
+      );
+      return c.json(row);
+    },
+  );
   routes.delete(`${base}/:receiptId`, requireRole("editor"), async (c) => {
     await deletePurchaseReceipt(
       c.var.ctx,

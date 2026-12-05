@@ -1,4 +1,5 @@
-// /unsubscribe?o=&u=&t= — the affirmation reminder email's signed stop link. No sign-in needed.
+// /unsubscribe?o=&u=&t= — the affirmation reminder email's signed stop link, and
+// /unsubscribe?list=getting-started&o=&u=&t= the getting-started reminders' one. No sign-in needed.
 // Loading the page changes nothing (mail scanners open links); the button sends the POST that turns
 // the email off (src/worker/routes/unsubscribe.ts).
 import type { ReminderUnsubscribeStatus } from "@shared/affirmation-reminders";
@@ -14,22 +15,46 @@ type State =
   | { kind: "ready" | "pending" | "done"; status: ReminderUnsubscribeStatus }
   | { kind: "error"; message: string };
 
-const INVALID =
-  "This link is not valid. Copy the whole link from the email, or sign in and turn the reminders off on the Affirmations page.";
+type List = "affirmation-reminders" | "getting-started";
 
-function linkPath(): string | null {
+const WORDS: Record<
+  List,
+  { title: string; where: string; keeps: string; done: (org: string) => string }
+> = {
+  "affirmation-reminders": {
+    title: "Affirmation reminder email",
+    where: "on the Affirmations page",
+    keeps:
+      "your records, the dates on the Affirmations page and the calendar file stay as they are",
+    done: (org) =>
+      `You won't get affirmation reminders for ${org} any more. To turn them back on, sign in and tick the box on the Affirmations page.`,
+  },
+  "getting-started": {
+    title: "Getting-started reminder emails",
+    where: "under the getting-started checklist on the dashboard",
+    keeps: "your records and the checklist on the dashboard stay as they are",
+    done: (org) =>
+      `You won't get getting-started reminders for ${org} any more. To turn them back on, sign in and tick the box under the checklist on the dashboard.`,
+  },
+};
+
+function linkFromUrl(): { list: List; path: string | null } {
   const q = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
+  const list: List =
+    q.get("list") === "getting-started" ? "getting-started" : "affirmation-reminders";
   const o = q.get("o");
   const u = q.get("u");
   const t = q.get("t");
-  if (!o || !u || !t) return null;
-  return `/api/unsubscribe/affirmation-reminders?${new URLSearchParams({ o, u, t })}`;
+  if (!o || !u || !t) return { list, path: null };
+  return { list, path: `/api/unsubscribe/${list}?${new URLSearchParams({ o, u, t })}` };
 }
 
 export function UnsubscribePage() {
-  const [path] = useState(linkPath);
+  const [{ list, path }] = useState(linkFromUrl);
+  const words = WORDS[list];
+  const invalid = `This link is not valid. Copy the whole link from the email, or sign in and turn the reminders off ${words.where}.`;
   const [state, setState] = useState<State>(
-    path ? { kind: "loading" } : { kind: "error", message: INVALID },
+    path ? { kind: "loading" } : { kind: "error", message: invalid },
   );
   useEffect(() => {
     if (!path) return;
@@ -38,10 +63,10 @@ export function UnsubscribePage() {
       (e) =>
         setState({
           kind: "error",
-          message: e instanceof ApiError && e.status === 404 ? INVALID : String(e.message ?? e),
+          message: e instanceof ApiError && e.status === 404 ? invalid : String(e.message ?? e),
         }),
     );
-  }, [path]);
+  }, [path, invalid]);
   const org = (s: ReminderUnsubscribeStatus) => s.orgName ?? "this organization";
   const stop = async () => {
     if (!path || state.kind !== "ready") return;
@@ -55,15 +80,15 @@ export function UnsubscribePage() {
   };
   return (
     <Centered>
-      <Card title="Affirmation reminder email">
+      <Card title={words.title}>
         <div className="space-y-3 text-sm text-stone-700">
           {state.kind === "loading" && <p>Loading…</p>}
           {state.kind === "error" && <Alert tone="error">{state.message}</Alert>}
           {(state.kind === "ready" || state.kind === "pending") && (
             <>
               <p>
-                Stop the reminder emails for {org(state.status)}? Nothing else changes: your
-                records, the dates on the Affirmations page and the calendar file stay as they are.
+                Stop the reminder emails for {org(state.status)}? Nothing else changes:{" "}
+                {words.keeps}.
               </p>
               <button
                 type="button"
@@ -75,12 +100,7 @@ export function UnsubscribePage() {
               </button>
             </>
           )}
-          {state.kind === "done" && (
-            <Alert tone="ok">
-              You won't get affirmation reminders for {org(state.status)} any more. To turn them
-              back on, sign in and tick the box on the Affirmations page.
-            </Alert>
-          )}
+          {state.kind === "done" && <Alert tone="ok">{words.done(org(state.status))}</Alert>}
           <a href="/" className="text-sm text-brand-600 underline">
             Go to CMMC Workspace
           </a>

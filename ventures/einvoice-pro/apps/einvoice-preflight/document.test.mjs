@@ -119,3 +119,12 @@ test("every UNCL 1001 code in the table normalizes to its document kind", () => 
   for (const code of [81, 83, 381, 396, 458]) assert.equal(normalizeDocumentType(code), "credit_note", `code ${code}`);
   for (const code of [80, 84, 383, 456, 527]) assert.equal(normalizeDocumentType(code), "debit_note", `code ${code}`);
 });
+
+test("every code of the official BR-CL-01 lists is known (875, 876: Abschlags- and Teilschlussrechnung)", () => {
+  // The union of EN 16931's UBL invoice and credit-note lists (the CII list is the same codes).
+  // Which kind each code maps to is left as it was; this only guards against INV-032 on a valid code.
+  const codes = "71 80 81 82 83 84 102 130 202 203 204 211 218 219 261 262 295 296 308 325 326 331 380 381 382 383 384 385 386 387 388 389 390 393 394 395 396 420 456 457 458 471 472 473 500 501 502 503 527 532 553 575 623 633 751 780 817 870 875 876 877 935".split(" ");
+  for (const c of codes) assert.ok(["invoice", "credit_note", "debit_note"].includes(normalizeDocumentType(c)), c);
+  assert.equal(normalizeDocumentType("875"), "invoice");
+  assert.equal(normalizeDocumentType("876"), "invoice");
+});

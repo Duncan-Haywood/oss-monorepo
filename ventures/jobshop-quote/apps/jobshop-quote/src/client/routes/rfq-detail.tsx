@@ -18,12 +18,16 @@ import type {
   RfqPartDto,
   RfqPartHistoryDto,
 } from "@shared/api";
+import { drawingSizesForPart } from "@shared/drawing-sizes";
+import { isSuggestedMaterial } from "@shared/extraction";
 import { quoteLabel } from "@shared/quote-label";
 import { revisionMatchesForPrefill } from "@shared/repeat-parts";
-import { toleranceNote } from "@shared/tolerance";
+import type { PartSize } from "@shared/tolerance";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useState } from "react";
+import { ControlledData } from "../components/controlled-data";
+import { ToleranceCheck } from "../components/tolerance-check";
 import {
   Badge,
   Button,
@@ -37,6 +41,10 @@ import {
 } from "../components/ui";
 import { api, money, orgApi, parseQuantities, queryClient } from "../lib/api";
 import { canEstimate, useOrg, useOrgId, useShopDay } from "./layout";
+
+/** As the services' MAX_FILES (services/rfq): the upload control hides at the limit. */
+const MAX_RFQ_FILES = 10;
+const UPLOAD_ACCEPT = ".pdf,.txt,.png,.jpg,.jpeg,.step,.stp,.iges,.igs,.stl,.dxf";
 
 export function RfqDetailPage() {
   const orgId = useOrgId();
@@ -84,6 +92,23 @@ export function RfqDetailPage() {
       }),
     onSuccess: setData,
   });
+  // Drawings and CAD files that come after the RFQ was made; a STEP/DXF is linked to the parts it
+  // names (services/rfq addFiles), and each part's "CAD file" picker can choose one by hand.
+  const [moreFiles, setMoreFiles] = useState<File[]>([]);
+  const upload = useMutation({
+    mutationFn: () => {
+      const form = new FormData();
+      for (const f of moreFiles) form.append("files", f);
+      return api<RfqDetailDto>(orgApi(orgId, `/rfqs/${rfqId}/files`), {
+        method: "POST",
+        body: form,
+      });
+    },
+    onSuccess: (d) => {
+      setData(d);
+      setMoreFiles([]);
+    },
+  });
   const createQuote = useMutation({
     mutationFn: () =>
       api<QuoteDetailDto>(orgApi(orgId, "/quotes"), { method: "POST", body: { rfqId } }),
@@ -102,6 +127,9 @@ export function RfqDetailPage() {
   const confirmed = r.parts.filter((p) => p.confirmed).length;
   return (
     <div className="flex flex-col gap-4">
+      {r.isSample && (
+        <SampleBanner orgId={orgId} rfqId={rfqId} editable={editable} quotes={r.quoteIds.length} />
+      )}
       <div className="flex flex-wrap items-center gap-2">
         <h1 className="text-xl font-semibold text-stone-900">{r.subject || "RFQ"}</h1>
         <Badge tone={STATUS_TONE[r.status]}>{r.status}</Badge>
@@ -150,7 +178,9 @@ export function RfqDetailPage() {
       <ErrorText error={extract.error ?? createQuote.error} />
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
         <div className="flex flex-col gap-4">
+          {r.sinceRead && <SinceReadCard s={r.sinceRead} rules={r.reader === "rules"} />}
           <Customer orgId={orgId} rfq={r} editable={editable} onSaved={setData} />
+          <ControlledData orgId={orgId} rfq={r} editable={editable} onSaved={setData} />
           {(r.extractionWarnings.length > 0 || r.missingInfo.length > 0) && (
             <Card title="Check before quoting">
               {r.extractionWarnings.map((w) => (
@@ -215,6 +245,15 @@ export function RfqDetailPage() {
                     Inspect first article
                   </Link>
                 )}{" "}
+                {f.hasText && f.mimeType === "application/pdf" && (
+                  <a
+                    className="text-sky-800 underline"
+                    href={orgApi(orgId, `/rfqs/${rfqId}/files/${f.id}/ballooned.pdf`)}
+                    title="The drawing with a numbered balloon beside each characteristic found in its text, numbered as in the CSV: check every balloon against the drawing"
+                  >
+                    Ballooned drawing (PDF)
+                  </a>
+                )}{" "}
                 {/* A PDF that read without error but gave no text is usually a scan: the extractor
                     saw nothing in it, so say so rather than let an empty part look complete. */}
                 {f.mimeType === "application/pdf" && !f.hasText && !f.conversionError && (
@@ -222,6 +261,19 @@ export function RfqDetailPage() {
                     (no text read from it, likely a scan: check the drawing and enter what it says
                     by hand)
                   </span>
+                )}{" "}
+                {/* A scan still gets the first article screen: the inspector adds each row and
+                    clicks its place on the drawing, and the balloons go there. */}
+                {f.mimeType === "application/pdf" && !f.hasText && !f.conversionError && (
+                  <Link
+                    className="text-sky-800 underline"
+                    to="/app/$orgId/rfqs/$rfqId/files/$fileId/first-article"
+                    params={{ orgId, rfqId, fileId: f.id }}
+                    title="A scanned drawing: add each characteristic by hand, click its place on the drawing for its balloon, and enter the results"
+                    data-testid="fai-scan-link"
+                  >
+                    Inspect first article (scan: rows by hand)
+                  </Link>
                 )}
                 {f.geometry && (
                   <GeometrySummary
@@ -257,6 +309,36 @@ export function RfqDetailPage() {
                 </p>
               </>
             )}
+            {editable && r.files.length < MAX_RFQ_FILES && (
+              <form
+                className="mt-2 flex flex-wrap items-end gap-2"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  upload.mutate();
+                }}
+              >
+                <Field
+                  label="Add drawings or CAD files"
+                  hint="A STEP or DXF named with a part number is linked to that part."
+                >
+                  <Input
+                    key={r.files.length}
+                    type="file"
+                    multiple
+                    accept={UPLOAD_ACCEPT}
+                    onChange={(e) => setMoreFiles([...(e.target.files ?? [])])}
+                  />
+                </Field>
+                <Button
+                  type="submit"
+                  variant="secondary"
+                  disabled={moreFiles.length === 0 || upload.isPending}
+                >
+                  {upload.isPending ? "Uploading…" : "Upload"}
+                </Button>
+              </form>
+            )}
+            {upload.error && <ErrorText error={upload.error} />}
             <AllowanceNote a={r.allowance} />
             <pre className="mt-2 max-h-96 overflow-auto whitespace-pre-wrap rounded bg-stone-50 p-2 text-xs">
               {r.bodyText || "(no email text)"}
@@ -266,7 +348,7 @@ export function RfqDetailPage() {
         <div className="flex flex-col gap-4">
           {r.parts.map((p) => (
             <PartForm
-              key={`${p.id}-${p.confirmed}`}
+              key={`${p.id}-${p.confirmed}-${p.geometryFileId}`}
               orgId={orgId}
               rfqId={rfqId}
               part={p}
@@ -275,7 +357,11 @@ export function RfqDetailPage() {
               onSaved={setData}
               history={history.data?.parts.find((h) => h.rfqPartId === p.id)?.items ?? []}
               prefillOn={card.data.settings.prefillRepeatParts}
+              readByRules={r.reader === "rules" || r.isSample}
               geometry={r.files.find((f) => f.id === p.geometryFileId)?.geometry ?? null}
+              cadFiles={r.files.filter((f) => f.geometry)}
+              drawings={r.files.filter((f) => f.drawingSizes.length > 0)}
+              partCount={r.parts.length}
             />
           ))}
           {r.parts.length === 0 && (
@@ -376,6 +462,10 @@ function PartForm({
   history,
   prefillOn,
   geometry,
+  cadFiles,
+  drawings,
+  partCount,
+  readByRules,
 }: {
   orgId: string;
   rfqId: string;
@@ -386,6 +476,12 @@ function PartForm({
   history: PartHistoryItemDto[];
   prefillOn: boolean;
   geometry: GeometryFeatures | null;
+  cadFiles: { id: string; fileName: string; geometry?: GeometryFeatures | null }[];
+  /** Drawing PDFs with untoleranced dimensions in their text (a general class is read at them). */
+  drawings: { fileName: string; drawingSizes: PartSize[] }[];
+  partCount: number;
+  /** Read by the rule reader (no AI key, or the sample RFQ): the badge must not say AI. */
+  readByRules: boolean;
 }) {
   const [f, setF] = useState({
     partNumber: part.partNumber ?? "",
@@ -400,6 +496,7 @@ function PartForm({
     tappedHoleDiametersIn: part.tappedHoleDiametersIn,
     dueDate: part.dueDate ?? "",
     notes: part.notes ?? "",
+    geometryFileId: part.geometryFileId ?? "",
   });
   const body = (confirmed: boolean) => ({
     partNumber: f.partNumber.trim() || null,
@@ -414,6 +511,10 @@ function PartForm({
     tappedHoleDiametersIn: f.tappedHoleDiametersIn,
     dueDate: f.dueDate || null,
     notes: f.notes.trim() || null,
+    // Sent only when changed: otherwise the server links a measured file named with the part number.
+    ...(f.geometryFileId !== (part.geometryFileId ?? "")
+      ? { geometryFileId: f.geometryFileId || null }
+      : {}),
     confirmed,
   });
   const save = useMutation({
@@ -445,7 +546,9 @@ function PartForm({
           ) : (
             <Badge tone="amber">needs review</Badge>
           )}
-          {part.origin === "llm" && <Badge tone="sky">AI-extracted</Badge>}
+          {part.origin === "llm" && (
+            <Badge tone="sky">{readByRules ? "Read by rules" : "AI-extracted"}</Badge>
+          )}
         </span>
       }
       actions={
@@ -481,7 +584,11 @@ function PartForm({
         <Field
           label="Rate-card material"
           hint={
-            part.materialId && f.materialId === part.materialId && !part.confirmed
+            isSuggestedMaterial(
+              part,
+              f.materialId || null,
+              card.materials.filter((m) => m.active),
+            )
               ? "Suggested from the grade; check it"
               : undefined
           }
@@ -499,7 +606,15 @@ function PartForm({
           <Field label="Tolerances" hint={<Source part={part} field="tolerances" />}>
             <Input value={f.tolerances} onChange={set("tolerances")} />
           </Field>
-          <ToleranceCheck text={f.tolerances} />
+          <ToleranceCheck
+            text={f.tolerances}
+            drawingSizes={drawingSizesForPart(f.partNumber, drawings, partCount)}
+            geometry={
+              f.geometryFileId === (part.geometryFileId ?? "")
+                ? geometry
+                : (cadFiles.find((c) => c.id === f.geometryFileId)?.geometry ?? null)
+            }
+          />
         </div>
         <Field label="Due date" hint={<Source part={part} field="dueDate" />}>
           <Input type="date" value={f.dueDate} onChange={set("dueDate")} />
@@ -527,6 +642,25 @@ function PartForm({
             </label>
           ))}
         </div>
+        {cadFiles.length > 0 && (
+          <Field
+            label="CAD file"
+            hint={
+              part.geometryFileId && f.geometryFileId === part.geometryFileId
+                ? "Its measurements give the quote's blank size and operations"
+                : "Linked by part number when the file name contains it; or choose one"
+            }
+          >
+            <Select value={f.geometryFileId} onChange={set("geometryFileId")}>
+              <option value="">— none —</option>
+              {cadFiles.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.fileName}
+                </option>
+              ))}
+            </Select>
+          </Field>
+        )}
         <ThreadedHoles
           geometry={geometry}
           card={card}
@@ -745,6 +879,47 @@ function GeometrySummary({
 const UNIT_NAME: Record<CadUnit, string> = { mm: "millimetres", in: "inches" };
 
 /** How this RFQ counts against the plan: once per 10 drawing pages, at least once. */
+/**
+ * "New since the last read" (shared/since-read.ts): a later email's text and files that arrived
+ * after Extract, and the confirmed or hand-entered parts Re-extract keeps as they are, so the
+ * estimator checks those by eye instead of trusting a re-read to change them.
+ */
+function SinceReadCard({
+  s,
+  rules,
+}: {
+  s: NonNullable<RfqDetailDto["sinceRead"]>;
+  rules: boolean;
+}) {
+  const reader = rules ? "rule reader" : "AI";
+  return (
+    <Card title={`New since the last ${reader} read`} className="border-amber-300 bg-amber-50">
+      <div data-testid="since-read">
+        {s.text && (
+          <pre className="mb-2 max-h-60 overflow-auto whitespace-pre-wrap rounded bg-white p-2 text-xs text-stone-900">
+            {s.text}
+          </pre>
+        )}
+        {s.fileNames.length > 0 && (
+          <p className="mb-2 text-sm text-stone-800">
+            New file{s.fileNames.length === 1 ? "" : "s"}: {s.fileNames.join(", ")}
+          </p>
+        )}
+        <p className="text-sm text-stone-800">
+          Re-extract reads this into the unconfirmed {reader} parts.
+          {s.keptParts.length > 0 && (
+            <>
+              {" "}
+              It keeps <strong>{s.keptParts.join(", ")}</strong> as they are (confirmed or entered
+              by hand): check quantities, revision, material and finish there against this.
+            </>
+          )}
+        </p>
+      </div>
+    </Card>
+  );
+}
+
 function AllowanceNote({ a }: { a: RfqDetailDto["allowance"] }) {
   const rfqs = (n: number) => `${n} RFQ${n === 1 ? "" : "s"}`;
   const pages = `${a.pages} drawing page${a.pages === 1 ? "" : "s"}`;
@@ -761,23 +936,75 @@ function AllowanceNote({ a }: { a: RfqDetailDto["allowance"] }) {
   );
 }
 
-const TOLERANCE_TONE = {
-  standard: "stone",
-  close: "sky",
-  tight: "amber",
-  precision: "red",
-} as const;
-
 /**
- * The tightest tolerance read from the part's tolerance text, and what to check before pricing it
- * (shared/tolerance.ts). It reads only: no price changes.
+ * The sample RFQ's banner (shared/sample-rfq.ts): what it is, what to try, and how to remove it with
+ * the quotes made from it. Quotes from it are never emailed or sent to QuickBooks (services/rfq).
  */
-function ToleranceCheck({ text }: { text: string }) {
-  const note = toleranceNote(text);
-  if (!note || note.band === "standard") return null;
+function SampleBanner({
+  orgId,
+  rfqId,
+  editable,
+  quotes,
+}: {
+  orgId: string;
+  rfqId: string;
+  editable: boolean;
+  quotes: number;
+}) {
+  // An empty rate card leaves the sample's parts unmatched: point at the sample rate card.
+  const card = useQuery({
+    queryKey: ["rate-card", orgId],
+    queryFn: () => api<RateCardDto>(orgApi(orgId, "/rate-card")),
+  });
+  const noMaterials = card.data !== undefined && !card.data.materials.some((m) => m.active);
+  const navigate = useNavigate();
+  const remove = useMutation({
+    mutationFn: () => api<{ ok: true }>(orgApi(orgId, `/rfqs/${rfqId}`), { method: "DELETE" }),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: ["rfqs", orgId] });
+      await queryClient.invalidateQueries({ queryKey: ["quotes", orgId] });
+      navigate({ to: "/app/$orgId/rfqs", params: { orgId } });
+    },
+  });
   return (
-    <p className="text-xs text-stone-600" data-testid="tolerance-check">
-      <Badge tone={TOLERANCE_TONE[note.band]}>{note.label}</Badge> {note.detail} {note.advice}
-    </p>
+    <div
+      role="note"
+      data-testid="sample-rfq-banner"
+      className="rounded border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950"
+    >
+      <p className="font-medium">This is a sample RFQ. The customer and the parts are invented.</p>
+      <p className="mt-1">
+        Its parts were read from the email below by rules, as a customer's would be. Pick a
+        rate-card material for each, confirm them, then create the quote to see it priced from your
+        rate card and printed as a PDF. Its lines start with a made-up blank and operations marked
+        "sample time", so nothing has to be typed to see a price. A quote made from it is never
+        emailed or sent to QuickBooks, and it uses none of your plan's RFQs.
+      </p>
+      {noMaterials && (
+        <p className="mt-1" data-testid="sample-rfq-rate-card-hint">
+          Your rate card has no materials yet, so these parts have nothing to match.{" "}
+          <Link to="/app/$orgId/rate-card" params={{ orgId }} className="underline">
+            Add the sample rate card
+          </Link>{" "}
+          (made-up rates you replace with yours) or your own, and the parts here are matched to it.
+        </p>
+      )}
+      {editable && (
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <Button
+            variant="secondary"
+            disabled={remove.isPending}
+            onClick={() => {
+              const what =
+                quotes > 0 ? ` and its ${quotes === 1 ? "quote" : `${quotes} quotes`}` : "";
+              if (window.confirm(`Remove the sample RFQ${what}?`)) remove.mutate();
+            }}
+          >
+            {remove.isPending ? "Removing…" : "Remove the sample RFQ"}
+          </Button>
+          <ErrorText error={remove.error} />
+        </div>
+      )}
+    </div>
   );
 }

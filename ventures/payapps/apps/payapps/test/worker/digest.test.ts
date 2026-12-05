@@ -430,6 +430,91 @@ describe("weekly digest", () => {
     expect(mailTo(b, owner.email)).toHaveLength(1);
   });
 
+  it("mails a company whose lower-tier sub's certificate lapsed, escaped, never another company's", async () => {
+    const { orgId, userId: as, user: owner } = await setupTenant("owner");
+    await grantPlan(orgId, "crew", "active");
+    await call(`/api/orgs/${orgId}/digest`, { method: "PUT", as, json: { enabled: true } });
+    const p = await call<ProjectDto>(`/api/orgs/${orgId}/projects`, {
+      method: "POST",
+      as,
+      expect: 201,
+      json: { name: "Mesa <Clinic>", gcName: "Copper State", originalContractSumCents: 10_000_000 },
+    });
+    for (const vendor of ["Ace <Drywall>, Inc.", "Bay Paint"]) {
+      await call(`/api/orgs/${orgId}/projects/${p.id}/job-cost/commitments`, {
+        method: "POST",
+        as,
+        expect: 201,
+        json: {
+          sovLineId: null,
+          kind: "subcontract",
+          category: "subcontract",
+          vendor,
+          committedOn: "2026-10-01",
+          amountCents: 1_000_000,
+        },
+      });
+    }
+    const add = (json: Record<string, unknown>) =>
+      call(`/api/orgs/${orgId}/sub-certificates`, { method: "POST", as, expect: 201, json });
+    await add({ vendor: "Ace <Drywall>", kind: "general_liability", expiresOn: "2026-11-20" });
+    await add({ vendor: "Ace <Drywall>", kind: "workers_comp", expiresOn: "2027-06-30" });
+
+    const before = testFakes.email.sent.length;
+    await sendWeeklyDigests(at("2026-11-23"));
+    const mine = mailTo(before, owner.email);
+    expect(mine).toHaveLength(1);
+    const m = mine[0];
+    expect(m?.text).toContain("from your subs' insurance certificates as of 2026-11-23");
+    expect(m?.text).toContain(
+      "- Lower-tier subs' insurance to chase: 2 subs, 1 missing a certificate and 1 with one expired.",
+    );
+    expect(m?.text).toContain(
+      "  - Bay Paint: no general liability certificate for Mesa <Clinic>; no workers' compensation certificate for Mesa <Clinic>.",
+    );
+    expect(m?.text).toContain(
+      "  - Ace <Drywall>, Inc.: general liability expired 2026-11-20 (Mesa <Clinic>).",
+    );
+    expect(m?.text).toContain(
+      `  Sub insurance page: http://localhost:5173/orgs/${orgId}/sub-insurance`,
+    );
+    expect(m?.html).toContain("Ace &lt;Drywall&gt;, Inc.");
+    expect(m?.html).not.toContain("<Drywall>");
+    expect(m?.html).toContain(`/orgs/${orgId}/sub-insurance">Open the sub insurance page</a>`);
+
+    // Another company with subcontracts but no sub certificates gets no email about them.
+    const other = await setupTenant("owner");
+    await grantPlan(other.orgId, "crew", "active");
+    await call(`/api/orgs/${other.orgId}/digest`, {
+      method: "PUT",
+      as: other.userId,
+      json: { enabled: true },
+    });
+    const q = await call<ProjectDto>(`/api/orgs/${other.orgId}/projects`, {
+      method: "POST",
+      as: other.userId,
+      expect: 201,
+      json: { name: "Other job", gcName: "GC", originalContractSumCents: 1_000_000 },
+    });
+    await call(`/api/orgs/${other.orgId}/projects/${q.id}/job-cost/commitments`, {
+      method: "POST",
+      as: other.userId,
+      expect: 201,
+      json: {
+        sovLineId: null,
+        kind: "subcontract",
+        category: "subcontract",
+        vendor: "Ace <Drywall>, Inc.",
+        committedOn: "2026-10-01",
+        amountCents: 1_000_000,
+      },
+    });
+    const b = testFakes.email.sent.length;
+    await sendWeeklyDigests(at("2026-11-30"));
+    expect(mailTo(b, other.user.email)).toHaveLength(0);
+    expect(mailTo(b, owner.email)).toHaveLength(1);
+  });
+
   it("mails overdue RFIs across active jobs, linked to each job's log, escaped", async () => {
     const { orgId, userId: as, user: owner } = await setupTenant("owner");
     await grantPlan(orgId);

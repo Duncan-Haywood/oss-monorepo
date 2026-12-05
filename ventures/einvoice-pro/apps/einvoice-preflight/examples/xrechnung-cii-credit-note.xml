@@ -78,7 +78,7 @@
     </ram:IncludedSupplyChainTradeLineItem>
 
     <ram:ApplicableHeaderTradeAgreement>
-      <ram:BuyerReference>04011000-12345-34</ram:BuyerReference>
+      <ram:BuyerReference>04011000-12345-03</ram:BuyerReference>
       <ram:SellerTradeParty>
         <ram:Name>Muster Beratung GmbH</ram:Name>
         <ram:DefinedTradeContact>

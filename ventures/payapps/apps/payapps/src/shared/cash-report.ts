@@ -36,6 +36,8 @@
 //   the last email drafted to the GC's PM from PayApps (change_orders.last_emailed_on) when it came
 //   after the date sent, so nobody chases twice in a week without knowing; with no date sent
 //   recorded and a request already drafted, it asks for the date sent instead (lastFollowUp).
+// - jointToSuppliers: of the money paid, the shares of joint checks endorsed over to a supplier
+//   (src/shared/payments.ts). Paid as far as the application goes; never cash the contractor kept.
 // - closedShort: applications paid short whose balance was closed (src/shared/payments.ts). The
 //   balance is neither paid nor outstanding: it is counted under its reason (backcharged, disputed,
 //   written off). A disputed balance gets a next step, since the contractor still claims it.
@@ -46,8 +48,10 @@
 //   the release (punch items not accepted, close-out documents still to send), as the job's close-out
 //   checklist reads it (closeoutReadiness in src/shared/closeout.ts, computed by the Worker). Its
 //   retainage is counted again under retainageWaitingOnCloseoutCents until nothing does.
+
 import { billingCutoff, billingCutoffText } from "./billing-cutoff";
 import type { CloseoutReadiness } from "./closeout";
+import { dayWord } from "./day-word";
 import type { InterestSettlement, PayAppStatus, PayTermsBasis, ShortCloseReason } from "./enums";
 import {
   type GaWaiverClock,
@@ -58,17 +62,34 @@ import {
 import { type LateInterestTerms, lateInterest, rateLabel } from "./late-interest";
 import { type LienDeadline, lienDeadlineText, stateBondText } from "./lien-deadline";
 import { formatCents } from "./money";
+import {
+  addDays,
+  daysBetween,
+  OWNER_PAYMENT_FOLLOW_UP_DAYS,
+  outerLimitOn,
+  ownerPaymentUnknown,
+  payDueOn,
+  termsPhrase,
+} from "./pay-dates";
 import type { ApplicationSummary, Totals } from "./payapp-math";
-import { expectedCents, type PaymentInput, paymentPosition } from "./payments";
+import {
+  expectedCents,
+  jointToSuppliersCents,
+  type PaymentInput,
+  paymentPosition,
+} from "./payments";
 import type { MillerTier, StateBondCheck } from "./public-jobs";
 import {
   type TxRetainageDates,
   type TxSendFacts,
   type TxUnpaidMonth,
+  type TxWorkAffidavitDates,
   txNoticeTexts,
   txRetainageDeadlines,
   txRetainageTexts,
   txUnpaidMonths,
+  txWorkAffidavit,
+  txWorkAffidavitTexts,
 } from "./tx-notices";
 import {
   type WaiverFollowUpInput,
@@ -192,10 +213,16 @@ export interface CashReportProjectInput {
   caNotice?: { dueOn: string; missing: string[] } | null;
   /**
    * Florida Notice to Owner reminder (services/payapps/fl-notices.ts): the § 713.06(2)(a) 45-day
-   * serve-by date and the § 713.18(2) 40-day mail-by date. Absent when no first-furnished date is
-   * entered or a notice to the owner is recorded.
+   * serve-by date and the § 713.18(2) 40-day mail-by date, who the reminder still waits on (the
+   * owner, and the contractor's copy from a subcontractor down) and the saved tier. Absent when no
+   * first-furnished date is entered or everyone it waits on has a notice recorded.
    */
-  flNotice?: { serveBy: string; mailBy: string } | null;
+  flNotice?: {
+    serveBy: string;
+    mailBy: string;
+    missing?: readonly ("owner" | "contractor")[];
+    tier?: "contractor" | "subcontractor" | "sub-subcontractor" | null;
+  } | null;
   /**
    * The last day to record a lien on the job (src/shared/lien-deadline.ts), from its saved state and
    * dates or its billing. Absent when the job has no state set or PayApps does not carry the state.
@@ -216,6 +243,8 @@ export interface CashReportProjectInput {
     sends: TxSendFacts[];
     /** The saved contract end dates for the retainage notice and affidavit (§§ 53.057, 53.052(d)). */
     retainage?: TxRetainageDates;
+    /** The last day of work and the lien affidavit's filing day (§ 53.052(b)-(c)). */
+    workAffidavit?: TxWorkAffidavitDates;
   } | null;
   /** The GC's monthly billing cutoff, day of the month (src/shared/billing-cutoff.ts); null when not set. */
   billingDay?: number | null;
@@ -344,8 +373,8 @@ export function paidLateText(
   const total = apps.reduce((s, a) => s + a.interestCents, 0);
   const which =
     apps.length === 1
-      ? `Application #${apps[0]?.number} was paid ${apps[0]?.daysLate} days late (due ${apps[0]?.dueOn}, paid ${apps[0]?.paidOn})`
-      : `${apps.length} applications were paid late (${apps.map((a) => `#${a.number}, ${a.daysLate} days`).join("; ")})`;
+      ? `Application #${apps[0]?.number} was paid ${dayWord(apps[0]?.daysLate ?? 0)} late (due ${apps[0]?.dueOn}, paid ${apps[0]?.paidOn})`
+      : `${apps.length} applications were paid late (${apps.map((a) => `#${a.number}, ${dayWord(a.daysLate)}`).join("; ")})`;
   const source = terms.source?.trim() ? ` (${terms.source.trim()})` : "";
   return `${which}: at the job's late-payment rate of ${rateLabel(terms)}${source}, ${formatCents(total)} of interest accrued until the payment came in. If the subcontract or statute lets you collect it, bill it to ${gcName} on the next application or a separate invoice; the draft email below states the figures.`;
 }
@@ -364,6 +393,8 @@ export interface CashReportProject {
   percentComplete: number; // 0..100, one decimal
   appliedCents: number;
   paidCents: number;
+  /** Of paidCents, joint-check shares endorsed over to suppliers (src/shared/payments.ts). */
+  jointToSuppliersCents: number;
   outstandingCents: number;
   outstanding: OutstandingApp[];
   payTermsDays: number | null;
@@ -432,6 +463,8 @@ export interface CashReport {
     contractSumToDateCents: number;
     appliedCents: number;
     paidCents: number;
+    /** Of paidCents, joint-check shares endorsed over to suppliers, across jobs. */
+    jointToSuppliersCents: number;
     outstandingCents: number;
     retainageHeldCents: number;
     /** Retainage held on jobs whose work is complete: money that should be billed now. */
@@ -466,59 +499,20 @@ export interface CashReport {
   };
 }
 
-const DAY_MS = 86_400_000;
-
-/** Whole days from `from` to `to` (both YYYY-MM-DD, UTC), never negative. */
-export function daysBetween(from: string, to: string): number {
-  const a = Date.parse(`${from}T00:00:00Z`);
-  const b = Date.parse(`${to}T00:00:00Z`);
-  // Date.parse rolls 30 February over to 2 March: an impossible day counts as no days.
-  if (Number.isNaN(a) || Number.isNaN(b)) return 0;
-  if (
-    new Date(a).toISOString().slice(0, 10) !== from ||
-    new Date(b).toISOString().slice(0, 10) !== to
-  )
-    return 0;
-  return Math.max(0, Math.round((b - a) / DAY_MS));
-}
-
-/** `iso` (YYYY-MM-DD) plus `days` calendar days, UTC. */
-export function addDays(iso: string, days: number): string {
-  const t = Date.parse(`${iso}T00:00:00Z`);
-  if (Number.isNaN(t)) return iso;
-  return new Date(t + days * DAY_MS).toISOString().slice(0, 10);
-}
-
-/**
- * Pay terms typed by a person: blank is "not set" (null), "net 30" or "30" is 30. Undefined when it
- * is not a whole number of days from 0 to 365.
- */
-export function parsePayTermsDays(text: string): number | null | undefined {
-  const t = text
-    .trim()
-    .toLowerCase()
-    .replace(/^net\s*/, "")
-    .replace(/\s*days?$/, "");
-  if (t === "") return null;
-  if (!/^\d{1,3}$/.test(t)) return undefined;
-  const n = Number(t);
-  return n <= 365 ? n : undefined;
-}
-
-/**
- * A pay-when-paid outer limit typed by a person ("90", "90 days"): blank is none (null). Undefined
- * when it is not a whole number of days from 1 to 365.
- */
-export function parseOuterLimitDays(text: string): number | null | undefined {
-  const n = parsePayTermsDays(text);
-  return n === 0 ? undefined : n;
-}
+export {
+  addDays,
+  daysBetween,
+  OWNER_PAYMENT_FOLLOW_UP_DAYS,
+  outerLimitOn,
+  ownerPaymentUnknown,
+  parseOuterLimitDays,
+  parsePayTermsDays,
+  payDueOn,
+  termsPhrase,
+} from "./pay-dates";
 
 /** The window the forecast looks ahead, in days. */
 export const FORECAST_DAYS = 30;
-
-/** Pay-when-paid: an application this many days old with no owner payment recorded gets a next step. */
-export const OWNER_PAYMENT_FOLLOW_UP_DAYS = 30;
 
 export function bucketFor(ageDays: number): AgingBucket {
   if (ageDays <= 30) return "0-30";
@@ -620,69 +614,6 @@ export function lastFollowUp(
 }
 
 /**
- * When an application is due under the job's pay terms: its application date, the end of the period
- * it bills, or the day the owner paid the GC for it (pay-when-paid), plus the days. Null when the
- * job has no pay terms, or on a pay-when-paid job until the owner's payment is recorded. A
- * pay-when-paid job's outer limit (days from the application date, "and in any event within 90 days")
- * caps it: the earlier of the two dates, and the outer date alone while the owner's payment is not
- * recorded. The outer limit is ignored under any other basis. Also used
- * for the due date of the QuickBooks invoice (services/quickbooks.ts), so both say the same date.
- */
-export function payDueOn(
-  terms: number | null,
-  basis: PayTermsBasis,
-  app: { applicationDate: string; periodTo: string; ownerPaidOn?: string | null },
-  outerDays: number | null = null,
-): string | null {
-  if (terms === null) return null;
-  if (basis === "owner_paid") {
-    const fromOwner = app.ownerPaidOn ? addDays(app.ownerPaidOn, terms) : null;
-    const outer = outerLimitOn(app.applicationDate, outerDays);
-    // biome-ignore lint/complexity/useMathMinMax: ISO date strings compared as text, not numbers.
-    if (fromOwner && outer) return fromOwner < outer ? fromOwner : outer;
-    return fromOwner ?? outer;
-  }
-  return addDays(basis === "period_end" ? app.periodTo : app.applicationDate, terms);
-}
-
-/** The application date plus a pay-when-paid outer limit, or null without one. */
-export function outerLimitOn(applicationDate: string, outerDays: number | null | undefined) {
-  return outerDays ? addDays(applicationDate, outerDays) : null;
-}
-
-/**
- * "30 days" (from the application date, as before), "30 days after the period end", "7 days after
- * the owner pays the GC" or, with an outer limit, "7 days after the owner pays the GC, and in any
- * event within 90 days of the application date".
- */
-export function termsPhrase(
-  terms: number,
-  basis: PayTermsBasis,
-  outerDays: number | null = null,
-): string {
-  const days = `${terms} day${terms === 1 ? "" : "s"}`;
-  if (basis === "period_end") return `${days} after the period end`;
-  if (basis === "owner_paid") {
-    return outerDays
-      ? `${days} after the owner pays the GC, and in any event within ${outerDays} day${outerDays === 1 ? "" : "s"} of the application date`
-      : `${days} after the owner pays the GC`;
-  }
-  return days;
-}
-
-/**
- * Pay-when-paid, the owner's payment to the GC is not recorded and the application is not past due:
- * worth asking the GC whether the owner has paid (with an outer limit, an earlier owner payment
- * makes it due sooner than the outer date).
- */
-export function ownerPaymentUnknown(
-  basis: PayTermsBasis,
-  o: Pick<OutstandingApp, "ownerPaidOn" | "daysPastDue">,
-): boolean {
-  return basis === "owner_paid" && o.ownerPaidOn === null && o.daysPastDue === 0;
-}
-
-/**
  * The cash page's (and the weekly email's) reminder to give California's preliminary notice: due 20
  * calendar days after first furnishing work, and still worth giving late, since it then covers work
  * from 20 days before it is given (Cal. Civ. Code § 8204(a)). Null when nothing is owed.
@@ -709,23 +640,52 @@ export function caNoticeText(
  * enforcement of a lien", so the late wording says what is lost instead of urging a notice.
  */
 export function flNoticeText(
-  n: { serveBy: string; mailBy: string } | null | undefined,
+  n:
+    | {
+        serveBy: string;
+        mailBy: string;
+        missing?: readonly ("owner" | "contractor")[];
+        tier?: "contractor" | "subcontractor" | "sub-subcontractor" | null;
+      }
+    | null
+    | undefined,
   asOf: string,
 ): string | null {
   if (!n) return null;
+  const missing = n.missing ?? ["owner"];
+  if (missing.length === 0) return null;
   const inDays = (to: string) => {
     const days = daysBetween(asOf, to);
     return days === 0 ? "today" : days === 1 ? "tomorrow" : `in ${days} days`;
   };
-  const copy =
-    " (with a copy to the contractor if you are a sub-subcontractor or a supplier to a subcontractor)";
+  // Who has no notice recorded. With the tier saved (on the job's notice panel), the contractor's
+  // copy is named only when it is owed (§ 713.06(2)(a)); without it, the reminder says who owes it.
+  const tier = n.tier ?? null;
+  const who =
+    missing.length === 2
+      ? "the owner and the contractor (a copy)"
+      : missing[0] === "owner"
+        ? "the owner"
+        : "the contractor (a copy)";
+  const aside =
+    tier === null
+      ? missing.includes("owner")
+        ? " (with a copy to the contractor if you are a sub-subcontractor or a supplier to a subcontractor)"
+        : ""
+      : tier === "sub-subcontractor"
+        ? " (and the notice on the subcontractor, if you know its name and address)"
+        : "";
+  const what = missing.includes("owner") ? "one" : "the contractor's copy";
   if (asOf <= n.mailBy) {
-    return `Florida Notice to Owner: none recorded yet for the owner${copy}. Mail it by certified or registered mail ${inDays(n.mailBy)}, by ${n.mailBy}, and it counts as served that day (Fla. Stat. § 713.18(2)); it must be served by ${n.serveBy} (45 days, § 713.06(2)(a)).`;
+    return `Florida Notice to Owner: none recorded yet for ${who}${aside}. Mail it by certified or registered mail ${inDays(n.mailBy)}, by ${n.mailBy}, and it counts as served that day (Fla. Stat. § 713.18(2)); it must be served by ${n.serveBy} (45 days, § 713.06(2)(a)).`;
   }
   if (asOf <= n.serveBy) {
-    return `Florida Notice to Owner must be served ${inDays(n.serveBy)}, by ${n.serveBy} (45 days after you first furnished work, Fla. Stat. § 713.06(2)(a)), and none is recorded for the owner${copy}. Past the 40 days, mail counts only when delivered, so hand delivery or a carrier with proof of delivery is safer now.`;
+    return `Florida Notice to Owner must be served ${inDays(n.serveBy)}, by ${n.serveBy} (45 days after you first furnished work, Fla. Stat. § 713.06(2)(a)), and none is recorded for ${who}${aside}. Past the 40 days, mail counts only when delivered, so hand delivery or a carrier with proof of delivery is safer now.`;
   }
-  return `Florida Notice to Owner was due ${n.serveBy} and none is recorded for the owner. A late notice is "a complete defense to enforcement of a lien" (Fla. Stat. § 713.06(2)(a)): if you served one, record it on the job; if you do not owe one (you hired on with the owner directly), clear the first-furnished date.`;
+  const notOwed = missing.includes("owner")
+    ? "if you do not owe one (you hired on with the owner directly), clear the first-furnished date"
+    : "if you were hired by the contractor itself, change who hired you on the job's notice panel";
+  return `Florida Notice to Owner was due ${n.serveBy} and none is recorded for ${who}. A late notice is "a complete defense to enforcement of a lien" (Fla. Stat. § 713.06(2)(a)): if you served ${what}, record it on the job; ${notOwed}.`;
 }
 
 /**
@@ -754,11 +714,13 @@ export function projectCash(p: CashReportProjectInput, asOf: string): CashReport
   const horizon = addDays(asOf, FORECAST_DAYS);
   let appliedCents = 0;
   let paidCents = 0;
+  let jointCents = 0;
   const outstanding: OutstandingApp[] = [];
   for (const a of sent) {
     appliedCents += a.summary.currentPaymentDueCents;
     const pos = positionOf(a);
     paidCents += pos.paidCents;
+    jointCents += jointToSuppliersCents(a.payments ?? []);
     if ((a.status === "submitted" || a.status === "certified") && pos.remainingCents > 0) {
       const ageDays = daysBetween(a.applicationDate, asOf);
       const dueOn = payDueOn(terms, basis, a, outerDays);
@@ -840,8 +802,8 @@ export function projectCash(p: CashReportProjectInput, asOf: string): CashReport
       const others = count > 1 ? ` ${count - 1} more past due on this job.` : "";
       actions.push(
         late.receivedCents > 0
-          ? `Application #${late.number} was due on ${late.dueOn} (${termsPhrase(terms, basis, outerDays)}) and is ${late.daysPastDue} days late, paid short: ${formatCents(late.amountCents)} of ${formatCents(late.expectedCents)} is still owed. Ask ${p.gcName} what the balance is held for (a backcharge, a missing waiver, or a mistake); if it will not be paid, close the balance on the application.${others}`
-          : `Application #${late.number} was due on ${late.dueOn} (${termsPhrase(terms, basis, outerDays)}) and is ${late.daysPastDue} days late: follow up with ${p.gcName}, or record the payment if the check came in.${others}`,
+          ? `Application #${late.number} was due on ${late.dueOn} (${termsPhrase(terms, basis, outerDays)}) and is ${dayWord(late.daysPastDue)} late, paid short: ${formatCents(late.amountCents)} of ${formatCents(late.expectedCents)} is still owed. Ask ${p.gcName} what the balance is held for (a backcharge, a missing waiver, or a mistake); if it will not be paid, close the balance on the application.${others}`
+          : `Application #${late.number} was due on ${late.dueOn} (${termsPhrase(terms, basis, outerDays)}) and is ${dayWord(late.daysPastDue)} late: follow up with ${p.gcName}, or record the payment if the check came in.${others}`,
       );
     }
     const waiting = outstanding
@@ -913,9 +875,13 @@ export function projectCash(p: CashReportProjectInput, asOf: string): CashReport
   if (caText) actions.push(caText);
   const flText = flNoticeText(p.status === "active" ? p.flNotice : null, asOf);
   if (flText) actions.push(flText);
+  // A filed Texas lien affidavit for unpaid work (§ 53.052(b)-(c)) ends the "file by" line; its
+  // copies and suit date follow from txWorkAffidavitTexts below.
+  const txWork = p.txNotice?.workAffidavit;
+  const txFiled = Boolean(txWork?.filedOn) && p.lienDeadline?.state === "TX";
   const lien = p.lienDeadline ?? null;
   const lienText = lienDeadlineText(
-    lien,
+    txFiled ? null : lien,
     { outstandingCents, retainageHeldCents, workComplete },
     asOf,
   );
@@ -930,6 +896,15 @@ export function projectCash(p: CashReportProjectInput, asOf: string): CashReport
     : null;
   if (bondText) actions.push(bondText);
   if (p.status === "active") actions.push(...txNoticeTexts(txUnpaidMonthsOf(p), asOf));
+  if (p.txNotice && txWork?.filedOn) {
+    actions.push(
+      ...txWorkAffidavitTexts(
+        txWorkAffidavit(txWork, p.txNotice.residential, p.txNotice.sends),
+        outstandingCents,
+        asOf,
+      ),
+    );
+  }
   if (p.txNotice?.retainage) {
     actions.push(
       ...txRetainageTexts(
@@ -974,6 +949,7 @@ export function projectCash(p: CashReportProjectInput, asOf: string): CashReport
         : 0,
     appliedCents,
     paidCents,
+    jointToSuppliersCents: jointCents,
     outstandingCents,
     outstanding,
     payTermsDays: terms,
@@ -1026,6 +1002,7 @@ export function cashReport(projects: CashReportProjectInput[], asOf: string): Ca
       contractSumToDateCents: sum((r) => r.contractSumToDateCents),
       appliedCents: sum((r) => r.appliedCents),
       paidCents: sum((r) => r.paidCents),
+      jointToSuppliersCents: sum((r) => r.jointToSuppliersCents),
       outstandingCents: sum((r) => r.outstandingCents),
       retainageHeldCents: sum((r) => r.retainageHeldCents),
       retainageOnCompleteJobsCents: sum((r) => (r.workComplete ? r.retainageHeldCents : 0)),

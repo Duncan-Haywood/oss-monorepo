@@ -5,8 +5,10 @@ import {
   documentName,
   documentStatus,
   documentsNeedingRenewal,
+  jobDocuments,
   payAppDocumentWarnings,
   prequalificationSummary,
+  renewedDocument,
 } from "./company-documents";
 
 const doc = (over: Partial<CompanyDocumentInput>): CompanyDocumentInput => ({
@@ -113,5 +115,52 @@ describe("prequalificationSummary", () => {
     expect(documentLine(doc({ kind: "w9", number: "123-45-6789" }), "2027-02-01")).toBe(
       "W-9: on file",
     );
+  });
+});
+
+describe("holders (part 3)", () => {
+  const held = (
+    over: Partial<CompanyDocumentInput>,
+    holders: { projectId: string; sentOn: string | null }[] = [],
+  ) => ({ ...doc(over), holders });
+
+  it("says nothing for a job until the company records a holder on any document", () => {
+    expect(jobDocuments([held({ id: "a" }), held({ id: "b", kind: "w9" })], "p1")).toBeNull();
+  });
+
+  it("marks the documents this job's GC holds, held first, leaving archived ones out", () => {
+    const out = jobDocuments(
+      [
+        held({ id: "lic", jurisdiction: "CA" }, [{ projectId: "p2", sentOn: null }]),
+        held({ id: "w9", kind: "w9" }, [{ projectId: "p1", sentOn: "2026-06-01" }]),
+        held({ id: "old", kind: "bonding_letter", archived: true }, [
+          { projectId: "p1", sentOn: null },
+        ]),
+      ],
+      "p1",
+    );
+    expect(out).toEqual([
+      { id: "w9", name: "W-9", held: true, sentOn: "2026-06-01" },
+      { id: "lic", name: "Contractor's license (CA)", held: false, sentOn: null },
+    ]);
+  });
+
+  it("finds the archived document a renewal replaces: same kind and place, with holders, latest first", () => {
+    const now = held({ id: "now", jurisdiction: "CA", expiresOn: "2028-06-30" });
+    const all = [
+      now,
+      held({ id: "2026", jurisdiction: "ca ", expiresOn: "2026-06-30", archived: true }, [
+        { projectId: "p1", sentOn: null },
+      ]),
+      held({ id: "2025", jurisdiction: "CA", expiresOn: "2025-06-30", archived: true }, [
+        { projectId: "p2", sentOn: null },
+      ]),
+      held({ id: "nv", jurisdiction: "NV", expiresOn: "2027-06-30", archived: true }, [
+        { projectId: "p3", sentOn: null },
+      ]),
+      held({ id: "none", jurisdiction: "CA", expiresOn: "2027-01-01", archived: true }),
+    ];
+    expect(renewedDocument(now, all)?.id).toBe("2026");
+    expect(renewedDocument(held({ id: "tx", jurisdiction: "TX" }), all)).toBeNull();
   });
 });

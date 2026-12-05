@@ -59,12 +59,15 @@ test("the dates are the deadline file's own sentences, with its DGFiP sources", 
 });
 
 test("its buttons open the creator and the checker with the France profile, and both honour it", () => {
-  assert.match(html, /href="create\.html\?profile=france"/);
+  assert.match(html, /href="creer-facture-electronique\.html"/); // the French creator, since 2026-11-29
+  assert.match(read("creer-facture-electronique.html"), /<option value="france">/);
   assert.match(html, /href="\.\/\?profil=france#drop"/);
   const create = read("create.html");
   assert.match(create, /<option value="france">/);
-  assert.match(create, /new URLSearchParams\(location\.search\)\.get\("profile"\)/);
-  assert.match(create, /function frenchExample\(\)/);
+  const form = read("create-form.mjs"); // the form logic, since 2026-11-29
+  assert.match(form, /new URLSearchParams\(location\.search\)/);
+  assert.match(form, /q\.get\("profile"\)/);
+  assert.match(form, /\n  france: \{\n    seller: \{ name: "Camille Martin EI"/);
 });
 
 test("FAQPage schema matches the visible questions and answers", () => {

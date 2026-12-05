@@ -6,6 +6,9 @@ import {
   DELETED_ROUTING_LABEL,
   type DecidedLine,
   type DecidedQuote,
+  daysToDecision,
+  FOLLOW_UP_BUCKETS,
+  followUpLabel,
   MAX_MONTHS,
   monthKey,
   monthLabel,
@@ -377,13 +380,13 @@ describe("win/loss part 2: by estimator, by month, CSV", () => {
     );
     // Newest decision first; part numbers once each by their matching key; markup 2,000 / 10,000.
     expect(rows[1]).toBe(
-      "Q-2 Rev 2,Example Robotics LLC,Former member,won,2026-11-02,120.00,999.00,20.0,,BRK-1; SPC-9,",
+      "Q-2 Rev 2,Example Robotics LLC,Former member,won,2026-11-02,120.00,999.00,20.0,,BRK-1; SPC-9,,,",
     );
     expect(rows[2]).toBe(
-      `Q-1,"Acme, ""West"" Inc",Pat Estimator,lost,2026-10-01,1234.56,,20.0,'=HYPERLINK(1),BRK-1001,`,
+      `Q-1,"Acme, ""West"" Inc",Pat Estimator,lost,2026-10-01,1234.56,,20.0,'=HYPERLINK(1),BRK-1001,,,`,
     );
     // No priced line: markup blank.
-    expect(rows[3]).toBe("Q-3,Example Robotics LLC,Pat Estimator,expired,2026-09-01,120.00,,,,,");
+    expect(rows[3]).toBe("Q-3,Example Robotics LLC,Pat Estimator,expired,2026-09-01,120.00,,,,,,,");
     expect(rows).toHaveLength(5);
   });
 });
@@ -480,7 +483,7 @@ describe("win/loss by routing and part family", () => {
       ],
       routings,
     );
-    expect(csv.split("\r\n")[1]?.endsWith(",BRK-1001,Turned shaft; No saved routing")).toBe(true);
+    expect(csv.split("\r\n")[1]?.endsWith(",BRK-1001,Turned shaft; No saved routing,,")).toBe(true);
   });
 
   describe("lines that record the routing they were built from", () => {
@@ -531,7 +534,7 @@ describe("win/loss by routing and part family", () => {
         [NO_ROUTING_KEY, "No saved routing", 0, 1],
       ]);
       const csv = winLossCsv([q], []);
-      expect(csv.split("\r\n")[1]?.endsWith(",BRK-1001,Routing since deleted")).toBe(true);
+      expect(csv.split("\r\n")[1]?.endsWith(",BRK-1001,Routing since deleted,,")).toBe(true);
     });
 
     it("gives a recorded routing's family to the quote", () => {
@@ -542,5 +545,107 @@ describe("win/loss by routing and part family", () => {
       expect(rep.byRouting.map((x) => x.key)).toEqual(["r_plate"]);
       expect(rep.byPartFamily[0]).toMatchObject({ key: "brackets", won: 1 });
     });
+  });
+});
+
+describe("win/loss by follow-ups logged and time to decision", () => {
+  const sent = (decidedAt: string, days: number) =>
+    new Date(Date.parse(decidedAt) - days * 86_400_000).toISOString();
+
+  it("hides the follow-up rows until a decided quote has one logged", () => {
+    const r = winLossReport([quote({ followUps: 0 }), quote({ outcome: "lost", followUps: 0 })]);
+    expect(r.byFollowUps).toEqual([]);
+    // Older callers that never read follow-ups: hidden too.
+    expect(winLossReport([quote(), quote({ outcome: "lost" })]).byFollowUps).toEqual([]);
+  });
+
+  it("counts win rate by follow-ups logged: none, 1, 2, 3 or more", () => {
+    const r = winLossReport([
+      quote({ outcome: "lost", followUps: 0 }),
+      quote({ outcome: "lost", followUps: 0 }),
+      quote({ outcome: "won", followUps: 0 }),
+      quote({ outcome: "won", followUps: 1 }),
+      quote({ outcome: "won", followUps: 2, wonAmountCents: 50_000 }),
+      quote({ outcome: "lost", followUps: 2 }),
+      quote({ outcome: "won", followUps: 3 }),
+      quote({ outcome: "won", followUps: 7 }),
+      quote({ outcome: "expired", followUps: 4 }),
+      // Not read for this quote: in the totals, not in any follow-up row.
+      quote({ outcome: "won" }),
+    ]);
+    expect(r.byFollowUps.map((x) => x.label)).toEqual([
+      "None logged",
+      "1 follow-up",
+      "2 follow-ups",
+      `${FOLLOW_UP_BUCKETS} or more`,
+    ]);
+    expect(r.byFollowUps.map((x) => [x.won, x.lost, x.expired])).toEqual([
+      [1, 2, 0],
+      [1, 0, 0],
+      [1, 1, 0],
+      [2, 0, 1],
+    ]);
+    expect(r.byFollowUps[0]?.winRate).toBeCloseTo(1 / 3);
+    expect(r.byFollowUps[2]?.wonCents).toBe(50_000);
+    expect(r.byFollowUps[3]?.winRate).toBe(1);
+    // Every row is "few" here; the order is fixed, not ranked by count.
+    expect(r.byFollowUps.every((x) => x.lowSample)).toBe(true);
+    expect(r.totals.won).toBe(6);
+  });
+
+  it("labels the buckets", () => {
+    expect([0, 1, 2, 3, 9, -1].map(followUpLabel)).toEqual([
+      "None logged",
+      "1 follow-up",
+      "2 follow-ups",
+      "3 or more",
+      "3 or more",
+      "None logged",
+    ]);
+  });
+
+  it("reads whole days from sending to the decision, null when it cannot", () => {
+    const d = "2026-11-20T12:00:00.000Z";
+    expect(daysToDecision({ sentAt: sent(d, 6), decidedAt: d })).toBe(6);
+    // 23 hours is 0 whole days.
+    expect(daysToDecision({ sentAt: "2026-11-19T13:00:00.000Z", decidedAt: d })).toBe(0);
+    expect(daysToDecision({ sentAt: null, decidedAt: d })).toBeNull();
+    expect(daysToDecision({ decidedAt: d })).toBeNull();
+    expect(daysToDecision({ sentAt: d, decidedAt: null })).toBeNull();
+    expect(daysToDecision({ sentAt: "not a date", decidedAt: d })).toBeNull();
+    // Decided before it was (re-)sent: not a response time.
+    expect(daysToDecision({ sentAt: sent(d, -2), decidedAt: d })).toBeNull();
+  });
+
+  it("gives the median days to a win and to a loss, expired and unsent quotes left out", () => {
+    const d = "2026-11-20T12:00:00.000Z";
+    const r = winLossReport([
+      quote({ outcome: "won", decidedAt: d, sentAt: sent(d, 2) }),
+      quote({ outcome: "won", decidedAt: d, sentAt: sent(d, 9) }),
+      quote({ outcome: "won", decidedAt: d, sentAt: sent(d, 4) }),
+      quote({ outcome: "lost", decidedAt: d, sentAt: sent(d, 20) }),
+      quote({ outcome: "lost", decidedAt: d, sentAt: sent(d, 10) }),
+      quote({ outcome: "expired", decidedAt: d, sentAt: sent(d, 30) }),
+      quote({ outcome: "won", decidedAt: d, sentAt: null }),
+    ]);
+    // Odd count: the middle; even count: the lower middle, so it stays whole.
+    expect(r.decisionDays).toEqual({ wonMedian: 4, lostMedian: 10, wonCount: 3, lostCount: 2 });
+    expect(winLossReport([]).decisionDays).toEqual({
+      wonMedian: null,
+      lostMedian: null,
+      wonCount: 0,
+      lostCount: 0,
+    });
+  });
+
+  it("adds the follow-ups and days to the CSV, blank where unknown", () => {
+    const d = "2026-11-20T12:00:00.000Z";
+    const rows = winLossCsv([
+      quote({ label: "Q-A", decidedAt: d, sentAt: sent(d, 5), followUps: 2 }),
+      quote({ label: "Q-B", decidedAt: "2026-11-01T12:00:00.000Z" }),
+    ]).split("\r\n");
+    expect(rows[0]?.endsWith(",Follow-ups logged,Days sent to decision")).toBe(true);
+    expect(rows[1]).toMatch(/^Q-A,.*,2,5$/);
+    expect(rows[2]).toMatch(/^Q-B,.*,,$/);
   });
 });

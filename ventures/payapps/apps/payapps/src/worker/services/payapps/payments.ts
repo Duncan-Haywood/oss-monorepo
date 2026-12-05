@@ -6,6 +6,7 @@
 import type { ShortCloseReason } from "@shared/enums";
 import {
   expectedCents,
+  jointShareProblem,
   ownerPaidManyProblem,
   ownerPaidProblem,
   paymentProblem,
@@ -18,7 +19,13 @@ import {
 } from "@shared/payments";
 import { and, eq, inArray } from "drizzle-orm";
 import type { AppContext } from "../../context";
-import { payAppPayments, payApps, qboCreditMemoSyncs, qboPaymentSyncs } from "../../db/schema";
+import {
+  payAppPayments,
+  payApps,
+  qboCreditMemoSyncs,
+  qboJointShareSyncs,
+  qboPaymentSyncs,
+} from "../../db/schema";
 import { AppError, conflict, notFound } from "../../lib/errors";
 import { newId } from "../../lib/ids";
 import { findPayApp, loadBundle, paymentsOf } from "./bundle";
@@ -28,6 +35,9 @@ export interface RecordPaymentInput {
   amountCents: number;
   receivedOn: string;
   reference?: string | null;
+  /** A joint check: the supplier also named on it, and its share (both or neither). */
+  jointPayee?: string | null;
+  jointPayeeCents?: number | null;
 }
 
 export async function recordPayment(
@@ -43,8 +53,11 @@ export async function recordPayment(
   const expected = expectedCents(app.certifiedAmountCents, computed.summary.currentPaymentDueCents);
   const existing = paymentsOf(b, app.id);
   const payment = { amountCents: input.amountCents, receivedOn: input.receivedOn };
-  const problem = paymentProblem(app.status, expected, existing, payment, isoDay(ctx.now()));
+  const problem =
+    paymentProblem(app.status, expected, existing, payment, isoDay(ctx.now())) ??
+    jointShareProblem(input.amountCents, input.jointPayee, input.jointPayeeCents);
   if (problem) throw conflict(problem);
+  const jointPayee = input.jointPayee?.trim() || null;
 
   const id = newId("pmt");
   const insert = ctx.db.insert(payAppPayments).values({
@@ -54,6 +67,8 @@ export async function recordPayment(
     amountCents: input.amountCents,
     receivedOn: input.receivedOn,
     reference: input.reference?.trim() || null,
+    jointPayee,
+    jointPayeeCents: jointPayee ? (input.jointPayeeCents ?? null) : null,
     createdBy: userId,
   });
   const next = statusAfterPayments(app.status, expected, [...existing, payment]);
@@ -129,10 +144,17 @@ export async function deletePayment(
       .where(and(eq(qboPaymentSyncs.orgId, orgId), eq(qboPaymentSyncs.paymentId, row.id)))
       .get();
     if (inQbo) {
+      const share = await ctx.db
+        .select({ id: qboJointShareSyncs.qboBillPaymentId })
+        .from(qboJointShareSyncs)
+        .where(and(eq(qboJointShareSyncs.orgId, orgId), eq(qboJointShareSyncs.paymentId, row.id)))
+        .get();
       throw new AppError(
         409,
         "payment_in_quickbooks",
-        "This payment is in QuickBooks. Deleting it here does not delete it there: delete it in QuickBooks too, then confirm.",
+        share
+          ? "This payment is in QuickBooks, and so is the supplier's share as a bill payment. Deleting it here does not delete either there: delete both in QuickBooks too, then confirm."
+          : "This payment is in QuickBooks. Deleting it here does not delete it there: delete it in QuickBooks too, then confirm.",
       );
     }
   }

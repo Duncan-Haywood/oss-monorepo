@@ -11,8 +11,16 @@
 // A lump-sum cost apportioned by the parts' relative value is the usual way to divide basis
 // (Treas. Reg. § 1.61-6(a): "equitably apportioned"); which method fits is the seller's and their
 // preparer's call, and the lot keeps the one they chose.
+//
+// Why "receipt" (2026-11-30, retail-arbitrage-taxes): a store run is one receipt whose total is not the sum
+// of its shelf prices. Sales tax is added on top, and Publication 334 puts it in the goods' cost ("If the
+// property is merchandise bought for resale, the sales tax is part of the cost of the merchandise"); coupons
+// and register discounts come off ("You must use the prices you pay (not the stated prices) in figuring your
+// cost of purchases"). Typing each item's shelf price as its cost leaves the tax unassigned, so it never sits
+// in closing inventory. Splitting the receipt's total in proportion to each line's price puts every item's
+// part of the tax and the discounts in its own cost, so it is deducted when that item sells.
 
-export const LOT_SPLITS = ["even", "value"] as const;
+export const LOT_SPLITS = ["even", "value", "receipt"] as const;
 export type LotSplit = (typeof LOT_SPLITS)[number];
 
 export interface LotItemInput {
@@ -20,6 +28,8 @@ export interface LotItemInput {
   manualCostCents: number | null;
   /** What the seller expects it to sell for; used by the "value" split. */
   estimatedValueCents?: number | null;
+  /** Its price on the receipt, before tax and receipt-wide discounts; used by the "receipt" split. */
+  receiptPriceCents?: number | null;
 }
 
 export interface LotAllocation {
@@ -27,7 +37,10 @@ export interface LotAllocation {
   /** Lot cost not carried by any item (no items yet, or manual costs that don't add up). */
   unallocatedCents: number;
   warnings: string[];
-  /** The split actually used: "value" falls back to "even" until every shared item has a value. */
+  /**
+   * The split actually used: "value" and "receipt" fall back to "even" until every shared item has an
+   * expected price (value) or a receipt price (receipt).
+   */
   splitUsed: LotSplit;
 }
 
@@ -56,17 +69,20 @@ export function allocateLotCost(
   }
 
   let splitUsed: LotSplit = split;
-  if (split === "value") {
-    const missing = shared.filter((i) => !i.estimatedValueCents || i.estimatedValueCents <= 0);
+  if (split === "value" || split === "receipt") {
+    const weight = (i: LotItemInput) =>
+      (split === "value" ? i.estimatedValueCents : i.receiptPriceCents) ?? 0;
+    const missing = shared.filter((i) => weight(i) <= 0);
     if (missing.length > 0) {
       splitUsed = "even";
+      const what = split === "value" ? "expected price" : "price on the receipt";
       warnings.push(
         `${missing.length} of ${shared.length} items sharing the lot cost ${
           missing.length === 1 ? "has" : "have"
-        } no expected price, so the lot is split evenly until each one has one.`,
+        } no ${what}, so the lot is split evenly until each one has one.`,
       );
     } else {
-      const values = shared.map((i) => i.estimatedValueCents as number);
+      const values = shared.map(weight);
       const valueSum = values.reduce((s, v) => s + v, 0);
       // Largest-remainder rounding, in BigInt so a large lot times a large value cannot lose precision.
       const R = BigInt(remaining);

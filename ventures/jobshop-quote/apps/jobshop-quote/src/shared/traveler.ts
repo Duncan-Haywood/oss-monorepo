@@ -46,7 +46,7 @@ export interface TravelerOperation {
   sequence: number;
   machine: string;
   label: string;
-  setupMinutes: number;
+  setupMinutes: number | null;
   /** Null when the estimate never had a cycle time. */
   cycleMinutesPerPart: number | null;
   /** Cycle time × parts started; null when the cycle time is blank. */
@@ -193,6 +193,9 @@ export function travelerLine(
     if (runMinutes === null) {
       total = null;
       notes.push(`Op ${sequence}: no cycle time on the estimate.`);
+    } else if (op.setupMinutes === null) {
+      total = null;
+      notes.push(`Op ${sequence}: no setup time on the estimate.`);
     } else if (total !== null) {
       total += op.setupMinutes + runMinutes;
     }

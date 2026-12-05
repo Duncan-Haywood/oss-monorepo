@@ -6,11 +6,9 @@ import {
   AFFIRMATION_STATEMENT_RULE,
   type AffirmationDto,
   type AffirmationKind,
-  type AffirmationSchedule,
   type AffirmationsResponse,
   CMMC_STATUS_LABEL,
   type CmmcStatus,
-  type Deadline,
 } from "@shared/affirmation";
 import { type CalendarFeedStatus, webcalUrl } from "@shared/affirmation-ics";
 import type { AffirmationReminderSettings } from "@shared/affirmation-reminders";
@@ -19,36 +17,8 @@ import { useState } from "react";
 import { api } from "../lib/api";
 import type { OrgInfo, ScoreResponse } from "../lib/types";
 import { btnCls, btnGhostCls, Card, ErrorText, Field, inputCls } from "../ui";
-
-const TONE: Record<Deadline["state"], string> = {
-  overdue: "border-red-200 bg-red-50 text-red-900",
-  due_soon: "border-amber-200 bg-amber-50 text-amber-900",
-  ok: "border-stone-200 bg-white text-stone-800",
-};
-
-export function dueText(d: Deadline) {
-  if (d.daysLeft < 0) return `${-d.daysLeft} day${d.daysLeft === -1 ? "" : "s"} overdue`;
-  if (d.daysLeft === 0) return "due today";
-  return `in ${d.daysLeft} day${d.daysLeft === 1 ? "" : "s"}`;
-}
-
-export function DeadlineList({ schedule }: { schedule: AffirmationSchedule }) {
-  return (
-    <ul className="space-y-2">
-      {schedule.deadlines.map((d) => (
-        <li key={d.key} className={`rounded border p-2 text-sm ${TONE[d.state]}`}>
-          <div className="flex flex-wrap justify-between gap-2">
-            <span className="font-medium">{d.label}</span>
-            <span>
-              {d.due} · {dueText(d)}
-            </span>
-          </div>
-          <p className="mt-1 text-xs opacity-80">{d.basis}</p>
-        </li>
-      ))}
-    </ul>
-  );
-}
+import { CustomerAnswersCard } from "./CustomerAnswers";
+import { DeadlineList } from "./DeadlineList";
 
 /** Splits the profile's "Affirming official (name, title)" into the two fields, when it has a comma. */
 const splitOfficial = (s: string) => {
@@ -103,9 +73,12 @@ export function AffirmationsView({
             training refresher dates (how many people are due on each date, no names), suppliers'
             current-through dates (how many suppliers on each date, no names) and the ISO 9001 dates
             (controlled documents' reviews, planned internal audits and corrective actions, as a
-            count per day, no titles) are in the same file. Download it again after recording a new
-            affirmation, a policy review, a training, a supplier's new status, a document review or
-            an audit: most calendars move the dates, some add a copy.
+            count per day, no titles), gauges' calibration due dates (how many gauges on each date,
+            no gauge ids) and the next management review with its open actions' due dates (a count
+            per day, no action text) are in the same file. Download it again after recording a new
+            affirmation, a policy review, a training, a supplier's new status, a document review, an
+            audit, a calibration or a management review: most calendars move the dates, some add a
+            copy.
           </span>
         </div>
       )}
@@ -174,6 +147,7 @@ export function AffirmationsView({
         )}
         <ErrorText error={remove.error} />
       </Card>
+      <CustomerAnswersCard orgId={orgId} />
     </div>
   );
 }
@@ -509,9 +483,10 @@ function CalendarFeedSetting({ orgId }: { orgId: string }) {
         training or supplier status moves the dates without downloading the file again. Anyone with
         the link can see these due dates, which policy families are due for review, how many people
         are due for each training, how many suppliers' records run out on each date and how many
-        documents, audits or corrective actions fall due on each date (no names, titles, policy text
-        or scores), so share it only with people who should. Calendar apps refresh it on their own
-        schedule, often every few hours to a day.
+        documents, audits, corrective actions, gauge calibrations or management review actions fall
+        due on each date, and when the next management review is due (no names, titles, gauge ids,
+        action text, policy text or scores), so share it only with people who should. Calendar apps
+        refresh it on their own schedule, often every few hours to a day.
       </p>
       {shown && (
         <div className="space-y-1 rounded border border-stone-200 bg-stone-50 p-3">

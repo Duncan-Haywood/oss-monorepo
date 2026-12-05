@@ -49,7 +49,7 @@ It runs over a virtual tree, so the page needs no file system.
   name at any depth, lines are trimmed at both ends. Braces, classes (with POSIX classes), escapes and `**` follow
   minimatch 9.0.9, including its fast paths. Extglobs (`+(a|b)`, `!(x)`) are translated plainly and the rule is
   flagged as approximate.
-- Not modelled, and said so in the report: `bundleDependencies`, workspaces, `directories.bin`, symbolic links
+- Not modelled, and said so in the report: `bundleDependencies`, `directories.bin`, symbolic links. A `workspaces` field gets a note: npm packs workspace folders at the root like any other folder, which the file list already shows
   (npm does not pack them; the CLI lists the ones it skipped).
 
 ## How it was checked

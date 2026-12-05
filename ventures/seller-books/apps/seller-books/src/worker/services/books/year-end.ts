@@ -23,6 +23,7 @@ import {
   expenseLine,
   FORM_4562_LINE,
   onHandAt,
+  otherExpensesLine,
 } from "./schedule-c";
 
 export type CsvRow = (string | number | null)[];
@@ -210,7 +211,9 @@ export function expenseList(
     .reduce((s, e) => s + e.amountCents, 0);
   const lineOf = (c: ExpenseCategory, cents: number) => {
     const line = expenseLine(c, cents);
-    return line === FORM_4562_LINE ? "13 (Form 4562)" : (line.split(":")[0] ?? "");
+    if (line === FORM_4562_LINE) return "13 (Form 4562)";
+    const head = line.split(":")[0] ?? "";
+    return head === "27b" ? otherExpensesLine(year) : head;
   };
   const rows: CsvRow[] = [
     [`Business expenses ${year}`],
@@ -242,7 +245,7 @@ export function expenseList(
     const over = equipment.filter((e) => e.amountCents > DE_MINIMIS_LIMIT_CENTS);
     const overCents = over.reduce((sum, e) => sum + e.amountCents, 0);
     rows.push([
-      `Equipment of $${dollars(DE_MINIMIS_LIMIT_CENTS)} or less an item is on line 27a under the de minimis safe harbor, which needs a statement titled "${DE_MINIMIS_ELECTION_TITLE}" with the return.${
+      `Equipment of $${dollars(DE_MINIMIS_LIMIT_CENTS)} or less an item is on line ${otherExpensesLine(year)} under the de minimis safe harbor, which needs a statement titled "${DE_MINIMIS_ELECTION_TITLE}" with the return.${
         over.length > 0
           ? ` ${over.length} over that ($${dollars(overCents)}) ${over.length === 1 ? "is" : "are"} for Form 4562 (depreciation or section 179), whose result is line 13; the worksheet works line 13 out from the choice saved on each (bonus depreciation unless section 179 or no bonus is chosen) and lists ${over.length === 1 ? "it" : "them"} in its Form 4562 section.`
           : ""
@@ -285,6 +288,8 @@ export interface YearEndReadmeInput {
     partIII: ReadmeLine[];
     warnings: string[];
     businessMiles: number;
+    /** Schedule C Part IV (vehicle.ts); left out, the README names line 44a alone. */
+    partIV?: { lines: { line: string; value: string | null }[] };
   };
   mileageRate: number | null;
   counts: {
@@ -299,9 +304,20 @@ export interface YearEndReadmeInput {
     expensesCents: number;
   };
   /** The receipts in the package's receipts/ folder; left out, the README does not mention them. */
-  receipts?: { files: number; expenses: number };
+  receipts?: {
+    files: number;
+    expenses: number;
+    /** The ZIP names of the files marked as rebuilt records (expense-receipt-rebuilt), listed by name. */
+    rebuilt?: string[];
+  };
   /** The receipts in purchase-receipts/ (on the year's lots and items); left out, not mentioned. */
-  purchaseReceipts?: { files: number; lots: number; items: number };
+  purchaseReceipts?: {
+    files: number;
+    lots: number;
+    items: number;
+    /** The ZIP names of the files marked as rebuilt records (rebuilt-receipt-label), listed by name. */
+    rebuilt?: string[];
+  };
 }
 
 const usd = (cents: number | null | undefined) => {
@@ -312,6 +328,47 @@ const usd = (cents: number | null | undefined) => {
   });
   return cents < 0 ? `($${s})` : `$${s}`;
 };
+
+/** Part IV's other lines for the README's headline figures; a blank line reads "not entered". */
+function partIVReadme(p: YearEndReadmeInput["worksheet"]["partIV"]): string[] {
+  if (!p) return [];
+  const v = (n: string) => p.lines.find((l) => l.line === n)?.value ?? "not entered";
+  return [
+    `  Line 43   Vehicle in business use from ${v("43")}`,
+    `  Line 44b  Commuting miles              ${v("44b")}`,
+    `  Line 44c  Other miles                  ${v("44c")}`,
+  ];
+}
+
+/**
+ * The README's lines on rebuilt records: how many, that they are reconstructions and not the seller's or the
+ * vendor's own receipts, and each one by name (every name already carries REBUILT). Nothing when there are
+ * none. `kind` picks the words: stock bought ("purchase") or a business expense ("expense").
+ */
+function rebuiltReadme(names: string[], kind: "purchase" | "expense"): string[] {
+  if (names.length === 0) return [];
+  const one = names.length === 1;
+  const lead = one
+    ? "    1 of these files is marked REBUILT in its name: a record you put together after the"
+    : `    ${names.length} of these files are marked REBUILT in their names: records you put together after the`;
+  if (kind === "expense") {
+    return [
+      lead,
+      "    expense (from a card or bank statement, an order confirmation or a dated note), not the",
+      one ? "    receipt from the vendor:" : "    receipts from the vendors:",
+      ...names.map((n) => `      ${n}`),
+    ];
+  }
+  return [
+    one
+      ? "    1 of these files is marked REBUILT in its name: a record you put together after the purchase"
+      : lead,
+    one
+      ? "    (from a statement, a listing, photos or a dated note), not the receipt from the seller:"
+      : "    purchase (from a statement, a listing, photos or a dated note), not the receipts from the seller:",
+    ...names.map((n) => `      ${n}`),
+  ];
+}
 
 /** The package's README.txt: plain text with CRLF line ends, so Notepad shows it as written. */
 export function yearEndReadme(r: YearEndReadmeInput): string {
@@ -335,6 +392,7 @@ export function yearEndReadme(r: YearEndReadmeInput): string {
     `  Line 31   Net profit or (loss)         ${usd(line("31"))}`,
     `  Line 41   Inventory at end of year     ${usd(part3("41"))}`,
     `  Line 44a  Business miles               ${r.worksheet.businessMiles.toFixed(1)}`,
+    ...partIVReadme(r.worksheet.partIV),
     "",
     "THE FILES",
     `  ${f.worksheet}`,
@@ -367,6 +425,7 @@ export function yearEndReadme(r: YearEndReadmeInput): string {
             "  receipts/",
             `    The receipt files attached in the app: ${r.receipts.files} file(s) on ${r.receipts.expenses} of the ${c.expenses} expense(s),`,
             "    each named by the expense's date, vendor and amount, so it lines up with the expense list.",
+            ...rebuiltReadme(r.receipts.rebuilt ?? [], "expense"),
           ]),
     ...(r.purchaseReceipts == null
       ? []
@@ -380,6 +439,7 @@ export function yearEndReadme(r: YearEndReadmeInput): string {
             `    The receipts for stock bought this year: ${r.purchaseReceipts.files} file(s) on ${r.purchaseReceipts.lots} lot(s) and ${r.purchaseReceipts.items} item(s),`,
             "    each named by the purchase date, the vendor (or the lot's name) and what was paid. A lot's receipt",
             "    covers every item in it.",
+            ...rebuiltReadme(r.purchaseReceipts.rebuilt ?? [], "purchase"),
           ]),
     `  ${f.journal}`,
     "    The same sales as QuickBooks Online journal entries, one per platform per month, with the default",

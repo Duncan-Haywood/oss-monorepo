@@ -9,8 +9,10 @@
 //
 // It reads, never decides: a draft for a person to check, never a finished Form 3. What a text layer
 // cannot show is said, not guessed: dimensions drawn as geometry with no text, basic dimensions in
-// boxes, feature control frames drawn as lines, and the drawing zone of each characteristic (text has
-// no position), which the inspector fills in. Nothing is judged and no result is invented.
+// boxes and feature control frames drawn as lines. The drawing zone of each characteristic is not in
+// the text either; where the PDF has a zoned border it is read from the text positions instead
+// (drawing-zones.ts, passed to form3Csv), and otherwise the inspector fills it in. Nothing is judged
+// and no result is invented.
 //
 // What it finds, one characteristic per item, in the order written:
 //   dimension   a nominal with its tolerance: 1.250 ±.005, Ø.500 +.002/-.000, 12.00 +0.1 -0.05 mm,
@@ -27,6 +29,7 @@
 // read instead as the general tolerance and shown in the header, and bare numbers (scale, dates,
 // sheet numbers and drawing numbers are bare numbers too).
 
+import { partCount, partLabel, partNcr, partResult, summariseParts } from "./fai-parts";
 import type { FaiRowDto, FaiSummary } from "./fai-results";
 
 export type CharacteristicKind = "dimension" | "gdt" | "thread" | "surface" | "note" | "material";
@@ -94,9 +97,10 @@ export const GDT_WORDS = [
 ];
 /** Position, flatness, straightness, circularity, cylindricity, perpendicularity, parallelism,
  * angularity, surface and line profile, runouts, concentricity, symmetry. */
-const GDT_SYMBOLS = "⌖⏥⏤○⌭⊥∥∠⌓⌒↗⌰◎⌯";
+export const GDT_SYMBOLS = "⌖⏥⏤○⌭⊥∥∠⌓⌒↗⌰◎⌯";
 
-function normalise(line: string): string {
+/** A drawing text line as the readers see it: one kind of minus, ± spelled one way, spaces collapsed. */
+export function normalise(line: string): string {
   return line
     .replace(/[−‒–—]/g, "-")
     .replace(/\+\s*\/\s*-|\+\s*-(?=\s*[\d.,])|±/g, "±")
@@ -117,7 +121,7 @@ export function drawingUnit(text: string): "in" | "mm" {
   return mm && !inch ? "mm" : "in";
 }
 
-interface Found {
+export interface Found {
   at: number;
   end: number;
   kind: CharacteristicKind;
@@ -151,8 +155,8 @@ function clampCount(raw: string | undefined): number {
   return Number.isInteger(n) && n >= 1 ? Math.min(n, MAX_REPEAT) : 1;
 }
 
-/** Every characteristic on one (normalised) line, in order. */
-function readLine(line: string, fallback: "in" | "mm"): Found[] {
+/** Every characteristic on one (normalised) line, in order (also used by shared/drawing-sizes.ts). */
+export function readLine(line: string, fallback: "in" | "mm"): Found[] {
   const found: Found[] = [];
   const taken: [number, number][] = [];
   const free = (a: number, b: number) => taken.every(([x, y]) => b <= x || a >= y);
@@ -314,11 +318,11 @@ function readLine(line: string, fallback: "in" | "mm"): Found[] {
   return found;
 }
 
-const GENERAL =
+export const GENERAL =
   /UNLESS\s+OTHERWISE|TOLERANCES?\s*:|\bTOL(?:ERANCE)?S?\b.*\.X{1,4}\b|\.X{1,4}\s*±|ANGLES?\s*±|ISO\s*2768/i;
-const NOTES_HEAD = /^\s*(?:GENERAL\s+)?NOTES?\s*:?\s*$|^\s*NOTES?\s*:/i;
-const NOTE_ITEM = /^\s*(?:NOTE\s*)?(\d{1,2})\s*[.)]\s+(\S.*)$/i;
-const MATERIAL =
+export const NOTES_HEAD = /^\s*(?:GENERAL\s+)?NOTES?\s*:?\s*$|^\s*NOTES?\s*:/i;
+export const NOTE_ITEM = /^\s*(?:NOTE\s*)?(\d{1,2})\s*[.)]\s+(\S.*)$/i;
+export const MATERIAL =
   /^\s*(?:MAT(?:ERIA)?L|MATERIAL|FINISH|HEAT\s*TREAT(?:MENT)?|PLATING|PLATE|COATING|PAINT|PASSIVATE|ANODIZE)\b\s*[:-]\s*(\S.*)$/i;
 
 /** Drafts the Form 3 characteristic list from a drawing's text. */
@@ -463,8 +467,9 @@ export interface Form3Header {
 
 /**
  * The draft as CSV: a few header rows (part, source, general tolerance, the draft warning), a blank
- * row, then one row per characteristic. Reference Location, Characteristic Designator, Results,
- * tooling and nonconformance are left blank for the inspector: the text cannot say them. With
+ * row, then one row per characteristic. Characteristic Designator, Results, tooling and
+ * nonconformance are left blank for the inspector: the text cannot say them. Reference Location
+ * carries the zone read from the drawing's border (`zones`, by row number) where one was read. With
  * `rows` (the inspection screen's rows, shared/fai-results buildRows), those columns carry what the
  * inspector entered, the added rows follow the draft's, and a verdict and its reason end each row.
  */
@@ -473,8 +478,11 @@ export function form3Csv(
   header: Form3Header,
   rows?: FaiRowDto[],
   summary?: FaiSummary,
+  zones: Record<string, string> = {},
+  parts: readonly string[] = [],
 ): string {
   const out: string[] = [];
+  const n = partCount(parts);
   const row = (cells: (string | number | null)[]) => out.push(cells.map(cell).join(","));
   row([
     rows
@@ -485,10 +493,18 @@ export function form3Csv(
   row(["Revision", header.revision ?? ""]);
   row(["Read from", header.fileName]);
   for (const g of draft.general) row(["General tolerance", g.text]);
+  const zoned = Object.keys(zones).length > 0;
   row([
     "Draft",
-    "Listed from the drawing's text by Job Shop Quote. Check every row against the drawing: dimensions drawn without text, basic dimensions and frames drawn as lines are not in the text. Add the drawing zone, any key characteristic designator, the results and the tooling.",
+    `Listed from the drawing's text by Job Shop Quote. Check every row against the drawing: dimensions drawn without text, basic dimensions and frames drawn as lines are not in the text. ${
+      zoned
+        ? "Reference Location is the zone read from the border's zone letters and numbers where the text was found; check it, and add the zones left blank, any key characteristic designator, the results and the tooling."
+        : "Add the drawing zone, any key characteristic designator, the results and the tooling."
+    }`,
   ]);
+  if (rows && n > 1) {
+    row(["Parts", Array.from({ length: n }, (_, i) => partLabel(parts, i)).join("; ")]);
+  }
   if (summary) {
     row([
       "Results",
@@ -500,6 +516,14 @@ export function form3Csv(
         ". Verdicts are arithmetic on the limits listed here; the inspector signs the report.",
     ]);
   }
+  if (rows && n > 1) {
+    for (const p of summariseParts(rows, parts)) {
+      row([
+        `Results, ${p.label}`,
+        `${p.accepted} accepted, ${p.rejected} rejected, ${p.open} open`,
+      ]);
+    }
+  }
   if (draft.truncated)
     row(["Truncated", `Only the first ${MAX_CHARACTERISTICS} characteristics are listed.`]);
   out.push("");
@@ -508,7 +532,7 @@ export function form3Csv(
     for (const c of draft.characteristics) {
       row([
         c.no,
-        "",
+        zones[c.no] ?? "",
         "",
         c.requirement,
         "",
@@ -524,17 +548,40 @@ export function form3Csv(
     }
     return `${out.join("\r\n")}\r\n`;
   }
-  row([...FORM3_COLUMNS, ...FORM3_RESULT_COLUMNS]);
+  // With several parts, the Results and Nonconformance Number columns each become one column per
+  // part, named by its serial number (the later column first, so the earlier index still holds).
+  const resultsAt = FORM3_COLUMNS.indexOf("Results");
+  const ncrAt = FORM3_COLUMNS.indexOf("Nonconformance Number");
+  const head: string[] = [...FORM3_COLUMNS];
+  if (n > 1) {
+    head.splice(
+      ncrAt,
+      1,
+      ...Array.from({ length: n }, (_, i) => `Nonconformance Number (${partLabel(parts, i)})`),
+    );
+    head.splice(
+      resultsAt,
+      1,
+      ...Array.from({ length: n }, (_, i) => `Results (${partLabel(parts, i)})`),
+    );
+  }
+  row([...head, ...FORM3_RESULT_COLUMNS]);
   for (const r of rows) {
     const e = r.entry;
     row([
       r.no,
-      e.location ?? "",
+      e.location ?? zones[r.no] ?? "",
       e.designator ?? "",
       r.requirement,
-      e.notApplicable ? "N/A" : (e.result ?? ""),
+      ...Array.from({ length: n }, (_, i) => (e.notApplicable ? "N/A" : partResult(e, i))),
       e.tooling ?? "",
-      e.ncr ?? "",
+      ...(n > 1
+        ? Array.from({ length: n }, (_, i) =>
+            // A rejecting part shows the number that covers it (its own or the row's); any other
+            // part only a number entered for it.
+            r.perPart?.[i] === "reject" ? partNcr(e, i) : (e.partNcr?.[i]?.trim() ?? ""),
+          )
+        : [e.ncr ?? ""]),
       r.kind === "added" ? "Added by inspector" : KIND_LABEL[r.kind],
       r.lower,
       r.upper,

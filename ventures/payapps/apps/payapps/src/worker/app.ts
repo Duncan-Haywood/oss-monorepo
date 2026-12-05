@@ -12,11 +12,14 @@ import { fileStoreKind } from "./ports/file-store";
 import adminRoutes from "./routes/admin";
 import authRoutes from "./routes/auth";
 import billingRoutes from "./routes/billing";
+import calendarRoutes from "./routes/calendar";
 import integrationRoutes from "./routes/integrations";
 import legalRoutes from "./routes/legal";
 import meRoutes from "./routes/me";
 import orgBillingRoutes from "./routes/org/billing";
+import orgCalendarRoutes from "./routes/org/calendar";
 import closeoutRoutes from "./routes/org/closeout";
+import companyRoutes from "./routes/org/company";
 import companyDocumentRoutes from "./routes/org/company-documents";
 import companyLowerTierRoutes from "./routes/org/company-lower-tier-waivers";
 import companyRfiRoutes from "./routes/org/company-rfis";
@@ -25,12 +28,15 @@ import companySubmittalRoutes from "./routes/org/company-submittals";
 import dailyReportRoutes from "./routes/org/daily-reports";
 import digestRoutes from "./routes/org/digest";
 import estimateRoutes from "./routes/org/estimates";
+import exportRoutes from "./routes/org/export";
 import gettingStartedRoutes from "./routes/org/getting-started";
 import insuranceRoutes from "./routes/org/insurance";
 import jobCostRoutes from "./routes/org/job-cost";
 import jobCostQboRoutes from "./routes/org/job-cost-qbo";
 import lowerTierWaiverRoutes from "./routes/org/lower-tier-waivers";
 import memberRoutes from "./routes/org/members";
+import osha301Routes from "./routes/org/osha-301";
+import oshaLogRoutes from "./routes/org/osha-log";
 import payAppRoutes from "./routes/org/pay-apps";
 import priceListRoutes from "./routes/org/price-list";
 import projectRoutes from "./routes/org/projects";
@@ -39,11 +45,14 @@ import quickbooksRoutes from "./routes/org/quickbooks";
 import reportRoutes from "./routes/org/reports";
 import rfiRoutes from "./routes/org/rfis";
 import scheduleRoutes from "./routes/org/schedule";
+import subCertificateRoutes from "./routes/org/sub-certificates";
 import submittalRoutes from "./routes/org/submittals";
 import timesheetRoutes from "./routes/org/timesheets";
 import tmTicketRoutes from "./routes/org/tm-tickets";
+import vendorRoutes from "./routes/org/vendors";
 import orgRoutes from "./routes/orgs";
 import payRoutes from "./routes/pay";
+import tmSignRoutes from "./routes/tm-sign";
 import unsubscribeRoutes from "./routes/unsubscribe";
 import type { AppEnv } from "./types";
 
@@ -79,6 +88,10 @@ export function createApp() {
   app.route("/api/legal", legalRoutes);
   // Public: the weekly email's signed unsubscribe link works without signing in (and from mail apps).
   app.route("/api/unsubscribe", unsubscribeRoutes);
+  // Public: a T&M ticket's emailed signature link (routes/tm-sign.ts); the token is the credential.
+  app.route("/api/tm-sign", tmSignRoutes);
+  // Public: a member's deadline calendar feed (routes/calendar.ts); the link's token is the credential.
+  app.route("/api/calendar", calendarRoutes);
   app.use("/api/*", sessionMiddleware);
   app.route("/api/me", meRoutes);
   // Platform admin (owner) API: PLATFORM_ADMIN_EMAILS session or the console's service token.
@@ -91,12 +104,18 @@ export function createApp() {
   const org = new Hono<AppEnv>();
   org.use("*", requireOrg("viewer"));
   org.route("/members", memberRoutes);
+  org.route("/company", companyRoutes);
   org.route("/billing", orgBillingRoutes);
   org.route("/reports", reportRoutes);
+  org.route("/export", exportRoutes);
   org.route("/getting-started", gettingStartedRoutes);
   org.route("/digest", digestRoutes);
+  org.route("/calendar", orgCalendarRoutes);
   org.route("/insurance", insuranceRoutes);
   org.route("/documents", companyDocumentRoutes);
+  org.route("/osha-log/cases", osha301Routes);
+  org.route("/osha-log", oshaLogRoutes);
+  org.route("/sub-certificates", subCertificateRoutes);
   org.route("/estimates", estimateRoutes);
   org.route("/price-list", priceListRoutes);
   org.route("/timesheets", timesheetRoutes);
@@ -105,6 +124,7 @@ export function createApp() {
   org.route("/schedule", companyScheduleRoutes);
   org.route("/lower-tier-waivers", companyLowerTierRoutes);
   org.route("/submittals", companySubmittalRoutes);
+  org.route("/vendors", vendorRoutes);
   org.route("/projects/:projectId/pay-apps", payAppRoutes);
   org.route("/projects/:projectId/job-cost/quickbooks", jobCostQboRoutes);
   org.route("/projects/:projectId/job-cost", jobCostRoutes);

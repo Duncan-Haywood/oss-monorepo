@@ -4,7 +4,7 @@
 // the next line it is applied to.
 
 import type { FinishingOpDto, MachineDto, RateCardDto } from "@shared/api";
-import { cycleText } from "@shared/costing";
+import { cycleText, setupText } from "@shared/costing";
 import {
   MAX_LINE_FINISHING,
   MAX_LINE_OPERATIONS,
@@ -244,7 +244,7 @@ function RoutingCard({
           // biome-ignore lint/suspicious/noArrayIndexKey: read-only list in stored order
           <li key={i}>
             {o.label ? `${o.label} on ${o.machine}` : o.machine}
-            {o.retired && " (retired machine)"}: setup {o.setupMinutes} min,{" "}
+            {o.retired && " (retired machine)"}: {setupText(o.setupMinutes)},{" "}
             {cycleText(o.cycleMinutesPerPart)}
           </li>
         ))}
@@ -355,8 +355,13 @@ function RoutingEditor({
                   type="number"
                   min={0}
                   step="any"
-                  value={op.setupMinutes}
-                  onChange={(e) => setOp(i, { setupMinutes: num(e.target.value) })}
+                  value={op.setupMinutes ?? ""}
+                  placeholder="required"
+                  onChange={(e) =>
+                    setOp(i, {
+                      setupMinutes: e.target.value.trim() === "" ? null : num(e.target.value),
+                    })
+                  }
                 />
               </Field>
               <Field label="Cycle min/part">

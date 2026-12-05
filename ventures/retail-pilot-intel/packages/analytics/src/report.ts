@@ -71,15 +71,29 @@ function zoneOffsetMinutes(instantMs: number, timeZone: string): number {
   return Math.round((asUtc - Math.floor(instantMs / 1000) * 1000) / 60000);
 }
 
-/** UTC instant of local midnight at the start of `isoDate` in `timeZone`. */
+/**
+ * UTC instant at which local `isoDate` begins in `timeZone`: local midnight,
+ * or, where a DST change skips midnight (America/Havana and America/Santiago
+ * spring forward at 00:00), the first instant after the jump.
+ */
 function localMidnightUtcMs(isoDate: string, timeZone: string): number {
   const [year, month, day] = isoDate.split("-").map(Number) as [number, number, number];
   const wall = Date.UTC(year, month - 1, day);
-  let guess = wall - zoneOffsetMinutes(wall, timeZone) * 60000;
-  // A DST change between the first guess and the true instant shifts the offset once.
-  const corrected = wall - zoneOffsetMinutes(guess, timeZone) * 60000;
-  if (corrected !== guess) guess = corrected;
-  return guess;
+  // Every offset the zone uses within 14 hours of the wall time; a day has at
+  // most one change near midnight, so the true start is one of these.
+  const offsets = new Set(
+    [-14, 0, 14].map((h) => zoneOffsetMinutes(wall + h * 3600000, timeZone)),
+  );
+  const candidates = [...offsets].map((o) => wall - o * 60000);
+  // A candidate is local midnight if the zone really is at that offset then.
+  const exact = candidates.filter(
+    (c) => zoneOffsetMinutes(c, timeZone) * 60000 === wall - c,
+  );
+  if (exact.length > 0) return Math.min(...exact);
+  // Midnight does not exist that day: the day starts at the jump, which is the
+  // earliest candidate already on the local date.
+  const onDay = candidates.filter((c) => localIsoDate(new Date(c), timeZone) === isoDate);
+  return Math.min(...onDay);
 }
 
 /**

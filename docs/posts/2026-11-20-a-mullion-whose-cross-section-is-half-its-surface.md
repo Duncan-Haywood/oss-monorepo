@@ -4,6 +4,7 @@ seo_title: "IFC CrossSectionArea checks: Revit half-surface figures"
 date: 2026-11-20
 tags: [ifc-quantity-takeoff, ventures]
 description: "58 Revit mullions store half their surface as CrossSectionArea, and mitred footings were cut on a slant. Unexplained IFC cross-sections fell from 77 to 2."
+folded_into: writing/ifc-quantity-takeoff-which-model-quantities-to-trust/
 ---
 
 The free [IFC Quantity Takeoff](https://marisstella.app/ifc-quantity-takeoff/)

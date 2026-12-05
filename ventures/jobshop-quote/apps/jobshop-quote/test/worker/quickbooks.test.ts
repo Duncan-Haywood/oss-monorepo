@@ -4,6 +4,7 @@
 // a line with several breaks and no pick, another currency's books, a second send, the wrong role,
 // and anything across shops.
 import type {
+  QuickBooksCustomersDto,
   QuickBooksItemsDto,
   QuickBooksStatusDto,
   QuoteDetailDto,
@@ -161,7 +162,7 @@ describe("a won quote as a QuickBooks invoice", () => {
     expect(before.invoice).toBeNull();
     expect(before.connected).toBe(true);
     expect(before.docNumber).toBe(`Q${q.quoteNumber}`);
-    expect(before.memo).toBe(`Your PO PO-7781. Per our quote Q-${q.quoteNumber}.`);
+    expect(before.memo).toBe(`Your PO PO-7781. Work order 1001. Per our quote Q-${q.quoteNumber}.`);
 
     // SPC-220 was quoted at 10 and 100: without a pick it is refused by name.
     const unpicked = await send(t, q.id);
@@ -183,7 +184,9 @@ describe("a won quote as a QuickBooks invoice", () => {
     const books = await booksOf(t);
     const invoice = [...books.invoices.values()].find((i) => i.docNumber === `Q${q.quoteNumber}`);
     expect(invoice?.totalCents).toBe(sent.invoice?.totalCents);
-    expect(invoice?.customerMemo).toBe(`Your PO PO-7781. Per our quote Q-${q.quoteNumber}.`);
+    expect(invoice?.customerMemo).toBe(
+      `Your PO PO-7781. Work order 1001. Per our quote Q-${q.quoteNumber}.`,
+    );
     expect(invoice?.lines).toEqual([
       expect.objectContaining({
         description: "BRK-1001 Rev B, Motor bracket",
@@ -315,6 +318,174 @@ describe("a won quote as a QuickBooks invoice", () => {
     expect(res.status).toBe(409);
     expect(await res.text()).toContain("for a different amount");
     expect(books.invoices.size).toBe(1);
+  });
+});
+
+// The send uses the customer's name as the shop's books spell it (docs/QUICKBOOKS.md, "Customer
+// names as your books spell them"), the same name the import files use: typed on the card or
+// remembered, else the quote's company.
+describe("the send's customer, as the books name it", () => {
+  const card = (t: Tenant, id: string) =>
+    json<QuoteQuickBooksDto>(api(t.path(`/quotes/${id}/quickbooks`), { as: t.userId }));
+  const sendAs = (t: Tenant, id: string, customerName: string) =>
+    api(t.path(`/quotes/${id}/quickbooks`), {
+      method: "POST",
+      as: t.userId,
+      json: { choices: [], customerName },
+    });
+  const customerOf = async (t: Tenant, sent: QuoteQuickBooksDto) => {
+    const books = await booksOf(t);
+    const inv = [...books.invoices.values()].find((i) => i.docNumber === sent.invoice?.docNumber);
+    return books.customers.get(inv?.customerId ?? "");
+  };
+  async function twoWon() {
+    const { t, one } = await setup();
+    const a = await quoteWith(t, [{ partNumber: "BRK-1001", inputs: one([25]) }]);
+    const b = await quoteWith(t, [{ partNumber: "BRK-1002", inputs: one([25]) }]);
+    await win(t, a.id);
+    await win(t, b.id);
+    await connect(t);
+    return { t, a, b };
+  }
+
+  it("uses the name remembered from a file, and an existing customer as it is", async () => {
+    const { t, a, b } = await twoWon();
+    const books = await booksOf(t);
+    const existing = await books.upsertCustomer({
+      displayName: "Example Robotics, LLC",
+      companyName: "Example Robotics",
+      email: "ap@example.com",
+    });
+    // Typed once, on a download for the other quote.
+    const file = await api(t.path(`/quotes/${b.id}/quickbooks.csv`), {
+      method: "POST",
+      as: t.userId,
+      json: { choices: [], dueDays: 30, customerName: "Example Robotics, LLC" },
+    });
+    expect(file.status).toBe(200);
+    expect((await card(t, a.id)).booksCustomer).toBe("Example Robotics, LLC");
+
+    const upserts = books.calls.filter((c) => c.method === "upsertCustomer").length;
+    const sent = await json<QuoteQuickBooksDto>(send(t, a.id));
+    const customer = await customerOf(t, sent);
+    expect(customer?.id).toBe(existing.id);
+    // Found, not upserted: the shop's record keeps its own company name and email.
+    expect(books.calls.filter((c) => c.method === "upsertCustomer").length).toBe(upserts);
+    expect(customer).toMatchObject({ companyName: "Example Robotics", email: "ap@example.com" });
+    // No second customer under the quote's spelling.
+    expect([...books.customers.values()].map((c) => c.displayName)).toEqual([
+      "Example Robotics, LLC",
+    ]);
+  });
+
+  it("adds a name typed on the send, with the quote's company, and remembers it", async () => {
+    const { t, a, b } = await twoWon();
+    const sent = await json<QuoteQuickBooksDto>(sendAs(t, a.id, "  Example   Robotics West "));
+    expect(await customerOf(t, sent)).toMatchObject({
+      displayName: "Example Robotics West",
+      companyName: "Example Robotics LLC",
+    });
+    // Remembered for the customer's next quote, sent or downloaded.
+    expect((await card(t, b.id)).booksCustomer).toBe("Example Robotics West");
+    const next = await json<QuoteQuickBooksDto>(send(t, b.id));
+    expect((await customerOf(t, next))?.displayName).toBe("Example Robotics West");
+  });
+
+  it("goes back to the quote's company on a blank name, and forgets the remembered one", async () => {
+    const { t, a, b } = await twoWon();
+    await json(sendAs(t, a.id, "Example Robotics West"));
+    const sent = await json<QuoteQuickBooksDto>(sendAs(t, b.id, ""));
+    expect((await customerOf(t, sent))?.displayName).toBe("Example Robotics LLC");
+    expect((await card(t, a.id)).booksCustomer).toBeNull();
+  });
+
+  it("sends a Customer:Job name to the job QuickBooks has, and never creates one", async () => {
+    const { t, a } = await twoWon();
+    const books = await booksOf(t);
+    const missing = await sendAs(t, a.id, "Example Robotics:Line 4 retrofit");
+    expect(missing.status).toBe(409);
+    expect(await missing.text()).toContain('no customer or job named \\"Line 4 retrofit\\"');
+    expect(books.customers.size).toBe(0);
+    expect(books.invoices.size).toBe(0);
+    // A refused send remembers nothing.
+    expect((await card(t, a.id)).booksCustomer).toBeNull();
+
+    // QuickBooks Online keeps a job's own name unique; the fake stands one in by that name.
+    const job = await books.upsertCustomer({ displayName: "Line 4 retrofit" });
+    const sent = await json<QuoteQuickBooksDto>(
+      sendAs(t, a.id, "Example Robotics:Line 4 retrofit"),
+    );
+    expect((await customerOf(t, sent))?.id).toBe(job.id);
+    expect(books.customers.size).toBe(1);
+    expect((await card(t, a.id)).booksCustomer).toBe("Example Robotics:Line 4 retrofit");
+  });
+
+  it("refuses a name over 41 characters", async () => {
+    const { t, a } = await twoWon();
+    const res = await sendAs(t, a.id, "x".repeat(42));
+    expect(res.status).toBe(400);
+    expect((await booksOf(t)).invoices.size).toBe(0);
+  });
+});
+
+describe("the company's customer list for the send card", () => {
+  const customers = (t: Tenant, as = t.userId) => api(t.path("/quickbooks/customers"), { as });
+
+  it("lists customers and jobs by full name for estimators, after a connection", async () => {
+    const { t } = await setup();
+    expect((await customers(t)).status).toBe(409);
+    await connect(t);
+    const books = await booksOf(t);
+    const acme = await books.upsertCustomer({
+      displayName: "Example Robotics, LLC",
+      companyName: "Example Robotics",
+    });
+    books.addJob(acme.id, "Line 4 retrofit");
+    await books.upsertCustomer({ displayName: "Zed Machine" });
+    const estimator = await addMember(t.orgId, "estimator");
+    const d = await json<QuickBooksCustomersDto>(customers(t, estimator));
+    expect(d).toEqual({
+      customers: [
+        { name: "Example Robotics, LLC", company: "Example Robotics", job: false },
+        { name: "Example Robotics, LLC:Line 4 retrofit", company: null, job: true },
+        { name: "Zed Machine", company: null, job: false },
+      ],
+      truncated: false,
+    });
+    // Reading the list changes nothing in the books.
+    expect(books.customers.size).toBe(3);
+  });
+
+  it("is refused for a viewer and across shops", async () => {
+    const { t } = await setup();
+    await connect(t);
+    const viewer = await addMember(t.orgId, "viewer");
+    expect((await customers(t, viewer)).status).toBe(403);
+    const other = await setupTenant();
+    const res = await api(t.path("/quickbooks/customers"), { as: other.userId });
+    expect(res.status).toBe(404);
+  });
+
+  it("sends to a job picked from the list", async () => {
+    const { t, one } = await setup();
+    const q = await quoteWith(t, [{ partNumber: "BRK-1001", inputs: one([25]) }]);
+    await win(t, q.id);
+    await connect(t);
+    const books = await booksOf(t);
+    const acme = await books.upsertCustomer({ displayName: "Example Robotics, LLC" });
+    const job = books.addJob(acme.id, "Line 4 retrofit");
+    const { customers: list } = await json<QuickBooksCustomersDto>(customers(t));
+    const picked = list.find((c) => c.job)?.name ?? "";
+    const sent = await json<QuoteQuickBooksDto>(
+      api(t.path(`/quotes/${q.id}/quickbooks`), {
+        method: "POST",
+        as: t.userId,
+        json: { choices: [], customerName: picked },
+      }),
+    );
+    const inv = [...books.invoices.values()].find((i) => i.docNumber === sent.invoice?.docNumber);
+    expect(inv?.customerId).toBe(job.id);
+    expect(books.customers.size).toBe(2);
   });
 });
 
@@ -494,7 +665,7 @@ describe("Won quote as a QuickBooks import file", () => {
       "Invoice No,Customer,Invoice Date,Due Date,Product/Service,Description,Qty,Rate,Amount,Message on invoice",
     );
     const dollars = (c: number) => (c / 100).toFixed(2);
-    const memo = `Your PO PO-7781. Per our quote Q-${q.quoteNumber}.`;
+    const memo = `Your PO PO-7781. Work order 1001. Per our quote Q-${q.quoteNumber}.`;
     expect(rows.slice(1).map((r) => r.split(",").slice(4, 9))).toEqual([
       ["Machined parts", '"BRK-1001 Rev B', ' Motor bracket"', "50", dollars(brk50.unitPriceCents)],
       [
@@ -543,5 +714,112 @@ describe("Won quote as a QuickBooks import file", () => {
       json: { choices: [], dueDays: 30 },
     });
     expect(own.status).toBe(404);
+  });
+});
+
+describe("Won quote as a QuickBooks Desktop IIF file", () => {
+  const iif = (t: Tenant, quoteId: string, body: unknown, as = t.userId) =>
+    api(t.path(`/quotes/${quoteId}/quickbooks.iif`), { method: "POST", as, json: body });
+
+  it("downloads a balanced IIF invoice in the shop's names, for any member, and records nothing", async () => {
+    const { t, one } = await setup();
+    const q = await quoteWith(t, [
+      { partNumber: "BRK-1001", inputs: one([50]) },
+      { partNumber: "SPC-220", inputs: one([10, 100]) },
+    ]);
+    const [brk, spc] = q.lines;
+    const spc100 = spc?.breaks?.find((b) => b.quantity === 100);
+    const brk50 = brk?.breaks?.[0];
+    if (!brk || !spc || !spc100 || !brk50) throw new Error("lines not priced");
+
+    expect((await iif(t, q.id, { choices: [], dueDays: 30 })).status).toBe(409);
+    await win(t, q.id);
+    const unpicked = await iif(t, q.id, { choices: [], dueDays: 30 });
+    expect(unpicked.status).toBe(400);
+    expect(await unpicked.text()).toContain("SPC-220");
+    // Longer than QuickBooks Desktop keeps: refused by the schema, never cut short.
+    expect(
+      (
+        await iif(t, q.id, {
+          choices: [{ lineId: spc.id, quantity: 100 }],
+          dueDays: 30,
+          customerName: "C".repeat(42),
+        })
+      ).status,
+    ).toBe(400);
+
+    const viewer = await addMember(t.orgId, "viewer");
+    const res = await iif(
+      t,
+      q.id,
+      {
+        choices: [{ lineId: spc.id, quantity: 100 }],
+        dueDays: 15,
+        customerName: "Example Robotics",
+        incomeAccount: "Sales:Machining",
+        terms: "Net 15",
+      },
+      viewer,
+    );
+    expect(res.status).toBe(200);
+    expect(res.headers.get("Content-Disposition")).toContain(
+      `invoice-Q${q.quoteNumber}-quickbooks-desktop.iif`,
+    );
+    const rows = (await res.text())
+      .trimEnd()
+      .split("\r\n")
+      .map((r) => r.split("\t"));
+    expect(rows.map((r) => r[0])).toEqual([
+      "!TRNS",
+      "!SPL",
+      "!ENDTRNS",
+      "TRNS",
+      "SPL",
+      "SPL",
+      "ENDTRNS",
+    ]);
+    const dollars = (c: number) => (c / 100).toFixed(2);
+    expect(rows[3]?.[5]).toBe("Example Robotics");
+    expect(rows[3]?.[6]).toBe(dollars(brk50.totalCents + spc100.totalCents));
+    expect(rows[3]?.[8]).toBe(
+      `Your PO PO-7781. Work order 1001. Per our quote Q-${q.quoteNumber}.`,
+    );
+    expect(rows[4]?.slice(4, 13)).toEqual([
+      "Sales:Machining",
+      "Example Robotics",
+      `-${dollars(brk50.totalCents)}`,
+      `Q${q.quoteNumber}`,
+      "BRK-1001 Rev B, Motor bracket",
+      "N",
+      "-50",
+      dollars(brk50.unitPriceCents),
+      "Machined parts",
+    ]);
+    expect(rows[5]?.[10]).toBe("-100");
+    // The terms go on the TRNS row by the due date, as the shop's Terms list names them.
+    expect(rows[0]?.slice(-2)).toEqual(["DUEDATE", "TERMS"]);
+    expect(rows[3]?.at(-1)).toBe("Net 15");
+    expect(rows[3]).toHaveLength(rows[0]?.length ?? 0);
+
+    const after = await json<QuoteQuickBooksDto>(
+      api(t.path(`/quotes/${q.id}/quickbooks`), { as: t.userId }),
+    );
+    expect(after.invoice).toBeNull();
+  });
+
+  it("is per shop", async () => {
+    const { t, one } = await setup();
+    const q = await quoteWith(t, [{ partNumber: "BRK-1001", inputs: one([50]) }]);
+    await win(t, q.id);
+    const other = await setupTenant();
+    expect((await iif(other, q.id, { choices: [], dueDays: 30 })).status).toBe(404);
+  });
+
+  it("refuses terms longer than QuickBooks Desktop keeps", async () => {
+    const { t, one } = await setup();
+    const q = await quoteWith(t, [{ partNumber: "BRK-1001", inputs: one([50]) }]);
+    await win(t, q.id);
+    const res = await iif(t, q.id, { choices: [], dueDays: 30, terms: "T".repeat(32) });
+    expect(res.status).toBe(400);
   });
 });

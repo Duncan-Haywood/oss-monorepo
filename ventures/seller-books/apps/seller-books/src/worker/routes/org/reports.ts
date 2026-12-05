@@ -7,9 +7,10 @@ import {
   PLATFORM_LABELS,
   PLATFORMS,
   type Platform,
+  ROLE_RANK,
   type SaleChannel,
 } from "@shared/enums";
-import { estimate } from "@shared/estimated-tax";
+import { estimate, FILINGS } from "@shared/estimated-tax";
 import { reconcile1099k } from "@shared/reconcile-1099k";
 import { reconcilePayouts } from "@shared/reconcile-payouts";
 import { salesTaxCsvRows, sellerSalesTaxRows } from "@shared/sales-tax";
@@ -21,12 +22,18 @@ import { badRequest, notFound } from "../../lib/errors";
 import { validate } from "../../lib/validate";
 import { zip } from "../../lib/zip";
 import { requireRole } from "../../middleware/tenant";
+import {
+  calendarFeedStatus,
+  deleteCalendarFeed,
+  resetCalendarFeed,
+} from "../../services/books/estimate-calendar";
 import { getReminderSetting, setReminder } from "../../services/books/estimate-reminders";
 import {
   deleteEstimateSettings,
   getEstimateSettings,
   putEstimateSettings,
 } from "../../services/books/estimate-settings";
+import { f8829Text } from "../../services/books/form-8829";
 import {
   buildJournal,
   DEFAULT_JOURNAL_ACCOUNTS,
@@ -39,18 +46,23 @@ import {
   purchaseReceiptZipName,
   yearPurchaseReceipts,
 } from "../../services/books/purchase-receipts";
+import type { Form8995Figures } from "../../services/books/qbi-carryforward";
 import { receiptBytes, receiptZipName, yearReceipts } from "../../services/books/receipts";
 import type { ScWorksheet } from "../../services/books/schedule-c";
 import {
   deleteFiledInventory,
   deleteHomeOffice,
+  deleteVehicle,
   getFiledInventory,
   getHomeOffice,
+  getVehicle,
   pnlReport,
   pricingReport,
   profitToDateByPeriod,
   putFiledInventory,
   putHomeOffice,
+  putVehicle,
+  qbiCarryIn,
   salesLedger,
   scheduleCWorksheet,
   stockReport,
@@ -58,6 +70,7 @@ import {
   yearEndInventory,
   yearEndTrips,
 } from "../../services/books/service";
+import type { PartIV } from "../../services/books/vehicle";
 import { mileageNote, scheduleCPdf } from "../../services/books/worksheet-pdf";
 import {
   type CsvRow,
@@ -74,6 +87,14 @@ import { MAX_IMPORT_BYTES } from "./imports";
 import { isoDate } from "./schemas";
 
 const routes = new Hono<AppEnv>();
+
+/**
+ * Whether the member may read the taxpayer's saved figures (wages, typed QBI carry-ins), which are owner and
+ * admin only (the estimated-tax settings routes below). Anything worked out from them is too.
+ */
+const saved = (c: { var: AppEnv["Variables"] }) => ({
+  savedFigures: ROLE_RANK[c.var.tenant.role] >= ROLE_RANK.admin,
+});
 
 routes.get("/pnl", validate("query", z.object({ from: isoDate, to: isoDate })), async (c) => {
   const { from, to } = c.req.valid("query");
@@ -186,15 +207,45 @@ const scQuery = z.object({
 // Business use of the home for one tax year (Schedule C line 30, simplified method), saved with the shop
 // so the worksheet and its CSV carry it. Months are 1..12, each one with 15 or more days of business use.
 const yearParam = z.object({ year: z.coerce.number().int().min(2000).max(2100) });
+const cents8829 = z.number().int().min(0).max(1_000_000_000).default(0);
 const homeOfficeBody = z
   .object({
     officeSqft: z.number().int().min(1).max(100_000),
     homeSqft: z.number().int().min(1).max(1_000_000).nullable().default(null),
     months: z.array(z.number().int().min(1).max(12)).min(1).max(12),
+    /** Form 8829 (regular method) figures in cents; omitted or null = the simplified method. */
+    regular: z
+      .object({
+        itemizes: z.boolean(),
+        mortgageInterestCents: cents8829,
+        realEstateTaxesCents: cents8829,
+        insuranceCents: cents8829,
+        rentCents: cents8829,
+        repairsCents: cents8829,
+        utilitiesCents: cents8829,
+        otherCents: cents8829,
+        directRepairsCents: cents8829,
+        carryoverOperatingCents: cents8829,
+        carryoverDepreciationCents: cents8829,
+        depreciation: z
+          .object({
+            basisCents: z.number().int().min(0).max(10_000_000_000),
+            landCents: z.number().int().min(0).max(10_000_000_000),
+            firstUsed: z.string().regex(/^(19|20)\d{2}-(0[1-9]|1[0-2])$/, "Use YYYY-MM"),
+          })
+          .nullable()
+          .default(null),
+      })
+      .nullable()
+      .default(null),
   })
   .refine((b) => b.homeSqft == null || b.officeSqft <= b.homeSqft, {
     message: "The business area cannot be larger than the whole home",
     path: ["officeSqft"],
+  })
+  .refine((b) => b.regular == null || b.homeSqft != null, {
+    message: "Form 8829 needs the whole home's square feet",
+    path: ["homeSqft"],
   });
 
 routes.get("/home-office/:year", validate("param", yearParam), async (c) => {
@@ -227,6 +278,65 @@ routes.delete(
     return c.json({ ok: true });
   },
 );
+
+// The vehicle behind line 9 for one tax year (Schedule C Part IV, services/books/vehicle.ts): line 43, the
+// year's total and commuting miles (44b, 44c) and the yes/no answers 45 to 47b. Business miles (44a) stay
+// the mileage log's. Every field may be left out (null) and filled in later.
+const milesIn = z.number().finite().min(0).max(10_000_000).nullable().default(null);
+const answer = z.boolean().nullable().default(null);
+const vehicleBody = z
+  .object({
+    placedInService: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .refine((d) => {
+        const [y, m, day] = d.split("-").map(Number) as [number, number, number];
+        const t = new Date(Date.UTC(y, m - 1, day));
+        return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === day;
+      }, "Not a calendar date")
+      .nullable()
+      .default(null),
+    odometerStart: milesIn,
+    odometerEnd: milesIn,
+    totalMiles: milesIn,
+    commuteMiles: milesIn,
+    offDutyPersonalUse: answer,
+    anotherVehicle: answer,
+    evidence: answer,
+    evidenceWritten: answer,
+  })
+  .refine(
+    (b) => b.odometerStart == null || b.odometerEnd == null || b.odometerEnd >= b.odometerStart,
+    {
+      message: "The odometer at the end of the year cannot be lower than at the start",
+      path: ["odometerEnd"],
+    },
+  );
+
+routes.get("/vehicle/:year", validate("param", yearParam), async (c) => {
+  const { year } = c.req.valid("param");
+  return c.json({ year, vehicle: await getVehicle(c.var.ctx, c.var.tenant.orgId, year) });
+});
+
+routes.put(
+  "/vehicle/:year",
+  requireRole("editor"),
+  validate("param", yearParam),
+  validate("json", vehicleBody),
+  async (c) => {
+    const { year } = c.req.valid("param");
+    await putVehicle(c.var.ctx, c.var.tenant.orgId, year, c.req.valid("json"));
+    return c.json({ year, vehicle: await getVehicle(c.var.ctx, c.var.tenant.orgId, year) });
+  },
+);
+
+routes.delete("/vehicle/:year", requireRole("editor"), validate("param", yearParam), async (c) => {
+  const { year } = c.req.valid("param");
+  if (!(await deleteVehicle(c.var.ctx, c.var.tenant.orgId, year))) {
+    throw notFound("Vehicle entry");
+  }
+  return c.json({ ok: true });
+});
 
 // Line 41 (inventory at end of year) as filed on the seller's return for one tax year. The next year's
 // worksheet uses it as line 35 and checks it against the books. Dollars in, cents stored.
@@ -267,7 +377,13 @@ routes.delete(
 routes.get("/schedule-c", validate("query", scQuery), async (c) => {
   const q = c.req.valid("query");
   return c.json(
-    await scheduleCWorksheet(c.var.ctx, c.var.tenant.orgId, q.year, q.mileageRate ?? null),
+    await scheduleCWorksheet(
+      c.var.ctx,
+      c.var.tenant.orgId,
+      q.year,
+      q.mileageRate ?? null,
+      saved(c),
+    ),
   );
 });
 
@@ -283,13 +399,17 @@ const etBody = z.object({
   asOf: isoDate.optional(),
   /** Cents per mile, as on the Schedule C page. */
   mileageRate: z.number().min(0).max(500).optional(),
-  filing: z.enum(["single", "mfj", "hoh"]).default("single"),
+  filing: z.enum(FILINGS).default("single"),
   /** Dollars. */
   wages: dollarsIn.min(0).default(0),
   otherIncome: dollarsIn.default(0),
   withholding: dollarsIn.min(0).default(0),
   priorYearTax: dollarsIn.min(0).nullable().optional(),
   priorAgiOver150k: z.boolean().default(false),
+  /** Last year's AGI, dollars (Form 1040 line 11); when given it decides the 110% rule, not the checkbox. */
+  priorYearAgi: dollarsIn.nullable().optional(),
+  /** Qualified business loss carried in (Form 8995 line 3), dollars; null or left out = from the books. */
+  qbiLossCarryforward: dollarsIn.min(0).nullable().optional(),
   /** Dollars paid toward each of the four dates. */
   paid: z.array(dollarsIn.min(0)).max(4).default([]),
 });
@@ -298,13 +418,10 @@ routes.post("/estimated-tax", validate("json", etBody), async (c) => {
   const q = c.req.valid("json");
   const asOf = q.asOf ?? new Date().toISOString().slice(0, 10);
   const cents = (d: number) => Math.round(d * 100);
-  const books = await profitToDateByPeriod(
-    c.var.ctx,
-    c.var.tenant.orgId,
-    q.year,
-    asOf,
-    q.mileageRate ?? null,
-  );
+  const [books, carry] = await Promise.all([
+    profitToDateByPeriod(c.var.ctx, c.var.tenant.orgId, q.year, asOf, q.mileageRate ?? null),
+    qbiCarryIn(c.var.ctx, c.var.tenant.orgId, q.year, q.qbiLossCarryforward ?? null, saved(c)),
+  ]);
   const est = estimate({
     year: q.year,
     asOf,
@@ -314,15 +431,18 @@ routes.post("/estimated-tax", validate("json", etBody), async (c) => {
     withholding: cents(q.withholding),
     priorYearTax: q.priorYearTax == null ? null : cents(q.priorYearTax),
     priorAgiOver150k: q.priorAgiOver150k,
+    priorYearAgi: q.priorYearAgi == null ? null : cents(q.priorYearAgi),
     paid: q.paid.map(cents),
     profitToDate: books.profitToDate,
     homeOffice: books.homeOffice != null,
+    qbiLossCarryforward: carry.cents,
   });
   return c.json({
     ...est,
     rows: est.rows.map((r, i) => ({ ...r, homeOfficeToDate: books.homeOfficeToDate[i] ?? null })),
     homeOffice: books.homeOffice,
-    warnings: [...est.warnings, ...books.warnings],
+    qbiLossCarryIn: carry,
+    warnings: [...est.warnings, ...carry.warnings, ...books.warnings],
   });
 });
 
@@ -331,13 +451,15 @@ routes.post("/estimated-tax", validate("json", etBody), async (c) => {
 // shop's books, so an editor or viewer keeps using the page with figures that stay in their browser.
 // The calculation above still takes its figures in the POST body; this only stores them.
 const estimateSettingsBody = z.object({
-  filing: z.enum(["single", "mfj", "hoh"]),
+  filing: z.enum(FILINGS),
   wages: dollarsIn.min(0),
   otherIncome: dollarsIn,
   withholding: dollarsIn.min(0),
   priorYearTax: dollarsIn.min(0).nullable(),
   priorAgiOver150k: z.boolean(),
+  priorYearAgi: dollarsIn.nullable().default(null),
   mileageRate: z.number().min(0).max(500).nullable(),
+  qbiLossCarryforward: dollarsIn.min(0).nullable().default(null),
   paid: z.tuple([dollarsIn.min(0), dollarsIn.min(0), dollarsIn.min(0), dollarsIn.min(0)]),
 });
 
@@ -382,6 +504,17 @@ routes.delete(
   },
 );
 
+// The one mileage rate saved with a year's estimated-tax figures, alone, for every member. The Schedule C page
+// fills its rate box from it, and an earlier year's Form 8829 carryover into a later year is priced at it
+// (services/books/service.ts, `priorForm8829Carryover`), whose note already names it on every member's
+// worksheet. So an editor or viewer sees line 9 at the same rate; the rest of the saved figures (wages,
+// withholding, last year's tax) stay owner and admin only, above.
+routes.get("/mileage-rate/:year", validate("param", yearParam), async (c) => {
+  const { year } = c.req.valid("param");
+  const s = await getEstimateSettings(c.var.ctx, c.var.tenant.orgId, year);
+  return c.json({ year, mileageRate: s?.mileageRate ?? null });
+});
+
 // The 1040-ES reminder email for the signed-in member (services/books/estimate-reminders.ts): on or off,
 // the next due date and the day its reminder goes out. Owner and admins only, like the saved figures the
 // amount in it comes from.
@@ -400,6 +533,23 @@ routes.put(
     return c.json(await setReminder(c.var.ctx, t.orgId, t.userId, enabled));
   },
 );
+
+// The same dates and amounts as a link a calendar app subscribes to (services/books/estimate-calendar.ts):
+// one per owner or admin, made, reset and turned off by that member; the link is shown only once.
+routes.get("/estimated-tax/calendar-feed", requireRole("admin"), async (c) => {
+  const t = c.var.tenant;
+  return c.json(await calendarFeedStatus(c.var.ctx, t.orgId, t.userId));
+});
+
+routes.post("/estimated-tax/calendar-feed", requireRole("admin"), async (c) => {
+  const t = c.var.tenant;
+  return c.json(await resetCalendarFeed(c.var.ctx, t.orgId, t.userId), 201);
+});
+
+routes.delete("/estimated-tax/calendar-feed", requireRole("admin"), async (c) => {
+  const t = c.var.tenant;
+  return c.json(await deleteCalendarFeed(c.var.ctx, t.orgId, t.userId));
+});
 
 // A platform's Form 1099-K against the books. The form's figures come in the POST body and nothing is
 // stored, as with the estimated-tax calculation above.
@@ -474,9 +624,20 @@ routes.post("/payout-reconcile", validate("json", payoutBody), async (c) => {
 const dollars = (cents: number | null) => (cents == null ? "" : (cents / 100).toFixed(2));
 
 function scheduleCCsvRows(
-  ws: ScWorksheet & { businessMiles: number },
+  ws: ScWorksheet & { businessMiles: number; partIV?: PartIV; form8995?: Form8995Figures },
   mileageRate: number | null,
 ): CsvRow[] {
+  const partIVRows: CsvRow[] = ws.partIV
+    ? ws.partIV.lines.map((l) => [
+        "IV",
+        l.line,
+        l.label,
+        l.value ?? "",
+        l.line === "44a"
+          ? [l.note, mileageNote(mileageRate)].filter(Boolean).join(" ")
+          : (l.note ?? ""),
+      ])
+    : [["IV", "44a", "Business miles", ws.businessMiles.toFixed(1), mileageNote(mileageRate)]];
   return [
     [`Schedule C worksheet ${ws.year}`],
     [ws.disclaimer],
@@ -485,14 +646,76 @@ function scheduleCCsvRows(
     ...ws.lines.map((l) => ["I/II", l.line, l.label, dollars(l.amountCents), l.note ?? ""]),
     ...ws.partIII.map((l) => ["III", l.line, l.label, dollars(l.amountCents), l.note ?? ""]),
     ...ws.otherExpenses.map((l) => ["V", l.line, l.label, dollars(l.amountCents), ""]),
-    ["IV", "44a", "Business miles", ws.businessMiles.toFixed(1), mileageNote(mileageRate)],
+    ...partIVRows,
+    ...(ws.form8829
+      ? [
+          [],
+          [`Form 8829 ${ws.year} (regular method; line 36 is line 30 above)`],
+          ...ws.form8829.lines.map((l) => ["8829", l.line, l.label, f8829Text(l), l.note ?? ""]),
+          [
+            "8829",
+            "",
+            "Simplified method for the same space, for comparison",
+            dollars(ws.form8829.simplifiedCents),
+            "",
+          ],
+        ]
+      : []),
+    ...donationCsvRows(ws.donations),
+    ...(ws.form8995
+      ? [
+          [],
+          [`Form 8995 ${ws.year}, this business (lines 5 to 15 need the whole return)`],
+          ...ws.form8995.lines.map((l) => [
+            "8995",
+            l.line,
+            l.label,
+            dollars(l.amountCents),
+            l.note ?? "",
+          ]),
+        ]
+      : []),
     ...ws.warnings.map((w) => ["", "", "Warning", "", w]),
+  ];
+}
+
+/** The donations list (Publication 526) under the worksheet: one row per item, with its ceiling. */
+function donationCsvRows(d: ScWorksheet["donations"]): CsvRow[] {
+  if (!d) return [];
+  return [
+    [],
+    [
+      "Donations",
+      "Donated",
+      "Item",
+      "Cost (USD)",
+      "Value (USD)",
+      "From opening inventory",
+      "Most a charitable deduction can be (USD)",
+    ],
+    ...d.items.map((i) => [
+      "",
+      i.donatedDate,
+      i.sku ? `${i.title} (${i.sku})` : i.title,
+      dollars(i.costCents),
+      dollars(i.valueCents),
+      i.fromOpening ? "yes" : "no",
+      dollars(i.deductibleCents),
+    ]),
+    ["", "", "Total", dollars(d.costCents), "", "", dollars(d.deductibleCents)],
+    [],
   ];
 }
 
 routes.get("/schedule-c.csv", validate("query", scQuery), async (c) => {
   const q = c.req.valid("query");
-  const ws = await scheduleCWorksheet(c.var.ctx, c.var.tenant.orgId, q.year, q.mileageRate ?? null);
+  const ws = await scheduleCWorksheet(
+    c.var.ctx,
+    c.var.tenant.orgId,
+    q.year,
+    q.mileageRate ?? null,
+    saved(c),
+  );
   return new Response(toCsv(scheduleCCsvRows(ws, q.mileageRate ?? null)), {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
@@ -515,7 +738,7 @@ routes.get("/schedule-c.pdf", validate("query", scQuery), async (c) => {
   const q = c.req.valid("query");
   const rate = q.mileageRate ?? null;
   const [ws, name] = await Promise.all([
-    scheduleCWorksheet(c.var.ctx, c.var.tenant.orgId, q.year, rate),
+    scheduleCWorksheet(c.var.ctx, c.var.tenant.orgId, q.year, rate, saved(c)),
     shopName(c),
   ]);
   return new Response(scheduleCPdf({ worksheet: ws, shopName: name, mileageRate: rate }), {
@@ -580,7 +803,7 @@ routes.get("/year-end.zip", validate("query", scQuery), async (c) => {
   const platformLabel = (p: string) => PLATFORM_LABELS[p as Platform] ?? p;
   const [ws, items, trips, expenseRows, ledger, name, receiptRows, purchaseRows] =
     await Promise.all([
-      scheduleCWorksheet(ctx, orgId, q.year, rate),
+      scheduleCWorksheet(ctx, orgId, q.year, rate, saved(c)),
       yearEndInventory(ctx, orgId, q.year),
       yearEndTrips(ctx, orgId, q.year),
       yearEndExpenses(ctx, orgId, q.year),
@@ -640,11 +863,13 @@ routes.get("/year-end.zip", validate("query", scQuery), async (c) => {
     receipts: {
       files: receiptRows.length,
       expenses: new Set(receiptRows.map((r) => r.expenseId)).size,
+      rebuilt: receiptRows.filter((r) => r.rebuilt).map(receiptZipName),
     },
     purchaseReceipts: {
       files: purchaseRows.length,
       lots: new Set(purchaseRows.flatMap((r) => (r.lotId ? [r.lotId] : []))).size,
       items: new Set(purchaseRows.flatMap((r) => (r.itemId ? [r.itemId] : []))).size,
+      rebuilt: purchaseRows.filter((r) => r.rebuilt).map(purchaseReceiptZipName),
     },
   });
   const body = zip([

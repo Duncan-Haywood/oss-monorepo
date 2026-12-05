@@ -43,6 +43,34 @@ failures and 17 skipped (before: 2,392 tests, 1 failure from this container's pd
 150 skipped), plus 298 `pro/` and 27 worker tests passing. The 17 left need `node build-schematron.mjs`,
 which clones upstream repositories and runs Saxon; the free CI doesn't run it either.
 
+## 2026-11-28: the checker fixes ported (PR einvoice-pro-free-fixes)
+
+Six of the items below are now in the paid copy, each with the free edition's test appended to the
+paid test file of the same name (or, for rounding, `large-amount-rounding.test.mjs` copied whole):
+
+- dates: `period.mjs`'s strict `parseIsoDate` (ASCII digits, years 1-99 kept), now the one copy that
+  `terms.mjs` and `checks.mjs` import;
+- cents: `numbers.mjs` `roundHalfUpToCents` with the 2026-11-28 reaudit's 10^13-unit fix, imported by
+  `checks.mjs`, `adjustment.mjs`, `breakdown.mjs` and `linenet.mjs` instead of four local copies
+  (`cfdi.mjs` and `repair-ubl.mjs` keep their own n-decimal roundings, as the free tree does);
+- `creditlink.mjs`: the gross read by `parseDecimal`, so hex, binary and 1e15+ add nothing;
+- `adjustment.mjs`: a negative invoice may carry its sign on the header base;
+- Verifactu: chain findings matched by the whole IDFactura label (F1 no longer takes F10's);
+- `server.mjs`: a non-string batch document name is a 400;
+- and the blocking INV-038 fix text gives the tax with two decimals (`38.00`, not `38`), so the
+  committed `sample-audit-pack.html` was rebuilt.
+
+Probe, the same as above: the free tests for these modules copied into a copy of the paid tree.
+On `origin/main` 6 of 125 failed; with the port, 0 (the Python parity test, which needs the free
+edition's Python package, left out both times). Paid suites after the port: checker 2,418 pass,
+17 skipped, 0 fail; `pro/` and `worker/` 331 of 331.
+
+Still open from the list below: the Python parity tests (`adjustment-parity`, `date-parity`) need
+the free tree's Python CLI, which the paid edition does not ship; `mandate-calendar.mjs` and
+`whichapplies.mjs` (page and CLI only); the page-only items. `breakdown.mjs`'s BR-CO-17 tolerance
+has diverged on both sides on purpose (the paid side scopes it by BT-24 to EN 16931 files, the free
+side by `cenRules`), so neither copy was overwritten.
+
 ## What is still open: free tests that fail on the paid code
 
 Probe: every free `*.test.mjs` copied into the paid tree and run. Leaving out the expected failures
@@ -63,3 +91,47 @@ these fail. Each needs reading before porting, because the paid side may have di
 A one-off copy won't stop new drift. The lasting fix is one shared checker that both editions
 import, or a check that fails when a shared file changes on one side only. That is worth a process
 item if a third run finds this.
+
+## 2026-11-30: third pass (port-fr-units-rules, PR #20539; einvoice-edition-drift-fr009-fr010-inv069)
+
+`platform/ci/edition_drift.py` (PR #20535) now lists the drift, and two runs read it within minutes
+of each other: FR-009, FR-010 and INV-069 were only in the free edition, all three blocking (the
+platforms refuse the invoice while the paid workspace's built-in checks passed it). PR #20539 ported
+the checks under the slug `port-fr-units-rules`; this run claimed a different slug for the same
+list, built the same port, and found the overlap only at merge time. What this run kept is the part
+#20539 left: the creator (`generate.mjs`) reading units through `units.mjs` and the BR-DE-8/9
+buyer-address warning (`creator-units.test.mjs`).
+
+Lesson: when a tool hands every run the same list, claim slugs collide only when they are spelled
+the same. Before building from `edition_drift.py`, run `slug_dupe.py` with the rule ids themselves
+(e.g. `INV-069`), not only a slug.
+
+Two traps for the next port: `pro/explain.test.mjs` fails until every emitted id has a template, and
+`rule-reference-page.test.mjs` fails until the id has a row on
+`what-does-this-e-invoice-error-code-mean.html`. Run the whole root suite, not just the new file.
+
+Still drifted (`edition_drift.py --slug einvoice-preflight --limit 0`): `assertCompleteXml` (truncated
+XML) in the UBL/CII readers, and edits to `breakdown.mjs`, `page-engine.mjs` and
+`plain-schematron.mjs`. Read each free commit since 2026-11-24 for those files.
+
+## 2026-11-30: fourth pass (port-breakdown-checks-2026-11-30)
+
+Ported, with tests appended to the paid test file of the same name: `assertCompleteXml` (a cut-off
+UBL or CII file is refused with a plain message, in both readers; the paid copy finds a cut start tag
+with `lastIndexOf` instead of the free side's `/<[^>]*$/`, which backtracks once per `<` on a long
+file with no `>`), the decimal-comma XML-VALUE-01 message on the official-rules route, a sign check
+on the paid side's BR-CO-17 margin (a row tax with the opposite sign stays blocking; the paid BT-24
+scoping is unchanged), the mandate calendar's month names and impossible-day guard, and the
+`whichapplies.mjs` CLI's blank-turnover refusal. Paid suites after: checker 2,453 pass, 17 skipped
+(the same 17 that need `build-schematron.mjs`), 0 fail; `pro/` and `worker/` 346 of 346.
+
+Left on purpose: `national-sniff.mjs`, `abrasf.mjs`, `facturx.mjs`, `fa3.mjs`, `nfse.mjs` and
+`facturae.mjs`, where the paid copies already use the shared `xml-text.mjs` helpers
+(`declaresNamespace`, `stripXmlNoise`), so the free lines are the older form; `checks.mjs`'s
+`statedBreakdownTax` (the paid `breakdownTotalAgrees` covers the same BR-CO-14 case); the zero-rate
+margin (the paid side keeps 0 exact, as BR-Z/E/AE-09 do); the licence lines on page footers (the
+editions' licences differ by design); the page builders and `page-engine.mjs`.
+
+Next worth porting: `generate.mjs` (149 lines, the creator's AE exemption-reason and other draft
+warnings) and `facturx-pdf.mjs`'s France entry. Note `edition_drift.py --limit 0` prints no files
+(it reads 0 as "none", not "all"); use `--limit 100`.

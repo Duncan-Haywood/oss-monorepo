@@ -43,6 +43,13 @@ const unsubscribeRoute = createRoute({
   path: "/unsubscribe",
   component: UnsubscribePage,
 });
+// A T&M ticket's emailed signature link (pages/tm-sign.tsx): works signed out, for the GC's
+// representative who has no PayApps account.
+const tmSignRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/sign/tm/$token",
+  component: lazyRouteComponent(() => import("./pages/tm-sign"), "TmSignPage"),
+});
 const legalRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/legal/$key",
@@ -77,6 +84,16 @@ const documentsRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/orgs/$orgId/documents",
   component: lazyRouteComponent(() => import("./pages/documents"), "DocumentsPage"),
+});
+const oshaLogRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/orgs/$orgId/osha-log",
+  component: lazyRouteComponent(() => import("./pages/osha-log"), "OshaLogPage"),
+});
+const subInsuranceRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/orgs/$orgId/sub-insurance",
+  component: lazyRouteComponent(() => import("./pages/sub-insurance"), "SubInsurancePage"),
 });
 const teamRoute = createRoute({
   getParentRoute: () => rootRoute,
@@ -143,6 +160,11 @@ const timesheetsRoute = createRoute({
   path: "/orgs/$orgId/timesheets",
   component: lazyRouteComponent(() => import("./pages/timesheets"), "TimesheetsPage"),
 });
+const vendorsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/orgs/$orgId/vendors",
+  component: lazyRouteComponent(() => import("./pages/vendors"), "VendorsPage"),
+});
 const wipRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/orgs/$orgId/wip",
@@ -162,6 +184,7 @@ export const router = createRouter({
     verifyEmailRoute,
     invitationsRoute,
     unsubscribeRoute,
+    tmSignRoute,
     legalRoute,
     orgRoute,
     billingRoute,
@@ -169,6 +192,8 @@ export const router = createRouter({
     teamRoute,
     insuranceRoute,
     documentsRoute,
+    oshaLogRoute,
+    subInsuranceRoute,
     quickbooksRoute,
     projectRoute,
     jobCostRoute,
@@ -181,6 +206,7 @@ export const router = createRouter({
     dailyReportsRoute,
     tmTicketsRoute,
     wipRoute,
+    vendorsRoute,
     crewsRoute,
     timesheetsRoute,
     payAppRoute,

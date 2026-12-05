@@ -13,7 +13,7 @@
 // that counts workdays takes the calendar as an optional last argument: without it only weekends
 // are skipped, as before the calendar existed.
 
-import { addDays } from "./cash-report";
+import { addDays } from "./pay-dates";
 
 export const SCHEDULE_ANCHOR = "schedule";
 

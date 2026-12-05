@@ -7,13 +7,44 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test as nodeTest } from "node:test";
 import { fileURLToPath } from "node:url";
+import { ACCESS_LIST_FILE } from "../src/access-list.mjs";
 import { SHEET_FILE } from "../src/assessment-sheet.mjs";
+import { ASSET_FILE } from "../src/asset-inventory.mjs";
+import { AUDIT_LOG_FILE } from "../src/audit-log.mjs";
+import { AUDIT_SCHEDULE_FILE } from "../src/audit-schedule.mjs";
+import { AUTH_FILE } from "../src/authentication.mjs";
+import { BOUNDARY_FILE } from "../src/boundary-register.mjs";
 import { build, fileFor, htmlToText, normalizeBasePath, withBase } from "../src/build.mjs";
+import { CM_FILE } from "../src/config-management.mjs";
+import { COUNTERFEIT_FILE } from "../src/counterfeit-parts.mjs";
+import { DOC_LIST_FILE } from "../src/document-master-list.mjs";
+import { GAUGE_LOG_FILE } from "../src/gauge-log.mjs";
+import { IR_PLAN_FILE } from "../src/incident-plan.mjs";
 import { APP_URL, launchState } from "../src/launch.mjs";
+import { LP_FILE } from "../src/least-privilege.mjs";
+import { MAINTENANCE_FILE } from "../src/maintenance-log.mjs";
+import { MR_FILE } from "../src/management-review.mjs";
+import { MEDIA_LOG_FILE } from "../src/media-protection.mjs";
+import { SANITIZATION_FILE } from "../src/media-sanitization.mjs";
+import { MOBILE_FILE } from "../src/mobile-devices.mjs";
+import { NCR_LOG_FILE } from "../src/ncr-log.mjs";
+import { OFFBOARDING_FILE } from "../src/offboarding-checklist.mjs";
 import { buildPages, SHOTS } from "../src/pages.mjs";
+import { PATCH_LOG_FILE } from "../src/patch-antivirus-log.mjs";
+import { PHYSICAL_FILE } from "../src/physical-access.mjs";
 import { TEMPLATE_FILE } from "../src/poam-template.mjs";
+import { POLICY_FILE } from "../src/policy-templates.mjs";
+import { QO_FILE } from "../src/quality-objectives.mjs";
+import { REMOTE_FILE } from "../src/remote-access.mjs";
 import { CROSSWALK_FILE } from "../src/rev2-vs-rev3.mjs";
-import { JOBSHOP, SOURCES, STATUS_CHECKED } from "../src/site.mjs";
+import { RISK_FILE } from "../src/risk-assessment.mjs";
+import { SC_FILE } from "../src/sc-protection.mjs";
+import { CA_FILE } from "../src/security-assessment.mjs";
+import { GUIDES, JOBSHOP, SOURCES, STATUS_CHECKED } from "../src/site.mjs";
+import { SSP_FILE } from "../src/ssp-template.mjs";
+import { SUPPLIER_LIST_FILE } from "../src/supplier-list.mjs";
+import { TRAINING_FILE } from "../src/training-records.mjs";
+import { VISITOR_LOG_FILE } from "../src/visitor-log.mjs";
 
 const SITE = "https://marisstella.app/cmmc";
 const APP_DIR = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -143,7 +174,38 @@ for (const [mode, launch] of MODES) {
       `/${SHEET_FILE}`,
       ...(launch.open ? Object.values(SHOTS).map((s) => `/${s.file}`) : []),
       `/${TEMPLATE_FILE}`,
+      `/${SSP_FILE}`,
+      `/${GAUGE_LOG_FILE}`,
+      `/${NCR_LOG_FILE}`,
+      `/${AUDIT_SCHEDULE_FILE}`,
+      `/${COUNTERFEIT_FILE}`,
+      `/${MR_FILE}`,
+      `/${QO_FILE}`,
+      `/${DOC_LIST_FILE}`,
+      `/${SUPPLIER_LIST_FILE}`,
+      `/${TRAINING_FILE}`,
+      `/${OFFBOARDING_FILE}`,
+      `/${ASSET_FILE}`,
+      `/${VISITOR_LOG_FILE}`,
+      `/${ACCESS_LIST_FILE}`,
+      `/${BOUNDARY_FILE}`,
+      `/${PATCH_LOG_FILE}`,
+      `/${PHYSICAL_FILE}`,
+      `/${REMOTE_FILE}`,
+      `/${MAINTENANCE_FILE}`,
+      `/${AUTH_FILE}`,
+      `/${LP_FILE}`,
+      `/${CA_FILE}`,
+      `/${AUDIT_LOG_FILE}`,
+      `/${CM_FILE}`,
+      `/${SANITIZATION_FILE}`,
+      `/${MEDIA_LOG_FILE}`,
+      `/${MOBILE_FILE}`,
+      `/${SC_FILE}`,
+      `/${IR_PLAN_FILE}`,
+      `/${RISK_FILE}`,
       `/${CROSSWALK_FILE}`,
+      `/${POLICY_FILE}`,
     ]);
     if (launch.open)
       assert.ok(
@@ -207,9 +269,11 @@ for (const [mode, launch] of MODES) {
     /\bcmmc[- ]certified\b/i,
     /\bguaranteed (?:score|pass|compliance|certification)/i,
     /\b(?:we|it) guarantees?\b/i,
-    /\bendorsed by\b(?! the DoD or the Cyber AB)/i,
+    // "not affiliated with or endorsed by ..." is a denial (the Terms page says it of the DoD in full).
+    /(?<!\bnot affiliated with or )\bendorsed by\b(?! the DoD or the Cyber AB)/i,
     // NIST SP 800-171A 3.12.4[c], quoted word for word on the Level 2 requirements page.
-    /\b(?:approved|authorized|accredited) (?:by|C3PAO)\b(?! the designated authority as non-applicable)/i,
+    // 32 CFR 170.17 and 170.21's "an authorized or accredited C3PAO", quoted on the self vs C3PAO page.
+    /\b(?<!\bauthorized or )(?:approved|authorized|accredited) (?:by|C3PAO)\b(?! the designated authority as non-applicable)/i,
     /\bC3PAO (?:partner|approved)\b/i,
     /\bofficial (?:CMMC|DoD) (?:tool|partner|software)\b/i,
     /\btestimonial(?!s,)\b/i,
@@ -230,7 +294,7 @@ for (const [mode, launch] of MODES) {
     }
   });
 
-  test("external links are registered sources (or the sibling product)", () => {
+  test("external links are registered sources (or the sibling product, or a shared guide)", () => {
     // The host site's privacy policy, which /privacy points to for its Web Analytics.
     const allowed = new Set([
       ...SOURCES.map((s) => s.url),
@@ -249,7 +313,10 @@ for (const [mode, launch] of MODES) {
       const html = read(fileFor(p.path));
       for (const [, href] of html.matchAll(/<a [^>]*href="(https?:[^"]+)"/g))
         assert.ok(
-          allowed.has(href) || appLink(href),
+          allowed.has(href) ||
+            appLink(href) ||
+            (/^[a-z0-9-]+\.html$/.test(href.slice(GUIDES.url.length)) &&
+              href.startsWith(GUIDES.url)),
           `${p.path}: unregistered external link ${href}`,
         );
     }

@@ -22,6 +22,8 @@ function project(fields: Partial<ProjectDetailDto>): ProjectDetailDto {
     lastFurnishedOn: null,
     workCompletedOn: null,
     noticeOfCompletionOn: null,
+    noNoticeOfCompletion: false,
+    kyLienFiledOn: null,
     publicOwner: null,
     millerTier: null,
     retainagePctBps: 1000,
@@ -79,8 +81,11 @@ it("saves the state and last day through the job's PATCH", async () => {
     .spyOn(globalThis, "fetch")
     .mockResolvedValue(new Response("{}", { headers: { "content-type": "application/json" } }));
   show(project({}));
-  fireEvent.change(screen.getByLabelText("State the property is in (two letters)"), {
-    target: { value: "tx" },
+  fireEvent.change(screen.getByLabelText("State the property is in"), {
+    target: { value: "TX" },
+  });
+  fireEvent.change(screen.getByLabelText("Street address of the job"), {
+    target: { value: " 500 Congress Ave " },
   });
   fireEvent.change(screen.getByLabelText("Last day you furnished labor or materials"), {
     target: { value: "2026-10-31" },
@@ -92,13 +97,30 @@ it("saves the state and last day through the job's PATCH", async () => {
   expect(init.method).toBe("PATCH");
   expect(JSON.parse(String(init.body))).toEqual({
     lienState: "TX",
+    location: "500 Congress Ave",
+    propertyCounty: null,
+    propertyCity: null,
     lienResidential: false,
     lastFurnishedOn: "2026-10-31",
     workCompletedOn: null,
     noticeOfCompletionOn: null,
+    noNoticeOfCompletion: false,
+    kyLienFiledOn: null,
     publicOwner: null,
     millerTier: null,
   });
+});
+
+it("offers every state in a picker, counted states first, and keeps an unlisted saved code", () => {
+  show(project({ lienState: "PR" }));
+  const select = screen.getByLabelText("State the property is in") as unknown as HTMLSelectElement;
+  expect(select.value).toBe("PR");
+  const groups = [...select.querySelectorAll("optgroup")].map((g) => g.label);
+  expect(groups).toEqual(["Lien deadline counted", "No lien deadline in PayApps yet"]);
+  expect(select.querySelectorAll("optgroup option")).toHaveLength(51);
+  expect(
+    select.querySelector('optgroup[label="Lien deadline counted"] option[value="GA"]'),
+  ).toBeTruthy();
 });
 
 it("shows the Miller Act notice on a federal job, not a lien", () => {
@@ -176,7 +198,274 @@ it("leaves an acceptance-based step undated until the acceptance day is entered,
   });
 });
 
+it("dates a Kentucky public job's suit from the filing day, and saves the day only on a KY public job", async () => {
+  const fetchMock = vi
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValue(
+      new Response("{}", { status: 200, headers: { "content-type": "application/json" } }),
+    );
+  show(project({ publicOwner: "state_local", lienState: "KY", lastFurnishedOn: "2026-07-10" }));
+  // The delivery and the suit both wait on the filing day.
+  expect(
+    screen.getAllByText(/Not dated: PayApps needs the day you file the lien statement/),
+  ).toHaveLength(2);
+  fireEvent.change(
+    screen.getByLabelText("Day the lien statement was filed with the county clerk"),
+    {
+      target: { value: "2026-09-10" },
+    },
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+  const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+  expect(JSON.parse(String(init.body))).toMatchObject({
+    publicOwner: "state_local",
+    lienState: "KY",
+    kyLienFiledOn: "2026-09-10",
+  });
+  cleanup();
+  // Saved: the suit is dated six months on, and the filing step reads as done.
+  show(
+    project({
+      publicOwner: "state_local",
+      lienState: "KY",
+      lastFurnishedOn: "2026-07-10",
+      kyLienFiledOn: "2026-09-10",
+    }),
+  );
+  expect(screen.getByText(/Bring suit to enforce the lien .* by 2027-03-10/)).toBeTruthy();
+  expect(screen.getByText(/filed on 2026-09-10 \(KRS 376\.230\)/)).toBeTruthy();
+  // Another state's public job shows no filing field and saves null.
+  cleanup();
+  show(project({ publicOwner: "state_local", lienState: "VA" }));
+  expect(
+    screen.queryByLabelText("Day the lien statement was filed with the county clerk"),
+  ).toBeNull();
+});
+
 it("names the states it covers for a state it does not", () => {
-  show(project({ publicOwner: "state_local", lienState: "PA" }));
-  expect(screen.getByText(/does not list PA's bond claim steps yet/)).toBeTruthy();
+  show(project({ publicOwner: "state_local", lienState: "GA" }));
+  expect(screen.getByText(/does not list GA's bond claim steps yet/)).toBeTruthy();
+});
+
+it("saves California's 'none recorded' mark, and counts 90 days once the recording window has closed", async () => {
+  const fetchMock = vi
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValue(
+      new Response("{}", { status: 200, headers: { "content-type": "application/json" } }),
+    );
+  const accepted = addDays(today, -20);
+  const { unmount } = show(
+    project({
+      publicOwner: "state_local",
+      lienState: "CA",
+      millerTier: "second",
+      workCompletedOn: accepted,
+      noNoticeOfCompletion: true,
+    }),
+  );
+  // Twenty days after acceptance, the § 9204(a) window (15 days) has closed.
+  expect(screen.getAllByText(/You marked that no notice of completion was recorded/).length).toBe(
+    1,
+  );
+  expect(
+    screen.getAllByText(new RegExp(`${addDays(accepted, 90)}|90 days after completion`)).length,
+  ).toBeGreaterThan(0);
+  unmount();
+  show(project({ publicOwner: "state_local", lienState: "CA", workCompletedOn: accepted }));
+  fireEvent.click(screen.getByRole("checkbox", { name: /None was recorded/ }));
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+  const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+  expect(JSON.parse(String(init.body))).toMatchObject({
+    noticeOfCompletionOn: null,
+    noNoticeOfCompletion: true,
+  });
+});
+
+it("asks the property type on a private Missouri job and saves it with the job's dates", async () => {
+  const fetchMock = vi
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValue(new Response("{}", { headers: { "content-type": "application/json" } }));
+  show(project({}));
+  // Not asked until the state is one whose waiver form turns on it.
+  expect(screen.queryByLabelText("What kind of property")).toBeNull();
+  fireEvent.change(screen.getByLabelText("State the property is in"), {
+    target: { value: "MO" },
+  });
+  fireEvent.change(screen.getByLabelText("What kind of property"), {
+    target: { value: "new_residential" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+  const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+  expect(JSON.parse(String(init.body))).toMatchObject({
+    lienState: "MO",
+    propertyType: "new_residential",
+  });
+});
+
+it("keeps a saved property type changeable in another state, and never asks it on a public job", async () => {
+  const fetchMock = vi
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValue(new Response("{}", { headers: { "content-type": "application/json" } }));
+  show(project({ lienState: "KS", propertyType: "existing_residential" } as never));
+  const select = screen.getByLabelText("What kind of property") as unknown as HTMLSelectElement;
+  expect(select.value).toBe("existing_residential");
+  fireEvent.change(select, { target: { value: "" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+  const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+  expect(JSON.parse(String(init.body))).toMatchObject({ propertyType: null });
+  cleanup();
+  show(project({ publicOwner: "state_local", lienState: "MO" }));
+  expect(screen.queryByLabelText("What kind of property")).toBeNull();
+});
+
+it("asks about the notice of contract on a private Massachusetts job and saves the answer", async () => {
+  const fetchMock = vi
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValue(new Response("{}", { headers: { "content-type": "application/json" } }));
+  show(project({}));
+  // Not asked until the job is in Massachusetts.
+  expect(screen.queryByLabelText("Notice of contract filed or recorded")).toBeNull();
+  fireEvent.change(screen.getByLabelText("State the property is in"), {
+    target: { value: "MA" },
+  });
+  fireEvent.change(screen.getByLabelText("Notice of contract filed or recorded"), {
+    target: { value: "yes" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+  const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+  expect(JSON.parse(String(init.body))).toMatchObject({
+    lienState: "MA",
+    maNoticeOfContract: true,
+  });
+});
+
+it("shows a saved 'no' notice of contract, clears it to not known, and leaves it out elsewhere", async () => {
+  const fetchMock = vi
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValue(new Response("{}", { headers: { "content-type": "application/json" } }));
+  show(project({ lienState: "MA", maNoticeOfContract: false } as never));
+  const select = screen.getByLabelText(
+    "Notice of contract filed or recorded",
+  ) as unknown as HTMLSelectElement;
+  expect(select.value).toBe("no");
+  fireEvent.change(select, { target: { value: "" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+  const [, first] = fetchMock.mock.calls[0] as [string, RequestInit];
+  expect(JSON.parse(String(first.body))).toMatchObject({ maNoticeOfContract: null });
+  cleanup();
+  fetchMock.mockClear();
+  // Another state with nothing saved: not asked, and not sent, so saving never clears it.
+  show(project({ lienState: "NY" }));
+  expect(screen.queryByLabelText("Notice of contract filed or recorded")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+  const [, second] = fetchMock.mock.calls[0] as [string, RequestInit];
+  expect(JSON.parse(String(second.body))).not.toHaveProperty("maNoticeOfContract");
+  cleanup();
+  // A public job has no lien: not asked.
+  show(project({ publicOwner: "state_local", lienState: "MA" }));
+  expect(screen.queryByLabelText("Notice of contract filed or recorded")).toBeNull();
+});
+
+it("saves the property's county and city with the job, and shows saved ones", async () => {
+  const fetchMock = vi
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValue(new Response("{}", { headers: { "content-type": "application/json" } }));
+  show(project({ propertyCounty: "Fulton", propertyCity: "Atlanta" }));
+  expect((screen.getByLabelText("County the property is in") as HTMLInputElement).value).toBe(
+    "Fulton",
+  );
+  fireEvent.change(screen.getByLabelText("County the property is in"), {
+    target: { value: " Travis County " },
+  });
+  fireEvent.change(screen.getByLabelText("City or town the property is in"), {
+    target: { value: "" },
+  });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+  const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+  // The server drops the trailing "County" (projectFields); a blank clears the city.
+  expect(JSON.parse(String(init.body))).toMatchObject({
+    propertyCounty: "Travis County",
+    propertyCity: null,
+  });
+});
+
+it("asks about Georgia's notice of commencement on a private Georgia job and saves it with the contractor", async () => {
+  const fetchMock = vi
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValue(new Response("{}", { headers: { "content-type": "application/json" } }));
+  show(project({}));
+  expect(screen.queryByLabelText("Georgia notice of commencement filed")).toBeNull();
+  fireEvent.change(screen.getByLabelText("State the property is in"), {
+    target: { value: "GA" },
+  });
+  // The contractor's address is asked only once a notice was filed.
+  expect(
+    screen.queryByLabelText("Contractor's name and address on the notice of commencement"),
+  ).toBeNull();
+  fireEvent.change(screen.getByLabelText("Georgia notice of commencement filed"), {
+    target: { value: "yes" },
+  });
+  fireEvent.change(
+    screen.getByLabelText("Contractor's name and address on the notice of commencement"),
+    { target: { value: " Peach GC, 1 Main St, Macon GA " } },
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+  const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+  expect(JSON.parse(String(init.body))).toMatchObject({
+    lienState: "GA",
+    gaNocFiled: true,
+    gaNocContractor: "Peach GC, 1 Main St, Macon GA",
+  });
+});
+
+it("shows a saved Georgia answer, drops the address on a 'no', and leaves it out elsewhere", async () => {
+  const fetchMock = vi
+    .spyOn(globalThis, "fetch")
+    .mockResolvedValue(new Response("{}", { headers: { "content-type": "application/json" } }));
+  show(project({ lienState: "GA", gaNocFiled: true, gaNocContractor: "Peach GC" } as never));
+  const select = screen.getByLabelText(
+    "Georgia notice of commencement filed",
+  ) as unknown as HTMLSelectElement;
+  expect(select.value).toBe("yes");
+  expect(
+    (
+      screen.getByLabelText(
+        "Contractor's name and address on the notice of commencement",
+      ) as HTMLInputElement
+    ).value,
+  ).toBe("Peach GC");
+  fireEvent.change(select, { target: { value: "no" } });
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+  const [, first] = fetchMock.mock.calls[0] as [string, RequestInit];
+  expect(JSON.parse(String(first.body))).toMatchObject({
+    gaNocFiled: false,
+    gaNocContractor: null,
+  });
+  cleanup();
+  fetchMock.mockClear();
+  // Another state with nothing saved: not asked, and not sent, so saving never clears it.
+  show(project({ lienState: "FL" }));
+  expect(screen.queryByLabelText("Georgia notice of commencement filed")).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Save" }));
+  await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+  const [, second] = fetchMock.mock.calls[0] as [string, RequestInit];
+  expect(JSON.parse(String(second.body))).not.toHaveProperty("gaNocFiled");
+  expect(JSON.parse(String(second.body))).not.toHaveProperty("gaNocContractor");
+  cleanup();
+  // A saved answer stays changeable after the state moves; a public job is never asked.
+  show(project({ lienState: "SC", gaNocFiled: false } as never));
+  expect(screen.getByLabelText("Georgia notice of commencement filed")).toBeTruthy();
+  cleanup();
+  show(project({ publicOwner: "state_local", lienState: "GA" }));
+  expect(screen.queryByLabelText("Georgia notice of commencement filed")).toBeNull();
 });

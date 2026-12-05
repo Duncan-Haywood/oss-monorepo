@@ -26,6 +26,9 @@
 
 import { z } from "zod";
 import { isCalendarDate } from "./calendar-date";
+import { formatHours, parseHours, payFor } from "./hours";
+
+export { formatHours, parseHours, payFor };
 
 /** Rows (worker x classification) per page 1 of the form; DOL numbers entry 9 as row 1 of page 2. */
 export const ROWS_PER_PAGE = 8;
@@ -198,31 +201,14 @@ export function weekDays(weekEnding: string): ComputedPayroll["days"] {
   });
 }
 
-/** hundredths of an hour x cents per hour, rounded half up to the cent. */
-export function payFor(hundredths: number, rate: number): number {
-  return Math.round((hundredths * rate) / 100);
-}
-
-/** 850 -> "8.5", 800 -> "8", 825 -> "8.25". */
-export function formatHours(hundredths: number): string {
-  const s = (hundredths / 100).toFixed(2);
-  return s.replace(/\.?0+$/, "");
-}
-
-/** "8.5" -> 850; "" -> 0; null when not a number of hours with up to two decimals. */
-export function parseHours(input: string): number | null {
-  const s = input.trim();
-  if (s === "") return 0;
-  const m = /^(\d{1,2})(?:\.(\d{0,2}))?$/.exec(s);
-  if (!m) return null;
-  return Number(m[1]) * 100 + Number((m[2] ?? "").padEnd(2, "0"));
-}
-
 const sum = (xs: readonly number[]) => xs.reduce((a, b) => a + b, 0);
 
-/** A full SSN: nine digits, with or without dashes or spaces. */
+/**
+ * A full SSN: nine digits in the 3-2-4 groups, with or without dashes, dots or spaces, anywhere in
+ * the field ("SSN 123-45-6789" too), but not part of a longer run of digits.
+ */
 export function looksLikeFullSsn(id: string): boolean {
-  return /^\d{3}[- ]?\d{2}[- ]?\d{4}$/.test(id.trim());
+  return /(?<!\d)\d{3}[-. ]?\d{2}[-. ]?\d{4}(?!\d)/.test(id);
 }
 
 const dollars = (c: number) =>
@@ -289,11 +275,25 @@ export function computeCertifiedPayroll(input: CertifiedPayroll): ComputedPayrol
       if (otTotal > 0 && r.otRateCents === 0) {
         issues.push({ level: "error", where, message: "Enter the overtime rate paid" });
       }
-      if (otTotal > 0 && r.otRateCents > 0 && r.otRateCents * 2 < r.stRateCents * 3) {
+      const otUnderSt = otTotal > 0 && r.otRateCents > 0 && r.otRateCents * 2 < r.stRateCents * 3;
+      if (otUnderSt) {
         issues.push({
           level: "warning",
           where,
           message: `The overtime rate (${dollars(r.otRateCents)}) is under 1.5 times the straight-time rate (${dollars(r.stRateCents)}).`,
+        });
+      } else if (
+        otTotal > 0 &&
+        r.otRateCents > 0 &&
+        r.requiredBasicCents !== null &&
+        r.otRateCents * 2 < r.requiredBasicCents * 3
+      ) {
+        // A row with overtime and no straight time (or an ST rate under the WD's) was compared
+        // only with the ST rate paid, so an OT rate under the WD's own basic rate went unflagged.
+        issues.push({
+          level: "warning",
+          where,
+          message: `The overtime rate (${dollars(r.otRateCents)}) is under 1.5 times the wage determination's basic rate typed for this row (${dollars(r.requiredBasicCents)}).`,
         });
       }
       if (r.grossProjectCents !== null && r.grossProjectCents < byRates) {

@@ -2,7 +2,7 @@
 title: "Resellers: from marketplace payout to Schedule C in three steps"
 seo_title: "Reseller payouts, cost of goods and Schedule C"
 date: 2026-11-24
-tags: [resellers, facebook-marketplace, poshmark, ebay, amazon, paypal, venmo, cash-app, grailed, stockx, vinted, reverb, schedule-c, bookkeeping, marketplace-fees, reseller-books, for-customers]
+tags: [resellers, thrift-flipping, furniture-flipping, retail-arbitrage, trading-cards, tickets, stubhub, facebook-marketplace, poshmark, mercari, depop, etsy, ebay, amazon, paypal, venmo, cash-app, grailed, stockx, vinted, reverb, schedule-c, qbi-deduction, bookkeeping, marketplace-fees, reseller-books, for-customers]
 description: "Resellers: bridge a payout back to sales, cost a mixed lot by resale value, map the year onto Schedule C. Seller Books, the hosted books, is open free."
 ---
 
@@ -156,6 +156,33 @@ on the Sales page, so the sale shows its real profit and the stock report its re
 whether to keep an inventory at all, or how to value damaged stock, is a
 question for your preparer. None of this is tax advice.
 
+### Unsold, donated or kept: which ones lower your profit (added 2026-11-29)
+
+"Can I write off unsold inventory?" is one of the most common year-end
+questions resellers ask, and the answer is no, not just for being unsold.
+The new [unsold, donated or damaged inventory](https://marisstella.app/seller-books/unsold-inventory)
+page sorts stock into four cases using the IRS's own words, read from
+irs.gov on 2026-11-29. Stock still on the shelf is line 41, at cost.
+Stock thrown away, lost or broken is gone from line 41, so its cost stays in
+cost of goods sold. Publication 538 says the same of a theft or casualty
+loss of stock held for sale, and says it cannot be claimed a second time.
+Stock kept for yourself comes off line 36 (Publication 334). Donated stock
+depends on when you bought it. Under Publication 526, stock bought and
+donated in the same year has a basis of zero and gets no charitable
+deduction, so its cost stays in cost of goods sold. Stock that was in
+opening inventory can be deducted as a charitable gift, at the lower of its
+value and its cost, and that amount then comes out of opening inventory.
+
+The page works one invented year of seven items. Three were on hand on
+January 1: a $60 coat donated in March, a $25 lamp that broke and a $40 batch
+of tees that never sold. Four were bought during the year: a $30 jacket kept
+to wear, a $50 mixer donated in September, $80 sneakers that sold and a $120
+lens still listed. With each item marked, Part III reads 35 $125.00, 36
+$250.00, 41 $160.00 and 42 $215.00. Left unmarked, cost of goods sold is
+$80.00, and line 41 carries $165.00 of stock that is not there into every
+later year. A test runs both versions through the app's own Schedule C
+worksheet. It is not tax advice.
+
 ## Has each lot paid for itself? (added 2026-11-26)
 
 The free tool ages what is left at December 31. Seller Books, the hosted
@@ -207,6 +234,101 @@ has: settle the prices before you file the year those sales fall in. Pick one
 method, write it down and keep using it; which suits your records is a
 question for you and your preparer, not something the app decides, and none
 of this is tax advice.
+
+### An estate sale bought over a weekend (added 2026-12-01)
+
+An estate sale often runs Friday to Sunday, and a sourcing sheet often
+records the haul the way it happened: Friday's rows carry the $300 receipt,
+and the pieces picked up on Saturday and Sunday are typed in with no cost.
+Seller Books groups a sheet's lot column by lot name and purchase date, so
+until today those weekend rows came back skipped, "no cost on any of its
+rows". Now rows with the same lot name, no cost of their own, bought within
+three days of the one day that has a cost and in the same calendar year,
+join that day's lot. The lot is dated the first day, each item keeps the day
+it was actually bought, and the import preview lists the days it joined.
+
+In the app's test example the $300 haul holds a dresser expected to sell for
+$150, a lamp for $30, a rug for $60 and a mirror for $60, on three days. With
+an expected price on every piece, the cost splits by value: $150.00, $30.00,
+$60.00 and $60.00, adding back to $300.00.
+
+What it does not guess. Two same-named days that each carry a cost stay two
+purchases, because "Goodwill bin" on Monday and again on Tuesday is usually
+two bins. A day with no cost that sits between two paid days is skipped,
+and the reason names both dates so you can say which one it belongs to. And
+if the same lot cost is written on each day's rows, the preview warns that
+it would be counted twice. A lot never crosses December 31, since each year's
+Schedule C counts its own purchases. None of this is tax advice.
+
+### A storage unit, worked both ways (added 2026-11-29)
+
+Storage-unit, pallet and bins flippers buy everything this way: one price for
+a whole unit, then months of selling it piece by piece. The new
+[storage unit and pallet flipping taxes](https://marisstella.app/seller-books/storage-unit-taxes)
+page takes one invented unit, a $400 winning bid plus a $40 buyer's premium,
+holding a dining set expected at $300, a tool chest at $150, records at $100
+and a lamp and a box of kitchenware at $25 each. Split evenly, each carries
+$88.00; split by expected price, $220.00, $110.00, $73.34, $18.33 and $18.33
+(the extra cent goes to the records by the app's largest-remainder rule). If
+the dining set ($280) and the records ($90) sell this year, the even split
+shows $194.00 of profit before fees and the value split $76.66, with $264.00
+or $146.66 of cost left in stock. Once everything sells, both come to the
+same $440 of cost: the choice moves profit between years. A test runs both
+splits through the app's own lot function, so the page cannot drift from
+what the "Add a lot" form does. The page also covers what counts in the
+unit's cost (the premium and any sales tax charged, not a refundable
+cleaning deposit) and why a pallet manifest's inflated retail prices still
+split correctly: only their proportions matter. It is not tax advice.
+
+### A box of cards, and a break (added 2026-11-29)
+
+Card sellers meet the same one-price problem in a sealed box, with a wider
+spread than any storage unit: one autograph can carry most of a box's value.
+The new [sports card and Pokémon card taxes](https://marisstella.app/seller-books/trading-card-taxes)
+page takes one invented hobby box, $300 plus $15 shipping, holding a numbered
+rookie autograph expected at $180, two parallels at $45 each, six inserts at
+$20 as one lot and the base cards at $25 as one lot. Split evenly, each
+listing carries $63.00, the base cards as much as the autograph. If the
+autograph ($170), one parallel ($50) and the base lot ($22) sell this year,
+the even split shows $53.00 of profit before fees, while the split by
+expected price shows a loss of $8.00: the box has not paid for itself yet,
+and $65.00 of cost, not $126.00, sits on the two listings left. The page
+also separates a collection sold off (not income at a loss; a capital gain
+on Form 8949 and Schedule D above what you paid) from cards bought to
+resell, and works a break, where every card ships the same night so the
+whole box is cost of goods: ten $36 spots against a $300 box is $60 before
+fees. A test runs the box through the app's own lot function. It is not
+tax advice.
+
+## A store receipt's sales tax, in each item's cost (added 2026-11-30)
+
+Retail arbitrage sellers buy new goods at a store's checkout, so every
+receipt has sales tax at the bottom and often a coupon. The tax is not a
+separate deduction. IRS Publication 334 puts it in the goods' cost: "If the
+property is merchandise bought for resale, the sales tax is part of the cost
+of the merchandise." The trouble is that a receipt shows the tax as one
+figure, not a figure per item. Type each item's shelf price as its cost and
+the tax lands in no item. It never reaches cost of goods or closing
+inventory, and a coupon is counted as if it had been paid.
+
+Seller Books now has a third way to split a lot: "by each item's price on
+the receipt". The lot's cost is the receipt's total, with the tax in and the
+coupons out. Each line carries its shelf price, and the total is shared in
+proportion, so an item that was half the shelf total carries half the tax.
+The form shows how much the total adds to the prices (the tax) or takes off
+(a coupon). An item still missing a price shares evenly until it has one,
+and the lots table says how many are waiting.
+
+The new [retail arbitrage taxes](https://marisstella.app/seller-books/retail-arbitrage-taxes)
+page works an invented 2026 through it: three receipts at an invented 7.25%
+tax, one with a $10 coupon. A $39.99 building set costs $42.89 once the
+March receipt is shared. A board game goes back to the store for $16.08,
+exactly its share, and leaves the books. A stand mixer is kept for the
+kitchen, so its $214.49 comes out of line 36. A figure still unsold on
+December 31 waits in line 41 at $9.64. The year ends at $36.78 of profit,
+after $30.44 of tax that sits in the items' costs rather than going
+missing. A test runs each receipt through the app's own split and the year
+through its worksheet. It is not tax advice.
 
 ## Which stores pay? Profit by where you buy (added 2026-11-27)
 
@@ -415,6 +537,19 @@ short for 227 days, June's for 166 and September's for 74. That comes to
 $82.91, $62.85 and $28.38: $174.14 in all. Every further 30 days unpaid adds
 about $34.53. The app's tests check these figures.
 
+**The rate goes up to 8% on January 1, 2027** (added 2026-11-30). The IRS
+announced it on November 24 ([IR-2026-144](https://www.irs.gov/newsroom/interest-rates-increase-for-the-first-quarter-of-2027),
+Revenue Ruling 2026-25), and it covers the last stretch of the 2026 count,
+January 1 to April 15. Until today the app did not have that rate yet, so it
+used the last one it had, 7%, and said so in a note under the figure. It now
+uses 8%. For the same seller, if nothing is paid before April 15, 2027, the
+penalty comes to $389.66: $141.60 for April's date, $121.54 for June's,
+$87.07 for September's and $39.45 for January's. At 7% that would have been
+$367.45, so the new rate adds $22.21. A script now compares the app's rates
+with the IRS page and the IRS news releases, so the next change is caught
+when it is announced. Paying a missed date early stops its count before the
+higher rate starts.
+
 Once a due date has passed short, the Quarterly estimates page now shows the
 same count from your books and the payments you typed in. It shows the
 penalty so far, what each missed date contributes and what another 30 days
@@ -426,6 +561,75 @@ from your return and can waive it, for example after a disaster. Paying now
 stops the count on what you pay. The engine is a port of the one in our free
 ai-bookkeeper tool. There it is tested against the worked examples in the
 IRS's own Form 2210 instructions.
+
+## Self-employment tax: where most of a small seller's bill comes from (added 2026-11-29)
+
+Reselling profit carries social security and Medicare on Schedule SE, on
+top of income tax. The 2026 form (read from irs.gov on 2026-11-29) takes
+92.35% of the Schedule C profit, stops if that is under $400, and charges
+12.4% on it up to the $184,500 wage base and 2.9% on all of it. Run
+through the same function Seller Books' quarterly estimates use, a single
+seller with no other job owes:
+
+| Schedule C profit | Self-employment tax |
+|---|---|
+| $433.12 | $0.00 |
+| $1,000.00 | $141.29 |
+| $7,500.00 | $1,059.72 |
+| $10,000.00 | $1,412.96 |
+| $25,000.00 | $3,532.39 |
+| $50,000.00 | $7,064.78 |
+
+A W-2 job only helps once its wages use up most of the wage base: with
+$180,000 of 2026 wages, a $20,000 reselling profit owes $1,093.63 instead
+of $2,825.91, and the Medicare part ($535.63) is the same either way. The
+lines, the mistakes and the optional method are on the
+[self-employment tax page](https://marisstella.app/seller-books/self-employment-tax).
+
+## The 20% QBI deduction: why a small seller often gets $0 (added 2026-12-01)
+
+Reselling profit is qualified business income, so up to 20% of it comes
+off taxable income. But the deduction can't be more than 20% of taxable
+income before it, and with no other income a single seller's standard
+deduction covers the whole profit up to $17,323.90 in 2026. Run through
+the function Seller Books' quarterly estimates use:
+
+| Schedule C profit, no other income | QBI deduction | Income tax it saves |
+|---|---|---|
+| $10,000.00 | $0.00 | $0.00 |
+| $20,000.00 | $497.41 | $49.74 |
+| $80,000.00 | $11,649.64 | $2,182.78 |
+| $200,000.00 | $33,956.57 | $8,149.57 |
+| $300,000.00 | $6,302.63 | $2,205.92 |
+
+Below the threshold the taxable-income cap binds on every one of these
+rows, so the deduction is 20% of (QBI less the standard deduction), never
+20% of the whole QBI. The last row is past the 2026 threshold of $201,750
+(Rev. Proc. 2025-32), where a seller with no payroll loses the deduction by
+$276,750. A side seller with a W-2 job gets the full 20%, and from 2026
+at least $400 once QBI reaches $1,000: $1,500 of profit and $30,000 of
+wages gives a $400 deduction, not $278.81. The limits, what counts as QBI
+and the loss carryforward are on the
+[QBI deduction page](https://marisstella.app/seller-books/qbi-deduction).
+
+## An LLC doesn't change the Schedule C (added 2026-12-01)
+
+"Get an LLC" is the advice every reseller hears once sales pick up. For
+federal tax, a one-owner LLC that makes no election is "disregarded as
+separate from its owner", in the IRS's words: its sales, fees and cost of
+goods go on your own Schedule C, and "an individual owner of a
+single-member LLC that operates a trade or business is subject to the tax
+on net earnings from self employment in the same manner as a sole
+proprietorship." The marketplace's W-9 still takes your SSN or EIN, "not
+the LLC's EIN". A $20,000 profit pays $2,825.91 of self-employment tax
+either way. What can change is the state bill: California charges every
+LLC organized or doing business there $800 a year until it is cancelled,
+4% of that profit. An LLC is a liability question for a lawyer in your
+state, and an S corporation election (payroll, a reasonable wage, Form
+1120-S) is a calculation for a tax professional. Seller Books keeps the
+books for a one-owner LLC filing Schedule C; it does not prepare Form 1065
+or 1120-S. The sources are on the
+[do I need an LLC to resell? page](https://marisstella.app/seller-books/reseller-llc).
 
 ## Sharing the books with your bookkeeper (added 2026-11-26)
 
@@ -524,6 +728,23 @@ the same name. A gap counts as one worth a look above $25 and above 15% of
 what the books expect, roughly a few days of payouts still held. The
 statement is not saved, and the check is a comparison of two sets of your
 own records, not tax or accounting advice.
+
+### Zelle money with no sale behind it (added 2026-11-29)
+
+Zelle moves money bank to bank, so no sales report ever exists for a
+Zelle sale, and Zelle's FAQ says it sends no Form 1099-K either. The sale is
+in the books only if you typed it in. So the deposit check now sets each
+month's Zelle deposits against the sales you typed in as made off the
+marketplaces. An invented September: three Zelle deposits of $45 (a
+dresser), $60 (a roommate's share of the bills) and $25 (a lamp), and only
+the dresser typed in. The check says $130 came in by Zelle against $45 of
+sales, so up to $85 may be missing. Untick the roommate, who was not a
+buyer, and $25 is left: the lamp. Type it in, with the lamp's cost, and
+nothing is left. Typed-in sales above the Zelle total are never flagged,
+because they include cash sales too. Every deposit that names no platform is
+listed with a tick box now, not only the matched ones. The figures above are
+run through the app's own check by a test on the
+[Zelle taxes page](https://marisstella.app/seller-books/zelle-taxes).
 
 ## Your own Shopify store, in the same books (added 2026-11-26)
 
@@ -671,6 +892,20 @@ against a real export. If a column is renamed, the import names the columns
 it expected instead of guessing. If a row's columns don't add up to its
 `total`, the import still brings it in and warns you, naming the line.
 
+**Update, 2026-11-28.** The same month is now worked on its own page,
+[Amazon seller taxes](https://marisstella.app/seller-books/amazon-taxes),
+with one more check: line 1 less every line after it comes to −$23.19,
+exactly the nine booked rows' totals added up, so the month lost money
+before the items' cost came off. The month's $200.00 transfer to the bank
+is in none of the lines; counting deposits as income would have reported
+$200.00 of sales for that losing month. The page quotes Amazon's own
+Marketplace Tax Collection help page, which we read in a browser on
+2026-11-28: "As the marketplace facilitator, Amazon calculates, collects,
+remits, and refunds sales tax on third party sellers transactions destined
+to states where this legislation is enacted." It states no Amazon fee rate.
+The column caveat above still stands: Seller Central's help pages still
+showed us no text, so the layout has not been checked against a real export.
+
 ## Three lists your preparer will ask for (added 2026-11-26)
 
 Three worksheet figures come up most often when a preparer asks you to back
@@ -766,8 +1001,79 @@ lot's name) and what was paid. Expense and purchase receipts share the same
 the shop's data export lists every purchase receipt by name, size and
 SHA-256.
 
-As before, the app reads nothing off the receipt: the cost is what you typed
-or the item's share of its lot.
+As before, the app reads nothing off a receipt you attach: the cost is what
+you typed or the item's share of its lot. The one exception is the photo you
+choose to read into a new lot, below.
+
+## Snap the haul's receipt, and the lot fills itself in (added 2026-11-29)
+
+Typing a lot in after a Saturday of thrift stores means copying the same
+three things off each receipt: the total, the date and the store. The "Add a
+lot" form now has **Fill from a receipt photo**. Pick or take a photo of the
+receipt and the form fills in:
+
+- **the total**, from the line labelled TOTAL, GRAND TOTAL, AMOUNT DUE or
+  BALANCE DUE (never the subtotal, "total savings" or the item count);
+- **the date**, the first one on the receipt that is not a return-by date;
+- **where**, from the store's name at the top, and a lot name made of the
+  store and the date, which you can change.
+
+Under the button, each value is shown with the receipt line it was read
+from, for example `$21.41 from "TOTAL $21.41"`, so checking it against the
+paper takes a glance. When no total line can be read it falls back to the
+card line and says so; failing that it shows the largest amount on the
+receipt and says to check it. When the lot is added, the photo is kept as
+the lot's receipt, so it lands in the year-end ZIP's `purchase-receipts/`
+folder with the rest; untick **Keep it with the lot as its receipt** if you
+only wanted the numbers.
+
+The photo is read on your phone or computer, not on our servers: the
+text-recognition engine (Tesseract, the open-source OCR engine, compiled to
+run in the browser) is downloaded from Seller Books itself, about 7 MB the
+first time; its language model is kept in the browser after that. Nothing is sent to read the photo,
+and the Privacy Policy now says so.
+
+Some limits, said plainly:
+
+- It reads US receipts: amounts like 12.34 and dates written month first.
+- It works best on a flat receipt photographed square-on, filling most of
+  the frame. Crumpled thermal paper and faded ink read worse, and a misread
+  amount is possible, which is why every value is shown with its line.
+- We have tested it on a receipt image we made ourselves, turned at an
+  angle, not yet on a pile of real receipts. If yours read badly, the
+  values are yours to correct before saving, and we would like to hear
+  which ones.
+
+## Receipts named in your sourcing sheet come in with it (added 2026-11-29)
+
+Many resellers already keep the receipt next to the purchase in their
+spreadsheet: a column with the photo's file name, `IMG_2041.jpg`, or the
+scanned PDF's. Attaching those one at a time after importing the sheet is the
+same chore twice. The sourcing-sheet import now reads that column ("Receipt",
+"Receipt file", "Receipt photo" and similar headings). Choose the sheet, then
+choose the receipt files in the second picker, and Preview says how many of
+the files the sheet names it found, and lists the ones it did not.
+
+On import, each file is kept with the purchase that names it:
+
+- **A lot's rows put their receipts on the lot**, so the estate-sale receipt
+  covers every item in it, as if you had attached it by hand (up to five
+  files a lot, the same limit as the Receipt button).
+- **A row outside a lot puts its receipt on the row's first item.** A row of
+  two bowls makes two items, and the receipt is on one of them; give such a
+  row a lot name if you want the receipt to cover both.
+- **A file named by several purchases is kept once**, on the first, and the
+  preview says which; storage is shared per shop, so the same photo is not
+  stored twice.
+
+File names are matched without their folder and without caring about case,
+so `Receipts/IMG_2041.JPG` in the sheet finds `img_2041.jpg` on your disk. A
+link to a photo-sharing site is not fetched, and a "yes" or a receipt number
+in the column attaches nothing; both are counted in a warning, so you know
+which rows to fix. Importing the same sheet again attaches nothing to
+purchases already in your books. Every file goes through the same checks as
+one attached by hand: a PDF or a JPEG, PNG, WebP or HEIC photo, up to 10 MB,
+whose first bytes match its name.
 
 ## Two of the same thing in one order (added 2026-11-26)
 
@@ -930,6 +1236,33 @@ account, so the fee on a business payment is read from the same Fee column
 as on the other rows and has not been checked against a real business
 export yet. The buyer's name in the file is never stored: the sale is titled
 from your note, or "Cash App payment".
+
+## Picked the wrong report? Seller Books says which one it is (added 2026-12-01)
+
+The Imports page asks which report you are uploading, and the list starts
+on eBay. We walked through sign-up as a new seller would, and a Poshmark file
+uploaded with the list left on eBay got this answer: "This doesn't look like
+a eBay Transaction report: missing required columns." That is true, but it
+doesn't help, and the grammar is wrong too. A Cash App file was worse. It has
+a Date, a Transaction Type and a Net Amount column, which are all eBay's
+report requires, so Seller Books imported it as one eBay sale and ten eBay
+charges and said nothing.
+
+Now, before it imports, Seller Books checks your file against every report it
+reads and counts the known columns each one finds in the header. Each test
+file shares 8 to 25 columns with its own report and 5 or fewer with any
+other. When the file plainly belongs to a different report, the import stops
+and names it: "This file looks like 'Poshmark: My Sales Report', not 'eBay:
+Transaction report'." One button imports it as Poshmark. A second button
+imports it as the report you picked anyway, if you are sure. When a file
+fits no report well, the message points you to "Another platform: match the
+columns yourself" instead. A Vinted sheet is one: the Depop reader accepts
+it, but only 4 columns match, too few to call it a Depop download.
+
+What to check: the counts come from our test files, which follow each
+platform's published or sample column names. They are not real sellers'
+downloads. If a real export of yours gets the wrong name, the "anyway"
+button still imports it as you chose.
 
 ## Grailed, StockX, Vinted, or a marketplace nobody supports (added 2026-11-27)
 
@@ -1117,7 +1450,7 @@ goes on Schedule C line 13.
 
 Seller Books now has an **Equipment** category that follows that line:
 
-- **$2,500 or less an item**: its own row under line 27a, "Equipment expensed
+- **$2,500 or less an item**: its own row under line 27b, "Equipment expensed
   under the de minimis safe harbor". The worksheet reminds you that the return
   needs the election statement.
 - **Over $2,500**: listed for Form 4562. Line 13 shows the number of items and
@@ -1128,7 +1461,7 @@ Seller Books now has an **Equipment** category that follows that line:
   equipment, so a $2,899 laptop entered as office expense gets looked at
   before it reaches line 18.
 
-In the app's tests, a $129.99 label printer lands on line 27a and a $2,899.00
+In the app's tests, a $129.99 label printer lands on line 27b and a $2,899.00
 laptop lands on line 13 (Form 4562), out of the totals. The year-end expense
 list says the same thing row by row. Enter each item as its own expense: the
 limit applies per item, so one row for a shelving unit and a camera bought
@@ -1207,7 +1540,7 @@ is tested on (invented, a fifth row cancelled and skipped):
 | Rain boots | $12.00 | $0.00 | $0.06 | $8.99 | $2.95 |
 
 $76.45 reached the balance, but line 1 is $100.00. Line 10 takes $21.56
-(the fee plus the Texas tax on it) and line 27a the $1.99 discount. Report
+(the fee plus the Texas tax on it) and line 27b the $1.99 discount. Report
 the earnings as income and the profit comes out the same, but gross
 receipts sit $23.55 low and a 1099-K, which counts gross payments, will not
 reconcile to them. The new page,
@@ -1238,13 +1571,216 @@ Line 1 is $1,295.00, item subtotals plus shipping, with the $81.43 of
 sales tax eBay collected left out. Line 2 takes the $45.00 refund (the
 $48.30 the buyer got back, less the tax that went back through eBay), line
 8 the $12.40 of promoted listings (advertising, not a selling fee), line 10
-$187.68 of fees after the credit, line 27a the $8.75 label. What is left,
+$187.68 of fees after the credit, line 27b the $8.75 label. What is left,
 $1,041.17, is exactly the net of the rows. The new page,
 [eBay taxes](https://marisstella.app/seller-books/ebay-taxes), quotes
 eBay's own fee page (read 2026-11-28: 13.6% of the total for most
 categories, which includes sales tax, plus $0.40 an order over $10) and
 its sales tax page, and works that rate on the jeans: $6.97 on a $48.30
 total.
+
+## Mercari: the 1099-K counts more, and a sale counts when it completes (added 2026-11-28)
+
+Earlier in this post we said we could not find a marketplace stating on a
+page we could check whether its 1099-K includes the sales tax it collected.
+Mercari does. Its help page "1099-K related FAQs" (read 2026-11-28) says
+"Payments are calculated based on unadjusted gross payments", and lists the
+item price, the shipping the buyer paid and the sales tax the buyer paid,
+before fees. It also says "Only completed transactions are reported on the
+1099-K." So a Mercari form is gross of everything, and it follows the date
+a sale completed, not the date it sold.
+
+Seller Books' Mercari importer already dates each sale by its Completed
+Date and books only completed orders. Take the three completed rows of the
+sample Gross Sales Report it is tested on (invented; a cancelled order, one
+in transit and a row with an impossible date are skipped and named):
+
+| Item | Completed | Item price | Buyer shipping | Seller shipping | Fees | Net proceeds |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Nintendo DS Lite | 2026-02-05 | $45.00 | $0.00 | $7.50 | $4.50 | $33.00 |
+| Lego minifig lot | 2026-02-08 | $20.00 | $5.99 | $0.00 | $3.85 | $16.15 |
+| Vintage tee | 2026-01-03 | $15.00 | $0.00 | $5.00 | $1.50 | $8.50 |
+
+$57.65 reached the balance. On the worksheet, line 1 is $85.99 (the items
+and the shipping the buyer paid), line 10 $9.85 and line 27b $18.49 (every
+label, since Mercari buys it with the shipping money), and line 1 less those
+two is the $57.65 again. Counted the way Mercari's page describes, with the
+$6.40 of buyers' sales tax added, the same sales come to $92.39. The tee sold
+on 30 December and completed on 3 January, so it is a 2026 sale, as on
+Mercari's form; booked by sold date it would sit in the wrong year's return.
+The new page, [Mercari taxes](https://marisstella.app/seller-books/mercari-taxes),
+works the same three sales and quotes Mercari's Sales Tax Policy, under
+which Mercari collects and remits sales tax for its sellers. It states no
+Mercari fee rate: your report's charged amounts are what count.
+
+## Etsy: two downloads, one month (added 2026-11-28)
+
+Etsy splits a month across two files. The Orders file has each order's
+price, coupon, shipping, sales tax and card processing fee; the monthly
+payment account statement has the transaction, listing and Etsy Ads fees,
+labels and refunds, and repeats the sales and processing fees, so those
+rows are skipped. Take the two sample files Seller Books' Etsy importer is
+tested on (invented):
+
+| Order | Item after coupon | Shipping | Sales tax | Processing fee |
+| --- | ---: | ---: | ---: | ---: |
+| 3011111111 (vase, 10% coupon) | $34.20 | $6.50 | $0.00 | $1.47 |
+| 3022222222 (two items) | $64.00 | $8.00 | $6.62 | $2.61 |
+
+From the statement: $2.22 and $0.42 of transaction fees on the vase, a
+$0.20 listing fee, a $5.10 label, $3.00 of Etsy Ads and a $20.00 partial
+refund with $1.30 of transaction fee credited back. Line 1 is $112.70
+(the $6.62 of tax Etsy remits is left out), line 2 $20.00, line 8 $3.00,
+line 10 $5.62, line 27b $5.10, leaving $78.98, the same figure the app's
+own books test reaches. The new page,
+[Etsy taxes](https://marisstella.app/seller-books/etsy-taxes), quotes
+Etsy's fees article (read 2026-11-28: "$0.20 per listing" and "6.5% of
+the total order amount", shipping and gift wrap included) and its US sales
+tax article, and says plainly where the sample is short: it has no
+transaction fee rows for the second order, which at 6.5% of $72.00 would
+add $4.68 to line 10.
+
+## Depop: the payout leaves out the label, the boost and the refund (added 2026-11-28)
+
+Depop's sales download (Selling Hub, Stats, Download sales) lists each
+sale's item price, the buyer's shipping, the USPS label, the sales tax, the
+Depop Payments, Depop and boosting fees, any refund, and the total paid to
+you. Seller Books reads it as two kinds of entry: the sale, with the label
+on line 27b, the processing and selling fees on line 10 and boosting on
+line 8 (it is paid promotion), and the refund as its own row on line 2.
+The two invented rows the importer is tested on:
+
+| Item | Price | Buyer shipping | Label | Payments fee | Boost | Paid out | Refunded |
+|---|---|---|---|---|---|---|---|
+| Baby tee | $22.00 | $5.00 | $5.00 | $1.29 | $1.76 | $18.95 | none |
+| Chore coat | $95.00 | $0.00 | $12.40 | $3.95 | $0.00 | $78.65 | $95.00 |
+
+$97.60 was paid out, but line 1 is $122.00 (price plus the buyer's
+shipping). Line 8 takes $1.76, line 10 $5.24 and line 27b $17.40, which
+brings it back to $97.60 exactly; the $9.36 of sales tax is in neither
+figure. The coat's $95.00 refund then comes off on line 2. The download has
+no refund date, so the refund is booked on the sale date and the import
+says so; move it if the refund fell in January. The Depop fee column reads
+$0.00 on both rows: Depop's own post of 15 July 2024 says "Zero selling
+fees are available to sellers located in the U.S. and to USD sales only",
+while the payment processing fee still applies. The new page,
+[Depop taxes](https://marisstella.app/seller-books/depop-taxes), has the
+1099-K threshold and the rest. Depop's fee article did not load when we
+checked on 2026-11-28, so neither the page nor this post states a
+processing or boosting rate as Depop's; your download's figures are what
+was charged.
+
+## Vinted: the fee on the order is the buyer's, not yours (added 2026-11-29)
+
+Vinted says there are no selling fees. Its fee, which used to be called the
+Buyer Protection fee, is added to the buyer's total at checkout. So on a
+Vinted sale your payout is the item price, and Schedule C line 10 has nothing
+from Vinted on it. The trap is the order page: it shows "Vinted fee" next to
+the price, and a seller who copies that column into a sheet and deducts it
+cuts their profit by money they never paid.
+
+Seller Books now guards against that. When you import a sheet as Vinted, a
+"Vinted Fee" column isn't suggested as a fee, and the form says why. The same
+goes for any "Buyer Protection Fee" or "Buyer Fee" column on any platform. A
+Bump you paid for is still suggested, as advertising. In the invented month
+the importer is tested on, two flips sold for $38.00 and $45.00 and paid out
+exactly that. Line 1 is $83.00, line 10 is $0.00, and with $14.00 of cost of
+goods the profit is $69.00. Deducting the buyers' fees on those two sales
+would have taken $5.55 off it. The new page,
+[Vinted taxes](https://marisstella.app/seller-books/vinted-taxes), has the
+whole month, the sales tax Vinted collects, and what we could and couldn't
+find about its 1099-K. We found no Vinted article on the form, so the page
+doesn't say what it counts.
+
+## Tickets: one game's cost, and the pair that expired (added 2026-11-30)
+
+Tickets resold on StubHub or SeatGeek follow the same rules as anything else
+you sell, with two twists. The first is the season package: one invoice
+that covers many games. To sell one game you need that game's cost, and the
+tax regulation on gains from property says the cost is "equitably
+apportioned" over the parts. In an invented ten-game package for two seats
+at $2,400, an even split gives $240 a game, the same figure Seller Books'
+own lot split gives. Four games sold for $400, $200, $580 and $300, less
+invented fees. That leaves gains of $100, $253 and $15, and one loss of $70.
+If those were your own seats, the gain to report is $368 and the $70 counts
+for nothing: a loss on a personal item is not deductible and does not
+offset a gain. A form from the site, if one came, would count $1,480.
+
+The second twist is for brokers: tickets expire. In an invented broker's
+year, a $150 pair for an August game never sold. Marked as written off, it
+leaves year-end inventory and its cost stays in cost of goods sold, so the
+profit before other costs is $219. Left in stock by mistake, it sits in
+line 41 and the profit reads $369. The broker's sales come in through the
+column-mapped import as "Another marketplace". The new page,
+[ticket resale taxes](https://marisstella.app/seller-books/ticket-resale-taxes),
+has both examples worked line by line. We couldn't read any ticket site's
+own help pages, so it quotes none of them and gives no fee rate.
+
+## Thrift flipping: one receipt, a shirt you kept, and the miles (added 2026-11-30)
+
+A thrift store receipt has one total for a cart of unrelated pieces, so the
+first job is a cost per piece. In an invented $46.20 haul of five pieces,
+split by what each should sell for, the denim jacket carries $16.31 and the
+band tee $5.43: the same cents Seller Books' own lot split gives. One piece,
+a flannel shirt, went into the seller's own closet. Its $4.08 share comes
+out of purchases on line 36 and is never deducted.
+
+The invented year adds a $31.50 bins trip, a $12.99 bag bought on its own,
+six sales and four sourcing trips. The 62.5 miles are priced at the rate in
+force on each trip's day (72.5 cents before July 1, 2026, 76 cents after):
+$46.44 on line 9, more than the marketplace's $30.55 of fees on all six
+sales. Three unsold pieces carry $19.96 into next year on line 41, and the
+year nets $53.52 on line 31. A test runs the year through the app's own lot
+split, mileage pricing and Schedule C worksheet, and each figure matches.
+The page, [thrift flipping taxes](https://marisstella.app/seller-books/thrift-flipping-taxes),
+has every line. No thrift chain is quoted, and the fees are invented, not
+any site's rate.
+
+## Furniture flipping: the paint is part of the piece (added 2026-11-30)
+
+A furniture flipper spends money on a piece after buying it: stain, new
+pulls, fabric and foam, sometimes a hauler. IRS Publication 334 puts
+materials "used in manufacturing goods" into cost of goods sold (Schedule C
+line 38) and hauling ("cartage-in") with it (line 39), so those costs come
+off when the piece sells, not the day the paint is bought. Your own hours
+sanding are not a cost: line 37 says "Do not include any amounts paid to
+yourself".
+
+In an invented 2026, six pieces cost $232.00 to buy, took $153.25 of
+materials and $35.00 of hauling, and four sold for $990.00. A coffee table
+refinished in November and still unsold carries its $43.60, $18.60 of it
+stain and finish, into 2027 on line 41. Deducting every can as supplies on
+the day it was bought would have moved $18.60 of profit from 2027 into 2026:
+the same total, a different year. The year nets $396.25. Seller Books keeps
+a piece's materials in its cost (the Inventory page's "Add to cost" button,
+for pieces bought on their own) and, since a later change the same day,
+keeps each addition apart as materials or another cost, so its worksheet
+fills line 36 ($232.00), line 38 ($153.25) and line 39 ($35.00) as the form
+asks, rather than one $420.25 line 36. Each amount is dated, so paint bought
+in January for a dresser bought in December is next year's line 38, and the
+dresser sits in this year's closing inventory at what it cost to buy; it
+works on pieces from a lot too, where the paint stays on the piece it went
+into and the lot's split shares only what the lot cost. The page,
+[furniture flipping taxes](https://marisstella.app/seller-books/furniture-flipping-taxes),
+has every line, and a test runs the year through the app's own worksheet.
+
+## Antique mall booths: the check is not your sales (added 2026-11-30)
+
+In an antique mall the buyer pays the mall. It keeps a commission, often a
+card fee, takes the booth rent out of the monthly check and may file the
+sales tax itself, so the check is neither the income nor the profit. In an
+invented March statement for one booth, four pieces sold for $277.50 (a
+quilt rack tagged $95.00 sold at $85.50) and a $36.00 pair of candlesticks
+came back. Line 1 is $277.50, line 2 $36.00, line 10 $29.91 ($24.15 of
+commission after $3.60 credited back on the return, and $5.76 of card fees)
+and line 20b, the $95.00 rent, $116.59 before what the pieces cost: the
+same as the check, because this mall keeps the $19.43 of tax it files. The
+statement imports into Seller Books as "Another marketplace"; the app's
+suggested columns pick the sold price over the tag, and a test runs the
+same file through the importer. Building it turned up one fix: on a
+column-mapped file, the tax handed back on a return now lowers the tax the
+seller collected, as it already did for Square. The whole month:
+[antique mall booth taxes](https://marisstella.app/seller-books/antique-mall-booth-taxes).
 
 ## A free inventory spreadsheet, if you are not ready for books yet (added 2026-11-27)
 

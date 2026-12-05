@@ -60,4 +60,40 @@ describe("getting started", () => {
     const stranger = await createTestUser();
     expect((await api(`/api/orgs/${orgId}/getting-started`, { as: stranger.id })).status).toBe(404);
   });
+
+  it("reports the years the books hold, for the empty-page hints", async () => {
+    const { userId, orgId } = await setupTenant();
+    const years = async () =>
+      json<{ first: string | null; last: string | null; years: number[] }>(
+        await api(`/api/orgs/${orgId}/getting-started/years`, { as: userId }),
+      );
+    expect(await years()).toEqual({ first: null, last: null, years: [] });
+
+    const up = await api(`/api/orgs/${orgId}/imports`, {
+      method: "POST",
+      as: userId,
+      json: { report: "etsy_sold_orders", fileName: "orders.csv", csv: etsyOrdersCsv },
+    });
+    expect(up.status).toBe(201);
+    await api(`/api/orgs/${orgId}/mileage`, {
+      method: "POST",
+      as: userId,
+      json: { date: "2019-05-06", purpose: "Estate sale pickup", miles: 12.5, roundTrip: true },
+    });
+    const after = await years();
+    expect(after.first).toBe("2019-05-06");
+    expect(after.years[0]).toBe(2019);
+    expect(after.years.length).toBeGreaterThan(1);
+    expect(after.last && after.last > "2019-12-31").toBe(true);
+
+    // Another shop's rows never show.
+    const other = await setupTenant();
+    expect(
+      await json(await api(`/api/orgs/${other.orgId}/getting-started/years`, { as: other.userId })),
+    ).toEqual({ first: null, last: null, years: [] });
+    const stranger = await createTestUser();
+    expect(
+      (await api(`/api/orgs/${orgId}/getting-started/years`, { as: stranger.id })).status,
+    ).toBe(404);
+  });
 });

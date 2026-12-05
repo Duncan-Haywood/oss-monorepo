@@ -70,6 +70,8 @@ export interface LineBreak {
   markupCents: number;
   minimumAdjustmentCents: number;
   unitPriceCents: number;
+  /** The price each to the tenth of a cent, as the engine sets it on a part priced under $1. */
+  unitPriceMills?: number;
   totalCents: number;
 }
 
@@ -111,7 +113,16 @@ export function priceLine(s: LineSpec): LineBreak[] {
       roundCents(extrasCents * pct(s.materialMarkupBps));
     const priced = costCents + markupCents;
     const minimumAdjustmentCents = Math.max(0, s.minimumLineCents - priced);
-    const unitPriceCents = Math.ceil((priced + minimumAdjustmentCents) / quantity);
+    // As the engine does: under $1 each at a quantity divisible by 10, priced to the tenth of a cent.
+    const lineCents = priced + minimumAdjustmentCents;
+    const unitPriceMills =
+      lineCents < 100 * quantity && quantity % 10 === 0
+        ? Math.ceil((lineCents * 10) / quantity)
+        : undefined;
+    const unitPriceCents =
+      unitPriceMills !== undefined
+        ? Math.ceil(unitPriceMills / 10)
+        : Math.ceil(lineCents / quantity);
     return {
       quantity,
       starts,
@@ -124,7 +135,9 @@ export function priceLine(s: LineSpec): LineBreak[] {
       markupCents,
       minimumAdjustmentCents,
       unitPriceCents,
-      totalCents: unitPriceCents * quantity,
+      ...(unitPriceMills !== undefined ? { unitPriceMills } : {}),
+      totalCents:
+        unitPriceMills !== undefined ? (unitPriceMills * quantity) / 10 : unitPriceCents * quantity,
     };
   });
 }

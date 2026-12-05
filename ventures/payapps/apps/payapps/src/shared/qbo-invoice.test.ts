@@ -131,6 +131,70 @@ describe("planQboInvoice", () => {
     expect(sum(plan.lines)).toBe(plan.totalCents);
   });
 
+  it("bills a certificate cut again on its own line, leaving the retainage line the change in line 5", () => {
+    const [p1, p2] = periods;
+    if (!p1 || !p2) throw new Error("no periods");
+    const [, c2] = computeApplications(
+      { originalContractSumCents: 10_000_000 },
+      sov,
+      [],
+      [{ ...p1, certifiedCents: 2_000_000, certifiedAt: "2026-02-05T00:00:00.000Z" }, p2],
+    );
+    const [b1, b2] = apps;
+    if (!c2 || !b1 || !b2) throw new Error("no app");
+    const plan = planQboInvoice(c2, b1);
+    expect(plan.totalCents).toBe(b2.summary.currentPaymentDueCents + 250_000);
+    expect(sum(plan.lines)).toBe(plan.totalCents);
+    const gap = plan.lines.find((l) => l.kind === "certificate_gap");
+    expect(gap?.amountCents).toBe(250_000);
+    expect(gap?.description).toContain("billed again");
+    expect(plan.retainageCents).toBe(planQboInvoice(b2, b1).retainageCents);
+    expect(plan.retainageCheckCents).toBe(0);
+  });
+
+  it("bills a line the previous application did not have from zero (added by a change order)", () => {
+    const [a1, a2] = apps;
+    if (!a1 || !a2) throw new Error("no app");
+    const prevWithoutL1 = { ...a1, lines: a1.lines.filter((l) => l.sovLineId !== "L1") };
+    const plan = planQboInvoice(a2, prevWithoutL1);
+    const l1 = a2.lines.find((l) => l.sovLineId === "L1");
+    expect(plan.lines.find((l) => l.sovLineId === "L1")?.amountCents).toBe(
+      l1?.completedAndStoredCents,
+    );
+    expect(sum(plan.lines)).toBe(plan.totalCents);
+  });
+
+  it("plans a $0 line 8 that still carries work (the retainage line nets it out)", () => {
+    const [a1] = apps;
+    if (!a1) throw new Error("no app");
+    const zeroDue = { ...a1, summary: { ...a1.summary, currentPaymentDueCents: 0 } };
+    const plan = planQboInvoice(zeroDue, null);
+    expect(plan.totalCents).toBe(0);
+    expect(sum(plan.lines)).toBe(0);
+    expect(plan.lines.some((l) => l.kind === "work")).toBe(true);
+  });
+
+  it("clips a long line description to QuickBooks' 4,000 characters", () => {
+    const [a1] = apps;
+    if (!a1) throw new Error("no app");
+    const long = {
+      ...a1,
+      lines: a1.lines.map((l) =>
+        l.sovLineId === "L1" ? { ...l, description: "x".repeat(4001) } : l,
+      ),
+    };
+    const d = planQboInvoice(long, null).lines.find((l) => l.sovLineId === "L1")?.description;
+    expect(d?.length).toBe(4000);
+    expect(d?.endsWith("…")).toBe(true);
+    const fits = {
+      ...a1,
+      lines: a1.lines.map((l) =>
+        l.sovLineId === "L1" ? { ...l, itemNumber: "", description: "y".repeat(4000) } : l,
+      ),
+    };
+    expect(planQboInvoice(fits, null).lines[0]?.description).toBe("y".repeat(4000));
+  });
+
   it("refuses a negative line 8 and an application that bills nothing", () => {
     const zero = computeApplications(
       { originalContractSumCents: 10_000_000 },

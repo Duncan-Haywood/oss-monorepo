@@ -1,8 +1,8 @@
 # QuickBooks Online
 
 A won quote goes to the shop's QuickBooks Online company as an invoice in one click: the customer,
-each part at the quantity it was quoted at and that quantity's price, and the customer's PO printed
-on the invoice. It is on every plan while the product is in early access, and dark until the owner
+each part at the quantity it was quoted at and that quantity's price, and the customer's PO and the
+job's work order number printed on the invoice. It is on every plan while the product is in early access, and dark until the owner
 sets the Intuit keys (below).
 
 Code: `src/shared/qbo-invoice.ts` (what the invoice says, pure), `src/worker/services/quickbooks.ts`
@@ -39,7 +39,10 @@ What the invoice says (`planQuoteInvoice`, `invoiceMemo`):
   created only if missing), description `BRK-114 Rev C, Mounting bracket` as the PDF names the part,
   quantity, unit price and amount from the quoted break exactly. A quantity that was not quoted is
   refused, never priced between breaks (the no-invented-prices rule of ARCHITECTURE.md).
-- **Message on the invoice** (`CustomerMemo`): `Your PO 4500123. Per our quote Q-1001 Rev 2.`
+- **Message on the invoice** (`CustomerMemo`): `Your PO 4500123. Work order 1042. Per our quote Q-1001 Rev 2.`
+  The work order is the number the win gave the job (ROADMAP, "Work order numbers"), the same one on
+  the traveler and the packing slip, so the customer's receiving dock and accounts payable match the
+  bill to the parts. A part left blank is left out ("Per our quote Q-1001." with neither).
 - **Date:** today in the shop's time zone. No due date: QuickBooks applies the customer's terms.
 - **Private note:** `From Job Shop Quote: Q1001.`
 - Nothing internal: no costs, rates, markups, operations or notes.
@@ -107,7 +110,7 @@ What the file says (`invoiceImportCsv`, `src/shared/qbo-invoice.ts`):
   stored unit price and amount, as plain decimals (`1234.50`). A line whose amount is not quantity
   × unit price is refused, as on the send.
 - **Number, customer, memo:** `Q1001`/`Q1001-R2`, the quote's customer company, and "Your PO ...
-  Per our quote ...". QuickBooks keeps the number only with custom transaction numbers turned on,
+  Work order ... Per our quote ...". QuickBooks keeps the number only with custom transaction numbers turned on,
   and adds a new customer only with "Add new customers" ticked ([Intuit, import guide PDF](https://digitalasset.intuit.com/DOCUMENT/A5EA0szyV/import-invoices-quickbooks-online-guide.pdf)).
 - **Product/Service:** "Machined parts", or the shop's chosen item when QuickBooks is connected.
   QuickBooks bills a name it does not have as its generic "Sales" item (Intuit's help).
@@ -117,6 +120,169 @@ What the file says (`invoiceImportCsv`, `src/shared/qbo-invoice.ts`):
 
 QuickBooks' own limits (Intuit's help): 1,000 rows and 100 invoices a file, no negative amounts,
 and no invoice import at all in a company that has set up sales tax; the card says so.
+
+## QuickBooks Desktop: the IIF file
+
+QuickBooks Desktop (Pro, Premier, Enterprise) has no connection here; it imports transactions from
+IIF files (File, Utilities, Import, IIF Files). The won quote's card offers **Download for
+QuickBooks Desktop (.iif)** under the CSV. `POST /quotes/:id/quickbooks.iif` takes the CSV's
+`choices` and `dueDays` plus optional `customerName` (up to 41 characters), `itemName`,
+`incomeAccount` and `terms` (up to 31 each); any member may download it, and nothing is recorded.
+
+What the file says (`invoiceIif`, `src/shared/qbd-iif.ts`):
+
+- **Rows:** the headers `!TRNS`, `!SPL`, `!ENDTRNS`; one `TRNS` row (type INVOICE) posting the
+  total to the receivables account (`Accounts Receivable`) as a positive amount, with the number
+  (`Q1001`), customer, memo ("Your PO ... Work order ... Per our quote ...") and due date; one `SPL` row per line
+  posting to the income account as a negative amount, with a negative quantity, the exact rate,
+  the line's description and the item; then `ENDTRNS`. The amounts sum to zero to the cent, and
+  every row carries the invoice date: QuickBooks refuses an out-of-balance transaction, and one
+  whose split dates differ (error 11091).
+  Sources, read 2026-11-30: [Intuit, "IIF Overview: import kit, sample files, and headers"](https://quickbooks.intuit.com/learn-support/en-us/help-article/list-management/iif-overview-import-kit-sample-files-headers/L5CZIpJne_US_en_US);
+  invoice examples with negative split amount and quantity on [Intuit's community](https://quickbooks.intuit.com/learn-support/en-us/other-questions/importing-invoices-via-iif-why-are-they-out-of-balance-qb/01/1411871),
+  where names a company lacks were added on import; the date rule, [error 11091](https://quickbooks.intuit.com/learn-support/en-us/other-questions/iif-import-error-if-the-transaction-header-contains-a-date-then/00/929960).
+- **Names:** customer, item and accounts exactly as typed (blank: the quote's customer company,
+  "Machined parts", "Sales"). Desktop adds a name its lists lack, so a name over Desktop's length
+  (41 for customers, 31 for items and accounts) is refused rather than shortened into a new entry.
+  `Customer:Job` and `Parent:Sub` names pass through.
+- **Payment terms:** the card's **Terms** field (single and batch) goes in the `TERMS` column
+  of the `TRNS` row, after `DUEDATE`, as typed: the name of an entry in the company's Terms list
+  ("Net 30", "Due on receipt", "2% 10 Net 30"). Blank writes none. The placeholder suggests
+  QuickBooks' own name for the chosen due days ("Net 15"); it is never written unless typed.
+  The due date is still written in `DUEDATE`: an imported invoice does not compute it from its
+  terms. Type a name your list already has. We have not checked what Desktop does with one it
+  lacks, so a name over 31 characters is refused rather than cut. Header order from an
+  invoice example on [Intuit's community](https://quickbooks.intuit.com/learn-support/en-us/other-questions/iif-import-invoices-qb2018-pro-desktop/00/1521800)
+  (`... ADDR4 DUEDATE TERMS ...`, read 2026-12-01).
+- **Text:** tabs and line breaks become spaces, a double quote becomes two apostrophes (`0.500''`),
+  and a leading `=`, `+`, `-` or `@` that is not a number gets an apostrophe. Bytes are
+  Windows-1252, the encoding Desktop reads IIF in; a character outside it becomes `?`.
+
+Not written: class, sales tax (`AUTOSTAX`) lines, the bill-to address (quotes keep no address
+yet), and the "to be
+printed" flag (set to N). Not yet checked by importing into a real Desktop company file; back the
+file up first, since QuickBooks cannot undo an IIF import.
+
+## Several won quotes in one file
+
+A bookkeeper who invoices a week of wins at once should not download ten files. The quote log's
+**Won quotes into QuickBooks, in one file** card lists the 200 most recent wins (newest first), each
+ticked by default when it is ready, and downloads one QuickBooks Online CSV or one Desktop IIF with
+an invoice per ticked quote (`src/worker/services/quickbooks-batch.ts`).
+
+- `GET /quotes/invoice-batch`: each won quote with its invoice number, customer, PO, total, line
+  count, and `problem` (null when ready). Not ready: its lines were quoted at several quantities
+  and the customer accepted none online (pick them on the quote's own card, where the single file
+  is downloaded); it came from the sample RFQ (invented customer); it was already sent through the
+  connection (`inQuickBooks`: importing it too would bill it twice).
+- `POST /quotes/quickbooks-batch.csv` `{ quoteIds, dueDays }` and `POST
+  /quotes/quickbooks-batch.iif` `{ quoteIds, dueDays, itemName?, incomeAccount?, terms? }`: any member, as
+  for the single files; each download is recorded (next section). Every quote must be ready, or the answer is a 400
+  naming each one that is not and why; nothing partial is written. The same quote twice is refused.
+- Each invoice is planned exactly as the single-quote file plans it with no picks (the accepted
+  online quantities, else each line's only break), so a quote's invoice in the batch equals its
+  own file's (unit tests: `invoicesImportCsv([inv])` is `invoiceImportCsv(inv)`, and each IIF block
+  is the single file's block). One due-date rule for every invoice in the file.
+- **Online CSV:** the header once, then every invoice's rows, each repeating its own number,
+  customer and dates, which is how the import tells invoices apart. At most 100 invoices and 1,000
+  rows a file (QuickBooks' own limits, quoted above); over either is refused before anything is
+  written, and the card says to untick some.
+- **Desktop IIF:** the `!TRNS`/`!SPL`/`!ENDTRNS` header once, then one `TRNS ... SPL ...
+  ENDTRNS` block per invoice, each balanced on its own. Like the single file, not yet imported into
+  a real Desktop company file; back the file up first. The customer is each quote's books name
+  (next-but-one section), else its customer company; one still over Desktop's 41 characters is
+  refused by quote, and the card opens its customer-name list with the count too long. The
+  100-invoice cap is kept for Desktop too.
+- The list reads quotes, lines, acceptances and sent invoices in a fixed handful of D1 statements
+  (ids in slices of 90, `db/in-chunks.ts`), never one per quote, inside the free plan's 50 queries
+  a request.
+
+Tests: `src/shared/qbo-invoice.test.ts` and `src/shared/qbd-iif.test.ts` ("several invoices"),
+`test/worker/quickbooks-batch.test.ts` (the list and its reasons, both files in the order chosen,
+the refusals, a sent quote flagged, another shop's quote).
+
+## Which quotes went into a file
+
+Without the connection, nothing told the bookkeeper which wins were already in last week's file,
+and the batch card ticked every ready quote by default, so the easy mistake was importing a quote
+twice and billing the customer twice. Now every import-file download, Online CSV or Desktop IIF,
+from the quote page or the batch card, records each quote it carried in `qbo_file_exports`
+(migration 0057; `src/worker/services/quickbooks-exports.ts`): format, invoice number, total,
+who and when, one row per quote, a newer download replacing it.
+
+- The batch list's items carry `inFile` (null, or that record). The card leaves those quotes
+  unticked by default and says "In a QuickBooks Online file 2026-11-30" under the invoice number;
+  after a download it reloads and resets the ticks, so the next file starts without them.
+- The quote's own QuickBooks card (`GET /quotes/:id/quickbooks`, `inFile`) says the quote was
+  already downloaded as which invoice, for how much, when and by whom, above the download buttons.
+- A reminder, never a refusal: a download is not proof of an import (the file may never reach
+  QuickBooks, or the import may fail), so a recorded quote can be ticked and downloaded again.
+  QuickBooks Online also warns on a duplicate invoice number; Desktop does not.
+- Written after the file is built, so a refused download (a quote not ready, a name too long)
+  records nothing. Rows go 12 a statement (8 columns, under D1's 100 bound parameters) in one batch.
+- "Not imported" (2026-11-30): when the import failed or the file was never used, the quote's note
+  has "Mark as not imported" and the batch row a "not imported" link. Both call
+  `DELETE /quotes/:id/quickbooks-file` (any member, like the download it undoes; another shop's
+  quote is a 404), which deletes the quote's row and returns the quote card's data; a quote with no
+  row is a no-op. The batch card then ticks the quote by default again.
+
+Tests: `test/worker/quickbooks-batch.test.ts` ("remembers which quotes went into a file", "records a
+single-quote file too", "forgets a file record on 'not imported'").
+
+## Customer names as your books spell them
+
+QuickBooks, Online and Desktop alike, matches an imported invoice's customer by exact name and adds
+any name it lacks as a new customer. A quote typed for "Example Robotics" imported into books that
+call it "Example Robotics, LLC" makes a second customer with one invoice on it, and the bookkeeper
+merges them by hand. And a customer company over Desktop's 41 characters could not go in a batch
+file at all. So the name is typed once and remembered per customer (`qbo_customer_names`, migration
+0059; `src/worker/services/quickbooks-customers.ts`):
+
+- Keyed by the quote's customer company with spaces collapsed and case folded
+  (`customerKey`, `src/shared/qbo-customer.ts`), so "ACME  Inc" and "Acme Inc" are one customer.
+  The books name is kept as typed (spaces collapsed), up to 41 characters; `Customer:Job` works.
+- Where it is typed: on a quote's QuickBooks card ("Customer, as in your QuickBooks", now above
+  both download buttons and used by both), and on the batch card's **Customer names in your
+  QuickBooks** list, one row per customer in the ticked quotes, filled with the remembered name.
+  The list opens by itself when a customer is over 41 characters.
+- The API: `customerName` on `POST /quotes/:id/quickbooks.csv` and `.iif` (omitted: the
+  remembered name, else the company; blank: the company, and the remembered name is forgotten);
+  `customerNames: [{ customer, name }]` on both batch downloads (names for customers not in the
+  file are ignored). `GET /quotes/:id/quickbooks` and the batch list carry `booksCustomer`.
+- Saved after the file is built, so a refused download changes nothing; a name equal to the
+  company, or blank, deletes the entry. Upserts go 16 rows a statement in one D1 batch.
+- The one-click send through the connection uses the same name (2026-12-01; `sendCustomer` in
+  `src/worker/services/quickbooks.ts`): `customerName` on `POST /quotes/:id/quickbooks` with the
+  CSV's rule, and the card's field now sits above the Send button. The customer is found by that
+  display name and used as it is (its company name and email are never edited); a name QuickBooks
+  lacks is added with the quote's company as its company name, as the import would. A
+  `Customer:Job` name is found by the job's own name, which QuickBooks Online keeps unique across
+  customers and jobs, and is never created (one made through the API would be a top-level customer,
+  not a job under the parent): the send is refused with "add the job under its customer in
+  QuickBooks". A typed name is remembered only once the invoice is in QuickBooks.
+- Picking from the connected company's customer list (2026-12-01, claim `qbo-customer-picker`):
+  `GET /api/orgs/:orgId/quickbooks/customers` (estimators and up, the people who can send; 409
+  without a connection) reads the active customers and jobs live (`listCustomers` in
+  `packages/qbo-sync`, paged past QuickBooks' 1,000-row query limit up to 10,000, `truncated`
+  beyond), each as its display name or, for a job, `Customer:Job` from `FullyQualifiedName`. The
+  send card offers them as the field's suggestions and says, as the name is typed, whether the
+  name the send would use is in the books, a job the books lack (the send would refuse it), new
+  (the send adds it), or close to a books name (`matchBooksName`, `src/shared/qbo-customer.ts`:
+  case, punctuation, "&"/"and", a leading "The" and trailing legal forms such as Inc, LLC or Co.
+  ignored, and the books' company names compared too), with a "Use" button per suggestion (at
+  most three, customers before jobs). Nothing is picked without the estimator, and reading the
+  list writes nothing. The list is cached five minutes per shop in the browser; names never reach
+  the logs (the count does).
+
+Tests: `test/worker/quickbooks-customers.test.ts` (remembered across quotes and into the batch, a
+long name typed on the batch card, blank forgets, a refused download saves nothing, per shop);
+`test/worker/quickbooks.test.ts`, "the send's customer, as the books name it" (a remembered name
+reaches an existing customer without editing it, a typed one is added and remembered, blank goes
+back to the company, `Customer:Job` only to a job that exists). The customer list: `test/worker/quickbooks.test.ts`, "the company's customer list for the send
+card" (customers and jobs by full name, estimators only, per shop, a send to a picked job);
+`src/shared/qbo-customer.test.ts` (the close-name rules); `test/e2e/31-quickbooks-customer-picker.spec.ts`
+(the card's "not in your QuickBooks yet", the one-click books spelling, a missing job, one
+customer in the books after two sends).
 
 ## Turning it on (owner)
 
@@ -134,6 +300,7 @@ Locally and in tests (`APP_ENV=test` or `FAKE_EXTERNALS=true`, never production)
 
 ## Not yet
 
+- The send through the connection does not use the remembered customer name yet (above).
 - An item per part or part family (the shop-level item is done, above).
 - Sales tax: QuickBooks applies the customer's tax settings to the invoice as for any invoice
   created there; the quote itself carries no tax. Check the first real invoices.

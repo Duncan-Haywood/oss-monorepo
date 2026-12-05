@@ -7,7 +7,7 @@
 //
 // Tenant rule (as store.mjs): every tenant query has `account_id = ?` in its WHERE clause; a
 // lookup by id that belongs to another account returns null. The cross-tenant reads are the
-// API-key lookup by hash, because the hash is the credential, and the three lookups a verified
+// API-key and client upload-link lookups by hash, because the hash is the credential, and the three lookups a verified
 // billing webhook makes by provider subscription id or signed checkout id (billing.mjs).
 //
 // Quotas: tryConsume is a single conditional UPDATE ... RETURNING, so two processes (or two
@@ -15,7 +15,7 @@
 // store can only promise inside one process.
 //
 // Invoice contents are never stored: a run keeps file names, hashes, rule ids and fix ids.
-import { newId, subscriptionRecord } from "./store.mjs";
+import { newId, subscriptionRecord, uploadLinkInfo } from "./store.mjs";
 
 /**
  * The port a driver implements. Parameters are positional (`?`).
@@ -150,6 +150,14 @@ CREATE TABLE IF NOT EXISTS usage_charges (
   finished_at TEXT,
   PRIMARY KEY (account_id, period)
 );
+CREATE TABLE IF NOT EXISTS upload_links (
+  client_id TEXT PRIMARY KEY REFERENCES clients(id),
+  account_id TEXT NOT NULL REFERENCES accounts(id),
+  hash TEXT NOT NULL UNIQUE,
+  created_at TEXT NOT NULL,
+  expires_at TEXT NOT NULL,
+  last_used_at TEXT
+);
 CREATE TABLE IF NOT EXISTS digest_sends (
   account_id TEXT NOT NULL REFERENCES accounts(id),
   period TEXT NOT NULL,
@@ -188,6 +196,11 @@ export const ADDED_COLUMNS = /** @type {const} */ ([
   // invoices a check found errors in, per month (the metered API's "explained" unit; store.mjs Usage)
   ["usage", "error_documents", "INTEGER NOT NULL DEFAULT 0"],
   ["metered_documents", "had_errors", "INTEGER NOT NULL DEFAULT 0"],
+  // a batch's final invoices read against its progress invoices (pro/progress.mjs RunJob): file
+  // names, statuses and rule ids as JSON, null for a run with none (added 2026-11-30)
+  ["runs", "jobs", "TEXT"],
+  // the client's size class for its e-invoicing start date (pro/mandate.mjs), "" when not set (added 2026-12-01)
+  ["clients", "size", "TEXT NOT NULL DEFAULT ''"],
 ]);
 
 /** D1 binds at most 100 parameters per statement; three per metered row stays under it. */
@@ -262,6 +275,7 @@ const toClient = (r) => ({
   country: r.country,
   vatId: r.vat_id,
   reference: r.reference,
+  size: r.size ?? "",
   createdAt: r.created_at,
 });
 /** @param {Record<string, any>} r @returns {import("./store.mjs").Subscription} */
@@ -298,6 +312,15 @@ const toCheckout = (r) => ({
   consumedAt: r.consumed_at ?? null,
   providerSubscriptionId: r.provider_subscription_id ?? null,
 });
+/** @param {Record<string, any>} r @returns {import("./store.mjs").UploadLink} */
+const toUploadLink = (r) => ({
+  accountId: r.account_id,
+  clientId: r.client_id,
+  hash: r.hash,
+  createdAt: r.created_at,
+  expiresAt: r.expires_at,
+  lastUsedAt: r.last_used_at ?? null,
+});
 /** @param {Record<string, any>} r @returns {import("./store.mjs").Run} */
 const toRun = (r) => ({
   id: r.id,
@@ -308,6 +331,7 @@ const toRun = (r) => ({
   profile: r.profile,
   totals: JSON.parse(r.totals),
   files: JSON.parse(r.files),
+  ...(r.jobs ? { jobs: JSON.parse(r.jobs) } : {}),
 });
 
 export class SqlStore {
@@ -485,7 +509,7 @@ export class SqlStore {
   }
 
   // --- clients ---
-  /** @param {string} accountId @param {{ name: string, country?: string, vatId?: string, reference?: string }} input */
+  /** @param {string} accountId @param {{ name: string, country?: string, vatId?: string, reference?: string, size?: string }} input */
   async createClient(accountId, input) {
     const client = {
       id: newId("cli"),
@@ -494,18 +518,35 @@ export class SqlStore {
       country: input.country ?? "",
       vatId: input.vatId ?? "",
       reference: input.reference ?? "",
+      size: input.size ?? "",
       createdAt: this.now().toISOString(),
     };
-    await this.db.run("INSERT INTO clients (id, account_id, name, country, vat_id, reference, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)", [
+    await this.db.run("INSERT INTO clients (id, account_id, name, country, vat_id, reference, size, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)", [
       client.id,
       accountId,
       client.name,
       client.country,
       client.vatId,
       client.reference,
+      client.size,
       client.createdAt,
     ]);
     return client;
+  }
+
+  /** Same contract as MemoryStore.updateClient. @param {string} accountId @param {string} id @param {{ name?: string, country?: string, vatId?: string, reference?: string, size?: string }} patch */
+  async updateClient(accountId, id, patch) {
+    const cols = /** @type {const} */ ([["name", "name"], ["country", "country"], ["vatId", "vat_id"], ["reference", "reference"], ["size", "size"]]);
+    const set = cols.filter(([k]) => patch[k] !== undefined);
+    if (set.length) {
+      const r = await this.db.run(`UPDATE clients SET ${set.map(([, c]) => `${c} = ?`).join(", ")} WHERE account_id = ? AND id = ?`, [
+        ...set.map(([k]) => patch[k]),
+        accountId,
+        id,
+      ]);
+      if (!r.changes) return null;
+    }
+    return this.getClient(accountId, id);
   }
 
   /** @param {string} accountId */
@@ -531,9 +572,46 @@ export class SqlStore {
     if (!(await this.getClient(accountId, id))) return false;
     await this.db.batch([
       { sql: "DELETE FROM runs WHERE account_id = ? AND client_id = ?", params: [accountId, id] },
+      { sql: "DELETE FROM upload_links WHERE account_id = ? AND client_id = ?", params: [accountId, id] },
       { sql: "DELETE FROM clients WHERE account_id = ? AND id = ?", params: [accountId, id] },
     ]);
     return true;
+  }
+
+  // --- client upload links (same contract as MemoryStore) ---
+  /** @param {string} accountId @param {string} clientId @param {{ hash: string, expiresAt: string }} input */
+  async setUploadLink(accountId, clientId, input) {
+    if (!(await this.getClient(accountId, clientId))) return null;
+    const link = { accountId, clientId, hash: input.hash, createdAt: this.now().toISOString(), expiresAt: input.expiresAt, lastUsedAt: null };
+    await this.db.batch([
+      { sql: "DELETE FROM upload_links WHERE account_id = ? AND client_id = ?", params: [accountId, clientId] },
+      {
+        sql: "INSERT INTO upload_links (client_id, account_id, hash, created_at, expires_at, last_used_at) VALUES (?, ?, ?, ?, ?, NULL)",
+        params: [clientId, accountId, link.hash, link.createdAt, link.expiresAt],
+      },
+    ]);
+    return uploadLinkInfo(link);
+  }
+
+  /** @param {string} accountId @param {string} clientId */
+  async getUploadLink(accountId, clientId) {
+    const [r] = await this.db.all("SELECT * FROM upload_links WHERE account_id = ? AND client_id = ?", [accountId, clientId]);
+    return r ? uploadLinkInfo(toUploadLink(r)) : null;
+  }
+
+  /** @param {string} accountId @param {string} clientId */
+  async deleteUploadLink(accountId, clientId) {
+    const r = await this.db.run("DELETE FROM upload_links WHERE account_id = ? AND client_id = ?", [accountId, clientId]);
+    return r.changes > 0;
+  }
+
+  /** Cross-account by design: the hash is the credential. @param {string} hash */
+  async findUploadLinkByHash(hash) {
+    const t = this.now().toISOString();
+    const [r] = await this.db.all("SELECT * FROM upload_links WHERE hash = ? AND expires_at > ?", [hash, t]);
+    if (!r) return null;
+    await this.db.run("UPDATE upload_links SET last_used_at = ? WHERE hash = ?", [t, hash]);
+    return { accountId: r.account_id, clientId: r.client_id, expiresAt: r.expires_at };
   }
 
   // --- runs ---
@@ -541,8 +619,8 @@ export class SqlStore {
   async addRun(accountId, input) {
     const run = { id: newId("run"), accountId, createdAt: this.now().toISOString(), ...input };
     await this.db.run(
-      "INSERT INTO runs (id, account_id, client_id, created_at, lang, profile, totals, files) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-      [run.id, accountId, run.clientId, run.createdAt, run.lang, run.profile, JSON.stringify(run.totals), JSON.stringify(run.files)],
+      "INSERT INTO runs (id, account_id, client_id, created_at, lang, profile, totals, files, jobs) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+      [run.id, accountId, run.clientId, run.createdAt, run.lang, run.profile, JSON.stringify(run.totals), JSON.stringify(run.files), run.jobs?.length ? JSON.stringify(run.jobs) : null],
     );
     return run;
   }

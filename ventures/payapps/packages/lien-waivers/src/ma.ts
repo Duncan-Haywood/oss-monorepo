@@ -24,9 +24,9 @@ import type { BlockTemplate, FieldSpec, FormDefinition, SignatureLineTemplate } 
  *
  * Like Missouri, Massachusetts is not a statutory-forms state here: `listForms("MA")` returns the
  * general forms (with Massachusetts notes) and this form is offered beside them by
- * `alternativeForms("MA")`, with `appliesTo` saying when it applies. It is never picked
- * automatically, because whether a notice of contract was filed decides it and PayApps does not
- * know that. Whether any other waiver is enforceable on a Massachusetts job is a question for
+ * `alternativeForms("MA")`, with `appliesTo` saying when it applies. This package never picks it:
+ * whether a notice of contract was filed decides it, and the app starts on it only when the job's own
+ * answer says one was (`maNoticeOfContract`, apps/payapps/src/shared/ma-notice-of-contract.ts). Whether any other waiver is enforceable on a Massachusetts job is a question for
  * counsel; this package does not answer it.
  */
 

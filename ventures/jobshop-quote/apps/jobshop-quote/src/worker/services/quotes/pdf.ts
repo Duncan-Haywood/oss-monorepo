@@ -1,7 +1,7 @@
 // Customer-facing quote PDF. Shows parts, quantity breaks, unit and extended prices, lead time,
 // validity, notes and terms. Never shows internal cost basis, rates or markup.
 import type { QuoteDetailDto, ShopSettingsDto } from "@shared/api";
-import { formatMoney, shopCurrency } from "@shared/currency";
+import { formatMoney, formatPerThousand, formatUnitPrice, shopCurrency } from "@shared/currency";
 import { quoteLabel } from "@shared/quote-label";
 import { buildPdf, PAGE_HEIGHT, PAGE_WIDTH, type PdfOp, wrapText } from "../../lib/pdf";
 import { displaySize, fitInside, type PdfImage } from "../../lib/pdf-image";
@@ -25,6 +25,8 @@ export function renderQuotePdf(
   issuedOn: string,
   changes: PdfChanges | null = null,
   logo: PdfImage | null = null,
+  /** The customer's saved bill-to lines (services/customer-addresses.ts), under the contact. */
+  billTo: readonly string[] = [],
 ): Uint8Array<ArrayBuffer> {
   const money = (c: number) => formatMoney(c, shop.currency);
   const pages: PdfOp[][] = [];
@@ -82,7 +84,7 @@ export function renderQuotePdf(
   y -= 10;
   text(M, "Prepared for", 9, true);
   y -= 13;
-  for (const l of [quote.customerCompany, quote.customerContact, quote.customerEmail]) {
+  for (const l of [quote.customerCompany, quote.customerContact, ...billTo, quote.customerEmail]) {
     if (!l) continue;
     text(M, l, 10);
     y -= 13;
@@ -119,13 +121,25 @@ export function renderQuotePdf(
       const b = breaks[r];
       if (b) {
         text(colQty, String(b.quantity), 10, false, true);
-        text(colUnit, money(b.unitPriceCents), 10, false, true);
+        text(colUnit, formatUnitPrice(b, shop.currency), 10, false, true);
         text(right, money(b.totalCents), 10, false, true);
       }
       y -= 12;
     }
     y -= 4;
     rule();
+    y -= 14;
+  }
+
+  // A price each to the tenth of a cent reads as a price per 1,000 too, the way stampers quote it.
+  const milled = quote.lines.flatMap((l) => l.breaks ?? []).find((b) => b.unitPriceMills != null);
+  if (milled) {
+    need(14);
+    text(
+      M,
+      `Prices each under ${money(100)} are to the tenth of a cent: ${formatUnitPrice(milled, shop.currency)} each is ${formatPerThousand(milled, shop.currency)}.`,
+      9,
+    );
     y -= 14;
   }
 

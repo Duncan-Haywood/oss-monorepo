@@ -113,7 +113,8 @@ test("a reseller goes from sign-up to a Schedule C worksheet", async ({ page }) 
   await expect(line(parts12, "4")).toContainText("$10.00");
   await expect(line(parts12, "9")).toContainText("$17.50");
   await expect(line(card(page, /Part III/), "35")).toContainText("$30.00");
-  await expect(page.getByText("Line 44a business miles: 25.0")).toBeVisible();
+  // Part IV's line 44a, a row of its own since mileage-log-part-iv.
+  await expect(line(card(page, /Part IV/), "44a")).toContainText("25.0");
 
   // The CSV the preparer gets carries the same disclaimer the worker test checks.
   const [download] = await Promise.all([

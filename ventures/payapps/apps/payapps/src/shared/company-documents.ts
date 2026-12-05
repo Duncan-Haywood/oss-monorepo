@@ -18,11 +18,16 @@
 //   which a draft pay application offers as backup. A signed W-9 shows the taxpayer identification
 //   number, so its file is kept only when the person uploading says so (W9_FILE_CONSENT_FIELD); the
 //   typed record still never holds the number.
+// - Holders (part 3): the jobs whose GC has been sent a document, with the date when typed, as the
+//   insurance page records certificate holders (insurance.ts, CertificateHolder). An expired or
+//   expiring document names the GCs to send the renewal to, each once however many of its jobs; a
+//   pay application says whether its own GC has each document on file, once the company records a
+//   holder on any document (an empty list everywhere means the feature is unused, so nothing is said).
 // - The prequalification summary lists the active documents as text a person pastes into a GC's
 //   subcontractor prequalification form: what was typed, nothing looked up or verified.
 // PayApps reads only what the user typed. It does not check a license with the state board, and
 // says so on the page.
-import { daysBetween } from "./insurance";
+import { type CertificateHolder, daysBetween } from "./insurance";
 
 export const COMPANY_DOCUMENT_KINDS = [
   "contractor_license",
@@ -109,6 +114,67 @@ export interface CompanyDocumentInput {
   /** YYYY-MM-DD, or null when the document does not expire. */
   expiresOn: string | null;
   archived: boolean;
+  /** The GCs recorded as holding it (holdersByGc names), for the weekly email and the calendar. */
+  holderGcs?: string[];
+}
+
+/** One job whose GC has been sent a document: the same shape as an insurance certificate holder. */
+export type DocumentHolder = CertificateHolder;
+
+export interface JobDocument {
+  id: string;
+  name: string;
+  /** This job's GC is recorded as holding it (the documents page, "Sent to…"). */
+  held: boolean;
+  sentOn: string | null;
+}
+
+/**
+ * For one job's pay application: each active document and whether this job's GC is recorded as
+ * holding it, held first. Null when the company has recorded no holder on any document: then PayApps
+ * cannot tell, and says nothing rather than "not on file".
+ */
+export function jobDocuments(
+  documents: (Pick<CompanyDocumentInput, "id" | "kind" | "label" | "jurisdiction" | "archived"> & {
+    holders: Pick<DocumentHolder, "projectId" | "sentOn">[];
+  })[],
+  projectId: string,
+): JobDocument[] | null {
+  if (!documents.some((d) => d.holders.length > 0)) return null;
+  return documents
+    .filter((d) => !d.archived)
+    .map((d) => {
+      const h = d.holders.find((x) => x.projectId === projectId);
+      return { id: d.id, name: documentName(d), held: Boolean(h), sentOn: h?.sentOn ?? null };
+    })
+    .sort((a, b) => Number(b.held) - Number(a.held) || a.name.localeCompare(b.name));
+}
+
+/**
+ * The archived document a new one renews: same kind and jurisdiction, with holders, the latest
+ * expiry first (undated last). Its jobs are offered when the renewal's holders are first ticked.
+ */
+export function renewedDocument<
+  D extends Pick<
+    CompanyDocumentInput,
+    "id" | "kind" | "jurisdiction" | "expiresOn" | "archived"
+  > & {
+    holders: unknown[];
+  },
+>(doc: D, all: D[]): D | null {
+  const key = (j: string | null) => (j ?? "").trim().toLowerCase();
+  return (
+    all
+      .filter(
+        (x) =>
+          x.archived &&
+          x.id !== doc.id &&
+          x.kind === doc.kind &&
+          key(x.jurisdiction) === key(doc.jurisdiction) &&
+          x.holders.length > 0,
+      )
+      .sort((a, b) => (b.expiresOn ?? "").localeCompare(a.expiresOn ?? ""))[0] ?? null
+  );
 }
 
 /** "Contractor's license (CA)", "Contractor's license: Electrical (NV)", or "Other: Union letter". */

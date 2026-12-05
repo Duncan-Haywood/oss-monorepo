@@ -4,6 +4,7 @@ import { fakeExtract } from "../worker/services/rfq/fake-llm";
 import {
   digitTokens,
   integersIn,
+  isSuggestedMaterial,
   type LlmExtraction,
   matchFinishingOps,
   matchMaterial,
@@ -215,6 +216,28 @@ describe("rate-card matching", () => {
     expect(matchMaterial("aluminum plate", materials)).toBeNull();
     expect(matchMaterial("Ti-6Al-4V", materials)).toBeNull();
     expect(matchMaterial(null, materials)).toBeNull();
+  });
+  it("calls a material suggested only on an extracted, unconfirmed part the grade still matches", () => {
+    const part = {
+      origin: "llm",
+      confirmed: false,
+      materialId: "al6061",
+      materialText: "6061-T6 aluminum plate",
+    };
+    expect(isSuggestedMaterial(part, "al6061", materials)).toBe(true);
+    // Hand-added part: the estimator picked it.
+    expect(isSuggestedMaterial({ ...part, origin: "user" }, "al6061", materials)).toBe(false);
+    // Confirmed: no longer a suggestion.
+    expect(isSuggestedMaterial({ ...part, confirmed: true }, "al6061", materials)).toBe(false);
+    // Changed in the form, not yet saved.
+    expect(isSuggestedMaterial(part, "al7075", materials)).toBe(false);
+    // Changed and saved on an unconfirmed extracted part: the grade matches 6061, not 7075.
+    expect(isSuggestedMaterial({ ...part, materialId: "al7075" }, "al7075", materials)).toBe(false);
+    // Grade text with no match: nothing was suggested.
+    expect(
+      isSuggestedMaterial({ ...part, materialText: "aluminum plate" }, "al6061", materials),
+    ).toBe(false);
+    expect(isSuggestedMaterial({ ...part, materialId: null }, "", materials)).toBe(false);
   });
   it("suggests finishing ops by distinctive words", () => {
     const ops = [

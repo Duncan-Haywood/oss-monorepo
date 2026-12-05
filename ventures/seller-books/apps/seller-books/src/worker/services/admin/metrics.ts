@@ -15,9 +15,24 @@ import {
   windowStart,
 } from "@admin-metrics";
 import { catalog } from "@shared/plans";
-import { and, count, desc, eq, gte, inArray, isNotNull, like, or, sql } from "drizzle-orm";
+import { SAMPLE_METADATA } from "@shared/sample-shop";
+import {
+  and,
+  count,
+  desc,
+  eq,
+  gte,
+  inArray,
+  isNotNull,
+  isNull,
+  like,
+  ne,
+  or,
+  sql,
+} from "drizzle-orm";
 import type { AppContext } from "../../context";
 import { billingEvents, member, organization, session, subscriptions, user } from "../../db/schema";
+import { activationFunnel } from "./activation";
 import { signupSourceCounts } from "./sources";
 
 export const PRODUCT = { key: "seller-books", name: "Seller Books" } as const;
@@ -36,6 +51,7 @@ export async function productMetrics(
   const weekSince = new Date(weekStart(now).getTime() - (weeks - 1) * 7 * DAY_MS);
   const seriesSince = weekSince < since ? weekSince : since;
 
+  const realShop = or(isNull(organization.metadata), ne(organization.metadata, SAMPLE_METADATA));
   const [
     users,
     verifiedUsers,
@@ -50,6 +66,7 @@ export async function productMetrics(
     failed,
     anyTransactionEvent,
     sources,
+    activation,
   ] = await Promise.all([
     db.select({ n: count() }).from(user).get(),
     db.select({ n: count() }).from(user).where(eq(user.emailVerified, true)).get(),
@@ -58,14 +75,17 @@ export async function productMetrics(
       .from(user)
       .where(gte(user.createdAt, seriesSince))
       .all(),
-    db.select({ n: count() }).from(organization).get(),
+    // Sample shops (src/shared/sample-shop.ts) are made-up data, not sellers' shops: left out.
+    db.select({ n: count() }).from(organization).where(realShop).get(),
     // Active = at least one member had a session that was created or refreshed inside the window.
     db
       .select({ n: sql<number>`count(distinct ${member.organizationId})`.mapWith(Number) })
       .from(member)
+      .innerJoin(organization, eq(organization.id, member.organizationId))
       .innerJoin(session, eq(session.userId, member.userId))
-      .where(gte(session.updatedAt, since))
+      .where(and(gte(session.updatedAt, since), realShop))
       .get(),
+
     db
       .select({
         planKey: subscriptions.planKey,
@@ -120,6 +140,8 @@ export async function productMetrics(
       .get(),
     // Sign-ups by the page that sent them (services/admin/sources.ts).
     signupSourceCounts(ctx, since),
+    // Shops per getting-started step and where each stalls (services/admin/activation.ts).
+    activationFunnel(ctx, since, windowDays),
   ]);
 
   const byPlan = new Map<string, { planKey: string; status: string; count: number }>();
@@ -180,6 +202,7 @@ export async function productMetrics(
     },
     // Seller Books makes no LLM calls.
     llmSpend: null,
+    activation,
     sources,
   };
 }

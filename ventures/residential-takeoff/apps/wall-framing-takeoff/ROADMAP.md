@@ -49,6 +49,76 @@ in order:
    squares, roofing, ridge/hip/valley/eave/rake), a roof from a plan's outline
    (`roofoutline.mjs`), sold dark as a $29 one-off "Job report" through a `BillingProvider`-
    shaped port (`billing.mjs`) and one plan check (`plans.mjs`).
+   Subfloor on the list: **done 2026-11-30** (lumber-to-frame-a-house). A plan with a `floor`
+   lists its subfloor sheets (with a typed sheet size named), glue tubes, fastener boxes and
+   joist hangers in a "Subfloor" section, counted in the sheet total, from the CLI and the
+   page's material-list download; before this the list left the floor's 38 sheets off on the
+   example ranch. Front door: `how-much-lumber-to-frame-a-house.html` (both editions), the
+   example ranch framed whole (`whole-house-bench.mjs`, pinned by its test).
+   House wrap rolled out course by course: **done 2026-11-30** (house-wrap). `siding.mjs` (both editions)
+   orders the larger of the area rule and `layWrap`'s laid count, which the area rule ran a roll under on
+   7 of 20 bench houses (8 ft walls, 9 x 150 ft rolls). Front door: `how-much-house-wrap.html`
+   (`house-wrap-bench.mjs`, pinned by its test).
+   J-channel: **front door 2026-12-01** (how-much-j-channel). `how-much-j-channel.html` (both editions; the
+   bench runs here, the free edition's `siding.mjs` has no J-channel): round openings and up the gable rakes on
+   siding-bench's 20 houses, packed into 12 ft 6 in pieces. The rakes are 34 to 45% of it on a gable house, and
+   openings-only perimeter / 12.5 ft + 10% runs 5 to 9 pieces short there; all edges + 10% is within one piece of
+   the laid count (`jchannel-bench.mjs`, pinned by its test). Not done: the lap at a rake splice, mitre tabs.
+   Roof vents: **front door 2026-12-01** (how-many-roof-vents). `how-many-roof-vents.html` (both editions; the
+   bench runs here): `layoutVentilation` on 8 roofs (gable and hip, 36 x 24 to 60 x 36 ft, 6:12) at 1/150 and 1/300
+   with placeholder vent NFAs. Hip ridges carried 17 to 22% at 1/150, so 50 to 60% more soffit vents than the
+   gable on the same footprint, and 3 of 4 hips missed the 1/300 option's 40% high; a full-length ridge vent took
+   12 to 20 soffit vents to stay balanced; sizing on sloped roof area ran 21 to 63% over (`roof-vents-bench.mjs`,
+   pinned by its test). Not done: box vents are bench arithmetic only (ventilation.mjs does not count them), no
+   gable or power vents, no outline (L or T) roofs.
+   Hip and jack rafters: **front door 2026-11-30** (hip-jack-rafters). `hip-roof-rafters.html` (both editions):
+   hip and valley factor and jack common difference by pitch, a 28 x 40 ft hip roof's rafters from the layout,
+   and the jacks of 16 hip roofs ordered one board per jack (13.1 to 30.4% over) against paired by
+   `optimizeStock` (0.3 to 3.8%) (`hip-rafter-bench.mjs`, pinned by its test). A plan's lumber order already pairs
+   them: `takeoff(plan, roofCuts(...))` runs roof cuts through the same solver.
+   Rake wall studs: **front door 2026-11-30** (gable-end-studs). `rake-wall-studs.html` (both editions): the
+   step each gable stud grows by pitch, a 28 ft gable end at 6:12 stud by stud from `layoutWall`, and 16 gable
+   ends ordered: tallest board for all 24.5 to 69.3% over, one per stud 6.6 to 9.5%, paired 0.4 to 4.8% but
+   only with 18 to 24 ft boards (`rake-wall-bench.mjs`, pinned by its test). The takeoff's own order uses 8 to
+   16 ft boards, so a stud over 16 ft needs longer stock typed in; a platform-framed gable (a triangle on the
+   wall's top plate) is laid out since 2026-11-30 (platform-gable, below).
+   Gable overhang framing: **front door 2026-12-01** (gable-overhang-framing-page). `gable-overhang-framing.html`
+   (both editions): what a rake overhang takes (4 barges of the common's length, floor(barge / 24) + 1 blocks or
+   lookouts per barge), a 28 x 40 ft roof at 6:12 worked at 6 to 24 in rakes, and 12 gable roofs' orders with and
+   without it: a 12 in ladder adds 3.1 to 4.8% of the roof framing bought (only the barges new boards on 8 of 12),
+   24 in lookouts 8.9 to 10.8% (`gable-overhang-bench.mjs`, pinned by its test). The rake's nails and hangers:
+   done 2026-12-01 (rake-overhang-fasteners, barge-fascia-nails). Not done: a real roof's rake order compared.
+   Hurricane (rafter) ties: **front door 2026-12-01** (hurricane-ties). `how-many-hurricane-ties.html` (both
+   editions): the takeoff's `fasteners.rafterTies` count (one per rafter and jack heel, two per truss) on four
+   houses as 16 in gables, 24 in truss gables and 16 in hips at 6:12: 2 x (length / spacing + 1) is the gable and
+   truss count on all four; a hip takes 54% and 61% more than a gable on the same walls; perimeter / 16 lands
+   within 3 ties on 665 of 901 hip footprints (-4 to +6) but orders 57 to 65% too many for a gable; pitch moves
+   nothing (`hurricane-ties-bench.mjs`, pinned by its test). Also fixed: both roof notes said hurricane ties were
+   "not in the takeoff" though `rafterTies` has counted them since it landed, and the takeoff's option is now
+   labelled "Rafter (hurricane) ties", the word buyers search. Not done: hip rafters' corner connectors and
+   gable-end truss clips (both left to the engineer, listed beside the count).
+   Subfloor sheets without a saw kerf: **done 2026-11-30** (subfloor-sheets). `floor.mjs` (both editions)
+   charged the subfloor the lumber's 1/8 in kerf, so each staggered course's two 48 in half sheets took a
+   sheet each and a 24 in rip strip took a whole sheet: 1 to 6 sheets over on the bench's 16 floors (33 for
+   a 40 x 24 ft floor that is 30 sheets of area with no offcut). The subfloor kerf is now 0 unless typed;
+   the example ranch's subfloor is 35 sheets, not 38, and the bid guide's 29, not 32. Front door:
+   `subfloor-sheets.html` (`subfloor-bench.mjs`, pinned by its test). The roof's sample gave 44 sheets with
+   or without the kerf; other roof shapes are not checked.
+   Soffit hung across the overhang: **done 2026-12-01** (how-much-soffit-and-fascia). `eaves.mjs` (both
+   editions) laid soffit only in courses parallel to the wall, so a 16 to 20 in overhang took two full
+   courses of 12 in panel: up to 50% over the pieces-across count on the bench's 36 houses. `panelRun:
+   "across"` cuts one piece the overhang deep per panel width of eave and packs them into stock panels; the
+   calculator defaults to it. Front door: `how-much-soffit-and-fascia.html` (`soffit-bench.mjs`, pinned by its
+   test): the square-foot rule ran short on 23 of 36 (up to 9 panels at 30 in), the plan perimeter short on
+   fascia on 35 of 36. Not done: the engine's and the material list's default is still "along" (switching it
+   moves pinned totals: a later run should flip it and re-pin; **done 2026-12-01**, soffit-across-default:
+   `layoutEaves` hangs panels across unless `panelRun: "along"`, so the CLI, the material list, the
+   priced list and the takeoff page all count across; the page gained a "Soffit panels hung" select,
+   saved with the plan; both editions), no channel allowance off the piece length. What moved: 12 in
+   overhangs within a panel (the Z outline 12 to 11 panels), 16 to 20 in overhangs up to a third fewer
+   (the 16 in example gable 14 to 10, the 18 in hip 27 to 20); pins re-derived by hand in
+   `eaves.test.mjs`, `page.test.mjs`, `materiallist.test.mjs`, `ventilation.test.mjs`, the bench's
+   "along" column now asks for it by name; `eval-material-list-click.mjs` clicks the select.
 2. **Engine as a package.** Move the pure modules (`engine.mjs`, `sheathing.mjs`,
    `roof.mjs`, `roofoutline.mjs`, `materiallist.mjs`, `dxf.mjs`) into a workspace package
    (`packages/takeoff`) with types, so the suite imports the same code the free page runs.
@@ -58,6 +128,15 @@ in order:
    schedule of values. The material list's rows become estimate lines; the suite's own
    prices (not the 1-per-foot placeholder) price them; the estimate feeds the pay-app
    schedule of values, so a change order re-runs the takeoff and moves the billed amounts.
+   **Part done 2026-12-01** (hand-off-estimating-revised-takeoff): payapps' estimate reads a re-run
+   material list against the bid and turns the priced difference into the open bid's lines or a won
+   job's pending change order (`apps/payapps/src/shared/takeoff-revision.ts`). The plan kept on the
+   estimate, **done 2026-12-01** (takeoff-plan-on-job): `planlist.mjs` (`materialListFromPlan`) is the
+   CLI's `--material-list` for a plan JSON as one pure function (CSV equal to the CLI's on seven plans
+   covering every listed section, `planlist.test.mjs`; the CLI now imports `normalise` from it), and
+   payapps keeps a plan on an estimate and re-runs it in the browser on a copy of these modules
+   (`apps/payapps/scripts/sync-takeoff.mjs`, held to this source by its parity test). Still to do: the
+   plan edited inside the suite instead of re-chosen as a file, and on the won job's own page.
 4. **Tenant rules.** Every stored plan, export and price list is per org
    (`c.var.tenant.orgId`, R2 keys under `orgs/{orgId}/`), with a cross-tenant test, as
    apps/grants does.
@@ -132,9 +211,16 @@ in order:
      by THICK / 2 over the sine of the angle at a hip or valley; 60 turned houses frame as they do square, 150 clipped and
      bay outlines checked end by end against the roof lines' heights; the faces also frame square-cornered outlines,
      identical to the L-infinity rule except where two collinear eave sides share the plane above a bump-out, which the
-     old rule framed twice, rafters 4 in apart; `hipframe-angled.test.mjs`, `eval-angled-roof-click.mjs`). Next: sheathing
-     courses on the angled planes (`outlinesheathing.mjs` still takes square-cornered outlines only and says so), and a
-     DXF exterior loop with angled walls;
+     old rule framed twice, rafters 4 in apart; `hipframe-angled.test.mjs`, `eval-angled-roof-click.mjs`). Sheathing
+     courses on the angled planes: **done 2026-11-28** (angled-plane-sheathing-courses: `faceSection` in
+     `outlinesheathing.mjs`, each plane's section at a depth from its traced face; turned rectangles, Ls and Zs sheathe
+     piece for piece as square, framed joints and blocks the same; 120 clipped and 60 bay outlines covered point by point,
+     areas checked; `outlinesheathing-angled.test.mjs`). The offcuts cut at angled hips and valleys reused: **done
+     2026-11-28** (angled-hip-valley-offcuts: `runEnds` reads each run end's rate m, the plan inches it moves per inch
+     of depth; offcuts pool by band and rate, so a triangle goes only to a corner of the same angle, by the same
+     translation, turn and cut-down as at a square corner; the square-only layout is laid too and the cheaper kept. 40 x
+     24 ft bay house at 6:12: 48 to 47 sheets; 100 seeded bay houses 3,678 to 3,581 sheets, 2.64% fewer; 100 clipped
+     outlines 4,666 to 4,611, 1.18%; never more; `angled-offcut-bench.mjs`). Next: a DXF exterior loop with angled walls;
    - read the roof outline from a roof-plan layer in a DXF, not only from the exterior
      wall loop: **done 2026-11-27** (roof-outline-from-dxf-roof-layer: `roofdxf.mjs`, the outer
      boundary of the roof layer's lines, ridges and hips inside ignored; the overhang measured
@@ -178,7 +264,14 @@ in order:
      click check). Vented soffit panels under an outline roof: **done 2026-11-26**
      (vented-soffit-panels-under-an-outline-roof-the: `layoutVentilation` reads `outlineRoof`'s
      footprint, every ridge less its end gaps and the whole eave line; a rectangle equals the framed
-     hip roof, a Z outline by hand; CLI `--ventilation` and the `ventedPanelNfa` split under it).
+     hip roof, a Z outline by hand; CLI `--ventilation` and the `ventedPanelNfa` split under it). Vinyl siding accessories: **done 2026-11-30**
+     (siding-lists-vinyl-accessories: `jChannel` round every window (head, sill, two jambs) and door (head, two
+     jambs) and up both sloped edges of every gable triangle, spliced where a rake edge is longer than a piece;
+     `undersillTrim` under each window (lap only); `insideCorners` posts full height, caulked both edges when caulk
+     is on; Siding rows on the material list, budget prices `sidingJChannel`, `undersillTrim`, `insideCornerPost`,
+     page fields and CLI keys; by hand in `siding.test.mjs`, the 40 x 28 ft guide house 224 ft of J-channel, 21
+     pieces; `eval-material-list-click.mjs`). Next, if people ask: inside corners read from the plan's wall joints
+     instead of typed.
 7. **Proof before price.** Compare one exported list against a framer's or yard's real
    order on a real plan set the owner can share; until then the material list states what it
    counts and claims nothing about how close it is to a yard's order.
@@ -238,6 +331,18 @@ Ticked items are on `main`.
       edition (`siding.mjs`); 176 to 178 boards on the calculator's example house, 3 to 8 more boards on the three
       test houses; `siding.test.mjs` checks run x exposure >= net area on 200 random walls. The waste page
       itself waits until butt joints land on studs, so its figures would not understate waste.
+      Butt joints on studs, **done 2026-11-30** (waste-factors-siding-butt-joints): `siding.joints: "studs"` in both
+      editions (`studJointPieces`; every joint on a stud centre, none on the same stud as a joint in the course
+      below; off by default), a "Butt joints" select on the free siding calculator, and the free edition's
+      `how-much-siding.html` re-measured with `studs()` in `siding-bench.mjs`: 10.5% over net at 16 in centres,
+      11.5% at 24 in, against 7.8% with joints anywhere; net + 10% short on 5 and 11 of 20 houses.
+      Waste factors by material, **done 2026-12-01** (waste-factors-by-material): `construction-waste-factors.html`
+      (both editions) puts the eleven measured pages side by side, each row against its rule of thumb, for the
+      "construction waste factor" searches; it measures nothing itself, and `construction-waste-factors.test.mjs`
+      checks every figure in a row appears on the page the row links to (a changed source figure fails it).
+      The paid edition's `how-much-siding.html`, `siding-bench.mjs` and its test lacked the 2026-11-30
+      joints-on-studs section; ported from the free edition. Not done: drywall, trim and flooring waste are
+      not measured, so they are not on the hub.
 - [x] **How to do a framing takeoff, worked** (2026-11-28, free edition: `takeoff-example.mjs`,
       `how-to-do-a-framing-takeoff.html`, a front-door guide for the "framing takeoff" searches):
       Open House Plans 1 taken off in six steps, 436 pieces to a 276-board order; every count pinned
@@ -283,6 +388,7 @@ Ticked items are on `main`.
 - [x] Floor joist and subfloor calculator page `floor-calculator.html` (2026-11-06): joists, centres, rim, blocking and subfloor sheets with offcut waste from a typed floor; FAQ figures pinned to the engine in `page.test.mjs`, loaded in headless Chromium; invented floors, no span check. Linked from every page.
 - [x] Header size checker page `header-calculator.html` (2026-11-07): `headers.mjs` on a page; your own span table (the sample rows are made up, no code values), `auto` or hand-picked headers, UNDER flags, too-wide refusal; FAQ figures pinned in `page.test.mjs`, loaded in headless Chromium; no real code table or house. Linked from every page.
 - [x] Door and window schedule page `opening-schedule-calculator.html` (2026-11-07): `openingschedule.mjs` on a page; typed walls and openings in, marks (D1, W1), counts, rough opening, unit size, header, sill height and a CSV out; FAQ figures pinned to the engine in `page.test.mjs`; invented walls, no real architect's schedule; loaded in headless Chromium 2026-11-07 (CSV download clicked, bad input refused, no page errors). Linked from every page.
+- [x] Egress and safety-glazing screens on the door and window schedule (2026-11-30, door-window-schedule-fold; `codeChecks`, `nearDoorGlazing` in `openingschedule.mjs`): 2021 IRC R310.2 (sill over 44 in, rough opening under 20 x 24 in or 5 sq ft: "no"; 5 to 5.7 sq ft: "grade floor only"; else "check" the maker's net clear opening), R308.4.3 (rough opening over 9 sq ft, sill under 18 in, header over 36 in) and R308.4.2 (within 24 in of a door in the same wall, sill under 60 in), in the text, two CSV columns and the page. Figures read in a public code viewer 2026-11-30; hand-worked edges in `openingschedule.test.mjs`; customer post `docs/posts/2026-11-30-door-and-window-schedule-from-a-floor-plan.md`. Not read: the hinge-side case on an angled wall, glass in doors, the rules' exceptions, other code editions. Next, if people use it: the window type on the plan (hung, casement, slider), so a hung window's half-height clear opening can be screened too.
 - [x] Framing nail calculator page `nail-calculator.html` (2026-11-06): nails per connection, waste and boxes from typed walls and nailing schedule; FAQ figures pinned to the engine in `page.test.mjs`, loaded in headless Chromium; invented walls, no real engineer's schedule. Linked from every page.
 - [x] Foundation quantities (2026-10-24, `foundation.mjs`, CLI `--foundation`): footing, stem wall and slab (or a monolithic slab with thickened edge) concrete from closed-form geometry, trucks and short-load warning, rebar with lap splices and weight, form area and plywood, gravel base, vapor barrier. Hand-arithmetic tests only. Corner L-bars landed 2026-10-28 (`cornerBars`, page select; hand-arithmetic test). Anchor bolt spacing and end distance on the page 2026-10-27. Piers and columns (pads, columns, mat and vertical bars) and stepped footings have landed (hand tests). Pier bearing check landed 2026-10-31 (`piers[].load` with `soilBearing`: pressure, pass or fail, minimum pad; typed service load and soil figure, hand test). A walkout stem (`stem.walkout`: wedge of taller wall along one side, volume, forms and verticals, hand test) landed 2026-10-31. A walkout footing that steps with the grade landed 2026-10-31 (`stem.walkout.maxStepRise`: equal steps no taller than the figure, riser concrete, a 1:2 slope note; hand test, no page, no real plan). Not yet: checking against a real foundation plan.
 - [x] Plumbing rough-in quantities (2026-11-06, `plumbing.mjs`, CLI `--plumbing`, budget section): typed per-fixture drain, vent, hot and cold runs become pipe sticks, PEX coils, traps, stops and fittings. Hand tests only; no sizing or vent-distance check; not compared with a real plumber's takeoff.
@@ -468,7 +574,7 @@ Ticked items are on `main`.
 - 2026-11-07: soffit and fascia page (`soffit-fascia-calculator.html`): the eaves engine had no page of its own. Hand count in `page.test.mjs` (gable 84 sq ft, 8 panels, 11 fascia, 8 channel; hip 140 ft, 27 panels); Chromium run matched. Invented house only.
 - 2026-11-07: `layoutStair` refuses null/non-object settings (before: raw TypeError reading 'limits'), a non-object `rail`, and `rail.sides` other than 1 or 2 (before: text or -1 gave null post and baluster counts with ok: true). Found by hostile-value probing of the stair entry points; test in `stairs.test.mjs` (110 pass with fuzz and CLI suites). Invented inputs only.
 - 2026-11-07: slab control joints on the concrete calculator page (`jointText` in `slab.mjs`): for a slab, the panel count and size, saw-cut feet and cut depth print under the concrete order. Hand arithmetic in `page.test.mjs` (144 x 144 x 4 in: spacing 120, 4 panels of 72 in, 24 ft, 1 in deep); clicked in Chromium (joints for a slab, none for a footing). Rule-of-thumb factors; no real slab plan checked.
-- 2026-11-07: wall sheathing page (`sheathing-calculator.html`, `houseSheathingPlan` in `sheathing.mjs`): rectangular house, wall height, windows and doors spread evenly, vertical or horizontal sheets, cheapest sheet length; FAQ figures pinned in `page.test.mjs` (40 x 24 ft, 8 ft walls: 32 sheets of 4x9 by hand; 6 windows and 2 doors: 33 sheets; horizontal 27 of 4x12), loaded in headless Chromium. Invented house, no real order; no nailing or shear check. Linked from every page.
+- 2026-11-07: wall sheathing page (`sheathing-calculator.html`, `houseSheathingPlan` in `sheathing.mjs`): rectangular house, wall height, windows and doors spread evenly, vertical or horizontal sheets, cheapest sheet length; FAQ figures pinned in `page.test.mjs` (40 x 24 ft, 8 ft walls: 32 sheets of 4x9 by hand; 6 windows and 2 doors: 33 sheets, 32 since 2026-11-30 when openings got equal gaps; horizontal 27 of 4x12), loaded in headless Chromium. Invented house, no real order; no nailing or shear check. Linked from every page.
 - 2026-11-07: `houseSheathingPlan` (sheathing page) refuses text house sides, an unknown orientation, a sheet length outside 48 to 240 in, and openings that cannot fit their wall (36 in each plus 12 in clearance); before, 80 openings on 8 ft walls were accepted, as was the text "480". Found by probing the day-old page code by hand; test in `page.test.mjs` (118 pass). Clearance is a modelling choice; invented inputs only.
 - 2026-11-07: real wood-frame IFC run (Schultz Residence, see README "A real US wood-frame house"): `ifc-engine --wood-only` added; openings at 0 in and duplicate fills on a `Window Wall` still block both floors.
 - 2026-11-07 (later): the `Window Wall` blocker was an unfilled void behind its fills, not duplicate fills; `ifc-engine` drops such voids and sub-12-in penetrations. Remaining refusals on Schultz: doors at 0 in on stub walls, one 30 x 21 in void at a wall start, two tees 0.1 in apart.
@@ -522,20 +628,192 @@ Ticked items are on `main`.
 - 2026-11-27: Checkout on Paddle, part 1 (checkout-on-paddle-part-1). The Lemon Squeezy licence-key design (`licence.mjs` posting to a public validate URL, `checkout.mjs` with checkout links and variant ids) is replaced by the portfolio's shared Paddle path, `platform/billing/`, which the free edition's bid package already uses: the paid edition is its own catalogue product, `residential-takeoff`, a one-off "Job report" (`catalogue.mjs` gained `dir`, since this page lives under `apps/`; `sync.mjs` writes `paddle.mjs` and `checkout.mjs` here). Buy opens Paddle's overlay with a random claim code; the owner's billing Worker signs an Ed25519 key from Paddle's `transaction.completed` webhook; the page fetches it by claim code, checks it offline against the public key and keeps it in this browser. A valid key is the Job report plan (`billing.mjs` `PRODUCT_PLAN`), and the free edition's bid-package key is another product and unlocks nothing here. The ROADMAP's plan of a separate Worker that asks Paddle's API with an owner key, and its own deploy workflow, was dropped: the shared Worker needs no Paddle API key and already exists. Still dark: the catalogue has no Paddle values, so no Buy button and every feature open. Tests: `billing.test.mjs`, `licence.test.mjs` (the shared `testkit.mjs` contract), `licence-fuzz.test.mjs`, `checkout.test.mjs` (generated copy), `platform/billing/billing.test.mjs` (`ventureDir`). Not run against Paddle: the sandbox purchase is the owner's step.
 
 - 2026-11-28: supplier price lists, part 1 (`pricelist.mjs`, CLI `--price-list=FILE`, page file input under "Lumber you can buy"): a yard's CSV reprices the lumber list and fills the budget's prices; unlisted lengths of a priced size dropped, unpriced sizes named, every unread row listed. `pricelist-bench.mjs`: 1.3-5.3% cheaper lumber than optimising on length then pricing, on invented lists; 0% on the flat control. Next, if people use it: a real yard's export run through it, and the suite's per-org price list (step 4 above).
+- 2026-11-30: supplier price lists, part 2 (supplier-price-lists-exterior-roof-rows). `pricelist.mjs` reads siding, siding starter, house wrap, flashing tape, drip cap, caulk, corners, undersill trim, soffit panels and vents, fascia, siding and roofing nails by name, and J-channel into the soffit and siding prices (both when the row names neither); a per-square, per-foot, per-pound or per-carton price on a by-the-piece item is refused, and "drywall corner bead" is no longer read as a drywall sheet. `materiallist.mjs` takes the plan's `prices`: roof, subfloor (hangers only when single and double are both priced), siding and soffit rows priced in the budget's order, culls priced, and `unpriced` names every row to buy with no price. Example ranch with its gable roof on an invented yard list: roof rows $3,224 of $7,478 (43%) the priced total used to leave out silently. `materiallist-prices.test.mjs`. Not done: the page's material-list download is still unpriced (it has no `--priced` switch), and no real yard's export has been run through it.
+- 2026-11-30: priced material-list download on the page (priced-material-list-download), closing the part 2 entry's first "Not done". A "Price the supplier material list" box beside the download (ticked by itself when a yard's price list is loaded) passes the plan's board prices and the budget's price lines to `materialList`; the status line gives the priced total, names the rows to buy with no price, and says when the board prices are still the 1-per-foot placeholder. `materialListCsv` ends a priced list with a `Total` row (cost of the priced rows, count of unpriced rows to buy), which the contractor suite's estimate import skips as a total row (`estimate-import.test.ts`). Clicked in Chromium (`eval-material-list-click.mjs`: example house plus an invented yard list, rows sum to the total, $7,184.16 priced with 14 rows unpriced); `materiallist-prices.test.mjs`. Not done: no real yard's export has been run through it.
+- 2026-11-30: supplier price lists, part 3, comparing yards (`yards.mjs`, CLI `--compare-yards=a.csv,b.csv[,...]`, text, `--csv`, `--json`; claim supplier-price-lists-compare-yards): the plan priced by each yard's list in turn, each yard's lumber order optimised on its own board prices, then only the lines every yard priced compared (lumber by size, other lines by section and item), lines some yards priced listed rather than netted, sizes no yard priced named, and the cheapest yard per line summed as a split order (an upper bound: delivery and minimums are not in a price list). Hand sums and a 300-case seeded property test in `yards.test.mjs`; the CLI's lumber lines match each list's own `--price-list` budget. Invented lists only. Not done: the page (two file inputs under "Lumber you can buy"), and a real pair of yard quotes for the same house.
+- 2026-11-30: comparing yards on the page (supplier-price-lists-compare-yards-page): one multi-file input under "Lumber you can buy" ("Compare lumberyards on this job", 2 to 8 CSVs, each yard named after its file). Each yard's list is applied to the run's plan, the walls' order re-solved on that yard's boards with the same extra pieces (floor, roof, stairs, nailers; `last.extraCuts`), budgeted with the typed prices plus the list's, and passed to `compareYards`; the card shows the same-scope totals, the split, the line-by-line table, the lines only some yards priced, the sizes no yard priced, and a CSV download (`yardsCsv`). The lumber table and typed prices are not changed. Events `yards_compared`, `yards_csv_downloaded` (named in the privacy line). `eval-yards-click.mjs`: two invented yards on the example house, totals 1,232.90 and 1,308.00 equal the CLI's `--compare-yards` on the same lists, split 1,214.40, treated plates listed as priced by one yard only, refusals for one file and an unreadable list, no page errors. Not done: an outline roof's framing is chosen from the page's lumber table, not each yard's (its pieces are still bought from each yard's boards), and no real pair of yard quotes yet.
+- 2026-12-01: an outline roof framed on each yard's boards (compare-yards-outline-roof), closing the entry above's first "Not done". The page now frames the outline roof again for each yard (`outlineRoofParts`, the same frame and sheathing code `run()` uses, on the yard's `applyPriceList` stock) and swaps those pieces for the ones laid out on the page's table. Found while checking that gap: a yard whose boards cannot frame the roof (a 198" hip, 10 ft 2x8s) was compared without its rafters, hips and valleys and so looked cheaper, on the CLI as well as the page. Both now refuse that pair, naming the yard and the member; when no yard frames it the yards are compared without the roof's framing and the output says so (`main`'s `--budget --json` result carries `roofFramed`). Before: the 30 x 30 ft stair-step at 6:12 (its hips longer than the page's 16 ft 2x8s) was 1,143.02 at both of two 20 ft yards on the page against the CLI's 1,944.02 and 1,928.12; after, the page equals the CLI. `eval-yards-click.mjs` (fails on the old page), `yards.test.mjs`. Invented lists only. Not done: a real pair of yard quotes.
+- 2026-12-01: hand-off to estimating, front door and fix (hand-off-estimating-takeoff-to-estimate-page). `how-to-turn-a-takeoff-into-an-estimate.html` answers "takeoff vs. estimate" on the bid guide's house: the priced material list ($5,051.80; 16 lumber rows, 3 subfloor rows, 15 member rows) imported into a PayApps estimate, three labor lines ($4,689.00), 8% tax and 21% markup to $12,275.38 (17.36% margin), won into three schedule-of-values lines with their cost budgets. Every figure is computed by the suite's own import and estimate code from this app's own output, in `ventures/payapps/apps/payapps/src/shared/takeoff-handoff-parity.test.ts` (which also reads the page), not by hand. Running it found the hand-off's bug: the 15 "Members cut from those boards" rows came in as $0 lines to price (billing the lumber twice) and a $0 schedule-of-values line; the suite's import now leaves them, and unpriced sq ft / ft / squares measurements, out of a file with this list's exact header (the same rows `toBuy` leaves out of `unpriced`). Both editions carry the page byte-identical (free `ventures/wall-framing-takeoff/` too), linked from the bid guide, in their more-tools blocks, sitemaps and llms.txt; `payapps-ci.yml` checks this app out for the test. Not done: the import does not yet read `cut length:` rows (dormer pieces without a stock list) as anything but $0 lines to price.
+- 2026-12-01: front door for comparing yards (compare-lumber-quotes): `how-to-compare-lumber-quotes.html` (both editions, byte-identical) walks the example ranch, whole (walls, framed floor, gable roof, wall sheathing), through three invented yards' lists by the CLI's own `--compare-yards` (`yard-quotes-bench.mjs`, every figure pinned by `yard-quotes-bench.test.mjs`). It shows the four mechanisms a builder trips on: a lumber-only quote's total about half the others (4,771.41 against 9,829.50), so compare the six lines all three priced (Valley 108.59 under Hilltop); a by-the-foot yard with no 14 ft 2x10 paying 300.96 more on 2x10 (166-1/2 in joists from 16 ft boards) but least on 2x4 (two studs per 16 ft board, 156 boards against 262); one yard's lumber list sent to another finding 279 boards it does not stock; and a 14 ft-max 2x8 yard refused rather than priced short. The split (209.89 under the cheapest yard) is called an upper bound before delivery. Invented prices only, said on the page; the yard comparison is the paid edition's, not on sale, and the free edition's CTA is the takeoff that makes the lumber list. Added to both more-tools blocks, sitemaps and llms.txt. Not done: a real pair of yard quotes for the same house (the entry above's gap), which would replace the invented lists.
+- 2026-11-29: ice and water shield counted in whole courses (underlayment-ice-shield-rolls). `roof.mjs`'s `iceShield` ordered the eave strip's area x 1.10 / 200 sq ft, as if a 36 in roll could be cut to the 37.9 to 46.9 in that 24 in inside the wall takes behind a 12 in overhang; laying the courses out (free edition's `underlayment-bench.mjs`, 16 houses x gable and hip) showed it 1 or 2 rolls short on all 32 roofs (37 rolls against 56 laid on the gables, 57 against 80 on the hips). Now: courses of `iceShieldWidth` (36 in) lapped `iceShieldLap` (3 in), each hip course shortened at its 8 diagonal ends and lapped 6 in over each hip, `iceShieldCourses` and `iceShieldLaid` reported, default waste 1.05 for end laps; never under the laid count, at most one roll over, in both editions (`roof.test.mjs` hand sums). The material list and budget follow by themselves. The underlayment rule was checked the same way and is within one roll. Typed roll sizes and laps, invented houses; no roofer's order compared.
+- 2026-12-01: floor joists counted, front door (how-many-floor-joists). `how-many-floor-joists.html` answers "how many floor joists do I need" from `floor-joist-bench.mjs` (pinned by `floor-joist-bench.test.mjs`): the rule width / spacing rounded up + 1 against `joistCentres` on every width from 20 to 60 ft at 12, 16, 19.2 and 24 in (at 16 in 331 of 481 widths match, 150 one over, the widths 1 to 5 in past a multiple of the spacing where the layout drops a mark beside the end joist; never under), then the 2x10 boards the cutting-stock solver buys for the eight subfloor-bench floors with a mid-depth beam: lines x 2 + rims is the count or 1 over plain, a 42 x 120 in stairwell adds 3 to 5 boards and 8 hangers (the shortcut 2 to 5 short), a wall along the joists adds 2, 24 in saves 18 to 29. Linked from `floor-calculator.html`, the more-tools block, sitemap and llms.txt. Generated floors only; spans not checked; no framer's order compared.
+- 2026-12-01: drywall sheets counted, front door (how-many-sheets-of-drywall). `how-many-sheets-of-drywall.html` (both editions, byte-identical) answers "how many sheets of drywall do I need" from `drywall-bench.mjs` (pinned by `drywall-bench.test.mjs`): the inside faces of the outside walls and a flat ceiling of the four siding-bench houses hung by `drywall.mjs` with 8 and 9 ft walls and 4 x 8 and 4 x 12 sheets (16 cases), packed and with joints on framing, against area / sheet, + 10% and + 15%. Hung counts ran 2 to 13% over the bare area count; + 10% covered the packed hang on 14 of 16 and was 2 sheets short on the 32 x 48 ft house with 12 ft sheets (each 32 ft ceiling course takes 12 + 12 + 8 ft and its 4 ft offcut fits nothing: 36 ceiling sheets for 32 of area); + 15% covered all 16. Linked from `drywall-calculator.html`, the more-tools block, sitemap and llms.txt. Not done: the packed hang never joins two offcuts within a course, so on that house the joist-snapped hang bought 2 fewer sheets than the default; partitions and closets are not in the bench. Invented houses only.
+- 2026-12-01: roof trusses counted, front door (how-many-trusses). `how-many-trusses.html` (both editions, byte-identical) answers "how many roof trusses do I need" from `how-many-trusses-bench.mjs` (pinned by `how-many-trusses-bench.test.mjs`): the length / spacing + 1 rule against `roof.mjs`'s truss layout on every length from 20 to 60 ft at 24, 19.2 and 16 in (at 24 in it matched on 381 of 481 lengths and was one over on 100, never under), and the four rafter-page houses at 6:12 framed with trusses at 24 in beside 2x8 rafters at 16 in: 96 trusses against 300 rafters and barge rafters, 192 uplift ties against 284 (`fasteners.mjs` rafterTies: two per truss, one per rafter), the same 238 sheathing sheets with 14,662 nails against 16,756 (56 a sheet at 24 in, 64 at 16 in). Linked from `roof-calculator.html`, `how-many-rafters.html`, the more-tools block, sitemap and llms.txt. Not done: hip truss sets (the calculator refuses trusses on a hip), truss prices, and the rake overhang on a truss roof (the truss maker's detail, not counted). Invented houses only.
+- 2026-12-02: a door or window dragged onto another wall in the sketch's Move tool (framing-posts-fold-dec2), closing the README's "Not yet: a drag to another wall in the page" (the engine's `moveOpeningToWall` had shipped 2026-11-08 with nothing calling it). Slide an opening until the pointer is within 10 in of a different wall, nearer than its own, and it moves there, centred on the pointer, width kept; refusals (wall too short, spot taken) leave it where it was, with the reason. `eval-sketch-click.mjs` drags a 48 in door from the top wall onto the right-hand wall and undoes it. Also fixed in both editions' `eval-sketch-click.mjs`: its "walls table has 5 rows" check counted the example house's 8 rows because it did not wait for the on-demand `sketchplan.mjs`; it now waits for "Sketch loaded" (it had failed on every run, page unaffected). Same PR: the customer post on drawing or tracing a plan (`docs/posts/2026-12-02-draw-or-trace-a-floor-plan-for-a-framing-takeoff.md`), 8 thin sketch posts folded into it, and 2 thin sheathing posts folded into the wall sheathing guide (its supplier-list section now mentions the sheet marks on the wall drawings).
 
 - Sale terms (2026-11-28, takeoff-sale-terms): Terms of Sale, Refund Policy and Privacy notice
   pages (`terms.html`, `refunds.html`, `privacy.html`) served beside the app for Paddle's website
   review; the footer's "no analytics vendors" line corrected to name the host's cookieless Cloudflare
   Web Analytics, and the page added to the analytics-claims guard.
+- Free-edition fixes ported (2026-11-30, port-takeoff-drift-2026-11-30; `edition_drift.py --slug
+  wall-framing-takeoff`): bid leveling refuses a negative, NaN or text tolerance and prices a gap from
+  the other bids' lump sums when none gave a unit price (a rival who skipped a line could be named
+  lowest leveled); `--doors-to-floor` alone now frames a door a threshold (2 in or less) above the
+  plate, and a non-list `walls` or `openings` is skipped instead of thrown on; `hasHeaderTable` so a
+  plan with only `headerTables` or a wall's own table is no longer skipped by the CLI; the proposal
+  names unnamed payment milestones, prints the payment schedule and clamps `validDays`; panel and
+  sheathing page houses space openings with equal gaps (two windows on a 108 in wall had 0 in
+  between; the sheathing page's 6-window example is now 32 sheets, not 33); `paver` and
+  `headerTables` are no longer flagged as misspelt plan keys; a per-foot wall brace price prints in
+  the fasteners text; a short ridge at 1/300 reports the share it really supplies and says when the
+  balanced option is not met. Tests ported with them (`shallowheaders.test.mjs`,
+  `hostile-nested-lists.test.mjs` new). Left: the free edition's guide-page links in `more-tools.mjs`
+  (those pages live only in the free edition) and its `layerPattern`-less CLI (the paid one is ahead).
+- Guide pages ported and licence wording fixed (2026-11-30, port-more-tools): the free edition's ten
+  measured guides (framing takeoff from plans, the Excel template, bidding a framing job, lumber waste,
+  roof and wall sheathing sheets, roof sheathing waste, shingle bundles, siding, underlayment rolls)
+  copied here with their benches and tests, so the paid engine is now checked against every figure
+  those guides quote (all pass unchanged: 1,566 tests); the served app page's more-tools block links
+  them (rewritten to `/wall-framing-takeoff/` by the build, which still serves only the paid edition's
+  own pages). `edition_drift.py --slug wall-framing-takeoff` reads 0. The 44 calculator copies here,
+  the bid-package page, `README.md` and `llms.txt` said "MIT" under this folder's all-rights-reserved
+  `LICENSE`; they now say all rights reserved, and the served page no longer says the free edition
+  "stays MIT" (its folder is all rights reserved since PR #19560; the version frozen at `cf0b6311f`
+  was MIT, which the page now says).
+
+- Step flashing (2026-11-30, step-flashing): `stepflash.mjs` counts one piece per shingle course a wall crosses along the slope; the gable and shed dormer results carry the two cheeks' count (`flashing.stepPieces`, optional `shingleExposure`), on the card text, the CLI and the supplier material list's Dormer section. `step-flashing-bench.mjs` counts 20 sidewalls, 12 dormers and 15 chimneys against three shortcuts (plan length / exposure short on all 47, by 1 to 14), quoted on `how-much-step-flashing.html` (both editions). Next, if roofers ask: sidewalls and chimneys typed on the main roof (`roofing.stepWalls`) so the roof card counts them too, with apron and kickout pieces.
+
+- Platform-framed gable ends (2026-11-30, platform-gable): a gable wall with `gable.framing: "platform"` (page:
+  "Gable walls" in the settings, "Platform") is framed level to the eave line with its top and cap plates
+  (`layoutWall` without the gable), and a triangle stands on the cap plate: a gable bottom plate spliced over
+  the gable studs, gable studs stacked on the wall's own layout (long point of the angled cut, none under 3 in,
+  one added under the peak), and one sloped gable top plate per slope, cut level where it lands on the bottom
+  plate. The roof line and wall height match the balloon gable, so sheathing, siding and panel weights read the
+  same `gable`; the sheathing nailer over an opening runs to the level top plate. A header rising into the
+  triangle is refused for platform framing. Cut list rows "gable stud", "gable bottom plate", "gable top
+  plate". The 28 ft 6:12 gable end: 28 pieces from 28 boards balloon, 53 from 34 platform, no stud over the
+  precut (`rake-wall-studs.html`). Tests: `platform-gable.test.mjs`. Paid edition only; the frozen free edition
+  is unchanged. Not done: a window or vent inside the triangle, the CLI's help text naming the key, and a check of the triangle's stud lengths against a framer's own
+  gable cut list.
+
+- Gable vents and windows in a platform triangle (2026-12-01, platform-gable-vent): `gable.openings`
+  (offset, width, height, `bottom` above the gable bottom plate, default 1-1/2 in so the sill sits on it)
+  framed with a full gable stud each side as the king, a flat header and sill ("gable header", "gable
+  sill" in the cut list) and cripples on the layout above and below ("cripple"). Refused with a reason
+  when the header would hit the sloped plate, a king leaves the wall, two openings share a king, or the
+  gable is balloon framed. Page: a "Gable vent" column per wall (`18 x 24 @ 12`, centred under the peak),
+  driven in Chromium. The CLI help now names the gable keys (`framing`, `openings`). The 28 ft 6:12
+  platform gable with an 18 x 24 vent: 60 pieces from 36 boards (`rake-wall-studs.html`, pinned by
+  `platform-gable.test.mjs`). Not done: an off-centre or second vent on the page (the plan key takes
+  any number), the vent's area taken off the gable sheathing and siding (landed next entry), and the framer's cut-list check
+  above.
+
+- Gable vent area off the sheathing and siding (2026-12-01, gable-vent-area-sheathing-siding): a vent or
+  window in a platform gable triangle (`gable.openings`) is now cut out of the gable sheathing panels it
+  crosses (`areaCovered` down, `areaCutOut` up, the panel's `cutouts` name it; panel breaks do not move,
+  since its kings are full gable studs and only cripples stand inside it) and out of the siding: lap
+  courses the vent clears run short by its width, vertical columns it spans leave a piece above and below,
+  and the house wrap's net area drops by its area. The vent's sill sits `bottom` above the gable bottom
+  plate on the eave line. Why: the takeoff framed the vent but still bought sheathing and siding as if the
+  triangle were solid, so the net areas a sub checks against a supplier's quote were high by the vents.
+  The 28 ft 6:12 gable's 18 x 24 vent: 325.5 to 322.5 sq ft sheathed, 566 to 561.5 ft of lap runs, the
+  same 9 sheets and 53 boards (`rake-wall-studs.html`). Tests: `gable-vent-area.test.mjs`. Paid edition
+  only. Not done: J-channel, trim, tape and caulk round a gable vent (landed next entry), and the
+  framer's cut-list check above.
+
+- Trim, flashing, tape and caulk round a gable vent (2026-12-01, gable-vent-trim): a vent or window in a
+  platform gable triangle (`gable.openings`) is trimmed as a window in the siding takeoff: J-channel head,
+  sill and two jambs, opening trim, undersill, a head flashing, sill and jamb tape and a caulked perimeter,
+  each only when its own switch is on (all stay off by default). `gableVents: "flanged"` (page: "Gable
+  vents" select in the siding options) is for a louvered vent that brings its own flange or mounting
+  block: taped, flashed and caulked, no J-channel, trim or undersill. The siding text names the vents.
+  The 28 ft 6:12 gable with an 18 x 24 vent: J-channel 31.3 to 38.6 ft, 4 to 5 pieces with 10% waste; the
+  vent adds 6.2 ft of tape and 7 ft of caulk. Tests: `gable-vent-area.test.mjs`. Paid edition only. Not
+  done: the framer's cut-list check above, and a vent's own size read from a plan PDF.
+
+- Rake overhang nails and hangers (2026-12-01, rake-overhang-fasteners): with roof framing nails on
+  (`fasteners.roofNails`, now also a page select "Roof framing nails"), a framed rake overhang adds
+  `rakeBlockEnd` nails at each end of every ladder block or lookout (default 3), `lookoutToPlate` toenails
+  where each lookout crosses the gable wall plate (default 2) and `rafterToRidge` at each barge's ridge
+  end, as three connection rows and a `rakeNails` record; a cross wing's gable end is counted too.
+  `fasteners.rakeHangers` (`true` or `{perPiece: 1 or 2, price}`; page select and price) counts a hanger
+  at the inside end of each block or lookout, or at both ends, with a "Rake hangers" budget line (price
+  `rakeHanger`). Trusses get neither. The roof note that said "their nails and hangers are not counted"
+  now names the two keys. The sample 28 x 40 ft 4:12 roof's 12 in ladder: 32 x 2 x 3 + 4 x 3 = 204 nails;
+  its 24 in lookouts: 192 + 64 + 12 = 268. Defaults are common practice typed as numbers, not a nailing
+  schedule. Tests: `rake-fasteners.test.mjs` (hand arithmetic). Paid edition only (the free edition's
+  `fasteners.mjs` is frozen). The barge's eave end at the fascia: **done 2026-12-01** (barge-fascia-nails):
+  `roofNails.bargeToFascia` (0 to 20, default 0, off like `trussToPlate`) adds that many nails at each barge's
+  eave end, a "Barge rafters at the fascia" row and `rakeNails.bargeToFascia`; the page's "Roof framing nails"
+  select gains "the same, plus 2 nails at each barge's eave end (fascia)". Sample roof at 2: 4 x 2 = 8 more
+  (204 to 212); with a cross wing at 3: 6 x 3 = 18. Off by default because whether the fascia is nailed into
+  the barge, the barge into a sub-fascia, or both, and with what, is the builder's detail, not a count we can
+  default. Tests: `rake-fasteners.test.mjs`.
+
+## Known gaps (quality audit 2026-12-01, the paid edition)
+
+From [`2026-12-01-residential-takeoff.json`](../../../../portfolio/quality/audits/2026-12-01-residential-takeoff.json),
+the first audit of this paid edition (it met the bar; craft and fitness 2):
+
+- Rake overhang framing (barge or fly rafters, lookouts or a ladder) is not counted. Since
+  2026-12-01 the roof notes say so whenever `gableOverhang` is above 0 (`roof.test.mjs`).
+  **Counted 2026-12-01** (rake-overhang-framing): `roof.rakeFraming` ({method: auto, ladder,
+  lookouts or none; spacing, default 24 in; lookout size, default 2x4}), CLI plan key and a page select.
+  A barge rafter of the common's length on each plane at each gable end (a cross wing's gable end
+  too), and a ladder of rafter-size blocks (rake - 1-1/2 in) up to a 12 in rake or flat lookouts
+  back to the first rafter at least the overhang in (twice the cantilever since 2026-12-02, below), floor(barge / spacing) + 1 per barge. The
+  example ranch goes from 459 to 465 boards (5,773 to 5,898 bd ft); the two guide pages that quote it
+  and the roof framing guide were re-run and re-pinned. Tests: `rake-framing.test.mjs` (both
+  editions, hand arithmetic). The rake's nails and hangers are counted since 2026-12-01
+  (rake-overhang-fasteners, above). Not done: no real roof's rake order compared. (An outline that frames as a gable goes
+  through `roof.mjs` and gets its barges; an all-hip outline roof, `hipframe.mjs`, has no gable end. Checked
+  2026-12-01: an L outline's roof takes 6 barges and 48 ladder blocks.)
+- Wall sheathing breaks panels only on full-height framing, so a wall with a window can take one
+  more 4x9 sheet than perimeter / 4 ft (`sheathing.mjs`; 12 ft wall with a 36 in window: 4 not 3).
+  **Fixed 2026-12-01** (wall-sheathing-no-rip-kerf), two causes. (1) A 1/8 in rip kerf was charged between
+  strips cut from one sheet, so a 32 and a 16 in strip took a sheet each; sheets go up with about a 1/8 in
+  gap at their edges, so the kerf is now 0 unless `sheathing.kerf` is typed (as the subfloor since
+  2026-11-30). (2) Joints went to the furthest stud in reach, which near a window's king leaves strips that
+  pack badly; `wholeSheetBreaks` now picks, among layouts with no more panels, the one with the most whole
+  48 in panels. Over 3,575 one-window walls (8 to 20 ft) 15,451 sheets became 15,079 against an area floor
+  of 15,070 (kerf alone 15,355, joints alone 15,295); the example ranch's walls 36 to 35 sheets, and the
+  counted page's houses now take perimeter / 4 ft plus 0 to 1 standing up. Every wall still passes the
+  edge-on-framing check. With prices at 1 per square foot (area), the horizontal layout of the calculator
+  page's house now picks 38 4x8s (1,216 sq ft) over 27 4x12s (1,296). Tests:
+  `sheathing-whole-sheets.test.mjs` (both editions). Not done: the choice is per wall, not across the
+  house's walls together; no real wall's sheathing order compared.
+- Roof sheathing nails, H-clips and attic baffles read the roof's spacing with their own defaults, not
+  the framing's. **Fixed 2026-12-01** (red team, redteam-roof-2026-12-01): a rafter roof with no typed
+  `spacing` is laid at 16 in but its sheathing nails and clips were counted at 24 in (56 nails and 4 clips
+  a sheet, not 64 and 6), a truss roof at 24 in with a leftover `spacing: 16` was counted at 16, and attic
+  baffles on `trusses: {}` counted 16 in bays (30 on a 40 ft roof, not 20). One `roofSpacing(roof)` in
+  `roof.mjs` now gives every reader the spacing the roof is laid at (trusses 24 in, rafters 16 in by
+  default). Tests: `roof.test.mjs`, `insulation.test.mjs` (both editions). No published page quoted a
+  figure that changed (the example roofs type `spacing: 16`).
+- The PDF wall finder has been measured on one commercial sheet, never on a residential permit set,
+  and opening heights and headers are still typed. That is the bet's wedge; measure it first.
+- The app is a fork of the frozen free edition (216 of 267 shared modules byte copies, 51
+  diverged), and `index.html` is a 267 KB single page: every shared fix is made twice.
+- Re-audit 2026-12-01 (`portfolio/quality/audits/2026-12-01-residential-takeoff-reaudit.json`): rake
+  lookouts reach back only to the first rafter whose face is at least the rake in from the wall, so a
+  24 in rake cantilevers 22-1/2 in on a 31-1/4 in back span (about 1.4 : 1). The common rule of thumb is
+  about 2 : 1. Either reach further back or name the rule in the rake note. **Fixed 2026-12-02**
+  (rake-lookout-back-span), both: lookouts now reach the first rafter whose face is at least
+  `rakeFraming.backSpan` (default 2, typed 1 to 4) times their cantilever (rake - 1-1/2 in) in, and the rake
+  note names the rule ("two inside for one outside is a rule of thumb, not a span check"). On 16 in centres a
+  24 in rake's lookouts go from 4' 5-3/4" (to the rafter 31-1/4 in in) to 5' 9-3/4" (47-1/4 in, against 45
+  needed); a 12 in rake's from 2' 1-3/4" to 3' 5-3/4"; 16 in is unchanged. On the 12 bench roofs 24 in
+  lookouts now add 192 to 372 ft (9.9 to 12.9% of roof framing) against 174 to 308 ft before;
+  `gable-overhang-framing.html` (both editions) re-run and re-pinned. Both editions' `roof.mjs` changed (the
+  bench test holds them equal). Tests: `rake-framing.test.mjs` (both editions; the seeded sweep over 400+
+  roofs now also asserts back span >= 2 x cantilever), `gable-overhang-bench.test.mjs`. Not done: no
+  real roof's lookout detail compared, and the page has no field for `backSpan` (plan key and CLI only).
 
 ## Known gaps (quality audit 2026-11-19)
 
 From [`2026-11-19-wall-framing-takeoff-r5.json`](../../../../portfolio/quality/audits/2026-11-19-wall-framing-takeoff-r5.json). The zero-flow water-supply branch it found is fixed (design flow never falls below the largest fixture a run feeds).
 
-- Two-face outlet cable holes: dropping the two-face multiplier survives the suite; the only cable-hole test is single-face.
-- Jack geometry is guarded by two tests; a hand-checked jack/king assertion in the CLI layer would harden it.
-- No default header span table, even as a labelled example.
-- `layoutGable` still repeats `layoutWall`'s opening loop (engine.mjs is 1,718 lines).
+- No default header span table, even as a labelled example. Kept on purpose: the code tables are
+  ICC's text and the sizing is the engineer's call, so the user types their own (`headers.mjs`).
+
+Closed: two-face outlet cable holes (hand test in `electrical.test.mjs`, 2026-11-28); the
+hand-checked jack/king assertion through the CLI and `layoutGable`'s copy of the opening loop
+(2026-12-01, takeoff-known-gaps): kings, jacks, header plies, spacers, sills and bottom cripples
+now come from one `frameOpening`/`frameSill` pair in `engine.mjs` used by both wall kinds, with
+output byte-identical to before on 1,516 generated flat and gable walls, and
+`opening-by-hand.test.mjs` checks a window on a flat wall and in a 6/12 gable member by member
+from hand arithmetic (the r5 jack mutant, a right-king, right-jack, side-cripple and sill-height
+mutant each fail it).
 
 ## Next
 
@@ -549,8 +827,28 @@ From [`2026-11-19-wall-framing-takeoff-r5.json`](../../../../portfolio/quality/a
    real inches (`wallsDxf` in its `measure.mjs`) that this app opens with `planFromDxf`
    (`pdf-takeoff-walls.test.mjs`); and the sketch takes a vector plan PDF as its underlay at its
    printed scale, with clicks snapping to its line ends (README, "Plan PDF underlay", `planpdf.mjs`).
-   Next: find the wall runs without clicking them (the parallel face-line pairs `pairDoubleLines`
-   already reads in a DXF, taken from the PDF's painted segments at the sheet's checked scale, inside
-   a box the user drags round the floor plan, offered as a sketch to correct), measured against a real
-   permit set before saying it works, if people use either hand-off.
+   Find walls in a box, done 2026-11-28 (find-walls-plan-pdf; README, "Find walls in a plan PDF"):
+   two clicks round the floor plan, the PDF's stroked face-line pairs read by `pairDoubleLines` at the
+   sheet's scale, joined at corners and tees, offered as a sketch to correct. Measured on a real CAD
+   plan, done 2026-11-29 (find-walls-real-sheet, `docs/plan-pdf-real-sheet.md`): the VA Small Home
+   prototype, two sheets; door leaves, thresholds, a leader and fill edges came in as walls, so pairs
+   whose faces are drawn along under 30% of their length are now dropped (175 to 161 and 166 to 158
+   walls; 21 wrong finds and 1 real wall dropped). The same check inside the pairing, done
+   2026-11-29 (pairing-face-check, `planpdf-pairing.test.mjs`): a pair under 30% is turned down before
+   it is taken, so its lines stay free for the right partner (the page 47 Den wall's case, reproduced
+   on a made-up page; re-benched on the real sheet 2026-11-29, real-sheet-rebench: page 47 gains the
+   Den's top wall, 158 to 159, page 43 unchanged; the same run found every opening the door-gap bridge
+   joined there with no curve read as a window, 21 of 21 really doors, and added the leaf check that
+   reads them as doors, `docs/plan-pdf-real-sheet.md`). Slab edges merged onto exterior walls, done
+   2026-11-30 on made-up sheets (slab-edge-face-stop, `capOverhang`, `planpdf-slab.test.mjs`; the VA
+   sheet's host refused the session, so the real-sheet count waits for a re-bench). Next: that re-bench,
+   and a residential permit set counted wall by wall against a hand-traced ground truth;
+   walls drawn as a filled band (fill-edge pairs, text masks skipped) done 2026-11-28
+   (filled-band-walls, `planpdf-filled.test.mjs`, made-up sheet only); a door gap bridged into
+   one wall with a door, done 2026-11-29 (door-gap-bridge, `bridgeDoorGaps`, `planpdf-doors.test.mjs`:
+   a swing arc in the gap makes a door, a glazing line a window, an empty gap or a hall stays two
+   walls); a cased opening (an empty gap) joined as a door marked to confirm, with a checkbox to
+   leave such gaps as two walls, done 2026-11-29 (cased-opening-gap, `planpdf-doors.test.mjs`,
+   made-up sheets only); next, if people use it: the door-gap and cased-opening reading counted
+   on a real permit set (how often an empty gap is really two walls that line up).
 

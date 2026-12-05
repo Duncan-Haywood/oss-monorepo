@@ -65,6 +65,17 @@ describe("parseShipmentQuery", () => {
   it("cleanText collapses whitespace", () => {
     expect(cleanText("a\tb\n\nc  ")).toBe("a b c");
   });
+
+  it("cleanText drops C1 controls and bidi overrides, so a printed lot reads as typed", () => {
+    // U+0085 (NEL) is a control character JavaScript's \s does not match
+    expect(cleanText("HT\u0085123")).toBe("HT 123");
+    expect(cleanText("\u009bHT 7")).toBe("HT 7");
+    // U+202E would print "LOT-987" as "LOT-789" on the certificate of conformance
+    expect(cleanText("LOT-\u202E987")).toBe("LOT-987");
+    expect(cleanText("\u2066A\u2069 \u200fB\u200e")).toBe("A B");
+    // ordinary accented and non-Latin text is kept
+    expect(cleanText("Müller 株式会社 ±0.005")).toBe("Müller 株式会社 ±0.005");
+  });
 });
 
 describe("planShipment", () => {

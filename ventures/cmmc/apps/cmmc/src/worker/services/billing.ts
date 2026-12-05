@@ -74,10 +74,17 @@ export async function getSubscription(ctx: Pick<AppContext, "db">, orgId: string
 }
 
 export async function orgPlan(ctx: AppContext, orgId: string): Promise<OrgPlan> {
-  const subscription = await getSubscription(ctx, orgId);
+  return planFor(await getSubscription(ctx, orgId), ctx.now());
+}
+
+/** The plan a subscription row (or none) entitles an org to at `now`: orgPlan without the read. */
+export function planFor(
+  subscription: Awaited<ReturnType<typeof getSubscription>>,
+  now: Date,
+): OrgPlan {
   const entitlement = resolveEntitlement<Plan>(subscription, {
     getPlan: catalog.get,
-    now: ctx.now(),
+    now,
     compPlan: COMP_PLAN,
   });
   const plan = entitlement.active && entitlement.plan ? entitlement.plan : FREE_PLAN;

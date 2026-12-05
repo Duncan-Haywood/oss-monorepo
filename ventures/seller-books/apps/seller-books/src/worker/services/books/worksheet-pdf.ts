@@ -3,10 +3,14 @@
 // on US Letter pages. Our own layout, not the IRS form: the title, the disclaimer at the top and the footer on
 // every page say so. No timestamp in the file, so the copy in the year-end ZIP is byte for byte this one.
 import { PdfDocument, type PdfPage, wrapText } from "../../lib/pdf";
+import { f8829Text } from "./form-8829";
+import type { Form8995Figures } from "./qbi-carryforward";
 import type { ScLine, ScWorksheet } from "./schedule-c";
+import type { PartIV } from "./vehicle";
 
 export interface WorksheetPdfInput {
-  worksheet: ScWorksheet & { businessMiles: number };
+  /** `partIV` given = every Part IV line; omitted = line 44a alone. */
+  worksheet: ScWorksheet & { businessMiles: number; partIV?: PartIV; form8995?: Form8995Figures };
   /** The shop's name, printed under the title. */
   shopName: string;
   /** Cents per mile the seller chose; null when line 9 uses the IRS rate on each trip's date. */
@@ -121,16 +125,72 @@ export function scheduleCPdf(input: WorksheetPdfInput): Uint8Array<ArrayBuffer> 
   for (const l of ws.partIII) lineRow(l);
   y += 8;
   section("Part IV  Information on your vehicle");
-  row({
-    line: "44a",
-    label: "Business miles",
-    amount: ws.businessMiles.toFixed(1),
-    note: mileageNote(input.mileageRate),
-  });
+  if (ws.partIV) {
+    for (const l of ws.partIV.lines) {
+      const note =
+        l.line === "44a"
+          ? [l.note, mileageNote(input.mileageRate)].filter(Boolean).join(" ")
+          : l.note;
+      row({ line: l.line, label: l.label, amount: l.value ?? "", ...(note ? { note } : {}) });
+    }
+  } else {
+    row({
+      line: "44a",
+      label: "Business miles",
+      amount: ws.businessMiles.toFixed(1),
+      note: mileageNote(input.mileageRate),
+    });
+  }
   if (ws.otherExpenses.length > 0) {
     y += 8;
     section("Part V  Other expenses");
     for (const l of ws.otherExpenses) lineRow(l);
+  }
+  if (ws.form8829) {
+    y += 8;
+    section("Form 8829  Expenses for business use of your home");
+    for (const l of ws.form8829.lines) {
+      const text = f8829Text(l);
+      if (!text && !l.note) continue;
+      row(
+        { line: l.line, label: l.label, amount: text, ...(l.note ? { note: l.note } : {}) },
+        l.line === "36",
+      );
+    }
+    row({
+      line: "",
+      label: "Simplified method for the same space, for comparison",
+      amount: pdfAmount(ws.form8829.simplifiedCents),
+    });
+  }
+  if (ws.form8995) {
+    y += 8;
+    section("Form 8995  Qualified business income, this business");
+    for (const l of ws.form8995.lines) {
+      row(
+        {
+          line: l.line,
+          label: l.label,
+          amount: pdfAmount(l.amountCents),
+          ...(l.note ? { note: l.note } : {}),
+        },
+        l.line === "4",
+      );
+    }
+  }
+  if (ws.donations) {
+    y += 8;
+    section("Donations (Publication 526)");
+    for (const d of ws.donations.items) {
+      row({
+        line: "",
+        label: `${d.donatedDate}: ${d.sku ? `${d.title} (${d.sku})` : d.title}`,
+        amount: pdfAmount(d.costCents),
+        note: d.fromOpening
+          ? `From opening inventory. Value ${pdfAmount(d.valueCents)}; a charitable deduction is at most ${pdfAmount(d.deductibleCents)}, taken out of line 35 if claimed.`
+          : `Bought in ${ws.year}: no charitable deduction, its cost stays in line 42. Value ${pdfAmount(d.valueCents)}.`,
+      });
+    }
   }
   if (ws.warnings.length > 0) {
     y += 8;

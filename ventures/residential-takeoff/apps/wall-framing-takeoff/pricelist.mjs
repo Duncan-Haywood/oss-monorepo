@@ -21,11 +21,17 @@
 //             (92-5/8, 104-5/8, 116-5/8) or the word "precut" makes it the precut stud entry.
 //             PT, treated, ACQ, CA, MCA, ground contact and GC make it the "AxB PT" size.
 //             Units: EA/PC/PCS/each (the default), LF (per foot) and MBF (per 1,000 board feet,
-//             nominal size).
+//             nominal size), written bare, with a slash or with "per" ("/LF", "per MBF"). A
+//             fascia, corner, siding or undersill board is its price name below, not lumber.
+//             A price of 0 is not read: a free board would be ordered for being free.
 //   Prices    a `key` column naming one of the budget's price names wins ("roofSheet"). Without
-//             one, a short list of unambiguous words is read: shingle bundles, ridge cap,
-//             starter, underlayment, drip edge, ice and water shield, valley flashing, joist
-//             hangers. Sheet goods name their use ("roof", "wall", "subfloor", "drywall"), or
+//             one, a short list of unambiguous words is read (PRICE_WORDS): shingle bundles,
+//             ridge cap, starter, underlayment, drip edge, ice and water shield, valley flashing,
+//             roofing nails, joist hangers; siding, siding starter, house wrap, flashing tape,
+//             drip cap, caulk, outside and inside corners, undersill trim, soffit panels and
+//             vents, fascia, siding nails, and J-channel (soffit, siding, or both when the row
+//             names neither). These are bought by the piece, so a row priced per square, foot,
+//             pound or carton is listed as not read rather than taken as a piece price. Sheet goods name their use ("roof", "wall", "subfloor", "drywall"), or
 //             they are listed as not read: a 7/16 OSB sheet goes on walls and roofs alike, and
 //             guessing would price the wrong line.
 //
@@ -35,21 +41,48 @@
 
 import { formatLength, PRECUT } from "./engine.mjs";
 
-/** The budget's price names this reader can fill (budget.mjs `P(...)`), with what a row must say to be read as one without a key column. */
+/** The budget's price names this reader can fill (budget.mjs `P(...)`), with what a row must say to be read as one without a key column, and what it must not say. First match wins, so the siding and nail rows come before the roofing words they share ("starter", "shingle"). */
 export const PRICE_WORDS = /** @type {const} */ ([
+  // siding and the openings in it (siding.mjs, eaves.mjs)
+  ["sidingStarter", /^(?=.*\b(siding|vinyl|lap)\b).*\bstarter\b/i, null],
+  ["sidingNailBox", /^(?=.*\bsiding\b).*\bnails?\b/i, null],
+  ["houseWrapRoll", /\b(house\s*wrap|housewrap|tyvek|typar|wrb|weather\s*barrier)\b/i, /\btape\b/i],
+  ["openingTape", /\b(flashing|window|sill|flex)\s*tape\b/i, null],
+  ["headFlashing", /\b(drip\s*cap|head\s*flashing|z[-\s]?flashing|z[-\s]?bar)\b/i, null],
+  ["caulkTube", /\bcaulk(ing)?\b/i, null],
+  ["insideCornerPost", /\binside\s*corner\b/i, /\bbead\b/i],
+  ["cornerBoard", /\b(outside\s*corner|corner\s*board|corner\s*post)\b/i, /\b(bead|inside)\b/i],
+  ["undersillTrim", /\b(undersill|under\s*sill|utility\s*trim|finish\s*trim)\b/i, null],
+  ["soffitVent", /\bsoffit\s*vents?\b/i, null],
+  ["soffitPanel", /\bsoffit\b/i, /\b(j[-\s]?channel|fascia|nails?)\b/i],
+  ["fasciaBoard", /\bfascia\b/i, /\b(nails?|soffit|gutter)\b/i],
+  ["sidingBoard", /\b(siding|clapboard|hardie\s*plank|hardieplank|lap\s*board|bevel\s*board)\b/i, /\b(starter|corner|j[-\s]?channel|nails?|trim|soffit|undersill|wrap|tape|caulk|vent|flashing)\b/i],
+  // roofing (roof.mjs)
+  ["roofingNailBox", /^(?=.*\b(roofing|shingle|coil\s*roof)\b).*\bnails?\b/i, null],
   ["shingleBundle", /\bshingles?\b/i, /\b(ridge|hip|starter)\b/i],
   ["ridgeBundle", /\b(ridge|hip)\s*(and\s*ridge\s*)?cap\b/i, null],
   ["starterBundle", /\bstarter\b/i, null],
   ["iceShieldRoll", /\bice\s*(&|and)?\s*water\b/i, null],
-  ["underlaymentRoll", /\b(underlayment|felt)\b/i, /\bice\s*(&|and)?\s*water\b/i],
+  ["underlaymentRoll", /\b(underlayment|felt)\b/i, /\b(ice\s*(&|and)?\s*water|nails?|staples?)\b/i],
   ["dripEdgePiece", /\bdrip\s*edge\b/i, null],
   ["valleyFlashingRoll", /\bvalley\b/i, null],
   ["doubleJoistHanger", /\b(double|dbl)\b.*\bhanger\b/i, null],
   ["joistHanger", /\bjoist\s*hanger\b/i, /\b(double|dbl)\b/i],
 ]);
 
-/** Sheet goods by the use the row names. */
-const SHEET = /\b(osb|plywood|ply|cdx|sheathing|zip|advantech|t\s*&\s*g|tongue|drywall|gypsum|sheetrock|wallboard)\b/i;
+/** J-channel is one product for both uses: a row that names neither fills both prices. */
+const J_CHANNEL = /\bj[-\s]?channel\b/i;
+
+/** Units a by-the-piece price name cannot take: the takeoff counts pieces, rolls, bundles, boxes and tubes, not area, length or weight. */
+const AREA_UNIT = /^(sq|sqs|square|squares|sf|sqft|ft2|msf|sy|sqyd|m2|sqm|lf|lft|ft|linft|lnft|perft|mbf|lb|lbs|cwt|ctn|carton|cs|case)$/;
+
+/** Board-shaped trim bought by the piece: a sized row that names one ("1x6x16 primed fascia") fills that price, not the framing lumber list. */
+const BOARD_TRIM = new Set(["fasciaBoard", "cornerBoard", "insideCornerPost", "sidingBoard", "undersillTrim"]);
+
+/** Sheet goods by the use the row names. Accessories that name the sheet ("drywall corner bead", "OSB adhesive") are not sheets. */
+const NOT_SHEET = /\b(bead|screws?|tape|compound|mud|nails?|adhesive|glue|clips?|sealant)\b/i;
+const SHEET_RE = /\b(osb|plywood|ply|cdx|sheathing|zip|advantech|t\s*&\s*g|tongue|drywall|gypsum|sheetrock|wallboard)\b/i;
+const SHEET = { test: (/** @type {string} */ d) => SHEET_RE.test(d) && !NOT_SHEET.test(d) };
 const SHEET_USE = /** @type {const} */ ([
   ["drywallSheet", /\b(drywall|gypsum|sheetrock|wallboard)\b/i],
   ["floorSheet", /\b(subfloor|sub-floor|floor|t\s*&\s*g|tongue)\b/i],
@@ -58,7 +91,7 @@ const SHEET_USE = /** @type {const} */ ([
 ]);
 
 /** Every key a `key` column may name (budget.mjs reads more; these are the ones a supplier sells by the piece). */
-export const KNOWN_KEYS = new Set([...PRICE_WORDS.map((p) => p[0]), ...SHEET_USE.map((p) => p[0]), "truss", "sheathingNailBox", "roofingNailBox", "pipeBoot", "floorAdhesiveTube", "floorFastenerBox", "floorNailBox", "hangerNail", "drywallScrewThousand", "drywallTapeRoll", "drywallCompoundPail", "cornerBeadStick", "underlaymentNailBox", "dripEdgeNailBox", "receptacle", "electricalSwitch", "electricalBox", "cableRoll"]);
+export const KNOWN_KEYS = new Set([...PRICE_WORDS.map((p) => p[0]), ...SHEET_USE.map((p) => p[0]), "jChannel", "sidingJChannel", "truss", "sheathingNailBox", "roofingNailBox", "pipeBoot", "floorAdhesiveTube", "floorFastenerBox", "floorNailBox", "hangerNail", "drywallScrewThousand", "drywallTapeRoll", "drywallCompoundPail", "cornerBeadStick", "underlaymentNailBox", "dripEdgeNailBox", "receptacle", "electricalSwitch", "electricalBox", "cableRoll"]);
 
 const TREATED = /\b(pt|p\.t\.|treated|acq|ca-?c|mca|ground\s*contact|gc|cca)\b/i;
 const PRECUTS = Object.values(PRECUT);
@@ -67,13 +100,14 @@ const PRECUTS = Object.values(PRECUT);
  * RFC 4180 CSV (quotes, doubled quotes, CRLF), plus a leading BOM and `;` or tab as the separator
  * when the header row has more of those than commas (European spreadsheets).
  * @param {string} text
+ * @param {"," | ";" | "\t"} [separator] the separator, when the first line cannot say (a title line above the header)
  * @returns {string[][]}
  */
-export function parseCsv(text) {
+export function parseCsv(text, separator) {
   const s = String(text ?? "").replace(/^\uFEFF/, "");
   const firstLine = s.split(/\r?\n/, 1)[0] || "";
   const count = (/** @type {string} */ ch) => firstLine.split(ch).length - 1;
-  const sep = count(";") > count(",") && count(";") >= count("\t") ? ";" : count("\t") > count(",") ? "\t" : ",";
+  const sep = separator || (count(";") > count(",") && count(";") >= count("\t") ? ";" : count("\t") > count(",") ? "\t" : ",");
   /** @type {string[][]} */
   const rows = [];
   let row = [], cell = "", q = false;
@@ -144,6 +178,12 @@ export function readLumber(desc, sizeCol = "", lengthCol = "") {
     const rest = text.slice((sm.index ?? 0) + sm[0].length);
     const lm = rest.match(/^\s*[x×\-]?\s*(\d+(?:[\s-]+\d+\/\d+)?(?:\.\d+)?)\s*('|ft\b|feet\b|"|in\b)?/i) || rest.match(/(?:^|\s)(\d+(?:[\s-]+\d+\/\d+)?(?:\.\d+)?)\s*('|ft\b|feet\b|"|in\b)/i);
     if (lm) length = yardLength(`${lm[1]}${lm[2] ?? ""}`);
+    // "2x4 SPF stud 92-5/8": a whole-and-fraction length after other words, with no inch mark, is inches; one under 2 ft is a section or thickness, not a board length
+    if (!Number.isFinite(length)) {
+      const fm = rest.match(/(?:^|\s)(\d+[\s-]+\d+\/\d+)(?=\s|$)/);
+      const v = fm ? yardLength(fm[1]) : NaN;
+      if (v >= 24) length = v;
+    }
   }
   if (!(length > 0 && length <= 1200)) return null;
   return { size, length };
@@ -158,8 +198,15 @@ export function readPriceList(text) {
   const out = { ok: false, errors: /** @type {string[]} */ ([]), boards: /** @type {any[]} */ ([]), prices: /** @type {any[]} */ ([]), skipped: /** @type {any[]} */ ([]) };
   if (typeof text !== "string" || !text.trim()) { out.errors.push("The price list is empty."); return out; }
   if (text.length > 2_000_000) { out.errors.push("The price list is over 2 MB; split it, or keep only the products this job uses."); return out; }
-  const rows = parseCsv(text);
-  const hi = rows.findIndex((r) => r.some((c) => HEAD.description.test(c.trim())) && r.some((c) => HEAD.price.test(c.trim())));
+  /** @param {string[][]} rs */
+  const headAt = (rs) => rs.findIndex((r) => r.some((c) => HEAD.description.test(c.trim())) && r.some((c) => HEAD.price.test(c.trim())));
+  let rows = parseCsv(text), hi = headAt(rows);
+  // the separator is guessed from the first line; a title line above the header ("ABC Lumber, price list") can guess wrong
+  for (const sep of /** @type {const} */ ([",", ";", "\t"])) {
+    if (hi >= 0 && hi <= 10) break;
+    const rs = parseCsv(text, sep), h = headAt(rs);
+    if (h >= 0 && h <= 10) { rows = rs; hi = h; }
+  }
   if (hi < 0 || hi > 10) { out.errors.push('No header row with a description column and a price column in the first 11 rows (for example "description,price,unit").'); return out; }
   const head = rows[hi].map((c) => c.trim());
   /** @param {RegExp} re */
@@ -175,15 +222,18 @@ export function readPriceList(text) {
     const priceText = get(ci.price);
     const unitPrice = yardPrice(priceText);
     if (!desc) { out.skipped.push({ line, text: shown, why: "no description" }); continue; }
+    if (unitPrice === 0) { out.skipped.push({ line, text: shown, why: "price is 0: a free row would be chosen for being free (or price the job at nothing); give the yard's price or leave the row out" }); continue; }
     if (!(unitPrice >= 0) || unitPrice > 1e6) { out.skipped.push({ line, text: shown, why: priceText ? `price "${priceText.slice(0, 40)}" is not a number` : "no price" }); continue; }
-    const unit = get(ci.unit).toLowerCase().replace(/[.\s]/g, "");
+    // "/SQ", "$/sf", "per LF" name the same units as "SQ", "sf", "LF"
+    const unit = get(ci.unit).toLowerCase().replace(/[.\s]/g, "").replace(/^(\$?\/|per(?=.))/, "");
     const key = get(ci.key);
     if (key) {
       if (!KNOWN_KEYS.has(key)) { out.skipped.push({ line, text: shown, why: `key "${key.slice(0, 40)}" is not a price name the budget reads (${[...KNOWN_KEYS].slice(0, 6).join(", ")}...)` }); continue; }
       out.prices.push({ line, text: shown, key, price: unitPrice });
       continue;
     }
-    const lum = SHEET.test(desc) ? null : readLumber(desc, get(ci.size), get(ci.length));
+    const word = PRICE_WORDS.find(([, re, not]) => re.test(desc) && !(not && not.test(desc)));
+    const lum = SHEET.test(desc) || (word && BOARD_TRIM.has(word[0])) ? null : readLumber(desc, get(ci.size), get(ci.length));
     if (lum) {
       const treated = TREATED.test(desc) || TREATED.test(get(ci.size));
       const precut = /\b(precut|pre-cut|pet)\b/i.test(desc) || PRECUTS.some((p) => Math.abs(p - lum.length) < 0.07);
@@ -197,13 +247,20 @@ export function readPriceList(text) {
       out.boards.push({ line, text: shown, size: treated ? `${lum.size} PT` : lum.size, length: Math.round(lum.length * 1000) / 1000, price: Math.round(each * 100) / 100, precut });
       continue;
     }
+    // Everything below is bought by the piece (sheet, bundle, roll, box, tube): a price per square, foot or pound would be read as a price per piece.
+    if (AREA_UNIT.test(unit)) { out.skipped.push({ line, text: shown, why: `priced per ${get(ci.unit).slice(0, 20)}, but the takeoff counts it by the piece (sheet, bundle, roll, box): give the price per piece` }); continue; }
     if (SHEET.test(desc)) {
       const use = SHEET_USE.find(([, re]) => re.test(desc));
       if (!use) { out.skipped.push({ line, text: shown, why: 'a sheet with no use named: add "wall", "roof" or "subfloor" to the description, or a key column (wallSheet, roofSheet, floorSheet)' }); continue; }
       out.prices.push({ line, text: shown, key: use[0], price: unitPrice });
       continue;
     }
-    const word = PRICE_WORDS.find(([, re, not]) => re.test(desc) && !(not && not.test(desc)));
+    if (J_CHANNEL.test(desc)) {
+      const soffit = /\bsoffit\b/i.test(desc), siding = /\b(siding|window|door|opening|rake)\b/i.test(desc);
+      const keys = soffit && !siding ? ["jChannel"] : siding && !soffit ? ["sidingJChannel"] : ["sidingJChannel", "jChannel"];
+      for (const key of keys) out.prices.push({ line, text: shown, key, price: unitPrice });
+      continue;
+    }
     if (word) { out.prices.push({ line, text: shown, key: word[0], price: unitPrice }); continue; }
     out.skipped.push({ line, text: shown, why: "not lumber by size and length, and no price name it is plainly for (add a key column to say which)" });
   }

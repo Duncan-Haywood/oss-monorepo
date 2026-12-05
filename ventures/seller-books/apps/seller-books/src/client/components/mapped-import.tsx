@@ -1,4 +1,4 @@
-// Another marketplace's sales file (Grailed, StockX, Vinted, Reverb or any other): the seller picks the file, sees
+// Another marketplace's sales file (Grailed, StockX, Vinted, Reverb, Discogs, OfferUp or any other): the seller picks the file, sees
 // its own header row, and says which column is which. Nothing is uploaded until they press Import; the
 // columns they confirm are saved per platform on the server and offered again for the next file.
 import {
@@ -68,6 +68,8 @@ export function MappedImport({
   const [fields, setFields] = useState<Fields>({});
   const [fees, setFees] = useState<Fee[]>([]);
   const [priceIncludes, setPriceIncludes] = useState<PriceInclude[]>([]);
+  // Fee columns the suggestion left out because the buyer paid them (suggestMapping's `buyerFees`).
+  const [buyerFees, setBuyerFees] = useState<string[]>([]);
   const [readError, setReadError] = useState<string | null>(null);
   const header = file ? readHeader(file.text) : null;
 
@@ -81,12 +83,14 @@ export function MappedImport({
       setFields(rest);
       setFees(f);
       setPriceIncludes(inc);
+      setBuyerFees([]);
       return;
     }
-    const s = suggestMapping(h.headers);
+    const s = suggestMapping(h.headers, p);
     setFields(s.fields);
     setFees(s.fees);
     setPriceIncludes(s.priceIncludes);
+    setBuyerFees(s.buyerFees);
   };
 
   const mapping: ColumnMapping = {
@@ -131,11 +135,11 @@ export function MappedImport({
     <section className="card space-y-3">
       <h2 className="font-medium">Another platform: match the columns yourself</h2>
       <p className="text-sm text-stone-600">
-        For Grailed, StockX, Vinted, Reverb or any marketplace without a report above: download its
-        sales file as CSV, choose it here and say which column is which. Only the columns you choose
-        are read, and fees come only from the columns you mark as fees. Your choices are saved for
-        the next file from the same platform. Seller Books is not affiliated with Grailed, StockX,
-        Vinted or Reverb.
+        For Grailed, StockX, Vinted, Reverb, Discogs, OfferUp or any marketplace without a report
+        above: download its sales file as CSV, choose it here and say which column is which. Only
+        the columns you choose are read, and fees come only from the columns you mark as fees. Your
+        choices are saved for the next file from the same platform. Seller Books is not affiliated
+        with Grailed, StockX, Vinted, Reverb, Discogs or OfferUp.
       </p>
       <div className="grid gap-3 md:grid-cols-2">
         <label>
@@ -242,6 +246,17 @@ export function MappedImport({
           </fieldset>
           <div className="space-y-2">
             <span className="label">Fee columns (the platform's charges to you)</span>
+            {buyerFees.filter((h) => !fees.some((f) => f.column === h)).length > 0 && (
+              <p className="text-sm text-stone-600" data-testid="buyer-fees-note">
+                Not suggested as a fee:{" "}
+                {buyerFees
+                  .filter((h) => !fees.some((f) => f.column === h))
+                  .map((h) => `"${h}"`)
+                  .join(", ")}
+                . It looks like a fee the buyer paid on top of the price, which was never yours and
+                is not your cost. If you paid it, add it below.
+              </p>
+            )}
             {fees.map((fee, i) => (
               <div key={fee.column} className="flex flex-wrap items-center gap-2 text-sm">
                 <span className="font-mono">{fee.column}</span>

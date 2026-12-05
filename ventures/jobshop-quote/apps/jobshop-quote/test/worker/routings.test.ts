@@ -3,7 +3,8 @@
 // not write; another shop's routings are a 404. Applying a routing is a normal line save, priced
 // from today's rate card.
 import type { QuoteDetailDto } from "@shared/api";
-import { applyRouting, type RoutingDto } from "@shared/routings";
+import { applyRouting } from "@shared/routing-apply";
+import type { RoutingDto } from "@shared/routings";
 import { describe, expect, it } from "vitest";
 import { addMember, api, json, seedRateCard, setupTenant } from "./helpers";
 

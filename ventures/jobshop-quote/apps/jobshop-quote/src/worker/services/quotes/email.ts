@@ -26,6 +26,7 @@ import type {
   QuoteEmailsDto,
 } from "@shared/api";
 import { nextFollowUpError } from "@shared/follow-up";
+import { cleanFollowUpTemplate, renderFollowUpTemplate } from "@shared/follow-up-template";
 import {
   cleanSignature,
   composeFollowUpEmail,
@@ -54,6 +55,7 @@ import { newId } from "../../lib/ids";
 import { type EmailAttachment, type EmailMessage, toBase64 } from "../../ports/email";
 import { requiresEmailVerification } from "../auth/auth";
 import { getSettings } from "../ratecard";
+import { assertNotSampleQuote } from "../rfq";
 import { createCustomerLink } from "./customer-link";
 import { quoteFollowUpLog, recordFollowUp, shopToday } from "./follow-ups";
 import { pdfChanges } from "./index";
@@ -218,6 +220,7 @@ export async function emailQuote(
         : `This quote is ${q.status}; only an open, sent quote can be emailed`,
     );
   }
+  await assertNotSampleQuote(ctx, orgId, q.rfqId);
   const recipients = parseRecipients(input.to);
   if (!recipients.ok) throw badRequest(recipients.error);
 
@@ -535,6 +538,7 @@ export async function followUpEmailForm(
   orgId: string,
   userId: string,
   quoteId: string,
+  opts: { canSaveTemplate?: boolean } = {},
 ): Promise<FollowUpEmailFormDto> {
   const q = await quoteRow(ctx, orgId, quoteId);
   const me = await sender(ctx, userId);
@@ -551,16 +555,24 @@ export async function followUpEmailForm(
     settings.displayName,
   );
   const followUpEmails = prior.filter((p) => p.kind === "follow_up").length;
+  const templateFacts = {
+    customerName: q.customerContact,
+    quoteLabel: quoteLabel(q.quoteNumber, q.revNumber),
+    sentDay: await sentDayOf(ctx, orgId, q),
+    senderName: me.name,
+    shopName: settings.displayName,
+  };
+  // The shop's template when an admin wrote one (ROADMAP "Quote follow-up, part 3"), else the draft.
+  const template = cleanFollowUpTemplate(settings.followUpTemplate);
   return {
     canDeliver: canDeliver(ctx),
     defaultTo,
-    defaultMessage: defaultFollowUpMessage({
-      customerName: q.customerContact,
-      quoteLabel: quoteLabel(q.quoteNumber, q.revNumber),
-      sentDay: await sentDayOf(ctx, orgId, q),
-      senderName: me.name,
-      previous: followUpEmails,
-    }),
+    defaultMessage: template
+      ? renderFollowUpTemplate(template, templateFacts)
+      : defaultFollowUpMessage({ ...templateFacts, previous: followUpEmails }),
+    fromTemplate: template !== null,
+    templateFacts,
+    canSaveTemplate: opts.canSaveTemplate ?? false,
     subject,
     threaded: thread !== null,
     replyTo: me.email,
@@ -592,6 +604,7 @@ export async function emailFollowUp(
         : `This quote is ${q.status}; follow-ups are for open, sent quotes`,
     );
   }
+  await assertNotSampleQuote(ctx, orgId, q.rfqId);
   const recipients = parseRecipients(input.to);
   if (!recipients.ok) throw badRequest(recipients.error);
   if (!input.message.trim()) throw badRequest("Write the message to the customer");

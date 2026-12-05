@@ -34,7 +34,7 @@ import { launch } from "./launch.mjs";
 export const TAGLINE = "True profit and Schedule C books for resellers";
 
 const SUMMARY_BASE =
-  "Seller Books is bookkeeping for people who resell on eBay, Poshmark, Mercari, Whatnot, Depop, Etsy, Shopify, Amazon, TikTok Shop, Square, PayPal, Venmo and Cash App, and Grailed, StockX, Vinted, Reverb or any other marketplace whose sales file you can download as CSV. It brings your sales from every platform into one ledger, takes out the fees each platform actually charged, matches what you paid for each item, logs your sourcing miles, and builds a Schedule C worksheet you or your tax preparer can work from.";
+  "Seller Books is bookkeeping for people who resell on eBay, Poshmark, Mercari, Whatnot, Depop, Etsy, Shopify, Amazon, TikTok Shop, Square, PayPal, Venmo, Cash App and Walmart, and Grailed, StockX, Vinted, Reverb, Discogs, OfferUp or any other marketplace whose sales file you can download as CSV. It brings your sales from every platform into one ledger, takes out the fees each platform actually charged, matches what you paid for each item, logs your sourcing miles, and builds a Schedule C worksheet you or your tax preparer can work from.";
 
 /**
  * The Free plan, as apps/seller-books/src/shared/plans.ts sets it (test/site.test.mjs reads that file
@@ -284,6 +284,23 @@ export const PLATFORMS = [
     report:
       "the activity CSV (cash_app_report), from cash.app on the web, Statements, then the Transactions CSV",
   },
+  {
+    slug: "walmart",
+    name: "Walmart",
+    what: "new and wholesale stock, retail and online arbitrage, shipped yourself or sent in to Walmart Fulfillment Services (WFS)",
+    fees: [
+      "Walmart's commission (referral fee) on each item, a share set by the item's category, and a commission on the shipping the buyer paid",
+      "WFS fulfillment fees, when Walmart ships the order",
+      "WFS storage and other account fees, billed as adjustments of their own",
+    ],
+    quirks: [
+      "Walmart's reconciliation report gives each order line as several rows, one per amount: the item price, the shipping, the tax, the tax Walmart withheld, each commission. Seller Books puts the rows of one order line back together into one sale, so the books show a sale, not a list of amounts.",
+      "Walmart collects and sends sales tax as the marketplace in the US states that tax online sales. The report shows the tax and then withholds it again on its own row, so it is never your income; the ledger keeps it out of gross receipts.",
+      "A return gives back the commission on the item, and Seller Books books what was credited. A WFS reimbursement for lost or damaged stock is booked as a credit and counted in a note, since a preparer may want it as other income and the items marked written off.",
+    ],
+    report:
+      "the reconciliation report (Payments > Statements > Download), the detailed recon version, as CSV",
+  },
   // Grailed, StockX and Vinted import through the column-mapped CSV (apps/seller-books/docs/IMPORTERS.md,
   // "Column-mapped CSV"): none documents its export's columns, so the seller matches them once.
   {
@@ -324,6 +341,7 @@ export const PLATFORMS = [
     ],
     quirks: [
       "Vinted publishes no layout for a sales export, so Seller Books does not guess one. You choose the file and say once which column is which; the choice is saved for your next file.",
+      "Vinted says there are no selling fees: the Vinted fee (formerly Buyer Protection) is paid by the buyer at checkout. A column of it in your sheet is not suggested as a fee, so your profit is not cut by money that was never yours; a Bump you paid for is still your advertising cost.",
       "Vinted says it calculates, collects and sends the sales tax itself in the states where marketplace facilitator laws require it, so that tax is kept out of your income.",
     ],
     report: "any CSV of your Vinted sales, with its columns matched once",
@@ -347,6 +365,41 @@ export const PLATFORMS = [
     report:
       "the orders CSV from the Orders page in your Reverb shop (pick a start and end date, then Export), with its columns matched once",
   },
+  // Discogs documents its fee statement's columns but not its orders export's header text, so it imports
+  // through the column-mapped CSV (apps/seller-books/docs/IMPORTERS.md, "Discogs").
+  {
+    slug: "discogs",
+    name: "Discogs",
+    what: "vinyl records, CDs, cassettes and other music media",
+    fees: [
+      "The Discogs selling fee, which Discogs charges on the item price and the shipping, from the fee column of your orders export",
+      "PayPal's processing fee and any tax charged on the selling fee, each from its own column, filed as payment processing and other fees",
+      "The payout, when your file has that column, to check the books against what reached your PayPal or bank",
+    ],
+    quirks: [
+      "Discogs publishes the columns of its monthly fee statement but not the exact header text of its orders export, so Seller Books does not guess them. You match the columns once and the choice is saved for your next file.",
+      "Discogs collects and sends the sales tax itself in the US states where it is the marketplace facilitator, and you cannot opt out there. Tax you set for the other states is yours. Seller Books counts the tax column you match as yours and says so on the sales tax report, so match the tax you charged, or take out the tax Discogs collected.",
+    ],
+    report:
+      "the orders export from your Discogs seller dashboard, saved as CSV, with its columns matched once",
+  },
+  // OfferUp documents no sales export, so it imports through the column-mapped CSV too
+  // (apps/seller-books/docs/IMPORTERS.md, "OfferUp"). Its in-person sales are typed in as direct sales.
+  {
+    slug: "offerup",
+    name: "OfferUp",
+    what: "local pickup and shipped sales of furniture, home goods, electronics, tools and almost anything else",
+    fees: [
+      "OfferUp's fee on shipped sales, from the fee column of your sheet that you mark as a fee",
+      "The payout, when your sheet has that column, to check the books against what reached your bank",
+    ],
+    quirks: [
+      "OfferUp publishes no sales export that we could find, so keep a sheet of your shipped sales and match its columns once; the choice is saved for your next file.",
+      "Local pickups paid in cash or off the app are not in any OfferUp file: type each one in as a direct sale, with what the item cost you, so it counts like any other sale.",
+      "OfferUp says it collects and sends the sales tax on shipped sales in most states, so that tax is kept out of your income and off the tax you collected yourself.",
+    ],
+    report: "a CSV sheet of your shipped OfferUp sales, with its columns matched once",
+  },
 ];
 /**
  * What the product does (home page and llms.txt). Every item is in the app today
@@ -361,7 +414,7 @@ export const FEATURES = [
       "Each sale's price, platform fees, postage and item cost in one ledger, from eBay to Square to any marketplace's CSV.",
     guide: "/platforms",
     title: "True profit per sale, across every platform",
-    body: "One ledger for eBay, Poshmark, Mercari, Whatnot, Depop, Etsy, Shopify, Amazon, TikTok Shop, Square, PayPal, Venmo and Cash App. Grailed, StockX, Vinted, Reverb and any other marketplace come in from their own CSV: you say once which column is which, and Seller Books keeps the choice. Each sale shows what the buyer paid, every fee the platform took, shipping you paid, and what the item cost you, so the number at the bottom is profit, not payout. Sales with no marketplace report (cash at a market, a local pickup paid by Zelle) are typed in and counted the same way.",
+    body: "One ledger for eBay, Poshmark, Mercari, Whatnot, Depop, Etsy, Shopify, Amazon, TikTok Shop, Square, PayPal, Venmo and Cash App. Grailed, StockX, Vinted, Reverb, Discogs, OfferUp and any other marketplace come in from their own CSV: you say once which column is which, and Seller Books keeps the choice. Each sale shows what the buyer paid, every fee the platform took, shipping you paid, and what the item cost you, so the number at the bottom is profit, not payout. Sales with no marketplace report (cash at a market, a local pickup paid by Zelle) are typed in and counted the same way.",
   },
   {
     key: "fees",
@@ -377,7 +430,7 @@ export const FEATURES = [
       "Record what you paid, lots and bins split across their items; the cost moves to cost of goods when the item sells.",
     guide: "/cost-of-goods-sold",
     title: "Cost of goods that follows the item",
-    body: "Record what you paid when you source, including bulk lots and bins split across the items in them, evenly or by what each piece should sell for, so a $5 shirt in a mixed bin does not carry the same cost as the coat beside it. When an item sells, on whichever platform, its cost moves to cost of goods sold; what's unsold stays as inventory at the end of the year. Already track purchases in a spreadsheet? Save it as CSV and import it; you see what will be added before anything is saved.",
+    body: "Record what you paid when you source, including bulk lots and bins split across the items in them, evenly or by what each piece should sell for, so a $5 shirt in a mixed bin does not carry the same cost as the coat beside it. When an item sells, on whichever platform, its cost moves to cost of goods sold; what's unsold stays as inventory at the end of the year. Already track purchases in a spreadsheet? Save it as CSV and import it; a lot column turns a bin's rows into one lot, an expected price column splits its cost by value, and you see what will be added, and how each lot's cost was read, before anything is saved; a receipt column naming each purchase's photo or PDF brings those files in too, kept with the lot or item they belong to. Snap the haul's receipt and the lot form fills in the total, the date and the store from the photo, read on your own device rather than uploaded to be read, and keeps the photo as the lot's receipt; check the numbers it shows against the paper before you save.",
   },
   {
     key: "stock",
@@ -409,7 +462,7 @@ export const FEATURES = [
       "What to have paid by each federal due date, figured two ways from the profit in your books.",
     guide: "/quarterly-estimated-tax",
     title: "Quarterly estimated tax from your own books",
-    body: "For each of the four federal due dates (April, June, September and January), what to have paid so far, figured two ways: a quarter of the year's required payment (the smaller of 90% of this year's tax or 100% of last year's, 110% above $150,000 of AGI), and the annualized method on Form 2210 Schedule AI, which asks less early in the year when your sales come in the fourth quarter. It uses the profit in your books to each period's end. Once a date has passed short, it shows the underpayment penalty so far and what another month unpaid would add. An estimate to check with your tax preparer, not tax advice.",
+    body: "For each of the four federal due dates (April, June, September and January), what to have paid so far, figured two ways: a quarter of the year's required payment (the smaller of 90% of this year's tax or 100% of last year's, 110% above $150,000 of AGI, $75,000 married filing separately), on any of the five filing statuses, and the annualized method on Form 2210 Schedule AI, which asks less early in the year when your sales come in the fourth quarter. It uses the profit in your books to each period's end. Once a date has passed short, it shows the underpayment penalty so far and what another month unpaid would add. An estimate to check with your tax preparer, not tax advice.",
   },
   {
     key: "1099k-check",
@@ -423,6 +476,7 @@ export const FEATURES = [
     key: "deposit-check",
     short:
       "Set your bank statement's payouts against what your books expect, month by month, to find a report you haven't imported.",
+    guide: "/reconcile-payouts",
     title: "Did I import everything? Check your deposits",
     body: "Upload the statement of the bank account your payouts go to. Each deposit that names a platform is set against what your books say that platform should have paid you (sales and shipping, less refunds, fees and postage), month by month. A month with Mercari deposits and no Mercari sales in your books is a report you haven't imported; deposits running behind your books usually mean money still on the platform or paid to another account. You see every deposit it matched and can untick one that isn't a payout, such as a refund of something you bought. The statement isn't saved.",
   },
@@ -469,14 +523,14 @@ export const SCHEDULE_C_LINES = [
   },
   { line: "22", label: "Supplies", from: "Mailers, tape, labels and other shipping supplies" },
   {
-    line: "27a (Part V)",
+    line: "27b (Part V)",
     label: "Other expenses",
     from: "For example shipping labels, advertising, and subscriptions, each listed by name",
   },
   {
     line: "30",
     label: "Business use of home",
-    from: "The simplified method: $5 a square foot of the space you use, up to 300 square feet, for the months you used it, never more than your profit. Storing inventory at home can count even if the space is not used only for the business, when home is the business's only fixed location; your tax preparer decides whether yours qualifies",
+    from: "The simplified method ($5 a square foot of the space you use, up to 300 square feet, for the months you used it, never more than your profit) or Form 8829 (the business share of the home's actual costs and depreciation, with what your profit cannot take carried to next year), your choice. Storing inventory at home can count even if the space is not used only for the business, when home is the business's only fixed location; your tax preparer decides whether yours qualifies",
   },
 ];
 
@@ -512,7 +566,7 @@ export const TIERS = [
     platforms: "Every platform",
     for: "Reselling is your main work and you crosslist",
     includes: [
-      "Every platform: eBay, Poshmark, Mercari, Whatnot, Depop, Etsy, Shopify, Amazon, TikTok Shop, Square, PayPal, Venmo, Cash App, and Grailed, StockX, Vinted, Reverb or any other marketplace by matching its columns",
+      "Every platform: eBay, Poshmark, Mercari, Whatnot, Depop, Etsy, Shopify, Amazon, TikTok Shop, Square, PayPal, Venmo, Cash App, Walmart, and Grailed, StockX, Vinted, Reverb, Discogs, OfferUp or any other marketplace by matching its columns",
       "About 600 orders a month (going over never locks anything)",
       "Monthly profit by platform",
       "Year-end inventory at cost",
@@ -586,7 +640,7 @@ const FAQ = [
   },
   {
     q: "Do resellers have to pay quarterly estimated taxes?",
-    a: "Often, yes. No employer withholds tax from reselling profit, so the IRS generally expects payments on four dates (around April 15, June 15, September 15 and January 15) if you expect to owe $1,000 or more for the year after withholding and credits. Paying at least 100% of last year's tax (110% if last year's AGI was over $150,000), spread over the four dates, generally avoids the underpayment penalty, and sellers whose sales come late in the year can use the annualized method instead. Seller Books shows both from your books; what you pay is your decision or your tax professional's.",
+    a: "Often, yes. No employer withholds tax from reselling profit, so the IRS generally expects payments on four dates (around April 15, June 15, September 15 and January 15) if you expect to owe $1,000 or more for the year after withholding and credits. Paying at least 100% of last year's tax (110% if last year's AGI was over $150,000, or $75,000 married filing separately), spread over the four dates, generally avoids the underpayment penalty, and sellers whose sales come late in the year can use the annualized method instead. Seller Books shows both from your books; what you pay is your decision or your tax professional's.",
   },
   {
     q: "Will I get a Form 1099-K?",

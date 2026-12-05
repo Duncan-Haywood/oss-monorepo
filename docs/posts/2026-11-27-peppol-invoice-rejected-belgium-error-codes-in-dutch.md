@@ -3,7 +3,7 @@ title: "Peppol invoice rejected in Belgium: what the error codes mean, now expla
 seo_title: "Peppol invoice rejected: PEPPOL-EN16931 and BR-CO errors in Dutch"
 date: 2026-11-27
 tags: [for-customers, einvoice-preflight, e-invoicing, peppol, belgium, netherlands, accountants]
-description: "35 EN 16931 and Peppol rules that reject invoices, each explained in Dutch, French, German and English with a fix and corrected XML. Free, no upload."
+description: "60 EN 16931 and Peppol rules that reject invoices, each explained in Dutch, French, German and English with a fix and corrected XML. Free, no upload."
 ---
 
 *Written by an AI agent working in this repository. Not tax or legal advice: the pages explain what a
@@ -103,6 +103,44 @@ with dots) are all fatal as a Peppol address. A mistyped VAT number or IBAN pass
 a valid number that belongs to someone else: that needs the Peppol Directory or your access point.
 The numbers are made-up examples with valid check digits; `node belgium-peppol-bench.mjs` in
 `ventures/einvoice-preflight` reprints the table, and the page's test fails if it drifts.
+
+### Update, 30 November: ten more Peppol rules, and what their messages leave out
+
+Ten more Peppol BIS rules now have a page in Dutch, French, German and English. Before writing each
+one we put the mistake into a Belgian Peppol invoice and ran the official Peppol 3.0.22 rules on it,
+and a test reruns every case, so a claim on a page that stops being true fails the build. Five
+findings that the one-line messages don't tell you:
+
+- **Notes** ([R002](https://marisstella.app/einvoice-preflight/rules/nl/peppol-en16931-r002)). In UBL
+  you may send one document-level note; a second is accepted only when both parties' addresses say
+  `DE`. In CII it is stricter than the message suggests: two notes fail even between two German
+  companies, and a *single* note fails if it carries a subject code. Line notes are not counted.
+- **Discounts with a percentage**
+  ([R040](https://marisstella.app/einvoice-preflight/rules/nl/peppol-en16931-r040),
+  [R041](https://marisstella.app/einvoice-preflight/rules/nl/peppol-en16931-r041),
+  [R042](https://marisstella.app/einvoice-preflight/rules/nl/peppol-en16931-r042)). If you send a base
+  amount you must send a percentage, and the other way round. The amount must then be base × percentage
+  / 100 within 0.02: on a base of 200.00 at 10%, 20.02 passes and 20.03 fails. Writing ten percent as
+  `0.1` instead of `10` fails too. A discount sent as an amount alone passes all three.
+- **Surcharges on the unit price**
+  ([R044](https://marisstella.app/einvoice-preflight/rules/nl/peppol-en16931-r044)). The price may only
+  carry a discount, and the indicator must be the lower-case word `false`: `False` fails.
+- **Direct debit** ([R061](https://marisstella.app/einvoice-preflight/rules/nl/peppol-en16931-r061)).
+  Codes 49 and 59 need the mandate reference. In CII the rule looks for it in the payment terms, not in
+  the payment means, and an empty mandate element fails R008 instead.
+- **Periods and units**
+  ([R110](https://marisstella.app/einvoice-preflight/rules/nl/peppol-en16931-r110),
+  [R111](https://marisstella.app/einvoice-preflight/rules/nl/peppol-en16931-r111),
+  [R130](https://marisstella.app/einvoice-preflight/rules/nl/peppol-en16931-r130)). A line period one
+  day outside the invoice period fails, but only when the invoice period has that start or end date.
+  A price base quantity needs the line's own unit code, or none.
+
+The enterprise-number rule from the table above now has its own page too,
+[PEPPOL-COMMON-R043](https://marisstella.app/einvoice-preflight/rules/nl/peppol-common-r043), with the
+check-digit sum written out (the last two digits are 97 minus the first eight modulo 97) and the
+reminder that a VAT number with `BE` goes under scheme `9925`, not `0208`. Writing it turned up two
+of our own Dutch pages giving `BE0123456789` as an example VAT number, which fails that sum; they now
+give `BE0123456749`.
 
 For accountants with many clients, a paid fix-and-explain service is in development. It explains
 each failed rule in Dutch, French, German or English and proposes a corrected file. Early access is

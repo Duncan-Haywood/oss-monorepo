@@ -17,9 +17,9 @@
 // The greeting and recipient come only from the GC contact entered on the estimate; without one it
 // greets the GC's estimating team and leaves the recipient blank.
 
-import { addDays } from "./cash-report";
 import type { AlternateKind } from "./estimate";
 import { formatCents } from "./money";
+import { addDays } from "./pay-dates";
 
 export type EstimateEmailKind = "proposal" | "follow-up";
 

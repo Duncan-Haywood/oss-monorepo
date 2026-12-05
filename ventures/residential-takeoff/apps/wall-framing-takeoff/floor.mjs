@@ -11,6 +11,7 @@
 // by starting alternate courses on a different joist, and every end joint
 // lands on a joist centre. Lumber goes out as cut rows that `takeoff(plan,
 // floorCuts(...))` pools with the walls; sheets are their own order.
+import { sheetSettingErrors, textNumberErrors } from "./numfields.mjs";
 import { THICK, EPS, DEPTH, optimizeStock, formatLength, formatInches } from "./engine.mjs";
 
 const DOUBLE = 2 * THICK;
@@ -33,6 +34,8 @@ export function validateFloor(f, plan) {
   if (!(f.depth >= 24 && f.depth <= 1200)) errors.push("Floor depth (the joist direction) must be between 2 ft and 100 ft.");
   if (!Object.hasOwn(DEPTH, f.joist)) errors.push(f.joist == null ? "Floor joist size is missing (for example \"2x10\")." : `Unknown joist size ${f.joist}.`);
   if (!(typeof f.spacing === "number" && f.spacing >= 4 && f.spacing <= 48)) errors.push("Joist spacing must be a number between 4 and 48 inches.");
+  errors.push(...sheetSettingErrors(f.sheet, "Floor"));
+  errors.push(...textNumberErrors(f, ["fastenerPrice", "adhesivePrice", "joistNailPrice"]));
   if (f.blockingRows != null && !(Number.isInteger(f.blockingRows) && f.blockingRows >= 0 && f.blockingRows <= 20)) errors.push("blockingRows must be a whole number from 0 to 20.");
   if (f.subfloorFasteners != null && typeof f.subfloorFasteners !== "boolean") errors.push("Subfloor fasteners must be true or false.");
   if (f.fastenerSpacing != null && !(f.fastenerSpacing >= 4 && f.fastenerSpacing <= 16)) errors.push("Fastener spacing must be between 4 and 16 inches.");
@@ -313,7 +316,8 @@ export function layoutFloor(f, plan) {
   };
   for (const [i, c] of centres.entries()) {
     const os = cutAt(c);
-    for (const [y0, y1] of spans) for (const [a, b] of runs(y0, y1, os)) joists.push({ x: c - THICK / 2, y: a, length: b - a, size: f.joist, edge: i === 0 || i === centres.length - 1, tail: os.length > 0 });
+    // A tail joist is a run that stops at an opening's header; the same joist line's run in the other span is a full joist.
+    for (const [y0, y1] of spans) for (const [a, b] of runs(y0, y1, os)) joists.push({ x: c - THICK / 2, y: a, length: b - a, size: f.joist, edge: i === 0 || i === centres.length - 1, tail: os.some((o) => Math.abs(b - o.cut[0]) < EPS || Math.abs(a - o.cut[1]) < EPS) });
   }
   const trimmers = [];
   for (const [k, o] of openings.entries()) for (const [c, i] of [[o.left, centres.indexOf(o.left)], [o.right, centres.indexOf(o.right)]]) {
@@ -345,7 +349,12 @@ export function layoutFloor(f, plan) {
   const rows = Math.max(0, Math.floor(f.blockingRows || 0));
   for (let r = 0; r < rows; r++) for (const b of bays) blocks.push({ row: r, length: Math.round(b * 16) / 16, size: f.joist });
   // Subfloor: courses of 4 ft across the joists; joints on joist centres.
-  const sheet = { ...SHEET, price: 1, kerf: plan.kerf ?? 0.125, ...(f.sheet || {}) };
+  // No saw kerf between subfloor pieces unless `sheet.kerf` is typed (2026-11-30, subfloor-sheets): the
+  // lumber kerf (plan.kerf, 1/8 in) made the two 48 in half sheets that start and end every staggered course
+  // 96-1/8 in together, so each took its own sheet, and a 24 in rip strip took a whole sheet too. A 40 x 24 ft
+  // floor, 30 sheets of area with a zero-waste stagger, counted 33. Sheets are laid with a gap of about 1/8 in
+  // at ends and edges anyway, so a half sheet 1/16 in short is the gap, not a missing piece.
+  const sheet = { ...SHEET, price: 1, ...(f.sheet || {}), kerf: f.sheet?.kerf ?? 0 };
   /** @type {{y: number, width: number, pieces?: any[]}[]} */
   const courses = [];
   const nFull = Math.floor((total + EPS) / sheet.width);
@@ -429,7 +438,9 @@ export function layoutFloor(f, plan) {
     const c = cantileverCheck;
     notes.push(`Cantilever joist, ${c.size} over a ${formatInches(c.backspan)} backspan with ${formatInches(c.overhang)} out: ${c.ok ? "passes" : "FAILS"} on your figures (bending ${c.fb.toFixed(0)} psi, shear ${c.fv.toFixed(0)} psi, tip deflection ${c.defl.toFixed(2)} in against ${c.deflAllowed.toFixed(2)}, support reaction ${c.reactions[1].toFixed(0)} lb)${c.ok ? "" : `: ${c.breaks.join("; ")}`}${c.uplift > 0 ? `. The near support lifts ${c.uplift.toFixed(0)} lb a joist: it needs a tie-down` : ""}. One joist, uniform load; a wall or post on the tip, doubled joists and the engineer's detailing are not in it.`);
   }
-  if (cant) notes.push(`Joists cantilever ${formatLength(cant)} past the back support, ${(cant / f.depth).toFixed(2)} of the ${formatLength(f.depth)} supported span${cant > f.depth / 3 + EPS ? "; that is more than a third of it, and a common rule of thumb asks for the backspan to be at least 3 times the overhang, so have the engineer check it" : ""}. Cantilever size, backspan nailing and any tie-down are the engineer's call.`);
+  // The overhang is weighed against the joist piece behind the back support: past a beam that is depth - beam, not the whole floor.
+  const backspan = f.beam != null ? f.depth - f.beam : f.depth;
+  if (cant) notes.push(`Joists cantilever ${formatLength(cant)} past the back support, ${(cant / backspan).toFixed(2)} of the ${formatLength(backspan)} backspan behind it${cant > backspan / 3 + EPS ? "; that is more than a third of it, and a common rule of thumb asks for the backspan to be at least 3 times the overhang, so have the engineer check it" : ""}. Cantilever size, backspan nailing and any tie-down are the engineer's call.`);
   const pen = f.penetrations?.length ? checkPenetrations(f.joist, f.beam != null ? Math.max(f.beam, f.depth - f.beam) : f.depth, f.penetrations, f.limits) : [];
   for (const h of pen) if (!h.ok) notes.push(`Joist ${h.type} ${h.n}: ${h.why.join("; ")}. Move it, sleeve it or ask the engineer.`);
   notes.push("Joist size and spacing are your inputs and are not checked against a span table or code; bearing, other hangers and fasteners are not in the takeoff.");
@@ -491,7 +502,7 @@ export function layoutFloor(f, plan) {
   }
   return {
     ok: true, adhesive, fasteners, framingNails, penetrations: pen, hangers, headerChecks, trimmerChecks, cantileverCheck, openings, trimmers, id, width: f.width, depth: total, supportedDepth: f.depth, cantilever: cant, joistSize: f.joist, spacing: f.spacing, centres, joists, doubled, rims, blocks, courses,
-    sheets: { count: sheets, rows: sheetRows, area, waste: sheets ? 1 - area / (sheets * sheetArea) : 0 },
+    sheets: { count: sheets, rows: sheetRows, area, waste: sheets ? 1 - area / (sheets * sheetArea) : 0, sheet: { width: sheet.width, length: sheet.length } },
     notes,
   };
 }
@@ -518,7 +529,7 @@ export function floorText(l) {
   const out = [`${l.id}: ${formatLength(l.width)} x ${formatLength(l.depth)}, ${l.joistSize} joists at ${l.spacing} o.c.`];
   out.push(`  ${l.centres.length} joist lines (${l.joists.length} pieces), ${l.rims.length} rim board${l.rims.length === 1 ? "" : "s"}, ${l.blocks.length} blocks${l.doubled.length ? `, ${l.doubled.length} doubled under walls` : ""}${l.hangers.count ? `, ${l.hangers.count} hangers` : ""}${l.openings.length ? `, ${l.openings.length} opening${l.openings.length === 1 ? "" : "s"} (${l.openings.map((o) => formatInches(o.clearWidth) + " clear").join(", ")})` : ""}`);
   out.push(`  Joist centres: ${l.centres.map((c) => formatInches(c)).join(", ")}`);
-  out.push(`  Subfloor: ${l.sheets.count} sheets of ${SHEET.width} x ${SHEET.length} in for ${l.sheets.area.toFixed(0)} sq ft (${(100 * l.sheets.waste).toFixed(1)}% offcut)`);
+  out.push(`  Subfloor: ${l.sheets.count} sheets of ${(l.sheets.sheet ?? SHEET).width} x ${(l.sheets.sheet ?? SHEET).length} in for ${l.sheets.area.toFixed(0)} sq ft (${(100 * l.sheets.waste).toFixed(1)}% offcut)`);
   if (l.adhesive) out.push(`  Adhesive: ${l.adhesive.tubes} tubes (${l.adhesive.feet.toFixed(0)} ft of ${l.adhesive.bead} in bead)`);
   if (l.fasteners) out.push(`  Fasteners: ${l.fasteners.count} (${l.fasteners.boxes} boxes of ${l.fasteners.boxCount}) at ${l.fasteners.spacing} in`);
   for (const c of l.courses) out.push(`    course at ${formatLength(c.y)} (${formatInches(c.width)} wide): ${c.pieces.map((p) => formatInches(p.length) + (p.notches ? ` (notch ${p.notches.map((n) => `${formatInches(n.width)} x ${formatInches(n.depth)}`).join(", ")})` : "")).join(" + ")}`);

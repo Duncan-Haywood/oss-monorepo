@@ -112,6 +112,35 @@ export const qboPaymentSyncs = sqliteTable(
 );
 
 /**
+ * A joint check's supplier share sent to QuickBooks as a bill payment to the supplier
+ * (docs/QUICKBOOKS.md, "Joint checks"). One row per payment. `qbo_bill_payment_id` is null when an
+ * editor said the share was already entered in QuickBooks by hand. `bill_ids` is the JSON list of
+ * the supplier's bills the share was applied to, for the record.
+ */
+export const qboJointShareSyncs = sqliteTable(
+  "qbo_joint_share_syncs",
+  {
+    paymentId: text("payment_id")
+      .primaryKey()
+      .references(() => payAppPayments.id, { onDelete: "cascade" }),
+    orgId: orgId(),
+    payAppId: text("pay_app_id")
+      .notNull()
+      .references(() => payApps.id, { onDelete: "cascade" }),
+    realmId: text("realm_id").notNull(),
+    qboBillPaymentId: text("qbo_bill_payment_id"),
+    vendorId: text("vendor_id"),
+    vendorName: text("vendor_name"),
+    bankAccountName: text("bank_account_name"),
+    billIds: text("bill_ids"),
+    amountCents: cents("amount_cents").notNull(),
+    syncedBy: text("synced_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("qbo_joint_share_syncs_app_idx").on(t.orgId, t.payAppId)],
+);
+
+/**
  * A balance closed short (backcharge, dispute, write-off) sent to QuickBooks as a credit memo
  * against the pay application's invoice, so the invoice stops showing it as open. One row per pay
  * app. `credit_memo_id` is null when an editor said it was already entered in QuickBooks by hand.
@@ -137,6 +166,32 @@ export const qboCreditMemoSyncs = sqliteTable(
     createdAt: createdAt(),
   },
   (t) => [index("qbo_credit_memo_syncs_org_idx").on(t.orgId)],
+);
+
+/**
+ * The cut a GC made on an application's certificate (certified below the invoice's line 8, not
+ * closed short) sent to QuickBooks as a credit memo applied to that application's invoice, numbered
+ * "CG" + the invoice's tail (src/shared/qbo-credit.ts, planQboCertificateCredit). The cut is billed
+ * again on the next application, so without it QuickBooks shows the cut open twice. One row per pay
+ * app; `credit_memo_id` and `doc_number` are null when an editor marked it as entered by hand.
+ */
+export const qboCertificateCreditSyncs = sqliteTable(
+  "qbo_certificate_credit_syncs",
+  {
+    payAppId: text("pay_app_id")
+      .primaryKey()
+      .references(() => payApps.id, { onDelete: "cascade" }),
+    orgId: orgId(),
+    realmId: text("realm_id").notNull(),
+    invoiceId: text("invoice_id").notNull(),
+    creditMemoId: text("credit_memo_id"),
+    docNumber: text("doc_number"),
+    amountCents: cents("amount_cents").notNull(),
+    applied: integer("applied", { mode: "boolean" }).notNull().default(true),
+    syncedBy: text("synced_by").references(() => user.id, { onDelete: "set null" }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("qbo_certificate_credit_syncs_org_idx").on(t.orgId)],
 );
 
 /**

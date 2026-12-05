@@ -16,6 +16,8 @@ repository and not for sale yet:
 [early access](https://marisstella.app/industries/eu-e-invoicing/). Why and how:
 `portfolio/monetization/LICENSING_TRANSITION.md`.
 
+**A fix to the checker or engine here goes to the paid edition too** (`ventures/einvoice-pro/apps/einvoice-preflight`, in the same PR): the paid copy is what a customer pays for, and fixes made only here left it behind (2026-11-30: INV-069, FR-009 and FR-010 were in the free checker only). `python3 platform/ci/edition_drift.py --diff origin/main` names a changed file whose paid twin your branch did not touch; `--slug einvoice-preflight` lists everything still to port. Page-only changes (builders the paid edition does not serve) need no port.
+
 This free local CLI also checks a small, transparent JSON, UBL XML,
 UN/CEFACT CII (XRechnung CII / Factur-X), or Factur-X / ZUGFeRD PDF invoice
 for missing fields and arithmetic mistakes, then prints rule IDs and
@@ -35,6 +37,49 @@ one page, and a test (skipped where poppler is absent) repairs the credit note
 with defects, checks `pdfinfo` reads one page with no syntax error and that
 `pdfdetach` returns exactly the corrected XML. veraPDF and Acrobat are still unrun.
 
+**XRechnung creator, in German (2026-11-29, `xrechnung-erstellen.html`).** The creator's form with German
+labels, German messages (`create-messages-de.mjs`, a test fails when a message the form can produce has none)
+and six German example invoices (`create-examples-de.mjs`: 19 % and 7 %, a public body with a Leitweg-ID,
+§ 19 UStG, § 13b UStG construction work, an intra-community supply to Austria, a correcting credit note). The
+form logic moved out of `create.html` into `create-form.mjs`, which both pages load with their own strings.
+`xrechnung-erstellen-bench.mjs` writes each example as XRechnung UBL, CII and ZUGFeRD PDF and checks it with the
+official EN 16931 and KoSIT Schematron: all 18 pass. Its first run found a creator bug: an intra-community
+supply (K) got a deliver-to address with only the country, which BR-DE-10 and BR-DE-11 (fatal) reject and the
+built-in checks missed. XRechnung now takes the buyer's address when the goods go to the buyer's country, and
+warns otherwise (same fix in the paid copy). It also measured that the Schematron v2.6.0 does not flag a
+missing BT-34 or BT-49; the creator warns.
+
+**Facture d'acompte and facture de solde (2026-11-29, `facture-acompte-electronique.html`).** The creator writes
+type 386 (prepayment invoice) in every profile. Under the France profile it accepts only 380 and 386 and refuses
+326, 875, 876 and 877 with a pointer to 386/380: `facture-acompte-bench.mjs` measured all four rejected by
+FNFE-MPE's BR-FR-04 (fatal, UBL and CII), which the creator had written silently since the German construction
+codes were added. New built-in check `FR-010` (`profile.mjs`, France profile) mirrors BR-FR-04's sixteen codes,
+so the checker now catches it without the official rules. The bench writes one invented job (12,000.00 net at
+20 %, a 4,320.00 gross deposit) and its final invoice nine ways: a final invoice that deducts nothing, or deducts
+the deposit net, passes every official rule; only BR-CO-16 catches a prepaid amount the due amount ignores. The
+creator warns (France) when a final invoice names earlier invoices but deducts nothing and no negative line, when
+it deducts without naming an invoice, on a 386 with a prepaid amount, and (XRechnung) on 386, which KoSIT's
+BR-DE-17 only warns on. Known mismatch, not fixed here: built-in `XR-007` blocks a code BR-DE-17 only warns on
+(386, 383); changing it moves the German credit-note page's table. French and German messages added. Tests:
+`facture-acompte-electronique.test.mjs` (8). The paid copy (`ventures/einvoice-pro`) has no France profile yet,
+so FR-010 and the France type-code rule are not ported.
+
+**Invoice creator, in French (2026-11-29, `creer-facture-electronique.html`).** The same form in French, with
+the France profile from the start (SIREN, billing mode BT-23, the coded PMD/PMT/AAB notes, VAT on debits, the
+delivery address), French messages (`create-messages-fr.mjs`, tested as the German ones are) and six French
+examples (`create-examples-fr.mjs`: services at 20 % with VAT on debits, goods at 20 % and 5.5 % with an
+allowance, a micro-entrepreneur under art. 293 B du CGI, construction subcontracting under reverse charge
+(art. 283, 2 nonies du CGI), an intra-community supply to Germany, a credit note).
+`creer-facture-electronique-bench.mjs` writes each as Factur-X PDF, CII and UBL and runs the EN 16931 Schematron
+and FNFE-MPE's BR-FR rules: all 18 pass. Its first run found a creator bug: a CII credit note named the
+original invoice (BT-25) but dropped its date (BT-26), which BR-FR-CO-05 (fatal) rejects; the UBL writer kept
+it. The CII writer now writes `FormattedIssueDateTime` (same fix in the paid copy), so German credit notes carry
+the date too. The French guides' "Créer ma facture" buttons now open this page instead of the English form.
+A parallel session found the same bug the same day (PR #20270, closed into this one). It added a France-profile
+warning, shown in French, when a credit note cites an invoice without its date (the file is still written, but
+a platform would refuse it on BR-FR-CO-05), the paid copy's regression test for BT-26, and the front page's link
+to this page.
+
 **XRechnung viewer, in German (2026-11-28, `xrechnung-anzeigen.html`).** A received XRechnung
 (UBL or CII) or the XML inside a ZUGFeRD / Factur-X PDF shown as a readable invoice: document type,
 number, dates, Leitweg-ID, both parties, lines, VAT per rate or category, gross, prepaid, payable,
@@ -45,6 +90,20 @@ floating point). It shows what the file says and recomputes nothing; a button op
 the XRechnung rules preset. Not shown: units, item ids, attachments, ZUGFeRD 1.0 and non-EN 16931
 national formats. Usage event `xrechnung_viewed` (local, opt-out). Tested on every EN 16931 example
 in `examples/` and a hostile file (`xrechnung-anzeigen.test.mjs`), and in Chromium at 390 px.
+
+**Invoice viewer, in French (2026-11-29, `visualiser-facture-electronique.html`).** The same viewer for
+France, where every business must be able to receive e-invoices since 1 September 2026: `viewer.mjs`
+and `viewer-load.mjs` take `{ lang: "fr" }` (German stays the default, unchanged) and render French
+labels, French numbers (narrow no-break space thousands, `1 716,00`) and dates (`02/11/2026`). For
+French invoices it also names the SIREN / SIRET (legal id with ICD 0002 / 0009), the billing framework
+BT-23 in words for the nine codes the French creator writes (the other eleven BR-FR-08 codes shown as
+written), and UBL's coded notes (`#PMD#`, `#PMT#`, `#AAB#`, `#BAR#`) with their subject. The sample
+button builds the French creator's services invoice in the browser; "Vérifier cette facture" opens the
+checker with `?profil=france`. Usage event `facture_viewed` (local, opt-out). Tested on all six French
+creator examples as CII and UBL, a Factur-X PDF, a credit note, reverse charge, a hostile file and
+non-invoices (`visualiser-facture-electronique.test.mjs`), and in Chromium at 390 px. Linked both ways
+with the German viewer (hreflang) and from the French checker and creator, the front page, sitemap and
+llms.txt.
 
 **PDF envelope checks (2026-10-30, `pdf-envelope.mjs`).** A Factur-X PDF now also
 gets four checks on the PDF around the XML: PDF-001 (no PDF/A-3 marker in the
@@ -65,11 +124,23 @@ button for PDFs" item was already done: the page runs these on any dropped PDF.
 
 **XRechnung profile (Germany).** Tick "Also apply the German XRechnung rules"
 on the page, or call the API with `POST /v1/validate?profile=xrechnung`, to add
-eleven rules, `XR-001`..`XR-009`, `XR-012` and `XR-013`, that mirror the BR-DE business rules a German
+fourteen rules, `XR-001`..`XR-009` and `XR-012`..`XR-016`, that mirror the BR-DE business rules a German
 public buyer's portal enforces: buyer reference (BT-10), Leitweg-ID check
 digits (ISO 7064 MOD 97-10, verified against published samples), payment
 instructions, seller contact, seller and buyer city and postcode, invoice type
-code, the XRechnung 3.x specification identifier, and a seller tax identifier. `XR-012` (2026-11-28, a warning) flags a buyer reference that is a valid Leitweg-ID once a "Leitweg-ID:" label is dropped or its spaces, dots or slashes are made hyphens, or a run of digits that passes MOD 97-10 (a Leitweg-ID with its hyphens left out, or a number that passes by chance, 104 of 100000..109999). The official EN 16931 and KoSIT rules do not look at the id at all: `leitweg-id-bench.mjs` measures eleven mistakes, quoted on `leitweg-id-pruefen.html` (the id is `XR-012` because the paid copy already uses 010 and 011 for third-party payments). `XR-013` (2026-11-28, a warning) flags Skonto in the payment terms (BT-20) that KoSIT's BR-DE-18 lets through: Skonto written only in words, or a `SKONTO#TAGE=…` line without its leading `#` (BR-DE-18 tests only lines that begin with `#`), and names the `#SKONTO#TAGE=10#PROZENT=2.00#` line to add when the words hold one percentage and one number of days. The same day the creator stopped trimming the line break after a Skonto line: before, a correctly typed `#SKONTO#…#` came out failing BR-DE-18. `skonto-bench.mjs` measures sixteen ways to write it in UBL and CII: five correct forms pass, nine slips fail BR-DE-18, two pass the official rules and get only `XR-013`.
+code, the XRechnung 3.x specification identifier, and a seller tax identifier. `XR-012` (2026-11-28, a warning) flags a buyer reference that is a valid Leitweg-ID once a "Leitweg-ID:" label is dropped or its spaces, dots or slashes are made hyphens, or a run of digits that passes MOD 97-10 (a Leitweg-ID with its hyphens left out, or a number that passes by chance, 104 of 100000..109999). The official EN 16931 and KoSIT rules do not look at the id at all: `leitweg-id-bench.mjs` measures eleven mistakes, quoted on `leitweg-id-pruefen.html` (credit notes, corrections and the German Gutschrift are measured the same way by `gutschrift-bench.mjs` on twelve files, quoted on `gutschrift-e-rechnung.html`) (the id is `XR-012` because the paid copy already uses 010 and 011 for third-party payments). `XR-013` (2026-11-28, a warning) flags Skonto in the payment terms (BT-20) that KoSIT's BR-DE-18 lets through: Skonto written only in words, or a `SKONTO#TAGE=…` line without its leading `#` (BR-DE-18 tests only lines that begin with `#`), and names the `#SKONTO#TAGE=10#PROZENT=2.00#` line to add when the words hold one percentage and one number of days. The same day the creator stopped trimming the line break after a Skonto line: before, a correctly typed `#SKONTO#…#` came out failing BR-DE-18. `skonto-bench.mjs` measures sixteen ways to write it in UBL and CII: five correct forms pass, nine slips fail BR-DE-18, two pass the official rules and get only `XR-013`.
+**§ 14 UStG items the official rules let through (2026-11-30, `pflichtangaben-bench.mjs`,
+`e-rechnung-pflichtangaben.html`).** Seventeen cases taken out of one valid XRechnung (CII): the
+official EN 16931 and XRechnung rules refuse a missing name, city, issue date, number, item name,
+quantity, per-rate net and rate, but pass a file with no delivery date (BR-DE-TMP-32 is an
+"information" note) and one with no street for the seller or the buyer (BT-35/BT-50 are optional
+in EN 16931). `XR-014` (warning) reports no BT-72, no BG-14 and no BG-26 on every line, unless a note
+names the Leistungsdatum or the file is a 386 prepayment invoice; `XR-016` (warning) reports a
+party with a city or post code and no street or PO box line. `XR-015` (error) mirrors BR-CO-26 for a
+seller with only a Steuernummer (BT-32) and no VAT ID, BT-29 or BT-30, which the built-in rules had
+let through. The UBL and CII readers now carry `delivery_date`, `period` (CII BG-14; UBL already
+had it), `line_periods` (every line has BG-26) and `has_party_id` (BT-29). Not measured: real
+senders' files; a PO box written somewhere other than the first address line.
 Off by default. JS (page and API) only; the Python CLI does not apply it yet.
 It is an offline observation, not the KoSIT validator.
 
@@ -96,7 +167,7 @@ default, JS only, and an offline observation, not the OpenPeppol Schematron.
 The UN/CEFACT CII reader now also captures the party electronic address.
 
 **France profile.** Tick "Also apply the French rules" on the page, or call
-`POST /v1/validate?profile=france`, to add nine `FR-001`..`FR-009` rules for
+`POST /v1/validate?profile=france`, to add twelve `FR-001`..`FR-012` rules for
 invoices to French buyers under the e-invoicing reform (reception mandatory
 from 1 September 2026, issuing phased in after): the seller and buyer SIREN or
 SIRET (`legal_id`, scheme 0002) must be present and pass the Luhn check digit
@@ -1011,8 +1082,9 @@ correct. UBL invoice-level `AllowanceCharge` maps into `adjustments`
 
 `period` is optional. When supplied it is `{ "start": "YYYY-MM-DD", "end":
 "YYYY-MM-DD" }` — the EN 16931 invoice period (BT-73 / BT-74). A period that
-is not an object, that names only one date, or that is not an ISO date is
-`INV-042`. An end earlier than the start is `INV-043`. Omitted periods stay
+is not an object, that names neither date, or that is not an ISO date is
+`INV-042`. One date alone (an open-ended Dauerrechnung's start) is allowed by
+EN 16931 (BR-CO-19), so it is `INV-042` as a warning, not a refusal. An end earlier than the start is `INV-043`. Omitted periods stay
 clean. Messages never repeat the dates. This is a date-shape check, not a
 Peppol profile determination and not a claim that the dates match the
 underlying contract. UBL invoice-level `InvoicePeriod/StartDate` and
@@ -1057,8 +1129,24 @@ Credit notes are tied to their originals when both are in the batch (same seller
 reference matched ignoring case): `INV-056` for a currency mismatch, `INV-057` when
 the credit notes against one invoice add up to more than its gross total, `INV-058`
 when the named invoice in the batch belongs to a different seller. A credit note whose
-original is not in the batch is left alone. Tested on hand-written invoices (JS and
-Python CLI); not tried on real ERP exports.
+original is not in the batch is left alone. `INV-066` (a warning, 2026-11-29, ported from the paid
+edition) is a credit note whose gross total is negative: its amounts are negated twice and the
+buyer books a charge. The official EN 16931 and XRechnung rules pass that file
+(`gutschrift-bench.mjs`, case 4). It is left alone when the note names a negative invoice in the
+batch from the same seller, which a negative credit reverses; it runs on a single file too. A
+warning is listed but does not fail the file: the Python CLI exits `0`, its JSON says
+`"status": "pass"` with the finding's `"severity": "warning"`, SARIF and GitHub output use the
+warning level, and the CSV row's status is `warning` (the browser page already treated warnings
+this way). Tested on hand-written invoices (JS and Python CLI); not tried on real ERP exports.
+`INV-067` (a warning, 2026-11-30, ported from the paid edition's 2026-11-29 rule) is a ZUGFeRD or
+Factur-X file in the MINIMUM or BASIC WL profile (BT-24 ends in `minimum` or `basicwl`, ZUGFeRD 2.0's
+`urn:zugferd.de:2p0:*` too) from a seller in Germany (country, else the VAT prefix) to a buyer not
+shown abroad. The BMF does not count these profiles as an E-Rechnung (UStAE 14.1 Abs. 14 Satz 4, BMF
+letter of 15 October 2025; FAQ question 7), so the file is a sonstige Rechnung, allowed between German
+businesses only in the transition. Before, a German MINIMUM file got no word of this from the free
+page or the CLI. Both run it (`de-profile.mjs`, `src/einvoice_preflight/de_profile.py`; the CLI's CII
+reader now keeps BT-24 and each party's country for it). Tests: `de-profile.test.mjs`,
+`tests/test_de_profile.py`. An observation about the profile, not a legal determination.
 JSON output uses the same versioned summary fields for single files and
 directories: `schema_version` (currently `1`), `status`, `exit_code`,
 `files_checked`, `files_failed`, `observations`, `rules`, `fixes`, and `read_errors`.
@@ -1247,8 +1335,12 @@ CLI (`--format json`), and the rule ids are compared
   with "UBL document root must be Invoice, CreditNote, or DebitNote"; it now
   names the file's root and says the page and the Node API check that format.
 - **Known, not measured here:** the CLI has no warning or note severity, so it
-  is silent on INV-061/063/064 and PDF-001..006; Norway and Switzerland VAT and
-  the profile options are JS only; some fix texts differ. The comparison is on
+  is silent on INV-061/063/064 and PDF-001..006; the profile options are JS
+  only; some fix texts differ. Norway (organisasjonsnummer, MVA) and Switzerland
+  (UID, MWST/TVA/IVA) VAT check digits were JS only until the 2026-11-28 quality
+  re-audit, which found the CLI called every NO or CH `vat_id` an unrecognized
+  prefix (INV-022); they now run in `vat.py` and agree with `vat.mjs` and
+  python-stdnum 2.2 on 3,000 of 3,000 random numbers (`tests/test_vat.py`). The comparison is on
   rule ids, not messages, and on shipped files, not generated ones.
 
 The page now says exactly this under "Prefer a pipeline?".
@@ -2372,6 +2464,28 @@ Measured end to end with `eval/party-id-peppol-differential.mjs` (`eval/party-id
 **The browser's official rules read whitespace as Saxon does (2026-11-17, latest).** The page runs the official Schematron in the browser on fontoxpath, whose `normalize-space`, and `\s` in `replace()` and `tokenize()` patterns, also take U+00A0 and the other Unicode spaces; XPath counts only space, tab, CR and LF. So a VAT category `S` followed by a no-break space read as `S`, and a Dutch VAT number with a trailing one passed Peppol's R056-2, where every Saxon-based validator rejects them. `plain-schematron.mjs` now rewrites each rule before fontoxpath runs it (a spec `normalize-space`, `[ \t\n\r]` for `\s` in patterns). And a number or date holding such a space makes Saxon stop on the whole file (FORG0001); the page used to list the rules as "not checked" and show nothing else, so it now reports **XML-VALUE-01** (fatal) at the field, with the space spelled out. Measured against SaxonC-HE 13.1 running the official XSLT on 688 copies of 52 example invoices (ours, EN 16931's and Peppol's) with a no-break or em space put into one field: **the plain route disagreed with Saxon on 161 of 528 copies before and on 0 after; on the 160 copies Saxon stops on, it said nothing on 100 before, and XML-VALUE-01 names the field on all 160 now** (`eval/xml-whitespace-crosscheck-2026-11-17.md`). Saxon-JS, the engine behind the server's SEF route, has its own regex `\s` deviation (16 of 552 copies differ from SaxonC, all CII-DT-097). Tests: `plain-schematron.test.mjs` (3 new). Not done: the built-in checks still read a literal U+00A0 around an amount as a number (`Number()` trims it), so with the official rules off nothing is said; PINT, ZATCA and the national sets get the rewrite but were not cross-checked.
 
 **INV-065 in the FatturaPA, FA(3), Facturae, NAV and ISDOC readers (2026-11-17, latest).** Those five readers trimmed with `String.trim()` as the UBL and CII readers did, and their schema gates judged the trimmed value, so `<ImportoTotaleDocumento>1320.00` plus a no-break space passed while an XML Schema processor (what SdI, KSeF, FACe and NAV validate with) cannot read it as a number. Now `checkFatturaPa`, `checkFa3`, `checkFacturae` and `checkNavInvoiceData` report **INV-065** on the leaf's own path (inside a `manageInvoice` request, under its operation), and the ISDOC reader keeps `xml_values` for `checkInvoice`. Measured on 36 files (15 Agenzia delle Entrate and eigor FatturaPA samples from the ZUGFeRD corpus, NAV's 10 published samples, the ISDOC demo files, ours) with five kinds of space on each of their 2,001 number, date and boolean leaves: **6,880 of 8,004 literal-space copies drew no new finding before; INV-065 names the element on all 10,005 copies after**, SaxonC-HE refuses every mutated value and casts every original, and 0 of 1,333 text-leaf controls draw it (`eval/nbsp-other-formats-2026-11-17.md`). Tests: `xmlvalues-national.test.mjs` (14).
+
+**BMF kind of error per file: `bmf-fehlerart.mjs` (2026-11-30).** Sorts a German file's result into the BMF letter of 15 Oct 2025's kinds of error (Rn. 6a, 6b, 35a): `format` (not read, or XML-VALUE-*: a sonstige Rechnung), `pflichtangabe` (a blocking finding names a business term of § 14 Abs. 4 Satz 1 Nr. 1 to 8 UStG, with the numbers), `unbeachtlich` (every blocking finding names only other terms, such as BT-10, BT-84 or BG-6), `unklar` (a finding names no term the table knows; never guessed as unbeachtlich) or `ok` (no blocking finding, which says nothing about the content). Terms come from a per-rule table for messages that name none (INV-*, XR-*, BR-DE-15/16) and otherwise from the BT-n/BG-n in the message. The mapping is our reading of § 14 Abs. 4, not the BMF's; § 14a is not covered. CLI: `node bmf-fehlerart.mjs eingang/*.xml eingang/*.pdf`. Measured on 14 files by `steuerberater-bench.mjs` and quoted on `e-rechnung-steuerberater.html` (test: `e-rechnung-steuerberater.test.mjs`). The paid pipeline returns the same sort as `bmf` on every XRechnung-profile result (`pro/check.mjs`, `pro/bmf-kind.test.mjs`).
+
+**ZUGFeRD-Fehler, the PDF envelope measured; PDF-005 fixed (2026-11-30).** `zugferd-fehler.html` (German) is one ZUGFeRD EN 16931 PDF from the Factur-X writer changed thirteen ways (`zugferd-bench.mjs`, bound by `zugferd-fehler.test.mjs`): the official Schematron reads only the XML, so a renamed attachment, a missing PDF/A-3 marker, AFRelationship, MIME subtype or `/AF` entry, and an XMP profile that disagrees with the XML pass it while the envelope checks report PDF-001 to PDF-006; a wrong total fails BR-CO-15; a page showing another price than the XML passes everything; encrypted PDFs, PDFs with no XML and ZUGFeRD 1.0 are refused with the reason. PDF-005 never fired on an embedded-file dictionary with a nested `/Params` (most writers, this one included); `pdf-envelope.mjs` now reads the dictionary up to its `stream` keyword, here and in the paid copy.
+
+**German rates other than 7 % and 19 %: INV-078 (2026-12-02, warning).** `steuersaetze-bench.mjs` (a bookshop invoice with 7 % books and 19 % toner, changed 14 ways for `e-rechnung-mehrere-steuersaetze.html`, bound by `steuersaetze.test.mjs`) found three files every check passed, built-in and official: the reduced rate written as the fraction 0.07 (VAT 33.96 instead of 47.79), a 5 % rate, and one blended 12.66 % line for mixed goods. EN 16931 and XRechnung check only BR-S-05 (rate above zero) and the sums. `tax.mjs` `inspectGermanVatRates` now warns when a German seller (country DE, or a DE VAT ID when the country is missing) has an S line or breakdown row at a rate other than 7 or 19 (also 5 and 16 for supplies dated 1 Jul to 31 Dec 2020), once per rate; a warning because § 24 UStG flat rates are legitimate. Both editions; explained in EN/DE/FR/NL in the paid catalogue. The Python CLI is silent on it. Not done: category AA for the reduced rate fails BR-CL-17/18 with no built-in finding; a discount or shipping charge booked at one rate on a mixed invoice passes every check (a tax question the file cannot answer).
+
+**VATEX codes not on the list: INV-075 (2026-12-01).** EN 16931's BR-CL-22 accepts only the 106 VAT exemption reason codes (BT-121) of the CEF VATEX list, which follows the EU VAT Directive's articles and has no German codes. `steuerfrei-bench.mjs` (a practice's invoice with one exempt line beside 19 %, changed 14 ways for `e-rechnung-steuerfrei.html`) found a made-up `VATEX-DE-4-14` rejected by the official rules while the built-in checks said nothing. `tax.mjs` `inspectExemptionReasonCodes` now flags a VATEX-prefixed code that is not on the list in `vatex-codes.mjs` (once per code; a listed code in the wrong case gets a "did you mean"), and `steuerfrei.test.mjs` fails if the list drifts from BR-CL-22 in `plain/en16931-ubl.json`. Codes without the VATEX prefix (a national format's own) are left alone. Ported to the paid edition in the same PR.
+
+**Reverse charge under the wrong category: INV-070 (2026-11-30, warning).** A tax exemption reason that says reverse charge ("Autoliquidation", "Reverse charge", "Steuerschuldnerschaft", § 13b UStG, "btw verlegd", "inversione contabile", "odwrotne obciążenie" or the code VATEX-EU-AE), on an invoice where no line or VAT breakdown row has category AE, puts the right words on the wrong category (usually E or O). No official rule compares the two: an autoliquidation coded E passed EN 16931 and BR-FR (`facture-btp-bench.mjs`), and a § 13b invoice coded E passed EN 16931 and XRechnung (`reverse-charge-bench.mjs`). `tax.mjs` `inspectReverseChargeCategory` warns, since the treatment is the seller's call. The same bench added French trade units to `units.mjs` ("ens" SET, "u" C62, "fft" LS, "m.l." MTR) and refuses "ml" as ambiguous (mètre linéaire MTR or millilitre MLT), in the creator's message and in INV-069's fix. Page: `facture-electronique-btp.html`. Ported to the paid edition in the same PR.
+
+**Units that are not UN/ECE codes: INV-069 (2026-11-29).** EN 16931's BR-CL-23 accepts only UN/ECE Recommendation 20/21 unit codes (BT-130, BT-150). A trade business's paper abbreviations ("Std", "m2", "qm", "lfm", "psch") written into the file were rejected by the official rules while the built-in checks said nothing (`handwerker-bench.mjs`). `units.mjs` now flags them, naming the code when the abbreviation is known (HUR, MTK, MTR, LS); its list of 2,162 codes is read from the compiled official rules by `node build-unit-codes.mjs` into `unit-codes-data.mjs`, and a test fails if the two drift. The creator reads the same abbreviations (and German and French words such as "Stunde", "pauschal", "forfait"), its forms offer m², m, m³, lump sum, tonne and litre, and for XRechnung it now warns on a buyer without city and post code (BR-DE-8, BR-DE-9). Measured on `e-rechnung-handwerker.html`.
+
+**Belgian structured communication in INV-031, and a French Belgian page (2026-11-30).** A Belgian payment reference written `+++123/4567/89002+++` (or between `***`, or `123/4567/89002`) must hold twelve digits whose last two are the first ten modulo 97 (97 for 0). `remittance.mjs` and `remittance.py` now check both and report INV-031 with the check digits the first ten need (never the reference itself); a bare twelve-digit reference is left alone. `peppol-belgique-bench.mjs` writes a Peppol BIS invoice between two Walloon companies with ten mistakes: the official Peppol BIS 3.0.22 and 3.1.0 rules pass a swapped-digit and an eleven-digit structured communication without a message. The French page `facture-peppol-belgique.html` quotes that table (bound by `facture-peppol-belgique.test.mjs`) and the Belgian dates from the deadline file's French sentences.
+
+**Invoices in another currency: INV-071 and INV-072 (2026-11-30).** A German seller billing in US dollars with the VAT also in euros writes the VAT accounting currency (BT-6, `TaxCurrencyCode`) and the VAT total in it (BT-111). `fremdwaehrung-bench.mjs` writes the creator's XRechnung (CII) in USD eleven ways for `e-rechnung-fremdwaehrung.html`. The official rules refused BT-6 without BT-111 (BR-53 with BR-DEC-15) and a lower-case BT-6 (BR-CL-03, BR-CL-05); the built-in checks said nothing on either. The UBL and CII readers now keep `tax_currency` (BT-6) and `tax_amount_currencies` (the currencyID of each document-level VAT total), and `taxcurrency.mjs` reports **INV-071** (blocking) for both cases and the **INV-072** warning for a VAT total in a second currency with no BT-6, which every official rule lets through. ZATCA's SAR files (BT-6 = invoice currency) draw neither. Still official-only: BT-111 with three decimals (BR-DEC-15). Seen by no rule: the euro VAT only in a note, or a wrong exchange rate. Browser and Node checks only; the Python CLI does not run INV-071/072 yet. Tests: `taxcurrency.test.mjs` (5 more), `e-rechnung-fremdwaehrung.test.mjs`.
+
+**Attachments: INV-073 and INV-074 (2026-11-30).** A time sheet, measurement sheet (Aufmaß) or delivery note travels in the invoice as a supporting document (BG-24: BT-122 reference, BT-123 description, BT-124 link or BT-125 embedded file with `mimeCode` and `filename`). `anhang-bench.mjs` attaches files to the creator's XRechnung (CII) 16 ways for `e-rechnung-anhang.html`. The official rules refused eight (BR-CL-24 for `image/jpg`, `application/PDF`, Word and ZIP; BR-DE-22 for a repeated file name; CII-DT-105/106 for no MIME code or file name; BR-52 for no reference); the built-in checks read no attachment and said nothing. The UBL and CII readers now keep `attachments` (BT-18 and BT-17 references excluded), and `attachments.mjs` reports **INV-073** (blocking) for those eight and **INV-074** (warning) for four that pass every official rule: content that is not base64, content whose first bytes do not match its MIME code, names differing only in case, and a CII document without TypeCode 916. Only for EN 16931 files (BT-24 `urn:cen.eu:en16931…`); the MIME list is not applied to extensions (`#conformant#`), which allow XML by their own rules. `attachments.test.mjs`, `e-rechnung-anhang.test.mjs`.
+
+**Time of supply: INV-076, and INV-042/INV-043 on line periods (2026-12-01).** `leistungsdatum-bench.mjs` writes a monthly maintenance invoice 11 ways for `e-rechnung-leistungsdatum.html` (delivery date BT-72, period BG-14, both, neither, a note only, a start only, a reversed period, an empty period, a reversed line period BG-26, a delivery date written `14.10.2026`, a delivery date after the issue date). The official rules refused four (BR-29, BR-CO-19, BR-30, CII-DT-097); the built-in checks found only BR-29's (INV-043), and an empty period only as XRechnung through XR-014. The UBL and CII readers now keep each line's period (`lines[].period`) and an empty header period (`period: {}`, except a UBL period carrying only BT-8's DescriptionCode), and `inspectSupplyDates` in `period.mjs` reports **INV-043** for a line period ending before it starts, **INV-042** for a line period with no dates and **INV-076** (blocking) for a delivery date or line period date that is not a real date. JS only, like INV-073/074: the Python CLI does not read line periods. `e-rechnung-leistungsdatum.test.mjs`.
+
+**Reverse charge without the parties' tax ids: INV-068 (2026-11-29).** EN 16931's BR-AE-02 to -04 require an invoice with a VAT category AE line, allowance or charge (in Germany § 13b UStG, for example construction work for another builder) to carry the seller's VAT ID, tax number or tax representative's VAT ID, and the buyer's VAT ID or legal registration ID (BT-47). The official rules reject the file without them; the built-in checks said nothing (measured by `reverse-charge-bench.mjs` for `e-rechnung-reverse-charge-13b.html`). `tax.mjs` now reports INV-068 at the missing party, and the creator refuses an AE draft with neither `buyer.vat_id` nor `buyer.legal_id`. Browser checks only for now: the Python CLI does not run INV-068 yet (the page/CLI gap in NEXT.md).
 
 **A no-break space around a number or date, in the built-in checks: INV-065 (2026-11-17).** The readers trimmed element text with JavaScript's `trim()` (and the CLI with Python's `strip()`), which also take U+00A0, U+202F, U+3000, U+FEFF and the other Unicode spaces that XML does not count as whitespace. So `238.00` plus a no-break space read as 238 and passed every built-in check, while a Saxon-based validator cannot cast it and stops on the whole file; only the official-rules route (XML-VALUE-01) said so. Written as `238.00&#160;`, the UBL reader refused the whole file with "amount is not a number" and named no field. Now both readers keep every number, date or boolean leaf that only JavaScript's trim makes readable (`xmlvalues.mjs`, shared with XML-VALUE-01), `checks.mjs` reports each as **INV-065** (blocking) with the space spelled out and the element's path, and the UBL reader decodes character references in amounts. The CLI does the same (`xmlvalues.py`). Measured on 62 UBL and CII files (ours and EN 16931's), with five kinds of space put on each of their 2,784 number, date and boolean leaves: **11,136 of 11,136 literal-space copies passed the built-in checks clean before; INV-065 names the field on all 13,920 copies after**, SaxonC-HE 13.1 refuses all 13,920 mutated values and casts every original, and 0 of 2,701 text-leaf controls draw it (`eval/nbsp-amounts-2026-11-17.md`). Tests: `xmlvalues.test.mjs` (7), `tests/test_xml_values.py` (5).
 

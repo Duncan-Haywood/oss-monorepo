@@ -48,8 +48,12 @@ test("every input has a label, the script's ids exist, and nothing is sent anywh
     const id = tag.match(/\sid="([^"]+)"/)?.[1];
     assert.ok(id && html.includes(`<label for="${id}">`), `unlabelled: ${tag}`);
   }
-  for (const f of [...PAGES, "detention.mjs", "usage.mjs"]) assert.doesNotMatch(page(f), /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource/, f);
-  assert.doesNotMatch(page("detention.mjs"), /^\s*import\s|import\(|Date\.now|Math\.random/m);
+  for (const f of [...PAGES, "detention.mjs", "nrcs-distributions.mjs", "usage.mjs"]) assert.doesNotMatch(page(f), /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource/, f);
+  // the engine's one import is the local NRCS table, which itself imports nothing
+  const engine = page("detention.mjs").replace(/^import \{ NRCS_24H, NRCS_STEP_HR \} from "\.\/nrcs-distributions\.mjs";$/m, "");
+  for (const [f, src] of [["detention.mjs", engine], ["nrcs-distributions.mjs", page("nrcs-distributions.mjs")]]) {
+    assert.doesNotMatch(src, /^\s*import\s|import\(|Date\.now|Math\.random|fetch\(/m, f);
+  }
   const src = html.match(/<script type="module">([\s\S]*?)<\/script>/)[1];
   assert.doesNotThrow(() => new Function(src.replace(/^\s*import .*$/gm, "")));
   const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]));

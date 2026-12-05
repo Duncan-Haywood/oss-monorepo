@@ -1,11 +1,23 @@
 // Response shapes the client reads. They mirror the Worker's JSON (src/worker/routes/org/index.ts).
-import type { ControlDef, ImplementationStatus, PartialCreditKey } from "@shared/controls";
+import type {
+  ControlDef,
+  ImplementationStatus,
+  MetExceptionKind,
+  PartialCreditKey,
+} from "@shared/controls";
 import type { MemberRole, ObjectiveResult, PoamStatus } from "@shared/enums";
 import type { LegalStatusDto } from "@shared/legal";
 
 export interface Me {
   user: { id: string; email: string; name: string };
-  memberships: { id: string; name: string; role: MemberRole }[];
+  /** `sample`: the made-up sample workspace (src/shared/sample-workspace.ts). */
+  memberships: {
+    id: string;
+    name: string;
+    role: MemberRole;
+    sample?: boolean;
+    sampleLevel?: 1 | 2 | null;
+  }[];
   /** Whether this user accepted the current Terms, Privacy, Refund and Acceptable Use documents. */
   legal: LegalStatusDto;
 }
@@ -24,7 +36,7 @@ export interface Profile {
 }
 
 export interface OrgInfo {
-  org: { id: string; name: string };
+  org: { id: string; name: string; sample?: boolean };
   role: MemberRole;
   profile: Profile;
   /** The plan whose limits apply now; `level2: false` makes Level 2 read only. */
@@ -42,6 +54,8 @@ export interface OrgInfo {
 export interface ControlRecord {
   status: ImplementationStatus;
   partialCredit: PartialCreditKey | null;
+  metException: MetExceptionKind | null;
+  metExceptionDetail: string;
   ownerUserId: string | null;
   notes: string;
   statement: string;
@@ -66,6 +80,25 @@ export interface Evidence {
   contentType: string;
   sizeBytes: number;
   sha256: string;
+  createdAt: string;
+  /**
+   * On a requirement's page: set when the file was uploaded to another requirement and linked to
+   * this one (Unlink removes the link, not the file); null or absent when uploaded here.
+   */
+  linkId?: string | null;
+  /** SP 800-171A objectives of this requirement the file backs; null or empty for all of them. */
+  objectiveIds?: string[] | null;
+}
+
+/** A file the shop keeps on its own systems: only its name, size and SHA-256 are recorded here. */
+export interface KeptArtifact {
+  id: string;
+  controlId: string | null;
+  title: string;
+  fileName: string;
+  sizeBytes: number;
+  sha256: string;
+  keptAt: string;
   createdAt: string;
 }
 
@@ -99,6 +132,16 @@ export interface ObjectiveConflictView {
   objectives: string[];
 }
 
+export interface EvidenceCoverageView {
+  implemented: number;
+  withEvidence: number;
+  withoutEvidence: { id: string; nistId: string }[];
+  percentWithEvidence: number | null;
+  /** Requirements with objectives marked met and no file behind them (absent from older responses). */
+  objectivesWithoutEvidence?: { id: string; nistId: string; objectiveIds: string[] }[];
+  objectivesMetWithoutEvidence?: number;
+}
+
 export interface ScoreResponse {
   level: 1 | 2;
   level1?: {
@@ -119,6 +162,8 @@ export interface ScoreResponse {
     deductions: { id: string; points: number }[];
     objectiveConflicts: ObjectiveConflictView[];
   };
+  /** Requirements marked implemented with no file or kept artifact attached (absent on old servers). */
+  evidenceCoverage?: EvidenceCoverageView;
   conditional?: {
     meetsPoamRules: boolean;
     allMet: boolean;

@@ -72,6 +72,7 @@ describe("expenseLinesOf", () => {
         txnDate: "2026-10-03",
         docNumber: "INV-7781",
         vendorName: "Graybar Electric",
+        vendorId: "56",
         customerId: "58",
         accountName: "Job Materials",
         description: "Wire, 500 ft THHN",
@@ -96,6 +97,23 @@ describe("expenseLinesOf", () => {
     assert.equal(line?.paymentType, "CreditCard");
     const check = { ...bill, PaymentType: "Check", Credit: false };
     assert.equal(expenseLinesOf("Purchase", check, ids)[0]?.amountCents, 30000);
+  });
+
+  it("keeps the vendor's id only when the payee is a vendor", () => {
+    const ids = jobMatch({ customerIds: ["99"] });
+    const paid = (type?: string) =>
+      expenseLinesOf(
+        "Purchase",
+        { ...bill, PaymentType: "Check", EntityRef: { value: "7", name: "Pat Lee", type } },
+        ids,
+      )[0];
+    assert.equal(paid("Vendor")?.vendorId, "7");
+    // An employee's or a customer's id can equal a vendor's: never kept as a vendor id.
+    assert.equal(paid("Employee")?.vendorId, undefined);
+    assert.equal(paid("Customer")?.vendorId, undefined);
+    assert.equal(paid(undefined)?.vendorId, undefined);
+    assert.equal(paid("Employee")?.vendorName, "Pat Lee");
+    assert.equal(expenseLinesOf("VendorCredit", bill, ids)[0]?.vendorId, "56");
   });
 });
 
@@ -234,6 +252,43 @@ describe("the fake cost book", () => {
       [["Graybar", 125040]],
     );
   });
+
+  it("keeps one vendor id across a rename in QuickBooks", async () => {
+    const books = new FakeAccountingSync();
+    const costs = fakeCosts(books);
+    const job = costs.addCustomer("Riverside Clinic");
+    const line = { customerId: job.id, amountCents: 100 };
+    costs.addExpense({
+      txnType: "Bill",
+      txnDate: "2026-10-03",
+      vendorName: "Graybar",
+      lines: [line],
+    });
+    costs.addExpense({
+      txnType: "Purchase",
+      paymentType: "Check",
+      txnDate: "2026-10-04",
+      vendorName: "Graybar Electric Co",
+      vendorId: "v-Graybar",
+      lines: [line],
+    });
+    costs.addPurchaseOrder({
+      txnDate: "2026-10-05",
+      vendorName: "Graybar Electric Co",
+      vendorId: "v-Graybar",
+      lines: [line],
+    });
+    const q = { fromDate: "2026-10-01", toDate: "2026-10-31", customerIds: [job.id] };
+    const r = await costs.listExpenseLines(q);
+    assert.deepEqual(
+      r.lines.map((l) => [l.vendorName, l.vendorId]),
+      [
+        ["Graybar", "v-Graybar"],
+        ["Graybar Electric Co", "v-Graybar"],
+      ],
+    );
+    assert.equal((await costs.listPurchaseOrderLines(q)).lines[0]?.vendorId, "v-Graybar");
+  });
 });
 
 const purchaseOrder = {
@@ -272,6 +327,7 @@ describe("purchase orders", () => {
         txnDate: "2026-09-12",
         docNumber: "1001",
         vendorName: "Graybar Electric",
+        vendorId: "56",
         customerId: "58",
         itemName: "Electrical materials",
         description: "Switchgear, 400 A",
@@ -787,5 +843,37 @@ describe("jobs tracked by class", () => {
       po.lines.map((l) => [l.amountCents, l.classId]),
       [[5000, "k1"]],
     );
+  });
+
+  it("the fake keeps the date window on every kind and never reports a cut-off read", async () => {
+    // The fake stands in for QuickBooks in the app's tests: a fake that let an
+    // out-of-window order through, or flagged a complete read as truncated,
+    // would test the job-cost page against books QuickBooks never returns.
+    const costs = fakeCosts(new FakeAccountingSync());
+    for (const d of ["2026-10-31", "2026-11-01", "2026-11-30", "2026-12-01"]) {
+      costs.addExpense({
+        txnType: "Bill",
+        txnDate: d,
+        lines: [{ classId: "k1", accountName: "Job Materials", amountCents: 100 }],
+      });
+      costs.addPurchaseOrder({
+        txnDate: d,
+        classId: "k1",
+        lines: [{ accountName: "Job Materials", amountCents: 100 }],
+      });
+    }
+    const q = { fromDate: "2026-11-01", toDate: "2026-11-30", customerIds: [], classIds: ["k1"] };
+    const r = await costs.listExpenseLines(q);
+    assert.deepEqual(
+      r.lines.map((l) => l.txnDate),
+      ["2026-11-01", "2026-11-30"],
+    );
+    assert.equal(r.truncated, false);
+    const po = await costs.listPurchaseOrderLines(q);
+    assert.deepEqual(
+      po.lines.map((l) => l.txnDate),
+      ["2026-11-01", "2026-11-30"],
+    );
+    assert.equal(po.truncated, false);
   });
 });

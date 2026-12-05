@@ -4,7 +4,7 @@
 // schedule of values, which buried the one thing a new subcontractor came to do: enter the lines
 // and bill the month. The form opens on the button, on a link to the module's anchor (the jump
 // links at the top of the job, the weekly email's `#rfis`), and stays open once anything is in it.
-import { type RefObject, useEffect, useState } from "react";
+import { type RefObject, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 const atAnchor = (anchor: string) =>
   typeof window !== "undefined" && window.location.hash === `#${anchor}`;
@@ -25,13 +25,21 @@ export function useStartOpen(
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, [anchor]);
+  // The cursor goes in during the same commit that renders the form. A focus a frame later
+  // (requestAnimationFrame) could land after the person, or a test, had moved on to the second field,
+  // so that field's typing went into the first: a required field left empty and a submit the browser
+  // refused without a word (backlog P119; test/e2e/10-start-open-focus.spec.ts).
+  const focusFirst = useRef(false);
+  useLayoutEffect(() => {
+    if (!open || !focusFirst.current) return;
+    focusFirst.current = false;
+    section.current
+      ?.querySelector<HTMLElement>("form input:not([type=hidden]), form textarea, form select")
+      ?.focus();
+  }, [open, section]);
   const start = () => {
+    focusFirst.current = true;
     setOpen(true);
-    requestAnimationFrame(() => {
-      section.current
-        ?.querySelector<HTMLElement>("form input:not([type=hidden]), form textarea, form select")
-        ?.focus();
-    });
   };
   return [open, start];
 }

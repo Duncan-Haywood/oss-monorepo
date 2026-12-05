@@ -151,8 +151,8 @@ Script text starts here. Paragraphs are separated by blank lines.
 Front matter values are single lines (no wrapping). `sources` is the only
 list. Keep `summary` to about 140 characters: the page's og:description is the
 summary plus a fixed suffix, and `platform/pages/og-description-length.test.mjs`
-fails a new page over 200 (older episodes are in its baseline; episode 180's
-first CI run failed on it, and `--check-script` does not catch it).
+fails a new page over 200 (older episodes are in its baseline). `--check-script`
+renders the page and runs that check and the title and meta-description ones.
 
 ## Making an episode
 
@@ -162,7 +162,7 @@ Which creative project is due, and whether audio fits under the 400 MB cap:
 ```
 cd ventures/saints-by-candlelight
 # 1. write episodes/<NNN>-<slug>.md following this file
-node generate.mjs --check-script <slug>     # length, banned characters, welcome/sign-off present
+node generate.mjs --check-script <slug>     # length, banned characters, welcome/sign-off, page title/description lengths
 python3 render_audio.py <slug>              # Kokoro TTS, offline, ~1/4 real time on 4 CPU cores; re-renders reuse unchanged sentences
 node generate.mjs                           # pages, feed.xml, sitemap
 node --test
@@ -198,7 +198,6 @@ sequels your episode leaves as new lines, so the list never runs down to one:
 - Shimei and the stones on the road from Jerusalem, and David who would not let Abishai take his head, then forgave him at the Jordan (Second Samuel 16:5-14 and 19:16-23; left by episode 147).
 - David and the Song of the Bow, the lament for Saul and Jonathan, swifter than eagles and stronger than lions (Second Samuel 1; left by episode 147).
 - Abiathar who escaped from Nob with the ephod, told carefully and without the slaughter in detail, and David's 'stay with me, do not be afraid' (First Samuel 22:6-23 and 23:6; the bread at Nob is told in episode 184; left by episodes 148 and 184).
-- The three mighty men who broke through the Philistine camp for water from the well by the gate of Bethlehem, and David who poured it out before the Lord (Second Samuel 23:13-17, with First Chronicles 11:15-19; left by episode 184).
 - David in the cave at En-gedi or in the forest of Hereth with the prophet Gad, and the psalms whose titles say 'when he was in the cave', a quieter episode about praying in hiding (Psalms 57 and 142, First Samuel 22:5 and 23:1-14 for Keilah; left by episode 184).
 - The wise woman of Abel Beth-maacah, who talked Joab out of a siege from the city wall, a mother in Israel (Second Samuel 20:14-22; left by episode 154).
 - Hosea and the names of his children, the prophet of the northern kingdom in the same years as Amos, told gently and carefully, ending with 'I will heal their faithlessness' and the dew to Israel (Hosea 1-3, 11:1-4 and 14; left by episode 175).
@@ -213,7 +212,6 @@ sequels your episode leaves as new lines, so the list never runs down to one:
 - Saul among the prophets at Naioth in Ramah, three lots of messengers and then the king himself (First Samuel 19:18-24; left by episode 151).
 - Absalom at the city gate and the long flight up the Mount of Olives, Ittai the Gittite who would not go home and Zadok who carried the ark back (Second Samuel 15; left by episode 152).
 - The two runners from the battle in the forest of Ephraim, Ahimaaz who outran the Cushite by the plain and would not tell the king the worst (Second Samuel 18:19-33; left by episode 152).
-- Joshua at Shechem and the stone under the oak, choose this day whom you will serve, the old man who looked up the hill at Rephidim saying goodbye (Joshua 24; left by episode 161).
 - The first sheaf and the counting of the fifty days, the barley firstfruits waved before the Lord and the feast of weeks, told as a quieter episode about harvest and thanksgiving (Leviticus 23:9-22, with Deuteronomy 26:1-11; left by episode 169).
 - Elisha and the hundred and ten pieces of silver, the story of Gehazi after Naaman, told carefully (Second Kings 5:19-27; left by episodes 36 and 169).
 - The king of Arad and the vow at Hormah, the first battle after Mount Hor, and the long way round Edom by the Red Sea road (Numbers 21:1-4; left by episode 165).
@@ -237,15 +235,23 @@ sequels your episode leaves as new lines, so the list never runs down to one:
 - Behemoth and Leviathan, the second speech from the whirlwind, the beast under the lotus plants and the creature made to play in the sea, told gently with Psalm 104:26 (Job 40:6 to 41:34; left by episode 181).
 - Elihu son of Barachel the Buzite, the young man who waited for the old men to finish, told fairly, ending with the storm coming up from the north (Job 32-37; left by episode 181).
 - Josiah's Passover told whole, the ark put back in the house, the singers in their places, the gatekeepers who did not leave their gates and the thirty thousand lambs from the king's flocks (Second Chronicles 35:1-19, with Second Kings 23:21-23; left by episode 183).
-- Zephaniah son of Cushi and the wail from the Second Quarter, the prophet in the days of Josiah, ending with 'the Lord your God is in your midst, he will rejoice over you with singing' (Zephaniah 1:1-12 and 3:14-20; left by episode 183).
 - Ahikam son of Shaphan and the hand that was with Jeremiah, the temple sermon and the elders who remembered Micah of Moresheth (Jeremiah 26; left by episode 183).
 - Deborah the nurse of Rebekah and the Oak of Weeping below Bethel, the woman who went with Rebekah to Isaac and looked after two generations, told as a quiet episode about the people who bring children up (Genesis 24:59 and 35:8; left by episode 182).
-- The four men with a skin disease at the gate of Samaria, the empty camp of the Arameans and 'this is a day of good news', told without the hunger inside the walls (Second Kings 7:3-16; left by episode 185).
+- Elisha's last illness and King Joash at the window, the arrow of the Lord's victory and the three strikes on the ground, and the grave that gave back a dead man, told gently (Second Kings 13:14-21; left by episode 186).
+- Elisha at Damascus and Hazael who carried forty camels' loads of gifts, the prophet who wept, told carefully and without the harm foretold in detail (Second Kings 8:7-15; left by episode 186).
+- Jacob at Shechem and the gods buried under the oak, the household that washed and changed its clothes and went up to Bethel, told gently and without the trouble with the men of the city in detail (Genesis 35:1-15, with Genesis 33:18-20; left by episode 187).
+- The reading of the law between Gerizim and Ebal, half the people on each mountain and the ark in the valley between, the blessings and the curses read to the women, the little ones and the strangers (Joshua 8:30-35, with Deuteronomy 11:26-30 and 27; left by episode 187).
+- Joseph's bones carried out of Egypt, 'God will surely visit you', the promise made to the brothers and kept by Moses on the night of the Passover, told as a quiet episode about promises kept across generations (Genesis 50:22-26, Exodus 13:19 and Hebrews 11:22; left by episode 187).
+- Benaiah son of Jehoiada and the lion in the pit on a snowy day, the captain of the bodyguard, told lightly and without the fighting in detail (Second Samuel 23:20-23, with First Kings 1:32-40; left by episode 188).
+- Dagon fallen on his face and the ark passed from Ashdod to Gath to Ekron, the two milk cows who took the road to Beth-shemesh lowing as they went, told lightly and without the plague in detail (First Samuel 5 to 6:16; left by episode 189).
+- Samuel's sons at Beersheba and the elders at Ramah who asked for a king, 'they have not rejected you, but me', and the ways of the king read out (First Samuel 8; left by episode 189).
+- Nahum of Elkosh and the fall of Nineveh, 'the Lord is good, a stronghold in the day of trouble', and the feet on the mountains of one who brings good news, told without the battle in detail (Nahum 1:7 and 1:15, with 3:7; left by episode 190).
+- Jeremiah's call in the thirteenth year of Josiah, 'I am only a boy', the branch of almond and the watching word, told as a quiet episode about being young and sent (Jeremiah 1:1-12; left by episode 190).
 
 ## Audio status
 
 <!-- audio-status: written by node generate.mjs from episodes/ and audio/manifest.json -->
-Audio: 29 of 185 episodes, numbers 1 to 29 (27 to 53 minutes each). Text only: episodes 30 to 185.
+Audio: 29 of 190 episodes, numbers 1 to 29 (27 to 53 minutes each). Text only: episodes 30 to 190.
 <!-- /audio-status -->
 
 Whether to add audio is the creative prompt's call, not this file's: `prompts/creative/prompt-0.md`, "Audio size", says text only while the `du` it names is over 400 MB (577 MB on 2026-11-18), and the higher layer wins. The case that the cap is stale (audio has been served from jsDelivr, outside the deploy artifact, since 2026-10-24, so the cost left is git history) is in [`docs/reports/2026-11-13-audio-cap-is-stale.md`](../../docs/reports/2026-11-13-audio-cap-is-stale.md); changing the rule is a `prompts/` edit, which waits on the owner's approval. This paragraph used to recommend voicing the backlog against the prompt, and five run records from 2026-11-16 to 2026-11-18 reported the two guides disagreeing. When the rule allows audio, voice the backlog in episode order, about 60 MB a run (episodes 20 to 24 took 7 to 11 minutes each on 4 cores, 2026-11-15). Read the episode for names first and add any the voice would trip on to `SAY` in `render_audio.py`. The line above is regenerated with the pages, so a new episode or render needs no edit here. If Hugging Face is blocked in a cloud session, the Kokoro model files are also on GitHub: `https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/` (`kokoro-v1.0.onnx`, `voices-v1.0.bin`) into `~/.cache/kokoro`. Use `/usr/bin/python3` if `python3` lacks numpy. A render takes about 8 to 15 minutes.

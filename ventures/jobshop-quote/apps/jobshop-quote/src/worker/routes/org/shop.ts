@@ -6,6 +6,7 @@ import {
   drillFeedInputSchema,
   finishingOpFieldsSchema,
   finishingOpInputSchema,
+  gettingStartedEmailsSchema,
   inboundNotifySchema,
   inboundSendersSchema,
   invitationSchema,
@@ -21,6 +22,7 @@ import {
   rateCardImportSchema,
   removalRateInputSchema,
   shopSettingsPatchSchema,
+  workOrderPreviewQuerySchema,
 } from "@shared/api";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
@@ -29,6 +31,7 @@ import { AppError, badRequest } from "../../lib/errors";
 import { MAX_LOGO_BYTES } from "../../lib/pdf-image";
 import { validate } from "../../lib/validate";
 import { requireRole } from "../../middleware/tenant";
+import { shopGettingStarted } from "../../services/getting-started";
 import {
   disableInboundEmail,
   getInboundEmail,
@@ -36,6 +39,10 @@ import {
   setAllowedSenders,
   setRfqArrivalNotify,
 } from "../../services/inbound";
+import {
+  gettingStartedEmailsFor,
+  saveGettingStartedEmails,
+} from "../../services/onboarding-reminders";
 import {
   changeMemberRole,
   createInvitation,
@@ -49,6 +56,7 @@ import {
   saveQuoteExpiryEmails,
 } from "../../services/quotes/expiry-reminders";
 import { quoteFollowUpEmailsFor, saveQuoteFollowUpEmails } from "../../services/quotes/follow-ups";
+import { previewWorkOrder } from "../../services/quotes/work-order";
 import {
   confirmMaterialPrices,
   createFinishingOp,
@@ -76,6 +84,7 @@ import {
   getMaterialPriceImpact,
   previewMaterialPriceImpact,
 } from "../../services/ratecard/price-impact";
+import { addSampleRateCard, retireSampleRateCard } from "../../services/ratecard/sample";
 import type { AppEnv } from "../../types";
 
 export const orgRootRoutes = new Hono<AppEnv>()
@@ -89,6 +98,10 @@ export const orgRootRoutes = new Hono<AppEnv>()
     const card = await getRateCardDto(c.var.ctx, orgId);
     return c.json({ org, role, settings: card.settings });
   })
+  // The getting-started checklist on the quote log (shared/getting-started.ts); read-only.
+  .get("/getting-started", async (c) =>
+    c.json(await shopGettingStarted(c.var.ctx, c.var.tenant.orgId)),
+  )
   .patch(
     "/settings",
     requireRole("admin"),
@@ -98,6 +111,11 @@ export const orgRootRoutes = new Hono<AppEnv>()
       await updateSettings(c.var.ctx, orgId, c.req.valid("json"));
       return c.json((await getRateCardDto(c.var.ctx, orgId)).settings);
     },
+  )
+  // The next work order number under the series typed on the rate card (saved or not); read-only,
+  // so any member may ask, and nothing is reserved.
+  .get("/settings/work-order-preview", validate("query", workOrderPreviewQuerySchema), async (c) =>
+    c.json({ next: await previewWorkOrder(c.var.ctx, c.var.tenant.orgId, c.req.valid("query")) }),
   )
   // The logo on the quote PDF (services/ratecard/logo.ts): any member sees it, admins change it.
   .get("/settings/logo", async (c) => {
@@ -169,6 +187,14 @@ export const rateCardRoutes = new Hono<AppEnv>()
     c.json(
       await importRateCard(c.var.ctx, c.var.tenant.orgId, c.req.valid("json"), c.var.tenant.userId),
     ),
+  )
+  // The sample rate card for a shop with none yet, and retiring what is left of it
+  // (services/ratecard/sample.ts).
+  .post("/sample", admin, async (c) =>
+    c.json(await addSampleRateCard(c.var.ctx, c.var.tenant.orgId, c.var.tenant.userId), 201),
+  )
+  .delete("/sample", admin, async (c) =>
+    c.json(await retireSampleRateCard(c.var.ctx, c.var.tenant.orgId)),
   )
   .post("/machines", admin, validate("json", machineInputSchema), async (c) =>
     c.json(await createMachine(c.var.ctx, c.var.tenant.orgId, c.req.valid("json")), 201),
@@ -374,4 +400,26 @@ export const notificationRoutes = new Hono<AppEnv>()
         c.req.valid("json").quoteFollowUp,
       ),
     ),
+  )
+  // The getting-started reminders (services/onboarding-reminders.ts): only owners are sent them.
+  .get("/getting-started", async (c) =>
+    c.json({
+      gettingStarted: await gettingStartedEmailsFor(
+        c.var.ctx,
+        c.var.tenant.orgId,
+        c.var.tenant.userId,
+      ),
+      sentToRole: c.var.tenant.role === "owner",
+    }),
+  )
+  .put("/getting-started", validate("json", gettingStartedEmailsSchema), async (c) =>
+    c.json({
+      ...(await saveGettingStartedEmails(
+        c.var.ctx,
+        c.var.tenant.orgId,
+        c.var.tenant.userId,
+        c.req.valid("json").gettingStarted,
+      )),
+      sentToRole: c.var.tenant.role === "owner",
+    }),
   );

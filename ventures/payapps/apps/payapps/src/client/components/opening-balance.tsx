@@ -39,8 +39,13 @@ export function OpeningBalance(props: {
   );
   /** Released before the move on a line; 0 while the column is hidden, so a hidden figure is never saved. */
   const released = (id: string) => (showReleased ? (form.released[id] ?? 0) : 0);
+  // The form goes in as the mutation's variables, read when Save is pressed. A closure over `form` would
+  // be the last render's: useMutation takes a new mutationFn only in an effect, so a Save pressed right
+  // after a sheet filled the form could send (or reject) the figures from before the fill.
+  type SaveInput = { form: typeof form; showReleased: boolean; lines: typeof p.sovLines };
   const save = useMutation({
-    mutationFn: () => {
+    mutationFn: ({ form, showReleased, lines }: SaveInput) => {
+      const released = (id: string) => (showReleased ? (form.released[id] ?? 0) : 0);
       const appNumber = Number(form.appNumber);
       if (!Number.isInteger(appNumber) || appNumber < 1)
         throw new Error("Enter the number of the last application made elsewhere");
@@ -53,7 +58,7 @@ export function OpeningBalance(props: {
           periodTo: form.periodTo,
           previousCertificatesCents: form.previousCertificatesCents,
           retainageHeldCents: form.retainageHeldCents,
-          lines: p.sovLines
+          lines: lines
             .filter((l) => (form.completed[l.id] ?? 0) > 0 || released(l.id) > 0)
             .map((l) => ({
               sovLineId: l.id,
@@ -91,7 +96,11 @@ export function OpeningBalance(props: {
         onOcrProgress: (page, pages) => setOcrPage([page, pages]),
       });
       const result: OpeningFill = sheet.ok
-        ? openingFromImport(sheet, p.sovLines)
+        ? openingFromImport(
+            sheet,
+            p.sovLines,
+            Number.isInteger(p.retainagePctBps) ? { retainageBps: p.retainagePctBps } : undefined,
+          )
         : { ok: false, error: sheet.error };
       setFill({ fileName: file.name, result });
       setPlaced({});
@@ -103,8 +112,11 @@ export function OpeningBalance(props: {
         previousCertificatesCents: result.line6Cents ?? f.previousCertificatesCents,
         retainageHeldCents: result.line5aCents ?? f.retainageHeldCents,
         completed: result.completed,
-        released: f.released,
+        // Released before the move, on the lines the sheet's retainage column was compared on; others keep theirs.
+        released: result.released ? { ...f.released, ...result.released } : f.released,
       }));
+      if (result.released && Object.values(result.released).some((c) => c > 0))
+        setShowReleased(true);
     } finally {
       setReading(false);
       setOcrPage(null);
@@ -208,7 +220,7 @@ export function OpeningBalance(props: {
         className="space-y-3"
         onSubmit={(e) => {
           e.preventDefault();
-          save.mutate();
+          save.mutate({ form, showReleased, lines: p.sovLines });
         }}
       >
         <div className="grid gap-3 sm:grid-cols-4">
@@ -240,7 +252,8 @@ export function OpeningBalance(props: {
             />
           </div>
           <div className="text-sm">
-            Line 5a, retainage on work (optional)
+            Line 5a, retainage on work (optional; if it is below what the rate gives, the first
+            application here carries it)
             <MoneyInput
               label="Line 5a, retainage on completed work"
               min={0}
@@ -359,6 +372,9 @@ function FillReport({
     fill.periodTo !== null && "the period end",
     fill.line6Cents !== null && "line 6",
     fill.line5aCents !== null && "line 5a",
+    fill.released !== null &&
+      Object.values(fill.released).some((c) => c > 0) &&
+      "retainage released before the move",
   ].filter(Boolean);
   return (
     <div className="mt-3 space-y-2 text-sm" aria-live="polite">

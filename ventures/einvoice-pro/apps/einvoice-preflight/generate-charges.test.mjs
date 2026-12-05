@@ -134,3 +134,14 @@ test("allowances and charges: bad input is an error, not a broken file", () => {
   delete plain.allowances; delete plain.charges;
   assert.deepEqual(Object.keys(generateInvoice(plain).totals), ["net", "tax", "gross", "prepaid", "due"]);
 });
+
+// Runs without the plain rules: the reason a user typed on an out-of-scope charge is kept and only
+// tagged with the label; the label's default text fills in only when the reason is empty
+// (red team 2026-11-29: an "and" turned "or" overwrote "Turistička pristojba" unnoticed).
+test("HR: a typed charge reason survives its out-of-scope label", () => {
+  const out = generateInvoice(samples[4][1], { profile: "hr" });
+  assert.ok(out.ok, JSON.stringify(out.errors));
+  assert.match(out.xml, /<cbc:AllowanceChargeReason>#HR:N#Turistička pristojba<\/cbc:AllowanceChargeReason>/);
+  const blank = generateInvoice(samples[2][1], { profile: "hr" });
+  assert.match(blank.xml, /<cbc:AllowanceChargeReason>#HR:PP#Porez na potrošnju<\/cbc:AllowanceChargeReason>/);
+});

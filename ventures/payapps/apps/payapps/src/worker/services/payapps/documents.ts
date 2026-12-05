@@ -9,6 +9,7 @@ import { notFound } from "../../lib/errors";
 import type { ApplicationDocumentData } from "../export/model";
 import { findPayApp, lineQuantities, loadBundle } from "./bundle";
 import { changeOrderBackupList } from "./change-order-attachments";
+import { rfisForChangeOrder } from "./rfis";
 
 export async function loadApplicationDocument(
   ctx: AppContext,
@@ -19,7 +20,11 @@ export async function loadApplicationDocument(
   const [b, org] = await Promise.all([
     loadBundle(ctx, orgId, projectId),
     ctx.db
-      .select({ name: organization.name })
+      .select({
+        name: organization.name,
+        mailingAddress: organization.mailingAddress,
+        phone: organization.phone,
+      })
       .from(organization)
       .where(eq(organization.id, orgId))
       .get(),
@@ -28,7 +33,7 @@ export async function loadApplicationDocument(
   const { app, computed } = findPayApp(b, payAppId);
   const p = b.project;
   return {
-    contractor: { name: org.name },
+    contractor: org,
     project: {
       name: p.name,
       number: p.number,
@@ -62,20 +67,25 @@ export async function loadChangeOrderRequest(
   projectId: string,
   changeOrderId: string,
 ): Promise<ChangeOrderRequestData> {
-  const [b, org, files] = await Promise.all([
+  const [b, org, files, linkedRfis] = await Promise.all([
     loadBundle(ctx, orgId, projectId),
     ctx.db
-      .select({ name: organization.name })
+      .select({
+        name: organization.name,
+        mailingAddress: organization.mailingAddress,
+        phone: organization.phone,
+      })
       .from(organization)
       .where(eq(organization.id, orgId))
       .get(),
     changeOrderBackupList(ctx, orgId, changeOrderId),
+    rfisForChangeOrder(ctx, orgId, projectId, changeOrderId),
   ]);
   if (!org) throw notFound("Organization");
   if (!b.changeOrders.some((co) => co.id === changeOrderId)) throw notFound("Change order");
   const p = b.project;
   return buildChangeOrderRequest({
-    contractor: { name: org.name },
+    contractor: org,
     project: {
       name: p.name,
       number: p.number,
@@ -94,5 +104,9 @@ export async function loadChangeOrderRequest(
     changeOrderId,
     today: ctx.now().toISOString().slice(0, 10),
     files,
+    rfis: linkedRfis.map(({ fileRows, ...r }) => ({
+      ...r,
+      files: fileRows.map((f) => ({ fileName: f.fileName, category: f.category })),
+    })),
   });
 }

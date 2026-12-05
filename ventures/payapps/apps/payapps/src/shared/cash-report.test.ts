@@ -46,7 +46,7 @@ function job(
     status: PayAppStatus;
     applicationDate: string;
     certified?: number;
-    payments?: { amountCents: number; receivedOn: string }[];
+    payments?: { amountCents: number; receivedOn: string; jointPayeeCents?: number | null }[];
   }[],
   over: Partial<CashReportProjectInput> = {},
 ): CashReportProjectInput {
@@ -296,6 +296,48 @@ describe("projectCash", () => {
   });
 });
 
+describe("joint checks", () => {
+  const p1 = period(1, "2026-01-31", { L1: line(3_000_000) });
+  const p2 = period(2, "2026-02-28", { L1: line(3_000_000), L2: line(1_000_000) });
+  it("counts the whole check as paid and the supplier's share apart", () => {
+    // #1 ($27,000) paid by one $27,000 joint check, $8,000 of it to the supplier; #2 ($36,000) paid
+    // $10,000 so far by a joint check, $4,000 to the supplier. Drafts and plain payments add nothing.
+    const j = job(
+      [p1, p2],
+      [
+        {
+          status: "paid",
+          applicationDate: "2026-01-31",
+          payments: [
+            { amountCents: 2_700_000, receivedOn: "2026-02-20", jointPayeeCents: 800_000 },
+          ],
+        },
+        {
+          status: "submitted",
+          applicationDate: "2026-02-28",
+          payments: [
+            { amountCents: 1_000_000, receivedOn: "2026-03-20", jointPayeeCents: 400_000 },
+            { amountCents: 500_000, receivedOn: "2026-03-25" },
+          ],
+        },
+      ],
+    );
+    const r = projectCash(j, "2026-04-01");
+    expect(r.paidCents).toBe(2_700_000 + 1_500_000);
+    expect(r.outstandingCents).toBe(3_600_000 - 1_500_000);
+    expect(r.jointToSuppliersCents).toBe(1_200_000);
+    const all = cashReport([j, { ...j, id: "prj_2", name: "Other" }], "2026-04-01");
+    expect(all.totals.jointToSuppliersCents).toBe(2_400_000);
+  });
+  it("is zero on a job with no joint checks", () => {
+    const r = projectCash(
+      job([p1], [{ status: "paid", applicationDate: "2026-01-31" }]),
+      "2026-04-01",
+    );
+    expect(r.jointToSuppliersCents).toBe(0);
+  });
+});
+
 describe("cashReport", () => {
   it("totals across jobs, ages what is owed, and sorts the most money first", () => {
     const small = job(
@@ -348,6 +390,15 @@ describe("pay terms: due dates, past due and the 30-day forecast", () => {
     expect(r.actions.join(" ")).toMatch(
       /#1 was due on 2026-03-17 \(45 days\) and is 34 days late: follow up with Harbor Builders.* 1 more past due/,
     );
+  });
+
+  it("names no other late applications when only one is past due", () => {
+    // #1 due 03-17 is a day late on 03-18; #2 is not due until 04-14.
+    const r = projectCash(sent(["2026-01-31", "2026-02-28"]), "2026-03-18");
+    expect(r.outstanding.filter((o) => o.daysPastDue > 0).map((o) => o.number)).toEqual([1]);
+    const text = r.actions.join(" ");
+    expect(text).toMatch(/#1 was due on 2026-03-17 \(45 days\) and is 1 day late: follow up/);
+    expect(text).not.toContain("more past due");
   });
 
   it("counts from the period end when the subcontract says so", () => {

@@ -15,7 +15,9 @@
 //   1 original contract sum · 2 net change by change orders · 3 contract sum to date (1 + 2)
 //   4 total completed and stored to date (ΣG) · 5 retainage (5a on completed work, 5b on stored
 //   material) · 6 total earned less retainage (4 − 5) · 7 less previous certificates for payment
-//   (line 6 of the previous application) · 8 current payment due (6 − 7)
+//   (the sum of what was certified on every earlier application: the amount the GC or architect
+//   certified where one is recorded, else that application's line 8, so with no certificate cut it
+//   is line 6 of the previous application) · 8 current payment due (6 − 7)
 //   9 balance to finish, including retainage (3 − 6)
 
 import { formatCents } from "./money";
@@ -92,6 +94,36 @@ export interface PeriodInput {
   storedRetainagePctBps: number;
   /** Keyed by SOV line id; missing lines mean no activity this period. */
   lines: Record<string, PeriodLineInput>;
+  /**
+   * Line 8 as the GC or architect certified it, when recorded (null or absent: not certified, or
+   * certified as applied for). A later application's line 7 counts this instead of the amount
+   * applied for, so work the GC cut is billed again on the next line 8 rather than lost.
+   */
+  certifiedCents?: number | null;
+  /** When that certificate was recorded (ISO timestamp); see `submittedAt`. */
+  certifiedAt?: string | null;
+  /**
+   * When this application was submitted (ISO timestamp), null while it is a draft. A certificate
+   * on an earlier application feeds this one's line 7 only if it was recorded before then, so a
+   * certificate entered late never changes an application already sent; it reaches the next one.
+   */
+  submittedAt?: string | null;
+}
+
+/**
+ * Whether the certificate on an earlier application counts in a later one's line 7: it must be
+ * recorded, and recorded before the later application was submitted (or that one is a draft).
+ * A certificate recorded with no time counts only in drafts.
+ */
+export function certificateCounts(
+  earlier: Pick<PeriodInput, "certifiedCents" | "certifiedAt">,
+  later: Pick<PeriodInput, "submittedAt">,
+): boolean {
+  if (earlier.certifiedCents === null || earlier.certifiedCents === undefined) return false;
+  const submitted = later.submittedAt ?? null;
+  if (submitted === null) return true;
+  const at = earlier.certifiedAt ?? null;
+  return at !== null && at < submitted;
 }
 
 /**
@@ -152,6 +184,11 @@ export interface ApplicationSummary {
   totalRetainageCents: number;
   totalEarnedLessRetainageCents: number;
   lessPreviousCertificatesCents: number;
+  /**
+   * Line 6 of the previous application less line 7: what earlier certificates cut from the amounts
+   * applied for, billed again on this line 8 (negative when a GC certified more). 0 with no cut.
+   */
+  previousCertificateGapCents: number;
   currentPaymentDueCents: number;
   balanceToFinishIncludingRetainageCents: number;
   retainagePctBps: number;
@@ -281,7 +318,16 @@ export function computeApplications(
     if (line.openingCompletedCents) completedToDate.set(line.id, line.openingCompletedCents);
     if (line.openingReleasedCents) releasedToDate.set(line.id, line.openingReleasedCents);
   }
-  let previousEarnedLessRetainage = opening?.previousCertificatesCents ?? 0;
+  const carried = periods[0] && opening ? openingCarry(lines, opening, periods[0]) : null;
+  if (carried) {
+    for (const [id, cents] of carried.byLine) {
+      releasedToDate.set(id, (releasedToDate.get(id) ?? 0) + cents);
+    }
+  }
+  const openingCertificates = opening?.previousCertificatesCents ?? 0;
+  let previousEarnedLessRetainage = openingCertificates;
+  // Each earlier application here: its line 8 as applied for, and its period (for the certificate).
+  const earlier: { dueCents: number; period: PeriodInput }[] = [];
   let previousPeriodTo: string | null = opening?.periodTo ?? null;
   const results: ComputedApplication[] = [];
   const sovTotal = sovOriginalTotal(lines);
@@ -304,7 +350,7 @@ export function computeApplications(
       }
     }
     if (opening && results.length === 0 && opening.retainageHeldCents !== null) {
-      const warning = openingRetainageWarning(lines, opening, period);
+      const warning = openingRetainageWarning(lines, opening, period, carried);
       if (warning) warnings.push(warning);
     }
     const adjustments = changeOrderAdjustments(changeOrders, period.periodTo);
@@ -414,6 +460,15 @@ export function computeApplications(
     const contractSumToDate = project.originalContractSumCents + coSummary.netChangeCents;
     const totalRetainage = retainageOnWork + retainageOnStored;
     const earnedLessRetainage = totals.completedAndStoredCents - totalRetainage;
+    // Line 7: the sum of the earlier certificates. With none recorded (or each certified as applied
+    // for) the line 8s telescope to the previous line 6.
+    const lessPrevious =
+      openingCertificates +
+      earlier.reduce(
+        (sum, e) =>
+          sum + (certificateCounts(e.period, period) ? (e.period.certifiedCents ?? 0) : e.dueCents),
+        0,
+      );
     const summary: ApplicationSummary = {
       originalContractSumCents: project.originalContractSumCents,
       netChangeByChangeOrdersCents: coSummary.netChangeCents,
@@ -423,8 +478,9 @@ export function computeApplications(
       retainageOnStoredMaterialsCents: retainageOnStored,
       totalRetainageCents: totalRetainage,
       totalEarnedLessRetainageCents: earnedLessRetainage,
-      lessPreviousCertificatesCents: previousEarnedLessRetainage,
-      currentPaymentDueCents: earnedLessRetainage - previousEarnedLessRetainage,
+      lessPreviousCertificatesCents: lessPrevious,
+      previousCertificateGapCents: previousEarnedLessRetainage - lessPrevious,
+      currentPaymentDueCents: earnedLessRetainage - lessPrevious,
       balanceToFinishIncludingRetainageCents: contractSumToDate - earnedLessRetainage,
       retainagePctBps: period.retainagePctBps,
       storedRetainagePctBps: period.storedRetainagePctBps,
@@ -458,6 +514,7 @@ export function computeApplications(
       );
     }
     for (const [id, cents] of acceptedNow) acceptedReleased.set(id, cents);
+    earlier.push({ dueCents: earnedLessRetainage - lessPrevious, period });
     previousEarnedLessRetainage = earnedLessRetainage;
     previousPeriodTo = period.periodTo;
   }
@@ -581,39 +638,117 @@ function overbilledWarning(
 }
 
 /**
+ * Splits `total` across `weights` in proportion, rounding by largest remainder (ties go to the
+ * earlier line). Assumes 0 <= total <= Σ weights and every weight >= 0, so no share exceeds its
+ * weight. BigInt keeps total × weight exact for any contract size.
+ */
+export function allocateProRata(total: number, weights: readonly number[]): number[] {
+  const sum = weights.reduce((s, w) => s + w, 0);
+  if (sum <= 0 || total <= 0) return weights.map(() => 0);
+  const T = BigInt(total);
+  const S = BigInt(sum);
+  const shares = weights.map((w) => {
+    const num = T * BigInt(w);
+    return { base: num / S, rem: num % S };
+  });
+  let left = total - shares.reduce((s, x) => s + Number(x.base), 0);
+  const order = shares
+    .map((x, i) => ({ i, rem: x.rem }))
+    .sort((a, b) => (a.rem === b.rem ? a.i - b.i : a.rem > b.rem ? -1 : 1));
+  const out = shares.map((x) => Number(x.base));
+  for (const { i } of order) {
+    if (left <= 0) break;
+    out[i] = (out[i] ?? 0) + 1;
+    left -= 1;
+  }
+  return out;
+}
+
+/** The opening retainage, recomputed here: per line, the rate in force on the work carried over. */
+function openingRecomputed(
+  lines: readonly SovLineInput[],
+  period: PeriodInput,
+): { id: string; net: number }[] {
+  return lines.map((l) => ({
+    id: l.id,
+    net:
+      applyBps(l.openingCompletedCents ?? 0, l.retainagePctBps ?? period.retainagePctBps) -
+      (l.openingReleasedCents ?? 0),
+  }));
+}
+
+/** Retainage carried from the last application elsewhere, as releases before the move. */
+export interface OpeningCarry {
+  /** What the recomputed figure held above the old line 5a: the total spread over the lines. */
+  totalCents: number;
+  byLine: Map<string, number>;
+}
+
+/**
+ * When the last application elsewhere held less retainage (its line 5a) than the rate in force
+ * gives on the work carried over, the first application here carries the held figure instead of
+ * withholding the difference again: a lower rate on the early work, or a release nobody entered,
+ * was already accepted by the GC. The difference counts as released before the move, spread over
+ * the lines in proportion to what each would hold (largest remainder, so it adds up to the cent
+ * and no line goes below zero). When the old figure is higher, nothing is carried: the rate in
+ * force applies to all work to date (a rate cut releases the difference), and the warning says so.
+ */
+export function openingCarry(
+  lines: readonly SovLineInput[],
+  opening: OpeningInput,
+  period: PeriodInput,
+): OpeningCarry | null {
+  const held = opening.retainageHeldCents;
+  if (held === null || held < 0) return null;
+  const per = openingRecomputed(lines, period);
+  const recomputed = per.reduce((s, l) => s + l.net, 0);
+  if (recomputed <= held) return null;
+  const weights = per.map((l) => Math.max(l.net, 0));
+  const total = Math.min(
+    recomputed - held,
+    weights.reduce((s, w) => s + w, 0),
+  );
+  const shares = allocateProRata(total, weights);
+  const byLine = new Map<string, number>();
+  per.forEach((l, i) => {
+    const c = shares[i] ?? 0;
+    if (c > 0) byLine.set(l.id, c);
+  });
+  return total > 0 ? { totalCents: total, byLine } : null;
+}
+
+/**
  * The first application here recomputes retainage on all work to date at its own rate, less what
  * was released per line before the move. When that differs from the retainage the last application
- * elsewhere held (a different rate before, or a release not entered), say so: the gap shows up in
- * this application's payment due.
+ * elsewhere held, say so: a lower old figure is carried (`openingCarry`), a higher one is not, and
+ * that gap shows up in this application's payment due.
  */
 function openingRetainageWarning(
   lines: readonly SovLineInput[],
   opening: OpeningInput,
   period: PeriodInput,
+  carried: OpeningCarry | null,
 ): Warning | null {
-  const gross = lines.reduce(
-    (s, l) =>
-      s + applyBps(l.openingCompletedCents ?? 0, l.retainagePctBps ?? period.retainagePctBps),
-    0,
-  );
+  const recomputed = openingRecomputed(lines, period).reduce((s, l) => s + l.net, 0);
   const releasedBefore = lines.reduce((s, l) => s + (l.openingReleasedCents ?? 0), 0);
-  const recomputed = gross - releasedBefore;
   const held = opening.retainageHeldCents ?? recomputed;
   if (recomputed === held) return null;
   const pct = (period.retainagePctBps / 100).toFixed(2).replace(/\.?0+$/, "");
   const own = lines.some((l) => (l.retainagePctBps ?? null) !== null && l.openingCompletedCents);
   const basis = own ? `${pct}% (and each line's own rate)` : `${pct}%`;
   const less = releasedBefore ? `, less ${fmtUsd(releasedBefore)} released before the move,` : "";
-  const advice =
-    recomputed > held
-      ? ` If retainage of ${fmtUsd(recomputed - held)} was released before the move, enter it on the lines it was released from in the opening balance ("Retainage released before the move"); if the rate changed, set this application's rate to the one now in force.`
-      : releasedBefore
-        ? " Check the retainage released before the move on each line; if the rate is now higher, check it with the GC."
-        : " If the rate is now higher, check it with the GC; otherwise set this application's rate to the one in force.";
-  return {
-    code: "opening_retainage_differs",
-    message: `Application #${opening.appNumber} (the last one before this job moved here) held ${fmtUsd(held)} of retainage, but ${basis} of the work carried over${less} is ${fmtUsd(recomputed)}.${advice}`,
-  };
+  const head = `Application #${opening.appNumber} (the last one before this job moved here) held ${fmtUsd(held)} of retainage, but ${basis} of the work carried over${less} is ${fmtUsd(recomputed)}.`;
+  if (carried) {
+    const left = recomputed - held - carried.totalCents;
+    return {
+      code: "opening_retainage_differs",
+      message: `${head} This application carries the ${fmtUsd(held)} held instead of withholding the ${fmtUsd(carried.totalCents)} difference again: it counts as released before the move, spread over the lines in proportion to their retainage.${left > 0 ? ` ${fmtUsd(left)} more could not be spread (no line holds it).` : ""} If you know which lines it was released from, enter it on them in the opening balance ("Retainage released before the move"); if the GC holds more than the old application shows, correct its line 5a.`,
+    };
+  }
+  const advice = releasedBefore
+    ? " Check the retainage released before the move on each line; if the rate is now lower, the difference is released on this application, so check it with the GC."
+    : " If the rate is now lower, the difference is released on this application, so check it with the GC; otherwise set this application's rate to the one in force.";
+  return { code: "opening_retainage_differs", message: `${head}${advice}` };
 }
 
 /** Original contract sum = Σ original scheduled values (the SOV must reconcile to the contract). */
@@ -622,6 +757,20 @@ export function sovOriginalTotal(lines: readonly SovLineInput[]): number {
 }
 
 const pctText = (bps: number) => `${(bps / 100).toFixed(2).replace(/\.?0+$/, "")}%`;
+
+/**
+ * Why line 7 is not the previous application's line 6, for the page and every export the GC
+ * receives (PDF, summary CSV, Excel): the earlier certificates differed from what was applied for
+ * by `gapCents` (`summary.previousCertificateGapCents`), which line 8 bills again (or, when a GC
+ * certified more, is lower by). "" when there is no gap.
+ */
+export function certificateGapNote(gapCents: number): string {
+  if (gapCents === 0) return "";
+  const amount = formatCents(Math.abs(gapCents));
+  return gapCents > 0
+    ? `Line 7 is the sum of the amounts certified on earlier applications, ${amount} less than was applied for, so line 8 bills that ${amount} again.`
+    : `Line 7 is the sum of the amounts certified on earlier applications, ${amount} more than was applied for, so line 8 is ${amount} lower.`;
+}
 
 /**
  * The note beside lines 5a and 5b when some lines are held at their own rate, grouped by rate:

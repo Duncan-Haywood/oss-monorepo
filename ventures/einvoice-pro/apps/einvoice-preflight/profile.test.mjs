@@ -7,15 +7,15 @@ import { parseInvoiceSource, preflightDocuments } from "./report.mjs";
 const ids = (invoice) => inspectXrechnungProfile(invoice).map((f) => f.rule);
 
 const good = () => ({
-  invoice_number: "RE-1", issue_date: "2026-10-15", currency: "EUR",
+  invoice_number: "RE-1", issue_date: "2026-10-15", delivery_date: "2026-10-14", currency: "EUR",
   buyer_reference: "04011000-12345-03",
   document_code: "380",
   specification_id: "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0",
   supplier: {
-    id: "S", name: "Muster GmbH", vat_id: "DE136695976", city: "Berlin", postal_code: "10115",
+    id: "S", name: "Muster GmbH", vat_id: "DE136695976", street: "Hauptstrasse 1", city: "Berlin", postal_code: "10115",
     contact: { name: "Erika Muster", phone: "+49 30 1", email: "billing@muster.example" },
   },
-  customer: { id: "C", name: "Stadt", city: "Hamburg", postal_code: "20095" },
+  customer: { id: "C", name: "Stadt", street: "Rathausmarkt 1", city: "Hamburg", postal_code: "20095" },
   payment: { means: "58", iban: "DE89370400440532013000" },
 });
 
@@ -54,6 +54,9 @@ test("each rule fires on its own defect", () => {
     ["XR-007", (i) => { i.document_code = "751"; }],
     ["XR-008", (i) => { i.specification_id = "urn:cen.eu:en16931:2017#compliant#urn:xoev-de:kosit:standard:xrechnung_3.0"; }],
     ["XR-009", (i) => { delete i.supplier.vat_id; }],
+    ["XR-014", (i) => { delete i.delivery_date; }],
+    ["XR-015", (i) => { delete i.supplier.vat_id; i.supplier.tax_number = "30/123/45678"; }],
+    ["XR-016", (i) => { delete i.customer.street; }],
   ];
   for (const [rule, mutate] of cases) {
     const inv = good();
@@ -69,7 +72,7 @@ test("findings never repeat the typed reference", () => {
 });
 
 const draft = () => ({
-  number: "RE-2026-001", issue_date: "2026-10-15", due_date: "2026-11-14",
+  number: "RE-2026-001", issue_date: "2026-10-15", due_date: "2026-11-14", delivery_date: "2026-10-14",
   buyer_reference: "04011000-12345-03",
   seller: {
     name: "Muster Software GmbH", street: "Hauptstrasse 1", city: "Berlin", postal_code: "10115", country: "DE",
@@ -108,3 +111,47 @@ test("the profile is opt-in on preflightDocuments", async () => {
   assert.ok(!plain.reports[0].errors.some((e) => e.rule.startsWith("XR-")));
   assert.ok(withProfile.reports[0].errors.some((e) => e.rule === "XR-001"));
 });
+
+// The § 14 Abs. 4 UStG items EN 16931 leaves optional (pflichtangaben-bench.mjs, 2026-11-30).
+test("XR-014: any of BT-72, BG-14, a period on every line or a note naming the Leistungsdatum is enough", () => {
+  const without = () => { const i = good(); delete i.delivery_date; return i; };
+  const rules = (i) => inspectXrechnungProfile(i).map((f) => `${f.rule}:${f.severity || ""}`);
+  assert.deepEqual(rules(without()), ["XR-014:warning"]);
+  assert.deepEqual(rules({ ...without(), period: { start: "2026-10-01", end: "2026-10-31" } }), []);
+  assert.deepEqual(rules({ ...without(), line_periods: true }), []);
+  assert.deepEqual(rules({ ...without(), notes: ["Leistungsdatum entspricht Rechnungsdatum"] }), []);
+  assert.deepEqual(rules({ ...without(), period: { start: "", end: "" } }), ["XR-014:warning"]);
+  // a draft line list: every line needs its period, one is not enough
+  const lines = [{ period: { start: "2026-10-01" } }, { period: { start: "" } }];
+  assert.deepEqual(rules({ ...without(), lines }), ["XR-014:warning"]);
+  lines[1].period.start = "2026-10-02";
+  assert.deepEqual(rules({ ...without(), lines }), []);
+  // a prepayment invoice bills money received, not a supply
+  // (XRechnung's own list leaves 386 out, XR-007; the time-of-supply warning stays silent)
+  assert.deepEqual(rules({ ...without(), document_code: "386" }), ["XR-007:"]);
+});
+
+test("XR-015: a tax number with a legal registration or a seller identifier passes", () => {
+  const taxOnly = () => { const i = good(); delete i.supplier.vat_id; i.supplier.tax_number = "30/123/45678"; return i; };
+  assert.deepEqual(ids(taxOnly()), ["XR-015"]);
+  assert.deepEqual(ids({ ...taxOnly(), supplier: { ...taxOnly().supplier, legal_id: { id: "HRB 12345", scheme: "" } } }), []);
+  assert.deepEqual(ids({ ...taxOnly(), supplier: { ...taxOnly().supplier, has_party_id: true } }), []);
+  assert.deepEqual(ids({ ...taxOnly(), supplier: { ...taxOnly().supplier, company_id: "HRB 12345" } }), []);
+});
+
+for (const format of ["ubl", "cii"]) {
+  test(`${format}: the parser reads BT-72, BG-14, line periods and BT-29 for XR-014 and XR-015`, async () => {
+    const d = draft();
+    const back = await parseInvoiceSource("x.xml", generateInvoice(d, { format, profile: "xrechnung" }).xml);
+    assert.equal(back.delivery_date, "2026-10-14");
+    delete d.delivery_date;
+    d.period = { start: "2026-10-01", end: "2026-10-31" };
+    const withPeriod = await parseInvoiceSource("x.xml", generateInvoice(d, { format, profile: "xrechnung" }).xml);
+    assert.equal(withPeriod.delivery_date, undefined);
+    assert.deepEqual(withPeriod.period, { start: "2026-10-01", end: "2026-10-31" });
+    assert.deepEqual(ids(withPeriod), []);
+    delete d.period;
+    const none = await parseInvoiceSource("x.xml", generateInvoice(d, { format, profile: "xrechnung" }).xml);
+    assert.deepEqual(ids(none), ["XR-014"]);
+  });
+}

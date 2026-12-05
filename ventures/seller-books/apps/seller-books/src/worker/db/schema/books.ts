@@ -3,6 +3,7 @@
 // calendar dates as ISO "YYYY-MM-DD" text (the seller's books are by calendar day, not instant).
 
 import type { ColumnMapping } from "@shared/column-mapping";
+import { FILINGS } from "@shared/estimated-tax";
 import {
   blob,
   index,
@@ -13,7 +14,7 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
-import { bool, cents, createdAt, json, updatedAt } from "./_columns";
+import { bool, cents, createdAt, json, ts, updatedAt } from "./_columns";
 import { organization, user } from "./auth";
 
 const orgId = () =>
@@ -137,7 +138,10 @@ export const inventoryLot = sqliteTable(
     acquiredDate: text("acquired_date").notNull(),
     vendor: text("vendor"),
     totalCostCents: cents("total_cost_cents").notNull(),
-    /** How the cost is spread over items without a typed-in cost: "even" or "value" (services/books/lots.ts). */
+    /**
+     * How the cost is spread over items without a typed-in cost: "even", "value" or "receipt"
+     * (services/books/lots.ts).
+     */
     splitBy: text("split_by").notNull().default("even"),
     notes: text("notes"),
     createdAt: createdAt(),
@@ -157,6 +161,16 @@ export const inventoryItem = sqliteTable(
     acquiredDate: text("acquired_date").notNull(),
     costCents: cents("cost_cents").notNull(),
     /**
+     * The part of `costCents` that is materials and supplies put into the piece after it was bought (paint,
+     * stain, hardware, parts): Schedule C line 38 in the year it was bought, not line 36. Added with "Add to
+     * cost" (routes/org/inventory.ts, "added-cost"); 0 for most items. The dated part of it is in
+     * `itemCostAddition` rows, each on line 38 in the year of its own date; any rest (added before rows were
+     * kept) counts in the year the item was bought.
+     */
+    materialsCents: cents("materials_cents").notNull().default(0),
+    /** The part of `costCents` that is other costs put into it (hauling it home, cartage in): line 39. */
+    otherCostsCents: cents("other_costs_cents").notNull().default(0),
+    /**
      * Where it was bought (a thrift store, a garage sale, a supplier), as the seller typed it. Null for an
      * item in a lot means the lot's vendor; the stock report groups profit by it (services/books/stock.ts).
      */
@@ -165,9 +179,29 @@ export const inventoryItem = sqliteTable(
     costIsManual: integer("cost_is_manual", { mode: "boolean" }).notNull().default(false),
     /** What the seller expects it to sell for; weights its share of a lot split by value. */
     estimatedValueCents: cents("estimated_value_cents"),
+    /**
+     * Its price on the purchase receipt, before tax and receipt-wide discounts; weights its share of a lot
+     * split by receipt (the lot's total being what was paid, sales tax included).
+     */
+    receiptPriceCents: cents("receipt_price_cents"),
     status: text("status").notNull().default("in_stock"), // InventoryStatus
     /** Day it left inventory (sold, written off, taken for personal use). */
     disposedDate: text("disposed_date"),
+    /**
+     * Set on a written-off item that was donated to charity: what the seller says it was worth (fair market
+     * value) on the day it was given (`disposedDate`). Null for anything else. The worksheet lists donations
+     * from opening inventory with the smaller of this and the cost (IRS Publication 526), and never moves
+     * line 35 by itself (services/books/schedule-c.ts, "Donations").
+     */
+    donatedValueCents: cents("donated_value_cents"),
+    /**
+     * Set on a written-off item from a lot that went back to the store in a later year than the lot was
+     * bought (routes/org/inventory.ts, "return-later-year"): what the store gave back, tax included. The year
+     * bought stays as filed (the item was a purchase and sat in closing inventory); in the year of the return
+     * (`disposedDate`) the item leaves stock and the refund lowers that year's purchases, line 36 (IRS
+     * Publication 334, "Reduce your purchases by any returns"). Null for anything else.
+     */
+    storeRefundCents: cents("store_refund_cents"),
     /** The order that sold this item (status "sold"). One order can sell several items (quantity > 1). */
     soldBySaleId: text("sold_by_sale_id"),
     /**
@@ -250,6 +284,11 @@ export const expenseReceipt = sqliteTable(
     contentType: text("content_type").notNull(),
     size: integer("size").notNull(),
     sha256: text("sha256").notNull(),
+    /**
+     * A record put together after the fact (a card or bank statement line, an order confirmation, a dated
+     * note), not the vendor's own receipt (2026-12-01, expense-receipt-rebuilt, migration 0030).
+     */
+    rebuilt: integer("rebuilt", { mode: "boolean" }).notNull().default(false),
     /** Who added it; null once that user is gone. */
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
     createdAt: createdAt(),
@@ -278,6 +317,9 @@ export const expenseReceiptChunk = sqliteTable(
  * estate-sale or pallet receipt covers every item in it) or on one item bought on its own. Exactly one of
  * lot_id and item_id is set. Same checks and storage as expense receipts (shared/receipts.ts); the bytes
  * are in `purchase_receipt_chunk`. Deleting the lot or the item (or the shop) deletes its receipts.
+ * `rebuilt` (2026-12-01, rebuilt-receipt-label): the file is a record the seller put together after the
+ * fact (a bank or card statement line, a written note of the sale), not the seller's own receipt, so the
+ * year-end ZIP can name it as a reconstruction.
  */
 export const purchaseReceipt = sqliteTable(
   "purchase_receipt",
@@ -290,6 +332,7 @@ export const purchaseReceipt = sqliteTable(
     contentType: text("content_type").notNull(),
     size: integer("size").notNull(),
     sha256: text("sha256").notNull(),
+    rebuilt: integer("rebuilt", { mode: "boolean" }).notNull().default(false),
     createdBy: text("created_by").references(() => user.id, { onDelete: "set null" }),
     createdAt: createdAt(),
   },
@@ -297,6 +340,33 @@ export const purchaseReceipt = sqliteTable(
     index("purchase_receipt_org_idx").on(t.orgId),
     index("purchase_receipt_lot_idx").on(t.lotId),
     index("purchase_receipt_item_idx").on(t.itemId),
+  ],
+);
+
+/**
+ * One amount put into an item after it was bought (paint, stain, parts, fabric: "materials"; a hauler or freight
+ * bringing it in: "other"), dated, for Schedule C Part III: line 38 or 39 in the year of `date` (IRS Publication
+ * 334, "Cost of Goods Sold"). The item's `materialsCents` / `otherCostsCents` and `costCents` include it, so it
+ * leaves with the item. A negative amount takes back an earlier one typed by mistake.
+ */
+export const itemCostAddition = sqliteTable(
+  "item_cost_addition",
+  {
+    id: text("id").primaryKey(),
+    orgId: orgId(),
+    itemId: text("item_id")
+      .notNull()
+      .references(() => inventoryItem.id, { onDelete: "cascade" }),
+    date: text("date").notNull(),
+    /** "materials" (line 38) or "other" (line 39: hauling, freight in). */
+    kind: text("kind").notNull(),
+    amountCents: cents("amount_cents").notNull(),
+    note: text("note"),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("item_cost_addition_org_date_idx").on(t.orgId, t.date),
+    index("item_cost_addition_item_idx").on(t.itemId),
   ],
 );
 
@@ -360,9 +430,43 @@ export const homeOffice = sqliteTable(
     /** Square feet of the whole home (line 30 (a)); null when the seller has not entered it. */
     homeSqft: integer("home_sqft"),
     monthsMask: integer("months_mask").notNull(),
+    /**
+     * Form 8829 figures (services/books/form-8829.ts, `Form8829Input`) as JSON when line 30 is by the regular
+     * method; null = the simplified method.
+     */
+    regularJson: text("regular_json"),
     updatedAt: updatedAt(),
   },
   (t) => [uniqueIndex("home_office_org_year_idx").on(t.orgId, t.year)],
+);
+
+/**
+ * The vehicle behind line 9 for one tax year, for Schedule C Part IV (services/books/vehicle.ts). Business
+ * miles (line 44a) come from the mileage log; everything here is typed in by the seller. Miles are x 10
+ * (one decimal place); a yes/no answer is null until the seller gives it.
+ */
+export const vehicleYear = sqliteTable(
+  "vehicle_year",
+  {
+    orgId: orgId(),
+    year: integer("year").notNull(),
+    /** Line 43: the day the vehicle was placed in service for business (YYYY-MM-DD). */
+    placedInService: text("placed_in_service"),
+    /** Odometer on January 1 (or the day the vehicle was bought) and on December 31 (or when sold). */
+    odometerStartTenths: integer("odometer_start_tenths"),
+    odometerEndTenths: integer("odometer_end_tenths"),
+    /** Every mile driven in the year, business or not; when null, the odometer readings give it. */
+    totalMilesTenths: integer("total_miles_tenths"),
+    /** Line 44b. */
+    commuteMilesTenths: integer("commute_miles_tenths"),
+    /** Lines 45, 46, 47a and 47b. */
+    offDutyPersonalUse: bool("off_duty_personal_use"),
+    anotherVehicle: bool("another_vehicle"),
+    evidence: bool("evidence"),
+    evidenceWritten: bool("evidence_written"),
+    updatedAt: updatedAt(),
+  },
+  (t) => [uniqueIndex("vehicle_year_org_year_idx").on(t.orgId, t.year)],
 );
 
 /**
@@ -393,7 +497,7 @@ export const estimateSettings = sqliteTable(
   {
     orgId: orgId(),
     year: integer("year").notNull(),
-    filing: text("filing", { enum: ["single", "mfj", "hoh"] }).notNull(),
+    filing: text("filing", { enum: FILINGS }).notNull(),
     wagesCents: cents("wages_cents").notNull(),
     /** May be negative (a loss elsewhere). */
     otherIncomeCents: cents("other_income_cents").notNull(),
@@ -401,8 +505,15 @@ export const estimateSettings = sqliteTable(
     /** Form 1040 line 24 for the year before; null when not entered. */
     priorYearTaxCents: cents("prior_year_tax_cents"),
     priorAgiOver150k: bool("prior_agi_over_150k").notNull(),
+    /** Form 1040 line 11 for the year before; null when not entered (the checkbox above then decides). */
+    priorYearAgiCents: cents("prior_year_agi_cents"),
     /** Cents per mile for every trip; null for the IRS rate on each trip's date. */
     mileageRate: real("mileage_rate"),
+    /**
+     * Qualified business loss carried into this year (Form 8995 line 3, positive cents) as the seller typed
+     * it; null = worked out from the shop's earlier books (services/books/qbi-carryforward.ts).
+     */
+    qbiLossCarryforwardCents: cents("qbi_loss_carryforward_cents"),
     /** Estimated payments sent toward the April, June, September and January due dates. */
     paidQ1Cents: cents("paid_q1_cents").notNull(),
     paidQ2Cents: cents("paid_q2_cents").notNull(),
@@ -430,4 +541,29 @@ export const estimateReminders = sqliteTable(
     createdAt: createdAt(),
   },
   (t) => [uniqueIndex("estimate_reminder_org_user_idx").on(t.orgId, t.userId)],
+);
+
+/**
+ * A member's subscribable calendar of the 1040-ES due dates with the shop's amounts
+ * (services/books/estimate-calendar.ts): at most one per owner or admin per shop, like the reminder
+ * email. Only the SHA-256 of the secret token is kept, so a database read cannot rebuild the link; the
+ * member sees it once when it is made. Resetting replaces the hash (the old link stops at once) and
+ * deleting the row turns it off; it goes with the shop or the user.
+ */
+export const estimateCalendarFeeds = sqliteTable(
+  "estimate_calendar_feed",
+  {
+    orgId: orgId(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    tokenHash: text("token_hash").notNull(),
+    createdAt: createdAt(),
+    /** When a calendar last fetched it, at most hourly; null until the first fetch. */
+    lastFetchedAt: ts("last_fetched_at"),
+  },
+  (t) => [
+    uniqueIndex("estimate_calendar_feed_org_user_idx").on(t.orgId, t.userId),
+    uniqueIndex("estimate_calendar_feed_token_idx").on(t.tokenHash),
+  ],
 );

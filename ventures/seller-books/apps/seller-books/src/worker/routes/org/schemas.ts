@@ -7,6 +7,8 @@ export const isoDate = z
   // Round-trip the parts: Date.parse rolls 2026-02-30 over to March 2 instead of rejecting it.
   .refine((s) => {
     const [y = 0, m = 0, d = 0] = s.split("-").map(Number);
+    // A year before 1900 is a two-digit typo (a browser date box keeps "26" as 0026), not a sale date.
+    if (y < 1900) return false;
     const t = new Date(Date.UTC(y, m - 1, d));
     return t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
   }, "Not a real date");

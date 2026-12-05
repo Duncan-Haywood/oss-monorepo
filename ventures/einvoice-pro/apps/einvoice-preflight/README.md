@@ -90,7 +90,11 @@ SIREN inside a French VAT number must be the seller's own, and the three
 mentions the Code de commerce has always required on a B2B invoice must
 appear in the notes or payment terms: late-payment penalty rate (L441-10),
 the fixed 40 euro recovery indemnity (D441-5) and the early-payment discount
-condition (L441-9). Factur-X subject codes `#PMD#`, `#PMT#` and `#AAB#` are
+condition (L441-9). Since 2026-11-30 (ported from the free edition) it also
+flags a 14-digit SIRET given where the platforms' BR-FR-32 wants the 9-digit
+SIREN (`FR-009`), a document type code BR-FR-04 rejects such as 326 or 875
+(`FR-010`), and accepts a billing mode (BT-23) in place of the category note.
+Factur-X subject codes `#PMD#`, `#PMT#` and `#AAB#` are
 recognised, as are French and English wording. The UBL and CII readers now
 capture the party legal identifier and the invoice and payment-terms notes.
 Off by default, JS only, and an offline observation, not a certified
@@ -995,8 +999,9 @@ correct. UBL invoice-level `AllowanceCharge` maps into `adjustments`
 
 `period` is optional. When supplied it is `{ "start": "YYYY-MM-DD", "end":
 "YYYY-MM-DD" }` — the EN 16931 invoice period (BT-73 / BT-74). A period that
-is not an object, that names only one date, or that is not an ISO date is
-`INV-042`. An end earlier than the start is `INV-043`. Omitted periods stay
+is not an object, that names neither date, or that is not an ISO date is
+`INV-042`. One date alone (an open-ended Dauerrechnung's start) is allowed by
+EN 16931 (BR-CO-19), so it is `INV-042` as a warning, not a refusal. An end earlier than the start is `INV-043`. Omitted periods stay
 clean. Messages never repeat the dates. This is a date-shape check, not a
 Peppol profile determination and not a claim that the dates match the
 underlying contract. UBL invoice-level `InvoicePeriod/StartDate` and
@@ -1041,8 +1046,19 @@ Credit notes are tied to their originals when both are in the batch (same seller
 reference matched ignoring case): `INV-056` for a currency mismatch, `INV-057` when
 the credit notes against one invoice add up to more than its gross total, `INV-058`
 when the named invoice in the batch belongs to a different seller. A credit note whose
-original is not in the batch is left alone. Tested on hand-written invoices (JS and
+original is not in the batch is left alone. `INV-066` (a warning, 2026-11-29) is a credit note whose
+gross total is negative: its amounts are negated twice and the buyer books a charge. The
+official EN 16931 and XRechnung rules pass that file (`gutschrift-bench.mjs` in the free
+tool, case 4). It is left alone when the note names a negative invoice in the batch from the
+same seller, which a negative credit reverses; it runs on a single file too. Tested on hand-written invoices (JS and
 Python CLI); not tried on real ERP exports.
+
+`INV-067` (a warning, 2026-11-29): a ZUGFeRD / Factur-X file in the MINIMUM or BASIC WL profile
+from a seller in Germany to a buyer not shown outside it. Both profiles pass their own Factur-X
+XSD, but the German tax administration does not count them as an E-Rechnung (UStAE Abschnitt
+14.1 Abs. 14 Satz 4, as amended by the BMF letter of 15 October 2025; BMF FAQ question 7, read
+2026-11-29), so before this a German MINIMUM file passed with no hint that the buyer may refuse
+it once the transition ends. Code: `de-profile.mjs`; tests `de-profile.test.mjs`.
 JSON output uses the same versioned summary fields for single files and
 directories: `schema_version` (currently `1`), `status`, `exit_code`,
 `files_checked`, `files_failed`, `observations`, `rules`, `fixes`, and `read_errors`.
@@ -1934,6 +1950,22 @@ Croatia's Fiskalizacija 2.0 made structured e-invoices compulsory for domestic B
 - **Tests.** `cius-hr.test.mjs` (8; made-up `examples/hr-invoice.xml`, invented companies with valid OIBs, KPD 62.20.30 and 58.11.11): the clean file passes with none skipped and only the three "keep it" warnings; a bad seller, buyer or operator OIB, a removed operator, a missing or `09:30` issue time, process `P13`, a missing or unlisted KPD code, a 2025 issue date, a spaced invoice number, a missing endpoint, a missing due date, a `PDV25` label and an empty element each raise exactly the expected HR rule; every id has a fix. `croatia-e-invoice-mandate.test.mjs` pins the page's new scope text.
 - **Not done.** No real Croatian business invoice and no access point's or Porezna uprava's verdict has been tried (phive's test folder for this module holds only Fiskalizacija reporting messages, no invoices), so false positives on real business files are unmeasured; the authority's own eight sample files were run on 2026-11-14 (next section). The creator writes `HRFISK20Data` since 2026-11-14 (next section). CII Croatian invoices get no HR rules (none are published as CII). There is no Saxon form of the set; `report.mjs` hands an HR-CIUS file to the plain route, as it does CIUS-RO and CIUS-PT files. The Fiskalizacija reporting XSD in the same jar (`eIzvjestavanjeSchema.xsd`) is not used.
 
+
+## Creator document types, France profile, VAT on debits and deliver-to address (2026-11-30)
+
+- **Ported from the free edition's creator** (its work of 2026-11-28 and 29), for `POST /v1/generate`, the
+  CLI and the PDF converter's writer: `"type_code"` 326, 386 and the construction codes 875 (Abschlagsrechnung),
+  876 (Teilschlussrechnung) and 877 (Schlussrechnung), with `"preceding_invoices": [{ "number", "date" }]`
+  naming each earlier invoice a final invoice settles (BG-3 repeated); `"profile": "france"` (SIREN as BT-30
+  and BT-47, `billing_mode` BT-23, `notes` with the PMD, PMT and AAB subjects, also as Factur-X; BR-FR-04 refuses
+  any type code but 380 and 386 there); `"vat_on_debits": true` (BT-8: 3 in UBL, 5 in CII); and
+  `"delivery_address": { name, street, street2, city, postal_code, country }` (BG-15). 386 in XRechnung warns
+  (BR-DE-17 does not list it); a final invoice that deducts nothing and names no earlier invoice warns.
+- **Checked** by reading each written file back through the built-in checks: `generate-doc-types.test.mjs`
+  (17) and `generate-france.test.mjs` (11). The free edition measured the same code against the official
+  KoSIT, EN 16931 and BR-FR rules (`ventures/einvoice-preflight/abschlagsrechnung-bench.mjs`,
+  `facture-acompte-bench.mjs`, `micro-entrepreneur-bench.mjs`, `mentions-2026-bench.mjs`).
+- **Not done.** `create.html` does not show the new fields yet (ROADMAP, Next).
 
 ## Croatian invoices from the creator, and the authority's own samples (2026-11-14, latest)
 

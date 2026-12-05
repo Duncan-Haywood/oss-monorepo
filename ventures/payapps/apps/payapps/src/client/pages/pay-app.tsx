@@ -1,7 +1,7 @@
 // One pay application: continuation-sheet editor, application summary, workflow and exports.
 import type { PayAppDetailDto, ProjectDetailDto } from "@shared/api/types";
 import { formatBps, formatCents, parseDollarsToCents } from "@shared/money";
-import { lineRatesNote } from "@shared/payapp-math";
+import { certificateGapNote, lineRatesNote } from "@shared/payapp-math";
 import { extendCents, formatQuantity, formatUnitPrice } from "@shared/unit-price";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
@@ -14,6 +14,7 @@ import { LowerTierWaiversPanel } from "../components/lower-tier-waivers";
 import { MoneyInput } from "../components/money-input";
 import { OwnerPaymentPanel } from "../components/owner-payment";
 import { PaymentsPanel } from "../components/payments";
+import { PencilReviewPanel } from "../components/pencil-review";
 import { ProcoreInvoicePanel } from "../components/procore-invoice";
 import { QuantityInput } from "../components/quantity-input";
 import { QuickBooksPanel } from "../components/quickbooks";
@@ -433,6 +434,24 @@ export function PayAppPage() {
         </table>
       </section>
 
+      {a.status === "draft" && (
+        <PencilReviewPanel
+          base={base}
+          rows={rows}
+          entries={entries}
+          editable={a.editable}
+          jobName={project.data.name}
+          applicationNumber={a.number}
+          periodTo={a.periodTo}
+          gcPmName={project.data.gcPmName}
+          contractorName={orgName}
+          onApply={(next) => {
+            setEntries(next);
+            setDirty(true);
+          }}
+        />
+      )}
+
       <RetainageReleasePanel base={base} app={a} dirty={dirty} onChanged={onSaved} />
 
       <section className="card max-w-2xl">
@@ -453,6 +472,11 @@ export function PayAppPage() {
             Lines 5a and 5b: held at their own retainage rate instead: {lineRatesNote(s.lineRates)}.
           </p>
         )}
+        {s.previousCertificateGapCents !== 0 && (
+          <p className="mt-2 text-sm text-slate-600">
+            {certificateGapNote(s.previousCertificateGapCents)}
+          </p>
+        )}
         {a.certifiedAmountCents !== null && (
           <p className="mt-2 text-sm">Certified by GC: {formatCents(a.certifiedAmountCents)}</p>
         )}
@@ -462,7 +486,7 @@ export function PayAppPage() {
         </p>
       </section>
 
-      <PaymentsPanel base={base} app={a} onChanged={onSaved} />
+      <PaymentsPanel base={base} app={a} onChanged={onSaved} job={{ orgId, projectId }} />
 
       {project.data?.payTermsBasis === "owner_paid" && (
         <OwnerPaymentPanel
@@ -487,7 +511,9 @@ export function PayAppPage() {
         <InsuranceBackupOffer orgId={orgId} base={base} projectId={projectId} />
       )}
 
-      {a.status === "draft" && <DocumentsBackupOffer orgId={orgId} base={base} />}
+      {a.status === "draft" && (
+        <DocumentsBackupOffer orgId={orgId} base={base} projectId={projectId} />
+      )}
 
       <WaiversPanel orgId={orgId} base={base} />
 

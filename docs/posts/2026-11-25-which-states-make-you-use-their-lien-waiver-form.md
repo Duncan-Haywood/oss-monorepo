@@ -222,8 +222,9 @@ It works differently from the other states:
   advances funds by then. And it is "Signed under the penalties of perjury".
 
 PayApps, the pay-app product we are building, now offers this form on a Massachusetts job, next to
-the general conditional progress waiver. It does not choose between them for you, because it
-cannot know whether you recorded a notice of contract. It fills lines 1 to 8 from the pay
+the general conditional progress waiver. It cannot know whether you recorded a notice of contract,
+so it asks you once for the job and then starts on the form your answer points to (update,
+2026-11-30, below). It fills lines 1 to 8 from the pay
 application's own summary, line 9 from your pending change orders, and the application number and
 date and the job. The payment goes in words and figures. If you change the figures, the words
 change with them, unless you typed your own. You fill in the county, the town, any disputed claims
@@ -516,3 +517,79 @@ Saturday 60th day it no longer says the period has ended; it says you have until
 The owner's copy date follows the two-business-day count. Georgia, whose own counting rule (O.C.G.A.
 § 1-3-1) we have not read, still counts calendar days. The safest course is unchanged: file before
 the 60th day, and mail the copy the day you file.
+
+## Update, 2026-11-28: Ohio's notice of furnishing, 21 days and only if there is a notice of commencement
+
+Ohio has no statutory waiver form, so it never appeared in this post. It does have a statutory
+notice, and it works like Michigan's with three differences that matter on a job. We read Ohio Rev.
+Code §§ 1311.04, 1311.05, 1311.06, 1311.07, 1311.19 and 1311.261 on codes.ohio.gov on 2026-11-28.
+
+- **No recorded notice of commencement, no notice of furnishing.** A sub or supplier doesn't need
+  one "if the owner, part owner, or lessee who contracted for the labor, work, or materials fails to
+  record a notice of commencement" (§ 1311.05(H)). If one is recorded after you start, you have
+  "until twenty-one days after the notice of commencement has been recorded" (§ 1311.04(I)). So
+  your first question on an Ohio job is whether a notice of commencement is recorded, and your
+  second is to ask for a copy in writing. The GC has 10 days to serve it on you (§ 1311.04(E)).
+- **A late notice keeps a 21-day window, not a dollar figure.** Michigan's late notice loses what
+  the owner already paid on a sworn statement or waiver. Ohio's keeps your lien "for amounts owing
+  for labor and work performed and materials furnished within the twenty-one-day period immediately
+  preceding service of the notice of furnishing and thereafter" (§ 1311.05(D)(1)). Serve it on day
+  40 and the first 19 days of work are outside the lien.
+- **Certified mail counts the day you mail it.** "If service of a notice of furnishing is made by
+  certified mail, service is complete on the date of the mailing" (§ 1311.19(B)). Most other
+  notices under the chapter count only when received.
+
+A sub hired directly by the original contractor doesn't have to serve the original contractor
+(§ 1311.05(A)). It still serves the owner's designee. Home construction contracts and public jobs are
+outside § 1311.05; public jobs have their own notice to the principal contractor (§ 1311.261).
+
+The free guide,
+[Ohio notice of furnishing](https://marisstella.app/pay-app-guides/ohio-notice-of-furnishing.html),
+works out your last day, including both extensions. It says what a late notice still covers, dates
+the lien affidavit (60 or 75 days after your last work, § 1311.06(B)), and prints the § 1311.05(B)
+form word for word. A test checks every quoted phrase and the form against the text we fetched.
+PayApps now prints the notice from the job page on the Crew plan and up. The original contractor,
+its address and the property come from the job; you fill in the designee and your first day. It
+does not count the 21 days on the job yet.
+
+## Update, 2026-11-30: Missouri's form chosen from the job
+
+Missouri's statutory waiver applies to one kind of job only, so PayApps used to offer it beside the
+general form and leave the choice to you every time. A sub with three Missouri jobs had to remember
+which ones were new homes. Now you say it once per job. On a Missouri unconditional final waiver,
+"Which form" asks what the property is: new residential construction (homes of four units or fewer,
+condominiums, townhouses), a repair, remodel or addition to an existing home, or other work. The
+answer is saved on the job. On a new-home job the waiver then starts on the § 429.016.27 form, the
+only form Missouri accepts for that waiver there. On a remodel (§ 429.013) or commercial job it starts
+on the general form. Either way the reason is shown, and you can still pick the other form. PayApps
+does not decide whether a property is residential under § 429.016.1-.2. That is still your call, or
+your attorney's on a close case such as a mixed-use building.
+
+Massachusetts got the same treatment the same day. On a Massachusetts conditional progress waiver,
+"Which form" asks whether you filed or recorded a notice of contract for the job (c. 254 § 2). A yes
+starts every later progress waiver on that job on the § 32(4) partial waiver, the form the statute
+spells out for a sub with a notice on record. A no starts it on the general form. Either way the reason
+is shown and you can switch. Whether a notice was properly filed, and whether any other waiver holds up
+on a Massachusetts job, is a question for a Massachusetts lawyer. Not legal advice.
+
+## Update, 2026-12-01: your own address, typed once
+
+Most of these forms ask who you are as well as who you worked for, and some ask more than your
+name. Michigan's waivers want your address and phone. Missouri's want the signer's address and phone.
+Florida's Notice to Owner, Michigan's and Ohio's notices of furnishing, and Arizona's preliminary
+notice all have an address blank. Wyoming's notice asks your "name, address and telephone number".
+California's preliminary notice asks for your company's name and address. The Texas lien affidavit
+asks for "the claimant's name, mailing address" (Prop. Code § 53.054(a)(7)). PayApps already filled in
+your company name, so the address was the line you typed again on every form.
+
+Now you save it once. An admin enters the company's mailing address and phone under **People and
+company → Company details**. From then on every waiver and notice starts with them: in the address
+and telephone blanks, and on the line under your name where a form asks for name and address in one
+blank. The Miller Act notice works the same way. You can still change the address on any single form,
+for example when a notice must give a branch office's address. Until an address is saved, a form that
+asks for one says where to save it. Forms that ask only for your name, such as the Texas notices of
+claim, still get only the name.
+
+What it does not do: it does not check the address, and it does not pick between a mailing address and
+a different physical address where the Texas affidavit asks for both. If yours differ, add the
+physical one on the affidavit. Not legal advice.

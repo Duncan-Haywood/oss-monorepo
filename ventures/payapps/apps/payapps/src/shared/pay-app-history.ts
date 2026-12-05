@@ -29,8 +29,12 @@ export const PAY_APP_EVENT_ACTIONS = [
   "quickbooks_invoice_sent",
   "quickbooks_payment_sent",
   "quickbooks_payment_marked",
+  "quickbooks_joint_share_sent",
+  "quickbooks_joint_share_marked",
   "quickbooks_credit_sent",
   "quickbooks_credit_marked",
+  "quickbooks_certificate_credit_sent",
+  "quickbooks_certificate_credit_marked",
   "quickbooks_interest_sent",
   "quickbooks_interest_marked",
   "waiver_created",
@@ -71,6 +75,9 @@ export interface PayAppEventData {
   state?: string;
   /** Owner's payment recorded on several applications at once: the other applications' numbers. */
   together?: number[];
+  /** A joint check: the supplier also named on it, and its share (src/shared/payments.ts). */
+  jointPayee?: string;
+  jointPayeeCents?: number | null;
 }
 
 const FIELD_LABELS: Record<string, string> = {
@@ -129,7 +136,10 @@ export function describePayAppEvent(
     case "payment_recorded": {
       const ref = d.reference ? ` (${d.reference})` : "";
       const paid = d.status === "paid" ? "; now paid in full" : "";
-      return `Payment of ${money(d.amountCents)} received ${d.date ?? ""}${ref} recorded${paid}`;
+      const joint = d.jointPayee
+        ? `, a joint check with ${d.jointPayee} (${money(d.jointPayeeCents ?? undefined)} to them),`
+        : "";
+      return `Payment of ${money(d.amountCents)} received ${d.date ?? ""}${ref}${joint} recorded${paid}`;
     }
     case "payment_deleted": {
       const ref = d.reference ? ` (${d.reference})` : "";
@@ -171,12 +181,20 @@ export function describePayAppEvent(
       return `Payment of ${money(d.amountCents)} sent to QuickBooks`;
     case "quickbooks_payment_marked":
       return `Payment of ${money(d.amountCents)} marked as already in QuickBooks`;
+    case "quickbooks_joint_share_sent":
+      return `Supplier's share of ${money(d.amountCents)} on a joint check sent to QuickBooks as a bill payment${d.note ? ` to ${d.note}` : ""}`;
+    case "quickbooks_joint_share_marked":
+      return `Supplier's share of ${money(d.amountCents)} on a joint check marked as already paid in QuickBooks${d.note ? ` (${d.note})` : ""}`;
     case "quickbooks_credit_sent": {
       const label = d.reason ? SHORT_REASON_LABELS[d.reason].toLowerCase() : "closed short";
       return `Balance of ${money(d.amountCents)} (${label}) sent to QuickBooks as a credit memo`;
     }
     case "quickbooks_credit_marked":
       return `Balance of ${money(d.amountCents)} closed short marked as already credited in QuickBooks`;
+    case "quickbooks_certificate_credit_sent":
+      return `GC's cut of ${money(d.amountCents)} on the certificate sent to QuickBooks as a credit memo (billed again on the next application)`;
+    case "quickbooks_certificate_credit_marked":
+      return `GC's cut of ${money(d.amountCents)} on the certificate marked as already credited in QuickBooks`;
     case "quickbooks_interest_sent":
       return `Late-payment interest of ${money(d.amountCents)} on ${app.toLowerCase()} sent to QuickBooks as invoice ${d.note ?? ""}`;
     case "quickbooks_interest_marked":

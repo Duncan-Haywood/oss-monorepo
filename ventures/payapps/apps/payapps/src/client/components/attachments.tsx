@@ -21,6 +21,7 @@ import {
   COMPANY_DOCUMENT_CATEGORY_LABELS,
   cameraPhotoName,
   DAILY_REPORT_CATEGORY_LABELS,
+  FL_NOTICE_CATEGORY_LABELS,
   formatBytes,
   INSURANCE_CATEGORY_LABELS,
   MAX_ATTACHMENTS_PER_CERTIFICATE,
@@ -34,11 +35,13 @@ import {
   MAX_ATTACHMENTS_PER_RFI,
   MAX_ATTACHMENTS_PER_SUBMITTAL,
   MAX_ATTACHMENTS_PER_TM_TICKET,
+  MILLER_NOTICE_CATEGORY_LABELS,
   PUNCH_CATEGORY_LABELS,
   packetTypeProblem,
   RFI_CATEGORY_LABELS,
   SUBMITTAL_CATEGORY_LABELS,
   TM_TICKET_CATEGORY_LABELS,
+  TX_NOTICE_CATEGORY_LABELS,
 } from "@shared/attachments";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
@@ -181,6 +184,35 @@ const HOLDERS = {
       "returned envelope. Keep a photo or scan of it here with the signed proof, so the whole record " +
       "is in one place if you record a lien. Files are private to your company.",
   },
+  millerNotice: {
+    labels: MILLER_NOTICE_CATEGORY_LABELS,
+    limit: { max: MAX_ATTACHMENTS_PER_NOTICE, noun: "notice" },
+    intro:
+      "The Miller Act asks for notice by a means that gives written, third-party verification of " +
+      "delivery (40 U.S.C. § 3133(b)(2)(A)), and that proof is what the surety asks for first. Keep " +
+      "the mailing receipt, the return receipt or carrier's delivery record, or the process " +
+      "server's proof here with a copy of the notice as sent. Files are private to your company.",
+  },
+  txNotice: {
+    labels: TX_NOTICE_CATEGORY_LABELS,
+    limit: { max: MAX_ATTACHMENTS_PER_NOTICE, noun: "notice" },
+    intro:
+      "Texas allows a notice in person, by certified mail, or by a traceable private delivery " +
+      "service that can confirm proof of receipt (Tex. Prop. Code § 53.003(b)). Keep the certified " +
+      "mail receipt, the return receipt or tracking record, and for a copy of the filed lien " +
+      "affidavit the file-stamped affidavit, here with a copy of the notice as sent. Files are " +
+      "private to your company.",
+  },
+  flNotice: {
+    labels: FL_NOTICE_CATEGORY_LABELS,
+    limit: { max: MAX_ATTACHMENTS_PER_NOTICE, noun: "notice" },
+    intro:
+      "A Notice to Owner mailed by registered, Global Express Guaranteed or certified mail within " +
+      "40 days counts as served the day it is mailed only if you keep the mail log (the USPS mail " +
+      "number, the name and address, and the USPS date stamp) or the USPS tracking records " +
+      "(Fla. Stat. § 713.18(2)(c)). Keep them here with the evidence of delivery, any envelope that " +
+      "came back, and a copy of the notice as served. Files are private to your company.",
+  },
   rfi: {
     labels: RFI_CATEGORY_LABELS,
     limit: { max: MAX_ATTACHMENTS_PER_RFI, noun: "RFI" },
@@ -197,6 +229,14 @@ const HOLDERS = {
       "Keep the certificate your agent sent (usually an ACORD 25) and any endorsements the " +
       "subcontract asks for with it. A draft pay application offers these files for its backup. " +
       "Files are private to your company.",
+  },
+  subCertificate: {
+    labels: INSURANCE_CATEGORY_LABELS,
+    limit: { max: MAX_ATTACHMENTS_PER_CERTIFICATE, noun: "certificate" },
+    intro:
+      "Keep the certificate the sub's agent sent (usually an ACORD 25) and the additional insured " +
+      "and waiver of subrogation endorsements your subcontract asks for, so the copy is at hand " +
+      "when your insurer's premium audit or the GC asks for it. Files are private to your company.",
   },
   companyDocument: {
     labels: COMPANY_DOCUMENT_CATEGORY_LABELS,

@@ -1028,6 +1028,38 @@ What it leaves alone:
 This was private-monorepo PR #328 (migration 0031). The pricing engine did not change. The count
 is an input that the estimator can edit, and the basis line on the quote still prints it.
 
+## A part you type in by hand now gets its CAD file
+
+Until 2026-11-28 a STEP or DXF reached a part in only two ways: when the RFQ was read and a
+part number matched the file name, or when a large file was measured later with "Measure". AI
+reading is off in the hosted app for now, so most parts are typed in by hand, and those never
+got their file. The file showed its size and holes under "Source", but the quote line started
+with an empty blank.
+
+Three ways in now:
+
+- **Typing the part number links the file.** When you save a part and its number has changed,
+  the app looks for a measured file whose name contains that number (`BRK-1001-revB.step` for
+  `BRK-1001`). This is the same rule the RFQ reader uses. If the RFQ has one part and one
+  measured file, the two are linked even without a number.
+- **Files can be added after the RFQ is made.** The RFQ page has an upload control under
+  "Source", for when the drawing or model arrives in a later email. A new file is linked to the
+  parts it names that have no file yet.
+- **Each part has a "CAD file" picker.** It lists the RFQ's measured files, plus "none", for a
+  file whose name doesn't carry the part number. Your choice stands. A later save with the same
+  part number doesn't change it, and an automatic link never replaces a file you picked.
+
+The picker accepts only a measured file on the same RFQ in the same shop. Anything else gets a
+400 error. As before, a quote that already exists is not changed: the link applies to quotes
+made after it.
+
+Checked how: four new worker tests (`test/worker/cad-hand-parts.test.ts`) cover linking by
+part number, a file uploaded after the part, keeping the estimator's choice (including "none"),
+and refusing another shop's file or a text file. A Playwright test (`19-cad-hand-part.spec.ts`)
+does it in a browser: it types a part in by hand, uploads a real STEP written by the CAD
+package's test writer, sees the picker select it, and gets a 4.25 × 3.25 in blank on the quote.
+The app's 869 unit and 330 worker tests pass.
+
 ## Next
 
 The next item on the flagship list (milestone 3) is reading tolerances, material and finish from

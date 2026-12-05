@@ -11,15 +11,14 @@
 //
 //   node platform/pages/description-length.mjs           # report
 //   node platform/pages/description-length.mjs --write   # rewrite the baseline
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { decode, ignored, REPO } from './title-length.mjs';
+import { decode, htmlPages, REPO } from './title-length.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 export const BASELINE_PATH = join(HERE, 'description-length-baseline.json');
 export const MAX = 160;
-const SKIP = new Set(['node_modules', '.next', '.git']);
 
 // Length a reader sees, or null when the page has no description or is noindex.
 export function descriptionLength(htmlText) {
@@ -30,24 +29,11 @@ export function descriptionLength(htmlText) {
   return t ? [...t].length : null;
 }
 
-function* pages(dir) {
-  for (const e of readdirSync(dir, { withFileTypes: true })) {
-    if (SKIP.has(e.name)) continue;
-    const p = join(dir, e.name);
-    if (e.isDirectory()) yield* pages(p);
-    else if (e.isFile() && e.name.endsWith('.html')) yield p;
-  }
-}
-
 // { 'ventures/x/page.html': length } for every venture page over `max`, as
 // measured by `measure` (og-description-length.mjs passes its own).
 export function scan(root = join(REPO, 'ventures'), max = MAX, measure = descriptionLength) {
   const out = {};
-  const skip = ignored(root);
-  for (const f of pages(root)) {
-    if (skip.has(f)) continue;
-    const text = readFileSync(f, 'utf8');
-    if (!/<html/i.test(text)) continue;
+  for (const [f, text] of htmlPages(root)) {
     const n = measure(text);
     if (n !== null && n > max) out[relative(REPO, f).split('\\').join('/')] = n;
   }

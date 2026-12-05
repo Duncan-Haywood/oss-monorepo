@@ -3,8 +3,9 @@
 // Our own layout and wording: it does not reproduce AIA form text or layout, and says so on every page.
 
 import type { LineQuantityDto } from "@shared/api/types";
+import { contactLine } from "@shared/company-contact";
 import { formatBps } from "@shared/money";
-import { lineRatesNote } from "@shared/payapp-math";
+import { certificateGapNote, lineRatesNote } from "@shared/payapp-math";
 import { formatQuantity, formatUnitPrice } from "@shared/unit-price";
 import {
   type ApplicationDocumentData,
@@ -55,13 +56,47 @@ function footer(page: PdfPage, data: ApplicationDocumentData, label: string) {
   });
 }
 
-function draftBanner(page: PdfPage, data: ApplicationDocumentData) {
+/**
+ * The mark on a pencil draft: the copy a GC asks for before the official application, to review and
+ * mark up (src/shared/pencil-review.ts). Only a draft can carry it.
+ */
+export const PENCIL_DRAFT_MARK = "PENCIL DRAFT - FOR GC REVIEW, NOT FOR PAYMENT";
+
+export interface ApplicationPdfOptions {
+  /** Print a draft as the pencil copy for the GC's review (ignored once submitted). */
+  pencil?: boolean;
+}
+
+function draftMark(data: ApplicationDocumentData, opts: ApplicationPdfOptions): string | null {
+  if (data.payApp.status !== "draft") return null;
+  return opts.pencil ? PENCIL_DRAFT_MARK : "DRAFT - NOT SUBMITTED";
+}
+
+function draftBanner(page: PdfPage, data: ApplicationDocumentData, opts: ApplicationPdfOptions) {
   const marks = [
     data.project.sample ? SAMPLE_APPLICATION_MARK : null,
-    data.payApp.status === "draft" ? "DRAFT - NOT SUBMITTED" : null,
+    draftMark(data, opts),
   ].filter(Boolean);
   if (!marks.length) return;
   page.text(page.width - M, 30, marks.join("  |  "), { size: 9, font: "bold", align: "right" });
+}
+
+/**
+ * The contractor's saved address and phone on one small line under "From (contractor)": the
+ * address and phone when both fit, else the address alone (shortened if it must be). Nothing when
+ * the company has saved neither, so the block looks as it did before company-address-prefill.
+ */
+export function contractorContact(
+  page: PdfPage,
+  x: number,
+  y: number,
+  contractor: { mailingAddress?: string | null; phone?: string | null },
+  w: number,
+) {
+  const { address, full } = contactLine(contractor);
+  if (!full) return;
+  const text = textWidth(full, 7) <= w || !address ? full : address;
+  page.text(x, y, fitText(text, w, 7), { size: 7 });
 }
 
 function labelValue(page: PdfPage, x: number, y: number, label: string, value: string, w: number) {
@@ -69,12 +104,12 @@ function labelValue(page: PdfPage, x: number, y: number, label: string, value: s
   page.text(x, y + 11, fitText(value || "-", w, 9.5, "bold"), { size: 9.5, font: "bold" });
 }
 
-function summaryPage(doc: PdfDocument, data: ApplicationDocumentData) {
+function summaryPage(doc: PdfDocument, data: ApplicationDocumentData, opts: ApplicationPdfOptions) {
   const page = doc.addPage(612, 792);
   const { project, payApp, contractor } = data;
   const s = data.computed.summary;
   const sp = project.notaryBlock ? SPACING.notary : SPACING.normal;
-  draftBanner(page, data);
+  draftBanner(page, data, opts);
   page.text(M, 46, "Contractor's Application for Payment", { size: 16, font: "bold" });
   page.text(M, 62, "Summary of contract, change orders, work to date and retainage", { size: 8.5 });
 
@@ -86,6 +121,7 @@ function summaryPage(doc: PdfDocument, data: ApplicationDocumentData) {
   const attn = attentionLine(project);
   if (attn) page.text(M + 8, y + 21, fitText(attn, colW - 16, 7), { size: 7 });
   labelValue(page, M + 8 + colW, y, "From (contractor)", contractor.name, colW - 16);
+  contractorContact(page, M + 8 + colW, y + 21, contractor, colW - 16);
   labelValue(page, M + 8 + 2 * colW, y, "Application no.", String(payApp.number), colW - 16);
   y += 30;
   labelValue(
@@ -138,7 +174,9 @@ function summaryPage(doc: PdfDocument, data: ApplicationDocumentData) {
     ["6", "Total earned less retainage (line 4 - 5)", s.totalEarnedLessRetainageCents, true],
     [
       "7",
-      "Less previous certificates for payment (line 6 of prior application)",
+      s.previousCertificateGapCents !== 0
+        ? "Less previous certificates for payment (amounts certified)"
+        : "Less previous certificates for payment (line 6 of prior application)",
       s.lessPreviousCertificatesCents,
     ],
     ["8", "CURRENT PAYMENT DUE (line 6 - 7)", s.currentPaymentDueCents, true],
@@ -157,6 +195,14 @@ function summaryPage(doc: PdfDocument, data: ApplicationDocumentData) {
     page.text(M + 34, y, label, { size: 9.5, font });
     page.text(amountX, y, `$${fmtAmount(cents)}`, { size: 9.5, font, align: "right" });
     page.line(M, y + 6, 612 - M, y + 6, 0.2);
+  }
+  const gapNote = certificateGapNote(s.previousCertificateGapCents);
+  if (gapNote) {
+    y += 3; // clear of line 9's rule
+    for (const l of wrapText(gapNote, 612 - 2 * M - 12, 7.5).slice(0, 2)) {
+      y += 11;
+      page.text(M + 6, y, l, { size: 7.5 });
+    }
   }
   const own = lineRatesNote(s.lineRates);
   if (own) {
@@ -272,7 +318,34 @@ const COLS: Col[] = [
   { key: "I", title: "Retainage", w: 60, align: "right" },
 ];
 
-function continuationPages(doc: PdfDocument, data: ApplicationDocumentData) {
+/**
+ * The continuation sheet's rows split into pages of at most `perPage`, never starting a page with a
+ * line's quantity row (`isSub`): a page that would end between a unit-price line and its quantities
+ * ends one row early, so the quantities print under their line. Always at least one page. Exported
+ * for the tests.
+ */
+export function continuationChunks<T>(
+  rows: readonly T[],
+  perPage: number,
+  isSub: (r: T) => boolean,
+) {
+  const chunks: T[][] = [];
+  let i = 0;
+  do {
+    let end = Math.min(i + perPage, rows.length);
+    const next = rows[end];
+    if (end < rows.length && next !== undefined && isSub(next) && end - 1 > i) end--;
+    chunks.push(rows.slice(i, end));
+    i = end;
+  } while (i < rows.length);
+  return chunks;
+}
+
+function continuationPages(
+  doc: PdfDocument,
+  data: ApplicationDocumentData,
+  opts: ApplicationPdfOptions,
+) {
   const W = 792;
   const H = 612;
   const rowH = 15;
@@ -317,14 +390,12 @@ function continuationPages(doc: PdfDocument, data: ApplicationDocumentData) {
   const headerH = 42;
   const bodyTop = headerTop + headerH;
   const perPage = Math.floor((H - bodyTop - 70) / rowH);
-  const chunks: string[][][] = [];
-  for (let i = 0; i < Math.max(rows.length, 1); i += perPage)
-    chunks.push(rows.slice(i, i + perPage));
+  const chunks = continuationChunks(rows, perPage, (r) => subRows.has(r));
   const pageCount = chunks.length;
 
   chunks.forEach((chunk, pageIndex) => {
     const page = doc.addPage(W, H);
-    draftBanner(page, data);
+    draftBanner(page, data, opts);
     page.text(M, 46, "Continuation Sheet", { size: 14, font: "bold" });
     page.text(
       M,
@@ -404,12 +475,16 @@ export function quantityNote(q: LineQuantityDto): string {
   return `${period}${toDate} @ ${formatUnitPrice(q.unitPriceMicros)}`;
 }
 
-export function applicationPdf(data: ApplicationDocumentData): Uint8Array {
+export function applicationPdf(
+  data: ApplicationDocumentData,
+  opts: ApplicationPdfOptions = {},
+): Uint8Array {
+  const pencil = opts.pencil === true && data.payApp.status === "draft";
   const doc = new PdfDocument({
-    title: `Application for Payment #${data.payApp.number} - ${data.project.name}`,
+    title: `${pencil ? "Pencil draft of " : ""}Application for Payment #${data.payApp.number} - ${data.project.name}`,
     producer: "PayApps",
   });
-  summaryPage(doc, data);
-  continuationPages(doc, data);
+  summaryPage(doc, data, opts);
+  continuationPages(doc, data, opts);
   return doc.toBytes();
 }

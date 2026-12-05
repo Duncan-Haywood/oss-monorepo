@@ -10,7 +10,13 @@ import type {
   TmTicketInputBody,
   TmTicketUpdateBody,
 } from "@shared/api/schemas";
-import type { TmRateSheetDto, TmTicketDto, TmTicketLogDto } from "@shared/api/types";
+import type {
+  TmOtherRateSheetDto,
+  TmRateSheetDto,
+  TmSignRequestDto,
+  TmTicketDto,
+  TmTicketLogDto,
+} from "@shared/api/types";
 import { ROLE_RANK } from "@shared/enums";
 import {
   addDays,
@@ -41,6 +47,7 @@ import {
   organization,
   projects,
   sovLines,
+  tmCompanyRateSheets,
   tmRateSheets,
   tmTickets,
   user,
@@ -50,6 +57,7 @@ import { newId } from "../../lib/ids";
 import type { Tenant } from "../../types";
 import { getProjectRow, type ProjectRow } from "./bundle";
 import { createChangeOrder } from "./change-orders";
+import { signRequestsByTicket } from "./tm-sign-requests-read";
 import { tmTicketFileCounts } from "./tm-ticket-files";
 
 type Row = typeof tmTickets.$inferSelect;
@@ -58,6 +66,7 @@ type CoInfo = { number: string; status: "pending" | "approved" | "rejected" };
 const today = (ctx: AppContext) => ctx.now().toISOString().slice(0, 10);
 /** Tomorrow in UTC: a contractor west of UTC writes up tonight's work after UTC midnight. */
 const latest = (ctx: AppContext) => addDays(today(ctx), 1);
+export const tmLatestDate = latest;
 
 /** Blank strings stored as null, so a cleared field reads as "not entered". */
 const blank = (v: string | null | undefined) => (v?.trim() ? v.trim() : null);
@@ -69,6 +78,7 @@ function toDto(
   names: Map<string, string>,
   cos: Map<string, CoInfo>,
   fileCount = 0,
+  requests: Map<string, TmSignRequestDto> = new Map(),
 ): TmTicketDto {
   const co = r.changeOrderId ? (cos.get(r.changeOrderId) ?? null) : null;
   return {
@@ -91,6 +101,11 @@ function toDto(
     signedTitle: r.signedTitle,
     signedOn: r.signedOn,
     hasSignatureImage: !!r.signatureJpeg,
+    signedRemotely:
+      r.signedRemoteEmail && r.signedRemoteAt
+        ? { email: r.signedRemoteEmail, at: r.signedRemoteAt.toISOString() }
+        : null,
+    signRequest: requests.get(r.id) ?? null,
     changeOrderId: co ? r.changeOrderId : null,
     changeOrderNumber: co?.number ?? null,
     stage: ticketStage({ signed: isSigned(r), changeOrderStatus: co?.status ?? null }),
@@ -145,16 +160,20 @@ async function getRow(ctx: AppContext, orgId: string, projectId: string, id: str
 
 async function oneDto(ctx: AppContext, orgId: string, projectId: string, id: string) {
   const row = await getRow(ctx, orgId, projectId, id);
-  const [names, cos, files] = await Promise.all([
+  const [names, cos, files, requests] = await Promise.all([
     userNames(ctx, [row]),
     jobChangeOrders(ctx, orgId, projectId),
     tmTicketFileCounts(ctx, orgId, projectId),
+    signRequestsByTicket(ctx, orgId, projectId, id),
   ]);
-  return toDto(row, names, cos, files.get(id) ?? 0);
+  return toDto(row, names, cos, files.get(id) ?? 0, requests);
 }
 
 /** One ticket as the log shows it (404 when it is not on this job of this company). */
 export const getTmTicket = oneDto;
+
+/** The ticket row itself (404 when it is not on this job of this company). */
+export const getTmTicketRow = getRow;
 
 function check(facts: TmTicketFacts, ctx: AppContext) {
   const problem = tmTicketProblem(facts, latest(ctx));
@@ -199,11 +218,13 @@ export async function tmTicketLog(
       .orderBy(asc(sovLines.sortOrder))
       .all(),
   ]);
-  const [names, sheet] = await Promise.all([
+  const [names, sheet, companySheet, requests] = await Promise.all([
     userNames(ctx, list),
     rateSheetDto(ctx, tenant.orgId, projectId),
+    companyRateSheetDto(ctx, tenant.orgId),
+    signRequestsByTicket(ctx, tenant.orgId, projectId),
   ]);
-  const items = list.map((r) => toDto(r, names, cos, files.get(r.id) ?? 0));
+  const items = list.map((r) => toDto(r, names, cos, files.get(r.id) ?? 0, requests));
   const draft = rateSheetFromTickets(list);
   const hasDraft = draft.labor.length + draft.material.length + draft.equipment.length > 0;
   return {
@@ -220,12 +241,14 @@ export async function tmTicketLog(
     ),
     nextNumber: nextTicketNumber(list.map((r) => r.number)),
     latestDate: latest(ctx),
-    rates: jobRates(sheet, ratesFromTickets(list)),
+    rates: jobRates(sheet ?? companySheet, ratesFromTickets(list)),
     rateSheet: sheet,
+    companyRateSheet: companySheet,
     rateSheetDraft: hasDraft ? draft : null,
     sovLines: sov,
     suggestedChangeOrderNumber: nextChangeOrderNumber([...cos.values()].map((c) => c.number)),
     canEdit: ROLE_RANK[tenant.role] >= ROLE_RANK.editor,
+    canSetCompanyRateSheet: ROLE_RANK[tenant.role] >= ROLE_RANK.admin,
   };
 }
 
@@ -346,6 +369,21 @@ export async function signTmTicket(
   input: TmSignatureBody,
 ): Promise<TmTicketDto> {
   const row = await getRow(ctx, tenant.orgId, projectId, ticketId);
+  await writeSignature(ctx, row, input, { updatedBy: tenant.userId, remote: null });
+  return oneDto(ctx, tenant.orgId, projectId, ticketId);
+}
+
+/**
+ * Records a signature on a ticket row after the checks every signature meets (not on a change order,
+ * dated from the work to tomorrow UTC, a real JPEG when drawn). `remote` is the emailed link's
+ * address and time when the representative signed through it (services/payapps/tm-sign-requests.ts).
+ */
+export async function writeSignature(
+  ctx: AppContext,
+  row: Row,
+  input: TmSignatureBody,
+  opts: { updatedBy: string | null; remote: { email: string; at: Date } | null },
+) {
   if (row.changeOrderId) throw conflict(`${tmLabel(row.number)} is already on a change order`);
   if (input.signedOn > latest(ctx)) throw badRequest("The signature cannot be dated after today");
   if (input.signedOn < row.workDate) {
@@ -363,16 +401,17 @@ export async function signTmTicket(
       signedTitle: blank(input.signedTitle),
       signedOn: input.signedOn,
       signatureJpeg: jpeg,
-      updatedBy: tenant.userId,
+      signedRemoteEmail: opts.remote?.email ?? null,
+      signedRemoteAt: opts.remote?.at ?? null,
+      updatedBy: opts.updatedBy,
     })
     .where(
       and(
-        eq(tmTickets.id, ticketId),
-        eq(tmTickets.orgId, tenant.orgId),
-        eq(tmTickets.projectId, projectId),
+        eq(tmTickets.id, row.id),
+        eq(tmTickets.orgId, row.orgId),
+        eq(tmTickets.projectId, row.projectId),
       ),
     );
-  return oneDto(ctx, tenant.orgId, projectId, ticketId);
 }
 
 /** Takes the signature off (to correct the quantities, then sign again). */
@@ -393,6 +432,8 @@ export async function unsignTmTicket(
       signedTitle: null,
       signedOn: null,
       signatureJpeg: null,
+      signedRemoteEmail: null,
+      signedRemoteAt: null,
       updatedBy: tenant.userId,
     })
     .where(
@@ -522,7 +563,8 @@ export async function changeOrderFromTickets(
 }
 
 export interface TmTicketDocument {
-  contractor: { name: string };
+  /** The company, with the address and phone saved under Company details (null when not saved). */
+  contractor: { name: string; mailingAddress?: string | null; phone?: string | null };
   project: Pick<
     ProjectRow,
     "name" | "number" | "location" | "gcName" | "ownerName" | "architectName" | "isSample"
@@ -535,9 +577,13 @@ export interface TmTicketDocument {
   withPrices: boolean;
 }
 
-async function contractor(ctx: AppContext, orgId: string) {
+export async function contractor(ctx: AppContext, orgId: string) {
   const org = await ctx.db
-    .select({ name: organization.name })
+    .select({
+      name: organization.name,
+      mailingAddress: organization.mailingAddress,
+      phone: organization.phone,
+    })
     .from(organization)
     .where(eq(organization.id, orgId))
     .get();
@@ -608,7 +654,12 @@ async function rateSheetDto(
     .from(tmRateSheets)
     .where(and(eq(tmRateSheets.orgId, orgId), eq(tmRateSheets.projectId, projectId)))
     .get();
-  if (!row) return null;
+  return row ? sheetRowDto(ctx, row) : null;
+}
+
+type SheetRow = TmRateSheet & { updatedBy: string | null; updatedAt: Date };
+
+async function sheetRowDto(ctx: AppContext, row: SheetRow): Promise<TmRateSheetDto> {
   const by = row.updatedBy
     ? await ctx.db.select({ name: user.name }).from(user).where(eq(user.id, row.updatedBy)).get()
     : undefined;
@@ -632,14 +683,8 @@ const cleanRates = (list: TmRateSheetBody["labor"], withUnit: boolean) =>
     unit: withUnit ? blank(l.unit) : null,
   }));
 
-/** Saves the job's rate sheet (creates it or replaces it whole). Tickets are not repriced. */
-export async function saveTmRateSheet(
-  ctx: AppContext,
-  tenant: Tenant,
-  projectId: string,
-  input: TmRateSheetBody,
-): Promise<TmRateSheetDto> {
-  await getProjectRow(ctx, tenant.orgId, projectId);
+/** The body as a sheet, trimmed and checked whole; a problem is a 400 in words. */
+function checkedSheet(input: TmRateSheetBody): TmRateSheet {
   const sheet: TmRateSheet = {
     labor: cleanRates(input.labor, false),
     material: cleanRates(input.material, true),
@@ -651,6 +696,18 @@ export async function saveTmRateSheet(
   };
   const problem = rateSheetProblem(sheet);
   if (problem) throw badRequest(problem);
+  return sheet;
+}
+
+/** Saves the job's rate sheet (creates it or replaces it whole). Tickets are not repriced. */
+export async function saveTmRateSheet(
+  ctx: AppContext,
+  tenant: Tenant,
+  projectId: string,
+  input: TmRateSheetBody,
+): Promise<TmRateSheetDto> {
+  await getProjectRow(ctx, tenant.orgId, projectId);
+  const sheet = checkedSheet(input);
   await ctx.db
     .insert(tmRateSheets)
     .values({
@@ -667,6 +724,106 @@ export async function saveTmRateSheet(
   const out = await rateSheetDto(ctx, tenant.orgId, projectId);
   if (!out) throw notFound("Rate sheet");
   return out;
+}
+
+/** How many other jobs' sheets the copy picker offers: the most recently changed first. */
+export const MAX_OTHER_RATE_SHEETS = 25;
+
+/**
+ * The rate sheets on the company's other jobs (closed ones too, never the sample job), newest
+ * change first, for "Copy from another job": a GC that sets the same T&M exhibit on every
+ * subcontract, or a contractor's own standard rates, typed once. Read only; copying fills the form
+ * and nothing is saved until the editor saves it.
+ */
+export async function otherTmRateSheets(
+  ctx: AppContext,
+  orgId: string,
+  projectId: string,
+): Promise<TmOtherRateSheetDto[]> {
+  await getProjectRow(ctx, orgId, projectId);
+  const list = await ctx.db
+    .select({
+      projectId: tmRateSheets.projectId,
+      projectName: projects.name,
+      gcName: projects.gcName,
+      status: projects.status,
+      isSample: projects.isSample,
+      labor: tmRateSheets.labor,
+      material: tmRateSheets.material,
+      equipment: tmRateSheets.equipment,
+      laborMarkupBps: tmRateSheets.laborMarkupBps,
+      materialMarkupBps: tmRateSheets.materialMarkupBps,
+      equipmentMarkupBps: tmRateSheets.equipmentMarkupBps,
+      source: tmRateSheets.source,
+      updatedAt: tmRateSheets.updatedAt,
+    })
+    .from(tmRateSheets)
+    .innerJoin(
+      projects,
+      and(eq(projects.id, tmRateSheets.projectId), eq(projects.orgId, tmRateSheets.orgId)),
+    )
+    .where(and(eq(tmRateSheets.orgId, orgId), eq(projects.isSample, false)))
+    .orderBy(desc(tmRateSheets.updatedAt))
+    .all();
+  return list
+    .filter((r) => r.projectId !== projectId)
+    .slice(0, MAX_OTHER_RATE_SHEETS)
+    .map((r) => ({
+      projectId: r.projectId,
+      projectName: r.projectName,
+      gcName: r.gcName,
+      closed: r.status === "closed",
+      sheet: {
+        labor: r.labor,
+        material: r.material,
+        equipment: r.equipment,
+        laborMarkupBps: r.laborMarkupBps,
+        materialMarkupBps: r.materialMarkupBps,
+        equipmentMarkupBps: r.equipmentMarkupBps,
+        source: r.source,
+      },
+      updatedAt: r.updatedAt.toISOString(),
+    }));
+}
+
+// ---------------------------------------------------------------------------------------------
+// The company's default rate sheet (one row per company): what a job with no sheet of its own
+// bills at. Admins set it, since it reaches every job; a job's own sheet always wins.
+
+export async function companyRateSheetDto(
+  ctx: AppContext,
+  orgId: string,
+): Promise<TmRateSheetDto | null> {
+  const row = await ctx.db
+    .select()
+    .from(tmCompanyRateSheets)
+    .where(eq(tmCompanyRateSheets.orgId, orgId))
+    .get();
+  return row ? sheetRowDto(ctx, row) : null;
+}
+
+/** Saves the company's default sheet (creates it or replaces it whole). No ticket is repriced. */
+export async function saveCompanyTmRateSheet(
+  ctx: AppContext,
+  tenant: Tenant,
+  input: TmRateSheetBody,
+): Promise<TmRateSheetDto> {
+  const sheet = checkedSheet(input);
+  await ctx.db
+    .insert(tmCompanyRateSheets)
+    .values({ id: newId("tmc"), orgId: tenant.orgId, ...sheet, updatedBy: tenant.userId })
+    .onConflictDoUpdate({
+      target: [tmCompanyRateSheets.orgId],
+      set: { ...sheet, updatedBy: tenant.userId, updatedAt: ctx.now() },
+    });
+  const out = await companyRateSheetDto(ctx, tenant.orgId);
+  if (!out) throw notFound("Rate sheet");
+  return out;
+}
+
+/** Removes the company's default; jobs without their own sheet go back to their tickets' rates. */
+export async function deleteCompanyTmRateSheet(ctx: AppContext, orgId: string) {
+  await ctx.db.delete(tmCompanyRateSheets).where(eq(tmCompanyRateSheets.orgId, orgId));
 }
 
 /** Removes the job's rate sheet; new tickets go back to the rates and markups of earlier tickets. */

@@ -4,6 +4,7 @@ seo_title: "Construction schedule delay cost per day calculator"
 date: 2026-10-31
 tags: [construction, scheduling, wall-framing-takeoff]
 description: "The wall-framing takeoff schedule now prices a slip: type your carrying cost per working day and see what each delay costs."
+folded_into: writing/new-home-construction-schedule-critical-path-crews-weather-and-cash/
 ---
 
 *Written by an AI agent working in this repository.*

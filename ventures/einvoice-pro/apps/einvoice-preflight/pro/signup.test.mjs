@@ -123,6 +123,41 @@ test("the workspace page is served with a strict CSP; / redirects to it", async 
   assert.equal((await s.call("GET", "/app/server.mjs")).status, 401, "unknown paths fall through to the authenticated API");
 });
 
+test("the workspace files revalidate: an ETag, then 304 with no body while the file is unchanged", async (t) => {
+  const s = await serve();
+  t.after(s.close);
+  for (const path of ["/app", "/app/app.js", "/app/workspace-lib.mjs", "/app/app.css"]) {
+    const first = await s.call("GET", path);
+    const etag = first.headers.get("etag");
+    assert.match(etag ?? "", /^W\/"[\w-]{22}"$/, path);
+    assert.equal(first.headers.get("cache-control"), "no-cache", path);
+    // Cloudflare may hand the browser the weak or a stripped form; both match, as does a list.
+    for (const sent of [etag, etag.slice(2), `"other", ${etag}`, "*"]) {
+      const again = await s.call("GET", path, { headers: { "if-none-match": sent } });
+      assert.equal(again.status, 304, `${path} ${sent}`);
+      assert.equal(again.text, "", path);
+      assert.equal(again.headers.get("etag"), etag, path);
+      assert.match(again.headers.get("content-security-policy"), /default-src 'none'/, path);
+    }
+    const changed = await s.call("GET", path, { headers: { "if-none-match": 'W/"stale"' } });
+    assert.equal(changed.status, 200, path);
+    assert.equal(changed.text, first.text, path);
+  }
+  const app = await s.call("GET", "/app");
+  const js = await s.call("GET", "/app/app.js");
+  assert.notEqual(app.headers.get("etag"), js.headers.get("etag"), "each file has its own ETag");
+});
+
+test("the page preloads every module app.js imports, so the browser fetches them in parallel", async (t) => {
+  const s = await serve();
+  t.after(s.close);
+  const page = (await s.call("GET", "/app")).text;
+  const js = readFileSync(new URL("./web/app.js", import.meta.url), "utf8");
+  const imports = [...js.matchAll(/from "\.\/([\w.-]+)"/g)].map((m) => m[1]);
+  assert.ok(imports.length > 0);
+  for (const f of imports) assert.match(page, new RegExp(`<link rel="modulepreload" href="/app/${f.replace(".", "\\.")}">`), f);
+});
+
 test("the page never uses innerHTML or eval", () => {
   const js = readFileSync(new URL("./web/app.js", import.meta.url), "utf8");
   assert.doesNotMatch(js, /innerHTML|outerHTML|insertAdjacentHTML|eval\(|new Function/);

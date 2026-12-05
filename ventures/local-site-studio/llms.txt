@@ -14,7 +14,7 @@ Nothing here is legal, tax, financial or professional advice. Prices below are t
 
 - Starter: $500 one-time setup.
 - Growth: $500 setup plus $99 per month (automated marketing posts and emails).
-- Complete: $500 setup plus $199 per month (adds an AI phone agent).
+- Complete: $500 setup plus $199 per month (adds an AI phone-agent call script and FAQ pack; live call answering is not available yet).
 - Commerce add-on: $300 setup, stacks on any tier, catalog up to 50 SKUs.
 - Accessibility evidence job for EU shops under the European Accessibility Act: EUR 900 to 1,800 fixed price, optional monitored re-test EUR 49 to 99 per month. The deliverable is a dated record of what was tested, changed and left open, not a compliance certificate; the customer publishes any accessibility statement under their own name.
 

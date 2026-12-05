@@ -175,6 +175,10 @@ for (const [name, make] of Object.entries(BACKENDS)) {
       for (let i = 0; i < 5; i++) runs.push(await s.addRun(a.id, emptyRun(c1.id, { lang: i % 2 ? "fr" : "de" })));
       await s.addRun(a.id, emptyRun(c2.id));
       assert.deepEqual(await s.getRun(a.id, c1.id, runs[2].id), runs[2], "round-trips totals and files");
+      assert.equal("jobs" in (await s.getRun(a.id, c1.id, runs[2].id)), false, "a run with no jobs reads back without the field");
+      const jobs = [{ file: "SR-1.xml", status: "check", rules: ["PRO-JOB-001"], settles: ["AR-1.xml", "AR-2.xml"], missing: 1 }];
+      const withJobs = await s.addRun(a.id, emptyRun(c2.id, { jobs }));
+      assert.deepEqual((await s.getRun(a.id, c2.id, withJobs.id)).jobs, jobs, "round-trips the batch's jobs (pro/progress.mjs RunJob)");
       assert.equal(await s.getRun(b.id, c1.id, runs[2].id), null);
       assert.equal(await s.getRun(a.id, c2.id, runs[2].id), null, "run must belong to the client named");
 
@@ -194,8 +198,41 @@ for (const [name, make] of Object.entries(BACKENDS)) {
       assert.equal(await s.deleteClient(a.id, c1.id), true);
       assert.equal(await s.getClient(a.id, c1.id), null);
       assert.deepEqual((await s.listRuns(a.id, c1.id)).items, [], "history goes with the client");
-      assert.equal((await s.listRuns(a.id, c2.id)).items.length, 1, "other clients' history stays");
+      assert.equal((await s.listRuns(a.id, c2.id)).items.length, 2, "other clients' history stays");
       assert.equal(await s.deleteClient(a.id, c1.id), false);
+    });
+
+    test("client upload links: one per client, found by hash until expiry, gone with the client", async () => {
+      let t = Date.parse("2026-12-01T10:00:00Z");
+      const now = () => new Date((t += 1000));
+      const s = await make(now);
+      const a = await s.createAccount({ name: "A" });
+      const b = await s.createAccount({ name: "B" });
+      const c = await s.createClient(a.id, { name: "Kunde" });
+      assert.equal(await s.getUploadLink(a.id, c.id), null);
+      assert.equal(await s.setUploadLink(b.id, c.id, { hash: "h0", expiresAt: "2027-01-01T00:00:00.000Z" }), null, "not B's client");
+      const l1 = await s.setUploadLink(a.id, c.id, { hash: "h1", expiresAt: "2027-01-01T00:00:00.000Z" });
+      assert.deepEqual(Object.keys(l1).sort(), ["clientId", "createdAt", "expiresAt", "lastUsedAt"], "no hash in what is read back");
+      assert.equal(l1.lastUsedAt, null);
+      assert.equal(await s.getUploadLink(b.id, c.id), null);
+      assert.deepEqual(await s.findUploadLinkByHash("h1"), { accountId: a.id, clientId: c.id, expiresAt: "2027-01-01T00:00:00.000Z" });
+      assert.ok((await s.getUploadLink(a.id, c.id)).lastUsedAt, "a lookup records its use");
+      await s.setUploadLink(a.id, c.id, { hash: "h2", expiresAt: "2027-01-01T00:00:00.000Z" });
+      assert.equal(await s.findUploadLinkByHash("h1"), null, "replaced");
+      assert.equal((await s.getUploadLink(a.id, c.id)).lastUsedAt, null);
+      assert.equal(await s.deleteUploadLink(b.id, c.id), false);
+      assert.ok(await s.findUploadLinkByHash("h2"));
+      assert.equal(await s.deleteUploadLink(a.id, c.id), true);
+      assert.equal(await s.deleteUploadLink(a.id, c.id), false);
+      assert.equal(await s.findUploadLinkByHash("h2"), null);
+      await s.setUploadLink(a.id, c.id, { hash: "h3", expiresAt: new Date(t + 5000).toISOString() });
+      assert.ok(await s.findUploadLinkByHash("h3"));
+      t += 10_000;
+      assert.equal(await s.findUploadLinkByHash("h3"), null, "expired");
+      assert.ok(await s.getUploadLink(a.id, c.id), "an expired link is still shown to the firm");
+      await s.setUploadLink(a.id, c.id, { hash: "h4", expiresAt: "2027-01-01T00:00:00.000Z" });
+      assert.equal(await s.deleteClient(a.id, c.id), true);
+      assert.equal(await s.findUploadLinkByHash("h4"), null, "deleted with its client");
     });
 
     test("metering: an invoice counts once per account and month; explained once per invoice", async () => {

@@ -11,11 +11,18 @@ import type {
   RateCardDto,
   RemovalRateDto,
   ShopSettingsDto,
+  WorkOrderPreviewDto,
 } from "@shared/api";
 import { defaultFalloutBpsFromText } from "@shared/costing";
 import { CURRENCY_NAMES, SHOP_CURRENCIES } from "@shared/currency";
 import { isCuttingMachine } from "@shared/cut-speed-import";
 import { isDrillingMachine, MACHINE_KINDS, ROUGHING_MACHINE_KINDS } from "@shared/enums";
+import {
+  FOLLOW_UP_PLACEHOLDER_HELP,
+  FOLLOW_UP_PLACEHOLDERS,
+  followUpTemplateError,
+  MAX_FOLLOW_UP_TEMPLATE,
+} from "@shared/follow-up-template";
 import { type BarSetup, blankCheckText } from "@shared/material-bar-setup";
 import {
   ageText,
@@ -31,10 +38,12 @@ import {
 } from "@shared/material-price";
 import { moveText, PRICE_IMPACT_THRESHOLDS } from "@shared/material-price-impact";
 import { quoteLabel } from "@shared/quote-label";
+import { SAMPLE_RATE_WORDS } from "@shared/sample-rate-card";
 import { knownTimeZones } from "@shared/time-zone";
+import { FIRST_WORK_ORDER } from "@shared/work-order";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Fragment, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Badge, Button, Card, ErrorText, Field, Input, Select, Textarea } from "../components/ui";
 import {
   api,
@@ -88,6 +97,7 @@ export function RateCardPage() {
         settings={card.data.settings}
         admin={admin}
       />
+      <SampleRateCard orgId={orgId} card={card.data} admin={admin} />
       {admin && <RateCardImport orgId={orgId} card={card.data} />}
       <MachinesCard orgId={orgId} rows={card.data.machines} admin={admin} />
       <MaterialsCard
@@ -123,6 +133,104 @@ export function RateCardPage() {
   );
 }
 
+/** A row that still carries a sample rate (shared/sample-rate-card.ts). */
+function SampleBadge({ row }: { row: { isSample?: boolean; active: boolean } }) {
+  if (!row.isSample || !row.active) return null;
+  return <Badge tone="amber">sample rate</Badge>;
+}
+
+/**
+ * The sample rate card (services/ratecard/sample.ts): offered to an admin while the card has no
+ * active machine or material, then a notice while any active row still carries a sample rate, with
+ * a way to retire what is left of it.
+ */
+function SampleRateCard({
+  orgId,
+  card,
+  admin,
+}: {
+  orgId: string;
+  card: RateCardDto;
+  admin: boolean;
+}) {
+  const invalidate = async () => {
+    await queryClient.invalidateQueries({ queryKey: ["rate-card", orgId] });
+    await queryClient.invalidateQueries({ queryKey: ["rfq", orgId] });
+  };
+  const add = useMutation({
+    mutationFn: () => api(orgApi(orgId, "/rate-card/sample"), { method: "POST" }),
+    onSuccess: invalidate,
+  });
+  const retire = useMutation({
+    mutationFn: () => api(orgApi(orgId, "/rate-card/sample"), { method: "DELETE" }),
+    onSuccess: invalidate,
+  });
+  const empty = !card.machines.some((m) => m.active) && !card.materials.some((m) => m.active);
+  const samples = [...card.machines, ...card.materials, ...card.finishingOps].filter(
+    (r) => r.active && r.isSample,
+  );
+  if (empty && admin) {
+    return (
+      <Card title="Start from a sample rate card" className="border-sky-200 bg-sky-50">
+        <div data-testid="sample-rate-card-offer" className="flex flex-col gap-2 text-sm">
+          <p>
+            A quote is priced only from your rate card, and yours is empty. Add a sample to start
+            from: a 3-axis mill and a lathe, 6061-T6 aluminum plate and 303 stainless bar, clear
+            anodize and passivation (what the sample RFQ asks for). Its rates are{" "}
+            {SAMPLE_RATE_WORDS}, and each row says so until you edit it.
+          </p>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              data-testid="add-sample-rate-card"
+              disabled={add.isPending}
+              onClick={() => add.mutate()}
+            >
+              {add.isPending ? "Adding…" : "Add the sample rate card"}
+            </Button>
+            <span className="text-stone-600">or add your own machines and materials below.</span>
+          </div>
+          <ErrorText error={add.error} />
+        </div>
+      </Card>
+    );
+  }
+  if (samples.length === 0) return null;
+  return (
+    <div
+      role="note"
+      data-testid="sample-rate-card-notice"
+      className="rounded border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950"
+    >
+      <p className="font-medium">
+        {samples.length === 1 ? "1 row carries" : `${samples.length} rows carry`} a sample rate.
+      </p>
+      <p className="mt-1">
+        Sample rates are {SAMPLE_RATE_WORDS}. Edit each row to your shop's rate (an edited row
+        becomes yours), or retire the ones you do not use. Quote lines priced with one say so.
+      </p>
+      {admin && (
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <Button
+            variant="secondary"
+            disabled={retire.isPending}
+            onClick={() => {
+              if (
+                window.confirm(
+                  `Retire ${samples.length === 1 ? "the sample row" : `the ${samples.length} sample rows`}?`,
+                )
+              )
+                retire.mutate();
+            }}
+          >
+            {retire.isPending ? "Retiring…" : "Retire the sample rows"}
+          </Button>
+          <ErrorText error={retire.error} />
+        </div>
+      )}
+    </div>
+  );
+}
+
 function SettingsCard({
   orgId,
   settings,
@@ -147,12 +255,16 @@ function SettingsCard({
     lead: settings.defaultLeadTimeText ?? "",
     terms: settings.quoteTerms ?? "",
     signature: settings.emailSignature ?? "",
+    followUp: settings.followUpTemplate ?? "",
     timeZone: settings.timeZone ?? "",
     currency: settings.currency ?? "",
     priceAge:
       settings.materialPriceMaxAgeDays === null ? "" : String(settings.materialPriceMaxAgeDays),
+    woPrefix: settings.workOrderPrefix ?? "",
+    woStart: settings.workOrderStart ?? "",
   });
   const [prefill, setPrefill] = useState(settings.prefillRepeatParts);
+  const followUpError = followUpTemplateError(f.followUp);
   const [zones] = useState(knownTimeZones);
   const [browserZone] = useState(() => {
     try {
@@ -187,11 +299,15 @@ function SettingsCard({
         defaultLeadTimeText: f.lead.trim() || null,
         quoteTerms: f.terms.trim() || null,
         emailSignature: f.signature.trim() || null,
+        followUpTemplate: f.followUp.trim() || null,
         prefillRepeatParts: prefill,
         timeZone: f.timeZone.trim() || null,
         currency: f.currency || null,
         // Blank or 0 turns the stale-price warning off.
         materialPriceMaxAgeDays: Number(f.priceAge) > 0 ? Math.round(Number(f.priceAge)) : null,
+        // Sent as typed: the server trims, and refuses what it cannot number (400).
+        workOrderPrefix: f.woPrefix.trim() || null,
+        workOrderStart: f.woStart.trim() || null,
       },
     }),
   );
@@ -256,6 +372,32 @@ function SettingsCard({
         >
           <Input inputMode="numeric" value={f.priceAge} onChange={set("priceAge")} />
         </Field>
+        <Field
+          label="Work order prefix"
+          hint={`Printed before each new job's number on the traveler and packing slip. Blank is none; e.g. WO-, or 26- for this year's jobs. A number typed when the quote is won is kept as typed.`}
+        >
+          <Input placeholder="e.g. WO-" value={f.woPrefix} onChange={set("woPrefix")} />
+        </Field>
+        <Field
+          label="Count work orders from"
+          hint={`New jobs are numbered ${f.woPrefix.trim()}${f.woStart.trim() || FIRST_WORK_ORDER} or one past your highest ${f.woPrefix.trim() ? `${f.woPrefix.trim()} ` : ""}number, whichever is higher. Leading zeros set the width (0001).`}
+        >
+          <Input
+            inputMode="numeric"
+            placeholder={String(FIRST_WORK_ORDER)}
+            value={f.woStart}
+            onChange={set("woStart")}
+          />
+          <NextWorkOrder
+            orgId={orgId}
+            prefix={f.woPrefix}
+            start={f.woStart}
+            saved={
+              f.woPrefix.trim() === (settings.workOrderPrefix ?? "") &&
+              f.woStart.trim() === (settings.workOrderStart ?? "")
+            }
+          />
+        </Field>
         <Field label="Default lead time">
           <Input placeholder="e.g. 3-4 weeks ARO" value={f.lead} onChange={set("lead")} />
         </Field>
@@ -273,6 +415,21 @@ function SettingsCard({
             value={f.signature}
             onChange={set("signature")}
           />
+        </Field>
+        <Field
+          label="Follow-up email template"
+          hint={`Every follow-up email starts from this instead of the built-in draft; the estimator still edits it before sending. Blank keeps the draft. Placeholders: ${FOLLOW_UP_PLACEHOLDERS.map((p) => `{${p}} ${FOLLOW_UP_PLACEHOLDER_HELP[p]}`).join("; ")}.`}
+        >
+          <Textarea
+            rows={5}
+            maxLength={MAX_FOLLOW_UP_TEMPLATE}
+            placeholder={
+              "Hello {contact},\n\nChecking in on quote {quote}, sent {sent}. Any questions on material or lead time?\n\nThanks,\n{sender}"
+            }
+            value={f.followUp}
+            onChange={set("followUp")}
+          />
+          {followUpError && <p className="text-sm text-red-700">{followUpError}</p>}
         </Field>
         <Field
           label="Time zone"
@@ -505,7 +662,7 @@ function MachinesCard({
                 }
               >
                 <td className="py-1">
-                  {m.name} {!m.active && <Badge>retired</Badge>}
+                  {m.name} {!m.active && <Badge>retired</Badge>} <SampleBadge row={m} />
                 </td>
                 <td>{m.kind}</td>
                 <td className="text-right">{money(m.hourlyRateCents)}</td>
@@ -1214,9 +1371,9 @@ function MaterialsCard({
             <tr>
               <th>Name</th>
               <th>Priced</th>
-              <th>Price set</th>
-              <th className="text-right">Scrap</th>
-              <th className="text-right">Minimum</th>
+              <th className="whitespace-nowrap pl-3">Price set</th>
+              <th className="pl-3 text-right">Scrap</th>
+              <th className="pl-3 text-right">Minimum</th>
               <th />
             </tr>
           </thead>
@@ -1237,7 +1394,7 @@ function MaterialsCard({
                     }
                   >
                     <td className="py-1">
-                      {m.name} {!m.active && <Badge>retired</Badge>}
+                      {m.name} {!m.active && <Badge>retired</Badge>} <SampleBadge row={m} />
                     </td>
                     <td>
                       {m.pricingBasis === "per_lb"
@@ -1246,11 +1403,22 @@ function MaterialsCard({
                           ? perFootNote(m, money)
                           : `${money(m.stockPriceCents)} per ${m.stockDescription ?? "stock piece"}${sheetNote(m)}`}
                     </td>
-                    <td title={m.priceSetAt}>
+                    <td className="whitespace-nowrap pl-3" title={m.priceSetAt}>
                       {old ? <Badge tone="amber">{ageText(days)}</Badge> : ageText(days)}
                     </td>
-                    <td className="text-right">{pct(m.scrapBps)}</td>
-                    <td className="text-right">{money(m.minChargeCents)}</td>
+                    <td className="pl-3 text-right">
+                      {m.pricingBasis === "per_ft" && m.barLengthIn ? (
+                        <span title="Not used: with a bar length the drop is in the whole-bar count">
+                          <span aria-hidden="true">—</span>
+                          <span className="sr-only">
+                            not used: with a bar length the drop is in the whole-bar count
+                          </span>
+                        </span>
+                      ) : (
+                        pct(m.scrapBps)
+                      )}
+                    </td>
+                    <td className="pl-3 text-right">{money(m.minChargeCents)}</td>
                     <td className="text-right">
                       <Button variant="ghost" onClick={() => toggle("history")}>
                         History
@@ -1519,6 +1687,43 @@ const SOURCE_TEXT = {
   baseline: "on the card when price history began",
   confirm: "confirmed still good",
 } as const;
+
+/**
+ * The number the next won job will get under the series as typed (ROADMAP "work-order-preview"),
+ * so a shop moving over from an ERP sees "WO-4411" before it saves, not after its first win. The
+ * server counts from the shop's own work orders; nothing is reserved. Asked once typing pauses.
+ */
+function NextWorkOrder({
+  orgId,
+  prefix,
+  start,
+  saved,
+}: {
+  orgId: string;
+  prefix: string;
+  start: string;
+  saved: boolean;
+}) {
+  const typed = `prefix=${encodeURIComponent(prefix.trim())}&start=${encodeURIComponent(start.trim())}`;
+  const [asked, setAsked] = useState(typed);
+  useEffect(() => {
+    const t = setTimeout(() => setAsked(typed), 300);
+    return () => clearTimeout(t);
+  }, [typed]);
+  const r = useQuery({
+    queryKey: ["rate-card", orgId, "work-order-preview", asked],
+    queryFn: () => api<WorkOrderPreviewDto>(orgApi(orgId, `/settings/work-order-preview?${asked}`)),
+    retry: false,
+  });
+  if (r.error) return <ErrorText error={r.error} />;
+  if (!r.data) return null;
+  return (
+    <p className="mt-1 text-sm text-stone-600" data-testid="work-order-preview">
+      Next won job: <strong>{r.data.next}</strong>
+      {saved ? "" : " (once saved)"}
+    </p>
+  );
+}
 
 /**
  * Material price lists, part 2: open quotes (drafts and sent quotes not yet decided) with a line
@@ -1853,7 +2058,16 @@ function FinishingCard({
   rows: FinishingOpDto[];
   admin: boolean;
 }) {
-  const blank = { name: "", perPart: "", lot: "", outside: true, lead: "" };
+  const blank = {
+    name: "",
+    perPart: "",
+    lot: "",
+    outside: true,
+    lead: "",
+    vendor: "",
+    code: "",
+  };
+  const [editing, setEditing] = useState<string | null>(null);
   const [f, setF] = useState(blank);
   const add = useSave(
     orgId,
@@ -1865,6 +2079,8 @@ function FinishingCard({
           perPartCents: toCents(f.perPart) ?? 0,
           lotChargeCents: toCents(f.lot) ?? 0,
           outsideService: f.outside,
+          vendor: f.outside && f.vendor.trim() ? f.vendor.trim() : null,
+          supplierCode: f.outside && f.code.trim() ? f.code.trim() : null,
           leadDays: f.lead ? Number(f.lead) : null,
         },
       }),
@@ -1884,25 +2100,51 @@ function FinishingCard({
         </thead>
         <tbody>
           {rows.map((o) => (
-            <tr
-              key={o.id}
-              className={
-                o.active ? "border-t border-stone-100" : "border-t border-stone-100 text-stone-400"
-              }
-            >
-              <td className="py-1">
-                {o.name} {!o.active && <Badge>retired</Badge>}
-              </td>
-              <td className="text-right">{money(o.perPartCents)}</td>
-              <td className="text-right">{money(o.lotChargeCents)}</td>
-              <td>
-                {o.outsideService ? "outside" : "in-house"}
-                {o.leadDays != null ? `, ${o.leadDays} d` : ""}
-              </td>
-              <td className="text-right">
-                {admin && o.active && <RetireButton orgId={orgId} kind="finishing-ops" id={o.id} />}
-              </td>
-            </tr>
+            <Fragment key={o.id}>
+              <tr
+                className={
+                  o.active
+                    ? "border-t border-stone-100"
+                    : "border-t border-stone-100 text-stone-400"
+                }
+              >
+                <td className="py-1">
+                  {o.name} {!o.active && <Badge>retired</Badge>} <SampleBadge row={o} />
+                  {o.outsideService && (o.vendor || o.supplierCode) && (
+                    <div className="text-xs text-stone-600">
+                      {o.vendor ?? "vendor not named"}
+                      {o.supplierCode ? `, supplier code ${o.supplierCode}` : ""}
+                    </div>
+                  )}
+                </td>
+                <td className="text-right">{money(o.perPartCents)}</td>
+                <td className="text-right">{money(o.lotChargeCents)}</td>
+                <td>
+                  {o.outsideService ? "outside" : "in-house"}
+                  {o.leadDays != null ? `, ${o.leadDays} d` : ""}
+                </td>
+                <td className="text-right whitespace-nowrap">
+                  {admin && o.active && o.outsideService && (
+                    <Button
+                      variant="secondary"
+                      onClick={() => setEditing(editing === o.id ? null : o.id)}
+                    >
+                      Vendor
+                    </Button>
+                  )}{" "}
+                  {admin && o.active && (
+                    <RetireButton orgId={orgId} kind="finishing-ops" id={o.id} />
+                  )}
+                </td>
+              </tr>
+              {editing === o.id && (
+                <tr>
+                  <td colSpan={5} className="pb-2">
+                    <VendorForm orgId={orgId} op={o} onDone={() => setEditing(null)} />
+                  </td>
+                </tr>
+              )}
+            </Fragment>
           ))}
         </tbody>
       </table>
@@ -1949,9 +2191,93 @@ function FinishingCard({
           <Button type="submit" disabled={add.isPending}>
             Add finish
           </Button>
+          {f.outside && (
+            <>
+              <Field label="Vendor" hint="Who does it, e.g. Acme Plating">
+                <Input
+                  maxLength={120}
+                  value={f.vendor}
+                  onChange={(e) => setF({ ...f, vendor: e.target.value })}
+                />
+              </Field>
+              <Field
+                label="Supplier code"
+                hint="The customer's approval code for this vendor (AS9102 Form 2)"
+              >
+                <Input
+                  maxLength={120}
+                  value={f.code}
+                  onChange={(e) => setF({ ...f, code: e.target.value })}
+                />
+              </Field>
+            </>
+          )}
         </form>
       )}
       <ErrorText error={add.error} />
+      <p className="mt-2 text-xs text-stone-600">
+        An outside service&apos;s vendor and supplier code go on the first article&apos;s Form 2 row
+        for that process, so the code is typed once here, not on every report. A code typed on a
+        report wins over this one.
+      </p>
     </Card>
+  );
+}
+
+/** An outside service's vendor and the customer's approval code for it, edited in place. */
+function VendorForm({
+  orgId,
+  op,
+  onDone,
+}: {
+  orgId: string;
+  op: FinishingOpDto;
+  onDone: () => void;
+}) {
+  const [v, setV] = useState({ vendor: op.vendor ?? "", code: op.supplierCode ?? "" });
+  const save = useSave(
+    orgId,
+    () =>
+      api(orgApi(orgId, `/rate-card/finishing-ops/${op.id}`), {
+        method: "PATCH",
+        body: {
+          vendor: v.vendor.trim() || null,
+          supplierCode: v.code.trim() || null,
+        },
+      }),
+    onDone,
+  );
+  return (
+    <form
+      className="grid items-end gap-2 md:grid-cols-4"
+      onSubmit={(e) => {
+        e.preventDefault();
+        save.mutate(undefined);
+      }}
+    >
+      <Field label={`Vendor for ${op.name}`}>
+        <Input
+          maxLength={120}
+          value={v.vendor}
+          onChange={(e) => setV({ ...v, vendor: e.target.value })}
+        />
+      </Field>
+      <Field label="Supplier code" hint="The customer's approval code for this vendor">
+        <Input
+          maxLength={120}
+          value={v.code}
+          onChange={(e) => setV({ ...v, code: e.target.value })}
+        />
+      </Field>
+      <div className="flex gap-2">
+        <Button type="submit" disabled={save.isPending}>
+          Save vendor
+        </Button>
+        <Button variant="secondary" onClick={onDone}>
+          Cancel
+        </Button>
+      </div>
+      <ErrorText error={save.error} />
+    </form>
   );
 }

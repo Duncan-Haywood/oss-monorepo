@@ -16,6 +16,7 @@
 // What we cannot know, and say instead of guessing: how much of this period's stored balance is newly
 // delivered when stored materials were also installed (the balance fell or moved both ways), and
 // which lines the GC's invoice lists (the commitment's SOV positions, or the subcontractor SOV detail).
+import { formulaSafe } from "../csv-safe";
 import { centsToDecimal } from "../money";
 import type { ContinuationLine } from "../payapp-math";
 
@@ -74,7 +75,9 @@ export interface ProcoreInvoiceInput {
   openedMidJob: boolean;
 }
 
-function csvCell(v: string): string {
+// A person opens this sheet in a spreadsheet, so text that would run as a formula is made safe.
+function csvCell(raw: string): string {
+  const v = formulaSafe(raw);
   return /[",\r\n]/.test(v) || v !== v.trim() ? `"${v.replace(/"/g, '""')}"` : v;
 }
 

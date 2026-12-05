@@ -24,6 +24,17 @@ class DriftTest(unittest.TestCase):
             self.assertEqual(len(problems), 1)
             self.assertIn("qbo-sync/src/money.ts", problems[0])
 
+    def test_flags_a_test_added_to_one_copy_only(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            write(root, "ventures/a/packages/qbo-sync/src/oauth.ts", "same")
+            write(root, "ventures/b/packages/qbo-sync/src/oauth.ts", "same")
+            write(root, "ventures/a/packages/qbo-sync/test/oauth.test.ts", "it(edge)")
+            write(root, "ventures/b/packages/qbo-sync/test/oauth.test.ts", "")
+            problems = c.drift(root, known={})
+            self.assertEqual(len(problems), 1)
+            self.assertIn("qbo-sync/test/oauth.test.ts", problems[0])
+
     def test_identical_copies_and_known_divergence_pass(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)

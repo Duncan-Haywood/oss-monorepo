@@ -1,6 +1,7 @@
-// Batch-only checks that tie a credit note to the invoice it reverses when both
+// Checks that tie a credit note to the invoice it reverses when both
 // are in the same batch. A credit note whose original is not in the batch is
-// left alone: the original may have gone out in an earlier run.
+// left alone: the original may have gone out in an earlier run. INV-066 also looks at a credit
+// note on its own (a single file is a batch of one).
 // An observation, not a legal validity claim.
 
 import { normalizeDocumentType } from "./document.mjs";
@@ -39,6 +40,19 @@ function cents(invoice) {
   return typeof n === "number" && Number.isFinite(n) ? Math.round(Number((Math.abs(n) * 100).toPrecision(15))) : null;
 }
 
+/**
+ * The signed gross total (BT-112), or the amount due (BT-115) when no gross is given. Gross first:
+ * a credit note whose prepayments exceed its total has a negative amount due and is still a credit.
+ */
+function signedTotal(invoice) {
+  const totals = invoice.totals && typeof invoice.totals === "object" ? invoice.totals : {};
+  for (const field of ["gross", "due"]) {
+    const n = parseDecimal(totals[field]);
+    if (typeof n === "number" && Number.isFinite(n)) return n;
+  }
+  return null;
+}
+
 function currencyOf(invoice) {
   return typeof invoice.currency === "string" ? invoice.currency.trim().toUpperCase() : "";
 }
@@ -50,6 +64,30 @@ export function inspectCreditLinks(parsed) {
   const docs = parsed.filter(({ invoice }) => invoice && typeof invoice === "object" && !Array.isArray(invoice));
   const invoices = docs.filter(({ invoice }) => kindOf(invoice) === "invoice" && ref(invoice.invoice_number));
   const credits = docs.filter(({ invoice }) => kindOf(invoice) === "credit_note" && ref(invoice.original_invoice));
+
+  // INV-066 (2026-11-29, a warning): a credit note (381) whose gross total is negative. A credit
+  // note's amounts are already the seller's credit, so negating them as well turns it into a
+  // charge: the buyer's system books a debit. Peppol BIS allows a negative credit-note total and
+  // neither the EN 16931 nor the XRechnung Schematron flags it (gutschrift-bench.mjs, case 4).
+  // Left alone when the note names an invoice in the batch, from the same seller, whose own gross
+  // is negative: a negative credit then reverses a negative invoice.
+  for (const { name, invoice } of docs) {
+    if (kindOf(invoice) !== "credit_note") continue;
+    const total = signedTotal(invoice);
+    if (total === null || total >= 0) continue;
+    const wanted = ref(invoice.original_invoice);
+    const seller = sellerOf(invoice);
+    const reverses = wanted && invoices.some(({ invoice: o }) => ref(o.invoice_number) === wanted
+      && sellerOf(o) === seller && (signedTotal(o) ?? 0) < 0);
+    if (reverses) continue;
+    out.set(name, [...(out.get(name) || []), {
+      rule: "INV-066",
+      severity: "warning",
+      message: "This credit note's total is negative, so its amounts are negated twice and it reads as a charge to the buyer.",
+      fix: "Write a credit note's amounts as positive numbers (the type code already makes them a credit), or send a corrected invoice (384) if more is owed.",
+      path: "/totals/gross",
+    }]);
+  }
 
   const totals = new Map(); // original file -> credit cents so far
   const groups = new Map(); // original file -> credit entries

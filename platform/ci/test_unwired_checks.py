@@ -125,7 +125,9 @@ class CoveredByTreeTest(unittest.TestCase):
     TREE_ASSERT = re.compile(
         r"\.main\((\[\])?\)\s*(,\s*0\s*\)|==\s*0)"            # main([]) == 0 / assertEqual(main(), 0)
         r"|\[sys\.executable,\s*str\((pathlib\.)?Path\(\w+\.__file__\)\)\]"  # the script, no arguments
-        r"|\[sys\.executable,\s*str\(script\)\]")
+        r"|\[sys\.executable,\s*str\(script\)\]"
+        r"|\[sys\.executable,\s*str\(here\s*/\s*\"check_\w+\.py\"\)\]"  # the script by name
+        r"|\bcode\s*=\s*\w+\.main\(\[\]\)[\s\S]*assertEqual\(code,\s*0\b")  # code = main([]) ... (code, 0
 
     def test_every_named_test_still_runs_its_check_on_the_tree(self):
         here = Path(u.__file__).resolve().parent

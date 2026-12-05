@@ -130,8 +130,8 @@ test("CLI: soffit and fascia under an outline roof the framing model cannot spli
   assert.equal(out.code, 0, out.out.slice(0, 400));
   const j = JSON.parse(out.out);
   const row = (/** @type {string} */ item) => j.rows.find((/** @type {any} */ x) => x.section === "Soffit and fascia" && x.item === item);
-  assert.equal(row("soffit panels").qty, 12); // eaves.test.mjs: the same Z outline by hand
-  assert.equal(row("soffit panels").cost, 120);
+  assert.equal(row("soffit panels").qty, 11); // eaves.test.mjs: the same Z outline by hand, hung across
+  assert.equal(row("soffit panels").cost, 110);
   assert.equal(row("fascia length").qty, 128); // 1536 in of eave line, no rakes
   assert.equal(j.rows.find((/** @type {any} */ x) => x.item === "eave length (from outline)").qty, 128);
   assert.ok(j.notes.some((/** @type {string} */ x) => /under the all-hip roof read from the outline/.test(x)));
@@ -317,6 +317,44 @@ test("the band under the rake reaches the material list through the CLI (rake-ba
   assert.ok(gabled.notes.some((n) => n.includes("type the siding's rakeHeel to count it")));
 });
 
+test("drywall: the drywall module's counts are the Drywall rows, kept out of the sheet total, priced only from the typed sheet price", async () => {
+  const { layoutDrywall } = await import("./drywall.mjs");
+  const p = samplePlan();
+  const dw = layoutDrywall({ sheetLength: 96, price: 14, ceiling: [{ width: 480, depth: 336, steps: [{ length: 144, drop: 12 }] }] }, p);
+  assert.equal(dw.ok, true, String(dw.errors));
+  const rd = { ...r, drywall: dw };
+  const ml = materialList(rd);
+  const rows = Object.fromEntries(ml.rows.filter((x) => x.section === "Drywall").map((x) => [x.item, x]));
+  assert.equal(rows["drywall sheets"].qty, dw.sheets.count);
+  assert.equal(rows["drywall sheets"].qty, 107); // 106 full-width sheets and one sheet ripped into the step's 12 in strips
+  assert.equal(rows["drywall sheets"].size, "4x8");
+  assert.match(rows["drywall sheets"].note, /12 in course ripped 4 strips to a sheet/);
+  assert.equal(rows["drywall screws"].qty, dw.screws);
+  assert.equal(rows["joint tape"].qty, dw.finishing.tapeRolls);
+  assert.equal(rows["joint compound"].qty, dw.finishing.compoundPails);
+  assert.equal(rows["corner bead"].qty, dw.finishing.beadSticks);
+  assert.equal(rows["drywall area"].qty, Math.round(dw.netSqFt * 100) / 100);
+  // drywall is not a lumberyard structural panel: the totals do not move, and unpriced rows carry no cost
+  assert.deepEqual(ml.totals, m.totals);
+  assert.ok(ml.rows.filter((x) => x.section === "Drywall").every((x) => x.cost === undefined));
+  // priced: only the sheets have a typed price, and the list's cost rises by exactly the drywall module's own cost
+  const pm = materialList(rd, { priced: true }), base = materialList(r, { priced: true });
+  assert.equal(pm.rows.find((x) => x.item === "drywall sheets").cost, dw.sheets.cost);
+  assert.equal(Math.round((pm.totals.cost - base.totals.cost) * 100) / 100, dw.sheets.cost);
+  assert.equal(pm.rows.find((x) => x.item === "joint tape").cost, undefined);
+  // a failed drywall layout adds nothing
+  assert.equal(materialList({ ...r, drywall: { ok: false, errors: ["x"] } }).rows.some((x) => x.section === "Drywall"), false);
+});
+
+test("drywall: the CLI's --material-list carries the plan's drywall", () => {
+  const p = samplePlan();
+  p.drywall = { ceiling: [{ width: 480, depth: 336 }] };
+  const out = main(["plan.json", "--material-list", "--json"], () => JSON.stringify(p));
+  assert.equal(out.code, 0, out.out.slice(0, 400));
+  const j = JSON.parse(out.out);
+  assert.equal(j.rows.find((x) => x.item === "drywall sheets").qty, 106);
+});
+
 test("a dormer's pieces are bought on the material list, every piece once", async () => {
   const { layoutDormer, layoutShedDormer } = await import("./dormer.mjs");
   const { optimizeStock } = await import("./engine.mjs");
@@ -329,7 +367,7 @@ test("a dormer's pieces are bought on the material list, every piece once", asyn
   assert.equal(t.dormer.ok, true);
   const ml = materialList(t, { stock: p.stock });
   const rows = ml.rows.filter((x) => x.section === "Dormer");
-  const boardRows = rows.filter((x) => x.unit === "pcs");
+  const boardRows = rows.filter((x) => x.unit === "pcs" && x.item !== "step flashing");
   // the board count is what the same solver buys for those pieces, size by size
   let expected = 0;
   for (const size of [...new Set(t.dormer.parts.map((x) => x.size))]) {
@@ -344,6 +382,10 @@ test("a dormer's pieces are bought on the material list, every piece once", asyn
   assert.equal(area["dormer roof area"], t.dormer.areas.roofSqFt);
   assert.equal(area["dormer wall area"], t.dormer.areas.wallSqFt);
   assert.equal(area["main-roof opening"], 63);
+  // the cheeks' step flashing: 126 in plan, 151.44 in up an 8:12 roof, 28 courses at worst on each
+  const flash = rows.find((x) => x.item === "step flashing");
+  assert.equal(flash?.qty, 56);
+  assert.equal(flash?.unit, "pcs");
   assert.ok(ml.notes.some((n) => /not reduced for the opening/.test(n)));
   assert.match(materialListCsv(ml), /\nDormer,2x8 board,2x8,/);
   // priced: the dormer boards add their stock prices to the total
@@ -360,7 +402,7 @@ test("a dormer's pieces are bought on the material list, every piece once", asyn
   assert.ok(ml2.notes.some((n) => /2x8 had no board long enough/.test(n)));
   // without a stock list every piece is a cut length
   const ml3 = materialList(t);
-  assert.equal(ml3.rows.filter((x) => x.section === "Dormer" && x.unit === "pcs").reduce((s, x) => s + x.qty, 0), t.dormer.parts.reduce((s, x) => s + x.count, 0));
+  assert.equal(ml3.rows.filter((x) => x.section === "Dormer" && x.unit === "pcs" && x.item !== "step flashing").reduce((s, x) => s + x.qty, 0), t.dormer.parts.reduce((s, x) => s + x.count, 0));
   // a shed dormer has no gable triangle in its wall note
   t.dormer = layoutShedDormer({ width: 144, eaveHeight: 48, pitch: 3, mainPitch: 8 });
   const ml4 = materialList(t, { stock: p.stock });
@@ -375,3 +417,63 @@ test("the CLI's material list carries the plan's dormer", () => {
   assert.equal(out.code, 0, out.out);
   assert.match(out.out, /\nDormer,2x6 /);
 });
+
+test("vinyl accessories (2026-11-30): J-channel, undersill trim and inside corner posts are Siding rows and budget lines", async () => {
+  const { layoutSiding } = await import("./siding.mjs");
+  const { budget } = await import("./budget.mjs");
+  const p = samplePlan();
+  const sd = layoutSiding({ jChannel: true, jChannelPrice: 8, undersillTrim: true, undersillPrice: 7, insideCorners: 2, insideCornerPrice: 25 }, p);
+  assert.equal(sd.ok, true, String(sd.errors));
+  const rs = { ...r, siding: sd };
+  const rows = Object.fromEntries(materialList(rs, { priced: true }).rows.filter((x) => x.section === "Siding").map((x) => [x.item, x]));
+  assert.equal(rows["J-channel (openings and rakes)"].qty, sd.jChannel.pieces);
+  assert.equal(rows["J-channel (openings and rakes)"].length, "12.5 ft");
+  assert.equal(rows["J-channel (openings and rakes)"].cost, sd.jChannel.pieces * 8);
+  assert.equal(rows["undersill trim"].qty, sd.undersill.pieces);
+  assert.equal(rows["inside corner posts"].qty, 3); // 2 posts, 10% waste rounded up, as the corner boards are
+  const b = budget(rs, { sidingJChannel: 10 });
+  const j = b.lines.find((l) => l.item === "J-channel round openings and rakes");
+  assert.equal(j.unitPrice, 10); // a typed budget price wins over the siding's own
+  assert.equal(j.priceKey, "sidingJChannel");
+  assert.equal(b.lines.find((l) => l.item === "Inside corner posts").unitPrice, 25);
+  assert.equal(b.lines.find((l) => l.item === "Undersill trim pieces").qty, sd.undersill.pieces);
+});
+
+test("subfloor (2026-11-30): the floor module's sheets, adhesive, fasteners and hangers are Subfloor rows and count in the sheet total", async () => {
+  const { layoutFloor, floorCuts, sampleFloor } = await import("./floor.mjs");
+  const p = samplePlan();
+  const f = { ...sampleFloor(), adhesive: true, subfloorFasteners: true, openings: [{ x: 120, y: 24, width: 36, depth: 120 }] };
+  const floor = layoutFloor(f, p);
+  assert.equal(floor.ok, true);
+  const t = /** @type {any} */ (takeoff(p, floorCuts(floor)));
+  t.floor = floor;
+  const list = materialList(t);
+  const rows = Object.fromEntries(list.rows.filter((x) => x.section === "Subfloor").map((x) => [x.item, x]));
+  assert.equal(rows["subfloor sheets 4x8"].qty, floor.sheets.count);
+  assert.equal(rows["subfloor adhesive"].qty, floor.adhesive.tubes);
+  assert.equal(rows["subfloor fasteners"].qty, floor.fasteners.boxes);
+  assert.equal(rows["joist hangers 2x10"].qty, floor.hangers.count);
+  assert.ok(floor.hangers.count > 0);
+  assert.equal(list.totals.sheets, floor.sheets.count);
+  // the joists are bought once, in the lumber order, not again here
+  assert.ok(list.rows.some((x) => x.section === "Framing lumber" && /floor joist/.test(x.note)));
+  // a typed sheet size is named, and a failed floor adds nothing
+  const big = layoutFloor({ ...sampleFloor(), sheet: { width: 48, length: 108 } }, p);
+  const t2 = /** @type {any} */ (takeoff(p, floorCuts(big)));
+  t2.floor = big;
+  assert.ok(materialList(t2).rows.some((x) => x.item === "subfloor sheets 48x108 in" && x.qty === big.sheets.count));
+  const t3 = /** @type {any} */ (takeoff(p));
+  t3.floor = { ok: false, errors: ["no"] };
+  assert.equal(materialList(t3).rows.filter((x) => x.section === "Subfloor").length, 0);
+});
+
+test("CLI: a plan with a floor puts the subfloor on the material list", () => {
+  const p = { ...samplePlan(), floor: sampleFloor_() };
+  const res = main(["plan.json", "--material-list", "--json"], () => JSON.stringify(p));
+  assert.equal(res.code, 0, res.out);
+  const out = JSON.parse(res.out);
+  const row = out.rows.find((x) => x.section === "Subfloor");
+  assert.ok(row && row.qty > 0 && row.unit === "sheets", res.out.slice(0, 400));
+});
+
+function sampleFloor_() { return { id: "Main floor", width: 480, depth: 336, joist: "2x10", spacing: 16, rim: true, beam: 168, blockingRows: 0 }; }

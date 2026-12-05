@@ -2,6 +2,7 @@
 title: "Siding takeoff for a house: lap boards, board and batten, house wrap, trim, flashing and caulk"
 seo_title: "Siding takeoff: how many boards, wrap, trim and flashing"
 date: 2026-11-28
+updated: 2026-11-30
 tags: [for-customers, residential-takeoff, wall-framing-takeoff, construction, siding, estimating]
 description: "One worked siding takeoff on a 40 x 28 ft house: lap courses, gable ends, board and batten, house wrap, trim, flashing, caulk and nails, every count shown."
 ---
@@ -69,6 +70,21 @@ the layout, leaving 5 to 7% for damaged boards and miscuts.
 Longer boards mean fewer pieces, not less siding. The same house in **16 ft lengths** is **138
 boards**, but that is 2,208 ft bought against 2,112 ft in 12 ft boards: fewer butt joints to cut and
 flash, more offcut left over. Type both lengths and price them before you choose.
+
+### Is 10% enough? The same count on 20 more houses
+
+One house can be lucky or unlucky, so on 2026-11-30 the same layout ran on 20 one-storey houses:
+24 x 36, 28 x 40, 32 x 48 and 36 x 60 ft, 8 ft walls, a door and windows on a fixed bay pattern,
+each with level walls and with gables at 4:12 to 10:12, 12 ft boards at a 7 in reveal. Before any
+waste the boards came to **5.0 to 12.4% over the net wall area, 7.8% on average**. Net area plus
+10% was **1 or 2 boards short on all five 24 x 36 ft houses** and had 3 to 11 to spare on the rest;
+gross area plus 10% (openings not deducted) was never short and bought 11 to 33 boards extra. The
+small house was the worst at every pitch because the runs beside its openings leave 3 ft ends of
+a 12 ft board that little else fits. The size of the house and the pitch mattered less than where
+the openings fell. A crew that throws its offcuts away needs 35 to 47% over the net area, which
+no allowance covers. The table and the method are on
+[how much siding a house takes, counted](https://marisstella.app/wall-framing-takeoff/how-much-siding.html)
+(`siding-bench.mjs`, pinned by `siding-bench.test.mjs`).
 
 ## The gable ends
 
@@ -150,7 +166,31 @@ Each of these is off until you turn it on, so earlier totals do not move. On the
   **1,749 nails**, 8.7 lb at 200 to the pound, **2 boxes** of 5 lb. Two rows for vertical boards.
 
 Not counted: soffit and fascia (the [roof takeoff guide](2026-11-28-roof-takeoff-sheathing-shingles-soffit-gutters-and-attic-vents.md)
-covers those), paint, the rake trim and the rake overhang's own soffit.
+covers those), paint, the rake trim (vinyl J-channel up the rake is counted below) and the rake overhang's own soffit.
+
+## Vinyl accessories: J-channel, undersill trim and inside corners
+
+Added 2026-11-30 to the paid edition (`ventures/residential-takeoff/`), all off by default. A
+vinyl crew orders three more trims that the wood-siding list above leaves out:
+
+- **J-channel round the openings and up the rakes** (`jChannel: true`): each window takes a head
+  and a sill (its width plus 1 in past each jamb, typed as `jChannelExtend`) and two jambs (its
+  height); each door a head and two jambs. On a gable wall the siding ends under the rake, so the
+  two sloped edges of the triangle are J-channel too: on the 28 ft ends at 4:12 each edge is
+  √(168² + 56²) = 177.1 in, 59.0 ft over the two gables. With the 11 openings' 164.7 ft that is
+  224 ft, packed first fit into 12-1/2 ft pieces (a rake edge longer than a piece is spliced):
+  **21 pieces** with waste. The J-channel along the wall top under the soffit stays with the soffit
+  and fascia count, so it is not counted twice.
+- **Undersill trim** (`undersillTrim: true`, lap only): one run under each window, to lock the cut
+  course below the sill: 9 windows, 30.5 ft, **4 pieces** of 12-1/2 ft with waste.
+- **Inside corner posts** (`insideCorners`, a count you type; this rectangle has none): one post
+  per inside corner, full wall height. An L-shaped house with 2 inside corners takes **3 posts** of
+  10 ft with waste; with caulk on, both edges of each post are caulked.
+
+They land on the supplier material list as Siding rows and on the budget under the price names
+`sidingJChannel`, `undersillTrim` and `insideCornerPost`. Piece lengths and prices are what you
+type from your supplier; whether your siding maker wants J-channel under a sill or only undersill
+trim is their install guide's call, so turn on what you use.
 
 ## Pricing it, labor included
 

@@ -78,3 +78,34 @@ These limits are all stated in the tool's own docs:
 
 The figures here were checked against formulas and steel tables, not against
 a second takeoff program. That is why correctness scores 3 and not 4.
+
+## 2026-12-01: a model in feet, and a leaning column
+
+The second re-check used a new model, written by hand, in the units a US
+Revit export declares: feet, square feet, cubic feet and degrees
+([the file and the expected figures](../../ventures/ifc-quantity-takeoff/eval/audit-2026-12-01/README.md);
+[re-audit record](../../portfolio/quality/audits/2026-12-01-ifc-quantity-takeoff-reaudit.json)).
+
+**Verdict: still meets the bar.** The 2026-11-28 fix holds. Revolved and
+cylindrical bodies now have a place in the model, so their Uniformat line
+comes from the geometry. Seven figures were worked out by hand: a slab with
+a recess, a leaning extrusion, a round steel tube, a quarter ring set out
+in degrees, a cylinder and a steel angle. Every volume, area and steel mass
+matched. The slab's stored cubic feet were converted and agreed with the
+geometry.
+
+What a senior estimator would still catch:
+
+- **A raking column's length is its height.** The column is 10 ft long and
+  leans at 0.8, so it rises 8 ft. The tool reports 8 ft (2.4384 m). Its
+  volume and its steel weight are right, but a per-foot rate on a raking
+  brace comes out low by the lean. The README now states this limit. A
+  correct fix needs the length measured along the sweep, so it waits for
+  its own change.
+- **A recess changes slab area only past half depth.** In a 0.5 ft slab, a
+  recess 0.26 ft deep takes 4 ft² off the slab's net area. One 0.24 ft deep
+  takes nothing. A quantity surveyor would not deduct a recess from the
+  slab's area in either case.
+- **One seeded bug got through.** Changing the cylinder's volume formula
+  from r²h to r³ left all 299 tests passing. A new test built on the
+  hand-written model now catches it.

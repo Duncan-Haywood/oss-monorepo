@@ -11,7 +11,20 @@ if (typeof document !== "undefined") {
   // mocked fetch plus a React re-render overran that once (sov-import,
   // 2026-11-25); the assertions are unchanged, they may just wait longer.
   configure({ asyncUtilTimeout: 3000 });
+  // Files share one worker and its window (isolate: false). A test that navigates it (a real
+  // anchor click on a download link) leaves every later file on that URL: on 2026-11-30 a
+  // download test left "blob:x" and the unsubscribe page's tests, which read window.location,
+  // failed the deploy. So the test that navigates fails here, by name, and the URL is put back.
+  const home = window.location.href;
   afterEach(() => {
     cleanup();
+    const href = window.location.href;
+    if (new URL(href, home).origin !== new URL(home).origin) {
+      (window as unknown as { happyDOM: { setURL(u: string): void } }).happyDOM.setURL(home);
+      throw new Error(
+        `This test navigated the shared window to ${href}. Stub the click, e.g. ` +
+          `vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {}).`,
+      );
+    }
   });
 }

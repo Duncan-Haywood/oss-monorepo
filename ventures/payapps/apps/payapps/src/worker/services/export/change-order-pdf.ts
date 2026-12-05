@@ -5,6 +5,7 @@
 // carries a banner. Built from the pure model in @shared/change-order-request.
 import { pmAttentionLine } from "@shared/change-order-email";
 import { type ChangeOrderRequestData, scheduleText } from "@shared/change-order-request";
+import { contractorContact } from "./application-pdf";
 import { fmtAmount, SAMPLE_CHANGE_ORDER_MARK } from "./model";
 import { fitText, PdfDocument, type PdfPage, wrapText } from "./pdf";
 
@@ -17,6 +18,9 @@ export const CHANGE_ORDER_NOTICE =
   "Prepared with PayApps from the change order as entered. Not an AIA document. Check the scope " +
   "and every amount against the subcontract before sending; this form changes nothing until both " +
   "parties sign it.";
+
+/** Lines of an RFI's answer quoted on the request; the RFI PDF in the backup has the rest. */
+export const RFI_ANSWER_LINES = 8;
 
 /** "$1,234.56", or "($1,234.56)" for a deduction. */
 const usd = (cents: number) => (cents < 0 ? `($${fmtAmount(-cents)})` : `$${fmtAmount(cents)}`);
@@ -62,6 +66,7 @@ export function changeOrderPdf(data: ChangeOrderRequestData): Uint8Array {
   const attn = pmAttentionLine(project);
   if (attn) page.text(M + 8, y + 21, fitText(attn, colW - 16, 7), { size: 7 });
   labelValue(page, M + 8 + colW, y, "From (contractor)", contractor.name, colW - 16);
+  contractorContact(page, M + 8 + colW, y + 21, contractor, colW - 16);
   labelValue(page, M + 8 + 2 * colW, y, "Change order no.", co.number, colW - 16);
   y += 30;
   labelValue(
@@ -98,6 +103,44 @@ export function changeOrderPdf(data: ChangeOrderRequestData): Uint8Array {
     page.text(M, y, l, { size: 9.5 });
   }
 
+  // The RFIs it prices: each answer is why the work changed, so the GC sees it next to the scope.
+  // A long answer is cut at RFI_ANSWER_LINES; the RFI itself goes with the backup in full.
+  if (data.rfis.length > 0) {
+    // The heading stays with the first RFI's subject and answer date (the 16 and 30 below).
+    y += 26;
+    ensure(16 + 30);
+    page.text(M, y, data.rfis.length === 1 ? "Based on RFI" : "Based on RFIs", {
+      size: 11,
+      font: "bold",
+    });
+    for (const r of data.rfis) {
+      y += 16;
+      ensure(30);
+      page.text(M + 6, y, fitText(`${r.label}: ${r.subject}`, width - 12, 9.5, "bold"), {
+        size: 9.5,
+        font: "bold",
+      });
+      y += 13;
+      const by = r.answeredOn
+        ? `Answered ${r.answeredOn}${r.answeredBy ? ` by ${r.answeredBy}` : ""}.`
+        : "Not answered yet.";
+      page.text(M + 6, y, fitText(by, width - 12, 9), { size: 9 });
+      if (r.answer) {
+        const lines = r.answer
+          .split(/\r?\n/)
+          .filter((p) => p.trim())
+          .flatMap((p) => wrapText(p, width - 24, 9));
+        const shown = lines.slice(0, RFI_ANSWER_LINES);
+        if (lines.length > shown.length) shown.push("... (the full answer is in the RFI attached)");
+        for (const l of shown) {
+          ensure(13);
+          y += 12;
+          page.text(M + 16, y, fitText(l, width - 24, 9), { size: 9 });
+        }
+      }
+    }
+  }
+
   // Price by line.
   y += 26;
   ensure(40);
@@ -112,8 +155,10 @@ export function changeOrderPdf(data: ChangeOrderRequestData): Uint8Array {
     page.text(cols.amount, y, "Add (deduct)", { size: 8, font: "bold", align: "right" });
   };
   tableHead();
-  for (const line of data.lines) {
-    if (y + 15 > FOOTER_TOP - 10) {
+  // The last line keeps room for the total under it, so the total never runs into the footer band.
+  data.lines.forEach((line, li) => {
+    const room = li === data.lines.length - 1 ? 15 + 17 : 15;
+    if (y + room > FOOTER_TOP - 10) {
       newPage();
       tableHead();
     }
@@ -123,7 +168,8 @@ export function changeOrderPdf(data: ChangeOrderRequestData): Uint8Array {
     page.text(cols.kind, y, line.newLine ? "New line" : "Existing line", { size: 9 });
     page.text(cols.amount, y, fmtAmount(line.amountCents), { size: 9, align: "right" });
     page.line(M, y + 5, W - M, y + 5, 0.2);
-  }
+  });
+  if (data.lines.length === 0) ensure(17);
   y += 17;
   page.text(cols.desc, y, "Total of this change order", { size: 9.5, font: "bold" });
   page.text(cols.amount, y, usd(data.totalCents), { size: 9.5, font: "bold", align: "right" });

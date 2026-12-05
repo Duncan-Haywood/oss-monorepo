@@ -71,12 +71,19 @@ export interface ShipmentPlan {
   missing: string[];
 }
 
-/** Printable text only: control characters become spaces, runs of space collapse, ends trimmed. */
+/** Bidirectional marks, embeddings, overrides and isolates: they reorder what prints after them. */
+const BIDI_CONTROL = /[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g;
+
+/**
+ * Printable text only: control characters (C0, DEL and C1) become spaces, bidi controls are
+ * dropped (U+202E would print a typed "987" as "789" on a certificate), runs of space collapse,
+ * ends trimmed.
+ */
 export function cleanText(v: string): string {
   let out = "";
-  for (const ch of v) {
+  for (const ch of v.replace(BIDI_CONTROL, "")) {
     const code = ch.charCodeAt(0);
-    out += code < 32 || code === 127 ? " " : ch;
+    out += code < 32 || (code >= 127 && code <= 159) ? " " : ch;
   }
   return out.replace(/\s+/g, " ").trim();
 }
@@ -136,9 +143,12 @@ export function planShipment(
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-/** A real YYYY-MM-DD day: 2026-02-30 is refused, not rolled over to March. */
+/**
+ * A real YYYY-MM-DD day: 2026-02-30 is refused, not rolled over to March, and so is a year before
+ * 1900 (a two-digit typo: a browser date box keeps "26" as 0026, and 0202 would print as is).
+ */
 export function isCalendarDay(v: string): boolean {
-  if (!ISO_DAY.test(v)) return false;
+  if (!ISO_DAY.test(v) || v < "1900") return false;
   const y = Number(v.slice(0, 4));
   const m = Number(v.slice(5, 7));
   const d = Number(v.slice(8, 10));

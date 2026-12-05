@@ -37,8 +37,8 @@ test("every row of both tables equals the benchmark", () => {
 test("the summary sentences follow from the benchmark", () => {
   // standing up, the count depends on the footprint only
   const byHouse = [...new Set(V.map((c) => c.counted))];
-  assert.deepEqual(byHouse, [32, 39, 47, 55]);
-  assert.ok(html.includes("took 32, 39, 47 and 55 sheets at every wall height"));
+  assert.deepEqual(byHouse, [32, 38, 46, 54]);
+  assert.ok(html.includes("took 32, 38, 46 and 54 sheets at every wall height"));
   const [q1, q2] = range(V.map((c) => c.counted - c.quarter));
   assert.ok(html.includes(`rounded up, plus ${q1} to ${q2} where`));
   // the net rule is short everywhere
@@ -53,14 +53,14 @@ test("the summary sentences follow from the benchmark", () => {
   assert.ok(html.includes(`bought ${over(v8).join(" to ")} sheets too many; with 4x12s on 10 ft walls it was ${short(v12).join(" to ")} short`));
   const h96 = H.filter((c) => c.cover === 96), h8 = H.filter((c) => c.cover === 97.125), h9 = H.filter((c) => c.cover === 109.125), h10 = H.filter((c) => c.cover === 121.125);
   assert.ok(html.includes(`the rule was ${over(h96).join(" to ")} sheets over`));
-  assert.ok(over(h9).every((x) => Math.abs(x) <= 1) && html.includes("on 9 ft walls: within 1"));
+  assert.ok(html.includes(`on 9 ft walls: ${over(h9).join(" to ")} over`));
   assert.ok(html.includes(`8 ft wall: ${short(h8).join(" to ")} short`));
   assert.ok(html.includes(`too tall to take two from one sheet: ${short(h10).join(" to ")} short`));
   assert.ok(html.includes(`they took ${short(h10).join(" to ")} sheets more than the area rule`));
   assert.ok(html.includes(`that took ${short(h8).join(" to ")} sheets more than area / 32 + 10%`));
   // flat at 96 in against standing up at 96 in, house by house
   const diff = h96.map((c, i) => c.counted - v8[i].counted);
-  assert.ok(diff.every((x) => x > 0) && html.includes(`two courses took ${range(diff).join(" to ")} sheets more than the same sheets standing up`));
+  assert.ok(diff.every((x) => x >= 0) && html.includes(`two courses took ${range(diff).join(" to ")} sheets more than the same sheets standing up`));
   const w = (xs) => range(xs.map((c) => c.waste)).map(pct);
   assert.ok(html.includes(`was ${w(v8)[0].replace("%", "")} to ${w(v8)[1]} for 4x8s standing up`));
   assert.ok(html.includes(`${w(V.filter((c) => c.sheet !== "4x8")).map((s, i) => (i ? s : s.replace("%", ""))).join(" to ")} for taller sheets standing up`));

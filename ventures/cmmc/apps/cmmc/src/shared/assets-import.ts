@@ -19,7 +19,7 @@ import {
   SPECIALIZED_TYPES,
   type SpecializedType,
 } from "./assets";
-import { IMPORT_MAX_BYTES, IMPORT_MAX_ROWS, parseCsv } from "./controls/csv-import";
+import { IMPORT_MAX_BYTES, IMPORT_MAX_ROWS, parseCsv } from "./controls/csv-parse";
 import {
   classifyWorksheetAsset,
   isWorksheetFile,

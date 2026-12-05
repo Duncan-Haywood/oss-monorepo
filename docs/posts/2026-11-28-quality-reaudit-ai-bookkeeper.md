@@ -73,3 +73,53 @@ Three low-severity defects remain, each a short fix for a later session:
   usually personal spending.
 
 The data the benchmark runs on is synthetic, and the README says so.
+
+## 2026-12-01: the fix held, and it now meets the bar
+
+Three days later a second re-audit
+([file](../../portfolio/quality/audits/2026-12-01-ai-bookkeeper-reaudit.json))
+checked all six defects above against `main` again.
+
+**Verdict: 3 on all seven dimensions, so AI Bookkeeper meets the bar for the
+first time since audits began on 2026-11-07.** The two stale-figure defects are
+closed: the README table, the page and `llms.txt` now quote what a fresh
+`node eval/benchmark.mjs --seeds 5` prints (1,296 of 2,161 lines posted alone
+from month four, 594 of 688 suggestions right), and a test reruns the
+benchmark and compares all three.
+
+Seven new tax checks, on inputs no earlier audit used, all matched the IRS
+text:
+
+| check | source | expected | printed |
+|---|---|---|---|
+| Schedule SE 2025, profit $200,000 | wage base $176,100 | SE tax $27,192.70 | $27,192.70 |
+| Schedule SE 2027, $50,000 profit, $180,000 wages | base $192,300 less wages | Social Security $1,525.20 | $1,525.20 |
+| 2026 married filing jointly, taxable $120,000 | Rev. Proc. 2025-32 | $15,824.00 | $15,824.00 |
+| 2025 married filing jointly, taxable $150,000 | Rev. Proc. 2024-40 | $22,828.00 | $22,828.00 |
+| MACRS 7-year, half-year, $7,000 | Pub 946 Table A-1 | 1,000.30 ... 312.20 | identical |
+| MACRS 7-year, mid-quarter Q4, $10,000 | Pub 946 Table A-5 | 357 ... 764 | identical |
+| $10,000 asset, $2,000 Section 179, 50% bonus | Pub 946 ch. 3 | year one $6,800 | $6,800 |
+
+Two of three seeded bugs failed the test suite. The one that survived moved
+the 1040-ES test ("you expect to owe at least $1,000") from `<` to `<=`: the
+code was right, but no test checked the boundary. One is added in this round.
+
+What was still open, and is fixed in this round's PR:
+
+- The CLI's `estimate` now dates the payment plan today when no `--as-of` is
+  given. Run on 1 December, it lists April, June and September as past and
+  puts the balance on 15 January. Before, it split it four ways. The engine
+  also warns when it gets no date at all.
+- A two-row file whose dates read either way (03/04 and 04/05) now says it
+  read them month first. Before, only files with three or more such rows got
+  that note.
+- Grocery chains keep their Meals suggestion, but the reason now adds that a
+  grocery store is usually personal spending.
+- The CLI footer said the estimate leaves out credits and itemised
+  deductions. It does model the child tax credit, the earned income credit
+  and an itemised total, so the footer now says that.
+
+Still open: a CSV headed exactly `Date,Description,Amount` is identified as an
+American Express export, which is right for Amex but turns off the
+ambiguous-date note for any other bank's file with those headers. The probe
+files are still there, and `receipts.mjs` is still 1,768 lines.

@@ -1,4 +1,5 @@
-// Repair the arithmetic of a UBL Invoice or CreditNote file, and nothing else.
+// Repair the arithmetic of a UBL Invoice or CreditNote file, and nothing else (its attached
+// files, BG-24, go through repair-attachments.mjs first, 2026-11-30).
 //
 // Works on the original text, so comments, namespaces, attribute order and
 // every element it does not touch stay byte for byte. It recomputes only what
@@ -35,6 +36,7 @@
 
 import { checkInvoice, roundHalfUpToCents, wholeUnitTaxAgrees } from "./checks.mjs";
 import { parseUblInvoice } from "./ubl.mjs";
+import { repairAttachmentsXml, withAttachments } from "./repair-attachments.mjs";
 
 export const fmt = (n) => roundHalfUpToCents(n).toFixed(2);
 // Half up to the baisa (three decimals), through toPrecision so 0.0475 is not 0.047.
@@ -85,6 +87,12 @@ const currencyOf = (attrs) => /currencyID\s*=\s*"([^"]*)"/.exec(attrs || "")?.[1
 
 export function repairUbl(source) {
   const text = typeof source === "string" ? source : new TextDecoder().decode(source);
+  // Attachments first (repair-attachments.mjs), then the amounts on the result.
+  const att = repairAttachmentsXml(text, parseUblInvoice(text), "ubl");
+  return withAttachments(repairUblAmounts(att.xml), att, () => checkInvoice(parseUblInvoice(text)));
+}
+
+function repairUblAmounts(text) {
   const before = checkInvoice(parseUblInvoice(text));
   const changes = [];
   const skipped = [];

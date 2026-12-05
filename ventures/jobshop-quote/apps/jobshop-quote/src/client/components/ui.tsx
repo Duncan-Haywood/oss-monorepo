@@ -78,16 +78,26 @@ export function Field({
 }
 
 const inputClass =
-  "w-full min-w-0 rounded-md border border-stone-300 bg-white px-2 py-1.5 text-sm focus:border-sky-700 focus:outline-none focus:ring-1 focus:ring-sky-700";
+  "min-w-0 rounded-md border border-stone-300 bg-white px-2 py-1.5 text-sm focus:border-sky-700 focus:outline-none focus:ring-1 focus:ring-sky-700";
+
+/**
+ * Field classes: full width unless the caller sizes the field (`w-20`, `w-auto`). Both utilities sit
+ * in one layer and Tailwind orders `w-full` after `w-<n>`, so passing both left every sized field
+ * full width (shop load's hours a day, the job's quantity ordered, first-article results).
+ */
+export function fieldClass(className?: string): string {
+  const sized = className != null && /(?:^|\s)w-/.test(className);
+  return cx(sized ? "" : "w-full", inputClass, className);
+}
 
 export const Input = (props: InputHTMLAttributes<HTMLInputElement>) => (
-  <input {...props} className={cx(inputClass, props.className)} />
+  <input {...props} className={fieldClass(props.className)} />
 );
 export const Textarea = (props: TextareaHTMLAttributes<HTMLTextAreaElement>) => (
-  <textarea {...props} className={cx(inputClass, props.className)} />
+  <textarea {...props} className={fieldClass(props.className)} />
 );
 export const Select = (props: SelectHTMLAttributes<HTMLSelectElement>) => (
-  <select {...props} className={cx(inputClass, props.className)} />
+  <select {...props} className={fieldClass(props.className)} />
 );
 
 export function ErrorText({ error }: { error: unknown }) {

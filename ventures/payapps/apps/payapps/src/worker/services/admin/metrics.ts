@@ -19,6 +19,7 @@ import { and, count, desc, eq, gte, inArray, isNotNull, like, or, sql } from "dr
 import type { AppContext } from "../../context";
 import { billingEvents, member, organization, session, subscriptions, user } from "../../db/schema";
 import { activationFunnel } from "./activation";
+import { stateCoverage } from "./coverage";
 import { signupSourceCounts } from "./sources";
 
 export const PRODUCT = { key: "payapps", name: "PayApps" } as const;
@@ -52,6 +53,7 @@ export async function productMetrics(
     anyTransactionEvent,
     activation,
     sources,
+    coverage,
   ] = await Promise.all([
     db.select({ n: count() }).from(user).get(),
     db.select({ n: count() }).from(user).where(eq(user.emailVerified, true)).get(),
@@ -122,6 +124,7 @@ export async function productMetrics(
       .get(),
     activationFunnel(ctx, since, windowDays),
     signupSourceCounts(ctx, since),
+    stateCoverage(ctx),
   ]);
 
   const byPlan = new Map<string, { planKey: string; status: string; count: number }>();
@@ -184,6 +187,7 @@ export async function productMetrics(
     llmSpend: null,
     activation,
     sources,
+    coverage,
   };
 }
 

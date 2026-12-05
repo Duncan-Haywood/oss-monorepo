@@ -3,9 +3,11 @@ import {
   applyBps,
   BLOCKING_WARNINGS,
   type ChangeOrderInput,
+  certificateGapNote,
   changeOrderAdjustments,
   computeApplications,
   lineRatesNote,
+  openingCarry,
   type PeriodInput,
   type SovLineInput,
   summarizeChangeOrders,
@@ -283,19 +285,110 @@ describe("mid-job start (opening application)", () => {
     expect(a2?.summary.changeOrders.thisPeriodAdditionsCents).toBe(0);
   });
 
-  it("warns (without blocking) when the retainage held elsewhere differs from the recomputed figure", () => {
+  it("carries a lower old line 5a instead of withholding the difference again (quality audit 2026-11-30)", () => {
+    // #1 elsewhere held $1,500, though 10% of the $20,000 carried over is $2,000 (a lower rate on
+    // the early work, or a release nobody entered): the GC accepted $1,500, so #2 starts from it.
     const lower = { ...opening, retainageHeldCents: 150_000 };
     const [a2] = computeApplications({ ...project, opening: lower }, openedSov, [co1], [p2]);
+    const [same] = computeApplications({ ...project, opening }, openedSov, [co1], [p2]);
+    // Only item 1 carried work over, so the $500 comes off its retainage: 10% of $30,000 - $500.
+    expect(a2?.lines.find((l) => l.sovLineId === "L1")?.retainageCents).toBe(250_000);
+    expect(a2?.summary.totalRetainageCents).toBe((same?.summary.totalRetainageCents ?? 0) - 50_000);
+    expect(a2?.summary.currentPaymentDueCents).toBe(
+      (same?.summary.currentPaymentDueCents ?? 0) + 50_000,
+    );
+    expect(a2?.totals.retainageCents).toBe(a2?.summary.totalRetainageCents);
     const w = a2?.warnings.find((x) => x.code === "opening_retainage_differs");
     expect(w?.message).toContain("$1,500.00");
     expect(w?.message).toContain("$2,000.00");
     expect(w?.message).toContain("10%");
-    expect(w?.message).toContain("If retainage of $500.00 was released before the move");
+    expect(w?.message).toContain("carries the $1,500.00 held");
+    expect(w?.message).toContain("$500.00 difference");
     expect(w?.message).toContain("Retainage released before the move");
     expect(BLOCKING_WARNINGS.has("opening_retainage_differs")).toBe(false);
-    // Only the first application here is checked.
+    // Only the first application here is checked; the carry stays on the later ones.
     const [, a3] = computeApplications({ ...project, opening: lower }, openedSov, [co1], [p2, p3]);
+    const [, s3] = computeApplications({ ...project, opening }, openedSov, [co1], [p2, p3]);
     expect(a3?.warnings.some((x) => x.code === "opening_retainage_differs")).toBe(false);
+    // #3 cuts the rate to 5%: item 1 holds 5% of $60,000 less the $500 carried.
+    expect(a3?.lines.find((l) => l.sovLineId === "L1")?.retainageCents).toBe(250_000);
+    expect(a3?.summary.totalRetainageCents).toBe((s3?.summary.totalRetainageCents ?? 0) - 50_000);
+  });
+
+  it("a carried difference never takes a line below zero when the rate later drops to 0%", () => {
+    const lower = { ...opening, retainageHeldCents: 150_000 };
+    const final: PeriodInput = {
+      ...p3,
+      retainagePctBps: 0,
+      storedRetainagePctBps: 0,
+      lines: { L1: line(3_000_000) },
+    };
+    const [, a3] = computeApplications(
+      { ...project, opening: lower },
+      openedSov,
+      [co1],
+      [p2, final],
+    );
+    expect(a3?.summary.totalRetainageCents).toBe(0);
+    expect(a3?.lines.every((l) => l.retainageCents === 0)).toBe(true);
+    expect(a3?.warnings.some((x) => x.code === "retainage_release_exceeds_held")).toBe(false);
+  });
+
+  it("spreads a carried difference over the lines in proportion, to the cent", () => {
+    const two = openedSov.map((l) =>
+      l.id === "L2" ? { ...l, openingCompletedCents: 1_000_000 } : l,
+    );
+    // 10% of $20,000 + 10% of $10,000 = $3,000 recomputed; $2,000.01 held: $999.99 carried.
+    const held = { ...opening, retainageHeldCents: 200_001 };
+    const carry = openingCarry(two, held, p2);
+    expect(carry?.totalCents).toBe(99_999);
+    expect(carry?.byLine.get("L1")).toBe(66_666);
+    expect(carry?.byLine.get("L2")).toBe(33_333);
+    expect(openingCarry(two, { ...held, retainageHeldCents: 300_000 }, p2)).toBeNull();
+    expect(openingCarry(two, { ...held, retainageHeldCents: null }, p2)).toBeNull();
+    // An old application that held no retainage at all: the whole $3,000 counts as released.
+    const none = openingCarry(two, { ...held, retainageHeldCents: 0 }, p2);
+    expect(none?.totalCents).toBe(300_000);
+    expect(none?.byLine.get("L1")).toBe(200_000);
+    expect(none?.byLine.get("L2")).toBe(100_000);
+  });
+
+  it("gives no share of a carried difference to a line whose retainage was all released before the move", () => {
+    // Re-audit 2026-12-01: a seeded +1 on the pro-rata weights survived every test. Item A's 2c
+    // was released before the move, so it holds nothing and must take nothing; item B takes all 2c.
+    const tiny: SovLineInput[] = [
+      {
+        id: "A",
+        itemNumber: "A",
+        description: "A",
+        originalCents: 100,
+        sortOrder: 1,
+        openingCompletedCents: 20,
+        openingReleasedCents: 2,
+      },
+      {
+        id: "B",
+        itemNumber: "B",
+        description: "B",
+        originalCents: 100,
+        sortOrder: 2,
+        openingCompletedCents: 20,
+      },
+    ];
+    const carry = openingCarry(tiny, { ...opening, retainageHeldCents: 0 }, p2);
+    expect(carry?.totalCents).toBe(2);
+    expect(carry?.byLine.has("A")).toBe(false);
+    expect(carry?.byLine.get("B")).toBe(2);
+  });
+
+  it("does not carry a higher old line 5a: the rate in force applies, and the warning says to check", () => {
+    const higher = { ...opening, retainageHeldCents: 250_000 };
+    const [a2] = computeApplications({ ...project, opening: higher }, openedSov, [co1], [p2]);
+    const [same] = computeApplications({ ...project, opening }, openedSov, [co1], [p2]);
+    expect(a2?.summary).toEqual(same?.summary);
+    const w = a2?.warnings.find((x) => x.code === "opening_retainage_differs");
+    expect(w?.message).toContain("held $2,500.00");
+    expect(w?.message).toContain("If the rate is now lower");
   });
 
   it("does not check retainage when the old figure was not given", () => {
@@ -338,14 +431,14 @@ describe("mid-job start (opening application)", () => {
       expect(a3?.lines.find((l) => l.sovLineId === "L1")?.retainageReleasedThisPeriodCents).toBe(0);
     });
 
-    it("without the release, the first application here holds too much and says where to enter it", () => {
+    it("without the release, the first application here carries the held figure and says where to enter it", () => {
       const unreleased = moved.map((l) => ({ ...l, openingReleasedCents: 0 }));
       const [a3] = computeApplications({ ...project, opening: opening2 }, unreleased, [co1], [p3r]);
-      expect(a3?.summary.totalEarnedLessRetainageCents).toBe(
-        (all[2]?.summary.totalEarnedLessRetainageCents ?? 0) - 100_000,
-      );
+      // Same totals as billing every one here; the $1,000 is spread over the lines, not on item 1 alone.
+      expect(a3?.summary).toEqual(all[2]?.summary);
       const w = a3?.warnings.find((x) => x.code === "opening_retainage_differs");
-      expect(w?.message).toContain("If retainage of $1,000.00 was released before the move");
+      expect(w?.message).toContain("$1,000.00 difference");
+      expect(w?.message).toContain("Retainage released before the move");
     });
 
     it("names the release in the warning when the figures still differ", () => {
@@ -653,5 +746,103 @@ describe("a line released in full, then the rate is cut", () => {
       [p[0] as PeriodInput, at(2, "2026-02-28", 500, { A: line(0, 0, 100_000) })],
     );
     expect(over[1]?.warnings.map((w) => w.code)).toContain("retainage_release_exceeds_held");
+  });
+});
+
+describe("line 7 counts the GC's certificates", () => {
+  // #1 applies for 2,250,000 (line 8); the GC certifies 2,000,000 before #2 is submitted.
+  const cut = 250_000;
+  const c1 = {
+    ...p1,
+    certifiedCents: 2_000_000,
+    certifiedAt: "2026-02-05T00:00:00.000Z",
+    submittedAt: "2026-02-01T00:00:00.000Z",
+  };
+  const c2 = { ...p2, submittedAt: "2026-03-02T00:00:00.000Z" };
+  const c3 = { ...p3, submittedAt: null };
+
+  it("bills the cut again on the next line 8, once", () => {
+    const [b1, b2, b3] = computeApplications(project, sov, [co1], [c1, c2, c3]);
+    expect(b1?.summary.currentPaymentDueCents).toBe(2_250_000);
+    expect(b2?.summary).toMatchObject({
+      totalEarnedLessRetainageCents: 4_230_000,
+      lessPreviousCertificatesCents: 2_000_000,
+      previousCertificateGapCents: cut,
+      currentPaymentDueCents: 1_980_000 + cut,
+      balanceToFinishIncludingRetainageCents: 6_470_000,
+    });
+    // #2 was certified as applied for (none recorded): #3's line 7 is #2's line 6 again.
+    expect(b3?.summary).toMatchObject({
+      lessPreviousCertificatesCents: 4_230_000,
+      previousCertificateGapCents: 0,
+      currentPaymentDueCents: 3_095_000,
+    });
+  });
+
+  it("with no certificates (or each as applied for) is the previous line 6", () => {
+    const plain = computeApplications(project, sov, [co1], [p1, p2, p3]);
+    const asApplied = computeApplications(
+      project,
+      sov,
+      [co1],
+      [{ ...c1, certifiedCents: 2_250_000 }, c2, c3],
+    );
+    expect(asApplied.map((a) => a.summary)).toEqual(plain.map((a) => a.summary));
+    expect(plain.every((a) => a.summary.previousCertificateGapCents === 0)).toBe(true);
+  });
+
+  it("a certificate recorded after the next application was submitted reaches the one after", () => {
+    const late = { ...c1, certifiedAt: "2026-03-10T00:00:00.000Z" };
+    const [, b2, b3] = computeApplications(project, sov, [co1], [late, c2, c3]);
+    // #2 was already sent: unchanged.
+    expect(b2?.summary.lessPreviousCertificatesCents).toBe(2_250_000);
+    expect(b2?.summary.currentPaymentDueCents).toBe(1_980_000);
+    // #3, a draft, bills the cut.
+    expect(b3?.summary.lessPreviousCertificatesCents).toBe(4_230_000 - cut);
+    expect(b3?.summary.previousCertificateGapCents).toBe(cut);
+    expect(b3?.summary.currentPaymentDueCents).toBe(3_095_000 + cut);
+  });
+
+  it("a certificate with no recorded time counts only in drafts", () => {
+    const untimed = { ...c1, certifiedAt: null };
+    const [, b2] = computeApplications(project, sov, [co1], [untimed, c2]);
+    expect(b2?.summary.previousCertificateGapCents).toBe(0);
+    const [, d2] = computeApplications(project, sov, [co1], [untimed, { ...p2 }]);
+    expect(d2?.summary.previousCertificateGapCents).toBe(cut);
+  });
+
+  it("adds to the opening certificates of a mid-job start", () => {
+    const opening = {
+      appNumber: 4,
+      periodTo: "2025-12-31",
+      previousCertificatesCents: 1_000_000,
+      retainageHeldCents: null,
+    };
+    const [b1, b2] = computeApplications({ ...project, opening }, sov, [co1], [c1, c2]);
+    expect(b1?.summary.lessPreviousCertificatesCents).toBe(1_000_000);
+    expect(b2?.summary.lessPreviousCertificatesCents).toBe(1_000_000 + 2_000_000);
+  });
+
+  it("the sum of certified and applied line 8s still equals line 6 (nothing paid twice)", () => {
+    const apps = computeApplications(project, sov, [co1], [c1, c2, c3]);
+    const last = apps[apps.length - 1];
+    // Certified #1 + applied #2 + applied #3 = line 6 of #3.
+    const paid =
+      2_000_000 +
+      (apps[1]?.summary.currentPaymentDueCents ?? 0) +
+      (last?.summary.currentPaymentDueCents ?? 0);
+    expect(paid).toBe(last?.summary.totalEarnedLessRetainageCents);
+  });
+});
+
+describe("certificateGapNote", () => {
+  it("says why line 7 is not the previous line 6, for the page and the exports", () => {
+    expect(certificateGapNote(0)).toBe("");
+    expect(certificateGapNote(200_000)).toBe(
+      "Line 7 is the sum of the amounts certified on earlier applications, $2,000.00 less than was applied for, so line 8 bills that $2,000.00 again.",
+    );
+    expect(certificateGapNote(-50_000)).toBe(
+      "Line 7 is the sum of the amounts certified on earlier applications, $500.00 more than was applied for, so line 8 is $500.00 lower.",
+    );
   });
 });

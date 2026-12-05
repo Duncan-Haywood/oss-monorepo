@@ -40,10 +40,27 @@ describe("parseMoney", () => {
     ["0.005", 1],
     [".5", 50],
     ["4.50-", -450],
+    // Half away from zero on the digits as written, not on a binary float (red team 2026-11-30:
+    // Number("0.285") * 100 is 28.4999..., which rounded to 128 cents).
+    ["1.285", 129],
+    ["0.145", 15],
+    ["-1.285", -129],
+    ["2.675", 268],
+    ["1.2849", 128],
+    ["0.995", 100],
   ])("%s -> %i", (raw, cents) => expect(parseMoney(raw)).toBe(cents));
   it.each(["", "--", "-", "N/A", undefined])("%s -> null", (raw) =>
     expect(parseMoney(raw)).toBeNull(),
   );
+  it("rounds every three-decimal amount from 0.000 to 9.999 half away from zero", () => {
+    for (let mils = 0; mils < 10000; mils++) {
+      const raw = `${Math.floor(mils / 1000)}.${String(mils % 1000).padStart(3, "0")}`;
+      const want = Math.floor(mils / 10) + (mils % 10 >= 5 ? 1 : 0);
+      if (parseMoney(raw) !== want || parseMoney(`-${raw}`) !== -want) {
+        expect(`${raw} -> ${parseMoney(raw)}`).toBe(`${raw} -> ${want}`);
+      }
+    }
+  });
   it("refuses text instead of guessing", () =>
     expect(() => parseMoney("twelve")).toThrow(/Not an amount/));
 });

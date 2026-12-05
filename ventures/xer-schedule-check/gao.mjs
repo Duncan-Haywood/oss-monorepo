@@ -97,7 +97,8 @@ export function gao(xer, opts = {}) {
   const add = (n, t) => tests.get(n).push({ items: [], ...t, count: t.count ?? (t.items || []).length });
   const fromDcma = (n, id, label) => {
     const c = check(id);
-    if (!c) return;
+    // a DCMA point with nothing to measure is not a test the file can answer
+    if (!c || c.na) return;
     const r = (x) => (c.unit && c.unit.startsWith("%") ? Math.round(x * 10) / 10 : Math.round(x * 1000) / 1000);
     const v = c.value === null ? "n/a" : `${typeof c.value === "number" ? r(c.value) : c.value}${c.unit ? (c.unit.startsWith("%") ? c.unit : " " + c.unit) : ""}`;
     add(n, { id: `dcma-${id}`, name: label || `${c.name} (DCMA ${id})`, value: c.total ? `${v} (${c.count} of ${c.total})` : v, threshold: c.threshold, pass: !!c.pass, items: c.items, count: c.count });

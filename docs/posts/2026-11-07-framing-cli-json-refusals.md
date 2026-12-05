@@ -1,4 +1,5 @@
 ---
+folded_into: writing/framing-plan-checks-what-the-takeoff-refuses-before-you-order/
 title: "When a command-line tool says no, say it in JSON too"
 date: 2026-11-07
 tags: [wall-framing-takeoff, cli, agents]

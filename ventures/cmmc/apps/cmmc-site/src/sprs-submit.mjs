@@ -39,6 +39,18 @@ export const QUOTES = {
     file: "sprs/sprs-access-new-piee.txt",
     text: "access to one of the CAGEs in a CAGE hierarchy provides access to all",
   },
+  samHierarchy: {
+    file: "sprs/sprs-access-new-piee.txt",
+    text: "CAGE hierarchy is identified by the System for Award Management (SAM) based on entity registration data.",
+  },
+  profileCage: {
+    file: "sprs/sprs-nist-800-171-quick-entry.txt",
+    text: "The first CAGE displayed is the CAGE that is associated with the user’s PIEE profile. The CAGE in parenthesis is the hierarchy, the Highest Level Owner (HLO) reported to SPRS, that the PIEE profile CAGE is associated with.",
+  },
+  asterisk: {
+    file: "sprs/sprs-cmmc-level-2-quick-entry.txt",
+    text: "An asterisk * indicates the user has the SPRS Cyber Vendor User role (access to add/edit/delete)",
+  },
   newUser: {
     file: "sprs/sprs-access-new-piee.txt",
     text: "Go to PIEE & Click “NEW USER”",
@@ -254,8 +266,12 @@ ${statusBox()}
   <li>Finish the justification, summary and agreement. Your company's Contractor Account Administrator (CAM) in PIEE then
   activates the role. ${q("camOnly")} ${q("findCam")} Log out and back in once it is active.</li>
 </ol>
-<p>In SPRS, open <strong>Cyber Reports</strong>, choose your hierarchy and run the report. An asterisk next to the CAGE
-means the role took: you can add and edit for it.</p>
+<p>In SPRS, open <strong>Cyber Reports</strong> (newer guides call it Cyber Reports (CMMC &amp; NIST)), choose your
+hierarchy from the drop-down and select Run Cyber Reports. ${q("profileCage")} ${q("asterisk")}. No asterisk means no
+editing yet: the role is still waiting on the CAM.</p>
+<p><strong>Never registered in SAM.gov?</strong> Do that first. ${q("samHierarchy")} A score is posted against a CAGE code, so
+a shop that has only ever sold to a prime through a purchase order needs its SAM registration (and the CAGE code that comes
+with it) before any of the steps above work.</p>
 <h2>Step 2a: a NIST SP 800-171 Basic Assessment score (DFARS 7019 and 7020)</h2>
 <p>This is the score a solicitation with DFARS 252.204-7019 asks for. From Cyber Reports (${cite("sprs-nist-qeg", "SPRS NIST SP 800-171 Quick Entry Guide, May 2024")}):</p>
 <ol>

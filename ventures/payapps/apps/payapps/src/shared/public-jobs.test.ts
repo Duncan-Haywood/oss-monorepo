@@ -127,16 +127,63 @@ describe("lienDeadline on a public job", () => {
     expect(after).toContain("must still be brought by 2027-03-02");
     expect(after).not.toContain("lien");
   });
+
+  it("on the Miller Act date itself says today, not passed (red team 2026-11-30)", () => {
+    const r = lienDeadline({
+      state: null,
+      publicOwner: "federal",
+      millerTier: "second",
+      lastFurnishedOn: "2026-03-02",
+    });
+    if (r.kind !== "deadline") throw new Error(r.kind);
+    const owed = { outstandingCents: 120_000, retainageHeldCents: 0, workComplete: true };
+    const on = lienDeadlineText(r.deadline, owed, "2026-05-29") ?? "";
+    expect(on).toContain("Federal Miller Act notice deadline today:");
+    expect(on).not.toContain("passed");
+    expect(lienDeadlineText(r.deadline, owed, "2026-05-28")).toContain("deadline tomorrow:");
+    expect(lienDeadlineText(r.deadline, owed, "2026-05-30")).toContain("passed on 2026-05-29");
+  });
 });
 
 describe("retainage caps on public work", () => {
-  it("covers the guide's 26 states, each with a citation and an official link", () => {
-    expect(Object.keys(RETAINAGE_CAPS)).toHaveLength(26);
+  it("covers the guide's 31 states, each with a citation and an official link", () => {
+    expect(Object.keys(RETAINAGE_CAPS)).toHaveLength(31);
     for (const r of Object.values(RETAINAGE_CAPS)) {
       expect(r.url).toMatch(/^https:\/\//);
       expect(r.citation.length).toBeGreaterThan(3);
       expect(r.capBps).toBeGreaterThan(0);
     }
+  });
+
+  it("Colorado, Maryland and Wyoming: 5% is the ceiling; Maryland's flows down to subs", () => {
+    for (const s of ["CO", "MD", "WY"]) {
+      expect(retainageCapCheck(s, [500, 500])).toMatchObject({ verdict: "within" });
+      expect(retainageCapCheck(s, [1000, 500])).toMatchObject({ verdict: "over", jobBps: 1000 });
+    }
+    expect(RETAINAGE_CAPS.CO?.cap).toContain("over $150,000");
+    const md = retainageCapCheck("MD", [1000, 1000]);
+    expect(md?.kind === "checked" && md.text).toContain(
+      "The statute applies the same limit to what the prime holds from its subcontractors.",
+    );
+    expect(RETAINAGE_CAPS.WY?.flowsDown).toBe(false);
+  });
+
+  it("Louisiana: 10% under $500,000, dropping to 5% on a larger project", () => {
+    const la = retainageCapCheck("LA", [1000, 1000]);
+    expect(la).toMatchObject({ verdict: "lower", jobBps: 1000 });
+    expect(la?.kind === "checked" && la.text).toContain(
+      "but the rate drops to 5% on a project of $500,000 or more",
+    );
+    expect(retainageCapCheck("LA", [500, 500])).toMatchObject({ verdict: "within" });
+    expect(retainageCapCheck("LA", [1500, 500])).toMatchObject({ verdict: "over" });
+  });
+
+  it("New Jersey: 2% on local contracts, 5% only in the school board cases", () => {
+    expect(retainageCapCheck("NJ", [200, 200])).toMatchObject({ verdict: "within" });
+    const nj = retainageCapCheck("NJ", [500, 500]);
+    expect(nj).toMatchObject({ verdict: "exception" });
+    expect(nj?.kind === "checked" && nj.text).toContain("board of education contract");
+    expect(retainageCapCheck("NJ", [1000, 1000])).toMatchObject({ verdict: "over" });
   });
 
   it("Alabama: 5% is within the cap, but none may be withheld once the job is 50% complete", () => {

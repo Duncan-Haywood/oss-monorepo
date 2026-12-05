@@ -9,6 +9,7 @@ const ui = {
   langLabel: "Language",
   nav: {
     accountants: "Accountants",
+    example: "Example",
     api: "API",
     pricing: "Pricing",
     "deadlines-de": "Germany",
@@ -50,6 +51,12 @@ const ui = {
     vendor: "Invoicing or accounting software vendor",
     business: "Business that sends or receives invoices",
     other: "Other",
+  },
+  sample: {
+    rule: "Rule",
+    explanation: "What it means and what to do",
+    warning: "warning",
+    clears: "clears",
   },
   form: {
     email: "Work email",
@@ -136,6 +143,42 @@ ${c.deadlineSummary()}
 `,
   }),
 
+  example: (c) => ({
+    title: "Worked example: a rejected XRechnung, explained and fixed",
+    description:
+      "The real output of the e-invoice check for one sample XRechnung: every error explained in plain English, the safe fixes as a diff, and what is left for a person. Both files to download.",
+    body: `<h1>A rejected XRechnung, explained and fixed</h1>
+<p class="lead">This page is the service's actual output for one sample invoice, not a mock-up. The site's build runs the same check, explanation and fix steps the workspace runs, and a test fails if this page and the product ever disagree.</p>
+
+<h2>The invoice</h2>
+<p>An XRechnung 3.0 in CII syntax from a consulting firm to a city administration, with four mistakes that invoicing software and hand edits really make: the issue date written as 02.09.2026, the currency written as "eur", one wrong digit in the Leitweg-ID, and a seller contact without a phone number. The parties are fictitious. ${c.sample.inputLink("Download the file as uploaded")} (${c.sample.bytes} bytes).</p>
+
+<h2>What the check returns</h2>
+<p>The profile was detected from the file (${c.esc(c.sample.profile)}). Result: fail, with ${c.sample.counts.blocking} errors and ${c.sample.counts.warnings} warning. Each one in plain English:</p>
+${c.sample.findings()}
+${c.sample.bmfKind === "pflichtangabe" ? `<p>For German invoices the result also says which kind of error it is under the letter on mandatory e-invoicing from the ${c.sourceLink("bmfLetter2025")}: here a mandatory invoice detail of § 14 (4) sentence 1 UStG, no. ${c.sample.bmfItems.join(", ")} (the issue date), rather than a file that does not count as an e-invoice at all.</p>` : ""}
+
+<h2>What was fixed, and how</h2>
+<p>${c.sample.counts.fixes} fixes needed no new facts, so the service proposes them:</p>
+${c.sample.fixes()}
+<p>A fix is kept only if the corrected file passes the rule it targets and raises no new finding. The change, as a diff:</p>
+${c.sample.diff()}
+<p>${c.sample.fixedLink("Download the corrected file")}. The XML is otherwise unchanged, byte for byte.</p>
+
+<h2>What is left for a person</h2>
+<p>The corrected file still has ${c.sample.counts.remaining} findings. They need facts only the seller has, so the service says which and asks instead of guessing: the right Leitweg-ID comes from the buyer, the phone number from the seller, and the date of supply from what actually happened.</p>
+${c.sample.remaining()}
+
+<h2>What this example does not show</h2>
+<ul>
+<li>This example was generated with our own checks only. On the service, the official EN 16931 and XRechnung Schematron rules also run where the server has them installed, each result says whether they ran, and their findings are explained in the same way.</li>
+<li>No check decides whether the VAT treatment is right, or whether a Leitweg-ID exists: only its form and check digits (${c.a("home", "what is and is not checked")}).</li>
+</ul>
+<p>Accountants see the same result per client, in German, French, Dutch or English (${c.a("accountants", "plans for accountants")}); software vendors get it as JSON from the ${c.a("api", "API")}.</p>
+<p><a class="cta" href="${c.link("early-access")}">Request early access</a></p>
+`,
+  }),
+
   accountants: (c) => ({
     title: "E-invoicing plan per client, for accountants",
     description:
@@ -155,7 +198,12 @@ ${c.deadlineSummary()}
 
 <h2>All your clients at a glance</h2>
 <p>The workspace lists every client with its status over the last 7 to 365 days: which ones sent invoices that still fail, the rules that fail most often, and who has not been checked lately. Clients that need you come first. Download the same table as a CSV for your own records. It is built from the check history alone (file names, checksums and rule ids), so it does not count against your invoice allowance.</p>
+<p>Each client also shows the date it must start issuing e-invoices: you pick its size class once (in Germany, prior-year turnover above or below €800,000; in France, large and mid-size or small and micro; in Poland, also the last KSeF wave, invoiced sales up to PLN 10,000 a month, due 1 January 2027), never the turnover itself. Germany, France, Belgium, Poland, Spain, the UAE and Oman are covered, with the dates from our sourced deadline pages. Clients that start within six months are marked, and the optional summary email counts them.</p>
+<p>Bring the client list you already have: export it from your accounting program or a spreadsheet as CSV, or choose the Excel workbook (.xlsx) itself, and import it in one step. The workspace reads the column names in English, German, French, Dutch or Polish (DATEV's <em>Mandantennummer</em> and <em>Mandant</em> included), takes the country from the VAT number when the column is missing, and shows what it will add, update or skip before it saves anything. Rows it cannot read are listed by line number, never guessed.</p>
+<p>Stop chasing invoices by email: give each client a private upload link. The client drops its invoices there, without an account; each file is checked and appears in that client's history, marked as sent by the client, and counts against your plan like any other invoice. The client sees whether each file passed and its rule codes, never your other clients or your usage. You can replace or stop a link at any time.</p>
 
+<h2>Final invoices that deduct the progress invoices</h2>
+<p>For construction clients: upload the job's progress invoices (type code 875 or 326) together with the final invoice (877, or 876 for a partial final invoice). Each file is checked on its own as usual; the final invoice is then read against the others: whether it deducts what they billed, whether it deducts their net instead of their gross, and which progress invoice is named but missing or uploaded but not named. A final invoice that deducts nothing passes every official rule, so no validator reports it. These are warnings for you to judge (a short payment or a cash discount can explain a difference), not errors, and they cost nothing extra.</p>
 <h2>Pricing for firms</h2>
 ${c.plansTable()}
 <p class="small">Proposed early-access prices, excluding VAT. How we set them: ${c.a("pricing", "pricing")}.</p>
@@ -227,6 +275,9 @@ Authorization: Bearer epk_…
       "explanation": { "lang": "en", "source": "checker", "title": "IssueDate \\"24.08.2026\\" is …", "action": "…" } }
   ]
 }</code></pre>
+
+<h2>OpenAPI document</h2>
+<p>The whole API is described in an OpenAPI 3.1 document at <code>GET /v1/openapi.json</code>, public and without a key: generate a client in your language from it, or import it into Postman or Insomnia. It lists every endpoint, parameter and limit, the <code>x-usage-*</code> headers and the fields of every answer (account, usage statement, client dashboard, PDF draft), and tests check it against the server's routes and its real answers on every change.</p>
 
 <h2>Metered pricing</h2>
 ${c.meterTable()}

@@ -1,9 +1,13 @@
 import type { CmmcLevel } from "@shared/controls";
+import { irSspLines } from "@shared/incident-response";
+import { isSampleMetadata } from "@shared/sample-workspace";
 import { eq } from "drizzle-orm";
 import type { AppContext } from "../../context";
-import { evidence, organization } from "../../db/schema";
+import { keptArtifact, organization } from "../../db/schema";
 import { listAssets, networkDiagram } from "../assets";
 import { recordsFor } from "../controls";
+import { evidenceIdsByControl } from "../evidence";
+import { getPlan, listTests } from "../incident-response";
 import { getProfile, listMembers } from "../orgs";
 import { personnelRecords } from "../personnel";
 import { listPoam } from "../poam";
@@ -15,17 +19,22 @@ export async function buildSsp(ctx: AppContext, orgId: string, levelOverride?: C
   const [org, profile, records, files, poam, users, assets, providers, diagram, policies] =
     await Promise.all([
       ctx.db
-        .select({ name: organization.name })
+        .select({ name: organization.name, metadata: organization.metadata })
         .from(organization)
         .where(eq(organization.id, orgId))
         .get(),
       getProfile(ctx, orgId),
       recordsFor(ctx, orgId),
-      ctx.db
-        .select({ controlId: evidence.controlId })
-        .from(evidence)
-        .where(eq(evidence.orgId, orgId))
-        .all(),
+      // Uploads, counted once per requirement they were uploaded or linked to.
+      evidenceIdsByControl(ctx, orgId).then(async (uploaded) => [
+        ...[...uploaded].flatMap(([controlId, ids]) => [...ids].map(() => ({ controlId }))),
+        // Files kept on the shop's own systems (hash recorded here) are evidence too.
+        ...(await ctx.db
+          .select({ controlId: keptArtifact.controlId })
+          .from(keptArtifact)
+          .where(eq(keptArtifact.orgId, orgId))
+          .all()),
+      ]),
       listPoam(ctx, orgId),
       // Owner names come only from this org's members.
       listMembers(ctx, orgId).then((rows) => new Map(rows.map((m) => [m.userId, m.name]))),
@@ -45,10 +54,12 @@ export async function buildSsp(ctx: AppContext, orgId: string, levelOverride?: C
   const level = levelOverride ?? (profile.targetLevel === 1 ? 1 : 2);
   // Counts only: the SSP is shared with primes and assessors, so no names leave the People tab.
   const people = level === 2 ? await personnelRecords(ctx, orgId) : null;
+  const ir = level === 2 ? await Promise.all([getPlan(ctx, orgId), listTests(ctx, orgId)]) : null;
   const gaps: Record<string, number> = {};
   for (const i of people?.check.issues ?? []) gaps[i.controlId] = (gaps[i.controlId] ?? 0) + 1;
   return renderSsp({
     orgName: org?.name ?? "",
+    sample: isSampleMetadata(org?.metadata),
     level,
     generatedAt: ctx.now(),
     profile,
@@ -56,6 +67,8 @@ export async function buildSsp(ctx: AppContext, orgId: string, levelOverride?: C
       controlId: r.controlId,
       status: r.status,
       partialCredit: r.partialCredit,
+      metException: r.metException,
+      metExceptionDetail: r.metExceptionDetail,
       objectiveResults: r.objectiveResults,
       statement: r.statement,
       draftStatement: r.draftStatement,
@@ -82,6 +95,10 @@ export async function buildSsp(ctx: AppContext, orgId: string, levelOverride?: C
           requirements: people.check.requirements,
           gaps,
         }
+      : undefined,
+    // Dates and yes/no only: no names, contacts or incident counts reach the shared SSP.
+    incidentResponse: ir
+      ? irSspLines(ir[0], ir[1], ctx.now().toISOString().slice(0, 10))
       : undefined,
   });
 }

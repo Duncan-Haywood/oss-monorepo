@@ -61,6 +61,22 @@ const TYPES = {
   // PINT's InvoiceTypeCode list (PINT-UBL 1.1) adds 480; Japan's invoice for a seller not
   // registered for consumption tax and the UAE's commercial invoice use it (2026-11-12).
   480: "invoice",
+  // Codes the official BR-CL-01 lists carry (EN 16931 Schematron, UBL and CII, 2026-11-29) that
+  // this map lacked: 875 and 876 among them, the construction progress and partial final invoices
+  // that XRechnung's BR-DE-17 names, so a valid Abschlagsrechnung was refused (INV-032) until then
+  // (abschlagsrechnung-bench.mjs).
+  471: "invoice",
+  472: "invoice",
+  473: "invoice",
+  500: "invoice",
+  501: "invoice",
+  817: "invoice",
+  870: "invoice",
+  875: "invoice",
+  876: "invoice",
+  502: "credit_note",
+  503: "credit_note",
+  532: "credit_note",
   81: "credit_note",
   83: "credit_note",
   396: "credit_note",

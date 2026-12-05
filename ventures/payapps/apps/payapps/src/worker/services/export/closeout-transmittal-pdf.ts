@@ -7,6 +7,7 @@
 import { pmAttentionLine } from "@shared/change-order-email";
 import { CLOSEOUT_KIND_LABELS, CLOSEOUT_STATUS_LABELS } from "@shared/closeout";
 import type { CloseoutBinder } from "../payapps/closeout";
+import { contractorContact } from "./application-pdf";
 import { SAMPLE_CLOSEOUT_MARK } from "./model";
 import { fitText, PdfDocument, type PdfPage, wrapText } from "./pdf";
 
@@ -69,6 +70,7 @@ export function closeoutTransmittalPdf(doc: CloseoutBinder): Uint8Array {
   const attn = pmAttentionLine(project);
   if (attn) page.text(M + 8, y + 21, fitText(attn, colW - 16, 7), { size: 7 });
   labelValue(page, M + 8 + colW, y, "From (contractor)", contractor.name, colW - 16);
+  contractorContact(page, M + 8 + colW, y + 21, contractor, colW - 16);
   labelValue(page, M + 8 + 2 * colW, y, "Date", doc.today, colW - 16);
   y += 30;
   labelValue(page, M + 8, y, "Location", project.location ?? "", colW - 16);

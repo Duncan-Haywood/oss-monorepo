@@ -108,7 +108,8 @@ migrations/            D1 migrations (drizzle-kit generate)
   `opening_released_cents`):
   the last application made before the job moved here. Its number (the first one here is the next),
   period end (change orders approved by then count as previous), line 6 (the first application's
-  line 7), optional line 5a (checked, non-blocking `opening_retainage_differs`), and work completed
+  line 7), optional line 5a (checked, non-blocking `opening_retainage_differs`; a figure below the
+  recomputed one is carried, the gap counting as released before the move pro rata, `openingCarry`), and work completed
   to date per line (the first application's column D), and retainage already released per line
   (counted as released before the first application here). Changeable only while the project has no pay
   app; `PUT/DELETE /projects/:id/opening`.
@@ -157,7 +158,11 @@ Every member reads; editors write. Files kept with an RFI are `rfi_files` (migra
 CASCADE with the RFI; objects under `orgs/{orgId}/projects/{projectId}/rfis/{rfiId}/`, purged when
 the RFI goes), with the attachment rules and storage limit of change-order files
 (`services/payapps/rfi-files.ts`). The `signed` kind is the response that came back: it is left off
-the PDF's "Attached" list and out of the packet (`buildRfiPacket` in `services/payapps/packet.ts`).
+the PDF's "Attached" list and out of the packet (`buildRfiPacket` in `services/payapps/packet.ts`). A
+change order an RFI is linked to carries it the other way: `rfisForChangeOrder` feeds the request's
+"Based on RFI" section and its backup list (`rfiBackup`, `src/shared/change-order-request.ts`), and
+`buildChangeOrderPacket` merges each such RFI's PDF and every one of its files, the response
+included, after the change order's own files.
 
 ### Job costing (`src/shared/job-cost.ts`)
 

@@ -21,6 +21,9 @@
 //  - Schedule AI periods (Mar 31, May 31, Aug 31, Dec 31), annualization amounts (4, 2.4, 1.5, 1),
 //    applicable percentages (22.5%, 45%, 67.5%, 90%) and Part II factors: the 2025 Form 2210 and its
 //    instructions (pdftotext of irs.gov/pub/irs-pdf/f2210.pdf, read 2026-11-11).
+//  - QBI loss carryforward: Form 8995 (2025) lines 2, 3, 4 and 16 (irs.gov/pub/irs-pdf/f8995.pdf, read
+//    2026-12-01): line 4 is lines 2 and 3 combined, zero if less; line 16 is lines 2 and 3 combined when
+//    below zero, the loss carried to next year.
 //  - Due dates: April 15, June 15, September 15 and January 15, moved past a weekend or a Washington,
 //    DC legal holiday (IRC 7503).
 // Not modelled (each result says so): credits (child, earned income), itemized deductions, the
@@ -33,16 +36,24 @@ import { addDays, form2210Penalty } from "./penalty-2210.ts";
 
 export { estimatedDueDates };
 
-export type Filing = "single" | "mfj" | "hoh";
+/**
+ * Form 1040 filing statuses. A qualifying surviving spouse (`qss`) uses the joint return's brackets and
+ * standard deduction (IRC 1(j)(2)(A), Rev. Procs. 2024-40 and 2025-32) but not its doubled QBI threshold or
+ * its Additional Medicare threshold, which are for joint returns only (IRC 199A(e)(2); IRC 3101(b)(2)).
+ */
+export const FILINGS = ["single", "mfj", "mfs", "hoh", "qss"] as const;
+export type Filing = (typeof FILINGS)[number];
 export const FILING_LABELS: Record<Filing, string> = {
   single: "Single",
   mfj: "Married filing jointly",
+  mfs: "Married filing separately",
   hoh: "Head of household",
+  qss: "Qualifying surviving spouse",
 };
 
 const D = (n: number) => n * 100;
 type Table = { std: number; b: [number, number][] };
-export const BRACKETS: Record<number, Record<Filing, Table>> = {
+const TABLES: Record<number, Record<Exclude<Filing, "qss">, Table>> = {
   2025: {
     single: {
       std: D(15750),
@@ -65,6 +76,19 @@ export const BRACKETS: Record<number, Record<Filing, Table>> = {
         [D(394600), 0.24],
         [D(501050), 0.32],
         [D(751600), 0.35],
+        [Infinity, 0.37],
+      ],
+    },
+    // Rev. Proc. 2024-40, Table 4 (section 1(j)(2)(D)); standard deduction as for single (Rev. Proc. 2025-32).
+    mfs: {
+      std: D(15750),
+      b: [
+        [D(11925), 0.1],
+        [D(48475), 0.12],
+        [D(103350), 0.22],
+        [D(197300), 0.24],
+        [D(250525), 0.32],
+        [D(375800), 0.35],
         [Infinity, 0.37],
       ],
     },
@@ -106,6 +130,19 @@ export const BRACKETS: Record<number, Record<Filing, Table>> = {
         [Infinity, 0.37],
       ],
     },
+    // Rev. Proc. 2025-32, Table 4 (section 1(j)(2)(D)) and section 4 standard deductions.
+    mfs: {
+      std: D(16100),
+      b: [
+        [D(12400), 0.1],
+        [D(50400), 0.12],
+        [D(105700), 0.22],
+        [D(201775), 0.24],
+        [D(256225), 0.32],
+        [D(384350), 0.35],
+        [Infinity, 0.37],
+      ],
+    },
     hoh: {
       std: D(24150),
       b: [
@@ -120,12 +157,24 @@ export const BRACKETS: Record<number, Record<Filing, Table>> = {
     },
   },
 };
-const QBI_THRESHOLD_2026 = { single: D(201750), hoh: D(201750), mfj: D(403500) };
+// A qualifying surviving spouse files on the joint return's table (Table 1 in both revenue procedures).
+export const BRACKETS: Record<number, Record<Filing, Table>> = Object.fromEntries(
+  Object.entries(TABLES).map(([year, t]) => [year, { ...t, qss: t.mfj }]),
+);
+// Section 199A threshold amounts: Rev. Proc. 2024-40 section 3.27 (2025) and Rev. Proc. 2025-32 (2026),
+// "All Other Returns" for single, head of household and qualifying surviving spouse.
+const QBI_THRESHOLD_2026: Record<Filing, number> = {
+  single: D(201750),
+  hoh: D(201750),
+  qss: D(201750),
+  mfj: D(403500),
+  mfs: D(201775),
+};
 const qbiThreshold = (year: number, filing: Filing) =>
   (QBI_THRESHOLD[year] ?? QBI_THRESHOLD_2026)[filing];
 const QBI_THRESHOLD: Record<number, Record<Filing, number>> = {
-  2025: { single: D(197300), hoh: D(197300), mfj: D(394600) },
-  2026: { single: D(201750), hoh: D(201750), mfj: D(403500) },
+  2025: { single: D(197300), hoh: D(197300), qss: D(197300), mfj: D(394600), mfs: D(197300) },
+  2026: QBI_THRESHOLD_2026,
 };
 export const SS_WAGE_BASE: Record<number, number> = {
   2024: D(168600),
@@ -133,8 +182,14 @@ export const SS_WAGE_BASE: Record<number, number> = {
   2026: D(184500),
   2027: D(192300),
 };
-/** Additional Medicare Tax (Form 8959) thresholds, fixed by statute. */
-const ADDL_MEDICARE: Record<Filing, number> = { single: D(200000), hoh: D(200000), mfj: D(250000) };
+/** Additional Medicare Tax (Form 8959) thresholds, fixed by statute (IRC 3101(b)(2), 1401(b)(2)). */
+const ADDL_MEDICARE: Record<Filing, number> = {
+  single: D(200000),
+  hoh: D(200000),
+  qss: D(200000),
+  mfj: D(250000),
+  mfs: D(125000),
+};
 
 export const PERIODS = [
   {
@@ -241,6 +296,11 @@ export interface TaxContext {
   wages: number;
   /** Other taxable income for the year (interest, a spouse's wages on a joint return, ...). */
   otherIncome: number;
+  /**
+   * Qualified business loss carried in from earlier years (Form 8995 line 3, entered here as a positive
+   * number of cents; last year's line 16). Left out = none.
+   */
+  qbiLossCarryforward?: number;
 }
 
 export interface YearTax {
@@ -249,6 +309,12 @@ export interface YearTax {
   agi: number;
   standardDeduction: number;
   qbiDeduction: number;
+  /** This year's qualified business income, before any carryforward (Form 8995 line 2; may be negative). */
+  qbi: number;
+  /** The loss carried in that was used (Form 8995 line 3, as a positive number). */
+  qbiLossUsed: number;
+  /** Qualified business loss carried to next year (Form 8995 line 16, as a positive number; 0 = none). */
+  qbiLossCarriedOut: number;
   taxable: number;
   incomeTax: number;
   addlMedicare: number;
@@ -267,15 +333,18 @@ export function yearTax(profit: number, c: TaxContext, seIn?: SeTax): YearTax | 
   const se = seIn ?? selfEmploymentTax(profit, SS_WAGE_BASE[c.year], c.wages);
   const agi = profit - se.deduction + c.wages + c.otherIncome;
   const beforeQbi = Math.max(0, agi - table.std);
-  const qbiIncome = Math.max(0, profit - se.deduction);
+  const q = qbiOf(profit, se);
+  const carried = qbiCarry(q, c.qbiLossCarryforward ?? 0);
+  const qbiIncome = carried.net;
   const threshold = qbiThreshold(c.year, c.filing);
   const range = (c.year >= 2026 ? 75000 : 50000) * (c.filing === "mfj" ? 200 : 100);
   let qbi = 0;
-  if (profit > 0) {
+  if (qbiIncome > 0) {
     const full = 0.2 * qbiIncome;
     const pct = beforeQbi <= threshold ? 0 : Math.min(1, (beforeQbi - threshold) / range);
     qbi = Math.min(Math.round(full - pct * full), Math.round(0.2 * beforeQbi));
     // IRC 199A(i), tax years after 2025: at least $400 when QBI is $1,000 or more (indexed after 2026).
+    // Tested here on QBI after the loss carried in (the lower reading; the statute does not say which).
     if (c.year === 2026 && qbiIncome >= D(1000) && qbi < D(400)) qbi = Math.min(D(400), beforeQbi);
   }
   const taxable = Math.max(0, beforeQbi - qbi);
@@ -291,11 +360,36 @@ export function yearTax(profit: number, c: TaxContext, seIn?: SeTax): YearTax | 
     agi,
     standardDeduction: table.std,
     qbiDeduction: qbi,
+    qbi: q,
+    qbiLossUsed: carried.used,
+    qbiLossCarriedOut: carried.out,
     taxable,
     incomeTax,
     addlMedicare,
     total: incomeTax + se.tax + addlMedicare,
   };
+}
+
+/**
+ * Qualified business income from a Schedule C profit (cents): the profit less the deductible half of
+ * self-employment tax (Form 8995 instructions, "Qualified business income"; the self-employed health
+ * insurance and retirement deductions that also come off are not modelled). Negative for a loss.
+ */
+export function qbiOf(profit: number, se: SeTax): number {
+  return profit - se.deduction;
+}
+
+/**
+ * Form 8995 lines 2 to 4 and 16 for one business: this year's QBI (`qbi`, may be negative) less the loss
+ * carried in (`carryIn`, positive cents). `net` is line 4 (never below zero), `used` the part of the
+ * carry-in absorbed, `out` line 16, the loss carried to next year (positive cents). A loss year carries
+ * its own loss forward too (IRC 199A(c)(2)).
+ */
+export function qbiCarry(qbi: number, carryIn: number): { net: number; used: number; out: number } {
+  const carry = Number.isFinite(carryIn) ? Math.max(0, Math.round(carryIn)) : 0;
+  const total = qbi - carry;
+  if (total >= 0) return { net: total, used: carry, out: 0 };
+  return { net: 0, used: Math.max(0, Math.min(carry, qbi)), out: -total };
 }
 
 export interface EstimateInput extends TaxContext {
@@ -313,7 +407,14 @@ export interface EstimateInput extends TaxContext {
   withholding: number;
   /** Last year's total tax (Form 1040 line 24), or null when not given. */
   priorYearTax: number | null;
+  /** The checkbox: last year's AGI was over the 110% line. Used only when `priorYearAgi` is not given. */
   priorAgiOver150k: boolean;
+  /**
+   * Last year's adjusted gross income (Form 1040, line 11), in cents, or null/omitted when not typed. When
+   * given it decides the 110% rule against the year's own line ({@link priorAgiLimit}), and the checkbox is
+   * ignored.
+   */
+  priorYearAgi?: number | null;
   /** Estimated payments already sent for each of the four dates. */
   paid: number[];
 }
@@ -346,7 +447,17 @@ export interface Estimate {
   /** This year's profit projected from the books so far (whole year once it is over). */
   projectedProfit: number | null;
   projected: YearTax | null;
-  safeHarbor: { current90: number | null; prior: number | null; required: number | null };
+  safeHarbor: {
+    current90: number | null;
+    prior: number | null;
+    required: number | null;
+    /** 100 or 110: the share of last year's tax the prior-year safe harbour asks for. */
+    priorPercent: 100 | 110;
+    /** Why that share: the AGI typed against its line, the checkbox, or neither. */
+    priorPercentFrom: "agi" | "checkbox" | "default";
+    /** The AGI line used for this filing status (cents): $150,000, or $75,000 on a separate return. */
+    agiLimit: number;
+  };
   /** Tax after withholding under $1,000: no estimated payments are required (IRC 6654(e)(1)). */
   exempt: boolean;
   rows: EstimateRow[];
@@ -371,6 +482,30 @@ export interface PenaltySoFar {
   warnings: string[];
 }
 
+/**
+ * The prior-year AGI above which the safe harbour is 110% of last year's tax rather than 100%: $150,000,
+ * or $75,000 for a married individual filing a separate return for the year being estimated (IRC
+ * 6654(d)(1)(C)(i) and (ii); the 1040-ES and Form 2210 instructions say the same). "More than": AGI of
+ * exactly $150,000 stays at 100%. In cents.
+ */
+export function priorAgiLimit(filing: Filing): number {
+  return filing === "mfs" ? D(75_000) : D(150_000);
+}
+
+/** Whether the 110% rule applies, and what decided it: a typed AGI wins over the checkbox. */
+export function priorYearPercent(input: {
+  filing: Filing;
+  priorAgiOver150k: boolean;
+  priorYearAgi?: number | null;
+}): { percent: 100 | 110; from: "agi" | "checkbox" | "default" } {
+  const agi = input.priorYearAgi;
+  if (agi != null && Number.isFinite(agi))
+    return { percent: agi > priorAgiLimit(input.filing) ? 110 : 100, from: "agi" };
+  return input.priorAgiOver150k
+    ? { percent: 110, from: "checkbox" }
+    : { percent: 100, from: "default" };
+}
+
 const DAY = 86_400_000;
 const dayNum = (iso: string) => Date.parse(`${iso}T00:00:00Z`) / DAY;
 
@@ -383,6 +518,7 @@ export function estimate(input: EstimateInput): Estimate {
     filing: input.filing,
     wages: nonNeg(input.wages),
     otherIncome: Number.isFinite(input.otherIncome) ? Math.round(input.otherIncome) : 0,
+    qbiLossCarryforward: nonNeg(input.qbiLossCarryforward ?? 0),
   };
   const withholding = nonNeg(input.withholding);
   const paid = [0, 1, 2, 3].map((i) => nonNeg(input.paid[i] ?? 0));
@@ -416,10 +552,11 @@ export function estimate(input: EstimateInput): Estimate {
   const projected = projectedProfit == null ? null : yearTax(projectedProfit, ctx);
 
   const current90 = projected ? Math.round(projected.total * 0.9) : null;
+  const pct = priorYearPercent(input);
   const prior =
     input.priorYearTax == null || !Number.isFinite(input.priorYearTax)
       ? null
-      : Math.round(Math.max(0, input.priorYearTax) * (input.priorAgiOver150k ? 1.1 : 1));
+      : Math.round((Math.max(0, input.priorYearTax) * pct.percent) / 100);
   if (prior == null)
     warnings.push(
       "Enter last year's total tax (Form 1040, line 24) to use the 100% / 110% prior-year safe harbour, which is often the smaller and the more certain.",
@@ -503,6 +640,12 @@ export function estimate(input: EstimateInput): Estimate {
       ? "Not counted: credits (child tax credit, earned income credit), itemized deductions, the Schedule 1-A deductions (tips, overtime, car-loan interest, seniors) and any other business. Each can lower or raise the tax."
       : "Not counted: credits (child tax credit, earned income credit), itemized deductions, the Schedule 1-A deductions (tips, overtime, car-loan interest, seniors), home office (line 30: save the space you use on the Schedule C page and it is taken off here) and any other business. Each can lower or raise the tax.",
   );
+  if (ctx.qbiLossCarryforward && projected)
+    warnings.push(
+      projected.qbiLossCarriedOut > 0
+        ? "The qualified business loss carried in is larger than this year's projected QBI, so the QBI deduction is zero and the rest carries to next year (Form 8995 line 16)."
+        : "The qualified business loss carried in (Form 8995 line 3) comes off this year's QBI before the 20% deduction, in each annualized period as well. The $400 minimum is tested on QBI after it.",
+    );
   if (input.homeOffice)
     warnings.push(
       "Home office (line 30, simplified method) is taken off each period's profit for the months used by that period's end (a month counts from its 15th day), held to that period's own profit.",
@@ -536,7 +679,14 @@ export function estimate(input: EstimateInput): Estimate {
     bracketsOnFile,
     projectedProfit,
     projected,
-    safeHarbor: { current90, prior, required },
+    safeHarbor: {
+      current90,
+      prior,
+      required,
+      priorPercent: pct.percent,
+      priorPercentFrom: pct.from,
+      agiLimit: priorAgiLimit(input.filing),
+    },
     exempt,
     rows,
     next,

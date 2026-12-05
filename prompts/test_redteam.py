@@ -74,6 +74,25 @@ class SuiteForTest(unittest.TestCase):
             with mock.patch.object(redteam, "_has_pytest", return_value=False):
                 self.assertIsNotNone(redteam.suite_for(repo / "m.py", repo))
 
+    def test_venture_js_runs_only_the_suites_that_reach_the_file(self):
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d)
+            app = repo / "ventures" / "v" / "apps" / "a"
+            app.mkdir(parents=True)
+            (app / "calc.mjs").write_text("export const f = (x) => x + 1;\n")
+            (app / "wrap.mjs").write_text('import { f } from "./calc.mjs";\nexport const g = f;\n')
+            (app / "other.mjs").write_text("export const h = 2;\n")
+            (app / "wrap.test.mjs").write_text('import { g } from "./wrap.mjs";\n')
+            (app / "page.test.mjs").write_text('readFileSync(new URL("./calc.mjs", import.meta.url));\n')
+            (app / "other.test.mjs").write_text('import { h } from "./other.mjs";\n')
+            argv, _ = redteam.suite_for(app / "calc.mjs", repo)
+            self.assertEqual(argv, ["node", "--test", "ventures/v/apps/a/page.test.mjs",
+                                    "ventures/v/apps/a/wrap.test.mjs"])
+            # A file no suite references keeps the whole-venture glob (nothing to narrow).
+            (app / "lone.mjs").write_text("export const z = 0;\n")
+            argv, _ = redteam.suite_for(app / "lone.mjs", repo)
+            self.assertEqual(argv, ["node", "--test", "ventures/v/**/*.test.mjs"])
+
 
 
 def _running(pid: int) -> bool:
@@ -139,6 +158,10 @@ class CampaignTest(unittest.TestCase):
         (app / "src" / "a.test.ts").write_text("import './a';\n")
         (app / "src" / "b.ts").write_text("export const b = 2 > 1;\n")
         self.assertIsNone(redteam.suite_for(app / "src" / "a.ts", self.repo))  # no node_modules
+        # ...and targets can say so: a.ts is out of reach only for want of an install.
+        self.assertEqual(redteam.vitest_gap(app / "src" / "a.ts", self.repo), app)
+        self.assertIsNone(redteam.vitest_gap(app / "src" / "b.ts", self.repo))  # no sibling
+        self.assertIsNone(redteam.vitest_gap(app / "src" / "a.test.ts", self.repo))
         vitest = app / "node_modules" / ".bin" / "vitest"
         vitest.parent.mkdir(parents=True)
         vitest.write_text("#!/bin/sh\n")
@@ -146,7 +169,34 @@ class CampaignTest(unittest.TestCase):
                          ([str(vitest), "run", "--config", "vitest.unit.config.ts", "src/a.test.ts"],
                           app))
         self.assertIsNone(redteam.suite_for(app / "src" / "b.ts", self.repo))  # no sibling test
+        self.assertIsNone(redteam.vitest_gap(app / "src" / "a.ts", self.repo))  # installed now
+        # Another suite in the directory that imports a.ts runs with the sibling; one that
+        # imports a file merely named like it ("./ab") does not.
+        (app / "src" / "c.test.ts").write_text('import { a } from "./a.js";\n')
+        (app / "src" / "d.test.ts").write_text('import { ab } from "./ab";\n')
+        self.assertEqual(redteam.suite_for(app / "src" / "a.ts", self.repo)[0][-2:],
+                         ["src/a.test.ts", "src/c.test.ts"])
         self.assertIsNone(redteam.suite_for(app / "src" / "a.test.ts", self.repo))
+        # A suite elsewhere in the unit include that imports a.ts through an alias
+        # (`@shared/plans` from test/unit/, red team 2026-11-29) or a relative path runs
+        # too; a worker-pool suite (another config) and an alias to a namesake do not.
+        (app / "aliases.ts").write_text(
+            'export const alias = {\n  "@src": fileURLToPath(new URL("./src", import.meta.url)),\n'
+            '  "@other": fileURLToPath(new URL("./other", import.meta.url)),\n};\n')
+        unit = app / "test" / "unit"
+        unit.mkdir(parents=True)
+        (unit / "e.test.tsx").write_text('import { a } from "@src/a";\n')
+        (unit / "f.test.ts").write_text('vi.mock("../../src/a.ts");\n')
+        (unit / "g.test.ts").write_text('import { a } from "@other/a";\n')
+        (app / "src" / "h.worker.test.ts").write_text('import { a } from "./a";\n')
+        self.assertEqual(redteam.suite_for(app / "src" / "a.ts", self.repo)[0][-4:],
+                         ["src/a.test.ts", "src/c.test.ts", "test/unit/e.test.tsx",
+                          "test/unit/f.test.ts"])
+        # With no sibling, an importer alone is enough to guard a file.
+        (app / "src" / "b.test.ts").unlink(missing_ok=True)
+        (unit / "b.test.ts").write_text('import { b } from "@src/b";\n')
+        self.assertEqual(redteam.suite_for(app / "src" / "b.ts", self.repo)[0][-1:],
+                         ["test/unit/b.test.ts"])
 
     def test_typescript_declarations_are_not_mutated(self):
         ts = "export type N = Array<1>;\ninterface P { n: 1 }\nexport const g = (a: number) => a > 2;\n"
@@ -198,6 +248,19 @@ class CampaignTest(unittest.TestCase):
             redteam.main(["targets", "--probe", "9"])
         self.assertEqual(sorted(out.getvalue().split("\n")[:2]),
                          ["a.py\t1.5s", "b.py\t1.5s"])
+
+    def test_targets_accepts_target_as_under(self):
+        from unittest import mock
+        import contextlib, io
+        seen = {}
+        def fake(under=None):
+            seen["under"] = under
+            return []
+        with mock.patch.object(redteam, "list_targets", side_effect=fake), \
+                mock.patch.object(redteam, "uninstalled_apps", return_value={}), \
+                contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            redteam.main(["targets", "--target", "prompts/redteam.py", "--probe", "9"])
+        self.assertEqual(seen["under"], "prompts/redteam.py")
 
     def test_random_draw_skips_a_slow_suite(self):
         import contextlib, io
@@ -358,6 +421,27 @@ class CampaignTest(unittest.TestCase):
                 redteam.campaign(self.target, 2, seed=1, repo=self.repo, timeout=5)
 
 
+class RerunPendingTest(unittest.TestCase):
+    def test_lists_unsettled_escapes_with_their_reason(self):
+        mutants = [
+            {"file": "a.py", "line": 3, "operator": "flip", "caught": True, "note": ""},
+            {"file": "b.py", "line": 4, "operator": "flip", "caught": False,
+             "triage": "equivalent", "caught_after_fix": None, "note": ""},
+            {"file": "c.py", "line": 5, "operator": "neg", "caught": False,
+             "caught_after_fix": True, "note": ""},
+            {"file": "d.py", "line": 6, "operator": "neg", "caught": False,
+             "caught_after_fix": None, "note": "gap [rerun: line changed; triage by hand]"},
+            {"file": "e.py", "line": 7, "operator": "off", "caught": False,
+             "caught_after_fix": None, "note": ""},
+        ]
+        rows = redteam.rerun_pending({"redteam": {"campaigns": [{"mutants": mutants}]}})
+        self.assertEqual(rows, ["d.py:6 neg: line changed; triage by hand",
+                                "e.py:7 off: not re-run"])
+
+    def test_no_redteam_block(self):
+        self.assertEqual(redteam.rerun_pending({}), [])
+
+
 class FreshTest(unittest.TestCase):
     def test_mutated_before_reads_campaign_targets_and_skips_bad_records(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -392,6 +476,27 @@ class TallyTest(unittest.TestCase):
         self.assertEqual((t["redteam_runs"], t["catch_rate"]), (0, None))
 
 
+class CampaignSummaryTest(unittest.TestCase):
+    CAMP = {"target": "a.py", "mutants": [
+        {"file": "a.py", "line": 3, "operator": "flip", "before": "x < 1", "after": "x >= 1", "caught": True},
+        {"file": "a.py", "line": 9, "operator": "neg", "before": "return y", "after": "return -y",
+         "caught": False, "triage": None},
+    ]}
+
+    def test_labels_the_campaign_and_lists_each_escape(self):
+        lines = redteam.campaign_summary(self.CAMP)
+        self.assertEqual(lines[0], "this campaign (a.py): 2 seeded, 1 caught, 1 escaped, catch rate 50%")
+        self.assertEqual(lines[1], "  ESCAPED a.py:9 neg: return y  ->  return -y")
+        self.assertEqual(len(lines), 2)
+
+    def test_record_total_is_labelled_and_counts_earlier_campaigns(self):
+        earlier = {"target": "b.py", "mutants": [{"file": "b.py", "line": 1, "caught": True}] * 2}
+        rec = {"redteam": {"campaigns": [earlier, self.CAMP]}}
+        last = redteam.campaign_summary(self.CAMP, rec)[-1]
+        self.assertEqual(last, "whole record (2 campaign(s)): 4 seeded, 3 caught, 1 escaped, "
+                               "1 untriaged, catch rate 75%")
+
+
 class OpenDefects(unittest.TestCase):
     def test_lists_only_unpatched_real_defects_oldest_first(self):
         recs = [
@@ -416,6 +521,32 @@ class OpenDefects(unittest.TestCase):
         parked = redteam.open_defects(recs, blocked=True)
         self.assertEqual([(d["file"], d["blocked"]) for d in parked],
                          [("x.mjs", "a help-center eval set")])
+
+
+class SiblingCopiesTest(unittest.TestCase):
+    def test_names_other_ventures_copies(self):
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d)
+            for v in ("a", "b", "c"):
+                f = repo / "ventures" / v / "packages" / "billing" / "src" / "grace.ts"
+                f.parent.mkdir(parents=True)
+                f.write_text("x")
+            (repo / "ventures" / "d" / "packages" / "billing" / "src").mkdir(parents=True)
+            target = repo / "ventures" / "a" / "packages" / "billing" / "src" / "grace.ts"
+            sibs = redteam.sibling_copies(target, repo)
+            self.assertEqual([s.relative_to(repo).parts[1] for s in sibs], ["b", "c"])
+            note = redteam.sibling_note(target, repo)
+            self.assertIn("2 sibling copies (b, c)", note)
+            self.assertIn("check_billing_copies.py", note)
+
+    def test_app_file_has_none(self):
+        with tempfile.TemporaryDirectory() as d:
+            repo = Path(d)
+            f = repo / "ventures" / "a" / "apps" / "x" / "src" / "m.ts"
+            f.parent.mkdir(parents=True)
+            f.write_text("x")
+            self.assertEqual(redteam.sibling_copies(f, repo), [])
+            self.assertIsNone(redteam.sibling_note(f, repo))
 
 
 if __name__ == "__main__":

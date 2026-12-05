@@ -1,19 +1,30 @@
 import { type AffirmationsResponse, addDays } from "@shared/affirmation";
+import type { CalibrationCheck, GaugeDue } from "@shared/calibration";
+import type { GettingStartedResponse, GettingStartedTab } from "@shared/getting-started";
+import { type IrAttention, irSummaryLine } from "@shared/incident-response";
 import { fmtDuration, type IncidentAttention } from "@shared/incidents";
 import {
   AUDIT_WARNING_DAYS,
   CA_WARNING_DAYS,
   type QualityAttention,
 } from "@shared/internal-audits";
+import type { ReviewActionDue, ReviewAttention } from "@shared/management-review";
+import type { GettingStartedEmailSettings } from "@shared/onboarding-email";
 import { TRAINING_DUE_SOON_DAYS, TRAINING_INFO, type TrainingAttention } from "@shared/personnel";
 import type { QualityChecklistResponse } from "@shared/quality";
 import type { ReviewState } from "@shared/security-policies";
 import { SUPPLIER_DUE_SOON_DAYS, type SupplierAttention } from "@shared/suppliers";
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { type ReactNode, useState } from "react";
 import { api } from "../lib/api";
-import type { ObjectiveConflictView, OrgInfo, ScoreResponse } from "../lib/types";
+import type {
+  EvidenceCoverageView,
+  ObjectiveConflictView,
+  OrgInfo,
+  ScoreResponse,
+} from "../lib/types";
 import { btnCls, btnGhostCls, Card, ErrorText, STATUS_LABEL } from "../ui";
-import { DeadlineList } from "./Affirmations";
+import { DeadlineList } from "./DeadlineList";
 
 export function Dashboard({
   orgId,
@@ -27,6 +38,9 @@ export function Dashboard({
   onOpenIncidents,
   onOpenDocuments,
   onOpenAudits,
+  onOpenGauges,
+  onOpenReviews,
+  onOpenTab,
 }: {
   orgId: string;
   info: OrgInfo;
@@ -39,8 +53,16 @@ export function Dashboard({
   onOpenIncidents: () => void;
   onOpenDocuments: () => void;
   onOpenAudits: () => void;
+  onOpenGauges: () => void;
+  onOpenReviews: () => void;
+  /** Opens the tab a getting-started step is done on. */
+  onOpenTab: (tab: GettingStartedTab) => void;
 }) {
   const level = info.profile.targetLevel === 1 ? 1 : 2;
+  const started = useQuery({
+    queryKey: ["getting-started", orgId],
+    queryFn: () => api<GettingStartedResponse>(`/api/orgs/${orgId}/getting-started`),
+  });
   const score = useQuery({
     queryKey: ["score", orgId, level],
     queryFn: () => api<ScoreResponse>(`/api/orgs/${orgId}/score?level=${level}`),
@@ -73,6 +95,11 @@ export function Dashboard({
     queryFn: () => api<IncidentSummary>(`/api/orgs/${orgId}/incidents`),
     refetchInterval: 60_000,
   });
+  // The incident response plan and its tests (3.6.1, 3.6.3), on every plan like the register.
+  const readiness = useQuery({
+    queryKey: ["incident-response", orgId],
+    queryFn: () => api<{ attention: IrAttention }>(`/api/orgs/${orgId}/incident-response`),
+  });
   // Suppliers are recorded on every plan (FCI-only Level 1 flow-down included).
   const suppliers = useQuery({
     queryKey: ["suppliers", orgId],
@@ -87,6 +114,18 @@ export function Dashboard({
   const audits = useQuery({
     queryKey: ["audits", orgId],
     queryFn: () => api<AuditSummary>(`/api/orgs/${orgId}/audits`),
+    enabled: info.plan.quality,
+  });
+  // Gauge calibration (ISO 9001 7.1.5) is recorded on the quality plan only, like the dates above.
+  const gauges = useQuery({
+    queryKey: ["gauges", orgId],
+    queryFn: () => api<GaugeSummary>(`/api/orgs/${orgId}/gauges`),
+    enabled: info.plan.quality,
+  });
+  // Management review (ISO 9001 9.3), quality plan only: the light summary, not the draft figures.
+  const reviews = useQuery({
+    queryKey: ["reviews-summary", orgId],
+    queryFn: () => api<ReviewSummary>(`/api/orgs/${orgId}/reviews/summary`),
     enabled: info.plan.quality,
   });
   // The target level's record, or the other level's when only that one is recorded.
@@ -105,12 +144,24 @@ export function Dashboard({
           Check the wording against NIST SP 800-171 Rev. 2 / SP 800-171A before you rely on it.
         </p>
       )}
+      <GettingStartedCard
+        orgId={orgId}
+        data={started.data}
+        onOpen={onOpenTab}
+        emailSetting={<GettingStartedEmailSetting orgId={orgId} />}
+      />
       <ErrorText error={score.error} />
       <ObjectiveConflicts
         conflicts={
           score.data?.level2?.objectiveConflicts ?? score.data?.level1?.objectiveConflicts ?? []
         }
       />
+      {score.data?.evidenceCoverage && (
+        <MissingEvidence
+          coverage={score.data.evidenceCoverage}
+          onOpen={() => onOpenTab("controls")}
+        />
+      )}
       {score.data?.level2 && (
         <div className="grid gap-4 md:grid-cols-3">
           <Card title="SPRS score (self-assessed)">
@@ -212,7 +263,12 @@ export function Dashboard({
       {level === 2 && (
         <TrainingCard data={people.data} error={people.error} onOpen={onOpenPeople} />
       )}
-      <IncidentsCard data={incidents.data} error={incidents.error} onOpen={onOpenIncidents} />
+      <IncidentsCard
+        data={incidents.data}
+        error={incidents.error}
+        readiness={readiness.data?.attention}
+        onOpen={onOpenIncidents}
+      />
       <SuppliersCard data={suppliers.data} error={suppliers.error} onOpen={onOpenSuppliers} />
       <IsoCard info={info} data={quality.data} error={quality.error} onOpen={onOpenQuality} />
       {info.plan.quality && (
@@ -223,6 +279,22 @@ export function Dashboard({
           error={documents.error ?? audits.error}
           onOpenDocuments={onOpenDocuments}
           onOpenAudits={onOpenAudits}
+        />
+      )}
+      {info.plan.quality && (
+        <CalibrationCard
+          orgId={orgId}
+          data={gauges.data}
+          error={gauges.error}
+          onOpen={onOpenGauges}
+        />
+      )}
+      {info.plan.quality && (
+        <ManagementReviewCard
+          orgId={orgId}
+          data={reviews.data}
+          error={reviews.error}
+          onOpen={onOpenReviews}
         />
       )}
       <button type="button" className={btnCls} onClick={onOpenControls}>
@@ -334,12 +406,20 @@ const incidentText = (a: IncidentAttention, now: string) => {
 export function IncidentsCard({
   data,
   error,
+  readiness,
   onOpen,
 }: {
   data: IncidentSummary | undefined;
   error: unknown;
+  /** The response plan and test state (GET /incident-response); omitted while loading. */
+  readiness?: IrAttention;
   onOpen: () => void;
 }) {
+  const ready =
+    readiness?.planApproved &&
+    readiness.timing !== "overdue" &&
+    readiness.timing !== "never" &&
+    readiness.certificate !== "expired";
   const open = data?.items.filter((i) => !i.closedOn).length ?? 0;
   return (
     <Card
@@ -369,6 +449,11 @@ export function IncidentsCard({
           {data.items.length === 0
             ? "No incidents recorded. Found one? Record it at once: a covered incident is reported at dibnet.dod.mil within 72 hours of discovery."
             : `${open} open, none with a report or a higher-tier notice outstanding.`}
+        </p>
+      )}
+      {readiness && (
+        <p className={`mt-2 text-sm ${ready ? "text-stone-600" : "text-amber-900"}`}>
+          Response plan: {irSummaryLine(readiness)}
         </p>
       )}
     </Card>
@@ -774,10 +859,327 @@ export function QualityDatesCard({
   );
 }
 
+/** The slice of GET /gauges the dashboard reads (services/calibration, gaugeList). */
+interface GaugeSummary {
+  today: string;
+  items: unknown[];
+  check: CalibrationCheck;
+  due: GaugeDue[];
+  dueSoonDays: number;
+}
+
+const CALIBRATION_LINES = 8;
+
+/**
+ * Gauges that need the lab: overdue first (oldest first), then due soon, then never calibrated, the
+ * Gauges tab's recall list cut to a few lines, plus out-of-tolerance results with no impact record.
+ */
+export function CalibrationCard({
+  orgId,
+  data,
+  error,
+  onOpen,
+}: {
+  orgId: string;
+  data: GaugeSummary | undefined;
+  error: unknown;
+  onOpen: () => void;
+}) {
+  const c = data?.check;
+  const text = (d: GaugeDue) =>
+    d.state === "overdue"
+      ? `${d.tag} ${d.description}: calibration was due ${d.dueOn}`
+      : d.state === "due_soon"
+        ? `${d.tag} ${d.description}: calibration due ${d.dueOn}`
+        : `${d.tag} ${d.description}: in use, never calibrated`;
+  return (
+    <Card
+      title="Gauge calibration"
+      actions={
+        <button type="button" className={btnGhostCls} onClick={onOpen}>
+          Gauges
+        </button>
+      }
+    >
+      <ErrorText error={error} />
+      {!data && !error && <p className="text-sm text-stone-600">Loading…</p>}
+      {data && c && data.items.length === 0 && (
+        <p className="text-sm text-stone-600">
+          No gauge recorded yet. List the calipers, micrometers and other gauges used to accept
+          parts on the Gauges tab; their calibration due dates show here and go into the calendar
+          file.
+        </p>
+      )}
+      {data && c && data.items.length > 0 && (
+        <>
+          {data.due.length === 0 && c.openOutOfTolerance === 0 ? (
+            <p className="text-sm text-emerald-800">
+              {c.inUse} {c.inUse === 1 ? "gauge" : "gauges"} in use, none overdue or due within{" "}
+              {data.dueSoonDays} days.
+            </p>
+          ) : (
+            <>
+              <p className="text-sm text-stone-700">
+                {c.inUse} in use: {c.overdue} overdue, {c.dueSoon} due within {data.dueSoonDays}{" "}
+                days, {c.never} never calibrated.
+              </p>
+              {c.openOutOfTolerance > 0 && (
+                <p className="mt-1 text-sm text-red-800">
+                  {c.openOutOfTolerance} out-of-tolerance{" "}
+                  {c.openOutOfTolerance === 1 ? "result has" : "results have"} no record of what it
+                  meant for parts measured since the last good calibration.
+                </p>
+              )}
+              <ul className="mt-2 space-y-1 text-sm">
+                {data.due.slice(0, CALIBRATION_LINES).map((d) => (
+                  <li
+                    key={d.gaugeId}
+                    className={d.state === "due_soon" ? "text-amber-800" : "text-red-800"}
+                  >
+                    {text(d)}
+                  </li>
+                ))}
+              </ul>
+              {data.due.length > CALIBRATION_LINES && (
+                <p className="mt-1 text-xs text-stone-500">
+                  and {data.due.length - CALIBRATION_LINES} more on the Gauges tab's recall list.
+                </p>
+              )}
+            </>
+          )}
+          <p className="mt-2 text-xs text-stone-500">
+            <a className="underline" href={`/api/orgs/${orgId}/affirmations/calendar.ics`}>
+              The calendar file
+            </a>{" "}
+            has the due dates as a count of gauges per day (no gauge ids or names).
+          </p>
+        </>
+      )}
+    </Card>
+  );
+}
+
+/** GET /reviews/summary (services/management-review, reviewSummary). */
+interface ReviewSummary {
+  today: string;
+  attention: ReviewAttention;
+  actionsDue: ReviewActionDue[];
+  dueSoonDays: number;
+}
+
+const REVIEW_ACTION_LINES = 8;
+
+/**
+ * When the next management review is due and which actions the last reviews set are late or due
+ * soon. With no final review yet, says a first one is needed (an ISO 9001 audit asks for its minutes).
+ */
+export function ManagementReviewCard({
+  orgId,
+  data,
+  error,
+  onOpen,
+}: {
+  orgId: string;
+  data: ReviewSummary | undefined;
+  error: unknown;
+  onOpen: () => void;
+}) {
+  const a = data?.attention;
+  const due = data?.actionsDue ?? [];
+  const drafts =
+    a && a.drafts > 0
+      ? ` ${a.drafts} draft ${a.drafts === 1 ? "review is" : "reviews are"} not finalised yet.`
+      : "";
+  return (
+    <Card
+      title="Management review"
+      actions={
+        <button type="button" className={btnGhostCls} onClick={onOpen}>
+          Mgmt review
+        </button>
+      }
+    >
+      <ErrorText error={error} />
+      {!data && !error && <p className="text-sm text-stone-600">Loading…</p>}
+      {data && a && a.timing === "never" && (
+        <p className="text-sm text-stone-600">
+          No management review finalised yet. ISO 9001 asks top management to review the quality
+          system at planned intervals and keep the minutes; start one on the Mgmt review tab and its
+          figures fill in from your audits, corrective actions, gauges and suppliers.{drafts}
+        </p>
+      )}
+      {data && a && a.timing !== "never" && (
+        <>
+          <p
+            className={`text-sm ${a.timing === "overdue" ? "text-red-800" : a.timing === "due_soon" ? "text-amber-800" : "text-stone-700"}`}
+          >
+            {a.timing === "overdue"
+              ? `The next review was due ${a.nextDueOn} (last held ${a.lastHeldOn}).`
+              : `Next review due ${a.nextDueOn} (last held ${a.lastHeldOn}).`}
+            {drafts}
+          </p>
+          {a.actionsOpen === 0 ? (
+            <p className="mt-1 text-sm text-emerald-800">Every action from past reviews is done.</p>
+          ) : (
+            <p className="mt-1 text-sm text-stone-700">
+              {a.actionsOpen} open {a.actionsOpen === 1 ? "action" : "actions"} from past reviews,{" "}
+              {a.actionsOverdue} past due.
+            </p>
+          )}
+          {due.length > 0 && (
+            <ul className="mt-2 space-y-1 text-sm">
+              {due.slice(0, REVIEW_ACTION_LINES).map((d) => (
+                <li
+                  key={`${d.reviewId}-${d.actionId}`}
+                  className={d.state === "overdue" ? "text-red-800" : "text-amber-800"}
+                >
+                  {d.text}
+                  {d.owner ? ` (${d.owner})` : ""}:{" "}
+                  {d.state === "overdue" ? `was due ${d.dueOn}` : `due ${d.dueOn}`}
+                </li>
+              ))}
+            </ul>
+          )}
+          {due.length > REVIEW_ACTION_LINES && (
+            <p className="mt-1 text-xs text-stone-500">
+              and {due.length - REVIEW_ACTION_LINES} more on the Mgmt review tab.
+            </p>
+          )}
+          <p className="mt-2 text-xs text-stone-500">
+            <a className="underline" href={`/api/orgs/${orgId}/affirmations/calendar.ics`}>
+              The calendar file
+            </a>{" "}
+            has the next review and the actions' due dates as a count per day (no action text or
+            owners).
+          </p>
+        </>
+      )}
+    </Card>
+  );
+}
+
 /**
  * 32 CFR 170.24(b)(2): a requirement is NOT MET when any applicable objective is not satisfied, so a
  * requirement recorded as implemented with an objective marked "Not met" is scored as not met.
  */
+const hiddenKey = (orgId: string) => `cmmc.gettingStarted.hidden.${orgId}`;
+function readHidden(orgId: string): boolean {
+  try {
+    return window.localStorage.getItem(hiddenKey(orgId)) === "1";
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * The first things a new shop does, each ticked from its own records. Gone once every step is done,
+ * or when the person hides it (remembered in this browser only).
+ */
+export function GettingStartedCard({
+  orgId,
+  data,
+  onOpen,
+  emailSetting,
+}: {
+  orgId: string;
+  data: GettingStartedResponse | undefined;
+  onOpen: (tab: GettingStartedTab) => void;
+  /** The owner's switch for the getting-started reminder emails, shown under the list. */
+  emailSetting?: ReactNode;
+}) {
+  const [hidden, setHidden] = useState(() => readHidden(orgId));
+  if (!data || hidden || data.done >= data.total) return null;
+  const hide = () => {
+    try {
+      window.localStorage.setItem(hiddenKey(orgId), "1");
+    } catch {
+      // Storage blocked: hide for this visit only.
+    }
+    setHidden(true);
+  };
+  return (
+    <Card
+      title={`Getting started: ${data.done} of ${data.total} done`}
+      actions={
+        <button type="button" className={btnGhostCls} onClick={hide}>
+          Hide
+        </button>
+      }
+    >
+      <ol className="space-y-2">
+        {data.steps.map((step) => (
+          <li key={step.key} className="flex items-start gap-3 text-sm">
+            <span
+              aria-hidden="true"
+              className={`mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border text-xs ${step.done ? "border-emerald-600 bg-emerald-600 text-white" : "border-stone-300 text-stone-400"}`}
+            >
+              {step.done ? "✓" : ""}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className={step.done ? "text-stone-500 line-through" : "font-medium"}>
+                {step.title}
+              </span>
+              <span className="sr-only">{step.done ? " (done)" : " (to do)"}</span>
+              {!step.done && <span className="block text-stone-600">{step.detail}</span>}
+            </span>
+            {!step.done && (
+              <button
+                type="button"
+                className={btnGhostCls}
+                onClick={() => onOpen(step.tab)}
+                aria-label={`Open: ${step.title}`}
+              >
+                Open
+              </button>
+            )}
+          </li>
+        ))}
+      </ol>
+      {emailSetting && <div className="mt-3 border-t border-stone-100 pt-3">{emailSetting}</div>}
+    </Card>
+  );
+}
+
+/**
+ * The owner's own switch for the two getting-started reminder emails
+ * (services/getting-started/reminders.ts). Nothing for other members: only owners get them.
+ */
+export function GettingStartedEmailSetting({ orgId }: { orgId: string }) {
+  const qc = useQueryClient();
+  const key = ["getting-started-emails", orgId];
+  const path = `/api/orgs/${orgId}/getting-started/emails`;
+  const settings = useQuery({
+    queryKey: key,
+    queryFn: () => api<GettingStartedEmailSettings>(path),
+  });
+  const save = useMutation({
+    mutationFn: (on: boolean) =>
+      api<GettingStartedEmailSettings>(path, { method: "PUT", json: { on } }),
+    onSuccess: (data) => qc.setQueryData(key, data),
+  });
+  const s = settings.data;
+  if (!s?.eligible) return null;
+  return (
+    <div className="space-y-1 text-sm text-stone-700">
+      <label className="flex items-center gap-2">
+        <input
+          type="checkbox"
+          checked={s.on}
+          disabled={save.isPending}
+          onChange={(e) => save.mutate(e.target.checked)}
+        />
+        Email me up to two getting-started reminders while this list is open
+      </label>
+      {!s.delivers && (
+        <p className="text-xs text-stone-500">
+          This deployment is not sending email yet, so nothing goes out until it is set up.
+        </p>
+      )}
+      <ErrorText error={save.error} />
+    </div>
+  );
+}
+
 function ObjectiveConflicts({ conflicts }: { conflicts: readonly ObjectiveConflictView[] }) {
   if (conflicts.length === 0) return null;
   return (
@@ -799,6 +1201,72 @@ function ObjectiveConflicts({ conflicts }: { conflicts: readonly ObjectiveConfli
         ))}
         {conflicts.length > 8 && <li>…and {conflicts.length - 8} more</li>}
       </ul>
+    </div>
+  );
+}
+
+export function MissingEvidence({
+  coverage,
+  onOpen,
+}: {
+  coverage: EvidenceCoverageView;
+  onOpen: () => void;
+}) {
+  const missing = coverage.withoutEvidence;
+  const objectives = coverage.objectivesWithoutEvidence ?? [];
+  if (missing.length === 0 && objectives.length === 0) return null;
+  const objectiveCount =
+    coverage.objectivesMetWithoutEvidence ??
+    objectives.reduce((n, r) => n + r.objectiveIds.length, 0);
+  return (
+    <div
+      role="status"
+      className="rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900"
+    >
+      {missing.length > 0 && (
+        <>
+          <p>
+            {missing.length} of {coverage.implemented} requirement(s) marked implemented have no
+            evidence file or kept artifact attached. An assessor examines artifacts for each
+            requirement, so attach the policy, screenshot, log or record that shows it (or record
+            the hash of a file you keep on your own systems). A provider's responsibility matrix
+            linked on the Providers tab covers the requirements it gives wholly to the provider. The
+            score does not change; this is the work list before you enter a score in SPRS or book an
+            assessment:
+          </p>
+          <ul className="mt-1 list-disc pl-5">
+            {missing.slice(0, 8).map((m) => (
+              <li key={m.id}>{m.id}</li>
+            ))}
+            {missing.length > 8 && <li>…and {missing.length - 8} more</li>}
+          </ul>
+          <button type="button" className="mt-2 underline" onClick={onOpen}>
+            Open the requirements and pick “Implemented, no evidence” in the status filter
+          </button>
+        </>
+      )}
+      {objectives.length > 0 && (
+        <div className={missing.length > 0 ? "mt-3 border-t border-amber-200 pt-3" : ""}>
+          <p>
+            {objectiveCount} assessment objective(s) on {objectives.length} requirement(s) are
+            marked met with no file behind them: the files on those requirements are tagged to other
+            objectives. An assessor decides MET objective by objective and asks for the artifact
+            behind each, so tag a file to these (or leave one untagged to back the whole
+            requirement):
+          </p>
+          <ul className="mt-1 list-disc pl-5">
+            {objectives.slice(0, 8).map((m) => (
+              <li key={m.id}>
+                {m.id}: {m.objectiveIds.join(", ")}
+              </li>
+            ))}
+            {objectives.length > 8 && <li>…and {objectives.length - 8} more</li>}
+          </ul>
+          <button type="button" className="mt-2 underline" onClick={onOpen}>
+            Open the requirements and pick “Objective met, no evidence” in the status filter
+          </button>
+        </div>
+      )}
     </div>
   );
 }

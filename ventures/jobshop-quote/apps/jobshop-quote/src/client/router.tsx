@@ -69,6 +69,13 @@ const customerQuote = createRoute({
   component: lazyRouteComponent(() => import("./routes/customer-quote"), "CustomerQuotePage"),
 });
 
+// Public: the getting-started reminders' signed stop link (routes/unsubscribe.tsx), no sign-in.
+const unsubscribe = createRoute({
+  getParentRoute: () => root,
+  path: "/unsubscribe",
+  component: lazyRouteComponent(() => import("./routes/unsubscribe"), "UnsubscribePage"),
+});
+
 const org = createRoute({
   getParentRoute: () => root,
   path: "/app/$orgId",
@@ -109,10 +116,21 @@ const quote = createRoute({
   path: "/quotes/$quoteId",
   component: lazyRouteComponent(() => import("./routes/quote-detail"), "QuoteDetailPage"),
 });
+// The page a job traveler's QR code opens: record the part done through operation n.
+const opDone = createRoute({
+  getParentRoute: () => org,
+  path: "/quotes/$quoteId/op/$lineId/$n",
+  component: lazyRouteComponent(() => import("./routes/op-done"), "OpDonePage"),
+});
 const winLoss = createRoute({
   getParentRoute: () => org,
   path: "/win-loss",
   component: lazyRouteComponent(() => import("./routes/win-loss"), "WinLossPage"),
+});
+const customers = createRoute({
+  getParentRoute: () => org,
+  path: "/customers",
+  component: lazyRouteComponent(() => import("./routes/customers"), "CustomersPage"),
 });
 const team = createRoute({
   getParentRoute: () => org,
@@ -141,8 +159,10 @@ const routeTree = root.addChildren([
   onboarding,
   invite,
   customerQuote,
+  unsubscribe,
   org.addChildren([
     quoteLog,
+    customers,
     winLoss,
     shopLoadPage,
     rateCard,
@@ -151,6 +171,7 @@ const routeTree = root.addChildren([
     rfq,
     firstArticle,
     quote,
+    opDone,
     team,
     billing,
   ]),

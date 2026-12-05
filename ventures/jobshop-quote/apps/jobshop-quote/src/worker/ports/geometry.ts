@@ -2,7 +2,9 @@
 // packages/cad-features (pure TypeScript, Worker-safe) for STEP, ASCII DXF, STL and ASCII IGES (a box
 // from the trimmed faces; no volume or holes); native SolidWorks returns null and the estimator
 // enters blank sizes by hand.
-import { extractFeatures, type PartFeatures } from "@cad-features";
+// Type-only at the top: the parsers (~175 KiB of source) load on the first CAD upload, not with every
+// cold Worker isolate (docs/history/jobshop-quote-worker-cold-start-perf-2026-11-28.md).
+import type { PartFeatures } from "@cad-features";
 import type { CadUnit, GeometryConfidence, GeometryFeatures } from "@shared/geometry";
 
 // Which files are CAD lives in shared/geometry.ts, so the New RFQ form counts drawing pages the
@@ -139,6 +141,7 @@ export class CadFeaturesGeometry implements GeometryExtractor {
   constructor(private source = "packages/cad-features@0.1.0") {}
   async extract(file: GeometryInput): Promise<GeometryFeatures | null> {
     if (!isMeasuredCadFile(file.name)) return null;
+    const { extractFeatures } = await import("@cad-features");
     const f = extractFeatures(file.bytes, file.name, file.units ? { assumeUnits: file.units } : {});
     return toGeometryFeatures(f, this.source, file.units);
   }

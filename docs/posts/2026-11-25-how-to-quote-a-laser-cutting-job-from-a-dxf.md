@@ -2,7 +2,7 @@
 title: "How to quote a laser or plasma cutting job from a DXF: cut length, pierces and sheets"
 seo_title: "How to quote laser cutting from a DXF: price per part"
 date: 2026-11-25
-updated: 2026-11-27
+updated: 2026-11-29
 description: "Price a laser, plasma or waterjet job from its DXF files: nest the parts, time cut length and pierces at your speeds, charge the sheets, price each part."
 tags: [jobshop-quote, dxf-nesting, for-customers, manufacturing, sheet-metal]
 ---
@@ -97,3 +97,26 @@ parts, priced to the cent the app gives, is at
 [How to quote sheet metal and laser cut parts](https://marisstella.app/jobshop/how-to-quote-sheet-metal).
 This free nesting page stays free, and is still the quickest way to price a whole nest of mixed
 parts without an account.
+
+*Updated 2026-11-29: router work.* A CNC router cutting plastic or wood sheet is quoted from the
+same DXF, but two things change the arithmetic. A through cut in thick sheet is often two or more
+passes, so the spindle travels the outline more than once, and loading the sheet and changing tools
+happen once per sheet, not once per part. The new guide,
+[How to quote CNC routing](https://marisstella.app/jobshop/how-to-quote-cnc-routing), works a
+made-up 1/2 in HDPE access panel through both, with a pocket timed by its stepover and the bits'
+wear per spindle minute. Its table shows the step that catches shops out: 17 panels fill one
+48 × 96 in sheet at $24.49 each, and an 18th buys a second sheet and lifts the price to $35.79
+each (every rate and price in it is invented to show the method, and priced to the cent the app
+gives by a test in its code).
+
+*Updated 2026-11-29: the gas and the edge.* "What it leaves out" above names gas and consumables.
+A new guide, [How to quote laser cutting](https://marisstella.app/jobshop/how-to-quote-laser-cutting),
+puts them back in: a made-up 10 gauge mild steel mounting plate (an outside, six small holes, a slot
+and an etched part number), priced with the nozzle as a cost per pierce and the assist gas as a cost
+per beam-on minute, then the bench time to break the parts out of their tabs. It prices the same part
+twice, cut with oxygen and with nitrogen. On its invented figures nitrogen's gas costs $0.28 more a
+part, yet the plate comes out at $7.73 each at 500 against $10.08 with oxygen, because nitrogen cuts
+the thin sheet faster and leaves an oxide-free edge the powder coat can go straight onto, while the
+oxygen-cut edge is stripped by hand. The guide also says when that can flip (thicker plate, a laser
+with a lower hourly rate), and every figure in it is priced to the cent the app gives by a test in
+its code.

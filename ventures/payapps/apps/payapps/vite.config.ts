@@ -6,6 +6,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 import { alias } from "./aliases.ts";
+import { serviceWorkerSource } from "./src/client/pwa/service-worker.ts";
 
 const require = createRequire(import.meta.url);
 const tesseractJs = require.resolve("tesseract.js/package.json");
@@ -54,12 +55,54 @@ export function ocrAssets(): Plugin {
   };
 }
 
+/**
+ * The service worker (src/client/pwa/service-worker.ts), emitted as /sw.js in the browser build
+ * with the build's own file list, so each deploy installs a new worker and drops the old cache.
+ * Not served by `vite dev`: main.tsx registers it only in a production build.
+ */
+export function pwaServiceWorker(): Plugin {
+  return {
+    name: "payapps-service-worker",
+    enforce: "post",
+    generateBundle(_options, bundle) {
+      if (this.environment?.name !== "client") return;
+      this.emitFile({
+        type: "asset",
+        fileName: "sw.js",
+        source: serviceWorkerSource(Object.keys(bundle)),
+      });
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react(), tailwindcss(), cloudflare(), ocrAssets()],
+  plugins: [react(), tailwindcss(), cloudflare(), ocrAssets(), pwaServiceWorker()],
   resolve: { alias },
   // Worker source maps stay (upload_source_maps sends them to Cloudflare, not to the public). The
   // browser bundle gets none: dist/client is served as public assets, and its .map files would
   // publish this proprietary app's source (sourcesContent). Guarded by scripts/check-no-client-maps.mjs.
   build: { sourcemap: true },
-  environments: { client: { build: { sourcemap: false } } },
+  environments: {
+    client: {
+      build: {
+        sourcemap: false,
+        // Every page needs lib/api and TanStack Router, so they ship as one shared chunk. Without
+        // this group, a lazy chunk that needs only `api` (the project page's lien deadline panel)
+        // made Rolldown split the router into a second chunk: +490 bytes gz and one more request
+        // on every page (docs/history/payapps-project-page-lien-panel-perf-2026-11-30.md).
+        rolldownOptions: {
+          output: {
+            codeSplitting: {
+              groups: [
+                {
+                  name: "api",
+                  test: /src[\\/]client[\\/]lib[\\/]api\.ts|@tanstack[\\/](react-router|router-core|history)[\\/]/,
+                },
+              ],
+            },
+          },
+        },
+      },
+    },
+  },
 });

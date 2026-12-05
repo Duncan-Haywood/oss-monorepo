@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { describe, expect, it } from "vitest";
 import {
   applicability,
+  fmtDuration,
   INCIDENT_QUOTES,
   INCIDENT_RULE_VERIFICATION,
   type IncidentFacts,
@@ -242,5 +243,38 @@ describe("exports", () => {
     expect(out).toContain("Prime \\| Aero");
     expect(out).toContain("- [x] **Review for evidence that CDI was compromised**");
     expect(out).toContain("| 2026-11-02 16:00 UTC | Pulled the laptop off the network |");
+  });
+});
+
+describe("red team 2026-12-01", () => {
+  const now = at("2026-11-04T00:00Z");
+  const v = (over: Partial<IncidentFacts>) => validateIncident(base(over), now);
+  it("closes on the day of discovery, or today in any time zone, but not on a later day", () => {
+    expect(v({ closedOn: "2026-11-02" })).toEqual([]);
+    expect(v({ closedOn: "2026-11-04" })).toEqual([]);
+    // 2026-11-04T00:00Z is already the afternoon of the 4th in Kiribati (UTC+14), not the 5th.
+    expect(v({ closedOn: "2026-11-05" })[0]).toContain("future");
+    expect(v({ closedOn: "2027-11-03" })[0]).toContain("future");
+  });
+  it("reads instants with tenths, hundredths or milliseconds", () => {
+    expect(isInstant("2026-11-02T15:30:00.5Z")).toBe(true);
+    expect(isInstant("2026-11-02T15:30:00.25Z")).toBe(true);
+    expect(isInstant("2026-11-02T15:30:00.1234Z")).toBe(false);
+  });
+  it("writes durations in days, hours and minutes", () => {
+    expect(fmtDuration(0)).toBe("0 min");
+    expect(fmtDuration(90 * 60_000)).toBe("1 h 30 min");
+    expect(fmtDuration((3 * 1440 + 5) * 60_000)).toBe("3 d 0 h 5 min");
+    expect(fmtDuration(-(1440 + 61) * 60_000)).toBe("-1 d 1 h 1 min");
+    const late = incidentIssues(base({ reportedAt: "2026-11-06T16:30:00.000Z" }), now);
+    expect(late.find((i) => i.kind === "reported_late")?.message).toContain(
+      "Reported 4 d 1 h 0 min after",
+    );
+  });
+  it("never marks a sub's untold higher tier overdue while the hold runs", () => {
+    const rows = [{ ...base({ role: "sub", reportedAt: "2026-11-02T18:00:00.000Z" }), id: "d" }];
+    expect(incidentAttention(rows, now)).toEqual([
+      expect.objectContaining({ incidentId: "d", stage: "preserve", overdue: false }),
+    ]);
   });
 });

@@ -3,7 +3,7 @@
 // Loading the page changes nothing (mail scanners open links); the button sends the POST that turns
 // the email off (routes/unsubscribe.ts on the worker). An unknown list falls back to the weekly email,
 // whose links predate the list parameter.
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { ApiError, api } from "../lib/api";
 
@@ -52,8 +52,11 @@ const COPY: Record<
   },
 };
 
-const readLink = (): { list: List; path: string | null } => {
-  const q = new URLSearchParams(typeof window === "undefined" ? "" : window.location.search);
+// The query comes from the router's location, not window.location: the same string in the browser,
+// and a test's memory history cannot be changed under it by another file sharing the window
+// (vitest isolate: false; deploy run 46331076257 read "/" and showed "missing part of its address").
+const readLink = (search: string): { list: List; path: string | null } => {
+  const q = new URLSearchParams(search);
   const list: List = q.get("list") === "onboarding" ? "onboarding" : "digest";
   const o = q.get("o");
   const u = q.get("u");
@@ -68,7 +71,8 @@ const failed = (e: unknown, list: List) =>
     : "We couldn't reach the server. Check your connection and try again.";
 
 export function UnsubscribePage() {
-  const [{ list, path }] = useState(readLink);
+  const search = useRouterState({ select: (s) => s.location.searchStr });
+  const [{ list, path }] = useState(() => readLink(search));
   const copy = COPY[list];
   const [state, setState] = useState<State>(() =>
     path

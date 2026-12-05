@@ -123,6 +123,79 @@ Re-audit result: the app now **meets the bar** on correctness, claims and
 tests. It still falls short on fitness, because of the gap above:
 operational plans of action and enduring exceptions. That is the next fix.
 
+## Enduring exceptions and temporary deficiencies, 2026-11-28
+
+A second re-check the same day
+([audit file](../../portfolio/quality/audits/2026-11-28-cmmc-reaudit-b.json))
+confirmed the four fixes above and closed the gap. 32 CFR 170.24(b)(1) assesses
+two Level 2 cases as **Met** even when an objective is not:
+
+- **An enduring exception.** Full compliance is not feasible, for example a
+  CNC controller or test bench on an operating system the vendor locks. You
+  describe it, with its mitigations, in the system security plan.
+- **A temporary deficiency.** A control you had implemented lapsed and the fix
+  is known or under way. You address it in an operational plan of action, with
+  reviews, milestones and progress. This is not the POA&M for Conditional
+  status, and it is not for a control you have not yet implemented.
+
+On a requirement marked Implemented, CMMC Workspace now lets you pick either
+one and write the description. With a description, the requirement counts as
+met, the dashboard lists it apart from the conflicts, and the SSP prints it
+under the requirement and in its summary. If you leave the description blank,
+it does not count.
+
+| case | by hand | app |
+|---|---|---|
+| 3.5.3 implemented, objective [a] not met, temporary deficiency with its plan | Met: 110 | 110, all met |
+| the same with no plan text | Not Met: 110 − 5 = 105, and a 5-point item cannot go on a POA&M | 105, Conditional blocked |
+| 3.13.11 not FIPS-validated, 3.1.8 and 3.3.1 not implemented | 110 − 3 − 1 − 5 = 101, 3.3.1 blocks | 101, 3.3.1 blocks |
+
+Level 1 has no such exception. It needs every requirement met, so the app
+refuses an exception there. Five seeded bugs in the new rules each make a test
+fail.
+
+That left two points open, and both are now closed.
+
+**The wording, re-read on eCFR.** A later session on 2026-11-28 reached eCFR
+and pinned the text in the app's
+[`official-text.json`](../../ventures/cmmc/apps/cmmc/src/shared/controls/official-text.json),
+made by the same script that pins the 110 requirements, so a test fails if the
+wording drifts. 32 CFR 170.24(b)(1)(i) reads: "Enduring exceptions when
+described, along with any mitigations, in the system security plan shall be
+assessed as MET." Part (ii) says temporary deficiencies "that are
+appropriately addressed in operational plans of action (i.e., include
+deficiency reviews and show progress towards the implementation of corrections
+to reduce or eliminate identified vulnerabilities) shall be assessed as MET."
+The definitions in 170.4 add two limits worth knowing:
+
+- An enduring exception is "a special circumstance or system where remediation
+  and full compliance with CMMC security requirements is not feasible", for
+  example "systems required to replicate the configuration of 'fielded'
+  systems, medical devices, test equipment, OT, and IoT". It needs no
+  operational plan of action, "but the circumstance must be documented within
+  a system security plan".
+- A temporary deficiency "is not based on an 'in progress' initial
+  implementation of a CMMC security requirement but arises after
+  implementation". The rule's own example is FIPS-validated cryptography that
+  needs a patch, where the patched version is no longer the validated one.
+
+The first audit's reading matched the text. The app's labels say the same.
+
+**No exception on 3.12.4.** The app now refuses either kind on 3.12.4, the
+system security plan itself. An enduring exception has to be described in the
+SSP, so it cannot excuse the SSP. And 170.24(c)(2)(i)(B)(5) says that "the
+absence of an up to date SSP at the time of the assessment would result in a
+finding that 'an assessment could not be completed'". So an SSP with an
+objective not met leaves no score, whatever is written beside it. The API
+returns an error, the requirement page explains why instead of offering the
+choice, and an exception saved on 3.12.4 before this change is ignored by the
+score and left out of the SSP.
+
+| case | by hand | app |
+|---|---|---|
+| 3.12.4 implemented, objective [a] not met, enduring exception described | no SSP that meets its objectives: no score | no score, listed as a conflict |
+| the same with a temporary deficiency | no score | no score, the API refuses the exception |
+
 This is a planning aid, not a determination. Your affirming official makes
 the self-assessment and the affirmation in SPRS, and this is not legal
 advice.

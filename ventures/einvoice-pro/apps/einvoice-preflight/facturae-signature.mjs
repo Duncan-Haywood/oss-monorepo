@@ -93,11 +93,14 @@ const xades = (node, local) => find(node, (n) => isXades(n) && n.local === local
 const dsChild = (node, local) => (node ? childElements(node, DS, local)[0] : undefined);
 const text = (node) => textOf(node).trim();
 
-function parseTime(s) {
+export function parseTime(s) {
   // xs:dateTime; no zone means local time we cannot know, read as UTC.
   const m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(\.\d+)?(Z|[+-]\d{2}:\d{2})?$/.exec(s);
   if (!m) return null;
-  let t = Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
+  // Date.UTC reads years 0-99 as 1900-1999; setUTCFullYear keeps the year as written.
+  const d = new Date(Date.UTC(2000, +m[2] - 1, +m[3], +m[4], +m[5], +m[6]));
+  d.setUTCFullYear(+m[1]);
+  let t = d.getTime();
   if (m[8] && m[8] !== "Z") { const sign = m[8][0] === "-" ? -1 : 1; t -= sign * (Number(m[8].slice(1, 3)) * 60 + Number(m[8].slice(4))) * 60000; }
   return new Date(t);
 }

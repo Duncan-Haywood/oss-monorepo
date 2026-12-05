@@ -88,6 +88,18 @@ export function themePage(html, { native, scriptSrc }) {
   return out;
 }
 
+// Files read or written at once. Enough to keep the disk and the libuv pool
+// busy; few enough that a big site does not hold thousands of pages in memory.
+const IN_FLIGHT = 32;
+
+/** `fn` over `items`, at most `limit` at once. Rejects on the first failure. */
+async function eachLimit(items, limit, fn) {
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length) await fn(items[next++]);
+  }));
+}
+
 export async function applyDir(root) {
   root = path.resolve(root);
   const files = [];
@@ -95,8 +107,11 @@ export async function applyDir(root) {
   const cssCache = new Map();
   let cssChanged = 0;
   // Stylesheets first: a page's native check reads them, rewritten or not.
-  for (const f of files) {
-    if (!f.endsWith('.css')) continue;
+  // Each file is read and written on its own, so a few dozen are kept in
+  // flight: one at a time, a full site build (~8,000 pages) spent about 12 s
+  // here, mostly idle between awaits (docs/history/pages-build-perf-2026-11-30-theme-pass-in-flight.md).
+  // The phase order stays: every stylesheet is in the cache before any page reads it.
+  await eachLimit(files.filter((f) => f.endsWith('.css')), IN_FLIGHT, async (f) => {
     const css = await fs.readFile(f, 'utf8');
     cssCache.set(f, css);
     const next = rewriteSchemeCss(css);
@@ -104,27 +119,26 @@ export async function applyDir(root) {
       await fs.writeFile(f, next);
       cssChanged += 1;
     }
-  }
+  });
   await fs.writeFile(path.join(root, THEME_SCRIPT_FILE), `${THEME_UI_JS}\n`);
   let pages = 0;
   let native = 0;
   let fallback = 0;
-  for (const f of files) {
-    if (!f.endsWith('.html')) continue;
+  await eachLimit(files.filter((f) => f.endsWith('.html')), IN_FLIGHT, async (f) => {
     const html = await fs.readFile(f, 'utf8');
-    if (html.includes(BOOT_MARKER) || !/<head\b/i.test(html)) continue;
+    if (html.includes(BOOT_MARKER) || !/<head\b/i.test(html)) return;
     // Redirect stubs and fragments get nothing.
-    if (/<meta\s+http-equiv=["']?refresh/i.test(html) && html.length < 4000) continue;
+    if (/<meta\s+http-equiv=["']?refresh/i.test(html) && html.length < 4000) return;
     const linked = linkedStylesheets(html, f, root).map((p) => cssCache.get(p) ?? '');
     const isNative = pageIsNative(html, linked);
     const rel = path.relative(path.dirname(f), path.join(root, THEME_SCRIPT_FILE)).split(path.sep).join('/');
     const next = themePage(rewriteInlineStyles(html), { native: isNative, scriptSrc: rel });
-    if (next === html) continue;
+    if (next === html) return;
     await fs.writeFile(f, next);
     pages += 1;
     if (isNative) native += 1;
     else fallback += 1;
-  }
+  });
   return { pages, native, fallback, cssChanged };
 }
 

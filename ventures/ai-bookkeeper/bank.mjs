@@ -1367,7 +1367,7 @@ function inferLocale(dataRows, columns) {
   const span = (a) => (a.length > 1 ? Math.max(...a) - Math.min(...a) : 0);
   const decided = dayHi > 0 || monHi > 0;
   const compactDayFirst = !decided && asDay.length >= 4 && span(asDay) <= 45 && span(asMon) >= 90;
-  const allAmbiguous = !decided && dots === 0 && asDay.length >= 3 && new Set(asDay).size >= 2 && asDay.some((v, i) => v !== asMon[i]);
+  const allAmbiguous = !decided && dots === 0 && asDay.length >= 2 && new Set(asDay).size >= 2 && asDay.some((v, i) => v !== asMon[i]);
   return { dayFirst: (dayHi > 0 && monHi === 0) || (dayHi === 0 && monHi === 0 && dots > 0), compactDayFirst, allAmbiguous, decimalComma: comma > 0 && point === 0 };
 }
 

@@ -8,13 +8,19 @@ import {
   CA_NOTICE_METHOD_LABELS,
   type CaNoticeMethod,
   type CaNoticeRecipient,
+  FL_RETURN_REASON_LABELS,
   FL_SERVICE_METHOD_LABELS,
+  FL_TIER_LABELS,
   type FlNoticeRecipient,
+  type FlReturnReason,
   type FlServiceMethod,
+  type FlTier,
   type TxDeliveryMethod,
   type TxNoticeKind,
   type TxNoticeRecipient,
 } from "@lien-waivers";
+import type { CloseoutItemFacts } from "./closeout";
+import { MILLER_SERVICE_METHOD_SHORT, type MillerServiceMethod } from "./miller-log";
 import { formatCents } from "./money";
 import { punchLabel } from "./punch-list";
 import { type RfiFacts, rfiLabel } from "./rfi";
@@ -43,13 +49,26 @@ export const JOB_EVENT_ACTIONS = [
   "ca_notice_file_added",
   "ca_notice_file_deleted",
   "fl_first_furnished_set",
+  "fl_tier_set",
   "fl_notice_recorded",
   "fl_notice_delivered_set",
+  "fl_notice_returned_set",
   "fl_notice_deleted",
+  "fl_notice_file_added",
+  "fl_notice_file_deleted",
+  "miller_notice_recorded",
+  "miller_notice_delivered_set",
+  "miller_notice_deleted",
+  "miller_notice_file_added",
+  "miller_notice_file_deleted",
   "tx_project_kind_set",
   "tx_retainage_dates_set",
+  "tx_affidavit_filing_set",
+  "tx_lien_affidavit_filing_set",
   "tx_notice_recorded",
   "tx_notice_deleted",
+  "tx_notice_file_added",
+  "tx_notice_file_deleted",
   "rfi_created",
   "rfi_sent_changed",
   "rfi_answered",
@@ -67,9 +86,20 @@ export const JOB_EVENT_ACTIONS = [
   "daily_report_file_deleted",
   "closeout_file_added",
   "closeout_file_deleted",
+  "closeout_item_added",
+  "closeout_standard_added",
+  "closeout_item_changed",
+  "closeout_sent_changed",
+  "closeout_accepted",
+  "closeout_acceptance_cleared",
+  "closeout_not_required",
+  "closeout_required_again",
+  "closeout_item_deleted",
   "tm_ticket_created",
   "tm_ticket_changed",
   "tm_ticket_signed",
+  "tm_ticket_signature_requested",
+  "tm_ticket_signature_request_canceled",
   "tm_ticket_unsigned",
   "tm_ticket_billed",
   "tm_ticket_deleted",
@@ -114,6 +144,12 @@ export interface JobEventData {
   /** Florida Notice to Owner: who it went to and how (ids from packages/lien-waivers). */
   flRecipient?: FlNoticeRecipient;
   flMethod?: FlServiceMethod;
+  /** Florida: how a notice came back undelivered (§ 713.18(3)); null: not returned or cleared. */
+  flReturnedAs?: FlReturnReason | null;
+  /** Florida: who the company contracted with on the job (§ 713.06(2)(a)); null: cleared. */
+  flTier?: FlTier | null;
+  /** Miller Act 90-day notice: how it went (src/shared/miller-log.ts); amountCents is the claim. */
+  millerMethod?: MillerServiceMethod;
   /** Texas notice of claim: which, for which month, to whom and how (ids from packages/lien-waivers). */
   txKind?: TxNoticeKind;
   txWorkMonth?: string | null;
@@ -125,6 +161,8 @@ export interface JobEventData {
   txContractEndedOn?: string | null;
   txOriginalEndedOn?: string | null;
   txOriginalEndedHow?: string | null;
+  /** The county clerk's instrument number of a filed Texas lien affidavit (with `date`, the day filed). */
+  txAffidavitRecording?: string | null;
   /** Florida: the delivery date from the evidence of delivery; null: not entered or cleared. */
   deliveredOn?: string | null;
   /** Tracking or receipt number of a mailed notice. */
@@ -145,8 +183,18 @@ export interface JobEventData {
   signedBy?: string;
   signedTitle?: string | null;
   drawn?: boolean;
+  /** A T&M signature request: the representative's name (signedBy) and the address it went to. */
+  sentTo?: string;
+  /** Signed through the emailed link sent to `sentTo`. */
+  remote?: boolean;
   /** Punch list item number on the job (printed "P-004"). */
   punchNumber?: number;
+  /** Close-out: who accepted a document for the GC, as entered. */
+  acceptedBy?: string | null;
+  /** Close-out: why a document is not required on this job, as entered. */
+  reason?: string | null;
+  /** Close-out: the documents added at once by "Add the standard list", by title. */
+  titles?: string[];
 }
 
 const JOB_FIELD_LABELS: Record<string, string> = {
@@ -176,11 +224,17 @@ const JOB_FIELD_LABELS: Record<string, string> = {
   billingDay: "GC billing cutoff day",
   gaNocFiled: "Georgia notice of commencement filed",
   gaNocContractor: "contractor on the Georgia notice of commencement",
+  maNoticeOfContract: "Massachusetts notice of contract filed",
+  propertyType: "property type (which waiver form)",
+  propertyCounty: "property's county",
+  propertyCity: "property's city or town",
   lienState: "lien deadline state",
   lienResidential: "residential (lien deadline)",
   lastFurnishedOn: "last day furnished (lien deadline)",
   workCompletedOn: "project completion (lien deadline)",
   noticeOfCompletionOn: "notice of completion recorded (lien deadline)",
+  noNoticeOfCompletion: "no notice of completion recorded (bond claim)",
+  kyLienFiledOn: "lien statement filed with the county clerk (Kentucky public job)",
   publicOwner: "public job (owner)",
   millerTier: "who you contracted with (bond claim)",
   procoreSsov: "Procore SOV positions for the invoice sheet",
@@ -212,6 +266,15 @@ const co = (d: JobEventData) => `Change order ${d.changeOrderNumber ?? ""}`;
 const punch = (d: JobEventData) =>
   d.punchNumber === undefined ? "Punch item" : `Punch item ${punchLabel(d.punchNumber)}`;
 const rfi = (d: JobEventData) => (d.rfiNumber === undefined ? "RFI" : rfiLabel(d.rfiNumber));
+const closeout = (d: JobEventData) => `Close-out, ${d.description ?? "document"}`;
+
+const CLOSEOUT_FIELD_LABELS: Record<string, string> = {
+  kind: "kind",
+  title: "name",
+  requiredBy: "where it is required",
+  dueOn: "due date",
+  note: "note",
+};
 
 const RFI_FIELD_LABELS: Record<string, string> = {
   subject: "subject",
@@ -288,8 +351,20 @@ const flNotice = (d: JobEventData) =>
 const flManner = (d: JobEventData) => {
   const how = d.flMethod ? ` by ${FL_SERVICE_METHOD_LABELS[d.flMethod].toLowerCase()}` : "";
   const delivered = d.deliveredOn ? `, delivered ${d.deliveredOn}` : "";
+  const returned = d.flReturnedAs ? `, returned ${flReturned(d.flReturnedAs)}` : "";
   const tracking = d.tracking ? `, tracking number ${d.tracking}` : "";
-  return `${how} on ${d.date ?? ""}${delivered}${tracking}`;
+  return `${how} on ${d.date ?? ""}${delivered}${returned}${tracking}`;
+};
+const flReturned = (r: FlReturnReason) =>
+  r === "not-deliverable" ? "undeliverable" : FL_RETURN_REASON_LABELS[r].toLowerCase();
+
+const MILLER_NOTICE = "Miller Act 90-day notice to the prime contractor";
+const millerManner = (d: JobEventData) => {
+  const how = d.millerMethod ? ` by ${MILLER_SERVICE_METHOD_SHORT[d.millerMethod]}` : "";
+  const delivered = d.deliveredOn ? `, delivered ${d.deliveredOn}` : "";
+  const tracking = d.tracking ? `, tracking number ${d.tracking}` : "";
+  const amount = d.amountCents !== undefined ? `, claiming ${formatCents(d.amountCents)}` : "";
+  return `${how} on ${d.date ?? ""}${delivered}${tracking}${amount}`;
 };
 
 const TX_RECIPIENT_NAMES: Record<TxNoticeRecipient, string> = {
@@ -305,7 +380,11 @@ const txNotice = (d: JobEventData) => {
   const which =
     d.txKind === "retainage"
       ? "Texas notice of claim for unpaid retainage"
-      : `Texas notice of claim for ${d.txWorkMonth ?? "a month's"} work`;
+      : d.txKind === "affidavit-copy"
+        ? "Copy of the Texas lien affidavit for retainage"
+        : d.txKind === "lien-affidavit-copy"
+          ? "Copy of the Texas lien affidavit for unpaid work"
+          : `Texas notice of claim for ${d.txWorkMonth ?? "a month's"} work`;
   const to = d.txRecipient ? TX_RECIPIENT_NAMES[d.txRecipient] : "a recipient";
   const how = d.txMethod ? ` ${TX_HOW[d.txMethod]}` : "";
   const tracking = d.tracking ? `, tracking number ${d.tracking}` : "";
@@ -382,14 +461,38 @@ export function describeJobEvent(action: JobEventAction, d: JobEventData = {}): 
       return d.date
         ? `Day first furnished work (Florida § 713.06(2)(a)) set to ${d.date}`
         : "Day first furnished work (Florida § 713.06(2)(a)) cleared";
+    case "fl_tier_set":
+      return d.flTier
+        ? `Hired by (Florida Notice to Owner) set to: ${FL_TIER_LABELS[d.flTier]}`
+        : "Hired by (Florida Notice to Owner) cleared";
     case "fl_notice_recorded":
       return `${flNotice(d)} recorded as served${flManner(d)}`;
     case "fl_notice_delivered_set":
       return d.deliveredOn
         ? `${flNotice(d)}: delivery date set to ${d.deliveredOn}`
         : `${flNotice(d)}: delivery date cleared`;
+    case "fl_notice_returned_set":
+      return d.flReturnedAs
+        ? `${flNotice(d)}: returned ${flReturned(d.flReturnedAs)} (§ 713.18(3)), served as of ${d.date ?? ""}`
+        : `${flNotice(d)}: no longer marked returned`;
     case "fl_notice_deleted":
       return `${flNotice(d)} sent${flManner(d)}: record deleted`;
+    case "fl_notice_file_added":
+      return `${flNotice(d)} sent${flManner(d)}: file attached, ${d.fileName ?? ""}`;
+    case "fl_notice_file_deleted":
+      return `${flNotice(d)} sent${flManner(d)}: file removed, ${d.fileName ?? ""}`;
+    case "miller_notice_recorded":
+      return `${MILLER_NOTICE} recorded as sent${millerManner(d)}`;
+    case "miller_notice_delivered_set":
+      return d.deliveredOn
+        ? `${MILLER_NOTICE}: delivery date set to ${d.deliveredOn}`
+        : `${MILLER_NOTICE}: delivery date cleared`;
+    case "miller_notice_deleted":
+      return `${MILLER_NOTICE} sent${millerManner(d)}: record deleted`;
+    case "miller_notice_file_added":
+      return `${MILLER_NOTICE} sent ${d.date ?? ""}: file attached, ${d.fileName ?? ""}`;
+    case "miller_notice_file_deleted":
+      return `${MILLER_NOTICE} sent ${d.date ?? ""}: file removed, ${d.fileName ?? ""}`;
     case "tx_project_kind_set":
       return d.txProjectKind
         ? `Texas notices of claim tracked, as a ${d.txProjectKind === "residential" ? "residential construction project" : "project other than residential"}`
@@ -405,10 +508,22 @@ export function describeJobEvent(action: JobEventAction, d: JobEventData = {}): 
         ? `Texas retainage dates: ${parts.join("; ")}`
         : "Texas retainage dates cleared";
     }
+    case "tx_affidavit_filing_set":
+      return d.date
+        ? `Texas lien affidavit for retainage filed with the county clerk ${d.date}${d.txAffidavitRecording ? `, instrument ${d.txAffidavitRecording}` : ""}`
+        : "Texas lien affidavit for retainage: filing cleared";
+    case "tx_lien_affidavit_filing_set":
+      return d.date
+        ? `Texas lien affidavit for unpaid work filed with the county clerk ${d.date}${d.txAffidavitRecording ? `, instrument ${d.txAffidavitRecording}` : ""}`
+        : "Texas lien affidavit for unpaid work: filing cleared";
     case "tx_notice_recorded":
       return `${txNotice(d)} recorded as sent`;
     case "tx_notice_deleted":
       return `${txNotice(d)}: record deleted`;
+    case "tx_notice_file_added":
+      return `${txNotice(d)}: file attached, ${d.fileName ?? ""}`;
+    case "tx_notice_file_deleted":
+      return `${txNotice(d)}: file removed, ${d.fileName ?? ""}`;
     case "rfi_created": {
       const sent = d.date ? `, sent to the GC ${d.date}` : ", not sent yet";
       return `${rfi(d)} entered${d.description ? `: ${d.description}` : ""}${sent}`;
@@ -462,6 +577,33 @@ export function describeJobEvent(action: JobEventAction, d: JobEventData = {}): 
       return `Close-out, ${d.description ?? "document"}: file attached, ${d.fileName ?? ""}`;
     case "closeout_file_deleted":
       return `Close-out, ${d.description ?? "document"}: file removed, ${d.fileName ?? ""}`;
+    case "closeout_item_added":
+      return `${closeout(d)}: added to the checklist${d.date ? `, due ${d.date}` : ""}`;
+    case "closeout_standard_added": {
+      const n = d.count ?? d.titles?.length ?? 0;
+      return `Close-out: the standard list added, ${n} document${n === 1 ? "" : "s"}${d.titles?.length ? ` (${d.titles.join("; ")})` : ""}`;
+    }
+    case "closeout_item_changed": {
+      const parts = (d.fields ?? []).map((f) => {
+        const label = CLOSEOUT_FIELD_LABELS[f] ?? f;
+        return f === "dueOn" ? `${label} ${d.date ?? "cleared"}` : label;
+      });
+      return `${closeout(d)} changed: ${parts.join(", ")}`;
+    }
+    case "closeout_sent_changed":
+      return d.date
+        ? `${closeout(d)}: sent to the GC on ${d.date}${d.beforeDate ? ` (was ${d.beforeDate})` : ""}`
+        : `${closeout(d)}: sent date cleared${d.beforeDate ? ` (was ${d.beforeDate})` : ""}`;
+    case "closeout_accepted":
+      return `${closeout(d)}: accepted by the GC on ${d.date ?? ""}${d.acceptedBy ? `, by ${d.acceptedBy}` : ""}${d.beforeDate ? ` (was ${d.beforeDate})` : ""}`;
+    case "closeout_acceptance_cleared":
+      return `${closeout(d)}: acceptance dated ${d.beforeDate ?? ""} taken off`;
+    case "closeout_not_required":
+      return `${closeout(d)}: marked not required${d.reason ? `: ${d.reason}` : ""}`;
+    case "closeout_required_again":
+      return `${closeout(d)}: required again${d.reason ? ` (was not required: ${d.reason})` : ""}`;
+    case "closeout_item_deleted":
+      return `${closeout(d)}: removed from the checklist`;
     case "tm_ticket_created":
       return `${tm(d)} written up for work on ${d.reportDate ?? ""}${d.description ? `: ${d.description}` : ""}`;
     case "tm_ticket_changed": {
@@ -475,7 +617,11 @@ export function describeJobEvent(action: JobEventAction, d: JobEventData = {}): 
       return `${tm(d)} changed: ${parts.join(", ")}`;
     }
     case "tm_ticket_signed":
-      return `${tm(d)} signed for the GC by ${signer(d)} on ${d.date ?? ""}${d.drawn ? ", signature drawn on the device" : ", on paper"}`;
+      return `${tm(d)} signed for the GC by ${signer(d)} on ${d.date ?? ""}${d.remote ? `, through the link emailed to ${d.sentTo ?? ""}` : d.drawn ? ", signature drawn on the device" : ", on paper"}`;
+    case "tm_ticket_signature_requested":
+      return `${tm(d)}: signature requested from ${d.signedBy ?? ""} by a link emailed to ${d.sentTo ?? ""}`;
+    case "tm_ticket_signature_request_canceled":
+      return `${tm(d)}: the signature link emailed to ${d.sentTo ?? ""} withdrawn`;
     case "tm_ticket_unsigned":
       return `${tm(d)}: signature by ${signer(d)} dated ${d.date ?? ""} taken off`;
     case "tm_ticket_billed":
@@ -803,6 +949,85 @@ export function rfiEvents(
         },
       });
     }
+  }
+  return events;
+}
+
+/** A close-out document as the history compares it (src/shared/closeout.ts, plus its note). */
+export type CloseoutHistoryFacts = CloseoutItemFacts & { note: string | null };
+
+const CLOSEOUT_OTHER_FIELDS = ["kind", "title", "requiredBy", "dueOn", "note"] as const;
+
+/**
+ * The job history rows for one change to a close-out document: `before` null is a new document,
+ * `after` null a deleted one. What the retainage waits on (sent to the GC, accepted and by whom,
+ * not required and why) gets its own row with the dates as entered, since that is what a dispute
+ * over a late release turns on; anything else is one "changed" row naming the fields. Rows name
+ * the document by its title after the change (before it, for a deletion). Pure.
+ */
+export function closeoutEvents(
+  before: CloseoutHistoryFacts | null,
+  after: CloseoutHistoryFacts | null,
+): RfiEvent[] {
+  if (!before && !after) return [];
+  if (!after) {
+    const b = before as CloseoutHistoryFacts;
+    return [{ action: "closeout_item_deleted", data: { description: b.title } }];
+  }
+  const base: JobEventData = { description: after.title };
+  const events: RfiEvent[] = [];
+  if (!before) {
+    events.push({ action: "closeout_item_added", data: { ...base, date: after.dueOn } });
+  } else {
+    const fields = CLOSEOUT_OTHER_FIELDS.filter((f) => (before[f] ?? null) !== (after[f] ?? null));
+    if (fields.length) {
+      events.push({
+        action: "closeout_item_changed",
+        data: {
+          ...base,
+          fields: [...fields],
+          ...(fields.includes("dueOn") ? { date: after.dueOn } : {}),
+        },
+      });
+    }
+  }
+  const sentBefore = before?.sentOn ?? null;
+  if (sentBefore !== after.sentOn) {
+    events.push({
+      action: "closeout_sent_changed",
+      data: { ...base, date: after.sentOn, beforeDate: sentBefore },
+    });
+  }
+  const acceptedBefore = before?.acceptedOn ?? null;
+  if (acceptedBefore !== after.acceptedOn) {
+    events.push(
+      after.acceptedOn
+        ? {
+            action: "closeout_accepted",
+            data: {
+              ...base,
+              date: after.acceptedOn,
+              beforeDate: acceptedBefore,
+              acceptedBy: after.acceptedBy,
+            },
+          }
+        : { action: "closeout_acceptance_cleared", data: { ...base, beforeDate: acceptedBefore } },
+    );
+  } else if (after.acceptedOn && (before?.acceptedBy ?? null) !== after.acceptedBy) {
+    // Same day, a different name: still who the GC's acceptance came from.
+    events.push({
+      action: "closeout_accepted",
+      data: { ...base, date: after.acceptedOn, acceptedBy: after.acceptedBy },
+    });
+  }
+  const waivedBefore = before?.waivedNote?.trim() || null;
+  const waivedAfter = after.waivedNote?.trim() || null;
+  if (waivedBefore !== waivedAfter) {
+    events.push(
+      waivedAfter
+        ? { action: "closeout_not_required", data: { ...base, reason: waivedAfter } }
+        : { action: "closeout_required_again", data: { ...base, reason: waivedBefore } },
+    );
   }
   return events;
 }

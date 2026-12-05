@@ -72,7 +72,7 @@ class RenderTest(unittest.TestCase):
     def test_alert_file_says_how_to_check_the_finding_is_still_on_main(self):
         text = render([alert(4, "high", commit=SHA_A)])["alerts/4.md"]
         self.assertIn(f"Last seen on commit: `{SHA_A}`", text)
-        self.assertIn(f"git fetch -q --depth=1 origin {SHA_A} main && git diff --stat {SHA_A[:12]} origin/main -- 'a.py'", text)
+        self.assertIn(f"python3 platform/ci/fetch_ref.py main --days 2 && git diff --stat {SHA_A[:12]} origin/main -- 'a.py'", text)
         self.assertLess(text.index("0. Check it is still there"), text.index("1. Claim it"))
 
     def test_no_commit_means_no_stale_check_and_no_header(self):
@@ -91,9 +91,9 @@ class RenderTest(unittest.TestCase):
         # single quotes is left out of the command the session pastes into a shell.
         bad_sha = render([alert(4, "high", commit="$(touch pwned)" + "a" * 26)])["alerts/4.md"]
         self.assertNotIn("pwned", bad_sha)
-        self.assertNotIn("git fetch", bad_sha)
+        self.assertNotIn("git diff", bad_sha)
         bad_path = render([alert(5, "high", commit=SHA_A, path="x';touch pwned;'.js")])["alerts/5.md"]
-        command = [ln for ln in bad_path.splitlines() if "git fetch" in ln][0]
+        command = [ln for ln in bad_path.splitlines() if "git diff" in ln][0]
         self.assertNotIn("pwned", command)
         self.assertTrue(command.rstrip().endswith("origin/main`"))
         route = render([alert(6, "high", commit=SHA_A, path="app/api/[slug]/route.ts")])["alerts/6.md"]
@@ -114,7 +114,7 @@ class RenderTest(unittest.TestCase):
 
 
 class ScannerAlertTest(unittest.TestCase):
-    """Alerts from scan.py's weekly SARIF (priv-security-scan-repo.yml) name their own rescan."""
+    """Alerts from scan.py's six-hourly SARIF (priv-security-scan-repo.yml) name their own rescan."""
 
     def test_scanner_alert_points_at_the_weekly_scan_and_the_baseline(self):
         a = alert(4, "high", commit=SHA_A)
@@ -176,9 +176,14 @@ class TriageTest(unittest.TestCase):
         root = security_alerts.TRIAGE.parents[2]
         for e in entries:
             self.assertIsInstance(e["number"], int)
-            self.assertRegex(e["rule"], r"^[a-z]+/[a-z-]+$")
+            # CodeQL ids (py/foo-bar) or the full-repo scan's dotted semgrep
+            # registry ids (yaml.github-actions.security.x.x, python.lang....-Popen1),
+            # which share the queue.
+            self.assertRegex(e["rule"], r"^(?:[a-z]+/[a-z-]+|[a-z0-9_-]+(?:\.[A-Za-z0-9_-]+)+)$")
             self.assertTrue((root / e["path"]).exists(), e["path"])
             self.assertGreater(len(e["reason"]), 40, e)
+            # Quoting the flagged literal re-raises the alert on this file (#1805).
+            self.assertNotIn("ws:/" + "/", e["reason"], e)
 
 
 class MainTest(unittest.TestCase):

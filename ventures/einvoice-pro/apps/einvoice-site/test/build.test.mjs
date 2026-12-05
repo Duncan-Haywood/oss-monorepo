@@ -260,6 +260,7 @@ test("the API page asks vendors directly: the early-access form with the vendor 
     assert.ok(html.includes("explain=0"), `${lang}: names validation-only mode`);
     assert.ok(html.includes("x-usage-amount-cents"), `${lang}: says how to read the bill`);
     assert.ok(html.includes("/v1/billing/usage"), `${lang}: names the usage endpoint`);
+    assert.ok(html.includes("GET /v1/openapi.json"), `${lang}: points vendors at the OpenAPI document`);
   }
   // The early-access page itself pre-selects nothing.
   for (const lang of LANGS) assert.ok(!/ checked>/.test(htmlOf("early-access", lang)));

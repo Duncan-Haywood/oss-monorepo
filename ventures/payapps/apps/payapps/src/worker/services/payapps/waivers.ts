@@ -22,6 +22,7 @@ import {
   listForms,
   normalizeState,
   render,
+  STATUTORY_STATES,
   type ValidationError,
   type WaiverData,
 } from "@lien-waivers";
@@ -32,9 +33,12 @@ import type {
   WaiverFormDto,
   WaiverOverviewDto,
 } from "@shared/api/types";
+import { type CompanyContact, companyContactPrefill } from "@shared/company-contact";
 import type { WaiverKind } from "@shared/enums";
 import { type GaWaiverClock, gaWaiverClocks } from "@shared/ga-waiver-clock";
+import { addDays } from "@shared/lien-deadline";
 import { receivedCents as receivedOf } from "@shared/payments";
+import { jobAddress, propertyPlacePrefill } from "@shared/property-place";
 import {
   type WaiverFollowUpInput,
   type WaiverToSend,
@@ -57,6 +61,19 @@ function parseState(state: string) {
     throw badRequest(`Unknown US state code: ${state}`);
   }
 }
+
+/** The job's saved property state, when it is one the package knows (else null, never a 400). */
+function savedState(code: string | null | undefined): string | null {
+  if (!code) return null;
+  try {
+    return normalizeState(code);
+  } catch {
+    return null;
+  }
+}
+
+/** States whose statutory waiver text is encoded: the waiver panel's picker lists them first. */
+const STATUTORY_CODES: readonly string[] = STATUTORY_STATES.map((s) => s.state);
 
 /** The state's usual form of `kind`, or the one named by `formId` (it must be of that kind). */
 const formFor = (state: string, kind: WaiverKind, formId?: string | null): FormDefinition => {
@@ -205,6 +222,7 @@ export function prefillFor(
   payAppId: string,
   claimant: string,
   today: string,
+  contact?: CompanyContact,
 ): Record<string, string | number> {
   const { app, computed } = findPayApp(b, payAppId);
   const p = b.project;
@@ -214,8 +232,9 @@ export function prefillFor(
     claimantName: claimant,
     customerName: p.gcName,
     ownerName: p.ownerName,
-    jobLocation: p.location,
-    jobDescription: [p.name, p.location].filter(Boolean).join(", "),
+    // The street address with the town and state the job keeps apart (`jobAddress`).
+    jobLocation: jobAddress(p),
+    jobDescription: [p.name, jobAddress(p)].filter(Boolean).join(", "),
     projectName: p.name,
     jobNumber: p.number,
     throughDate: app.periodTo,
@@ -232,6 +251,10 @@ export function prefillFor(
     retainageHeldCents: Math.max(0, computed.summary.totalRetainageCents),
     signedDate: today,
     ...maPrefill(b, app, computed.summary, claimant, Math.max(0, amount)),
+    // Georgia's, Mississippi's and Massachusetts' county and city blanks, from the job.
+    ...propertyPlacePrefill(p),
+    // Michigan's and Missouri's address and telephone blanks, from the company (migration 0121).
+    ...(contact ? companyContactPrefill(contact) : {}),
   };
   return Object.fromEntries(
     Object.entries(out).filter((e): e is [string, string | number] => e[1] != null && e[1] !== ""),
@@ -243,7 +266,8 @@ export function prefillFor(
  * arithmetic, lines 1-10. Lines 1-8 are this application's G702 summary: line 7, "Less Previous
  * Payments", is the G702's previous certificates, so line 8 stays line 6 less line 7 as the form
  * says (the user corrects it where the GC paid a different amount). Line 9 is the job's change
- * orders still pending today; line 10 and the county and town are left to the user.
+ * orders still pending today; line 10 is left to the user
+ * (the county and town come from the job, `propertyPlacePrefill`).
  */
 function maPrefill(
   b: ProjectBundle,
@@ -267,7 +291,7 @@ function maPrefill(
     previousPaymentsCents: s.lessPreviousCertificatesCents,
     currentAmountDueCents: s.currentPaymentDueCents,
     pendingChangeOrders: formatCents(pending),
-    propertyDescription: [b.project.name, b.project.location].filter(Boolean).join(", "),
+    propertyDescription: [b.project.name, jobAddress(b.project)].filter(Boolean).join(", "),
     paymentAmountWords: amountInWords(paymentCents),
     invoiceDate: app.applicationDate,
   };
@@ -338,6 +362,21 @@ export function priorUnpaidConditional(
   return { priorWaiverDates: dates.join("; "), priorUnpaidAmounts: amounts.join("; ") };
 }
 
+/** The company's name, mailing address and telephone, for the forms' claimant blanks. */
+export async function orgContact(ctx: AppContext, orgId: string): Promise<CompanyContact> {
+  const org = await ctx.db
+    .select({
+      name: organization.name,
+      mailingAddress: organization.mailingAddress,
+      phone: organization.phone,
+    })
+    .from(organization)
+    .where(eq(organization.id, orgId))
+    .get();
+  if (!org) throw notFound("Organization");
+  return org;
+}
+
 export async function orgName(ctx: AppContext, orgId: string) {
   const org = await ctx.db
     .select({ name: organization.name })
@@ -364,10 +403,10 @@ export async function waiverOverview(
   stateQuery?: string,
 ): Promise<WaiverOverviewDto> {
   const b = await loadBundle(ctx, orgId, projectId);
-  const [{ plan }, rows, claimant, onJob] = await Promise.all([
+  const [{ plan }, rows, contact, onJob] = await Promise.all([
     orgPlan(ctx, orgId),
     listRows(ctx, orgId, payAppId),
-    orgName(ctx, orgId),
+    orgContact(ctx, orgId),
     ctx.db
       .select({
         payAppId: lienWaivers.payAppId,
@@ -383,7 +422,10 @@ export async function waiverOverview(
       .orderBy(desc(lienWaivers.createdAt))
       .all(),
   ]);
-  const state = stateQuery ? parseState(stateQuery) : (onJob[0]?.state ?? null);
+  // The query's state, else the last waiver's on this job, else the job's property state.
+  const state = stateQuery
+    ? parseState(stateQuery)
+    : (onJob[0]?.state ?? savedState(b.project.lienState));
   const forms = state ? listForms(state) : [];
   const { app, computed } = findPayApp(b, payAppId);
   const paidCents = paidAmountOf(app, computed);
@@ -410,15 +452,18 @@ export async function waiverOverview(
       : suggestedFor(suggestKind(b, payAppId), forms),
     prefill: {
       ...remainderPrefill(
-        prefillFor(b, payAppId, claimant, ctx.now().toISOString().slice(0, 10)),
+        prefillFor(b, payAppId, contact.name, ctx.now().toISOString().slice(0, 10), contact),
         toSend[0]?.remainingCents,
       ),
       ...priorUnpaidConditional(b, payAppId, onJob, state),
     },
     state,
+    statutoryStates: [...STATUTORY_CODES],
     forms: forms.map(formDto),
     alternatives: state ? alternativeForms(state).map(formDto) : [],
     gaNoc: { filed: b.project.gaNocFiled, contractor: b.project.gaNocContractor },
+    propertyType: b.project.propertyType ?? null,
+    maNoticeOfContract: b.project.maNoticeOfContract ?? null,
   };
 }
 
@@ -487,12 +532,26 @@ export async function setWaiverStatus(
   payAppId: string,
   id: string,
   status: WaiverRow["status"],
+  sentOn?: string,
 ) {
   await assertLienWaivers(ctx, orgId);
   await getWaiver(ctx, orgId, payAppId, id);
+  const now = ctx.now();
+  const today = now.toISOString().slice(0, 10);
+  // A day's grace past UTC's today: the user's own today runs ahead of it east of Greenwich.
+  if (sentOn && sentOn > addDays(today, 1)) {
+    throw badRequest("The date sent cannot be in the future");
+  }
+  // A backdated waiver is stored at noon UTC, so its day reads the same everywhere it is sliced.
+  const sentAt =
+    status !== "sent"
+      ? null
+      : !sentOn || sentOn === today
+        ? now
+        : new Date(`${sentOn}T12:00:00.000Z`);
   await ctx.db
     .update(lienWaivers)
-    .set({ status, sentAt: status === "sent" ? ctx.now() : null })
+    .set({ status, sentAt })
     .where(and(eq(lienWaivers.orgId, orgId), eq(lienWaivers.id, id)));
   return waiverDto(await getWaiver(ctx, orgId, payAppId, id));
 }

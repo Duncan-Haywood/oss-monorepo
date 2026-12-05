@@ -5,7 +5,7 @@
 //
 // Any request that reaches the Worker arms the clock (once per isolate), so a sign-up row never
 // exists without an armed clock. From then on the alarm re-arms itself every day, with or without
-// traffic, which keeps the privacy page's promise (unconfirmed sign-ups deleted after 30 days).
+// traffic, which keeps each privacy page's promise (unconfirmed sign-ups deleted after 7 or 30 days).
 // TypeScript copy of seller-books-site's and cmmc-site's src/purge-clock.mjs; keep them alike.
 
 export const PURGE_EVERY_MS = 24 * 60 * 60 * 1000;

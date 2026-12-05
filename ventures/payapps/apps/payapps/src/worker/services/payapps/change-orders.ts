@@ -2,14 +2,27 @@
 // change orders do not count; approved ones count in every pay app whose period ends on/after the
 // approval date. Approved change orders are immutable. One signed on or before the end of a period
 // already submitted keeps its true date and counts from the day after that period (`countsFrom`),
-// so submitted applications never change.
+// so submitted applications never change. An item may carry a cost budget change; approving the
+// change order moves the job-cost budgets by it, on plans with job costing
+// (src/shared/change-order-budget.ts).
 import type { ChangeOrderInputBody } from "@shared/api/schemas";
+import { type BudgetPlan, type BudgetSplit, planBudgetMoves } from "@shared/change-order-budget";
+import { COST_CATEGORIES } from "@shared/job-cost";
 import { addDays } from "@shared/lien-deadline";
-import { and, eq, max, ne } from "drizzle-orm";
+import { and, eq, inArray, max, ne } from "drizzle-orm";
 import type { AppContext } from "../../context";
-import { changeOrderItems, changeOrders, payAppLines, payApps, sovLines } from "../../db/schema";
+import {
+  changeOrderItems,
+  changeOrders,
+  jobCostBudgets,
+  jobCostTypeBudgets,
+  payAppLines,
+  payApps,
+  sovLines,
+} from "../../db/schema";
 import { badRequest, conflict, notFound } from "../../lib/errors";
 import { newId } from "../../lib/ids";
+import { orgPlan } from "../billing";
 import { lastLockedPeriodTo, loadBundle } from "./bundle";
 
 export async function createChangeOrder(
@@ -59,6 +72,8 @@ export async function createChangeOrder(
       changeOrderId: coId,
       sovLineId,
       amountCents: item.amountCents,
+      budgetCents: item.budgetCents ?? null,
+      budgetSplit: item.budgetCents != null ? (item.budgetSplit ?? null) : null,
     });
   }
   await ctx.db.batch([
@@ -100,17 +115,132 @@ export async function approveChangeOrder(
   projectId: string,
   coId: string,
   approvedOn: string,
+  /** Who approved it, recorded on any budget it moves. */
+  userId: string | null = null,
 ) {
-  await getPending(ctx, orgId, projectId, coId);
+  const co = await getPending(ctx, orgId, projectId, coId);
   // GCs often sign a change order during a month already billed (or the day the pay app went in).
   // The signing date is kept as it is, and the change order counts from the day after the last
   // submitted period, so the submitted application, its PDF and its certificate never change.
   const locked = lastLockedPeriodTo(await loadBundle(ctx, orgId, projectId));
   const countsFrom = locked && approvedOn <= locked ? addDays(locked, 1) : null;
-  await ctx.db
-    .update(changeOrders)
-    .set({ status: "approved", approvedOn, countsFrom })
-    .where(and(eq(changeOrders.id, coId), eq(changeOrders.orgId, orgId)));
+  const budget = await budgetStatements(ctx, orgId, projectId, co.id, userId);
+  await ctx.db.batch([
+    ctx.db
+      .update(changeOrders)
+      .set({ status: "approved", approvedOn, countsFrom, budgetMovedCents: budget.movedCents })
+      .where(and(eq(changeOrders.id, coId), eq(changeOrders.orgId, orgId))),
+    ...budget.statements,
+  ]);
+  return budget.plan;
+}
+
+/**
+ * The job-cost budget moves approving a change order makes (src/shared/change-order-budget.ts), as
+ * statements to run with the approval, on plans with job costing. A line's budget row is updated
+ * by its id (so a budget saved by hand in between is not overwritten by a stale insert), and a moved
+ * split writes only the types the change order names.
+ */
+async function budgetStatements(
+  ctx: AppContext,
+  orgId: string,
+  projectId: string,
+  coId: string,
+  userId: string | null,
+) {
+  const none = { statements: [], movedCents: null, plan: { moves: [], skipped: [] } as BudgetPlan };
+  const items = await ctx.db
+    .select()
+    .from(changeOrderItems)
+    .where(and(eq(changeOrderItems.orgId, orgId), eq(changeOrderItems.changeOrderId, coId)));
+  if (!items.some((i) => i.budgetCents !== null && i.budgetCents !== 0)) return none;
+  const { plan } = await orgPlan(ctx, orgId);
+  if (!plan.jobCosting) return none;
+  const ids = [...new Set(items.map((i) => i.sovLineId))];
+  const [budgets, types, created] = await Promise.all([
+    ctx.db
+      .select()
+      .from(jobCostBudgets)
+      .where(and(eq(jobCostBudgets.orgId, orgId), inArray(jobCostBudgets.sovLineId, ids))),
+    ctx.db
+      .select()
+      .from(jobCostTypeBudgets)
+      .where(and(eq(jobCostTypeBudgets.orgId, orgId), inArray(jobCostTypeBudgets.sovLineId, ids))),
+    ctx.db
+      .select({ id: sovLines.id })
+      .from(sovLines)
+      .where(and(eq(sovLines.orgId, orgId), eq(sovLines.changeOrderId, coId))),
+  ]);
+  const splits = new Map<string, BudgetSplit>();
+  for (const t of types) {
+    const s = splits.get(t.sovLineId) ?? {};
+    s[t.category] = t.budgetCents;
+    splits.set(t.sovLineId, s);
+  }
+  const now = budgets.map((b) => ({
+    sovLineId: b.sovLineId,
+    budgetCents: b.budgetCents,
+    split: splits.get(b.sovLineId) ?? null,
+  }));
+  const moves = planBudgetMoves(
+    items.map((i) => ({
+      sovLineId: i.sovLineId,
+      budgetCents: i.budgetCents,
+      budgetSplit: i.budgetSplit,
+    })),
+    now,
+    new Set(created.map((l) => l.id)),
+  );
+  if (moves.moves.length === 0) return { ...none, plan: moves };
+  const rowOf = new Map(budgets.map((b) => [b.sovLineId, b]));
+  // biome-ignore lint/suspicious/noExplicitAny: drizzle's batch item type is not exported
+  const statements: any[] = [];
+  for (const m of moves.moves) {
+    const row = rowOf.get(m.sovLineId);
+    if (row) {
+      statements.push(
+        ctx.db
+          .update(jobCostBudgets)
+          .set({ budgetCents: m.afterCents, updatedBy: userId, updatedAt: ctx.now() })
+          .where(and(eq(jobCostBudgets.orgId, orgId), eq(jobCostBudgets.id, row.id))),
+      );
+    } else {
+      statements.push(
+        ctx.db.insert(jobCostBudgets).values({
+          id: newId("jcb"),
+          orgId,
+          projectId,
+          sovLineId: m.sovLineId,
+          budgetCents: m.afterCents,
+          updatedBy: userId,
+        }),
+      );
+    }
+    if (!m.split) continue;
+    for (const category of COST_CATEGORIES) {
+      const v = m.split[category];
+      if (v === undefined || v === splits.get(m.sovLineId)?.[category]) continue;
+      statements.push(
+        ctx.db
+          .insert(jobCostTypeBudgets)
+          .values({
+            id: newId("jct"),
+            orgId,
+            projectId,
+            sovLineId: m.sovLineId,
+            category,
+            budgetCents: v,
+            updatedBy: userId,
+          })
+          .onConflictDoUpdate({
+            target: [jobCostTypeBudgets.sovLineId, jobCostTypeBudgets.category],
+            set: { budgetCents: v, updatedBy: userId, updatedAt: ctx.now() },
+          }),
+      );
+    }
+  }
+  const movedCents = moves.moves.reduce((s, m) => s + m.afterCents - (m.beforeCents ?? 0), 0);
+  return { statements, movedCents, plan: moves };
 }
 
 /** Records the date a pending change order went to the GC (null clears it). */

@@ -1,3 +1,5 @@
+// First: a guessed sign-up address becomes `/sign-up` before the router reads it (entry.ts).
+import "./entry";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";

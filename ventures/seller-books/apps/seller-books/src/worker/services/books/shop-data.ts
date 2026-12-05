@@ -13,6 +13,7 @@ import {
   importMapping,
   inventoryItem,
   inventoryLot,
+  itemCostAddition,
   leftOutMerchant,
   member,
   mileageTrip,
@@ -23,6 +24,7 @@ import {
   saleFee,
   subscriptions,
   user,
+  vehicleYear,
 } from "../../db/schema";
 
 export const EXPORT_FORMAT = "seller-books-export";
@@ -36,6 +38,7 @@ export const TABLE_KEYS = [
   "platformCharges",
   "inventoryLots",
   "inventoryItems",
+  "itemCostAdditions",
   "mileageTrips",
   "expenses",
   "expenseReceipts",
@@ -43,6 +46,7 @@ export const TABLE_KEYS = [
   "leftOutMerchants",
   "importMappings",
   "homeOffice",
+  "vehicleYears",
   "filedInventory",
   "estimateSettings",
 ] as const;
@@ -98,6 +102,11 @@ export async function exportShop(ctx: AppContext, orgId: string): Promise<ShopEx
       .from(inventoryItem)
       .where(eq(inventoryItem.orgId, orgId))
       .all(),
+    itemCostAdditions: await db
+      .select()
+      .from(itemCostAddition)
+      .where(eq(itemCostAddition.orgId, orgId))
+      .all(),
     mileageTrips: await db.select().from(mileageTrip).where(eq(mileageTrip.orgId, orgId)).all(),
     expenses: await db.select().from(expense).where(eq(expense.orgId, orgId)).all(),
     // The receipts' names, types, sizes and fingerprints; the files themselves download one by one from
@@ -123,6 +132,7 @@ export async function exportShop(ctx: AppContext, orgId: string): Promise<ShopEx
       .where(eq(importMapping.orgId, orgId))
       .all(),
     homeOffice: await db.select().from(homeOffice).where(eq(homeOffice.orgId, orgId)).all(),
+    vehicleYears: await db.select().from(vehicleYear).where(eq(vehicleYear.orgId, orgId)).all(),
     filedInventory: await db
       .select()
       .from(filedInventory)

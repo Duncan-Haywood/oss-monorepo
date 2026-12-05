@@ -7,6 +7,20 @@ open. All rights reserved, no dependencies, nothing uploaded.
 
 **Live tool:** https://marisstella.app/ids-model-check/
 
+**Start here.** This README is long because it records how each feature was
+checked; most readers need three things:
+
+- Check a model in the browser: open the live tool, drop the `.ifc` (or
+  `.ifcxml`, `.ifczip`) and the `.ids`, read the failures, export BCF.
+- Check a model in CI: `node cli.mjs model.ifc spec.ids` (Node 20+) exits 1 on
+  a fail; `--bcf out.bcfzip`, `--junit report.xml` and `--html report.html`
+  write the results ("Run it"; for a GitHub Action or GitLab job, "On every commit" below).
+- Write or fix the IDS itself: the IDS editor (`editor.html`), or
+  `node cli.mjs --audit spec.ids` and `--fix` ("Run it").
+
+Then "Limitations" says what it does not check, and "How it was checked" holds
+the evidence for every number on this page.
+
 - **334 of 334** of buildingSMART's own IDS test pairs scored right (suite commit
   `870f9c4`, 2026-09-25; see "How it was checked").
 - **Same answers as IfcTester** on five real models and two IDS files, element by

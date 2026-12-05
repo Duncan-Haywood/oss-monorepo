@@ -3,8 +3,18 @@
 // the Paddle webhook recorded (MRR, trials, cancellations, failed payments) + the owner email.
 import type { AdminAccountsPage, ProductAdminMetrics } from "@admin-metrics";
 import { fakeWebhookRequest, signCheckoutToken } from "@billing";
+import { SAMPLE_METADATA } from "@shared/sample-shop";
 import { testFakes } from "@worker/context";
-import { adminAuditLog, organization, pendingCheckouts, user } from "@worker/db/schema";
+import {
+  adminAuditLog,
+  expense,
+  importBatch,
+  inventoryItem,
+  organization,
+  pendingCheckouts,
+  sale,
+  user,
+} from "@worker/db/schema";
 import { newId } from "@worker/lib/ids";
 import { desc, eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
@@ -328,5 +338,130 @@ describe("metrics from webhooks", () => {
     const today = after.signups.byDay.at(-1);
     expect(today?.total).toBe((before.signups.byDay.at(-1)?.total ?? 0) + 1);
     expect(after.signups.byWeek.at(-1)?.total).toBe((before.signups.byWeek.at(-1)?.total ?? 0) + 1);
+  });
+});
+
+describe("activation funnel", () => {
+  const cohort = (m: ProductAdminMetrics, key: "all" | "window") => {
+    const c = m.activation?.cohorts.find((x) => x.key === key);
+    if (!c) throw new Error(`no ${key} cohort`);
+    return c;
+  };
+  const step = (c: ReturnType<typeof cohort>, key: string) => {
+    const s = c.steps.find((x) => x.key === key);
+    if (!s) throw new Error(`no step ${key}`);
+    return s;
+  };
+
+  async function imported(orgId: string, userId: string) {
+    await testDb()
+      .insert(importBatch)
+      .values({
+        id: newId("imp"),
+        orgId,
+        platform: "ebay",
+        reportKind: "transactions",
+        fileName: "Secret Vintage Finds.csv",
+        sha256: "0".repeat(64),
+        rowCount: 1,
+        salesCreated: 1,
+        chargesCreated: 0,
+        duplicatesSkipped: 0,
+        rowsSkipped: 0,
+        warnings: [],
+        createdBy: userId,
+      });
+  }
+
+  /** An item, an order that sold it (linked or not) and one expense, as the app writes them. */
+  async function stocked(orgId: string, { link, spend }: { link: boolean; spend: boolean }) {
+    const itemId = newId("itm");
+    const db = testDb();
+    await db.insert(inventoryItem).values({
+      id: itemId,
+      orgId,
+      title: "Secret Pyrex Bowl",
+      acquiredDate: "2026-01-02",
+      costCents: 400,
+      status: link ? "sold" : "in_stock",
+    });
+    await db.insert(sale).values({
+      id: newId("sal"),
+      orgId,
+      platform: "ebay",
+      kind: "order",
+      externalId: crypto.randomUUID(),
+      orderId: "ORD-1",
+      date: "2026-02-01",
+      title: "Secret Pyrex Bowl",
+      itemCents: 2_500,
+      netCents: 2_100,
+      inventoryItemId: link ? itemId : null,
+    });
+    if (spend)
+      await db.insert(expense).values({
+        id: newId("exp"),
+        orgId,
+        date: "2026-02-03",
+        category: "supplies",
+        amountCents: 1_234,
+        vendor: "Secret Mailers Co",
+      });
+  }
+
+  it("counts shops per checklist step and where each stalls, from counts only", async () => {
+    const before = await call<ProductAdminMetrics>("/api/admin/metrics?days=7", {
+      headers: bearer,
+    });
+    const b = cohort(before, "window");
+    expect(b.steps.map((s) => s.key)).toEqual(["import", "cost", "link", "expenses"]);
+    expect(b.steps.every((s) => !s.optional)).toBe(true);
+
+    // Shop 1: signed up, nothing in its books.
+    await setupTenant();
+    // Shop 2: imported a report, no stock costs yet.
+    const two = await setupTenant();
+    await imported(two.orgId, two.userId);
+    // Shop 3: imported and added an item, but its sale is not linked.
+    const three = await setupTenant();
+    await imported(three.orgId, three.userId);
+    await stocked(three.orgId, { link: false, spend: false });
+    // Shop 4: every step.
+    const four = await setupTenant();
+    await imported(four.orgId, four.userId);
+    await stocked(four.orgId, { link: true, spend: true });
+    // A sample shop with every step done never counts.
+    const sample = await setupTenant();
+    await testDb()
+      .update(organization)
+      .set({ metadata: SAMPLE_METADATA })
+      .where(eq(organization.id, sample.orgId));
+    await imported(sample.orgId, sample.userId);
+    await stocked(sample.orgId, { link: true, spend: true });
+
+    const res = await api("/api/admin/metrics?days=7", { headers: bearer });
+    const text = await res.text();
+    // Tenant content never reaches the owner's metrics.
+    for (const secret of ["Secret Pyrex Bowl", "Secret Mailers Co", "Secret Vintage Finds"])
+      expect(text).not.toContain(secret);
+    const after = JSON.parse(text) as ProductAdminMetrics;
+    expect(after.activation?.definition).toContain("sample shops left out");
+    const a = cohort(after, "window");
+    expect(a.orgs).toBe(b.orgs + 4);
+    expect(cohort(after, "all").orgs).toBe(cohort(before, "all").orgs + 4);
+    const delta = (key: string, f: "reached" | "stalledHere") =>
+      (step(a, key)[f] ?? 0) - (step(b, key)[f] ?? 0);
+    expect(delta("import", "reached")).toBe(3);
+    expect(delta("import", "stalledHere")).toBe(1);
+    expect(delta("cost", "reached")).toBe(2);
+    expect(delta("cost", "stalledHere")).toBe(1);
+    expect(delta("link", "reached")).toBe(1);
+    expect(delta("link", "stalledHere")).toBe(1);
+    expect(delta("expenses", "reached")).toBe(1);
+    expect(delta("expenses", "stalledHere")).toBe(0);
+    expect(a.complete).toBe(b.complete + 1);
+    // Every shop is complete or stalled on exactly one step.
+    const stalled = a.steps.reduce((n, s) => n + (s.stalledHere ?? 0), 0);
+    expect(stalled + a.complete).toBe(a.orgs);
   });
 });

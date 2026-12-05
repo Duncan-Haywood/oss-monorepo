@@ -417,7 +417,7 @@
     },
     "nl": {
       "title": "Btw-nummer begint niet met een geldige landcode",
-      "meaning": "Elk btw-identificatienummer op de factuur (verkoper BT-31, fiscaal vertegenwoordiger van de verkoper BT-63, koper BT-48) moet beginnen met een tweeletterige landcode in hoofdletters uit de lijst van de regel, bijvoorbeeld BE0123456789 of NL123456789B01. Opvallend: de lijst in de huidige officiële regels bevat GR maar niet EL, dus een Grieks btw-nummer met EL faalt hier, ook al zegt de melding dat EL is toegestaan (de oudere regels 1.3.8 aanvaardden EL nog).",
+      "meaning": "Elk btw-identificatienummer op de factuur (verkoper BT-31, fiscaal vertegenwoordiger van de verkoper BT-63, koper BT-48) moet beginnen met een tweeletterige landcode in hoofdletters uit de lijst van de regel, bijvoorbeeld BE0123456749 of NL123456789B01. Opvallend: de lijst in de huidige officiële regels bevat GR maar niet EL, dus een Grieks btw-nummer met EL faalt hier, ook al zegt de melding dat EL is toegestaan (de oudere regels 1.3.8 aanvaardden EL nog).",
       "causes": [
         "Het nummer is zonder landprefix ingevoerd, bijvoorbeeld 0123456789.",
         "Het prefix is in kleine letters geschreven (be0123456789) of er staat een spatie voor.",

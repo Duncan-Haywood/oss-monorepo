@@ -244,8 +244,41 @@ export function readPercent(s: string): PrintedPercent | null {
   return { scaled: Number(`${m[1]}${frac}`), decimals: frac.length, sign: m[3] === "%" };
 }
 
-/** A dollar amount from a cell. Commas are read by shape: 1,234.50 thousands; 1.234,50 or 29,99 a decimal comma. */
-export function readMoney(s: string): Money {
+const MONEY_COLS = [
+  "scheduled",
+  "previous",
+  "thisPeriod",
+  "stored",
+  "toDate",
+  "retainage",
+  "balance",
+] as const satisfies readonly Col[];
+
+/**
+ * Whether a sheet writes amounts with a decimal comma (1.234,50), as European Excel does: some cell
+ * of the given money columns has a comma before one or two final digits, and none reads as US style
+ * (1,234.50 or 99.95). Only money columns are read: item numbers such as 1.10 say nothing.
+ */
+export function usesDecimalComma(grid: Grid, columns: readonly number[]): boolean {
+  let comma = false;
+  for (const row of grid)
+    for (const i of columns) {
+      const t = clean(row[i]).replace(/[$()\s-]/g, "");
+      if (/^\d{1,3}(,\d{3})+\.\d{1,2}$|^\d+\.\d{1,2}$/.test(t)) return false;
+      if (/^(\d+|\d{1,3}(\.\d{3})+),\d{1,2}$/.test(t)) comma = true;
+    }
+  return comma;
+}
+
+/**
+ * A dollar amount from a cell. Commas are read by shape: 1,234.50 thousands; 1.234,50 or 29,99 a
+ * decimal comma. With `decimalComma` (the sheet writes 1.234,50), a dot between three-digit groups is
+ * a thousands separator too: 12.500 is twelve thousand five hundred, not twelve fifty.
+ */
+export function readMoney(
+  s: string,
+  { decimalComma = false }: { decimalComma?: boolean } = {},
+): Money {
   const t = clean(s);
   if (t === "" || t === "-" || t === "–" || t === "$ -" || t === "$-") return { cents: 0 };
   let neg = false;
@@ -259,7 +292,8 @@ export function readMoney(s: string): Money {
     neg = !neg;
     x = x.slice(1);
   }
-  if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(x)) x = x.split(",").join("");
+  if (decimalComma && /^\d{1,3}(\.\d{3})+$/.test(x)) x = x.split(".").join("");
+  else if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(x)) x = x.split(",").join("");
   else if (/^(\d+|\d{1,3}(\.\d{3})+),\d{1,2}$/.test(x)) x = x.split(".").join("").replace(",", ".");
   if (/^\d+(\.\d+)?$/.test(x)) {
     const exact = Number(x) * 100;
@@ -305,6 +339,11 @@ export function findSov(
     return { ok: false, error, errors: [error] };
   }
   const m = h.map;
+  const decimalComma = usesDecimalComma(
+    grid,
+    MONEY_COLS.flatMap((k) => (m[k] === undefined ? [] : [m[k]])),
+  );
+  const money = (cell: string) => readMoney(cell, { decimalComma });
   const at = (row: string[] | undefined, k: Col) => {
     const c = m[k];
     return c === undefined ? "" : clean((row ?? [])[c]);
@@ -351,7 +390,7 @@ export function findSov(
     const errs: string[] = [];
     const read = (k: Col) => {
       if (m[k] === undefined) return null;
-      const v = readMoney(at(row, k));
+      const v = money(at(row, k));
       if ("error" in v) {
         errs.push(`${where(r, k)} ${v.error}`);
         return null;
@@ -367,7 +406,7 @@ export function findSov(
     // A blank H is left out too (not read as $0.00), so a form that leaves it empty raises nothing.
     const hCell = m.balance === undefined ? undefined : at(row, "balance");
     const balance =
-      hCell === undefined ? undefined : clean(hCell) === "" ? { error: "blank" } : readMoney(hCell);
+      hCell === undefined ? undefined : clean(hCell) === "" ? { error: "blank" } : money(hCell);
     const pct = m.pct === undefined ? undefined : readPercent(at(row, "pct"));
     let completedCents: number | null = null;
     if (previousCents !== null && thisPeriodCents !== null)
@@ -414,7 +453,7 @@ export function findSov(
       if (CO_HEADING.test(label || firstText)) inCo = true;
       continue; // a division heading or a note
     }
-    const v = readMoney(valueCell);
+    const v = money(valueCell);
     if ("error" in v) {
       errors.push(`${label || "A line"} (${where(r, "scheduled")}) ${v.error}.`);
       continue;
@@ -458,11 +497,11 @@ export function findSov(
     }
     let billed: number | null = null;
     if (hasBilling) {
-      const toDate = m.toDate !== undefined ? readMoney(at(row, "toDate")) : null;
+      const toDate = m.toDate !== undefined ? money(at(row, "toDate")) : null;
       if (toDate && !("error" in toDate)) billed = toDate.cents;
       else {
         const parts = (["previous", "thisPeriod", "stored"] as const).map((k) =>
-          m[k] !== undefined ? readMoney(at(row, k)) : { cents: 0 },
+          m[k] !== undefined ? money(at(row, k)) : { cents: 0 },
         );
         billed = parts.every((p) => !("error" in p))
           ? parts.reduce((a, p) => a + ("cents" in p ? p.cents : 0), 0)
@@ -524,7 +563,7 @@ export function findSov(
         "The totals row is a formula with no saved result (the file was written by a program that does not calculate), so the sheet's own total was not checked.",
       );
     else if (cell !== "") {
-      const v = readMoney(cell);
+      const v = money(cell);
       if ("error" in v)
         checks.push({
           severity: "high",

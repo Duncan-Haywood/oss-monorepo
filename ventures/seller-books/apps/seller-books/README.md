@@ -1,23 +1,29 @@
 # Seller Books
 
 Profit and Schedule C books for resellers on eBay, Poshmark, Mercari, Whatnot, Depop, Etsy, Shopify,
-Amazon (FBA or shipped yourself), TikTok Shop, Square (a card reader or the Square app at a market or flea
+Amazon (FBA or shipped yourself), TikTok Shop, Walmart Marketplace (its reconciliation report), Square (a card reader or the Square app at a market or flea
 market, from its Transactions CSV), PayPal (sales paid by PayPal off the marketplaces, from its Activity
 download) Venmo (a local or Facebook Marketplace sale paid by Venmo, from its monthly statement CSV) and Cash App (the same, from its activity CSV); Grailed,
-StockX, Vinted, Reverb and any other marketplace import from their own CSV with the seller matching its columns once
+StockX, Vinted, Reverb, Discogs and any other marketplace import from their own CSV with the seller matching its columns once
 (the choices are saved for the next file); plus the sales made off them (cash at a market or flea market, Facebook
 Marketplace, a local pickup paid by Zelle), which are typed in one at a time. You import the
-marketplaces' own reports, track cost of goods per item and per lot (a lot's cost split evenly or by what each item should sell for), and log mileage (typed in, or read from
+marketplaces' own reports, track cost of goods per item and per lot (a lot's cost split evenly or by what each item should sell for; a sourcing sheet with a lot column and an expected price column imports its lots already split, a haul bought over a weekend with its cost on one day's rows read as one lot), and log mileage (typed in, or read from
 a mileage tracker app's CSV export). The app then shows
 profit by platform and month, a stock report (how long unsold items have sat, sell-through, days to sell by
 platform, whether each lot has paid for itself, and profit and return on cost by where items were bought, and a "price an item" table that turns what each platform actually took from the seller's own orders into what an item nets there and the price that clears a target profit) and builds a Schedule C **worksheet** (not a filing, not tax advice),
-line 30 included when the seller saves the space they use at home (the simplified method: inventory stored at
-home is the usual reseller case). The quarterly estimates page turns the
+line 30 included when the seller saves the space they use at home (inventory stored at home is the usual
+reseller case), by the simplified method or by Form 8829 from the home's actual costs and depreciation, filled
+line by line with the carryovers named (last year's Form 8829 lines 43 and 44 offered for this year's lines 25 and 31) and the simplified figure beside it. The quarterly estimates page turns the
 profit to each Form 2210 period's end into what to have paid by each 1040-ES due date, by the regular and
-the annualized (Schedule AI) methods (an estimate, not tax advice); the owner's own figures there (wages,
+the annualized (Schedule AI) methods (an estimate, not tax advice), on any of the five filing statuses (a separate
+return with its own brackets, $75,000 prior-year AGI limit and $125,000 Additional Medicare threshold; a qualifying
+surviving spouse on the joint table); the owner's own figures there (wages,
 last year's tax, the payments sent) are saved to the shop for its owner and admins. An owner or admin can ask for a
 reminder email a week before each due date, carrying what is still to pay by then; a date already covered
-sends nothing, and each email has a one-click stop link. Once a due date has passed short, the page also shows the underpayment
+sends nothing, and each email has a one-click stop link. The same dates and amounts come as a private calendar link
+(`/api/calendar/<token>.ics`, per owner or admin, shown once, reset or turned off on the page) that Google Calendar,
+Apple Calendar or Outlook subscribes to; each refresh works the amounts out again (`src/shared/estimate-ics.ts`,
+`services/books/estimate-calendar.ts`). Once a due date has passed short, the page also shows the underpayment
 penalty so far (Form 2210, Part III: each shortfall at the IRS underpayment rate for each quarter, for the days
 it stays unpaid, later payments applied to the earliest date first, by the regular or the annualized installments,
 whichever is lower) and what 30 more days unpaid would add (`src/shared/penalty-2210.ts`, ported from
@@ -29,6 +35,24 @@ The stock bought for resale carries its receipts the same way (purchase receipts
 pallet receipt covers every item in it, or on an item bought on its own. The Inventory page counts the year's purchases
 that have a receipt behind their cost and lists the costliest that do not, and the year-end ZIP has them in
 `purchase-receipts/`, named by purchase date, vendor and amount (`services/books/purchase-receipts.ts`, migration 0019).
+A file the seller put together after the fact (a statement line, a listing, a dated note) can be marked as a rebuilt
+record: the panel counts the items with only rebuilt records, and the ZIP puts REBUILT in each such file's name and
+lists them in its README (migration 0027). An expense's receipt takes the same mark (a card statement line or an order
+confirmation standing in for the vendor's receipt): REBUILT in its `receipts/` name and listed in the README (migration 0030).
+A sourcing sheet with a "Receipt" column (each purchase's photo or PDF file name) brings its receipts in with it: the
+seller picks those files beside the sheet, and the import keeps each one on the lot its rows make or on the row's first
+item, a file shared by several purchases once (`services/importers/inventory-store.ts`, `receiptPlan`).
+"Fill from a receipt photo" on the "Add a lot" form reads a photo of the haul's receipt on the seller's own device and
+fills in the total, the date, where it was bought and a lot name, each shown with the receipt line it came from; the photo
+is then kept as the lot's receipt unless the seller unticks it. The OCR is Tesseract 5 in WebAssembly (tesseract.js,
+Apache-2.0, with the English `tessdata_best` model), served by the app under `<base>/ocr/` (`vite.config.ts`), so the
+photo is not uploaded to be read and no CDN is fetched; the first read loads about 7 MB. Page segmentation 6 (one block)
+keeps a label and its amount on one line: on the test photo, turned 2 degrees, modes 3 and 4 dropped the whole amount
+column (`src/client/lib/ocr.ts`). The reading is `src/shared/receipt-read.ts`: a total line (grand total, amount due,
+total; never subtotal, savings or item counts), else the card line, else the largest amount marked as a guess; the
+first date that is not a return-by date, in the future or over ten years old; the first line that reads as a name.
+Tests: `src/shared/receipt-read.test.ts`, `src/shared/receipt-ocr.test.ts` (the real engine on a made-up photo,
+`scripts/make-receipt-fixture.mjs`) and `test/e2e/21-receipt-photo.spec.ts` (in Chromium, nothing fetched off the host).
 Expenses can be typed in or read from a bank or card statement CSV, each line with a suggested category and
 the ones that are really inventory, marketplace fees or fuel left unticked with the reason; a merchant filed
 before starts with the seller's own latest category.
@@ -36,11 +60,26 @@ The deposits on a bank statement can be checked against the payouts the books ex
 the Imports page): each deposit that names a platform is set against that platform's sales and shipping, less refunds,
 fees and postage, month by month, so a month whose report was never imported shows up as deposits with no sales
 behind them; matched deposits are listed and any that is not a payout (a refund of a purchase) can be unticked. The
-statement is read on the server and not saved (`src/shared/reconcile-payouts.ts`).
+statement is read on the server and not saved (`src/shared/reconcile-payouts.ts`). Zelle deposits (which carry no
+sales report and, by Zelle's FAQ, no 1099-K) are set against the sales typed in as made off the marketplaces, month by
+month; each month with Zelle money above them is named, and every deposit that names no platform can be unticked too.
 A platform's Form 1099-K can be checked against the books: box 1a (and the monthly boxes) next to the books'
 item sales, with and without shipping and the sales tax the platform collected, and the months that do not
 match named (nothing typed is saved).
+A lot can be split "by each item's price on the receipt" (`splitBy: "receipt"`, each item's `receiptPriceCents`, migration 0022): the lot's cost is the receipt's total, sales tax in and coupons out, shared in proportion to the shelf prices, so each item's part of the tax is in its own cost (IRS Publication 334: sales tax on merchandise bought for resale is part of its cost). Even until every shared item has a receipt price (`test/worker/lot-split-by-receipt.test.ts`).
+
+"Returned to the store" on an item in a lot takes it out and lowers the lot's total by what the store gave back, sales tax included, in one step; the rest of the lot is split again, so the refund comes off the year's purchases and nothing of the item stays in closing inventory (a restocking fee the store kept stays in the lot), and the lot's notes name the return (`POST /api/orgs/:orgId/inventory/items/:id/return-to-store`, `test/worker/return-to-store.test.ts`). A return in a later year than the lot (a December haul taken back in January) leaves the lot and the year it was bought as they are: the item is written off on the day it went back with the refund kept on it, and the refund comes off that year's purchases, line 36 (IRS Publication 334, "Reduce your purchases by any returns").
+
+"Add to cost" on any item still in stock (its own or a lot's) adds materials, parts or hauling put into it after purchase (stain, new pulls, a hauler) to its cost, so they reach cost of goods when it sells and stay in closing inventory while it waits. Each addition is kept apart as materials or other costs (`materials_cents`, `other_costs_cents`, parts of `cost_cents`; migration 0023), so the Schedule C worksheet puts them on Part III line 38 (materials and supplies) and line 39 (other costs) in the year each amount is dated, and line 36 keeps only what it was bought for. Each amount is a dated row (`item_cost_addition`, migration 0024): an item on hand on a day before an amount's date is counted without it, and amounts added before the rows existed count in the year the item was bought (`POST /api/orgs/:orgId/inventory/items/:id/added-cost` with `kind`, `amountCents`, optional `date`, defaulting to the day bought, and `note`, a negative amount taking back a mistake; `GET` lists the amounts and `DELETE .../added-cost/:aid` removes one; a typed cost below what was added is refused; `test/unit/cost-additions.test.ts`, `test/worker/added-cost.test.ts`, `test/e2e/22-added-cost.spec.ts`). On an item in a lot the lot's split shares only the buying cost, so an amount added to one item stays on it.
+
 A stock count on the Inventory page checks the shelves against the books on a chosen day (December 31 for line 41): it lists the items still in stock bought on or before that day, each one found is ticked by hand, by scanning or typing its SKU, or from the downloaded count sheet filled in and read back, and the ones not found leave inventory on the count's date in one all-or-nothing step, as written off or taken for personal use (line 36), with one-click undo (`src/shared/stock-count.ts`, `GET|POST /api/orgs/:orgId/inventory/count`, `POST .../count/undo`).
+"Donated" on an item writes it off on the day it was given and keeps what it was worth then (`donated_value_cents`,
+migration 0021; `PATCH /api/orgs/:orgId/inventory/items/:id` with `donatedValueCents`, only on a written-off item,
+cleared when it goes back in stock). The Schedule C worksheet, its CSV and PDF list the year's donations with cost,
+value and the most a charitable deduction can be (IRS Publication 526: the smaller of value and cost for stock
+from opening inventory, nothing for stock bought the same year), and warn when one came from opening inventory.
+Line 35 is never moved by itself: whether to itemize is the seller's call, and the cost counts once
+(`listDonations`, `src/worker/services/books/schedule-c.ts`).
 A refunded item that came back goes back in stock from the refund's row, at its cost and dated the return,
 without counting as a purchase or changing the year it first sold; the refund's month then shows that cost
 coming back in the P&L, the sales ledger and the QuickBooks journal.
@@ -58,7 +97,7 @@ The same rows also download as QuickBooks Online journal entries: one balanced s
 per month, income and fees on their own accounts and the net on a clearing account per platform, ready for
 QuickBooks' journal-entry import.
 Shop settings holds the shop's name, a download of every record the shop holds as one JSON file (imports, sales
-and fees, charges, inventory, mileage, expenses, home office, filed inventory and the members; owner and admins),
+and fees, charges, inventory, mileage, the vehicle's Part IV details, expenses, home office, filed inventory and the members; owner and admins),
 and deleting the shop (the owner, by typing its name; refused while a paid plan is still set to renew, so a
 deleted shop is never billed again).
 The worksheet also downloads as a PDF, laid out by Schedule C part with the shop's name on it, to print or hand over.
@@ -69,8 +108,14 @@ December 31 at cost (Part III line 41), the mileage log with each trip's date, p
 miles, and each trip's IRS standard mileage rate on its date, totalling to line 9), and every expense with the
 line it lands on. Line 9 prices each trip at the IRS business rate in force on the day it was driven (2022 and
 2026 changed on July 1); a rate the seller types in replaces it for every trip.
+Schedule C Part IV is filled whole, not just line 44a: the seller saves the vehicle's details per tax year (line 43's
+date placed in service, odometer readings at the start and end of the year or the year's total miles, commuting miles,
+and the yes/no answers to lines 45 to 47b), and the worksheet, its CSV and PDF and the year-end README carry every
+line, with 44c worked out as the total less business and commuting miles. It warns when business and commuting miles
+exceed the total, when a business trip is logged before the vehicle went into business use, when 47a says "No" with
+trips logged, and names the lines still blank (`src/worker/services/books/vehicle.ts`, table `vehicle_year`).
 Equipment the seller keeps and uses (a camera, label printer, shelving, a laptop) has its own expense category:
-$2,500 or less an item lands on line 27a under the de minimis safe harbor, with a reminder of the election
+$2,500 or less an item lands on line 27b under the de minimis safe harbor, with a reminder of the election
 statement the return needs, and anything over it goes through Form 4562: the worksheet works out line 13
 from the choice saved on each item (bonus depreciation by default, at 100% after January 19, 2025 and the
 phase-down rate before; section 179, held to the shop's profit; or no bonus), the 5- or 7-year MACRS class
@@ -89,6 +134,20 @@ verified.
 ```bash
 pnpm typecheck && pnpm test:unit && pnpm test:worker && pnpm build
 ```
+
+## Trying it on a sample shop
+
+A new seller without their reports to hand can press "Try a sample shop" on the shops page (`POST
+/api/orgs/sample`, `src/shared/sample-shop.ts`, `services/books/sample-shop.ts`). It makes a separate shop
+named "Sample shop (made-up data)", so nothing made up can reach the seller's own books or Schedule C, and
+fills it through the real importers: a sourcing sheet of nine invented items, then an eBay Transaction report of
+seven invented sales (six link to their items by SKU, one has no SKU so the "link sales" step has something
+to show), shipping labels and a Promoted Listings fee, plus three expenses and three sourcing trips. The dates
+are spread over the current year up to yesterday (last year in the first four weeks of January), so the Profit
+& loss page opens on them. It stays inside the Free plan's limits (one platform, under 25 orders a month); no
+limit is lifted for it. One per user; deleting it from Shop settings lets the user make another. Every page of
+it carries a "Sample shop" banner, and the admin metrics leave sample shops out of the shop counts. Tests:
+`src/shared/sample-shop.test.ts`, `test/worker/sample-shop.test.ts` (the P&L totals worked by hand).
 
 ## Tests
 

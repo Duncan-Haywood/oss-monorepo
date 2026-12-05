@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { FUNNELS, isUnreachable, judgeAppPage, judgeFrontDoor, verdict } from './live_funnel_check.mjs';
+import { FUNNELS, SIGNUP_SPELLINGS, isUnreachable, judgeAppPage, judgeFrontDoor, judgeSpelling, otherSpellings, verdict } from './live_funnel_check.mjs';
 
 const good = {
   status: 200,
@@ -104,4 +104,20 @@ test('SKIP only when every problem is an unreachable host; one real finding make
   assert.equal(verdict([{ text: 'desktop: unreachable', unreachable: true }, { text: 'phone: unreachable', unreachable: true }]), 'skip');
   assert.equal(verdict([{ text: 'desktop: unreachable', unreachable: true }, { text: 'front door answered 404' }]), 'fail');
   assert.equal(verdict([{ text: 'desktop: answered 500' }]), 'fail');
+});
+
+test('every product is checked on the two sign-up spellings that are not its own', () => {
+  for (const f of FUNNELS) {
+    assert.ok(SIGNUP_SPELLINGS.includes(f.signupPath), `${f.app} uses ${f.signupPath}`);
+    assert.equal(otherSpellings(f).length, 2);
+    assert.ok(!otherSpellings(f).includes(f.signupPath));
+  }
+});
+
+test('another spelling must open sign-up, not sign-in or a not-found page', () => {
+  const ok = { status: 200, hasPassword: true, submitText: 'Create account' };
+  assert.deepEqual(judgeSpelling('/signup', ok), []);
+  assert.match(judgeSpelling('/signup', { ...ok, submitText: 'Sign in' }).join(), /\/signup does not open sign-up \(the form opens on "Sign in"\)/);
+  assert.match(judgeSpelling('/sign-up', { status: 200, hasPassword: false, submitText: null }).join(), /no password field/);
+  assert.deepEqual(judgeSpelling('/?signup', { ...ok, status: 404 }), ['/?signup answered 404']);
 });

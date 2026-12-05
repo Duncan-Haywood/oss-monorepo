@@ -6,6 +6,7 @@ import type { Me, OrgInfo } from "./lib/types";
 import { btnCls, btnGhostCls, Card, Disclaimer, ErrorText, Field, inputCls } from "./ui";
 import { AccountPageView, accountPageFromPath, ResendVerification } from "./views/Account";
 import { AcceptLegal, LegalFooter, LegalLinks, LegalPage, legalKeyFromPath } from "./views/Legal";
+import { SampleBanner, SampleOffer } from "./views/Sample";
 import { isUnsubscribePath, UnsubscribePage } from "./views/Unsubscribe";
 
 // The signed-in views load on demand: a visitor on the sign-in or sign-up screen downloads only that
@@ -40,6 +41,8 @@ const SettingsView = lazy(() =>
 );
 const SspView = lazy(() => import("./views/Ssp").then((m) => ({ default: m.SspView })));
 const GaugesView = lazy(() => import("./views/Gauges").then((m) => ({ default: m.GaugesView })));
+const NcrsView = lazy(() => import("./views/Ncrs").then((m) => ({ default: m.NcrsView })));
+const ReviewsView = lazy(() => import("./views/Reviews").then((m) => ({ default: m.ReviewsView })));
 const SuppliersView = lazy(() =>
   import("./views/Suppliers").then((m) => ({ default: m.SuppliersView })),
 );
@@ -60,6 +63,8 @@ type Tab =
   | "documents"
   | "audits"
   | "gauges"
+  | "ncrs"
+  | "reviews"
   | "settings"
   | "billing";
 const TABS: { key: Tab; label: string }[] = [
@@ -78,6 +83,8 @@ const TABS: { key: Tab; label: string }[] = [
   { key: "documents", label: "Documents" },
   { key: "audits", label: "Audits" },
   { key: "gauges", label: "Gauges" },
+  { key: "ncrs", label: "NCRs" },
+  { key: "reviews", label: "Mgmt review" },
   { key: "settings", label: "Settings" },
   { key: "billing", label: "Billing" },
 ];
@@ -254,14 +261,25 @@ function AuthScreen() {
   );
 }
 
-function CreateOrg() {
+function CreateOrg({
+  sampleLevels = [1, 2],
+  onCreated,
+}: {
+  /** The sample workspaces still on offer (one of each per account); empty hides the offer. */
+  sampleLevels?: readonly (1 | 2)[];
+  /** Opens the new organization (the sample banner's "Create your own organization"). */
+  onCreated?: (orgId: string) => void;
+}) {
   const qc = useQueryClient();
   const [name, setName] = useState("");
   const [level, setLevel] = useState<1 | 2>(2);
   const create = useMutation({
     mutationFn: () =>
       api<{ orgId: string }>("/api/orgs", { method: "POST", json: { name, targetLevel: level } }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ["me"] }),
+    onSuccess: async (res) => {
+      await qc.invalidateQueries({ queryKey: ["me"] });
+      onCreated?.(res.orgId);
+    },
   });
   return (
     <Card title="Create your organization">
@@ -298,6 +316,7 @@ function CreateOrg() {
           Create
         </button>
       </form>
+      <SampleOffer levels={sampleLevels} onOpened={onCreated} />
     </Card>
   );
 }
@@ -306,6 +325,11 @@ function Workspace({ me }: { me: Me }) {
   const qc = useQueryClient();
   const [orgId, setOrgId] = useState<string | null>(me.memberships[0]?.id ?? null);
   const [tab, setTab] = useState<Tab>(initialTab);
+  // The sample banner's "Create your own organization" opens the form above the sample.
+  const [creatingOrg, setCreatingOrg] = useState(false);
+  const missingSamples = ([1, 2] as const).filter(
+    (l) => !me.memberships.some((m) => m.sample && (m.sampleLevel ?? 1) === l),
+  );
   // A new account, or anyone after the documents change, accepts them before the workspace opens.
   const accepted = !!me.legal.acceptedAt;
   useEffect(() => {
@@ -368,8 +392,31 @@ function Workspace({ me }: { me: Me }) {
       </header>
       <main className="mx-auto max-w-6xl space-y-4 px-4 py-6">
         {!accepted && <AcceptLegal legal={me.legal} />}
-        {accepted && !orgId && <CreateOrg />}
+        {accepted && !orgId && <CreateOrg sampleLevels={missingSamples} />}
         {accepted && org.error && <ErrorText error={org.error} />}
+        {accepted && orgId && org.data?.org.sample && (
+          <SampleBanner
+            orgId={orgId}
+            isOwner={org.data.role === "owner"}
+            level={org.data.profile.targetLevel === 2 ? 2 : 1}
+            readOnlyLevel2={!org.data.plan.level2}
+            onCreate={() => setCreatingOrg(true)}
+            onRemoved={() => {
+              setOrgId(me.memberships.find((m) => !m.sample && m.id !== orgId)?.id ?? null);
+              setTab("dashboard");
+            }}
+          />
+        )}
+        {accepted && orgId && creatingOrg && (
+          <CreateOrg
+            sampleLevels={[]}
+            onCreated={(id) => {
+              setCreatingOrg(false);
+              setOrgId(id);
+              setTab("dashboard");
+            }}
+          />
+        )}
         {accepted && orgId && org.data && (
           <Suspense fallback={<p className="text-sm text-stone-600">Loading…</p>}>
             {tab === "dashboard" && (
@@ -385,6 +432,9 @@ function Workspace({ me }: { me: Me }) {
                 onOpenIncidents={() => setTab("incidents")}
                 onOpenDocuments={() => setTab("documents")}
                 onOpenAudits={() => setTab("audits")}
+                onOpenGauges={() => setTab("gauges")}
+                onOpenReviews={() => setTab("reviews")}
+                onOpenTab={(t) => setTab(t)}
               />
             )}
             {tab === "controls" && (
@@ -404,6 +454,12 @@ function Workspace({ me }: { me: Me }) {
             )}
             {tab === "gauges" && (
               <GaugesView orgId={orgId} info={org.data} onUpgrade={() => setTab("billing")} />
+            )}
+            {tab === "ncrs" && (
+              <NcrsView orgId={orgId} info={org.data} onUpgrade={() => setTab("billing")} />
+            )}
+            {tab === "reviews" && (
+              <ReviewsView orgId={orgId} info={org.data} onUpgrade={() => setTab("billing")} />
             )}
             {tab === "poam" && <PoamView orgId={orgId} info={org.data} />}
             {tab === "people" && (

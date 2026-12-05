@@ -3,6 +3,7 @@
 
 import { AFFIRMATION_KINDS, CMMC_STATUSES } from "@shared/affirmation";
 import { renderAffirmationCalendar } from "@shared/affirmation-ics";
+import { artifactListCsv, artifactManifest } from "@shared/artifact-list";
 import {
   ASSET_CATEGORIES,
   ASSET_RULE_VERIFICATION,
@@ -36,14 +37,17 @@ import {
 import {
   type CmmcLevel,
   conditionalReadiness,
+  evidenceCoverage,
   IMPLEMENTATION_STATUSES,
   IMPORT_MAX_BYTES,
   LEVEL2_BASELINE,
   LIBRARY_VERIFICATION,
+  MET_EXCEPTION_KINDS,
   PARTIAL_CREDIT_KEYS,
   scoreLevel1,
   scoreLevel2,
 } from "@shared/controls";
+import { customerAnswersCsv, customerAnswersMarkdown } from "@shared/customer-answers";
 import {
   DOC_KIND_LABEL,
   DOC_KINDS,
@@ -54,7 +58,24 @@ import {
   DOC_STATUSES,
   masterListCsv,
 } from "@shared/document-control";
-import { MEMBER_ROLES, OBJECTIVE_RESULTS, POAM_STATUSES } from "@shared/enums";
+import { DOCX_MIME, markdownToDocx } from "@shared/docx";
+import { MEMBER_ROLES, OBJECTIVE_RESULTS, POAM_STATUSES, SCOPE_DISCLAIMER } from "@shared/enums";
+import {
+  defaultExternalAuthorities,
+  EMPTY_PLAN,
+  IR_PHASE_KEYS,
+  IR_PHASES,
+  IR_QUOTES,
+  IR_SHORT_MAX,
+  IR_TEST_KIND_LABEL,
+  IR_TEST_KINDS,
+  IR_TEXT_MAX,
+  irPlanMarkdown,
+  irTestMarkdown,
+  MAX_IR_ACTIONS,
+  MAX_IR_CONTACTS,
+  TEST_INTERVALS,
+} from "@shared/incident-response";
 import {
   AFFECTS,
   AFFECTS_LABEL,
@@ -79,6 +100,7 @@ import {
   AUDIT_COVERAGE_MONTHS,
   AUDIT_STATUS_LABEL,
   AUDIT_STATUSES,
+  auditProgrammeCsv,
   CA_SOURCE_LABEL,
   CA_SOURCES,
   CA_STAGE_LABEL,
@@ -87,6 +109,22 @@ import {
   FINDING_KIND_LABEL,
   FINDING_KINDS,
 } from "@shared/internal-audits";
+import {
+  MAX_REVIEW_ACTIONS,
+  REVIEW_INPUT_KEYS,
+  REVIEW_INPUTS,
+  REVIEW_OUTPUT_KEYS,
+  REVIEW_OUTPUTS,
+  REVIEW_SHORT_MAX,
+  REVIEW_TEXT_MAX,
+} from "@shared/management-review";
+import {
+  DISPOSITIONS,
+  NCR_COST_MAX_CENTS,
+  NCR_SHORT_MAX,
+  NCR_SOURCES,
+  NCR_TEXT_MAX,
+} from "@shared/nonconforming";
 import {
   DEPARTURE_KINDS,
   DEPARTURE_LABEL,
@@ -97,6 +135,13 @@ import {
   TRAININGS,
 } from "@shared/personnel";
 import { QUALITY_STATUSES } from "@shared/quality";
+import {
+  isMonth,
+  OBJECTIVE_DIRECTIONS,
+  OBJECTIVE_FEEDS,
+  OBJECTIVE_SHORT_MAX,
+  OBJECTIVE_TEXT_MAX,
+} from "@shared/quality-objectives";
 import {
   POLICY_BODY_MAX,
   POLICY_TITLE_MAX,
@@ -113,6 +158,16 @@ import {
   RESPONSIBILITIES,
   sharesByControl,
 } from "@shared/service-providers";
+import { CUSTOMER_MAX, MAX_GRACE_DAYS } from "@shared/shipments-import";
+import {
+  MAX_RECEIPTS_PER_ORG,
+  RECEIPT_NOTES_MAX,
+  RECEIPT_QTY_MAX,
+  RECEIPT_REF_MAX,
+  RECEIPT_SHORT_MAX,
+  REVIEW_MONTH_CHOICES,
+  REVIEW_NOTE_MAX,
+} from "@shared/supplier-receipts";
 import {
   INFO_FLOWED,
   INFO_FLOWED_LABEL,
@@ -124,6 +179,14 @@ import {
   SUPPLIER_STATUSES,
   suppliersCsv,
 } from "@shared/suppliers";
+import {
+  AUTHENTIC,
+  HOW_FOUND,
+  SUSPECT_DISPOSITIONS,
+  SUSPECT_REF_MAX,
+  SUSPECT_SHORT_MAX,
+  SUSPECT_TEXT_MAX,
+} from "@shared/suspect-parts";
 import { and, desc, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { z } from "zod";
@@ -162,15 +225,18 @@ import {
   orgPlan,
 } from "../../services/billing";
 import {
+  calibrationDueDatesFor,
   createGauge,
   deleteGauge,
   gaugeCsv,
   gaugeHistory,
   gaugeList,
+  raiseCorrectiveAction,
   recordCalibration,
   recordImpact,
   updateGauge,
 } from "../../services/calibration";
+import { applyGaugeImport, previewGaugeImport } from "../../services/calibration/import";
 import {
   acceptDraft,
   getRecord,
@@ -181,6 +247,7 @@ import {
   updateControl,
 } from "../../services/controls";
 import { applyImport, previewImport } from "../../services/controls/import";
+import { customerAnswersFor } from "../../services/customer-answers";
 import {
   controlledCopyFiles,
   createDocument,
@@ -204,11 +271,36 @@ import {
   requireFamilyControl,
 } from "../../services/drafting/procedure";
 import {
+  artifactList,
   deleteEvidence,
+  deleteKeptArtifact,
   downloadEvidence,
+  evidenceBackingByControl,
+  linkControlEvidence,
   listEvidence,
+  listKeptArtifacts,
+  recordKeptArtifact,
+  setEvidenceObjectives,
+  unlinkControlEvidence,
   uploadEvidence,
 } from "../../services/evidence";
+import { gettingStartedFor } from "../../services/getting-started";
+import {
+  gettingStartedEmailSettings,
+  saveGettingStartedEmailSettings,
+} from "../../services/getting-started/reminders";
+import {
+  approvePlan,
+  createTest as createIrTest,
+  deleteTest as deleteIrTest,
+  getPlan as getIrPlan,
+  getTest as getIrTest,
+  irDueDatesFor,
+  irOverview,
+  listTests as listIrTests,
+  savePlan as saveIrPlan,
+  updateTest as updateIrTest,
+} from "../../services/incident-response";
 import {
   createIncident,
   deleteIncident,
@@ -222,6 +314,7 @@ import {
 import {
   addFinding,
   auditProgramme,
+  auditReport,
   cancelAudit,
   clauseNumber,
   completeAudit,
@@ -230,6 +323,7 @@ import {
   deleteAudit,
   deleteCorrectiveAction,
   deleteFinding,
+  listAudits,
   listCorrectiveActions,
   openFromFinding,
   qualityDueDatesFor,
@@ -237,6 +331,28 @@ import {
   updateCorrectiveAction,
   verifyCorrectiveAction,
 } from "../../services/internal-audits";
+import { applyAuditImport, previewAuditImport } from "../../services/internal-audits/audit-import";
+import { applyCaImport, previewCaImport } from "../../services/internal-audits/import";
+import {
+  createReview,
+  deleteReview,
+  finaliseReview,
+  reviewDueDatesFor,
+  reviewList,
+  reviewMinutes,
+  reviewSummary,
+  setActionDone,
+  updateReview,
+} from "../../services/management-review";
+import {
+  createNcr,
+  deleteNcr,
+  ncrList,
+  ncrLogCsv,
+  raiseCorrectiveActionFromNcr,
+  updateNcr,
+} from "../../services/nonconforming";
+import { applyNcrImport, previewNcrImport } from "../../services/nonconforming/import";
 import {
   addMember,
   getOrg,
@@ -245,6 +361,7 @@ import {
   updateMemberRole,
   updateProfile,
 } from "../../services/orgs";
+import { refuseOnSample, removeSampleOrg } from "../../services/orgs/sample";
 import {
   createPerson,
   deletePerson,
@@ -265,6 +382,17 @@ import {
   unlinkEvidence,
   updateClause,
 } from "../../services/quality";
+import {
+  createObjective,
+  deleteObjective,
+  deleteResult,
+  importShipments,
+  objectiveList,
+  objectiveResultsCsv,
+  raiseObjectiveCorrectiveAction,
+  setResult,
+  updateObjective,
+} from "../../services/quality-objectives";
 import {
   allPolicyDocuments,
   approvePolicy,
@@ -294,6 +422,22 @@ import {
   updateSupplier,
 } from "../../services/suppliers";
 import { applySupplierImport, previewSupplierImport } from "../../services/suppliers/import";
+import {
+  createReceipt,
+  deleteReceipt,
+  receiptList,
+  receiptsCsvFor,
+  recordSupplierReview,
+  setReviewPolicy,
+  updateReceipt,
+} from "../../services/suppliers/receipts";
+import {
+  createSuspect,
+  deleteSuspect,
+  suspectCsvFor,
+  suspectList,
+  updateSuspect,
+} from "../../services/suspect-parts";
 import type { AppEnv } from "../../types";
 
 const text = (max: number) => z.string().max(max);
@@ -326,6 +470,12 @@ routes.get("/", async (c) => {
     plan: { key: plan.key, name: plan.name, level2: plan.level2, quality: plan.quality },
     library: { verification: LIBRARY_VERIFICATION, level2Baseline: LEVEL2_BASELINE },
   });
+});
+
+/** Removes the sample workspace (owner only); a real organization is refused. */
+routes.delete("/", requireRole("owner"), async (c) => {
+  await removeSampleOrg(c.var.ctx, c.var.tenant.orgId);
+  return c.json({ ok: true });
 });
 
 routes.patch(
@@ -364,6 +514,7 @@ routes.post(
   validate("json", z.object({ email: z.string().email().max(320), role: z.enum(MEMBER_ROLES) })),
   async (c) => {
     const t = c.var.tenant;
+    await refuseOnSample(c.var.ctx, t.orgId, "take colleagues");
     await assertSeat(c.var.ctx, t.orgId);
     const requireVerifiedEmail = emailVerificationRequired(c.env, c.req.raw);
     return c.json(
@@ -437,13 +588,21 @@ routes.post(
 routes.get("/controls/:controlId", async (c) => {
   const orgId = c.var.tenant.orgId;
   const def = requireControl(c.req.param("controlId"));
-  const [record, files, poam, shares] = await Promise.all([
+  const [record, files, kept, poam, shares] = await Promise.all([
     getRecord(c.var.ctx, orgId, def.id),
     listEvidence(c.var.ctx, orgId, def.id),
+    listKeptArtifacts(c.var.ctx, orgId, def.id),
     listPoam(c.var.ctx, orgId).then((items) => items.filter((i) => i.controlId === def.id)),
     def.level === 2 ? providerShares(c.var.ctx, orgId) : new Map(),
   ]);
-  return c.json({ ...def, record, evidence: files, poam, providers: shares.get(def.id) ?? [] });
+  return c.json({
+    ...def,
+    record,
+    evidence: files,
+    kept,
+    poam,
+    providers: shares.get(def.id) ?? [],
+  });
 });
 
 routes.patch(
@@ -455,6 +614,8 @@ routes.patch(
       .object({
         status: z.enum(IMPLEMENTATION_STATUSES),
         partialCredit: z.enum(PARTIAL_CREDIT_KEYS).nullable(),
+        metException: z.enum(MET_EXCEPTION_KINDS).nullable(),
+        metExceptionDetail: text(4000),
         ownerUserId: z.string().max(64).nullable(),
         notes: text(8000),
         statement: text(8000),
@@ -514,6 +675,29 @@ routes.get(
     }),
 );
 
+// The artifact hash list a C3PAO uploads to eMASS (32 CFR 170.17(c)(4)), as CSV, and the same
+// hashes in `sha256sum -c` format for checking the shop's own copies. Every plan: it only reads.
+routes.get("/evidence/artifact-list.csv", async (c) => {
+  const csv = artifactListCsv(await artifactList(c.var.ctx, c.var.tenant.orgId));
+  return new Response(csv, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="cmmc-artifact-hashes.csv"',
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
+routes.get("/evidence/artifact-list.sha256", async (c) => {
+  const text = artifactManifest(await artifactList(c.var.ctx, c.var.tenant.orgId));
+  return new Response(text, {
+    headers: {
+      "Content-Type": "text/plain; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="cmmc-artifacts.sha256"',
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
+
 routes.post("/evidence", requireRole("editor"), async (c) => {
   const t = c.var.tenant;
   const form = await c.req.formData().catch(() => {
@@ -536,6 +720,51 @@ routes.post("/evidence", requireRole("editor"), async (c) => {
   return c.json(dto, 201);
 });
 
+// A file the shop keeps on its own systems: the browser hashed it, only name, size and SHA-256
+// arrive. It joins the artifact hash list. No storage is used, so no evidence-room check.
+routes.post(
+  "/evidence/kept",
+  requireRole("editor"),
+  validate(
+    "json",
+    z.object({
+      fileName: z.string().trim().min(1).max(500),
+      sizeBytes: z.number().int().positive(),
+      sha256: z.string().trim().length(64),
+      title: text(200).optional(),
+      controlId: z.string().max(64).nullable().optional(),
+      keptAt: text(300).optional(),
+    }),
+  ),
+  async (c) => {
+    const t = c.var.tenant;
+    const body = c.req.valid("json");
+    await assertCanRecord(c.var.ctx, t.orgId, body.controlId || null);
+    return c.json(
+      await recordKeptArtifact(c.var.ctx, t.orgId, t.userId, {
+        ...body,
+        controlId: body.controlId || null,
+      }),
+      201,
+    );
+  },
+);
+
+routes.get(
+  "/evidence/kept",
+  validate("query", z.object({ controlId: z.string().max(64).optional() })),
+  async (c) =>
+    c.json({
+      items: await listKeptArtifacts(c.var.ctx, c.var.tenant.orgId, c.req.valid("query").controlId),
+    }),
+);
+
+routes.delete("/evidence/kept/:id", requireRole("editor"), async (c) => {
+  const t = c.var.tenant;
+  await deleteKeptArtifact(c.var.ctx, t.orgId, t.userId, c.req.param("id"));
+  return c.json({ ok: true });
+});
+
 routes.get("/evidence/:id/download", async (c) => {
   const t = c.var.tenant;
   const { row, body } = await downloadEvidence(c.var.ctx, t.orgId, t.userId, c.req.param("id"));
@@ -548,6 +777,58 @@ routes.get("/evidence/:id/download", async (c) => {
       "Cache-Control": "private, no-store",
     },
   });
+});
+
+// One file, several requirements: link a file the org already holds to another requirement.
+// Linking to a Level 2 requirement needs the Level 2 plan, as uploading to one does; unlinking
+// never does (it only removes a pointer, the file stays).
+routes.post(
+  "/controls/:controlId/evidence-links",
+  requireRole("editor"),
+  validate("json", z.object({ evidenceId: z.string().min(1).max(64) })),
+  async (c) => {
+    const t = c.var.tenant;
+    const def = requireControl(c.req.param("controlId"));
+    await assertCanRecord(c.var.ctx, t.orgId, def.id);
+    const out = await linkControlEvidence(
+      c.var.ctx,
+      t.orgId,
+      t.userId,
+      def.id,
+      c.req.valid("json").evidenceId,
+    );
+    return c.json({ ok: true, ...out }, out.linked ? 201 : 200);
+  },
+);
+
+// Evidence per assessment objective: which of the requirement's SP 800-171A objectives a file on
+// it backs ("3.1.1[a]"). An empty list puts it back on the whole requirement. Tagging records
+// Level 2 evidence, so it needs the Level 2 plan for a Level 2 requirement, as linking does.
+routes.put(
+  "/controls/:controlId/evidence/:evidenceId/objectives",
+  requireRole("editor"),
+  validate("json", z.object({ objectiveIds: z.array(z.string().min(1).max(32)).max(40) })),
+  async (c) => {
+    const t = c.var.tenant;
+    const def = requireControl(c.req.param("controlId"));
+    await assertCanRecord(c.var.ctx, t.orgId, def.id);
+    return c.json(
+      await setEvidenceObjectives(
+        c.var.ctx,
+        t.orgId,
+        t.userId,
+        def.id,
+        c.req.param("evidenceId"),
+        c.req.valid("json").objectiveIds,
+      ),
+    );
+  },
+);
+
+routes.delete("/evidence-links/:linkId", requireRole("editor"), async (c) => {
+  const t = c.var.tenant;
+  await unlinkControlEvidence(c.var.ctx, t.orgId, t.userId, c.req.param("linkId"));
+  return c.json({ ok: true });
 });
 
 routes.delete("/evidence/:id", requireRole("editor"), async (c) => {
@@ -882,6 +1163,178 @@ routes.delete("/suppliers/:id", requireRole("editor"), async (c) => {
   return c.json({ ok: true });
 });
 
+// ---- Receiving log (ISO 9001 8.4): deliveries from those suppliers ----
+// Every member reads on every plan; recording needs the Level 2 + Quality plan
+// (services/suppliers/receipts); deleting works on any plan. Each supplier's on-time and accepted
+// figures over the last year come back with the list.
+const receiptBody = z.object({
+  supplierId: z.string().min(1).max(100),
+  poRef: text(RECEIPT_REF_MAX).optional(),
+  item: text(RECEIPT_SHORT_MAX).optional(),
+  dueOn: isoDay,
+  receivedOn: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD")
+    .refine(isCalendarDate, "Not a calendar date: use YYYY-MM-DD"),
+  quantity: z.number().int().min(1).max(RECEIPT_QTY_MAX),
+  rejectedQty: z.number().int().min(0).max(RECEIPT_QTY_MAX).optional(),
+  ncrRef: text(RECEIPT_REF_MAX).optional(),
+  notes: text(RECEIPT_NOTES_MAX).optional(),
+});
+routes.get(
+  "/supplier-receipts",
+  validate(
+    "query",
+    z.object({
+      supplierId: z.string().max(100).optional(),
+      limit: z.coerce.number().int().min(1).max(MAX_RECEIPTS_PER_ORG).optional(),
+    }),
+  ),
+  async (c) => c.json(await receiptList(c.var.ctx, c.var.tenant.orgId, c.req.valid("query"))),
+);
+routes.get("/supplier-receipts/export.csv", async (c) => {
+  const csv = await receiptsCsvFor(c.var.ctx, c.var.tenant.orgId);
+  return new Response(csv, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="receiving-log.csv"',
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
+routes.post(
+  "/supplier-receipts",
+  requireRole("editor"),
+  validate("json", receiptBody),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(await createReceipt(c.var.ctx, t.orgId, t.userId, c.req.valid("json")), 201);
+  },
+);
+routes.patch(
+  "/supplier-receipts/:id",
+  requireRole("editor"),
+  validate("json", receiptBody.partial()),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(
+      await updateReceipt(c.var.ctx, t.orgId, t.userId, c.req.param("id"), c.req.valid("json")),
+    );
+  },
+);
+// Supplier review (AS9100D 8.4.1.1 c): the shop's own pass marks and review interval (an admin
+// setting), and each supplier's periodic review date and decision (editors). Both need Level 2 + Quality.
+const markPct = z.number().min(0).max(100).nullable();
+routes.put(
+  "/supplier-receipts/settings",
+  requireRole("admin"),
+  validate(
+    "json",
+    z.object({
+      onTimeMin: markPct,
+      acceptedMin: markPct,
+      reviewEveryMonths: z
+        .number()
+        .int()
+        .refine((n) => (REVIEW_MONTH_CHOICES as readonly number[]).includes(n), {
+          message: `Choose ${REVIEW_MONTH_CHOICES.join(", ")} months.`,
+        }),
+    }),
+  ),
+  async (c) => {
+    const t = c.var.tenant;
+    await setReviewPolicy(c.var.ctx, t.orgId, t.userId, c.req.valid("json"));
+    return c.json(await receiptList(c.var.ctx, t.orgId));
+  },
+);
+routes.post(
+  "/suppliers/:id/performance-review",
+  requireRole("editor"),
+  validate(
+    "json",
+    z.object({
+      reviewedOn: z
+        .string()
+        .regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD")
+        .refine(isCalendarDate, "Not a calendar date: use YYYY-MM-DD"),
+      note: text(REVIEW_NOTE_MAX).optional(),
+    }),
+  ),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(
+      await recordSupplierReview(
+        c.var.ctx,
+        t.orgId,
+        t.userId,
+        c.req.param("id"),
+        c.req.valid("json"),
+      ),
+    );
+  },
+);
+routes.delete("/supplier-receipts/:id", requireRole("editor"), async (c) => {
+  const t = c.var.tenant;
+  await deleteReceipt(c.var.ctx, t.orgId, t.userId, c.req.param("id"));
+  return c.json({ ok: true });
+});
+
+// ---- Suspect and counterfeit parts (AS9100D 8.1.4, FAR 52.246-26) ----
+// Every member reads on every plan; editors record on the Level 2 + Quality plan
+// (services/suspect-parts); only admins delete, since a deleted row is a record gone.
+const suspectBody = z.object({
+  ref: text(SUSPECT_REF_MAX).optional(),
+  awareOn: date,
+  item: z.string().min(1).max(SUSPECT_SHORT_MAX),
+  supplier: text(SUSPECT_SHORT_MAX).optional(),
+  poRef: text(SUSPECT_REF_MAX).optional(),
+  lot: text(SUSPECT_SHORT_MAX).optional(),
+  quantity: text(SUSPECT_REF_MAX).optional(),
+  electronic: z.boolean().optional(),
+  howFound: z.enum(HOW_FOUND).optional(),
+  why: z.string().min(1).max(SUSPECT_TEXT_MAX),
+  quarantine: text(SUSPECT_SHORT_MAX).optional(),
+  notifiedOn: isoDay,
+  gidepOn: isoDay,
+  noGidepReason: text(SUSPECT_TEXT_MAX).optional(),
+  instructions: text(SUSPECT_SHORT_MAX).optional(),
+  authentic: z.enum(AUTHENTIC).optional(),
+  disposition: z.enum(SUSPECT_DISPOSITIONS).nullable().optional(),
+  closedOn: isoDay,
+  notes: text(SUSPECT_TEXT_MAX).optional(),
+});
+routes.get("/suspect-parts", async (c) => c.json(await suspectList(c.var.ctx, c.var.tenant.orgId)));
+routes.get("/suspect-parts/export.csv", async (c) => {
+  const csv = await suspectCsvFor(c.var.ctx, c.var.tenant.orgId);
+  return new Response(csv, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="suspect-parts-register.csv"',
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
+routes.post("/suspect-parts", requireRole("editor"), validate("json", suspectBody), async (c) => {
+  const t = c.var.tenant;
+  return c.json(await createSuspect(c.var.ctx, t.orgId, t.userId, c.req.valid("json")), 201);
+});
+routes.patch(
+  "/suspect-parts/:id",
+  requireRole("editor"),
+  validate("json", suspectBody.partial()),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(
+      await updateSuspect(c.var.ctx, t.orgId, t.userId, c.req.param("id"), c.req.valid("json")),
+    );
+  },
+);
+routes.delete("/suspect-parts/:id", requireRole("admin"), async (c) => {
+  const t = c.var.tenant;
+  await deleteSuspect(c.var.ctx, t.orgId, t.userId, c.req.param("id"));
+  return c.json({ ok: true });
+});
+
 // ---- Cyber incidents (IR.L2-3.6.1, 3.6.2; DFARS 252.204-7012 (c) to (m)) ----
 // On every plan (services/incidents says why). Every member reads; editors record; only admins delete,
 // since a deleted incident is evidence gone. Times are instants (ISO 8601 UTC); the browser converts.
@@ -978,6 +1431,145 @@ routes.patch(
 routes.delete("/incidents/:id", requireRole("admin"), async (c) => {
   const t = c.var.tenant;
   await deleteIncident(c.var.ctx, t.orgId, t.userId, c.req.param("id"));
+  return c.json({ ok: true });
+});
+
+// ---- Incident response plan and tests (IR.L2-3.6.1, 3.6.2[c]-[d], 3.6.3) ----
+// On every plan, like the register. Every member reads; editors write the plan and record tests;
+// approving the plan and deleting a test are admin steps (an approval and a test are evidence).
+const irPhaseText = z
+  .object(Object.fromEntries(IR_PHASE_KEYS.map((k) => [k, text(IR_TEXT_MAX).optional()])))
+  .strict();
+const irPlanBody = z
+  .object({
+    lead: text(IR_SHORT_MAX),
+    deputy: text(IR_SHORT_MAX),
+    dibnetReporter: text(IR_SHORT_MAX),
+    certificateHolder: text(IR_SHORT_MAX),
+    certificateExpires: isoDay,
+    internalOfficials: text(IR_TEXT_MAX),
+    externalAuthorities: text(IR_TEXT_MAX),
+    contacts: z
+      .array(
+        z.object({ role: text(IR_SHORT_MAX), name: text(IR_SHORT_MAX), how: text(IR_SHORT_MAX) }),
+      )
+      .max(MAX_IR_CONTACTS),
+    phases: irPhaseText,
+    testIntervalMonths: z.number().int().min(1).max(36),
+  })
+  .partial();
+const irTestBody = z.object({
+  heldOn: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Use YYYY-MM-DD")
+    .refine(isCalendarDate, "Not a calendar date: use YYYY-MM-DD"),
+  kind: z.enum(IR_TEST_KINDS),
+  scenario: z.string().trim().min(1).max(IR_TEXT_MAX),
+  participants: text(IR_TEXT_MAX).optional(),
+  phases: z
+    .array(z.enum(IR_PHASE_KEYS as [string, ...string[]]))
+    .max(IR_PHASE_KEYS.length)
+    .optional(),
+  findings: text(IR_TEXT_MAX).optional(),
+  actions: z
+    .array(
+      z.object({
+        text: z.string().trim().min(1).max(IR_TEXT_MAX),
+        owner: text(IR_SHORT_MAX),
+        dueOn: isoDay.transform((v) => v ?? null),
+        doneOn: isoDay.transform((v) => v ?? null),
+      }),
+    )
+    .max(MAX_IR_ACTIONS)
+    .optional(),
+});
+const mdResponse = (body: string, filename: string) =>
+  new Response(body, {
+    headers: {
+      "Content-Type": "text/markdown; charset=utf-8",
+      "Content-Disposition": `attachment; filename="${filename}"`,
+      "Cache-Control": "private, no-store",
+    },
+  });
+
+routes.get("/incident-response", async (c) =>
+  c.json({
+    ...(await irOverview(c.var.ctx, c.var.tenant.orgId)),
+    phases: IR_PHASES,
+    kindOptions: IR_TEST_KINDS.map((key) => ({ key, label: IR_TEST_KIND_LABEL[key] })),
+    intervals: TEST_INTERVALS,
+    defaultExternalAuthorities: defaultExternalAuthorities("unknown"),
+    quotes: IR_QUOTES,
+  }),
+);
+routes.put(
+  "/incident-response/plan",
+  requireRole("editor"),
+  validate("json", irPlanBody),
+  async (c) => {
+    const t = c.var.tenant;
+    const body = c.req.valid("json");
+    const plan = await saveIrPlan(c.var.ctx, t.orgId, t.userId, {
+      ...body,
+      phases: body.phases as Partial<Record<(typeof IR_PHASE_KEYS)[number], string>> | undefined,
+    });
+    return c.json(plan);
+  },
+);
+routes.post(
+  "/incident-response/plan/approve",
+  requireRole("admin"),
+  validate("json", z.object({ approvedBy: z.string().trim().min(1).max(IR_SHORT_MAX) })),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(await approvePlan(c.var.ctx, t.orgId, t.userId, c.req.valid("json").approvedBy));
+  },
+);
+routes.get("/incident-response/plan.md", async (c) => {
+  const { ctx, tenant } = c.var;
+  const [plan, tests, { org }] = await Promise.all([
+    getIrPlan(ctx, tenant.orgId),
+    listIrTests(ctx, tenant.orgId),
+    getOrg(ctx, tenant.orgId),
+  ]);
+  const md = irPlanMarkdown(plan ?? EMPTY_PLAN, {
+    orgName: org.name,
+    tests,
+    today: ctx.now().toISOString().slice(0, 10),
+  });
+  return mdResponse(md, "incident-response-plan.md");
+});
+routes.get("/incident-response/tests/:id/record.md", async (c) => {
+  const { ctx, tenant } = c.var;
+  const [row, { org }] = await Promise.all([
+    getIrTest(ctx, tenant.orgId, c.req.param("id")),
+    getOrg(ctx, tenant.orgId),
+  ]);
+  return mdResponse(irTestMarkdown(row, { orgName: org.name }), "incident-response-test.md");
+});
+routes.post(
+  "/incident-response/tests",
+  requireRole("editor"),
+  validate("json", irTestBody),
+  async (c) => {
+    const t = c.var.tenant;
+    const body = c.req.valid("json") as Parameters<typeof createIrTest>[3];
+    return c.json(await createIrTest(c.var.ctx, t.orgId, t.userId, body), 201);
+  },
+);
+routes.patch(
+  "/incident-response/tests/:id",
+  requireRole("editor"),
+  validate("json", irTestBody.partial()),
+  async (c) => {
+    const t = c.var.tenant;
+    const body = c.req.valid("json") as Parameters<typeof updateIrTest>[4];
+    return c.json(await updateIrTest(c.var.ctx, t.orgId, t.userId, c.req.param("id"), body));
+  },
+);
+routes.delete("/incident-response/tests/:id", requireRole("admin"), async (c) => {
+  const t = c.var.tenant;
+  await deleteIrTest(c.var.ctx, t.orgId, t.userId, c.req.param("id"));
   return c.json({ ok: true });
 });
 
@@ -1193,12 +1785,46 @@ routes.delete("/policies/:family", requireRole("admin"), async (c) => {
   return c.json({ ok: true });
 });
 
+// ---- getting started ----
+// The dashboard checklist, each step read from the org's records (src/shared/getting-started.ts).
+routes.get("/getting-started", async (c) =>
+  c.json(await gettingStartedFor(c.var.ctx, c.var.tenant.orgId)),
+);
+// The getting-started reminder emails (services/getting-started/reminders.ts): each member's own
+// switch. Only owners get them; the answer says whether this member is one.
+routes.get("/getting-started/emails", async (c) => {
+  const t = c.var.tenant;
+  return c.json(await gettingStartedEmailSettings(c.var.ctx, t.orgId, t.userId, t.role));
+});
+routes.put(
+  "/getting-started/emails",
+  validate("json", z.object({ on: z.boolean() })),
+  async (c) => {
+    const t = c.var.tenant;
+    const { on } = c.req.valid("json");
+    return c.json(await saveGettingStartedEmailSettings(c.var.ctx, t.orgId, t.userId, t.role, on));
+  },
+);
+
 // ---- score + SSP ----
 routes.get("/score", validate("query", levelQuery), async (c) => {
   const level = await levelOf(c, c.req.valid("query").level);
-  const states = statesFrom(await recordsFor(c.var.ctx, c.var.tenant.orgId));
-  if (level === 1) return c.json({ level, level1: scoreLevel1(states) });
-  return c.json({ level, level2: scoreLevel2(states), conditional: conditionalReadiness(states) });
+  const orgId = c.var.tenant.orgId;
+  const [rows, backing] = await Promise.all([
+    recordsFor(c.var.ctx, orgId),
+    evidenceBackingByControl(c.var.ctx, orgId),
+  ]);
+  const states = statesFrom(rows);
+  const counts = new Map([...backing].map(([id, b]) => [id, b.count]));
+  const coverage = evidenceCoverage(level, states, counts, backing);
+  if (level === 1)
+    return c.json({ level, level1: scoreLevel1(states), evidenceCoverage: coverage });
+  return c.json({
+    level,
+    level2: scoreLevel2(states),
+    conditional: conditionalReadiness(states),
+    evidenceCoverage: coverage,
+  });
 });
 
 routes.get("/ssp", validate("query", levelQuery), async (c) => {
@@ -1218,11 +1844,58 @@ routes.get("/ssp/download", validate("query", levelQuery), async (c) => {
   });
 });
 
+// The same SSP as a Word document: what primes and assessors ask for (src/shared/docx.ts).
+routes.get("/ssp/download.docx", validate("query", levelQuery), async (c) => {
+  const level = await levelOf(c, c.req.valid("query").level);
+  const md = await buildSsp(c.var.ctx, c.var.tenant.orgId, level);
+  const title = /^# (.+)$/m.exec(md)?.[1]?.replace(/\\(.)/g, "$1") ?? "System Security Plan";
+  const docx = markdownToDocx(md, {
+    title,
+    footerNote: `CMMC Level ${level} · generated ${c.var.ctx.now().toISOString().slice(0, 10)}`,
+  });
+  return new Response(docx as BodyInit, {
+    headers: {
+      "Content-Type": DOCX_MIME,
+      "Content-Disposition": `attachment; filename="ssp-level-${level}.docx"`,
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
+
 // ---- SPRS affirmations (32 CFR 170.22): a record of what the affirming official entered ----
+// Answers to a prime's CMMC supplier questionnaire, from the workspace's own records
+// (services/customer-answers). Every member may read them, like the tabs they come from.
+routes.get("/customer-answers", async (c) =>
+  c.json(await customerAnswersFor(c.var.ctx, c.var.tenant.orgId)),
+);
+routes.get("/customer-answers.csv", async (c) => {
+  const csv = customerAnswersCsv(await customerAnswersFor(c.var.ctx, c.var.tenant.orgId));
+  return new Response(csv, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="cmmc-supplier-answers.csv"',
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
+routes.get("/customer-answers.docx", async (c) => {
+  const a = await customerAnswersFor(c.var.ctx, c.var.tenant.orgId);
+  const docx = markdownToDocx(customerAnswersMarkdown(a, a.orgName), {
+    title: "CMMC supplier information",
+    footerNote: `As of ${a.today}`,
+  });
+  return new Response(docx as BodyInit, {
+    headers: {
+      "Content-Type": DOCX_MIME,
+      "Content-Disposition": 'attachment; filename="cmmc-supplier-answers.docx"',
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
 routes.get("/affirmations", async (c) =>
   c.json(await listAffirmations(c.var.ctx, c.var.tenant.orgId)),
 );
-// The due dates (and approved policies' review dates, training refresher dates, suppliers' current-through dates, controlled documents' review dates, planned audits and corrective-action dates) as an iCalendar file with alarms 60 and 7 days ahead: reminders without the app
+// The due dates (and approved policies' review dates, training refresher dates, suppliers' current-through dates, controlled documents' review dates, planned audits and corrective-action dates, gauges' calibration due dates, the next management review and its open actions) as an iCalendar file with alarms 60 and 7 days ahead: reminders without the app
 // sending email. Every member may download it, like the list it is built from.
 routes.get("/affirmations/calendar.ics", async (c) => {
   const t = c.var.tenant;
@@ -1235,6 +1908,9 @@ routes.get("/affirmations/calendar.ics", async (c) => {
     documentReviews,
     qualityDue,
     incidentHolds,
+    calibrationDue,
+    reviewDue,
+    irDue,
   ] = await Promise.all([
     getOrg(c.var.ctx, t.orgId),
     listAffirmations(c.var.ctx, t.orgId),
@@ -1244,6 +1920,9 @@ routes.get("/affirmations/calendar.ics", async (c) => {
     documentReviewDatesFor(c.var.ctx, t.orgId),
     qualityDueDatesFor(c.var.ctx, t.orgId),
     incidentHoldDatesFor(c.var.ctx, t.orgId),
+    calibrationDueDatesFor(c.var.ctx, t.orgId),
+    reviewDueDatesFor(c.var.ctx, t.orgId),
+    irDueDatesFor(c.var.ctx, t.orgId),
   ]);
   const ics = renderAffirmationCalendar({
     orgId: t.orgId,
@@ -1255,6 +1934,9 @@ routes.get("/affirmations/calendar.ics", async (c) => {
     documentReviews,
     qualityDue,
     incidentHolds,
+    calibrationDue,
+    reviewDue,
+    irDue,
     now: c.var.ctx.now(),
   });
   return new Response(ics, {
@@ -1695,6 +2377,67 @@ routes.post(
     );
   },
 );
+routes.get("/audits/:id/report.md", async (c) => {
+  const { ctx, tenant } = c.var;
+  const [{ org }, members] = await Promise.all([
+    getOrg(ctx, tenant.orgId),
+    listMembers(ctx, tenant.orgId),
+  ]);
+  const names = new Map(members.map((m) => [m.userId, m.name]));
+  const report = await auditReport(
+    ctx,
+    tenant.orgId,
+    org.name,
+    c.req.param("id"),
+    (id) => (id ? (names.get(id) ?? "") : ""),
+    SCOPE_DISCLAIMER,
+  );
+  const slug =
+    report.title
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 60) || "audit";
+  return new Response(report.markdown, {
+    headers: {
+      "Content-Type": "text/markdown; charset=utf-8",
+      "Content-Disposition": `attachment; filename="internal-audit-${slug}.md"`,
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
+routes.get("/audits/export.csv", async (c) => {
+  const { ctx, tenant } = c.var;
+  const csv = auditProgrammeCsv(await listAudits(ctx, tenant.orgId), clauseNumber);
+  return new Response(csv, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="internal-audit-programme.csv"',
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
+// Import an audit programme (schedule) kept in a spreadsheet (CSV, or an .xlsx sheet sent as CSV by
+// the browser): `apply: false` previews (any editor, any plan), `apply: true` adds the audits not yet
+// on the programme, under the quality plan. `dateOrder` reads numeric dates like 03/04/2026.
+routes.post(
+  "/audits/import",
+  requireRole("editor"),
+  validate(
+    "json",
+    z.object({
+      csv: z.string().min(1).max(IMPORT_MAX_BYTES),
+      apply: z.boolean().default(false),
+      dateOrder: z.enum(["mdy", "dmy"]).optional(),
+    }),
+  ),
+  async (c) => {
+    const t = c.var.tenant;
+    const { csv, apply, dateOrder } = c.req.valid("json");
+    if (!apply) return c.json(await previewAuditImport(c.var.ctx, t.orgId, csv, dateOrder));
+    return c.json(await applyAuditImport(c.var.ctx, t.orgId, t.userId, csv, dateOrder));
+  },
+);
 routes.get("/corrective-actions/export.csv", async (c) => {
   const { ctx, tenant } = c.var;
   const [actions, members] = await Promise.all([
@@ -1715,6 +2458,27 @@ routes.get("/corrective-actions/export.csv", async (c) => {
     },
   });
 });
+// Import an existing corrective-action (CAPA) log (CSV, or an .xlsx sheet sent as CSV by the browser):
+// `apply: false` previews (any editor, any plan), `apply: true` adds the actions whose number is not
+// yet in the log, under the quality plan. `dateOrder` reads numeric dates like 03/04/2026.
+routes.post(
+  "/corrective-actions/import",
+  requireRole("editor"),
+  validate(
+    "json",
+    z.object({
+      csv: z.string().min(1).max(IMPORT_MAX_BYTES),
+      apply: z.boolean().default(false),
+      dateOrder: z.enum(["mdy", "dmy"]).optional(),
+    }),
+  ),
+  async (c) => {
+    const t = c.var.tenant;
+    const { csv, apply, dateOrder } = c.req.valid("json");
+    if (!apply) return c.json(await previewCaImport(c.var.ctx, t.orgId, csv, dateOrder));
+    return c.json(await applyCaImport(c.var.ctx, t.orgId, t.userId, csv, dateOrder));
+  },
+);
 routes.post("/corrective-actions", requireRole("editor"), validate("json", caBody), async (c) => {
   const t = tid(c);
   return c.json(
@@ -1828,6 +2592,31 @@ routes.get("/gauges/export.csv", async (c) => {
     },
   });
 });
+// Import an existing gauge list (CSV, or an .xlsx sheet sent as CSV by the browser): `apply: false`
+// previews (any editor, any plan), `apply: true` adds the gauges not yet listed under the quality plan.
+// `lastCalPassed` is the person's statement that the last calibrations with no result cell were found
+// in tolerance; `performerDefault` is who calibrated rows with no "calibrated by" cell (null leaves
+// those calibration records out); `dateOrder` reads numeric dates like 03/04/2026.
+routes.post(
+  "/gauges/import",
+  requireRole("editor"),
+  validate(
+    "json",
+    z.object({
+      csv: z.string().min(1).max(IMPORT_MAX_BYTES),
+      apply: z.boolean().default(false),
+      lastCalPassed: z.boolean().default(false),
+      performerDefault: z.enum(CAL_PERFORMERS).nullable().default(null),
+      dateOrder: z.enum(["mdy", "dmy"]).optional(),
+    }),
+  ),
+  async (c) => {
+    const t = c.var.tenant;
+    const { csv, apply, ...opts } = c.req.valid("json");
+    if (!apply) return c.json(await previewGaugeImport(c.var.ctx, t.orgId, csv, opts));
+    return c.json(await applyGaugeImport(c.var.ctx, t.orgId, t.userId, csv, opts));
+  },
+);
 routes.get("/gauges/:id/calibrations", async (c) =>
   c.json({ items: await gaugeHistory(c.var.ctx, c.var.tenant.orgId, c.req.param("id")) }),
 );
@@ -1887,6 +2676,350 @@ routes.put(
     });
   },
 );
+
+routes.post(
+  "/gauges/:id/calibrations/:calId/corrective-action",
+  requireRole("editor"),
+  validate(
+    "json",
+    z.object({
+      ownerUserId: z.string().max(64).nullable().optional(),
+      dueOn: date.nullable().optional(),
+    }),
+  ),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(
+      await raiseCorrectiveAction(
+        c.var.ctx,
+        t.orgId,
+        t.userId,
+        c.req.param("id"),
+        c.req.param("calId"),
+        c.req.valid("json"),
+      ),
+      201,
+    );
+  },
+);
+
+// ---- management review (ISO 9001 9.3) ----
+// A draft is edited freely; finalising checks the minutes are complete and freezes them, after which
+// only an action's done date changes. Only drafts can be deleted.
+const reviewText = (keys: readonly string[]) =>
+  z
+    .record(z.string(), text(REVIEW_TEXT_MAX))
+    .refine((o) => Object.keys(o).every((k) => keys.includes(k)), "Unknown heading");
+const reviewAction = z.object({
+  id: z.string().max(64).optional(),
+  text: z
+    .string()
+    .trim()
+    .min(1)
+    .max(REVIEW_SHORT_MAX * 2),
+  owner: text(REVIEW_SHORT_MAX),
+  dueOn: date.nullable(),
+  doneOn: date.nullable(),
+});
+const reviewBody = z.object({
+  heldOn: date,
+  periodFrom: date.optional(),
+  periodTo: date.optional(),
+  attendees: text(REVIEW_TEXT_MAX).optional(),
+  inputs: reviewText(REVIEW_INPUT_KEYS).optional(),
+  outputs: reviewText(REVIEW_OUTPUT_KEYS).optional(),
+  actions: z.array(reviewAction).max(MAX_REVIEW_ACTIONS).optional(),
+  nextReviewOn: date.nullable().optional(),
+});
+
+routes.get("/reviews", async (c) =>
+  c.json({
+    ...(await reviewList(c.var.ctx, c.var.tenant.orgId)),
+    inputs: REVIEW_INPUTS,
+    outputs: REVIEW_OUTPUTS,
+  }),
+);
+// The dashboard card: next review due and overdue or due-soon actions, without the draft figures.
+routes.get("/reviews/summary", async (c) =>
+  c.json(await reviewSummary(c.var.ctx, c.var.tenant.orgId)),
+);
+routes.get("/reviews/:id/minutes.md", async (c) => {
+  const md = await reviewMinutes(c.var.ctx, c.var.tenant.orgId, c.req.param("id"));
+  return new Response(md, {
+    headers: {
+      "Content-Type": "text/markdown; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="management-review-minutes.md"',
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
+routes.post("/reviews", requireRole("editor"), validate("json", reviewBody), async (c) => {
+  const t = c.var.tenant;
+  return c.json(await createReview(c.var.ctx, t.orgId, t.userId, c.req.valid("json")), 201);
+});
+routes.patch(
+  "/reviews/:id",
+  requireRole("editor"),
+  validate("json", reviewBody.partial()),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(
+      await updateReview(c.var.ctx, t.orgId, t.userId, c.req.param("id"), c.req.valid("json")),
+    );
+  },
+);
+routes.post("/reviews/:id/finalise", requireRole("editor"), async (c) => {
+  const t = c.var.tenant;
+  return c.json(await finaliseReview(c.var.ctx, t.orgId, t.userId, c.req.param("id")));
+});
+routes.put(
+  "/reviews/:id/actions/:actionId/done",
+  requireRole("editor"),
+  validate("json", z.object({ doneOn: date.nullable() })),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(
+      await setActionDone(
+        c.var.ctx,
+        t.orgId,
+        t.userId,
+        c.req.param("id"),
+        c.req.param("actionId"),
+        c.req.valid("json").doneOn,
+      ),
+    );
+  },
+);
+routes.delete("/reviews/:id", requireRole("editor"), async (c) => {
+  const t = c.var.tenant;
+  await deleteReview(c.var.ctx, t.orgId, t.userId, c.req.param("id"));
+  return c.json({ ok: true });
+});
+
+// ---- quality objectives (ISO 9001 6.2) ----
+// The register and a result per month; the management review's "Quality objectives" input reads
+// them. An objective with results is retired, not deleted.
+const month = z.string().refine(isMonth, "Use YYYY-MM");
+const objectiveBody = z.object({
+  title: z.string().trim().min(1).max(OBJECTIVE_SHORT_MAX),
+  measure: z.string().trim().min(1).max(OBJECTIVE_TEXT_MAX),
+  unit: text(40),
+  direction: z.enum(OBJECTIVE_DIRECTIONS),
+  target: z.number().finite().gte(-1e12).lte(1e12),
+  owner: text(OBJECTIVE_SHORT_MAX),
+  startMonth: month,
+  retiredOn: date.nullable().optional(),
+  feed: z.enum(OBJECTIVE_FEEDS).optional(),
+});
+
+routes.get("/quality-objectives", async (c) =>
+  c.json(await objectiveList(c.var.ctx, c.var.tenant.orgId)),
+);
+routes.get("/quality-objectives/export.csv", async (c) => {
+  const csv = await objectiveResultsCsv(c.var.ctx, c.var.tenant.orgId);
+  return new Response(csv, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="quality-objectives.csv"',
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
+routes.post(
+  "/quality-objectives",
+  requireRole("editor"),
+  validate("json", objectiveBody),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(await createObjective(c.var.ctx, t.orgId, t.userId, c.req.valid("json")), 201);
+  },
+);
+routes.patch(
+  "/quality-objectives/:id",
+  requireRole("editor"),
+  validate("json", objectiveBody.partial()),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(
+      await updateObjective(c.var.ctx, t.orgId, t.userId, c.req.param("id"), c.req.valid("json")),
+    );
+  },
+);
+routes.put(
+  "/quality-objectives/:id/results/:month",
+  requireRole("editor"),
+  validate(
+    "json",
+    z.object({
+      value: z.number().finite().gte(-1e12).lte(1e12),
+      note: text(OBJECTIVE_TEXT_MAX).optional(),
+    }),
+  ),
+  async (c) => {
+    const t = c.var.tenant;
+    const body = c.req.valid("json");
+    return c.json(
+      await setResult(c.var.ctx, t.orgId, t.userId, c.req.param("id"), {
+        month: c.req.param("month"),
+        value: body.value,
+        note: body.note ?? "",
+      }),
+    );
+  },
+);
+// On-time delivery from the shop's own shipments export: preview, then apply into a typed objective.
+routes.post(
+  "/quality-objectives/:id/shipments-import",
+  requireRole("editor"),
+  validate(
+    "json",
+    z.object({
+      csv: z.string().min(1).max(IMPORT_MAX_BYTES),
+      apply: z.boolean().default(false),
+      dateOrder: z.enum(["mdy", "dmy"]).optional(),
+      graceDays: z.number().int().min(0).max(MAX_GRACE_DAYS).optional(),
+      customer: z.string().max(CUSTOMER_MAX).optional(),
+    }),
+  ),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(
+      await importShipments(c.var.ctx, t.orgId, t.userId, c.req.param("id"), c.req.valid("json")),
+    );
+  },
+);
+routes.post(
+  "/quality-objectives/:id/corrective-action",
+  requireRole("editor"),
+  validate(
+    "json",
+    z.object({
+      ownerUserId: z.string().max(64).nullable().optional(),
+      dueOn: date.nullable().optional(),
+    }),
+  ),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(
+      await raiseObjectiveCorrectiveAction(
+        c.var.ctx,
+        t.orgId,
+        t.userId,
+        c.req.param("id"),
+        c.req.valid("json"),
+      ),
+      201,
+    );
+  },
+);
+routes.delete("/quality-objectives/:id/results/:month", requireRole("editor"), async (c) => {
+  const t = c.var.tenant;
+  return c.json(
+    await deleteResult(c.var.ctx, t.orgId, t.userId, c.req.param("id"), c.req.param("month")),
+  );
+});
+routes.delete("/quality-objectives/:id", requireRole("editor"), async (c) => {
+  const t = c.var.tenant;
+  await deleteObjective(c.var.ctx, t.orgId, t.userId, c.req.param("id"));
+  return c.json({ ok: true });
+});
+
+// ---- nonconforming parts (ISO 9001 8.7) ----
+// The NCR log: what was found wrong, the disposition, the re-inspection, and a corrective action
+// raised from it in one click. A closed NCR is changed only by reopening it.
+const ncrBody = z.object({
+  foundOn: date,
+  source: z.enum(NCR_SOURCES),
+  partNumber: text(NCR_SHORT_MAX).optional(),
+  partRev: text(40).optional(),
+  jobRef: text(NCR_SHORT_MAX).optional(),
+  customer: text(NCR_SHORT_MAX).optional(),
+  supplier: text(NCR_SHORT_MAX).optional(),
+  quantity: z.number().int().gte(1).lte(10_000_000),
+  description: z.string().trim().min(1).max(NCR_TEXT_MAX),
+  containment: text(NCR_TEXT_MAX).optional(),
+  disposition: z.enum(DISPOSITIONS).nullable().optional(),
+  dispositionBy: text(NCR_SHORT_MAX).optional(),
+  dispositionOn: date.nullable().optional(),
+  customerApproval: text(NCR_SHORT_MAX).optional(),
+  dispositionNotes: text(NCR_TEXT_MAX).optional(),
+  reinspectedOn: date.nullable().optional(),
+  reinspectedBy: text(NCR_SHORT_MAX).optional(),
+  closedOn: date.nullable().optional(),
+  costCents: z.number().int().gte(0).lte(NCR_COST_MAX_CENTS).nullable().optional(),
+});
+
+routes.get("/ncrs", async (c) => c.json(await ncrList(c.var.ctx, c.var.tenant.orgId)));
+routes.get("/ncrs/export.csv", async (c) => {
+  const csv = await ncrLogCsv(c.var.ctx, c.var.tenant.orgId);
+  return new Response(csv, {
+    headers: {
+      "Content-Type": "text/csv; charset=utf-8",
+      "Content-Disposition": 'attachment; filename="nonconforming-parts.csv"',
+      "Cache-Control": "private, no-store",
+    },
+  });
+});
+// Import an existing NCR log (CSV, or an .xlsx sheet sent as CSV by the browser): `apply: false`
+// previews (any editor, any plan), `apply: true` adds the NCRs whose number is not yet in the log,
+// under the quality plan. `dateOrder` reads numeric dates like 03/04/2026.
+routes.post(
+  "/ncrs/import",
+  requireRole("editor"),
+  validate(
+    "json",
+    z.object({
+      csv: z.string().min(1).max(IMPORT_MAX_BYTES),
+      apply: z.boolean().default(false),
+      dateOrder: z.enum(["mdy", "dmy"]).optional(),
+    }),
+  ),
+  async (c) => {
+    const t = c.var.tenant;
+    const { csv, apply, dateOrder } = c.req.valid("json");
+    if (!apply) return c.json(await previewNcrImport(c.var.ctx, t.orgId, csv, dateOrder));
+    return c.json(await applyNcrImport(c.var.ctx, t.orgId, t.userId, csv, dateOrder));
+  },
+);
+routes.post("/ncrs", requireRole("editor"), validate("json", ncrBody), async (c) => {
+  const t = c.var.tenant;
+  return c.json(await createNcr(c.var.ctx, t.orgId, t.userId, c.req.valid("json")), 201);
+});
+routes.patch("/ncrs/:id", requireRole("editor"), validate("json", ncrBody.partial()), async (c) => {
+  const t = c.var.tenant;
+  return c.json(
+    await updateNcr(c.var.ctx, t.orgId, t.userId, c.req.param("id"), c.req.valid("json")),
+  );
+});
+routes.post(
+  "/ncrs/:id/corrective-action",
+  requireRole("editor"),
+  validate(
+    "json",
+    z.object({
+      ownerUserId: z.string().max(64).nullable().optional(),
+      dueOn: date.nullable().optional(),
+    }),
+  ),
+  async (c) => {
+    const t = c.var.tenant;
+    return c.json(
+      await raiseCorrectiveActionFromNcr(
+        c.var.ctx,
+        t.orgId,
+        t.userId,
+        c.req.param("id"),
+        c.req.valid("json"),
+      ),
+      201,
+    );
+  },
+);
+routes.delete("/ncrs/:id", requireRole("editor"), async (c) => {
+  const t = c.var.tenant;
+  await deleteNcr(c.var.ctx, t.orgId, t.userId, c.req.param("id"));
+  return c.json({ ok: true });
+});
 
 // ---- audit log ----
 routes.get("/audit-log", requireRole("admin"), async (c) => {

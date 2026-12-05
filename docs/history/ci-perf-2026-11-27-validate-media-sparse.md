@@ -98,3 +98,14 @@ few directories.
 Before: checkout median 47 s (11 jobs). After (1 runner sample): 54 s.
 Locally the download was 1.2 GB before and 628 MB after, with the same
 73.7 s wall time. No change landed.
+
+## 2026-11-30: the same change on ventures-tests, worse
+
+A process run tried the same patterns on `ventures-tests.yml` (backlog P063,
+PR #20676). It also restored media for the ventures under test, but it had
+not found this note first. On a real runner: checkout took 94 s against
+about 48 s (82 s of it was the lazy fetch of ~88k blobs before the first file
+was written). The base fetch took 43 s against 0 to 1 s, and the unwired
+checks took 10 minutes against 2 to 3. It was reverted in the same PR and
+P063 was dropped. A filtered clone of this repository costs more than the
+587 MB of media it leaves out. A real cut would take the media out of git.

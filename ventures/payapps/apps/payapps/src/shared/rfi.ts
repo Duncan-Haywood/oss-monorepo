@@ -5,8 +5,8 @@
 // estimated: every date is one the contractor entered, and "overdue" only means the response date
 // they entered has passed.
 
-import { addDays, daysBetween } from "./cash-report";
 import { pmGreeting } from "./change-order-email";
+import { addDays, daysBetween } from "./pay-dates";
 
 /** Whether an RFI changes the price or the contract time: none, maybe (not yet known), or yes. */
 export const RFI_IMPACTS = ["none", "possible", "yes"] as const;

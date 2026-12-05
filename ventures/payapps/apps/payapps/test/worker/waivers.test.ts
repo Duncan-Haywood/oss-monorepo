@@ -551,6 +551,29 @@ describe("lien waivers", () => {
     await call(`${waivers}/${g.id}`, { method: "DELETE", as });
   });
 
+  it("Missouri: the job's property type is saved on the job and returned with the waivers", async () => {
+    const before = await call<WaiverOverviewDto>(`${waivers}?state=MO`, { as });
+    expect(before.propertyType).toBeNull();
+    const saved = await call<ProjectDetailDto>(base, {
+      method: "PATCH",
+      as,
+      json: { propertyType: "new_residential" },
+    });
+    expect(saved.propertyType).toBe("new_residential");
+    const after = await call<WaiverOverviewDto>(`${waivers}?state=MO`, { as });
+    expect(after.propertyType).toBe("new_residential");
+    // Only the three types (or null) are accepted.
+    await call(base, { method: "PATCH", as, expect: 400, json: { propertyType: "condo" } });
+    const history = await call<{ items: { summary: string }[] }>(`${base}/history`, { as });
+    expect(JSON.stringify(history)).toContain("property type");
+    const cleared = await call<ProjectDetailDto>(base, {
+      method: "PATCH",
+      as,
+      json: { propertyType: null },
+    });
+    expect(cleared.propertyType).toBeNull();
+  });
+
   it("Massachusetts: the general forms, plus the § 32(4) partial waiver with the G702's lines", async () => {
     const o = await call<WaiverOverviewDto>(`${waivers}?state=MA`, { as });
     expect(o.forms.every((f) => f.source === "generic" && f.printable)).toBe(true);
@@ -637,6 +660,25 @@ describe("lien waivers", () => {
     });
     expect(sent.status).toBe("sent");
     expect(sent.sentAt).not.toBeNull();
+    // Marked sent days after it went out: the day the user gives is kept.
+    const backdated = await call<WaiverDto>(`${waivers}/${azId}`, {
+      method: "PATCH",
+      as,
+      json: { status: "sent", sentOn: "2024-09-30" },
+    });
+    expect(backdated.sentAt).toBe("2024-09-30T12:00:00.000Z");
+    const farFuture = await api(`${waivers}/${azId}`, {
+      method: "PATCH",
+      as,
+      json: { status: "sent", sentOn: "2999-01-01" },
+    });
+    expect(farFuture.status).toBe(400);
+    const draftWithDate = await api(`${waivers}/${azId}`, {
+      method: "PATCH",
+      as,
+      json: { status: "draft", sentOn: "2024-09-30" },
+    });
+    expect(draftWithDate.status).toBe(400);
     const o = await call<WaiverOverviewDto>(waivers, { as });
     expect(o.items.length).toBe(2);
     // The last waiver created on this job was California's.

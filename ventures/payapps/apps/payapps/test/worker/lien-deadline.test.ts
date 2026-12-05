@@ -107,7 +107,7 @@ describe("lien deadline", () => {
     const csv = await (await api(`/api/orgs/${orgId}/reports/cash.csv`, { as })).text();
     const rows = csv.split("\r\n");
     expect(rows[0]).toMatch(
-      /,Lien deadline,Late-payment rate,Interest accrued on past-due applications,Interest earned on applications paid late,Applications paid late$/,
+      /,Lien deadline,Late-payment rate,Interest accrued on past-due applications,Interest earned on applications paid late,Applications paid late,Paid by joint check to suppliers$/,
     );
     expect(rows[1]).toContain(`${p.lienDeadline.deadline.dueOn} (Florida, Fla. Stat. § 713.08(5))`);
     const header = rows[0]?.split(",") ?? [];
@@ -252,7 +252,7 @@ describe("lien deadline", () => {
     await call<ProjectDetailDto>(job.base, {
       method: "PATCH",
       as,
-      json: { lienState: "PA", millerTier: "second" },
+      json: { lienState: "GA", millerTier: "second" },
     });
     r = await call<CashReport>(`/api/orgs/${orgId}/reports/cash`, { as });
     row = r.projects.find((x) => x.id === job.id);

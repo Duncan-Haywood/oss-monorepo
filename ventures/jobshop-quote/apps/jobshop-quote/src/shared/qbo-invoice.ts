@@ -12,6 +12,7 @@
 // - Nothing internal reaches the invoice: part number, revision, description, quantity and price
 //   only, the same facts the customer PDF prints.
 
+import { breakTotalAddsUp } from "./costing";
 import { quoteLabel } from "./quote-label";
 
 export interface InvoiceableLine {
@@ -19,7 +20,14 @@ export interface InvoiceableLine {
   partNumber: string;
   revision: string | null;
   description: string | null;
-  breaks: { quantity: number; unitPriceCents: number; totalCents: number }[] | null;
+  breaks:
+    | {
+        quantity: number;
+        unitPriceCents: number;
+        unitPriceMills?: number | null;
+        totalCents: number;
+      }[]
+    | null;
 }
 
 export interface InvoiceChoice {
@@ -34,6 +42,8 @@ export interface PlannedInvoiceLine {
   description: string;
   quantity: number;
   unitPriceCents: number;
+  /** Set when the quote priced the part to the tenth of a cent: the rate is then this, not cents. */
+  unitPriceMills?: number;
   totalCents: number;
   /** Where the quantity came from, for the preview. */
   source: "picked" | "accepted" | "only-break";
@@ -68,17 +78,28 @@ export function invoiceLineDescription(
 }
 
 /**
- * The message printed on the invoice: the customer's PO and the quote it came from. QuickBooks
- * prints `CustomerMemo` on the customer's copy ("Message displayed on invoice").
+ * The message printed on the invoice: the customer's PO, the job's work order number and the quote
+ * it came from. QuickBooks prints `CustomerMemo` on the customer's copy ("Message displayed on
+ * invoice"), so the number on the traveler and the packing slip is the one the customer's
+ * receiving dock and accounts payable see on the bill too.
  */
 export function invoiceMemo(q: {
   quoteNumber: number;
   revNumber: number;
   poNumber: string | null;
+  workOrderNumber?: string | null;
 }) {
   const po = q.poNumber?.replace(/\s+/g, " ").trim();
-  const ref = `Per our quote ${quoteLabel(q.quoteNumber, q.revNumber)}.`;
-  return (po ? `Your PO ${po}. ${ref}` : ref).slice(0, 1000);
+  const wo = q.workOrderNumber?.replace(/\s+/g, " ").trim();
+  const parts = [
+    po ? `Your PO ${po}.` : null,
+    wo ? `Work order ${wo}.` : null,
+    `Per our quote ${quoteLabel(q.quoteNumber, q.revNumber)}.`,
+  ];
+  return parts
+    .filter((p): p is string => p !== null)
+    .join(" ")
+    .slice(0, 1000);
 }
 
 export function planQuoteInvoice(
@@ -132,7 +153,7 @@ export function planQuoteInvoice(
         error: `${line.partNumber} was not quoted at a quantity of ${quantity}; pick one of the quoted quantities, or revise the quote`,
       };
     }
-    if (b.totalCents !== b.unitPriceCents * b.quantity) {
+    if (!breakTotalAddsUp(b)) {
       // The costing engine stores total = unit × quantity; anything else is not a price we made.
       return {
         ok: false,
@@ -145,6 +166,7 @@ export function planQuoteInvoice(
       description: invoiceLineDescription(line),
       quantity: b.quantity,
       unitPriceCents: b.unitPriceCents,
+      ...(b.unitPriceMills != null ? { unitPriceMills: b.unitPriceMills } : {}),
       totalCents: b.totalCents,
       source,
     });
@@ -205,11 +227,23 @@ export const INVOICE_CSV_HEADER = [
 /** QuickBooks' import takes at most 1,000 rows a file. */
 export const QBO_IMPORT_MAX_ROWS = 1000;
 
-/** The default due date, in days after the invoice date: "Net 30" in the quote terms, else 30. */
+/**
+ * The default due date, in days after the invoice date: "Net 30" in the quote terms; 0 when the
+ * terms say due on (or upon) receipt, COD or cash in advance; else 30.
+ */
 export function dueDaysFromTerms(terms: string | null | undefined): number {
-  const m = /\bnet\s*-?\s*(\d{1,3})\b/i.exec(terms ?? "");
+  const t = terms ?? "";
+  const m = /\bnet\s*-?\s*(\d{1,3})\b/i.exec(t);
   const n = m ? Number(m[1]) : Number.NaN;
-  return Number.isInteger(n) && n >= 0 && n <= 365 ? n : 30;
+  if (Number.isInteger(n) && n >= 0 && n <= 365) return n;
+  if (
+    /\b(?:due\s+(?:up)?on\s+receipt|payable\s+(?:up)?on\s+receipt|c\.?o\.?d\.?|cash\s+(?:in\s+advance|on\s+delivery))(?![a-z])/i.test(
+      t,
+    )
+  ) {
+    return 0;
+  }
+  return 30;
 }
 
 /** "2026-11-28" -> "11/28/2026". */
@@ -224,14 +258,28 @@ export function usDate(day: string): string {
   return `${m[2]}/${m[3]}/${m[1]}`;
 }
 
-const cents = (c: number) => {
+/** "2026-11-28" plus 30 days -> "2026-12-28" (calendar days: no time zone in play). */
+export function addDays(day: string, days: number): string {
+  return new Date(Date.parse(`${day}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+}
+
+/** Whole cents as a plain decimal: 123450 -> "1234.50". Refuses fractions and negatives. */
+export const cents = (c: number) => {
   if (!Number.isInteger(c) || c < 0)
     throw new Error("an invoice amount must be whole, positive cents");
   return `${Math.floor(c / 100)}.${String(c % 100).padStart(2, "0")}`;
 };
 
-/** A unit price in cents as QuickBooks' Rate (never rounded: the stored price exactly). */
-const rate = (c: number) => cents(c);
+/**
+ * A line's unit price as QuickBooks' Rate (never rounded: the stored price exactly): "12.34", or
+ * "0.153" for a part priced to the tenth of a cent.
+ */
+export const rate = (l: { unitPriceCents: number; unitPriceMills?: number | null }) => {
+  if (l.unitPriceMills == null) return cents(l.unitPriceCents);
+  const m = l.unitPriceMills;
+  if (!Number.isInteger(m) || m < 0) throw new Error("a unit price must be whole, positive mills");
+  return `${Math.floor(m / 1000)}.${String(m % 1000).padStart(3, "0")}`;
+};
 
 /** A CSV cell: quoted when needed, and a leading = + - @ made inert for spreadsheets. */
 function cell(v: string): string {
@@ -249,28 +297,55 @@ export interface InvoiceCsvInput {
   itemName: string;
   lines: readonly Pick<
     PlannedInvoiceLine,
-    "description" | "quantity" | "unitPriceCents" | "totalCents"
+    "description" | "quantity" | "unitPriceCents" | "unitPriceMills" | "totalCents"
   >[];
 }
 
 /** One invoice as QuickBooks import rows (CRLF, no BOM: the route adds one for Excel). */
 export function invoiceImportCsv(inv: InvoiceCsvInput): string {
-  if (inv.lines.length === 0) throw new Error("an invoice needs a line");
-  if (inv.lines.length > QBO_IMPORT_MAX_ROWS) {
+  return invoicesImportCsv([inv]);
+}
+
+/** QuickBooks' invoice import takes at most 100 invoices a file. */
+export const QBO_IMPORT_MAX_INVOICES = 100;
+
+/**
+ * Several invoices in one QuickBooks import file: the header once, then each invoice's rows in
+ * order, every row repeating its own invoice's number, customer and dates (how Intuit's import
+ * tells invoices apart). Within QuickBooks' limits of 100 invoices and 1,000 rows, and no invoice
+ * number twice (the import would merge the two into one invoice).
+ */
+export function invoicesImportCsv(invs: readonly InvoiceCsvInput[]): string {
+  if (invs.length === 0) throw new Error("a file needs an invoice");
+  if (invs.length > QBO_IMPORT_MAX_INVOICES) {
+    throw new Error(`QuickBooks imports at most ${QBO_IMPORT_MAX_INVOICES} invoices a file`);
+  }
+  const lineCount = invs.reduce((n, inv) => n + inv.lines.length, 0);
+  if (lineCount > QBO_IMPORT_MAX_ROWS) {
     throw new Error(`QuickBooks imports at most ${QBO_IMPORT_MAX_ROWS} rows a file`);
   }
+  const seen = new Set<string>();
+  const rows = [INVOICE_CSV_HEADER.map(cell).join(",")];
+  for (const inv of invs) {
+    if (seen.has(inv.docNumber)) throw new Error(`invoice ${inv.docNumber} is in the file twice`);
+    seen.add(inv.docNumber);
+    rows.push(...invoiceRows(inv));
+  }
+  return `${rows.join("\r\n")}\r\n`;
+}
+
+function invoiceRows(inv: InvoiceCsvInput): string[] {
+  if (inv.lines.length === 0) throw new Error("an invoice needs a line");
   if (!Number.isInteger(inv.dueDays) || inv.dueDays < 0 || inv.dueDays > 365) {
     throw new Error("due days must be 0 to 365");
   }
   const customer = inv.customer.replace(/\s+/g, " ").trim().slice(0, 500);
   if (!customer) throw new Error("an invoice needs a customer");
   const invoiceDate = usDate(inv.invoiceDay);
-  const due = new Date(Date.parse(`${inv.invoiceDay}T00:00:00Z`) + inv.dueDays * 86_400_000)
-    .toISOString()
-    .slice(0, 10);
-  const rows = [INVOICE_CSV_HEADER.map(cell).join(",")];
+  const due = addDays(inv.invoiceDay, inv.dueDays);
+  const rows: string[] = [];
   for (const l of inv.lines) {
-    if (l.totalCents !== l.unitPriceCents * l.quantity) {
+    if (!breakTotalAddsUp(l)) {
       throw new Error("a line's amount is not its quantity times its rate");
     }
     rows.push(
@@ -282,7 +357,7 @@ export function invoiceImportCsv(inv: InvoiceCsvInput): string {
         inv.itemName,
         l.description,
         String(l.quantity),
-        rate(l.unitPriceCents),
+        rate(l),
         cents(l.totalCents),
         inv.memo,
       ]
@@ -290,5 +365,5 @@ export function invoiceImportCsv(inv: InvoiceCsvInput): string {
         .join(","),
     );
   }
-  return `${rows.join("\r\n")}\r\n`;
+  return rows;
 }

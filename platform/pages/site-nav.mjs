@@ -233,6 +233,8 @@ export function renderSiteFooterNav({ toRoot = '' } = {}) {
       ['privacy/', 'Privacy Policy'],
       ['terms/', 'Terms of Use'],
       ['cookies/', 'Cookie Policy'],
+      ['pricing/', 'Pricing'],
+      ['refunds/', 'Refund Policy'],
       ['feedback/', 'Report a problem'],
       ['custom-development/', 'Custom development'],
       ['hardware/', 'Hardware designs'],

@@ -14,7 +14,7 @@
 //
 // An ASL's "Status" column is the shop's approval status (Approved, Conditional, Disqualified), not the
 // CMMC status, so only a header that says CMMC (or "certification") is read as the CMMC status.
-import { IMPORT_MAX_BYTES, IMPORT_MAX_ROWS, parseCsv } from "./controls/csv-import";
+import { IMPORT_MAX_BYTES, IMPORT_MAX_ROWS, parseCsv } from "./controls/csv-parse";
 import {
   type DateOrder,
   type DateOrderRead,
@@ -438,11 +438,19 @@ export function planSupplierImport(
     if (uids) {
       const list = parseUids(uids);
       const bad = list.filter((u) => !/^[A-Za-z0-9]{10}$/.test(u));
-      if (bad.length || uids.length > SUPPLIER_UIDS_MAX)
+      const joined = list.join(" ");
+      // Red team 2026-12-01: a list of valid UIDs over the limit was refused as '"<first 20
+      // characters>" is not a CMMC UID', which names no bad UID. The limit is the stored field's (400,
+      // counted as saved: one space between UIDs), so it has its own message.
+      if (bad[0] !== undefined)
         note(
-          `"${(bad[0] ?? uids).slice(0, 20)}" is not a CMMC UID (10 letters and digits); the UIDs are left blank.`,
+          `"${bad[0].slice(0, 20)}" is not a CMMC UID (10 letters and digits); the UIDs are left blank.`,
         );
-      else fields.cmmcUids = list.join(" ");
+      else if (joined.length > SUPPLIER_UIDS_MAX)
+        note(
+          `The ${list.length} CMMC UIDs come to over ${SUPPLIER_UIDS_MAX} characters, more than the register holds; the UIDs are left blank.`,
+        );
+      else fields.cmmcUids = joined;
     }
     const supplies = clip("supplies", SUPPLIER_SUPPLIES_MAX);
     if (supplies) fields.supplies = supplies;

@@ -9,14 +9,24 @@ import type {
   QuoteEmailsDto,
   QuoteLineDto,
   RateCardDto,
+  RfqDetailDto,
 } from "@shared/api";
 import type { Blank, CostInputs, CostOutcome } from "@shared/costing";
-import { cycleText, falloutBpsFromText } from "@shared/costing";
+import { cycleText, falloutBpsFromText, setupText } from "@shared/costing";
+import { formatPerThousand, formatUnitPrice } from "@shared/currency";
 import type { CreatedCustomerLinkDto, CustomerLinksDto } from "@shared/customer-link";
+import { drawingSizesForPart } from "@shared/drawing-sizes";
 import { lineMaterialNotes } from "@shared/material-bar-setup";
+import {
+  CLOCKED_GAP_TEXT,
+  type ClockedAverage,
+  type ClockedCycle,
+  hoursText,
+} from "@shared/op-time";
 import { isEmailable, MAX_QUOTE_EMAIL_RECIPIENTS, parseRecipients } from "@shared/quote-email";
 import { isRevisable, quoteLabel } from "@shared/quote-label";
 import { isLookupablePartNumber, wonAtOtherRevision } from "@shared/repeat-parts";
+import { applyRouting } from "@shared/routing-apply";
 import {
   type RoutingSuggestion,
   type RoutingSuggestionsDto,
@@ -24,7 +34,6 @@ import {
 } from "@shared/routing-suggest";
 import {
   type ApplyMode,
-  applyRouting,
   lineMatchesRouting,
   type RoutingDto,
   recordedRoutings,
@@ -33,11 +42,13 @@ import {
   sortRoutings,
   withoutRouting,
 } from "@shared/routings";
+import { sampleRateNote } from "@shared/sample-rate-card";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { QuoteFollowUpCard } from "../components/follow-up";
 import { RevisionChanges, revisionChangesKey } from "../components/revision-changes";
+import { ToleranceCheck } from "../components/tolerance-check";
 import {
   Badge,
   Button,
@@ -60,6 +71,7 @@ import {
   queryClient,
   toCents,
 } from "../lib/api";
+import { CustomerAddressCard } from "./customer-address";
 import { canEstimate, useOrg, useOrgId, useShopDay } from "./layout";
 import { QuoteQuickBooksCard } from "./quickbooks";
 import { ShipmentCard } from "./shipment";
@@ -237,7 +249,13 @@ export function QuoteDetailPage() {
         <QuoteQuickBooksCard orgId={orgId} quote={q} canSend={canEstimate(org.data?.role)} />
       )}
       <Header orgId={orgId} quote={q} editable={editable} onSaved={setData} />
-      {draft && <LeadTimeCard quote={q} />}
+      <CustomerAddressCard
+        orgId={orgId}
+        quoteId={q.id}
+        company={q.customerCompany}
+        canEdit={canEstimate(org.data?.role)}
+      />
+      {draft && <LeadTimeCard quote={q} editable={editable} onSaved={setData} />}
       {q.lines.map((l) => (
         <LineEditor
           key={l.id}
@@ -279,6 +297,10 @@ function Header({
     validUntil: quote.validUntil ?? "",
     notes: quote.notes ?? "",
   });
+  // The lead time card can set the field; take its value without dropping other unsaved edits.
+  useEffect(() => {
+    setF((prev) => ({ ...prev, leadTimeText: quote.leadTimeText ?? "" }));
+  }, [quote.leadTimeText]);
   const save = useMutation({
     mutationFn: () =>
       api<QuoteDetailDto>(orgApi(orgId, `/quotes/${quote.id}`), {
@@ -358,6 +380,22 @@ function LineEditor({
     description: line.description ?? "",
   });
   const [inputs, setInputs] = useState<CostInputs>(line.inputs);
+  // Tolerance check, part 2: the part's tolerance text from the RFQ (the same query, and cache, as the
+  // RFQ page), so the note sits beside the cycle times it should change. Reads only.
+  const rfqPart = useQuery({
+    queryKey: ["rfq", orgId, rfqId],
+    queryFn: () => api<RfqDetailDto>(orgApi(orgId, `/rfqs/${rfqId}`)),
+    enabled: Boolean(rfqId && line.rfqPartId),
+    select: (r) => {
+      const part = r.parts.find((p) => p.id === line.rfqPartId);
+      if (!part) return null;
+      // The part's measured CAD file: a general class with no size is read at the part's own sizes.
+      const geometry = r.files.find((f) => f.id === part.geometryFileId)?.geometry ?? null;
+      // Its drawing's untoleranced dimensions, read first where the drawing's text has them.
+      const drawingSizes = drawingSizesForPart(part.partNumber, r.files, r.parts.length);
+      return { ...part, geometry, drawingSizes };
+    },
+  });
   // The saved routings this line is built from (win/loss by routing): set when a routing is applied
   // to the line, saved from it or updated from it, and stored with the next Save.
   const [routingIds, setRoutingIds] = useState<string[] | null>(line.routingIds);
@@ -372,14 +410,19 @@ function LineEditor({
   // the card's price moved since this line was priced (shared/material-price.ts), or a per-foot
   // material's bar setup changed since (shared/material-bar-setup.ts). Never re-prices.
   const [now] = useState(() => new Date());
+  // A machine, material or finish still on a sample rate says so (shared/sample-rate-card.ts).
+  const sampleNote = editable ? sampleRateNote(line.inputs, card) : null;
   const priceNotes = editable
-    ? lineMaterialNotes(
-        { inputs: line.inputs, snapshot: line.snapshot },
-        card.materials,
-        card.settings.materialPriceMaxAgeDays,
-        now,
-        moneyCurrency(),
-      )
+    ? [
+        ...(sampleNote ? [sampleNote] : []),
+        ...lineMaterialNotes(
+          { inputs: line.inputs, snapshot: line.snapshot },
+          card.materials,
+          card.settings.materialPriceMaxAgeDays,
+          now,
+          moneyCurrency(),
+        ),
+      ]
     : [];
 
   useEffect(() => {
@@ -675,6 +718,16 @@ function LineEditor({
 
           <div className="rounded border border-stone-200 p-2">
             <div className="mb-1 text-sm font-medium">Operations</div>
+            {rfqPart.data?.tolerances ? (
+              <div className="mb-1">
+                <ToleranceCheck
+                  text={rfqPart.data.tolerances}
+                  geometry={rfqPart.data.geometry}
+                  drawingSizes={rfqPart.data.drawingSizes}
+                  prefix="Part tolerance: "
+                />
+              </div>
+            ) : null}
             {inputs.operations.map((op, i) => {
               const update = (patch: Partial<typeof op>) =>
                 setInputs({
@@ -684,7 +737,7 @@ function LineEditor({
               return (
                 <div
                   key={opKeys[i] ?? i}
-                  className="mb-2 grid grid-cols-2 items-end gap-1 border-b border-stone-100 pb-2 sm:mb-1 sm:grid-cols-[1.2fr_1.2fr_0.8fr_0.8fr_auto] sm:border-0 sm:pb-0"
+                  className="mb-2 grid grid-cols-2 items-start gap-1 border-b border-stone-100 pb-2 sm:mb-1 sm:grid-cols-[minmax(12rem,2fr)_minmax(0,1.4fr)_minmax(0,0.8fr)_minmax(0,0.8fr)_auto] sm:border-0 sm:pb-0"
                 >
                   <Field label="Machine">
                     <Select
@@ -705,14 +758,19 @@ function LineEditor({
                       onChange={(e) => update({ label: e.target.value })}
                     />
                   </Field>
-                  <Field label="Setup min">
+                  <Field label="Setup" hint="min">
                     <Input
                       inputMode="decimal"
-                      defaultValue={op.setupMinutes}
-                      onChange={(e) => update({ setupMinutes: num(e.target.value) })}
+                      defaultValue={op.setupMinutes ?? ""}
+                      placeholder="required"
+                      onChange={(e) =>
+                        update({
+                          setupMinutes: e.target.value.trim() === "" ? null : num(e.target.value),
+                        })
+                      }
                     />
                   </Field>
-                  <Field label="Cycle min/pc">
+                  <Field label="Cycle" hint="min/pc">
                     <Input
                       inputMode="decimal"
                       defaultValue={op.cycleMinutesPerPart ?? ""}
@@ -727,7 +785,7 @@ function LineEditor({
                   </Field>
                   <Button
                     aria-label="Remove operation"
-                    className="justify-self-start sm:justify-self-auto"
+                    className="justify-self-start sm:mt-6 sm:justify-self-auto"
                     variant="ghost"
                     onClick={() => {
                       setInputs({
@@ -879,7 +937,16 @@ function LineEditor({
                         {money(b.markupCents + b.minimumAdjustmentCents)}
                         {b.minimumAdjustmentCents > 0 && "*"}
                       </td>
-                      <td className="font-medium">{money(b.unitPriceCents)}</td>
+                      <td
+                        className="font-medium"
+                        title={
+                          b.unitPriceMills != null
+                            ? `Priced to the tenth of a cent: ${formatPerThousand(b, moneyCurrency())}`
+                            : undefined
+                        }
+                      >
+                        {formatUnitPrice(b, moneyCurrency())}
+                      </td>
                       <td className="font-medium">{money(b.totalCents)}</td>
                     </tr>
                   ))}
@@ -1230,7 +1297,7 @@ function Routings({
           {chosen.operations
             .map(
               (o) =>
-                `${o.label || o.machine}${o.retired ? " (retired machine)" : ""}: setup ${o.setupMinutes} min, ${cycleText(o.cycleMinutesPerPart)}`,
+                `${o.label || o.machine}${o.retired ? " (retired machine)" : ""}: ${setupText(o.setupMinutes)}, ${cycleText(o.cycleMinutesPerPart)}`,
             )
             .join("; ")}
           {chosen.finishing.length > 0 &&
@@ -1314,10 +1381,16 @@ function PartHistory({
     enabled: lookup,
   });
   const copy = useMutation({
-    mutationFn: (sourceLineId: string) =>
+    mutationFn: ({
+      sourceLineId,
+      cycleTimes,
+    }: {
+      sourceLineId: string;
+      cycleTimes: "quoted" | "clocked" | "averaged";
+    }) =>
       api<QuoteDetailDto>(orgApi(orgId, `/quotes/${quoteId}/lines/${line.id}/copy-from`), {
         method: "POST",
-        body: { sourceLineId },
+        body: { sourceLineId, cycleTimes },
       }),
     onSuccess: onCopied,
   });
@@ -1405,24 +1478,45 @@ function PartHistory({
                 {h.poNumber && <span className="text-stone-600">PO {h.poNumber}</span>}
                 {h.lostReason && <span className="text-stone-600">Lost: {h.lostReason}</span>}
                 {editable && (
-                  <Button
-                    variant="secondary"
-                    className="ml-auto"
-                    disabled={copy.isPending}
-                    title="Copy material, blank, operations, finishing and extras; keep this line's quantities; price from today's rate card"
-                    onClick={() => {
-                      if (
-                        dirty &&
-                        !window.confirm(
-                          `Replace this line's unsaved inputs with ${quoteLabel(h.quoteNumber, h.revNumber)}'s?`,
-                        )
+                  <span className="ml-auto flex flex-wrap gap-2">
+                    {(["quoted", "clocked", "averaged"] as const)
+                      .filter(
+                        (cycleTimes) =>
+                          cycleTimes === "quoted" ||
+                          (cycleTimes === "clocked" && h.clockedOps > 0) ||
+                          (cycleTimes === "averaged" && h.averagedJobs >= 2),
                       )
-                        return;
-                      copy.mutate(h.lineId);
-                    }}
-                  >
-                    Use these inputs
-                  </Button>
+                      .map((cycleTimes) => (
+                        <Button
+                          key={cycleTimes}
+                          variant="secondary"
+                          disabled={copy.isPending}
+                          title={
+                            cycleTimes === "quoted"
+                              ? "Copy material, blank, operations, finishing and extras; keep this line's quantities; price from today's rate card"
+                              : cycleTimes === "clocked"
+                                ? "The same copy, with each finished, clocked operation's cycle time set to the one the floor ran at on this job (clocked minutes less the quoted setup, over the parts started)"
+                                : `The same copy, with each operation's cycle time averaged over the last ${h.averagedJobs} won, clocked jobs of this part that ran the same step on the same machine (their clocked minutes less each job's quoted setup, over all their parts started)`
+                          }
+                          onClick={() => {
+                            if (
+                              dirty &&
+                              !window.confirm(
+                                `Replace this line's unsaved inputs with ${quoteLabel(h.quoteNumber, h.revNumber)}'s?`,
+                              )
+                            )
+                              return;
+                            copy.mutate({ sourceLineId: h.lineId, cycleTimes });
+                          }}
+                        >
+                          {cycleTimes === "quoted"
+                            ? "Use these inputs"
+                            : cycleTimes === "clocked"
+                              ? "Use clocked cycle times"
+                              : `Use average of ${h.averagedJobs} jobs`}
+                        </Button>
+                      ))}
+                  </span>
                 )}
               </div>
               <div className="mt-1 text-stone-700">
@@ -1436,7 +1530,7 @@ function PartHistory({
                   {h.operations
                     .map(
                       (o) =>
-                        `${o.machine}${o.retired ? " (retired)" : ""}: setup ${o.setupMinutes} min, ${cycleText(o.cycleMinutesPerPart)}`,
+                        `${o.machine}${o.retired ? " (retired)" : ""}: ${setupText(o.setupMinutes)}, ${cycleText(o.cycleMinutesPerPart)}${clockedText(o.clocked)}${averagedText(o.averaged)}`,
                     )
                     .join("; ")}
                 </div>
@@ -1448,6 +1542,19 @@ function PartHistory({
       <ErrorText error={history.error ?? copy.error} />
     </div>
   );
+}
+
+/** ", ran at 9.4 min a part (clocked 4 h 15 min for 25)", or why there is no clocked figure. */
+function clockedText(c: ClockedCycle | null): string {
+  if (!c) return "";
+  if (c.cycleMinutesPerPart === null) return ` (clock: ${CLOCKED_GAP_TEXT[c.gap]})`;
+  return `, ran at ${c.cycleMinutesPerPart} min a part (clocked ${hoursText(c.clockedMinutes)} for ${c.starts})`;
+}
+
+/** ", 8.1 min a part over 3 jobs (180 parts)" when an average pools at least two jobs. */
+function averagedText(a: ClockedAverage): string {
+  if (!a || a.jobs < 2) return "";
+  return `, ${a.cycleMinutesPerPart} min a part over ${a.jobs} jobs (${a.starts} parts)`;
 }
 
 function Extras({ inputs, setInputs }: { inputs: CostInputs; setInputs: (i: CostInputs) => void }) {
@@ -1470,10 +1577,10 @@ function Extras({ inputs, setInputs }: { inputs: CostInputs; setInputs: (i: Cost
           </Button>
         </div>
       ))}
-      <div className="mt-1 grid grid-cols-[1fr_1fr_auto] gap-1 sm:grid-cols-[1.4fr_0.8fr_0.8fr_auto]">
+      <div className="mt-1 grid grid-cols-[1fr_1fr_auto] gap-1">
         <Input
           placeholder="Label"
-          className="col-span-3 sm:col-span-1"
+          className="col-span-3"
           value={f.label}
           onChange={(e) => setF({ ...f, label: e.target.value })}
         />
@@ -1590,12 +1697,16 @@ function Outcome({
 }) {
   const shopDayOf = useShopDay(orgId);
   const [po, setPo] = useState(quote.poNumber ?? "");
+  const [wo, setWo] = useState(quote.workOrderNumber ?? "");
   const [amount, setAmount] = useState(fromCents(quote.wonAmountCents ?? quote.headlineTotalCents));
   const [reason, setReason] = useState(quote.lostReason ?? "");
   const record = useMutation({
     mutationFn: (body: Record<string, unknown>) =>
       api<QuoteDetailDto>(orgApi(orgId, `/quotes/${quote.id}/outcome`), { method: "POST", body }),
-    onSuccess: onSaved,
+    onSuccess: (q) => {
+      setWo(q.workOrderNumber ?? "");
+      onSaved(q);
+    },
   });
   return (
     <Card title="Outcome">
@@ -1603,6 +1714,12 @@ function Outcome({
         Sent {shopDayOf(quote.sentAt)} · PDF SHA-256{" "}
         <code className="text-xs">{quote.sentPdfSha256?.slice(0, 16)}…</code>
       </p>
+      {quote.status === "won" && quote.workOrderNumber && (
+        <p className="mb-2 text-sm text-stone-800" data-testid="work-order">
+          Work order <strong>{quote.workOrderNumber}</strong>: printed on the traveler and packing
+          slip, and shown on shop load.
+        </p>
+      )}
       {canEdit && (
         <div className="flex flex-wrap items-end gap-2">
           <Field label="PO number">
@@ -1611,12 +1728,21 @@ function Outcome({
           <Field label={`Won amount ${cur()}`}>
             <Input inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value)} />
           </Field>
+          <Field label="Work order">
+            <Input
+              value={wo}
+              maxLength={32}
+              placeholder="next number"
+              onChange={(e) => setWo(e.target.value)}
+            />
+          </Field>
           <Button
             onClick={() =>
               record.mutate({
                 outcome: "won",
                 poNumber: po || null,
                 wonAmountCents: toCents(amount),
+                workOrderNumber: wo.trim() || null,
               })
             }
           >
@@ -1652,6 +1778,7 @@ function Outcome({
 function Traveler({ orgId, quote }: { orgId: string; quote: QuoteDetailDto }) {
   const [due, setDue] = useState("");
   const [qty, setQty] = useState<Record<string, string>>({});
+  const [qr, setQr] = useState(true);
   // The customer's online acceptance (same query as the customer-links card) sets the quantities.
   const links = useQuery({
     queryKey: customerLinksKey(orgId, quote.id),
@@ -1667,6 +1794,7 @@ function Traveler({ orgId, quote }: { orgId: string; quote: QuoteDetailDto }) {
   const missing = multi.filter((l) => !accepted && !/^[1-9]\d*$/.test((qty[l.id] ?? "").trim()));
   const params = new URLSearchParams();
   if (due) params.set("due", due);
+  if (!qr) params.set("qr", "0");
   for (const l of quote.lines) {
     const v = (qty[l.id] ?? "").trim();
     if (v) params.set(`qty.${l.id}`, v);
@@ -1679,7 +1807,8 @@ function Traveler({ orgId, quote }: { orgId: string; quote: QuoteDetailDto }) {
       <p className="mb-2 text-sm text-stone-600">
         One sheet per part for the floor: quantity to start (with the line&apos;s fallout), material
         and stock pieces, and the operations in order with the estimate&apos;s setup and cycle times
-        and a sign-off line each. No prices.
+        and a sign-off line each. No prices. Each operation&apos;s QR code opens this job on a phone
+        to mark it done, so shop load plans only what is left.
       </p>
       <div className="flex flex-wrap items-end gap-2">
         <Field label="Due date">
@@ -1703,6 +1832,10 @@ function Traveler({ orgId, quote }: { orgId: string; quote: QuoteDetailDto }) {
             />
           </Field>
         ))}
+        <label className="flex items-center gap-1.5 pb-1.5 text-sm">
+          <input type="checkbox" checked={qr} onChange={(e) => setQr(e.target.checked)} />
+          QR code per operation
+        </label>
         {missing.length === 0 ? (
           <a
             className="rounded-md border border-stone-300 bg-white px-3 py-1.5 text-sm"
@@ -1978,7 +2111,8 @@ function CustomerLinks({
             <ul className="mt-1 list-disc pl-5">
               {r.choices.map((c) => (
                 <li key={c.lineId}>
-                  {c.partNumber}: {c.quantity} at {money(c.unitPriceCents)} = {money(c.totalCents)}
+                  {c.partNumber}: {c.quantity} at {formatUnitPrice(c, moneyCurrency())} ={" "}
+                  {money(c.totalCents)}
                 </li>
               ))}
             </ul>

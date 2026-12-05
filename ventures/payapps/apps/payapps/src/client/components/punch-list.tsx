@@ -144,7 +144,7 @@ export function PunchList(props: {
       ].filter(Boolean)
     : [];
   return (
-    <section className="card" id={PUNCH_LIST_ANCHOR} ref={section}>
+    <section className="card scroll-mt-4" id={PUNCH_LIST_ANCHOR} ref={section}>
       <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
         <h2 className="font-semibold">
           Punch list{" "}

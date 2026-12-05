@@ -100,8 +100,13 @@ export const laborManHours = (l: Pick<TmLaborLine, "workers" | "hoursEach">) =>
 /** Cents for a line, or null while its rate is not set. Rounded half up to the cent. */
 export const laborCents = (l: TmLaborLine) =>
   l.rateCents === null ? null : Math.round(l.workers * l.hoursEach * l.rateCents);
+// Quantities are in thousandths, which binary floats cannot hold exactly (0.145 x 100 is
+// 14.499999999999998), so count in whole thousandths: the product is an exact integer (up to
+// 1e9 x 1e6, under 2^53) and a true half cent divides to exactly .5, which rounds up.
 export const materialCents = (l: TmMaterialLine) =>
-  l.unitCostCents === null ? null : Math.round(l.quantity * l.unitCostCents);
+  l.unitCostCents === null
+    ? null
+    : Math.round((Math.round(l.quantity * 1000) * l.unitCostCents) / 1000);
 export const equipmentCents = (l: TmEquipmentLine) =>
   l.rateCents === null ? null : Math.round(l.hours * l.rateCents);
 
@@ -770,4 +775,51 @@ export function tmToBillText(j: TmJobToBill): string {
         : `${money} priced, ${j.unpriced} not priced yet`;
   const age = j.daysOld === 0 ? "today" : j.daysOld === 1 ? "yesterday" : `${j.daysOld} days ago`;
   return `${job}: ${listNumbers(j.tickets)} signed, not on a change order: ${amounts}. Oldest work ${j.oldestWorkDate}, ${age}.`;
+}
+
+/** A daily report's crew line, as src/shared/daily-reports.ts keeps it (company null: own crew). */
+export interface DailyCrewLine {
+  company: string | null;
+  trade: string;
+  workers: number;
+  hoursEach: number;
+}
+
+export interface TicketCrewFromReport {
+  /** The contractor's own crew lines, as labor lines with no rate yet (the job's rates fill them). */
+  labor: TmLaborLine[];
+  manHours: number;
+  /** Other companies' crews on the report (a GC's or another trade's), left off the ticket. */
+  otherCompanies: string[];
+}
+
+/**
+ * The labor lines a T&M ticket starts from when it is written from the day's daily report: the
+ * contractor's own crew (company left blank on the report), trade by trade, with the workers and the
+ * hours each as the report has them. Other companies' crews are named and left off: a T&M ticket
+ * bills the contractor's own forces. The report counts the whole day, so the page says to cut the
+ * hours to the time spent on the extra work before the GC signs; nothing here guesses that split.
+ */
+export function ticketCrewFromReport(crew: readonly DailyCrewLine[]): TicketCrewFromReport {
+  const labor: TmLaborLine[] = [];
+  const others = new Set<string>();
+  for (const l of crew) {
+    const company = l.company?.trim();
+    if (company) {
+      others.add(company);
+      continue;
+    }
+    const trade = l.trade.trim();
+    if (!trade || !(l.workers >= 1) || !(l.hoursEach > 0)) continue;
+    if (labor.length >= MAX_TM_LINES) break;
+    labor.push({
+      trade,
+      workers: Math.min(Math.round(l.workers), MAX_TM_WORKERS),
+      hoursEach: Math.min(l.hoursEach, MAX_TM_HOURS),
+      rateCents: null,
+    });
+  }
+  let manHours = 0;
+  for (const l of labor) manHours += l.workers * l.hoursEach;
+  return { labor, manHours: round2(manHours), otherCompanies: [...others] };
 }

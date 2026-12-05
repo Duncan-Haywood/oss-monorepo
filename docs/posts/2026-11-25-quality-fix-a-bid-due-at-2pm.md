@@ -63,14 +63,30 @@ out by hand. They pass under `TZ=UTC`, `TZ=America/New_York` and
 `TZ=Asia/Tokyo`. An unknown zone in a crafted link falls back to the browser's
 own clock and does not throw.
 
-## Still open from the audit
+## 2026-11-29: the checklist survives a refresh
 
-- Checklist rows are not saved between visits unless you copy a share link.
-- Share links cut notes at 120 characters and drop rows past 100, and neither
-  the sender nor the recipient is told.
-- The day-count DST regression test only bites when the test runner's zone
-  observes daylight saving. The new timing tests pin UTC instants and do not
-  depend on the runner.
+The rest of that audit is now closed too.
+
+- **Your checklist is saved as you type.** Before, a refresh or a closed tab
+  lost every requirement you had typed in from the RFP unless you had copied a
+  share link. Now the checklist lives in your browser's own storage
+  (nothing is uploaded) and comes back on the next visit. "Start a new
+  checklist" clears it when you move on to the next bid. Opening a
+  co-bidder's share link does not overwrite your own: the page keeps yours
+  until you edit theirs and offers "Open my saved checklist".
+- **Share links say what they cut.** A link holds up to 100 rows and 120
+  characters per field. When copying one would cut something, the status line
+  says how many rows or fields, and points you to the Markdown report for the
+  full text.
+- **The daylight-saving test now bites on any test machine.** It pins
+  America/New_York, where 9 March 2099 starts after a 23-hour day, so a change
+  from rounding to truncating the day count fails in a UTC runner (it passed
+  before). An empty checklist reading "Ready" is pinned too, and the summary
+  sentence the page shows is now a tested function instead of an inline
+  template.
+
+Still open: the page's own script is checked by text in CI, not in a browser,
+and one browser holds one checklist at a time.
 
 A later audit round re-checks this fix. This round does not change the
 audit's scores.

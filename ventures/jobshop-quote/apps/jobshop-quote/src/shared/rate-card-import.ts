@@ -21,6 +21,7 @@ import {
   machineInputSchema,
   materialInputSchema,
 } from "./api";
+import { csvField } from "./csv-field";
 import {
   headerCurrencyMark,
   markFits,
@@ -29,6 +30,9 @@ import {
   splitCurrencyMark,
 } from "./currency";
 import { MACHINE_KINDS, type MachineKind, type MaterialPricing } from "./enums";
+
+// csvField lives in a leaf module so the win/loss export does not load this file (and zod) with it.
+export { csvField };
 
 export type RateImportKind = "machines" | "materials" | "finishing-ops";
 export type Grid = string[][];
@@ -76,6 +80,9 @@ export interface FinishingImportValues {
   perPartCents?: number;
   lotChargeCents?: number;
   outsideService?: boolean;
+  /** The outside service's vendor and the customer's approval code for it (AS9102 Form 2). */
+  vendor?: string;
+  supplierCode?: string;
   leadDays?: number | null;
   active?: boolean;
 }
@@ -121,7 +128,8 @@ type Reader =
   | "kind"
   | "basis"
   | "bool"
-  | "boolInverted";
+  | "boolInverted"
+  | "vendor";
 interface Column {
   field: string;
   label: string;
@@ -412,8 +420,31 @@ const FINISHING_RULES: Rule[] = [
       read: "boolInverted",
     },
   },
+  // The customer's approval code for the vendor (AS9102 Form 2, "Special Process Supplier Code").
+  // Before the vendor rules: "Vendor code" and "Supplier approval no." are codes, not names.
   {
-    test: (h) => rx(h, /outside|vendor|outsourced?|subcontract|sub-contract|external/),
+    test: (h) => rx(h, /\bcage\b/),
+    col: {
+      refuse:
+        'a CAGE code names the vendor, not the customer\'s approval of it: rename the column "Supplier code" if your customer approves vendors by CAGE code',
+    },
+  },
+  {
+    test: (h) =>
+      rx(h, /approval|special process|\bspsc\b/) ||
+      (rx(h, /vendor|supplier/) && rx(h, /(\b(code|no\.?|number|num|id)|#)$/)),
+    col: { field: "supplierCode", label: "Supplier code", read: "text" },
+  },
+  // "Vendor": usually who does it ("Acme Plating"); a cell that says yes or no is read as the
+  // outside-service flag, as this column was before vendors were kept (readRateSheet).
+  {
+    test: (h) =>
+      rx(h, /^(vendor|supplier|processor|plater|finisher|source)s?( name)?\??$/) ||
+      rx(h, /\b(vendor|supplier) name\b/),
+    col: { field: "vendor", label: "Vendor", read: "vendor" },
+  },
+  {
+    test: (h) => rx(h, /outside|outsourced?|subcontract|sub-contract|external/),
     col: { field: "outsideService", label: "Outside service", read: "bool" },
   },
   {
@@ -504,7 +535,15 @@ export const TEMPLATE_HEADERS: Record<RateImportKind, string[]> = {
     "Scrap %",
     "Minimum charge",
   ],
-  "finishing-ops": ["Finish", "Per part", "Lot charge", "Outside service", "Lead days"],
+  "finishing-ops": [
+    "Finish",
+    "Per part",
+    "Lot charge",
+    "Outside service",
+    "Vendor",
+    "Supplier code",
+    "Lead days",
+  ],
 };
 
 interface Mapped {
@@ -569,6 +608,35 @@ export const clean = (s: string) =>
     .trim()
     .replace(/^'(?=[=+\-@])/, "");
 
+/**
+ * A cell that means "nothing here": empty, or a lone dash. Spreadsheets and the people typing into
+ * them write that dash as a hyphen, an en dash, an em dash (Mac and Word autocorrect "--" to it) or
+ * a minus sign, so every importer reads them all the same way (red team, 2026-12-01: "—" failed a
+ * whole row where "-" was skipped).
+ */
+export const DASH_CHARS = "\\-\u2010\u2011\u2012\u2013\u2014\u2212";
+const LONE_DASH = new RegExp(`^[${DASH_CHARS}]$`);
+export const isBlankCell = (s: string) => {
+  const t = clean(s);
+  return t === "" || LONE_DASH.test(t);
+};
+
+/**
+ * Excel's Accounting format shows a zero as a currency mark and a dash ("$ -", "- €"), and a sheet
+ * saved as CSV keeps that text: read it as 0 in the shop's currency (a mark from another currency
+ * falls through to the usual refusal).
+ */
+const ACCOUNTING_ZERO = new RegExp(
+  `^([^\\d.,\\s${DASH_CHARS}][^\\d.,${DASH_CHARS}]{0,3}?)\\s*[${DASH_CHARS}]$|^[${DASH_CHARS}]\\s*([^\\d.,\\s${DASH_CHARS}][^\\d.,${DASH_CHARS}]{0,3})$`,
+);
+function accountingZero(t: string, currency: string | null): Read<number> | null {
+  const m = ACCOUNTING_ZERO.exec(t);
+  if (!m) return null;
+  const { mark } = m[1] ? splitCurrencyMark(`${m[1].trim()}0`) : splitCurrencyMark(`0${m[2]}`);
+  if (!mark || !markFits(mark, currency)) return null;
+  return ok(0, `"${t}" read as 0 (a spreadsheet's accounting format shows zero as a dash)`);
+}
+
 /** A plain number, commas read by shape: 1,234.50 thousands; 1.234,50 or 29,99 a decimal comma. */
 export function readNumber(s: string): number | null {
   let x = clean(s).replace(/\s/g, "");
@@ -591,6 +659,8 @@ const UNIT_SUFFIX =
 export function readMoneyCell(s: string, currency: string | null = null): Read<number> {
   const t = clean(s);
   if (/^#/.test(t)) return bad(`shows the spreadsheet error ${t.slice(0, 20)}`);
+  const zero = accountingZero(t, currency);
+  if (zero) return zero;
   const { mark, rest } = splitCurrencyMark(
     t.replace(UNIT_SUFFIX, "").replace(/\s*\bea(ch)?\.?$/i, ""),
   );
@@ -603,8 +673,22 @@ export function readMoneyCell(s: string, currency: string | null = null): Read<n
   const exact = n * 100;
   const cents = Math.round(exact);
   if (cents > 1_000_000_000) return bad("is too large for a rate");
-  return Math.abs(exact - cents) > 1e-6 ? ok(cents, `${t} rounded to the cent`) : ok(cents);
+  // "4,250" is 4250 by shape, but a shop whose currency writes a decimal comma may mean 4.25 (a
+  // steel price per kg to three places): keep the reading and say so, never silently 1000x.
+  const ambiguous =
+    DECIMAL_COMMA_CURRENCIES.has((currency ?? "").toUpperCase()) &&
+    /^\d{1,3},\d{3}$/.test(clean(x).replace(/\s/g, ""));
+  const notes = [
+    ambiguous
+      ? `"${t}" read as ${n}; if the comma is a decimal point, write ${x.replace(",", ".")}`
+      : "",
+    Math.abs(exact - cents) > 1e-6 ? `${t} rounded to the cent` : "",
+  ].filter(Boolean);
+  return notes.length ? ok(cents, notes.join("; ")) : ok(cents);
 }
+
+/** Shop currencies whose home convention writes a decimal comma (EUR mostly; CHF writes a dot). */
+const DECIMAL_COMMA_CURRENCIES = new Set(["EUR", "SEK", "NOK", "DKK", "PLN"]);
 
 /** Percent to basis points. "5%" or "5" is five percent; a bare 0.05 is refused (ambiguous). */
 export function readPercentCell(s: string): Read<number> {
@@ -724,6 +808,8 @@ function readCell(col: Column, s: string, currency: string | null): Read<unknown
       const r = readBool(s);
       return r.ok ? ok(!r.value) : r;
     }
+    case "vendor":
+      return ok(clean(s).slice(0, 120));
   }
 }
 
@@ -777,6 +863,7 @@ export function readRateSheet(
     ignored: m.ignored,
   };
   const nameCol = [...m.cols.entries()].find(([, c]) => c.field === "name")?.[0] ?? 0;
+  const outsideCol = [...m.cols.values()].some((c) => c.field === "outsideService");
   const seen = new Map<string, number>();
   for (let r = hr + 1; r < grid.length; r++) {
     const cells = grid[r] ?? [];
@@ -804,7 +891,16 @@ export function readRateSheet(
     for (const [i, col] of m.cols) {
       if (col.field === "name") continue;
       const cell = cells[i] ?? "";
-      if (clean(cell) === "" || clean(cell) === "-" || clean(cell) === "–") continue;
+      if (isBlankCell(cell)) continue;
+      // A "Vendor" cell that says yes or no ("x", "in-house") is the outside-service flag, unless
+      // the sheet has its own outside-service column.
+      if (col.read === "vendor") {
+        const flag = readBool(cell);
+        if (flag.ok) {
+          if (!outsideCol) values.outsideService = flag.value;
+          continue;
+        }
+      }
       const res = readCell(col, cell, currency);
       if (!res.ok) errs.push(`${col.label}: ${res.error}`);
       else {
@@ -907,6 +1003,8 @@ const FIELD_LABELS: Record<string, string> = {
   perPartCents: "Per part",
   lotChargeCents: "Lot charge",
   outsideService: "Outside service",
+  vendor: "Vendor",
+  supplierCode: "Supplier code",
   leadDays: "Lead days",
   active: "Active",
   name: "Name",
@@ -960,6 +1058,8 @@ export function planRateImport(
     const incoming: Record<string, unknown> = { ...r.values };
     if (incoming.active === undefined) incoming.active = true;
     if (kind === "materials") keepOneUnit(incoming);
+    if (kind === "finishing-ops")
+      vendorRules(incoming, cur as FinishingOpDto | undefined, warnings);
     let merged: Record<string, unknown>;
     if (cur) {
       const { id: _id, ...curFields } = cur as unknown as Record<string, unknown>;
@@ -1030,6 +1130,34 @@ function keepOneUnit(v: Record<string, unknown>): void {
   }
 }
 
+/**
+ * A vendor or supplier code belongs to an outside service, as in the editor (rate-card.tsx saves
+ * them only for one). A row that names a vendor without saying whether the step goes out is an
+ * outside service (said so); a row the sheet marks in-house drops the vendor and code it carries.
+ */
+function vendorRules(
+  v: Record<string, unknown>,
+  cur: FinishingOpDto | undefined,
+  warnings: string[],
+): void {
+  const named = typeof v.vendor === "string" && v.vendor !== "";
+  const coded = typeof v.supplierCode === "string" && v.supplierCode !== "";
+  if (!named && !coded) return;
+  const outside = v.outsideService ?? cur?.outsideService;
+  if (outside === undefined || (v.outsideService === undefined && outside === false)) {
+    v.outsideService = true;
+    warnings.push(
+      `${named ? `vendor "${v.vendor}"` : "a supplier code"} given, so saved as an outside service`,
+    );
+  } else if (outside === false) {
+    delete v.vendor;
+    delete v.supplierCode;
+    warnings.push(
+      `marked in-house, so its ${named && coded ? "vendor and supplier code are" : named ? "vendor is" : "supplier code is"} not saved`,
+    );
+  }
+}
+
 /** A CSV with the template's header and no rows, for "Download a blank sheet". */
 export function templateCsv(kind: RateImportKind): string {
   return `${TEMPLATE_HEADERS[kind].join(",")}\r\n`;
@@ -1049,16 +1177,29 @@ export const EXPORT_HEADERS: Record<RateImportKind, string[]> = {
 };
 
 const money = (c: number | null) => (c === null ? "" : (c / 100).toFixed(2));
-const real = (n: number | null) =>
-  n === null ? "" : /e/i.test(String(n)) ? n.toFixed(12).replace(/\.?0+$/, "") : String(n);
+/**
+ * A number as plain decimal digits, never exponent form ("1.2345678e-7" -> "0.00000012345678"),
+ * because readNumber refuses exponents. Every digit String(n) has is kept, so an exported value
+ * reads back as the same number; a fixed number of decimals rounded small rates off.
+ */
+export function plainDecimal(n: number): string {
+  const s = String(n);
+  const m = /^(-?)(\d+)(?:\.(\d+))?e([+-]\d+)$/i.exec(s);
+  if (!m) return s;
+  const [, sign, int = "", frac = "", exp = "0"] = m;
+  const digits = int + frac;
+  const point = int.length + Number(exp);
+  const body =
+    point <= 0
+      ? `0.${"0".repeat(-point)}${digits}`
+      : point >= digits.length
+        ? digits + "0".repeat(point - digits.length)
+        : `${digits.slice(0, point)}.${digits.slice(point)}`;
+  return sign + body;
+}
+const real = (n: number | null) => (n === null ? "" : plainDecimal(n));
 const yesNo = (b: boolean) => (b ? "yes" : "no");
 const int = (n: number | null) => (n === null ? "" : String(n));
-
-/** One CSV field: quoted when needed; text a spreadsheet would run as a formula gets an apostrophe. */
-export function csvField(v: string): string {
-  const safe = /^[=+\-@\t\r]/.test(v) && !/^-?\d+(\.\d+)?$/.test(v) ? `'${v}` : v;
-  return /[",\r\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
-}
 
 function exportCells(kind: RateImportKind, r: Existing): string[] {
   if (kind === "machines") {
@@ -1115,6 +1256,8 @@ function exportCells(kind: RateImportKind, r: Existing): string[] {
     money(f.perPartCents),
     money(f.lotChargeCents),
     yesNo(f.outsideService),
+    f.vendor ?? "",
+    f.supplierCode ?? "",
     int(f.leadDays),
     yesNo(f.active),
   ];

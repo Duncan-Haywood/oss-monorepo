@@ -69,6 +69,10 @@ export const INDUSTRIES = {
       'cnc-machining-quote-calculator', 'job-shop-scheduler', 'laser-cutting-engraving-job-price-calculator', 'powder-coating-job-price-calculator',
       'mobile-welding-job-price-calculator', 'spc-control-charts', 'assembly-line-balancer', 'dxf-nesting', '3d-print-price-calculator',
       'machine-shop-guides',
+      // Added 2026-11-30: a gauge study is the measurement-system check a machine shop's
+      // quality person runs, and CMMC Workspace's Gauges tab keeps the same gauges'
+      // calibration (ISO 9001 7.1.5). Its shelf is research-algorithms, so no token rule reaches it.
+      'gage-rr',
     ],
     tokens: ['cnc', 'machining', 'cmmc', 'as9100', 'dfars', 'itar', 'fabrication', 'fabricator', 'manufacturing', 'manufacturer'],
     tokenCategories: BUSINESS_CATEGORIES,
@@ -88,6 +92,10 @@ export const INDUSTRIES = {
       'bid-leveling-worksheet', 'contractor-bid-readiness', 'experience-mod-calculator', 'fixed-bid-overrun-forecaster',
       'handyman-minimum-job-calculator', 'hvac-repair-tier-price-calculator', 'job-margin-variance', 'plumber-flat-rate-price-calculator',
       'project-estimate-calibrator', 'quote-margin-check', 'coi-expiry-gap-checker', 'trade-bid-studio',
+      // Added 2026-11-30, both read from their pages: the crew-hour cost of a trade contractor
+      // (trades-paid shelf, which also holds farm and freelance tools, so it is not mapped whole),
+      // and the TRIR/DART figures a GC's prequalification form asks a subcontractor for.
+      'shop-rate-calculator', 'osha-trir-dart-calculator',
     ],
     subcategories: ['trades-mep', 'trades-roof', 'trades-openings', 'trades-interior', 'trades-site'],
     tokens: [
@@ -125,6 +133,10 @@ export const INDUSTRIES = {
 export const PAGE_DOORS = {
   trades: 'construction',
   marketplace: 'online-sellers',
+  // The "Machine & fabrication shops" shelf (build.mjs, CATEGORIES): CNC, laser, coating
+  // and nesting tools for the job shops Job Shop Quote and CMMC Workspace are for. Added
+  // 2026-11-30; until then the one shelf that is manufacturing by definition had no door.
+  'job-shops': 'manufacturing',
   'for-roofers': 'construction',
   'for-hvac': 'construction',
   'for-plumbers': 'construction',

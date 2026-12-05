@@ -5,7 +5,7 @@ import { type SubmittalToChase, submittalToChaseText } from "@shared/submittals"
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { api, orgPath } from "../lib/api";
-import { localToday } from "../pages/submittals";
+import { localToday } from "../lib/local-today";
 
 export function SubmittalsToChaseAlert({ orgId }: { orgId: string }) {
   const today = localToday();

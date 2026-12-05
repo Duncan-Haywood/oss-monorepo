@@ -3,8 +3,8 @@
 // optional outer limit, "and in any event within 90 days"). The cash report dates each unpaid application from them
 // (src/shared/cash-report.ts, payDueOn), and so does the QuickBooks invoice.
 import type { ProjectDetailDto } from "@shared/api/types";
-import { parseOuterLimitDays, parsePayTermsDays } from "@shared/cash-report";
 import type { PayTermsBasis } from "@shared/enums";
+import { parseOuterLimitDays, parsePayTermsDays } from "@shared/pay-dates";
 import { useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { api } from "../lib/api";

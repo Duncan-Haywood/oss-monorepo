@@ -137,8 +137,8 @@ def stale_check(s: dict) -> list[str]:
            "   merged since then stays listed here. Run"] if is_codeql(s) else
           [f"0. Check it is still there. {s['tool']} last saw it on `{s['commit'][:12]}` in the last",
            "   full-repo scan, so a fix merged since then stays listed until the next one. Run"]),
-        f"   `git fetch -q --depth=1 origin {s['commit']} main && git diff --stat {s['commit'][:12]} origin/main{path}`",
-        "   (fetching main too: a session's origin/main is as old as its clone):",
+        f"   `python3 platform/ci/fetch_ref.py main --days 2 && git diff --stat {s['commit'][:12]} origin/main{path}`",
+        "   (fetch_ref refreshes main without cutting the clone's history, as a depth-limited one would):",
         "   no output means the file is unchanged and the finding stands; otherwise read the",
         "   line on main first, and if an earlier fix removed it, take the next alert.",
     ]

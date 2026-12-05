@@ -99,38 +99,108 @@ export function homeFaq(ctx: SiteContext): readonly Faq[] {
   ];
 }
 
-/** A laptop-width still of the app (public/shots/), 1280 x 860, captured by apps/payapps `pnpm stills`. */
+/**
+ * A laptop-width still of the app (public/shots/), captured by apps/payapps `pnpm stills`: the whole
+ * 1280 x 860 viewport, or (job, cash) a 1000 px wide cut of the cards, so it reads two-up.
+ */
 interface WideShot {
   file: string;
   alt: string;
   caption: string;
+  /** Pixel size of the WebP; the unit test checks these against the file. */
+  width: number;
+  height: number;
+  /**
+   * The same card captured at a 390 px phone viewport (2x), shown instead on narrow screens, where
+   * the laptop still would shrink below half size. CSS size; the WebP is twice it.
+   */
+  phone?: { file: string; width: number; height: number };
 }
+
+/** Below this width the site's single column is narrower than about 600 px: show the phone still. */
+const PHONE_SHOT_MEDIA = "(max-width: 37.5rem)";
 
 const SHOT_PAY_APP: WideShot = {
   file: "pay-app-2-desktop.webp",
-  alt: "PayApps on a laptop: pay application #2 for the job Harbor Clinic Fit-out, period October 1 to 31, 2026. The continuation sheet lists four lines (rough-in, switchgear and panels, lighting fixtures, trim and close-out) with this period's work and stored materials typed in, and totals of $102,100.00 completed and stored to date and $10,210.00 retainage.",
+  alt: "PayApps on a laptop: pay application #2 for the job Harbor Clinic Fit-out, period October 1 to 31, 2026. The continuation sheet lists five lines (rough-in, switchgear and panels, lighting fixtures, trim and close-out, and exam-room circuits added by change order 1 at $9,500.00) with this period's work and stored materials typed in, and totals of $219,500.00 scheduled, $106,850.00 completed and stored to date and $10,685.00 retainage.",
   caption:
     "The continuation sheet (open it for full size). Type this month's work and stored materials on each line; completed to date, percent complete, balance to finish and retainage are worked out as you type.",
+  width: 1280,
+  height: 860,
 };
 
 const SHOT_JOB: WideShot = {
   file: "job-desktop.webp",
-  alt: "The job page for Harbor Clinic Fit-out (E-2409): GC Example Builders, contract $210,000.00, retainage 10%, original SOV locked because billing has started. The schedule of values lists rough-in $84,000.00, switchgear and panels $62,000.00, lighting fixtures $41,000.00 and trim, test and close-out $23,000.00, total $210,000.00, with buttons for the Procore subcontractor SOV, the GCPay SOV (Excel) and the Trimble Pay SOV, and a form to add a change order below.",
+  alt: "Two cards from the job page for Harbor Clinic Fit-out. Pay applications: #1 for September 1 to 30, 2026, paid, $52,560.00; #2 for October 1 to 31, draft, $43,605.00. Schedule of values, original and current with approved change orders: rough-in $84,000.00, switchgear and panels $62,000.00, lighting fixtures $41,000.00, trim, test and close-out $23,000.00, and line 5, exam-room circuits from a change order, $0.00 original and $9,500.00 current; totals $210,000.00 original and $219,500.00 current, each line at the job's 10% retainage, with buttons for the Procore subcontractor SOV, the GCPay SOV (Excel) and the Trimble Pay SOV.",
   caption:
-    "The job: its schedule of values, locked once the first application went out, the exports GC portals ask for, and change orders below.",
+    "The job: every application with its status and amount due, and the schedule of values with each line's original and current value, so a line a change order opened shows where it came from.",
+  width: 1000,
+  height: 547,
 };
 
 const SHOT_CASH: WideShot = {
   file: "cash-desktop.webp",
-  alt: "The Cash and retainage report: owed on sent applications $0.00, retainage held $5,840.00, paid $52,560.00 of $52,560.00 applied, past due $0.00, and one row for Harbor Clinic Fit-out, 27.8% complete, with $5,840.00 retainage held. A form below sets up a weekly email of money to chase.",
+  alt: "The Cash and retainage report: owed on sent applications $0.00, retainage held $5,840.00, retainage on finished jobs $0.00, paid $52,560.00 of $52,560.00 applied, past due $0.00, expected in the next 30 days $0.00, and one row for Harbor Clinic Fit-out (Example Builders, last #1 paid): contract $210,000.00, 27.8% complete, owed $0.00, $5,840.00 retainage held.",
   caption:
     "Cash and retainage across every job: application #1 is paid, so what is left is the 10% held on it, and the report says how long it has been held.",
+  width: 1000,
+  height: 510,
 };
+
+const SHOT_CHANGE_ORDER: WideShot = {
+  phone: { file: "change-order-phone.webp", width: 374, height: 183 },
+  file: "change-order-desktop.webp",
+  alt: "The Change orders card for Harbor Clinic Fit-out: change order 1, exam-room circuits, $9,500.00 on new line 5, approved 2026-10-14, time not stated, with links to its PDF, its PDF with backup, its files and its history.",
+  caption:
+    "The change order log: CO 1 was approved on Oct 14, inside application #2's period, so its new line bills on #2 and the summary's line 2 shows +$9,500.00.",
+  width: 1000,
+  height: 119,
+};
+
+const SHOT_QUICKBOOKS: WideShot = {
+  phone: { file: "quickbooks-phone.webp", width: 374, height: 390 },
+  file: "quickbooks-desktop.webp",
+  alt: "The QuickBooks Online card on pay application #1 for Harbor Clinic Fit-out, with QuickBooks connected: invoice PAE-2409-01 to Example Builders, work billed with the item Contract Billing. Lines: 1 rough-in, floors 1–2, $33,600.00; 2 switchgear and panels, $24,800.00; retainage held, pay application #1, minus $5,840.00; total (line 8) $52,560.00. A note says the billing email on the invoice is ap@builders.example, the job's GC billing contact, so Send in QuickBooks emails it there, and a Send to QuickBooks button.",
+  caption:
+    "Application #1 as the invoice it becomes in QuickBooks: each line's work, the 10% retainage on its own line, and line 8 as the total. Nothing is sent until you press the button.",
+  width: 700,
+  height: 318,
+};
+
+const SHOT_QUICKBOOKS_SENT: WideShot = {
+  phone: { file: "quickbooks-sent-phone.webp", width: 374, height: 199 },
+  file: "quickbooks-sent-desktop.webp",
+  alt: "The same QuickBooks Online card after pressing Send: sent as invoice PAE-2409-01 for $52,560.00, with the date it was sent. Under Payments received, the GC's check 10418 for $52,560.00 is marked In QuickBooks, applied to that invoice.",
+  caption:
+    "After the button: the invoice is in QuickBooks, and the GC's check 10418, recorded once in PayApps, is applied to it there, so the invoice's open balance in QuickBooks matches PayApps without typing the payment twice.",
+  width: 700,
+  height: 171,
+};
+
+const SHOT_LIEN_WAIVERS: WideShot = {
+  file: "lien-waivers-desktop.webp",
+  alt: "The Lien waivers card on pay application #1, paid. A notice reads: this application is paid: the unconditional progress waiver below is saved but not marked sent; send it and mark it sent. Two waivers are listed for Arizona: conditional, progress, $52,560.00, sent 2026-09-30 with the application; unconditional, progress, $52,560.00, draft, with a sent-on date to set when marking it sent; each with a PDF link. Below (on the laptop still), the Arizona statutory form (Unconditional Waiver and Release on Progress Payment, Ariz. Rev. Stat. § 33-1008) with its blanks prefilled from the job: project Harbor Clinic Fit-out, job number E-2409, owner Example Health, the GC Example Builders, company Example Electric LLC, progress payment received $52,560.00, through September 30, 2026.",
+  caption:
+    "Lien waivers on application #1: the conditional waiver is marked sent on Sep 30, the day it went out with the application, and with the check recorded the card asks for the unconditional one, drafted on Arizona's statutory form for the amount actually paid.",
+  width: 796,
+  height: 823,
+  phone: { file: "lien-waivers-phone.webp", width: 374, height: 343 },
+};
+
+/** A feature's still or stills, in order. */
+function featureShots(ctx: SiteContext, f: Feature): Html[] {
+  if (!f.shot) return [];
+  return (Array.isArray(f.shot) ? f.shot : [f.shot]).map((s) => wideShot(ctx, s));
+}
 
 function wideShot(ctx: SiteContext, s: WideShot): Html {
   const src = href(ctx, `/shots/${s.file}`);
+  const img = html`<img src="${src}" width="${String(s.width)}" height="${String(s.height)}" loading="lazy" decoding="async" alt="${s.alt}">`;
+  const pic = s.phone
+    ? html`<picture><source media="${PHONE_SHOT_MEDIA}" srcset="${href(ctx, `/shots/${s.phone.file}`)} 2x" width="${String(s.phone.width)}" height="${String(s.phone.height)}">${img}</picture>`
+    : img;
   return html`<figure class="shot shot-wide">
-      <a class="shot-link" href="${src}"><img src="${src}" width="1280" height="860" loading="lazy" decoding="async" alt="${s.alt}"></a>
+      <a class="shot-link" href="${src}">${pic}</a>
       <figcaption>${s.caption}</figcaption>
     </figure>`;
 }
@@ -147,13 +217,25 @@ function appShots(ctx: SiteContext): Html {
   <div class="shots">
     ${wideShot(ctx, SHOT_PAY_APP)}
     <figure class="shot shot-phone">
-      <img src="${href(ctx, "/shots/pay-app-2-summary-phone.webp")}" width="358" height="569" loading="lazy" decoding="async" alt="The application summary on a phone: contract sum $210,000.00, completed and stored to date $102,100.00, retainage $8,980.00 on completed work and $1,230.00 on stored materials, less previous certificates $52,560.00, current payment due $39,330.00.">
+      <img src="${href(ctx, "/shots/pay-app-2-summary-phone.webp")}" width="358" height="569" loading="lazy" decoding="async" alt="The application summary on a phone: original contract sum $210,000.00, net change by change orders $9,500.00, contract sum to date $219,500.00, completed and stored to date $106,850.00, retainage $9,455.00 on completed work and $1,230.00 on stored materials, less previous certificates $52,560.00, current payment due $43,605.00.">
       <figcaption>The summary on a phone, for checking the numbers from the truck before you send it.</figcaption>
     </figure>
   </div>
   <div class="shots shots-pair">
     ${wideShot(ctx, SHOT_JOB)}
     ${wideShot(ctx, SHOT_CASH)}
+  </div>
+  <div class="shots shots-single">
+    ${wideShot(ctx, SHOT_CHANGE_ORDER)}
+  </div>
+  <h3 id="shots-crew-h" class="shots-sub">On the Crew plan: lien waivers and QuickBooks</h3>
+  <p>Application #1 again, after the GC's check came in. The unconditional waiver it now needs is drafted on Arizona's statutory form, and the invoice and the payment go to QuickBooks Online without typing either twice. See <a href="${href(ctx, PAGES.pricing.path)}">pricing</a> for what each plan includes.</p>
+  <div class="shots shots-pair" aria-labelledby="shots-crew-h">
+    ${wideShot(ctx, SHOT_LIEN_WAIVERS)}
+    <div class="shots-stack">
+      ${wideShot(ctx, SHOT_QUICKBOOKS)}
+      ${wideShot(ctx, SHOT_QUICKBOOKS_SENT)}
+    </div>
   </div>
 </section>`;
 }
@@ -170,6 +252,7 @@ function home(ctx: SiteContext): BuiltPage {
     <h1>The monthly pay app, without the spreadsheet scramble.</h1>
     <p class="lede">${PRODUCT_NAME} is ${l.open ? "a hosted pay-application tool" : "a pay-application tool we are building"} for subcontractors: your schedule of values, retainage, change orders and lien waivers in one place, so each month's pay app is a review instead of a rebuild.</p>
     <p class="cta-row">${primaryCta(ctx, "home")} <a class="link-strong" href="${href(ctx, PAGES.features.path)}">${l.open ? "See what it does" : "See what we're building"}</a></p>
+    <p class="hero-jump"><a href="#shots-h">See it in the app: screenshots of a sample job</a></p>
     </div>
     ${examplePanel()}
   </div>
@@ -266,8 +349,8 @@ interface Feature {
   status: FeatureStatus;
   body: string;
   bullets: readonly string[];
-  /** A still of this part of the app, shown under the bullets. */
-  shot?: WideShot;
+  /** A still of this part of the app, shown under the bullets; several show in order (before, after). */
+  shot?: WideShot | readonly WideShot[];
 }
 
 export const STATUS_LABEL: Record<FeatureStatus, string> = {
@@ -287,7 +370,7 @@ export const FEATURES: readonly Feature[] = [
     bullets: [
       "Import your own .xlsx, CSV or PDF bid breakdown (a PDF printed from Excel or an estimating program, or a scan: a searchable PDF's text layer is read, and a scan of pictures only, even one fed in sideways or upside down, is read by OCR in your browser, up to ten pages, with a note to check it against the paper): the file is read in your browser and never uploaded, title blocks, division headings, subtotals and totals are left out (each listed with its row), and the sheet's own total is checked against its lines and the contract sum",
       "Or paste rows from Excel or Google Sheets, copy another job's lines, or type them in",
-      "Starting mid-job? Enter your last application from the old spreadsheet or software as the opening balance and carry on from the next number",
+      "Starting mid-job? Enter your last application from the old spreadsheet or software as the opening balance and carry on from the next number, or fill it from that application's continuation sheet (.xlsx or CSV, read in your browser): work completed per line, line 6 and line 5a, and retainage already released on a finished line, each shown for you to check before saving",
       "GC on Procore asking for a detailed subcontractor SOV? Choose the CSV template the GC's commitment gives you, place each of your lines under one of their positions, see the totals against theirs, and download the filled template to import; save the placement with the job for the monthly Procore invoice. Columns and the GC's cells are kept as they are; built from Procore's published instructions, not yet tried on a live Procore project",
       "GC on GCPay asking for your schedule of values breakdown? Download it as the Excel file GCPay's Upload button takes (Item Number, Description and Value, base contract only, as GCPay's subcontractor guide sets out), with a check that the lines add up to the contract amount before GCPay refuses the submission. Built from GCPay's published subcontractor guide, not yet tried on a live GCPay project",
       "Unit-price contracts: give a line its quantity, unit and unit price (3,400 LF of curb at $18.25) and bill it each month by the quantity installed. The dollars are always quantity × unit price to the cent, the quantity to date is on the screen, the CSV and the PDF, and GCPay's five-column unit-price SOV (Units, Unit Description, Unit Value) downloads from the same job",
@@ -305,11 +388,10 @@ export const FEATURES: readonly Feature[] = [
       "Summary page: original contract sum, net change by change orders, total completed and stored to date, retainage, less previous certificates, current payment due",
       "PDF in a familiar application-and-continuation-sheet layout (our own layout, not an AIA document), plus CSV",
       "Draft, submitted, certified and paid, with the GC's certified amount where it differs; history that can't be rewritten",
-      "Lender, title company or owner asking for a contractor's sworn statement (the Illinois and Michigan kind)? The job's sworn statement page lists everyone who supplied labor or material, prefilled from its purchase orders and subcontracts, checked against the contract sum and the pay app's amount due, and prints as a PDF with a jurat for the notary. The list of parties and what each was paid is saved with the job, so next month's statement starts from this month's on any computer. Which statement a draw needs, and whether it is complete, is yours to check",
+      "Lender, title company or owner asking for a contractor's sworn statement (the Illinois and Michigan kind)? The job's sworn statement page lists everyone who supplied labor or material, prefilled from its purchase orders and subcontracts, checked against the contract sum and the pay app's amount due, and prints as a PDF with a jurat for the notary. The list of parties and what each was paid is saved with the job, so next month's statement starts from this month's on any computer. Each statement you print is kept with its pay application, so last month's prints again exactly as it was sent, and next month's is checked against it for a party dropped or paid to date going down. Which statement a draw needs, and whether it is complete, is yours to check",
       "GC wants it notarized? Turn on the notary block for that job and the summary page carries a jurat with blanks and a seal box under your signature",
       "Attach the backup to each pay app: stored-material invoices, certified payroll, insurance certificates, photos, the signed copy the GC returns",
-      "Keep your certificates of insurance (general liability, auto, workers' comp, umbrella and others) with their policy dates: a note on the projects page 30 days before one expires, and a warning on any draft pay app dated on or after an expiry, or within 30 days before it, so a lapsed certificate doesn't hold up the payment. Tick which jobs' GCs hold each certificate: the renewal then lists every GC to send it to, drafts the email to each one from the certificate's details (you attach the PDF and send it from your own mail), and each pay app says whether its GC has the certificate on file. Type what each job's subcontract requires (coverages, minimum limits, additional insured, waiver of subrogation, primary and non-contributory, whether an umbrella may count), or read it from the subcontract's insurance exhibit PDF in your browser, each value shown with the sentence it came from for you to check, and each requirement shows as met or as a gap in words, on the job and on its draft pay app. It checks what you typed from the certificate, not the policy itself",
-      "Keep your other compliance papers beside them: contractor's licenses by state with class and number, business license, W-9 (the date you signed it; the tax ID number is never a typed field), bonding letter, safety program, EMR letter, OSHA 300A summary and DBE/MBE/WBE certifications. Keep each one's file with it (the license card, the bonding letter PDF, and the signed W-9 only if you choose) and add it to a pay application's backup in one click. The same 30-day note and pay app warning when one with an expiry date is about to lapse, and the whole list as text to paste into a GC's prequalification form. It reads what you type and does not check a license with the state board",
+      "Certificates of insurance, licenses and your other compliance papers, with their expiry warnings on the pay app, are under Insurance certificates and Licenses and compliance documents, below",
       "One PDF to send the GC: the application, an index of every attached file and the page it starts on, then the PDF and photo backup, every page numbered (files a PDF can't hold, like spreadsheets, are listed to send separately); change orders get the same packet with their pricing backup",
     ],
   },
@@ -329,7 +411,11 @@ export const FEATURES: readonly Feature[] = [
     title: "Change orders",
     status: "built",
     body: "Approved change orders add to or deduct from existing lines, or create new ones, and flow into the next pay app, counted in the period they were approved so the summary page matches the GC's records.",
-    bullets: ["The change-order log per job, with approval dates"],
+    bullets: [
+      "The change-order log per job, with approval dates",
+      "Type what the change adds to your cost next to its price: when the GC approves it, the line's job-cost budget moves by that amount (by labor, material and the rest when it came from a revised takeoff), so new scope is not reported as an overrun",
+    ],
+    shot: SHOT_CHANGE_ORDER,
   },
   {
     id: "rfis",
@@ -359,23 +445,82 @@ export const FEATURES: readonly Feature[] = [
   },
   {
     id: "lien-waivers",
+    shot: SHOT_LIEN_WAIVERS,
     title: "Lien waivers per pay app",
     status: "built",
-    body: "Track the waiver each payment needs (conditional or unconditional, progress or final), prefilled from the job and the amount, and marked sent. Crew plan and up.",
+    body: "Track the waiver each payment needs (conditional or unconditional, progress or final), prefilled from the job and the amount, and marked sent on the day it went out. Crew plan and up.",
     bullets: [
       "Prints the state's statutory form where we have checked the text against the statute: Arizona, California, Florida, Georgia, Michigan, Mississippi, Nevada, Texas, Utah and Wyoming, plus Missouri's residential final waiver and Massachusetts' partial waiver and subordination of lien (its pay-app lines filled from the application); a general form in states with no statutory form",
       "Once a payment arrives, a reminder for the unconditional waiver you now owe, for the amount actually paid",
-      "The lien deadline on every job (every plan): the last day to record a mechanics lien in Arizona, California, Colorado, Florida, Georgia, Michigan, Minnesota, Nevada, New York, North Carolina, Ohio, Oregon, Texas, Utah, Virginia or Washington, from the property's state and your last day on site, with the statute cited, and a warning on the cash page and in the weekly email 45 days ahead on any job that still owes you money",
-      "Public jobs (every plan): on a federal job, the Miller Act payment bond dates in place of a lien date (the 90-day notice to the prime and the one-year limit on the suit, 40 U.S.C. § 3133(b)), and in Crew and up the 90-day notice itself drafted from the job (the unpaid amount with retainage, the sub you worked for, your last day) and printed as a PDF; on a state or local job, the state's payment bond claim steps (the notices and the suit limit) dated from your last day and the public body's acceptance in Texas, Florida, New York, Virginia, Washington, Arizona, North Carolina and Ohio, and your retainage checked against the state's cap on public work in 25 states, with the statute linked",
-      "Preliminary notices from the job page where the statute sets the wording or contents: California (private works), Florida's Notice to Owner, Texas' notices of claim and Wyoming so far, prefilled from the job",
-      "Texas: the § 53.056 notice of claim for unpaid labor or materials and the § 53.057 notice of claim for unpaid retainage, word for word, with the 15th-of-the-month date for each unpaid month (rolled past weekends and Texas legal holidays), the retainage notice's 30 days and the lien affidavit dates; the months read from the job's unpaid pay apps, a log of each notice sent, and a reminder on the cash page and in the weekly email before each month's date; save the day your contract (or the GC's) ended and the retainage notice and retainage lien affidavit get their own reminder while retainage is held",
-      "Florida: the § 713.06 Notice to Owner word for word, with the 45-day last day to serve it and the 40-day last day to mail it so service counts on mailing (§ 713.18), from the day you first furnished work; record each notice and copy served (owner, contractor, the notice of commencement's designee) with how and when it went, see when each counts as served, and get a reminder on the cash page and in the weekly email until the owner has one",
-      "California: record each preliminary notice you give, see the 20-day deadline from the day you first furnished work, get a reminder until the owner and GC have one, print the § 8118 proof of notice declaration, and keep the mailing receipt and return receipt with each notice",
+      "Lien deadlines, preliminary notices and public-job bond claims are under Lien deadlines and notices, below (the deadlines on every plan)",
       "We don't tell you which waiver to sign or what it means for your rights: that is a question for your attorney",
     ],
   },
   {
+    id: "lien-deadlines",
+    title: "Lien deadlines and notices",
+    status: "built",
+    body: "Every job shows the last day to protect your right to be paid: the mechanics lien deadline on a private job, the Miller Act bond dates on a federal one, and the state's payment bond claim steps on a state or local one, each dated from the job's state and your last day on site, with the statute cited. The deadlines are on every plan; the notices printed from the job and their logs are Crew and up.",
+    bullets: [
+      "The last day to record a mechanics lien in thirty-two states and the District of Columbia (Alabama, Alaska, Arizona, California, Colorado, Delaware, Florida, Georgia, Idaho, Kansas, Kentucky, Maine, Maryland, Michigan, Minnesota, Montana, Nebraska, Nevada, New York, North Carolina, North Dakota, Ohio, Oregon, Pennsylvania, Rhode Island, South Carolina, South Dakota, Texas, Utah, Virginia, Washington and Wyoming, and the District of Columbia), from the property's state and your last day on site, with the statute cited",
+      "A warning on the cash page and in the weekly email 45 days ahead on any job that still owes you money, so a deadline is not found the week it passes",
+      "Every deadline in the calendar you already use: a private link you subscribe to from Google Calendar, Outlook or Apple Calendar puts each job's lien or bond claim date there with a two-week reminder, beside the payment due dates by your pay terms, insurance and license expiry dates, RFIs and submittals due back, and punch list and close-out items due. It updates by itself, and making a new link stops the old one",
+      "Act-by dates step back past weekends and observed federal holidays, when the recorder or clerk is closed, and the job page says which holiday moved the date; state-only holidays are not counted, so check your county's",
+      "Federal jobs: the Miller Act dates in place of a lien date (the 90-day notice to the prime and the one-year limit on the suit, 40 U.S.C. § 3133(b)); in Crew and up the 90-day notice drafted from the job (the unpaid amount with retainage, the sub you worked for, your last day) as a PDF, a log of each notice sent with its delivery date, and the mailing and return receipts kept with each notice. A notice delivered in time moves the job on to the suit date",
+      "State and local public jobs: the state's payment bond claim steps (the notices and the suit limit; in Kentucky, its lien on public funds) dated from your last day and the public body's acceptance in forty states and the District of Columbia, with the next step on the cash page and in the weekly email 45 days ahead, and your retainage checked against the state's cap on public work in thirty-one states, with the statute linked",
+      "Preliminary notices printed from the job page where the statute sets the wording or the form, prefilled from the job: Arizona's preliminary twenty day notice, California's preliminary notice (private works), Florida's Notice to Owner, Michigan's and Ohio's notices of furnishing, Texas' notices of claim and Wyoming's notice of right to lien",
+      "California: record each preliminary notice you give, see the 20-day deadline from the day you first furnished work, get a reminder until the owner and GC have one, print the § 8118 proof of notice declaration, and keep the mailing receipt and return receipt with each notice",
+      "Florida: the § 713.06 Notice to Owner word for word, with the 45-day last day to serve it and the 40-day last day to mail it so service counts on mailing (§ 713.18), from the day you first furnished work; record each notice and copy served (owner, contractor, the notice of commencement's designee) with how and when it went, see when each counts as served, keep its mail log, tracking record or returned envelope with it, and get a reminder on the cash page and in the weekly email until the owner has one; then the § 713.08 claim of lien word for word, drafted from the job (the total value and the amount unpaid from your sent pay apps, the first and last days you furnished, and the Notice to Owner and copies you recorded), with the 90-day last day to record it",
+      "Texas: the § 53.056 notice of claim for unpaid labor or materials and the § 53.057 notice of claim for unpaid retainage, word for word, with the 15th-of-the-month date for each unpaid month (rolled past weekends and Texas legal holidays), the retainage notice's 30 days and the lien affidavit dates; the months read from the job's unpaid pay apps, a log of each notice sent with its receipts, and a reminder on the cash page and in the weekly email before each month's date",
+      "Not yet: counting the 20 or 21 days on the job and a log of notices served for Arizona, Michigan and Ohio (they print, but you track the date yourself), and lien deadlines in the states not listed",
+      "We work out dates from what the statute says and the dates you enter; we don't tell you whether you have lien or bond rights on a job or how to file. That is a question for your attorney",
+    ],
+  },
+  {
+    id: "insurance",
+    title: "Insurance certificates",
+    status: "built",
+    body: "Keep the certificates of insurance your GCs ask for, typed from each certificate with its policy dates and limits. PayApps warns you before one lapses, tells you which GCs to send the renewal to, and checks each job's subcontract insurance requirements against what is on file. Every plan.",
+    bullets: [
+      "Keep your certificates of insurance (general liability, auto, workers' comp, umbrella and others) with their policy dates: a note on the projects page 30 days before one expires, and a warning on any draft pay app dated on or after an expiry, or within 30 days before it, so a lapsed certificate doesn't hold up the payment. Tick which jobs' GCs hold each certificate: the renewal then lists every GC to send it to, drafts the email to each one from the certificate's details (you attach the PDF and send it from your own mail), and each pay app says whether its GC has the certificate on file. Type what each job's subcontract requires (coverages, minimum limits, additional insured, waiver of subrogation, primary and non-contributory, whether an umbrella may count), or read it from the subcontract's insurance exhibit PDF in your browser, each value shown with the sentence it came from for you to check, and each requirement shows as met or as a gap in words, on the job and on its draft pay app. It checks what you typed from the certificate, not the policy itself",
+      "Each certificate keeps its files: the certificate PDF your agent sends (usually an ACORD 25), the additional insured and waiver of subrogation endorsements and the policy pages, up to 10 a certificate, taken with a phone camera if need be; a draft pay app lists them, each one click from its backup packet",
+      "A job's insurance requirement shows as met (by which certificate, and whether the umbrella made up the limit) or as a gap with each reason in words: no certificate, expired, not yet started, a limit below the requirement with both figures, a limit not typed (never assumed met), or an endorsement not shown",
+      "Reading the subcontract's insurance exhibit happens in your browser and nothing is uploaded: a PDF (a scan through in-browser OCR), a text file or pasted text; limits set by contract size are picked by the job's original contract sum, and nothing is saved until you check it and press Save",
+      "The weekly email lists every certificate expired or expiring within 30 days, soonest first, with the GCs that hold it",
+      "It reads what you typed from the certificate, not the policy, and it does not tell you whether your coverage meets a contract or the law: that is a question for your insurance agent or attorney",
+    ],
+  },
+  {
+    id: "compliance-documents",
+    title: "Licenses and compliance documents",
+    status: "built",
+    body: "Keep the papers a GC asks for besides insurance in one place: contractor's licenses, business license, W-9, bonding letter, safety program, EMR letter, OSHA 300A summary and DBE/MBE/WBE certifications, with their files and expiry dates. PayApps warns you before one lapses and puts them in a pay app's backup in one click. Every plan.",
+    bullets: [
+      "Contractor's licenses by state with class, number and issuing board, plus business license, W-9, the surety's bonding letter (capacity as you typed it), safety program, EMR letter, OSHA 300A summary, DBE/MBE/WBE certification and anything else a GC asks for",
+      "An expiry date is optional (a W-9 has none and is never warned about); with one, a note on the projects page 30 days before it lapses and a warning on any draft pay app dated on or after it, or within 30 days before it",
+      "Each document keeps up to 10 files (the license card or board printout, the bonding letter PDF, the EMR letter), and a draft pay app offers them as backup, an expired or expiring one marked",
+      "A W-9 never keeps its number as a typed field, since that number is your EIN or SSN; its signed file is kept only if you tick that you choose to",
+      '"For a prequalification form" lists every active document as text to paste into a GC\'s subcontractor prequalification form, licenses first, an expired one marked EXPIRED',
+      "It reads what you typed and does not check a license with the state board or tell you which licenses a job needs: ask the board or your attorney",
+      "The OSHA 300 injury log, the 300A summary and the 301 incident reports are their own section: see OSHA recordkeeping below",
+    ],
+  },
+  {
+    id: "osha-log",
+    title: "OSHA recordkeeping",
+    status: "built",
+    body: "Keep the OSHA 300 injury and illness log for every job on one company log, print the 300A summary to sign and post, write each case's 301 incident report, and download the 300A as the file OSHA's Injury Tracking Application takes. Whether a case is recordable stays your call, and PayApps files nothing with OSHA. Every plan, editors only.",
+    bullets: [
+      "The OSHA 300 log: every job's injury and illness cases on one company log, privacy concern cases shown as \"Privacy case\", day counts capped at 180, the year's 300A totals, the dates to post (February 1 to April 30) and, at 20 or more employees in construction, to file by March 2, each rule quoted from 29 CFR part 1904. For that filing, the 300A as the CSV OSHA's Injury Tracking Application takes by file upload, checked against OSHA's data dictionary before you download it, with your EIN typed for the file and never saved. Whether a case is recordable is your call; PayApps files nothing with OSHA. Editors only",
+      "The OSHA 301 incident report for each case: all eighteen numbered fields of OSHA's Form 301 under their own numbers, the name, case number and date taken from the log, the facility asked only when treatment was away from the worksite and the date of death only for a death, a warning when a name, phone number or Social Security number is typed where OSHA asks for none (fields 14 to 17), and a PDF in two copies: the whole report for the employee, and the case section only for an authorized employee representative (29 CFR 1904.35)",
+      "The 300A summary as a one-page PDF to sign and post: the log's totals under the 300's column letters, your establishment, industry, NAICS code, average employees and hours worked, and the executive's certification with a line to sign, marked as a draft while anything it needs is missing",
+      "Who has to keep the log (more than ten employees last year) and who files electronically (the 300A at 20 to 249 employees in construction, or 250 or more), shown from the year's facts you type, construction codes only",
+      "It keeps what you type and prints it in OSHA's layout; it does not decide whether a case is recordable or file anything with OSHA. Ask your safety consultant, insurer or OSHA's own guidance for that call",
+    ],
+  },
+  {
     id: "quickbooks",
+    shot: [SHOT_QUICKBOOKS, SHOT_QUICKBOOKS_SENT],
     title: "QuickBooks Online",
     status: "built",
     body: "Send each pay app to QuickBooks Online as an invoice to the GC, with retainage on its own line to a retainage receivable account, so receivables match what you billed. Crew plan and up.",
@@ -404,8 +549,12 @@ export const FEATURES: readonly Feature[] = [
     bullets: [
       "Budget, cost to date and what is left on every line, with cost percent next to billed percent",
       "Each line's budget split into labor, material, equipment, subcontract and other, against the costs entered in each, so labor running over shows even when the line total looks fine",
+      "An approved change order moves the budgets of the lines it changes by the cost it states, so a $9,200 extra is not read as a $9,200 overrun; a line with no budget yet is left for you to set",
       "When a line's budget no longer holds, the project manager types a cost to complete and the estimate, percent complete and projected profit follow it",
       "Purchase orders and lower-tier subcontracts per job: put each invoice against one, see what is still open, and the estimate never drops below cost plus open commitments",
+      "A subcontract whose sub's general liability or workers' compensation certificate is missing, expired or expiring says so on the job, and the cost form says it again before you enter that sub's invoice, so a payment to an uninsured sub is a choice, not an accident",
+      'One list of your subs and suppliers across every job: a company saved two ways ("ABC Supply" and "abc supply, inc.") is flagged and merged into one spelling in a click, on your jobs and on the lines of your open bids, so its spend, lower-tier waivers and insurance check count as one company; no amount or date changes. Typing a new PO, subcontract or cost, the vendor box suggests those names and offers your spelling of a typed one, as do the lower-tier waiver list and the sub certificate form',
+      "Bills and purchase orders imported from QuickBooks come in under the name you keep for that vendor, matched by QuickBooks' vendor id, so a merge or rename here holds even after the bookkeeper renames the vendor in QuickBooks",
       "A WIP schedule across your jobs: percent complete by cost, earned revenue, over and under billing, projected gross profit",
       "CSV for your accountant and a PDF of the WIP schedule for your surety or bank; it is a working schedule, not a financial statement",
       "Crew plan and up",
@@ -531,8 +680,9 @@ export const FEATURES: readonly Feature[] = [
     body: "Price the bid from cost lines (labor, material, equipment, subcontract, other) rolled up into bid items, with markup set per category and sales tax on material. Send the GC a proposal PDF, and when you win, the bid starts the job: its bid items become the schedule of values you bill against.",
     bullets: [
       "Bring in the bid sheet you already keep: an .xlsx or CSV, a supplier's quote, a takeoff material list, or rows pasted from Excel or Google Sheets. It is read in your browser and never uploaded",
-      "Columns are found by their headers, a unit cost per category (material, labor, equipment, sub) gives one line each, and totals and unreadable rows are left out with the reason",
+      "Columns are found by their headers, a unit cost per category (material, labor, equipment, sub) gives one line each, and totals and unreadable rows are left out with the reason. A Supplier or Vendor column, or the one name typed for a supplier's quote, goes on the material, equipment and sub lines, so the won bid's purchase orders and subcontracts need no retyping. A name already on your jobs is matched however it was typed (\"abc supply, inc.\" is your ABC Supply), so one company gets one order, and one click puts your spelling on every line of the bid that names that company",
       "Nothing is guessed: a line with no price comes in at $0 and is marked to be priced, and a unit cost worked out from a total is marked for you to check",
+      "Plans revised? Compare the re-run takeoff with the bid: what was added, taken off or changed quantity, priced at the bid's own unit costs, tax and markup, with each bid item's labor scaled to its material if you choose. An open bid takes the revised lines; a won one becomes a pending change order on the job's matching lines",
       "A company price list: material prices, labor and equipment rates and sub quotes typed once, or read from a supplier's price sheet, and picked into any estimate. Save an estimate's lines to the list, and bring an older bid up to the list's prices before you send it",
       "Add and deduct alternates, numbered on the proposal with a box for the GC to tick; when you win, the accepted ones decide the job's schedule of values",
       "The proposal shows prices only, with includes, excludes, the date it lapses and an acceptance block; your costs and markup stay yours",
@@ -548,8 +698,9 @@ export const FEATURES: readonly Feature[] = [
     bullets: [
       "Labor by trade with workers and hours, material with quantities and units, equipment hours; rates can wait until the office prices it",
       "The GC's representative signs on the screen (or on paper); once signed, the work and the quantities are locked, and rates and markups can still be set",
+      "Super already left the site? Email them a link: they read the work and quantities (no prices) on their phone and sign with a finger. The link works once, for 14 days, and stops working if the quantities change; you get an email when it is signed, they get their own copy of what they signed with the ticket as a PDF, and you are reminded two days before an unsigned link expires",
       "Labor, material and equipment markups, each on its own subtotal, carried to the next ticket; rates already used on the job fill in on request",
-      "A rate sheet per job from the subcontract's T&M terms (labor by trade, equipment, material, markups), drafted from the job's tickets in one click; a ticket priced off the sheet says so before it goes to the GC",
+      "A rate sheet per job from the subcontract's T&M terms (labor by trade, equipment, material, markups), drafted from the job's tickets in one click; a ticket priced off the sheet says so before it goes to the GC; a company default sheet covers every job whose subcontract sets no rates of its own",
       "Signed tickets not on a change order yet are listed in the weekly money-to-chase email, job by job, with the oldest work date",
       "Signed, priced tickets become one pending change order on an existing or new schedule-of-values line, and count in pay apps once the GC approves it",
       "The job's headline figure: signed work not yet on a change order, with the oldest ticket's date",
@@ -617,7 +768,7 @@ function features(ctx: SiteContext): BuiltPage {
     <h2>${f.title}</h2>
     <p>${f.body}</p>
     <ul>${f.bullets.map((b) => html`<li>${b}</li>`)}</ul>
-    ${f.shot ? wideShot(ctx, f.shot) : ""}
+    ${featureShots(ctx, f)}
     ${moduleLink(ctx, f.id)}
   </section>`,
   )}
@@ -680,7 +831,7 @@ export function modulePage(ctx: SiteContext, m: ModulePage): BuiltPage {
     <h2>What it does</h2>
     <p>${f.body}</p>
     <ul>${f.bullets.map((b) => html`<li>${b}</li>`)}</ul>
-    ${f.shot ? wideShot(ctx, f.shot) : ""}
+    ${featureShots(ctx, f)}
   </section>
   <section class="feature">
     <h2>Plans</h2>
@@ -747,6 +898,10 @@ export function pricingFaq(ctx: SiteContext): readonly Faq[] {
     {
       q: "What happens if I downgrade or stop paying?",
       a: "Nothing is hidden or deleted. You can still read, export and download everything on every job. Starting new pay apps or jobs past the Free limits needs a paid plan again.",
+    },
+    {
+      q: "Can I get all my data out?",
+      a: "Yes, on every plan and after you cancel. A company admin downloads every record in one ZIP from the Billing page: a spreadsheet per table (jobs, schedules of values, change orders, pay apps, payments, waivers, notices, logs, costs), the same data as JSON, and the attached files if you choose. Each pay app also downloads as PDF, CSV and Excel.",
     },
     {
       q: "Why price by jobs and not by contract value?",

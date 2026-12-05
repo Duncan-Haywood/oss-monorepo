@@ -3,6 +3,14 @@
 // Proprietary (see ../LICENSE, part 2). Offsets are into the original string, so edits made from
 // them change nothing but the bytes they name.
 
+/**
+ * The same text with every XML comment blanked to spaces of the same length (newlines kept),
+ * so offsets still point into the original string. Scanners run on this so an old amount or
+ * date left in a comment is never read as a value (quality audit 2026-12-01, defect 1).
+ * @param {string} xml
+ */
+export const maskComments = (xml) => xml.replace(/<!--[\s\S]*?-->/g, (m) => m.replace(/[^\n]/g, " "));
+
 /** @typedef {{ name: string, prefix: string, start: number, end: number, valueStart: number, valueEnd: number, value: string, attrs: string }} Leaf */
 
 /**

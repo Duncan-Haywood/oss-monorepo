@@ -1,13 +1,16 @@
 // Signed one-click unsubscribe links for the affirmation reminder email
-// (services/affirmations/reminders.ts). Ported from apps/payapps/src/worker/lib/unsubscribe-token.ts
+// (services/affirmations/reminders.ts) and the getting-started reminders (2026-11-30,
+// services/getting-started/reminders.ts). Ported from apps/payapps/src/worker/lib/unsubscribe-token.ts
 // (2026-11-25). The token is an HMAC-SHA256 of the list, the organization and the member ids under
 // AUTH_SECRET, so a link turns off only that email for that member in that organization. It never
 // expires: RFC 8058 asks that an unsubscribe link keep working, and all it can do is stop an email.
 // Verification goes through crypto.subtle.verify, which compares in constant time.
 
-export type UnsubscribeList = "affirmation_reminders";
+export type UnsubscribeList = "affirmation_reminders" | "getting_started";
+// A link for one list never verifies for the other: the label is part of the signed message.
 const LABELS: Record<UnsubscribeList, string> = {
   affirmation_reminders: "cmmc:affirmation-reminders-unsubscribe:v1",
+  getting_started: "cmmc:getting-started-unsubscribe:v1",
 };
 const enc = new TextEncoder();
 

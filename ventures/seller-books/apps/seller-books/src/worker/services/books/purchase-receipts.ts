@@ -2,6 +2,11 @@
 // (one receipt covers every item in it) or on an item bought on its own. Stored exactly like expense
 // receipts (receipts.ts: D1 chunks, the same file checks, one storage allowance for both), in
 // `purchase_receipt` and `purchase_receipt_chunk` (migration 0019).
+//
+// Rebuilt records (2026-12-01, rebuilt-receipt-label, migration 0027): a file marked `rebuilt` is a record the
+// seller put together after the fact (a statement line, a listing, a dated note), not the seller's own receipt.
+// It still counts as a file behind the cost, but the year's proof counts the items that have only rebuilt
+// files, and the year-end ZIP names each one so a preparer can see which files are reconstructions.
 import {
   checkReceipt,
   cleanReceiptName,
@@ -25,6 +30,7 @@ export interface PurchaseReceiptRow {
   fileName: string;
   contentType: string;
   size: number;
+  rebuilt: boolean;
   createdAt: Date;
 }
 
@@ -35,6 +41,7 @@ const columns = {
   fileName: purchaseReceipt.fileName,
   contentType: purchaseReceipt.contentType,
   size: purchaseReceipt.size,
+  rebuilt: purchaseReceipt.rebuilt,
   createdAt: purchaseReceipt.createdAt,
 };
 
@@ -90,7 +97,13 @@ export async function addPurchaseReceipt(
   ctx: AppContext,
   orgId: string,
   t: PurchaseTarget,
-  input: { fileName: string; bytes: Uint8Array<ArrayBuffer>; userId: string | null },
+  input: {
+    fileName: string;
+    bytes: Uint8Array<ArrayBuffer>;
+    userId: string | null;
+    /** A record put together after the fact, not the seller's own receipt. */
+    rebuilt?: boolean;
+  },
 ): Promise<PurchaseReceiptRow> {
   await assertTarget(ctx, orgId, t);
   const fileName = cleanReceiptName(input.fileName);
@@ -114,6 +127,7 @@ export async function addPurchaseReceipt(
     fileName,
     contentType: check.contentType,
     size,
+    rebuilt: input.rebuilt === true,
     createdAt: new Date(),
   };
   const sha256 = await sha256HexBytes(input.bytes);
@@ -122,7 +136,7 @@ export async function addPurchaseReceipt(
   await db.batch([
     db
       .prepare(
-        "INSERT INTO purchase_receipt (id, org_id, lot_id, item_id, file_name, content_type, size, sha256, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        "INSERT INTO purchase_receipt (id, org_id, lot_id, item_id, file_name, content_type, size, sha256, rebuilt, created_by, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
       )
       .bind(
         row.id,
@@ -133,6 +147,7 @@ export async function addPurchaseReceipt(
         row.contentType,
         size,
         sha256,
+        row.rebuilt ? 1 : 0,
         input.userId,
         row.createdAt.getTime(),
       ),
@@ -167,6 +182,29 @@ export async function readPurchaseReceipt(
     ...meta,
     bytes: await receiptBytes(ctx, meta.id, meta.size, "purchase_receipt_chunk"),
   };
+}
+
+/** Mark a receipt as a rebuilt record, or as the seller's own receipt again. */
+export async function setPurchaseReceiptRebuilt(
+  ctx: AppContext,
+  orgId: string,
+  t: PurchaseTarget,
+  receiptId: string,
+  rebuilt: boolean,
+): Promise<PurchaseReceiptRow> {
+  const [row] = await ctx.db
+    .update(purchaseReceipt)
+    .set({ rebuilt })
+    .where(
+      and(
+        eq(purchaseReceipt.id, receiptId),
+        eq(purchaseReceipt.orgId, orgId),
+        eq(targetColumn(t), t.id),
+      ),
+    )
+    .returning(columns);
+  if (!row) throw notFound("Receipt");
+  return row;
 }
 
 export async function deletePurchaseReceipt(
@@ -216,13 +254,22 @@ export async function purchaseProofForYear(ctx: AppContext, orgId: string, year:
     )
     .orderBy(asc(inventoryItem.acquiredDate), asc(inventoryItem.id));
   const receipts = await ctx.db
-    .selectDistinct({ lotId: purchaseReceipt.lotId, itemId: purchaseReceipt.itemId })
+    .selectDistinct({
+      lotId: purchaseReceipt.lotId,
+      itemId: purchaseReceipt.itemId,
+      rebuilt: purchaseReceipt.rebuilt,
+    })
     .from(purchaseReceipt)
     .where(eq(purchaseReceipt.orgId, orgId));
-  const proof = purchaseProof(items, {
-    lots: new Set(receipts.flatMap((r) => (r.lotId ? [r.lotId] : []))),
-    items: new Set(receipts.flatMap((r) => (r.itemId ? [r.itemId] : []))),
+  const targets = (rows: typeof receipts) => ({
+    lots: new Set(rows.flatMap((r) => (r.lotId ? [r.lotId] : []))),
+    items: new Set(rows.flatMap((r) => (r.itemId ? [r.itemId] : []))),
   });
+  const proof = purchaseProof(
+    items,
+    targets(receipts),
+    targets(receipts.filter((r) => !r.rebuilt)),
+  );
   const missing = new Set(proof.missingIds);
   const { missingIds: _ids, ...totals } = proof;
   return {
@@ -287,7 +334,8 @@ export async function yearPurchaseReceipts(ctx: AppContext, orgId: string, year:
 
 /**
  * The receipt's name in the year-end ZIP: purchase-receipts/2026-03-04 Estate sale lot 30.00 prc_xxxx.pdf,
- * by the purchase's date, the vendor (else the lot or item name) and what was paid.
+ * by the purchase's date, the vendor (else the lot or item name) and what was paid. A rebuilt record says so
+ * in its name ("... 30.00 REBUILT prc_xxxx.pdf"), so it is plain in any file list, not only in the README.
  */
 export function purchaseReceiptZipName(r: {
   id: string;
@@ -296,6 +344,7 @@ export function purchaseReceiptZipName(r: {
   vendor: string | null;
   amountCents: number;
   fileName: string;
+  rebuilt?: boolean;
 }): string {
   const ext = /\.([A-Za-z0-9]+)$/.exec(r.fileName)?.[1]?.toLowerCase() ?? "bin";
   const label = (r.vendor || r.name)
@@ -304,5 +353,5 @@ export function purchaseReceiptZipName(r: {
     .trim()
     .slice(0, 40);
   const amount = (r.amountCents / 100).toFixed(2);
-  return `purchase-receipts/${[r.date, label, amount, r.id].filter(Boolean).join(" ")}.${ext}`;
+  return `purchase-receipts/${[r.date, label, amount, r.rebuilt ? "REBUILT" : "", r.id].filter(Boolean).join(" ")}.${ext}`;
 }

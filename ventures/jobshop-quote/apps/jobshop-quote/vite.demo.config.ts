@@ -7,6 +7,7 @@ import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
 import { alias } from "./aliases.ts";
+import { ocrAssets } from "./vite.config.ts";
 
 const port = Number(process.env.DEMO_PORT ?? 5199);
 
@@ -14,6 +15,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    ocrAssets(),
     cloudflare({
       configPath: fileURLToPath(new URL("./wrangler.jsonc", import.meta.url)),
       persistState: { path: ".wrangler/demo" },

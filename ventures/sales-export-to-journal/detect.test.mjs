@@ -88,3 +88,55 @@ test("a Square export with cash and gift-card tenders is read as Square; the dep
   assert.equal(sumOf(j, "clearing"), 3127); // before the sync the hub put 63.67 through Square Clearing
   assert.equal(c.result.deposits.find((d) => d.id === "D200").net, 3127);
 });
+
+// The hub's own scoring, tested directly: a seeded change to the threshold or the error penalty left
+// every test green in the 2026-12-01 audit (portfolio/quality/audits/2026-12-01-sales-export-to-journal.json).
+import { score, confidentLead } from "./calc.mjs";
+const res = (rows, { errors = 0, journals = 1, agreed = 0, title = "Gross minus fee does not equal net" } = {}) => ({
+  summary: { rows }, journals: Array(journals).fill({}),
+  findings: Array(errors).fill({ severity: "error", title }),
+  reconciliation: Array(agreed).fill({ agrees: true }),
+});
+
+test("score: kept rows and agreed payouts count for, unexplained errors against, a refused header scores 0", () => {
+  assert.equal(score(res(4)), 45);
+  assert.equal(score(res(4, { agreed: 1 })), 65);
+  assert.equal(score(res(4, { errors: 1 })), 30);
+  assert.ok(score(res(4, { errors: 1 })) < score(res(4)));
+  assert.equal(score(res(4, { errors: 1, title: "This does not look like a Stripe payout report" })), 0);
+  assert.equal(score(res(0)), 0);
+  assert.equal(score(res(1, { errors: 5 })), 1);
+});
+
+test("confidentLead: a runner-up at 70% of the winner is close, at 50% it is not", () => {
+  assert.equal(confidentLead([{ score: 100 }, { score: 70 }]), false);
+  assert.equal(confidentLead([{ score: 100 }, { score: 60 }]), false);
+  assert.equal(confidentLead([{ score: 100 }, { score: 50 }]), true);
+  assert.equal(confidentLead([{ score: 100 }]), true);
+});
+
+for (const p of PLATFORMS) {
+  test(`${p.id}: no payout in its own sample disagrees with its stated total`, () => {
+    const rec = convert(sampleReport(p.id)).result.reconciliation;
+    for (const x of Array.isArray(rec) ? rec : []) assert.notEqual(x.agrees ?? x.agree, false, `${p.id} ${JSON.stringify(x)}`);
+  });
+}
+
+// A Stripe Balance "all transactions" export (Title Case columns, payout id under Transfer) was read as
+// Gumroad and its refunds booked as negative Gumroad sales (audit 2026-12-01, defect 1).
+test("a Stripe Balance all-transactions export is detected as Stripe and proves its payout", () => {
+  const text = [
+    "id,Type,Source,Amount,Fee,Net,Currency,Created (UTC),Available On (UTC),Description,Customer Facing Amount,Customer Facing Currency,Transfer,Transfer Date (UTC),Transfer Group",
+    "txn_1A,charge,ch_1A,100.00,3.20,96.80,usd,2026-09-01 10:00,2026-09-03 00:00,Order 1,100.00,usd,po_1X,2026-09-05 00:00,",
+    "txn_1C,refund,re_1C,-20.00,0.00,-20.00,usd,2026-09-03 10:00,2026-09-03 10:00,Refund Order 1,,,po_1X,2026-09-05 00:00,",
+    "txn_1F,payout,po_1X,-76.80,0.00,-76.80,usd,2026-09-05 00:00,2026-09-05 00:00,STRIPE PAYOUT,,,,,",
+  ].join("\n");
+  const d = detect(text);
+  assert.equal(d.id, "stripe", JSON.stringify(d.ranked.slice(0, 3)));
+  assert.equal(d.confident, true);
+  const c = convert(text);
+  assert.deepEqual(c.result.reconciliation.map((x) => [x.id, x.agrees]), [["po_1X", true]]);
+  const by = Object.fromEntries(c.result.journals[0].lines.map((l) => [l.category, l.debit - l.credit]));
+  assert.equal(by.refunds, 2000);
+  assert.equal(by.sales, -10000);
+});

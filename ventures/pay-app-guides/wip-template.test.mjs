@@ -7,6 +7,10 @@ import { join } from "node:path";
 import { OUTPUTS, buildWip, EXAMPLE, FIRST, LAST, TOTAL } from "./wip-template.mjs";
 import { evaluate } from "../contractor-wip-schedule/calc.mjs";
 
+// Each test file gets its own LibreOffice profile: node --test runs files in parallel, and two
+// soffice processes on one profile make the second conversion fail.
+const SOFFICE_PROFILE = `-env:UserInstallation=file://${mkdtempSync(join(tmpdir(), "soffice-profile-"))}`;
+
 function unzip(buf) {
   const out = {};
   let p = 0;
@@ -66,7 +70,7 @@ function soffice() {
 function recalc(buf) {
   const dir = mkdtempSync(join(tmpdir(), "wip-"));
   writeFileSync(join(dir, "in.xlsx"), buf);
-  execFileSync("soffice", ["--headless", "--convert-to", "csv:Text - txt - csv (StarCalc):44,34,UTF8,1,,0,false,true,false,false,false,-1", "--outdir", dir, join(dir, "in.xlsx")], { stdio: "ignore", timeout: 120000 });
+  execFileSync("soffice", [SOFFICE_PROFILE, "--headless", "--convert-to", "csv:Text - txt - csv (StarCalc):44,34,UTF8,1,,0,false,true,false,false,false,-1", "--outdir", dir, join(dir, "in.xlsx")], { stdio: "ignore", timeout: 120000 });
   return readFileSync(join(dir, readdirSync(dir).find((f) => f.endsWith(".csv"))), "utf8");
 }
 

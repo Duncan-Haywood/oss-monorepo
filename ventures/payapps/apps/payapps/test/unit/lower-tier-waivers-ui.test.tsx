@@ -228,3 +228,47 @@ it("addresses the request to the party's saved email and saves a typed one with 
     ],
   });
 });
+
+it("offers the company's spelling of a typed party and sends a name as typed without the click", async () => {
+  const calls: { url: string; method: string; body: unknown }[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, init?: RequestInit) => {
+      const method = init?.method ?? "GET";
+      calls.push({ url, method, body: init?.body ? JSON.parse(String(init.body)) : null });
+      if (url.includes("/job-cost"))
+        return Response.json({ ...jobCost, knownVendors: ["ABC Supply", "Summit Rigging, LLC"] });
+      if (method === "GET")
+        return Response.json({ ...list, previous: [{ party: "Desert Steel", partyKind: null }] });
+      return Response.json(method === "POST" ? [] : owed);
+    }),
+  );
+  const { container } = render(panel());
+  const box = (await screen.findByLabelText("Supplier or sub-subcontractor")) as HTMLInputElement;
+  await waitFor(() => expect(box.getAttribute("list")).toBeTruthy());
+  const options = container.querySelectorAll(`datalist#${box.getAttribute("list")} option`);
+  expect([...options].map((o) => (o as HTMLOptionElement).value)).toEqual([
+    "ABC Supply",
+    "Summit Rigging, LLC",
+    "Desert Steel",
+  ]);
+  // The exact spelling and an unknown company get no hint.
+  fireEvent.change(box, { target: { value: "ABC Supply" } });
+  expect(screen.queryByText(/On your jobs as/)).toBeNull();
+  fireEvent.change(box, { target: { value: "ABC Supply West" } });
+  expect(screen.queryByText(/On your jobs as/)).toBeNull();
+  // "Inc." and "Co" are kept by the waiver list's own matching: the hint closes that gap.
+  fireEvent.change(box, { target: { value: "A.B.C. Supply Co" } });
+  expect(screen.getByText(/On your jobs as ABC Supply\./)).toBeTruthy();
+  fireEvent.click(screen.getByRole("button", { name: "Use ABC Supply" }));
+  expect(box.value).toBe("ABC Supply");
+  // A party from the last application's list is matched too.
+  fireEvent.change(box, { target: { value: "desert steel inc" } });
+  expect(screen.getByText(/On your jobs as Desert Steel\./)).toBeTruthy();
+  // Nothing is rewritten without the click.
+  fireEvent.change(box, { target: { value: "summit rigging" } });
+  fireEvent.click(screen.getByRole("button", { name: "Add" }));
+  await waitFor(() => expect(calls.some((c) => c.method === "POST")).toBe(true));
+  const post = calls.find((c) => c.method === "POST")?.body as { items: { party: string }[] };
+  expect(post.items[0]?.party).toBe("summit rigging");
+});

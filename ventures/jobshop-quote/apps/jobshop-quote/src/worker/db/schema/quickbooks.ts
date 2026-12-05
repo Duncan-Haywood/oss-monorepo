@@ -2,7 +2,7 @@
 // requests, and which won quotes went to QuickBooks as which invoice.
 
 import type { QuoteInvoiceLineDto } from "@shared/api";
-import { index, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { index, primaryKey, sqliteTable, text } from "drizzle-orm/sqlite-core";
 import { cents, createdAt, json, ts, updatedAt } from "./_columns";
 import { organization, user } from "./auth";
 import { quotes } from "./quotes";
@@ -71,4 +71,52 @@ export const qboQuoteInvoices = sqliteTable(
     createdAt: createdAt(),
   },
   (t) => [index("qbo_quote_invoices_org_idx").on(t.orgId)],
+);
+
+/**
+ * Which won quotes went into a QuickBooks import file (Online CSV or Desktop IIF), single or batch,
+ * so the batch card leaves them unticked and a bookkeeper does not import one twice. One row per
+ * quote: a later download replaces it. A download is not proof of an import, so this is a reminder,
+ * never a refusal (docs/QUICKBOOKS.md, "Which quotes went into a file").
+ */
+export const qboFileExports = sqliteTable(
+  "qbo_file_exports",
+  {
+    quoteId: text("quote_id")
+      .primaryKey()
+      .references(() => quotes.id, { onDelete: "cascade" }),
+    orgId: text("org_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    /** "csv" (QuickBooks Online) | "iif" (QuickBooks Desktop). */
+    format: text("format").notNull(),
+    docNumber: text("doc_number").notNull(),
+    totalCents: cents("total_cents").notNull(),
+    /** "single" (from the quote page) | "batch" (the quote log's card). */
+    source: text("source").notNull(),
+    exportedBy: text("exported_by").references(() => user.id, { onDelete: "set null" }),
+    exportedAt: ts("exported_at").notNull(),
+  },
+  (t) => [index("qbo_file_exports_org_idx").on(t.orgId)],
+);
+
+/**
+ * A customer's name as the shop's QuickBooks spells it, when it differs from the company typed on
+ * the quote (docs/QUICKBOOKS.md, "Customer names as your books spell them"). QuickBooks matches a
+ * customer by exact name and adds any name it lacks as a new customer, so the name typed once is
+ * used for every later import file of that customer, single or batch, Online or Desktop.
+ * Keyed by the quote's company, whitespace collapsed and lowercased (`customerKey`).
+ */
+export const qboCustomerNames = sqliteTable(
+  "qbo_customer_names",
+  {
+    orgId: text("org_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    customerKey: text("customer_key").notNull(),
+    booksName: text("books_name").notNull(),
+    updatedBy: text("updated_by").references(() => user.id, { onDelete: "set null" }),
+    updatedAt: ts("updated_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.customerKey] })],
 );

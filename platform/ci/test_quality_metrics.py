@@ -99,15 +99,15 @@ class SignalsTest(unittest.TestCase):
         y = audit(date="2026-11-09", _file="2026-11-09-ai-bookkeeper.json", scores={**FULL, "claims": 2})
         g = m.agreement([x, y], q.meets_bar)["same_day"]
         self.assertEqual((g["pairs"], g["cells"], g["exact"], g["within_one"], g["bar_verdict_agrees"]), (1, 7, 6, 7, 0))
-        fixed = dict(x, fix_prs=[1])
-        self.assertEqual(m.agreement([fixed, y], q.meets_bar)["same_day"]["pairs"], 0)
+        fixed = dict(y, fix_prs=[1])  # y (no suffix) sorts before its "-b" pair, so a fix on y lies between them
+        self.assertEqual(m.agreement([x, fixed], q.meets_bar)["same_day"]["pairs"], 0)
 
     def test_queue_skips_fixed_and_source_only(self):
         a = audit(defects=[{"severity": "high", "what": "wrong Section 179 cap"},
                            {"severity": "medium", "what": "llms.txt links the retired github.io host"},
                            {"severity": "low", "what": "unused import"}])
         b = audit(subject="ventures/b", _file="2026-11-07-b.json", fix_prs=[123],
-                  defects=[{"severity": "high", "what": "fixed already"}])
+                  defects=[{"severity": "high", "what": "fixed already", "fixed_by": 123}])
         rows = m.queue([a, b], "medium")
         self.assertEqual([r["what"] for r in rows], ["wrong Section 179 cap"])
         self.assertEqual(len(m.queue([a], "low")), 2)
@@ -139,9 +139,29 @@ class SignalsTest(unittest.TestCase):
         self.assertEqual([r["what"] for r in m.queue([a], "medium")], ["left open"])
         self.assertEqual([r["fixed"] for r in m.defect_rows([a])], [True, False])
         legacy = dict(a, defects=[{"severity": "medium", "what": "x"}, {"severity": "high", "what": "y"}])
-        self.assertEqual(m.queue([legacy], "medium"), [])
+        # Since 2026-12-01 (reflection 4) a listed fix PR with no fixed_by no longer closes the audit's defects:
+        # 59 of 100 such defects re-checked were not fully closed. They stay in the queue, flagged as assumed.
+        rows = m.queue([legacy], "medium")
+        self.assertEqual([(r["what"], r["assumed"]) for r in rows], [("y", True), ("x", True)])
+        self.assertEqual([r["basis"] for r in m.defect_rows([legacy])], ["assumed", "assumed"])
+        self.assertEqual([r["fixed"] for r in m.defect_rows([legacy])], [False, False])
         self.assertEqual(len(m.unmarked_fixes([legacy], "medium")), 1)
         self.assertEqual(m.unmarked_fixes([a], "medium"), [])
+
+    def test_assumed_rows_follow_plain_open_ones_of_their_severity(self):
+        url = "https://example.test/pull/2"
+        assumed = audit(subject="ventures/a", _file="2026-11-01-a.json", fix_prs=[url],
+                        defects=[{"severity": "high", "what": "maybe fixed"}, {"severity": "medium", "what": "m1"}])
+        plain = audit(subject="ventures/b", _file="2026-11-05-b.json",
+                      defects=[{"severity": "high", "what": "open"}, {"severity": "medium", "what": "m2"}])
+        for seed in (None, "s1", "s2"):
+            got = [(r["severity"], r["what"]) for r in m.queue([assumed, plain], "medium", seed=seed)]
+            self.assertEqual(got, [("high", "open"), ("high", "maybe fixed"), ("medium", "m2"), ("medium", "m1")])
+        # reaudit still treats the listed fix as a recorded fix awaiting confirmation
+        due = m.reaudit_due([assumed, plain])
+        self.assertEqual([(r["subject"], r["fixed"], r["high_fixed"]) for r in due], [("ventures/a", 2, 1)])
+        fc = m.fix_confirmation([assumed, plain])
+        self.assertEqual((fc["explicit"], fc["assumed"], fc["open"]), (0, 2, 2))
 
 
 class TouchedTest(unittest.TestCase):
@@ -225,6 +245,33 @@ class FixLoopTest(unittest.TestCase):
         b = m.bar_by_instrument(rows, q.meets_bar)
         self.assertEqual(b, {"prose": {"n": 1, "meets_bar": 1}, "structured": {"n": 1, "meets_bar": 1}})
 
+    def test_reflect_not_drawn_days_after_a_reflection(self):
+        """2026-12-01: a reflection landed in the morning and the date-seeded draw still said `reflect` all day."""
+        self.assertEqual(m.mode_for("2026-12-01", seed="2026-12-01", last_reflect="2026-12-01", open_high=91)["mode"] != "reflect", True)
+        same_day = {m.mode_for("2026-12-01", seed=str(i), last_reflect="2026-12-01")["mode"] for i in range(300)}
+        self.assertNotIn("reflect", same_day)
+        later = {m.mode_for("2026-12-05", seed=str(i), last_reflect="2026-12-01")["mode"] for i in range(300)}
+        self.assertIn("reflect", later)
+        self.assertEqual(m.mode_for("2026-12-08", last_reflect="2026-12-01")["mode"], "reflect")
+
+    def test_last_reflection_reads_main_as_well_as_the_checkout(self):
+        # 2026-12-01: clones cut before reflection 4 merged were forced to reflect again (ten records).
+        import tempfile
+        with tempfile.TemporaryDirectory(dir=m.ROOT) as d:
+            Path(d, "2026-11-24-old.md").write_text("x")
+            calls = []
+
+            def git(args):
+                calls.append(args)
+                return f"{Path(d).relative_to(m.ROOT).as_posix()}/2026-12-01-new.md\n" \
+                       f"{Path(d).relative_to(m.ROOT).as_posix()}/README.txt\n"
+            self.assertEqual(m.last_reflection(Path(d), git=git), "2026-12-01")
+            self.assertEqual(calls[0][:3], ["ls-tree", "--name-only", "origin/main"])
+            self.assertEqual(m.last_reflection(Path(d), ref=None, git=git), "2026-11-24")
+            self.assertEqual(m.last_reflection(Path(d), git=lambda a: ""), "2026-11-24")  # git fails: checkout only
+        with tempfile.TemporaryDirectory() as d:  # outside the repository: nothing on main to read
+            self.assertIsNone(m.last_reflection(Path(d), git=lambda a: "x/2026-12-01-new.md"))
+
     def test_reaudit_mode_drops_out_when_nothing_waits(self):
         modes = {m.mode_for("2026-11-11", seed=str(i), last_reflect="2026-11-10", reaudit_waiting=0)["mode"]
                  for i in range(200)}
@@ -264,6 +311,45 @@ class FixLoopTest(unittest.TestCase):
         assumed = audit(subject="ventures/z", date="2026-11-12", fix_prs=[self.URL],
                         defects=[{"severity": "high", "what": "y"}])
         self.assertEqual([r["subject"] for r in m.reaudit_due([marked, assumed])], ["ventures/z", "ventures/m"])
+
+    def test_reaudit_of_a_reaudit_is_the_latest(self):
+        # 2026-11-28: '-' sorts before '.', so x-reaudit-2.json sorted before x-reaudit.json and reaudit offered
+        # the file reaudit-2 had already checked.
+        first = audit(subject="ventures/i", date="2026-11-28", fix_prs=[self.URL],
+                      defects=[{"severity": "high", "what": "y", "fixed_by": self.URL}])
+        first["_file"] = "2026-11-28-i-reaudit.json"
+        second = audit(subject="ventures/i", date="2026-11-28",
+                       prior_audit="portfolio/quality/audits/2026-11-28-i-reaudit.json")
+        second["_file"] = "2026-11-28-i-reaudit-2.json"
+        # a re-check named "-b" after a "-r" file: prior_audit wins over the stem
+        third = audit(subject="ventures/i", date="2026-11-28",
+                      prior_audit="portfolio/quality/audits/2026-11-28-i-reaudit-2.json")
+        third["_file"] = "2026-11-28-i-a.json"
+        self.assertEqual([a["_file"] for a in m.chronological([second, first])], [first["_file"], second["_file"]])
+        self.assertEqual(m.chronological([third, second, first])[-1]["_file"], third["_file"])
+        self.assertEqual(m.reaudit_due([second, first]), [])
+
+
+    def test_fresh_reaudit_goes_last(self):
+        # Three sessions on 2026-11-28 skipped re-audits of a same-day re-audit's own fix by hand.
+        import argparse, contextlib, datetime, io
+        today = datetime.date.today()
+        fresh = audit(subject="ventures/fresh", date=today.isoformat(), drawn_by="reaudit", fix_prs=[self.URL],
+                      defects=[{"severity": "high", "what": "y", "fixed_by": self.URL}])
+        old = audit(subject="ventures/old", date="2026-11-01", fix_prs=[self.URL],
+                    defects=[{"severity": "low", "what": "y"}])
+        rows = m.reaudit_due([fresh, old])
+        self.assertEqual(rows[0]["subject"], "ventures/fresh")  # the high-fix ranking itself is unchanged
+        self.assertTrue(m.fresh_reaudit(rows[0], today))
+        self.assertFalse(m.fresh_reaudit(rows[0], today + datetime.timedelta(days=m.FRESH_REAUDIT_DAYS)))
+        self.assertFalse(m.fresh_reaudit(rows[1], today))
+        args = argparse.Namespace(cmd="reaudit", seed="s", limit=5, no_prs=True, research=True, paid=False)
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            m.main_metrics(args, [fresh, old], {}, None, None)
+        text = buf.getvalue()
+        self.assertLess(text.index("ventures/old"), text.index("ventures/fresh"))
+        self.assertIn("itself a re-audit", text)
 
 
 class CoverageTest(unittest.TestCase):
@@ -306,7 +392,7 @@ class ModeTest(unittest.TestCase):
         self.assertNotEqual(m.mode_for("2026-11-11", last_reflect="2026-11-10")["mode"], "reflect")
 
     def test_draw_covers_every_mode_and_is_seeded(self):
-        modes = {m.mode_for("2026-11-11", seed=str(i), last_reflect="2026-11-10")["mode"] for i in range(200)}
+        modes = {m.mode_for("2026-11-14", seed=str(i), last_reflect="2026-11-10")["mode"] for i in range(200)}
         self.assertEqual(modes, set(m.MODES))
         self.assertEqual(m.mode_for("2026-11-11", "x", "2026-11-10"), m.mode_for("2026-11-11", "x", "2026-11-10"))
 
@@ -406,6 +492,18 @@ class ChangesSinceTest(unittest.TestCase):
         self.assertEqual(m.history_start(git), "2026-11-17")
         self.assertEqual(m.changes_since("ventures/x", "2026-11-19", git=git)["status"], "untouched")
         self.assertEqual(m.deepen_for("2026-11-19", m.dt.date(2026, 11, 25), git=git, git_run=lambda c: self.fail("fetched")), "")
+
+    def test_boundary_dates_are_read_once_per_boundary_set(self):
+        # 2026-12-01: 51 boundaries x two git calls x every queue row was 32 of 48 s
+        calls = []
+        f = Path(self.shallow_file("main0")); f.write_text("main0\nother0\n")
+        git = self.fake("", shallow=f, calls=calls, dates={"main0": "2026-11-17", "other0": "2026-11-18"})
+        for _ in range(5):
+            m.changes_since("ventures/x", "2026-11-19", git=git)
+        self.assertEqual(sum(1 for c in calls if c[0] == "merge-base"), 2)
+        f.write_text("main0\n")  # a deepen rewrites .git/shallow: read afresh
+        m.changes_since("ventures/x", "2026-11-19", git=git)
+        self.assertEqual(sum(1 for c in calls if c[0] == "merge-base"), 3)
 
     def test_repo_wide_sweeps_do_not_count_as_changes(self):
         # 2026-11-25: the relicense and the CodeQL bulk fix made nearly every queue row read "changed"

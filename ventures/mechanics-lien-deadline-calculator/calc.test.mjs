@@ -329,7 +329,7 @@ test("California cites § 8414 (claimants other than a direct contractor), not �
 });
 
 test("every state links its statute on an official or code-copy host", () => {
-  const hosts = /^https:\/\/(leginfo\.legislature\.ca\.gov|statutes\.capitol\.texas\.gov|capitol\.texas\.gov|www\.flsenate\.gov|www\.azleg\.gov|app\.leg\.wa\.gov|law\.justia\.com|www\.ncleg\.gov|www\.nysenate\.gov|codes\.ohio\.gov|www\.legislature\.mi\.gov|www\.revisor\.mn\.gov|www\.leg\.state\.nv\.us|www\.oregonlegislature\.gov|le\.utah\.gov|law\.lis\.virginia\.gov|delcode\.delaware\.gov|legislature\.idaho\.gov|www\.ksrevisor\.gov|mgaleg\.maryland\.gov|archive\.legmt\.gov|nebraskalegislature\.gov|ndlegis\.gov|www\.scstatehouse\.gov|sdlegislature\.gov)\//;
+  const hosts = /^https:\/\/(leginfo\.legislature\.ca\.gov|statutes\.capitol\.texas\.gov|capitol\.texas\.gov|www\.flsenate\.gov|www\.azleg\.gov|app\.leg\.wa\.gov|law\.justia\.com|www\.ncleg\.gov|www\.nysenate\.gov|codes\.ohio\.gov|www\.legislature\.mi\.gov|www\.revisor\.mn\.gov|www\.leg\.state\.nv\.us|www\.oregonlegislature\.gov|le\.utah\.gov|law\.lis\.virginia\.gov|delcode\.delaware\.gov|legislature\.idaho\.gov|www\.ksrevisor\.gov|mgaleg\.maryland\.gov|archive\.legmt\.gov|nebraskalegislature\.gov|ndlegis\.gov|www\.scstatehouse\.gov|sdlegislature\.gov|alison\.legislature\.state\.al\.us|www\.akleg\.gov|legislature\.maine\.gov|webserver\.rilegislature\.gov|wyoleg\.gov|apps\.legislature\.ky\.gov|code\.dccouncil\.gov|www\.palegis\.us)\//;
   for (const state of Object.keys(STATE_RULES)) {
     const r = run({ state });
     assert.ok(r.sources.length >= 1, state);
@@ -466,4 +466,51 @@ test("the holiday list matches PayApps' federal-holidays.ts day for day, 2020-20
     if (a !== b) diffs.push(`${iso(d)}: calc ${a}, payapps ${b}`);
   }
   assert.deepEqual(diffs, []);
+});
+
+test("the five states added later on 2026-11-28 (AL, AK, ME, RI, WY)", () => {
+  // 2026-09-01 is a Tuesday: +4 months is Fri 2027-01-01, New Year's Day (safe date Thu
+  // 2026-12-31), +120 days Wed 2026-12-30, +200 days Sat 2027-03-20 (safe date Fri 2027-03-19).
+  const want = { AL: ["2027-01-01", "2026-12-31"], AK: ["2026-12-30", "2026-12-30"], ME: ["2026-12-30", "2026-12-30"], RI: ["2027-03-20", "2027-03-19"], WY: ["2026-12-30", "2026-12-30"] };
+  for (const [state, [date, safe]] of Object.entries(want)) {
+    const r = lienDeadlines({ state, firstFurnishing: "2026-06-01", lastFurnishing: "2026-09-01", today: "2026-09-02" });
+    assert.equal(r.lien.date.toISOString().slice(0, 10), date, state);
+    assert.equal(r.lien.safeDate.toISOString().slice(0, 10), safe, `${state} safe date`);
+  }
+  // Wyoming: substantial completion before the last day of work moves the date earlier.
+  const wy = lienDeadlines({ state: "WY", firstFurnishing: "2026-06-01", lastFurnishing: "2026-09-01", completionDate: "2026-08-01", today: "2026-08-02" });
+  assert.equal(wy.lien.date.toISOString().slice(0, 10), "2026-11-29");
+  assert.equal(wy.lien.safeDate.toISOString().slice(0, 10), "2026-11-27");
+  // Its notice of intention is 20 days before the lien's safe date.
+  assert.equal(wy.prelim.date.toISOString().slice(0, 10), "2026-11-07");
+});
+
+// Added 2026-11-28 (lien-deadline-ky-dc). Counted by hand from first 2026-03-10, last 2026-06-20.
+test("Kentucky: statement 6 months after last; the sub's notice 120 days after last, 75 on a home", () => {
+  const r = run({ state: "KY" });
+  assert.equal(iso(r.lien.date), "2026-12-20"); // Jun 20 + 6 months
+  assert.equal(iso(r.lien.safeDate), "2026-12-18"); // Dec 20 is a Sunday
+  assert.equal(iso(r.prelim.date), "2026-10-18"); // Jun 30 = 10, Jul 31 = 41, Aug 31 = 72, Sep 30 = 102, Oct 18 = 120
+  const home = run({ state: "KY", projectType: "residential" });
+  assert.equal(iso(home.prelim.date), "2026-09-03"); // Aug 31 = 72, Sep 3 = 75
+  assert.equal(iso(home.lien.date), "2026-12-20");
+});
+
+test("District of Columbia: notice of intent 90 days after completion; no notice of completion to enter", () => {
+  const r = run({ state: "DC" });
+  assert.equal(iso(r.lien.date), "2026-09-18"); // from last furnishing: Jun 30 = 10, Jul 31 = 41, Aug 31 = 72, Sep 18 = 90
+  assert.equal(r.lien.usedLastFurnishingAsCompletion, true);
+  const done = run({ state: "DC", completionDate: "2026-07-15", noticeOfCompletionDate: "2026-06-25" });
+  assert.equal(iso(done.lien.date), "2026-10-13"); // Jul 31 = 16, Aug 31 = 47, Sep 30 = 77, Oct 13 = 90; the notice date is ignored
+  assert.equal(r.prelim, null);
+});
+
+// Added 2026-11-29 (lien-deadline-pennsylvania). Counted by hand from last 2026-06-20.
+test("Pennsylvania: claim 6 months after completion of your work; formal notice 30 days before", () => {
+  const r = run({ state: "PA" });
+  assert.equal(iso(r.lien.date), "2026-12-20"); // Jun 20 + 6 months
+  assert.equal(iso(r.lien.safeDate), "2026-12-18"); // Dec 20 is a Sunday
+  assert.equal(iso(r.prelim.date), "2026-11-18"); // Dec 18 less 30 days: Nov 30 = 18, Nov 18 = 30
+  const home = run({ state: "PA", projectType: "residential" });
+  assert.equal(iso(home.lien.date), "2026-12-20"); // same clock on a home (§ 301(b) is a note)
 });

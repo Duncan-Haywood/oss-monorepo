@@ -36,12 +36,27 @@ interface Deposit {
   excluded: boolean;
 }
 
+interface ZelleMonth {
+  month: string;
+  zelleCents: number;
+  zelleCount: number;
+  directSalesCents: number;
+  uncoveredCents: number;
+}
+
 interface Result {
   from: string;
   to: string;
   platforms: PlatformRow[];
   deposits: Deposit[];
   otherDepositsCents: number;
+  zelle: {
+    zelleCents: number;
+    zelleCount: number;
+    directSalesCents: number;
+    uncoveredCents: number;
+    months: ZelleMonth[];
+  } | null;
   findings: string[];
   disclaimer: string;
   signRule: string;
@@ -82,6 +97,26 @@ export function PayoutCheck({ orgId }: { orgId: string }) {
     run.mutate({ exclude: next, chargesAre });
   };
   const matched = r?.deposits.filter((d) => d.platform) ?? [];
+  const other = r?.deposits.filter((d) => !d.platform) ?? [];
+  const depositList = (list: Deposit[]) => (
+    <ul className="mt-2 space-y-1">
+      {list.map((d) => (
+        <li key={d.line}>
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={!d.excluded}
+              disabled={run.isPending}
+              onChange={() => toggle(d.line)}
+            />
+            <span>
+              {d.date} · {d.description} · {usd(d.amountCents)}
+            </span>
+          </label>
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <section className="card space-y-3" data-testid="payout-check">
       <h2 className="font-medium">Did I import everything? Check your deposits</h2>
@@ -203,28 +238,54 @@ export function PayoutCheck({ orgId }: { orgId: string }) {
               ))}
             </details>
           )}
+          {r.zelle && (
+            <div className="overflow-x-auto text-sm" data-testid="payout-zelle">
+              <h3 className="font-medium">Zelle against the sales you typed in</h3>
+              <p className="text-stone-600">
+                Zelle sends no sales report, so a sale paid by Zelle is in your books only if you
+                typed it in as a sale made off the marketplaces. Typed-in sales include cash sales
+                too, so only Zelle money above them is flagged.
+              </p>
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>Month</th>
+                    <th className="text-right">Zelle in</th>
+                    <th className="text-right">Sales typed in</th>
+                    <th className="text-right">Not covered</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {r.zelle.months
+                    .filter((m) => m.zelleCount > 0 || m.directSalesCents !== 0)
+                    .map((m) => (
+                      <tr key={m.month}>
+                        <td>{m.month}</td>
+                        <td className="text-right">
+                          {usd(m.zelleCents)} ({m.zelleCount})
+                        </td>
+                        <td className="text-right">{usd(m.directSalesCents)}</td>
+                        <td className="text-right">{usd(m.uncoveredCents)}</td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </div>
+          )}
           {matched.length > 0 && (
             <details className="text-sm">
               <summary className="cursor-pointer">
                 Deposits matched to a platform ({matched.length}): untick any that is not a payout
               </summary>
-              <ul className="mt-2 space-y-1">
-                {matched.map((d) => (
-                  <li key={d.line}>
-                    <label className="flex items-center gap-2">
-                      <input
-                        type="checkbox"
-                        checked={!d.excluded}
-                        disabled={run.isPending}
-                        onChange={() => toggle(d.line)}
-                      />
-                      <span>
-                        {d.date} · {d.description} · {usd(d.amountCents)}
-                      </span>
-                    </label>
-                  </li>
-                ))}
-              </ul>
+              {depositList(matched)}
+            </details>
+          )}
+          {other.length > 0 && (
+            <details className="text-sm">
+              <summary className="cursor-pointer">
+                Other money in ({other.length}): untick any that is not a sale
+              </summary>
+              {depositList(other)}
             </details>
           )}
           <p className="text-xs text-stone-500">{r.disclaimer}</p>

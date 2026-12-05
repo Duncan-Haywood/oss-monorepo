@@ -1,13 +1,19 @@
 // Inventory: lots (bulk buys, cost spread over items) and single items.
 import { type MemberRole, ROLE_RANK } from "@shared/enums";
+import { parseLotLines, receiptDifference, receiptLines } from "@shared/lot-lines";
+import { centsToField } from "@shared/receipt-read";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Fragment, useState } from "react";
-import { PurchaseReceipts } from "../components/expense-receipts";
+import { AddedCost } from "../components/added-cost";
+import { PurchaseReceipts, uploadReceipt } from "../components/expense-receipts";
+import { ReceiptPhotoReader } from "../components/receipt-photo-reader";
 import { SheetImport } from "../components/sheet-import";
 import { StockCount } from "../components/stock-count";
 import { api, dollarsToCents, orgPath, today, usd } from "../lib/api";
 import { useOrgId } from "./org";
 import { ErrorText, useMe } from "./public";
+
+type Split = "even" | "value" | "receipt";
 
 interface Lot {
   id: string;
@@ -15,8 +21,9 @@ interface Lot {
   acquiredDate: string;
   vendor: string | null;
   totalCostCents: number;
-  splitBy: "even" | "value";
+  splitBy: Split;
   missingValueCount: number;
+  missingReceiptPriceCount: number;
   itemCount: number;
   soldCount: number;
   unallocatedCents: number;
@@ -31,8 +38,19 @@ interface Item {
   acquiredDate: string;
   costCents: number;
   costIsManual: boolean;
+  /** Parts of the cost added after buying it ("Add to cost"): Schedule C lines 38 and 39. */
+  materialsCents: number;
+  otherCostsCents: number;
   estimatedValueCents: number | null;
+  /** Its price on its lot's receipt, before tax: weights its share of a lot split by receipt. */
+  receiptPriceCents: number | null;
+  /** Set when a written-off item was donated: its value that day. */
+  donatedValueCents: number | null;
+  /** Set when it went back to the store in a later year than it was bought: the refund. */
+  storeRefundCents?: number | null;
   lotId: string | null;
+  /** Set on a copy a refund brought back into stock. */
+  returnSaleId: string | null;
   status: string;
   disposedDate: string | null;
   receiptCount: number;
@@ -45,6 +63,9 @@ interface Proof {
   items: number;
   covered: number;
   coveredCents: number;
+  /** Covered only by files marked as rebuilt records. */
+  rebuiltOnly: number;
+  rebuiltOnlyCents: number;
   zeroCost: number;
   missing: number;
   missingCents: number;
@@ -115,6 +136,14 @@ function PurchaseProof({ orgId }: { orgId: string }) {
               "Every one is covered."
             )}
           </p>
+          {p.rebuiltOnly > 0 && (
+            <p className="text-sm text-stone-600">
+              {p.rebuiltOnly} of the covered item{p.rebuiltOnly === 1 ? "" : "s"} (
+              {usd(p.rebuiltOnlyCents)}) {p.rebuiltOnly === 1 ? "has" : "have"} only a rebuilt
+              record, not the seller's receipt. Keep the statement, listing or note it was built
+              from; the year-end ZIP names each rebuilt file.
+            </p>
+          )}
           {p.missingItems.length > 0 && (
             <details>
               <summary className="cursor-pointer text-sm underline">
@@ -143,6 +172,7 @@ export function InventoryPage() {
   const role = useMe().data?.memberships.find((m) => m.orgId === orgId)?.role;
   const canEdit = role != null && (ROLE_RANK[role as MemberRole] ?? 0) >= ROLE_RANK.editor;
   const [openReceipts, setOpenReceipts] = useState<string | null>(null);
+  const [openAdded, setOpenAdded] = useState<string | null>(null);
   const receiptsButton = (id: string, n: number, covered = 0) => (
     <button
       type="button"
@@ -168,12 +198,14 @@ export function InventoryPage() {
     acquiredDate: today(),
     cost: "",
     vendor: "",
-    splitBy: "even" as "even" | "value",
+    splitBy: "even" as Split,
     lines: "",
   });
+  // A receipt photo read into the form (ReceiptPhotoReader), kept with the new lot as its receipt.
+  const [lotPhoto, setLotPhoto] = useState<{ file: File; keep: boolean } | null>(null);
   const addLot = useMutation({
-    mutationFn: () =>
-      api<{ warnings: string[] }>(orgPath(orgId, "/inventory/lots"), {
+    mutationFn: async () => {
+      const res = await api<{ id: string; warnings: string[] }>(orgPath(orgId, "/inventory/lots"), {
         method: "POST",
         body: {
           name: lot.name,
@@ -181,24 +213,30 @@ export function InventoryPage() {
           vendor: lot.vendor || null,
           totalCostCents: dollarsToCents(lot.cost),
           splitBy: lot.splitBy,
-          items: lot.lines
-            .split("\n")
-            .map((l) => l.trim())
-            .filter(Boolean)
-            .map((l) => {
-              const [title = "", sku = "", cost = "", value = ""] = l
-                .split("|")
-                .map((p) => p.trim());
-              return {
-                title,
-                sku: sku || null,
-                costCents: cost ? dollarsToCents(cost) : null,
-                estimatedValueCents: value ? dollarsToCents(value) : null,
-              };
-            }),
+          items:
+            lot.splitBy === "receipt"
+              ? receiptLines(parseLotLines(lot.lines))
+              : parseLotLines(lot.lines),
         },
-      }),
+      });
+      if (lotPhoto?.keep) {
+        try {
+          await uploadReceipt(orgId, `/inventory/lots/${res.id}`, lotPhoto.file);
+        } catch (e) {
+          const why = e instanceof Error ? e.message : String(e);
+          return {
+            ...res,
+            warnings: [
+              ...res.warnings,
+              `The lot was added, but its receipt photo was not kept (${why}). Add it from the lot's Receipt button.`,
+            ],
+          };
+        }
+      }
+      return res;
+    },
     onSuccess: () => {
+      setLotPhoto(null);
       setLot({
         name: "",
         acquiredDate: today(),
@@ -266,12 +304,121 @@ export function InventoryPage() {
     }
     update.mutate({ id: i.id, body: { estimatedValueCents: cents } });
   };
+  // An item in a lot split by receipt: its price on the receipt, before tax, which weights its share.
+  const setReceiptPrice = (i: Item) => {
+    const typed = prompt(
+      `Price of "${i.title}" on the receipt, before tax (blank clears it)`,
+      i.receiptPriceCents != null ? (i.receiptPriceCents / 100).toFixed(2) : "",
+    );
+    if (typed === null) return;
+    let cents: number | null = null;
+    try {
+      cents = typed.trim() ? dollarsToCents(typed) : null;
+    } catch (e) {
+      alert((e as Error).message);
+      return;
+    }
+    update.mutate({ id: i.id, body: { receiptPriceCents: cents } });
+  };
+  // A donation is a write-off with a value: asked for the day given and what the item was worth then
+  // (Publication 526 needs both for stock from opening inventory). Blank value on a donated item undoes it.
+  const markDonated = (i: Item) => {
+    const date =
+      i.status === "written_off"
+        ? i.disposedDate
+        : prompt(`Day "${i.title}" was donated (YYYY-MM-DD)`, today());
+    if (!date) return;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      alert("Type the date as YYYY-MM-DD.");
+      return;
+    }
+    const typed = prompt(
+      `What "${i.title}" was worth when you gave it (fair market value: what it would sell for, used)${i.donatedValueCents != null ? "; blank undoes the donation" : ""}`,
+      i.donatedValueCents != null ? (i.donatedValueCents / 100).toFixed(2) : "",
+    );
+    if (typed === null) return;
+    let cents: number | null = null;
+    try {
+      cents = typed.trim() ? dollarsToCents(typed) : null;
+    } catch (e) {
+      alert((e as Error).message);
+      return;
+    }
+    if (cents == null && i.donatedValueCents == null) return;
+    update.mutate({
+      id: i.id,
+      body:
+        i.status === "written_off"
+          ? { donatedValueCents: cents }
+          : { status: "written_off", disposedDate: date, donatedValueCents: cents },
+    });
+  };
   const removeItem = useMutation({
     mutationFn: (id: string) => api(orgPath(orgId, `/inventory/items/${id}`), { method: "DELETE" }),
     onSuccess: () => qc.invalidateQueries(),
   });
 
+  // "Returned to the store": the item leaves and its lot's total drops by the refund (tax included), in one
+  // step; the rest of the lot is split again (POST .../return-to-store). A return in a later year than the
+  // lot leaves the lot alone: the item is written off that day and the refund lowers that year's purchases.
+  const returnToStore = useMutation({
+    mutationFn: (v: { id: string; refundCents: number; date: string }) =>
+      api<{
+        keptInLotCents: number;
+        totalCostCents: number;
+        laterYear?: boolean;
+        purchasesLoweredInYear?: number;
+      }>(orgPath(orgId, `/inventory/items/${v.id}/return-to-store`), {
+        method: "POST",
+        body: { refundCents: v.refundCents, date: v.date },
+      }),
+    onSuccess: (r, v) => {
+      qc.invalidateQueries();
+      if (r.laterYear)
+        alert(
+          `Recorded as a return in ${r.purchasesLoweredInYear}: the lot's year stays as it was, and ${usd(v.refundCents)} comes off ${r.purchasesLoweredInYear}'s purchases (Schedule C line 36).`,
+        );
+    },
+  });
+  const askReturn = (i: Item) => {
+    const date = prompt(`Day "${i.title}" went back to the store (YYYY-MM-DD)`, today());
+    if (!date) return;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      alert("Type the date as YYYY-MM-DD.");
+      return;
+    }
+    const typed = prompt(
+      `What the store gave back for "${i.title}", sales tax included (its share of the lot is ${usd(i.costCents)})`,
+      (i.costCents / 100).toFixed(2),
+    );
+    if (typed === null || !typed.trim()) return;
+    let refundCents: number;
+    try {
+      refundCents = dollarsToCents(typed);
+    } catch (e) {
+      alert((e as Error).message);
+      return;
+    }
+    returnToStore.mutate({ id: i.id, refundCents, date });
+  };
+
   const lotName = (id: string | null) => lots.data?.items.find((l) => l.id === id)?.name ?? "";
+  const lotSplit = (id: string) => lots.data?.items.find((l) => l.id === id)?.splitBy;
+  // The new receipt lot's tax (or discount): what its total adds to the lines' shelf prices.
+  const receiptNote = (() => {
+    if (lot.splitBy !== "receipt") return "";
+    let diff: number | null = null;
+    try {
+      diff = receiptDifference(dollarsToCents(lot.cost), parseLotLines(lot.lines));
+    } catch {
+      return "";
+    }
+    if (diff == null) return "";
+    if (diff === 0) return "The prices add up to the total.";
+    return diff > 0
+      ? `The total is ${usd(diff)} more than the prices: that tax goes into the items' costs.`
+      : `The total is ${usd(-diff)} less than the prices: that discount comes off the items' costs.`;
+  })();
   // Sources already in the books, offered as suggestions so one store keeps one spelling (the stock
   // report groups by it, ignoring case and spacing).
   const knownSources = [
@@ -298,6 +445,29 @@ export function InventoryPage() {
           }}
         >
           <h2 className="font-medium">Add a lot (bin, pallet, estate-sale haul)</h2>
+          <ReceiptPhotoReader
+            today={today()}
+            onRead={(r, file) => {
+              setLot((l) => ({
+                ...l,
+                cost: r.total ? centsToField(r.total.value) : l.cost,
+                acquiredDate: r.date?.value ?? l.acquiredDate,
+                vendor: l.vendor || r.store?.value || "",
+                name: l.name || [r.store?.value, r.date?.value].filter(Boolean).join(" ") || "",
+              }));
+              setLotPhoto({ file, keep: true });
+            }}
+          />
+          {lotPhoto && (
+            <label className="flex items-center gap-2 text-xs">
+              <input
+                type="checkbox"
+                checked={lotPhoto.keep}
+                onChange={(e) => setLotPhoto({ ...lotPhoto, keep: e.target.checked })}
+              />
+              Keep it with the lot as its receipt ({lotPhoto.file.name})
+            </label>
+          )}
           <div className="grid grid-cols-2 gap-2">
             <input
               className="input"
@@ -331,28 +501,34 @@ export function InventoryPage() {
               <select
                 className="input inline-block w-auto"
                 value={lot.splitBy}
-                onChange={(e) => setLot({ ...lot, splitBy: e.target.value as "even" | "value" })}
+                onChange={(e) => setLot({ ...lot, splitBy: e.target.value as Split })}
               >
                 <option value="even">evenly over the items</option>
                 <option value="value">by what each item should sell for</option>
+                <option value="receipt">by each item's price on the receipt (tax spread)</option>
               </select>
             </label>
           </div>
           <textarea
             className="input h-28 font-mono text-xs"
             placeholder={
-              lot.splitBy === "value"
-                ? "One item per line: title | SKU | cost (optional) | expected price\nWool coat | COAT-1 | | 120.00\nLevi's 501 | JEANS-1 | | 35.00"
-                : "One item per line: title | SKU | cost (optional)\nLevi's 501 | JEANS-1\nPyrex bowl | PYREX-2 | 15.00"
+              lot.splitBy === "receipt"
+                ? "One item per line: title | SKU | price on the receipt\nLego set | LEGO-1 | 39.99\nBlender | BLEND-1 | 24.97"
+                : lot.splitBy === "value"
+                  ? "One item per line: title | SKU | cost (optional) | expected price\nWool coat | COAT-1 | | 120.00\nLevi's 501 | JEANS-1 | | 35.00"
+                  : "One item per line: title | SKU | cost (optional)\nLevi's 501 | JEANS-1\nPyrex bowl | PYREX-2 | 15.00"
             }
             value={lot.lines}
             onChange={(e) => setLot({ ...lot, lines: e.target.value })}
           />
           <p className="text-xs text-stone-500">
-            {lot.splitBy === "value"
-              ? "Items without a cost share what is left of the lot cost in proportion to their expected price, so a $40 bin holding one $200 coat and twenty $5 shirts puts $26.67 on the coat rather than $1.90. Until every item has a price the lot is split evenly."
-              : "Items without a cost share what is left of the lot cost evenly."}{" "}
-            Use the same SKU (custom label) you list with, and imported sales link to the item
+            {lot.splitBy === "receipt"
+              ? `Type the receipt's total, tax included and coupons taken off, as the lot's cost, and each line's shelf price. The total is shared in proportion to those prices, so each item's part of the sales tax and the discounts is in its own cost (IRS Publication 334: sales tax on merchandise bought for resale is part of its cost). ${receiptNote}`
+              : lot.splitBy === "value"
+                ? "Items without a cost share what is left of the lot cost in proportion to their expected price, so a $40 bin holding one $200 coat and twenty $5 shirts puts $26.67 on the coat rather than $1.90. Until every item has a price the lot is split evenly."
+                : "Items without a cost share what is left of the lot cost evenly."}{" "}
+            Lines can be pasted from a spreadsheet (title, SKU, cost, expected price columns). Use
+            the same SKU (custom label) you list with, and imported sales link to the item
             automatically.
           </p>
           <button className="btn" type="submit" disabled={addLot.isPending}>
@@ -476,7 +652,15 @@ export function InventoryPage() {
                       >
                         <option value="even">evenly</option>
                         <option value="value">by expected price</option>
+                        <option value="receipt">by receipt price</option>
                       </select>
+                      {l.splitBy === "receipt" && l.missingReceiptPriceCount > 0 && (
+                        <span className="ml-1 text-xs text-accent-700">
+                          evenly until {l.missingReceiptPriceCount} more{" "}
+                          {l.missingReceiptPriceCount === 1 ? "item has" : "items have"} a receipt
+                          price
+                        </span>
+                      )}
                       {l.splitBy === "value" && l.missingValueCount > 0 && (
                         <span className="ml-1 text-xs text-accent-700">
                           evenly until {l.missingValueCount} more{" "}
@@ -518,7 +702,9 @@ export function InventoryPage() {
 
       <section className="card overflow-x-auto">
         <h2 className="mb-2 font-medium">Items</h2>
-        <ErrorText error={update.error ?? updateLot.error ?? removeItem.error} />
+        <ErrorText
+          error={update.error ?? updateLot.error ?? removeItem.error ?? returnToStore.error}
+        />
         <table className="table table-stack">
           <thead>
             <tr>
@@ -551,6 +737,22 @@ export function InventoryPage() {
                       {i.lotId && !i.costIsManual && (
                         <span className="ml-1 text-xs text-stone-500">(lot share)</span>
                       )}
+                      {(i.materialsCents > 0 || i.otherCostsCents > 0) && (
+                        <span className="block text-xs text-stone-500">
+                          incl.{" "}
+                          {[
+                            i.materialsCents > 0 ? `${usd(i.materialsCents)} materials` : "",
+                            i.otherCostsCents > 0 ? `${usd(i.otherCostsCents)} other costs` : "",
+                          ]
+                            .filter(Boolean)
+                            .join(", ")}
+                        </span>
+                      )}
+                      {i.receiptPriceCents != null && (
+                        <span className="block text-xs text-stone-500">
+                          {usd(i.receiptPriceCents)} on the receipt
+                        </span>
+                      )}
                       {i.estimatedValueCents != null && (
                         <span className="block text-xs text-stone-500">
                           expected {usd(i.estimatedValueCents)}
@@ -559,7 +761,21 @@ export function InventoryPage() {
                     </div>
                   </td>
                   <td data-label="Status">
-                    {i.status.replace("_", " ")}
+                    {i.storeRefundCents != null
+                      ? "returned to store"
+                      : i.donatedValueCents != null
+                        ? "donated"
+                        : i.status.replace("_", " ")}
+                    {i.storeRefundCents != null && (
+                      <span className="ml-1 text-xs text-stone-500">
+                        {usd(i.storeRefundCents)} back
+                      </span>
+                    )}
+                    {i.donatedValueCents != null && (
+                      <span className="ml-1 text-xs text-stone-500">
+                        worth {usd(i.donatedValueCents)}
+                      </span>
+                    )}
                     {i.disposedDate && (
                       <span className="ml-1 text-xs text-stone-500">{i.disposedDate}</span>
                     )}
@@ -568,9 +784,33 @@ export function InventoryPage() {
                     {receiptsButton(i.id, i.receiptCount, i.lotReceiptCount)}
                   </td>
                   <td className="space-x-2 text-xs">
-                    {i.lotId && (
-                      <button type="button" className="underline" onClick={() => setExpected(i)}>
-                        Expected price
+                    {i.lotId && lotSplit(i.lotId) === "receipt" ? (
+                      <button
+                        type="button"
+                        className="underline"
+                        onClick={() => setReceiptPrice(i)}
+                      >
+                        Receipt price
+                      </button>
+                    ) : (
+                      i.lotId && (
+                        <button type="button" className="underline" onClick={() => setExpected(i)}>
+                          Expected price
+                        </button>
+                      )
+                    )}
+                    {(i.materialsCents > 0 ||
+                      i.otherCostsCents > 0 ||
+                      (canEdit && i.status === "in_stock")) && (
+                      <button
+                        type="button"
+                        className="underline"
+                        aria-expanded={openAdded === i.id}
+                        onClick={() => setOpenAdded(openAdded === i.id ? null : i.id)}
+                      >
+                        {i.materialsCents > 0 || i.otherCostsCents > 0
+                          ? "Added cost"
+                          : "Add to cost"}
                       </button>
                     )}
                     {i.status === "in_stock" && (
@@ -601,6 +841,26 @@ export function InventoryPage() {
                         </button>
                       </>
                     )}
+                    {canEdit &&
+                      i.lotId &&
+                      i.status === "in_stock" &&
+                      i.materialsCents === 0 &&
+                      i.otherCostsCents === 0 && (
+                        <button
+                          type="button"
+                          className="underline"
+                          title="Takes it out and lowers the lot's total by the refund"
+                          onClick={() => askReturn(i)}
+                        >
+                          Returned to the store
+                        </button>
+                      )}
+                    {(i.status === "in_stock" ||
+                      (i.status === "written_off" && i.storeRefundCents == null)) && (
+                      <button type="button" className="underline" onClick={() => markDonated(i)}>
+                        {i.donatedValueCents != null ? "Donation value" : "Donated"}
+                      </button>
+                    )}
                     {(i.status === "written_off" || i.status === "personal_use") && (
                       <button
                         type="button"
@@ -619,6 +879,18 @@ export function InventoryPage() {
                     </button>
                   </td>
                 </tr>
+                {openAdded === i.id && (
+                  <tr>
+                    <td colSpan={6}>
+                      <AddedCost
+                        orgId={orgId}
+                        itemId={i.id}
+                        inStock={i.status === "in_stock" && !i.returnSaleId}
+                        canEdit={canEdit}
+                      />
+                    </td>
+                  </tr>
+                )}
                 {openReceipts === i.id && (
                   <tr>
                     <td colSpan={6}>

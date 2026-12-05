@@ -5,6 +5,7 @@
 import type {
   ProjectDetailDto,
   ProjectDto,
+  TmOtherRateSheetDto,
   TmRateSheetDto,
   TmTicketDto,
   TmTicketLogDto,
@@ -14,7 +15,7 @@ import { addDays } from "@shared/tm-tickets";
 import { digestEmail } from "@worker/services/payapps/digest";
 import { describe, expect, it } from "vitest";
 import { SIGNATURE_JPEG_B64 } from "../fixtures/signature-jpeg";
-import { addToOrg, api, call, createTestUser, setupTenant } from "./helpers";
+import { addToOrg, api, call, createTestUser, grantPlan, setupTenant } from "./helpers";
 
 const today = () => new Date().toISOString().slice(0, 10);
 const day = (n: number) => addDays(today(), -n);
@@ -564,6 +565,179 @@ describe("T&M rate sheet and the weekly email", () => {
     const theirTm = `/api/orgs/${other.orgId}/projects/${theirs.id}/tm-tickets`;
     expect((await call<TmTicketLogDto>(theirTm, { as: other.userId })).rateSheet).toBeNull();
     expect((await call<TmTicketLogDto>(tm, { as })).rateSheet?.labor).toHaveLength(2);
+  });
+
+  it("offers the company's other jobs' sheets to copy, closed ones too, never the sample's or another company's", async () => {
+    const { tm, as, orgId } = await job();
+    await grantPlan(orgId);
+    const others = `${tm}/rate-sheet/others`;
+    expect(await call<TmOtherRateSheetDto[]>(others, { as })).toEqual([]);
+
+    const newJob = async (name: string) => {
+      const p = await call<ProjectDto>(`/api/orgs/${orgId}/projects`, {
+        method: "POST",
+        as,
+        expect: 201,
+        json: { name, gcName: "Copper State Builders", originalContractSumCents: 5_000_000 },
+      });
+      return { id: p.id, tm: `/api/orgs/${orgId}/projects/${p.id}/tm-tickets` };
+    };
+    const last = await newJob("Gilbert Library");
+    const older = await newJob("Tempe Dental");
+    await call(`${older.tm}/rate-sheet`, {
+      method: "PUT",
+      as,
+      json: { labor: [{ name: "Foreman", rateCents: 11000 }] },
+    });
+    await call(`${last.tm}/rate-sheet`, { method: "PUT", as, json: sheet });
+    await call(`/api/orgs/${orgId}/projects/${last.id}`, {
+      method: "PATCH",
+      as,
+      json: { status: "closed" },
+    });
+    // This job's own sheet is never offered back to it.
+    await call(`${tm}/rate-sheet`, { method: "PUT", as, json: sheet });
+    // The sample job's made-up rates are not offered.
+    const sample = await call<ProjectDto>(`/api/orgs/${orgId}/projects/sample`, {
+      method: "POST",
+      as,
+      expect: 201,
+    });
+    await call(`/api/orgs/${orgId}/projects/${sample.id}/tm-tickets/rate-sheet`, {
+      method: "PUT",
+      as,
+      json: sheet,
+    });
+    // Another company's sheet is not offered either.
+    const other = await setupTenant("owner");
+    const theirs = await call<ProjectDto>(`/api/orgs/${other.orgId}/projects`, {
+      method: "POST",
+      as: other.userId,
+      expect: 201,
+      json: { name: "Theirs", gcName: "GC", originalContractSumCents: 1 },
+    });
+    await call(`/api/orgs/${other.orgId}/projects/${theirs.id}/tm-tickets/rate-sheet`, {
+      method: "PUT",
+      as: other.userId,
+      json: sheet,
+    });
+
+    const list = await call<TmOtherRateSheetDto[]>(others, { as });
+    expect(list.map((o) => o.projectName).sort()).toEqual(["Gilbert Library", "Tempe Dental"]);
+    const lib = list.find((o) => o.projectId === last.id);
+    expect(lib).toMatchObject({ gcName: "Copper State Builders", closed: true });
+    expect(lib?.sheet).toMatchObject({
+      source: "Subcontract Exhibit D",
+      laborMarkupBps: 1500,
+      materialMarkupBps: 1000,
+      equipmentMarkupBps: null,
+    });
+    expect(lib?.sheet.material).toEqual([{ name: "3/4 in EMT", rateCents: 87, unit: "ft" }]);
+    expect(list.find((o) => o.projectId === older.id)?.closed).toBe(false);
+
+    // Editors only (it feeds the edit form), and only inside the company.
+    const viewer = await createTestUser();
+    await addToOrg(orgId, viewer.id, "viewer");
+    expect((await api(others, { as: viewer.id })).status).toBe(403);
+    expect((await api(others, { as: other.userId })).status).toBe(404);
+  });
+
+  it("uses the company default sheet on jobs without their own, set by admins only", async () => {
+    const { tm, as, orgId } = await job();
+    await grantPlan(orgId);
+    const company = `${tm}/rate-sheet/company`;
+    const blank = await call<TmTicketLogDto>(tm, { as });
+    expect(blank.companyRateSheet).toBeNull();
+    expect(blank.canSetCompanyRateSheet).toBe(true);
+
+    const saved = await call<TmRateSheetDto>(company, {
+      method: "PUT",
+      as,
+      json: { ...sheet, source: "2027 standard T&M rates" },
+    });
+    expect(saved).toMatchObject({ source: "2027 standard T&M rates", laborMarkupBps: 1500 });
+
+    // A second job of the same company, with no sheet of its own, fills blank rates from it.
+    const p = await call<ProjectDto>(`/api/orgs/${orgId}/projects`, {
+      method: "POST",
+      as,
+      expect: 201,
+      json: { name: "Chandler Bank", gcName: "Copper State Builders", originalContractSumCents: 1 },
+    });
+    const tm2 = `/api/orgs/${orgId}/projects/${p.id}/tm-tickets`;
+    const log2 = await call<TmTicketLogDto>(tm2, { as });
+    expect(log2.rateSheet).toBeNull();
+    expect(log2.companyRateSheet?.source).toBe("2027 standard T&M rates");
+    expect(log2.rates.labor).toEqual({ "journeyman electrician": 9500, apprentice: 6200 });
+
+    // The job's own sheet wins over the company's; removing it falls back to the company's.
+    await call(`${tm2}/rate-sheet`, {
+      method: "PUT",
+      as,
+      json: { labor: [{ name: "Journeyman electrician", rateCents: 10400 }] },
+    });
+    const own = await call<TmTicketLogDto>(tm2, { as });
+    expect(own.rates.labor["journeyman electrician"]).toBe(10400);
+    expect(own.rates.labor.apprentice).toBeUndefined();
+    await call(`${tm2}/rate-sheet`, { method: "DELETE", as });
+    expect((await call<TmTicketLogDto>(tm2, { as })).rates.labor["journeyman electrician"]).toBe(
+      9500,
+    );
+
+    // Saved whole and checked like a job's sheet.
+    const dupe = await api(company, {
+      method: "PUT",
+      as,
+      json: {
+        labor: [
+          { name: "Foreman", rateCents: 1 },
+          { name: "FOREMAN", rateCents: 2 },
+        ],
+      },
+    });
+    expect(dupe.status).toBe(400);
+    const replaced = await call<TmRateSheetDto>(company, {
+      method: "PUT",
+      as,
+      json: { labor: [{ name: "Foreman", rateCents: 11000 }] },
+    });
+    expect(replaced.labor.map((l) => l.name)).toEqual(["Foreman"]);
+    expect(replaced.laborMarkupBps).toBeNull();
+
+    // Editors read it but do not set it (it reaches every job); viewers neither; other companies
+    // neither see it nor reach it.
+    const editor = await createTestUser();
+    await addToOrg(orgId, editor.id, "editor");
+    const asEditor = await call<TmTicketLogDto>(tm2, { as: editor.id });
+    expect(asEditor.companyRateSheet?.labor).toHaveLength(1);
+    expect(asEditor.canSetCompanyRateSheet).toBe(false);
+    expect((await api(company, { method: "PUT", as: editor.id, json: sheet })).status).toBe(403);
+    expect((await api(company, { method: "DELETE", as: editor.id })).status).toBe(403);
+    const other = await setupTenant("owner");
+    expect((await api(company, { method: "PUT", as: other.userId, json: sheet })).status).toBe(404);
+    const theirs = await call<ProjectDto>(`/api/orgs/${other.orgId}/projects`, {
+      method: "POST",
+      as: other.userId,
+      expect: 201,
+      json: { name: "Theirs", gcName: "GC", originalContractSumCents: 1 },
+    });
+    const theirTm = `/api/orgs/${other.orgId}/projects/${theirs.id}/tm-tickets`;
+    expect((await call<TmTicketLogDto>(theirTm, { as: other.userId })).companyRateSheet).toBeNull();
+    // A job id from another company under our org path is not found.
+    expect(
+      (
+        await api(`/api/orgs/${orgId}/projects/${theirs.id}/tm-tickets/rate-sheet/company`, {
+          method: "PUT",
+          as,
+          json: sheet,
+        })
+      ).status,
+    ).toBe(404);
+
+    expect((await api(company, { method: "DELETE", as })).status).toBe(200);
+    const after = await call<TmTicketLogDto>(tm2, { as });
+    expect(after.companyRateSheet).toBeNull();
+    expect(after.rates.labor).toEqual({});
   });
 
   it("lists signed tickets not on a change order in the weekly email preview", async () => {

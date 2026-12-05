@@ -50,4 +50,32 @@ describe("late-payment interest as a QuickBooks invoice", () => {
     expect(() => planQboInterest({ ...base, interestCents: 0 })).toThrow(QboInterestPlanError);
     expect(() => planQboInterest({ ...base, interestCents: 1.5 })).toThrow(QboInterestPlanError);
   });
+
+  it("invoices a single cent (the smallest interest the cash report can round to)", () => {
+    expect(planQboInterest({ ...base, interestCents: 1 }).totalCents).toBe(1);
+  });
+
+  // QuickBooks rejects a line Description over 4,000 characters and a CustomerMemo over 1,000. The
+  // job name is capped at 200 today, so neither clip fires in practice; these hold the caps at the
+  // QuickBooks limits (not one over, not one short) for the day a longer field reaches them.
+  it("clips the memo at exactly 1,000 characters and leaves one that fits alone", () => {
+    const memoAt = (projectName: string) => planQboInterest({ ...base, projectName }).customerMemo;
+    const fixed = memoAt("").length;
+    expect(memoAt("x".repeat(1000 - fixed))).toHaveLength(1000);
+    expect(memoAt("x".repeat(1000 - fixed))).not.toContain("…");
+    const long = memoAt("x".repeat(1001 - fixed));
+    expect(long).toHaveLength(1000);
+    expect(long.endsWith("…")).toBe(true);
+  });
+
+  it("clips the description at exactly 4,000 characters", () => {
+    const descAt = (source: string) =>
+      planQboInterest({ ...base, terms: { ...base.terms, source } }).description;
+    const fixed = descAt("y").length - 1;
+    expect(descAt("y".repeat(4000 - fixed))).toHaveLength(4000);
+    expect(descAt("y".repeat(4000 - fixed))).not.toContain("…");
+    const long = descAt("y".repeat(4001 - fixed));
+    expect(long).toHaveLength(4000);
+    expect(long.endsWith("…")).toBe(true);
+  });
 });

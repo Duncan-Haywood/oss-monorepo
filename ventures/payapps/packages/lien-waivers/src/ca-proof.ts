@@ -141,6 +141,12 @@ export interface CaProofInput {
   declarant: string;
   claimant: string;
   siteDescription: string;
+  /**
+   * Files the claimant keeps with this notice record (the mailing receipt, the proof of delivery),
+   * listed by name and kind so the declaration names what to attach. The signed declaration itself
+   * is the caller's to leave out.
+   */
+  filesKept?: readonly { name: string; kind: string }[];
 }
 
 export const CA_PROOF_ID = "CA/proof-of-notice/8118";
@@ -189,6 +195,15 @@ export function caProofOfNotice(input: CaProofInput): NoticeDocument {
     blocks.push(
       { type: "heading", text: "Accompanying documentation (§ 8118(b)), one of:" },
       ...attachments.map((t): Block => ({ type: "paragraph", text: `[ ] ${t}` })),
+    );
+  }
+  const kept = (input.filesKept ?? []).filter((f) => f.name.trim());
+  if (kept.length > 0) {
+    blocks.push(
+      { type: "heading", text: "Documents on file for this notice (attach a copy of each)" },
+      ...kept.map(
+        (f): Block => ({ type: "paragraph", text: `${f.name.trim()}: ${f.kind.trim()}` }),
+      ),
     );
   }
   blocks.push(

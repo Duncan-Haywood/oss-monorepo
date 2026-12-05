@@ -4,11 +4,16 @@
 // Every query filters by orgId. Nothing here claims certification or audit readiness.
 import { SCOPE_DISCLAIMER } from "@shared/enums";
 import {
+  type AerospaceClauseDto,
+  AS9100D_ADDITIONS,
+  AS9100D_VERIFICATION,
+  aerospaceClauseById,
   type ClauseState,
   ISO9001_CLAUSES,
   ISO9001_VERIFICATION,
   QUALITY_STATUS_LABEL,
   type QualityChecklistResponse,
+  type QualityClause,
   type QualityClauseDto,
   type QualityEvidenceRef,
   type QualityStatus,
@@ -25,7 +30,7 @@ import { audit } from "../audit";
 import { isMember } from "../orgs";
 
 export function requireClause(clauseId: string) {
-  const def = qualityClauseById(clauseId);
+  const def = qualityClauseById(clauseId) ?? aerospaceClauseById(clauseId);
   if (!def) throw notFound("Clause");
   return def;
 }
@@ -66,7 +71,7 @@ export async function qualityChecklist(
       .all(),
   ]);
   const byClause = new Map(records.map((r) => [r.clauseId, r]));
-  const items: QualityClauseDto[] = ISO9001_CLAUSES.map((def) => {
+  const toDto = <C extends QualityClause>(def: C): C & QualityClauseDto => {
     const rec = byClause.get(def.id);
     const direct: QualityEvidenceRef[] = links
       .filter((l) => l.clauseId === def.id)
@@ -95,9 +100,11 @@ export async function qualityChecklist(
       updatedAt: rec?.updatedAt ? rec.updatedAt.toISOString() : null,
       evidence: [...direct, ...fromControls],
     };
-  });
+  };
+  const items: QualityClauseDto[] = ISO9001_CLAUSES.map(toDto);
+  const aerospaceItems: AerospaceClauseDto[] = AS9100D_ADDITIONS.map(toDto);
   const states = new Map<string, ClauseState>(
-    items.map((i) => [
+    [...items, ...aerospaceItems].map((i) => [
       i.id,
       {
         status: i.status,
@@ -115,6 +122,18 @@ export async function qualityChecklist(
     },
     items,
     readiness: qualityReadiness(states),
+    aerospace: {
+      standard: AS9100D_VERIFICATION.standard,
+      verification: {
+        checkedAgainstCopy: AS9100D_VERIFICATION.checkedAgainstCopy,
+        note: AS9100D_VERIFICATION.note,
+      },
+      items: aerospaceItems,
+      readiness: qualityReadiness(states, AS9100D_ADDITIONS),
+      started: aerospaceItems.some(
+        (i) => i.status !== "not_assessed" || i.ownerUserId !== null || i.evidence.length > 0,
+      ),
+    },
   };
 }
 
@@ -287,6 +306,30 @@ export function renderQualityReport(
     lines.push(
       `| ${c.number} ${cell(c.title)} | ${QUALITY_STATUS_LABEL[c.status]} | ${owner ? cell(owner) : "–"} | ${cell(c.notes) || "–"} | ${files || "–"} |`,
     );
+  }
+  const a = data.aerospace;
+  if (a.started) {
+    const ar = a.readiness;
+    lines.push(
+      "",
+      `## ${a.standard}`,
+      "",
+      `> ${a.verification.note}`,
+      "",
+      `- Sub-clauses: ${ar.total} (${ar.notApplicable} not applicable); in place: ${ar.inPlace}; partly: ${ar.partial}; gaps: ${ar.gaps}; not assessed: ${ar.notAssessed}`,
+      `- Applicable sub-clauses in place (partial counts half): ${ar.percentInPlace === null ? "not yet assessed" : `${ar.percentInPlace}%`}`,
+      "",
+      "| Clause | Status | Owner | Notes | Evidence |",
+      "| --- | --- | --- | --- | --- |",
+    );
+    for (const c of a.items) {
+      const files = c.evidence.map((e) => cell(e.title)).join("; ");
+      const owner = c.ownerUserId ? ownerNames.get(c.ownerUserId) : undefined;
+      const title = c.headingChecked ? cell(c.title) : `${cell(c.title)} (our description)`;
+      lines.push(
+        `| ${c.number} ${title} | ${QUALITY_STATUS_LABEL[c.status]} | ${owner ? cell(owner) : "–"} | ${cell(c.notes) || "–"} | ${files || "–"} |`,
+      );
+    }
   }
   lines.push("", "---", "", SCOPE_DISCLAIMER, "");
   return lines.join("\n");

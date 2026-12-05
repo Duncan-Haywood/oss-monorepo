@@ -14,6 +14,12 @@ import {
   lienDateFields,
 } from "@shared/lien-deadline";
 import {
+  PROPERTY_TYPE_LABEL,
+  PROPERTY_TYPE_STATES,
+  PROPERTY_TYPES,
+  type PropertyType,
+} from "@shared/property-type";
+import {
   MILLER_TIER_LABELS,
   MILLER_TIERS,
   type MillerTier,
@@ -30,6 +36,7 @@ import { useEffect, useState } from "react";
 import { api } from "../lib/api";
 import { ErrorText } from "./error";
 import { MillerNoticeDraft } from "./miller-notice";
+import { StateSelect } from "./state-select";
 
 const today = () => new Date().toISOString().slice(0, 10);
 
@@ -48,10 +55,19 @@ export function LienDeadlinePanel(props: {
 }) {
   const { path, project: p, onSaved } = props;
   const [state, setState] = useState(p.lienState ?? "");
+  const [address, setAddress] = useState(p.location ?? "");
+  const [county, setCounty] = useState(p.propertyCounty ?? "");
+  const [city, setCity] = useState(p.propertyCity ?? "");
   const [residential, setResidential] = useState(p.lienResidential);
+  const [propertyType, setPropertyType] = useState<PropertyType | "">(p.propertyType ?? "");
+  const [maNoc, setMaNoc] = useState(nocValue(p.maNoticeOfContract));
+  const [gaNoc, setGaNoc] = useState(nocValue(p.gaNocFiled));
+  const [gaNocContractor, setGaNocContractor] = useState(p.gaNocContractor ?? "");
   const [last, setLast] = useState(p.lastFurnishedOn ?? "");
   const [completed, setCompleted] = useState(p.workCompletedOn ?? "");
   const [noc, setNoc] = useState(p.noticeOfCompletionOn ?? "");
+  const [noneRecorded, setNoneRecorded] = useState(p.noNoticeOfCompletion === true);
+  const [kyFiled, setKyFiled] = useState(p.kyLienFiledOn ?? "");
   const [owner, setOwner] = useState<PublicOwner | "">(p.publicOwner ?? "");
   const [tier, setTier] = useState<MillerTier | "">(p.millerTier ?? "");
   useEffect(() => {
@@ -60,18 +76,51 @@ export function LienDeadlinePanel(props: {
   }, [p.publicOwner, p.millerTier]);
   useEffect(() => {
     setState(p.lienState ?? "");
+    setAddress(p.location ?? "");
+    setCounty(p.propertyCounty ?? "");
+    setCity(p.propertyCity ?? "");
     setResidential(p.lienResidential);
+    setPropertyType(p.propertyType ?? "");
+    setMaNoc(nocValue(p.maNoticeOfContract));
+    setGaNoc(nocValue(p.gaNocFiled));
+    setGaNocContractor(p.gaNocContractor ?? "");
     setLast(p.lastFurnishedOn ?? "");
     setCompleted(p.workCompletedOn ?? "");
     setNoc(p.noticeOfCompletionOn ?? "");
+    setNoneRecorded(p.noNoticeOfCompletion === true);
+    setKyFiled(p.kyLienFiledOn ?? "");
   }, [
     p.lienState,
+    p.location,
+    p.propertyCounty,
+    p.propertyCity,
     p.lienResidential,
+    p.propertyType,
+    p.maNoticeOfContract,
+    p.gaNocFiled,
+    p.gaNocContractor,
     p.lastFurnishedOn,
     p.workCompletedOn,
     p.noticeOfCompletionOn,
+    p.noNoticeOfCompletion,
+    p.kyLienFiledOn,
   ]);
 
+  // The property type (src/shared/property-type.ts) decides a state's waiver form where the law turns
+  // on it (Missouri's residential unconditional final waiver). Asked here for a private job in such a
+  // state, or once saved (so it can be changed or cleared); the waiver's "Which form" asks it too.
+  const asksType =
+    !owner && (PROPERTY_TYPE_STATES.includes(state.trim().toUpperCase()) || !!p.propertyType);
+  // Massachusetts: whether the job's notice of contract (c. 254 § 2) was filed or recorded, which
+  // picks § 32(4)'s partial waiver form (src/shared/ma-notice-of-contract.ts). Asked here for a
+  // private Massachusetts job, or once saved, so the answer is on the job before its first waiver;
+  // the waiver's "Which form" asks it too.
+  const asksNoc = !owner && (state.trim().toUpperCase() === "MA" || p.maNoticeOfContract != null);
+  // Georgia: whether a notice of commencement (O.C.G.A. § 44-14-361.5) was filed for the job, and the
+  // contractor's name and address on it. An affidavit of nonpayment's copy to the contractor turns on
+  // it (src/client/components/ga-affidavit.tsx asks it there too); asked here for a private Georgia
+  // job, or once saved, so the job carries it before the first affidavit.
+  const asksGaNoc = !owner && (state.trim().toUpperCase() === "GA" || p.gaNocFiled != null);
   const save = useMutation({
     mutationFn: () => {
       const s = state.trim().toUpperCase();
@@ -83,12 +132,35 @@ export function LienDeadlinePanel(props: {
         method: "PATCH",
         body: {
           lienState: s || null,
+          // The job's street address, printed on its change orders, RFIs and daily reports.
+          location: address.trim() || null,
+          // The county and city fill the waivers', notices' and affidavits' blanks (src/shared/property-place.ts).
+          propertyCounty: county.trim() || null,
+          propertyCity: city.trim() || null,
           lienResidential: residential,
           lastFurnishedOn: last || null,
           workCompletedOn: keepsCompletion ? completed || null : null,
-          noticeOfCompletionOn: fields?.noticeOfCompletion ? noc || null : null,
+          // A California public job counts its bond dates from a recorded notice of completion (§ 9356(a)).
+          noticeOfCompletionOn:
+            fields?.noticeOfCompletion || (owner === "state_local" && s === "CA")
+              ? noc || null
+              : null,
+          // §§ 9204(a), 9356(b): the mark means nothing once a recording date is entered.
+          noNoticeOfCompletion: owner === "state_local" && s === "CA" && !noc && noneRecorded,
+          // A Kentucky public job dates the six-month suit from the lien statement's filing (KRS 376.260(1)).
+          kyLienFiledOn: owner === "state_local" && s === "KY" ? kyFiled || null : null,
           publicOwner: owner || null,
           millerTier: owner ? tier || null : null,
+          // Sent only while the field is shown, so saving another state's dates never clears it.
+          ...(asksType ? { propertyType: propertyType || null } : {}),
+          ...(asksNoc ? { maNoticeOfContract: maNoc === "" ? null : maNoc === "yes" } : {}),
+          // The contractor's address is kept only with a "yes", as the affidavit's question does.
+          ...(asksGaNoc
+            ? {
+                gaNocFiled: gaNoc === "" ? null : gaNoc === "yes",
+                gaNocContractor: gaNoc === "yes" ? gaNocContractor.trim() || null : null,
+              }
+            : {}),
         },
       });
     },
@@ -117,6 +189,10 @@ export function LienDeadlinePanel(props: {
           tier: p.millerTier ?? null,
           lastFurnishedOn: p.lastFurnishedOn ?? null,
           acceptedOn: p.workCompletedOn ?? null,
+          completionRecordedOn: p.noticeOfCompletionOn ?? null,
+          noNoticeRecorded: p.noNoticeOfCompletion === true,
+          today: today(),
+          lienFiledOn: p.kyLienFiledOn ?? null,
         })
       : null;
   // The next bond date still ahead (else the latest passed one) leads the summary.
@@ -162,7 +238,8 @@ export function LienDeadlinePanel(props: {
           <p className="text-slate-600">
             Public property cannot be liened, so PayApps shows no lien date on this job. Your
             security is the prime's payment bond under the state's own bond law (a "little Miller
-            Act"). PayApps lists its notice and suit steps for{" "}
+            Act"; Kentucky gives a lien on the funds the public body owes the prime instead).
+            PayApps lists its notice and suit steps for{" "}
             {STATE_BOND_STATES.map((s) => STATE_BOND_RULES[s]?.name).join(", ")}; elsewhere, read
             the bond and the statute for them.
           </p>
@@ -178,7 +255,10 @@ export function LienDeadlinePanel(props: {
         {bond?.kind === "checked" && (
           <div className="rounded border border-slate-200 p-3">
             <p className="font-medium">
-              Payment bond claim: {bond.rule.law}{" "}
+              {bond.rule.remedy
+                ? `${bond.rule.remedy.charAt(0).toUpperCase()}${bond.rule.remedy.slice(1)}`
+                : "Payment bond claim"}
+              : {bond.rule.law}{" "}
               <a
                 className="font-normal underline"
                 href={bond.rule.url}
@@ -300,6 +380,7 @@ export function LienDeadlinePanel(props: {
           <MillerNoticeDraft
             path={path}
             savedKey={`${p.millerTier ?? ""}|${p.lastFurnishedOn ?? ""}`}
+            onSaved={onSaved}
           />
         )}
         {r.kind === "unsupported" && (
@@ -357,14 +438,49 @@ export function LienDeadlinePanel(props: {
             )}
           </div>
           <div className="flex flex-wrap items-end gap-3">
-            <label className="grid">
-              <span className="text-slate-600">Property's state</span>
+            <label className="grid w-full">
+              <span className="text-slate-600">Job address</span>
               <input
-                className="input w-20 uppercase"
-                maxLength={2}
+                className="input"
+                maxLength={300}
+                value={address}
+                placeholder="e.g. 1200 Peachtree St NE"
+                onChange={(e) => setAddress(e.target.value)}
+                aria-label="Street address of the job"
+              />
+            </label>
+            <span className="grid">
+              <label htmlFor="lien-property-state" className="text-slate-600">
+                Property's state
+              </label>
+              <StateSelect
+                id="lien-property-state"
+                className="input w-56"
                 value={state}
-                onChange={(e) => setState(e.target.value.toUpperCase())}
-                aria-label="State the property is in (two letters)"
+                saved={p.lienState}
+                onChange={setState}
+                ariaLabel="State the property is in"
+              />
+            </span>
+            <label className="grid">
+              <span className="text-slate-600">County</span>
+              <input
+                className="input w-40"
+                maxLength={80}
+                value={county}
+                placeholder="e.g. Travis"
+                onChange={(e) => setCounty(e.target.value)}
+                aria-label="County the property is in"
+              />
+            </label>
+            <label className="grid">
+              <span className="text-slate-600">City or town</span>
+              <input
+                className="input w-40"
+                maxLength={80}
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                aria-label="City or town the property is in"
               />
             </label>
             <label className="grid">
@@ -388,6 +504,87 @@ export function LienDeadlinePanel(props: {
               </label>
             )}
           </div>
+          {asksType && (
+            <label className="grid max-w-xl">
+              <span className="text-slate-600">
+                What kind of property (picks the lien waiver form where the state's law turns on it,
+                as Missouri's residential form does)
+              </span>
+              <select
+                className="input"
+                value={propertyType}
+                onChange={(e) =>
+                  setPropertyType(PROPERTY_TYPES.find((t) => t === e.target.value) ?? "")
+                }
+                aria-label="What kind of property"
+              >
+                <option value="">Not said</option>
+                {PROPERTY_TYPES.map((t) => (
+                  <option key={t} value={t}>
+                    {PROPERTY_TYPE_LABEL[t]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {asksNoc && (
+            <label className="grid max-w-xl">
+              <span className="text-slate-600">
+                Did you file or record a notice of contract for this job (c. 254 § 2)? Picks
+                Massachusetts' partial waiver form (§ 32(4)) on this job's progress waivers
+              </span>
+              <select
+                className="input"
+                value={maNoc}
+                onChange={(e) =>
+                  setMaNoc(nocValue(e.target.value === "" ? null : e.target.value === "yes"))
+                }
+                aria-label="Notice of contract filed or recorded"
+              >
+                <option value="">Not said</option>
+                <option value="yes">Yes, a notice of contract is on record</option>
+                <option value="no">No notice of contract</option>
+              </select>
+            </label>
+          )}
+          {asksGaNoc && (
+            <div className="grid max-w-xl gap-2">
+              <label className="grid">
+                <span className="text-slate-600">
+                  Was a notice of commencement filed for this job (O.C.G.A. § 44-14-361.5)? The
+                  owner or contractor files it with the clerk of superior court in the property's
+                  county and posts a copy on the site; the GC usually has one. Decides whether an
+                  affidavit of nonpayment's copy goes to the contractor
+                </span>
+                <select
+                  className="input"
+                  value={gaNoc}
+                  onChange={(e) =>
+                    setGaNoc(nocValue(e.target.value === "" ? null : e.target.value === "yes"))
+                  }
+                  aria-label="Georgia notice of commencement filed"
+                >
+                  <option value="">Not known</option>
+                  <option value="yes">Yes, one was filed</option>
+                  <option value="no">No notice was filed</option>
+                </select>
+              </label>
+              {gaNoc === "yes" && (
+                <label className="grid">
+                  <span className="text-slate-600">
+                    Contractor's name and address on the notice (optional)
+                  </span>
+                  <input
+                    className="input"
+                    maxLength={300}
+                    value={gaNocContractor}
+                    onChange={(e) => setGaNocContractor(e.target.value)}
+                    aria-label="Contractor's name and address on the notice of commencement"
+                  />
+                </label>
+              )}
+            </div>
+          )}
           {owner === "state_local" && (
             <div className="flex flex-wrap items-end gap-3">
               <label className="grid">
@@ -402,6 +599,47 @@ export function LienDeadlinePanel(props: {
                   aria-label="Day the public body accepted the work"
                 />
               </label>
+              {upper === "CA" && (
+                <label className="grid">
+                  <span className="text-slate-600">
+                    Notice of completion, acceptance or cessation recorded on, if one was
+                  </span>
+                  <input
+                    className="input"
+                    type="date"
+                    value={noc}
+                    onChange={(e) => setNoc(e.target.value)}
+                    aria-label="Day the public body recorded a notice of completion"
+                  />
+                </label>
+              )}
+              {upper === "CA" && !noc && (
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={noneRecorded}
+                    onChange={(e) => setNoneRecorded(e.target.checked)}
+                  />
+                  <span>
+                    None was recorded (checked with the public body or the county recorder): count
+                    90 and 75 days from completion once the 15 days to record one have passed
+                  </span>
+                </label>
+              )}
+              {upper === "KY" && (
+                <label className="grid">
+                  <span className="text-slate-600">
+                    Lien statement filed with the county clerk on, if it has been
+                  </span>
+                  <input
+                    className="input"
+                    type="date"
+                    value={kyFiled}
+                    onChange={(e) => setKyFiled(e.target.value)}
+                    aria-label="Day the lien statement was filed with the county clerk"
+                  />
+                </label>
+              )}
             </div>
           )}
           {fields?.completion && (
@@ -448,4 +686,9 @@ export function LienDeadlinePanel(props: {
       </div>
     </details>
   );
+}
+
+/** The notice-of-contract select's value for a saved answer (true, false or not known). */
+function nocValue(v: boolean | null | undefined): "" | "yes" | "no" {
+  return v == null ? "" : v ? "yes" : "no";
 }

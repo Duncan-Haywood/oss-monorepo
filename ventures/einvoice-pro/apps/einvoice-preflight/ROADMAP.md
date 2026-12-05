@@ -8,6 +8,297 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- Payment terms past year 9999 ported from the free edition (2026-12-01, port-terms; free PR #21116): a
+  `payment.terms_days` so large the issue date plus it falls after 9999-12-31 (or past what a JS Date holds)
+  now returns INV-054 telling the user to correct `terms_days`, instead of "Set due_date to NaN-NaN-NaN" or a
+  five-digit year the checker itself rejects; an expected date before year 1000 keeps four year digits. Ported
+  with the red team's tests (`terms.test.mjs`, the ABA prefix and DK/LI bank-code boundaries in `bic.test.mjs`,
+  an array period in `period.test.mjs`); `edition_drift.py --slug einvoice-preflight` now reports no drift.
+- Mixed 7 % and 19 % rates and INV-078 (2026-12-02, e-rechnung-mehrere-steuersaetze): the free German front-door
+  page `ventures/einvoice-preflight/e-rechnung-mehrere-steuersaetze.html` (one VAT breakdown row per rate; a discount
+  or shipping charge on the whole invoice split between the rates; a bookshop invoice changed 14 ways,
+  `steuersaetze-bench.mjs`, bound by `steuersaetze.test.mjs`). The measurement found the rate written as 0.07, a 5 %
+  rate and a blended 12.66 % line passing every check, built-in and official: `tax.mjs` `inspectGermanVatRates` now
+  warns (INV-078) on a German seller's S rate other than 7 or 19 (5 and 16 in the second half of 2020), in both
+  editions, explained in EN/DE/FR/NL in the paid catalogue. Not done: code AA for the reduced rate (BR-CL-17/18) is
+  caught only by the official rules; a discount or shipping booked at one rate passes everything; the Python CLI does
+  not report INV-078; native German read of the page.
+
+- Facture électronique pour les experts-comptables (2026-12-01, facture-electronique-expert-comptable): a French
+  front-door page for the bet's paying buyer, `facture-electronique-expert-comptable.html` in the free edition,
+  the counterpart of `e-rechnung-steuerberater.html`. `expert-comptable-bench.mjs` reruns the five French benches
+  (mentions-2026, micro-entrepreneur, avoir, facture-btp, facture-acompte) and keeps the 42 cases their own pages
+  call wrong: 28 rejected by the official EN 16931 + BR-FR rules, 1 flagged by the built-in check only (buyer
+  SIREN missing without the BAR note), 2 warnings only (INV-066, INV-070), 11 passing every rule (operation
+  category, VAT-on-debits option, delivery address, negative cancellation with no reference, 20 % VAT on a
+  reverse-charge site, retention as a discount, a final invoice charging the deposit again or deducting it net).
+  Those 11 are the page's review list, the case for a per-client review service; the test binds the table and
+  counts to the bench. Linked from six French pages, the sitemap and llms.txt. Not done: no new French legal
+  source was read (no outside host reachable); the page restates only what the five source pages cite, and the
+  dashboard has no "relecture" checklist per client yet (waits on demand).
+- Tax-exempt lines and INV-075 (2026-12-01, e-rechnung-steuerfrei): the free front-door page
+  `ventures/einvoice-preflight/e-rechnung-steuerfrei.html` (when § 4 UStG supplies need an e-invoice, quoting § 14 Abs. 2
+  UStG and UStAE 14.1 as amended on 15 Oct 2025; a mixed E + 19 % invoice changed 14 ways, `steuerfrei-bench.mjs`,
+  bound by `steuerfrei.test.mjs`). The measurement found a made-up VATEX code (`VATEX-DE-4-14`) failing BR-CL-22 while
+  the built-in checks said nothing: `tax.mjs` `inspectExemptionReasonCodes` now reports INV-075 against the 106 codes
+  in `vatex-codes.mjs` (a test fails if BR-CL-22 in `plain/en16931-ubl.json` drifts), in both editions, with
+  EN/DE/FR/NL explanations in the paid catalogue. Not done: Z with an exemption reason (BR-Z-10) and O beside other
+  categories (BR-O-02/-11/-12) are still caught only by the official rules; a VATEX code that contradicts the reason
+  text (education code, medical reason) is caught by nothing; native German read of the page.
+- Rent and standing invoices (2026-12-01, e-rechnung-vermietung): German front-door page
+  `ventures/einvoice-preflight/e-rechnung-vermietung.html` for landlords and property managers (exempt residential
+  letting vs. commercial rent with the § 9 option, the Dauerrechnung, the lease as attachment), bound by its test to
+  `vermietung-bench.mjs`: a commercial rent XRechnung written 8 ways. A start-only period passes every official rule
+  (BR-CO-19), end before start is BR-29, an exempt line without reason BR-E-10, no period only BR-DE-TMP-32. Fix in
+  both editions: INV-042 refused a start-only (or end-only) period the official rules accept; it is now a warning,
+  and the paid explanations (en/de/fr/nl) say one date alone is allowed. Not done: legal points read from ETL's
+  summary, not the BMF letter (bundesfinanzministerium.de 503 from this session); no UBL variant of the bench; no
+  check that a Dauerrechnung says it is one.
+- Facture électronique pour les experts-comptables (2026-12-01, facture-electronique-expert-comptable): a French
+  front-door page for the bet's paying buyer, `facture-electronique-expert-comptable.html` in the free edition,
+  the counterpart of `e-rechnung-steuerberater.html`. `expert-comptable-bench.mjs` reruns the five French benches
+  (mentions-2026, micro-entrepreneur, avoir, facture-btp, facture-acompte) and keeps the 42 cases their own pages
+  call wrong: 28 rejected by the official EN 16931 + BR-FR rules, 1 flagged by the built-in check only (buyer
+  SIREN missing without the BAR note), 2 warnings only (INV-066, INV-070), 11 passing every rule (operation
+  category, VAT-on-debits option, delivery address, negative cancellation with no reference, 20 % VAT on a
+  reverse-charge site, retention as a discount, a final invoice charging the deposit again or deducting it net).
+  Those 11 are the page's review list, the case for a per-client review service; the test binds the table and
+  counts to the bench. Linked from six French pages, the sitemap and llms.txt. Not done: no new French legal
+  source was read (no outside host reachable); the page restates only what the five source pages cite, and the
+  dashboard has no "relecture" checklist per client yet (waits on demand).
+- Kleinbetragsrechnung und E-Rechnung (2026-12-01, e-rechnung-kleinbetragsrechnung): a German front-door page in
+  the free edition, `e-rechnung-kleinbetragsrechnung.html`, for invoices up to 250 euro gross (§ 33 UStDV), which
+  may stay paper or PDF. `kleinbetrag-bench.mjs` writes a complete 142.80 euro XRechnung and ZUGFeRD (CII) and leaves
+  out one § 33 omission at a time: no invoice number BR-02, no buyer BR-07/BR-10/BR-11, no VAT ID or tax number
+  BR-CO-26/BR-S-02 (+BR-DE-16 as XRechnung), no BT-10 BR-DE-15 and no payment means BR-DE-1 (XRechnung only), no
+  delivery date only BR-DE-TMP-32 (information); the § 33 fields alone fail nine rules as XRechnung, six as
+  ZUGFeRD. The page's test binds every row. Linked from the German checker, Pflicht 2027, Kleinunternehmer page,
+  sitemap, llms.txt/llms-answers.txt; the customer rules post gained a section. Not done: the built-in rules miss a
+  ZUGFeRD file with no VAT ID and no tax number (only the official BR-CO-26/BR-S-02 catch it); the statute and BMF
+  FAQ were not re-read on 2026-12-01 (both refused the session), so the page cites the 2026-11-28 reading.
+- Rabatt in der E-Rechnung (2026-12-01, e-rechnung-rabatt): a German front-door page in the free edition,
+  `e-rechnung-rabatt.html`, for a discount or charge on the whole invoice (BG-20/BG-21). `rabatt-bench.mjs` takes the
+  creator's example with a 20.00 EUR allowance at 19 % and changes one thing at a time, in UBL and CII (14 variants):
+  four correct forms and a discount line with quantity -1 pass; the official rules refuse eight (BR-33/BR-CO-21,
+  BR-CL-19, BR-32, BR-CO-11, BR-CO-13/15, BR-S-08/09/BR-CO-17, BR-27); a percentage that does not match the amount
+  passes them all and only INV-051 sees it. Fix found by the bench: the CII reader (both editions' `cii.mjs`) dropped
+  ReasonCode, BasisAmount and CalculationPercent, so a CII allowance with only code 95 got a false INV-052 and a
+  wrong percentage went unflagged; it now reads them as `ubl.mjs` does. The page's test binds every row. Linked from
+  the German checker and the Skonto page, sitemap, llms.txt/llms-answers.txt; the customer rules post gained a
+  section. Not done: the built-in rules still miss a word in the code field (BR-CL-19), an allowance with no VAT
+  category (BR-32) and a missing allowance total (BR-CO-11), which only the official rules catch; line-level
+  discounts (BG-27) are not measured; the Python reader already merged ReasonCode into the reason but has no
+  base/percent check for CII either (not checked).
+- Peppol Netherlands rules explained without a model (2026-12-01, peppol-nl-rule-pages): NL-R-001 to -009,
+  the rules OpenPeppol runs for a seller with a Dutch address, gained free rule pages in EN/DE/FR/NL
+  (`ventures/einvoice-preflight/rules/data/peppol-nl.json`) and `pro/explain-catalog-official.mjs` now holds 215
+  official rules (was 206), so a Dutch client's rejected Peppol invoice is explained with no model key. Each claim
+  is checked under the official Peppol 3.0.22 rules in UBL and CII (free edition `rules/rules.test.mjs`, "Peppol
+  Netherlands"): NL-R-001/-002/-003/-007/-009 read only the seller's country, -004/-005/-008 need both parties
+  Dutch, payment means 31 and 42 fail -008, a nine-digit KVK passes -003 with the warning PEPPOL-COMMON-R054.
+  Not done: the NLCIUS rule set (`plain/nlcius-*.json`, the Dutch CIUS) has no pages; the rest of
+  Peppol's country rules (DE-R, DK-R, SE-R, NO-R, IS-R, IT-R, GR-R) have none either; native reads of the texts.
+
+- Rundungsdifferenz in der E-Rechnung (2026-12-01, e-rechnung-rundung): a German front-door page in the free
+  edition, `e-rechnung-rundungsdifferenz.html`, for the rounding errors a gross-priced trade invoice runs into.
+  `rundung-bench.mjs` writes one correct XRechnung (UBL and CII) and fifteen rounding habits: one cent off in any
+  total fails BR-CO-10/14/15/16; BR-CO-17 tolerates per-line, truncated and even a 0.50 VAT typo (at exactly 1.00
+  UBL refuses, CII does not); unit prices rounded without recomputing lines pass every official rule (INV-012 only);
+  cash rounding passes with BT-114. The page's test binds every row and figure. The bench found a false BR-CO-16 on a
+  correct CII file with a rounding amount (fontoxpath doubles: 219.93 + 0.02 != 219.95): `slackTest` now loosens
+  equalities inside bare brackets too (`unwrapBrackets`), in both editions' `plain-schematron.mjs`, with tests.
+  Linked from the German checker, XRechnung-Fehler (via its builder), Skonto page, sitemap, llms.txt; the customer
+  rules post gained a section. Not done: the built-in rules do not count decimals (BR-DEC) or compare BT-106 with
+  the lines (BR-CO-10); the official rules, which the page's button turns on, catch both.
+- Code-list rules explained without a model (2026-12-01, official-code-list-explain): narrows the "long tail
+  beyond the 194" Not done of the official-rule-templates entry below. Twelve EN 16931 code-list rules
+  (BR-CL-03, -04, -05, -06, -10, -11, -16, -17, -18, -22, -24, -25: currency, VAT date code, party and register
+  scheme, payment means, VAT category, VATEX, attachment MIME, electronic-address scheme) gained free rule pages in
+  EN/DE/FR/NL (`ventures/einvoice-preflight/rules/data/en16931-cl.json`), and `pro/build-official-catalog.mjs`
+  carries them into `pro/explain-catalog-official.mjs` (206 official rules, was 194), so a deployed paid edition
+  with no model key now explains them. Each claim is checked on 37 changed example invoices under the official
+  rules (free edition `rules/rules.test.mjs`, "code-list pages"): case fails everywhere but BR-CL-22, AA is no EN
+  16931 category, SEPA passes BR-CL-10 for the seller only, 35 passes BR-CL-06 in UBL and fails in CII. Not done:
+  BR-CL-07, -08, -13, -15, -19, -20, -21, -26 have no page; native reads of the DE/FR/NL texts.
+
+- Official rules explained without a model (2026-12-01, official-rule-templates): closes the quality audit's
+  medium claims defect (`portfolio/quality/audits/2026-12-01-einvoice-pro.json`: 0 of 154 templates covered
+  an official BR-*/BR-DE-*/PEPPOL-* id, so in the deployed product, which has no model key, the exact code an
+  accountant was sent came back as the checker's text). `pro/build-official-catalog.mjs` turns the free
+  edition's 194 rule-page explanations (`ventures/einvoice-preflight/rules/data`) into
+  `pro/explain-catalog-official.mjs`; `explain.mjs` uses it after the in-house templates and before the model,
+  with a notice that the text is general and its figures are examples, and a link to the full page in the
+  language shown (workspace and printable view, `rulePage`, only to `https://marisstella.app/einvoice-preflight/rules/`).
+  Also: a KoSIT BR-DE message is no longer called English in the fallback notice (the audit's low defect), and
+  a rule id such as `constructor` no longer crashes the template lookup (it read `Object.prototype`). Tests:
+  `pro/explain-official.test.mjs` (7; the first fails when the module drifts from the data). Not done: the
+  long tail beyond the 194 (code-list BR-CL-*, the rest of BR-CO and Peppol) still needs a model; Polish text
+  for official rules; native reads of the DE/FR/NL page texts (they are the free pages' own).
+
+- Plateformes agréées, the official list counted (2026-12-01, liste-plateformes-agreees): a French front-door
+  page in the free edition, `plateforme-agreee-facture-electronique.html`, for the search every French SME makes
+  before choosing its platform. It counts the DGFiP's XLSX of operators that passed every condition (page
+  modified 2026-11-23, read 2026-12-01): 159 operators, 116 with a French address and 43 abroad, 147 registered
+  by 1 September 2026, by month; what a platform does and the "solution compatible" difference in the DGFiP's
+  wording; what to ask one; and the checker for a file before it reaches the platform. Counts in
+  `plateformes-agreees-liste.json`, bound to the page by its test; no operator ranked, contacted or copied.
+  Linked from the French checker, the France guide, sitemap and llms.txt; the BR-FR post gained a section.
+  Not done: the second list (complete files awaiting interoperability tests) returned an HTML page instead of
+  its XLSX, so it is not counted; the counts are a snapshot, refreshed by hand.
+- Client list import (2026-12-01, client-list-import): an accountant imports the firm's client list from a CSV
+  export (DATEV, any spreadsheet) instead of typing one form per client. `pro/client-import.mjs` reads EN/DE/FR/NL/PL
+  headers, comma/semicolon/tab, quotes, a BOM, and Windows-1252 in the page; country from the VAT id when the column
+  is empty; problems listed by line, never guessed. `POST /v1/clients/import` (`?dryRun=1` previews), matched by
+  reference then name, skipped or updated with non-empty values, new clients capped at the plan; the workspace card
+  previews before it writes, in five languages. einvoice-site's accountants page says so in EN/DE/FR/NL. 10 tests
+  (`pro/client-import.test.mjs`). pro/README.md "Importing the client list". Not done: native reads of the new
+  DE/FR/NL/PL strings; ~~no Excel (.xlsx) file, only CSV~~ (Excel .xlsx read since 2026-12-01, accountant-client-dashboard-xlsx-import: the first visible sheet, read in the page with no library, row numbers kept; pro/README.md "Excel workbooks"; not yet tried on a file Microsoft Excel itself saved); not tried on a real DATEV export (headers taken from
+  DATEV's documented column names as the agent knows them). Size words `micro`/`mikro`/`TPE` keep the `micro` class added by
+  pl-smallest-wave-client-size.
+
+- Poland's smallest KSeF wave (2026-12-01, pl-smallest-wave-client-size): closes the "Poland's smallest wave
+  is not placed" Not done of the start-date entry below. A third size class, `micro` (invoiced sales up to
+  PLN 10,000 a month, gross), gives a Polish client 1 January 2027 instead of 1 April 2026, so the dashboard,
+  its CSV and the summary email count those clients as starting within 180 days (31 days on 2026-12-01).
+  `pro/mandate.mjs` (`micro`, `microLimit`, `hasMicro`; `micro` reads as `small` outside Poland),
+  `PATCH`/`POST /v1/clients` accept it, the workspace picker offers it for PL only, labelled in
+  EN/DE/FR/PL/NL (`web/workspace-lib.mjs` `MICRO_LIMITS`, `sizeChoices`). 5 new tests and 3 extended
+  (`pro/mandate.test.mjs`, which ties the date and limit to `whichapplies.mjs`'s note and the Poland page).
+  Not done: native reads of the new DE/FR/PL/NL labels; the PLN 450 single-invoice rule is not a client
+  class and is not placed.
+
+- Each client's e-invoicing start date (2026-12-01, accountant-client-dashboard-mandate-dates): the firm
+  sets a size class per client (`large`/`small`, never a turnover figure) and the dashboard, its CSV and the
+  summary email show when each client must start issuing e-invoices (DE, FR, ES, PL, AE, OM by size; BE one
+  date), with counts of clients starting within 180 days and of clients with no size set. `pro/mandate.mjs`,
+  checked against the free tool's `whichapplies.mjs`; `PATCH /v1/clients/:id`; `clients.size` added on start
+  in the SQL stores; Privacy Policy and DPA Annex I.B list the field (version 2026-12-01, EN/DE/FR). 13 new
+  tests (`pro/mandate.test.mjs`). pro/README.md "Each client's e-invoicing start date". Not done: native
+  reads of the new DE/FR/NL/PL strings; Poland's smallest wave (monthly sales) is not placed.
+
+- Final invoices in the summary email (2026-11-30, digest-final-invoice-jobs): closes the first "Not done" of
+  the final-invoice history entry below. `pro/digest.mjs` adds a line in DE/FR/EN/NL/PL with how many final
+  invoices' deductions need checking and their PRO-JOB rule ids (most frequent first, ids only: the dashboard
+  caps each client's open jobs, so no per-rule count that could undercount); never a file name. A client that
+  needs attention only for a job gets "Clients that need attention: 1." instead of "with 0 invoice(s) still
+  failing", and the email no longer says nothing is open. 1 new test (`pro/digest.test.mjs`). Not done: native
+  reads of the new Dutch and Polish lines.
+
+- Final invoices in the history, the dashboard, Dutch and Polish (2026-11-30, final-invoice-jobs-nl-pl-history):
+  the "Open" of the 2026-11-29 final-invoice entry. `PRO-JOB-001`..`006` in Dutch ("eindfactuur",
+  "voorschotfactuur") and Polish ("faktura końcowa", "faktura zaliczkowa", the list kept in the
+  nominative), amounts in nl-NL / pl-PL format; each batch run now stores its jobs (`RunJob`: file
+  names, status, rule ids, a missing BT-25 counted not named; a `runs.jobs` column added on start in
+  the SQL stores); the workspace history lists them; the dashboard puts a client whose final invoice
+  deducts wrong under "needs attention" even when every file passes, with a "Final invoices to check"
+  column in the table and the CSV (five languages), closed by re-checking the corrected file under its
+  name. 6 new tests (`pro/progress.test.mjs`, `pro/dashboard.test.mjs`, `pro/store-contract.test.mjs`
+  round-trip on all four stores). Not done: native reads of
+  the Dutch and Polish texts (Next 5, 7); the summary email's job count landed in digest-final-invoice-jobs.
+
+- Attachment repair (2026-11-30, attachment-repair): closes the Attachments entry's "Not done". `repair-attachments.mjs`
+  fixes what the file itself determines, on attachments INV-073/074 flagged: the MIME code from the content's
+  signature (PDF, PNG, JPEG) or a code only written wrong (`application/PDF`, `image/jpg`), base64 written as a
+  `data:` URL, URL-safe or unpadded, a missing file name from the reference (BT-122), repeated or case-only names
+  given `-2` (BR-DE-22), and TypeCode 916 on a CII document with none, inserted in schema order. Runs first in
+  `repairUbl` and `repairCii` (so `/v1/repair`, the CLI, the page's Repair button and Factur-X PDFs get it) and as
+  the workspace's seventh safe fix, `attachments` (`pro/fixes.mjs`, re-validated like the others). Never guessed:
+  a ZIP container, an old Office file, a missing reference, another CII TypeCode, a file that needs converting;
+  each is said in `skipped`. Tests: `repair-attachments.test.mjs` (8), `pro/fixes.test.mjs` (+3). Paid edition
+  only. Measured on the free edition's 16-file attachment bench (`eval/anhang-repair.mjs`): 7 of 12 mistakes
+  repaired, 5 left for a person, 0 new findings, the 4 correct files unchanged. Not measured on real files with
+  broken attachments (none at hand), nor against the official Schematron after the repair.
+- Attachments (2026-11-30, e-rechnung-anhang): INV-073 (an attachment the official rules refuse: a MIME code
+  outside BR-CL-24's six, no mimeCode or filename, no BT-122 reference (BR-52), a repeated file name in an
+  XRechnung (BR-DE-22)) and the INV-074 warning (content not base64, content that does not match its MIME code,
+  names differing only in case, a CII document without TypeCode 916), in both copies; the readers keep
+  `attachments` (BG-24 only). Explanations in en/de/fr and nl. Measured on the free edition's `anhang-bench.mjs`
+  for `e-rechnung-anhang.html`. The repair pass renames and retypes attachments since attachment-repair (above); it never converts one.
+- Belgian structured communication (2026-11-30, peppol-belgique): INV-031 now checks a payment reference
+  written `+++123/4567/89002+++` (or between `***`, or 3/4/5 digits with slashes) for twelve digits and the
+  mod-97 check digits (97 for 0), in both JS copies and the Python package; INV-031's explanation names the
+  Belgian form in en/de/fr/nl. Measured on the free edition's `peppol-belgique-bench.mjs` for the French
+  page `facture-peppol-belgique.html`: the official Peppol 3.0.22 and 3.1.0 rules pass both typos silently.
+  Not done: a bare twelve-digit BT-83 is not read as a structured communication (it can be any reference);
+  the repair pass does not recompute the check digits (the right reference is the seller's, not ours).
+- Invoices in another currency (2026-11-30, e-rechnung-fremdwaehrung): INV-071 (BT-6 without a VAT total in
+  that currency, EN 16931 BR-53; or a BT-6 that is not an uppercase ISO 4217 code, BR-CL-05) and the INV-072
+  warning (a second VAT total with no BT-6), in both copies; the readers keep `tax_currency` and
+  `tax_amount_currencies`. Explanations in en/de/fr (`pro/explain-catalog.mjs`) and nl. Measured on the free
+  edition's `fremdwaehrung-bench.mjs` for `e-rechnung-fremdwaehrung.html`. Not done: the repair pass does not
+  add a missing BT-111 (it needs the seller's exchange rate, which no file carries).
+- INV-070 negation and VATEX-EU-IC fix ported from the free edition (2026-11-30, port-tax; free PR #20689):
+  "no reverse charge", "kein Reverse-Charge", "pas d'autoliquidation" or "reverse charge: not applicable"
+  under E or O no longer warns, and a K line coded VATEX-EU-IC is not told to recode as AE; `cii.mjs` now
+  reads `ExemptionReasonCode` like `ubl.mjs`, so CII files get the same answer. Tests in `tax.test.mjs`
+  and `reverse-charge-category.test.mjs` (UBL and CII), plus the red team's mutant guards.
+- BMF kind of error on German results (2026-11-30, e-rechnung-steuerberater): `checkInvoice` returns
+  `bmf: { kind, items }` on every XRechnung-profile result: format (a sonstige Rechnung, Rn. 6a),
+  pflichtangabe with the § 14 Abs. 4 Satz 1 UStG numbers touched, unbeachtlich (Rn. 35a), unklar or ok,
+  from `bmf-fehlerart.mjs` (copied from the free edition, which has the CLI, the bench and the page
+  `e-rechnung-steuerberater.html`). `pro/bmf-kind.test.mjs`. Next, if accountants ask: sort the
+  workspace batch view by it and show the numbers in German.
+- PDF-005 on real writers (2026-11-30, zugferd-fehler): the missing-MIME-type check never fired when the
+  embedded file's dictionary nests `/Params` (size, dates), as most writers and the Factur-X writer
+  write it; `pdf-envelope.mjs` reads the dictionary up to `stream`, same fix as the free edition, whose
+  `zugferd-fehler.html` page measured it. `pdf-envelope.test.mjs` covers the nested case.
+
+- Creator form, part 2 (2026-11-30, creator-form-part-2): `create.html` runs on `create-form.mjs`,
+  ported from the free edition, instead of its own inline script. The form now offers what the engine
+  took that morning: the France profile and its section (billing mode BT-23, PMD/PMT/AAB notes, VAT on
+  debits BT-8, deliver-to address), SIREN rows for seller (BT-30) and buyer (BT-47), the seller ID, a
+  type select (invoice, credit note, 326, 386, 875 to 877) and the earlier invoices a final invoice
+  settles (BT-25). Paid-only: a discount percent and reason on each line, written as a line allowance
+  (BG-27, with BT-138 percent and the base; `lineDraft`), which the free engine does not take; the
+  default example shows one (handbooks less 10 %). The HR section stays. Checked in Chromium against
+  `pro/serve.mjs`: default example (UBL, line allowance), France as CII and Factur-X PDF (S1, PMD,
+  SIREN in the XML), an 875 with two preceding invoices, Croatia: all created with no preflight
+  finding; no horizontal scroll at 390 px. `page-create.test.mjs` 8 tests.
+
+- France on the convert screen (2026-11-30, port-generate-creator): the workspace's PDF-to-e-invoice
+  screen builds with the creator's France profile (engine ported the same day, port-creator-doc-types,
+  PR #20551, below). `POST /v1/convert` also takes `france`, so the reader marks the BR-FR fields still
+  missing (billing mode, seller SIREN); the screen shows a SIREN / registration row for both parties
+  under every profile and, under France only, the billing mode (BT-23) and the three coded notes
+  PMD/PMT/AAB, pre-filled with the creator's texts (or a note the PDF carried) and editable
+  (`withProfileDefaults`, `draftForBuild` in `pro/web/workspace-lib.mjs`; labels in en/de/fr/pl/nl).
+  Tests: `pro/workspace-france.test.mjs`, `pro/convert-france.test.mjs` (the French test PDF read
+  with `profile=france`, completed and built as a France Factur-X that the server's check passes), and
+  `generate-type-codes.test.mjs` (the free edition's acompte and 2026-mentions assertions, plus the
+  BT-113/BT-25 pairing warnings and line discounts under France). Next, if accountants ask: read the
+  SIREN and the billing mode from the PDF instead of asking for them.
+
+- Port from the free edition, fourth pass (2026-11-30, port-breakdown-checks-2026-11-30): a UBL or
+  CII file that ends with an element still open (cut off in a download, mail transfer or save) is
+  refused with a plain message (`assertCompleteXml` in `ubl.mjs`, called by both readers; it used to
+  reach the reader as a half tree); an amount with a decimal comma (`350,00`, `1.234,56`) on the
+  official-rules route is an XML-VALUE-01 that names the comma and the point form instead of blaming a
+  space (`plain-schematron.mjs`); a breakdown row whose tax has the sign opposite taxable x rate is
+  never inside the BR-CO-17 margin, so it stays blocking (`breakdown.mjs`, the paid side's own BT-24
+  scoping kept); the mandate calendar refuses "31 Feb" and reads full month names; the
+  `whichapplies.mjs` CLI refuses a blank turnover. Tests appended to `cii.test.mjs`,
+  `plain-schematron.test.mjs`, `br-co-17-tolerance.test.mjs`, `mandate-calendar.test.mjs`,
+  `whichapplies.test.mjs`. Left on purpose: `national-sniff.mjs`, `abrasf.mjs` and `facturx.mjs`
+  (the paid copies already use the shared `xml-text.mjs` helpers, the newer form), the free
+  edition's `cenRules` scoping (the paid side scopes by BT-24, decided 2026-11-28), the zero-rate
+  margin (BR-Z/E/AE-09 want 0 exactly) and the free-only pages (`page-engine.mjs`, page builders).
+- INV-070 and French trade units (2026-11-30, facture-electronique-btp, in the same PR as the free edition):
+  a reverse-charge reason (autoliquidation, § 13b UStG, VATEX-EU-AE) with no category AE anywhere is a
+  warning, explained in EN/DE/FR/NL (`tax.mjs` `inspectReverseChargeCategory`); "ens", "u", "fft",
+  "m.l." read as SET, C62, LS, MTR and "ml" refused as ambiguous (`units.mjs`,
+  `reverse-charge-category.test.mjs`).
+- Port from the free edition (2026-11-30, port-fr-units-rules): INV-069 (a line unit that is not a
+  UN/ECE Rec 20/21 code, BR-CL-23; `units.mjs` and `unit-codes-data.mjs`, read by the UBL and CII
+  parsers), FR-009 (SIRET where BR-FR-32 wants the SIREN), FR-010 (BR-FR-04's type code list) and
+  the BT-23 billing mode for FR-008, each with en/de/fr/nl explanations in `pro/`;
+  `port-fr-units.test.mjs`. Not ported: the free creator's trade-unit form changes and the pages.
+- The creator's half of that port (2026-11-30, einvoice-edition-drift-fr009-fr010-inv069): `generate.mjs`
+  reads units through `units.mjs`, so any of BR-CL-23's 2,162 codes is written as typed and a trade word
+  wins over a code ("m" a metre); an XRechnung draft with no buyer city or post code now warns before it
+  fails BR-DE-8/9 (every such file in the free edition's handwerker bench failed both).
+  `creator-units.test.mjs`. Still drifted then: `assertCompleteXml` and the breakdown, page-engine and
+  plain-schematron edits (`platform/ci/edition_drift.py --slug einvoice-preflight --limit 0`); the
+  creator's rest was ported the same day (port-creator-doc-types, below).
 - Import of oss-monorepo `ventures/einvoice-preflight` at `8e9e26d5e5e8` (2026-11-24, PR #26,
   merged 2026-11-26), with the licence review in `PROVENANCE.md`.
 - Paid layer `pro/` (PR #26): DE/FR/EN explanation templates for every built-in rule id,
@@ -204,6 +495,24 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   either end, two entries on one line, no closing break) and leaves Skonto in words to a human.
   `skonto.test.mjs` here; `ventures/einvoice-preflight/skonto-bench.mjs` measures 16 forms in UBL and CII.
 
+- § 14 UStG items the official rules pass (2026-11-30, e-rechnung-pflichtangaben): of 17 mandatory-item
+  gaps taken out of one valid XRechnung, the official rules let three through (no delivery date, only an
+  information note BR-DE-TMP-32; no seller street; no buyer street) and refused a Steuernummer-only seller
+  (BR-CO-26) that the built-in rules missed. Both copies now report `XR-014` and `XR-016` (warnings) and
+  `XR-015` (error, BR-CO-26), explained in EN/DE/FR/NL; BR-CO-26 and XR-015 sort as "unbeachtlich" in the
+  BMF classifier, since the tax number meets § 14 Abs. 4 Nr. 2. `ventures/einvoice-preflight/pflichtangaben-bench.mjs`
+  measures it; `e-rechnung-pflichtangaben.html` is the German front-door page.
+
+- Client upload links (2026-12-01, listed here, below the dated order, to keep it out of the top-of-list merge conflicts; accountant-client-dashboard-client-upload-link): the firm gives each client a
+  private link (`/app/upload#t=...`, 1 to 365 days, 90 by default, one per client, stored as SHA-256, shown once)
+  and the client drops its invoices there without an account, instead of emailing them; each file is checked with
+  the built-in texts (no model, no fixes), metered to the firm's plan like a batch and saved to the client's history
+  marked "sent by the client", so the dashboard and summary email count it. Workspace card to create, replace and
+  stop a link; the client's page in DE/FR/EN/NL; public requests capped per IP; one 404 for every dead link; the
+  Privacy Policy (EN/DE/FR) updated. `pro/upload-link.test.mjs` (6) and the store contract on all four backends.
+  pro/README.md "Client upload links". Not done: native reads of the new strings; the link emailed from the
+  workspace (copied by the firm today). Both pages driven in Chromium (README).
+
 ## Must do before a public launch
 
 - Owner: the licence decision on the third-party rule sets in `plain/` (EUPL-1.2, MPL-2.0,
@@ -257,6 +566,17 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   the minimum once as a Paddle one-time charge (packages/billing `chargeUsage`, fake and Paddle,
   contract-tested); margin per unit tested at the minimum and the caps (pro/README.md "The metered
   API plan", docs/BILLING.md).
+- Metered validation API, the OpenAPI document (2026-12-01, metered-validation-api-openapi): vendors on
+  the `api` plan get `GET /v1/openapi.json`, an OpenAPI 3.1 description of every customer route
+  (public, no key, CORS open), to generate a client or import into Postman; operator and webhook
+  routes left out. `pro/openapi.test.mjs` fails when a `/v1` route in server.mjs is undocumented,
+  when a documented operation is not routed, or when a real check's answer has keys the schema
+  lacks. einvoice-site's API page says so in EN/DE/FR/NL, and llms.txt names it (pro/README.md
+  "The OpenAPI document"). Field-by-field response schemas done 2026-12-01
+  (openapi-response-schemas): plans, account, usage statement, keys, clients, runs, dashboard, the
+  PDF converter's draft and the build result, checked against real answers by a strict validator
+  in `pro/openapi-schemas.test.mjs`; the site's API paragraph says so in EN/DE/FR/NL. Not done:
+  the batch's `jobs` and `/v1/legal` schemas; native reads of the DE/FR/NL paragraph.
 - Metered validation API, part 2a (2026-11-27, metered-validation-api-part-2-explain-off): `explain=0`
   on checks, batches and converter builds: the same verdict and findings with the checker's own
   English text, no fixes, `explained: false`, billed as a validation unit even when the file fails;
@@ -315,6 +635,167 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   (`leitweg-form.test.mjs`). Measured on the free tool (`ventures/einvoice-preflight/leitweg-id-bench.mjs`):
   the official EN 16931 and KoSIT rules flag 1 of 11 buyer-reference mistakes (the missing one,
   BR-DE-15). Front door: the German page `leitweg-id-pruefen.html` with an in-browser check-digit field.
+- § 13b UStG als E-Rechnung (2026-11-29, e-rechnung-reverse-charge-13b, front door): the German page
+  `ventures/einvoice-preflight/e-rechnung-reverse-charge-13b.html` (a construction sub's reverse-charge
+  XRechnung, category AE; § 13b Abs. 2 Nr. 4, § 14a Abs. 5 and § 14c Abs. 1 UStG quoted) and
+  `reverse-charge-bench.mjs`, thirteen variants measured: the official rules reject a customer with no
+  VAT ID or register number (BR-AE-02), which the built-in checks missed, so INV-068 now reports it in
+  both copies (explained here in en/de/fr/nl) and both creators refuse such a draft; they also reject
+  a Steuernummer-only seller (BR-CO-26, built-in still silent: NEXT.md's BR-CO-26 item), AE at 19 %
+  and AE with no reason; they pass a Bauleistung at 19 % or as E, and any wording of the reason.
+- Gutschrift als E-Rechnung (2026-11-28, gutschrift-e-rechnung, front door): the German page
+  `ventures/einvoice-preflight/gutschrift-e-rechnung.html` (Gutschrift under § 14 Abs. 2 Satz 5 UStG vs
+  the seller's credit note, codes 380/381/384/389) and `gutschrift-bench.mjs`, twelve credit-note files
+  measured: the official rules pass a 381 with no BT-25 (only INV-033 flags it) and a 381 with negated
+  amounts (nothing flags it; Peppol BIS allows a negative credit-note total), warn on a 384 without
+  BT-25 (BR-DE-26), and reject a root/code mismatch (BR-CL-01). Next item 9 below if accountants ask.
+
+- MINIMUM and BASIC WL between German businesses (2026-11-29, de-minimum-basicwl): `INV-067`, a
+  warning on a ZUGFeRD / Factur-X file whose BT-24 ends in `minimum` or `basicwl` (ZUGFeRD 2.0's
+  `urn:zugferd.de:2p0:*` too) when the seller is in Germany (country, else the VAT prefix) and the
+  buyer is not shown abroad (MINIMUM carries no buyer address). The BMF does not count these
+  profiles as an E-Rechnung (UStAE 14.1 Abs. 14 Satz 4, BMF letter 15 Oct 2025; FAQ question 7), so
+  the file is a sonstige Rechnung, allowed only in the transition. Measured before: a German MINIMUM
+  file got no word of this on either profile option. Explained in EN/DE/FR/NL; on the error-code
+  page; 4 tests in `de-profile.test.mjs`. The same in the free edition and its Python CLI: done
+  2026-11-30 (de-minimum-basicwl-free-edition; `ventures/einvoice-preflight/de-profile.mjs`, `de_profile.py`).
+
+- Negated credit note (2026-11-29, negated-credit-note): `INV-066`, a warning on a credit note (381)
+  whose gross total is negative, read from the gross first so a credit note with prepayments above its
+  total is not warned, and left alone when the note names a negative invoice from the same seller in
+  the batch (a negative credit reversing it). Runs on a single file as a batch of one; explained in
+  EN/DE/FR/NL. 5 tests in `creditlink.test.mjs`, one on the bench's own case 4 (the creator's XRechnung
+  credit note with every amount negated): the official EN 16931 and KoSIT rules pass it, this warns.
+
+- German "E-Rechnung Pflicht 2027" front door (2026-11-29, e-rechnung-pflicht-2027): the free tool's
+  `pflicht-2027.mjs` turns the year of the supply, the issuer's prior-year Gesamtumsatz (800,000 euro for
+  2027), recipient and the § 33 / § 34a UStDV exceptions (not under § 13b) into which formats may still be
+  sent (e-invoice, paper, PDF with consent, non-e-invoice EDI), each rule quoting BMF FAQ question 11. The
+  page `e-rechnung-pflicht-2027.html` evaluates it in the browser and prints its decision table, bound by
+  `e-rechnung-pflicht-2027.test.mjs`. The answer engine is free; the paid workspace is the step after "yes".
+
+- German "XRechnung-Fehler" front door (2026-11-29, xrechnung-fehler): `xrechnung-fehler-bench.mjs` puts
+  19 common mistakes one at a time into the creator's XRechnung 3.0 UBL and checks each with the official
+  EN 16931 + KoSIT Schematron: 11 rejected, 7 only warned (invalid IBAN, phone "k. A.", email without @,
+  the 2.3 identifier, 383, 384 without BT-25, a German date), 1 information (no delivery date); 5 are seen
+  only by the official rules. `build-xrechnung-fehler-page.mjs` writes `xrechnung-fehler.html` from it and
+  from the compiled KoSIT rules (all 61 codes with a plain-German line, each BR-DE code linked to its
+  `rules/de/` page); `xrechnung-fehler-page.test.mjs` fails on a moved result or an unexplained new code.
+  BR-TMP and BR-DEX-01, -09, -15 pages followed the same day (below). Open: the measured "only warned" cases are a
+  candidate paid-tier warning ("passes KoSIT, a recipient may still reject").
+
+- Facture d'acompte and French "Facture d'acompte électronique" front door (2026-11-29,
+  facture-acompte-electronique): the free creator writes type 386 and, under the France profile, refuses
+  326 and 875-877, which `facture-acompte-bench.mjs` measured rejected by BR-FR-04 (the free copy wrote them
+  silently since the entry below); built-in FR-010 mirrors BR-FR-04's list. A French final invoice that
+  deducts nothing, or deducts the deposit net, passes every official rule, as in Germany. Open: port FR-010
+  when the paid copy gets the France profile; the paid-tier deposit-matching check below covers French
+  factures d'acompte too (same upload, BT-25 numbers against the deposit invoices' totals); built-in XR-007
+  blocks 386/383 where KoSIT's BR-DE-17 only warns.
+
+- Construction invoice types and German "Abschlagsrechnung als E-Rechnung" front door (2026-11-29,
+  abschlagsrechnung-e-rechnung): the creator takes `type_code` (380, 326, 875, 876, 877) and
+  `preceding_invoices` (each a BT-25 reference, UBL `cac:BillingReference`, CII
+  `ram:InvoiceReferencedDocument`), warns on a 876/877 that deducts nothing, and the German, English and
+  French forms offer them. Fix: the built-in type-code map (`document.mjs`) lacked 875, 876 and nine
+  other codes of the official BR-CL-01 lists, so valid Abschlagsrechnungen failed INV-032.
+  `abschlagsrechnung-bench.mjs` measures: every code passes XRechnung UBL/CII and Peppol except 326 to an
+  Austrian buyer (PEPPOL-EN16931-P0112); a final invoice that deducts nothing, or deducts net instead of
+  gross, passes every rule; only BR-CO-16 catches a prepaid amount the due amount ignores. Open: a
+  paid-tier check that reads the progress invoices themselves (the accountant uploads the job's
+  invoices together) and says whether the final one deducts them, which no Schematron can. Also open: `document.mjs` maps a few codes (262, 296 and others) to a different kind than UBL's BR-CL-01 lists them under; left as it was.
+
+- French "Avoir et facture électronique" front door, FR-011 / FR-012, CII credit-note kinds (2026-11-29,
+  avoir-facture-electronique): `avoir-bench.mjs` (free copy) measures 14 credit-note files (11 CII, 3 UBL)
+  under EN 16931 + BR-FR. Rejected: no reference or no BT-26 date (BR-FR-CO-05), 384 without reference
+  (BR-FR-CO-04), 383 (BR-FR-04), UBL root/code mismatch (BR-CL-01). Passed everything: a credit note
+  with negated amounts, a negative 380 citing nothing. Fixes in both copies: the built-in France profile
+  now has FR-011 (credit note reference without its date; waits when lines carry references) and
+  FR-012 (corrective invoice without reference), with en/de/fr/nl templates here; the CII reader takes
+  the document kind from the type code (261, 396, 502, 503 credit notes, 383 debit note), where only
+  381 counted, so a valid 261 failed INV-034; CII and UBL readers keep the BT-26 date as
+  `original_invoice_date`. Open: a warning for a credit note with negated amounts on the France
+  profile (the paid INV-066 covers the German case; not measured here), and for a negative 380 citing no
+  invoice.
+
+- XRechnung BR-TMP and extension rule pages (2026-11-29, xrechnung-br-dex-rule-pages): ten pages in
+  EN/DE/FR in the free front door's `rules/` (every BR-TMP rule, BR-DEX-01, -09, -15), each claim
+  asserted under the official rules in `rules/rules.test.mjs`; `xrechnung-fehler.html` links them.
+  Measured: BR-TMP-3 fails `1` vs `1.0`; the extension's `application/xml` attachment still fails
+  BR-CL-24, and a BR-DEX-09-correct amount due with a third-party payment fails BR-CO-16 (both core
+  rules do not know the extension). Candidate paid-tier explanation: say which of a conflicting pair
+  the recipient's validator is likely to run. Open: BR-DEX-02 to -08 and -10 to -14.
+
+- Peppol rule pages, batch 2 (2026-11-30, peppol-rule-pages-b): ten pages in EN/DE/FR/NL in the free
+  front door's `rules/` (`data/peppol-b.json`) for Belgian Peppol senders: PEPPOL-EN16931-R002, -R040,
+  -R041, -R042, -R044, -R061, -R110, -R111, -R130 and PEPPOL-COMMON-R043. Each claim is asserted on a
+  Belgian Peppol UBL and a Peppol CII invoice under the official 3.0.22 rules (`rules/rules.test.mjs`,
+  last test). Measured, not in the messages: CII's R002 has no German exception and refuses one note with
+  a subject code; R040's 0.02 slack and a 0.1 percentage failing; R044 refusing `False`; R061 reading the
+  CII mandate from the payment terms. Two Dutch example VAT numbers (`BE0123456789`, a failing mod-97 sum)
+  corrected. Candidate paid-tier fix: rewrite a 0.1 percentage to 10 and merge multiple notes into one
+  (both safe and mechanical). Open: PEPPOL-EN16931-R005, -R054, -R055, -R080, -R100, -R101 and the
+  country rules (DK-R, SE-R, NL-R).
+
+- Free-edition checker fixes ported (2026-11-28, einvoice-pro-free-fixes): strict ISO dates in one
+  `parseIsoDate`, one cent-rounding helper with the 10^13-unit fix, credit-note gross read as the CLI
+  reads it, a negative invoice's sign on the header base, Verifactu chain findings matched by the whole
+  record id, a 400 for a wrong-typed batch name, and INV-038's fix with two decimals. 6 free tests that
+  failed on this copy now pass here (docs/reports/2026-11-27-einvoice-free-paid-drift.md, "2026-11-28").
+
+- Final invoice against its progress invoices (2026-11-29, final-invoice-deductions): the "Open"
+  paid-tier check from abschlagsrechnung-e-rechnung. A batch with a Schlussrechnung (877) or
+  Teilschlussrechnung (876) returns `jobs`: the final invoice read with the 875/326 invoices it
+  settles (every BT-25, now kept as `preceding_invoices` by `ubl.mjs`/`cii.mjs`), `PRO-JOB-001`..`006`
+  (deducts nothing, net instead of gross, another amount, named but not uploaded, uploaded but not
+  named, matches as BT-113 or minus lines), DE/FR/EN, a card per job in the workspace, never blocking
+  (`pro/progress.mjs`, `pro/progress.test.mjs`, pro/README.md "Final invoices and progress
+  invoices"). Open: the free tool's `abschlagsrechnung-e-rechnung.html` pointing at it once the
+  workspace is deployed (jobs in the history and dashboard, and NL/PL text, done 2026-11-30, below).
+
+- Creator document types, France profile, BT-8 and deliver-to address (2026-11-30, port-creator-doc-types):
+  the free edition's creator work of 2026-11-28/29 ported into `generate.mjs` and `facturx-pdf.mjs`, so
+  `POST /v1/generate`, the CLI and the PDF converter's writer have it: `type_code` 326 and the construction
+  codes 875, 876, 877 (XRechnung's BR-DE-17 list; a final invoice may name each progress invoice it settles,
+  `preceding_invoices`, BG-3 repeated, and warns when it deducts nothing), the French facture d'acompte 386
+  (BR-FR-04's other codes refused under `profile: "france"`; 386 warns in XRechnung), the `france` profile
+  (SIREN as BT-30/BT-47, billing mode BT-23, PMD/PMT/AAB notes, also as Factur-X), VAT on debits
+  (`vat_on_debits`, BT-8: 3 in UBL, 5 in CII) and a full deliver-to address (`delivery_address` with name and
+  second street line, BG-15; the XRechnung BR-DE-10/11 fallback to the buyer's address kept). Reverse charge
+  (AE) now also takes the buyer's legal registration (BR-AE-02). The paid-only creator features (HR-CIUS,
+  line allowances, BR-CL-23 units) are unchanged. Tests: `generate-doc-types.test.mjs` (17),
+  `generate-france.test.mjs` (11, ported). Not done (closed: the fields landed on `create.html` in PR #20565, creator-form-part-2): the fields on `create.html` (the free edition moved its
+  form into `create-form.mjs`; Next item below).
+
+## Known gaps (quality audit 2026-12-01)
+
+From [`2026-12-01-einvoice-pro.json`](../../../../portfolio/quality/audits/2026-12-01-einvoice-pro.json),
+the first audit of the paid edition (claims 2, the only gate it missed):
+
+Closed since (2026-12-01): the official rules are explained without a model (official-rule-templates,
+official-code-list-explain: 206 rules in DE/FR/NL/EN; the long tail of BR-CO and Peppol still needs a
+model, see the Done entries); the German fallback notice no longer says "Englisch" for KoSIT's German
+BR-DE messages (`CHECKER_NOTICE_ORIGINAL`). And (audit-gaps-sample-pack): the sample audit pack is
+built with the official rules and refuses to build without them; `examples/ubl-invoice.xml` now carries
+a seller contact, the buyer's post code and a delivery date, so it passes KoSIT's rules (it failed
+BR-DE-2 and BR-DE-9 while the pack called it PASS); the stale discount comment is gone; the XRechnung
+CII invoice and credit note carry a Leitweg-ID with valid check digits (`04011000-12345-03`, was `-34`),
+and einvoice-site's worked example puts its one wrong digit on that (`-04`). The same fixes are in the
+free edition. `auditpack.test.mjs` holds both clean examples to zero official errors. Open: the site copy
+still promises plain text for every BR-* rule (`apps/einvoice-site/content/i18n/*.mjs`); soften it or
+template the rest of BR-CO and Peppol.
+
+Closed the same day: comments no longer feed the PRO scanners (an old PayableAmount in a comment
+failed a valid invoice), and BR-CO-16 with a non-zero rounding amount has a test.
+- Worked example on einvoice-site (2026-12-01, site-sample-report): `/de/beispiel/`, `/fr/exemple/`,
+  `/en/example/`, `/nl/voorbeeld/` show the paid pipeline's real output for one sample XRechnung (four
+  everyday mistakes put into `examples/xrechnung-cii-invoice.xml`): 6 findings explained in the page's
+  language, the 2 safe fixes (`currency-case`, `date-format`) as a diff, the 3 findings left for a person
+  (Leitweg-ID check digits, seller phone, time of supply), the BMF kind of error, and the upload and corrected
+  file to download. `apps/einvoice-site/build-sample.mjs` writes `content/sample-report.json`;
+  `test/sample.test.mjs` (5 tests) regenerates it and fails on any drift. Linked from every page's navigation.
+  Not done: native reads of the new DE/FR/NL copy; an example with the official Schematron's findings
+  (needs the rules installed at build time); a Factur-X / French example.
 
 ## Next (by what stands between the bet and a paying accountant)
 
@@ -387,3 +868,8 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
    2026-11-27; the settlement on a schedule, a Durable Object alarm since no cron trigger is left,
    done 2026-11-27, below): the einvoice-site API page's link to the `api` plan's sign-up
    once the deploy has run (the page itself, done 2026-11-27, below).
+9. Negated credit note, part 3, if accountants ask (part 1, `INV-066`, done 2026-11-29, below; part 2,
+   the free tool's checker and its Python CLI warn too and `gutschrift-e-rechnung.html` says so, done
+   2026-11-29, negated-credit-note-free, with the Python CLI treating a warning as non-blocking in every
+   output format): INV-066 checked on real ERP credit notes once accountants share them (only
+   hand-written and generated files are tested).

@@ -313,3 +313,34 @@ test("revolvedHull: the points enclose the arc between turns, not only at them",
   assert.ok(Math.min(...zs) <= -1 + 1e-12, `lowest z ${Math.min(...zs)}`);
   assert.ok(Math.min(...zs) >= -1 / Math.cos(Math.PI / 6) - 1e-12);
 });
+
+// Quality re-audit 2026-12-01 (eval/audit-2026-12-01/audit-ft.ifc, written by
+// the auditor): feet, square and cubic feet and degrees as conversion-based
+// units, a partial-depth recess, an oblique extrusion, a hollow circle, a
+// quarter turn in degrees, a CSG cylinder and an equal angle. Expected values
+// by hand (cubic feet x 0.028316846592). A seeded change to the cylinder's
+// volume (r^2 h -> r^3) left every test green before this one.
+test("re-audit 2026-12-01: hand-computed volumes in a feet-and-degrees model", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { parseStep } = await import("./step.mjs");
+  const { takeoff } = await import("./qto.mjs");
+  const { rows } = takeoff(parseStep(readFileSync(new URL("./eval/audit-2026-12-01/audit-ft.ifc", import.meta.url))));
+  const by = (name) => rows.find((r) => r.name === name);
+  const FT3 = 0.028316846592, FT = 0.3048;
+  const near = (a, b, what) => assert.ok(Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(b)), `${what}: ${a} vs ${b}`);
+  const slab = by("Slab with recess");
+  near(slab.computed.gross, 20 * 10 * 0.5 * FT3, "slab gross");
+  near(slab.computed.net, (100 - 2 * 2 * 0.25) * FT3, "slab net of the recess");
+  // oblique extrusion: profile area x depth x the direction's z (0.8)
+  near(by("Raking column").computed.gross, 1 * 10 * 0.8 * FT3, "raking column");
+  // hollow circle r 0.5 ft, wall 0.05 ft, 10 ft
+  near(by("Pipe 12 x 0.6").computed.gross, Math.PI * (0.5 ** 2 - 0.45 ** 2) * 10 * FT3, "pipe");
+  // 0.5 x 1 ft rectangle at radius 3 ft, 90 degrees: Pappus
+  near(by("Quarter ring").computed.gross, (Math.PI / 2) * 3 * 0.5 * 1 * FT3, "quarter ring");
+  // IfcRightCircularCylinder r 1 ft, h 4 ft
+  near(by("CSG cylinder").computed.gross, Math.PI * 1 ** 2 * 4 * FT3, "CSG cylinder");
+  // L 0.5 x 0.5 x 0.05 ft, no radii, 20 ft
+  const angle = by("Angle L6x6x0.6");
+  near(angle.computed.gross, (0.5 * 0.05 + 0.45 * 0.05) * 20 * FT3, "angle");
+  near(angle.computed.length, 20 * FT, "angle length");
+});

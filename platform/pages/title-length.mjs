@@ -39,12 +39,45 @@ export function titleLength(htmlText) {
   return t ? [...t].length : null;
 }
 
+// Other site tests run in parallel and create then delete fixtures under
+// ventures/ (typecheck.test.mjs's zz-redteam-fixture), so an entry listed by
+// readdirSync can be gone by the time it is opened. A vanished entry is skipped:
+// it threw ENOENT and failed this ratchet with no page named (three preflight
+// runs, 2026-11-28 to 29).
+const gone = (err) => err && (err.code === 'ENOENT' || err.code === 'ENOTDIR');
+
 function* pages(dir) {
-  for (const e of readdirSync(dir, { withFileTypes: true })) {
+  let entries;
+  try {
+    entries = readdirSync(dir, { withFileTypes: true });
+  } catch (err) {
+    if (gone(err)) return;
+    throw err;
+  }
+  for (const e of entries) {
     if (SKIP.has(e.name)) continue;
     const p = join(dir, e.name);
     if (e.isDirectory()) yield* pages(p);
     else if (e.isFile() && e.name.endsWith('.html')) yield p;
+  }
+}
+
+/**
+ * [path, text] for every full HTML page under `root` that git does not ignore
+ * and that still exists when read. Shared with description-length.mjs.
+ */
+export function* htmlPages(root) {
+  const skip = ignored(root);
+  for (const f of pages(root)) {
+    if (skip.has(f)) continue;
+    let text;
+    try {
+      text = readFileSync(f, 'utf8');
+    } catch (err) {
+      if (gone(err)) continue;
+      throw err;
+    }
+    if (/<html/i.test(text)) yield [f, text];
   }
 }
 
@@ -53,7 +86,7 @@ function* pages(dir) {
 // local run must not count them. Empty when git is unavailable.
 export function ignored(root) {
   try {
-    const out = execFileSync('git', ['ls-files', '--others', '--ignored', '--exclude-standard', '-z', '--', '.'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 });
+    const out = execFileSync('git', ['ls-files', '--others', '--ignored', '--exclude-standard', '-z', '--', '.'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] });
     return new Set(out.split('\0').filter(Boolean).map((p) => join(root, p)));
   } catch {
     return new Set();
@@ -63,11 +96,7 @@ export function ignored(root) {
 // { 'ventures/x/page.html': length } for every venture page over MAX.
 export function scan(root = join(REPO, 'ventures'), max = MAX) {
   const out = {};
-  const skip = ignored(root);
-  for (const f of pages(root)) {
-    if (skip.has(f)) continue;
-    const text = readFileSync(f, 'utf8');
-    if (!/<html/i.test(text)) continue;
+  for (const [f, text] of htmlPages(root)) {
     const n = titleLength(text);
     if (n !== null && n > max) out[relative(REPO, f).split('\\').join('/')] = n;
   }

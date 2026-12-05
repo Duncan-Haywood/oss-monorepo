@@ -262,6 +262,8 @@ const DISCOURAGED = [[0x7f, 0x84], [0x86, 0x9f], [0xfdd0, 0xfdef],
 // XML 1.0's Char production: what may appear in a document at all.
 export const isXmlChar = (cp) => cp === 9 || cp === 10 || cp === 13 || (cp >= 0x20 && cp <= 0xd7ff) || (cp >= 0xe000 && cp <= 0xfffd) || (cp >= 0x10000 && cp <= 0x10ffff);
 export const isKsefDiscouraged = (cp) => DISCOURAGED.some(([a, b]) => cp >= a && cp <= b);
+// Characters that are XML 1.0 Chars and outside every DISCOURAGED range (BMP only).
+const OUTSIDE_PLAIN = /[^\t\n\r\x20-\x7e\x85\xa0-\ud7ff\ue000-\ufdcf\ufdf0-\ufffd]/;
 const hex = (cp) => "U+" + cp.toString(16).toUpperCase().padStart(4, "0");
 
 /** Today's date in Poland (Europe/Warsaw), yyyy-mm-dd: KSeF compares P_1 with the day it receives the file. */
@@ -312,11 +314,16 @@ function checkKsefTransport(source, text, root, out) {
   }
   let count = 0, first = 0, line = 1, firstLine = 0;
   let bad = 0, firstBad = 0, firstBadLine = 0;
-  for (const ch of text) {
-    const cp = ch.codePointAt(0);
-    if (cp === 10) line++;
-    else if (!isXmlChar(cp)) { if (!bad) { firstBad = cp; firstBadLine = line; } bad++; }
-    else if (isKsefDiscouraged(cp)) { if (!count) { first = cp; firstLine = line; } count++; }
+  // Most files hold only characters that are allowed and not discouraged; one regex test
+  // proves it and skips the per-character walk (a 3 MB file walked in about 0.3 s).
+  // Anything outside the set, astral characters included, takes the exact walk.
+  if (OUTSIDE_PLAIN.test(text)) {
+    for (const ch of text) {
+      const cp = ch.codePointAt(0);
+      if (cp === 10) line++;
+      else if (!isXmlChar(cp)) { if (!bad) { firstBad = cp; firstBadLine = line; } bad++; }
+      else if (cp >= 0x7f && isKsefDiscouraged(cp)) { if (!count) { first = cp; firstLine = line; } count++; }
+    }
   }
   if (bad) {
     out.push(finding("PL-019", `The file holds ${bad} character${bad > 1 ? "s" : ""} that XML 1.0 does not allow at all (first: ${hex(firstBad)} on line ${firstBadLine}); KSeF cannot parse it.`,

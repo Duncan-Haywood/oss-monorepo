@@ -8,16 +8,24 @@ import {
   changeOrderScheduleSchema,
   changeOrderSchema,
   changeOrderSentSchema,
+  dailyReportBackupSchema,
   delayBackupSchema,
+  flClaimOfLienPdfSchema,
   flFirstFurnishedSchema,
   flNoticeDeliveredSchema,
   flNoticeSendSchema,
+  flTierSchema,
+  millerNoticeDeliveredSchema,
   millerNoticePdfSchema,
+  millerNoticeSendSchema,
   noticePdfSchema,
   openingSchema,
   procoreSsovSchema,
   projectSchema,
   sovLineSchema,
+  txAffidavitFilingSchema,
+  txLienAffidavitFilingSchema,
+  txLienAffidavitPdfSchema,
   txNoticeSendSchema,
   txProjectKindSchema,
   txRetainageDatesSchema,
@@ -28,6 +36,7 @@ import type {
   CaNoticeSendDto,
   ChangeOrderDto,
   FlNoticeSendDto,
+  MillerNoticeSendDto,
   ProjectDetailDto,
   SovLineDto,
   TxNoticeSendDto,
@@ -60,6 +69,7 @@ import { validate } from "../../lib/validate";
 import { requireRole } from "../../middleware/tenant";
 import { certifiedPayrollPdf } from "../../services/export/certified-payroll-pdf";
 import { changeOrderPdf } from "../../services/export/change-order-pdf";
+import { dailyReportFileName, dailyReportPdf } from "../../services/export/daily-report-export";
 import { delayLogFileName, delayLogPdf } from "../../services/export/delay-log-export";
 import { swornStatementPdf } from "../../services/export/sworn-statement-pdf";
 import { noticePdf } from "../../services/export/waiver-pdf";
@@ -85,15 +95,36 @@ import {
   setChangeOrderSchedule,
   setChangeOrderSubmitted,
 } from "../../services/payapps/change-orders";
+import { loadDailyReportDocument } from "../../services/payapps/daily-reports";
 import { loadChangeOrderRequest } from "../../services/payapps/documents";
+import { flClaimOfLienDraft, renderFlClaimOfLien } from "../../services/payapps/fl-claim-of-lien";
+import {
+  addFlNoticeFile,
+  deleteFlNoticeFile,
+  getFlNoticeFile,
+  listFlNoticeFiles,
+} from "../../services/payapps/fl-notice-files";
 import {
   deleteFlNoticeSend,
   recordFlNoticeSend,
   setFlFirstFurnished,
   setFlNoticeDelivered,
+  setFlTier,
 } from "../../services/payapps/fl-notices";
 import { jobHistoryCsv, listJobEvents, recordJobEvents } from "../../services/payapps/job-history";
-import { millerNoticeOverview, renderMillerNotice } from "../../services/payapps/miller-notice";
+import {
+  deleteMillerNoticeSend,
+  millerNoticeOverview,
+  recordMillerNoticeSend,
+  renderMillerNotice,
+  setMillerNoticeDelivered,
+} from "../../services/payapps/miller-notice";
+import {
+  addMillerNoticeFile,
+  deleteMillerNoticeFile,
+  getMillerNoticeFile,
+  listMillerNoticeFiles,
+} from "../../services/payapps/miller-notice-files";
 import {
   addNoticeFile,
   deleteNoticeFile,
@@ -108,7 +139,11 @@ import {
   renderProjectNotice,
   setCaFirstFurnished,
 } from "../../services/payapps/notices";
-import { buildChangeOrderPacket, packetResponse } from "../../services/payapps/packet";
+import {
+  buildChangeOrderPacket,
+  buildDailyReportPacket,
+  packetResponse,
+} from "../../services/payapps/packet";
 import {
   addSovLines,
   createProject,
@@ -124,17 +159,36 @@ import { getRfi, updateRfi } from "../../services/payapps/rfis";
 import { createSampleProject } from "../../services/payapps/sample";
 import { loadDelayLogDocument } from "../../services/payapps/schedule-delays";
 import {
+  deleteSwornCopy,
+  getSwornCopy,
+  keepSwornCopy,
+  listSwornCopies,
+} from "../../services/payapps/sworn-copies";
+import {
   clearSwornDraft,
   getSwornDraft,
   saveSwornDraft,
 } from "../../services/payapps/sworn-drafts";
 import { certifiedPayrollHours } from "../../services/payapps/timesheets";
 import {
+  renderTxLienAffidavit,
+  txLienAffidavitDraft,
+} from "../../services/payapps/tx-lien-affidavit";
+import {
+  addTxNoticeFile,
+  deleteTxNoticeFile,
+  getTxNoticeFile,
+  listTxNoticeFiles,
+} from "../../services/payapps/tx-notice-files";
+import {
   deleteTxNoticeSend,
   recordTxNoticeSend,
+  setTxAffidavitFiling,
+  setTxLienAffidavitFiling,
   setTxProjectKind,
   setTxRetainageDates,
 } from "../../services/payapps/tx-notices";
+import { jobSubCertificatePurge } from "../../services/sub-certificate-files";
 import type { AppEnv } from "../../types";
 
 const routes = new Hono<AppEnv>();
@@ -248,8 +302,10 @@ routes.delete("/:projectId/procore-ssov", editor, async (c) => {
 routes.delete("/:projectId", requireRole("admin"), async (c) => {
   const orgId = c.var.tenant.orgId;
   const projectId = c.req.param("projectId");
+  const purgeSubCertificates = await jobSubCertificatePurge(c.var.ctx, orgId, projectId);
   await deleteProject(c.var.ctx, orgId, projectId);
   await purgeFiles(c.var.ctx, projectPrefix(orgId, projectId));
+  await purgeSubCertificates();
   return c.json({ ok: true });
 });
 
@@ -424,7 +480,14 @@ routes.post(
     const projectId = c.req.param("projectId");
     const coId = c.req.param("coId");
     const { approvedOn } = c.req.valid("json");
-    await approveChangeOrder(c.var.ctx, c.var.tenant.orgId, projectId, coId, approvedOn);
+    await approveChangeOrder(
+      c.var.ctx,
+      c.var.tenant.orgId,
+      projectId,
+      coId,
+      approvedOn,
+      c.var.tenant.userId,
+    );
     const p = await detail(c, projectId);
     const co = findCo(p, coId);
     if (co) {
@@ -553,6 +616,142 @@ routes.post(
   },
 );
 
+// Miller Act 90-day notices sent to the prime: each recorded with how it went, and its delivery
+// date once the receipt is back (Crew and up; editors record).
+const millerNoticeData = (s: {
+  method: MillerNoticeSendDto["method"];
+  sentOn: string;
+  deliveredOn: string | null;
+  tracking: string | null;
+  amountClaimedCents: number | null;
+}): JobEventData => ({
+  millerMethod: s.method,
+  date: s.sentOn,
+  deliveredOn: s.deliveredOn,
+  tracking: s.tracking,
+  ...(s.amountClaimedCents !== null ? { amountCents: s.amountClaimedCents } : {}),
+});
+
+routes.post(
+  "/:projectId/notices/miller/sends",
+  editor,
+  validate("json", millerNoticeSendSchema),
+  async (c) => {
+    const projectId = c.req.param("projectId");
+    const { send, isSample } = await recordMillerNoticeSend(
+      c.var.ctx,
+      c.var.tenant.orgId,
+      projectId,
+      c.var.tenant.userId,
+      c.req.valid("json"),
+    );
+    await log(c, { id: projectId, isSample }, [
+      { action: "miller_notice_recorded", subjectId: send.id, data: millerNoticeData(send) },
+    ]);
+    return c.json(send, 201);
+  },
+);
+
+routes.patch(
+  "/:projectId/notices/miller/sends/:sendId",
+  editor,
+  validate("json", millerNoticeDeliveredSchema),
+  async (c) => {
+    const projectId = c.req.param("projectId");
+    const { send, isSample, changed } = await setMillerNoticeDelivered(
+      c.var.ctx,
+      c.var.tenant.orgId,
+      projectId,
+      c.req.param("sendId"),
+      c.req.valid("json").deliveredOn,
+    );
+    if (changed) {
+      await log(c, { id: projectId, isSample }, [
+        {
+          action: "miller_notice_delivered_set",
+          subjectId: send.id,
+          data: millerNoticeData(send),
+        },
+      ]);
+    }
+    return c.json(send);
+  },
+);
+
+routes.delete("/:projectId/notices/miller/sends/:sendId", editor, async (c) => {
+  const projectId = c.req.param("projectId");
+  const { send, isSample } = await deleteMillerNoticeSend(
+    c.var.ctx,
+    c.var.tenant.orgId,
+    projectId,
+    c.req.param("sendId"),
+  );
+  await log(c, { id: projectId, isSample }, [
+    { action: "miller_notice_deleted", subjectId: send.id, data: millerNoticeData(send) },
+  ]);
+  return c.json({ ok: true });
+});
+
+// Files kept with a Miller notice sent: the mailing receipt, the return receipt or carrier's
+// delivery record, the process server's proof (Crew and up to add or remove; any member lists and
+// downloads). The helpers they share with the California notice files are further down.
+routes.get("/:projectId/notices/miller/sends/:sendId/attachments", async (c) => {
+  const { orgId, projectId, sendId } = noticeIds(c);
+  return c.json(await listMillerNoticeFiles(c.var.ctx, orgId, projectId, sendId));
+});
+
+routes.post("/:projectId/notices/miller/sends/:sendId/attachments", editor, async (c) => {
+  const { orgId, projectId, sendId } = noticeIds(c);
+  const added = await addMillerNoticeFile(
+    c.var.ctx,
+    orgId,
+    projectId,
+    sendId,
+    await noticeUpload(c),
+    c.var.tenant.userId,
+  );
+  const p = await detail(c, projectId);
+  await log(c, p, [
+    {
+      action: "miller_notice_file_added",
+      subjectId: sendId,
+      data: { date: added.sentOn, fileName: added.file.fileName },
+    },
+  ]);
+  return c.json(added.file, 201);
+});
+
+routes.get("/:projectId/notices/miller/sends/:sendId/attachments/:attachmentId", async (c) => {
+  const { orgId, projectId, sendId } = noticeIds(c);
+  const id = c.req.param("attachmentId");
+  const { row, body } = await getMillerNoticeFile(c.var.ctx, orgId, projectId, sendId, id);
+  return noticeFileResponse(row, body);
+});
+
+routes.delete(
+  "/:projectId/notices/miller/sends/:sendId/attachments/:attachmentId",
+  editor,
+  async (c) => {
+    const { orgId, projectId, sendId } = noticeIds(c);
+    const { row, sentOn } = await deleteMillerNoticeFile(
+      c.var.ctx,
+      orgId,
+      projectId,
+      sendId,
+      c.req.param("attachmentId"),
+    );
+    const p = await detail(c, projectId);
+    await log(c, p, [
+      {
+        action: "miller_notice_file_deleted",
+        subjectId: sendId,
+        data: { date: sentOn, fileName: row.fileName },
+      },
+    ]);
+    return c.json({ ok: true });
+  },
+);
+
 // California preliminary notices given: the first-furnished date, each notice recorded as given,
 // and its § 8118 proof of notice declaration (Crew and up; editors record, anyone prints).
 routes.put(
@@ -645,17 +844,30 @@ routes.put(
   },
 );
 
+routes.put("/:projectId/notices/fl/tier", editor, validate("json", flTierSchema), async (c) => {
+  const projectId = c.req.param("projectId");
+  const r = await setFlTier(c.var.ctx, c.var.tenant.orgId, projectId, c.req.valid("json").tier);
+  if (r.changed) {
+    await log(c, { id: projectId, isSample: r.isSample }, [
+      { action: "fl_tier_set", data: { flTier: r.tier } },
+    ]);
+  }
+  return c.json({ tier: r.tier });
+});
+
 const flNoticeData = (s: {
   recipient: FlNoticeSendDto["recipient"];
   method: FlNoticeSendDto["method"];
   sentOn: string;
   deliveredOn: string | null;
+  returnedAs: FlNoticeSendDto["returnedAs"];
   tracking: string | null;
 }): JobEventData => ({
   flRecipient: s.recipient,
   flMethod: s.method,
   date: s.sentOn,
   deliveredOn: s.deliveredOn,
+  flReturnedAs: s.returnedAs,
   tracking: s.tracking,
 });
 
@@ -685,18 +897,18 @@ routes.patch(
   validate("json", flNoticeDeliveredSchema),
   async (c) => {
     const projectId = c.req.param("projectId");
-    const { send, isSample, changed } = await setFlNoticeDelivered(
+    const { send, isSample, deliveredChanged, returnedChanged } = await setFlNoticeDelivered(
       c.var.ctx,
       c.var.tenant.orgId,
       projectId,
       c.req.param("sendId"),
-      c.req.valid("json").deliveredOn,
+      c.req.valid("json"),
     );
-    if (changed) {
-      await log(c, { id: projectId, isSample }, [
-        { action: "fl_notice_delivered_set", subjectId: send.id, data: flNoticeData(send) },
-      ]);
-    }
+    const events = [
+      ...(deliveredChanged ? (["fl_notice_delivered_set"] as const) : []),
+      ...(returnedChanged ? (["fl_notice_returned_set"] as const) : []),
+    ].map((action) => ({ action, subjectId: send.id, data: flNoticeData(send) }));
+    if (events.length) await log(c, { id: projectId, isSample }, events);
     return c.json(send);
   },
 );
@@ -714,6 +926,67 @@ routes.delete("/:projectId/notices/fl/sends/:sendId", editor, async (c) => {
   ]);
   return c.json({ ok: true });
 });
+
+// Files kept with a Florida Notice to Owner served: the mail log or USPS tracking records
+// (§ 713.18(2)(c)), the evidence of delivery, a returned envelope (§ 713.18(3)) (Crew and up to add
+// or remove; any member lists and downloads). Helpers shared with the other notice files are further
+// down.
+routes.get("/:projectId/notices/fl/sends/:sendId/attachments", async (c) => {
+  const { orgId, projectId, sendId } = noticeIds(c);
+  return c.json(await listFlNoticeFiles(c.var.ctx, orgId, projectId, sendId));
+});
+
+routes.post("/:projectId/notices/fl/sends/:sendId/attachments", editor, async (c) => {
+  const { orgId, projectId, sendId } = noticeIds(c);
+  const added = await addFlNoticeFile(
+    c.var.ctx,
+    orgId,
+    projectId,
+    sendId,
+    await noticeUpload(c),
+    c.var.tenant.userId,
+  );
+  const p = await detail(c, projectId);
+  await log(c, p, [
+    {
+      action: "fl_notice_file_added",
+      subjectId: sendId,
+      data: { ...flNoticeData(added.send), fileName: added.file.fileName },
+    },
+  ]);
+  return c.json(added.file, 201);
+});
+
+routes.get("/:projectId/notices/fl/sends/:sendId/attachments/:attachmentId", async (c) => {
+  const { orgId, projectId, sendId } = noticeIds(c);
+  const id = c.req.param("attachmentId");
+  const { row, body } = await getFlNoticeFile(c.var.ctx, orgId, projectId, sendId, id);
+  return noticeFileResponse(row, body);
+});
+
+routes.delete(
+  "/:projectId/notices/fl/sends/:sendId/attachments/:attachmentId",
+  editor,
+  async (c) => {
+    const { orgId, projectId, sendId } = noticeIds(c);
+    const { row, send } = await deleteFlNoticeFile(
+      c.var.ctx,
+      orgId,
+      projectId,
+      sendId,
+      c.req.param("attachmentId"),
+    );
+    const p = await detail(c, projectId);
+    await log(c, p, [
+      {
+        action: "fl_notice_file_deleted",
+        subjectId: sendId,
+        data: { ...flNoticeData(send), fileName: row.fileName },
+      },
+    ]);
+    return c.json({ ok: true });
+  },
+);
 
 // Texas notices of claim sent: residential or not (it turns on the reminder) and each notice
 // recorded per recipient and month (Crew and up; editors record).
@@ -770,6 +1043,114 @@ routes.put(
   },
 );
 
+routes.put(
+  "/:projectId/notices/tx/affidavit-filing",
+  editor,
+  validate("json", txAffidavitFilingSchema),
+  async (c) => {
+    const projectId = c.req.param("projectId");
+    const r = await setTxAffidavitFiling(
+      c.var.ctx,
+      c.var.tenant.orgId,
+      projectId,
+      c.req.valid("json"),
+    );
+    if (r.changed) {
+      await log(c, { id: projectId, isSample: r.isSample }, [
+        {
+          action: "tx_affidavit_filing_set",
+          data: { date: r.txAffidavitFiledOn, txAffidavitRecording: r.txAffidavitRecording },
+        },
+      ]);
+    }
+    return c.json({ filedOn: r.txAffidavitFiledOn, recording: r.txAffidavitRecording });
+  },
+);
+
+routes.put(
+  "/:projectId/notices/tx/lien-affidavit-filing",
+  editor,
+  validate("json", txLienAffidavitFilingSchema),
+  async (c) => {
+    const projectId = c.req.param("projectId");
+    const r = await setTxLienAffidavitFiling(
+      c.var.ctx,
+      c.var.tenant.orgId,
+      projectId,
+      c.req.valid("json"),
+    );
+    if (r.changed) {
+      await log(c, { id: projectId, isSample: r.isSample }, [
+        {
+          action: "tx_lien_affidavit_filing_set",
+          data: {
+            date: r.txLienAffidavitFiledOn,
+            txAffidavitRecording: r.txLienAffidavitRecording,
+          },
+        },
+      ]);
+    }
+    return c.json({ filedOn: r.txLienAffidavitFiledOn, recording: r.txLienAffidavitRecording });
+  },
+);
+
+// The Texas lien affidavit (§ 53.054) drafted from the job (Crew and up to print; nothing is saved).
+// `?kind=retainage` drafts the affidavit claiming unpaid retainage (§ 53.052(d)) instead.
+routes.get("/:projectId/notices/tx/lien-affidavit", async (c) =>
+  c.json(
+    await txLienAffidavitDraft(c.var.ctx, c.var.tenant.orgId, c.req.param("projectId"), {
+      retainage: c.req.query("kind") === "retainage",
+    }),
+  ),
+);
+
+routes.post(
+  "/:projectId/notices/tx/lien-affidavit.pdf",
+  validate("json", txLienAffidavitPdfSchema),
+  async (c) => {
+    const body = c.req.valid("json");
+    const { document, sample } = await renderTxLienAffidavit(
+      c.var.ctx,
+      c.var.tenant.orgId,
+      c.req.param("projectId"),
+      body,
+    );
+    const file = body.retainage ? "texas-retainage-lien-affidavit.pdf" : "texas-lien-affidavit.pdf";
+    return new Response(noticePdf(document, { sample }).slice().buffer, {
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `attachment; filename="${file}"`,
+        "Cache-Control": "no-store",
+      },
+    });
+  },
+);
+
+// Florida's Claim of Lien (§ 713.08) drafted from the job (Crew and up to print; nothing is saved).
+routes.get("/:projectId/notices/fl/claim-of-lien", async (c) =>
+  c.json(await flClaimOfLienDraft(c.var.ctx, c.var.tenant.orgId, c.req.param("projectId"))),
+);
+
+routes.post(
+  "/:projectId/notices/fl/claim-of-lien.pdf",
+  validate("json", flClaimOfLienPdfSchema),
+  async (c) => {
+    const { document, sample } = await renderFlClaimOfLien(
+      c.var.ctx,
+      c.var.tenant.orgId,
+      c.req.param("projectId"),
+      c.req.valid("json"),
+    );
+    return new Response(noticePdf(document, { sample }).slice().buffer, {
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": 'attachment; filename="florida-claim-of-lien.pdf"',
+        "Cache-Control": "no-store",
+      },
+    });
+  },
+);
+
 const txNoticeData = (
   s: Pick<TxNoticeSendDto, "kind" | "workMonth" | "recipient" | "method" | "sentOn" | "tracking">,
 ): JobEventData => ({
@@ -815,6 +1196,67 @@ routes.delete("/:projectId/notices/tx/sends/:sendId", editor, async (c) => {
   return c.json({ ok: true });
 });
 
+// Files kept with a Texas notice of claim sent: the certified mail receipt, the return receipt or
+// carrier's proof of receipt (§ 53.003(b)), the file-stamped affidavit for a § 53.055 copy (Crew
+// and up to add or remove; any member lists and downloads). Helpers shared with the other notice
+// files are further down.
+routes.get("/:projectId/notices/tx/sends/:sendId/attachments", async (c) => {
+  const { orgId, projectId, sendId } = noticeIds(c);
+  return c.json(await listTxNoticeFiles(c.var.ctx, orgId, projectId, sendId));
+});
+
+routes.post("/:projectId/notices/tx/sends/:sendId/attachments", editor, async (c) => {
+  const { orgId, projectId, sendId } = noticeIds(c);
+  const added = await addTxNoticeFile(
+    c.var.ctx,
+    orgId,
+    projectId,
+    sendId,
+    await noticeUpload(c),
+    c.var.tenant.userId,
+  );
+  const p = await detail(c, projectId);
+  await log(c, p, [
+    {
+      action: "tx_notice_file_added",
+      subjectId: sendId,
+      data: { ...txNoticeData(added.send), fileName: added.file.fileName },
+    },
+  ]);
+  return c.json(added.file, 201);
+});
+
+routes.get("/:projectId/notices/tx/sends/:sendId/attachments/:attachmentId", async (c) => {
+  const { orgId, projectId, sendId } = noticeIds(c);
+  const id = c.req.param("attachmentId");
+  const { row, body } = await getTxNoticeFile(c.var.ctx, orgId, projectId, sendId, id);
+  return noticeFileResponse(row, body);
+});
+
+routes.delete(
+  "/:projectId/notices/tx/sends/:sendId/attachments/:attachmentId",
+  editor,
+  async (c) => {
+    const { orgId, projectId, sendId } = noticeIds(c);
+    const { row, send } = await deleteTxNoticeFile(
+      c.var.ctx,
+      orgId,
+      projectId,
+      sendId,
+      c.req.param("attachmentId"),
+    );
+    const p = await detail(c, projectId);
+    await log(c, p, [
+      {
+        action: "tx_notice_file_deleted",
+        subjectId: sendId,
+        data: { ...txNoticeData(send), fileName: row.fileName },
+      },
+    ]);
+    return c.json({ ok: true });
+  },
+);
+
 // Files kept with a notice record: § 8118(b)'s mailing receipt or proof of delivery, the signed
 // declaration (Crew and up to add or remove; any member lists and downloads).
 const noticeIds = (c: {
@@ -826,14 +1268,10 @@ const noticeIds = (c: {
   sendId: c.req.param("sendId") ?? "",
 });
 
-routes.get("/:projectId/notices/ca/sends/:sendId/attachments", async (c) => {
-  const { orgId, projectId, sendId } = noticeIds(c);
-  return c.json(await listNoticeFiles(c.var.ctx, orgId, projectId, sendId));
-});
-
-routes.post("/:projectId/notices/ca/sends/:sendId/attachments", editor, async (c) => {
-  const { orgId, projectId, sendId } = noticeIds(c);
-  // Refuse an oversized body before buffering it.
+/** One file from a multipart body (field `file`, optional `category`), refused before buffering. */
+async function noticeUpload(c: {
+  req: { header: (k: string) => string | undefined; formData: () => Promise<FormData> };
+}): Promise<{ file: File; category: AttachmentCategory }> {
   const length = Number(c.req.header("Content-Length") ?? "0");
   if (length > MAX_UPLOAD_REQUEST_BYTES) throw badRequest("The file is larger than 15 MB");
   if (!(c.req.header("Content-Type") ?? "").startsWith("multipart/form-data")) {
@@ -846,12 +1284,38 @@ routes.post("/:projectId/notices/ca/sends/:sendId/attachments", editor, async (c
   if (!(ATTACHMENT_CATEGORIES as readonly string[]).includes(raw)) {
     throw badRequest(`category must be one of ${ATTACHMENT_CATEGORIES.join(", ")}`);
   }
+  return { file, category: raw as AttachmentCategory };
+}
+
+/** A kept file as a download: never rendered inline, never sniffed. */
+const noticeFileResponse = (
+  row: { contentType: string; sizeBytes: number; fileName: string },
+  body: ReadableStream,
+) =>
+  new Response(body, {
+    headers: {
+      "Content-Type": row.contentType,
+      "Content-Length": String(row.sizeBytes),
+      // RFC 6266: an ASCII fallback plus the exact UTF-8 name.
+      "Content-Disposition": `attachment; filename="${row.fileName.replace(/[^\x20-\x7e]/g, "_")}"; filename*=UTF-8''${encodeURIComponent(row.fileName)}`,
+      "Cache-Control": "private, no-store",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+
+routes.get("/:projectId/notices/ca/sends/:sendId/attachments", async (c) => {
+  const { orgId, projectId, sendId } = noticeIds(c);
+  return c.json(await listNoticeFiles(c.var.ctx, orgId, projectId, sendId));
+});
+
+routes.post("/:projectId/notices/ca/sends/:sendId/attachments", editor, async (c) => {
+  const { orgId, projectId, sendId } = noticeIds(c);
   const added = await addNoticeFile(
     c.var.ctx,
     orgId,
     projectId,
     sendId,
-    { file, category: raw as AttachmentCategory },
+    await noticeUpload(c),
     c.var.tenant.userId,
   );
   const p = await detail(c, projectId);
@@ -869,16 +1333,7 @@ routes.get("/:projectId/notices/ca/sends/:sendId/attachments/:attachmentId", asy
   const { orgId, projectId, sendId } = noticeIds(c);
   const id = c.req.param("attachmentId");
   const { row, body } = await getNoticeFile(c.var.ctx, orgId, projectId, sendId, id);
-  return new Response(body, {
-    headers: {
-      "Content-Type": row.contentType,
-      "Content-Length": String(row.sizeBytes),
-      // RFC 6266: an ASCII fallback plus the exact UTF-8 name.
-      "Content-Disposition": `attachment; filename="${row.fileName.replace(/[^\x20-\x7e]/g, "_")}"; filename*=UTF-8''${encodeURIComponent(row.fileName)}`,
-      "Cache-Control": "private, no-store",
-      "X-Content-Type-Options": "nosniff",
-    },
-  });
+  return noticeFileResponse(row, body);
 });
 
 routes.delete(
@@ -1021,6 +1476,83 @@ routes.put(
 
 routes.delete("/:projectId/sworn-statement/draft", editor, async (c) => {
   await clearSwornDraft(c.var.ctx, c.var.tenant.orgId, c.req.param("projectId"));
+  return c.json({ ok: true });
+});
+
+// Saved copies of the statement, one per pay application, so last month's prints again as it was
+// signed after the draft has moved on: editors keep and remove them, everyone lists and prints them.
+function checkedSworn(input: Parameters<typeof computeSwornStatement>[0]) {
+  const computed = computeSwornStatement(input);
+  if (swornHasErrors(computed)) {
+    throw badRequest(
+      computed.issues
+        .filter((i) => i.level === "error")
+        .map((i) => `${i.where}: ${i.message}`)
+        .join("; "),
+    );
+  }
+  return computed;
+}
+
+routes.get("/:projectId/sworn-statement/copies", async (c) =>
+  c.json({
+    copies: await listSwornCopies(c.var.ctx, c.var.tenant.orgId, c.req.param("projectId")),
+  }),
+);
+
+routes.post(
+  "/:projectId/sworn-statement/copies",
+  editor,
+  validate("json", swornStatementSchema),
+  async (c) => {
+    const input = c.req.valid("json");
+    const computed = checkedSworn(input);
+    const kept = await keepSwornCopy(
+      c.var.ctx,
+      c.var.tenant.orgId,
+      c.req.param("projectId"),
+      c.var.tenant.userId,
+      input,
+      computed,
+    );
+    return c.json(kept, kept.replaced ? 200 : 201);
+  },
+);
+
+routes.get("/:projectId/sworn-statement/copies/:copyId", async (c) =>
+  c.json(
+    await getSwornCopy(
+      c.var.ctx,
+      c.var.tenant.orgId,
+      c.req.param("projectId"),
+      c.req.param("copyId"),
+    ),
+  ),
+);
+
+routes.get("/:projectId/sworn-statement/copies/:copyId/statement.pdf", async (c) => {
+  const project = await getProjectRow(c.var.ctx, c.var.tenant.orgId, c.req.param("projectId"));
+  const copy = await getSwornCopy(c.var.ctx, c.var.tenant.orgId, project.id, c.req.param("copyId"));
+  // Printed again from the statement as it was kept: the same checks it passed then still hold.
+  const pdf = swornStatementPdf(computeSwornStatement(copy.statement), {
+    sample: project.isSample,
+  });
+  return new Response(pdf.slice().buffer, {
+    headers: {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `attachment; filename="${swornStatementFileName(copy.statement)}"`,
+      "Cache-Control": "no-store",
+    },
+  });
+});
+
+routes.delete("/:projectId/sworn-statement/copies/:copyId", editor, async (c) => {
+  await deleteSwornCopy(
+    c.var.ctx,
+    c.var.tenant.orgId,
+    c.req.param("projectId"),
+    c.req.param("copyId"),
+  );
   return c.json({ ok: true });
 });
 
@@ -1220,6 +1752,57 @@ routes.post(
         },
       ]);
     }
+    return c.json(added, 201);
+  },
+);
+
+// One daily report (with its photos and files, or alone) printed and kept with the change order as
+// backup: the day the extra work or the conditions were recorded, under the same file rules as an
+// upload. A copy as of now; editing the report later does not change what the GC was sent.
+routes.post(
+  "/:projectId/change-orders/:coId/daily-report-backup",
+  editor,
+  validate("json", dailyReportBackupSchema),
+  async (c) => {
+    const { orgId, projectId, coId } = coIds(c);
+    const p = await detail(c, projectId);
+    const co = findCo(p, coId);
+    if (!co) throw notFound("Change order");
+    const { reportId, withFiles } = c.req.valid("json");
+    // 404 when the report is not on this job of this company.
+    const doc = await loadDailyReportDocument(c.var.ctx, orgId, projectId, { reportId });
+    let bytes: Uint8Array;
+    let name: string;
+    if (withFiles) {
+      const packet = await buildDailyReportPacket(c.var.ctx, orgId, projectId, reportId);
+      bytes = new Uint8Array(packet.length);
+      let at = 0;
+      for (const chunk of packet.chunks) {
+        bytes.set(chunk, at);
+        at += chunk.length;
+      }
+      name = packet.included.length ? packet.fileName : dailyReportFileName(doc);
+      if (!packet.included.length) bytes = dailyReportPdf(doc);
+    } else {
+      bytes = dailyReportPdf(doc);
+      name = dailyReportFileName(doc);
+    }
+    const file = new File([bytes.slice().buffer], name, { type: "application/pdf" });
+    const added = await addChangeOrderAttachment(
+      c.var.ctx,
+      orgId,
+      projectId,
+      coId,
+      { file, category: "backup" },
+      c.var.tenant.userId,
+    );
+    await log(c, p, [
+      {
+        action: "change_order_file_added",
+        subjectId: coId,
+        data: { changeOrderNumber: co.number, fileName: added.fileName },
+      },
+    ]);
     return c.json(added, 201);
   },
 );

@@ -55,6 +55,11 @@ test("the adapter answers like the socket: pages, legal, sign-up, a check with f
     const [a, b] = await both("GET", path);
     assert.deepEqual(b, a, path);
   }
+  // The Worker passes If-None-Match through: an unchanged workspace file comes back 304 with no body.
+  const js = await viaFetch(new Request("https://einvoice.example/app/app.js"));
+  const revalidated = await viaFetch(new Request("https://einvoice.example/app/app.js", { headers: { "if-none-match": js.headers.get("etag") ?? "" } }));
+  assert.equal(revalidated.status, 304);
+  assert.equal(revalidated.body, null);
   const redirect = await viaFetch(new Request("https://einvoice.example/"));
   assert.equal(redirect.status, 302);
   assert.equal(redirect.headers.get("location"), "/app");

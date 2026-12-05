@@ -2,8 +2,10 @@
 import { describe, expect, it } from "vitest";
 import {
   type CalibrationLike,
+  calibrationDueDates,
   calState,
   checkGauges,
+  correctiveActionFromCalibration,
   type GaugeLike,
   gaugeIssues,
   gaugeListCsv,
@@ -211,5 +213,64 @@ describe("gaugeListCsv", () => {
     expect(lines[1]).toBe(
       `CAL-014,'=HYPERLINK(1),Caliper,"SN 1, 2",Employee's own,Cell 3,In use,12,2026-03-02,Acme Lab,C-88121,2027-03-02,Current`,
     );
+  });
+});
+
+describe("calibrationDueDates", () => {
+  it("counts gauges in use per due date, oldest first, and skips gauges with no date", () => {
+    expect(
+      calibrationDueDates([
+        { status: "active", dueOn: "2027-03-01" },
+        { status: "active", dueOn: "2027-01-15" },
+        { status: "active", dueOn: "2027-03-01" },
+        { status: "active", dueOn: null },
+        { status: "reference_only", dueOn: "2027-01-15" },
+        { status: "out_of_service", dueOn: "2027-01-15" },
+        { status: "retired", dueOn: "2027-01-15" },
+        { status: "active", dueOn: "not-a-date" },
+      ]),
+    ).toEqual([
+      { due: "2027-01-15", gauges: 1 },
+      { due: "2027-03-01", gauges: 2 },
+    ]);
+  });
+
+  it("keeps an overdue date, so the calendar still shows it", () => {
+    expect(calibrationDueDates([{ status: "active", dueOn: "2020-01-01" }])).toEqual([
+      { due: "2020-01-01", gauges: 1 },
+    ]);
+  });
+});
+
+describe("correctiveActionFromCalibration", () => {
+  const src = {
+    tag: "MIC-3",
+    description: "1-2 in micrometer",
+    calibratedOn: "2026-11-02",
+    performedBy: "Acme Calibration Lab",
+    asLeft: "adjusted" as const,
+    readings: "As found +0.0004 at 1.5000",
+    certificateNo: "C-9001",
+    impact: "",
+  };
+  it("names the gauge, date, lab, certificate, what was done and the readings", () => {
+    const r = correctiveActionFromCalibration(src);
+    expect(r.nonconformity).toBe(
+      "Gauge MIC-3 (1-2 in micrometer) found out of tolerance at calibration on 2026-11-02 by Acme Calibration Lab, certificate C-9001. As left: adjusted or repaired, back in use.\nReadings: As found +0.0004 at 1.5000",
+    );
+    expect(r.containment).toBe("");
+  });
+  it("leaves out blank fields and takes the impact record as the containment", () => {
+    const r = correctiveActionFromCalibration({
+      ...src,
+      readings: " ",
+      certificateNo: "",
+      asLeft: "removed",
+      impact: " Lots 12-14 re-measured on the CMM. ",
+    });
+    expect(r.nonconformity).not.toContain("certificate");
+    expect(r.nonconformity).not.toContain("Readings");
+    expect(r.nonconformity).toContain("As left: taken out of use.");
+    expect(r.containment).toBe("Lots 12-14 re-measured on the CMM.");
   });
 });

@@ -69,3 +69,26 @@ test("Malaysia wave dates appear in the phases table on its own page", () => {
     assert.ok(html.includes(`<td>1 ${mon[m]} ${y}</td>`), w.date);
   }
 });
+
+// The command line, ported 2026-11-30 from the free edition (red team 2026-11-26: a blank
+// turnover was read as 0 and answered).
+import { spawnSync } from "node:child_process";
+const SELF = new URL("./whichapplies.mjs", import.meta.url);
+const cli = (args) => spawnSync(process.execPath, [SELF.pathname, ...args], { encoding: "utf8" });
+
+test("CLI answers a country and a turnover, either side of the edge", () => {
+  const lo = cli(["DE", "500000"]), hi = cli(["de", "900000"]);
+  assert.equal(lo.status, 0, lo.stderr);
+  assert.match(lo.stdout, /^Germany: 2028-01-01\n/);
+  assert.equal(hi.status, 0, hi.stderr);
+  assert.match(hi.stdout, /^Germany: 2027-01-01\n/);
+});
+
+test("CLI refuses a blank or non-number turnover instead of reading it as 0", () => {
+  for (const bad of ["", " ", "500k", "-1"]) {
+    const r = cli(["DE", bad]);
+    assert.notEqual(r.status, 0, `"${bad}" was answered: ${r.stdout}`);
+    assert.equal(r.stdout, "");
+    assert.match(r.stderr, /turnover must be a number/);
+  }
+});

@@ -135,6 +135,29 @@ class Verdicts(unittest.TestCase):
             self.assertNotIn(e.get("rule"), (None, "", "*"), e)
             self.assertNotIn(str(e.get("path", "")).strip("*/"), ("", "."), e)
             self.assertGreater(len(str(e.get("reason", ""))), 40, e)
+            # A reason that quotes the flagged literal raises the alert again on
+            # this file (an insecure-websocket URL: code-scanning #1804).
+            self.assertNotIn("ws:/" + "/", str(e.get("reason", "")), e)
+
+
+class BaselineDuplicateKeys(unittest.TestCase):
+    """P117: a merge resolution that fuses two appended entries must fail loudly."""
+
+    def write(self, text):
+        d = tempfile.mkdtemp()
+        p = Path(d) / "baseline.yaml"
+        p.write_text(text, encoding="utf-8")
+        return p
+
+    def test_fused_entry_raises(self):
+        p = self.write("accepted:\n- tool: trivy-image\n  rule: CVE-1\n  path: a\n"
+                       "  tool: trivy-image\n  rule: CVE-2\n  path: b\n")
+        with self.assertRaisesRegex(Exception, "duplicate key 'tool'"):
+            scan.load_baseline(p)
+
+    def test_separate_entries_load(self):
+        p = self.write("accepted:\n- tool: trivy-image\n  rule: CVE-1\n- tool: trivy-image\n  rule: CVE-2\n")
+        self.assertEqual([e["rule"] for e in scan.load_baseline(p)], ["CVE-1", "CVE-2"])
 
 
 class Sarif(unittest.TestCase):
@@ -229,13 +252,22 @@ class ToolFailureIsNotClean(unittest.TestCase):
 
 
 class Applicable(unittest.TestCase):
-    def test_a_docs_pr_needs_only_gitleaks(self):
+    def test_a_docs_pr_needs_gitleaks_and_the_registry_rules(self):
         tools = scan.load_tools()
-        self.assertEqual(scan.applicable(tools, ["docs/posts/a.md"]), {"gitleaks"})
+        self.assertEqual(scan.applicable(tools, ["docs/posts/a.md"]), {"gitleaks", "semgrep-registry"})
         self.assertIn("zizmor", scan.applicable(tools, [".github/workflows/x.yml"]))
         self.assertIn("checkov", scan.applicable(tools, ["platform/aws/stacks/x/main.tf"]))
         self.assertIn("liability-audit", scan.applicable(tools, ["ventures/x/index.html"]))
 
+
+
+    def test_registry_rules_see_the_files_the_full_scan_flagged(self):
+        # The full-repo reading scans every file; these paths drew alerts there that
+        # their own PRs never scanned (#1804-#1807, 2026-11-30).
+        tools = scan.load_tools()
+        for path in ("prompts/runs/2026-11-30-session_x.json", "platform/security/baseline.yaml",
+                     "platform/security/codeql-triage.json", "docs/reports/x.md"):
+            self.assertIn("semgrep-registry", scan.applicable(tools, [path]), path)
 
 
 class ConcatenatedJson(unittest.TestCase):

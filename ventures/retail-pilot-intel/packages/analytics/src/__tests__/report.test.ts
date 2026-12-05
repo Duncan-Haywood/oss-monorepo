@@ -170,6 +170,19 @@ test("localDayBoundsUtc gives the Rome trading day in UTC, 23 h and 25 h on DST 
   assert.throws(() => localDayBoundsUtc("2026-08-19", "Mars/Olympus"), RangeError);
 });
 
+// Expected values from Python's zoneinfo (first instant whose local date is
+// the day), not from this code. In these zones the spring change skips
+// midnight, so the day starts at 01:00 local; the 2026-11-28 audit found the
+// old code started it an hour early, inside the previous day.
+test("localDayBoundsUtc handles a DST change that skips or repeats midnight", () => {
+  // Havana 2026-03-08: 00:00 CST -> 01:00 CDT (05:00Z); a 23 h day.
+  assert.deepEqual(localDayBoundsUtc("2026-03-08", "America/Havana"), ["2026-03-08T05:00:00.000Z", "2026-03-09T04:00:00.000Z"]);
+  // Havana 2026-11-01: 01:00 CDT -> 00:00 CST, midnight happens twice; the day starts at the first.
+  assert.deepEqual(localDayBoundsUtc("2026-11-01", "America/Havana"), ["2026-11-01T04:00:00.000Z", "2026-11-02T05:00:00.000Z"]);
+  // Santiago 2026-09-06: 00:00 -04 -> 01:00 -03 (04:00Z).
+  assert.deepEqual(localDayBoundsUtc("2026-09-06", "America/Santiago"), ["2026-09-06T04:00:00.000Z", "2026-09-07T03:00:00.000Z"]);
+});
+
 test("localIsoDate reads the calendar day in the store's zone", () => {
   assert.equal(localIsoDate(new Date("2026-08-19T22:30:00Z")), "2026-08-20");
   assert.equal(localIsoDate(new Date("2026-08-19T21:59:59Z")), "2026-08-19");

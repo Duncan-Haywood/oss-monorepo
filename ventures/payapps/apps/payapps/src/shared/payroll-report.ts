@@ -21,6 +21,7 @@
 // `skipExistingReferences`), so importing the same report again adds nothing.
 
 import { parseCostDate } from "./job-cost";
+import { parseDollarsToCents, withoutThousandsCommas } from "./money";
 
 export const PAYROLL_FIELDS = [
   "date",
@@ -232,27 +233,19 @@ export function parsePayrollDate(s: string): string | null {
 
 /** "$1,234.50", "1234.5", "(12.00)", "-12" to cents; "" and "-" to 0; null when it does not read. */
 export function parsePayrollMoney(s: string): number | null {
-  let t = s.trim().replace(/[$,\s]/g, "");
+  const t = s.trim();
   if (t === "" || t === "-" || t === "—") return 0;
-  let neg = false;
-  if (/^\(.*\)$/.test(t)) {
-    neg = true;
-    t = t.slice(1, -1);
-  }
-  if (t.startsWith("-")) {
-    neg = !neg;
-    t = t.slice(1);
-  }
-  const m = /^(\d+)(?:\.(\d{1,2}))?$/.exec(t);
-  if (!m) return null;
-  const cents = Number(m[1]) * 100 + Number((m[2] ?? "").padEnd(2, "0"));
-  if (!Number.isSafeInteger(cents)) return null;
-  return neg && cents !== 0 ? -cents : cents;
+  return parseDollarsToCents(t);
 }
 
-/** Hours to hundredths ("40", "7.5", "38.25"); "" to 0; null when it does not read. */
+/**
+ * Hours to hundredths ("40", "7.5", "38.25", "1,234.5"); "" to 0; null when it does not read.
+ * Commas only as thousands separators: a comma-decimal cell ("7,5" from a European-locale export)
+ * used to lose the comma and read as 75 hours, which certified payroll reads too.
+ */
 export function parseHours(s: string): number | null {
-  const t = s.trim().replace(/,/g, "");
+  const t = withoutThousandsCommas(s.trim());
+  if (t === null) return null;
   if (t === "" || t === "-") return 0;
   const m = /^(-?)(\d+)(?:\.(\d{1,4}))?$/.exec(t);
   if (!m) return null;
@@ -263,8 +256,12 @@ export function parseHours(s: string): number | null {
 const cell = (cells: readonly string[], i: number | null) =>
   i === null ? "" : (cells[i] ?? "").trim();
 
-/** A subtotal or total line: reports put "Total", "Total for <name>" or "Grand total" in the first column. */
-const isTotalCell = (dateCell: string) => /\btotals?\b/i.test(dateCell);
+/**
+ * A subtotal or total line: reports put "Total", "Total for <name>", "Subtotal" or "Grand total" in
+ * the first column. "Subtotal" used to read as a date that does not parse, an error that blocked the
+ * whole import.
+ */
+export const isTotalCell = (dateCell: string) => /\b(?:sub[- ]?)?totals?\b/i.test(dateCell);
 
 /** The jobs named in the report's job column, with how many rows and how much gross pay each has. */
 export function payrollJobs(

@@ -14,6 +14,7 @@ import billingRoutes from "./routes/billing";
 import { integrationRoutes } from "./routes/integrations";
 import legalRoutes from "./routes/legal";
 import orgBillingRoutes from "./routes/org/billing";
+import { customerRoutes } from "./routes/org/customers";
 import { quickbooksRoutes } from "./routes/org/quickbooks";
 import { routingRoutes } from "./routes/org/routings";
 import {
@@ -25,6 +26,7 @@ import {
 } from "./routes/org/shop";
 import { quoteJobRoutes, shopLoadRoutes } from "./routes/org/shop-load";
 import { costingRoutes, quoteRoutes, rfqRoutes } from "./routes/org/work";
+import payRoutes from "./routes/pay";
 import {
   authRoutes,
   healthRoutes,
@@ -33,6 +35,7 @@ import {
   orgsRoutes,
   quoteLinkRoutes,
 } from "./routes/public";
+import unsubscribeRoutes from "./routes/unsubscribe";
 import type { AppEnv } from "./types";
 
 export function createApp() {
@@ -46,10 +49,16 @@ export function createApp() {
   // and the session (services/billing.ts verifies the signature).
   app.route("/api/billing", billingRoutes);
 
+  // Paddle's checkout page (routes/pay.ts): outside /api, so wrangler.jsonc runs the Worker first on it.
+  app.route("/pay", payRoutes);
+
   app.use("/api/*", originCheck);
   // Durable per-IP and per-account limits in front of Better Auth (middleware/auth-rate-limit.ts).
   app.use("/api/auth/*", authRateLimit);
   app.route("/api/auth", authRoutes);
+  // Public: the getting-started reminders' signed stop link works without signing in, and from a
+  // mail app's one-click unsubscribe (RFC 8058 POSTs carry no Origin, so originCheck lets them by).
+  app.route("/api/unsubscribe", unsubscribeRoutes);
   app.use("/api/*", sessionMiddleware);
   // Public: the legal documents are readable before signing up.
   app.route("/api/legal", legalRoutes);
@@ -78,6 +87,7 @@ export function createApp() {
   org.route("/quotes", quoteJobRoutes);
   org.route("/quotes", quoteRoutes);
   org.route("/shop-load", shopLoadRoutes);
+  org.route("/customers", customerRoutes);
   org.route("/costing", costingRoutes);
   org.route("/routings", routingRoutes);
   org.route("/billing", orgBillingRoutes);

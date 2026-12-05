@@ -470,6 +470,7 @@ after 15 minutes" says what is left. Give the remediation as the change you will
 person responsible. (That example is ours, not from a rule.) Each assessment objective under a requirement is listed on the
 <a href="/cmmc-level-2-requirements">Level 2 requirements</a> page, and a requirement is met only when every one of them is.</p>
 <h2>Moving it into the workspace</h2>
+<p>The plan itself, 3.12.4, can never be on a POA&amp;M: start it from the free <a href="/cmmc-ssp-template">SSP template</a>.</p>
 <p>${SHORT_NAME} keeps the POA&amp;M next to the score and the SSP, shows for each item whether it may sit on a POA&amp;M, and
 emails the shop's owner and admins 60 and 7 days before the POA&amp;M close-out falls due. It reads this file: on the POA&amp;M page choose
 <strong>Import spreadsheet</strong>, pick the workbook, check the preview (each row new or updated, with its rule) and apply. It reads

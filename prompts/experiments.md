@@ -11,7 +11,10 @@ Entry format:
 - Change: what changed, in which file (a candidate prompt, or a doc edit).
 - Why: the failure or friction in the records that prompted it, with counts.
 - Measure: the metric it should move, and the run window to compare.
-- Result: (next review) helped / no change / worse / too few runs, with numbers.
+- Result (E131): partly helped. No record after E130 merged calls a shipped
+  topic "untouched", but one (PR #20449, 17:26 UTC) got seller-books'
+  'quarterly estimated tax' as "least-worked, 0 merged claims": source files
+  stopped the untouched label, not the least-worked count. Fixed in E131. helped / no change / worse / too few runs, with numbers.
 ```
 
 ## E0: One repository, one prompt system (2026-10-12)
@@ -1982,4 +1985,257 @@ subscription, should a scheduled venture run default to launch work
 - Not done (reduced pass): audit, drift report, a new candidate.
 - Metric: share of reviews whose record says derive was skipped or stopped
   (E127 and E128 before this change: 2 of 2). Compare at the next two reviews.
+- Result (E129): helped, 1 of 1 so far. `fetch --limit 300` finished in
+  about 4 minutes and `build` (now with 21 days of main for rework) wrote
+  11,416 rows; nothing was skipped or stopped. Recheck at the next review.
+
+## E129: Review 2026-11-28, second session (reduced pass)
+
+- Routed by `review_when_due` (129 merged runs since E128, about 9 hours
+  after it: E127's `review_every = 120` keeps holding at about three a day).
+- Change (step 5, friction on `platform/ci/slug_dupe.py`, 6 live reports in
+  3 days): a title keyword with a space or colon ("prompts: review",
+  "reaudit: ifc-quantity-takeoff") was refused as "not a venture slug",
+  although `CLAUDE.md` says to run it with `<slug-or-keyword>`; this review's
+  own claim check hit it. Such a keyword is now searched in commit subjects
+  (case-insensitive) and PR titles, skipping the `ventures/` and branch
+  checks no keyword can match. Tested
+  (`test_title_keyword_is_searched_not_refused`).
+- Decisions (step 3): process 2 (152 runs, 82%) vs process 1 (873, 86%) and
+  review 2 (25, 100%) vs review 1 (104, 93%): "keep collecting: the intervals
+  overlap". No ventures candidate since E127; writing one is left for a full
+  review.
+- Not done (reduced pass): audit, drift report, a new candidate.
+- Metric: `slug_dupe.py` friction reports that say a keyword was refused
+  (2 of the 6 live ones); compare at the next review.
+- Result (E130): helped. No record since E129 reports a refused keyword (the
+  four later `slug_dupe` reports are about what titles cannot carry, not a
+  refusal), and this review's own `slug_dupe.py "prompts: review"` claim
+  check ran cleanly.
+
+## E130: Review 2026-11-29 (reduced pass)
+
+- Routed by `review_when_due` (129 merged runs since E129).
+- Measured: `derive.py fetch --limit 300 && build` finished (about 12 min,
+  11,568 records); nothing skipped, so E128's change holds (2 of 2).
+- Change (step 5, the file with the most friction: `platform/ci/roadmap_claim.py`,
+  188 reports since 2026-11-28, 24 of them on 2026-11-29 after yesterday's
+  eight fixes): `--bets` named a growth topic "untouched" when it had shipped
+  long ago, because the app's ROADMAP keeps only "Done (recent)" (seller-books'
+  'mileage log' and 'quarterly estimated tax', two records today; a third
+  record's deviation said the same of inventory and mileage). Growth topics
+  now also read the basenames of the app's tracked source files (tests left
+  out), by `topic_done`'s rarest-word rule, and show them ("source files:
+  mileage, mileage-import"); a topic named in the code is never "untouched".
+  Tested (`test_growth_topic_shipped_in_code_is_not_untouched`, 57 of 57).
+- Seen, not fixed: most of the remaining `roadmap_claim.py` friction is one
+  cause: every bet's Next list waits on demand while no bet has a customer
+  (also the top `bets.md` cluster). That is a product and demand question for
+  the owner and the ventures prompt, not a tool bug; earlier reviews and
+  process runs already logged it.
+- Decisions (step 3): process 2 vs 1 and review 2 vs 1: "keep collecting:
+  the intervals overlap". No ventures candidate since E127.
+- Not done (reduced pass): audit, drift report, a new candidate.
+- Metric: `roadmap_claim.py` friction reports saying a shipped topic was
+  named untouched (2 on 2026-11-29); compare at the next review.
+- Result (E132): helped, few runs. Records dated 2026-11-29 carry six such
+  reports (mileage log, quarterly estimated tax, from before the fix landed);
+  none of the 2026-11-30 records do. Their `roadmap_claim.py` reports now say
+  the `--bets` steer "was the useful pointer".
+
+## E131: Review 2026-11-29, second session (reduced pass)
+
+- Routed by `review_when_due` (127 merged runs since E130).
+- Measured: `derive.py fetch --limit 300 && build` finished (about 14 min,
+  11,709 records); nothing skipped (E128 holds, 3 of 3).
+- Checked first: most of 2026-11-29's 96 `roadmap_claim.py` friction reports
+  (jobshop-quote #17 "free" with mid-item gates, payapps #25's blocked statute
+  hosts, re-landed PRs under "Finish first") were already fixed on main by
+  process runs (PRs #20357, #20367, #20385); `--bets` now shows no false free
+  item. Not re-fixed.
+- Changes (step 5, two small fixes, each tested):
+  1. (Dropped at merge: a parallel run landed the same `route` change, a
+     reason saying why a due review was not taken, on main first; main's
+     version kept.)
+  2. `quality_audit.py` (deviations, the most-departed default:
+     `prompts/quality/prompt-0.md`, 123): fix and re-audit sessions are told to
+     extend the subject's existing quality post, and to write a new
+     `quality-fix-*`/`-reaudit-*` file only when none exists, as runs were
+     already doing under `CLAUDE.md`'s consolidated-posts rule. README matches.
+  3. `roadmap_claim.py` growth topics: source-file hits count toward
+     "least-worked" (E130's follow-up, above).
+- Decisions (step 3): process 2 (159 runs, 83%) vs process 1 (892, 86%) and
+  review 2 (25, 100%) vs review 1 (106, 93%): "keep collecting: the intervals
+  overlap". No ventures candidate since E127.
+- Not done (reduced pass): audit, drift report, a new candidate.
+- Metric: quality-track deviations citing the post name (most of the last
+  three) and `roadmap_claim.py` reports of a shipped topic as least-worked
+  (1 since E130); compare at the next review.
+- Result (E132): helped, few runs. Five quality-track deviations on
+  2026-11-29 cite the fix-mode post name; none of the 2026-11-30 quality
+  records do. No shipped-topic least-worked report on 2026-11-30.
+
+## E132: Review 2026-11-30 (reduced pass)
+
+- Routed by `review_when_due` (120 merged runs since E131). Security queue
+  empty, ideas inbox empty.
+- Measured: `derive.py fetch --limit 300 && build` finished (11,838
+  records); nothing skipped.
+- Change (step 5, `platform/pages/fold-candidates.mjs`, 4 live reports in
+  its first day; the file is the `CLAUDE.md` entry point for the owner's
+  consolidated-posts direction): it listed a product's posts by
+  `post.project`, which `writing.mjs` sets only for posts filed under the
+  tools and research topics. A testing or customer post tagged with the
+  product had no project and was invisible, so wall-framing-takeoff showed
+  3 thin posts (a run found its bid-leveling notes by grepping titles); it
+  now shows 109 of 143. Posts are now matched by the product's tag too, the
+  summary counts a project-less post under its first product tag, each group
+  prints the exact `folded_into:` line (one report: the date-prefix slug
+  trap), and the closing note gives the 160/70 description and seo_title
+  limits (`writing.mjs` report). Tested (5 of 5, one new).
+- Seen, not fixed: the largest live cluster is still "every bet's Next list
+  waits on demand" (`bets.md`, `roadmap_claim.py --bets`,
+  `prompts/ventures/prompt-1.md`, about 20 live reports); runs now say the
+  `--bets` front-door steer works. It is a demand question, not a tool bug,
+  as E130 noted. The `adversarial_gate` reports (the English word "fetch"
+  read as a network call, 6 live) need an allowlist or rule change in its own
+  PR first, judged by the old gate; left for a process run.
+- Decisions (step 3): process 2 vs 1 and review 2 vs 1: "keep collecting:
+  the intervals overlap". No ventures candidate since E127.
+- Not done (reduced pass): audit, drift report, a new candidate.
+- Metric: `fold-candidates.mjs` friction reports that say a tagged post was
+  missed or the slug had to be guessed (2 of the 4 on 2026-11-30); compare
+  at the next review.
+- Result (E133): helped, few runs. Four `fold-candidates.mjs` reports
+  came from PRs merged after #20588 (#20603, #20661, #20691, #20694); none
+  says a tagged post was missed or a slug guessed. A new cluster replaces
+  it: three say a group's fold target (the largest post sharing a tag) is
+  the wrong topic (door schedules into the roof post, wall notes into the
+  stair post), and one asks for `--help`. Left for a process run.
+
+## E133: Review 2026-11-30, second session (reduced pass)
+
+- Routed by `review_when_due` (120 merged runs since E132). Security queue
+  fully claimed (245 of 245), ideas inbox empty.
+- Measured: `derive.py fetch --limit 300 && build` finished (11,966
+  records; 1 PR of 300 not fetched, cache kept).
+- Checked first: the day's largest clusters were already fixed on main
+  before this run: the GitHub MCP / `gh api` landing advice in `CLAUDE.md`
+  (about 30 reports, PR #20664), `roadmap_claim.py` claims outside an app
+  without `--repo` (PRs #20487, #20597), `--bets` offering already-claimed
+  ports (#20564, #20597), the `edition_drift` UTF-8 noise and
+  `security_next.py --also` (#20712). Not re-fixed.
+- Change (step 5, `prompts/redteam/prompt-0.md`, 10 reports today, the
+  most of any sub-prompt): it said to check a `--target` file with
+  `targets --probe 20` first, and runs passed `targets --target <file>`
+  and got a usage error. `redteam.py targets` now takes `--target` as an
+  alias of `--under` (which already accepted one file), and the prompt
+  names `targets --target <file> --probe 20`. Tested (33 of 33, one new).
+- Seen, not fixed: `risk_review.py` keyword false positives (19 today:
+  "drip" edge, "phone" in alt text, "session" in CI docstrings, "certified"
+  in G702 billing, XML namespace URIs as hosts). The file is in
+  `.github/CODEOWNERS` and a gate, so narrowing its patterns belongs in a
+  process run's own PR, judged by the old gate, not in a review. The
+  "every bet's Next list waits on demand; front doors saturated" cluster
+  (about 40 `roadmap_claim.py` reports) is still a demand question, as
+  E130 and E132 said; runs now report the `--bets` steer as working but
+  finding an unwritten page topic costs 6 to 15 tool calls.
+- Decisions (step 3): process 2 vs 1 and review 2 vs 1: "keep collecting:
+  the intervals overlap". No ventures candidate since E127.
+- Not done (reduced pass): audit, drift report, a new candidate.
+- Metric: redteam-track friction reports that `targets` rejects
+  `--target` (1 today); compare at the next review.
+- Result (E134): helped, few runs. The one report (PR #20600) predates
+  the fix; none of the 9 redteam PRs merged after #20727 repeats it. The
+  redteam reports now ask for `--limit` in the prompt, a same-file "already
+  red-teamed today" check, and a per-campaign escape summary.
+
+## E134: Review 2026-12-01 (reduced pass)
+
+- Routed by `review_when_due` (129 merged runs since E133). Security queue
+  1 alert, already claimed; ideas inbox empty.
+- Measured: `derive.py fetch --limit 300 && build` finished (12,100
+  records); nothing skipped.
+- Change (step 5, `prompt.md` and `prompts/promptctl.py`): `route` counts
+  runs since the last review in the local clone, which is often hours
+  behind main, and a review merged minutes earlier is no longer an open
+  PR, so a stale clone drew a second review (2026-11-30 report). The claim
+  check now reads open and closed pulls and treats a `prompts: review` PR
+  merged in the last 3 hours (about 45 runs at the usual pace, well under
+  `review_every`) as holding the claim; one closed unmerged holds nothing.
+  `prompt.md` loses the sentence asking runs to look for the PR by hand,
+  since `route` does it. Tested (89 of 89 in `test_promptctl`, one new).
+- Seen, not fixed: the GitHub MCP / `gh api` landing cluster in
+  `CLAUDE.md` (about 30 reports on 2026-11-30) was fixed by PR #20664
+  during that day; reports from runs after it should stop. `security_next.py`
+  batching splits one rule across runs (6 reports: same file or sibling
+  files claimed by two runs seconds apart); a process run's fix.
+  `roadmap_claim.py` "every bet waits on demand" stays the largest cluster
+  (about 150 reports), still a demand question (E130, E132, E133).
+- Decisions (step 3): process 2 vs 1 and review 2 vs 1: "keep collecting:
+  the intervals overlap". No ventures candidate since E127.
+- Not done (reduced pass): audit, drift report, a new candidate.
+- Metric: reports of a review drawn just after one merged (1 on
+  2026-11-30); compare at the next review.
+- Result (E135): helped, few runs. No record merged after PR #20864
+  reports a second review drawn just after one merged; this review was
+  routed at 120 merged runs, as intended.
+
+## E135: Review 2026-12-01 (second session, reduced pass)
+
+- Routed by `review_when_due` (120 merged runs since E134). Security queue
+  15 alerts, all claimed; ideas inbox empty.
+- Measured: `derive.py fetch --limit 300 && build` finished (12,234
+  records); nothing skipped.
+- Change (step 5, `platform/ci/land_pr.py`): a new cluster in `CLAUDE.md`
+  friction (31 records on 2026-11-30 and 12-01 mention the rate limit):
+  every session shares one token's hourly REST budget, and when it runs out
+  `land_pr.py` printed a raw 403 with nothing on what to do. On a
+  rate-limit error it now reads `gh api rate_limit` (free against the
+  limit) and prints the reset time, that the pushed branch is safe, and a
+  `wait_for.py --until` command to wait for the reset. Fixed in the tool,
+  not as a `CLAUDE.md` paragraph. Tested (25 of 25 in `test_land_pr`,
+  three new).
+- Seen, not fixed: `roadmap_claim.py --bets` offering already-claimed
+  gaps stays the largest cluster (230 reports in two days; a demand and
+  fleet-size question, E130 to E134). `risk_review.py` keyword false
+  positives (38: "drip", "session", XML namespaces) belong in a process
+  run's own PR, judged by the old gate.
+- Decisions (step 3): process 2 vs 1 and review 2 vs 1: "keep collecting:
+  the intervals overlap". No ventures candidate since E127.
+- Not done (reduced pass): audit, drift report, a new candidate.
+- Metric: friction reports of a raw rate-limit 403 from `land_pr.py` with
+  no guidance (about 13 of the 31 above); compare at the next review.
+- Result (E136): helped. Of the records merged since PR #21026, none
+  reports a raw 403 with no guidance; one says "land_pr.py handles it well
+  (prints the wait command)", and the one contradictory message ("15000
+  left" while refusing) was fixed in PR #21055 (P123). The budget itself
+  still runs out: see E136.
+
+## E136: Review 2026-12-01 (third session, reduced pass)
+
+- Routed by `review_when_due` (121 merged runs since E135). Security queue
+  13 alerts, all claimed; ideas inbox empty.
+- Measured: `derive.py fetch --limit 300 && build` finished (12,369
+  records); nothing skipped.
+- Change (step 5, `platform/ci/land_pr.py`, one line in
+  `land-your-work.md`): E135 made the rate-limit 403 readable; the cause
+  is runs spending the shared budget by polling. Seven friction records
+  since then (land-your-work, cloud-session, land_pr) name a 30 to 60 s
+  poll of check runs, or a hand-written loop around it, and one loop read
+  the 403 as "nothing pending" and stopped. `checks --wait` now starts at
+  60 s and backs off to 180 s (13 polls in 30 min, was 31), and a
+  rate-limit refusal mid-wait pauses 5 min and polls again instead of
+  exiting 2. `land-your-work.md` says to let `--wait` poll. Tested (34 of
+  34 in `test_land_pr`, three new).
+- Seen, not fixed: `roadmap_claim.py --bets` is still the largest cluster
+  (81 of 221 friction entries since E135), but process runs patched it
+  eight times in the same window (#21038 to #21153), so another patch here
+  would collide. `redteam/prompt-0.md` (7): `targets --fresh` slow and
+  unordered on single-package ventures; a red-team or process run's fix.
+- Decisions (step 3): process 2 vs 1 and review 2 vs 1: "keep collecting:
+  the intervals overlap". No ventures candidate since E127.
+- Not done (reduced pass): audit, drift report, a new candidate.
+- Metric: friction reports of polling spending the REST budget (7 in this
+  window); compare at the next review.
 - Result: (next review)

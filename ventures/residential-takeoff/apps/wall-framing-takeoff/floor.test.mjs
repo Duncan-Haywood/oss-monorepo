@@ -97,7 +97,8 @@ test("a stairwell cuts the joists it crosses, doubles the trimmers and headers, 
   assert.equal(o.right, 144); // first joist at or past 136
   assert.equal(o.clearWidth, 48 - 1.5);
   const tails = l.joists.filter((j) => j.tail);
-  assert.equal(tails.length, 2 * 3); // joists at 112 and 128: front tail, rear tail, and the far span past the beam
+  assert.equal(tails.length, 2 * 2); // joists at 112 and 128: front tail and rear tail; their run past the beam is a full joist
+  assert.equal(l.joists.filter((j) => !j.tail && !j.trimmer && !j.header && (j.x + 0.75 === 112 || j.x + 0.75 === 128)).length, 2);
   const hdr = l.joists.filter((j) => j.header);
   assert.equal(hdr.length, 4);
   assert.ok(hdr.every((h) => h.length === 48 - 1.5));
@@ -212,6 +213,11 @@ test("a cantilever over a third of the span is flagged, and one over 8 ft is ref
   const m = layoutFloor({ ...sampleFloor(), depth: 192, beam: 96, cantilever: 96 }, plan());
   assert.ok(m.ok);
   assert.ok(m.notes.some((n) => /rule of thumb/.test(n)));
+  // past a beam the backspan is the rear joist piece (240 - 120 = 120 in), not the whole floor: 48 in out is 0.40 of it
+  // (0.20 of the 240 in floor, which the note used to quote and did not flag)
+  const b = layoutFloor({ ...sampleFloor(), depth: 240, beam: 120, cantilever: 48 }, plan());
+  assert.ok(b.ok, JSON.stringify(b.errors));
+  assert.ok(b.notes.some((n) => /0\.40 of the 10' 0" backspan/.test(n) && /rule of thumb/.test(n)), b.notes.join("\n"));
 });
 
 test("joist holes and notches: 2x10 (9.25 in deep) against hand-worked limits", () => {

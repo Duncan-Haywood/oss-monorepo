@@ -8,6 +8,7 @@ import { newId } from "../lib/ids";
 import { validate } from "../lib/validate";
 import { requireCurrentTerms } from "../middleware/legal";
 import { requireUser } from "../middleware/session";
+import { createSampleShop } from "../services/books/sample-shop";
 import type { AppEnv } from "../types";
 
 const routes = new Hono<AppEnv>();
@@ -32,6 +33,15 @@ routes.post(
     return c.json({ orgId }, 201);
   },
 );
+
+// A sample shop of made-up sales to try the books on (services/books/sample-shop.ts). One per user:
+// asking again answers the one already made (200) instead of making another.
+routes.post("/sample", requireCurrentTerms, async (c) => {
+  const user = c.var.user;
+  if (!user) throw new Error("unreachable");
+  const result = await createSampleShop(c.var.ctx, user.id);
+  return c.json(result, result.created ? 201 : 200);
+});
 
 routes.get("/", async (c) => {
   const user = c.var.user;

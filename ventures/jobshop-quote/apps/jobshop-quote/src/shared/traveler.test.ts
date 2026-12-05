@@ -93,6 +93,20 @@ describe("travelerLine", () => {
     expect(t.notes).toEqual(["Op 20: no cycle time on the estimate."]);
   });
 
+  it("never guesses a cleared setup time", () => {
+    const i = inputs();
+    i.operations[1] = {
+      machineId: "m2",
+      label: "Deburr",
+      setupMinutes: null,
+      cycleMinutesPerPart: 1,
+    };
+    const t = travelerLine(line(i), 10, names);
+    expect(t.operations[1]?.setupMinutes).toBeNull();
+    expect(t.totalMinutes).toBeNull();
+    expect(t.notes).toEqual(["Op 20: no setup time on the estimate."]);
+  });
+
   it("names what the rate card no longer has instead of dropping it", () => {
     const i = inputs({ finishing: [{ opId: "gone" }] });
     i.operations[0] = { machineId: "old", label: "", setupMinutes: 0, cycleMinutesPerPart: 1 };

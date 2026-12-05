@@ -2,7 +2,7 @@
 title: "Subcontractor estimating: price the bid from your costs, then bill from the same numbers"
 seo_title: "Subcontractor estimate to proposal to schedule of values"
 date: 2026-11-26
-tags: [for-customers, payapps, construction, estimating, bid-alternates, price-list, bid-follow-up, schedule-of-values, job-costing, budget-by-cost-type, pay-app-guides]
+tags: [for-customers, payapps, construction, estimating, wall-framing-takeoff, bid-alternates, price-list, bid-follow-up, schedule-of-values, job-costing, budget-by-cost-type, pay-app-guides]
 description: "Price a bid from costs and a price list, add alternates, send prices only, follow up, then start the job's schedule of values and labor and material budgets."
 ---
 
@@ -130,6 +130,84 @@ quantity and unit cost and shows both figures. Subtotal and total rows are left 
 estimate adds its own. Rows that do not read, such as "ten" in the quantity column, are listed
 with the row number and the reason.
 
+## When the plans change: compare the revised takeoff
+
+Plans get revised after the bid goes out, and after it is won. The takeoff is re-run, and the
+question is what moved and what it is worth. "Compare a revised takeoff" on an estimate reads the
+new material list (the same files the import reads) and lists every line added, taken off or
+changed in quantity against the bid. The file is read in your browser.
+
+Lines are matched on bid item, category, description and unit, ignoring case and spacing. A line
+on both keeps the bid's unit cost, because a change is priced at the rates the contract was built
+on; if the new file shows a different price, the line says so but the bid's price is used. A new
+line takes the file's price, or comes in at $0 marked to be priced. A line the file no longer has
+comes off at its bid cost. Only the categories in the file are compared, so the labor you typed
+by hand stays as bid, unless you tick "Scale labor with each bid item's material" (below). A bid item the file has no rows
+for at all, such as a siding section left out of a framing re-run, is listed and kept unless you
+tick the box to take it off.
+
+An invented example, with 5% tax on material and 10% markup on material (tax included). The bid's
+Framing item has 100 studs at $4.00 and 20 sheets of OSB at $15.00. The revised list has 120 studs
+(the supplier now says $4.25), no OSB, and 50 hurricane ties at $1.00:
+
+| Change | Line | Bid qty | Revised qty | Unit cost | Cost change |
+|---|---|---|---|---|---|
+| Changed | Studs | 100 | 120 | $4.00 (the bid's) | +$80.00 |
+| Removed | OSB | 20 | 0 | $15.00 | -$300.00 |
+| Added | Hurricane ties | 0 | 50 | $1.00 | +$50.00 |
+
+Framing material goes from $700.00 to $530.00, so the cost falls $170.00, the tax $8.50 (from
+$35.00 to $26.50) and the markup $17.85 (from $73.50 to $55.65): a price change of -$196.35. That
+figure is the estimate's own arithmetic run on the lines after, minus the lines before, so it
+carries exactly the tax and markup the bid did.
+
+With "Scale labor with each bid item's material" ticked, each bid item's labor lines move by the
+same proportion as that item's material cost, priced as above. Say the Framing item also has
+"Frame walls, 1 LS at $2,000.00". Its material went from $700.00 to $530.00, a factor of 0.757, so
+the labor becomes 0.757 LS, $1,514.00: another -$486.00, and with no markup on labor here the price
+change is -$682.35. Each scaled line is marked with its percentage (-24.3% here) for you to check,
+because crews do not track material exactly: fewer, longer studs are less material and as much
+nailing. A bid item that loses all its material loses its labor too; one with labor and no material
+in the bid has nothing to scale from and stays as bid, named in a note. If the revised file has its
+own labor lines, those are compared line by line instead and nothing is scaled.
+
+On an open bid, "Apply" puts the revised lines in the editor for you to check and save. On a won
+bid, "Create pending change order" makes one change order on the job, numbered after the last one,
+with an item for each bid item whose price moved on the schedule-of-values line of the same name
+(or a new line for a bid item the job does not have yet). It is pending like any other change order
+until the GC approves it. An add alternate the GC did not take is shown and left out.
+
+If the bid came from our residential takeoff, there is no file to export each time. Keep the
+takeoff's plan file (the one its page saves with "Save plan file") on the estimate once. When the
+plans change, choose the revised plan in its place and press "Re-run the takeoff from the kept
+plan": the takeoff runs in your browser and its material list goes into the same comparison, line
+for line what exporting its CSV and choosing that would give. The list's "Members cut from those
+boards" rows, the studs and plates the boards are cut into, are a check on the order rather than
+more to buy, so they are left off the comparison and the import.
+
+### The change order carries its cost, and approval moves the budget
+
+A change order changes two numbers: what you bill and what you expect to spend. If only the first
+moves, the job-cost report reads the new work as an overrun. Say Framing was budgeted at $4,500
+and the GC adds work you priced with $924 of material in it. Once that material is bought, Framing
+shows $924 over budget, though nothing went wrong.
+
+So each change order item can carry a cost budget change next to its price. It is the cost with
+tax and no markup, the same figure a won bid uses for the line's budget. A change order made from
+a revised takeoff fills it in for you, split by cost type. In the example above, Framing's cost
+budget change is -$178.50 (the $170.00 of material and its $8.50 of tax), all of it material. On
+a change order you type yourself, it is an optional box beside the amount.
+
+When the GC approves the change order, each line's job-cost budget moves by that amount. A line
+whose budget is split into labor, material and the rest moves type by type, so the split still adds
+up. A line the change order created gets the change as its budget. Two cases are left for you, and
+the change order says so ("moved the cost budgets +$250.00 of +$500.00: re-budget the rest by
+hand"): a line that has no budget yet, because a budget of only the change would look like the
+whole line's cost, and a deduct that would take a line, or one of its cost types, below $0. A
+pending or rejected change order moves nothing, and nothing moves on a plan without job costing.
+For a takeoff the tests check the rule against the estimate itself: after 200 random plan
+revisions, each line's budget after approval equals the budget a re-won bid would have set.
+
 ## Add and deduct alternates
 
 Bid forms often ask for alternates: "Alternate No. 1: provide a controls package, add $___" or
@@ -239,8 +317,9 @@ deduct that is only part of an item has to be set up as its own bid item. It doe
 quantities or tell you what markup the market will bear. It does not send anything to the GC:
 it drafts the email, and you attach the PDF and send it yourself. It does not yet remember when you
 last followed up on a bid. The budget split goes down to the five cost types, not to your own cost
-codes, and a sub quote on the estimate does not yet become a subcontract commitment on the job,
-because the estimate does not keep the sub's name.
+codes. A revised takeoff's labor scaling is a straight proportion to material cost, not a
+labor-hours model, and an approved change order does not change a cost to complete you typed: check
+both.
 
 PayApps is our hosted pay-app billing for specialty subcontractors. It covers estimates,
 schedules of values, change orders, pay applications, retainage, lien waivers, RFIs,
