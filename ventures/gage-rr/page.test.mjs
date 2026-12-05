@@ -104,7 +104,7 @@ test("page cites the papers with BibTeX and states its limits", () => {
   assert.match(html, /<strong>Random operators\.<\/strong>/);
   assert.match(html, /statsmodels 0\.15\.0/);
   // The page's numbers are the engine's (engine.test.mjs pins them too).
-  for (const s of ["22.5% of study variation", "6 distinct categories", "15.7%", "16.1%", "101.5 µs", "83.4 and 85.0", "14.7%", "rise to 9", "94.5% to 97.7%"]) assert.ok(html.includes(s), s);
+  for (const s of ["22.5% of study variation", "6 distinct categories", "15.7%", "16.1%", "101.5 µs", "83.4 and 85.0", "14.7%", "15.1% with the interaction kept", "rise to 9", "94.5% to 97.7%"]) assert.ok(html.includes(s), s);
   for (const s of ["94.5", "97.7"]) assert.ok(page("eval/coverage-output.txt").includes(s), s);
 });
 

@@ -169,3 +169,17 @@ test("report, papers, defaults and the agent sample", () => {
   assert.equal(PAPERS.length, 5);
   assert.equal(DEFAULTS.k, 6);
 });
+
+test("audit 2026-12-05: a numeric trial column is never taken as the measurement", () => {
+  const lines = ["Part,Operator,Trial,Diameter"];
+  for (const o of ["A", "B"]) for (const p of [1, 2, 3]) for (const t of [1, 2]) lines.push(`${p},${o},${t},${(10 + p * 0.1 + t * 0.003 + (o === "B" ? 0.01 : 0)).toFixed(3)}`);
+  const r = analyze({ text: lines.join("\n") });
+  assert.equal(r.columns.measurement, "Diameter");
+  assert.throws(() => analyze({ text: lines.map((l, i) => l + (i ? ",20.5" : ",Temp")).join("\n") }), /Several numeric columns/);
+});
+
+test("audit 2026-12-05: dropping single with the interaction kept gives 15.1%, as the page says", () => {
+  const noSingle = BENCHMARK_CSV.split("\n").filter((l) => !l.includes(",single,")).join("\n");
+  assert.equal(comp(analyze({ text: noSingle, interaction: "keep" }), "grr").pctStudyVar.toFixed(1), "15.1");
+  assert.equal(comp(analyze({ text: noSingle }), "grr").pctStudyVar.toFixed(1), "14.7");
+});
