@@ -112,9 +112,13 @@ export function vendorKey(name: string): string {
     inRun = letter;
   }
   words = joined;
+  let stripped = false;
   while (words.length > 1 && SUFFIXES.has(words[words.length - 1] ?? "")) {
     words = words.slice(0, -1);
+    stripped = true;
   }
+  // "Smith & Co." is Smith: an "and" left dangling by a dropped suffix goes with it.
+  if (stripped && words.length > 1 && words[words.length - 1] === "and") words = words.slice(0, -1);
   return words.join(" ");
 }
 

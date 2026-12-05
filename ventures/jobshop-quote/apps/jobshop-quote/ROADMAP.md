@@ -16,6 +16,27 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Clocked cycle times averaged over several won jobs (2026-12-01, every plan, claim
+  `clocked-cycle-average`; the clocked cycle times entry's "Not done: ... several won jobs of the
+  part are not averaged (the button takes one job)"). Why: one job's clock is one sample, and a
+  forgotten clock over lunch or a first run on a new fixture moves it a long way; a part the shop
+  runs every month has several clocked jobs, and the next quote should start from all of them. The
+  part history now shows, per operation, "6.36 min a part over 2 jobs (125 parts)", and a "Use
+  average of N jobs" button (from two jobs) copies the line with those cycle times. The average
+  pools run time: the sum of each job's (clocked minutes - its own quoted setup) over the sum of its
+  parts started, so a 100-part job weighs more than a 25-part one. Pooled per step: the same
+  position in the routing on the same machine (a step moved to another machine is a different
+  process), jobs at another revision left out (blank revisions kept), the newest five won jobs of
+  the part with any clocked, finished operation (`MAX_AVERAGED_JOBS`); the quote being edited is
+  never one of them. `POST .../copy-from` takes `cycleTimes: "averaged"` (409 when no step has a
+  figure). No migration. `averagedClockedCycles`, `averagedJobs` in `src/shared/op-time.ts`;
+  `recentClockedJobs` in `services/quotes/history.ts`. Tests: `src/shared/op-time.test.ts`
+  ("clocked cycle time averaged over won jobs": hand-worked 6.36 vs. a plain mean's 6.9, machine
+  and revision matching, the five-job window, nothing to offer) and
+  `test/worker/clocked-cycle-average.test.ts` (one job then two, a lost quote and another shop's job
+  never pooled, copy from either won line, viewer 403, another shop 404, 409 with no clocks). The
+  site's repeat parts module page says it. Built without a shop asking. Not done: clocked times
+  still do not update the shop's saved routings; no e2e spec clicks the new button.
 - E2 Shop System alternative page (2026-12-01, front door, claim `e2-shop-system-alternative`):
   https://marisstella.app/jobshop/e2-shop-system-alternative. Why: E2's owner, ECI, now lists E2 MFG
   "for existing customers" and calls JobBOSS² its go-forward ERP for job shops, and shoptech.com opens the
