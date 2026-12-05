@@ -53,6 +53,12 @@
       "why": "No new blog post: the measurement is written up as docs/plan-pdf-adu-sheet.md plus the README, ROADMAP and llms.txt, and the owner asks for consolidated posts rather than one per PR.",
       "did": "Agent and customer-facing docs only.",
       "result": null
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "why": "payapps (lint, types, tests, build, migrations) was red on this PR in two date-dependent worker tests (digest.test.ts last week's weekdays; ga-affidavit.test.ts 'in 7 days'). The PR touches no payapps file, and the payapps deploy on main has been red since 22:26 UTC, with another run claiming the fix.",
+      "did": "Merged with --allow-red for that check only.",
+      "result": null
     }
   ],
   "writeups": [
