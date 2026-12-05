@@ -212,3 +212,83 @@ class AttachAndReportTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ToolTimeTest(unittest.TestCase):
+    """Where tool time went: categories, overlap split, waste, public-safe helper names."""
+
+    def test_categorize_reads_the_program_not_its_arguments(self) -> None:
+        cases = {
+            "cd /repo && grep -n 'derive.py' prompts/*.md | head": "reading",
+            "python3 prompts/derive.py fetch --limit 300": "building",
+            "python3 platform/ci/land_pr.py checks --ready --wait 1800": "ci_wait",
+            "git fetch -q origin main && git log -1": "git_pr",
+            "FOO=1 timeout 600 python3 -m pytest prompts/test_runcost.py -q": "testing",
+            "sed -i 's/a/b/' f.py": "editing",
+            "cat > out.md <<EOF\ngit push\nEOF": "editing",
+            "python3 - <<'EOF'\nimport subprocess; subprocess.run(['git','push'])\nEOF": "shell_other",
+        }
+        for cmd, want in cases.items():
+            self.assertEqual(runcost.categorize("Bash", {"command": cmd}), want, cmd)
+        self.assertEqual(runcost.categorize("Read", {}), "reading")
+        self.assertEqual(runcost.categorize("Agent", {}), "subagents")
+        self.assertEqual(runcost.categorize("mcp__memory__memory_read", {}), "tools_other")
+
+    def test_helper_key_never_carries_command_text(self) -> None:
+        secret = "sk-live-abc123"
+        key = runcost.helper_key("Bash", {"command": f"curl -H 'Authorization: {secret}' https://x"})
+        self.assertEqual(key, "curl")
+        self.assertEqual(runcost.helper_key("Bash", {"command": "python3 platform/ci/land_pr.py merge --x"}),
+                         "land_pr.py merge")
+        self.assertEqual(runcost.helper_key("Bash", {"command": "sed -i 's/a/b/' f.py"}), "sed")
+        self.assertEqual(runcost.helper_key("mcp__memory__memory_read", {}), "memory")
+
+    def test_overlap_is_split_and_waste_flagged(self) -> None:
+        read = {"type": "tool_use", "id": "t1", "name": "Read", "input": {"file_path": "/a"}}
+        test = {"type": "tool_use", "id": "t2", "name": "Bash", "input": {"command": "python3 -m pytest x"}}
+        again = {"type": "tool_use", "id": "t3", "name": "Read", "input": {"file_path": "/a"}}
+        t = Transcript([
+            _user("2026-10-16T00:00:00Z", "go"),
+            _assistant("2026-10-16T00:00:10Z", "m1", blocks=[read, test]),
+            _user("2026-10-16T00:01:10Z", tool_id="t1"),
+            {"type": "user", "timestamp": "2026-10-16T00:03:10Z", "sessionId": "s1",
+             "message": {"content": [{"type": "tool_result", "tool_use_id": "t2", "is_error": True}]}},
+            _assistant("2026-10-16T00:03:20Z", "m2", blocks=[again]),
+            _user("2026-10-16T00:03:50Z", tool_id="t3"),
+            _assistant("2026-10-16T00:04:00Z", "m3"),
+        ])
+        try:
+            u = runcost.measure(t.paths, PRICING)
+        finally:
+            t.close()
+        cats = u["time_by_category"]
+        # minute 0-1 shared by two calls, minute 1-3 the test alone, then 0.5 min of reading
+        self.assertAlmostEqual(cats["testing"]["minutes"], 2.5)
+        self.assertAlmostEqual(cats["reading"]["minutes"], 1.0)
+        self.assertEqual(cats["reading"]["calls"], 2)
+        self.assertAlmostEqual(sum(c["minutes"] for c in cats.values()), u["time"]["tool_minutes"])
+        self.assertAlmostEqual(u["waste"]["failed"]["minutes"], 2.5)
+        self.assertAlmostEqual(u["waste"]["repeated"]["minutes"], 0.5)
+        self.assertEqual(u["slow_helpers"]["pytest"]["category"], "testing")
+
+    def test_sinks_ranks_recent_timed_records(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            runs = Path(d) / "runs"
+            runs.mkdir()
+            def rec(name, first, cats, helpers=None):
+                (runs / f"{name}.json").write_text(json.dumps({"usage": {
+                    "first": first, "tools": {"Bash": 3}, "time": {"model_minutes": 1, "tool_minutes": 2},
+                    **({"time_by_category": cats, "slow_helpers": helpers or {},
+                        "waste": {"failed": {"minutes": 1, "calls": 1}}} if cats else {})}}))
+            rec("a", "2026-12-04T00:00:00Z", {"ci_wait": {"minutes": 10, "calls": 1}, "reading": {"minutes": 2, "calls": 5}},
+                {"land_pr.py checks": {"minutes": 10, "calls": 1, "category": "ci_wait"}})
+            rec("b", "2026-12-03T00:00:00Z", {"reading": {"minutes": 4, "calls": 9}})
+            rec("old", "2026-10-01T00:00:00Z", {"testing": {"minutes": 99, "calls": 1}})
+            rec("v1", "2026-12-04T00:00:00Z", None)
+            r = runcost.sinks(Path(d), days=14, now=runcost.parse_ts("2026-12-05T00:00:00Z"))
+        self.assertEqual((r["runs"], r["runs_timed"]), (3, 2))
+        self.assertEqual(list(r["categories"]), ["ci_wait", "reading"])
+        self.assertEqual(r["categories"]["ci_wait"]["median_per_run"], 5.0)
+        self.assertEqual(r["helpers"]["land_pr.py checks"]["minutes_per_call"], 10.0)
+        self.assertEqual(r["tool_calls_all_runs"]["Bash"], 9)
+        self.assertEqual(r["waste"]["failed"]["minutes"], 2)
