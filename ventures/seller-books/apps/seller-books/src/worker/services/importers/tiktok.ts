@@ -23,6 +23,7 @@ import {
   type ParsedFee,
   parseDate,
   parseMoney,
+  parseQuantity,
   readTable,
   rowKey,
   sumFees,
@@ -273,7 +274,7 @@ export function parseTiktokShopStatement(text: string): ImportParseResult {
       const salesTaxCents = Math.abs(money(row.get("salesTaxPayment")));
       const orderNet = itemCents + shippingChargedCents - shippingLabelCents - sumFees(fees);
       if (orderNet - refundCents + adjustmentOnRow !== total) offLines.push(row.line);
-      const quantity = Math.max(1, Number.parseInt(row.get("quantity") ?? "1", 10) || 1);
+      const quantity = Math.max(1, parseQuantity(row.get("quantity")) ?? 1);
 
       if (itemCents > 0) {
         out.sales.push({

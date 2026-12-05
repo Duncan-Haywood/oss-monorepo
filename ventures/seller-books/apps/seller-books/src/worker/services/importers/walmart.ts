@@ -23,6 +23,7 @@ import {
   type ParsedFee,
   parseDate,
   parseMoney,
+  parseQuantity,
   readTable,
   rowKey,
   sumFees,
@@ -232,7 +233,7 @@ export function parseWalmartReconReport(text: string): ImportParseResult {
       }
       g.title ??= row.get("title") || null;
       g.sku ??= row.get("sku") || null;
-      const qty = Number.parseInt(row.get("quantity") ?? "", 10);
+      const qty = parseQuantity(row.get("quantity")) ?? 0;
       if (qty > 1) g.quantity = Math.max(g.quantity, qty);
       const size = Math.abs(amount);
       const column = `Amount (${rawAmountType})`;

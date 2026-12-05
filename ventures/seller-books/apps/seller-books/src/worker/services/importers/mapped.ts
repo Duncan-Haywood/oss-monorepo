@@ -22,6 +22,7 @@ import {
   type ParsedFee,
   parseDate,
   parseMoney,
+  parseQuantity,
   readTable,
   rowKey,
 } from "./parse";
@@ -127,7 +128,7 @@ export function parseMappedCsv(
         });
       });
       const net = parseMoney(row.get("net"));
-      const quantity = Math.max(1, Number.parseInt(row.get("quantity") ?? "1", 10) || 1);
+      const quantity = Math.max(1, parseQuantity(row.get("quantity")) ?? 1);
       if (price < 0) {
         out.sales.push({
           kind: "refund",
