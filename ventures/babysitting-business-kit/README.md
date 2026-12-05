@@ -4,7 +4,7 @@ After using this, a babysitter who runs their own business can **answer the righ
 
 **Live tool:** https://marisstella.app/babysitting-business-kit/ · **Guide:** [Babysitting taxes, explained](babysitting-taxes.html)
 
-Free and MIT. A browser app with no build step and no account, plus an optional one-file Node 22 server with zero dependencies that the sitter runs on their own hosting account.
+Free and FSL-1.1-MIT. A browser app with no build step and no account, plus an optional one-file Node 22 server with zero dependencies that the sitter runs on their own hosting account.
 
 ## Who it is for
 
@@ -139,10 +139,14 @@ US federal rules for 2026, with constants from sibling ventures that checked the
 
 Everything runs in your browser. Your data is never uploaded by the page, and there are no accounts, tracking cookies or analytics vendor. We count anonymous events (which tabs and features get used, nothing about who) in this browser's localStorage; the footer button turns it off, and Do Not Track / Global Privacy Control are honoured. If you run the server, your desk and the inquiries your website collects live in one JSON file on your hosting account, and leave it only through the services you configure.
 
+## Known gaps
+
+From the quality audit of [2026-12-01](../../portfolio/quality/audits/2026-12-01-babysitting-business-kit.json) (verification 2, the one gate below the bar; fixed since, re-audit pending). Open: estimated-tax due dates move off weekends but not legal holidays (tax-year 2027 Q4 shows 2028-01-17, MLK Day; the real date is 01-18); `POST /inquiry` refuses a form with `email` but no `contact` field; the tax code is a copy of ai-bookkeeper's; the portfolio lists this as a paid subscription product, but there is no paid tier, hosting or checkout yet. Fixed in PR #20971: sits that start after midnight now pay the late extra (00:30-03:00 was $60, now $72.50 at default rates), and the $3,000, July 1 and cancel-window thresholds are tested at their exact edges.
+
 ## Disclaimer
 
 **No warranty.** This tool is provided free and as-is, without warranty of any kind, express or implied. It is not legal, tax, or financial advice, and it does not replace a qualified professional. **You are responsible for reviewing and verifying its output before relying on it**, and for meeting any obligation it helps you prepare for, including taxes, licensing and child-safety rules where you live. To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from its use.
 
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or taken offline without notice. We do not promise uptime, backups of anything you type, or that a URL will keep working. Do not use this as a system of record. If a tool needs to survive, export your inputs and run it yourself.
 
-MIT licence. Optional support: https://github.com/sponsors/Duncan-Haywood
+FSL-1.1-MIT licence. Optional support: https://github.com/sponsors/Duncan-Haywood

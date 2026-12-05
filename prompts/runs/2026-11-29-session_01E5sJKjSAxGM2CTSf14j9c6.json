@@ -1,0 +1,137 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01E5sJKjSAxGM2CTSf14j9c6",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T20:18:31Z",
+  "ended": "2026-11-29T20:29:36Z",
+  "wall_minutes": 11.28,
+  "tokens_in": 7837212,
+  "tokens_out": 38691,
+  "cost_usd": 3.5422,
+  "tool_calls": 66,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20481",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "walltile.test.mjs comment said 488 tiles for the niche tub; the formula it asserts gives 489 (comment corrected; the folded 2026-11-06 post also said 488)",
+    "post description 162 chars failed check_posts.py; shortened"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "every bet's Next list is gated (waits on demand), so the run fell to the front-door default; the tool said so clearly, which saved time"
+    },
+    {
+      "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/*.html",
+      "issue": "43 paid-copy page footers say 'MIT licence' while LICENSE there is all-rights-reserved and PROVENANCE.md names an MIT baseline for imported files; left untouched because it is a licensing call, but someone should reconcile it (PR #20013 fixed two free-copy pages)"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "no new depth in free tools, but the free wall tile calculator ordered large-format tile short, which is a bug, and the guide is the bet #6 front door",
+      "did": "fixed the engine in both copies and wrote the customer guide on top of it",
+      "result": "34 vs 33 tiles on the 12x24 tub, pinned by tests"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-29-shower-and-wall-tile-takeoff-tiles-thinset-grout-backer-board-and-membrane.md (new customer guide; three 2026-11-06 posts folded in)"
+  ],
+  "goal": null,
+  "notes": "Security queue: none to take (exit 3). Ideas inbox empty. Claimed bathroom-tile-takeoff-guide. run_venture_tests.py wall-framing-takeoff residential-takeoff: wall-framing-takeoff ok (1400 tests), residential-takeoff ok (1438 tests), site page checks ok, typecheck ok; check_posts failed on description length, fixed, re-run ok (4 files). risk_review: only a 'checkout' keyword false positive in a test comment.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "b2e1ba73-22c7-5fde-a767-ef99ea243774",
+    "transcripts": 1,
+    "first": "2026-11-29T20:18:31Z",
+    "last": "2026-11-29T20:29:48Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 63,
+        "input": 121,
+        "output": 38691,
+        "thinking": 11134,
+        "cache_read": 7683183,
+        "cache_write_5m": 0,
+        "cache_write_1h": 153908,
+        "api_equivalent_usd": 3.5422,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 63,
+      "input": 121,
+      "output": 38691,
+      "thinking": 11134,
+      "cache_read": 7683183,
+      "cache_write_5m": 0,
+      "cache_write_1h": 153908,
+      "api_equivalent_usd": 3.5422,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.98,
+    "tool_calls": 66,
+    "tools": {
+      "Bash": 63,
+      "Write": 1,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 11.28,
+      "active_minutes": 11.28,
+      "model_minutes": 7.2,
+      "tool_minutes": 4.08,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "engine layout count, hand-worked tests, bench and a 1,500-word guide by an estimator who codes",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 141.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

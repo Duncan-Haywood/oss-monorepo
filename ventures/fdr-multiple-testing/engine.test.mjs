@@ -163,7 +163,10 @@ test("a large list stays fast", () => {
   const t = Date.now();
   const r = analyze({ values: p });
   assert.equal(r.m, 200000);
-  assert.ok(Date.now() - t < 8000);
+  // About 1.3 s alone; 8.3 s on a CI runner sharing 91 suites (2026-11-19),
+  // which failed an 8 s cap. An O(n^2) regression at 200,000 values takes
+  // minutes, so 30 s still catches what this test is for.
+  assert.ok(Date.now() - t < 30000);
 });
 
 test("the simulation's normal tail matches scipy.stats.norm.sf, and a small run is reproducible", async () => {
@@ -174,4 +177,19 @@ test("the simulation's normal tail matches scipy.stats.norm.sf, and a small run 
   const a = simulate({ reps: 5 }), b = simulate({ reps: 5 });
   assert.deepEqual(a, b);
   assert.ok(a.methods.bh.power > a.methods.bonferroni.power);
+});
+
+test("missing entries in a values array are left out, not read as p = 0", () => {
+  const r = analyze({ values: [0.01, null, 0.5, "", undefined, "NA"], labels: ["a", "b", "c", "d", "e", "f"] });
+  assert.equal(r.error, undefined);
+  assert.equal(r.m, 2);
+  assert.equal(r.rows.dropped, 4);
+  assert.ok(r.warnings.some((w) => /left out/.test(w)));
+});
+
+test("an adjusted p-value exactly at alpha is kept (<=, not <)", () => {
+  // Bonferroni: 5 x 0.01 = 0.05 = alpha; BH step-up cut-off is 0.01
+  const r = analyze({ values: [0.01, 0.5, 0.6, 0.7, 0.8], alpha: 0.05 });
+  const bonf = r.methods.find((x) => x.id === "bonferroni");
+  assert.equal(bonf.rejections, 1);
 });

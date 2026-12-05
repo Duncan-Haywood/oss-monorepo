@@ -54,7 +54,7 @@ published installed special.
    share of price, not a markup on cost.
 
 It then reports the numbers a shop sanity-checks a bid against:
-effective hourly billing rate, the hour split, and the **walk-away
+price per crew-hour (door and materials included), the hour split, and the **walk-away
 price** — total cost, below which the job makes nothing. Entering a
 price already on the table scores it against the same cost base.
 **Copy bid summary** turns the result into a plain-text draft with
@@ -82,7 +82,8 @@ Control. See [`usage.mjs`](usage.mjs) and
 [`portfolio/usage/`](../../portfolio/usage/README.md).
 
 Events counted: `bid_calculated`, `preset_applied`,
-`proposed_price_compared`, `summary_copied`.
+`proposed_price_compared`, `summary_copied`, `link_copied`,
+`proposal_printed`, `company_forgotten`.
 
 ## Limitations
 
@@ -91,6 +92,14 @@ Events counted: `bid_calculated`, `preset_applied`,
   shop drawing, or a full wall of sliders is not priced as a package.
 - Starting hours are ballpark figures, not timed from a named crew.
 - Does not price pedestrian entry doors or window replacement.
+
+## Known gaps
+
+From the quality audits `portfolio/quality/audits/2026-11-17-patio-door-bid-calculator.json` and `2026-11-21-patio-door-bid-calculator.json` (fixed items are listed there):
+
+- Crew-hours are priced at one wage; a lead and a helper at different wages need a blended wage.
+- The page's kit application is tested structurally, not driven in a DOM.
+- The money formatter is duplicated between `calc.mjs` and the page.
 
 ## Disclaimer
 
@@ -102,7 +111,7 @@ before relying on it**, and for meeting any obligation it helps you
 prepare for. To the maximum extent permitted by law, the authors accept no
 liability for any loss or damage arising from its use.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).
 
 ## Saving and sharing a bid
 

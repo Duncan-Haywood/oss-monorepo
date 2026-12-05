@@ -9,6 +9,7 @@ import { timingSafeEqual } from "node:crypto";
 import { newState, saveEvent, book, cancel, byToken, slotsFor, feedBusy, dueReminders, purgeOlderThan, toCsv, isEmail } from "./book.mjs";
 import { buildIcs, parseIcsBusy, validTz } from "./slot.mjs";
 import { eventPage, confirmPage, bookingPage, thanksCancel, adminPage, eventFormPage, esc } from "./render.mjs";
+import { pathToFileURL } from "node:url";
 
 const env = process.env;
 
@@ -65,7 +66,7 @@ export function handler(cfg) {
   };
   return async (req, res) => {
     const url = new URL(req.url, "http://x");
-    const ip = (cfg.trustProxy && String(req.headers["x-forwarded-for"] || "").split(",")[0].trim()) || req.socket.remoteAddress || "?";
+    const ip = (cfg.trustProxy && String(req.headers["x-forwarded-for"] || "").split(",").pop().trim()) || req.socket.remoteAddress || "?";
     const base = cfg.baseUrl || `${req.headers["x-forwarded-proto"] || "http"}://${req.headers.host}`;
     const path = url.pathname;
     const embeddable = /^\/b\//.test(path) && cfg.embedOrigins?.length;
@@ -187,7 +188,7 @@ async function sendResend(msg) {
   if (!res.ok) throw new Error(`resend ${res.status}`);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (!env.ADMIN_KEY || env.ADMIN_KEY.length < 12) { console.error("ADMIN_KEY (12+ characters) is required"); process.exit(1); }
   for (const k of ["ALERT_WEBHOOK_URL", "BUSY_ICS_URL"]) if (env[k] && !/^https:\/\//.test(env[k])) { console.error(`${k} must be https`); process.exit(1); }
   const dryRun = env.DRY_RUN !== "false";

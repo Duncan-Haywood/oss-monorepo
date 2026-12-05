@@ -163,7 +163,7 @@ def encode_lossless_jpeg(samples, width, height, nf, precision=16, predictor=1, 
 def _ifd_bytes(entries, start):
     """Serialise ``entries`` [(tag, type, values)] as an IFD at ``start``."""
 
-    fmt = {1: "B", 2: "B", 3: "H", 4: "I", 7: "B", 9: "i", 11: "f"}
+    fmt = {1: "B", 2: "B", 3: "H", 4: "I", 7: "B", 8: "h", 9: "i", 11: "f", 12: "d"}
     entries = sorted(entries, key=lambda e: e[0])
     head = struct.pack("<H", len(entries))
     extra = bytearray()
@@ -556,6 +556,108 @@ class DevelopContainerTests(unittest.TestCase):
                     rd.develop(raw)
                 except (rd.DevelopError, struct.error, IndexError):
                     pass
+
+
+class ThreadedTileDecodeTests(unittest.TestCase):
+    """Lossless-JPEG tiles decode on a thread pool (``rd._decode_chunks``); the count never changes a sample."""
+
+    def _blob(self, w=70, h=37, tiles=(16, 8), **opts):
+        sensor = patch_sensor(w, h)
+        return sensor, make_dng(sensor, w, h, compression=7, tiles=tiles, **opts)
+
+    def test_same_samples_at_every_thread_count(self):
+        import os
+        from unittest import mock
+
+        for opts in ({}, {"lossless_nf": 2}, {"predictor": 6}, {"restart": 16}):
+            sensor, blob = self._blob(**opts)
+            for engine in ("auto", "python"):
+                for threads in ("1", "2", "3", "8"):
+                    with self.subTest(opts=opts, engine=engine, threads=threads):
+                        with mock.patch.dict(os.environ, {"SHOOTFLOW_THREADS": threads}), mock.patch.object(
+                            rd, "HUFFMAN_ENGINE", engine
+                        ):
+                            self.assertEqual(rd.parse_raw(blob).values.tolist(), sensor)
+
+    def test_chunks_come_back_in_file_order(self):
+        _, blob = self._blob()
+        reader = rd._Reader(blob)
+        ifd = rd._raw_ifd(rd._all_ifds(reader))
+        spans = list(zip(ifd.get(rd.TAG_TILE_OFFSETS), ifd.get(rd.TAG_TILE_BYTES)))
+        self.assertGreater(len(spans), 8)
+        serial = [list(t) for t in rd._decode_chunks(blob, spans, 7, 16, 1, lambda i: (16, 8), reader.end, threads=1)]
+        for threads in (2, 4, 64):
+            got = [list(t) for t in rd._decode_chunks(blob, spans, 7, 16, 1, lambda i: (16, 8), reader.end, threads=threads)]
+            self.assertEqual(got, serial)
+
+    def test_a_broken_tile_raises_at_every_thread_count(self):
+        _, blob = self._blob()
+        reader = rd._Reader(blob)
+        ifd = rd._raw_ifd(rd._all_ifds(reader))
+        spans = list(zip(ifd.get(rd.TAG_TILE_OFFSETS), ifd.get(rd.TAG_TILE_BYTES)))
+        off, _ = spans[5]
+        broken = bytearray(blob)
+        broken[off : off + 2] = b"\x00\x00"  # tile 5 no longer starts with SOI
+        for threads in (1, 2, 4):
+            with self.subTest(threads=threads):
+                with self.assertRaises(rd.DevelopError):
+                    list(rd._decode_chunks(bytes(broken), spans, 7, 16, 1, lambda i: (16, 8), reader.end, threads=threads))
+
+
+class TilePlacingTests(unittest.TestCase):
+    """``rd._blit`` places a chunk the same way on its numpy, array-slice and list paths (edge tiles clipped)."""
+
+    def _place_all(self, mode, typecode, spp, src_kind):
+        from array import array
+        from unittest import mock
+
+        width, height, cw, ch = 23, 13, 8, 5
+        dst = array(typecode, bytes(array(typecode).itemsize * width * height * spp))
+        across, down = -(-width // cw), -(-height // ch)
+        numpy_state = rd._NUMPY_MISSING if mode != "numpy" else rd._blit_numpy()
+        if mode == "numpy" and numpy_state is None:
+            self.skipTest("numpy not installed")
+        with mock.patch.object(rd, "_numpy_module", numpy_state):
+            for i in range(across * down):
+                ty, tx = divmod(i, across)
+                vals = [(i * 1009 + k * 7) % (65536 if typecode == "H" else 1 << 20) for k in range(cw * ch * spp)]
+                src = array(typecode, vals) if src_kind == "array" else vals
+                rd._blit(dst, width, height, spp, src, cw, ch, tx * cw, ty * ch)
+        return dst.tolist()
+
+    def test_every_path_places_the_same_samples(self):
+        for typecode in ("H", "I"):
+            for spp in (1, 3):
+                with self.subTest(typecode=typecode, spp=spp):
+                    want = self._place_all("pure", typecode, spp, "list")
+                    self.assertEqual(self._place_all("pure", typecode, spp, "array"), want)
+                    try:
+                        import numpy  # noqa: F401
+                    except ImportError:
+                        continue
+                    self.assertEqual(self._place_all("numpy", typecode, spp, "array"), want)
+                    self.assertEqual(self._place_all("numpy", typecode, spp, "list"), want)
+
+    def test_a_list_value_too_big_for_the_plane_is_refused(self):
+        from array import array
+
+        dst = array("H", bytes(2 * 4 * 4))
+        with self.assertRaises(OverflowError):
+            rd._blit(dst, 4, 4, 1, [70000] * 16, 4, 4, 0, 0)
+
+    def test_tiles_placed_on_the_pool_match_serial_placing(self):
+        import os
+        from unittest import mock
+
+        sensor = patch_sensor(70, 37)
+        blob = make_dng(sensor, 70, 37, compression=7, tiles=(16, 8))
+        for numpy_state in (None, rd._NUMPY_MISSING):
+            for threads in ("1", "4"):
+                with self.subTest(numpy=numpy_state is None, threads=threads):
+                    with mock.patch.dict(os.environ, {"SHOOTFLOW_THREADS": threads}), mock.patch.object(
+                        rd, "_numpy_module", numpy_state
+                    ):
+                        self.assertEqual(rd.parse_raw(blob).values.tolist(), sensor)
 
 
 class LosslessJpegInteropTests(unittest.TestCase):

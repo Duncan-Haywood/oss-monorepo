@@ -186,7 +186,8 @@ test("POST /api/sitreport/email sends only to the family's own email, and only w
 
 test("the app wires the box into the Families tab and the server serves both modules", () => {
   const html = readFileSync(new URL("./index.html", import.meta.url), "utf8");
-  assert.match(html, /import \{ mountSitReports \} from "\.\/sitreport-ui\.mjs"/);
+  // Loaded the first time the tab opens (page.test.mjs, "tab-only modules load on demand").
+  assert.match(html, /families: \{ box: "\w+", load: \(\) => import\("\.\/sitreport-ui\.mjs"\), mount: \(m\) => \{[^\n]*m\.mountSitReports\(/);
   assert.match(html, /<section data-panel="families"[\s\S]*?<div id="sitReports"><\/div>[\s\S]*?<\/section>/);
   const server = readFileSync(new URL("./server.mjs", import.meta.url), "utf8");
   assert.match(server, /"\/sitreport\.mjs": "sitreport\.mjs"/);
@@ -204,4 +205,16 @@ test("a dose the parents gave before the sit spaces the next one but is not the 
   assert.doesNotMatch(SR.checkDose({ authId: "med_2", at: "22:00" }, fam, TODAY, report.doses).warnings.join(), /at most 1/);
   // The parent's email lists only what the sitter gave.
   assert.doesNotMatch(SR.reportMessage(report, { family: fam }), /Medicine given/);
+});
+
+test("impossible medication times are refused, not rolled into a later time", async () => {
+  const { parseTimes } = await import("./sitreport.mjs");
+  const { toMin } = await import("./engine.mjs");
+  assert.deepEqual(parseTimes("14:75"), []);
+  assert.deepEqual(parseTimes("8:75pm, 8pm"), ["20:00"]);
+  assert.deepEqual(parseTimes("13pm"), []);
+  assert.ok(Number.isNaN(toMin("24:30")));
+  assert.equal(toMin("24:00"), 1440);
+  assert.equal(toMin("12:59 am"), 59);
+  assert.deepEqual(parseTimes("8am, 8:30 pm"), ["08:00", "20:30"]);
 });

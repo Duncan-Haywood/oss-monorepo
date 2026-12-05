@@ -10,7 +10,7 @@ export function decodeBuffer(buf) {
   const b = new Uint8Array(buf);
   if (b[0] === 0xff && b[1] === 0xfe) return new TextDecoder("utf-16le").decode(b.subarray(2));
   if (b[0] === 0xfe && b[1] === 0xff) return new TextDecoder("utf-16be").decode(b.subarray(2));
-  return new TextDecoder("utf-8").decode(b).replace(/^﻿/, "");
+  return new TextDecoder("utf-8").decode(b).replace(/^\uFEFF/, "");
 }
 
 // Split into physical lines, then unfold (a line starting with space/tab continues the previous one).
@@ -399,7 +399,7 @@ export function repair(text, { now = Date.now() } = {}) {
 }
 
 export function findingsCsv(result) {
-  const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
+  const q = (s) => { let v = String(s); if (/^[=+\-@\t\r]/.test(v) && !/^-?\d[\d,.]*$/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }; // formula injection guard (CWE-1236)
   return ["severity,line,title,detail,auto_fixed", ...result.findings.map((f) => [f.severity, f.line || "", q(f.title), q(f.detail), f.fixable ? "yes" : "no"].join(","))].join("\r\n") + "\r\n";
 }
 

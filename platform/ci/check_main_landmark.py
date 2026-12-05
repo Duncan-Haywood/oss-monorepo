@@ -57,7 +57,7 @@ def wrap(s):
 
 
 # --all mode: secondary pages (guides, comparisons) in any folder, not only index.html.
-STRIP = re.compile(r"<script\b.*?</script>|<style\b.*?</style>|<!--.*?-->", re.S | re.I)
+STRIP = re.compile(r"<script\b.*?</script\b[^>]*>|<style\b.*?</style\b[^>]*>|<!--.*?--!?>", re.S | re.I)
 BODY = re.compile(r"(<body\b[^>]*>)(.*?)(</body>)", re.S | re.I)
 HAS_MAIN = re.compile(r"<main\b|role=[\"']main[\"']", re.I)
 BLOCKERS = re.compile(r"<(header|nav|aside|main)\b", re.I)
@@ -100,7 +100,7 @@ def wrap_flat(text: str):
 def sweep_all(root, fix):
     left, done = [], 0
     for f in sorted(Path(root).rglob("*.html")):
-        if "node_modules" in f.parts or f.name == "index.html" and f.parent.parent == Path(root):
+        if not {"node_modules", ".next"}.isdisjoint(f.parts) or f.name == "index.html" and f.parent.parent == Path(root):
             continue
         try:
             t = f.read_bytes().decode("utf8")

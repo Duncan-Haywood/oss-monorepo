@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { calculateMenu, CLASSES, MAX_ITEMS } from './calc.mjs';
+const stripTags = (s) => { let p; do { p = s; s = s.replace(/<[^>]+>/g, ''); } while (s !== p); return s; };
 
 const html = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
 const guide = readFileSync(new URL('./how-menu-engineering-works.html', import.meta.url), 'utf8');
@@ -18,23 +19,22 @@ function structuredData() {
  * by `&mdash;` on one side and `—` on the other.
  */
 function normalise(text) {
-  return text
+  return stripTags(text
     .replace(/&mdash;/g, '—')
     .replace(/&ndash;/g, '–')
     .replace(/&rsquo;/g, '’')
-    .replace(/&amp;/g, '&')
-    .replace(/<[^>]+>/g, '')
+    .replace(/&amp;/g, '&'))
     .replace(/\s+/g, ' ')
     .trim();
 }
 
 test('the page imports the calculator and the usage counter from their own modules', () => {
   assert.match(html, /import \{ calculateMenu, MAX_ITEMS, CLASS_LABELS \} from '\.\/calc\.mjs'/);
-  assert.match(html, /import \{ recordUsage, readOptOut, writeOptOut \} from '\.\/usage\.mjs'/);
+  assert.match(html, /import \{ recordUsage, readOptOut, writeOptOut, usageStorage \} from '\.\/usage\.mjs'/);
   // The page stores and restores the opt-out itself: the module takes the
   // choice as an argument, so nothing else would remember it.
-  assert.match(html, /readOptOut\(localStorage\)/);
-  assert.match(html, /writeOptOut\(localStorage, /);
+  assert.match(html, /readOptOut\(usageStorage\(\)\)/);
+  assert.match(html, /writeOptOut\(usageStorage\(\), /);
 });
 
 test('the menu-level fields each have an input the calculator reads by the same id', () => {
@@ -118,7 +118,7 @@ test('usage counting is wired for the three events the page can distinguish', ()
 
 test('the usage counter can be turned off from the page', () => {
   assert.match(html, /id="usageOptOut"/);
-  assert.match(html, /recordUsage\(localStorage, el\('usageOptOut'\)\.checked, event\)/);
+  assert.match(html, /recordUsage\(usageStorage\(\), el\('usageOptOut'\)\.checked, event\)/);
 });
 
 test('the no-warranty, hosting and privacy clauses are all on the page', () => {

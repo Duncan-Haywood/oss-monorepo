@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BR-FR-04: Code de type de document absent de la liste française</title>
+<meta name="description" content="BR-FR-04: La France n'accepte que 16 codes de type de document (BT-3) : 380, 389, 393, 501, 386, 500, 384, 471, 472, 473, 261, 262, 381, 396, 502 et 503. Tout…">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/fr/br-fr-04">
+<link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/br-fr-04">
+<link rel="alternate" hreflang="fr" href="https://example.invalid/einvoice-preflight/rules/fr/br-fr-04">
+<link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/br-fr-04">
+<meta property="og:title" content="BR-FR-04: Code de type de document absent de la liste française">
+<meta property="og:description" content="BR-FR-04: La France n'accepte que 16 codes de type de document (BT-3) : 380, 389, 393, 501, 386, 500, 384, 471, 472, 473, 261, 262, 381, 396, 502 et 503. Tout…">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Que signifie BR-FR-04 ?","acceptedAnswer":{"@type":"Answer","text":"La France n'accepte que 16 codes de type de document (BT-3) : 380, 389, 393, 501, 386, 500, 384, 471, 472, 473, 261, 262, 381, 396, 502 et 503. Tout autre code UNTDID 1001 est rejeté, et la même liste vaut pour le type d'une facture antérieure à laquelle le document renvoie."}},{"@type":"Question","name":"Comment corriger BR-FR-04 ?","acceptedAnswer":{"@type":"Answer","text":"Utilisez 380 pour une facture ordinaire et 381 pour un avoir ; 384 est une facture rectificative, 386 une facture d'acompte et 389 une autofacture. Ne choisissez les autres codes français que si votre plateforme ou les spécifications françaises les indiquent pour votre cas. Vérifiez le code de type des références à d'autres documents autant que celui du document."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
+</head><body><main>
+<header>
+<p class="eyebrow">Règle de facture électronique expliquée · France (BR-FR)</p>
+<h1>BR-FR-04: Code de type de document absent de la liste française</h1>
+<nav class="langs" aria-label="Autres langues"><a href="../en/br-fr-04.html" hreflang="en" lang="en">English</a><a href="index.html">Toutes les règles</a></nav>
+</header>
+<section>
+<h2>Message officiel</h2>
+<blockquote lang="fr">Le code type de document (cbc:InvoiceTypeCode&quot;) n’est pas autorisé. Valeurs acceptées : 380, 389, 393, 501, 386, 500, 384, 471, 472, 473, 261, 262, 381, 396, 502, 503. Veuillez utiliser un code conforme à la liste autorisée. Les autres codes définis dans la norme UNTDID 1001 ne doivent pas être utilisés.</blockquote>
+<blockquote lang="fr">Le code type de document référencé (cbc:DocumentTypeCode) n’est pas autorisé. Valeurs acceptées : 380, 389, 393, 501, 386, 500, 384, 471, 472, 473, 261, 262, 381, 396, 502, 503. Veuillez utiliser un code conforme à la liste autorisée.</blockquote>
+<blockquote lang="fr">Le code type de document référencé en ligne (cbc:DocumentTypeCode) n’est pas autorisé. Valeurs acceptées : 380, 389, 393, 501, 386, 500, 384, 471, 472, 473, 261, 262, 381, 396, 502, 503. Veuillez utiliser un code conforme à la liste autorisée.</blockquote>
+<blockquote lang="fr">Le code type de document (ram:TypeCode) n’est pas autorisé. Valeurs acceptées : 380, 389, 393, 501, 386, 500, 384, 471, 472, 473, 261, 262, 381, 396, 502, 503. Veuillez utiliser un code conforme à la liste autorisée. Les autres codes définis dans la norme UNTDID 1001 ne doivent pas être utilisés.</blockquote>
+<blockquote lang="fr">Le code type de document référencé (ram:TypeCode) n’est pas autorisé. Valeurs acceptées : 380, 389, 393, 501, 386, 500, 384, 471, 472, 473, 261, 262, 381, 396, 502, 503. Veuillez utiliser un code conforme à la liste autorisée.</blockquote>
+<blockquote lang="fr">Le code type de document référencé en ligne (ram:TypeCode) n’est pas autorisé. Valeurs acceptées : 380, 389, 393, 501, 386, 500, 384, 471, 472, 473, 261, 262, 381, 396, 502, 503. Veuillez utiliser un code conforme à la liste autorisée.</blockquote>
+<dl>
+<dt>Gravité</dt><dd>Erreur (la facture est rejetée)</dd>
+<dt>Vérifiée en</dt><dd>UBL, CII</dd>
+<dt>Termes métier</dt><dd>BT-3</dd>
+</dl>
+</section>
+<section>
+<h2>Que signifie BR-FR-04 ?</h2>
+<p>La France n'accepte que 16 codes de type de document (BT-3) : 380, 389, 393, 501, 386, 500, 384, 471, 472, 473, 261, 262, 381, 396, 502 et 503. Tout autre code UNTDID 1001 est rejeté, et la même liste vaut pour le type d'une facture antérieure à laquelle le document renvoie.</p>
+<h2>Causes fréquentes</h2>
+<ul>
+<li>Le logiciel écrit un code prévu pour un autre pays ou pour les commandes, comme 325 (pro forma) ou 326 (facture partielle).</li>
+<li>Le code de type est vide ou repris d'un modèle par défaut.</li>
+<li>Une facture antérieure référencée porte un code hors de la liste.</li>
+</ul>
+</section>
+<section>
+<h2>Comment corriger BR-FR-04 ?</h2>
+<ol>
+<li>Utilisez 380 pour une facture ordinaire et 381 pour un avoir ; 384 est une facture rectificative, 386 une facture d'acompte et 389 une autofacture.</li>
+<li>Ne choisissez les autres codes français que si votre plateforme ou les spécifications françaises les indiquent pour votre cas.</li>
+<li>Vérifiez le code de type des références à d'autres documents autant que celui du document.</li>
+</ol>
+<h2>XML corrigé (exemple minimal rédigé par nous)</h2>
+<p><strong>UBL</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;cbc:InvoiceTypeCode&gt;380<wbr>&lt;/cbc:InvoiceTypeCode&gt;</span></code></pre>
+<p><strong>CII</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;rsm:ExchangedDocument&gt;</span><span class="ln" style="--i:2">  &lt;ram:TypeCode&gt;380<wbr>&lt;/ram:TypeCode&gt;</span><span class="ln" style="--i:0">&lt;/rsm:ExchangedDocument&gt;</span></code></pre>
+<p class="note">Valeurs d'exemple uniquement. Remplacez ou complétez les éléments de votre fichier ; l'ordre des éléments est imposé dans les deux syntaxes.</p>
+</section>
+<section>
+<h2>Vérifier votre fichier gratuitement</h2>
+<p>Le vérificateur gratuit exécute les règles BR-FR de FNFE-MPE et les règles officielles EN 16931 dans votre navigateur ; ce lien l'ouvre avec les règles françaises cochées. Votre fichier n'est pas envoyé.</p>
+<p><a class="button" href="../../index.html?profil=france#drop">Ouvrir le vérificateur gratuit</a></p>
+</section>
+<section class="cta">
+<p><span class="state">En développement — accès anticipé</span></p>
+<h2>Corriger et expliquer, pour les experts-comptables et les équipes de facturation</h2>
+<p>Un service payant qui explique chaque règle en échec en français, en allemand, en néerlandais ou en anglais clair et propose un fichier corrigé est en cours de développement. <a href="https://example.invalid/industries/eu-e-invoicing/">Accès anticipé</a></p>
+</section>
+<section>
+<h2>Source</h2>
+<p>Identifiant et message officiel de la règle : FNFE-MPE BR-FR rules (XP Z12-012), 1.4.0.04 (Apache-2.0), compilés depuis le commit amont 97ba0f3. L'explication, les causes, la correction et le XML de cette page sont les nôtres, pas ceux de l'éditeur de la règle. <a href="https://github.com/fnfempe/France_RFE/tree/97ba0f3d4ef2abed5780e9490d5c3a2be832ab1d" rel="noopener">FNFE-MPE BR-FR rules (XP Z12-012) 1.4.0.04</a></p>
+</section>
+<footer>
+<p><strong>Ni conseil fiscal ni conseil juridique.</strong> Cette page explique ce que vérifie une règle de validation et comment faire passer un fichier. Elle ne dit pas quel régime de TVA s'applique à votre vente ; demandez à votre expert-comptable. <strong>Sans garantie (no warranty) :</strong> gratuit et fourni en l'état ; vérifiez le résultat avant de vous y fier.</p>
+<p>Notre code et nos explications sont sous licence FSL-1.1-MIT. Les messages officiels des règles sont cités sous la licence de leur éditeur (EUPL-1.2, Apache-2.0, MPL-2.0), indiquée sur chaque page.</p>
+</footer>
+</main></body></html>

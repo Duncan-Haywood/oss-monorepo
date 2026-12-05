@@ -12,7 +12,17 @@ Baselines F, F+R and O are read from results_vsched.json (same start, determinis
 Every point gets vlin.check (thresholds as milestone 3). Writes results_vlin.txt and .json.
 With --margin it runs variant J-m instead (vlin.MARGIN: bounds pulled inside their limits; plan in
 LOG.md, written after J's results) and writes results_vlin_margin.txt and .json.
-Usage: run_vlin.py [--margin] [case ...]; OMP_NUM_THREADS=1 recommended (4 worker processes)."""
+With --analytic (milestone 2, plan in LOG.md 2026-11-13) the sensitivities come from the power-flow
+Jacobian (vlin.jacobian_sens) instead of finite differences; outputs get the suffix _analytic and a
+case-by-case comparison with the finite-difference run of the same variant.
+With --clarabel (milestone 2b) every QP is solved by Clarabel instead of PIPS (suffix _clarabel,
+compared with the PIPS run like --screen).
+With --screen (milestone 2b, plan in LOG.md 2026-11-13) every QP is solved by constraint generation
+over the rows near their bounds (vlin.solve(screen=True)); outputs get the suffix _screen and a
+case-by-case comparison with the unscreened run of the same variant.
+With --screen --clarabel (milestone 6) the screened constraint generation runs on Clarabel, compared
+with the full-QP Clarabel run of the same variant (suffix _screen_clarabel).
+Usage: run_vlin.py [--margin] [--analytic] [--screen] [--clarabel] [case ...]; OMP_NUM_THREADS=1 recommended (4 worker processes)."""
 import copy
 import json
 import sys
@@ -37,6 +47,9 @@ from run_pglib import ACOPT, CASES, DCOPT  # noqa: E402
 
 KINDS = ["typ", "api", "sad"]
 MARGIN = "--margin" in sys.argv
+ANALYTIC = "--analytic" in sys.argv
+SCREEN = "--screen" in sys.argv
+SOLVER = "clarabel" if "--clarabel" in sys.argv else "pips"
 
 
 def strip(c):
@@ -67,8 +80,13 @@ def run_case(job):
     start, vf = dc["gen"][:, PG].copy(), file_schedule(ppc)
     out["start"] = strip(vlin.check(ppc, start, vf))
     t1 = time.time()
-    hist = vlin.slp(ppc, start, vf, margin=vlin.MARGIN if MARGIN else None)
+    pf0 = vlin.PF_COUNT[0]
+    qs0 = dict(vlin.QP_STATS)
+    hist = vlin.slp(ppc, start, vf, margin=vlin.MARGIN if MARGIN else None, analytic=ANALYTIC, screen=SCREEN,
+                    solver=SOLVER)
     out["J_secs"] = time.time() - t1
+    out["J_pf"] = vlin.PF_COUNT[0] - pf0
+    out["J_qp"] = {k: vlin.QP_STATS[k] - qs0[k] for k in qs0}
     b = vlin.best_of(hist, ppc["baseMVA"])
     out["J"] = {"rounds": len(hist), "clean_at": next((x["it"] for x in hist if x.get("clean")), None),
                 "p_clean_at": next((x["it"] for x in hist if x.get("p_clean")), None),
@@ -111,6 +129,114 @@ def jsonable(o):
     if isinstance(o, (np.floating, np.integer, np.bool_)):
         return o.item()
     return o
+
+
+def compare_fd(rows, L):
+    """Milestone 2: analytic-sensitivity run against the finite-difference run of the same variant."""
+    P = L.append
+    fdpath = HERE / ("results_vlin_margin.json" if MARGIN else "results_vlin.json")
+    if not fdpath.exists():
+        return
+    fd = {(r["case"], r["kind"]): r for r in json.loads(fdpath.read_text())}
+    P("")
+    P(f"Analytic (A) against finite-difference (FD) sensitivities, same variant ({fdpath.name}):")
+    P(f"{'case':18s} {'kind':4s} {'FD':>10s} {'A':>10s} {'FD+R':>6s} {'A+R':>6s} {'dCost pp':>9s} "
+      f"{'FD s':>7s} {'A s':>7s} {'A PFs':>6s}")
+    agg = {"fd": 0, "a": 0, "fdr": 0, "ar": 0, "same": 0, "n": 0, "fds": 0.0, "as": 0.0, "apf": 0}
+    dcost = []
+    for r in rows:
+        f = fd.get((r["case"], r["kind"]))
+        if "J" not in r or not f or "J" not in f:
+            continue
+        def st(x):
+            return f"@{x['J']['clean_at']}" if x["J"]["clean_at"] else "no"
+        def jr(x):
+            return bool(x["J"]["clean_at"] or (x.get("JR", {}).get("ok") and x["JR"]["final"] and x["JR"]["final"]["clean"]))
+        dc = ""
+        if r["J"]["clean_at"] and f["J"]["clean_at"]:
+            d = pct(r["J"]["final"]["cost"], r["ac"]) - pct(f["J"]["final"]["cost"], f["ac"])
+            dcost.append(d)
+            dc = f"{d:+.4f}"
+        P(f"{r['case']:18s} {r['kind']:4s} {st(f):>10s} {st(r):>10s} {str(jr(f)):>6s} {str(jr(r)):>6s} {dc:>9s} "
+          f"{f.get('J_secs', 0):7.1f} {r['J_secs']:7.1f} {r.get('J_pf', 0):6d}")
+        agg["n"] += 1
+        agg["fd"] += bool(f["J"]["clean_at"])
+        agg["a"] += bool(r["J"]["clean_at"])
+        agg["fdr"] += jr(f)
+        agg["ar"] += jr(r)
+        agg["same"] += bool(f["J"]["clean_at"]) == bool(r["J"]["clean_at"])
+        agg["fds"] += f.get("J_secs", 0.0)
+        agg["as"] += r["J_secs"]
+        agg["apf"] += r.get("J_pf", 0)
+    P(f"  {agg['n']} cases: fully clean FD {agg['fd']}, A {agg['a']} (same verdict on {agg['same']}); "
+      f"with the reactive stage FD {agg['fdr']}, A {agg['ar']}")
+    if dcost:
+        P(f"  cost difference A - FD where both fully clean ({len(dcost)}): max |d| {max(abs(x) for x in dcost):.4f} pp, "
+          f"mean {np.mean(dcost):+.4f} pp")
+    P(f"  repair time (J only, summed): FD {agg['fds']:.0f} s, A {agg['as']:.0f} s ({agg['fds'] / max(agg['as'], 1e-9):.1f}x); "
+      f"A ran {agg['apf']} AC power flows in its repairs")
+
+
+def compare_screen(rows, L):
+    """Milestone 2b: screened-QP run against the unscreened run of the same variant."""
+    P = L.append
+    tag = ("results_vlin_margin" if MARGIN else "results_vlin") + ("_analytic" if ANALYTIC else "")
+    both = SCREEN and SOLVER == "clarabel"  # milestone 6: screened Clarabel against full Clarabel
+    path = HERE / f"{tag}{'_clarabel' if both else ''}.json"
+    if not path.exists():
+        return
+    full = {(r["case"], r["kind"]): r for r in json.loads(path.read_text())}
+    P("")
+    lab = "Screened Clarabel (S)" if both else "Clarabel (C)" if SOLVER == "clarabel" else "Screened QP (S)"
+    ref = "Clarabel" if both else "PIPS"
+    P(f"{lab} against {ref} on the full QP (U), same variant ({path.name}); S/C columns are this run:")
+    a = "C" if SOLVER == "clarabel" and not both else "S"
+    P(f"{'case':18s} {'kind':4s} {'U':>6s} {a:>6s} {'U+R':>6s} {a + '+R':>6s} {'same path':>9s} {'dCost pp':>9s} "
+      f"{'U s':>7s} {a + ' s':>7s} {'speedup':>7s} {'rows':>6s} {'used':>6s} {'pass':>5s} {'fb':>3s}")
+    agg = {"u": 0, "s": 0, "ur": 0, "sr": 0, "same": 0, "path": 0, "n": 0, "us": 0.0, "ss": 0.0,
+           "rows": 0, "used": 0, "calls": 0, "passes": 0, "fb": 0}
+    dcost, ratios = [], []
+    for r in rows:
+        f = full.get((r["case"], r["kind"]))
+        if "J" not in r or not f or "J" not in f:
+            continue
+        def st(x):
+            return f"@{x['J']['clean_at']}" if x["J"]["clean_at"] else "no"
+        def jr(x):
+            return bool(x["J"]["clean_at"] or (x.get("JR", {}).get("ok") and x["JR"]["final"] and x["JR"]["final"]["clean"]))
+        dc = ""
+        if r["J"]["clean_at"] and f["J"]["clean_at"]:
+            d = pct(r["J"]["final"]["cost"], r["ac"]) - pct(f["J"]["final"]["cost"], f["ac"])
+            dcost.append(d)
+            dc = f"{d:+.4f}"
+        same_path = r["J"]["statuses"] == f["J"]["statuses"]
+        q = r.get("J_qp", {})
+        sp = f.get("J_secs", 0.0) / max(r["J_secs"], 1e-9)
+        ratios.append(sp)
+        P(f"{r['case']:18s} {r['kind']:4s} {st(f):>6s} {st(r):>6s} {str(jr(f)):>6s} {str(jr(r)):>6s} {str(same_path):>9s} "
+          f"{dc:>9s} {f.get('J_secs', 0):7.1f} {r['J_secs']:7.1f} {sp:6.1f}x {q.get('rows_full', 0):6d} "
+          f"{q.get('rows_used', 0):6d} {q.get('passes', 0):5d} {q.get('fallback', 0):3d}")
+        agg["n"] += 1
+        agg["u"] += bool(f["J"]["clean_at"])
+        agg["s"] += bool(r["J"]["clean_at"])
+        agg["ur"] += jr(f)
+        agg["sr"] += jr(r)
+        agg["same"] += bool(f["J"]["clean_at"]) == bool(r["J"]["clean_at"])
+        agg["path"] += same_path
+        agg["us"] += f.get("J_secs", 0.0)
+        agg["ss"] += r["J_secs"]
+        for k, kk in (("rows", "rows_full"), ("used", "rows_used"), ("calls", "calls"), ("passes", "passes"), ("fb", "fallback")):
+            agg[k] += q.get(kk, 0)
+    P(f"  {agg['n']} cases: fully clean U {agg['u']}, {a} {agg['s']} (same verdict on {agg['same']}, same round-by-round "
+      f"statuses on {agg['path']}); with the reactive stage U {agg['ur']}, {a} {agg['sr']}")
+    if dcost:
+        P(f"  cost difference {a} - U where both fully clean ({len(dcost)}): max |d| {max(abs(x) for x in dcost):.4f} pp, "
+          f"mean {np.mean(dcost):+.4f} pp")
+    P(f"  repair time (J only, summed): U {agg['us']:.0f} s, {a} {agg['ss']:.0f} s ({agg['us'] / max(agg['ss'], 1e-9):.1f}x); "
+      f"per-case speedup median {np.median(ratios):.1f}x, range {min(ratios):.1f} to {max(ratios):.1f}x")
+    P(f"  QP rows: {agg['rows']} in the full QPs, {agg['used']} used by this run "
+      f"({100 * agg['used'] / max(agg['rows'], 1):.1f} %); {agg['passes']} solver calls for {agg['calls']} QPs; "
+      f"{agg['fb']} fell back to the full QP")
 
 
 def main():
@@ -195,9 +321,14 @@ def main():
     P(f"  Run time, all cases: this script {sum(r['secs'] for r in rows):.0f} s (milestone 3's run_vsched: {ms3:.0f} s, "
       f"which also ran the O arm and two reactive stages)")
     P("Run time: " + ", ".join(f"{r['case']}/{r['kind']} {r['secs']:.0f}s" for r in rows))
+    if ANALYTIC and not SCREEN:
+        compare_fd(rows, L)
+    if SCREEN or SOLVER != "pips":
+        compare_screen(rows, L)
     text = "\n".join(L) + "\n"
     if not only:
-        tag = "results_vlin_margin" if MARGIN else "results_vlin"
+        tag = (("results_vlin_margin" if MARGIN else "results_vlin") + ("_analytic" if ANALYTIC else "")
+               + ("_screen" if SCREEN else "") + ("_clarabel" if SOLVER != "pips" else ""))
         (HERE / f"{tag}.json").write_text(json.dumps(jsonable(rows), indent=1))
         (HERE / f"{tag}.txt").write_text(text)
     print(text)

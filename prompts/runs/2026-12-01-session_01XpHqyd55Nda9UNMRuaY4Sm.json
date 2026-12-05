@@ -1,0 +1,130 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqyd55Nda9UNMRuaY4Sm",
+  "track": "creative",
+  "prompt_version": 0,
+  "input": "follow the instructions in ./prompt.md",
+  "input_sha256": "a95acf6830a32a2c29069de8f58ac9e91b9d15222370af23d20d85212df760f1",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T16:38:18Z",
+  "ended": "2026-12-01T16:44:18Z",
+  "wall_minutes": 6.15,
+  "tokens_in": 3039476,
+  "tokens_out": 29613,
+  "cost_usd": 1.9421,
+  "tool_calls": 36,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21109",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/saints-by-candlelight/PRODUCTION.md",
+      "issue": "No source text of Scripture is named for checking quotations; bible-api.com (WEB, public domain) was reachable through the proxy and worked. Worth one line in 'Making an episode'."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "'Write about the work': most PRs carry a new post, but CLAUDE.md (2026-11-24) says to consolidate posts instead of writing one per PR, and a creative episode is its own reader-facing piece.",
+      "did": "No new or extended post; the episode, its page and llms.txt are the write-up.",
+      "result": "Shipped the episode without a thin per-episode post."
+    }
+  ],
+  "writeups": [
+    "ventures/saints-by-candlelight/episodes/190-zephaniah-and-the-song-over-jerusalem.md"
+  ],
+  "goal": null,
+  "notes": "Creative track, project saints-by-candlelight, piece zephaniah-and-the-song-over-jerusalem (episode 190), text only (audio 581 MB > 400 MB cap). Security queue: 12 alerts, all claimed (exit 3). IDEAS and requests empty. Quotations checked against the WEB text; Roman Martyrology (Dec 3) and Benedict XVI's 2005 homily verified by web search. Checks: generate.mjs --check-script ok (6,747 spoken words); node --test 21/21 pass in the venture.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "2e492507-00fd-5867-9bde-5c12a75ee042",
+    "transcripts": 1,
+    "first": "2026-12-01T16:38:18Z",
+    "last": "2026-12-01T16:44:27Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 33,
+        "input": 66,
+        "output": 29613,
+        "thinking": 9176,
+        "cache_read": 2944321,
+        "cache_write_5m": 0,
+        "cache_write_1h": 95089,
+        "api_equivalent_usd": 1.9421,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 33,
+      "input": 66,
+      "output": 29613,
+      "thinking": 9176,
+      "cache_read": 2944321,
+      "cache_write_5m": 0,
+      "cache_write_1h": 95089,
+      "api_equivalent_usd": 1.9421,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.969,
+    "tool_calls": 36,
+    "tools": {
+      "Bash": 32,
+      "WebSearch": 2,
+      "ToolSearch": 1,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.15,
+      "active_minutes": 6.15,
+      "model_minutes": 5.21,
+      "tool_minutes": 0.94,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 8.0,
+      "basis": "researching and writing a 7,000-word scripture-based script with sources, at roughly 900 polished words an hour",
+      "rate_usd_per_hour": 100.0,
+      "usd": 800.0
+    },
+    "leverage": 411.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

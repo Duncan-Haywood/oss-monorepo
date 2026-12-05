@@ -25,8 +25,8 @@ function tokenServer({ refresh = "rt-1", expiresIn = 3600 } = {}) {
 }
 
 test("xoauth2 string matches the documented format", () => {
-  // Google's documented example: user=someuser@example.com^Aauth=Bearer ya29.vF9dft4qmTc2Nvb3RlckBhdHRhdmlzdGEuY29tCg^A^A
-  assert.equal(Buffer.from(xoauth2("someuser@example.com", "ya29.vF9dft4qmTc2Nvb3RlckBhdHRhdmlzdGEuY29tCg"), "base64").toString(), "user=someuser@example.com\x01auth=Bearer ya29.vF9dft4qmTc2Nvb3RlckBhdHRhdmlzdGEuY29tCg\x01\x01");
+  // Google's documented layout: user=<mailbox>^Aauth=Bearer <access token>^A^A (a placeholder token, so no scanner reads it as a leaked one)
+  assert.equal(Buffer.from(xoauth2("someuser@example.com", "test-access-token"), "base64").toString(), "user=someuser@example.com\x01auth=Bearer test-access-token\x01\x01");
 });
 
 test("tokenProvider: caches until a minute before expiry, then refreshes once for concurrent callers", async () => {
@@ -104,4 +104,11 @@ test("agent with OAuth: a revoked refresh token is a poll error that names the c
   assert.equal(await a.poll(), 0);
   assert.match(a.state.lastError, /OAuth refresh failed.*invalid_grant/); assert.ok(!/rt-1/.test(a.state.lastError));
   await imap.close(); await ts.close();
+});
+
+// Red-team 2026-11-17: tokenProvider named the valid providers, but authUrl and exchangeCode threw a raw TypeError.
+test("setup helpers: an unknown provider is refused with the valid names, not a TypeError", async () => {
+  const env = { OAUTH_PROVIDER: "gmail", OAUTH_CLIENT_ID: "cid" };
+  assert.throws(() => authUrl(env, { redirect: "r", state: "s", challenge: "c" }), /OAUTH_PROVIDER must be google or microsoft/);
+  await assert.rejects(exchangeCode(env, { code: "c", redirect: "r", verifier: "v" }, () => { throw new Error("must not fetch"); }), /OAUTH_PROVIDER must be google or microsoft/);
 });

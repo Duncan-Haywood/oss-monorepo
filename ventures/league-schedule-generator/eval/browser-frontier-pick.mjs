@@ -2,13 +2,17 @@
 // home-and-away season with "Spread who you meet next", clicks another season on the frontier,
 // checks the schedule and the read-out follow it, that the share link reopens on it, and that
 // "Back to the choice above" and changing the choice return to the first season.
-// Options: --teams=12. Needs Playwright and a Chromium (skips with exit 0 otherwise):
+// Since 2026-11-13 it also checks a squeezed season (README "Squeezing a season under a cap") is
+// listed and picks it; --single (2026-11-13 later) does the same on a single round robin
+// (README "Squeezing a single round robin"). --polished (2026-11-13, README "Polishing the grounds
+// of the frontier") picks a regrounded season instead (index 16 and up, after the 4 squeezes; 14
+// teams single lists 314 / 16). Options: --teams=12, --single, --polished. Needs Playwright and a Chromium (skips with exit 0 otherwise):
 //   node eval/browser-frontier-pick.mjs
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { existsSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { extname, join } from "node:path";
+import { extname, join, resolve } from "node:path";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 let chromium;
@@ -23,7 +27,8 @@ if (!chromium) { console.log("skipped: playwright not installed"); process.exit(
 const types = { ".html": "text/html", ".mjs": "text/javascript", ".json": "application/json" };
 const server = createServer(async (req, res) => {
   try {
-    const p = join(root, decodeURIComponent(req.url.split("?")[0]));
+    const p = resolve(root, "." + decodeURIComponent(req.url.split("?")[0]));
+    if (!p.startsWith(root)) throw new Error("path outside the served root");
     const body = await readFile(p);
     res.writeHead(200, { "content-type": types[extname(p)] || "text/plain" }).end(body);
   } catch { res.writeHead(404).end(); }
@@ -46,18 +51,26 @@ const page = await open(url);
 await page.fill("#teams", Array.from({ length: teams }, (_, i) => `Team ${i + 1}`).join("\n"));
 await page.fill("#start", "2026-10-06");
 await page.check("#wd2");
-await page.check("#double");
+if (!process.argv.includes("--single")) await page.check("#double");
 await page.check("#carryOver");
 await page.click("#build");
-await waitLine(page, /Best of 12 searches/);
+await waitLine(page, /Best of \d+ searches/);
 const before = await fixtures(page);
 const shown = (await line(page)).match(/kept (\d+)\/(\d+)/);
 const buttons = page.locator("#carry-frontier button[data-keep]:not([disabled])");
 const count = await buttons.count();
 check(!(await page.locator("#carry-frontier").isHidden()) && count >= 1, `the frontier list shows (${count} other season(s)): ${(await page.locator("#carry-frontier").textContent()).trim()}`);
-const label = await buttons.first().textContent();
-await buttons.first().click();
-await waitLine(page, /Picked from 12 searches/);
+// a squeezed season (index 12 and up, CARRY_OVER_SQUEEZE) is picked when one is listed, so the
+// share link has to rebuild the squeezes to reopen on it
+const keeps = await buttons.evaluateAll((bs) => bs.map((b) => Number(b.dataset.keep)));
+const sqAt = keeps.findIndex((k) => k >= 12);
+check(sqAt >= 0, `a squeezed season is on the list (try numbers ${keeps.join(", ")})`);
+const polAt = keeps.findIndex((k) => k >= 16);
+if (process.argv.includes("--polished")) check(polAt >= 0, "a regrounded season is on the list (index 16 and up)");
+const target = buttons.nth(Math.max(0, process.argv.includes("--polished") ? polAt : sqAt));
+const label = await target.textContent();
+await target.click();
+await waitLine(page, /Picked from \d+ searches/);
 const after = await fixtures(page);
 const picked = (await line(page)).match(/kept (\d+)\/(\d+)/);
 check(after !== before && `${picked[1]} carry-over, ${picked[2]} back-to-back` === label.trim(), `picking "${label.trim()}" keeps that season (was ${shown[1]}/${shown[2]})`);
@@ -67,18 +80,18 @@ await page.click("#copy-link");
 const link = await page.evaluate(() => navigator.clipboard.readText());
 check(/#s=/.test(link), "share link copied");
 const other = await open(link);
-await waitLine(other, /Picked from 12 searches/);
+await waitLine(other, /Picked from \d+ searches/);
 check(await fixtures(other) === after, "the share link opens on the picked season");
 await other.close();
 await page.click('#carry-frontier button[data-keep=""]');
-await waitLine(page, /Best of 12 searches/);
+await waitLine(page, /Best of \d+ searches/);
 check(await fixtures(page) === before, "Back to the choice above restores the first season");
 await page.selectOption("#carryOverPick", "fair");
 await buttons.first().click();
 await waitLine(page, /Picked from/);
 await page.selectOption("#carryOverPick", "balanced");
 await page.click("#build");
-await waitLine(page, /Best of 12 searches/);
+await waitLine(page, /Best of \d+ searches/);
 check(await fixtures(page) === before, "changing the choice drops a picked season");
 check(errors.length === 0, `no page errors${errors.length ? ": " + errors.join("; ") : ""}`);
 await browser.close();

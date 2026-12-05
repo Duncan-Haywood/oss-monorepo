@@ -92,8 +92,10 @@ export const BUNDLES: readonly BundleDefinition[] = [
     features: [
       "Everything in Growth",
       "Full marketing — seasonal promos, A/B variants",
-      "AI phone agent for your business line",
-      "Appointment booking and lead capture",
+      // Until 2026-12-01 these read "AI phone agent for your business line" and
+      // "Appointment booking and lead capture"; no telephony provider is wired
+      // (/docs/voice-agent-flow), so the tier sells what is delivered today.
+      "AI phone-agent call script and FAQ pack (live call answering not yet available)",
     ],
   },
 ] as const;

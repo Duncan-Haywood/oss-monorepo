@@ -110,7 +110,7 @@
   </form>
   <p id="summary" class="note"></p>
   <p id="verdict"></p>
-  <table>
+  <table class="stack">
     <thead>
       <tr>
         <th scope="col">Stay</th>
@@ -152,7 +152,7 @@
   </footer>
   <script type="module">
     import { compareStorageSeasons, storageSeasonNote } from "./calc.mjs";
-    import { recordUsage } from "./usage.mjs";
+    import { recordUsage, usageStorage } from "./usage.mjs";
 
     const ids = [
       "salePrice", "referralRate", "length", "width", "height", "fulfillmentFee",
@@ -161,7 +161,7 @@
     ];
     const money = (value) => {
       const sign = value < 0 ? "−" : "";
-      return `${sign}$${Math.abs(value).toFixed(2)}`;
+      return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     };
 
     function update() {
@@ -193,7 +193,7 @@
     ids.forEach((id) => {
       document.getElementById(id).addEventListener("input", update);
       document.getElementById(id).addEventListener("change", () => {
-        recordUsage(localStorage, false, "storage_season_compared");
+        recordUsage(usageStorage(), false, "storage_season_compared");
       });
     });
     update();

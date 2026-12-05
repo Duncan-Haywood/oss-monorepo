@@ -2,7 +2,7 @@
 // CLI: for each hostname given, follows its CNAME chain (real DNS, over
 // Cloudflare's public DNS-over-HTTPS resolver), and when the chain ends at a
 // known takeover-prone provider, sends one live GET request to the hostname
-// to check whether that provider's own "nothing is claimed at this name"
+// (over HTTPS, retried once over plain HTTP when HTTPS gets no response) to check whether that provider's own "nothing is claimed at this name"
 // page comes back. Your machine, real requests -- no request goes through
 // this portfolio.
 //
@@ -20,6 +20,7 @@ import { resolveCnameChain } from './lookup.mjs';
 import { fetchHostname } from './probe.mjs';
 import { classify, buildReport, verdictFor, parseHostname } from './analyze.mjs';
 import { providerForChain } from './fingerprints.mjs';
+import { pathToFileURL } from 'node:url';
 
 export function formatText(report) {
   const lines = [];
@@ -87,8 +88,8 @@ export async function runCheck(hostnames, { resolveCnameChainFn = resolveCnameCh
   return buildReport(hostnames, results);
 }
 
-export async function main() {
-  const args = parseArgs(process.argv.slice(2));
+export async function main(argv = process.argv.slice(2)) {
+  const args = parseArgs(argv);
   if (args.hostnames.length === 0) {
     console.error('Usage: node check.mjs <hostname> [<hostname> ...] [--json] [--timeout <ms>]');
     console.error('Only run this against a hostname you own or are authorised to test.');
@@ -105,6 +106,6 @@ export async function main() {
   process.exit(verdictFor(report).exitCode);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main();
 }

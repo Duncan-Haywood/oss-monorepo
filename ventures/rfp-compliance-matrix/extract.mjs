@@ -217,7 +217,7 @@ export function extract(text) {
 // executed by Excel and Sheets. Pasted solicitation text is untrusted.
 export function csvCell(value) {
   let s = String(value ?? '');
-  if (/^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+  if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = `'${s}`;
   return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
@@ -236,7 +236,7 @@ export function toCsv(result) {
   return rows.join('\r\n') + '\r\n';
 }
 
-const mdCell = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\n/g, ' ');
+const mdCell = (s) => String(s ?? '').replace(/[\\|]/g, '\\$&').replace(/\n/g, ' ');
 
 export function toMarkdown(result) {
   const out = ['| ID | Section | Requirement | Strength | Category | Owner | Status |', '|---|---|---|---|---|---|---|'];

@@ -156,7 +156,7 @@ class Freshness(unittest.TestCase):
         self.assertEqual(state, "unknown")
 
 
-PATTERNS = ["ventures/**", "platform/pages/**", ".github/workflows/portfolio-pages.yml"]
+PATTERNS = ["ventures/**", "platform/pages/**", ".github/workflows/priv-portfolio-pages.yml"]
 
 
 class BuildInputs(unittest.TestCase):
@@ -190,7 +190,7 @@ class BuildInputs(unittest.TestCase):
 
     def test_a_literal_path_matches_exactly(self):
         self.assertTrue(
-            ps.is_build_input(".github/workflows/portfolio-pages.yml", PATTERNS)
+            ps.is_build_input(".github/workflows/priv-portfolio-pages.yml", PATTERNS)
         )
         self.assertFalse(ps.is_build_input(".github/workflows/other.yml", PATTERNS))
 
@@ -544,10 +544,6 @@ class BuildInputPatternsNonDictTest(unittest.TestCase):
                 self.assertIsNone(ps.build_input_patterns(f.name), text)
             finally:
                 os.unlink(f.name)
-
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 def pages_run(conclusion="success", sha="e" * 40, branch_name="gh-pages",
@@ -1107,3 +1103,7 @@ class RecordReading(unittest.TestCase):
         """
         with open(ps.INFRA_STATE, encoding="utf-8") as fh:
             self.assertIn(f"  {ps.ORIGIN_READING}:\n", fh.read())
+
+
+if __name__ == "__main__":
+    unittest.main()

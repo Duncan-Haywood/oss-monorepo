@@ -34,6 +34,7 @@
 //   node platform/pages/faq-duplicate.mjs <slug>    # one venture
 
 import { collectPages, unknownVenture } from './clauses.mjs';
+import { pathToFileURL } from 'node:url';
 
 /** Headings that label an FAQ section rather than ask a question. */
 const SECTION_LABEL = /^(common questions|faq|faqs|frequently asked questions|questions)$/;
@@ -81,9 +82,18 @@ function countBy(values) {
  * pair short inline help ("Is this the price I should charge?") with the
  * search-worded FAQ heading, which is a layout choice, not a mistake.
  */
+function stripTags(text) {
+  let previous;
+  do {
+    previous = text;
+    text = text.replace(/<[^>]+>/g, '');
+  } while (text !== previous);
+  return text;
+}
+
 export function visibleQuestions(html) {
   return [...html.matchAll(/<h[23]\b[^>]*>([\s\S]*?)<\/h[23]>/gi)]
-    .map(([, text]) => ({ raw: text.replace(/<[^>]+>/g, '').trim(), text: normalize(text) }))
+    .map(([, text]) => ({ raw: stripTags(text).trim(), text: normalize(text) }))
     .filter(({ raw, text }) => raw.endsWith('?') && text.length > 1)
     .map(({ text }) => text);
 }
@@ -133,6 +143,6 @@ export async function main(argv = process.argv.slice(2)) {
   return 0;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   process.exitCode = await main();
 }

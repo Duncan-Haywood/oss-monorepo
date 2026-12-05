@@ -9,7 +9,7 @@ const sitemap = fs.readFileSync(new URL("./sitemap.xml", import.meta.url), "utf8
 test("carries the no-warranty disclaimer and licence line", () => {
   assert.match(html, /<strong>No warranty\.<\/strong>/);
   assert.match(html, /not legal, tax, financial, or accounting advice/i);
-  assert.match(html, /Free and open source/);
+  assert.match(html, /Free to use and source available/);
 });
 
 test("states the dates and the format", () => {
@@ -63,4 +63,13 @@ test("every other country page links to the Latvia page", () => {
     const page = fs.readFileSync(new URL(`./${f}`, import.meta.url), "utf8");
     assert.match(page, /href="latvia-e-invoice-mandate\.html"/, f);
   }
+});
+
+test("cites the Law on Accounting and Cabinet Regulation No. 749 read 2026-11-14", () => {
+  assert.match(html, /transitional provision 8/);
+  assert.match(html, /transitional provision 10/);
+  assert.match(html, /Regulation No\. 749/);
+  assert.match(html, /five working days/);
+  assert.match(html, /UBL 2\.1/);
+  assert.doesNotMatch(html, /rests on a single vendor source/);
 });

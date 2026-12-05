@@ -53,6 +53,11 @@
       .device-row .remove-device { grid-area: remove; }
     }
   </style>
+  <!-- rows-reserve:start -->
+  <style>@media (scripting:enabled){html:not(.pf-rows-ready) #device-rows:empty{min-height:262px}}
+@media (scripting:enabled) and (min-width:644px){html:not(.pf-rows-ready) #device-rows:empty{min-height:90px}}</style>
+  <script>addEventListener('DOMContentLoaded',function(){document.documentElement.classList.add('pf-rows-ready')})</script>
+  <!-- rows-reserve:end -->
 </head>
 <body>
   <header>
@@ -155,7 +160,7 @@
     <p>Doing this arithmetic by hand or in a spreadsheet? See <a href="./vs-spreadsheet.html">this calculator vs. a spreadsheet</a> for where a hand-built multi-device fee sheet usually drifts.</p>
     <p>Already running visits through a field service platform? See <a href="./vs-jobber.html">this calculator vs. Jobber</a> for what each one is for.</p>
     <p>Running a route of recurring inspections instead of one-off tests? The <a href="../fire-extinguisher-inspection-route-margin/">fire extinguisher inspection route margin calculator</a> covers the same recurring-inspection shape for a different trade.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -165,7 +170,7 @@
     const $ = (sel) => document.querySelector(sel);
 
     function money(n) {
-      const format = (v) => `$${Number(v || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      const format = (v) => `$${Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       const value = Number(n) || 0;
       const text = format(Math.abs(value));
       return value < 0 && /[1-9]/.test(text) ? `-${text}` : text;

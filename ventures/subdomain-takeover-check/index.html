@@ -9,7 +9,7 @@
 <link rel="canonical" href="https://example.invalid/subdomain-takeover-check/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Subdomain Takeover Checker">
-<meta property="og:description" content="Paste a hostname to see whether its CNAME dangles at an unclaimed cloud resource an attacker could claim. Confirmed against a live fingerprint, not DNS alone. Free, runs from your browser or a CLI, nothing uploaded.">
+<meta property="og:description" content="Paste a hostname to see whether its CNAME dangles at an unclaimed cloud resource, confirmed against a live fingerprint. Nothing uploaded.">
 <meta property="og:url" content="https://example.invalid/subdomain-takeover-check/">
 <script type="application/ld+json">
 {
@@ -135,7 +135,7 @@
   </p>
   <pre class="cmd"><code>node check.mjs blog.example.com --json</code></pre>
   <p class="status-note">
-    Get <a href="https://github.com/Duncan-Haywood/monorepo-projects/tree/main/ventures/subdomain-takeover-check" rel="noopener">check.mjs, lookup.mjs, probe.mjs, fingerprints.mjs, and analyze.mjs from the repo</a> —
+    Get <a href="https://github.com/Duncan-Haywood/oss-monorepo/tree/main/ventures/subdomain-takeover-check" rel="noopener">check.mjs, lookup.mjs, probe.mjs, fingerprints.mjs, and analyze.mjs from the repo</a> —
     exit code 1 if any hostname is confirmed or unconfirmed-risky, or a lookup could not complete, so you can gate a deploy or a
     DNS-zone review on it.
   </p>
@@ -160,7 +160,7 @@
   import { fetchHostname } from './probe.mjs';
   import { classify, buildReport, verdictFor, parseHostname } from './analyze.mjs';
   import { providerForChain } from './fingerprints.mjs';
-  import { recordUsage, readOptOut, writeOptOut } from './usage.mjs';
+  import { recordUsage, readOptOut, writeOptOut, usageStorage } from './usage.mjs';
 
   const $ = (sel) => document.querySelector(sel);
   const els = {
@@ -233,7 +233,7 @@
       } else {
         els.status.textContent = 'Done. This ran entirely in your browser; nothing was sent to us.';
       }
-      recordUsage(localStorage, document.getElementById('usageOptOut')?.checked ?? false, 'check_run');
+      recordUsage(usageStorage(), document.getElementById('usageOptOut')?.checked ?? false, 'check_run');
     } catch (err) {
       els.status.innerHTML = `<span class="error">${escapeHtml(err.message || String(err))}</span>`;
     } finally {
@@ -246,7 +246,7 @@
   $('#load-example').addEventListener('click', () => {
     render(EXAMPLE_REPORT);
     els.status.textContent = 'Worked example: a CNAME dangling at an unclaimed S3 static-website bucket, confirmed by the "NoSuchBucket" response.';
-    recordUsage(localStorage, document.getElementById('usageOptOut')?.checked ?? false, 'example_loaded');
+    recordUsage(usageStorage(), document.getElementById('usageOptOut')?.checked ?? false, 'example_loaded');
   });
 
   $('#clear').addEventListener('click', () => {
@@ -258,8 +258,8 @@
   {
     const usageControl = document.getElementById('usageOptOut');
     if (usageControl) {
-      usageControl.checked = readOptOut(localStorage);
-      usageControl.addEventListener('change', () => writeOptOut(localStorage, usageControl.checked));
+      usageControl.checked = readOptOut(usageStorage());
+      usageControl.addEventListener('change', () => writeOptOut(usageStorage(), usageControl.checked));
     }
   }
 </script>
@@ -283,9 +283,8 @@
   <p><strong>Nothing leaves your browser.</strong> Every request goes straight from your browser
   to the DNS resolver and the hostname you name — never through this site, and never logged or
   stored by us. The only thing stored is an anonymous local count of which features were used and
-  the day — no hostnames, no response bodies, no account, no tracking cookies, no analytics
-  vendor. Turn it off with the checkbox above.</p>
-  <p>Free and open source. The <a href="LICENSE" rel="noopener">code is under an MIT licence</a>
+  the day — no hostnames, no response bodies, no account, no tracking cookies. Turn it off with the checkbox above.</p>
+  <p>Free to use and source available. The <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a>
   — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely
   optional and never changes what the tool does.</p>
   <p>Also worth a pass on your stack: <a href="../dotenv-exposure-check/">Dotenv Exposure checker</a>

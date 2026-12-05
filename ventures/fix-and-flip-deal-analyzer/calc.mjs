@@ -34,7 +34,7 @@ export function num(v) {
 export function money(v) {
   if (!Number.isFinite(v)) return "n/a";
   const r = Math.round(v);
-  return (r < 0 ? "-$" : "$") + Math.abs(r).toLocaleString("en-US");
+  return ((t) => (r < 0 && /[1-9∞]/.test(t) ? "-$" : "$") + t)(Math.abs(r).toLocaleString("en-US"));
 }
 
 export const pct = (v) => (Number.isFinite(v) ? (v * 100).toFixed(1) + "%" : "n/a");
@@ -175,7 +175,7 @@ function monthsUntilZero(p) {
   return (lo + hi) / 2;
 }
 
-const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
+const q = (s) => { let v = String(s); if (/^[=+\-@\t\r]/.test(v) && !/^-?\d[\d,.]*$/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }; // formula injection guard (CWE-1236)
 export function reportCsv(r) {
   const lines = ["section,label,value"];
   const b = r.base;

@@ -75,6 +75,16 @@ test("passes a fragment-based share link", () => {
   );
 });
 
+test("passes a `search` flag set to a boolean, number or null, which is no query string", () => {
+  assert.deepEqual(checkSource("opts.search = true;"), []);
+  assert.deepEqual(checkSource("args.search = false"), []);
+  assert.deepEqual(checkSource("config.search = 3;"), []);
+  assert.deepEqual(checkSource("state.search = null;"), []);
+  // A value that could carry a payload is still a finding.
+  assert.equal(checkSource("url.search = params.toString();").length, 1);
+  assert.equal(checkSource("url.search = qs;").length, 1);
+});
+
 test("passes `url.search = ''`, the documented way to clear a query string", () => {
   // This is the idiom every venture fixed on 2026-09-06 uses immediately
   // before assigning the fragment. Flagging it would make the fix unwritable.
@@ -135,15 +145,21 @@ test("it skips test files, which build ?-links as fixtures on purpose", async ()
 // with no share link, naming a file nobody wrote and git does not track. A red
 // that fires because you built the project is one a session learns to wave
 // through, so it is worth a test of its own rather than a quiet skip-list edit.
+//
+// The fixture lives in a temporary directory, not in the live ventures/ tree:
+// written there, it raced every other suite that walks ventures/ in parallel
+// (check_csv_formula_guard.py's rglob hit FileNotFoundError when this test
+// removed the directory mid-walk; run record 2026-11-18, session_01XpHqygLf5).
 test("it skips generated build output, which is not source anyone wrote", async () => {
-  const generated = path.join(VENTURES, ".share-location-fixture");
+  const root = await mkdtemp(path.join(os.tmpdir(), "share-location-build-"));
+  const generated = path.join(root, ".share-location-fixture");
   const buildDir = path.join(generated, ".next");
   await mkdir(buildDir, { recursive: true });
   await writeFile(path.join(buildDir, "chunk.js"), 'e.search=`?${t}`;\n', "utf8");
   await writeFile(path.join(generated, "real.mjs"), "export const ok = 1;\n", "utf8");
 
   try {
-    const files = await findShareSources(VENTURES);
+    const files = await findShareSources(root);
     assert.ok(
       files.some((f) => f.endsWith(path.join(".share-location-fixture", "real.mjs"))),
       "the fixture's own source must still be scanned, or this test proves nothing",
@@ -153,10 +169,10 @@ test("it skips generated build output, which is not source anyone wrote", async 
       0,
       "a .next/ build tree must not be scanned",
     );
-    const { findings } = await checkVentures(VENTURES);
+    const { findings } = await checkVentures(root);
     assert.equal(findings.filter((f) => f.file.includes(".next")).length, 0);
   } finally {
-    await rm(generated, { recursive: true, force: true });
+    await rm(root, { recursive: true, force: true });
   }
 });
 
@@ -186,5 +202,56 @@ test("it skips a bare test.mjs or test.js but still scans other .mjs files", asy
     assert.deepEqual(names, ["calc.mjs"]);
   } finally {
     await rm(root, { recursive: true, force: true });
+  }
+});
+
+// Red team, 2026-11-23: checkVentures() reads files in parallel batches, and a
+// seeded `files.slice(i, i - BATCH)` (every file after the first batch dropped)
+// passed this suite, because the only many-file test is the live fleet, which
+// expects zero findings and so cannot tell "clean" from "never read".
+test("checkVentures reports a leak in a file well past the first read batch", async () => {
+  const root = await mkdtemp(path.join(os.tmpdir(), "share-location-batch-"));
+  try {
+    const total = 150;
+    for (let n = 0; n < total; n += 1) {
+      const name = `f${String(n).padStart(3, "0")}.mjs`;
+      await writeFile(path.join(root, name), "export const ok = 1;\n", "utf8");
+    }
+    // Sorted last, so it lands in the final batch whatever the batch size.
+    await writeFile(path.join(root, "zz-leak.mjs"), 'url.search = "?d=" + state;\n', "utf8");
+    const { checked, findings } = await checkVentures(root);
+    assert.equal(checked, total + 1);
+    assert.equal(findings.length, 1, JSON.stringify(findings));
+    assert.ok(findings[0].file.endsWith("zz-leak.mjs"), findings[0].file);
+    assert.equal(findings[0].line, 1);
+  } finally {
+    await rm(root, { recursive: true, force: true });
+  }
+});
+
+// Red team, 2026-11-23: a share link with a *named* parameter passed, because
+// the rules only knew `?${` and `"?" +`. world-clock-widget shipped exactly
+// `${location.origin}${location.pathname}?cities=${...}` past this check.
+test("named query parameters on the page's own address are flagged", () => {
+  for (const line of [
+    "const url = `${location.origin}${location.pathname}?cities=${encodeURIComponent(ids)}`;",
+    "const link = `${location.pathname}?d=${encode(state)}`;",
+    'const link = location.pathname + "?d=" + encode(state);',
+    'shareLink.value = location.href.split("#")[0] + "?price=" + price;',
+    'const link = location.origin + "/tool/?a=1&b=" + b;',
+  ]) {
+    assert.equal(checkSource(line).length, 1, line);
+  }
+});
+
+test("named query parameters elsewhere stay allowed: APIs, server routes, mailto", () => {
+  for (const line of [
+    "const url = `${DOH_ENDPOINT}?name=${encodeURIComponent(name)}&type=${type}`;",
+    'return `<a href="/league?t=${esc(t)}">Back</a>`;',
+    "location.href = 'mailto:' + to + '?subject=' + encodeURIComponent(s);",
+    'const link = `${location.pathname}#cities=${encodeURIComponent(ids)}`;',
+    'link.textContent = "Really?" + name;',
+  ]) {
+    assert.equal(checkSource(line).length, 0, line);
   }
 });

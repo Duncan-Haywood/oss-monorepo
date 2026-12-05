@@ -4,6 +4,7 @@ seo_title: "Flooring takeoff: plank boxes, tile and grout, carpet from a roll"
 date: 2026-11-05
 tags: [wall-framing-takeoff, construction, flooring]
 description: "The framing takeoff now counts finish flooring: plank boxes, tiles with thinset and grout, and carpet strips cut from a roll."
+folded_into: writing/flooring-takeoff-plank-boxes-tile-grout-and-carpet-from-the-roll/
 ---
 
 A house order has a long tail after the frame goes up. Flooring is a big line in it, and the arithmetic differs by material, so one "square feet plus ten percent" rule gets at least two of the three wrong.

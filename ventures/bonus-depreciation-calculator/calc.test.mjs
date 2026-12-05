@@ -196,3 +196,100 @@ test('money() formats whole dollars with a thousands separator and no cents', ()
   assert.equal(money(0), '$0');
   assert.equal(money(2500000), '$2,500,000');
 });
+
+test('at 50% business use the flag says Section 179 is out and bonus is out only for listed property', () => {
+  const at50 = compareDepreciationPaths({ assetCost: 100000, businessUsePercent: 50, taxableIncomeBeforeDeduction: 500000, ratePercent: 21 });
+  const flag = at50.findings.find((f) => /50%/.test(f.title));
+  assert.match(flag.title, /Section 179 is not available/);
+  assert.doesNotMatch(flag.title, /bonus/i);
+  assert.match(flag.detail, /listed property/);
+});
+
+test('15- and 20-year property warns that land improvements are not Section 179 property', () => {
+  for (const recoveryYears of [15, 20]) {
+    const r = compareDepreciationPaths({ assetCost: 100000, recoveryYears, taxableIncomeBeforeDeduction: 500000, ratePercent: 21 });
+    assert.ok(r.findings.some((f) => /Land improvements/.test(f.detail)), `no land-improvement warning at ${recoveryYears} years`);
+  }
+  const seven = compareDepreciationPaths({ assetCost: 100000, recoveryYears: 7, taxableIncomeBeforeDeduction: 500000, ratePercent: 21 });
+  assert.ok(!seven.findings.some((f) => /Land improvements/.test(f.detail)));
+});
+
+// -- Section 179 + bonus on the remainder (quality audit 2026-11-17, defect 0) --
+
+test('Section 179 path takes bonus on basis above the 179 limit: 3,000,000 at 21% saves 630,000, not 525,000', () => {
+  // Hand check (Pub. 946 ch. 3): 2025 limit 2,500,000, no phase-out below
+  // 4,000,000; 179 expenses 2,500,000, bonus takes the remaining 500,000.
+  // (2,500,000 + 500,000) x 21% = 630,000.
+  const r = compareDepreciationPaths({ assetCost: 3_000_000, taxableIncomeBeforeDeduction: 10_000_000, ratePercent: 21, taxYear: 2025 });
+  assert.equal(r.section179.elected, 2_500_000);
+  assert.equal(r.section179.remainderBasis, 500_000);
+  assert.equal(r.section179.remainderBonus, 500_000);
+  assert.ok(Math.abs(r.section179.cashSavings - 630_000) < 1e-6);
+  assert.ok(r.findings.some((f) => /remaining basis|above the Section 179 limit/i.test(f.title)));
+});
+
+test('bonus on the remainder is valued only against income left after the usable 179 amount', () => {
+  // 3,000,000 basis, 2,800,000 income: 179 uses 2,500,000, leaving 300,000
+  // of income for the 500,000 remainder; 200,000 is NOL-creating.
+  const r = compareDepreciationPaths({ assetCost: 3_000_000, taxableIncomeBeforeDeduction: 2_800_000, ratePercent: 21, taxYear: 2025 });
+  assert.equal(r.section179.usable, 2_500_000);
+  assert.equal(r.section179.remainderUsable, 300_000);
+  assert.equal(r.section179.remainderExcess, 200_000);
+  assert.ok(Math.abs(r.section179.cashSavings - 2_800_000 * 0.21) < 1e-6);
+});
+
+test('no remainder when the whole basis fits under the 179 limit', () => {
+  const r = compareDepreciationPaths({ assetCost: 100_000, taxableIncomeBeforeDeduction: 500_000, ratePercent: 21 });
+  assert.equal(r.section179.remainderBasis, 0);
+  assert.ok(!r.findings.some((f) => /above the Section 179 limit/i.test(f.title)));
+});
+
+// -- red team 2026-11-23 ------------------------------------------------------
+
+test('at 50% or less business use no Section 179 amount is elected or carried forward; bonus takes the whole basis', () => {
+  // Defect found 2026-11-23: the page said "Section 179 is not available" and,
+  // in the same report, "$30,000 ... carries forward as a SECTION 179 CARRYFORWARD".
+  const r = compareDepreciationPaths({ assetCost: 100000, businessUsePercent: 40, taxableIncomeBeforeDeduction: 10000, ratePercent: 21 });
+  assert.equal(r.belowHalfBusinessUse, true);
+  assert.equal(r.section179.elected, 0);
+  assert.equal(r.section179.carryforward, 0);
+  assert.equal(r.section179.incomeLimited, false);
+  assert.ok(!r.findings.some((f) => /Section 179 elected amount exceeds/i.test(f.title)));
+  // The column's path is then bonus on the whole business-use basis.
+  assert.equal(r.section179.remainderBasis, 40000);
+  assert.ok(Math.abs(r.section179.cashSavings - r.bonus.cashSavings) < 1e-9);
+});
+
+test('omitted income means no income: nothing is usable, everything carries forward or is NOL', () => {
+  const s = section179Outcome({ eligibleBasis: 50_000 });
+  assert.equal(s.usable, 0);
+  assert.equal(s.carryforward, 50_000);
+  const r = compareDepreciationPaths({ assetCost: 50_000, ratePercent: 21 });
+  assert.equal(r.bonus.usable, 0);
+  assert.equal(r.bonus.cashSavings, 0);
+  assert.equal(r.section179.usable, 0);
+});
+
+test('an omitted tax year uses the 2025 rules', () => {
+  const r = compareDepreciationPaths({ assetCost: 3_000_000, taxableIncomeBeforeDeduction: 10_000_000, ratePercent: 21 });
+  assert.equal(r.taxYear, 2025);
+  assert.equal(r.section179.limit, SECTION_179_RULES[2025].limit);
+  assert.equal(r.section179.elected, 2_500_000);
+});
+
+test('no asset cost: no "choose the amount" advice', () => {
+  const r = compareDepreciationPaths({ assetCost: 0, taxableIncomeBeforeDeduction: 500000, ratePercent: 21 });
+  assert.ok(!r.findings.some((f) => /lets you choose the amount/i.test(f.title)));
+});
+
+test('a 0% tax rate saves nothing on every path', () => {
+  const r = compareDepreciationPaths({ assetCost: 100000, taxableIncomeBeforeDeduction: 500000, ratePercent: 0 });
+  assert.equal(r.bonus.cashSavings, 0);
+  assert.equal(r.section179.cashSavings, 0);
+  assert.equal(r.macrs.cashSavings, 0);
+});
+
+test('any positive cost, even $1, gets the "choose the amount" advice', () => {
+  const r = compareDepreciationPaths({ assetCost: 1, taxableIncomeBeforeDeduction: 500000, ratePercent: 21 });
+  assert.ok(r.findings.some((f) => /lets you choose the amount/i.test(f.title)));
+});

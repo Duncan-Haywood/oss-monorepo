@@ -44,6 +44,23 @@ class UnreachableExit(unittest.TestCase):
         cli = root / "ventures/f/check.mjs"
         self.assertIsNone(cue.exit_code(cli, timeout=1))
 
+    def test_cli_output_stays_out_of_the_report(self):
+        # Red team 2026-11-29: capture_output=False let every CLI's own usage text spill into the
+        # CI log between the findings; only the checker's lines belong there.
+        import subprocess, sys
+        root = tree({"ventures/g/check.mjs": FAILING.replace("Usage: node check.mjs <site-url> [--json]", "CHILD-NOISE")})
+        out = subprocess.run([sys.executable, cue.__file__, "--root", str(root)], capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0)
+        self.assertNotIn("CHILD-NOISE", out.stdout + out.stderr)
+        self.assertIn("1 URL-checker CLI(s) run", out.stdout)
+
+    def test_help_names_what_the_check_does(self):
+        import contextlib, io
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf), self.assertRaises(SystemExit):
+            cue.main(["--help"])
+        self.assertIn("exits 0 when its target cannot be reached", buf.getvalue())
+
 
 if __name__ == "__main__":
     unittest.main()

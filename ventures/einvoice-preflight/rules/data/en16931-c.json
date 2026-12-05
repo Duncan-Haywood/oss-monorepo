@@ -1,0 +1,1374 @@
+[
+  {
+    "id": "BR-01",
+    "source": "en16931",
+    "terms": [
+      "BT-24"
+    ],
+    "en": {
+      "title": "The specification identifier is missing",
+      "meaning": "Every EN 16931 invoice must say which specification it follows in the Specification identifier (BT-24). Validators and receiving platforms read this value to pick the rule set, so an invoice without it cannot be checked or routed.",
+      "causes": [
+        "The software leaves cbc:CustomizationID out because older UBL invoices did not need it.",
+        "The element is present but empty or holds only spaces, which the rule counts as missing.",
+        "In CII the value was written outside ram:GuidelineSpecifiedDocumentContextParameter, for example in the business process parameter."
+      ],
+      "fix": [
+        "Write the identifier of the specification you follow: urn:cen.eu:en16931:2017 for plain EN 16931, or the longer value your network or country requires (Peppol BIS Billing 3 and XRechnung each have their own).",
+        "In UBL put it in cbc:CustomizationID as the first business element after any cbc:UBLVersionID; in CII in ram:ID inside ram:GuidelineSpecifiedDocumentContextParameter.",
+        "Ask the receiver which value they expect if you are not sure; a wrong value is not caught by this rule but by the receiver's own rules."
+      ]
+    },
+    "de": {
+      "title": "Die Spezifikationskennung fehlt",
+      "meaning": "Jede Rechnung nach EN 16931 muss in der Spezifikationskennung (BT-24) angeben, welcher Spezifikation sie folgt. Validatoren und empfangende Plattformen wählen anhand dieses Werts das Regelwerk, eine Rechnung ohne ihn kann weder geprüft noch zugestellt werden.",
+      "causes": [
+        "Die Software lässt cbc:CustomizationID weg, weil ältere UBL-Rechnungen das Element nicht brauchten.",
+        "Das Element ist vorhanden, aber leer oder enthält nur Leerzeichen; die Regel wertet das als fehlend.",
+        "In CII steht der Wert nicht in ram:GuidelineSpecifiedDocumentContextParameter, sondern zum Beispiel im Geschäftsprozess-Parameter."
+      ],
+      "fix": [
+        "Tragen Sie die Kennung der Spezifikation ein, der Sie folgen: urn:cen.eu:en16931:2017 für reine EN 16931 oder den längeren Wert, den Ihr Netzwerk oder Land verlangt (Peppol BIS Billing 3 und XRechnung haben jeweils einen eigenen).",
+        "In UBL gehört sie in cbc:CustomizationID als erstes fachliches Element nach einem etwaigen cbc:UBLVersionID; in CII in ram:ID innerhalb von ram:GuidelineSpecifiedDocumentContextParameter.",
+        "Fragen Sie im Zweifel den Empfänger, welchen Wert er erwartet; einen falschen Wert erkennt nicht diese Regel, sondern das Regelwerk des Empfängers."
+      ]
+    },
+    "fr": {
+      "title": "L'identifiant de spécification est absent",
+      "meaning": "Toute facture EN 16931 doit indiquer la spécification qu'elle suit dans l'identifiant de spécification (BT-24). Les validateurs et les plateformes de réception lisent cette valeur pour choisir les règles à appliquer ; sans elle, la facture ne peut être ni contrôlée ni acheminée.",
+      "causes": [
+        "Le logiciel omet cbc:CustomizationID parce que les anciennes factures UBL n'en avaient pas besoin.",
+        "L'élément est présent mais vide ou ne contient que des espaces, ce que la règle compte comme absent.",
+        "En CII, la valeur est écrite hors de ram:GuidelineSpecifiedDocumentContextParameter, par exemple dans le paramètre de processus métier."
+      ],
+      "fix": [
+        "Indiquez l'identifiant de la spécification suivie : urn:cen.eu:en16931:2017 pour EN 16931 seule, ou la valeur plus longue exigée par votre réseau ou votre pays (Peppol BIS Billing 3 et XRechnung ont chacun la leur).",
+        "En UBL, placez-le dans cbc:CustomizationID, premier élément métier après un éventuel cbc:UBLVersionID ; en CII, dans ram:ID à l'intérieur de ram:GuidelineSpecifiedDocumentContextParameter.",
+        "En cas de doute, demandez au destinataire la valeur attendue ; une valeur erronée n'est pas détectée par cette règle mais par les règles du destinataire."
+      ]
+    },
+    "nl": {
+      "title": "De specificatie-identificatie ontbreekt",
+      "meaning": "Elke factuur volgens EN 16931 moet in de specificatie-identificatie (BT-24) vermelden welke specificatie ze volgt. Validators en ontvangende platformen kiezen met deze waarde de regels, dus een factuur zonder deze waarde kan niet worden gecontroleerd of afgeleverd.",
+      "causes": [
+        "De software laat cbc:CustomizationID weg omdat oudere UBL-facturen het element niet nodig hadden.",
+        "Het element staat er wel, maar is leeg of bevat alleen spaties; de regel telt dat als ontbrekend.",
+        "In CII staat de waarde buiten ram:GuidelineSpecifiedDocumentContextParameter, bijvoorbeeld in de parameter voor het bedrijfsproces."
+      ],
+      "fix": [
+        "Vul de identificatie in van de specificatie die u volgt: urn:cen.eu:en16931:2017 voor gewone EN 16931, of de langere waarde die uw netwerk of land vraagt (Peppol BIS Billing 3 en XRechnung hebben elk een eigen waarde).",
+        "Zet ze in UBL in cbc:CustomizationID als eerste inhoudelijke element na een eventueel cbc:UBLVersionID; in CII in ram:ID binnen ram:GuidelineSpecifiedDocumentContextParameter.",
+        "Vraag bij twijfel de ontvanger welke waarde hij verwacht; een verkeerde waarde vangt niet deze regel op, maar de regels van de ontvanger."
+      ]
+    },
+    "ubl": "<cbc:CustomizationID>urn:cen.eu:en16931:2017</cbc:CustomizationID>",
+    "cii": "<rsm:ExchangedDocumentContext>\n  <ram:GuidelineSpecifiedDocumentContextParameter>\n    <ram:ID>urn:cen.eu:en16931:2017</ram:ID>\n  </ram:GuidelineSpecifiedDocumentContextParameter>\n</rsm:ExchangedDocumentContext>"
+  },
+  {
+    "id": "BR-02",
+    "source": "en16931",
+    "terms": [
+      "BT-1"
+    ],
+    "en": {
+      "title": "The invoice number is missing",
+      "meaning": "Every invoice and credit note must carry its own number (BT-1). It is the number the buyer books, quotes when paying and uses to match a credit note to the invoice it corrects. The rule fails when the element is absent, empty or only spaces.",
+      "causes": [
+        "The number is assigned after export, so the file was written with an empty field.",
+        "The number was put in another element, such as the order reference (BT-13) or a note.",
+        "In CII the number was written outside rsm:ExchangedDocument, for example in a line's document reference."
+      ],
+      "fix": [
+        "Assign the number before the file is created and write it in cbc:ID directly under the Invoice or CreditNote root (UBL) or in ram:ID inside rsm:ExchangedDocument (CII).",
+        "Use the same number that appears on the PDF or paper copy, so the two can be matched.",
+        "Keep numbers unique: a resent invoice keeps its number, a corrected one gets a new number and refers to the old one."
+      ]
+    },
+    "de": {
+      "title": "Die Rechnungsnummer fehlt",
+      "meaning": "Jede Rechnung und Gutschrift braucht ihre eigene Nummer (BT-1). Unter dieser Nummer bucht der Käufer, er gibt sie bei der Zahlung an und ordnet eine Gutschrift der korrigierten Rechnung zu. Die Regel schlägt fehl, wenn das Element fehlt, leer ist oder nur Leerzeichen enthält.",
+      "causes": [
+        "Die Nummer wird erst nach dem Export vergeben, die Datei wurde also mit leerem Feld geschrieben.",
+        "Die Nummer steht in einem anderen Element, etwa der Bestellreferenz (BT-13) oder einer Bemerkung.",
+        "In CII steht die Nummer außerhalb von rsm:ExchangedDocument, zum Beispiel in einer Dokumentreferenz einer Position."
+      ],
+      "fix": [
+        "Vergeben Sie die Nummer, bevor die Datei erzeugt wird, und schreiben Sie sie in cbc:ID direkt unter dem Wurzelelement Invoice oder CreditNote (UBL) oder in ram:ID innerhalb von rsm:ExchangedDocument (CII).",
+        "Verwenden Sie dieselbe Nummer wie auf der PDF- oder Papierfassung, damit beide zusammenpassen.",
+        "Halten Sie Nummern eindeutig: Eine erneut gesendete Rechnung behält ihre Nummer, eine korrigierte bekommt eine neue und verweist auf die alte."
+      ]
+    },
+    "fr": {
+      "title": "Le numéro de facture est absent",
+      "meaning": "Toute facture et tout avoir doivent porter leur propre numéro (BT-1). C'est le numéro que l'acheteur comptabilise, qu'il rappelle en payant et qui relie un avoir à la facture qu'il corrige. La règle échoue si l'élément est absent, vide ou ne contient que des espaces.",
+      "causes": [
+        "Le numéro est attribué après l'export, si bien que le fichier a été écrit avec un champ vide.",
+        "Le numéro a été placé dans un autre élément, comme la référence de commande (BT-13) ou une note.",
+        "En CII, le numéro est écrit hors de rsm:ExchangedDocument, par exemple dans une référence de document d'une ligne."
+      ],
+      "fix": [
+        "Attribuez le numéro avant de créer le fichier et écrivez-le dans cbc:ID directement sous la racine Invoice ou CreditNote (UBL) ou dans ram:ID à l'intérieur de rsm:ExchangedDocument (CII).",
+        "Utilisez le même numéro que sur la version PDF ou papier, pour que les deux se rapprochent.",
+        "Gardez des numéros uniques : une facture renvoyée garde son numéro, une facture corrigée en reçoit un nouveau et renvoie à l'ancienne."
+      ]
+    },
+    "nl": {
+      "title": "Het factuurnummer ontbreekt",
+      "meaning": "Elke factuur en creditnota moet een eigen nummer (BT-1) hebben. Met dat nummer boekt de koper, vermeldt hij het bij betaling en koppelt hij een creditnota aan de factuur die ze corrigeert. De regel faalt als het element ontbreekt, leeg is of alleen spaties bevat.",
+      "causes": [
+        "Het nummer wordt pas na de export toegekend, dus het bestand is met een leeg veld geschreven.",
+        "Het nummer staat in een ander element, zoals de orderreferentie (BT-13) of een opmerking.",
+        "In CII staat het nummer buiten rsm:ExchangedDocument, bijvoorbeeld in een documentreferentie van een regel."
+      ],
+      "fix": [
+        "Ken het nummer toe voordat het bestand wordt gemaakt en schrijf het in cbc:ID direct onder de root Invoice of CreditNote (UBL) of in ram:ID binnen rsm:ExchangedDocument (CII).",
+        "Gebruik hetzelfde nummer als op de pdf- of papieren versie, zodat beide bij elkaar passen.",
+        "Houd nummers uniek: een opnieuw verzonden factuur houdt haar nummer, een gecorrigeerde krijgt een nieuw nummer en verwijst naar de oude."
+      ]
+    },
+    "ubl": "<cbc:ID>INV-2026-0042</cbc:ID>",
+    "cii": "<rsm:ExchangedDocument>\n  <ram:ID>INV-2026-0042</ram:ID>\n  <ram:TypeCode>380</ram:TypeCode>\n  <ram:IssueDateTime>\n    <udt:DateTimeString format=\"102\">20260824</udt:DateTimeString>\n  </ram:IssueDateTime>\n</rsm:ExchangedDocument>"
+  },
+  {
+    "id": "BR-03",
+    "source": "en16931",
+    "terms": [
+      "BT-2"
+    ],
+    "en": {
+      "title": "The invoice issue date is missing",
+      "meaning": "Every invoice must carry its issue date (BT-2). VAT periods, payment terms and archiving deadlines all start from it. In CII the rule only counts a date written with format=\"102\", so a date without that attribute fails it even though a date is there.",
+      "causes": [
+        "The date element was left out or written empty by the export.",
+        "In CII the udt:DateTimeString has no format=\"102\" attribute, or another format code, which the rule does not accept.",
+        "The date was put in the tax point date (BT-7) or the due date (BT-9) instead of the issue date."
+      ],
+      "fix": [
+        "In UBL write cbc:IssueDate as YYYY-MM-DD (for example 2026-08-24) directly under the root.",
+        "In CII write ram:IssueDateTime in rsm:ExchangedDocument with udt:DateTimeString format=\"102\" and the date as YYYYMMDD (20260824).",
+        "Use the date printed on the human-readable invoice, not the export or send date."
+      ]
+    },
+    "de": {
+      "title": "Das Rechnungsdatum fehlt",
+      "meaning": "Jede Rechnung braucht ihr Ausstellungsdatum (BT-2). Umsatzsteuerzeitraum, Zahlungsziel und Aufbewahrungsfristen beginnen damit. In CII zählt die Regel nur ein Datum mit format=\"102\"; ein Datum ohne dieses Attribut lässt sie also scheitern, obwohl ein Datum dasteht.",
+      "causes": [
+        "Das Datumselement fehlt oder wurde vom Export leer geschrieben.",
+        "In CII hat udt:DateTimeString kein Attribut format=\"102\" oder einen anderen Formatcode, den die Regel nicht annimmt.",
+        "Das Datum steht im Steuerzeitpunkt (BT-7) oder im Fälligkeitsdatum (BT-9) statt im Rechnungsdatum."
+      ],
+      "fix": [
+        "In UBL schreiben Sie cbc:IssueDate als JJJJ-MM-TT (zum Beispiel 2026-08-24) direkt unter das Wurzelelement.",
+        "In CII schreiben Sie ram:IssueDateTime in rsm:ExchangedDocument mit udt:DateTimeString format=\"102\" und dem Datum als JJJJMMTT (20260824).",
+        "Verwenden Sie das Datum der lesbaren Rechnung, nicht das Export- oder Versanddatum."
+      ]
+    },
+    "fr": {
+      "title": "La date d'émission de la facture est absente",
+      "meaning": "Toute facture doit porter sa date d'émission (BT-2). Les périodes de TVA, les délais de paiement et la durée de conservation en partent. En CII, la règle ne compte qu'une date écrite avec format=\"102\" : une date sans cet attribut la fait échouer, même si elle est présente.",
+      "causes": [
+        "L'élément de date a été omis ou écrit vide par l'export.",
+        "En CII, udt:DateTimeString n'a pas d'attribut format=\"102\", ou un autre code de format que la règle n'accepte pas.",
+        "La date a été placée dans la date d'exigibilité de la TVA (BT-7) ou la date d'échéance (BT-9) au lieu de la date d'émission."
+      ],
+      "fix": [
+        "En UBL, écrivez cbc:IssueDate au format AAAA-MM-JJ (par exemple 2026-08-24) directement sous la racine.",
+        "En CII, écrivez ram:IssueDateTime dans rsm:ExchangedDocument avec udt:DateTimeString format=\"102\" et la date au format AAAAMMJJ (20260824).",
+        "Utilisez la date imprimée sur la facture lisible, pas la date d'export ou d'envoi."
+      ]
+    },
+    "nl": {
+      "title": "De factuurdatum ontbreekt",
+      "meaning": "Elke factuur moet haar uitgiftedatum (BT-2) vermelden. Btw-periode, betalingstermijn en bewaartermijn beginnen ermee. In CII telt de regel alleen een datum met format=\"102\", dus een datum zonder dat attribuut laat haar falen, ook al staat er een datum.",
+      "causes": [
+        "Het datumelement is weggelaten of leeg geschreven door de export.",
+        "In CII heeft udt:DateTimeString geen attribuut format=\"102\", of een andere formaatcode die de regel niet aanvaardt.",
+        "De datum staat in de datum van belastbaarheid (BT-7) of de vervaldatum (BT-9) in plaats van in de factuurdatum."
+      ],
+      "fix": [
+        "Schrijf in UBL cbc:IssueDate als JJJJ-MM-DD (bijvoorbeeld 2026-08-24) direct onder de root.",
+        "Schrijf in CII ram:IssueDateTime in rsm:ExchangedDocument met udt:DateTimeString format=\"102\" en de datum als JJJJMMDD (20260824).",
+        "Gebruik de datum op de leesbare factuur, niet de export- of verzenddatum."
+      ]
+    },
+    "ubl": "<cbc:IssueDate>2026-08-24</cbc:IssueDate>",
+    "cii": "<ram:IssueDateTime>\n  <udt:DateTimeString format=\"102\">20260824</udt:DateTimeString>\n</ram:IssueDateTime>"
+  },
+  {
+    "id": "BR-04",
+    "source": "en16931",
+    "terms": [
+      "BT-3"
+    ],
+    "en": {
+      "title": "The invoice type code is missing",
+      "meaning": "Every invoice must say what kind of document it is with a type code (BT-3) from the UNTDID 1001 list: 380 for a commercial invoice, 381 for a credit note, 384 for a corrected invoice, 389 for self-billing and others. The receiver books an invoice and a credit note in opposite directions, so the code cannot be guessed.",
+      "causes": [
+        "The export leaves the code out because the document type is implied by the template.",
+        "A UBL CreditNote was written with cbc:InvoiceTypeCode, or an Invoice with cbc:CreditNoteTypeCode, and the element ended up empty.",
+        "In CII the code was put in a line or in ram:IncludedNote instead of ram:TypeCode in rsm:ExchangedDocument."
+      ],
+      "fix": [
+        "In a UBL Invoice write cbc:InvoiceTypeCode (usually 380); in a UBL CreditNote write cbc:CreditNoteTypeCode (usually 381).",
+        "In CII write ram:TypeCode inside rsm:ExchangedDocument.",
+        "Pick the code from what the document is, not from its sign: a credit note is 381 with positive amounts, not 380 with negative ones."
+      ]
+    },
+    "de": {
+      "title": "Der Rechnungsartcode fehlt",
+      "meaning": "Jede Rechnung muss mit einem Code (BT-3) aus der Liste UNTDID 1001 angeben, welche Art Dokument sie ist: 380 für eine Handelsrechnung, 381 für eine Gutschrift (Rechnungskorrektur), 384 für eine korrigierte Rechnung, 389 für eine Gutschrift im Sinne der Selbstfakturierung und weitere. Der Käufer bucht Rechnung und Gutschrift in entgegengesetzte Richtungen, der Code lässt sich also nicht erraten.",
+      "causes": [
+        "Der Export lässt den Code weg, weil die Dokumentart sich aus der Vorlage ergibt.",
+        "Eine UBL-CreditNote wurde mit cbc:InvoiceTypeCode oder eine Invoice mit cbc:CreditNoteTypeCode geschrieben, und das Element blieb leer.",
+        "In CII steht der Code in einer Position oder in ram:IncludedNote statt in ram:TypeCode in rsm:ExchangedDocument."
+      ],
+      "fix": [
+        "In einer UBL-Invoice schreiben Sie cbc:InvoiceTypeCode (meist 380), in einer UBL-CreditNote cbc:CreditNoteTypeCode (meist 381).",
+        "In CII schreiben Sie ram:TypeCode in rsm:ExchangedDocument.",
+        "Wählen Sie den Code nach der Art des Dokuments, nicht nach dem Vorzeichen: Eine Gutschrift ist 381 mit positiven Beträgen, nicht 380 mit negativen."
+      ]
+    },
+    "fr": {
+      "title": "Le code de type de facture est absent",
+      "meaning": "Toute facture doit indiquer le type de document par un code (BT-3) de la liste UNTDID 1001 : 380 pour une facture commerciale, 381 pour un avoir, 384 pour une facture rectificative, 389 pour l'autofacturation, entre autres. Le destinataire comptabilise une facture et un avoir en sens inverse : le code ne peut pas être deviné.",
+      "causes": [
+        "L'export omet le code parce que le type de document découle du modèle.",
+        "Un CreditNote UBL a été écrit avec cbc:InvoiceTypeCode, ou une Invoice avec cbc:CreditNoteTypeCode, et l'élément est resté vide.",
+        "En CII, le code est placé dans une ligne ou dans ram:IncludedNote au lieu de ram:TypeCode dans rsm:ExchangedDocument."
+      ],
+      "fix": [
+        "Dans une Invoice UBL, écrivez cbc:InvoiceTypeCode (le plus souvent 380) ; dans un CreditNote UBL, cbc:CreditNoteTypeCode (le plus souvent 381).",
+        "En CII, écrivez ram:TypeCode dans rsm:ExchangedDocument.",
+        "Choisissez le code selon la nature du document, pas selon son signe : un avoir est un 381 aux montants positifs, pas un 380 aux montants négatifs."
+      ]
+    },
+    "nl": {
+      "title": "De factuurtypecode ontbreekt",
+      "meaning": "Elke factuur moet met een code (BT-3) uit de lijst UNTDID 1001 vermelden wat voor document ze is: 380 voor een handelsfactuur, 381 voor een creditnota, 384 voor een gecorrigeerde factuur, 389 voor selfbilling en andere. De koper boekt een factuur en een creditnota in tegengestelde richting, dus de code valt niet te raden.",
+      "causes": [
+        "De export laat de code weg omdat het documenttype uit het sjabloon volgt.",
+        "Een UBL-CreditNote is geschreven met cbc:InvoiceTypeCode, of een Invoice met cbc:CreditNoteTypeCode, en het element bleef leeg.",
+        "In CII staat de code in een regel of in ram:IncludedNote in plaats van in ram:TypeCode in rsm:ExchangedDocument."
+      ],
+      "fix": [
+        "Schrijf in een UBL-Invoice cbc:InvoiceTypeCode (meestal 380), in een UBL-CreditNote cbc:CreditNoteTypeCode (meestal 381).",
+        "Schrijf in CII ram:TypeCode in rsm:ExchangedDocument.",
+        "Kies de code naar wat het document is, niet naar het teken: een creditnota is 381 met positieve bedragen, geen 380 met negatieve."
+      ]
+    },
+    "ubl": "<cbc:InvoiceTypeCode>380</cbc:InvoiceTypeCode>\n<!-- in a CreditNote: <cbc:CreditNoteTypeCode>381</cbc:CreditNoteTypeCode> -->",
+    "cii": "<rsm:ExchangedDocument>\n  <ram:ID>INV-2026-0042</ram:ID>\n  <ram:TypeCode>380</ram:TypeCode>\n  <ram:IssueDateTime>\n    <udt:DateTimeString format=\"102\">20260824</udt:DateTimeString>\n  </ram:IssueDateTime>\n</rsm:ExchangedDocument>"
+  },
+  {
+    "id": "BR-05",
+    "source": "en16931",
+    "terms": [
+      "BT-5"
+    ],
+    "en": {
+      "title": "The invoice currency code is missing",
+      "meaning": "Every invoice must state the currency of its amounts (BT-5) as an ISO 4217 code such as EUR, CHF or PLN. Without it, no amount on the invoice can be read. The currency attribute on each amount does not replace this element.",
+      "causes": [
+        "The export writes currencyID on every amount but leaves out the document currency element.",
+        "The code was written as a symbol or name (€, Euro) and then dropped as invalid by a later step.",
+        "In CII the code was put in ram:TaxCurrencyCode (BT-6) instead of ram:InvoiceCurrencyCode."
+      ],
+      "fix": [
+        "In UBL write cbc:DocumentCurrencyCode under the root, after cbc:Note and the dates.",
+        "In CII write ram:InvoiceCurrencyCode inside ram:ApplicableHeaderTradeSettlement.",
+        "Use the three-letter ISO code, in capitals, and the same code on every amount's currencyID in UBL."
+      ]
+    },
+    "de": {
+      "title": "Der Währungscode der Rechnung fehlt",
+      "meaning": "Jede Rechnung muss die Währung ihrer Beträge (BT-5) als ISO-4217-Code angeben, etwa EUR, CHF oder PLN. Ohne ihn lässt sich kein Betrag der Rechnung lesen. Das Währungsattribut an den einzelnen Beträgen ersetzt dieses Element nicht.",
+      "causes": [
+        "Der Export schreibt currencyID an jeden Betrag, lässt aber das Element für die Rechnungswährung weg.",
+        "Der Code wurde als Symbol oder Name geschrieben (€, Euro) und von einem späteren Schritt als ungültig verworfen.",
+        "In CII steht der Code in ram:TaxCurrencyCode (BT-6) statt in ram:InvoiceCurrencyCode."
+      ],
+      "fix": [
+        "In UBL schreiben Sie cbc:DocumentCurrencyCode unter das Wurzelelement, nach cbc:Note und den Datumsangaben.",
+        "In CII schreiben Sie ram:InvoiceCurrencyCode in ram:ApplicableHeaderTradeSettlement.",
+        "Verwenden Sie den dreistelligen ISO-Code in Großbuchstaben und in UBL denselben Code in currencyID jedes Betrags."
+      ]
+    },
+    "fr": {
+      "title": "Le code devise de la facture est absent",
+      "meaning": "Toute facture doit indiquer la devise de ses montants (BT-5) par un code ISO 4217 comme EUR, CHF ou PLN. Sans lui, aucun montant de la facture n'est lisible. L'attribut de devise de chaque montant ne remplace pas cet élément.",
+      "causes": [
+        "L'export écrit currencyID sur chaque montant mais omet l'élément de devise du document.",
+        "Le code a été écrit comme symbole ou nom (€, Euro) puis supprimé comme invalide par une étape ultérieure.",
+        "En CII, le code est placé dans ram:TaxCurrencyCode (BT-6) au lieu de ram:InvoiceCurrencyCode."
+      ],
+      "fix": [
+        "En UBL, écrivez cbc:DocumentCurrencyCode sous la racine, après cbc:Note et les dates.",
+        "En CII, écrivez ram:InvoiceCurrencyCode dans ram:ApplicableHeaderTradeSettlement.",
+        "Utilisez le code ISO à trois lettres, en majuscules, et en UBL le même code dans le currencyID de chaque montant."
+      ]
+    },
+    "nl": {
+      "title": "De valutacode van de factuur ontbreekt",
+      "meaning": "Elke factuur moet de munteenheid van haar bedragen (BT-5) vermelden als ISO 4217-code, zoals EUR, CHF of PLN. Zonder die code is geen enkel bedrag op de factuur leesbaar. Het valuta-attribuut bij elk bedrag vervangt dit element niet.",
+      "causes": [
+        "De export schrijft currencyID bij elk bedrag, maar laat het element voor de factuurvaluta weg.",
+        "De code is als symbool of naam geschreven (€, Euro) en daarna door een latere stap als ongeldig geschrapt.",
+        "In CII staat de code in ram:TaxCurrencyCode (BT-6) in plaats van in ram:InvoiceCurrencyCode."
+      ],
+      "fix": [
+        "Schrijf in UBL cbc:DocumentCurrencyCode onder de root, na cbc:Note en de datums.",
+        "Schrijf in CII ram:InvoiceCurrencyCode in ram:ApplicableHeaderTradeSettlement.",
+        "Gebruik de ISO-code van drie letters, in hoofdletters, en in UBL dezelfde code in de currencyID van elk bedrag."
+      ]
+    },
+    "ubl": "<cbc:DocumentCurrencyCode>EUR</cbc:DocumentCurrencyCode>",
+    "cii": "<ram:ApplicableHeaderTradeSettlement>\n  <ram:InvoiceCurrencyCode>EUR</ram:InvoiceCurrencyCode>\n</ram:ApplicableHeaderTradeSettlement>"
+  },
+  {
+    "id": "BR-06",
+    "source": "en16931",
+    "terms": [
+      "BT-27"
+    ],
+    "en": {
+      "title": "The seller's legal name is missing",
+      "meaning": "Every invoice must give the seller's name (BT-27), the full name under which the business is registered. In UBL the rule reads only cac:PartyLegalEntity/cbc:RegistrationName: a trading name in cac:PartyName does not satisfy it, which is the usual reason it fires on an invoice that plainly shows the seller.",
+      "causes": [
+        "The UBL file has the name in cac:PartyName/cbc:Name but no cac:PartyLegalEntity, or that element has only a company id.",
+        "The seller's master data has a trading name but the legal name field is empty.",
+        "In CII ram:Name of ram:SellerTradeParty was left out or put in the trading name (ram:SpecifiedLegalOrganization/ram:TradingBusinessName)."
+      ],
+      "fix": [
+        "In UBL add cac:PartyLegalEntity with cbc:RegistrationName to the seller's cac:Party (after cac:PartyTaxScheme), keeping cac:PartyName for the trading name if you use one.",
+        "In CII write ram:Name directly in ram:SellerTradeParty.",
+        "Use the name as registered, including the legal form (GmbH, SARL, BV)."
+      ]
+    },
+    "de": {
+      "title": "Der Name des Verkäufers fehlt",
+      "meaning": "Jede Rechnung muss den Namen des Verkäufers (BT-27) angeben, also den vollständigen Namen, unter dem das Unternehmen eingetragen ist. In UBL liest die Regel nur cac:PartyLegalEntity/cbc:RegistrationName: Ein Handelsname in cac:PartyName genügt nicht, und das ist der übliche Grund, warum sie bei einer Rechnung anschlägt, auf der der Verkäufer deutlich zu sehen ist.",
+      "causes": [
+        "Die UBL-Datei hat den Namen in cac:PartyName/cbc:Name, aber kein cac:PartyLegalEntity, oder dieses Element enthält nur eine Registernummer.",
+        "In den Stammdaten des Verkäufers ist ein Handelsname gepflegt, das Feld für den eingetragenen Namen ist leer.",
+        "In CII fehlt ram:Name in ram:SellerTradeParty oder steht im Handelsnamen (ram:SpecifiedLegalOrganization/ram:TradingBusinessName)."
+      ],
+      "fix": [
+        "In UBL ergänzen Sie in cac:Party des Verkäufers cac:PartyLegalEntity mit cbc:RegistrationName (nach cac:PartyTaxScheme) und behalten cac:PartyName für einen etwaigen Handelsnamen.",
+        "In CII schreiben Sie ram:Name direkt in ram:SellerTradeParty.",
+        "Verwenden Sie den eingetragenen Namen mit Rechtsform (GmbH, SARL, BV)."
+      ]
+    },
+    "fr": {
+      "title": "La raison sociale du vendeur est absente",
+      "meaning": "Toute facture doit indiquer le nom du vendeur (BT-27), c'est-à-dire la dénomination sous laquelle l'entreprise est immatriculée. En UBL, la règle ne lit que cac:PartyLegalEntity/cbc:RegistrationName : un nom commercial dans cac:PartyName ne suffit pas, et c'est la raison habituelle pour laquelle elle se déclenche sur une facture où le vendeur figure pourtant clairement.",
+      "causes": [
+        "Le fichier UBL porte le nom dans cac:PartyName/cbc:Name mais pas de cac:PartyLegalEntity, ou cet élément ne contient qu'un identifiant d'entreprise.",
+        "La fiche du vendeur contient un nom commercial mais le champ de raison sociale est vide.",
+        "En CII, ram:Name de ram:SellerTradeParty est omis ou placé dans le nom commercial (ram:SpecifiedLegalOrganization/ram:TradingBusinessName)."
+      ],
+      "fix": [
+        "En UBL, ajoutez cac:PartyLegalEntity avec cbc:RegistrationName dans le cac:Party du vendeur (après cac:PartyTaxScheme), en gardant cac:PartyName pour un éventuel nom commercial.",
+        "En CII, écrivez ram:Name directement dans ram:SellerTradeParty.",
+        "Utilisez la dénomination immatriculée, forme juridique comprise (GmbH, SARL, BV)."
+      ]
+    },
+    "nl": {
+      "title": "De naam van de verkoper ontbreekt",
+      "meaning": "Elke factuur moet de naam van de verkoper (BT-27) vermelden: de volledige naam waaronder de onderneming is ingeschreven. In UBL leest de regel alleen cac:PartyLegalEntity/cbc:RegistrationName: een handelsnaam in cac:PartyName volstaat niet, en dat is de gewone reden waarom ze afgaat op een factuur waarop de verkoper duidelijk te zien is.",
+      "causes": [
+        "Het UBL-bestand heeft de naam in cac:PartyName/cbc:Name, maar geen cac:PartyLegalEntity, of dat element bevat alleen een ondernemingsnummer.",
+        "In de stamgegevens van de verkoper staat een handelsnaam, maar het veld voor de officiële naam is leeg.",
+        "In CII ontbreekt ram:Name in ram:SellerTradeParty of staat hij in de handelsnaam (ram:SpecifiedLegalOrganization/ram:TradingBusinessName)."
+      ],
+      "fix": [
+        "Voeg in UBL cac:PartyLegalEntity met cbc:RegistrationName toe aan de cac:Party van de verkoper (na cac:PartyTaxScheme) en houd cac:PartyName voor een eventuele handelsnaam.",
+        "Schrijf in CII ram:Name direct in ram:SellerTradeParty.",
+        "Gebruik de ingeschreven naam met rechtsvorm (GmbH, SARL, BV)."
+      ]
+    },
+    "ubl": "<cac:PartyLegalEntity>\n  <cbc:RegistrationName>Supplier GmbH</cbc:RegistrationName>\n</cac:PartyLegalEntity>",
+    "cii": "<ram:SellerTradeParty>\n  <ram:Name>Supplier GmbH</ram:Name>\n</ram:SellerTradeParty>"
+  },
+  {
+    "id": "BR-07",
+    "source": "en16931",
+    "terms": [
+      "BT-44"
+    ],
+    "en": {
+      "title": "The buyer's legal name is missing",
+      "meaning": "Every invoice must give the buyer's name (BT-44), the full name under which the customer is registered. As for the seller, UBL reads only cac:PartyLegalEntity/cbc:RegistrationName of the buyer, so a name in cac:PartyName alone fails the rule.",
+      "causes": [
+        "The UBL file names the buyer in cac:PartyName/cbc:Name and has no cac:PartyLegalEntity for the buyer.",
+        "The customer record holds a contact person's name but no company name.",
+        "In CII ram:Name of ram:BuyerTradeParty is missing or empty."
+      ],
+      "fix": [
+        "In UBL add cac:PartyLegalEntity with cbc:RegistrationName to the buyer's cac:Party in cac:AccountingCustomerParty.",
+        "In CII write ram:Name directly in ram:BuyerTradeParty.",
+        "For a private person, write their full name; for a business, the registered name with its legal form."
+      ]
+    },
+    "de": {
+      "title": "Der Name des Käufers fehlt",
+      "meaning": "Jede Rechnung muss den Namen des Käufers (BT-44) angeben, also den vollständigen Namen, unter dem der Kunde eingetragen ist. Wie beim Verkäufer liest UBL nur cac:PartyLegalEntity/cbc:RegistrationName des Käufers; ein Name allein in cac:PartyName lässt die Regel scheitern.",
+      "causes": [
+        "Die UBL-Datei nennt den Käufer in cac:PartyName/cbc:Name und hat für ihn kein cac:PartyLegalEntity.",
+        "Im Kundenstamm steht der Name eines Ansprechpartners, aber kein Firmenname.",
+        "In CII fehlt ram:Name in ram:BuyerTradeParty oder ist leer."
+      ],
+      "fix": [
+        "In UBL ergänzen Sie cac:PartyLegalEntity mit cbc:RegistrationName in cac:Party des Käufers in cac:AccountingCustomerParty.",
+        "In CII schreiben Sie ram:Name direkt in ram:BuyerTradeParty.",
+        "Bei einer Privatperson ihr vollständiger Name, bei einem Unternehmen der eingetragene Name mit Rechtsform."
+      ]
+    },
+    "fr": {
+      "title": "Le nom de l'acheteur est absent",
+      "meaning": "Toute facture doit indiquer le nom de l'acheteur (BT-44), c'est-à-dire la dénomination sous laquelle le client est immatriculé. Comme pour le vendeur, UBL ne lit que cac:PartyLegalEntity/cbc:RegistrationName de l'acheteur : un nom seulement dans cac:PartyName fait échouer la règle.",
+      "causes": [
+        "Le fichier UBL nomme l'acheteur dans cac:PartyName/cbc:Name et n'a pas de cac:PartyLegalEntity pour lui.",
+        "La fiche client contient le nom d'un interlocuteur mais pas de raison sociale.",
+        "En CII, ram:Name de ram:BuyerTradeParty est absent ou vide."
+      ],
+      "fix": [
+        "En UBL, ajoutez cac:PartyLegalEntity avec cbc:RegistrationName dans le cac:Party de l'acheteur, dans cac:AccountingCustomerParty.",
+        "En CII, écrivez ram:Name directement dans ram:BuyerTradeParty.",
+        "Pour un particulier, son nom complet ; pour une entreprise, sa dénomination avec la forme juridique."
+      ]
+    },
+    "nl": {
+      "title": "De naam van de koper ontbreekt",
+      "meaning": "Elke factuur moet de naam van de koper (BT-44) vermelden: de volledige naam waaronder de klant is ingeschreven. Net als bij de verkoper leest UBL alleen cac:PartyLegalEntity/cbc:RegistrationName van de koper, dus een naam alleen in cac:PartyName laat de regel falen.",
+      "causes": [
+        "Het UBL-bestand noemt de koper in cac:PartyName/cbc:Name en heeft voor hem geen cac:PartyLegalEntity.",
+        "In de klantgegevens staat de naam van een contactpersoon, maar geen bedrijfsnaam.",
+        "In CII ontbreekt ram:Name in ram:BuyerTradeParty of is hij leeg."
+      ],
+      "fix": [
+        "Voeg in UBL cac:PartyLegalEntity met cbc:RegistrationName toe aan de cac:Party van de koper in cac:AccountingCustomerParty.",
+        "Schrijf in CII ram:Name direct in ram:BuyerTradeParty.",
+        "Voor een particulier de volledige naam, voor een onderneming de ingeschreven naam met rechtsvorm."
+      ]
+    },
+    "ubl": "<cac:AccountingCustomerParty>\n  <cac:Party>\n    <cac:PartyLegalEntity>\n      <cbc:RegistrationName>Customer AG</cbc:RegistrationName>\n    </cac:PartyLegalEntity>\n  </cac:Party>\n</cac:AccountingCustomerParty>",
+    "cii": "<ram:BuyerTradeParty>\n  <ram:Name>Customer AG</ram:Name>\n</ram:BuyerTradeParty>"
+  },
+  {
+    "id": "BR-08",
+    "source": "en16931",
+    "terms": [
+      "BG-5"
+    ],
+    "en": {
+      "title": "The seller's postal address is missing",
+      "meaning": "Every invoice must contain the seller's postal address (BG-5). The rule checks only that the address group is there; its country code is BR-09. In CII a missing address also fires BR-09, because CII checks the country from the document root; in UBL it fires BR-08 alone.",
+      "causes": [
+        "The seller's address is printed in the PDF letterhead but not mapped into the XML.",
+        "The export writes the address only for the buyer or the delivery place.",
+        "In UBL the address was put in cac:PartyLegalEntity/cac:RegistrationAddress instead of cac:Party/cac:PostalAddress."
+      ],
+      "fix": [
+        "In UBL add cac:PostalAddress to the seller's cac:Party in cac:AccountingSupplierParty, with at least the country.",
+        "In CII add ram:PostalTradeAddress to ram:SellerTradeParty, with at least ram:CountryID.",
+        "Fill the street, city and post code too: many national rules (BR-DE-3 and BR-DE-4 in XRechnung, for example) require them."
+      ]
+    },
+    "de": {
+      "title": "Die Anschrift des Verkäufers fehlt",
+      "meaning": "Jede Rechnung muss die Postanschrift des Verkäufers (BG-5) enthalten. Die Regel prüft nur, dass die Adressgruppe vorhanden ist; der Ländercode ist BR-09. In CII löst eine fehlende Anschrift auch BR-09 aus, weil CII das Land vom Wurzelelement aus prüft; in UBL erscheint nur BR-08.",
+      "causes": [
+        "Die Anschrift des Verkäufers steht im Briefkopf der PDF, wird aber nicht ins XML übernommen.",
+        "Der Export schreibt die Anschrift nur für den Käufer oder den Lieferort.",
+        "In UBL steht die Anschrift in cac:PartyLegalEntity/cac:RegistrationAddress statt in cac:Party/cac:PostalAddress."
+      ],
+      "fix": [
+        "In UBL ergänzen Sie cac:PostalAddress in cac:Party des Verkäufers in cac:AccountingSupplierParty, mindestens mit dem Land.",
+        "In CII ergänzen Sie ram:PostalTradeAddress in ram:SellerTradeParty, mindestens mit ram:CountryID.",
+        "Füllen Sie auch Straße, Ort und Postleitzahl: Viele nationale Regeln (in XRechnung zum Beispiel BR-DE-3 und BR-DE-4) verlangen sie."
+      ]
+    },
+    "fr": {
+      "title": "L'adresse postale du vendeur est absente",
+      "meaning": "Toute facture doit contenir l'adresse postale du vendeur (BG-5). La règle vérifie seulement que le groupe d'adresse existe ; son code pays relève de BR-09. En CII, une adresse absente déclenche aussi BR-09, car CII contrôle le pays depuis la racine du document ; en UBL, seule BR-08 apparaît.",
+      "causes": [
+        "L'adresse du vendeur figure dans l'en-tête du PDF mais n'est pas reprise dans le XML.",
+        "L'export n'écrit l'adresse que pour l'acheteur ou le lieu de livraison.",
+        "En UBL, l'adresse a été placée dans cac:PartyLegalEntity/cac:RegistrationAddress au lieu de cac:Party/cac:PostalAddress."
+      ],
+      "fix": [
+        "En UBL, ajoutez cac:PostalAddress dans le cac:Party du vendeur, dans cac:AccountingSupplierParty, avec au moins le pays.",
+        "En CII, ajoutez ram:PostalTradeAddress dans ram:SellerTradeParty, avec au moins ram:CountryID.",
+        "Renseignez aussi la rue, la ville et le code postal : beaucoup de règles nationales (par exemple BR-DE-3 et BR-DE-4 pour XRechnung) les exigent."
+      ]
+    },
+    "nl": {
+      "title": "Het postadres van de verkoper ontbreekt",
+      "meaning": "Elke factuur moet het postadres van de verkoper (BG-5) bevatten. De regel controleert alleen of de adresgroep er is; de landcode is BR-09. In CII doet een ontbrekend adres ook BR-09 afgaan, omdat CII het land vanaf de root controleert; in UBL verschijnt alleen BR-08.",
+      "causes": [
+        "Het adres van de verkoper staat in de briefhoofding van de pdf, maar wordt niet in de XML overgenomen.",
+        "De export schrijft het adres alleen voor de koper of de leveringsplaats.",
+        "In UBL staat het adres in cac:PartyLegalEntity/cac:RegistrationAddress in plaats van in cac:Party/cac:PostalAddress."
+      ],
+      "fix": [
+        "Voeg in UBL cac:PostalAddress toe aan de cac:Party van de verkoper in cac:AccountingSupplierParty, minstens met het land.",
+        "Voeg in CII ram:PostalTradeAddress toe aan ram:SellerTradeParty, minstens met ram:CountryID.",
+        "Vul ook straat, plaats en postcode in: veel nationale regels (in XRechnung bijvoorbeeld BR-DE-3 en BR-DE-4) eisen ze."
+      ]
+    },
+    "ubl": "<cac:PostalAddress>\n  <cbc:StreetName>Hauptstrasse 1</cbc:StreetName>\n  <cbc:CityName>Berlin</cbc:CityName>\n  <cbc:PostalZone>10115</cbc:PostalZone>\n  <cac:Country>\n    <cbc:IdentificationCode>DE</cbc:IdentificationCode>\n  </cac:Country>\n</cac:PostalAddress>",
+    "cii": "<ram:PostalTradeAddress>\n  <ram:PostcodeCode>10115</ram:PostcodeCode>\n  <ram:LineOne>Hauptstrasse 1</ram:LineOne>\n  <ram:CityName>Berlin</ram:CityName>\n  <ram:CountryID>DE</ram:CountryID>\n</ram:PostalTradeAddress>"
+  },
+  {
+    "id": "BR-09",
+    "source": "en16931",
+    "terms": [
+      "BG-5",
+      "BT-40"
+    ],
+    "en": {
+      "title": "The seller's country code is missing",
+      "meaning": "The seller's postal address (BG-5) must contain a country code (BT-40), the two-letter ISO 3166-1 code such as DE, FR or BE. Receivers use it to tell domestic from cross-border invoices and to apply the right national rules. A country name in a free-text line does not count.",
+      "causes": [
+        "The address has street, city and post code but no country, because the seller is in the same country as most buyers.",
+        "The country was written as a name (Deutschland) in an address line.",
+        "In UBL cac:Country is there but cbc:IdentificationCode inside it is empty."
+      ],
+      "fix": [
+        "In UBL write cac:Country/cbc:IdentificationCode as the last element of the seller's cac:PostalAddress.",
+        "In CII write ram:CountryID as the last element of the seller's ram:PostalTradeAddress.",
+        "Use the two-letter code in capitals; Greece is GR in the address even though its VAT numbers start with EL."
+      ]
+    },
+    "de": {
+      "title": "Der Ländercode des Verkäufers fehlt",
+      "meaning": "Die Postanschrift des Verkäufers (BG-5) muss einen Ländercode (BT-40) enthalten, den zweistelligen Code nach ISO 3166-1 wie DE, FR oder BE. Empfänger unterscheiden damit inländische von grenzüberschreitenden Rechnungen und wenden die richtigen nationalen Regeln an. Ein Ländername in einer Adresszeile zählt nicht.",
+      "causes": [
+        "Die Anschrift hat Straße, Ort und Postleitzahl, aber kein Land, weil der Verkäufer im selben Land sitzt wie die meisten Käufer.",
+        "Das Land wurde als Name (Deutschland) in eine Adresszeile geschrieben.",
+        "In UBL ist cac:Country vorhanden, aber cbc:IdentificationCode darin ist leer."
+      ],
+      "fix": [
+        "In UBL schreiben Sie cac:Country/cbc:IdentificationCode als letztes Element in cac:PostalAddress des Verkäufers.",
+        "In CII schreiben Sie ram:CountryID als letztes Element in ram:PostalTradeAddress des Verkäufers.",
+        "Verwenden Sie den zweistelligen Code in Großbuchstaben; Griechenland ist in der Anschrift GR, auch wenn seine USt-IdNrn. mit EL beginnen."
+      ]
+    },
+    "fr": {
+      "title": "Le code pays du vendeur est absent",
+      "meaning": "L'adresse postale du vendeur (BG-5) doit contenir un code pays (BT-40), le code à deux lettres ISO 3166-1 comme DE, FR ou BE. Les destinataires s'en servent pour distinguer factures nationales et transfrontalières et appliquer les bonnes règles nationales. Un nom de pays dans une ligne d'adresse ne compte pas.",
+      "causes": [
+        "L'adresse comporte rue, ville et code postal mais pas de pays, parce que le vendeur est dans le même pays que la plupart de ses acheteurs.",
+        "Le pays a été écrit en toutes lettres (France) dans une ligne d'adresse.",
+        "En UBL, cac:Country est présent mais cbc:IdentificationCode y est vide."
+      ],
+      "fix": [
+        "En UBL, écrivez cac:Country/cbc:IdentificationCode comme dernier élément du cac:PostalAddress du vendeur.",
+        "En CII, écrivez ram:CountryID comme dernier élément du ram:PostalTradeAddress du vendeur.",
+        "Utilisez le code à deux lettres en majuscules ; la Grèce est GR dans l'adresse, même si ses numéros de TVA commencent par EL."
+      ]
+    },
+    "nl": {
+      "title": "De landcode van de verkoper ontbreekt",
+      "meaning": "Het postadres van de verkoper (BG-5) moet een landcode (BT-40) bevatten: de code van twee letters volgens ISO 3166-1, zoals DE, FR of BE. Ontvangers onderscheiden er binnenlandse en grensoverschrijdende facturen mee en passen de juiste nationale regels toe. Een landnaam in een adresregel telt niet.",
+      "causes": [
+        "Het adres heeft straat, plaats en postcode, maar geen land, omdat de verkoper in hetzelfde land zit als de meeste kopers.",
+        "Het land is als naam (België) in een adresregel geschreven.",
+        "In UBL staat cac:Country er wel, maar cbc:IdentificationCode daarin is leeg."
+      ],
+      "fix": [
+        "Schrijf in UBL cac:Country/cbc:IdentificationCode als laatste element in de cac:PostalAddress van de verkoper.",
+        "Schrijf in CII ram:CountryID als laatste element in de ram:PostalTradeAddress van de verkoper.",
+        "Gebruik de code van twee letters in hoofdletters; Griekenland is GR in het adres, ook al beginnen zijn btw-nummers met EL."
+      ]
+    },
+    "ubl": "<cac:Country>\n  <cbc:IdentificationCode>DE</cbc:IdentificationCode>\n</cac:Country>",
+    "cii": "<ram:PostalTradeAddress>\n  <ram:CountryID>DE</ram:CountryID>\n</ram:PostalTradeAddress>"
+  },
+  {
+    "id": "BR-10",
+    "source": "en16931",
+    "terms": [
+      "BG-8"
+    ],
+    "en": {
+      "title": "The buyer's postal address is missing",
+      "meaning": "Every invoice must contain the buyer's postal address (BG-8), even when the buyer is reached electronically. The rule checks only that the address group exists; its country code is BR-11. In CII a missing buyer address also fires BR-11; in UBL BR-10 fires alone.",
+      "causes": [
+        "The customer record has an e-mail or Peppol address but no postal address.",
+        "The export writes the delivery address (BG-15) and leaves the buyer's own address out.",
+        "In UBL the address sits under cac:PartyLegalEntity/cac:RegistrationAddress instead of cac:Party/cac:PostalAddress."
+      ],
+      "fix": [
+        "In UBL add cac:PostalAddress to the buyer's cac:Party in cac:AccountingCustomerParty, with at least the country.",
+        "In CII add ram:PostalTradeAddress to ram:BuyerTradeParty, with at least ram:CountryID.",
+        "Add the city and post code as well; national rules such as BR-DE-8 and BR-DE-9 ask for them."
+      ]
+    },
+    "de": {
+      "title": "Die Anschrift des Käufers fehlt",
+      "meaning": "Jede Rechnung muss die Postanschrift des Käufers (BG-8) enthalten, auch wenn er elektronisch erreicht wird. Die Regel prüft nur, dass die Adressgruppe vorhanden ist; der Ländercode ist BR-11. In CII löst eine fehlende Käuferanschrift auch BR-11 aus; in UBL erscheint nur BR-10.",
+      "causes": [
+        "Im Kundenstamm stehen eine E-Mail- oder Peppol-Adresse, aber keine Postanschrift.",
+        "Der Export schreibt die Lieferanschrift (BG-15) und lässt die Anschrift des Käufers selbst weg.",
+        "In UBL steht die Anschrift unter cac:PartyLegalEntity/cac:RegistrationAddress statt unter cac:Party/cac:PostalAddress."
+      ],
+      "fix": [
+        "In UBL ergänzen Sie cac:PostalAddress in cac:Party des Käufers in cac:AccountingCustomerParty, mindestens mit dem Land.",
+        "In CII ergänzen Sie ram:PostalTradeAddress in ram:BuyerTradeParty, mindestens mit ram:CountryID.",
+        "Ergänzen Sie auch Ort und Postleitzahl; nationale Regeln wie BR-DE-8 und BR-DE-9 verlangen sie."
+      ]
+    },
+    "fr": {
+      "title": "L'adresse postale de l'acheteur est absente",
+      "meaning": "Toute facture doit contenir l'adresse postale de l'acheteur (BG-8), même s'il est joint par voie électronique. La règle vérifie seulement que le groupe d'adresse existe ; son code pays relève de BR-11. En CII, une adresse d'acheteur absente déclenche aussi BR-11 ; en UBL, seule BR-10 apparaît.",
+      "causes": [
+        "La fiche client contient une adresse e-mail ou Peppol mais pas d'adresse postale.",
+        "L'export écrit l'adresse de livraison (BG-15) et omet l'adresse propre de l'acheteur.",
+        "En UBL, l'adresse se trouve sous cac:PartyLegalEntity/cac:RegistrationAddress au lieu de cac:Party/cac:PostalAddress."
+      ],
+      "fix": [
+        "En UBL, ajoutez cac:PostalAddress dans le cac:Party de l'acheteur, dans cac:AccountingCustomerParty, avec au moins le pays.",
+        "En CII, ajoutez ram:PostalTradeAddress dans ram:BuyerTradeParty, avec au moins ram:CountryID.",
+        "Ajoutez aussi la ville et le code postal ; des règles nationales comme BR-DE-8 et BR-DE-9 les demandent."
+      ]
+    },
+    "nl": {
+      "title": "Het postadres van de koper ontbreekt",
+      "meaning": "Elke factuur moet het postadres van de koper (BG-8) bevatten, ook als de koper elektronisch wordt bereikt. De regel controleert alleen of de adresgroep er is; de landcode is BR-11. In CII doet een ontbrekend adres van de koper ook BR-11 afgaan; in UBL verschijnt alleen BR-10.",
+      "causes": [
+        "In de klantgegevens staat een e-mail- of Peppol-adres, maar geen postadres.",
+        "De export schrijft het leveringsadres (BG-15) en laat het adres van de koper zelf weg.",
+        "In UBL staat het adres onder cac:PartyLegalEntity/cac:RegistrationAddress in plaats van onder cac:Party/cac:PostalAddress."
+      ],
+      "fix": [
+        "Voeg in UBL cac:PostalAddress toe aan de cac:Party van de koper in cac:AccountingCustomerParty, minstens met het land.",
+        "Voeg in CII ram:PostalTradeAddress toe aan ram:BuyerTradeParty, minstens met ram:CountryID.",
+        "Vul ook plaats en postcode in; nationale regels zoals BR-DE-8 en BR-DE-9 vragen ze."
+      ]
+    },
+    "ubl": "<cac:PostalAddress>\n  <cbc:StreetName>Marktplatz 5</cbc:StreetName>\n  <cbc:CityName>Hamburg</cbc:CityName>\n  <cbc:PostalZone>20095</cbc:PostalZone>\n  <cac:Country>\n    <cbc:IdentificationCode>DE</cbc:IdentificationCode>\n  </cac:Country>\n</cac:PostalAddress>",
+    "cii": "<ram:PostalTradeAddress>\n  <ram:PostcodeCode>20095</ram:PostcodeCode>\n  <ram:LineOne>Marktplatz 5</ram:LineOne>\n  <ram:CityName>Hamburg</ram:CityName>\n  <ram:CountryID>DE</ram:CountryID>\n</ram:PostalTradeAddress>"
+  },
+  {
+    "id": "BR-11",
+    "source": "en16931",
+    "terms": [
+      "BT-55"
+    ],
+    "en": {
+      "title": "The buyer's country code is missing",
+      "meaning": "The buyer's postal address must contain a country code (BT-55), the two-letter ISO 3166-1 code. Together with the seller's country (BT-40) it decides whether the sale is domestic or cross-border, which drives the VAT category checks on the rest of the invoice.",
+      "causes": [
+        "Domestic customers were created without a country, because it seemed obvious.",
+        "The country was typed as a name into the last address line.",
+        "In UBL cac:Country is present but its cbc:IdentificationCode is empty."
+      ],
+      "fix": [
+        "In UBL write cac:Country/cbc:IdentificationCode at the end of the buyer's cac:PostalAddress.",
+        "In CII write ram:CountryID at the end of the buyer's ram:PostalTradeAddress.",
+        "Fill the country on every customer record once, so every later invoice carries it."
+      ]
+    },
+    "de": {
+      "title": "Der Ländercode des Käufers fehlt",
+      "meaning": "Die Postanschrift des Käufers muss einen Ländercode (BT-55) enthalten, den zweistelligen Code nach ISO 3166-1. Zusammen mit dem Land des Verkäufers (BT-40) entscheidet er, ob der Umsatz inländisch oder grenzüberschreitend ist, und davon hängen die Prüfungen der Umsatzsteuerkategorien im Rest der Rechnung ab.",
+      "causes": [
+        "Inländische Kunden wurden ohne Land angelegt, weil es selbstverständlich schien.",
+        "Das Land wurde als Name in die letzte Adresszeile geschrieben.",
+        "In UBL ist cac:Country vorhanden, aber cbc:IdentificationCode darin ist leer."
+      ],
+      "fix": [
+        "In UBL schreiben Sie cac:Country/cbc:IdentificationCode an das Ende von cac:PostalAddress des Käufers.",
+        "In CII schreiben Sie ram:CountryID an das Ende von ram:PostalTradeAddress des Käufers.",
+        "Pflegen Sie das Land einmal in jedem Kundenstammsatz, dann tragen es alle folgenden Rechnungen."
+      ]
+    },
+    "fr": {
+      "title": "Le code pays de l'acheteur est absent",
+      "meaning": "L'adresse postale de l'acheteur doit contenir un code pays (BT-55), le code à deux lettres ISO 3166-1. Avec le pays du vendeur (BT-40), il détermine si la vente est nationale ou transfrontalière, ce qui commande les contrôles de catégorie de TVA sur le reste de la facture.",
+      "causes": [
+        "Les clients nationaux ont été créés sans pays, parce que cela semblait évident.",
+        "Le pays a été saisi en toutes lettres dans la dernière ligne d'adresse.",
+        "En UBL, cac:Country est présent mais son cbc:IdentificationCode est vide."
+      ],
+      "fix": [
+        "En UBL, écrivez cac:Country/cbc:IdentificationCode à la fin du cac:PostalAddress de l'acheteur.",
+        "En CII, écrivez ram:CountryID à la fin du ram:PostalTradeAddress de l'acheteur.",
+        "Renseignez le pays une fois dans chaque fiche client, pour que toutes les factures suivantes le portent."
+      ]
+    },
+    "nl": {
+      "title": "De landcode van de koper ontbreekt",
+      "meaning": "Het postadres van de koper moet een landcode (BT-55) bevatten, de code van twee letters volgens ISO 3166-1. Samen met het land van de verkoper (BT-40) bepaalt hij of de verkoop binnenlands of grensoverschrijdend is, en daarvan hangen de controles op de btw-categorieën in de rest van de factuur af.",
+      "causes": [
+        "Binnenlandse klanten zijn zonder land aangemaakt, omdat het vanzelf leek te spreken.",
+        "Het land is als naam in de laatste adresregel getypt.",
+        "In UBL staat cac:Country er wel, maar cbc:IdentificationCode daarin is leeg."
+      ],
+      "fix": [
+        "Schrijf in UBL cac:Country/cbc:IdentificationCode aan het eind van de cac:PostalAddress van de koper.",
+        "Schrijf in CII ram:CountryID aan het eind van de ram:PostalTradeAddress van de koper.",
+        "Vul het land één keer in bij elke klant, dan staat het op elke volgende factuur."
+      ]
+    },
+    "ubl": "<cac:Country>\n  <cbc:IdentificationCode>BE</cbc:IdentificationCode>\n</cac:Country>",
+    "cii": "<ram:PostalTradeAddress>\n  <ram:CountryID>BE</ram:CountryID>\n</ram:PostalTradeAddress>"
+  },
+  {
+    "id": "BR-12",
+    "source": "en16931",
+    "terms": [
+      "BT-106"
+    ],
+    "en": {
+      "title": "The sum of line net amounts is missing",
+      "meaning": "Every invoice must state the sum of line net amounts (BT-106): the total of all invoice line net amounts, before document-level allowances and charges. In UBL the rule runs inside cac:LegalMonetaryTotal, so it fires only when that group exists and this one amount is missing; if the whole group is missing, the validator reports BR-CO-15 and a schema error instead.",
+      "causes": [
+        "The export writes the totals it shows on the PDF and skips cbc:LineExtensionAmount (UBL) or ram:LineTotalAmount (CII).",
+        "The software writes only the invoice-level totals and treats the line sum as an internal figure.",
+        "Leaving it out also breaks the sum rule that uses it (BR-CO-10), so fix this one first."
+      ],
+      "fix": [
+        "In UBL write cbc:LineExtensionAmount in cac:LegalMonetaryTotal; in CII write ram:LineTotalAmount in ram:SpecifiedTradeSettlementHeaderMonetarySummation.",
+        "Write it even when it equals another total; a zero amount is written as 0.00, not left out.",
+        "Run the file through a checker again: the sum rules (BR-CO-10 to BR-CO-16) then compare it with the other totals."
+      ]
+    },
+    "de": {
+      "title": "Die Summe der Positionsnettobeträge fehlt",
+      "meaning": "Jede Rechnung muss die Summe der Positionsnettobeträge (BT-106) angeben: die Summe aller Nettobeträge der Rechnungspositionen, vor Nachlässen und Zuschlägen auf Belegebene. In UBL läuft die Regel innerhalb von cac:LegalMonetaryTotal: Sie schlägt nur an, wenn diese Gruppe vorhanden ist und genau dieser Betrag fehlt; fehlt die ganze Gruppe, meldet der Validator stattdessen BR-CO-15 und einen Schemafehler.",
+      "causes": [
+        "Der Export schreibt die Summen, die auf der PDF stehen, und lässt cbc:LineExtensionAmount (UBL) oder ram:LineTotalAmount (CII) aus.",
+        "Die Software schreibt nur die Rechnungssummen und behandelt die Summe der Positionen als interne Zahl.",
+        "Das Fehlen bricht auch die Summenregel, die den Betrag verwendet (BR-CO-10); beheben Sie also zuerst diesen Fehler."
+      ],
+      "fix": [
+        "In UBL schreiben Sie cbc:LineExtensionAmount in cac:LegalMonetaryTotal, in CII ram:LineTotalAmount in ram:SpecifiedTradeSettlementHeaderMonetarySummation.",
+        "Schreiben Sie den Betrag auch dann, wenn er einer anderen Summe gleicht; ein Betrag von null wird als 0.00 geschrieben, nicht weggelassen.",
+        "Prüfen Sie die Datei erneut: Die Summenregeln (BR-CO-10 bis BR-CO-16) vergleichen ihn dann mit den anderen Summen."
+      ]
+    },
+    "fr": {
+      "title": "La somme des montants nets des lignes est absent",
+      "meaning": "Toute facture doit indiquer la somme des montants nets des lignes (BT-106) : le total des montants nets de toutes les lignes, avant remises et frais au niveau du document. En UBL, la règle s'applique dans cac:LegalMonetaryTotal : elle ne se déclenche que si ce groupe existe et que ce montant précis manque ; si tout le groupe manque, le validateur signale BR-CO-15 et une erreur de schéma à la place.",
+      "causes": [
+        "L'export écrit les totaux affichés sur le PDF et saute cbc:LineExtensionAmount (UBL) ou ram:LineTotalAmount (CII).",
+        "Le logiciel n'écrit que les totaux de la facture et traite la somme des lignes comme un chiffre interne.",
+        "Son absence casse aussi la règle de somme qui l'utilise (BR-CO-10) : corrigez d'abord celle-ci."
+      ],
+      "fix": [
+        "En UBL, écrivez cbc:LineExtensionAmount dans cac:LegalMonetaryTotal ; en CII, ram:LineTotalAmount dans ram:SpecifiedTradeSettlementHeaderMonetarySummation.",
+        "Écrivez-le même s'il est égal à un autre total ; un montant nul s'écrit 0.00, il ne s'omet pas.",
+        "Contrôlez à nouveau le fichier : les règles de somme (BR-CO-10 à BR-CO-16) le comparent alors aux autres totaux."
+      ]
+    },
+    "nl": {
+      "title": "De som van de nettobedragen van de regels ontbreekt",
+      "meaning": "Elke factuur moet de som van de nettobedragen van de regels (BT-106) vermelden: het totaal van alle nettobedragen van de factuurregels, vóór kortingen en toeslagen op documentniveau. In UBL loopt de regel binnen cac:LegalMonetaryTotal: ze gaat alleen af als die groep er is en precies dit bedrag ontbreekt; ontbreekt de hele groep, dan meldt de validator in de plaats BR-CO-15 en een schemafout.",
+      "causes": [
+        "De export schrijft de totalen die op de pdf staan en slaat cbc:LineExtensionAmount (UBL) of ram:LineTotalAmount (CII) over.",
+        "De software schrijft alleen de factuurtotalen en behandelt de som van de regels als intern cijfer.",
+        "Het ontbreken breekt ook de somregel die het bedrag gebruikt (BR-CO-10), dus los eerst deze fout op."
+      ],
+      "fix": [
+        "Schrijf in UBL cbc:LineExtensionAmount in cac:LegalMonetaryTotal, in CII ram:LineTotalAmount in ram:SpecifiedTradeSettlementHeaderMonetarySummation.",
+        "Schrijf het bedrag ook als het gelijk is aan een ander totaal; een bedrag van nul schrijft u als 0.00, het valt niet weg.",
+        "Controleer het bestand opnieuw: de somregels (BR-CO-10 tot BR-CO-16) vergelijken het dan met de andere totalen."
+      ]
+    },
+    "ubl": "<cac:LegalMonetaryTotal>\n  <cbc:LineExtensionAmount currencyID=\"EUR\">350.00</cbc:LineExtensionAmount>\n  <cbc:TaxExclusiveAmount currencyID=\"EUR\">350.00</cbc:TaxExclusiveAmount>\n  <cbc:TaxInclusiveAmount currencyID=\"EUR\">398.50</cbc:TaxInclusiveAmount>\n  <cbc:PayableAmount currencyID=\"EUR\">398.50</cbc:PayableAmount>\n</cac:LegalMonetaryTotal>",
+    "cii": "<ram:SpecifiedTradeSettlementHeaderMonetarySummation>\n  <ram:LineTotalAmount>350.00</ram:LineTotalAmount>\n  <ram:TaxBasisTotalAmount>350.00</ram:TaxBasisTotalAmount>\n  <ram:TaxTotalAmount currencyID=\"EUR\">48.50</ram:TaxTotalAmount>\n  <ram:GrandTotalAmount>398.50</ram:GrandTotalAmount>\n  <ram:DuePayableAmount>398.50</ram:DuePayableAmount>\n</ram:SpecifiedTradeSettlementHeaderMonetarySummation>"
+  },
+  {
+    "id": "BR-13",
+    "source": "en16931",
+    "terms": [
+      "BT-109"
+    ],
+    "en": {
+      "title": "The invoice total without VAT is missing",
+      "meaning": "Every invoice must state the invoice total without VAT (BT-109): the line sum minus document-level allowances plus document-level charges. In UBL the rule runs inside cac:LegalMonetaryTotal, so it fires only when that group exists and this one amount is missing; if the whole group is missing, the validator reports BR-CO-15 and a schema error instead.",
+      "causes": [
+        "The export writes the totals it shows on the PDF and skips cbc:TaxExclusiveAmount (UBL) or ram:TaxBasisTotalAmount (CII).",
+        "The net total was written only as the VAT base inside the VAT breakdown (BG-23), not as the invoice total.",
+        "Leaving it out also breaks the sum rule that uses it (BR-CO-13), so fix this one first."
+      ],
+      "fix": [
+        "In UBL write cbc:TaxExclusiveAmount in cac:LegalMonetaryTotal; in CII write ram:TaxBasisTotalAmount in ram:SpecifiedTradeSettlementHeaderMonetarySummation.",
+        "Write it even when it equals another total; a zero amount is written as 0.00, not left out.",
+        "Run the file through a checker again: the sum rules (BR-CO-10 to BR-CO-16) then compare it with the other totals."
+      ]
+    },
+    "de": {
+      "title": "Der Rechnungsbetrag ohne Umsatzsteuer fehlt",
+      "meaning": "Jede Rechnung muss den Rechnungsgesamtbetrag ohne Umsatzsteuer (BT-109) angeben: die Summe der Positionen abzüglich Nachlässen und zuzüglich Zuschlägen auf Belegebene. In UBL läuft die Regel innerhalb von cac:LegalMonetaryTotal: Sie schlägt nur an, wenn diese Gruppe vorhanden ist und genau dieser Betrag fehlt; fehlt die ganze Gruppe, meldet der Validator stattdessen BR-CO-15 und einen Schemafehler.",
+      "causes": [
+        "Der Export schreibt die Summen, die auf der PDF stehen, und lässt cbc:TaxExclusiveAmount (UBL) oder ram:TaxBasisTotalAmount (CII) aus.",
+        "Der Nettobetrag steht nur als Bemessungsgrundlage in der Umsatzsteueraufschlüsselung (BG-23), nicht als Rechnungssumme.",
+        "Das Fehlen bricht auch die Summenregel, die den Betrag verwendet (BR-CO-13); beheben Sie also zuerst diesen Fehler."
+      ],
+      "fix": [
+        "In UBL schreiben Sie cbc:TaxExclusiveAmount in cac:LegalMonetaryTotal, in CII ram:TaxBasisTotalAmount in ram:SpecifiedTradeSettlementHeaderMonetarySummation.",
+        "Schreiben Sie den Betrag auch dann, wenn er einer anderen Summe gleicht; ein Betrag von null wird als 0.00 geschrieben, nicht weggelassen.",
+        "Prüfen Sie die Datei erneut: Die Summenregeln (BR-CO-10 bis BR-CO-16) vergleichen ihn dann mit den anderen Summen."
+      ]
+    },
+    "fr": {
+      "title": "Le montant total hors TVA est absent",
+      "meaning": "Toute facture doit indiquer le montant total de la facture hors TVA (BT-109) : la somme des lignes moins les remises et plus les frais au niveau du document. En UBL, la règle s'applique dans cac:LegalMonetaryTotal : elle ne se déclenche que si ce groupe existe et que ce montant précis manque ; si tout le groupe manque, le validateur signale BR-CO-15 et une erreur de schéma à la place.",
+      "causes": [
+        "L'export écrit les totaux affichés sur le PDF et saute cbc:TaxExclusiveAmount (UBL) ou ram:TaxBasisTotalAmount (CII).",
+        "Le total hors taxe n'est écrit que comme base d'imposition dans la ventilation de la TVA (BG-23), pas comme total de la facture.",
+        "Son absence casse aussi la règle de somme qui l'utilise (BR-CO-13) : corrigez d'abord celle-ci."
+      ],
+      "fix": [
+        "En UBL, écrivez cbc:TaxExclusiveAmount dans cac:LegalMonetaryTotal ; en CII, ram:TaxBasisTotalAmount dans ram:SpecifiedTradeSettlementHeaderMonetarySummation.",
+        "Écrivez-le même s'il est égal à un autre total ; un montant nul s'écrit 0.00, il ne s'omet pas.",
+        "Contrôlez à nouveau le fichier : les règles de somme (BR-CO-10 à BR-CO-16) le comparent alors aux autres totaux."
+      ]
+    },
+    "nl": {
+      "title": "Het factuurtotaal zonder btw ontbreekt",
+      "meaning": "Elke factuur moet het factuurtotaal zonder btw (BT-109) vermelden: de som van de regels min de kortingen en plus de toeslagen op documentniveau. In UBL loopt de regel binnen cac:LegalMonetaryTotal: ze gaat alleen af als die groep er is en precies dit bedrag ontbreekt; ontbreekt de hele groep, dan meldt de validator in de plaats BR-CO-15 en een schemafout.",
+      "causes": [
+        "De export schrijft de totalen die op de pdf staan en slaat cbc:TaxExclusiveAmount (UBL) of ram:TaxBasisTotalAmount (CII) over.",
+        "Het nettototaal staat alleen als maatstaf van heffing in de btw-uitsplitsing (BG-23), niet als factuurtotaal.",
+        "Het ontbreken breekt ook de somregel die het bedrag gebruikt (BR-CO-13), dus los eerst deze fout op."
+      ],
+      "fix": [
+        "Schrijf in UBL cbc:TaxExclusiveAmount in cac:LegalMonetaryTotal, in CII ram:TaxBasisTotalAmount in ram:SpecifiedTradeSettlementHeaderMonetarySummation.",
+        "Schrijf het bedrag ook als het gelijk is aan een ander totaal; een bedrag van nul schrijft u als 0.00, het valt niet weg.",
+        "Controleer het bestand opnieuw: de somregels (BR-CO-10 tot BR-CO-16) vergelijken het dan met de andere totalen."
+      ]
+    },
+    "ubl": "<cac:LegalMonetaryTotal>\n  <cbc:LineExtensionAmount currencyID=\"EUR\">350.00</cbc:LineExtensionAmount>\n  <cbc:TaxExclusiveAmount currencyID=\"EUR\">350.00</cbc:TaxExclusiveAmount>\n  <cbc:TaxInclusiveAmount currencyID=\"EUR\">398.50</cbc:TaxInclusiveAmount>\n  <cbc:PayableAmount currencyID=\"EUR\">398.50</cbc:PayableAmount>\n</cac:LegalMonetaryTotal>",
+    "cii": "<ram:SpecifiedTradeSettlementHeaderMonetarySummation>\n  <ram:LineTotalAmount>350.00</ram:LineTotalAmount>\n  <ram:TaxBasisTotalAmount>350.00</ram:TaxBasisTotalAmount>\n  <ram:TaxTotalAmount currencyID=\"EUR\">48.50</ram:TaxTotalAmount>\n  <ram:GrandTotalAmount>398.50</ram:GrandTotalAmount>\n  <ram:DuePayableAmount>398.50</ram:DuePayableAmount>\n</ram:SpecifiedTradeSettlementHeaderMonetarySummation>"
+  },
+  {
+    "id": "BR-14",
+    "source": "en16931",
+    "terms": [
+      "BT-112"
+    ],
+    "en": {
+      "title": "The invoice total with VAT is missing",
+      "meaning": "Every invoice must state the invoice total with VAT (BT-112): the total without VAT plus the VAT total, the gross amount of the invoice. In UBL the rule runs inside cac:LegalMonetaryTotal, so it fires only when that group exists and this one amount is missing; if the whole group is missing, the validator reports BR-CO-15 and a schema error instead.",
+      "causes": [
+        "The export writes the totals it shows on the PDF and skips cbc:TaxInclusiveAmount (UBL) or ram:GrandTotalAmount (CII).",
+        "Only the amount due (BT-115) was written, because on most invoices it equals the gross total.",
+        "Leaving it out also breaks the sum rule that uses it (BR-CO-15), so fix this one first."
+      ],
+      "fix": [
+        "In UBL write cbc:TaxInclusiveAmount in cac:LegalMonetaryTotal; in CII write ram:GrandTotalAmount in ram:SpecifiedTradeSettlementHeaderMonetarySummation.",
+        "Write it even when it equals another total; a zero amount is written as 0.00, not left out.",
+        "Run the file through a checker again: the sum rules (BR-CO-10 to BR-CO-16) then compare it with the other totals."
+      ]
+    },
+    "de": {
+      "title": "Der Rechnungsbetrag mit Umsatzsteuer fehlt",
+      "meaning": "Jede Rechnung muss den Rechnungsgesamtbetrag einschließlich Umsatzsteuer (BT-112) angeben: den Betrag ohne Umsatzsteuer zuzüglich der Umsatzsteuer, also den Bruttobetrag der Rechnung. In UBL läuft die Regel innerhalb von cac:LegalMonetaryTotal: Sie schlägt nur an, wenn diese Gruppe vorhanden ist und genau dieser Betrag fehlt; fehlt die ganze Gruppe, meldet der Validator stattdessen BR-CO-15 und einen Schemafehler.",
+      "causes": [
+        "Der Export schreibt die Summen, die auf der PDF stehen, und lässt cbc:TaxInclusiveAmount (UBL) oder ram:GrandTotalAmount (CII) aus.",
+        "Nur der fällige Betrag (BT-115) wurde geschrieben, weil er bei den meisten Rechnungen dem Bruttobetrag entspricht.",
+        "Das Fehlen bricht auch die Summenregel, die den Betrag verwendet (BR-CO-15); beheben Sie also zuerst diesen Fehler."
+      ],
+      "fix": [
+        "In UBL schreiben Sie cbc:TaxInclusiveAmount in cac:LegalMonetaryTotal, in CII ram:GrandTotalAmount in ram:SpecifiedTradeSettlementHeaderMonetarySummation.",
+        "Schreiben Sie den Betrag auch dann, wenn er einer anderen Summe gleicht; ein Betrag von null wird als 0.00 geschrieben, nicht weggelassen.",
+        "Prüfen Sie die Datei erneut: Die Summenregeln (BR-CO-10 bis BR-CO-16) vergleichen ihn dann mit den anderen Summen."
+      ]
+    },
+    "fr": {
+      "title": "Le montant total TTC est absent",
+      "meaning": "Toute facture doit indiquer le montant total de la facture TVA comprise (BT-112) : le montant hors TVA plus le total de la TVA, c'est-à-dire le montant brut de la facture. En UBL, la règle s'applique dans cac:LegalMonetaryTotal : elle ne se déclenche que si ce groupe existe et que ce montant précis manque ; si tout le groupe manque, le validateur signale BR-CO-15 et une erreur de schéma à la place.",
+      "causes": [
+        "L'export écrit les totaux affichés sur le PDF et saute cbc:TaxInclusiveAmount (UBL) ou ram:GrandTotalAmount (CII).",
+        "Seul le montant à payer (BT-115) a été écrit, parce qu'il est égal au total TTC sur la plupart des factures.",
+        "Son absence casse aussi la règle de somme qui l'utilise (BR-CO-15) : corrigez d'abord celle-ci."
+      ],
+      "fix": [
+        "En UBL, écrivez cbc:TaxInclusiveAmount dans cac:LegalMonetaryTotal ; en CII, ram:GrandTotalAmount dans ram:SpecifiedTradeSettlementHeaderMonetarySummation.",
+        "Écrivez-le même s'il est égal à un autre total ; un montant nul s'écrit 0.00, il ne s'omet pas.",
+        "Contrôlez à nouveau le fichier : les règles de somme (BR-CO-10 à BR-CO-16) le comparent alors aux autres totaux."
+      ]
+    },
+    "nl": {
+      "title": "Het factuurtotaal met btw ontbreekt",
+      "meaning": "Elke factuur moet het factuurtotaal met btw (BT-112) vermelden: het bedrag zonder btw plus het btw-totaal, dus het brutobedrag van de factuur. In UBL loopt de regel binnen cac:LegalMonetaryTotal: ze gaat alleen af als die groep er is en precies dit bedrag ontbreekt; ontbreekt de hele groep, dan meldt de validator in de plaats BR-CO-15 en een schemafout.",
+      "causes": [
+        "De export schrijft de totalen die op de pdf staan en slaat cbc:TaxInclusiveAmount (UBL) of ram:GrandTotalAmount (CII) over.",
+        "Alleen het te betalen bedrag (BT-115) is geschreven, omdat het op de meeste facturen gelijk is aan het brutototaal.",
+        "Het ontbreken breekt ook de somregel die het bedrag gebruikt (BR-CO-15), dus los eerst deze fout op."
+      ],
+      "fix": [
+        "Schrijf in UBL cbc:TaxInclusiveAmount in cac:LegalMonetaryTotal, in CII ram:GrandTotalAmount in ram:SpecifiedTradeSettlementHeaderMonetarySummation.",
+        "Schrijf het bedrag ook als het gelijk is aan een ander totaal; een bedrag van nul schrijft u als 0.00, het valt niet weg.",
+        "Controleer het bestand opnieuw: de somregels (BR-CO-10 tot BR-CO-16) vergelijken het dan met de andere totalen."
+      ]
+    },
+    "ubl": "<cac:LegalMonetaryTotal>\n  <cbc:LineExtensionAmount currencyID=\"EUR\">350.00</cbc:LineExtensionAmount>\n  <cbc:TaxExclusiveAmount currencyID=\"EUR\">350.00</cbc:TaxExclusiveAmount>\n  <cbc:TaxInclusiveAmount currencyID=\"EUR\">398.50</cbc:TaxInclusiveAmount>\n  <cbc:PayableAmount currencyID=\"EUR\">398.50</cbc:PayableAmount>\n</cac:LegalMonetaryTotal>",
+    "cii": "<ram:SpecifiedTradeSettlementHeaderMonetarySummation>\n  <ram:LineTotalAmount>350.00</ram:LineTotalAmount>\n  <ram:TaxBasisTotalAmount>350.00</ram:TaxBasisTotalAmount>\n  <ram:TaxTotalAmount currencyID=\"EUR\">48.50</ram:TaxTotalAmount>\n  <ram:GrandTotalAmount>398.50</ram:GrandTotalAmount>\n  <ram:DuePayableAmount>398.50</ram:DuePayableAmount>\n</ram:SpecifiedTradeSettlementHeaderMonetarySummation>"
+  },
+  {
+    "id": "BR-15",
+    "source": "en16931",
+    "terms": [
+      "BT-115"
+    ],
+    "en": {
+      "title": "The amount due for payment is missing",
+      "meaning": "Every invoice must state the amount due for payment (BT-115): the gross total minus any amount already paid, plus a rounding amount if one is used. In UBL the rule runs inside cac:LegalMonetaryTotal, so it fires only when that group exists and this one amount is missing; if the whole group is missing, the validator reports BR-CO-15 and a schema error instead.",
+      "causes": [
+        "The export writes the totals it shows on the PDF and skips cbc:PayableAmount (UBL) or ram:DuePayableAmount (CII).",
+        "A fully prepaid or zero invoice was exported without the amount due, though it must be written as 0.00.",
+        "Leaving it out also breaks the sum rule that uses it (BR-CO-16), so fix this one first."
+      ],
+      "fix": [
+        "In UBL write cbc:PayableAmount in cac:LegalMonetaryTotal; in CII write ram:DuePayableAmount in ram:SpecifiedTradeSettlementHeaderMonetarySummation.",
+        "Write it even when it equals another total; a zero amount is written as 0.00, not left out.",
+        "Run the file through a checker again: the sum rules (BR-CO-10 to BR-CO-16) then compare it with the other totals."
+      ]
+    },
+    "de": {
+      "title": "Der fällige Zahlungsbetrag fehlt",
+      "meaning": "Jede Rechnung muss den fälligen Zahlungsbetrag (BT-115) angeben: den Bruttobetrag abzüglich bereits gezahlter Beträge, zuzüglich eines etwaigen Rundungsbetrags. In UBL läuft die Regel innerhalb von cac:LegalMonetaryTotal: Sie schlägt nur an, wenn diese Gruppe vorhanden ist und genau dieser Betrag fehlt; fehlt die ganze Gruppe, meldet der Validator stattdessen BR-CO-15 und einen Schemafehler.",
+      "causes": [
+        "Der Export schreibt die Summen, die auf der PDF stehen, und lässt cbc:PayableAmount (UBL) oder ram:DuePayableAmount (CII) aus.",
+        "Eine vollständig vorausbezahlte Rechnung oder eine Nullrechnung wurde ohne fälligen Betrag exportiert, obwohl er als 0.00 geschrieben werden muss.",
+        "Das Fehlen bricht auch die Summenregel, die den Betrag verwendet (BR-CO-16); beheben Sie also zuerst diesen Fehler."
+      ],
+      "fix": [
+        "In UBL schreiben Sie cbc:PayableAmount in cac:LegalMonetaryTotal, in CII ram:DuePayableAmount in ram:SpecifiedTradeSettlementHeaderMonetarySummation.",
+        "Schreiben Sie den Betrag auch dann, wenn er einer anderen Summe gleicht; ein Betrag von null wird als 0.00 geschrieben, nicht weggelassen.",
+        "Prüfen Sie die Datei erneut: Die Summenregeln (BR-CO-10 bis BR-CO-16) vergleichen ihn dann mit den anderen Summen."
+      ]
+    },
+    "fr": {
+      "title": "Le montant à payer est absent",
+      "meaning": "Toute facture doit indiquer le montant à payer (BT-115) : le total TTC moins les sommes déjà payées, plus un éventuel montant d'arrondi. En UBL, la règle s'applique dans cac:LegalMonetaryTotal : elle ne se déclenche que si ce groupe existe et que ce montant précis manque ; si tout le groupe manque, le validateur signale BR-CO-15 et une erreur de schéma à la place.",
+      "causes": [
+        "L'export écrit les totaux affichés sur le PDF et saute cbc:PayableAmount (UBL) ou ram:DuePayableAmount (CII).",
+        "Une facture entièrement payée d'avance ou à zéro a été exportée sans montant à payer, alors qu'il doit être écrit 0.00.",
+        "Son absence casse aussi la règle de somme qui l'utilise (BR-CO-16) : corrigez d'abord celle-ci."
+      ],
+      "fix": [
+        "En UBL, écrivez cbc:PayableAmount dans cac:LegalMonetaryTotal ; en CII, ram:DuePayableAmount dans ram:SpecifiedTradeSettlementHeaderMonetarySummation.",
+        "Écrivez-le même s'il est égal à un autre total ; un montant nul s'écrit 0.00, il ne s'omet pas.",
+        "Contrôlez à nouveau le fichier : les règles de somme (BR-CO-10 à BR-CO-16) le comparent alors aux autres totaux."
+      ]
+    },
+    "nl": {
+      "title": "Het te betalen bedrag ontbreekt",
+      "meaning": "Elke factuur moet het te betalen bedrag (BT-115) vermelden: het brutototaal min al betaalde bedragen, plus een eventueel afrondingsbedrag. In UBL loopt de regel binnen cac:LegalMonetaryTotal: ze gaat alleen af als die groep er is en precies dit bedrag ontbreekt; ontbreekt de hele groep, dan meldt de validator in de plaats BR-CO-15 en een schemafout.",
+      "causes": [
+        "De export schrijft de totalen die op de pdf staan en slaat cbc:PayableAmount (UBL) of ram:DuePayableAmount (CII) over.",
+        "Een volledig vooruitbetaalde of nulfactuur is zonder te betalen bedrag geëxporteerd, terwijl het als 0.00 moet worden geschreven.",
+        "Het ontbreken breekt ook de somregel die het bedrag gebruikt (BR-CO-16), dus los eerst deze fout op."
+      ],
+      "fix": [
+        "Schrijf in UBL cbc:PayableAmount in cac:LegalMonetaryTotal, in CII ram:DuePayableAmount in ram:SpecifiedTradeSettlementHeaderMonetarySummation.",
+        "Schrijf het bedrag ook als het gelijk is aan een ander totaal; een bedrag van nul schrijft u als 0.00, het valt niet weg.",
+        "Controleer het bestand opnieuw: de somregels (BR-CO-10 tot BR-CO-16) vergelijken het dan met de andere totalen."
+      ]
+    },
+    "ubl": "<cac:LegalMonetaryTotal>\n  <cbc:LineExtensionAmount currencyID=\"EUR\">350.00</cbc:LineExtensionAmount>\n  <cbc:TaxExclusiveAmount currencyID=\"EUR\">350.00</cbc:TaxExclusiveAmount>\n  <cbc:TaxInclusiveAmount currencyID=\"EUR\">398.50</cbc:TaxInclusiveAmount>\n  <cbc:PayableAmount currencyID=\"EUR\">398.50</cbc:PayableAmount>\n</cac:LegalMonetaryTotal>",
+    "cii": "<ram:SpecifiedTradeSettlementHeaderMonetarySummation>\n  <ram:LineTotalAmount>350.00</ram:LineTotalAmount>\n  <ram:TaxBasisTotalAmount>350.00</ram:TaxBasisTotalAmount>\n  <ram:TaxTotalAmount currencyID=\"EUR\">48.50</ram:TaxTotalAmount>\n  <ram:GrandTotalAmount>398.50</ram:GrandTotalAmount>\n  <ram:DuePayableAmount>398.50</ram:DuePayableAmount>\n</ram:SpecifiedTradeSettlementHeaderMonetarySummation>"
+  },
+  {
+    "id": "BR-21",
+    "source": "en16931",
+    "terms": [
+      "BG-25",
+      "BT-126"
+    ],
+    "en": {
+      "title": "An invoice line has no line number",
+      "meaning": "Each invoice line (BG-25) must have an identifier (BT-126), usually 1, 2, 3 and so on. Buyers use it to point at a line when they dispute or partly accept an invoice. An element that is present but empty fails the rule.",
+      "causes": [
+        "Lines are numbered in the PDF layout but the number is not mapped into the XML.",
+        "A line added by hand, such as a freight or packaging line, was written without a number.",
+        "In CII the number was put in the line's ram:IncludedNote instead of ram:LineID in ram:AssociatedDocumentLineDocument."
+      ],
+      "fix": [
+        "In UBL write cbc:ID as the first element of every cac:InvoiceLine or cac:CreditNoteLine.",
+        "In CII write ram:LineID inside ram:AssociatedDocumentLineDocument, the first group of every line.",
+        "Give every line a number that is unique within the invoice."
+      ]
+    },
+    "de": {
+      "title": "Einer Rechnungsposition fehlt die Positionsnummer",
+      "meaning": "Jede Rechnungsposition (BG-25) braucht eine Kennung (BT-126), meist 1, 2, 3 und so weiter. Käufer verweisen damit auf eine Position, wenn sie eine Rechnung beanstanden oder nur teilweise annehmen. Ein vorhandenes, aber leeres Element lässt die Regel scheitern.",
+      "causes": [
+        "Die Positionen sind im PDF-Layout nummeriert, die Nummer wird aber nicht ins XML übernommen.",
+        "Eine von Hand ergänzte Position, etwa Fracht oder Verpackung, wurde ohne Nummer geschrieben.",
+        "In CII steht die Nummer in ram:IncludedNote der Position statt in ram:LineID in ram:AssociatedDocumentLineDocument."
+      ],
+      "fix": [
+        "In UBL schreiben Sie cbc:ID als erstes Element jeder cac:InvoiceLine oder cac:CreditNoteLine.",
+        "In CII schreiben Sie ram:LineID in ram:AssociatedDocumentLineDocument, die erste Gruppe jeder Position.",
+        "Geben Sie jeder Position eine innerhalb der Rechnung eindeutige Nummer."
+      ]
+    },
+    "fr": {
+      "title": "Une ligne de facture n'a pas de numéro",
+      "meaning": "Chaque ligne de facture (BG-25) doit avoir un identifiant (BT-126), en général 1, 2, 3, etc. L'acheteur s'en sert pour désigner une ligne lorsqu'il conteste ou n'accepte qu'une partie de la facture. Un élément présent mais vide fait échouer la règle.",
+      "causes": [
+        "Les lignes sont numérotées dans la mise en page du PDF mais le numéro n'est pas repris dans le XML.",
+        "Une ligne ajoutée à la main, comme le port ou l'emballage, a été écrite sans numéro.",
+        "En CII, le numéro est placé dans le ram:IncludedNote de la ligne au lieu de ram:LineID dans ram:AssociatedDocumentLineDocument."
+      ],
+      "fix": [
+        "En UBL, écrivez cbc:ID comme premier élément de chaque cac:InvoiceLine ou cac:CreditNoteLine.",
+        "En CII, écrivez ram:LineID dans ram:AssociatedDocumentLineDocument, le premier groupe de chaque ligne.",
+        "Donnez à chaque ligne un numéro unique dans la facture."
+      ]
+    },
+    "nl": {
+      "title": "Een factuurregel heeft geen regelnummer",
+      "meaning": "Elke factuurregel (BG-25) moet een identificatie (BT-126) hebben, meestal 1, 2, 3 enzovoort. Kopers verwijzen er naar een regel mee als ze een factuur betwisten of maar voor een deel aanvaarden. Een element dat er staat maar leeg is, laat de regel falen.",
+      "causes": [
+        "De regels zijn in de pdf-opmaak genummerd, maar het nummer wordt niet in de XML overgenomen.",
+        "Een met de hand toegevoegde regel, zoals vracht of verpakking, is zonder nummer geschreven.",
+        "In CII staat het nummer in de ram:IncludedNote van de regel in plaats van in ram:LineID in ram:AssociatedDocumentLineDocument."
+      ],
+      "fix": [
+        "Schrijf in UBL cbc:ID als eerste element van elke cac:InvoiceLine of cac:CreditNoteLine.",
+        "Schrijf in CII ram:LineID in ram:AssociatedDocumentLineDocument, de eerste groep van elke regel.",
+        "Geef elke regel een nummer dat binnen de factuur uniek is."
+      ]
+    },
+    "ubl": "<cac:InvoiceLine>\n  <cbc:ID>1</cbc:ID>\n  <cbc:InvoicedQuantity unitCode=\"HUR\">2</cbc:InvoicedQuantity>\n  <cbc:LineExtensionAmount currencyID=\"EUR\">200.00</cbc:LineExtensionAmount>\n  <cac:Item>\n    <cbc:Name>Consulting</cbc:Name>\n    <cac:ClassifiedTaxCategory>\n      <cbc:ID>S</cbc:ID>\n      <cbc:Percent>19</cbc:Percent>\n      <cac:TaxScheme>\n        <cbc:ID>VAT</cbc:ID>\n      </cac:TaxScheme>\n    </cac:ClassifiedTaxCategory>\n  </cac:Item>\n  <cac:Price>\n    <cbc:PriceAmount currencyID=\"EUR\">100.00</cbc:PriceAmount>\n  </cac:Price>\n</cac:InvoiceLine>",
+    "cii": "<ram:IncludedSupplyChainTradeLineItem>\n  <ram:AssociatedDocumentLineDocument>\n    <ram:LineID>1</ram:LineID>\n  </ram:AssociatedDocumentLineDocument>\n  <ram:SpecifiedTradeProduct>\n    <ram:Name>Consulting</ram:Name>\n  </ram:SpecifiedTradeProduct>\n  <ram:SpecifiedLineTradeAgreement>\n    <ram:NetPriceProductTradePrice>\n      <ram:ChargeAmount>100.00</ram:ChargeAmount>\n    </ram:NetPriceProductTradePrice>\n  </ram:SpecifiedLineTradeAgreement>\n  <ram:SpecifiedLineTradeDelivery>\n    <ram:BilledQuantity unitCode=\"HUR\">2</ram:BilledQuantity>\n  </ram:SpecifiedLineTradeDelivery>\n  <ram:SpecifiedLineTradeSettlement>\n    <ram:ApplicableTradeTax>\n      <ram:TypeCode>VAT</ram:TypeCode>\n      <ram:CategoryCode>S</ram:CategoryCode>\n      <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n    </ram:ApplicableTradeTax>\n    <ram:SpecifiedTradeSettlementLineMonetarySummation>\n      <ram:LineTotalAmount>200.00</ram:LineTotalAmount>\n    </ram:SpecifiedTradeSettlementLineMonetarySummation>\n  </ram:SpecifiedLineTradeSettlement>\n</ram:IncludedSupplyChainTradeLineItem>"
+  },
+  {
+    "id": "BR-22",
+    "source": "en16931",
+    "terms": [
+      "BG-25",
+      "BT-129"
+    ],
+    "en": {
+      "title": "An invoice line has no quantity",
+      "meaning": "Each invoice line (BG-25) must state the invoiced quantity (BT-129). A lump-sum or service line still needs one, usually 1. In UBL a CreditNote line uses cbc:CreditedQuantity, which the rule accepts in place of cbc:InvoicedQuantity. A line with no quantity element also fails BR-23, the unit rule.",
+      "causes": [
+        "The line is a lump sum or a fee, and the software writes no quantity for it.",
+        "A credit note line was written with the invoice element name, or neither, after a template change.",
+        "In CII the quantity was put in ram:SpecifiedLineTradeAgreement (as a price base quantity) instead of ram:BilledQuantity in ram:SpecifiedLineTradeDelivery."
+      ],
+      "fix": [
+        "In UBL write cbc:InvoicedQuantity (Invoice) or cbc:CreditedQuantity (CreditNote) with a unitCode, right after the line's cbc:ID.",
+        "In CII write ram:BilledQuantity with a unitCode inside ram:SpecifiedLineTradeDelivery.",
+        "For a lump sum write quantity 1 with the unit C62 (one) and the full amount as the price."
+      ]
+    },
+    "de": {
+      "title": "Einer Rechnungsposition fehlt die Menge",
+      "meaning": "Jede Rechnungsposition (BG-25) muss die berechnete Menge (BT-129) angeben. Auch eine Pauschal- oder Dienstleistungsposition braucht eine, meist 1. In UBL verwendet eine Position in einer CreditNote cbc:CreditedQuantity, das die Regel anstelle von cbc:InvoicedQuantity annimmt. Eine Position ohne Mengenelement scheitert auch an BR-23, der Regel für die Einheit.",
+      "causes": [
+        "Die Position ist eine Pauschale oder Gebühr, und die Software schreibt dafür keine Menge.",
+        "Eine Gutschriftsposition wurde nach einer Vorlagenänderung mit dem Elementnamen der Rechnung oder mit gar keinem geschrieben.",
+        "In CII steht die Menge in ram:SpecifiedLineTradeAgreement (als Preisbasismenge) statt in ram:BilledQuantity in ram:SpecifiedLineTradeDelivery."
+      ],
+      "fix": [
+        "In UBL schreiben Sie cbc:InvoicedQuantity (Invoice) oder cbc:CreditedQuantity (CreditNote) mit unitCode direkt nach cbc:ID der Position.",
+        "In CII schreiben Sie ram:BilledQuantity mit unitCode in ram:SpecifiedLineTradeDelivery.",
+        "Für eine Pauschale schreiben Sie die Menge 1 mit der Einheit C62 (Stück) und den vollen Betrag als Preis."
+      ]
+    },
+    "fr": {
+      "title": "Une ligne de facture n'a pas de quantité",
+      "meaning": "Chaque ligne de facture (BG-25) doit indiquer la quantité facturée (BT-129). Une ligne forfaitaire ou de prestation en a besoin aussi, en général 1. En UBL, une ligne de CreditNote utilise cbc:CreditedQuantity, que la règle accepte à la place de cbc:InvoicedQuantity. Une ligne sans élément de quantité échoue aussi à BR-23, la règle de l'unité.",
+      "causes": [
+        "La ligne est un forfait ou des frais, et le logiciel n'écrit pas de quantité.",
+        "Une ligne d'avoir a été écrite avec le nom d'élément de la facture, ou sans aucun, après un changement de modèle.",
+        "En CII, la quantité est placée dans ram:SpecifiedLineTradeAgreement (comme quantité de base du prix) au lieu de ram:BilledQuantity dans ram:SpecifiedLineTradeDelivery."
+      ],
+      "fix": [
+        "En UBL, écrivez cbc:InvoicedQuantity (Invoice) ou cbc:CreditedQuantity (CreditNote) avec un unitCode, juste après le cbc:ID de la ligne.",
+        "En CII, écrivez ram:BilledQuantity avec un unitCode dans ram:SpecifiedLineTradeDelivery.",
+        "Pour un forfait, écrivez la quantité 1 avec l'unité C62 (unité) et le montant entier comme prix."
+      ]
+    },
+    "nl": {
+      "title": "Een factuurregel heeft geen hoeveelheid",
+      "meaning": "Elke factuurregel (BG-25) moet de gefactureerde hoeveelheid (BT-129) vermelden. Ook een forfaitaire regel of een dienst heeft er een nodig, meestal 1. In UBL gebruikt een regel in een CreditNote cbc:CreditedQuantity, die de regel aanvaardt in plaats van cbc:InvoicedQuantity. Een regel zonder hoeveelheidselement faalt ook op BR-23, de regel voor de eenheid.",
+      "causes": [
+        "De regel is een forfait of een vergoeding, en de software schrijft er geen hoeveelheid bij.",
+        "Een creditnotaregel is na een sjabloonwijziging geschreven met de elementnaam van de factuur, of met geen van beide.",
+        "In CII staat de hoeveelheid in ram:SpecifiedLineTradeAgreement (als basishoeveelheid van de prijs) in plaats van in ram:BilledQuantity in ram:SpecifiedLineTradeDelivery."
+      ],
+      "fix": [
+        "Schrijf in UBL cbc:InvoicedQuantity (Invoice) of cbc:CreditedQuantity (CreditNote) met een unitCode, direct na de cbc:ID van de regel.",
+        "Schrijf in CII ram:BilledQuantity met een unitCode in ram:SpecifiedLineTradeDelivery.",
+        "Schrijf voor een forfait hoeveelheid 1 met de eenheid C62 (stuk) en het volle bedrag als prijs."
+      ]
+    },
+    "ubl": "<cbc:InvoicedQuantity unitCode=\"C62\">1</cbc:InvoicedQuantity>\n<!-- in a CreditNote line: <cbc:CreditedQuantity unitCode=\"C62\">1</cbc:CreditedQuantity> -->",
+    "cii": "<ram:SpecifiedLineTradeDelivery>\n  <ram:BilledQuantity unitCode=\"C62\">1</ram:BilledQuantity>\n</ram:SpecifiedLineTradeDelivery>"
+  },
+  {
+    "id": "BR-23",
+    "source": "en16931",
+    "terms": [
+      "BG-25",
+      "BT-130"
+    ],
+    "en": {
+      "title": "An invoice line quantity has no unit code",
+      "meaning": "Each line's quantity must carry a unit of measure code (BT-130) in its unitCode attribute, taken from UN/ECE Recommendation 20 (with Recommendation 21): HUR for hours, C62 for pieces, KGM for kilograms, DAY for days. A unit written as text (Std., pcs) is not a code, and a quantity without the attribute fails this rule.",
+      "causes": [
+        "The software writes the quantity but keeps its own unit names, such as Stk or h, outside the XML.",
+        "The unit is written as a separate element or a note instead of the unitCode attribute.",
+        "The line has no quantity element at all, which fails BR-22 and this rule together."
+      ],
+      "fix": [
+        "Add unitCode to cbc:InvoicedQuantity or cbc:CreditedQuantity (UBL), or to ram:BilledQuantity (CII).",
+        "Map your units once to UN/ECE Recommendation 20 codes: hours HUR, pieces C62 or H87, days DAY, metres MTR, kilograms KGM.",
+        "If no unit fits a lump sum, use C62 (one)."
+      ]
+    },
+    "de": {
+      "title": "Der Menge einer Position fehlt der Einheitencode",
+      "meaning": "Die Menge jeder Position muss im Attribut unitCode einen Code für die Mengeneinheit (BT-130) tragen, aus der UN/ECE-Empfehlung 20 (mit Empfehlung 21): HUR für Stunden, C62 für Stück, KGM für Kilogramm, DAY für Tage. Eine als Text geschriebene Einheit (Std., Stk.) ist kein Code, und eine Menge ohne das Attribut scheitert an dieser Regel.",
+      "causes": [
+        "Die Software schreibt die Menge, behält aber ihre eigenen Einheitennamen wie Stk oder h außerhalb des XML.",
+        "Die Einheit steht als eigenes Element oder in einer Bemerkung statt im Attribut unitCode.",
+        "Die Position hat gar kein Mengenelement; das scheitert an BR-22 und an dieser Regel zugleich."
+      ],
+      "fix": [
+        "Ergänzen Sie unitCode an cbc:InvoicedQuantity oder cbc:CreditedQuantity (UBL) oder an ram:BilledQuantity (CII).",
+        "Ordnen Sie Ihre Einheiten einmal den Codes der UN/ECE-Empfehlung 20 zu: Stunden HUR, Stück C62 oder H87, Tage DAY, Meter MTR, Kilogramm KGM.",
+        "Passt bei einer Pauschale keine Einheit, verwenden Sie C62 (Stück)."
+      ]
+    },
+    "fr": {
+      "title": "La quantité d'une ligne n'a pas de code d'unité",
+      "meaning": "La quantité de chaque ligne doit porter un code d'unité de mesure (BT-130) dans son attribut unitCode, pris dans la recommandation 20 de la CEE-ONU (avec la recommandation 21) : HUR pour les heures, C62 pour les unités, KGM pour les kilogrammes, DAY pour les jours. Une unité écrite en texte (h, pce) n'est pas un code, et une quantité sans l'attribut échoue à cette règle.",
+      "causes": [
+        "Le logiciel écrit la quantité mais garde ses propres noms d'unités, comme pce ou h, hors du XML.",
+        "L'unité est écrite comme élément séparé ou dans une note au lieu de l'attribut unitCode.",
+        "La ligne n'a aucun élément de quantité, ce qui fait échouer BR-22 et cette règle à la fois."
+      ],
+      "fix": [
+        "Ajoutez unitCode à cbc:InvoicedQuantity ou cbc:CreditedQuantity (UBL), ou à ram:BilledQuantity (CII).",
+        "Faites correspondre une fois vos unités aux codes de la recommandation 20 de la CEE-ONU : heures HUR, pièces C62 ou H87, jours DAY, mètres MTR, kilogrammes KGM.",
+        "Si aucune unité ne convient à un forfait, utilisez C62 (unité)."
+      ]
+    },
+    "nl": {
+      "title": "De hoeveelheid van een regel heeft geen eenheidscode",
+      "meaning": "De hoeveelheid van elke regel moet in het attribuut unitCode een code voor de meeteenheid (BT-130) dragen, uit VN/ECE-aanbeveling 20 (met aanbeveling 21): HUR voor uren, C62 voor stuks, KGM voor kilogram, DAY voor dagen. Een eenheid als tekst (u, st) is geen code, en een hoeveelheid zonder het attribuut faalt op deze regel.",
+      "causes": [
+        "De software schrijft de hoeveelheid, maar houdt haar eigen eenheidsnamen zoals st of u buiten de XML.",
+        "De eenheid staat als apart element of in een opmerking in plaats van in het attribuut unitCode.",
+        "De regel heeft helemaal geen hoeveelheidselement; dat faalt tegelijk op BR-22 en op deze regel."
+      ],
+      "fix": [
+        "Voeg unitCode toe aan cbc:InvoicedQuantity of cbc:CreditedQuantity (UBL), of aan ram:BilledQuantity (CII).",
+        "Koppel uw eenheden één keer aan de codes van VN/ECE-aanbeveling 20: uren HUR, stuks C62 of H87, dagen DAY, meter MTR, kilogram KGM.",
+        "Past er geen eenheid bij een forfait, gebruik dan C62 (stuk)."
+      ]
+    },
+    "ubl": "<cbc:InvoicedQuantity unitCode=\"HUR\">2</cbc:InvoicedQuantity>",
+    "cii": "<ram:BilledQuantity unitCode=\"HUR\">2</ram:BilledQuantity>"
+  },
+  {
+    "id": "BR-24",
+    "source": "en16931",
+    "terms": [
+      "BG-25",
+      "BT-131"
+    ],
+    "en": {
+      "title": "An invoice line has no net amount",
+      "meaning": "Each invoice line (BG-25) must carry its net amount (BT-131): quantity times net price, minus line allowances, plus line charges, without VAT. The invoice's line sum (BT-106) is the total of these amounts, so a missing one also breaks BR-CO-10 and the VAT breakdown checks.",
+      "causes": [
+        "The software writes quantity and price and expects the receiver to multiply them.",
+        "The line amount was written with VAT included, in a gross-amount element, and the net element was left out.",
+        "In CII ram:LineTotalAmount was written outside ram:SpecifiedTradeSettlementLineMonetarySummation, or that group is missing."
+      ],
+      "fix": [
+        "In UBL write cbc:LineExtensionAmount with its currencyID after the line's quantity.",
+        "In CII write ram:LineTotalAmount inside ram:SpecifiedTradeSettlementLineMonetarySummation in the line's ram:SpecifiedLineTradeSettlement.",
+        "Round each line amount to two decimals and make the line sum the exact total of the rounded line amounts."
+      ]
+    },
+    "de": {
+      "title": "Einer Rechnungsposition fehlt der Nettobetrag",
+      "meaning": "Jede Rechnungsposition (BG-25) muss ihren Nettobetrag (BT-131) tragen: Menge mal Nettopreis, abzüglich Positionsnachlässen, zuzüglich Positionszuschlägen, ohne Umsatzsteuer. Die Summe der Positionen der Rechnung (BT-106) ist die Summe dieser Beträge; ein fehlender Betrag bricht also auch BR-CO-10 und die Prüfungen der Umsatzsteueraufschlüsselung.",
+      "causes": [
+        "Die Software schreibt Menge und Preis und erwartet, dass der Empfänger sie multipliziert.",
+        "Der Positionsbetrag wurde brutto in ein anderes Element geschrieben und das Nettoelement weggelassen.",
+        "In CII steht ram:LineTotalAmount außerhalb von ram:SpecifiedTradeSettlementLineMonetarySummation, oder diese Gruppe fehlt."
+      ],
+      "fix": [
+        "In UBL schreiben Sie cbc:LineExtensionAmount mit currencyID nach der Menge der Position.",
+        "In CII schreiben Sie ram:LineTotalAmount in ram:SpecifiedTradeSettlementLineMonetarySummation innerhalb von ram:SpecifiedLineTradeSettlement der Position.",
+        "Runden Sie jeden Positionsbetrag auf zwei Nachkommastellen und bilden Sie die Summe der Positionen genau aus den gerundeten Beträgen."
+      ]
+    },
+    "fr": {
+      "title": "Une ligne de facture n'a pas de montant net",
+      "meaning": "Chaque ligne de facture (BG-25) doit porter son montant net (BT-131) : quantité multipliée par le prix net, moins les remises de ligne, plus les frais de ligne, hors TVA. La somme des lignes de la facture (BT-106) est le total de ces montants ; un montant absent casse donc aussi BR-CO-10 et les contrôles de la ventilation de TVA.",
+      "causes": [
+        "Le logiciel écrit la quantité et le prix et attend que le destinataire les multiplie.",
+        "Le montant de ligne a été écrit TTC dans un autre élément et l'élément net a été omis.",
+        "En CII, ram:LineTotalAmount est écrit hors de ram:SpecifiedTradeSettlementLineMonetarySummation, ou ce groupe manque."
+      ],
+      "fix": [
+        "En UBL, écrivez cbc:LineExtensionAmount avec son currencyID après la quantité de la ligne.",
+        "En CII, écrivez ram:LineTotalAmount dans ram:SpecifiedTradeSettlementLineMonetarySummation, à l'intérieur du ram:SpecifiedLineTradeSettlement de la ligne.",
+        "Arrondissez chaque montant de ligne à deux décimales et faites de la somme des lignes le total exact des montants arrondis."
+      ]
+    },
+    "nl": {
+      "title": "Een factuurregel heeft geen nettobedrag",
+      "meaning": "Elke factuurregel (BG-25) moet haar nettobedrag (BT-131) dragen: hoeveelheid maal nettoprijs, min regelkortingen, plus regeltoeslagen, zonder btw. De som van de regels op de factuur (BT-106) is het totaal van deze bedragen, dus een ontbrekend bedrag breekt ook BR-CO-10 en de controles van de btw-uitsplitsing.",
+      "causes": [
+        "De software schrijft hoeveelheid en prijs en verwacht dat de ontvanger ze vermenigvuldigt.",
+        "Het regelbedrag is inclusief btw in een ander element geschreven en het netto-element is weggelaten.",
+        "In CII staat ram:LineTotalAmount buiten ram:SpecifiedTradeSettlementLineMonetarySummation, of die groep ontbreekt."
+      ],
+      "fix": [
+        "Schrijf in UBL cbc:LineExtensionAmount met zijn currencyID na de hoeveelheid van de regel.",
+        "Schrijf in CII ram:LineTotalAmount in ram:SpecifiedTradeSettlementLineMonetarySummation binnen de ram:SpecifiedLineTradeSettlement van de regel.",
+        "Rond elk regelbedrag af op twee decimalen en maak de som van de regels exact het totaal van de afgeronde bedragen."
+      ]
+    },
+    "ubl": "<cac:InvoiceLine>\n  <cbc:ID>1</cbc:ID>\n  <cbc:InvoicedQuantity unitCode=\"HUR\">2</cbc:InvoicedQuantity>\n  <cbc:LineExtensionAmount currencyID=\"EUR\">200.00</cbc:LineExtensionAmount>\n  <cac:Item>\n    <cbc:Name>Consulting</cbc:Name>\n    <cac:ClassifiedTaxCategory>\n      <cbc:ID>S</cbc:ID>\n      <cbc:Percent>19</cbc:Percent>\n      <cac:TaxScheme>\n        <cbc:ID>VAT</cbc:ID>\n      </cac:TaxScheme>\n    </cac:ClassifiedTaxCategory>\n  </cac:Item>\n  <cac:Price>\n    <cbc:PriceAmount currencyID=\"EUR\">100.00</cbc:PriceAmount>\n  </cac:Price>\n</cac:InvoiceLine>",
+    "cii": "<ram:IncludedSupplyChainTradeLineItem>\n  <ram:AssociatedDocumentLineDocument>\n    <ram:LineID>1</ram:LineID>\n  </ram:AssociatedDocumentLineDocument>\n  <ram:SpecifiedTradeProduct>\n    <ram:Name>Consulting</ram:Name>\n  </ram:SpecifiedTradeProduct>\n  <ram:SpecifiedLineTradeAgreement>\n    <ram:NetPriceProductTradePrice>\n      <ram:ChargeAmount>100.00</ram:ChargeAmount>\n    </ram:NetPriceProductTradePrice>\n  </ram:SpecifiedLineTradeAgreement>\n  <ram:SpecifiedLineTradeDelivery>\n    <ram:BilledQuantity unitCode=\"HUR\">2</ram:BilledQuantity>\n  </ram:SpecifiedLineTradeDelivery>\n  <ram:SpecifiedLineTradeSettlement>\n    <ram:ApplicableTradeTax>\n      <ram:TypeCode>VAT</ram:TypeCode>\n      <ram:CategoryCode>S</ram:CategoryCode>\n      <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n    </ram:ApplicableTradeTax>\n    <ram:SpecifiedTradeSettlementLineMonetarySummation>\n      <ram:LineTotalAmount>200.00</ram:LineTotalAmount>\n    </ram:SpecifiedTradeSettlementLineMonetarySummation>\n  </ram:SpecifiedLineTradeSettlement>\n</ram:IncludedSupplyChainTradeLineItem>"
+  },
+  {
+    "id": "BR-25",
+    "source": "en16931",
+    "terms": [
+      "BG-25",
+      "BT-153"
+    ],
+    "en": {
+      "title": "An invoice line has no item name",
+      "meaning": "Each invoice line (BG-25) must name what was sold (BT-153). The buyer's approver reads this name to check the line against the order or delivery, and it is the line's description on the VAT invoice. An element that is present but empty or only spaces fails the rule.",
+      "causes": [
+        "The software writes only an article number (seller's item id, BT-155) and leaves the name empty.",
+        "The text was put in a description element (BT-154) or a line note, and the name element was written empty.",
+        "A freight, discount or deposit line added by hand has no item name."
+      ],
+      "fix": [
+        "In UBL write cbc:Name inside the line's cac:Item.",
+        "In CII write ram:Name inside the line's ram:SpecifiedTradeProduct.",
+        "Use a short name a person can recognise; keep longer text in the item description (BT-154)."
+      ]
+    },
+    "de": {
+      "title": "Einer Rechnungsposition fehlt der Artikelname",
+      "meaning": "Jede Rechnungsposition (BG-25) muss nennen, was verkauft wurde (BT-153). Der Freigebende beim Käufer gleicht die Position anhand dieses Namens mit Bestellung oder Lieferung ab, und er ist die Leistungsbeschreibung der Position auf der Rechnung. Ein vorhandenes, aber leeres oder nur mit Leerzeichen gefülltes Element lässt die Regel scheitern.",
+      "causes": [
+        "Die Software schreibt nur eine Artikelnummer (Artikelkennung des Verkäufers, BT-155) und lässt den Namen leer.",
+        "Der Text steht in einer Artikelbeschreibung (BT-154) oder einer Positionsbemerkung, das Namenselement wurde leer geschrieben.",
+        "Eine von Hand ergänzte Fracht-, Rabatt- oder Pfandposition hat keinen Artikelnamen."
+      ],
+      "fix": [
+        "In UBL schreiben Sie cbc:Name in cac:Item der Position.",
+        "In CII schreiben Sie ram:Name in ram:SpecifiedTradeProduct der Position.",
+        "Verwenden Sie einen kurzen, verständlichen Namen; längere Texte gehören in die Artikelbeschreibung (BT-154)."
+      ]
+    },
+    "fr": {
+      "title": "Une ligne de facture n'a pas de nom d'article",
+      "meaning": "Chaque ligne de facture (BG-25) doit nommer ce qui a été vendu (BT-153). Le valideur de l'acheteur rapproche la ligne de la commande ou de la livraison grâce à ce nom, et c'est la désignation de la ligne sur la facture. Un élément présent mais vide ou ne contenant que des espaces fait échouer la règle.",
+      "causes": [
+        "Le logiciel n'écrit qu'une référence article (identifiant vendeur de l'article, BT-155) et laisse le nom vide.",
+        "Le texte est placé dans une description d'article (BT-154) ou une note de ligne, et l'élément de nom est écrit vide.",
+        "Une ligne de port, de remise ou de consigne ajoutée à la main n'a pas de nom d'article."
+      ],
+      "fix": [
+        "En UBL, écrivez cbc:Name dans le cac:Item de la ligne.",
+        "En CII, écrivez ram:Name dans le ram:SpecifiedTradeProduct de la ligne.",
+        "Utilisez un nom court et compréhensible ; gardez les textes plus longs pour la description de l'article (BT-154)."
+      ]
+    },
+    "nl": {
+      "title": "Een factuurregel heeft geen artikelnaam",
+      "meaning": "Elke factuurregel (BG-25) moet noemen wat er is verkocht (BT-153). Wie bij de koper goedkeurt, vergelijkt de regel met die naam met de bestelling of de levering, en het is de omschrijving van de regel op de factuur. Een element dat er staat maar leeg is of alleen spaties bevat, laat de regel falen.",
+      "causes": [
+        "De software schrijft alleen een artikelnummer (artikelcode van de verkoper, BT-155) en laat de naam leeg.",
+        "De tekst staat in een artikelomschrijving (BT-154) of een regelopmerking, en het naamelement is leeg geschreven.",
+        "Een met de hand toegevoegde regel voor vracht, korting of statiegeld heeft geen artikelnaam."
+      ],
+      "fix": [
+        "Schrijf in UBL cbc:Name in de cac:Item van de regel.",
+        "Schrijf in CII ram:Name in de ram:SpecifiedTradeProduct van de regel.",
+        "Gebruik een korte, herkenbare naam; langere tekst hoort in de artikelomschrijving (BT-154)."
+      ]
+    },
+    "ubl": "<cac:Item>\n  <cbc:Name>Consulting</cbc:Name>\n  <cac:ClassifiedTaxCategory>\n    <cbc:ID>S</cbc:ID>\n    <cbc:Percent>19</cbc:Percent>\n    <cac:TaxScheme>\n      <cbc:ID>VAT</cbc:ID>\n    </cac:TaxScheme>\n  </cac:ClassifiedTaxCategory>\n</cac:Item>",
+    "cii": "<ram:SpecifiedTradeProduct>\n  <ram:Name>Consulting</ram:Name>\n</ram:SpecifiedTradeProduct>"
+  },
+  {
+    "id": "BR-26",
+    "source": "en16931",
+    "terms": [
+      "BG-25",
+      "BT-146"
+    ],
+    "en": {
+      "title": "An invoice line has no net price",
+      "meaning": "Each invoice line (BG-25) must carry the item net price (BT-146), the price per unit after any price discount, without VAT. A line without it also fails BR-27, which requires that price not to be negative. For a lump sum the price is the line amount with quantity 1.",
+      "causes": [
+        "The software writes only the line amount and leaves the unit price out because it is implied.",
+        "Only a gross price (BT-148) was written, in UBL as a price allowance's base amount or in CII as ram:GrossPriceProductTradePrice.",
+        "In UBL the cac:Price group is missing, or present without cbc:PriceAmount."
+      ],
+      "fix": [
+        "In UBL add cac:Price with cbc:PriceAmount (and its currencyID) at the end of the line.",
+        "In CII add ram:NetPriceProductTradePrice with ram:ChargeAmount inside the line's ram:SpecifiedLineTradeAgreement.",
+        "Write the price after discounts; a gross price may be given as well, but the net price is the one the rule needs."
+      ]
+    },
+    "de": {
+      "title": "Einer Rechnungsposition fehlt der Nettopreis",
+      "meaning": "Jede Rechnungsposition (BG-25) muss den Nettopreis des Artikels (BT-146) tragen, also den Preis je Einheit nach einem etwaigen Preisnachlass, ohne Umsatzsteuer. Eine Position ohne ihn scheitert auch an BR-27, das einen nicht negativen Preis verlangt. Bei einer Pauschale ist der Preis der Positionsbetrag mit der Menge 1.",
+      "causes": [
+        "Die Software schreibt nur den Positionsbetrag und lässt den Einzelpreis weg, weil er sich ergibt.",
+        "Nur ein Bruttopreis (BT-148) wurde geschrieben, in UBL als Basisbetrag eines Preisnachlasses, in CII als ram:GrossPriceProductTradePrice.",
+        "In UBL fehlt die Gruppe cac:Price oder sie hat kein cbc:PriceAmount."
+      ],
+      "fix": [
+        "In UBL ergänzen Sie am Ende der Position cac:Price mit cbc:PriceAmount (und currencyID).",
+        "In CII ergänzen Sie ram:NetPriceProductTradePrice mit ram:ChargeAmount in ram:SpecifiedLineTradeAgreement der Position.",
+        "Schreiben Sie den Preis nach Nachlass; ein Bruttopreis darf zusätzlich stehen, die Regel braucht aber den Nettopreis."
+      ]
+    },
+    "fr": {
+      "title": "Une ligne de facture n'a pas de prix net",
+      "meaning": "Chaque ligne de facture (BG-25) doit porter le prix net de l'article (BT-146), c'est-à-dire le prix unitaire après une éventuelle remise sur prix, hors TVA. Une ligne sans prix échoue aussi à BR-27, qui exige que ce prix ne soit pas négatif. Pour un forfait, le prix est le montant de la ligne avec une quantité de 1.",
+      "causes": [
+        "Le logiciel n'écrit que le montant de la ligne et omet le prix unitaire parce qu'il s'en déduit.",
+        "Seul un prix brut (BT-148) a été écrit, en UBL comme montant de base d'une remise sur prix, en CII comme ram:GrossPriceProductTradePrice.",
+        "En UBL, le groupe cac:Price manque, ou il est présent sans cbc:PriceAmount."
+      ],
+      "fix": [
+        "En UBL, ajoutez cac:Price avec cbc:PriceAmount (et son currencyID) à la fin de la ligne.",
+        "En CII, ajoutez ram:NetPriceProductTradePrice avec ram:ChargeAmount dans le ram:SpecifiedLineTradeAgreement de la ligne.",
+        "Écrivez le prix après remise ; un prix brut peut figurer en plus, mais la règle a besoin du prix net."
+      ]
+    },
+    "nl": {
+      "title": "Een factuurregel heeft geen nettoprijs",
+      "meaning": "Elke factuurregel (BG-25) moet de nettoprijs van het artikel (BT-146) dragen: de prijs per eenheid na een eventuele prijskorting, zonder btw. Een regel zonder prijs faalt ook op BR-27, dat een niet-negatieve prijs eist. Bij een forfait is de prijs het regelbedrag met hoeveelheid 1.",
+      "causes": [
+        "De software schrijft alleen het regelbedrag en laat de eenheidsprijs weg omdat die eruit volgt.",
+        "Alleen een brutoprijs (BT-148) is geschreven, in UBL als basisbedrag van een prijskorting, in CII als ram:GrossPriceProductTradePrice.",
+        "In UBL ontbreekt de groep cac:Price, of hij staat er zonder cbc:PriceAmount."
+      ],
+      "fix": [
+        "Voeg in UBL cac:Price met cbc:PriceAmount (en zijn currencyID) toe aan het eind van de regel.",
+        "Voeg in CII ram:NetPriceProductTradePrice met ram:ChargeAmount toe in de ram:SpecifiedLineTradeAgreement van de regel.",
+        "Schrijf de prijs na korting; een brutoprijs mag erbij staan, maar de regel heeft de nettoprijs nodig."
+      ]
+    },
+    "ubl": "<cac:Price>\n  <cbc:PriceAmount currencyID=\"EUR\">100.00</cbc:PriceAmount>\n</cac:Price>",
+    "cii": "<ram:SpecifiedLineTradeAgreement>\n  <ram:NetPriceProductTradePrice>\n    <ram:ChargeAmount>100.00</ram:ChargeAmount>\n  </ram:NetPriceProductTradePrice>\n</ram:SpecifiedLineTradeAgreement>"
+  }
+]

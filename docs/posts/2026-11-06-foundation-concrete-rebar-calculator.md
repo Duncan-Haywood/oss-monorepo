@@ -4,6 +4,7 @@ seo_title: "Foundation calculator: footing, stem wall and slab concrete and reba
 date: 2026-11-06
 tags: [wall-framing-takeoff, construction, concrete]
 description: "A browser page that turns a foundation footprint and footing, stem wall and slab sizes into concrete by pour, trucks, rebar, forms and gravel."
+folded_into: writing/foundation-takeoff-footings-stem-wall-slab-rebar-and-ready-mix/
 ---
 
 The foundation is the first order on a new house and the one people estimate worst: concrete is bought by the truck, rebar by the stick, and a last load of half a yard can cost more than it pours. The foundation engine inside wall-framing-takeoff already did this arithmetic for the whole-house takeoff; this page puts it on its own.

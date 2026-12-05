@@ -9,7 +9,7 @@ Scope, stated plainly:
 
 * **DNG, and Canon CR2 with a camera profile.** DNG is the open format
   (Adobe's published specification), every phone that shoots RAW writes it,
-  and Adobe's free DNG Converter turns CR3/NEF/ARW into it. A CR2 is read by
+  and Adobe's free DNG Converter turns CR3 and other makers' raws into it. A CR2 is read by
   ``shootflow.cr2`` into the same tags (its sensor is the same lossless JPEG);
   it carries no colour matrix, so it develops only with a ``.dcp`` profile.
 * Sensor data stored uncompressed (8 or 16 bit, or packed 10/12/14 bit) or as
@@ -57,6 +57,7 @@ With numpy installed, ``develop`` hands the per-pixel work to
 
 from __future__ import annotations
 
+import os
 import re
 import struct
 import sys
@@ -66,7 +67,7 @@ from dataclasses import dataclass, field
 from itertools import accumulate
 from operator import add
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NamedTuple
 
 from shootflow import dng_colour as dc
 from shootflow import dng_opcodes
@@ -137,6 +138,8 @@ TAG_LOOK_TABLE_DIMS = 50981
 TAG_LOOK_TABLE_DATA = 50982
 TAG_HUE_SAT_MAP_ENCODING = 51107
 TAG_LOOK_TABLE_ENCODING = 51108
+TAG_NOISE_PROFILE = 51041
+TAG_CFA_PLANE_COLOR = 50710
 TAG_BASELINE_EXPOSURE_OFFSET = 51109
 # DNG 1.6: a third calibration illuminant and custom illuminant data.
 TAG_ILLUMINANT_3 = 52529
@@ -149,6 +152,13 @@ TAG_ILLUMINANT_DATA_3 = 52535
 TAG_HUE_SAT_MAP_DATA_3 = 52537
 # A .dcp camera profile is a TIFF-structured file with "RC" in place of 42.
 DCP_MAGIC = 0x4352
+# Olympus ORF headers write "IIRO" / "MMOR" (or "IIRS") where TIFF has 42; the IFDs after it are classic TIFF
+# (dcraw, LibRaw and Exiv2 all accept the same three values). Read for shot facts only: an ORF has no
+# DNGVersion, so ``develop`` still asks for a DNG.
+ORF_MAGICS = (0x4F52, 0x5352)
+# Panasonic RW2 headers write "IIU\0" (0x55) where TIFF has 42; IFD0 is classic TIFF holding Panasonic's own
+# low-numbered tags (sensor size, borders, black, white balance) next to the usual ones. Read by ``shootflow.rw2``.
+RW2_MAGIC = 0x55
 
 PHOTOMETRIC_CFA = 32803
 PHOTOMETRIC_LINEAR_RAW = 34892
@@ -167,6 +177,10 @@ class Ifd:
     entries: dict[int, tuple] = field(default_factory=dict)
     # The file's byte order, for UNDEFINED tags with inner structure (IlluminantData).
     byte_order: str = "<"
+    # Where each tag's values start in ``source`` (the buffer the IFD was read from), for maker notes whose
+    # own offsets count from the file's TIFF header (old-style Olympus) rather than from the note.
+    offsets: dict[int, int] = field(default_factory=dict, repr=False, compare=False)
+    source: bytes | None = field(default=None, repr=False, compare=False)
 
     def get(self, tag: int, default=None):
         values = self.entries.get(tag)
@@ -187,7 +201,7 @@ class _Reader:
         else:
             raise DevelopError("not a TIFF/DNG file (no II/MM byte-order mark)")
         magic = struct.unpack_from(self.end + "H", data, 2)[0]
-        if magic not in (42, DCP_MAGIC):
+        if magic not in (42, DCP_MAGIC, RW2_MAGIC) + ORF_MAGICS:
             raise DevelopError(f"not a classic TIFF/DNG file (magic {magic})")
         self.magic = magic
 
@@ -199,7 +213,7 @@ class _Reader:
         if offset <= 0 or offset + 2 > len(data):
             raise DevelopError(f"IFD offset {offset} is outside the file")
         count = struct.unpack_from(end + "H", data, offset)[0]
-        ifd = Ifd(byte_order=end)
+        ifd = Ifd(byte_order=end, source=data)
         pos = offset + 2
         for _ in range(count):
             if pos + 12 > len(data):
@@ -211,6 +225,7 @@ class _Reader:
                 at = pos + 8 if total <= 4 else struct.unpack_from(end + "I", data, pos + 8)[0]
                 if at + total <= len(data):
                     ifd.entries[tag] = self._values(typ, n, at)
+                    ifd.offsets[tag] = at
             pos += 12
         following = struct.unpack_from(end + "I", data, pos)[0] if pos + 4 <= len(data) else 0
         return ifd, following
@@ -529,6 +544,17 @@ def _decode_scan(data, pos, width, height, tables, predictor, precision, pt, res
     nf = len(tables)
     diffs = _scan_diffs(data, pos, width * height, tables, restart)
     initial = 1 << (precision - pt - 1)
+    if DECODE_ENGINE in ("auto", "native") and isinstance(diffs, array):
+        # Differences from the C reader: predict in C too, so a tile's whole decode runs
+        # without the GIL (eval/native-destuff-2026-11-13.md). Same samples as _predict_scan,
+        # shifted by the point transform in C as well (eval/point-transform-c-2026-11-14.md).
+        from shootflow import ljpeg_native
+
+        got = ljpeg_native.predict(diffs, width, height, nf, predictor, initial, restart, pt)
+        if got is not None:
+            return got
+        if DECODE_ENGINE == "native":
+            raise DevelopError("decode engine 'native' needs the C reader (ljpeg_native)")
     if predictor in (1, 2) and (not restart or restart % width == 0):
         np_predict = _numpy_predict_rows()
         if np_predict is not None and width * height >= _NP_PREDICT_MIN:
@@ -549,8 +575,10 @@ def _as_list(diffs):
 # Below about this many pixels the numpy prediction pass costs more in setup
 # than it saves; tests set it to 0 to run the numpy path on small cases.
 _NP_PREDICT_MIN = 1024
-# "auto" uses numpy for the prediction pass when it is importable; "python"
-# keeps the pure path (the reference); "numpy" requires it. Same samples.
+# "auto" predicts in C when the differences came from the C reader (point
+# transform 0), else with numpy when it is importable; "python" keeps the pure
+# path (the reference); "numpy" requires numpy; "native" requires the C pass.
+# Same samples.
 DECODE_ENGINE = "auto"
 
 
@@ -656,8 +684,15 @@ def _native_huffman():
 
 
 def _scan_diffs_native(native, data, pos, mcus_total, tables, restart):
-    """``_scan_diffs`` through the C reader: an ``array('i')``, or None to fall back."""
+    """``_scan_diffs`` through the C reader: an ``array('i')``, or None to fall back.
 
+    The C side reads the scan's bytes directly (de-stuffing and restart
+    intervals included); ``SHOOTFLOW_NATIVE_SCAN=0`` keeps the older path that
+    de-stuffs and packs words here and calls C once per interval.
+    """
+
+    if os.environ.get("SHOOTFLOW_NATIVE_SCAN", "1") != "0" and hasattr(native, "scan_run") and len(tables) <= 4:
+        return native.scan_run(data, pos, mcus_total, tables, restart)
     if not restart:
         words, _ = _segment_words(data, pos, as_list=False)
         return native.huffman_run(words, mcus_total, tables)
@@ -909,6 +944,28 @@ def _decode_scan_reference(data, pos, width, height, tables, predictor, precisio
 # --------------------------------------------------------------------------
 
 
+class LensHint(NamedTuple):
+    """What a file says about the lens when it gives no usable name.
+
+    From Canon's CameraSettings (``cr2.lens_hint``) or, for any maker, the EXIF LensSpecification or DNG
+    LensInfo tag (``lens_profiles.spec_hint``). ``short`` and ``long`` are the lens's focal range in mm (equal
+    for a prime); ``aperture`` is its widest f-number at the shot's focal length (a zoom's f/3.5-5.6 reports
+    5.6 at the long end), or None; ``lens_type`` is Canon's lens number (several lenses, Canon's and third
+    parties', share one), or None. ``marked`` is the lens's widest f-number at its short and at its long end
+    (the "f/3.5-5.6" of its name), when the file states both; ``source`` names the field, for notes.
+    """
+
+    short: float
+    long: float
+    aperture: float | None
+    lens_type: int | None = None
+    marked: tuple[float, float] | None = None
+    source: str = "maker note"
+    # A lens name the maker note carries beside the range (Olympus Equipment 0x0203), used only to break a
+    # tie among lenses that fit the range: generic ones such as "OLYMPUS 14-54mm Lens" match nothing.
+    name: str | None = None
+
+
 @dataclass
 class RawImage:
     width: int
@@ -917,10 +974,18 @@ class RawImage:
     values: array  # 'H' (or 'I'), row-major, samples interleaved
     ifd: Ifd
     ifd0: Ifd
-    # "dng", or "cr2" for a Canon CR2 read by ``shootflow.cr2`` (DNG-equivalent tags, no colour matrix).
+    # "dng", "cr2" for a Canon CR2 read by ``shootflow.cr2``, "arw" for a Sony ARW read by ``shootflow.arw`` or
+    # "nef" for a Nikon NEF read by ``shootflow.nef``, "orf" for an Olympus ORF read by ``shootflow.orf``, "rw2" for a
+    # Panasonic RW2 read by ``shootflow.rw2``, "srw" for a Samsung SRW read by ``shootflow.srw`` or "pef" for a
+    # Pentax PEF read by ``shootflow.pef``, "raf" for a Fujifilm RAF read by ``shootflow.raf``, "cr3" for a Canon
+    # CR3 read by ``shootflow.cr3``, "crw" for a Canon CRW (CIFF) read by ``shootflow.crw``, "mrw" for a Minolta MRW read by ``shootflow.mrw``,
+    # "dcr" for a Kodak DCR read by ``shootflow.kodak`` (DNG-equivalent tags, no colour matrix); "iiq" for a Phase One IIQ read by ``shootflow.iiq`` (DNG-equivalent
+    # tags with a ColorMatrix1 from the file's own camera-to-ROMM matrix); "3fr" for a Hasselblad 3FR read by
+    # ``shootflow.hasselblad`` (the file's own ColorMatrix1 in IFD0).
     source: str = "dng"
     notes: list[str] = field(default_factory=list)  # what the reader inferred, carried into the report
     exif: Ifd | None = None  # the EXIF IFD (lens name, focal length), when the file has one
+    lens_hint: LensHint | None = None  # the maker note's focal range and aperture (CR2), for a lens with no name
 
 
 def _unpack_bits(chunk: bytes, bits: int, count: int, row_samples: int) -> list[int]:
@@ -958,7 +1023,8 @@ def _decode_chunk(
         elif bits == 32:
             vals = list(struct.unpack_from(end + "I" * min(count, len(chunk) // 4), chunk, 0))
         elif 8 < bits < 16:
-            vals = _unpack_bits(chunk, bits, count, cw * spp)
+            np_mod = _numpy_engine("auto")
+            vals = np_mod.unpack_bits(chunk, bits, count, cw * spp) if np_mod else _unpack_bits(chunk, bits, count, cw * spp)
         else:
             raise DevelopError(f"{bits}-bit uncompressed sensor data is not supported")
         if len(vals) < count:
@@ -976,18 +1042,83 @@ def _decode_chunk(
     raise DevelopError(f"compression {compression} is not supported")
 
 
+def _decode_chunks(
+    data: bytes, spans, compression: int, bits: int, spp: int, size_of, end: str, threads=None, sink=None
+):
+    """Decode each ``(offset, bytecount)`` chunk (``size_of(i)`` gives its width and rows); yields them in order.
+
+    Lossless-JPEG tiles and strips are independent streams (DNG 1.7.1.0, "Compression": each tile or strip is
+    its own JPEG), so with more than one they decode on a thread pool, ``SHOOTFLOW_THREADS`` threads if set,
+    else one per CPU, at most one per chunk. The C Huffman reader runs with the GIL released (ctypes) and the
+    numpy prediction pass releases it in its array operations, so the chunks decode in parallel. Each chunk's
+    samples depend only on its own bytes, so the thread count cannot change them; results come back in file
+    order and the first error raises as it would serially. Uncompressed chunks stay on the calling thread.
+
+    With ``sink``, each chunk is handed to ``sink(i, samples)`` on the thread that decoded it and ``None`` is
+    yielded in its place: ``parse_raw`` places tiles that way, so placing them is no longer a serial step after
+    the pool (each chunk writes its own rectangle of the output, so the writes never overlap).
+    """
+
+    def one(i):
+        off, size = spans[i]
+        cw, ch = size_of(i)
+        samples = _decode_chunk(data[off : off + size], compression, bits, spp, cw, ch, end)
+        if sink is None:
+            return samples
+        sink(i, samples)
+        return None
+
+    from shootflow import dng_opcodes
+
+    n = dng_opcodes._warp_threads(len(spans), 1) if threads is None else max(1, min(int(threads), len(spans)))
+    if compression != 7 or n <= 1:
+        for i in range(len(spans)):
+            yield one(i)
+        return
+    from concurrent.futures import ThreadPoolExecutor
+
+    with ThreadPoolExecutor(max_workers=n) as ex:
+        yield from ex.map(one, range(len(spans)))
+
+
 def read_raw(path: Path | str, cfa: str | None = None) -> RawImage:
     data = Path(path).read_bytes()
     return parse_raw(data, cfa=cfa)
 
 
 def parse_raw(data: bytes, cfa: str | None = None) -> RawImage:
-    """A DNG's (or a Canon CR2's) sensor data; ``cfa`` forces a CR2's 2x2 phase."""
+    """A DNG's (or a Canon CRW's, CR2's, Sony ARW's, Nikon NEF's, Olympus ORF's, Panasonic RW2's, Samsung SRW's, Pentax PEF's, Fujifilm RAF's, Canon CR3's, Minolta MRW's, Phase One IIQ's, Hasselblad 3FR's or Kodak DCR's) sensor data; ``cfa`` forces a CR2's 2x2 phase."""
 
-    from shootflow import cr2
+    from shootflow import arw, cr2, cr3, crw, hasselblad, iiq, kodak, mrw, nef, orf, pef, raf, rw2, srw
 
+    if iiq.is_iiq(data):  # before the TIFF readers: an IIQ is a TIFF with its sensor in an IIII block
+        return iiq.parse_iiq(data)
+    if mrw.is_mrw(data):
+        return mrw.parse_mrw(data)
+    if crw.is_crw(data):
+        return crw.parse_crw(data)
+    if cr3.is_cr3(data):
+        return cr3.parse_cr3(data)
+    if raf.is_raf(data):
+        return raf.parse_raf(data)
     if cr2.is_cr2(data):
         return cr2.parse_cr2(data, cfa=cfa)
+    if arw.is_arw(data):
+        return arw.parse_arw(data)
+    if nef.is_nef(data):
+        return nef.parse_nef(data)
+    if orf.is_orf(data):
+        return orf.parse_orf(data)
+    if rw2.is_rw2(data):
+        return rw2.parse_rw2(data)
+    if pef.is_pef(data):  # before SRW: a Samsung K-mount body's PEF says SAMSUNG too
+        return pef.parse_pef(data)
+    if srw.is_srw(data):
+        return srw.parse_srw(data)
+    if hasselblad.is_3fr(data):
+        return hasselblad.parse_3fr(data)
+    if kodak.is_dcr(data):
+        return kodak.parse_dcr(data)
     reader = _Reader(data)
     ifds = _all_ifds(reader)
     if not ifds:
@@ -995,7 +1126,7 @@ def parse_raw(data: bytes, cfa: str | None = None) -> RawImage:
     ifd0 = ifds[0]
     if ifd0.one(TAG_DNG_VERSION) is None:
         raise DevelopError(
-            "not a DNG or a Canon CR2 (no DNGVersion tag); convert other maker RAW files with Adobe DNG Converter"
+            "not a DNG, a Canon CR2, a Sony ARW, a Nikon NEF, an Olympus ORF or a Panasonic RW2 (no DNGVersion tag); convert other maker RAW files with Adobe DNG Converter"
         )
     ifd = _raw_ifd(ifds)
     width = ifd.one(TAG_WIDTH)
@@ -1007,31 +1138,58 @@ def parse_raw(data: bytes, cfa: str | None = None) -> RawImage:
         raise DevelopError("planar (separate plane) LinearRaw is not supported")
     if not width or not height or width * height > 400_000_000:
         raise DevelopError("raw image size is missing or implausible")
-    values = array("I" if bits > 16 else "H", bytes((4 if bits > 16 else 2) * width * height * spp))
+    # One zeroed buffer: array(..., bytes(n)) built a zeroed bytes and copied it, twice the plane's
+    # size at peak (eval/point-transform-c-2026-11-14.md).
+    values = array("I" if bits > 16 else "H", [0]) * (width * height * spp)
     if TAG_TILE_OFFSETS in ifd.entries:
         tw = ifd.one(TAG_TILE_WIDTH)
         tl = ifd.one(TAG_TILE_LENGTH)
         offsets = ifd.get(TAG_TILE_OFFSETS)
         sizes = ifd.get(TAG_TILE_BYTES)
         across = (width + tw - 1) // tw
-        for i, (off, size) in enumerate(zip(offsets, sizes)):
+
+        def place_tile(i, tile):
             ty, tx = divmod(i, across)
-            tile = _decode_chunk(data[off : off + size], compression, bits, spp, tw, tl, reader.end)
             _blit(values, width, height, spp, tile, tw, tl, tx * tw, ty * tl)
+
+        _place_chunks(
+            data, list(zip(offsets, sizes)), compression, bits, spp, lambda i: (tw, tl), reader.end, place_tile
+        )
     elif TAG_STRIP_OFFSETS in ifd.entries:
         rps = ifd.one(TAG_ROWS_PER_STRIP, height)
         offsets = ifd.get(TAG_STRIP_OFFSETS)
         sizes = ifd.get(TAG_STRIP_BYTES)
-        for i, (off, size) in enumerate(zip(offsets, sizes)):
-            y0 = i * rps
-            rows = min(rps, height - y0)
-            if rows <= 0:
-                break
-            strip = _decode_chunk(data[off : off + size], compression, bits, spp, width, rows, reader.end)
-            _blit(values, width, height, spp, strip, width, rows, 0, y0)
+        n = max(0, min(len(offsets), len(sizes), -(-height // rps)))
+        _place_chunks(
+            data,
+            list(zip(offsets[:n], sizes[:n])),
+            compression,
+            bits,
+            spp,
+            lambda i: (width, min(rps, height - i * rps)),
+            reader.end,
+            lambda i, strip: _blit(values, width, height, spp, strip, width, min(rps, height - i * rps), 0, i * rps),
+        )
     else:
         raise DevelopError("raw IFD has neither strips nor tiles")
     return RawImage(width, height, spp, values, ifd, ifd0, exif=exif_ifd(reader, ifd0))
+
+
+def _place_chunks(data, spans, compression, bits, spp, size_of, end, place) -> None:
+    """Decode the chunks and ``place(i, samples)`` each one.
+
+    With numpy, placing is one 2-D copy that releases the GIL, so it runs on the decoding threads (measured on
+    the Pixel 3 XL DNG, eval/parallel-tile-placing-2026-11-13.md: 4-thread read 0.13 s to 0.085 s median).
+    Without numpy, the row-slice copy holds the GIL and slowed the pool when moved onto it, so the chunks are
+    placed on the calling thread in file order, as before.
+    """
+
+    if _blit_numpy() is not None:
+        for _ in _decode_chunks(data, spans, compression, bits, spp, size_of, end, sink=place):
+            pass
+        return
+    for i, samples in enumerate(_decode_chunks(data, spans, compression, bits, spp, size_of, end)):
+        place(i, samples)
 
 
 def exif_ifd(reader: _Reader, ifd0: Ifd) -> Ifd | None:
@@ -1046,14 +1204,60 @@ def exif_ifd(reader: _Reader, ifd0: Ifd) -> Ifd | None:
         return None
 
 
-def _blit(dst: array, width, height, spp, src: list[int], cw, ch, x0, y0) -> None:
+def _blit(dst: array, width, height, spp, src, cw, ch, x0, y0) -> None:
+    """Copy a decoded ``cw`` x ``ch`` chunk into ``dst`` at (``x0``, ``y0``), clipped to the image.
+
+    A chunk that came back as an ``array`` of ``dst``'s own type (the C and numpy lossless-JPEG paths) is copied
+    as one 2-D numpy assignment when numpy is installed, else row by row as array slices; anything else (a list
+    from the pure decoders) goes through ``array(...)`` per row, which also refuses a value too big for ``dst``.
+    """
+
     w = min(cw, width - x0)
-    if w <= 0:
+    rows = min(ch, height - y0)
+    if w <= 0 or rows <= 0:
         return
-    for r in range(min(ch, height - y0)):
+    span = w * spp
+    if isinstance(src, array) and src.typecode == dst.typecode and len(src) >= rows * cw * spp:
+        np = _blit_numpy()
+        if np is not None:
+            dtype = np.uint16 if dst.typecode == "H" else np.uint32
+            out = np.frombuffer(dst, dtype=dtype).reshape(height, width * spp)
+            tile = np.frombuffer(src, dtype=dtype, count=rows * cw * spp).reshape(rows, cw * spp)
+            out[y0 : y0 + rows, x0 * spp : x0 * spp + span] = tile[:, :span]
+            return
+        for r in range(rows):
+            s = r * cw * spp
+            d = ((y0 + r) * width + x0) * spp
+            dst[d : d + span] = src[s : s + span]
+        return
+    for r in range(rows):
         s = r * cw * spp
         d = ((y0 + r) * width + x0) * spp
-        dst[d : d + w * spp] = array(dst.typecode, src[s : s + w * spp])
+        dst[d : d + span] = array(dst.typecode, src[s : s + span])
+
+
+_NUMPY_MISSING = object()
+_numpy_module = None
+
+
+def _blit_numpy():
+    """numpy, or None when it is not installed or ``SHOOTFLOW_NATIVE=0`` asks for the pure reference path.
+
+    The import is tried once: a failed ``import`` searches ``sys.path`` again on every call, and this runs per
+    tile (192 times for a Pixel 3 XL DNG), which cost more than the copy it chooses between.
+    """
+
+    global _numpy_module
+    if os.environ.get("SHOOTFLOW_NATIVE", "1") == "0":
+        return None
+    if _numpy_module is None:
+        try:
+            import numpy as _numpy_module_local
+        except ImportError:
+            _numpy_module = _NUMPY_MISSING
+        else:
+            _numpy_module = _numpy_module_local
+    return None if _numpy_module is _NUMPY_MISSING else _numpy_module
 
 
 # --------------------------------------------------------------------------
@@ -1118,6 +1322,37 @@ class DevelopSettings:
     # DNG carries one), WarpRectilinear (lens distortion), FixVignetteRadial
     # and MapPolynomial; other opcodes are named in the report, not run.
     opcodes: bool = True
+    # The DNG specification's "preview quality" processing: opcodes flagged as
+    # needed only at full quality (flag bit 1) are skipped. Off by default, so a
+    # develop is full quality; the half-size review still (``still_for_review``) sets it.
+    preview_quality: bool = False
+    # How the warps (WarpRectilinear, WarpRectilinear2, WarpFisheye, lensfun's) sample their
+    # source: "bilinear" (2 x 2) or "cubic" (the 4 x 4 Catmull-Rom spline the DNG
+    # specification recommends; sharper, clipped at edges). Both engines give the same bytes.
+    # Cubic is the default since 2026-11-13 (eval/warp-kernel-fast-cubic-2026-11-13.md): with the
+    # padded-plane taps and threaded bands it costs less than bilinear did before.
+    warp_kernel: str = "cubic"
+    # How a CFA is demosaiced: "bilinear" (the 3x3 average; both engines, byte for byte), "directional"
+    # (numpy engine: ``xtrans_demosaic`` on X-Trans, four directional greens blended by smoothness along each
+    # line; ``bayer_demosaic`` on Bayer, row and column greens blended by a colour-difference test) or "auto"
+    # (directional when the numpy engine runs, else bilinear). Measured against known truth and LibRaw in
+    # eval/xtrans-directional-demosaic-2026-11-14.md and eval/bayer-directional-demosaic-2026-11-15.md.
+    demosaic: str = "auto"
+    # With demosaic "noise-aware" on a file with no NoiseProfile (every raw read directly, many DNGs): read the
+    # noise model from the frame (``xtrans_demosaic.frame_noise``) instead of falling back to directional.
+    # Opt-in on 2026-11-17 (eval/noise-aware-estimated-2026-11-17.md); patch PCA that afternoon
+    # (eval/noise-pca-estimator-2026-11-17.md) and the touching-neighbour X-Trans test that evening
+    # (eval/xtrans-noise-pca-12-2026-11-17.md) took held-out losses over 0.1 dB to 0 of 240 Bayer and 0 of 248
+    # X-Trans tiles, so it is the default since then (eval/noise-fallback-real-2026-11-17.md: every sample raw
+    # that develops takes it). False keeps the old fallback to directional.
+    noise_from_frame: bool = True
+    # Which frame read the noise-aware blend uses when it reads one (``xtrans_demosaic.NOISE_READS``): "ship" (the
+    # default, and X-Trans's) or "mpcws" (opt-in, Bayer only, with its own colour ramp and a collapse fallback to
+    # "ship"). "mpcws" passed on 111 real-noise HDR+ bursts (eval/hdrplus-joint-check-j4-2026-11-23.md) and on 11
+    # camera raws with drawn noise (eval/camera-drawn-mpcws-2026-11-23.md) and was the default from 2026-11-23; on 9
+    # fresh camera raws it failed the pre-registered h4o test on one GH4 tile (eval/camera-drawn-mpcws-fresh-2026-11-24.md),
+    # so the default went back to "ship" on 2026-11-24.
+    noise_read: str = "ship"
     # Lens distortion from a lensfun database (``lens_profiles.load_db``) for files whose opcode lists
     # carry no warp of their own (or with opcodes off): lens and focal length from EXIF unless given.
     lens_db: "LensDb | None" = None
@@ -1127,6 +1362,19 @@ class DevelopSettings:
     lens_fill: bool = True
     # Correct the lens's lateral colour (lensfun TCA) with its distortion, per colour plane.
     lens_tca: bool = True
+    # Correct the lens's vignetting (lensfun pa) as a FixVignetteRadial before the warp; aperture and subject
+    # distance from EXIF unless given (distance 1000 m when the file has none).
+    lens_vignetting: bool = True
+    lens_aperture: float | None = None
+    lens_distance: float | None = None
+    # Lens memory (lens_profiles.load_lens_memory), {lens key: lens name}: a frame whose body reports a remembered
+    # lens number gets that lens; with lens_name given, its lens is remembered under the frame's key (this dict is
+    # updated in place, and the caller saves it).
+    lens_memory: dict | None = None
+    # A Sony ARW's own lens tables (0x7037 distortion, 0x7035 lateral colour; ``sony_corrections``): applied when
+    # the file carries them and no lens database correction ran. Checked against lensfun in
+    # eval/sony-in-file-corrections-2026-11-15.md.
+    lens_in_file: bool = True
 
 
 @dataclass
@@ -1146,19 +1394,54 @@ class DevelopReport:
     white_xy: tuple[float, float] | None = None  # as-shot white chromaticity (dng colour)
     cct: float | None = None  # its correlated colour temperature, kelvin
     profile: str | None = None  # "<name>: <tables applied>" when a profile's tables were used
+    # With a lens database (settings.lens_db): the lensfun lens whose correction ran, or None when none did,
+    # and the notes about it (why none ran, or what was corrected). Both stay empty without a database.
+    lens: str | None = None
+    lens_notes: list[str] = field(default_factory=list)
+    lens_key: str | None = None  # the body's number for the lens (lens_profiles.lens_key), when it gives one
+    demosaic: str | None = None  # "bilinear", "directional" or "learned" for a CFA; None for LinearRaw
 
 
-def _cfa_pattern(ifd: Ifd) -> tuple[int, int, int, int]:
-    dims = ifd.get(TAG_CFA_REPEAT, (2, 2))
+CFA_PERIODS = (2, 6)  # Bayer 2x2 and Fujifilm X-Trans 6x6
+
+
+def _cfa_pattern(ifd: Ifd) -> tuple[int, ...]:
+    """The CFA as ``period * period`` colours, row-major; ``cfa_period`` gives the period back."""
+
+    dims = tuple(int(d) for d in ifd.get(TAG_CFA_REPEAT, (2, 2)))
     pattern = ifd.get(TAG_CFA_PATTERN)
     if pattern is None:
         raise DevelopError("CFA raw has no CFAPattern")
-    if tuple(dims) != (2, 2) or len(pattern) < 4:
-        raise DevelopError(f"only 2x2 CFA patterns are supported (found {tuple(dims)})")
-    pat = tuple(int(p) for p in pattern[:4])
+    if len(dims) != 2 or dims[0] != dims[1] or dims[0] not in CFA_PERIODS or len(pattern) < dims[0] * dims[1]:
+        raise DevelopError(f"only 2x2 (Bayer) and 6x6 (X-Trans) CFA patterns are supported (found {dims})")
+    pat = tuple(int(p) for p in pattern[: dims[0] * dims[1]])
     if sorted(set(pat)) != [0, 1, 2]:
         raise DevelopError(f"only three-colour (R, G, B) CFAs are supported (pattern {pat})")
-    return pat  # type: ignore[return-value]
+    return pat
+
+
+def cfa_period(pat) -> int:
+    """2 for a 4-entry (Bayer) pattern, 6 for a 36-entry (X-Trans) one."""
+
+    return 6 if len(pat) == 36 else 2
+
+
+def cfa_offsets(pat) -> dict[tuple[int, int, int], list[tuple[int, int]]]:
+    """For each phase (row, column modulo the period) and colour, the 3x3 offsets holding that colour, in
+    row order. Every 3x3 window of a Bayer or an X-Trans layout holds all three colours."""
+
+    p = cfa_period(pat)
+    return {
+        (py, px, colour): [
+            (dy, dx)
+            for dy in (-1, 0, 1)
+            for dx in (-1, 0, 1)
+            if pat[((py + dy) % p) * p + (px + dx) % p] == colour
+        ]
+        for py in range(p)
+        for px in range(p)
+        for colour in (0, 1, 2)
+    }
 
 
 def _colour_matrix(ifd0: Ifd, ifd: Ifd, notes: list[str]):
@@ -1292,7 +1575,9 @@ def _profile(ifd0: Ifd, ifd: Ifd, dcp: Ifd | None = None, notes: list[str] | Non
     sig_prof = bytes(tag(TAG_PROFILE_CALIBRATION_SIGNATURE) or b"").rstrip(b"\0")
     if dcp is not None:
         want, have = _text(dcp.get(TAG_UNIQUE_CAMERA_MODEL)), _text(camera_tag(TAG_UNIQUE_CAMERA_MODEL))
-        if want and have and want != have:
+        # Compared as the profile chooser compares them: Leica's RWL writes its make in
+        # capitals ('LEICA D-LUX (Typ 109)'), Adobe's profile names it 'Leica D-LUX (Typ 109)'.
+        if want and have and " ".join(want.casefold().split()) != " ".join(have.casefold().split()):
             notes.append(f"camera profile is for {want!r}, the file is from {have!r}")
     hsm1, hsm2, look, hsm3 = _tables(tag, notes)
     if cm3 is None:
@@ -1496,6 +1781,20 @@ def _srgb_curve(v: float) -> float:
     return 1.055 * v ** (1 / 2.4) - 0.055
 
 
+# The sRGB encode is a table read with linear interpolation between entries (2026-11-17,
+# eval/srgb-table-interp-2026-11-17.md). It used to be a 4,096-entry table read at the nearest
+# entry, which capped a 16-bit output at 4,096 levels per channel and was off the exact curve by up
+# to 104 of 65,535 codes in the shadows; 16,384 entries interpolated are within 0.22 codes everywhere
+# and reach every 16-bit level. Entries are unrounded (x 65535); the read rounds once.
+SRGB_TABLE_SIZE = 16384
+
+
+def srgb_table(size: int = SRGB_TABLE_SIZE) -> list[float]:
+    """``size`` samples of the sRGB curve at even linear steps from 0 to 1, scaled to 65535."""
+
+    return [_srgb_curve(i / (size - 1)) * 65535.0 for i in range(size)]
+
+
 def develop(raw: RawImage, settings: DevelopSettings | None = None) -> tuple[int, int, array, DevelopReport]:
     """Render ``raw`` to linear-light-free sRGB, 16 bits per channel.
 
@@ -1531,11 +1830,25 @@ def develop(raw: RawImage, settings: DevelopSettings | None = None) -> tuple[int
     profile = _profile(ifd0, ifd, settings.dcp, notes) if settings.colour == "dng" else None
     if settings.dcp is not None and profile is None:
         raise DevelopError("the camera profile has no ColorMatrix1")
-    if raw.source == "cr2" and profile is None:
+    if raw.source in ("crw", "cr2", "cr3", "arw", "nef", "orf", "rw2", "srw", "pef", "raf", "mrw", "dcr") and profile is None:
+        example = {
+            "crw": "Canon EOS 10D",
+            "cr2": "Canon EOS 5D Mark II",
+            "cr3": "Canon EOS R8",
+            "arw": "Sony ILCE-7M3",
+            "nef": "Nikon D810",
+            "orf": "Olympus E-M10",
+            "rw2": "Panasonic DMC-GF7",
+            "srw": "Samsung NX1",
+            "pef": "Pentax K-1 Mark II",
+            "raf": "Fujifilm X-E1",
+            "mrw": "Konica Minolta DYNAX 7D",
+            "dcr": "Kodak DCS Pro SLR/n",
+        }[raw.source]
         raise DevelopError(
-            "a CR2 carries no colour matrix: pass the camera's .dcp profile with --dcp (Adobe's free DNG "
-            "Converter installs one per camera, e.g. 'Canon EOS 5D Mark II Adobe Standard.dcp' under "
-            "CameraRaw/CameraProfiles), or convert the file to DNG"
+            f"a{'n' if raw.source in ('arw', 'mrw', 'nef', 'orf', 'rw2', 'srw') else ''} {raw.source.upper()} carries no colour matrix: pass the camera's "
+            f".dcp profile with --dcp (Adobe's free DNG Converter installs one per camera, e.g. '{example} Adobe "
+            "Standard.dcp' under CameraRaw/CameraProfiles), or convert the file to DNG"
         )
     given_xy = None
     if (
@@ -1599,7 +1912,7 @@ def develop(raw: RawImage, settings: DevelopSettings | None = None) -> tuple[int
     gain_maps: list = []
     warps: list = []
     if raw.source == "dng":
-        op_plan = dng_opcodes.plan(ifd, ifd0, cfa=not linear_raw)
+        op_plan = dng_opcodes.plan(ifd, ifd0, cfa=not linear_raw, preview=settings.preview_quality)
         if settings.opcodes:
             gain_maps = op_plan.stage2  # GainMap, FixVignetteRadial, MapPolynomial, in list order
             warps = op_plan.stage3  # WarpRectilinear, FixVignetteRadial, MapPolynomial, in list order
@@ -1609,23 +1922,54 @@ def develop(raw: RawImage, settings: DevelopSettings | None = None) -> tuple[int
                 vals = dng_opcodes.run_stage1(op_plan.stage1, vals, rw, raw.height, notes)
         elif op_plan.notes:
             notes.append("opcode lists not run (opcodes off)")
+    lens_used: str | None = None
+    lens_key: str | None = None
+    lens_notes: list[str] = []
     if settings.lens_db is not None:
         if any(isinstance(op, dng_opcodes.WARP_TYPES) for op in warps):
-            notes.append("lens database not used: the file carries its own lens warp")
+            lens_notes.append("lens database not used: the file carries its own lens warp")
         else:
             from shootflow import lens_profiles
 
             try:
                 corr = lens_profiles.correction_for(
-                    settings.lens_db, lens_profiles.shot_info(ifd0, raw.exif), w, h,
+                    settings.lens_db, lens_profiles.shot_info(ifd0, raw.exif, raw.lens_hint), w, h,
                     lens_name=settings.lens_name, focal=settings.lens_focal, crop=settings.lens_crop,
-                    fill=settings.lens_fill, tca=settings.lens_tca,
+                    fill=settings.lens_fill, tca=settings.lens_tca, vignetting=settings.lens_vignetting,
+                    aperture=settings.lens_aperture, distance=settings.lens_distance,
+                    memory=settings.lens_memory,
                 )
             except lens_profiles.LensProfileError as exc:
-                notes.append(f"no lens correction: {exc}")
+                lens_notes.append(f"no lens correction: {exc}")
             else:
-                warps = list(warps) + [corr.warp]
-                notes.extend(corr.notes)
+                warps = list(warps) + corr.opcodes()
+                lens_used = corr.lens.name
+                lens_key = corr.lens_key
+                lens_notes.extend(corr.notes)
+                memory = settings.lens_memory
+                if memory is not None and settings.lens_name and corr.lens_key and \
+                        memory.get(corr.lens_key) != corr.lens.name:
+                    memory[corr.lens_key] = corr.lens.name
+                    lens_notes.append(f"lens memory: {corr.lens_key} is now {corr.lens.name}")
+        notes.extend(lens_notes)
+    if settings.lens_in_file and raw.source == "arw" and lens_used is None and \
+            not any(isinstance(op, dng_opcodes.WARP_TYPES) for op in warps):
+        from shootflow import sony_corrections
+
+        own = sony_corrections.from_ifd(ifd)
+        if own is not None and own.distortion:
+            try:
+                crop = ifd.get(0xC620)  # DefaultCropSize
+                picture = (int(crop[0]), int(crop[1])) if crop and len(crop) == 2 else None
+                warp, _zoom, own_notes = sony_corrections.build_warp(own, w, h, fill=settings.lens_fill,
+                                                                     tca=settings.lens_tca, picture=picture)
+            except (ValueError, ArithmeticError) as exc:
+                own_notes = [f"Sony in-file lens tables not used: {exc}"]
+            else:
+                warps = list(warps) + [warp]
+                lens_used = "Sony in-file corrections"
+            lens_notes.extend(own_notes)
+            notes.extend(own_notes)
     # TrimBounds: each opcode after a trim runs on its frame, and the output is cropped to the last one.
     half_f = 0.5 if (settings.half and not linear_raw) else 1.0
     stage3_w, stage3_h = (w // 2, h // 2) if half_f != 1.0 else (w, h)
@@ -1655,7 +1999,8 @@ def develop(raw: RawImage, settings: DevelopSettings | None = None) -> tuple[int
     if pat is None:
         caplines = [[lo_wb / wb[s % 3] for s in range(w * spp)]] * 2
     else:
-        caplines = [[lo_wb / wb[pat[py * 2 + (x % 2)]] for x in range(w)] for py in (0, 1)]
+        period = cfa_period(pat)
+        caplines = [[lo_wb / wb[pat[py * period + (x % period)]] for x in range(w)] for py in range(period)]
 
     def norm_row(y: int) -> list[float]:
         start = ((top + y) * rw + left) * spp
@@ -1666,7 +2011,7 @@ def develop(raw: RawImage, settings: DevelopSettings | None = None) -> tuple[int
         b = black[y % rr]
         sp = span[y % rr]
         dvy = float(dv[y]) if y < len(dv) else 0.0
-        caps = caplines[y % 2]
+        caps = caplines[y % len(caplines)]
         if spp == 1 and rc == 1 and not dh:
             off = b[0][0] + dvy
             sc = scale[0]
@@ -1692,8 +2037,8 @@ def develop(raw: RawImage, settings: DevelopSettings | None = None) -> tuple[int
     # Highlight clip: a sensel at white level, white-balanced, is clipped to the
     # smallest channel's white so blown highlights render neutral.
     hi = min(clip_r, clip_g, clip_b)
-    lut_size = 4096
-    curve = [round(_srgb_curve(i / (lut_size - 1)) * 65535) for i in range(lut_size)]
+    lut_size = SRGB_TABLE_SIZE
+    curve = srgb_table(lut_size)
 
     look_apply = look.apply if look is not None else None
 
@@ -1712,7 +2057,10 @@ def develop(raw: RawImage, settings: DevelopSettings | None = None) -> tuple[int
             elif v >= 1:
                 out.append(65535)
             else:
-                out.append(curve[int(v * (lut_size - 1) + 0.5)])
+                t = v * (lut_size - 1)
+                i = int(t)
+                lo = curve[i]
+                out.append(int(lo + (t - i) * (curve[i + 1] - lo) + 0.5))
 
     # With a WarpRectilinear to run, the white-balanced linear values (clipped as
     # ``encode`` clips them) are kept, warped, and only then encoded: the warp
@@ -1733,15 +2081,37 @@ def develop(raw: RawImage, settings: DevelopSettings | None = None) -> tuple[int
     np_engine = _numpy_engine(settings.engine) if (w >= 2 and h >= 2) else None
     if settings.engine == "numpy" and np_engine is None:
         raise DevelopError("engine 'numpy' needs numpy and an image at least 2x2")
+    demosaic = _demosaic_method(settings.demosaic, pat, np_engine is not None, w, h, notes, half=settings.half)
+    noise: "list[tuple[float, float]] | str | None" = None
+    if demosaic == "noise-aware":
+        noise = noise_profile_planes(ifd, ifd0)
+        if noise is None and settings.noise_from_frame:
+            # No NoiseProfile, and asked to read one from the frame (``xtrans_demosaic.frame_noise``,
+            # eval/noise-aware-estimated-2026-11-17.md); ``_directional`` does it on the white-balanced plane.
+            notes.append("no NoiseProfile in the file: noise-aware demosaic used a noise model read from the frame")
+            if settings.noise_read != "ship":
+                if pat is not None and len(pat) == 4:
+                    noise = settings.noise_read
+                else:
+                    notes.append(f"--noise-read {settings.noise_read} is tested on Bayer only: used the shipped read")
+        elif noise is None:
+            notes.append(
+                "noise-aware demosaic with no NoiseProfile and --no-noise-from-frame: used the directional one"
+            )
+            demosaic = "directional"
     if np_engine is not None:
-        return _develop_numpy(
+        nw, nh, npx, report = _develop_numpy(
             np_engine, raw, settings, ifd, ifd0, notes, wb, ev, black, white, cfa_name, matrix_name,
             colour=(colour_model, white_xy, cct, profile_label),
             vals=vals, rw=rw, top=top, left=left, w=w, h=h, spp=spp, lin=lin, black_=black, span=span,
             dh=dh, dv=dv, rr=rr, rc=rc, caplines=caplines, linear_raw=linear_raw, pat=pat,
             half=settings.half, mults=(wbr, wbg, wbb), hi=hi, m=m, curve=curve, lut_size=lut_size,
-            look=look, gain_maps=gain_maps, warps=warps, trim=trim,
+            look=look, gain_maps=gain_maps, warps=warps, trim=trim, warp_kernel=settings.warp_kernel,
+            demosaic=demosaic or "bilinear", noise=noise,
         )
+        report.lens, report.lens_notes, report.lens_key = lens_used, lens_notes, lens_key
+        report.demosaic = demosaic
+        return nw, nh, npx, report
 
     out = array("H")
     if linear_raw:
@@ -1754,7 +2124,10 @@ def develop(raw: RawImage, settings: DevelopSettings | None = None) -> tuple[int
         assert pat is not None
         # Pattern phase is relative to the active area (DNG spec, ActiveArea).
         mults = (wbr, wbg, wbb)
-        if settings.half:
+        if settings.half and cfa_period(pat) != 2:
+            ow, oh = w // 2, h // 2
+            _half_from_full(norm_row, w, h, pat, mults, hi, emit, out)
+        elif settings.half:
             ow, oh = w // 2, h // 2
             for by in range(oh):
                 r0 = norm_row(2 * by)
@@ -1782,7 +2155,7 @@ def develop(raw: RawImage, settings: DevelopSettings | None = None) -> tuple[int
             _bilinear(norm_row, w, h, pat, mults, emit, out)
 
     if warps:
-        lin_rgb = dng_opcodes.run_stage3_rgb(warps, lin_rgb, ow, oh, (wbr, wbg, wbb))
+        lin_rgb = dng_opcodes.run_stage3_rgb(warps, lin_rgb, ow, oh, (wbr, wbg, wbb), settings.warp_kernel)
         for i in range(0, len(lin_rgb), 3):
             encode(lin_rgb[i], lin_rgb[i + 1], lin_rgb[i + 2], out)
         del lin_rgb
@@ -1806,8 +2179,105 @@ def develop(raw: RawImage, settings: DevelopSettings | None = None) -> tuple[int
         white_xy=None if white_xy is None else (round(white_xy[0], 5), round(white_xy[1], 5)),
         cct=None if cct is None else round(cct, 1),
         profile=profile_label,
+        lens=lens_used,
+        lens_key=lens_key,
+        lens_notes=lens_notes,
+        demosaic=demosaic,
     )
     return report_w, report_h, out, report
+
+
+DEMOSAICS = ("auto", "bilinear", "directional", "learned", "noise-aware")
+
+
+def noise_profile(ifd, ifd0=None) -> tuple[float, float] | None:
+    """The DNG NoiseProfile (tag 51041) as one (shot, read) pair, variance = shot * x + read for a signal x
+    normalised to 0..1 (black 0, white 1): the mean over the colour planes when it gives one pair per plane.
+    None when the file has none or it is malformed: an odd count, or a pair outside the DNG 1.7.1.0 rule
+    "each S_i term must be positive (S_i > 0), and each O_i term must be non-negative (O_i >= 0)". A read
+    term of exactly 0 is legal and common: 14 of the 83 CFA DNG profiles checked on raw.pixls.us write one
+    (Samsung, OnePlus, Xiaomi, LG, asus); until 2026-11-16 they were refused (eval/noise-profile-real-dngs-2026-11-16.md)."""
+
+    for d in (ifd, ifd0):
+        if d is None:
+            continue
+        v = d.get(TAG_NOISE_PROFILE)
+        if not v or len(v) % 2:
+            continue
+        pairs = [(float(v[i]), float(v[i + 1])) for i in range(0, len(v), 2)]
+        if any(not sh > 0 or not rd >= 0 for sh, rd in pairs):
+            continue
+        return sum(p[0] for p in pairs) / len(pairs), sum(p[1] for p in pairs) / len(pairs)
+    return None
+
+
+def noise_profile_planes(ifd, ifd0=None) -> list[tuple[float, float]] | None:
+    """The DNG NoiseProfile as one (shot, read) pair per colour, R, G, B (``noise_profile``'s rules). DNG 1.7.1.0
+    gives either one pair for every plane or one per CFA plane, in the order of CFAPlaneColor (tag 50710,
+    default 0, 1, 2); a single pair is repeated. Ten of 83 real CFA DNGs write pairs that differ between
+    planes (six Google Pixels, a Lightroom D80, two Xiaomis, an asus; eval/noise-profile-real-dngs-2026-11-16.md).
+    None when there is no usable profile, or its planes do not name R, G and B once each."""
+
+    for d in (ifd, ifd0):
+        if d is None:
+            continue
+        v = d.get(TAG_NOISE_PROFILE)
+        if not v or len(v) % 2:
+            continue
+        pairs = [(float(v[i]), float(v[i + 1])) for i in range(0, len(v), 2)]
+        if any(not sh > 0 or not rd >= 0 for sh, rd in pairs):
+            continue
+        if len(pairs) == 1:
+            return pairs * 3
+        plane_colours = d.get(TAG_CFA_PLANE_COLOR) or (ifd.get(TAG_CFA_PLANE_COLOR) if ifd is not None else None)
+        colours = [int(x) for x in (plane_colours or (0, 1, 2))]
+        if len(colours) != len(pairs) or sorted(colours) != [0, 1, 2]:
+            return None
+        by_colour = dict(zip(colours, pairs))
+        return [by_colour[0], by_colour[1], by_colour[2]]
+    return None
+
+
+def _demosaic_method(choice: str, pat, numpy_engine: bool, w: int, h: int, notes: list[str],
+                     half: bool = False) -> str | None:
+    """The demosaic a CFA gets; None for LinearRaw. "auto" is noise-aware whenever the numpy engine runs
+    (since 2026-11-19, eval/auto-noise-aware-2026-11-19.md; directional before): on X-Trans at full and
+    half size (X-Trans half size demosaics at full size, then averages; eval/xtrans-directional-demosaic-2026-11-14.md),
+    and on Bayer at full size (eval/bayer-directional-demosaic-2026-11-15.md). Bayer half size bins each 2x2
+    block and demosaics nothing, so "auto" reports directional there as before and reads no noise. "learned" (opt-in, Bayer): the directional demosaic with a per-sensel
+    Laplacian weight from a fitted model, 0.01-0.39 dB colour and 0.02-0.66 dB luma above the default on
+    ten held-out frames, at 4-6x the time (eval/bayer-learned-laplace-2026-11-16.md); in C since 2026-11-16,
+    bit-identical, 2.6-3.3x the default's time (eval/bayer-learned-native-2026-11-16.md). "noise-aware"
+    (opt-in, both CFAs, 2026-11-16): the directional result blended toward bilinear block by block where it
+    adds less than the sensor noise the DNG's NoiseProfile states (eval/xtrans-noise-aware-blend-2026-11-16.md);
+    without one, ``develop`` reads a model from the frame (``noise_from_frame``, the default since 2026-11-17:
+    eval/noise-pca-estimator-2026-11-17.md, eval/xtrans-noise-pca-12-2026-11-17.md,
+    eval/noise-fallback-real-2026-11-17.md), or falls back to directional when that is turned off."""
+
+    if choice not in DEMOSAICS:
+        raise DevelopError(f"unknown demosaic {choice!r} ({', '.join(DEMOSAICS)})")
+    if pat is None:
+        return None
+    xtrans = cfa_period(pat) == 6
+    least = 6 if xtrans else 2
+    if choice == "bilinear":
+        return "bilinear"
+    if choice in ("directional", "learned", "noise-aware"):
+        if not numpy_engine:
+            raise DevelopError(f"the {choice} demosaic needs the numpy engine (numpy installed)")
+        if w < least or h < least:
+            raise DevelopError(f"the {choice} demosaic needs at least {least} x {least} sensels")
+        if choice == "learned" and xtrans:
+            notes.append("learned demosaic is for Bayer sensors: X-Trans uses the directional one")
+            return "directional"
+        return choice
+    # auto
+    if w >= least and h >= least:
+        if numpy_engine:
+            return "directional" if (half and not xtrans) else "noise-aware"
+        if xtrans:  # (Bayer: report.demosaic says "bilinear"; its half size demosaics nothing, so no note)
+            notes.append("bilinear X-Trans demosaic: the directional one needs the numpy engine")
+    return "bilinear"
 
 
 def _numpy_engine(engine: str):
@@ -1829,7 +2299,7 @@ def _develop_numpy(eng, raw, settings, ifd, ifd0, notes, wb, ev, black, white, c
 
     black_ = kw.pop("black_")
     trim = kw.pop("trim")
-    pixels, ow, oh, clipped = eng.render(black=black_, **kw)
+    pixels, ow, oh, clipped = eng.render(black=black_, notes=notes, **kw)
     linear_raw, w, h, spp = kw["linear_raw"], kw["w"], kw["h"], kw["spp"]
     pixels, report_w, report_h = _trim_and_crop(
         pixels, ow, oh, trim, ifd, settings, linear_raw, notes, lambda p, _w, cx, cy, cw, ch: eng.crop(p, cx, cy, cw, ch)
@@ -1863,18 +2333,9 @@ def _develop_numpy(eng, raw, settings, ifd, ifd0, notes, wb, ev, black, white, c
 def _bilinear(norm_row, w, h, pat, mults, encode, out) -> None:
     """Bilinear demosaic, three rows in memory at a time."""
 
-    # For each phase (row parity, column parity) and colour, the 3x3 offsets
-    # holding that colour.
-    offsets: dict[tuple[int, int, int], list[tuple[int, int]]] = {}
-    for py in (0, 1):
-        for px in (0, 1):
-            for colour in (0, 1, 2):
-                offsets[(py, px, colour)] = [
-                    (dy, dx)
-                    for dy in (-1, 0, 1)
-                    for dx in (-1, 0, 1)
-                    if pat[((py + dy) % 2) * 2 + (px + dx) % 2] == colour
-                ]
+    # For each phase (row, column modulo the CFA period) and colour, the 3x3 offsets holding that colour.
+    offsets = cfa_offsets(pat)
+    p = cfa_period(pat)
     rows = {0: norm_row(0)}
     if h > 1:
         rows[1] = norm_row(1)
@@ -1882,10 +2343,10 @@ def _bilinear(norm_row, w, h, pat, mults, encode, out) -> None:
         if y + 1 < h and (y + 1) not in rows:
             rows[y + 1] = norm_row(y + 1)
         rows.pop(y - 2, None)
-        py = y % 2
+        py = y % p
         for x in range(w):
-            px = x % 2
-            own = pat[py * 2 + px]
+            px = x % p
+            own = pat[py * p + px]
             rgb = [0.0, 0.0, 0.0]
             for colour in (0, 1, 2):
                 if colour == own:
@@ -1905,6 +2366,35 @@ def _bilinear(norm_row, w, h, pat, mults, encode, out) -> None:
                         n += 1
                 rgb[colour] = total / n if n else 0.0
             encode(rgb[0] * mults[0], rgb[1] * mults[1], rgb[2] * mults[2], out)
+
+
+def _half_from_full(norm_row, w, h, pat, mults, hi, emit, out) -> None:
+    """Half size for a CFA whose 2x2 blocks do not each hold R, G and B (X-Trans): demosaic at full size,
+    clip each white-balanced pixel as ``encode`` does, then average each 2x2 block, summed in row order from
+    0.0, and divide by 4. The odd last row and column are dropped, as the Bayer half path drops them."""
+
+    ow, oh = w // 2, h // 2
+    full = array("d")
+
+    def keep(r: float, g: float, b: float, _out) -> None:
+        full.append(hi if r > hi else (0.0 if r < 0 else r))
+        full.append(hi if g > hi else (0.0 if g < 0 else g))
+        full.append(hi if b > hi else (0.0 if b < 0 else b))
+
+    _bilinear(norm_row, w, h, pat, (mults[0], mults[1], mults[2]), keep, None)
+    for by in range(oh):
+        r0 = 2 * by * w * 3
+        r1 = r0 + w * 3
+        for bx in range(ow):
+            a, b = r0 + 6 * bx, r1 + 6 * bx
+            px = []
+            for s in range(3):
+                t = 0.0 + full[a + s]
+                t = t + full[a + 3 + s]
+                t = t + full[b + s]
+                t = t + full[b + 3 + s]
+                px.append(t / 4.0)
+            emit(px[0], px[1], px[2], out)
 
 
 def _trim_and_crop(pixels, ow, oh, trim, ifd, settings, linear_raw, notes, crop):
@@ -2074,13 +2564,13 @@ def still_for_review(source: Path | str, scratch: Path | str) -> Path | None:
     """A decodable picture of a RAW still for proxies and analysis.
 
     The camera's embedded JPEG preview when there is one (fast, and what the
-    camera showed); otherwise, for a DNG, a half-size development of its sensor
+    camera showed); otherwise, for a DNG or a 3FR, a half-size development of its sensor
     data written into ``scratch``. ``None`` when neither exists (a non-DNG RAW
     with no preview). Raises ``DevelopError`` when a preview-less DNG cannot be
     developed.
     """
 
-    from shootflow.raw_preview import extract_preview, is_dng_path
+    from shootflow.raw_preview import extract_preview, is_3fr_path, is_dng_path
 
     source, scratch = Path(source), Path(scratch)
     preview = extract_preview(source)
@@ -2088,10 +2578,10 @@ def still_for_review(source: Path | str, scratch: Path | str) -> Path | None:
         jpeg = scratch / "preview.jpg"
         jpeg.write_bytes(preview)
         return jpeg
-    if not is_dng_path(source):
+    if not (is_dng_path(source) or is_3fr_path(source)):
         return None
     developed = scratch / "developed-half.tif"
-    develop_file(source, developed, DevelopSettings(half=True))
+    develop_file(source, developed, DevelopSettings(half=True, preview_quality=True))
     return developed
 
 

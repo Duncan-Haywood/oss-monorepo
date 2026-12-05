@@ -7,7 +7,7 @@ recovers, or living with Stripe's one-size-fits-all retries.
 
 **Live tool:** https://marisstella.app/dunning-engine/
 
-Two parts, both free and MIT:
+Two parts, both free and FSL-1.1-MIT:
 
 - **`index.html`** — pick a Stripe `decline_code`, see the exact schedule of
   emails and retries Dunning Engine would run, preview the email, and estimate
@@ -77,7 +77,7 @@ Reference pages: [which Stripe decline codes to retry and which never to](https:
 
 ```sh
 cd ventures/dunning-engine
-node --test        # 91 tests, no network
+node --test        # 101 tests, no network
 STRIPE_SECRET_KEY=rk_test_... STRIPE_WEBHOOK_SECRET=whsec_... \
 ADMIN_KEY=$(openssl rand -hex 16) LINK_SECRET=$(openssl rand -hex 16) \
 PUBLIC_URL=https://dunning.example.com node server.mjs

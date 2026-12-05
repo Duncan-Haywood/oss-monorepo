@@ -97,6 +97,10 @@ test("the guide's worked numbers are the engine's", async () => {
   assert.ok(xps2.rows.find((r) => r.name === "Jan").interfaces[i].t > 0, "2 in XPS: OSB face above freezing in January");
 });
 
+test("index links one hop to the psychrometric-calculator sibling", () => {
+  assert.match(page("index.html"), /href="\.\.\/psychrometric-calculator\/"/);
+});
+
 test("index links one hop to the hvac-load-calc sibling", () => {
   assert.match(page("index.html"), /href="\.\.\/hvac-load-calc\/"/);
 });
@@ -116,6 +120,6 @@ test("robots, sitemap, README, llms.txt, LICENSE and VENTURE.yaml exist", () => 
   assert.match(page("robots.txt"), /Allow: \//);
   assert.match(page("README.md"), /No warranty/);
   assert.match(page("llms.txt"), /^# Wall Condensation Check/);
-  assert.match(page("LICENSE"), /MIT License/);
+  assert.match(page("LICENSE"), /Functional Source License/);
   assert.match(page("VENTURE.yaml"), /^name: wall-condensation-check$/m);
 });

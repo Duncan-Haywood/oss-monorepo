@@ -121,10 +121,9 @@ test('parseArgs separates hostnames from --json and --timeout <ms>', () => {
 /** Runs main() with argv, a fake global fetch (DoH answers from `cnames`,
  * every probe answers `probeText`), and process.exit/console captured. */
 async function runMain(args, { cnames = {}, probeText = '', dohStatus = 0 } = {}) {
-  const saved = { argv: process.argv, exit: process.exit, fetch: globalThis.fetch, log: console.log, error: console.error };
+  const saved = { exit: process.exit, fetch: globalThis.fetch, log: console.log, error: console.error };
   const out = [];
   let code = null;
-  process.argv = ['node', 'check.mjs', ...args];
   process.exit = (c) => { if (code === null) code = c; throw new Error('__exit__'); };
   console.log = (s) => out.push(String(s));
   console.error = (s) => out.push(String(s));
@@ -138,11 +137,11 @@ async function runMain(args, { cnames = {}, probeText = '', dohStatus = 0 } = {}
     return new Response(probeText, { status: 404 });
   };
   try {
-    await main();
+    await main(args);
   } catch (err) {
     if (err.message !== '__exit__') throw err;
   } finally {
-    Object.assign(process, { argv: saved.argv, exit: saved.exit });
+    process.exit = saved.exit;
     globalThis.fetch = saved.fetch;
     console.log = saved.log;
     console.error = saved.error;
@@ -202,4 +201,32 @@ test('runCheck never reads a non-hostname as a clean result', async () => {
   assert.equal(report.errors.length, 4);
   assert.equal(verdictFor(report).clean, false);
   assert.equal(verdictFor(report).exitCode, 1);
+});
+
+// Red team 2026-11-13: escaped mutants in formatText, runCheck and main.
+test('formatText prints the clean-count line for exactly one clean hostname', () => {
+  const text = formatText(reportOf([resultOf('no-cname')]));
+  assert.match(text, /^1 hostname\(s\) with no risky CNAME target found\.$/m);
+});
+
+test('formatText prints no lookup-error line when every lookup completed', () => {
+  const text = formatText(reportOf([resultOf('no-cname')]));
+  assert.doesNotMatch(text, /could not be looked up/);
+});
+
+test('runCheck sends no probe when the CNAME target matches no known provider', async () => {
+  let probeCalled = false;
+  const report = await runCheck(['www.example.com'], {
+    resolveCnameChainFn: fakeChain({
+      'www.example.com': { chain: ['www.example.com', 'edge.example.net'], finalTarget: 'edge.example.net', truncated: false, error: null },
+    }),
+    fetchHostnameFn: async () => { probeCalled = true; return { ok: true, status: 200, text: '', error: null }; },
+  });
+  assert.equal(report.results[0].category, 'not-risky');
+  assert.equal(probeCalled, false, 'README: a probe is sent only for a provider match');
+});
+
+test('the CLI prints --json output with two-space indentation', async () => {
+  const { out } = await runMain(['not a hostname', '--json']);
+  assert.equal(out, JSON.stringify(JSON.parse(out), null, 2));
 });

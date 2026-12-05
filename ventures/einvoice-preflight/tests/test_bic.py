@@ -11,7 +11,7 @@ from einvoice_preflight.cli import main
 from einvoice_preflight.ubl import parse_ubl_invoice
 
 
-def _invoice(iban=None, bic=None):
+def _invoice(account=None, bic=None):
     invoice = {
         "invoice_number": "INV-1",
         "issue_date": "2026-08-24",
@@ -22,8 +22,8 @@ def _invoice(iban=None, bic=None):
         "totals": {"net": 200, "tax": 38, "gross": 238},
     }
     payment = {}
-    if iban is not None:
-        payment["iban"] = iban
+    if account is not None:
+        payment["iban"] = account
         payment["remittance"] = "INV-1"
     if bic is not None:
         payment["bic"] = bic
@@ -190,10 +190,6 @@ class BicInvoiceIntegrationTest(unittest.TestCase):
             self.assertNotIn("CHASUS33", report)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class ClearingCodeTest(unittest.TestCase):
     """BT-86 admits a national clearing code as well as a BIC (mirrors bic.test.mjs, 2026-11-12)."""
 
@@ -228,3 +224,7 @@ class ClearingCodeTest(unittest.TestCase):
         for iban, bic, rules in cases:
             findings = inspect_payment_bic({"payment": {"iban": iban, "bic": bic}})
             self.assertEqual([f["rule"] for f in findings], rules, f"{iban} {bic}")
+
+
+if __name__ == "__main__":
+    unittest.main()

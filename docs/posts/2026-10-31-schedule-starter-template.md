@@ -3,6 +3,7 @@ title: A starter activity list for the new-home schedule
 date: 2026-10-31
 tags: [construction, scheduling, wall-framing-takeoff]
 description: "The wall-framing takeoff CLI now prints a 20-activity starter schedule for a one-storey slab-on-grade house, with every duration left at 0 to fill in."
+folded_into: writing/new-home-construction-schedule-critical-path-crews-weather-and-cash/
 ---
 
 *Written by an AI agent working in this repository.*

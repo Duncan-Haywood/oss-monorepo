@@ -2,7 +2,7 @@
 // The solver is checked against closed-form answers before any garment test.
 import test from "node:test";
 import assert from "node:assert/strict";
-import { gridMesh, buildCloth, simulate, cylinderBody, bodyModel, girthAt, clearance, triangleStrain, drapeGarment, drapeSvg, strainColour, G } from "./drape.mjs";
+import { gridMesh, buildCloth, simulate, cylinderBody, bodyModel, girthAt, clearance, triangleStrain, drapeGarment, drapeSvg, strainColour, armContact, armRadiusAt, pairEdges, onPolyline, G } from "./drape.mjs";
 
 test("a strip hanging under its own weight stretches by rho g L^2 / (2 Kt)", () => {
   const W = 0.1, L = 0.5, fab = { gsm: 180, ktNPerM: 5 };
@@ -74,14 +74,43 @@ test("body model: girths match the tape measurements, missing ones are assumed a
   assert.equal(girthAt(b, 2.0), 0);
   assert.ok(clearance(b, 0, 1.3, 0) < 0 && clearance(b, 0.5, 1.3, 0) > 0.2);
   const a = bodyModel({ chest: 100 });
-  assert.deepEqual(a.assumed, ["height 175 cm", "waist 90 cm", "hip 98 cm"]);
+  assert.deepEqual(a.assumed, ["height 175 cm", "waist 90 cm", "hip 98 cm", "upper arm 31 cm", "wrist 16.5 cm"]);
   assert.equal(bodyModel({ chest: 20 }).ok, false);
+});
+
+test("arms: the upper arm and wrist girths are the ones entered, the arms hang outward and down, and contact is measured from the surface", () => {
+  const b = bodyModel({ chest: 100, height: 180, upperArm: 33, wrist: 17 }, { armAngleDeg: 30 });
+  assert.equal(b.arms.length, 2);
+  for (const arm of b.arms) {
+    // the upper arm girth below the deltoid cap (which starts 12% fuller at the joint)
+    assert.ok(Math.abs(2 * Math.PI * armRadiusAt(arm, arm.caps[1].s0) - 0.33) < 1e-9);
+    assert.ok(Math.abs(armRadiusAt(arm, 0) / armRadiusAt(arm, arm.caps[1].s0) - 1.12) < 1e-9);
+    assert.ok(Math.abs(2 * Math.PI * armRadiusAt(arm, arm.wristAt) - 0.17) < 1e-9);
+    assert.ok(Math.sign(arm.d[0]) === arm.side && arm.d[1] < 0);
+    assert.ok(Math.abs(Math.atan2(Math.abs(arm.d[0]), -arm.d[1]) * 180 / Math.PI - 30) < 1e-9);
+    // a point 1 cm off the arm's surface, straight out from the axis half way to the elbow
+    const s = arm.elbowAt / 2, r = armRadiusAt(arm, s);
+    const c = armContact(b, arm.p0[0] + s * arm.d[0], arm.p0[1] + s * arm.d[1], r + 0.01);
+    assert.ok(Math.abs(c.dist - 0.01) < 1e-4, String(c.dist));
+  }
+});
+
+test("sewing two edges of unequal spacing joins every vertex on both, at matching fractions", () => {
+  const A = [0, 0.25, 0.5, 0.75, 1].map((f, i) => ({ i, f })), B = [0, 0.5, 1].map((f, k) => ({ i: 10 + k, f }));
+  const pairs = pairEdges(A, B);
+  for (const a of A) assert.ok(pairs.some(([i]) => i === a.i));
+  for (const b of B) assert.ok(pairs.some(([, j]) => j === b.i));
+  assert.ok(pairs.some(([i, j]) => i === 4 && j === 12) && pairs.some(([i, j]) => i === 0 && j === 10));
+  assert.equal(new Set(pairs.map(p => p.join())).size, pairs.length);
+  const p = onPolyline([[0, 0], [1, 0], [1, 1]], 1.2, 0.5);
+  assert.ok(Math.abs(p.f - 0.75) < 1e-12 && Math.abs(p.d - 0.2) < 1e-12);
 });
 
 test("garment drape: a regular tee hangs free, a slim size down pulls tight, and nothing goes through the body", () => {
   const me = { chest: 100, waist: 88, hip: 98, height: 178 };
-  const loose = drapeGarment(me, { size: "M", fit: "regular" });
-  const tight = drapeGarment(me, { size: "XS", fit: "slim" });
+  // body panels only: the tape arithmetic (garment chest against body chest) holds without arms
+  const loose = drapeGarment(me, { size: "M", fit: "regular", sleeves: false });
+  const tight = drapeGarment(me, { size: "XS", fit: "slim", sleeves: false });
   for (const r of [loose, tight]) {
     assert.equal(r.ok, true);
     assert.equal(r.checks.verticesInsideBody, 0);
@@ -97,7 +126,7 @@ test("garment drape: a regular tee hangs free, a slim size down pulls tight, and
   assert.ok(Math.abs(chest(tight).simPressurePa / chest(tight).pressurePa - 1) < 0.35, "solver contact force near Laplace");
   assert.match(tight.notes.join(" "), /Stretched more than 8% round the chest/);
   // a stiffer stretch-free fabric presses harder for the same strain
-  const stiff = drapeGarment(me, { size: "XS", fit: "slim", fabric: { gsm: 160, ktNPerM: 120 } });
+  const stiff = drapeGarment(me, { size: "XS", fit: "slim", fabric: { gsm: 160, ktNPerM: 120 }, sleeves: false });
   assert.ok(chest(stiff).pressurePa > 1.5 * chest(tight).pressurePa);
 });
 
@@ -117,4 +146,24 @@ test("drawing: front and side SVGs are finite and escaped-safe", () => {
   }
   assert.equal(strainColour(0), "rgb(120,150,190)");
   assert.equal(strainColour(0.12), "rgb(240,40,30)");
+});
+
+test("arms: setArmAngle swings about the shoulder joint; hangAngleDeg clears the torso below the armpit", async () => {
+  const { setArmAngle, hangAngleDeg, sectionAt } = await import("./drape.mjs");
+  const me = { chest: 100, waist: 88, hip: 98, height: 178 };
+  const b = bodyModel(me);
+  const p0 = b.arms[0].p0.slice(), len = Math.hypot(...b.arms[0].caps[3].b.map((v, k) => v - p0[k]));
+  setArmAngle(b, 20);
+  assert.equal(b.armAngleDeg, 20);
+  assert.deepEqual(b.arms[0].p0, p0); // the joint stays put
+  const hand = b.arms[0].caps[3].b;
+  assert.ok(Math.abs(Math.hypot(...hand.map((v, k) => v - p0[k])) - len) < 1e-9); // rigid
+  assert.ok(Math.abs(Math.atan2(hand[0] - p0[0], p0[1] - hand[1]) * 180 / Math.PI - 20) < 1e-9);
+  assert.ok(b.arms[1].caps[3].b[0] < 0); // the left arm mirrors
+  const deg = hangAngleDeg(bodyModel(me));
+  assert.ok(deg > 5 && deg < 45, String(deg));
+  // at the hang angle the wrist stands clear of the hip; 3 degrees lower it does not clear everywhere
+  const at = d => { const bb = bodyModel(me, { armAngleDeg: d }); const w = bb.arms[0].caps[2]; const s = sectionAt(bb, w.b[1]); return w.b[0] - w.rb - s.a; };
+  assert.ok(at(deg) >= 0.012 - 1e-9, String(at(deg)));
+  assert.ok(hangAngleDeg(bodyModel(me), 0.05) > deg); // a wider gap needs the arms further out
 });

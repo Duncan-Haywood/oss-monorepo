@@ -47,7 +47,7 @@
  * the rank ranges call clear. Detection: the AUC of leave-one-out rho for
  * honest over careless people, and the first-flag rates.
  *
- *   npx tsx scripts/careless-pattern-sweep.ts [--items 15,30] [--per-item 4] [--respondents 20,60] [--careless 0.1,0.25,0.4] [--patterns random,first,favourite,salience] [--q 1] [--surveys 20] [--spread 0.25] [--loo-min 0.2] [--seed-base 2000] [--selector staged|standard]
+ *   npx tsx scripts/careless-pattern-sweep.ts [--items 15,30] [--per-item 4] [--respondents 20,60] [--careless 0.1,0.25,0.4] [--patterns random,first,favourite,salience] [--q 1] [--surveys 20] [--spread 0.25] [--loo-min 0.2] [--seed-base 2000] [--selector staged|standard] [--switch-at n] [--no-self]
  */
 import { selectNextPair, selectNextPairHybrid, type PairingInput } from "../src/lib/pairing";
 import { DEFAULT_GLICKO_STATE } from "../src/lib/glicko2";
@@ -89,7 +89,11 @@ function normal(rand: () => number): number {
 /** `--selector staged|standard`: which pair selector everyone runs (staged unless named). */
 const selectorName = opt("--selector", "staged");
 if (selectorName !== "staged" && selectorName !== "standard") throw new Error(`--selector must be staged or standard, got ${selectorName}`);
-const choose = selectorName === "standard" ? selectNextPair : selectNextPairHybrid;
+/** `--switch-at n`: staged hands over after n answers instead of hybridSwitchAt(items) (scripts/long-list-switch-sweep.ts). */
+/** `--no-self`: skip the self-consistency check (a refit per person; slow on long lists). Its columns read as if no one was flagged. */
+const noSelf = argv.includes("--no-self");
+const switchAtArg = argv.includes("--switch-at") ? Number(opt("--switch-at", "0")) : undefined;
+const choose = selectorName === "standard" ? selectNextPair : (i: PairingInput) => selectNextPairHybrid(i, switchAtArg === undefined ? {} : { switchAt: switchAtArg });
 
 /** The chosen selector with the route's slot shuffle (src/app/api/trials/next/route.ts). */
 const routeStaged: Policy = (input: PairingInput) => {
@@ -106,9 +110,13 @@ function pooled(items: string[], people: { rows: RatingRow[]; w: number }[]) {
   for (const p of people) {
     if (p.w <= 0) continue;
     const scale = 1 / Math.sqrt(Math.max(p.w, 0.05));
-    for (const r of p.rows) rows.push({ ...r, rd: Math.min(r.rd * scale, 349) });
+    // Never-answered rows (rd 350) are left out here, and down-weighted rows keep
+    // their scaled rd: the old cap at 349 let the never-answered rows in as
+    // real ones and capped every weight near 0.7 (docs/INFORMATION-GAIN-SELECTOR.md,
+    // "The sparse long-list overclaim was the harness").
+    for (const r of p.rows) if (r.rd < DEFAULT_GLICKO_STATE.rd - 1e-9) rows.push({ ...r, rd: r.rd * scale });
   }
-  return groupRanking(items.map((id) => ({ id, label: id })), rows);
+  return groupRanking(items.map((id) => ({ id, label: id })), rows, "overlap", { answeredOnly: true });
 }
 
 function score(items: string[], truth: number[], salience: number[], ranked: ReturnType<typeof groupRanking>) {
@@ -200,7 +208,7 @@ for (const pattern of patterns) {
                 const res = simulate(routeStaged, items, budget, seed, 0, 0, 0, false, undefined, 0, undefined, (i) => own[i], chooser);
                 const firsts = res.history.filter((h, i) => h.picked === slots[i]).length;
                 const rows = [...res.states].map(([itemId, s]) => ({ itemId, rating: s.rating, rd: s.rd }));
-                const sc = selfConsistency(ids, res.history.map((h) => ({ winner: h.picked, loser: h.other })));
+                const sc = noSelf ? undefined : selfConsistency(ids, res.history.map((h) => ({ winner: h.picked, loser: h.other })));
                 people.push({ careless, rows, firstShare: firsts / res.history.length, answered: res.history.length, loo: NaN, selfZ: sc?.z ?? NaN, selfLapse: sc?.lapse ?? NaN, selfBf: sc?.logBayesFactor ?? NaN });
               }
               // Leave-one-out agreement with everyone else's pool.
@@ -235,7 +243,7 @@ for (const pattern of patterns) {
               add("median", medianScore(ids, target, salience, people));
               add("oracle-drop", score(ids, target, salience, pooled(ids, people.map((p) => ({ rows: p.rows, w: p.careless ? 0 : 1 })))));
             }
-            const cell: Record<string, unknown> = { pattern, q, items, perItem: k, respondents: nResp, careless: share, surveys: nSurveys };
+            const cell: Record<string, unknown> = { selector: selectorName === "staged" && switchAtArg !== undefined ? `staged@${switchAtArg}` : selectorName, pattern, q, items, perItem: k, respondents: nResp, careless: share, surveys: nSurveys };
             for (const [name, a] of Object.entries(acc)) {
               const clear = a.clear.reduce((x, y) => x + y, 0);
               const wrong = a.wrong.reduce((x, y) => x + y, 0);

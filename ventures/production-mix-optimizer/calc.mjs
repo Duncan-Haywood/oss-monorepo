@@ -411,8 +411,8 @@ export function priceBreaks(products, resources, opts = {}) {
   });
 }
 
-export function money(x) { return Number.isFinite(x) ? (x < 0 ? "-$" : "$") + Math.round(Math.abs(x)).toLocaleString("en-US") : "—"; }
-export function money2(x) { return Number.isFinite(x) ? (x < 0 ? "-$" : "$") + Math.abs(x).toFixed(2) : "—"; }
+export function money(x) { return Number.isFinite(x) ? ((t) => (x < 0 && /[1-9∞]/.test(t) ? "-$" : "$") + t)(Math.round(Math.abs(x)).toLocaleString("en-US")) : "—"; }
+export function money2(x) { return Number.isFinite(x) ? ((t) => (x < 0 && /[1-9∞]/.test(t) ? "-$" : "$") + t)(Math.abs(x).toFixed(2)) : "—"; }
 export function pct(x, d = 0) { return Number.isFinite(x) ? `${(x * 100).toFixed(d)}%` : "—"; }
 export function fmt(x, d = 1) { return Number.isFinite(x) ? x.toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d }) : "—"; }
 
@@ -430,7 +430,7 @@ function verdictText(r) {
 }
 
 export function reportCsv(r) {
-  const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
+  const q = (s) => { let v = String(s); if (/^[=+\-@\t\r]/.test(v) && !/^-?\d[\d,.]*$/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }; // formula injection guard (CWE-1236)
   const out = [["product", "units", "batches", "unit_margin", "weekly_margin", "resource_cost_per_unit", "net_per_unit"].join(",")];
   for (const l of r.plan.lines) out.push([q(l.name), l.units, l.batches, l.unitMargin.toFixed(2), l.margin.toFixed(2), l.oppCost.toFixed(2), l.netUnit.toFixed(2)].join(","));
   out.push("");

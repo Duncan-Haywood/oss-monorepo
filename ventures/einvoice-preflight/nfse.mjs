@@ -20,25 +20,35 @@
 //      - vDescIncond - vTotalRet;
 //   4. the IBS/CBS sums (NFSE-030..NFSE-033): the reform base (to 2026 net of ISSQN, PIS
 //      and COFINS; 2027-2032 net of ISSQN), each tax at its effective rate, vIBSTot =
-//      vIBSUF + vIBSMun, and vTotNF (vLiq in 2026, plus IBS and CBS from 2027).
+//      vIBSUF + vIBSMun, and vTotNF (vLiq in 2026, plus IBS and CBS from 2027);
+//   5. the classification (NFSE-034..NFSE-036): the DPS's CST and cClassTrib against the
+//      published IBS/CBS table (cclasstrib.mjs): the code exists and belongs to the CST
+//      (NFSE-034), is allowed on an NFS-e and valid on the date (NFSE-035), and the NFS-e's
+//      pRedAliqUF/Mun/CBS is the code's reduction (NFSE-036);
+//   6. the ISSQN rate (NFSE-024): pAliqAplic (or the DPS's pAliq) within LC 116's national
+//      2% to 5% band, and the burden after a municipal benefit not under 2% (iss-rate.mjs);
+//      NFSE-037: the rate against the city's own law where cLocIncid names a city whose
+//      table is read (São Paulo, iss-city-rates.mjs).
 // An offline observation, not the national system's authorisation, and not tax advice.
 
 import { COMPLEX, SIMPLE, PACKAGE } from "./nfse-xsd-data.mjs";
 import { checkBrazilId } from "./brazil.mjs";
 import { parseCfdiXml } from "./cfdi-xml.mjs";
 import { keyCheckDigit } from "./nfe.mjs";
+import { checkClassTrib } from "./cclasstrib.mjs";
+import { issRateProblem, issBurdenProblem, lcSubitem } from "./iss-rate.mjs";
+import { cityRateProblem } from "./iss-city-rates.mjs";
 
-export const NFSE_NS = "http://www.sped.fazenda.gov.br/nfse";
+// The namespace and the sniffer live in national-sniff.mjs so report.mjs can call it without loading this module.
+import { NFSE_NS } from "./national-sniff.mjs";
+export { NFSE_NS };
+export { looksLikeNfse } from "./national-sniff.mjs";
 export { PACKAGE };
 
 function finding(rule, message, fix, path) {
   return { rule, message, fix, path };
 }
 
-export function looksLikeNfse(text) {
-  const head = String(text).slice(0, 4096);
-  return /<(?:[A-Za-z0-9_]+:)?(?:DPS|NFSe)[\s>]/.test(head) && head.includes(NFSE_NS);
-}
 
 // ---------- schema layer ----------
 
@@ -235,6 +245,44 @@ function checkIds(infDPS, P, inf, out) {
   }
 }
 
+// ---------- ISSQN rate ----------
+
+// NFSE-024. Not judged below the minimum: a Simples Nacional or MEI provider (opSimpNac other
+// than 1), a special regime (regEspTrib other than 0), ISSQN not taxable here (tribISSQN other
+// than 1: immunity, export, non-incidence). The upper bound applies to every rate.
+function checkIssRate(inf, infDPS, DP, out, skipped) {
+  const vNFSe = kid(inf, "valores");
+  const tribMun = descend(infDPS, "valores", "trib", "tribMun");
+  const fromNfse = val(vNFSe, "pAliqAplic");
+  const rate = fromNfse || val(tribMun, "pAliq");
+  const path = fromNfse ? "/NFSe/infNFSe/valores/pAliqAplic" : `${DP}/valores/trib/tribMun/pAliq`;
+  const item = lcSubitem(val(infDPS, "serv", "cServ", "cTribNac"), true);
+  const year = Number((txt(infDPS, "dCompet") || txt(infDPS, "dhEmi")).slice(0, 4));
+  const op = val(infDPS, "prest", "regTrib", "opSimpNac");
+  const reg = val(infDPS, "prest", "regTrib", "regEspTrib");
+  const trib = txt(tribMun, "tribISSQN");
+  const why = op && op !== "1" ? `opSimpNac ${op} (Simples Nacional or MEI)` : reg && reg !== "0" ? `regEspTrib ${reg}` : trib && trib !== "1" ? `tribISSQN ${trib}` : kid(tribMun, "exigSusp") ? "exigSusp (ISSQN suspended)" : "";
+  const prob = rate ? issRateProblem({ rate, item, year, fraction: false }) : null;
+  if (prob) {
+    if (why && prob.kind === "low") skipped.push(`ISSQN rate ${rate}%: below the national 2% minimum, from ${why}; not judged (the band applies to the municipal rate, not this regime)`);
+    else out.push(finding("NFSE-024", prob.message, prob.fix, path));
+    return;
+  }
+  // NFSE-037: the city's own rate, where the ISSQN is due (cLocIncid, only on an issued NFS-e)
+  // in a city whose rate table is read (iss-city-rates.mjs: São Paulo, Rio de Janeiro, Curitiba).
+  if (inf && !why && rate) {
+    const c = cityRateProblem({ city: txt(inf, "cLocIncid"), rate, item, year, fraction: false });
+    if (c) out.push(finding("NFSE-037", c.message, c.fix, path));
+  }
+  // The burden after a municipal benefit (BM): vISSQN on the base before the benefit.
+  if (!inf || why) return;
+  const bm = val(vNFSe, "vCalcBM") || val(tribMun, "BM", "vRedBCBM");
+  const vBC = cents(val(vNFSe, "vBC")), vISSQN = cents(val(vNFSe, "vISSQN"));
+  if (!bm || !(cents(bm) > 0) || !Number.isFinite(vBC)) return;
+  const b = issBurdenProblem({ issCents: vISSQN, grossBaseCents: vBC + cents(bm), item, year, benefit: `${bm} off the base` });
+  if (b) out.push(finding("NFSE-024", b.message, b.fix, "/NFSe/infNFSe/valores/vISSQN"));
+}
+
 // ---------- ISSQN sums ----------
 
 // PIS/COFINS retention codes (TSTipoRetPISCofins) under which PIS or COFINS is retained.
@@ -326,15 +374,21 @@ function checkReform(inf, infDPS, iss, out, skipped) {
     const node = kid(v, grp);
     if (!node) continue;
     const rate = txt(node, p), ef = txt(node, pEf);
-    if (txt(node, pRed) || pRedutor) reduced = true;
-    else if (rate && ef && units(rate, 4) !== units(ef, 4)) out.push(finding("NFSE-031", `${pEf} is ${ef}%, but with no reduction (${pRed}, pRedutor) the effective rate is ${p} ${rate}%.`, `Set ${pEf} to ${rate}, or state the reduction.`, `${P}/valores/${grp}/${pEf}`));
+    const red = txt(node, pRed);
+    if (pRedutor) reduced = true;
+    else if (red && rate && ef) {
+      // A percentage, as the NF-e schema's TRed note says ("Percentual"); Unimake's NFS-e
+      // and NF-e samples write 60.00 for a 60% cut, and 0.10 x (1 - 60/100) = 0.04.
+      const want = Number(rate) * (1 - Number(red) / 100);
+      if (Number.isFinite(want) && Math.abs(Number(ef) - want) > 0.00005) out.push(finding("NFSE-031", `${pEf} is ${ef}%, but ${p} ${rate}% less the ${pRed} ${red}% reduction is ${Number(want.toFixed(4))}%.`, `Set ${pEf} to ${Number(want.toFixed(4))}, or check the reduction.`, `${P}/valores/${grp}/${pEf}`));
+    } else if (!red && rate && ef && units(rate, 4) !== units(ef, 4)) out.push(finding("NFSE-031", `${pEf} is ${ef}%, but with no reduction (${pRed}, pRedutor) the effective rate is ${p} ${rate}%.`, `Set ${pEf} to ${rate}, or state the reduction.`, `${P}/valores/${grp}/${pEf}`));
     const amount = val(tot, ...totPath);
     if (vBC && ef && amount) {
       const want = taxOf(cents(vBC), ef);
       if (Number.isFinite(want) && Number.isFinite(cents(amount)) && Math.abs(want - cents(amount)) > 1) out.push(finding("NFSE-031", `${label} is ${amount}, but vBC ${vBC} x ${pEf} ${ef}% = ${money(want)}.`, `Recompute ${label} from the base and the effective rate.`, `${P}/totCIBS/${totPath.join("/")}`));
     }
   }
-  if (reduced) skipped.push("IBS/CBS effective rates: a rate reduction (pRedAliq or pRedutor) is stated, and whether it is a fraction or a percentage was not read; the effective rates are taken as stated");
+  if (reduced) skipped.push("IBS/CBS effective rates: a government-purchase reducer (pRedutor) is stated, and how it combines with the rate was not read; the effective rates are taken as stated");
   // NFSE-032: vIBSTot = vIBSUF + vIBSMun.
   const gIBS = kid(tot, "gIBS");
   if (gIBS) {
@@ -350,6 +404,34 @@ function checkReform(inf, infDPS, iss, out, skipped) {
   }
 }
 
+// NFSE-034..NFSE-036: the DPS's CST and cClassTrib against the classification table
+// (cclasstrib.mjs). The NFS-e's gIBSCBS (cCredPres, gTribRegular, gDif) is not the NF-e
+// value group, so the group indicators are not read here.
+const CT_RULE = { unknown: "NFSE-034", cst: "NFSE-034", doc: "NFSE-035", date: "NFSE-035", red: "NFSE-036" };
+function checkClassification(infDPS, DP, inf, out) {
+  const trib = descend(infDPS, "IBSCBS", "valores", "trib");
+  if (!trib) return;
+  const v = kid(kid(inf, "IBSCBS"), "valores");
+  const red = {}, taxed = [];
+  for (const [part, grp, f] of [["IBSUF", "uf", "pRedAliqUF"], ["IBSMun", "mun", "pRedAliqMun"], ["CBS", "fed", "pRedAliqCBS"]]) {
+    const node = kid(v, grp);
+    if (!node) continue;
+    taxed.push(part);
+    if (kid(node, f)) red[part] = txt(node, f);
+  }
+  // Rates of zero with no reduction stated (São Paulo's sample: pIBSMun 0.00) do not need a
+  // gRed: only a stated rate above zero is read for a missing reduction.
+  const field = { IBSUF: ["uf", "pIBSUF"], IBSMun: ["mun", "pIBSMun"], CBS: ["fed", "pCBS"] };
+  const date = (txt(infDPS, "dCompet") || txt(infDPS, "dhEmi")).slice(0, 10);
+  for (const p of checkClassTrib({ cst: txt(trib, "CST"), code: txt(trib, "cClassTrib"), doc: "nfse", date, red: v ? red : null, taxed })) {
+    if (p.kind === "red" && !Object.hasOwn(red, p.part) && !(Number(val(v, ...field[p.part])) > 0)) continue;
+    const path = p.kind === "red" ? `/NFSe/infNFSe/IBSCBS/valores/${field[p.part][0]}` : p.kind === "date" ? `${DP}/dCompet` : `${DP}/IBSCBS/valores/trib/cClassTrib`;
+    const rule = Object.hasOwn(CT_RULE, p.kind) ? CT_RULE[p.kind] : null;
+      if (!rule) continue;
+    out.push(finding(rule, p.message, p.fix, path));
+  }
+}
+
 // ---------- entry ----------
 
 /** Check a national NFS-e DPS or NFSe file. Returns {findings, skipped, meta}. */
@@ -357,7 +439,8 @@ export function checkNfse(text) {
   const findings = [], skipped = [];
   let root;
   // A bare & (not an entity) is not well-formed XML; the reader here would let it pass.
-  const body = String(text).replace(/<!\[CDATA\[[\s\S]*?\]\]>|<!--[\s\S]*?-->/g, "");
+  let body = String(text), prev;
+  do { prev = body; body = body.replace(/<!\[CDATA\[[\s\S]*?\]\]>|<!--[\s\S]*?-->/g, ""); } while (body !== prev);
   const amp = /&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/.exec(body);
   if (amp) {
     const line = body.slice(0, amp.index).split("\n").length;
@@ -383,6 +466,8 @@ export function checkNfse(text) {
   checkDpsId(infDPS, DP, findings);
   if (inf) checkNfseKey(inf, infDPS, findings, skipped);
   checkIds(infDPS, DP, inf, findings);
+  checkClassification(infDPS, DP, inf, findings);
+  checkIssRate(inf, infDPS, DP, findings, skipped);
   if (inf) {
     const iss = checkIssqn(inf, infDPS, DP, findings);
     checkReform(inf, infDPS, iss, findings, skipped);

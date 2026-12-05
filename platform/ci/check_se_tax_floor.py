@@ -41,11 +41,13 @@ EXEMPT = {
         "per-week reserve rate; the $400 floor is annual",
     "ventures/sports-official-game-fee-calculator/calc.mjs":
         "per-game rate; the $400 floor is annual",
+    "ventures/freelance-writer-rate-calculator/calc.mjs":
+        "per-job hourly rate after SE tax; the $400 floor is annual, assumption stated on the page",
 }
 
 
 def is_candidate(rel: str) -> bool:
-    if not rel.startswith("ventures/") or "/node_modules/" in rel:
+    if not rel.startswith("ventures/") or "/node_modules/" in rel or "/.next/" in rel:
         return False
     name = rel.rsplit("/", 1)[-1]
     if ".test." in name or name.startswith("test_"):

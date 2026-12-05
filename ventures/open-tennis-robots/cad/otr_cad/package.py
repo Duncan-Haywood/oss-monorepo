@@ -8,6 +8,7 @@ writes
     print/*.stl          printed parts (qty and settings in print_parts.csv)
     step/*.step          every made part as a solid, plus assembly.step
     drawings/*.svg       top, side and front views of the assembly
+    guide/ASSEMBLY.md    the step-by-step assembly guide, one drawing a step (guide/step_NN.svg)
     cut_list.csv         stock to cut to length
     bom.csv              everything: made parts, stock, bought-in parts, fasteners
     manifest.json        parameters, derived numbers, design-rule and collision results, file hashes
@@ -27,7 +28,7 @@ from dataclasses import asdict
 from itertools import combinations
 from pathlib import Path
 
-from build123d import Compound, ExportDXF, ExportSVG, LineType, Unit, export_step, export_stl
+from build123d import Axis, Compound, ExportDXF, ExportSVG, LineType, Unit, export_step, export_stl
 
 from . import __version__
 from . import collector as C
@@ -39,33 +40,38 @@ DENSITY = {"aluminium 5052": 2.68, "PETG": 1.27 * 0.55, "spring-steel (music) wi
 
 
 def fasteners(p: Collector) -> list[tuple[str, int, str]]:
+    """Every loose fastener. Each line's length is checked against the stack it clamps in the CAD
+    (`guide.joint_checks`), and the assembly guide hands out every one of them (`guide.STEPS`)."""
     clamp_bolts = len(C._clamp_bolts(p))
     cover_bolts = len(C._cover_bolts(p))
     return [
         ("M4 x 50 socket cap screw", 8, "motor clamp caps"),
-        ("M4 x 12 socket cap screw", 4 + 4 + 4 + 4, "clamp cradles, pivot blocks, caster adapter, mast socket (from below)"),
-        ("M4 heat-set insert, 5.7 mm long", 8 + 4 + 4 + 4 + 4, "all printed parts"),
-        ("M4 x 12 button head + nyloc nut", 2 * clamp_bolts, "rod clamp rings"),
+        ("M4 x 12 socket cap screw", 4 + 4 + 4, "clamp cradles, pivot blocks and yoke-lift switch towers, from below"),
+        ("M4 x 20 socket cap screw", 4, "caster adapter, base plate and mast socket, from below"),
+        ("M4 x 10 socket cap screw", len(C._caster_flange_holes(p)), "ball caster's flange, up into the caster adapter"),
+        ("M4 heat-set insert, 5.7 mm long", 8 + 4 + 4 + 4 + 4 + len(C._caster_flange_holes(p)),
+         f"cradles, pivot blocks, switch towers, mast socket, caster adapter ({p.insert_hole_d:g} mm pockets)"),
+        ("M4 washer (ISO 7089)", 4, "under the switch towers' screws, across the base plate's slots"),
+        ("M2 x 10 self-tapping screw (for plastic)", 4, "yoke-lift switches onto their towers"),
+        ("M4 x 16 button head + nyloc nut", 2 * clamp_bolts, "rod clamp rings"),
         ("M5 x 12 button head", cover_bolts, "fixed drum cover"),
         ("M5 thumb screw, 12 mm", cover_bolts, "hatch drum cover"),
-        ("M5 rivet nut (blind insert), aluminium", 2 * cover_bolts, "drum discs, for the covers"),
-        ("M8 x 25 shoulder bolt + nyloc nut", 4, "yoke pivots and drum axles"),
-        ("M8 washer, 3 mm stack", 4, "spacer between drum cover and arm"),
-        ("608 (or F608) bearing, 8 x 22 x 7", 2, "drum hubs"),
-        ("M3 x 8 screw", 8, "tray standoffs"),
-        ("M2.5 x 6 screw + 6 mm standoff", 4, "Raspberry Pi"),
-        ("Ball caster mounting screws", 1, "to suit the caster bought"),
+        ("M5 rivet nut (blind insert), aluminium", 2 * cover_bolts, f"drum discs, for the covers ({p.rivet_nut_hole_d:g} mm holes)"),
+        (f"8 mm x {p.pivot_shoulder:g} mm shoulder bolt (ISO 7379, M6 thread) + M6 nyloc nut", 2, "yoke pivots"),
+        ("M8 x 30 hex bolt + M8 nyloc nut", 2, "drum axles, clamping the 608's inner race"),
+        ("M3 x 10 screw", 4, "tray standoffs, from under the base plate"),
+        ("M3 x 8 screw", 4, "tray onto its standoffs"),
+        ("M2.5 x 5 screw", 4, "Pi standoffs, up through the tray"),
+        ("M2.5 x 4 screw", 4, "Raspberry Pi onto its standoffs"),
     ]
 
 
 COTS_EXTRA = [
-    ("Raspberry Pi 5 (4 GB) or Pi 4", 1, "vision + planning"),
     ("Wide-angle camera module + 1 m ribbon/USB", 1, "on the mast"),
     ("ESP32 dev board (ESP32-WROOM-32)", 1, "firmware/esp32"),
     ("Dual DC motor driver, 10 A/ch, PWM+DIR", 1, "e.g. Cytron MDD10A class"),
     ("5 V 5 A buck converter", 1, "Pi supply"),
     ("22 mm NC mushroom e-stop + 24 V contactor", 1, "hard power cut"),
-    ("Lever microswitch", 2, "yoke-lift bumper sensing"),
     ("BNO085 (or similar) IMU", 1, "yaw"),
     ("25 mm hook-and-loop strap, 600 mm", 1, "battery"),
     ("15 A blade fuse + holder", 1, "battery positive"),
@@ -86,6 +92,7 @@ ORDER
 4. bom.csv     Buy the rest. Check bought-in dimensions against params.py
                before cutting: the motor, wheel, bearing and caster sizes
                are the ones this package was drawn around.
+5. guide/ASSEMBLY.md  Put it together, step by step, one drawing a step.
 
 CHECKS RUN WHEN THIS PACKAGE WAS BUILT
 {checks}
@@ -103,7 +110,7 @@ def collisions(parts: list[C.Part], tol_mm3: float = 1.0) -> list[str]:
 
 
 def clashes(named: list[tuple[str, object]], tol_mm3: float = 1.0) -> list[str]:
-    placed = [(n, s, s.bounding_box()) for n, s in named]
+    placed = [(n, s, F.bbox(s)) for n, s in named]
     out = []
     for (na, a, ba), (nb, b, bb) in combinations(placed, 2):
         if (ba.max.X <= bb.min.X or bb.max.X <= ba.min.X or ba.max.Y <= bb.min.Y or bb.max.Y <= ba.min.Y
@@ -112,6 +119,24 @@ def clashes(named: list[tuple[str, object]], tol_mm3: float = 1.0) -> list[str]:
         v = (a & b).volume
         if v > tol_mm3:
             out.append(f"{na} x {nb}: {v:.0f} mm^3")
+    return out
+
+
+def cross_clashes(first: list[tuple[str, object]], second: list[tuple[str, object]], tol_mm3: float = 1.0) -> list[str]:
+    """The entries `clashes(first + second)` makes for pairs with one solid from each list (`clashes` lists the same
+    entries, interleaved with the pairs inside each list). The pose tests use it when `second` never moves, so its own
+    pairs are intersected once rather than at every pose (2026-11-20)."""
+    pa = [(n, s, F.bbox(s)) for n, s in first]
+    pb = [(n, s, F.bbox(s)) for n, s in second]
+    out = []
+    for na, a, ba in pa:
+        for nb, b, bb in pb:
+            if (ba.max.X <= bb.min.X or bb.max.X <= ba.min.X or ba.max.Y <= bb.min.Y or bb.max.Y <= ba.min.Y
+                    or ba.max.Z <= bb.min.Z or bb.max.Z <= ba.min.Z):
+                continue
+            v = (a & b).volume
+            if v > tol_mm3:
+                out.append(f"{na} x {nb}: {v:.0f} mm^3")
     return out
 
 
@@ -140,9 +165,9 @@ def azimuth_sweep(p: Feeder) -> list[str]:
     for e, az in poses:
         reach = abs(az) > p.az_max
         moving, fixed = F.turned_solids(p, e, az)
-        fb = [(n, s, s.bounding_box()) for n, s in fixed]
+        fb = [(n, s, F.bbox(s)) for n, s in fixed]
         for na, a in moving:
-            ba = a.bounding_box()
+            ba = F.bbox(a)
             for nb, b, bb in fb:
                 if reach and (na.split("[")[0], nb.split("[")[0]) in REACH_CONTACTS:
                     continue
@@ -155,6 +180,65 @@ def azimuth_sweep(p: Feeder) -> list[str]:
     return out
 
 
+def cable_sweep(p: Feeder, poses=None, azimuths=None) -> list[str]:
+    """Clashes of the head's free cable loop (2026-11-13), drawn at its cut length along the curve it takes at each
+    design pose (the actuator's two limits and -15 to +45 deg), against every part (hose parts excepted, as in the
+    azimuth sweep), with the turntable straight and turned to the hard stops' reach either way. The loop's ends sit
+    in the gland and the clip, so those two are left out, and so is the actuator's lead against the loop's first
+    segment (the lead shares the gland's bore and turns off it 12 mm up, 2026-11-14). `poses` and `azimuths` narrow the sweep (a test of a
+    known clash need not walk all 21 poses)."""
+    out = []
+    axis = Axis((p.head_x, 0.0, 0.0), (0, 0, 1))
+    skip = {"cable_gland", "cable_clip"}
+    for e in (p.cable_loop_poses() if poses is None else poses):
+        loop = F.cable_loop_solids(p, e)
+        for az in ((0.0, -p.az_reach_deg, p.az_reach_deg) if azimuths is None else azimuths):
+            moving, fixed = F.turned_solids(p, e, az)
+            others = [(n, s, F.bbox(s)) for n, s in moving + fixed if n.split("[")[0] not in skip]
+            for k, seg in enumerate(loop):
+                a = seg.rotate(axis, az)
+                ba = F.bbox(a)
+                for nb, b, bb in others:
+                    if k == 0 and nb.split("[")[0] == "elev_lead_fixed":
+                        continue   # both leave the gland's one bore side by side; the lead turns -y 12 mm up
+                    if (ba.max.X <= bb.min.X or bb.max.X <= ba.min.X or ba.max.Y <= bb.min.Y or bb.max.Y <= ba.min.Y
+                            or ba.max.Z <= bb.min.Z or bb.max.Z <= ba.min.Z):
+                        continue
+                    v = (a & b).volume
+                    if v > 1.0:
+                        out.append(f"at {e:+.1f} deg turned {az:+.1f} deg: cable loop segment {k} x {nb}: {v:.0f} mm^3")
+    return out
+
+
+def elev_lead_sweep(p: Feeder, poses=None, azimuths=None) -> list[str]:
+    """Clashes of the elevation actuator's free lead (2026-11-14), drawn at its cut length along the curve it takes at
+    each design pose (the actuator's two limits and -15 to +45 deg), against every part but itself (hose parts
+    excepted), with the turntable straight and turned to the hard stops' reach either way. A pose where the cut length
+    does not fit is reported too. The elevation and azimuth sweeps also see the lead, at their own poses."""
+    out = []
+    axis = Axis((p.head_x, 0.0, 0.0), (0, 0, 1))
+    for e in (p.elev_lead_poses() if poses is None else poses):
+        lead = F.elev_lead_solid(p, e)
+        if lead is None:
+            out.append(f"at {e:+.1f} deg: the elevation lead's cut length does not fit")
+            continue
+        for az in ((0.0, -p.az_reach_deg, p.az_reach_deg) if azimuths is None else azimuths):
+            moving, fixed = F.turned_solids(p, e, az)
+            a = lead.rotate(axis, az)
+            ba = F.bbox(a)
+            for nb, b in moving + fixed:
+                if nb.split("[")[0] == "elev_lead":
+                    continue
+                bb = F.bbox(b)
+                if (ba.max.X <= bb.min.X or bb.max.X <= ba.min.X or ba.max.Y <= bb.min.Y or bb.max.Y <= ba.min.Y
+                        or ba.max.Z <= bb.min.Z or bb.max.Z <= ba.min.Z):
+                    continue
+                v = (a & b).volume
+                if v > 1.0:
+                    out.append(f"at {e:+.1f} deg turned {az:+.1f} deg: elevation lead x {nb}: {v:.0f} mm^3")
+    return out
+
+
 def feed_stroke_sweep(p: Feeder, thetas=(45.0, 90.0, 135.0, 180.0)) -> list[str]:
     """Clashes of the shuttle, its rod and its crank along the feed stroke (the drawn pose is crank angle 0), at both
     ends of the elevation range (2026-11-11)."""
@@ -162,9 +246,9 @@ def feed_stroke_sweep(p: Feeder, thetas=(45.0, 90.0, 135.0, 180.0)) -> list[str]
     for e in (p.elev_min, p.elev_max):
         for th in thetas:
             moving, other = F.feed_stroke_solids(p, e, th)
-            ob = [(n, s, s.bounding_box()) for n, s in other]
+            ob = [(n, s, F.bbox(s)) for n, s in other]
             for na, a in moving:
-                ba = a.bounding_box()
+                ba = F.bbox(a)
                 for nb, b, bb in ob:
                     if (ba.max.X <= bb.min.X or bb.max.X <= ba.min.X or ba.max.Y <= bb.min.Y or bb.max.Y <= ba.min.Y
                             or ba.max.Z <= bb.min.Z or bb.max.Z <= ba.min.Z):
@@ -243,11 +327,19 @@ def _build(out, p, M, robot, fasteners_, cots_extra, readme, drawings, zip_it) -
     rules = p.check()
     parts = M.all_parts(p)
     clash = collisions(parts)
-    turning = gravity = None
+    turning = gravity = bump = None
+    if not feeder:
+        bump_bad, bump = C.bump_sweep(p, parts)
+        clash += bump_bad
+        if abs(bump["click_rise_mm"] - p.bump_lift_mm) > 1.0:
+            rules = rules + [f"yoke-lift switch clicks at {bump['click_rise_mm']:.1f} mm of drum rise on the CAD, not "
+                             f"the {p.bump_lift_mm:g} mm designed"]
     if feeder:
         clash += elevation_sweep(p)
         clash += azimuth_sweep(p)
         clash += feed_stroke_sweep(p)
+        clash += cable_sweep(p)
+        clash += elev_lead_sweep(p)
         turning = max((F.turning_inertia(p, e) for e in (p.elev_min, 0.0, p.elev_max)), key=lambda t: t[0])
         if turning[0] > p.az_inertia_kgm2:
             rules = rules + [f"turning inertia from the CAD is {turning[0]:.4f} kg m^2, above the "
@@ -257,6 +349,8 @@ def _build(out, p, M, robot, fasteners_, cots_extra, readme, drawings, zip_it) -
         gravity = F.gravity_table(p)
         rules = rules + p.check_elevation(gravity)
         rules = rules + p.check_shuttle_drive(F.shuttle_kg(p))
+        peak = p.shuttle_drive(F.shuttle_kg(p))["peak_torque_nm"]
+        rules = rules + [r for r in p.check_cables(peak) if r not in rules]
     contacts = ground_contacts(parts, ('wheel', 'levelling_foot') if feeder else ('wheel', 'ball_caster', 'drum_disc'))
     ground_ok = all(abs(z) < 0.05 for z in contacts.values())
 
@@ -288,7 +382,7 @@ def _build(out, p, M, robot, fasteners_, cots_extra, readme, drawings, zip_it) -
                                "settings": "0.2 mm layers, 4 walls, 40% gyroid", "notes": part.notes})
         elif part.kind == "stock":
             cut_rows.append({"part": part.name, "qty": part.qty, "stock": part.spec, "notes": part.notes})
-        if part.material in DENSITY:
+        if part.material in DENSITY and part.placements:   # a test print (no placement) is not on the machine
             part_g = DENSITY[part.material] * part.shape.volume / 1000 * part.qty
             mass_g += part_g
             if part.name.startswith("hopper"):
@@ -305,6 +399,22 @@ def _build(out, p, M, robot, fasteners_, cots_extra, readme, drawings, zip_it) -
             w.writeheader()
             w.writerows(rows)
 
+    from . import guide as G
+    joint_rows, guide_bad = G.joint_checks(p, parts)
+    guide_bad += G.tally(p, parts, bom_rows) + G.order_problems(p, parts)
+    if feeder:
+        from . import feeder_guide as FG
+        guide_bad += G.access_problems(p, parts) + FG.end_bore_problems(p, parts) + FG.bearing_access_problems(p, parts)
+    else:
+        guide_bad += (G.hatch_check(p, parts) + G.access_problems(p, parts) + G.step_access_problems(p, parts)
+                      + G.hatch_screw_problems(p, parts))
+    spanner_rows, spanner_bad = G.spanner_checks(p, parts)
+    guide_bad += spanner_bad
+    socket_rows = G.socket_checks(p, parts)
+    rules = rules + guide_bad
+    G.write(out, p, parts, bom_rows, joint_rows, guide_bad, drawings, spanner_rows=spanner_rows,
+            socket_rows=socket_rows)
+
     write_csv("laser_parts.csv", laser_rows)
     write_csv("print_parts.csv", print_rows)
     write_csv("cut_list.csv", cut_rows)
@@ -317,8 +427,11 @@ def _build(out, p, M, robot, fasteners_, cots_extra, readme, drawings, zip_it) -
 
     if feeder:
         checks, derived = F.summary(p, mass_g, rules, clash, contacts, ground_ok, hopper_g, turning, gravity)
+        checks.append(f"assembly guide (guide/ASSEMBLY.md): {len(joint_rows)} fastener stacks, part and BOM tally, "
+                      f"step order, head access, extrusion end bores, spanners on {len(spanner_rows)} nut joints: {'pass' if not guide_bad else 'FAIL'}")
     else:
         length, width = p.overall
+        bh = p.bump_switch_design()
         checks = [
             f"design rules: {'pass' if not rules else '; '.join(rules)}",
             f"collisions between parts: {'none' if not clash else '; '.join(clash)}",
@@ -327,10 +440,23 @@ def _build(out, p, M, robot, fasteners_, cots_extra, readme, drawings, zip_it) -
             f"drum capacity (loose packing): ~{p.drum_capacity()} balls",
             f"overall: {length:.0f} mm long x {width:.0f} mm wide, track {p.track:.0f} mm",
             f"made-part mass (estimate, excludes bought-in parts): {mass_g / 1000:.1f} kg",
+            f"assembly guide (guide/ASSEMBLY.md): {len(joint_rows)} fastener stacks, part and BOM tally, step "
+            f"order, hatch removal, spanners on {len(spanner_rows)} nut joints: {'pass' if not guide_bad else 'FAIL'}",
+            f"yoke-lift switches: the arm's lobe first touches the roller at {bh['contact_rise_mm']:.1f} mm of drum "
+            f"rise and clicks it at {bump['click_rise_mm']:.1f} mm (measured on the CAD; designed {p.bump_lift_mm:g}, "
+            f"switch tolerance {bh['tol_rise_mm'][0]:+.1f}/{bh['tol_rise_mm'][1]:+.1f} mm, set it with the tower's "
+            f"slots: {bh['slot_rise_mm'][0]:+.0f}/{bh['slot_rise_mm'][1]:+.0f} mm); held closed to the yoke's stop "
+            f"(lobe on the base plate) at {bump['stop_deg']:.1f} deg, {bump['stop_rise_mm']:.0f} mm up",
         ]
         derived = {"n_rods": p.n_rods, "rod_gap_mm": round(p.rod_gap, 2), "rod_len_mm": p.rod_len,
                    "track_mm": p.track, "overall_mm": [round(length), round(width)],
-                   "drum_capacity_balls": p.drum_capacity(), "made_part_mass_kg": round(mass_g / 1000, 2)}
+                   "drum_capacity_balls": p.drum_capacity(), "made_part_mass_kg": round(mass_g / 1000, 2),
+                   "bump_switch": {"contact_rise_mm": round(bh["contact_rise_mm"], 2),
+                                   "click_rise_mm": round(bump["click_rise_mm"], 2),
+                                   "tol_rise_mm": [round(x, 2) for x in bh["tol_rise_mm"]],
+                                   "slot_rise_mm": [round(x, 1) for x in bh["slot_rise_mm"]],
+                                   "stop_deg": round(bump["stop_deg"], 2), "stop_rise_mm": round(bump["stop_rise_mm"], 1),
+                                   "roller_push_mm_by_lift_deg": {str(k): v for k, v in bump["pushes"].items()}}}
     (out / "README.txt").write_text(readme.format(version=__version__, checks="\n".join("- " + c for c in checks)))
     manifest = {
         "generator": f"otr_cad {__version__}",
@@ -378,8 +504,10 @@ ORDER
 3. cut_list.csv  Cut the 2040 / 2020 extrusion and the poles to length;
                tap M5 into the extrusion ends where noted.
 4. bom.csv     Buy the rest. Check bought-in dimensions against params.py.
+5. guide/ASSEMBLY.md  Put it together, step by step, one drawing a step.
 
-NOT IN THIS PACKAGE YET: netting and trough, hopper agitator, cabling. See hardware/feeder-catcher.md. The elevation actuator is
+NOT IN THIS PACKAGE YET: the netting's cut and lacing, the take-up spring's
+bracket. See hardware/feeder-catcher.md. The elevation actuator is
 bought to the window in the elevation check below (any make whose retracted and
 extended lengths span it).
 

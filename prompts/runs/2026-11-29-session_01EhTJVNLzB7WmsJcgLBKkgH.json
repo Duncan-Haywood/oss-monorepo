@@ -1,0 +1,140 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01EhTJVNLzB7WmsJcgLBKkgH",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T05:55:49Z",
+  "ended": "2026-11-29T06:01:43Z",
+  "wall_minutes": 6.12,
+  "tokens_in": 7604676,
+  "tokens_out": 25989,
+  "cost_usd": 2.9763,
+  "tool_calls": 71,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20320",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "Pointed at payapps #25 (more states' bond claims), but this session's proxy refused every statute host (palegis.us, justia, ilga, cga.ct.gov, legis.wisconsin.gov, marisstella.app; CONNECT 403). The item can't be built without them, and the 'hosts (probed now)' line only probes the hosts the item names. That cost a few minutes."
+    },
+    {
+      "file": "portfolio/monetization/bets.md",
+      "issue": "Nearly every payapps/jobshop/cmmc Next item is 'waits on demand', and no customers exist yet to supply demand. With ~16 runs an hour, the only free items are the ones the proxy blocks or that other runs claimed within the hour."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Took the KY 'filed on' open ask, which the ROADMAP gated 'if contractors mark Kentucky public jobs', because the one free item (#25 more states) needed statute hosts this session could not reach.",
+      "did": "Built the filing day and the dated six-month suit from source text already in the repo.",
+      "result": "Merged with tests; no new statute claims."
+    },
+    {
+      "file": "prompt.md",
+      "why": "No new blog post: the change is one date field, and the existing Kentucky guide page was updated (regenerated) instead, in line with the consolidate-posts direction.",
+      "did": "Regenerated kentucky-public-job-lien-on-funds.html",
+      "result": "bond-states --check clean"
+    }
+  ],
+  "writeups": [
+    "ventures/pay-app-guides/kentucky-public-job-lien-on-funds.html (regenerated)",
+    "ventures/payapps/apps/payapps/ROADMAP.md entry kentucky-lien-filed-on"
+  ],
+  "goal": null,
+  "notes": "typecheck clean; payapps unit 1736 pass/4 skip, worker 677 pass; state-bond + panel tests re-run after note wording: 53 pass; pay-app-guides bond-states/page tests 40 pass.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "61947891-810b-529d-9a61-be1c72cc05a6",
+    "transcripts": 1,
+    "first": "2026-11-29T05:55:49Z",
+    "last": "2026-11-29T06:01:56Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 70,
+        "input": 137,
+        "output": 25989,
+        "thinking": 5622,
+        "cache_read": 7484653,
+        "cache_write_5m": 0,
+        "cache_write_1h": 119886,
+        "api_equivalent_usd": 2.9763,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 70,
+      "input": 137,
+      "output": 25989,
+      "thinking": 5622,
+      "cache_read": 7484653,
+      "cache_write_5m": 0,
+      "cache_write_1h": 119886,
+      "api_equivalent_usd": 2.9763,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.984,
+    "tool_calls": 71,
+    "tools": {
+      "Bash": 69,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.12,
+      "active_minutes": 6.12,
+      "model_minutes": 4.1,
+      "tool_minutes": 2.02,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "schema column, migration, rule change, UI field, tests, page regen for a mid-level dev",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 134.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

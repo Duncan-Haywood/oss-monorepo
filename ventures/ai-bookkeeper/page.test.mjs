@@ -58,7 +58,9 @@ test("every element id the script reads exists in the markup", () => {
 
 test("the measured claims on the page match the README", () => {
   const html = page("index.html"), readme = page("README.md");
-  for (const claim of ["1,300 of 2,164", "542 of 642", "2,892 lines"]) { assert.ok(html.includes(claim), claim); assert.ok(readme.includes(claim), `README: ${claim}`); }
+  // The page and README used to be checked only against each other, so both stayed stale together;
+  // benchmark-readme.test.mjs now checks both against the benchmark run itself.
+  for (const claim of ["1,296 of 2,161", "594 of 688", "2,887 lines"]) { assert.ok(html.includes(claim), claim); assert.ok(readme.includes(claim), `README: ${claim}`); }
 });
 
 test("the invoice and bill loader and rule suggestions are wired to controls that exist", () => {
@@ -145,11 +147,11 @@ test("the tax estimate card exists, its ids are labelled, and estimatedTax is im
   for (const id of ["est-filing", "est-months", "est-wages", "est-other", "est-withheld", "est-paid", "est-prior", "est-prior-agi", "est-health", "est-retire", "est-children", "est-other-deps", "est-over65", "est-blind", "est-eitc", "est-bizwages", "est-state-rate", "est-state-ded", "est-state-wh"]) assert.match(html, new RegExp(`<label[^>]*>[^<]*<(input|select) id="${id}"`), id);
   assert.match(script(), /import \{ estimatedTax \} from "\.\/estimatedtax\.mjs"/);
   assert.match(html, /A worksheet, not tax advice/);
-  assert.match(script(), /import \{ annualizedInstallments \} from "\.\/annualized\.mjs"/);
+  assert.match(script(), /const \{ annualizedInstallments \} = await import\("\.\/annualized\.mjs"\)/);
   assert.match(html, /id="est-annual"/);
   assert.match(html, /id="annual"/);
   for (const id of ["scorp-salary", "scorp-cost"]) assert.match(html, new RegExp(`<label[^>]*>[^<]*<input id="${id}"`), id);
-  assert.match(script(), /import \{ scorpFromBooks \} from "\.\/scorp\.mjs"/);
+  assert.match(script(), /const \{ scorpFromBooks \} = await import\("\.\/scorp\.mjs"\)/);
   assert.match(html, /id="est-scorp"/);
   assert.match(html, /id="scorp"/);
 });
@@ -198,4 +200,41 @@ test("tax-calendar page has the disclaimer, a labelled form and no network calls
   for (const id of ["year", "state", "freq"]) assert.match(html, new RegExp(`<label for="${id}">`), id);
   assert.doesNotMatch(html, /fetch\(|XMLHttpRequest|sendBeacon/);
   for (const m of html.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/gs)) JSON.parse(m[1]);
+});
+
+// The guides used to be 33 links in the header's note and 15 more in a footer "Also:" line
+// (docs/reports/polish-2026-11-13-bookkeeper-guides.md). They live in one #guides section now;
+// a new guide page that is not linked there fails here, so it never ends up orphaned in the footer.
+test("every guide page in this folder is linked from the #guides section, and the header stays short", async () => {
+  const { readdirSync } = await import("node:fs");
+  const html = page("index.html");
+  const section = html.match(/<section class="card" id="guides"[\s\S]*?<\/section>/);
+  assert.ok(section, "#guides section");
+  const linked = new Set([...section[0].matchAll(/href="\.\/([^"#]+\.html)"/g)].map((m) => m[1]));
+  const guides = readdirSync(new URL(".", import.meta.url)).filter((f) => f.endsWith(".html") && f !== "index.html");
+  assert.deepEqual(guides.filter((f) => !linked.has(f)), [], "add these to #guides in index.html");
+  assert.deepEqual([...linked].filter((f) => !guides.includes(f)), [], "#guides links a page that does not exist");
+  const header = html.match(/<header\b[^>]*>([\s\S]*?)<\/header>/)[1];
+  assert.ok((header.match(/<a\s/g) || []).length <= 8, "header links");
+});
+
+test("receipts, payouts and the annualized worksheet load on first use, not with the page", () => {
+  // 72 kB gzip the first render would otherwise wait for (docs/history/ai-bookkeeper-page-perf-2026-11-22.md).
+  for (const f of ["receipts", "payouts", "annualized"]) {
+    assert.doesNotMatch(script(), new RegExp(`from "\\./${f}\\.mjs"`), `${f}.mjs is a static import again`);
+    assert.match(script(), new RegExp(`import\\("\\./${f}\\.mjs"\\)`), `${f}.mjs is never loaded`);
+  }
+});
+
+test("file readers, S-corp, AI, reconcile and bill pay load on first use, and the names the handlers take exist", async () => {
+  // 29 kB gzip and 8 files off the first render (docs/history/ai-bookkeeper-page-perf-2026-11-24.md).
+  const lazy = { pdftext: ["pdfToText"], xlsx: ["xlsxToCsv", "looksLikeXlsx"], xls: ["xlsToCsv", "looksLikeXls"], textcodec: ["decodeBytes"], scorp: ["scorpFromBooks"], ai: ["aiSuggest"], reconcile: ["reconcile"], billpay: ["planBills"] };
+  for (const [f, names] of Object.entries(lazy)) {
+    assert.doesNotMatch(script(), new RegExp(`from "\\./${f}\\.mjs"`), `${f}.mjs is a static import again`);
+    assert.match(script(), new RegExp(`import\\("\\./${f}\\.mjs"\\)`), `${f}.mjs is never loaded`);
+    const mod = await import(`./${f}.mjs`);
+    for (const n of names) assert.equal(typeof mod[n], "function", `${n} from ${f}.mjs`);
+  }
+  // Invoice and statement stay static: their buttons call window.open, and an await first risks the popup blocker.
+  for (const f of ["invoice", "statement"]) assert.match(script(), new RegExp(`from "\\./${f}\\.mjs"`), f);
 });

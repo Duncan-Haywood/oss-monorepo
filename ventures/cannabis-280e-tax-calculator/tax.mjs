@@ -6,7 +6,7 @@
 const num = (v, name, { min = 0, max = Infinity } = {}) => {
   const n = Number(v);
   if (!Number.isFinite(n)) throw new Error(`${name} must be a number`);
-  if (n < min || n > max) throw new Error(`${name} must be between ${min} and ${max}`);
+  if (n < min || n > max) throw new Error(max === Infinity ? `${name} must be ${min} or more` : `${name} must be between ${min} and ${max}`);
   return n;
 };
 const cents = (n) => Math.round((n + Number.EPSILON) * 100) / 100 + 0;
@@ -84,7 +84,11 @@ export const EXAMPLE = {
 };
 
 export function renderText(r) {
-  const m = (n) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const m = (n) => {
+    const format = (n) => `$${n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const text = format(Math.abs(n));
+    return n < 0 && /[1-9]/.test(text) ? `-${text}` : text;
+  };
   return [
     `Gross profit ${m(r.grossProfit)}; real net after operating expenses ${m(r.trueNet)}`,
     `Federal taxable income ${m(r.fedTaxableIncome)}, tax ${m(r.fedTax)}; state tax ${m(r.stateTax)}`,

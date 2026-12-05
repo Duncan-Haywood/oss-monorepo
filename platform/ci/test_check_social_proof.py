@@ -36,6 +36,27 @@ class SocialProof(unittest.TestCase):
         self.assertEqual(check("It says it is trusted by thousands of pros."), [])
         self.assertEqual(check("Its own marketing calls it award-winning."), [])
 
+    def test_example_words_after_a_claim_do_not_excuse_it(self):
+        # 2026-11-13 red team: "such as", "sample" and "example" anywhere within
+        # NEAR excused the claim, so a logo-wall line passed.
+        self.assertTrue(check("<p>Trusted by teams such as Acme and Globex.</p>"))
+        self.assertTrue(check("<p>Award-winning payroll, used by agencies such as yours.</p>"))
+        self.assertTrue(check("<p>Trusted by 2,000 firms. Download a sample invoice.</p>"))
+        self.assertTrue(check("<p>Rated 4.9/5 stars. See an example report.</p>"))
+
+    def test_example_words_before_a_claim_still_excuse_it(self):
+        self.assertEqual(check("<p>It flags phrases such as trusted by and award-winning.</p>"), [])
+        self.assertEqual(check("<p>For example, trusted by 5,000 teams is a claim.</p>"), [])
+        self.assertEqual(check("<p>Sample copy: rated 4.8 out of 5</p>"), [])
+
+    def test_loved_by_and_join_thousands_flagged(self):
+        self.assertTrue(check("<p>Loved by 10,000+ freelancers</p>"))
+        self.assertTrue(check("<p>Loved by over 500 shops</p>"))
+        self.assertTrue(check("<p>Join thousands of happy users</p>"))
+        self.assertTrue(check("<p>Join the millions of teams</p>"))
+        self.assertEqual(check("<p>Loved by its author, used by nobody yet.</p>"), [])
+        self.assertEqual(check("<p>Join the two tables on id.</p>"), [])
+
     def test_format_example_allowed(self):
         self.assertEqual(check("start a block with <code>5 stars</code> or ★★★☆☆ e.g."), [])
 
@@ -58,6 +79,26 @@ class SocialProof(unittest.TestCase):
         with contextlib.redirect_stdout(out), self.assertRaises(SystemExit):
             check_social_proof.main(["--help"])
         self.assertIn("Fail if visible page copy makes social-proof claims", out.getvalue())
+
+
+    def test_used_by_counts_and_review_tallies_flagged(self):
+        # Red team 2026-11-16: "Used by 10,000+ restaurants" and "4.9/5 from
+        # 1,200 reviews" are the same claims as "trusted by" and "rated 4.9/5",
+        # and both passed.
+        for line in ("<p>Used by 10,000+ restaurants</p>",
+                     "<p>Relied on by more than 3,000 accountants.</p>",
+                     "<p>Chosen by 2k shops</p>",
+                     "<p>4.9/5 from 1,200 reviews</p>",
+                     "<p>4.8 / 5 based on 310 ratings</p>"):
+            with self.subTest(line=line):
+                self.assertTrue(check(line), line)
+
+    def test_used_by_attributed_or_not_a_count_allowed(self):
+        for line in ("Public research reports it is used by more than 200,000 service professionals.",
+                     "The rates used by 2026 payroll tables.",
+                     "The method used by 3 of the 5 states."):
+            with self.subTest(line=line):
+                self.assertEqual(check(line), [], line)
 
 
 class Cli(unittest.TestCase):
@@ -159,7 +200,9 @@ class PrefilterIsSuperset(unittest.TestCase):
                  "Satisfied", "customers", "rated", "4.8", "/5", "/ 5", "out of 5",
                  "stars", "★★★", "⭐⭐⭐", "3-star", "rating", "as seen", "AS FEATURED",
                  "on", "in", "award-winning", "Award winning", "#1 rated", "#1 choice",
-                 "best-selling", "Best selling", "over", "more than", "x", " ", "<p>"]
+                 "best-selling", "Best selling", "over", "more than", "x", " ", "<p>",
+                 "Loved by", "loved BY", "500", "Used by", "relied on by", "chosen BY",
+                 "from", "based on", "reviews", "ratings", "4.9/5", "thousands", "Millions", "of", "the"]
         rng = random.Random(7)
         for _ in range(20000):
             line = " ".join(rng.choice(frags) for _ in range(rng.randint(1, 6)))

@@ -4,6 +4,7 @@ seo_title: "Fence takeoff fuzz test: posts, bays and concrete checked"
 date: 2026-11-07
 tags: [wall-framing-takeoff, testing, construction]
 description: "The fence module had four hand-counted tests. A 400-seed property test now checks that its posts, bays, pickets and concrete add up."
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 The fence takeoff in `wall-framing-takeoff` counts posts, rails, pickets and concrete bags for straight runs with gates. It had four hand-counted tests. Most sibling modules (deck, dormer, CMU) also have a seeded random-input test, so this one now does too.

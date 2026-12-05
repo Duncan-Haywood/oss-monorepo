@@ -5,7 +5,7 @@
 // the user supplies. Nothing here is an accounting opinion; it is arithmetic on the numbers entered.
 
 export const num = (v, d = 0) => (Number.isFinite(v) ? v.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }) : "n/a");
-export const money = (v) => (Number.isFinite(v) ? (v < 0 ? "-" : "") + "$" + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 }) : "n/a");
+export const money = (v) => (Number.isFinite(v) ? ((t) => (v < 0 && /[1-9∞]/.test(t) ? "-" : "") + t)("$" + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 })) : "n/a");
 export const pct = (v, d = 1) => (Number.isFinite(v) ? (v * 100).toFixed(d) + "%" : "n/a");
 
 const MAX_JOBS = 500;
@@ -191,7 +191,7 @@ function findings(r) {
 
 export function reportCsv(result) {
   const head = ["job", "contract", "estimated cost", "cost to date", "percent complete", "earned revenue", "billed", "over (+) / under (-) billed", "est gross profit", "est margin", "backlog", "cash still to come"];
-  const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
+  const q = (s) => { let v = String(s); if (/^[=+\-@\t\r]/.test(v) && !/^-?\d[\d,.]*$/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }; // formula injection guard (CWE-1236)
   const lines = [head.join(",")];
   for (const r of result.rows) lines.push([q(r.name), r.contract, r.est, r.cost, (r.pctComplete * 100).toFixed(1), Math.round(r.earned), r.billed, Math.round(r.overUnder), Math.round(r.estGross), (r.estMargin * 100).toFixed(1), Math.round(r.backlog), Math.round(r.cashToCome)].join(","));
   return lines.join("\n");

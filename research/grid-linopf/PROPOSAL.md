@@ -50,7 +50,7 @@ Better linearisations:
 
 Successive linear programming and penalty methods for AC OPF:
 - Castillo, Lipka, Watson, Oren and O'Neill, "A successive linear programming approach to solving the IV-ACOPF", *IEEE Trans. Power Systems* 31(4):2752-2763, 2016, doi:10.1109/TPWRS.2015.2487042 (DOI from an aggregator; to confirm on IEEE Xplore). SLP as a full AC OPF solver in current-voltage form; our method C is a narrower SLP that starts from the market's DC dispatch and stops at feasibility.
-- Fletcher and Sainz de la Maza, "Nonlinear programming and nonsmooth optimization by successive linear programming", *Mathematical Programming* 43:235-256, 1989, doi:10.1007/BF01582278. The l1-penalty trust-region SLP whose convergence theory a proof here would adapt.
+- Fletcher and Sainz de la Maza, "Nonlinear programming and nonsmooth optimization by successive linear programming", *Mathematical Programming* 43:235-256, 1989, doi:10.1007/BF01582292. The l1-penalty trust-region SLP whose convergence theory a proof here would adapt.
 
 Benchmarks and tools:
 - Babaeinejadsarookolaee et al., "The power grid library for benchmarking AC optimal power flow algorithms", 2019, arXiv:1908.02788. PGLib-OPF: TYP, API (congested) and SAD (small angle difference) sets with published objectives; our benchmark and held-out split.
@@ -119,13 +119,15 @@ versus non-oracle voltage schedule.
 ## Milestones
 
 1. Held-out SAD test of the API-tuned repair, frozen and with angle rows (2026-11-12, `infra-dcopf`, `results_sad.txt`).
-2. Analytic sensitivities from the Jacobian; same results to 1e-4, fewer power flows.
+2. Analytic sensitivities from the Jacobian; same results to 1e-4, fewer power flows (2026-11-13, `infra-dcopf`, `results_sens.txt`, `results_vlin_margin_analytic.txt`: matches central differences to 1.3e-5 scaled, J-m 19 of 34 against 18, 29 against 28 with the reactive stage; 2 power flows per round, but only 1.1x faster because the QP dominates; finished-repair cost path-dependent by up to 3.08 pp).
+2b. A sparse or screened QP (rows near their bounds only) so the repair scales to milestone 6's cases (2026-11-13, `infra-dcopf`, `audit_qp.txt`, `results_vlin_margin_analytic_clarabel.txt`, `_screen.txt`: screening is exact but PIPS fails 36 of 99 elastic QPs, 26 of them solvable; Clarabel on the full QP solves them, J-m-a fully clean 21 of 34 and 31 with the reactive stage against 19 and 29, about 5x faster; adopted). Still open: a post-feasibility phase that keeps optimising cost while staying clean.
 3. A voltage schedule not taken from the AC optimum; re-run TYP, API, SAD (2026-11-12, `infra-dcopf`, `results_vsched.txt`: at 1.0 pu the repair is clean on 2 of 11 API and SAD, 6 and 7 at the oracle schedule).
 3b. Generator voltage setpoints as decision variables in the linearisation, from the case-file start (2026-11-12, `infra-dcopf`, `results_vlin.txt`, `results_vlin_margin.txt`: as planned 5 of 34 fully clean; with interior margins, a post-hoc variant, 18 of 34, and 28 of 34 with the reactive stage, at +0.17 to +0.34 % mean cost; held-out check owed).
 4. LPAC and a one-shot optimised linearisation as baselines on all three sets.
-5. Load-perturbed copies for intervals; paired tests.
-6. Larger PGLib cases (500 to 2,000 buses) as the second held-out set.
-7. The convergence statement (H4), checked against observed rounds.
+4a. LPAC-C (conic PowerModels form) one-shot on all three sets (2026-11-13, `infra-dcopf`, `results_lpac.txt`, `results_lpac_infeasible.txt`: fully clean on 0 of 34, no solution on 9 (7 SAD), 8 of 34 with the reactive stage; as a warm start for J-m-a 17 against 15 on the 25 it solves). Still open: LPAC-W, the polyhedral LP form, the optimised linearisation.
+5. Load-perturbed copies for intervals; paired tests (2026-11-13, `infra-dcopf`, `results_perturb.txt`, `results_perturb_noref.txt`: on 244 scored copies J-m-a fully clean 0.66, cluster 95 % 0.52 to 0.79, and 0.91 with the reactive stage, 0.83 to 0.97; nominal verdict = majority on 30 of 34; J+R beats the no-repair reactive stage 29 to 0, P = 3.7e-9; 101 of 360 copies, 71 of 120 API, have no PIPS AC optimum and are excluded, and the arms find a feasible point on only 4 of them).
+6. Larger PGLib cases (500 to 2,000 buses) as the second held-out set (2026-11-13, `infra-dcopf`, `results_heldout.txt`, `results_heldout_noref.txt`, `results_vlin_margin_analytic_screen_clarabel.txt`: 24 cases, 12 scored; frozen J-m-a fully clean within 10 rounds on 0 of 12, so **H2 as written is refuted**; within 20 rounds 6 of 12, with the reactive stage 8 of 12, against 0 for the DC dispatch with the same stage (P = 0.008), mean cost +0.66 %. PIPS has no AC optimum on 11 of 24, and on five RTE cases the AC power flow at the DC start does not converge. QPs by constraint generation on Clarabel, which matches the full QP on all 34 development cases at 11x the speed. 2026-11-14/15: on the six no-power-flow cases the stall is a fold at `fix_ref`'s slack, which on RTE is a 15 to 30 MW unit; with the reference at the largest unit all five RTE cases have a power flow and the frozen repair is fully clean on 3 of 5 (+0.02 to +0.62 %), 4 of 6 with case300; IPOPT under PYPOWER's AC OPF (`ipopt_nlp.py`) solves all 12 PIPS-unsolved cases within 0.005 % of PGLib, `results_bigslack.txt`, `results_ipopt_ref.txt`. Still open: rerun the 24-case tally with the slack rule fixed in the protocol and IPOPT as the reference).
+7. The convergence statement (H4), checked against observed rounds (empirical half 2026-11-13, `infra-dcopf`, `results_converge.txt`: with 30 rounds fully clean on 31 of 34, 21 at 10; misses mostly curvature on thermal and Q rows; the one-step finishing condition holds on all 190 hard misses; H4 as written refuted: the merit-decrease bound is 10x+ off on 25 of 31 finishers and case73 API stalls at local infeasibility with a nonsingular Jacobian. Theory half 2026-11-17, [`theory.md`](theory.md), `results_theory.txt`: under smooth power flow and hard-QP feasibility a hard step within r* = &kappa;<sup>&minus;1/2</sup> finishes, halvings are at most max(1, &lceil;log<sub>2</sub>(||&Delta;||/r*)&rceil;) (1 to 12 on the traces, observed 0 to 5), and the repair terminates when its accepted steps shrink, which no assumption bounds a priori; accepted rounds are 162 of 228 misses; case73 API's stall is not first-order stationarity. Still open: the elastic-penalty log and a violation-scaled box).
 8. `paper/`: an 8-page IEEE Transactions draft with one command per figure.
 
 ## Target venue
@@ -150,5 +152,6 @@ Dvijotham and Molzahn 2016, Molzahn and Hiskens 2019, Coffrin and Van Hentenryck
 2018 (venue and authors from the author's page; no DOI found), Chen and Singh 2025, Castillo et al. 2016
 (DOI from an aggregator), MATPOWER 2011, PowerModels (arXiv; PSCC venue not confirmed by that search),
 Buason et al. 2024. Carried from `PROJECTS.md` and `infra-dcopf` (checked there): PGLib, pandapower.
-Not yet confirmed this session: Purchala et al. 2005 and Fletcher and Sainz de la Maza 1989 (DOIs
-written from the citing literature; open before the paper relies on them).
+Fletcher and Sainz de la Maza 1989: confirmed by web search on 2026-11-17, which also corrected its DOI
+(10.1007/BF01582278 was written here before; the paper is 10.1007/BF01582292). Not yet confirmed: Purchala et al. 2005
+(DOI written from the citing literature; open before the paper relies on it).

@@ -6,6 +6,16 @@ them into that same interpreter if none can.
     PY=$(python3 platform/ci/pyenv.py pytest -r requirements.txt)   # a project's whole list
     PY=$(python3 platform/ci/pyenv.py --for research/marine-hull)   # what its .py files import
     PY=$(python3 platform/ci/pyenv.py -r research/infra-dcopf/pyproject.toml)  # declared deps
+    python3 platform/ci/pyenv.py --for research/marine-hull -- -m pytest research/marine-hull
+
+Everything after `--` is run with the interpreter found, in the same call
+(`os.execv`, so its exit code and output are the command's own). Use it when
+your shell does not keep variables between commands, as in cloud agent
+sessions: `PY=$(...)` set in one tool call is empty in the next, and
+`"$PY" script.py` then fails or, inside a heredoc, silently runs nothing
+(doc friction 2026-11-13/14, research/CLAUDE.md). Repeating the lookup per call
+costs about 3 s when an interpreter already has the modules (2026-11-14:
+`pytest numpy -- -c pass` took 3.3 s in a cloud session).
 
 `--for DIR` reads every .py file under DIR and asks for the third-party modules
 they import (stdlib, relative imports, imports inside `try:` and modules the
@@ -16,6 +26,10 @@ research projects carry a requirements.txt, and runs kept naming too few
 modules by hand (doc friction 2026-11-12: `pyenv.py pytest` returned an
 interpreter without numpy for marine-hull; `pytest numpy matplotlib` one
 without scikit-learn).
+
+A version specifier (`pybamm==26.10.1.1`, `numpy>=2`) is honoured: pip is
+asked for it, and an interpreter whose installed version misses it does not
+count. Names read from `-r` and `--for` stay unpinned.
 
 When the pip name and the import name differ and are not in PIP_NAMES, pass
 `pip-name:module` (e.g. `OpenDSSDirect.py:opendssdirect`).
@@ -34,6 +48,14 @@ it lacks (pip then always targets that interpreter). If none works, a private ve
 python3-<module>` is tried; the first interpreter that imports everything is
 printed. Progress goes to stderr; stdout is only the path. Exit 1 when nothing works, with what
 was tried.
+
+Every install keeps Debian's setuptools in the shared /usr/lib/python3/dist-packages
+(see SHARED_DIST): pip run by python3.13 for torch upgraded setuptools by
+uninstalling the copy python3.11 and 3.12 share, which left an orphaned
+distutils-precedence.pth, so every later python3 call printed a
+`No module named '_distutils_hack'` traceback (doc friction in ten run records,
+2026-11-12 to 17). pyenv.py now puts those files back after pip, and on start
+it parks a .pth already orphaned by an older install.
 """
 import fcntl
 import functools
@@ -43,6 +65,7 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 
@@ -50,7 +73,8 @@ import time
 PIP_NAMES = {"sklearn": "scikit-learn", "yaml": "pyyaml", "PIL": "pillow",
              "skfem": "scikit-fem", "skimage": "scikit-image", "cv2": "opencv-python-headless",
              "bs4": "beautifulsoup4", "dateutil": "python-dateutil",
-             "opendssdirect": "OpenDSSDirect.py"}
+             "opendssdirect": "OpenDSSDirect.py", "pysat": "python-sat",
+             "mauve": "mauve-text"}
 APT_NAMES = {"sklearn": "python3-sklearn", "yaml": "python3-yaml", "PIL": "python3-pil",
              "skimage": "python3-skimage", "cv2": "python3-opencv", "bs4": "python3-bs4",
              "dateutil": "python3-dateutil"}
@@ -82,16 +106,57 @@ def pip_timeout(modules):
 IMPORT_NAMES = {v.lower(): k for k, v in PIP_NAMES.items()}
 
 
+# import name -> the requirement a caller pinned (`pybamm==26.10.1.1`). A pin
+# used to be dropped: pip installed the latest release and an interpreter with
+# any version passed, so a result could be rerun on a version it was never
+# checked against (doc friction 2026-11-13). Filled by import_name.
+PINS = {}
+
+SPEC_RE = re.compile(r"[<>=!~]")
+
+
 def import_name(arg):
     """Import name for a module or pip name; other dashes become underscores.
     `pip-name:module` names both when neither table knows the pair (it is
-    remembered in PIP_NAMES for the install)."""
+    remembered in PIP_NAMES for the install). A version specifier is kept in
+    PINS, so the install asks for it and the check requires it."""
     if ":" in arg:
         pkg, mod = arg.split(":", 1)
-        PIP_NAMES.setdefault(mod, pkg)
+        PIP_NAMES.setdefault(mod, re.split(r"[<>=!~\[; ]", pkg, maxsplit=1)[0])
+        if SPEC_RE.search(pkg):
+            PINS[mod] = pkg.replace(" ", "")
         return mod
-    arg = re.split(r"[<>=!~\[; ]", arg, maxsplit=1)[0]  # drop a version specifier or extras
-    return IMPORT_NAMES.get(arg.lower(), arg.replace("-", "_"))
+    base = re.split(r"[<>=!~\[; ]", arg, maxsplit=1)[0]  # drop a version specifier or extras
+    mod = IMPORT_NAMES.get(base.lower(), base.replace("-", "_"))
+    if SPEC_RE.search(arg.split(";", 1)[0]):
+        PINS[mod] = arg.split(";", 1)[0].replace(" ", "")
+    return mod
+
+
+# Run inside the candidate interpreter: does the installed distribution meet
+# the requirement? `packaging` when present, else exact `==` only (other
+# operators then pass, as before).
+PIN_CHECK = """def _pin_ok(req):
+    import importlib.metadata as md, re
+    try:
+        from packaging.requirements import Requirement
+        r = Requirement(req)
+        return r.specifier.contains(md.version(r.name), prereleases=True)
+    except ImportError:
+        name = re.split(r"[<>=!~\\[ ]", req, maxsplit=1)[0]
+        m = re.search(r"==([^,;]+)", req)
+        return not m or md.version(name) == m.group(1).strip()
+    except Exception:
+        return False
+"""
+
+
+def pin_code(modules):
+    """Python that fails unless every pinned module's version matches."""
+    reqs = [PINS[m] for m in modules if m in PINS]
+    if not reqs:
+        return ""
+    return "\n" + PIN_CHECK + "".join(f"assert _pin_ok({r!r}), {r!r}\n" for r in reqs)
 
 
 def candidates(path=None, extra_globs=("/usr/bin/python3*", "/usr/local/bin/python3*")):
@@ -113,8 +178,45 @@ def candidates(path=None, extra_globs=("/usr/bin/python3*", "/usr/local/bin/pyth
     return out
 
 
+# Run inside the candidate interpreter: import `m`, or, when that fails, the
+# modules the installed distribution `dist` really provides. A pip name whose
+# import name differs and no table knows (`pyenv.py python-sat` guessed
+# `python_sat`; the package is `pysat`) used to read as "no interpreter
+# imports" after a good install (doc friction 2026-11-17).
+RESOLVE = """def _imp(m, dist):
+    import importlib
+    try:
+        return importlib.import_module(m)
+    except ImportError:
+        if not dist:
+            raise
+        import importlib.metadata as md
+        try:
+            d = md.distribution(dist)
+        except md.PackageNotFoundError:
+            raise ImportError(m)
+        tops = (d.read_text("top_level.txt") or "").split()
+        if not tops:
+            tops = sorted({str(f).split("/")[0].split(".")[0] for f in (d.files or [])
+                           if not str(f).startswith((".", "_")) and ".dist-info" not in str(f).split("/")[0]
+                           and ".data" not in str(f).split("/")[0]})
+        for t in sorted(tops, key=lambda t: t.startswith("_")):
+            try:
+                return importlib.import_module(t)
+            except ImportError:
+                pass
+        raise
+"""
+
+
+def dist_name(mod):
+    """The pip distribution name for `mod`, consulted when `mod` itself does not import."""
+    return re.split(r"[<>=!~\[; ]", PINS.get(mod) or PIP_NAMES.get(mod, mod), maxsplit=1)[0]
+
+
 def imports(py, modules, run=subprocess.run):
-    code = "import " + ", ".join(modules) if modules else "pass"
+    code = (RESOLVE + "".join(f"_imp({m!r}, {dist_name(m)!r})\n" for m in modules)
+            if modules else "pass") + pin_code(modules)
     try:
         return run([py, "-c", code], capture_output=True, timeout=60).returncode == 0
     except (OSError, subprocess.TimeoutExpired):
@@ -132,7 +234,7 @@ def index_reachable(url=TORCH_CPU_INDEX, timeout=8):
 
 def pip_install(py, modules, run=subprocess.run, log=lambda m: print(m, file=sys.stderr),
                 reachable=index_reachable):
-    pkgs = [PIP_NAMES.get(m, m) for m in modules]
+    pkgs = [PINS.get(m) or PIP_NAMES.get(m, m) for m in modules]
     base = [py, "-m", "pip", "install", "--quiet", "--disable-pip-version-check"]
     if TORCH_FAMILY & set(modules) and not os.environ.get("PYENV_TORCH_CUDA"):
         base += ["--extra-index-url", TORCH_CPU_INDEX]
@@ -140,6 +242,14 @@ def pip_install(py, modules, run=subprocess.run, log=lambda m: print(m, file=sys
             # 2026-10-28: the proxy refused this host and pip silently fell back
             # to PyPI's CUDA build (about 25 min); say so up front.
             log(f"pyenv: {TORCH_CPU_INDEX} is unreachable, so pip will pull PyPI's ~3 GB CUDA torch (25 to 35 min); prefer an interpreter that already has torch")
+    keep = backup_shared()
+    try:
+        return _pip_attempts(base, pkgs, modules, py, run, log)
+    finally:
+        restore_shared(keep, log=log)
+
+
+def _pip_attempts(base, pkgs, modules, py, run, log):
     for extra in ([], ["--break-system-packages"], ["--user", "--break-system-packages"]):
         try:
             done = run(base + extra + pkgs, capture_output=True, timeout=pip_timeout(modules))
@@ -155,6 +265,91 @@ def pip_install(py, modules, run=subprocess.run, log=lambda m: print(m, file=sys
             # resolve, so go on to the next interpreter or the venv.
             return False
     return False
+
+
+# Debian's dist-packages is on the path of every /usr/bin/python3.x, so a pip
+# run by one version can uninstall what the others rely on. Reproduced
+# 2026-11-17: `python3.13 -m pip install --break-system-packages
+# setuptools==84.2.1` (what torch pulls in) printed "Uninstalling
+# setuptools-68.1.2" and left distutils-precedence.pth importing a deleted
+# _distutils_hack. The new setuptools lands in python3.13's own site-packages
+# and shadows the restored one there, so putting the old files back is safe.
+SHARED_DIST = "/usr/lib/python3/dist-packages"
+GUARDED = ("setuptools", "_distutils_hack", "pkg_resources", "distutils-precedence.pth",
+           "setuptools-*.egg-info", "setuptools-*.dist-info")
+ORPHAN_PTH = "distutils-precedence.pth"
+
+
+def _guarded_entries(shared):
+    found = []
+    for pattern in GUARDED:
+        found += sorted(glob.glob(os.path.join(shared, pattern)))
+    return found
+
+
+def backup_shared(shared=None):
+    """Copy the setuptools files in SHARED_DIST aside; return the copy's dir (or None)."""
+    shared = shared or SHARED_DIST
+    entries = _guarded_entries(shared) if os.path.isdir(shared) else []
+    if not entries:
+        return None
+    keep = tempfile.mkdtemp(prefix="pyenv-shared-")
+    try:
+        for path in entries:
+            dest = os.path.join(keep, os.path.basename(path))
+            if os.path.isdir(path):
+                shutil.copytree(path, dest, symlinks=True)
+            else:
+                shutil.copy2(path, dest)
+    except OSError:
+        shutil.rmtree(keep, ignore_errors=True)
+        return None
+    return keep
+
+
+def restore_shared(keep, shared=None, log=lambda m: print(m, file=sys.stderr)):
+    """Put back whatever pip removed from SHARED_DIST; return the names restored."""
+    shared = shared or SHARED_DIST
+    if not keep:
+        return []
+    put_back = []
+    try:
+        for name in sorted(os.listdir(keep)):
+            dest = os.path.join(shared, name)
+            if os.path.lexists(dest):
+                continue
+            src = os.path.join(keep, name)
+            try:
+                if os.path.isdir(src):
+                    shutil.copytree(src, dest, symlinks=True)
+                else:
+                    shutil.copy2(src, dest)
+                put_back.append(name)
+            except OSError as err:
+                log(f"pyenv: could not restore {dest}: {err}")
+    finally:
+        shutil.rmtree(keep, ignore_errors=True)
+    if put_back:
+        log(f"pyenv: pip removed {', '.join(put_back)} from {shared} (shared by every "
+            "python3.x); restored them so other interpreters keep setuptools and print no "
+            "_distutils_hack traceback")
+    return put_back
+
+
+def heal_orphan_pth(shared=None, log=lambda m: print(m, file=sys.stderr)):
+    """Park a distutils-precedence.pth whose _distutils_hack is gone (left by an
+    install before this guard existed); return True if it did."""
+    shared = shared or SHARED_DIST
+    pth = os.path.join(shared, ORPHAN_PTH)
+    if not os.path.isfile(pth) or os.path.exists(os.path.join(shared, "_distutils_hack")):
+        return False
+    try:
+        os.replace(pth, pth + ".orphaned")
+    except OSError:
+        return False
+    log(f"pyenv: {pth} imported a deleted _distutils_hack (an earlier pip removed it), so "
+        "every python3 printed a traceback; moved it to .orphaned")
+    return True
 
 
 def apt_install(modules, run=subprocess.run):
@@ -216,8 +411,11 @@ def find(modules, cands, run=subprocess.run, log=lambda m: print(m, file=sys.std
 MISSING_PROBE = """import importlib, sys
 bad = []
 for m in sys.argv[1:]:
+    m, _, req = m.partition("=")
+    m, _, dist = m.partition(":")
     try:
-        importlib.import_module(m)
+        _imp(m, dist)
+        assert not req or _pin_ok(req)
     except Exception:
         bad.append(m)
 print(" ".join(bad))"""
@@ -226,7 +424,8 @@ print(" ".join(bad))"""
 def missing(py, modules, run=subprocess.run):
     """The modules `py` cannot import, in one subprocess (all of them on error)."""
     try:
-        done = run([py, "-c", MISSING_PROBE, *modules], capture_output=True, timeout=120)
+        args = [f"{m}:{dist_name(m)}" + (f"={PINS[m]}" if m in PINS else "") for m in modules]
+        done = run([py, "-c", PIN_CHECK + RESOLVE + MISSING_PROBE, *args], capture_output=True, timeout=120)
     except (OSError, subprocess.TimeoutExpired):
         return list(modules)
     out = getattr(done, "stdout", None)
@@ -251,7 +450,7 @@ def install(modules, cands, run, log, venv_dir):
     for py, lacks in nearest_first(modules, cands, run):
         # Print pip names, not import names: a log of `pip install cv2` (no such
         # package) led runs to hand-install opencv (doc friction 2026-11-11).
-        pkgs = ' '.join(PIP_NAMES.get(m, m) for m in lacks) or '(nothing missing?)'
+        pkgs = ' '.join(PINS.get(m) or PIP_NAMES.get(m, m) for m in lacks) or '(nothing missing?)'
         log(f"pyenv: trying {py} -m pip install {pkgs}")
         if pip_install(py, lacks or modules, run, log) and imports(py, modules, run):
             log(f"pyenv: installed with {py} -m pip")
@@ -427,12 +626,22 @@ def expand_args(args):
     return out
 
 
-def main(argv=None):
-    modules = expand_args(argv if argv is not None else sys.argv[1:]) or ["pytest"]
+def split_command(argv):
+    """(pyenv args, command args): what follows the first `--` is the command."""
+    if "--" in argv:
+        i = argv.index("--")
+        return argv[:i], argv[i + 1:]
+    return argv, None
+
+
+def main(argv=None, execv=os.execv):
+    argv, command = split_command(list(argv if argv is not None else sys.argv[1:]))
+    modules = expand_args(argv) or ["pytest"]
     if any(m.startswith("-") for m in modules):
         print(__doc__, file=sys.stderr)
         return 2
     modules = [import_name(m) for m in modules]
+    heal_orphan_pth()
     cands = candidates()
     venv_dir = os.environ.get("PYENV_VENV") or os.path.join(os.path.expanduser("~"), ".cache", "pyenv-venv")
     # Fast path: an interpreter that already imports everything needs no
@@ -440,7 +649,7 @@ def main(argv=None):
     # 2026-11-07: two overlapping calls made the second wait for nothing).
     py = next((c for c in cands if imports(c, modules)), None)
     if py:
-        return report(py)
+        return report(py, command, execv, modules)
     # One install at a time: a second call waits here, then finds the first's
     # result importable instead of starting a duplicate pip.
     lock = open(os.path.join(os.path.dirname(venv_dir) or ".", ".pyenv.lock"), "w") if os.path.isdir(os.path.dirname(venv_dir)) else None
@@ -457,14 +666,35 @@ def main(argv=None):
         print(f"pyenv: no interpreter imports {', '.join(modules)} after pip and apt; "
               f"tried {cands}", file=sys.stderr)
         return 1
-    return report(py)
+    return report(py, command, execv, modules)
 
 
-def report(py):
+def report(py, command=None, execv=os.execv, modules=(), check=imports):
+    if command is not None:
+        # Run it now: no path to capture, so no shell variable to lose.
+        print(f"pyenv: running {py} {' '.join(command)}", file=sys.stderr)
+        sys.stdout.flush()
+        sys.stderr.flush()
+        execv(py, [py, *command])
+        return 0  # only reached when execv is a test double
     default = shutil.which("python3")
     if default and os.path.realpath(default) == os.path.realpath(py):
         print(f"pyenv: interpreter {py} (also the default python3, so plain python3 imports them too); "
               "stdout carries this path, capture it with PY=$(...)", file=sys.stderr)
+    elif default and modules and not check(default, modules):
+        # The path on stdout is right, but runs kept typing a bare python3 in
+        # the next call and got the PATH one without the modules: a pytest
+        # import error, a numpy-gated test quietly skipped, or a pip install
+        # landing in the wrong interpreter (doc_friction 2026-11-28 to 30,
+        # four run records). Say so where the run is already looking.
+        print(f"pyenv: WARNING: bare `python3` here is {default}, which cannot import "
+              f"{', '.join(modules)}. Call {py} by its full path (and `{py} -m pip` to install), "
+              "never a bare python3, for this work", file=sys.stderr)
+    # Worded as a tip after an "ok": the old question ("shell variables not kept
+    # between commands?") read like an error on every successful PY=$(...) call
+    # (doc_friction 2026-11-15, four run records).
+    print(f"pyenv: ok, {py} on stdout. Tip: if $PY will not survive to your next call, "
+          "add `-- <args>` to run them with it in this one", file=sys.stderr)
     print(py)
     return 0
 

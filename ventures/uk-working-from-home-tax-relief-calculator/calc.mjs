@@ -11,7 +11,7 @@ export const YEARS = { 2021: "2021/22", 2022: "2022/23", 2023: "2023/24", 2024: 
 export const RATES = [19, 20, 21, 40, 42, 45, 48];
 export const P87_LIMIT = 2500;
 
-const money = (n) => "GBP " + Number(Math.round(n * 100) / 100).toLocaleString("en-GB", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const money = (n) => "GBP " + Number(Math.round(n * 100) / 100).toLocaleString("en-GB", { minimumFractionDigits: 0, maximumFractionDigits: 2 }).replace(/\.\d$/, (m) => m + "0");
 const r2 = (n) => Math.round(n * 100) / 100;
 const yn = (v) => v === true || v === "yes";
 
@@ -49,8 +49,8 @@ export function compute(input) {
     if (!w) continue;
     const dl = deadline(y);
     const daysLeft = Math.ceil((Date.parse(dl) - today) / 86400000);
-    const flat = Math.max(0, r2(w * WEEKLY - reimbursed * (w / 52)));
-    const act = actual ? Math.max(0, r2(actual * (w / 52) - reimbursed * (w / 52))) : null;
+    const flat = Math.max(0, r2(w * WEEKLY - reimbursed));
+    const act = actual ? Math.max(0, r2(actual * (w / 52) - reimbursed)) : null;
     const expenses = act !== null && act > flat ? act : flat;
     const method = act !== null && act > flat ? "actual costs" : "flat rate";
     const relief = required ? r2(expenses * rate / 100) : 0;

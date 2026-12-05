@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { checkNfse, looksLikeNfse } from "./nfse.mjs";
 import { COMPLEX, PACKAGE } from "./nfse-xsd-data.mjs";
+import { CODES } from "./cclasstrib-data.mjs";
 import { preflightDocuments } from "./report.mjs";
 
 const clean = readFileSync(new URL("./fixtures/nfse-nacional.xml", import.meta.url), "utf8");
@@ -92,9 +93,9 @@ test("CNPJ and CPF check digits (NFSE-013)", () => {
 
 test("ISSQN sums: base, tax, retentions and net (NFSE-020..023)", () => {
   assert.deepEqual(rules(swap("<vBC>1400.00</vBC>", "<vBC>1500.00</vBC>")), ["NFSE-020", "NFSE-021"]);
-  assert.deepEqual(rules(swap("<pAliqAplic>5.00</pAliqAplic>", "<pAliqAplic>2.00</pAliqAplic>")), ["NFSE-021"]);
-  assert.deepEqual(rules(swap("<vTotalRet>91.00</vTotalRet>", "<vTotalRet>21.00</vTotalRet>")), ["NFSE-022", "NFSE-023"]);
-  assert.deepEqual(rules(swap("<vLiq>1309.00</vLiq>", "<vLiq>1400.00</vLiq>")), ["NFSE-023", "NFSE-033"]);
+  assert.deepEqual(rules(swap("<pAliqAplic>2.90</pAliqAplic>", "<pAliqAplic>2.00</pAliqAplic>")), ["NFSE-037", "NFSE-021"]);
+  assert.deepEqual(rules(swap("<vTotalRet>61.60</vTotalRet>", "<vTotalRet>21.00</vTotalRet>")), ["NFSE-022", "NFSE-023"]);
+  assert.deepEqual(rules(swap("<vLiq>1338.40</vLiq>", "<vLiq>1400.00</vLiq>")), ["NFSE-023", "NFSE-033"]);
   // ISSQN not retained: vTotalRet should drop to 21.00 and vLiq to 1379.00
   assert.deepEqual(rules(swap("<tpRetISSQN>2</tpRetISSQN>", "<tpRetISSQN>1</tpRetISSQN>")), ["NFSE-022"]);
   // a municipal benefit in R$ lowers the base
@@ -105,23 +106,47 @@ test("ISSQN sums: base, tax, retentions and net (NFSE-020..023)", () => {
 test("PIS/COFINS retained: a vTotalRet with or without them is accepted", () => {
   const ret = swap("<tpRetPisCofins>2</tpRetPisCofins>", "<tpRetPisCofins>1</tpRetPisCofins>");
   assert.deepEqual(rules(ret), []);
-  const withPc = ret.replace("<vTotalRet>91.00</vTotalRet>", "<vTotalRet>142.10</vTotalRet>").replace("<vLiq>1309.00</vLiq>", "<vLiq>1257.90</vLiq>").replace("<vTotNF>1309.00</vTotNF>", "<vTotNF>1257.90</vTotNF>");
+  const withPc = ret.replace("<vTotalRet>61.60</vTotalRet>", "<vTotalRet>112.70</vTotalRet>").replace("<vLiq>1338.40</vLiq>", "<vLiq>1287.30</vLiq>").replace("<vTotNF>1338.40</vTotNF>", "<vTotNF>1287.30</vTotNF>");
   assert.deepEqual(rules(withPc), []);
 });
 
 test("IBS/CBS sums (NFSE-030..033)", () => {
-  assert.deepEqual(rules(swap("<vBC>1278.90</vBC>", "<vBC>1400.00</vBC>")), ["NFSE-030", "NFSE-031", "NFSE-031"]);
-  assert.deepEqual(rules(swap("<vCBS>11.51</vCBS>", "<vCBS>12.51</vCBS>")), ["NFSE-031"]);
+  assert.deepEqual(rules(swap("<vBC>1308.30</vBC>", "<vBC>1400.00</vBC>")), ["NFSE-030", "NFSE-031", "NFSE-031"]);
+  assert.deepEqual(rules(swap("<vCBS>11.77</vCBS>", "<vCBS>12.77</vCBS>")), ["NFSE-031"]);
   assert.deepEqual(rules(swap("<pAliqEfetUF>0.10</pAliqEfetUF>", "<pAliqEfetUF>0.05</pAliqEfetUF>")), ["NFSE-031", "NFSE-031"]);
-  assert.deepEqual(rules(swap("<vIBSTot>1.28</vIBSTot>", "<vIBSTot>1.30</vIBSTot>")), ["NFSE-032"]);
-  assert.deepEqual(rules(swap("<vTotNF>1309.00</vTotNF>", "<vTotNF>1321.79</vTotNF>")), ["NFSE-033"]);
+  assert.deepEqual(rules(swap("<vIBSTot>1.31</vIBSTot>", "<vIBSTot>1.33</vIBSTot>")), ["NFSE-032"]);
+  assert.deepEqual(rules(swap("<vTotNF>1338.40</vTotNF>", "<vTotNF>1351.48</vTotNF>")), ["NFSE-033"]);
   // from 2027 IBS and CBS are charged on top, and PIS/COFINS leave the base
   const y27 = clean.replaceAll("2026-11-10", "2027-01-11").replace("2611", "2701");
   const r = checkNfse(y27).findings.map((f) => f.rule);
   assert.ok(r.includes("NFSE-030") && r.includes("NFSE-033"), r.join());
-  // a stated reduction is skipped and said
+  // a stated reduction is a percentage: 0.10 less 60% is 0.04, and cClassTrib 000001 has none
   const red = swap("<pIBSUF>0.10</pIBSUF>", "<pIBSUF>0.10</pIBSUF><pRedAliqUF>60.00</pRedAliqUF>");
-  assert.match(checkNfse(red).skipped.join(" "), /rate reduction/);
+  assert.deepEqual(rules(red).sort(), ["NFSE-031", "NFSE-036"]);
+  assert.match(checkNfse(red).findings.find((f) => f.rule === "NFSE-031").message, /less the pRedAliqUF 60\.00% reduction is 0\.04%/);
+});
+
+test("classification against the cClassTrib table (NFSE-034..036)", () => {
+  // a 60% reduction code of CST 200 that the table marks for NFS-e, written as Unimake's sample writes it
+  const e200 = Object.entries(CODES).find(([, c]) => c.cst === "200" && c.nfse && c.pRedIBS === 60 && c.pRedCBS === 60)[0];
+  const ok = clean.replace(/<CST>000<\/CST>(\s*)<cClassTrib>000001</, `<CST>200</CST>$1<cClassTrib>${e200}<`)
+    .replace(/<pIBSUF>0\.10<\/pIBSUF>(\s*)<pAliqEfetUF>0\.10</, "<pIBSUF>0.10</pIBSUF>$1<pRedAliqUF>60.00</pRedAliqUF><pAliqEfetUF>0.04<")
+    .replace("<pIBSMun>0.00</pIBSMun>", "<pIBSMun>0.00</pIBSMun><pRedAliqMun>60.00</pRedAliqMun>")
+    .replace(/<pCBS>0\.90<\/pCBS>(\s*)<pAliqEfetCBS>0\.90</, "<pCBS>0.90</pCBS>$1<pRedAliqCBS>60.00</pRedAliqCBS><pAliqEfetCBS>0.36<");
+  assert.ok(ok.includes(e200) && ok.includes("<pAliqEfetCBS>0.36"));
+  const r = rules(ok).filter((x) => /NFSE-03[4-6]/.test(x));
+  assert.deepEqual(r, []);
+  // the reduction left off the CBS: the table wants 60%
+  const noCbs = ok.replace("<pRedAliqCBS>60.00</pRedAliqCBS><pAliqEfetCBS>0.36<", "<pAliqEfetCBS>0.90<");
+  assert.ok(rules(noCbs).includes("NFSE-036"));
+  // CST 101 (Unimake's NACIONAL sample) is not a CST of the table: 000001 is CST 000's
+  const c101 = clean.replace("<CST>000</CST>", "<CST>101</CST>");
+  assert.deepEqual(rules(c101), ["NFSE-034"]);
+  assert.match(checkNfse(c101).findings[0].message, /belongs to CST 000/);
+  // a code the table does not have, and one it does not allow on an NFS-e
+  assert.deepEqual(rules(clean.replace("<cClassTrib>000001</cClassTrib>", "<cClassTrib>000099</cClassTrib>")), ["NFSE-034"]);
+  const notNfse = Object.entries(CODES).find(([, c]) => c.cst === "000" && !c.nfse)[0];
+  assert.deepEqual(rules(clean.replace("<cClassTrib>000001</cClassTrib>", `<cClassTrib>${notNfse}</cClassTrib>`)), ["NFSE-035"]);
 });
 
 test("the report routes a national NFS-e to its own rules", async () => {
@@ -129,6 +154,6 @@ test("the report routes a national NFS-e to its own rules", async () => {
   const r = out.reports[0];
   assert.match(r.envelope, /national NFS-e/);
   assert.deepEqual(r.errors, []);
-  const bad = await preflightDocuments([{ name: "nota.xml", source: swap("<vLiq>1309.00</vLiq>", "<vLiq>1400.00</vLiq>") }]);
+  const bad = await preflightDocuments([{ name: "nota.xml", source: swap("<vLiq>1338.40</vLiq>", "<vLiq>1400.00</vLiq>") }]);
   assert.ok(bad.reports[0].errors.some((e) => e.rule === "NFSE-023"));
 });

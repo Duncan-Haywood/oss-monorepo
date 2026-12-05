@@ -23,6 +23,10 @@
 export const JOB_KEYS = ["mode", "price", "loadedMiles", "minCharge", "deadheadMiles", "driverHours", "days", "nights", "tolls"];
 export const MODES = ["flat", "mile"];
 
+// A form field's number. A cleared field is NaN, so validation rejects it,
+// rather than Number("") = 0 silently billing a $0 minimum or $0 driver pay.
+export const fieldNumber = (t) => (String(t ?? "").trim() === "" ? NaN : Number(t));
+
 export function validateInput(i) {
   const e = [];
   const nonneg = (v, max) => Number.isFinite(v) && v >= 0 && v <= max;
@@ -133,7 +137,7 @@ export function money(x) {
   const neg = Math.round(x) < 0;
   return (neg ? "-$" : "$") + Math.abs(Math.round(x)).toLocaleString("en-US");
 }
-export const cents = (x) => (x < 0 ? "-$" : "$") + Math.abs(x).toFixed(2);
+export const cents = (x) => ((t) => (x < 0 && /[1-9∞]/.test(t) ? "-$" : "$") + t)(Math.abs(x).toFixed(2));
 export const pct = (x) => (x * 100).toFixed(1) + "%";
 
 export function sampleInput() {

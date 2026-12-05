@@ -1,0 +1,1 @@
+ALTER TABLE `fai_inspections` ADD `parts` text DEFAULT '[]' NOT NULL;

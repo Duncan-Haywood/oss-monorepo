@@ -13,7 +13,7 @@ const fail = (status, message) => Object.assign(new Error(message), { status });
 
 export function titleOf(html) {
   const m = /<title>([^<]{0,200})<\/title>/i.exec(html);
-  return m ? m[1].replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").trim() : "Proposal";
+  return m ? m[1].replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&").trim() : "Proposal";
 }
 
 const isEmail = (s) => /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"']+$/.test(s) && s.length <= 254;
@@ -86,7 +86,7 @@ export function stats(state, now) {
 }
 
 export function toCsv(state, now) {
-  const q = (v) => { const s = String(v ?? ""); return /^[=+\-@\t\r]/.test(s) ? `"'${s.replace(/"/g, '""')}"` : /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const q = (v) => { const s = String(v ?? ""); return /^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s) ? `"'${s.replace(/"/g, '""')}"` : /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   const iso = (t) => (t ? new Date(t).toISOString() : "");
   const head = "id,title,status,created,views,signed_by,signed_at";
   return [head, ...Object.values(state.docs).map((d) => summary(d, now)).map((r) => [r.id, r.title, r.status, iso(r.createdAt), r.views, r.signedBy, iso(r.signedAt)].map(q).join(","))].join("\n") + "\n";

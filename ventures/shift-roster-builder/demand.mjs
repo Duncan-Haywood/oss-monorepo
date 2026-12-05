@@ -69,6 +69,8 @@ export function readAmount(raw) {
   if (!t) return NaN;
   // A currency code beside the number ("USD 40.00", "40.00 EUR") is dropped, as a symbol is.
   t = t.replace(/\b(?:usd|cad|aud|nzd|gbp|eur|chf|mxn)\b/gi, "");
+  // Swiss thousands: "1'234.50" and "1’234.50" (2026-11-13: CHF was read, but its usual grouping was not a number).
+  if (/^\D*\d{1,3}(?:['’]\d{3})+(?:[.,]\d+)?\D*$/.test(t)) t = t.replace(/['’]/g, "");
   const neg = /^\(.*\)$/.test(t) || /^-|-$/.test(t.replace(/[$£€\s]/g, ""));
   t = t.replace(/[$£€\s()+-]/g, "");
   if (t.includes(",") && t.includes(".")) t = t.lastIndexOf(",") > t.lastIndexOf(".") ? t.replace(/\./g, "").replace(",", ".") : t.replace(/,/g, "");
@@ -172,22 +174,77 @@ function pastedFiles(lines, sep, out) {
   return kept;
 }
 
+// Several shops in one export (2026-11-13). Square's item-sales export and Toast's ItemSelectionDetails both carry a
+// "Location" column (all four real files read in eval/real-pos-exports.mjs do, one shop each), so an owner with two or
+// three sites exports them in one file. Until now every row was averaged into one shop's week. This lists the
+// locations with row counts (out.locations, before any filter) and, given o.location (matched without case or
+// punctuation), keeps only that site's rows. With several and none picked, a note says they were planned as one.
+// A row shifted by an unquoted comma (a real Square file writes "O&#039,Toole" for O'Toole, so every column after the
+// item name moves one to the right and the Location cell reads "Payment", the Event Type) keeps its real location.
+const WHERE = ["location", "location name", "site", "site name", "store", "store name", "branch", "branch name", "venue", "venue name", "outlet", "outlet name", "restaurant", "restaurant name", "shop", "shop name", "location code"];
+function pickLocation(lines, sep, head, o, out) {
+  out.locations = [];
+  const w = (WHERE.map((n) => head.indexOf(n)).find((i) => i >= 0) ?? -1);
+  if (w < 0) {
+    if (o.location) out.notes.push(`No location column found (looked for: ${WHERE.join(", ")}), so "${o.location}" could not be picked: the whole file was read.`);
+    return lines;
+  }
+  const rows = lines.slice(1).map((l) => splitCsvRow(l, sep));
+  const at = (c, i) => String(c[i] ?? "").trim();
+  const blank = (c) => c.every((x) => String(x ?? "").trim() === "");
+  // First count by the column alone, then move a row whose value is rarer than another location when a cell up to
+  // three places to either side is exactly that busier location's name: the row is shifted (counting cells does not
+  // show it; the real file's shifted row has as many cells as the rest, its trailing empty one gone).
+  const first = new Map();
+  for (const c of rows) { const v = blank(c) ? "" : at(c, w); if (v) first.set(v, (first.get(v) || 0) + 1); }
+  let shifted = 0;
+  const locOf = rows.map((c) => {
+    if (blank(c)) return null;
+    const v = at(c, w);
+    for (const k of [1, -1, 2, -2, 3, -3]) {
+      const r = at(c, w + k);
+      if (r && r !== v && (first.get(r) || 0) > (first.get(v) || 0)) { shifted++; return r; }
+    }
+    return v;
+  });
+  const count = new Map();
+  for (const v of locOf) if (v) count.set(v, (count.get(v) || 0) + 1);
+  out.locations = [...count].map(([name, n]) => ({ name, rows: n })).sort((a, b) => b.rows - a.rows || a.name.localeCompare(b.name));
+  if (shifted) out.notes.push(`${shifted} row${shifted === 1 ? " has" : "s have"} shifted cells (an unquoted comma, such as "O&#039,Toole" for O'Toole, moves every later column): ${shifted === 1 ? "its" : "their"} location was read from the cell beside it that names a busier location.`);
+  const key = (s) => norm(s);
+  if (o.location) {
+    const want = key(o.location);
+    const hit = out.locations.find((l) => key(l.name) === want);
+    if (!hit) { out.notes.push(`No rows at location "${o.location}". Locations in the file: ${out.locations.map((l) => l.name).join("; ") || "none"}.`); out.noLocation = true; return [lines[0]]; }
+    const kept = [lines[0]];
+    let elsewhere = 0;
+    rows.forEach((c, i) => { if (locOf[i] === null || key(locOf[i]) === want) kept.push(lines[i + 1]); else elsewhere++; });
+    out.location = hit.name;
+    out.notes.push(`Only ${hit.name}: ${elsewhere} row${elsewhere === 1 ? "" : "s"} at other locations left out.`);
+    return kept;
+  }
+  if (out.locations.length > 1) out.notes.push(`The file has ${out.locations.length} locations (${out.locations.slice(0, 6).map((l) => `${l.name}: ${l.rows} rows`).join("; ")}${out.locations.length > 6 ? "; ..." : ""}); they were planned as one shop. Pick one location to plan it alone.`);
+  return lines;
+}
+
 // Read the export into dated (or weekday-only) sales entries, before any averaging.
 // Returns { entries: [{day, hour, key, amount}], rows, skipped, notes, blank, undated, dayFirst, ambiguous, skippedDays }.
 export function readSales(text, o = {}) {
   const skip = new Set((o.skipDates || []).map(isoKey));
   // Excel writes "sep=," as a first line when it saves a CSV for another locale; it is not a header.
   let lines = csvLines(text).filter((l) => l.trim()).filter((l, i) => !(i === 0 && /^"?sep=.?"?\s*$/i.test(l.trim())));
-  const out = { entries: [], rows: 0, skipped: [], notes: [], blank: 0, undated: 0, dayFirst: false, ambiguous: false, skippedDays: new Set(), refunds: { n: 0, amount: 0 }, voids: { n: 0, amount: 0 } };
+  const out = { entries: [], rows: 0, skipped: [], notes: [], blank: 0, undated: 0, dayFirst: false, ambiguous: false, skippedDays: new Set(), refunds: { n: 0, amount: 0 }, voids: { n: 0, amount: 0 }, locations: [] };
   if (lines.length < 2) { out.notes.push("Needs a header row and at least one row of sales."); return out; }
   const sep = lines[0].includes("\t") ? "\t" : lines[0].includes(";") && !lines[0].includes(",") ? ";" : ",";
   lines = pastedFiles(lines, sep, out);
   // "Net Sales (USD)" and "Sales [GBP]" are the column "Net Sales": a bracketed unit is dropped from a header.
   const head = splitCsvRow(lines[0], sep).map((h) => norm(String(h).replace(/[(\[][^)\]]*[)\]]/g, " ")));
+  lines = pickLocation(lines, sep, head, o, out);
+  if (out.noLocation) return out;
   const find = (k) => head.findIndex((h) => SYN[k].includes(h));
-  const net = head.findIndex((h) => NET_FIRST.includes(h));
+  const net = (NET_FIRST.map((n) => head.indexOf(n)).find((i) => i >= 0) ?? -1);
   const ix = { stamp: find("stamp"), day: find("day"), sales: net >= 0 ? net : find("sales"), clock: -1 };
-  const voidCol = head.findIndex((h) => VOID.includes(h)), eventCol = head.findIndex((h) => EVENT.includes(h));
+  const voidCol = (VOID.map((n) => head.indexOf(n)).find((i) => i >= 0) ?? -1), eventCol = (EVENT.map((n) => head.indexOf(n)).find((i) => i >= 0) ?? -1);
   // -> "void" for a voided line, "refund" for a refund/return/cancel event row, "" for a sale.
   const unsold = (c) => voidCol >= 0 && TRUTHY.test(String(c[voidCol] ?? "").trim()) ? "void"
     : eventCol >= 0 && UNSOLD.test(String(c[eventCol] ?? "").trim()) ? (/^void/i.test(String(c[eventCol]).trim()) ? "void" : "refund") : "";
@@ -198,10 +255,10 @@ export function readSales(text, o = {}) {
   // A line-item export (one row per item sold: a French bakery's "date,time,ticket_number,article,Quantity,unit_price",
   // 234,005 lines) has no total column: sales are quantity x unit price.
   if (ix.sales < 0) {
-    const q = head.findIndex((h) => QTY.includes(h)), p = head.findIndex((h, i) => i !== q && (PRICE.includes(h) || /^unit price\b/.test(h)));
+    const q = (QTY.map((n) => head.indexOf(n)).find((i) => i >= 0) ?? -1), p = head.findIndex((h, i) => i !== q && (PRICE.includes(h) || /^unit price\b/.test(h)));
     if (q >= 0 && p >= 0) { ix.qty = q; ix.price = p; ix.sales = p; out.notes.push("No sales column: each row's sales are its quantity times its unit price (a line-item export)."); }
   }
-  const tix = head.findIndex((h) => TICKET.includes(h));
+  const tix = (TICKET.map((n) => head.indexOf(n)).find((i) => i >= 0) ?? -1);
   // A labour standard (2026-11-12): o.standard = { ticket, sale, item } minutes of work per ticket, per unit of money and
   // per item sold. Each row then counts the minutes it costs, so --splh is minutes of work per labor hour (60 is a person
   // busy every minute). This is the fixed-plus-variable workload model paid workforce tools call a labour standard.
@@ -325,7 +382,7 @@ export function describeStandard(st) {
 // first row; money and items at each row's own hour. Refund lines (negative money or quantity) are counted and left out.
 function readStandard(lines, sep, head, ix, tix, dateCol, timeCol, o, out, skip) {
   const st = parseStandard(o.standard);
-  const qty = head.findIndex((h) => QTY.includes(h));
+  const qty = (QTY.map((n) => head.indexOf(n)).find((i) => i >= 0) ?? -1);
   const price = head.findIndex((h, i) => i !== qty && (PRICE.includes(h) || /^unit price\b/.test(h)));
   const money = ix.qty !== undefined ? { qty: ix.qty, price: ix.price } : ix.sales >= 0 ? { col: ix.sales } : qty >= 0 && price >= 0 ? { qty, price } : null;
   if (!st.sale) out.notes = out.notes.filter((n) => !n.startsWith("No sales column: each row's sales"));
@@ -594,7 +651,7 @@ export function hourlySales(text, o = {}) {
   if (o.halfLife !== undefined && !(Number(o.halfLife) > 0)) throw new Error("half-life must be a positive number of weeks");
   if (o.window !== undefined && !(Number.isInteger(Number(o.window)) && Number(o.window) >= 1)) throw new Error("the last-weeks window must be a whole number of weeks, 1 or more");
   const r = readSales(text, o);
-  const out = { avg: DAYS.map(() => new Array(24).fill(0)), observed: new Array(7).fill(0), seen: DAYS.map(() => new Array(24).fill(0)), closed: [], rows: r.rows, skipped: r.skipped, notes: [...r.notes], entries: r.entries, count: r.count };
+  const out = { avg: DAYS.map(() => new Array(24).fill(0)), observed: new Array(7).fill(0), seen: DAYS.map(() => new Array(24).fill(0)), closed: [], rows: r.rows, skipped: r.skipped, notes: [...r.notes], entries: r.entries, count: r.count, locations: r.locations, location: r.location };
   if (!r.rows && r.notes.length) return out;
   // o.window (--last-weeks): plan from the last that many weeks of dated rows only, the days before the week after the
   // newest date, as backtestSales' "last 4 weeks only" method trains (2026-11-11). Undated weekday rows are kept.
@@ -631,6 +688,13 @@ export function headcount(avg, observed, o = {}) {
   if (!(splh > 0)) throw new Error("sales per labor hour must be a positive number");
   if (!Number.isInteger(minStaff) || minStaff < 0) throw new Error("minimum staff must be a whole number, 0 or more");
   const maxStaff = o.maxStaff === undefined ? 50 : Number(o.maxStaff);
+  if (!(maxStaff >= 0)) throw new Error("maximum staff must be a number, 0 or more");
+  // --open/--close are whole hours, 0-24, open before close (2026-11-13: "--open 17 --close 9" or "--close 25" gave an
+  // empty plan with no word why; a shop open past midnight cannot be written as one day yet).
+  const hourOk = (v) => Number.isInteger(Number(v)) && Number(v) >= 0 && Number(v) <= 24;
+  if (o.open !== undefined && !(hourOk(o.open) && Number(o.open) < 24)) throw new Error("opening hour must be a whole hour from 0 to 23");
+  if (o.close !== undefined && !(hourOk(o.close) && Number(o.close) > 0)) throw new Error("closing hour must be a whole hour from 1 to 24 (24 is midnight)");
+  if (o.open !== undefined && o.close !== undefined && Number(o.open) >= Number(o.close)) throw new Error("the opening hour must come before the closing hour (a day that runs past midnight cannot be planned as one day)");
   const shutMin = shutMinDays(o);
   return avg.map((hours, d) => {
     if (!observed[d]) return new Array(24).fill(0);
@@ -678,6 +742,9 @@ export function headcount(avg, observed, o = {}) {
 // minimum staff is stretched only when that is cheaper in expectation than leaving it unstaffed, and to the cheapest
 // window that holds it (see shiftCost); otherwise it is dropped and reported in `dropped`.
 export function cutShifts(profile, minShift = 4, maxShift = 8, cost = null) {
+  // Whole hours (2026-11-14): the cut steps hour by hour, so 6.5 put a run end at 15.5, read an empty run there and,
+  // with the cut priced, dropped it without moving on (the page hung); unpriced it made phantom 15:30-21:30 shifts.
+  if (!Number.isInteger(minShift) || !Number.isInteger(maxShift)) throw new Error("shift length: the shortest and longest shift must each be a whole number of hours");
   if (!(minShift >= 1) || !(maxShift >= minShift)) throw new Error("shift length: the longest must be at least the shortest, and the shortest at least 1 hour");
   const shifts = [], dropped = [];
   const staffed = new Array(24).fill(0);
@@ -875,7 +942,7 @@ export function demandShifts(text, o = {}) {
   }
   if (o.halfLife === "none" || o.halfLife === 0) o = { ...o, halfLife: undefined };
   const s = hourlySales(text, { ...o, priceCut: o.costCut !== false });
-  if (!s.rows) return { shiftsText: "", rows: 0, needed: 0, scheduled: 0, extra: 0, sales: 0, days: [], notes: s.notes, skipped: s.skipped };
+  if (!s.rows) return { shiftsText: "", rows: 0, needed: 0, scheduled: 0, extra: 0, sales: 0, days: [], notes: s.notes, skipped: s.skipped, locations: s.locations, location: s.location };
   const prof = headcount(s.avg, s.observed, { ...o, seen: s.seen, heads: s.heads, outside: s.outside });
   if (o.open === undefined && o.close === undefined && !o.keepRare) {
     const trimmed = [];
@@ -897,6 +964,7 @@ export function demandShifts(text, o = {}) {
     const needed = p.reduce((a, b) => a + b, 0);
     return { day: DAYS[d], needed, scheduled: shifts.reduce((a, [x, y]) => a + (y - x), 0), shifts: [...shifts], sales: s.avg[d].reduce((a, b) => a + b, 0) };
   });
+  if (!days.some((x) => x.needed) && (o.open !== undefined || o.close !== undefined)) s.notes.push(`No hour of any day falls between --open and --close and the hours with sales, so nothing was planned: check the hours (${o.open ?? "first sale"} to ${o.close ?? "last sale"}).`);
   if (dropped.length) s.notes.push(`Left unstaffed: ${dropped.length} run${dropped.length === 1 ? "" : "s"} shorter than the shortest shift, where a ${minShift}-hour shift would cost more in spare hours than the short hours it saves at short cost ${rCut}${o.shortCost === undefined ? " (short and spare hours weighed the same)" : ""}: ${droppedList(dropped)}.`);
   // Group identical shift lists across days: "Mon/Tue/Wed, 11:00, 15:00, 2".
   const lines = new Map();
@@ -911,7 +979,7 @@ export function demandShifts(text, o = {}) {
   }).sort((x, y) => x.ds[0] - y.ds[0] || x.a - y.a || x.b - y.b);
   const shiftsText = rows.map((r) => `${r.ds.map((d) => DAYS[d]).join("/")}, ${clock(r.a)}, ${clock(r.b)}, ${r.n}`).join("\n");
   const needed = days.reduce((a, d) => a + d.needed, 0), scheduled = days.reduce((a, d) => a + d.scheduled, 0);
-  return { shiftsText, rows: s.rows, needed, scheduled, extra: scheduled - needed, sales: days.reduce((a, d) => a + d.sales, 0), count: s.count, days, notes: s.notes, skipped: s.skipped };
+  return { shiftsText, rows: s.rows, needed, scheduled, extra: scheduled - needed, sales: days.reduce((a, d) => a + d.sales, 0), count: s.count, days, notes: s.notes, skipped: s.skipped, locations: s.locations, location: s.location };
 }
 
 // Backtest the staffing forecast on the file's own history: for every full week after the first `warmup` weeks, build
@@ -1034,5 +1102,5 @@ export function backtestSales(text, o = {}) {
   const best = methods.reduce((a, b) => (b.miss < a.miss - 1e-9 ? b : a));
   const clear = best.id !== "all" && best.ci[1] < 0;
   notes.push(`Tested on ${tested.length} full week${tested.length === 1 ? "" : "s"} (first ${warmup} used only to learn from), at ${splh} ${r.count === "minutes" ? "minutes of work" : r.count && r.count !== "sales" ? r.count : "sales"} per labor hour and ${minStaff} minimum staff${rc === null ? "" : `, a short person-hour costing ${rc} spare ones`}.`);
-  return { weeks: tested.length, methods, best: best.id, clear, shortCost: rc, shifts: !!o.shifts, scoreClosed, closedFrom: scoreClosed ? (o.closedFrom === "past" ? "past" : "file") : null, minShift, maxShift, perWeek, notes };
+  return { weeks: tested.length, methods, best: best.id, clear, shortCost: rc, shifts: !!o.shifts, scoreClosed, closedFrom: scoreClosed ? (o.closedFrom === "past" ? "past" : "file") : null, minShift, maxShift, perWeek, notes, locations: r.locations, location: r.location };
 }

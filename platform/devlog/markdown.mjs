@@ -33,8 +33,32 @@ export function resolveImageSrc(src, fromPath = '') {
   return url.startsWith(REPO_BLOB) ? REPO_RAW + url.slice(REPO_BLOB.length) : url;
 }
 
-/** Inline spans on raw (unescaped) text. Code spans are cut out first so nothing inside them is formatted. */
-export function inline(text, fromPath = '', { linkPrs = true } = {}) {
+// An HTML entity an author typed (&minus;, &radic;, &#8722;) is kept as itself after escaping, so
+// the page shows "−" rather than the literal text "&minus;" (blog posts and research log lines on
+// /updates/ did until 2026-11-14; the research pages' own builder got the same fix in PR #15883).
+// Inside a code span it stays literal, which is how a post shows the entity's source. Safe: an
+// entity decodes to text, never to markup (`&lt;b&gt;` reads as "<b>", it does not open a tag).
+const TYPED_ENTITY = /&amp;(#\d{1,7}|#x[0-9a-fA-F]{1,6}|[a-zA-Z][a-zA-Z0-9]{1,31});/g;
+// What `esc` itself writes; *em* may open after any other entity (`*K*&radic;*P*`).
+// A paired, attribute-free <sub>…</sub> or <sup>…</sup> (p<sub>s</sub>, CO<sub>2</sub>, N<sup>1.85</sup>)
+// is the one raw HTML kept: seven posts used it and showed the tags as text until 2026-11-14. No
+// attributes and a closing tag on the same line, so it cannot open anything else or run on.
+const SUB_SUP = /&lt;(sub|sup)&gt;((?:(?!&lt;\/?su[bp]&gt;).){1,80}?)&lt;\/\1&gt;/g;
+// *em* may also open after a slash or an opening quote: "1/*e*", "Deira/*de ira*" and "“*x*”" showed
+// their asterisks until 2026-11-14 (CommonMark treats both as emphasis).
+const EM_OPEN = /(^|[\s(/“‘]|&(?:quot|#39);|&(?!(?:amp|lt|gt|quot|#39);)#?[a-zA-Z0-9]+;)\*([^*\s.][^*]*)\*/g;
+const EM_OPEN_PLAIN = /(^|[\s(/“‘]|&(?:quot|#39);)\*([^*\s.][^*]*)\*/g;
+// A code span is a backtick run closed by a run of the same length, so `` `x` `` shows `x` with its
+// backticks (one space either side trimmed, as CommonMark does). Only single runs matched until
+// 2026-11-14, and double-backtick spans in eight posts showed as raw text.
+const CODE_SPAN = /(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)/g;
+const trimCode = (c) => (c.length > 2 && c.startsWith(' ') && c.endsWith(' ') && c.trim() ? c.slice(1, -1) : c);
+
+/**
+ * Inline spans on raw (unescaped) text. Code spans are cut out first so nothing inside them is formatted.
+ * `entities: false` shows a typed entity as its source text, for text GitHub shows plainly (commit titles).
+ */
+export function inline(text, fromPath = '', { linkPrs = true, entities = true } = {}) {
   // Links first, so a label written in code (`[`file`](file)`) stays a link;
   // then code spans, so nothing inside them is formatted.
   // A link written wholly inside a code span (`[title](post.md)`) is shown as
@@ -49,20 +73,119 @@ export function inline(text, fromPath = '', { linkPrs = true } = {}) {
   });
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (src, label, href) => {
     const url = resolveHref(href, fromPath);
-    const inner = inline(label, fromPath, { linkPrs: false });
+    const inner = inline(label, fromPath, { linkPrs: false, entities });
     return hold(url ? `<a href="${esc(url)}">${inner}</a>` : inner, src);
   });
-  s = s.replace(/`([^`]+)`/g, (_, code) => hold(`<code>${esc(code.replace(/\u0000(\d+)\u0000/g, (_m, i) => raw[Number(i)]))}</code>`));
-  s = esc(s)
+  s = s.replace(CODE_SPAN, (_, _ticks, code) => hold(`<code>${esc(trimCode(code).replace(/\u0000(\d+)\u0000/g, (_m, i) => raw[Number(i)]))}</code>`));
+  s = esc(s);
+  // Tags before entities, so a typed "&lt;sub&gt;" stays text.
+  if (entities) s = s.replace(SUB_SUP, '<$1>$2</$1>').replace(TYPED_ENTITY, '&$1;');
+  s = s
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
-    .replace(/(^|[\s(])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>')
+    .replace(entities ? EM_OPEN : EM_OPEN_PLAIN, '$1<em>$2</em>')
     .replace(/(^|[\s(])_([^_\s][^_]*)_(?=[\s.,;:)]|$)/g, '$1<em>$2</em>');
   if (linkPrs) s = s.replace(/(^|[\s(])#(\d{3,5})\b/g, `$1<a href="${REPO_PULL}$2">#$2</a>`);
   return s.replace(/\u0000(\d+)\u0000/g, (_, i) => held[Number(i)]);
 }
 
 const isTableSep = (line) => /^\s*\|?\s*:?-{3,}:?\s*(\|\s*:?-{3,}:?\s*)*\|?\s*$/.test(line);
-const cells = (line) => line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map((c) => c.trim());
+// A cell may hold an escaped pipe, `\|` (GFM; also inside code, as in `` `\|\|` ``). Split on the
+// others only, then unescape: four red-team posts showed "`\ \ &&`" for `||` → `&&` until 2026-11-14.
+const cells = (line) =>
+  line.trim().replace(/^\|/, '').replace(/(?<!\\)\|$/, '').split(/(?<!\\)\|/).map((c) => c.trim().replace(/\\\|/g, '|'));
+
+/**
+ * Whether a table reads better as one card per row on a phone (`.stack`, styled in
+ * `pf-site.css` by `STACK_TABLE_CSS`). Measured over the blog's 1,597 pages with tables at
+ * 390 px on 2026-11-19: 108 of 202 tables with five to seven columns ran past their scroller,
+ * against 8 of 350 four-column tables, and those 8 were the wordy ones. A long table stays a
+ * table: thirty cards are harder to compare than one sideways scroll.
+ */
+export function stackTable(cols, rows) {
+  if (rows.length === 0 || rows.length > STACK_MAX_ROWS) return false;
+  if (cols >= 5) return true;
+  if (cols < 4) return false;
+  return meanCellChars(rows, 0) >= STACK_WORDY_CELL;
+}
+export const STACK_MAX_ROWS = 15;
+export const STACK_WORDY_CELL = 18;
+/**
+ * Below this mean (scores, counts, yes/no), a stacked card sets its label / value pairs two to
+ * a line (`.stack.compact`): a nine-column score table went from 262 px to 1,454 px as one
+ * pair per line, and to about half that two-up.
+ */
+export const STACK_COMPACT_CELL = 10;
+
+/** Text without markup: removes tags until none are left, so `<<b>script>` cannot reassemble one. */
+const stripTags = (s) => {
+  let prev;
+  do { prev = s; s = s.replace(/<[^>]+>/g, ''); } while (s !== prev);
+  return s;
+};
+
+// `from` = 1 skips the row-name column, which becomes the card's title.
+const meanCellChars = (rows, from = 1) => {
+  const body = rows.flatMap((r) => r.slice(from)).map((c) => stripTags(String(c)).trim());
+  return body.reduce((n, c) => n + c.length, 0) / Math.max(1, body.length);
+};
+
+/** A cell's label for `data-label`: the header's text, without markup, attribute-safe. */
+const labelOf = (cellHtml) =>
+  stripTags(String(cellHtml)).replace(/\s+/g, ' ').trim().replace(/"/g, '&quot;');
+
+/**
+ * A cell that reads as one figure: a count, amount, percentage, ratio or measured time, with an
+ * optional sign, currency, approximation mark and short unit (`$2,853.20`, `-0.12`, `~40%`,
+ * `3.1x`, `250 ms`). Ranges, intervals and words are not figures.
+ */
+export const NUMERIC_CELL = /^[~≈<>≤≥±]?\s*[+\-−]?\s*[$€£]?\s*\d[\d,]*(\.\d+)?\s*(%|x|×|k|K|M|B|ms|s|px|h|pp|GB|MB|kB)?$/;
+const BLANK_CELL = /^(|—|–|-|n\/a|N\/A)$/;
+
+/** GFM column alignment from the separator row: 'left', 'right', 'center' or ''. */
+export const columnAlign = (sepLine) =>
+  cells(sepLine).map((c) => (c.endsWith(':') ? (c.startsWith(':') ? 'center' : 'right') : c.startsWith(':') ? 'left' : ''));
+
+/**
+ * Which columns set as figures (`class="num"`: right-aligned, tabular digits, so place values
+ * line up and a figure sits under its header). Polish, 2026-11-20: 1,197 of the blog's 1,983
+ * tables had a column of figures, all left-aligned, and 130 posts' `---:` markers were ignored.
+ * An author's marker wins; otherwise a column after the first (the row names) counts when every
+ * non-blank body cell is one figure.
+ */
+export function numericColumns(rowsHtml, cols, align = []) {
+  const out = [];
+  for (let j = 0; j < cols; j++) {
+    if (align[j] === 'right') { out.push(true); continue; }
+    if (align[j] || j === 0) { out.push(false); continue; }
+    const vals = rowsHtml.map((r) => stripTags(String(r[j] ?? '')).replace(/&nbsp;/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').trim()).filter((v) => !BLANK_CELL.test(v));
+    out.push(vals.length > 0 && vals.every((v) => NUMERIC_CELL.test(v)));
+  }
+  return out;
+}
+
+/**
+ * One GFM table. A `.stack` table carries ARIA table roles (Safari drops table semantics
+ * from `display:block` rows) and labels every body cell with its column's header.
+ */
+export function renderTable(headHtml, rowsHtml, align = []) {
+  const num = numericColumns(rowsHtml, headHtml.length, align);
+  const nc = (j) => (num[j] ? ' class="num"' : '');
+  if (!stackTable(headHtml.length, rowsHtml)) {
+    return (
+      `<div class="scroll"><table><thead><tr>${headHtml.map((c, j) => `<th${nc(j)}>${c}</th>`).join('')}</tr></thead><tbody>` +
+      rowsHtml.map((r) => `<tr>${r.map((c, j) => `<td${nc(j)}>${c}</td>`).join('')}</tr>`).join('') +
+      '</tbody></table></div>'
+    );
+  }
+  const labels = headHtml.map(labelOf);
+  return (
+    `<div class="scroll"><table class="stack${meanCellChars(rowsHtml) < STACK_COMPACT_CELL ? ' compact' : ''}" role="table"><thead role="rowgroup"><tr role="row">${headHtml.map((c, j) => `<th role="columnheader"${nc(j)}>${c}</th>`).join('')}</tr></thead><tbody role="rowgroup">` +
+    rowsHtml
+      .map((r) => `<tr role="row">${r.map((c, j) => `<td role="cell"${nc(j)}${labels[j] ? ` data-label="${labels[j]}"` : ''}>${c}</td>`).join('')}</tr>`)
+      .join('') +
+    '</tbody></table></div>'
+  );
+}
 
 /**
  * Block-level rendering. Handles headings, fenced code, lists, tables, quotes and paragraphs.
@@ -110,14 +233,11 @@ export function renderMarkdown(src, { fromPath = '', dropTitle = false, shift = 
     if (line.includes('|') && i + 1 < lines.length && isTableSep(lines[i + 1])) {
       flush();
       const head = cells(line);
+      const align = columnAlign(lines[i + 1]);
       i += 2;
       const rows = [];
       while (i < lines.length && lines[i].includes('|') && lines[i].trim()) rows.push(cells(lines[i++]));
-      html.push(
-        `<div class="scroll"><table><thead><tr>${head.map((c) => `<th>${inline(c, fromPath)}</th>`).join('')}</tr></thead><tbody>` +
-          rows.map((r) => `<tr>${r.map((c) => `<td>${inline(c, fromPath)}</td>`).join('')}</tr>`).join('') +
-          '</tbody></table></div>',
-      );
+      html.push(renderTable(head.map((c) => inline(c, fromPath)), rows.map((r) => r.map((c) => inline(c, fromPath))), align));
       continue;
     }
     if (/^\s*>/.test(line)) {

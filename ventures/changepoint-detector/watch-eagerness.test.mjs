@@ -71,12 +71,14 @@ test('a wandering level: even quiet is over the budget, and the text says to wat
   assert.ok(r.settings[2].alerts >= r.settings[0].alerts, 'eager sends at least as many alerts as quiet on a random walk');
 });
 
-test('volatility and counts models have two settings (their quiet default is already bocpd)', () => {
+test('the volatility model has two settings, counts three (their quiet default is not the AR(1) pass)', () => {
   assert.deepEqual(eagerSettings('meanvar').map((s) => s.detector), ['bocpd', 'pelt']);
   assert.deepEqual(eagerSettings('mean').map((s) => s.detector), ['bocpd-ar1-window', 'bocpd', 'pelt']);
   const counts = series(120, (i) => (i >= 70 ? 20 : 8), 5).map((y) => Math.max(0, Math.round(y)));
   const r = eagernessReplay(counts, null, { model: 'poisson' });
-  assert.deepEqual(r.settings.map((s) => s.key), ['quiet', 'eager']);
+  assert.deepEqual(r.settings.map((s) => s.key), ['quiet', 'middle', 'eager']);
+  assert.deepEqual(r.settings.map((s) => s.detector), ['bocpd-window', 'pelt', 'pelt']);
+  assert.equal(r.settings[1].overdispersion, 'nb');
 });
 
 test('the page runs it in the worker job and offers to set the watch card', () => {
@@ -115,4 +117,14 @@ test('the page\'s budget box: re-picking from one replay matches a fresh replay 
   assert.equal(short.suggest, 'quiet');
   assert.equal(suggestFor(short.settings, 100, short.n), 'quiet');
   assert.match(eagernessText(short), /Suggested: Quiet\. 25 points is under the 30/);
+});
+
+test('round 9: drift as a fourth setting failed its pre-registered rule, so the ladder keeps three settings', () => {
+  const out = readFileSync(new URL('./eval/watch-hint-drift.out.txt', import.meta.url), 'utf8');
+  // The shipped hint's row reproduces round 6b under persist 2.
+  assert.match(out, /hint3, B = 2 \(shipped\)\s+68\s+27 \(40%\)\s+17\.5\s+17\/31/);
+  assert.match(out, /hint4, B = 2 \(candidate\)\s+59\s+23 \(39%\)\s+15\.2\s+15\/31/);
+  assert.match(out, /\(a\) more marks than the shipped hint: 15 vs 17 FAIL/);
+  assert.match(out, /The four-setting hint does NOT ship\./);
+  assert.ok(!eagerSettings('mean').some((s) => s.detector === 'drift'));
 });

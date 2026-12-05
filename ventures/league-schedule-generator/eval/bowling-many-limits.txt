@@ -1,0 +1,125 @@
+kind | teams weeks | page: in-target off repeats violations ms
+five teams, last pair | 10 26 | 10/10 0 14 0 912
+five teams, last pair | 10 30 | 10/10 0 16 0 1864
+five teams, last pair | 10 32 | 9/10 1 35 0 5876
+five teams, last pair | 10 34 | 9/10 2 25 0 7692
+five teams, last pair | 12 26 | 12/12 0 8 0 564
+five teams, last pair | 12 30 | 12/12 0 41 0 564
+five teams, last pair | 12 32 | 12/12 0 9 0 686
+five teams, last pair | 12 34 | 12/12 0 31 0 721
+five teams, last pair | 14 26 | 14/14 0 0 0 704
+five teams, last pair | 14 30 | 14/14 0 29 0 933
+five teams, last pair | 14 32 | 14/14 0 1 0 867
+five teams, last pair | 14 34 | 14/14 0 0 0 829
+five teams, last pair | 16 26 | 16/16 0 27 0 1712
+five teams, last pair | 16 30 | 16/16 0 0 0 757
+five teams, last pair | 16 32 | 16/16 0 0 0 790
+five teams, last pair | 16 34 | 15/16 1 20 0 6659
+five teams, last pair | 18 26 | 18/18 0 3 0 3127
+five teams, last pair | 18 30 | 18/18 0 1 0 1447
+five teams, last pair | 18 32 | 18/18 0 10 0 1467
+five teams, last pair | 18 34 | 18/18 0 0 0 1460
+five teams, last pair | 20 26 | 20/20 0 0 0 981
+five teams, last pair | 20 30 | 20/20 0 39 0 3191
+five teams, last pair | 20 32 | 20/20 0 44 0 3501
+five teams, last pair | 20 34 | 20/20 0 0 0 1881
+five teams, last pair | 24 26 | 24/24 0 3 0 2027
+five teams, last pair | 24 30 | 24/24 0 0 0 12
+five teams, last pair | 24 32 | 24/24 0 0 0 1281
+five teams, last pair | 24 34 | 24/24 0 4 0 2632
+five teams, a random pair each | 10 26 | 10/10 0 8 0 447
+five teams, a random pair each | 10 30 | 10/10 0 7 0 518
+five teams, a random pair each | 10 32 | 10/10 0 5 0 497
+five teams, a random pair each | 10 34 | 10/10 0 22 0 531
+five teams, a random pair each | 12 26 | 12/12 0 16 0 603
+five teams, a random pair each | 12 30 | 12/12 0 3 0 686
+five teams, a random pair each | 12 32 | 12/12 0 4 0 591
+five teams, a random pair each | 12 34 | 12/12 0 3 0 774
+five teams, a random pair each | 14 26 | 14/14 0 1 0 728
+five teams, a random pair each | 14 30 | 14/14 0 9 0 703
+five teams, a random pair each | 14 32 | 14/14 0 0 0 656
+five teams, a random pair each | 14 34 | 14/14 0 22 0 859
+five teams, a random pair each | 16 26 | 16/16 0 0 0 899
+five teams, a random pair each | 16 30 | 16/16 0 3 0 1124
+five teams, a random pair each | 16 32 | 16/16 0 1 0 1141
+five teams, a random pair each | 16 34 | 16/16 0 1 0 1211
+five teams, a random pair each | 18 26 | 18/18 0 24 0 2180
+five teams, a random pair each | 18 30 | 18/18 0 0 0 1049
+five teams, a random pair each | 18 32 | 18/18 0 0 0 1446
+five teams, a random pair each | 18 34 | 18/18 0 1 0 1473
+five teams, a random pair each | 20 26 | 20/20 0 1 0 1626
+five teams, a random pair each | 20 30 | 20/20 0 12 0 1453
+five teams, a random pair each | 20 32 | 20/20 0 0 0 1616
+five teams, a random pair each | 20 34 | 20/20 0 0 0 1662
+five teams, a random pair each | 24 26 | 24/24 0 2 0 1859
+five teams, a random pair each | 24 30 | 24/24 0 0 0 277
+five teams, a random pair each | 24 32 | 24/24 0 1 0 1986
+five teams, a random pair each | 24 34 | 24/24 0 22 0 4841
+six teams, both ends | 10 26 | no deal: Week 1: the lane limits leave no way to put every match on a pair its teams may use (T4, T5). Too many of that week's matches avoid the same pairs, and no dealing of the teams to round-robin slots tried gives every week a legal deal; loosen a limit.
+six teams, both ends | 10 30 | no deal: Week 1: the lane limits leave no way to put every match on a pair its teams may use (T4, T5). Too many of that week's matches avoid the same pairs, and no dealing of the teams to round-robin slots tried gives every week a legal deal; loosen a limit.
+six teams, both ends | 10 32 | no deal: Week 1: the lane limits leave no way to put every match on a pair its teams may use (T4, T5). Too many of that week's matches avoid the same pairs, and no dealing of the teams to round-robin slots tried gives every week a legal deal; loosen a limit.
+six teams, both ends | 10 34 | no deal: Week 1: the lane limits leave no way to put every match on a pair its teams may use (T4, T5). Too many of that week's matches avoid the same pairs, and no dealing of the teams to round-robin slots tried gives every week a legal deal; loosen a limit.
+six teams, both ends | 12 26 | no deal: Week 1: the lane limits leave no way to put every match on a pair its teams may use (T8, T6). Too many of that week's matches avoid the same pairs, and no dealing of the teams to round-robin slots tried gives every week a legal deal; loosen a limit.
+six teams, both ends | 12 30 | no deal: Week 1: the lane limits leave no way to put every match on a pair its teams may use (T8, T6). Too many of that week's matches avoid the same pairs, and no dealing of the teams to round-robin slots tried gives every week a legal deal; loosen a limit.
+six teams, both ends | 12 32 | no deal: Week 1: the lane limits leave no way to put every match on a pair its teams may use (T8, T6). Too many of that week's matches avoid the same pairs, and no dealing of the teams to round-robin slots tried gives every week a legal deal; loosen a limit.
+six teams, both ends | 12 34 | no deal: Week 1: the lane limits leave no way to put every match on a pair its teams may use (T8, T6). Too many of that week's matches avoid the same pairs, and no dealing of the teams to round-robin slots tried gives every week a legal deal; loosen a limit.
+six teams, both ends | 14 26 | 14/14 0 2 0 712
+six teams, both ends | 14 30 | 12/14 4 24 0 10742
+six teams, both ends | 14 32 | 14/14 0 2 0 922
+six teams, both ends | 14 34 | 14/14 0 1 0 885
+six teams, both ends | 16 26 | 16/16 0 9 0 869
+six teams, both ends | 16 30 | 16/16 0 32 0 7119
+six teams, both ends | 16 32 | 16/16 0 23 0 1045
+six teams, both ends | 16 34 | 16/16 0 9 0 1122
+six teams, both ends | 18 26 | 18/18 0 0 0 922
+six teams, both ends | 18 30 | 18/18 0 19 0 3958
+six teams, both ends | 18 32 | 18/18 0 23 0 1213
+six teams, both ends | 18 34 | 18/18 0 9 0 1462
+six teams, both ends | 20 26 | 20/20 0 0 0 1327
+six teams, both ends | 20 30 | 20/20 0 0 0 1325
+six teams, both ends | 20 32 | 20/20 0 48 0 3087
+six teams, both ends | 20 34 | 19/20 1 51 0 8277
+six teams, both ends | 24 26 | 21/24 3 29 0 8735
+six teams, both ends | 24 30 | 24/24 0 4 0 2185
+six teams, both ends | 24 32 | 24/24 0 0 0 362
+six teams, both ends | 24 34 | 24/24 0 0 0 2437
+eight teams, a random pair each | 10 26 | 10/10 0 24 0 377
+eight teams, a random pair each | 10 30 | 10/10 0 26 0 435
+eight teams, a random pair each | 10 32 | 10/10 0 21 0 481
+eight teams, a random pair each | 10 34 | 10/10 0 34 0 492
+eight teams, a random pair each | 12 26 | 12/12 0 5 0 536
+eight teams, a random pair each | 12 30 | 12/12 0 7 0 592
+eight teams, a random pair each | 12 32 | 12/12 0 4 0 656
+eight teams, a random pair each | 12 34 | 12/12 0 5 0 656
+eight teams, a random pair each | 14 26 | 14/14 0 1 0 707
+eight teams, a random pair each | 14 30 | 14/14 0 0 0 725
+eight teams, a random pair each | 14 32 | 14/14 0 5 0 734
+eight teams, a random pair each | 14 34 | 14/14 0 4 0 890
+eight teams, a random pair each | 16 26 | 16/16 0 2 0 942
+eight teams, a random pair each | 16 30 | 16/16 0 0 0 949
+eight teams, a random pair each | 16 32 | 16/16 0 1 0 1154
+eight teams, a random pair each | 16 34 | 16/16 0 2 0 1279
+eight teams, a random pair each | 18 26 | 18/18 0 24 0 1181
+eight teams, a random pair each | 18 30 | 18/18 0 0 0 1191
+eight teams, a random pair each | 18 32 | 18/18 0 0 0 1316
+eight teams, a random pair each | 18 34 | 18/18 0 0 0 1188
+eight teams, a random pair each | 20 26 | 20/20 0 0 0 1452
+eight teams, a random pair each | 20 30 | 20/20 0 1 0 1570
+eight teams, a random pair each | 20 32 | 20/20 0 7 0 1680
+eight teams, a random pair each | 20 34 | 20/20 0 1 0 1913
+eight teams, a random pair each | 24 26 | 24/24 0 2 0 1928
+eight teams, a random pair each | 24 30 | 24/24 0 0 0 2533
+eight teams, a random pair each | 24 32 | 24/24 0 6 0 2667
+eight teams, a random pair each | 24 34 | 24/24 0 20 0 5212
+
+five teams, last pair: every team in target 25 of 28; off-target counts 4; repeats 360
+five teams, a random pair each: every team in target 28 of 28; off-target counts 0; repeats 168
+six teams, both ends (8 with no deal, left out): every team in target 17 of 20; off-target counts 8; repeats 285
+eight teams, a random pair each: every team in target 28 of 28; off-target counts 0; repeats 202
+1634 ms per season on average on this machine
+
+2026-11-18, latest: bowlingSchedule now keeps the most even of several legal dealings (evenDealing,
+dealingsFor caps them by season size). The same script on the previous bowling.mjs, the same day:
+five teams, last pair 22 of 28 in target, off 11, repeats 409; six teams, both ends 15 of 20, off
+23, repeats 297; the two random kinds unchanged; 1212 ms per season. README "Five or more limited
+teams: the most even of several dealings".

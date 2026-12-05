@@ -577,3 +577,22 @@ test("property: findDate never throws and every date it returns is a real YYYY-M
   }
   assert.ok(checked > 1000); // the grid reaches real dates, not only nulls
 });
+
+test("a bounce for an address not yet in the prospects table adds it with no first name (not the mail system's 'Mail')", () => {
+  // Found 2026-11-14 on Postfix's own DSN in a real round trip (self-host/real-servers).
+  const replies = "From: Mail Delivery System <MAILER-DAEMON@mail.example.test>\nSubject: Undelivered Mail Returned to Sender\nX-Signal: dsn-permanent\nX-Failed-Recipient: nobody@example.test\n\nYour message could not be delivered.";
+  const r = runInbox({ replies, prospects: "", suppression: "", offer: SAMPLE_OFFER, today: "2026-11-14" });
+  const p = r.prospects.find((x) => x.email === "nobody@example.test");
+  assert.equal(p.status, "bounced");
+  assert.equal(p.first_name, "");
+  assert.ok(!r.prospects.some((x) => /mailer-daemon/i.test(x.email)));
+});
+
+// Quality audit 2026-11-30 (round 121): curly apostrophes from iOS and Outlook.
+test("typographic apostrophes classify the same as ASCII ones", () => {
+  const t = (s) => triage(parseReplies("From: Sam <sam@example.com>\nSubject: Re: intro\n\n" + s)[0], "2026-11-30").category;
+  for (const s of ["Please don't email me again.", "I'm not interested, don't contact me.", "We're all set, thanks."]) {
+    assert.equal(t(s.replace(/'/g, "’")), t(s), s);
+  }
+  assert.equal(t("Please don’t email me again."), "unsubscribe");
+});

@@ -3,6 +3,7 @@ title: "What does the bid come to per foot of wall?"
 date: 2026-11-01
 tags: [wall-framing-takeoff, budget, construction]
 description: The framing takeoff's budget now states the bid price per linear foot of wall next to the cost figure, once overhead or profit is typed.
+folded_into: writing/how-to-bid-a-framing-job-markup-margin-and-price-per-square-foot/
 ---
 
 Builders often sanity-check a bid by dividing it by something physical. The takeoff budget already gave cost per linear foot of wall; it now also gives the bid per linear foot (`bidPerWallFoot`), the whole bid over the model's wall length.

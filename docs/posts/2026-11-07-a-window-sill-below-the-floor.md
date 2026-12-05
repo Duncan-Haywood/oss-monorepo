@@ -4,6 +4,7 @@ seo_title: "Door and window schedule: refusing impossible header heights"
 date: 2026-11-07
 tags: [wall-framing-takeoff, construction, bugfix]
 description: "Our door and window schedule happily printed a sill height of minus 53 inches. It now refuses header heights that cannot exist."
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 The door and window schedule in wall-framing-takeoff groups a plan's openings into marks (D1, W1) and works out each window's sill as header height minus opening height. Probing it with odd inputs showed it checked width and height but not the header height: a text value gave a sill of 32 from `"80"`, a header at -5 in gave a sill of -53 in, and a 48 in window under a 40 in header gave -8 in. No error, just a confident table.

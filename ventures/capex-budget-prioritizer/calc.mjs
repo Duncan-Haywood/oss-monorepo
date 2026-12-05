@@ -26,7 +26,7 @@ export function num(v, fallback = 0) {
   const n = typeof v === "number" ? v : Number.parseFloat(String(v ?? "").replace(/[$,%\s,]/g, ""));
   return Number.isFinite(n) ? n : fallback;
 }
-export const money = (n) => (n < 0 ? "-" : "") + "$" + Math.round(Math.abs(n)).toLocaleString("en-US");
+export const money = (n) => ((t) => (n < 0 && /[1-9∞]/.test(t) ? "-" : "") + t)("$" + Math.round(Math.abs(n)).toLocaleString("en-US"));
 
 export function cleanShared(s = {}) {
   return {
@@ -184,7 +184,7 @@ export function analyze(rawItems, rawShared) {
 }
 
 export function toCsv(a) {
-  const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
+  const q = (s) => { let v = String(s); if (/^[=+\-@\t\r]/.test(v) && !/^-?\d[\d,.]*$/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }; // formula injection guard (CWE-1236)
   const lines = [["project", "cost", "annual benefit", "years", "npv", "profitability index", "irr %", "payback years", "in the plan"].join(",")];
   for (const r of a.rows) {
     lines.push([q(r.name), r.cost, r.benefit, r.years, r.npv.toFixed(2), r.pi.toFixed(3), r.irr == null ? "" : r.irr.toFixed(1), r.payback == null ? "" : r.payback.toFixed(2), r.chosen ? "yes" : "no"].join(","));

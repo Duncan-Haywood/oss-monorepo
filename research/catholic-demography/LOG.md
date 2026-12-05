@@ -2,6 +2,437 @@
 
 Newest first. Hypotheses and planned analyses are written before the numbers are run.
 
+## 2026-11-24 · Milestone 5b, eighteenth GSS-only step: the young-age fall in "raised Catholic" is not a mid-life drift; in 1977-94 older adults show it too, and after 1995 neither age group does
+
+Run: `experiments/m5s_age_period/run.py` (output `results.txt`, table `t51`; 500-draw stratified PSU bootstrap over the
+whole file, seed 1; all slopes and differences re-estimated in every draw). Data from `data/download_gssr.sh` (checksums
+passed). **Order of events:** the script with P1-P4 was committed (84b3f78d3) and pushed before any run; one 2-draw smoke
+run, exit code only, outputs deleted unread; then the full run, once, unchanged.
+Consistency check: the mothers-1937-49 slope at 25-44 (1977-2018) is **-0.357 [-0.924, +0.165]**, m5r's t49 value to
+the third decimal.
+
+Question. m5r placed the 1937-49 mothers' fall in reported Catholic upbringing at ages 25-44, all in the 1977-94
+surveys, and could not tell a mid-life re-reporting drift (age) from a change across those surveys (period). A period
+change would touch everyone interviewed in 1977-94; an age drift would not touch people interviewed at 57-79 then.
+Estimand: within-cohort slope of raised-Catholic on age (single-year cohort fixed effects), US-born, in person, by age
+segment (25-44, 45-56, 57-79) and era (1977-94, 1995-2018). All adults is the pre-registered group.
+
+- **P1 refuted (by its point condition).** All adults at 57-79 in 1977-94 (cohorts 1898-1937, n 5,760): **-0.213
+  [-0.448, +0.016]** points per year. The interval just includes zero, but the point is below the -0.15 line set in
+  advance: older adults in the same surveys show a fall at least as large as younger ones.
+- **P2 refuted, the main test.** Within 1977-94, slope at 25-44 (-0.143 [-0.322, +0.056], n 10,073) minus slope at 57-79:
+  **+0.070 [-0.182, +0.371]**. No sign that the young-age fall is specific to young ages. Women -0.064 [-0.413, +0.319],
+  mothers +0.152 [-0.220, +0.561].
+- **P3 supported, only just.** Slope at 57-79, 1977-94 minus 1995-2018 (+0.043 [-0.181, +0.249]): **-0.256 [-0.594,
+  +0.049]**. Low power (se 0.16).
+- **P4 supported, weakly.** Slope at 25-44 in 1995-2018: **-0.033 [-0.223, +0.153]** (negative point, near zero); minus
+  the 1977-94 slope: +0.109 [-0.147, +0.360]. It meets the wording; it does not show a recurring young-age fall.
+- **Pattern (a reading, not a pre-registered test).** Both 1977-94 slopes are negative (-0.14 young, -0.21 old) and both
+  1995-2018 slopes are near zero (-0.03, +0.04). That is what a period change in the 1977-94 surveys would produce and
+  not what a mid-life drift would; but no single contrast excludes zero, so neither reading is established.
+- **Mothers.** All mothers at 25-44 in 1977-94 (cohorts 1933-69): +0.062 [-0.214, +0.347]. The m5r cell (mothers 1937-49,
+  -0.357) is not typical of mothers at those ages and years; it is a small, noisy cell.
+- **Unpredicted: 45-56 in 1995-2018.** Women +0.584 [+0.121, +1.055], mothers +0.703 [+0.205, +1.235]: within cohorts
+  1940-73 the raised-Catholic share *rises* with age at 45-56. The 2006-10 panels show women born 1950-71 drifting the
+  other way (m5r, -0.31 a year at about 48), so if both hold, who is interviewed at those ages changes in the opposite
+  direction to the reports. Post hoc, two overlapping cells of 18 slopes; treat as a lead, not a finding.
+- **Implication.** m5r's closing reading (the 1937-49 mothers' D_R is a mid-life drift like the younger panel women's) is
+  not supported: the cross-sections give no age-specific young-age fall in 1977-94, and older adults in the same
+  surveys fall as much. The m5q netting (their current-Catholic fall moves with reported upbringing, so it is not
+  evidence of leaving) still holds whatever the cause, because a period change in how upbringing is reported would also
+  shift the D_R it subtracts; but the "drift with age" story behind it is weaker.
+- **Limits.** A period effect that touches only young adults cannot be told from an age effect. Cohorts differ across
+  cells (1898-1937 vs 1933-69 in 1977-94), so cohort-varying slopes would look like age or era differences. Linear
+  within-segment slopes. Intervals wide: the contrasts have standard errors of 0.13-0.20 points a year.
+- **Next.** Look for the period change directly: the 1977-94 surveys' `relig16` wording, position and imputation notes
+  in the GSS codebook and methodological reports (GSS MR series), and a pooled-age era contrast with cohort fixed effects
+  (pre-registered), then H5 or milestone 2.
+
+## 2026-11-22 · Milestone 5b, seventeenth GSS-only step: the oldest mothers' own panel re-reports do not drift down at 57-73, and their cross-section fall in "raised Catholic" sits at 25-44, where no panel sees them
+
+Run: `experiments/m5r_old_cohort_panel/run.py` (output `results.txt`, tables `t49`, `t50`; cross-sections: 500-draw
+stratified PSU bootstrap over the whole file, seed 1; panels: design-based intervals as m5p). Data from
+`data/download_gssr.sh` (checksums passed). **Order of events:** the script with P1-P4 was committed (268de0953) and
+pushed before any run. One 2-draw smoke run, stdout discarded and its CSVs deleted unread, failed on a key-label bug
+(cohort labels printed as `1937-1949` but looked up as `1937-49`); fixed (68f2bb671) without changing any estimand, a
+second 2-draw smoke run (exit code only, outputs deleted), then the full run, once, unchanged.
+Consistency check: the band D_R for mothers 1937-49 is +3.50 (own) and +3.40 (child weights), 1977-2024, the values
+m5q's t47 implies (D_P - D_S: 3.97 - 0.47 and 3.73 - 0.33).
+
+Question. m5q found the mothers born 1937-49 report a Catholic upbringing 3.4-3.5 points less often at 45+ than at
+25-44 (about -0.17 points per year of age), so their current-Catholic fall nets to almost zero switching. Is that the
+same women re-reporting their upbringing (reporting drift) or a change in who is left to interview (composition)? The
+2006-10 panels re-asked `relig16` of people born 1937-49 at ages 57-73 (wave-1 mean age 64).
+
+- **P1 refuted.** Panel, US-born mothers 1937-49, wave 1 to 3: **+0.155 points per year [-0.146, +0.457]** (n 297);
+  women +0.195 [-0.093, +0.484], all adults +0.066 [-0.111, +0.243]; wave 1 to 2 also positive and noisier. At these ages
+  the same women do not drop a Catholic upbringing when asked again.
+- **P2 supported, only just.** Band rate (own weights, 1977-2024) minus panel rate: **-0.323 [-0.650, +0.004]** points per
+  year (MDD 0.47). Child weights -0.322 [-0.661, +0.017]. In person only (1977-2018, not the pre-registered pair) the
+  interval excludes zero: -0.351 [-0.685, -0.017].
+- **P3 refuted.** Panel / band rate = **-0.93**: the panel drift has the wrong sign to account for any of the fall.
+- **P4 supported, low power.** At the panel's own ages the cross-section agrees with it: within-cohort slope at 57-77,
+  mothers 1937-49, 1977-2018, **-0.065 [-0.409, +0.265]**, minus panel = -0.221 [-0.674, +0.232] (MDD 0.65); women and all
+  adults 1937-49 the same (-0.026 and -0.034 per year at 57-77).
+- **Where the fall is (reported without a prediction).** Within-cohort slopes for mothers 1937-49 by age segment: 25-44
+  **-0.357 [-0.924, +0.165]**, 45-56 +0.236 [-0.294, +0.808], 57-77 -0.065. All ages 25+: -0.079 [-0.183, +0.019], half the
+  band rate, because the band contrast weights each cohort's few early 25-44 interviews (1977-88 for cohorts 1937-44)
+  equally with its many 45+ ones. The fall is at young ages and early survey years; from 45 on these cohorts' raised-
+  Catholic share is flat in both sources.
+- **Contrast (post hoc reading).** Panel women born 1950-71 (wave-1 mean age 48) do drift down: **-0.308 [-0.608, -0.007]**
+  per year (mothers -0.278 [-0.611, +0.055]), and the difference from the 1937-49 women is +0.50 [+0.09, +0.92]. Re-reporting
+  drift appears in mid-life and not after 60.
+- **Implication.** For the 1937-49 mothers, composition at old ages (mortality, late-life nonresponse) is not needed:
+  at 57-77 neither the cross-section nor the panel shows a fall. The 3.4-point D_R comes from the step between the
+  25-44 interviews (1977-94) and the 45-56 ones, an age range and era no GSS panel covers. A mid-life reporting drift of
+  the size younger panel women show (-0.3 a year) over the roughly 12 years between the two bands' means would give
+  about 3.7 points, so the m5q reading (their current-Catholic fall moves with reported upbringing, so it is not
+  evidence of leaving) remains the simplest one, but it now rests on other cohorts' drift, not their own.
+- **Limits.** Age and survey year are not separated; a period change in the 1977-94 surveys (sampling frame, question
+  context) would look the same as a mid-life drift. The panel cells are small (297 mothers 1937-49). The segment split
+  and the 1950-71 contrast were not predicted.
+- **Next.** Separate mid-life drift from a 1977-94 period effect: compare the within-cohort R16 slope at 25-44 for
+  cohorts observed at those ages in different eras (1937-49 in 1977-94, 1950-71 in 1977-2015), and the 2016-20 panel's
+  re-asked items for a period check if any proxy exists; then H5, or milestone 2.
+
+## 2026-11-21 · Milestone 5b, sixteenth GSS-only step: m5o's switching difference survives single-year cohort standardisation (+3.1 of +3.7), but in the cohorts that carry most of the weight it moves with reported upbringing
+
+Run: `experiments/m5q_cohort_std_switching/run.py` (output `results.txt`, tables `t47`, `t48`; 500-draw stratified PSU
+bootstrap over the whole file, seed 1; all quantities re-estimated in every draw). Data from `data/download_gssr.sh`
+(checksums passed). **Order of events:** the script with P1-P4 was committed (1a69f2a0a) and pushed before any run; one
+2-draw smoke run, stdout discarded and its CSVs deleted unread (exit code only); then the full run, once, unchanged.
+Consistency check: the run recomputes m5o's 10-year-window numbers with m5o's code and gets m5o's +3.707 and +2.448.
+
+Question. m5p showed m5o's raised-Catholic gap between interviews at 25-44 and 45+ (+2.4) is mostly cohort mix inside
+10-year windows. Is the current-Catholic gap P_m(25-44) - P_m(45+) = +3.7, which m5o read as women leaving the Church
+after child-rearing, the same artefact? Here each single-year mothers' cohort (US-born women with children, born
+1937-71) is compared with itself, and D_S = D_P - D_R nets out any fall in reported upbringing.
+
+- **P1 supported.** m5o's child weights, single-year cohorts, 1977-2024: **D_P = +3.11 [+1.15, +5.05]** points.
+  Own-size weights: +2.90 [+1.59, +4.20]. In person only (1977-2018): +2.69 [+0.66, +4.82] and +2.15 [+0.64, +3.53].
+- **P2 supported.** +3.11 is 84% of m5o's +3.71; the cohort-mix part is **+0.60 [-0.38, +1.58]** (for R16 it is +0.62
+  [-0.34, +1.73], and own weights take R16 to +0.70, m5p's +0.74 on a slightly larger sample).
+- **P3 supported.** Net of reported upbringing, own weights, 1977-2018: **D_S = +1.92 [+0.85, +2.81]** points over a
+  17.7-year age gap, about 0.11 points a year; 1977-2024 +2.20 [+1.28, +3.17]. Under m5o's child weights it is smaller
+  and not distinguishable from zero: +1.28 [-0.09, +2.53] (1977-2024), +1.21 [-0.13, +2.43] (1977-2018).
+- **P4 supported (point only).** Child weights: M_mothers - P_m(45+) = 4.52 [2.04, 6.77]; the 25-44 share closes it to
+  1.42 [-1.55, +4.56], a gap left fraction of **0.31 [-0.71, 0.77]**. The interval spans the 0.5 line. (P_m* at 25-44 is
+  the same in both year sets, 26.30: every mother cohort 1937-71 was seen at 25-44 by 2015, and P_m(45+) + mean D_P under
+  common weights is the young-band mean itself. An identity, not a bug.)
+- **Where the switching is (by cohort group, read after the run; not predicted).** Mothers born 1937-49, 64% of the
+  child weight: D_P is large (+3.7 child, +4.0 own) but **D_S is near zero** (+0.3 [-1.5, +2.1], +0.5 [-1.1, +2.0]):
+  their current and raised-Catholic shares fall together between the bands, which is reporting or composition (who is
+  left to interview at 45+), not leaving; not the 2021-24 web waves, since in person only it is the same (+0.4 [-1.4,
+  +2.2] child, +0.5 [-1.1, +2.1] own). Born 1950-59 and 1960-71: **D_S +2.8 to +3.5**
+  with intervals above zero (own weights, 1977-2024), while D_P in 1960-71 is small and noisy (single-year cells at 45+
+  come from 2010+ surveys only; t48). Net switching after child-rearing is a property of the later cohorts.
+- **Implication.** m5o's current-Catholic fall with age is not a cohort-mix artefact, and the 45+ table does understate
+  the mothers' Catholic share during child-rearing, closing about two thirds of m5m's mothers' share gap (point
+  estimate). But for the cohorts that carry most of the child weight, the fall moves with reported upbringing, so calling
+  it switching rests on the later cohorts. A switching rate of about 0.1 points a year after 35 is the cleanest number
+  (own weights, in person, net of upbringing).
+- **Limits.** Age and survey year move together within a cohort. D_S nets out drift in R16 reports but assumes reporting
+  drift and composition move current and raised-Catholic shares by the same amount. Late cohorts' 45+ cells are small.
+  The cohort-group split was not predicted.
+- **Next.** For cohorts 1937-49, R16 falls with age about 0.17 points a year here (D_R = D_P - D_S, about +3.4 to +3.5
+  over a 21-year age gap, computed from t47 by hand), twice m5p's all-adult panel drift; check it against those cohorts' own panel re-reports (2006-10 panels, ages 57-73)
+  before calling it composition. Then H5, or milestone 2.
+
+## 2026-11-19 · Milestone 5b, fifteenth GSS-only step: within cohorts, the raised-Catholic share drifts down about as fast as the same people's own reports do, and m5o's 2.4-point gap does not survive cohort standardisation
+
+Run: `experiments/m5p_recall_drift/run.py` (output `results.txt`, tables `t45`, `t46`; cross-sections: 500-draw stratified
+PSU bootstrap, seed 1; panels: design-based intervals as m5i). Data from `data/download_gssr.sh` (checksums passed).
+**Order of events:** the script with P1-P4 was committed (2600a9b00) and pushed before any run. Two 2-draw smoke runs,
+stdout discarded and outputs deleted unread, failed on loading (one panel file has no design codes; panel `age` is a
+labelled factor); both fixed (commit after 2600a9b00) without changing any estimand. Then the full run. After it one
+output-only fix: the four-line accounting block used `-slope x age difference`, but the age difference is defined
+25-44 minus 45+ (negative), so the predicted band differences had the wrong sign. Fixed and rerun with the same seed;
+only those 8 lines changed (each by sign). The P4 verdict below uses the corrected lines.
+
+Question. m5o found the same mothers' cohorts report a Catholic upbringing (`relig16`) 2.4 points [0.7, 4.2] more often at
+25-44 than at 45+. Upbringing is fixed by 16, so the within-cohort fall is reporting drift, composition (who is left to
+interview), or the 2021-24 web waves. Cross-sections give the within-cohort slope (age and year move together, plus
+composition); the 2006-10 panels give the same people's change per year (no composition). Equal slopes mean drift.
+
+- **P1 supported.** US-born adults 25-64, 1977-2018 (in-person era), single-year cohort fixed effects: the raised-Catholic
+  share falls **-0.072 points per year [-0.124, -0.018]**, about 1.3 points over 18 years. Women -0.065 [-0.133, +0.007].
+  With 2021-24 added, all adults -0.033 [-0.086, +0.014] (the web waves push the other way for all adults; women -0.070).
+- **P2 supported (point).** Panels, US-born, 25-64 at wave 1, wave 1 to 3: **-0.084 points per year [-0.250, +0.082]**
+  (n 2,571); women -0.189 [-0.405, +0.026]. Wave 1 to 2 (2 years) is noisier: +0.069 [-0.276, +0.415], women -0.209.
+- **P3 supported, with little power.** Cross-section minus panel slope, all adults: **+0.012 [-0.163, +0.188]** points per
+  year; women +0.124 [-0.102, +0.350]. The within-cohort fall is the size the same people's own re-reports predict, so
+  composition (mortality, emigration, response) is not needed to explain it. But the interval allows a composition part
+  of up to about 0.16 points per year either way, i.e. about +/-3 points over the 18-year age gap: the test cannot
+  exclude a composition effect as large as m5o's whole difference.
+- **P4 supported formally, but it is not informative.** Among m5o's population (US-born women with children, cohorts
+  1937-71), the cohort-standardised raised-Catholic difference, 25-44 minus 45+, is **+0.29 [-1.21, +1.60]** in 1977-2018
+  and **+0.74 [-0.68, +2.00]** in 1977-2024 (m5o's years), at mean age gaps of 17.7 and 20.7 years. The panel drift
+  predicts +1.49 (all adults) and +3.35 (women), so the ratio is above 0.5 as P4 required. But the difference P4 meant to
+  explain largely is not there in this standardisation, and this population's own within-cohort slope is +0.030
+  [-0.043, +0.113] per year (by segment: 25-44 +0.171 [-0.019, +0.350], 45-64 +0.214 [+0.018, +0.390]).
+- **Reconciling with m5o (post hoc).** m5o's +2.4 weights mothers' cohorts by their children (respondents born 1965-99,
+  10-year windows): computed post hoc, 59% of that mother weight is on cohorts 1935-47, where t44 shows +3.0 to +4.5,
+  and 8% on 1963-71, where it is -2.6 to -4.1. Each single-year cohort weighted by its own size, the difference is +0.7. So m5o's raised-Catholic gap is
+  a property of the cohort mix, heterogeneous across cohorts, not a general fall with age. Dropping 2021-24 lowers it by
+  about 0.4 points, so the web waves are a small part of it.
+- **Implication.** Two things change in m5o's reading. (1) The general age drift of reports of a Catholic upbringing is
+  small (about -0.07 to -0.08 points a year in both sources, 1.3 to 1.5 points over 18 years) and matches within-person
+  re-reporting; the "same women before they left" check m5o refuted is closer to holding once cohorts are standardised.
+  (2) m5o's post hoc split (1.5 retention, 2.2 raised share) leaned on a raised-share gap that is mostly cohort mix; the
+  P_m(25-44) - P_m(45+) difference of +3.7 itself is not retested here and stands as m5o reported it.
+- **Limits.** Neither source separates age from survey year (both measure their sum per year). The panel spans 2006-14
+  and is small, so the comparison has low power. Linear age within cohort is an approximation; the segment slopes for
+  the mothers have opposite sign to all adults'. The panels' first waves are also in the cross-section file, treated as
+  independent. The reconciliation with m5o is post hoc.
+- **Next.** Rerun m5o's P_m comparison with single-year cohort standardisation (the same weighting as here) to see how
+  much of its +3.7 switching difference is cohort mix as well; then H5, or milestone 2.
+
+## 2026-11-17 · Milestone 5b, fourteenth GSS-only step: seen at 25-44, the mothers' cohorts close most of the share gap, but less than half of that is switching
+
+Run: `experiments/m5o_lifecourse/run.py` (output `results.txt`, tables `t43`, `t44`; 500-draw stratified PSU bootstrap over the
+whole file, seed 1; women's tables re-estimated in every draw; 86 s). Data from `data/download_gssr.sh` (checksums passed).
+**Order of events:** the script with P1-P4 was committed (2607c7445) and pushed before any run; one 1-draw smoke run with
+stdout discarded and its CSVs deleted unread (exit code only); then the full run, once, unchanged. The switching /
+composition split below was done by hand from the printed point estimates after reading the results and tests no
+prediction.
+
+Question. m5n left the mothers of US-born respondents about 3.5 to 5 points more Catholic than US-born GSS mothers 45+
+of their cohorts. Children report the mother's religion while they grew up (mother about 25-44); the women's table uses
+current religion at 45+. Women's tables are rebuilt for mothers interviewed at 25-44 (main) and 35-49, with the share
+raised Catholic (`relig16`) of the same women as a check that a fall with age is switching and not a different population.
+
+- **Coverage.** For respondents born 1965-99 (mothers born about 1937-71) every matched window is covered at all three
+  ages. For respondents born 1925-64, 96% of mother weight falls on windows the 25-44 band does not cover (82% for
+  35-49), so that group is reported, not tested, as written.
+- **P1 supported.** Both parents US-born, respondents 1965-99 (n 1,440): P_m(25-44) 26.7% against P_m(45+) 22.9%:
+  **+3.7 [+2.1, +5.4]**. The same cohorts are more Catholic at child-rearing ages than at 45+.
+- **P2 supported.** M_mothers 27.7%. The gap M_mothers - P_m falls from **+4.8 [+2.3, +7.1]** (45+) to **+1.1 [-1.7,
+  +4.0]** (25-44); 22% of it is left (point; interval of the fraction -0.71 to 0.62). The reduction is P1's +3.7 [+2.1, +5.4].
+- **P3 refuted.** The same mothers' raised-Catholic share is also higher at 25-44: R16 29.4% against 26.9%, **+2.4
+  [+0.7, +4.2]**, above the 1-point bound. So the younger-age table is not only the same women before they left. Post hoc
+  (point estimates): the Catholic share among those raised Catholic is 0.907 at 25-44 and 0.852 at 45+. Split (Shapley,
+  two orders), the +3.7 is **+1.5 retention** (switching out after child-rearing at a fixed raised share) and **+2.2
+  raised share** (the same cohorts report a Catholic upbringing more often when interviewed young). Switching alone
+  would leave a gap of about 3.2 points of the 4.8.
+- **P4 supported.** At 35-49: P_m - P_m(45+) +2.8 [+1.5, +4.2]; gap left 41% (point). R16 +1.5 [+0.2, +2.9]; the
+  post-hoc retention part is again +1.5.
+- **Within cohorts (t44).** Window centres 1940-1960: P_m(25-44) - P_m(45+) is +1.3 to +5.3, with R16 differences of
+  -0.4 to +4.5. In 1965-70 the R16 difference turns negative (-2.6, -4.1) and so does P_m's in 1970 (-1.9): these
+  cohorts are seen at 45+ only from 2010 on, much of it in the 2021-24 waves (m5f: web respondents there report a
+  raised-Catholic share 5.3 points above in-person ones), so survey year and mode, not age, can drive both columns.
+- **Implication.** Reading (b) holds in a weaker form. Measured at the ages they were raising children, the mothers'
+  cohorts were about as Catholic as their children say (gap 1.1, interval includes zero). But only about 1.5 of the
+  3.7 points is women leaving the Church after child-rearing; the larger part is that the same cohorts, interviewed
+  younger (earlier survey years), more often say they were raised Catholic. That is a cohort-by-survey-year
+  inconsistency in `relig16` (recall drift with age, differential mortality or attrition of Catholic-raised women,
+  or year and mode effects), which the m5i panel (95% test-retest over 2-4 years) cannot see at this time scale.
+  m5n's other candidate, children projecting their own upbringing onto their mother, is not needed to close the gap
+  for the 1965-99 group, but is not excluded either.
+- **For the model.** m5h's p (current religion, any age) and the 45+ women's tables understate the mothers' Catholic
+  share at child-rearing time by 3 to 4 points for mothers born 1937-71. H4 is not affected: m5n showed the fertility
+  channel rests on rho, and p enters the change only through cohort composition.
+- **Limits.** Repeated cross-sections, not people followed over time: age at interview and survey year are confounded
+  within a cohort. The 25-44 table includes women who will have more children later. Mothers' religion is recall.
+  The switching / composition split is post hoc.
+- **Next.** Separate age from survey year in R16: within the 2006-20 panels (same women, 2-4 years apart) and across
+  cross-sections with year and mode fixed effects (in-person only), test whether a cohort's raised-Catholic share drifts
+  with age. Then H5, or milestone 2.
+
+## 2026-11-17 · Milestone 5b, thirteenth GSS-only step: children's sibling counts say the missing Catholics are mothers, not extra children
+
+Run: `experiments/m5n_siblings/run.py` (output `results.txt`, tables `t39` to `t42`; 500-draw stratified PSU bootstrap over the
+whole file, seed 1; women's tables re-estimated in every draw). Data from `data/download_gssr.sh` (checksums passed; outside
+hosts for NSFG/Census refused here, so the outside check of m5m's "Next" was not possible and this step uses an inside one).
+**Order of events:** one 1-draw smoke run with stdout discarded (only the exit code seen); the script with P1-P5 was then
+committed (870c61069) and pushed before the full run. After the full run one output-only fix: rows whose names contain
+"rho" (the module gap and the channel's sibling-rho rows) had been printed as fractions, not points. The unit rule was
+fixed and the run repeated with the same seed. The 84 changed rows differ by exactly x100 and no other number moved.
+
+Question. m5m left children of two US-born parents (cohorts 1925-64) with mothers 3.4 points more Catholic than the model
+says, and two readings: (a) Catholic mothers had more children than GSS women report, or (b) the mothers were more
+Catholic than GSS women of their cohort. Each respondent reports `sibs`, so k = sibs + 1 is their family's size seen from
+the child's side, independent of whether the mother survived to be interviewed. Weighting children by 1/k recovers mothers
+(Preston 1976). `sibs` is top-coded at 6+ in this release (22.5% of these respondents), `childs` at 8+, so (1) family sizes
+are compared size-biased and capped at 7 on both sides (no tail assumption), and (2) the 1/k inversion puts the 7+ class
+at t = 8 (swept 7, 10, 12).
+
+- **P1 refuted: children do not see bigger Catholic families than Catholic women report.** Both-parents-US-born, 1925-64
+  (n 3,188): children of Catholic mothers come from families of 4.53 (capped, size-biased), against 4.42 implied by GSS
+  Catholic women of the mothers' cohorts (+0.12 [-0.01, +0.26]). Children of other mothers: +0.18 [+0.10, +0.27]. The
+  diff-in-diff is **-0.06 [-0.22, +0.09]**. Children see slightly bigger families than women report on both sides
+  (step-siblings are counted in `sibs`, and mothers who died early are missing from the women's side), but not more so for
+  Catholics. Cohorts 1965-99: DD -0.06 [-0.24, +0.13].
+- **P2 refuted: the gap is the mothers' Catholic share.** Among mothers (1/k-weighted), 24.4% were Catholic against
+  20.8% of GSS mothers 45+ of the same cohorts: **+3.5 [+2.1, +5.3]**. The fertility ratio among mothers is 1.10 [1.06,
+  1.14] from children's reports and 1.09 [1.06, 1.13] from women's (+0.01 [-0.05, +0.07]). Of the gap M - f(P_m, rho_m) =
+  3.84 [2.26, 5.45] points, the share part is 3.71 [2.19, 5.54] and the ratio part 0.13 [-0.83, +1.07] (**3% [-25, +28]**).
+  Cohorts 1965-99: gap 5.37, share part 4.96, ratio part 8%.
+- **P3 refuted.** Full file (US-born adults surveyed 1977-2024, cohorts 1925-64, n 34,697), raised Catholic in place of
+  mother Catholic: rho_sib_raised **1.070 [1.055, 1.083]**, below the 1.15 predicted, and -0.025 [-0.059, +0.011] from the
+  women's ratio among mothers. For cohorts 1965-99 it is 1.004 [0.989, 1.020]. Children raised Catholic had at most 7%
+  more siblings' worth of family than others, by the size-bias inversion; nowhere near m5m's needed 1.27.
+- **P4 supported, and the fertility channel shrinks.** With rho = rho_sib_raised x the GSS motherhood ratio (Catholic women
+  45+ are slightly less often mothers: 0.92-0.97 for mothers born 1910-30), fertility's contribution to the level is 0.13
+  [-0.22, +0.42] points in 1990-99 (m5h main 1.17) and its contribution to the 1990-99 -> 2010-18 change -0.05 [-0.29,
+  +0.20] (m5h -0.37). Immigration minus |fertility| +1.02 [+0.35, +1.56]. H4 stands.
+- **P5 supported.** At t = 7 and 12, the ratio part is 2% and 6% of the gap and rho_sib (mothers) 1.10-1.11; P3's full-file
+  rho is 1.069 and 1.073.
+- **Implication.** Reading (a) is out: the 1.27 fertility ratio that would close m5m's gap is not in the children's own
+  family sizes, which agree with what GSS women report. What is left is (b): the women who raised these respondents were
+  about 3.5 points more Catholic (when the child was young) than GSS mothers of their cohort are when interviewed at 45+.
+  Two candidates remain, and they are different claims: religious change of mothers between child-rearing and interview
+  (P_m uses current religion; m5m's raised-Catholic p also left a gap, so converts at marriage who later left would fit
+  both), and children's recall attributing their own upbringing to their mother.
+- **Side result.** m5h's fertility channel (level 1.2 points in 1990-99) rests on the women's rho including childless
+  women; the sibling-based version puts it near zero. H4 is stronger for it, and m5h's level figure should be read as an
+  upper end.
+- **Limits.** `sibs` counts step and adopted siblings and the father's other children; the cap at 7 discards the tail of
+  large families on both sides. The motherhood ratio in the channel is from GSS women. Mothers' religion is recall.
+- **Next.** Test the switching reading from GSS women's own life course: women 45+ of the mothers' cohorts with religion at
+  16 and now (and, where asked, religion at marriage or of spouse) to bound their Catholic share during child-rearing.
+
+## 2026-11-14 · Milestone 5b, twelfth GSS-only step: giving immigrant mothers their own Catholic share fits them but opens a gap for US-born mothers
+
+Run: `experiments/m5m_mothers_nativity/run.py` (output `results.txt`, tables `t35` to `t38`; 500-draw stratified PSU bootstrap
+over the whole file, seed 1; p and rho re-estimated by nativity in every draw, m5h's channels on the same draws). Data from
+`data/download_gssr.sh` (checksums passed). Mother's nativity is read from `parborn` with the gssrdoc codebook (2, 4, 8 =
+mother foreign-born; 0, 1, 3 = mother US-born). **Order of events:** the script with P1-P5 was committed (f912ce1f0) and
+pushed before its first run; it ran once without changes. `posthoc.py` (`posthoc.txt`, point estimates) was written after
+reading the results and tests no prediction.
+
+Question. m5l found that the m5h model check residual is mainly in mothers who were more Catholic than the model's p, and
+(post hoc) that this sits in the second generation. Here the model gets separate p and rho for foreign-born and US-born
+GSS women, and each respondent uses those of their mother's nativity. Does the model check then pass?
+
+- **P2 supported: immigrant mothers fit once they get their own p.** Children of foreign-born mothers, cohorts 1925-64
+  (n 160): mothers 52.7% Catholic, model 49.9%, gap **+2.7 [-6.4, +12.0]** (pooled model: 24.6%, gap +28.1). For cohorts
+  1965-99 (n 152) it does not fit: mothers 70.0%, model 47.6%, gap +22.4 [+15.3, +29.6]. Foreign-born GSS women of those
+  mothers' cohorts are 41-45% Catholic, so the recent immigrants who raised US-born children were more Catholic than all
+  foreign-born women of their age.
+- **P1 refuted: the overall gap gets larger.** Cohorts 1925-64, M - M_gen is **+4.07 [+2.50, +5.63]**, against +2.64 with
+  the pooled p. With US-born women's own p (21.9% for these mothers' cohorts; the pooled model gave this group 25.6%), children of US-born
+  mothers (n 3,318) report mothers 26.9% Catholic against a model of 22.8%: **+4.14 [+2.53, +5.70]**. The pooled model fit
+  this group only because its p included foreign-born women. So m5l's reading (the residual is immigrant mothers) is half
+  right.
+- **P3 refuted.** Full-file model check (all US-born adults surveyed 1977-2024, cohorts 1925-64): R - R_gen **+4.63
+  [+3.62, +5.66]**, against R - R_model +3.34 [+2.34, +4.42] with pooled p. The gap is positive in every 5-year cohort from
+  1930 to 1984.
+- **P4 supported as written, but it mostly tests the fill.** The mean rho_FB - rho_US over mothers' cohorts 1900-39 is
+  +0.16 [-0.01, +0.37]. But GSS foreign-born women reach the coverage rule (80 Catholic mothers, 300 women per 10-year
+  window) only at window centres 1940-60, where rho_FB is 1.27, 1.16, 1.35 against rho_US 1.08, 1.09, 1.00. Earlier windows take
+  the nearest covered value. So "immigrant Catholic women had larger families" holds where it is measured, for mothers
+  born about 1935-65.
+- **P5 supported; H4 stands.** With generation-specific rho, fertility's contribution to the 1990-99 -> 2010-18 change
+  is -0.32 [-0.60, +0.04] (m5h main -0.37; difference +0.05 [-0.28, +0.43]). Immigration minus |fertility| is +0.75
+  [+0.11, +1.38]. Fertility's contribution to the level is lower: 0.90 points in 1990-99 against 1.17.
+- **Where the new gap is (post hoc, point estimates, `posthoc.txt`).** Of the 3,318 children of US-born mothers (1925-64),
+  122 have a foreign-born father. Their mothers were 45.7% Catholic against p_US 21.5%: US-born women who married
+  immigrants were twice as Catholic. In the 3,196 families where both parents were US-born the gap is still **+3.4 points**
+  (M 26.2% against model 22.8%). To match it with p_US the model would need a Catholic / other fertility ratio of **1.27**,
+  against the 1.05 measured among GSS women aged 45+. The same holds for cohorts 1965-99 (+3.7, needed 1.28 against 1.06).
+- **Implication.** The m5h residual is not one thing. For immigrant mothers of the older cohorts it was the wrong p, and
+  that part is now fixed. For US-born families the mothers were more Catholic than GSS women of their cohort, by 3 to 4
+  points. Either Catholic mothers had more surviving, reporting children than GSS women's completed fertility shows (the
+  mothers' cohorts born 1897-1936 are seen only at ages 41-80+ from 1977 on, so differential survival and the `childs`
+  measure are both candidates), or the GSS undercounts Catholics among the oldest women. This step cannot tell which. The
+  m5h fertility channel uses only rho, and its change estimate barely moves, so H4 is not affected. The m5h model check,
+  though, cannot be made to pass this way.
+- **Sensitivities.** g 24 or 32: M - M_gen 1925-64 +3.7 to +4.5. p from women raised Catholic instead of Catholic now:
+  +3.85. The US-mother gap appears in all of them.
+- **Limits.** Mothers' religion is recall. Foreign-born p and rho for mothers born before about 1935 are filled from the
+  1940 window, because `born` is asked only from 1977. The foreign-born-mother cells have 150-160 respondents. `parborn` 4
+  and 6 (one parent foreign-born, the other unknown) count as foreign-born mother and unknown here, while `gen` in
+  `recode.py` leaves them out of the second generation; they are 52 US-born respondents in all years.
+- **Next.** Check rho against an outside source on completed fertility by religion and nativity for women born 1900-40
+  (the Growth of American Families and National Fertility Studies series behind Westoff & Jones 1979, or NSFG for later
+  cohorts), to decide between "fertility understated" and "p understated". Then H5, or milestone 2.
+
+
+## 2026-11-13 · Milestone 5b, eleventh GSS-only step: m5h's model-check residual is immigrant mothers, not mixed marriages or missed fertility
+
+Run: `experiments/m5l_parents/run.py` (output `results.txt`, tables `t32` to `t34`; 500-draw stratified PSU bootstrap over the
+whole file, seed 1; rho, p and the m5h channels re-estimated in every draw). Data from `data/download_gssr.sh` (checksums
+passed); item codes read from the gssrdoc codebook. **Order of events:** a 2-draw smoke run happened before the commit; only its
+last three printed lines were seen (the m5h replication rows for 2010-18 -> 2021-24: fertility -0.146, immigration -1.380, no
+prediction depends on them) and the output was deleted unread. The script with P1-P5 was then committed (c24fd0ccd) and pushed
+unchanged, and the full run followed. One column was added after it (second generation only), labelled post hoc; it reuses
+the same seed and leaves every other number unchanged.
+
+Question. m5h's fertility channel assumes children take their mother's religion, R = p rho / (p rho + 1 - p), with p the
+Catholic share of US women in the mothers' cohort. Its model check failed: for US-born adults born 1925-69, R is 2.4 to 4.2
+points above what p and rho imply, and m5h bounded the fertility channel by crediting the whole gap to fertility. The GSS
+asked mother's and father's religion when the respondent was a child in 1988, 2008, 2012 and the ISSP modules of 1991, 1998,
+2008 and 2018 (`marelig`/`parelig`, `marelkid`/`parelkid`): n 5,714 US-born adults, 5,236 with both parents. Because each
+respondent is one child, M (share whose mother was Catholic) already carries fertility and survival, so the residual splits
+as R - M_model = (R - M) [net transmission] + (M - M_model) [what the p, rho model misses about the mothers].
+
+- **P1 refuted (narrowly).** Net transmission for cohorts 1925-64 is **+0.56 points [-0.01, +1.01]**, below the predicted +1
+  and its interval touches zero. Born 1945-64 alone: +0.92 [+0.27, +1.48]. Gains (raised Catholic, mother not) 2.45 points
+  against losses (mother Catholic, not raised Catholic) 1.89. Born 1900-24 it is negative, -1.98 [-3.33, -0.48].
+- **P2 supported.** In mixed couples (1925-64), 72.1% [66.9, 76.6] of children with only a Catholic mother were raised
+  Catholic, 41.8% [35.6, 48.0] with only a Catholic father; difference **+30.3 [+22.4, +38.2]**. The same in every cohort
+  group (+30.1, +25.9, +28.6). Two Catholic parents: 97-99%; neither: 0.6-1.7%.
+- **P3 refuted.** Net transmission is not smaller after the 1970 rule change: +0.80 [-0.35, +1.90] for cohorts 1965-99 against
+  +0.56 for 1925-64, and the father-only rate stays at 42% (44.8% for 1945-64). Respondents' reports show no trace of the
+  pre-1970 canonical promise that all children of mixed marriages be raised Catholic: even then only 42% of children with a
+  Catholic father and a non-Catholic mother were.
+- **P4 refuted.** Transmission is **18% [-1, 38]** of the residual (1925-64: residual +3.20 [+1.57, +4.84], of which R - M
+  +0.56 and M - M_model **+2.64 [+1.03, +4.20]**). Most of the residual is that the mothers were more Catholic than the model's p.
+- **Where M - M_model sits (post hoc, point estimates).** Third-plus generation, 1925-64: M - M_model +0.62 and the residual
+  +1.26, half of it transmission. Second generation (n 282): mothers 49.8% Catholic against the model's 24.7%. The model
+  assigns the children of immigrant mothers the Catholic share of US women of that cohort, and those mothers were twice as
+  Catholic. So the m5h residual is mainly a composition effect of immigration, the second-generation part of it.
+- **P5 supported.** The transmission channel (children re-raised in their mother's religion) adds 0.2 to 0.3 points to the
+  level in each period, and its contribution to the 1990-99 -> 2010-18 change is **-0.07 [-0.44, +0.28]**, against
+  immigration +1.07 and fertility -0.37 on the same draws; immigration minus |transmission| +1.00 [+0.26, +1.54]. H4 stands.
+- **Implication for m5h.** Its upper bound (whole residual credited to fertility) is not supported: about a fifth of the
+  residual is transmission and most of the rest is immigrant mothers, which belongs to the immigration channel. The m5h main
+  fertility estimate stays the primary one; the upper bound should be read as a loose one.
+- **Sensitivities.** R from `religkid` (same ISSP instrument as `marelkid`): 1925-64 transmission +0.53, share 14%. Mean age
+  at birth g 24 or 32: residual 2.6 to 3.7, share 15-22%. The mixed-couple gap holds in all.
+- **Limits.** Parents' religion is the child's recall of it, years later; recall that aligns the parent with one's own
+  upbringing would inflate the "both Catholic" and "neither" cells and shrink R - M. About 10% of children have exactly one
+  Catholic parent, so the mixed-couple rates rest on 150-175 respondents per cell. Mothers of the 1900-24 cohort are mostly before the
+  GSS's coverage of mothers' cohorts (m5h fills them from the nearest window). The second-generation split is post hoc.
+- **Next.** Rebuild the fertility channel's p by generation (immigrant mothers' p from foreign-born GSS women), so the
+  model check can pass; then the outside ACS check of m5k when census.gov is reachable, H5, or milestone 2.
+
+## 2026-11-13 · Milestone 5b, tenth GSS-only step: the post-2018 fall in the immigrant contribution is mostly the web slice
+
+Run: `experiments/m5k_inperson/run.py` (output `results.txt`, table `t31`; 500-draw stratified PSU bootstrap over the whole
+file, seed 1, every variant on the same draw so contrasts are paired). Data from `data/download_gssr.sh` (gss.norc.org
+returned 403 through the proxy; the gssr copy passed its checksums). **Order of events:** the script, with predictions P1-P4
+in its docstring, was committed (bbf16fc78) and pushed before its first run. It ran once, without changes.
+
+Question. m5h's last period said immigrants' contribution to the adult Catholic share fell from 3.37 points (2010-18) to 1.98
+(2021-24), change -1.38 [-2.05, -0.72], the largest part of the recent drop. 2021 was all web and 2022-24 mostly web, and
+m5f-m5j showed web respondents are a different slice. The m5h main specification was rerun with the 2021-24 slot replaced by
+V1 2022+24 all modes (n 6,274), V2 in person (2,482), V3 face-to-face-first arm (2,772), V4 web-first arm (3,502), V5 web
+(3,137); V0 is m5h as published (9,843). Earlier periods and rho are unchanged.
+
+- **P1 (in person gives a larger immigrant contribution) not refuted, weak.** Level, first generation: V1 2.50, V2 **2.92
+  [2.04, 3.76]**, V2 - V1 +0.42 [-0.17, +1.02]. The underlying composition difference is clear: foreign-born share of
+  Catholics 28.9% in person vs 20.9% web (+8.0 [+3.6, +12.5]); of all adults 18.5% vs 15.2% (+3.3 [+0.6, +5.8]).
+- **P2 supported.** The randomised arm contrast for the immigrant contribution is +0.32 [-0.62, +1.32], against +1.49 [+0.41,
+  +2.60] by completed mode. The arms are balanced on nativity (foreign-born share of Catholics -0.2 [-4.0, +3.6]). So the gap
+  is who completes by web, as for attendance (m3b, m5i) and upbringing (m5g).
+- **P3 supported.** The fertility contribution moves by at most 0.10 points across V1-V5 (level 0.61-0.72; change from 2010-18
+  -0.09 to -0.19).
+- **P4 refuted.** In person, the 2010-18 -> 2021-24 change in the immigrant contribution is **-0.44 [-1.38, +0.49]** (F2F-first
+  arm -0.63 [-1.46, +0.21]); both intervals include zero, and immigration minus fertility is -0.25 [-1.16, +0.72]. So m5h's
+  "immigration fell by 1.38, the larger channel in the recent drop" does not survive. About a third of the -1.38 is the 2021
+  wave alone (V1 - V0 +0.51 [+0.14, +0.85]) and the rest of the gap to in person is the 2022-24 web completers (V5: -1.93).
+- **Side result, borderline.** The adult Catholic share itself is 23.7% in the F2F-first arm and 21.8% in the web-first arm,
+  +1.98 [-0.13, +4.09]; m3b's design-based check on a slightly different sample gave +1.0 [-1.9, +3.9]. Not established.
+- **What stands.** H4 is decided on 1990-99 -> 2010-18, which has no web interviews, and is unaffected. Over 1990-99 ->
+  2022-24 in person, immigration contributes +0.63 [-0.39, +1.52] and fertility -0.56 [-0.90, -0.20].
+- **Corrections made.** README (m5h section) and the 2026-11-11 post now say the -1.38 is an all-mode figure and give the
+  in-person one.
+- **Limits.** In-person 2022-24 respondents are themselves selected (they answered the face-to-face attempt), and the in-person
+  sample is a quarter of V0, so the intervals are about 40% wider. The arms are intention-to-treat. The 2021-24 slot here is
+  2022+2024 only.
+- **Next.** An outside nativity check: the ACS foreign-born share of adults against V1-V5,
+  when census.gov is reachable; then H5 or milestone 2.
 
 ## 2026-11-11 · Milestone 5b, ninth GSS-only step: reweighting on demographics removes about 40% of the web selection, and none of it among Catholics
 

@@ -1,0 +1,133 @@
+{
+  "date": "2026-11-28",
+  "session": "https://claude.ai/code/session_01E5sJKo72NvP1VzC6dKGyyR",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-28T21:17:57Z",
+  "ended": "2026-11-28T21:22:20Z",
+  "wall_minutes": 4.52,
+  "tokens_in": 3466710,
+  "tokens_out": 11601,
+  "cost_usd": 1.5807,
+  "tool_calls": 42,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20227",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "Named payapps #25 (state bond claims) as the only free item, but every remaining state's statute host (cga.ct.gov, wvlegislature, gencourt, docs.legis.wisconsin.gov, capitol.hawaii.gov, iga.in.gov, ilga.gov, arkleg, nmonesource, justia) returns proxy 403 from this container; the item is effectively gated on a source and the probe only checked three hosts."
+    },
+    {
+      "file": "platform/security/risk_review.py",
+      "issue": "On a re-land merge it warns that HEAD merged a commit origin/main lacks; that is expected when re-landing another session's PR and the warning reads like an error."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Default is the top bet's product slice; payapps' one free item was blocked by the proxy and every other bet item waits on demand. Re-landed the stalled PR #19588 (inboxes-without-owner, which unblocks Paddle's domain review for every bet) instead, per land-your-work.md 'Other agents' unlanded work'.",
+      "did": "merged #19588's branch onto current main, resolved 4 conflicts, ran 162 email/edge tests",
+      "result": "PR #20227 opened, tests green locally"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "No new post: the work is internal infrastructure with no customer-facing change; a post would be thin.",
+      "did": "PR body and tasks.yaml note carry the write-up",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Local: node --test over platform/email, email/aws, email-routing, edge, email-ops sender: 162 pass 0 fail. No tofu in container; tofu test/plan left to CI.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "b8b4cd63-6a28-50ea-afe3-b994955c7d42",
+    "transcripts": 1,
+    "first": "2026-11-28T21:17:57Z",
+    "last": "2026-11-28T21:22:29Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 40,
+        "input": 75,
+        "output": 11601,
+        "thinking": 2246,
+        "cache_read": 3382653,
+        "cache_write_5m": 0,
+        "cache_write_1h": 83982,
+        "api_equivalent_usd": 1.5807,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 40,
+      "input": 75,
+      "output": 11601,
+      "thinking": 2246,
+      "cache_read": 3382653,
+      "cache_write_5m": 0,
+      "cache_write_1h": 83982,
+      "api_equivalent_usd": 1.5807,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.976,
+    "tool_calls": 42,
+    "tools": {
+      "Bash": 37,
+      "mcp__github__pull_request_read": 3,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 4.52,
+      "active_minutes": 4.52,
+      "model_minutes": 2.57,
+      "tool_minutes": 1.96,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
