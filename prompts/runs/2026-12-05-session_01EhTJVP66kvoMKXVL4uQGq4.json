@@ -31,8 +31,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 5,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Not merged: the required adversarial-gate check fails on every PR (main's priv-security-gate.yml sparse checkout omits platform/security/locks/pyyaml.txt, broken by PR #21211). The fix, PR #21685, needs an owner admin merge. Every other check on this PR is green."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -42,6 +44,10 @@
     {
       "file": "ventures/payapps (vitest.unit.config)",
       "issue": "console.log output from a throwaway vitest file is suppressed, so a quick fuzz had to write to a file; cost ~3 minutes."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "The adversarial-gate job installs platform/security/locks/pyyaml.txt from a sparse checkout that leaves it out, so every PR's required check fails and main has not moved since 2026-12-02 03:26 UTC; PR #21685 fixes it but needs an admin merge."
     }
   ],
   "deviations": [
