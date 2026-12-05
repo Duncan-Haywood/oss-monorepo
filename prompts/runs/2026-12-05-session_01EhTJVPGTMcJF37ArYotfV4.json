@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "land_pr.py merge: HTTP 405, required status check risk-review is expected. Risk review and Security gate (pull_request_target) end startup_failure on every PR since 2026-12-02 22:35 UTC, so main has had no merge since 2026-12-02 03:26 UTC (see PR #21421, #21593, #21621)."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,9 +41,20 @@
     {
       "file": "platform/security/risk_review.py",
       "issue": "flags 'Personal data, tracking or forms changed' on the word 'address' in a Terraform engine, where it means a resource address; false positive."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' cannot be met while the pull_request_target gates fail at startup; nothing in CLAUDE.md or land-your-work.md on main says so yet (the notes are in unmerged PRs #21421/#21621), so this run spent ~10 tool calls finding the outage."
     }
   ],
-  "deviations": [],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "merge yourself: the required gates cannot start (repo-wide pull_request_target startup_failure, owner ask in PR #21421)",
+      "did": "left PR #21639 open, ready and green on its 29 pull_request checks; did not weaken or bypass the gates; did not re-notify the owner, who was notified 2026-12-03",
+      "result": "PR waits for the owner to allow pull_request_target; it should merge unchanged once the gates run"
+    }
+  ],
   "writeups": [
     "docs/posts/2026-12-05-quality-audit-round-145.md"
   ],
