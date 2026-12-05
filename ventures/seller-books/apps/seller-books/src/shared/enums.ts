@@ -23,7 +23,8 @@ export const PLATFORMS = [
   "walmart",
   // Imported only through the column-mapped CSV (importers/mapped.ts): none of these publishes its
   // export's column names (Reverb lists its orders export's fields, but not their exact header text, and Discogs documents its fee statement's columns but
-  // not its orders export's; OfferUp documents no sales export at all), so
+  // not its orders export's; OfferUp documents no sales export at all, and TCGplayer's help centre says
+  // its Order List exports to CSV without listing the columns), so
   // the seller says which column is which (docs/IMPORTERS.md).
   "grailed",
   "stockx",
@@ -31,6 +32,7 @@ export const PLATFORMS = [
   "reverb",
   "discogs",
   "offerup",
+  "tcgplayer",
   "other",
 ] as const;
 export type Platform = (typeof PLATFORMS)[number];
@@ -67,6 +69,7 @@ export const PLATFORM_LABELS: Record<SaleChannel, string> = {
   reverb: "Reverb",
   discogs: "Discogs",
   offerup: "OfferUp",
+  tcgplayer: "TCGplayer",
   other: "Another marketplace",
   direct: "Direct sales",
 };

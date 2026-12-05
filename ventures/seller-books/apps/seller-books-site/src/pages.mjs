@@ -280,6 +280,7 @@ const TAX_PAGE_LINKS = {
   "cash-app": `Taxes on sales paid by Cash App, friends and family money, the 1099-K, and one month of activity worked through: <a href="${href("/cash-app-taxes")}">Cash App taxes</a>.`,
   reverb: `Taxes on Reverb sales, your own gear or gear you flip, the 1099-K and the sales tax Reverb collects, with one month of orders worked through: <a href="${href("/reverb-taxes")}">Reverb taxes</a>.`,
   grailed: `Taxes on Grailed sales, your own wardrobe or pieces you flip, the 1099-K and the sales tax Grailed collects, with one month of sales worked through: <a href="${href("/grailed-taxes")}">Grailed taxes</a>.`,
+  tcgplayer: `Taxes on TCGplayer sales, the sales tax TCGplayer collects, its commission and per-order fee, and the 1099-K, with one month of orders worked through: <a href="${href("/tcgplayer-taxes")}">TCGplayer taxes</a>.`,
   discogs: `Taxes on Discogs sales, your own collection or records you flip, the 1099-K and the sales tax Discogs collects, with one month of orders worked through: <a href="${href("/discogs-taxes")}">Discogs taxes</a>.`,
   vinted: `Taxes on Vinted sales, why the Vinted fee is the buyer's and not a deduction, the 1099-K and the sales tax Vinted collects, with one month worked through: <a href="${href("/vinted-taxes")}">Vinted taxes</a>.`,
   offerup: `Taxes on OfferUp sales, local cash pickups and shipped orders, the 1099-K that counts only shipped sales and the sales tax OfferUp collects, with one month worked through: <a href="${href("/offerup-taxes")}">OfferUp taxes</a>.`,
@@ -3199,6 +3200,258 @@ ${NOT_TAX_ADVICE}`;
     jsonLd: [
       webPage(path, title, description),
       breadcrumbs([{ name: "Discogs taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
+// /tcgplayer-taxes: the searches trading card sellers make ("do I pay taxes on TCGplayer sales", "TCGplayer
+// 1099-K", "are TCGplayer fees tax deductible"). The worked month is the app's own fixture
+// (apps/seller-books/test/fixtures/tcgplayer-orders-like.csv, invented): TCGplayer's help centre says its Order
+// List exports to CSV but lists no columns (docs/IMPORTERS.md, "TCGplayer"), and
+// apps/seller-books/test/unit/mapped-import.test.ts runs the fixture through the real column-mapped import
+// with the suggested mapping. test/tcgplayer-taxes.test.mjs re-reads it here and re-works each fee from
+// tcgplayerFeesCents, so the page, the fixture, the rates and the importer cannot drift apart.
+// help.tcgplayer.com returns 403 to this environment: its articles were read through search-engine excerpts on
+// 2026-12-05, so nothing is quoted from TCGplayer. The rates are stated because the excerpts of its fee table
+// agree with each other and with the free calculator's sources (ventures/tcgplayer-fee-calculator, read
+// 2026-10-18), and the page says to check them against the seller's own Sales Summary.
+export const TCGPLAYER_CHECKED_ON = "2026-12-05";
+export const TCGPLAYER_FEES_URL = "https://help.tcgplayer.com/hc/en-us/articles/201357836";
+export const TCGPLAYER_SALES_TAX_URL =
+  "https://help.tcgplayer.com/hc/en-us/articles/213913788-How-Sales-Tax-Works-on-TCGplayer";
+export const TCGPLAYER_1099K_URL =
+  "https://help.tcgplayer.com/hc/en-us/articles/29427153131031-1099-K-FAQ";
+export const TCGPLAYER_SALES_SUMMARY_URL =
+  "https://help.tcgplayer.com/hc/en-us/articles/204666597-Sales-Summary-Report";
+export const TCGPLAYER_FEE_CALCULATOR_URL = "https://marisstella.app/tcgplayer-fee-calculator/";
+/** Level 1-4 marketplace seller rates from 10 February 2026 (basis points and cents). */
+export const TCGPLAYER_RATES = {
+  commissionBp: 1075,
+  commissionCapCents: 7500,
+  transactionBp: 250,
+  transactionFixedCents: 30,
+};
+
+/**
+ * One marketplace order's fees at the Level 1-4 rates: the commission on the cards and the shipping the buyer
+ * paid (capped per product; every order here is one product line, far under the cap), and the transaction fee
+ * on the whole order, tax included, plus $0.30 per order. Rounded to the cent here; TCGplayer's own rounding
+ * was not read.
+ */
+export function tcgplayerFeesCents(
+  { itemCents, shippingCents, taxCents },
+  rates = TCGPLAYER_RATES,
+) {
+  const commission = Math.min(
+    Math.round(((itemCents + shippingCents) * rates.commissionBp) / 10000),
+    rates.commissionCapCents,
+  );
+  const transaction =
+    Math.round(((itemCents + shippingCents + taxCents) * rates.transactionBp) / 10000) +
+    rates.transactionFixedCents;
+  return { commission, transaction };
+}
+
+/**
+ * The fixture's rows, in file order (cents). `kind`: "business" (`costCents` is what the cards cost: a share of
+ * the booster box or the bulk buy) or "cancelled". `mfTaxCents` is the tax TCGplayer collected: the buyer's.
+ */
+export const TCGPLAYER_EXAMPLE = [
+  {
+    id: "TCG-1001",
+    title: "Charizard ex special illustration rare (pulled from a booster box)",
+    kind: "business",
+    status: "Completed",
+    itemCents: 8500,
+    shippingCents: 499,
+    mfTaxCents: 630,
+    commissionCents: 967,
+    transactionCents: 271,
+    payoutCents: 7761,
+    costCents: 2200,
+  },
+  {
+    id: "TCG-1002",
+    title: "Twenty Magic commons and uncommons (from the same bulk buy)",
+    kind: "business",
+    status: "Completed",
+    itemCents: 1200,
+    shippingCents: 131,
+    mfTaxCents: 93,
+    commissionCents: 143,
+    transactionCents: 66,
+    payoutCents: 1122,
+    costCents: 300,
+  },
+  {
+    id: "TCG-1003",
+    title: "Sealed booster box",
+    kind: "cancelled",
+    status: "Canceled",
+    itemCents: 14000,
+    shippingCents: 0,
+    mfTaxCents: 980,
+    commissionCents: 0,
+    transactionCents: 0,
+    payoutCents: 0,
+  },
+  {
+    id: "TCG-1004",
+    title: "One holo rare single",
+    kind: "business",
+    status: "Completed",
+    itemCents: 100,
+    shippingCents: 131,
+    mfTaxCents: 16,
+    commissionCents: 25,
+    transactionCents: 36,
+    payoutCents: 170,
+    costCents: 20,
+  },
+];
+/** Postage and mailers the seller bought for the three orders outside TCGplayer: invented. */
+export const TCGPLAYER_POSTAGE_CENTS = 609;
+
+/** The month's figures: Schedule C lines from the completed orders, and each order's fee share. */
+export function tcgplayerLines(rows = TCGPLAYER_EXAMPLE, postage = TCGPLAYER_POSTAGE_CENTS) {
+  const sum = (xs, f) => xs.reduce((a, r) => a + f(r), 0);
+  const biz = rows.filter((r) => r.kind === "business");
+  const line1 = sum(biz, (r) => r.itemCents + r.shippingCents);
+  const line10 = sum(biz, (r) => r.commissionCents + r.transactionCents);
+  const cogs = sum(biz, (r) => r.costCents);
+  return {
+    line1,
+    line10,
+    postage,
+    cogs,
+    payouts: sum(biz, (r) => r.payoutCents),
+    profit: line1 - line10 - postage - cogs,
+    taxCollected: sum(biz, (r) => r.mfTaxCents),
+    shares: biz.map((r) => ({
+      id: r.id,
+      saleCents: r.itemCents + r.shippingCents,
+      feeCents: r.commissionCents + r.transactionCents,
+      percent:
+        Math.round(
+          ((r.commissionCents + r.transactionCents) * 1000) / (r.itemCents + r.shippingCents),
+        ) / 10,
+    })),
+  };
+}
+
+function tcgplayerTaxes() {
+  const path = "/tcgplayer-taxes";
+  const title = "TCGplayer taxes for card sellers";
+  const description =
+    "Do you pay taxes on TCGplayer sales? Its commission and per-order fee, the sales tax TCGplayer collects, the 1099-K, and a month worked to Schedule C.";
+  const cents = (c) => `${c < 0 ? "−" : ""}$${(Math.abs(c) / 100).toFixed(2)}`;
+  const L = tcgplayerLines();
+  const big = L.shares[0];
+  const small = L.shares[L.shares.length - 1];
+  const faqs = [
+    {
+      q: "Do I have to pay taxes on TCGplayer sales?",
+      a: "On cards you bought or opened to resell, yes, on the profit, whether or not a form arrives. Cracking boxes and selling the singles, or buying collections and binders to sell, is usually a business reported on Schedule C, where TCGplayer's fees, postage, mailers and what the cards cost come off before any tax. Cards from your own childhood collection sold for less than you paid are not income; sold for more, they are a capital gain on Form 8949 and Schedule D, at the collectibles rate where it applies.",
+    },
+    {
+      q: "Will I get a 1099-K from TCGplayer?",
+      a: `TCGplayer issues the form to sellers over the reporting threshold and has its own 1099-K FAQ. The IRS line is: “${IRS_1099K_THRESHOLD_QUOTE}” Some states are lower. The form counts gross sales before fees, so it is higher than your profit, and the profit is reportable either way.`,
+    },
+    {
+      q: "Are TCGplayer fees tax deductible?",
+      a: "For a business, yes: the commission and the transaction fee are costs of selling, Schedule C line 10 (commissions and fees). The transaction fee is charged on the order total with the sales tax in it; the tax is not your income, but the fee on it is still your cost. Postage, top loaders, penny sleeves and team bags you buy are expenses too (line 27b or supplies).",
+    },
+    {
+      q: "Do I collect sales tax on TCGplayer sales?",
+      a: "Not on marketplace orders: TCGplayer calculates, collects and sends the sales tax itself in the states that require it, which its help centre gives as every state with a sales tax. That tax is the buyer's, not your income, and stays off your own sales tax return. Sales at your table at a card show or in your store are yours to collect and report.",
+    },
+    {
+      q: "Why do cheap singles lose so much to fees?",
+      a: `The $0.30 is per order, not per card. In the month below the ${cents(small.saleCents)} order pays ${cents(small.feeCents)} in fees (${small.percent}%), while the ${cents(big.saleCents)} order pays ${big.percent}%. More cards in one cart spreads the $0.30. The free TCGplayer fee calculator works any order before you list.`,
+    },
+  ];
+  const row = (r) => {
+    const note = r.kind === "business" ? `cost ${cents(r.costCents)}` : "not a sale";
+    return `        <tr><th scope="row">${esc(r.id)} ${esc(r.title)}</th><td>${esc(r.status)}</td><td>${cents(r.itemCents)}</td><td>${cents(r.shippingCents)}</td><td>${cents(r.mfTaxCents)}</td><td>${cents(r.commissionCents)}</td><td>${cents(r.transactionCents)}</td><td>${cents(r.payoutCents)}</td><td>${esc(note)}</td></tr>`;
+  };
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Selling Pokémon, Magic, Yu-Gi-Oh! or One Piece singles on TCGplayer is a business once you buy or open product to sell, and the money that reaches your bank is not the number that goes on your return. Here is what TCGplayer takes out of an order, what its 1099-K counts, the sales tax it handles for you, and one invented month of orders worked into Schedule C lines.</p>
+  <h2>Your collection or a business</h2>
+  <p>Cards you bought to keep and sell for less than you paid are personal items sold at a loss: not income, and the loss is not deductible. Sold for more, they are a capital gain, off Schedule C (see <a href="${href("/personal-items-or-business")}">personal items or a business</a>). Booster boxes opened for singles, collections bought to break up and cards bought to flip are inventory: Schedule C reports what they sold for and deducts the fees, postage, supplies and <a href="${href("/cost-of-goods-sold")}">what each card cost</a>. A box is bought for one price and sold as many cards, so its cost is split across them: <a href="${href("/trading-card-taxes")}">sports card and Pokémon card taxes</a> splits one over its hits and its bulk.</p>
+  <h2>What comes out of a TCGplayer order</h2>
+  <p>TCGplayer's fee table lists, for a Level 1-4 marketplace seller, a ${TCGPLAYER_RATES.commissionBp / 100}% commission (10.25% before 10 February 2026) and a transaction fee of ${TCGPLAYER_RATES.transactionBp / 100}% plus $0.30 per order (<a href="${TCGPLAYER_FEES_URL}">TCGplayer fees</a>). The commission is charged on the cards and the shipping the buyer paid, capped per product; the transaction fee on the whole order, tax included. Pro sellers, Direct and other seller types pay differently. Your Sales Summary report gives your gross sales and total fees for any range (<a href="${TCGPLAYER_SALES_SUMMARY_URL}">Sales Summary Report</a>): that is the record to check the books against.</p>
+  <h2>The 1099-K</h2>
+  <p>&ldquo;${esc(IRS_1099K_THRESHOLD_QUOTE)}&rdquo; (<a href="${IRS_1099K}">IRS</a>). Some states set lower thresholds. TCGplayer sends the form to sellers over the line (<a href="${TCGPLAYER_1099K_URL}">its 1099-K FAQ</a>), and it counts gross sales, before the commission and the transaction fee. It is higher than your profit by the fees, the postage and what the cards cost. More: <a href="${href("/1099-k")}">Form 1099-K for resellers</a>.</p>
+  <h2>One month worked through</h2>
+  <div class="worked">
+    <p class="muted">Four invented orders: two from one booster box and one bulk buy, a canceled order, and a single bought for a dime. The fees are worked at the Level 1-4 rates above and rounded to the cent; the prices, tax, costs and postage are made up.</p>
+    <div class="table-scroll"><table>
+      <thead><tr><th scope="col">Order</th><th scope="col">Status</th><th scope="col">Cards</th><th scope="col">Shipping</th><th scope="col">Tax (TCGplayer's)</th><th scope="col">Commission</th><th scope="col">Transaction fee</th><th scope="col">Payout</th><th scope="col">Note</th></tr></thead>
+      <tbody>
+${TCGPLAYER_EXAMPLE.map(row).join("\n")}
+      </tbody>
+    </table></div>
+    <p>Leave out the canceled order (no sale). The three completed orders give, on the Schedule C worksheet: line 1, gross receipts, the cards and the shipping charged, without the tax TCGplayer collected, <strong>${cents(L.line1)}</strong>; line 10, commissions and fees, <strong>${cents(L.line10)}</strong>; line 27b, postage and mailers bought outside TCGplayer, <strong>${cents(L.postage)}</strong>; cost of goods sold (Part III, onto line 4), the cards' shares of what the box and the bulk buy cost, <strong>${cents(L.cogs)}</strong>. The payouts add up to ${cents(L.payouts)}, which is line 1 less line 10. The profit before any other expense is <strong>${cents(L.profit)}</strong>.</p>
+    <p>Per order, the fees are ${L.shares.map((s) => `${cents(s.feeCents)} of ${cents(s.saleCents)} (${s.percent}%)`).join(", ")}. The $0.30 is most of the difference: the one-card order pays more than a quarter of its sale in fees. Price a cheap single against the cart it will ship in with the free <a href="${TCGPLAYER_FEE_CALCULATOR_URL}">TCGplayer fee calculator</a>.</p>
+  </div>
+  <h2>Sales tax</h2>
+  <p>TCGplayer says it calculates, collects and sends the sales tax on marketplace orders shipped to the states that require it, which its help centre gives as every state with a sales tax (<a href="${TCGPLAYER_SALES_TAX_URL}">how sales tax works on TCGplayer</a>). In the example, the ${cents(L.taxCollected)} it collected on the completed orders is the buyer's, already handled: it stays out of your sales, your income and your own sales tax return. Its Sales Tax Report lists any orders it did not collect on; tax on those, and on sales at a show table or in a shop, is yours. More: <a href="${href("/reseller-sales-tax")}">sales tax for resellers</a>.</p>
+  <h2>Keeping the books in ${esc(SITE_NAME)}</h2>
+  <p>Export your Order List from the TCGplayer seller portal as CSV and import it. TCGplayer does not publish the export's column names, so ${esc(SITE_NAME)} suggests a match for each column and you confirm it once: the product amount as the price, shipping, the commission and the transaction fee as fees, and no column of the tax TCGplayer collected; canceled orders skipped. The choice is saved for the next file. Record what each box, collection or single cost, split a box over its cards, link cards to their sales, and cost of goods follows. Sell on eBay or Whatnot too? They go in the same books (see the <a href="${href("/platforms/tcgplayer")}">TCGplayer page</a>).</p>
+  <p class="muted">TCGplayer's pages were read through search-engine excerpts on ${esc(TCGPLAYER_CHECKED_ON)} (its help centre did not answer our reader directly). Fees, thresholds and seller levels change, so check TCGplayer's help centre, your Sales Summary and the IRS before you file. ${esc(SITE_NAME)} is not affiliated with TCGplayer.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "tcg" })}</div>`;
+  const text = `# ${title}
+
+Cards bought or opened to resell are a business; cards from your own collection sold at a loss are not income. A 1099-K counts both.
+
+## What comes out of a TCGplayer order
+
+Level 1-4 marketplace seller: ${TCGPLAYER_RATES.commissionBp / 100}% commission on cards and buyer-paid shipping (10.25% before 10 February 2026), capped per product; transaction fee ${TCGPLAYER_RATES.transactionBp / 100}% of the order total, tax included, plus $0.30 per order (${TCGPLAYER_FEES_URL}). Other seller types differ. Check against the Sales Summary report (${TCGPLAYER_SALES_SUMMARY_URL}).
+
+## The 1099-K
+
+"${IRS_1099K_THRESHOLD_QUOTE}" Some states are lower. TCGplayer issues the form (${TCGPLAYER_1099K_URL}); it reports gross, before fees.
+
+## One month worked through
+
+Invented orders: ${TCGPLAYER_EXAMPLE.map((r) => `${r.id} ${r.title} (${r.status}): cards ${cents(r.itemCents)}, shipping ${cents(r.shippingCents)}, TCGplayer-collected tax ${cents(r.mfTaxCents)}, commission ${cents(r.commissionCents)}, transaction fee ${cents(r.transactionCents)}, payout ${cents(r.payoutCents)}`).join("; ")}. Completed orders: line 1 ${cents(L.line1)}, line 10 ${cents(L.line10)}, line 27b postage ${cents(L.postage)}, cost of goods ${cents(L.cogs)}; payouts ${cents(L.payouts)}; profit ${cents(L.profit)}. Fee share per order: ${L.shares.map((s) => `${s.id} ${s.percent}%`).join(", ")}. Free fee calculator: ${TCGPLAYER_FEE_CALCULATOR_URL}
+
+## Sales tax
+
+TCGplayer collects and remits on marketplace orders in every state with a sales tax (${TCGPLAYER_SALES_TAX_URL}). That tax is kept out of income and off the seller's return; orders on its Sales Tax Report and in-person sales are the seller's.
+
+## Keeping the books
+
+Order List CSV from the TCGplayer seller portal, imported by matching its columns once. Read ${TCGPLAYER_CHECKED_ON}.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "TCGplayer taxes", path }]),
       {
         "@context": "https://schema.org",
         "@type": "FAQPage",
@@ -15792,6 +16045,7 @@ export function allPages() {
     stockxTaxes(),
     reverbTaxes(),
     discogsTaxes(),
+    tcgplayerTaxes(),
     grailedTaxes(),
     offerupTaxes(),
     vintedTaxes(),

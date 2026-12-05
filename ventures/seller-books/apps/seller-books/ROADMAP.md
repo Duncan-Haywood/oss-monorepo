@@ -570,6 +570,14 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
   what each item should sell for (`services/books/lots.ts`, migration 0018), matching the
   cost-of-goods guide's worked lot to the cent; even until every shared item has a price.
 
+- TCGplayer (2026-12-05, more-sales-platforms-tcgplayer): a column-mapped platform for trading card sellers
+  (docs/IMPORTERS.md, "TCGplayer"), its tax counted as TCGplayer's (it collects in every state with a sales tax),
+  site pages at /platforms/tcgplayer and /tcgplayer-taxes (one invented month with the commission and the
+  per-order $0.30 worked to Schedule C, re-read from the app's fixture), and a link from the free TCGplayer fee
+  calculator. The column suggester now offers "Product Amount" as the item price. Not done: no real Order List
+  export was seen, so there is no fixed importer; TCGplayer Direct fees and the Pro store's own site are not
+  covered.
+
 - Discogs (2026-11-29, discogs-mapped-import): a column-mapped platform for record sellers
   (docs/IMPORTERS.md, "Discogs"), its tax counted as the seller's with a facilitator caveat on the sales tax
   report, and a site page at /platforms/discogs. The column suggester, for every platform, now files a tax on

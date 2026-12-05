@@ -1,6 +1,6 @@
 // The "Seller Books" call to action on the free reseller tools, switched in one place.
 //
-// Nine free marketplace fee calculators end with a paragraph
+// Ten free marketplace fee calculators end with a paragraph (the TCGplayer one since 2026-12-05)
 // about the hosted product, Seller Books (bet #5, ventures/seller-books). Until 2026-11-27 each
 // said by hand that it was "in development — early access" and linked to the online sellers
 // industry page. The app is now deployed with sign-ups open on its Free plan (seller-books-deploy
@@ -34,6 +34,7 @@ export const PAGES = Object.freeze([
   "mercari-fee-calculator/index.html",
   "poshmark-fee-calculator/index.html",
   "stockx-seller-payout-calculator/index.html",
+  "tcgplayer-fee-calculator/index.html",
   "tiktok-shop-fee-calculator/index.html",
   "whatnot-seller-payout/index.html",
 ]);

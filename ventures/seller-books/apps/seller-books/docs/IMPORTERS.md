@@ -671,6 +671,37 @@ this environment); the orders export's exact header text was not seen. So `disco
   the real import with the suggested mapping; the site's `/discogs-taxes` page works that month to Schedule C,
   and `seller-books-site/test/discogs-taxes.test.mjs` checks the page against the fixture.
 
+### TCGplayer (added 2026-12-05, column-mapped)
+
+TCGplayer is the marketplace for trading card singles and sealed product (Magic, Pokémon, Yu-Gi-Oh!, One
+Piece). Its help centre says the seller portal's Order List exports to CSV ("Export Order List", every order
+the list's filters show) but gives no column names, and the only column list found was a third-party tool's,
+so `tcgplayer` is a column-mapped platform: the seller matches the file's columns once. help.tcgplayer.com
+returns 403 to this environment, so its articles were read through search-engine excerpts on 2026-12-05 and
+nothing is quoted from them.
+
+- **Sales tax:** TCGplayer's "How Sales Tax Works on TCGplayer" (article 213913788) and "Sales and Income Tax"
+  (213914008) say it calculates, collects and remits the tax on marketplace orders shipped to the states that
+  require it, given as every state with a sales tax. So `taxCollector("tcgplayer") === "marketplace"`, with no
+  caveat, like Reverb. The excerpts also mention stores in TCGplayer Pro or the Certified Hobby Shop program
+  choosing to have TCGplayer collect for them and a Sales Tax Report of orders where TCGplayer did not collect;
+  a seller with such orders adds that tax themselves. Sales on a Pro store's own website are not in a
+  marketplace export.
+- **Fees:** its fee table (article 201357836) lists, for a Level 1-4 marketplace seller, a 10.75% commission
+  (from 10 February 2026, before that 10.25%) and a transaction fee of 2.5% plus $0.30 per order. The
+  free calculator (`ventures/tcgplayer-fee-calculator`, sourced the same way on 2026-10-18) models the bases: the
+  commission on the cards and the shipping the buyer paid, capped per product; the transaction fee on the
+  order total, tax included. The importer takes each fee from the column the seller marks; the
+  column suggester files "Commission Fee" and "Transaction Fee" as commission (line 10 either way).
+- **Column suggester:** "Product Amount" (and "Item Subtotal", "Product Amt") is now suggested as the item
+  price, for every platform; before, no price was suggested for such a header.
+- **1099-K:** TCGplayer has its own 1099-K FAQ (article 29427153131031); the site page quotes the IRS
+  threshold, not TCGplayer's.
+- **Test:** `test/unit/mapped-import.test.ts`, "the /tcgplayer-taxes worked month":
+  `test/fixtures/tcgplayer-orders-like.csv` (invented, fees worked at the Level 1-4 rates) through the real
+  import with the suggested mapping. The site's `/tcgplayer-taxes` page works that month to Schedule C, and
+  `seller-books-site/test/tcgplayer-taxes.test.mjs` checks the page against the fixture.
+
 ### OfferUp (added 2026-11-29, column-mapped)
 
 OfferUp is a local marketplace with nationwide shipping. Its help centre documents no sales export that we could

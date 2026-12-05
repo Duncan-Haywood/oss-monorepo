@@ -177,6 +177,7 @@ describe("pages", () => {
         "Vinted",
         "Reverb",
         "Discogs",
+        "TCGplayer",
         "OfferUp",
       ],
     );

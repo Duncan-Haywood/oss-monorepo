@@ -159,6 +159,7 @@ ${stackTables(page.body)}
       <a href="${href("/stockx-taxes")}">StockX taxes</a>
       <a href="${href("/reverb-taxes")}">Reverb taxes</a>
       <a href="${href("/discogs-taxes")}">Discogs taxes</a>
+      <a href="${href("/tcgplayer-taxes")}">TCGplayer taxes</a>
       <a href="${href("/grailed-taxes")}">Grailed taxes</a>
       <a href="${href("/offerup-taxes")}">OfferUp taxes</a>
       <a href="${href("/vinted-taxes")}">Vinted taxes</a>

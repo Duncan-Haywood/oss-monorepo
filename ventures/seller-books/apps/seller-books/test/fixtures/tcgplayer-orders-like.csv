@@ -1,0 +1,5 @@
+Order Number,Order Date,Product Name,Status,Product Amount,Shipping Amount,Marketplace Facilitator Tax,Commission Fee,Transaction Fee,Net Payout
+TCG-1001,2026-09-04,Charizard ex special illustration rare (pulled from a booster box),Completed,85.00,4.99,6.30,9.67,2.71,77.61
+TCG-1002,2026-09-10,Twenty Magic commons and uncommons (from the same bulk buy),Completed,12.00,1.31,0.93,1.43,0.66,11.22
+TCG-1003,2026-09-15,Sealed booster box,Canceled,140.00,0,9.80,0,0,0
+TCG-1004,2026-09-27,One holo rare single,Completed,1.00,1.31,0.16,0.25,0.36,1.70

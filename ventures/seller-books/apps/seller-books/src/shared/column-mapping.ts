@@ -19,6 +19,7 @@ export const MAPPED_PLATFORMS = [
   "reverb",
   "discogs",
   "offerup",
+  "tcgplayer",
   "other",
 ] as const satisfies readonly Platform[];
 export type MappedPlatform = (typeof MAPPED_PLATFORMS)[number];
@@ -154,7 +155,13 @@ const HINTS: [MappedField, RegExp][] = [
   ["shippingLabel", /label|postage(cost|paid)?$|shippingcost(seller|paid)/],
   ["shipping", /shipping|postage/],
   ["net", /net|payout|youreceived|youearned|earnings|proceeds/],
-  ["itemPrice", /price|^amount$|^sale(amount|price)?$|^total$|^gross/],
+  // "Product Amount", "Item Subtotal", "Product Amt": the item's price under another name (added 2026-12-05
+  // for a TCGplayer-style sheet; before it, "Product Amount" fell to the title hint's /^product/ and no
+  // price was suggested).
+  [
+    "itemPrice",
+    /price|^amount$|^sale(amount|price)?$|^total$|^gross|^(product|item)(amount|amt|subtotal|total)$/,
+  ],
   ["title", /title|description|^item$|^itemname$|^listing|^product|^name$/],
   ["sku", /^sku$|^customlabel$|itemcode|^style/],
   ["quantity", /^(qty|quantity)$/],

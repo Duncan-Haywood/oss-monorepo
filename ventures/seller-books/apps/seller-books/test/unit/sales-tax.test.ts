@@ -228,3 +228,11 @@ describe("OfferUp (column-mapped)", () => {
     expect(SELLER_TAX_CHANNELS).not.toContain("offerup");
   });
 });
+
+describe("TCGplayer (column-mapped)", () => {
+  it("counts TCGplayer's tax as the marketplace's: it collects in every state with a sales tax", () => {
+    expect(taxCollector("tcgplayer")).toBe("marketplace");
+    expect(SELLER_TAX_CHANNELS).not.toContain("tcgplayer");
+    expect(SELLER_TAX_CAVEATS).not.toHaveProperty("tcgplayer");
+  });
+});
