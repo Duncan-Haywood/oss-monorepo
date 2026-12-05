@@ -258,11 +258,11 @@
     {
       "name": "three.js r170",
       "paths": [
-        "ventures/for-leya/store/vendor/three/*"
+        "ventures/petal-and-wing/store/vendor/three/*"
       ],
       "license": "MIT",
       "source": "https://github.com/mrdoob/three.js (npm three@0.170.0: build/three.module.min.js and examples/jsm GLTFLoader, OrbitControls, RoomEnvironment, BufferGeometryUtils; only the addons' `from 'three'` import path changed)",
-      "notice": "ventures/for-leya/store/vendor/three/LICENSE"
+      "notice": "ventures/petal-and-wing/store/vendor/three/LICENSE"
     }
   ],
   "not_third_party": [

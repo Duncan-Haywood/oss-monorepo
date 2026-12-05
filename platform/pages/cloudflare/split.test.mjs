@@ -22,16 +22,16 @@ test('the router 301s a moved directory to the same path under its new name', as
   const env = { ASSETS: { fetch: async () => new Response('site') }, SHARD: { fetch: async () => new Response('shard') } };
   const go = async (p) => router.fetch(new Request(`https://marisstella.app${p}`), env);
   for (const [p, want] of [
-    ['/petal-and-wing/', '/for-leya/'],
-    ['/petal-and-wing', '/for-leya/'],
-    ['/petal-and-wing/shop.html?kind=jewelry', '/for-leya/shop.html?kind=jewelry'],
+    ['/for-leya/', '/petal-and-wing/'],
+    ['/for-leya', '/petal-and-wing/'],
+    ['/for-leya/jewel.html?id=s00-tiara', '/petal-and-wing/jewel.html?id=s00-tiara'],
   ]) {
     const res = await go(p);
     assert.equal(res.status, 301, p);
     assert.equal(res.headers.get('location'), `${SITE_ORIGIN}${want}`, p);
   }
-  assert.equal(movedPath('/petal-and-wingx/'), null);
-  assert.equal(await (await go('/for-leya/')).text(), 'site');
+  assert.equal(movedPath('/for-leyax/'), null);
+  assert.equal(await (await go('/petal-and-wing/')).text(), 'site');
   // A moved name must not still be served: it would shadow its own redirect.
   for (const [from, to] of Object.entries(MOVED_DIRS)) {
     assert.ok(!SHARD_DIRS.includes(from) && !(from in APP_DIRS), from);

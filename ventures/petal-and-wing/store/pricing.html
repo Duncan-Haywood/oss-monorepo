@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>How our prices work: cost plus 40–60% | Petal & Wing</title>
+  <meta name="description" content="See what any piece costs to make (materials, trims, labour, overhead, freight, your fit block) and the markup we add: cost plus 40, 50 or 60%.">
+  <meta property="og:title" content="How our prices work: cost plus 40–60%">
+  <meta property="og:description" content="Every piece itemised: what it costs to make and what we add. Planning estimates until a maker quotes.">
+  <link rel="stylesheet" href="assets/theme.css">
+  <style>
+    .pp-top { padding-block: var(--s-6) var(--s-4); }
+    .pp-controls .field { margin-bottom: var(--s-4); }
+    .pp-routes .option { flex-basis: 100%; }
+    .pp-routes { grid-template-columns: minmax(0, 1fr); }
+    .pp-markups { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .pp-markups .option__box small, .pp-routes .option__box small { display: block; }
+    .pp-headline { margin: 0 0 var(--s-2); }
+    .pp-table .pp-subtotal td { border-top: 1px solid var(--line-strong); background: var(--bg-tint); }
+    .pp-current td { background: var(--accent-soft); color: var(--accent-soft-ink); }
+    .pp-bar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; border: 1px solid var(--line); margin: var(--s-3) 0 var(--s-2); }
+    .pp-bar__seg { display: block; min-width: 2px; }
+    .pp-bar__seg--materials { background: var(--accent); }
+    .pp-bar__seg--trims { background: var(--pw-gold); }
+    .pp-bar__seg--labour { background: var(--success); }
+    .pp-bar__seg--overhead { background: var(--blush); }
+    .pp-bar__seg--setup { background: var(--muted); }
+    .pp-legend { list-style: none; padding: 0; margin: 0 0 var(--s-4); display: flex; flex-wrap: wrap; gap: var(--s-1) var(--s-4); font-size: var(--fs-sm); }
+    .pp-key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: baseline; }
+    .pp-formula { font-family: var(--font-mono); font-size: var(--fs-sm); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-md); padding: var(--s-3); overflow-x: auto; }
+    .pp-cards { display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+    .pp-cards .card { padding: var(--s-4); }
+    .pp-cards h3 { margin-top: 0; }
+    @media (min-width: 900px) { .pp-split { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; } }
+  </style>
+  <div class="pw-static-legal" id="pw-static-legal">
+  <p class="pw-disclaimer"><strong>No warranty.</strong> This site and its estimates, planners and measuring guides are provided as-is, without warranty of any kind, express or implied. They are not professional tailoring, legal or financial advice. Prices and lead times are planning estimates until a maker confirms them in writing; check your measurements and any estimate before relying on it. A written quote and our custom-order terms govern any order, and nothing here limits your rights under consumer law. To the maximum extent the law allows, we accept no liability for loss arising from use of this site.</p>
+</div>
+<script type="module" src="assets/layout.js"></script>
+  <script type="module" src="js/pricing-page.js"></script>
+</head>
+<body data-page="pricing">
+  <main id="main">
+    <section class="container pp-top">
+      <p class="eyebrow">Pricing, in the open</p>
+      <h1>What it costs to make, and what we add</h1>
+      <p class="lede">Every piece is priced at what it costs us to make, plus a stated markup of 40 to 60%.
+        Pick any piece below to see every line: cloth, trims, the maker's time, the workshop, the pattern
+        generated from your fit block, freight, and our share.</p>
+      <p class="notice notice--estimate">All figures here are planning estimates built from our costing
+        assumptions, not supplier quotes. Your price is confirmed in writing by the maker before you pay
+        the balance.</p>
+    </section>
+
+    <section class="container section" aria-labelledby="pp-explore-h">
+      <h2 id="pp-explore-h">Take any piece apart</h2>
+      <p id="pp-status" role="status" aria-live="polite">Loading the catalogue…</p>
+
+      <div id="pp-explorer" class="split pp-split" hidden>
+        <div class="card card--panel pp-controls">
+          <div class="field">
+            <label class="field__label" for="pp-piece">Piece</label>
+            <select class="select" id="pp-piece"></select>
+            <span class="field__hint">Priced with its standard tailoring options. Options such as length or
+              lining change the cost; the piece's own page shows each one.</span>
+          </div>
+          <div id="pp-routes"></div>
+          <div class="field">
+            <label class="field__label" for="pp-qty">How many</label>
+            <div class="qty">
+              <button type="button" id="pp-qty-minus" aria-label="Fewer">−</button>
+              <input type="number" id="pp-qty" value="1" min="1" max="500" inputmode="numeric">
+              <button type="button" id="pp-qty-plus" aria-label="More">+</button>
+            </div>
+            <span class="field__hint">A piece's pattern setup is paid once per order, so it is shared across every
+              copy made from it.</span>
+          </div>
+          <div id="pp-markups"></div>
+        </div>
+
+        <div aria-live="polite">
+          <div class="price price--lg pp-headline">
+            <span class="price__amount" id="pp-price"></span>
+            <span class="badge badge--estimate">Estimate</span>
+            <span class="price__note">per piece</span>
+          </div>
+          <p class="muted" id="pp-cost"></p>
+          <div id="pp-bar"></div>
+          <div id="pp-breakdown"></div>
+          <p class="notice" id="pp-bulk-note" hidden></p>
+          <h3>The same piece at each markup</h3>
+          <div id="pp-compare"></div>
+          <p class="muted">Each figure is a range because cloth, trims and labour rates vary between makers.
+            The low end uses the cheaper end of every assumption; the high end the dearer.</p>
+          <p class="muted">Two one-time charges are not in the per-piece price: your fit block ($250–600 before
+            markup), charged once on your first garment order, and a batch setup ($80–200 before markup) once per
+            factory order. Your cart shows each as its own line. Import duties depend on where you live and are
+            quoted separately.</p>
+          <div class="btn-row">
+            <a class="btn btn--primary" id="pp-configure" href="shop.html">Configure this piece</a>
+            <a class="btn btn--ghost" href="shop.html">Browse the collection</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tint" aria-labelledby="pp-mm-h">
+      <div class="container prose">
+        <h2 id="pp-mm-h">Markup and margin are not the same number</h2>
+        <p><strong>Markup</strong> is what we add on top of our cost, as a share of that cost.
+          <strong>Margin</strong> is the part of the price you pay that is not cost, as a share of the price.
+          The same dollar of profit is a bigger percentage of the smaller number, so a markup always reads
+          higher than the margin it produces.</p>
+        <p class="pp-formula">price = cost × (1 + markup)<br>margin = markup ÷ (1 + markup)</p>
+        <div id="pp-example"></div>
+        <p>Our standard is cost plus <span id="pp-default-markup">50%</span>. We use the lower end where a
+          piece is simple or an order is large, and the higher end where a piece takes more of our own time
+          to design, fit and check. Whichever we use, it is stated on your quote.</p>
+      </div>
+    </section>
+
+    <section class="container section" aria-labelledby="pp-why-h">
+      <h2 id="pp-why-h">What the markup pays for</h2>
+      <div class="pp-cards">
+        <div class="card">
+          <h3>Running the studio</h3>
+          <p>Designing and checking patterns and tech packs, talking with you and your maker, payment
+            processing and shipping admin. None of this is in the making cost above.</p>
+        </div>
+        <div class="card">
+          <h3>Getting the fit right</h3>
+          <p>Your fit is settled once, on your fit block, and alterations for fit are included. Made-to-order
+            pieces can't be returned for a change of mind, so the markup also carries the cost of fixing fit when
+            a piece needs it.</p>
+        </div>
+        <div class="card">
+          <h3>Keeping the lights on</h3>
+          <p>What is left is our profit. We would rather show it to you than hide it inside a price.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tint" aria-labelledby="pp-retail-h">
+      <div class="container prose">
+        <h2 id="pp-retail-h">How this compares with typical luxury retail</h2>
+        <p>Clothes sold through traditional luxury and designer channels are usually priced at a multiple of
+          what they cost to make, not a percentage on top. That multiple has to pay for wholesale margins,
+          shop rents, large advertising budgets, unsold stock and end-of-season markdowns, and for the
+          brand name itself.</p>
+        <p>We skip most of those layers: each piece is made after you order it, so there is no unsold stock
+          to discount, and there are no shops or wholesale partners between the maker and you. That is how
+          a markup of 40 to 60% can work. We don't quote other brands' figures, because we can't check them;
+          we show our own instead, line by line.</p>
+        <p>One honest caveat: cutting a piece for one person is dearer than mass production, even in a
+          made-to-measure factory that sews your order as one batch. A cost-plus price for a piece cut from your
+          fit block can still be more than a mass-produced garment, even one with a big markup, and an atelier
+          finish costs more again. You are paying for the fit and the making, not for a label.</p>
+      </div>
+    </section>
+
+    <section class="container section" aria-labelledby="pp-assume-h">
+      <h2 id="pp-assume-h">The assumptions behind every estimate</h2>
+      <p>Each making route has its own labour rate, a time factor (how long it takes relative to a skilled
+        factory line), a workshop overhead, a setup cost for each piece and a freight cost per piece. On the
+        made-to-measure factory route, the default, setup is the piece's pattern generated from your fit block;
+        on an atelier finish it is the pattern adapted from your fit block and one fitting for that piece. These
+        are our planning figures, in US dollars, until real makers quote.</p>
+      <div id="pp-assumptions"><p class="muted">Loading…</p></div>
+      <p class="muted">Labour cost = making minutes × time factor × rate per minute. Overhead is a percentage of
+        materials, trims and labour. Setup is divided by the number of pieces sharing it. The fit block and the batch setup are charged once,
+        on the order, not per piece.</p>
+      <p class="notice notice--estimate">Prices and lead times are planning estimates until a maker quotes in
+        writing. You pay a deposit to start; the balance follows the confirmed quote.</p>
+    </section>
+  </main>
+</body>
+</html>

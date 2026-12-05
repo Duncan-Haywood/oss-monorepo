@@ -49,9 +49,9 @@ export function appBinding(pathname) {
  *  under the old name get a 301 to the same path under the new one, so links
  *  and search results already pointing there keep working. wrangler.toml's
  *  run_worker_first lists the old names (split.test.mjs checks), because the
- *  old paths have no static files left to serve. For Leya's store moved from
- *  /petal-and-wing/ on 2026-12-02 (owner: "change path to for-leya"). */
-export const MOVED_DIRS = Object.freeze({ 'petal-and-wing': 'for-leya' });
+ *  old paths have no static files left to serve. The Petal & Wing store spent
+ *  2026-12-02 to 2026-12-05 under a second path and moved back (owner). */
+export const MOVED_DIRS = Object.freeze({ 'for-leya': 'petal-and-wing' });
 
 /** The new path for a request under one of MOVED_DIRS, or null. */
 export function movedPath(pathname) {

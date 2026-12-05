@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Your cart | Petal & Wing</title>
+  <meta name="description" content="Review your made-to-measure pieces, see the estimated total and deposit, and request your quote.">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="assets/theme.css">
+  <style>
+    [hidden] { display: none !important; }
+    .cart-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-4); }
+    .cart-line { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--s-4); }
+    .cart-line__head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-3); }
+    .cart-line__head > div:first-child { flex: 1 1 220px; min-width: 0; }
+    .cart-line__title { margin: 0 0 var(--s-1); font-size: var(--fs-lg); overflow-wrap: anywhere; }
+    .cart-line__meta { margin: 0; color: var(--muted); font-size: var(--fs-sm); overflow-wrap: anywhere; }
+    .cart-line__price { display: flex; flex-direction: column; align-items: flex-end; gap: var(--s-1); text-align: right; }
+    .cart-line__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-3); margin-top: var(--s-3); }
+    .cart-edit { margin-top: var(--s-3); border-top: 1px solid var(--line); padding-top: var(--s-3); }
+    .cart-edit summary { cursor: pointer; color: var(--accent); min-height: 44px; display: flex; align-items: center; }
+    .cart-edit__grid { display: grid; gap: var(--s-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); margin-top: var(--s-2); }
+    .cart-edit__grid .field { margin: 0; }
+    .cart-meter { height: 8px; border-radius: var(--r-pill); background: var(--surface-2); overflow: hidden; margin: var(--s-2) 0 var(--s-3); }
+    .cart-meter span { display: block; height: 100%; background: var(--accent); }
+    .cart-missing { margin: var(--s-2) 0; padding-left: 1.2em; font-size: var(--fs-sm); }
+    .cart-side { display: grid; gap: var(--s-4); align-content: start; }
+    .cart-side h2 { font-size: var(--fs-xl); margin-top: 0; }
+    .cart-form .field { margin-bottom: var(--s-3); }
+    .cart-done:focus { outline: 2px solid var(--accent); outline-offset: 4px; }
+    .cart-done ol { padding-left: 1.2em; }
+    .cart-done code { overflow-wrap: anywhere; }
+  </style>
+  <div class="pw-static-legal" id="pw-static-legal">
+  <p class="pw-disclaimer"><strong>No warranty.</strong> This site and its estimates, planners and measuring guides are provided as-is, without warranty of any kind, express or implied. They are not professional tailoring, legal or financial advice. Prices and lead times are planning estimates until a maker confirms them in writing; check your measurements and any estimate before relying on it. A written quote and our custom-order terms govern any order, and nothing here limits your rights under consumer law. To the maximum extent the law allows, we accept no liability for loss arising from use of this site.</p>
+</div>
+<script type="module" src="assets/layout.js"></script>
+  <script type="module" src="js/cart.js"></script>
+</head>
+<body data-page="cart">
+  <main id="main">
+    <header class="hero container">
+      <p class="eyebrow">Your cart</p>
+      <h1>Review your pieces</h1>
+      <span class="ornament" aria-hidden="true"></span>
+      <p class="lede">Every price here is a planning estimate until a maker quotes in writing.
+        Your cart, measurements and details stay in this browser until you send an order.</p>
+    </header>
+
+    <section class="container">
+      <p id="cart-status" role="status" aria-live="polite">Loading your cart…</p>
+
+      <div class="empty" id="cart-empty" hidden>
+        <h2>Your cart is empty</h2>
+        <p>Browse the collection and configure a piece to start an order.</p>
+        <a class="btn btn--primary" href="index.html">Browse the collection</a>
+      </div>
+
+      <div class="split" id="cart-filled" hidden>
+        <div>
+          <h2 class="visually-hidden">Pieces</h2>
+          <ul class="cart-lines" id="cart-lines"></ul>
+          <p style="margin-top: var(--s-4)"><button type="button" class="btn btn--ghost btn--sm" id="cart-clear">Empty the cart</button></p>
+          <p class="notice notice--estimate">Prices are planning estimates until a maker quotes in
+            writing. Made-to-order pieces can't be returned for change of mind; alterations for fit
+            are included. See the <a href="terms.html">terms (draft)</a>.</p>
+        </div>
+
+        <aside class="cart-side">
+          <section class="card card--panel" aria-labelledby="cart-sum-title">
+            <h2 id="cart-sum-title">Estimate</h2>
+            <div id="cart-summary"></div>
+          </section>
+
+          <section class="card card--panel" aria-labelledby="cart-measure-title">
+            <h2 id="cart-measure-title">Measurements</h2>
+            <div id="cart-measure"></div>
+          </section>
+
+          <section class="card card--panel" aria-labelledby="cart-co-title">
+            <h2 id="cart-co-title">Your details</h2>
+            <form class="cart-form" id="cart-form" novalidate>
+              <div class="field">
+                <label class="field__label" for="c-name">Name</label>
+                <input class="input" id="c-name" name="name" autocomplete="name" maxlength="120" required aria-describedby="c-name-error">
+                <span class="field__error" id="c-name-error" hidden></span>
+              </div>
+              <div class="field">
+                <label class="field__label" for="c-email">Email</label>
+                <input class="input" id="c-email" name="email" type="email" autocomplete="email" maxlength="200" required aria-describedby="c-email-error">
+                <span class="field__error" id="c-email-error" hidden></span>
+              </div>
+              <div class="field">
+                <label class="field__label" for="c-phone">Phone <span class="muted">(optional)</span></label>
+                <input class="input" id="c-phone" name="phone" type="tel" autocomplete="tel" maxlength="40">
+              </div>
+              <div class="field">
+                <label class="field__label" for="c-notes">Notes for the maker <span class="muted">(optional)</span></label>
+                <textarea class="textarea" id="c-notes" name="notes" rows="3" maxlength="2000"></textarea>
+              </div>
+              <p class="field__hint">Kept in this browser only. They go to Petal & Wing when you send the order file.</p>
+              <label class="check"><input type="checkbox" id="c-terms" required aria-describedby="c-terms-error">
+                I have read the <a href="terms.html" target="_blank" rel="noopener">terms (draft)</a>: made-to-order pieces are not returnable for change of mind, and alterations for fit are included.</label>
+              <span class="field__error" id="c-terms-error" hidden></span>
+              <p class="field__hint" id="cart-checkout-note"></p>
+              <p class="field__error" id="cart-form-error" role="alert" hidden></p>
+              <button type="submit" class="btn btn--primary btn--block btn--lg" id="cart-submit">Request your quote</button>
+            </form>
+          </section>
+
+          <section class="card card--panel card--tint cart-done" id="cart-done" tabindex="-1" hidden aria-labelledby="cart-done-title">
+            <h2 id="cart-done-title">Order <span id="cart-done-number"></span> is ready</h2>
+            <p>Your order file <code id="cart-done-file"></code> has downloaded.</p>
+            <h3>Next steps</h3>
+            <ol id="cart-done-steps"></ol>
+          </section>
+        </aside>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

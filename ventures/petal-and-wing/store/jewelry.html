@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Jewelry | Petal & Wing</title>
+  <meta name="description" content="The Petal & Wing jewelry collection is now the home page.">
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="index.html">
+  <link rel="stylesheet" href="assets/theme.css">
+  <div class="pw-static-legal" id="pw-static-legal">
+  <p class="pw-disclaimer"><strong>No warranty.</strong> This site and its estimates, planners and measuring guides are provided as-is, without warranty of any kind, express or implied. They are not professional tailoring, legal or financial advice. Prices and lead times are planning estimates until a maker confirms them in writing; check your measurements and any estimate before relying on it. A written quote and our custom-order terms govern any order, and nothing here limits your rights under consumer law. To the maximum extent the law allows, we accept no liability for loss arising from use of this site.</p>
+</div>
+  <script>
+    // The jewelry is the home page now. Keep any #anchor (a piece id or #jw-sizer),
+    // and send a piece id to its own page.
+    (function () {
+      var h = location.hash.slice(1);
+      if (/^[a-z0-9][a-z0-9-]{0,80}$/.test(h) && !/^jw-|^ring-size$|^process$/.test(h)) location.replace('jewel.html?id=' + h);
+      else location.replace('index.html' + location.hash);
+    })();
+  </script>
+</head>
+<body>
+  <main class="container" style="padding-block: 48px">
+    <h1>Jewelry</h1>
+    <p>The jewelry collection has moved to the <a href="index.html">home page</a>.</p>
+  </main>
+</body>
+</html>

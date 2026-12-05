@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Shop the collection | Petal & Wing</title>
+  <meta name="description" content="Made-to-measure apparel, priced in the open at cost plus 40-60%. Browse dresses, tailoring, knitwear and more, each made to order for you.">
+  <link rel="stylesheet" href="assets/theme.css">
+  <style>
+    .shop-grid { list-style: none; margin: 0; padding: 0; }
+    .shop-grid > li { display: flex; }
+    .shop-grid > li > .card { flex: 1; }
+    .shop-filters { display: grid; gap: var(--s-3); margin-block: var(--s-4); }
+    .shop-filters__row { display: grid; gap: var(--s-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); align-items: end; }
+    .shop-filters .field { margin: 0; }
+    .shop-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s-2); margin-bottom: var(--s-4); }
+    .shop-bar p { margin: 0; }
+  </style>
+  <div class="pw-static-legal" id="pw-static-legal">
+  <p class="pw-disclaimer"><strong>No warranty.</strong> This site and its estimates, planners and measuring guides are provided as-is, without warranty of any kind, express or implied. They are not professional tailoring, legal or financial advice. Prices and lead times are planning estimates until a maker confirms them in writing; check your measurements and any estimate before relying on it. A written quote and our custom-order terms govern any order, and nothing here limits your rights under consumer law. To the maximum extent the law allows, we accept no liability for loss arising from use of this site.</p>
+</div>
+<script type="module" src="assets/layout.js"></script>
+  <script type="module" src="js/shop.js"></script>
+</head>
+<body data-page="shop">
+  <main id="main">
+    <header class="hero container">
+      <p class="eyebrow">Made to measure</p>
+      <h1>The collection</h1>
+      <span class="ornament" aria-hidden="true"></span>
+      <p class="lede">You are fitted once, for a fit block, and every piece is cut from it and made
+        to order, priced at cost plus <span id="shop-markup">50</span>% instead of a luxury markup.
+        Prices shown are the starting configuration and are estimates until a maker quotes.</p>
+    </header>
+
+    <section class="container" aria-labelledby="shop-filters-title">
+      <h2 class="visually-hidden" id="shop-filters-title">Filter and sort</h2>
+      <form class="shop-filters" id="shop-form" role="search">
+        <div class="field">
+          <label class="field__label" for="f-q">Search</label>
+          <input class="input" id="f-q" type="search" name="q" maxlength="100" autocomplete="off"
+            placeholder="Silk, wool, wrap, evening…">
+        </div>
+        <div class="chips chips--scroll" id="f-cat" role="group" aria-label="Category"></div>
+        <div class="shop-filters__row">
+          <div class="field">
+            <label class="field__label" for="f-occ">Occasion</label>
+            <select class="select" id="f-occ" name="occ"></select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="f-max">Price ceiling</label>
+            <select class="select" id="f-max" name="max" aria-describedby="f-max-hint"></select>
+          </div>
+          <div class="field">
+            <label class="field__label" for="f-sort">Sort</label>
+            <select class="select" id="f-sort" name="sort"></select>
+          </div>
+          <div class="field">
+            <button type="button" class="btn btn--ghost" id="f-reset">Clear filters</button>
+          </div>
+        </div>
+        <p class="field__hint" id="f-max-hint">Ceilings compare the low end of each piece's estimate
+          from a made-to-measure factory with standard options, before the one-time fit block.</p>
+      </form>
+    </section>
+
+    <section class="container" aria-labelledby="shop-results-title">
+      <h2 class="visually-hidden" id="shop-results-title">Pieces</h2>
+      <div class="shop-bar">
+        <p id="shop-status" role="status" aria-live="polite">Loading the collection…</p>
+        <span class="badge badge--estimate">Prices are estimates</span>
+      </div>
+      <ul class="grid shop-grid" id="shop-grid"></ul>
+      <div class="empty" id="shop-empty" hidden>
+        <h3>No pieces match</h3>
+        <p>Try a wider price ceiling, another occasion or fewer search words.</p>
+        <button type="button" class="btn" id="shop-empty-reset">Show everything</button>
+      </div>
+      <p class="notice notice--estimate" style="margin-top: var(--s-5)">Prices are planning
+        estimates until a maker quotes in writing. Your final price depends on options, fabric
+        and the maker. Your first garment order adds a one-time fit block, and each factory order
+        a batch setup, both as their own lines in the cart. Made-to-order pieces can't be returned for change of mind; alterations
+        for fit are included.</p>
+    </section>
+  </main>
+</body>
+</html>

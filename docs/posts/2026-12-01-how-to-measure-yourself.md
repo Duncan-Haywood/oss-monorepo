@@ -2,7 +2,7 @@
 title: "How to measure yourself for made-to-measure clothes and a ring size"
 seo_title: "How to measure yourself for made-to-measure clothes (and ring size)"
 date: 2026-12-01
-tags: [for-customers, for-leya, made-to-measure, measurement, ring-size, how-to]
+tags: [for-customers, petal-and-wing, made-to-measure, measurement, ring-size, how-to]
 description: "Step-by-step self-measuring for made-to-measure clothes, shoes and ring size: the order to measure in, common mistakes, and when to see a professional."
 ---
 

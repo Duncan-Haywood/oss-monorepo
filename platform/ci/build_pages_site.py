@@ -75,7 +75,7 @@ WEB_SUFFIXES = frozenset(
         ".map",
         # dupehound's browser build; GitHub Pages serves it as application/wasm.
         ".wasm",
-        # for-leya jewelry 3D models (binary glTF), loaded by store/js/viewer3d.js.
+        # petal-and-wing jewelry 3D models (binary glTF), loaded by store/js/viewer3d.js.
         ".glb",
     }
 )
@@ -248,7 +248,7 @@ ENTRY_OVERRIDES = {
     "ai-engineering-academy": "tools",
     # Custom-order storefront; apparel/ and jewelry/ beside it hold maker
     # specs and CAD, which are not published.
-    "for-leya": "store",
+    "petal-and-wing": "store",
 }
 
 
