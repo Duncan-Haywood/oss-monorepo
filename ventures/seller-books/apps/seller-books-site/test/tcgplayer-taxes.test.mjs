@@ -14,7 +14,6 @@ import {
   TCGPLAYER_1099K_URL,
   TCGPLAYER_CHECKED_ON,
   TCGPLAYER_EXAMPLE,
-  TCGPLAYER_FEE_CALCULATOR_URL,
   TCGPLAYER_FEES_URL,
   TCGPLAYER_RATES,
   TCGPLAYER_SALES_SUMMARY_URL,
@@ -135,7 +134,7 @@ describe("the TCGplayer taxes page", () => {
     assert.match(t, /\[967, 271\]/);
   });
 
-  test("the sources are linked, the read is dated and the free calculator is linked", () => {
+  test("the sources are linked, and the read is dated", () => {
     const h = html();
     assert.match(TCGPLAYER_CHECKED_ON, /^\d{4}-\d{2}-\d{2}$/);
     for (const u of [
@@ -143,8 +142,7 @@ describe("the TCGplayer taxes page", () => {
       TCGPLAYER_SALES_TAX_URL,
       TCGPLAYER_1099K_URL,
       TCGPLAYER_SALES_SUMMARY_URL,
-      TCGPLAYER_FEE_CALCULATOR_URL,
-      '"@type":"FAQPage"',
+          '"@type":"FAQPage"',
     ])
       assert.ok(h.includes(u), u);
     assert.ok(

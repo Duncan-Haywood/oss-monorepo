@@ -3233,9 +3233,6 @@ export const TCGPLAYER_1099K_URL =
   "https://help.tcgplayer.com/hc/en-us/articles/29427153131031-1099-K-FAQ";
 export const TCGPLAYER_SALES_SUMMARY_URL =
   "https://help.tcgplayer.com/hc/en-us/articles/204666597-Sales-Summary-Report";
-// The free calculator is a sibling in the same catalogue: relative, so a custom-domain build keeps no
-// reference to the default origin (platform/pages/custom-domain.test.mjs).
-export const TCGPLAYER_FEE_CALCULATOR_URL = "../tcgplayer-fee-calculator/";
 /** Level 1-4 marketplace seller rates from 10 February 2026 (basis points and cents). */
 export const TCGPLAYER_RATES = {
   commissionBp: 1075,
@@ -3379,7 +3376,7 @@ function tcgplayerTaxes() {
     },
     {
       q: "Why do cheap singles lose so much to fees?",
-      a: `The $0.30 is per order, not per card. In the month below the ${cents(small.saleCents)} order pays ${cents(small.feeCents)} in fees (${small.percent}%), while the ${cents(big.saleCents)} order pays ${big.percent}%. More cards in one cart spreads the $0.30. The free TCGplayer fee calculator works any order before you list.`,
+      a: `The $0.30 is per order, not per card. In the month below the ${cents(small.saleCents)} order pays ${cents(small.feeCents)} in fees (${small.percent}%), while the ${cents(big.saleCents)} order pays ${big.percent}%. More cards in one cart spreads the $0.30.`,
     },
   ];
   const row = (r) => {
@@ -3405,7 +3402,7 @@ ${TCGPLAYER_EXAMPLE.map(row).join("\n")}
       </tbody>
     </table></div>
     <p>Leave out the canceled order (no sale). The three completed orders give, on the Schedule C worksheet: line 1, gross receipts, the cards and the shipping charged, without the tax TCGplayer collected, <strong>${cents(L.line1)}</strong>; line 10, commissions and fees, <strong>${cents(L.line10)}</strong>; line 27b, postage and mailers bought outside TCGplayer, <strong>${cents(L.postage)}</strong>; cost of goods sold (Part III, onto line 4), the cards' shares of what the box and the bulk buy cost, <strong>${cents(L.cogs)}</strong>. The payouts add up to ${cents(L.payouts)}, which is line 1 less line 10. The profit before any other expense is <strong>${cents(L.profit)}</strong>.</p>
-    <p>Per order, the fees are ${L.shares.map((s) => `${cents(s.feeCents)} of ${cents(s.saleCents)} (${s.percent}%)`).join(", ")}. The $0.30 is most of the difference: the one-card order pays more than a quarter of its sale in fees. Price a cheap single against the cart it will ship in with the free <a href="${TCGPLAYER_FEE_CALCULATOR_URL}">TCGplayer fee calculator</a>.</p>
+    <p>Per order, the fees are ${L.shares.map((s) => `${cents(s.feeCents)} of ${cents(s.saleCents)} (${s.percent}%)`).join(", ")}. The $0.30 is most of the difference: the one-card order pays more than a quarter of its sale in fees. Price a cheap single against the cart it will ship in before you list it: more cards in one order spread the $0.30.</p>
   </div>
   <h2>Sales tax</h2>
   <p>TCGplayer says it calculates, collects and sends the sales tax on marketplace orders shipped to the states that require it, which its help centre gives as every state with a sales tax (<a href="${TCGPLAYER_SALES_TAX_URL}">how sales tax works on TCGplayer</a>). In the example, the ${cents(L.taxCollected)} it collected on the completed orders is the buyer's, already handled: it stays out of your sales, your income and your own sales tax return. Its Sales Tax Report lists any orders it did not collect on; tax on those, and on sales at a show table or in a shop, is yours. More: <a href="${href("/reseller-sales-tax")}">sales tax for resellers</a>.</p>
@@ -3431,7 +3428,7 @@ Level 1-4 marketplace seller: ${TCGPLAYER_RATES.commissionBp / 100}% commission 
 
 ## One month worked through
 
-Invented orders: ${TCGPLAYER_EXAMPLE.map((r) => `${r.id} ${r.title} (${r.status}): cards ${cents(r.itemCents)}, shipping ${cents(r.shippingCents)}, TCGplayer-collected tax ${cents(r.mfTaxCents)}, commission ${cents(r.commissionCents)}, transaction fee ${cents(r.transactionCents)}, payout ${cents(r.payoutCents)}`).join("; ")}. Completed orders: line 1 ${cents(L.line1)}, line 10 ${cents(L.line10)}, line 27b postage ${cents(L.postage)}, cost of goods ${cents(L.cogs)}; payouts ${cents(L.payouts)}; profit ${cents(L.profit)}. Fee share per order: ${L.shares.map((s) => `${s.id} ${s.percent}%`).join(", ")}. A free TCGplayer fee calculator is in the same catalogue, at /tcgplayer-fee-calculator/.
+Invented orders: ${TCGPLAYER_EXAMPLE.map((r) => `${r.id} ${r.title} (${r.status}): cards ${cents(r.itemCents)}, shipping ${cents(r.shippingCents)}, TCGplayer-collected tax ${cents(r.mfTaxCents)}, commission ${cents(r.commissionCents)}, transaction fee ${cents(r.transactionCents)}, payout ${cents(r.payoutCents)}`).join("; ")}. Completed orders: line 1 ${cents(L.line1)}, line 10 ${cents(L.line10)}, line 27b postage ${cents(L.postage)}, cost of goods ${cents(L.cogs)}; payouts ${cents(L.payouts)}; profit ${cents(L.profit)}. Fee share per order: ${L.shares.map((s) => `${s.id} ${s.percent}%`).join(", ")}.
 
 ## Sales tax
 
