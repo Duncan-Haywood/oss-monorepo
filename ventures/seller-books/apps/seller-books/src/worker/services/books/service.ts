@@ -360,6 +360,7 @@ async function loadExpenses(ctx: AppContext, orgId: string, from: string, to: st
       date: expense.date,
       category: expense.category,
       amountCents: expense.amountCents,
+      vendor: expense.vendor,
     })
     .from(expense)
     .where(and(eq(expense.orgId, orgId), gte(expense.date, from), lte(expense.date, to)));

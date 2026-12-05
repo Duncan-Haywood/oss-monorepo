@@ -7,6 +7,18 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Contract labor on line 11 and the Form 1099-NEC check (2026-12-03, contract-labor-1099-nec): a new expense
+  category, "contract labor", lands on Schedule C line 11 (line 13 now prints after it, as on the form). The
+  worksheet totals each person paid (the expense's vendor, matched ignoring case and spacing) and warns when
+  one reaches the Form 1099-NEC threshold for the worksheet's year ($600 through 2025, $2,000 for payments
+  after 2025 under IRC 6041(a) as amended by P.L. 119-21 sec. 70433; 2027 on is indexed, so the warning says
+  to check that year's figure), with the January 31 due date, the W-9, and the card/payment-app (1099-K) and
+  corporation exceptions; a contract-labor entry with no vendor gets its own warning. The expense form asks
+  "Who you paid" and requires it for this category. The site's deductions page has the line, a mistake row and
+  a FAQ (`test/unit/contract-labor.test.ts`). Not done: the 2027 indexed figure (not published yet), the
+  1099-NEC forms themselves, wages and payroll (line 26), and a statement-import rule for freelancer sites;
+  irs.gov was not reachable from the session, so the threshold change rests on the statute as known, and
+  the app's own reference notes (`src/shared/reference/form-1099k.ts`) already state the same $2,000 figure.
 - Other expenses on line 27b (2026-12-02, line-27b-other-expenses): the worksheet, the year-end expense list,
   the expense form's help, the docs and every site page put Part V's total (postage, subscriptions, small
   equipment) on line 27a. That was the 2024 form's numbering. The 2025 and 2026 forms (irs.gov `f1040sc.pdf`

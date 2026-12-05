@@ -8088,6 +8088,13 @@ export const DEDUCTION_LINES = [
       "Marketplace selling fees, commissions, final value and per-order fees, payment processing. The fees in your imported reports land here on their own.",
   },
   {
+    category: "contract_labor",
+    line: "11",
+    name: "Contract labor",
+    examples:
+      "A helper you pay who is not an employee: someone who photographs, lists, measures or packs for you. Name who you paid on each entry; one person paid $2,000 or more in 2026 (less in earlier years) may need a Form 1099-NEC from you.",
+  },
+  {
     category: "insurance",
     line: "15",
     name: "Insurance (other than health)",
@@ -8227,6 +8234,10 @@ function taxDeductions() {
       "Both are deductible, but on different lines: promoted and boosted listings are advertising (line 8), commissions and processing are line 10. The total is the same; the return reads truer.",
     ],
     [
+      "Paying a helper and not sending a 1099-NEC",
+      "Pay to a lister, photographer or packer who is not your employee is contract labor, line 11. Once one person's total for the year reaches $2,000 (payments made in 2026; the figure was lower through 2025 and is adjusted for inflation from 2027), you may owe them and the IRS a Form 1099-NEC by January 31. Ask for a Form W-9 before you pay. Payments by card or through a payment app for goods and services are reported by the payment company on Form 1099-K instead.",
+    ],
+    [
       "Deducting a laptop as office expense",
       "Equipment you keep is not a supply. At $2,500 or less an item it can go on line 27b under the de minimis safe harbor, with its election statement; over that it is Form 4562.",
     ],
@@ -8239,6 +8250,10 @@ function taxDeductions() {
     {
       q: "Are eBay, Poshmark and Mercari fees tax deductible?",
       a: "Selling fees, commissions and payment processing are a cost of selling and go on Schedule C line 10 (commissions and fees) when you report gross sales; promoted listing fees are advertising on line 8. If you report only the net payout, the fees are already out of it and are not deducted again.",
+    },
+    {
+      q: "Can I deduct what I pay someone to help me list or ship?",
+      a: "Yes, as contract labor on Schedule C line 11 when they are not your employee (they choose how and when to do the work, and use their own tools). Keep who you paid and how much: if one person's total for 2026 reaches $2,000 (the figure was lower for 2025 and earlier), you may need to give them a Form 1099-NEC and file it by January 31. Whether someone is an employee instead, with payroll and line 26, is a question for your tax preparer.",
     },
     {
       q: "Can I deduct the clothes or items I buy to resell?",
@@ -8267,7 +8282,7 @@ function taxDeductions() {
 ${lineRows}
     </tbody>
   </table></div>
-  <p class="muted">Line names from Schedule C (Form 1040); where a cost goes is the usual placement in the <a href="${IRS_SC_INSTRUCTIONS}">Schedule C instructions</a> and <a href="${IRS_PUB_334}">Publication 334</a>, not a ruling on your return. Lines 11 to 14, 16, 19, 20a and 26 (contract labour, depletion, interest, pensions, a vehicle lease, wages and so on) are rare for a one-person resale business and not shown.</p>
+  <p class="muted">Line names from Schedule C (Form 1040); where a cost goes is the usual placement in the <a href="${IRS_SC_INSTRUCTIONS}">Schedule C instructions</a> and <a href="${IRS_PUB_334}">Publication 334</a>, not a ruling on your return. Lines 12 to 14, 16, 19, 20a and 26 (depletion, interest, pensions, a vehicle lease, wages and so on) are rare for a one-person resale business and not shown.</p>
   <h2>What is not on an expense line</h2>
   <div class="table-scroll"><table>
     <thead><tr><th scope="col">Cost</th><th scope="col">Where it goes</th></tr></thead>

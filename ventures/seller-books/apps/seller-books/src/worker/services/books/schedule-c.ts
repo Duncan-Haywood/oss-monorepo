@@ -79,7 +79,16 @@ export interface ScInput {
     unitsWithoutCost?: number;
   }[];
   charges: { date: string; kind: string; amountCents: number }[];
-  expenses: { date: string; category: ExpenseCategory; amountCents: number }[];
+  /**
+   * `vendor` (who was paid; omitted or null = not entered) is read only for contract labor, to total each
+   * person's payments for the year against the Form 1099-NEC threshold (`contractLaborPayees`).
+   */
+  expenses: {
+    date: string;
+    category: ExpenseCategory;
+    amountCents: number;
+    vendor?: string | null;
+  }[];
   items: {
     acquiredDate: string;
     costCents: number;
@@ -347,6 +356,7 @@ export function otherExpensesLine(year: number): "27a" | "27b" {
 export const EXPENSE_LINE: Record<ExpenseCategory, string> = {
   advertising: "8",
   commissions_fees: "10",
+  contract_labor: "11",
   insurance: "15",
   legal_professional: "17",
   office: "18",
@@ -362,6 +372,53 @@ export const EXPENSE_LINE: Record<ExpenseCategory, string> = {
   equipment: "27b:equipment",
   other: "27b:other",
 };
+
+/**
+ * The Form 1099-NEC filing threshold for nonemployee pay made in a calendar year, in cents: $600 through 2025,
+ * $2,000 for payments made after December 31, 2025 (IRC 6041(a) as amended by Public Law 119-21, the 2025
+ * budget act, section 70433), adjusted for inflation from 2027. For 2027 and later this returns the $2,000
+ * floor and `contractLaborPayees` says the year's figure may be higher.
+ */
+export function form1099NecThresholdCents(year: number): number {
+  return year <= 2025 ? 60_000 : 200_000;
+}
+
+export interface ContractLaborPayee {
+  /** The vendor as first entered (trimmed); payees are matched ignoring case and spacing. */
+  name: string;
+  cents: number;
+  count: number;
+}
+
+/**
+ * Contract labor paid in the year, totalled per person paid, highest first, with the entries that name no one.
+ * A payee at or over `form1099NecThresholdCents` may need a Form 1099-NEC from the seller.
+ */
+export function contractLaborPayees(
+  year: number,
+  expenses: ScInput["expenses"],
+): { payees: ContractLaborPayee[]; unnamedCents: number; unnamedCount: number } {
+  const y = String(year);
+  const by = new Map<string, ContractLaborPayee>();
+  let unnamedCents = 0;
+  let unnamedCount = 0;
+  for (const e of expenses) {
+    if (e.category !== "contract_labor" || e.date.slice(0, 4) !== y) continue;
+    const name = (e.vendor ?? "").trim().replace(/\s+/g, " ");
+    if (!name) {
+      unnamedCents += e.amountCents;
+      unnamedCount++;
+      continue;
+    }
+    const key = name.toLowerCase();
+    const p = by.get(key) ?? { name, cents: 0, count: 0 };
+    p.cents += e.amountCents;
+    p.count++;
+    by.set(key, p);
+  }
+  const payees = [...by.values()].sort((a, b) => b.cents - a.cents || a.name.localeCompare(b.name));
+  return { payees, unnamedCents, unnamedCount };
+}
 
 /**
  * The most a taxpayer without an applicable financial statement may deduct at once per invoice or item under
@@ -477,6 +534,27 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
   if (eq.largeOtherCount > 0) {
     warnings.push(
       `${n(eq.largeOtherCount, "expense", "expenses")} over ${limit} (${usd(eq.largeOtherCents)} in all) ${eq.largeOtherCount === 1 ? "is" : "are"} filed as office, supplies or other. If one is equipment you keep and use (a computer, camera, printer or shelving), change its category to Equipment: over ${limit} it is depreciated on Form 4562, not deducted on this line.`,
+    );
+  }
+  const labor = contractLaborPayees(
+    input.year,
+    input.expenses.filter((e) => inYear(e.date)),
+  );
+  const necLimit = form1099NecThresholdCents(input.year);
+  const over = labor.payees.filter((p) => p.cents >= necLimit);
+  if (over.length > 0) {
+    const names = over.map((p) => `${p.name} (${usd(p.cents)})`).join(", ");
+    const figure =
+      input.year <= 2026
+        ? `${usd(necLimit)} or more paid in ${input.year}`
+        : `${usd(necLimit)} or more paid in ${input.year} (the figure is adjusted for inflation from 2027, so check that year's instructions)`;
+    warnings.push(
+      `Contract labor: ${n(over.length, "person", "people")} ${over.length === 1 ? "was" : "were"} paid ${figure}: ${names}. You may need to send each a Form 1099-NEC and file it with the IRS by January 31, ${input.year + 1}, with their taxpayer identification number (ask for a Form W-9 when you start paying someone). Payments made by card or through a payment app such as PayPal or Venmo for goods and services are reported by the payment company on Form 1099-K instead, and payments to most corporations need none; your preparer can say which apply.`,
+    );
+  }
+  if (labor.unnamedCount > 0) {
+    warnings.push(
+      `${n(labor.unnamedCount, "contract labor expense", "contract labor expenses")} (${usd(labor.unnamedCents)} in all) ${labor.unnamedCount === 1 ? "names" : "name"} no one paid. Enter the person or company as the vendor so each one's total for the year can be checked against the Form 1099-NEC threshold (${usd(necLimit)} for ${input.year}).`,
     );
   }
   if (mealsFull) {
@@ -649,6 +727,7 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
     ["8", "Advertising (incl. promoted / boosted listing fees)"],
     ["9", "Car and truck expenses (standard mileage)"],
     ["10", "Commissions and fees (marketplace fees)"],
+    ["11", "Contract labor (people you paid who are not employees)"],
     ["15", "Insurance (other than health)"],
     ["17", "Legal and professional services"],
     ["18", "Office expense"],
@@ -722,7 +801,7 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
           : {}),
         ...(line === "9" ? { note: carNote } : {}),
       },
-      ...(line === "10" && dep
+      ...(line === "11" && dep
         ? [
             {
               line: "13",
@@ -737,7 +816,7 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
                 .join("; "),
             },
           ]
-        : line === "10" && eq.form4562Count > 0
+        : line === "11" && eq.form4562Count > 0
           ? [
               {
                 line: "13",
