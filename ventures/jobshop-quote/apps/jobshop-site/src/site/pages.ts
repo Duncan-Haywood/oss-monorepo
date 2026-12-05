@@ -236,6 +236,13 @@ import {
   attendedRateVariant as sinkerAttendedVariant,
 } from "./sinker-edm-example";
 import {
+  type BlockBreak,
+  priceStainlessExample,
+  EXAMPLE as SS_EXAMPLE,
+  material as ssMaterial,
+  totalRatios as ssTotalRatios,
+} from "./stainless-example";
+import {
   priceStampingExample,
   EXAMPLE as STAMP_EXAMPLE,
   type LayoutResult as StampLayoutResult,
@@ -3903,6 +3910,8 @@ export function passivationGuidePage(ctx: RenderContext): Html {
     processing</a>; for the turned parts before they are passivated,
     <a class="link" href="${href(ctx, "/how-to-quote-cnc-turning")}">how to quote CNC turning</a> and
     <a class="link" href="${href(ctx, "/how-to-quote-swiss-machining")}">how to quote Swiss machining</a>;
+    for the machining itself by grade, <a class="link" href="${href(ctx, "/how-to-quote-stainless-steel-machining")}">how
+    to quote stainless steel machining</a>;
     for small steel parts plated in a barrel, <a class="link" href="${href(ctx, "/how-to-quote-plating")}">how
     to quote plating</a>; for steel parts blackened in bulk,
     <a class="link" href="${href(ctx, "/how-to-quote-black-oxide")}">how to quote black oxide</a>; for lot charges in general,
@@ -7312,6 +7321,227 @@ ${ctaBand(ctx, "Quote your next deep hole this way", ctx.launch.open ? "The Earl
 }
 
 /**
+ * A guide aimed at the searches machine shops make about stainless ("how to quote stainless steel
+ * machining", "stainless steel machining cost", "303 vs 304 machinability", "machining 316 cost").
+ * Method plus one made-up manifold block quoted in 6061, 303, 304 and 316: roughing and finishing
+ * minutes from the removal rate and feed, end mill wear by the cutting minute, a longer setup, a slower
+ * deburr and an outside passivation with its lot charge, priced in ./stainless-example to the cent the
+ * app's costing engine gives (apps/jobshop-quote/test/unit/site-stainless-example.test.ts), with the
+ * stainless-to-aluminum ratio at each break and what allowing 303 is worth. No industry figures.
+ */
+export function stainlessGuidePage(ctx: RenderContext): Html {
+  const e = SS_EXAMPLE;
+  const r = priceStainlessExample(e);
+  const by = (k: string) => {
+    const m = r.byMaterial.find((x) => x.material.key === k);
+    if (!m) throw new Error(`the stainless guide example quotes ${k}`);
+    return m;
+  };
+  const al = by("al6061");
+  const s303 = by("ss303");
+  const s304 = by("ss304");
+  const s316 = by("ss316");
+  const [qSmall, qMid, qLarge] = e.quantities;
+  if (qSmall === undefined || qMid === undefined || qLarge === undefined)
+    throw new Error("the stainless guide example quotes three quantities");
+  const ratio304 = ssTotalRatios(e, "ss304", "al6061");
+  const ratio303 = ssTotalRatios(e, "ss304", "ss303");
+  const mid = (m: typeof al) => m.quotes[1]?.break as BlockBreak;
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const millRate = e.machines[e.mill]?.hourlyRateCents ?? 0;
+  const benchRate = e.machines[e.bench]?.hourlyRateCents ?? 0;
+  const qty = (q: number) => q.toLocaleString("en-US");
+  const plural = (q: number) => (q === 1 ? e.partName : `${e.partName}s`);
+  const all = [al, s303, s304, s316];
+  const m304 = ssMaterial(e, "ss304");
+  const lines: [string, (b: BlockBreak) => string][] = [
+    ["Material", (b) => usdCents(b.materialCents)],
+    ["Setups", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Passivation (sent out)", (b) => usdCents(b.finishingCents)],
+    ["Bought (end mill wear)", (b) => usdCents(b.extrasCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const toolShare304 = (mid(s304).extrasCents / mid(s304).costCents) * 100;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote stainless steel machining</h1>
+    <p class="lead">Stainless costs more to machine than aluminum for four reasons that add up
+    differently at every quantity: the blank weighs about three times as much, the cutter goes slower,
+    the end mills wear out in a fraction of the time, and the parts usually go out for passivation.
+    And the grade matters: 303, 304 and 316 do not cut alike. Here is the method, one worked block
+    quoted in 6061, 303, 304 and 316 at ${qty(qSmall)}, ${qty(qMid)} and ${qty(qLarge)}
+    ${plural(qLarge)}, and the mistakes that lose money on stainless jobs you win.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the grade and the finish off the drawing.</strong> 303, 304, 304L, 316, 316L or
+      a "300 series" callout; any passivation, electropolish or certification note; and whether the
+      part is welded later, which can rule out 303. Quote the grade the drawing calls, not the one you
+      would rather cut.</li>
+      <li><strong>Weigh the blank in its own density.</strong> Same blank, about three times the
+      aluminum's weight, at its own price a pound, with the cut-off and the supplier's minimum.</li>
+      <li><strong>Time the cut from your own jobs in that grade.</strong> Roughing minutes = the volume
+      removed ÷ your removal rate; finishing minutes = the finishing path ÷ your finishing feed. Use
+      rates you have run in this grade on this machine, not aluminum's rates scaled by a guess.</li>
+      <li><strong>Count the end mills.</strong> Tool wear a part = the end mill's price × the cutting
+      minutes ÷ the cutting minutes one lasts in this grade. In aluminum it is pocket change; in 304
+      it is a real line on the quote.</li>
+      <li><strong>Add the setup, the deburr and the passivation.</strong> A first part run slower and
+      checked, burrs that are tougher to take off, and an outside passivation with its lot minimum.</li>
+      <li><strong>Price every quantity, and price the grade the customer could accept.</strong> The
+      ratio to aluminum moves with the quantity, and if the drawing would allow 303 the saving is
+      worth a question to the customer before you quote.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>A manifold block milled from a ${e.blank.lengthIn} × ${e.blank.widthIn} × ${e.blank.thicknessIn}
+    in blank (${r.blankVolumeIn3.toFixed(2)} cu in), finished at ${e.partVolumeIn3} cu in, so
+    ${al.plan.removedIn3.toFixed(2)} cu in comes off as chips; a ${e.finishPathIn} in finishing path;
+    ${e.nonCutMinutes} min a part of loading, tool changes and probing in every material.
+    <strong>Every number here is made up to show the arithmetic</strong>; they are not typical bar
+    prices, removal rates, feeds, tool lives, passivation prices or shop rates for any grade, machine
+    or region. Use your own drawing and your own times.</p>
+    <ul>
+      <li><strong>Machines:</strong> the ${e.machines[e.mill]?.name ?? ""} at ${usdCents(millRate)} an
+      hour, the bench at ${usdCents(benchRate)} an hour.</li>
+      <li><strong>Passivation:</strong> sent out at ${usdCents(e.passivation.perPartCents)} a part with a
+      ${usdCents(e.passivation.lotChargeCents)} lot minimum, marked up ${pctBps(e.outsideServiceMarkupBps)}.
+      The aluminum block ships as machined.</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on material and on what is bought (the
+      end mills), none on labor (the shop rates are taken to hold the margin already); a
+      ${usdCents(e.minimumLineCents)} minimum per line.</li>
+    </ul>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">What changes with the material. Minutes a block are rounded up to the hundredth and the tool wear up to the cent, as typed into the quote.</caption>
+        <thead><tr><th scope="col">Input</th>${all.map((m) => html`<th scope="col">${m.material.short}</th>`)}</tr></thead>
+        <tbody>
+          <tr><th scope="row">Blank weight, lb</th>${all.map((m) => html`<td>${m.blankWeightLb.toFixed(3)}</td>`)}</tr>
+          <tr><th scope="row">Bar a lb</th>${all.map((m) => html`<td>${usdCents(m.material.pricePerLbCents)}</td>`)}</tr>
+          <tr><th scope="row">Roughing, cu in a min</th>${all.map((m) => html`<td>${m.material.roughIn3PerMin}</td>`)}</tr>
+          <tr><th scope="row">Finishing feed, in a min</th>${all.map((m) => html`<td>${m.material.finishInPerMin}</td>`)}</tr>
+          <tr><th scope="row">Cutting minutes</th>${all.map((m) => html`<td>${m.plan.cutMinutes.toFixed(2)}</td>`)}</tr>
+          <tr><th scope="row">Mill minutes a block</th>${all.map((m) => html`<td>${m.plan.minutesPerPart.toFixed(2)}</td>`)}</tr>
+          <tr><th scope="row">End mill lasts, cutting min</th>${all.map((m) => html`<td>${m.material.toolLifeMinutes}</td>`)}</tr>
+          <tr><th scope="row">End mill wear a block</th>${all.map((m) => html`<td>${usdCents(m.plan.toolPerPartCents)}</td>`)}</tr>
+          <tr><th scope="row">Setup, min</th>${all.map((m) => html`<td>${m.material.setupMinutes}</td>`)}</tr>
+          <tr><th scope="row">Deburr, min a block</th>${all.map((m) => html`<td>${m.material.deburrMinutes}</td>`)}</tr>
+          <tr><th scope="row">Passivated</th>${all.map((m) => html`<td>${m.material.passivated ? "yes" : "no"}</td>`)}</tr>
+        </tbody>
+      </table>
+    </div>
+    <p>In 304, for example: ${s304.plan.removedIn3.toFixed(2)} cu in ÷ ${m304.roughIn3PerMin} =
+    ${s304.plan.roughMinutes.toFixed(3)} min roughing, ${e.finishPathIn} in ÷ ${m304.finishInPerMin} in a
+    min = ${s304.plan.finishMinutes.toFixed(3)} min finishing, plus ${e.nonCutMinutes} min =
+    ${s304.plan.minutesExact.toFixed(3)}, typed as ${s304.plan.minutesPerPart.toFixed(2)} min a block;
+    end mill wear ${usdCents(m304.toolCents)} × ${s304.plan.cutMinutes.toFixed(3)} ÷
+    ${m304.toolLifeMinutes} = ${usdCents(s304.plan.toolPerPartCents)} a block.</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">The block at ${qty(qMid)}, one column per material. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.</caption>
+        <thead><tr><th scope="col">Line</th>${all.map((m) => html`<th scope="col">${m.material.short}</th>`)}</tr></thead>
+        <tbody>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${all.map((m) => html`<td>${cell(mid(m))}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">Price each at every break, and line total.</caption>
+        <thead><tr><th scope="col">Material</th>${e.quantities.map((q) => html`<th scope="col">${qty(q)} ${plural(q)}</th>`)}</tr></thead>
+        <tbody>
+          ${all.map(
+            (m) =>
+              html`<tr><th scope="row">${m.material.short}</th>${m.quotes.map((q) => html`<td>${usdCents(q.break.unitPriceCents)} each, ${usdCents(q.break.totalCents)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+
+    <p>What the tables show:</p>
+    <ul>
+      <li><strong>No flat multiplier.</strong> The 304 block's line total is
+      ${ratio304.map((x) => x.toFixed(2)).join(", ")} times the aluminum one at ${qty(qSmall)},
+      ${qty(qMid)} and ${qty(qLarge)}. A shop that prices stainless as "aluminum × 3" is wrong in a
+      different direction at each break, and on another part the ratio could be far from 3.</li>
+      <li><strong>The end mills are a real line.</strong> In 304 the end mill wear is
+      ${usdCents(s304.plan.toolPerPartCents)} a block against ${usdCents(al.plan.toolPerPartCents)} in
+      aluminum, about ${Math.round(toolShare304)}% of the cost at ${qty(qMid)}. Left off, it comes
+      straight out of the margin on every part.</li>
+      <li><strong>303 is worth asking about.</strong> The same block in 303 is
+      ${usdCents(s303.quotes[1]?.break.unitPriceCents ?? 0)} each at ${qty(qMid)} against
+      ${usdCents(mid(s304).unitPriceCents)} in 304; 304 costs
+      ${ratio303.map((x) => `${Math.round((x - 1) * 100)}%`).join(", ")} more at the three breaks. If the
+      part is not welded and the customer's corrosion needs allow it, ask before you quote; never
+      substitute a grade without the customer's written approval.</li>
+      <li><strong>316 is the bar.</strong> Here 316 cuts a little slower than 304, but most of the
+      difference at ${qty(qLarge)} is the bar: ${usdCents(s316.quotes[2]?.break.materialCents ?? 0)}
+      against ${usdCents(s304.quotes[2]?.break.materialCents ?? 0)}. Re-quote 316 when the bar price
+      moves.</li>
+      <li><strong>The passivation lot minimum is the small order's problem.</strong> At ${qty(qSmall)}
+      and ${qty(qMid)} blocks the ${usdCents(e.passivation.lotChargeCents)} minimum is the whole
+      passivation charge; only at ${qty(qLarge)} does the per-part price take over.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on stainless jobs you win</h2>
+    <ul>
+      <li><strong>Aluminum times a number.</strong> The ratio moves with the quantity, the part's shape
+      and the grade; build the stainless quote from its own minutes, tools and bar.</li>
+      <li><strong>One "stainless" rate for every grade.</strong> 303 cuts differently from 304 and 316;
+      time each grade from your own jobs.</li>
+      <li><strong>Tool wear left off.</strong> End mills, drills and taps wear much faster in 304 and
+      316. Price the wear by the cutting minute, as above.</li>
+      <li><strong>Light, rubbing cuts.</strong> Work-hardening grades punish a tool that dwells or rubs;
+      a program written for aluminum feeds can burn tools and parts. Check the program before you trust
+      its cycle time.</li>
+      <li><strong>Passivation and certs forgotten.</strong> An outside passivation has a lot minimum and
+      adds days; a material cert or a passivation cert may be asked for as well. Put them on the
+      quote.</li>
+      <li><strong>Swapping the grade.</strong> Quoting 303 because it is cheaper to cut when the drawing
+      says 304 ships a non-conforming part; ask first, in writing.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not compute removal rates, tool life or machinability: you type the minutes a
+    part as an operation on your mill, as above, and can quote the block once per grade to compare.
+    What it does: each quote line carries the bar from your rate card priced by the pound with its
+    minimum, the mill and the bench each at its own rate, passivation as an outside service with its
+    lot minimum and its own markup, and the tool wear as a bought cost a part. Every quantity break
+    follows, every figure showing the rate it came from, and a line missing a time or a material is
+    blocked rather than priced as if it were free. Every material above is priced to the cent the app
+    gives for the same inputs, checked by a test in its code. You can
+    <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>The finish after machining:
+    <a class="link" href="${href(ctx, "/how-to-quote-passivation")}">how to quote passivation</a>; the
+    bar and its minimum:
+    <a class="link" href="${href(ctx, "/machining-material-cost")}">machining material cost</a>; the
+    whole machining quote:
+    <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to quote CNC machining</a>;
+    cycle times:
+    <a class="link" href="${href(ctx, "/how-to-estimate-cnc-machining-time")}">how to estimate CNC
+    machining time</a>; where the setup is spread:
+    <a class="link" href="${href(ctx, "/quantity-price-breaks")}">how to set quantity price
+    breaks</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering, metallurgical or financial advice, and the bar prices, removal rates, feeds, tool
+    lives, times, prices and rates in it are made up. Check every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next stainless job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
  * A guide aimed at the searches job shops and marking shops make ("how to quote laser marking", "laser
  * engraving cost per part", "laser marking pricing", "how to price laser engraving serial numbers",
  * "UID marking cost"). Method plus one made-up batch of customer-supplied anodized housings marked
@@ -10025,7 +10255,9 @@ export function materialCostGuidePage(ctx: RenderContext): Html {
     <p>For the rest of the price (setups, cycle time, outside processes and quantity breaks), see
     <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to quote a CNC machining job</a>
     and <a class="link" href="${href(ctx, "/how-to-estimate-cnc-machining-time")}">how to estimate CNC
-    machining time</a>.</p>
+    machining time</a>; one block priced in aluminum and three stainless grades:
+    <a class="link" href="${href(ctx, "/how-to-quote-stainless-steel-machining")}">how to quote stainless
+    steel machining</a>.</p>
     <p class="fineprint">This page explains a common estimating method. It is not engineering, accounting
     or financial advice, it does not quote metal prices, and the figures in it are made up. Check every
     quote before you send it.</p>
@@ -11585,6 +11817,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-broaching": broachingGuidePage,
   "/how-to-quote-honing": honingGuidePage,
   "/how-to-quote-gun-drilling": gunDrillingGuidePage,
+  "/how-to-quote-stainless-steel-machining": stainlessGuidePage,
   "/how-to-quote-plasma-cutting": plasmaGuidePage,
   "/how-to-quote-laser-cutting": laserGuidePage,
   "/how-to-quote-cnc-routing": routerGuidePage,

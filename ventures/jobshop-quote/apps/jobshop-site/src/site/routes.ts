@@ -413,6 +413,16 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: CONTENT_DATE,
     },
     {
+      path: "/how-to-quote-stainless-steel-machining",
+      label: "How to quote stainless steel machining",
+      title: `How to quote stainless steel machining: 303 vs 304 vs 316 · ${SITE_NAME}`,
+      description:
+        "Quote a stainless part: bar by weight, slower cuts, end mill wear, passivation, and the same block priced in 6061, 303, 304 and 316 at three quantities.",
+      changefreq: "monthly",
+      priority: 0.7,
+      lastmod: CONTENT_DATE,
+    },
+    {
       path: "/how-to-quote-laser-marking",
       label: "How to quote laser marking",
       title: `How to quote laser marking: cycle time and fixtures · ${SITE_NAME}`,

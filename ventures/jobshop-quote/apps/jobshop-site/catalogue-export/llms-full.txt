@@ -2711,6 +2711,8 @@ how to quote outside
 processing; for the turned parts before they are passivated,
 how to quote CNC turning and
 how to quote Swiss machining;
+for the machining itself by grade, how
+to quote stainless steel machining;
 for small steel parts plated in a barrel, how
 to quote plating; for steel parts blackened in bulk,
 how to quote black oxide; for lot charges in general,
@@ -6017,6 +6019,183 @@ The Early access plan is free and needs no card.
 
 Start free
 
+## How to quote stainless steel machining
+
+Source: https://marisstella.app/jobshop/how-to-quote-stainless-steel-machining
+
+Guide
+
+## How to quote stainless steel machining
+
+Stainless costs more to machine than aluminum for four reasons that add up
+differently at every quantity: the blank weighs about three times as much, the cutter goes slower,
+the end mills wear out in a fraction of the time, and the parts usually go out for passivation.
+And the grade matters: 303, 304 and 316 do not cut alike. Here is the method, one worked block
+quoted in 6061, 303, 304 and 316 at 10, 100 and 500
+blocks, and the mistakes that lose money on stainless jobs you win.
+
+### The method in six steps
+
+- Read the grade and the finish off the drawing. 303, 304, 304L, 316, 316L or
+a "300 series" callout; any passivation, electropolish or certification note; and whether the
+part is welded later, which can rule out 303. Quote the grade the drawing calls, not the one you
+would rather cut.
+
+- Weigh the blank in its own density. Same blank, about three times the
+aluminum's weight, at its own price a pound, with the cut-off and the supplier's minimum.
+
+- Time the cut from your own jobs in that grade. Roughing minutes = the volume
+removed ÷ your removal rate; finishing minutes = the finishing path ÷ your finishing feed. Use
+rates you have run in this grade on this machine, not aluminum's rates scaled by a guess.
+
+- Count the end mills. Tool wear a part = the end mill's price × the cutting
+minutes ÷ the cutting minutes one lasts in this grade. In aluminum it is pocket change; in 304
+it is a real line on the quote.
+
+- Add the setup, the deburr and the passivation. A first part run slower and
+checked, burrs that are tougher to take off, and an outside passivation with its lot minimum.
+
+- Price every quantity, and price the grade the customer could accept. The
+ratio to aluminum moves with the quantity, and if the drawing would allow 303 the saving is
+worth a question to the customer before you quote.
+
+### A worked example
+
+A manifold block milled from a 3 × 2 × 1.25
+in blank (7.50 cu in), finished at 4.2 cu in, so
+3.30 cu in comes off as chips; a 60 in finishing path;
+2.5 min a part of loading, tool changes and probing in every material.
+Every number here is made up to show the arithmetic; they are not typical bar
+prices, removal rates, feeds, tool lives, passivation prices or shop rates for any grade, machine
+or region. Use your own drawing and your own times.
+
+- Machines: the 3-axis vertical mill at $95.00 an
+hour, the bench at $60.00 an hour.
+
+- Passivation: sent out at $1.50 a part with a
+$150.00 lot minimum, marked up 15%.
+The aluminum block ships as machined.
+
+- Markup: 20% on material and on what is bought (the
+end mills), none on labor (the shop rates are taken to hold the margin already); a
+$200.00 minimum per line.
+
+What changes with the material. Minutes a block are rounded up to the hundredth and the tool wear up to the cent, as typed into the quote.
+Input6061303304316
+
+Blank weight, lb0.7312.1752.1752.175
+Bar a lb$4.50$5.00$4.50$6.50
+Roughing, cu in a min41.20.80.7
+Finishing feed, in a min40181211
+Cutting minutes2.336.089.1310.17
+Mill minutes a block4.838.5911.6312.67
+End mill lasts, cutting min6001809080
+End mill wear a block$0.24$2.03$6.09$7.63
+Setup, min45506060
+Deburr, min a block11.522
+Passivatednoyesyesyes
+
+In 304, for example: 3.30 cu in ÷ 0.8 =
+4.125 min roughing, 60 in ÷ 12 in a
+min = 5.000 min finishing, plus 2.5 min =
+11.625, typed as 11.63 min a block;
+end mill wear $60.00 × 9.125 ÷
+90 = $6.09 a block.
+
+The block at 100, one column per material. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line6061303304316
+
+Material$361.97$1,196.25$1,076.62$1,555.12Setups$71.25$79.17$95.00$95.00Run time$864.75$1,510.08$2,041.42$2,206.08Passivation (sent out)$0.00$150.00$150.00$150.00Bought (end mill wear)$24.00$203.00$609.00$763.00Cost$1,321.97$3,138.50$3,972.04$4,769.20Markup$77.19$302.35$359.62$486.12Price each$14.00$34.41$43.32$52.56Line total$1,400.00$3,441.00$4,332.00$5,256.00
+
+Price each at every break, and line total.
+Material10 blocks100 blocks500 blocks
+
+6061$22.07 each, $220.70$14.00 each, $1,400.00$13.43 each, $6,715.00303$57.06 each, $570.60$34.41 each, $3,441.00$33.78 each, $16,890.00304$67.40 each, $674.00$43.32 each, $4,332.00$42.56 each, $21,280.00316$76.63 each, $766.30$52.56 each, $5,256.00$51.80 each, $25,900.00
+
+What the tables show:
+
+- No flat multiplier. The 304 block's line total is
+3.05, 3.09, 3.17 times the aluminum one at 10,
+100 and 500. A shop that prices stainless as "aluminum × 3" is wrong in a
+different direction at each break, and on another part the ratio could be far from 3.
+
+- The end mills are a real line. In 304 the end mill wear is
+$6.09 a block against $0.24 in
+aluminum, about 15% of the cost at 100. Left off, it comes
+straight out of the margin on every part.
+
+- 303 is worth asking about. The same block in 303 is
+$34.41 each at 100 against
+$43.32 in 304; 304 costs
+18%, 26%, 26% more at the three breaks. If the
+part is not welded and the customer's corrosion needs allow it, ask before you quote; never
+substitute a grade without the customer's written approval.
+
+- 316 is the bar. Here 316 cuts a little slower than 304, but most of the
+difference at 500 is the bar: $7,775.63
+against $5,383.13. Re-quote 316 when the bar price
+moves.
+
+- The passivation lot minimum is the small order's problem. At 10
+and 100 blocks the $150.00 minimum is the whole
+passivation charge; only at 500 does the per-part price take over.
+
+### Mistakes that lose money on stainless jobs you win
+
+- Aluminum times a number. The ratio moves with the quantity, the part's shape
+and the grade; build the stainless quote from its own minutes, tools and bar.
+
+- One "stainless" rate for every grade. 303 cuts differently from 304 and 316;
+time each grade from your own jobs.
+
+- Tool wear left off. End mills, drills and taps wear much faster in 304 and
+316. Price the wear by the cutting minute, as above.
+
+- Light, rubbing cuts. Work-hardening grades punish a tool that dwells or rubs;
+a program written for aluminum feeds can burn tools and parts. Check the program before you trust
+its cycle time.
+
+- Passivation and certs forgotten. An outside passivation has a lot minimum and
+adds days; a material cert or a passivation cert may be asked for as well. Put them on the
+quote.
+
+- Swapping the grade. Quoting 303 because it is cheaper to cut when the drawing
+says 304 ships a non-conforming part; ask first, in writing.
+
+### Doing it in Job Shop Quote
+
+Job Shop Quote does not compute removal rates, tool life or machinability: you type the minutes a
+part as an operation on your mill, as above, and can quote the block once per grade to compare.
+What it does: each quote line carries the bar from your rate card priced by the pound with its
+minimum, the mill and the bench each at its own rate, passivation as an outside service with its
+lot minimum and its own markup, and the tool wear as a bought cost a part. Every quantity break
+follows, every figure showing the rate it came from, and a line missing a time or a material is
+blocked rather than priced as if it were free. Every material above is priced to the cent the app
+gives for the same inputs, checked by a test in its code. You can
+see how a quote is built.
+
+The finish after machining:
+how to quote passivation; the
+bar and its minimum:
+machining material cost; the
+whole machining quote:
+how to quote CNC machining;
+cycle times:
+how to estimate CNC
+machining time; where the setup is spread:
+how to set quantity price
+breaks.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering, metallurgical or financial advice, and the bar prices, removal rates, feeds, tool
+lives, times, prices and rates in it are made up. Check every quote before you send it.
+
+### Quote your next stainless job this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
 ## How to quote laser marking
 
 Source: https://marisstella.app/jobshop/how-to-quote-laser-marking
@@ -8222,7 +8401,9 @@ charges in the table are the ones the app gives for the same inputs, checked by 
 For the rest of the price (setups, cycle time, outside processes and quantity breaks), see
 how to quote a CNC machining job
 and how to estimate CNC
-machining time.
+machining time; one block priced in aluminum and three stainless grades:
+how to quote stainless
+steel machining.
 
 This page explains a common estimating method. It is not engineering, accounting
 or financial advice, it does not quote metal prices, and the figures in it are made up. Check every
@@ -9455,6 +9636,7 @@ Reading RFQ emails and PDF drawings with AI is built but not switched on in the 
 - How to quote broaching
 - How to quote honing
 - How to quote gun drilling
+- How to quote stainless steel machining
 - How to set quantity price breaks
 - How to quote an assembly
 - How to quote a blanket order
