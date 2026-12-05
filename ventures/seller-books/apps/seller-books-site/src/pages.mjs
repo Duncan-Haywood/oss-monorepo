@@ -6449,7 +6449,7 @@ function costOfGoodsSold() {
     .join("\n");
   const body = `<section class="wrap">
   <h1>${esc(title)}</h1>
-  <p class="lead">Cost of goods sold is not what you spent on inventory this year. It is the cost of what sold: what you started the year with, plus what you bought, minus what was still on the shelves at the end. On Schedule C it is Part III, lines 35 to 42.</p>
+  <p class="lead">Cost of goods sold is not what you spent on inventory this year. It is the cost of what sold: what you started the year with, plus what you bought, minus what was still on the shelves at the end. On Schedule C it is Part III, lines 35 to 42. Where it sits in the whole year's figures, from sales to net profit: <a href="${href("/reseller-profit-and-loss")}">profit and loss statement for resellers</a>.</p>
   <h2>Part III, line by line</h2>
   <p>The line names are the form's own, as reproduced in <a href="${IRS_PUB_334}">IRS Publication 334</a>, chapter 6. What goes in each is how a reseller usually fills it.</p>
   <div class="table-scroll"><table>
@@ -15824,6 +15824,7 @@ export function allPages() {
     shippingCosts(),
     resellerFeesCompared(),
     yearEndInventoryCount(),
+    resellerProfitAndLoss(),
     inventorySpreadsheet(),
     sellThrough(),
     depositCheck(),
@@ -15853,4 +15854,308 @@ export function allPages() {
     thanks(),
     notFound(),
   ];
+}
+
+// /reseller-profit-and-loss: the search a reseller makes for a P&L ("profit and loss statement for a
+// reselling business", "reseller P&L template", "how to calculate profit reselling"). One invented shop's
+// 2025 year, laid out as a P&L and mapped to its Schedule C lines, next to the "payouts minus what I spent"
+// figure most sellers start from. No new outside source: the Schedule C instructions as quoted on the cost
+// of goods page and the 2025 IRS mileage rate already on the mileage page (MILEAGE_RATES).
+// test/reseller-profit-and-loss.test.mjs runs the same shop through the app's buildScheduleC, so the page's
+// figures are the app's.
+export const PNL_YEAR = 2025;
+/** The shop's sales for the year, totalled (the app keeps them order by order). */
+export const PNL_SALES = {
+  itemCents: 1_840_000,
+  shippingChargedCents: 160_000,
+  refundCents: 65_000,
+  finalValueFeeCents: 238_000,
+  promotedFeeCents: 31_000,
+  shippingLabelCents: 172_000,
+};
+/** Costs that are not marketplace charges on a sale. */
+export const PNL_COSTS = {
+  storeSubscriptionCents: 26_400,
+  suppliesCents: 18_000,
+  businessMiles: 1200,
+};
+/** Stock, in groups: what was on hand at the start, what was bought, what sold and what is left. */
+export const PNL_STOCK = [
+  {
+    id: "opening-sold",
+    label: "Bought in 2024, sold in 2025",
+    acquiredDate: "2024-11-15",
+    costCents: 210_000,
+    status: "sold",
+    disposedDate: "2025-03-01",
+  },
+  {
+    id: "opening-left",
+    label: "Bought in 2024, still unsold",
+    acquiredDate: "2024-10-02",
+    costCents: 45_000,
+    status: "in_stock",
+    disposedDate: null,
+  },
+  {
+    id: "bought-sold",
+    label: "Bought in 2025, sold in 2025",
+    acquiredDate: "2025-04-10",
+    costCents: 590_000,
+    status: "sold",
+    disposedDate: "2025-09-20",
+  },
+  {
+    id: "bought-left",
+    label: "Bought in 2025, still unsold",
+    acquiredDate: "2025-10-18",
+    costCents: 175_000,
+    status: "in_stock",
+    disposedDate: null,
+  },
+  {
+    id: "bought-kept",
+    label: "Bought in 2025, kept for yourself",
+    acquiredDate: "2025-06-05",
+    costCents: 15_000,
+    status: "personal_use",
+    disposedDate: "2025-08-01",
+  },
+];
+export const pnlMileageRateCents = () =>
+  MILEAGE_RATES.find((r) => r.from === `${PNL_YEAR}-01-01` && r.to === `${PNL_YEAR}-12-31`).cents;
+
+/** The shop's P&L, worked the way the app's Schedule C worksheet does (the test checks it against it). */
+export function resellerPnl(s = PNL_SALES, c = PNL_COSTS, stock = PNL_STOCK, year = PNL_YEAR) {
+  const start = `${year - 1}-12-31`;
+  const end = `${year}-12-31`;
+  const inYear = (d) => d > start && d <= end;
+  const onHand = (i, day) => i.acquiredDate <= day && !(i.disposedDate && i.disposedDate <= day);
+  const sum = (f) => stock.filter(f).reduce((t, i) => t + i.costCents, 0);
+  const grossSales = s.itemCents + s.shippingChargedCents;
+  const netSales = grossSales - s.refundCents;
+  const opening = sum((i) => onHand(i, start));
+  const purchases = sum((i) => inYear(i.acquiredDate));
+  const personal = sum(
+    (i) => i.status === "personal_use" && i.disposedDate && inYear(i.disposedDate),
+  );
+  const closing = sum((i) => onHand(i, end));
+  const cogs = opening + purchases - personal - closing;
+  const grossProfit = netSales - cogs;
+  const car = Math.round(c.businessMiles * pnlMileageRateCents());
+  const other = s.shippingLabelCents + c.storeSubscriptionCents;
+  const expenses = s.promotedFeeCents + car + s.finalValueFeeCents + c.suppliesCents + other;
+  const netProfit = grossProfit - expenses;
+  // What most sellers start from: money in from payouts less every dollar out, stock included.
+  const payouts =
+    grossSales - s.refundCents - s.finalValueFeeCents - s.promotedFeeCents - s.shippingLabelCents;
+  const cashSpent = purchases + c.storeSubscriptionCents + c.suppliesCents;
+  const cashView = payouts - cashSpent;
+  return {
+    grossSales,
+    netSales,
+    opening,
+    purchases,
+    personal,
+    closing,
+    cogs,
+    grossProfit,
+    car,
+    other,
+    expenses,
+    netProfit,
+    payouts,
+    cashSpent,
+    cashView,
+    lines: {
+      1: grossSales,
+      2: s.refundCents,
+      3: netSales,
+      4: cogs,
+      5: grossProfit,
+      7: grossProfit,
+      8: s.promotedFeeCents,
+      9: car,
+      10: s.finalValueFeeCents,
+      22: c.suppliesCents,
+      "27b": other,
+      28: expenses,
+      31: netProfit,
+      35: opening,
+      36: purchases - personal,
+      41: closing,
+      42: cogs,
+    },
+  };
+}
+
+function resellerProfitAndLoss() {
+  const path = "/reseller-profit-and-loss";
+  const title = "Profit and loss statement for resellers";
+  const description =
+    "How to lay out a reseller's P&L: sales, refunds, cost of goods, fees, shipping and mileage, one shop's year worked line by line and matched to Schedule C.";
+  const s = PNL_SALES;
+  const c = PNL_COSTS;
+  const p = resellerPnl();
+  const rate = pnlMileageRateCents();
+  const row = (label, cents, { line = "", strong = false, minus = false } = {}) =>
+    `        <tr${strong ? ' class="total"' : ""}><th scope="row">${strong ? `<strong>${esc(label)}</strong>` : esc(label)}</th><td class="n">${minus ? "−" : ""}${dollars(cents)}</td><td>${esc(line)}</td></tr>`;
+  const pnlRows = [
+    row("Item sales", s.itemCents, { line: "1" }),
+    row("Shipping charged to buyers", s.shippingChargedCents, { line: "1" }),
+    row("Refunds to buyers", s.refundCents, { line: "2", minus: true }),
+    row("Net sales", p.netSales, { line: "3", strong: true }),
+    row("Cost of goods sold", p.cogs, { line: "4 (Part III, line 42)", minus: true }),
+    row("Gross profit", p.grossProfit, { line: "5 and 7", strong: true }),
+    row("Marketplace selling fees", s.finalValueFeeCents, { line: "10", minus: true }),
+    row("Promoted listing fees", s.promotedFeeCents, { line: "8", minus: true }),
+    row("Shipping labels", s.shippingLabelCents, { line: "27b (Part V)", minus: true }),
+    row("Store subscription", c.storeSubscriptionCents, { line: "27b (Part V)", minus: true }),
+    row("Mailers, tape and labels", c.suppliesCents, { line: "22", minus: true }),
+    row(
+      `Mileage, ${c.businessMiles.toLocaleString("en-US")} business miles at ${rate} cents`,
+      p.car,
+      { line: "9", minus: true },
+    ),
+    row("Total expenses", p.expenses, { line: "28", strong: true, minus: true }),
+    row("Net profit", p.netProfit, { line: "31", strong: true }),
+  ].join("\n");
+  const stockRows = PNL_STOCK.map(
+    (i) =>
+      `        <tr><th scope="row">${esc(i.label)}</th><td class="n">${dollars(i.costCents)}</td></tr>`,
+  ).join("\n");
+  const cogsRows = [
+    ["35", "Stock on hand at the start of the year, at cost", p.opening],
+    ["36", "Purchases, less the item kept for yourself", p.purchases - p.personal],
+    ["41", "Stock on hand at the end of the year, at cost", p.closing],
+    ["42", "Cost of goods sold (35 + 36 − 41)", p.cogs],
+  ]
+    .map(
+      ([n, label, v]) =>
+        `        <tr><th scope="row">${n}</th><td>${esc(label)}</td><td class="n">${dollars(v)}</td></tr>`,
+    )
+    .join("\n");
+  const gap = p.cashView - p.netProfit;
+  const cogsGap = p.cogs - p.purchases;
+  const faqs = [
+    {
+      q: "What goes on a profit and loss statement for a reselling business?",
+      a: `Sales (including the shipping buyers paid you), less refunds, is net sales. Less the cost of the items that sold is gross profit. Less the costs of selling (marketplace fees, ad fees, shipping labels, supplies, subscriptions, mileage) is net profit. For a sole proprietor that net profit is the figure on Schedule C line 31.`,
+    },
+    {
+      q: "Is the money I spend on inventory an expense?",
+      a: `Not in the year you buy it, if you keep an inventory. It goes into cost of goods sold when the item sells; what is still unsold on December 31 is closing inventory (line 41) and comes off next year. In the shop on this page, ${dollars(p.closing)} of stock is still on the shelf, so it is not part of 2025's costs. The Schedule C instructions also allow a small business to choose not to keep an inventory: “${NO_INVENTORY_QUOTE}” Which applies to you is a question for your tax preparer.`,
+    },
+    {
+      q: "Should I use my payouts as my sales figure?",
+      a: `No. A payout is what is left after the marketplace took its fees, the label and the refunds. Gross sales go on line 1 and the fees go on their own lines, so the 1099-K (which reports the gross) and your return can be matched. In this shop the payouts were ${dollars(p.payouts)} against ${dollars(p.grossSales)} of gross sales.`,
+    },
+    {
+      q: "Do I need a monthly P&L, or just one for the year?",
+      a: `The tax return needs the year. A month-by-month view is how you see which months and which platforms make money, and it helps with quarterly estimated tax. ${SITE_NAME} shows both from the same records.`,
+    },
+    {
+      q: "Can I use this P&L for a loan or a rental application?",
+      a: `A lender or landlord sets what it accepts; many ask for the tax return itself, or for a statement prepared or reviewed by an accountant. A P&L that matches your Schedule C line for line is easier to explain, but ask the lender what it needs.`,
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">A reseller's profit is not payouts minus what you spent. Stock you bought but have not sold is not a cost yet, the fees inside a payout are, and the miles to the thrift store count too. A profit and loss statement puts each in its place, and for a sole proprietor it is the same arithmetic as Schedule C.</p>
+  <h2>The layout</h2>
+  <ol>
+    <li><strong>Net sales:</strong> item sales plus the shipping buyers paid you, less refunds (Schedule C lines 1 to 3).</li>
+    <li><strong>Cost of goods sold:</strong> what the items that sold cost you, worked from inventory at the start of the year, purchases and inventory at the end (line 4, from Part III; <a href="${href("/cost-of-goods-sold")}">cost of goods sold for resellers</a> goes line by line).</li>
+    <li><strong>Gross profit:</strong> net sales less cost of goods (line 5).</li>
+    <li><strong>Expenses:</strong> marketplace fees (line 10), promoted listing fees (line 8), shipping labels and subscriptions (Part V, line 27b), supplies (line 22), mileage (line 9) and the rest (<a href="${href("/reseller-tax-deductions")}">reseller tax deductions</a>).</li>
+    <li><strong>Net profit:</strong> gross profit less expenses (line 31), the figure self-employment tax and income tax start from.</li>
+  </ol>
+  <h2>One shop's ${PNL_YEAR}</h2>
+  <div class="worked">
+    <p class="muted">An invented shop selling on one marketplace, totalled for the year. Mileage is priced at the IRS standard rate for ${PNL_YEAR}, ${rate} cents a mile (<a href="${href("/mileage-deduction")}">mileage deduction</a>).</p>
+    <div class="table-scroll"><table>
+      <caption>Profit and loss, January 1 to December 31, ${PNL_YEAR}</caption>
+      <thead><tr><th scope="col">Item</th><th scope="col" class="n">Amount</th><th scope="col">Schedule C line</th></tr></thead>
+      <tbody>
+${pnlRows}
+      </tbody>
+    </table></div>
+    <p>The stock behind cost of goods sold, at what it cost:</p>
+    <div class="table-scroll"><table>
+      <caption>Stock in ${PNL_YEAR}, by group</caption>
+      <thead><tr><th scope="col">Group</th><th scope="col" class="n">Cost</th></tr></thead>
+      <tbody>
+${stockRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Schedule C Part III, ${PNL_YEAR}</caption>
+      <thead><tr><th scope="col">Line</th><th scope="col">What</th><th scope="col" class="n">Amount</th></tr></thead>
+      <tbody>
+${cogsRows}
+      </tbody>
+    </table></div>
+  </div>
+  <h2>Payouts minus spending gives a different number</h2>
+  <p>The same year worked the quick way: payouts of ${dollars(p.payouts)} (gross sales less refunds, fees, promoted fees and labels), less ${dollars(p.cashSpent)} spent on stock, the subscription and supplies, is ${dollars(p.cashView)}. The P&L says ${dollars(p.netProfit)}, ${dollars(Math.abs(gap))} ${gap > 0 ? "less" : "more"}. Two things make the difference here:</p>
+  <ul>
+    <li><strong>Stock is counted when it sells, not when it is bought.</strong> Cost of goods sold is ${dollars(p.cogs)}, against ${dollars(p.purchases)} of purchases: the ${dollars(p.opening)} of stock carried in from 2024 came in, the ${dollars(p.closing)} still on the shelf went out to next year, and the ${dollars(p.personal)} item the seller kept was never a business cost. Net, cost of goods is ${dollars(Math.abs(cogsGap))} ${cogsGap > 0 ? "more" : "less"} than the ${dollars(p.purchases)} spent on stock. In a year you stock up, the quick figure understates profit; in a year you sell down, it overstates it.</li>
+    <li><strong>The miles were never paid out of the business account,</strong> so the quick figure leaves out ${dollars(p.car)} of mileage.</li>
+  </ul>
+  <p>A net profit that is wrong in either direction carries into self-employment tax and income tax (<a href="${href("/self-employment-tax")}">self-employment tax for resellers</a>, <a href="${href("/quarterly-estimated-tax")}">quarterly estimated tax</a>).</p>
+  <h2>A P&L in ${esc(SITE_NAME)}</h2>
+  <p>Import each platform's payout or order report and ${esc(SITE_NAME)} splits every sale into the item price, shipping charged, refunds and each kind of fee, and links the sale to the stock item it came from, so cost of goods follows the sale. The Profit &amp; loss page shows revenue, fees and postage, cost of goods and net profit for any date range, by platform and by month, with the sales ledger behind it as a CSV. The <a href="${href("/schedule-c-worksheet")}">Schedule C worksheet</a> lays the same records out on the form's lines, Part III included, for you or your preparer. Already reconciling payouts in a spreadsheet? <a href="${href("/reconcile-payouts")}">Reconciling payouts</a> shows how the deposits tie back to the sales.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  <p class="muted">Line numbers are from the 2025 Schedule C (<a href="${IRS_SCHEDULE_C}">IRS Schedule C page</a>); where a cost belongs (for example, shipping labels as other expenses or in cost of goods) can be a choice you and your preparer make. The shop is invented; <code>test/reseller-profit-and-loss.test.mjs</code> runs it through the app's own Schedule C worksheet.</p>
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "pnl" })}</div>`;
+  const text = `# ${title}
+
+A reseller's profit is not payouts minus spending. A P&L counts stock when it sells, fees on their own lines and mileage too; for a sole proprietor it is Schedule C's arithmetic.
+
+## The layout
+
+1. Net sales: item sales + shipping charged − refunds (lines 1 to 3).
+2. Cost of goods sold (line 4, from Part III: 35 + 36 − 41).
+3. Gross profit (line 5).
+4. Expenses: marketplace fees (10), promoted fees (8), labels and subscriptions (27b), supplies (22), mileage (9).
+5. Net profit (line 31).
+
+## One invented shop's ${PNL_YEAR}
+
+${mdList([
+  `Item sales ${dollars(s.itemCents)}; shipping charged ${dollars(s.shippingChargedCents)}; refunds ${dollars(s.refundCents)}; net sales ${dollars(p.netSales)}`,
+  `Cost of goods sold ${dollars(p.cogs)} (opening ${dollars(p.opening)}, purchases less personal use ${dollars(p.purchases - p.personal)}, closing ${dollars(p.closing)}); gross profit ${dollars(p.grossProfit)}`,
+  `Fees ${dollars(s.finalValueFeeCents)}; promoted ${dollars(s.promotedFeeCents)}; labels ${dollars(s.shippingLabelCents)}; subscription ${dollars(c.storeSubscriptionCents)}; supplies ${dollars(c.suppliesCents)}; mileage ${dollars(p.car)} (${c.businessMiles} miles at ${rate} cents)`,
+  `Total expenses ${dollars(p.expenses)}; net profit ${dollars(p.netProfit)}`,
+  `Payouts minus spending: ${dollars(p.payouts)} − ${dollars(p.cashSpent)} = ${dollars(p.cashView)}`,
+])}
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Reseller profit and loss", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
 }
