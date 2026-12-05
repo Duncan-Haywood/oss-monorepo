@@ -1,0 +1,373 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01EhTJVLWufirD7TswFnzvvg",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T18:55:46Z",
+  "ended": "2026-12-05T18:56:18Z",
+  "wall_minutes": 6.15,
+  "tokens_in": 2800505,
+  "tokens_out": 17131,
+  "cost_usd": 1.4687,
+  "tool_calls": 35,
+  "task": "redteam: payapps certified payroll exports (wa-cpr.ts) and schedule summary (schedule.ts)",
+  "projects": [
+    "payapps"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21679",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 11,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [],
+  "deviations": [
+    {
+      "file": "prompts/goals.md",
+      "why": "No post: a red-team fix to a default guess in five exports is too small for a customer post, and the CLAUDE.md writing rule asks for consolidated posts rather than one per PR",
+      "did": "PR body and record carry the write-up",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Guard added (step 4/4b): fringe-words.ts PENSION_PLAN_WORDS shared by the WA/CA/NY/NJ/IL fringe guessers, plus fringe-words.test.ts, which runs every state's guesser over the same union-local and 401(k) cases. On its first run against the old code, 5 of its 6 tests failed. PR #21650 (open, same day) also touches wa-cpr.ts but not this regex.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/schedule.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/schedule.test.ts src/shared/calendar-rollover.test.ts src/shared/daily-reports.test.ts src/shared/federal-holidays.test.ts src/shared/schedule-holidays.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 762301914,
+        "commit": "6aa46378f",
+        "sites": 159,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/schedule.ts",
+            "line": 69,
+            "col": 36,
+            "operator": "const-plus-one",
+            "before": "export const MAX_COMPANY_HOLIDAYS = 200;",
+            "after": "export const MAX_COMPANY_HOLIDAYS = 201;",
+            "line_text": "export const MAX_COMPANY_HOLIDAYS = 200;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "schedule.test.ts pins MAX_COMPANY_HOLIDAYS at 200 (the documented few years of a dozen a year)"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/schedule.ts",
+            "line": 125,
+            "col": 43,
+            "operator": "const-plus-one",
+            "before": "new Date(start).toISOString().slice(0, 10) !== from ||",
+            "after": "new Date(start).toISOString().slice(0, 11) !== from ||",
+            "line_text": "    new Date(start).toISOString().slice(0, 10) !== from ||",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/schedule.ts",
+            "line": 168,
+            "col": 26,
+            "operator": "eq-flip",
+            "before": "if (a.predecessorNumber === null) return null;",
+            "after": "if (a.predecessorNumber !== null) return null;",
+            "line_text": "  if (a.predecessorNumber === null) return null;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/schedule.ts",
+            "line": 268,
+            "col": 14,
+            "operator": "or-to-and",
+            "before": "if (!target || workdays === 0) return { moved: [], skippedDone: [] };",
+            "after": "if (!target && workdays === 0) return { moved: [], skippedDone: [] };",
+            "line_text": "  if (!target || workdays === 0) return { moved: [], skippedDone: [] };",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/schedule.ts",
+            "line": 353,
+            "col": 16,
+            "operator": "const-plus-one",
+            "before": "notStarted: 0,",
+            "after": "notStarted: 1,",
+            "line_text": "    notStarted: 0,",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/schedule.ts",
+            "line": 357,
+            "col": 15,
+            "operator": "const-plus-one",
+            "before": "conflicts: 0,",
+            "after": "conflicts: 1,",
+            "line_text": "    conflicts: 0,",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/schedule.ts",
+            "line": 378,
+            "col": 73,
+            "operator": "const-plus-one",
+            "before": "if (weight > 0) s.percentComplete = Math.floor((doneWeight / weight) * 100);",
+            "after": "if (weight > 0) s.percentComplete = Math.floor((doneWeight / weight) * 101);",
+            "line_text": "  if (weight > 0) s.percentComplete = Math.floor((doneWeight / weight) * 100);",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "schedule.test.ts: a schedule with every activity done summarizes to exactly 100%"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/schedule.ts",
+            "line": 441,
+            "col": 66,
+            "operator": "lt-to-le",
+            "before": "return activityStatus(a, today) === \"late_finish\" && a.finishOn < today ? today : a.finishOn;",
+            "after": "return activityStatus(a, today) === \"late_finish\" && a.finishOn <= today ? today : a.finishOn;",
+            "line_text": "  return activityStatus(a, today) === \"late_finish\" && a.finishOn < today ? today : a.finishOn;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "barEnd: late_finish already means finishOn < today, and when finishOn == today both branches return the same date; no output can differ"
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/wa-cpr.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 100772236,
+        "commit": "6aa46378f",
+        "sites": 124,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 1,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 97,
+            "col": 39,
+            "operator": "const-plus-one",
+            "before": "stepBeginHours: z.number().int().min(0).nullable().default(null),",
+            "after": "stepBeginHours: z.number().int().min(1).nullable().default(null),",
+            "line_text": "  stepBeginHours: z.number().int().min(0).nullable().default(null),",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "wa-cpr.test.ts: a step beginning at hour 0 is valid and written as 0"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 139,
+            "col": 22,
+            "operator": "const-plus-one",
+            "before": "if (/pension|retire|401|annuit/.test(s)) return \"pension\";",
+            "after": "if (/pension|retire|402|annuit/.test(s)) return \"pension\";",
+            "line_text": "  if (/pension|retire|401|annuit/.test(s)) return \"pension\";",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "wa-cpr.test.ts and fringe-words.test.ts: '401(k) plan' and '401k' guess pension. The regex moved to fringe-words.ts (PENSION_PLAN_WORDS); 401->402 re-applied by hand there and the suites fail."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 299,
+            "col": 40,
+            "operator": "neq-flip",
+            "before": "for (const i of wh.issues) if (i.code !== \"full-ssn\" && i.where !== \"Statement\") issues.push(i);",
+            "after": "for (const i of wh.issues) if (i.code === \"full-ssn\" && i.where !== \"Statement\") issues.push(i);",
+            "line_text": "  for (const i of wh.issues) if (i.code !== \"full-ssn\" && i.where !== \"Statement\") issues.push(i);",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "wa-cpr.test.ts: the WH-347's 'Deductions are more than gross pay' error passes through, the full-SSN one does not"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 347,
+            "col": 23,
+            "operator": "const-plus-one",
+            "before": "if (!/^\\d{5}(?:-\\d{4})?$/.test(wa.zip)) err(who, \"Enter the ZIP code as 12345 or 12345-6789\");",
+            "after": "if (!/^\\d{5}(?:-\\d{5})?$/.test(wa.zip)) err(who, \"Enter the ZIP code as 12345 or 12345-6789\");",
+            "line_text": "    if (!/^\\d{5}(?:-\\d{4})?$/.test(wa.zip)) err(who, \"Enter the ZIP code as 12345 or 12345-6789\");",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 391,
+            "col": 30,
+            "operator": "le-to-lt",
+            "before": "if (ot && r.otRateCents <= 0) err(where, \"Enter the overtime rate for the overtime hours\");",
+            "after": "if (ot && r.otRateCents < 0) err(where, \"Enter the overtime rate for the overtime hours\");",
+            "line_text": "      if (ot && r.otRateCents <= 0) err(where, \"Enter the overtime rate for the overtime hours\");",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "wa-cpr.test.ts: overtime hours at an overtime rate of 0 get L&I's own error"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 408,
+            "col": 58,
+            "operator": "const-plus-one",
+            "before": "tooLong(where, \"apprentice ID\", row.apprenticeId, 50);",
+            "after": "tooLong(where, \"apprentice ID\", row.apprenticeId, 51);",
+            "line_text": "        tooLong(where, \"apprentice ID\", row.apprenticeId, 50);",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "wa-cpr.test.ts: a 50-character apprentice ID passes, 51 errors"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 472,
+            "col": 27,
+            "operator": "gt-to-ge",
+            "before": "if (w.otherNote.length > WA_MAX_DEDUCTION_NAME && w.otherCents > 0) {",
+            "after": "if (w.otherNote.length >= WA_MAX_DEDUCTION_NAME && w.otherCents > 0) {",
+            "line_text": "    if (w.otherNote.length > WA_MAX_DEDUCTION_NAME && w.otherCents > 0) {",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "wa-cpr.test.ts: a 50-character deduction note gets no cut warning, 51 does"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
+            "line": 475,
+            "col": 25,
+            "operator": "const-plus-one",
+            "before": "if ((cw?.netCents ?? 0) < 0) err(who, \"Net pay is below zero\");",
+            "after": "if ((cw?.netCents ?? 1) < 0) err(who, \"Net pay is below zero\");",
+            "line_text": "    if ((cw?.netCents ?? 0) < 0) err(who, \"Net pay is below zero\");",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "`?? 0` vs `?? 1` inside `< 0`: both defaults are non-negative, so the comparison is false either way"
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/payapps/apps/payapps/src/shared/{wa-cpr,ca-ecpr,ny-cpr,nj-cpr,il-ctp}.ts",
+        "issue": "guessWaBenefitType matched a bare '401' as pension, so a fringe plan named for a union local numbered 401 (e.g. 'IBEW Local 401 Training Trust', 'UA Local 1401 Vacation Fund') defaulted to L&I benefit type 'pension' on the WA certified payroll XML, filing the training/vacation credit in hourlyPensionRateAmt. Now only '401(k)'/'401k' implies pension. The same bare-401 regex was copied into ca-ecpr.ts, ny-cpr.ts, nj-cpr.ts and il-ctp.ts (IL and NJ check pension before health/vacation, so 'Laborers Local 401 Health and Welfare' became a pension in IL); all five now share PENSION_PLAN_WORDS in fringe-words.ts, with fringe-words.test.ts over every state's guesser (5 of 6 tests failed on the old code).",
+        "patched": true
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "850db883-373f-5bf2-a436-cd6d214883a0",
+    "transcripts": 1,
+    "first": "2026-12-05T18:55:46Z",
+    "last": "2026-12-05T19:01:55Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 35,
+        "input": 68,
+        "output": 17131,
+        "thinking": 3269,
+        "cache_read": 2727908,
+        "cache_write_5m": 0,
+        "cache_write_1h": 72529,
+        "api_equivalent_usd": 1.4687,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 35,
+      "input": 68,
+      "output": 17131,
+      "thinking": 3269,
+      "cache_read": 2727908,
+      "cache_write_5m": 0,
+      "cache_write_1h": 72529,
+      "api_equivalent_usd": 1.4687,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.974,
+    "tool_calls": 35,
+    "tools": {
+      "Bash": 35
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.15,
+      "active_minutes": 6.15,
+      "model_minutes": 2.67,
+      "tool_minutes": 3.49,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
