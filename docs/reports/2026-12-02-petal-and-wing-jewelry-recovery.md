@@ -82,3 +82,12 @@ view has a "Flip" button.
 - Replace the planning exchange rate with the day's rate when quoting; add VAT
   once the business is registered (`config.json` `vatRegistered`).
 - UK delivery prices: none are stated until the owner picks a service.
+
+## Name and path (2026-12-05)
+
+The owner asked for every mention of the earlier brand name removed. The brand
+is Petal & Wing again, the folder is `ventures/petal-and-wing/` and the site
+path `/petal-and-wing/`. The path used from 2026-12-02 to 2026-12-05 301s here
+(`platform/pages/cloudflare/router.mjs`, `MOVED_DIRS`); its old folder keeps
+only `RETIRED.md`, `NOT-A-VENTURE` and the `LICENSE` it was published under,
+which `check_venture_regression.py` and the risk review require.
