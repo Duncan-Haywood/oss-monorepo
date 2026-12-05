@@ -181,6 +181,20 @@ class TouchedTest(unittest.TestCase):
         self.assertIn("mark-fixed", text)
         self.assertEqual(m.touched_lines([]), [])
 
+    def test_matches_filtering_the_whole_queue_on_the_real_corpus(self):
+        # `touched` keeps the touched subjects' audits before `queue` classifies (2026-12-05 speed-up); the rows must
+        # be what filtering the whole queue gives, re-audits and same-date ordering included.
+        audits = q.load_audits()
+        subjects = sorted({a["subject"] for a in audits if a.get("subject")})
+        for severity in ("low", "high"):
+            full = m.queue(audits, severity)
+            cases = [[s] for s in subjects] + [[f"{s}/deep/file.py", "README.md"] for s in subjects[::7]]
+            cases.append(subjects[::5] + ["portfolio/quality/audits/x.json", "platform/ci/x.py"])
+            for paths in cases:
+                kept = [p for p in paths if not p.startswith("portfolio/quality/")]
+                want = [r for r in full if any(p == r["subject"] or p.startswith(r["subject"] + "/") for p in kept)]
+                self.assertEqual(m.touched(audits, paths, severity), want, (severity, paths[:3]))
+
 
 class FixLoopTest(unittest.TestCase):
     """Reflection 2 (2026-11-17): fixes were recorded but never re-checked, and the mutation share saturated."""

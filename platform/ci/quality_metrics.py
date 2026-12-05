@@ -437,8 +437,14 @@ def touched(audits: list[dict], paths, severity: str = "low") -> list[dict]:
     paths = [p for p in paths if not p.startswith("portfolio/quality/")]
     if not paths:
         return []
-    return [r for r in queue(audits, severity)
-            if any(p == r["subject"] or p.startswith(r["subject"] + "/") for p in paths)]
+
+    def under(subject) -> bool:
+        return any(p == subject or p.startswith(f"{subject}/") for p in paths)
+
+    # Keep only the touched subjects' audits before `queue` classifies every defect: `queue` keeps each subject's
+    # latest audit and sorts rows by a key the filter leaves alone, so the rows are the same and the regex taxonomy
+    # runs over a handful of defects instead of ~3,000 (2026-12-05, workflow-runner-tests-perf-2026-12-05.md).
+    return queue([a for a in audits if under(a.get("subject"))], severity)
 
 
 def touched_lines(rows: list[dict], limit: int = 12) -> list[str]:
