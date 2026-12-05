@@ -41,3 +41,7 @@ declare module "node:url" {
   export function fileURLToPath(url: string | URL): string;
 }
 declare const process: { execPath: string; env: Record<string, string | undefined> };
+// For src/index.test.ts, which reads the package entry to list what it re-exports.
+declare module "node:fs" {
+  export function readFileSync(path: string | URL, encoding: "utf8"): string;
+}
