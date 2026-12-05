@@ -11,9 +11,12 @@ import {
   comparePreflightCandidates,
   defaultCompareSize,
   formatBytes,
+  isTiffFile,
   listPrintSizes,
   preflightExportFileName,
   preflightImage,
+  printSizeLabel,
+  readTiffSize,
   summarizeFindings,
   type PreflightComparison,
   type PreflightResult,
@@ -43,7 +46,13 @@ function recordPreflightUsage(
   trackUsageEvent(name, "/print-file-preflight");
 }
 
-function readImageSize(file: File): Promise<{ width: number; height: number }> {
+async function readImageSize(file: File): Promise<{ width: number; height: number }> {
+  // Most browsers cannot decode TIFF in an <img>; read its header instead.
+  if (isTiffFile(file)) {
+    const size = readTiffSize(new Uint8Array(await file.arrayBuffer()));
+    if (!size) throw new Error("unreadable");
+    return size;
+  }
   return new Promise((resolve, reject) => {
     const image = new Image();
     const objectUrl = URL.createObjectURL(file);
@@ -145,7 +154,7 @@ export default function PrintFilePreflight() {
             Know which master to send.
           </h2>
           <p className="mt-4 max-w-xl text-stone-600">
-            Drop in one JPEG or PNG, or compare up to five, before you pay for a
+            Drop in one JPEG, PNG or TIFF, or compare up to five, before you pay for a
             proof. Artwork stays in this browser; it is never uploaded.
           </p>
           <label
@@ -157,13 +166,13 @@ export default function PrintFilePreflight() {
               {state === "reading" ? "Reading image metadata…" : "Choose print masters"}
             </span>
             <span className="mt-1 text-sm text-stone-500">
-              JPEG or PNG, up to 50 MiB each. Select more than one to compare.
+              JPEG, PNG or TIFF, up to 50 MiB each. Select more than one to compare.
             </span>
             <input
               id={inputId}
               className="sr-only"
               type="file"
-              accept="image/jpeg,image/png"
+              accept=".jpg,.jpeg,.png,.tif,.tiff,image/jpeg,image/png,image/tiff"
               multiple
               aria-busy={state === "reading"}
               onChange={(event) => {
@@ -188,7 +197,7 @@ export default function PrintFilePreflight() {
               >
                 {listPrintSizes().map((size) => (
                   <option key={size} value={size}>
-                    {size.replace("x", " × ")} in
+                    {printSizeLabel(size)}
                   </option>
                 ))}
               </select>
@@ -196,7 +205,7 @@ export default function PrintFilePreflight() {
           )}
           {state === "error" && (
             <p role="alert" className="mt-3 text-sm text-red-700">
-              Those files could not be read as JPEG or PNG. Try another master, or
+              Those files could not be read as JPEG, PNG or TIFF. Try another master, or
               re-export it from your editor.
             </p>
           )}

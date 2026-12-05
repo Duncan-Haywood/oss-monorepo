@@ -9,9 +9,11 @@ import {
   defaultCompareSize,
   formatBytes,
   impliedDpiForNamedSize,
+  isTiffFile,
   listPrintSizes,
   preflightExportFileName,
   preflightImage,
+  readTiffSize,
   summarizeFindings,
 } from "../src/lib/print-file-preflight.ts";
 
@@ -39,8 +41,35 @@ test("reports web exports and low implied DPI", () => {
 });
 
 test("does not claim to validate unsupported formats", () => {
-  const result = preflightImage(file("master.tiff", 1_000, "image/tiff"), 4000, 5000);
+  const result = preflightImage(file("master.webp", 1_000, "image/webp"), 4000, 5000);
   assert.equal(result.findings[0]?.rule, "format");
+});
+
+test("a TIFF master is measured and flagged for review, not refused", () => {
+  const result = preflightImage(file("master.tiff", 1_000, "image/tiff"), 4000, 5000);
+  assert.equal(result.format, "tiff");
+  assert.deepEqual(result.findings.map((f) => f.rule), ["tiff_format"]);
+  assert.equal(isTiffFile({ name: "scan.TIF", type: "" }), true);
+});
+
+test("reads TIFF pixel dimensions from the first image directory", () => {
+  const bytes = new Uint8Array(8 + 2 + 24 + 4);
+  const view = new DataView(bytes.buffer);
+  bytes.set([0x49, 0x49], 0);
+  view.setUint16(2, 42, true);
+  view.setUint32(4, 8, true);
+  view.setUint16(8, 2, true);
+  view.setUint16(10, 256, true); view.setUint16(12, 3, true); view.setUint32(14, 1, true); view.setUint16(18, 3300, true);
+  view.setUint16(22, 257, true); view.setUint16(24, 4, true); view.setUint32(26, 1, true); view.setUint32(30, 4200, true);
+  assert.deepEqual(readTiffSize(bytes), { width: 3300, height: 4200 });
+  assert.equal(readTiffSize(new Uint8Array(4)), null);
+});
+
+test("recognises 11x17, 20x30, 24x30 and ISO A-series names", () => {
+  assert.equal(preflightImage(file("poster-11x17.jpg"), 2200, 3400).sizeToken, "11x17");
+  assert.equal(preflightImage(file("harbor-a3.jpg"), 3508, 4961).sizeToken, "A3");
+  assert.equal(Math.round(impliedDpiForNamedSize(3508, 4961, "A3")), 300);
+  assert.equal(preflightImage(file("pizza4.jpg"), 3000, 4000).sizeToken, null);
 });
 
 test("flags a named-size crop mismatch as review, not a warranty fail", () => {

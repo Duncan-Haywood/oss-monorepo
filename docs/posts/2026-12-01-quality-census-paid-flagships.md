@@ -450,5 +450,35 @@ say why.
 **Still open for Print Atelier:** TIFF masters, bleed and colour-profile checks and the missing
 print sizes; no paid tier a customer can reach. A later round re-scores the fix.
 
+## Fix, 2026-12-02 (later): TIFF masters and the missing print sizes
+
+The re-audit's defect 3 said the preflight refused TIFF, the format many fine-art masters are
+kept in, and did not know 11x17, 20x30, 24x30 or any A-series size. A file called
+`harbor-a3.jpg` fell back to the generic 1,500-pixel floor instead of being checked at A3.
+
+**TIFF is now measured, not refused.** Most browsers cannot decode a TIFF in an image tag, so the
+page reads the width and height from the file's first image directory (TIFF 6.0, tags 256 and
+257). On three TIFFs written by ImageMagick (little- and big-endian, LZW-compressed and 16-bit)
+the reader returned the same dimensions `identify` printed: 3300 x 4200, 2480 x 3508 and
+7000 x 5000. A TIFF gets a *review* finding, not a block: labs differ, and the finding tells the
+artist to confirm theirs takes TIFF or export a JPEG or PNG. In a headless Chromium run of the
+static page, a 3300 x 4200 `scan-11x14.tif` read 300 DPI at 11x14 with that one review finding
+and no console errors.
+
+**The sizes.** 11x17, 20x30, 24x30 and ISO A5 to A1 are recognised in a filename (`a3` counts only
+as its own token, so `pizza4.jpg` and `a40-shot.jpg` are not sizes). A-series sizes come from
+ISO 216 millimetres at 25.4 mm an inch: 3508 x 4961 is 300 DPI at A3, the figure print shops
+quote. One edge the tests now pin: 150 DPI at A4 is 1240.2 x 1754 pixels, so the commonly quoted
+1240 x 1754 is 149.98 DPI and sits just under the floor. The resolution guide's table gained the
+new rows, rounded up so each count clears its DPI.
+
+Both copies of the rules (the app's TypeScript and the static page's port) changed together, and
+the parity test now pins the A-series keys as well. Three seeded bugs in the new code (A3's long
+edge set to 410 mm, the TIFF reader's byte order flipped for SHORT tags, the A-series token
+allowed inside words) each turned the tests red.
+
+**Still open for Print Atelier:** no bleed or colour-profile check; no paid tier a customer can
+reach. A later round re-scores both fixes.
+
 *These are the repository's own audits of its own work, by the same kind of agent that wrote
 it. Every check row, command and seeded bug is in the linked JSON files.*

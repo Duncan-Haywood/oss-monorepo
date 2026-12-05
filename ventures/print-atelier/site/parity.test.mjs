@@ -67,7 +67,7 @@ test("the disclaimer is word-for-word the one the app ships", () => {
 test("the named print sizes match the TypeScript source", () => {
   const block = tsSource.match(/const PRINT_SIZES[^=]*=\s*\{([\s\S]*?)\};/);
   assert.ok(block, "PRINT_SIZES not found in the TypeScript source");
-  const declared = [...block[1].matchAll(/"(\d+x\d+)"\s*:/g)].map((m) => m[1]);
+  const declared = [...block[1].matchAll(/^\s*"?(\d+x\d+|A\d)"?\s*:/gm)].map((m) => m[1]);
   assert.deepEqual(declared, listPrintSizes());
 });
 

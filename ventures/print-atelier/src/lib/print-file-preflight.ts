@@ -10,10 +10,20 @@ const PRINT_SIZES: Record<string, [number, number]> = {
   "5x7": [5, 7],
   "8x10": [8, 10],
   "11x14": [11, 14],
+  "11x17": [11, 17],
   "12x16": [12, 16],
   "16x20": [16, 20],
   "18x24": [18, 24],
+  "20x30": [20, 30],
+  "24x30": [24, 30],
   "24x36": [24, 36],
+  // ISO 216 A-series, named in a filename as "a4", "A3" and so on. Sizes are
+  // in millimetres (148 x 210 for A5) converted at exactly 25.4 mm an inch.
+  A5: [148 / 25.4, 210 / 25.4],
+  A4: [210 / 25.4, 297 / 25.4],
+  A3: [297 / 25.4, 420 / 25.4],
+  A2: [420 / 25.4, 594 / 25.4],
+  A1: [594 / 25.4, 841 / 25.4],
 };
 
 export type PreflightFinding = {
@@ -98,15 +108,23 @@ export function preflightImage(
   width: number,
   height: number,
 ): PreflightResult {
-  const format =
-    file.type === "image/jpeg" ? "jpeg" : file.type === "image/png" ? "png" : file.type || "unknown";
+  const format = detectFormat(file);
   const findings: PreflightFinding[] = [];
   const sizeToken = findSizeToken(file.name);
 
-  if (!["jpeg", "png"].includes(format)) {
+  if (format === "tiff") {
+    // A TIFF is a normal fine-art master, so it is measured like any other
+    // file. It is a review finding, not a block, because labs differ: some
+    // take TIFF, many print-on-demand services ask for JPEG or PNG.
+    findings.push({
+      rule: "tiff_format",
+      detail: "TIFF master: confirm your lab accepts TIFF, or export a JPEG or PNG from it",
+      severity: "degrading",
+    });
+  } else if (!["jpeg", "png"].includes(format)) {
     findings.push({
       rule: "format",
-      detail: `${format} is not JPEG or PNG`,
+      detail: `${format} is not JPEG, PNG or TIFF`,
       severity: "blocking",
     });
   }
@@ -163,8 +181,63 @@ export function preflightImage(
   };
 }
 
+function detectFormat(file: Pick<File, "name" | "type">): string {
+  if (file.type === "image/jpeg") return "jpeg";
+  if (file.type === "image/png") return "png";
+  // Some browsers report an empty type for .tif files, so the extension counts too.
+  if (file.type === "image/tiff" || (!file.type && /\.tiff?$/i.test(file.name))) return "tiff";
+  return file.type || "unknown";
+}
+
+/** True when a file should be measured with readTiffSize, not an <img> decode. */
+export function isTiffFile(file: Pick<File, "name" | "type">): boolean {
+  return detectFormat(file) === "tiff";
+}
+
+/**
+ * Pixel width and height from a TIFF's first image directory (TIFF 6.0,
+ * section 2: tags 256 ImageWidth and 257 ImageLength, SHORT or LONG). Most
+ * browsers cannot decode TIFF in an <img>, so the page reads the header
+ * instead. Returns null for anything that is not a classic TIFF (BigTIFF too).
+ */
+export function readTiffSize(bytes: Uint8Array): { width: number; height: number } | null {
+  if (bytes.length < 8) return null;
+  const little = bytes[0] === 0x49 && bytes[1] === 0x49;
+  const big = bytes[0] === 0x4d && bytes[1] === 0x4d;
+  if (!little && !big) return null;
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  if (view.getUint16(2, little) !== 42) return null;
+  const ifd = view.getUint32(4, little);
+  if (ifd + 2 > bytes.length) return null;
+  const count = view.getUint16(ifd, little);
+  let width = 0;
+  let height = 0;
+  for (let index = 0; index < count; index += 1) {
+    const entry = ifd + 2 + index * 12;
+    if (entry + 12 > bytes.length) return null;
+    const tag = view.getUint16(entry, little);
+    if (tag !== 256 && tag !== 257) continue;
+    const type = view.getUint16(entry + 2, little);
+    const value =
+      type === 3 ? view.getUint16(entry + 8, little) : type === 4 ? view.getUint32(entry + 8, little) : 0;
+    if (tag === 256) width = value;
+    else height = value;
+  }
+  return width > 0 && height > 0 ? { width, height } : null;
+}
+
 export function listPrintSizes(): string[] {
   return Object.keys(PRINT_SIZES);
+}
+
+export function printSizeLabel(sizeToken: string): string {
+  const pair = PRINT_SIZES[sizeToken];
+  if (!pair) return sizeToken;
+  // A-series sizes are defined in millimetres, so they are labelled in them.
+  if (/^A\d$/.test(sizeToken)) {
+    return `${sizeToken} (${Math.round(pair[0] * 25.4)} × ${Math.round(pair[1] * 25.4)} mm)`;
+  }
+  return `${pair[0]} × ${pair[1]} in`;
 }
 
 export function isPrintSize(sizeToken: string): boolean {
@@ -333,9 +406,14 @@ function comparisonReason(rows: PreflightComparisonRow[], targetSize: string): s
 
 function findSizeToken(name: string): string | null {
   const match = name.match(/(?<!\d)(\d{1,2})x(\d{1,2})(?!\d)/i);
-  if (!match) return null;
-  const token = `${Math.min(Number(match[1]), Number(match[2]))}x${Math.max(Number(match[1]), Number(match[2]))}`;
-  return token in PRINT_SIZES ? token : null;
+  if (match) {
+    const token = `${Math.min(Number(match[1]), Number(match[2]))}x${Math.max(Number(match[1]), Number(match[2]))}`;
+    if (token in PRINT_SIZES) return token;
+  }
+  // "harbor-a3.jpg", "A4_final.png": an A-series name standing on its own,
+  // so "a4" inside a longer word or number ("pizza4", "a40") is not a size.
+  const iso = name.match(/(?<![a-z0-9])a([1-5])(?![a-z0-9])/i);
+  return iso ? `A${iso[1]}` : null;
 }
 
 export function formatBytes(bytes: number): string {

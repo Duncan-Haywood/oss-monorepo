@@ -1,6 +1,6 @@
 # Print file preflight
 
-> Free print-file preflight for artists and photographers: check implied DPI at a target print size, compare up to five export masters, and download a dated technical record before you pay for a proof. Runs entirely in your browser — artwork is never uploaded.
+> Free print-file preflight for artists and photographers: check implied DPI of a JPEG, PNG or TIFF master at a target print size (5x7 to 24x36 in, or ISO A5 to A1), compare up to five export masters, and download a dated technical record before you pay for a proof. Runs entirely in your browser — artwork is never uploaded.
 
 Free to use and source visible (all rights reserved). Results are estimates from the numbers typed in, not legal, tax, financial or professional advice.
 

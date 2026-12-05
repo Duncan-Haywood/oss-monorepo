@@ -118,8 +118,10 @@ Next.js 16 (App Router), React 18, TypeScript, Tailwind CSS, Lucide icons.
 
 From the quality audit of [2026-12-01](../../portfolio/quality/audits/2026-12-01-print-atelier.json) and its [re-audit](../../portfolio/quality/audits/2026-12-01-print-atelier-reaudit.json) (below the bar: correctness and verification 2). Open:
 
-- TIFF masters are refused; there is no bleed or colour-profile check; 11x17, 20x30, 24x30 and A-series sizes are not recognised.
+- There is no bleed or colour-profile check (the preflight reads pixel dimensions only, never the ICC profile or a trim/bleed box).
 - No paid tier or checkout a customer can reach is deployed.
+
+Fixed on 2026-12-02 (quality fix, re-audit defect 3): TIFF masters are measured from the TIFF header (tags 256/257, since most browsers cannot decode TIFF) and flagged for review rather than refused; 11x17, 20x30, 24x30 and ISO A5 to A1 (`harbor-a3.jpg`) are recognised. Both copies, `src/lib/print-file-preflight.ts` and `site/preflight.mjs`, change together; `site/parity.test.mjs` pins the size list, including the A-series keys.
 
 Fixed on 2026-12-02 (quality fix): one card-fee model, Stripe's 2.9% + $0.30 (`STRIPE_CARD_RATE`, `STRIPE_CARD_FIXED` in `src/lib/marketplace.ts`), used by the storefront economics, Stripe Connect, checkout (the $0.30 once per session) and the projections page, so a $45 print ($18 fulfilment) pays the artist $7.51 everywhere; `tests/card-fee-model.test.ts` pins it.
 

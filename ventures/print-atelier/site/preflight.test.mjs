@@ -21,9 +21,12 @@ import {
   impliedDpiForNamedSize,
   isPrintSize,
   listPrintSizes,
+  namedAspectDelta,
   namedSizeInches,
   preflightExportFileName,
   preflightImage,
+  printSizeLabel,
+  readTiffSize,
   summarizeFindings,
 } from "./preflight.mjs";
 
@@ -56,9 +59,72 @@ test("an off-ratio web export reports the crop finding too", () => {
   assert.deepEqual(rulesOf(result).sort(), ["implied_dpi", "named_aspect", "web_filename"]);
 });
 
-test("does not claim to validate unsupported formats", () => {
+test("a TIFF master is measured and flagged for review, not refused", () => {
   const result = preflightImage(file("scan-11x14.tif", 4_000_000, "image/tiff"), 3300, 4200);
-  assert.equal(result.findings[0]?.rule, "format");
+  assert.equal(result.format, "tiff");
+  assert.deepEqual(rulesOf(result), ["tiff_format"]);
+  assert.equal(summarizeFindings(result).passed, true);
+  // Some browsers give a .tif no MIME type; the extension still counts.
+  assert.equal(preflightImage(file("scan.TIFF", 4_000_000, ""), 3000, 4000).format, "tiff");
+  assert.equal(preflightImage(file("scan.webp", 4_000_000, "image/webp"), 3000, 4000).findings[0].rule, "format");
+});
+
+/** A minimal classic TIFF: header, then one IFD with ImageWidth/ImageLength. */
+function tiffHeader({ little, width, height, widthType = 3, heightType = 4 }) {
+  const bytes = new Uint8Array(8 + 2 + 2 * 12 + 4);
+  const view = new DataView(bytes.buffer);
+  bytes.set(little ? [0x49, 0x49] : [0x4d, 0x4d], 0);
+  view.setUint16(2, 42, little);
+  view.setUint32(4, 8, little);
+  view.setUint16(8, 2, little);
+  const put = (at, tag, type, value) => {
+    view.setUint16(at, tag, little);
+    view.setUint16(at + 2, type, little);
+    view.setUint32(at + 4, 1, little);
+    if (type === 3) view.setUint16(at + 8, value, little);
+    else view.setUint32(at + 8, value, little);
+  };
+  put(10, 256, widthType, width);
+  put(22, 257, heightType, height);
+  return bytes;
+}
+
+test("reads TIFF pixel dimensions from either byte order", () => {
+  assert.deepEqual(readTiffSize(tiffHeader({ little: true, width: 3300, height: 4200 })), { width: 3300, height: 4200 });
+  assert.deepEqual(
+    readTiffSize(tiffHeader({ little: false, width: 70000, height: 5000, widthType: 4, heightType: 3 })),
+    { width: 70000, height: 5000 },
+  );
+  assert.equal(readTiffSize(new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0])), null);
+  const bigTiff = tiffHeader({ little: true, width: 1, height: 1 });
+  bigTiff[2] = 43;
+  assert.equal(readTiffSize(bigTiff), null);
+});
+
+test("recognises 11x17, 20x30, 24x30 and the ISO A-series", () => {
+  for (const size of ["11x17", "20x30", "24x30", "A5", "A4", "A3", "A2", "A1"]) assert.ok(isPrintSize(size), size);
+  assert.equal(preflightImage(file("poster-17x11.jpg"), 3400, 2200).sizeToken, "11x17");
+  assert.equal(preflightImage(file("harbor-a3.jpg"), 3508, 4961).sizeToken, "A3");
+  assert.equal(preflightImage(file("A4_final.png", 4_000_000, "image/png"), 2480, 3508).sizeToken, "A4");
+  // "a4" inside a word or a longer number is not a size.
+  assert.equal(preflightImage(file("pizza4.jpg"), 3000, 4000).sizeToken, null);
+  assert.equal(preflightImage(file("a40-shot.jpg"), 3000, 4000).sizeToken, null);
+  assert.equal(printSizeLabel("A3"), "A3 (297 × 420 mm)");
+  assert.equal(printSizeLabel("11x17"), "11 × 17 in");
+});
+
+test("A-series DPI uses ISO 216 millimetres: 3508 x 4961 is 300 DPI at A3", () => {
+  // ISO 216: A3 is 297 x 420 mm; 297 / 25.4 = 11.693 in, 3508 / 11.693 = 300.0.
+  assert.equal(Math.round(impliedDpiForNamedSize(3508, 4961, "A3")), 300);
+  // A4 at 150 DPI is 8.268 x 11.693 in * 150 = 1240.2 x 1754.0 px, so 1241 x 1755
+  // clears the floor and the often-quoted 1240 x 1754 falls just short (149.98).
+  assert.ok(impliedDpiForNamedSize(1241, 1755, "A4") >= MIN_IMPLIED_DPI);
+  assert.ok(impliedDpiForNamedSize(1240, 1754, "A4") < MIN_IMPLIED_DPI);
+  // A-series is 1:sqrt(2), so an ISO-shaped file raises no crop finding.
+  assert.ok(namedAspectDelta(2480, 3508, "A4") < 0.001);
+  // 20x30 at 150 DPI needs 3000 x 4500; 24x30 needs 3600 x 4500.
+  assert.equal(impliedDpiForNamedSize(3000, 4500, "20x30"), 150);
+  assert.equal(impliedDpiForNamedSize(3600, 4500, "24x30"), 150);
 });
 
 test("flags a named-size crop mismatch as review, not a warranty fail", () => {

@@ -41,7 +41,7 @@
       "name": "How does the tool know what size I am printing?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "It reads a size token out of the filename. A file called harbor-11x14.jpg is checked as an 11x14 print, and the named size is matched in either orientation, so a landscape file is measured against 14x11. If no supported size appears in the filename, the tool falls back to a conservative floor of 1500 pixels on the short edge instead of guessing a print size. The compare view lets you pick any supported size explicitly."
+        "text": "It reads a size token out of the filename. A file called harbor-11x14.jpg is checked as an 11x14 print, and the named size is matched in either orientation, so a landscape file is measured against 14x11. ISO A-series names work too: harbor-a3.jpg is checked at A3 (297 x 420 mm). If no supported size appears in the filename, the tool falls back to a conservative floor of 1500 pixels on the short edge instead of guessing a print size. The compare view lets you pick any supported size explicitly."
       }
     },
     {
@@ -152,9 +152,9 @@
   <section class="panel" aria-labelledby="pick-heading">
     <h2 id="pick-heading" style="margin-top:0">Choose your print masters</h2>
     <div id="drop">
-      <p><strong>Drop up to five JPEG or PNG files here</strong></p>
+      <p><strong>Drop up to five JPEG, PNG or TIFF files here</strong></p>
       <p class="hint">or</p>
-      <p><label for="files" class="visually-hidden">Print masters</label><input type="file" id="files" multiple accept=".jpg,.jpeg,.png,image/jpeg,image/png" /></p>
+      <p><label for="files" class="visually-hidden">Print masters</label><input type="file" id="files" multiple accept=".jpg,.jpeg,.png,.tif,.tiff,image/jpeg,image/png,image/tiff" /></p>
       <p class="hint">
         Name a file like <code>harbor-11x14.jpg</code> and it is checked at
         that print size. Nothing leaves your device.
@@ -220,7 +220,7 @@
       <tbody>
         <tr><td>Implied DPI</td><td>At least 150 DPI at the named print size</td><td class="sev-blocking">blocking</td></tr>
         <tr><td>Pixel floor</td><td>Short edge at least 1500px when no size is named</td><td class="sev-blocking">blocking</td></tr>
-        <tr><td>Format</td><td>JPEG or PNG</td><td class="sev-blocking">blocking</td></tr>
+        <tr><td>Format</td><td>JPEG or PNG (TIFF is measured and flagged for review: confirm your lab takes it)</td><td class="sev-blocking">blocking</td></tr>
         <tr><td>File size</td><td>At most 50 MiB</td><td class="sev-blocking">blocking</td></tr>
         <tr><td>Web filename</td><td>No <code>web</code>, <code>thumbnail</code>, <code>lowres</code>, <code>instagram</code>, <code>facebook</code></td><td class="sev-blocking">blocking</td></tr>
         <tr><td>Named crop</td><td>Aspect within 4% of the named size</td><td class="sev-degrading">review</td></tr>
@@ -258,7 +258,8 @@
     It reads a size token out of the filename. A file called
     harbor-11x14.jpg is checked as an 11x14 print, and the named size is
     matched in either orientation, so a landscape file is measured against
-    14x11. If no supported size appears in the filename, the tool falls back to
+    14x11. ISO A-series names work too: harbor-a3.jpg is checked at A3
+    (297 x 420 mm). If no supported size appears in the filename, the tool falls back to
     a conservative floor of 1500 pixels on the short edge instead of guessing a
     print size. The compare view lets you pick any supported size explicitly.
   </p>
@@ -339,7 +340,7 @@
     MAX_COMPARE_FILES, MIN_IMPLIED_DPI, PREFLIGHT_DISCLAIMER,
     buildBatchPreflightExportRecord, batchPreflightExportFileName,
     comparePreflightCandidates, defaultCompareSize, formatBytes,
-    listPrintSizes, preflightImage, summarizeFindings,
+    isTiffFile, listPrintSizes, preflightImage, printSizeLabel, readTiffSize, summarizeFindings,
   } from "./preflight.mjs";
   import { recordEvent, isUsageCountingEnabled, setUsageCountingEnabled } from "./usage.mjs";
 
@@ -361,7 +362,7 @@
   for (const size of listPrintSizes()) {
     const option = document.createElement("option");
     option.value = size;
-    option.textContent = size.replace("x", " × ") + " in";
+    option.textContent = printSizeLabel(size);
     targetSelect.append(option);
   }
 
@@ -393,7 +394,13 @@
    * revokes the object URL either way — a rejected load leaks it otherwise,
    * and someone comparing several batches in one sitting would accumulate them.
    */
-  function readImageSize(file) {
+  async function readImageSize(file) {
+    // Most browsers cannot decode TIFF in an <img>; read its header instead.
+    if (isTiffFile(file)) {
+      const size = readTiffSize(new Uint8Array(await file.arrayBuffer()));
+      if (!size) throw new Error(`${file.name} could not be read as a TIFF.`);
+      return size;
+    }
     return new Promise((resolve, reject) => {
       const image = new Image();
       const objectUrl = URL.createObjectURL(file);
@@ -514,7 +521,7 @@
       const detail = error instanceof Error && error.message.trim()
         ? error.message.trim()
         : "The browser could not read one or more files.";
-      setStatus(`${detail} Try selecting them again, or re-export as JPEG or PNG.`, true);
+      setStatus(`${detail} Try selecting them again, or re-export as JPEG, PNG or TIFF.`, true);
     }
   }
 
