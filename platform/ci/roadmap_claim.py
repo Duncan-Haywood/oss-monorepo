@@ -1745,7 +1745,7 @@ def stalled_bet_prs(rows: list[dict] | None, now: float, relands: list[dict] = (
 
 
 def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, relands=(),
-                          claimed: set[int] | None = None) -> int:
+                          claimed: set[int] | None = None, tag: str | None = None) -> int:
     """Lead with finished bet work that sits unmerged; returns how many were listed.
 
     On 2026-11-29 ten bet PRs (front-door pages and payapps features, #20101 to #20293) sat
@@ -1754,6 +1754,10 @@ def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, rela
     record named it ("9+ finished bet front-door PRs sit green but conflicted for 13+ hours.
     Nothing in the routing surfaces those stalled PRs before new work"). A PR that is written
     and verified is the cheapest revenue work there is: it needs a main merge, not a session.
+
+    The oldest few are rotated by this session's tag (`spread`): on 2026-12-02 two records
+    reported "Finish first" naming #21200 to every run, and the reland-21200 claim went to
+    another run 0 min after one of them read it. The rest stay oldest first.
     """
     live = rows is None
     if live:
@@ -1764,7 +1768,7 @@ def print_stalled_bet_prs(repo: Path, now: float, rows=None, show: int = 8, rela
     if claimed is None:
         claimed = reland_claims(repo, now) if stalled and live else set()
     taken = [r for r in stalled if r["number"] in claimed]
-    stalled = [r for r in stalled if r["number"] not in claimed]
+    stalled = spread([r for r in stalled if r["number"] not in claimed], tag)
     if taken:
         print(f"(Being re-landed by another run, not listed: "
               f"{', '.join('#%d' % r['number'] for r in taken)}.)")
@@ -2025,7 +2029,7 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
         if closed:
             print(closed)
         print_red_deploys(bets, repo, tag=tag)
-        print_stalled_bet_prs(PUBLIC_ROOT, now)
+        print_stalled_bet_prs(PUBLIC_ROOT, now, tag=tag)
     start = None
     launch_start = None
     landed: set[str] | None = None
