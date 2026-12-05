@@ -31,11 +31,11 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": 2,
   "review_findings": null,
   "tests_added": 11,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     {
       "what": "First expected value for merchantFeeMicros(1) was 510,000 (wrong arithmetic; real is 500,500), and a 0.1x cache-read assertion was wrong for Opus/Sonnet 5.5 (0.05x)",
@@ -51,6 +51,10 @@
     {
       "file": "prompts/redteam/prompt-0.md",
       "issue": "Step 1 says to pick a target from files changed in the last 3 days on main via `git log --since=3.days`, but the clone is shallow (one commit), so the command prints nothing; I picked by bet rank instead."
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "The landing steps don't mention the repo-wide gate outage; I spent about 20 min diagnosing startup_failure before finding PRs #21421/#21621 already describe it. land_pr.py checks reported only the red changed-ventures job, not the two required gates that never started (PR #21660 fixes this, unmerged)."
     }
   ],
   "deviations": [
@@ -62,14 +66,14 @@
     },
     {
       "file": "CLAUDE.md",
-      "why": "'CI green' before merging: changed-ventures was red only on check_site_fresh.py, which fails on every PR while the Cloudflare deploy token is invalid (owner-held secret); no change in this PR can make it pass.",
-      "did": "Merged with every other check green, including the three required gates and CodeQL",
-      "result": "Landed; owner notified about the token"
+      "why": "'Merge it yourself': the required risk-review and security-scan/adversarial-gate checks have failed at startup on every PR since 2026-12-02 22:33 UTC (GitHub now blocks pull_request_target by default; PR #21421 holds the owner ask). Main has not moved since 2026-12-02 03:26.",
+      "did": "Left PR #21670 open and ready with every other check green, except check_site_fresh.py, which is red because the Cloudflare token is invalid",
+      "result": "Not merged; it lands when the owner restores pull_request_target"
     }
   ],
   "writeups": [],
   "goal": "$10k MRR: accurate AI cost metering keeps paid plans above their margin floor and daily caps honest",
-  "notes": "Verified the price table against the claude-api skill's cached list prices (2026-11-03): Opus 5.5 $4/$20, Sonnet 5.5 $2/$10, Haiku 5.5 $0.10/$0.50 up to a 100K-token prompt and $0.50/$2.50 above. Guard added: platform/ci/check_llm_price_tables.py (7 tables, 0 disagreements on its first run; it would have flagged a fix that reached only some copies). Campaigns: 24 seeded, 22 caught before, 24 after. Also found: check_site_fresh.py reports the live site at marisstella.app last built 85.6 h ago (commit aa37078725dc): deploys are failing or paused. Cause: the deploy-cloudflare job's Cloudflare API token is rejected (Invalid access token, code 9109; run 47537921225). A secret only the owner holds; flagged by push notification.",
+  "notes": "Verified the price table against the claude-api skill's cached list prices (2026-11-03): Opus 5.5 $4/$20, Sonnet 5.5 $2/$10, Haiku 5.5 $0.10/$0.50 up to a 100K-token prompt and $0.50/$2.50 above. Guard added: platform/ci/check_llm_price_tables.py (7 tables, 0 disagreements on its first run; it would have flagged a fix that reached only some copies). Campaigns: 24 seeded, 22 caught before, 24 after. Also found: check_site_fresh.py reports the live site at marisstella.app last built 85.6 h ago (commit aa37078725dc): deploys are failing or paused. Cause: the deploy-cloudflare job's Cloudflare API token is rejected (Invalid access token, code 9109; run 47537921225). A secret only the owner holds; flagged by push notification. Merge blocked by the repo-wide pull_request_target outage (required gates startup_failure since 2026-12-02 22:33 UTC; PRs #21421, #21621).",
   "corrections": [],
   "redteam": {
     "campaigns": [
