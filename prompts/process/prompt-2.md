@@ -25,7 +25,7 @@ Start with `python3 prompts/promptctl.py backlog` and
 right now. This is your call, and these are only defaults:
 
 - **Solve** (the usual choice while agent-owned items are open). Take a
-  high-ranked item from the backlog (search open PRs for its id first) and fix
+  high-ranked item from the backlog (`backlog` marks rows an open PR names) and fix
   the problem it describes. The written `change` is a suggestion, so if you see
   a better fix, ship that. Set the item to `done` with your PR. Prefer a check,
   a tool fix, or a deletion over new prose.

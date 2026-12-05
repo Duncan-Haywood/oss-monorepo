@@ -4,6 +4,7 @@ seo_title: "Steel paint and galvanising area from an IFC model, checked"
 date: 2026-11-24
 tags: [ifc-quantity-takeoff, ifc, bim, structural-steel, estimating, ventures]
 description: "The free IFC takeoff now gives a coating area for every steel part, matching published section tables; 797 of 825 parts on 8 public models."
+folded_into: writing/ifc-quantity-takeoff-which-model-quantities-to-trust/
 ---
 
 Painters, galvanisers and fire-protection applicators price structural steel

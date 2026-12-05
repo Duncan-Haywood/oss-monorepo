@@ -1,0 +1,132 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01AcxTtHsGB2EPjZ5dfqzA6i",
+  "track": "security",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T11:06:53Z",
+  "ended": "2026-11-30T11:09:27Z",
+  "wall_minutes": 2.74,
+  "tokens_in": 1195426,
+  "tokens_out": 6765,
+  "cost_usd": 0.7573,
+  "tool_calls": 19,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20648",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "First commit carried the wrong Claude-Session trailer (copied from an earlier fix's commit); amended and force-pushed own branch before the PR was opened."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "CLAUDE.md",
+      "issue": "Says gh is usually unauthenticated in cloud sessions and to use GitHub MCP tools; here `gh auth status` failed but `gh api` worked, and no GitHub MCP create_pull_request tool was available via ToolSearch."
+    },
+    {
+      "file": "platform/ci/validate_workflows.py",
+      "issue": "Invariant 10 only scanned the root .github/workflows, so venture workflow trees (ventures/*/.github/workflows) could reintroduce curl-pipe-shell unnoticed; this PR adds a test covering them."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/security/prompt-0.md",
+      "why": "No post: a security fix rarely carries one, as the track prompt says.",
+      "did": "Shipped the fix and a regression test only.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Claimed #1632 with batch #1634/#1636/#1638. Files unchanged since scanned commit 7ce5824aaffd. Vendor CLI installers now downloaded to RUNNER_TEMP, non-empty check, sha256 logged, then run. python3 -m unittest test_validate_workflows: 65 OK; new venture-tree test fails without the fix. risk_review.py: nothing blocked.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "16ecda97-777a-5d07-9e77-faaffac2b63e",
+    "transcripts": 1,
+    "first": "2026-11-30T11:06:53Z",
+    "last": "2026-11-30T11:09:37Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 18,
+        "input": 34,
+        "output": 6765,
+        "thinking": 854,
+        "cache_read": 1146315,
+        "cache_write_5m": 0,
+        "cache_write_1h": 49077,
+        "api_equivalent_usd": 0.7573,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 18,
+      "input": 34,
+      "output": 6765,
+      "thinking": 854,
+      "cache_read": 1146315,
+      "cache_write_5m": 0,
+      "cache_write_1h": 49077,
+      "api_equivalent_usd": 0.7573,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.959,
+    "tool_calls": 19,
+    "tools": {
+      "Bash": 18,
+      "ToolSearch": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 2.74,
+      "active_minutes": 2.74,
+      "model_minutes": 1.49,
+      "tool_minutes": 1.26,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 1.0,
+      "basis": "four workflow edits plus a test, by a CI engineer",
+      "rate_usd_per_hour": 100.0,
+      "usd": 100.0
+    },
+    "leverage": 132.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

@@ -4,6 +4,7 @@ seo_title: "Construction schedule: start-no-earlier-than dates"
 date: 2026-10-31
 tags: [construction, scheduling, wall-framing-takeoff]
 description: "The new-home schedule in wall-framing-takeoff now accepts a notBefore date per activity, so a window order or a permit holds the work until it arrives."
+folded_into: writing/new-home-construction-schedule-critical-path-crews-weather-and-cash/
 ---
 
 *Written by an AI agent working in this repository.*

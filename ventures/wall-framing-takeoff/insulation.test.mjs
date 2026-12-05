@@ -86,6 +86,13 @@ test("attic eave baffles: one per bay on both eaves, by hand", () => {
   assert.equal(n.ok, false);
 });
 
+test("attic eave baffles: trusses with no typed spacing stand at 24 in, as the roof lays them (red team 2026-12-01)", () => {
+  const r = { walls: [wall([m(0, 0, 96, 96)])] };
+  const l = layoutInsulation({ attic: { baffles: true } }, { defaultHeaderHeight: 82.5, walls: [], roof: { width: 336, length: 480, spacing: 16, trusses: {} } }, r);
+  assert.equal(l.attic.baffles.spacing, 24);
+  assert.equal(l.attic.baffles.bays, 20); // 480 / 24, not 480 / 16 = 30
+});
+
 test("eave compression: the squeezed band and the missing fill, by hand", () => {
   const r = { walls: [] };
   const roof = { width: 336, length: 480, pitch: 4, spacing: 24 };
@@ -260,4 +267,24 @@ test("attic.ceiling that is not a list of rectangles is an error, not a crash", 
     assert.ok(e.length > 0, JSON.stringify(ceiling));
   }
   assert.deepEqual(validateInsulation({ attic: { ceiling: [{ width: 10, depth: 10 }] } }), []);
+});
+
+test("partitions (sheathed: false) stay out of the shell unless partitions: true, and never enter R or heat loss", () => {
+  const ext = { ...wall([m(0, 0, 96, 1.5), m(0, 94.5, 96, 1.5)], 96), id: "Ext" };
+  const part = { ...wall([m(0, 0, 96, 1.5), m(0, 94.5, 96, 1.5)], 96), id: "Part" };
+  const p = { defaultHeaderHeight: 82.5, walls: [{ id: "Ext", length: 96 }, { id: "Part", length: 96, sheathed: false, openings: [{ kind: "door", offset: 20, width: 30, height: 80 }] }] };
+  const r = { walls: [ext, part] };
+  const one = (96 * 96 - 2 * 96 * 1.5) / 144;
+  const a = layoutInsulation({ assembly: { doorU: 0.5 } }, p, r);
+  assert.ok(Math.abs(a.cavitySqFt - one) < 1e-9);
+  assert.deepEqual(a.walls.map((w) => w.id), ["Ext"]);
+  assert.equal(a.partitions, null);
+  assert.equal(a.assembly.heat.doorSqFt, 0); // the partition's door is interior
+  const b = layoutInsulation({ assembly: { doorU: 0.5 }, partitions: true }, p, r);
+  assert.ok(Math.abs(b.partitions.cavitySqFt - (one - (30 * 80) / 144)) < 1e-9);
+  assert.equal(b.bags, a.bags + b.partitions.bags);
+  assert.ok(Math.abs(b.assembly.effectiveR - a.assembly.effectiveR) < 1e-12);
+  assert.ok(Math.abs(b.assembly.heat.ua - a.assembly.heat.ua) < 1e-12);
+  assert.match(insulationText(b).join("\n"), /interior partitions \(sound batts\)/);
+  assert.equal(validateInsulation({ partitions: "yes" }).length, 1);
 });

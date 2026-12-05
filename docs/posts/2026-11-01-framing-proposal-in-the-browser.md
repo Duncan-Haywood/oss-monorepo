@@ -3,6 +3,7 @@ title: "The framing proposal now runs in the browser"
 date: 2026-11-01
 tags: [wall-framing-takeoff, construction, estimating]
 description: A builder can type prices, add permit and dumpster allowances, and download a customer letter from the framing takeoff page without a command line.
+folded_into: writing/how-to-bid-a-framing-job-markup-margin-and-price-per-square-foot/
 ---
 
 Yesterday's proposal only worked from the command line, which is not where most small builders live. The takeoff page now has a "Customer proposal" card under the budget: client, project, how many days the price holds, what is included, what is not, and terms, one per line. Preview it, or download it as a text file.

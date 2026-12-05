@@ -75,6 +75,19 @@ jobs have not finished, or a run of GitHub's *managed* Pages builder, which is
 not an Actions workflow and is never starved whatever the allowance is doing.
 So `if ci_starvation.py --run $ID; then` reads as "these results are worth
 believing", and only ever succeeds when there are results.
+
+## A run with no jobs at all
+
+The outages of 2026-11-29 (03:10 UTC, and reruns later that day) had a second
+signature: every run ended `failure` in about 50 s with *zero* jobs, so there
+was no runner_id to read and this tool said "no jobs found" and exited 2 (12
+run records that month hit it). With `--run` it now reads the run object too
+(`--run-json PATH` supplies it beside `--from-json`, e.g. from the MCP
+`actions_get` `get_workflow_run` method) and decides from it: a run that
+finished `failure`, `cancelled` or `timed_out` without creating a job never got
+a runner (exit 1); one still queued with no job after QUEUED_STARVED_MIN
+minutes is starved too; `startup_failure` is the workflow failing to start (an
+invalid file, usually), which is not starvation (exit 2, read the run page).
 """
 
 import argparse
@@ -86,7 +99,7 @@ import subprocess
 import sys
 import urllib.error
 import urllib.request
-from datetime import datetime
+from datetime import datetime, timezone
 
 STARVED = "starved"
 RAN = "ran"
@@ -126,6 +139,12 @@ UNASSIGNED_RUNNER_ID = 0
 # it is the one that sends the next session to "fix" green code, or to trust a
 # red check that means nothing.
 MANAGED_PAGES_WORKFLOW = "pages build and deployment"
+
+# A run queued this long without a single job being created is not "about to
+# start": the 2026-11-29 records saw pushes sit 30+ minutes that way.
+QUEUED_STARVED_MIN = 10
+
+_UNFINISHED = ("queued", "in_progress", "waiting", "requested", "pending")
 
 
 def is_managed_pages(job):
@@ -235,7 +254,8 @@ def all_managed_pages(rows):
 
 def render(rows):
     if not rows:
-        return "no jobs found"
+        return ("no jobs found (pass --run <id>, or --run-json with the run object, "
+                "to classify a run that created none)")
 
     marks = {STARVED: "!!", PENDING: "..", SKIPPED: "--", RAN: "ok"}
     lines = []
@@ -294,6 +314,53 @@ def render(rows):
             "already decided.)"
         )
     return "\n".join(lines)
+
+
+def _ts(text):
+    try:
+        return datetime.strptime(text, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        return None
+
+
+def empty_run_verdict(run, now=None):
+    """(exit code, verdict, reason) for a workflow run that has no jobs at all."""
+    now = now or datetime.now(timezone.utc)
+    status, conclusion = run.get("status"), run.get("conclusion")
+    name = run.get("name") or run.get("workflow_name") or "run"
+    attempt = run.get("run_attempt")
+    label = f"{name} (attempt {attempt})" if attempt else name
+    if status in _UNFINISHED:
+        created = _ts(run.get("run_started_at") or run.get("created_at"))
+        mins = int((now - created).total_seconds() // 60) if created else None
+        if mins is not None and mins >= QUEUED_STARVED_MIN:
+            return 1, STARVED, (f"{label}: {status} for {mins} min and GitHub has created no job, "
+                                "so no runner was assigned. Verify locally and record it.")
+        return 2, PENDING, (f"{label}: {status} with no job yet"
+                            + (f" ({mins} min)" if mins is not None else "")
+                            + f"; re-run this check after {QUEUED_STARVED_MIN} min.")
+    if conclusion == "startup_failure":
+        return 2, "startup_failure", (f"{label}: the workflow could not start (startup_failure), "
+                                      "usually an invalid workflow file or a disallowed action; "
+                                      "not starvation. Read the run page's annotation.")
+    if conclusion in ("failure", "cancelled", "timed_out"):
+        return 1, STARVED, (f"{label}: ended {conclusion} without creating a single job, so "
+                            "no runner was ever assigned and no step ran. These red checks are "
+                            "not your change failing: verify locally (run_workflow_locally.py "
+                            "--for-changes) and record what you ran.")
+    if conclusion in ("success", "skipped", "neutral"):
+        return 0, RAN, f"{label}: {conclusion} with no jobs; nothing needed a runner."
+    return 2, "unknown", f"{label}: status {status!r}, conclusion {conclusion!r}, no jobs."
+
+
+def fetch_run(args, api):
+    """The run object for --run, or None when it cannot be read."""
+    repo = f"repos/{getattr(args, 'repo', None) or REPO_PLACEHOLDER}"
+    try:
+        run = api(f"{repo}/actions/runs/{args.run}")
+    except (RuntimeError, ValueError, OSError):
+        return None
+    return run if isinstance(run, dict) else None
 
 
 def gh_api(path):
@@ -473,20 +540,41 @@ def main(argv=None, api=None):
         help="classify a saved Actions jobs payload instead of calling the API "
         "('-' reads stdin)",
     )
+    parser.add_argument(
+        "--run-json",
+        dest="run_json",
+        metavar="PATH",
+        help="the run object (actions/runs/<id>), read when the jobs list is "
+        "empty so a run that never created a job can still be classified",
+    )
     args = parser.parse_args(argv)
 
     if not args.from_json and not args.job and not args.run:
         parser.error("give a job id, --run with a run id, or --from-json")
 
+    run = None
     try:
         if args.from_json:
             jobs = jobs_from_payload(read_json_file(args.from_json))
         else:
-            jobs = fetch(args, api=api or choose_api(args))
+            api = api or choose_api(args)
+            jobs = fetch(args, api=api)
         rows = report(jobs)
+        if not rows and args.run_json:
+            run = read_json_file(args.run_json)
+        elif not rows and args.run and not args.from_json:
+            run = fetch_run(args, api)
     except (RuntimeError, ValueError, OSError, json.JSONDecodeError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
+
+    # A run that created no job has no runner_id to read; the run object says
+    # whether it ended without one (2026-11-29 outage signature) or is still due.
+    if not rows and isinstance(run, dict):
+        code, verdict, reason = empty_run_verdict(run)
+        print(json.dumps({"jobs": 0, "verdict": verdict, "reason": reason}, indent=2)
+              if args.json else f"no jobs in this run.\n{reason}")
+        return code
 
     print(json.dumps(rows, indent=2) if args.json else render(rows))
 

@@ -103,6 +103,41 @@ def lensfun_source(model, terms, cal_crop, cal_aspect, img_crop, focal, x, y, w,
     return (xn * k + cx) / norm, (yn * k + cy) / norm
 
 
+class UntrustedXmlTests(unittest.TestCase):
+    """A lens database path can hold files from anywhere: no DTDs or entities."""
+
+    def _load(self, body: bytes):
+        d = tempfile.mkdtemp()
+        with open(os.path.join(d, "x.xml"), "wb") as f:
+            f.write(body)
+        return lp.load_db(d)
+
+    def test_billion_laughs_is_refused(self):
+        bomb = (
+            b'<?xml version="1.0"?><!DOCTYPE l [<!ENTITY a "aaaaaaaaaa">'
+            b'<!ENTITY b "&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;"><!ENTITY c "&b;&b;&b;&b;&b;&b;&b;&b;&b;&b;">]>'
+            b"<lensdatabase><mount><name>&c;</name></mount></lensdatabase>"
+        )
+        with self.assertRaisesRegex(lp.LensProfileError, "x.xml: DOCTYPE or entity"):
+            self._load(bomb)
+
+    def test_external_entity_is_refused(self):
+        xxe = (
+            b'<?xml version="1.0"?><!DOCTYPE l [<!ENTITY e SYSTEM "file:///etc/passwd">]>'
+            b"<lensdatabase><mount><name>&e;</name></mount></lensdatabase>"
+        )
+        with self.assertRaisesRegex(lp.LensProfileError, "DOCTYPE or entity"):
+            self._load(xxe)
+
+    def test_malformed_xml_is_reported(self):
+        with self.assertRaisesRegex(lp.LensProfileError, "not readable XML"):
+            self._load(b"<lensdatabase><mount>")
+
+    def test_plain_lensfun_file_loads(self):
+        db = self._load(b"<lensdatabase version='2'><mount><name>Foo</name><compat>Bar</compat></mount></lensdatabase>")
+        self.assertEqual(db.compat["Foo"], ("Bar",))
+
+
 class WordTests(unittest.TestCase):
     def test_split_follows_lensfun(self):
         # Letters, digit runs (with dots) and punctuation runs are words; a lone "f" or lone mark is dropped.

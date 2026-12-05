@@ -27,12 +27,50 @@ def ids(result):
     return {c["id"] for c in result["checks"]}
 
 
+class LicenceTests(unittest.TestCase):
+    def _relicense(self, text):
+        files = rr.parse_unified_diff(diff("ventures/x/LICENSE", ["new"], removed_at=[1]))
+        return rr.review(files, head_text=lambda p: text)["escalate"]
+
+    def test_the_all_rights_reserved_template_is_allowed(self):
+        text = (ROOT / "portfolio/monetization/licences/ALL-RIGHTS-RESERVED").read_text()
+        self.assertEqual(rr.licence_name(text), "LicenseRef-AllRightsReserved")
+        self.assertEqual(self._relicense(text), [])
+
+    def test_fsl_and_mit_stay_allowed(self):
+        self.assertEqual(self._relicense((ROOT / "LICENSE").read_text()), [])
+        self.assertEqual(self._relicense("Permission is hereby granted, free of charge, ..."), [])
+
+    def test_a_bare_all_rights_reserved_line_or_other_licence_is_not_enough(self):
+        self.assertTrue(self._relicense("Copyright (c) 2026 X. All rights reserved."))
+        self.assertTrue(self._relicense("GNU AFFERO GENERAL PUBLIC LICENSE Version 3"))
+
+
 class ParseTests(unittest.TestCase):
     def test_added_and_removed_lines_are_tracked_per_file(self):
         files = rr.parse_unified_diff(diff("a.md", ["x", "y"], removed_at=[7]) + diff("b.py", ["z"], new=True))
         self.assertEqual(files["a.md"].added, ["x", "y"])
         self.assertEqual(files["a.md"].removed_old_lines, [7])
         self.assertEqual(files["b.py"].status, "A")
+
+    def test_lines_starting_with_plus_plus_or_minus_minus_inside_a_hunk_count(self):
+        # Quality audit 2026-11-30-security.json: "+++x" / "---x" inside a hunk
+        # were skipped as file headers, so `++<key>` went unscanned and a
+        # removed `-- ...` guardrail line went uncounted.
+        key = "AKIA" + "IOSFODNN7EXAMPLE"
+        text = ("diff --git a/n.md b/n.md\n--- a/n.md\n+++ b/n.md\n@@ -1,2 +1,2 @@\n"
+                "--- hr\n-second\n+++" + key + "\n+ok\n")
+        f = rr.parse_unified_diff(text)["n.md"]
+        self.assertEqual(f.added, ["++" + key, "ok"])
+        self.assertEqual(f.removed_old_lines, [1, 2])
+        self.assertEqual(rr.find_secrets({"n.md": f}), [("n.md", "AWS access key id")])
+
+    def test_file_headers_of_a_second_file_are_still_skipped(self):
+        text = ("diff --git a/a.md b/a.md\n--- a/a.md\n+++ b/a.md\n@@ -3 +3 @@\n-x\n+y\n"
+                "diff --git a/b.md b/b.md\n--- a/b.md\n+++ b/b.md\n@@ -1 +1 @@\n-p\n+q\n")
+        files = rr.parse_unified_diff(text)
+        self.assertEqual((files["a.md"].added, files["a.md"].removed_old_lines), (["y"], [3]))
+        self.assertEqual((files["b.md"].added, files["b.md"].removed_old_lines), (["q"], [1]))
 
     def test_section_range_stops_at_next_heading_of_same_level(self):
         text = "# T\n## A\na\n## Guardrails\ng1\n### sub\ng2\n## After\nz\n"
@@ -55,6 +93,57 @@ class CheckTests(unittest.TestCase):
         self.assertIn("C-injection", ids(r))
         r = rr.review(rr.parse_unified_diff(diff("docs/x.md", ["el.innerHTML = q"])))
         self.assertNotIn("C-injection", ids(r))
+
+    # Lines run records reported as false positives, 2026-11-24 to 2026-12-01
+    # (doc_friction naming risk_review.py), and the real uses that must still fire.
+    QUIET = [
+        ("platform/ci/main_health.py", '"""Run every check on main from a cloud session."""', "C-auth-payments"),
+        ("platform/ci/roadmap_claim.py", 'print("claimed by this session")', "C-auth-payments"),
+        ("platform/ci/test_x.py", "# a sparse checkout of the tree", "C-auth-payments"),
+        ("platform/ci/test_x.py", 'g("git checkout -qb work")', "C-auth-payments"),
+        ("ventures/x/pages.mjs", '"@context": "https://schema.org",', "C-outbound"),
+        ("ventures/x/test_ids.py", 'NS = "http://standards.buildingsmart.org/IDS"', "C-outbound"),
+        ("ventures/x/msp.test.mjs", 'xmlns="http://schemas.microsoft.com/project"', "C-outbound"),
+        ("prompts/runs/2026-12-01-x.json", '"outbound": 3,', "L-email"),
+        ("ventures/x/roof.mjs", '<a href="/drip-edge/">drip edge</a>', "L-email"),
+        # 2026-12-02: page prose, tests, French "ses" and the verb "resend".
+        ("ventures/x/story.html", "<p>No accounts, cookies or analytics vendor.</p>", "L-privacy"),
+        ("ventures/x/guide.html", "<p>Send the lien notice to the owner's address by email.</p>", "L-privacy"),
+        ("ventures/x/test/worker/a.test.ts", "const row = { email: 'a@example.invalid' };", "L-privacy"),
+        ("platform/ci/test_x.py", 'ADDRESS = "1 Main St"', "L-privacy"),
+        ("ventures/x/fr.html", "<p>Le sous-traitant et ses employés</p>", "L-email"),
+        ("ventures/x/app.js", "// resend the invoice when the client asks", "L-email"),
+    ]
+    LOUD = [
+        ("ventures/x/auth.ts", "const session = await getSession(req);", "C-auth-payments"),
+        ("ventures/x/auth.ts", "req.session.user = u;", "C-auth-payments"),
+        ("ventures/x/auth.ts", 'cookies.set("session", token);', "C-auth-payments"),
+        ("ventures/x/auth.ts", "const sessionId = crypto.randomUUID();", "C-auth-payments"),
+        ("ventures/x/pay.ts", "await stripe.checkout.sessions.create(o);", "C-auth-payments"),
+        ("ventures/x/api.mjs", 'fetch("https://api.example.net/x")', "C-outbound"),
+        ("ventures/x/api.mjs", 'fetch("https://schema.org.evil.net/x")', "C-outbound"),
+        ("ventures/x/api.mjs", 'fetch("https://schema.org@evil.net/x")', "C-outbound"),
+        ("ventures/x/mail.mjs", "// queue outbound emails to the lead list", "L-email"),
+        ("docs/posts/x.md", "Start a drip campaign for new trials.", "L-email"),
+        ("ventures/x/src/customers.tsx", "<input value={c.address} />", "L-privacy"),
+        ("ventures/x/signup.html", '<input name="e" type="email">', "L-privacy"),
+        ("ventures/x/page.html", "<form action=/x method=post>", "L-privacy"),
+        ("ventures/x/page.html", "localStorage.setItem('k', v)", "L-privacy"),
+        ("ventures/x/page.html", '<script src="https://www.googletagmanager.com/gtag/js"></script>', "L-privacy"),
+        ("ventures/x/mail.ts", "const client = new SESv2Client({});", "L-email"),
+        ("ventures/x/mail.ts", "await resend.emails.send(msg);", "L-email"),
+        ("ventures/x/mail.ts", "import { Resend } from 'resend';", "L-email"),
+    ]
+
+    def test_reported_false_positives_stay_quiet(self):
+        for path, line, check in self.QUIET:
+            r = rr.review(rr.parse_unified_diff(diff(path, [line])))
+            self.assertNotIn(check, ids(r), line)
+
+    def test_real_auth_outbound_and_outreach_lines_still_fire(self):
+        for path, line, check in self.LOUD:
+            r = rr.review(rr.parse_unified_diff(diff(path, [line])))
+            self.assertIn(check, ids(r), line)
 
     def test_plain_product_change_needs_no_owner(self):
         r = rr.review(rr.parse_unified_diff(diff("ventures/x/engine.mjs", ["export const a = 1;"])))
@@ -175,6 +264,18 @@ class RenderTests(unittest.TestCase):
         out = rr.render(rr.review(rr.parse_unified_diff(diff("CLAUDE.md", ["x"]))))
         self.assertIn("Blocked:** nothing", out)
         self.assertIn("- [ ] **Agent instructions changed**", out)
+
+    def test_a_keyword_hit_names_the_word_it_matched(self):
+        # A run reading "Auth, session or payment code changed" on a test of a
+        # measurement script should see at once that the word was "session".
+        res = rr.review(rr.parse_unified_diff(diff("prompts/x.py", ['rec = {"session": "s"}'])))
+        auth = [c for c in res["checks"] if c["id"] == "C-auth-payments"][0]
+        self.assertEqual(auth["terms"], {"prompts/x.py": ["session"]})
+        self.assertIn('`prompts/x.py` on "session"', rr.render(res))
+
+    def test_a_path_triggered_check_names_no_word(self):
+        out = rr.render(rr.review(rr.parse_unified_diff(diff("CLAUDE.md", ["x"]))))
+        self.assertIn("(`CLAUDE.md`)", out)
 
 
 class StaleBaseTests(unittest.TestCase):

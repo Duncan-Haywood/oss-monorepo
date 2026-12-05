@@ -20,10 +20,21 @@ file at once.
 Run it locally the same way CI does:
 
     python3 platform/ci/check_conflict_markers.py
+
+On a pull request CI runs `--changed HEAD^1` instead (2026-12-01). The job
+checks out the PR's merge commit, and a marker can only be in that commit if
+it is in a file that differs from the merge's first parent, the base branch.
+Every other file is byte-identical to the base, which this check has already
+scanned on its own push to `main`. So the PR job reads only the changed
+files, straight from git objects, and needs no working tree at all. The full
+checkout had taken 81% of the job (59 of 75 s median), on a check that runs
+on every PR (docs/history/ci-at-scale-2026-12-01.md). If git cannot list or
+read a changed file, the check fails; it never passes by reading less.
 """
 
 from __future__ import annotations
 
+import subprocess
 import sys
 from pathlib import Path
 from repo_files import ls_files
@@ -73,7 +84,10 @@ def markers_in(path: Path) -> list[tuple[int, str]]:
         # Binary, or a symlink to nothing. Neither can carry a marker that a
         # human would ever be asked to resolve.
         return []
+    return markers_in_text(text)
 
+
+def markers_in_text(text: str) -> list[tuple[int, str]]:
     # A marker at the start of a line contains its marker string, so a file
     # without the substring anywhere cannot have one: skip the per-line pass.
     if not any(marker in text for marker in DEFINITE):
@@ -96,7 +110,65 @@ def markers_in(path: Path) -> list[tuple[int, str]]:
     return sorted(definite + ambiguous)
 
 
-def main() -> int:
+def git(*args: str, root: Path = REPO_ROOT) -> bytes:
+    return subprocess.run(
+        ["git", "-C", str(root), *args], check=True, capture_output=True
+    ).stdout
+
+
+def changed_findings(base: str, root: Path = REPO_ROOT) -> list[tuple[str, int, str]]:
+    """Markers in files that differ between `base` and HEAD, read from git.
+
+    Deleted files are left out (a file that is gone cannot hold a marker);
+    added, modified, renamed, copied and type-changed ones are read as blobs
+    at HEAD. Raises subprocess.CalledProcessError if git cannot answer.
+    """
+    names = git("diff", "--name-only", "--no-renames", "--diff-filter=AMTC", "-z", base, "HEAD", root=root)
+    this_rel = Path(__file__).resolve().relative_to(REPO_ROOT).as_posix() if root == REPO_ROOT else None
+    findings: list[tuple[str, int, str]] = []
+    for name in filter(None, names.decode("utf-8", "surrogateescape").split("\0")):
+        if name == this_rel:
+            continue
+        blob = git("cat-file", "blob", f"HEAD:{name}", root=root)
+        try:
+            text = blob.decode("utf-8")
+        except UnicodeDecodeError:
+            continue
+        findings += [(name, number, line) for number, line in markers_in_text(text)]
+    return findings
+
+
+def report(findings: list[tuple[str, int, str]]) -> int:
+    files = sorted({path for path, _, _ in findings})
+    print(f"{len(findings)} conflict marker(s) across {len(files)} file(s):\n")
+    for path, number, line in findings:
+        print(f"  {path}:{number}: {line.rstrip()[:80]}")
+    print(
+        "\nA conflict was committed unresolved. Resolve it in the file, keeping"
+        "\nboth sides where both are additive -- an append-only ledger or a"
+        "\nfeature list is almost never a case where one side supersedes the"
+        "\nother -- then commit again."
+    )
+    return 1
+
+
+def main(argv: list[str] | None = None) -> int:
+    argv = sys.argv[1:] if argv is None else argv
+    if argv[:1] == ["--changed"]:
+        if len(argv) != 2:
+            print("usage: check_conflict_markers.py [--changed <base-rev>]")
+            return 2
+        try:
+            findings = changed_findings(argv[1])
+        except (subprocess.CalledProcessError, OSError) as err:
+            detail = getattr(err, "stderr", b"") or b""
+            print(f"git could not list or read the changed files: {err}\n{detail.decode(errors='replace')}")
+            return 1
+        if not findings:
+            print(f"No merge-conflict markers in any file changed since {argv[1]}.")
+            return 0
+        return report(findings)
+
     this_file = Path(__file__).resolve()
     tracked = tracked_files()
     missing = absent_text_files(tracked)
@@ -122,17 +194,7 @@ def main() -> int:
         print("No merge-conflict markers in any tracked file.")
         return 0
 
-    files = sorted({path for path, _, _ in findings})
-    print(f"{len(findings)} conflict marker(s) across {len(files)} file(s):\n")
-    for path, number, line in findings:
-        print(f"  {path.relative_to(REPO_ROOT)}:{number}: {line.rstrip()[:80]}")
-    print(
-        "\nA conflict was committed unresolved. Resolve it in the file, keeping"
-        "\nboth sides where both are additive -- an append-only ledger or a"
-        "\nfeature list is almost never a case where one side supersedes the"
-        "\nother -- then commit again."
-    )
-    return 1
+    return report([(path.relative_to(REPO_ROOT).as_posix(), n, line) for path, n, line in findings])
 
 
 if __name__ == "__main__":

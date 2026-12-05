@@ -213,7 +213,7 @@ export function quickbooksLines({ billed, rate = "10", held, released } = {}) {
 }
 
 // Prompt payment: when a contractor must pass the owner's payment down to a
-// sub, and simple interest on what is late. Each row was read from the
+// sub, and simple interest on what is late. The first seven rows were read from the
 // legislature's own text through search results on 2026-11-25 (see
 // prompt-payment-laws.html). `rate` is null where the text we could read
 // did not confirm a figure: the page says so instead of guessing.
@@ -232,6 +232,15 @@ export const PROMPT_PAY = {
     url: "https://law.lis.virginia.gov/vacode/title2.2/chapter43/section2.2-4354/" },
   fl: { state: "Florida (local government work)", law: "Florida Statutes §218.735(6)", days: 10, rate: null, per: "month", method: "prorata",
     url: "https://www.leg.state.fl.us/Statutes/index.cfm?App_mode=Display_Statute&URL=0200-0299%2F0218%2FSections%2F0218.735.html" },
+  // Added 2026-11-28, each read whole on the state's own code site that day
+  // (sources/2026-11-28-prompt-pay-four-states.md). Kansas is in the page's table but not here:
+  // K.S.A. 16-1803 counts 7 business days, and this calculator counts calendar days.
+  mn: { state: "Minnesota", law: "Minn. Stat. §337.10, subd. 3", days: 10, rate: 0.015, per: "month", method: "prorata",
+    url: "https://www.revisor.mn.gov/statutes/cite/337.10" },
+  oh: { state: "Ohio", law: "Ohio Rev. Code §4113.61", days: 10, rate: 0.18, per: "year", method: "prorata",
+    url: "https://codes.ohio.gov/ohio-revised-code/section-4113.61" },
+  ny: { state: "New York", law: "General Business Law §756-a, §756-b", days: 7, rate: 0.01, per: "month", method: "fraction",
+    url: "https://www.nysenate.gov/legislation/laws/GBS/756-B" },
 };
 
 const DAY = 86400000;
@@ -242,7 +251,8 @@ const wholeNumber = (v) => {
 };
 function parseDate(v) {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v ?? "").trim());
-  if (!m) return NaN;
+  // A year before 1900 is a two-digit typo (Chrome keeps "26" as 0026); Date.UTC would read 0026 as 1926.
+  if (!m || +m[1] < 1900) return NaN;
   const t = Date.UTC(+m[1], +m[2] - 1, +m[3]);
   const d = new Date(t);
   return d.getUTCMonth() === +m[2] - 1 && d.getUTCDate() === +m[3] ? t : NaN;

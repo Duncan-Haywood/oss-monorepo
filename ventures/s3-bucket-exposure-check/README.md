@@ -32,8 +32,10 @@ request goes straight from your browser to AWS.
 node check.mjs <bucket-name> [--json] [--timeout <ms>]
 ```
 
-Not run from a browser tab, so it is never subject to CORS. Exit code `0` when no finding is
-confirmed (including "bucket does not exist"); `1` when at least one is. Wire it into a nightly
+Not run from a browser tab, so it is never subject to CORS. Exit code `0` when both requests were
+classified and nothing was found (including "bucket does not exist"); `1` when at least one finding
+is confirmed; `2` when a request failed (timeout, 5xx, TLS) and nothing was found, which is
+inconclusive, not clean. Wire it into a nightly
 audit or your own CI so a regression turns the build red the day it ships:
 
 ```yaml
@@ -57,9 +59,12 @@ Two independent signals, because a bucket can fail either one without the other:
 - **Listing** (`?max-keys=10`): does an unsigned `ListBucket` request succeed? If so, anyone who
   knows or guesses the bucket name can enumerate its object keys with no credentials.
 - **ACL** (`?acl`): does the bucket's ACL grant `READ`, `WRITE`, `READ_ACP`, `WRITE_ACP`, or
-  `FULL_CONTROL` to the `AllUsers` or `AuthenticatedUsers` group? A bucket can block anonymous
-  listing while its ACL still lets anyone read or overwrite an object by direct URL — the two
-  checks are independent and this tool runs both.
+  `FULL_CONTROL` to the `AllUsers` or `AuthenticatedUsers` group? A bucket-level `READ` grant
+  allows listing; `WRITE` lets the grantee create, overwrite and delete objects; `READ_ACP` /
+  `WRITE_ACP` expose or hand over the ACL itself. Reading an object's contents is governed by
+  object ACLs and the bucket policy, which this tool does not check. The ACL request is unsigned,
+  so it only succeeds when `AllUsers` can read the ACL: an `AuthenticatedUsers` grant on a bucket
+  whose ACL is not publicly readable is invisible to this tool.
 
 A bucket outside `us-east-1` is commonly redirected on the first (global-endpoint) request; this
 tool reads the `x-amz-bucket-region` header S3 returns and retries once against the bucket's own

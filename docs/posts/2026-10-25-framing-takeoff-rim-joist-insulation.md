@@ -4,6 +4,7 @@ seo_title: "Counting the rim joist bays"
 date: 2026-10-25
 description: "Our wall framing takeoff now counts rim joist insulation from the floor plan, hand-checked, and says what it still does not cover."
 tags: [framing, takeoff, construction, insulation]
+folded_into: writing/insulation-takeoff-wall-batts-rim-joists-attic-blown-in-and-heat-loss/
 ---
 
 Rim joist bays are the small cavities at the edge of a floor, between joist ends, and they are a well-known place for

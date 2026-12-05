@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e551b'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EE%3C/text%3E%3C/svg%3E"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E-Rechnung für Steuerberater: Mandantendateien nach Fehlerart</title>
+<meta name="description" content="Welche E-Rechnung eines Mandanten den Vorsteuerabzug gefährdet: 14 Dateien nach den drei Fehlerarten des BMF sortiert und gemessen.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/e-rechnung-steuerberater.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="E-Rechnung für Steuerberater: Mandantendateien nach Fehlerart">
+<meta property="og:description" content="Welche E-Rechnung eines Mandanten den Vorsteuerabzug gefährdet: 14 Dateien nach den drei Fehlerarten des BMF sortiert und gemessen.">
+<meta property="og:url" content="https://example.invalid/einvoice-preflight/e-rechnung-steuerberater.html">
+<meta property="og:locale" content="de_DE">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Welche Fehler in einer E-Rechnung gefährden den Vorsteuerabzug?", "acceptedAnswer": {"@type": "Answer", "text": "Ein Formatfehler macht die Datei zur sonstigen Rechnung (BMF-Schreiben vom 15. Oktober 2025, Rn. 6a). Ein Verstoß gegen die Pflichtangaben der §§ 14 Abs. 4 und 14a UStG macht sie zur nicht ordnungsmäßigen Rechnung, ob ihn eine Geschäftsregel meldet oder nicht. Geschäftsregelfehler zu anderen Inhalten, etwa die fehlende Käuferreferenz BT-10, sind umsatzsteuerlich unbeachtlich (Rn. 35a)."}}, {"@type": "Question", "name": "Ist eine sonstige Rechnung statt einer E-Rechnung schon heute ein Problem?", "acceptedAnswer": {"@type": "Answer", "text": "Bis Ende 2026 dürfen alle Aussteller noch eine sonstige Rechnung stellen, bei bis zu 800.000 Euro Vorjahresumsatz bis Ende 2027, eine PDF per E-Mail nur mit Zustimmung des Empfängers (BMF-FAQ Frage 11). Ein Formatfehler wiegt deshalb erst dann schwer, wenn die Übergangsregel für den Aussteller endet."}}, {"@type": "Question", "name": "Reicht es, wenn die Validierung keinen Fehler meldet?", "acceptedAnswer": {"@type": "Answer", "text": "Nein. Laut BMF ersetzt eine Validierung nicht die Pflicht des Empfängers, die Rechnung auf Vollständigkeit und Richtigkeit zu prüfen; auf ihr technisches Ergebnis zu Format und Geschäftsregeln darf man sich bei der Sorgfalt eines ordentlichen Kaufmanns verlassen (Rn. 35a). Ein falscher, aber durchgerechneter Steuersatz besteht jede Regel, in unserer Messung auch eine XRechnung ohne Leistungsdatum."}}, {"@type": "Question", "name": "Sollte die Kanzlei den Prüfbericht aufbewahren?", "acceptedAnswer": {"@type": "Answer", "text": "Das BMF schreibt, zum Nachweis biete es sich an, den Validierungsbericht aufzubewahren (Rn. 35a). Die E-Rechnung selbst ist acht Jahre unverändert aufzubewahren (§ 14b Abs. 1 UStG)."}}, {"@type": "Question", "name": "Kann ich viele Dateien auf einmal einordnen?", "acceptedAnswer": {"@type": "Answer", "text": "Ja, mit der Kommandozeile im Quellcode dieses Werkzeugs: node bmf-fehlerart.mjs gefolgt von den Dateien gibt je Datei die Fehlerart, die betroffene Nummer aus § 14 Abs. 4 UStG und die verletzten Regeln aus. Sie läuft lokal; keine Datei wird hochgeladen."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{max-width:900px;margin:auto;padding:1.5rem}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem}header{margin:1rem 0}h1{font-size:clamp(1.7rem,5vw,2.6rem);line-height:1.05;margin:.3rem 0;max-width:26ch}.lede{font-size:1.05rem;max-width:64ch;color:#3d4f5f}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1.1rem 1.3rem;box-shadow:0 8px 24px #15202b10;margin:1rem 0}h2{margin-top:0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.92rem}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid #d3dbe4;vertical-align:top}th{font-size:.8rem;text-transform:uppercase;letter-spacing:.04em;color:#3d4f5f}.fine,.note{font-size:.88rem;color:#3d4f5f}footer{color:#3d4f5f;font-size:.86rem}footer p{margin:.6rem 0}.cta{display:inline-block;background:#0b5f8a;color:#fff;padding:.6rem 1rem;border-radius:10px;text-decoration:none;font-weight:600;margin:.2rem .4rem .2rem 0}.cta.alt{background:#fff;color:#0b5f8a;border:1px solid #0b5f8a}</style>
+</head>
+<body>
+<main>
+<p class="eyebrow"><a href="./" hreflang="en">E-invoice Preflight</a> · <a href="e-rechnung-empfangen.html">E-Rechnung empfangen</a></p>
+<header>
+<h1>E-Rechnung für Steuerberater: welche Mandantendatei den Vorsteuerabzug gefährdet</h1>
+<p class="lede">Seit 2025 landen in jeder Kanzlei E-Rechnungen der Mandanten, und ab 2027 schreiben die größeren Mandanten selbst welche. Ein Validator meldet Regel-IDs wie BR-DE-15 oder BR-CO-17; für die Buchung zählt aber, zu welcher der drei Fehlerarten des BMF ein Befund gehört. Wir haben 14 Dateien, wie sie in einem Monat eines Mandanten ankommen, geprüft und jeden Befund einer Fehlerart und einer Nummer aus § 14 Abs. 4 UStG zugeordnet.</p>
+<p><a class="cta" href="./?profil=xrechnung#drop">Datei prüfen</a> <a class="cta alt" href="#kommandozeile">Viele Dateien einordnen</a></p>
+<p class="fine">Prüfer und Einordnung sind kostenlos, ohne Konto, und laufen lokal; keine Datei wird hochgeladen. Die Oberfläche des Prüfers ist bisher englisch.</p>
+</header>
+<section>
+<h2>Die drei Fehlerarten des BMF</h2>
+<p>Das <a href="https://www.bundesfinanzministerium.de/Content/DE/Downloads/BMF_Schreiben/Steuerarten/Umsatzsteuer/Umsatzsteuer-Anwendungserlass/2025-10-15-einfuehrung-obligatorische-e-rechnung.html" rel="noopener">BMF-Schreiben vom 15. Oktober 2025</a> unterscheidet, was bei einer E-Rechnung schiefgehen kann, und knüpft daran verschiedene Folgen:</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Fehlerart</th><th scope="col">Beispiel des BMF</th><th scope="col">Folge</th><th scope="col">Quelle</th></tr></thead>
+<tbody>
+<tr><th scope="row">Formatfehler</th><td>Die Datei entspricht nicht der zulässigen Syntax.</td><td>Keine E-Rechnung, sondern eine sonstige Rechnung, „unerheblich, welcher Art die Formatfehler sind“.</td><td>Rn. 6a</td></tr>
+<tr><th scope="row">Geschäftsregelfehler zu einer Pflichtangabe</th><td>Steuerbetrag stimmt rechnerisch nicht mit dem Steuersatz überein.</td><td>Nicht ordnungsmäßige Rechnung (Verstoß gegen §§ 14 Abs. 4, 14a UStG).</td><td>Rn. 6b, 35a</td></tr>
+<tr><th scope="row">Geschäftsregelfehler zu anderen Inhalten</th><td>Die Käuferreferenz BT-10 fehlt.</td><td>Umsatzsteuerlich unbeachtlich.</td><td>Rn. 35a</td></tr>
+<tr><th scope="row">Inhaltsfehler ohne Regelverstoß</th><td>Ein fehlerhafter Steuersatz.</td><td>Nicht ordnungsmäßig, obwohl die Validierung nichts findet.</td><td>Rn. 35a</td></tr>
+</tbody>
+</table>
+</div>
+<p>Dazu der Satz, der für die Kanzlei zählt: Ein Unternehmer kann sich „bei Beachtung der Sorgfaltspflichten eines ordentlichen Kaufmanns auf das technische Ergebnis einer Validierung (hinsichtlich des Formats und der Geschäftsregeln) durch eine geeignete Validierungsanwendung verlassen. Zum Nachweis bietet es sich an, den Validierungsbericht aufzubewahren“ (Rn. 35a). Die Prüfung von Vollständigkeit und Richtigkeit ersetzt sie nicht.</p>
+<p class="fine">Quelle: BMF-Schreiben vom 15. Oktober 2025, Rn. 6a, 6b und 35a, am 30. November 2026 im PDF des BMF gelesen.</p>
+</section>
+<section>
+<h2>Gemessen: 14 Dateien eines Mandanten, nach Fehlerart sortiert</h2>
+<p>Ausgangspunkt ist die Beispielrechnung des kostenlosen Erstellers, als XRechnung (CII) und als ZUGFeRD-PDF im Profil EN 16931. Jede Kopie wurde einmal so verändert, wie es bei einem Absender vorkommt, und dann geprüft: einmal mit den eingebauten Regeln des Prüfers, einmal zusätzlich mit dem offiziellen EN-16931- und XRechnung-Schematron der KoSIT. Die Einordnung macht <code>bmf-fehlerart.mjs</code>: Nennt ein blockierender Befund ein Feld aus § 14 Abs. 4 Satz 1 Nr. 1 bis 8 UStG, heißt die Datei „Pflichtangabe“ mit der Nummer; nennen alle Befunde nur andere Felder, „unbeachtlich“; nennt ein Befund gar kein Feld, das die Tabelle kennt, „nicht eingeordnet“.</p>
+<div class="table-wrap">
+<table>
+<thead><tr><th scope="col">Datei</th><th scope="col">eingebaute Regeln</th><th scope="col">mit offiziellen Regeln</th><th scope="col">blockierende Regeln</th></tr></thead>
+<tbody>
+<tr><td>XRechnung, fehlerfrei</td><td>ohne Befund</td><td>ohne Befund</td><td>–</td></tr>
+<tr><td>ZUGFeRD-PDF (EN 16931), fehlerfrei</td><td>ohne Befund</td><td>ohne Befund</td><td>–</td></tr>
+<tr><td>PDF ohne angehängte XML</td><td>Formatfehler</td><td>Formatfehler</td><td>–</td></tr>
+<tr><td>XRechnung, beim Download abgeschnitten</td><td>Formatfehler</td><td>Formatfehler</td><td>–</td></tr>
+<tr><td>XRechnung, Betrag mit Dezimalkomma (350,00)</td><td>ohne Befund</td><td>Formatfehler</td><td>XML-VALUE-01</td></tr>
+<tr><td>XRechnung ohne Käuferreferenz (BT-10)</td><td>unbeachtlich</td><td>unbeachtlich</td><td>BR-DE-15, XR-001</td></tr>
+<tr><td>XRechnung, Steuerbetrag passt nicht zum Steuersatz</td><td>Pflichtangabe (Nr. 8)</td><td>Pflichtangabe (Nr. 7, Nr. 8)</td><td>BR-CO-17, BR-S-09, INV-018, INV-038</td></tr>
+<tr><td>XRechnung ohne USt-IdNr. des Verkäufers</td><td>Pflichtangabe (Nr. 2)</td><td>Pflichtangabe (Nr. 2, Nr. 8)</td><td>BR-CO-26, BR-DE-16, BR-S-02, XR-009</td></tr>
+<tr><td>XRechnung, falscher Steuersatz (19 statt 7 %), richtig gerechnet</td><td>ohne Befund</td><td>ohne Befund</td><td>–</td></tr>
+<tr><td>XRechnung ohne Leistungsdatum</td><td>ohne Befund</td><td>ohne Befund</td><td>–</td></tr>
+<tr><td>XRechnung ohne Kontakt des Verkäufers</td><td>unbeachtlich</td><td>unbeachtlich</td><td>BR-DE-2, XR-004</td></tr>
+<tr><td>XRechnung ohne IBAN bei Überweisung</td><td>unbeachtlich</td><td>unbeachtlich</td><td>BR-DE-23-a, CII-SR-470, INV-045</td></tr>
+<tr><td>XRechnung ohne Ort des Käufers</td><td>Pflichtangabe (Nr. 1)</td><td>Pflichtangabe (Nr. 1)</td><td>BR-DE-8, XR-006</td></tr>
+<tr><td>XRechnung mit leerer Rechnungsnummer</td><td>Pflichtangabe (Nr. 4)</td><td>Pflichtangabe (Nr. 4)</td><td>BR-02, INV-002</td></tr>
+</tbody>
+</table>
+</div>
+<p class="note">„Ohne Befund“ heißt: keine Meldung der Stufe „fatal“, nicht: die Rechnung ist richtig. „Nr.“ ist die Nummer in § 14 Abs. 4 Satz 1 UStG: 1 Name und Anschrift, 2 Steuernummer oder USt-IdNr., 4 Rechnungsnummer, 7 Entgelt, 8 Steuersatz und Steuerbetrag. Gemessen am 30. November 2026 mit <code>steuerberater-bench.mjs</code> im Quellcode dieses Werkzeugs; ein Test bindet die Tabelle an das Ergebnis des Skripts. Die Fehler sind von Hand gesetzt und sagen nichts über ein bestimmtes Produkt. Die Zuordnung von Feldern zu Pflichtangaben ist unsere Lesart von § 14 Abs. 4 UStG, nicht die des BMF; § 14a UStG (etwa die USt-IdNr. des Käufers bei innergemeinschaftlichen Lieferungen) prüft sie nicht.</p>
+<p><strong>Vier Befunde sind unbeachtlich, obwohl der Validator sie als fatal meldet.</strong> Käuferreferenz, Kontakt des Verkäufers und IBAN verlangt XRechnung, § 14 UStG nicht. Für den Vorsteuerabzug ändern sie nichts; eine Behörde als Empfänger kann die Datei trotzdem zurückweisen, und ohne IBAN wird die Zahlung umständlich.</p>
+<p><strong>Der Ort des Käufers ist eine Pflichtangabe.</strong> BR-DE-8 klingt nach XRechnung-Formalie, betrifft aber die vollständige Anschrift des Leistungsempfängers (Nr. 1). Genau diese Unterscheidung nimmt die Einordnung der Kanzlei ab.</p>
+<p><strong>Das Dezimalkomma sehen nur die offiziellen Regeln.</strong> Die eingebauten Regeln lesen die Summe der Positionen nicht, in der das Komma steht; erst das Schematron meldet XML-VALUE-01, und damit wird aus „ohne Befund“ ein Formatfehler. Prüfen Sie mit beiden, wie es der Prüfer im Browser von selbst tut.</p>
+<p><strong>Zwei Dateien mit Pflichtangabenfehler bestehen alle Regeln.</strong> Der falsche, durchgerechnete Steuersatz (Nr. 8) und das fehlende Leistungsdatum (Nr. 6): XRechnung verlangt kein Leistungsdatum, § 14 Abs. 4 Satz 1 Nr. 6 UStG aber den Zeitpunkt der Leistung. Das sieht nur, wer weiß, was geliefert wurde.</p>
+</section>
+<section id="kommandozeile">
+<h2>Einen Monat Mandantendateien auf einmal einordnen</h2>
+<p>Die Einordnung läuft auch über die Kommandozeile, mit Node.js 22 oder neuer, aus dem Ordner dieses Werkzeugs im Quellcode:</p>
+<pre><code>node bmf-fehlerart.mjs eingang/*.xml eingang/*.pdf</code></pre>
+<p>Je Datei eine Zeile: Dateiname, Fehlerart mit der Nummer aus § 14 Abs. 4 UStG und die blockierenden Regeln. Mit <code>npm i --no-save slimdom fontoxpath</code> im selben Ordner laufen die offiziellen Regeln mit; ohne sie nur die eingebauten. Nichts wird hochgeladen.</p>
+<ul>
+<li><strong>Formatfehler:</strong> keine E-Rechnung. Solange der Aussteller noch eine sonstige Rechnung stellen darf (bis Ende 2026, bei bis zu 800.000 € Vorjahresumsatz bis Ende 2027; <a href="https://www.bundesfinanzministerium.de/Content/DE/FAQ/e-rechnung.html" rel="noopener">BMF-FAQ</a> Frage 11), genügt sie trotzdem; danach eine neue Datei anfordern.</li>
+<li><strong>Pflichtangabe:</strong> vor dem Vorsteuerabzug eine berichtigte Rechnung anfordern. Die Regel ist auf ihrer eigenen Seite erklärt, etwa <a href="rules/de/br-de-16.html">BR-DE-16</a>.</li>
+<li><strong>Unbeachtlich:</strong> buchen; dem Lieferanten die Regel nennen, wenn der Empfänger eine Behörde ist, etwa <a href="rules/de/br-de-15.html">BR-DE-15</a>.</li>
+<li><strong>Nicht eingeordnet:</strong> die Meldung selbst lesen; die Tabelle kennt das Feld nicht.</li>
+<li><strong>Ohne Befund:</strong> Steuersatz, Leistung und Leistungszeitpunkt trotzdem gegen den Beleg prüfen, bei ZUGFeRD nach der XML: <a href="xrechnung-anzeigen.html">XRechnung anzeigen</a>.</li>
+</ul>
+<p>Prüfbericht und Original ablegen: <a href="e-rechnung-archivieren.html">E-Rechnung archivieren</a>. Was beim Empfang sonst gilt: <a href="e-rechnung-empfangen.html">E-Rechnung empfangen</a>; welche Mandanten ab wann ausstellen müssen: <a href="e-rechnung-pflicht-2027.html">E-Rechnung Pflicht 2027</a>.</p>
+</section>
+<section>
+<h2>Der Arbeitsbereich für Kanzleien</h2>
+<p>Ein kostenpflichtiger Arbeitsbereich ist in Entwicklung: je Mandant jede geprüfte Datei mit Prüfbericht und Prüfsumme, jede verletzte Regel verständlich auf Deutsch erklärt, ein Vorschlag für eine korrigierte Datei und dieselbe Einordnung nach Fehlerart wie oben, damit die Dateien mit Pflichtangabenfehler oben stehen. Er ersetzt die eigene Prüfung des Inhalts nicht. Noch ist nichts zu kaufen: <a href="https://marisstella.app/industries/eu-e-invoicing/">Frühzugang und Fristen</a>; ein Beispiel für einen druckbaren Prüfbericht (englisch): <a href="audit-pack-for-accountants.html">Audit pack for accountants</a>.</p>
+</section>
+<section id="faq">
+<h2>Häufige Fragen</h2>
+<h3>Welche Fehler in einer E-Rechnung gefährden den Vorsteuerabzug?</h3>
+<p>Ein Formatfehler macht die Datei zur sonstigen Rechnung (BMF-Schreiben vom 15. Oktober 2025, Rn. 6a). Ein Verstoß gegen die Pflichtangaben der §§ 14 Abs. 4 und 14a UStG macht sie zur nicht ordnungsmäßigen Rechnung, ob ihn eine Geschäftsregel meldet oder nicht. Geschäftsregelfehler zu anderen Inhalten, etwa die fehlende Käuferreferenz BT-10, sind umsatzsteuerlich unbeachtlich (Rn. 35a).</p>
+<h3>Ist eine sonstige Rechnung statt einer E-Rechnung schon heute ein Problem?</h3>
+<p>Bis Ende 2026 dürfen alle Aussteller noch eine sonstige Rechnung stellen, bei bis zu 800.000 Euro Vorjahresumsatz bis Ende 2027, eine PDF per E-Mail nur mit Zustimmung des Empfängers (BMF-FAQ Frage 11). Ein Formatfehler wiegt deshalb erst dann schwer, wenn die Übergangsregel für den Aussteller endet.</p>
+<h3>Reicht es, wenn die Validierung keinen Fehler meldet?</h3>
+<p>Nein. Laut BMF ersetzt eine Validierung nicht die Pflicht des Empfängers, die Rechnung auf Vollständigkeit und Richtigkeit zu prüfen; auf ihr technisches Ergebnis zu Format und Geschäftsregeln darf man sich bei der Sorgfalt eines ordentlichen Kaufmanns verlassen (Rn. 35a). Ein falscher, aber durchgerechneter Steuersatz besteht jede Regel, in unserer Messung auch eine XRechnung ohne Leistungsdatum.</p>
+<h3>Sollte die Kanzlei den Prüfbericht aufbewahren?</h3>
+<p>Das BMF schreibt, zum Nachweis biete es sich an, den Validierungsbericht aufzubewahren (Rn. 35a). Die E-Rechnung selbst ist acht Jahre unverändert aufzubewahren (§ 14b Abs. 1 UStG).</p>
+<h3>Kann ich viele Dateien auf einmal einordnen?</h3>
+<p>Ja, mit der Kommandozeile im Quellcode dieses Werkzeugs: node bmf-fehlerart.mjs gefolgt von den Dateien gibt je Datei die Fehlerart, die betroffene Nummer aus § 14 Abs. 4 UStG und die verletzten Regeln aus. Sie läuft lokal; keine Datei wird hochgeladen.</p>
+</section>
+<footer>
+<p><strong>Ohne Gewähr (no warranty).</strong> Dieses Werkzeug ist kostenlos und wird ohne jede ausdrückliche oder stillschweigende Gewährleistung bereitgestellt. Es ist keine Rechts-, Steuer-, Finanz- oder Buchhaltungsberatung und ersetzt keine fachkundige Person (not legal, tax, financial, or accounting advice). <strong>Prüfen Sie das Ergebnis selbst, bevor Sie sich darauf verlassen.</strong> Soweit gesetzlich zulässig, haften die Autoren nicht für Schäden aus der Nutzung.</p>
+<p><strong>Nichts verlässt Ihren Browser.</strong> Alle Prüfungen laufen lokal. Fristen und Schwellenwerte können sich ändern; maßgeblich sind die aktuellen Texte des Bundesministeriums der Finanzen.</p>
+<p class="support">Free to use and source available. Kostenlos und quelloffen: der <a href="LICENSE" rel="noopener">Code steht unter der FSL-1.1-MIT-Lizenz</a>; <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> ist freiwillig und ändert nichts an dem, was das Werkzeug tut.</p>
+</footer>
+</main>
+</body></html>

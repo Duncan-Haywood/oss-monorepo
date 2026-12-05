@@ -1,0 +1,397 @@
+{
+  "id": "TP-011",
+  "name": "One-shoulder satin evening top",
+  "category": "top",
+  "occasion": [
+    "evening",
+    "cocktail"
+  ],
+  "description": "Fitted one-shoulder evening top in silk satin-back crepe, worn satin side out, with a clean asymmetric neckline from the left shoulder to under the right arm. Princess-seamed for a close fit, fully lined in silk, with an invisible zip in the left side seam and a silicone gripper and two light bones to keep the bare side secure. Ends at the high hip.",
+  "design_details": [
+    "Asymmetric neckline from left shoulder to right underarm, faced and understitched; clean edge, no binding",
+    "Single 5 cm wide shoulder, with two soft release tucks at the shoulder seam on the front",
+    "Curved princess seams front and back for close fit through bust and waist",
+    "Two 6 mm spiral bones at the right side and right princess seam, stopping below the neckline edge",
+    "18 cm invisible zip in left side seam with hook-and-eye at top",
+    "Silicone-backed gripper tape inside the neckline on the bare side; 1.5 cm blind hem"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M178 56 L204 60 C206 90 204 112 202 132 C198 170 196 210 198 250 L200 290 C170 296 130 296 100 290 L102 250 C104 210 100 180 98 152 C120 140 150 112 178 56 Z\" fill=\"#fff\"/><path d=\"M103 156 C124 144 152 117 181 62\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M128 132 C124 180 128 230 130 293\" stroke-width=\"1\"/><path d=\"M202 112 C184 132 172 162 172 200 L170 294\" stroke-width=\"1\"/><path d=\"M104 285 C130 290 170 290 196 285\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M186 62 C182 74 178 84 174 94 M194 62 C191 72 188 80 185 88\" stroke-width=\"0.8\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M122 56 L96 60 C94 90 96 112 98 132 C102 170 104 210 102 250 L100 290 C130 296 170 296 200 290 L198 250 C196 210 200 180 202 152 C180 140 150 112 122 56 Z\" fill=\"#fff\"/><path d=\"M197 156 C176 144 148 117 119 62\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M172 132 C176 180 172 230 170 293\" stroke-width=\"1\"/><path d=\"M98 112 C116 132 128 162 128 200 L130 294\" stroke-width=\"1\"/><path d=\"M104 285 C130 290 170 290 196 285\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M104 140 L106 244\" stroke-dasharray=\"4 2\" stroke-width=\"1\"/><rect x=\"102\" y=\"138\" width=\"7\" height=\"5\" rx=\"1\" fill=\"#fff\" stroke-width=\"1\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Silk satin-back crepe",
+      "composition": "100% silk",
+      "weight": "~30 momme (~130 gsm)",
+      "width_cm": 135,
+      "consumption": 1.0,
+      "unit": "m",
+      "est_cost_per_unit": [
+        35,
+        70
+      ],
+      "alternatives": [
+        "Silk charmeuse 22 momme (softer, shows lines more)",
+        "Triacetate satin for a lower-cost, washable version"
+      ],
+      "notes": "Asymmetric pattern pieces cannot be cut on the fold; single ply, all one direction. Includes ~20% waste."
+    },
+    {
+      "role": "lining",
+      "name": "Silk habotai",
+      "composition": "100% silk",
+      "weight": "8 momme",
+      "width_cm": 114,
+      "consumption": 0.8,
+      "unit": "m",
+      "est_cost_per_unit": [
+        12,
+        22
+      ],
+      "alternatives": [
+        "Cupro twill"
+      ]
+    },
+    {
+      "role": "interfacing",
+      "name": "Silk organza",
+      "composition": "100% silk",
+      "weight": "~35 gsm",
+      "width_cm": 140,
+      "consumption": 0.3,
+      "unit": "m",
+      "est_cost_per_unit": [
+        15,
+        25
+      ],
+      "notes": "Underlines the facing and the shoulder; stay-stitch and organza stay tape on the bias neckline edge."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Invisible zip",
+      "spec": "18 cm, #3 invisible, colour matched",
+      "qty": 1,
+      "placement": "Left side seam",
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Spiral steel boning",
+      "spec": "6 mm spiral steel, tipped, 16-20 cm, in cotton casing",
+      "qty": 2,
+      "placement": "Right side seam, right princess seam (lining side)",
+      "est_cost_each": [
+        0.8,
+        2
+      ]
+    },
+    {
+      "name": "Gripper tape",
+      "spec": "Silicone-dot elastic or silicone-backed tape 10 mm",
+      "qty": 0.4,
+      "placement": "Inside bare-side neckline (metres)",
+      "est_cost_each": [
+        2,
+        5
+      ]
+    },
+    {
+      "name": "Hook and eye",
+      "spec": "Small, size 1, nickel-free",
+      "qty": 1,
+      "placement": "Top of zip",
+      "est_cost_each": [
+        0.1,
+        0.3
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Silk or fine polyester Tex 18-24, colour matched",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label, printed care/content label",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Single ply, right side up, every piece labelled L/R; satin face out. Stay-stitch neckline within 15 minutes of cutting."
+    },
+    {
+      "area": "Seams",
+      "spec": "Princess and side seams 1.5 cm, pressed open over a ham with a silk organza press cloth; lining seams the same, pressed toward the side."
+    },
+    {
+      "area": "Neckline",
+      "spec": "Organza stay tape on the bias edge, 3 mm tighter than the cut edge over the bust to stop gape; shell faced, understitched, lining joined to facing."
+    },
+    {
+      "area": "Boning",
+      "spec": "Bones in cotton casing stitched to lining-side seam allowances, ending 1.5 cm below neckline and 2 cm above hem."
+    },
+    {
+      "area": "Zip",
+      "spec": "Invisible zip in left side seam, lining hand-felled to zip tape; hook and eye at top."
+    },
+    {
+      "area": "Hem",
+      "spec": "1.5 cm blind hand hem on shell; lining 1.5 cm shorter with jump pleat, catch-stitched at seams."
+    },
+    {
+      "area": "Stitching",
+      "spec": "12-14 SPI, 70/10 microtex needle; test for needle marks on satin face."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "Across fullest point, 2 cm below the low underarm, doubled",
+      "base": 90,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "Narrowest point, doubled",
+      "base": 74,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hem width",
+      "how": "Along hem, doubled",
+      "base": 92,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "Shoulder to hem",
+      "how": "Highest shoulder point to hem, vertical at front",
+      "base": 60,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "E",
+      "name": "Bare-side length",
+      "how": "Right underarm neckline point to hem at side seam",
+      "base": 34,
+      "tol": 0.7,
+      "grade": 0.7
+    },
+    {
+      "code": "F",
+      "name": "Shoulder width",
+      "how": "Width of the strap at the shoulder seam",
+      "base": 5,
+      "tol": 0.3,
+      "grade": 0
+    },
+    {
+      "code": "G",
+      "name": "Neckline length",
+      "how": "Along front neckline edge, shoulder to right side seam",
+      "base": 38,
+      "tol": 0.5,
+      "grade": 1
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "shoulder",
+      "label": "Shoulder style",
+      "default": "plain",
+      "choices": [
+        {
+          "id": "plain",
+          "label": "Plain 5 cm shoulder (base)"
+        },
+        {
+          "id": "gathered",
+          "label": "Gathered shoulder",
+          "instructions": "Slash-spread front and back from shoulder to hip line, gather 3x into a 4 cm shoulder seam stayed with organza tape.",
+          "pom_delta": {
+            "F": -1
+          },
+          "material_delta": 0.25,
+          "labour_delta_minutes": 35
+        },
+        {
+          "id": "knot",
+          "label": "Knotted / twisted shoulder",
+          "instructions": "Extend front and back shoulder by 18 cm, tie a soft knot on the shoulder and tack it closed inside.",
+          "material_delta": 0.2,
+          "labour_delta_minutes": 30
+        },
+        {
+          "id": "sleeve",
+          "label": "Long single sleeve",
+          "instructions": "Add a fitted bias-cut long sleeve to the shoulder side; lined; small zip or loop at wrist.",
+          "material_delta": 0.6,
+          "labour_delta_minutes": 55,
+          "cost_delta": [
+            1,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "high_hip",
+      "choices": [
+        {
+          "id": "cropped",
+          "label": "Cropped at waist",
+          "instructions": "Shorten 12 cm; reduce bones to 12 cm.",
+          "pom_delta": {
+            "D": -12,
+            "E": -12,
+            "C": -16
+          },
+          "material_delta": -0.15,
+          "labour_delta_minutes": -10
+        },
+        {
+          "id": "high_hip",
+          "label": "High hip (base)"
+        },
+        {
+          "id": "peplum",
+          "label": "Peplum",
+          "instructions": "Shorten to waist, add a 15 cm circle peplum, lined.",
+          "pom_delta": {
+            "D": 3,
+            "E": 3,
+            "C": 60
+          },
+          "material_delta": 0.5,
+          "labour_delta_minutes": 50
+        }
+      ]
+    },
+    {
+      "id": "side",
+      "label": "Shoulder side",
+      "default": "left",
+      "choices": [
+        {
+          "id": "left",
+          "label": "Left shoulder (base)"
+        },
+        {
+          "id": "right",
+          "label": "Right shoulder",
+          "instructions": "Mirror all pattern pieces; move zip to the right side seam and bones to the left."
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "label": "Fit",
+      "default": "fitted",
+      "choices": [
+        {
+          "id": "fitted",
+          "label": "Fitted (base, ~4 cm ease at waist)"
+        },
+        {
+          "id": "eased",
+          "label": "Eased (+6 cm at waist, +4 at bust)",
+          "instructions": "Release princess seams below bust; remove bone from princess seam (saves ~USD 1-2 in trims).",
+          "pom_delta": {
+            "A": 4,
+            "B": 6,
+            "C": 6
+          },
+          "material_delta": 0.05
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Black",
+    "Ivory",
+    "Emerald",
+    "Garnet",
+    "Silver grey"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Natural waist",
+    "High hip",
+    "Bust point to bust point",
+    "Shoulder point to bust point (shoulder side)",
+    "Shoulder to waist (front and back)",
+    "Underarm to waist (bare side)",
+    "Height at which the client wants the bare-side neckline to sit"
+  ],
+  "labour_minutes": [
+    180,
+    260
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Recommended. One toile fitting is essential: asymmetric necklines gape easily and the stay-tape tension is set on the body."
+    },
+    "mtm_factory": {
+      "notes": "Evening/bridal MTM factory only. Require organza stay tape and hand-felled lining at the zip; reject samples where the neckline stands away from the body."
+    },
+    "bulk_factory": {
+      "notes": "Asymmetric silk with bones is slow; graded fit varies by bust size, so offer a stretch-satin variant if bulked.",
+      "moq": [
+        30,
+        100
+      ]
+    }
+  },
+  "qc": [
+    "Neckline lies flat to the body on a size-correct form with no gape along the bare side",
+    "Facing and lining do not roll to the face; understitching not visible",
+    "Invisible zip fully concealed, lies flat, no puckering at the base",
+    "Bone ends not felt through shell; no channel show-through",
+    "Satin face free of needle holes, water spots and press shine",
+    "Measurements within tolerance on POM A-G"
+  ],
+  "care": "Dry clean only. Steam from the lining side; cool iron on the reverse with a press cloth if needed.",
+  "labels": "Main woven label on lining at CB; care/content label on lining at the zip-side seam, 8 cm above hem.",
+  "packaging": "Hung on a padded hanger with fabric hanging loops at the side seams, in a breathable garment bag; tissue in the bust.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "One-shoulder top is a generic, classical silhouette (Greek-inspired). No brand-specific drape, hardware, cut-out pattern or logo."
+  },
+  "open_questions": [
+    "Which shoulder the client prefers (option 'side')."
+  ]
+}

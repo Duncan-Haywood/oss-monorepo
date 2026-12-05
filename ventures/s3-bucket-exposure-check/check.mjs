@@ -29,7 +29,9 @@ function formatText(report) {
     return lines.join('\n');
   }
 
-  if (report.findings.length === 0) {
+  if (report.findings.length === 0 && report.incomplete) {
+    lines.push(`Inconclusive: ${report.errors.length} request(s) failed, so this is not a clean result. Re-run, or check from inside AWS.`);
+  } else if (report.findings.length === 0) {
     lines.push('No exposure found: anonymous listing is blocked and no public ACL grant was found.');
   } else {
     for (const f of report.findings) {
@@ -96,7 +98,8 @@ async function main() {
   } else {
     console.log(formatText(report));
   }
-  process.exit(report.ok ? 0 : 1);
+  // 0 clean, 1 exposure found, 2 inconclusive (a request failed and nothing was found).
+  process.exit(report.ok ? 0 : report.findings.length === 0 && report.incomplete ? 2 : 1);
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

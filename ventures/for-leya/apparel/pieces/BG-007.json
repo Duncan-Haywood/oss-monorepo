@@ -1,0 +1,458 @@
+{
+ "id": "BG-007",
+ "name": "Mini top-handle bag with detachable strap",
+ "category": "bag",
+ "occasion": [
+  "day",
+  "cocktail",
+  "work"
+ ],
+ "description": "Small structured top-handle bag with a softly trapezoid body, a single rolled leather handle and a zip top. Side rings take a detachable adjustable crossbody strap. Full-grain calf over a light reinforcement, lined in lambskin, with painted edges and a centre-front decorative stitched seam.",
+ "design_details": [
+  "Body 20 cm wide at top, 23 cm at base, 14 cm tall, 9 cm base gusset; corners radiused 8 mm at the base",
+  "Single rolled handle, 1.4 cm diameter, filled with a cord core, 10 cm drop, on stitched leather tabs",
+  "Zip top (#3 metal, 22 cm) set into narrow zip panels; leather pull tab",
+  "Horizontal welt seam across the front 5 cm below the top for a clean, proportioned face",
+  "Side tabs with 12 mm D-rings for the detachable strap",
+  "Detachable 1.5 cm strap, 110-125 cm adjustable with a slider and 12 mm trigger clips",
+  "Back: flat slip pocket 13 x 7 cm; interior: one slip pocket, lambskin lining; four base feet"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M112 212 C110 140 190 140 188 212 L180 212 C182 152 118 152 120 212 Z\" fill=\"#fff\"/><path d=\"M116 210 C114 146 186 146 184 210\" stroke-dasharray=\"2 2\" stroke-width=\"0.7\"/><rect x=\"106\" y=\"206\" width=\"20\" height=\"16\" rx=\"3\" fill=\"#fff\"/><rect x=\"174\" y=\"206\" width=\"20\" height=\"16\" rx=\"3\" fill=\"#fff\"/><path d=\"M110 210 L122 210 L122 218 L110 218 Z M178 210 L190 210 L190 218 L178 218 Z\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><path d=\"M74 214 L226 214 L240 322 C241 330 236 334 228 334 L72 334 C64 334 59 330 60 322 Z\" fill=\"#fff\"/><path d=\"M79 219 L221 219 L234 321 C235 326 232 329 227 329 L73 329 C68 329 65 326 66 321 Z\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><rect x=\"66\" y=\"206\" width=\"12\" height=\"9\" rx=\"4.5\" fill=\"#fff\" stroke-width=\"1.2\"/><rect x=\"222\" y=\"206\" width=\"12\" height=\"9\" rx=\"4.5\" fill=\"#fff\" stroke-width=\"1.2\"/><rect x=\"68\" y=\"212\" width=\"8\" height=\"12\" rx=\"1\" fill=\"#fff\" stroke-width=\"1\"/><rect x=\"224\" y=\"212\" width=\"8\" height=\"12\" rx=\"1\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M86 226 L214 226\" stroke-width=\"2.2\"/><path d=\"M86 226 L214 226\" stroke=\"#fff\" stroke-width=\"0.7\" stroke-dasharray=\"1.5 1.5\"/><rect x=\"200\" y=\"221\" width=\"8\" height=\"10\" rx=\"2\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M204 231 L204 244\" stroke-width=\"2\"/><path d=\"M70 262 L230 262\" stroke-width=\"0.9\"/><path d=\"M70 266 L230 266\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M112 212 C110 140 190 140 188 212 L180 212 C182 152 118 152 120 212 Z\" fill=\"#fff\"/><path d=\"M116 210 C114 146 186 146 184 210\" stroke-dasharray=\"2 2\" stroke-width=\"0.7\"/><rect x=\"106\" y=\"206\" width=\"20\" height=\"16\" rx=\"3\" fill=\"#fff\"/><rect x=\"174\" y=\"206\" width=\"20\" height=\"16\" rx=\"3\" fill=\"#fff\"/><path d=\"M110 210 L122 210 L122 218 L110 218 Z M178 210 L190 210 L190 218 L178 218 Z\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><path d=\"M74 214 L226 214 L240 322 C241 330 236 334 228 334 L72 334 C64 334 59 330 60 322 Z\" fill=\"#fff\"/><path d=\"M79 219 L221 219 L234 321 C235 326 232 329 227 329 L73 329 C68 329 65 326 66 321 Z\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/><rect x=\"66\" y=\"206\" width=\"12\" height=\"9\" rx=\"4.5\" fill=\"#fff\" stroke-width=\"1.2\"/><rect x=\"222\" y=\"206\" width=\"12\" height=\"9\" rx=\"4.5\" fill=\"#fff\" stroke-width=\"1.2\"/><rect x=\"68\" y=\"212\" width=\"8\" height=\"12\" rx=\"1\" fill=\"#fff\" stroke-width=\"1\"/><rect x=\"224\" y=\"212\" width=\"8\" height=\"12\" rx=\"1\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M86 226 L214 226\" stroke-width=\"2.2\"/><path d=\"M86 226 L214 226\" stroke=\"#fff\" stroke-width=\"0.7\" stroke-dasharray=\"1.5 1.5\"/><rect x=\"200\" y=\"221\" width=\"8\" height=\"10\" rx=\"2\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M204 231 L204 244\" stroke-width=\"2\"/><rect x=\"96\" y=\"250\" width=\"108\" height=\"60\" rx=\"4\" stroke-width=\"1\"/><path d=\"M100 254 L200 254\" stroke-dasharray=\"3 2\" stroke-width=\"0.9\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M70 60 L70 300 C70 350 230 350 230 300 L230 60 L220 60 L220 300 C220 338 80 338 80 300 L80 60 Z\" fill=\"#fff\"/><path d=\"M73 62 L73 300 C73 345 227 345 227 300 L227 62\" stroke-dasharray=\"2 2\" stroke-width=\"0.7\"/><rect x=\"66\" y=\"40\" width=\"18\" height=\"20\" rx=\"3\" fill=\"#fff\"/><path d=\"M75 40 C66 40 66 24 75 22 C84 24 84 40 75 40\" stroke-width=\"1.3\"/><path d=\"M71 30 L79 30\" stroke-width=\"1\"/><rect x=\"216\" y=\"40\" width=\"18\" height=\"20\" rx=\"3\" fill=\"#fff\"/><path d=\"M225 40 C216 40 216 24 225 22 C234 24 234 40 225 40\" stroke-width=\"1.3\"/><path d=\"M221 30 L229 30\" stroke-width=\"1\"/><rect x=\"64\" y=\"160\" width=\"22\" height=\"12\" rx=\"2\" fill=\"#fff\" stroke-width=\"1.2\"/><circle cx=\"225\" cy=\"120\" r=\"1.5\" fill=\"#111\" stroke=\"none\"/><circle cx=\"225\" cy=\"140\" r=\"1.5\" fill=\"#111\" stroke=\"none\"/><circle cx=\"225\" cy=\"160\" r=\"1.5\" fill=\"#111\" stroke=\"none\"/><circle cx=\"225\" cy=\"180\" r=\"1.5\" fill=\"#111\" stroke=\"none\"/><circle cx=\"225\" cy=\"200\" r=\"1.5\" fill=\"#111\" stroke=\"none\"/><path d=\"M64 74 L86 74\" stroke-width=\"1\"/></svg>"
+ },
+ "base_size": "ONE",
+ "size_range": [
+  "ONE"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Full-grain calf, smooth or fine pebble",
+   "composition": "Bovine leather, chrome tanned",
+   "weight": "1.2-1.4 mm",
+   "consumption": 3.8,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    8,
+    16
+   ],
+   "alternatives": [
+    "Box calf (glossy, firm)",
+    "Goat 1.0 mm (lighter)"
+   ],
+   "notes": "Net ~2.4 sq ft: front, back, gusset, handle wrap, tabs, strap (2-ply), pocket; ~40% waste."
+  },
+  {
+   "role": "reinforcement",
+   "name": "Salpa / bonded leather board",
+   "composition": "Leather fibre with latex",
+   "weight": "1.0 mm",
+   "consumption": 1.2,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    1,
+    2.5
+   ]
+  },
+  {
+   "role": "lining",
+   "name": "Lambskin lining",
+   "composition": "Ovine leather",
+   "weight": "0.5-0.6 mm",
+   "consumption": 2.2,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    6,
+    12
+   ],
+   "alternatives": [
+    "Cotton twill or microsuede lining (cheaper, lighter)"
+   ]
+  },
+  {
+   "role": "handle core",
+   "name": "Cord for rolled handle",
+   "composition": "Cotton or polyester rope, 10 mm",
+   "consumption": 0.4,
+   "unit": "m",
+   "est_cost_per_unit": [
+    1,
+    3
+   ]
+  }
+ ],
+ "trims": [
+  {
+   "name": "Top zip",
+   "spec": "#3 metal teeth, 22 cm, closed-end",
+   "qty": 1,
+   "placement": "Top",
+   "est_cost_each": [
+    1.5,
+    4
+   ]
+  },
+  {
+   "name": "D-rings",
+   "spec": "12 mm solid brass, welded",
+   "qty": 2,
+   "placement": "Side tabs",
+   "est_cost_each": [
+    0.5,
+    1.5
+   ]
+  },
+  {
+   "name": "Trigger clips",
+   "spec": "12 mm solid brass trigger snaps",
+   "qty": 2,
+   "placement": "Strap ends",
+   "est_cost_each": [
+    1.5,
+    4
+   ]
+  },
+  {
+   "name": "Strap slider",
+   "spec": "15 mm brass slider (tri-glide)",
+   "qty": 1,
+   "placement": "Strap",
+   "est_cost_each": [
+    0.8,
+    2
+   ]
+  },
+  {
+   "name": "Base feet",
+   "spec": "10 mm domed brass feet",
+   "qty": 4,
+   "placement": "Base",
+   "est_cost_each": [
+    0.3,
+    1
+   ]
+  },
+  {
+   "name": "Thread",
+   "spec": "Bonded polyester or linen thread Tex 70-90 (topstitch), Tex 40 (assembly), colour matched",
+   "qty": 1,
+   "est_cost_each": [
+    2,
+    5
+   ]
+  },
+  {
+   "name": "Edge paint",
+   "spec": "Water-based leather edge paint, colour matched, 3-4 coats sanded between",
+   "qty": 1,
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Adhesive",
+   "spec": "Water-based contact cement for leather (solvent-free preferred)",
+   "qty": 1,
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Maker's mark",
+   "spec": "Blind deboss of the service's mark on interior tab or lining patch (no metal plate)",
+   "qty": 1,
+   "placement": "Interior",
+   "est_cost_each": [
+    0.5,
+    2
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Clicking",
+   "spec": "Front and back from the butt; gusset and handle wrap matched in grain; strap along the backbone."
+  },
+  {
+   "area": "Reinforcement",
+   "spec": "Salpa laminated to front, back and gusset, set back 5 mm from seam lines; base gusset gets an extra 1.5 mm board."
+  },
+  {
+   "area": "Front welt",
+   "spec": "Front cut in two (upper 5 cm band and lower body), joined with a lapped seam with 1.2 mm welt, topstitched 3 mm below."
+  },
+  {
+   "area": "Handle",
+   "spec": "Leather 0.9 mm skived wraps the cord core, cemented, stitched closed on the underside with a hand saddle stitch or machine; ends flattened and skived, stitched to tabs; tabs box-stitched through body with an inside patch."
+  },
+  {
+   "area": "Zip",
+   "spec": "Zip set in two 2 cm zip panels with turned edges, topstitched 2 mm; panels join gusset ends."
+  },
+  {
+   "area": "Body assembly",
+   "spec": "Turned construction: front and back joined to gusset inside out with 1.2 mm welts, then turned through the open top; lining with pocket assembled separately and dropped in, joined at zip panels."
+  },
+  {
+   "area": "Strap",
+   "spec": "Two plies cemented and stitched, edges painted; one end through slider, both ends folded around trigger clips and stitched 25 mm."
+  },
+  {
+   "area": "Finish",
+   "spec": "Shape on a block while the cement cures; edges painted 3-4 coats on handle tabs, strap and pocket."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Top width",
+   "how": "Across the top, gusset seam to gusset seam",
+   "base": 20,
+   "tol": 0.4,
+   "grade": 0
+  },
+  {
+   "code": "B",
+   "name": "Base width",
+   "how": "Across the base",
+   "base": 23,
+   "tol": 0.4,
+   "grade": 0
+  },
+  {
+   "code": "C",
+   "name": "Height",
+   "how": "Base to top at CF",
+   "base": 14,
+   "tol": 0.4,
+   "grade": 0
+  },
+  {
+   "code": "D",
+   "name": "Gusset",
+   "how": "Gusset width at base",
+   "base": 9,
+   "tol": 0.3,
+   "grade": 0
+  },
+  {
+   "code": "E",
+   "name": "Handle drop",
+   "how": "Top edge to inside top of handle",
+   "base": 10,
+   "tol": 0.5,
+   "grade": 0
+  },
+  {
+   "code": "F",
+   "name": "Strap length",
+   "how": "Clip to clip, slider at longest",
+   "base": 125,
+   "tol": 1.5,
+   "grade": 0
+  },
+  {
+   "code": "G",
+   "name": "Strap width",
+   "how": "Across strap",
+   "base": 1.5,
+   "tol": 0.1,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "handle",
+   "label": "Handle style",
+   "default": "rolled",
+   "choices": [
+    {
+     "id": "rolled",
+     "label": "Single rolled handle (base)"
+    },
+    {
+     "id": "flat",
+     "label": "Flat 2 cm painted-edge handle",
+     "instructions": "Two-ply flat handle instead of rolled; same tabs.",
+     "labour_delta_minutes": -20
+    },
+    {
+     "id": "double",
+     "label": "Two short rolled handles",
+     "instructions": "Pair of rolled handles, each anchored front and back; 9 cm drop.",
+     "pom_delta": {
+      "E": -1
+     },
+     "material_delta": 0.3,
+     "labour_delta_minutes": 35,
+     "cost_delta": [
+      0.5,
+      1.5
+     ]
+    }
+   ]
+  },
+  {
+   "id": "strap",
+   "label": "Detachable strap",
+   "default": "leather",
+   "choices": [
+    {
+     "id": "leather",
+     "label": "1.5 cm leather crossbody strap (base)"
+    },
+    {
+     "id": "wide_shoulder",
+     "label": "3 cm shoulder strap, fixed length 90 cm",
+     "instructions": "Wider two-ply strap, no slider; for shoulder carry.",
+     "pom_delta": {
+      "F": -35,
+      "G": 1.5
+     },
+     "material_delta": 0.2,
+     "cost_delta": [
+      0,
+      0
+     ]
+    },
+    {
+     "id": "none",
+     "label": "No strap (hand-held only)",
+     "instructions": "Omit strap and D-ring tabs.",
+     "pom_delta": {
+      "F": -125,
+      "G": -1.5
+     },
+     "material_delta": -0.7,
+     "labour_delta_minutes": -30,
+     "cost_delta": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "closure",
+   "label": "Closure",
+   "default": "zip",
+   "choices": [
+    {
+     "id": "zip",
+     "label": "Zip top (base)"
+    },
+    {
+     "id": "magnetic_tab",
+     "label": "Open top with magnetic centre tab",
+     "instructions": "Omit zip; add a 3 x 6 cm tab from back over to front with concealed magnet.",
+     "material_delta": 0.1,
+     "labour_delta_minutes": -10,
+     "cost_delta": [
+      0.5,
+      1.5
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hardware",
+   "label": "Hardware finish",
+   "default": "brass",
+   "choices": [
+    {
+     "id": "brass",
+     "label": "Polished brass (base)"
+    },
+    {
+     "id": "silver",
+     "label": "Palladium or brushed stainless",
+     "cost_delta": [
+      1,
+      4
+     ]
+    },
+    {
+     "id": "gunmetal",
+     "label": "Gunmetal",
+     "cost_delta": [
+      1,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "lining",
+   "label": "Lining",
+   "default": "lambskin",
+   "choices": [
+    {
+     "id": "lambskin",
+     "label": "Lambskin (base)"
+    },
+    {
+     "id": "cotton",
+     "label": "Cotton twill",
+     "instructions": "Swap lining to 220 gsm cotton twill, cut from the same pattern (saves roughly 12-18 USD of lambskin; lambskin stays in the base materials list, so deduct it manually when quoting).",
+     "labour_delta_minutes": -10
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Black",
+  "Ivory",
+  "Cherry red",
+  "Chocolate",
+  "Sage"
+ ],
+ "mtm_measurements": [
+  "Height",
+  "Diagonal: top of shoulder to opposite hip bone (sets strap length)",
+  "Hand width across the knuckles (handle opening must clear the hand)",
+  "Phone dimensions the bag must hold",
+  "Preferred carry: crook of arm, hand, crossbody"
+ ],
+ "labour_minutes": [
+  380,
+  560
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Independent leather workshop with a skiving machine (or bell skiver access), edge-paint station and a post-bed or cylinder-arm machine. One card/salpa mock-up to check proportions on the client before cutting leather. A board mock-up on the client checks the handle opening and proportions."
+  },
+  "mtm_factory": {
+   "notes": "Leather-goods factory with a small-batch line. Send the cutting dies or digital pattern; ask for photos of previous painted-edge work and a sample of their edge finish before the first order. Strap length set per client; body is a fixed base pattern."
+  },
+  "bulk_factory": {
+   "notes": "Quality-tier leather-goods factory. Expect clicking yield to vary hide to hide; quote with 10-15% hide reject allowance and agree a hide-grade standard (no grain breaks, healed scars only on gusset/back). Turned construction at this small size is slow; budget a second sample round.",
+   "moq": [
+    30,
+    100
+   ]
+  }
+ },
+ "qc": [
+  "Body symmetrical: front/back heights equal within 0.3 cm; gusset seams straight",
+  "Handle round and even, no flat spots or wrinkles; tabs withstand 8 kg static pull for 30 s",
+  "Zip runs smoothly; zip panels sit flat",
+  "Trigger clips open and close freely and hold the strap without slipping on the D-rings",
+  "Edge paint smooth on strap, tabs and pocket; no cracking on flexing",
+  "Measurements within tolerance on POM A-G"
+ ],
+ "care": "Wipe with a dry soft cloth; condition 2-3 times a year; store stuffed with the strap unclipped and coiled.",
+ "labels": "Blind-debossed maker's mark on the interior slip pocket; sewn care/content tag in lining seam.",
+ "packaging": "Stuffed with tissue, handle wrapped, strap coiled in a separate small pouch, in a cotton dust bag.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "A small zip-top top-handle bag with a detachable strap is a generic form. Deliberately no flap with straps and turn-lock or padlock (avoids Kelly/Birkin trade dress), no quilting, no horsebit or logo hardware; plain D-rings and trigger clips."
+ },
+ "open_questions": [
+  "Lambskin lining vs cotton: lambskin is nicer but adds weight and cost.",
+  "Whether the client wants the strap at all for this piece."
+ ]
+}

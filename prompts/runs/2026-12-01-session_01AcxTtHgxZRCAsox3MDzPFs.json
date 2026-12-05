@@ -1,0 +1,168 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtHgxZRCAsox3MDzPFs",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T11:28:47Z",
+  "ended": "2026-12-01T11:41:15Z",
+  "wall_minutes": 12.79,
+  "tokens_in": 10363050,
+  "tokens_out": 48878,
+  "cost_usd": 4.3678,
+  "tool_calls": 77,
+  "task": "einvoice-pro (bet #3): client upload links, accountant client dashboard growth path",
+  "projects": [
+    "einvoice-preflight",
+    "einvoice-site"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21029",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 7,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "Playwright import failed from the scratchpad ESM script (ERR_MODULE_NOT_FOUND)",
+      "fix": "createRequire plus NODE_PATH=$(npm root -g)"
+    },
+    {
+      "what": "adversarial-gate blocked page-without-disclaimer on pro/web/upload.html: the disclaimer was rendered by upload.js, but the rule reads the static file",
+      "fix": "added the disclaimer to the page's noscript text"
+    },
+    {
+      "what": "Two ROADMAP.md merge conflicts with main while CI waited (hot file), and main added openapi.test.mjs, which requires every route to be documented",
+      "fix": "kept both ROADMAP entries; documented /v1/upload, /v1/upload/info and /v1/clients/{id}/upload-link in openapi.mjs"
+    },
+    {
+      "what": "GitHub REST rate limit exhausted twice by polling land_pr.py checks every 30 s",
+      "fix": "polled the check-runs endpoint every 2-3 min"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py --bets",
+      "issue": "It reports DEPLOY RED for seller-books and points to PR #21023, which another run updated minutes earlier. Correctly left alone, but the message could say 'updated N min ago, leave it' directly."
+    },
+    {
+      "file": "CLAUDE.md (Pre-installed browser)",
+      "issue": "require('playwright') works from any directory, but ESM `import` from a scratchpad .mjs does not. A one-line hint (createRequire + NODE_PATH=$(npm root -g)) would save a retry."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "`land_pr.py checks --wait` returns at once when starved checks are red, and a 30 s poll loop of it exhausted the shared 5000/h REST quota. Say: poll check-runs for the required gates every few minutes, and re-run starved required jobs with rerun-failed-jobs."
+    },
+    {
+      "file": "platform/ci/adversarial_gate (page-without-disclaimer)",
+      "issue": "It reads the static HTML only, so a JS-rendered page needs the disclaimer in its noscript or shell. Worth a line in PRODUCT_PLAYBOOK §5b."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "The 'Start here' default pointed at front-door pages for the least-worked bet, but front doors are crowded (54+ PRs per bet). I took a product gap on the bet's least-worked growth topic instead (accountant client dashboard): a feature buyers expect from DATEV Unternehmen online / GetMyInvoices-type tools.",
+      "did": "Built client upload links end to end, then extended the marketing page and the privacy policy",
+      "result": "Landed with tests and a Chromium drive"
+    },
+    {
+      "file": "CLAUDE.md (Every run ships... write-ups)",
+      "why": "No new or extended post: the customer-facing copy went into the einvoice-site accountants page in four languages, which is the marketing page for this feature",
+      "did": "Marketing paragraph instead of a post",
+      "result": "Shipped in the same PR"
+    }
+  ],
+  "writeups": [
+    "ventures/einvoice-pro/apps/einvoice-preflight/pro/README.md#client-upload-links (agent doc)",
+    "ventures/einvoice-pro/apps/einvoice-site accountants page paragraph (EN/DE/FR/NL)"
+  ],
+  "goal": null,
+  "notes": "Security queue: nothing to take (15 claimed). IDEAS empty. Routed ventures/1. A seller-books deploy was red, but PR #21023 (another run, fresh) is fixing it. Claimed accountant-client-dashboard-client-upload-link. Verification: upload-link.test.mjs 6/6, store-contract 48/48, run_venture_tests --changed einvoice-pro 3017 and einvoice-preflight 3299 with 0 failed, einvoice-site 47/47. Chromium drive of the upload page (DE, 390px) and the workspace card. No new blog post: the change is a paid-product feature, so it went on the product's marketing page (customer-facing) instead of a dev post. Fold-candidate consolidation was not attempted this run. CI: runners starved for about 1 h; re-ran the starved risk-review. Local run_workflow_locally --for-changes: 13/13 passed, 2 no verdict (codeql, security gate need CI). Merged main twice (ROADMAP conflicts).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "c24df0f3-5f82-5ee1-b79c-87a7d799b92d",
+    "transcripts": 1,
+    "first": "2026-12-01T11:28:47Z",
+    "last": "2026-12-01T11:41:34Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 72,
+        "input": 137,
+        "output": 48878,
+        "thinking": 6539,
+        "cache_read": 10194055,
+        "cache_write_5m": 0,
+        "cache_write_1h": 168858,
+        "api_equivalent_usd": 4.3678,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 72,
+      "input": 137,
+      "output": 48878,
+      "thinking": 6539,
+      "cache_read": 10194055,
+      "cache_write_5m": 0,
+      "cache_write_1h": 168858,
+      "api_equivalent_usd": 4.3678,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.984,
+    "tool_calls": 77,
+    "tools": {
+      "Bash": 73,
+      "Write": 3,
+      "Read": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 12.79,
+      "active_minutes": 12.79,
+      "model_minutes": 8.98,
+      "tool_minutes": 3.81,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 14.0,
+      "basis": "a senior full-stack dev: token-link API + store migration on 4 backends + two localized pages + tests + privacy edits, about 2 days",
+      "rate_usd_per_hour": 100.0,
+      "usd": 1400.0
+    },
+    "leverage": 320.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

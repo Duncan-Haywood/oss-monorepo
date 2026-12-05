@@ -22,7 +22,7 @@
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
   "featureList": [
     "Sends an unsigned ListBucket request and reports whether anonymous listing succeeds",
-    "Reads the bucket's ACL and names any grant to the AllUsers group (read or write) or the AuthenticatedUsers group",
+    "Reads the bucket's ACL and names any grant to the AllUsers group (read or write) or the AuthenticatedUsers group, when the ACL itself is publicly readable",
     "Distinguishes public-write (anyone can upload, overwrite, or delete) from public-read at the ACL level",
     "Never fetches an object's content -- only the key (file) names S3's own listing response already returns, and ACL grant metadata",
     "Retries once against the bucket's own region endpoint on a region-mismatch response, the same approach well-known open-source S3 recon tools use",
@@ -99,6 +99,11 @@
   account holder anywhere, a commonly misunderstood setting). <strong>Object contents are never
   fetched: only the key names S3's own listing returns, and the ACL grant metadata.</strong>
   Only run this against a bucket you own or are authorised to test.
+</p>
+<p class="note">
+  Limits: the ACL request is unsigned, so it can only read an ACL that <code>AllUsers</code> may
+  read. An <code>AuthenticatedUsers</code> grant on a bucket whose ACL is private stays invisible,
+  and bucket policies are not checked.
 </p>
 <p class="status-note">
   <a href="why-s3-buckets-end-up-public.html">Why S3 buckets end up publicly exposed</a>, with the
@@ -189,6 +194,9 @@
       els.verdict.textContent = `Bucket "${report.bucket}" does not exist (NoSuchBucket) -- check for a typo.`;
     } else if (report.findings.length > 0) {
       els.verdict.textContent = `${report.findings.length} finding(s) confirm this bucket is exposed.`;
+    } else if (report.incomplete) {
+      els.verdict.className = 'verdict bad';
+      els.verdict.textContent = `Inconclusive -- ${report.errors.length} request(s) failed, so this is not a clean result. Try again.`;
     } else {
       els.verdict.textContent = 'No exposure found -- both requests were cleanly denied.';
     }

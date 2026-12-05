@@ -1,4 +1,5 @@
 ---
+folded_into: writing/framing-takeoff-for-awkward-walls/
 title: "A free fireblocking calculator: blocks and boards for tall wall cavities"
 seo_title: "Fireblocking calculator: how many blocks and boards for tall walls"
 date: 2026-11-06

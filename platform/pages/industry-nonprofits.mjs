@@ -35,20 +35,35 @@ import { SITE_NAME, withSiteHeader } from './site-nav.mjs';
 export const NONPROFITS_PATH = 'industries/nonprofits/';
 const TO_ROOT = '../../';
 
-/** What `/grants/` says about itself, 2026-11-24. Prices are the published ones. */
+/**
+ * What `/grants/` says about itself. Prices and allowances are the published
+ * ones, read 2026-12-01 from https://marisstella.app/grants/pricing (the plans
+ * moved from $5/$20/$100 to $10/$29/$149 after this page first shipped on
+ * 2026-11-24, and the page kept quoting the old ones). Dollar amounts are
+ * numbers so `grants-price-check.mjs` can compare them with the live page's
+ * schema.org offers; every price string on this page is derived from them.
+ */
 export const GRANT_AUTOPILOT = Object.freeze({
   name: 'Grant Autopilot',
   href: 'grants/',
   pricingHref: 'grants/pricing',
+  pricingUrl: 'https://marisstella.app/grants/pricing',
   signupHref: 'grants/signup',
   headline: 'Apply for more grants with the team you already have.',
+  readOn: '2026-12-01',
   plans: Object.freeze([
-    Object.freeze({ name: 'Starter', monthly: '$5 a month', yearly: '$54 a year', drafts: '1 application draft a month', seats: 'Up to 3 team members' }),
-    Object.freeze({ name: 'Standard', monthly: '$20 a month', yearly: '$216 a year', drafts: '5 application drafts a month', seats: 'Up to 10 team members' }),
-    Object.freeze({ name: 'Pro', monthly: '$100 a month', yearly: '$1,080 a year', drafts: '33 application drafts a month', seats: 'Up to 25 team members' }),
+    Object.freeze({ name: 'Starter', monthlyUsd: 10, yearlyUsd: 108, drafts: 5, seats: 3 }),
+    Object.freeze({ name: 'Standard', monthlyUsd: 29, yearlyUsd: 313, drafts: 20, seats: 10 }),
+    Object.freeze({ name: 'Pro', monthlyUsd: 149, yearlyUsd: 1609, drafts: 120, seats: 25 }),
   ]),
   terms: 'No free trial; 30-day money-back guarantee on the first payment; cancel any time. Prices in US dollars; sales tax may apply.',
 });
+
+/** `$1,609` style, whole dollars. */
+export const usd = (n) => `$${Number(n).toLocaleString('en-US')}`;
+const draftsText = (n) => `${n} application draft${n === 1 ? '' : 's'} a month`;
+/** The cheapest plan, for "from $X a month" lines. */
+export const cheapestPlan = () => [...GRANT_AUTOPILOT.plans].sort((x, y) => x.monthlyUsd - y.monthlyUsd)[0];
 
 /** Outside facts this page quotes, each with where it comes from. */
 export const FACTS = Object.freeze({
@@ -95,7 +110,7 @@ export const PROBLEMS = Object.freeze([
     id: 'budget',
     title: 'A small budget and a smaller team',
     body: 'Most of the work falls on volunteers or an executive director who is also the bookkeeper, the event planner and the grant writer.',
-    product: 'Grant Autopilot plans start at $5 a month for one application draft a month, and nothing is sent until someone on your team approves it.',
+    product: `Grant Autopilot plans start at ${usd(cheapestPlan().monthlyUsd)} a month for ${draftsText(cheapestPlan().drafts)}, and by default nothing is sent until someone on your team approves it.`,
     tools: Object.freeze(['donor-acknowledgment-letter-generator', 'donor-retention-analyzer', 'fundraising-event-net-calculator', 'volunteer-shift-scheduler']),
   }),
 ]);
@@ -130,7 +145,7 @@ export function renderNonprofitsPage({ baseUrl = '/', published = null, footer =
   const ga = GRANT_AUTOPILOT;
   const title = 'Software for small nonprofits: grants, reports and donors';
   const description =
-    'Small nonprofits: find grants that fit, draft from your own documents, keep up with reports. Grant Autopilot from $5 a month, plus free tools.';
+    `Small nonprofits: find grants that fit, draft from your own documents, keep up with reports. Grant Autopilot from ${usd(cheapestPlan().monthlyUsd)} a month, plus free tools.`;
 
   const toolList = (slugs) => {
     const shown = slugs.filter(live);
@@ -152,7 +167,8 @@ export function renderNonprofitsPage({ baseUrl = '/', published = null, footer =
 
   const plans = ga.plans
     .map(
-      (pl) => `<tr><th scope="row">${esc(pl.name)}</th><td>${esc(pl.monthly)}</td><td>${esc(pl.yearly)}</td><td>${esc(pl.drafts)}</td><td>${esc(pl.seats)}</td></tr>`,
+      (pl) =>
+        `<tr><th scope="row">${esc(pl.name)}</th><td>${esc(`${usd(pl.monthlyUsd)} a month`)}</td><td>${esc(`${usd(pl.yearlyUsd)} a year`)}</td><td>${esc(draftsText(pl.drafts))}</td><td>${esc(`Up to ${pl.seats} team members`)}</td></tr>`,
     )
     .join('');
 
@@ -228,7 +244,7 @@ ${problems}
           <tbody>${plans}</tbody>
         </table>
       </div>
-      <p class="ind-note">${esc(ga.terms)} Prices as published on the <a href="${esc(`${TO_ROOT}${ga.pricingHref}`)}">pricing page</a>, which is the one to trust if they ever differ.</p>
+      <p class="ind-note">${esc(ga.terms)} Prices as published on the <a href="${esc(`${TO_ROOT}${ga.pricingHref}`)}">pricing page</a> on ${esc(ga.readOn)}, which is the one to trust if they ever differ.</p>
       <p><a class="ind-cta" href="${esc(`${TO_ROOT}${ga.signupHref}`)}">Create an account</a></p>
       <p class="ind-note">${esc(ga.name)} drafts and organises applications; it does not decide funding, and no tool can promise an award.</p>
     </section>

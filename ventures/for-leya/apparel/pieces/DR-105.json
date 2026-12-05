@@ -1,0 +1,419 @@
+{
+  "id": "DR-105",
+  "name": "Satin corset-bodice ball gown with thin straps",
+  "category": "dress",
+  "occasion": [
+    "evening"
+  ],
+  "description": "Floor-length gown in soft pink silk duchess satin with a fitted, boned corset bodice: sweetheart neckline, visible curved panel seams and a pointed V basque waist. Thin satin straps hold the bodice, and a full, softly pleated A-line skirt falls to the floor with a short sweep that pools when seated.",
+  "design_details": [
+    "Sweetheart neckline with a defined CF dip",
+    "Corset bodice with 8 visible curved panel seams converging toward the V basque point",
+    "Pointed basque waist, point approx. 10 cm below natural waist at CF",
+    "Thin 6 mm self-satin rouleau straps, fixed front and back",
+    "Full A-line skirt with soft knife pleats into the basque seam, approx. 3x hem fullness, floor length with 10 cm back sweep",
+    "CB invisible zip with hook and eye; boned coutil inner corset with waist stay"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M112 150 L150 166 L188 150 C226 220 262 310 284 388 C210 398 90 398 16 388 C38 310 74 220 112 150 Z\" fill=\"#fff\"/><path d=\"M122 154 C103 234 66 300 60 390\" stroke-width=\"0.7\"/><path d=\"M134 159 C123 239 102 300 98 390\" stroke-width=\"0.7\"/><path d=\"M144 163 C139 243 130 300 128 390\" stroke-width=\"0.7\"/><path d=\"M156 163 C161 243 170 300 172 390\" stroke-width=\"0.7\"/><path d=\"M166 159 C177 239 200 300 204 390\" stroke-width=\"0.7\"/><path d=\"M178 154 C197 234 234 300 240 390\" stroke-width=\"0.7\"/><path d=\"M118 60 L124 14 M182 60 L176 14\" stroke-width=\"2\"/><path d=\"M110 62 C122 56 140 58 150 70 C160 58 178 56 190 62 C190 86 186 108 184 126 C186 138 188 146 188 150 L150 166 L112 150 C112 146 114 138 116 126 C114 108 110 86 110 62 Z\" fill=\"#fff\"/><path d=\"M112 68 C124 62 140 64 150 76 C160 64 176 62 188 68\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M132 66 C134 96 136 124 138 160 M168 66 C166 96 164 124 162 160 M150 70 L150 166\" stroke-width=\"0.8\"/><path d=\"M120 84 C122 110 124 130 126 154 M180 84 C178 110 176 130 174 154\" stroke-width=\"0.8\"/><path d=\"M18 384 C90 394 210 394 282 384\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M112 150 L150 158 L188 150 C228 220 268 310 292 396 C210 400 90 400 8 396 C32 310 72 220 112 150 Z\" fill=\"#fff\"/><path d=\"M124 153 C124 233 56 300 56 396\" stroke-width=\"0.7\"/><path d=\"M138 156 C138 236 102 300 102 396\" stroke-width=\"0.7\"/><path d=\"M162 156 C162 236 198 300 198 396\" stroke-width=\"0.7\"/><path d=\"M176 153 C176 233 244 300 244 396\" stroke-width=\"0.7\"/><path d=\"M122 72 L124 14 M178 72 L176 14\" stroke-width=\"2\"/><path d=\"M110 70 C130 74 170 74 190 70 C190 90 186 108 184 126 C186 138 188 146 188 150 L150 158 L112 150 C112 146 114 138 116 126 C114 108 110 90 110 70 Z\" fill=\"#fff\"/><path d=\"M150 72 L150 240\" stroke-width=\"0.8\"/><path d=\"M152 74 L152 238\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M130 72 C132 100 134 130 134 154 M170 72 C168 100 166 130 166 154\" stroke-width=\"0.8\"/><path d=\"M112 76 C130 80 170 80 188 76\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M60 110 C100 90 130 92 150 116 C170 92 200 90 240 110 L236 260 L150 300 L64 260 Z\" fill=\"#fff\"/><path d=\"M150 116 L150 300 M106 100 L110 280 M194 100 L190 280 M128 100 L130 290 M172 100 L170 290 M76 112 L76 264 M224 112 L224 264\" stroke-width=\"3\"/><path d=\"M64 226 L236 226\" stroke-width=\"2\"/><path d=\"M64 234 L236 234\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><rect x=\"230\" y=\"222\" width=\"6\" height=\"16\" stroke-width=\"1\"/><path d=\"M68 116 C100 98 130 100 150 122 C170 100 200 98 232 116\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Silk satin (duchess or heavy charmeuse), soft pink",
+      "composition": "100% silk",
+      "weight": "~140-200 gsm",
+      "width_cm": 140,
+      "consumption": 5.5,
+      "unit": "m",
+      "est_cost_per_unit": [
+        35,
+        80
+      ],
+      "alternatives": [
+        "Polyester duchess satin (bridesmaid-friendly price)",
+        "Silk-blend mikado for a crisper skirt"
+      ],
+      "notes": "Cut all pieces with nap one way; satin shade varies with direction."
+    },
+    {
+      "role": "inner corset",
+      "name": "Cotton coutil",
+      "composition": "100% cotton",
+      "weight": "~250 gsm",
+      "width_cm": 150,
+      "consumption": 0.6,
+      "unit": "m",
+      "est_cost_per_unit": [
+        15,
+        30
+      ]
+    },
+    {
+      "role": "skirt interlining",
+      "name": "Silk organza or nylon tulle",
+      "composition": "Silk or nylon",
+      "weight": "~35 gsm",
+      "width_cm": 140,
+      "consumption": 3.0,
+      "unit": "m",
+      "est_cost_per_unit": [
+        5,
+        25
+      ],
+      "notes": "Adds body to the skirt without a petticoat."
+    },
+    {
+      "role": "lining",
+      "name": "Silk habotai or acetate lining, pink",
+      "composition": "Silk or acetate",
+      "weight": "8 momme / ~70 gsm",
+      "width_cm": 140,
+      "consumption": 3.0,
+      "unit": "m",
+      "est_cost_per_unit": [
+        6,
+        20
+      ]
+    }
+  ],
+  "trims": [
+    {
+      "name": "Spiral steel boning",
+      "spec": "7 mm, cut to length with tips",
+      "qty": 10,
+      "placement": "Corset seams",
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Flat steel boning",
+      "spec": "6 mm",
+      "qty": 2,
+      "placement": "Either side of CB zip",
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Waist stay",
+      "spec": "25 mm petersham with hooks",
+      "qty": 1,
+      "placement": "Natural waist",
+      "est_cost_each": [
+        2,
+        6
+      ]
+    },
+    {
+      "name": "Invisible zip",
+      "spec": "60 cm, #3 coil, pink",
+      "qty": 1,
+      "placement": "CB",
+      "est_cost_each": [
+        1.5,
+        4
+      ]
+    },
+    {
+      "name": "Hook and eye",
+      "spec": "Size 1",
+      "qty": 1,
+      "placement": "CB top edge",
+      "est_cost_each": [
+        0.1,
+        0.4
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Fine polyester or silk (Tex 18-24), colour matched",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label at CB lining, printed care/content label at left side seam of lining",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Bodice",
+      "spec": "8-panel corset bodice cut in satin flatlined to coutil; seams pressed open and boned in channels on the inside; bodice top edge stayed with 6 mm twill tape eased 1 cm across bust."
+    },
+    {
+      "area": "Neckline",
+      "spec": "Faced with self satin, understitched, hand-felled to lining; straps inserted between facing and shell."
+    },
+    {
+      "area": "Skirt",
+      "spec": "6-gore A-line skirt cut with extra fullness at top, soft unpressed knife pleats into the basque V; organza interlining basted to satin and treated as one."
+    },
+    {
+      "area": "Waist seam",
+      "spec": "Skirt joined to bodice along V basque, point clipped and reinforced with a square of organza; seam bound and pressed up."
+    },
+    {
+      "area": "Closure",
+      "spec": "Invisible zip at CB with flat bones each side; hook and eye at top; waist stay hooks separately."
+    },
+    {
+      "area": "Hem",
+      "spec": "Hang 24 h, level on stand, 4 cm hem with horsehair braid optional, hand blind-stitched."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "Fullest bust, doubled",
+      "base": 90,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "At natural waist stay, doubled",
+      "base": 72,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Basque drop",
+      "how": "Natural waist to basque point at CF",
+      "base": 10,
+      "tol": 0.5,
+      "grade": 0.3
+    },
+    {
+      "code": "D",
+      "name": "CF length",
+      "how": "Lowest point of CF neckline to hem",
+      "base": 140,
+      "tol": 1.5,
+      "grade": 1
+    },
+    {
+      "code": "E",
+      "name": "CB length",
+      "how": "CB top edge to hem",
+      "base": 148,
+      "tol": 1.5,
+      "grade": 1
+    },
+    {
+      "code": "F",
+      "name": "Hem sweep",
+      "how": "Along hem, all round",
+      "base": 400,
+      "tol": 8,
+      "grade": 10
+    },
+    {
+      "code": "G",
+      "name": "Strap length",
+      "how": "Front anchor to back anchor",
+      "base": 36,
+      "tol": 0.5,
+      "grade": 1
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "skirt",
+      "label": "Skirt volume",
+      "default": "full",
+      "choices": [
+        {
+          "id": "slim",
+          "label": "Slim A-line",
+          "instructions": "Reduce gore flare to 2x fullness; drop organza interlining.",
+          "pom_delta": {
+            "F": -120
+          },
+          "material_delta": -1.5,
+          "labour_delta_minutes": -40
+        },
+        {
+          "id": "full",
+          "label": "Full A-line (base)"
+        },
+        {
+          "id": "ball",
+          "label": "Ball gown with tulle petticoat",
+          "instructions": "Add 3-layer tulle petticoat stitched to waist seam.",
+          "pom_delta": {
+            "F": 120
+          },
+          "material_delta": 1.5,
+          "labour_delta_minutes": 120,
+          "cost_delta": [
+            20,
+            60
+          ]
+        }
+      ]
+    },
+    {
+      "id": "straps",
+      "label": "Straps",
+      "default": "thin",
+      "choices": [
+        {
+          "id": "thin",
+          "label": "Thin rouleau straps (base)"
+        },
+        {
+          "id": "strapless",
+          "label": "Strapless",
+          "instructions": "Omit straps; tighten top-edge stay 1 cm more and add silicone grip tape.",
+          "pom_delta": {
+            "G": -36
+          },
+          "labour_delta_minutes": 15,
+          "cost_delta": [
+            1,
+            3
+          ]
+        },
+        {
+          "id": "wide",
+          "label": "2 cm tank straps",
+          "instructions": "Cut straps 2 cm finished, fused.",
+          "labour_delta_minutes": 10
+        }
+      ]
+    },
+    {
+      "id": "length",
+      "label": "Back length",
+      "default": "sweep",
+      "choices": [
+        {
+          "id": "floor",
+          "label": "Floor all round",
+          "pom_delta": {
+            "E": -8
+          },
+          "material_delta": -0.3
+        },
+        {
+          "id": "sweep",
+          "label": "10 cm sweep (base)"
+        },
+        {
+          "id": "chapel",
+          "label": "Chapel train 80 cm",
+          "instructions": "Extend back gores; add bustle points.",
+          "pom_delta": {
+            "E": 70,
+            "F": 80
+          },
+          "material_delta": 1.6,
+          "labour_delta_minutes": 90,
+          "cost_delta": [
+            2,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pockets",
+      "label": "Pockets",
+      "default": "none",
+      "choices": [
+        {
+          "id": "none",
+          "label": "No pockets (base)"
+        },
+        {
+          "id": "inseam",
+          "label": "Inseam pockets",
+          "instructions": "Add satin-faced inseam pockets in side seams of skirt, 12 cm below basque.",
+          "material_delta": 0.2,
+          "labour_delta_minutes": 35
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Soft pink",
+    "Dusty blue",
+    "Sage",
+    "Champagne",
+    "Lilac"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Waist",
+    "High hip",
+    "Full hip",
+    "Shoulder point to bust point",
+    "Bust point to bust point",
+    "Centre front neck to waist",
+    "Waist to floor (with shoes worn)",
+    "Height (with shoes worn)"
+  ],
+  "labour_minutes": [
+    720,
+    1080
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Good route. Calico toile of bodice with bones for fit, second fitting in satin before hem. Satin shows every needle hole: fit on the toile."
+    },
+    "mtm_factory": {
+      "notes": "Suitable: corset-bodice gowns are common in bridal MTM factories. Suits a bridesmaid group order from one base pattern."
+    },
+    "bulk_factory": {
+      "notes": "Straightforward for a bridal factory; satin shading across a group order needs fabric from one dye lot.",
+      "moq": [
+        10,
+        50
+      ]
+    }
+  },
+  "qc": [
+    "Panel seams symmetric about CF; basque point exactly at CF",
+    "Bodice holds without gaping at sweetheart; bones do not show through satin",
+    "No needle marks or shine from pressing on satin face",
+    "Hem level after hang; sweep correct",
+    "Same dye lot and nap direction on all panels (group orders: across all gowns)",
+    "Measurements within tolerance on POM A-G"
+  ],
+  "care": "Dry clean only. Steam from inside; do not press satin face directly.",
+  "labels": "Main label on lining at CB; care/content label at left side seam of lining.",
+  "packaging": "Garment bag with waist hanging loops; tissue in bodice.",
+  "inspiration": {
+    "source": "https://www.pinterest.com/pin/e1_AfqPShxyD8yOQ7KnMWGfBSbtuY5BK4h4Nlwu_6iLhO6T7R1VMP2z/ (fancy-dresses-05.jpg)",
+    "ip_notes": "Satin corset bodice with sweetheart, basque waist and full skirt is a generic bridal/bridesmaid silhouette. No logo, print or branded hardware."
+  },
+  "open_questions": [
+    "Single gown or a matching bridesmaid group order (affects dye-lot buying and factory route)."
+  ]
+}

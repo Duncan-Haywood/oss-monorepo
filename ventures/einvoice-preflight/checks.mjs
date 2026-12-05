@@ -1,8 +1,10 @@
 // Format-neutral invoice checks. src/einvoice_preflight/checks.py mirrors the
 // core of this file for the Python CLI, which reads JSON, UBL, CII and Factur-X
-// only, has no warning or note severity (silent on INV-061/063/064), skips the
-// PDF envelope checks (PDF-001..006), Norway and Switzerland VAT and the
-// profile options, and some fix texts differ (README, NEXT.md).
+// only, is silent on the warnings INV-061/063/064 (it lists INV-066 and INV-067 as
+// warnings, since 2026-11-29 and 2026-11-30), skips the
+// PDF envelope checks (PDF-001..006) and the profile options, and some fix texts
+// differ (README, NEXT.md). Norway and Switzerland VAT check digits run in both
+// since 2026-11-28.
 // eval/page-cli-parity.mjs measures where the two differ on the shipped files.
 // This is an observation, not a legal validity claim.
 
@@ -13,26 +15,25 @@ import { inspectDocumentType } from "./document.mjs";
 import { inspectPartyEndpoint, inspectPartyIdentifiers, inspectLineSchemedIds } from "./endpoint.mjs";
 import { inspectPaymentIban } from "./iban.mjs";
 import { inspectPaymentMeans } from "./means.mjs";
-import { inspectInvoicePeriod, parseIsoDate as isoDate } from "./period.mjs";
+import { inspectInvoicePeriod, inspectSupplyDates, parseIsoDate as isoDate } from "./period.mjs";
 import { inspectCommercialReferences } from "./reference.mjs";
 import { inspectPaymentRemittance } from "./remittance.mjs";
-import { inspectTaxExemption } from "./tax.mjs";
-import { inspectAccountingCurrencyTax } from "./taxcurrency.mjs";
+import { inspectGermanEInvoiceProfile } from "./de-profile.mjs";
+import { inspectExemptionReasonCodes, inspectGermanVatRates, inspectReverseChargeCategory, inspectReverseChargeParties, inspectTaxExemption } from "./tax.mjs";
+import { inspectUnitCodes } from "./units.mjs";
+import { inspectAccountingCurrencyTax, inspectTaxCurrency } from "./taxcurrency.mjs";
+import { inspectAttachments } from "./attachments.mjs";
 import { inspectLineExtension } from "./lineext.mjs";
 import { inspectPaymentTerms } from "./terms.mjs";
 import { inspectNlVatShape, inspectPartyVat } from "./vat.mjs";
 import { acceptedLineNet, flatTaxTotal, isNegativeInvoice, summedLineNet, taxGroups, taxPercentOf } from "./linenet.mjs";
-import { parseDecimal } from "./numbers.mjs";
+import { parseDecimal, roundHalfUpToCents } from "./numbers.mjs";
 import { inspectXmlValues } from "./xmlvalues.mjs";
 
 // numbers.mjs: the same reading as the CLI (no 0x64, no 1e400).
 const parseNumber = parseDecimal;
 
-export function roundHalfUpToCents(value) {
-  if (!Number.isFinite(value)) return null;
-  const sign = value < 0 ? -1 : 1;
-  return (sign * Math.round(Number((Math.abs(value) * 100).toPrecision(15)))) / 100;
-}
+export { roundHalfUpToCents };
 
 // Hungarian VAT is stated in whole forints, so a HUF invoice may round its tax
 // total to the unit instead of the cent. Accepted only when the stated total is
@@ -101,12 +102,9 @@ export function checkInvoice(invoice) {
     }
   }
 
-  if (
-    typeof invoice.currency !== "string" ||
-    invoice.currency.length !== 3 ||
-    invoice.currency === invoice.currency.toLowerCase() ||
-    invoice.currency !== invoice.currency.toUpperCase()
-  ) {
+  // ISO 4217 alpha-3 is three ASCII letters (BR-CL-04); before 2026-11-30 a
+  // case test let "E1R", "ÉUR" and "E R" through.
+  if (typeof invoice.currency !== "string" || !/^[A-Z]{3}$/.test(invoice.currency)) {
     fail("INV-004", "Currency is not a three-letter uppercase code.", "Use an ISO-style code such as EUR or GBP.", "/currency");
   }
 
@@ -198,14 +196,40 @@ export function checkInvoice(invoice) {
   for (const finding of inspectPaymentRemittance(invoice)) {
     fail(finding.rule, finding.message, finding.fix, finding.path, finding.severity);
   }
+  // INV-067 (a warning, ported from the paid edition 2026-11-30): ZUGFeRD MINIMUM / BASIC WL
+  // between German businesses is not an E-Rechnung (de-profile.mjs; de_profile.py in the CLI).
+  for (const finding of inspectGermanEInvoiceProfile(invoice)) {
+    fail(finding.rule, finding.message, finding.fix, finding.path, finding.severity);
+  }
   for (const finding of inspectDocumentType(invoice)) {
+    fail(finding.rule, finding.message, finding.fix, finding.path);
+  }
+  for (const finding of inspectReverseChargeParties(invoice)) {
+    fail(finding.rule, finding.message, finding.fix, finding.path);
+  }
+  for (const finding of inspectReverseChargeCategory(invoice)) {
+    fail(finding.rule, finding.message, finding.fix, finding.path, finding.severity);
+  }
+  for (const finding of inspectUnitCodes(invoice)) {
     fail(finding.rule, finding.message, finding.fix, finding.path);
   }
   for (const finding of inspectTaxExemption(invoice)) {
     fail(finding.rule, finding.message, finding.fix, finding.path);
   }
+  for (const finding of inspectExemptionReasonCodes(invoice)) {
+    fail(finding.rule, finding.message, finding.fix, finding.path);
+  }
+  for (const finding of inspectGermanVatRates(invoice)) {
+    fail(finding.rule, finding.message, finding.fix, finding.path, finding.severity);
+  }
   for (const finding of inspectAccountingCurrencyTax(invoice)) {
     fail(finding.rule, finding.message, finding.fix, finding.path);
+  }
+  for (const finding of inspectTaxCurrency(invoice)) {
+    fail(finding.rule, finding.message, finding.fix, finding.path, finding.severity);
+  }
+  for (const finding of inspectAttachments(invoice)) {
+    fail(finding.rule, finding.message, finding.fix, finding.path, finding.severity);
   }
   for (const finding of inspectLineExtension(invoice)) {
     fail(finding.rule, finding.message, finding.fix, finding.path);
@@ -217,8 +241,8 @@ export function checkInvoice(invoice) {
   for (const finding of breakdownFindings) {
     fail(finding.rule, finding.message, finding.fix, finding.path, finding.severity);
   }
-  for (const finding of inspectInvoicePeriod(invoice)) {
-    fail(finding.rule, finding.message, finding.fix, finding.path);
+  for (const finding of [...inspectInvoicePeriod(invoice), ...inspectSupplyDates(invoice)]) {
+    fail(finding.rule, finding.message, finding.fix, finding.path, finding.severity);
   }
   for (const finding of inspectCommercialReferences(invoice)) {
     fail(finding.rule, finding.message, finding.fix, finding.path);

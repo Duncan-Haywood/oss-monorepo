@@ -21,7 +21,7 @@ Most of the band from 2,000 to 5,000 lines is marketplace fee calculators and bi
 
 How each product is sold depends on what one more user costs us:
 
-- **Subscription (8):** ai-bookkeeper, einvoice-preflight, shift-roster-builder, league-schedule-generator, local-site-studio, print-atelier, babysitting-business-kit and the real-estate photo app. Each has a server, model calls, stored data or a rule set we keep current. Prices are cost-plus, like our grant-writing app's ($5, $20 and $100 a month, each 1.3 to 2 times what a fully used plan costs us, checked by a test).
+- **Subscription (8):** ai-bookkeeper, einvoice-preflight, shift-roster-builder, league-schedule-generator, local-site-studio, print-atelier, babysitting-business-kit and the real-estate photo app. Each has a server, model calls, stored data or a rule set we keep current. Prices are cost-plus, like our grant-writing app's ($5, $20 and $100 a month when this was written, each 1.3 to 2 times what a fully used plan costs us, checked by a test; $10, $29 and $149 a month as of 2026-12-01).
 - **One-off licence (12):** wall-framing-takeoff, changepoint-detector, the photo pipeline, quick-pick-survey, the IFC and schedule checkers, shed-designer, clothing-design-studio and five more. These run in the browser, so a monthly fee would be rent for nothing.
 
 Two things do not change. Code already published under MIT stays MIT for good: anyone can keep using, forking or selling the versions that are out there, and each product keeps a free edition on this site. And code from someone else keeps its own licence. The script lists every third-party licence file inside each product, so a paid build carries only code we are allowed to ship.

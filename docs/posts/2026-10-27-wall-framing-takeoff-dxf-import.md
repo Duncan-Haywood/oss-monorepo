@@ -3,6 +3,7 @@ title: "Wall framing takeoff reads a DXF floor plan"
 date: 2026-10-27
 description: "Drop a DXF floor plan onto the wall framing takeoff and it builds the walls, corners, tees and openings for you instead of making you type them."
 tags: [wall-framing-takeoff, construction, dxf, import]
+folded_into: writing/framing-takeoff-from-a-dxf-floor-plan/
 ---
 
 Typing every wall, tee and window was the slowest step in [wall-framing-takeoff](../../ventures/wall-framing-takeoff/). It now reads a DXF floor plan: put wall centre lines on a layer with "wall" in its name and door and window gaps as lines on "door" and "window" layers, then open the file on the page or run `node cli.mjs house.dxf`.

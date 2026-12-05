@@ -50,24 +50,32 @@ no venture has a single measured visitor. That is not the brief. So:
   self-deploy finish line (`prompts/goals.md`, Mission).
 - **Advance the top ranked bet by default** (owner, 2026-11-24: "invest in
   things that have most promise and most value"; replaces the 2026-10-20
-  "deepen a flagship" default). Unless your brief names other work, take the
-  highest bet in
+  "deepen a flagship" default). Unless your brief names other work, start
+  with `python3 platform/ci/roadmap_claim.py --bets` (about 30 s) before
+  opening any ROADMAP: it walks the bets in
   [`portfolio/monetization/bets.md`](../../portfolio/monetization/bets.md)
-  you can move this run and land a working slice of what stands between it
-  and a paying small-business customer: its wedge feature, accounts and
-  saved data, an import or integration buyers need, the paid tier and a
-  checkout that ships dark, onboarding. A bet's product code lives in
-  `private-monorepo` (the table names where); when this session can clone
-  it, build there, and otherwise (a refused clone is final:
-  [`cloud-session.md`](../../.github/prompts/cloud-session.md)) do the bet's
-  public side here (its
-  front-door free tool, its marketing and SEO pages, a research engine it
-  uses). The flagships in
+  order and leads with a red production deploy, an edition port, the hosts
+  this session cannot reach, and each bet's free, gated and claimed Next
+  items. Take the highest bet you can move and land a working slice of what
+  stands between it and a paying small-business customer: its wedge
+  feature, accounts and saved data, an import or integration buyers need,
+  the paid tier and a checkout that ships dark, onboarding.
+  **When every Next item waits on demand or the owner** (the usual state
+  since 2026-11-27: 312 of the 1,186 run records from 2026-11-27 to 30
+  report it, many after 15 to 40 minutes of reading ROADMAPs to learn
+  it), demand is the work: follow the "Start here" line
+  `--bets` prints (front-door and search pages for the least-worked bet, a
+  "Not done:" gap a past run left, or a growth-path topic as a new
+  `--slug` item), rather than surveying the ROADMAPs again. A feature a
+  buyer expects from any competitor is table stakes, not "if asked".
+  Most bets' code is in `ventures/` now (the table's last column says
+  where); for one still in `private-monorepo`, build there when this
+  session can clone it, and otherwise (a refused clone is final:
+  [`cloud-session.md`](../../.github/prompts/cloud-session.md)) do its
+  public side here. The flagships in
   [`portfolio/flagships.yaml`](../../portfolio/flagships.yaml) get work only
   where one is, or feeds, a ranked bet; size and sunk effort are not reasons
-  on their own. Probe hosts before planning around them: from a cloud session
-  raw.githubusercontent.com and pypi.org usually answer, while directory
-  listings on api.github.com, huggingface.co and hcb.hackclub.com often do not.
+  on their own.
   To change the order, bring evidence in a PR to `bets.md`.
 - **Payments.** A product may include payment code, off by default and
   running only on the deployer's own keys from environment variables. The

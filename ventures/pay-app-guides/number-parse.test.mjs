@@ -7,7 +7,9 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 
 const DIR = new URL("./", import.meta.url);
-const NO_USER_INPUT = new Set(["template.mjs"]);
+// bondrules.mjs and bondholidays.mjs are generated from the PayApps app (bond-states.mjs); the bond
+// pages hand them only YYYY-MM-DD strings, checked with a regex in the page script first.
+const NO_USER_INPUT = new Set(["template.mjs", "bondrules.mjs", "bondholidays.mjs"]);
 
 test("every Number( on input is guarded by a plain-number regex", () => {
   const bad = [];

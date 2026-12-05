@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { signLicence } from "./server.mjs";
 import { onSale } from "./client.mjs";
 import fs from "node:fs";
+import { ventureDir } from "./catalogue.mjs";
 
 /**
  * @param {any} licence  the venture's licence.mjs module
@@ -16,9 +17,9 @@ export async function assertPackLicence(licence, paddle, product) {
   // behaviour billing.test.mjs checks; an edit to the copy alone is untested
   // code on a paid path (red-team 2026-11-25: 7 of 8 seeded faults in a copy
   // passed the venture's own suite). Fix: edit client.mjs, run sync.mjs.
-  const copy = new URL(`../../ventures/${product}/paddle.mjs`, import.meta.url);
+  const copy = new URL(`../../ventures/${ventureDir(product)}/paddle.mjs`, import.meta.url);
   assert.equal(fs.readFileSync(copy, "utf8"), fs.readFileSync(new URL("./client.mjs", import.meta.url), "utf8"),
-    `ventures/${product}/paddle.mjs differs from platform/billing/client.mjs: edit client.mjs, then run node platform/billing/sync.mjs`);
+    `ventures/${ventureDir(product)}/paddle.mjs differs from platform/billing/client.mjs: edit client.mjs, then run node platform/billing/sync.mjs`);
   // The Buy button is live exactly when every public value is set.
   let wired = false;
   const el = { hidden: true, tagName: "A", getAttribute: () => null, setAttribute() {}, addEventListener: () => { wired = true; } };
@@ -46,4 +47,15 @@ export async function assertPackLicence(licence, paddle, product) {
     assert.equal((await licence.checkLicence(junk, { cfg })).valid, false, String(junk));
   }
   assert.equal(licence.cleanKey(" " + key + "\n"), key);
+
+  // A lapsed subscription key that renews must hand the page the new key, or the
+  // buyer keeps an expired one that unlocks only while the billing Worker answers
+  // (red-team 2026-11-26: every licence.mjs dropped it). Product-agnostic, so a
+  // pack that moves to a subscription in catalogue.mjs is covered already.
+  const lapsed = await signLicence({ v: 1, p: product, t: "subscription", s: "sub_testkit0000", iat: now, exp: now + 10 }, priv);
+  const fresh = await signLicence({ v: 1, p: product, t: "subscription", s: "sub_testkit0000", iat: now, exp: now + 1000 }, priv);
+  const renewFetch = async () => new Response(JSON.stringify({ key: fresh }), { status: 200 });
+  const sub = { publicKey, edge: "https://billing.example" };
+  assert.deepEqual(await licence.checkLicence(lapsed, { cfg: sub, now: now + 20, fetch: renewFetch }), { valid: true, reason: "", renewed: fresh });
+  assert.deepEqual(await licence.checkLicence(lapsed, { cfg: sub, now }), { valid: true, reason: "" }, "no renewal, no renewed field");
 }

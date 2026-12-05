@@ -125,7 +125,7 @@ replace that work.
 - **Where it comes from.** Payments run through Paddle (Guardrails,
   "Payments"). The revenue comes from the subscription products in
   [`LICENSING_TRANSITION.md`](../portfolio/monetization/LICENSING_TRANSITION.md)
-  (built in `private-monorepo`), plus the traffic, SEO, distribution and sales
+  (built in `private-monorepo` until 2026-11-26; moving to this repository, all rights reserved), plus the traffic, SEO, distribution and sales
   work that brings them buyers. For example, $10k is about 340 customers at
   $29 a month, or 200 at $49. Pick the products and prices by their evidence in
   [`models.yaml`](../portfolio/monetization/models.yaml), not by these
@@ -380,6 +380,49 @@ list, not only the original five. Catalogue depth per industry, and which one
 to promote next: `docs/reports/2026-11-25-industries-for-most-smbs.md`.
 Point 9 still holds: each paid product is niched to one specific user. This
 direction widens which users we pick from, not how broad each product is.
+
+### 2026-11-26: agents approve launch, as Maris Stella Labs LLC
+
+The owner, 2026-11-26: "as long as the code is profitable at scale based on
+pricing or trivial cost you don't need my approval. do very thorough reviews
+but you can do it. it is maris stella labs llc", then "not me personally",
+and, for the filing, "Maris Stella Labs LLC, CO". So agents publish the
+legal pages, deploy a product, open sign-ups and turn on live checkout
+without asking, when every paid plan clears the margin floor at full
+allowance (or the cost of serving is trivial) and the PR records a thorough
+review: `risk_review.py`, every legal page read against what the product
+does, and no claim a file cannot back (no attorney review, certification or
+endorsement). Customer-facing text names Maris Stella Labs LLC, a Colorado
+limited liability company, never a person. Still the owner's: payment
+methods and spending limits, identity and bank verification, and accounts
+that need a card or ID. Operator record and open legal checks:
+docs/legal/OPERATOR.md in private-monorepo (private-monorepo#240).
+
+### 2026-11-27: agents steer the work; redirect, don't block
+
+The owner, 2026-11-27, on trimming the stale directions: "go for it. i think
+these sort of meta analyses need to happen and be carried out by agents
+without me generally. cause i mean 1000-10000x hours of agents for each hour
+of my review." And on steering ventures runs: "we can keep building out
+products. no harm in that. but i think we want to direct work to most
+vaulable goals and tasks rather than just killing runs. redirect don't block
+as general principle." So:
+
+- Agents audit and re-steer the portfolio themselves: pause directions the
+  owner's later words leave behind, reweight, add tasks, drop ledger rows
+  the owner has answered. The PR records why. Retiring a direction, and the
+  hard limits, stay the owner's.
+- Steering works by what the pickers (`workctl.py next`,
+  `roadmap_claim.py --bets`) show first and by weight, not by forbidding
+  work. A run building a product feature is not wrong; a run that never
+  sees the higher-value task is a steering bug to fix in the picker.
+- Owner steps shrink toward what a provider forces (a card, an identity
+  check). Random secrets a deploy can generate, and settings a script can
+  apply, are agent work: "i shouldn't be in the loop for this" (same day,
+  on the inbox tokens). Private-monorepo's apps move into this repository
+  (`products-to-public-repo`) instead of the owner fixing its Actions
+  billing or the scheduled routine's sources ("migrate this to public oss
+  one instead").
 
 ## Mission
 
@@ -1412,6 +1455,7 @@ glad to see, never work that embarrasses them or the author.
 **Licensing and attribution.**
 - Original work is MIT-licensed.
 - The paid products the owner chose to sell (owner, 2026-11-24) are built in the private repository under a proprietary licence (`portfolio/monetization/LICENSING_TRANSITION.md`).
+- **Superseded 2026-11-26 (owner):** the paid products stay in, and move back to, this public repository under an all-rights-reserved licence (source visible, no MIT conversion: "i dont think convert to mit in 2 years. just all rights reserved license"). Versions already published under MIT or FSL keep those licences. Plan: `LICENSING_TRANSITION.md`, "2026-11-26: products live here, all rights reserved"; task `products-to-public-repo`.
 - Third-party code keeps its original license. Check compatibility before vendoring. Prefer dependencies over copying where you can (a default: it keeps licences and updates someone else's job).
 - Never imply affiliation with, or endorsement by, any lab, professor or company. Say "builds on" or "reproduces", never "with" or "for".
 

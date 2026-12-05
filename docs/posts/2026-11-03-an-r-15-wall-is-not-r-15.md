@@ -4,6 +4,7 @@ seo_title: "Effective R-value of a 2x4 wall with R-15 batts, from the framing"
 date: 2026-11-03
 tags: [construction, insulation, calculators, open-source]
 description: "A free insulation calculator places every stud and header in a 40 x 30 ft house, then counts batt bags and the whole-wall R-value: R-13.1 for 2x4 with R-15."
+folded_into: writing/insulation-takeoff-wall-batts-rim-joists-attic-blown-in-and-heat-loss/
 ---
 
 The label on a batt gives the R-value of the batt. A wall also has studs, plates, headers and cripples, and wood conducts heat about R-1.25 per inch against R-3.7 per inch for a batt, so the whole wall is worse than the label.

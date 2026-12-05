@@ -52,6 +52,8 @@ await page.selectOption("#skTool", "door"); await page.fill("#skWidth", "36"); a
 await page.selectOption("#skTool", "window"); await page.fill("#skWidth", "48"); await click(240, 84);
 check((await page.textContent("#skInfo")).startsWith("5 walls, 1 door, 1 window"), "sketch counts: " + await page.textContent("#skInfo"));
 await page.click("#skUse");
+// "Use this sketch" loads sketchplan.mjs on demand, so wait for it before counting the table
+await page.waitForFunction(() => /^Sketch loaded/.test(document.querySelector("#status")?.textContent || ""), null, { timeout: 5000 }).catch(() => {});
 const rows = await page.evaluate(() => document.querySelectorAll("#walls tr").length);
 check(rows === 5, "walls table has 5 rows (" + rows + ")");
 await page.click("#run");

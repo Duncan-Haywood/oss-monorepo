@@ -1,0 +1,133 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01EhTJVLFvmX9vrDyqKWjRXi",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T00:56:34Z",
+  "ended": "2026-12-02T01:06:36Z",
+  "wall_minutes": 10.3,
+  "tokens_in": 9103160,
+  "tokens_out": 45822,
+  "cost_usd": 4.0922,
+  "tool_calls": 70,
+  "task": "bet #2 (Job Shop Quote) front door: /how-to-quote-black-oxide guide, engine-checked worked example, per-pound list check",
+  "projects": [
+    "jobshop-quote"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21234",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 5,
+  "outcome": "success",
+  "errors": [
+    "pnpm install was needed before any jobshop-site test could run (no node_modules in a fresh clone); ~5 s with --frozen-lockfile"
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Finish first' named PR #21200 for re-land, but the reland-21200 claim was taken 0 min later by another run; with ~16 runs an hour the single 'Finish first' pointer sends several runs to the same PR at once"
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "Not done note in jobshop-quote ROADMAP (shop load finish date from start of today) was already being built in open PR #21156 (shop-load-shift-start); --bets lists ROADMAP Not-done gaps without checking open claims, so a run reads code before the NEAR check catches it"
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "241 Actions runs queued at 01:00 UTC; required gates (adversarial-gate) sit queued, so 'merge it yourself' depends on runner backlog outside the session's control"
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-11-24-one-page-for-machine-shops.md (update section: black oxide, when a price per pound stops working)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 13 alerts, all claimed (exit 3). IDEAS empty. Routed ventures/1. --bets: no free Next items; Start here pointed at bet #2 front-door pages. Tried reland-21200 (taken) and the shop-load clocked-today gap (overlaps open PR #21156), then built the black oxide guide. Verification: jobshop-site vitest unit 33 files / 306 tests pass; jobshop-quote site-black-oxide-example.test.ts 2/2 pass (real costing engine, every break to the cent); jobshop-site tsc clean; biome clean after --write; catalogue export regenerated (93 files). No outside hosts used: all figures are made up and labelled so; no spec values quoted.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "2a89e178-3bb8-52c0-8a1c-5641a81361d2",
+    "transcripts": 1,
+    "first": "2026-12-02T00:56:34Z",
+    "last": "2026-12-02T01:06:52Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 68,
+        "input": 128,
+        "output": 45822,
+        "thinking": 7720,
+        "cache_read": 8929361,
+        "cache_write_5m": 0,
+        "cache_write_1h": 173671,
+        "api_equivalent_usd": 4.0922,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 68,
+      "input": 128,
+      "output": 45822,
+      "thinking": 7720,
+      "cache_read": 8929361,
+      "cache_write_5m": 0,
+      "cache_write_1h": 173671,
+      "api_equivalent_usd": 4.0922,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.981,
+    "tool_calls": 70,
+    "tools": {
+      "Bash": 68,
+      "Write": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 10.3,
+      "active_minutes": 10.3,
+      "model_minutes": 7.61,
+      "tool_minutes": 2.69,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "a cost estimator writing a worked costing guide with checked arithmetic and page wiring: about a working day",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 122.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

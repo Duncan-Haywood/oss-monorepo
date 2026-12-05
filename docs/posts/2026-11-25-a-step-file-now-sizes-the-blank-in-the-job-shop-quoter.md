@@ -374,6 +374,41 @@ measured at upload, as before. All the job-shop tests pass (262 unit and 149
 Worker tests), including new ones for the deferred path, the role check and isolation between
 shops.
 
+## How big a STEP file it can measure: timed on 15 real files
+
+That check is now done (2026-11-27). We used 15 real STEP exports, 0.4 to 12.9 MB. Twelve are
+NIST's public test parts, from NX, CATIA, Creo and SolidWorks; the largest STEP NIST publishes
+is 6.1 MB. Three are multi-body printer parts exported from Onshape, at 3.2, 7.8 and 12.9 MB. We
+timed each one in workerd, the runtime Cloudflare Workers use. The full tables are in the app's
+`docs/GEOMETRY-LIMITS.md`.
+
+**Time was never the problem.** The slowest file took 0.19 ms per KB, not 0.5. The 12.9 MB
+assembly measured in 1.3 s, and ten 1 MB files at upload take under 2 s of the 30 s budget.
+
+**Memory was.** A Worker gets 128 MB in all. The 12.9 MB file needed 198 MB of heap to measure,
+and when a Worker runs out of memory it is stopped on the spot. It cannot even record that it
+failed. So the Measure button on that file would have failed on every click, with no explanation.
+Memory also doesn't follow file size. A 1.9 MB part with many free-form surfaces needed more than
+a 5.8 MB part made of flat and round faces, because the parser keeps every edge it traced.
+
+Two changes:
+
+- **The STEP reader uses less memory.** It was keeping every list of numbers with room for 17
+  values when most hold three. Lists are now trimmed to size, and repeated names are stored once.
+  The 12.9 MB file now needs 132 MB instead of 198 MB. It reads faster, and every result on the 36
+  test files is unchanged, down to the byte.
+- **Over 6 MB, the app says so instead of trying.** Every real file up to 6 MB measured in 78 MB
+  or less, and both files above that needed over 120 MB. So a CAD file over 6 MB is kept for
+  download and marked "Over 6 MB, too large to measure here", and no Measure button is offered.
+  The estimator enters the blank by hand, or asks the customer for the single part without the
+  assembly or PMI annotations, which is usually much smaller. NIST's version of one part shows
+  this: 1.9 MB with PMI, 1.1 MB as geometry alone.
+
+The 6 MB line comes from 12 files, so treat it as a judgment, not a guarantee. A 6 MB file packed
+with free-form surfaces could still run out of memory. If that happens, only that one click
+fails, and the file stays as it was. If shops send assemblies over 6 MB often, the next step is
+to measure them somewhere with more memory.
+
 ## The quote now replies in the customer's own email thread
 
 A buyer who emails an RFQ expects the quote back as a reply to that email. Until now the quoter
@@ -771,6 +806,46 @@ and a B-rep solid. Seven deliberate bugs were put into the reader, and the tests
 after one test was tightened. A synthetic 14 MB file of 3,000 trimmed faces reads in about 0.6 s.
 No real exporter's IGES file has been tested yet. That is the next check.
 
+## IGES files now give their holes, checked on a real CAD kernel's files
+
+The IGES reader above gave only the part's size, so drilling time still needed a STEP file.
+Private-monorepo PR #285 reads holes from IGES too, and the "Drill from CAD" suggestion now takes
+them the same way it takes a STEP file's.
+
+Finding the cylinders is the easy part. Exporters write a cylinder in one of three ways: as a
+cylinder entity, as a straight line spun round an axis, or as a free-form B-spline surface that
+happens to be round. The reader recognises all three. It then groups the faces on one axis line
+the way the STEP reader does, so a counterbored hole counts as one location with two diameters.
+
+The hard part is telling a hole from a boss. Both are cylinders. A STEP solid says which side of
+each face is material. An IGES file of trimmed surfaces does not. So the reader checks the way a
+person would with a pin. From a point just inside the wall and one just outside it, it follows a
+line along the axis out of the part and counts how many faces the line passes through. An odd
+count means the point is inside material. A hole has air inside its wall and metal outside it,
+and a boss has the reverse. If a curved face lies in the line's way, that line isn't counted.
+Several probe points are tried, and if they disagree the cylinder is left out with a note on the
+page ("could not be told apart as holes or bosses ... check the drawing"). An uncertain cylinder
+is never counted as a hole.
+
+How it was checked: the section above ended on "no real exporter's IGES file has been tested
+yet". This time the test parts were exported by Open CASCADE, the geometry kernel behind FreeCAD,
+CadQuery and build123d. They were designed in a script, so every hole's size is known:
+
+- A plate with two through holes, a counterbore, a blind hole, a cross hole and a Ø20 boss with
+  a hole in it. All six hole locations and the boss came out right, both from trimmed surfaces
+  and from a B-rep solid.
+- A filleted block placed at an angle (rotated 30° and 10°), with a drilled hole with a 118°
+  point, a countersunk hole, a chamfered hole and a side hole crossing the countersunk one. It
+  was written four ways: trimmed surfaces, a B-rep solid, every face converted to a B-spline (the
+  way some CAD systems export), and in inches. All four gave the same four holes. The fillets
+  came out as partial cylinders, not holes.
+- A turned shaft. The three shoulders came out as bosses and the bore as a hole. The cross hole
+  through the round was left unclassified, because its line runs through the curved outside
+  where the hole cuts it.
+
+The package's 73 tests and the app's 473 unit tests pass. A 2.4 MB plate with 400 holes reads in
+about half a second. Files from SolidWorks, NX or Fusion haven't been tested yet.
+
 ## Win/loss months now end at your shop's midnight
 
 The Win/loss page counts decided quotes by calendar month. Until today it read that calendar in
@@ -796,13 +871,202 @@ zone falling back to UTC. A worker test checks three things: only an admin can s
 shop can't change another's, and a quote won the evening of 31 October counts in October in both
 the report and the CSV. All 377 unit and 205 worker tests pass.
 
+## The whole rate card in one Excel file
+
+Each table on the rate card could already go out as its own CSV and come back in. A shop with
+machines, materials, cut speeds, removal rates, drill feeds, finishing and settings ended up with
+seven files to keep track of. Shops don't keep rates like that. They keep one workbook with a tab
+for each table.
+
+The import panel now has **"Download the whole rate card as one Excel file"**. It gives one .xlsx
+with seven tabs: Shop settings, Machines, Materials, Cut speeds, Removal rates, Drill feeds and
+Finishing. Each tab has the same columns as that table's CSV, so nothing new needs learning. To
+bring it back, choose the file on the import panel. It opens the tab for the kind of sheet you
+picked, and if you pick a different tab, the kind changes to match the tab's name. "Cut chart" and
+"Outside services" are recognised too, if your own workbook uses those names.
+
+Small things that matter once the file is open in Excel:
+
+- **Rates are real numbers.** $95.00 an hour is the number 95 shown with two decimals, so a
+  column can be summed or scaled with a formula. Scrap and markups are percentages Excel knows
+  as percentages.
+- **Names and descriptions stay text.** A stock description of "1.50" comes back as "1.50",
+  not as the number 1.5. A machine named "=something" is shown as typed and never runs as a
+  formula.
+- **An unedited file changes nothing.** Every tab imported as it was downloaded shows "no change"
+  on every row. Change one hourly rate in Excel and the preview shows exactly that one change.
+
+The file is made in the browser with no spreadsheet library: a few XML files zipped by hand. The
+same card always gives the same bytes. How it was checked (private-monorepo PR #251,
+jobshop-quote): 18 new unit tests cover the cell rules, the ZIP and every tab's round trip through
+the app's own importers. The file was also opened by two other readers, Python's openpyxl and
+LibreOffice. Both kept the number formats and showed the formula-looking name as text.
+
+## Your logo on the quote
+
+Until now the quote PDF opened with the shop's name in bold type and nothing else. Shops send
+that PDF to the buyers they are trying to win, and a quote from a competitor usually has the
+shop's logo at the top. So the rate card now has **"Logo on quotes"**: an admin uploads a PNG or
+JPEG, sees a preview, and every quote PDF from then on prints it at the top left, above the shop
+name.
+
+- **It fits a fixed box.** The logo sits inside 2.5 x 0.75 in with its shape kept, so a wide
+  wordmark and a square badge both look right next to "QUOTE".
+- **Transparent PNGs stay transparent.** The see-through part of a PNG is carried into the PDF
+  rather than turned white or black, so the logo looks the same on any viewer.
+- **What uploads is what prints.** The upload is checked by the same code that draws it in the
+  PDF. A file that is not really a PNG or JPEG (an SVG renamed to .png, say), one over 1 MB or
+  over 4 megapixels, or a 16-bit PNG is refused with the reason, and the old logo stays.
+- **Quotes already sent don't change.** A sent quote keeps the exact PDF it was sent with, so
+  changing or removing the logo later never changes a document a customer already has.
+- **No logo, no change.** A shop that never uploads one gets the same PDF as before.
+
+How it was checked (private-monorepo PR #294, jobshop-quote): 9 unit tests cover the image
+reader and the PDF writer, from transparency and photo orientation to the refused files and the
+PDF's own byte offsets. 4 integration tests cover upload, preview, replace, remove, roles, other
+shops and sent quotes. A transparent PNG and a JPEG made with ImageMagick were also rendered to
+images with Poppler's `pdftoppm` to check that they sit where they should.
+
+## Win rate by routing now counts the routing you actually used
+
+The Win/loss page splits win rate by the shop's saved routings ("Milled bracket", "Turned
+shaft") and by their part families. Until now it found a line's routing by looking: a line
+counted for a routing when that routing's operations appeared in it, in order. That guess goes
+wrong in two common cases. An estimator applies "Mounting plate" (mill, then flip) and drops
+the flip for a simpler part: the line then looks like "Bracket" (mill only) and was counted
+there. And a line typed from scratch that happens to match a routing was credited to a routing
+nobody chose.
+
+Private-monorepo PR #311 makes each quote line remember the routings it was built from:
+
+- **What sets it.** "Use routing" records that routing alone. "Add after" adds it to the ones
+  already recorded. Saving the line as a new routing, or updating a routing from the line,
+  records that routing, because the line now *is* it. The record is saved with the line.
+- **What carries it.** A revision, a line pre-filled from the last won quote of the same part,
+  and a line filled from "Use these inputs" all keep the record along with the inputs they copy.
+- **What the report does with it.** "By routing", "By part family" and the CSV's "Routings"
+  column count the recorded routing. A routing deleted since gets its own row, "Routing since
+  deleted", rather than vanishing into "No saved routing". Lines saved before this change have
+  no record, and they are still matched by their operations as before, so last month's report
+  doesn't change.
+- **One shop's routings only.** The server keeps only the ids that are the shop's own routings
+  when it saves a line, so a line can never point at another shop's routing.
+
+How it was checked: unit tests cover recorded, stacked, deleted and unrecorded lines in the
+report, plus the record rules themselves. One integration test builds a line from "Plate", tunes
+it to the single operation that also matches "Bracket", revises and wins it, and copies it onto
+another quote. It checks that the report and CSV count "Plate" only, that a save drops another
+shop's routing id, and that the other shop can't edit the line. The full suite passes locally:
+499 unit tests and 225 integration tests.
+
+### You can see, and take off, the routing a line counts under
+
+Private-monorepo PR #314.
+
+Recording the routing left one gap: the record was invisible. An estimator who applied
+"Mounting plate" and then rebuilt the line into a different part had no way to tell that win/loss
+still credited it to "Mounting plate", or to stop it. The quote line now says so under "Routing
+templates", for example "Win/loss counts this line under: Plates: Mounting plate".
+
+- **Take one off.** Each routing named there has an "×". Pressing it marks the line unsaved, and
+  Save stores the change, the same as applying a routing. "Clear" takes them all off at once when
+  a line records more than one.
+- **Cleared means "none", not "guess again".** Once the last routing is off, the line reads
+  "counted under "No saved routing"", and the report counts it there. It is not matched by its
+  operations again, so an estimator's decision isn't undone by a lookalike routing.
+- **Deleted routings stay honest.** A recorded routing deleted since shows as "Routing since
+  deleted", which is also the row it counts under in the report.
+- **Read-only where lines can't change.** A sent quote, or a member without estimating rights,
+  sees the routings named but no buttons.
+
+How it was checked: unit tests cover the two new record helpers (naming, deleted routings, the
+emptied record). The integration test now clears the copied line's record, loses that quote, and
+checks the report shows "Plate" 1 won and "No saved routing" 1 lost. A new browser test
+(`10-routing-record.spec.ts`) opens a line recorded under "Plate", presses "×", saves, and checks
+both the stored record and the page after a reload.
+
+## Parts per sheet, counted from the DXF
+
+Most sheet-metal shops do not buy steel by the pound. They buy it by the sheet: a 48 × 96 in sheet
+of 16 gauge 304 at one price. The quoter already priced material that way ("per stock piece"), but
+the estimator had to type how many parts one sheet gives, which means sketching a nest in their head
+for every DXF in the RFQ.
+
+A sheet material on the rate card can now carry its width, its length and one **nest gap**: the
+space the shop leaves between parts and from the sheet edge, which covers kerf, web and edge trim.
+When a DXF part is quoted in that material, the new quote fills in the parts per sheet itself.
+
+How it counts:
+
+- Each part is its flat pattern's bounding rectangle. A true-shape nesting program can fit more
+  L-shapes or rings onto a sheet. This count is never higher than the rectangles allow, so if
+  it is wrong, the quote comes out high rather than low.
+- Parts may turn 90°, and the layout can mix the two ways round. It tries every guillotine layout
+  of up to three blocks, each block all one way round. The arithmetic is in thousandths of an inch,
+  so six 8 in parts fit exactly in 48 in.
+
+Two examples on a 48 × 96 in sheet with a 0.25 in gap:
+
+| Flat pattern | All one way round | Mixed layout | Area bound |
+|---|---|---|---|
+| 4.06 × 2 in bracket | 462 | **468** | 471 |
+| 11.75 × 23.75 in panel | 9 | **10** | 15 |
+
+The panel is where this pays off. Laid out all one way round, four parts across would need 48.25 in,
+so a plain grid fits 3 × 3. The 23.75 in strip left at the end of the sheet still holds one more
+panel turned sideways. At $185 a sheet that is $18.50 of material per part, not $20.56, and an
+estimator counting rows by hand would usually miss it.
+
+What it leaves alone:
+
+- **No gap on the material, no count.** A gap of 0 is allowed, for sheared blanks, but an empty
+  gap means the shop has not said, so the count stays with the estimator.
+- **A size read with low confidence gives no count**, the same rule as the blank.
+- **A sheet size or gap in mm or feet is refused on import.** It reads "Sheet width (in)", "Sheet
+  length (in)" and "Nest gap (in)", and the export writes them back out.
+
+This was private-monorepo PR #328 (migration 0031). The pricing engine did not change. The count
+is an input that the estimator can edit, and the basis line on the quote still prints it.
+
+## A part you type in by hand now gets its CAD file
+
+Until 2026-11-28 a STEP or DXF reached a part in only two ways: when the RFQ was read and a
+part number matched the file name, or when a large file was measured later with "Measure". AI
+reading is off in the hosted app for now, so most parts are typed in by hand, and those never
+got their file. The file showed its size and holes under "Source", but the quote line started
+with an empty blank.
+
+Three ways in now:
+
+- **Typing the part number links the file.** When you save a part and its number has changed,
+  the app looks for a measured file whose name contains that number (`BRK-1001-revB.step` for
+  `BRK-1001`). This is the same rule the RFQ reader uses. If the RFQ has one part and one
+  measured file, the two are linked even without a number.
+- **Files can be added after the RFQ is made.** The RFQ page has an upload control under
+  "Source", for when the drawing or model arrives in a later email. A new file is linked to the
+  parts it names that have no file yet.
+- **Each part has a "CAD file" picker.** It lists the RFQ's measured files, plus "none", for a
+  file whose name doesn't carry the part number. Your choice stands. A later save with the same
+  part number doesn't change it, and an automatic link never replaces a file you picked.
+
+The picker accepts only a measured file on the same RFQ in the same shop. Anything else gets a
+400 error. As before, a quote that already exists is not changed: the link applies to quotes
+made after it.
+
+Checked how: four new worker tests (`test/worker/cad-hand-parts.test.ts`) cover linking by
+part number, a file uploaded after the part, keeping the estimator's choice (including "none"),
+and refusing another shop's file or a text file. A Playwright test (`19-cad-hand-part.spec.ts`)
+does it in a browser: it types a part in by hand, uploads a real STEP written by the CAD
+package's test writer, sees the picker select it, and gets a 4.25 × 3.25 in blank on the quote.
+The app's 869 unit and 330 worker tests pass.
+
 ## Next
 
 The next item on the flagship list (milestone 3) is reading tolerances, material and finish from
 a PDF drawing. The extraction already handles the RFQ email and the drawing's text. On the CAD
 side, the next steps are a time per thread size if one tapping time per
 hole proves too coarse, a drill feed split by hole diameter if one feed per material proves too
-coarse, holes from IGES cylinders, and finding holes in an STL mesh if shops send STL for machined
+coarse, IGES files from other exporters (SolidWorks, NX), and finding holes in an STL mesh if shops send STL for machined
 parts.
 
 The product isn't live yet. Deploy and billing are on its roadmap, and the paid path stays

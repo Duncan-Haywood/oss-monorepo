@@ -265,3 +265,20 @@ test('the automatic overhang weighs each eave at the prices passed in (the visit
   assert.equal(buildShed(defaultDesign(), examplePrices()).design.overhang, start.design.overhang);
   assert.equal(buildShed({ ...defaultDesign(), autoOverhang: false, overhang: 9 }, free).design.overhang, 9);
 });
+
+test('panel and board siding under 6" above the ground is warned (IRC R317.1 item 5); the presets clear it', () => {
+  // Quality audit 2026-12-01, defect 1: T1-11 sat 5-1/2" above the gravel on five presets with no warning.
+  const low = buildShed({ ...PRESETS['8x12 classic'](), foundation: 'gravel', skidSize: '4x6' });
+  assert.equal(low.dims.sidingBottom, 5.5);
+  assert.ok(low.warnings.some((w) => /T1-11 panel siding starts 5-1\/2" above the ground; IRC R317\.1/.test(w)), low.warnings.join(' | '));
+  const lp = buildShed({ ...PRESETS['8x12 classic'](), foundation: 'gravel', sidingType: 'LP SmartSide 7/16' });
+  assert.ok(lp.warnings.some((w) => /LP SmartSide panel siding.*LP's instructions/.test(w)), lp.warnings.join(' | '));
+  const bb = buildShed({ ...PRESETS['8x12 classic'](), foundation: 'gravel', sidingType: 'board and batten' });
+  assert.ok(bb.warnings.some((w) => /board-and-batten siding starts/.test(w)));
+  const vinyl = buildShed({ ...PRESETS['8x12 classic'](), foundation: 'gravel', sidingType: 'vinyl' });
+  assert.ok(!vinyl.warnings.some((w) => /IRC R317\.1/.test(w)), 'vinyl is not wood');
+  for (const [name, make] of Object.entries(PRESETS)) {
+    const s = buildShed(make());
+    assert.ok(s.dims.sidingBottom >= 6 || !s.design.siding, `${name}: siding ${s.dims.sidingBottom}" up`);
+  }
+});

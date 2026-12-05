@@ -40,7 +40,7 @@ test("bad input is reported, not computed", () => {
 });
 
 test("every preset links an official legislature site, and rates are only where confirmed", () => {
-  const official = /^https:\/\/(statutes\.capitol\.texas\.gov|leginfo\.legislature\.ca\.gov|www\.ilga\.gov|www\.ncleg\.gov|www\.legis\.state\.pa\.us|law\.lis\.virginia\.gov|www\.leg\.state\.fl\.us)\//;
+  const official = /^https:\/\/(statutes\.capitol\.texas\.gov|leginfo\.legislature\.ca\.gov|www\.ilga\.gov|www\.ncleg\.gov|www\.legis\.state\.pa\.us|law\.lis\.virginia\.gov|www\.leg\.state\.fl\.us|www\.revisor\.mn\.gov|codes\.ohio\.gov|www\.nysenate\.gov)\//;
   for (const [k, p] of Object.entries(PROMPT_PAY)) {
     assert.match(p.url, official, k);
     assert.ok(Number.isInteger(p.days) && p.days > 0, k);
@@ -104,4 +104,16 @@ test("days to pay must be plain digits", () => {
     assert.match(r.errors.join(" "), /whole number/, days);
   }
   assert.deepEqual(promptPayInterest({ amount: "1000", received: "2026-01-01", paid: "2026-03-01", days: " 7 ", rate: "1.5" }).errors, []);
+});
+
+test("the 2026-11-28 rows: Ohio 18% a year from the 11th day, New York 1% a month or part", () => {
+  // Ohio §4113.61(A)(1): GC paid 2026-03-01, sub paid 2026-05-23: 73 days past the 10 → $10,000 x 0.18 x 73/365 = $360.
+  const oh = PROMPT_PAY.oh;
+  const r = promptPayInterest({ amount: "10000", received: "2026-03-01", paid: "2026-05-23", days: String(oh.days), rate: String(oh.rate * 100), per: oh.per, method: oh.method });
+  assert.deepEqual(r.errors, []);
+  assert.equal(r.interest, 36000);
+  // New York §756-b(1)(b): 31 days late is two months at 1% → $200 on $10,000.
+  const ny = PROMPT_PAY.ny;
+  const n = promptPayInterest({ amount: "10000", received: "2026-03-01", paid: "2026-04-08", days: String(ny.days), rate: String(ny.rate * 100), per: ny.per, method: ny.method });
+  assert.equal(n.interest, 20000);
 });

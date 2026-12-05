@@ -2,6 +2,7 @@
 title: "Quoted vs actual hours: your finished jobs already know how far off your quotes are"
 seo_title: "Estimated vs actual hours for machine shops: free quote calibration"
 date: 2026-11-25
+updated: 2026-12-01
 tags: [for-customers, jobshop-quote, machine-shop-guides, cnc, quoting, job-costing]
 description: "Paste your job history and see, per machine, how far quoted setup hours and cycle times ran from actuals, what that cost, and the factor for the next quote."
 ---
@@ -50,8 +51,61 @@ The RFQ-to-quote assistant described below (in development) now answers that fro
 
 Routings are matched as they are saved today. If you change a routing's operations, older lines that used the old version stop matching it.
 
+## A lead time from your own backlog
+
+The lead time on a quote is usually a habit: "3 weeks ARO" on every quote, or the estimator's feel
+for how busy the floor is. Both go wrong the same way. When the mill is booked solid, the shop
+promises a date it can't make; when it is quiet, the quote says three weeks for a job that could
+ship in five days. The hours to get it right are already in your won quotes: each one has the setup
+and cycle time it was priced on, per machine.
+
+Job Shop Quote, the assistant described below, now adds a **shop load** page (2026-11-27). It takes
+the won jobs not yet marked shipped and puts them on your machines in due-date order, at the hours a
+day you say each machine runs, Monday to Friday. Each part's operations run in the order the quote
+lists them, so the turning has to finish before the milling starts. Each job shows the day its
+machine work would be done and is flagged if that day is after its due date. Each machine shows its
+open hours and the day it is booked until. On a draft quote, a card plans every quantity break
+behind all of those jobs and prints the day, the working days and a "weeks ARO" figure you can type
+into the quote.
+
+An invented example, worked by hand in the tests: a mill runs 8 hours a day and has two days of
+open work. A new quote for 200 parts at 4 minutes each, with a one-hour setup and 3% expected
+scrap, means 207 starts and 14.8 hours of machining, so it would come off the mill on day four,
+about a week out. At 10 parts the same quote is done on day three.
+
+It is an estimate, not a schedule, and the page says what it leaves out: holidays, work already done
+on a job that is under way (every open job counts in full until it ships), and finishing and outside
+services, which carry no time in a quote, so add their days. It doesn't guess. A machine with no hours a
+day, an operation with no cycle time, or a won quote with several quantity breaks and no quantity
+saved is listed as "can't plan" with the reason, and takes no capacity.
+
+## EDM burn times are where the gap is widest (added 2026-11-29)
+
+Burn hours on a sinker or wire EDM are quoted from a rate (cubic inches an hour roughing, square
+inches an hour finishing) that changes with the electrode, the steel, the depth and how well a rib
+flushes, so one rate typed in for every job drifts further from the actuals than a mill's cycle time
+does. The new guide,
+[How to quote sinker EDM](https://marisstella.app/jobshop/how-to-quote-sinker-edm), works a made-up
+P20 mold insert with a ribbed cavity through the method: roughing by the volume left after rough
+milling, finishing by the cavity's surface area, the electrodes as sets of graphite and graphite-mill
+time that wear out after a set number of parts, and burn time at an unattended rate against setup at
+an attended one. In it, billing the 151.4 minutes of burn at the attended rate instead of the
+unattended one raises a 25-insert order from $368.69 to $482.24 an insert, and pricing the electrodes
+as one share a part charges 2.75 sets on an 8-insert order that burns 2. Every rate and price in it
+is invented to show the arithmetic, and its table is priced to the cent the app gives, both ways, by
+a test in its code. Put the sinker in your job history as its own machine, and the comparison above
+shows how far its burn rates run from what the jobs took.
+
+## Clock it on the floor, per operation (added 2026-12-01)
+
+The page above needs an "actual" column, and many small shops do not have one: the hours are on a paper traveler, or nowhere. [Job Shop Quote](https://jobshop-quote.marisstella.app/sign-up?from=blog%2Fquoted-vs-actual-hours) now keeps it for you. The traveler it prints for a won quote already has a QR code beside each operation; the page that code opens on a phone now has a clock under the "mark done" button. The machinist taps "Start the clock on Op 20" when the setup begins and "Stop" when the operation ends. Starting another operation, on this job or the next, stops the one running, the way a punch clock does, so nobody has to remember to stop.
+
+On the won quote, a "Time on the floor" card lists every operation with the time the quote planned for it (setup plus cycle time multiplied by parts started, the same figure the shop load books) beside the time clocked, and the percent over or under. Take an invented bracket, 10 parts: Op 10 quoted at 60 minutes of setup plus 8 a part is 140 minutes; clocked at 90 and then 80 minutes, it took 170, 21% over. Op 20 quoted at 60 minutes and clocked at 45 is 25% under. The job's total counts only operations that were both quoted and clocked, 215 against 200 minutes, so 8% over, and an operation nobody timed cannot make the quote look better than it was. A clock left running for more than 12 hours is flagged, and the office can delete a wrong stretch.
+
+It is on every plan, including the free Early access plan. What it does not do yet: feed the clocked times back into the next quote of the same part by itself, or run payroll. Until it does, the per-operation figures are the "actual" column this page reads.
+
 ## Where this is going
 
-The RFQ-to-quote assistant we are building for small CNC and fabrication shops (in development, early access on the [manufacturing page](https://marisstella.app/industries/manufacturing/)) is meant to do this comparison every time a job closes. That way the next quote starts from how your shop actually runs, not from how it ran when the rates were last set. This free page is the manual version of that step.
+The RFQ-to-quote assistant for small CNC and fabrication shops ([Job Shop Quote](https://jobshop-quote.marisstella.app/sign-up?from=blog%2Fquoted-vs-actual-hours), free Early access plan; paid plans not on sale yet) is meant to do this comparison every time a job closes. That way the next quote starts from how your shop actually runs, not from how it ran when the rates were last set. The clock above records the actuals; this free page is the manual version of the comparison.
 
 *Not engineering, financial or legal advice. Check what it says against your own records before you change a price.*

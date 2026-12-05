@@ -66,8 +66,17 @@ ROOT = HERE.parents[1]
 WORKFLOWS = HERE.parents[1] / ".github" / "workflows"
 
 
+def uncommented(text):
+    """A workflow's text without its whole-line YAML comments. A name that
+    appears only in a comment is not wired: until 2026-11-26 the comment
+    "The unwired tree checks (unwired_checks.py, doc_index.py check) run from
+    this workflow" in ventures-tests.yml made `doc_index.py check` (EXTRA) and
+    test_unwired_checks.py count as wired, so neither ran anywhere."""
+    return "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
+
+
 def workflow_text(workflows=WORKFLOWS):
-    return "\n".join(p.read_text(encoding="utf-8", errors="replace")
+    return "\n".join(uncommented(p.read_text(encoding="utf-8", errors="replace"))
                      for p in sorted(workflows.glob("*.y*ml")))
 
 
@@ -82,8 +91,8 @@ def pr_workflow_text(workflows=WORKFLOWS):
     """The text of the workflows a pull request can trigger. A suite named only
     by a nightly or a dispatch-only workflow is as unseen at merge as one named
     by none (test_browser_checks.py, 2026-11-13)."""
-    return "\n".join(t for t in (p.read_text(encoding="utf-8", errors="replace")
-                                 for p in sorted(workflows.glob("*.y*ml")))
+    return "\n".join(uncommented(t) for t in (p.read_text(encoding="utf-8", errors="replace")
+                                              for p in sorted(workflows.glob("*.y*ml")))
                      if triggers_on_pull_request(t))
 
 
@@ -464,32 +473,48 @@ def unwired_extra(here=HERE, workflows=WORKFLOWS):
 # code and output from platform/ci (where its suite runs) and from the root
 # (where the check runs); test_unwired_checks pins that each named test still
 # holds its tree assertion. A check left out of this map just runs twice.
+# 2026-12-01: 13 more (docs/history/ci-perf-2026-12-01-unwired-covered-checks.md),
+# eight of them after their tree test moved from findings() == [] to main([]) == 0,
+# which fails on the same trees (and, for the Dockerfile pair, also on a scan of nothing).
 COVERED_BY_TREE_TEST = {
     "check_agent_text_on_pages.py": "test_repository_pages_are_clean",
+    "check_calendar_dates.py": "test_the_tree_is_clean",
+    "check_cli_entry.py": "test_repository_is_clean",
     "check_clock_rollover.py": "test_tree_is_clean",
     "check_column_shift.py": "test_repository_is_green",
+    "check_constant_time_compare.py": "test_tree_is_clean",
     "check_decimal_comma.py": "test_the_tree_is_clean",
     "check_decimal_format.py": "test_the_tree_is_clean",
     "check_docker_copy.py": "test_repo_is_clean",
+    "check_dockerfile_escape.py": "test_repository_is_clean",
+    "check_dockerfile_heredoc.py": "test_repository_is_clean",
     "check_dotted_dates.py": "test_the_tree_is_clean",
     "check_dst_day_step.py": "test_repository_ventures_are_clean",
     "check_finite_thresholds.py": "test_tree_is_clean",
+    "check_flag_words.py": "test_repository_is_clean",
+    "check_hidden_unicode.py": "test_repository_is_clean_against_its_baseline",
+    "check_map_callback_args.py": "test_the_repository_is_clean",
+    "check_money_comma.py": "test_repository_is_green",
     "check_money_pence.py": "test_the_tree_is_clean",
     "check_month_overflow.py": "test_ventures_tree_is_clean",
     "check_negative_zero_money.py": "test_tree_is_clean",
+    "check_next_page_host.py": "test_tree_is_clean",
     "check_noindex_sitemap.py": "test_default_root_is_repo_ventures_and_help",
     "check_open_range_messages.py": "test_venture_tree_is_clean",
     "check_parse_sign.py": "test_the_tree_is_clean",
+    "check_pending_purge.py": "test_repository_is_clean",
     "check_playwright_import.py": "test_repository_is_clean",
     "check_row_spread.py": "test_the_repository_is_green",
     "check_se_tax_floor.py": "test_tree_is_clean",
     "check_shallow_refspec.py": "test_main_fails_on_a_bad_tree_and_the_real_tree_is_clean",
+    "check_stripe_zero_decimal.py": "test_the_tree_is_clean",
     "check_test_spawn_cwd.py": "test_repository_is_clean",
     "check_trailing_flag_value.py": "test_repository_is_green",
+    "check_year_floor.py": "test_the_tree_is_green",
 }
 
 
-def run_everything(checks_only=False, jobs=6):
+def run_everything(checks_only=False, jobs=6, changed=None, not_run=None):
     """Checks, then (unless checks_only) suites and EXTRA: one sorted result list.
 
     One pool for all four kinds (2026-11-14). Four pools in a row each waited
@@ -501,7 +526,14 @@ def run_everything(checks_only=False, jobs=6):
 
     A check in COVERED_BY_TREE_TEST whose suite is in the pool waits for that
     suite: green, and the check is reported covered without a second scan;
-    anything else, and the check runs after the pool."""
+    anything else, and the check runs after the pool.
+
+    `changed` (repo-relative paths) drops the items unwired_reads.json shows
+    reading none of them, unless a changed path is code (2026-11-26,
+    docs/history/ci-perf-2026-11-26-unwired-reads-map.md); their names go in
+    `not_run` when a list is passed."""
+    import unwired_reads
+    needed = unwired_reads.selector(changed)
     groups = []
     checks, suites = unwired(), [] if checks_only else unwired_tests()
     suite_names = {Path(s).name for s in suites}
@@ -514,8 +546,24 @@ def run_everything(checks_only=False, jobs=6):
     if not checks_only:
         groups.append((lambda p, *a: main_health.run(p, *a), unwired_extra()))
     work = [(runner, p if isinstance(p, tuple) else (p,)) for runner, paths in groups for p in paths]
+    if needed is not None:
+        dropped = [w for w in work if not needed(item_name(w[0], w[1][0]))]
+        if not_run is not None:
+            not_run += sorted([item_name(r, a[0]) for r, a in dropped]
+                              + [main_health.label(c) for c in deferred if not needed(main_health.label(c))])
+        deferred = [c for c in deferred if needed(main_health.label(c))]
+        work = [w for w in work if w not in dropped]
     results = run_mixed(work, jobs=jobs)
     return sorted(results + covered_or_run(deferred, results, jobs))
+
+
+def item_name(runner, path):
+    """The result name `runner` will give `path`, before it runs."""
+    if runner is run_node_suite:
+        return node_name(path)
+    if runner is run_suite:
+        return suite_name(path)
+    return main_health.label(path)
 
 
 def covered_or_run(deferred, results, jobs=6):

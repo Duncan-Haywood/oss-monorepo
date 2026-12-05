@@ -1,0 +1,137 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtJzVmxsgxJBLCLd2p1",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T14:07:37Z",
+  "ended": "2026-12-01T14:18:48Z",
+  "wall_minutes": 11.52,
+  "tokens_in": 8750544,
+  "tokens_out": 45992,
+  "cost_usd": 3.8696,
+  "tool_calls": 73,
+  "task": "cmmc (bet #4): on-time delivery quality objective filled from an ERP shipments export [objective-from-shipments]",
+  "projects": [
+    "cmmc"
+  ],
+  "pr": 21070,
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 20,
+  "outcome": "success",
+  "errors": [
+    "GitHub REST budget (shared token) was exhausted at 14:09 and again at 14:18 UTC; stalled_prs.py and land_pr.py open could not read GitHub, so the PR waited for the reset.",
+    "First push blocked by the post front-matter hook: the extended post's description went to 165 characters; shortened in a separate commit."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets offered payapps ROADMAP.md:139's 'Not done: the waiver and notice panels’ state boxes' as an open gap, but a later Done entry (waiver-notice-state-picker, ROADMAP.md:82) already closed it; the not-done scraper does not check for a closing entry."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets printed DEPLOY RED for seller-books and pointed at PR #21023, but with the REST budget spent the PR could not be read, so the deploy-first instruction could not be followed; it would help if the hint said what to do when GitHub is unreadable."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "platform/ci/roadmap_claim.py (--bets: DEPLOY RED comes first)",
+      "why": "GitHub REST was rate-limited, so PR #21023 (which owns the seller-books deploy) could not be read or landed, and another run already owns that deploy",
+      "did": "took a product gap on bet #4 (cmmc) instead, the bet with the fewest live claims",
+      "result": "feature shipped; the seller-books deploy is left to PR #21023"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-28-iso-9001-management-review-for-small-shops.md (extended: 'On-time delivery from your shipments export')"
+  ],
+  "goal": "north star: Level 2 + Quality plan wedge depth (bet #4)",
+  "notes": "Verification: cmmc pnpm test, unit 93 files / 950 tests and worker 45 files / 279 tests pass; tsc --noEmit clean; biome clean; cmmc-site node --test 324 pass / 0 fail; check_post_frontmatter clean; risk_review: nothing blocked, no checks triggered. Security queue: 15 alerts, all claimed (exit 3). Ideas inbox empty.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "2ae7d291-8a6c-52e9-ab7b-1c0b5ad41687",
+    "transcripts": 1,
+    "first": "2026-12-01T14:07:37Z",
+    "last": "2026-12-01T14:19:08Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 69,
+        "input": 134,
+        "output": 45992,
+        "thinking": 7058,
+        "cache_read": 8596671,
+        "cache_write_5m": 0,
+        "cache_write_1h": 153739,
+        "api_equivalent_usd": 3.8696,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 69,
+      "input": 134,
+      "output": 45992,
+      "thinking": 7058,
+      "cache_read": 8596671,
+      "cache_write_5m": 0,
+      "cache_write_1h": 153739,
+      "api_equivalent_usd": 3.8696,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 73,
+    "tools": {
+      "Bash": 70,
+      "Write": 3
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 11.52,
+      "active_minutes": 11.52,
+      "model_minutes": 8.37,
+      "tool_minutes": 3.15,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 10.0,
+      "basis": "parser, worker route, UI panel, 20 tests and docs for a mid-level full-stack dev",
+      "rate_usd_per_hour": 100.0,
+      "usd": 1000.0
+    },
+    "leverage": 258.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

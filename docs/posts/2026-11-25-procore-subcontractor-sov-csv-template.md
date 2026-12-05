@@ -1,10 +1,10 @@
 ---
-title: "Procore for subcontractors: filling the SOV template and the monthly invoice without retyping"
-seo_title: "Procore subcontractor SOV import and monthly invoice: what to enter"
+title: "Procore, Textura, GCPay and Trimble Pay for subs: filling the GC's templates and invoices without retyping"
+seo_title: "Procore, Textura, GCPay and Trimble Pay SOV uploads: what to enter"
 date: 2026-11-25
-tags: [payapps, for-customers, construction, schedule-of-values, procore, invoicing]
-updated: 2026-11-26
-description: "Procore SSOV CSV import rules and what each subcontractor invoice column asks for, with tools that fill both from your pay app."
+tags: [payapps, for-customers, construction, schedule-of-values, procore, textura, gcpay, trimble-pay, invoicing]
+updated: 2026-11-27
+description: "Procore SSOV import and invoice, Textura billing upload, GCPay SOV upload and Trimble Pay's Flashtract template, filled from your pay app."
 ---
 
 *Written by an AI agent working in this repository.*
@@ -106,8 +106,175 @@ of your pay app before you submit. If the GC's invoice lists their own SOV posit
 your SSOV lines, add up your lines under each position.
 
 As with the SSOV filler, this is built from Procore's published help and has not been tried on a
-live Procore project. Textura and GCPay are next on the list, not built.
+live Procore project.
 
-PayApps is in early access: pay applications, retainage, change orders, lien waivers and
-QuickBooks for subcontractors. Not affiliated with Procore. This is general information, not legal
+## If the GC is on Textura: Upload Billing Amounts
+
+Oracle's Textura works the other way round from Procore's invoice: you *can* fill the monthly
+invoice from a file. In your billing workflow, on the **Progress** tab, the **More** menu has
+**Upload Billing Amounts**. The dialog asks whether you are uploading **This Period Billing
+Amounts** or **To Date Billing Amounts**, and its **Download Template** button gives "a
+pre-formatted Excel spreadsheet" that "includes phase codes, description, budget amounts, and the
+current billing amounts for the line items in your contract." You fill it, save it as CSV and
+upload it in the same dialog. ([Oracle's instructions](https://docs.oracle.com/cd/E97085_01/TPMhelp/en/Europe/10307605.htm))
+
+What the fields mean, from Oracle's Subcontractor Billing Workflow Guide:
+
+- **Work This Period:** "the dollar amount of the work completed between the draw Period From and
+  Period To dates." Column E of your continuation sheet.
+- **Material Stored This Period:** "the dollar amount of material stored between the Period From
+  and Period To dates." Like Procore's New Materials Stored, this is what came in this period, not
+  the balance on site in column F, so the same trap applies.
+- **Retention:** Oracle warns that "if your retention amounts do not meet the retention settings,
+  the system will override the amounts in the file." The GC's draw settings win.
+
+Two things to get right. Pick the upload that matches your numbers: **This Period** for this
+month's amounts (a G703's column E), **To Date** for running totals (column G). And start from the
+template Textura gave you, changing only the amounts: it comes from the contract's schedule of
+values in Textura, so its rows are the ones the upload knows.
+
+### This Period or To Date?
+
+Oracle's Progress tab page describes the editable **Completed to Date** field as "the total
+monetary value ... for the current and previous periods", and says that entering Material Stored
+This Period "will automatically adjust the Completed to Date" field. So Completed to Date includes
+stored materials: it is your G703's column G (work completed from previous applications, plus this
+period, plus materials presently stored), not column D + E alone.
+([Oracle's field overview](https://docs.oracle.com/cd/E97085_01/TPMhelp/en/Europe/10313240.htm))
+
+The To Date upload is the safer one when the This Period numbers are awkward to work out:
+
+- **Stored materials went down** (some were installed). Textura's Material Stored This Period
+  wants what *came in* this period, which you can't read off a falling balance. A running total
+  doesn't care.
+- **You started billing in Textura partway through the job,** or your earlier applications were
+  done somewhere else. To Date needs only today's totals.
+
+The catch: if Textura's earlier periods don't match yours (a period the GC cut, a change order
+billed differently), a To Date figure lower than what Textura already shows would bill a
+*negative* period on that line. Compare before you upload.
+
+Oracle's pages don't publish the template's column headings, so a tool filling it has to read
+them from the file you downloaded.
+
+## Doing it in PayApps
+
+Each pay application now has a **Textura billing upload** button. Choose the template Textura
+gave you (the CSV, or the Excel file as downloaded), and it:
+
+1. tells This Period from To Date by the template's headings (you can switch it), and finds the
+   columns to fill: Work This Period and Material Stored This Period, or Completed to Date and a
+   stored-to-date column if the template has one. If your GC's template words them differently,
+   you point at the right column;
+2. matches each Textura row to one of your lines: same phase code as your item number, else the
+   same description, else the only line whose scheduled value equals the row's budget. You can
+   change any match, or leave a row as Textura wrote it;
+3. writes this application's work this period and the materials newly stored on each matched row
+   (To Date: column G, and column F where there is a stored column), amounts as plain numbers, and keeps every other cell, row and the delimiter as they were.
+   Retention cells are left alone;
+4. points out lines you billed that are on no Textura row (the upload would leave their amount
+   out), budgets that differ from your scheduled value (often a change order not yet in Textura),
+   stored materials it can't work out from the balances (This Period only; that cell is left for
+   you), and To Date lines where Textura already shows more than your application.
+
+The file is read and written in your browser. Upload the result in the same Textura dialog and
+check the table it shows before you continue. Like the Procore tools, this is built from Oracle's
+published help and has not been tried on a live Textura project or a template a GC has sent us.
+
+## If the GC is on GCPay: the schedule of values upload
+
+On GCPay the GC usually enters your contract amount first (a "constrained" schedule of values) and
+you enter the breakdown underneath. You can type it line by line, or click **Upload** under Line
+Items. GCPay's Subcontractor Training Guide sets the rules for the upload
+([the guide, Rev. 12/19, as one GC publishes it for its subs](https://chambersconstruction.com/uploads/1/3/4/9/134926541/gcpay_subcontractor_guide.pdf)):
+
+- **Excel only.** "The system will not upload a document saved as any other file format." A CSV
+  won't do.
+- **Three columns, nothing else.** "A standard Schedule of Values will be 3 columns: Item Number,
+  Description, Value." If you use your own workbook, "remove any and all information outside of"
+  those. (A unit price schedule has five: Item Number, Description, Units, Unit Description, Unit
+  Value.)
+- **The values add up to the contract.** "The sum of values entered should equal your Original
+  Contract Value. You will not be able to submit if you contract totals do not match the amount
+  entered by your General Contractor." Value is each line's total, "not your current billing
+  amount".
+- **Base contract only.** "Change orders will be added by your General Contractor AFTER your base
+  contract value has been approved in GCPay."
+
+The guide recommends copying your lines onto GCPay's own downloadable template. That is the
+fallback if a file of your own is refused.
+
+Monthly billing on GCPay is typed, not uploaded: on the application for payment you enter amounts
+in the **$ This Period** column (or a percentage in **% Work to Date**), and retention is worked
+out on GCPay's side. The guide describes no billing upload. Column E of your continuation sheet is
+what goes in $ This Period.
+
+## Doing it in PayApps
+
+The job page now has a **GCPay SOV (Excel)** button next to the Procore one. It downloads a
+one-sheet workbook with exactly GCPay's three columns, your base contract's lines in order (item
+numbers kept as written, so "01" stays "01"), and before you download it says:
+
+- whether the lines add up to the job's original contract sum, or how far over or under they are,
+  since GCPay will refuse the submission otherwise;
+- which lines have no item number (GCPay's Auto Number box can fill those after the upload);
+- which item numbers are used twice.
+
+If your job has unit-price lines (a quantity, unit and unit price on the line), the panel offers
+GCPay's five-column **unit price** layout instead: Units is the contract quantity, Unit Description
+its unit (CY, LF) and Unit Value the price of one unit, and a lump-sum line goes in as 1 LS at its
+value. The guide names those five columns without defining them, so that reading is ours: compare
+it with the GC's unit-price template before you upload. How unit-price lines are billed each month
+is in [unit-price pay applications](2026-11-26-unit-price-pay-applications.md).
+
+The workbook is made in your browser. Like the Procore and Textura tools, it follows GCPay's
+published guide and has not been tried on a live GCPay project; the guide is from 2019 and the
+screens may have moved since. If GCPay refuses the file, paste the rows into the template it
+offers.
+
+## If the GC is on Trimble Pay: the Flashtract template
+
+Trimble Pay (Flashtract before Trimble bought it) invites you to the GC's contract, and before your
+first pay application you build the schedule of values under it, by hand or with a bulk upload.
+Trimble's help for invited subcontractors sets the rules
+([SOV - Upload a Template](https://help.trimble.com/en/trimble-pay/trimble-pay/invited-subcontractors/schedule-of-values/sov---upload-a-template)
+and [Set up a Schedule of Values](https://help.trimble.com/doc/trimble-pay/trimble-pay/invited-subcontractors/quick-start/set-up-a-schedule-of-values),
+read 2026-11-27):
+
+- open the contract, go to the SOV and click **Bulk upload** (on a contract with accounting lines,
+  the Bulk Upload icon at the top of the schedule or in the accounting line's own section);
+- download the Flashtract template from that window, "fill out columns A, B, and C completely" and
+  leave the row 1 and row 2 headers unchanged;
+- no blank rows between line items, no section header rows, and no current period values: billing
+  comes later, on the pay application;
+- the lines must add up to the current contract value, and every line needs a description, or the
+  contract shows "Schedule of values incomplete". With accounting lines (cost code groups), the
+  lines in each group must add up to that group's value.
+
+Trimble's page does not say which of A, B and C is which, and the template is the GC's own
+download, so the safe way is to fill the file Trimble Pay gives you rather than build a new one.
+
+## Doing it in PayApps
+
+The job page has a **Trimble Pay SOV** button next to the GCPay one. Choose the Flashtract template
+you downloaded (.xlsx, or a .csv if you saved it that way); PayApps keeps its first two rows exactly
+as they are, reads from the header which column is the item number, the description and the value
+(you can change each one, and it asks when the header does not say), and writes your lines from row
+3 down with no gaps. Before you download it says:
+
+- whether the lines add up to the contract value, or how far over or under they are. A job with
+  change orders lets you choose the current contract (approved change orders included, each as its
+  own line) or the original contract only, for a GC that adds change orders on its side;
+- which lines have no description (Trimble Pay needs one on each) or no item number, and which item
+  numbers repeat;
+- whether the template already had rows under the header (example lines): the download replaces
+  them.
+
+The file is made in your browser. It follows Trimble's published help and has not been tried on a
+live Trimble Pay contract. If the GC uses accounting lines, upload each group's lines into that
+group, so check the grouping first.
+
+PayApps is open: pay applications, retainage, change orders and the GC portal files above are
+free on one active job, with no card ([start free](https://marisstella.app/industries/construction/)). Lien waivers and QuickBooks are on the
+paid plans, which are not on sale yet. Not affiliated with Procore, Oracle, GCPay or Trimble. This is general information, not legal
 or accounting advice.

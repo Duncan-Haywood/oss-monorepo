@@ -4,7 +4,7 @@ import { existsSync, mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 
 import os from 'node:os';
 import path from 'node:path';
 import {
-  FRONT_DOORS, DOOR_ATTR, liveIndustries, pageDoor, pruneDoors, renderPageDoor, renderToolDoor, toolDoor,
+  FRONT_DOORS, DOOR_ATTR, footerPitch, liveIndustries, pageDoor, pruneDoors, renderPageDoor, renderToolDoor, toolDoor,
 } from './front-doors.mjs';
 import { buildMap, industryForTool, INDUSTRIES, MAP_FILE, serialise } from './front-doors-map.mjs';
 import { heroTitle, injectChrome, renderCategoryPage } from './build.mjs';
@@ -40,11 +40,15 @@ test('a paid product is never a front door to itself', () => {
 });
 
 test('copy states real status and claims no price or result', () => {
-  for (const [id, { product, status, label }] of Object.entries(FRONT_DOORS.industries)) {
-    assert.match(status, /early access/i, id);
+  for (const [id, { product, status, label, open }] of Object.entries(FRONT_DOORS.industries)) {
+    // An open app may say exactly what its free plan is (business.mjs 'open-free', backed by the
+    // app's plans.ts); nothing else may say "free".
+    if (open) assert.match(status, /^Open — free on (one (job|platform)|Level 1 or 40 RFQs a month)$/, id);
+    else assert.match(status, /early access/i, id);
     assert.ok(label && product.length <= 160, id);
-    assert.doesNotMatch(`${product} ${status}`, /[$€£]|\b(free|best|#1|guarantee\w*|save \d)/i, id);
+    assert.doesNotMatch(`${product} ${open ? '' : status}`, /[$€£]|\b(free|best|#1|guarantee\w*|save \d)/i, id);
   }
+  assert.deepEqual(Object.keys(FRONT_DOORS.industries).filter((id) => FRONT_DOORS.industries[id].open).sort(), ['construction', 'manufacturing', 'online-sellers']);
 });
 
 test('the rules: hand lists, whole-word tokens, category limits, exclusions', () => {
@@ -90,8 +94,12 @@ test('a tool door renders only for a mapped tool whose industry page is live', (
   const html = renderToolDoor({ slug: 'roofing-bid-calculator', toRoot: '../', live });
   assert.match(html, /href="\.\.\/industries\/construction\/"/);
   assert.match(html, new RegExp(`${DOOR_ATTR}="construction"`));
-  assert.match(html, /In development — early access/);
+  assert.match(html, /Open — free on one job/);
+  assert.match(html, /start free, or see what it does →/);
   assert.match(html, /this tool stays free/);
+  const early = renderToolDoor({ slug: 'eu-einvoicing-mandate-checker', toRoot: '../', live: new Set(['eu-e-invoicing']) });
+  assert.match(early, /In development — early access/);
+  assert.match(early, /see what is being built →/);
   assert.equal(renderToolDoor({ slug: 'ebay-fee-calculator', toRoot: '../', live }), '', 'industry page not live');
   assert.equal(renderToolDoor({ slug: 'rmd-calculator', toRoot: '../', live: new Set(INDUSTRY_SLUGS) }), '', 'unmapped');
 });
@@ -134,4 +142,51 @@ test('liveIndustries reads the built tree', () => {
   writeFileSync(path.join(dir, 'industries', 'nonprofits', 'index.html'), '<!doctype html>');
   assert.deepEqual([...liveIndustries(dir)], ['nonprofits']);
   assert.equal(renderPageDoor({ pageId: 'household', toRoot: '../../' }), '');
+});
+
+// Until 2026-11-30 the "Machine & fabrication shops" shelf, the one category that is
+// manufacturing by definition, had no door, so bets #2 and #4 got none of its category traffic.
+test('the job-shops shelf is a door to manufacturing, and so is every free tool on it', async () => {
+  assert.equal(pageDoor('job-shops'), 'manufacturing');
+  const { categoryFor } = await import('./build.mjs');
+  const t = JSON.parse(readFileSync(new URL('portfolio/monetization/transition.json', root), 'utf8'));
+  const proprietary = new Set(t.proprietary.map((row) => row.venture));
+  const { readdirSync } = await import('node:fs');
+  const shelf = readdirSync(new URL('ventures/', root), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory() && categoryFor(entry.name).id === 'job-shops')
+    .map((entry) => entry.name);
+  assert.ok(shelf.length >= 4, `only ${shelf.length} tools on the job-shops shelf`);
+  for (const slug of shelf) assert.equal(toolDoor(slug), proprietary.has(slug) ? null : 'manufacturing', slug);
+  assert.equal(toolDoor('gage-rr'), 'manufacturing');
+});
+
+// 2026-12-02: the offer used to win every time, so the eBay, Etsy, Shopify and
+// Amazon payout tools named Sales Export to Journal (outside the bet ranking)
+// instead of Seller Books (bet #5), which a reseller can start free today.
+test('footerPitch: an open door wins over a product offer; an early-access door does not', () => {
+  const map = {
+    industries: { open: { label: 'O', product: 'P', status: 'Open', open: true }, early: { label: 'E', product: 'Q', status: 'Early access' } },
+    tools: { a: 'open', b: 'early', c: 'early' },
+  };
+  const offer = { product: 'other', pitch: 'does it' };
+  const offers = new Map([['a', offer], ['b', offer], ['d', offer]]);
+  const live = new Set(['open', 'early']);
+  assert.deepEqual(footerPitch({ slug: 'a', offers, live, map }), { door: true, offer: null });
+  assert.deepEqual(footerPitch({ slug: 'b', offers, live, map }), { door: false, offer });
+  assert.deepEqual(footerPitch({ slug: 'c', offers, live, map }), { door: true, offer: null });
+  assert.deepEqual(footerPitch({ slug: 'd', offers, live, map }), { door: false, offer });
+  assert.deepEqual(footerPitch({ slug: 'z', offers, live, map }), { door: false, offer: null });
+  // An open door whose industry page is not built yet leaves the offer in place.
+  assert.deepEqual(footerPitch({ slug: 'a', offers, live: new Set(), map }), { door: false, offer });
+});
+
+test('footerPitch on the real map: reseller payout tools reach Seller Books', async () => {
+  const { loadFunnel, offerTable } = await import('./product-offer.mjs');
+  const offers = offerTable(loadFunnel());
+  for (const slug of ['ebay-payout-to-journal', 'etsy-statement-to-journal', 'shopify-payout-to-journal', 'amazon-settlement-to-journal']) {
+    assert.equal(toolDoor(slug), 'online-sellers', slug);
+    assert.deepEqual(footerPitch({ slug, offers }), { door: true, offer: null }, slug);
+  }
+  // A feeder with no door keeps its offer.
+  assert.equal(footerPitch({ slug: 'stripe-payout-to-journal', offers }).offer?.product, 'sales-export-to-journal');
 });

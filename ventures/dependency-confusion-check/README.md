@@ -7,9 +7,10 @@ Tesla, and others):
 
 **Live tool:** https://marisstella.app/dependency-confusion-check/
 
-1. **pip `--extra-index-url`** — pip's own documentation names this as a
-   risk: the additional index can specify a version of a package that gets
-   installed instead of the one from `--index-url`, because pip compares
+1. **pip `--extra-index-url`** — pip's own documentation says "there is no
+   priority in the locations that are searched": an index added with
+   `--extra-index-url` (the flag, `extra-index-url =` in `pip.conf`, or
+   `PIP_EXTRA_INDEX_URL`) is checked alongside `--index-url`, and pip compares
    versions across every configured index and installs whichever reports
    the higher number for a given name. A public package published under
    your internal package's name, at a higher version, wins.

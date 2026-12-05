@@ -48,7 +48,11 @@ export function parsePercent(s) {
 
 export const dollars = (c) => `${c < 0 ? "-" : ""}$${(Math.abs(c) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 export const pctText = (bp) => `${(bp / 100).toFixed(2)}%`;
-const mulBp = (cents, bp) => Math.round((cents * bp) / 10000);
+// Half a cent rounds away from zero, as Excel's and LibreOffice's ROUND do, so a deductive change order's retainage is
+// the mirror of the same amount billed (Math.round would take -123.455 to -123.45 but 123.455 to 123.46) and the
+// workbook's formulas give the page's numbers.
+const roundCents = (x) => (x < 0 ? -Math.round(-x) : Math.round(x));
+const mulBp = (cents, bp) => roundCents((cents * bp) / 10000);
 
 const ALIASES = {
   item: ["item", "item no", "item number", "no", "line", "code", "cost code"],
@@ -62,11 +66,14 @@ const ALIASES = {
 };
 const norm = (h) => String(h).trim().toLowerCase().replace(/[_%]/g, (m) => (m === "%" ? " %" : " ")).replace(/\s+/g, " ").replace(/ %$/, "%").trim();
 
+// The aliases go through the same norm() as the header, so "Retainage %" matches however the sign is spaced
+// (norm turns "retainage %" into "retainage%"; comparing against the raw alias missed it and dropped the column).
+const ALIAS_NORM = Object.fromEntries(Object.entries(ALIASES).map(([k, names]) => [k, names.map(norm)]));
 function mapHeaders(header) {
   const idx = {};
   header.forEach((h, i) => {
     const n = norm(h);
-    for (const [k, names] of Object.entries(ALIASES)) if (idx[k] == null && names.includes(n)) idx[k] = i;
+    for (const [k, names] of Object.entries(ALIAS_NORM)) if (idx[k] == null && names.includes(n)) idx[k] = i;
   });
   return idx;
 }
@@ -74,6 +81,7 @@ function mapHeaders(header) {
 // A change order by its number. The Item column takes a compact "CO5"; a description needs a separator after the CO
 // ("CO-2", "CO 2", "C.O. 2") so a base-contract line like "CO2 sensors" is not read as change order 2.
 export const CO_ITEM = /^(c\.?\s?o\.?[-\s#]*\d+|change order)/i;
+const TOTALS_LABEL = /^(grand\s+)?totals?:?$/i;
 export const CO_DESC = /^(c\.?\s?o(\.|[-\s#])[-\s#]*\d+|change order)/i;
 
 // settings: { retainagePct, storedRetainagePct, reduceAtPct, reducedPct, reduceMode ("all" | "remaining"),
@@ -103,9 +111,13 @@ export function compute(text, settings = {}) {
   const mode = settings.reduceMode === "remaining" ? "remaining" : "all";
 
   const raw = [];
+  let totalsRow = null;
   for (let r = 1; r < grid.length; r++) {
     const row = grid[r], get = (k) => (idx[k] == null ? "" : (row[idx[k]] ?? ""));
     const label = (get("desc") || get("item")).trim() || `Line ${r}`;
+    // A range pasted with its totals row (and this page's own schedule CSV) ends in a TOTAL line; reading it as a line
+    // doubles the contract sum and the payment due with no finding, since the percent complete is unchanged.
+    if (TOTALS_LABEL.test(label)) { totalsRow = r + 1; continue; }
     const c = parseMoney(get("scheduled")), d = parseMoney(get("previous")), e = parseMoney(get("thisPeriod")), f = parseMoney(get("stored"));
     if ([c, d, e, f].some((v) => v == null)) { out.errors.push(`Row ${r + 1} (${label}): a money column is not a number.`); continue; }
     const own = get("retainage").trim() === "" ? null : parsePercent(get("retainage"));
@@ -115,6 +127,7 @@ export function compute(text, settings = {}) {
   }
   if (out.errors.length) return out;
   if (!raw.length) { out.errors.push("No lines found."); return out; }
+  if (totalsRow) findings.push({ severity: "info", title: `Row ${totalsRow} reads as a totals row, so it was left out of the lines rather than counted twice.` });
 
   const sum = (k, filter = () => true) => raw.filter(filter).reduce((a, x) => a + x[k], 0);
   const totalC = sum("c");
@@ -128,7 +141,7 @@ export function compute(text, settings = {}) {
   // threshold (in proportion, against the total it is measured on) keeps the base rate and the rest takes the reduced one.
   const workRet = (work, measuredTotal) => {
     if (!prospective || measuredTotal <= thresholdCents) return mulBp(work, workRate);
-    const pre = Math.round((work * thresholdCents) / measuredTotal);
+    const pre = roundCents((work * thresholdCents) / measuredTotal);
     return mulBp(pre, baseRate) + mulBp(work - pre, reducedRate);
   };
 
@@ -195,10 +208,10 @@ export function summaryText(result, s = {}) {
   ].filter((x, i, a) => x !== "" || a[i - 1] !== "").join("\n");
 }
 
-const q = (v) => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v));
+const q = (v) => { let s = String(v); if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }; // formula injection guard (CWE-1236): a cell starting = + - @ tab or CR runs as a formula in a spreadsheet
 const plain = (c) => (c / 100).toFixed(2);
 export function scheduleCsv(result) {
-  const head = ["Item", "Description", "Scheduled value", "Previous", "This period", "Stored", "Total completed and stored", "Percent", "Balance to finish", "Retainage"];
+  const head = ["Item", "Description", "Scheduled value", "Previous", "This period", "Stored", "Total completed and stored", "Percent", "Balance to finish", "Retainage amount"];
   const rows = result.lines.map((l) => [l.item, l.desc, plain(l.c), plain(l.d), plain(l.e), plain(l.f), plain(l.g), l.pct == null ? "" : (l.pct / 100).toFixed(2), plain(l.balance), plain(l.ret)]);
   const m = result.summary;
   rows.push(["", "TOTAL", plain(m.contractToDate), plain(result.lines.reduce((a, l) => a + l.d, 0)), plain(result.lines.reduce((a, l) => a + l.e, 0)), plain(result.lines.reduce((a, l) => a + l.f, 0)), plain(m.completed), (m.completeBp / 100).toFixed(2), plain(m.contractToDate - m.completed), plain(m.retainage)]);
@@ -215,7 +228,8 @@ export function nextPeriodEnd(periodTo) {
   const m = isoDate.exec(String(periodTo ?? "").trim());
   if (!m) return "";
   const y = +m[1], mo = +m[2], d = +m[3];
-  if (mo < 1 || mo > 12 || d < 1 || d > 31) return "";
+  // A year typed as "26" reaches here as 0026, and Date.UTC reads 0-99 as 1900-1999.
+  if (y < 1900 || mo < 1 || mo > 12 || d < 1 || d > 31) return "";
   const lastDay = (yy, mm) => new Date(Date.UTC(yy, mm, 0)).getUTCDate(); // mm is 1-based here
   const ny = mo === 12 ? y + 1 : y, nm = mo === 12 ? 1 : mo + 1;
   // A period that ended on the last day of its month rolls to the last day of the next; otherwise the same day,

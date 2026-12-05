@@ -1,0 +1,392 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqyfEN216DngJ41DN5gz",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T16:39:06Z",
+  "ended": "2026-12-01T16:40:08Z",
+  "wall_minutes": 6.19,
+  "tokens_in": 4730215,
+  "tokens_out": 24345,
+  "cost_usd": 2.1669,
+  "tool_calls": 52,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21110",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "CLAUDE.md",
+      "issue": "roadmap_claim.py --slug redteam-payapps-2026-12-01 said DONE (an earlier run already red-teamed payapps today) only after the record was written; a date-stamped redteam slug for the top bet collides daily, so redteam runs should claim per-target slugs."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "Payapps (bet #1) was already red-teamed today, so I took jobshop-quote (bet #2). I passed --target instead of letting the tool pick at random, so the campaign aimed at money-bearing import code.",
+      "did": "targeted jobshop-quote rate-card-import.ts and material-price-impact.ts",
+      "result": "2 real defects found and patched, 7 gaps closed"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "I wrote no blog post: an import parsing fix and its tests don't make a customer-facing post. The run is described in the PR body and in this record's notes.",
+      "did": "no post",
+      "result": "null"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Guard added: src/shared/blank-cells.test.ts fails when any *-import.ts keeps its own dash list; on the old code it flagged all 4 importers. Class fix: shared isBlankCell() in rate-card-import.ts. Verification: unit suite 1274/1274, worker import suites 26/26, tsc clean.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-price-impact.ts",
+        "test": "/home/user/oss-monorepo/ventures/jobshop-quote/apps/jobshop-quote/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/material-price-impact.test.ts src/shared/material-price-import.test.ts  (in ventures/jobshop-quote/apps/jobshop-quote)",
+        "seed": 412048299,
+        "commit": "f6fba2cc6",
+        "sites": 43,
+        "baseline_seconds": 0.4,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-price-impact.ts",
+            "line": 13,
+            "col": 46,
+            "operator": "const-plus-one",
+            "before": "export const PRICE_IMPACT_THRESHOLDS = [0, 1, 2, 5, 10] as const;",
+            "after": "export const PRICE_IMPACT_THRESHOLDS = [0, 1, 3, 5, 10] as const;",
+            "line_text": "export const PRICE_IMPACT_THRESHOLDS = [0, 1, 2, 5, 10] as const;",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "thresholds the picker offers were unpinned; material-price-impact.test.ts pins them"
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-price-impact.ts",
+            "line": 58,
+            "col": 36,
+            "operator": "eq-flip",
+            "before": "if (a === null || b === null || b === 0) return null;",
+            "after": "if (a === null || b === null || b !== 0) return null;",
+            "line_text": "  if (a === null || b === null || b === 0) return null;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-price-impact.ts",
+            "line": 59,
+            "col": 13,
+            "operator": "minus-to-plus",
+            "before": "return ((a - b) / b) * 100;",
+            "after": "return ((a + b) / b) * 100;",
+            "line_text": "  return ((a - b) / b) * 100;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-price-impact.ts",
+            "line": 70,
+            "col": 46,
+            "operator": "const-plus-one",
+            "before": "return Math.round(Math.abs(movePct) * 10) / 10 >= minPct;",
+            "after": "return Math.round(Math.abs(movePct) * 10) / 11 >= minPct;",
+            "line_text": "  return Math.round(Math.abs(movePct) * 10) / 10 >= minPct;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-price-impact.ts",
+            "line": 82,
+            "col": 11,
+            "operator": "const-plus-one",
+            "before": "minPct = 0,",
+            "after": "minPct = 1,",
+            "line_text": "  minPct = 0,",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "default minPct=0 (every change) untested; new test lists a 0.2% move with no threshold"
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-price-impact.ts",
+            "line": 168,
+            "col": 64,
+            "operator": "const-plus-one",
+            "before": "return materialPriceImpact(quotes, lines, [...next.values()], 0);",
+            "after": "return materialPriceImpact(quotes, lines, [...next.values()], 1);",
+            "line_text": "  return materialPriceImpact(quotes, lines, [...next.values()], 0);",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "proposedPriceImpact's 'every move' (0) untested; new test lists a sub-1% move in the preview"
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-price-impact.ts",
+            "line": 190,
+            "col": 38,
+            "operator": "and-to-or",
+            "before": "const cur = r.action === \"update\" && r.id ? byId.get(r.id) : undefined;",
+            "after": "const cur = r.action === \"update\" || r.id ? byId.get(r.id) : undefined;",
+            "line_text": "    const cur = r.action === \"update\" && r.id ? byId.get(r.id) : undefined;",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "a create row carrying a card id was never tested; new test in material-price-import.test.ts"
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/material-price-impact.ts",
+            "line": 209,
+            "col": 70,
+            "operator": "gt-to-ge",
+            "before": "const moreMoved = (a: number | null, b: number | null) => moveSize(a) > moveSize(b);",
+            "after": "const moreMoved = (a: number | null, b: number | null) => moveSize(a) >= moveSize(b);",
+            "line_text": "const moreMoved = (a: number | null, b: number | null) => moveSize(a) > moveSize(b);",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "tie between two equally moved lines on one quote untested; new test keeps the first line's price"
+          }
+        ]
+      },
+      {
+        "target": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/rate-card-import.ts",
+        "test": "/home/user/oss-monorepo/ventures/jobshop-quote/apps/jobshop-quote/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/rate-card-import.test.ts src/shared/material-per-foot.test.ts src/shared/material-price-cwt-metre.test.ts src/shared/rate-card-workbook.test.ts src/shared/settings-import.test.ts  (in ventures/jobshop-quote/apps/jobshop-quote)",
+        "seed": 366302394,
+        "commit": "f6fba2cc6",
+        "sites": 202,
+        "baseline_seconds": 0.7,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/rate-card-import.ts",
+            "line": 213,
+            "col": 32,
+            "operator": "or-to-and",
+            "before": "(has(h, \"pierce\", \"bend\") || rx(h, /\\bholes?\\b|\\btap(s|ped|ping)?\\b/)) &&",
+            "after": "(has(h, \"pierce\", \"bend\") && rx(h, /\\bholes?\\b|\\btap(s|ped|ping)?\\b/)) &&",
+            "line_text": "      (has(h, \"pierce\", \"bend\") || rx(h, /\\bholes?\\b|\\btap(s|ped|ping)?\\b/)) &&",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/rate-card-import.ts",
+            "line": 404,
+            "col": 66,
+            "operator": "and-to-or",
+            "before": "test: (h) => rx(h, /\\blead\\b|turnaround|\\bdays\\b|\\bweeks?\\b/) && rx(h, /\\bweeks?\\b|\\bwks?\\b/),",
+            "after": "test: (h) => rx(h, /\\blead\\b|turnaround|\\bdays\\b|\\bweeks?\\b/) || rx(h, /\\bweeks?\\b|\\bwks?\\b/),",
+            "line_text": "    test: (h) => rx(h, /\\blead\\b|turnaround|\\bdays\\b|\\bweeks?\\b/) && rx(h, /\\bweeks?\\b|\\bwks?\\b/),",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/rate-card-import.ts",
+            "line": 664,
+            "col": 18,
+            "operator": "const-plus-one",
+            "before": "if (!pct && n > 0 && n < 1)",
+            "after": "if (!pct && n > 1 && n < 1)",
+            "line_text": "  if (!pct && n > 0 && n < 1)",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/rate-card-import.ts",
+            "line": 664,
+            "col": 25,
+            "operator": "lt-to-le",
+            "before": "if (!pct && n > 0 && n < 1)",
+            "after": "if (!pct && n > 0 && n <= 1)",
+            "line_text": "  if (!pct && n > 0 && n < 1)",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "a bare '1' (1%) at the ambiguity boundary untested; added to the percent test"
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/rate-card-import.ts",
+            "line": 696,
+            "col": 18,
+            "operator": "times-to-div",
+            "before": "const exact = n * factor;",
+            "after": "const exact = n / factor;",
+            "line_text": "  const exact = n * factor;",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/rate-card-import.ts",
+            "line": 859,
+            "col": 52,
+            "operator": "or-to-and",
+            "before": "if (clean(cell) === \"\" || clean(cell) === \"-\" || clean(cell) === \"\u2013\") continue;",
+            "after": "if (clean(cell) === \"\" || clean(cell) === \"-\" && clean(cell) === \"\u2013\") continue;",
+            "line_text": "      if (clean(cell) === \"\" || clean(cell) === \"-\" || clean(cell) === \"\u2013\") continue;",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "the en dash blank was untested; the fix replaced the line with isBlankCell(), and the new sheet test skips every dash form [rerun: line changed; triage by hand]; triaged by hand: the line became isBlankCell(cell), so the same fault (dropping the en dash from the blank set) was re-applied to DASH_CHARS by hand and rate-card-import.test.ts failed 2 tests"
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/rate-card-import.ts",
+            "line": 1071,
+            "col": 46,
+            "operator": "eq-flip",
+            "before": "...(cur && !cur.active && values.active === true ? { reactivates: true } : {}),",
+            "after": "...(cur && !cur.active && values.active !== true ? { reactivates: true } : {}),",
+            "line_text": "      ...(cur && !cur.active && values.active === true ? { reactivates: true } : {}),",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/rate-card-import.ts",
+            "line": 1163,
+            "col": 14,
+            "operator": "plus-to-minus",
+            "before": "return sign + body;",
+            "after": "return sign - body;",
+            "line_text": "  return sign + body;",
+            "caught": true,
+            "seconds": 0.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/rate-card-import.ts",
+        "issue": "A rate-card, cut-speed, material-rate or settings sheet with an em dash (\u2014, what Mac/Word autocorrect make of '--') or a minus sign (\u2212) in an empty cell failed the whole row ('is not an amount'), while '-' and '\u2013' were skipped; four importers each kept their own two-dash blank set. Fixed with one shared isBlankCell() covering hyphen, U+2010-2012, en and em dash and minus sign, used by all four.",
+        "patched": true
+      },
+      {
+        "file": "ventures/jobshop-quote/apps/jobshop-quote/src/shared/rate-card-import.ts",
+        "issue": "Excel's Accounting number format shows a zero as '$ -' and a CSV saved from it keeps that text; readMoneyCell refused it ('is not an amount in USD'), failing the row of any shop whose rate sheet uses accounting format with a zero setup rate. Now read as 0 with a warning when the mark fits the shop's currency; another currency's mark and negatives are still refused.",
+        "patched": true
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "cfda8572-6af7-58de-a82c-80c5c32533a8",
+    "transcripts": 1,
+    "first": "2026-12-01T16:39:06Z",
+    "last": "2026-12-01T16:45:18Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 51,
+        "input": 100,
+        "output": 24345,
+        "thinking": 6295,
+        "cache_read": 4636063,
+        "cache_write_5m": 0,
+        "cache_write_1h": 94052,
+        "api_equivalent_usd": 2.1669,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 51,
+      "input": 100,
+      "output": 24345,
+      "thinking": 6295,
+      "cache_read": 4636063,
+      "cache_write_5m": 0,
+      "cache_write_1h": 94052,
+      "api_equivalent_usd": 2.1669,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.98,
+    "tool_calls": 52,
+    "tools": {
+      "Bash": 52
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.19,
+      "active_minutes": 6.19,
+      "model_minutes": 4.03,
+      "tool_minutes": 2.15,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "senior engineer: read two importers, write 9 tests and a shared helper",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 138.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

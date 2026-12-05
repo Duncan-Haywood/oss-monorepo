@@ -62,12 +62,12 @@
       "hash": "sha256-49c875d19523b3ea4b6ddb1d1aaab9437a041ca56053f5262becf4e111d5c8b3"
     },
     "dependency-confusion-check": {
-      "version": "0.1.1",
-      "hash": "sha256-00eca1c1004b28cdc22446e4c72ff5688cb1671dafbe00c3fb9d4d8ee2cb26fd"
+      "version": "0.1.2",
+      "hash": "sha256-96d0da1d7d904ab61e7c84c8b89e51943bb13cc77777c10dd1cfcf33e492b2bf"
     },
     "devsec-toolkit": {
-      "version": "0.1.18",
-      "hash": "sha256-1c4a53e500a8c239893a77fd280a495efabeb2f78f6ca89d2ed8bd65118fb36d"
+      "version": "0.1.19",
+      "hash": "sha256-1f9875f7ef9e842ae76bbf0892678f45f72ad5145b3fad5404df300f48fd0297"
     },
     "docker-base-image-eol-check": {
       "version": "0.1.1",

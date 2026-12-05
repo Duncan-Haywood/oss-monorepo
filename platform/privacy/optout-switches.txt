@@ -371,6 +371,7 @@ ventures/edi-x12-order-checker/usage.mjs
 ventures/editorconfig-explainer/usage.mjs
 ventures/egress-window-bid-calculator/usage.mjs
 ventures/einvoice-preflight/usage.mjs
+ventures/einvoice-pro/apps/einvoice-preflight/usage.mjs
 ventures/eitc-calculator/usage.mjs
 ventures/electrical-panel-upgrade-bid-calculator/usage.mjs
 ventures/elevator-traffic-analysis/usage.mjs
@@ -479,6 +480,7 @@ ventures/flooring-bid-calculator/usage.mjs
 ventures/flsa-regular-rate-overtime-audit/usage.mjs
 ventures/food-truck-event-margin-calculator/usage.mjs
 ventures/food-truck-prep-mix-optimizer/usage.mjs
+ventures/for-leya/store/assets/usage.js
 ventures/forestry-mulching-bid-calculator/usage.mjs
 ventures/form-2290-hvut-calculator/usage.mjs
 ventures/form-5500-late-filing-calculator/usage.mjs
@@ -976,6 +978,7 @@ ventures/repository-branch-hygiene/usage.mjs
 ventures/required-checks-drift-check/usage.mjs
 ventures/requirements-pin-check/usage.mjs
 ventures/reseller-books/usage.mjs
+ventures/residential-takeoff/apps/wall-framing-takeoff/usage.mjs
 ventures/restaurant-delivery-commission-analyzer/usage.mjs
 ventures/restaurant-labor-cost-daypart-analyzer/usage.mjs
 ventures/restaurant-pos-menu-mix-analyzer/usage.mjs

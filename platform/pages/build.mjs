@@ -36,23 +36,30 @@ import { promisify } from 'node:util';
 import { decodeEntities } from './entities.mjs';
 import { REFS as CHANNEL_REFS, SOURCE_HOSTS, SOURCE_LABELS, sourceOf } from '../counter/counter.mjs';
 import { FUNNEL_ATTRS, FUNNEL_TOKEN_RE } from '../counter/core.mjs';
-import { buildEngineeringPage, ENGINEERING_PATH, REPO_URL } from './engineering.mjs';
+import { buildEngineeringPage, ENGINEERING_PATH, loadMergesAsync, REPO_URL } from './engineering.mjs';
 import { buildManufacturingPage } from './industry-manufacturing.mjs';
 import { buildConstructionPage, CONSTRUCTION_PATH } from './industry-construction.mjs';
+import { buildPayappsSite } from './payapps-site.mjs';
+import { buildSellerBooksSite } from './seller-books-site.mjs';
+import { buildJobshopSite } from './jobshop-site.mjs';
 import { buildNonprofitsPage } from './industry-nonprofits.mjs';
 import { renderHardwarePage, HARDWARE_PATH } from './hardware-page.mjs';
+import { buildCmmcSite } from './cmmc-site.mjs';
+import { buildResidentialTakeoffApp } from './residential-takeoff-app.mjs';
 import { loadRequests, SOURCES as REQUEST_SOURCES, STATUSES as REQUEST_STATUSES } from '../../portfolio/requests/requests.mjs';
 import { moveAudioToCdn } from './audio-cdn.mjs';
 import { AGENT_POSTS_DIR, AGENTS_PATH, buildWriting, descriptionHtml, loadPosts, WRITING_PATH } from './writing.mjs';
 import { loadPages, resolvePostTitleClashes } from './page-identity.mjs';
-import { addModulePreloads } from './preload.mjs';
+import { addModulePreloads, flattenWorkerGraphs } from './preload.mjs';
 import { COOKIES_PATH, legalDocuments, legalFooterHtml, PRIVACY_PATH, TERMS_PATH } from './legal-pages.mjs';
+import { paidProductDocuments, PRICING_PATH, REFUNDS_PATH, resolvePaidProducts } from './paid-products-legal.mjs';
+import { applyDir as applyTheme } from '../theme/apply.mjs';
 import { injectDir as injectWebAnalytics, normaliseToken as normaliseAnalyticsToken, resolveToken as resolveAnalyticsToken } from '../analytics/web-analytics.mjs';
 import { buildStories, STORIES_PATH, STORY_VENTURES } from './stories.mjs';
 import { buildProducts, productSitemapPaths, PRODUCT_CARD_CSS, renderProductGrid, PRODUCTS_PATH, INDUSTRIES_PATH, industryPath } from './products.mjs';
-import { PRODUCT_LINES, softwareLines, hardwareLines, INDUSTRIES as BUSINESS_INDUSTRIES, buildFirstHref } from './business.mjs';
+import { PRODUCT_LINES, softwareLines, hardwareLines, INDUSTRIES as BUSINESS_INDUSTRIES, buildFirstHref, usableSentence } from './business.mjs';
 import { buildLab } from './lab.mjs';
-import { buildUpdates, CHANGELOG_PATH, UPDATES_PATH } from './updates.mjs';
+import { buildUpdates, CHANGELOG_MERGES, CHANGELOG_PATH, UPDATES_PATH } from './updates.mjs';
 import { buildQueue, clip, QUEUE_PATH } from './queue.mjs';
 import { AUDIENCES, MIN_AUDIENCE_TOOLS, audienceGroups, audienceMatches, audiencePageId, audiencesFor } from './audiences.mjs';
 import {
@@ -141,13 +148,14 @@ import {
 } from './invalid.mjs';
 import { BACKUP_WIDGET_HTML, BACKUP_WIDGET_SCRIPT } from './backup.mjs';
 import { REFLOW_CSS, TABLE_SCROLL_CLASS, WRAP_TABLES_JS, injectReflow } from './reflow.mjs';
-import { labelStackTables } from './stack-labels.mjs';
+import { labelStackTables, STACK_LABELS_JS } from './stack-labels.mjs';
 import { FIGURE_COLUMNS_CSS, FIGURE_COLUMNS_JS } from './figure-columns.mjs';
 import { PAPER_INK_JS } from './paper.mjs';
 import { STICKY_FIT_CSS, STICKY_FIT_JS } from './sticky-fit.mjs';
 import { JUMP_ROW_CSS } from './jump-row.mjs';
 import { ANSWER_LEAD_CSS } from './answer-lead-style.mjs';
 import { SELECT_FIT_CSS } from './select-fit.mjs';
+import { INPUT_ZOOM_CSS } from './input-zoom.mjs';
 import {
   SITE_NAME,
   MARK_BG,
@@ -200,8 +208,8 @@ import {
 } from './home.mjs';
 import { servedPath } from './served-path.mjs';
 import { completeArticleJsonLd } from './article-ld.mjs';
-import { COMPANY_SUMMARY, IN_DEVELOPMENT, INDUSTRIES, LIVE_PRODUCTS } from './company.mjs';
-import { liveIndustries, pruneDoors, renderPageDoor, renderToolDoor } from './front-doors.mjs';
+import { COMPANY_SUMMARY, IN_DEVELOPMENT, INDUSTRIES, LIVE_PRODUCTS, OPEN_FREE } from './company.mjs';
+import { footerPitch, liveIndustries, pruneDoors, renderPageDoor, renderToolDoor } from './front-doors.mjs';
 import { loadFunnel, offerTable, OFFER_ATTR, renderProductOffer } from './product-offer.mjs';
 import { acquireBuildLock, waitForBuildLock } from './build-lock.mjs';
 
@@ -267,6 +275,9 @@ export const ENTRY_CANDIDATES = ['index.html', path.join('site', 'index.html')];
 export const ENTRY_OVERRIDES = {
   // Six electronics calculators behind their own hub page.
   'ai-engineering-academy': 'tools',
+  // Custom-order storefront; apparel/ and jewelry/ beside it hold maker
+  // specs and CAD, which are not published.
+  'for-leya': 'store',
 };
 
 // Pages a venture writes from its own engine at build time: generated-pages.mjs.
@@ -1372,6 +1383,16 @@ const CATEGORY_RULES = [
     ].includes(slug),
   },
   {
+    // Split out of `services` on 2026-11-28, the way `uk-tax` left `backoffice`: the machine-shop guides (bet #2 and #4's front door)
+    // took the `services` offline bundle to 4.20 MB, over build.test.mjs's 4 MiB line. These five are one buyer, a small CNC,
+    // laser or fabrication job shop pricing a customer's part; listed before `services`, whose slug list still names them.
+    id: 'job-shops',
+    title: 'Machine & fabrication shops',
+    accent: '#3d4f5c',
+    blurb: 'Quote a machined, laser-cut or coated part, nest a DXF, and the shop guides behind the quote — for small CNC and fabrication job shops.',
+    test: (slug) => /^(cnc-machining-quote|machine-shop-guides|dxf-nesting|laser-cutting-engraving-job-price|powder-coating-job-price)/.test(slug),
+  },
+  {
     // `water-well-drilling-bid-calculator` joined 2026-10-09 on its first commit: a small driller bidding a well is a trade bid like the ones in
     // `trades`, but that bundle is at the 3 MB ceiling (build.test.mjs) and its slug would match `bid-calculator$` there, so `trades` excludes it by name.
     id: 'services',
@@ -1755,11 +1776,11 @@ const CATEGORY_RULES = [
     // `yoga-pilates-studio-class-profit-calculator` joined 2026-10-11 on its first commit: a boutique studio owner turning classes, attendance, the price mix and teacher pay into profit per class and room hour sits beside `boutique-fitness-studio-pricing-planner` and `music-teacher-studio-profit-calculator`, the same small-studio owner job.
     // `laundromat-acquisition-offer-calculator` joined 2026-10-11 on its first commit beside `laundromat-machine-payback-calculator`: a buyer turning a laundromat's revenue and costs into a walk-away price.
     test: (slug) =>
-      // `machine-shop-guides` joined 2026-11-24 (filed after it tripped the catch-all bound at 6): a job shop's quote
-      // calculator and SPRS self-check sit beside `cnc-machining-quote`, the same small shop pricing work for a customer.
+      // `machine-shop-guides` sat here from 2026-11-24 to 2026-11-28 and moved to `evidence` when its SPRS, CMMC and ISO
+      // audit pages took this bundle past the 4 MiB offline ceiling (build.test.mjs); see the note there.
       // `school-timetable-builder` joined 2026-11-16 on its first commit: a school office turning lessons, teachers and rooms into a
       // clash-free week is the same organiser scheduling job as `league-schedule-generator` and `volunteer-shift-scheduler` here.
-      /^(youth-lineup-rotator|axe-throwing-bar-profit-calculator|tournament-pairing-manager|tailor-alterations-shop-profit-calculator|shoe-repair-shop-profit-calculator|phone-repair-shop-profit-calculator|barbershop-chair-profit-calculator|driving-school-profit-calculator|braiding-studio-profit-calculator|esthetician-studio-profit-calculator|lash-studio-profit-calculator|bail-bond-agency-exposure-calculator|school-timetable-builder|local-site-studio|review-reply-desk|bowling-center-profit-calculator|padel-club-profit-calculator|pet-boarding-daycare-profit-calculator|arcade-game-payback-calculator|self-serve-dog-wash-profit-calculator|coworking-space-profit-calculator|rv-boat-storage-lot-calculator|subscription-proration-calculator|patent-maintenance-fee-planner|climbing-gym-profit-calculator|trampoline-park-profit-calculator|golf-simulator-bay-profit-calculator|mini-golf-course-profit-calculator|ebike-rental-fleet-profit-calculator|pilot-car-escort-run-profit-calculator|event-rental-inventory-payback-calculator|kids-birthday-party-package-profit-calculator|indoor-play-center-profit-calculator|lawn-aeration-overseeding-bid-calculator|party-bus-charter-profit-calculator|tent-rental-job-profit-calculator|courier-van-route-profit-calculator|laundromat-acquisition-offer-calculator|amusement-route-location-calculator|private-school-tuition-discount-calculator|mobile-oil-change-route-profit-calculator|boat-rental-fleet-profit-calculator|mobile-phlebotomy-route-profit-calculator|music-teacher-studio-profit-calculator|yoga-pilates-studio-class-profit-calculator|freelance-project-picker|swim-lesson-pool-rental-profit-calculator|home-inspection-business-profit-calculator|hydroseeding-job-bid-calculator|bike-shop-repair-profit-calculator|ski-snowboard-tune-shop-profit-calculator|fundraising-event-net-calculator|therapy-8-minute-rule-calculator|real-estate-photographer-shoot-profit-calculator|auto-detailing-service-menu-picker|saas-feature-packaging-optimizer|saas-tier-price-optimizer|pto-accrual-liability-calculator|wedding-flower-order-optimizer|project-staffing-margin-optimizer|appointment-no-show-analyzer|vending-machine-planogram-optimizer|capex-budget-prioritizer|childcare-enrollment-mix-optimizer|wedding-venue-date-pricing-optimizer|water-well-drilling-bid-calculator|sign-shop-job-pricing-calculator|medical-billing-pricing-calculator|ghostwriter-book-quote-calculator|sbir-budget-builder|speaker-fee-calculator|recipe-costing-calculator|pte-tax-election-calculator|appointment-no-show-cost-calculator|aba-authorization-tracker|h1b-weighted-lottery-odds-calculator|rent-increase-notice-checker|pay-application-generator|lien-waiver-checker|employment-contract-checker|worker-classification-checker|freelance-contract-checker|exemption-certificate-audit-check|insurance-commission-reconciler|mrr-waterfall-calculator|hoa-reserve-fund-calculator|pickleball-facility|property-management-profit|mobile-welding-job-price|sauna-cold-plunge-install-bid-calculator|good-faith-estimate|collision-shop-drp|escape-room-pricing|boutique-fitness-studio|waterfront-rental-season|car-wash-membership|law-firm-realization-rate-calculator|laundromat-machine-payback|ev-charging-site-roi|home-care-agency|childcare-center-break-even|booth-rent|commercial-photo-license|notary-trip|mobile-signing-agent|pool-route|pool-service-route|fishing-charter-trip-pricing|portable-restroom|translator-project|fire-extinguisher-inspection|atm-route-margin|vending-machine-route|dog-walking-route|dog-boarding-daycare|dog-grooming-profit|tattoo-piece-profit|massage-therapist-profit|dj-gig-profit|band-tour-profit|driving-instructor-lesson-pricing|wedding-photographer-profit|wedding-videographer-profit|photo-booth-event-quote|dumpster-rental-margin|pour-cost|wash-and-fold|apparel-decoration|embroidery-shop-quote|screen-print-job-quote|sports-official-game-fee|powder-coating-job-price|grease-trap-pumping-price|hoarding-cleanout-bid|bed-bug-heat-treatment-price|ppf-ceramic-coating-price|paintless-dent-repair-quote|water-damage-drying-estimate|laser-cutting-engraving-job-price|cnc-machining-quote|machine-shop-guides|dxf-nesting|staffing-markup|bounce-house-rental|drone-mapping-job|home-inspection-fee|home-inspection-report-builder|childcare-tuition|food-truck-event-margin|court-reporter-transcript|process-server-fee|photo-addon-pricing|bridal-hair-makeup|backflow-test-fee|wedding-florist-proposal|propane-delivery-route|sign-language-interpreter-rate|client-rebooking|rental-fleet-size|event-seating-chart|league-schedule|volunteer-shift-scheduler|coffee-roaster-margin|house-cleaning-quote|str-turnover-crew|process-server-day|appraisal-assignment|translation-job|tax-season-client|interior-design-fee|nail-tech-booth-rent|birth-doula-package|pet-sitting-platform-fee|dog-grooming-price|farrier-visit|pet-waste-removal-route|private-pilot-training-cost|wedding-officiant-fee|cdl-school-payback|mobile-mechanic-visit|fishing-charter|horse-boarding-stall-profit|tutor-effective-hourly-rate|campground-site-profit|mobile-detailing-day-planner|fishing-crew-share-settlement|scrap-gold-buy-price|pawn-loan-profit|junk-car-buyer-offer|grape-grower-sell-vs-bottle|adjunct-course-offer-calculator|lash-studio-service-profit-calculator|optical-dispensary-margin-calculator|hearing-aid-dispensing-margin-calculator|provider-credentialing-delay-cost-calculator|independent-pharmacy-rx-margin-calculator|veterinary-wellness-plan-pricing-calculator|veterinary-dental-estimate-calculator|mobile-vet-house-call-fee-calculator|demand-charge-interval-analyzer|dental-patient-financing-fee-calculator|pool-opening-closing-price-calculator|private-chef-service-price-calculator)/.test(
+      /^(youth-lineup-rotator|axe-throwing-bar-profit-calculator|tournament-pairing-manager|tailor-alterations-shop-profit-calculator|shoe-repair-shop-profit-calculator|phone-repair-shop-profit-calculator|barbershop-chair-profit-calculator|driving-school-profit-calculator|braiding-studio-profit-calculator|esthetician-studio-profit-calculator|lash-studio-profit-calculator|bail-bond-agency-exposure-calculator|school-timetable-builder|local-site-studio|review-reply-desk|bowling-center-profit-calculator|padel-club-profit-calculator|pet-boarding-daycare-profit-calculator|arcade-game-payback-calculator|self-serve-dog-wash-profit-calculator|coworking-space-profit-calculator|rv-boat-storage-lot-calculator|subscription-proration-calculator|patent-maintenance-fee-planner|climbing-gym-profit-calculator|trampoline-park-profit-calculator|golf-simulator-bay-profit-calculator|mini-golf-course-profit-calculator|ebike-rental-fleet-profit-calculator|pilot-car-escort-run-profit-calculator|event-rental-inventory-payback-calculator|kids-birthday-party-package-profit-calculator|indoor-play-center-profit-calculator|lawn-aeration-overseeding-bid-calculator|party-bus-charter-profit-calculator|tent-rental-job-profit-calculator|courier-van-route-profit-calculator|laundromat-acquisition-offer-calculator|amusement-route-location-calculator|private-school-tuition-discount-calculator|mobile-oil-change-route-profit-calculator|boat-rental-fleet-profit-calculator|mobile-phlebotomy-route-profit-calculator|music-teacher-studio-profit-calculator|yoga-pilates-studio-class-profit-calculator|freelance-project-picker|swim-lesson-pool-rental-profit-calculator|home-inspection-business-profit-calculator|hydroseeding-job-bid-calculator|bike-shop-repair-profit-calculator|ski-snowboard-tune-shop-profit-calculator|fundraising-event-net-calculator|therapy-8-minute-rule-calculator|real-estate-photographer-shoot-profit-calculator|auto-detailing-service-menu-picker|saas-feature-packaging-optimizer|saas-tier-price-optimizer|pto-accrual-liability-calculator|wedding-flower-order-optimizer|project-staffing-margin-optimizer|appointment-no-show-analyzer|vending-machine-planogram-optimizer|capex-budget-prioritizer|childcare-enrollment-mix-optimizer|wedding-venue-date-pricing-optimizer|water-well-drilling-bid-calculator|sign-shop-job-pricing-calculator|medical-billing-pricing-calculator|ghostwriter-book-quote-calculator|sbir-budget-builder|speaker-fee-calculator|recipe-costing-calculator|pte-tax-election-calculator|appointment-no-show-cost-calculator|aba-authorization-tracker|h1b-weighted-lottery-odds-calculator|rent-increase-notice-checker|pay-application-generator|lien-waiver-checker|employment-contract-checker|worker-classification-checker|freelance-contract-checker|exemption-certificate-audit-check|insurance-commission-reconciler|mrr-waterfall-calculator|hoa-reserve-fund-calculator|pickleball-facility|property-management-profit|mobile-welding-job-price|sauna-cold-plunge-install-bid-calculator|good-faith-estimate|collision-shop-drp|escape-room-pricing|boutique-fitness-studio|waterfront-rental-season|car-wash-membership|law-firm-realization-rate-calculator|laundromat-machine-payback|ev-charging-site-roi|home-care-agency|childcare-center-break-even|booth-rent|commercial-photo-license|notary-trip|mobile-signing-agent|pool-route|pool-service-route|fishing-charter-trip-pricing|portable-restroom|translator-project|fire-extinguisher-inspection|atm-route-margin|vending-machine-route|dog-walking-route|dog-boarding-daycare|dog-grooming-profit|tattoo-piece-profit|massage-therapist-profit|dj-gig-profit|band-tour-profit|driving-instructor-lesson-pricing|wedding-photographer-profit|wedding-videographer-profit|photo-booth-event-quote|dumpster-rental-margin|pour-cost|wash-and-fold|apparel-decoration|embroidery-shop-quote|screen-print-job-quote|sports-official-game-fee|powder-coating-job-price|grease-trap-pumping-price|hoarding-cleanout-bid|bed-bug-heat-treatment-price|ppf-ceramic-coating-price|paintless-dent-repair-quote|water-damage-drying-estimate|laser-cutting-engraving-job-price|cnc-machining-quote|dxf-nesting|staffing-markup|bounce-house-rental|drone-mapping-job|home-inspection-fee|home-inspection-report-builder|childcare-tuition|food-truck-event-margin|court-reporter-transcript|process-server-fee|photo-addon-pricing|bridal-hair-makeup|backflow-test-fee|wedding-florist-proposal|propane-delivery-route|sign-language-interpreter-rate|client-rebooking|rental-fleet-size|event-seating-chart|league-schedule|volunteer-shift-scheduler|coffee-roaster-margin|house-cleaning-quote|str-turnover-crew|process-server-day|appraisal-assignment|translation-job|tax-season-client|interior-design-fee|nail-tech-booth-rent|birth-doula-package|pet-sitting-platform-fee|dog-grooming-price|farrier-visit|pet-waste-removal-route|private-pilot-training-cost|wedding-officiant-fee|cdl-school-payback|mobile-mechanic-visit|fishing-charter|horse-boarding-stall-profit|tutor-effective-hourly-rate|campground-site-profit|mobile-detailing-day-planner|fishing-crew-share-settlement|scrap-gold-buy-price|pawn-loan-profit|junk-car-buyer-offer|grape-grower-sell-vs-bottle|adjunct-course-offer-calculator|lash-studio-service-profit-calculator|optical-dispensary-margin-calculator|hearing-aid-dispensing-margin-calculator|provider-credentialing-delay-cost-calculator|independent-pharmacy-rx-margin-calculator|veterinary-wellness-plan-pricing-calculator|veterinary-dental-estimate-calculator|mobile-vet-house-call-fee-calculator|demand-charge-interval-analyzer|dental-patient-financing-fee-calculator|pool-opening-closing-price-calculator|private-chef-service-price-calculator)/.test(
         slug,
       ),
   },
@@ -2016,6 +2037,10 @@ const CATEGORY_RULES = [
       // `parish-office` joined 2026-11-03 on its first commit: the canon 958 Mass intentions book, a dated register whose
       // checks (cc. 948-956) are observations the pastor acts on, the same posture as the trackers above.
       || slug === 'parish-office'
+      // `machine-shop-guides` moved here from `services` 2026-11-28: most of it is a shop's dated compliance record
+      // (SPRS self-check, CMMC Level 1 self-assessment, ISO 9001 internal audit checklist, corrective action report),
+      // observations the shop acts on, and `services` had reached the 4 MiB offline-bundle ceiling.
+      || slug === 'machine-shop-guides'
       || slug === '1099-k-threshold-checker'
       || slug === 'osha-trir-dart-calculator'
       || slug === 'final-paycheck-deadline-calculator'
@@ -4195,6 +4220,22 @@ const CATEGORY_RULES = [
     blurb: 'Make and check music in your browser: turn public-domain Gregorian chant into MIDI choir lines with genre backing, check a mix for loudness and true peak, and build a release kit for streaming.',
     test: (slug) => ['chant-forge'].includes(slug),
   },
+  {
+    // Added 2026-12-01 when `petal-and-wing` would have been the catch-all's
+    // sixth tool (CATCH_ALL_MAX is 5). Listing the six showed no shared axis
+    // among them, and none of the named sections fits: they serve a business,
+    // a seller, a household budget or a developer, while this is a shop a
+    // person orders a garment or a ring from, made to their measurements and
+    // priced at cost plus a stated markup. Like `music`, it starts with one
+    // member; other made-to-order shops belong here, not in `marketplace`
+    // (sellers costing their own goods) or `services` (a business quoting).
+    id: 'made-to-order',
+    title: 'Made-to-order clothing & jewelry',
+    accent: '#7a3b5e',
+    card: 'Clothes and jewelry made for one person, configured in the browser and priced in the open at cost plus a stated markup.',
+    blurb: 'Clothes and jewelry made for one person: pick a piece, tailor it, measure from your phone and see an itemised estimate, priced in the open at cost plus a stated markup.',
+    test: (slug) => ['for-leya'].includes(slug),
+  },
 ];
 
 // The most tools the catch-all may hold before build.test.mjs ('the catch-all
@@ -5190,6 +5231,17 @@ export function categoryPageCopy(category) {
  * an opening).
  */
 const SUBCATEGORY_RULES = {
+  // `services` split 2026-11-28: its offline bundle reached the 4 MiB gzipped line in build.test.mjs when
+  // machine-shop-guides gained the CUI markings page (4.19 MB). The test's comment names the fix, a split
+  // rather than a higher line; the job shops are a coherent group (they quote parts and fabrication for a
+  // customer, not a visit or a route), so they get their own sub-group and offline bundle.
+  services: [
+    {
+      id: 'services-shops',
+      title: 'Job shops & fabrication',
+      test: (slug) => /^(machine-shop-guides|cnc-machining-quote|dxf-nesting|laser-cutting-engraving|powder-coating-job-price|sign-shop-job-pricing|apparel-decoration|embroidery-shop-quote|screen-print-job-quote)/.test(slug),
+    },
+  ],
   trades: [
     {
       id: 'trades-paid',
@@ -5326,6 +5378,7 @@ const SUBCATEGORY_RULES = {
 
 const SUBCATEGORY_FALLBACKS = {
   trades: { id: 'trades-other', title: 'More trade bids' },
+  services: { id: 'services-other', title: 'More service businesses' },
 };
 
 /**
@@ -6149,6 +6202,15 @@ export async function publishedPages(dir, prefix = '') {
     return entry.isFile() && entry.name.endsWith('.html') && entry.name !== '404.html' ? [relative] : [];
   }));
   return parts.flat().sort();
+}
+
+/** `publishedPages` less the ones whose robots meta says `noindex`: what a venture's sitemap lists. */
+export async function sitemapPages(dir) {
+  const pages = await publishedPages(dir);
+  const indexable = await Promise.all(
+    pages.map(async (page) => !/noindex/i.test(metaContent(await fs.readFile(path.join(dir, page), 'utf8'), 'name', 'robots'))),
+  );
+  return pages.filter((_, i) => indexable[i]);
 }
 
 // ---------------------------------------------------------------------------
@@ -7459,7 +7521,7 @@ ${group.items.map(renderCard).join('\n')}
   <meta property="og:image" content="${escapeHtml(`${baseUrl}${SOCIAL_CARD_FILE}`)}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="${escapeHtml(`${SITE_NAME} — free, private, in your browser`)}">
+  <meta property="og:image:alt" content="${escapeHtml(`${SITE_NAME} — software for small businesses`)}">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">${jsonLd(itemList)}</script>
   <style>${CATEGORY_STYLE}${COMPARE_STYLE}  </style>
@@ -7670,7 +7732,7 @@ export function renderCompareProductPage({
   <meta property="og:image" content="${escapeHtml(`${baseUrl}${SOCIAL_CARD_FILE}`)}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="${escapeHtml(`${SITE_NAME} — free, private, in your browser`)}">
+  <meta property="og:image:alt" content="${escapeHtml(`${SITE_NAME} — software for small businesses`)}">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">${jsonLd(structured)}</script>
   <style>${CATEGORY_STYLE}${COMPARE_STYLE}  </style>
@@ -7949,7 +8011,7 @@ ${tools.map(renderTool).join('\n')}
   <meta property="og:image" content="${escapeHtml(`${baseUrl}${SOCIAL_CARD_FILE}`)}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="${escapeHtml(`${SITE_NAME} — free, private, in your browser`)}">
+  <meta property="og:image:alt" content="${escapeHtml(`${SITE_NAME} — software for small businesses`)}">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">${jsonLd(itemList)}</script>
   <style>${CATEGORY_STYLE}${COMPARE_STYLE}${GUIDES_STYLE}  </style>
@@ -8160,7 +8222,7 @@ ${exceptions.map((x) => `        <li><a href="${escapeHtml(`${toRoot}${x.slug}/`
   <meta property="og:image" content="${escapeHtml(`${baseUrl}${SOCIAL_CARD_FILE}`)}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="${escapeHtml(`${SITE_NAME} — free, private, in your browser`)}">
+  <meta property="og:image:alt" content="${escapeHtml(`${SITE_NAME} — software for small businesses`)}">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">${jsonLd(aboutLd)}</script>
   <style>${CATEGORY_STYLE}${ABOUT_STYLE}  </style>
@@ -8197,7 +8259,12 @@ ${exceptions.map((x) => `        <li><a href="${escapeHtml(`${toRoot}${x.slug}/`
 ${/* Absolute: a live product may be served by the site Worker rather than
      from this build's output (Grant Autopilot is), so a relative link would
      read as dead to check.mjs. */ ''}${LIVE_PRODUCTS.map((p) => `        <li><strong><a href="${escapeHtml(`${baseUrl}${p.path}`)}">${escapeHtml(p.name)}</a></strong>, for ${escapeHtml(p.audience)}: it ${escapeHtml(p.summary)}</li>`).join('\n')}
-      </ul>
+      </ul>${OPEN_FREE.length ? `
+      <h3>Open on a free plan</h3>
+      <p>Sign up and use these today. Their paid plans are not on sale yet.</p>
+      <ul>
+${OPEN_FREE.map((p) => `        <li><strong><a href="${escapeHtml(p.url)}">${escapeHtml(p.name)}</a></strong>, for ${escapeHtml(p.audience)}: it ${escapeHtml(p.summary)}.</li>`).join('\n')}
+      </ul>` : ''}
       <h3>In development</h3>
       <p>
         These are being built now. None of them takes payment or sign-ups yet,
@@ -8909,11 +8976,12 @@ function renderRequestForm({ toRoot, feedbackUrl, surfaces, requests, directions
  * chrome script (which counts usage) handed in, so the module stays free of a
  * build.mjs import.
  */
-export function renderOnlineSellersIndustryPage({ surfaces = [], baseUrl }) {
+export function renderOnlineSellersIndustryPage({ surfaces = [], baseUrl, productSite = false }) {
   const toRoot = '../../';
   return renderOnlineSellersPage({
     baseUrl,
     surfaces,
+    productSite,
     shell: {
       head: customDevHead,
       disclaimer: disclaimerHtml(toRoot, surfaces),
@@ -8941,7 +9009,7 @@ function customDevHead({ title, description, url, toRoot, baseUrl, extraHead = '
   <meta property="og:image" content="${escapeHtml(`${baseUrl}${SOCIAL_CARD_FILE}`)}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="${escapeHtml(`${SITE_NAME} — free, private, in your browser`)}">
+  <meta property="og:image:alt" content="${escapeHtml(`${SITE_NAME} — software for small businesses`)}">
   <meta name="twitter:card" content="summary_large_image">${extraHead ? `\n  ${extraHead}` : ''}
   <style>${CATEGORY_STYLE}${ABOUT_STYLE}${FEEDBACK_STYLE.replace(/#fb\b/g, '#cdf')}${CUSTOM_DEV_STYLE}  </style>
   ${siteStyleLink(toRoot)}
@@ -9557,8 +9625,6 @@ export function renderHub(
 
   // The product lines (business.mjs). Tools the build did not publish drop out of the cards.
   const publishedTools = new Map(surfaces.map((s) => [s.slug, cardName(s.title)]));
-  const liveLines = PRODUCT_LINES.filter((l) => l.status === 'live');
-  const liveNames = liveLines.map((l) => l.name).join(' and ') || 'None';
 
   return `<!doctype html>
 <html lang="en">
@@ -9586,7 +9652,7 @@ export function renderHub(
   <meta property="og:image" content="${escapeHtml(`${baseUrl}${SOCIAL_CARD_FILE}`)}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="${escapeHtml(`${SITE_NAME} — free, private, in your browser`)}">
+  <meta property="og:image:alt" content="${escapeHtml(`${SITE_NAME} — software for small businesses`)}">
   <meta name="twitter:card" content="summary_large_image">
   <script type="application/ld+json">${jsonLd(itemList)}</script>
   <script type="application/ld+json">${jsonLd(siteStructuredData({
@@ -9858,14 +9924,14 @@ ${HERO_BACKDROP_HTML}
            live. The full tool catalogue is one link away at c/. -->
       <p class="lede">
         Pick your business, then the problem costing you the most time.
-        ${escapeHtml(liveNames)} ${liveLines.length === 1 ? 'is' : 'are'} live; the rest are in early access, with
-        free tools that already do part of each job.
+        ${escapeHtml(usableSentence(PRODUCT_LINES))} The rest are in early access, with
+        free tools for part of each job.
       </p>
 ${renderFinder({
   industries: BUSINESS_INDUSTRIES,
   lines: PRODUCT_LINES,
   trades: audiencePages.map(({ audience }) => ({ id: audiencePageId(audience), name: audience.name, href: categoryPagePath(audiencePageId(audience)) })),
-  statusLabel: (status) => (status === 'live' ? 'live' : 'early access'),
+  statusLabel: (status) => (status === 'live' ? 'live' : status === 'open-free' ? 'open, free plan' : 'early access'),
   industryHref: industryPath,
   askHref: ASK_PATH,
   customHref: CUSTOM_DEV_PATH,
@@ -11047,8 +11113,10 @@ export function renderChromeStyle() {
   // floor that keeps a select in a table cell readable (select-fit.mjs; it must
   // follow REFLOW_CSS, whose narrow-screen min-width:0 it overrides), and the
   // right-aligned figure columns pf-site.js marks (figure-columns.mjs), and the
-  // opt-in phone cards for a wide `table.stack` (site-nav.mjs, STACK_TABLE_CHROME_CSS).
-  return `${CHROME_CSS.trimStart()}${SITE_HEADER_CSS}${VENTURE_CHROME_CSS}${REFLOW_CSS}${ASSISTANT_VOICE_CSS}${STICKY_FIT_CSS}${JUMP_ROW_CSS}${ANSWER_LEAD_CSS}${SELECT_FIT_CSS}${FIGURE_COLUMNS_CSS}${STACK_TABLE_CHROME_CSS}`;
+  // opt-in phone cards for a wide `table.stack` (site-nav.mjs, STACK_TABLE_CHROME_CSS),
+  // and last the 16px phone floor on form fields that stops iOS zooming on focus
+  // (input-zoom.mjs, INPUT_ZOOM_CSS).
+  return `${CHROME_CSS.trimStart()}${SITE_HEADER_CSS}${VENTURE_CHROME_CSS}${REFLOW_CSS}${ASSISTANT_VOICE_CSS}${STICKY_FIT_CSS}${JUMP_ROW_CSS}${ANSWER_LEAD_CSS}${SELECT_FIT_CSS}${FIGURE_COLUMNS_CSS}${STACK_TABLE_CHROME_CSS}${INPUT_ZOOM_CSS}`;
 }
 
 // The same anonymous, local-only convention the hub uses: which tool slugs were
@@ -11303,6 +11371,10 @@ const SCROLL_A11Y_SCRIPT = `
   // comparison tbody written from saved rates) is watched for its own
   // changes; our attributes are not observed, so marking does not re-trigger.
   ${FIGURE_COLUMNS_JS}
+  // A \`table.stack\` whose rows a calculator wrote after load gets the labels
+  // and roles the build gives static ones (stack-labels.mjs, STACK_LABELS_JS),
+  // before the figure pass and the width check read it.
+  ${STACK_LABELS_JS}
   var watch=function(t){
     if(t._pfObs||typeof MutationObserver!=='function')return;
     t._pfObs=new MutationObserver(function(){later(1);});
@@ -11310,7 +11382,7 @@ const SCROLL_A11Y_SCRIPT = `
   };
   var measure=function(){
     var tl=document.getElementsByTagName('table');
-    for(var k=0;k<tl.length;k++){try{figs(tl[k]);watch(tl[k]);}catch(e){}}
+    for(var k=0;k<tl.length;k++){try{stackLabels(tl[k]);figs(tl[k]);watch(tl[k]);}catch(e){}}
     for(var i=0;i<candidates.length;i++){
       var el=candidates[i];
       if(el.scrollWidth>el.clientWidth+1){
@@ -11376,7 +11448,15 @@ const SCROLL_A11Y_SCRIPT = `
  * A classic script, as both were inline. It sits at the end of the body, after
  * the markup it reads, and neither half needs to run before the venture's own
  * module: the counter records a page view and the scroll pass waits for
- * `DOMContentLoaded` or measures immediately, whichever comes first.
+ * `DOMContentLoaded` or measures immediately, whichever comes first. *
+ * Deferred on every page, tool pages included. Until 2026-11-30 the tool-page
+ * footer (`injectChrome`) loaded it parser-blocking while the hub, category,
+ * compare and guide pages already deferred it: on a throttled phone the
+ * parser stopped at the end of the body for the fetch, so first paint and the
+ * venture's own modules waited on it. Deferred, the median of 9 interleaved
+ * loads of /pay-app-guides/ (4x CPU, 150 ms, 1.6 Mbit/s) moved FCP 568 -> 516
+ * ms, LCP 684 -> 616 ms, DOMContentLoaded 968 -> 922 ms and blocking 50 -> 2 ms
+ * (docs/history/pf-site-defer-perf-2026-11-30.md).
  */
 export const CHROME_MODULE_FILE = 'pf-site.js';
 
@@ -11691,6 +11771,23 @@ export function relatedToolsTable(surfaces, limit = 4) {
 // no content images either.
 export const SOCIAL_CARD_FILE = 'social-card.png';
 
+/**
+ * The site card's footer line: the live product lines by name, how many
+ * software lines are in early access, and the free tool count. Hardware
+ * ("long-term") is left off; it is not something a reader can use yet.
+ */
+export function siteCardFooter(lines, toolCount) {
+  const live = lines.filter((l) => l.status === 'live').map((l) => l.name);
+  const open = lines.filter((l) => l.status === 'open-free').map((l) => l.appName || l.name);
+  const early = lines.filter((l) => l.status === 'early-access').length;
+  const parts = [];
+  if (live.length) parts.push(`${live.join(' and ')} live`);
+  if (open.length) parts.push(`${open.join(' and ')} open free`);
+  if (early) parts.push(`${formatCount(early)} in early access`);
+  parts.push(`${formatCount(toolCount)} free tools`);
+  return parts.join(' · ');
+}
+
 /** The Atom feed's path. See `renderFeed`. */
 export const FEED_FILE = 'feed.xml';
 export { SITE_NAME };
@@ -11817,7 +11914,7 @@ export function injectDiscoveryTags(html, { canonical, baseUrl, title, descripti
     add(
       'property',
       'og:image:alt',
-      cardFile && title ? `${title} — ${SITE_NAME}` : `${SITE_NAME} — free, private, in your browser`,
+      cardFile && title ? `${title} — ${SITE_NAME}` : `${SITE_NAME} — software for small businesses`,
     );
     // Without a card type X renders a link as plain text. `summary_large_image`
     // is the wide form, which is what a 1200×630 card is drawn for.
@@ -12361,7 +12458,7 @@ ${noSla}${isEntry && baseUrl && hasCiChannels(slug) ? renderCiInstall(slug, base
     <p class="pf-support">${sponsorsNote()}</p>
   </div>
 </aside>
-<script src="${escapeHtml(`${toRoot}${CHROME_MODULE_FILE}`)}" ${CHROME_SLUG_ATTR}="${escapeHtml(slug)}"></script>`;
+<script src="${escapeHtml(`${toRoot}${CHROME_MODULE_FILE}`)}" ${CHROME_SLUG_ATTR}="${escapeHtml(slug)}" defer></script>`;
 
   // A link now, not a `<style>` body: one file at the site root, fetched once
   // and served from cache for every other tool on the site. See
@@ -12494,6 +12591,8 @@ export async function addSiteChrome({ outDir, surfaces, baseUrl = DEFAULT_BASE_U
     const related = (relatedTable.get(surface.slug) ?? relatedTools(surfaces, surface.slug)).map(named);
     // The trail's tool name, the same on every page in the tool (`names` above).
     const crumbName = named(surface).title;
+    // The footer's one pitch, the same on every page in the tool.
+    const pitch = footerPitch({ slug: surface.slug, offers, live: liveDoors });
     // Read once per venture; several pages in a directory load the same script.
     const scriptCache = new Map();
     const styleCache = new Map();
@@ -12529,11 +12628,11 @@ export async function addSiteChrome({ outDir, surfaces, baseUrl = DEFAULT_BASE_U
         // electronics academy's index pages are hubs; their calculators are
         // pages inside them).
         browserTool: (names.get(surface.slug)?.browserTool ?? true) || hasOwnControls(html),
-        // One pitch per footer: a tool that already names a specific product
-        // (`product-offer.mjs`) keeps that line and gets no industry door.
-        door: offers.has(surface.slug) ? '' : renderToolDoor({ slug: surface.slug, toRoot, live: liveDoors }),
-        offer: offers.get(surface.slug) ?? null,
-        offerName: offers.has(surface.slug) ? names.get(offers.get(surface.slug).product)?.name : '',
+        // One pitch per footer (`footerPitch`): an open paid bet's door wins,
+        // else the hand-picked product offer, else a door still in development.
+        door: pitch.door ? renderToolDoor({ slug: surface.slug, toRoot, live: liveDoors }) : '',
+        offer: pitch.offer,
+        offerName: pitch.offer ? names.get(pitch.offer.product)?.name : '',
       })), toRoot);
       // After the chrome, which guarantees the canonical this repairs, and read
       // from the venture's *own* markup: a deep SEO page inside a tool has its
@@ -12737,11 +12836,13 @@ function oneLineText(value) {
  * Every published venture gets a generated sitemap (see `renderVentureSitemap`),
  * so there is no venture the index can leave out.
  */
-export function renderSitemapIndex(surfaces, baseUrl) {
+export function renderSitemapIndex(surfaces, baseUrl, extraSitemaps = []) {
   const entries = [`  <sitemap><loc>${baseUrl}sitemap-hub.xml</loc></sitemap>`].concat(
     surfaces.map(
       (surface) => `  <sitemap><loc>${baseUrl}${surface.slug}/sitemap.xml</loc></sitemap>`,
     ),
+    // Sites this build copies in whole, with a sitemap of their own (payapps-site.mjs, jobshop-site.mjs, seller-books-site.mjs).
+    extraSitemaps.map((rel) => `  <sitemap><loc>${baseUrl}${rel}</loc></sitemap>`),
   );
 
   return `<?xml version="1.0" encoding="UTF-8"?>
@@ -12769,7 +12870,7 @@ export function renderHubSitemap(baseUrl, categoryIds = [], compareProductKeys =
     // reaches only by following a footer link on a page it happened to find.
     .concat([`  <url><loc>${baseUrl}${ABOUT_PATH}</loc></url>`])
     // The legal pages, on the same terms.
-    .concat([PRIVACY_PATH, TERMS_PATH, COOKIES_PATH].map((p) => `  <url><loc>${baseUrl}${p}</loc></url>`))
+    .concat([PRIVACY_PATH, TERMS_PATH, COOKIES_PATH, REFUNDS_PATH, PRICING_PATH].map((p) => `  <url><loc>${baseUrl}${p}</loc></url>`))
     // The assistant's page, on the same terms: hub-level, so listed here or nowhere.
     .concat([`  <url><loc>${baseUrl}${ASK_PATH}</loc></url>`])
     // Open custom development, on the same terms.
@@ -12940,7 +13041,33 @@ export function withLlmsAsOf(text, updated, before) {
   return `${text.replace(/\s+$/, '')}\n\n${line}\n`;
 }
 
-export function renderProductLlmsTxt({ slug, title, description, fullDescription, updated, before }, baseUrl) {
+/**
+ * How a product's own LICENSE reads, for the generated llms.txt. The served
+ * directory is sometimes a subfolder (`ventures/print-atelier/site`), so the
+ * search walks up to the venture root. Before 2026-12-01 every generated file
+ * said "FSL-1.1-MIT-licensed", including for the paid products whose LICENSE
+ * reserves all rights (quality audit 2026-12-01-print-atelier, defect 1).
+ */
+export function productLicenceLabel(sourceDir) {
+  let dir = path.resolve(sourceDir);
+  for (let i = 0; i < 4; i += 1) {
+    const file = path.join(dir, 'LICENSE');
+    if (existsSync(file)) return licenceLabelFromText(readFileSync(file, 'utf8'));
+    if (path.basename(path.dirname(dir)) === 'ventures' || path.dirname(dir) === dir) break;
+    dir = path.dirname(dir);
+  }
+  return null;
+}
+
+export function licenceLabelFromText(text) {
+  const head = String(text).slice(0, 400);
+  if (/Functional Source License,? Version 1\.1,? MIT Future License/i.test(head)) return 'FSL-1.1-MIT-licensed';
+  if (/All rights reserved/i.test(head) && !/Permission is hereby granted/i.test(text)) return 'source-available (all rights reserved, not open source)';
+  if (/^\s*MIT License/i.test(head) || /Permission is hereby granted, free of charge/i.test(text)) return 'MIT-licensed';
+  return null;
+}
+
+export function renderProductLlmsTxt({ slug, title, description, fullDescription, updated, before, licence }, baseUrl) {
   const asOf = llmsAsOfLine(updated, before) ? `\n${llmsAsOfLine(updated, before)}\n` : '';
   const one = (t) => String(t ?? '').replace(/\s+/g, ' ').trim();
   const body = one(fullDescription || description);
@@ -12951,7 +13078,7 @@ export function renderProductLlmsTxt({ slug, title, description, fullDescription
 ## Pages
 
 - [The tool](${baseUrl}${slug}/): the tool itself, with its own notes and disclaimer.
-- [Source and README](https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/${slug}): FSL-1.1-MIT-licensed code, tests and notes.
+- [Source and README](https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/${slug}): ${licence === undefined ? 'FSL-1.1-MIT-licensed' : licence || 'see its LICENSE file for the terms of the'} code, tests and notes.
 - [All tools](${baseUrl}llms.txt): the catalogue this tool belongs to.
 
 ## Limits
@@ -13055,6 +13182,7 @@ export function renderLlmsTxt(surfaces, baseUrl, compareProductGroups = [], guid
     `- [Privacy Policy](${baseUrl}${PRIVACY_PATH}): what the site collects (request data seen by the host, Cloudflare${analyticsOn() ? '; cookieless Cloudflare Web Analytics' : ''}${counterOn() ? '; aggregate daily page counts on a first-party counter' : ''}; email and feedback you send), why, and your rights. The [Terms of Use](${baseUrl}${TERMS_PATH}) and [Cookie Policy](${baseUrl}${COOKIES_PATH}) sit beside it.`,
     `- [Open hardware designs for businesses](${baseUrl}${HARDWARE_PATH}): robots for tennis clubs (ball collection), cleaning companies (floor cleaning) and grounds crews (a wire-free mower), open house plans for builders, and construction robotics research, each with its honest stage. Every design is FSL-1.1-MIT licensed (MIT two years after release) and at the CAD and simulation stage: nothing has been built, nothing is for sale, and there are no prices or dates. Each card links the site's feedback form so a business can say it would use one.`,
     // Full file only: the short index sits at its 50,000-byte cap (build.test.mjs).
+    ...(full ? [`- [Pricing](${baseUrl}${PRICING_PATH}): the paid products sold on this site, each linked to its own plans and prices; the [Refund Policy](${baseUrl}${REFUNDS_PATH}) beside it: payment through Paddle as merchant of record; a full refund within 30 days of the first paid subscription payment (or of a one-off purchase).`] : []),
     ...(full ? [`- [Online sellers](${baseUrl}${ONLINE_SELLERS_PATH}): resellers on eBay, Etsy, Poshmark, Mercari, Whatnot, Depop: profit after fees, payouts, cost of goods, mileage, Schedule C; Seller Books (in development) and free tools.`] : []),
     // Full file only, like the online sellers line (short index at its cap).
     ...(full ? [`- [E-invoicing deadlines and fixes for SMEs and accountants](${baseUrl}${INDUSTRY_E_INVOICING_PATH}): when businesses in Germany, France, Belgium and Poland must send structured e-invoices, each date linked to the official government page with the day it was read; the common problems (rejected invoices, unreadable validation errors, XRechnung vs ZUGFeRD vs Factur-X, accountants with many clients); the free E-invoice Preflight checker, and the paid fix-and-explain product, which is in development (early access only). Not tax advice.`] : []),
@@ -13162,7 +13290,11 @@ Live:
 
 ${LIVE_PRODUCTS.map((p) => `- [${p.name}](${baseUrl}${p.path}): for ${p.audience}. ${p.name} ${full ? p.summary : shortText(p.summary)}`).join('\n')}
 
-${full ? `In development (not for sale yet, no sign-ups; the order changes with the evidence):
+${OPEN_FREE.length ? `Open on a free plan (sign up today; paid plans not on sale yet):
+
+${OPEN_FREE.map((p) => `- [${p.name}](${p.url}): for ${p.audience}. ${p.name} ${full ? p.summary : shortText(p.summary)}.`).join('\n')}
+
+` : ''}${full ? `In development (not for sale yet, no sign-ups; the order changes with the evidence):
 
 ${IN_DEVELOPMENT.map(([name, what]) => `- **${name}**, ${what}.`).join('\n')}` : `In development, not for sale yet: ${IN_DEVELOPMENT.map(([name]) => name).join('; ')}. Each is described in [llms-full.txt](${baseUrl}llms-full.txt).`}
 
@@ -13172,7 +13304,7 @@ ${full ? `Built for ${INDUSTRIES}. A business with a problem software could solv
   const live = LIVE_PRODUCTS.map((p) => `${p.name}, for ${p.audience}`);
   return `# ${SITE_NAME}
 
-> ${SITE_NAME} ${COMPANY_SUMMARY}. Live: ${listProse(live)}; more products are in development for construction, manufacturing and other small businesses. Free: ${formatCount(surfaces.length)} source-available tools${researchProjects ? ` and ${formatCount(researchProjects)} research projects` : ''}, MIT licensed.
+> ${SITE_NAME} ${COMPANY_SUMMARY}. Live: ${listProse(live)}${OPEN_FREE.length ? `; open on a free plan: ${listProse(OPEN_FREE.map((p) => p.name))}` : ''}; more products are in development for construction, manufacturing and other small businesses. Free: ${formatCount(surfaces.length)} source-available tools${researchProjects ? ` and ${formatCount(researchProjects)} research projects` : ''}, MIT licensed.
 
 ${products}
 ${audienceSection ? `${audienceSection}\n` : ''}## Free tools
@@ -13286,9 +13418,16 @@ const BUNDLE_EXTENSIONS = new Set(['.mjs', '.js', '.css']);
 // category: einvoice-preflight alone carried about 150 KB of them gzipped, enough to push
 // `evidence` past its 4 MiB bound in build.test.mjs. They stay published (a page may link
 // one as source); they are just not part of the offline download.
+// Since 2026-11-28 also test files (`*.test.mjs`, node:test suites) and a venture's root
+// `server.mjs` (the self-host Node server; every one imports `node:` modules and no page
+// imports one): `services` reached 4.20 MB, 9.5 KB over the bound, and league-schedule-
+// generator's server.mjs alone was 21 KB of it gzipped.
 export const isNodeOnlyScript = (relToVenture) => {
   const parts = relToVenture.split(/[\\/]/);
-  if (!/\.(mjs|js|cjs)$/.test(parts[parts.length - 1])) return false;
+  const name = parts[parts.length - 1];
+  if (!/\.(mjs|js|cjs)$/.test(name)) return false;
+  if (/\.test\.(mjs|js|cjs)$/.test(name)) return true;
+  if (parts.length === 1 && name === 'server.mjs') return true;
   return parts[0] === 'eval' || (parts.length === 1 && /^build-[\w.-]+\.(mjs|js|cjs)$/.test(parts[0]));
 };
 
@@ -13622,6 +13761,12 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
   const researchBuild = buildResearchPage(outDir, base);
   pending.research = researchBuild;
   researchBuild.catch(() => {});
+  // The changelog's git log (2,500 merges, ~3 s), started now in a child
+  // process and awaited by buildUpdates, so git walks the history while the
+  // build does the rest instead of blocking the main thread
+  // (docs/history/pages-build-perf-2026-11-30-merge-log-off-thread.md).
+  // It never rejects: a failed log resolves to null, as loadMerges returns.
+  const changelogMerges = loadMergesAsync(REPO_ROOT, CHANGELOG_MERGES);
 
   // Listed before the generators run, and anything they rewrite is kept:
   // only what was already on disk, and not the build's own output, is skipped.
@@ -13757,8 +13902,11 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
     const destination = path.join(outDir, surface.slug);
 
     // Overwrite whatever sitemap the venture shipped with one generated from
-    // what actually published. See `renderVentureSitemap` for why.
-    const pages = await publishedPages(destination);
+    // what actually published. See `renderVentureSitemap` for why. A page that
+    // says `noindex` (a sample report, an admin screen) stays out: listing it
+    // asks a crawler to index what the page refuses, which Search Console
+    // reports as "Submitted URL marked 'noindex'" (11 pages, 2026-11-27).
+    const pages = await sitemapPages(destination);
     await fs.writeFile(
       path.join(destination, 'sitemap.xml'),
       renderVentureSitemap(
@@ -13781,7 +13929,7 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
     const ownLlmsDoc = existsSync(path.join(destination, 'llms.txt'));
     const sourceDate = (file) => sourceDates.get(path.relative(REPO_ROOT, path.join(surface.sourceDir, file)).split(path.sep).join('/'));
     if (!ownLlmsDoc) {
-      await fs.writeFile(path.join(destination, 'llms.txt'), renderProductLlmsTxt({ slug: surface.slug, title, description, fullDescription, updated: sourceDate('index.html'), before: sourceDates.historyStart }, base));
+      await fs.writeFile(path.join(destination, 'llms.txt'), renderProductLlmsTxt({ slug: surface.slug, title, description, fullDescription, updated: sourceDate('index.html'), before: sourceDates.historyStart, licence: productLicenceLabel(surface.sourceDir) }, base));
     } else {
       const own = path.join(destination, 'llms.txt');
       const text = await fs.readFile(own, 'utf8');
@@ -13919,6 +14067,10 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
     path.join(aboutDir, 'index.html'),
     renderAboutPage({ surfaces, groups: categoryGroups, baseUrl: base }),
   );
+  // CMMC Workspace's own marketing site (paid bet #4), built from the app's zero-dependency
+  // source in its open state, without the catalogue chrome (`cmmc-site.mjs`). Before the
+  // manufacturing page, which links it.
+  const cmmcSite = await buildCmmcSite(outDir, { baseUrl: base });
   const feedbackDir = path.join(outDir, FEEDBACK_PATH);
   await fs.mkdir(feedbackDir, { recursive: true });
   await fs.writeFile(path.join(feedbackDir, 'index.html'), renderFeedbackPage({ surfaces, baseUrl: base }));
@@ -13930,6 +14082,10 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
     await fs.mkdir(path.join(outDir, doc.path), { recursive: true });
     await fs.writeFile(path.join(outDir, doc.path, 'index.html'), renderLegalPage({ doc, surfaces, baseUrl: base }));
   }
+  // Job Shop Quote's own marketing site (paid bet #2), copied in whole from the app's committed
+  // static export, without the catalogue chrome (`jobshop-site.mjs`). Before the manufacturing
+  // page, which links it.
+  const jobshopSite = await buildJobshopSite(outDir, { baseUrl: base });
   // The nonprofits industry page (2026-11-24 pivot): small nonprofits'
   // common problems, Grant Autopilot, and the free nonprofit tools. See
   // `industry-nonprofits.mjs`.
@@ -13939,9 +14095,10 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
       footer: `${disclaimerHtml('../../', surfaces)}\n      ${renderSiteFooterNav({ toRoot: '../../' })}`,
       tail: `  <script src="../../${CHROME_MODULE_FILE}" ${CHROME_SLUG_ATTR}="industry-nonprofits" defer></script>`,
     }),
-    // Job shops and small engineering firms: quoting and CMMC/ISO 9001
-    // products in development, and the free tools (`industry-manufacturing.mjs`).
+    // Job shops and small engineering firms: Job Shop Quote (open), the CMMC/ISO 9001
+    // product in development, and the free tools (`industry-manufacturing.mjs`).
     await buildManufacturingPage(outDir, base, {
+      productSites: new Set([...(jobshopSite.length ? ['jobshop'] : []), ...(cmmcSite.length ? ['cmmc'] : [])]),
       published: new Set(surfaces.map((s) => s.slug)),
       footer: `${disclaimerHtml('../../', surfaces)}\n      ${renderSiteFooterNav({ toRoot: '../../' })}`,
       tail: `  <script src="../../${CHROME_MODULE_FILE}" ${CHROME_SLUG_ATTR}="industry-manufacturing" defer></script>`,
@@ -13951,8 +14108,11 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
   ];
   // The online sellers industry page (industry-online-sellers.mjs): resellers'
   // problems, Seller Books in development, and the best free seller tools.
+  // Seller Books' marketing site (paid bet #5), built by its own dependency-free builder and
+  // copied in whole like PayApps' (`seller-books-site.mjs`). Before this page, which links it.
+  const sellerBooksSite = await buildSellerBooksSite(outDir, { baseUrl: base });
   await fs.mkdir(path.join(outDir, ONLINE_SELLERS_PATH), { recursive: true });
-  await fs.writeFile(path.join(outDir, ONLINE_SELLERS_PATH, 'index.html'), renderOnlineSellersIndustryPage({ surfaces, baseUrl: base }));
+  await fs.writeFile(path.join(outDir, ONLINE_SELLERS_PATH, 'index.html'), renderOnlineSellersIndustryPage({ surfaces, baseUrl: base, productSite: sellerBooksSite.length > 0 }));
   industryPages.push(ONLINE_SELLERS_PATH);
   // The open hardware designs as future products for businesses (see `hardware-page.mjs`).
   const hardwareDir = path.join(outDir, HARDWARE_PATH);
@@ -14041,19 +14201,35 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
     .map((entry) => `${RESEARCH_TOPICS_DIR}/${entry.name}`)
     .sort();
 
-  // The engineering status page: what the agent fleet shipped, is working on,
-  // spent and is blocked on, read from the committed run records and history.
-  // `noindex` and in no sitemap; see `engineering.mjs`.
-  await buildEngineeringPage(outDir, base);
+  // PayApps' own marketing site (paid bet #1), copied in whole from the app's committed
+  // static export, without the catalogue chrome (`payapps-site.mjs`). Before the
+  // construction page, which links it.
+  const payappsSite = await buildPayappsSite(outDir, { baseUrl: base });
+  // Residential Takeoff, the paid edition of Wall Framing Takeoff (paid bet #6), copied in as its
+  // static app with the paid path dark (`residential-takeoff-app.mjs`). Before the construction
+  // page, which links it.
+  const residentialTakeoffApp = await buildResidentialTakeoffApp(outDir, { baseUrl: base });
+  // The site-wide Refund Policy and Pricing pages (paid-products-legal.mjs), after every paid
+  // product's own site is written, since each row links the pages that product's site shipped.
+  for (const doc of Object.values(paidProductDocuments({ toRoot: '../', products: resolvePaidProducts(outDir) }))) {
+    await fs.mkdir(path.join(outDir, doc.path), { recursive: true });
+    await fs.writeFile(path.join(outDir, doc.path, 'index.html'), renderLegalPage({ doc, surfaces, baseUrl: base }));
+  }
+  const extraSitemaps = [...payappsSite, ...jobshopSite, ...sellerBooksSite].filter((rel) =>
+    rel === 'payapps/sitemap.xml' || rel === 'jobshop/sitemap.xml' || rel === 'seller-books/sitemap.xml');
 
   // The construction industry landing page (`industry-construction.mjs`):
   // links only tools and research this build published.
   await buildConstructionPage(outDir, {
+    productSites: new Set([...(payappsSite.length ? ['payapps'] : []), ...(residentialTakeoffApp.length ? ['residential-takeoff'] : [])]),
     baseUrl: base,
     disclaimer: disclaimerHtml('../../', surfaces),
     footer: renderSiteFooterNav({ toRoot: '../../' }),
     liveSlugs: new Set(surfaces.map((surface) => surface.slug)),
     researchSlugs: new Set(researchSlugs),
+    // The early-access form posts to the edge Worker (platform/edge/early-access.mjs);
+    // off (a private mailto instead) when the build has no edge origin.
+    earlyAccessUrl: SITE_FEEDBACK_URL,
     // Real stills of its free tools (showcase/capture.mjs), already limited to published ones.
     shots: showcase.shots,
   });
@@ -14078,7 +14254,14 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
     researchSlugs: new Set(researchSlugs),
     titles: new Map(surfaces.map((s) => [s.slug, s.title])),
     socialCard: `${base}${SOCIAL_CARD_FILE}`,
+    merges: changelogMerges,
   });
+
+  // The engineering status page: what the agent fleet shipped, is working on,
+  // spent and is blocked on, read from the committed run records and history.
+  // `noindex` and in no sitemap; see `engineering.mjs`. After the updates page,
+  // whose merges it reads (cut to its own 600) instead of a second git log.
+  await buildEngineeringPage(outDir, base, { merges: updatesData?.merges });
 
   // The work queue (see `queue.mjs`): a read-only view of what the agents
   // take next, in prompt.md's order, from the same files they read.
@@ -14138,7 +14321,9 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
     }),
   );
 
-  await fs.writeFile(path.join(outDir, 'sitemap.xml'), renderSitemapIndex(surfaces, base));
+  extraSitemaps.push(...cmmcSite.filter((rel) => rel === 'cmmc/sitemap.xml'));
+  extraSitemaps.push(...residentialTakeoffApp.filter((rel) => rel === 'residential-takeoff/sitemap.xml'));
+  await fs.writeFile(path.join(outDir, 'sitemap.xml'), renderSitemapIndex(surfaces, base, extraSitemaps));
   await fs.writeFile(
     path.join(outDir, 'sitemap-hub.xml'),
     renderHubSitemap(
@@ -14170,7 +14355,10 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
     path.join(outDir, SOCIAL_CARD_FILE),
     renderSiteCard({
       address: siteAddress(base),
-      footer: `${formatCount(surfaces.length)} free tools · ${formatCount(researchProjectCount())} research projects`,
+      // Status from business.mjs, as the hero states it: what is live, what
+      // is in early access, and the free tools. Research is paused (owner,
+      // 2026-11-25), so it is no longer counted on the card.
+      footer: siteCardFooter(PRODUCT_LINES, surfaces.length),
     }),
   );
   // One card per category, tinted and headlined with the section's own name.
@@ -14276,11 +14464,25 @@ async function buildSiteInner({ venturesDir, outDir, base, log, disableWorker, a
   // static import graph as modulepreload links, so the browser fetches it in
   // one round instead of one round per import level (preload.mjs).
   const preloads = await addModulePreloads(outDir, { listFiles });
+  // Module workers get no modulepreload: their entry files list their whole
+  // graph instead, so a worker's first start is two fetch rounds, not one per
+  // level (preload.mjs, flattenWorkerGraphs). After the page preloads, which
+  // read the modules as written.
+  preloads.workers = await flattenWorkerGraphs(outDir, { listFiles });
 
   // Before the offline layer, which hashes the finished pages. The deploy
   // runs the same pass again over pages written after build.mjs (the
   // development dashboard, the daily brief); it skips pages already done.
+  // With site.json's `beacon: "zone"` it adds nothing: the zone injects the
+  // beacon, and a second tag stopped every apex page view counting (2026-11-28).
   if (analyticsOn()) await injectWebAnalytics(outDir, SITE_ANALYTICS_TOKEN);
+
+  // Universal light/dark (platform/theme/): every page follows the visitor's
+  // Auto / Light / Dark choice, and pages without dark styles get the
+  // inverted fallback. Before the offline layer for the same reason as the
+  // beacon; the deploy runs it again over the late pages.
+  const themed = await applyTheme(outDir);
+  log(`Gave ${themed.pages} page(s) the light/dark switch (${themed.native} with their own dark styles, ${themed.fallback} on the fallback).`);
 
   // After the chrome pass, not before: the offline layer hashes the finished
   // site to name its cache, and injects into pages the chrome has already
@@ -14441,7 +14643,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   // above); saying "Drew N" there contradicted the PREVIEW ONLY note below
   // (run record 2026-11-18, session_01XpHqygH4H).
   console.log(`${result.only ? 'Planned (not drawn)' : 'Drew'} ${result.shareCards.cards.length} page share card(s); completed share tags on ${result.shareCards.changed.length} page(s).`);
-  console.log(`Module preload: ${result.preloads.links} link(s) on ${result.preloads.pages} page(s); deepest import chain ${result.preloads.deepest}.`);
+  console.log(`Module preload: ${result.preloads.links} link(s) on ${result.preloads.pages} page(s); deepest import chain ${result.preloads.deepest}. Module workers flattened: ${result.preloads.workers.workers} (${result.preloads.workers.imports} import(s) added; deepest ${result.preloads.workers.deepest}).`);
   if (result.only) {
     console.log(`\nPREVIEW ONLY (--only=${result.only.join(',')}): the hub, sitemap and search list just these, `
       + 'links to other ventures point at the repository and no share cards were drawn; '

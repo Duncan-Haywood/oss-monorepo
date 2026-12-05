@@ -1,0 +1,419 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01EhTJVMsg7j5eKvsdogK4yD",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T18:56:26Z",
+  "ended": "2026-12-01T18:57:53Z",
+  "wall_minutes": 8.3,
+  "tokens_in": 3822670,
+  "tokens_out": 21216,
+  "cost_usd": 1.8059,
+  "tool_calls": 45,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21142",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "For a pnpm venture there is no hint how to run a quick ad-hoc probe of a TS module: tsx is not installed and node --experimental-strip-types fails on extensionless imports; a throwaway vitest file with an expect(...).toBe(1) dump was the working route (cost ~3 tool calls)."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No post written or extended: the run is a bug fix in two CSV importers with no new customer-facing capability to describe.",
+      "did": "Recorded the defects here and in the PR body instead.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: 12 alerts, all claimed (exit 3). Ideas inbox empty. Route drew redteam. Step 0: no open entries (1 blocked, skipped). Guard added: withoutThousandsCommas shared by money and hours parsing, and isTotalCell shared by both payroll importers, so the next importer reusing either gets the stricter rule. Verification: payapps pnpm test:unit 222 files / 2275 passed; tsc clean; biome clean on touched files. Catch rate 69% before, 100% after fix.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/payroll-report.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/payroll-report.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 521360456,
+        "commit": "bd410f976",
+        "sites": 136,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/payroll-report.ts",
+            "line": 187,
+            "col": 45,
+            "operator": "eq-flip",
+            "before": "const i = norm.findIndex((h, idx) => h === name && !taken.has(idx));",
+            "after": "const i = norm.findIndex((h, idx) => h !== name && !taken.has(idx));",
+            "line_text": "      const i = norm.findIndex((h, idx) => h === name && !taken.has(idx));",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/payroll-report.ts",
+            "line": 188,
+            "col": 15,
+            "operator": "const-plus-one",
+            "before": "if (i >= 0) {",
+            "after": "if (i >= 1) {",
+            "line_text": "      if (i >= 0) {",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/payroll-report.ts",
+            "line": 217,
+            "col": 26,
+            "operator": "const-plus-one",
+            "before": ".slice(i + 1, i + 1 + MAX_PAYROLL_ROWS)",
+            "after": ".slice(i + 1, i + 2 + MAX_PAYROLL_ROWS)",
+            "line_text": "        .slice(i + 1, i + 1 + MAX_PAYROLL_ROWS)",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "new test \"the row cap\": MAX_PAYROLL_ROWS+1 rows read as exactly MAX_PAYROLL_ROWS"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/payroll-report.ts",
+            "line": 248,
+            "col": 11,
+            "operator": "const-plus-one",
+            "before": "return m[1] === \"-\" ? -v : v;",
+            "after": "return m[2] === \"-\" ? -v : v;",
+            "line_text": "  return m[1] === \"-\" ? -v : v;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "negative hours untested; parseHours(\"-8\") now asserted"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/payroll-report.ts",
+            "line": 340,
+            "col": 21,
+            "operator": "const-plus-one",
+            "before": "let otherJobRows = 0;",
+            "after": "let otherJobRows = 1;",
+            "line_text": "  let otherJobRows = 0;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/payroll-report.ts",
+            "line": 374,
+            "col": 13,
+            "operator": "const-plus-one",
+            "before": "wages: 0,",
+            "after": "wages: 1,",
+            "line_text": "      wages: 0,",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "the loop below always overwrites money.wages, or the row is skipped by `continue` when a field does not read, so the initial value is never used"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/payroll-report.ts",
+            "line": 444,
+            "col": 35,
+            "operator": "and-to-or",
+            "before": "if (g.hoursHundredths !== null && hours !== null) g.hoursHundredths += hours;",
+            "after": "if (g.hoursHundredths !== null || hours !== null) g.hoursHundredths += hours;",
+            "line_text": "    if (g.hoursHundredths !== null && hours !== null) g.hoursHundredths += hours;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "hoursHundredths is null exactly when no hours column is picked, and then hours is null too (a non-null hours with a picked column and a null group cannot happen), so && and || take the same branch"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/payroll-report.ts",
+            "line": 446,
+            "col": 12,
+            "operator": "neq-flip",
+            "before": "if (emp !== \"\") g.employeeSet.add(emp.toLowerCase());",
+            "after": "if (emp === \"\") g.employeeSet.add(emp.toLowerCase());",
+            "line_text": "    if (emp !== \"\") g.employeeSet.add(emp.toLowerCase());",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/payroll-report.ts",
+            "line": 471,
+            "col": 37,
+            "operator": "const-plus-one",
+            "before": ".filter((c) => c.amountCents !== 0)",
+            "after": ".filter((c) => c.amountCents !== 1)",
+            "line_text": "    .filter((c) => c.amountCents !== 0)",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "a date whose lines net to 0 (check and void) was untested; new test"
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/payroll-report.ts",
+            "line": 475,
+            "col": 85,
+            "operator": "true-to-false",
+            "before": "(a.itemNumber ?? \"\").localeCompare(b.itemNumber ?? \"\", undefined, { numeric: true }),",
+            "after": "(a.itemNumber ?? \"\").localeCompare(b.itemNumber ?? \"\", undefined, { numeric: false }),",
+            "line_text": "        (a.itemNumber ?? \"\").localeCompare(b.itemNumber ?? \"\", undefined, { numeric: true }),",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "numeric item order (9 before 10) untested; new test"
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/certified-payroll-import.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/certified-payroll-import.test.ts src/shared/timesheet-certified.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 811235150,
+        "commit": "bd410f976",
+        "sites": 189,
+        "baseline_seconds": 0.7,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/certified-payroll-import.ts",
+            "line": 188,
+            "col": 26,
+            "operator": "neq-flip",
+            "before": "const hours = c.hours !== null || c.otHours !== null;",
+            "after": "const hours = c.hours === null || c.otHours !== null;",
+            "line_text": "    const hours = c.hours !== null || c.otHours !== null;",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/certified-payroll-import.ts",
+            "line": 192,
+            "col": 41,
+            "operator": "plus-to-minus",
+            "before": ".map((cells, k) => ({ row: i + 2 + k, cells }))",
+            "after": ".map((cells, k) => ({ row: i + 2 - k, cells }))",
+            "line_text": "        .map((cells, k) => ({ row: i + 2 + k, cells }))",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/certified-payroll-import.ts",
+            "line": 386,
+            "col": 33,
+            "operator": "gt-to-ge",
+            "before": "const hasMi = parts.length > 1 && /^[a-z]\\.?$/i.test(lastPart);",
+            "after": "const hasMi = parts.length >= 1 && /^[a-z]\\.?$/i.test(lastPart);",
+            "line_text": "      const hasMi = parts.length > 1 && /^[a-z]\\.?$/i.test(lastPart);",
+            "caught": false,
+            "seconds": 0.7,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "a one-letter first name (\"J\") in a split first-name column was untested; with >= it reads as a middle initial and the first name goes blank on the WH-347. New test."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/certified-payroll-import.ts",
+            "line": 455,
+            "col": 28,
+            "operator": "const-plus-one",
+            "before": "ot: [0, 0, 0, 0, 0, 0, 0],",
+            "after": "ot: [0, 0, 0, 0, 0, 1, 0],",
+            "line_text": "        ot: [0, 0, 0, 0, 0, 0, 0],",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/certified-payroll-import.ts",
+            "line": 543,
+            "col": 52,
+            "operator": "const-plus-one",
+            "before": "const summary: FillSummary = { matched: 0, added: 0, rowsAdded: 0, noHours: [] };",
+            "after": "const summary: FillSummary = { matched: 0, added: 1, rowsAdded: 0, noHours: [] };",
+            "line_text": "  const summary: FillSummary = { matched: 0, added: 0, rowsAdded: 0, noHours: [] };",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/certified-payroll-import.ts",
+            "line": 565,
+            "col": 85,
+            "operator": "eq-flip",
+            "before": "cls === \"\" ? 0 : w.rows.findIndex((r) => r.classification.trim().toLowerCase() === cls);",
+            "after": "cls === \"\" ? 0 : w.rows.findIndex((r) => r.classification.trim().toLowerCase() !== cls);",
+            "line_text": "      cls === \"\" ? 0 : w.rows.findIndex((r) => r.classification.trim().toLowerCase() === cls);",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/certified-payroll-import.ts",
+            "line": 567,
+            "col": 42,
+            "operator": "const-plus-one",
+            "before": "const onlyBlank = w.rows.length === 1 && (w.rows[0]?.classification.trim() ?? \"\") === \"\";",
+            "after": "const onlyBlank = w.rows.length === 2 && (w.rows[0]?.classification.trim() ?? \"\") === \"\";",
+            "line_text": "      const onlyBlank = w.rows.length === 1 && (w.rows[0]?.classification.trim() ?? \"\") === \"\";",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/certified-payroll-import.ts",
+            "line": 567,
+            "col": 88,
+            "operator": "eq-flip",
+            "before": "const onlyBlank = w.rows.length === 1 && (w.rows[0]?.classification.trim() ?? \"\") === \"\";",
+            "after": "const onlyBlank = w.rows.length === 1 && (w.rows[0]?.classification.trim() ?? \"\") !== \"\";",
+            "line_text": "      const onlyBlank = w.rows.length === 1 && (w.rows[0]?.classification.trim() ?? \"\") === \"\";",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/payapps/apps/payapps/src/shared/payroll-report.ts",
+        "issue": "parseHours stripped every comma, so a comma-decimal hours cell (\"7,5\" from a European-locale export) read as 75 h and \"40,00\" as 4000 h, silently; certified-payroll-import reads hours through the same function. Now commas are thousands separators only (shared withoutThousandsCommas in money.ts) and anything else is a row error.",
+        "patched": true
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/src/shared/payroll-report.ts",
+        "issue": "A \"Subtotal\" (or \"Sub-total\") line in the date column did not match /\\btotals?\\b/, so it was reported as an unreadable date, and any row error blocks the whole payroll import in the UI. Now skipped like Total lines.",
+        "patched": true
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/src/shared/certified-payroll-import.ts",
+        "issue": "Same total-line regex as payroll-report: a \"Subtotal\" row in the date column was an unreadable-date error and a \"Sub-total\" in the last-name column read as a worker. Both now use payroll-report's exported isTotalCell, so the two importers share one rule.",
+        "patched": true
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "5cb95ee3-259a-545b-9000-6ba152cfdf13",
+    "transcripts": 1,
+    "first": "2026-12-01T18:56:26Z",
+    "last": "2026-12-01T19:04:44Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 45,
+        "input": 87,
+        "output": 21216,
+        "thinking": 4544,
+        "cache_read": 3743523,
+        "cache_write_5m": 0,
+        "cache_write_1h": 79060,
+        "api_equivalent_usd": 1.8059,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 45,
+      "input": 87,
+      "output": 21216,
+      "thinking": 4544,
+      "cache_read": 3743523,
+      "cache_write_5m": 0,
+      "cache_write_1h": 79060,
+      "api_equivalent_usd": 1.8059,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.979,
+    "tool_calls": 45,
+    "tools": {
+      "Bash": 45
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.3,
+      "active_minutes": 8.3,
+      "model_minutes": 3.37,
+      "tool_minutes": 4.93,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "senior engineer: read two importers, reproduce two parsing bugs, write tests and fixes",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 166.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

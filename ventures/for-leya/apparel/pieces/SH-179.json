@@ -1,0 +1,330 @@
+{
+ "id": "SH-179",
+ "name": "Sage double-platform block-heel sandal",
+ "category": "shoe",
+ "occasion": [
+  "evening",
+  "cocktail"
+ ],
+ "description": "Peep-toe sandal on a 15 cm flared block heel with a 5 cm double platform built from two padded, stacked layers. A wide padded vamp band, a closed heel cup and a slim ankle strap with a small buckle hold the foot. All in sage-green satin-finish leather.",
+ "design_details": [
+  "Double platform 5 cm total: two 2.5 cm layers, each wrapped separately in sage leather with a rounded, slightly padded front",
+  "Wide padded vamp band covering the forefoot, peep toe with 2 cm of toe showing",
+  "15 cm block heel, 4.5 cm square at the seat, flaring to 6 cm at the top-piece, covered in sage leather",
+  "Closed heel cup rising 9 cm at the back seam with a vertical front edge",
+  "1 cm ankle strap fixed at the heel cup, plain square buckle on the outside, 5 holes at 1 cm",
+  "Tonal sage leather insock, light padding under the ball"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M38 317 L142 317 C151 317 152 339 144 339 L38 339 C29 339 29 317 38 317 Z\" fill=\"#fff\" stroke-width=\"1.8\"/><path d=\"M36 339 L146 339 C155 339 156 360 148 360 L36 360 C27 360 27 339 36 339 Z\" fill=\"#fff\" stroke-width=\"1.8\"/><path d=\"M40 321 L140 321\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><path d=\"M38 343 L144 343\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><path d=\"M140 317 C178 302 220 264 258 234 L262 240 C236 246 224 250 218 254 C200 284 178 318 150 336 Z\" fill=\"#fff\" stroke-width=\"1.5\"/><path d=\"M218 250 L258 238 L262 360 L204 360 Z\" fill=\"#fff\" stroke-width=\"1.8\"/><path d=\"M205 354 L262 354\" stroke-width=\"1.1\"/><path d=\"M44 317 C42 300 54 288 72 286 C94 284 112 292 122 304 L128 316 Z\" fill=\"#fff\" stroke-width=\"1.7\"/><path d=\"M50 312 C52 298 62 292 74 291 C92 290 106 296 116 306\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><path d=\"M212 254 C214 228 222 200 232 172 L262 168 C262 192 262 216 260 236 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M218 250 C222 226 228 202 236 178\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><path d=\"M264 162 L264 172 L196 170 L196 161 Z\" fill=\"#fff\" stroke-width=\"1.5\"/><path d=\"M262 165 L198 163.5\" stroke-width=\"0.6\" stroke-dasharray=\"2 2\"/><path d=\"M198 162 L186 162.5 C182 164 182 167 186 168.5 L198 169\" fill=\"#fff\" stroke-width=\"1.2\"/><rect x=\"200\" y=\"158\" width=\"10\" height=\"15\" rx=\"2\" fill=\"#fff\" stroke-width=\"1.5\"/><path d=\"M200 165.5 L210 165.5\" stroke-width=\"1.1\"/><circle cx=\"222\" cy=\"165.5\" r=\"1\" stroke-width=\"0.8\"/><circle cx=\"230\" cy=\"165.5\" r=\"1\" stroke-width=\"0.8\"/><circle cx=\"238\" cy=\"165.5\" r=\"1\" stroke-width=\"0.8\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M92 317 L208 317 C216 317 216 339 208 339 L92 339 C84 339 84 317 92 317 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M90 339 L210 339 C218 339 218 360 210 360 L90 360 C82 360 82 339 90 339 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M122 220 L178 220 L188 360 L112 360 Z\" fill=\"#fff\" stroke-width=\"1.8\"/><path d=\"M112 354 L188 354\" stroke-width=\"1.1\"/><path d=\"M116 124 L184 124 C186 160 184 196 180 222 L120 222 C116 196 114 160 116 124 Z\" fill=\"#fff\" stroke-width=\"1.8\"/><path d=\"M150 124 L150 222\" stroke-width=\"1.0\"/><path d=\"M146 126 L146 220\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><path d=\"M154 126 L154 220\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><path d=\"M119 131 L181 131\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><ellipse cx=\"150\" cy=\"114\" rx=\"44\" ry=\"10\" fill=\"#fff\" stroke-width=\"1.6\"/><ellipse cx=\"150\" cy=\"114\" rx=\"38\" ry=\"5.5\" stroke-width=\"0.8\" stroke-dasharray=\"2 2\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M50 240 C40 240 36 260 46 268 L254 268 C264 260 260 240 250 240 Z\" fill=\"#fff\" stroke-width=\"1.8\"/><path d=\"M46 268 C36 272 36 296 48 298 L252 298 C264 296 264 272 254 268 Z\" fill=\"#fff\" stroke-width=\"1.8\"/><path d=\"M52 248 L248 248\" stroke-width=\"0.9\" stroke-dasharray=\"3 3\"/><path d=\"M52 290 L248 290\" stroke-width=\"0.9\" stroke-dasharray=\"3 3\"/><path d=\"M56 240 C60 190 90 160 150 156 C210 160 240 190 244 240 Z\" fill=\"#fff\" stroke-width=\"1.8\"/><path d=\"M112 240 C112 214 128 202 150 202 C172 202 188 214 188 240\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M64 236 C70 194 98 168 150 164 C202 168 230 194 236 236\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/></svg>"
+ },
+ "base_size": "EU 38",
+ "size_range": [
+  "EU 35",
+  "EU 36",
+  "EU 37",
+  "EU 38",
+  "EU 39",
+  "EU 40",
+  "EU 41",
+  "EU 42"
+ ],
+ "materials": [
+  {
+   "role": "upper",
+   "name": "Satin-finish calf, sage",
+   "composition": "Bovine calf with satin-sheen pigment finish",
+   "consumption": 2.4,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    6,
+    12
+   ],
+   "weight": "1.0 mm",
+   "alternatives": [
+    "Silk-polyester satin bonded to leather (fabric look, more fragile)"
+   ],
+   "notes": "Covers vamp, heel cup, strap, both platform layers and heel."
+  },
+  {
+   "role": "lining",
+   "name": "Leather lining, sage or nude",
+   "composition": "Bovine lining leather",
+   "consumption": 1.4,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    3,
+    7
+   ],
+   "weight": "0.7 mm"
+  },
+  {
+   "role": "bottom",
+   "name": "Double platform, 15 cm block heel and rubber sole set",
+   "composition": "EVA or cork platform layers, ABS heel, rubber outsole",
+   "consumption": 1,
+   "unit": "pair",
+   "est_cost_per_unit": [
+    20,
+    50
+   ]
+  }
+ ],
+ "trims": [
+  {
+   "name": "Buckles",
+   "spec": "12 mm plain square buckle, gold-tone or painted sage, no marks",
+   "qty": 2,
+   "est_cost_each": [
+    0.4,
+    2
+   ],
+   "placement": "Ankle strap"
+  },
+  {
+   "name": "Vamp padding",
+   "spec": "3 mm foam under the vamp band",
+   "qty": 2,
+   "est_cost_each": [
+    0.3,
+    1
+   ]
+  },
+  {
+   "name": "Heel cup counter",
+   "spec": "Thermoplastic counter",
+   "qty": 2,
+   "est_cost_each": [
+    0.3,
+    1
+   ]
+  },
+  {
+   "name": "Insock padding",
+   "spec": "4 mm latex foam full length",
+   "qty": 2,
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Thread and adhesive",
+   "spec": "Polyester thread Tex 40 sage; PU cement",
+   "qty": 1,
+   "est_cost_each": [
+    2,
+    5
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Last",
+   "spec": "Platform sandal last with 10 cm effective pitch (15 cm heel minus 5 cm platform); EU 35-42 run."
+  },
+  {
+   "area": "Platform",
+   "spec": "Two platform layers moulded separately, each wrapped in sage calf with the seam at the inside back, then cemented together so the join reads as a crease."
+  },
+  {
+   "area": "Upper",
+   "spec": "Vamp band padded and lined, edges folded; heel cup with counter, lining and folded edges; ankle strap two layers, edge-stitched, buckle on the lateral end."
+  },
+  {
+   "area": "Lasting",
+   "spec": "Vamp and heel cup lasted to the insole; platform stack cemented and pressed; rubber outsole."
+  },
+  {
+   "area": "Heel",
+   "spec": "Block heel covered in sage calf, attached by screws through insole and seat; rubber top-piece."
+  },
+  {
+   "area": "Finishing",
+   "spec": "Insock set; pair matched for platform crease height and strap length."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Insole length",
+   "how": "Heel to toe along insole centre line",
+   "base": 24.6,
+   "tol": 0.3,
+   "grade": 0.67
+  },
+  {
+   "code": "B",
+   "name": "Platform height",
+   "how": "Floor to insole top at the ball",
+   "base": 5,
+   "tol": 0.2,
+   "grade": 0
+  },
+  {
+   "code": "C",
+   "name": "Heel height",
+   "how": "Floor to seat at back",
+   "base": 15,
+   "tol": 0.2,
+   "grade": 0
+  },
+  {
+   "code": "D",
+   "name": "Heel cup height",
+   "how": "Seat to top of heel cup at back seam",
+   "base": 9,
+   "tol": 0.3,
+   "grade": 0.1
+  },
+  {
+   "code": "E",
+   "name": "Ankle strap length",
+   "how": "Fixed end to tip, flat",
+   "base": 26,
+   "tol": 0.5,
+   "grade": 0.5
+  },
+  {
+   "code": "F",
+   "name": "Vamp band depth",
+   "how": "Front edge to back edge at CF",
+   "base": 7,
+   "tol": 0.3,
+   "grade": 0.1
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "height",
+   "label": "Heel and platform",
+   "default": "high",
+   "choices": [
+    {
+     "id": "mid",
+     "label": "11 cm heel, 3 cm single-crease platform",
+     "instructions": "Lower-height last; platform layers 1.5 cm each.",
+     "pom_delta": {
+      "C": -4,
+      "B": -2
+     },
+     "cost_delta": [
+      0,
+      5
+     ]
+    },
+    {
+     "id": "high",
+     "label": "15 cm heel, 5 cm platform (base)"
+    }
+   ]
+  },
+  {
+   "id": "closure",
+   "label": "Closure",
+   "default": "buckle",
+   "choices": [
+    {
+     "id": "buckle",
+     "label": "Buckle ankle strap (base)"
+    },
+    {
+     "id": "wrap",
+     "label": "Double-wrap ankle strap",
+     "instructions": "Lengthen strap to wrap twice; 7 holes.",
+     "pom_delta": {
+      "E": 22
+     },
+     "material_delta": 0.2,
+     "labour_delta_minutes": 15
+    },
+    {
+     "id": "hidden_elastic",
+     "label": "Buckle with hidden elastic gore",
+     "instructions": "Insert 2 cm elastic gore under the strap at the heel cup so the buckle can stay fastened.",
+     "labour_delta_minutes": 20,
+     "cost_delta": [
+      0.5,
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "id": "material",
+   "label": "Material",
+   "default": "calf",
+   "choices": [
+    {
+     "id": "calf",
+     "label": "Satin-finish calf (base)"
+    },
+    {
+     "id": "satin",
+     "label": "Duchess satin bonded to leather",
+     "instructions": "Bond satin to 0.6 mm lining leather before cutting; wrap platforms in satin.",
+     "labour_delta_minutes": 40,
+     "cost_delta": [
+      10,
+      30
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Sage green",
+  "Black",
+  "Butter yellow",
+  "Lilac",
+  "Nude"
+ ],
+ "mtm_measurements": [
+  "Foot length (both feet, standing)",
+  "Ball girth",
+  "Instep girth",
+  "Heel width",
+  "Usual size in a heeled shoe",
+  "Any bunion, width or arch notes",
+  "Ankle circumference at the strap line"
+ ],
+ "labour_minutes": [
+  480,
+  720
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Shoemaker with high-heel platform experience; mock-up to check stability and heel-cup grip; walk test essential at 15 cm."
+  },
+  "mtm_factory": {
+   "notes": "Platform sandal factory; check heel attachment pull strength and pitch balance on the client's size."
+  },
+  "bulk_factory": {
+   "notes": "Platform and heel moulds per size range; wrap quality on the platform fronts is the main reject risk.",
+   "moq": [
+    200,
+    500
+   ]
+  }
+ },
+ "qc": [
+  "Platform layers wrapped smoothly, crease even all round, no glue showing",
+  "Heel vertical and aligned with the shoe centre line; attachment passes pull test",
+  "Shoe stands level on a flat surface, no rocking",
+  "Ankle strap and buckle smooth; holes aligned",
+  "No hardware medallion or mark resembling any brand's signature",
+  "Measurements within tolerance on POM A-F"
+ ],
+ "care": "Wipe with a damp cloth; avoid water on the satin finish; store in dust bags, stuffed with tissue.",
+ "labels": "Size and content printed on the insock heel; maker's blind stamp on the outsole.",
+ "packaging": "Pair in a box with tissue, each shoe in a cotton dust bag.",
+ "inspiration": {
+  "source": "https://www.pinterest.com/pin/e1_AfqPShybygjM9Hwm9j7fPjLUASvhca1jA9mTLu7ceCB1Tu55xPi4/ (shoes-11.jpg)",
+  "ip_notes": "Pin shows an unbranded double-platform block-heel sandal; the stacked platform and peep toe are a widely made archetype. Followed closely; buckle is a plain square frame, no medallion or signature hardware, no logo."
+ },
+ "open_questions": [
+  "15 cm heel on a 5 cm platform needs a walk test; confirm the client is comfortable at this height."
+ ]
+}

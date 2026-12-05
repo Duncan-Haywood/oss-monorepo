@@ -18,7 +18,7 @@
 </header>
 <section>
 <h2>File name, size and signature (00001-00107)</h2>
-<div class="table-wrap"><table>
+<div class="table-wrap"><table class="stack">
 <thead><tr><th>Code</th><th>What SdI refused</th><th>How to fix it</th><th>Caught offline?</th></tr></thead>
 <tbody>
 <tr id="e00001"><td><strong>00001</strong></td><td>The file name is not valid.</td><td>Name the file country code + sender's tax id + _ + a 5-character progressive, e.g. IT01234567890_00001.xml (specification 1.9, section 1.2.2).</td><td>No</td></tr>
@@ -36,7 +36,7 @@
 </section>
 <section>
 <h2>Format: the XSD schema (00200-00201)</h2>
-<div class="table-wrap"><table>
+<div class="table-wrap"><table class="stack">
 <thead><tr><th>Code</th><th>What SdI refused</th><th>How to fix it</th><th>Caught offline?</th></tr></thead>
 <tbody>
 <tr id="e00200"><td><strong>00200</strong></td><td>The file does not conform to the format (SdI's description names the exact point).</td><td>Correct the element SdI names; this tool's schema rules IT-018 to IT-022 check the same XSD 1.2.3.</td><td>Yes (IT-018, IT-019, IT-020, IT-021, IT-022)</td></tr>
@@ -45,7 +45,7 @@
 </section>
 <section>
 <h2>Tax ids, destination code and the register (00300-00330)</h2>
-<div class="table-wrap"><table>
+<div class="table-wrap"><table class="stack">
 <thead><tr><th>Code</th><th>What SdI refused</th><th>How to fix it</th><th>Caught offline?</th></tr></thead>
 <tbody>
 <tr id="e00300"><td><strong>00300</strong></td><td>The transmitter's tax id (1.1.1.2 IdTrasmittente/IdCodice) is not valid.</td><td>Use the transmitter's partita IVA or codice fiscale exactly as registered.</td><td>In part (IT-034)</td></tr>
@@ -68,7 +68,7 @@
 </section>
 <section>
 <h2>Content and arithmetic (00400-00477)</h2>
-<div class="table-wrap"><table>
+<div class="table-wrap"><table class="stack">
 <thead><tr><th>Code</th><th>What SdI refused</th><th>How to fix it</th><th>Caught offline?</th></tr></thead>
 <tbody>
 <tr id="e00400"><td><strong>00400</strong></td><td>A line at 0% VAT has no Natura (2.2.1.14).</td><td>Add the Natura code that explains why the line is not taxed.</td><td>Yes (IT-011)</td></tr>
@@ -114,7 +114,7 @@
 <p>A receipt's <code>Hash</code> is the SHA-256 of the file SdI received. The checker compares it with the invoice you drop beside it, so you know whether you are looking at exactly the file SdI saw.</p>
 <p class="note">Rule ids such as IT-003 are this tool's own, listed in the <a href="italy-sdi-e-invoice-mandate.html">Italy page</a> and the <a href="what-does-this-e-invoice-error-code-mean.html">rule reference</a>. Tested on 33 public SdI receipts and notices: the Agenzia's example messages and the receipts AgID's EeISI project received in 2019, including a real 00305 rejection that the checker reproduces on the rejected file.</p>
 </section>
-<section>
+<section id="faq">
 <h2>Common questions</h2>
 <h3>What is an SdI ricevuta di scarto?</h3>
 <p>It is the rejection receipt Italy's Sistema di Interscambio sends back when a FatturaPA file fails one of its checks. Its file name ends in _NS_ and a number, and its ListaErrori gives one five-digit code per fault. Under the Agenzia delle Entrate's technical specification 1.9 (section 1.6) a rejected invoice counts as not issued.</p>

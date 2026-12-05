@@ -220,6 +220,79 @@ class ExitStatus(unittest.TestCase):
         self.assertIn('"verdict": "starved"', out)
 
 
+class EmptyRun(unittest.TestCase):
+    """A run that created no job (the 2026-11-29 outage) is decided from the run object."""
+
+    NOW = cs.datetime(2026, 11, 29, 4, 0, tzinfo=cs.timezone.utc)
+
+    def wf_run(self, **kw):
+        base = {"id": 1, "name": "ventures-tests", "status": "completed",
+                "conclusion": "failure", "run_attempt": 2,
+                "created_at": "2026-11-29T03:10:00Z"}
+        base.update(kw)
+        return base
+
+    def test_failure_with_no_jobs_is_starved(self):
+        code, verdict, reason = cs.empty_run_verdict(self.wf_run(), now=self.NOW)
+        self.assertEqual((code, verdict), (1, cs.STARVED))
+        self.assertIn("without creating a single job", reason)
+        self.assertIn("attempt 2", reason)
+
+    def test_cancelled_and_timed_out_too(self):
+        for c in ("cancelled", "timed_out"):
+            self.assertEqual(cs.empty_run_verdict(self.wf_run(conclusion=c), now=self.NOW)[0], 1)
+
+    def test_startup_failure_is_not_starvation(self):
+        code, verdict, _ = cs.empty_run_verdict(self.wf_run(conclusion="startup_failure"), now=self.NOW)
+        self.assertEqual((code, verdict), (2, "startup_failure"))
+
+    def test_long_queue_with_no_job_is_starved(self):
+        run = self.wf_run(status="queued", conclusion=None, created_at="2026-11-29T03:30:00Z")
+        code, verdict, reason = cs.empty_run_verdict(run, now=self.NOW)
+        self.assertEqual((code, verdict), (1, cs.STARVED))
+        self.assertIn("30 min", reason)
+
+    def test_fresh_queue_has_no_answer_yet(self):
+        run = self.wf_run(status="queued", conclusion=None, created_at="2026-11-29T03:58:00Z")
+        self.assertEqual(cs.empty_run_verdict(run, now=self.NOW)[:2], (2, cs.PENDING))
+
+    def test_success_with_no_jobs_is_fine(self):
+        self.assertEqual(cs.empty_run_verdict(self.wf_run(conclusion="success"), now=self.NOW)[0], 0)
+
+    def test_main_reads_the_run_object_when_the_run_has_no_jobs(self):
+        def api(path):
+            return {"jobs": []} if path.endswith("/jobs") else self.wf_run()
+        buf = io.StringIO()
+        with unittest.mock.patch("sys.stdout", buf):
+            code = cs.main(["--run", "1"], api=api)
+        self.assertEqual(code, 1)
+        self.assertIn("without creating a single job", buf.getvalue())
+
+    def test_unreadable_run_object_falls_back_to_no_answer(self):
+        def api(path):
+            if path.endswith("/jobs"):
+                return {"jobs": []}
+            raise RuntimeError("404")
+        buf = io.StringIO()
+        with unittest.mock.patch("sys.stdout", buf):
+            code = cs.main(["--run", "1"], api=api)
+        self.assertEqual(code, 2)
+        self.assertIn("no jobs found", buf.getvalue())
+
+    def test_run_json_beside_from_json(self):
+        with tempfile.TemporaryDirectory() as d:
+            jobs, run = os.path.join(d, "jobs.json"), os.path.join(d, "run.json")
+            with open(jobs, "w") as fh:
+                json.dump({"total_count": 0, "jobs": []}, fh)
+            with open(run, "w") as fh:
+                json.dump(self.wf_run(), fh)
+            buf = io.StringIO()
+            with unittest.mock.patch("sys.stdout", buf):
+                code = cs.main(["--from-json", jobs, "--run-json", run, "--json"])
+        self.assertEqual(code, 1)
+        self.assertEqual(json.loads(buf.getvalue())["verdict"], cs.STARVED)
+
+
 class Fetch(unittest.TestCase):
     def test_run_id_asks_for_every_job_in_the_run(self):
         api = unittest.mock.Mock(return_value={"jobs": []})

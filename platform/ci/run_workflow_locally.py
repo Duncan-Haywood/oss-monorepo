@@ -34,15 +34,17 @@ each step's `working-directory`, and reports which passed.
     python3 platform/ci/run_workflow_locally.py doc-refs-ci prompts-ci   # several, in turn
     python3 platform/ci/run_workflow_locally.py --list priv-portfolio-pages.yml
 
-Under an agent harness a run still going after 100 s detaches and prints
-its log path and a `wait_for.py` line (exit 3); `--foreground` stays attached.
+Under an agent harness a run still going after 100 s prints its detached
+log path and a `wait_for.py` line, then keeps relaying until it ends and
+exits with its real code; `--foreground` skips the detached child.
 A sweep exits 0 when every selected workflow passed, 1 when a step failed
 (or the checkout moved, or nothing was selected), and 5 (NO_VERDICT) when
 nothing failed but a workflow ran out of budget or stopped after a skipped
 step: not a pass, and not a failure either. On a content-only diff (nothing
 under platform/, portfolio/, .github/ or prompts/ but run records) it leaves
 portfolio-pages and portfolio-validate (~13 min here, ~4 on CI) to the pull
-request's CI and exits 5; `--full` runs them (when CI is starved).
+request's CI and exits 5, still running platform/pages' per-page tests (~1 min,
+`page_checks`); `--full` runs them (when CI is starved).
 
 `--for-changes` and `--tree` ask different questions and the difference
 matters. The first is "is my diff sound?" and on a clean checkout it
@@ -190,7 +192,34 @@ MUTATING = [
     (re.compile(r"\brm\s+-rf\s+/(?!tmp)"), "rm -rf outside /tmp"),
 ]
 
+# Steps that only shape CI's throwaway checkout. Run against a session's own
+# clone they do harm, so they are skipped (not refused: the job still runs, and
+# the steps after them read the full tree, a superset of what CI reads).
+# price-claims-ci.yml narrows its checkout with `git sparse-checkout set`
+# (2026-11-28); run here, that hid 86% of the session's clone, `.github/`
+# included, until `git sparse-checkout disable`.
+CHECKOUT_ONLY = [
+    (re.compile(r"\bgit\s+sparse-checkout\s+(set|add|init|reapply)\b"),
+     "narrows CI's checkout with git sparse-checkout; here it would hide most of this clone"),
+]
+
+
+def checkout_only(step: Step) -> str | None:
+    for pattern, why in CHECKOUT_ONLY:
+        if pattern.search(step.run):
+            return why
+    return None
+
 EXPRESSION = re.compile(r"\$\{\{")
+
+# A CI job may narrow its own throwaway clone (`git sparse-checkout set` in a `run:` step). Run here,
+# the same step narrows the session's checkout, and every later step and tool call finds files
+# missing. On 2026-11-28 price-claims-ci's "Check out each venture with a plan catalog" step did
+# that to a session's whole tree (docs/history/cmmc-worker-cold-start-perf-2026-11-28.md). Such a
+# step is skipped, not refused: the job's later steps then read the full tree, a superset of what
+# the sparse clone holds, so their verdicts still count (`narrows` keeps them out of the
+# "failed after a skipped step" downgrade).
+NARROWS_CHECKOUT = re.compile(r"\bgit\s+sparse-checkout\s+(set|add|init|reapply)\b")
 
 # The progress line is written in two halves -- the step's label before it
 # runs, flushed, and the verdict after -- and that is a fix rather than a
@@ -717,6 +746,8 @@ class Step:
         self.workdir = workdir
         self.status = "pending"   # ok | failed | unrun | skipped | refused
         self.reason = ""
+        # True on a step skipped because it would narrow this checkout (NARROWS_CHECKOUT).
+        self.narrows = False
         # Set on an `unrun` step: the module, binary or credential that was not
         # found, so the report can name what to supply rather than only that it
         # failed. `missing_kind` decides whether the advice is "install" or
@@ -1020,6 +1051,11 @@ def collect(workflow: dict, only: set | None = None) -> tuple[list[Step], list[s
                     or EXPRESSION.search(env_text)):
                 step.status = "skipped"
                 step.reason = "contains a ${{ }} expression this cannot evaluate"
+            elif NARROWS_CHECKOUT.search(command):
+                step.status = "skipped"
+                step.narrows = True
+                step.reason = ("would narrow this checkout (git sparse-checkout); "
+                               "later steps read the full tree instead")
             steps.append(step)
     return steps, skipped
 
@@ -1655,6 +1691,11 @@ def _decode(data) -> str:
 def execute(step: Step, timeout: int) -> None:
     if step.status == "skipped":
         return
+    why = checkout_only(step)
+    if why:
+        step.status = "skipped"
+        step.reason = why
+        return
     mutation = screen(step)
     if mutation:
         step.status = "refused"
@@ -1675,9 +1716,12 @@ def execute(step: Step, timeout: int) -> None:
 
     start = time.monotonic()
     try:
+        # The step's script goes to bash as one argv entry (`bash -c <script>`),
+        # what `shell=True, executable=SHELL` did, without handing Python's
+        # shell-string path a command (code-scanning #1563).
         done = subprocess.run(
-            step.run, shell=True, cwd=cwd, capture_output=True,
-            text=True, timeout=timeout, executable=SHELL, env=env,
+            [SHELL, "-c", step.run], cwd=cwd, capture_output=True,
+            text=True, timeout=timeout, env=env,
         )
     except subprocess.TimeoutExpired as e:
         step.status = "failed"
@@ -1938,7 +1982,7 @@ def run_steps(steps, timeout, budget: int | None = None) -> None:
                 step.missing_kind = "after-skip"
                 step.reason = (f"failed after '{skipped_in_job[step.job]}' was skipped; "
                                f"it may only lack that step's output ({step.reason})")
-            if step.status == "skipped":
+            if step.status == "skipped" and not step.narrows:
                 skipped_in_job.setdefault(step.job, step.name)
             print(f"[{STATUS_MARK[step.status]:6}] ({step.seconds:.1f}s)",
                   flush=True)
@@ -1977,7 +2021,7 @@ NOTHING_RAN = 6
 # and some twenty run records in two days had to read the log to learn that
 # nothing had failed ("an exit code that separates 'failed' from
 # 'unverifiable here' would save a reading pass"). 5, not 2 or 3: 2 is a
-# usage error and 3 is HANDED_OFF.
+# usage error and 3 was HANDED_OFF (no longer returned, see HANDOFF_S).
 NO_VERDICT = 5
 
 
@@ -2189,11 +2233,11 @@ def run_for_changes(args) -> int:
             print(POST_PRECHECK_STOP, flush=True)
             return 1
 
+    blank = []
     if not args.list and not getattr(args, "no_record_check", False):
         blank = blank_records(changed)
         if blank:
-            print(RECORD_PRECHECK_STOP.format(paths=", ".join(blank)), flush=True)
-            return 1
+            print(RECORD_PRECHECK_NOTE.format(paths=", ".join(blank)), flush=True)
 
     if not args.list and not getattr(args, "no_browser_sweeps", False):
         code, output = browser_sweep_precheck(changed)
@@ -2225,21 +2269,99 @@ def run_for_changes(args) -> int:
         rc = 0  # nothing cheap was selected; the deferral below is the verdict
     else:
         rc = _run_selected(args, selected, held, changed=changed)
+    # page_checks() runs every platform/pages test but the two whole-site
+    # builds, a superset of deferred_page_checks()'s PAGE_CHECKS. PR #20119
+    # and PR #20125 landed both on 2026-11-28, so a page diff ran those seven
+    # files twice; the narrow slice now runs only when the wide one gave no
+    # verdict (--no-page-checks, or it timed out).
+    covered = False
+    if ("priv-portfolio-pages.yml" in deferred and not args.list
+            and not getattr(args, "no_page_checks", False)):
+        pc = page_checks()
+        covered = pc in (0, 1)
+        if pc == 1 or (pc and rc == 0):
+            rc = pc
     if deferred and not args.list:
         print(f"  Not a clean sweep: {', '.join(deferred)} deferred to the pull "
               "request's CI (content-only diff). Its green check runs are their "
               "verdict; if CI is starved, re-run with --full.", flush=True)
         if rc == 0:
             rc = NO_VERDICT
+    if "priv-portfolio-pages.yml" in deferred and not args.list and not covered:
+        rc = deferred_page_checks(changed) or rc
     if not args.list and not getattr(args, "no_research_tests", False):
         rc = research_tests(changed) or rc
+    note = quality_touched_note(changed)
+    if note:
+        print(note, flush=True)
+    if blank and rc:
+        print(RECORD_PRECHECK_END.format(paths=", ".join(blank)), flush=True)
     return rc
+
+
+# Fixes made outside a quality round seldom record `fixed_by`, so the fix queue
+# kept offering defects a product or red-team PR had already closed (the most
+# repeated doc friction, 2026-11-25 to 27: seven sessions). The sweep names the
+# open defects in the subjects the diff touches, once, while the session that
+# made the change can still say which it fixed. Informational; never fails.
+def quality_touched_note(changed, repo: str = REPO) -> str:
+    """Lines from quality_metrics.touched for `changed`, or '' (none, or any error)."""
+    try:
+        here = os.path.join(repo, "platform", "ci")
+        if here not in sys.path:
+            sys.path.insert(0, here)
+        import quality_audit
+        import quality_metrics
+        from pathlib import Path
+        audits = quality_audit.load_audits(Path(repo) / "portfolio" / "quality" / "audits")
+        return "\n".join(quality_metrics.touched_lines(quality_metrics.touched(audits, changed)))
+    except Exception:  # noqa: BLE001 - a hint must not break the sweep
+        return ""
 
 
 # No workflow runs a research project's own tests (research-ci.yml builds the
 # homepage and checks programmes), so a research PR was green whatever its
 # suite did. A sweep runs the suites of the projects the diff touches, with an
 # interpreter pyenv.py finds (run_research_tests.py's docstring has the why).
+# Deferring priv-portfolio-pages.yml on a content-only diff also deferred
+# the few site checks a new venture page trips: the 160-character description
+# cap, the 70-character title cap and the stale llms-answers.txt. Five run
+# records from 2026-11-25 to 11-28 (friction_rank.py --live) report a page
+# that passed --for-changes and failed `Test the site builder` in CI. Those
+# checks are run_venture_tests.py's PAGE_CHECKS and take about 7 s here
+# (2026-11-28), so they run whenever the deferral leaves them out.
+PAGE_SUFFIXES = (".html", ".css")  # run_venture_tests.py gates PAGE_CHECKS the same way
+
+
+def deferred_page_checks(changed, repo: str = REPO) -> int:
+    """Run PAGE_CHECKS for a diff that ships pages; 0 when none apply, else node's exit code."""
+    if not any(p.endswith(PAGE_SUFFIXES) and not p.startswith("prompts/runs/")
+               for p in changed):
+        return 0
+    pages = os.path.join(repo, "platform", "pages")
+    sys.path.insert(0, os.path.join(repo, "platform", "ci"))
+    try:
+        from run_venture_tests import PAGE_CHECKS
+    except ImportError:
+        return 0
+    finally:
+        sys.path.pop(0)
+    present = [n for n in PAGE_CHECKS if os.path.isfile(os.path.join(pages, n))]
+    if not present:
+        return 0
+    print(f"site page checks ({len(present)} files, ~7 s; the cheap slice of the "
+          "deferred priv-portfolio-pages.yml):", flush=True)
+    done = subprocess.run(["node", "--test", *present], cwd=pages,
+                          capture_output=True, text=True)
+    if done.returncode:
+        print(done.stdout[-4000:] + done.stderr[-2000:], flush=True)
+        print("  FAILED: site page checks (CI's `Test the site builder` runs the same files)",
+              flush=True)
+    else:
+        print("  ok: site page checks", flush=True)
+    return done.returncode
+
+
 def research_tests(changed, repo: str = REPO) -> int:
     """Run run_research_tests.py on the diff's research projects; its exit code, 0 if none."""
     script = os.path.join(repo, "platform", "ci", "run_research_tests.py")
@@ -2320,14 +2442,22 @@ def post_precheck(changed, repo: str = REPO) -> tuple[bool, str]:
 # `promptctl record` writes a record with outcome null, and prompts-ci's
 # validate step fails on it ("fill it in before merging"). A sweep started
 # after writing the record but before filling it in ran 10 to 15 minutes to
-# report that one expected failure (doc friction on this file, 2026-11-23 and
-# 2026-11-24, three run records). The record is in the diff, so the sweep
-# checks it first and stops in under a second.
-RECORD_PRECHECK_STOP = (
-    "Stopped before the sweep: run record(s) {paths} still have outcome null, "
-    "so prompts-ci's validate step would fail on them. Fill in outcome (and "
-    "pr) first, or sweep before writing the record (--no-record-check sweeps "
-    "anyway).")
+# report that one expected failure (doc friction, 2026-11-23 and 11-24, three
+# run records). From 2026-11-24 the sweep stopped instead, but prompt.md has
+# the record filled in *after* verification, so that stop wasted the first
+# sweep and every run had to rerun with --no-record-check (doc friction on
+# this file, 2026-11-27 and 11-28, four run records). So the sweep now runs,
+# says up front which failure to expect, and says it again at the end if the
+# sweep is red. --no-record-check silences both notes.
+RECORD_PRECHECK_NOTE = (
+    "Note: run record(s) {paths} still have outcome null, so prompts-ci's "
+    "validate step will fail on them. That failure is expected: the sweep "
+    "goes on to verify everything else. Fill the record in after, then "
+    "`python3 prompts/promptctl.py validate` alone confirms it.")
+RECORD_PRECHECK_END = (
+    "  If the only failure above is prompts-ci validate naming {paths} "
+    "(outcome null), the sweep is otherwise green: fill the record in and "
+    "rerun `python3 prompts/promptctl.py validate`, not the whole sweep.")
 
 
 def blank_records(changed, repo: str = REPO) -> list[str]:
@@ -2475,6 +2605,49 @@ CONTENT_PREFIXES = ("prompts/runs/", "portfolio/flagships.yaml")
 DEFER_NOTE = ("  content-only diff (no platform/, portfolio/, .github/ or prompts/ "
               "code): deferring {names} to the pull request's CI "
               "(~4-5 min there, ~13 min here); --full runs them here.")
+
+
+# Deferring portfolio-pages whole left its per-page checks unrun as well:
+# five doc-friction reports (2026-11-25 to 28; friction_rank.py --live) had a
+# venture page PR pass --for-changes and then fail in CI, or merge and turn
+# main red, on a 160-character meta description or a stale llms.txt Answers
+# section (PR #19965). Those checks are cheap. Measured 2026-11-28 on the
+# 4-core cloud container: every platform/pages test file except the two that
+# build the whole site ran 1,869 tests in 49 s; the full suite is ~334 s. So a
+# deferred sweep still runs that subset, and only the whole-site builds wait
+# for CI. A new test file joins by default (the glob is the workflow's own).
+PAGE_CHECK_SKIP = ("build.test.mjs", "custom-domain.test.mjs")
+PAGE_CHECK_TIMEOUT_S = 300
+
+
+def page_checks(repo: str = REPO, timeout: int = PAGE_CHECK_TIMEOUT_S) -> int:
+    """Run platform/pages' fast tests (all but PAGE_CHECK_SKIP); node's exit code."""
+    pages = os.path.join(repo, "platform", "pages")
+    if not os.path.isdir(pages):
+        return 0
+    files = sorted(f for f in os.listdir(pages)
+                   if f.endswith(".test.mjs") and f not in PAGE_CHECK_SKIP)
+    if not files or not shutil.which("node"):
+        print("  page checks: node or platform/pages tests not found; not run.", flush=True)
+        return 0
+    print(f"page checks ({len(files)} platform/pages test files, ~1 min; the two "
+          f"whole-site builds, {', '.join(PAGE_CHECK_SKIP)}, stay with CI; "
+          "--no-page-checks skips):", flush=True)
+    try:
+        done = subprocess.run(["node", "--test", *files], cwd=pages, capture_output=True,
+                              text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        print(f"  page checks: ran past {timeout} s; no verdict.", flush=True)
+        return NO_VERDICT
+    lines = done.stdout.splitlines()
+    failing = [ln for ln in lines if ln.startswith("not ok ")]
+    for ln in failing[:20]:
+        print(f"  {ln}", flush=True)
+    summary = [ln for ln in lines if ln.startswith(("# pass", "# fail"))]
+    print(f"  page checks: {'ok' if done.returncode == 0 else 'FAIL'} "
+          f"({', '.join(s[2:] for s in summary) or 'no summary'}); re-run one with "
+          "`node --test <file>` in platform/pages.", flush=True)
+    return 0 if done.returncode == 0 else 1
 
 
 def is_content(path: str) -> bool:
@@ -2704,6 +2877,26 @@ def checkout_drift(before, after) -> str | None:
     return f"tracked files changed while the sweep ran{same_head}{where}" + born_hint(before, after)
 
 
+# The "do not edit the checkout" warning used to appear only in the hand-off
+# note, 100 s in, after a run had already edited, formatted or merged into the
+# checkout. Seven doc-friction reports (2026-11-26..27; friction_rank clusters
+# on this file and cloud-session.md) asked for it before the sweep starts, and
+# two lost a step that reads `git status` (D1 migration drift) to a new file
+# not yet committed. One line at the start costs nothing to read.
+def start_note(checkout: str, n: int, before=None) -> str:
+    """The line printed before a sweep: what it reads and what voids it."""
+    loose = len(getattr(before, "untracked", {}) or {})
+    extra = (f" {loose} untracked file(s) now: steps that read `git status` "
+             "(migration drift checks) fail on them until they are committed."
+             if loose else "")
+    return (f"Sweeping {n} workflow(s) over {checkout} as it stands: until the "
+            "last one ends, editing, formatting or merging into tracked files "
+            "there voids the later verdicts; committing files already written "
+            "is fine. Merge main first, and write new files (the run record) before "
+            "starting or after it ends."
+            + extra)
+
+
 def born_hint(before, after) -> str:
     """A sentence when every moved path was created after the sweep started.
 
@@ -2799,6 +2992,7 @@ def _run_selected(args, selected, held, absent=(), changed=()) -> int:
         return 0
 
     before = checkout_fingerprint(with_untracked=True)
+    print(start_note(REPO, len(selected), before), flush=True)
 
     failures, out_of_budget, after_skip, ci_only = [], [], [], []
     failed_steps = []
@@ -2924,11 +3118,23 @@ def _run_selected(args, selected, held, absent=(), changed=()) -> int:
 # run and starting again with run_in_background. Instead of one more line in
 # the always-read guides, the tool does it: under an agent harness (CLAUDECODE
 # set, stdout not a terminal) it runs itself as a detached child writing a log,
-# relays that log for HANDOFF_S seconds and, if the child is still running,
-# says where the log is and exits HANDED_OFF. A run that ends inside the window
-# reads exactly as before, exit code included. --foreground turns it off.
+# relays that log and, if the child is still running after HANDOFF_S seconds,
+# says where the log is. A run that ends inside the window reads exactly as
+# before, exit code included. --foreground turns it off.
+#
+# Until 2026-11-26 the parent then exited HANDED_OFF (3). That broke the call
+# the guides recommend: started with run_in_background, the outer call ended at
+# 100 s with exit 3, its completion notice fired early and a second wait on the
+# detached log was needed (friction_rank cluster 9, two sessions on
+# 2026-11-26). The harness by then also moves a foreground call that outlasts
+# its timeout to the background instead of killing it (checked 2026-11-26: a
+# 5 s timeout on a 60 s python call was backgrounded, not cut off). So the
+# parent now prints the note and keeps relaying until the child ends, returning
+# the child's own code: a background call finishes once, with the real verdict,
+# and a foreground call that is cut off still leaves the detached child and the
+# note saying how to wait for it.
 HANDOFF_S = 100
-HANDED_OFF = 3
+HANDED_OFF = 3  # kept for readers of old logs; handoff() no longer returns it
 CHILD_ENV = "RUN_WORKFLOW_LOCALLY_CHILD"
 DONE_PREFIX = "DONE exit "
 
@@ -2947,12 +3153,27 @@ def wants_handoff(argv, environ=None, isatty=None) -> bool:
         return False
 
 
+def checkout_of(argv) -> str:
+    """The checkout a run on `argv` reads: its --repo-root, else this one.
+
+    The hand-off note said "do not change tracked files here" with no path, so
+    two runs pointing --repo-root at private-monorepo (2026-11-26) could not
+    tell whether their oss-monorepo edits were safe (they are)."""
+    for i, arg in enumerate(argv):
+        if arg.startswith("--repo-root="):
+            return os.path.abspath(os.path.expanduser(arg.split("=", 1)[1]))
+        if arg == "--repo-root" and i + 1 < len(argv):
+            return os.path.abspath(os.path.expanduser(argv[i + 1]))
+    return REPO
+
+
 def handoff(argv, window=HANDOFF_S, out=None, clock=time.monotonic,
             nap=time.sleep, cmd=None) -> int:
     """Run this script on `argv` as a detached child and relay its log.
 
-    Returns the child's exit code when it ends inside `window` seconds, else
-    HANDED_OFF after printing the log path and how to wait for it."""
+    Returns the child's exit code. Past `window` seconds it first prints the
+    log path and how to wait for it, in case this call is cut off, then keeps
+    relaying (see the note above HANDOFF_S)."""
     out = sys.stdout if out is None else out
     fd, log = tempfile.mkstemp(prefix="run_workflow_locally-", suffix=".log")
     env = dict(os.environ, **{CHILD_ENV: "1", "PYTHONUNBUFFERED": "1"})
@@ -2961,7 +3182,7 @@ def handoff(argv, window=HANDOFF_S, out=None, clock=time.monotonic,
             cmd or [sys.executable, os.path.abspath(__file__), *argv],
             stdout=fh, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
             env=env, start_new_session=True)
-    pos, end = 0, clock() + window
+    pos, end, noted = 0, clock() + window, False
 
     def relay():
         nonlocal pos
@@ -2979,22 +3200,26 @@ def handoff(argv, window=HANDOFF_S, out=None, clock=time.monotonic,
         relay()
         if code is not None:
             return code
-        if clock() >= end:
+        if not noted and clock() >= end:
+            noted = True
             out.write(
                 f"\n[handed off] Still running after {window} s, detached so a "
                 f"foreground tool call cannot cut it off (pid {child.pid}).\n"
                 f"  Log: {log}\n"
+                "  This call keeps relaying the log and exits with the run's "
+                "own code. If it is cut off, the run goes on:\n"
                 f"  Wait: python3 platform/ci/wait_for.py {log} --timeout 110 "
                 "(repeat until it exits 0, or start it with run_in_background "
                 "--timeout 3600); the last line reads 'DONE exit <code>'.\n"
-                "  Until then, do not change tracked files here: an edit voids "
+                f"  Until then, do not change tracked files in {checkout_of(argv)} "
+                "(the checkout its steps read; edits in any other checkout are "
+                "safe): an edit there voids "
                 "every workflow still to finish. Committing files that were "
                 "already written when this started is fine (it changes no byte "
                 "a step reads); committing one created since, such as a new run "
                 "record, is an edit.\n"
                 "  Pass --foreground to run attached instead.\n")
             out.flush()
-            return HANDED_OFF
         nap(1)
 
 
@@ -3057,14 +3282,18 @@ def _main(argv=None) -> int:
                          "fails check_post_frontmatter (by default the sweep "
                          "stops first; see POST_PRECHECK_STOP)")
     ap.add_argument("--no-record-check", action="store_true",
-                    help="with --for-changes: sweep even when a changed run "
-                         "record still has outcome null (see RECORD_PRECHECK_STOP)")
+                    help="with --for-changes: leave out the note that a changed "
+                         "run record's outcome is still null (see RECORD_PRECHECK_NOTE)")
     ap.add_argument("--full", action="store_true",
                     help="with --for-changes on a content-only diff (no "
                          "platform/, portfolio/, .github/ or prompts/ code): "
                          "run the heavy workflows too (portfolio-pages, "
                          "portfolio-validate) instead of deferring them to "
                          "the PR's CI; use it when CI is starved")
+    ap.add_argument("--no-page-checks", action="store_true",
+                    help="with --for-changes on a content-only diff: skip the "
+                         "fast platform/pages tests run when portfolio-pages is "
+                         "deferred (see PAGE_CHECK_SKIP)")
     ap.add_argument("--no-browser-sweeps", action="store_true",
                     help="with --for-changes: skip the venture browser sweeps "
                          "(venture_sweeps.py) run on the ventures the diff touches")
@@ -3083,7 +3312,8 @@ def _main(argv=None) -> int:
     ap.add_argument("--foreground", action="store_true",
                     help="never hand a long run to the background (see "
                          "HANDOFF_S); the default under an agent harness is "
-                         "to detach after 100 s and print the log path")
+                         "to print a detached log path after 100 s and keep "
+                         "relaying it")
     args = ap.parse_args(argv)
 
     if args.repo_root:
