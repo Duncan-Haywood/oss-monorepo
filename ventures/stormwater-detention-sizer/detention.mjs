@@ -221,6 +221,33 @@ export function outletFlow(h, outlet) {
     weirFlow(h, outlet.weirCrest ?? Infinity, outlet.weirLength ?? 0, outlet.cw ?? 3.33, weirContractions(outlet.weirType));
 }
 
+// outletFlow with everything that does not depend on h worked out once: the
+// routing calls the rating tens of thousands of times per route and about 80
+// routes per sizing, and building the orifice's closure and area on every call
+// was most of a Calculate (docs/history/stormwater-detention-sizer-tests-perf-2026-12-03.md).
+// Same operations in the same order, so the same doubles as outletFlow;
+// detention.test.mjs pins the two against each other.
+export function outletRating(outlet) {
+  const d = outlet.orificeDiameter, cd = outlet.cd ?? 0.6;
+  const crest = outlet.weirCrest ?? Infinity, length = outlet.weirLength ?? 0, cw = outlet.cw ?? 3.33;
+  const contractions = weirContractions(outlet.weirType);
+  const cdArea = d > 0 ? cd * ((Math.PI * d * d) / 4) : 0;
+  const halfD = d / 2;
+  const atCrown = d > 0 ? cdArea * Math.sqrt(2 * G * (d - halfD)) : 0;
+  const shrink = 0.1 * contractions, halfL = length / 2;
+  return (h) => {
+    let q = 0;
+    if (h > 0 && d > 0) q = h >= d ? cdArea * Math.sqrt(2 * G * (h - halfD)) : atCrown * (h / d) ** 1.5;
+    let w = 0;
+    if (!(length <= 0 || h <= crest)) {
+      const head = h - crest;
+      const eff = contractions === 0 ? length : Math.max(length - shrink * head, halfL);
+      w = cw * eff * head ** 1.5;
+    }
+    return q + w;
+  };
+}
+
 // --- routing --------------------------------------------------------------------
 
 // Storage-indication routing of a step-mean inflow series. storage(h) and
@@ -234,7 +261,7 @@ export function outletFlow(h, outlet) {
 // meets or exceeds, so the stage, and the outflow with it, can only fall.
 // The sizing searches read nothing but the peak, and the drain is most of
 // the steps (10,000 of 11,000 for a 200 x 100 ft basin), so this is where
-// their time went (docs/history/stormwater-detention-tests-perf-2026-12-01.md;
+// their time went (docs/history/stormwater-detention-sizer-tests-perf-2026-12-01.md;
 // detention.test.mjs pins the peak against the full route).
 export function route(inflow, dtMin, storage, outflow, { maxStage = 1e4, drainSteps = 20000, peakOnly = false } = {}) {
   const dt = dtMin * 60;
@@ -246,13 +273,21 @@ export function route(inflow, dtMin, storage, outflow, { maxStage = 1e4, drainSt
     const iNow = k < inflow.length ? inflow[k] : 0;
     const rhs = prevIn + iNow + (2 * s) / dt - o;
     let lo = 0, hi = Math.max(1, h * 2);
-    const f = (x) => (2 * storage(x)) / dt + outflow(x) - rhs;
-    while (f(hi) < 0) { hi *= 2; if (hi > maxStage) break; }
+    // below(x) is f(x) < 0 for f(x) = 2 S(x)/dt + O(x) - rhs. The outflow is
+    // never negative, so once 2 S(x)/dt alone reaches rhs, the rounded sum
+    // does too and f(x) < 0 is false: the outflow need not be computed. It is
+    // the costly half (a square root and a power), and this skips it for most
+    // of the upper half of every bisection, with the same answer to the bit.
+    const below = (x) => {
+      const a = (2 * storage(x)) / dt;
+      return a >= rhs ? false : a + outflow(x) - rhs < 0;
+    };
+    while (below(hi)) { hi *= 2; if (hi > maxStage) break; }
     for (let it = 0; it < 80; it++) {
       const mid = (lo + hi) / 2;
       // Once an iteration leaves lo and hi as they were, every later one
       // computes the same mid and does the same: stop, the answer is the same.
-      if (f(mid) < 0) { if (lo === mid) break; lo = mid; } else { if (hi === mid) break; hi = mid; }
+      if (below(mid)) { if (lo === mid) break; lo = mid; } else { if (hi === mid) break; hi = mid; }
     }
     h = rhs <= 0 ? 0 : (lo + hi) / 2;
     s = storage(h);
@@ -400,7 +435,7 @@ export function size(p) {
   });
 
   const outlet = { orificeDiameter: 0, weirCrest: Infinity, weirLength: 0, cd: p.cd, cw: p.cw, weirType: p.weirType };
-  const runWith = (o, st, peakOnly = false) => route(st.post.flow, p.dtMin, S, (h) => outletFlow(h, o), { peakOnly });
+  const runWith = (o, st, peakOnly = false) => route(st.post.flow, p.dtMin, S, outletRating(o), { peakOnly });
 
   // stage 1: orifice on the small storm
   const s1 = storms[0];

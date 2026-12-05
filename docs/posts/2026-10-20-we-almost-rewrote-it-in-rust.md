@@ -443,6 +443,24 @@ A new test fails if the code starts looking for a file the checkout leaves
 out, so the shortcut cannot quietly skip a tool. Notes:
 [`docs/history/ci-perf-2026-12-01-sibling-links-sparse.md`](/docs/history/ci-perf-2026-12-01-sibling-links-sparse.md).
 
+## 2026-12-03: a pond sizer that worked out the same constant millions of times
+
+The stormwater detention sizer finds an outlet by trial: it routes the storm
+through the pond about 83 times, and every routing step searches for the
+water level, asking "how much flows out at this depth?" about 55 times.
+That adds up to several million questions per click on Calculate. Each
+answer rebuilt the outlet's area and a small helper function from scratch.
+Working those out once per outlet saved a fifth of the time. The bigger
+win was noticing that half of the questions didn't need an answer at all.
+When the water stored at a trial depth is already too much, adding outflow
+(never negative) can only make it more too much, so the search can move on
+without computing the outflow, the expensive square-root-and-power half.
+Calculate went from 345 ms to 170 ms on the page's example, and the test
+suite from 19.1 s to 11.4 s. Same answers was checked strictly: 4.2 MB of
+results and CSV for seven different sites came out byte-identical, and a new
+test pins the faster outlet formula against the original, bit for bit. Notes:
+[`docs/history/stormwater-detention-sizer-tests-perf-2026-12-03.md`](/docs/history/stormwater-detention-sizer-tests-perf-2026-12-03.md).
+
 ## The general lesson
 
 "Rewrite it in Rust" assumes the time goes into your own code, running

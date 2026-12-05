@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   runoffDepth, idfIntensity, alternatingBlock, excessIncrements, triangularUH, convolve, hydrograph,
-  pondStorage, pondArea, orificeFlow, weirFlow, weirEffectiveLength, outletFlow, route, analyze, parseInput, sampleInput, reportCsv, CFS_HR_PER_INCH_SQMI,
+  pondStorage, pondArea, orificeFlow, weirFlow, weirEffectiveLength, outletFlow, outletRating, route, analyze, parseInput, sampleInput, reportCsv, CFS_HR_PER_INCH_SQMI,
   nrcsCumulativeFraction, nrcsHyetograph, patternOf,
 } from "./detention.mjs";
 import { NRCS_24H } from "./nrcs-distributions.mjs";
@@ -277,6 +277,24 @@ test("contracted weir by Francis, by hand: L' = L - 0.2 H for two end contractio
   // the rating still rises with stage far past the L/2 floor
   let prev = 0;
   for (let h = 1.01; h < 20; h += 0.37) { const q = weirFlow(h, 1, 0.5, 3.33, 2); assert.ok(q > prev, `rising at ${h}`); prev = q; }
+});
+
+test("outletRating gives outletFlow's exact doubles (the routing uses the rating)", () => {
+  const outlets = [
+    { orificeDiameter: 0.29, weirCrest: 2.1, weirLength: 1.7, cd: 0.6, cw: 3.33, weirType: "contracted" },
+    { orificeDiameter: 0.29, weirCrest: 2.1, weirLength: 1.7, cd: 0.61, cw: 3.1, weirType: "suppressed" },
+    { orificeDiameter: 0.5 },
+    { orificeDiameter: 0, weirCrest: 1, weirLength: 2 },
+    { orificeDiameter: 1.3, weirCrest: 0.4, weirLength: 0.05 },
+    { orificeDiameter: 0.01, weirCrest: Infinity, weirLength: 0 },
+  ];
+  for (const o of outlets) {
+    const rating = outletRating(o);
+    for (const h of [-1, 0, 1e-9, 0.004, 0.145, 0.29, 0.29 + 1e-12, 0.4, 0.65, 1, 2.1, 2.1000001, 2.5, 5.3, 40, 1e4]) {
+      assert.equal(Object.is(rating(h), outletFlow(h, o)), true, `${JSON.stringify(o)} at h = ${h}`);
+    }
+    for (let h = 0; h < 12; h += 0.0137) assert.equal(rating(h), outletFlow(h, o), `${JSON.stringify(o)} at h = ${h}`);
+  }
 });
 
 test("a contracted weir must be longer than a suppressed one for the same allowable", () => {
