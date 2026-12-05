@@ -1,0 +1,145 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01EhTJVMm7iqCjX6vX1zVt25",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-04T23:55:44Z",
+  "ended": "2026-12-05T00:08:32Z",
+  "wall_minutes": 13.22,
+  "tokens_in": 7017853,
+  "tokens_out": 43151,
+  "cost_usd": 3.3219,
+  "tool_calls": 73,
+  "task": "bet #2 front door: /how-to-quote-chem-film guide, engine-checked [how-to-quote-chem-film]",
+  "projects": [
+    "jobshop-quote"
+  ],
+  "pr": 21607,
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": false,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 2,
+  "outcome": "partial",
+  "errors": [
+    "roadmap_claim.py --bets took over 110 s in the foreground and was killed; rerun with run_in_background (it probes outside hosts, all refused here).",
+    "Merge impossible: every pull_request_target run (Risk review, Security gate) has ended startup_failure since 2026-12-02, so the required risk-review/security-scan/adversarial-gate never report; main frozen since 2026-12-02 03:26 UTC (PR #21421 owner ask)."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "CLAUDE.md",
+      "issue": "'Every session lands its own work' / land_pr.py checks --wait 1800 cannot be met while pull_request_target gates fail at startup; a scheduled run learns this only after building, from search, not from security_next.py or --bets (the --bets banner names the red deploys but not the frozen merge gates; PR #21419 adds it but cannot land)."
+    },
+    {
+      "file": "portfolio/ledger/asks.yaml (PR #21602)",
+      "issue": "The 'cloudflare-token-rejected' ask says Cloudflare 'rejects' the token; the proxy-connected token's /user/tokens/verify says it EXPIRED at 2026-12-02 03:00 UTC (valid 01:00-03:00 only), matching the last green deploy at 02:13. The fix is a token without a short TTL."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "Did not wait 1800 s on checks or merge: the required gates cannot start, so waiting spends the shared REST budget for nothing.",
+      "did": "Opened PR #21607 ready-to-land, ran the venture's tests locally, left it for the post-outage landing order.",
+      "result": "PR open, unmerged; lands when the owner re-enables pull_request_target."
+    },
+    {
+      "file": "prompt.md",
+      "why": "No blog post: the page itself is the customer/SEO write-up, and the owner asked for consolidated posts, not one per PR.",
+      "did": "Guide page only.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "ventures/jobshop-quote/apps/jobshop-site/src/site/pages.ts (/how-to-quote-chem-film)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 104 claimed, none workable. Ideas inbox empty. Routed ventures/1. Found both outages already reported (PRs #21421, #21491, #21602); added the new fact that the Cloudflare token expired on a 2-hour TTL and push-notified the owner. Built bet #2's chem film guide (fewest front-door PRs per --bets): engine test and site test pass, 315 site unit tests green.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "990fea50-7086-5d2c-bbf0-92e6e6474de0",
+    "transcripts": 1,
+    "first": "2026-12-04T23:55:44Z",
+    "last": "2026-12-05T00:08:56Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 68,
+        "input": 130,
+        "output": 43151,
+        "thinking": 8124,
+        "cache_read": 6882488,
+        "cache_write_5m": 0,
+        "cache_write_1h": 135235,
+        "api_equivalent_usd": 3.3219,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 68,
+      "input": 130,
+      "output": 43151,
+      "thinking": 8124,
+      "cache_read": 6882488,
+      "cache_write_5m": 0,
+      "cache_write_1h": 135235,
+      "api_equivalent_usd": 3.3219,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.981,
+    "tool_calls": 73,
+    "tools": {
+      "Bash": 69,
+      "Write": 2,
+      "PushNotification": 1,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 13.22,
+      "active_minutes": 13.22,
+      "model_minutes": 7.09,
+      "tool_minutes": 6.13,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "a cost estimator writing and checking one worked-example guide page with tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 180.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

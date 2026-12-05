@@ -64,7 +64,9 @@ describe("chem film example arithmetic", () => {
     // line 0.49 × 90/60 = 73.5¢ against 0.44 × 90/60 = 66¢. The hands (96.3¢) cost more than the line.
     expect([r.rackCentsPerPart, r.finishCentsPerPart]).toEqual([68.8, 27.5]);
     if (!heavy || !light) throw new Error("two variants");
-    expect([lineCentsPerPart(EXAMPLE, heavy), lineCentsPerPart(EXAMPLE, light)]).toEqual([73.5, 66]);
+    expect([lineCentsPerPart(EXAMPLE, heavy), lineCentsPerPart(EXAMPLE, light)]).toEqual([
+      73.5, 66,
+    ]);
     expect(r.rackCentsPerPart + r.finishCentsPerPart).toBeGreaterThan(
       lineCentsPerPart(EXAMPLE, heavy),
     );

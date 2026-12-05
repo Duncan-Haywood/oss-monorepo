@@ -8,10 +8,7 @@
 // arithmetic, which the app does not compute; they are checked here against the formulas the page prints.
 import { type CostInputs, computeCost, type RateCard } from "@shared/costing";
 import { describe, expect, it } from "vitest";
-import {
-  EXAMPLE,
-  priceChemFilmExample,
-} from "../../../jobshop-site/src/site/chem-film-example";
+import { EXAMPLE, priceChemFilmExample } from "../../../jobshop-site/src/site/chem-film-example";
 
 const e = EXAMPLE;
 const ids = e.machines.map((_, i) => `m${i}`);
