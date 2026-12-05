@@ -30,13 +30,18 @@
   "tests_added": null,
   "outcome": "success",
   "errors": [
-    "First calc.mjs edit script aborted on a whitespace mismatch (no write); first new match tests used postings too short for matchPosting's posting-too-short guard; post title 9 chars over the cap."
+    "First calc.mjs edit script aborted on a whitespace mismatch (no write); first new match tests used postings too short for matchPosting's posting-too-short guard; post title 9 chars over the cap.",
+    "Pages 'test' job failed once on venture-reachability: a parallel test ran shed-designer's generator in-tree and the scanner read a truncated hub page; fixed in this PR (atomic write)."
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "portfolio/quality/README.md",
       "issue": "Domain checks for UK tax tools need GOV.UK / legislation.gov.uk, which the session proxy refuses (403); the README's served-copy fallback covers marisstella.app only, not primary sources. Recomputation fell back to recalled statute plus a sibling tool."
+    },
+    {
+      "file": "platform/pages/venture-sitemap-coverage.test.mjs",
+      "issue": "Runs generateVenturePages on the real ventures/ tree while other tests in the same node --test run scan it; non-atomic writes made venture-reachability flaky. Fixed for shed-designer's size pages; other generators may need the same."
     }
   ],
   "deviations": [
