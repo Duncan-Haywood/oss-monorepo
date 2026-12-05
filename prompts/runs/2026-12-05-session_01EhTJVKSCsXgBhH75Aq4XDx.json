@@ -28,8 +28,10 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
-  "errors": [],
+  "outcome": "partial",
+  "errors": [
+    "Merge blocked: land_pr.py merge returned HTTP 405 'Required status check \"risk-review\" is expected'. Every pull_request_target run (Risk review, Security gate; 164+ runs) has ended in startup_failure since 2026-12-02 ~22:33Z, with no jobs started; pull_request workflows run normally. main has not moved since 2026-12-02 03:26Z. Cause is outside the tree (main's priv-risk-review.yml did not change between the last success and the first failure), so it needs the owner's Actions/repository settings."
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
@@ -39,6 +41,10 @@
     {
       "file": "docs/history/bet-e2e-d1-migrations-perf-2026-11-30.md",
       "issue": "Its 'not changed' list costed Playwright's GitCommitInfo probe at 3 s (the timeout); it was 25-39 s per PR job, because git lazily fetches the base commit in the blob:none clone. Splitting a step by log timestamps found it; the step total alone hid it."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "No guidance for a required pull_request_target check that ends in startup_failure on every PR; land_pr.py checks reports 'green' (38 runs, 0 red) while the required risk-review check never exists, so the 405 only shows at merge time."
     }
   ],
   "deviations": [
@@ -54,7 +60,7 @@
     "docs/posts/2026-10-20-we-almost-rewrote-it-in-rust.md (new 2026-12-05 section)"
   ],
   "goal": null,
-  "notes": "Metric: seconds from `pnpm test:e2e` start to Playwright's `Running 10 tests` line in the payapps (browser e2e) job on pull_request runs. Before (CI, 12 green PR runs via REST job logs): 33.4-50.9 s, of which 25-39 s waited on Playwright's git-commit-info plugin (`git cat-file -e <base>` lazily fetching in the depth-1 blob:none clone; 21.86 s alone when timed by hand). Before/after locally in a fresh CI-shaped clone per run with GITHUB_ACTIONS=true and a PR event whose base the clone lacks: 38.5 s / 33.9 s -> 9.9 s / 9.8 s, 10/10 tests passing each time. Fix: captureGitInfo {commit:false, diff:false} in payapps, jobshop-quote and seller-books configs. Expected saving ~25-30 s per payapps e2e PR job; this PR's own CI job is the first after reading. Also fixed forward: jobshop-site catalogue export (stale on main), and payapps digest/ga-affidavit worker tests pinned to a fixed clock (date rot from 2026-12-05).",
+  "notes": "Metric: seconds from `pnpm test:e2e` start to Playwright's `Running 10 tests` line in the payapps (browser e2e) job on pull_request runs. Before (CI, 12 green PR runs via REST job logs): 33.4-50.9 s, of which 25-39 s waited on Playwright's git-commit-info plugin (`git cat-file -e <base>` lazily fetching in the depth-1 blob:none clone; 21.86 s alone when timed by hand). Before/after locally in a fresh CI-shaped clone per run with GITHUB_ACTIONS=true and a PR event whose base the clone lacks: 38.5 s / 33.9 s -> 9.9 s / 9.8 s, 10/10 tests passing each time. Fix: captureGitInfo {commit:false, diff:false} in payapps, jobshop-quote and seller-books configs. Expected saving ~25-30 s per payapps e2e PR job; this PR's own CI job is the first after reading. Also fixed forward: jobshop-site catalogue export (stale on main), and payapps digest/ga-affidavit worker tests pinned to a fixed clock (date rot from 2026-12-05). CI after reading on this PR's own payapps (browser e2e) job: first test at 12.5 s after step start (was 33.4-50.9 s), no GitCommitInfo line, 10 passed.",
   "corrections": [],
   "redteam": null,
   "usage": {
