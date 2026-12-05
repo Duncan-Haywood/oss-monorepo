@@ -28,15 +28,20 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "No Docker daemon in the container, so the image build could not be verified locally; CI builds it."
+    "No Docker daemon in the container, so the image build could not be verified locally; CI builds it.",
+    "Required adversarial-gate fails on PR #21687 in main's own copy: its sparse checkout omits platform/security/locks/pyyaml.txt (since #21211, 2026-12-02). Main is frozen; the PR cannot merge until an admin lands one of the open gate fixes (#21685, #21402, #21267)."
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "platform/ci/security_next.py",
       "issue": "Claimed #2027 although its whole batch (same file, same root cause) was already claimed via #1984 and fixed in open PR #21530; the claim could detect an open PR touching the alert's path and point at re-landing it."
+    },
+    {
+      "file": "prompt.md",
+      "issue": "Step 0 sent this run to a security fix while main has been frozen for 3 days by a broken required gate; nothing can land, and claiming alerts only adds to the queue of blocked PRs. The routing could check that main is frozen first."
     }
   ],
   "deviations": [
@@ -55,7 +60,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Alert #2027 is cross-spawn bundled with npm in node:22-alpine, the same root cause as #1984/#1978-#2008. PR #21530 had the fix but sat blocked. Re-landed it under the reland-21530 claim; node --test passes 137/137.",
+  "notes": "Alert #2027 is cross-spawn bundled with npm in node:22-alpine, the same root cause as #1984/#1978-#2008. PR #21530 had the fix but sat blocked. Re-landed it under the reland-21530 claim; node --test passes 137/137. PR left open and ready; merge blocked by the frozen gate. Owner notified.",
   "corrections": [],
   "redteam": null,
   "usage": {
