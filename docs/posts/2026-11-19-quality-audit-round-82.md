@@ -74,9 +74,8 @@ The paper had no reference list. It did not cite the work on scoring rules optim
 The scores above are from before these fixes. A later round re-audits.
 
 - **regex-redos-check:**
-  - Two narrow rules: a flexible bounded count of one character class directly under a repeat, and a branch that is a bounded repeat of another branch's characters.
-  - The email validator, `^(a{2,4})+$` and `^(a|a?)+$` are now errors, and new tests keep `^(a{3})+$`, `^(?:ab{2,4})+$` and `(a|b?)+c` clean.
-  - The repository's own sweep, 25,439 regexes, still finds no new errors.
+  - This round wrote two narrow rules for these shapes. Before they landed, a general exact-ambiguity check (PR #18082) replaced that approach, so the narrow rules were dropped when this round merged on 2026-12-05.
+  - With that check, the email validator, `^(a{2,4})+$` and `^(a|a?)+$` are errors, and `^(a{3})+$`, `^(?:ab{2,4})+$` and `(a|b?)+c` stay clean (checked on 2026-12-05).
   - The README lists what is still missed.
 - **greenhouse-bench-planner:**
   - A line with more than ten columns is now rejected with "write 1200, not 1,200".
