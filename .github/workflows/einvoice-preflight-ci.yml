@@ -85,6 +85,11 @@ jobs:
       # tests skip, and 128 of them never ran here (red-team finding,
       # 2026-11-11, fixed 2026-11-25). Pinned, not saved to a lockfile.
       - run: npm i --no-save --no-package-lock --ignore-scripts slimdom@4.3.5 fontoxpath@3.34.0
+      # Node's default file concurrency (cores - 1) is kept on purpose:
+      # --test-concurrency="$(nproc)" won 124 -> 101 s in a 4-core container
+      # but not on GitHub's runner, where each test got slower by as much as
+      # the extra worker overlapped (159 and 160 s against 159 s;
+      # docs/history/einvoice-preflight-tests-perf-2026-12-05.md).
       - run: node --test
 
   examples:
