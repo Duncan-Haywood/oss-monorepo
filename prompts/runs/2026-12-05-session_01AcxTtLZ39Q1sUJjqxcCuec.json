@@ -42,6 +42,10 @@
     {
       "file": "platform/ci/check_csv_formula_guard.py",
       "issue": "Its docstring said exporters were found by `toCsv`/`*Csv` names but not that only .mjs files were read; the gap was invisible from the docs and from the green check."
+    },
+    {
+      "file": "platform/ci/check_site_fresh.py",
+      "issue": "Runs inside changed-ventures on every ventures PR, so an owner-side token outage turns unrelated PRs red; PR #21592 proposes moving it off the PR gate."
     }
   ],
   "deviations": [
@@ -50,6 +54,12 @@
       "why": "No blog post: the work is a CI hardening and two test gaps, nothing a customer reads; the agent-facing write-up is the lint's docstring (dated paragraph) and the PR body.",
       "did": "Documented in check_csv_formula_guard.py's docstring.",
       "result": "Next run sees why .ts files are read and how to mark an importer-only file."
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "Merged with land_pr.py --allow-red changed-ventures: its only failure is check_site_fresh (live site 76 h stale) because priv-portfolio-pages deploy-cloudflare gets 'Authentication error [code: 10000]' on CLOUDFLARE_API_TOKEN since 2026-12-02, an owner-held secret already reported in PRs #21591/#21602/#21608/#21621. Nothing in this PR touches deploys.",
+      "did": "Verified the job log shows check_site_fresh as the sole FAIL and the deploy job's Cloudflare auth error, then merged past it.",
+      "result": "See merge."
     }
   ],
   "writeups": [
