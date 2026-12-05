@@ -48,7 +48,9 @@ export function unzip(input: ArrayBuffer | Uint8Array): Map<string, () => Promis
   const dec = new TextDecoder();
   const files = new Map<string, () => Promise<Uint8Array>>();
   for (let n = 0; n < count; n++) {
-    if (u32(b, p) !== 0x02014b50) throw new ImportError("The workbook's ZIP directory is damaged.");
+    // An entry must fit in the file; a directory that points past the end is damaged, not an empty entry.
+    if (p + 46 > b.length || u32(b, p) !== 0x02014b50)
+      throw new ImportError("The workbook's ZIP directory is damaged.");
     const flags = u16(b, p + 8);
     const method = u16(b, p + 10);
     const csize = u32(b, p + 20);
@@ -67,7 +69,7 @@ export function unzip(input: ArrayBuffer | Uint8Array): Map<string, () => Promis
         "This workbook is too large to read here (ZIP64). Save the schedule of values on its own as CSV.",
       );
     files.set(name, async () => {
-      if (u32(b, local) !== 0x04034b50)
+      if (local + 30 > b.length || u32(b, local) !== 0x04034b50)
         throw new ImportError(`The workbook entry ${name} is damaged.`);
       const start = local + 30 + u16(b, local + 26) + u16(b, local + 28);
       const data = b.subarray(start, start + csize);

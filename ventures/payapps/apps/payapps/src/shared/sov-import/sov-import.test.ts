@@ -133,6 +133,23 @@ describe("xlsx reader", () => {
     xls.set([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]);
     expect(() => unzip(xls)).toThrow(/old .xls/);
   });
+  it("calls a ZIP directory that points past the end of the file damaged", async () => {
+    // A real workbook whose directory offset is moved onto a 4-byte comment holding the entry signature:
+    // the entry's fields would lie past the end of the file, so the reader must refuse it, not invent one.
+    const good = await zip({ "a.txt": "hi" });
+    const bad = new Uint8Array(good.length + 4);
+    bad.set(good);
+    bad.set([0x50, 0x4b, 0x01, 0x02], good.length);
+    const dv = new DataView(bad.buffer);
+    const eocd = good.length - 22;
+    dv.setUint16(eocd + 8, 1, true);
+    dv.setUint16(eocd + 10, 1, true);
+    dv.setUint32(eocd + 16, good.length, true);
+    dv.setUint16(eocd + 20, 4, true);
+    expect(() => unzip(bad)).toThrow(/directory is damaged/);
+    // The untouched workbook still reads.
+    expect([...unzip(good).keys()]).toEqual(["a.txt"]);
+  });
   it("reads stored (uncompressed) entries and inline strings", async () => {
     const wb = await workbook(
       {

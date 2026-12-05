@@ -529,7 +529,8 @@ function splitRow(line: string): string[] {
         i++;
       } else if (ch === '"') quoted = false;
       else cur += ch;
-    } else if (ch === '"') quoted = true;
+    } else if (ch === '"' && cur.trim() === "") quoted = true;
+    // A quote mid-cell is text (`2" PVC`), not the start of a quoted cell that would swallow later cells.
     else if (ch === ",") {
       out.push(cur.trim());
       cur = "";

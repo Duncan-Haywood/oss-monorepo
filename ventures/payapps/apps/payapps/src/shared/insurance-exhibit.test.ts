@@ -158,6 +158,24 @@ describe("readInsuranceExhibit, edge cases", () => {
     expect(r.notes[0]).toMatch(/also gives \$2,000,000/);
   });
 
+  it("reads a limit written without a dollar sign", () => {
+    // Exhibits pasted from a table often drop the "$"; a bare amount with two thousands groups is a limit.
+    const r = readInsuranceExhibit(
+      "Commercial General Liability: 1,000,000 each occurrence / 2,000,000 general aggregate",
+    );
+    expect(req(r, "general_liability")).toMatchObject({
+      eachOccurrenceCents: M,
+      aggregateCents: 2 * M,
+    });
+  });
+
+  it("reads a tier whose amount touches the word, as a PDF with lost spaces gives it", () => {
+    const r = readInsuranceExhibit(
+      "Subcontracts$1,000,000 or less:\nCommercial General Liability: $1,000,000 each occurrence\nSubcontracts over $1,000,000:\nCommercial General Liability: $2,000,000 each occurrence",
+    );
+    expect(r.tiers).toEqual(["subcontracts up to $1,000,000", "subcontracts over $1,000,000"]);
+  });
+
   it("skips a contract-size threshold", () => {
     const r = readInsuranceExhibit(
       "For subcontracts over $500,000, Umbrella Liability of $5,000,000 each occurrence is required.",
