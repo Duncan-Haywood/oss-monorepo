@@ -51,7 +51,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Guard added (4b): ventures/payapps/apps/payapps/src/shared/xml-text.test.ts fails any PayApps source that writes '<?xml version' without importing xml-text or stripping XML-1.0-illegal characters itself. I checked it fails when wa-cpr.ts loses the import. First run: 4 writers, all green after the fix (xlsx-write already stripped them). Unverified suspicion for a run that can read L&I's schema: wa-cpr writes the WH-347 weekly 'other' deduction into <deductionHourlyAmt>; if L&I means a per-hour figure, the value is overstated by the hours worked. No open red-team defects at step 0 (1 blocked: help-keeper eval set).",
+  "notes": "Guard added (4b): ventures/payapps/apps/payapps/src/shared/xml-text.test.ts fails any PayApps source that writes '<?xml version' without importing xml-text or stripping XML-1.0-illegal characters itself. I checked it fails when wa-cpr.ts loses the import. First run: 4 writers, all green after the fix (xlsx-write already stripped them). Unverified suspicion for a run that can read L&I's schema: wa-cpr writes the WH-347 weekly 'other' deduction into <deductionHourlyAmt>; if L&I means a per-hour figure, the value is overstated by the hours worked. No open red-team defects at step 0 (1 blocked: help-keeper eval set). CI found 2 payapps worker tests red independent of this diff (real clock vs fixed dates); fixed in this PR.",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -390,6 +390,18 @@
       {
         "file": "ventures/payapps/apps/payapps/src/shared/wa-cpr.ts",
         "issue": "wa-cpr, ny-cpr and ca-ecpr XML writers passed through characters XML 1.0 cannot carry (e.g. U+000B from a Word paste in a name/address), making the whole agency upload unparseable (xmllint: PCDATA invalid Char value 11). Shared xmlText helper now replaces them with spaces; guard test over every PayApps XML writer.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21650"
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/digest.test.ts",
+        "issue": "Red on main from 2026-12-05: the daily-report gap test read the digest preview through the HTTP route, which uses the real clock, while its logs are dated mid-November; once they aged out the gaps list was empty. Now previews at the digest's fixed Monday via previewDigest(at('2026-11-23')).",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21650"
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/ga-affidavit.test.ts",
+        "issue": "Red whenever the test runs on a day whose seventh day is a weekend or federal holiday (e.g. Saturday 2026-12-05): it expected 'in 7 days' but the clock correctly says send by the business day before. The test now reads the expected days from gaClock.filing.copySendBy.",
         "patched": true,
         "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21650"
       }
