@@ -49,6 +49,15 @@ import {
   EXAMPLE as CAST_EXAMPLE,
   priceCastingsExample,
 } from "./castings-example";
+import {
+  EXAMPLE as CF_EXAMPLE,
+  type CfBreak,
+  type CfLoadCheck,
+  type CfVariantResult,
+  lineCentsPerPart as cfLineCentsPerPart,
+  largestQuantityInLoads as largestQuantityInCfLoads,
+  priceChemFilmExample,
+} from "./chem-film-example";
 import { appLink, CMMC_SITE_URL, CONTACT_EMAIL, type Launch, PUBLISHER, SITE_NAME } from "./config";
 import { EXAMPLE as CYCLE_EXAMPLE, cycleTimeExample, DEEP_HOLE_RATIO } from "./cycle-time-example";
 import {
@@ -3400,7 +3409,9 @@ export function anodizingGuidePage(ctx: RenderContext): Html {
     <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
     <p>For anodizing sent out to a vendor with a lot minimum rather than done in house, see
     <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote outside
-    processing</a>; for the parts before they are anodized,
+    processing</a>; for chem film (chromate conversion) on aluminum, racked on the same kind of line
+    with no current, <a class="link" href="${href(ctx, "/how-to-quote-chem-film")}">how to quote chem
+    film</a>; for the parts before they are anodized,
     <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to quote a CNC machining
     job</a> and <a class="link" href="${href(ctx, "/how-to-quote-deburring")}">how to quote
     deburring</a>; for small parts plated in a barrel and priced per hundred,
@@ -4188,6 +4199,274 @@ export function blackOxideGuidePage(ctx: RenderContext): Html {
   </div>
 </section>
 ${ctaBand(ctx, "Quote your next black oxide job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches chem film shops and machine shops with their own line make ("how to
+ * quote chem film", "chem film price per part", "alodine cost", "chromate conversion coating price per
+ * rack"). Method plus one made-up job of machined 6061 aluminum plates: the area, parts per rack and per
+ * load by count (no current, so no rectifier limit), racking by hand, each part's share of a load
+ * through the line, the bath check and first-piece check as setups, chemistry per part, the certificate
+ * per lot, priced in ./chem-film-example with a longer and a shorter dip to the cent the app's costing
+ * engine gives (apps/jobshop-quote/test/unit/site-chem-film-example.test.ts), then checked against the
+ * whole loads the starts need, the station cost per part, and a flat per-rack price list. No industry
+ * figures, specification values, bath recipes or finishers' prices are quoted.
+ */
+export function chemFilmGuidePage(ctx: RenderContext): Html {
+  const e = CF_EXAMPLE;
+  const r = priceChemFilmExample(e);
+  const [heavy, light] = r.variants;
+  if (!heavy || !light) throw new Error("the chem film guide prices two variants");
+  const [small, mid, large] = heavy.breaks;
+  const [lSmall, lMid, lLarge] = light.breaks;
+  const [ldSmall, ldMid, ldLarge] = heavy.loads;
+  const [rkSmall, rkMid, rkLarge] = heavy.racks;
+  const lrkLarge = light.racks[2];
+  if (
+    !small ||
+    !mid ||
+    !large ||
+    !lSmall ||
+    !lMid ||
+    !lLarge ||
+    !ldSmall ||
+    !ldMid ||
+    !ldLarge ||
+    !rkSmall ||
+    !rkMid ||
+    !rkLarge ||
+    !lrkLarge
+  )
+    throw new Error("the chem film guide example quotes three quantities");
+  const v0 = e.variants[0];
+  const v1 = e.variants[1];
+  if (!v0 || !v1) throw new Error("the chem film guide prices two variants");
+  const n = (q: number) => q.toLocaleString("en-US");
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const mills = (m: number) => `$${(m / 1000).toFixed(3)}`;
+  const tenth = (c: number) => `${c.toFixed(1)}¢`;
+  const each = (b: CfBreak) =>
+    b.unitPriceMills != null ? mills(b.unitPriceMills) : usdCents(b.unitPriceCents);
+  const heavyLine = cfLineCentsPerPart(e, heavy);
+  const lightLine = cfLineCentsPerPart(e, light);
+  const handsCents = Math.round((r.rackCentsPerPart + r.finishCentsPerPart) * 10) / 10;
+  const wholeLoads = ldLarge.loads - 1;
+  const fitsLoads = largestQuantityInCfLoads(wholeLoads, r.partsPerLoad, e.falloutBps);
+  const fitsStarts = startsFor(fitsLoads, e.falloutBps);
+  const dipGapCents = large.totalCents - lLarge.totalCents;
+  const dipGapPct = ((dipGapCents / large.totalCents) * 100).toFixed(1);
+  const list = e.rackList;
+  const lines: [string, (b: CfBreak) => string][] = [
+    ["Parts started", (b) => n(b.starts)],
+    ["Setup (bath check, first-piece check)", (b) => usdCents(b.setupCents)],
+    ["Run time (rack, line, unrack)", (b) => usdCents(b.runCents)],
+    ["Chemistry and certificate", (b) => usdCents(b.extrasCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Lot charge (line minimum)", (b) => usdCents(b.minimumAdjustmentCents)],
+    ["Price each", each],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const table = (res: CfVariantResult, caption: string) => html`<div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">${caption}</caption>
+        <thead><tr><th scope="col">Line</th>${res.breaks.map((b) => html`<th scope="col">${n(b.quantity)} ${e.partName}s</th>`)}</tr></thead>
+        <tbody>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${res.breaks.map((b) => html`<td>${cell(b)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
+  const loadRow = (l: CfLoadCheck) =>
+    html`<tr><th scope="row">${n(l.quantity)}</th><td>${n(l.starts)}</td><td>${l.loads} (last ${l.lastLoadParts})</td><td>${n(l.minutesRun)}</td><td>${n(l.chargedMinutes)}</td><td>${usdCents(l.shortCents)}</td></tr>`;
+  const rackRows = heavy.racks.map((k, i) => {
+    const lt = light.racks[i];
+    const hb = heavy.breaks[i];
+    const lb = light.breaks[i];
+    if (!lt || !hb || !lb) throw new Error("the chem film guide example quotes three quantities");
+    return html`<tr><th scope="row">${n(k.quantity)}</th><td>${k.racks}</td><td>${usdCents(k.listCents)}</td><td>${usdCents(hb.totalCents)}</td><td>${usdCents(lb.totalCents)}</td></tr>`;
+  });
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote chem film</h1>
+    <p class="lead">Chem film (chromate conversion coating, often called by a brand name such as Alodine
+    or Iridite) is a short dip on an aluminum line, so it is tempting to price it from the tank time or
+    from a flat price per rack. The dip is the smallest part of the job. Every part is racked and unracked
+    by hand, every load runs the same clean and deoxidize steps whatever is on it, and the bath check,
+    first-piece check and certificate cost the same for ${n(small.quantity)} parts as for
+    ${n(large.quantity)}. Here is the method, a worked example at ${n(small.quantity)}, ${n(mid.quantity)}
+    and ${n(large.quantity)} aluminum plates with a longer and a shorter dip, and what a flat per-rack list
+    would have charged for the same work.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in seven steps</h2>
+    <ol>
+      <li><strong>Read the purchase order for what changes the price.</strong> The alloy and its
+      condition, the specification it names (for example MIL-DTL-5541) with its type and class, the
+      colour (clear or gold), areas to mask or leave bare, whether rack marks are allowed and where, a
+      certificate of conformance, any test it asks for, and packaging. A missing specification, type or
+      class is a question to the customer, not a guess.</li>
+      <li><strong>Work out a part's area.</strong> Every face the solution touches counts: both faces,
+      the edges, bores and pockets. The area drives the chemistry and the waste treatment.</li>
+      <li><strong>Find the parts per load.</strong> Chem film draws no current, so there is no rectifier
+      limit as there is for anodizing: the load holds the parts per rack × the racks the tanks take
+      together. Count the rack spots for this part, since a bigger or awkward part takes fewer.</li>
+      <li><strong>Time the hands, then the line.</strong> Racking each part to a spot and unracking it
+      after are minutes per part at the bench rate, whatever the tank time. The clean, rinse, deoxidize,
+      rinse, conversion dip, rinses and dry are one cycle for the whole load; the cycle ÷ the parts in a
+      load is each part's share, rounded up to the time you type.</li>
+      <li><strong>Charge the once-per-job work once.</strong> The bath check before the job and the
+      first-piece coverage check are setups; the certificate is written once per lot.</li>
+      <li><strong>Add an allowance for parts that come back.</strong> Patchy, streaky or powdery film is
+      stripped and run again, so plan the parts started, not just the parts shipped.</li>
+      <li><strong>Add a lot charge, quote every quantity and check the loads.</strong> Repeat the sum at
+      each break, count the loads the starts take, and set the result beside your price list before you
+      send it.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>Customer-supplied machined 6061 aluminum ${e.partName}s, ${e.part.lengthIn} × ${e.part.widthIn} ×
+    ${e.part.thicknessIn} in, chem filmed on every face, quoted two ways: a longer dip for a heavier film
+    and a shorter dip for a lighter one. <strong>Every number here is made up to show the
+    arithmetic</strong>; they are not typical dip times, coating weights, rack sizes, chemistry costs,
+    finishers' prices, rates or allowances for any alloy, specification, class, line, region or trade, and
+    nothing here says which film, type or class a part needs. Use your own. The only physics is a plate's
+    area.</p>
+    <ul>
+      <li><strong>Area:</strong> two faces of ${e.part.lengthIn} × ${e.part.widthIn} and four edges at
+      ${e.part.thicknessIn} in thick come to ${r.areaIn2PerPart.toFixed(2)} sq in,
+      ${r.areaFt2PerPart.toFixed(4)} sq ft.</li>
+      <li><strong>Parts per load:</strong> a rack holds ${e.partsPerRack} ${e.partName}s, one to a spot, and
+      the tanks take ${e.racksPerLoad} racks, so a load is ${r.partsPerLoad} parts.</li>
+      <li><strong>Rack the parts</strong> at the ${machineName(e.rack.machine)} at
+      ${rateOf(e.rack.machine)} an hour: ${e.rack.minutesPerPart} min a part.</li>
+      <li><strong>The line</strong>, ${machineName(e.line.machine).toLowerCase()} at
+      ${rateOf(e.line.machine)} an hour: ${e.line.otherStepsMinutes} min of cleaning, deoxidizing, rinses and
+      drying plus a ${v0.dipMinutes} min dip is a ${heavy.cycleMinutes} min load,
+      ${heavy.lineMinutesExact.toFixed(4)} min a part, typed as ${heavy.lineMinutes}. The ${v1.dipMinutes} min
+      dip makes a ${light.cycleMinutes} min load, ${light.lineMinutesExact.toFixed(4)} min a part, typed as
+      ${light.lineMinutes}. The bath check is ${e.line.bathCheckMinutes} min once per job.</li>
+      <li><strong>Unrack, check coverage and bag</strong> at the ${machineName(e.finish.machine)}:
+      ${e.finish.minutesPerPart} min a part, and ${e.finish.firstPieceMinutes} min for the first-piece
+      check once per job.</li>
+      <li><strong>Chemistry and certificate:</strong> ${usdCents(v0.chemistryCentsPerFt2)} a sq ft for the
+      longer dip is ${usdCents(heavy.chemistryCents)} a part; ${usdCents(v1.chemistryCentsPerFt2)} for the
+      shorter one is ${usdCents(light.chemistryCents)}. The certificate of conformance is
+      ${usdCents(e.certLotCents)} a lot. Both are marked up ${pctBps(e.materialMarkupBps)}.</li>
+      <li><strong>Parts that come back:</strong> ${pctBps(e.falloutBps)} of the parts started, so
+      ${n(small.quantity)}, ${n(mid.quantity)} and ${n(large.quantity)} are priced on ${n(small.starts)},
+      ${n(mid.starts)} and ${n(large.starts)} started.</li>
+      <li><strong>Markup and lot charge:</strong> none on labor (the shop rates are taken to hold the margin
+      already); a ${usdCents(e.minimumLineCents)} minimum per line as the lot charge.</li>
+    </ul>
+    ${table(heavy, `${heavy.label}, at three quantities. Each component is rounded to the cent, then summed; under a dollar a part the price each is rounded up to the tenth of a cent, otherwise to the cent.`)}
+    ${table(light, `${light.label}: the same ${e.partName}s, ${v0.dipMinutes - v1.dipMinutes} min less in the tank per load.`)}
+    <p>Then count the loads the starts need, against the line minutes the per-part share charges:</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">The line, longer dip: loads of ${r.partsPerLoad} parts, ${heavy.cycleMinutes} min each, at ${rateOf(e.line.machine)} an hour.</caption>
+        <thead><tr><th scope="col">Plates</th><th scope="col">Started</th><th scope="col">Loads</th><th scope="col">Minutes run</th><th scope="col">Minutes charged</th><th scope="col">Not recovered</th></tr></thead>
+        <tbody>${heavy.loads.map(loadRow)}</tbody>
+      </table>
+    </div>
+    <p>And set each quote beside a flat price list of ${usdCents(list.centsPerRack)} a rack with a
+    ${usdCents(list.lotMinimumCents)} lot minimum (made up too), the kind of list that is quoted from the
+    rack count alone:</p>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">Racks the shipped ${e.partName}s fill (${e.partsPerRack} to a rack, a part-full rack counted whole), the flat list's charge, and each quote's line total.</caption>
+        <thead><tr><th scope="col">Plates</th><th scope="col">Racks</th><th scope="col">Flat list</th><th scope="col">Longer dip</th><th scope="col">Shorter dip</th></tr></thead>
+        <tbody>${rackRows}</tbody>
+      </table>
+    </div>
+    <p>What the tables show:</p>
+    <ul>
+      <li><strong>The small lot is all fixed cost.</strong> ${n(small.quantity)} ${e.partName}s start
+      ${ldSmall.starts}, one load under half full of the ${r.partsPerLoad} it holds: the line runs
+      ${ldSmall.minutesRun} min while the shares charge ${ldSmall.chargedMinutes},
+      ${usdCents(ldSmall.shortCents)} not recovered. The ${usdCents(e.minimumLineCents)} minimum adds
+      ${usdCents(small.minimumAdjustmentCents)} with the longer dip and
+      ${usdCents(lSmall.minimumAdjustmentCents)} with the shorter, so both orders are
+      ${usdCents(small.totalCents)}, ${each(small)} a part.</li>
+      <li><strong>The hands cost more than the tank.</strong> At ${n(large.quantity)} parts each one carries
+      ${tenth(r.rackCentsPerPart)} of racking and ${tenth(r.finishCentsPerPart)} of unracking and bagging,
+      ${tenth(handsCents)} at the bench, against ${tenth(heavyLine)} of line time with the longer dip. A
+      part that takes longer to wire, or needs masking, moves the price more than the dip does.</li>
+      <li><strong>The dip time barely moves the price.</strong> ${v0.dipMinutes - v1.dipMinutes} more
+      minutes in the tank per load is ${tenth(heavyLine - lightLine)} a part of line time; at
+      ${n(large.quantity)} ${e.partName}s the longer dip comes to ${usdCents(large.totalCents)} against
+      ${usdCents(lLarge.totalCents)}, ${usdCents(dipGapCents)} or ${dipGapPct}% more. Price the film the
+      purchase order names, but don't expect the tank time alone to set the price.</li>
+      <li><strong>A flat per-rack list overcharges here, and charges for empty spots.</strong> At
+      ${n(large.quantity)} ${e.partName}s the list's ${usdCents(rkLarge.listCents)} is
+      ${usdCents(-rkLarge.listShortCents)} over the longer-dip quote and ${usdCents(-lrkLarge.listShortCents)}
+      over the shorter one: a bid a shop that works out its cost can beat. At ${n(mid.quantity)} the last of
+      ${rkMid.racks} racks holds ${mid.quantity - (rkMid.racks - 1) * e.partsPerRack} parts and is charged as
+      full. The made-up list is simply set high for this part; the point is that a per-rack price only
+      tracks cost while every part racks in the same time and the same number fit, so work out your own
+      before you publish one.</li>
+      <li><strong>The last load.</strong> ${n(large.quantity)} parts start ${n(ldLarge.starts)}:
+      ${ldLarge.loads} loads, the last with ${ldLarge.lastLoadParts} parts on it. ${n(fitsLoads)} parts
+      start ${n(fitsStarts)} and fit in ${wholeLoads} full loads; when the customer's count is near a load
+      size, offer that quantity too.</li>
+      <li><strong>Rounding the share up pays for part-full loads.</strong> The longer-dip share of
+      ${heavy.lineMinutesExact.toFixed(4)} min typed as ${heavy.lineMinutes} is why the ${n(large.quantity)}
+      row charges a little more line time than its ${ldLarge.loads} loads run (a negative "not recovered"),
+      while the ${n(mid.quantity)} row, with a last load of ${ldMid.lastLoadParts}, still falls
+      ${usdCents(ldMid.shortCents)} short.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Pricing from the dip time.</strong> The conversion tank is minutes per load; the racking,
+      cleaning, deoxidizing and drying around it are most of the cost.</li>
+      <li><strong>One price per rack for every part.</strong> A part that takes twice as long to wire, or
+      fits half as many to a rack, costs more per rack. Check the list against the hands and the load.</li>
+      <li><strong>Not asking about masking and rack marks.</strong> Bare areas for electrical contact, or
+      contact points the drawing forbids, add minutes per part; quote them as their own step.</li>
+      <li><strong>Leaving the paperwork off.</strong> A certificate costs the same on a small lot as a big
+      one; price it per lot.</li>
+      <li><strong>No lot charge.</strong> A load with a handful of parts runs the same cycle as a full
+      one.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>${SITE_NAME} does not measure surface area, count rack spots, count loads or keep a per-rack price
+    list: you work out the area, the parts per load and each station's share, and type them in. Each quote
+    line then carries the customer's parts as customer-supplied material (no material charge), one
+    operation per station at that station's rate (bench and chem film line), the bath check and the
+    first-piece check as setups charged once per quantity break, chemistry as an extra per part and the
+    certificate as an extra per lot, the allowance for parts that come back as fallout, so the station
+    shares are priced on the parts started, and the line minimum as the lot charge. Both tables are priced
+    to the cent the app gives for the same inputs, checked by a test in its code. The load count and the
+    per-rack check are yours. You can
+    <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>For chem film sent out to a finisher with a lot minimum rather than done in house, see
+    <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote outside
+    processing</a>; for anodizing on the same kind of racked aluminum line, with a rectifier,
+    <a class="link" href="${href(ctx, "/how-to-quote-anodizing")}">how to quote anodizing</a>; for steel
+    parts blackened in bulk baskets, <a class="link" href="${href(ctx, "/how-to-quote-black-oxide")}">how to
+    quote black oxide</a>; for the parts before they are filmed,
+    <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to quote a CNC machining
+    job</a>; for lot charges in general,
+    <a class="link" href="${href(ctx, "/machine-shop-minimum-charge")}">machine shop minimum charges</a>;
+    for your rates, <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a shop
+    hourly rate</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, does not say what a chem film specification, type or class requires
+    or which finish a part needs, and the dip times, rack sizes, chemistry costs, prices and rates in it
+    are made up. Brand names belong to their owners and are used only to name the process. Check every
+    quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next chem film job this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
 /**
@@ -9307,7 +9586,9 @@ export function outsideProcessingGuidePage(ctx: RenderContext): Html {
     passivation on your own line, or as a passivator:
     <a class="link" href="${href(ctx, "/how-to-quote-passivation")}">how to quote passivation</a>; for black
     oxide in bulk baskets, on your own line or as a finisher:
-    <a class="link" href="${href(ctx, "/how-to-quote-black-oxide")}">how to quote black oxide</a>; for what goes on the quote you send, the
+    <a class="link" href="${href(ctx, "/how-to-quote-black-oxide")}">how to quote black oxide</a>; for chem
+    film on racked aluminum parts, on your own line or as a finisher:
+    <a class="link" href="${href(ctx, "/how-to-quote-chem-film")}">how to quote chem film</a>; for what goes on the quote you send, the
     <a class="link" href="${href(ctx, "/machine-shop-quote-template")}">machine shop quote template</a>.</p>
     <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
     engineering or financial advice, and the prices, minimums, times and rates in it are made up.
@@ -11569,6 +11850,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-plating": platingGuidePage,
   "/how-to-quote-passivation": passivationGuidePage,
   "/how-to-quote-black-oxide": blackOxideGuidePage,
+  "/how-to-quote-chem-film": chemFilmGuidePage,
   "/how-to-quote-metal-stamping": stampingGuidePage,
   "/how-to-quote-tube-bending": tubeBendingGuidePage,
   "/how-to-quote-plate-rolling": plateRollingGuidePage,
