@@ -480,6 +480,7 @@ ventures/flooring-bid-calculator/usage.mjs
 ventures/flsa-regular-rate-overtime-audit/usage.mjs
 ventures/food-truck-event-margin-calculator/usage.mjs
 ventures/food-truck-prep-mix-optimizer/usage.mjs
+ventures/for-leya/store/assets/usage.js
 ventures/forestry-mulching-bid-calculator/usage.mjs
 ventures/form-2290-hvut-calculator/usage.mjs
 ventures/form-5500-late-filing-calculator/usage.mjs
@@ -860,7 +861,6 @@ ventures/pet-boarding-daycare-profit-calculator/usage.mjs
 ventures/pet-grooming-bid-calculator/usage.mjs
 ventures/pet-sitting-platform-fee-calculator/usage.mjs
 ventures/pet-waste-removal-route-calculator/usage.mjs
-ventures/petal-and-wing/store/assets/usage.js
 ventures/pg-hba-check/usage.mjs
 ventures/pg-stat-statements-analyzer/usage.mjs
 ventures/phone-repair-shop-profit-calculator/usage.mjs

@@ -404,12 +404,12 @@ describe("buildScheduleC", () => {
       ["Postage and shipping labels", 700 + 500 + 100],
       ["Software and platform subscriptions", 2195],
     ]);
-    expect(line("27a")).toBe(1300 + 2195);
+    expect(line("27b")).toBe(1300 + 2195);
   });
 
   it("line 28 is the sum of the expense lines and 29 = 7 − 28", () => {
     const expenseLines = ws.lines.filter((l) =>
-      /^(8|9|10|15|17|18|20b|21|22|23|24a|24b|25|27a)$/.test(l.line),
+      /^(8|9|10|15|17|18|20b|21|22|23|24a|24b|25|27b)$/.test(l.line),
     );
     const total = expenseLines.reduce((s, l) => s + (l.amountCents ?? 0), 0);
     expect(line("28")).toBe(total);

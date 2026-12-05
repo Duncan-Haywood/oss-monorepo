@@ -135,7 +135,7 @@ describe("the estate and garage sale flipping taxes page", () => {
       9: 4861,
       10: 4979,
       22: 2650,
-      "27a": 5075,
+      "27b": 5075,
       28: 17565,
       31: 9693,
     });
