@@ -74,3 +74,39 @@ test("num and money parse and format", () => {
   assert.ok(Number.isNaN(num("x")));
   assert.equal(money(-1234.4), "-$1,234");
 });
+
+test("golden year 1 at the defaults (hand-computed)", () => {
+  const r = yearModel(10, o);
+  // revenue 140 lb x $12 + 210 lb x $4.50 = 2,625; cash 750 + 220.50 + 168 + 300; depreciation (3,500 + 1,800) / 10
+  assert.ok(Math.abs(r.profit - 656.5) < 1e-6);
+  // only growth past the 10 owned sets buys equipment: (7 + 3.57 - 10) x $350
+  assert.ok(Math.abs(r.newEquip - 199.5) < 1e-6);
+  assert.ok(Math.abs(r.cashProfit - 987) < 1e-6);
+});
+
+test("splits into dead colonies' boxes buy no equipment; regrowth to an earlier peak buys none either", () => {
+  const r = yearModel(10, { ...o, lossPct: 50, splitRate: 1, splitFailPct: 0, cap: 30 });
+  assert.equal(r.end, 10);
+  assert.equal(r.newEquip, 0);
+  const again = yearModel(6, { ...o, lossPct: 0, splitRate: 1, splitFailPct: 0, cap: 30 }, 10);
+  assert.equal(again.end, 12);
+  assert.equal(again.newEquip, 2 * o.hiveEquip);
+  assert.equal(again.owned, 12);
+});
+
+test("default plan pays back in year 5", () => {
+  const p = project(o);
+  assert.equal(p.paybackYear, 5);
+  assert.ok(Math.abs(p.rows[4].cumulative - 411.6) < 0.5);
+});
+
+test("break-even counts nuc income from a full yard", () => {
+  const be = breakEvenHives({ ...o, startHives: 20, cap: 20, lossPct: 10, splitRate: 1.5, splitFailPct: 0, nucPrice: 220, honeyLb: 10 });
+  assert.notEqual(be, null);
+  assert.equal(breakEvenHives(o), 4);
+});
+
+test("break-even uses the share of colonies rented for pollination", () => {
+  assert.equal(breakEvenHives({ ...o, pollHives: 1 }), 4);
+  assert.equal(breakEvenHives({ ...o, pollHives: 30 }), 3);
+});

@@ -22,7 +22,9 @@ export const DEFAULTS = {
 
 const clampPct = (p) => Math.min(100, Math.max(0, p));
 
-export function yearModel(start, o) {
+// `owned`: hive equipment sets on hand at the start of the year (defaults to `start`). Boxes from
+// colonies that died are reused for splits, so only growth past `owned` buys new equipment.
+export function yearModel(start, o, owned = start) {
   const survivors = start * (1 - clampPct(o.lossPct) / 100);
   const madeGross = survivors * Math.max(0, o.splitRate);
   const made = madeGross * (1 - clampPct(o.splitFailPct) / 100);
@@ -40,7 +42,7 @@ export function yearModel(start, o) {
   const revenue = honeyRev + nucRev + pollRev;
   const husbandry = start * (o.mitePerHive + o.feedPerHive + o.suppliesPerHive);
   const queens = madeGross * o.queenCost + survivors * 0.3 * o.queenCost;
-  const newEquip = kept * o.hiveEquip;
+  const newEquip = Math.max(0, survivors + kept - owned) * o.hiveEquip;
   const depreciation = (o.hiveEquip * start + o.startupEquip) / Math.max(1, o.equipLifeYears);
   const cash = husbandry + queens + jarCost + o.fixedYear;
   const hours = start * o.hoursPerHive + honeyLb * o.sellHoursPerLb + madeGross * 2;
@@ -53,6 +55,7 @@ export function yearModel(start, o) {
     perHiveProfit: start ? profit / start : 0,
     profitPerHour: hours ? profit / hours : 0,
     end: survivors + kept,
+    owned: Math.max(owned, survivors + kept),
   };
 }
 
@@ -63,8 +66,10 @@ export function project(o) {
   let cumulative = -(hives * o.hiveEquip + o.startupEquip);
   let paybackYear = null;
   const invest = -cumulative;
+  let owned = hives;
   for (let y = 1; y <= years; y++) {
-    const r = yearModel(hives, o);
+    const r = yearModel(hives, o, owned);
+    owned = r.owned;
     cumulative += r.cashProfit;
     if (paybackYear === null && cumulative >= 0) paybackYear = y;
     rows.push({ year: y, ...r, cumulative });
@@ -95,7 +100,10 @@ export function scenarios(o) {
 
 // Steady-state yard size where annual profit covers fixed cost; null if each hive loses money.
 export function breakEvenHives(o) {
-  const per = yearModel(1, { ...o, cap: Infinity, fixedYear: 0, startupEquip: 0 });
+  // One colony in a yard kept at its size: splits first replace losses, the rest are sold as nucs,
+  // and pollination is the share of colonies rented, not the absolute count.
+  const pollShare = Math.min(1, Math.max(0, o.pollHives) / Math.max(1, o.startHives));
+  const per = yearModel(1, { ...o, cap: 1, pollHives: pollShare, fixedYear: 0, startupEquip: 0 });
   const fixed = o.fixedYear + o.startupEquip / Math.max(1, o.equipLifeYears);
   if (per.profit <= 0) return null;
   return Math.ceil(fixed / per.profit);
