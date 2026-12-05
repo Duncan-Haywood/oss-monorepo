@@ -212,6 +212,56 @@ export const rewriteLongRepeat = (test) => test.replace(LONG_REPEAT, (whole, min
   Number(max) < 1000 ? whole : `(string-length(.) ge ${Number(min)} and string-length(.) le ${Number(max)} and not(matches(., '[\\n\\r]')))`
 ));
 
+// A rule context is a Schematron pattern, so a relative one is evaluated as //(context).
+// A context whose every union branch starts at the root, written in brackets as XRechnung
+// and Peppol BIS do (`(/ubl:Invoice[...]/cac:InvoiceLine | /cn:CreditNote[...]/...)/cac:Item`),
+// selects the same nodes from every starting node, so //(...) only re-ran the same absolute
+// path once per node of the invoice (213 for a Peppol credit note): 22 of the 95 ms an
+// XRechnung UBL check took
+// (docs/history/einvoice-plain-rooted-contexts-perf-2026-12-05.md). Such a context runs once.
+// Conservative: a branch counts only if it starts with "/" or with brackets holding a rooted
+// expression, and has no whitespace outside brackets and strings (no `and`, `=` or `union`).
+function topLevelUnion(expr) {
+  let depth = 0;
+  let quote = "";
+  let start = 0;
+  const parts = [];
+  for (let i = 0; i < expr.length; i++) {
+    const c = expr[i];
+    if (quote) { if (c === quote) quote = ""; continue; }
+    if (c === "'" || c === '"') { quote = c; continue; }
+    if ("([{".includes(c)) depth++;
+    else if (")]}".includes(c)) depth--;
+    else if (c === "|" && depth === 0) { parts.push(expr.slice(start, i)); start = i + 1; }
+  }
+  if (depth !== 0 || quote) return null;
+  parts.push(expr.slice(start));
+  return parts.map((p) => p.trim());
+}
+
+function rootedBranch(branch) {
+  let depth = 0;
+  let quote = "";
+  let close = -1;
+  for (let i = 0; i < branch.length; i++) {
+    const c = branch[i];
+    if (quote) { if (c === quote) quote = ""; continue; }
+    if (c === "'" || c === '"') { quote = c; continue; }
+    if ("([{".includes(c)) depth++;
+    else if (")]}".includes(c)) { depth--; if (depth === 0 && close < 0 && branch[0] === "(") close = i; }
+    else if (depth === 0 && /\s/.test(c)) return false;
+  }
+  if (branch[0] === "/") return true;
+  if (branch[0] !== "(" || close < 0) return false;
+  const rest = branch.slice(close + 1);
+  return (rest === "" || rest[0] === "/" || rest[0] === "[") && rootedContext(branch.slice(1, close));
+}
+
+export function rootedContext(context) {
+  const branches = topLevelUnion(context.trim());
+  return !!branches && branches.every((b) => b !== "" && rootedBranch(b));
+}
+
 function locate(node) {
   const parts = [];
   for (let n = node; n && n.nodeType !== 9; n = n.parentNode || n.ownerElement) {
@@ -273,6 +323,7 @@ export function createPlainRunner({ fontoxpath, parseXml, xmlWhitespace = true }
   const { evaluateXPathToNodes, evaluateXPathToBoolean, evaluateXPath } = fontoxpath;
   registerXmlWhitespace(fontoxpath);
   const rewritten = new Map();
+  const selects = new Map(); // rule context -> the expression that selects its nodes
   const ws = (expr) => {
     if (!expr || !xmlWhitespace) return expr;
     let r = rewritten.get(expr);
@@ -295,7 +346,11 @@ export function createPlainRunner({ fontoxpath, parseXml, xmlWhitespace = true }
       const seen = new Set(); // within a pattern, the first rule that matches a node owns it
       for (const rule of pattern.rules) {
         const context = ws(rule.context);
-        const select = context.startsWith("/") ? context : `//(${context})`;
+        let select = selects.get(context);
+        if (select === undefined) {
+          select = context.startsWith("/") || rootedContext(context) ? context : `//(${context})`;
+          selects.set(context, select);
+        }
         let nodes;
         try {
           nodes = evaluateXPathToNodes(select, doc, null, null, xpath);

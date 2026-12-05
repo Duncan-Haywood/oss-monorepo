@@ -443,6 +443,24 @@ A new test fails if the code starts looking for a file the checkout leaves
 out, so the shortcut cannot quietly skip a tool. Notes:
 [`docs/history/ci-perf-2026-12-01-sibling-links-sparse.md`](/docs/history/ci-perf-2026-12-01-sibling-links-sparse.md).
 
+## 2026-12-05: the same rule, asked once per element of the invoice
+
+The e-invoice checker runs the official validation rules (Schematron) in
+the browser. Each rule names the elements it applies to, and a relative
+name like `cac:InvoiceLine` has to be looked for everywhere in the file, so
+the engine wraps it as `//(...)`: "from every node, find this". The German
+(XRechnung) and Peppol rule sets write some of these names as absolute
+paths in brackets, `(/Invoice[...]/cac:InvoiceLine | /CreditNote[...]/...)`.
+An absolute path finds the same nodes from wherever you start, but the
+wrapper still started it once from every node of the invoice: 213
+times per rule for one Peppol credit note (its text and whitespace
+included). Running such paths once took that
+credit note's check from 149 ms to 95 ms in Node, and an XRechnung invoice's
+from 94 ms to 78 ms. On 133 sample files run three ways each (399 runs),
+the findings came out byte-identical. The test file that exercises these
+rules most dropped from about 43 s to 35 s. Notes:
+[`docs/history/einvoice-plain-rooted-contexts-perf-2026-12-05.md`](/docs/history/einvoice-plain-rooted-contexts-perf-2026-12-05.md).
+
 ## The general lesson
 
 "Rewrite it in Rust" assumes the time goes into your own code, running
