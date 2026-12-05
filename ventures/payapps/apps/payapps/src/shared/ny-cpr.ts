@@ -38,6 +38,7 @@ import {
   type Issue,
   weekDays,
 } from "./certified-payroll";
+import { PENSION_PLAN_WORDS } from "./fringe-words";
 import { NY_CLASSIFICATIONS } from "./ny-classifications";
 
 export const NY_MAX_EMPLOYEES = 500;
@@ -114,7 +115,7 @@ export function guessSupplementType(typeOrName: string): NySupplementType {
   const s = typeOrName.toLowerCase();
   if (/health|welfare|medical|dental|vision|insurance/.test(s)) return "Health/Welfare";
   if (/vacation|holiday/.test(s)) return "Vacation/Holiday";
-  if (/pension|retire|401|annuit/.test(s)) return "Pension";
+  if (PENSION_PLAN_WORDS.test(s)) return "Pension";
   if (/train|apprentic|education/.test(s)) return "Apprenticeship/Training";
   return "Other Benefit (Type)";
 }

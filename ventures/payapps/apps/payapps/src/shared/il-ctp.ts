@@ -43,6 +43,7 @@ import {
   type Issue,
   weekDays,
 } from "./certified-payroll";
+import { PENSION_PLAN_WORDS } from "./fringe-words";
 import { fullStateName, US_STATES } from "./ny-cpr";
 
 /** IDOL's template header row, column A to CX, exactly. */
@@ -250,7 +251,7 @@ export interface IlId {
 
 export function guessFringeKind(typeOrName: string): IlFringeKind {
   const s = typeOrName.toLowerCase();
-  if (/pension|retire|401|annuit/.test(s)) return "pension";
+  if (PENSION_PLAN_WORDS.test(s)) return "pension";
   if (/health|welfare|medical|dental|vision/.test(s)) return "health";
   if (/vacation|holiday/.test(s)) return "vacation";
   if (/train|apprentic|education/.test(s)) return "training";

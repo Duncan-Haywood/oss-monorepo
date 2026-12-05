@@ -34,6 +34,7 @@ import {
   type Issue,
   weekDays,
 } from "./certified-payroll";
+import { PENSION_PLAN_WORDS } from "./fringe-words";
 import { WA_COUNTIES, WA_TRADES } from "./wa-codes";
 
 export const WA_MAX_NAME = 50;
@@ -136,7 +137,7 @@ export interface WaId {
 export function guessWaBenefitType(typeOrName: string): WaBenefitType {
   const s = typeOrName.toLowerCase();
   if (/health|welfare|medical|dental|vision|insurance/.test(s)) return "medical";
-  if (/pension|retire|401|annuit/.test(s)) return "pension";
+  if (PENSION_PLAN_WORDS.test(s)) return "pension";
   if (/train|apprentic|education/.test(s)) return "training";
   if (/vacation/.test(s)) return "vacation";
   if (/holiday/.test(s)) return "holiday";
