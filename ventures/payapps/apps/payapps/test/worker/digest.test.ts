@@ -716,10 +716,14 @@ describe("weekly digest", () => {
 
     // With money to chase, the email goes out and lists the missing days.
     await lateJob(orgId, as, "Clinic TI");
+    // The preview reads the real clock, so which November weekdays count as "last week" depends on
+    // the day the suite runs (it went red on 2026-11-30, once those weeks were behind it). Only the
+    // clock-free part is checked here; the gap lists are checked on the pinned-date sends below.
     const preview = await call<{
-      preview: { dailyGaps: { projectId: string; days: string[] }[] };
+      preview: { dailyGaps: { projectId: string; days: string[] }[] } | null;
     }>(`/api/orgs/${orgId}/digest`, { as });
-    expect(preview.preview.dailyGaps.map((g) => g.projectId)).toEqual([school.id]);
+    expect(preview.preview).not.toBeNull();
+    for (const g of preview.preview?.dailyGaps ?? []) expect(g.projectId).not.toBe(closed.id);
     let before = testFakes.email.sent.length;
     await sendWeeklyDigests(at("2026-11-23"));
     const mine = mailTo(before, owner.email);

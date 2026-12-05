@@ -63,7 +63,7 @@
   ],
   "writeups": [],
   "goal": "$10k MRR: accurate AI cost metering keeps paid plans above their margin floor and daily caps honest",
-  "notes": "Verified the price table against the claude-api skill's cached list prices (2026-11-03): Opus 5.5 $4/$20, Sonnet 5.5 $2/$10, Haiku 5.5 $0.10/$0.50 up to a 100K-token prompt and $0.50/$2.50 above. Guard added: platform/ci/check_llm_price_tables.py (7 tables, 0 disagreements on its first run; it would have flagged a fix that reached only some copies). Campaigns: 24 seeded, 22 caught before, 24 after.",
+  "notes": "Verified the price table against the claude-api skill's cached list prices (2026-11-03): Opus 5.5 $4/$20, Sonnet 5.5 $2/$10, Haiku 5.5 $0.10/$0.50 up to a 100K-token prompt and $0.50/$2.50 above. Guard added: platform/ci/check_llm_price_tables.py (7 tables, 0 disagreements on its first run; it would have flagged a fix that reached only some copies). Campaigns: 24 seeded, 22 caught before, 24 after. Also found: check_site_fresh.py reports the live site at marisstella.app last built 85.6 h ago (commit aa37078725dc): deploys are failing or paused. Out of this run's scope; flagged to the owner.",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -446,6 +446,12 @@
       {
         "file": "ventures/jobshop-quote/apps/jobshop-site/catalogue-export/",
         "issue": "main was red on jobshop-site's catalogue-export test: e2-shop-system-alternative.html and how-to-quote-black-oxide.html each lacked the other's related-guide link (pages landed without `pnpm export:catalogue`). Regenerated.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21670"
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/digest.test.ts, ga-affidavit.test.ts",
+        "issue": "Two clock-dependent payapps worker tests red on main: the digest preview assertion read the real clock against reports pinned to 2026-11 (red from 2026-11-30 on), and the Georgia affidavit test hard-coded 'in 7 days' though the product rolls a weekend seventh day back to the business day before (red on every Saturday/Sunday run). Reproduced on 2026-12-05 (a Saturday); tests now check only the clock-free parts.",
         "patched": true,
         "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21670"
       }
