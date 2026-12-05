@@ -143,6 +143,15 @@ export function allRoutes(launch: Launch = LAUNCH): readonly PublicRoute[] {
       lastmod: "2026-12-01",
     },
     {
+      path: "/global-shop-solutions-alternative",
+      label: "Global Shop Solutions alternative",
+      title: `Global Shop Solutions alternative for quoting-first shops · ${SITE_NAME}`,
+      description: `Global Shop Solutions and ${SITE_NAME} side by side from each one's own pages: price, getting started, estimating, AI and connections.`,
+      changefreq: "monthly",
+      priority: 0.8,
+      lastmod: "2026-12-05",
+    },
+    {
       path: "/machine-shop-hourly-rate",
       label: "Machine shop hourly rate",
       title: `How to work out a machine shop hourly rate · ${SITE_NAME}`,

@@ -16,6 +16,16 @@ checks the pair. No customers yet.
 
 ## Done (v0.1, this core)
 
+- Global Shop Solutions alternative page (2026-12-05, front door, claim `global-shop-solutions-alternative`):
+  https://marisstella.app/jobshop/global-shop-solutions-alternative. Why: Global Shop Solutions sells a
+  full job-shop ERP per concurrent user (upfront plus quarterly) with a fast-track implementation of "less
+  than 6 months", and a shop whose real pain is quoting searches for an alternative at that point. Every
+  fact quotes the vendor's own pages (home, about, pricing, estimating and quoting, professional services,
+  integrations, cloud ERP), read 2026-12-05; no price, because the vendor publishes none. It says when the
+  ERP is the better buy (one system, EDI/CRM/bank links, on-premise, a 1976 family firm), that there is no
+  Global Shop Solutions connection, and links /compare and the footer. Tests:
+  `jobshop-site/test/unit/site.test.ts` ("/global-shop-solutions-alternative"). Not done: its integrations
+  page lists Paperless Parts, so a page on quoting in front of an existing ERP is a candidate.
 - E2 Shop System alternative page (2026-12-01, front door, claim `e2-shop-system-alternative`):
   https://marisstella.app/jobshop/e2-shop-system-alternative. Why: E2's owner, ECI, now lists E2 MFG
   "for existing customers" and calls JobBOSS² its go-forward ERP for job shops, and shoptech.com opens the

@@ -482,6 +482,10 @@ better buy.
 Still on E2? Where E2 stands, from
 ECI's own pages, and what to weigh before moving to JobBOSS² or anything else.
 
+Weighing Global Shop Solutions? Global
+Shop Solutions and Job Shop Quote side by side, from its own pages, and when a full ERP is the better
+buy.
+
 Product names belong to their owners. Maris Stella Labs LLC is not affiliated with any of them.
 Descriptions are from each product's public listings and may be out of date; tell us at
 hello@marisstella.app if one is wrong and we will fix it.
@@ -956,6 +960,130 @@ hello@marisstella.app if anything is wrong and we will
 fix it.
 
 ### Quote last month's RFQs from your E2 rates
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## Global Shop Solutions alternative
+
+Source: https://marisstella.app/jobshop/global-shop-solutions-alternative
+
+Compare
+
+## A Global Shop Solutions alternative for shops that mainly need quoting
+
+Global Shop Solutions is a full manufacturing ERP, from quote to cash, sold per
+concurrent user with an upfront cost and a quarterly fee, and its fast-track implementation aims for
+under six months. It does not publish a price. Job Shop Quote does one part of that, quoting, and
+carries a won quote onto the floor with a traveler and shipping papers. If quoting is where your hours
+go, here is how they differ, from each product's own pages.
+
+### Side by side
+
+Global Shop Solutions' column is from its public pages, read
+2026-12-05; each row names the page. Vendors change what they offer, so check with them before
+you decide.
+
+Global Shop SolutionsJob Shop Quote
+
+What it is
+An ERP for manufacturers with “35+ applications from quote to cash”: scheduling, shop floor data collection, quality, inventory, shipping and purchasing, and job costing, AR, AP, payroll, human resources and financial statements. The home page calls the company debt free and family owned.(its home page, read 2026-12-05)
+Quoting software that carries a won quote onto the floor: a work order number, a job traveler with operations signed off, the shop's load and quoted lead times, a packing slip and certificate of conformance, and an AS9102 Form 3 draft. No inventory, purchasing, scheduling board, accounting or payroll.
+
+Price
+No price published. The pricing page offers a concurrent user model (the number of employees in the system at once), with an upfront cost plus an ongoing quarterly cost, updates and support included in that ongoing cost, and a form to request a plan.(its pricing page, read 2026-12-05)
+Published: free for up to 40 RFQs a month with no card; paid plans from $199 a month (not on sale yet), sized by RFQs quoted, not by users. No upfront fee.
+
+Getting started
+A fast-track implementation service that aims to have the system “fully implemented in less than 6 months”, with data import, training (boot camps, a learning platform, on-site consultants) and project managers offered as services.(its professional services page, read 2026-12-05)
+Sign up, then load your machines, rates, materials and markups from a spreadsheet (or start from a sample rate card) and quote. No implementation project.
+
+Estimating
+Quotes from single-level and BOM estimate/routers, repeat orders from data already in the system, won quotes turned into sales orders automatically, won/lost trends by customer or salesperson, and estimated against actual time for each job sequence.(its estimating and quoting page, read 2026-12-05)
+Your rate card's machine and labor rates, set-up and cycle times, quantity breaks, outside services, material, minimums and markups, every price shown line by line. A won quote gets a work order number and a traveler. Follow-up reminders and a win/loss page.
+
+AI
+“Enhanced with AI”: the pages name AI AP Automation and AI Sales Order Entry, plus AI-driven insights and predictive analytics across the ERP.(its estimating and quoting page, read 2026-12-05)
+AI reading is not switched on yet. Fixed rules read labelled lines and parts tables, each value shown with the line it came from; you enter the rest. Measures STEP, IGES and STL solids and DXF flat patterns.
+
+Where it runs
+On-premise, cloud or SaaS; the cloud page says its cloud ERP runs on Amazon Web Services with managed maintenance and backups.(its cloud ERP page, read 2026-12-05)
+Hosted only: you sign in from a browser. Nothing to install, no server to keep.
+
+Connections
+142 applications listed on the page, Paperless Parts, SOLIDWORKS, SigmaNEST, HubSpot and Salesforce among them, each with a cost and effort to integrate that you ask for through a form.(its integrations page, read 2026-12-05)
+QuickBooks: a won quote as an Online import CSV or a Desktop IIF file today; a direct QuickBooks Online connection is built and switches on once Intuit approves it. No ERP connection.
+
+### When Global Shop Solutions is the better choice
+
+- You want one system for the whole business. Accounting, payroll, inventory,
+purchasing, scheduling, quality and shop floor data collection sit in one database there.
+Job Shop Quote has none of those, and hands a won quote to QuickBooks as a file.
+
+- You need EDI, CRM or bank connections. Its integrations page lists well over a
+hundred applications. Job Shop Quote connects to QuickBooks only.
+
+- You want to run it on your own servers. Global Shop Solutions offers on-premise
+as well as cloud. Job Shop Quote is hosted only.
+
+- You want a vendor with decades behind it. The company has been owned by the same
+family since 1976, by its own about page. Job Shop Quote is new, and we won't pretend otherwise.
+
+### When Job Shop Quote may fit better
+
+- Quoting is the bottleneck, and the rest works. If jobs run fine on paper
+travelers and QuickBooks but RFQs wait days for a price, a quoting tool fixes the slow part without
+a months-long ERP project.
+
+- You want to know the price before a call. Plans and their limits are on the
+pricing page, priced by RFQs rather than users,
+with no upfront fee, and the free plan takes 40 RFQs a month with no card.
+
+- You want to start this week. Your
+rate spreadsheet imports from
+Excel or CSV with a preview of every row, so you can quote from your own numbers the day you sign
+up.
+
+- You still want the paperwork after the win. A won quote gets a work order
+number, a job traveler, the shop's
+load and lead times, a packing slip,
+a certificate of
+conformance, a first
+article draft and a QuickBooks
+invoice file.
+
+- You run Global Shop Solutions already and only want faster estimates. Price in
+Job Shop Quote and key the won job into your ERP. There is no Global Shop Solutions connection, so that
+step is by hand; say so before you count on it.
+
+### Questions to ask before buying any shop ERP
+
+- What is the upfront cost and the quarterly cost for the number of people who will be in the
+system at once, and what do the implementation, data import and training services add?
+
+- Who on our side does the work during the implementation months, and how much of their time does
+it take?
+
+- Which of our problems does it fix in the first month, and which wait until after go-live?
+
+- Can we export our parts, routings, rates and quote history if we leave?
+
+- If quoting is the main pain, is there a smaller tool that fixes that first?
+
+Other options, a spreadsheet, Paperless Parts, ProShop and JobBOSS² among them, with their
+published prices: machine shop quoting software
+compared. Before any tool can quote well it needs your real rates:
+how to work out a machine shop hourly
+rate.
+
+Global Shop Solutions is a trademark of its owner. Maris Stella Labs LLC is not affiliated
+with Global Shop Solutions, and this page is not endorsed by it. Its column quotes or summarises Global
+Shop Solutions' public pages on the date given and may be out of date; tell us at
+hello@marisstella.app if anything is wrong and we will
+fix it.
+
+### Quote last month's RFQs and compare
 
 The Early access plan is free and needs no card.
 
