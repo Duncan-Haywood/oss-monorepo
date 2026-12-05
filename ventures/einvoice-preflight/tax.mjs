@@ -220,6 +220,56 @@ export function inspectExemptionReasonCodes(invoice) {
   return findings;
 }
 
+// INV-086 (2026-12-05, a warning): a VATEX code that names one VAT category on a line or VAT
+// breakdown row of another. Peppol BIS Billing rejects these (PEPPOL-EN16931-P0104 to P0111:
+// VATEX-EU-G must be G, VATEX-EU-O must be O, VATEX-EU-IC must be K, VATEX-EU-D, -F, -I and -J must
+// be E), but EN 16931 and XRechnung do not compare the two, so the file passes there.
+// ausfuhr-bench.mjs (an export invoice to Zürich, changed 14 ways for
+// e-rechnung-ausfuhrlieferung.html) found two: the intra-community code VATEX-EU-IC on an export
+// (G) line, and VATEX-EU-G on a line written as exempt (E). A warning: the receiver's software,
+// or a later switch to Peppol, reads the code and the category as two different treatments.
+// VATEX-EU-AE is left to INV-070, which already reads it. One finding per code and category.
+export const VATEX_CATEGORY = {
+  "VATEX-EU-G": "G",
+  "VATEX-EU-O": "O",
+  "VATEX-EU-IC": "K",
+  "VATEX-EU-D": "E",
+  "VATEX-EU-F": "E",
+  "VATEX-EU-I": "E",
+  "VATEX-EU-J": "E",
+};
+const CATEGORY_NAMES = { G: "export outside the EU", O: "outside the scope of VAT", K: "intra-community supply", E: "exempt" };
+
+export function inspectVatexCategory(invoice) {
+  if (!invoice || typeof invoice !== "object" || Array.isArray(invoice)) return [];
+  const seen = new Set();
+  const findings = [];
+  const look = (row, codeValue, path) => {
+    if (!row || typeof row !== "object" || typeof codeValue !== "string") return;
+    const code = codeValue.trim().toUpperCase();
+    if (!Object.hasOwn(VATEX_CATEGORY, code)) return;
+    const want = VATEX_CATEGORY[code];
+    const has = normalizeTaxCategory(row.tax_category);
+    if (!has || has === want || seen.has(`${code}|${has}`)) return;
+    seen.add(`${code}|${has}`);
+    findings.push({
+      rule: "INV-086",
+      message: `The exemption reason code ${code} means category ${want} (${CATEGORY_NAMES[want]}), but this row has category ${has}. EN 16931 and XRechnung do not compare the two, so the file passes; Peppol BIS Billing rejects it (PEPPOL-EN16931-P0104 to P0111).`,
+      fix: `Make the two agree: if the supply is ${CATEGORY_NAMES[want]}, set the category to ${want} on the lines and in the VAT breakdown; otherwise use the code for category ${has}, or leave the code out and give the reason as text (BT-120).`,
+      path: `${path}/tax_category`,
+      severity: "warning",
+    });
+  };
+  if (Array.isArray(invoice.lines)) invoice.lines.forEach((line, i) => look(line, line?.tax_reason_code, `/lines/${i}`));
+  if (Array.isArray(invoice.tax_breakdown)) {
+    invoice.tax_breakdown.forEach((row, i) => {
+      look(row, row?.exemption_reason_code, `/tax_breakdown/${i}`);
+      look(row, row?.tax_reason_code, `/tax_breakdown/${i}`);
+    });
+  }
+  return findings;
+}
+
 // INV-078 (2026-12-02, a warning): a German seller's standard-rated (S) line or VAT breakdown row
 // at a rate Germany does not have. Germany's rates are 19 % and 7 % (5 % and 16 % for supplies
 // from 1 July to 31 December 2020). steuersaetze-bench.mjs (a bookshop invoice with 7 % and 19 %

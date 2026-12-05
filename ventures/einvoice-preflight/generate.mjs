@@ -276,7 +276,9 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
       // text: German law asks for the words on the invoice itself (§ 14a Abs. 5 UStG for AE).
       err(`${path}.tax_reason`, category === "AE"
         ? `Category AE needs an exemption reason as text, even with a VATEX code: in Germany § 14a (5) UStG asks for "Steuerschuldnerschaft des Leistungsempfängers" on the invoice.`
-        : `Category ${category} needs an exemption reason, e.g. "Reverse charge" (AE), "Intra-community supply" (K), "Kleinunternehmer § 19 UStG" (E).`);
+        : category === "G"
+          ? `Category G needs an exemption reason, e.g. "Steuerfreie Ausfuhrlieferung" or "Export outside the EU", with the code VATEX-EU-G if you like (BR-G-10).`
+          : `Category ${category} needs an exemption reason, e.g. "Reverse charge" (AE), "Intra-community supply" (K), "Kleinunternehmer § 19 UStG" (E).`);
     }
     if (percent === null) return null;
     if (fr && !reason_code && category === "E" && /293\s*B/i.test(reason)) reason_code = "VATEX-FR-FRANCHISE";
@@ -463,6 +465,13 @@ export function buildInvoice(draft, { profile = "xrechnung" } = {}) {
   // registration (BT-47) (BR-AE-02 to -04); the seller's VAT ID or tax number is required above.
   if (items.some((l) => l.category === "AE") && !buyer.vat_id && !buyer.legal_id) {
     err("buyer.vat_id", "Reverse charge (AE) needs the buyer's VAT ID (BT-48) or legal registration ID (BT-47) (BR-AE-02): ask your customer for their VAT ID (in Germany the USt-IdNr.), or give their register number (e.g. HRB 12345) as legal_id.");
+  }
+  // Export outside the EU (G) needs the seller's VAT ID (BT-31) or its tax representative's (BT-63)
+  // (BR-G-02); the creator writes no tax representative, and a tax number (BT-32) does not count.
+  // ausfuhr-bench.mjs: before this, a G invoice with only a Steuernummer was written and then
+  // rejected by the official rules.
+  if (items.some((l) => l.category === "G") && seller.name && !seller.vat_id) {
+    err("seller.vat_id", "An export outside the EU (category G) needs the seller's VAT ID (BT-31, in Germany the USt-IdNr.) (BR-G-02); a tax number (BT-32) does not count.");
   }
   // Intra-community supply (K) needs the date of supply and the country the goods go to (BR-IC-11, -12).
   const hasK = lines.some((l) => l.category === "K");
