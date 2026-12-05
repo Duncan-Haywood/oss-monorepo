@@ -53,6 +53,12 @@
       "why": "No new post: a 0.15 s internal tooling win does not interest outside readers (goals.md 'Write about the work'). The agent doc is the history file.",
       "did": "Extended docs/history/quality-touched-perf-2026-12-03.md",
       "result": "history doc extended"
+    },
+    {
+      "file": "platform/ci/land_pr.py",
+      "why": "Merged with --allow-red changed-ventures: its only failure is check_site_fresh.py (live site 70.6 h stale, because the Cloudflare token is invalid, code 9109, in priv-portfolio-pages deploy-cloudflare). This diff can't affect that. Open PR #21592 drops the check as a PR gate.",
+      "did": "--allow-red changed-ventures",
+      "result": "merged"
     }
   ],
   "writeups": [
