@@ -1,0 +1,136 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01E5sJKk7mgueSYBHwh8Grum",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T08:18:36Z",
+  "ended": "2026-11-29T08:24:56Z",
+  "wall_minutes": 6.52,
+  "tokens_in": 4152792,
+  "tokens_out": 16811,
+  "cost_usd": 1.9232,
+  "tool_calls": 45,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20350",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets points to payapps #25 and jobshop #17, but slug_dupe showed 15+ first-article PRs in two days. The free items are crowded with parallel runs, so landing stalled PRs was the better use of the run."
+    },
+    {
+      "file": "ventures/jobshop-quote/apps/jobshop-site/catalogue-export",
+      "issue": "Every front-door guide regenerates about 50 export files, so any two open guide PRs conflict with each other and with main. That is why #20288 and #20291 stalled. A follow-up idea: generate the export at deploy time instead of committing it, or have a merge driver regenerate it."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Landed three stalled, finished bet PRs (#20278 cmmc requirement pages; #20288 and #20291 jobshop guides) instead of opening a new roadmap item. roadmap_claim --bets lists 'finish first', and the free items were crowded.",
+      "did": "Merged #20278 directly (green CI, clean merge, 148+5 tests pass on today's main). Re-landed #20288 and #20291 in #20350, resolved 40+ conflicts and regenerated the export.",
+      "result": "Three finished front-door pages for bets #2 and #4 reach main."
+    }
+  ],
+  "writeups": [
+    "No new post: the guides' own update sections in docs/posts/2026-11-24-one-page-for-machine-shops.md (and the SPRS post for #20278) were written by the originating runs and kept through the merge."
+  ],
+  "goal": null,
+  "notes": "Security queue: nothing workable (exit 3). Ideas inbox empty. Verification on the merged tree: cmmc-site node --test 148 pass, platform/pages/cmmc-site.test.mjs 5 pass; jobshop-site tsc clean, biome clean, vitest 197 pass; jobshop-quote site-grinding/site-tooling example tests 12 pass.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "5fa3b282-cdaf-5922-9cac-a87192c933de",
+    "transcripts": 1,
+    "first": "2026-11-29T08:18:36Z",
+    "last": "2026-11-29T08:25:07Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 44,
+        "input": 85,
+        "output": 16811,
+        "thinking": 3004,
+        "cache_read": 4055767,
+        "cache_write_5m": 0,
+        "cache_write_1h": 96940,
+        "api_equivalent_usd": 1.9232,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 44,
+      "input": 85,
+      "output": 16811,
+      "thinking": 3004,
+      "cache_read": 4055767,
+      "cache_write_5m": 0,
+      "cache_write_1h": 96940,
+      "api_equivalent_usd": 1.9232,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.977,
+    "tool_calls": 45,
+    "tools": {
+      "Bash": 37,
+      "mcp__github__pull_request_read": 4,
+      "ToolSearch": 1,
+      "mcp__github__merge_pull_request": 1,
+      "mcp__github__create_pull_request": 1,
+      "mcp__github__update_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.52,
+      "active_minutes": 6.52,
+      "model_minutes": 3.36,
+      "tool_minutes": 3.16,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "reviewing and merging three PRs with a 40-file conflict resolution and re-verification",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 156.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

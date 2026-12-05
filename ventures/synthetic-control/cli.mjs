@@ -4,6 +4,7 @@
 import { readFileSync } from "node:fs";
 import { analyze, PAPERS } from "./engine.mjs";
 import { EXAMPLE_CSV, EXAMPLE_SPEC } from "./example-data.mjs";
+import { pathToFileURL } from "node:url";
 
 export const HELP = `synthetic-control: did an intervention change one unit's outcome? (Abadie et al. synthetic control)
 
@@ -40,7 +41,7 @@ placebo permutation p-value and how much the estimate moves when each donor is d
 Citations:
 ${PAPERS.map((p) => `  ${p.authors} (${p.year}). ${p.title}. ${p.venue}.${p.doi ? ` doi:${p.doi}` : ""} ${p.url}`).join("\n")}
 
-Statistical output from your data, not legal, tax, financial, medical or policy advice. No warranty. MIT licence.
+Statistical output from your data, not legal, tax, financial, medical or policy advice. No warranty. FSL-1.1-MIT licence.
 Web version: https://marisstella.app/synthetic-control/`;
 
 const FLAGS = { "--unit": "unit", "--time": "time", "--outcome": "outcome", "--treated": "treated", "--at": "treatmentTime", "--covariates": "covariates", "--donors": "donors", "--v": "vMethod", "--pre-filter": "preFilter" };
@@ -118,7 +119,7 @@ export function run(argv, stdin = "") {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const argv = process.argv.slice(2);
   const needsStdin = !argv.includes("--example") && !argv.includes("--help") && !argv.includes("-h") && !argv.some((a, i) => !a.startsWith("--") && !Object.keys(FLAGS).includes(argv[i - 1]) && a !== "-");
   const stdin = needsStdin ? readFileSync(0, "utf8") : "";

@@ -3,6 +3,7 @@ title: "How much cash does a builder float between spend and draw?"
 date: 2026-11-01
 tags: [wall-framing-takeoff, scheduling, construction]
 description: The schedule tool now turns typed draw terms, a payment lag and retainage, into the deepest gap between cash paid out and cash received.
+folded_into: writing/new-home-construction-schedule-critical-path-crews-weather-and-cash/
 ---
 
 A job's total cost is not the number that sinks a small builder. The gap is: crews and suppliers are paid as the work happens, while the lender or owner pays a draw weeks later and holds back retainage until the end.

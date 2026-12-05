@@ -22,7 +22,7 @@ from shootflow.cull import (
 from shootflow.ffmpeg_media import FfmpegMediaError
 from shootflow.camera_profiles import profile_for
 from shootflow.raw_develop import DevelopError, DevelopSettings, develop_file, read_dcp
-from shootflow.raw_preview import is_cr2_path
+from shootflow.raw_preview import needs_profile_path
 from shootflow.assembly import (
     AssemblyPlan,
     AssemblyPlanError,
@@ -727,6 +727,15 @@ def _load_lens_db(path: str):
         raise DevelopError(str(exc)) from None
 
 
+def _load_lens_memory(path: str) -> dict:
+    from shootflow import lens_profiles
+
+    try:
+        return lens_profiles.load_lens_memory(path)
+    except lens_profiles.LensProfileError as exc:
+        raise DevelopError(str(exc)) from None
+
+
 def _run_develop_command(args: argparse.Namespace, *, stdout: TextIO) -> None:
     wb = None
     if args.wb:
@@ -749,33 +758,44 @@ def _run_develop_command(args: argparse.Namespace, *, stdout: TextIO) -> None:
         opcodes=not args.no_opcodes,
         preview_quality=args.preview_quality,
         warp_kernel=args.warp_kernel,
+        demosaic=args.demosaic,
+        noise_from_frame=getattr(args, "noise_from_frame", True),
+        noise_read=getattr(args, "noise_read", "ship"),
         lens_db=_load_lens_db(args.lens_db) if args.lens_db else None,
         lens_name=args.lens,
         lens_focal=args.lens_focal,
         lens_crop=args.lens_crop,
         lens_fill=not args.no_lens_fill,
         lens_tca=not args.no_lens_tca,
+        lens_in_file=not args.no_in_file_lens,
         lens_vignetting=not args.no_lens_vignetting,
         lens_aperture=args.lens_aperture,
         lens_distance=args.lens_distance,
+        lens_memory=_load_lens_memory(args.lens_memory) if args.lens_memory else None,
     )
-    if (args.lens or args.lens_focal or args.lens_crop or args.lens_aperture or args.lens_distance) and not args.lens_db:
+    if (args.lens or args.lens_focal or args.lens_crop or args.lens_aperture or args.lens_distance
+            or args.lens_memory) and not args.lens_db:
         raise DevelopError(
-            "--lens, --lens-focal, --lens-crop, --lens-aperture and --lens-distance need --lens-db "
+            "--lens, --lens-focal, --lens-crop, --lens-aperture, --lens-distance and --lens-memory need --lens-db "
             "(a folder of lensfun XML files)"
         )
+    memory_before = dict(settings.lens_memory) if settings.lens_memory is not None else None
     sources = [Path(p) for p in args.files]
     out_dir = Path(args.out)
     results = []
     for source in sources:
         destination = out_dir / (source.stem + "." + args.format)
         file_settings, chosen = settings, {}
-        if args.dcp and Path(args.dcp).is_dir() and is_cr2_path(source):
+        if args.dcp and Path(args.dcp).is_dir() and needs_profile_path(source):
             choice = profile_for(source, args.dcp)
             file_settings = replace(settings, dcp=choice.profile)
             chosen = {"camera_profile": str(choice.path), "camera_profile_rule": choice.rule}
         report = develop_file(source, destination, file_settings, png_bits=16 if args.format == "png16" else 8)
         results.append({"source": str(source), "master": str(destination), **asdict(report), **chosen})
+    if settings.lens_memory is not None and settings.lens_memory != memory_before:
+        from shootflow import lens_profiles
+
+        lens_profiles.save_lens_memory(args.lens_memory, settings.lens_memory)
     stdout.write(json.dumps({"developed": results}, sort_keys=True) + "\n")
 
 
@@ -1236,12 +1256,12 @@ def _build_parser() -> argparse.ArgumentParser:
 
     develop = subparsers.add_parser(
         "develop",
-        help="Develop DNG (or Canon CR2, with --dcp) raw files into 16-bit TIFF (or PNG) masters for the grade stage (stdlib only).",
+        help="Develop DNG and Hasselblad 3FR raw files (or, with --dcp, Canon CRW, CR2 and CR3, Sony ARW, Nikon NEF, Olympus ORF, Panasonic RW2, Samsung SRW, Pentax PEF, Fujifilm RAF, Minolta MRW and Kodak DCR) into 16-bit TIFF (or PNG) masters for the grade stage (stdlib only).",
     )
     develop.add_argument(
         "files",
         nargs="+",
-        help="DNG files, or Canon CR2 files with --dcp (convert CR3/NEF/ARW with Adobe DNG Converter).",
+        help="DNG or Hasselblad 3FR files, or other makers' raws (CRW, CR2, CR3, ARW, NEF, ORF, RW2, SRW, PEF, RAF, MRW, DCR) with --dcp (convert any other format with Adobe DNG Converter).",
     )
     develop.add_argument("--out", required=True, help="Folder for the masters; existing files are never overwritten.")
     develop.add_argument("--format", choices=("tif", "png", "png16"), default="tif", help="tif (16-bit, default), png (8-bit) or png16.")
@@ -1266,9 +1286,9 @@ def _build_parser() -> argparse.ArgumentParser:
     develop.add_argument(
         "--dcp",
         help="A .dcp camera profile (Adobe DNG Converter, dcamprof, RawTherapee) used in place of the DNG's "
-        "own profile: its matrices, hue/saturation map and look table. dng colour only. Required for a CR2, "
-        "which carries no colour matrix (DNG Converter installs one per camera under CameraRaw/CameraProfiles). "
-        "A folder of profiles picks one per CR2 by its camera: <camera>.dcp, else the profile tagged for "
+        "own profile: its matrices, hue/saturation map and look table. dng colour only. Required for a CR2, ARW, "
+        "NEF, ORF or RW2, which carries no colour matrix (DNG Converter installs one per camera under CameraRaw/CameraProfiles). "
+        "A folder of profiles picks one per CR2, ARW, NEF, ORF or RW2 by its camera: <camera>.dcp, else the profile tagged for "
         "that camera, else its Adobe Standard.",
     )
     develop.add_argument(
@@ -1311,6 +1331,45 @@ def _build_parser() -> argparse.ArgumentParser:
         ),
     )
     develop.add_argument(
+        "--demosaic",
+        choices=("auto", "bilinear", "directional", "learned", "noise-aware"),
+        default="auto",
+        help=(
+            "How the sensor's colour mosaic becomes full colour: 'auto' (default) uses the noise-aware demosaic "
+            "when numpy is installed (since 2026-11-19; Bayer half size bins and reports directional) and bilinear "
+            "otherwise; 'directional' (numpy; the default until 2026-11-19) builds green along the edges "
+            "(four directions on Fujifilm X-Trans, row and column on Bayer) and follows the smoother one, which cuts "
+            "the zippering and false colour bilinear leaves on edges; 'learned' (Bayer, numpy; in C when a compiler is present) is directional "
+            "with a per-pixel detail weight from a fitted model: a little sharper and truer on real photos, about 3x slower; "
+            "'noise-aware' (numpy; the DNG's NoiseProfile, else a noise model read from the frame) blends directional toward bilinear wherever the "
+            "edge-keeping adds less than the sensor noise, which helps high-ISO and smooth frames; "
+            "'bilinear' averages each 3x3 window (both engines, same bytes)."
+        ),
+    )
+    develop.add_argument(
+        "--noise-from-frame",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help=(
+            "With --demosaic noise-aware on a file that carries no NoiseProfile (ARW, NEF, CR2, RW2, RAF and other "
+            "raws, many DNGs): read the sensor noise from the frame itself (patch PCA on low-texture patches). On "
+            "by default since 2026-11-17: on held-out tests no Bayer or X-Trans tile lost over 0.1 dB of detail "
+            "against directional. --no-noise-from-frame falls back to the directional demosaic instead."
+        ),
+    )
+    develop.add_argument(
+        "--noise-read",
+        choices=("ship", "mpcws"),
+        default="ship",
+        help=(
+            "With a noise model read from the frame (Bayer raws with no NoiseProfile): 'ship' (the default) or "
+            "'mpcws', a read with an earlier colour ramp that falls back to 'ship' where it collapses. On 111 "
+            "real-noise phone bursts mpcws gained about 0.08 dB colour and 0.12 dB luma, on 11 camera raws with drawn "
+            "noise 0.12 dB colour and 0.22 dB luma, and on 9 more 0.12 dB colour and 0.20 dB luma, but on one tile of "
+            "those 9 it lost 0.13 dB luma where the true noise model did not, so it is opt-in."
+        ),
+    )
+    develop.add_argument(
         "--warp-kernel",
         choices=("bilinear", "cubic"),
         default="cubic",
@@ -1345,6 +1404,12 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Correct the lens's distortion only, not its lateral colour (red and blue fringes toward the corners).",
     )
     develop.add_argument(
+        "--no-in-file-lens",
+        action="store_true",
+        help="Ignore a Sony ARW's own lens tables (distortion and lateral colour, applied by default when no "
+        "--lens-db correction runs).",
+    )
+    develop.add_argument(
         "--no-lens-vignetting",
         action="store_true",
         help="Leave the lens's vignetting (corners darker than the centre) as shot instead of lensfun's correction.",
@@ -1356,6 +1421,12 @@ def _build_parser() -> argparse.ArgumentParser:
         "--lens-distance",
         type=float,
         help="Subject distance in metres for the vignetting correction (default: EXIF, else 1000) (needs --lens-db).",
+    )
+    develop.add_argument(
+        "--lens-memory",
+        help="JSON file of lenses remembered by the number the body reports (Pentax lens numbers, Canon lens types). "
+        "Frames with a remembered number get that lens; with --lens, the lens is remembered for the frame's number "
+        "(created if absent) (needs --lens-db).",
     )
 
     create_demo = subparsers.add_parser(
@@ -1948,6 +2019,7 @@ def _preview_ingest_json(plan: CopyPlan) -> str:
                 }
                 for item in plan.items
             ],
+            "left_on_card": _left_on_card_json(plan),
             "notes": [
                 "preview only - no files were copied",
                 "source media will not be deleted",
@@ -1959,6 +2031,13 @@ def _preview_ingest_json(plan: CopyPlan) -> str:
         indent=2,
         sort_keys=True,
     ) + "\n"
+
+
+def _left_on_card_json(plan: CopyPlan) -> list[str]:
+    """Files on the card the copy does not take (not media, not card housekeeping):
+    a format nobody listed shows up here instead of being lost when the card is formatted."""
+
+    return [path.as_posix() for path in plan.left_on_card]
 
 
 def _execute_ingest_json(plan: CopyPlan, report: CopyReport) -> str:
@@ -1979,6 +2058,7 @@ def _execute_ingest_json(plan: CopyPlan, report: CopyReport) -> str:
             "skipped": report.skipped,
             "item_count": len(plan.items),
             "total_bytes": total_bytes,
+            "left_on_card": _left_on_card_json(plan),
             "notes": [
                 "no source files were deleted",
                 "all copied files were verified by SHA-256 checksum",
@@ -2432,6 +2512,7 @@ def _card_dump_preview_json(report: CardDumpWorkflowReport) -> dict[str, object]
         "shoot_slug": report.preview_plan.shoot_slug,
         "item_count": len(report.preview_plan.items),
         "total_bytes": total_bytes,
+        "left_on_card": _left_on_card_json(report.preview_plan),
         "items": [
             {
                 "relative_path": item.relative_path.as_posix(),

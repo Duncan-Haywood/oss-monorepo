@@ -4,6 +4,7 @@ seo_title: "Testing a bid price sensitivity calculator with random budgets"
 date: 2026-11-06
 tags: [wall-framing-takeoff, testing, estimating]
 description: "The wall framing tool's price sensitivity report now has a seeded test that recomputes every figure by hand on 300 random budgets."
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 The wall framing takeoff can say what a 10% swing in lumber, sheathing or labor does to your bid, and how big a rise in one section a fixed bid can absorb before the profit is gone. It was checked against one hand-stacked case. That leaves room for a rate or a section that only goes wrong in some combinations.

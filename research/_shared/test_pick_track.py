@@ -1,4 +1,7 @@
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 import pick_track
 
@@ -72,6 +75,20 @@ class MilestonesTest(unittest.TestCase):
     def test_unknown_prefix_is_empty(self):
         self.assertEqual(pick_track.milestones("nosuchtrack"), ([], []))
 
+    def test_open_programme_demotes_the_milestone_line(self):
+        found = (["aerolog-a", "aerolog-sizing"], ["aerolog-sizing"])
+        [line] = pick_track.milestone_lines("aerolog", ["aerolog-scaling"], found, lambda s: [])
+        self.assertIn("advancing aerolog-scaling comes first", line)
+        self.assertIn("next free: aerolog-sizing", line)
+
+    def test_no_takeable_programme_keeps_the_plain_line(self):
+        found = (["x-a", "x-b"], ["x-b"])
+        [line] = pick_track.milestone_lines("x", [], found, lambda s: ["research/p/LOG.md"])
+        self.assertTrue(line.startswith("milestones: 1/2 on this checkout; next free: x-b"))
+        self.assertIn("named in research/p/LOG.md", line)
+        [line] = pick_track.milestone_lines("x", [], ([], []), lambda s: [])
+        self.assertIn("no list found", line)
+
 
 class NextStepsTest(unittest.TestCase):
     def test_reads_section_and_cuts(self):
@@ -81,6 +98,44 @@ class NextStepsTest(unittest.TestCase):
 
     def test_missing_project_is_empty(self):
         self.assertEqual(pick_track.next_steps("nosuch-project"), "")
+
+    def test_a_list_shows_every_item(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "p").mkdir()
+            body = "".join(f"{i}. Item {i} " + "x" * 300 + "\n" for i in range(1, 7))
+            (Path(d) / "p" / "README.md").write_text("# P\n\n## Next steps\n\n" + body + "\n## Log\n")
+            with mock.patch.object(pick_track, "RESEARCH", Path(d)):
+                text = pick_track.next_steps("p")
+        for i in range(1, 7):
+            self.assertIn(f"{i}) Item {i}", text)
+        self.assertNotIn("Log", text)
+
+
+class NewestLogEntriesTest(unittest.TestCase):
+    LOG = ("# Log\n\n## 2026-11-13 · Milestone 6g: newest\n- x\n"
+           "## 2026-11-12 · Milestone 6f\n"
+           "## 2026-10-28 · old one above a newer one\n"
+           "## 2026-11-12 · Milestone 6e: same day, lower in the file\n"
+           "## 2026-11-03 · out of order\n")
+
+    def test_sorted_by_date_with_file_order_for_ties(self):
+        out = pick_track.newest_log_entries("x", n=4, text=self.LOG)
+        self.assertEqual([o.split(": ", 1)[1][:10] for o in out],
+                         ["2026-11-13", "2026-11-12", "2026-11-12", "2026-11-03"])
+        self.assertIn("6f", out[1])
+        self.assertIn("6e", out[2])
+        self.assertTrue(out[0].startswith("3: "))
+
+    def test_cuts_long_titles(self):
+        out = pick_track.newest_log_entries("x", n=1, width=30, text=self.LOG)
+        self.assertTrue(out[0].endswith("...") and len(out[0]) <= 33)
+
+    def test_missing_log_is_empty(self):
+        self.assertEqual(pick_track.newest_log_entries("nosuch-programme"), [])
+
+    def test_real_log_reads(self):
+        out = pick_track.newest_log_entries("heavy-hydraulics", n=1)
+        self.assertEqual(len(out), 1)
 
 
 class RecentLandedTest(unittest.TestCase):
@@ -108,8 +163,9 @@ class ShallowAndRefreshTest(unittest.TestCase):
     def test_shallow_clone_too_short_is_not_called_clear(self):
         pick_track._open_pr_titles.cache_clear()
         lines = ClaimCheckTest._run(None, [(1, "other")], covers=False)
-        self.assertEqual(len(lines), 1)
+        self.assertEqual(len(lines), 2)
         self.assertNotIn("clear", lines[0])
+        self.assertIn("CLAIM RACE", lines[1])
         self.assertIn("shallow-since", lines[0])
 
     def test_boundary_commit_is_dropped(self):
@@ -162,6 +218,18 @@ class ShallowAndRefreshTest(unittest.TestCase):
         self.assertEqual(len(fetch), 1)
         self.assertTrue(any(a.startswith("--shallow-since=") for a in fetch[0]))
 
+    def test_refresh_deepens_when_plain_fetch_leaves_history_short(self):
+        # A days-old ref reads as covered, the plain fetch replaces it with ~4 h of history.
+        from unittest import mock
+        run, calls = self._fake_git("new", "old")
+        with mock.patch.object(pick_track, "history_covers", side_effect=[True, False]), \
+             mock.patch.object(pick_track, "is_shallow", return_value=True):
+            self.assertIsNone(pick_track.refresh_origin_main(run=run))
+        fetch = [c for c in calls if c[1] == "fetch"]
+        self.assertEqual(len(fetch), 2)
+        self.assertFalse(any(a.startswith("--shallow-since=") for a in fetch[0]))
+        self.assertIn("--shallow-since=7 hours ago", fetch[1])
+
     def test_refresh_reports_unreachable_origin_and_failed_fetch(self):
         from unittest import mock
         run, _ = self._fake_git(None, "abc")
@@ -178,6 +246,7 @@ class OpenPrsTest(unittest.TestCase):
         from unittest import mock
         body = json.dumps([{"number": 7, "title": "research/lowcomm-training: 3d"},
                            {"number": 8, "title": "other"}]).encode()
+        pick_track._open_pr_titles.cache_clear()  # an earlier test may have filled it
         with mock.patch("urllib.request.urlopen", return_value=io.BytesIO(body)):
             self.assertEqual(pick_track.open_prs_for("lowcomm-training"),
                              ["#7 research/lowcomm-training: 3d"])
@@ -198,6 +267,52 @@ class OpenPrsTest(unittest.TestCase):
         pick_track._open_pr_titles.cache_clear()
 
 
+class OwnPrTest(unittest.TestCase):
+    """A run that re-ran pick_track after opening its own draft PR had its programme skipped."""
+
+    def setUp(self):
+        pick_track._open_pr_titles.cache_clear()
+        pick_track._HEADS.clear()
+
+    tearDown = setUp
+
+    def _fetch(self):
+        import io, json
+        from unittest import mock
+        body = json.dumps([{"number": 7, "title": "research/lowcomm-training: 3d", "head": {"ref": "claude/mine"}},
+                           {"number": 8, "title": "research/lowcomm-training: 4", "head": {"ref": "claude/sib"}}]).encode()
+        return mock.patch("urllib.request.urlopen", return_value=io.BytesIO(body)), \
+            mock.patch.object(pick_track, "current_branch", return_value="claude/mine")
+
+    def test_own_pr_is_not_a_claim(self):
+        a, b = self._fetch()
+        with a, b:
+            self.assertEqual(pick_track.open_prs_for("lowcomm-training"), ["#8 research/lowcomm-training: 4"])
+
+    def test_draw_keeps_the_programme_once_its_own_pr_is_open(self):
+        import io, json
+        from unittest import mock
+        body = json.dumps([{"number": 7, "title": "research/a-prog: m3", "head": {"ref": "claude/mine"}}]).encode()
+        progs = [("a-prog", True), ("b-prog", True)]
+        with mock.patch.object(pick_track, "current_branch", return_value="claude/mine"), \
+             mock.patch("urllib.request.urlopen", return_value=io.BytesIO(body)):
+            for r in (i / 50 for i in range(50)):
+                first = pick_track.draw_programme(r, progs, lambda s: [], unreachable=lambda s: [])[0]
+                again = pick_track.draw_programme(r, progs, unreachable=lambda s: [])[0]
+                self.assertEqual(first, again)
+
+    def test_claim_check_labels_own_pr(self):
+        from unittest import mock
+        a, b = self._fetch()
+        with a, b, mock.patch.object(pick_track, "recent_programme_commits", return_value=[]), \
+                mock.patch.object(pick_track, "origin_main_age_hours", return_value=1.0), \
+                mock.patch.object(pick_track, "history_covers", return_value=True):
+            lines = pick_track.claim_check("lowcomm-training")
+        self.assertTrue(any("#7" in l and "own PR" in l for l in lines))
+        self.assertFalse(any("#7" in l and "take a different" in l for l in lines))
+        self.assertTrue(any("#8" in l and "take a different" in l for l in lines))
+
+
 class ClaimCheckTest(unittest.TestCase):
     def setUp(self):
         pick_track._open_pr_titles.cache_clear()
@@ -215,8 +330,27 @@ class ClaimCheckTest(unittest.TestCase):
 
     def test_says_clear_when_nothing_found(self):
         lines = self._run([(1, "other")])
-        self.assertEqual(len(lines), 1)
+        self.assertEqual(len(lines), 2)
         self.assertIn("clear", lines[0])
+        self.assertIn("CLAIM RACE", lines[1])
+
+    def test_race_line_on_an_active_programme_too(self):
+        # 2026-11-18: the claim_check.py pointer sat on the 'clear' line only, so a draw with
+        # recent merged commits (the programmes most likely to be drawn twice) never saw it.
+        lines = self._run([(1, "other")], recent=["abc 1 hour ago: m4 merged"])
+        self.assertTrue(any("portfolio/router/claim_check.py cell-fidelity" in l for l in lines))
+
+    def test_race_line_gives_the_empty_commit_claim(self):
+        # A PR needs a commit; three research records waited ~15 min for a real one.
+        lines = self._run([(1, "other")])
+        self.assertTrue(any("git commit --allow-empty" in l for l in lines), lines)
+
+    def test_no_race_line_when_a_claim_is_already_listed(self):
+        lines = self._run([(9, "research/cell-fidelity: m2")])
+        self.assertFalse(any("CLAIM RACE" in l for l in lines))
+
+    def test_no_race_line_when_prs_cannot_be_read(self):
+        self.assertFalse(any("CLAIM RACE" in l for l in self._run(None)))
 
     def test_api_error_is_not_silent(self):
         lines = self._run(None)
@@ -228,10 +362,24 @@ class ClaimCheckTest(unittest.TestCase):
         self.assertTrue(any("30h old" in l for l in lines))
         self.assertFalse(any("clear" in l for l in lines))
 
+    def test_short_history_suggests_a_window_wider_than_the_check(self):
+        # --shallow-since='6 hours ago' cannot fetch a commit older than 6 h, so suggesting it
+        # for a 6 h check repeated the warning forever.
+        lines = self._run([], covers=False)
+        self.assertTrue(any("--shallow-since='7 hours ago'" in l for l in lines))
+
     def test_claims_listed(self):
         lines = self._run([(9, "research/cell-fidelity: m2")], recent=["abc 1 hour ago: x"])
         self.assertTrue(any("#9" in l for l in lines))
         self.assertTrue(any("abc" in l for l in lines))
+        self.assertFalse(any("no open PR names" in l for l in lines))
+
+    def test_merged_commits_read_as_finished_not_claimed(self):
+        # 2026-11-14 friction: "touched" did not say whether it was a finished milestone or a claim.
+        lines = self._run([(1, "other")], recent=["abc 1 hour ago: m4 merged"])
+        self.assertIn("finished work, not a claim", lines[0])
+        self.assertTrue(any("no open PR names cell-fidelity" in l for l in lines))
+        self.assertFalse(any("clear" in l.split(":", 1)[1][:7] for l in lines))
 
 
 class CliTest(unittest.TestCase):
@@ -273,12 +421,55 @@ class FocusTest(unittest.TestCase):
         finally:
             pick_track.is_blocked = real
         share = sum(pick_track.is_focus(s) for s in firsts) / len(firsts)
-        self.assertAlmostEqual(share, 0.75, delta=0.03)
+        # Half the fixture is focus: PROGRAMME_FOCUS_SHARE first, then half of the rest.
+        expected = pick_track.PROGRAMME_FOCUS_SHARE + (1 - pick_track.PROGRAMME_FOCUS_SHARE) * 0.5
+        self.assertAlmostEqual(share, expected, delta=0.03)
         self.assertEqual(set(firsts), {p[0] for p in progs})
 
 
-if __name__ == "__main__":
-    unittest.main()
+class TriageTest(unittest.TestCase):
+    """Owner, 2026-11-24: research gets pivoted into products; no effort on sunken ships."""
+
+    table = """## Open programmes
+
+| Programme | Question | Builds on | Triage (2026-11-24) | Product, or why | Target venue |
+|---|---|---|---|---|---|
+| [`a-prog`](a-prog/PROPOSAL.md) | Q? | track 20 | `product-linked` | Bet #1, `finish-paper` named in prose | V |
+| [`b-prog`](b-prog/PROPOSAL.md) | Q? | `x-*` | `wound-down` | no product | V |
+| [`c-prog`](c-prog/PROPOSAL.md) | Q? | `y-*` | `finish-paper` | draft close | V |
+| [`d-prog`](d-prog/PROPOSAL.md) | Q? | `z-*` | none | V |
+"""
+
+    def test_triage_reads_the_state_cell(self):
+        self.assertEqual(pick_track.triage(self.table),
+                         {"a-prog": "product-linked", "b-prog": "wound-down", "c-prog": "finish-paper"})
+
+    def test_only_product_linked_and_finish_paper_are_drawable(self):
+        progs = [(s, True) for s in ("a-prog", "b-prog", "c-prog", "d-prog")]
+        got = pick_track.drawable(progs, pick_track.triage(self.table))
+        self.assertEqual([s for s, _ in got], ["a-prog", "c-prog"])
+
+    def test_untriaged_table_keeps_everything(self):
+        progs = [("a-prog", True)]
+        self.assertEqual(pick_track.drawable(progs, {}), progs)
+
+    def test_real_table_is_fully_triaged(self):
+        slugs = [s for s, _ in pick_track.programmes()]
+        states = pick_track.triage()
+        self.assertEqual(set(states), set(slugs))
+        self.assertTrue(set(states.values()) <= set(pick_track.TRIAGE_STATES))
+        live = pick_track.drawable(pick_track.programmes())
+        self.assertTrue(live)
+        # Construction and manufacturing come first, so at least one drawable programme is focus.
+        self.assertTrue(any(pick_track.is_focus(s) for s, _ in live))
+        self.assertFalse(any(states[s] == "wound-down" for s, _ in live))
+
+    def test_venue_column_stays_last(self):
+        # venue_policy.py and portfolio/direction/report.py read the table by position.
+        import venue_policy
+        rows = venue_policy.programmes((pick_track.RESEARCH / "PROGRAMMES.md").read_text())
+        self.assertTrue(rows)
+        self.assertFalse(any(v.strip("` ") in pick_track.TRIAGE_STATES for _, v in rows))
 
 
 class SessionDrawTest(unittest.TestCase):
@@ -366,6 +557,21 @@ class TrackProgrammesTest(unittest.TestCase):
         # Every row that says "track N" in the live table maps back to it.
         self.assertIn("sensing-selfcal", pick_track.track_programmes(15))
 
+    def test_builds_on_glob_names_the_track(self):
+        # llm-coding-inference builds on `qual-*`; its slug has no qual- prefix.
+        table = ("## Open programmes\n\n| Programme | Question | Builds on | Venue |\n|---|---|---|---|\n"
+                 "| [`llm-coding-inference`](x) | Q | `qual-*` | V |\n"
+                 "| [`verified-dse`](x) | Q | `eda-*`, `chip-*` and `accel-*` | V |\n"
+                 "| [`sim2real-inference`](x) | Q | `*-twin`, `twin-*` and `mimic-twin*` | V |\n")
+        tp = pick_track.track_programmes
+        idx = pick_track.PREFIX.index
+        self.assertEqual(tp(idx("qual") + 1, table), ["llm-coding-inference"])
+        self.assertEqual(tp(idx("eda") + 1, table), ["verified-dse"])
+        self.assertEqual(tp(idx("accel") + 1, table), ["verified-dse"])
+        self.assertEqual(tp(idx("mimic") + 1, table), ["sim2real-inference"])
+        self.assertEqual(tp(idx("swe") + 1, table), [])
+        self.assertIn("llm-coding-inference", tp(idx("qual") + 1))
+
 
 class FreeChoiceTest(unittest.TestCase):
     def test_free_choice_says_where_the_work_goes(self):
@@ -375,3 +581,263 @@ class FreeChoiceTest(unittest.TestCase):
         self.assertIn("why_standalone", text)
         self.assertIn("PROPOSAL.md", text)
         self.assertIn("2 open programme(s)", text)
+
+    def test_least_contended_programme_comes_first(self):
+        prs = {"busy": ["#1 research/busy: m3"], "hot": [], "idle": [], "fresh": []}
+        recent = {"busy": [], "hot": ["abc 1 hour ago: research/hot: m9"], "idle": [], "fresh": []}
+        age = {"busy": 30.0, "hot": 40.0, "idle": 20.0, "fresh": 2.0}
+        lines = pick_track.contention_lines(["busy", "hot", "fresh", "idle"], prs=prs.get,
+                                            recent=recent.get, last=age.get)
+        self.assertEqual([l.split(":")[0].strip() for l in lines], ["idle", "fresh", "hot", "busy"])
+        self.assertIn("idle: 0 open PR(s), 0 commit(s) on main in 6 h, last landed 20 h ago", lines[0])
+
+    def test_unknown_age_counts_as_idlest_and_says_so(self):
+        lines = pick_track.contention_lines(["a", "b"], prs=lambda s: [], recent=lambda s: [],
+                                            last={"a": 5.0, "b": None}.get, logged=lambda s: None)
+        self.assertTrue(lines[0].strip().startswith("b:"))
+        self.assertIn("nothing in this clone's history or LOG.md", lines[0])
+
+    def test_log_date_stands_in_when_the_shallow_clone_has_no_commit(self):
+        import calendar
+        now = calendar.timegm((2026, 11, 23, 20, 0, 0))
+        lines = pick_track.contention_lines(["logged-today", "landed", "old-log"], prs=lambda s: [],
+                                            recent=lambda s: [], now=now,
+                                            last={"logged-today": None, "landed": 40.0, "old-log": None}.get,
+                                            logged={"logged-today": "2026-11-23", "old-log": "2026-11-01"}.get)
+        self.assertEqual([l.split(":")[0].strip() for l in lines], ["old-log", "landed", "logged-today"])
+        self.assertIn("newest LOG.md entry dated 2026-11-23", lines[2])
+
+    def test_free_choice_prints_the_ranking(self):
+        text = "\n".join(pick_track.free_choice_lines([("a-prog", True)], contention=lambda s: ["    a-prog: x"]))
+        self.assertIn("least contended first", text)
+        self.assertIn("a-prog: x", text)
+
+
+class PostLimitsTest(unittest.TestCase):
+    def test_line_carries_the_checker_caps(self):
+        import sys
+        from pathlib import Path
+        sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "platform" / "ci"))
+        import check_post_frontmatter as cpf
+        line = pick_track.post_limits_line()
+        self.assertTrue(line.startswith("post front matter:"))
+        self.assertIn(f"description {cpf.MIN_DESCRIPTION} to {cpf.LIMITS['description']}", line)
+
+
+class ProgrammeLabelTest(unittest.TestCase):
+    def test_offline_and_plain(self):
+        self.assertEqual(pick_track.programme_label("no-such-programme", []), "no-such-programme")
+        got = pick_track.programme_label("no-such-programme", ["https://example.invalid/"])
+        self.assertIn("OFFLINE", got)
+        self.assertIn("https://example.invalid/", got)
+
+
+class LandFirstTest(unittest.TestCase):
+    """research prompt step 2: runs read 100+ open PR titles by hand to find the research ones."""
+
+    def setUp(self):
+        pick_track._open_pr_titles.cache_clear()
+        pick_track._HEADS.clear()
+        pick_track._META.clear()
+
+    tearDown = setUp
+
+    def _lines(self, prs, branch="claude/mine", main=(), **kw):
+        import io, json, calendar, time
+        from unittest import mock
+        body = json.dumps(prs).encode()
+        now = calendar.timegm(time.strptime("2026-11-16T12:00:00Z", "%Y-%m-%dT%H:%M:%SZ"))
+        with mock.patch("urllib.request.urlopen", return_value=io.BytesIO(body)), \
+                mock.patch.object(pick_track, "_main_subjects", return_value=list(main)), \
+                mock.patch.object(pick_track, "current_branch", return_value=branch):
+            return pick_track.land_first_lines(now=now, **kw)
+
+    def pr(self, n, title, created, ref="claude/x", draft=False):
+        return {"number": n, "title": title, "created_at": created, "draft": draft, "head": {"ref": ref}}
+
+    def test_splits_stale_from_fresh_and_skips_others(self):
+        lines = self._lines([
+            self.pr(1, "research/sensing-selfcal: milestone 3b", "2026-11-16T11:00:00Z", draft=True),
+            self.pr(2, "research/build-data: session 90", "2026-11-14T12:00:00Z"),
+            self.pr(3, "redteam: some venture", "2026-11-10T12:00:00Z"),
+            self.pr(4, "run record: research run 2026-11-08", "2026-11-08T12:00:00Z"),
+            self.pr(5, "research/old-prog: step", "2026-11-16T06:00:00Z"),
+            self.pr(6, "research/mine: step", "2026-11-10T00:00:00Z", ref="claude/mine"),
+        ])
+        text = "\n".join(lines)
+        self.assertIn("3 open PR(s) by other sessions title research/..., out of 6 open PRs in the repository", lines[0])
+        self.assertNotIn("#3 ", text)
+        self.assertNotIn("#4 ", text)
+        # oldest stale first, fresh in its own group, own PR labelled
+        self.assertLess(text.index("#2 (2d)"), text.index("#5 (6.0h)"))
+        self.assertLess(text.index("#5 (6.0h)"), text.index("last 3h"))
+        self.assertIn("#1 (1.0h, draft)", text.split("last 3h")[1])
+        self.assertIn("#6 is this branch's own PR", text)
+
+    def test_none_and_api_error_are_said(self):
+        self.assertIn("none", self._lines([self.pr(3, "ventures: x", "2026-11-16T11:00:00Z")])[0])
+        pick_track._open_pr_titles.cache_clear()
+        from unittest import mock
+        with mock.patch("urllib.request.urlopen", side_effect=OSError):
+            self.assertIn("could not list", pick_track.land_first_lines()[0])
+
+    def test_squash_landed_prs_are_told_to_close(self):
+        # 2026-11-16: #16494 was listed as unlanded while '(#16494)' was already on main
+        lines = self._lines([
+            self.pr(7, "research/a: milestone 2", "2026-11-15T12:00:00Z"),
+            self.pr(8, "research/b: milestone 5", "2026-11-15T12:00:00Z"),
+            self.pr(9, "research/c: milestone 1", "2026-11-15T12:00:00Z"),
+        ], main=["research/a: milestone 2 + post (#7)", "Merge pull request #9 from x/y", "other (#77)"])
+        text = "\n".join(lines)
+        head, _, tail = text.partition("already on main")
+        self.assertIn("1 older than 3h", head)
+        self.assertIn("#8 (24.0h)", head)
+        self.assertNotIn("#7 ", head)
+        self.assertIn("#7 (24.0h)", tail)
+        self.assertIn("#9 (24.0h)", tail)
+        self.assertIn("close it", tail.splitlines()[0])
+
+    def test_landed_on_main_matches_subjects_only(self):
+        from unittest import mock
+        with mock.patch.object(pick_track, "_main_subjects",
+                               return_value=["x (#12)", "y (#123) trailing", "Merge pull request #5 from a/b"]):
+            self.assertEqual(pick_track.landed_on_main([12, 123, 5, 1]), {12, 5})
+
+    def test_caps_long_lists(self):
+        prs = [self.pr(i, f"research/p{i}: s", "2026-11-01T00:00:00Z") for i in range(12)]
+        lines = self._lines(prs, show=3)
+        self.assertTrue(any("and 9 more" in l for l in lines))
+
+
+class StaleHostsTest(unittest.TestCase):
+    """stale_hosts.py lives beside pick_track.py; its tests sit here because research-ci.yml
+    runs test_pick_track by name."""
+
+    def setUp(self):
+        import tempfile, pathlib
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = pathlib.Path(self.tmp.name)
+        d = self.root / "prog"
+        d.mkdir()
+        (d / "LOG.md").write_text(
+            "## 2026-11-16 · newest\n"
+            "- arXiv refused earlier sessions; this session reached example.org and read it.\n"
+            "- Design: no microdata (gss.norc.org still refuses the proxy with a 403).\n"
+            "- Wrote results.json and run.py; nothing was refused.\n"
+            "## 2026-11-10 · older\n"
+            "- `L-TOWN.inp` was unreachable (zenodo.org refused by the proxy).\n"
+            "- huggingface.co refused at CONNECT.\n")
+        (d / "README.md").write_text("Data from data.sf.gov (403 through the proxy).\n")
+        (d / "HOSTS").write_text("# needed\nhttps://huggingface.co/\n")
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_finds_refused_hosts_only_in_refusing_clauses(self):
+        import stale_hosts
+        got = stale_hosts.noted_hosts("prog", self.root)
+        self.assertEqual([h for h, _ in got], ["arxiv.org", "gss.norc.org", "zenodo.org", "data.sf.gov"])
+        self.assertEqual(dict(got)["zenodo.org"], "LOG.md:6")  # newest LOG entries first, README last
+
+    def test_skips_hosts_listed_in_HOSTS_and_file_names(self):
+        import stale_hosts
+        hosts = [h for h, _ in stale_hosts.noted_hosts("prog", self.root)]
+        self.assertNotIn("huggingface.co", hosts)  # the OFFLINE check already probes it
+        self.assertNotIn("example.org", hosts)  # its clause says reached, not refused
+        self.assertNotIn("results.json", hosts)
+
+    def test_recheck_splits_answering_from_refused(self):
+        import stale_hosts
+        lines = stale_hosts.recheck_lines("prog", answers=lambda u: "zenodo" in u or "arxiv" in u, root=self.root)
+        self.assertEqual(len(lines), 2)
+        self.assertIn("arxiv.org (LOG.md:2), zenodo.org (LOG.md:6)", lines[0])
+        self.assertTrue(lines[1].endswith("still refused here: gss.norc.org, data.sf.gov"))
+
+    def test_recheck_names_a_refused_host_the_code_fetches(self):
+        import stale_hosts
+        src = self.root / "prog" / "src"
+        src.mkdir()
+        (src / "data.py").write_text('RECORD = "https://zenodo.org/api/records/1/files/{name}/content"\n')
+        lines = stale_hosts.recheck_lines("prog", answers=lambda u: False, root=self.root)
+        self.assertEqual(len(lines), 2)
+        self.assertIn("its own code fetches from zenodo.org", lines[1])
+        self.assertIn("research/prog/HOSTS", lines[1])
+        self.assertNotIn("gss.norc.org", lines[1])  # named in notes only, not fetched by code
+
+    def test_no_notes_no_lines(self):
+        import stale_hosts
+        (self.root / "empty").mkdir()
+        self.assertEqual(stale_hosts.recheck_lines("empty", answers=lambda u: True, root=self.root), [])
+
+
+class TrackFallbackTest(unittest.TestCase):
+    """track_fallback_lines: a track whose programmes are all untakeable names one elsewhere."""
+
+    def lines(self, progs_here, down=None, claimed=lambda s: [], unreachable=lambda s: [], t=20,
+              all_progs=("build-data", "buildbot-sheathing", "house-x", "society-y")):
+        ranked = lambda slugs, show=3: [f"    {s}" for s in slugs[:show]]
+        with mock.patch.object(pick_track, "is_blocked", lambda s: False):
+            return pick_track.track_fallback_lines(t, progs_here, down or {}, all_progs=list(all_progs),
+                                                   claimed=claimed, unreachable=unreachable, contention=ranked)
+
+    def test_takeable_programme_prints_nothing(self):
+        self.assertEqual(self.lines(["build-data", "buildbot-sheathing"], down={"build-data": ["h"]}), [])
+
+    def test_offline_and_claimed_names_one_elsewhere(self):
+        out = self.lines(["build-data", "buildbot-sheathing"], down={"build-data": ["https://h"]},
+                         claimed=lambda s: ["#16769 research/buildbot-sheathing: draft"] if s == "buildbot-sheathing" else [])
+        self.assertIn("build-data: OFFLINE", out[0])
+        self.assertIn("buildbot-sheathing: claimed by #16769", out[0])
+        # track 20 (buildbot) is a focus track, so only focus programmes are offered
+        self.assertEqual(out[1:], ["    house-x"])
+
+    def test_non_focus_track_offers_any(self):
+        out = self.lines(["society-y"], claimed=lambda s: ["#1 t"] if s == "society-y" else [], t=17)
+        self.assertEqual(out[1:], ["    build-data", "    buildbot-sheathing", "    house-x"])
+
+    def test_skips_unreachable_elsewhere(self):
+        out = self.lines(["buildbot-sheathing"], claimed=lambda s: ["#1 t"] if s == "buildbot-sheathing" else [],
+                         unreachable=lambda s: ["h"] if s == "build-data" else [])
+        self.assertNotIn("    build-data", out)
+
+    def test_nothing_left_says_open_one(self):
+        out = self.lines(["buildbot-sheathing"], claimed=lambda s: ["#1 t"], all_progs=("buildbot-sheathing",))
+        self.assertEqual(len(out), 1)
+        self.assertIn("open a new programme", out[0])
+
+    def test_no_programmes_for_track_prints_nothing(self):
+        self.assertEqual(self.lines([]), [])
+
+
+class ChainLineTest(unittest.TestCase):
+    LOG = "".join(f"## 2026-11-{10 + i // 10:02d} · Milestone 6{'z' * (i // 26)}{chr(97 + i % 26)}: knob {i}\n"
+                  for i in range(30, -1, -1))
+
+    def test_long_chain_prints_cue(self):
+        line = pick_track.chain_line("x", text=self.LOG)
+        self.assertTrue(line.startswith("CHAIN: milestone 6 has 31 sub-steps"))
+        self.assertIn("no LOG heading names a paper step yet", line)
+
+    def test_short_chain_prints_nothing(self):
+        self.assertIsNone(pick_track.chain_line("x", minimum=40, text=self.LOG))
+
+    def test_unlabelled_log_prints_nothing(self):
+        self.assertIsNone(pick_track.chain_line("x", text="## 2026-11-10 · notes\n- a\n"))
+
+    def test_missing_log_prints_nothing(self):
+        self.assertIsNone(pick_track.chain_line("no-such-programme-slug"))
+
+    def test_newest_entry_a_paper_step_prints_nothing(self):
+        text = "## 2026-11-19 · Paper step: Section 4 carries 6a..6ze\n" + self.LOG
+        self.assertIsNone(pick_track.chain_line("x", text=text))
+
+    def test_names_the_last_paper_step(self):
+        # llm-coding-inference, 2026-11-20: `Paper: Section 6.1` one entry back read as "32 since"
+        text = (self.LOG.split("\n", 1)[0] + "\n## 2026-11-13 · Paper: Section 6.1, validity\n"
+                + self.LOG.split("\n", 1)[1])
+        line = pick_track.chain_line("x", text=text)
+        self.assertIn("1 entry since the last paper step, \"2026-11-13 · Paper: Section 6.1, validity\"", line)
+
+
+if __name__ == "__main__":
+    unittest.main()

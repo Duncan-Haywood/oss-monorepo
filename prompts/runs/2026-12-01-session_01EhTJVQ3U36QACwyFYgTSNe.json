@@ -1,0 +1,126 @@
+{
+ "date": "2026-12-01",
+ "session": "https://claude.ai/code/session_01EhTJVQ3U36QACwyFYgTSNe",
+ "track": "quality",
+ "prompt_version": 0,
+ "input": "follow ./prompt.md",
+ "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+ "follow_up_inputs": [],
+ "model": "claude-opus-5-5",
+ "models_seen": [
+  "claude-opus-5-5"
+ ],
+ "started": "2026-12-01T09:47:08Z",
+ "ended": "2026-12-01T09:58:17Z",
+ "wall_minutes": 11.3,
+ "tokens_in": 8005940,
+ "tokens_out": 33001,
+ "cost_usd": 3.2434,
+ "tool_calls": 74,
+ "task": null,
+ "projects": [],
+ "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21002",
+ "repo": null,
+ "commits": [],
+ "lines_added": null,
+ "lines_removed": null,
+ "merged": null,
+ "ci_failures_before_green": null,
+ "review_findings": null,
+ "tests_added": null,
+ "outcome": "success",
+ "errors": [],
+ "integrity_issues": [],
+ "doc_friction": [
+  {
+   "file": "platform/ci/quality_metrics.py",
+   "issue": "mode_for's date-seeded draw returned `reflect` on 2026-12-01, the day reflection 4 landed, so every quality session that day was told to write a second reflection; fixed here (reflect left out for 3 days after one)."
+  },
+  {
+   "file": "platform/ci/quality_audit.py",
+   "issue": "`queue --severity high --paid` ran past the 120 s tool timeout; `reaudit --paid` answered in time and was enough."
+  }
+ ],
+ "deviations": [
+  {
+   "file": "platform/ci/quality_audit.py (mode)",
+   "why": "Mode said reflect, but a reflection had already landed today; a second same-day reflection would repeat it.",
+   "did": "Fixed the mode draw so reflect is skipped for three days after a reflection; the redraw for today gives reaudit, which this run then did on a paid construction product.",
+   "result": "reaudit of ventures/shed-designer, four defects closed"
+  }
+ ],
+ "writeups": [
+  "docs/posts/2026-12-01-quality-census-paid-flagships.md (extended with a dated re-audit section, not a new post)"
+ ],
+ "goal": null,
+ "notes": "Seed 2026-12-01-03cc (reaudit --paid order). Subject: ventures/shed-designer, re-audit of portfolio/quality/audits/2026-12-01-shed-designer.json. Arrival: 3 of 8 defects closed by #20976, 4 open, 1 partial; scored at arrival, claims 2, misses the bar (1 of 1 subjects not at bar). This PR closes defects 1, 2, 4, 6 (marked fixed_by in the first audit). Verification: node --test over 53 non-browser shed-designer test files, 471 tests, 470 pass, 0 fail; platform/ci/test_quality_metrics.py + test_quality_audit.py 79 passed; quality_audit.py validate: 762 files, 0 problems. Mutations: 3 seeded, 3 caught. Browser tests (shed-designer-browser.yml) left to CI. Fix PRs: #21002. Moving the presets onto blocks made 23 stored pictures stale (renders.test); redrew them here with make-renders.mjs (Playwright) and RENDERS_STRICT=1 renders/size-pages/marketing tests pass (19). run_workflow_locally --for-changes: 17/18 workflows passed before the redraw; the one failure was those stale pictures. CI runners starved at first (risk-review cancelled twice without a runner).",
+ "corrections": [],
+ "redteam": null,
+ "usage": {
+  "measured_by": "prompts/runcost.py v1",
+  "session_id": "251eac55-a8b5-51ad-9567-c71f57695033",
+  "transcripts": 1,
+  "first": "2026-12-01T09:47:08Z",
+  "last": "2026-12-01T09:58:26Z",
+  "primary_model": "claude-opus-5-5",
+  "models": {
+   "claude-opus-5-5": {
+    "requests": 73,
+    "input": 140,
+    "output": 33001,
+    "thinking": 8918,
+    "cache_read": 7879949,
+    "cache_write_5m": 0,
+    "cache_write_1h": 125851,
+    "api_equivalent_usd": 3.2434,
+    "fast_requests": 0
+   }
+  },
+  "totals": {
+   "requests": 73,
+   "input": 140,
+   "output": 33001,
+   "thinking": 8918,
+   "cache_read": 7879949,
+   "cache_write_5m": 0,
+   "cache_write_1h": 125851,
+   "api_equivalent_usd": 3.2434,
+   "api_equivalent_complete": true
+  },
+  "cache_hit_share": 0.984,
+  "tool_calls": 74,
+  "tools": {
+   "Bash": 74
+  },
+  "web_searches": 0,
+  "time": {
+   "wall_minutes": 11.3,
+   "active_minutes": 11.3,
+   "model_minutes": 5.46,
+   "tool_minutes": 5.84,
+   "waiting_on_human_minutes": 0.0,
+   "human_prompts": 1,
+   "stalls": 0,
+   "subagent_minutes": 0.0
+  },
+  "pricing": {
+   "as_of": "2026-11-12",
+   "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+  },
+  "human_equivalent": null,
+  "leverage": null,
+  "certainty": {
+   "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+   "model": "high: the `model` field on each API response, not the configured model",
+   "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+   "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+   "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+  },
+  "not_counted": [
+   "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+   "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+   "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+   "CI minutes and the reviewer bots' own model calls"
+  ]
+ }
+}

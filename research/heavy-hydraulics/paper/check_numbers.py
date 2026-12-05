@@ -1,6 +1,7 @@
 """Check that numbers quoted in paper/draft.md appear in the results files they cite.
 
-    python3 paper/check_numbers.py
+    python3 paper/check_numbers.py                        # draft.md
+    python3 paper/check_numbers.py --paper manuscript.md  # the venue-length cut (milestone 6s) and supplement.md (7v)
 
 Each row is (draft snippet, results file, snippet in that file). Exit 1 on any miss.
 """
@@ -10,6 +11,13 @@ from pathlib import Path
 P = Path(__file__).resolve().parent
 EXP = P.parent / "experiments"
 CHECKS = [
+    ("averages 0.769 at the central geometry (0.681 to 0.791", "excavator_part_stroke_eta_results.txt", "eta_LS 0.681 to 0.791"),
+    ("rises from 2.33 to 5.50 L/h", "excavator_part_stroke_eta_results.txt", "f_t,max 5.495 L/h at q_p 101.0"),
+    ("from 0.95 to 3.32 L/h", "excavator_part_stroke_eta_results.txt", "median 3.32, p90 5.84"),
+    ("in 17.2 to 32.8% of geometries", "excavator_part_stroke_eta_results.txt", "3.986 L/h: 32.8%; 4.022 L/h: 32.8%; 4.298 L/h: 28.9%; 4.689 L/h: 23.7%; 4.731 L/h: 22.1%; 5.056 L/h: 17.2%"),
+    ("(22.4 to 39.1% at 25 C)", "excavator_part_stroke_eta_results.txt", "3.986 L/h: 39.1%"),
+    ("0.808 instead of 0.840 (0.962 of the curve)", "excavator_part_stroke_eta_results.txt", "central geometry 0.9622 (eta_OC 0.808)"),
+    ("median break-even is 0.968 of the curve", "excavator_part_stroke_eta_results.txt", "median 0.9681"),
     ("R<sup>2</sup> 0.595", "excavator_threshold_screening_results.txt", "in-sample R^2 on ln f_t,max: 0.595"),
     ("slope &minus;1.08", "excavator_threshold_screening_results.txt", "+0.7520, -1.0816"),
     ("15.555 (r &minus; 1)<sup>&minus;0.916</sup> (p99/mean)<sup>&minus;2.374</sup>", "excavator_threshold_screening_results.txt", "15.555 x (r219 - 1)^-0.916 x (p99/mean)^-2.374"),
@@ -29,6 +37,23 @@ CHECKS = [
     ("&minus;0.589 with p99", "excavator_breakeven_geometry_results.txt", "Spearman(peakiness, f_t,max) -0.589"),
     ("0.207 to 0.470 of each", "excavator_breakeven_geometry_results.txt", "min 0.207, median 0.316, max 0.470"),
     ("within 0.0012", "excavator_fuel_breakeven_results.txt", "max |diff| 0.0012 over 20 rows"),
+    # milestone 6i: section 3.7j
+    ("g is only 0.014 at the central geometry but a median 0.129", "excavator_loss_below_x0_results.txt", "central geometry: g 0.0142"),
+    ("over the 384 geometries (p90 0.311)", "excavator_loss_below_x0_results.txt", "median 0.1293, p90 0.3109"),
+    ("is a median 0.446", "excavator_loss_below_x0_results.txt", "s median 0.4455"),
+    ("zero-stroke loss 18.09 bar", "excavator_loss_below_x0_results.txt", "19.49 - 1.39 = 18.09 bar"),
+    ("from 5.50 to 5.64 L/h", "excavator_loss_below_x0_results.txt", "anchored: eta_LS 0.7672, f_t,max 5.635 L/h"),
+    ("from 3.32 to 4.63 L/h", "excavator_loss_below_x0_results.txt", "f_t,max min 2.64, p10 3.36, median 4.63"),
+    ("in 44.3 to 66.7% of geometries", "excavator_loss_below_x0_results.txt", "beats 3.986: 66.7%, 5.056: 44.3%"),
+    ("(70.3% with the 4-term fit", "excavator_loss_below_x0_results.txt", "beats 3.986: 70.3%"),
+    ("88.8% with a fit on the small strokes", "excavator_loss_below_x0_results.txt", "beats 3.986: 88.8%"),
+    ("at a median 0.950 of the piston", "excavator_loss_below_x0_results.txt", "256 geometries where a fixed pump wins: median 0.9496"),
+    # milestone 6h: section 3.7i
+    ("RMS efficiency residual 0.0156 at 60 C", "pump_loss_model_results.txt", "60 C 0.0156"),
+    ("efficiency at 0.1 of stroke is 0.440", "pump_loss_model_results.txt", "x 0.100: model 0.440, table 0.672"),
+    ("0.78 of the full-stroke loss", "pump_loss_model_results.txt", "A share 0.780"),
+    ("here 10.36 g L/h", "pump_loss_model_results.txt", "rise = 10.359 x g L/h"),
+    ("within 0.004 at 150 bar", "pump_loss_model_results.txt", "150 bar +0.0036"),
     # milestone 6f: section 3.7g
     ("fits 7.714 + 0.2116 P L/h, 0.0892 L/h per rated kW", "asabe_no_load_fuel_results.txt", "OLS fuel = 7.714 + 0.2116 P  (L/h, P in kW); intercept per rated kW 0.0892 L/h/kW"),
     ("Q = (0.2203 X + 0.0965) P<sub>rated</sub>", "asabe_no_load_fuel_results.txt", "Q_F = 0.2203 X P + 0.0965 P L/h"),
@@ -245,18 +270,371 @@ CHECKS = [
     ('over the 384 geometry cases 1.046 to 1.686 (median 1.197)', "measured_excavator_pump_size_results.txt", 'time ratio at q_eq 1.046 to 1.686 (median 1.197)'),
     ('buys 33.80 bar of break-even per percent of time', "measured_excavator_pump_size_results.txt", '(33.80 bar per %)'),
     ('the last full step (131.4 to 109.5 L/min) 3.32', "measured_excavator_pump_size_results.txt", '131.4 ->  109.5 L/min:   17.4 bar for  5.22% time (3.32 bar per %)'),
+    # 3.7k (milestone 6j) and 3.7l (milestone 6k), added in 6l
+    ("load-sensing idles at 2.96 kW", "excavator_idle_standby_results.txt", "load-sensing 2.96; equal at q_p 83.4 L/min"),
+    ("2.00 kW at 60 L/min, 3.70 kW at 100 L/min and 10.53 kW", "excavator_idle_standby_results.txt", "open-centre q_p 60: 2.00, q_p 80: 2.81, q_p 100: 3.70, q_p 120: 4.66, q_p 160: 6.81, q_p 219: 10.53"),
+    ("s<sub>0</sub> = 0.025", "excavator_idle_standby_results.txt", "central 0.0252"),
+    ("median 74.5 L/min at S = 0.38", "excavator_idle_standby_results.txt", "beats 3.986: 74.0%, 5.056: 47.9%; median maximising q_p 74.5"),
+    ("from 4.63 to 4.79 L/h", "excavator_idle_standby_results.txt", "central 5.070 L/h at q_p 96.0; median 4.79"),
+    ("the share is 71.4 to 91.1%", "excavator_idle_standby_results.txt", "beats 3.986: 91.1%"),
+    ("at least 4.08 L/h more pump fuel", "excavator_idle_standby_results.txt", "S = 0.38: min +4.075"),
+    ("0.713 to 0.795 over the sizes", "excavator_gear_pump_results.txt", "0.713"),
+    ("median 1.005 (0.977 to 1.037)", "excavator_gear_pump_results.txt", "median 1.005, range 0.977 to 1.037"),
+    ("from 74.0% to 9.9% (5.06 L/h: 3.4%)", "excavator_gear_pump_results.txt", "S = 0.38: central 1.884 L/h at q_p 84.5; median 1.89 (p10 1.20, p90 3.96); beats 3.986: 9.9%, 5.056: 3.4%"),
+    ("the share is 9.6 to 20.6%", "excavator_gear_pump_results.txt", "share beating 3.986 L/h over the 18 settings: 9.6% to 20.6%"),
+    ("on the record alone 3.9%", "excavator_gear_pump_results.txt", "beats 3.986: 3.9%"),
+    ("the share would be 95.6%", "excavator_gear_pump_results.txt", "S = 0.38: central 6.545 L/h at q_p 101.0; median 5.97 (p10 4.45, p90 12.35); beats 3.986: 95.6%"),
+    ("28.6% at c = 1.05, 54.9% at 1.10 and 94.8% at 1.15", "excavator_gear_pump_results.txt", "c 1.15: central 6.987 L/h; median 5.79; beats 3.986: 94.8%"),
+    ("against the piston fit's 7.86", "excavator_gear_pump_results.txt", "zero-stroke drag k0 7.86 bar"),
+    # milestone 6n: sections 3.7m and 3.7n, abstract
+    ('0.496 to 0.862, median 0.835', 'excavator_gear_pump_danfoss_results.txt', '0.496 to 0.862, median 0.835'),
+    ('a median +0.068 above Casappa at 150 bar (&minus;0.014 to +0.130), a ratio of 1.089', 'excavator_gear_pump_danfoss_results.txt', '150 bar median +0.068 (range -0.014 to +0.130)'),
+    ('a ratio of 1.089', 'excavator_gear_pump_danfoss_results.txt', 'median ratio 1.089'),
+    ('in 70.1% of geometries (Casappa 9.9%, piston 74.0%), median threshold 4.73 L/h and central 5.156 L/h', 'excavator_gear_pump_danfoss_results.txt', 'S = 0.38: central 5.156 L/h at q_p 90.5; median 4.73 (p10 3.37, p90 9.22); beats 3.986: 70.1%'),
+    ('68.8% to 90.4%', 'excavator_gear_pump_danfoss_results.txt', 'share beating 3.986 L/h over the 18 settings: 68.8% to 90.4%'),
+    ("Casappa's idle drag 72.7%", 'excavator_gear_pump_danfoss_results.txt', 'S = 0.38: central 4.628 L/h at q_p 90.5; median 4.74 (p10 3.30, p90 9.14); beats 3.986: 72.7%'),
+    ('29.9% at c = 0.94', 'excavator_gear_pump_danfoss_results.txt', 'c 0.94: central 3.327 L/h; median 2.99; beats 3.986: 29.9%'),
+    ('50.5% at 0.98', 'excavator_gear_pump_danfoss_results.txt', 'c 0.98: central 4.571 L/h; median 4.04; beats 3.986: 50.5%'),
+    ('99.7% at 1.05', 'excavator_gear_pump_danfoss_results.txt', 'c 1.05: central 6.521 L/h; median 6.96; beats 3.986: 99.7%'),
+    ('Casappa 0.7605 over eight sizes, Danfoss 0.8320 over seven', 'gear_pump_crux_results.txt', 'index 1 (median) 0.8320'),
+    ('Casappa 0.7605', 'gear_pump_crux_results.txt', 'index 1 (median) 0.7605'),
+    ('are 0.8295 (Casappa) and 0.8147 (Danfoss), a gap of 0.0147', 'gear_pump_crux_results.txt', 'index 1 crossings: casappa 0.8295, danfoss 0.8147; gap -0.0147'),
+    ('(Casappa 0.7593, Danfoss 0.8485)', 'gear_pump_crux_results.txt', 'index 2 (at Q20 85 L/min) 0.8485'),
+    ('they are 0.8281 and 0.8309, a gap of 0.0028', 'gear_pump_crux_results.txt', 'index 2 crossings: casappa 0.8281, danfoss 0.8309; gap +0.0028'),
+    ('to 0.8066', 'gear_pump_crux_results.txt', 'index 1 crossing 0.8066'),
+    ('the Casappa sweep gives 58.5% and the Danfoss sweep 75.8%', 'gear_pump_crux_results.txt', 'casappa 58.5%, danfoss 75.8%'),
+    ('cross 50% at 0.8281 and 0.8309', 'gear_pump_crux_results.txt', 'casappa 0.8281, danfoss 0.8309'),
+    ('0.815 to 0.831 overall efficiency', 'gear_pump_crux_results.txt', 'danfoss 0.8147'),
+    ('within 0.003 of each other', 'gear_pump_crux_results.txt', 'gap +0.0028'),
+    ('in 70% (69 to 90%)', 'excavator_gear_pump_danfoss_results.txt', '68.8% to 90.4%'),
+    # milestone 6o: section 3.7o and the abstract
+    ('is 0.801 to 0.908, median 0.882', 'excavator_gear_pump_marzocchi_results.txt', 'the eleven sizes: 0.801 to 0.908, median 0.882'),
+    ('a median +0.090 above Casappa', 'excavator_gear_pump_marzocchi_results.txt', 'median +0.090'),
+    ('the ALP3 reads 0.8773 (median) and 0.8975 (at 85 L/min)', 'excavator_gear_pump_marzocchi_results.txt', '110): 0.8773; index 2 (at Q20 85 L/min): 0.8975'),
+    ('in 99.5% of geometries (central 6.161 L/h)', 'excavator_gear_pump_marzocchi_results.txt', 'S = 0.38: central 6.161 L/h at q_p 92.5; median 6.67 (p10 4.79, p90 14.28); beats 3.986: 99.5%'),
+    ('99.5% to 100.0% over the 18 idle settings', 'excavator_gear_pump_marzocchi_results.txt', 'over the 18 settings: 99.5% to 100.0%'),
+    ('crosses 50% at c = 0.9123, which is 0.8188 at 85 L/min', 'excavator_gear_pump_marzocchi_results.txt', '50% crossing: c 0.9123; index 1 0.8004; index 2 0.8188'),
+    ('are 0.8281, 0.8309 and 0.8188, a spread of 0.0121', 'excavator_gear_pump_marzocchi_results.txt', 'index 2: casappa 0.8281, danfoss 0.8309, marzocchi 0.8188; spread 0.0121'),
+    ('they spread 0.0291', 'excavator_gear_pump_marzocchi_results.txt', 'marzocchi 0.8004; spread 0.0291'),
+    ('at 0.759, 0.849 and 0.898', 'excavator_gear_pump_marzocchi_results.txt', 'Danfoss 0.8320 / 0.8485'),
+    ('to within 0.4%', 'excavator_gear_pump_marzocchi_results.txt', 'median 0.9998 (0.9957 to 1.0027)'),
+    ('is 0.950 to 0.996 of displacement', 'excavator_gear_pump_marzocchi_results.txt', '0.97-1.03 for every size: refuted (0.950 to 0.996)'),
+    ('three held)', 'excavator_gear_pump_marzocchi_results.txt', 'GM5 median P/(Mn/9549) at 2000 r/min in 0.97-1.03: held'),
+    ('(a smaller fixed pump wins in 99.5% of geometries), and scaled down they cross 50% at 0.819', 'excavator_gear_pump_marzocchi_results.txt', 'index 2 0.8188'),
+    # milestone 6p: section 3.7p, the abstract, threat 7 and settle (h)
+    ('the measured torque is 109.08, 110.72 and 113.25 Nm', 'kp30_bench_results.txt', '1000     150    109.08'),
+    ('110.72 and 113.25 Nm against an ideal V p / 2&pi; of 105.04 Nm', 'kp30_bench_results.txt', '2500     150    113.25  108.83         105.04'),
+    ('volumetric efficiencies of 0.9673 and 0.9811', 'kp30_bench_results.txt', '150 bar: 1500 r/min 0.9673, 2500 r/min 0.9811'),
+    ('recovered as 2461 to 2530 r/min', 'kp30_bench_results.txt', '50 bar 2461, 150 bar 2496, 250 bar 2530'),
+    ('hydro-mechanical 0.9359 and overall **0.9130**', 'kp30_bench_results.txt', '0.9756     0.9894        0.9359      0.8011       0.9130'),
+    ('(0.7926 from its torque curves)', 'kp30_bench_results.txt', 'from the torque curves as above 0.7926'),
+    ('1.155 to 1.182 times the bench', 'kp30_bench_results.txt', '1000 r/min 1.156, 1500 r/min 1.155, 2500 r/min 1.182'),
+    ('stays at 0.8811 or above, 0.050 over', 'kp30_bench_results.txt', 'lowest variant 0.8811, +0.0502'),
+    ('that is c = 1.195', 'kp30_bench_results.txt', 'bench / catalogue at 150 bar = 1.195'),
+    ('(c = 1.15, 94.8% of geometries)', 'kp30_bench_results.txt', 'reaches c 1.15 with 94.8% of geometries'),
+    ('sits 1.9% and 3.6% above', 'kp30_bench_results.txt', '1500 +1.9%, 2500 +3.6%'),
+    ('reads 0.913 at 150 bar and 2100 r/min (0.881 in the least favourable', 'kp30_bench_results.txt', 'central 0.9130; lowest variant 0.8811'),
+    ('reads 0.913 (0.881 at worst)', 'kp30_bench_results.txt', 'central 0.9130; lowest variant 0.8811'),
+    # milestone 6q: section 3.7q, the abstract, threat 7 and settle (h)
+    ('reads 0.9130 at 150 bar and a zero-pressure drag of 6.67 bar', 'excavator_gear_pump_bench_results.txt', '0.9130     0.9156     0.9145               6.67'),
+    ('equals load-sensing standby at q_p 87.6 L/min', 'excavator_gear_pump_bench_results.txt', 'bench idle power equals load-sensing standby (2.96 kW) at q_p 87.6 L/min'),
+    ('(central 8.820 L/h at q_p 107.5; median 8.08)', 'excavator_gear_pump_bench_results.txt', 'S = 0.38: central 8.820 L/h at q_p 107.5; median 8.08'),
+    ('and 5.06 L/h in 98.7%', 'excavator_gear_pump_bench_results.txt', 'beats 3.986: 100.0%, 5.056: 98.7%; median maximising q_p 85.0'),
+    ('100.0% in every one of the 18 idle settings', 'excavator_gear_pump_bench_results.txt', 'over the 18 settings: 100.0% to 100.0%'),
+    ('catalogue moving with the bench\'s drag only 13.3%', 'excavator_gear_pump_bench_results.txt', 'S = 0.38: central 2.256 L/h at q_p 86.0; median 2.10 (p10 1.32, p90 4.39); beats 3.986: 13.3%'),
+    ('crosses 50% at c 1.0914, index 2 0.8283', 'excavator_gear_pump_bench_results.txt', '50% crossing: c 1.0914, index 2 0.8283'),
+    ('at the bench ratio c = 1.195 it gives 100.0%', 'excavator_gear_pump_bench_results.txt', 'c 1.195: central 9.033 L/h; median 7.43; beats 3.986: 100.0%'),
+    ('median break-even rest-of-machine fuel rate of 8.08 L/h', 'excavator_gear_pump_bench_results.txt', 'S = 0.38: central 8.820 L/h at q_p 107.5; median 8.08'),
+    # milestone 6r: section 3.7r, the new abstract and section 6
+    ('RMS residual 5.62 points)', 'gear_pump_evidence_results.txt', 'pooled (29 points): E50 0.8212, w 0.0270; RMS residual 5.62 points'),
+    ('crosses 50% at 0.821;', 'gear_pump_evidence_results.txt', 'E50 0.8212'),
+    ("third maker's crossing within 0.012.", 'gear_pump_evidence_results.txt', 'GE2 every left-out crossing within 0.015: held (worst 0.0118)'),
+    ('E<sub>50</sub> 0.8212 and w 0.0270', 'gear_pump_evidence_results.txt', 'E50 0.8212, w 0.0270'),
+    ('(Casappa 4.19, Danfoss 5.60, Marzocchi 6.75; the largest single residual 13.43 points', 'gear_pump_evidence_results.txt', 'marzocchi: RMS 6.75, max |residual| 13.43 points'),
+    ('by &minus;0.0091 (Casappa), &minus;0.0118 (Danfoss) and +0.0062 (Marzocchi)', 'gear_pump_evidence_results.txt', 'marzocchi own crossing 0.8188, error +0.0062'),
+    ('worst left-out RMS residual is 8.91 points', 'gear_pump_evidence_results.txt', 'GE4 every left-out RMS < 10 points: held (8.91)'),
+    ('between 0.7619 and 0.8805', 'gear_pump_evidence_results.txt', '10% to 90% of geometries between E 0.7619 and 0.8805'),
+    ('Casappa catalogue 9.9% against 9.1%', 'gear_pump_evidence_results.txt', 'share 9.9%, curve 9.1%'),
+    ('Danfoss 70.1% against 73.3%', 'gear_pump_evidence_results.txt', 'share 70.1%, curve 73.3%'),
+    ('Marzocchi 99.5% against 94.4%', 'gear_pump_evidence_results.txt', 'share 99.5%, curve 94.4%'),
+    ('the bench family 100.0% against 96.8%', 'gear_pump_evidence_results.txt', 'share 100.0%, curve 96.8%'),
+    ('lies 7.3 points above it', 'gear_pump_evidence_results.txt', 'GE5 piston point within 15 points: held (+7.3)'),
+    ('crosses 50% at 0.8212.*', 'gear_pump_evidence_results.txt', 'E50 0.8212'),
+    ("the same pump at 0.759, 0.849 and 0.898", "excavator_gear_pump_marzocchi_results.txt", "index 2 (at Q20 85 L/min): 0.8975"),
+    ("best size (53.5 cc) still burns 11.5% more", "measured_fuel_time_results.txt", "53.5 cc, open-centre +107.9 mL (+11.5% of load-sensing fuel)"),
 ]
 
 
-def main():
-    draft, bad = (P / "draft.md").read_text(), 0
-    for dsnip, fname, fsnip in CHECKS:
-        ok_d = dsnip in draft
+
+# paper/manuscript.md (milestone 6s): the venue-length cut. Each row is (manuscript snippet,
+# results file, snippet in that file); the audit below also requires every decimal number in
+# the manuscript to appear in draft.md (itself checked above) or in a committed results file.
+MANUSCRIPT_CHECKS = [
+    ("within 2.3% (ratio 1.023)", "measured_loader_results.txt", "1.023"),
+    ("needs 1.54 times the LS pump energy (per-cycle 95% interval 1.46 to 1.63)", "measured_motion_results.txt", "1.54"),
+    ("only at 28.51 cc, where the record takes 1.3885 times as long", "measured_pump_size_results.txt", "28.51"),
+    ("11.5% more at the fuel-minimising 53.5 cc", "measured_fuel_time_results.txt", "53.5 cc, open-centre +107.9 mL (+11.5% of load-sensing fuel)"),
+    ("p_s = 99.5 bar", "measured_volume_ratio_results.txt", "99.5"),
+    ("break-even margin is 87.0 bar", "measured_breakeven_results.txt", "87.0"),
+    ("p99 demand without swing comes out at 218.8 L/min", "measured_excavator_flow_results.txt", "218.8"),
+    ("1.95 to 3.08 over the 384 geometries (median 2.44)", "measured_excavator_flow_results.txt", "1.95"),
+    ("1.046 to 1.686 (median 1.197)", "measured_excavator_pump_size_results.txt", "1.686"),
+    ("median of 1.00 L/h (p10 0.42, p90 1.71, range 0.33 to 3.00)", "excavator_breakeven_geometry_results.txt", "f_t,max min 0.33, p10 0.42, median 1.00, p90 1.71, max 3.00 L/h"),
+    ("held-out median relative error of 17.3% (p90 41.0%)", "excavator_threshold_screening_results.txt", "median 0.173, p90 0.410"),
+    ("no-load rate is 3.99 to 5.06 L/h", "asabe_no_load_fuel_results.txt", "at 2100 rpm: no-load 3.986 to 5.056 L/h"),
+    ("in 17.2 to 32.8% of geometries", "excavator_part_stroke_eta_results.txt", "3.986 L/h: 32.8%; 4.022 L/h: 32.8%; 4.298 L/h: 28.9%; 4.689 L/h: 23.7%; 4.731 L/h: 22.1%; 5.056 L/h: 17.2%"),
+    ("44.3 to 66.7% of geometries", "excavator_loss_below_x0_results.txt", "beats 3.986: 66.7%, 5.056: 44.3%"),
+    ("loses again at a median 0.950", "excavator_loss_below_x0_results.txt", "256 geometries where a fixed pump wins: median 0.9496"),
+    ("overall 0.9130", "kp30_bench_results.txt", "0.9756     0.9894        0.9359      0.8011       0.9130"),
+    ("1.155 to 1.182 times the bench", "kp30_bench_results.txt", "1000 r/min 1.156, 1500 r/min 1.155, 2500 r/min 1.182"),
+    ("median break-even rest-of-machine fuel rate of 8.08 L/h", "excavator_gear_pump_bench_results.txt", "S = 0.38: central 8.820 L/h at q_p 107.5; median 8.08"),
+    ("100.0% in every one of the 18 idle settings", "excavator_gear_pump_bench_results.txt", "over the 18 settings: 100.0% to 100.0%"),
+    ("E<sub>50</sub> 0.8212 and w 0.0270 and an RMS residual of 5.62 points", "gear_pump_evidence_results.txt", "pooled (29 points): E50 0.8212, w 0.0270; RMS residual 5.62 points"),
+    ("by &minus;0.0091 (Casappa), &minus;0.0118 (Danfoss) and +0.0062 (Marzocchi)", "gear_pump_evidence_results.txt", "marzocchi own crossing 0.8188, error +0.0062"),
+    ("worst left-out RMS residual of 8.91 points", "gear_pump_evidence_results.txt", "GE4 every left-out RMS < 10 points: held (8.91)"),
+    ("between 0.7619 and 0.8805", "gear_pump_evidence_results.txt", "10% to 90% of geometries between E 0.7619 and 0.8805"),
+    ("| 0.7590 | 9.9% | 9.1% |", "gear_pump_evidence_results.txt", "E 0.7590, share 9.9%, curve 9.1%"),
+    ("| 0.8485 | 70.1% | 73.3% |", "gear_pump_evidence_results.txt", "E 0.8485, share 70.1%, curve 73.3%"),
+    ("| 0.8975 | 99.5% | 94.4% |", "gear_pump_evidence_results.txt", "E 0.8975, share 99.5%, curve 94.4%"),
+    ("| 0.9130 | 100.0% | 96.8% |", "gear_pump_evidence_results.txt", "E 0.9130, share 100.0%, curve 96.8%"),
+    ("| 0.8400 | 74.0% | 66.7% |", "gear_pump_evidence_results.txt", "E 0.8400, share 74.0%, curve 66.7%"),
+    ("0.759, 0.849 and 0.898", "excavator_gear_pump_marzocchi_results.txt", "index 2 (at Q20 85 L/min): 0.8975"),
+    ("cross at 0.8191 to 0.8229", "gear_pump_form_results.txt", "across forms: E50 0.8191 to 0.8229"),
+    ("a model-free isotonic fit at 0.8250", "gear_pump_form_results.txt", "50% crossing E 0.8250"),
+    ("between 0.8128 and 0.8260", "gear_pump_form_results.txt", "E50 min 0.8128 (marzocchi+marzocchi+marzocchi), median 0.8212, max 0.8260"),
+    ("pooled RMS 4.33 against 5.62 points; worst left-out RMS 7.85 against 8.91", "gear_pump_form_results.txt", "cloglog: E50 0.8229, scale 0.0398; pooled RMS 4.33 points"),
+    ("10% and 90% points at 0.7479 and 0.8707", "gear_pump_form_results.txt", "10% at E 0.7479, 90% at E 0.8707"),
+    ("span 0.7479 to 0.7730 and 0.8707 to 0.8914", "gear_pump_form_results.txt", "10% threshold 0.7479 to 0.7730 (span 0.0251); 90% threshold 0.8707 to 0.8914"),
+    ("between 0.8069 and 0.8300, at most 0.0143", "gear_pump_shape_results.txt", "all 16 cells 0.8069 to 0.8300, largest distance from 6r's pooled 0.8212: 0.0143"),
+    ("column-mean range 0.0138 against 0.0095", "gear_pump_shape_results.txt", "shape main effect (range of row means) 0.0095; drag main effect (range of column means) 0.0138"),
+    ("interaction at most 0.0043", "gear_pump_shape_results.txt", "interaction (cell minus row and column effects): largest 0.0043"),
+    ("about +0.0162 per kW", "gear_pump_shape_results.txt", "slope +0.0162 E50 per kW"),
+    ("by at most 0.0013", "gear_pump_shape_results.txt", "pressure tilt t +0.05 per 100 bar: E50 0.8264 (-0.0013)"),
+    ("by up to 0.0086", "gear_pump_shape_results.txt", "size slope k -0.10 per 85 L/min: E50 0.8192 (-0.0086)"),
+    ("from 0.7647 to 0.8983 on the Casappa shape", "gear_pump_drag_results.txt", "casappa       0.7647   0.7800   0.7955   0.8113   0.8277   0.8452   0.8625   0.8983"),
+    ("a slope of 0.0187 per kW", "gear_pump_drag_results.txt", "casappa      0.7627  +0.01870   +0.002649"),
+    ("within 0.0012 of each other", "gear_pump_drag_results.txt", "slopes span 0.00118 per kW; Casappa slope rounded 0.0187 per kW, 0.0026 per bar"),
+    ("off by at most 0.0035", "gear_pump_drag_results.txt", "+0.0027 +0.0008 -0.0006 -0.0015 -0.0023 -0.0017 -0.0009 +0.0035"),
+    ("RMS error of 0.0053 against 0.0066", "gear_pump_drag_results.txt", "RMS error: two-number 0.0053, one-number 0.0066"),
+    ("Its efficiency at the index point is 0.9124", "gear_pump_rexroth_results.txt", "rexroth    0.9124"),
+    ("idle power at 85 L/min is 2.58 kW", "gear_pump_rexroth_results.txt", "+0.0073       1.0014        0.9995                 2.58"),
+    ("it crosses 50% at 0.8040", "gear_pump_rexroth_results.txt", "AZPG shape, AZPG idle (the family):        0.8040"),
+    ("misses that by 0.0172", "gear_pump_rexroth_results.txt", "one-number rule (6r): E50 = 0.8212; error +0.0172"),
+    ("predicts 0.8091, an error of 0.0052", "gear_pump_rexroth_results.txt", "= 0.8091; error +0.0052"),
+    ("drag crosses at 0.8207", "gear_pump_rexroth_results.txt", "AZPG shape, Casappa idle (diagnostic):     0.8207"),
+    ("AZPG drag at 0.8108", "gear_pump_rexroth_results.txt", "Casappa shape, AZPG idle (diagnostic):     0.8108"),
+    ("win in 100.0% of geometries.", "gear_pump_rexroth_results.txt", "share 100.0% of geometries"),
+    # milestone 6x: five-family factorial, leave-one-family-out
+    ('between 0.8010 and 0.8300', "gear_pump_five_results.txt", 'all 25 cells 0.8010 to 0.8300'),
+    ('(column-mean range 0.0194 against 0.0096)', "gear_pump_five_results.txt", 'shape main effect 0.0096, drag main effect 0.0194'),
+    ('E<sub>50</sub> = 0.8241 + 0.0179 (kW &minus; 3.57) (in-sample', "gear_pump_five_results.txt", 'as E50 = 0.8241 + 0.0179 (kW - 3.57)'),
+    ('(in-sample RMS 0.0040 against 0.0084', "gear_pump_five_results.txt", 'two-number   a 0.7600, b +0.0179 per kW; in-sample RMS 0.0040'),
+    ('errors of +0.0037, +0.0038, &minus;0.0002, +0.0006 and &minus;0.0042', "gear_pump_five_results.txt", 'casappa          0.8277      +0.0130     +0.0037'),
+    ('RMS 0.0030), against an RMS of 0.0119', "gear_pump_five_results.txt", 'one-number 0.0119, two-number 0.0030, three-number 0.0046'),
+    ('between 0.0162 and 0.0198 per kW', "gear_pump_five_results.txt", '0.8242, +0.0162'),
+    ('does not help a left-out family (RMS 0.0046)', "gear_pump_five_results.txt", 'three-number 0.0046'),
+    ('by at most 0.0202 from the pooled 0.8212', "gear_pump_five_results.txt", "largest distance from 6r's pooled 0.8212: 0.0202"),
+    ('predicts each family left out of the fit with an RMS of 0.0022', "gear_pump_eight_results.txt", 'RMS over the eight held-out diagonals: one-number 0.0113, two-number 0.0022'),
+    # milestone 6y: the sixth family (Rexroth AZPN)
+    ("Its largest size gives 75.58 L/min", "gear_pump_six_results.txt", "largest size gives 75.58 L/min"),
+    ("its idle power at 85 L/min is 2.49 kW", "gear_pump_six_results.txt", "azpn       0.9587       -0.0352     2.49"),
+    ("to 85 L/min (0.9587), it crosses at 0.8342", "gear_pump_six_results.txt", "E50 (own shape, own drag) 0.8342"),
+    ("misses it by +0.0293, worse than a constant (+0.0170)", "gear_pump_six_results.txt", "one-number 0.8172; error +0.0170"),
+    ("past it (0.9250)", "gear_pump_six_results.txt", "the model's own efficiency there 0.9250"),
+    ("(0.9648 against 0.9650)", "gear_pump_six_results.txt", "ratio of the indices 0.9648, crossings 0.9650"),
+    ("the AZPN crosses at 0.8050 and the rule as committed predicts 0.8049", "gear_pump_six_results.txt", "6x's two-number rule 0.8049: error +0.0001"),
+    ("E<sub>50</sub> = 0.8245 + 0.0183 (kW &minus; 3.57)", "gear_pump_six_results.txt", "E50 = 0.8245 + 0.0183 (kW - 3.57)"),
+    ("an RMS of 0.0023 against 0.0120 for a constant", "gear_pump_six_results.txt", "one-number 0.0120, two-number 0.0023"),
+    ("failed its registered test by +0.0293", "gear_pump_six_results.txt", "error +0.0293"),
+    # milestone 6z: seventh family (AZPU) under the fixed index
+    ("lands 0.0011 from the committed rule, against 0.0142 for a constant", "gear_pump_seven_results.txt", "(C) one-number 0.8172; error -0.0142"),
+    ("the largest giving 136.73 L/min", "gear_pump_seven_results.txt", "largest size gives 136.73 L/min"),
+    ("Its index is 0.8890 and its idle power at 85 L/min 2.45 kW", "gear_pump_seven_results.txt", "azpu       0.8890       -0.0016     2.45"),
+    ("It crosses at 0.8030; the rule as committed predicts 0.8041, an error of &minus;0.0011", "gear_pump_seven_results.txt", "(A) 6x as committed 0.8241 + 0.0179 (2.45 - 3.57) = 0.8041; error -0.0011"),
+    ("E<sub>50</sub> = 0.8239 + 0.0179 (kW &minus; 3.57)", "gear_pump_seven_results.txt", "E50 = 0.8239 + 0.0179 (kW - 3.57)"),
+    ("an RMS of 0.0023 against 0.0120 for a constant (0.0037 against 0.0099", "gear_pump_seven_results.txt", "seven held-out diagonals: one-number 0.0120, two-number 0.0023"),
+    ("(0.0037 against 0.0099 over all 91 held-out cells)", "gear_pump_seven_results.txt", "91 held-out cell predictions: one-number 0.0099, two-number 0.0037"),
+    # milestone 7a: eighth family (AZPF), largest size below the index point
+    ("whose largest size gives 58.87 L/min, so 76.6% of the fixed-pump", "gear_pump_eight_results.txt", "largest size gives 58.87 L/min of 20 bar flow, so 85 L/min lies outside the family and the hold rule prices it; 76.6%"),
+    ("its index is 0.9103 and its idle power at 85 L/min 2.61 kW", "gear_pump_eight_results.txt", "azpf       0.9103       +0.0000     2.61"),
+    ("It crosses at 0.8075; the seven-family rule predicts 0.8067, an error of +0.0008", "gear_pump_eight_results.txt", "(2.61 - 3.57) = 0.8067; error +0.0008"),
+    ("a constant misses by &minus;0.0060", "gear_pump_eight_results.txt", "(C) seven-family one-number 0.8135; error -0.0060"),
+    ("Held at size 25 instead, the error is +0.0010", "gear_pump_eight_results.txt", "rule (Z) at its kW 0.8042, error +0.0010"),
+    ("E<sub>50</sub> = 0.8238 + 0.0177 (kW &minus; 3.57)", "gear_pump_eight_results.txt", "E50 = 0.8238 + 0.0177 (kW - 3.57)"),
+    ("an RMS of 0.0022 against 0.0113 for a constant", "gear_pump_eight_results.txt", "eight held-out diagonals: one-number 0.0113, two-number 0.0022"),
+    ("whose largest size gives 58.87 L/min, 0.0008", "gear_pump_eight_results.txt", "AF1 AZPF within 0.006 of rule (Z): held (+0.0008)"),
+    # milestone 7b: the largest size spun instead of held
+    ("its efficiency at the index point falls only to 0.9043", "gear_pump_spin_results.txt", "azpf_spin   0.9043"),
+    ("rises from 7.7 to 12.3 W per L/min", "gear_pump_spin_results.txt", "85.00         3000      0.8865      0.9043      0.9037              12.3             0.9103               7.7"),
+    ("its idle power at 85 L/min rises to 2.99 kW", "gear_pump_spin_results.txt", "azpf_spin   0.9043       +0.0000     2.99"),
+    ("The crossing does not move (0.8075)", "gear_pump_spin_results.txt", "AZPF spun: E50 0.8075 (held 0.8075, +0.0000)"),
+    ("now predicts 0.8135, an error of &minus;0.0060", "gear_pump_spin_results.txt", "(Z) 6z rule at 2.99 kW: 0.8135, error -0.0060"),
+    ("E<sub>50</sub> = 0.8230 + 0.0181 (kW &minus; 3.57)", "gear_pump_spin_results.txt", "E50 = 0.8230 + 0.0181 (kW - 3.57)"),
+    ("the left-out RMS 0.0035 against 0.0115 for a constant", "gear_pump_spin_results.txt", "diagonal RMS: one-number 0.0115, two-number 0.0035"),
+    ("it adds 0.14 kW of idle power to the AZPF", "gear_pump_stepup_results.txt", "(+0.140 kW)"),
+    ("moves its crossing to 0.8094, so the rule's error is &minus;0.0066", "gear_pump_stepup_results.txt", "azpf    0.9934  0.650  0.8971     3.13  0.8094  +0.0019      0.8160  -0.0066"),
+    ("the AZPN's crossing falls to 0.7988 and the rule misses it by &minus;0.0101", "gear_pump_stepup_results.txt", "azpn    0.9934  0.650  0.9129     2.73  0.7988  -0.0044      0.8089  -0.0101"),
+    ("the left-out RMS is 0.0051 against 0.0121 for a constant", "gear_pump_stepup_results.txt", "diagonal RMS: one-number 0.0121, two-number 0.0051"),
+    # milestone 7e
+    ("centre on 72.0 L/min (p10 58.0, p90 90.5)", "gear_pump_chosen_results.txt", "pooled 2304 picks: p10 58.0, median 72.0, p90 90.5"),
+    ("cuts the pooled left-out RMS to 0.0069", "gear_pump_chosen_results.txt", "RMS over 14 diagonals: one 0.0120, two 0.0084, lo 0.0068, w 0.0069, above 0.0093"),
+    ("(0.0017 against 0.0022)", "gear_pump_chosen_results.txt", "held (7a)    diagonal RMS: one 0.0113, two 0.0022, lo 0.0022, w 0.0017"),
+    ("geared AZPN below the rule (&minus;0.0082)", "gear_pump_chosen_results.txt", "WS4 geared AZPN (sourced) within +-0.005 under the w rule, pooled out of sample: refuted (-0.0082"),
+    ("E<sub>50</sub> = 0.7598 + 0.0204 kW<sub>w</sub> &minus; 0.4269 k<sub>w</sub>", "gear_pump_pickdrag_results.txt", "dww : coefficients +0.7598, +0.0204, -0.4269"),
+    ("an RMS of 0.0059, 29% below the drag rule", "gear_pump_pickdrag_results.txt", "DP2 pooled dww diagonal RMS at least 20% below two-number: held (0.0059 against 0.0084, -29%)"),
+    ("(0.0034 against 0.0022)", "gear_pump_pickdrag_results.txt", "held (7a)    diagonal RMS: one 0.0113, two 0.0022, w 0.0017, dw 0.0034, dww 0.0034"),
+    ("(median 151 bar)", "gear_pump_pickdrag_results.txt", "p10 142, median 151, p90 171 bar"),
+    ("sits 0.0068 below it", "gear_pump_pickdrag_results.txt", "refuted (-0.0068;"),
+    # milestone 7g
+    ("E<sub>50</sub> = 0.7562 + 0.0182 kW<sub>o</sub> &minus; 0.4269 k<sub>w</sub>", "gear_pump_holddrag_results.txt", "ow  : coefficients +0.7562, +0.0182, -0.4269"),
+    ("RMS is 0.0056, 34% below the drag rule", "gear_pump_holddrag_results.txt", "OD2 pooled ow diagonal RMS at least 20% below two-number: held (0.0056 against 0.0084, -34%)"),
+    ("gives 0.0018 and 0.0030", "gear_pump_holddrag_results.txt", "OD6 spun and geared panels, ow below w on both: held (spun (7b) 0.0018 against 0.0026; geared (7c) 0.0030 against 0.0042)"),
+    ("sits 0.0065 below it", "gear_pump_holddrag_results.txt", "refuted (-0.0065;"),
+    ("With the pick-weighted drag kW<sub>w</sub> in the idle term the fitted ratio is 1.02", "gear_pump_ratio_results.txt", "owh 1.22, owhw 1.02"),
+    ("E<sub>50</sub> = 0.8208 + 0.0359 H (kW<sub>w</sub> &minus; P<sub>LS</sub>)", "gear_pump_ratio_results.txt", "owdw  +0.8208, +0.0359, -0.4350"),
+    ("slope of kW<sub>w</sub> on kW<sub>o</sub> 0.880)", "gear_pump_ratio_results.txt", "pooled with condition fixed effects 0.880"),
+    ("Danfoss family (0.0080 against 0.0061)", "gear_pump_ratio_results.txt", "danfoss                       0.0061 / 0.0080 / 0.0080"),
+    # milestone 7l
+    ("(ratio 1.06)", "gear_pump_onepoint_results.txt", "owh 1.22, owhq 1.06"),
+    ("left-out RMS rises to 0.0065", "gear_pump_onepoint_results.txt", "owdq  0.0065  (max 0.0085"),
+    ("the Danfoss family's to 0.0142", "gear_pump_onepoint_results.txt", "danfoss                       0.0061 / 0.0080 / 0.0142"),
+    # milestone 7m
+    ("(64 and 79 L/min)", "gear_pump_twopoint_results.txt", "q25 = 64, q* (median) = 72, q75 = 79 L/min"),
+    ("carries only 0.859 kW", "gear_pump_twopoint_results.txt", "pooled with condition fixed effects 0.859"),
+    ("left-out RMS stays at 0.0066", "gear_pump_twopoint_results.txt", "owd2  0.0066  (max 0.0084"),
+    # milestone 7n
+    ("left-out RMS falls to 0.0042", "gear_pump_ownpick_results.txt", "owds  0.0042  (max 0.0052"),
+    ("trade 0.98 for one", "gear_pump_ownpick_results.txt", "owh 1.22, owhs 0.98"),
+    ("pays 0.782 of its pooled-pick drag", "gear_pump_ownpick_results.txt", "s/w 0.782"),
+    ("only 0.743 kW per kW", "gear_pump_ownpick_results.txt", "pooled with condition fixed effects 0.743"),
+    # milestone 7o
+    ("mean (one constant, calibrated on the six families' own picks, 2.15 per kW)", "gear_pump_tilt_results.txt", "all six                       2.15"),
+    ("left-out RMS 0.0053 against 0.0056", "gear_pump_tilt_results.txt", "owdt  0.0053  (max 0.0061"),
+    ("calibrated without it, the best tilt is 0.00", "gear_pump_tilt_results.txt", "without danfoss               0.00"),
+    # milestone 7p
+    ("the left-out RMS is 0.0047", "gear_pump_leak_results.txt", "owdm   0.0047  (max 0.0056"),
+    ("(0.0049 at unseen half idle speed)", "gear_pump_leak_results.txt", "owdm   0.0049  (+0.0002)"),
+    # milestone 7q
+    ("gives a left-out RMS of 0.0075", "gear_pump_table_results.txt", "owdt1  0.0075  (max 0.0102"),
+    ("and 0.0061 with every donor pooled", "gear_pump_table_results.txt", "owdtp  0.0061  (max 0.0076"),
+    ("no donor bends like Danfoss (1.781)", "gear_pump_table_results.txt", "danfoss                       b 1.781"),
+    ("charges that family 1.467 times", "gear_pump_table_results.txt", "t1 1.467"),
+    # milestone 7r
+    ("gets a left-out RMS of 0.0052", "gear_pump_bendtable_results.txt", "owdb   0.0052  (max 0.0060"),
+    ("(half idle speed 0.0056 against the two-price rule's 0.0059)", "gear_pump_bendtable_results.txt", "owdb   0.0056  (-0.0015)"),
+    ("from 0.0122 under the pooled table to 0.0063", "gear_pump_bendtable_results.txt", "danfoss                       0.0061 / 0.0066 / 0.0122 / 0.0063"),
+    ("charges it 1.197 times", "gear_pump_bendtable_results.txt", "b 1.197"),
+    # milestone 7s
+    ("holding the level at 64 L/min, gives 0.0053", "gear_pump_bendshape_results.txt", "owdbh   0.0053  (max 0.0060"),
+    ("the table scores 0.0059", "gear_pump_bendshape_results.txt", "owdbv   0.0059  (max 0.0072"),
+    ("with Danfoss at 0.0110", "gear_pump_bendshape_results.txt", "0.0063 / 0.0066 / 0.0110 / 0.0065"),
+    ("its picks stay near 72 L/min", "gear_pump_bendshape_results.txt", "1.8    68.0    68.0    72.0    68.0"),
+    # milestone 7t
+    ("pivot of a power-law bend at 65.4 L/min", "gear_pump_anchor_results.txt", "lam_pool +0.105 (pivot  65.4)"),
+    ("puts it at 61.1 L/min", "gear_pump_anchor_results.txt", "lam_fe -0.219 (pivot  61.1)"),
+    ("the table scores 0.0052 and 0.0050 left out", "gear_pump_anchor_results.txt", "owdbf   0.0050  (max 0.0057"),
+    ("its Danfoss error, 0.0054", "gear_pump_anchor_results.txt", "0.0061 / 0.0066 / 0.0063 / 0.0110 / 0.0068 / 0.0054"),
+    ("sits 0.251 in log terms above", "gear_pump_anchor_results.txt", "residual +0.251"),
+    ("left out of the fit with an RMS of 0.0056 over 308 cases", "gear_pump_onerule_results.txt", "owh  0.0056  (max 0.0064"),
+    ("0.0050 to 0.0052 on rows the model builds", "gear_pump_anchor_results.txt", "owdbf   0.0050  (max 0.0057"),
+    # milestone 7u (paper step): Table 2, the selection rules in the order they were tested
+    ("| eight held families | 0.0113 |", "gear_pump_eight_results.txt", "one-number 0.0113, two-number 0.0022"),
+    ("| eight held families | 0.0022 |", "gear_pump_eight_results.txt", "one-number 0.0113, two-number 0.0022"),
+    ("| 14 readings, held, spun and geared | 0.0084 |", "gear_pump_third_results.txt", "RMS over 14 diagonals: one 0.0120, two 0.0084, lo 0.0068"),
+    ("| adds efficiency at 57 L/min | 14 readings | 0.0068 |", "gear_pump_third_results.txt", "RMS over 14 diagonals: one 0.0120, two 0.0084, lo 0.0068"),
+    ("| adds efficiency over the published picks | 14 readings | 0.0069 |", "gear_pump_chosen_results.txt", "lo 0.0068, w 0.0069"),
+    ("at the picks | 14 readings | 0.0056 |", "gear_pump_holddrag_results.txt", "OD2 pooled ow diagonal RMS at least 20% below two-number: held (0.0056 against 0.0084"),
+    ("| 308 diagonals, 22 idle conditions | 0.0056 |", "gear_pump_onerule_results.txt", "owh  0.0056  (max 0.0064"),
+    ("| drag at the picks' median flow | 308 diagonals | 0.0065 |", "gear_pump_onepoint_results.txt", "owdq  0.0065  (max 0.0085"),
+    ("| drag at the picks' quartiles | 308 diagonals | 0.0066 |", "gear_pump_twopoint_results.txt", "owd2  0.0066  (max 0.0084"),
+    ("| published picks tilted by the pump's drag | 308 diagonals | 0.0053 |", "gear_pump_tilt_results.txt", "owdt  0.0053  (max 0.0061"),
+    ("| drag bend 79/64 L/min, nearest donors | 308 diagonals | 0.0075 |", "gear_pump_table_results.txt", "owdt1  0.0075  (max 0.0102"),
+    ("| drag bend, rows anchored at 64 L/min | 308 diagonals | 0.0052 |", "gear_pump_bendtable_results.txt", "owdb   0.0052  (max 0.0060"),
+    ("| drag bend, rows anchored at 79 L/min | 308 diagonals | 0.0059 |", "gear_pump_bendshape_results.txt", "owdbv   0.0059  (max 0.0072"),
+    ("| drag bend, within-family anchor | 308 diagonals | 0.0050 |", "gear_pump_anchor_results.txt", "owdbf   0.0050  (max 0.0057"),
+    ("| the model's picks for the held-out pump | 308 diagonals | 0.0047 |", "gear_pump_leak_results.txt", "owdm   0.0047  (max 0.0056"),
+    ("| the model's picks at the pump's own crossing | 308 diagonals | 0.0042 |", "gear_pump_ownpick_results.txt", "owds  0.0042  (max 0.0052"),
+    # milestone 7v: the condensed sections 3.6 and 3.7 of the manuscript (the full text is in supplement.md)
+    ("the committed rule predicts 0.8091, an error of 0.0052", "gear_pump_rexroth_results.txt", "0.8091"),
+    ("against 0.0142 for a constant, and the AZPF", "gear_pump_seven_results.txt", "0.0142"),
+    ("the drag rule's left-out RMS rises to 0.0084", "gear_pump_third_results.txt", "0.0084"),
+    ("the frozen rule misses by up to 0.0349", "gear_pump_settings_results.txt", "max 0.0349"),
+    ("It puts a standby kW at 1.22 drag kW", "gear_pump_onerule_results.txt", "owh: -d/b = 1.22"),
+    ("standby and drag trade 0.98 for one and the one-price rule's left-out RMS falls to 0.0042", "gear_pump_ownpick_results.txt", "owds  0.0042  (max 0.0052"),
+    ("does not leak in, leaves 0.0047", "gear_pump_leak_results.txt", "owdm   0.0047  (max 0.0056"),
+    ("score 0.0065 and 0.0066", "gear_pump_onepoint_results.txt", "owdq  0.0065  (max 0.0085"),
+    ("score 0.0065 and 0.0066", "gear_pump_twopoint_results.txt", "owd2  0.0066  (max 0.0084"),
+    ("tilted by the pump's drag scores 0.0053", "gear_pump_tilt_results.txt", "owdt  0.0053  (max 0.0061"),
+    ("scores 0.0075 on measured rows", "gear_pump_table_results.txt", "owdt1  0.0075  (max 0.0102"),
+    ("0.0050 to 0.0052 on rows the model builds", "gear_pump_anchor_results.txt", "owdbq   0.0052  (max 0.0060"),
+    ("(61.1 to 65.4 L/min)", "gear_pump_anchor_results.txt", "pivot  61.1"),
+    ("anchored at 79 L/min it scores 0.0059", "gear_pump_bendshape_results.txt", "owdbv   0.0059  (max 0.0072"),
+    # milestone 7zb: Supplement S5, whether a family bends is a reading of family, valve and idle speed
+    ("Polaris 30, gives b = 1.272", "gear_pump_argo_results.txt", "casappa PLP30 2.650 3.372 1.272"),
+    ("Argo-Hytos GP3, gives 1.263", "gear_pump_argo_results.txt", "argo GP3 1.453 1.835 1.263"),
+    ("Danfoss at 1.781", "gear_pump_argo_results.txt", "danfoss SNP3 2.418 4.308 1.781"),
+    ("which is 1.318 on the PVG 32 reading", "gear_pump_floor_results.txt", "PVG32, n_r 1.0: b0 1.318"),
+    ("= 1.881 on either Salami reading", "gear_pump_floor_results.txt", "Salami-curve, n_r 1.0: b0 1.881"),
+    ("sit at 0.966 to 1.042", "gear_pump_floor_results.txt", "casappa PLP30 2.650 3.372 1.272 0.966"),
+    ("sit at 0.966 to 1.042", "gear_pump_floor_results.txt", "casappa KP30 2.373 3.258 1.373 1.042"),
+    ("Danfoss at 1.352", "gear_pump_floor_results.txt", "Danfoss r 1.352, next casappa KP30 r 1.042 (gap +0.310)"),
+    ("by 0.288 to 0.310", "gear_pump_floor_results.txt", "next rexroth AZPU r 0.921 (gap +0.288)"),
+    ("KP30 reads r 1.220 against Danfoss's 1.277", "gear_pump_floor_results.txt", "Danfoss r 1.277, next casappa KP30 r 1.220 (gap +0.057)"),
+    ("1.469 against 1.015", "gear_pump_floor_results.txt", "Danfoss r 1.015, next casappa KP30 r 1.469 (gap -0.454)"),
+    ("94.1% of its idle power", "gear_pump_floor_results.txt", "danfoss SNP3 1.252 2.390 1.909 1.015 94.1/ 95.2"),
+    ("seven of nine families read above 1.55", "gear_pump_floor_results.txt", "7 of 9 read b > 1.55"),
+    # milestone 7zc: the r key, and the half-speed gear-pump speed caveat
+    ("rises from 0.0052 to 0.0057", "gear_pump_rkey_results.txt", "owdb   0.0052  (max 0.0060"),
+    ("rises from 0.0052 to 0.0057", "gear_pump_rkey_results.txt", "owdr   0.0057  (max 0.0063"),
+    ("own neutral curve it is 0.0050", "gear_pump_rkey_results.txt", "owdc   0.0050  (max 0.0058"),
+    ("the central 1.318", "gear_pump_rkey_results.txt", "b0 at the central setting 1.318"),
+    ("absorbs 0.31 to 0.66 of that idle power", "gear_pump_halfspeed_results.txt", "marzocchi ALP3   factorial  2.295  2.973  2.997 b 1.296 | own-speed  0.661  0.830  0.924 b 1.255 | ratio 0.308"),
+    ("absorbs 0.31 to 0.66 of that idle power", "gear_pump_halfspeed_results.txt", "danfoss SNP3     factorial  2.210  4.027  3.287 b 1.822 | own-speed  1.771  2.901  2.177 b 1.638 | ratio 0.662"),
+]
+
+
+
+def orphans(text, pool):
+    """Decimal numbers in text that occur nowhere in pool (draft.md plus every results file)."""
+    import re
+    # section numbers in headings ("### 3.10 ...") are not results
+    text = "\n".join(l for l in text.splitlines() if not l.startswith("#"))
+    found = set(re.findall(r"(?<![\w.])\d+\.\d+(?!\d)", text))
+    return sorted(n for n in found if not re.search(r"(?<![\d.])" + re.escape(n) + r"(?!\d)", pool))
+
+
+def check(paper, rows):
+    bad = 0
+    for dsnip, fname, fsnip in rows:
+        ok_d = dsnip in paper
         ok_f = fsnip in " ".join((EXP / fname).read_text().split()) or fsnip in (EXP / fname).read_text()
         if not (ok_d and ok_f):
             bad += 1
-            print("MISS", dsnip, "| in draft:", ok_d, "|", fname, ":", fsnip, "| in file:", ok_f)
-    print("checked", len(CHECKS), "claims;", bad, "missing")
+            print("MISS", dsnip, "| in paper:", ok_d, "|", fname, ":", fsnip, "| in file:", ok_f)
+    return bad
+
+
+def main():
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--paper", default="draft.md", help="draft.md (default) or manuscript.md")
+    a = ap.parse_args()
+    paper = (P / a.paper).read_text()
+    if a.paper == "draft.md":
+        bad = check(paper, CHECKS)
+        print("checked", len(CHECKS), "claims;", bad, "missing")
+    else:
+        # milestone 7v: the gear-pump selection detail moved verbatim to supplement.md; a
+        # claim may sit in either file, and both are scanned for orphan numbers.
+        sup = P / "supplement.md"
+        both = paper + ("\n" + sup.read_text() if sup.exists() else "")
+        bad = check(both, MANUSCRIPT_CHECKS)
+        pool = (P / "draft.md").read_text() + "\n".join(f.read_text() for f in sorted(EXP.glob("*.txt")))
+        lost = orphans(both, pool)
+        for n in lost:
+            print("ORPHAN", n, "appears in neither draft.md nor any results file")
+        print("checked", len(MANUSCRIPT_CHECKS), "claims in", a.paper, "+ supplement.md;", bad, "missing;", len(lost), "orphan numbers")
+        bad += len(lost)
     sys.exit(1 if bad else 0)
 
 

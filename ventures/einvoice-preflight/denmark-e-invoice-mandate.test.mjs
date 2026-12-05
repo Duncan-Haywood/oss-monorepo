@@ -9,7 +9,7 @@ const sitemap = fs.readFileSync(new URL("./sitemap.xml", import.meta.url), "utf8
 test("carries the no-warranty disclaimer and licence line", () => {
   assert.match(html, /<strong>No warranty\.<\/strong>/);
   assert.match(html, /not legal, tax, financial, or accounting advice/i);
-  assert.match(html, /Free and open source/);
+  assert.match(html, /Free to use and source available/);
 });
 
 test("states the date and the format", () => {
@@ -62,4 +62,12 @@ test("every other country page links to the Denmark page", () => {
     const page = fs.readFileSync(new URL(`./${f}`, import.meta.url), "utf8");
     assert.match(page, /href="denmark-e-invoice-mandate\.html"/, f);
   }
+});
+
+test("dates read from BEK nr 811 and 915 (2026-11-14)", () => {
+  assert.match(html, /29 Sep 2026/);
+  assert.match(html, /BEK nr 811/);
+  assert.match(html, /BEK nr 915/);
+  assert.match(html, /opt out within four weeks/);
+  assert.doesNotMatch(html, /the order text itself (was not read|is still unread)/);
 });

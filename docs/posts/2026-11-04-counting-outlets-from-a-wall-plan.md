@@ -3,6 +3,7 @@ title: "Counting outlets from a wall plan"
 date: 2026-11-04
 description: "The wall-framing takeoff counts receptacle and switch boxes and a cable order from the wall plan, by the 6-foot rule."
 tags: [wall-framing-takeoff, construction, electrical]
+folded_into: writing/rough-in-takeoff-outlets-cable-drain-pex-ducts-and-stud-holes-from-the-plan/
 ---
 
 # Counting outlets from a wall plan

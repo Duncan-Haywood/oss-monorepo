@@ -1,0 +1,1258 @@
+[
+  {
+    "id": "BR-17",
+    "source": "en16931",
+    "terms": [
+      "BT-59",
+      "BG-10"
+    ],
+    "en": {
+      "title": "The payee has no name, or is the seller itself",
+      "meaning": "The payee group (BG-10) is only for a party other than the seller who receives the payment, such as a factoring company or a parent company. When it is there, it must give the payee's name (BT-59), and that name and identifier must not be the seller's. In UBL the name is read only from cac:PartyName/cbc:Name; in CII from ram:Name, and the identifiers are compared with the seller's too.",
+      "causes": [
+        "The software always writes the payee group and fills it with the seller's own details, so the payee equals the seller.",
+        "The payee is given only by an identifier or bank account, with no name.",
+        "In UBL the name was written as cac:PartyLegalEntity/cbc:RegistrationName, which this rule does not read (and UBL-CR-275 warns against). In UBL the same mistake also brings UBL-SR-19, -20 and -21."
+      ],
+      "fix": [
+        "If the seller receives the money itself, leave the payee group out entirely; the seller's bank account goes in the payment instructions.",
+        "If someone else is paid, write its name in cac:PayeeParty/cac:PartyName/cbc:Name (UBL) or ram:PayeeTradeParty/ram:Name in ram:ApplicableHeaderTradeSettlement (CII).",
+        "Check that the payee's name and identifier differ from the seller's, then run the file through a checker again."
+      ]
+    },
+    "de": {
+      "title": "Der Zahlungsempfänger hat keinen Namen oder ist der Verkäufer selbst",
+      "meaning": "Die Gruppe Zahlungsempfänger (BG-10) ist nur für eine andere Partei als den Verkäufer gedacht, die die Zahlung erhält, etwa ein Factoring-Unternehmen oder eine Muttergesellschaft. Ist sie vorhanden, muss sie den Namen des Zahlungsempfängers (BT-59) angeben, und dieser Name und die Kennung dürfen nicht die des Verkäufers sein. In UBL wird der Name nur aus cac:PartyName/cbc:Name gelesen, in CII aus ram:Name; dort werden auch die Kennungen mit denen des Verkäufers verglichen.",
+      "causes": [
+        "Die Software schreibt die Gruppe Zahlungsempfänger immer und füllt sie mit den Daten des Verkäufers, sodass Zahlungsempfänger und Verkäufer gleich sind.",
+        "Der Zahlungsempfänger ist nur mit einer Kennung oder Bankverbindung angegeben, ohne Namen.",
+        "In UBL steht der Name in cac:PartyLegalEntity/cbc:RegistrationName, das diese Regel nicht liest (und vor dem UBL-CR-275 warnt). In UBL bringt derselbe Fehler außerdem UBL-SR-19, -20 und -21."
+      ],
+      "fix": [
+        "Erhält der Verkäufer das Geld selbst, lassen Sie die Gruppe Zahlungsempfänger ganz weg; die Bankverbindung des Verkäufers gehört in die Zahlungsanweisungen.",
+        "Wird eine andere Partei bezahlt, schreiben Sie ihren Namen in cac:PayeeParty/cac:PartyName/cbc:Name (UBL) oder ram:PayeeTradeParty/ram:Name in ram:ApplicableHeaderTradeSettlement (CII).",
+        "Prüfen Sie, dass Name und Kennung des Zahlungsempfängers von denen des Verkäufers abweichen, und prüfen Sie die Datei erneut."
+      ]
+    },
+    "fr": {
+      "title": "Le bénéficiaire du paiement n'a pas de nom, ou c'est le vendeur lui-même",
+      "meaning": "Le groupe bénéficiaire (BG-10) ne sert que pour une partie autre que le vendeur qui reçoit le paiement, par exemple un factor ou une société mère. S'il est présent, il doit donner le nom du bénéficiaire (BT-59), et ce nom et cet identifiant ne doivent pas être ceux du vendeur. En UBL, le nom n'est lu que dans cac:PartyName/cbc:Name ; en CII dans ram:Name, et les identifiants sont aussi comparés à ceux du vendeur.",
+      "causes": [
+        "Le logiciel écrit toujours le groupe bénéficiaire et le remplit avec les données du vendeur : bénéficiaire et vendeur sont identiques.",
+        "Le bénéficiaire n'est donné que par un identifiant ou un compte bancaire, sans nom.",
+        "En UBL, le nom a été écrit dans cac:PartyLegalEntity/cbc:RegistrationName, que cette règle ne lit pas (et que UBL-CR-275 déconseille). En UBL, la même erreur déclenche aussi UBL-SR-19, -20 et -21."
+      ],
+      "fix": [
+        "Si le vendeur reçoit lui-même le paiement, supprimez tout le groupe bénéficiaire ; le compte du vendeur va dans les moyens de paiement.",
+        "Si une autre partie est payée, écrivez son nom dans cac:PayeeParty/cac:PartyName/cbc:Name (UBL) ou ram:PayeeTradeParty/ram:Name dans ram:ApplicableHeaderTradeSettlement (CII).",
+        "Vérifiez que le nom et l'identifiant du bénéficiaire diffèrent de ceux du vendeur, puis contrôlez à nouveau le fichier."
+      ]
+    },
+    "nl": {
+      "title": "De begunstigde heeft geen naam, of is de verkoper zelf",
+      "meaning": "De groep begunstigde (BG-10) is alleen bedoeld voor een andere partij dan de verkoper die de betaling ontvangt, zoals een factoringmaatschappij of een moedervennootschap. Staat ze in de factuur, dan moet ze de naam van de begunstigde (BT-59) geven, en die naam en identificatie mogen niet die van de verkoper zijn. In UBL wordt de naam alleen gelezen uit cac:PartyName/cbc:Name, in CII uit ram:Name, en daar worden ook de identificaties met die van de verkoper vergeleken.",
+      "causes": [
+        "De software schrijft de groep begunstigde altijd en vult ze met de gegevens van de verkoper, zodat begunstigde en verkoper gelijk zijn.",
+        "De begunstigde staat er alleen met een identificatie of bankrekening, zonder naam.",
+        "In UBL staat de naam in cac:PartyLegalEntity/cbc:RegistrationName, dat deze regel niet leest (en waartegen UBL-CR-275 waarschuwt). In UBL brengt dezelfde fout ook UBL-SR-19, -20 en -21."
+      ],
+      "fix": [
+        "Ontvangt de verkoper het geld zelf, laat de groep begunstigde dan helemaal weg; de bankrekening van de verkoper hoort bij de betaalinstructies.",
+        "Wordt een andere partij betaald, schrijf dan haar naam in cac:PayeeParty/cac:PartyName/cbc:Name (UBL) of ram:PayeeTradeParty/ram:Name in ram:ApplicableHeaderTradeSettlement (CII).",
+        "Controleer dat naam en identificatie van de begunstigde verschillen van die van de verkoper en controleer het bestand opnieuw."
+      ]
+    },
+    "ubl": "<cac:PayeeParty>\n  <cac:PartyName><cbc:Name>Factor Bank AG</cbc:Name></cac:PartyName>\n</cac:PayeeParty>",
+    "cii": "<ram:ApplicableHeaderTradeSettlement>\n  <ram:InvoiceCurrencyCode>EUR</ram:InvoiceCurrencyCode>\n  <ram:PayeeTradeParty>\n    <ram:Name>Factor Bank AG</ram:Name>\n  </ram:PayeeTradeParty>\n  <!-- payment means, VAT breakdown, totals ... -->\n</ram:ApplicableHeaderTradeSettlement>"
+  },
+  {
+    "id": "BR-29",
+    "source": "en16931",
+    "terms": [
+      "BT-73",
+      "BT-74"
+    ],
+    "en": {
+      "title": "The invoicing period ends before it starts",
+      "meaning": "When the invoice gives both a start date (BT-73) and an end date (BT-74) for the invoicing period, the end date must be the same day as the start date or later. A period of one day, with both dates equal, passes. The rule compares only dates: with one of the two left out, it does not run.",
+      "causes": [
+        "Start and end were swapped when the period was mapped to the XML.",
+        "The dates were written in day-month order and read as month-day, so 03.08 became 8 March.",
+        "A date written with a time (2026-08-01T00:00:00) or as 01.08.2026 is not a valid date at all; the checker reports that as a value error before this rule can compare."
+      ],
+      "fix": [
+        "Write the first day of the period in cbc:StartDate and the last day in cbc:EndDate inside cac:InvoicePeriod (UBL), or in ram:StartDateTime and ram:EndDateTime of ram:BillingSpecifiedPeriod with format=\"102\" (CII).",
+        "Use the form YYYY-MM-DD in UBL and YYYYMMDD in CII, with no time.",
+        "For a service delivered on one day, give that day as both dates, or give the actual delivery date instead of a period."
+      ]
+    },
+    "de": {
+      "title": "Der Abrechnungszeitraum endet, bevor er beginnt",
+      "meaning": "Gibt die Rechnung für den Abrechnungszeitraum sowohl ein Anfangsdatum (BT-73) als auch ein Enddatum (BT-74) an, muss das Enddatum am selben Tag oder später liegen. Ein Zeitraum von einem Tag, mit zwei gleichen Daten, ist zulässig. Die Regel vergleicht nur Daten: Fehlt eines der beiden, läuft sie nicht.",
+      "causes": [
+        "Anfang und Ende wurden bei der Zuordnung zum XML vertauscht.",
+        "Die Daten wurden in der Reihenfolge Tag-Monat geschrieben und als Monat-Tag gelesen, sodass aus dem 03.08. der 8. März wurde.",
+        "Ein Datum mit Uhrzeit (2026-08-01T00:00:00) oder in der Form 01.08.2026 ist gar kein gültiges Datum; der Prüfer meldet das als Wertfehler, bevor diese Regel vergleichen kann."
+      ],
+      "fix": [
+        "Schreiben Sie den ersten Tag des Zeitraums in cbc:StartDate und den letzten in cbc:EndDate innerhalb von cac:InvoicePeriod (UBL) oder in ram:StartDateTime und ram:EndDateTime von ram:BillingSpecifiedPeriod mit format=\"102\" (CII).",
+        "Verwenden Sie in UBL die Form JJJJ-MM-TT und in CII JJJJMMTT, ohne Uhrzeit.",
+        "Für eine Leistung an einem einzigen Tag geben Sie diesen Tag als beide Daten an oder statt eines Zeitraums das tatsächliche Lieferdatum."
+      ]
+    },
+    "fr": {
+      "title": "La période de facturation se termine avant de commencer",
+      "meaning": "Lorsque la facture donne à la fois une date de début (BT-73) et une date de fin (BT-74) de période de facturation, la date de fin doit être le même jour que la date de début ou plus tard. Une période d'un jour, avec deux dates égales, est acceptée. La règle ne compare que des dates : si l'une des deux manque, elle ne s'applique pas.",
+      "causes": [
+        "Début et fin ont été inversés lors du mappage vers le XML.",
+        "Les dates ont été écrites dans l'ordre jour-mois et lues mois-jour : le 03.08 est devenu le 8 mars.",
+        "Une date écrite avec une heure (2026-08-01T00:00:00) ou sous la forme 01.08.2026 n'est pas une date valide ; le contrôleur la signale comme erreur de valeur avant que cette règle puisse comparer."
+      ],
+      "fix": [
+        "Écrivez le premier jour de la période dans cbc:StartDate et le dernier dans cbc:EndDate de cac:InvoicePeriod (UBL), ou dans ram:StartDateTime et ram:EndDateTime de ram:BillingSpecifiedPeriod avec format=\"102\" (CII).",
+        "Utilisez la forme AAAA-MM-JJ en UBL et AAAAMMJJ en CII, sans heure.",
+        "Pour une prestation d'un seul jour, donnez ce jour comme les deux dates, ou donnez la date de livraison réelle au lieu d'une période."
+      ]
+    },
+    "nl": {
+      "title": "De factuurperiode eindigt voordat ze begint",
+      "meaning": "Geeft de factuur voor de factuurperiode zowel een begindatum (BT-73) als een einddatum (BT-74), dan moet de einddatum op dezelfde dag of later liggen. Een periode van één dag, met twee gelijke datums, is toegestaan. De regel vergelijkt alleen datums: ontbreekt een van beide, dan loopt ze niet.",
+      "causes": [
+        "Begin en einde zijn bij het omzetten naar XML verwisseld.",
+        "De datums zijn in de volgorde dag-maand geschreven en als maand-dag gelezen, zodat 03.08 8 maart werd.",
+        "Een datum met tijd (2026-08-01T00:00:00) of in de vorm 01.08.2026 is geen geldige datum; de controle meldt dat als waardefout voordat deze regel kan vergelijken."
+      ],
+      "fix": [
+        "Schrijf de eerste dag van de periode in cbc:StartDate en de laatste in cbc:EndDate binnen cac:InvoicePeriod (UBL), of in ram:StartDateTime en ram:EndDateTime van ram:BillingSpecifiedPeriod met format=\"102\" (CII).",
+        "Gebruik in UBL de vorm JJJJ-MM-DD en in CII JJJJMMDD, zonder tijd.",
+        "Voor een dienst op één dag geeft u die dag als beide datums, of geeft u de werkelijke leverdatum in plaats van een periode."
+      ]
+    },
+    "ubl": "<cac:InvoicePeriod>\n  <cbc:StartDate>2026-08-01</cbc:StartDate>\n  <cbc:EndDate>2026-08-31</cbc:EndDate>\n</cac:InvoicePeriod>",
+    "cii": "<ram:BillingSpecifiedPeriod>\n  <ram:StartDateTime><udt:DateTimeString format=\"102\">20260801</udt:DateTimeString></ram:StartDateTime>\n  <ram:EndDateTime><udt:DateTimeString format=\"102\">20260831</udt:DateTimeString></ram:EndDateTime>\n</ram:BillingSpecifiedPeriod>"
+  },
+  {
+    "id": "BR-30",
+    "source": "en16931",
+    "terms": [
+      "BT-134",
+      "BT-135"
+    ],
+    "en": {
+      "title": "A line's period ends before it starts",
+      "meaning": "An invoice line can carry its own period (BG-26), for example the month a subscription or a rental line covers. When it gives both a start date (BT-134) and an end date (BT-135), the end must be the same day or later. A line period with neither date fails a different rule, BR-CO-20.",
+      "causes": [
+        "Start and end were swapped in the line mapping, often only on lines built from a contract's dates.",
+        "A period running into the next year was built from day and month alone, so its end landed in the current year.",
+        "The software writes an empty period on every line when there is none, which fires BR-CO-20 instead."
+      ],
+      "fix": [
+        "Write the first and last day of the line's period in cac:InvoiceLine/cac:InvoicePeriod (UBL) or ram:SpecifiedLineTradeSettlement/ram:BillingSpecifiedPeriod (CII), end on or after start.",
+        "Leave the line period out entirely when the line has none; an invoice-level period (BT-73, BT-74) covers lines without their own.",
+        "If you send through Peppol, keep each line's period inside the invoice period (PEPPOL-EN16931-R110 and -R111)."
+      ]
+    },
+    "de": {
+      "title": "Der Zeitraum einer Position endet, bevor er beginnt",
+      "meaning": "Eine Rechnungsposition kann einen eigenen Zeitraum (BG-26) haben, etwa den Monat, den ein Abo oder eine Miete abdeckt. Gibt sie sowohl ein Anfangsdatum (BT-134) als auch ein Enddatum (BT-135) an, muss das Ende am selben Tag oder später liegen. Ein Positionszeitraum ganz ohne Datum verletzt eine andere Regel, BR-CO-20.",
+      "causes": [
+        "Anfang und Ende wurden bei der Zuordnung der Position vertauscht, oft nur bei Positionen aus Vertragsdaten.",
+        "Ein Zeitraum über den Jahreswechsel wurde nur aus Tag und Monat gebildet, sodass sein Ende im laufenden Jahr landete.",
+        "Die Software schreibt auf jede Position einen leeren Zeitraum, wenn es keinen gibt; das löst stattdessen BR-CO-20 aus."
+      ],
+      "fix": [
+        "Schreiben Sie den ersten und letzten Tag des Positionszeitraums in cac:InvoiceLine/cac:InvoicePeriod (UBL) oder ram:SpecifiedLineTradeSettlement/ram:BillingSpecifiedPeriod (CII), das Ende am oder nach dem Anfang.",
+        "Lassen Sie den Positionszeitraum ganz weg, wenn die Position keinen hat; ein Zeitraum auf Rechnungsebene (BT-73, BT-74) gilt für Positionen ohne eigenen.",
+        "Wenn Sie über Peppol senden, muss jeder Positionszeitraum im Rechnungszeitraum liegen (PEPPOL-EN16931-R110 und -R111)."
+      ]
+    },
+    "fr": {
+      "title": "La période d'une ligne se termine avant de commencer",
+      "meaning": "Une ligne de facture peut porter sa propre période (BG-26), par exemple le mois couvert par un abonnement ou une location. Si elle donne une date de début (BT-134) et une date de fin (BT-135), la fin doit être le même jour ou plus tard. Une période de ligne sans aucune date enfreint une autre règle, BR-CO-20.",
+      "causes": [
+        "Début et fin ont été inversés dans le mappage des lignes, souvent seulement sur les lignes construites à partir des dates d'un contrat.",
+        "Une période à cheval sur deux années a été construite avec le jour et le mois seuls, si bien que sa fin est tombée dans l'année en cours.",
+        "Le logiciel écrit une période vide sur chaque ligne quand il n'y en a pas, ce qui déclenche BR-CO-20 à la place."
+      ],
+      "fix": [
+        "Écrivez le premier et le dernier jour de la période de la ligne dans cac:InvoiceLine/cac:InvoicePeriod (UBL) ou ram:SpecifiedLineTradeSettlement/ram:BillingSpecifiedPeriod (CII), la fin égale ou postérieure au début.",
+        "Supprimez la période de ligne si la ligne n'en a pas ; une période au niveau de la facture (BT-73, BT-74) couvre les lignes sans période propre.",
+        "Si vous envoyez par Peppol, gardez chaque période de ligne à l'intérieur de la période de facturation (PEPPOL-EN16931-R110 et -R111)."
+      ]
+    },
+    "nl": {
+      "title": "De periode van een factuurregel eindigt voordat ze begint",
+      "meaning": "Een factuurregel kan een eigen periode (BG-26) hebben, bijvoorbeeld de maand die een abonnement of huur dekt. Geeft ze zowel een begindatum (BT-134) als een einddatum (BT-135), dan moet het einde op dezelfde dag of later liggen. Een regelperiode zonder enige datum breekt een andere regel, BR-CO-20.",
+      "causes": [
+        "Begin en einde zijn bij het omzetten van de regel verwisseld, vaak alleen bij regels uit contractdatums.",
+        "Een periode over de jaarwisseling is alleen uit dag en maand opgebouwd, zodat het einde in het lopende jaar viel.",
+        "De software schrijft op elke regel een lege periode als er geen is; dat geeft in de plaats BR-CO-20."
+      ],
+      "fix": [
+        "Schrijf de eerste en laatste dag van de regelperiode in cac:InvoiceLine/cac:InvoicePeriod (UBL) of ram:SpecifiedLineTradeSettlement/ram:BillingSpecifiedPeriod (CII), het einde op of na het begin.",
+        "Laat de regelperiode helemaal weg als de regel er geen heeft; een periode op factuurniveau (BT-73, BT-74) geldt voor regels zonder eigen periode.",
+        "Verstuurt u via Peppol, houd dan elke regelperiode binnen de factuurperiode (PEPPOL-EN16931-R110 en -R111)."
+      ]
+    },
+    "ubl": "<cac:InvoiceLine>\n  <cbc:ID>1</cbc:ID>\n  <cbc:InvoicedQuantity unitCode=\"MON\">1</cbc:InvoicedQuantity>\n  <cbc:LineExtensionAmount currencyID=\"EUR\">200.00</cbc:LineExtensionAmount>\n  <cac:InvoicePeriod>\n    <cbc:StartDate>2026-08-01</cbc:StartDate>\n    <cbc:EndDate>2026-08-31</cbc:EndDate>\n  </cac:InvoicePeriod>\n  <!-- item, price ... -->\n</cac:InvoiceLine>",
+    "cii": "<ram:SpecifiedLineTradeSettlement>\n  <!-- line VAT ... -->\n  <ram:BillingSpecifiedPeriod>\n    <ram:StartDateTime><udt:DateTimeString format=\"102\">20260801</udt:DateTimeString></ram:StartDateTime>\n    <ram:EndDateTime><udt:DateTimeString format=\"102\">20260831</udt:DateTimeString></ram:EndDateTime>\n  </ram:BillingSpecifiedPeriod>\n  <!-- line total ... -->\n</ram:SpecifiedLineTradeSettlement>"
+  },
+  {
+    "id": "BR-31",
+    "source": "en16931",
+    "terms": [
+      "BT-92",
+      "BG-20"
+    ],
+    "en": {
+      "title": "A document-level allowance has no amount",
+      "meaning": "Every document-level allowance (BG-20), a discount on the whole invoice rather than on one line, must state its amount (BT-92). A percentage and a base amount alone are not enough: the amount itself has to be written. Without it the allowance counts for nothing, so the sum of allowances (BR-CO-11) and the VAT breakdown of its category (BR-S-08 at the standard rate, BR-AE-08 for reverse charge) no longer add up either.",
+      "causes": [
+        "Only the discount percentage (cbc:MultiplierFactorNumeric) and the base were written, as the PDF shows \"5% discount\".",
+        "The figure was written only in the base amount field (cbc:BaseAmount or ram:BasisAmount), not as the amount itself.",
+        "An empty allowance group is written whenever the discount field exists in the software, even at zero."
+      ],
+      "fix": [
+        "Write the allowance amount as a positive number in cbc:Amount (UBL) or ram:ActualAmount (CII); ChargeIndicator false already makes it a deduction.",
+        "If you give a percentage, also give the base amount, and make the amount equal base x percentage / 100.",
+        "Leave the allowance group out when there is no discount, and check that the sum of allowances (BT-107) and the VAT breakdown include the amount."
+      ]
+    },
+    "de": {
+      "title": "Ein Nachlass auf Belegebene hat keinen Betrag",
+      "meaning": "Jeder Nachlass auf Belegebene (BG-20), also ein Rabatt auf die ganze Rechnung statt auf eine Position, muss seinen Betrag (BT-92) angeben. Ein Prozentsatz und ein Grundbetrag allein reichen nicht: Der Betrag selbst muss geschrieben werden. Ohne ihn zählt der Nachlass nicht, sodass auch die Summe der Nachlässe (BR-CO-11) und die Umsatzsteueraufschlüsselung seiner Kategorie (BR-S-08 beim Normalsatz, BR-AE-08 bei Reverse Charge) nicht mehr aufgehen.",
+      "causes": [
+        "Es wurden nur der Rabattsatz (cbc:MultiplierFactorNumeric) und der Grundbetrag geschrieben, so wie die PDF \"5 % Rabatt\" zeigt.",
+        "Die Zahl steht nur im Feld Grundbetrag (cbc:BaseAmount oder ram:BasisAmount), nicht als Betrag selbst.",
+        "Eine leere Nachlassgruppe wird geschrieben, sobald es das Rabattfeld in der Software gibt, auch bei null."
+      ],
+      "fix": [
+        "Schreiben Sie den Nachlassbetrag als positive Zahl in cbc:Amount (UBL) oder ram:ActualAmount (CII); ChargeIndicator false macht ihn bereits zum Abzug.",
+        "Wenn Sie einen Prozentsatz angeben, geben Sie auch den Grundbetrag an, und der Betrag muss Grundbetrag x Prozentsatz / 100 sein.",
+        "Lassen Sie die Nachlassgruppe weg, wenn es keinen Rabatt gibt, und prüfen Sie, dass die Summe der Nachlässe (BT-107) und die Umsatzsteueraufschlüsselung den Betrag enthalten."
+      ]
+    },
+    "fr": {
+      "title": "Une remise au niveau du document n'a pas de montant",
+      "meaning": "Toute remise au niveau du document (BG-20), c'est-à-dire sur toute la facture et non sur une ligne, doit indiquer son montant (BT-92). Un pourcentage et une base seuls ne suffisent pas : le montant lui-même doit être écrit. Sans lui, la remise ne compte pas, et la somme des remises (BR-CO-11) ainsi que la ventilation de TVA de sa catégorie (BR-S-08 au taux normal, BR-AE-08 en autoliquidation) ne tombent plus juste non plus.",
+      "causes": [
+        "Seuls le taux de remise (cbc:MultiplierFactorNumeric) et la base ont été écrits, comme le PDF affiche « remise 5 % ».",
+        "Le chiffre n'a été écrit que dans le champ base (cbc:BaseAmount ou ram:BasisAmount), pas comme montant.",
+        "Un groupe remise vide est écrit dès que le champ remise existe dans le logiciel, même à zéro."
+      ],
+      "fix": [
+        "Écrivez le montant de la remise en nombre positif dans cbc:Amount (UBL) ou ram:ActualAmount (CII) ; ChargeIndicator false en fait déjà une déduction.",
+        "Si vous donnez un pourcentage, donnez aussi la base, et le montant doit être égal à base x pourcentage / 100.",
+        "Supprimez le groupe remise s'il n'y a pas de remise, et vérifiez que la somme des remises (BT-107) et la ventilation de TVA incluent le montant."
+      ]
+    },
+    "nl": {
+      "title": "Een korting op documentniveau heeft geen bedrag",
+      "meaning": "Elke korting op documentniveau (BG-20), een korting op de hele factuur in plaats van op één regel, moet haar bedrag (BT-92) vermelden. Een percentage en een basisbedrag alleen volstaan niet: het bedrag zelf moet er staan. Zonder bedrag telt de korting niet mee, zodat ook de som van de kortingen (BR-CO-11) en de btw-uitsplitsing van haar categorie (BR-S-08 bij het normale tarief, BR-AE-08 bij verlegging) niet meer kloppen.",
+      "causes": [
+        "Alleen het kortingspercentage (cbc:MultiplierFactorNumeric) en de basis zijn geschreven, zoals de pdf \"5% korting\" toont.",
+        "Het getal staat alleen in het veld basisbedrag (cbc:BaseAmount of ram:BasisAmount), niet als bedrag zelf.",
+        "Een lege kortingsgroep wordt geschreven zodra het kortingsveld in de software bestaat, ook bij nul."
+      ],
+      "fix": [
+        "Schrijf het kortingsbedrag als positief getal in cbc:Amount (UBL) of ram:ActualAmount (CII); ChargeIndicator false maakt het al een aftrek.",
+        "Geeft u een percentage, geef dan ook het basisbedrag, en het bedrag moet basis x percentage / 100 zijn.",
+        "Laat de kortingsgroep weg als er geen korting is, en controleer dat de som van de kortingen (BT-107) en de btw-uitsplitsing het bedrag bevatten."
+      ]
+    },
+    "ubl": "<cac:AllowanceCharge>\n  <cbc:ChargeIndicator>false</cbc:ChargeIndicator>\n  <cbc:AllowanceChargeReasonCode>95</cbc:AllowanceChargeReasonCode>\n  <cbc:AllowanceChargeReason>Discount</cbc:AllowanceChargeReason>\n  <cbc:Amount currencyID=\"EUR\">50.00</cbc:Amount>\n  <cac:TaxCategory>\n    <cbc:ID>S</cbc:ID>\n    <cbc:Percent>19</cbc:Percent>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:AllowanceCharge>",
+    "cii": "<ram:SpecifiedTradeAllowanceCharge>\n  <ram:ChargeIndicator><udt:Indicator>false</udt:Indicator></ram:ChargeIndicator>\n  <ram:ActualAmount>50.00</ram:ActualAmount>\n  <ram:ReasonCode>95</ram:ReasonCode>\n  <ram:Reason>Discount</ram:Reason>\n  <ram:CategoryTradeTax>\n    <ram:TypeCode>VAT</ram:TypeCode>\n    <ram:CategoryCode>S</ram:CategoryCode>\n    <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n  </ram:CategoryTradeTax>\n</ram:SpecifiedTradeAllowanceCharge>"
+  },
+  {
+    "id": "BR-32",
+    "source": "en16931",
+    "terms": [
+      "BT-95",
+      "BG-20"
+    ],
+    "en": {
+      "title": "A document-level allowance has no VAT category",
+      "meaning": "Every document-level allowance (BG-20) must say which VAT category it reduces (BT-95), because a discount on the whole invoice lowers the taxable amount of one VAT rate, not of the invoice in general. In UBL the code is read only from a cac:TaxCategory whose cac:TaxScheme/cbc:ID is VAT, so a category code without that scheme fails too. Without a category the allowance is in no VAT breakdown, which then fails its own sum rule (BR-S-08 at the standard rate).",
+      "causes": [
+        "The discount is exported as a plain amount with no tax details, as it appears at the foot of a PDF.",
+        "The UBL cac:TaxCategory was written with cbc:ID and cbc:Percent but without cac:TaxScheme.",
+        "An invoice with two VAT rates gets one discount, and the software does not know which rate to give it to."
+      ],
+      "fix": [
+        "Give the allowance its VAT category code and rate: cac:TaxCategory with cbc:ID, cbc:Percent and cac:TaxScheme/cbc:ID VAT (UBL), or ram:CategoryTradeTax with ram:TypeCode VAT, ram:CategoryCode and ram:RateApplicablePercent (CII).",
+        "With several VAT rates on the invoice, split the discount into one allowance per rate, each reducing that rate's taxable amount.",
+        "Subtract each allowance from the taxable amount of its rate in the VAT breakdown (BG-23), then check the file again."
+      ]
+    },
+    "de": {
+      "title": "Ein Nachlass auf Belegebene hat keine Umsatzsteuerkategorie",
+      "meaning": "Jeder Nachlass auf Belegebene (BG-20) muss angeben, welche Umsatzsteuerkategorie er mindert (BT-95), denn ein Rabatt auf die ganze Rechnung senkt die Bemessungsgrundlage eines Steuersatzes, nicht der Rechnung allgemein. In UBL wird der Code nur aus einem cac:TaxCategory gelesen, dessen cac:TaxScheme/cbc:ID VAT ist; ein Kategoriecode ohne dieses Schema schlägt also ebenfalls fehl. Ohne Kategorie steht der Nachlass in keiner Umsatzsteueraufschlüsselung, die dann ihre eigene Summenregel verletzt (BR-S-08 beim Normalsatz).",
+      "causes": [
+        "Der Rabatt wird als bloßer Betrag ohne Steuerangaben exportiert, so wie er am Fuß der PDF steht.",
+        "Das UBL-Element cac:TaxCategory wurde mit cbc:ID und cbc:Percent, aber ohne cac:TaxScheme geschrieben.",
+        "Eine Rechnung mit zwei Steuersätzen erhält einen Rabatt, und die Software weiß nicht, welchem Satz sie ihn zuordnen soll."
+      ],
+      "fix": [
+        "Geben Sie dem Nachlass Kategoriecode und Satz: cac:TaxCategory mit cbc:ID, cbc:Percent und cac:TaxScheme/cbc:ID VAT (UBL) oder ram:CategoryTradeTax mit ram:TypeCode VAT, ram:CategoryCode und ram:RateApplicablePercent (CII).",
+        "Bei mehreren Steuersätzen teilen Sie den Rabatt in einen Nachlass je Satz auf, der jeweils die Bemessungsgrundlage dieses Satzes mindert.",
+        "Ziehen Sie jeden Nachlass von der Bemessungsgrundlage seines Satzes in der Umsatzsteueraufschlüsselung (BG-23) ab und prüfen Sie die Datei erneut."
+      ]
+    },
+    "fr": {
+      "title": "Une remise au niveau du document n'a pas de catégorie de TVA",
+      "meaning": "Toute remise au niveau du document (BG-20) doit indiquer la catégorie de TVA qu'elle réduit (BT-95), car une remise sur toute la facture diminue la base imposable d'un taux, pas de la facture en général. En UBL, le code n'est lu que dans un cac:TaxCategory dont cac:TaxScheme/cbc:ID vaut VAT : un code de catégorie sans ce schéma échoue aussi. Sans catégorie, la remise n'entre dans aucune ventilation de TVA, qui enfreint alors sa propre règle de somme (BR-S-08 au taux normal).",
+      "causes": [
+        "La remise est exportée comme un simple montant sans données fiscales, telle qu'elle figure en bas du PDF.",
+        "Le cac:TaxCategory UBL a été écrit avec cbc:ID et cbc:Percent mais sans cac:TaxScheme.",
+        "Une facture à deux taux de TVA reçoit une seule remise, et le logiciel ne sait pas à quel taux l'affecter."
+      ],
+      "fix": [
+        "Donnez à la remise sa catégorie et son taux : cac:TaxCategory avec cbc:ID, cbc:Percent et cac:TaxScheme/cbc:ID VAT (UBL), ou ram:CategoryTradeTax avec ram:TypeCode VAT, ram:CategoryCode et ram:RateApplicablePercent (CII).",
+        "Avec plusieurs taux de TVA, répartissez la remise en une remise par taux, chacune réduisant la base de ce taux.",
+        "Déduisez chaque remise de la base imposable de son taux dans la ventilation de TVA (BG-23), puis contrôlez à nouveau le fichier."
+      ]
+    },
+    "nl": {
+      "title": "Een korting op documentniveau heeft geen btw-categorie",
+      "meaning": "Elke korting op documentniveau (BG-20) moet zeggen welke btw-categorie ze verlaagt (BT-95), want een korting op de hele factuur verlaagt de maatstaf van heffing van één tarief, niet van de factuur in het algemeen. In UBL wordt de code alleen gelezen uit een cac:TaxCategory waarvan cac:TaxScheme/cbc:ID VAT is; een categoriecode zonder dat schema faalt dus ook. Zonder categorie staat de korting in geen enkele btw-uitsplitsing, die dan haar eigen somregel breekt (BR-S-08 bij het normale tarief).",
+      "causes": [
+        "De korting wordt als los bedrag zonder btw-gegevens geëxporteerd, zoals ze onderaan de pdf staat.",
+        "De UBL-cac:TaxCategory is geschreven met cbc:ID en cbc:Percent, maar zonder cac:TaxScheme.",
+        "Een factuur met twee btw-tarieven krijgt één korting, en de software weet niet aan welk tarief ze die moet toewijzen."
+      ],
+      "fix": [
+        "Geef de korting haar categoriecode en tarief: cac:TaxCategory met cbc:ID, cbc:Percent en cac:TaxScheme/cbc:ID VAT (UBL), of ram:CategoryTradeTax met ram:TypeCode VAT, ram:CategoryCode en ram:RateApplicablePercent (CII).",
+        "Bij meerdere btw-tarieven splitst u de korting in één korting per tarief, die elk de maatstaf van dat tarief verlaagt.",
+        "Trek elke korting af van de maatstaf van haar tarief in de btw-uitsplitsing (BG-23) en controleer het bestand opnieuw."
+      ]
+    },
+    "ubl": "<cac:AllowanceCharge>\n  <cbc:ChargeIndicator>false</cbc:ChargeIndicator>\n  <cbc:AllowanceChargeReasonCode>95</cbc:AllowanceChargeReasonCode>\n  <cbc:AllowanceChargeReason>Discount</cbc:AllowanceChargeReason>\n  <cbc:Amount currencyID=\"EUR\">50.00</cbc:Amount>\n  <cac:TaxCategory>\n    <cbc:ID>S</cbc:ID>\n    <cbc:Percent>19</cbc:Percent>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:AllowanceCharge>",
+    "cii": "<ram:SpecifiedTradeAllowanceCharge>\n  <ram:ChargeIndicator><udt:Indicator>false</udt:Indicator></ram:ChargeIndicator>\n  <ram:ActualAmount>50.00</ram:ActualAmount>\n  <ram:ReasonCode>95</ram:ReasonCode>\n  <ram:Reason>Discount</ram:Reason>\n  <ram:CategoryTradeTax>\n    <ram:TypeCode>VAT</ram:TypeCode>\n    <ram:CategoryCode>S</ram:CategoryCode>\n    <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n  </ram:CategoryTradeTax>\n</ram:SpecifiedTradeAllowanceCharge>"
+  },
+  {
+    "id": "BR-33",
+    "source": "en16931",
+    "terms": [
+      "BT-97",
+      "BT-98",
+      "BG-20"
+    ],
+    "en": {
+      "title": "A document-level allowance has no reason",
+      "meaning": "Every document-level allowance (BG-20) must say why it is given: a reason in words (BT-97), a reason code (BT-98), or both. BR-CO-21 runs the same test, so the two always fire together and one fix clears both. The rule only checks that one of the two elements is there: an empty reason element passes it. Allowance reason codes come from UNCL 5189 (95 discount, 100 special agreement, 102 fixed long term), checked by BR-CL-19. BR-CO-05, which asks that code and text mean the same thing, is not tested automatically in the official rules (its test is always true).",
+      "causes": [
+        "The discount is written with its amount and VAT category but no reason, because the PDF only says \"Discount\" in a label the export does not carry over.",
+        "A charge reason code from UNCL 7161 (such as FC for freight) was put on an allowance, or the other way round.",
+        "This error appears together with BR-CO-21 because both rules make the same check."
+      ],
+      "fix": [
+        "Add cbc:AllowanceChargeReason with a short text, cbc:AllowanceChargeReasonCode with a UNCL 5189 code, or both (UBL); in CII ram:Reason and ram:ReasonCode.",
+        "When you give both, use a code and text that say the same thing (95 with \"Discount\").",
+        "Write a real reason rather than an empty element: an empty one passes this rule but tells the buyer nothing."
+      ]
+    },
+    "de": {
+      "title": "Ein Nachlass auf Belegebene hat keinen Grund",
+      "meaning": "Jeder Nachlass auf Belegebene (BG-20) muss angeben, warum er gewährt wird: mit einem Grund in Worten (BT-97), einem Grundcode (BT-98) oder beidem. BR-CO-21 führt dieselbe Prüfung aus, die beiden schlagen also immer zusammen an, und eine Korrektur behebt beide. Die Regel prüft nur, ob eines der beiden Elemente vorhanden ist: Ein leeres Grund-Element besteht sie. Die Grundcodes für Nachlässe stammen aus UNCL 5189 (95 Rabatt, 100 Sondervereinbarung, 102 langfristig fest), geprüft von BR-CL-19. BR-CO-05, wonach Code und Text dasselbe bedeuten sollen, wird in den offiziellen Regeln nicht automatisch geprüft (der Test ist immer wahr).",
+      "causes": [
+        "Der Rabatt wird mit Betrag und Umsatzsteuerkategorie, aber ohne Grund geschrieben, weil die PDF \"Rabatt\" nur als Beschriftung zeigt, die der Export nicht übernimmt.",
+        "Ein Zuschlagscode aus UNCL 7161 (etwa FC für Fracht) wurde auf einen Nachlass gesetzt oder umgekehrt.",
+        "Dieser Fehler erscheint zusammen mit BR-CO-21, weil beide Regeln dasselbe prüfen."
+      ],
+      "fix": [
+        "Ergänzen Sie cbc:AllowanceChargeReason mit einem kurzen Text, cbc:AllowanceChargeReasonCode mit einem Code aus UNCL 5189 oder beides (UBL); in CII ram:Reason und ram:ReasonCode.",
+        "Wenn Sie beides angeben, sollen Code und Text dasselbe sagen (95 mit \"Rabatt\").",
+        "Schreiben Sie einen echten Grund statt eines leeren Elements: Ein leeres besteht diese Regel, sagt dem Käufer aber nichts."
+      ]
+    },
+    "fr": {
+      "title": "Une remise au niveau du document n'a pas de motif",
+      "meaning": "Toute remise au niveau du document (BG-20) doit dire pourquoi elle est accordée : un motif en clair (BT-97), un code motif (BT-98), ou les deux. BR-CO-21 fait le même test : les deux se déclenchent toujours ensemble et une seule correction lève les deux. La règle vérifie seulement que l'un des deux éléments est présent : un élément motif vide la satisfait. Les codes motifs de remise viennent de l'UNCL 5189 (95 remise, 100 accord spécial, 102 fixe à long terme), contrôlés par BR-CL-19. BR-CO-05, qui demande que code et texte disent la même chose, n'est pas testée automatiquement dans les règles officielles (son test est toujours vrai).",
+      "causes": [
+        "La remise est écrite avec son montant et sa catégorie de TVA mais sans motif, parce que le PDF n'affiche « Remise » que dans un libellé que l'export ne reprend pas.",
+        "Un code motif de frais de l'UNCL 7161 (comme FC pour le transport) a été mis sur une remise, ou l'inverse.",
+        "Cette erreur apparaît avec BR-CO-21 parce que les deux règles font le même contrôle."
+      ],
+      "fix": [
+        "Ajoutez cbc:AllowanceChargeReason avec un court texte, cbc:AllowanceChargeReasonCode avec un code UNCL 5189, ou les deux (UBL) ; en CII ram:Reason et ram:ReasonCode.",
+        "Si vous donnez les deux, utilisez un code et un texte qui disent la même chose (95 avec « Remise »).",
+        "Écrivez un vrai motif plutôt qu'un élément vide : un élément vide passe cette règle mais n'apprend rien à l'acheteur."
+      ]
+    },
+    "nl": {
+      "title": "Een korting op documentniveau heeft geen reden",
+      "meaning": "Elke korting op documentniveau (BG-20) moet zeggen waarom ze gegeven wordt: met een reden in woorden (BT-97), een redencode (BT-98) of beide. BR-CO-21 voert dezelfde test uit, dus de twee gaan altijd samen af en één correctie lost beide op. De regel controleert alleen of een van de twee elementen er is: een leeg reden-element doorstaat haar. De redencodes voor kortingen komen uit UNCL 5189 (95 korting, 100 speciale afspraak, 102 vast op lange termijn), gecontroleerd door BR-CL-19. BR-CO-05, dat vraagt dat code en tekst hetzelfde betekenen, wordt in de officiële regels niet automatisch getest (de test is altijd waar).",
+      "causes": [
+        "De korting wordt met bedrag en btw-categorie geschreven maar zonder reden, omdat de pdf \"Korting\" alleen als label toont dat de export niet overneemt.",
+        "Een toeslagcode uit UNCL 7161 (zoals FC voor vracht) is op een korting gezet, of omgekeerd.",
+        "Deze fout verschijnt samen met BR-CO-21 omdat beide regels hetzelfde controleren."
+      ],
+      "fix": [
+        "Voeg cbc:AllowanceChargeReason met een korte tekst toe, cbc:AllowanceChargeReasonCode met een code uit UNCL 5189, of beide (UBL); in CII ram:Reason en ram:ReasonCode.",
+        "Geeft u beide, gebruik dan een code en tekst die hetzelfde zeggen (95 met \"Korting\").",
+        "Schrijf een echte reden in plaats van een leeg element: een leeg element doorstaat deze regel maar zegt de koper niets."
+      ]
+    },
+    "ubl": "<cac:AllowanceCharge>\n  <cbc:ChargeIndicator>false</cbc:ChargeIndicator>\n  <cbc:AllowanceChargeReasonCode>95</cbc:AllowanceChargeReasonCode>\n  <cbc:AllowanceChargeReason>Discount</cbc:AllowanceChargeReason>\n  <cbc:Amount currencyID=\"EUR\">50.00</cbc:Amount>\n  <cac:TaxCategory>\n    <cbc:ID>S</cbc:ID>\n    <cbc:Percent>19</cbc:Percent>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:AllowanceCharge>",
+    "cii": "<ram:SpecifiedTradeAllowanceCharge>\n  <ram:ChargeIndicator><udt:Indicator>false</udt:Indicator></ram:ChargeIndicator>\n  <ram:ActualAmount>50.00</ram:ActualAmount>\n  <ram:ReasonCode>95</ram:ReasonCode>\n  <ram:Reason>Discount</ram:Reason>\n  <ram:CategoryTradeTax>\n    <ram:TypeCode>VAT</ram:TypeCode>\n    <ram:CategoryCode>S</ram:CategoryCode>\n    <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n  </ram:CategoryTradeTax>\n</ram:SpecifiedTradeAllowanceCharge>"
+  },
+  {
+    "id": "BR-36",
+    "source": "en16931",
+    "terms": [
+      "BT-99",
+      "BG-21"
+    ],
+    "en": {
+      "title": "A document-level charge has no amount",
+      "meaning": "Every document-level charge (BG-21), such as freight, packing or a small-order fee added to the whole invoice, must state its amount (BT-99). A percentage and a base alone are not enough. Without the amount the charge counts for nothing, so the sum of charges (BR-CO-12) and the VAT breakdown of its category (BR-S-08 at the standard rate) no longer add up either.",
+      "causes": [
+        "Only a percentage surcharge and its base were exported.",
+        "The charge is written as an empty group whenever the software has a freight field, even when no freight is billed.",
+        "The freight was added to the totals but its amount was left out of the charge group."
+      ],
+      "fix": [
+        "Write the charge amount as a positive number in cbc:Amount (UBL) or ram:ActualAmount (CII), with ChargeIndicator true.",
+        "Leave the charge group out when nothing is charged.",
+        "Check that the sum of charges (BT-108), the invoice total without VAT (BT-109) and the VAT breakdown of the charge's rate all include the amount."
+      ]
+    },
+    "de": {
+      "title": "Ein Zuschlag auf Belegebene hat keinen Betrag",
+      "meaning": "Jeder Zuschlag auf Belegebene (BG-21), etwa Fracht, Verpackung oder ein Mindermengenzuschlag auf die ganze Rechnung, muss seinen Betrag (BT-99) angeben. Ein Prozentsatz und ein Grundbetrag allein reichen nicht. Ohne Betrag zählt der Zuschlag nicht, sodass auch die Summe der Zuschläge (BR-CO-12) und die Umsatzsteueraufschlüsselung seiner Kategorie (BR-S-08 beim Normalsatz) nicht mehr aufgehen.",
+      "causes": [
+        "Es wurden nur ein prozentualer Aufschlag und sein Grundbetrag exportiert.",
+        "Der Zuschlag wird als leere Gruppe geschrieben, sobald die Software ein Frachtfeld hat, auch wenn keine Fracht berechnet wird.",
+        "Die Fracht wurde zu den Summen addiert, ihr Betrag fehlt aber in der Zuschlagsgruppe."
+      ],
+      "fix": [
+        "Schreiben Sie den Zuschlagsbetrag als positive Zahl in cbc:Amount (UBL) oder ram:ActualAmount (CII), mit ChargeIndicator true.",
+        "Lassen Sie die Zuschlagsgruppe weg, wenn nichts berechnet wird.",
+        "Prüfen Sie, dass die Summe der Zuschläge (BT-108), der Rechnungsbetrag ohne Umsatzsteuer (BT-109) und die Aufschlüsselung des Steuersatzes den Betrag enthalten."
+      ]
+    },
+    "fr": {
+      "title": "Des frais au niveau du document n'ont pas de montant",
+      "meaning": "Tous frais au niveau du document (BG-21), comme le transport, l'emballage ou des frais de petite commande ajoutés à toute la facture, doivent indiquer leur montant (BT-99). Un pourcentage et une base seuls ne suffisent pas. Sans montant, les frais ne comptent pas, et la somme des frais (BR-CO-12) ainsi que la ventilation de TVA de leur catégorie (BR-S-08 au taux normal) ne tombent plus juste non plus.",
+      "causes": [
+        "Seuls une majoration en pourcentage et sa base ont été exportées.",
+        "Les frais sont écrits comme un groupe vide dès que le logiciel a un champ transport, même quand aucun transport n'est facturé.",
+        "Le transport a été ajouté aux totaux mais son montant manque dans le groupe frais."
+      ],
+      "fix": [
+        "Écrivez le montant des frais en nombre positif dans cbc:Amount (UBL) ou ram:ActualAmount (CII), avec ChargeIndicator true.",
+        "Supprimez le groupe frais quand rien n'est facturé.",
+        "Vérifiez que la somme des frais (BT-108), le total hors TVA (BT-109) et la ventilation de TVA du taux concerné incluent le montant."
+      ]
+    },
+    "nl": {
+      "title": "Een toeslag op documentniveau heeft geen bedrag",
+      "meaning": "Elke toeslag op documentniveau (BG-21), zoals vracht, verpakking of een toeslag voor kleine bestellingen op de hele factuur, moet zijn bedrag (BT-99) vermelden. Een percentage en een basis alleen volstaan niet. Zonder bedrag telt de toeslag niet mee, zodat ook de som van de toeslagen (BR-CO-12) en de btw-uitsplitsing van zijn categorie (BR-S-08 bij het normale tarief) niet meer kloppen.",
+      "causes": [
+        "Alleen een procentuele toeslag en de basis zijn geëxporteerd.",
+        "De toeslag wordt als lege groep geschreven zodra de software een vrachtveld heeft, ook als er geen vracht wordt aangerekend.",
+        "De vracht is bij de totalen opgeteld, maar het bedrag ontbreekt in de toeslaggroep."
+      ],
+      "fix": [
+        "Schrijf het toeslagbedrag als positief getal in cbc:Amount (UBL) of ram:ActualAmount (CII), met ChargeIndicator true.",
+        "Laat de toeslaggroep weg als er niets wordt aangerekend.",
+        "Controleer dat de som van de toeslagen (BT-108), het factuurtotaal zonder btw (BT-109) en de btw-uitsplitsing van het tarief het bedrag bevatten."
+      ]
+    },
+    "ubl": "<cac:AllowanceCharge>\n  <cbc:ChargeIndicator>true</cbc:ChargeIndicator>\n  <cbc:AllowanceChargeReasonCode>FC</cbc:AllowanceChargeReasonCode>\n  <cbc:AllowanceChargeReason>Freight</cbc:AllowanceChargeReason>\n  <cbc:Amount currencyID=\"EUR\">20.00</cbc:Amount>\n  <cac:TaxCategory>\n    <cbc:ID>S</cbc:ID>\n    <cbc:Percent>19</cbc:Percent>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:AllowanceCharge>",
+    "cii": "<ram:SpecifiedTradeAllowanceCharge>\n  <ram:ChargeIndicator><udt:Indicator>true</udt:Indicator></ram:ChargeIndicator>\n  <ram:ActualAmount>20.00</ram:ActualAmount>\n  <ram:ReasonCode>FC</ram:ReasonCode>\n  <ram:Reason>Freight</ram:Reason>\n  <ram:CategoryTradeTax>\n    <ram:TypeCode>VAT</ram:TypeCode>\n    <ram:CategoryCode>S</ram:CategoryCode>\n    <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n  </ram:CategoryTradeTax>\n</ram:SpecifiedTradeAllowanceCharge>"
+  },
+  {
+    "id": "BR-37",
+    "source": "en16931",
+    "terms": [
+      "BT-102",
+      "BG-21"
+    ],
+    "en": {
+      "title": "A document-level charge has no VAT category",
+      "meaning": "Every document-level charge (BG-21) must say which VAT category it falls under (BT-102): freight or packing billed with goods is taxed, so it adds to the taxable amount of one VAT rate. In UBL the code is read only from a cac:TaxCategory whose cac:TaxScheme/cbc:ID is VAT; a category written without the tax scheme fails too. Without a category the charge is in no VAT breakdown, which then fails its sum rule (BR-S-08 at the standard rate).",
+      "causes": [
+        "Freight is exported as a plain amount at the foot of the invoice, with no tax details.",
+        "The UBL cac:TaxCategory has cbc:ID and cbc:Percent but no cac:TaxScheme.",
+        "The software does not know which rate the freight follows on an invoice with goods at two VAT rates."
+      ],
+      "fix": [
+        "Give the charge its VAT category and rate: cac:TaxCategory with cbc:ID, cbc:Percent and cac:TaxScheme/cbc:ID VAT (UBL), or ram:CategoryTradeTax with ram:TypeCode VAT, ram:CategoryCode and ram:RateApplicablePercent (CII).",
+        "Which rate a charge takes is a tax question; your tax adviser can answer it. The file only needs it stated.",
+        "Add each charge to the taxable amount of its rate in the VAT breakdown (BG-23), then check the file again."
+      ]
+    },
+    "de": {
+      "title": "Ein Zuschlag auf Belegebene hat keine Umsatzsteuerkategorie",
+      "meaning": "Jeder Zuschlag auf Belegebene (BG-21) muss angeben, unter welche Umsatzsteuerkategorie er fällt (BT-102): Fracht oder Verpackung zu einer Warenlieferung wird besteuert und erhöht die Bemessungsgrundlage eines Steuersatzes. In UBL wird der Code nur aus einem cac:TaxCategory gelesen, dessen cac:TaxScheme/cbc:ID VAT ist; eine Kategorie ohne Steuerschema schlägt ebenfalls fehl. Ohne Kategorie steht der Zuschlag in keiner Umsatzsteueraufschlüsselung, die dann ihre Summenregel verletzt (BR-S-08 beim Normalsatz).",
+      "causes": [
+        "Die Fracht wird als bloßer Betrag am Fuß der Rechnung exportiert, ohne Steuerangaben.",
+        "Das UBL-Element cac:TaxCategory hat cbc:ID und cbc:Percent, aber kein cac:TaxScheme.",
+        "Die Software weiß nicht, welchem Satz die Fracht bei Waren zu zwei Steuersätzen folgt."
+      ],
+      "fix": [
+        "Geben Sie dem Zuschlag Kategorie und Satz: cac:TaxCategory mit cbc:ID, cbc:Percent und cac:TaxScheme/cbc:ID VAT (UBL) oder ram:CategoryTradeTax mit ram:TypeCode VAT, ram:CategoryCode und ram:RateApplicablePercent (CII).",
+        "Welchen Satz ein Zuschlag erhält, ist eine Steuerfrage, die Ihre Steuerberatung beantwortet. Die Datei muss ihn nur angeben.",
+        "Addieren Sie jeden Zuschlag zur Bemessungsgrundlage seines Satzes in der Umsatzsteueraufschlüsselung (BG-23) und prüfen Sie die Datei erneut."
+      ]
+    },
+    "fr": {
+      "title": "Des frais au niveau du document n'ont pas de catégorie de TVA",
+      "meaning": "Tous frais au niveau du document (BG-21) doivent indiquer leur catégorie de TVA (BT-102) : le transport ou l'emballage facturés avec des marchandises sont taxés et s'ajoutent à la base imposable d'un taux. En UBL, le code n'est lu que dans un cac:TaxCategory dont cac:TaxScheme/cbc:ID vaut VAT ; une catégorie écrite sans ce schéma échoue aussi. Sans catégorie, les frais n'entrent dans aucune ventilation de TVA, qui enfreint alors sa règle de somme (BR-S-08 au taux normal).",
+      "causes": [
+        "Le transport est exporté comme un simple montant en bas de facture, sans données fiscales.",
+        "Le cac:TaxCategory UBL a cbc:ID et cbc:Percent mais pas de cac:TaxScheme.",
+        "Le logiciel ne sait pas quel taux suit le transport sur une facture de marchandises à deux taux."
+      ],
+      "fix": [
+        "Donnez aux frais leur catégorie et leur taux : cac:TaxCategory avec cbc:ID, cbc:Percent et cac:TaxScheme/cbc:ID VAT (UBL), ou ram:CategoryTradeTax avec ram:TypeCode VAT, ram:CategoryCode et ram:RateApplicablePercent (CII).",
+        "Le taux applicable à des frais est une question fiscale, à voir avec votre expert-comptable. Le fichier doit seulement l'indiquer.",
+        "Ajoutez chaque frais à la base imposable de son taux dans la ventilation de TVA (BG-23), puis contrôlez à nouveau le fichier."
+      ]
+    },
+    "nl": {
+      "title": "Een toeslag op documentniveau heeft geen btw-categorie",
+      "meaning": "Elke toeslag op documentniveau (BG-21) moet zeggen onder welke btw-categorie hij valt (BT-102): vracht of verpakking bij een levering van goederen is belast en verhoogt de maatstaf van heffing van één tarief. In UBL wordt de code alleen gelezen uit een cac:TaxCategory waarvan cac:TaxScheme/cbc:ID VAT is; een categorie zonder dat schema faalt ook. Zonder categorie staat de toeslag in geen enkele btw-uitsplitsing, die dan haar somregel breekt (BR-S-08 bij het normale tarief).",
+      "causes": [
+        "De vracht wordt als los bedrag onderaan de factuur geëxporteerd, zonder btw-gegevens.",
+        "De UBL-cac:TaxCategory heeft cbc:ID en cbc:Percent maar geen cac:TaxScheme.",
+        "De software weet niet welk tarief de vracht volgt bij goederen tegen twee btw-tarieven."
+      ],
+      "fix": [
+        "Geef de toeslag categorie en tarief: cac:TaxCategory met cbc:ID, cbc:Percent en cac:TaxScheme/cbc:ID VAT (UBL), of ram:CategoryTradeTax met ram:TypeCode VAT, ram:CategoryCode en ram:RateApplicablePercent (CII).",
+        "Welk tarief een toeslag krijgt, is een fiscale vraag voor uw boekhouder. Het bestand moet het alleen vermelden.",
+        "Tel elke toeslag op bij de maatstaf van zijn tarief in de btw-uitsplitsing (BG-23) en controleer het bestand opnieuw."
+      ]
+    },
+    "ubl": "<cac:AllowanceCharge>\n  <cbc:ChargeIndicator>true</cbc:ChargeIndicator>\n  <cbc:AllowanceChargeReasonCode>FC</cbc:AllowanceChargeReasonCode>\n  <cbc:AllowanceChargeReason>Freight</cbc:AllowanceChargeReason>\n  <cbc:Amount currencyID=\"EUR\">20.00</cbc:Amount>\n  <cac:TaxCategory>\n    <cbc:ID>S</cbc:ID>\n    <cbc:Percent>19</cbc:Percent>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:AllowanceCharge>",
+    "cii": "<ram:SpecifiedTradeAllowanceCharge>\n  <ram:ChargeIndicator><udt:Indicator>true</udt:Indicator></ram:ChargeIndicator>\n  <ram:ActualAmount>20.00</ram:ActualAmount>\n  <ram:ReasonCode>FC</ram:ReasonCode>\n  <ram:Reason>Freight</ram:Reason>\n  <ram:CategoryTradeTax>\n    <ram:TypeCode>VAT</ram:TypeCode>\n    <ram:CategoryCode>S</ram:CategoryCode>\n    <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n  </ram:CategoryTradeTax>\n</ram:SpecifiedTradeAllowanceCharge>"
+  },
+  {
+    "id": "BR-38",
+    "source": "en16931",
+    "terms": [
+      "BT-104",
+      "BT-105",
+      "BG-21"
+    ],
+    "en": {
+      "title": "A document-level charge has no reason",
+      "meaning": "Every document-level charge (BG-21) must say what it is for: a reason in words (BT-104), a reason code (BT-105), or both. BR-CO-22 runs the same test, so the two always appear together. The rule checks only that one of the two elements is there, so an empty one passes. Charge reason codes come from UNCL 7161 (FC freight, ABL packaging, AAA telecommunication) and are checked by BR-CL-20, which refuses an allowance code such as 95 on a charge. BR-CO-06 (code and text agree) is not tested automatically in the official rules.",
+      "causes": [
+        "Freight or packing is exported with an amount and VAT category but without its label.",
+        "An allowance reason code from UNCL 5189 was reused on a charge, which BR-CL-20 then rejects.",
+        "This error appears together with BR-CO-22 because both rules make the same check."
+      ],
+      "fix": [
+        "Add cbc:AllowanceChargeReason with a short text, cbc:AllowanceChargeReasonCode with a UNCL 7161 code, or both (UBL); in CII ram:Reason and ram:ReasonCode.",
+        "When you give both, make them say the same thing (FC with \"Freight\").",
+        "Keep allowance codes (UNCL 5189) for allowances and charge codes (UNCL 7161) for charges."
+      ]
+    },
+    "de": {
+      "title": "Ein Zuschlag auf Belegebene hat keinen Grund",
+      "meaning": "Jeder Zuschlag auf Belegebene (BG-21) muss angeben, wofür er berechnet wird: mit einem Grund in Worten (BT-104), einem Grundcode (BT-105) oder beidem. BR-CO-22 führt dieselbe Prüfung aus, die beiden erscheinen also immer zusammen. Die Regel prüft nur, ob eines der beiden Elemente vorhanden ist; ein leeres besteht sie. Die Grundcodes für Zuschläge stammen aus UNCL 7161 (FC Fracht, ABL Verpackung, AAA Telekommunikation) und werden von BR-CL-20 geprüft, die einen Nachlasscode wie 95 auf einem Zuschlag ablehnt. BR-CO-06 (Code und Text stimmen überein) wird in den offiziellen Regeln nicht automatisch geprüft.",
+      "causes": [
+        "Fracht oder Verpackung wird mit Betrag und Umsatzsteuerkategorie, aber ohne Bezeichnung exportiert.",
+        "Ein Nachlasscode aus UNCL 5189 wurde für einen Zuschlag wiederverwendet; BR-CL-20 lehnt ihn dann ab.",
+        "Dieser Fehler erscheint zusammen mit BR-CO-22, weil beide Regeln dasselbe prüfen."
+      ],
+      "fix": [
+        "Ergänzen Sie cbc:AllowanceChargeReason mit einem kurzen Text, cbc:AllowanceChargeReasonCode mit einem Code aus UNCL 7161 oder beides (UBL); in CII ram:Reason und ram:ReasonCode.",
+        "Wenn Sie beides angeben, sollen beide dasselbe sagen (FC mit \"Fracht\").",
+        "Verwenden Sie Nachlasscodes (UNCL 5189) für Nachlässe und Zuschlagscodes (UNCL 7161) für Zuschläge."
+      ]
+    },
+    "fr": {
+      "title": "Des frais au niveau du document n'ont pas de motif",
+      "meaning": "Tous frais au niveau du document (BG-21) doivent dire à quoi ils correspondent : un motif en clair (BT-104), un code motif (BT-105), ou les deux. BR-CO-22 fait le même test : les deux apparaissent toujours ensemble. La règle vérifie seulement que l'un des deux éléments est présent ; un élément vide la satisfait. Les codes motifs de frais viennent de l'UNCL 7161 (FC transport, ABL emballage, AAA télécommunication) et sont contrôlés par BR-CL-20, qui refuse un code de remise comme 95 sur des frais. BR-CO-06 (code et texte concordants) n'est pas testée automatiquement dans les règles officielles.",
+      "causes": [
+        "Le transport ou l'emballage est exporté avec un montant et une catégorie de TVA mais sans libellé.",
+        "Un code motif de remise de l'UNCL 5189 a été réutilisé sur des frais, ce que BR-CL-20 refuse.",
+        "Cette erreur apparaît avec BR-CO-22 parce que les deux règles font le même contrôle."
+      ],
+      "fix": [
+        "Ajoutez cbc:AllowanceChargeReason avec un court texte, cbc:AllowanceChargeReasonCode avec un code UNCL 7161, ou les deux (UBL) ; en CII ram:Reason et ram:ReasonCode.",
+        "Si vous donnez les deux, faites-leur dire la même chose (FC avec « Transport »).",
+        "Gardez les codes de remise (UNCL 5189) pour les remises et les codes de frais (UNCL 7161) pour les frais."
+      ]
+    },
+    "nl": {
+      "title": "Een toeslag op documentniveau heeft geen reden",
+      "meaning": "Elke toeslag op documentniveau (BG-21) moet zeggen waarvoor hij is: met een reden in woorden (BT-104), een redencode (BT-105) of beide. BR-CO-22 voert dezelfde test uit, dus de twee verschijnen altijd samen. De regel controleert alleen of een van de twee elementen er is; een leeg element doorstaat haar. De redencodes voor toeslagen komen uit UNCL 7161 (FC vracht, ABL verpakking, AAA telecommunicatie) en worden gecontroleerd door BR-CL-20, die een kortingscode zoals 95 op een toeslag weigert. BR-CO-06 (code en tekst komen overeen) wordt in de officiële regels niet automatisch getest.",
+      "causes": [
+        "Vracht of verpakking wordt met bedrag en btw-categorie maar zonder omschrijving geëxporteerd.",
+        "Een kortingscode uit UNCL 5189 is opnieuw gebruikt op een toeslag, wat BR-CL-20 dan weigert.",
+        "Deze fout verschijnt samen met BR-CO-22 omdat beide regels hetzelfde controleren."
+      ],
+      "fix": [
+        "Voeg cbc:AllowanceChargeReason met een korte tekst toe, cbc:AllowanceChargeReasonCode met een code uit UNCL 7161, of beide (UBL); in CII ram:Reason en ram:ReasonCode.",
+        "Geeft u beide, laat ze dan hetzelfde zeggen (FC met \"Vracht\").",
+        "Gebruik kortingscodes (UNCL 5189) voor kortingen en toeslagcodes (UNCL 7161) voor toeslagen."
+      ]
+    },
+    "ubl": "<cac:AllowanceCharge>\n  <cbc:ChargeIndicator>true</cbc:ChargeIndicator>\n  <cbc:AllowanceChargeReasonCode>FC</cbc:AllowanceChargeReasonCode>\n  <cbc:AllowanceChargeReason>Freight</cbc:AllowanceChargeReason>\n  <cbc:Amount currencyID=\"EUR\">20.00</cbc:Amount>\n  <cac:TaxCategory>\n    <cbc:ID>S</cbc:ID>\n    <cbc:Percent>19</cbc:Percent>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:AllowanceCharge>",
+    "cii": "<ram:SpecifiedTradeAllowanceCharge>\n  <ram:ChargeIndicator><udt:Indicator>true</udt:Indicator></ram:ChargeIndicator>\n  <ram:ActualAmount>20.00</ram:ActualAmount>\n  <ram:ReasonCode>FC</ram:ReasonCode>\n  <ram:Reason>Freight</ram:Reason>\n  <ram:CategoryTradeTax>\n    <ram:TypeCode>VAT</ram:TypeCode>\n    <ram:CategoryCode>S</ram:CategoryCode>\n    <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n  </ram:CategoryTradeTax>\n</ram:SpecifiedTradeAllowanceCharge>"
+  },
+  {
+    "id": "BR-CO-11",
+    "source": "en16931",
+    "terms": [
+      "BT-107",
+      "BT-92"
+    ],
+    "en": {
+      "title": "The sum of allowances does not match the document-level allowances",
+      "meaning": "The sum of allowances on document level (BT-107) must equal the amounts of all document-level allowances (BG-20) added up, rounded to two decimals. With no allowance on the invoice, BT-107 must be absent or zero. A wrong sum usually also breaks the net total check (BR-CO-13), because the same figure is used there.",
+      "causes": [
+        "The discount was entered only in the totals (BT-107 and a lower net total), with no allowance group to carry it.",
+        "The allowance groups were written, but BT-107 stayed at 0.00 or was left out.",
+        "Line-level discounts were added into BT-107; they belong in the line net amounts, not in the document-level sum."
+      ],
+      "fix": [
+        "For every discount on the whole invoice, write one cac:AllowanceCharge with ChargeIndicator false (UBL) or ram:SpecifiedTradeAllowanceCharge (CII), with its amount, reason and VAT category.",
+        "Set cbc:AllowanceTotalAmount (UBL) or ram:AllowanceTotalAmount (CII) to the sum of those amounts.",
+        "Recompute the net total: line sum minus allowances plus charges (BR-CO-13), and the VAT breakdown per rate."
+      ]
+    },
+    "de": {
+      "title": "Die Summe der Nachlässe passt nicht zu den Nachlässen auf Belegebene",
+      "meaning": "Die Summe der Nachlässe auf Belegebene (BT-107) muss den zusammengezählten Beträgen aller Nachlässe auf Belegebene (BG-20) entsprechen, auf zwei Nachkommastellen gerundet. Hat die Rechnung keinen Nachlass, muss BT-107 fehlen oder null sein. Eine falsche Summe verletzt meist auch die Prüfung des Nettobetrags (BR-CO-13), weil dieselbe Zahl dort verwendet wird.",
+      "causes": [
+        "Der Rabatt wurde nur in den Summen eingetragen (BT-107 und ein niedrigerer Nettobetrag), ohne Nachlassgruppe, die ihn trägt.",
+        "Die Nachlassgruppen wurden geschrieben, BT-107 blieb aber bei 0.00 oder fehlt.",
+        "Rabatte auf Positionen wurden in BT-107 eingerechnet; sie gehören in die Nettobeträge der Positionen, nicht in die Summe auf Belegebene."
+      ],
+      "fix": [
+        "Schreiben Sie für jeden Rabatt auf die ganze Rechnung ein cac:AllowanceCharge mit ChargeIndicator false (UBL) oder ram:SpecifiedTradeAllowanceCharge (CII), mit Betrag, Grund und Umsatzsteuerkategorie.",
+        "Setzen Sie cbc:AllowanceTotalAmount (UBL) oder ram:AllowanceTotalAmount (CII) auf die Summe dieser Beträge.",
+        "Rechnen Sie den Nettobetrag neu: Positionssumme minus Nachlässe plus Zuschläge (BR-CO-13), und die Umsatzsteueraufschlüsselung je Satz."
+      ]
+    },
+    "fr": {
+      "title": "La somme des remises ne correspond pas aux remises au niveau du document",
+      "meaning": "La somme des remises au niveau du document (BT-107) doit être égale aux montants de toutes les remises au niveau du document (BG-20) additionnés, arrondis à deux décimales. Sans remise sur la facture, BT-107 doit être absent ou nul. Une somme fausse casse généralement aussi le contrôle du total hors TVA (BR-CO-13), qui utilise le même chiffre.",
+      "causes": [
+        "La remise n'a été saisie que dans les totaux (BT-107 et un total hors TVA réduit), sans groupe remise pour la porter.",
+        "Les groupes remise ont été écrits, mais BT-107 est resté à 0.00 ou a été omis.",
+        "Des remises de ligne ont été ajoutées dans BT-107 ; elles vont dans les montants nets des lignes, pas dans la somme au niveau du document."
+      ],
+      "fix": [
+        "Pour chaque remise sur toute la facture, écrivez un cac:AllowanceCharge avec ChargeIndicator false (UBL) ou un ram:SpecifiedTradeAllowanceCharge (CII), avec son montant, son motif et sa catégorie de TVA.",
+        "Mettez cbc:AllowanceTotalAmount (UBL) ou ram:AllowanceTotalAmount (CII) à la somme de ces montants.",
+        "Recalculez le total hors TVA : somme des lignes moins remises plus frais (BR-CO-13), et la ventilation de TVA par taux."
+      ]
+    },
+    "nl": {
+      "title": "De som van de kortingen klopt niet met de kortingen op documentniveau",
+      "meaning": "De som van de kortingen op documentniveau (BT-107) moet gelijk zijn aan de opgetelde bedragen van alle kortingen op documentniveau (BG-20), afgerond op twee decimalen. Heeft de factuur geen korting, dan moet BT-107 ontbreken of nul zijn. Een foute som breekt meestal ook de controle van het nettototaal (BR-CO-13), omdat daar hetzelfde getal wordt gebruikt.",
+      "causes": [
+        "De korting is alleen in de totalen ingevuld (BT-107 en een lager nettototaal), zonder kortingsgroep die haar draagt.",
+        "De kortingsgroepen zijn geschreven, maar BT-107 bleef op 0.00 of ontbreekt.",
+        "Regelkortingen zijn in BT-107 opgeteld; die horen in de nettobedragen van de regels, niet in de som op documentniveau."
+      ],
+      "fix": [
+        "Schrijf voor elke korting op de hele factuur één cac:AllowanceCharge met ChargeIndicator false (UBL) of ram:SpecifiedTradeAllowanceCharge (CII), met bedrag, reden en btw-categorie.",
+        "Zet cbc:AllowanceTotalAmount (UBL) of ram:AllowanceTotalAmount (CII) op de som van die bedragen.",
+        "Bereken het nettototaal opnieuw: som van de regels min kortingen plus toeslagen (BR-CO-13), en de btw-uitsplitsing per tarief."
+      ]
+    },
+    "ubl": "<cac:LegalMonetaryTotal>\n  <cbc:LineExtensionAmount currencyID=\"EUR\">350.00</cbc:LineExtensionAmount>\n  <cbc:TaxExclusiveAmount currencyID=\"EUR\">300.00</cbc:TaxExclusiveAmount>\n  <cbc:TaxInclusiveAmount currencyID=\"EUR\">339.00</cbc:TaxInclusiveAmount>\n  <cbc:AllowanceTotalAmount currencyID=\"EUR\">50.00</cbc:AllowanceTotalAmount>\n  <cbc:ChargeTotalAmount currencyID=\"EUR\">0.00</cbc:ChargeTotalAmount>\n  <cbc:PayableAmount currencyID=\"EUR\">339.00</cbc:PayableAmount>\n</cac:LegalMonetaryTotal>",
+    "cii": "<ram:SpecifiedTradeSettlementHeaderMonetarySummation>\n  <ram:LineTotalAmount>350.00</ram:LineTotalAmount>\n  <ram:ChargeTotalAmount>0.00</ram:ChargeTotalAmount>\n  <ram:AllowanceTotalAmount>50.00</ram:AllowanceTotalAmount>\n  <ram:TaxBasisTotalAmount>300.00</ram:TaxBasisTotalAmount>\n  <ram:TaxTotalAmount currencyID=\"EUR\">39.00</ram:TaxTotalAmount>\n  <ram:GrandTotalAmount>339.00</ram:GrandTotalAmount>\n  <ram:DuePayableAmount>339.00</ram:DuePayableAmount>\n</ram:SpecifiedTradeSettlementHeaderMonetarySummation>"
+  },
+  {
+    "id": "BR-CO-12",
+    "source": "en16931",
+    "terms": [
+      "BT-108",
+      "BT-99"
+    ],
+    "en": {
+      "title": "The sum of charges does not match the document-level charges",
+      "meaning": "The sum of charges on document level (BT-108) must equal the amounts of all document-level charges (BG-21) added up, rounded to two decimals. With no charge on the invoice, BT-108 must be absent or zero. A wrong sum usually also breaks the net total check (BR-CO-13).",
+      "causes": [
+        "Freight was added to the totals only, with no charge group for it.",
+        "The charge groups were written, but BT-108 stayed at 0.00 or was left out.",
+        "A charge on one line (BG-28) was also counted in BT-108; line charges belong in the line net amount."
+      ],
+      "fix": [
+        "For every charge on the whole invoice, write one cac:AllowanceCharge with ChargeIndicator true (UBL) or ram:SpecifiedTradeAllowanceCharge (CII), with amount, reason and VAT category.",
+        "Set cbc:ChargeTotalAmount (UBL) or ram:ChargeTotalAmount (CII) to the sum of those amounts.",
+        "Recompute the net total (BR-CO-13) and the VAT breakdown of the charge's rate."
+      ]
+    },
+    "de": {
+      "title": "Die Summe der Zuschläge passt nicht zu den Zuschlägen auf Belegebene",
+      "meaning": "Die Summe der Zuschläge auf Belegebene (BT-108) muss den zusammengezählten Beträgen aller Zuschläge auf Belegebene (BG-21) entsprechen, auf zwei Nachkommastellen gerundet. Hat die Rechnung keinen Zuschlag, muss BT-108 fehlen oder null sein. Eine falsche Summe verletzt meist auch die Prüfung des Nettobetrags (BR-CO-13).",
+      "causes": [
+        "Die Fracht wurde nur zu den Summen addiert, ohne Zuschlagsgruppe.",
+        "Die Zuschlagsgruppen wurden geschrieben, BT-108 blieb aber bei 0.00 oder fehlt.",
+        "Ein Zuschlag auf einer Position (BG-28) wurde zusätzlich in BT-108 gezählt; Positionszuschläge gehören in den Nettobetrag der Position."
+      ],
+      "fix": [
+        "Schreiben Sie für jeden Zuschlag auf die ganze Rechnung ein cac:AllowanceCharge mit ChargeIndicator true (UBL) oder ram:SpecifiedTradeAllowanceCharge (CII), mit Betrag, Grund und Umsatzsteuerkategorie.",
+        "Setzen Sie cbc:ChargeTotalAmount (UBL) oder ram:ChargeTotalAmount (CII) auf die Summe dieser Beträge.",
+        "Rechnen Sie den Nettobetrag (BR-CO-13) und die Aufschlüsselung des Steuersatzes des Zuschlags neu."
+      ]
+    },
+    "fr": {
+      "title": "La somme des frais ne correspond pas aux frais au niveau du document",
+      "meaning": "La somme des frais au niveau du document (BT-108) doit être égale aux montants de tous les frais au niveau du document (BG-21) additionnés, arrondis à deux décimales. Sans frais sur la facture, BT-108 doit être absent ou nul. Une somme fausse casse généralement aussi le contrôle du total hors TVA (BR-CO-13).",
+      "causes": [
+        "Le transport n'a été ajouté qu'aux totaux, sans groupe frais.",
+        "Les groupes frais ont été écrits, mais BT-108 est resté à 0.00 ou a été omis.",
+        "Des frais sur une ligne (BG-28) ont aussi été comptés dans BT-108 ; les frais de ligne vont dans le montant net de la ligne."
+      ],
+      "fix": [
+        "Pour chaque frais sur toute la facture, écrivez un cac:AllowanceCharge avec ChargeIndicator true (UBL) ou un ram:SpecifiedTradeAllowanceCharge (CII), avec montant, motif et catégorie de TVA.",
+        "Mettez cbc:ChargeTotalAmount (UBL) ou ram:ChargeTotalAmount (CII) à la somme de ces montants.",
+        "Recalculez le total hors TVA (BR-CO-13) et la ventilation de TVA du taux des frais."
+      ]
+    },
+    "nl": {
+      "title": "De som van de toeslagen klopt niet met de toeslagen op documentniveau",
+      "meaning": "De som van de toeslagen op documentniveau (BT-108) moet gelijk zijn aan de opgetelde bedragen van alle toeslagen op documentniveau (BG-21), afgerond op twee decimalen. Heeft de factuur geen toeslag, dan moet BT-108 ontbreken of nul zijn. Een foute som breekt meestal ook de controle van het nettototaal (BR-CO-13).",
+      "causes": [
+        "De vracht is alleen bij de totalen opgeteld, zonder toeslaggroep.",
+        "De toeslaggroepen zijn geschreven, maar BT-108 bleef op 0.00 of ontbreekt.",
+        "Een toeslag op een regel (BG-28) is ook in BT-108 geteld; regeltoeslagen horen in het nettobedrag van de regel."
+      ],
+      "fix": [
+        "Schrijf voor elke toeslag op de hele factuur één cac:AllowanceCharge met ChargeIndicator true (UBL) of ram:SpecifiedTradeAllowanceCharge (CII), met bedrag, reden en btw-categorie.",
+        "Zet cbc:ChargeTotalAmount (UBL) of ram:ChargeTotalAmount (CII) op de som van die bedragen.",
+        "Bereken het nettototaal (BR-CO-13) en de btw-uitsplitsing van het tarief van de toeslag opnieuw."
+      ]
+    },
+    "ubl": "<cac:LegalMonetaryTotal>\n  <cbc:LineExtensionAmount currencyID=\"EUR\">350.00</cbc:LineExtensionAmount>\n  <cbc:TaxExclusiveAmount currencyID=\"EUR\">370.00</cbc:TaxExclusiveAmount>\n  <cbc:TaxInclusiveAmount currencyID=\"EUR\">422.30</cbc:TaxInclusiveAmount>\n  <cbc:AllowanceTotalAmount currencyID=\"EUR\">0.00</cbc:AllowanceTotalAmount>\n  <cbc:ChargeTotalAmount currencyID=\"EUR\">20.00</cbc:ChargeTotalAmount>\n  <cbc:PayableAmount currencyID=\"EUR\">422.30</cbc:PayableAmount>\n</cac:LegalMonetaryTotal>",
+    "cii": "<ram:SpecifiedTradeSettlementHeaderMonetarySummation>\n  <ram:LineTotalAmount>350.00</ram:LineTotalAmount>\n  <ram:ChargeTotalAmount>20.00</ram:ChargeTotalAmount>\n  <ram:AllowanceTotalAmount>0.00</ram:AllowanceTotalAmount>\n  <ram:TaxBasisTotalAmount>370.00</ram:TaxBasisTotalAmount>\n  <ram:TaxTotalAmount currencyID=\"EUR\">52.30</ram:TaxTotalAmount>\n  <ram:GrandTotalAmount>422.30</ram:GrandTotalAmount>\n  <ram:DuePayableAmount>422.30</ram:DuePayableAmount>\n</ram:SpecifiedTradeSettlementHeaderMonetarySummation>"
+  },
+  {
+    "id": "BR-41",
+    "source": "en16931",
+    "terms": [
+      "BT-136",
+      "BG-27"
+    ],
+    "en": {
+      "title": "A line allowance has no amount",
+      "meaning": "Every invoice line allowance (BG-27), a discount on one line, must state its amount (BT-136). A percentage and base alone are not enough. The line's net amount (BT-131) should already be reduced by it; plain EN 16931 does not check that subtraction (Peppol does, with PEPPOL-EN16931-R120), so a line can pass here and still be wrong.",
+      "causes": [
+        "Only the discount percentage was exported, as the PDF prints \"-10%\" on the line.",
+        "An empty line allowance group is written on every line, whether or not it has a discount.",
+        "The discount was folded into a lower unit price and also written as an allowance without an amount."
+      ],
+      "fix": [
+        "Write the amount as a positive number in cbc:Amount inside cac:InvoiceLine/cac:AllowanceCharge (UBL) or ram:ActualAmount in the line's ram:SpecifiedTradeAllowanceCharge (CII).",
+        "Make the line net amount equal quantity x price minus line allowances plus line charges.",
+        "Do not give a line allowance its own VAT category in UBL: it takes the line's (UBL-CR-558 warns otherwise). Leave the group out on lines without a discount."
+      ]
+    },
+    "de": {
+      "title": "Ein Nachlass auf Positionsebene hat keinen Betrag",
+      "meaning": "Jeder Nachlass auf einer Rechnungsposition (BG-27), also ein Rabatt auf eine Position, muss seinen Betrag (BT-136) angeben. Ein Prozentsatz und ein Grundbetrag allein reichen nicht. Der Nettobetrag der Position (BT-131) sollte bereits um ihn gemindert sein; das reine EN 16931 prüft diese Subtraktion nicht (Peppol tut es mit PEPPOL-EN16931-R120), eine Position kann hier also bestehen und trotzdem falsch sein.",
+      "causes": [
+        "Es wurde nur der Rabattsatz exportiert, so wie die PDF \"-10 %\" auf der Position druckt.",
+        "Auf jede Position wird eine leere Nachlassgruppe geschrieben, ob sie einen Rabatt hat oder nicht.",
+        "Der Rabatt wurde in einen niedrigeren Stückpreis eingerechnet und zusätzlich als Nachlass ohne Betrag geschrieben."
+      ],
+      "fix": [
+        "Schreiben Sie den Betrag als positive Zahl in cbc:Amount innerhalb von cac:InvoiceLine/cac:AllowanceCharge (UBL) oder ram:ActualAmount im ram:SpecifiedTradeAllowanceCharge der Position (CII).",
+        "Der Nettobetrag der Position muss Menge x Preis minus Positionsnachlässe plus Positionszuschläge sein.",
+        "Geben Sie einem Positionsnachlass in UBL keine eigene Umsatzsteuerkategorie: Er übernimmt die der Position (sonst warnt UBL-CR-558). Lassen Sie die Gruppe bei Positionen ohne Rabatt weg."
+      ]
+    },
+    "fr": {
+      "title": "Une remise de ligne n'a pas de montant",
+      "meaning": "Toute remise de ligne (BG-27), c'est-à-dire une remise sur une seule ligne, doit indiquer son montant (BT-136). Un pourcentage et une base seuls ne suffisent pas. Le montant net de la ligne (BT-131) doit déjà en être diminué ; l'EN 16931 seule ne vérifie pas cette soustraction (Peppol le fait, avec PEPPOL-EN16931-R120) : une ligne peut donc passer ici et rester fausse.",
+      "causes": [
+        "Seul le taux de remise a été exporté, comme le PDF imprime « -10 % » sur la ligne.",
+        "Un groupe remise de ligne vide est écrit sur chaque ligne, avec ou sans remise.",
+        "La remise a été intégrée dans un prix unitaire plus bas et aussi écrite comme remise sans montant."
+      ],
+      "fix": [
+        "Écrivez le montant en nombre positif dans cbc:Amount de cac:InvoiceLine/cac:AllowanceCharge (UBL) ou ram:ActualAmount du ram:SpecifiedTradeAllowanceCharge de la ligne (CII).",
+        "Le montant net de la ligne doit être égal à quantité x prix moins remises de ligne plus frais de ligne.",
+        "Ne donnez pas de catégorie de TVA propre à une remise de ligne en UBL : elle prend celle de la ligne (sinon UBL-CR-558 avertit). Supprimez le groupe sur les lignes sans remise."
+      ]
+    },
+    "nl": {
+      "title": "Een regelkorting heeft geen bedrag",
+      "meaning": "Elke korting op een factuurregel (BG-27), een korting op één regel, moet haar bedrag (BT-136) vermelden. Een percentage en een basis alleen volstaan niet. Het nettobedrag van de regel (BT-131) moet er al mee verlaagd zijn; het gewone EN 16931 controleert die aftrekking niet (Peppol wel, met PEPPOL-EN16931-R120), dus een regel kan hier slagen en toch fout zijn.",
+      "causes": [
+        "Alleen het kortingspercentage is geëxporteerd, zoals de pdf \"-10%\" op de regel drukt.",
+        "Op elke regel wordt een lege kortingsgroep geschreven, met of zonder korting.",
+        "De korting is in een lagere eenheidsprijs verwerkt en daarnaast als korting zonder bedrag geschreven."
+      ],
+      "fix": [
+        "Schrijf het bedrag als positief getal in cbc:Amount binnen cac:InvoiceLine/cac:AllowanceCharge (UBL) of ram:ActualAmount in de ram:SpecifiedTradeAllowanceCharge van de regel (CII).",
+        "Het nettobedrag van de regel moet hoeveelheid x prijs min regelkortingen plus regeltoeslagen zijn.",
+        "Geef een regelkorting in UBL geen eigen btw-categorie: ze neemt die van de regel over (anders waarschuwt UBL-CR-558). Laat de groep weg op regels zonder korting."
+      ]
+    },
+    "ubl": "<cac:InvoiceLine>\n  <cbc:ID>1</cbc:ID>\n  <cbc:InvoicedQuantity unitCode=\"HUR\">2</cbc:InvoicedQuantity>\n  <cbc:LineExtensionAmount currencyID=\"EUR\">180.00</cbc:LineExtensionAmount>\n  <cac:AllowanceCharge>\n    <cbc:ChargeIndicator>false</cbc:ChargeIndicator>\n    <cbc:AllowanceChargeReasonCode>95</cbc:AllowanceChargeReasonCode>\n    <cbc:AllowanceChargeReason>Discount</cbc:AllowanceChargeReason>\n    <cbc:Amount currencyID=\"EUR\">20.00</cbc:Amount>\n  </cac:AllowanceCharge>\n  <!-- item with its VAT category, price 100.00 ... -->\n</cac:InvoiceLine>",
+    "cii": "<ram:SpecifiedLineTradeSettlement>\n  <!-- line VAT ... -->\n  <ram:SpecifiedTradeAllowanceCharge>\n    <ram:ChargeIndicator><udt:Indicator>false</udt:Indicator></ram:ChargeIndicator>\n    <ram:ActualAmount>20.00</ram:ActualAmount>\n    <ram:ReasonCode>95</ram:ReasonCode>\n    <ram:Reason>Discount</ram:Reason>\n  </ram:SpecifiedTradeAllowanceCharge>\n  <ram:SpecifiedTradeSettlementLineMonetarySummation>\n    <ram:LineTotalAmount>180.00</ram:LineTotalAmount>\n  </ram:SpecifiedTradeSettlementLineMonetarySummation>\n</ram:SpecifiedLineTradeSettlement>"
+  },
+  {
+    "id": "BR-42",
+    "source": "en16931",
+    "terms": [
+      "BT-139",
+      "BT-140",
+      "BG-27"
+    ],
+    "en": {
+      "title": "A line allowance has no reason",
+      "meaning": "Every invoice line allowance (BG-27) must give a reason in words (BT-139), a reason code from UNCL 5189 (BT-140), or both. BR-CO-23 runs the same test, so the two always fire together. Only the presence of one element is checked: an empty reason element passes. BR-CO-07 (code and text agree) is not tested automatically in the official rules.",
+      "causes": [
+        "The line discount is exported with its amount but no reason.",
+        "A charge reason code from UNCL 7161 was used on a line allowance.",
+        "This error appears together with BR-CO-23 because both rules make the same check."
+      ],
+      "fix": [
+        "Add cbc:AllowanceChargeReason, cbc:AllowanceChargeReasonCode or both inside the line's cac:AllowanceCharge (UBL), or ram:Reason and ram:ReasonCode (CII).",
+        "Use an allowance code (95 discount, for example) and a text that says the same thing.",
+        "Write a real reason, not an empty element."
+      ]
+    },
+    "de": {
+      "title": "Ein Nachlass auf Positionsebene hat keinen Grund",
+      "meaning": "Jeder Nachlass auf einer Rechnungsposition (BG-27) muss einen Grund in Worten (BT-139), einen Grundcode aus UNCL 5189 (BT-140) oder beides angeben. BR-CO-23 führt dieselbe Prüfung aus, die beiden schlagen also immer zusammen an. Geprüft wird nur, ob ein Element vorhanden ist: Ein leeres Grund-Element besteht. BR-CO-07 (Code und Text stimmen überein) wird in den offiziellen Regeln nicht automatisch geprüft.",
+      "causes": [
+        "Der Positionsrabatt wird mit Betrag, aber ohne Grund exportiert.",
+        "Ein Zuschlagscode aus UNCL 7161 wurde für einen Positionsnachlass verwendet.",
+        "Dieser Fehler erscheint zusammen mit BR-CO-23, weil beide Regeln dasselbe prüfen."
+      ],
+      "fix": [
+        "Ergänzen Sie cbc:AllowanceChargeReason, cbc:AllowanceChargeReasonCode oder beides im cac:AllowanceCharge der Position (UBL) oder ram:Reason und ram:ReasonCode (CII).",
+        "Verwenden Sie einen Nachlasscode (etwa 95 Rabatt) und einen Text, der dasselbe sagt.",
+        "Schreiben Sie einen echten Grund, kein leeres Element."
+      ]
+    },
+    "fr": {
+      "title": "Une remise de ligne n'a pas de motif",
+      "meaning": "Toute remise de ligne (BG-27) doit donner un motif en clair (BT-139), un code motif de l'UNCL 5189 (BT-140), ou les deux. BR-CO-23 fait le même test : les deux se déclenchent toujours ensemble. Seule la présence d'un élément est contrôlée : un élément motif vide passe. BR-CO-07 (code et texte concordants) n'est pas testée automatiquement dans les règles officielles.",
+      "causes": [
+        "La remise de ligne est exportée avec son montant mais sans motif.",
+        "Un code motif de frais de l'UNCL 7161 a été utilisé sur une remise de ligne.",
+        "Cette erreur apparaît avec BR-CO-23 parce que les deux règles font le même contrôle."
+      ],
+      "fix": [
+        "Ajoutez cbc:AllowanceChargeReason, cbc:AllowanceChargeReasonCode ou les deux dans le cac:AllowanceCharge de la ligne (UBL), ou ram:Reason et ram:ReasonCode (CII).",
+        "Utilisez un code de remise (95 remise, par exemple) et un texte qui dit la même chose.",
+        "Écrivez un vrai motif, pas un élément vide."
+      ]
+    },
+    "nl": {
+      "title": "Een regelkorting heeft geen reden",
+      "meaning": "Elke korting op een factuurregel (BG-27) moet een reden in woorden (BT-139), een redencode uit UNCL 5189 (BT-140) of beide geven. BR-CO-23 voert dezelfde test uit, dus de twee gaan altijd samen af. Alleen de aanwezigheid van een element wordt gecontroleerd: een leeg reden-element slaagt. BR-CO-07 (code en tekst komen overeen) wordt in de officiële regels niet automatisch getest.",
+      "causes": [
+        "De regelkorting wordt met bedrag maar zonder reden geëxporteerd.",
+        "Een toeslagcode uit UNCL 7161 is op een regelkorting gebruikt.",
+        "Deze fout verschijnt samen met BR-CO-23 omdat beide regels hetzelfde controleren."
+      ],
+      "fix": [
+        "Voeg cbc:AllowanceChargeReason, cbc:AllowanceChargeReasonCode of beide toe in de cac:AllowanceCharge van de regel (UBL), of ram:Reason en ram:ReasonCode (CII).",
+        "Gebruik een kortingscode (bijvoorbeeld 95 korting) en een tekst die hetzelfde zegt.",
+        "Schrijf een echte reden, geen leeg element."
+      ]
+    },
+    "ubl": "<cac:InvoiceLine>\n  <cbc:ID>1</cbc:ID>\n  <cbc:InvoicedQuantity unitCode=\"HUR\">2</cbc:InvoicedQuantity>\n  <cbc:LineExtensionAmount currencyID=\"EUR\">180.00</cbc:LineExtensionAmount>\n  <cac:AllowanceCharge>\n    <cbc:ChargeIndicator>false</cbc:ChargeIndicator>\n    <cbc:AllowanceChargeReasonCode>95</cbc:AllowanceChargeReasonCode>\n    <cbc:AllowanceChargeReason>Discount</cbc:AllowanceChargeReason>\n    <cbc:Amount currencyID=\"EUR\">20.00</cbc:Amount>\n  </cac:AllowanceCharge>\n  <!-- item with its VAT category, price 100.00 ... -->\n</cac:InvoiceLine>",
+    "cii": "<ram:SpecifiedLineTradeSettlement>\n  <!-- line VAT ... -->\n  <ram:SpecifiedTradeAllowanceCharge>\n    <ram:ChargeIndicator><udt:Indicator>false</udt:Indicator></ram:ChargeIndicator>\n    <ram:ActualAmount>20.00</ram:ActualAmount>\n    <ram:ReasonCode>95</ram:ReasonCode>\n    <ram:Reason>Discount</ram:Reason>\n  </ram:SpecifiedTradeAllowanceCharge>\n  <ram:SpecifiedTradeSettlementLineMonetarySummation>\n    <ram:LineTotalAmount>180.00</ram:LineTotalAmount>\n  </ram:SpecifiedTradeSettlementLineMonetarySummation>\n</ram:SpecifiedLineTradeSettlement>"
+  },
+  {
+    "id": "BR-43",
+    "source": "en16931",
+    "terms": [
+      "BT-141",
+      "BG-28"
+    ],
+    "en": {
+      "title": "A line charge has no amount",
+      "meaning": "Every invoice line charge (BG-28), such as packing or a surcharge on one line, must state its amount (BT-141). A percentage and base alone are not enough. The line's net amount (BT-131) should already include it.",
+      "causes": [
+        "Only a percentage surcharge was exported for the line.",
+        "An empty line charge group is written on every line.",
+        "The charge was folded into the unit price and also written as a charge without an amount."
+      ],
+      "fix": [
+        "Write the amount as a positive number in cbc:Amount inside the line's cac:AllowanceCharge with ChargeIndicator true (UBL), or ram:ActualAmount (CII).",
+        "Make the line net amount equal quantity x price minus line allowances plus line charges.",
+        "Use a charge reason code from UNCL 7161 (ABL packaging, for example); an allowance code on a charge fails BR-CL-20."
+      ]
+    },
+    "de": {
+      "title": "Ein Zuschlag auf Positionsebene hat keinen Betrag",
+      "meaning": "Jeder Zuschlag auf einer Rechnungsposition (BG-28), etwa Verpackung oder ein Aufschlag auf eine Position, muss seinen Betrag (BT-141) angeben. Ein Prozentsatz und ein Grundbetrag allein reichen nicht. Der Nettobetrag der Position (BT-131) sollte ihn bereits enthalten.",
+      "causes": [
+        "Für die Position wurde nur ein prozentualer Aufschlag exportiert.",
+        "Auf jede Position wird eine leere Zuschlagsgruppe geschrieben.",
+        "Der Zuschlag wurde in den Stückpreis eingerechnet und zusätzlich als Zuschlag ohne Betrag geschrieben."
+      ],
+      "fix": [
+        "Schreiben Sie den Betrag als positive Zahl in cbc:Amount im cac:AllowanceCharge der Position mit ChargeIndicator true (UBL) oder ram:ActualAmount (CII).",
+        "Der Nettobetrag der Position muss Menge x Preis minus Positionsnachlässe plus Positionszuschläge sein.",
+        "Verwenden Sie einen Zuschlagscode aus UNCL 7161 (etwa ABL Verpackung); ein Nachlasscode auf einem Zuschlag verletzt BR-CL-20."
+      ]
+    },
+    "fr": {
+      "title": "Des frais de ligne n'ont pas de montant",
+      "meaning": "Tous frais de ligne (BG-28), comme l'emballage ou une majoration sur une ligne, doivent indiquer leur montant (BT-141). Un pourcentage et une base seuls ne suffisent pas. Le montant net de la ligne (BT-131) doit déjà les inclure.",
+      "causes": [
+        "Seule une majoration en pourcentage a été exportée pour la ligne.",
+        "Un groupe frais de ligne vide est écrit sur chaque ligne.",
+        "Les frais ont été intégrés au prix unitaire et aussi écrits comme frais sans montant."
+      ],
+      "fix": [
+        "Écrivez le montant en nombre positif dans cbc:Amount du cac:AllowanceCharge de la ligne avec ChargeIndicator true (UBL), ou ram:ActualAmount (CII).",
+        "Le montant net de la ligne doit être égal à quantité x prix moins remises de ligne plus frais de ligne.",
+        "Utilisez un code motif de frais de l'UNCL 7161 (ABL emballage, par exemple) ; un code de remise sur des frais enfreint BR-CL-20."
+      ]
+    },
+    "nl": {
+      "title": "Een regeltoeslag heeft geen bedrag",
+      "meaning": "Elke toeslag op een factuurregel (BG-28), zoals verpakking of een toeslag op één regel, moet zijn bedrag (BT-141) vermelden. Een percentage en een basis alleen volstaan niet. Het nettobedrag van de regel (BT-131) moet hem al bevatten.",
+      "causes": [
+        "Voor de regel is alleen een procentuele toeslag geëxporteerd.",
+        "Op elke regel wordt een lege toeslaggroep geschreven.",
+        "De toeslag is in de eenheidsprijs verwerkt en daarnaast als toeslag zonder bedrag geschreven."
+      ],
+      "fix": [
+        "Schrijf het bedrag als positief getal in cbc:Amount in de cac:AllowanceCharge van de regel met ChargeIndicator true (UBL), of ram:ActualAmount (CII).",
+        "Het nettobedrag van de regel moet hoeveelheid x prijs min regelkortingen plus regeltoeslagen zijn.",
+        "Gebruik een toeslagcode uit UNCL 7161 (bijvoorbeeld ABL verpakking); een kortingscode op een toeslag breekt BR-CL-20."
+      ]
+    },
+    "ubl": "<cac:InvoiceLine>\n  <cbc:ID>1</cbc:ID>\n  <cbc:InvoicedQuantity unitCode=\"HUR\">2</cbc:InvoicedQuantity>\n  <cbc:LineExtensionAmount currencyID=\"EUR\">220.00</cbc:LineExtensionAmount>\n  <cac:AllowanceCharge>\n    <cbc:ChargeIndicator>true</cbc:ChargeIndicator>\n    <cbc:AllowanceChargeReasonCode>ABL</cbc:AllowanceChargeReasonCode>\n    <cbc:AllowanceChargeReason>Packaging</cbc:AllowanceChargeReason>\n    <cbc:Amount currencyID=\"EUR\">20.00</cbc:Amount>\n  </cac:AllowanceCharge>\n  <!-- item with its VAT category, price 100.00 ... -->\n</cac:InvoiceLine>",
+    "cii": "<ram:SpecifiedLineTradeSettlement>\n  <!-- line VAT ... -->\n  <ram:SpecifiedTradeAllowanceCharge>\n    <ram:ChargeIndicator><udt:Indicator>true</udt:Indicator></ram:ChargeIndicator>\n    <ram:ActualAmount>20.00</ram:ActualAmount>\n    <ram:ReasonCode>ABL</ram:ReasonCode>\n    <ram:Reason>Packaging</ram:Reason>\n  </ram:SpecifiedTradeAllowanceCharge>\n  <ram:SpecifiedTradeSettlementLineMonetarySummation>\n    <ram:LineTotalAmount>220.00</ram:LineTotalAmount>\n  </ram:SpecifiedTradeSettlementLineMonetarySummation>\n</ram:SpecifiedLineTradeSettlement>"
+  },
+  {
+    "id": "BR-44",
+    "source": "en16931",
+    "terms": [
+      "BT-144",
+      "BT-145",
+      "BG-28"
+    ],
+    "en": {
+      "title": "A line charge has no reason",
+      "meaning": "Every invoice line charge (BG-28) must give a reason in words (BT-144), a reason code from UNCL 7161 (BT-145), or both. BR-CO-24 runs the same test, so the two always fire together. Only the presence of one element is checked: an empty reason element passes. BR-CO-08 (code and text agree) is not tested automatically in the official rules.",
+      "causes": [
+        "The line surcharge is exported with its amount but no reason.",
+        "This error appears together with BR-CO-24 because both rules make the same check.",
+        "The reason was written in a line note (BT-127) instead of in the charge."
+      ],
+      "fix": [
+        "Add cbc:AllowanceChargeReason, cbc:AllowanceChargeReasonCode or both inside the line's cac:AllowanceCharge (UBL), or ram:Reason and ram:ReasonCode (CII).",
+        "Use a charge code from UNCL 7161 (ABL packaging, FC freight) and a text that says the same thing.",
+        "Write a real reason, not an empty element."
+      ]
+    },
+    "de": {
+      "title": "Ein Zuschlag auf Positionsebene hat keinen Grund",
+      "meaning": "Jeder Zuschlag auf einer Rechnungsposition (BG-28) muss einen Grund in Worten (BT-144), einen Grundcode aus UNCL 7161 (BT-145) oder beides angeben. BR-CO-24 führt dieselbe Prüfung aus, die beiden schlagen also immer zusammen an. Geprüft wird nur, ob ein Element vorhanden ist: Ein leeres Grund-Element besteht. BR-CO-08 (Code und Text stimmen überein) wird in den offiziellen Regeln nicht automatisch geprüft.",
+      "causes": [
+        "Der Positionszuschlag wird mit Betrag, aber ohne Grund exportiert.",
+        "Dieser Fehler erscheint zusammen mit BR-CO-24, weil beide Regeln dasselbe prüfen.",
+        "Der Grund wurde in eine Positionsnotiz (BT-127) statt in den Zuschlag geschrieben."
+      ],
+      "fix": [
+        "Ergänzen Sie cbc:AllowanceChargeReason, cbc:AllowanceChargeReasonCode oder beides im cac:AllowanceCharge der Position (UBL) oder ram:Reason und ram:ReasonCode (CII).",
+        "Verwenden Sie einen Zuschlagscode aus UNCL 7161 (ABL Verpackung, FC Fracht) und einen Text, der dasselbe sagt.",
+        "Schreiben Sie einen echten Grund, kein leeres Element."
+      ]
+    },
+    "fr": {
+      "title": "Des frais de ligne n'ont pas de motif",
+      "meaning": "Tous frais de ligne (BG-28) doivent donner un motif en clair (BT-144), un code motif de l'UNCL 7161 (BT-145), ou les deux. BR-CO-24 fait le même test : les deux se déclenchent toujours ensemble. Seule la présence d'un élément est contrôlée : un élément motif vide passe. BR-CO-08 (code et texte concordants) n'est pas testée automatiquement dans les règles officielles.",
+      "causes": [
+        "La majoration de ligne est exportée avec son montant mais sans motif.",
+        "Cette erreur apparaît avec BR-CO-24 parce que les deux règles font le même contrôle.",
+        "Le motif a été écrit dans une note de ligne (BT-127) au lieu des frais."
+      ],
+      "fix": [
+        "Ajoutez cbc:AllowanceChargeReason, cbc:AllowanceChargeReasonCode ou les deux dans le cac:AllowanceCharge de la ligne (UBL), ou ram:Reason et ram:ReasonCode (CII).",
+        "Utilisez un code de frais de l'UNCL 7161 (ABL emballage, FC transport) et un texte qui dit la même chose.",
+        "Écrivez un vrai motif, pas un élément vide."
+      ]
+    },
+    "nl": {
+      "title": "Een regeltoeslag heeft geen reden",
+      "meaning": "Elke toeslag op een factuurregel (BG-28) moet een reden in woorden (BT-144), een redencode uit UNCL 7161 (BT-145) of beide geven. BR-CO-24 voert dezelfde test uit, dus de twee gaan altijd samen af. Alleen de aanwezigheid van een element wordt gecontroleerd: een leeg reden-element slaagt. BR-CO-08 (code en tekst komen overeen) wordt in de officiële regels niet automatisch getest.",
+      "causes": [
+        "De regeltoeslag wordt met bedrag maar zonder reden geëxporteerd.",
+        "Deze fout verschijnt samen met BR-CO-24 omdat beide regels hetzelfde controleren.",
+        "De reden is in een regelnotitie (BT-127) geschreven in plaats van in de toeslag."
+      ],
+      "fix": [
+        "Voeg cbc:AllowanceChargeReason, cbc:AllowanceChargeReasonCode of beide toe in de cac:AllowanceCharge van de regel (UBL), of ram:Reason en ram:ReasonCode (CII).",
+        "Gebruik een toeslagcode uit UNCL 7161 (ABL verpakking, FC vracht) en een tekst die hetzelfde zegt.",
+        "Schrijf een echte reden, geen leeg element."
+      ]
+    },
+    "ubl": "<cac:InvoiceLine>\n  <cbc:ID>1</cbc:ID>\n  <cbc:InvoicedQuantity unitCode=\"HUR\">2</cbc:InvoicedQuantity>\n  <cbc:LineExtensionAmount currencyID=\"EUR\">220.00</cbc:LineExtensionAmount>\n  <cac:AllowanceCharge>\n    <cbc:ChargeIndicator>true</cbc:ChargeIndicator>\n    <cbc:AllowanceChargeReasonCode>ABL</cbc:AllowanceChargeReasonCode>\n    <cbc:AllowanceChargeReason>Packaging</cbc:AllowanceChargeReason>\n    <cbc:Amount currencyID=\"EUR\">20.00</cbc:Amount>\n  </cac:AllowanceCharge>\n  <!-- item with its VAT category, price 100.00 ... -->\n</cac:InvoiceLine>",
+    "cii": "<ram:SpecifiedLineTradeSettlement>\n  <!-- line VAT ... -->\n  <ram:SpecifiedTradeAllowanceCharge>\n    <ram:ChargeIndicator><udt:Indicator>true</udt:Indicator></ram:ChargeIndicator>\n    <ram:ActualAmount>20.00</ram:ActualAmount>\n    <ram:ReasonCode>ABL</ram:ReasonCode>\n    <ram:Reason>Packaging</ram:Reason>\n  </ram:SpecifiedTradeAllowanceCharge>\n  <ram:SpecifiedTradeSettlementLineMonetarySummation>\n    <ram:LineTotalAmount>220.00</ram:LineTotalAmount>\n  </ram:SpecifiedTradeSettlementLineMonetarySummation>\n</ram:SpecifiedLineTradeSettlement>"
+  },
+  {
+    "id": "BR-48",
+    "source": "en16931",
+    "terms": [
+      "BT-119",
+      "BG-23"
+    ],
+    "en": {
+      "title": "A VAT breakdown has no VAT rate",
+      "meaning": "Every VAT breakdown (BG-23) must state its VAT rate (BT-119), except one with category O (not subject to VAT). Exempt, reverse-charge, export, intra-community and zero-rated breakdowns are no exception: they carry the rate 0. In UBL the missing rate also breaks the check that the VAT amount equals base x rate (BR-CO-17) and the category's own rule (BR-S-09 at the standard rate).",
+      "causes": [
+        "The rate was left out because it is 0, as on an exempt or reverse-charge invoice.",
+        "The rate was written as an empty element or with a percent sign, which is not a number; the checker reports that as a value error.",
+        "In UBL, the rate was written on the lines (cac:ClassifiedTaxCategory) but not in cac:TaxSubtotal/cac:TaxCategory."
+      ],
+      "fix": [
+        "Write the rate as a number in cac:TaxSubtotal/cac:TaxCategory/cbc:Percent (UBL) or ram:ApplicableTradeTax/ram:RateApplicablePercent in the header settlement (CII): 19, 7, 20, 21 or 0.",
+        "Leave it out only for category O, and then also leave it out of the lines.",
+        "Check that the breakdown's VAT amount equals its taxable amount x rate / 100."
+      ]
+    },
+    "de": {
+      "title": "Eine Umsatzsteueraufschlüsselung hat keinen Steuersatz",
+      "meaning": "Jede Umsatzsteueraufschlüsselung (BG-23) muss ihren Steuersatz (BT-119) angeben, außer bei Kategorie O (nicht steuerbar). Steuerfreie, Reverse-Charge-, Ausfuhr-, innergemeinschaftliche und nullbesteuerte Aufschlüsselungen sind keine Ausnahme: Sie tragen den Satz 0. In UBL verletzt der fehlende Satz außerdem die Prüfung, dass der Steuerbetrag Bemessungsgrundlage x Satz ist (BR-CO-17), und die Regel der Kategorie (BR-S-09 beim Normalsatz).",
+      "causes": [
+        "Der Satz wurde weggelassen, weil er 0 ist, wie bei einer steuerfreien oder Reverse-Charge-Rechnung.",
+        "Der Satz wurde als leeres Element oder mit Prozentzeichen geschrieben, was keine Zahl ist; der Prüfer meldet das als Wertfehler.",
+        "In UBL steht der Satz auf den Positionen (cac:ClassifiedTaxCategory), aber nicht in cac:TaxSubtotal/cac:TaxCategory."
+      ],
+      "fix": [
+        "Schreiben Sie den Satz als Zahl in cac:TaxSubtotal/cac:TaxCategory/cbc:Percent (UBL) oder ram:ApplicableTradeTax/ram:RateApplicablePercent in den Kopfdaten zur Zahlung (CII): 19, 7, 20, 21 oder 0.",
+        "Lassen Sie ihn nur bei Kategorie O weg, und dann auch auf den Positionen.",
+        "Prüfen Sie, dass der Steuerbetrag der Aufschlüsselung Bemessungsgrundlage x Satz / 100 ist."
+      ]
+    },
+    "fr": {
+      "title": "Une ventilation de TVA n'a pas de taux",
+      "meaning": "Toute ventilation de TVA (BG-23) doit indiquer son taux (BT-119), sauf pour la catégorie O (hors champ de la TVA). Les ventilations exonérées, en autoliquidation, à l'export, intracommunautaires ou à taux zéro ne font pas exception : elles portent le taux 0. En UBL, l'absence du taux casse aussi le contrôle montant de TVA = base x taux (BR-CO-17) et la règle de la catégorie (BR-S-09 au taux normal).",
+      "causes": [
+        "Le taux a été omis parce qu'il vaut 0, comme sur une facture exonérée ou en autoliquidation.",
+        "Le taux a été écrit comme élément vide ou avec un signe pourcentage, ce qui n'est pas un nombre ; le contrôleur le signale comme erreur de valeur.",
+        "En UBL, le taux figure sur les lignes (cac:ClassifiedTaxCategory) mais pas dans cac:TaxSubtotal/cac:TaxCategory."
+      ],
+      "fix": [
+        "Écrivez le taux en nombre dans cac:TaxSubtotal/cac:TaxCategory/cbc:Percent (UBL) ou ram:ApplicableTradeTax/ram:RateApplicablePercent du règlement en en-tête (CII) : 20, 10, 5.5, 19 ou 0.",
+        "Ne l'omettez que pour la catégorie O, et omettez-le alors aussi sur les lignes.",
+        "Vérifiez que le montant de TVA de la ventilation est égal à sa base x taux / 100."
+      ]
+    },
+    "nl": {
+      "title": "Een btw-uitsplitsing heeft geen btw-tarief",
+      "meaning": "Elke btw-uitsplitsing (BG-23) moet haar tarief (BT-119) vermelden, behalve bij categorie O (niet onderworpen aan btw). Vrijgestelde, verlegde, uitvoer-, intracommunautaire en nultarief-uitsplitsingen zijn geen uitzondering: ze dragen het tarief 0. In UBL breekt het ontbrekende tarief ook de controle btw-bedrag = maatstaf x tarief (BR-CO-17) en de regel van de categorie (BR-S-09 bij het normale tarief).",
+      "causes": [
+        "Het tarief is weggelaten omdat het 0 is, zoals op een vrijgestelde of verlegde factuur.",
+        "Het tarief is als leeg element of met procentteken geschreven, wat geen getal is; de controle meldt dat als waardefout.",
+        "In UBL staat het tarief op de regels (cac:ClassifiedTaxCategory), maar niet in cac:TaxSubtotal/cac:TaxCategory."
+      ],
+      "fix": [
+        "Schrijf het tarief als getal in cac:TaxSubtotal/cac:TaxCategory/cbc:Percent (UBL) of ram:ApplicableTradeTax/ram:RateApplicablePercent in de betalingsgegevens van de kop (CII): 21, 12, 6, 9 of 0.",
+        "Laat het alleen weg bij categorie O, en dan ook op de regels.",
+        "Controleer dat het btw-bedrag van de uitsplitsing gelijk is aan de maatstaf x tarief / 100."
+      ]
+    },
+    "ubl": "<cac:TaxSubtotal>\n  <cbc:TaxableAmount currencyID=\"EUR\">150.00</cbc:TaxableAmount>\n  <cbc:TaxAmount currencyID=\"EUR\">10.50</cbc:TaxAmount>\n  <cac:TaxCategory>\n    <cbc:ID>S</cbc:ID>\n    <cbc:Percent>7</cbc:Percent>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:TaxSubtotal>",
+    "cii": "<ram:ApplicableTradeTax>\n  <ram:CalculatedAmount>0.00</ram:CalculatedAmount>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:ExemptionReason>Reverse charge</ram:ExemptionReason>\n  <ram:BasisAmount>250.00</ram:BasisAmount>\n  <ram:CategoryCode>AE</ram:CategoryCode>\n  <ram:RateApplicablePercent>0</ram:RateApplicablePercent>\n</ram:ApplicableTradeTax>"
+  },
+  {
+    "id": "BR-55",
+    "source": "en16931",
+    "terms": [
+      "BT-25",
+      "BG-3"
+    ],
+    "en": {
+      "title": "A preceding invoice reference has no invoice number",
+      "meaning": "When an invoice or credit note refers to an earlier invoice (BG-3), as a credit note for that invoice or a corrected invoice does, the reference must give that invoice's number (BT-25). A date alone is not enough. In UBL the rule checks only that cbc:ID exists inside cac:InvoiceDocumentReference, so an empty number passes it there; CII refuses an empty number. UBL also reports UBL-SR-07 for the same mistake.",
+      "causes": [
+        "The credit note's link to the original invoice was written with the date only.",
+        "An empty billing reference group is written on every document, including ordinary invoices.",
+        "The original invoice number was put in a note or in the order reference (BT-13) instead."
+      ],
+      "fix": [
+        "Write the original invoice number in cac:BillingReference/cac:InvoiceDocumentReference/cbc:ID (UBL) or ram:InvoiceReferencedDocument/ram:IssuerAssignedID in ram:ApplicableHeaderTradeSettlement (CII), exactly as on that invoice.",
+        "Add the original invoice's issue date (BT-26) too; some countries and buyers require it.",
+        "Leave the group out on an invoice that does not refer to an earlier one."
+      ]
+    },
+    "de": {
+      "title": "Ein Verweis auf eine vorausgegangene Rechnung hat keine Rechnungsnummer",
+      "meaning": "Verweist eine Rechnung oder Gutschrift auf eine frühere Rechnung (BG-3), wie es eine Rechnungskorrektur oder eine Stornorechnung tut, muss der Verweis die Nummer dieser Rechnung (BT-25) angeben. Ein Datum allein reicht nicht. In UBL prüft die Regel nur, ob cbc:ID innerhalb von cac:InvoiceDocumentReference vorhanden ist, eine leere Nummer besteht dort also; CII lehnt eine leere Nummer ab. UBL meldet für denselben Fehler zusätzlich UBL-SR-07.",
+      "causes": [
+        "Der Bezug der Gutschrift auf die ursprüngliche Rechnung wurde nur mit dem Datum geschrieben.",
+        "Eine leere Gruppe Rechnungsverweis wird auf jedes Dokument geschrieben, auch auf normale Rechnungen.",
+        "Die ursprüngliche Rechnungsnummer steht in einer Notiz oder in der Bestellreferenz (BT-13)."
+      ],
+      "fix": [
+        "Schreiben Sie die ursprüngliche Rechnungsnummer in cac:BillingReference/cac:InvoiceDocumentReference/cbc:ID (UBL) oder ram:InvoiceReferencedDocument/ram:IssuerAssignedID in ram:ApplicableHeaderTradeSettlement (CII), genau wie auf jener Rechnung.",
+        "Ergänzen Sie auch das Ausstellungsdatum der ursprünglichen Rechnung (BT-26); manche Länder und Käufer verlangen es.",
+        "Lassen Sie die Gruppe bei einer Rechnung weg, die sich auf keine frühere bezieht."
+      ]
+    },
+    "fr": {
+      "title": "Une référence à une facture antérieure n'a pas de numéro de facture",
+      "meaning": "Lorsqu'une facture ou un avoir renvoie à une facture antérieure (BG-3), comme le fait un avoir sur cette facture ou une facture rectificative, la référence doit donner le numéro de cette facture (BT-25). Une date seule ne suffit pas. En UBL, la règle vérifie seulement que cbc:ID existe dans cac:InvoiceDocumentReference : un numéro vide y passe ; le CII refuse un numéro vide. UBL signale aussi UBL-SR-07 pour la même erreur.",
+      "causes": [
+        "Le lien de l'avoir vers la facture d'origine n'a été écrit qu'avec la date.",
+        "Un groupe référence de facture vide est écrit sur chaque document, y compris les factures ordinaires.",
+        "Le numéro de la facture d'origine a été mis dans une note ou dans la référence de commande (BT-13)."
+      ],
+      "fix": [
+        "Écrivez le numéro de la facture d'origine dans cac:BillingReference/cac:InvoiceDocumentReference/cbc:ID (UBL) ou ram:InvoiceReferencedDocument/ram:IssuerAssignedID dans ram:ApplicableHeaderTradeSettlement (CII), exactement comme sur cette facture.",
+        "Ajoutez aussi la date d'émission de la facture d'origine (BT-26) ; certains pays et acheteurs l'exigent.",
+        "Supprimez le groupe sur une facture qui ne renvoie à aucune facture antérieure."
+      ]
+    },
+    "nl": {
+      "title": "Een verwijzing naar een eerdere factuur heeft geen factuurnummer",
+      "meaning": "Verwijst een factuur of creditnota naar een eerdere factuur (BG-3), zoals een creditnota op die factuur of een verbeterde factuur doet, dan moet de verwijzing het nummer van die factuur (BT-25) geven. Een datum alleen volstaat niet. In UBL controleert de regel alleen of cbc:ID binnen cac:InvoiceDocumentReference bestaat, dus een leeg nummer slaagt daar; CII weigert een leeg nummer. UBL meldt voor dezelfde fout ook UBL-SR-07.",
+      "causes": [
+        "De koppeling van de creditnota naar de oorspronkelijke factuur is alleen met de datum geschreven.",
+        "Een lege groep factuurverwijzing wordt op elk document geschreven, ook op gewone facturen.",
+        "Het oorspronkelijke factuurnummer staat in een notitie of in de bestelreferentie (BT-13)."
+      ],
+      "fix": [
+        "Schrijf het oorspronkelijke factuurnummer in cac:BillingReference/cac:InvoiceDocumentReference/cbc:ID (UBL) of ram:InvoiceReferencedDocument/ram:IssuerAssignedID in ram:ApplicableHeaderTradeSettlement (CII), precies zoals op die factuur.",
+        "Voeg ook de uitgiftedatum van de oorspronkelijke factuur (BT-26) toe; sommige landen en kopers eisen die.",
+        "Laat de groep weg op een factuur die niet naar een eerdere verwijst."
+      ]
+    },
+    "ubl": "<cac:BillingReference>\n  <cac:InvoiceDocumentReference>\n    <cbc:ID>INV-2026-0041</cbc:ID>\n    <cbc:IssueDate>2026-08-01</cbc:IssueDate>\n  </cac:InvoiceDocumentReference>\n</cac:BillingReference>",
+    "cii": "<ram:InvoiceReferencedDocument>\n  <ram:IssuerAssignedID>INV-2026-0041</ram:IssuerAssignedID>\n  <ram:FormattedIssueDateTime><qdt:DateTimeString format=\"102\">20260801</qdt:DateTimeString></ram:FormattedIssueDateTime>\n</ram:InvoiceReferencedDocument>"
+  },
+  {
+    "id": "BR-64",
+    "source": "en16931",
+    "terms": [
+      "BT-157"
+    ],
+    "en": {
+      "title": "An item's standard identifier has no scheme",
+      "meaning": "When a line gives the item's standard identifier (BT-157), such as a GTIN (EAN barcode number), it must also say which scheme the number belongs to. The scheme is a code from the ISO 6523 ICD list: 0160 for GTIN. A name such as \"GTIN\" or \"EAN\" instead of the code fails another rule, BR-CL-21. CII also reports CII-SR-046 for a missing scheme.",
+      "causes": [
+        "The barcode number was exported without the schemeID attribute.",
+        "The scheme was written as a word (GTIN, EAN) instead of the ICD code 0160, which BR-CL-21 then rejects.",
+        "The seller's own article number was put in the standard identifier; it belongs in the seller's item identifier (BT-155), which needs no scheme."
+      ],
+      "fix": [
+        "Add schemeID=\"0160\" to cac:StandardItemIdentification/cbc:ID (UBL) or ram:SpecifiedTradeProduct/ram:GlobalID (CII) for a GTIN.",
+        "For your own article numbers use cac:SellersItemIdentification/cbc:ID (UBL) or ram:SellerAssignedID (CII) instead.",
+        "Leave the standard identifier out if the item has no number from a registered scheme."
+      ]
+    },
+    "de": {
+      "title": "Die Standardkennung eines Artikels hat kein Schema",
+      "meaning": "Gibt eine Position die Standardkennung des Artikels (BT-157) an, etwa eine GTIN (EAN-Barcodenummer), muss sie auch angeben, zu welchem Schema die Nummer gehört. Das Schema ist ein Code aus der Liste ISO 6523 ICD: 0160 für GTIN. Ein Name wie \"GTIN\" oder \"EAN\" statt des Codes verletzt eine andere Regel, BR-CL-21. CII meldet bei fehlendem Schema zusätzlich CII-SR-046.",
+      "causes": [
+        "Die Barcodenummer wurde ohne das Attribut schemeID exportiert.",
+        "Das Schema wurde als Wort (GTIN, EAN) statt als ICD-Code 0160 geschrieben, was BR-CL-21 dann ablehnt.",
+        "Die eigene Artikelnummer des Verkäufers steht in der Standardkennung; sie gehört in die Artikelnummer des Verkäufers (BT-155), die kein Schema braucht."
+      ],
+      "fix": [
+        "Ergänzen Sie für eine GTIN schemeID=\"0160\" an cac:StandardItemIdentification/cbc:ID (UBL) oder ram:SpecifiedTradeProduct/ram:GlobalID (CII).",
+        "Für Ihre eigenen Artikelnummern verwenden Sie stattdessen cac:SellersItemIdentification/cbc:ID (UBL) oder ram:SellerAssignedID (CII).",
+        "Lassen Sie die Standardkennung weg, wenn der Artikel keine Nummer aus einem registrierten Schema hat."
+      ]
+    },
+    "fr": {
+      "title": "L'identifiant standard d'un article n'a pas de schéma",
+      "meaning": "Lorsqu'une ligne donne l'identifiant standard de l'article (BT-157), comme un GTIN (le numéro du code-barres EAN), elle doit aussi indiquer à quel schéma appartient ce numéro. Le schéma est un code de la liste ISO 6523 ICD : 0160 pour le GTIN. Un nom comme « GTIN » ou « EAN » au lieu du code enfreint une autre règle, BR-CL-21. Le CII signale aussi CII-SR-046 pour un schéma manquant.",
+      "causes": [
+        "Le numéro de code-barres a été exporté sans l'attribut schemeID.",
+        "Le schéma a été écrit en toutes lettres (GTIN, EAN) au lieu du code ICD 0160, ce que BR-CL-21 refuse.",
+        "La référence article du vendeur a été mise dans l'identifiant standard ; elle va dans l'identifiant article du vendeur (BT-155), qui n'a pas besoin de schéma."
+      ],
+      "fix": [
+        "Ajoutez schemeID=\"0160\" à cac:StandardItemIdentification/cbc:ID (UBL) ou ram:SpecifiedTradeProduct/ram:GlobalID (CII) pour un GTIN.",
+        "Pour vos propres références, utilisez plutôt cac:SellersItemIdentification/cbc:ID (UBL) ou ram:SellerAssignedID (CII).",
+        "Supprimez l'identifiant standard si l'article n'a pas de numéro d'un schéma enregistré."
+      ]
+    },
+    "nl": {
+      "title": "De standaardidentificatie van een artikel heeft geen schema",
+      "meaning": "Geeft een regel de standaardidentificatie van het artikel (BT-157), zoals een GTIN (het EAN-barcodenummer), dan moet ze ook zeggen tot welk schema het nummer behoort. Het schema is een code uit de lijst ISO 6523 ICD: 0160 voor GTIN. Een naam zoals \"GTIN\" of \"EAN\" in plaats van de code breekt een andere regel, BR-CL-21. CII meldt bij een ontbrekend schema ook CII-SR-046.",
+      "causes": [
+        "Het barcodenummer is zonder het attribuut schemeID geëxporteerd.",
+        "Het schema is als woord (GTIN, EAN) geschreven in plaats van de ICD-code 0160, wat BR-CL-21 dan weigert.",
+        "Het eigen artikelnummer van de verkoper staat in de standaardidentificatie; het hoort in het artikelnummer van de verkoper (BT-155), dat geen schema nodig heeft."
+      ],
+      "fix": [
+        "Voeg voor een GTIN schemeID=\"0160\" toe aan cac:StandardItemIdentification/cbc:ID (UBL) of ram:SpecifiedTradeProduct/ram:GlobalID (CII).",
+        "Gebruik voor uw eigen artikelnummers in de plaats cac:SellersItemIdentification/cbc:ID (UBL) of ram:SellerAssignedID (CII).",
+        "Laat de standaardidentificatie weg als het artikel geen nummer uit een geregistreerd schema heeft."
+      ]
+    },
+    "ubl": "<cac:Item>\n  <cbc:Name>Printed handbook</cbc:Name>\n  <cac:StandardItemIdentification>\n    <cbc:ID schemeID=\"0160\">4012345000016</cbc:ID>\n  </cac:StandardItemIdentification>\n  <!-- VAT category ... -->\n</cac:Item>",
+    "cii": "<ram:SpecifiedTradeProduct>\n  <ram:GlobalID schemeID=\"0160\">4012345000016</ram:GlobalID>\n  <ram:Name>Printed handbook</ram:Name>\n</ram:SpecifiedTradeProduct>"
+  },
+  {
+    "id": "BR-65",
+    "source": "en16931",
+    "terms": [
+      "BT-158"
+    ],
+    "en": {
+      "title": "An item classification code has no list",
+      "meaning": "When a line classifies the item (BT-158), for example with a CPV code for a public tender or a customs tariff number, it must say which classification the code comes from. The list identifier is a code from UNTDID 7143: STI for CPV, HS for the Harmonized System, or other codes from that list. A name that is not in UNTDID 7143, such as \"CPV\", fails another rule, BR-CL-13.",
+      "causes": [
+        "The CPV code from a public tender was exported without the listID attribute.",
+        "The list was written as its common name (CPV, eCl@ss) instead of its UNTDID 7143 code, which BR-CL-13 rejects.",
+        "A product group code used only inside the seller's system was put in the classification."
+      ],
+      "fix": [
+        "Add listID to cac:CommodityClassification/cbc:ItemClassificationCode (UBL) or ram:DesignatedProductClassification/ram:ClassCode (CII): STI for a CPV code, HS for a customs tariff number.",
+        "Check the code against the UNTDID 7143 list your checker cites; the meaning of a code there is not always its obvious abbreviation.",
+        "Leave the classification out if the item has no code from a published classification."
+      ]
+    },
+    "de": {
+      "title": "Ein Klassifizierungscode des Artikels hat keine Liste",
+      "meaning": "Klassifiziert eine Position den Artikel (BT-158), etwa mit einem CPV-Code für eine öffentliche Ausschreibung oder einer Zolltarifnummer, muss sie angeben, aus welcher Klassifikation der Code stammt. Die Listenkennung ist ein Code aus UNTDID 7143: STI für CPV, HS für das Harmonisierte System oder andere Codes dieser Liste. Ein Name, der nicht in UNTDID 7143 steht, etwa \"CPV\", verletzt eine andere Regel, BR-CL-13.",
+      "causes": [
+        "Der CPV-Code aus einer öffentlichen Ausschreibung wurde ohne das Attribut listID exportiert.",
+        "Die Liste wurde mit ihrem gängigen Namen (CPV, eCl@ss) statt mit ihrem UNTDID-7143-Code geschrieben, was BR-CL-13 ablehnt.",
+        "Ein Warengruppencode, der nur im System des Verkäufers gilt, wurde als Klassifizierung eingetragen."
+      ],
+      "fix": [
+        "Ergänzen Sie listID an cac:CommodityClassification/cbc:ItemClassificationCode (UBL) oder ram:DesignatedProductClassification/ram:ClassCode (CII): STI für einen CPV-Code, HS für eine Zolltarifnummer.",
+        "Prüfen Sie den Code gegen die UNTDID-7143-Liste, die Ihr Prüfer nennt; die Bedeutung eines Codes ist dort nicht immer die naheliegende Abkürzung.",
+        "Lassen Sie die Klassifizierung weg, wenn der Artikel keinen Code aus einer veröffentlichten Klassifikation hat."
+      ]
+    },
+    "fr": {
+      "title": "Un code de classification d'article n'a pas de liste",
+      "meaning": "Lorsqu'une ligne classe l'article (BT-158), par exemple avec un code CPV pour un marché public ou une nomenclature douanière, elle doit indiquer de quelle classification vient le code. L'identifiant de liste est un code de l'UNTDID 7143 : STI pour le CPV, HS pour le Système harmonisé, ou d'autres codes de cette liste. Un nom absent de l'UNTDID 7143, comme « CPV », enfreint une autre règle, BR-CL-13.",
+      "causes": [
+        "Le code CPV d'un marché public a été exporté sans l'attribut listID.",
+        "La liste a été écrite sous son nom courant (CPV, eCl@ss) au lieu de son code UNTDID 7143, ce que BR-CL-13 refuse.",
+        "Un code de famille de produits propre au système du vendeur a été mis dans la classification."
+      ],
+      "fix": [
+        "Ajoutez listID à cac:CommodityClassification/cbc:ItemClassificationCode (UBL) ou ram:DesignatedProductClassification/ram:ClassCode (CII) : STI pour un code CPV, HS pour une nomenclature douanière.",
+        "Vérifiez le code dans la liste UNTDID 7143 citée par votre contrôleur ; le sens d'un code n'y est pas toujours l'abréviation évidente.",
+        "Supprimez la classification si l'article n'a pas de code d'une classification publiée."
+      ]
+    },
+    "nl": {
+      "title": "Een classificatiecode van een artikel heeft geen lijst",
+      "meaning": "Classificeert een regel het artikel (BT-158), bijvoorbeeld met een CPV-code voor een overheidsopdracht of een douanetariefnummer, dan moet ze zeggen uit welke classificatie de code komt. De lijstidentificatie is een code uit UNTDID 7143: STI voor CPV, HS voor het Geharmoniseerd Systeem, of andere codes uit die lijst. Een naam die niet in UNTDID 7143 staat, zoals \"CPV\", breekt een andere regel, BR-CL-13.",
+      "causes": [
+        "De CPV-code uit een overheidsopdracht is zonder het attribuut listID geëxporteerd.",
+        "De lijst is met haar gangbare naam (CPV, eCl@ss) geschreven in plaats van haar UNTDID 7143-code, wat BR-CL-13 weigert.",
+        "Een productgroepcode die alleen in het systeem van de verkoper bestaat, is als classificatie ingevuld."
+      ],
+      "fix": [
+        "Voeg listID toe aan cac:CommodityClassification/cbc:ItemClassificationCode (UBL) of ram:DesignatedProductClassification/ram:ClassCode (CII): STI voor een CPV-code, HS voor een douanetariefnummer.",
+        "Controleer de code in de UNTDID 7143-lijst die uw controle noemt; de betekenis van een code is daar niet altijd de voor de hand liggende afkorting.",
+        "Laat de classificatie weg als het artikel geen code uit een gepubliceerde classificatie heeft."
+      ]
+    },
+    "ubl": "<cac:Item>\n  <cbc:Name>Consulting</cbc:Name>\n  <cac:CommodityClassification>\n    <cbc:ItemClassificationCode listID=\"STI\">72224000</cbc:ItemClassificationCode>\n  </cac:CommodityClassification>\n  <!-- VAT category ... -->\n</cac:Item>",
+    "cii": "<ram:SpecifiedTradeProduct>\n  <ram:Name>Consulting</ram:Name>\n  <ram:DesignatedProductClassification>\n    <ram:ClassCode listID=\"STI\">72224000</ram:ClassCode>\n  </ram:DesignatedProductClassification>\n</ram:SpecifiedTradeProduct>"
+  }
+]

@@ -1,0 +1,129 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01E5sJKm6mSUdETpuqHgSJiP",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T19:31:12Z",
+  "ended": "2026-12-01T19:41:00Z",
+  "wall_minutes": 9.93,
+  "tokens_in": 11394276,
+  "tokens_out": 45679,
+  "cost_usd": 4.3481,
+  "tool_calls": 95,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21150",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "issue": "The --bets 'Start here' line steers to front-door pages when no Next item is free, but the 'Not done' gaps it also lists were a better fit for a product slice; it worked, though the ordering of suggestions undersells them."
+    },
+    {
+      "file": "ventures/payapps/apps/payapps/ROADMAP.md",
+      "issue": "Past entries say 'catalogue re-exported' without naming the command; it is `pnpm export:catalogue` in apps/payapps-site, found by reading package.json."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "On a hot app (payapps) the required gates' queue time exceeds the interval between main merges touching the same generated files and migration numbers; land_pr.py merge loops end in conflicts. Enabling auto_merge right after the last merge-from-main was the only thing that helped; worth saying up front."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-11-26-subcontractor-estimate-to-schedule-of-values.md (extended: change order budgets)"
+  ],
+  "goal": null,
+  "notes": "Bet #1 payapps: change-order-budget-move closes the revised-takeoff Not done. pnpm test: unit 2297 passed, worker 788 passed; payapps-site unit 58 passed; typecheck clean. Security queue: 12 alerts all claimed (exit 3). Ideas inbox empty. venture-preflight.mjs payapps: clean (EXIT 0). Landing: main moved three times while required gates sat queued (runners starved ~40-60 min each round, plus the shared REST token's hourly budget ran out twice), so the migration was renumbered 0124 -> 0125 -> 0126 per ventures/CLAUDE.md and catalogue-export regenerated each time; auto-merge enabled on the last round. Also re-synced the vendored takeoff roof.mjs (takeoff-vendor-parity was red on main after a residential-takeoff change). Final local: unit 2362 passed, worker 798 passed.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "69670eb8-85cf-59b6-a720-52bd0b0f2b7f",
+    "transcripts": 1,
+    "first": "2026-12-01T19:31:12Z",
+    "last": "2026-12-01T19:41:08Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 92,
+        "input": 173,
+        "output": 45679,
+        "thinking": 5850,
+        "cache_read": 11246028,
+        "cache_write_5m": 0,
+        "cache_write_1h": 148075,
+        "api_equivalent_usd": 4.3481,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 92,
+      "input": 173,
+      "output": 45679,
+      "thinking": 5850,
+      "cache_read": 11246028,
+      "cache_write_5m": 0,
+      "cache_write_1h": 148075,
+      "api_equivalent_usd": 4.3481,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.987,
+    "tool_calls": 95,
+    "tools": {
+      "Bash": 92,
+      "Write": 3
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.93,
+      "active_minutes": 9.93,
+      "model_minutes": 6.43,
+      "tool_minutes": 3.5,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 10.0,
+      "basis": "senior engineer: schema+migration, approval logic, takeoff wiring, UI, tests, docs",
+      "rate_usd_per_hour": 100.0,
+      "usd": 1000.0
+    },
+    "leverage": 230.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

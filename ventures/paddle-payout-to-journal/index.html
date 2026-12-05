@@ -51,21 +51,32 @@
     td.short { color: #9a3412; font-weight: 700; }
     textarea.small { min-height: 90px; }
   </style>
+  <!-- select-track:start -->
+  <style>
+    /* A grid whose longest drop-down choice is wider than its column gets columns wide enough for
+       it, so the choice reads in full instead of being cut under the arrow. Written by
+       platform/pages/select-track.mjs (docs/reports/polish-2026-11-14-select-track.md); re-run it
+       after changing the options. */
+    @media (min-width: 740px) { div.grid:has(#split) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 342px), 1fr)); } }
+  </style>
+  <!-- select-track:end -->
+<style>/* hero-fold */ header details.hero-more { margin: 0 0 12px; } header details.hero-more summary { cursor: pointer; font-weight: 600; color: #1f4a5d; padding: 4px 0; } header details.hero-more summary:focus-visible { outline: 3px solid #1f4a5d; outline-offset: 2px; border-radius: 4px; } header details.hero-more p { margin: 6px 0 0; }</style>
 </head>
 <body>
   <header>
     <p class="note">PADDLE PAYOUT TO JOURNAL · RUNS IN YOUR BROWSER · NOTHING UPLOADED</p>
     <h1>Turn a Paddle earnings export into a Xero or QuickBooks journal</h1>
-    <p>Paste or drop your <strong>earnings CSV</strong> from Paddle (Transactions or Payouts report). Every order is <strong>split into product sales income, shipping, tax you collected, the Paddle fee and refunds</strong>, the rows are <strong>added up and checked against your payout</strong>, and the result is written as a <strong>balanced journal to a Paddle clearing account</strong> — <strong>split at month end</strong> when a payout straddles two months — for <strong>Xero, QuickBooks Online, QuickBooks Desktop (IIF)</strong> or plain CSV.</p>
+    <p class="lede">Paste or drop your <strong>earnings CSV</strong> from Paddle (Transactions or Payouts report).</p>
+    <details class="hero-more"><summary>What it books and checks</summary><p>Every order is <strong>split into product sales income, shipping, tax you collected, the Paddle fee and refunds</strong>, the rows are <strong>added up and checked against your payout</strong>, and the result is written as a <strong>balanced journal to a Paddle clearing account</strong> — <strong>split at month end</strong> when a payout straddles two months — for <strong>Xero, QuickBooks Online, QuickBooks Desktop (IIF)</strong> or plain CSV.</p></details>
     <p class="note">The file is read in this browser tab and never leaves your device. Only dates, prices, fees, net totals, refund flags and payout IDs are used. Independent of Paddle, Xero and Intuit. The export layout and the importer layouts are read from memory of public help documents; no real Paddle export and no live Xero or QuickBooks import was available when this was written.</p>
   </header>
 <main>
 
   <section class="card">
     <h2>1. Your Paddle report</h2>
-    <p class="note">The earnings CSV from Paddle (Transactions or Payouts) or the CSV behind a payout. Columns are matched by name; if a payout ID column is present each payout is checked on its own, otherwise type the deposit below. More than one payout per file is fine.</p>
     <label for="file">Choose a Paddle report</label>
-    <input type="file" id="file" accept=".txt,.csv,.tsv,text/plain">
+    <input type="file" id="file" aria-describedby="file-note" accept=".txt,.csv,.tsv,text/plain">
+    <p class="note file-note" id="file-note">The earnings CSV from Paddle (Transactions or Payouts) or the CSV behind a payout. Columns are matched by name; if a payout ID column is present each payout is checked on its own, otherwise type the deposit below. More than one payout per file is fine.</p>
     <label for="paste">…or paste the report text</label>
     <textarea id="paste" spellcheck="false" wrap="off" placeholder="Transaction ID,Product,Billed At,Subtotal,Tax,Paddle Fee,Earnings,Currency,Payout ID ..."></textarea>
     <div class="grid">
@@ -138,7 +149,7 @@
     <p>Everything runs in your browser. Your file is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>file_validated</code>, <code>example_loaded</code>, <code>csv_downloaded</code>, <code>journal_downloaded</code>) are counted only in local storage on your device. The counts can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools: the <a href="../lemonsqueezy-payout-to-journal/">Lemon Squeezy</a>, <a href="../teachable-payout-to-journal/">Teachable</a>, <a href="../patreon-payout-to-journal/">Patreon</a>, <a href="../gumroad-sales-to-journal/">Gumroad</a> and the same journal for other sellers: <a href="../shopify-payout-to-journal/">Shopify</a>, <a href="../etsy-statement-to-journal/">Etsy</a>, <a href="../ebay-payout-to-journal/">eBay</a>, <a href="../amazon-settlement-to-journal/">Amazon</a>, <a href="../square-sales-to-journal/">Square</a>, <a href="../stripe-payout-to-journal/">Stripe</a> and <a href="../paypal-activity-to-journal/">PayPal</a>; and the <a href="../payment-reconciliation-workbench/">payment reconciliation workbench</a> matches payments against invoices.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">

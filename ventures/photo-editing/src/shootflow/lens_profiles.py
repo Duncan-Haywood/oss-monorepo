@@ -58,11 +58,16 @@ import glob
 import math
 import os
 import re
+import struct
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
-from typing import Iterable
+from typing import TYPE_CHECKING, Iterable, NoReturn
+from xml.parsers import expat
 
 from shootflow.dng_opcodes import VignetteRadial, WarpRectilinear2
+
+if TYPE_CHECKING:
+    from shootflow.raw_develop import LensHint
 
 DIAGONAL_35MM = math.hypot(36.0, 24.0)
 # Subject distance when the file gives none: far focus. Lensfun's interpolation reads distance as 0.1 / d, so
@@ -79,6 +84,7 @@ TAG_FNUMBER = 33437
 TAG_SUBJECT_DISTANCE = 37382
 TAG_FOCAL_LENGTH = 37386
 TAG_FOCAL_35MM = 41989
+TAG_LENS_SPECIFICATION = 42034
 TAG_LENS_MAKE = 42035
 TAG_LENS_MODEL = 42036
 TAG_DNG_LENS_INFO = 50736
@@ -171,6 +177,35 @@ def _texts(el, tag: str) -> tuple[str, ...]:
     return tuple((e.text or "").strip() for e in el.findall(tag) if (e.text or "").strip())
 
 
+def _refuse_dtd(*_args: object) -> NoReturn:
+    raise LensProfileError("DOCTYPE or entity declaration refused")
+
+
+def _parse_xml(path: str) -> ET.Element:
+    """Parse a lensfun file, refusing any DOCTYPE or entity declaration.
+
+    A lens database path can point at files from anywhere (a download, a shared
+    folder). ElementTree expands internal entities, so a "billion laughs" file
+    could exhaust memory; lensfun files never declare a DTD, so an expat pass
+    stops at one before ElementTree sees the bytes.
+    """
+
+    with open(path, "rb") as f:
+        data = f.read()
+    p = expat.ParserCreate()
+    p.StartDoctypeDeclHandler = _refuse_dtd
+    p.EntityDeclHandler = _refuse_dtd
+    p.UnparsedEntityDeclHandler = _refuse_dtd
+    p.ExternalEntityRefHandler = _refuse_dtd
+    try:
+        p.Parse(data, True)
+    except LensProfileError as exc:
+        raise LensProfileError(f"{os.path.basename(path)}: {exc}") from None
+    except expat.ExpatError as exc:
+        raise LensProfileError(f"{os.path.basename(path)}: not readable XML ({exc})") from None
+    return ET.fromstring(data)
+
+
 def load_db(paths: Iterable[str] | str) -> LensDb:
     """Read lensfun XML files: a directory (every ``*.xml`` in it), a file, or a list of either."""
 
@@ -190,7 +225,7 @@ def load_db(paths: Iterable[str] | str) -> LensDb:
     db = LensDb([], [], {}, len(files))
     for path in files:
         try:
-            root = ET.parse(path).getroot()
+            root = _parse_xml(path)
         except ET.ParseError as exc:
             raise LensProfileError(f"{os.path.basename(path)}: not readable XML ({exc})") from None
         for m in root.findall("mount"):
@@ -449,6 +484,89 @@ def find_lenses(db: LensDb, name: str, camera: Camera | None = None, crop: float
         hits.append((score, lens))
     hits.sort(key=lambda t: -t[0])
     return hits
+
+
+def name_range(name: str) -> tuple[float, float, float, float] | None:
+    """The focal range and f-number range a lens name states: ``18-55mm f/3.5-5.6`` gives (18, 55, 3.5, 5.6).
+
+    Only lensfun's first name pattern (``NN[-NN]mm f/A[-B]``, ``lens_name_regexes[0]``) is read, the form nearly
+    every lensfun name takes; a prime or a constant-aperture zoom repeats its one number. None without both.
+    """
+
+    if any(w in name for w in ("adapter", "reducer", "booster", "extender", "converter", "magnifier")) \
+            or _EXTENDER_RE.fullmatch(name):
+        return None
+    m = _NAME_RANGE_RE.fullmatch(name.replace("\u2013", "-"))
+    if not m or m.group(5) is None:
+        return None
+    lo = _atof(m.group(1))
+    hi = _atof(m.group(2)) if m.group(2) is not None else lo
+    a1 = _atof(m.group(5))
+    a2 = _atof(m.group(6)[1:]) if m.group(6) is not None else a1
+    if not (lo > 0 and hi >= lo and a1 > 0 and a2 >= a1):
+        return None
+    return lo, hi, a1, a2
+
+
+# lensfun's first pattern, also taking "F2.8" and en dashes ("28\u2013200mm f/4\u20137.1"), as some names write them.
+_NAME_RANGE_RE = re.compile(_LENS_NAME_RES[0][0].pattern, re.IGNORECASE)
+_EXTENDER_WORDS = ("extender", "ext.", "converter", "teleplus", "\u00d7")
+
+
+def _with_extender(lens: Lens) -> bool:
+    """A lensfun entry for a lens with a teleconverter behind it (a Canon body then reports the multiplied range)."""
+
+    return any(any(w in m.lower() for w in _EXTENDER_WORDS) or _EXTENDER_RE.fullmatch(m) for m in lens.models)
+
+
+# Canon reports apertures in thirds of a stop; a name rounds to the marked f-number (f/4.5 is 4 1/3 stops, 4.49).
+_APERTURE_TOLERANCE = 2.0 ** (1.0 / 12.0)  # a sixth of a stop either way
+
+
+def find_lenses_by_range(db: LensDb, short: float, long: float, aperture: float | None,
+                         camera: Camera | None = None, crop: float | None = None,
+                         marked: tuple[float, float] | None = None) -> list[Lens]:
+    """Lenses whose name states exactly this focal range and an f-number range holding ``aperture``.
+
+    For a raw whose maker note gives the lens's focal range and widest f-number at the shot's focal length but
+    no name (a Canon 350D's CR2, or a 7D's "10-17mm"). The crop filter is ``find_lenses``'; mounts are the
+    camera's and its same-maker compatible ones (manual adapted mounts send no focal range). A zoom's
+    reported aperture lies between its marked f-numbers, so f/3.5-5.6 admits 3.5 to 5.6, each a sixth of a stop
+    wider. ``marked`` (the EXIF LensSpecification's f-numbers at the short and long end) is stricter: both
+    of the name's f-numbers must equal it within a sixth of a stop, so an f/2.8 zoom no longer fits an f/4
+    one's range. Lenses are distinct by main name; the caller takes one only when it is alone.
+    """
+
+    mounts: tuple[str, ...] = ()
+    if camera is not None and camera.mount:
+        # Only a lens that talks to the body fills in the maker note: its own mount, or an adapted mount of the
+        # same maker (EF on an RF body). M42, T2 and other manual mounts lensfun lists as compatible report nothing.
+        brand = camera.mount.split()[0].lower()
+        mounts = (camera.mount,) + tuple(m for m in db.compat.get(camera.mount, ()) if m.split()[0].lower() == brand)
+    cam_crop = camera.crop if camera is not None and camera.crop > 0 else (crop or 0.0)
+    out: dict[str, Lens] = {}
+    for lens in db.lenses:
+        if cam_crop and lens.calibrations and not _crop_score(cam_crop, lens):
+            continue
+        if lens.mounts and mounts and not any(m in lens.mounts for m in mounts):
+            continue
+        if _with_extender(lens):
+            continue
+        for model in lens.models:
+            r = name_range(model)
+            if r is None:
+                continue
+            lo, hi, a1, a2 = r
+            if abs(lo - short) > 0.5 or abs(hi - long) > 0.5:
+                continue
+            if aperture and not (a1 / _APERTURE_TOLERANCE <= aperture <= a2 * _APERTURE_TOLERANCE):
+                continue
+            if marked and not all(m / _APERTURE_TOLERANCE <= a <= m * _APERTURE_TOLERANCE
+                                  for a, m in ((a1, marked[0]), (a2, marked[1]))):
+                continue
+            out.setdefault(lens.name, lens)
+            break
+    return list(out.values())
 
 
 def fixed_lens(db: LensDb, camera: Camera) -> Lens | None:
@@ -885,6 +1003,9 @@ class Correction:
     scale: float
     notes: list[str]
     vignette: VignetteCorrection | None = None
+    # The file's lens key (ShotInfo.lens_key) and whether the lens came from the lens memory under it.
+    lens_key: str | None = None
+    remembered: bool = False
 
     def opcodes(self) -> list:
         """For OpcodeList3, in lensfun's order: the vignette on the uncorrected image, then the warp."""
@@ -970,15 +1091,21 @@ class ShotInfo:
     focal_35mm: float | None
     aperture: float | None = None
     distance: float | None = None  # metres
+    hint: LensHint | None = None  # raw_develop.LensHint: the maker note's focal range and aperture, when it names no lens
+    # The lens's number as the body reports it ("Pentax lens 8 227", "Canon lens type 137, 18-55 mm"), the key a
+    # lens memory (``load_lens_memory``) remembers a lensfun lens under; None when the file gives none.
+    lens_key: str | None = None
 
 
-def shot_info(ifd0, exif) -> ShotInfo:
+def shot_info(ifd0, exif, hint: LensHint | None = None) -> ShotInfo:
     """Camera, lens and focal length from IFD0 and the EXIF IFD (either may hold the EXIF tags in a DNG)."""
 
     def pick(fn, tag):
         return fn(exif, tag) or fn(ifd0, tag)
 
     focal = pick(_number, TAG_FOCAL_LENGTH)
+    if hint is None:
+        hint = spec_hint(ifd0, exif)
     if focal is None:
         info = ifd0.get(TAG_DNG_LENS_INFO) if ifd0 is not None else None
         if info and len(info) >= 2 and info[0] and info[0] == info[1]:
@@ -986,16 +1113,732 @@ def shot_info(ifd0, exif) -> ShotInfo:
     return ShotInfo(
         _ascii(ifd0, TAG_MAKE), _ascii(ifd0, TAG_MODEL), pick(_ascii, TAG_LENS_MODEL), pick(_ascii, TAG_LENS_MAKE),
         focal, pick(_number, TAG_FOCAL_35MM), pick(_number, TAG_FNUMBER), pick(_number, TAG_SUBJECT_DISTANCE),
+        hint, lens_key(ifd0, exif, hint),
     )
+
+
+def lens_key(ifd0, exif, hint: LensHint | None = None) -> str | None:
+    """The body's number for the lens, as a lens memory key, or None.
+
+    Pentax: the maker note's lens number (``pentax_lens``), the only lens identity a Pentax file carries.
+    Canon: CameraSettings' lens type with the focal range, since one type number covers several lenses
+    (third parties' especially); a photographer's own kit rarely has two that share both.
+    """
+
+    pentax = pentax_lens(ifd0, exif)
+    if pentax is not None:
+        return pentax.key
+    if hint is not None and hint.lens_type is not None:
+        rng = f"{hint.short:g} mm" if hint.short == hint.long else f"{hint.short:g}-{hint.long:g} mm"
+        return f"Canon lens type {hint.lens_type}, {rng}"
+    return None
+
+
+def spec_hint(ifd0, exif) -> LensHint | None:
+    """The lens's focal range and marked f-numbers from EXIF LensSpecification (or DNG LensInfo), any maker.
+
+    Both tags hold four rationals: shortest and longest focal length, then the widest f-number at each end
+    (0/0 where unknown). Bodies since EXIF 2.3 write LensSpecification (the Sony and Samsung files checked
+    here), and DNG writers put LensInfo in IFD0, sometimes where no LensModel names the lens (the Leica X
+    Vario's own DNGs). Older Nikon bodies keep the same four values in their maker note only.
+    Unknown focal lengths give None; unknown f-numbers give a hint with none.
+    """
+
+    for ifd, tag, label in ((exif, TAG_LENS_SPECIFICATION, "LensSpecification"),
+                            (ifd0, TAG_LENS_SPECIFICATION, "LensSpecification"),
+                            (ifd0, TAG_DNG_LENS_INFO, "DNG LensInfo")):
+        v = ifd.get(tag) if ifd is not None else None
+        if not v or len(v) < 4:
+            continue
+        tag_hint = _four_values_hint(v, f"file's {label}")
+        if tag_hint is not None:
+            break
+    else:
+        tag_hint = None
+    named = _sony_lens_hint(ifd0, exif) or _samsung_lens_hint(ifd0, exif)
+    if tag_hint is not None and tag_hint.marked:
+        # A Sony or Samsung note's lens name for the same range breaks a tie the tag alone leaves (three 24 mm
+        # f/1.8 lenses on E-mount); a note that disagrees on the range is ignored.
+        if named is not None and abs(named.short - tag_hint.short) < 0.5 and abs(named.long - tag_hint.long) < 0.5:
+            return tag_hint._replace(name=named.name)
+        return tag_hint
+    maker = _maker_note_hint(exif) or named
+    if maker is None:
+        note = dng_maker_note(ifd0)
+        maker = _maker_note_hint(note, ifd0, "converted DNG's ") if note is not None else None
+    if tag_hint is None:
+        return maker
+    # A tag with the range but no f-numbers ("18-55mm f/?", as Adobe DNG Converter writes LensInfo for some
+    # bodies): the maker note, when it gives the same range, adds the apertures (and Olympus's lens name).
+    if maker is not None and abs(maker.short - tag_hint.short) < 0.5 and abs(maker.long - tag_hint.long) < 0.5:
+        return maker
+    return tag_hint
+
+
+def _maker_note_hint(exif, ifd0=None, prefix: str = "") -> LensHint | None:
+    """The lens hint from whichever maker note ``exif`` holds: Nikon type 3, Olympus Equipment or (with
+    ``ifd0`` naming Canon as the make) Canon CameraSettings."""
+
+    hint = _nikon_lens_hint(exif) or _olympus_lens_hint(exif)
+    if hint is None and ifd0 is not None and (_ascii(ifd0, TAG_MAKE) or "").lower().startswith("canon"):
+        hint = _canon_note_hint(exif)
+    if hint is not None and prefix:
+        hint = hint._replace(source=prefix + hint.source)
+    return hint
+
+
+TAG_DNG_PRIVATE_DATA = 50740  # DNG spec 1.7.1.0, "DNGPrivateData": a null-terminated maker string, then private
+
+
+def dng_maker_note(ifd0):
+    """The camera's own maker note that Adobe DNG Converter keeps in a DNG's DNGPrivateData, as an EXIF-like
+    Ifd holding only the MakerNote tag, or None.
+
+    The DNG spec fixes only that the block starts with a null-terminated maker string. Adobe's ("Adobe\0")
+    is a run of records, each a four-letter name and a big-endian byte count; "MakN" holds the original
+    file's byte order (2 bytes), the big-endian offset the note sat at in the original file, then the note
+    (the layout ExifTool's DNG.pm reads, ProcessAdobeData and ProcessAdobeMakN). Canon and old-style Olympus
+    notes count their offsets from the original file's TIFF header, so the Ifd's ``source`` is that header in
+    the original byte order, zeros up to the original offset, then the note: those offsets land in the note
+    again, and ``offsets[MakerNote]`` is where it starts. Nikon type 3 and new-style Olympus notes carry their
+    own byte order and offsets, which the readers already use. Values the converter did not copy (data the
+    original note pointed to outside its own block, as ExifTool warns for Olympus and Sony) stay unreadable.
+    """
+
+    from shootflow.raw_develop import Ifd
+
+    raw = ifd0.get(TAG_DNG_PRIVATE_DATA) if ifd0 is not None else None
+    if not raw or len(raw) < 20:
+        return None
+    data = bytes(raw)
+    if not data.startswith(b"Adobe\0"):
+        return None
+    pos, block = 6, None
+    while pos + 8 <= len(data):
+        name, size = struct.unpack_from(">4sI", data, pos)
+        pos += 8
+        if pos + size > len(data):
+            return None
+        if name == b"MakN":
+            block = data[pos:pos + size]
+            break
+        pos += size
+    if block is None or len(block) < 8 or block[:2] not in (b"II", b"MM"):
+        return None
+    order = block[:2]
+    end = "<" if order == b"II" else ">"
+    original = struct.unpack_from(">I", block, 2)[0]
+    note = block[6:]
+    if note[:4] == b"\0\0\0\x01" and len(note) > 12:
+        # Camera Raw's DNGs made from camera JPEGs copy the note from 12 bytes too early (ExifTool's
+        # ProcessAdobeMakN, "still exists in Camera Raw 14.3"): skip them, as ExifTool does.
+        note = note[12:]
+    ifd = Ifd(entries={TAG_MAKER_NOTE: tuple(note)}, byte_order=end)
+    if 8 <= original <= MAX_MAKN_ORIGINAL_OFFSET:
+        header = order + struct.pack(end + "HI", 42, 8)
+        ifd.source = header + bytes(original - len(header)) + note
+        ifd.offsets[TAG_MAKER_NOTE] = original
+    return ifd
+
+
+# The zeros put in front of a relocated note cost memory; maker notes sit in a raw file's first few hundred kB.
+MAX_MAKN_ORIGINAL_OFFSET = 1 << 26
+
+
+def _canon_note_hint(exif) -> LensHint | None:
+    """Canon's CameraSettings hint (``cr2.hint_from_note``) from a relocated note (``dng_maker_note``)."""
+
+    from shootflow import cr2
+    from shootflow.raw_develop import DevelopError, _Reader
+
+    at = getattr(exif, "offsets", {}).get(TAG_MAKER_NOTE) if exif is not None else None
+    source = getattr(exif, "source", None) if exif is not None else None
+    if at is None or source is None:
+        return None
+    try:
+        note, _ = _Reader(source).read_ifd(at)
+    except (DevelopError, struct.error, IndexError, ValueError, OverflowError):
+        return None
+    hint = cr2.hint_from_note(note)
+    if hint is None:
+        return None
+    name = bytes(note.get(cr2.TAG_CANON_LENS_MODEL) or b"").split(b"\0", 1)[0].decode("latin-1").strip()
+    return hint._replace(source="Canon maker note's CameraSettings", name=name or None)
+
+
+def _four_values_hint(v, source: str) -> LensHint | None:
+    from shootflow.raw_develop import LensHint
+
+    try:
+        short, long_, a1, a2 = (float(x) for x in v[:4])
+    except (TypeError, ValueError):
+        return None
+    if not (math.isfinite(short) and math.isfinite(long_) and 0 < short <= long_ < 10000):
+        return None
+    marked = (a1, a2) if all(math.isfinite(a) and 0.5 <= a <= 64 for a in (a1, a2)) and a1 <= a2 else None
+    return LensHint(short, long_, None, None, marked, source)
+
+
+TAG_MAKER_NOTE = 37500
+NIKON_LENS = 0x0084  # Nikon maker note "Lens": the same four rationals as LensSpecification (Exiv2, ExifTool)
+
+
+def _nikon_lens_hint(exif) -> LensHint | None:
+    """LensSpecification's four values from a Nikon maker note (type 3: ``Nikon\\0`` + version + its own TIFF).
+
+    The seven NEFs checked here (D70 to D810) carry no EXIF LensSpecification, but each type-3 maker note
+    has tag 0x0084 with the same layout. Checked on seven real NEFs, D70 to D810
+    (eval/lens-specification-2026-11-14.md).
+    """
+
+    from shootflow.raw_develop import DevelopError, _Reader
+
+    mn = exif.get(TAG_MAKER_NOTE) if exif is not None else None
+    if not mn or len(mn) < 18:
+        return None
+    data = bytes(mn)
+    if not data.startswith(b"Nikon\0\x02"):
+        return None
+    try:
+        reader = _Reader(data[10:])
+        ifd, _ = reader.read_ifd(reader.first_ifd_offset())
+    except (DevelopError, struct.error, IndexError, ValueError):
+        return None
+    v = ifd.get(NIKON_LENS)
+    return _four_values_hint(v, "Nikon maker note") if v and len(v) >= 4 else None
+
+
+OLYMPUS_EQUIPMENT = 0x2010  # Olympus maker note: the Equipment sub-IFD (Exiv2 "Equipment", ExifTool "Equipment")
+# Tags inside it, as Exiv2 and ExifTool name them; metadata-extractor's dumps of 18 real ORFs agree (eval/).
+OLY_LENS_MODEL = 0x0203
+OLY_MAX_APERTURE_MIN_FOCAL = 0x0205
+OLY_MAX_APERTURE_MAX_FOCAL = 0x0206
+OLY_MIN_FOCAL = 0x0207
+OLY_MAX_FOCAL = 0x0208
+OLY_MAX_APERTURE = 0x020A  # widest f-number at the shot's focal length
+
+
+def olympus_equipment(exif):
+    """The Equipment IFD of an Olympus or OM System maker note, or None.
+
+    Three layouts. "OLYMPUS\0" + byte order + 3 (E-3 onwards, the PENs, the OM-Ds) and "OM SYSTEM\0\0\0" +
+    byte order + 4 (OM-1 onwards) start their IFD 12 or 16 bytes in, and every offset in them counts from the
+    start of the note. The older "OLYMP\0" + version (E-1, E-300 and the compacts) starts its IFD 8 bytes in
+    but counts offsets from the file's TIFF header, so it is read through the buffer the EXIF IFD came from.
+    Tag 0x2010 is either a pointer (type LONG or IFD) or, on the E-1, the sub-IFD's bytes inline (UNDEFINED).
+    """
+
+    from shootflow.raw_develop import DevelopError, _Reader
+
+    mn = exif.get(TAG_MAKER_NOTE) if exif is not None else None
+    if not mn or len(mn) < 16:
+        return None
+    data = bytes(mn)
+    try:
+        if data.startswith(b"OLYMPUS\0") or data.startswith(b"OM SYSTEM\0"):
+            start = 8 if data.startswith(b"OLYMPUS\0") else 12
+            order = data[start:start + 2]
+            if order not in (b"II", b"MM"):
+                return None
+            # A TIFF header written over the note's first bytes, so the note's own offsets read unchanged.
+            buf = order + struct.pack("<H" if order == b"II" else ">H", 42) + data[4:]
+            reader = _Reader(buf)
+            note, _ = reader.read_ifd(start + 4)
+        elif data.startswith(b"OLYMP\0"):
+            at = getattr(exif, "offsets", {}).get(TAG_MAKER_NOTE)
+            source = getattr(exif, "source", None)
+            if source is None or at is None:
+                return None
+            reader = _Reader(source)
+            note, _ = reader.read_ifd(at + 8)
+        else:
+            return None
+        ptr = note.get(OLYMPUS_EQUIPMENT)
+        if not ptr:
+            return None
+        where = int(ptr[0]) if len(ptr) == 1 else note.offsets.get(OLYMPUS_EQUIPMENT)
+        if not where:
+            return None
+        equipment, _ = reader.read_ifd(where)
+    except (DevelopError, struct.error, IndexError, ValueError, OverflowError):
+        return None
+    return equipment
+
+
+def _olympus_f_number(v) -> float | None:
+    """Olympus stores f-numbers as APEX-like steps: f = sqrt(2) ** (v / 256), 0 when unknown."""
+
+    if not v:
+        return None
+    try:
+        f = math.sqrt(2) ** (int(v[0]) / 256)
+    except (TypeError, ValueError, OverflowError):
+        return None
+    return round(f, 2) if 0.5 <= f <= 64 else None
+
+
+def _olympus_lens_hint(exif) -> LensHint | None:
+    """Focal range and f-numbers from an Olympus maker note's Equipment IFD (0x0205 to 0x020A).
+
+    Four Thirds and early Micro Four Thirds bodies (E-30, E-410, E-600, E-P3, E-PL1, E-PM1 among the real
+    ORFs read here) write no EXIF LensModel or LensSpecification; the Equipment IFD still holds the lens's
+    shortest and longest focal length (whole mm), its widest f-number at each end and at the shot's focal
+    length. A manual lens leaves them 0 (the E-PL7 frame here), which gives None.
+    """
+
+    from shootflow.raw_develop import LensHint
+
+    eq = olympus_equipment(exif)
+    if eq is None:
+        return None
+    short, long_ = eq.one(OLY_MIN_FOCAL), eq.one(OLY_MAX_FOCAL)
+    if not short or not long_ or not (0 < short <= long_ < 10000):
+        return None
+    a1 = _olympus_f_number(eq.get(OLY_MAX_APERTURE_MIN_FOCAL))
+    a2 = _olympus_f_number(eq.get(OLY_MAX_APERTURE_MAX_FOCAL))
+    marked: tuple[float, float] | None = None
+    if a1 is not None and a2 is not None and a1 <= a2 * _APERTURE_TOLERANCE:
+        marked = (a1, max(a1, a2))  # a rounding hair apart on a constant-aperture lens reads as constant
+    current = _olympus_f_number(eq.get(OLY_MAX_APERTURE))
+    raw_name = eq.get(OLY_LENS_MODEL)
+    name = bytes(raw_name).split(b"\0")[0].decode("ascii", "replace").strip() if raw_name else ""
+    return LensHint(float(short), float(long_), current, None, marked, "Olympus maker note's Equipment",
+                    name or None)
+
+
+# --- Sony and Samsung ---------------------------------------------------------------------------------------------------
+#
+# A-mount Sony bodies of the DSLR and early SLT years and Samsung's NX bodies before the NX1 write no EXIF LensModel
+# or LensSpecification (the DSLR-A500, the Galaxy NX and the NX20 in drewnoakes/metadata-extractor-images). Their
+# maker notes still say which lens was on: Sony's LensSpec (0xB02A) states the range, the f-numbers and the
+# lens's feature letters; Samsung's LensType (0xA003) is the lens's number in Samsung's own NX list.
+
+SONY_LENS_SPEC = 0xB02A
+# Byte 0 and byte 7 of LensSpec, read as one 16-bit field (byte 0 high): the feature letters a Sony lens name
+# carries, in the order they are written into it, prefix or suffix. Bit layout as published by
+# equational.org/importphotos/alphalensinfo.html and read by ExifTool's Sony.pm (format only; no code copied).
+_SONY_FEATURES = (
+    (0x4000, {0x4000: "PZ"}, True),
+    (0x0300, {0x0100: "DT", 0x0200: "FE", 0x0300: "E"}, True),
+    (0x00E0, {0x0020: "STF", 0x0040: "Reflex", 0x0060: "Macro", 0x0080: "Fisheye"}, False),
+    (0x000C, {0x0004: "ZA", 0x0008: "G"}, False),
+    (0x0003, {0x0001: "SSM", 0x0002: "SAM"}, False),
+    (0x8000, {0x8000: "OSS"}, False),
+    (0x2000, {0x2000: "LE"}, False),
+    (0x0800, {0x0800: "II"}, False),
+)
+
+
+def _hex_digits(b: bytes) -> float | None:
+    """Sony writes LensSpec's numbers as hex digits read as decimal ("0x0055" is 55 mm, "0x35" is f/3.5); a
+    letter digit counts ten and up ("0xB0" is f/11), as on the lenses ExifTool's notes list."""
+
+    digits = b.hex()
+    try:
+        return float(sum(int(c, 16) * 10 ** (len(digits) - 1 - i) for i, c in enumerate(digits)))
+    except ValueError:
+        return None
+
+
+def sony_lens_spec(raw) -> tuple[float, float, float, float, str] | None:
+    """Decode an 8-byte Sony LensSpec: (short mm, long mm, f-number at short, at long, name), or None.
+
+    Bytes: 0 feature flags (high), 1-2 shortest focal length, 3-4 longest (0 on a prime), 5 and 6 the widest
+    f-number at each end in tenths (6 is 0 on a constant-aperture lens), 7 feature flags (low). The name is the
+    one Sony's own lens names follow: "DT 18-55mm F3.5-5.6 SAM", "FE 24-105mm F4 G OSS".
+    """
+
+    if raw is None or len(raw) != 8:
+        return None
+    b = bytes(int(x) & 0xFF for x in raw)
+    short, long_ = _hex_digits(b[1:3]), _hex_digits(b[3:5])
+    a1, a2 = _hex_digits(b[5:6]), _hex_digits(b[6:7])
+    if not short or a1 is None or not a1:
+        return None
+    long_ = long_ or short
+    a1 /= 10
+    a2 = a2 / 10 if a2 else a1
+    if long_ < short or a2 < a1 or not (0.5 <= a1 <= 64 and a2 <= 64):
+        return None
+    rng = f"{short:g}" if long_ == short else f"{short:g}-{long_:g}"
+    ap = f"{a1:g}" if a2 == a1 else f"{a1:g}-{a2:g}"
+    name = f"{rng}mm F{ap}"
+    flags = (b[0] << 8) | b[7]
+    for mask, names, prefix in _SONY_FEATURES:
+        bits = flags & mask
+        if not bits:
+            continue
+        word = names.get(bits, f"Unknown({bits:04x})")
+        name = f"{word} {name}" if prefix else f"{name} {word}"
+    return short, long_, a1, a2, name
+
+
+def _note_ifd(data: bytes, end: str, at: int, base: int):
+    """An IFD at ``at`` in ``data`` whose value offsets count from ``base`` (a maker note's own conventions)."""
+
+    from shootflow.raw_develop import _TYPE_SIZES, Ifd, _Reader
+
+    reader = _Reader.__new__(_Reader)
+    reader.data, reader.end = data, end
+    count = struct.unpack_from(end + "H", data, at)[0]
+    if count > 512:
+        return None
+    ifd = Ifd(byte_order=end, source=data)
+    pos = at + 2
+    for _ in range(count):
+        if pos + 12 > len(data):
+            break
+        tag, typ, n = struct.unpack_from(end + "HHI", data, pos)
+        size = _TYPE_SIZES.get(typ)
+        if size is not None and n < 1 << 20:
+            total = size * n
+            where = pos + 8 if total <= 4 else base + struct.unpack_from(end + "I", data, pos + 8)[0]
+            if 0 <= where and where + total <= len(data):
+                ifd.entries[tag] = reader._values(typ, n, where)
+                ifd.offsets[tag] = where
+        pos += 12
+    return ifd
+
+
+def _maker_note_ifd(ifd0, exif, make: str, base_is_note: bool):
+    """The maker note of a file whose IFD0 names ``make``, read in the file's buffer, or None.
+
+    Sony notes ("SONY DSC \0\0\0" and the like, or no header at all in an ARW) count offsets from the file's
+    TIFF header; Samsung SRW notes (no header) count them from the note's own start.
+    """
+
+    if exif is None or not (_ascii(ifd0, TAG_MAKE) or "").lower().startswith(make):
+        return None
+    at = getattr(exif, "offsets", {}).get(TAG_MAKER_NOTE)
+    source = getattr(exif, "source", None)
+    end = getattr(exif, "byte_order", None)
+    if at is None or source is None or end not in ("<", ">"):
+        return None
+    skip = 12 if bytes(source[at:at + 4]) == b"SONY" else 0
+    try:
+        return _note_ifd(bytes(source), end, at + skip, at if base_is_note else 0)
+    except (struct.error, IndexError, ValueError, OverflowError):
+        return None
+
+
+def _sony_lens_hint(ifd0, exif) -> LensHint | None:
+    """Range, f-numbers and a name from a Sony maker note's LensSpec (0xB02A); the DSLR-A500 frame's only lens
+    record (its LensType 0xB027 is a number with no list we can copy)."""
+
+    from shootflow.raw_develop import LensHint
+
+    note = _maker_note_ifd(ifd0, exif, "sony", base_is_note=False)
+    spec = sony_lens_spec(note.get(SONY_LENS_SPEC)) if note is not None else None
+    if spec is None:
+        return None
+    short, long_, a1, a2, name = spec
+    return LensHint(short, long_, None, None, (a1, a2), "Sony maker note's LensSpec", name)
+
+
+SAMSUNG_LENS_TYPE = 0xA003
+# Samsung NX lens numbers in maker-note tag 0xA003, from metadata-extractor's SamsungType2MakernoteDescriptor
+# (Apache License 2.0, Drew Noakes and contributors); ExifTool's Samsung.pm lists the same numbers and names
+# (2 also covers the 18-55mm's version II there). 0 is a built-in or manual lens.
+SAMSUNG_LENS_TYPES = {
+    1: "Samsung NX 30mm F2 Pancake",
+    2: "Samsung NX 18-55mm F3.5-5.6 OIS",
+    3: "Samsung NX 50-200mm F4-5.6 ED OIS",
+    4: "Samsung NX 20-50mm F3.5-5.6 ED",
+    5: "Samsung NX 20mm F2.8 Pancake",
+    6: "Samsung NX 18-200mm F3.5-6.3 ED OIS",
+    7: "Samsung NX 60mm F2.8 Macro ED OIS SSA",
+    8: "Samsung NX 16mm F2.4 Pancake",
+    9: "Samsung NX 85mm F1.4 ED SSA",
+    10: "Samsung NX 45mm F1.8",
+    11: "Samsung NX 45mm F1.8 2D/3D",
+    12: "Samsung NX 12-24mm F4-5.6 ED",
+    13: "Samsung NX 16-50mm F2-2.8 S ED OIS",
+    14: "Samsung NX 10mm F3.5 Fisheye",
+    15: "Samsung NX 16-50mm F3.5-5.6 Power Zoom ED OIS",
+    20: "Samsung NX 50-150mm F2.8 S ED OIS",
+    21: "Samsung NX 300mm F2.8 ED OIS",
+}
+_NAME_RANGE = re.compile(r"(\d+(?:\.\d+)?)(?:-(\d+(?:\.\d+)?))?mm F(\d+(?:\.\d+)?)(?:-(\d+(?:\.\d+)?))?")
+
+
+def _samsung_lens_hint(ifd0, exif) -> LensHint | None:
+    """Range, f-numbers and name of the Samsung NX lens numbered in an SRW maker note's LensType (0xA003)."""
+
+    from shootflow.raw_develop import LensHint
+
+    note = _maker_note_ifd(ifd0, exif, "samsung", base_is_note=True)
+    v = note.get(SAMSUNG_LENS_TYPE) if note is not None else None
+    if not v:
+        return None
+    try:
+        name = SAMSUNG_LENS_TYPES.get(int(v[0]))
+    except (TypeError, ValueError):
+        return None
+    m = _NAME_RANGE.search(name) if name else None
+    if m is None:
+        return None
+    short = float(m.group(1))
+    long_ = float(m.group(2) or short)
+    a1 = float(m.group(3))
+    a2 = float(m.group(4) or a1)
+    return LensHint(short, long_, None, None, (a1, a2), f"Samsung maker note's LensType {int(v[0])}", name)
+
+
+# --- Pentax (and Ricoh, and Samsung's K-mount GX bodies) -------------------------------------------------------------
+#
+# Pentax bodies write no EXIF LensModel or LensSpecification (the K-1 Mark II of 2018 still writes neither; the
+# K10D, *ist D and 645D here neither); the lens is only in the maker note, as the lens's own number (a "series"
+# and a "model" byte the lens's ROM reports), plus lens codes LC0-LC15 read from its contacts. Layouts as
+# ExifTool's Pentax.pm and MakerNotes.pm read them (tag numbers, byte positions and formulas; ExifTool's table
+# of lens names is not copied: see lens_memory below for how a number becomes a lens).
+PENTAX_LENS_REC = 0x003F  # LensRec: LensType as two bytes (series, model)
+PENTAX_LENS_INFO = 0x0207  # LensInfo: LensType (wider model field on newer bodies), then LensData (LC0-LC15)
+
+
+@dataclass(frozen=True)
+class PentaxLens:
+    """What a Pentax maker note says about the lens: its number, and what its lens codes give for this shot."""
+
+    series: int
+    model: int
+    focal: float | None  # LensData LC8: the lens's focal length at the shot, without an adapter
+    max_aperture: float | None  # LensData LC13: widest f-number at the shot's focal length
+    nominal_max: float | None  # LensData LC9: nominal widest f-number (changes with focal length on a zoom)
+    source: str
+
+    @property
+    def key(self) -> str:
+        return f"Pentax lens {self.series} {self.model}"
+
+
+def pentax_note(exif):
+    """The main IFD of a Pentax-style maker note in ``exif`` (an EXIF IFD, or ``pentax_private_data``'s), or None.
+
+    "PENTAX \\0" or "SAMSUNG\\0" + byte order (K-1, K-3, Q and later JPEGs and raws; Pentax's own DNGs keep the
+    same block in DNGPrivateData) start the IFD 10 bytes in, and their offsets count from the note's start;
+    "RICOH\\0" + byte order the same 8 bytes in. "AOC\\0" + byte order (K10D, *ist D, 645D, K-5 JPEGs) starts
+    the IFD 6 bytes in, and its offsets count from the file's TIFF header, so it is read through the buffer
+    the EXIF IFD came from, with the note's own byte order.
+    """
+
+    from shootflow.raw_develop import DevelopError, _Reader
+
+    mn = exif.get(TAG_MAKER_NOTE) if exif is not None else None
+    if not mn or len(mn) < 16:
+        return None
+    data = bytes(mn)
+    try:
+        for magic, start in ((b"PENTAX \0", 10), (b"SAMSUNG\0", 10), (b"RICOH\0", 8)):
+            if data.startswith(magic):
+                order = data[start - 2:start]
+                if order not in (b"II", b"MM"):
+                    return None
+                buf = order + struct.pack("<H" if order == b"II" else ">H", 42) + data[4:]
+                return _Reader(buf).read_ifd(start)[0]
+        if data.startswith(b"AOC\0"):
+            order = data[4:6]
+            at = getattr(exif, "offsets", {}).get(TAG_MAKER_NOTE)
+            source = getattr(exif, "source", None)
+            if order not in (b"II", b"MM") or at is None or source is None:
+                return None
+            buf = order + struct.pack("<H" if order == b"II" else ">H", 42) + source[4:]
+            return _Reader(buf).read_ifd(at + 6)[0]
+    except (DevelopError, struct.error, IndexError, ValueError, OverflowError):
+        return None
+    return None
+
+
+def pentax_private_data(ifd0):
+    """A Pentax camera DNG's maker note, kept in DNGPrivateData ("PENTAX \\0", "SAMSUNG\\0" or "RICOH\\0" then
+    the note as the maker note tag would hold it; ExifTool's Exif.pm, DNGPrivateData), as an EXIF-like Ifd."""
+
+    from shootflow.raw_develop import Ifd
+
+    raw = ifd0.get(TAG_DNG_PRIVATE_DATA) if ifd0 is not None else None
+    if not raw or len(raw) < 16:
+        return None
+    data = bytes(raw)
+    if not data.startswith((b"PENTAX \0", b"SAMSUNG\0", b"RICOH\0")):
+        return None
+    return Ifd(entries={TAG_MAKER_NOTE: tuple(data)})
+
+
+def _pentax_lens_data(d: bytes, new_layout: bool, model: str) -> tuple[float | None, float | None, float | None]:
+    """Focal length (LC8), widest f-number at the shot (LC13) and nominal widest f-number (LC9) from LensData.
+
+    Formulas as ExifTool's Pentax.pm (LensData): LC8 = v, focal 10 * (v >> 2) * 4 ** ((v & 3) - 2) mm (not on
+    the 645Z); LC9's high nibble n, nominal f = 2 ** (n / 4); LC13's low 7 bits v > 1, f = 2 ** ((v - 1) / 32)
+    (not on the K-5). The K-r, K-5 and K-5 II insert a byte after LC11, so LC13 sits one byte later.
+    """
+
+    focal = nominal = widest = None
+    if len(d) > 9 and "645Z" not in model:
+        v = d[9]
+        f = 10 * (v >> 2) * 4 ** ((v & 3) - 2)
+        focal = float(f) if 1 <= f <= 2000 else None
+    if len(d) > 10 and d[10] >> 4:
+        nominal = round(2 ** ((d[10] >> 4) / 4), 2)
+    at = 15 if new_layout else 14
+    if len(d) > at and (d[at] & 0x7F) > 1 and model.strip() != "K-5":
+        f = 2 ** (((d[at] & 0x7F) - 1) / 32)
+        widest = round(f, 2) if 0.5 <= f <= 64 else None
+    return focal, widest, nominal
+
+
+def pentax_lens(ifd0, exif) -> PentaxLens | None:
+    """The lens number and lens codes from a Pentax maker note (the file's own, or a Pentax DNG's private data,
+    or a converted DNG's MakN copy), or None.
+
+    LensInfo (0x0207) layouts by its byte count, as ExifTool's Pentax.pm tells them apart: the *ist bodies,
+    the GX-1 and (with 0xff or 00 00 at byte 20) the K100D and K110D keep two type bytes at 0 and LensData at
+    3; 90 bytes (645D): four type bytes at 1, LensData at 13; 91 (K-r, K-5, K-5 II): four at 1, LensData at 12
+    with the extra byte; 80 or 128 (K-01, K-30, K-50, K-3, K-3 II and on): five at 1, LensData at 15; 168 (GR
+    III) is not read; any other count (K10D, K20D, K-7 ...): four at 0, LensData at 4. Of four type bytes the
+    series is the first's low nibble and the model the last two, high byte first; of five, the last two again.
+    LensRec (0x003f) holds the two bytes alone and is used when LensInfo is missing or unreadable.
+    """
+
+    note = None
+    source = "Pentax maker note"
+    for candidate, label in ((exif, "Pentax maker note"),
+                             (pentax_private_data(ifd0), "Pentax DNG's private maker note"),
+                             (dng_maker_note(ifd0), "converted DNG's Pentax maker note")):
+        if candidate is None:
+            continue
+        note = pentax_note(candidate)
+        if note is not None:
+            source = label
+            break
+    if note is None:
+        return None
+    model = (_ascii(ifd0, TAG_MODEL) or "").replace("PENTAX", "").strip()
+    info = note.get(PENTAX_LENS_INFO)
+    series = number = None
+    data = b""
+    new_layout = False
+    if info and isinstance(info[0], int):
+        b = bytes(info)
+        n = len(b)
+        old = bool(re.search(r"\*ist|GX-1[LS]", model)) or (
+            bool(re.search(r"K100D|K110D", model)) and len(b) > 21 and (b[20] == 0xFF or b[20:22] == b"\0\0"))
+        if old and n >= 3:
+            series, number, data = b[0], b[1], b[3:20]
+        elif n == 90:
+            series, number, data = b[1] & 0x0F, b[3] * 256 + b[4], b[13:30]
+        elif n == 91:
+            series, number, data, new_layout = b[1] & 0x0F, b[3] * 256 + b[4], b[12:30], True
+        elif n in (80, 128):
+            series, number, data = b[1] & 0x0F, b[4] * 256 + b[5], b[15:32]
+        elif n != 168 and n >= 21:
+            series, number, data = b[0] & 0x0F, b[2] * 256 + b[3], b[4:21]
+    rec = note.get(PENTAX_LENS_REC)
+    if series is None and rec and len(rec) >= 2 and isinstance(rec[0], int):
+        series, number = rec[0], rec[1]
+    if series is None or number is None or (series == 0 and number == 0):
+        return None  # 0 0 is a manual lens (M42, K or adapted): no number to go by
+    focal, widest, nominal = _pentax_lens_data(data, new_layout, model) if data else (None, None, None)
+    return PentaxLens(int(series), int(number), focal, widest, nominal, source)
+
+
+# --- Lens memory: the photographer's own lenses, by the number the body reports ---------------------------------------
+#
+# A Pentax file names its lens only by number, and Canon's numbers each cover several lenses. Rather than ship a
+# table of every maker's numbers, ShootFlow remembers the lens a photographer names once: develop a frame with
+# --lens and --lens-memory FILE, and every later frame whose body reports the same number gets the same lensfun
+# lens, with a note saying so. A photographer owns a handful of lenses, so the table that matters is theirs.
+LENS_MEMORY_FILE = "lens-memory.json"  # in the shoot workspace's color/lens-profiles/, read by the grade stage
+LENS_MEMORY_VERSION = 1
+
+
+def load_lens_memory(path: str) -> dict[str, str]:
+    """``{lens key: lensfun lens name}`` from a lens memory file; an absent file is an empty memory."""
+
+    import json
+
+    try:
+        with open(path, encoding="utf-8") as fh:
+            doc = json.load(fh)
+    except FileNotFoundError:
+        return {}
+    except (OSError, ValueError) as exc:
+        raise LensProfileError(f"lens memory {path}: {exc}") from None
+    lenses = doc.get("lenses") if isinstance(doc, dict) else None
+    if not isinstance(doc, dict) or doc.get("version") != LENS_MEMORY_VERSION or not isinstance(lenses, dict) or not all(
+            isinstance(k, str) and isinstance(v, str) and v.strip() for k, v in lenses.items()):
+        raise LensProfileError(f"lens memory {path}: expected {{\"version\": {LENS_MEMORY_VERSION}, \"lenses\": "
+                               "{\"<lens key>\": \"<lens name>\"}}")
+    return dict(lenses)
+
+
+def save_lens_memory(path: str, memory: dict[str, str]) -> None:
+    """Write the memory (sorted, so it diffs well), replacing the file only once the new one is complete."""
+
+    import json
+
+    tmp = f"{path}.tmp-{os.getpid()}"
+    with open(tmp, "w", encoding="utf-8") as fh:
+        json.dump({"version": LENS_MEMORY_VERSION, "lenses": dict(sorted(memory.items()))}, fh, indent=2)
+        fh.write("\n")
+    os.replace(tmp, path)
+
+
+def _lens_from_hint(db: LensDb, hint: LensHint, camera: Camera | None, crop: float, name: str | None,
+                    notes: list[str]) -> Lens | None:
+    """The one lens that fits the hint's focal range and aperture, or None with a note naming the field."""
+
+    said = _hint_said(hint)
+    found = find_lenses_by_range(db, hint.short, hint.long, hint.aperture, camera, crop, hint.marked)
+    if len(found) == 1:
+        notes.append(f"lens identified as {found[0].name} from the {hint.source} ({said}): the only lens in the "
+                     "database with that focal range and aperture (pass --lens if it is not)")
+        return found[0]
+    if len(found) > 1 and hint.name:
+        # The maker note's own lens name, scored as a file's lens name would be, among the lenses that fit.
+        fits = {lens.name: lens for lens in found}
+        hits = [(score, lens) for score, lens in find_lenses(db, hint.name, camera, crop) if lens.name in fits]
+        best = [lens for score, lens in hits if score == hits[0][0]] if hits else []
+        if len({lens.name for lens in best}) == 1:
+            notes.append(f"lens identified as {best[0].name} from the {hint.source} ({said}, which fits "
+                         f"{len(fits)} lenses in the database) and its lens name {hint.name!r} "
+                         "(pass --lens if it is not)")
+            return best[0]
+    if found:
+        names = sorted(lens.name for lens in found)
+        more = f" and {len(names) - 4} more" if len(names) > 4 else ""
+        raise LensProfileError(
+            f"the file {'names the lens only as ' + repr(name) if name else 'names no lens'}; its {hint.source} "
+            f"gives a {said} lens, which fits {len(names)} lenses in the database ({', '.join(names[:4])}{more}); "
+            "pass --lens")
+    return None
+
+
+def _hint_said(hint: LensHint) -> str:
+    """'105 mm at f/2.8 wide open', or '18-55 mm f/3.5-5.6' for a hint with marked f-numbers."""
+
+    rng = f"{hint.short:g} mm" if hint.short == hint.long else f"{hint.short:g}-{hint.long:g} mm"
+    if hint.marked:
+        a1, a2 = hint.marked
+        return rng + (f" f/{a1:.2g}" if a1 == a2 else f" f/{a1:.2g}-{a2:.2g}")
+    return rng + (f" at f/{hint.aperture:.2g} wide open" if hint.aperture else "")
 
 
 def correction_for(db: LensDb, info: ShotInfo, w: int, h: int, *, lens_name: str | None = None,
                    focal: float | None = None, crop: float | None = None, fill: bool = True,
                    tca: bool = True, vignetting: bool = True, aperture: float | None = None,
-                   distance: float | None = None) -> Correction:
-    """Choose the lens and build its warp; ``lens_name``, ``focal`` and ``crop`` override the file's tags."""
+                   distance: float | None = None, memory: dict[str, str] | None = None) -> Correction:
+    """Choose the lens and build its warp; ``lens_name``, ``focal`` and ``crop`` override the file's tags.
+
+    ``memory`` (``load_lens_memory``) supplies the lens for a file whose body reports a lens number it holds,
+    when neither ``lens_name`` nor a specific lens name in the file says otherwise.
+    """
 
     notes: list[str] = []
+    remembered = False
+    key = info.lens_key
+    if not lens_name and key and memory and key in memory and not (info.lens and specific(info.lens)):
+        lens_name = memory[key]
+        remembered = True
+        notes.append(f"lens {lens_name} from the lens memory, remembered for {key} (pass --lens if it is not)")
     camera = find_camera(db, info.make, info.model)
     if crop is None:
         if camera is not None and camera.crop > 0:
@@ -1012,13 +1855,32 @@ def correction_for(db: LensDb, info: ShotInfo, w: int, h: int, *, lens_name: str
     if not focal:
         raise LensProfileError("focal length unknown: the file has no FocalLength tag; pass --lens-focal")
     name = lens_name or info.lens
-    if name and not lens_name and not specific(name):
+    lens: Lens | None = None
+    hint = info.hint if not lens_name else None
+    if hint is not None and hint.source != "maker note" and (
+            camera is None or not camera.mount or (not name and fixed_lens(db, camera) is not None)):
+        # A tag-only hint needs the body's mount to narrow the database (an unknown camera would match lenses
+        # on any mount), and a fixed-lens camera's own entry beats it.
+        hint = None
+    if hint is not None and (not name or not specific(name)):
+        lens = _lens_from_hint(db, hint, camera, crop, name, notes)
+        if lens is not None:
+            name = None
+    miss = ""
+    if lens is None and hint is not None:
+        miss = f" (no lens in the database has the {hint.source}'s {_hint_said(hint)})"
+    if lens is None and key and not name and not lens_name and (camera is None or fixed_lens(db, camera) is None):
+        raise LensProfileError(
+            f"the file names the lens only by the body's number for it ({key}){miss}; pass --lens once with "
+            "--lens-memory FILE, and later frames with that number use the same lens")
+    if lens is None and name and not lens_name and not specific(name):
         raise LensProfileError(
             f"the file's lens name {name!r} gives only numbers (a third-party lens, as Canon bodies write them), "
-            "which would match any lens of that focal length; pass --lens"
+            f"which would match any lens of that focal length{miss}; pass --lens"
         )
-    lens: Lens | None
-    if name:
+    if lens is not None:
+        pass
+    elif name:
         hits = find_lenses(db, name, camera, crop)
         if not hits:
             raise LensProfileError(f"no lens in the database matches {name!r}" + (
@@ -1030,7 +1892,7 @@ def correction_for(db: LensDb, info: ShotInfo, w: int, h: int, *, lens_name: str
     else:
         lens = fixed_lens(db, camera) if camera is not None else None
         if lens is None:
-            raise LensProfileError("the file names no lens and the camera is not a fixed-lens camera in the "
+            raise LensProfileError(f"the file names no lens{miss} and the camera is not a fixed-lens camera in the "
                                    "database; pass --lens")
         notes.append(f"fixed-lens camera: {lens.name}")
     vig = None
@@ -1064,6 +1926,7 @@ def correction_for(db: LensDb, info: ShotInfo, w: int, h: int, *, lens_name: str
         result = Correction(None, lens, None, crop, 1.0, [f"no distortion correction: {lens.name} has no distortion "
                                                           f"calibration for crop factor {crop:g}"])
     result.notes = notes + result.notes
+    result.lens_key, result.remembered = key, remembered
     if vig is not None:
         result.vignette = vig
         result.notes.append(

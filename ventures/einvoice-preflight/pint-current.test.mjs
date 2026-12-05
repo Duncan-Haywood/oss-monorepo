@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { runPlain, plainAvailable } from "./plain-node.mjs";
 import { matchingProfile } from "./schematron-core.mjs";
-import { slackTest, splitTop } from "./plain-schematron.mjs";
+import { slackTest, splitTop, unwrapBrackets } from "./plain-schematron.mjs";
 import { preflightDocuments } from "./report.mjs";
 import { expectedLineNet } from "./linenet.mjs";
 import { inspectHeaderAdjustments } from "./adjustment.mjs";
@@ -73,6 +73,11 @@ test("slackTest loosens equalities inside top-level or/and chains only", () => {
   assert.equal(slackTest("a and b = c"), "(a) and (abs((b ) - ( c)) lt 0.0000001)");
   assert.equal(slackTest("not(a) or exists(b)"), null, "nothing to loosen");
   assert.equal(slackTest("a = b"), "abs((a ) - ( b)) lt 0.0000001", "the plain equality is unchanged");
+  // CII BR-CO-16's shape: each disjunct in its own brackets (2026-12-01, rundung-bench.mjs).
+  assert.equal(slackTest("(a = b) or ((a = b + c) and not(d))"), "((abs((a ) - ( b)) lt 0.0000001)) or ((((abs((a ) - ( b + c)) lt 0.0000001)) and (not(d))))");
+  assert.equal(unwrapBrackets("(a) or (b)"), null, "two bracket groups are not one");
+  assert.equal(unwrapBrackets("not(a = b)"), null, "a function call's brackets are not bare");
+  assert.equal(slackTest("not(a = b)"), null, "an equality under not() is never loosened");
 });
 
 test("under PINT the EU conventions for BIC, payment means and exemption reasons step aside", { skip }, async () => {
@@ -111,5 +116,16 @@ test("a negative invoice may state a header percentage with its sign; it must st
   assert.deepEqual(inspectHeaderAdjustments(invoice(-120, -1800)).map((f) => f.rule), ["INV-051"]);
   // On an ordinary invoice a negative percentage is still a finding.
   const positive = { totals: { net: 100, gross: 110 }, adjustments: [{ kind: "charge", amount: 10, base: 100, percent: -10, reason: "x" }] };
+  assert.ok(inspectHeaderAdjustments(positive).some((f) => f.rule === "INV-051"));
+});
+
+test("a negative invoice may carry its sign on the header base instead (red team 2026-11-26)", () => {
+  const invoice = (base, amount) => ({
+    totals: { net: -1627.4, gross: -1780.14 },
+    adjustments: [{ kind: "charge", amount, base, percent: 10, reason: "Refund shipping" }],
+  });
+  assert.deepEqual(inspectHeaderAdjustments(invoice(-1500, -150)).map((f) => f.rule), []);
+  assert.deepEqual(inspectHeaderAdjustments(invoice(-1500, -140)).map((f) => f.rule), ["INV-051"]);
+  const positive = { totals: { net: 100, gross: 110 }, adjustments: [{ kind: "charge", amount: 10, base: -100, percent: 10, reason: "x" }] };
   assert.ok(inspectHeaderAdjustments(positive).some((f) => f.rule === "INV-051"));
 });

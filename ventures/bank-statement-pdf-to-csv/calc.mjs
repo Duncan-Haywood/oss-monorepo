@@ -46,8 +46,15 @@ const AMOUNT_RE = new RegExp(
 // them is being parsed (parseStatement turns this on); elsewhere "1.5" is not money.
 let oneDecimal = false;
 
+// A whole number tagged CR or DR ("90,350 CR"): some statements drop the
+// decimals of a round balance. The tag is what makes it money; a bare "90,350"
+// is still not read as an amount.
+const WHOLE_TAGGED_RE = /^([-+]?)([$€£]?)(\d{1,3}(?:,\d{3})+|\d{1,9})(CR|DR|Cr|Dr)$/;
+
 /** Parses one word as an amount, or returns null. */
 export function parseAmountWord(word) {
+  const w = WHOLE_TAGGED_RE.exec(word);
+  if (w) return { abs: Number(w[3].replace(/,/g, '')) * 100, neg: w[1] === '-', tag: w[4].toUpperCase(), text: word, whole: true };
   const m = AMOUNT_RE.exec(word);
   if (!m) return null;
   if (m[7] !== undefined && !oneDecimal) return null;
@@ -158,7 +165,7 @@ function wordsOf(line) {
     const w = out[i];
     const next = out[i + 1];
     if (next && /^[$€£(+-]+$/.test(w.text) && /^[\d(]/.test(next.text)) { merged.push({ text: w.text + next.text, x: w.x, xEnd: next.xEnd }); i++; continue; }
-    if (merged.length && /^(CR|DR|Cr|Dr)$/.test(w.text) && AMOUNT_RE.test(merged[merged.length - 1].text)) {
+    if (merged.length && /^(CR|DR|Cr|Dr)$/.test(w.text) && (AMOUNT_RE.test(merged[merged.length - 1].text) || /^[-+]?[$€£]?(\d{1,3}(,\d{3})+|\d{1,9})$/.test(merged[merged.length - 1].text))) {
       const prev = merged[merged.length - 1];
       merged[merged.length - 1] = { text: prev.text + w.text, x: prev.x, xEnd: w.xEnd };
       continue;
@@ -238,6 +245,10 @@ const TOTAL_DEBIT_RE = /\btotal\s+(withdrawals?|debits?|checks?|cheques?|money\s
 // restart of the running balance just after it, a new account's table begins.
 const ACCOUNT_TITLE_RE = /\b(account|acct|konto|rekening|compte|cuenta|conto)\b/i;
 const CONTINUED_RE = /\(?\b(continued|cont'?d|suite|vervolg|fortsetzung|continuacion)\b\)?/gi;
+// A line that says the transaction list is over ("End of transactions",
+// "Transactions stop here"). Rows after it are left out, with a note, until a
+// new account's title starts another table.
+const END_RE = /^\W*(end\s+of\s+(your\s+)?(transactions?|transaction\s+(details|history|list)|statement)|transactions?\s+(stop|end)\s+here|no\s+(further|more)\s+transactions)\b/i;
 const SKIP_RE = /^(page\s+\d+|continued|statement\s+(period|date)|account\s+(number|summary)|\*+|total\b)/i;
 
 function lastAmount(words) {
@@ -282,6 +293,31 @@ function parseStatementInner(lines, opts) {
   }
   if (detected) note('info', 'Read as a credit card statement', 'The statement mentions a minimum payment, a payment due date or a credit limit, so a bare amount is read as a charge and a minus sign or CR as a payment. If this is a bank account, choose Bank account as the account type.');
 
+  // Lines with no amount that were read as the wrapped end of the row above
+  // can instead be the start of the row below, on statements that print a
+  // long description above its amount. The spacing says which: lines of one
+  // transaction sit closer together than two transactions do. When the widest
+  // gap between the row above's amount line, its wrapped lines and this row's
+  // line stands clearly above the rest, the wrapped lines after that gap move
+  // down to this row. Even spacing (most statements) moves nothing.
+  function takeWraps(prev, line) {
+    const wraps = prev.wraps || [];
+    if (!wraps.length || line.paste || prev.amtKey === undefined || line.key === undefined) return '';
+    if (wraps.some((w) => w.page !== line.page) || prev.amtPage !== line.page) return '';
+    const keys = [prev.amtKey, ...wraps.map((w) => w.key), line.key];
+    const gaps = keys.slice(1).map((k, i) => Math.abs(k - keys[i]));
+    let at = 0;
+    gaps.forEach((g, i) => { if (g > gaps[at]) at = i; });
+    if (at === gaps.length - 1) return '';
+    const rest = Math.max(...gaps.filter((_, i) => i !== at));
+    if (gaps[at] - rest < 0.5 || gaps[at] < rest * 1.04) return '';
+    const moved = wraps.slice(at).map((w) => w.text).join(' ');
+    if (!prev.description.endsWith(moved)) return '';
+    prev.description = prev.description.slice(0, prev.description.length - moved.length).trim();
+    prev.wraps = wraps.slice(0, at);
+    return moved;
+  }
+
   // A row with no date under the table's columns, after a dated row: many
   // banks print the date once per day. It becomes its own transaction on the
   // date above, if it has a description and an amount that is not zero.
@@ -294,10 +330,11 @@ function parseStatementInner(lines, opts) {
     const tol = prev.paste ? 2 : 12;
     if (prev.descX === null || words[0].x < prev.descX - tol || (prev.amtX !== null && words[0].x >= prev.amtX - tol)) return false;
     if (line.page !== prev.page && !prev.cols.length) return false;
+    const lead = takeWraps(prev, line);
     finish();
     current = {
-      line: line.lineNo || null, page: line.page, dates: prev.dates, dateText: prev.dateText, carried: true,
-      description: words.slice(0, descEnd).map((w) => w.text).join(' '), amts, key: line.key, cols: prev.cols, title: null,
+      line: line.lineNo || n, page: line.page, dates: prev.dates, dateText: prev.dateText, carried: true,
+      description: `${lead} ${words.slice(0, descEnd).map((w) => w.text).join(' ')}`.trim(), amtKey: line.key, amtPage: line.page, amts, key: line.key, cols: prev.cols, title: null,
       descX: prev.descX, amtX: amts[0].word.x, paste: Boolean(line.paste),
     };
     return true;
@@ -343,6 +380,8 @@ function parseStatementInner(lines, opts) {
   const isFurniture = (l) => !l.paste && l.items.length && furniture.has(furnitureKey(l));
   let pendingTitle = null;
   const totals = []; // { role: 'credit'|'debit', a, line }
+  let ended = null; // { line, text, skipped } after an end-of-transactions line
+  const endings = [];
 
   for (const line of lines) {
     n++;
@@ -350,6 +389,12 @@ function parseStatementInner(lines, opts) {
     const words = wordsOf(line);
     if (!words.length) continue;
     const text = words.map((w) => w.text).join(' ');
+
+    if (END_RE.test(text)) { finish(); if (!ended) { ended = { line: lineNo, text, skipped: 0 }; endings.push(ended); } continue; }
+    if (ended) {
+      if (ACCOUNT_TITLE_RE.test(text) && /\d{3,}/.test(text) && !words.some((w) => parseAmountWord(w.text))) ended = null;
+      else { if (leadingDates(words).dates.length) ended.skipped++; continue; }
+    }
 
     if (isHeadingLine(words)) {
       const c = headingColumns(words, kind);
@@ -400,6 +445,7 @@ function parseStatementInner(lines, opts) {
       current = {
         line: lineNo, page: line.page, dates: lead.dates.map((x) => x.d), dateText: lead.dates[0].text,
         description: rest.slice(0, descEnd).map((w) => w.text).join(' '), amts, key: line.key, cols, title: pendingTitle,
+        amtKey: amts.length ? line.key : undefined, amtPage: line.page,
         descX: descEnd > 0 ? rest[0].x : null, amtX: amts.length ? amts[0].word.x : null, paste: Boolean(line.paste),
       };
       pendingTitle = null;
@@ -428,6 +474,7 @@ function parseStatementInner(lines, opts) {
       for (let i = descEnd; i < words.length; i++) trailing.push({ ...parseAmountWord(words[i].text), word: words[i] });
       if (!current.amts.length && trailing.length) {
         current.amts = trailing;
+        current.amtKey = line.key; current.amtPage = line.page; current.wraps = [];
         const d = words.slice(0, descEnd).map((w) => w.text).join(' ');
         if (d) current.description = `${current.description} ${d}`.trim();
         continue;
@@ -439,18 +486,24 @@ function parseStatementInner(lines, opts) {
       if (isFurniture(line)) continue;
       if (!underDesc && !trailing.length) { finish(); continue; }
       if (!trailing.length && !allAmts && underDesc) {
-        const sameBlock = line.page === current.page;
+        const lastPage = current.lastPage !== undefined ? current.lastPage : current.page;
+        const sameBlock = line.page === lastPage;
+        // A row still waiting for its amount can run on to the next page.
+        const runsOn = !current.amts.length && line.page === lastPage + 1;
         const med = gaps.length ? [...gaps].sort((a, b) => a - b)[Math.floor(gaps.length / 2)] : null;
         const lastKey = current.lastKey !== undefined ? current.lastKey : current.key;
-        const near = line.paste || med === null || line.key === undefined || lastKey === undefined || Math.abs(line.key - lastKey) <= med * 1.7;
-        if (sameBlock && near && current.description.length < 240) {
+        const near = runsOn || line.paste || med === null || line.key === undefined || lastKey === undefined || Math.abs(line.key - lastKey) <= med * 1.7;
+        if ((sameBlock || runsOn) && near && current.description.length < 240) {
           current.description = `${current.description} ${text}`.trim();
-          current.lastKey = line.key;
+          current.lastKey = line.key; current.lastPage = line.page;
+          if (current.amtKey !== undefined) (current.wraps = current.wraps || []).push({ text, key: line.key, page: line.page });
         }
       }
     }
   }
   finish();
+
+  for (const e of endings) if (e.skipped) note('info', 'Rows after the end of the transactions left out', `Line ${e.line} says "${e.text.slice(0, 60)}", so ${e.skipped} dated line${e.skipped === 1 ? '' : 's'} after it ${e.skipped === 1 ? 'was' : 'were'} not read as transactions. If they belong to the statement, check the balance proof below.`, e.line);
 
   if (datedBalances.length >= 2) {
     if (!opening) opening = datedBalances[0];
@@ -533,6 +586,9 @@ function parseStatementInner(lines, opts) {
   // An unsigned amount is not a guess when the statement signs its other amounts
   // (a bare number is then money in) or is a card statement (a bare number is a charge).
   const conventional = kind === 'card' || results.some((t) => t.source === 'sign');
+  // A scan read by OCR: figures the running balance proves were misread are
+  // put back first (repairByBalance), then the walk below proceeds as usual.
+  const ocrRepairs = opts.ocr ? repairByBalance(results, prev, closing ? (closing.neg || closing.tag === 'DR' ? -closing.abs : closing.abs) : null) : [];
   const tx = [];
   const balanceBreaks = [];
   let signFixed = 0;
@@ -572,7 +628,11 @@ function parseStatementInner(lines, opts) {
     tx.push({
       account: sections.length - 1, line: t.line, page: t.page, dateText: t.dateText, date: dateParts, postDate: postParts, description: t.description.replace(/\s+/g, ' ').trim(),
       delta: sign * abs || 0, amount: (kind === 'card' ? -sign * abs : sign * abs) || 0, balance: t.balance, source,
+      ...(t.ocrFix ? { ocrFix: t.ocrFix } : {}),
     });
+  }
+  if (ocrRepairs.length) {
+    note('warning', `${ocrRepairs.length} figure${ocrRepairs.length === 1 ? '' : 's'} misread by OCR corrected from the running balance`, ocrRepairs.slice(0, 12).map((x) => `line ${x.line}: ${x.field} read as ${money(x.from)}, corrected to ${money(x.to)}`).join('; ') + `${ocrRepairs.length > 12 ? '; …' : ''}. Each correction changes one digit (or two in a number of the same length) and is confirmed by the balances on both sides of the row. Check these figures on the page before importing.`, ocrRepairs[0].line);
   }
 
   // 5. Findings.
@@ -594,6 +654,38 @@ function parseStatementInner(lines, opts) {
   if (guessedSign) note('warning', `${guessedSign} row${guessedSign === 1 ? '' : 's'} had no way to tell money in from money out`, 'These amounts have no minus sign, no CR/DR, no Debit/Credit column and no running balance to compare against. They are shown as money in. If the statement reconciles below, the guess was right; if not, the amounts in those rows are the first place to look.');
   if (signFixed) note('info', `${signFixed} sign${signFixed === 1 ? '' : 's'} set by the running balance`, 'The running balance showed that the money moved the other way to what the column or the printed sign suggested, and the balance was believed.');
   if (dropped.length) note('info', `${dropped.length} dated line${dropped.length === 1 ? '' : 's'} without an amount left out`, `Lines ${dropped.slice(0, 10).map((t) => t.line).join(', ')}${dropped.length > 10 ? ', …' : ''} start with a date but carry no amount, so they are not transactions.`, dropped[0].line);
+  // A printed balance that is itself wrong: the rows before it reach X, it
+  // prints Y, and the next printed balance follows on from X, not from Y. No
+  // row is missing; the statement misprinted one figure (a dropped digit, a
+  // typo). The break after it, measured from the misprint, is the same fault.
+  const misprints = [];
+  {
+    const brokenRows = new Set(balanceBreaks.map((b) => b.t.line));
+    for (const b of [...balanceBreaks]) {
+      const i = tx.findIndex((t) => t.line === b.t.line && t.balance === b.actual);
+      if (i < 1 || misprints.some((m) => m.next === tx[i])) continue;
+      let pi = i - 1;
+      while (pi >= 0 && tx[pi].balance === null) pi--;
+      if (pi < 0 || tx[pi].account !== tx[i].account) continue;
+      let reach = tx[pi].balance;
+      for (let k = pi + 1; k <= i; k++) reach += tx[k].delta;
+      if (reach === tx[i].balance) continue;
+      let j = i + 1, chain = reach;
+      while (j < tx.length && tx[j].balance === null && tx[j].account === tx[i].account) { chain += tx[j].delta; j++; }
+      if (j >= tx.length || tx[j].account !== tx[i].account) continue;
+      chain += tx[j].delta;
+      if (chain !== tx[j].balance) continue;
+      misprints.push({ t: tx[i], reach, next: tx[j] });
+      const k2 = balanceBreaks.findIndex((x) => x.t.line === tx[j].line && brokenRows.has(tx[j].line));
+      if (k2 >= 0) balanceBreaks.splice(k2, 1);
+      const k1 = balanceBreaks.findIndex((x) => x === b);
+      if (k1 >= 0) balanceBreaks.splice(k1, 1);
+    }
+  }
+  for (const m of misprints) {
+    m.t.misprint = m.reach;
+    note('warning', `The balance printed on line ${m.t.line} looks misprinted`, `Line ${m.t.line} ("${m.t.description.slice(0, 50)}") prints a balance of ${money(m.t.balance)}, but the rows before it reach ${money(m.reach)}, and the next printed balance (line ${m.next.line}, ${money(m.next.balance)}) follows on from ${money(m.reach)}, not from ${money(m.t.balance)}. So no row is missing: the statement's own figure is off by ${money(Math.abs(m.t.balance - m.reach))}. Check it against the paper or the bank's app before relying on that row's balance.`, m.t.line);
+  }
   if (balanceBreaks.length) {
     const b = balanceBreaks[0];
     note('error', `The running balance breaks at line ${b.t.line}`, `${balanceBreaks.length} row${balanceBreaks.length === 1 ? '' : 's'} where the balance printed on the statement is not the previous balance plus the amount. The first is line ${b.t.line} ("${b.t.description.slice(0, 50)}"): it prints ${money(b.actual)} but the rows before it reach ${money(b.expected)}, a difference of ${money(Math.abs(b.actual - b.expected))}. A row is probably missing or misread just before it.`, b.t.line);
@@ -685,6 +777,78 @@ function parseStatementInner(lines, opts) {
 
 export function parseStatementText(text, opts) { return parseStatement(linesFromText(text), opts); }
 
+// --- OCR repairs ------------------------------------------------------------------
+
+// Could OCR have read `b` as `a`? One digit changed, dropped or added (3 for
+// 8, 1,234.56 as 1,23.56), or two digits changed in a number of the same
+// length. Digits OCR is known to confuse (1/7, 3/8, 5/6, 6/8, 0/8) cost half a
+// change, so 77.72 read as 11.12 counts as 1.5. A row lost from the scan,
+// whose amount is unrelated to the one read, is then not absorbed into its
+// neighbour's figure.
+const CONFUSED = new Set(['17', '71', '38', '83', '56', '65', '68', '86', '08', '80']);
+export function plausibleMisread(a, b) {
+  const s = String(Math.abs(a)), t = String(Math.abs(b));
+  if (s === t || Math.abs(s.length - t.length) > 2) return s === t;
+  let prevRow = Array.from({ length: t.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= s.length; i++) {
+    const row = [i];
+    for (let j = 1; j <= t.length; j++) row[j] = Math.min(prevRow[j] + 1, row[j - 1] + 1, prevRow[j - 1] + (s[i - 1] === t[j - 1] ? 0 : CONFUSED.has(s[i - 1] + t[j - 1]) ? 0.5 : 1));
+    prevRow = row;
+  }
+  const d = prevRow[t.length];
+  return d <= 1 || (d <= 2 && s.length === t.length);
+}
+
+/**
+ * OCR misreads digits, and a statement with a running balance carries its own
+ * checksum. Walking the rows from the opening balance, a row whose amount does
+ * not take the previous balance to its printed one is repaired only on
+ * two-sided evidence:
+ *  - its printed balance is confirmed by the next row (or equals the closing
+ *    balance), so the amount was misread and is the balance's change;
+ *  - or exactly one of previous balance plus or minus the amount is confirmed
+ *    by the next row, so the printed balance was misread.
+ * Either way the new figure must be a plausible misread of the old one (at most
+ * two digit edits). The first row is never repaired against the opening alone,
+ * since the opening may be the misread figure. Mutates `results` (move.abs or
+ * balance) and returns what changed, for the findings. Adapted from
+ * ventures/ai-bookkeeper/statementtext.mjs repairByBalance, plus the
+ * misread gate.
+ */
+export function repairByBalance(results, opening, closing) {
+  const out = [];
+  if (results.length < 2 || results.filter((r) => r.balance !== null).length < results.length / 2) return out;
+  const chains = (from, r) => r && r.balance !== null && Math.abs(r.balance - from) === r.move.abs;
+  const confirmed = (bal, i) => (i + 1 < results.length ? chains(bal, results[i + 1]) : closing !== null && bal === closing);
+  let prev = opening;
+  for (let i = 0; i < results.length; i++) {
+    const r = results[i], mag = r.move.abs;
+    if (prev === null) { prev = r.balance; continue; }
+    if (r.balance === null) { prev = r.sign ? prev + r.sign * mag : null; continue; }
+    if (Math.abs(r.balance - prev) === mag) { prev = r.balance; continue; }
+    if (i === 0) { prev = r.balance; continue; }
+    const change = Math.abs(r.balance - prev);
+    // the corrected change must move the balance the way the row's column or
+    // printed sign says it does
+    const sideOk = (to) => !r.sign || Math.sign(to - prev) === r.sign;
+    if (change && confirmed(r.balance, i) && plausibleMisread(mag, change) && sideOk(r.balance)) {
+      out.push({ line: r.line, field: 'amount', from: mag, to: change });
+      r.ocrFix = { field: 'amount', from: mag };
+      r.move = { ...r.move, abs: change };
+      prev = r.balance; continue;
+    }
+    const nb = [prev + mag, prev - mag].filter((b) => confirmed(b, i) && plausibleMisread(r.balance, b) && sideOk(b));
+    if (nb.length === 1) {
+      out.push({ line: r.line, field: 'balance', from: r.balance, to: nb[0] });
+      r.ocrFix = { field: 'balance', from: r.balance };
+      r.balance = nb[0];
+      prev = nb[0]; continue;
+    }
+    prev = r.balance; // can't tell: left for the break check
+  }
+  return out;
+}
+
 export async function parseStatementPdf(bytes, inflate, opts = {}) {
   const { pages, flags } = await extractPdfLines(bytes, inflate);
   const early = (title, detail) => ({
@@ -697,7 +861,7 @@ export async function parseStatementPdf(bytes, inflate, opts = {}) {
   if (!lines.length) {
     return early('No text in this PDF', flags.unreadableFonts
       ? 'The text uses embedded fonts with no mapping back to characters, so it cannot be read here. Copy the table out of a PDF viewer and paste it instead.'
-      : 'The PDF has no text layer, which means it is a scan or a photo. This tool does not do OCR. Download the statement as a PDF from your bank\'s website instead of scanning paper, or paste text.');
+      : 'The PDF has no text layer, which means it is a scan or a photo. Press Read the scan (OCR) to read the picture in this tab; or download the statement as a PDF from your bank\'s website, which has a text layer.');
   }
   lines.forEach((l, i) => { l.lineNo = i + 1; });
   const r = parseStatement(lines, opts);

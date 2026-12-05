@@ -113,6 +113,99 @@ class FindingsIn(unittest.TestCase):
         self.write("a.env", f"STRIPE_KEY_{LIVE}\n")
         self.assertEqual(self.kinds(), ["live Stripe key"])
 
+    # Red team 2026-11-16: three ways to wire one account into every copy passed.
+    def test_live_publishable_key_fails(self):
+        # Client-only Checkout (redirectToCheckout with a price id) charges the
+        # account a publishable key names, so a hardcoded pk_live_ is an account too.
+        self.write("index.html", '<script>const s = Stripe("pk_' + 'live_' + 'a1B2c3D4e5F6g7H8i9J0");</script>\n')
+        self.write("btn.html", '<stripe-buy-button publishable-key="pk_' + 'live_' + 'Zz9Yy8Xx7Ww6Vv5Uu4"></stripe-buy-button>\n')
+        self.assertEqual(self.kinds(), ["live Stripe key", "live Stripe key"])
+
+    def test_test_mode_publishable_key_passes(self):
+        self.write("index.html", 'Stripe("pk_test_a1B2c3D4e5F6g7H8i9J0"); Stripe(process.env.PK);\n')
+        self.assertEqual(self.kinds(), [])
+
+    def test_paypal_payment_link_fails(self):
+        # PayPal's no-code checkout links are its Payment Links: one account each.
+        self.write("index.html", '<a href="https://www.PayPal.com/ncp/payment/ABCD1234EFGH5">Buy</a>\n')
+        self.assertEqual(self.kinds(), ["PayPal payment link"])
+
+    def test_paypal_button_id_with_value_before_name_fails(self):
+        self.write("form.html", '<input type="hidden" value="ABCD1234EF" name="hosted_button_id">\n')
+        self.write("form2.html", "<input value='ABCD1234EF'\n  name='hosted_button_id' />\n")
+        self.assertEqual(self.kinds(), ["PayPal hosted button", "PayPal hosted button"])
+
+    def test_paypal_donation_profile_and_empty_value_first_input_pass(self):
+        # Donate-to-the-creator links stay allowed (goals.md, the owner's priorities).
+        self.write("a.html", '<a href="https://paypal.me/someone">tip</a> <a href="https://www.paypal.com/ncp/">x</a>\n')
+        self.write("b.html", '<input value="" name="hosted_button_id">\n')
+        self.assertEqual(self.kinds(), [])
+
+    def test_merchant_of_record_checkout_links_fail(self):
+        # goals.md, "Payments: the owner's merchant of record, never a key":
+        # a checkout link is set from owner-only config, never committed.
+        # Red-team 2026-11-20: all four passed before.
+        cases = {
+            "ls.html": '<a href="https://mystore.lemonsqueezy.com/buy/6f1c2a9e-1b2c-4d5e-8f90-123456789abc">Buy</a>\n',
+            "ls2.js": 'const url = "https://mystore.LemonSqueezy.com/checkout/buy/6f1c2a9e-1b2c-4d5e";\n',
+            "polar.html": '<a href="https://buy.polar.sh/polar_cl_' + "AbCdEf123456789" + '">Buy</a>\n',
+            "paddle.html": '<a href="https://pay.paddle.io/hsc_' + "01hv8x2y3z4abcdefg" + '">Buy</a>\n',
+            "gumroad.html": '<a href="https://someone.gumroad.com/l/fault-pro">Buy</a>\n',
+        }
+        for name, text in cases.items():
+            self.write(name, text)
+        self.assertEqual(self.kinds(), ["merchant-of-record checkout link"] * 5)
+
+    def test_merchant_of_record_api_keys_fail(self):
+        self.write("polar.env", "POLAR_TOKEN=polar_" + "oat_" + "a1B2c3D4e5F6g7H8i9J0k1\n")
+        self.write("paddle.env", "PADDLE_KEY=pdl_" + "live_" + "apikey_01abcdefghijklmnop\n")
+        self.assertEqual(self.kinds(), ["merchant-of-record API key"] * 2)
+
+    def test_merchant_of_record_env_lookups_and_storefronts_pass(self):
+        # A link read from config, the provider's own home page, a sandbox key
+        # and a bare storefront (no product) are not a wired checkout.
+        self.write("a.js", "const url = env.CHECKOUT_URL; // e.g. a lemonsqueezy.com/buy/... link\n")
+        self.write("b.html", '<a href="https://www.lemonsqueezy.com/">LS</a> <a href="https://polar.sh/">Polar</a> '
+                             '<a href="https://gumroad.com/">Gumroad</a> <a href="https://paddle.com/">Paddle</a>\n')
+        self.write("c.env", "PADDLE_KEY=pdl_" + "sdbx_" + "apikey_01abcdefghijklmnop\n")
+        self.assertEqual(self.kinds(), [])
+
+    def test_suffix_follows_path_suffix_rules(self):
+        # The walk reads names as strings, so it re-implements Path.suffix:
+        # ".png" (a leading dot only) has none and is scanned, while "..png"
+        # and "a.PNG" end in .png and are skipped.
+        self.write(".png", f'"{LIVE}"\n')
+        self.write("..png", f'"{LIVE}"\n')
+        self.write("a.PNG", f'"{LIVE}"\n')
+        self.assertEqual(self.kinds(), ["live Stripe key"])
+
+    def test_skip_dir_names_skip_files_too(self):
+        # rglob's filter read every part of the relative path, the file's own
+        # name included; the pruned walk keeps that.
+        self.write("build", f'"{LIVE}"\n')
+        self.write("deep/dist/x.js", f'"{LIVE}"\n')
+        self.assertEqual(self.kinds(), [])
+
+    def test_symlinked_dirs_not_followed_symlinked_files_read(self):
+        self.write("real/a.js", f'"{LIVE}"\n')
+        (self.root / "linkdir").symlink_to(self.root / "real", target_is_directory=True)
+        (self.root / "link.js").symlink_to(self.root / "real" / "a.js")
+        self.assertEqual(sorted(p.name for p, _k in guard.findings_in(self.root)),
+                         ["a.js", "link.js"])
+
+    def test_symlink_to_own_tests_is_not_a_finding(self):
+        (self.root / "other.py").symlink_to(next(iter(guard.SELF_TESTS)))
+        self.assertEqual(self.kinds(), [])
+
+    def test_every_literal_sits_under_a_gate_it_contains(self):
+        def key(m):
+            return (m[0], m[1], m[2].pattern)
+        grouped = [m for _g, members in guard.GATED for m in members]
+        self.assertEqual(sorted(map(key, grouped)), sorted(map(key, guard.PATTERNS)))
+        for gate, members in guard.GATED:
+            for _kind, needle, _pattern in members:
+                self.assertIn(gate, needle)
+
     def test_lockfiles_and_node_modules_skipped(self):
         self.write("package-lock.json", '"funding": "https://buy.stripe.com/aBcDeF123456"\n')
         self.write("node_modules/x/index.js", f'"{LIVE}"\n')
@@ -137,6 +230,23 @@ class Check(unittest.TestCase):
         self.assertEqual(len(out), 2)
         self.assertEqual(out, sorted(out))
         self.assertTrue(out[0].endswith("a.py: live Stripe key"))
+
+    def test_served_trees_beyond_ventures_are_scanned(self):
+        # platform/pages is the catalogue and docs/ the blog: both are public pages.
+        names = {p.relative_to(guard.REPO_ROOT).as_posix() for p in guard.SCANNED}
+        self.assertTrue({"ventures", "platform", "docs"} <= names)
+        self.assertEqual(guard.check_all(), [])
+        with TemporaryDirectory() as tmp:
+            a, b = Path(tmp) / "ventures", Path(tmp) / "platform"
+            a.mkdir()
+            (b / "pages").mkdir(parents=True)
+            (b / "pages" / "home.html").write_text('<a href="https://buy.stripe.com/aBcDeF123456">', encoding="utf-8")
+            out = guard.check_all((a, b))
+        self.assertEqual(len(out), 1)
+        self.assertTrue(out[0].endswith("home.html: Stripe payment link"))
+
+    def test_own_tests_are_not_a_finding(self):
+        self.assertEqual(guard.check(Path(guard.__file__).resolve().parent), [])
 
     def test_missing_root_is_clean(self):
         self.assertEqual(guard.check(Path("/nonexistent/ventures")), [])

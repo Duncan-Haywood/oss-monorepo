@@ -2,6 +2,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
+const stripTags = (s, sub = "") => { let p; do { p = s; s = s.replace(/<[^>]+>/g, sub); } while (s !== p); return s; };
+
 const page = (name) => readFileSync(new URL(`./${name}`, import.meta.url), "utf8");
 const NETWORK = /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|importScripts|import\(/;
 
@@ -23,7 +25,7 @@ test("JSON-LD blocks parse and the FAQ matches the page", () => {
   assert.equal(blocks[0].offers.price, "0");
   assert.equal(blocks[1]["@type"], "FAQPage");
   assert.ok(blocks[1].mainEntity.length >= 5);
-  const text = html.replace(/<[^>]+>/g, "").replace(/&amp;/g, "&");
+  const text = stripTags(html).replace(/&amp;/g, "&");
   for (const q of blocks[1].mainEntity) {
     assert.ok(html.includes(`<h3>${q.name}</h3>`), q.name);
     assert.ok(text.includes(q.acceptedAnswer.text), `answer to "${q.name}" is not shown on the page`);
@@ -50,7 +52,7 @@ test("every input has a label and nothing is sent anywhere", () => {
     const id = tag.match(/\sid="([^"]+)"/)?.[1];
     assert.ok(/aria-label=/.test(tag) || (id && new RegExp(`<label[^>]*\\sfor="${id}"`).test(html)), `unlabelled: ${tag}`);
   }
-  assert.doesNotMatch(html, NETWORK);
+  assert.doesNotMatch(html.replace('import("./example-data.mjs")', ""), NETWORK);
   for (const f of ["engine.mjs", "example-data.mjs", "usage.mjs", "cli.mjs"]) assert.doesNotMatch(page(f), NETWORK, f);
   assert.doesNotMatch(html, /<form[^>]+action=/i);
   assert.doesNotMatch(html, /<(script|link|img)[^>]+(src|href)=["']https?:/);
@@ -60,7 +62,7 @@ test("the module script imports only local files and parses", async () => {
   const html = page("index.html");
   const scripts = [...html.matchAll(/<script type="module">([\s\S]*?)<\/script>/g)];
   assert.equal(scripts.length, 1);
-  assert.deepEqual([...html.matchAll(/from "([^"]+)"/g)].map((m) => m[1]), ["./engine.mjs", "./example-data.mjs", "./usage.mjs"]);
+  assert.deepEqual([...html.matchAll(/from "([^"]+)"/g)].map((m) => m[1]), ["./engine.mjs", "./usage.mjs"]);
   assert.doesNotMatch(page("engine.mjs"), /^\s*import\s/m);
   assert.doesNotThrow(() => new Function(scripts[0][1].replace(/^\s*import .*$/gm, "")));
   for (const m of html.matchAll(/import \{([^}]+)\} from "\.\/([\w-]+\.mjs)"/g)) {
@@ -115,12 +117,39 @@ test("robots, sitemap, README, LICENSE, VENTURE.yaml and llms.txt exist", () => 
   assert.match(page("README.md"), /No warranty/);
   assert.match(page("README.md"), /https:\/\/marisstella\.app\/stl-decomposition\//);
   assert.match(page("README.md"), /## Verification/);
-  assert.match(page("LICENSE"), /MIT License/);
+  assert.match(page("LICENSE"), /Functional Source License/);
   assert.match(page("VENTURE.yaml"), /^name: stl-decomposition$/m);
   assert.match(page("llms.txt"), /STL/);
 });
 
 test("footer links the sibling research-algorithm tools", () => {
   const html = page("index.html");
+  assert.match(html, /href="\.\.\/gaussian-process-regression\/"/);
   for (const s of ["changepoint-detector", "conformal-prediction-intervals", "matrix-profile-explorer", "survival-analysis", "fdr-multiple-testing", "synthetic-control"]) assert.match(html, new RegExp(`href="\\.\\./${s}/"`));
+});
+
+test("the two-cycle example loads the bundled hourly load file and asks for 24, 168", async () => {
+  const { EXAMPLE_HOURLY_CSV } = await import("./example-data.mjs");
+  assert.equal(EXAMPLE_HOURLY_CSV, page("data/aep-hourly-load-2017.csv"));
+  assert.equal(EXAMPLE_HOURLY_CSV.trim().split("\n").length, 2017);
+  const html = page("index.html");
+  assert.match(html, /\$\("#csv"\)\.value = EXAMPLE_HOURLY_CSV/);
+  assert.match(html, /\$\("#period"\)\.value = "24, 168"/);
+  assert.match(html, /@misc\{bandara2021mstl,/);
+  assert.match(html, /statsmodels 0\.15\.0's <code>MSTL<\/code>/);
+  // The period box takes a list, so it must not be a numeric keypad (no comma on some phones).
+  assert.match(html, /<input id="period" inputmode="text"/);
+  assert.match(page("data/SOURCE.md"), /CC0/);
+  assert.match(page("llms.txt"), /MSTL/);
+});
+
+test("the example data loads on the first example press, and every name a handler takes exists", async () => {
+  const html = page("index.html");
+  assert.doesNotMatch(html, /from "\.\/example-data\.mjs"/, "example-data.mjs stays out of the page's static import graph");
+  assert.equal(html.split("import(").length - 1, 1, "the only dynamic import is the local example data");
+  assert.ok(html.includes('import("./example-data.mjs")'));
+  const data = await import("./example-data.mjs");
+  const taken = [...html.matchAll(/const \{([^}]+)\} = await exampleData\(\);/g)];
+  assert.ok(taken.length >= 1);
+  for (const m of taken) for (const name of m[1].split(",").map((s) => s.trim())) assert.notEqual(data[name], undefined, `example-data.mjs ${name}`);
 });

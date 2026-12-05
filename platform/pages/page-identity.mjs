@@ -15,11 +15,27 @@ const SKIP = new Set(['404.html', 'offline.html']);
 // whole question, up to 246 characters; the ceiling stops that coming back.
 export const MAX_TITLE_LENGTH = 130;
 
+/** `s` with every match of `re` removed, repeated until none remain, so a removal cannot splice a new match together. */
+function removeAll(s, re) {
+  let prev;
+  do {
+    prev = s;
+    s = s.replace(re, '');
+  } while (s !== prev);
+  return s;
+}
+
+/** Scripts, templates and comments, removed until none remain (a removal cannot splice a new one together). */
 export function stripNonMarkup(html) {
-  return html
-    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, '')
-    .replace(/<template\b[^>]*>[\s\S]*?<\/template>/gi, '')
-    .replace(/<!--[\s\S]*?-->/g, '');
+  let s = html;
+  let prev;
+  do {
+    prev = s;
+    s = removeAll(s, /<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/gi);
+    s = removeAll(s, /<template\b[^>]*>[\s\S]*?<\/template\b[^>]*>/gi);
+    s = removeAll(s, /<!--[\s\S]*?--!?>/g);
+  } while (s !== prev);
+  return s;
 }
 
 export function titleOf(html) {
@@ -57,7 +73,7 @@ export function checkPageIdentity(pages) {
 
 function h1TextOf(html) {
   const m = /<h1[^>]*>([\s\S]*?)<\/h1>/i.exec(stripNonMarkup(html));
-  return m ? m[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim() : '';
+  return m ? removeAll(m[1], /<[^>]+>/g).replace(/\s+/g, ' ').trim() : '';
 }
 
 /**
@@ -107,8 +123,12 @@ export async function fixPostTitleClashes(site, { log = () => {} } = {}) {
  *  a time (a built site is ~8,500 pages, 1.1 GB), and the Map is filled in
  *  walk order, so callers see the same keys in the same order as a serial
  *  read (docs/history/pages-build-perf-2026-11-11-identity-preload-reads.md). */
-export async function loadPages(site) {
+export async function loadPages(site, { cache = null } = {}) {
   const pages = new Map();
+  // `cache` (relative path -> text) holds pages a caller already read, so
+  // check.mjs does not read the whole site twice. Order still comes from this
+  // walk, so callers see the same keys in the same order either way.
+  const read = (rel) => cache?.get(rel) ?? readFileSync(path.join(site, rel), 'utf8');
   // Sync reads, one after another: faster than 32 promise reads in flight on
   // ~8,800 mostly small pages, and nothing runs beside this pass
   // (docs/history/pages-build-perf-2026-11-12-share-identity-preload-sync.md).
@@ -117,7 +137,7 @@ export async function loadPages(site) {
     for (const e of readdirSync(dir, { withFileTypes: true })) {
       const rel = prefix ? `${prefix}/${e.name}` : e.name;
       if (e.isDirectory()) go(path.join(dir, e.name), rel);
-      else if (e.name.endsWith('.html')) pages.set(rel, readFileSync(path.join(site, rel), 'utf8'));
+      else if (e.name.endsWith('.html')) pages.set(rel, read(rel));
     }
   }
   go(site, '');

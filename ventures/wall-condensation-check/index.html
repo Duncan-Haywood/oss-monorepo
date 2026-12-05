@@ -69,7 +69,7 @@
 
   <section class="card">
     <h2>Layers, inside to outside</h2>
-    <p class="note">One layer per line: <code>name, R-value of the layer, permeance of the layer</code>. Paint and membranes have R 0. Vented cladding counts as outside air, so leave it out or give it a very high perm.</p>
+    <p class="note">One layer per line: <code>name, R-value of the layer, permeance of the layer</code> (or with semicolons and decimal commas: <code>Gypsum;0,06;2860</code>). Paint and membranes have R 0. Vented cladding counts as outside air, so leave it out or give it a very high perm.</p>
     <div class="row">
       <div><label for="libraryPick">Add a typical layer (rounded values; replace with your product's data)</label><select id="libraryPick"></select></div>
       <div style="flex:0 0 auto"><button type="button" class="secondary" id="add-layer">Add layer</button></div>
@@ -97,11 +97,11 @@
     <div class="big" id="big"></div>
     <div id="report-findings"></div>
     <h3 id="chart-title">Pressure profile</h3>
-    <div class="scroll" id="chart"></div>
+    <div class="scroll" id="chart" data-phone-scroll-ok></div>
     <h3>Moisture lying at each interface at month end, g/m²</h3>
-    <div class="scroll"><table id="month-table"><thead></thead><tbody></tbody></table></div>
+    <div class="scroll"><table id="month-table" class="stack"><thead></thead><tbody></tbody></table></div>
     <h3>Layers</h3>
-    <div class="scroll"><table id="layer-table"><thead><tr><th>Layer</th><th class="n">R (IP)</th><th class="n">RSI</th><th class="n">Perm</th></tr></thead><tbody></tbody></table></div>
+    <div class="scroll"><table id="layer-table" class="stack"><thead><tr><th>Layer</th><th class="n">R (IP)</th><th class="n">RSI</th><th class="n">Perm</th></tr></thead><tbody></tbody></table></div>
     <button type="button" id="download">Download CSV</button>
   </section>
 
@@ -137,8 +137,8 @@
     <p><strong>Best-effort hosting, no SLA.</strong> These tools are free, experimental, and may be slow, broken, moved, or taken offline without notice. We do not promise uptime, backups of anything you type, or that a URL will keep working. Do not use this as a system of record — nothing you enter is saved anywhere.</p>
     <p>Everything runs in your browser. Your numbers are never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>wall_checked</code>, <code>example_loaded</code>, <code>report_downloaded</code>) are counted only in local storage on your device, never with any of your data, and are switched off by Do Not Track.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
-    <p>Sizing the heating and cooling? The <a href="../hvac-load-calc/">HVAC load calculator</a> works room by room from the same layers. The research behind this tool: <a href="../../research/house-dewpoint/">house-dewpoint</a>. Guide: <a href="will-my-wall-condense.html">will my wall condense? A worked example</a>.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p>Sizing the heating and cooling? The <a href="../hvac-load-calc/">HVAC load calculator</a> works room by room from the same layers. Want the dew point of a room's air from a wet bulb or at altitude? The <a href="../psychrometric-calculator/">psychrometric calculator</a> works it out from any two readings. The research behind this tool: <a href="../../research/house-dewpoint/">house-dewpoint</a>. Guide: <a href="will-my-wall-condense.html">will my wall condense? A worked example</a>.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">

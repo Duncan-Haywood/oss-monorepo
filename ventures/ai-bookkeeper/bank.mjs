@@ -51,10 +51,28 @@ const DAY_FIRST_HEADER = /^(дата операции|расход|приход|
 // The delimiter is the one that splits most of the first lines into the same
 // number of fields, so a one-line preamble ("Account summary") or a prose line
 // with a comma above the header does not decide it. The comma wins ties.
+// A delimiter that splits some line into two or more known column names (a header)
+// beats one that does not: US Bank's card export writes `Date,Transaction,Name,Memo,Amount`
+// with five semicolons in every memo ("2426...; 05411; ; ; ;"), and the semicolon,
+// splitting each data line into one more field, outvoted the comma and read 0 rows.
+let HEADER_WORDS = null;
+function headerHits(lines, d) {
+  HEADER_WORDS ??= new Set(Object.values(ALIASES).flat().map((w) => w.toLowerCase()));
+  let best = 0;
+  for (const l of lines) {
+    const cells = l.split(d).map((c) => c.trim().replace(/^"|"$/g, "").trim().toLowerCase());
+    if (cells.length < 2) continue;
+    best = Math.max(best, cells.filter((c) => c && HEADER_WORDS.has(c)).length);
+  }
+  return best;
+}
 function pickDelimiter(s) {
   const lines = s.split(/\r\n|\r|\n/).filter((l) => l.trim() !== "").slice(0, 20);
+  const hits = new Map([",", ";", "\t", "|"].map((d) => [d, headerHits(lines, d)]));
+  const withHeader = [...hits].filter(([, h]) => h >= 2).map(([d]) => d);
   let best = ",", bestScore = -1;
   for (const d of [",", ";", "\t", "|"]) {
+    if (withHeader.length && !withHeader.includes(d)) continue;
     const freq = new Map();
     for (const l of lines) { const n = l.replace(/"[^"]*"/g, "").split(d).length; if (n > 1) freq.set(n, (freq.get(n) ?? 0) + 1); }
     let score = 0;
@@ -165,8 +183,8 @@ export function parseDate(v, dayFirst = false) {
   const s = asciiDigits(v).trim().replace(/^(?:mon|tue|wed|thu|fri|sat|sun)[a-z]*\.?,?\s+/i, "").replace(/^(\d{1,2})(?:st|nd|rd|th)\b/i, "$1").replace(/^(\d{1,2})([A-Za-z]{3})(\d{2,4})\b/, "$1 $2 $3").replace(/^(\d{1,2})\.\s*(?=\p{L})/u, "$1 ").replace(/^(\d{1,2}) de (\p{L}+) de (\d)/u, "$1 $2 $3");
   let y, m, d, x;
   if ((x = s.match(/^(\d{4})(\d{2})(\d{2})(?!\d)/))) [y, m, d] = [+x[1], +x[2], +x[3]];
-  else if ((x = s.match(/^(\d{4})[-/.:](\d{1,2})[-/.:](\d{1,2})/))) [y, m, d] = [+x[1], +x[2], +x[3]];
-  else if ((x = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})/))) {
+  else if ((x = s.match(/^(\d{4})[-/.:](\d{1,2})[-/.:](\d{1,2})(?!\d)/))) [y, m, d] = [+x[1], +x[2], +x[3]];
+  else if ((x = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})(?!\d)/))) {
     [m, d] = dayFirst ? [+x[2], +x[1]] : [+x[1], +x[2]];
     y = fullYear(+x[3]);
   } else if ((x = s.match(/^(\d{1,2})[ -](\p{L}{3}\p{L}*)\.?[ ,-]+(\d{2,4})/u))) {
@@ -188,23 +206,48 @@ export function parseDate(v, dayFirst = false) {
   return dt.toISOString().slice(0, 10);
 }
 
+// alias -> [[key, its first position in that key's list], ...], built on first use.
+let ALIAS_RANKS = null;
+function aliasRanks() {
+  const m = new Map();
+  for (const [k, list] of Object.entries(ALIASES)) list.forEach((a, rank) => {
+    const hits = m.get(a) ?? [];
+    if (!hits.some(([key]) => key === k)) hits.push([k, rank]);
+    m.set(a, hits);
+  });
+  return m;
+}
+
+// Each key takes the cell holding its earliest-listed alias, at that cell's first position:
+// what scanning the normalised row for each alias in turn (h.indexOf) finds, in one pass
+// over the cells. Exported with ALIASES for the test that pins the two together.
+export function aliasColumns(h) {
+  ALIAS_RANKS ??= aliasRanks();
+  const best = Object.fromEntries(Object.keys(ALIASES).map((k) => [k, [Infinity, -1]]));
+  for (let i = 0; i < h.length; i++) {
+    const hits = ALIAS_RANKS.get(h[i]);
+    if (hits) for (const [k, rank] of hits) if (rank < best[k][0]) best[k] = [rank, i];
+  }
+  return Object.fromEntries(Object.keys(ALIASES).map((k) => [k, best[k][1]]));
+}
+export { ALIASES as COLUMN_ALIASES };
+
 const norm = (h) => String(h).trim().toLowerCase().replace(/_/g, " ").replace(/\s+/g, " ").replace(/^"|"$/g, "").replace(/^#/, "");
 
 export function detectColumns(header) {
   const h = header.map(norm);
-  const find = (key) => {
-    for (const a of ALIASES[key]) { const i = h.indexOf(a); if (i !== -1) return i; }
-    return -1;
-  };
-  const cols = Object.fromEntries(Object.keys(ALIASES).map((k) => [k, find(k)]));
+  const cols = aliasColumns(h);
   // A currency code after the column name ("Amount USD", "Betrag EUR",
   // "Balance GBP", "Debit CAD") names the same column as the bare word.
   // Also "Amount in EUR", "Betrag in EUR", "Amount, EUR" and "Amount - EUR".
   const CCY = /^(.+?)[\s,:\-–]*(?:\bin\b\s*)?[(\[]?\s*(?:in\s+)?[a-z]{3}\s*[)\]]?$/;
+  // The pattern is matched once per cell, not once per cell per key.
+  let ccy = null;
   for (const k of ["amount", "debit", "credit", "balance"]) {
     if (cols[k] !== -1) continue;
+    ccy ??= h.map((x) => CCY.exec(x));
     cols[k] = h.findIndex((x, i) => {
-      const m = CCY.exec(x);
+      const m = ccy[i];
       // "Paid In (GBP)", "Money in GBP": the pattern's optional "in" ate the name's own last word
       return m && (ALIASES[k].includes(m[1]) || ALIASES[k].includes(m[1] + " in")) && !Object.values(cols).includes(i);
     });
@@ -452,9 +495,12 @@ function inferHeaderless(rows) {
 export function sniffBank(rows) {
   { const h = headerlessLayout(rows); if (h) return h.bank; }
   for (const r of rows.slice(0, 12)) {
-    const h = r.map(norm).join("|");
+    // A file saved back out of pandas or R carries an unnamed index column first (",Details,Posting Date,...").
+    const h = r.map(norm).join("|").replace(/^\|(?=[a-z])/, "");
     if (/^details\|posting date\|description\|amount\|type\|balance/.test(h)) return "chase-checking";
     if (/^transaction date\|post date\|description\|category\|type\|amount/.test(h)) return "chase-card";
+    // Chase's business card puts the last four digits of each cardholder's card first (six real downloads, 2026-11-14).
+    if (/^card\|transaction date\|post date\|description\|category\|type\|amount/.test(h)) return "chase-business-card";
     if (/^account type\|account number\|transaction date\|cheque number\|description 1\|description 2\|cad\$/.test(h)) return "rbc";
     if (/^bank account\|date\|narrative\|debit amount\|credit amount\|balance/.test(h)) return "westpac";
     if (/^date\|amount\|account number\|\|transaction type\|transaction details\|balance/.test(h)) return "nab";
@@ -476,6 +522,16 @@ export function sniffBank(rows) {
     // Aggregator exports (headers from memory): Mint writes Description (cleaned), Original Description, unsigned Amount and a debit/credit Transaction Type; Monarch writes Merchant, Original Statement and a signed Amount.
     if (/^date\|description\|original description\|amount\|transaction type\|category\|account name/.test(h)) return "mint";
     if (/^date\|merchant\|category\|account\|original statement\|notes\|amount/.test(h)) return "monarch";
+    // Rocket Money (formerly Truebill) writes every account in one file, money out as a positive Amount and
+    // refunds and deposits as negative, on cards and checking alike (a real business Amex export read
+    // 2026-11-14, eval/aggregator-exports.mjs: 944 of 958 lines positive, the 14 negative ones airline and
+    // hotel refunds; two other projects' test files agree). Before, a card's spend was booked as income.
+    if (/^date\|original date\|account type\|account name\|account number\|institution name\|name\|custom name\|amount\|description\|category/.test(h)) return "rocket-money";
+    // Copilot Money writes the same way round: money out positive, income and refunds negative, plus a
+    // "type" of regular, income or internal transfer (two real exports read 2026-11-15,
+    // eval/aggregator-exports.mjs: one household's 1,876 lines had every sign read backwards, the
+    // other was named Amex; two other projects' test files carry the same header).
+    if (/^date\|(name|description)\|amount\|(status\|)?category\|parent category\|/.test(h)) return "copilot-money";
     if (/^date\|description\|type\|amount\|current balance\|status/.test(h)) return "sofi";
     if (/^transferwise id\|date\|(date time\|)?amount\|currency\|description/.test(h)) return "wise";
     if (/^transaction date\|posted date\|card no\.\|description\|category\|debit\|credit/.test(h)) return "capital-one";
@@ -497,6 +553,10 @@ export function sniffBank(rows) {
     // Ramp lists card spend as positive amounts, under a "user transaction time" column.
     if (/^(id\|)?user transaction time\|/.test(h)) return "ramp";
     if (/^date\|transaction\|name\|memo\|amount/.test(h)) return "us-bank";
+    // A layout several US credit unions' online banking writes (read 2026-11-14 on real downloads from
+    // credit unions in New Mexico and Oregon and on test files in four other projects): Posting Date,
+    // Effective Date, a Debit/Credit Transaction Type, a signed Amount, a Balance, an Extended Description.
+    if (/^(transaction id\|)?posting date\|effective date\|transaction type\|amount\|check number\|reference number\|description\|/.test(h)) return "credit-union";
     if (/^date\|time\|amount\|type\|description/.test(h)) return "ally";
     if (/^transaction date\|clearing date\|description\|merchant\|category\|type\|amount \(usd\)/.test(h)) return "apple-card";
     if (/^transaction date\|transaction type\|sort code\|account number\|transaction description\|debit amount\|credit amount/.test(h)) return "lloyds";
@@ -529,12 +589,30 @@ export function sniffBank(rows) {
 // Card exports disagree on which sign is a charge (Amex lists charges as
 // positive, Chase as negative). The payment rows settle it: a payment lowers
 // what is owed, so charges carry the opposite sign.
+// +1 for a word that says money in, -1 for money out, 0 for anything else ("Sale", "Payment", "Fee").
+function sideWord(v) {
+  const w = String(v ?? "").trim().toLowerCase();
+  if (/^(deposit|credit|cr)$/.test(w)) return 1;
+  if (/^(withdrawal|debit|dr)$/.test(w)) return -1;
+  return 0;
+}
+
+// The type column's side words agree with the amounts' signs on at least 95% of at least five rows.
+function sidesAgree(out, sides) {
+  if (sides.size < 5) return false;
+  let ok = 0;
+  for (const [ix, w] of sides) if (Math.sign(out[ix].cents) === w) ok++;
+  return ok >= sides.size * 0.95;
+}
+
 function chargesArePositive(rows) {
   // "Payment thank you" style rows only appear on card statements. "Autopay"
   // and "online payment" also name a checking account's outgoing bill
   // payments, so they count only when most rows are positive, as a card
   // export with positive charges would be.
-  const strong = rows.filter((r) => /payment.*thank you|payment received|directpay|ach deposit internet transfer/i.test(r.desc));
+  // "DIRECTPAY" opens Discover's payment row ("DIRECTPAY FULL BALANCE"); inside a description it is a
+  // utility's bill-pay name on a checking account ("LIPA DIRECTPAY~ Future Amount", Ally, 2026-11-14).
+  const strong = rows.filter((r) => /payment.*thank you|payment received|^directpay|ach deposit internet transfer/i.test(r.desc));
   const weak = rows.filter((r) => /autopay|automatic payment|online payment|^(card |statement )?payment$/i.test(r.desc));
   let pay = strong;
   if (pay.length === 0 && weak.length > 0 && rows.filter((r) => r.cents > 0).length >= rows.length * 0.7) pay = weak;
@@ -873,7 +951,7 @@ function tradeSignsAgree(out, rows, hdr) {
   return agree > 0;
 }
 
-export function readStatement(text, { dayFirst, decimalComma, invert, year, onlyAccount } = {}) {
+export function readStatement(text, { dayFirst, decimalComma, invert, year, onlyAccount, ocr } = {}) {
   // Classic-Mac files end lines with a bare CR; the line-based readers split on \n.
   text = String(text ?? "").replace(/\r(?!\n)/g, "\n");
   const dfGiven = dayFirst !== undefined, dcGiven = decimalComma !== undefined;
@@ -910,20 +988,28 @@ export function readStatement(text, { dayFirst, decimalComma, invert, year, only
       return { rows: [], problems: ["This is a crypto account history (Timestamp, Balance, Amount and Currency columns holding coins such as BTC), not a cash statement: the amounts are coin units, not dollars. Export the transaction report with USD totals or the bank's own file instead."], columns: null };
   }
   // A header-less file with a few lines of account summary above the data: drop leading rows until the rest has a layout.
-  const hasHeader = (r) => { if (r.length < 2) return false; const c = detectColumns(r); return c.date !== -1 && (c.amount !== -1 || c.debit !== -1 || c.credit !== -1); };
+  // Whether a row names a date and an amount column, worked out once per row: a file with no
+  // header asks it of every row three times below (nothing changes a row's cells in between).
+  const namesMemo = new Map();
+  const namesColumns = (r) => {
+    let v = namesMemo.get(r);
+    if (v === undefined) { const c = detectColumns(r); v = c.date !== -1 && (c.amount !== -1 || c.debit !== -1 || c.credit !== -1); namesMemo.set(r, v); }
+    return v;
+  };
+  const hasHeader = (r) => r.length >= 2 && namesColumns(r);
   if (!rows.some(hasHeader) && !headerlessLayout(rows)) {
     for (let k = 1; k <= Math.min(10, rows.length - 2); k++) {
       if (headerlessLayout(rows.slice(k))) { rows.splice(0, k); problems.push(`${k} line${k === 1 ? "" : "s"} above the first transaction ${k === 1 ? "was" : "were"} skipped as a preamble.`); break; }
     }
   }
-  if (!rows.some((r) => { if (r.length < 2) return false; const c = detectColumns(r); return c.date !== -1 && (c.amount !== -1 || c.debit !== -1 || c.credit !== -1); }) && !headerlessLayout(rows)) {
-    const t = readStatementText(text, { dayFirst, decimalComma, year });
+  if (!rows.some(hasHeader) && !headerlessLayout(rows)) {
+    const t = readStatementText(text, { dayFirst, decimalComma, year, ocr });
     if (t.rows.length) { if (invert === true) for (const x of t.rows) x.cents = -x.cents; return t; }
     if (t.problems.length) return t;
   }
   if (rows.length < 2 && !(rows.length === 1 && headerlessLayout(rows))) return { rows: [], problems: ["The file has no data rows."], columns: null };
   const bank = sniffBank(rows);
-  let headerAt = rows.findIndex((r) => { const c = detectColumns(r); return c.date !== -1 && (c.amount !== -1 || c.debit !== -1 || c.credit !== -1); });
+  let headerAt = rows.findIndex(namesColumns);
   let columns, first;
   // A header wider than every data row (Danske's Lithuanian export names 12 columns and writes 10):
   // the header's positions are wrong, so drop it and find the columns from the cells.
@@ -980,6 +1066,12 @@ export function readStatement(text, { dayFirst, decimalComma, invert, year, only
   // RBC puts a US-dollar movement in its own USD$ column and leaves CAD$ blank.
   const rbcUsd = bank === "rbc" ? hdr.indexOf("usd$") : -1;
   if (bank === "monzo") columns.desc = hdr.indexOf("name");
+  // Monarch: the bank's own text ("Original Statement") is read, not Monarch's cleaned Merchant, which
+  // folds "KROGER FUEL #3532" and "KROGER #532" into one "Kroger" and "EXXON 7-ELEVEN" into "7-Eleven".
+  // On a real 2025 Monarch export (eval/aggregator-exports.mjs, 502 scored lines) the learning loop went
+  // 88.2% to 91.0% right and 10.2% to 6.8% wrong. A row with no statement text keeps the Merchant.
+  const monarchMerchant = bank === "monarch" && hdr.indexOf("original statement") !== -1 ? columns.desc : -1;
+  if (monarchMerchant !== -1) columns.desc = hdr.indexOf("original statement");
   // Cash App: the fee sits in its own column, so the net amount is what moved.
   // The payee column beats the free-text note.
   // PayPal activity: the Net column is what moved the balance (Gross less Fee); only Completed rows count.
@@ -997,10 +1089,12 @@ export function readStatement(text, { dayFirst, decimalComma, invert, year, only
     columns.desc = hdr.indexOf("notes");
   }
   if (bank === "cash-app") { columns.amount = hdr.indexOf("net amount"); columns.desc = hdr.indexOf("notes"); }
-  // Mercury lists Pending, Failed and Cancelled rows beside Sent ones.
+  // Mercury lists Pending, Failed and Cancelled rows beside Sent ones (on one real LLC download, 197
+  // of 372 rows were Failed card charges that never moved money). "Received" is read as booked: an
+  // onboarding sample in Mercury's layout marks every deposit that way.
   // Venmo lists Pending and Cancelled payments, and its balance rows have no date.
   const stateCol = bank === "revolut" ? hdr.indexOf("state") : bank === "mercury" || bank === "paypal" || bank === "venmo" || bank === "cash-app" || bank === "sofi" || bank === "usaa" ? hdr.indexOf("status") : -1;
-  const okState = bank === "mercury" ? /^(sent|completed)$/i : bank === "cash-app" ? /^complete$/i : bank === "sofi" || bank === "usaa" ? /^posted$/i : bank === "venmo" ? /^(complete|issued)$/i : bank === "paypal" ? /^completed$/i : /^completed$/i;
+  const okState = bank === "mercury" ? /^(sent|completed|received)$/i : bank === "cash-app" ? /^complete$/i : bank === "sofi" || bank === "usaa" ? /^posted$/i : bank === "venmo" ? /^(complete|issued)$/i : bank === "paypal" ? /^completed$/i : /^completed$/i;
   // Any other export with a Status or State column (Chime, Brex, Bluevine and the like): skip
   // rows whose status is plainly not a booked transaction. Only that vocabulary is skipped, so
   // an unknown label such as "Settled" or "Cleared" keeps the row.
@@ -1023,22 +1117,38 @@ export function readStatement(text, { dayFirst, decimalComma, invert, year, only
   // Deutsche Bank style: one column for each side; the other party is the payee on money out, the payer on money in.
   const payeeOut = hdr.findIndex((x) => /^(beg(ue|ü)nstigter|zahlungsempf(ä|ae)nger\*in)$/.test(x)), payerIn = hdr.findIndex((x) => /^zahlungspflichtige(r|\*r)$/.test(x));
   // Mint, Monarch, Tiller and YNAB write every account into one file and name the account on each row.
-  const acctCol = hdr.findIndex((x) => /^(account name|account|account nickname)$/.test(x));
+  // Mercury's download does the same in "Source Account": one file can hold the checking account, a
+  // second checking account and the Mercury Credit card, whose autopay shows on both sides (two real
+  // LLC downloads, 2026-11-14), so it is split the same way.
+  const acctCol = hdr.findIndex((x) => /^(account name|account|account nickname|source account)$/.test(x));
   const accountNames = new Set();
   const memoCols = hdr.map((x, ix) => (/^(memo|notes?|comments?|remarks)$/.test(x) && ix !== columns.desc ? ix : -1)).filter((ix) => ix !== -1);
   const labelCols = ["reporting category", "category", "category name", "transaction type", "type"].map((n) => hdr.indexOf(n)).filter((ix) => ix !== -1 && ix !== columns.desc);
   const catCol = hdr.indexOf("category") !== -1 && hdr.indexOf("category") !== columns.desc ? hdr.indexOf("category") : -1;
+  // Mercury writes the owner's own category in "Category" and its merchant category in "Mercury
+  // Category" (Software, Restaurants, FinancialInstitutionsAndFees...). The owner's label wins; the
+  // merchant one is read only where the owner left the line blank.
+  const catCol2 = hdr.indexOf("mercury category");
   // The card network's merchant category: a four-digit code (Tinkoff's MCC, purchasing-card files) or its name.
   // The City of Toronto's PCard report calls them "Merchant Type" (the code) and "Merchant Type Description".
   // A code column wins over a name column; a "merchant category" column is read only when it is not the description.
+  // Oklahoma's county P-Card report spells it "MCC_DESCRPTION" in most months (eval/oklahoma-pcard.mjs).
   const mccCodeCol = hdr.findIndex((x, ix) => ix !== columns.desc && /^(mch\.)?(mcc|mcc code|mcc_code|mcc-code|merchant category code|merchant category code \(mcc\)|merchant category number|sic\/mcc code|mcc kod|код mcc|merchant type)$/.test(x));
-  const mccNameCol = mccCodeCol !== -1 ? -1 : hdr.findIndex((x, ix) => ix !== columns.desc && /^(mch\.)?(mcc description|merchant category|merchant category name|merchant category description|merchant type description|mcc name)$/.test(x));
+  const mccNameCol = mccCodeCol !== -1 ? -1 : hdr.findIndex((x, ix) => ix !== columns.desc && /^(mch\.)?(mcc description|mcc descrption|mcc desc|merchant category|merchant category name|merchant category description|merchant type description|mcc name)$/.test(x));
   const mccCol = mccCodeCol !== -1 ? mccCodeCol : mccNameCol;
   const idCol = hdr.findIndex((x) => /^(balance transaction id|transaction id|txn id|reference id)$/.test(x));
+  // Which card on a business account made the charge: Chase's business card writes the last four
+  // digits of each employee's card in a "Card" column, Brex "Card Last Four". Only the last four
+  // digits are kept, never a full number or a name.
+  const cardCol = hdr.findIndex((x, ix) => ix !== columns.desc && ix !== columns.amount && /^(card|card last four|card last 4|card last 4 digits|last 4 digits|last four digits|card no\.?|card number)$/.test(x));
   const dirCol = columns.amount !== -1 && drcrCol === -1 ? hdr.indexOf("to/from") : -1;
   // ICICI credit-card CSV: every amount is unsigned and BillingAmountSign says "CR" on a credit; blank is a charge.
   const billSignCol = columns.amount !== -1 && drcrCol === -1 ? hdr.indexOf("billingamountsign") : -1;
   const actionCol = bank === "schwab-brokerage" || bank === "fidelity" ? hdr.indexOf("action") : -1;
+  // A type column that names the side of each row (Ally's "Withdrawal"/"Deposit"): when it agrees with
+  // the signs, the signs are the bank's own and no inference may flip them.
+  const typeSideCol = columns.amount !== -1 ? ["type", "transaction type"].map((n) => hdr.indexOf(n)).find((ix) => ix !== -1 && ix !== columns.desc) ?? -1 : -1;
+  const sides = new Map();
   let tradesSkipped = 0, subtotals = 0;
   for (let i = first; i < rows.length; i++) {
     let r = rows[i];
@@ -1129,6 +1239,7 @@ export function readStatement(text, { dayFirst, decimalComma, invert, year, only
     }
     const balance = columns.balance !== -1 && String(r[columns.balance] ?? "").trim() !== "" ? parseCents(r[columns.balance], decimalComma) : null;
     let desc = String(r[columns.desc] ?? "").trim().replace(/\s+/g, " ");
+    if (!desc && monarchMerchant !== -1) desc = String(r[monarchMerchant] ?? "").trim().replace(/\s+/g, " ");
     if (hdr.includes("wallet txn id") && columns.desc === hdr.indexOf("activity")) desc = [desc, String(r[hdr.indexOf("comment")] ?? "").trim()].filter(Boolean).join(" ").replace(/\s+/g, " ");
     if (bank === "cash-app") {
       const who = String(r[hdr.indexOf("name of sender/receiver")] ?? "").trim();
@@ -1173,9 +1284,18 @@ export function readStatement(text, { dayFirst, decimalComma, invert, year, only
       else if (m === "from") cents = Math.abs(cents);
     }
     // The bank's or app's own category label (Chase, Capital One, Mint, Maybe): kept as a weak hint for the categorizer.
-    const bankCat = catCol === -1 ? "" : String(r[catCol] ?? "").trim().slice(0, 60);
-    const mcc = mccCol === -1 ? "" : String(r[mccCol] ?? "").trim().slice(0, 60);
-    out.push({ line: lineOf(i), date, desc, cents, balance: Number.isFinite(balance) ? balance : null, ...(bankCat ? { bankCat } : {}), ...(mcc ? { mcc } : {}) });
+    // Copilot Money marks money moved between the owner's own accounts with the type "internal transfer",
+    // whatever category it carries ("miscellaneous" on 680 lines of one real export): that type is the label.
+    const copilotTransfer = bank === "copilot-money" && typeSideCol !== -1 && /^internal transfer$/i.test(String(r[typeSideCol] ?? "").trim());
+    const bankCat = copilotTransfer ? "Internal Transfer" : ((catCol === -1 ? "" : String(r[catCol] ?? "").trim()) || (catCol2 === -1 ? "" : String(r[catCol2] ?? "").trim())).slice(0, 60);
+    let mcc = mccCol === -1 ? "" : String(r[mccCol] ?? "").trim().slice(0, 60);
+    // US Bank's card export has no MCC column but writes it into the memo after the
+    // reference number: "24269794038500527407893; 05411; ; ; ;" (a real download read
+    // 2026-11-14, eval/us-bank-exports.mjs: 05411 on grocers, 05542 on fuel, 05814 on fast food).
+    if (!mcc && mccCol === -1) for (const ix of memoCols) { const m = /^\s*\d{15,30}\s*;\s*0?(\d{4})\s*;/.exec(String(r[ix] ?? "")); if (m) { mcc = m[1]; break; } }
+    const card = cardCol === -1 ? "" : (/(\d{4})\D*$/.exec(String(r[cardCol] ?? "").trim()) ?? [])[1] ?? "";
+    if (typeSideCol !== -1) { const w = sideWord(r[typeSideCol]); if (w) sides.set(out.length, w); }
+    out.push({ line: lineOf(i), date, desc, cents, balance: Number.isFinite(balance) ? balance : null, ...(bankCat ? { bankCat } : {}), ...(mcc ? { mcc } : {}), ...(card ? { card } : {}) });
   }
   if (tradesSkipped) problems.push(`${tradesSkipped} brokerage buy/sell line${tradesSkipped === 1 ? " was" : "s were"} not booked: they move value between cash and securities. Dividends, interest, fees and transfers in the file are booked.`);
   else if (bank === "schwab-brokerage" && !out.length) problems.push("The file has the Schwab transactions header but no transaction rows (an empty period).");
@@ -1186,11 +1306,11 @@ export function readStatement(text, { dayFirst, decimalComma, invert, year, only
     problems.push("This looks like a payment processor's export (Gross, Fee and Net columns). Imported as a bank statement it books the Net only, so sales are understated and fees are missing. Use `payouts FILE` (the page's payout box) to book sales and fees separately.");
   let inferred = null;
   let flip = !!invert;
-  if (invert === undefined && out.every((r) => r.balance === null) && columns.amount !== -1) {
+  if (invert === undefined && out.every((r) => r.balance === null) && columns.amount !== -1 && drcrCol === -1 && !sidesAgree(out, sides)) {
     // Discover's header is distinctive and its export always lists charges as positive, so a
     // file with no recognisable payment row (a month of purchases only) still flips.
-    const pos = chargesArePositive(out) ?? (bank === "discover" || (bank === "amex" && hdr.includes("card member")) || bank === "ramp" || bank === "apple-card" || bank === "swisscard" ? true : null);
-    if (pos) { flip = true; inferred = "Charges were positive (the payment rows are negative), so signs were flipped."; }
+    const pos = bank === "rocket-money" || bank === "copilot-money" || (chargesArePositive(out) ?? (bank === "discover" || (bank === "amex" && hdr.includes("card member")) || bank === "ramp" || bank === "apple-card" || bank === "swisscard" ? true : null));
+    if (pos) { flip = true; inferred = bank === "rocket-money" ? "Rocket Money lists money out as positive amounts and refunds and deposits as negative, so signs were flipped." : bank === "copilot-money" ? "Copilot Money lists money out as positive amounts and income and refunds as negative, so signs were flipped." : "Charges were positive (the payment rows are negative), so signs were flipped."; }
     // A merchant category column means a card file, and a purchasing-card report (Toronto's PCard
     // report, Durham's procurement-card file) lists charges as positive and refunds as negative, with
     // no payment rows for the test above to find. Before this, a month of card spend was booked as income.
@@ -1247,7 +1367,7 @@ function inferLocale(dataRows, columns) {
   const span = (a) => (a.length > 1 ? Math.max(...a) - Math.min(...a) : 0);
   const decided = dayHi > 0 || monHi > 0;
   const compactDayFirst = !decided && asDay.length >= 4 && span(asDay) <= 45 && span(asMon) >= 90;
-  const allAmbiguous = !decided && dots === 0 && asDay.length >= 3 && new Set(asDay).size >= 2 && asDay.some((v, i) => v !== asMon[i]);
+  const allAmbiguous = !decided && dots === 0 && asDay.length >= 2 && new Set(asDay).size >= 2 && asDay.some((v, i) => v !== asMon[i]);
   return { dayFirst: (dayHi > 0 && monHi === 0) || (dayHi === 0 && monHi === 0 && dots > 0), compactDayFirst, allAmbiguous, decimalComma: comma > 0 && point === 0 };
 }
 

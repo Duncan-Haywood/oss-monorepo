@@ -15,7 +15,7 @@ function num(v, name, { min = 0, max = Infinity, fallback } = {}) {
   }
   const n = Number(v);
   if (!Number.isFinite(n)) throw new Error(`${name} must be a number`);
-  if (n < min || n > max) throw new Error(`${name} must be between ${min} and ${max}`);
+  if (n < min || n > max) throw new Error(`${name} must be ${max === Infinity ? `${min} or more` : min === -Infinity ? `${max} or less` : `between ${min} and ${max}`}`);
   return n;
 }
 const label = (r, d) => String(r.label || r.name || d).trim() || d;
@@ -110,7 +110,7 @@ export function auditDispute(input) {
 }
 
 export function money(n) {
-  return "$" + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+  return "$" + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 }).replace(/\.\d$/, (m) => m + "0");
 }
 
 // A plain dispute note built from the lines, for the user to edit; states figures and records, never a legal position.

@@ -16,23 +16,24 @@ test("index page carries the disclaimer, privacy line, financial-data note and s
 
 test("inputs have labels and nothing in the page or the code can send the file anywhere", () => {
   const html = page("index.html");
-  for (const id of ["file", "paste", "kind", "date-order", "year", "layout", "out-date", "decimal"]) assert.match(html, new RegExp(`<label for="${id}">`));
+  for (const id of ["file", "paste", "kind", "date-order", "year", "layout", "out-date", "decimal", "bf-format", "bf-acct", "bf-type", "bf-currency", "bf-routing", "bf-bid"]) assert.match(html, new RegExp(`<label for="${id}">`));
   const net = /fetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|importScripts|navigator\.serviceWorker/;
   assert.doesNotMatch(html, net);
-  for (const f of ["calc.mjs", "pdf-text.mjs", "pdf-parser.mjs", "inflate-browser.mjs", "usage.mjs"]) assert.doesNotMatch(page(f), net, f);
+  for (const f of ["calc.mjs", "bankfile.mjs", "pdf-text.mjs", "pdf-parser.mjs", "inflate-browser.mjs", "usage.mjs", "xlsx.mjs"]) assert.doesNotMatch(page(f), net, f);
 });
 
 test("the module scripts import only local files", () => {
   const html = page("index.html");
   const imports = [...html.matchAll(/from "([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual(imports.sort(), ["./calc.mjs", "./inflate-browser.mjs", "./usage.mjs"]);
+  assert.deepEqual(imports.sort(), ["./bankfile.mjs", "./calc.mjs", "./inflate-browser.mjs", "./ocr.mjs", "./usage.mjs", "./xlsx.mjs"]);
   assert.doesNotMatch(html, /<script[^>]+src=["']https?:/);
 });
 
-test("page states its limits plainly: no OCR, no real customer statements tested, layouts from memory", () => {
+test("page states its limits plainly: OCR is opt-in and checked, no real customer statements tested, layouts from memory", () => {
   const html = page("index.html");
   assert.match(html, /Not checked/);
-  assert.match(html, /No OCR/);
+  assert.match(html, /Only the reader is downloaded; your statement is read inside this tab/);
+  assert.match(html, /A row lost from the scan is never covered up/);
   assert.match(html, /None is a real customer.s statement/);
   assert.match(html, /written from memory of their public import help/);
 });
@@ -50,7 +51,7 @@ test("robots and sitemap let crawlers find the page", () => {
 
 test("usage events named on the page are the ones the code records", () => {
   const html = page("index.html");
-  for (const e of ["statement_read", "example_loaded", "csv_downloaded"]) {
+  for (const e of ["statement_read", "scan_read", "example_loaded", "csv_downloaded", "xlsx_downloaded", "statements_joined", "bank_file_downloaded"]) {
     assert.match(html, new RegExp(`record\\("${e}"\\)`));
     assert.match(html, new RegExp(`<code>${e}</code>`));
   }

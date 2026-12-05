@@ -55,7 +55,7 @@ export function FunnelPage() {
           </div>
         </dl>
         <p className="panel-desc muted">
-          Production builds bucket at 5m / 1h / 1d and align POS timestamps to Europe/Rome.
+          Numbers are daily totals for one store, by the store's local day (Europe/Rome unless the KPI API is started with another zone); hourly buckets are not built yet.
         </p>
       </section>
     </PortalShell>

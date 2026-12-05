@@ -18,7 +18,10 @@ book and page it was transcribed from.
 
 Files are unmodified GregoBase downloads (`download.php?id=N&format=gabc&elem=1`),
 except `te-deum.gabc` (header lines added, and `si(f)ne` corrected to `si(e)ne` as
-printed on p. 120*; see its `correction:` header).
+printed on p. 120*; see its `correction:` header) and `gregobase-1908/3427.gabc`
+(2026-11-14: the verse's last three notes `ni(ed) tas.(d)` corrected to `ni(fe) tas.(e)` as
+printed on p. [161], so the mode-7 alleluia ends on its final; `gregobase:` and
+`correction:` header lines added; `../eval/scan-check-verdicts.md`).
 Their headers carry the original transcribers. `chant-forge.test.mjs` parses
 every file here and checks the final against the `mode:` header.
 
@@ -29,6 +32,11 @@ whose `book:` header names the Graduale Romanum, Vatican edition, 1908): 17
 alleluias, 12 introits, 10 communions, 9 graduals, 6 tracts, 5 offertories and a
 few others. Pre-1929 source, CC0 transcription. `batch.test.mjs` and
 `node eval/batch-check.mjs` run the converter over them.
+
+`gregobase-1908/3670.gabc` (*Qui timetis*, gradual, mode 1, p. 398, transcriber Andrew Hinkley)
+was added on 2026-11-14, an unmodified download like the rest. It is the piece printed on leaf 424
+of the archive.org scan, the tilted page whose staves the reader could not find until pages were
+straightened (`../eval/deskew-check.md`), and it is in `../eval/scan-pages.json`. 60 files in all.
 
 ## Licence of the GregoBase files
 
@@ -58,7 +66,11 @@ earlier Te Deum file, kept as `te-deum-simple.gabc`, against the 1913 Liber Usua
 *tonus simplex*. There were no differences in 1,492 notes. So the 1974 Te Deum is the
 simple tone, a second Te Deum melody with its own pre-1929 source, not a garbled copy of
 the Roman tone. `scan-read-by-eye.test.mjs` fails if any of those files changes without
-a fresh reading. The current `te-deum.gabc` (the 1908 Roman tone) has not been read by eye.
+a fresh reading. Later the same day the current `te-deum.gabc` (the 1908 Roman tone, with
+its one scan correction) was read by eye against the 1908 Graduale, pp. 118*-121*: all 637
+notes match, quilismas, rhombi and liquescents included. Every corpus piece except the
+`gregobase-1908/` batch has now been read note by note, 2,129 notes in all, with no
+differences.
 
 Each file's header carries:
 
@@ -80,3 +92,22 @@ Rules:
   here before copying any of them (done for GregoBase above).
 - **Every piece must pass** `node ../cli.mjs piece.gabc`'s mode/final check, or
   the file must say why it doesn't (for example, a transposed final).
+
+## Scan-checked additions from the 1908 Graduale (added 2026-11-14)
+
+`gregobase-1908-checked/` holds twelve more unmodified GregoBase downloads (ids 3462, 3486, 3497,
+3523, 3606, 3650, 3727, 3831, 3905, 3912, 3948, 3949; transcriber Andrew Hinkley, CC0 per the
+GregoBase FAQ). They are every piece citing the 1908 Graduale among ids 3461-3999 with a
+liquescent ending a porrectus, fetched for `../eval/porrectus-liquescent-check.md`. Each was read
+against its page of the 1908 scan with `../eval/scan-check.mjs --manifest`: 2,030 notes agree, 5
+differ (not yet looked at). They sit in their own folder so the arrangement figures counted over
+`gregobase-1908/` (split, choir, three- and four-section reports) stay as published; a later
+session can fold them in and restate those figures together.
+
+## Liquescents on a staff line (added 2026-11-16)
+
+`gregobase-1908-hook/` holds fifteen more unmodified GregoBase downloads (ids 3463, 3484, 3488,
+3489, 3490, 3491, 3492, 3498, 3499, 3502, 3505, 3508, 3509, 3510, 3512; CC0 per the GregoBase FAQ):
+the first fifteen ids from 3463 in no earlier list that cite the 1908 Graduale and have a liquescent
+whose small note sits on a staff line, chosen by `../eval/hook-fresh.mjs` as the held-out list for
+`../eval/hook-on-line-check.md`. Kept in their own folder for the same reason as the folder above.

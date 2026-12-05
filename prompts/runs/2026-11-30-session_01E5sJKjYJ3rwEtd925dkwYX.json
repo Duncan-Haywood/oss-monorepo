@@ -1,0 +1,57 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01E5sJKjYJ3rwEtd925dkwYX",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [],
+  "started": null,
+  "ended": "2026-11-30T02:26:26Z",
+  "wall_minutes": null,
+  "tokens_in": null,
+  "tokens_out": null,
+  "cost_usd": null,
+  "tool_calls": null,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20546",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/edition_drift.py",
+      "issue": "Lists added lines only; it cannot tell where the paid edition is ahead (ventilation.mjs outline roofs, cli.mjs licence/roof-pitch), so each file needed a both-way diff before copying."
+    },
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets prints the useful 'Port first' line after a long table; it was the only free, ungated product work this run and is easy to miss."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/goals.md (Write about the work)",
+      "why": "No post: this was a port of fixes into the paid edition, and the sheathing page's FAQ figure was corrected in place. A post about it would have been thin.",
+      "did": "Updated the ROADMAP and the page copy instead",
+      "result": "page and test agree"
+    }
+  ],
+  "writeups": [
+    "ventures/residential-takeoff/apps/wall-framing-takeoff/ROADMAP.md (port entry)"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (all claimed); ideas inbox empty. Every bet's Next items wait on demand, so took edition_drift port work for bet #6. Paid app node --test: 1501 pass, 0 fail; 3 ported tests fail on old code. edition_drift: 1 file left (more-tools.mjs guide links, pages free-only).",
+  "corrections": [],
+  "redteam": null
+}

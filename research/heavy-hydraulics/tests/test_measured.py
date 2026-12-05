@@ -259,3 +259,135 @@ def test_asabe_fuel_reproduces_the_factsheet_worked_example():
     assert asabe_fuel_lph(x, 1665 / 2190, p_kw) / GAL_L == pytest.approx(5.397, abs=0.01)
     # no load at full throttle: 0.019 gal/h per rated hp
     assert asabe_fuel_lph(0.0, 1.0, HP_KW) == pytest.approx(0.019 * GAL_L)
+
+
+def test_part_stroke_eta_and_two_eta_breakeven():
+    """Milestone 6g: bilinear efficiency table and the two-efficiency break-even."""
+    from heavy_hydraulics.measured import (eta_table, part_stroke_eta, breakeven_rest_rate,
+                                           breakeven_rest_rate_two_eta)
+    rows = [{"temperature_c": "60", "pressure_bar": "100", "cap_12": "0.6", "cap_45": "0.8"},
+            {"temperature_c": "60", "pressure_bar": "200", "cap_12": "0.5", "cap_45": "0.9"},
+            {"temperature_c": "25", "pressure_bar": "100", "cap_12": "0.1", "cap_45": "0.2"}]
+    t = eta_table(rows, 60)
+    assert t[0] == pytest.approx([12 / 45, 1.0]) and t[1] == [100.0, 200.0]
+    assert part_stroke_eta(t, 1.0, 100) == pytest.approx(0.8)
+    assert part_stroke_eta(t, 1.0, 150) == pytest.approx(0.85)
+    assert part_stroke_eta(t, 0.05, 100) == pytest.approx(0.6)       # held below the smallest stroke
+    x = (12 / 45 + 1) / 2
+    assert part_stroke_eta(t, x, 200) == pytest.approx(0.7)
+    assert part_stroke_eta(t, 1.3, 400) == pytest.approx(0.9)        # clipped
+    # equal efficiencies reduce to 6b's formula, with m* = m* and p cancelling
+    a = breakeven_rest_rate(20, 5, 98, 1.2, 0.2332, 0.818)
+    b = breakeven_rest_rate_two_eta(20, 5, 130, 98, 1.2, 0.2332, 0.818, 0.818)
+    assert b == pytest.approx(a, rel=1e-12)
+    # a part-stroke penalty on load-sensing raises the threshold; none if open-centre burns more
+    assert breakeven_rest_rate_two_eta(20, 5, 130, 98, 1.2, 0.2332, 0.75, 0.84) > a
+    assert breakeven_rest_rate_two_eta(20, 60, 130, 98, 1.2, 0.2332, 0.84, 0.84) is None
+
+
+def test_pump_loss_fit_recovers_a_known_model_and_the_shortfall_formula():
+    from heavy_hydraulics.measured import fit_pump_loss, loss_model_eta, flat_hold_shortfall
+    true = (3.0, 0.02, 1e-4, 0.05)
+    fr = [12 / 45, 0.5, 0.75, 1.0]
+    ps = [50.0, 100.0, 150.0, 250.0]
+    grid = [[loss_model_eta(true, x, p) for x in fr] for p in ps]
+    got = fit_pump_loss((fr, ps, grid))
+    for a, b in zip(got, true):
+        assert a == pytest.approx(b, rel=1e-6, abs=1e-9)
+    assert loss_model_eta(true, 0.0, 150.0) == 0.0
+    # shortfall: A = 3 + 3 + 2.25 = 8.25 bar; b/600 * 219 * 8.25 * 0.1 / 0.144
+    assert flat_hold_shortfall(true, 150.0, 219.0, 0.2203, 0.1, 1.144) == pytest.approx(
+        0.2203 * 219 * 8.25 * 0.1 / (600 * 0.144))
+    with pytest.raises(ValueError):
+        flat_hold_shortfall(true, 150.0, 219.0, 0.2203, 0.1, 1.0)
+
+
+def test_continued_loss_modes_and_stroke_shortfall():
+    from heavy_hydraulics.measured import (continued_loss, stroke_shortfall, loss_model_eta,
+                                           part_stroke_eta)
+    true = (3.0, 0.02, 1e-4, 0.05)
+    fr = [12 / 45, 0.5, 0.75, 1.0]
+    ps = [50.0, 100.0, 150.0, 250.0]
+    tab = (fr, ps, [[loss_model_eta(true, x, p) for x in fr] for p in ps])
+    x0, p = fr[0], 150.0
+    l0 = x0 * p * (1 / part_stroke_eta(tab, x0, p) - 1)
+    # continuous at x0 in every mode, and equal to the table above it
+    for mode in ("flat", "anchored", "model"):
+        assert continued_loss(tab, 0.05, x0, p, mode, true) == pytest.approx(l0)
+        assert continued_loss(tab, 0.05, x0 - 1e-9, p, mode, true) == pytest.approx(l0, rel=1e-6)
+    # flat: loss proportional to stroke (efficiency held); anchored on an exact linear table = the model
+    assert continued_loss(tab, 0.05, x0 / 2, p, "flat") == pytest.approx(l0 / 2)
+    a = 3.0 + 0.02 * p + 1e-4 * p * p
+    assert continued_loss(tab, 0.05, 0.0, p, "anchored") == pytest.approx(a)
+    assert continued_loss(tab, 0.05, 0.1, p, "model", true) == pytest.approx(a + 0.05 * 0.1 * p)
+    with pytest.raises(ValueError):
+        continued_loss(tab, 0.05, 0.1, p, "nope")
+    g, s = stroke_shortfall([0.0, x0 / 2, x0, 0.9], [1, 1, 1, 1], x0)
+    assert g == pytest.approx(1.5 / 4) and s == pytest.approx(0.5)
+
+
+def test_idle_pump_power_and_idle_breakeven():
+    from heavy_hydraulics.measured import (idle_pump_power, idle_hours_per_work_hour,
+                                           breakeven_rest_rate_idle, breakeven_rest_rate_two_eta)
+    coef = (8.0, 0.01, 1e-3, 0.04)
+    p_oc, p_ls = idle_pump_power(coef, 100.0, 10.0, 200.0, 20.0, 2.0)
+    assert abs(p_oc - 100 * (10 + 8 + 0.1 + 0.1 + 0.4) / 600) < 1e-12
+    assert abs(p_ls - (200 * (8 + 0.2 + 0.4) + 40) / 600) < 1e-12
+    h_oc, h_ls = idle_pump_power(coef, 100.0, 10.0, 200.0, 20.0, 0.0, speed_ratio=0.5)
+    assert abs(h_oc - p_oc / 2) < 1e-12 and abs(h_ls - 200 * 8.6 / 1200) < 1e-12
+    assert idle_hours_per_work_hour(0.1, 0.1) == 0.1
+    assert abs(idle_hours_per_work_hour(0.5, 0.0) - 1.0) < 1e-12
+    # with no idle the formula is 6g's
+    m, ms, p, q, tau, b, el, eo = 20.0, 8.0, 130.0, 90.0, 1.2, 0.22, 0.75, 0.84
+    sm = b / 600 * q * ((p + m) / el - (p + ms) / eo)
+    assert abs(breakeven_rest_rate_idle(sm, tau, b, 3.0, 4.0, 0.0)
+               - breakeven_rest_rate_two_eta(m, ms, p, q, tau, b, el, eo)) < 1e-12
+    # idle hours where open-centre idles worse lower the threshold linearly
+    f1 = breakeven_rest_rate_idle(sm, tau, b, 3.0, 4.0, 0.5)
+    assert abs(f1 - (sm - b * 0.5) / 0.2) < 1e-12
+    assert breakeven_rest_rate_idle(sm, tau, b, 0.0, 100.0, 1.0) is None
+
+
+def test_gear_pump_point_recovers_a_known_pump():
+    from heavy_hydraulics.measured import gear_pump_point
+    V, c_leak, drag, eta_hm = 50.0, 0.02, 1.5, 0.8          # cm3/r, L/min per bar, kW at 0 bar, constant
+    rows = []
+    for n in (1000, 1100, 2000, 2100, 2200):
+        for p in (20, 230):
+            rows.append((51, "flow", p, n, V * n / 1000 - c_leak * p))
+        for p in (50, 100, 150, 230):
+            rows.append((51, "power", p, n, drag * n / 2000 + V * n / 1000 * p / 600 / eta_hm))
+    flow, power = gear_pump_point(rows, 51, 2150)
+    assert abs(flow(150) - (V * 2.15 - c_leak * 150)) < 1e-9
+    assert abs(power(0) - drag * 2150 / 2000) < 1e-9          # zero-pressure drag by extrapolation
+    assert abs(power(120) - (drag * 1.075 + V * 2.15 * 120 / 600 / eta_hm)) < 1e-9
+    assert abs(power(300) - (drag * 1.075 + V * 2.15 * 300 / 600 / eta_hm)) < 1e-9
+    try:
+        gear_pump_point(rows, 51, 3000)          # power curves are not extended
+        raise AssertionError("expected ValueError")
+    except ValueError:
+        pass
+
+
+def test_gear_pump_point_skip_short_drops_a_curve_not_drawn_at_the_speed():
+    from heavy_hydraulics.measured import gear_pump_point
+    V, eta_hm, drag = 44.0, 0.85, 1.2
+    rows = []
+    for n in (700, 800, 900, 1000, 1100, 2100):
+        for p in (7, 250):
+            rows.append((44, "flow", p, n, V * n / 1000 - 0.03 * p))
+        for p in (100, 150, 250):
+            if p == 250 and n < 1000:            # the rated curve starts at 1000 r/min, as Danfoss draws it
+                continue
+            rows.append((44, "power", p, n, drag * n / 2100 + V * n / 1000 * p / 600 / eta_hm))
+    try:
+        gear_pump_point(rows, 44, 850)
+        raise AssertionError("expected ValueError")
+    except ValueError:
+        pass
+    _, power = gear_pump_point(rows, 44, 850, skip_short=True)
+    assert abs(power(0) - drag * 850 / 2100) < 1e-9
+    assert abs(power(250) - (drag * 850 / 2100 + V * 0.85 * 250 / 600 / eta_hm)) < 1e-9
+    _, p_full = gear_pump_point(rows, 44, 2100)
+    _, p_skip = gear_pump_point(rows, 44, 2100, skip_short=True)
+    assert p_full(180) == p_skip(180)

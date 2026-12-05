@@ -15,14 +15,23 @@
 //      fraction, 0.05, and both readings are accepted);
 //      ValorLiquidoNfse = ValorServicos - PIS - COFINS - INSS - IR - CSLL - OutrasRetencoes
 //      - ISS retained (IssRetido 1) - DescontoIncondicionado - DescontoCondicionado;
-//      deductions plus the unconditional discount no more than ValorServicos.
+//      deductions plus the unconditional discount no more than ValorServicos;
+//   4. the rate (ABR-024): Aliquota within LC 116's national 2% to 5% band (iss-rate.mjs);
+//      ABR-025: where the ISS is due in a city whose own rate table is read (São Paulo, Rio de Janeiro),
+//      Aliquota against that city's rate for the service (iss-city-rates.mjs);
+//   5. the city's own service code (ABR-026): on a file issued by Rio de Janeiro's system,
+//      CodigoTributacaoMunicipio against Rio's Tabela de Códigos de Serviços on the file's date
+//      and against ItemListaServico (rio-service-codes.mjs).
 //      The ABRASF manual itself was not reachable from the build host; the formulas are as
 //      quoted from integration manuals that reproduce it (see README) and were then measured
 //      on the real files described there, which is where the tolerance rules come from.
 // An offline observation, not the municipality's acceptance, and not tax advice.
 
-import { checkAgainstAbrasf, rootsOf, ABRASF_NS, VERSIONS, SOURCE, cityProvider, providerSameAs, providerBase, CITY_COUNT } from "./abrasf-xsd.mjs";
+import { checkAgainstAbrasf, rootsOf, ABRASF_NS, VERSIONS, SOURCE, cityProvider, providerSameAs, providerBase, providerMulti, multiFor, rootNamespace, CITY_COUNT } from "./abrasf-xsd.mjs";
 import { checkBrazilId } from "./brazil.mjs";
+import { issRateProblem, lcSubitem } from "./iss-rate.mjs";
+import { cityRateProblem, CITIES } from "./iss-city-rates.mjs";
+import { rioCodeProblem, RIO } from "./rio-service-codes.mjs";
 import { parseCfdiXml } from "./cfdi-xml.mjs";
 import { UF_CODE } from "./nfe.mjs";
 import { GAPS, CHECK_DIGIT_EXCEPTIONS, COUNT } from "./ibge-municipios-data.mjs";
@@ -31,10 +40,9 @@ export { ABRASF_NS, SOURCE };
 const SCHEMA_RULES = new Set(["ABR-002", "ABR-003", "ABR-004", "ABR-005", "ABR-006"]);
 const finding = (rule, message, fix, path) => ({ rule, message, fix, path });
 
-export function looksLikeAbrasf(text) {
-  const head = String(text).slice(0, 8192);
-  return head.includes("abrasf.org.br/nfse.xsd") || head.includes("abrasf.org.br/ABRASF/arquivos/nfse.xsd") || /&lt;[A-Za-z]+[^&]*xmlns=&quot;http:\/\/www\.abrasf\.org\.br\/nfse\.xsd/.test(head);
-}
+// The sniffer lives in national-sniff.mjs so report.mjs can call it without loading this module.
+import { ABRASF_OWN_NS as OWN_NS } from "./national-sniff.mjs";
+export { looksLikeAbrasf } from "./national-sniff.mjs";
 
 // ---------- IBGE municipality codes ----------
 
@@ -92,11 +100,17 @@ const amt = (n, name) => { const v = txt(n, name); return v === "" ? 0 : cents(v
 // Many files wrap the ABRASF element: a SOAP envelope, a web service reply, an ERP's own
 // container, or the XML escaped as text inside a SOAP parameter. Find the first element in
 // the ABRASF namespace whose name a layout declares as a root, reading escaped XML once.
+const MISSPELT = "http:/www.abrasf.org.br/nfse.xsd";
 function findRoot(node, depth = 0) {
   const roots = new Set(VERSIONS.flatMap(rootsOf));
   for (const [n] of walk(node, "")) {
     if (n.ns === ABRASF_NS && roots.has(n.name)) return { root: n, wrapped: n !== node };
-    if (depth === 0 && !named(n).length && /^\s*</.test(n.text || "") && n.text.includes("abrasf.org.br/nfse.xsd")) {
+    // ABRASF's own 1.00 schema (and ISSIntegra's copy) misspells its namespace as
+    // "http:/www.abrasf.org.br/nfse.xsd"; a file in it that states a 2.x layout is far more
+    // likely a 2.x file with a typo (named as such below) than an ISSIntegra 1.00 file.
+    const multi = n.ns === MISSPELT && VERSIONS.includes(statedVersion(n)) ? "" : multiFor(n.name, n.ns)[0];
+    if (multi) return { root: n, wrapped: n !== node, multi };
+    if (depth === 0 && !named(n).length && /^\s*</.test(n.text || "") && (/abrasf\.org\.br\/(nfse|ABRASF\/arquivos)|www\.ginfes\.com\.br\/|issnetonline\.com\.br\/webserviceabrasf\/vsd\/|betha\.com\.br\/e-nota-contribuinte-ws/.test(n.text) || OWN_NS.test(n.text))) {
       try {
         const inner = findRoot(parseCfdiXml(n.text).root, 1);
         if (inner) return { ...inner, wrapped: true, escaped: true };
@@ -117,15 +131,16 @@ function statedVersion(root) {
 // The city whose web service takes the file: on an issued NFS-e the issuing body
 // (OrgaoGerador) or the provider's address; on an RPS, which carries no provider address,
 // the service's CodigoMunicipio (in practice the provider's city: an RPS is sent to the
-// provider's own city hall).
+// provider's own city hall). ISSNet 1.00 names the service's city MunicipioPrestacaoServico.
 function issuerCity(root) {
-  const order = [["OrgaoGerador", "CodigoMunicipio"], ["PrestadorServico", "Endereco"], ["Servico", "CodigoMunicipio"]];
+  const order = [["OrgaoGerador", "CodigoMunicipio"], ["PrestadorServico", "Endereco"], ["Servico", "CodigoMunicipio"], ["Servico", "MunicipioPrestacaoServico"]];
   for (const [parent, child] of order) {
     for (const [n, p] of walk(root, `/${root.name}`)) {
       if (n.name !== parent) continue;
       const holder = child === "Endereco" ? kid(n, "Endereco") : n;
-      const code = txt(holder, "CodigoMunicipio");
-      if (/^\d{7}$/.test(code)) return { code, path: `${p}${child === "Endereco" ? "/Endereco" : ""}/CodigoMunicipio` };
+      const field = child === "Endereco" ? "CodigoMunicipio" : child;
+      const code = txt(holder, field);
+      if (/^\d{7}$/.test(code)) return { code, path: `${p}${child === "Endereco" ? "/Endereco" : ""}/${field}` };
     }
   }
   return null;
@@ -142,7 +157,7 @@ function checkIds(root, base, out) {
     }
   }
   for (const [n, p] of walk(root, base)) {
-        for (const field of ["CodigoMunicipio", "MunicipioIncidencia", "CodigoMunicipioGerador"]) {
+        for (const field of ["CodigoMunicipio", "MunicipioIncidencia", "CodigoMunicipioGerador", "MunicipioPrestacaoServico"]) {
       const c = kid(n, field);
       if (!c || named(c).length || !c.text.trim()) continue;
       const code = c.text.trim();
@@ -215,6 +230,8 @@ function checkValues(root, base, out, notes) {
       const want = node === servico && node !== tot ? issCandidates(wantBase, aliq) : [...issCandidates(baseC, aliq), ...issCandidates(wantBase, aliq)];
       if (want.length && !want.some((w) => Math.abs(w - cents(iss)) <= 1)) out.push(finding("ABR-021", `ValorIss is ${iss}, but BaseCalculo ${money(node === servico && node !== tot ? wantBase : baseC)} x Aliquota ${aliq}% = ${money(want[0])}.`, "Recompute the ISS from the base and the rate (Aliquota is a percentage in layouts 2.x: 5.00 for 5%).", `${where}/ValorIss`));
     }
+    checkIssRate(root, n, parent, tot, servico, txt(tot, "Aliquota") ? totPath : p, out, notes);
+    if (parent) checkCityCode(root, n, parent, p, out, notes);
     const liqTxt = tot ? txt(tot, "ValorLiquidoNfse") : txt(n, "ValorLiquidoNfse");
     if (liqTxt && Number.isFinite(cents(liqTxt))) {
       const fed = ["ValorPis", "ValorCofins", "ValorInss", "ValorIr", "ValorCsll", "OutrasRetencoes"].map((k) => amt(n, k));
@@ -226,12 +243,74 @@ function checkValues(root, base, out, notes) {
   }
 }
 
+// ABR-024: the stated Aliquota against the national band (iss-rate.mjs: LC 116/2003 art. 8,
+// 2% to 5%, with 7.02, 7.05 and 16.01 allowed below 2%). Not judged: a Simples Nacional
+// provider (its rate follows its revenue band), a special regime (1 municipal micro-company,
+// 3 professional partnership, 5 MEI, 6 ME/EPP), ISS not due here (ExigibilidadeISS other
+// than 1; 1.00 NaturezaOperacao 3-6) and a zero rate.
+function checkIssRate(root, n, parent, tot, servico, p, out, notes) {
+  const aliq = txt(tot, "Aliquota") || txt(servico, "Aliquota");
+  if (!aliq || !Number.isFinite(Number(aliq)) || Number(aliq) === 0) return;
+  const decl = declaracao(n, root);
+  const sn = txt(decl, "OptanteSimplesNacional") === "1";
+  const reg = txt(decl, "RegimeEspecialTributacao");
+  const exig = txt(parent, "ExigibilidadeISS");
+  const nat = txt(decl, "NaturezaOperacao");
+  const why = sn ? "a Simples Nacional provider" : ["1", "3", "5", "6"].includes(reg) ? `RegimeEspecialTributacao ${reg}` : exig && exig !== "1" ? `ExigibilidadeISS ${exig}` : ["3", "4", "5", "6"].includes(nat) ? `NaturezaOperacao ${nat}` : "";
+  const item = lcSubitem(txt(parent, "ItemListaServico"));
+  // The competence month (2.x Competencia; 1.00 DataEmissao), for the 2029-2032 cuts.
+  const year = Number(rawDay(root, n).slice(0, 4));
+  const prob = issRateProblem({ rate: aliq, item, year });
+  if (!prob) {
+    // ABR-025: the city's own rate. The city is MunicipioIncidencia (2.x) where the file names
+    // one, else the city whose system issued the file.
+    if (why) return;
+    const city = txt(parent, "MunicipioIncidencia") || issuerCity(root)?.code || "";
+    const c = cityRateProblem({ city, rate: aliq, item, year });
+    if (c) out.push(finding("ABR-025", c.message, c.fix, `${p}/Aliquota`));
+    else if (CITIES[city] && item && !(year >= CITIES[city].years[0] && year <= CITIES[city].years[1])) notes.add(`Aliquota ${aliq}: ${CITIES[city].name}'s own rate table is read for ${CITIES[city].years.join("-")} competences only; not compared`);
+    return;
+  }
+  if (why && prob.kind === "low") { notes.add(`Aliquota ${aliq}: below the national 2% minimum, from ${why}; not judged (the band applies to the municipal rate, not this regime)`); return; }
+  out.push(finding("ABR-024", prob.message, prob.fix, `${p}/Aliquota`));
+}
+
+// The file's competence date as written (2.x Competencia; 1.00 DataEmissao).
+function rawDay(root, n) {
+  const decl = declaracao(n, root);
+  let dateNode = null;
+  for (const [m] of walk(root, "")) if (m === decl || (m.name === "InfNfse" && [...walk(m, "")].some(([x]) => x === n))) { dateNode = m; }
+  return txt(decl, "Competencia") || txt(decl, "DataEmissao") || txt(dateNode, "Competencia") || txt(dateNode, "DataEmissao");
+}
+// The same as YYYY-MM-DD (a month alone is read as its first day), or "".
+function fileDay(root, n) {
+  const d = rawDay(root, n).slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : /^\d{4}-\d{2}$/.test(d.slice(0, 7)) ? `${d.slice(0, 7)}-01` : "";
+}
+
+// ABR-026: Rio de Janeiro's own service code. CodigoTributacaoMunicipio is the issuing city's
+// code, so it is read where Rio's system issues the file (OrgaoGerador, the provider's address
+// or, on an RPS, the service's city), not where the ISS is due.
+function checkCityCode(root, n, parent, p, out, notes) {
+  const raw = txt(parent, "CodigoTributacaoMunicipio");
+  if (!raw || issuerCity(root)?.code !== RIO) return;
+  const item = lcSubitem(txt(parent, "ItemListaServico"));
+  const r = rioCodeProblem({ code: raw, item, day: fileDay(root, n) });
+  const at = `${p.slice(0, p.lastIndexOf("/"))}/CodigoTributacaoMunicipio`;
+  if (r?.message) out.push(finding("ABR-026", r.message, r.fix, at));
+  else if (r?.note) notes.add(r.note);
+}
+
 // ---------- entry ----------
 
 /** Check an ABRASF NFS-e file. Returns {findings, skipped, meta}. */
 export function checkAbrasf(text) {
   const findings = [], skipped = [];
-  const body = String(text).replace(/<!\[CDATA\[[\s\S]*?\]\]>|<!--[\s\S]*?-->/g, "");
+  let body = String(text);
+  for (let prev; prev !== body;) {
+    prev = body;
+    body = body.replace(/<!\[CDATA\[[\s\S]*?\]\]>|<!--[\s\S]*?-->/g, "");
+  }
   const amp = /&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/.exec(body);
   if (amp) {
     const line = body.slice(0, amp.index).split("\n").length;
@@ -258,13 +337,29 @@ export function checkAbrasf(text) {
     }
   }
   if (!found) {
-    return { findings: [finding("ABR-001", `No ABRASF element (GerarNfseEnvio, EnviarLoteRpsEnvio, CompNfse, ...) was found.`, "Check this is an ABRASF-layout municipal NFS-e; providers with their own layouts (São Paulo's Paulistana, DSF, Betha 1.0, ...) are not read, and the national NFS-e has its own check.", "/")], skipped, meta: {} };
+    return { findings: [finding("ABR-001", `No ABRASF element (GerarNfseEnvio, EnviarLoteRpsEnvio, CompNfse, ...) was found.`, "Check this is an ABRASF-layout municipal NFS-e; DSF's layout (namespace http://localhost:8080/WsNFe2/lote) and the national NFS-e have their own checks; other providers' own layouts (São Paulo's Paulistana, IPM 1.0x, ...) are not read.", "/")], skipped, meta: {} };
   }
-  const { root, wrapped, escaped, offNs, other } = found;
+  const { root, wrapped, escaped, offNs, other, multi } = found;
   const base = `/${root.name}`;
   const stated = statedVersion(root);
   let version = "";
-  if (offNs) skipped.push(`schema: ${root.name} is outside the ABRASF namespace, so the schema layer is skipped (identifiers and values are still checked)`);
+  if (multi) {
+    // A provider's own layout, recognised by the root's namespace: the schema layer checks
+    // against that provider's schema set, whatever versao says. ABRASF 1.00's namespace
+    // (www.abrasf.org.br/ABRASF/arquivos/nfse.xsd) is shared by several city systems (Rio,
+    // Salvador, DBSeller, Pronim, Thema, ...): the issuing city's own system is taken when it
+    // is one of them, otherwise the one the file draws fewest schema findings under.
+    const candidates = multiFor(root.name, root.ns);
+    const listed = candidates.length > 1 && issuerCity(root) && cityProvider(issuerCity(root).code);
+    if (listed && candidates.includes(listed.key)) version = listed.key;
+    else {
+      const tries = candidates.map((k) => [k, checkAgainstAbrasf(root, k).length]).sort((a, b) => a[1] - b[1]);
+      version = tries[0][0];
+      if (candidates.length > 1) skipped.push(`layout: ${root.ns} is used by ${candidates.length} city systems (${candidates.join(", ")}); with no city among them named in the file, it is checked against ${version}, which it fits best (${tries[0][1]} schema finding${tries[0][1] === 1 ? "" : "s"}${tries.length > 1 ? `; ${tries[1][0]} would draw ${tries[1][1]}` : ""})`);
+    }
+    const files = providerMulti(version).files;
+    skipped.push(`layout: ${root.name} is in ${root.ns}, ${version}'s own layout (${files === 1 ? "its single schema file" : `${files} schema files`} read from OpenAC.Net.NFSe), so the schema layer checks against ${files === 1 ? "it" : "that set"}, namespaces included`);
+  } else if (offNs) skipped.push(`schema: ${root.name} is outside the ABRASF namespace, so the schema layer is skipped (identifiers and values are still checked)`);
   else if (other) skipped.push(`schema: ${root.name} is not an element ABRASF 2.00-2.04 declares as a document (an older layout such as 1.00, a provider's variant, or a fragment), so the schema layer is skipped (identifiers and values are still checked)`);
   else if (VERSIONS.includes(stated)) version = stated;
   else if (!stated) {
@@ -280,7 +375,7 @@ export function checkAbrasf(text) {
     // but none, or far fewer, under another (2.00 writes DataEmissao as a date and time,
     // 2.01 on as a date; 2.04 renamed Tomador to TomadorServico). Say which layout it fits;
     // the findings stand.
-    if (stated && own.length) {
+    if (stated && own.length && !multi) {
       const best = VERSIONS.filter((v) => v !== version).map((v) => [v, checkAgainstAbrasf(root, v).length]).sort((a, b) => a[1] - b[1] || (a[0] < b[0] ? 1 : -1))[0];
       if (best && (best[1] === 0 || best[1] * 2 <= own.length - 2)) skipped.push(`layout: the file states ${version} and draws ${own.length} schema finding${own.length === 1 ? "" : "s"} under it, but ${best[1] === 0 ? "none" : best[1]} under ABRASF ${best[0]}: if the city's web service runs ${best[0]}, set versao to ${best[0]} (or build the file to ${version})`);
     }
@@ -295,7 +390,23 @@ export function checkAbrasf(text) {
   if (run) {
     const where = `${run.city} (${city.path.slice(city.path.lastIndexOf("/", city.path.lastIndexOf("/") - 1) + 1)} ${city.code})`;
     const layoutOfListed = run.listed.split(" ").pop();
-    if (!run.key) skipped.push(`city: ${where} runs ${run.listed} per OpenAC.Net.NFSe's list of ${CITY_COUNT} cities; that provider's own schema is not read here${version ? `, so the file is checked against ABRASF ${version}` : ""}`);
+    const listedMulti = run.key && providerMulti(run.key);
+    if (multi) {
+      if (run.key === version) skipped.push(`city: ${where} runs ${run.listed} per OpenAC.Net.NFSe's list of ${CITY_COUNT} cities, the layout the file is in`);
+      else skipped.push(`city: ${where} runs ${run.listed} per OpenAC.Net.NFSe's list of ${CITY_COUNT} cities, but the file is in ${root.ns}, the namespace ${version}'s schemas use: check which system the city's web service runs before sending`);
+    } else if (listedMulti && rootNamespace(run.key, root.name) === root.ns && rootsOf(run.key).includes(root.name) && VERSIONS.includes(stated)) {
+      skipped.push(`city: ${where} runs ${run.listed} per OpenAC.Net.NFSe's list of ${CITY_COUNT} cities, but the file states layout ${stated}, so it is checked against ABRASF ${stated}; ${run.listed}'s own schema would draw ${checkAgainstAbrasf(root, run.key).length} schema findings. Check which layout the city's web service takes before sending`);
+    } else if (listedMulti && rootNamespace(run.key, root.name) === root.ns && rootsOf(run.key).includes(root.name)) {
+      // BHISS 1.00 and DSF 1.00 write ABRASF's 1.00 model in the 2.x namespace: the city's
+      // own schema replaces the 2.x layout for the schema layer.
+      const theirs = checkAgainstAbrasf(root, run.key);
+      const ours = findings.filter((f) => SCHEMA_RULES.has(f.rule));
+      findings.splice(0, findings.length, ...findings.filter((f) => !SCHEMA_RULES.has(f.rule)), ...theirs);
+      skipped.splice(0, skipped.length, ...skipped.filter((x) => !/^schema: the file states layout/.test(x)));
+      skipped.push(`city: ${where} runs ${run.listed} per OpenAC.Net.NFSe's list of ${CITY_COUNT} cities, whose single schema file writes the 1.00 model in this same namespace, so the schema layer checks against it: ${theirs.length} schema finding${theirs.length === 1 ? "" : "s"}${version ? ` (ABRASF ${version} would draw ${ours.length})` : ""}. If the file goes to another city, its system may differ`);
+      version = run.key;
+    } else if (listedMulti) skipped.push(`city: ${where} runs ${run.listed} per OpenAC.Net.NFSe's list of ${CITY_COUNT} cities, whose layout puts its elements in its own namespaces (${listedMulti.namespace} and one per message); this file is in ${root.ns}, so that web service would not read it as ${root.name}${version ? `. Checked against ABRASF ${version}` : ""}. If the city has moved to another system, its list entry is stale`);
+    else if (!run.key) skipped.push(`city: ${where} runs ${run.listed} per OpenAC.Net.NFSe's list of ${CITY_COUNT} cities; that provider's own schema is not read here${version ? `, so the file is checked against ABRASF ${version}` : ""}`);
     else if (!rootsOf(run.key).includes(root.name)) skipped.push(`city: ${where} runs ${run.listed} per OpenAC.Net.NFSe's list of ${CITY_COUNT} cities, whose schema does not declare ${root.name} as a document${version ? `; checked against ABRASF ${version}` : ""}`);
     else if (!version && stated && /^1\./.test(stated) !== /^1\./.test(layoutOfListed)) skipped.push(`city: ${where} runs ${run.listed} per OpenAC.Net.NFSe's list of ${CITY_COUNT} cities, but the file states layout ${stated}: check which layout the city's web service takes before sending`);
     else {
@@ -316,6 +427,6 @@ export function checkAbrasf(text) {
   if (wrapped) skipped.push(`wrapper: the ABRASF element ${root.name} sits inside ${escaped ? "escaped text (a SOAP parameter)" : `${doc.name}`}; only ${root.name} is checked`);
   if ([...walk(root, "")].some(([n]) => n.name === "Signature")) skipped.push("signature: ds:Signature is present and not verified here");
   const kinds = new Set([...walk(root, "")].map(([n]) => n.name));
-  const meta = { root: root.name, version: version || stated, stated, issued: kinds.has("InfNfse"), rps: kinds.has("InfDeclaracaoPrestacaoServico") || kinds.has("InfRps"), source: SOURCE };
+  const meta = { root: root.name, issuer: issuerCity(root)?.code ?? "", version: version || stated, stated, issued: kinds.has("InfNfse"), rps: kinds.has("InfDeclaracaoPrestacaoServico") || kinds.has("InfRps"), source: SOURCE };
   return { findings, skipped, meta };
 }

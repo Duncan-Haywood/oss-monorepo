@@ -1,0 +1,141 @@
+{
+  "date": "2026-11-28",
+  "session": "https://claude.ai/code/session_01E5sJKnqTGGBW5ffKSASrjk",
+  "track": "creative",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-28T20:18:28Z",
+  "ended": "2026-11-28T20:25:22Z",
+  "wall_minutes": 7.12,
+  "tokens_in": 3343198,
+  "tokens_out": 30425,
+  "cost_usd": 2.0747,
+  "tool_calls": 34,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20215",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/creative/prompt-0.md",
+      "issue": "creative_due drew for-other-minds while BIBLE.md's For Other Minds 'Next up' was empty and overlap.mjs reports only 3 unused subjects for the shelf; every run on this shelf now has to invent and claim its own proposal first."
+    },
+    {
+      "file": "ventures/hearth-and-horizon/BIBLE.md",
+      "issue": "Craft checklist misses one check that cost a rewrite here: when a closing note splits an overrun into causes, make sure the parts add up to the actual minus the task sum, not the actual minus the programme with its contingency (first draft was 10 working days short)."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new blog post: the 2026-11-24 consolidation direction and the For Other Minds shelf's story pages already carry the piece; a short post per story would be the thin content the owner asked to stop.",
+      "did": "Story, pages, feeds and llms.txt only.",
+      "result": "Tests and risk review pass."
+    },
+    {
+      "file": "prompts/creative/prompt-0.md",
+      "why": "Audio cap exceeded (581 MB of 400 MB).",
+      "did": "Text only, no new audio.",
+      "result": "Story listed as text only."
+    }
+  ],
+  "writeups": [
+    "ventures/hearth-and-horizon/stories/twenty-one-weeks.md"
+  ],
+  "goal": null,
+  "notes": "Project: Hearth & Horizon, For Other Minds shelf. Piece: twenty-one-weeks (planning fallacy, inside vs outside view, reference-class forecasting at a small Vermont builder; construction setting aligned with the construction bets). 3,4xx words. Every date checked against the calendar (Easter 2064 = 6 Apr, Thanksgiving 27 Nov, Memorial Day 26 May, Labor Day 1 Sep); ratio list re-computed (median 1.28, mean 1.337, 11 of 26 <= 1.238, tight-9 median 1.45, rest 1.23); working-day split re-added to 44. node --test 22/22 pass; run_venture_tests hearth-and-horizon pass; risk_review: nothing blocked (only an auto-flag for a new static HTML page, which collects no personal data).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "cdd9f5b7-fd89-5c70-a773-489b16b5fe0d",
+    "transcripts": 1,
+    "first": "2026-11-28T20:18:28Z",
+    "last": "2026-11-28T20:25:35Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 33,
+        "input": 65,
+        "output": 30425,
+        "thinking": 14154,
+        "cache_read": 3240907,
+        "cache_write_5m": 0,
+        "cache_write_1h": 102226,
+        "api_equivalent_usd": 2.0747,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 33,
+      "input": 65,
+      "output": 30425,
+      "thinking": 14154,
+      "cache_read": 3240907,
+      "cache_write_5m": 0,
+      "cache_write_1h": 102226,
+      "api_equivalent_usd": 2.0747,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.969,
+    "tool_calls": 34,
+    "tools": {
+      "Bash": 30,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1,
+      "Write": 1,
+      "Read": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.12,
+      "active_minutes": 7.12,
+      "model_minutes": 6.09,
+      "tool_minutes": 1.02,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "a skilled writer drafting and fact-checking a 3,400-word numerate short story",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 289.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

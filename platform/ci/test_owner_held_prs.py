@@ -80,6 +80,11 @@ class Held(unittest.TestCase):
     def test_shared_files_names_contended_file(self):
         self.assertEqual(ohp.shared_files(self.rows), [("prompt.md", [1, 3])])
 
+    def test_shared_files_ties_break_by_file_name(self):
+        rows = [{"number": 1, "owned": ["b.md"]}, {"number": 2, "owned": ["b.md"]},
+                {"number": 3, "owned": ["a.md"]}, {"number": 4, "owned": ["a.md"]}]
+        self.assertEqual(ohp.shared_files(rows), [("a.md", [3, 4]), ("b.md", [1, 2])])
+
 
 class ChangeOnMain(unittest.TestCase):
     def test_every_added_line_present_counts(self):
@@ -123,11 +128,114 @@ class Render(unittest.TestCase):
         self.assertIn("a / b", ohp.render(rows, self.NOW))
 
 
+def row(n, title="t", added="", owned=("prompt.md",), on_main=()):
+    return {"number": n, "title": title, "created_at": "2026-11-12T00:00:00Z", "draft": False,
+            "owned": list(owned), "on_main": list(on_main), "unowned": 0, "added": added}
+
+
+class Redteam(unittest.TestCase):
+    """2026-11-15: three red-team runs each re-checked all 12 open entries by hand,
+    though every one already had a fix waiting on the owner in a held PR."""
+
+    WIRING = {"record": "r1.json", "index": 4, "file": ".github/workflows/portfolio-validate.yml",
+              "issue": "check_csv_formula_guard.py runs in no PR workflow. Fix: in portfolio-validate.yml "
+                       "add `python3 platform/ci/check_csv_formula_guard.py` and a step "
+                       "`python3 -m unittest test_check_csv_formula_guard`."}
+    NAMED = {"record": "r2.json", "index": 1, "file": "prompts/redteam.py",
+             "issue": "run_suite kills only node; fix in control-plane PR #15945."}
+    ORPHAN = {"record": "r3.json", "index": 0, "file": "platform/ci/x.py",
+              "issue": "nothing guards report.mjs rounding."}
+
+    def test_tokens_skip_the_file_it_is_filed_under(self):
+        toks = ohp.entry_tokens(self.WIRING)
+        self.assertIn("check_csv_formula_guard", toks)
+        self.assertNotIn("portfolio-validate.yml", toks)
+        self.assertNotIn("portfolio-validate", toks)
+
+    def test_workflow_keywords_are_not_tokens(self):
+        e = {"file": "x.yml", "issue": "add to both pull_request and push paths"}
+        self.assertEqual(ohp.entry_tokens(e), [])
+
+    def test_bare_stem_is_not_a_token(self):
+        self.assertEqual(ohp.entry_tokens(self.ORPHAN), ["report.mjs"])
+
+    def test_matches_added_lines_and_named_prs(self):
+        rows = [row(15248, "wire csv", "- run: python3 platform/ci/check_csv_formula_guard.py"),
+                row(15945, "kill the group", "os.killpg(p.pid)"),
+                row(14000, "edits portfolio-validate.yml", "- run: other.py",
+                    owned=(".github/workflows/portfolio-validate.yml",))]
+        got = {m["record"]: [h["number"] for h in m["held_in"]]
+               for m in ohp.match_redteam([self.WIRING, self.NAMED, self.ORPHAN], rows)}
+        self.assertEqual(got, {"r1.json": [15248], "r2.json": [15945], "r3.json": []})
+
+    def test_render_counts_and_flags_entries_with_no_pr(self):
+        rows = [row(15248, added="check_csv_formula_guard.py", on_main=("prompt.md",))]
+        out = ohp.render_redteam(ohp.match_redteam([self.WIRING, self.ORPHAN], rows))
+        self.assertIn("2 open red-team entries", out)
+        self.assertIn("1 have a fix waiting", out)
+        self.assertIn("#15248 (check_csv_formula_guard.py, check_csv_formula_guard; already on main)", out)
+        self.assertIn("NO HELD PR", out.split("r3.json")[1])
+
+    def test_open_list_loads_from_the_repo(self):
+        self.assertIsInstance(ohp.load_redteam_open(), list)
+
+
 class GitMain(unittest.TestCase):
     def test_missing_ref_knows_nothing(self):
         main = ohp.GitMain("refs/does-not-exist")
         self.assertIsNone(main.blob("prompt.md"))
         self.assertIsNone(main.text("prompt.md"))
+
+    def test_only_blob_entries_count(self):
+        # A submodule shows in ls-tree as a "commit" gitlink with three fields
+        # too; its sha is not a file on main and must not read as one.
+        import subprocess
+        from unittest import mock
+        out = ("100644 blob aaa\tprompt.md\n"
+               "160000 commit bbb\tvendor/sub\n")
+        done = subprocess.CompletedProcess([], 0, stdout=out, stderr="")
+        with mock.patch("subprocess.run", return_value=done):
+            main = ohp.GitMain("origin/main")
+        self.assertEqual(main.blob("prompt.md"), "aaa")
+        self.assertIsNone(main.blob("vendor/sub"))
+
+
+class Friction(unittest.TestCase):
+    ENTRIES = [
+        ("2026-11-16", "s1", "prompt.md", "step 0 is stale", "2026-11-16T10:00"),
+        ("2026-11-17", "s2", "prompt.md", "step 0 | still stale", "2026-11-17T09:00"),
+        ("2026-11-17", "s2", "prompt.md", "same session again", "2026-11-17T08:00"),
+        ("2026-11-17", "s3", "prompts/promptctl.py", "route drew research", "2026-11-17T07:00"),
+        ("2026-11-17", "s4", "ventures/x/README.md", "unowned", "2026-11-17T07:00"),
+        ("2026-11-17", "s5", "prompts/runs/r.json", "unowned by the later rule", "2026-11-17T07:00"),
+        ("2026-11-01", "s6", "prompts/promptctl.py", "too old", "2026-11-01T07:00"),
+    ]
+
+    def ranked(self, days=7):
+        return ohp.friction_by_owned_file(self.ENTRIES, RULES, dt.date(2026, 11, 17), days)
+
+    def test_counts_distinct_sessions_on_owned_files_in_the_window(self):
+        r = self.ranked()
+        self.assertEqual([(x["file"], x["sessions"]) for x in r], [("prompt.md", 2), ("prompts/promptctl.py", 1)])
+        self.assertEqual(r[0]["latest"], "step 0 | still stale")
+
+    def test_window_drops_older_reports(self):
+        self.assertEqual([x["file"] for x in self.ranked(days=1)], ["prompt.md", "prompts/promptctl.py"])
+        self.assertEqual(self.ranked(days=1)[0]["sessions"], 1)
+
+    def test_attaches_held_prs_and_flags_files_with_none(self):
+        rows = ohp.held(PRS, FILES.__getitem__, RULES, MAIN)
+        r = ohp.attach_held(self.ranked(), rows)
+        self.assertEqual(r[0]["prs"], [1, 3])
+        self.assertEqual(r[1]["prs"], [2])
+        out = ohp.render_friction(ohp.attach_held(self.ranked(), rows[:1]), 7)
+        self.assertIn("| 2 | `prompt.md` | #1 |", out)
+        self.assertIn("none open", out)
+        self.assertIn("1 have no held PR", out)
+        self.assertNotIn("step 0 | still", out)  # a pipe would split the table cell
+
+    def test_empty(self):
+        self.assertIn("No doc friction", ohp.render_friction([], 3))
 
 
 if __name__ == "__main__":

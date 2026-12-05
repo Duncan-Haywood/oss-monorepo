@@ -7,6 +7,7 @@ import http from "node:http";
 import fs from "node:fs";
 import { randomBytes, timingSafeEqual, createHash } from "node:crypto";
 import * as S from "./sign.mjs";
+import { pathToFileURL } from "node:url";
 
 const env = process.env;
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -77,7 +78,7 @@ ${d.decline ? `<tr><th>Declined at</th><td>${esc(when(d.decline.at))}</td></tr><
     const reply = (code, body, type = "text/html; charset=utf-8", extra = {}) => { res.writeHead(code, { "content-type": type, "cache-control": "no-store", "x-content-type-options": "nosniff", "referrer-policy": "no-referrer", ...extra }); res.end(typeof body === "string" ? body : JSON.stringify(body, null, 2)); };
     const json = (c, b) => reply(c, b, "application/json");
     try {
-      const ip = (req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",")[0].trim();
+      const ip = (req.headers["x-forwarded-for"] || req.socket.remoteAddress || "").split(",").pop().trim();
       const t = now();
       if (path === "/healthz") return reply(200, "ok\n", "text/plain");
 
@@ -149,7 +150,7 @@ ${d.decline ? `<tr><th>Declined at</th><td>${esc(when(d.decline.at))}</td></tr><
 
 export function loadState(file) { try { return JSON.parse(fs.readFileSync(file, "utf8")); } catch { return S.newState(); } }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (!env.ADMIN_KEY || env.ADMIN_KEY.length < 16) { console.error("Set ADMIN_KEY (16+ characters)."); process.exit(1); }
   const file = env.STATE || "/tmp/state.json"; const state = loadState(file);
   const save = () => { fs.writeFileSync(`${file}.tmp`, JSON.stringify(state)); fs.renameSync(`${file}.tmp`, file); };

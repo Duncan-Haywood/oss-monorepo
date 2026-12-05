@@ -1,0 +1,138 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01EhTJVNQuaLX8PkoS2Jzh6o",
+  "track": "explore",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T00:56:38Z",
+  "ended": "2026-12-01T01:03:43Z",
+  "wall_minutes": 7.24,
+  "tokens_in": 5246167,
+  "tokens_out": 21006,
+  "cost_usd": 2.1464,
+  "tool_calls": 59,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20862",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "CLAUDE.md",
+      "issue": "`npx tsc` printed only npm upgrade notices, which looked like a clean pass; `pnpm exec tsc` is what actually runs the venture's TypeScript"
+    },
+    {
+      "file": "platform/security/risk_review.py",
+      "issue": "lists every file under ventures/payapps as 'sensitive (review hardest)', so the label tells a reviewer nothing on a product-only diff"
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/explore/prompt-0.md",
+      "why": "The explore slot went to a ROADMAP 'Not done' gap in bet #1 (payapps) instead of a new idea, because roadmap_claim --bets said the front doors are crowded and a product gap is the better pick",
+      "did": "state picker plus job street address on the new-job form and lien panel",
+      "result": "merged with tests"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "No post or llms.txt change: a form-field UX fix has no searchable reader angle, and the product's llms.txt doesn't describe form fields",
+      "did": "ROADMAP Done entry only",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "ventures/payapps/apps/payapps/ROADMAP.md (Done entry: state picker and job street address)"
+  ],
+  "goal": null,
+  "notes": "Explore idea: close the new-job-place ROADMAP gap in payapps (bet #1). State <select> of the 50 states plus DC, grouped by lien deadline counted or not, keeping an unlisted saved code; and the job's location (street address), which six PDFs print but no form set. Verification: pnpm test, unit 202 files / 2070 passed (4 skipped), worker 120 files / 754 passed; tsc --noEmit clean; biome shows no errors.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "b1ceceec-5edb-58a1-84bd-61093041c045",
+    "transcripts": 1,
+    "first": "2026-12-01T00:56:38Z",
+    "last": "2026-12-01T01:03:53Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 57,
+        "input": 111,
+        "output": 21006,
+        "thinking": 1812,
+        "cache_read": 5159315,
+        "cache_write_5m": 0,
+        "cache_write_1h": 86741,
+        "api_equivalent_usd": 2.1464,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 57,
+      "input": 111,
+      "output": 21006,
+      "thinking": 1812,
+      "cache_read": 5159315,
+      "cache_write_5m": 0,
+      "cache_write_1h": 86741,
+      "api_equivalent_usd": 2.1464,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.983,
+    "tool_calls": 59,
+    "tools": {
+      "Bash": 57,
+      "Write": 2
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.24,
+      "active_minutes": 7.24,
+      "model_minutes": 4.19,
+      "tool_minutes": 3.05,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "a mid-level frontend dev: picker component, address field, four test files",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 139.8,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

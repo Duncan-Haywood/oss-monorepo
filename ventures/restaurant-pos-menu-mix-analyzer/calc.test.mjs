@@ -21,7 +21,7 @@ test("delimiter detection and utf-16 decoding", () => {
   assert.equal(detectDelimiter("a\tb\n1\t2"), "\t");
   const text = "Item,Qty,Net Sales\nBurger,2,20";
   const le = new Uint8Array([0xff, 0xfe, ...[...text].flatMap((c) => [c.charCodeAt(0), 0])]);
-  assert.equal(decodeBuffer(le.buffer), "﻿".slice(0, 0) + text);
+  assert.equal(decodeBuffer(le.buffer), "\uFEFF".slice(0, 0) + text);
 });
 
 test("header aliases: Toast, Square and Clover style names all resolve", () => {
@@ -143,6 +143,17 @@ test("cost column variants: per-unit, total and percent columns", () => {
   assert.equal(rows("Item,Qty,Net Sales,Total Cost\nBurger,10,100,30").items[0].cost, 3);
   near(rows("Item,Qty,Net Sales,Food Cost %\nBurger,10,100,35%").items[0].cost, 3.5);
   assert.equal(rows("Item,Qty,Net Sales,Food Cost\nBurger,10,100,").items[0].cost, null);
+});
+
+test("a food cost % column written as fractions reads as percent, and says so", () => {
+  const f = rows("Item,Qty,Net Sales,Food Cost %\nBurger,10,100,0.35\nSoup,5,40,0.2\nBread,2,6,");
+  near(f.items[0].cost, 3.5);
+  near(f.items[1].cost, 1.6);
+  assert.equal(f.costPctAsFraction, true);
+  const pct = rows("Item,Qty,Net Sales,Food Cost %\nBurger,10,100,35\nSoup,5,40,0.5");
+  near(pct.items[1].cost, 0.04);
+  assert.equal(pct.costPctAsFraction, false);
+  assert.equal(rows("Item,Qty,Net Sales,Food Cost %\nBurger,10,100,35%\nSoup,5,40,0.5").costPctAsFraction, false);
 });
 
 test("a blank cost in the export falls through to the list", () => {

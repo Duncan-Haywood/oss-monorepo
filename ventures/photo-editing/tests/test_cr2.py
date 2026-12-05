@@ -120,6 +120,7 @@ def make_cr2(
     lens_name=None,
     focal=None,
     fnumber=None,
+    camera_settings=None,
 ):
     values = sensor(pattern, levels, seed, gain=gain, clip=clip)
     stream = encode_lossless_jpeg(sliced(values), SENSOR_W // FRAME_NF, SENSOR_H, FRAME_NF, precision=14)
@@ -147,6 +148,8 @@ def make_cr2(
     if 0x3F + 4 <= color_data_len:
         color[0x3F : 0x3F + 4] = list(levels)
     canon_entries = [(0x4001, 3, tuple(color))]
+    if camera_settings is not None:
+        canon_entries.insert(0, (0x0001, 3, tuple(camera_settings)))
     if lens_name is not None:
         canon_entries.insert(0, (0x0095, 2, tuple(lens_name.encode("latin-1")) + (0,)))
     if sensor_info:
@@ -267,7 +270,7 @@ class ReadTests(unittest.TestCase):
             rd.parse_raw(make_cr2()[0], cfa="RGBG")
 
     def test_not_a_cr2_still_names_dng(self):
-        with self.assertRaisesRegex(rd.DevelopError, "not a DNG or a Canon CR2"):
+        with self.assertRaisesRegex(rd.DevelopError, "not a DNG, a Canon CR2, a Sony ARW, a Nikon NEF, an Olympus ORF or a Panasonic RW2"):
             rd.parse_raw(b"II*\0" + struct.pack("<I", 8) + _ifd_bytes([(256, 3, (1,))], 8))
 
 
@@ -288,7 +291,7 @@ class DevelopTests(unittest.TestCase):
         for engine in ("python", "numpy"):
             try:
                 w, h, px, report = rd.develop(
-                    raw, rd.DevelopSettings(engine=engine, dcp=dcp, default_tone="never")
+                    raw, rd.DevelopSettings(engine=engine, dcp=dcp, default_tone="never", demosaic="bilinear")
                 )
             except rd.DevelopError:
                 continue  # numpy not installed

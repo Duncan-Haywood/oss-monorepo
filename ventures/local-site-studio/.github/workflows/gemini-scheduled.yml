@@ -44,7 +44,7 @@ jobs:
         run: |
           # workflow_dispatch's `type: choice` is UI-only — the REST/GraphQL
           # API accepts any string, so this must not raw-interpolate
-          # ${{ github.event.inputs.* }} into a run: script (script
+          # the dispatch inputs (github.event.inputs) into a run: script (script
           # injection) and must hard-reject any value outside the known set
           # rather than pass it through into $GITHUB_OUTPUT / matrix.*.
           kind="${PROMPT_KIND_INPUT:-both}"
@@ -80,7 +80,15 @@ jobs:
 
       - name: Install Antigravity CLI
         run: |
-          curl -fsSL https://antigravity.google/cli/install.sh | bash
+          # Download the installer to a file, then run it: no curl-pipe-to-shell, so a
+          # truncated or failed download never half-runs, and the log records its sha256.
+          set -euo pipefail
+          installer="${RUNNER_TEMP}/antigravity-install.sh"
+          curl -fsSL --proto '=https' --tlsv1.2 -o "$installer" https://antigravity.google/cli/install.sh
+          test -s "$installer"
+          sha256sum "$installer"
+          bash "$installer"
+          rm -f "$installer"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Restore Antigravity OAuth cache

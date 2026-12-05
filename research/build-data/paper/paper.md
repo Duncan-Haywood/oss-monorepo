@@ -378,6 +378,124 @@ time against a predicted 55%). For a practitioner the result is a check, not a r
 feature helps a borrowed model's build-time tail must be measured per target city, on cohorts old
 enough to be seen in full.
 
+Sessions 80 to 82 asked where that per-city difference comes from and whether a rule read from the
+source cities alone can remove it (`../src/class_shift.py`, `../src/censored_eval.py` with
+`--classes`; `../results/minsup_summary.json`, `../results/minsupna_summary.json`; five predictions
+written before the runs in each session, plus one post-hoc check marked as such). The work-type class
+fills San Francisco's alteration class, 98% of its permits, with 271,672 source rows, and fills
+Austin's electrical, mechanical and plumbing classes, 76% of its permits and 77 to 86% of its cost,
+with only 42 to 480 Seattle rows whose q0.9 build times are 1.6 to 2.7 times Austin's own. Three fold
+rules were then tried on test years 2021 and 2022, each fixed on source data only, each scored on all
+rows of cohorts old enough to be seen in full. Folding a class with fewer than k = 1,000 source
+training rows into "other" (k chosen on 2020 from 100, 1,000 and 10,000) wins back 9.3 and 4.6 days of
+Austin's q0.9 cost and costs 8.5 and 4.4 days at the median. Folding the same classes to a missing
+category instead reverses that trade: the median cost goes (+1.0 and -1.8 days) and the tail gain goes
+with it (-1.2 and +1.1). The reason is that a missing category is not an unseen one. The sources' 721
+and 752 thin-class rows still carry the missing label in training, so they train the branch LightGBM
+routes both missing and never-seen categories down. Dropping those source rows recovers the tail
+(-13.0 and -5.4 days, 11.8 and 6.5 better than the missing fold, both intervals below zero) and
+returns the median cost (+4.6 and +5.6). Elsewhere all three rules are neutral: San Francisco keeps
+its whole 15.7-to-22.7-day gain (changes of at most 0.4 days) and Seattle does not move. Across all
+four treatments of Austin's thin classes, including leaving them out of the class vocabulary
+altogether, the plain permit-type class beats every fold rule in Austin at both quantiles in both
+years, so the cost is not confined to the thin classes: naming work types also changes which source
+rows sit beside the target city's remaining permits. A rule read from source counts alone has now
+failed three ways, and the class configuration has to be chosen per target city.
+
+Sessions 83 and 84 made that choice from the target city's own history (`../src/select_class.py`,
+`../src/select_deploy.py`; `../results/select_class_summary.json`, `../results/select_deploy_summary.json`;
+five predictions written before the runs in each session). The transfer model for test year Y never reads
+the target city, so the target's earlier years are clean selection sets. Three candidates were compared
+(work-type class, plain permit type, and the drop fold), and two rules: pick the lowest selection loss, or
+keep the work-type default unless a candidate beats it with a 95% week-block interval below zero. Over 12
+cells (Austin, San Francisco and Seattle held out; test years 2021 and 2022; q0.5 and q0.9), choosing from
+the target's year Y-1 scored on complete labels lands within 0.65 days of the best candidate in every cell
+(mean regret 0.07 days; gated 0.05), against 1.7, 2.8 and 6.6 days for any fixed class. Year Y-2 on
+complete labels does as well (0.03). But those labels do not exist when a model ships. On 1 January of the
+test year only 28 to 61% of the target's Y-1 permits have completed, with a q0.9 build time of 182 to 240
+days against 428 to 945 on all rows. Scored on what is visible then, the selector's mean regret rises to
+1.1 to 1.6 days. The best deployable variant (Y-2, inverse-probability-of-censoring weights, the gate)
+reaches 0.58 days and is within a day of the best in 11 of 12 cells. Its one miss is Seattle's tail
+(6.3 days). There the work-type class wins at q0.9 on permits that take years, while on the permits
+already completed the plain permit type looks better (&minus;1.4 days, interval &minus;2.8 to &minus;0.1,
+against +4.8 on complete labels). The censoring bias of 4.4b (session 79) thus reaches the selection set
+too. A significance gate does not catch it, and IPCW cannot repair a tail that lies past the longest window.
+Session 85 (`../results/select_deploy_es_summary.json`; five predictions written before the run) moved the
+selection set to the target's year Y-3, 93 to 99% complete on 1 January, and also early-stopped the borrowed
+model on only the source permits completed by then. On Y-3 the gate keeps the work-type class in Seattle's
+tail (&minus;1.0 days, interval &minus;2.5 to +0.4), and the selector's mean regret is 0.31 days (1.75 at
+worst, Austin's median in both years, where even the hindsight choice is wrong), within 0.14 days of the
+hindsight choice under the same model. The early-stopping cut is the larger cost: the best candidate's
+test loss rises by 1.29 days on average over the 12 cells, up to 6.9 days in Austin's 0.9 quantile, because
+a validation set without long builds stops the tail model too early.
+Sessions 86 to 88 (`../src/rounds.py`; `../results/rounds_summary.json`, `../results/rounds_score_i2c.json`,
+`../results/rounds_score_ipcw_i2c_summary.json`, `../results/ipcw_reach_i2c.json`; predictions written before
+each run) took that explanation apart. A borrowed model built only from what was known on 1 January (source
+training rows completed by then, round counts fixed from older years) recovers Austin's tail but costs
+Seattle 2021 10.9 days at q0.9. Early-stopping it on the sources' year Y-3 instead still stops the q0.9 model
+after 8 to 17 rounds in 5 of 6 city-years, yet over 18 model-cells the round count does not track the tail
+loss (Spearman 0.02). What does is the training cut: dropping only the 0.45 to 0.56% of source permits still
+open on 1 January, with complete-label early stopping, costs San Francisco and Seattle 1.0 to 5.1 days at
+q0.9, while Austin, whose borrowed tail is too long, gains 2.3 and 5.7. Inverse-probability-of-censoring
+weights on the completed rows (G per source city-year from its issue days) halve the deployable model's
+q0.9 cost in San Francisco and Seattle (+2.53 days against +4.74, better in 4 of 4) but give back only 18
+to 33% of the cut alone, because 55 to 65% of the dropped permits outlast the longest window any permit of
+their city-year has: G is zero there, and no reweighting of finished permits can stand for them.
+Session 89 (`../src/cens_reach.py`; `../results/rounds_score_cens_i2c_summary.json`, `../results/cens_reach_i2c.json`;
+five predictions written before the run, six more for a post hoc variant) kept the open permits as lower bounds
+instead, with Portnoy's (2003) redistribution: each open permit's quantile level tau_i comes from a Kaplan-Meier
+fit (Kaplan and Meier 1958) over its source city and class, and for a quantile tau above tau_i its mass is split
+between its window and +infinity. In linear quantile regression only the sign of a residual enters, so the
++infinity label is harmless. In gradient-boosted trees it is not, because LightGBM resets each quantile leaf to
+the weighted percentile of its residuals, so a leaf where open permits hold more than 1 - tau of the weight lands
+on their far-right label. The q0.9 cost in San Francisco and Seattle rose to +36.4 days with complete-label early
+stopping and +84.9 in the deployable model (IPCW: +2.53). Putting the upper pseudo-row at the stratum's longest
+completed build instead roughly halves that (+21.8, +14.5), but the feeds record completed builds of 12 to 60
+years, and q0.9 predictions still reach 25,600 days. Censored rows can enter a boosted quantile model only
+through a loss that never sets a leaf from their position: a censored-pinball objective without leaf renewal.
+Session 90 (`../src/cpin.py`; `../results/rounds_score_cpin_i2c_summary.json`; seven predictions written before
+the run) wrote that objective, keeping leaf renewal but taking it from the censored loss itself. An open permit
+with window c is charged tau * max(c - q, 0), only while the prediction is below its window; each LightGBM tree is
+grown on that loss's gradient and its leaves are then set to the loss's minimiser over their rows, a weighted
+percentile in which an open row sits at its window with weight tau. With no open rows this is LightGBM's own
+quantile update (on San Francisco 2021, 73.27 days at q0.9 against 73.17). With the open permits in training and
+in the censored early-stopping year, the deployable model's q0.9 cost in San Francisco and Seattle falls to +1.63
+days against the complete-label model (IPCW +2.53, unweighted +4.74; lower than IPCW in 4 of 4 city-years) and its
+q0.5 cost to -0.15. With complete-label early stopping the same loss recovers 47 to 89% of what dropping the open
+permits costs, within a day of the complete-label model in 3 of 4 city-years. Its q0.9 predictions still exceed
+ten years in 3 of 24 runs, on at most three test permits. Held out Austin, whose builds are shorter than its
+sources', loses part of the gain it had from dropping the long builds (q0.9 -2.6 and -7.7 days against IPCW's -7.5
+and -10.2): the censored loss lengthens the borrowed tail, which helps only where the new city's tail is as long.
+Session 91 (`../results/rounds_score_nc_i2c_summary.json`, `../results/sf_never_completed_status.json`; five
+predictions written before the run) put back the permits the feeds never mark complete, which a deployment on D
+also sees as open: 39% of San Francisco's issued permits, 23% of Seattle's and 8% of Austin's, flat by issue year
+back to 2010; in San Francisco 246,263 of them still read "issued" and 229,398 "expired". These are records nobody
+closed out, not decade-long builds, and read as lower bounds they cost the deployable q0.9 model +181 days against
+the complete-label model in San Francisco and Seattle. Dropping any source permit open more than five years on D,
+a rule fixed before the run, gives -0.41 days, the first deployable variant to match the complete-label model.
+Session 92 (`../results/rounds_score_sweep_i2c_summary.json`; five predictions written before the run, S1 to S5)
+swept that threshold over 2, 3, 5 and 8 years and chose it from a score a deployment has: the censored q0.9 loss on
+all the sources' Y-3 permits as seen on D, the same rows for every threshold. Change in q0.9 loss against the
+complete-label model, days, mean of 3 seeds:
+
+| held out, test year | 2 years | 3 years | 5 years | 8 years | censored Y-3 score picks |
+|---|---|---|---|---|---|
+| San Francisco 2021 | +3.54 | +0.90 | +2.46 | +19.09 | 8 years |
+| San Francisco 2022 | +1.19 | +0.05 | +3.10 | +21.73 | 8 years |
+| Seattle 2021 | +5.53 | +1.50 | -3.95 | -0.98 | 8 years |
+| Seattle 2022 | +1.68 | +0.73 | -3.22 | -0.78 | 8 years |
+| Austin 2021 (not tested) | -4.29 | -2.34 | +14.84 | +55.77 | 8 years |
+| Austin 2022 (not tested) | -8.42 | -5.64 | +10.43 | +59.83 | 8 years |
+
+The best threshold differs by city (S1 held) and the oldest records hurt (S2 held: 8 years is 10.2 days worse than
+5 on average in San Francisco and Seattle); over all six city-years 3 years is the most robust fixed choice (mean
+-0.80, worst +1.50; post hoc). The selector failed (S3, S4 refuted): its score falls with the threshold at every
+step in all six city-years, so it picks 8 years everywhere, with a mean regret of 11.3 days in San Francisco and
+Seattle and 60 to 68 in Austin. A censored score charges an open row nothing once the prediction passes its window,
+so wherever "open" includes permits nobody recorded as finished it rewards whichever model predicts longest. Choosing
+how to treat unrecorded permits needs a score they cannot game: a backtest on an older decision date, or a model of
+which open permits are still running.
+
 Agreement beyond chance (Cohen's kappa, `python3 ../src/desc_eval.py kappa`) is 0.79 in Chicago and
 0.90 in Seattle on the held-out year for the revised rules, against 0.47 and 0.58 for the original.
 
@@ -485,6 +603,24 @@ permits; a few hundred rows already come close to the full-history version. Do n
 rely on a model trained elsewhere, and do not trust the nominal coverage of a
 conformal interval where a large share of lags are exactly zero: check the same-day share first;
 tighter quantile levels (4.2a) can halve the width, but pick them with drift in mind.
+If you do borrow a build-time model from other cities, choose how it encodes the work type from
+the target city's own earlier permits, scored with the borrowed model: two years back, reweighted for the
+permits not yet completed, and keeping the default unless another encoding wins clearly (4.4b; mean
+regret 0.6 days over 12 cells). Three years back is better: it keeps the 0.9-quantile choice from chasing
+permits that have not finished yet (mean regret 0.3 days, session 85). Do not early-stop the borrowed model
+on the sources' latest year as it stands on the decision date: without its long builds the tail model stops
+too early (1.3 days of mean loss, session 85). Keep the source permits still open on the decision date in a
+censored pinball loss (4.4b, session 90), but drop those open for more than about three years: many are permits the
+city never closed out, and they lengthen the borrowed tail (session 91). Do not pick that cut-off with a censored
+score on the same feeds: it always favours keeping more of them (session 92). Do not pick it from the target
+city's own history either: a score on its permits issued six years earlier picked the best rule in the four
+city-years it was found on (session 99), but picked the 3-year cut in all four out-of-sample San Francisco and
+Seattle city-years (2019, 2020), where the 5-year cut was better in both cities (mean regret 2.15 days; session 100).
+Those picks are stable under a bootstrap over the target's permits (at least 96% of resamples on the same side in
+all eight city-years), so the score is biased, not noisy (session 101). For San Francisco- and Seattle-like targets
+use a fixed cut of about five years: over their eight city-years it is the best fixed rule (mean q0.9 78.16 days,
+0.63 above the per-cell oracle). Austin as the target wants the 3-year cut by about 16 days (session 100), and no
+signal found so far tells a deployment which kind of target it has.
 
 ## 7 To do before submission
 
@@ -494,5 +630,5 @@ tighter quantile levels (4.2a) can halve the width, but pick them with drift in 
 4. A fourth city after a licence check: Seattle added in 4.8 (public domain; H1, coverage, width and H4 transfer for 2022 to 2024); NYC DOB NOW is still unchecked. (H1 now runs over test years 2022 to 2024, see 4.1a); the per-permit paired bootstrap on neural minus boosted now covers 2022, 2023 and 2024 (4.6a).
 5. Empirical permit-duration prior published for all three cities (4.7); a median-of-predictions table of the boosted model failed to keep its gain (4.7a); a model-based version for `ventures/` is still to do: three flattening routes (4.7a, 4.7c) keep the gain only partly, the guarded-interval rerun (4.7d) repaired the collapse, and 4.7e picks the shipped interval (per-type baseline in four of five sets).
 6. Build a work-type class from the description text for Chicago and Seattle (4.4a: their structured fields do not name the work; overlap without "other" is 0.00 to 0.19) and from `work_class` for Austin, validate it on a hand-labelled sample, and rerun H4. Code in place (session 70: `src/classmap.py` cascade, the loader's `desc_class`, `transfer.py --classes cascade`, with a prediction in `../LOG.md`). Validated in session 71 (4.4b): the session 70 rules agree with hand labels on 60% (Chicago) and 78% (Seattle) of held-out rows, the revised rules (`desc_class_v2`, `--classes cascade2`) on 85% and 95%.
-7. Score issue-to-completion with a censoring-aware evaluation: done for the demolition fold in session 78 (4.4b; IPCW cannot reach q0.9 on a two-year window, so tails are scored on mature cohorts). Session 79 reran cascade2 against type on mature cohorts and held out SF and Austin (2021): the tail effect is city-specific (4.4b). Still to do: SF and Austin in other mature years, a by-class split of Austin's cost, an issue-month-conditional G for Austin, and a censored-quantile model that trains on incomplete permits.
+7. Score issue-to-completion with a censoring-aware evaluation: done for the demolition fold in session 78 (4.4b; IPCW cannot reach q0.9 on a two-year window, so tails are scored on mature cohorts). Session 79 reran cascade2 against type on mature cohorts and held out SF and Austin (2021): the tail effect is city-specific (4.4b). Sessions 80 to 84 ran SF and Austin in 2020 to 2022, split Austin's cost by class, and chose the class per target city from its own earlier years, on deployment-time labels too (4.4b). Still to do: a three-year-old selection year with the sources' early stopping also truncated, an issue-month-conditional G for Austin, and a censored-quantile model that trains on incomplete permits (session 89: Portnoy-style pseudo-rows fail in boosted trees through leaf renewal; next, a custom censored-pinball objective). Done in session 90; sessions 91 and 92 found the never-closed records and a staleness cut-off that a censored score cannot choose. Session 99: a deployable selector for that cut-off, the target's own Y-6 permits completed by D, picks the best rule in 4 of 4 city-years. Still to do: a paired bootstrap of that pick, more cells (Austin, 2019 and 2020), or a cure-fraction model of which open permits are real.
 8. Re-run `research/_shared/cite_check.py` at submission and re-check novelty.

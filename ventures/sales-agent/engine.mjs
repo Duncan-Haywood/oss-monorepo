@@ -258,7 +258,9 @@ export function parseReplies(text) {
     while (i < lines.length && /^(from|subject|date|to|cc|x-signal|x-failed-recipient):\s*/i.test(lines[i])) { const [, k, v] = lines[i].match(/^([\w-]+):\s*(.*)$/); head[k.toLowerCase()] = v.trim(); i++; }
     const body = stripQuoted(lines.slice(i).join("\n"));
     const from = (head.from || "").match(EMAIL_RE)?.[0]?.toLowerCase() || "";
-    const name = (head.from || "").replace(/<[^>]*>/, "").replace(EMAIL_RE, "").replace(/["']/g, "").trim();
+    let bare = head.from || "", prev;
+    do { prev = bare; bare = bare.replace(/<[^>]*>/g, ""); } while (bare !== prev); // drop every <address>, nested ones too
+    const name = bare.replace(EMAIL_RE, "").replace(/["']/g, "").trim();
     out.push({ from, name, subject: head.subject || "", date: head.date || "", body, raw, ...(head["x-signal"] ? { signal: head["x-signal"] } : {}), ...(head["x-failed-recipient"] ? { failed: head["x-failed-recipient"].toLowerCase() } : {}) });
   }
   return out;
@@ -288,7 +290,7 @@ export function parseCsv(text) {
 }
 
 // A cell that starts with = + - @ is run as a formula by spreadsheets; prefix it so it stays text.
-const cell = (v) => { let s = v == null ? "" : String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+const cell = (v) => { let s = v == null ? "" : String(v); if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
 export const toCsv = (rows, cols) => [cols.join(","), ...rows.map((r) => cols.map((c) => cell(r[c])).join(","))].join("\n") + "\n";
 
 // ---------- triage ----------
@@ -860,15 +862,18 @@ export const awayNotice = ({ subject = "", body = "", from = "", signal = "" } =
  * "interested, but please take me off this list" is an unsubscribe.
  */
 const signal0 = (r) => (typeof r === "string" ? "" : r.signal || "");
+// Typographic quotes (iOS and Outlook type "don’t") are matched as ASCII, or "Please don’t email me again" falls through
+// to unclear and never reaches the suppression list (quality audit 2026-11-30, round 121).
+const asciiQuotes = (t) => String(t ?? "").replace(/[\u2018\u2019\u02BC]/g, "'").replace(/[\u201C\u201D]/g, '"');
 export function triage(reply, today) {
-  const body = typeof reply === "string" ? reply : reply.body;
-  const subject = typeof reply === "string" ? "" : reply.subject || "";
+  const body = asciiQuotes(typeof reply === "string" ? reply : reply.body);
+  const subject = asciiQuotes(typeof reply === "string" ? "" : reply.subject || "");
   const from = typeof reply === "string" ? "" : reply.from || "";
   const all = [subject, ...sentences(body)];
   // Added 2026-11-08 after the seventeenth set (eval/fresh-2026-11-08d.jsonl, a false-bounce and false-away probe): a
   // person writing to us who happens to mention a bounce, a return, or an away notice (a question, a "let's", "ping me")
   // is not a machine. Real away notices and delivery failures carry no ask; a header signal or a daemon sender still wins.
-  const human = !signal0(reply) && !/^(mailer-daemon|postmaster|no-?reply|do-?not-?reply)\b/i.test(from) && /\?|\b(let'?s|can we|could we|would love|i'?d (love|like)|send me|ping me|no thanks|no appetite|free (on|for|tomorrow)|please close)\b/i.test(typeof reply === "string" ? reply : body);
+  const human = !signal0(reply) && !/^(mailer-daemon|postmaster|no-?reply|do-?not-?reply)\b/i.test(from) && /\?|\b(let'?s|can we|could we|would love|i'?d (love|like)|send me|ping me|no thanks|no appetite|free (on|for|tomorrow)|please close)\b/i.test(body);
   // "RE: Fw: Undeliverable: Fw: Last schedule" from a person: the bounce is in the subject they replied to (2026-11-10).
   const replySubject = /^\s*(re|fw|fwd|aw|wg|tr)\s*:/i.test(subject) && !signal0(reply) && !/^(mailer-daemon|postmaster)@/i.test(from);
   const all0 = all;
@@ -1077,7 +1082,7 @@ export function runInbox(input, { triageFn = triage, guessFn = nbGuess } = {}) {
 
   for (const [i, reply] of replies.entries()) {
     const known = byEmail.get(reply.failed || reply.from);
-    const p = known || { email: reply.failed || reply.from, first_name: reply.name.split(/\s+/)[0] || "", company: "", status: "" };
+    const p = known || { email: reply.failed || reply.from, first_name: reply.failed ? "" : reply.name.split(/\s+/)[0] || "" /* a bounce's name is the mail system's ("Mail Delivery System"), not the person's */, company: "", status: "" };
     if (!known && p.email) { table.push(p); byEmail.set(p.email, p); }
     const t = triageFn(reply, today);
     const applied = [];

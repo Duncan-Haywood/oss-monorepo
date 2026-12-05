@@ -1,0 +1,1 @@
+ALTER TABLE `projects` ADD `ma_notice_of_contract` integer;

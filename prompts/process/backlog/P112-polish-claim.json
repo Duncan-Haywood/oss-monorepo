@@ -1,0 +1,31 @@
+{
+  "id": "P112",
+  "title": "polish_next.py could not see a twin polish run that had not opened its PR, so parallel runs took the same item",
+  "status": "done",
+  "owner": "agent",
+  "effect": 2,
+  "cost": 1,
+  "problem": "polish_next.py marks items taken only from later notes and open PR bodies. A run that has picked an item but not yet opened its PR (or whose draft body does not cite it yet) is invisible, so runs starting minutes apart are sent to the same item.",
+  "evidence": [
+    "prompts/runs/2026-11-29-session_01AcxTtJAEdn7YKw19wKZi7o.json doc_friction: 'Named item 1 as the next open item although PR #20256 ... already took it'; 'Three concurrent polish runs drew the same note's items within an hour (#20256, #20258, this one). A claim step ...'"
+  ],
+  "change": "Read create-only claim branches claim/polish/<note>-item-<n> (younger than 6 h) as taken, and add --claim, which pushes one for the first open item (roadmap_claim.push_claim, the quality_claim.py mechanism) and moves on to the next open item when the push is refused. prompts/polish/prompt-0.md names --claim.",
+  "touches": [
+    "prompts/polish_next.py",
+    "prompts/test_polish_next.py",
+    "prompts/polish/prompt-0.md"
+  ],
+  "metric": "polish run records whose doc_friction names polish_next.py with 'same item', 'already took' or 'drew the same', per day, in prompts/runs/*.json",
+  "baseline": "2026-11-29: 1 record, naming 3 runs on one note's items within an hour",
+  "opened": "2026-11-29",
+  "source": "process run (critique, doc_friction)",
+  "pr": "this",
+  "result": null,
+  "history": [
+    {
+      "date": "2026-11-29",
+      "status": "done",
+      "note": "ClaimTest: against a bare remote, a second run with no claims read gets item 2 when item 1's push is refused; live read of origin's claim/polish/* works (no claims yet)."
+    }
+  ]
+}

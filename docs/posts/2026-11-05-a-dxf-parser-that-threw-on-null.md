@@ -4,6 +4,7 @@ seo_title: "Hostile-input testing a DXF wall reader"
 date: 2026-11-05
 tags: [construction, testing, wall-framing-takeoff]
 description: "Calling every exported function of a framing takeoff with null, numbers and objects found one more raw crash, in the DXF reader."
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 The wall framing takeoff has spent a week being fed bad input on purpose: text where numbers belong, `1e9` where a hang waits, `null` where a wall should be. Today's sweep called the exported functions of the DXF reader, the shop-drawing renderer and the schedule risk engine with `null`, `undefined`, a number, `{}`, `[]` and a string.

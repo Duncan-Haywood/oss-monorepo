@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>EU VAT for a Clothing Brand: The 10,000 Euro Line and One-Stop Shop</title>
-  <meta name="description" content="Free EU VAT checker for small online clothing brands: type your sales to shoppers in other EU countries and see whether you crossed the 10,000 euro line, which VAT rates then apply, and what you keep per 100 euros. Runs in your browser.">
+  <meta name="description" content="Free EU VAT checker for online clothing brands: have your EU cross-border sales passed 10,000 euros, which VAT rates apply, and what you keep per 100 euros.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%236b1e2c'/%3E%3Cpath%20d='M8%2010h16M16%206v4M8%2010l-2%2016h20l-2-16'%20stroke='%23efe4cc'%20stroke-width='2'%20fill='none'/%3E%3C/svg%3E">
   <meta property="og:type" content="website">
   <meta property="og:title" content="EU VAT 10,000 euro line checker for clothing brands">
@@ -68,7 +68,7 @@
   <footer>
     <p><strong>No warranty.</strong> This tool is provided free and as-is, without warranty of any kind, express or implied. It is not financial, legal or professional tax advice, and it does not replace a qualified professional. Rates, the line and the way sales above it are split between countries (in proportion to sales, without order dates) are simplifications. You are responsible for checking them with your tax office or adviser before relying on the result.</p>
     <p><strong>Privacy.</strong> Everything runs in your browser; your answers are not uploaded. Anonymous counts of which features are used stay in this browser.</p>
-    <p>Free and open source (MIT). <a href="https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/clothing-design-studio">Source code</a> · <a href="https://marisstella.app/custom-development/R-0005/">Feedback</a> · <a href="https://github.com/sponsors/Duncan-Haywood">Sponsor (github.com/sponsors/Duncan-Haywood)</a></p>
+    <p>Free to use and source visible (all rights reserved). <a href="https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/clothing-design-studio">Source code</a> · <a href="https://marisstella.app/custom-development/R-0005/">Feedback</a> · <a href="https://github.com/sponsors/Duncan-Haywood">Sponsor (github.com/sponsors/Duncan-Haywood)</a></p>
   </footer>
 
   <script type="module">
@@ -80,7 +80,8 @@
     $("#home").innerHTML = opts; $("#home").value = "DE"; $("#noneu").textContent = nonEuNote;
     function addRow(c = "FR", sales = 0, plan = 0) {
       const tr = document.createElement("tr");
-      tr.innerHTML = `<td><select>${opts}</select></td><td><input type="number" min="0" step="1" value="${sales}"></td><td><input type="number" min="0" step="1" value="${plan}"></td><td><input type="number" min="0" max="99" step="0.1" placeholder="standard"></td><td><button type="button">Remove</button></td>`;
+      const n = document.querySelectorAll("#rows tbody tr").length + 1;
+      tr.innerHTML = `<td><select aria-label="Country, row ${n}">${opts}</select></td><td><input type="number" min="0" step="1" value="${sales}" aria-label="Sales in EUR, row ${n}"></td><td><input type="number" min="0" step="1" value="${plan}" aria-label="Planned more sales, row ${n}"></td><td><input type="number" min="0" max="99" step="0.1" placeholder="standard" aria-label="VAT rate %, row ${n}"></td><td><button type="button" aria-label="Remove row ${n}">Remove</button></td>`;
       tr.querySelector("select").value = c;
       tr.querySelector("button").addEventListener("click", () => { tr.remove(); render(); });
       $("#rows tbody").append(tr);

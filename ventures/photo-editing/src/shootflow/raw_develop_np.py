@@ -14,7 +14,11 @@ Where the order matters, it is kept:
   ``(((v - black) - dv) - dh) * scale`` otherwise, as ``norm_row`` does;
 * bilinear: each missing colour sums its same-colour neighbours in the
   3x3 offset order, starting from 0.0 (an out-of-image neighbour adds +0.0,
-  which leaves any sum unchanged), then divides by the count;
+  which leaves any sum unchanged), then divides by the count; the CFA's period
+  is 2 (Bayer) or 6 (X-Trans), and an X-Trans edge sensel with no in-image
+  neighbour of a colour borrows the reflected ones, as the pure path does;
+* half size on X-Trans: full-size bilinear, clipped, then each 2x2 block
+  summed in row order from 0.0 and divided by 4;
 * half size: the 2x2 block's samples are added in row order from 0.0;
 * the colour matrix row is ``(m0*r + m1*g) + m2*b``;
 * a profile's hue/saturation map and look table (``apply_look``) repeat
@@ -66,45 +70,68 @@ def _run_bands(fn, rows: int, band: int | None = None, threads: int | None = Non
             pass
 
 
-def _normalised_plane(vals, rw, top, left, w, h, spp, lin, black, span, dh, dv, rr, rc, caplines, gain_maps=()):
-    """Active-area samples, black-subtracted, scaled and clamped; and the clip count."""
+def _normalised_plane(
+    vals, rw, top, left, w, h, spp, lin, black, span, dh, dv, rr, rc, caplines, gain_maps=(), threads=None, band=None
+):
+    """Active-area samples, black-subtracted, scaled and clamped; and the clip count.
+
+    The per-row arithmetic (linearisation, black, scale, clamp and the clip count) runs in bands of rows on
+    ``threads`` threads (``_run_bands``): every sample depends only on its own sensel and its row and column
+    terms, so the band height and thread count change no byte. Stage-2 opcodes (``gain_maps``) still run once
+    on the whole plane between the two banded passes, since a framed opcode may span bands.
+    """
 
     full = np.frombuffer(vals, dtype=np.uint16 if vals.typecode == "H" else np.uint32)
     plane = full.reshape(-1, rw * spp)[top : top + h, left * spp : (left + w) * spp]
-    if lin:
-        table = np.asarray(lin, dtype=np.float64)
-        plane = table[np.minimum(plane, len(lin) - 1)]
-    else:
-        plane = plane.astype(np.float64)
-    ys = np.arange(h)
+    table = np.asarray(lin, dtype=np.float64) if lin else None
+    width = w * spp
     dvy = np.array([float(dv[y]) if y < len(dv) else 0.0 for y in range(h)], dtype=np.float64)
-    if spp == 1 and rc == 1 and not dh:
+    fast = spp == 1 and rc == 1 and not dh
+    if fast:
         # off = black + dv per row, then (v - off) * scale (the pure fast path).
-        black_rows = np.array([black[y % rr][0][0] for y in range(h)], dtype=np.float64)
-        off = black_rows + dvy
-        out = (plane - off[:, None]) * span[0][0][0]
+        off = np.array([black[y % rr][0][0] for y in range(rr)], dtype=np.float64)[np.arange(h) % rr] + dvy
+        scale = span[0][0][0]
     else:
-        width = w * spp
         xs = np.arange(width)
         px, s = xs // spp, xs % spp
         dhx = np.array([float(dh[x]) if x < len(dh) else 0.0 for x in range(w)], dtype=np.float64)[px]
         # black and span per (row phase, sample column)
         bl = np.array([[black[r][c][si] for c, si in zip(px % rc, s)] for r in range(rr)], dtype=np.float64)
         sp = np.array([[span[r][c][si] for c, si in zip(px % rc, s)] for r in range(rr)], dtype=np.float64)
-        rphase = ys % rr
-        out = plane - bl[rphase]
-        out -= dvy[:, None]
-        out -= dhx[None, :]
-        out *= sp[rphase]
+    cap_rows = np.array(caplines, dtype=np.float64)
+    out = np.empty((h, width), dtype=np.float64)
+    counts: dict[int, int] = {}
+
+    def finish(y0, y1):
+        o = out[y0:y1]
+        caps = cap_rows[np.arange(y0, y1) % len(cap_rows)]  # caplines: one row of caps per row phase
+        counts[y0] = int(np.count_nonzero(o >= caps))
+        o[...] = np.where(o < 0.0, 0.0, np.where(o > caps, caps, o))
+
+    def normalise(y0, y1):
+        raw = plane[y0:y1]
+        v = table[np.minimum(raw, len(lin) - 1)] if table is not None else raw.astype(np.float64)
+        o = out[y0:y1]
+        if fast:
+            np.subtract(v, off[y0:y1, None], out=o)
+            o *= scale
+        else:
+            np.subtract(v, bl[np.arange(y0, y1) % rr], out=o)
+            o -= dvy[y0:y1, None]
+            o -= dhx[None, :]
+            o *= sp[np.arange(y0, y1) % rr]
+        if gain_maps:
+            o[...] = np.where(o < 0.0, 0.0, np.where(o > 1.0, 1.0, o))
+        else:
+            finish(y0, y1)
+
+    _run_bands(normalise, h, band, threads)
     if gain_maps:
         from shootflow import dng_opcodes
 
-        out = np.where(out < 0.0, 0.0, np.where(out > 1.0, 1.0, out))
         dng_opcodes.apply_plane(gain_maps, out, h, w, spp)
-    caps = np.array(caplines, dtype=np.float64)[ys % 2]
-    clipped = int(np.count_nonzero(out >= caps))
-    out = np.where(out < 0.0, 0.0, np.where(out > caps, caps, out))
-    return out, clipped
+        _run_bands(finish, h, band, threads)
+    return out, sum(counts.values())
 
 
 def _encode(r, g, b, hi, m, curve, lut_size, look):
@@ -113,7 +140,7 @@ def _encode(r, g, b, hi, m, curve, lut_size, look):
     r = np.where(r > hi, hi, np.where(r < 0, 0.0, r))
     g = np.where(g > hi, hi, np.where(g < 0, 0.0, g))
     b = np.where(b > hi, hi, np.where(b < 0, 0.0, b))
-    lut = np.asarray(curve, dtype=np.uint16)
+    lut = np.asarray(curve, dtype=np.float64)
     out = np.empty(r.shape + (3,), dtype=np.uint16)
     planes = []
     for i in range(3):
@@ -124,52 +151,63 @@ def _encode(r, g, b, hi, m, curve, lut_size, look):
         planes = list(apply_look(look, *planes))
     for i in range(3):
         v = planes[i]
-        idx = (v * (lut_size - 1) + 0.5).astype(np.int64)
-        np.clip(idx, 0, lut_size - 1, out=idx)
-        enc = lut[idx]
+        # Linear interpolation between table entries, rounded once, as raw_develop's ``encode``
+        # does it (same float64 operations in the same order, so both paths give the same bytes).
+        t = np.clip(v, 0.0, 1.0) * (lut_size - 1)
+        idx = t.astype(np.int64)
+        np.clip(idx, 0, lut_size - 2, out=idx)
+        lo = lut[idx]
+        enc = np.floor(lo + (t - idx) * (lut[idx + 1] - lo) + 0.5)
         enc[v <= 0] = 0
         enc[v >= 1] = 65535
-        out[..., i] = enc
+        out[..., i] = enc.astype(np.uint16)
     return out
 
 
 def _bilinear(norm, w, h, pat, mults, hi, m, curve, lut_size, look, sink=None, threads=None):
+    if sink is not None:
+        from shootflow import noise_native
+
+        # The sink path in C, bit for bit (2026-11-19, eval/noise-aware-native-blend-2026-11-19.md); this numpy
+        # code is the reference and the fallback.
+        if noise_native.bilinear(norm, pat, mults, hi, sink, threads=threads):
+            return None
     pad = np.zeros((h + 2, w + 2), dtype=np.float64)
     pad[1:-1, 1:-1] = norm
     inside = np.zeros((h + 2, w + 2), dtype=np.int64)
     inside[1:-1, 1:-1] = 1
     out = np.empty((h, w, 3), dtype=np.uint16) if sink is None else None
 
+    from shootflow.raw_develop import cfa_offsets, cfa_period
+
+    p = cfa_period(pat)
+    offsets = cfa_offsets(pat)
+
     def band(y0, y1):
         bh = y1 - y0
         chans = [np.empty((bh, w), dtype=np.float64) for _ in range(3)]
-        for py in (0, 1):
-            # band rows with this row parity
-            ry0 = y0 + ((py - y0) % 2)
+        for py in range(p):
+            # band rows with this row phase
+            ry0 = y0 + ((py - y0) % p)
             if ry0 >= y1:
                 continue
-            for px in (0, 1):
+            for px in range(p):
                 if px >= w:
                     continue
-                own = pat[py * 2 + px]
-                rows = slice(ry0, y1, 2)
-                cols = slice(px, w, 2)
-                lr, lc = slice(ry0 - y0, bh, 2), cols
+                own = pat[py * p + px]
+                rows = slice(ry0, y1, p)
+                cols = slice(px, w, p)
+                lr, lc = slice(ry0 - y0, bh, p), cols
                 for colour in (0, 1, 2):
                     if colour == own:
                         chans[colour][lr, lc] = norm[rows, cols]
                         continue
-                    offs = [
-                        (dy, dx)
-                        for dy in (-1, 0, 1)
-                        for dx in (-1, 0, 1)
-                        if pat[((py + dy) % 2) * 2 + (px + dx) % 2] == colour
-                    ]
+                    offs = offsets[(py, px, colour)]
                     total = None
                     count = None
                     for dy, dx in offs:
-                        prow = slice(ry0 + 1 + dy, y1 + 1 + dy, 2)
-                        pcol = slice(px + 1 + dx, w + 1 + dx, 2)
+                        prow = slice(ry0 + 1 + dy, y1 + 1 + dy, p)
+                        pcol = slice(px + 1 + dx, w + 1 + dx, p)
                         v = pad[prow, pcol]
                         k = inside[prow, pcol]
                         if total is None:
@@ -178,7 +216,19 @@ def _bilinear(norm, w, h, pat, mults, hi, m, curve, lut_size, look, sink=None, t
                         else:
                             total = total + v
                             count = count + k
-                    chans[colour][lr, lc] = total / count
+                    with np.errstate(invalid="ignore", divide="ignore"):
+                        val = total / count
+                    bad = count == 0
+                    if bad.any():
+                        # An X-Trans edge sensel whose in-image neighbours lack this colour: borrow the reflected
+                        # neighbours, as the pure path does (never on Bayer, whose clipped 2x3 windows hold all three).
+                        for i, j in zip(*np.nonzero(bad)):
+                            y, x = ry0 + int(i) * p, px + int(j) * p
+                            t = 0.0
+                            for dy, dx in offs:
+                                t += norm[min(max(y - dy, 0), h - 1), min(max(x - dx, 0), w - 1)]
+                            val[i, j] = t / len(offs)
+                    chans[colour][lr, lc] = val
         if sink is not None:
             for i in range(3):
                 sink[y0:y1, :, i] = _clip(chans[i] * mults[i], hi)
@@ -210,7 +260,7 @@ def _encode_image(img, hi, m, curve, lut_size, look, mults=None, threads=None):
     out = np.empty(img.shape, dtype=np.uint16)
 
     def band(y0, y1):
-        b = img[y0:y1]
+        b = np.asarray(img[y0:y1], dtype=np.float64)  # a float32 image (noise-aware) encodes in float64 as the rest do
         if mults is None:
             planes = (b[..., 0], b[..., 1], b[..., 2])
         else:
@@ -221,8 +271,115 @@ def _encode_image(img, hi, m, curve, lut_size, look, mults=None, threads=None):
     return out
 
 
-def _half(norm, w, h, pat, mults, hi, m, curve, lut_size, look, threads=None):
+def _noise_aware_plane(plane, pat, hi, plane_noise, ramp=None):
+    """The noise-aware blend of the white-balanced plane under ``plane_noise`` ((shot, read) on its scale), clipped.
+    ``ramp``: the colour ramp (q_low, q_high), None for the CFA's default."""
+
+    from shootflow.xtrans_demosaic import noise_aware
+
+    h, w = plane.shape
+    if len(pat) == 4:
+        from shootflow.bayer_demosaic import directional as bayer
+
+        d = bayer(plane, pat, laplace=0.1875)
+    else:
+        from shootflow.xtrans_demosaic import directional
+
+        d = directional(plane, pat, scale=hi)
+    # float32, as the Bayer directional image already is: half the bytes of the largest array the develop holds.
+    # 16-bit output needs about 1.5e-5 of the range; float32 keeps 6e-8. Bands on every thread (``_run_bands``:
+    # no byte changes with the count); the blend is written over the bilinear image band by band (each band's
+    # arithmetic in float64, stored as float32) and clipped in place, so no further full-frame (h, w, 3) array
+    # is made (eval/noise-aware-full-frame-cost-2026-11-17.md, eval/noise-aware-float32-2026-11-17.md).
+    b = np.empty((h, w, 3), dtype=np.float32)
+    _bilinear(plane, w, h, pat, (1.0, 1.0, 1.0), 1e9, None, None, None, None, sink=b)
+    # clipped in the blend's own pass (2026-11-19, eval/noise-aware-native-blend-2026-11-19.md)
+    q_low, q_high = ramp if ramp is not None else (None, None)
+    out = noise_aware(plane, pat, bilinear=b, directional_out=d, noise=plane_noise, out=b, clip_hi=hi,
+                      q_low=q_low, q_high=q_high)
+    del d
+    return out
+
+
+def _directional(norm, w, h, pat, mults, hi, demosaic="directional", noise=None, notes=None, guard=True):
+    """The directional demosaic on the white-balanced plane, clipped as ``_encode`` clips: the same
+    (h, w, 3) linear image the bilinear path's ``sink`` receives. X-Trans goes to ``xtrans_demosaic``,
+    a 2x2 Bayer CFA to ``bayer_demosaic`` (2026-11-15)."""
+
+    from shootflow.xtrans_demosaic import colour_map
+
+    plane = np.asarray(norm).reshape(h, w) * np.asarray(mults, dtype=np.float64)[colour_map(pat, h, w)]
+    if demosaic == "noise-aware":
+        # The directional result blended toward bilinear block by block where it adds less detail than the
+        # sensor's own noise (``noise``: (shot, read) on the 0..1 normalised scale, a DNG NoiseProfile;
+        # carried to the white-balanced plane per colour gain): eval/xtrans-noise-aware-blend-2026-11-16.md.
+        from shootflow.xtrans_demosaic import as_planes
+
+        g = np.asarray(mults, dtype=np.float64)
+        if noise is None or isinstance(noise, str):
+            # No NoiseProfile (a raw read directly, or a DNG without one): the model is read from the
+            # white-balanced plane itself (patch PCA), scaled down and guarded (``frame_noise``,
+            # eval/noise-aware-estimated-2026-11-17.md, eval/noise-pca-estimator-2026-11-17.md). A string names
+            # the read (``xtrans_demosaic.NOISE_READS``; ``"mpcws"`` since 2026-11-23, opt-in).
+            from shootflow.xtrans_demosaic import frame_noise_read
+
+            plane_noise, ramp, fell_back = frame_noise_read(plane, pat, noise or "ship")
+            if fell_back and notes is not None:
+                notes.append("--noise-read mpcws: the mpcws read collapsed on this frame, so the shipped read was used")
+            return _noise_aware_plane(plane, pat, hi, plane_noise, ramp)
+        raw = as_planes(noise)  # (shot, read) per colour on the normalised scale: one pair, or the DNG's per plane
+        if guard:
+            # A profile far above the noise the mosaic shows is scaled down (eval/noise-profile-real-dngs-2026-11-16.md),
+            # plane by plane, each carried by its own gain. With noise drawn before white balance, as a sensor draws
+            # it, an honest profile read 1.03 at the 95th percentile this way and 1.16-1.35 through the one-gain carry,
+            # which trimmed honest profiles on up to 33 of 174 tiles (eval/noise-aware-planes-luma-2026-11-16.md).
+            from shootflow.xtrans_demosaic import PROFILE_CAP, guard_profile
+
+            per = np.stack([raw[:, 0] * g, raw[:, 1] * g * g], axis=1)
+            used, ratio = guard_profile(plane, pat, per)
+            raw = np.stack([used[:, 0] / g, used[:, 1] / (g * g)], axis=1)
+            if notes is not None and ratio == ratio and ratio > PROFILE_CAP:
+                notes.append(
+                    f"NoiseProfile states {ratio:.1f}x the noise in the frame: scaled to {PROFILE_CAP:g}x for the noise-aware blend"
+                )
+        # The blend itself takes the one-gain carry it was tuned with (shot x mean gain, read x mean gain^2 of the
+        # planes' mean pair): on 25 held-out files a per-colour carry scored +0.01-0.05 dB colour and -0.05-0.07 dB
+        # luma against it (eval/noise-aware-planes-luma-2026-11-16.md).
+        shot, read = raw.mean(axis=0)
+        plane_noise = (float(shot) * float(np.mean(g)), float(read) * float(np.mean(g * g)))
+        return _noise_aware_plane(plane, pat, hi, plane_noise)
+    if len(pat) == 4:
+        from shootflow.bayer_demosaic import directional as bayer
+
+        # "learned": the per-sensel Laplacian weight of eval/bayer-learned-laplace-2026-11-16.md (C path when it builds, eval/bayer-learned-native-2026-11-16.md)
+        return _clip(bayer(plane, pat, laplace="learned" if demosaic == "learned" else 0.1875), hi)
+    from shootflow.xtrans_demosaic import directional
+
+    return _clip(directional(plane, pat, scale=hi), hi)
+
+
+def _half_linear(norm, w, h, pat, mults, hi, threads=None, demosaic="bilinear", noise=None, notes=None, guard=True):
+    """Half size for an X-Trans CFA (``raw_develop._half_from_full``): full-size demosaic, clipped and
+    white-balanced, then each 2x2 block summed in row order from 0.0 and divided by 4."""
+
     ow, oh = w // 2, h // 2
+    if demosaic in ("directional", "noise-aware"):
+        full = _directional(norm, w, h, pat, mults, hi, demosaic, noise, notes, guard)
+    else:
+        full = np.empty((h, w, 3), dtype=np.float64)
+        _bilinear(norm, w, h, pat, mults, hi, None, None, None, None, sink=full, threads=threads)
+    t = full[0 : 2 * oh : 2, 0 : 2 * ow : 2].astype(np.float64)  # sums in float64 when ``full`` is float32 (noise-aware)
+    t = t + full[0 : 2 * oh : 2, 1 : 2 * ow : 2]
+    t = t + full[1 : 2 * oh : 2, 0 : 2 * ow : 2]
+    t = t + full[1 : 2 * oh : 2, 1 : 2 * ow : 2]
+    return t / 4.0
+
+
+def _half(norm, w, h, pat, mults, hi, m, curve, lut_size, look, threads=None, demosaic="bilinear", noise=None, notes=None, guard=True):
+    ow, oh = w // 2, h // 2
+    if len(pat) != 4:
+        lin = _half_linear(norm, w, h, pat, mults, hi, threads, demosaic, noise, notes, guard)
+        return _encode_image(lin, hi, m, curve, lut_size, look, threads=threads)
     out = np.empty((oh, ow, 3), dtype=np.uint16)
 
     def band(y0, y1):
@@ -245,21 +402,30 @@ def _half(norm, w, h, pat, mults, hi, m, curve, lut_size, look, threads=None):
 def render(
     *, vals, rw, top, left, w, h, spp, lin, black, span, dh, dv, rr, rc, caplines,
     linear_raw, pat, half, mults, hi, m, curve, lut_size, look=None, gain_maps=(), warps=(), warp_kernel="bilinear",
-    threads=None,
+    threads=None, demosaic="bilinear", noise=None, notes=None, guard=True,
 ):
     """Returns ``(pixels uint16 (oh, ow, 3), ow, oh, clipped)``.
 
     Demosaic and encode run in bands on ``threads`` threads (``SHOOTFLOW_THREADS`` or every CPU when None), as
-    the warp does; the thread count never changes the output.
+    the warp does; the thread count never changes the output. ``demosaic`` is "bilinear" (the pure path's
+    method, byte for byte) or "directional" (``xtrans_demosaic`` on X-Trans, ``bayer_demosaic`` on Bayer; numpy only), or "learned"
+    (Bayer only: the directional demosaic with the learned per-sensel Laplacian weight), or "noise-aware" (the
+    directional result blended toward bilinear where it adds less than the sensor noise ``noise``, a (shot,
+    read) pair on the normalised scale, e.g. a DNG NoiseProfile).
     """
 
-    norm, clipped = _normalised_plane(vals, rw, top, left, w, h, spp, lin, black, span, dh, dv, rr, rc, caplines, gain_maps)
+    norm, clipped = _normalised_plane(
+        vals, rw, top, left, w, h, spp, lin, black, span, dh, dv, rr, rc, caplines, gain_maps, threads=threads
+    )
     if warps:
         # WarpRectilinear: keep the clipped, white-balanced linear image, warp it, then encode (raw_develop.develop).
         if linear_raw:
             img = norm.reshape(h, w, 3)
             lin = np.stack([_clip(img[..., i] * mults[i], hi) for i in range(3)], axis=-1)
             ow, oh = w, h
+        elif half and len(pat) != 4:
+            ow, oh = w // 2, h // 2
+            lin = _half_linear(norm, w, h, pat, mults, hi, threads, demosaic, noise, notes, guard)
         elif half:
             ow, oh = w // 2, h // 2
             acc = [np.zeros((oh, ow), dtype=np.float64) for _ in range(3)]
@@ -270,6 +436,9 @@ def render(
                     acc[c] = acc[c] + norm[dy : 2 * oh : 2, dx : 2 * ow : 2]
                     cnt[c] += 1
             lin = np.stack([_clip(acc[i] / cnt[i] * mults[i], hi) for i in range(3)], axis=-1)
+        elif demosaic in ("directional", "learned", "noise-aware"):
+            ow, oh = w, h
+            lin = _directional(norm, w, h, pat, mults, hi, demosaic, noise, notes, guard)
         else:
             ow, oh = w, h
             lin = np.empty((h, w, 3), dtype=np.float64)
@@ -280,8 +449,12 @@ def render(
         out = _encode_image(norm.reshape(h, w, 3), hi, m, curve, lut_size, look, mults=mults, threads=threads)
         return out, w, h, clipped
     if half:
-        out = _half(norm, w, h, pat, mults, hi, m, curve, lut_size, look, threads=threads)
+        out = _half(norm, w, h, pat, mults, hi, m, curve, lut_size, look, threads=threads, demosaic=demosaic, noise=noise, notes=notes, guard=guard)
         return out, w // 2, h // 2, clipped
+    if demosaic in ("directional", "learned", "noise-aware"):
+        lin = _directional(norm, w, h, pat, mults, hi, demosaic, noise, notes, guard)
+        del norm
+        return _encode_image(lin, hi, m, curve, lut_size, look, threads=threads), w, h, clipped
     return _bilinear(norm, w, h, pat, mults, hi, m, curve, lut_size, look, threads=threads), w, h, clipped
 
 

@@ -48,6 +48,16 @@
       select { width: 100%; box-sizing: border-box; padding: 9px 10px; border: 1px solid #adc3cc; border-radius: 7px; font: 15px system-ui, sans-serif; background: #fff; }
     th[scope=col] { white-space: nowrap; }
   </style>
+  <!-- select-track:start -->
+  <style>
+    /* A grid whose longest drop-down choice is wider than its column gets columns wide enough for
+       it, so the choice reads in full instead of being cut under the arrow. Written by
+       platform/pages/select-track.mjs (docs/reports/polish-2026-11-14-select-track.md); re-run it
+       after changing the options. */
+    @media (min-width: 740px) { div.grid:has(#recovery) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 344px), 1fr)); } }
+    @media (min-width: 740px) { div.grid:has(#filing) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 404px), 1fr)); } }
+  </style>
+  <!-- select-track:end -->
 </head>
 <body>
   <header>
@@ -253,7 +263,7 @@
     <p>Everything runs in your browser. Your numbers are never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>loophole_checked</code>, <code>example_loaded</code>) are counted only in local storage on your device. The counts can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related: the <a href="../real-estate-professional-status-calculator/">real estate professional status calculator</a> covers the long-term-rental route (750 hours and the 500-hour rental gate), the <a href="../excess-business-loss-calculator/">excess business loss calculator</a> checks the 461(l) limit on a large loss, the <a href="../bonus-depreciation-calculator/">bonus depreciation calculator</a> covers equipment purchases, and the <a href="../depreciation-recapture-calculator/">depreciation recapture calculator</a> shows the tax when you sell.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">

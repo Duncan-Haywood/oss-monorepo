@@ -63,10 +63,10 @@ test('the sponsor link points at the correct GitHub Sponsors profile', () => {
   assert.match(html, /https:\/\/github\.com\/sponsors\/Duncan-Haywood/);
 });
 
-test('the MIT license is linked on both pages', () => {
+test('the FSL-1.1-MIT license is linked on both pages', () => {
   for (const source of [html, docHtml]) {
     assert.match(source, /href="LICENSE"/);
-    assert.match(source, /MIT licen[cs]e/);
+    assert.match(source, /FSL-1.1-MIT licen[cs]e/);
   }
 });
 
@@ -164,4 +164,8 @@ test('the bundled worked example is valid input for buildReport and produces dan
   assert.ok(report.findings.some((f) => f.id === 'frame-options-allow-from-ignored'));
   assert.ok(report.findings.some((f) => f.id === 'csp-unsafe-inline-script'));
   assert.ok(report.findings.some((f) => f.severity === 'danger'));
+});
+
+test('the footer links to the deeper CSP policy checker', () => {
+  assert.match(html, /href="\.\.\/csp-policy-check\/"/);
 });

@@ -39,7 +39,7 @@ export const num = (s) => {
   return t === "" ? NaN : Number(t);
 };
 export const money = (x) => `${x < 0 ? "-" : ""}$${Math.abs(Math.round(x)).toLocaleString("en-US")}`;
-export const money2 = (x) => `${x < 0 ? "-" : ""}$${Math.abs(x).toFixed(2)}`;
+export const money2 = (x) => `${x < 0 && Math.abs(x).toFixed(2) !== "0.00" ? "-" : ""}$${Math.abs(x).toFixed(2)}`;
 
 export function readService(raw) {
   const o = { ...SERVICE_DEFAULTS };
@@ -117,7 +117,9 @@ export function capacityBookings(o, s) {
   return (s.chairHours * (s.utilPct / 100)) / e.hours;
 }
 
-export function analyzeService(raw, s = SHARED_DEFAULTS) {
+// With no second argument the studio fields are read from `raw` too, so one
+// object holding every field (DEFAULTS, or an agent's call) is analysed as typed.
+export function analyzeService(raw, s = readShared(raw)) {
   const o = readService(raw);
   const warnings = serviceWarnings(o);
   if (warnings.length) return { opts: o, warnings, e: null };
@@ -152,7 +154,7 @@ export function compare(services, rawShared) {
 
 export function toCsv(cmp) {
   if (!cmp || !cmp.ranked.length) return "";
-  const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
+  const q = (s) => { let v = String(s); if (/^[=+\-@\t\r]/.test(v) && !/^-?\d[\d,.]*$/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }; // formula injection guard (CWE-1236)
   return [
     "service,price,expected_revenue,card_fee,supplies,contribution,chair_hours,studio_cost_per_hour,take_home_per_hour,menu_hourly,price_for_target,break_even_bookings,value_per_client",
     ...cmp.ranked.map((r) => {

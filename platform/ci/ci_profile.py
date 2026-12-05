@@ -6,6 +6,8 @@
     python3 platform/ci/ci_profile.py --steps 20         # heaviest single steps, any workflow
     python3 platform/ci/ci_profile.py --save runs.json   # keep the raw payload
     python3 platform/ci/ci_profile.py --from-json runs.json --json
+    python3 platform/ci/ci_profile.py --all              # owner-tier priv-* rows in the table too
+    python3 platform/ci/ci_profile.py --fresh            # read the API even if a reading is cached
 
 The repository runs 500+ workflows on 100-150 merges a day. It is public, so
 standard runners cost nothing, but the account's concurrent-job ceiling is
@@ -25,6 +27,18 @@ workflow before changing it (a full-history checkout can be load-bearing:
 `page-integrity-ci.yml` reads historical blobs). The first reading and what
 was changed because of it: `docs/history/ci-perf-2026-10-21.md`.
 
+The table lists the workflows an agent may change. `priv-*.yml` workflows
+are the owner tier (`.github/CODEOWNERS`, docs/security/agent-hardening.md):
+they get one summary line, and `--all` puts them back in the table. Perf runs
+read the pool to pick a target, and from 2026-11-25 to 2026-12-01 at least
+six run records said the top of the table was priv-* rows (CI policy,
+Conflict markers, Security gate) they could not take, after a 2-4 minute read.
+
+A reading is cached for an hour (CACHE_TTL) under ~/.cache/ci_profile, keyed
+by repo and run count, so `--top 40` then `--steps 25` reads the API once:
+a perf run on 2026-12-01 read 600 runs three times, spent the session's hourly
+REST quota and could not open its PR for ~24 minutes. `--fresh` skips it.
+
 API route: `GH_TOKEN`/`GITHUB_TOKEN` if set, else unauthenticated HTTPS (a
 cloud session's proxy authenticates it; elsewhere expect 60 requests an hour,
 enough for ~50 runs). One request per 100 runs listed, plus one per run.
@@ -41,8 +55,14 @@ import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from collections import defaultdict
+import re
+import time
 from datetime import datetime
+from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[2]
+WORKFLOWS = ROOT / ".github" / "workflows"
+CACHE_TTL = 3600
 API_ROOT = "https://api.github.com/"
 DEFAULT_REPO = "duncan-haywood/oss-monorepo"
 
@@ -105,6 +125,35 @@ def job_profile(job):
         "kinds": kinds,
         "work_steps": steps,
     }
+
+
+def owner_tier_names(workflows=WORKFLOWS):
+    """Display names of the owner-tier workflows (`priv-*.yml`), as job payloads name them.
+
+    A workflow with no top-level `name:` is named by its path in the API.
+    """
+    names = set()
+    for wf in sorted(Path(workflows).glob("priv-*.y*ml")):
+        m = re.search(r"^name:\s*['\"]?(.+?)['\"]?\s*$", wf.read_text(encoding="utf-8"), re.M)
+        names.add(m.group(1) if m else f".github/workflows/{wf.name}")
+    return frozenset(names)
+
+
+def split_owner_tier(rows, owner):
+    """(rows an agent may change, owner-tier rows), each in its original order."""
+    return ([r for r in rows if r["workflow"] not in owner],
+            [r for r in rows if r["workflow"] in owner])
+
+
+def owner_line(owner_rows, pool_minutes):
+    if not owner_rows:
+        return ""
+    minutes = sum(r["job_minutes"] for r in owner_rows)
+    share = round(100 * minutes / pool_minutes) if pool_minutes else 0
+    top = ", ".join(f"{r['workflow']} ({r['job_minutes']}m)" for r in owner_rows[:3])
+    return (f"Owner tier, not listed: {len(owner_rows)} priv-* workflows, {round(minutes, 1)} "
+            f"job-minutes ({share}% of the pool), heaviest {top}. They change only through the "
+            f"control-plane tier of the gates; --all lists them.")
 
 
 def percentile(values, q):
@@ -191,8 +240,8 @@ def totals(rows):
     }
 
 
-def render(rows, top, window):
-    t = totals(rows)
+def render(rows, top, window, owner_rows=()):
+    t = totals([*rows, *owner_rows])
     lines = [
         f"{t['jobs']} jobs in {t['workflows']} workflows, {window}: "
         f"{t['job_minutes']} job-minutes, of which checkout {t['checkout_minutes']} "
@@ -220,6 +269,8 @@ def render(rows, top, window):
                 f"  {r['workflow']}: median job {r['median_job_seconds']}s, "
                 f"checkout median {r['median_checkout_seconds']}s"
             )
+    if owner_rows:
+        lines += ["", owner_line(owner_rows, t["job_minutes"])]
     return "\n".join(lines)
 
 
@@ -280,6 +331,31 @@ def fetch(api, repo, runs):
     return {"window": window, "jobs": jobs}
 
 
+def cache_path(repo, runs, cache_dir=None):
+    base = Path(cache_dir or os.environ.get("CI_PROFILE_CACHE")
+                or Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "ci_profile")
+    return base / f"{re.sub(r'[^A-Za-z0-9_.-]+', '_', repo)}-{runs}.json"
+
+
+def read_cache(path, now=None):
+    """The cached payload and its age in seconds, or (None, None) when missing, stale or unreadable."""
+    try:
+        age = (now if now is not None else time.time()) - path.stat().st_mtime
+        if age > CACHE_TTL:
+            return None, None
+        return json.loads(path.read_text(encoding="utf-8")), age
+    except (OSError, json.JSONDecodeError):
+        return None, None
+
+
+def write_cache(path, payload):
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(payload), encoding="utf-8")
+    except OSError:
+        pass  # a cache that cannot be written only costs the next call a fresh read
+
+
 def main(argv=None, api=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--repo", default=os.environ.get("GITHUB_REPOSITORY") or DEFAULT_REPO)
@@ -291,6 +367,10 @@ def main(argv=None, api=None):
     parser.add_argument("--save", metavar="PATH", help="also write the raw jobs payload here")
     parser.add_argument("--from-json", dest="from_json", metavar="PATH",
                         help="profile a payload saved with --save instead of calling the API")
+    parser.add_argument("--all", action="store_true",
+                        help="list owner-tier priv-* workflows in the table too")
+    parser.add_argument("--fresh", action="store_true",
+                        help=f"read the API even when a reading under {CACHE_TTL // 60} min old is cached")
     args = parser.parse_args(argv)
 
     try:
@@ -298,8 +378,15 @@ def main(argv=None, api=None):
             with open(args.from_json, encoding="utf-8") as handle:
                 payload = json.load(handle)
         else:
-            token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
-            payload = fetch(api or http_api(token), args.repo, args.runs)
+            cached = cache_path(args.repo, args.runs)
+            payload, age = (None, None) if args.fresh else read_cache(cached)
+            if payload is not None:
+                print(f"ci_profile: reusing the reading cached {round(age / 60)} min ago ({cached}); "
+                      f"--fresh reads the API again", file=sys.stderr)
+            else:
+                token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+                payload = fetch(api or http_api(token), args.repo, args.runs)
+                write_cache(cached, payload)
             if args.save:
                 with open(args.save, "w", encoding="utf-8") as handle:
                     json.dump(payload, handle)
@@ -307,16 +394,18 @@ def main(argv=None, api=None):
         print(f"error: {exc}", file=sys.stderr)
         return 2
 
+    owner = frozenset() if args.all else owner_tier_names()
+    jobs = payload.get("jobs") or []
     if args.steps:
-        steps = step_table(payload.get("jobs") or [], args.steps)
+        steps = step_table([j for j in jobs if (j.get("workflow_name") or "?") not in owner], args.steps)
         print(json.dumps(steps, indent=2) if args.json else render_steps(steps))
         return 0
-    rows = summarise(payload.get("jobs") or [])
+    rows, owner_rows = split_owner_tier(summarise(jobs), owner)
     if args.json:
-        print(json.dumps({"window": payload.get("window"), "totals": totals(rows), "rows": rows},
-                         indent=2))
+        print(json.dumps({"window": payload.get("window"), "totals": totals([*rows, *owner_rows]),
+                          "rows": rows, "owner_tier": owner_rows}, indent=2))
     else:
-        print(render(rows, args.top, payload.get("window") or "saved payload"))
+        print(render(rows, args.top, payload.get("window") or "saved payload", owner_rows))
     return 0
 
 

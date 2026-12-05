@@ -17,12 +17,12 @@ side's conclusion rests on, so a reader can change one entry and see what follow
 - All 10 standard arguments in the catalogue are **valid as stated**: the Kalam, the contingency argument, the modal ontological argument and its reverse, Mackie's logical problem of evil, Rowe's evidential argument, Schellenberg's hiddenness argument, and the Honorius and Florence arguments between Rome and Orthodoxy. Validity never decides the debate; the premises do.
 - The **free will defence** set (God exists, evil exists, and there is a morally sufficient reason for permitting it) is **consistent**. So Mackie's argument needs the extra premise that no such reason can exist.
 - The **modal ontological argument** (□(G → □G), ◇G ⊢ G) needs a symmetric accessibility relation. It is valid in B and S5, and two-world countermodels refute it in K, T and S4. Its **reverse** (◇¬G ⊢ ¬G) is valid already in T. So on the logic alone the atheist mirror is the stronger argument. In S5 the three claims cannot all hold, which makes the whole dispute "is God's existence possible, or is God's non-existence possible?"
-- **Rome vs Orthodoxy:** the eight claims behind the Honorius and Florence disputes have exactly two minimal inconsistent sets and 16 coherent positions. The Catholic position gives up "Honorius's condemned letter was ex cathedra" and "the Filioque is false". The Orthodox position gives up "ex cathedra papal teaching cannot err" and "Florence (1439) was ecumenical".
+- **Rome vs Orthodoxy:** the eight claims behind the Honorius and Florence disputes have exactly two minimal inconsistent sets and 16 coherent positions. The Catholic position gives up "Honorius's condemned letter was ex cathedra" and "the Filioque is false". The Orthodox position gives up "ex cathedra papal teaching cannot err" and "Florence (1439) was ecumenical". Widened to seven disputes and 25 claims (E32), the conflicts reduce to a five-claim list, and the Immaculate Conception is the one dispute that needs three contested claims, not two.
 
 **Evidence** ([E2 results](experiments/e2_ledger/results.md); ledger in [`src/ledger.py`](src/ledger.py)):
 
 - Unwin's published 67% (*The Probability of God*, 2003) reproduces exactly from his 50% prior and six factors.
-- **Christianity vs everything else:** the resurrection testimony carries **98.5%** of the variance of the log odds. The Bayes factor it needs to make Christianity more likely than not is only **7.3** under even priors, and 0.5 to 294 across a 3 × 3 grid of priors. The published endpoints are about 1 (a Humean sceptic) and of order 10^44 (reported for the McGrews). The case for Christianity stands or falls on one contested number, and the bar is far lower than either side usually implies.
+- **Christianity vs everything else:** the resurrection testimony carries **98.5%** of the variance of the log odds. The Bayes factor it needs to make Christianity more likely than not is only **7.3** under even priors, and 0.5 to 294 across a 3 × 3 grid of priors. The published endpoints are about 1 (a Humean sceptic) and 10^44 (the McGrews' own product of 10^2, 10^39 and 10^3, read from their text in E26). The case for Christianity stands or falls on one contested number, and the bar is far lower than either side usually implies.
 - **Theism vs naturalism:** the prior carries **54%** of the variance and fine-tuning (a swept range) **31%**. Every item with a published figure carries under 6%. Taking the midpoint of every range except the resurrection item, P(naturalism) = 0.76. In a Monte Carlo over the ranges and priors, P(naturalism) has a median of 0.69 and a 5–95% range of 0.004 to 0.999.
 - **Catholic vs Orthodox:** no one has published likelihood ratios for primacy, canon 28, Honorius, the Filioque or doctrinal development. The ledger holds symmetric placeholders until an elicitation from scholars on both sides (milestone M3). The prior choice (Pew's head-count shares or equal shares) is so far the only thing that separates them.
 
@@ -30,7 +30,7 @@ side's conclusion rests on, so a reader can change one entry and see what follow
 Most ranges are swept, not sourced, and each entry says which (`basis`). The ledger treats items
 as independent. A crude ρ = 0.5 discount barely moves the theism result: the share of draws with
 P(N) > 0.5 goes from 58% to 55%. The Lean files were first compiled on 2026-11-11 (E11 below);
-they built unchanged. The McGrews' figure is a secondary report.
+they built unchanged. The McGrews' 10^44 was a secondary report until E26 read it in their own text.
 
 **M2 results (2026-11-07).** *Leave-one-out (E3):* at the midpoints P(naturalism) is 0.76, and
 dropping any one of three theism-level items flips it below 0.5: natural evil (to 0.09),
@@ -49,12 +49,12 @@ large to enumerate) are not covered, and general models are not excluded by sear
 Unwin's formula. They multiply to 2.5×10^−4, so P(God) = 0.025%, not the 2% the column states; the
 stated bottom line is about 82 times too large in odds for its own inputs. Unwin's 67% does reproduce.
 Which side is a slip is not knowable from the column; no claim is made. Order of application is
-irrelevant. Swinburne's four inputs remain untranscribed (the book is not reachable).
+irrelevant. Swinburne's four inputs are transcribed in E25 below.
 
 **M4 (part), shared-cause dependence (E5, 2026-11-07).** Replacing the crude ρ discount, the
 resurrection testimony items share one latent source reliability. The combined Bayes factor is
-then BF = 1 + ω(L − 1), with L the independent product (10^44, the McGrews' figure as reported
-secondarily) and ω the credence a sceptic still gives the source after the reports; the formula
+then BF = 1 + ω(L − 1), with L the independent product (10^44, the McGrews' figure, confirmed
+in their own text by E26) and ω the credence a sceptic still gives the source after the reports; the formula
 agrees with direct enumeration of the joint model. Dependence acts on log BF only by log ω, not
 per item: ω = 10^−12 still leaves BF ≈ 10^32. At even priors the testimony stops lifting
 P(Christian) to 0.5 only if ω < 10^−43.2 (10^−41.5 at 0.1/0.1 priors). E2's ρ would have to be
@@ -182,14 +182,174 @@ separating stage-III models fail either step, and all of E19's failures are in n
 algebras. The conclusion still needs symmetry: `cm_s4_full` is a Lean-certified S4 countermodel
 under full semantics, 2 worlds and 1 individual ([results](experiments/e20_full_semantics/results.md)).
 
+**M2 (part), exactly which frames let GodIsEssential fail (E21, 2026-11-13).**
+With rigid positivity (A4a), GodIsEssential holds at a world whenever every world it sees lies on
+some cycle, of any length (`essential_a4`; the AFP assumes reflexivity). Without A4a it holds when
+every edge out of the world lies on a cycle (`essential_cycle_edges`). Both are Lean 4 theorems
+for any frame, domains and property collection, from an exact per-model condition
+(`essential_iff`, `lean/TheismFormal/AndersonFrames.lean`). Over 6,884,324 frames up to 3 worlds,
+the A4a condition is exact: failures occur at precisely the worlds that see a world on no cycle,
+1,048 of 1,048 cases. The no-A4a converse we predicted was refuted at 226 worlds; the exact
+condition there depends on the algebra and is open ([results](experiments/e21_frame_characterisation/results.md)).
+
+**M2 (part), the A4a condition is exact at every size (E22, 2026-11-13).**
+For every serial frame of any size, GodIsEssential holds at a world in every model of Anderson's
+axioms with rigid positivity (A1a, A2, T2, A4a, with or without A5) **if and only if** every world
+it sees lies on a cycle (`essential_a4_iff`, `essential_a4_iff_III`,
+`lean/TheismFormal/AndersonTransient.lean`). The new half is a Lean-built countermodel for any
+world that sees a transient world: two individuals, constant domains, rigid positivity and a block
+algebra. Built in E19's own search code, it passes every check on 9,502 (frame, world, successor)
+cases up to 8 worlds ([results](experiments/e22_transient_countermodel/results.md)).
+
+**M2 (part), the no-A4a condition is exact too, over general collections (E23, 2026-11-14).**
+Without rigid positivity, GodIsEssential holds at a world w in every model of A2 and T2 (any
+frame), and of A1a, A2, T2, A5 (any serial frame), **if and only if** every world v that w sees
+has some world u reachable from v with u seeing v and seeing only worlds w sees
+(`essential_back_iff`, `essential_back_iff_III`, `lean/TheismFormal/AndersonHorn.lean`). E21
+proved this condition sufficient but its search, over block algebras only, found 24 cases where
+it fails yet no model breaks the step. The countermodel here is a property collection that is not
+a block algebra: every set of cells closed under the Horn rules that T2 forces on two God-like
+individuals. A definition-level check (independent code) passes at all 60 failing cases up to 3
+worlds, including all 24 of E21's, and on every serial frame up to 4 worlds
+([results](experiments/e23_horn_countermodel/results.md)). So E21's "depends on the algebra" is
+right for partitions and wrong for the Lean semantics.
+
+**M2 (part), the exact no-A4a condition for block algebras (E24, 2026-11-14).**
+When every property has a complement (block algebras, and full semantics), GodIsEssential holds
+at w in every model of A2 and T2 (any frame), and of A1a, A2, T2, A5 (any serial frame), **if and
+only if** no world v that w sees is *separable*: there are no sets of worlds A containing every
+world w sees and S omitting v such that, at every world t reachable from v, t's successors lie
+inside A iff inside S, and miss A iff they miss S (`essential_sep_iff`, `essential_sep_iff_III`,
+`lean/TheismFormal/AndersonSep.lean`). The countermodel is a Boolean algebra of four blocks. At 3
+worlds the separable pairs are exactly E21's 36 block-algebra failures; at 4 worlds, 10,464 pairs
+against E23's 14,688 for general collections. A definition-level check passes at all 11,628
+separable cases up to 4 worlds ([results](experiments/e24_block_separation/results.md)).
+
+**M2 (part), separability has no closed-form condition: it is NP-complete (E27, 2026-11-15).**
+E24's condition quantifies over two sets of worlds. Is there a simple graph test for it, as
+there is (E23's back witness, polynomial) when properties need not have complements? No, unless
+P = NP. A hypergraph becomes a serial frame (w sees v; v sees one world per edge; each edge world
+sees v and its points; each point sees only itself), and v is separable from w **iff** the
+hypergraph can be 2-coloured with no one-coloured edge (`NP.sep_iff`,
+`lean/TheismFormal/AndersonNP.lean`, no `sorry`). That problem is NP-complete (set splitting,
+Garey &amp; Johnson SP4), so deciding separability is NP-complete and deciding whether
+GodIsEssential holds at w in every block-algebra model is coNP-complete. Complements change not
+only the condition but its complexity. Checks: a new decider matches exhaustive search on every
+serial relation up to 4 worlds (11,628 separable triples, E24's count) and 2-colourability on
+all 2,046 hypergraphs with up to 4 points and 4 edges; the Fano plane gives a 16-world frame where
+GodIsEssential holds in every block-algebra model but not in every general one. Open: whether
+hardness survives in reflexive or transitive frames
+([results](experiments/e27_separability_np/results.md)).
+
+**M2 (part), separability by frame class: hard in T, easy in S4 and S5 (E28, 2026-11-19).**
+Does E27's NP-hardness survive in the modal logics people use? Reflexivity alone does not stop
+it: a new reflexive (KT) reduction, with five worlds per hyperedge that pin each edge world's
+labels, makes separability equal to hypergraph 2-colourability again (`KT.sep_iff`,
+`lean/TheismFormal/AndersonKT.lean`, no `sorry`). Transitivity or symmetry does stop it: if v can
+reach w (every symmetric frame, so B and S5) no successor is separable; in a transitive frame v is
+separable iff it does not see itself (`sep_iff_trans`), so in S4 never. So without A4a, over
+complement-closed collections, GodIsEssential holds at every world in S4, B and S5, holds in K4
+iff every successor of w is reflexive (which is also the condition with A4a, and over general
+collections), and is coNP-complete to check in K, KD and T. Checks: 0 violations on every relation
+up to 4 worlds; reflexive reduction equal to 2-colourability on all 2,046 hypergraphs with up to 4
+points and 4 edges; a 7-world reflexive frame where arc consistency passes but no separation exists
+([results](experiments/e28_frame_classes/results.md)).
+
+**M2 (part), separability on Euclidean (K5) frames: linear, and complements stop mattering (E29, 2026-11-20).**
+E28 left axiom 5 (&loz;p &rarr; &#9633;&loz;p) open. On a Euclidean frame every reachable world
+from v has v's successors, so a successor v of w is separable iff v sees some world w does not
+(`eucl_sep_iff`, `lean/TheismFormal/AndersonK5.lean`, no `sorry`): a linear test. If w sees itself
+(S5) or the frame is also transitive (K45, KD45), never. And separable iff v has no back witness
+(`eucl_sep_iff_not_back`), so the condition over complement-closed collections equals E23's over
+general ones: on a Euclidean frame GodIsEssential (no A4a) holds at w iff R is transitive at w
+(`eucl_essential_iff`). With E27 and E28 all fifteen logics of the modal cube are now placed:
+coNP-complete in K, KD and KT, linear in K4, KD4, K5 and KD5, always true in the other eight; and
+wherever the test is not hard, complements make no difference. Checks: every Euclidean relation up
+to 4 worlds and 4,900 random Euclidean frames on 5 to 7 worlds, 0 violations
+([results](experiments/e29_euclidean/results.md)).
+
+**M2 (part), seven Rome–Orthodoxy disputes in one claim set (E32, 2026-11-23).** E1 tested H3
+("each dispute reduces to at most two contested claims") on two disputes only. E32 puts seven in one
+set of 25 claims: the Filioque (Lyon II, Florence), purgatory (Florence, Trent), Roman primacy
+(Florence, Vatican I), papal infallibility (Vatican I), the Immaculate Conception (*Ineffabilis
+Deus*, 1854) and Honorius, with the Assumption (*Munificentissimus Deus*, 1950) as a control that
+no Orthodox claim denies. Exhaustive enumeration (MARCO over a SAT grounding, each set rechecked by
+`src/logic.py`) finds exactly the 12 minimal inconsistent sets predicted before the code ran. Each
+side's position is consistent. **H3 holds for every dispute that goes through a council and fails
+for the Immaculate Conception:** each of its two inconsistent sets forces three contested claims
+(the denial, the bull's ex cathedra status, and either papal infallibility or Vatican I's
+ecumenicity). Vatican I reaches two more disputes: granting that it was ecumenical commits one to
+papal infallibility and so to the Immaculate Conception and to the Honorius problem. **The list is
+five long:** dropping no fewer than five contested claims makes the 25 consistent, 5 if only Catholic
+claims may go (papal infallibility and the ecumenicity of Lyon II, Florence, Trent, Vatican I), 6 if
+only Orthodox ones may. The claim in most conflicts (9 of 11) is one both traditions hold: what an
+ecumenical council defines cannot be in error. The dispute is over which councils count, not
+whether councils bind. The Assumption is in no conflict, and the Orthodox position stays consistent
+even if it grants that both papal bulls were ex cathedra acts, because it denies that such acts
+cannot err. The attribution of each definition to its document follows the standard histories and
+was not checked against the texts this session (the proxy refused every source host)
+([results](experiments/e32_church_cruxes/results.md)).
+
+**M2 (part), the SAT encoding proved correct (E31, 2026-11-22).** E30's CNF is satisfiable
+exactly when v is a separable successor of w, now a Lean 4 theorem for every frame given by
+successor lists, of any size (`lean/TheismFormal/AndersonSAT.lean`, `sat_iff`); the direction that
+makes every SAT model a certificate needs no classical choice. A separate check confirms the Lean
+statement is about the clauses the Python writes: identical clause sets on all 526,625
+(relation, w, v) triples up to 4 worlds. Not predicted: for a non-successor, separability holds
+trivially on every frame, so the encoding is only meaningful, and only used, for successors
+([results](experiments/e31_sat_lean/results.md)).
+
+**M2 (part), a SAT encoding makes the hard case practical (E30, 2026-11-20).** E27 and E28 made
+separability NP-complete in K, KD and KT. A CNF with at most 4|T| variables and
+4&Sigma;|R(t)| + 5|T| + 2 clauses (two auxiliary variables per world) is satisfiable exactly when v is
+separable, and each model is a witness: it matched exhaustive search on all 526,625 (relation, w, v)
+triples up to 4 worlds, and 2-colourability on 2,520 K and KT reduction frames of random
+3-uniform hypergraphs up to 3,704 worlds. CaDiCaL (through PySAT) decided every one in at most
+0.44 s, while E27's backtracking decider hit a 5 s limit on 34 of 60 runs at 20 and 40 points
+(every KT run). Solve time peaks where random hypergraphs stop being 2-colourable (r between 2.0
+and 2.25 at 200 points): easy-hard-easy. On 300-world random frames E28's two cheap tests settle
+most pairs; the rest take SAT milliseconds
+([results](experiments/e30_sat/results.md)).
+
+**M2 (part), Swinburne's 0.97 reproduced (E25, 2026-11-15).** Swinburne's Bayesian case for the
+incarnation and resurrection (*The Resurrection of God Incarnate*, 2003) has four inputs, quoted
+with the book's page numbers in Otte's NDPR review: P(theism) = 1/2, P(divided incarnation | God)
+= 1/2, P(evidence | incarnation) = 1/10 (p. 212), P(evidence | no incarnation) = 1/1000 (p. 213).
+Exact arithmetic gives **100/103 = 0.9709**, so the published "around .97" follows from its
+inputs (Shermer's 2% did not, E6). The whole historical case enters as a likelihood ratio of
+100, two orders of magnitude, against up to 10^44 claimed for the testimony elsewhere (E5). The
+posterior falls to 1/2 if the evidence-without-incarnation input rises from 1/1000 to 1/30, if
+the two priors multiply to less than 1/101 (P(theism) below about 1/50), or if more than 97/101 of the
+incarnation probability goes to a unified rather than divided incarnation (Otte's coherence
+point). Otte's own suggestion of 1/3 for incarnation leaves it at 20/21 = 0.952. The "0.97 to
+0.33" sensitivity the proposal attributed to critics is not in Otte's review and is withdrawn
+until sourced ([results](experiments/e25_swinburne/results.md)). The book itself has not been
+read; the inputs rest on the review's quotations.
+
+**M2 (part), the McGrews' 10^44 from their own text (E26, 2026-11-15).** The largest number in
+the resurrection debate, the McGrews' Bayes factor of 10^44 (*The Argument from Miracles*,
+Blackwell Companion to Natural Theology, 2009), read in the authors' draft: the women's testimony
+10^2, each of thirteen disciples 10^3 multiplied "under the assumption of independence" to 10^39,
+Paul's conversion 10^3. The product is exactly 10^44, and against their illustrative prior of
+10^-40 it gives 0.99990001, so "in excess of .9999" holds (by 10^-8). The disciples carry 88.6% of
+the log factor. What carries the 10^39 is the multiplication: a mixture bound shows that if, given
+no resurrection, one explanation covering the whole group (shared vision, a common source, the
+"general reliability" premise every factor assumes) has probability q, the disciples' factor is at
+most 1/q. The McGrews put their own modified vision theory below 10^-3 per disciple; read at group
+level that caps the whole case at 10^8, which overcomes priors down to 10^-8 but not 10^-40. The
+10^39 needs q ≤ 10^-39. Under independence, 12 disciples at 10^3 each would do and 11 would not
+([results](experiments/e26_mcgrew/results.md)). Martin's alternative of 1/500, which the
+McGrews report, gives Swinburne's model 50/53 = 0.943. Page numbers are the draft's, not yet
+matched to the Blackwell pages.
+
 ## Layout
 
 - `src/logic.py`: decision procedures (S5 exact, K/T/B/S4 by certified countermodels, monadic first-order exact), minimal inconsistent and maximal consistent subsets.
 - `src/arguments.py`: the 11 arguments, each with its published source.
 - `src/ledger.py`, `src/bayes.py`: hypotheses, priors, the 13 evidence items, and the posterior arithmetic.
-- `lean/`: Lean 4 (core library only) theorems for every argument, the B/T frame results, the S4 countermodel, and E10's and E11's theorems on Anderson's emendation (`TheismFormal/Anderson.lean`) E12's varying-domain theorems (`TheismFormal/Varying.lean`) E13's actualist ones (`TheismFormal/Actualist.lean`) E14's plain-necessity ones (`TheismFormal/Plain.lean`) E15's closure condition and 8-cell countermodel (`TheismFormal/Closure.lean`) E16's model characterisations (`TheismFormal/Models.lean`) E17's theorems on Fitting's variant (`TheismFormal/Fitting.lean`) E18's K-logic corollaries (`TheismFormal/AFP.lean`) E19's frame-condition theorems for Anderson's variant (`TheismFormal/AndersonK.lean`) and E20's separating-algebra theorems and certified S4 countermodel (`TheismFormal/AndersonFull.lean`). `lean/build.sh` fetches the pinned toolchain if needed, builds, and prints each headline theorem's axioms.
-- `experiments/e1_arguments/run.py`, `experiments/e2_ledger/run.py`, `experiments/e3_leave_one_out/run.py`, `experiments/e4_godel_scott/run.py`, `experiments/e5_shared_cause/run.py`, `experiments/e6_shermer_check/run.py`, `experiments/e7_anderson/run.py`, `experiments/e8_restricted/run.py`, `experiments/e9_restricted_larger/run.py`, `experiments/e10_theorem/run.py`, `experiments/e11_anderson_a2/run.py`, `experiments/e12_varying_domains/run.py`, `experiments/e13_actualist_necessity/run.py`, `experiments/e14_plain_necessity/run.py`, `experiments/e15_a5z_not_a5/run.py`, `experiments/e17_fitting/run.py`, `experiments/e18_afp_crosscheck/run.py`, `experiments/e19_afp_anderson/run.py`, `experiments/e20_full_semantics/run.py`: these regenerate `results.md` and `results.json`.
-- `test_theism.py`: 29 tests (textbook modal axioms per system, genuine countermodels, the church positions, Unwin's reproduction, posterior identities). Stdlib only: `python3 test_theism.py`.
+- `lean/`: Lean 4 (core library only) theorems for every argument, the B/T frame results, the S4 countermodel, and E10's and E11's theorems on Anderson's emendation (`TheismFormal/Anderson.lean`) E12's varying-domain theorems (`TheismFormal/Varying.lean`) E13's actualist ones (`TheismFormal/Actualist.lean`) E14's plain-necessity ones (`TheismFormal/Plain.lean`) E15's closure condition and 8-cell countermodel (`TheismFormal/Closure.lean`) E16's model characterisations (`TheismFormal/Models.lean`) E17's theorems on Fitting's variant (`TheismFormal/Fitting.lean`) E18's K-logic corollaries (`TheismFormal/AFP.lean`) E19's frame-condition theorems for Anderson's variant (`TheismFormal/AndersonK.lean`) E20's separating-algebra theorems and certified S4 countermodel (`TheismFormal/AndersonFull.lean`) E21's frame-condition theorems (`TheismFormal/AndersonFrames.lean`) E22's countermodel and exact characterisation (`TheismFormal/AndersonTransient.lean`) E23's no-A4a characterisation (`TheismFormal/AndersonHorn.lean`), E24's block-algebra one (`TheismFormal/AndersonSep.lean`) E27's NP-hardness reduction (`TheismFormal/AndersonNP.lean`) and E28's frame-class theorems and reflexive reduction (`TheismFormal/AndersonKT.lean`) and E29's Euclidean-frame theorems (`TheismFormal/AndersonK5.lean`) and E31's correctness proof of E30's SAT encoding (`TheismFormal/AndersonSAT.lean`). E30's SAT encoding of separability is `experiments/e30_sat/run.py` (PySAT for scale, a stdlib DPLL for the tests). `lean/build.sh` fetches the pinned toolchain if needed, builds, and prints each headline theorem's axioms.
+- `experiments/e1_arguments/run.py`, `experiments/e2_ledger/run.py`, `experiments/e3_leave_one_out/run.py`, `experiments/e4_godel_scott/run.py`, `experiments/e5_shared_cause/run.py`, `experiments/e6_shermer_check/run.py`, `experiments/e7_anderson/run.py`, `experiments/e8_restricted/run.py`, `experiments/e9_restricted_larger/run.py`, `experiments/e10_theorem/run.py`, `experiments/e11_anderson_a2/run.py`, `experiments/e12_varying_domains/run.py`, `experiments/e13_actualist_necessity/run.py`, `experiments/e14_plain_necessity/run.py`, `experiments/e15_a5z_not_a5/run.py`, `experiments/e17_fitting/run.py`, `experiments/e18_afp_crosscheck/run.py`, `experiments/e19_afp_anderson/run.py`, `experiments/e20_full_semantics/run.py`, `experiments/e21_frame_characterisation/run.py`, `experiments/e22_transient_countermodel/run.py`, `experiments/e23_horn_countermodel/run.py`, `experiments/e25_swinburne/run.py`, `experiments/e26_mcgrew/run.py`: these regenerate `results.md` and `results.json`. `experiments/e27_separability_np/run.py` (35 s) `experiments/e28_frame_classes/run.py` (20 s) and `experiments/e29_euclidean/run.py` (15 s) regenerate `results.json`; their `results.md` is written by hand from it.
+- `test_theism.py`: 36 tests (textbook modal axioms per system, genuine countermodels, the church positions, Unwin's reproduction, posterior identities). Stdlib only: `python3 test_theism.py`.
 
 ## Run
 
@@ -201,6 +361,10 @@ python3 research/theism-formal-evidence/experiments/e3_leave_one_out/run.py
 python3 research/theism-formal-evidence/experiments/e4_godel_scott/run.py
 python3 research/theism-formal-evidence/experiments/e5_shared_cause/run.py
 python3 research/theism-formal-evidence/experiments/e6_shermer_check/run.py
+python3 research/theism-formal-evidence/experiments/e26_mcgrew/run.py
+python3 research/theism-formal-evidence/experiments/e27_separability_np/run.py   # about 35 s
+python3 research/theism-formal-evidence/experiments/e28_frame_classes/run.py   # about 20 s
+python3 research/theism-formal-evidence/experiments/e29_euclidean/run.py   # about 15 s
 python3 research/theism-formal-evidence/experiments/e10_theorem/run.py   # about 6 s
 python3 research/theism-formal-evidence/experiments/e11_anderson_a2/run.py   # about 5 s
 python3 research/theism-formal-evidence/experiments/e12_varying_domains/run.py   # about 2 min

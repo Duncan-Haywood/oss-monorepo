@@ -25,7 +25,7 @@
     select { max-width: 340px; }
     select, input, textarea { width: 100%; box-sizing: border-box; padding: 9px 10px; border: 1px solid #77779a; border-radius: 7px; font: 15px system-ui, sans-serif; background: #fff; color: inherit; }
     textarea { font: 13.5px ui-monospace, Menlo, Consolas, monospace; min-height: 12em; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 14px; }
     @media (max-width: 720px) { body { padding: 16px; } }
     button { border: 0; border-radius: 8px; padding: 11px 15px; background: #3b3a8f; color: #fff; font-weight: 700; cursor: pointer; margin: 14px 8px 0 0; }
     button.secondary { background: #e6e6f2; color: #26254f; }
@@ -152,8 +152,8 @@ node ventures/gitignore-explainer/cli/check.mjs --strict   # exit 1 on a high fi
     <p><strong>Best-effort hosting, no SLA.</strong> These tools are free, experimental, and may be slow, broken, moved, or taken offline without notice. We do not promise uptime, backups of anything you type, or that a URL will keep working. Do not use this as a system of record — nothing you enter is saved anywhere.</p>
     <p>Everything runs in your browser. What you paste is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>gitignore_checked</code>, <code>example_loaded</code>, <code>why_shown</code>, <code>report_downloaded</code>) are counted only in local storage on your device, never with any of your data, and are switched off by Do Not Track.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
-    <p>Reviewing who owns which files? The <a href="../codeowners-shadow-check/">CODEOWNERS shadow checker</a> resolves the same last-match-wins patterns for review routing. Guide: <a href="why-gitignore-negation-does-not-work.html">why <code>!</code> in .gitignore sometimes does nothing</a>.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p>Reviewing who owns which files? The <a href="../codeowners-shadow-check/">CODEOWNERS shadow checker</a> resolves the same last-match-wins patterns for review routing. Attributes instead of ignore rules? The <a href="../gitattributes-explainer/">.gitattributes explainer</a> names the line that sets each attribute, and why a line does nothing. Indent and line-ending settings for your editor? The <a href="../editorconfig-explainer/">EditorConfig explainer</a> names the .editorconfig line behind each file's settings. Publishing to npm? npm ignores files by different rules; the <a href="../npm-publish-contents/">npm publish contents checker</a> names the rule behind every file in the tarball. Building a Docker image? Docker reads .dockerignore by different rules; the <a href="../dockerignore-explainer/">.dockerignore explainer</a> names the line behind every file in the build context. Guide: <a href="why-gitignore-negation-does-not-work.html">why <code>!</code> in .gitignore sometimes does nothing</a>.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">

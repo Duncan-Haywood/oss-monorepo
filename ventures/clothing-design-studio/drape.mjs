@@ -45,6 +45,14 @@
  * A deltoid cap at the top of each arm carries the shoulder out onto the arm;
  * without it the sewn garment slid 10 cm down off the shoulders.
  *
+ * Lowered arms (2026-11-13, `lowerArms`): sewn at 45 degrees, then both arms
+ * swing about their shoulder joints (smoothstep over `lowerTime`, 0.8 s) to
+ * `hangAngleDeg`, the lowest angle that keeps the arm 1.2 cm off the torso
+ * below the armpit, carrying the sleeves by contact and friction, then settle.
+ * On a 100 cm chest that is about 28 degrees, not straight down: the
+ * ellipse torso is a girth-true section with no soft tissue, wider at the
+ * armpit than a real chest that an arm squashes. `eval/drape-arms-down.mjs`.
+ *
  * What it is NOT: a fitted body scan, a validated fabric model or a fit
  * promise. Hood, pocket and rib bands are not simulated yet. The arms are
  * straight and fixed in one pose, so the sleeve's hang on a lowered arm and
@@ -80,7 +88,7 @@ const DEPTH = Object.freeze({ chest: 0.7, waist: 0.72, hip: 0.68 });
  * half-width and half-depth (m). Above `top` there is no body.
  * @param {{chest:number, waist?:number, hip?:number, height?:number}} m  cm
  */
-export function bodyModel(m, { armAngleDeg = 45 } = {}) {
+export function bodyModel(m, { armAngleDeg = 45, deltoid = {}, softTissueCm = 0 } = {}) {
   const chest = num(m?.chest, 60, 170);
   if (chest == null) return { ok: false, error: "Enter a chest measurement between 60 and 170 cm." };
   const assumed = [];
@@ -119,28 +127,106 @@ export function bodyModel(m, { armAngleDeg = 45 } = {}) {
   let upperArm = num(m?.upperArm, 15, 70); if (upperArm == null) { upperArm = Math.round(chest * 3.1) / 10; assumed.push(`upper arm ${upperArm} cm`); }
   let wrist = num(m?.wrist, 10, 30); if (wrist == null) { wrist = Math.round(chest * 1.65) / 10; assumed.push(`wrist ${wrist} cm`); }
   const rU = upperArm / 100 / (2 * Math.PI), rW = wrist / 100 / (2 * Math.PI), rE = Math.max(rW, 0.8 * rU);
+  const geo = { rU, rE, rW, H, shoulderA, top: hps - slope, ...deltoid };
+  const arms = [1, -1].map(sg => armAt(geo, sg, armAngleDeg));
   const al = Math.max(5, Math.min(60, armAngleDeg)) * Math.PI / 180;
-  const arms = [1, -1].map(sg => {
-    const d = [sg * Math.sin(al), -Math.cos(al), 0];
-    // The joint sits high and under the shoulder's edge, and a deltoid cap (a sphere a
-    // little fatter than the upper arm) carries the shoulder's top out onto the arm.
-    // With the joint a full upper-arm radius down, the arm's top fell away 1.5 cm
-    // below the shoulder shelf and the sewn garment slid 10 cm down onto the arms.
-    const dJ = 0.3, dX = 0.85, dR = 1.12;
-    const p0 = [sg * (shoulderA - dX * rU), hps - slope - dJ * rU, 0];
-    const at = s => [p0[0] + s * d[0], p0[1] + s * d[1], 0];
-    const sE = 0.186 * H - rU * 0.5, sW = 0.332 * H - rU * 0.5, sH = sW + 0.1 * H;
-    return {
-      side: sg, p0, d, n1: [sg * Math.cos(al), Math.sin(al), 0], wristAt: sW, elbowAt: sE,
-      caps: [
-        { a: p0, b: at(0.35 * sE), ra: dR * rU, rb: rU, s0: 0 },
-        { a: at(0.35 * sE), b: at(sE), ra: rU, rb: rE, s0: 0.35 * sE },
-        { a: at(sE), b: at(sW), ra: rE, rb: rW, s0: sE },
-        { a: at(sW), b: at(sH), ra: rW * 1.15, rb: rW * 1.15, s0: sW },
-      ],
-    };
-  });
-  return { ok: true, levels, top: 0.93 * H, H, measures: { chest, waist, hip, height, upperArm, wrist }, assumed, hps, slope, arms, armAngleDeg: Math.round(al * 180 / Math.PI) };
+  // soft: how far (m) the side of the torso below the armpit gives where an arm
+  // rests on it (see dentContact). 0 keeps the rigid ellipses.
+  const soft = Math.max(0, Math.min(5, Number(softTissueCm) || 0)) / 100;
+  return { ok: true, levels, top: 0.93 * H, H, measures: { chest, waist, hip, height, upperArm, wrist }, assumed, hps, slope, arms, armGeo: geo, armAngleDeg: Math.round(al * 180 / Math.PI), soft, pitY: levels[5].y - 0.02, dentTop: levels[6].y, dentGap: DENT_GAP };
+}
+
+/**
+ * One straight arm, side sg (+1 right, -1 left), held deg degrees out from the side.
+ * The joint sits high and under the shoulder's edge, and a deltoid cap (a sphere a
+ * little fatter than the upper arm) carries the shoulder's top out onto the arm.
+ * With the joint a full upper-arm radius down, the arm's top fell away 1.5 cm
+ * below the shoulder shelf and the sewn garment slid 10 cm down onto the arms.
+ */
+function armAt(geo, sg, deg) {
+  const { rU, rE, rW, H, shoulderA, top } = geo;
+  const al = Math.max(3, Math.min(60, deg)) * Math.PI / 180;
+  const d = [sg * Math.sin(al), -Math.cos(al), 0];
+  const { dJ = 0.3, dX = 0.85, dR = 1.12 } = geo;
+  const p0 = [sg * (shoulderA - dX * rU), top - dJ * rU, 0];
+  const at = s => [p0[0] + s * d[0], p0[1] + s * d[1], 0];
+  const sE = 0.186 * H - rU * 0.5, sW = 0.332 * H - rU * 0.5, sH = sW + 0.1 * H;
+  return {
+    side: sg, p0, d, n1: [sg * Math.cos(al), Math.sin(al), 0], wristAt: sW, elbowAt: sE, angleDeg: al * 180 / Math.PI,
+    caps: [
+      { a: p0, b: at(0.35 * sE), ra: dR * rU, rb: rU, s0: 0 },
+      { a: at(0.35 * sE), b: at(sE), ra: rU, rb: rE, s0: 0.35 * sE },
+      { a: at(sE), b: at(sW), ra: rE, rb: rW, s0: sE },
+      { a: at(sW), b: at(sH), ra: rW * 1.15, rb: rW * 1.15, s0: sW },
+    ],
+  };
+}
+
+/** Swing both arms to deg degrees from the sides about their shoulder joints (in place). */
+export function setArmAngle(body, deg) {
+  if (!body.arms || !body.armGeo) return body;
+  body.arms = body.arms.map(a => armAt(body.armGeo, a.side, deg));
+  body.armAngleDeg = Math.round(body.arms[0].angleDeg);
+  return body;
+}
+
+/**
+ * The lowest arm angle (degrees from the side) at which every point of the arm
+ * below the armpit stands at least gapM clear of the torso, so the two layers of
+ * cloth at the side seam (the body's side and the sleeve's underarm) have room
+ * between them. The body is smooth ellipses with no soft tissue to give, so an
+ * arm hanging straight down would pass through the torso; real arms rest
+ * against the side and squash it a little.
+ */
+export function hangAngleDeg(body, gapM = DENT_GAP) {
+  if (!body.arms || !body.armGeo) return null;
+  // the armpit: the torso level just under the shoulder shelf; above it the arm
+  // joins the shoulder and overlaps the torso by design
+  const pit = body.levels[5].y - 0.02;
+  const ok = deg => {
+    const arm = armAt(body.armGeo, 1, deg);
+    for (const c of arm.caps) for (let t = 0; t <= 1; t += 0.05) {
+      const x = c.a[0] + t * (c.b[0] - c.a[0]), y = c.a[1] + t * (c.b[1] - c.a[1]);
+      const r = c.ra + t * (c.rb - c.ra);
+      if (y > pit) continue;
+      // nearest torso point in the horizontal plane is within the section's half-width:
+      // compare the arm surface's inner edge with the torso's side at that height
+      const sec = sectionAt(body, y);
+      if (!sec) continue;
+      // a soft torso gives up to body.soft where the arm presses, so the arm may
+      // reach that far into the rigid ellipse and still leave gapM for the cloth
+      if (x - r - sec.a < gapM - (body.soft || 0)) return false;
+    }
+    return true;
+  };
+  for (let deg = 3; deg <= 45; deg += 0.5) if (ok(deg)) return deg;
+  return 45;
+}
+
+/**
+ * The soft torso (2026-11-16). Below the armpit, where an arm comes closer than
+ * body.dentGap to the torso, the torso is carved away round the arm: the
+ * torso's surface there is the arm's surface pushed out by dentGap, so the two
+ * layers of cloth at the side (the body's side seam and the sleeve's underarm)
+ * keep that much room between a lowered arm and the side, as a real side gives
+ * under a resting arm. hangAngleDeg caps how deep the carving may go below the
+ * armpit at body.soft. The carving reaches up to the shoulder shelf (dentTop):
+ * stopped at the armpit (pitY), the sleeve's underarm was caught between the
+ * arm and the rigid torso just above it, stretched to 213% on one triangle and
+ * never settled (M tee, 3 cm, 18 degrees); to the shelf, it settles and the worst
+ * triangle is 99%, under the rigid body's 138% at 29 degrees. Volume is not conserved: the flesh pressed in is not bulged out
+ * at front and back (a few millimetres on a real body, not modelled).
+ * Returns the nearest arm contact with `dent` = distance (m) to that carved
+ * surface (negative inside the carved-out room), or null where the torso is
+ * rigid (no softness, no arms, or above the shoulder shelf, where the arm
+ * joins the shoulder and overlaps the torso by design).
+ */
+export function dentContact(body, x, y, z) {
+  if (!body.soft || !body.arms || !(y < body.dentTop)) return null;
+  const c = armContact(body, x, y, z);
+  if (!c) return null;
+  c.dent = c.dist - body.dentGap;
+  return c;
 }
 
 /** Radius (m) of an arm at distance s along its axis from the shoulder joint. */
@@ -160,18 +246,21 @@ export function armRadiusAt(arm, s) {
  * small, so the radial distance stands in for the true one).
  */
 export function armContact(body, x, y, z) {
-  let best = null;
+  // the winner's numbers are kept as scalars and boxed once at the end (this runs
+  // for every cloth vertex near an arm, every substep)
+  let found = false, bd = 0, bx = 0, by = 0, bz = 0, br = 0, bs = 0, barm = null;
   for (const arm of body.arms || []) for (const c of arm.caps) {
     const ux = c.b[0] - c.a[0], uy = c.b[1] - c.a[1], uz = c.b[2] - c.a[2], L2 = ux * ux + uy * uy + uz * uz;
     let t = ((x - c.a[0]) * ux + (y - c.a[1]) * uy + (z - c.a[2]) * uz) / (L2 || 1);
     t = Math.max(0, Math.min(1, t));
     const cx = c.a[0] + t * ux, cy = c.a[1] + t * uy, cz = c.a[2] + t * uz;
     const r = c.ra + (c.rb - c.ra) * t, dist = Math.hypot(x - cx, y - cy, z - cz) - r;
-    if (!best || dist < best.dist) best = { dist, cx, cy, cz, r, s: c.s0 + t * Math.sqrt(L2), arm };
+    if (!found || dist < bd) { found = true; bd = dist; bx = cx; by = cy; bz = cz; br = r; bs = c.s0 + t * Math.sqrt(L2); barm = arm; }
   }
-  return best;
+  return found ? { dist: bd, cx: bx, cy: by, cz: bz, r: br, s: bs, arm: barm } : null;
 }
 const scale = (e, s) => ({ a: e.a * s, b: e.b * s });
+const DENT_GAP = 0.012;
 function num(v, lo, hi) { const n = Number(v); return Number.isFinite(n) && n >= lo && n <= hi ? n : null; }
 
 /** A straight cylinder (or elliptic prism) body, for tests and comparisons. */
@@ -191,6 +280,26 @@ export function sectionAt(body, y) {
     }
   }
   return { a: L[L.length - 1].a, b: L[L.length - 1].b };
+}
+
+/* sectionAt without the object, for pushOut's five lookups per vertex per substep:
+   the same branches and arithmetic, so the same a and b to the bit, written into SEC.
+   Returns false where sectionAt returns null (2026-11-24: about 6% off a drape in Node,
+   output byte-identical; docs/history/clothing-design-studio-drape-perf-2026-11-24.md). */
+const SEC = [0, 0];
+function sectionInto(body, y) {
+  const L = body.levels;
+  if (y > body.top) return false;
+  if (y <= L[0].y) { SEC[0] = L[0].a; SEC[1] = L[0].b; return true; }
+  for (let i = 1; i < L.length; i++) {
+    if (y <= L[i].y) {
+      const t = (y - L[i - 1].y) / (L[i].y - L[i - 1].y || 1);
+      SEC[0] = L[i - 1].a + t * (L[i].a - L[i - 1].a); SEC[1] = L[i - 1].b + t * (L[i].b - L[i - 1].b);
+      return true;
+    }
+  }
+  SEC[0] = L[L.length - 1].a; SEC[1] = L[L.length - 1].b;
+  return true;
 }
 
 /** Girth (m) of the body at height y (Ramanujan). */
@@ -213,8 +322,11 @@ export function clearance(body, x, y, z) {
   if (!s) return Infinity;
   const f = (x / s.a) ** 2 + (z / s.b) ** 2;
   const r = Math.hypot(x, z);
-  if (f === 0) return -Math.min(s.a, s.b);
-  return r * (1 - 1 / Math.sqrt(f));
+  const t = f === 0 ? -Math.min(s.a, s.b) : r * (1 - 1 / Math.sqrt(f));
+  if (t >= 0 || !body.soft) return t;
+  // inside the ellipse: a soft torso is the ellipse minus the room round a lowered arm
+  const c = dentContact(body, x, y, z);
+  return c ? Math.max(t, -c.dent) : t;
 }
 
 /* ---------------- mesh ---------------- */
@@ -342,8 +454,20 @@ export function simulate(cloth, pos, o = {}) {
   const contactImpulse = new Float64Array(n); // sum over the last frame of normal correction * mass (kg m)
   const steps = Math.round((sewT + settleT) / dt);
   const lastFrameFrom = steps - sub * (o.measureFrames ?? 30);
+  // armPose {from, to, t0, t1}: swing the arms from one angle to another between two times
+  // (smoothstep), carrying the sleeves with them by contact and friction
+  const pose = o.armPose || null;
+  let armDeg = pose ? NaN : 0;
   let t = 0;
   for (let s = 0; s < steps; s++, t += dt) {
+    if (pose && body?.arms) {
+      // the side softens only once the arms start down, so sewing at the held-out
+      // angle is exactly the rigid body's
+      if (pose.soft != null) body.soft = t >= pose.t0 ? pose.soft : 0;
+      const u = Math.max(0, Math.min(1, (t - pose.t0) / (pose.t1 - pose.t0)));
+      const deg = pose.from + (pose.to - pose.from) * u * u * (3 - 2 * u);
+      if (!(Math.abs(deg - armDeg) <= 1e-3)) { setArmAngle(body, deg); armDeg = deg; }
+    }
     const sewing = t < sewT;
     const gy = sewing ? 0 : -(o.gravity ?? G);
     const dmp = Math.max(0, 1 - (sewing ? 4 * damp : damp) * dt);
@@ -425,28 +549,47 @@ export function simulate(cloth, pos, o = {}) {
   for (let i = 0; i < n; i++) force[i] = contactImpulse[i] / (dt * dt) / frames;
   let ke = 0;
   for (let i = 0; i < n; i++) ke += 0.5 * mass[i] * (vel[3 * i] ** 2 + vel[3 * i + 1] ** 2 + vel[3 * i + 2] ** 2);
-  return { pos, vel, force, kineticJ: ke, steps, dt };
+  return { pos, vel, force, kineticJ: ke, steps, dt, lowered: !!pose };
 }
 
 const NRM = [0, 0, 0];
 /** Push vertex k out of the body along the surface normal; returns the depth corrected (m). */
 function pushOut(body, pos, k, thick) {
   let x = pos[k], y = pos[k + 1], z = pos[k + 2];
-  const s = sectionAt(body, y);
-  if (!s) return 0;
-  const a = s.a + thick, b = s.b + thick;
+  if (!sectionInto(body, y)) return 0;
+  const a = SEC[0] + thick, b = SEC[1] + thick;
   const f = (x / a) ** 2 + (z / b) ** 2;
   if (f >= 1) return 0;
+  if (body.soft) {
+    // soft torso: inside the carved room round a lowered arm there is no torso;
+    // past the room's edge, whichever surface is nearer (the ellipse's or the
+    // room's) takes the point
+    const c = dentContact(body, x, y, z);
+    if (c) {
+      if (c.dent <= 0) return 0;
+      const rr = Math.hypot(x, z), ellDepth = rr * (1 / Math.sqrt(f) - 1);
+      if (c.dent < ellDepth) {
+        let dx = c.cx - x, dy = c.cy - y, dz = c.cz - z, d = Math.hypot(dx, dy, dz);
+        if (d < 1e-9) return 0;
+        NRM[0] = dx / d; NRM[1] = dy / d; NRM[2] = dz / d;
+        pos[k] = x + NRM[0] * c.dent; pos[k + 1] = y + NRM[1] * c.dent; pos[k + 2] = z + NRM[2] * c.dent;
+        return c.dent;
+      }
+    }
+  }
   const x0 = x, y0 = y, z0 = z;
   // Newton steps on F = (x/a(y))^2 + (z/b(y))^2 - 1 with the y-slope of the section
   for (let it = 0; it < 3; it++) {
-    const s0 = sectionAt(body, y);
-    if (!s0) break;
-    const A = s0.a + thick, B = s0.b + thick;
+    if (!sectionInto(body, y)) break;
+    const a0 = SEC[0], b0 = SEC[1];
+    const A = a0 + thick, B = b0 + thick;
     const F = (x / A) ** 2 + (z / B) ** 2 - 1;
     if (F >= -1e-9) break;
-    const e = 1e-4, s1 = sectionAt(body, y + e) || s0, s2 = sectionAt(body, y - e) || s0;
-    const dA = (s1.a - s2.a) / (2 * e), dB = (s1.b - s2.b) / (2 * e);
+    const e = 1e-4;
+    let a1 = a0, b1 = b0, a2 = a0, b2 = b0; // a missing section falls back to s0, as before
+    if (sectionInto(body, y + e)) { a1 = SEC[0]; b1 = SEC[1]; }
+    if (sectionInto(body, y - e)) { a2 = SEC[0]; b2 = SEC[1]; }
+    const dA = (a1 - a2) / (2 * e), dB = (b1 - b2) / (2 * e);
     const gx = 2 * x / (A * A), gz = 2 * z / (B * B);
     const gy = -2 * x * x / (A * A * A) * dA - 2 * z * z / (B * B * B) * dB;
     let g2 = gx * gx + gy * gy + gz * gz;
@@ -454,9 +597,8 @@ function pushOut(body, pos, k, thick) {
     x -= F * gx / g2; y -= F * gy / g2; z -= F * gz / g2;
   }
   // guarantee outside: final horizontal scale
-  const s3 = sectionAt(body, y);
-  if (s3) {
-    const f3 = (x / (s3.a + thick)) ** 2 + (z / (s3.b + thick)) ** 2;
+  if (sectionInto(body, y)) {
+    const f3 = (x / (SEC[0] + thick)) ** 2 + (z / (SEC[1] + thick)) ** 2;
     if (f3 < 1 && f3 > 0) { const r = 1 / Math.sqrt(f3); x *= r; z *= r; }
   }
   const dx = x - x0, dy = y - y0, dz = z - z0, d = Math.sqrt(dx * dx + dy * dy + dz * dz);
@@ -465,14 +607,73 @@ function pushOut(body, pos, k, thick) {
   return d;
 }
 
-/** Push vertex k out of the nearest arm capsule along its radius; returns the depth corrected (m). */
+/**
+ * Push vertex k out of the nearest arm capsule along its radius; returns the depth corrected (m).
+ *
+ * One pass over the capsules. A capsule whose squared distance to its axis is at
+ * least (r + thick + 1e-9)^2 is surely `thick` or more from the point (the 1e-9 m
+ * margin covers the rounding gap between sqrt and hypot), so it can neither push
+ * the point nor be the nearest capsule when some other one does: it is skipped
+ * without a hypot. The rest are compared with armContact's own arithmetic, first
+ * minimum wins, so the winner is armContact's whenever the point is pushed. A NaN
+ * coordinate falls back to armContact itself. (Until 2026-11-18 this was a separate
+ * armsClear pass followed, near an arm, by a full armContact.)
+ */
 function pushOutArm(body, pos, k, thick) {
+  const x = pos[k], y = pos[k + 1], z = pos[k + 2];
+  if (x !== x || y !== y || z !== z) return pushOutArmFull(body, pos, k, thick); // NaN, as before
+  let found = false, bd = 0, bx = 0, by = 0, bz = 0, br = 0, barm = null;
+  const arms = body.arms, boxes = armBoxes(arms);
+  for (let ai = 0; ai < arms.length; ai++) {
+    const arm = arms[ai], bb = boxes[ai], m = bb[6] + thick + 1e-6;
+    // outside the arm's box by more than its widest radius plus thick: every capsule
+    // of this arm would be skipped below
+    if (x < bb[0] - m || x > bb[3] + m || y < bb[1] - m || y > bb[4] + m || z < bb[2] - m || z > bb[5] + m) continue;
+    for (const c of arm.caps) {
+      const a = c.a, ux = c.b[0] - a[0], uy = c.b[1] - a[1], uz = c.b[2] - a[2], L2 = ux * ux + uy * uy + uz * uz;
+      let t = ((x - a[0]) * ux + (y - a[1]) * uy + (z - a[2]) * uz) / (L2 || 1);
+      t = Math.max(0, Math.min(1, t));
+      const cx = a[0] + t * ux, cy = a[1] + t * uy, cz = a[2] + t * uz;
+      const dx = x - cx, dy = y - cy, dz = z - cz, r = c.ra + (c.rb - c.ra) * t;
+      const R = r + thick + 1e-9, q = dx * dx + dy * dy + dz * dz;
+      if (q >= R * R) continue;
+      if (!(q < R * R)) return pushOutArmFull(body, pos, k, thick); // NaN
+      const dist = Math.hypot(dx, dy, dz) - r;
+      if (!found || dist < bd) { found = true; bd = dist; bx = cx; by = cy; bz = cz; br = r; barm = arm; }
+    }
+  }
+  if (!found || bd >= thick) return 0;
+  return pushAlong(pos, k, x, y, z, bx, by, bz, br, barm, thick);
+}
+/* Per arm: [minX, minY, minZ, maxX, maxY, maxZ] of its capsule end points and the widest
+   radius. Arms are rebuilt, never mutated, when they move (setArmAngle maps
+   body.arms to a new array), so the arms array is the key. */
+const ARM_BOXES = new WeakMap();
+function armBoxes(arms) {
+  let boxes = ARM_BOXES.get(arms);
+  if (boxes) return boxes;
+  boxes = arms.map(arm => {
+    const bb = [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity, 0];
+    for (const c of arm.caps) for (const p of [c.a, c.b]) for (let d = 0; d < 3; d++) {
+      if (p[d] < bb[d]) bb[d] = p[d];
+      if (p[d] > bb[d + 3]) bb[d + 3] = p[d];
+    }
+    for (const c of arm.caps) bb[6] = Math.max(bb[6], c.ra, c.rb);
+    return bb;
+  });
+  ARM_BOXES.set(arms, boxes);
+  return boxes;
+}
+function pushOutArmFull(body, pos, k, thick) {
   const x = pos[k], y = pos[k + 1], z = pos[k + 2];
   const c = armContact(body, x, y, z);
   if (!c || c.dist >= thick) return 0;
-  let dx = x - c.cx, dy = y - c.cy, dz = z - c.cz, d = Math.hypot(dx, dy, dz);
-  if (d < 1e-9) { dx = c.arm.n1[0]; dy = c.arm.n1[1]; dz = 0; d = 1; }
-  const depth = c.r + thick - d;
+  return pushAlong(pos, k, x, y, z, c.cx, c.cy, c.cz, c.r, c.arm, thick);
+}
+function pushAlong(pos, k, x, y, z, cx, cy, cz, r, arm, thick) {
+  let dx = x - cx, dy = y - cy, dz = z - cz, d = Math.hypot(dx, dy, dz);
+  if (d < 1e-9) { dx = arm.n1[0]; dy = arm.n1[1]; dz = 0; d = 1; }
+  const depth = r + thick - d;
   NRM[0] = dx / d; NRM[1] = dy / d; NRM[2] = dz / d;
   pos[k] = x + NRM[0] * depth; pos[k + 1] = y + NRM[1] * depth; pos[k + 2] = z + NRM[2] * depth;
   return depth;
@@ -553,12 +754,26 @@ export function pairEdges(A, B) {
  * @param {{chest:number, waist?:number, hip?:number, height?:number, upperArm?:number, wrist?:number}} measures cm
  * @param {{garment?:string, size?:string, fit?:string, fabric?:string|{gsm:number,ktNPerM:number}, gridCm?:number, sizeChart?:object, settleTime?:number, sleeves?:boolean, armAngleDeg?:number, pattern?:object}} opts
  */
-export function drapeGarment(measures, { garment = "tee", size = "M", fit = "regular", fabric = "jersey", gridCm = 2.5, sizeChart = BODY_CHEST_CM, settleTime, sewTime, substeps = 32, sleeves = true, armAngleDeg = 45, pattern = {} } = {}) {
+export function drapeGarment(measures, { garment = "tee", size = "M", fit = "regular", fabric = "jersey", gridCm = 2.5, sizeChart = BODY_CHEST_CM, settleTime, sewTime, substeps = 32, sleeves = true, armAngleDeg = 45, lowerArms = false, lowerTime = 0.8, softTissueCm = 0, dent = {}, deltoid = {}, simOpts = {}, pattern = {} } = {}) {
   if (!SIMULATED.includes(garment)) return { ok: false, error: `No drape for "${garment}".` };
-  const body = bodyModel(measures, { armAngleDeg });
+  const body = bodyModel(measures, { armAngleDeg, deltoid, softTissueCm });
   if (!body.ok) return body;
+  // dent: {dentTop, dentGap} overrides for the soft torso's carved room (eval only)
+  for (const k of ["dentTop", "dentGap"]) if (Number.isFinite(dent[k])) body[k] = dent[k];
   if (!sleeves) { body.arms = null; body.assumed = body.assumed.filter(a => !/^(upper arm|wrist) /.test(a)); }
+  const settleDefault = settleTime == null;
   settleTime ??= sleeves ? 2.0 : 1.6; sewTime ??= sleeves ? 0.7 : 0.5;
+  // lowerArms: after sewing at armAngleDeg, swing the arms down (true: to hangAngleDeg,
+  // the lowest angle that leaves the side seams room; a number: to that angle)
+  let armPose = null;
+  if (sleeves && lowerArms !== false) {
+    const to = lowerArms === true ? hangAngleDeg(body) : Math.max(3, Math.min(60, Number(lowerArms)));
+    if (Number.isFinite(to) && Math.abs(to - body.armAngleDeg) > 0.5) armPose = { from: body.armAngleDeg, to, t0: sewTime, t1: sewTime + lowerTime, soft: body.soft };
+  }
+  // a soft side only matters to arms that come down onto it; held out, the body is rigid
+  if (!armPose) body.soft = 0;
+  const sewAngleDeg = body.armAngleDeg;
+  if (armPose && settleDefault) settleTime += lowerTime; // the same settling after the arms come down
   const fab = typeof fabric === "string" ? FABRICS[fabric] : fabric;
   if (!fab || !(fab.gsm >= 50 && fab.gsm <= 800) || !(fab.ktNPerM >= 2 && fab.ktNPerM <= 2000)) return { ok: false, error: "Fabric needs a weight from 50 to 800 g/m² and a stiffness from 2 to 2000 N/m." };
   if (!(gridCm >= 1 && gridCm <= 6)) return { ok: false, error: "Grid must be 1 to 6 cm." };
@@ -650,8 +865,8 @@ export function drapeGarment(measures, { garment = "tee", size = "M", fit = "reg
     });
     sleeveInfo.capHeightM = capH;
   }
-  const sim = simulate(cloth, pos, { body, seams, sewTime, settleTime, substeps, friction: 0.4, damping: 3, thickness: 0.002, seamPasses: sleeve ? 12 : 1 });
-  return { ok: true, garment, size, fit, fabric: fab, body, draft: d, cloth, seams, ...analyse(cloth, sim, body, seams, fab, { front, back, offB, Lp, sleeve, sleeveInfo }) };
+  const sim = simulate(cloth, pos, { body, seams, sewTime, settleTime, substeps, friction: 0.4, damping: 3, thickness: 0.002, seamPasses: sleeve ? 12 : 1, armPose, ...simOpts });
+  return { ok: true, garment, size, fit, fabric: fab, body, sewAngleDeg, armPose, draft: d, cloth, seams, ...analyse(cloth, sim, body, seams, fab, { front, back, offB, Lp, sleeve, sleeveInfo }) };
 }
 
 /** Sleeve fit numbers: stretch round the arm at the bicep, the elbow and the cuff, and where the cuff lands. */
@@ -660,7 +875,7 @@ function sleeveLevels(cloth, pos, strain, force, body, fab, sleeve, info, q) {
   const nV = sleeve.uv.length, vMax = Math.max(...sleeve.uv.map(p => p[1]));
   const hemRow = sleeve.grid[sleeve.nr].filter(i => i >= 0).map(i => i + off);
   // distance along the arm of the cuff (mean of the hem row's axial positions)
-  const arm = info.arm;
+  const arm = body.arms.find(a => a.side === info.side) || info.arm; // the final pose, if the arms moved
   const axial = i => (pos[3 * i] - arm.p0[0]) * arm.d[0] + (pos[3 * i + 1] - arm.p0[1]) * arm.d[1] + pos[3 * i + 2] * arm.d[2];
   const cuffS = hemRow.reduce((s, i) => s + axial(i), 0) / (hemRow.length || 1);
   const band = (lo, hi, where) => {
@@ -740,7 +955,7 @@ function analyse(cloth, sim, body, seams, fab, { front, Lp, sleeve, sleeveInfo }
   return {
     pos, strain, levels, sleeves: sleevesOut, kineticJ: sim.kineticJ,
     checks: { seamGapCm: r2(seamGap * 100), verticesInsideBody: inside, vertices: n, triangles: cloth.tris.length, hemDropCm: r1(hemDropCm), hemFromFloorCm: r1(hemY * 100), garmentMassG: Math.round(totalMass * 1000), sleeveMassG: Math.round(sleeveMass * 1000), settled: sim.vel ? moving <= 0.005 * n : sim.kineticJ / totalMass < 1e-4, movingVertices: moving, ...(sleeve ? { capSeams: sleeveInfo[0].capSeams, underarmSeams: sleeveInfo[0].underSeams } : {}) },
-    notes: notesFor(levels, hemDropCm, body, sleevesOut),
+    notes: notesFor(levels, hemDropCm, body, sleevesOut, !!sim.lowered),
   };
 }
 
@@ -753,7 +968,7 @@ function fitWord(hoop, touching, clr) {
   return "loose: hangs well away from the body";
 }
 
-function notesFor(levels, hemDropCm, body, sleeves = []) {
+function notesFor(levels, hemDropCm, body, sleeves = [], lowered = false) {
   const out = [];
   const tight = levels.filter(l => l.hoopStrainPct > 8);
   if (tight.length) out.push(`Stretched more than 8% round the ${tight.map(l => l.where).join(" and ")}: unless the fabric is a stretch knit it will look strained and may ride up; try the next size or a stretch fabric.`);
@@ -763,10 +978,12 @@ function notesFor(levels, hemDropCm, body, sleeves = []) {
   if (sl) {
     const tightS = sl.levels.filter(l => l.hoopStrainPct > 8);
     if (tightS.length) out.push(`The sleeve is stretched more than 8% round the ${tightS.map(l => l.where).join(" and ")} (${tightS.map(l => l.hoopStrainPct + "%").join(", ")}): the arm is bigger than the sleeve. Unless the fabric is a stretch knit, widen the sleeve or go up a size.`);
-    if (sl.cuffPastWristCm > 6) out.push(`The cuff reaches ${sl.cuffPastWristCm} cm past the wrist with the arms held out: on a hanging arm it bunches or covers the hand.`);
+    if (sl.cuffPastWristCm > 6) out.push(`The cuff reaches ${sl.cuffPastWristCm} cm past the wrist with the arms ${lowered ? `lowered to ${body.armAngleDeg} degrees` : "held out"}: on a hanging arm it bunches or covers the hand.`);
   }
   if (body.assumed?.length) out.push(`Not given, so assumed: ${body.assumed.join(", ")}.`);
-  out.push(sl ? `Body and sleeves, arms held ${body.armAngleDeg} degrees from the sides; hood and rib bands are not simulated yet, and the body is smooth ellipses and round arms, so treat this as a picture of ease and tension, not a promise of fit. In this pose the neckline shows a few percent of stretch that the panels alone do not: read it as the pose, not the pattern.` : "Body panels only: sleeves, hood and rib bands are not simulated, and the body is smooth ellipses, so treat this as a picture of ease and tension, not a promise of fit.");
+  if (sl && lowered && body.soft > 0) out.push(`The arms were sewn at 45 degrees and then lowered to ${body.armAngleDeg}, resting against a side that gives up to ${r1(body.soft * 100)} cm where the arm presses (an assumed softness for arm and side together, not measured; more give lets the arm hang lower). The pressed flesh is not bulged out at front and back. The cloth pinched between arm and side reads as stretch, so trust the bicep's mean over its peak in this pose.`);
+  else if (sl && lowered) out.push(`The arms were sewn at 45 degrees and then lowered to ${body.armAngleDeg}, as low as this smooth-ellipse body allows (a real torso gives where the arm rests against it, so real arms hang lower). Lowering them moves the hem under a centimetre; the cloth pinched between arm and side reads as stretch, so trust the bicep's mean over its peak in this pose.`);
+  out.push(sl ? `Body and sleeves, arms ${lowered ? "lowered to" : "held"} ${body.armAngleDeg} degrees from the sides; hood and rib bands are not simulated yet, and the body is smooth ellipses and round arms, so treat this as a picture of ease and tension, not a promise of fit. With sleeves the neckline shows a few percent of stretch that the panels alone do not: the sleeves, held on the arms by friction, pull the shoulders outward (slipperier contact doubles it, arms raised to 60 degrees halve it), so read colour at the neck as the model, not the pattern.` : "Body panels only: sleeves, hood and rib bands are not simulated, and the body is smooth ellipses, so treat this as a picture of ease and tension, not a promise of fit.");
   return out;
 }
 

@@ -6,6 +6,58 @@ couldn't state directly if asked.
 
 **Live page:** https://marisstella.app/quick-pick-survey/
 
+**Use it now, no install:** [rank a list by picking pairs](https://marisstella.app/quick-pick-survey/rank.html)
+runs the same Bradley-Terry refit in your browser, shows a 90% rank range per
+option, and combines a team's picks from shareable result codes, with rank
+ranges for the group itself and for the wider group it stands for. A "find my
+top k" mode (since 2026-11-14) asks about the options near the cut instead of
+the whole order, for when you need a shortlist; its link carries the k, so a
+team all answers for the same cut, and combining their codes leads with the
+team's top k, each option's chance of really being in it and how many people
+shortlisted it (on 432 simulated teams the model's pick was right 78% of the
+time, a show of hands 72%). Since 2026-11-15 lists of 8 or more can start
+with an optional rough sort (one tap per option: near the top, middle, near
+the bottom), which the refit reads as each option's prior; on simulated
+ordinary answerers, 20 options took 64 taps and picks after a careful sort, 87
+after an ordinary one and 120 after a careless one, against 93 picks, for
+about the same order (docs/RANK-PAGE.md, "Sort into piles first"). Nothing is
+uploaded. How it works and what was measured: [docs/RANK-PAGE.md](docs/RANK-PAGE.md).
+
+**Used to MaxDiff?** [Rank by best and worst of four](https://marisstella.app/quick-pick-survey/maxdiff-best-worst.html)
+(since 2026-11-15): a mode of the ranker where each screen shows four options
+and you tap the one you like most, then the least. Each screen is scored with
+the exact best-worst model (not split into implied pairs, which overstates
+two taps as five answers), and the next four are the ones expected to tell
+the most. On simulated people, 15 options took 27 screens (54 taps) against
+70 pair picks for an order about as good. Time per screen is not simulated:
+since 2026-11-15 the page times each answer on the device, codes carry the
+times, and a team combine says whether screens or pairs reached the stop
+sooner for that team (docs/RANK-PAGE.md, "Answer times"). Links, codes and team combine work as for pairs. How it works and the
+tables: [docs/RANK-PAGE.md](docs/RANK-PAGE.md), "Best and worst of four".
+
+**Ranking pictures?** [Pick the best photo or logo by comparing pairs](https://marisstella.app/quick-pick-survey/pick-the-best-photo.html)
+(since 2026-11-15): select 3 to 60 image files on the ranker and pick between
+two pictures at a time; the files are opened in the browser and never
+uploaded. The file names are the list, so a team link works as for words:
+each person selects the same files on their own device. "Look closer" flips
+between the two pictures full screen with a shared tap-to-zoom. How it works:
+[docs/RANK-PAGE.md](docs/RANK-PAGE.md), "Pictures" and "Pictures on a phone".
+
+**Choosing on several criteria?** [Weigh criteria by picking pairs](https://marisstella.app/quick-pick-survey/decide.html)
+(since 2026-11-14) is a weighted decision matrix with nothing typed: it asks
+"which matters more?" and "on this criterion, which is better?", fits both with
+the same refit and shows rank ranges that include doubt about the weights.
+Each pick says "much better" or "a bit better", read with an ordinal model:
+on 300 simulated people it named the true best 182 to 203 times against 165
+for plain picks. Since 2026-11-15 the question cap is a checkpoint: if it is
+still close at the top you can keep going (up to 3x the cap), which on 300
+simulated people named the true best 254 times against 203; "Rank them all"
+pins down the whole order instead of only the winner. Past the checkpoint the
+stop asks for a little more certainty the longer it runs (94% at 3x), which
+on simulated people who say "much" for most picks cut false "settled" results
+from 30 to 21 in 300 and kept the 90% promise (0.91, from 0.89).
+Model, simulations and what is still open: [docs/DECIDE-PAGE.md](docs/DECIDE-PAGE.md).
+
 ## Deploy your own copy
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FDuncan-Haywood%2Foss-monorepo&root-directory=ventures%2Fquick-pick-survey&env=ADMIN_KEY%2CADMIN_SESSION_SECRET&envDescription=Two%20long%20random%20strings%20you%20make%20up%3A%20ADMIN_KEY%20is%20your%20admin%20password%2C%20ADMIN_SESSION_SECRET%20signs%20admin%20cookies.%20Generate%20each%20with%20%60openssl%20rand%20-hex%2032%60.&envLink=https%3A%2F%2Fgithub.com%2FDuncan-Haywood%2Foss-monorepo%2Ftree%2Fmain%2Fventures%2Fquick-pick-survey%23deploy-your-own-copy&project-name=quick-pick-survey&stores=%5B%7B%22type%22%3A%22postgres%22%7D%5D)
@@ -41,7 +93,7 @@ statistical estimate, not a fact about a person; don't use it as the sole basis
 for a hiring, financial, medical or relationship decision. This software is
 provided free and as-is, without warranty of any kind. To the maximum extent
 permitted by law, the authors accept no liability for any loss or damage
-arising from its use. MIT licensed ([LICENSE](LICENSE)).
+arising from its use. FSL-1.1-MIT licensed ([LICENSE](LICENSE)).
 
 If this saves you money or time, you can
 [sponsor the creator](https://github.com/sponsors/Duncan-Haywood).
@@ -107,8 +159,9 @@ the enforcement — see [docs/QUALITY-BAR.md](docs/QUALITY-BAR.md).
 ## How it works
 
 **Discrete items** (activities, professions) use **Glicko-2** — the chess-style rating system
-designed by Mark Glickman. Each item carries a rating plus a rating deviation, so every
-ranking comes with a real confidence interval. Ratings are stored **per respondent**:
+designed by Mark Glickman. Each item carries a rating plus a rating deviation, and the
+90% ranges shown come from a Bradley-Terry refit over all of a person's answers
+(`src/lib/btRefit.ts`). Ratings are stored **per respondent**:
 one person's answers can never move another's ranking.
 
 **Continuous attributes** (income, net worth, upside, hours) don't fit a discrete
@@ -121,7 +174,7 @@ question is ever "the same but one is just better".
 **Question selection** adapts: it favours items the model is least sure about, pairs
 items with close ratings (a near-toss-up is the most informative comparison),
 balances coverage, avoids recent repeats, and randomises which option lands on top
-so screen position can't bias the result. It also runs **coarse-to-fine** — early
+so screen position does not bias the result on average. It also runs **coarse-to-fine** — early
 questions cross categories to fix the broad shape fast, later ones stay within a
 category where the hard discriminations are.
 
@@ -167,13 +220,15 @@ Each item carries a 95% interval from a random-effects pool of the respondents' 
 (so disagreement widens it) and a best/worst rank range: items whose intervals overlap share a range
 rather than being ordered by noise. Respondents who clicked one screen position regardless
 of the options (first-slot share at or beyond 70% either way over 30+ answers; slots are shuffled
-per pair) are left out of the pool, and `leftOut` says how many. The response also carries `agreement`: each respondent's
+per pair) are left out of the pool, and `leftOut` says how many. Since 2026-11-14 a respondent who answered on the options and then clicked one position from some point on keeps the answers before that run and loses the run (`leftOut.slotBlocks`, `slotBlockAnswers`; `groupRanking.ts` `slotBlockStarts`): the run must be one a fair coin gives less than 1 time in 100, tested exactly against the binomial and split over every possible start, so on fair-coin slots it flagged 0.01-0.16% of honest respondents; in simulation it recovered what leaving out exactly the clicked answers would (docs/INFORMATION-GAIN-SELECTOR.md, "Clicking one position from partway through"). Since later that day, where a respondent turned much quicker partway through (`fastBlockStarts`), their slots from that point on are also tested as one candidate named in advance (`slotRunsAtTurns`, `leftOut.slotBlocksAtTurns`): no split over starts and no share floor, so a weaker lean is found (in simulation, a 65% lean from the speed-up: 9% to 35% of such people), and because slots are a coin the respondent cannot see, it adds at most 1% honest flags however often the timing is wrong (0-0.2% measured where the time cut alone flagged 2-7%) (same file, "A slot run and a fast block in the same person"). Since later still, a slot run that starts after a speed-up is cut from the speed-up instead (`slotBlocksBackToTurns`, `leftOut.slotBlocksMovedBack`), so the coin-flip answers a bored person gives before settling on one position go too; the turn is read without the wander bar, because this only moves the cut of someone the run test already flagged and so flags nobody new. Under a wandering pace it recovered +0.0008 Spearman on average over the d9 default where the run followed the speed-up (up to +0.0045), and was never significantly below it (same file, "A slot run's cut moved back to an earlier fast turn"). The response also carries `agreement`: each respondent's
 ratings are rank-correlated with everyone else's pool (leave one out), and when 5 or more could
 be scored and any fall under 0.2, a note says how many (shown in the builder and the report).
 It is a data-quality note, never a weight: careless clicking by something other than the
 question (a familiar name, a short label) moves the pool and makes it confidently wrong, but a
 group with a genuinely different taste scores just as low, and down-weighting would quiet it
-(docs/INFORMATION-GAIN-SELECTOR.md, "Careless patterns that are not random").
+(docs/INFORMATION-GAIN-SELECTOR.md, "Careless patterns that are not random"; re-run without the
+sweep's weight cap, it costs a 25-40% camp 0.02-0.06 and, at 60 respondents, calls 0.9-1.7% of
+clear pairs the wrong way: "The weighted schemes at 8 and 60 respondents, uncapped").
 On real people's published rankings, 18-46% of respondents fall under 0.2 with nobody careless
 at all, and leaving them out costs the pool up to 0.033; a check on each person's own consistency
 (`src/lib/selfConsistency.ts`) does not tax them but is near a coin under the staged question order,
@@ -187,6 +242,52 @@ without the fast answerers" button) returns the ranking without them for compari
 default ranking still counts them, because dropping fast people cost up to 0.019 Spearman in
 the sweep's widest-spread panels where careless people were no faster than anyone else
 (docs/INFORMATION-GAIN-SELECTOR.md, "Answer times: telling a careless block from a camp").
+Someone careless on only half their picks keeps a near-normal median, so `?drop=fast` misses
+them; `?drop=fast-answers` (the builder's "Rank without the fast answers" button) keeps everyone
+and leaves out each answer given in under half the typical time, replaying each person's ratings
+from the rest. In simulation it recovered 55-75% of what leaving out exactly the careless answers
+would when those answers were quick (0.4x pace), against 0-35% for leaving out fast people, and
+cost up to 0.006 with nobody careless and up to 0.019 against a camp with a second taste, so it
+too is a comparison, not the default (same file, "Half-time carelessness and answer times").
+Someone who answers properly and then gets bored and clicks through has a *block* of quick answers.
+`?drop=fast-blocks` (the builder's "Rank without answers after someone sped up" button) finds the
+answer where a person turned much quicker than everyone else at the same point in the survey. The
+comparison is with everyone at that point, so the slow first pairs and the speed-up everyone shows
+are not mistaken for a block. It then leaves out that person's answers from there on. In simulation
+it recovered all of what leaving out exactly the careless answers would when the block was at 0.4x
+pace, against 64-82% for the per-answer cut, and cost at most 0.0004 Spearman in any cell. Since
+2026-11-13 "everyone at that point" means the upper quarter of the panel's times there, not the
+median, so a large group turning quick at once cannot drag the comparison down with them: with 40%
+of the panel turning at 0.6x pace it finds 72-80% of them instead of 31-60%. Since later that day
+the speed-up it needs is set per survey from how big a *slow* turn the panel's own honest noise
+makes (between 33% and 40% quicker), and the drop must look like a step, not a steady speed-up over
+the whole session: in that case it now recovers 99% of the harm (was 86%) for the salience pattern
+and 95% (was 64%) for random clicking, and where people speed up on their own, it flags 9% of
+honest respondents instead of 26%. Since the end of that day its second and third passes read the
+median of the people not yet flagged, which spread growing over the session cannot lift: with each
+person's own pace drifting by 0.6 log, honest flags fell from 7.5% to 4.8% at the same share of the
+harm recovered. Since the last change that day a turn must also leave a step of that size once the
+person's own steady speed-up or slow-down is fitted alongside it, which cut honest flags under the
+same drift from about 5% to about 2%, again at the same share of the harm recovered (and 97% rather
+than 99% where nobody drifts). Since 2026-11-14, when the panel's pace is seen to wander at
+random (one walk-to-noise ratio fitted to everyone's times at once), a turn must also be a step a
+wandering pace would not make, scored against the panel's own slow turns: with everyone's pace
+wandering 0.08 log per answer, honest flags fell from 17% to 3.4%; where nobody wanders the test
+stays off (96% of the harm recovered against 97%). Under such wander it also finds fewer of the
+careless, so timing alone stays weak there. Since later that day the picks help: a turn that fails
+the wander test still counts when the person's picks from it on agree with the rest of the panel
+much less than their earlier picks did (2.5 standard errors, allowing for the closer pairs shown
+late in a session). Under the same wander it finds 24% of the careless instead of 18% and recovers
+27% of the harm instead of 19%, for 3.9% of honest people flagged against 3.4%. Since 2026-11-15 the
+pick test counts a disagreement on a clear pair more than one on a close pair (read as a lapse
+estimate, 3 standard errors): 27% of the careless found instead of 24% (26% against 23% on a second
+seed set) for 3.8% of honest people flagged against 3.9%. Easy check pairs asked every 5 or 10
+answers were tried for the same test and did not help: they cost ranking accuracy and found fewer
+blocks ("Check pairs for the pick test"). A comparison for now (same file, "Carelessness that starts
+mid-session", "A panel curve the careless cannot drag down", "A threshold from the panel's own
+slow turns", "A later-pass curve that drift cannot lift", "A step net of the person's own trend"
+"A step a wandering pace cannot make", "A block's picks as well as its times" and "Check pairs for
+the pick test").
 Logic and tests: `src/lib/surveyBuilder.ts`, `src/lib/groupRanking.ts`.
 
 **A person's own results** (`/api/insights`) refit all of that person's answers at once

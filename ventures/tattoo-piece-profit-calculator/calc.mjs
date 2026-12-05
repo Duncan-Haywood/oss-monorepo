@@ -117,12 +117,12 @@ const f2 = (v) => (v === null || !Number.isFinite(v) ? "" : v.toFixed(2));
 export function reportCsv(r) {
   const out = [["Piece", "Needle hours", "All your hours", "Sessions", "Your price", "Cost to you", "Lowest price", "Profit over your target", "Effective hourly (all your time)", "Vs lowest price"]];
   for (const l of r.lines) out.push([l.label, l.needleHours, f2(l.allHours), l.sessions, l.hasPrice ? f2(l.price) : "", f2(l.cost), f2(l.floor), f2(l.profit), f2(l.effectiveHourly), l.meetsFloor === null ? "" : l.meetsFloor ? "meets" : "under"]);
-  const q = (c) => { const s = String(c); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const q = (c) => { let s = String(c); if (/^[=+\-@\t\r]/.test(s) && !/^-?\d[\d,.]*$/.test(s)) s = "'" + s; return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }; // formula injection guard (CWE-1236)
   return out.map((row) => row.map(q).join(",")).join("\n") + "\n";
 }
 
-export const money = (v) => (v < 0 ? "-$" : "$") + Math.round(Math.abs(v)).toLocaleString("en-US");
-export const money2 = (v) => (v < 0 ? "-$" : "$") + Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+export const money = (v) => ((t) => (v < 0 && /[1-9∞]/.test(t) ? "-$" : "$") + t)(Math.round(Math.abs(v)).toLocaleString("en-US"));
+export const money2 = (v) => ((t) => (v < 0 && /[1-9∞]/.test(t) ? "-$" : "$") + t)(Math.abs(v).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
 export const pct = (v, d = 1) => v.toFixed(d) + "%";
 
 // One pasted line into cells. A line with a tab is a spreadsheet paste: split on tabs only, so

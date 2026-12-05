@@ -1,0 +1,4 @@
+[
+ {"file": "ventures/k8s-deprecated-api-check/engine.mjs", "pattern": "^metadata:[ \\t]*\\n((?:[ \\t]+[^\\n]*\\n?)*)", "reason": "False positive: nothing follows the repeat, so the first greedy pass succeeds and never backtracks. recheck 4.6.2: safe (linear); 20,000 spaces time 0 ms (2026-11-15)."},
+ {"file": "ventures/publish-kit/markdown.mjs", "pattern": "^\\s*([-*_])(\\s*\\1){2,}\\s*$", "reason": "False positive: every iteration must contain the back-referenced rule character, so the spaces split only one way per gap. recheck 4.6.2: safe; '- - - ' + 20,000 spaces + 'x' times 0 ms (2026-11-15)."}
+]

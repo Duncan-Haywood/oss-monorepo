@@ -26,6 +26,7 @@ import fs from 'fs';
 import path from 'path';
 import cp from 'child_process';
 import { createRequire } from 'module';
+import { pathToFileURL } from 'node:url';
 
 const types = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml' };
 const AT = new Date('2026-03-04T15:30:00Z');
@@ -123,9 +124,13 @@ async function main() {
   const { chromium } = require('playwright');
   const root = process.cwd();
   const server = http.createServer((req, res) => {
-    let file = path.join(root, decodeURIComponent(req.url.split('?')[0]));
+    // Resolve under root and refuse anything that escapes it (../, encoded or not).
+    let file = path.resolve(root, '.' + path.sep + decodeURIComponent(req.url.split('?')[0]));
+    if (file === root) file = path.join(root, 'index.html');
+    if (!file.startsWith(root + path.sep)) { res.statusCode = 403; return res.end(); }
     if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
-    if (!fs.existsSync(file)) { res.statusCode = 404; return res.end(); }
+    // Check the final path (a directory's index.html) again right before it is read.
+    if (!file.startsWith(root + path.sep) || !fs.existsSync(file)) { res.statusCode = 404; return res.end(); }
     res.setHeader('content-type', types[path.extname(file)] || 'application/octet-stream');
     fs.createReadStream(file).pipe(res);
   }).listen(0);
@@ -205,4 +210,4 @@ async function main() {
   process.exit(hits.length ? 1 : 0);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

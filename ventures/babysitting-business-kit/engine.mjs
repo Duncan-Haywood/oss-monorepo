@@ -89,6 +89,8 @@ export function toMin(hhmm) {
   if (!m) return NaN;
   let h = Number(m[1]);
   const min = Number(m[2] || 0);
+  // 8:75pm or 13pm is a typo, not 9:15pm or 1am the next day: refuse it (24:00 ends a day).
+  if (min > 59 || h > 24 || (h === 24 && min > 0) || (m[3] && h > 12)) return NaN;
   if (m[3]) {
     const pm = m[3].toLowerCase() === "pm";
     if (h === 12) h = pm ? 12 : 0;
@@ -251,8 +253,14 @@ export function quote(sit, rates = DEFAULT_PROFILE.rates, holidays = DEFAULT_PRO
   lines.push({ label: `${r2(hours)} h × $${r2(perHour)}/h (${kids} child${kids > 1 ? "ren" : ""})${hours > actual ? `, ${rates.minimumHours} h minimum` : ""}`, amount: r2(hours * perHour) });
   const late = toMin(rates.lateAfter || "23:00");
   if (num(rates.lateExtra) > 0 && Number.isFinite(late)) {
-    // The late window runs from lateAfter until 6am.
-    const lateMin = Math.max(0, Math.min(e, 1440 + 360) - Math.max(s, late));
+    // The late window runs from lateAfter until 6am. A sit can meet it twice: the
+    // early hours of its start day (a sit that starts at 00:30) and the night that
+    // follows. Before 2026-12-01 only the second was counted, so 00:30-03:00 paid
+    // no late extra (quality audit 2026-12-01).
+    const overlap = (a, b) => Math.max(0, Math.min(e, b) - Math.max(s, a));
+    const morning = late < 360 ? late : 0;
+    const night = late < 360 ? 1440 + late : late;
+    const lateMin = overlap(morning, 360) + overlap(night, 1440 + 360);
     if (lateMin > 0) lines.push({ label: `${r2(lateMin / 60)} h after ${rates.lateAfter} × $${rates.lateExtra}`, amount: r2((lateMin / 60) * rates.lateExtra) });
   }
   let total = lines.reduce((a, l) => a + l.amount, 0);
@@ -327,7 +335,7 @@ export function canTake(desk, sit, bufferMin = 30) {
   return { ok: why.length === 0, why };
 }
 
-const icsText = (s) => String(s || "").replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/[,;]/g, (c) => `\\${c}`);
+const icsText = (s) => String(s || "").replace(/\\/g, "\\\\").replace(/\r\n|\r|\n/g, "\\n").replace(/[,;]/g, (c) => `\\${c}`);
 const icsDT = (date, min) => {
   const d = addDays(date, Math.floor(min / 1440));
   return `${d.replace(/-/g, "")}T${fmtMin(min % 1440).replace(":", "")}00`;

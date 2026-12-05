@@ -12,6 +12,7 @@ import { verify, SCHEMES } from "./verify.mjs";
 import { DEFAULT_POLICY, newState, ingest, due, throttle, recordAttempt, replay, replayDead, summary, metrics } from "./relay.mjs";
 import { ADMIN_HTML } from "./admin.mjs";
 import { validateFilter, matches } from "./filter.mjs";
+import { pathToFileURL } from "node:url";
 
 const env = process.env;
 const MAX_BODY = 1_000_000;
@@ -45,7 +46,7 @@ export function parseRoutes(json, envVars = {}) {
     if (seen.has(r.name)) throw new Error(`duplicate route: ${r.name}`);
     seen.add(r.name);
     if (!SCHEMES.includes(r.scheme || "none")) throw new Error(`route ${r.name}: unknown scheme ${r.scheme}`);
-    if ((r.scheme || "none") !== "none" && !r.secret) throw new Error(`route ${r.name}: scheme ${r.scheme} needs a secret`);
+    if ((r.scheme || "none") !== "none" && (typeof r.secret !== "string" || !r.secret.trim())) throw new Error(`route ${r.name}: scheme ${r.scheme} needs a secret`);
     const raw = r.targets !== undefined ? r.targets : [r.target];
     if (!Array.isArray(raw) || !raw.length || raw.length > 10) throw new Error(`route ${r.name}: target must be an http(s) URL (or targets: up to 10 http(s) URLs)`);
     // A target is a URL, or {"url": ..., "filter": ...} to receive only matching events.
@@ -201,7 +202,7 @@ async function alert(text) {
   if (env.ALERT_WEBHOOK_URL) await fetch(env.ALERT_WEBHOOK_URL, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ text, content: text }) }).catch(() => {});
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (!env.ADMIN_KEY) { console.error("missing env: ADMIN_KEY"); process.exit(1); }
   let routes;
   try { routes = parseRoutes(env.ROUTES_JSON, env); } catch (e) { console.error(`ROUTES_JSON: ${e.message}`); process.exit(1); }

@@ -9,9 +9,10 @@
 
 import { mileageDeduction, homeOfficeDeduction } from "./deductions.mjs";
 import { journal } from "./engine.mjs";
-import { payeeKey } from "./categorize.mjs";
+import { payeeKey, legacyPayeeKey } from "./categorize.mjs";
 import { nextBusinessDay } from "./salestaxreturn.mjs";
 import { accountMap, profitAndLoss } from "./ledger.mjs";
+import { estimatedDueDates, fileAndPayDeadline } from "./irsdates.mjs";
 
 // Line labels are the form's own wording, shortened. "27a" is "Other expenses",
 // itemised on Part V, so every account sent there keeps its own row.
@@ -181,7 +182,9 @@ export function contractors1099(books, { year, threshold, codes = CONTRACT_CODES
   const byKey = new Map();
   const warnings = [];
   const get = (t) => {
-    const raw = payeeKey(t.desc) || t.desc.toLowerCase();
+    const now = payeeKey(t.desc) || t.desc.toLowerCase(), was = legacyPayeeKey(t.desc) || t.desc.toLowerCase();
+    // A W-9 flag or merge saved before 2026-11-14 sits under the old payee key (glued digits dropped).
+    const raw = !books.vendors?.[now] && books.vendors?.[was] ? was : now;
     const key = books.vendors?.[raw]?.mergeInto ?? raw;
     if (!byKey.has(key)) byKey.set(key, { key, names: new Map(), cents: 0, count: 0, cardCents: 0 });
     const p = byKey.get(key);
@@ -450,30 +453,8 @@ export function selfEmployment(profitCents, { year = new Date().getFullYear(), w
   return { year, profit: profitCents, netEarnings, socialSecurity, medicare, tax, deduction: Math.round(tax / 2), warnings };
 }
 
-// The four federal estimated-payment dates for a tax year: Apr 15, Jun 15, Sep 15
-// and Jan 15 of the next year. A date on a weekend or a legal holiday in
-// Washington, DC moves to the next day that is neither (IRC 7503). The two
-// holidays that can reach these dates are Emancipation Day (Apr 16, observed on
-// the Friday or Monday when it falls on a weekend; it pushed the April 2022 and
-// 2023 deadlines to the 18th) and Martin Luther King Jr. Day (third Monday of
-// January; the January 2023 payment was due on the 17th).
-function dcHoliday(dt) {
-  const y = dt.getUTCFullYear(), m = dt.getUTCMonth() + 1, d = dt.getUTCDate(), dow = dt.getUTCDay();
-  if (m === 1) return dow === 1 && d >= 15 && d <= 21;
-  if (m === 4) {
-    const e = new Date(Date.UTC(y, 3, 16)), ed = e.getUTCDay();
-    const obs = ed === 6 ? 15 : ed === 0 ? 17 : 16;
-    return d === obs;
-  }
-  return false;
-}
-export function estimatedDueDates(year) {
-  return [[year, 4, 15], [year, 6, 15], [year, 9, 15], [year + 1, 1, 15]].map(([y, m, d]) => {
-    const dt = new Date(Date.UTC(y, m - 1, d));
-    while (dt.getUTCDay() === 0 || dt.getUTCDay() === 6 || dcHoliday(dt)) dt.setUTCDate(dt.getUTCDate() + 1);
-    return dt.toISOString().slice(0, 10);
-  });
-}
+// estimatedDueDates and fileAndPayDeadline live in irsdates.mjs (imported above) so the tax calendar can load them alone.
+export { estimatedDueDates, fileAndPayDeadline };
 
 // Quarter-by-quarter set-aside for the self-employment part: the year's Schedule C
 // profit so far, annualised to the months covered, taxed with selfEmployment() and

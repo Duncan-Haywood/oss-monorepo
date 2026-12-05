@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from page_pool import map_pages  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-SCRIPT = re.compile(r"<script\b([^>]*)>(.*?)</script>", re.S | re.I)
+SCRIPT = re.compile(r"<script\b([^>]*)>(.*?)</script\b[^>]*>", re.S | re.I)
 SRC = re.compile(r'\bsrc\s*=\s*["\']([^"\']+)["\']', re.I)
 COMMENT = re.compile(r"<!--.*?-->", re.S)
 LOOKUP = re.compile(r"""getElementById\(\s*(['"])([A-Za-z][\w:.-]*)\1\s*\)|querySelector\(\s*(['"])#([A-Za-z][\w-]*)\3\s*\)""")
@@ -69,7 +69,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     root = Path(a.root)
     pages = [p for p in sorted(root.rglob("*.html"))
-             if not any(s in p.parts for s in ("node_modules", ".git", "dist", "build"))]
+             if not any(s in p.parts for s in ("node_modules", ".next", ".git", "dist", "build"))]
     n = bad = 0
     # Each page's answer depends only on that page and its own scripts, so a
     # process pool returns the same results in the same order.

@@ -12,6 +12,11 @@
 
 import { COLOURS, FABRICS, GARMENTS } from "./catalogue.mjs";
 import { MOTIFS } from "./motifs.mjs";
+import { splitNegations } from "./negation.mjs";
+import { readQuestion, resolveReference } from "./refer.mjs";
+import { readShift, shiftColour, catalogueName, describeMove, nearestCatalogue } from "./shade.mjs";
+import { stockColours } from "./suppliers.mjs";
+import { customDye } from "./costing.mjs";
 
 const WORD_NUMBERS = {
   zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10,
@@ -82,16 +87,29 @@ const AREA_WORDS = [
 
 /** Split a sentence into clauses on "and", "then", commas, full stops. Quoted text is kept whole. */
 export function clauses(text) {
+  return clauseMarks(text).map(c => c.text);
+}
+
+/** Like `clauses`, with `question: true` on each clause that ended with "?". */
+export function clauseMarks(text) {
   const quoted = [];
   const masked = text.replace(/["“”'‘’]([^"“”'‘’]{1,60})["“”'‘’]/g, (_, q) => {
     quoted.push(q);
     return ` __q${quoted.length - 1}__ `;
   });
-  return wordsToNumbers(masked)
-    .split(/\s*(?:(?<!\d)\.|\.(?!\d)|[,;!?]+|\band then\b|\bthen\b|\band also\b|\balso\b|\band\b)\s*/i)
-    .map(c => c.trim())
-    .filter(Boolean)
-    .map(c => c.replace(/__q(\d+)__/g, (_, i) => `"${quoted[Number(i)]}"`));
+  const parts = wordsToNumbers(masked)
+    .split(/(\s*(?:(?<!\d)\.|\.(?!\d)|[,;!?]+|\band then\b|\bthen\b|\band also\b|\balso\b|\band\b)\s*)/i);
+  const out = [];
+  for (let i = 0; i < parts.length; i += 2) {
+    const t = (parts[i] ?? "").trim();
+    if (!t) continue;
+    out.push({
+      text: t.replace(/__q(\d+)__/g, (_, k) => `"${quoted[Number(k)]}"`),
+      question: (parts[i + 1] ?? "").includes("?"),
+      sep: (parts[i + 1] ?? "").trim().toLowerCase(),
+    });
+  }
+  return out;
 }
 
 function distanceCm(c) {
@@ -125,12 +143,90 @@ const firstNumber = c => {
 const ARTWORK = /\b(it|print|design|artwork|art|graphic|image|picture|painting|logo|motif|text|words|letters|lettering|writing|halo|cross|wings|crown|laurel|star|frame)\b/;
 const INK_SUBJECT = /\b(text|words|letters|lettering|writing|ink|print|logo|motif|halo|cross|wings|crown|laurel|star|frame|thread|embroidery)\b/;
 
+const GARMENT_SUBJECT = /\b(shirt|tee|t-shirt|garment|hoodie|sweatshirt|crewneck|base|body|top|colou?r)\b/;
+const TEXT_SUBJECT = /\b(text|words|letters|lettering|writing|slogan)\b/;
+
+/**
+ * "make it darker", "make the halo a bit lighter", "a darker green", "warmer
+ * ink": the garment colour or the selected artwork's ink moved in CIELAB
+ * (`shade.mjs`), snapped to a catalogue colour when one is close. Returns
+ * { ops, ui, did } (ops empty with a reason when nothing can change), or null
+ * when the clause is not a relative colour edit.
+ */
+const FAR = 20; // CIEDE2000: how far a stocked colour may sit from the exact move before dyeing to order is proposed
+
+function shadeClause(c, design, sheet = null) {
+  const move = readShift(c);
+  if (!move) return null;
+  const named = colourIn(c);
+  // Which artwork the clause names, if any: a motif by its words, or text.
+  const motifHit = design.placements.filter(p => p.kind === "motif" && MOTIFS[p.motif]?.words.some(w => new RegExp(`\\b${w}\\b`).test(c)));
+  const mentionsMotif = Object.values(MOTIFS).some(m => m.words.some(w => new RegExp(`\\b${w}\\b`).test(c)));
+  const mentionsText = TEXT_SUBJECT.test(c);
+  const selected = design.placements.find(p => p.id === design.selected) ?? design.placements.at(-1) ?? null;
+  const inkNamed = named && selected?.ink && selected.ink.toLowerCase() === COLOURS[named] && COLOURS[named] !== design.colour;
+  const onInk = mentionsMotif || mentionsText || inkNamed
+    || (INK_SUBJECT.test(c) && !GARMENT_SUBJECT.test(c.replace(/\bprint colou?r\b/, "ink")));
+  const nothing = did => ({ ops: [], ui: [], did });
+  if (!onInk) {
+    const base = named ? COLOURS[named] : design.colour;
+    const baseName = named ?? design.colourName ?? null;
+    // With a supplier sheet that lists stock colours, the move picks among
+    // the colours this factory keeps for this fabric, not the whole catalogue.
+    const stock = sheet ? stockColours(sheet, design.fabric) : null;
+    const palette = stock && Object.keys(stock).length ? stock : COLOURS;
+    const where = palette === COLOURS ? "catalogue colour" : `stock colour on ${sheet.example ? "the example sheet" : "your supplier's sheet"} for ${design.fabric}`;
+    const opts = { baseName: baseName && !/^#/.test(baseName) ? baseName : null, palette };
+    let r = shiftColour(base, move, opts);
+    if (r.none) return nothing(`${r.none} Nothing changed.`);
+    let how;
+    if (r.catalogue) how = `${where} ${r.name}`;
+    else if (palette !== COLOURS) {
+      // A custom colour costs a dye lot, so look further out for a stocked
+      // colour that still goes the asked way, and keep the exact move as the
+      // alternative to ask for.
+      const exact = r;
+      const dye = customDye({ ...design, colour: exact.hex }, sheet);
+      const cost = dye ? ` would add about ${dye.perUnit} per garment at ${design.quantity}${dye.fillsLotAt && dye.spareMetres > 0 ? `; from ${dye.fillsLotAt} pieces the run fills the dye lot and only the set-up is left` : ""}` : "";
+      const wide = shiftColour(base, move, { ...opts, near: FAR, customOk: false, strict: true });
+      if (!wide.none) {
+        r = wide;
+        how = `${where} ${r.name}, the nearest stocked colour that way (${r.deltaE} from the exact move; dyeing the exact shade ${exact.hex} to order${cost})`;
+      } else {
+        how = `custom colour ${r.hex} (nearest ${where} ${r.nearest.name}, ${r.nearest.deltaE} apart; ${cost ? `dyeing it to order${cost}` : "dyed to order: a lab dip and usually a dye minimum at the mill"})`;
+      }
+    } else how = `custom colour ${r.hex} (nearest ${where} ${r.nearest.name}, ${r.nearest.deltaE} apart; a custom colour means a lab dip and usually a dye minimum at the mill)`;
+    return { ops: [{ op: "colour", value: r.hex, name: r.name }], ui: [], did: `Make the garment ${move.word}: ${how}; ${describeMove(r.moved, move.moves)}` };
+  }
+  let target = selected;
+  const pre = [];
+  if (mentionsText) {
+    target = design.placements.find(p => p.id === design.selected && p.kind === "text") ?? design.placements.filter(p => p.kind === "text").at(-1);
+    if (!target) return nothing("There is no text on the design to change; nothing changed");
+  } else if (mentionsMotif) {
+    target = motifHit.find(p => p.id === design.selected) ?? motifHit.at(-1);
+    if (!target) return nothing("That artwork is not on the design; nothing changed");
+  }
+  if (!target) return nothing("There is no artwork to recolour; nothing changed");
+  if (target.kind === "image") return nothing("An uploaded image keeps its own colours; nothing changed");
+  if (target.id !== design.selected) pre.push({ op: "select", id: target.id });
+  const pname = target.kind === "text" ? `"${target.text}"` : (MOTIFS[target.motif]?.label ?? target.label ?? "artwork").toLowerCase();
+  const inkName = catalogueName(target.ink);
+  const r = shiftColour(named && !inkNamed ? COLOURS[named] : target.ink, move, { baseName: named && !inkNamed ? named : inkName });
+  if (r.none) return nothing(`${r.none} Nothing changed.`);
+  return {
+    ops: [...pre, { op: "ink", value: r.hex }],
+    ui: [],
+    did: `Make the ${pname}'s ink ${move.word}: ${r.catalogue ? r.name : `${r.hex} (${r.name}; nearest catalogue colour ${r.nearest.name})`}; ${describeMove(r.moved, move.moves)}`,
+  };
+}
+
 /**
  * Parse one clause. Returns { ops, ui, did } or null when nothing matched.
  * `ops` go to applyOp; `ui` are actions only the page can take (undo, show
  * variants, pick one, upload, export).
  */
-export function parseClause(raw, design) {
+export function parseClause(raw, design, { sheet = null } = {}) {
   const quoted = /"([^"]*)"/.exec(raw)?.[1] ?? null;
   const c = wordsToNumbers(raw.toLowerCase().replace(/"[^"]*"/g, " QUOTED ")).replace(/[’']/g, "'");
   const ops = [];
@@ -159,6 +255,10 @@ export function parseClause(raw, design) {
     const value = quoted ?? raw.replace(/^.*?\b(?:call it|name it|name the design|title it)\b\s*/i, "").trim();
     if (value) return { ops: [{ op: "name", value }], ui, did: `Name the design "${value}"` };
   }
+
+  // Relative colour: "make it darker", "a bit more muted", "warmer ink".
+  const shade = design ? shadeClause(c, design, sheet) : null;
+  if (shade) return shade;
 
   // Adding artwork.
   const textAdd = /\b(add|write|put|print|say|spell)\b/.test(c) && (quoted != null || /\b(text|words?|saying|caption|slogan)\b/.test(c));
@@ -238,7 +338,9 @@ export function parseClause(raw, design) {
   if (/\b(down|lower)\b/.test(noChest)) dirs.push(["dy", 1, "down"]);
   if (/\bleft\b/.test(noChest)) dirs.push(["dx", -1, "left"]);
   if (/\bright\b/.test(noChest)) dirs.push(["dx", 1, "right"]);
-  if (dirs.length && !/\b(pick|choose|go with|rotate|tilt|turn|clockwise)\b/.test(c)) {
+  // "raise the price", "the price is higher", "lower the run": the direction is the number's, not the artwork's.
+  const notArt = /\b(?:raise|up|higher|lower|down|drop|bump)\b\s+(?:(?:the|my|our)\s+)?(?:selling\s+|retail\s+)?(?:price|cost|gsm|weight|quantity|run|order)\b|\b(?:price|cost|gsm|weight|quantity|run|order)\b\s+(?:[a-z']+\s+){0,2}(?:up|higher|lower|down)\b/.test(noChest);
+  if (dirs.length && !notArt && !/\b(pick|choose|go with|rotate|tilt|turn|clockwise)\b/.test(c)) {
     const d = distanceCm(c);
     const op = { op: "move", dx: 0, dy: 0 };
     for (const [k, s] of dirs) op[k] += s * d;
@@ -318,33 +420,92 @@ export function parseClause(raw, design) {
       did = [did, `Colour the artwork ${colour}`].filter(Boolean).join("; ");
     } else if (!ops.some(o => o.op === "add")) {
       ops.push({ op: "colour", value: colour });
-      did = [did, `Make the garment ${colour}`].filter(Boolean).join("; ");
+      did = [did, `Make the garment ${colour}${stockNote(colour, ops, design, sheet)}`].filter(Boolean).join("; ");
     }
   }
 
   return ops.length || ui.length ? { ops, ui, did } : null;
 }
 
+// " (not stocked ...)" when a sheet lists stock colours and the named one is
+// not among them for the fabric the design will have after this clause.
+function stockNote(colour, ops, design, sheet) {
+  if (!sheet || !design) return "";
+  const fabric = ops.find(o => o.op === "fabric")?.value ?? design.fabric;
+  const stock = stockColours(sheet, fabric);
+  if (!stock || !Object.keys(stock).length) return "";
+  if (Object.values(stock).includes(COLOURS[colour])) return "";
+  const near = nearestCatalogue(COLOURS[colour], stock);
+  return ` (not a stock colour for ${fabric} on ${sheet.example ? "the example sheet" : "your supplier's sheet"}: dyed to order, see "Custom colour dye" in the cost; nearest stock colour ${near.name}, ${near.deltaE} apart)`;
+}
+
 /**
  * Parse a whole utterance. Returns
- *   { steps: [{ words, ops, ui, did }], unmatched: [words] }
+ *   { steps: [{ words, ops, ui, did, suggested? }], unmatched: [words], declined: [{ words, cue }], questions: [{ words, topic }] }
+ * Negated words ("not black", "don't make it bigger", "no embroidery") are
+ * cut out before parsing (`negation.mjs`) and listed in `declined`, never
+ * applied. Questions (`refer.mjs`) are either suggestions, tried and marked
+ * `suggested` ("isn't navy better?", "what about a hoodie"), or questions for
+ * information, listed in `questions` and never applied ("is embroidery more
+ * expensive?"). With `timeline` (designs oldest first, the present last),
+ * references to earlier versions are resolved: "go back to the cream", "the
+ * previous colour", "undo the last two", "back to the original". With
+ * `sheet` (a supplier sheet), relative colour edits pick among the colours it
+ * stocks for the design's fabric, and a named colour it does not stock says so.
  */
-export function parseCommand(text, design) {
+export function parseCommand(text, design, timeline = null, { sheet = null } = {}) {
   const steps = [];
   const unmatched = [];
-  for (const clause of clauses(String(text || "").slice(0, 600))) {
-    if (/^(please|ok(?:ay)?|um+|uh+|so|now|yeah|yes|and|can you|could you)$/i.test(clause)) continue;
-    const cleaned = clause.replace(/^(?:please|ok(?:ay)?|um+|uh+|so|now|yeah|can you|could you|i want(?: you)? to|i'd like(?: to)?|let's)\s+/i, "");
-    const r = parseClause(cleaned, design);
-    if (r) steps.push({ words: clause, ...r });
+  const declined = [];
+  const questions = [];
+  const line = Array.isArray(timeline) && timeline.length ? timeline : design ? [design] : null;
+  const marks = clauseMarks(String(text || "").slice(0, 600));
+  for (let k = 0; k < marks.length; k++) {
+    const { text: clause, question } = marks[k];
+    if (/^(please|ok(?:ay)?|um+|uh+|so|now|yeah|yes|and|can you|could you|no|nope|nah|not that)$/i.test(clause)) continue;
+    let cleaned = clause.replace(/^(?:please|ok(?:ay)?|um+|uh+|so|now|yeah|hmm+|well|i want(?: you)? to|i'd like(?: to)?|let's)\s+/i, "");
+    const q = readQuestion(cleaned, question);
+    if (q?.kind === "ask") {
+      // "which is cheaper, dtg or screen print?": the rest of the sentence up to its "?" belongs to the question.
+      let words = clause;
+      let end = k;
+      if (!question) {
+        let j = k;
+        while (j + 1 < marks.length && [",", "and", "or"].includes(marks[j].sep)) { j++; if (marks[j].question) break; }
+        if (j > k && marks[j].question) end = j;
+      }
+      for (let j = k + 1; j <= end; j++) words += `${marks[j - 1].sep === "," ? "," : ` ${marks[j - 1].sep}`} ${marks[j].text}`;
+      k = end;
+      questions.push({ words, topic: readQuestion(words, true)?.topic ?? q.topic });
+      continue;
+    }
+    const suggested = q?.kind === "suggest";
+    if (suggested) cleaned = q.body;
+    cleaned = cleaned.replace(/^(?:can you|could you|would you|will you)\s+(?:please\s+)?/i, "");
+    const ref = resolveReference(cleaned, line, parseClause);
+    if (ref) { steps.push({ words: clause, ...ref }); continue; }
+    // Naming, writing text and "never mind" carry their own words: no negation cut.
+    const ownWords = /\b(call it|name it|name the design|title it)\b|^(?:undo|never mind)/i.test(cleaned)
+      || (/\b(add|write|put|print|say|spell|change|replace|edit)\b/i.test(cleaned) && (/["“”]/.test(cleaned) || /\b(text|words?|saying|caption|slogan)\b/i.test(cleaned)));
+    if (!ownWords) {
+      const n = splitNegations(cleaned);
+      declined.push(...n.negated.map(x => ({ words: `${x.cue} ${x.words}`, cue: x.cue })));
+      cleaned = n.kept.replace(/\s+/g, " ").trim();
+      if (!cleaned) continue;
+      if (n.negated.length && /^(?:but|instead|rather|just|only)$/i.test(cleaned)) continue;
+      cleaned = cleaned.replace(/^(?:but|instead|rather|just|only)\s+/i, "");
+    }
+    const r = parseClause(cleaned, design, { sheet });
+    if (r) steps.push({ words: clause, ...r, ...(suggested ? { suggested: true, did: `Trying it (you asked): ${r.did ?? ""}`.trim() } : {}) });
     else unmatched.push(clause);
   }
-  return { steps, unmatched };
+  return { steps, unmatched, declined, questions };
 }
 
 /** Example commands shown on the page and used by the tests and evals. */
 export const EXAMPLES = [
   "make it cream and add a halo",
+  "make it a bit darker",
   "move the print up a bit",
   "make it 20% bigger",
   "embroider it in 3D",

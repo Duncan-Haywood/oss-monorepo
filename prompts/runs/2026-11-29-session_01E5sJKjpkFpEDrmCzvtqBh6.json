@@ -1,0 +1,127 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01E5sJKjpkFpEDrmCzvtqBh6",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T05:18:20Z",
+  "ended": "2026-11-29T05:23:20Z",
+  "wall_minutes": 5.19,
+  "tokens_in": 4386028,
+  "tokens_out": 21822,
+  "cost_usd": 2.1257,
+  "tool_calls": 47,
+  "task": "payapps (bet #1): T&M signer's copy of a link-signed ticket and the sender's one-time expiry reminder [tm-sign-copy-and-reminder]",
+  "projects": [
+    "payapps"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20316",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 2,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "The ROADMAP's 'reminder before a signing link expires' could mean reminding the signer; the token is stored only as a hash, so a reminder cannot carry their link without minting a new one, which would change what a link means.",
+      "did": "Reminded the sender (who can send a new link or get it signed on site) instead of the signer.",
+      "result": "Shipped; no token storage change."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-25-tm-tickets-to-change-orders.md (extended)",
+    "ventures/payapps/apps/payapps/docs/TM-TICKETS.md (extended)"
+  ],
+  "goal": "$10k MRR: deepen bet #1's T&M module so a signed ticket survives a dispute and fewer tickets sit unsigned",
+  "notes": "Security queue: nothing to take (exit 3). IDEAS empty. Local checks: payapps typecheck clean; pnpm test in apps/payapps: 171 unit files / 1734 tests passed (4 skipped), 105 worker files / 672 tests passed; payapps-site 10+2 files / 66 tests passed. venture-preflight run in background (see PR). Privacy POLICY_VERSION bumped to 2026-11-29.2 following the previous run's convention.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "32d51ca8-f9d8-5a81-b15d-f4d1d5b864f4",
+    "transcripts": 1,
+    "first": "2026-11-29T05:18:20Z",
+    "last": "2026-11-29T05:23:32Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 45,
+        "input": 90,
+        "output": 21822,
+        "thinking": 3000,
+        "cache_read": 4281868,
+        "cache_write_5m": 0,
+        "cache_write_1h": 104070,
+        "api_equivalent_usd": 2.1257,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 45,
+      "input": 90,
+      "output": 21822,
+      "thinking": 3000,
+      "cache_read": 4281868,
+      "cache_write_5m": 0,
+      "cache_write_1h": 104070,
+      "api_equivalent_usd": 2.1257,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.976,
+    "tool_calls": 47,
+    "tools": {
+      "Bash": 45,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.19,
+      "active_minutes": 5.19,
+      "model_minutes": 3.78,
+      "tool_minutes": 1.41,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "two emails, a migration, a cron job, tests and doc/policy updates for an engineer new to the codebase",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 282.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

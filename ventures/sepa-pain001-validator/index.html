@@ -103,7 +103,7 @@
   <section class="card">
     <h2>The model, and what it leaves out</h2>
     <ul>
-      <li><strong>Versions:</strong> pain.001.001.03 and .09 (credit transfer) and pain.008.001.02 and .08 (direct debit), detected from the namespace. Element names that differ between versions (BIC and BICFI, a bare date and a Dt wrapper) are checked against the declared version.</li>
+      <li><strong>Versions:</strong> pain.001.001.03 and .09 (credit transfer) and pain.008.001.02 and .08 (direct debit), detected from the namespace. Element names that differ between versions (BIC and BICFI; a Dt wrapper on the pain.001.001.09 execution date, a bare date everywhere else) are checked against the declared version.</li>
       <li><strong>Totals:</strong> every amount is read as an exact decimal and summed as integers, then compared with NbOfTxs and CtrlSum in the group header and in each payment block. No floating point is used.</li>
       <li><strong>IBAN:</strong> structure, the length for its country and the mod-97 check digits. <strong>BIC:</strong> 8 or 11 characters of the right shape. A well-formed IBAN is not proof the account exists.</li>
       <li><strong>Dates:</strong> a requested date in the past, on a Saturday or Sunday, or on a TARGET2 closing day (1 January, Good Friday, Easter Monday, 1 May, 25 and 26 December) is flagged with the next TARGET day.</li>
@@ -140,7 +140,7 @@
     <p>Everything runs in your browser. Your file is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>file_validated</code>, <code>example_loaded</code>, <code>file_repaired</code>) are counted only in local storage on your device. The counts can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools: the <a href="../csv-to-sepa-pain001/">CSV to SEPA pain.001 converter</a> builds a payment file from a spreadsheet, the <a href="../csv-to-sepa-pain008/">CSV to SEPA pain.008 converter</a> builds a direct debit file, the <a href="../nacha-file-validator/">NACHA file validator</a> does the same for US ACH payment files, and the <a href="../payroll-tax-deposit-penalty-calculator/">payroll tax deposit penalty calculator</a> prices a late deposit. Got the bank's answer back? The <a href="../sepa-pain002-status-reader/">SEPA pain.002 status reader</a> explains each rejection code and lists the payments to fix.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">

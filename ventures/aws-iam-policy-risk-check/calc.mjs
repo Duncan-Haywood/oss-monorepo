@@ -29,7 +29,7 @@ const readOnly = (a) => /^[a-z0-9-]+:(describe|list|get|batchget|lookup|search|h
 // Accepts a policy, an array of policies, or a wrapper such as {PolicyDocument: {...}} from the AWS CLI.
 export function parsePolicies(text) {
   let data;
-  try { data = JSON.parse(String(text ?? "").replace(/^﻿/, "")); }
+  try { data = JSON.parse(String(text ?? "").replace(/^\uFEFF/, "")); }
   catch (e) { return { error: `Not valid JSON (${e.message}). Paste a policy document such as {"Version":"2012-10-17","Statement":[...]}.` }; }
   const out = [];
   const visit = (d, label) => {
@@ -139,7 +139,7 @@ export function analyze(policies, { chars = 0 } = {}) {
 }
 
 export function toCsv(findings) {
-  const q = (v) => `"${String(v).replace(/"/g, '""')}"`;
+  const q = (x) => { let v = String(x); if (/^[=+\-@\t\r]/.test(v) && !/^-?\d[\d,.]*$/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }; // formula injection guard (CWE-1236)
   return ["severity,statement,rule,title,fix", ...findings.map((f) => [f.severity, f.sid, f.rule, f.title, f.fix].map(q).join(","))].join("\n");
 }
 

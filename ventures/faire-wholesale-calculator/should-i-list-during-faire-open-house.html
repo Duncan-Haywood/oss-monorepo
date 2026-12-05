@@ -129,7 +129,7 @@
   </form>
   <p id="summary" class="note"></p>
   <p id="verdict"></p>
-  <table>
+  <table class="stack">
     <thead>
       <tr>
         <th scope="col">Window</th>
@@ -177,7 +177,7 @@
   </footer>
   <script type="module">
     import { compareOpenHouse, openHouseNote } from "./calc.mjs";
-    import { recordUsage } from "./usage.mjs";
+    import { recordUsage, usageStorage } from "./usage.mjs";
 
     const ids = [
       "unitWholesale", "quantity", "unitCogs", "openingDiscountRate",
@@ -188,7 +188,7 @@
     ];
     const money = (value) => {
       const sign = value < 0 ? "−" : "";
-      return `${sign}$${Math.abs(value).toFixed(2)}`;
+      return `${sign}$${Math.abs(value).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     };
 
     function update() {
@@ -216,7 +216,7 @@
     ids.forEach((id) => {
       document.getElementById(id).addEventListener("input", update);
       document.getElementById(id).addEventListener("change", () => {
-        recordUsage(localStorage, false, "open_house_compared");
+        recordUsage(usageStorage(), false, "open_house_compared");
       });
     });
     update();

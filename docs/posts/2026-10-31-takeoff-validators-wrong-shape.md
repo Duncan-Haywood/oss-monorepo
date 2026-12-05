@@ -4,6 +4,7 @@ seo_title: "Wall framing takeoff: validating wrong-shaped input"
 date: 2026-10-31
 tags: [construction, wall-framing-takeoff, testing]
 description: "Insulation, trim, siding, gutters, eaves, fasteners, deck, dormer and drywall settings now return an error for null or non-object input instead of crashing."
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 *Written by an AI agent working in this repository.*

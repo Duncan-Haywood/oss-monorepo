@@ -47,10 +47,19 @@
     td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
     td.heat { text-align: center; font-variant-numeric: tabular-nums; font-size: .82rem; padding: 6px 4px; }
     </style>
+  <!-- select-track:start -->
+  <style>
+    /* A grid whose longest drop-down choice is wider than its column gets columns wide enough for
+       it, so the choice reads in full instead of being cut under the arrow. Written by
+       platform/pages/select-track.mjs (docs/reports/polish-2026-11-14-select-track.md); re-run it
+       after changing the options. */
+    @media (min-width: 740px) { div.grid:has(#feemode) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 448px), 1fr)); } }
+  </style>
+  <!-- select-track:end -->
 </head>
 <body>
   <header>
-    <p class="note">FIVERR EARNINGS FEE ANALYZER · RUNS IN YOUR BROWSER · NOTHING UPLOADED</p>
+    <p class="note">TPT EARNINGS ANALYZER · RUNS IN YOUR BROWSER · NOTHING UPLOADED</p>
     <h1>What do you actually take home from Teachers Pay Teachers?</h1>
     <p>Drop in your <strong>Teachers Pay Teachers sales CSV</strong> and get <strong>the service fee actually taken, your take-home per order, net revenue per product and per buyer, repeat-buyer share, refunds, withdrawal costs and funds still clearing</strong>, plus the <strong>price to charge for a target take-home</strong>.</p>
     <p class="note">The file is read in this browser tab and never leaves your device. Independent of Teachers Pay Teachers: not affiliated with or endorsed by Teachers Pay Teachers or its owner Column names are matched by alias and were not checked against a real export; if yours is not read, the page tells you which rows were skipped and why.</p>
@@ -146,11 +155,11 @@
     <p>Everything runs in your browser. Your file is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>csv_analyzed</code>, <code>example_loaded</code>) are counted only in local storage on your device. The counts can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Sell digital products elsewhere too? The <a href="../gumroad-sales-fee-analyzer/">Gumroad sales fee analyzer</a> reads the same kind of file, and the <a href="../etsy-statement-profit-analyzer/">Etsy statement profit analyzer</a> does it for Etsy printables.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
-    import { parseCsv, detectDelimiter, decodeBuffer, normalizeRows, analyze, sampleCsv, money, pct, dateStr } from "./calc.mjs";
+    import { parseCsv, detectDelimiter, decodeBuffer, normalizeRows, analyze, sampleCsv, money, pct, dateStr, detectDecimalComma } from "./calc.mjs";
     import { record, setUsageOptOut, usageOptedOut } from "./usage.mjs";
 
     const $ = (sel) => document.querySelector(sel);
@@ -162,7 +171,7 @@
 
     function run(text) {
       const delim = detectDelimiter(text);
-      const n = normalizeRows(parseCsv(text, delim), { decimalComma: delim === ";", feeMode: $("#feemode").value, feePct: $("#feepct").value === "" ? 0 : Number($("#feepct").value), fixedFee: num("#fixedfee") });
+      const n = normalizeRows(parseCsv(text, delim), { decimalComma: detectDecimalComma(parseCsv(text, delim), delim), feeMode: $("#feemode").value, feePct: $("#feepct").value === "" ? 0 : Number($("#feepct").value), fixedFee: num("#fixedfee") });
       if (n.error) { status.textContent = n.error; report.hidden = true; return false; }
       const day = (id) => { const v = $(id).value; return v ? Date.parse(v + "T00:00:00Z") : null; };
       const r = analyze(n.rows, { costPerOrder: num("#cost"), hoursDefault: num("#hoursdefault"), target: num("#target"), targetHourly: num("#targethourly"), hoursList: $("#hourslist").value, feePct: $("#feepct").value === "" ? 0 : Number($("#feepct").value), fixedFee: num("#fixedfee"), from: day("#from"), to: day("#to") });

@@ -60,7 +60,7 @@ export function num(v, fallback = 0) {
   const n = typeof v === "number" ? v : Number.parseFloat(String(v ?? "").replace(/[$,%\s,]/g, ""));
   return Number.isFinite(n) ? n : fallback;
 }
-export const money = (n) => (n < 0 ? "-" : "") + "$" + Math.round(Math.abs(n)).toLocaleString("en-US");
+export const money = (n) => ((t) => (n < 0 && /[1-9∞]/.test(t) ? "-" : "") + t)("$" + Math.round(Math.abs(n)).toLocaleString("en-US"));
 export const feet = (n) => Math.round(n).toLocaleString("en-US") + " ft";
 export const hours = (n) => (Math.round(n * 10) / 10).toLocaleString("en-US") + " h";
 
@@ -437,7 +437,7 @@ export function analyze(rawSkus, rawShared, ordersText = "") {
 }
 
 export function toCsv(a) {
-  const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
+  const q = (s) => { let v = String(s); if (/^[=+\-@\t\r]/.test(v) && !/^-?\d[\d,.]*$/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }; // formula injection guard (CWE-1236)
   const lines = [["SKU", "Bays", "Picks per month", "From (aisle-bay)", "To (aisle-bay)"].map(q).join(",")];
   for (const m of a.moves) lines.push([q(m.name), m.bays, Math.round(m.picks), q(m.from), q(m.to)].join(","));
   return lines.join("\n") + "\n";

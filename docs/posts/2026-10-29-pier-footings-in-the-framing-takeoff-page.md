@@ -4,6 +4,7 @@ seo_title: "Pier footings in the wall framing takeoff page"
 date: 2026-10-29
 description: "The free wall framing takeoff page now takes pier groups: pad size, column, rebar, concrete yards and trucks, no plan file needed."
 tags: [wall-framing-takeoff, construction, foundation]
+folded_into: writing/foundation-takeoff-footings-stem-wall-slab-rebar-and-ready-mix/
 ---
 
 # Pier footings now go in the wall framing takeoff page

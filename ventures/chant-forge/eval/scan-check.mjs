@@ -1,4 +1,21 @@
-// node eval/scan-check.mjs [--cache DIR] [--only NAME] [--out FILE]
+// node eval/scan-check.mjs [--cache DIR] [--only NAME] [--out FILE] [--no-deskew] [--no-stroke-top] [--no-broken-stroke] [--no-clef-change] [--no-staff-deskew] [--manifest FILE]
+//
+// --no-broken-stroke reads a stroke broken near its top as before 2026-11-15
+// (readStaff's { brokenStroke: false }; eval/broken-stroke-check.md).
+//
+// --no-stroke-top reads a cut-short porrectus stroke as before 2026-11-14
+// (readStaff's { strokeTop: false }; eval/porrectus-top-check.md).
+//
+// --no-staff-deskew reads a staff that slopes on a flat page unstraightened,
+// as the reader did before 2026-11-14 (eval/staff-curl-check.md)
+// --no-clef-change ignores a C clef printed inside a staff, as the reader did
+// before 2026-11-14 (readPage's { clefChange: false }; eval/clef-change-check.md).
+//
+// --manifest reads another list of pieces in scan-pages.json's format (e.g.
+// eval/offfinal-supplement-pages.json) instead of scan-pages.json.
+//
+// --no-deskew reads every page square (readPage's { deskew: false }), to
+// compare against the reader as it is (eval/deskew-real-pages.md).
 //
 // Compares corpus GABC files with page scans of the printed book they cite,
 // note by note, using scan.mjs. Pages come from archive.org (public-domain
@@ -8,12 +25,12 @@
 // found, how many agree with the GABC, and every disagreement with its page,
 // staff and x position, so a person (or a later run) can look at exactly
 // those spots on the scan.
-import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
-import { execFileSync } from 'node:child_process';
+import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { readPgm, readPage, gabcSteps, align, alignLocal } from '../scan.mjs';
+import { readPage, gabcSteps, align, alignLocal } from '../scan.mjs';
+import { scanCache } from './scan-cache.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..');
@@ -23,21 +40,14 @@ const cache = opt('--cache', join(tmpdir(), 'chant-forge-scans'));
 const only = opt('--only', null);
 const out = opt('--out', join(here, 'scan-check-report.md'));
 const trials = Number(opt('--trials', 200));
+const readOpts = { ...(args.includes('--no-deskew') ? { deskew: false } : {}), ...(args.includes('--no-stroke-top') ? { strokeTop: false } : {}), ...(args.includes('--no-broken-stroke') ? { brokenStroke: false } : {}), ...(args.includes('--no-clef-change') ? { clefChange: false } : {}), ...(args.includes('--no-staff-deskew') ? { staffDeskew: false } : {}) };
 mkdirSync(cache, { recursive: true });
 
 const NAMES = 'abcdefghijklm';
 
-function page(item, leaf, width = 2000) {
-  const jpg = join(cache, `${item}-n${leaf}-w${width}.jpg`);
-  const pgm = jpg.replace(/\.jpg$/, '.pgm');
-  if (!existsSync(jpg)) {
-    execFileSync('curl', ['-sSfL', '-m', '120', '-o', jpg, `https://archive.org/download/${item}/page/n${leaf}_w${width}.jpg`]);
-  }
-  if (!existsSync(pgm)) execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', jpg, '-pix_fmt', 'gray', pgm]);
-  return readPgm(readFileSync(pgm));
-}
+const { page, prefetch } = scanCache(cache);
 
-const manifest = JSON.parse(readFileSync(join(here, 'scan-pages.json'), 'utf8'));
+const manifest = JSON.parse(readFileSync(opt('--manifest', join(here, 'scan-pages.json')), 'utf8'));
 const lines = [
   '# Corpus against the printed book, read off the scans',
   '',
@@ -57,6 +67,7 @@ const lines = [
   '| piece | book | pages | notes read | agree | differ | GABC only | scan only | agreement | one-step errors caught |',
   '|---|---|---|---|---|---|---|---|---|---|',
 ];
+await prefetch(manifest.pieces.filter((p) => !only || p.name === only).flatMap((p) => p.pages.map((pg) => [p.archive, pg.leaf])));
 const details = [];
 const summary = [];
 for (const piece of manifest.pieces) {
@@ -66,7 +77,7 @@ for (const piece of manifest.pieces) {
   if (piece.clefLine === undefined) { const c = /\(([cf])b?([1-4])\)/.exec(src.slice(src.indexOf('%%'))); piece.clefLine = 3 + 2 * (Number(c[2]) - 1); }
   const scanNotes = [];
   for (const p of piece.pages) {
-    const staves = readPage(page(piece.archive, p.leaf));
+    const staves = readPage(page(piece.archive, p.leaf), readOpts);
     const [from, to] = p.staves || [1, staves.length];
     for (const s of staves.slice(from - 1, to)) {
       for (const n of s.notes) if (n.rel !== null) scanNotes.push({ ...n, page: p.page, leaf: p.leaf, staff: s.staff });
@@ -110,8 +121,11 @@ for (const piece of manifest.pieces) {
     for (let d = k; qq === null && d < r.pairs.length; d++) qq = r.pairs[d][1];
     const syl = qq !== null && qq < g.length ? g[qq].text : '';
     const where = n ? `${near}p. ${n.page} (leaf ${n.leaf}), staff ${n.staff}, x ${n.x}` : '';
-    const scanName = p !== null ? NAMES[scanNotes[p].rel + piece.clefLine] || `step ${scanNotes[p].rel}` : '-';
-    const gabcName = q !== null ? NAMES[g[q].rel + piece.clefLine] || `step ${g[q].rel}` : '-';
+    // letters under the clef in force at this point of the GABC, so a note
+    // after a clef change is named as printed
+    const cl = (q !== null ? g[q].clefLine : qq !== null && g[qq] ? g[qq].clefLine : null) ?? piece.clefLine;
+    const scanName = p !== null ? NAMES[scanNotes[p].rel + cl] || `step ${scanNotes[p].rel}` : '-';
+    const gabcName = q !== null ? NAMES[g[q].rel + cl] || `step ${g[q].rel}` : '-';
     diffs.push(`| ${syl || '?'} | ${q !== null ? g[q].group : ''} | ${gabcName} | ${scanName} | ${where} |`);
   });
   details.push('', `## ${piece.name}`, '', `${piece.gabc}, ${g.length} GABC notes; scan of ${piece.book} (archive.org item \`${piece.archive}\`).`, '');
@@ -120,8 +134,9 @@ for (const piece of manifest.pieces) {
     const last = g.slice(-6).map((n, k) => {
       const q = g.length - 6 + k;
       const pr = r.pairs.find(([, qq]) => qq === q);
-      const sn = pr && pr[0] !== null ? NAMES[a[pr[0]] + piece.clefLine] : '·';
-      return `${NAMES[n.rel + piece.clefLine]}/${sn}`;
+      const cl = n.clefLine ?? piece.clefLine;
+      const sn = pr && pr[0] !== null ? NAMES[a[pr[0]] + cl] : '·';
+      return `${NAMES[n.rel + cl]}/${sn}`;
     });
     details.push(`Ending, GABC/scan (· = not read or not on these pages): ${last.join(' ')}; GABC notes covered ${r.startJ + 1}-${r.endJ} of ${g.length}.`, '');
   }

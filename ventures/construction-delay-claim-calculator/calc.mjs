@@ -3,6 +3,27 @@
 // contractor's own, and liquidated damages are charged on whatever lateness is left. The home-office overhead share uses the Eichleay
 // formula. This sets the claim against the liquidated damages so the net position of a delayed job can be seen before the letter is written.
 
+// Comma-separated, with spreadsheet-style double quotes so an exported
+// "$1,200" or "Smith, LLC" stays one field ("" inside quotes is a quote).
+const splitCsvLine = (line) => {
+  if (!line.includes('"')) return line.split(",").map((s) => s.trim());
+  const out = [];
+  let cur = "";
+  let quoted = false;
+  for (let i = 0; i < line.length; i += 1) {
+    const ch = line[i];
+    if (quoted) {
+      if (ch === '"' && line[i + 1] === '"') { cur += '"'; i += 1; }
+      else if (ch === '"') quoted = false;
+      else cur += ch;
+    } else if (ch === '"' && cur.trim() === "") { quoted = true; cur = ""; }
+    else if (ch === ",") { out.push(cur.trim()); cur = ""; }
+    else cur += ch;
+  }
+  out.push(cur.trim());
+  return out;
+};
+
 export const CAUSES = ["owner", "contractor", "weather", "other"];
 const round2 = (x) => Math.round((x + Number.EPSILON) * 100) / 100;
 const round4 = (x) => Math.round((x + Number.EPSILON) * 10000) / 10000;
@@ -17,7 +38,7 @@ export function parseDelays(text) {
   String(text ?? "").split(/\r?\n/).forEach((raw, i) => {
     const line = raw.trim();
     if (!line || line.startsWith("#")) return;
-    const p = line.split(",").map((s) => s.trim());
+    const p = splitCsvLine(line);
     const [name, daysRaw, causeRaw, concRaw] = p;
     const where = `Delay line ${i + 1}`;
     if (!name || daysRaw === undefined || !causeRaw) return errors.push(`${where}: need "name, days, owner|contractor|weather|other, concurrent yes|no".`);
@@ -37,6 +58,17 @@ export function eichleay({ contractBillings, totalBillings, homeOverhead, actual
   const allocated = (contractBillings / totalBillings) * homeOverhead;
   const daily = allocated / actualDays;
   return { allocated: round2(allocated), daily: round2(daily), claim: round2(daily * delayDays), share: round4(contractBillings / totalBillings) };
+}
+
+/**
+ * Dollars for the advice lines a contractor copies into a notice letter:
+ * thousands separators and two decimals, as the results table already shows
+ * them (`$12500.00` beside `$12,500.00` reads as a typo). The CSV keeps plain
+ * numbers for spreadsheets.
+ */
+export function usd(x) {
+  const cents = Math.round(Math.abs(Number(x) || 0) * 100);
+  return `${cents !== 0 && x < 0 ? "-" : ""}$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 export function plan(input) {
@@ -77,15 +109,15 @@ export function plan(input) {
 
   const advice = [];
   advice.push(`Time: ${extensionDays} of the ${delays.reduce((a, d) => a + d.days, 0)} delay days earn an extension, moving the completion date from ${contractDays} to ${adjustedDays} days. The job took ${actualDays}.`);
-  if (lateDays > 0) advice.push(`That leaves ${lateDays} day${lateDays === 1 ? "" : "s"} late: ${ldPerDay > 0 ? "liquidated damages of $" + ld.toFixed(2) + (ldCap !== null && rawLd > ldCap ? " (held to the cap)" : "") : "no liquidated damages rate entered"}.`);
+  if (lateDays > 0) advice.push(`That leaves ${lateDays} day${lateDays === 1 ? "" : "s"} late: ${ldPerDay > 0 ? "liquidated damages of " + usd(ld) + (ldCap !== null && rawLd > ldCap ? " (held to the cap)" : "") : "no liquidated damages rate entered"}.`);
   else advice.push("After the extensions the job finished on time, so no liquidated damages should apply.");
-  if (ldAvoided > 0) advice.push(`The extensions are worth $${ldAvoided.toFixed(2)} of liquidated damages, which is why the notice and the dates matter more than the cost claim.`);
-  if (compensableDays > 0) advice.push(`Money: ${compensableDays} owner-caused day${compensableDays === 1 ? "" : "s"} with no concurrent contractor delay. Field overhead $${field.toFixed(2)}${e.claim > 0 ? `, home-office overhead $${e.claim.toFixed(2)} (Eichleay, $${e.daily.toFixed(2)} a day)` : ""}${profit > 0 ? `, profit $${profit.toFixed(2)}` : ""}: claim $${claim.toFixed(2)}.`);
+  if (ldAvoided > 0) advice.push(`The extensions are worth ${usd(ldAvoided)} of liquidated damages, which is why the notice and the dates matter more than the cost claim.`);
+  if (compensableDays > 0) advice.push(`Money: ${compensableDays} owner-caused day${compensableDays === 1 ? "" : "s"} with no concurrent contractor delay. Field overhead ${usd(field)}${e.claim > 0 ? `, home-office overhead ${usd(e.claim)} (Eichleay, ${usd(e.daily)} a day)` : ""}${profit > 0 ? `, profit ${usd(profit)}` : ""}: claim ${usd(claim)}.`);
   else advice.push("No delay days qualify for money: only owner-caused delay that did not run concurrently with a contractor delay is compensable on most contracts.");
   if (ownerConcurrent > 0) advice.push(`${ownerConcurrent} owner-caused day${ownerConcurrent === 1 ? " is" : "s are"} concurrent with your own delay: typically time but no money. Documentation that separates the two is what moves days from this bucket to the compensable one.`);
   if (contractorDays > 0) advice.push(`${contractorDays} day${contractorDays === 1 ? "" : "s"} of contractor-caused delay earn neither time nor money.`);
   if (homeOverhead > 0 && compensableDays > 0) advice.push("Eichleay is usually only allowed when the delay was uncertain in length, the crew was kept on standby, and other work could not be taken on. Check that your facts fit before claiming it, and read your contract for any waiver of delay damages (a no-damages-for-delay clause) or a required notice period.");
-  advice.push(`Net position: claim $${claim.toFixed(2)} against liquidated damages $${ld.toFixed(2)} = ${net >= 0 ? "+" : "-"}$${Math.abs(net).toFixed(2)}.`);
+  advice.push(`Net position: claim ${usd(claim)} against liquidated damages ${usd(ld)} = ${net >= 0 ? "+" : "-"}${usd(Math.abs(net))}.`);
   advice.push("This sorts the days and does the arithmetic on your inputs. Whether a day is excusable or compensable turns on your contract, the notice you gave and the proof you hold. It is not legal advice; have a construction attorney read the contract before a claim is sent.");
 
   return {
@@ -129,5 +161,6 @@ export function toCsv(r) {
     ["field_overhead_claim", r.field.toFixed(2)], ["home_office_overhead_claim", r.eichleay.claim.toFixed(2)], ["profit", r.profit.toFixed(2)],
     ["total_claim", r.claim.toFixed(2)], ["liquidated_damages", r.ld.toFixed(2)], ["net_position", r.net.toFixed(2)],
   ];
-  return "item,value\n" + rows.map((x) => x.join(",")).join("\n") + "\n";
+  const q = (v) => { let s = String(v); if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s; return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }; // formula injection guard (CWE-1236): a cell starting = + - @ tab or CR runs as a formula in a spreadsheet
+  return "item,value\n" + rows.map((x) => x.map(q).join(",")).join("\n") + "\n";
 }

@@ -1,58 +1,58 @@
 {
- "pulled": "2026-11-13",
+ "pulled": "2026-11-19",
  "max_rows": null,
  "cities": {
   "chicago": {
    "dataset": "ydr8-5enu",
    "host": "data.cityofchicago.org",
-   "rows": 852814,
-   "applied": 852465,
-   "issued": 852814,
+   "rows": 853516,
+   "applied": 853167,
+   "issued": 853516,
    "completed": 0,
-   "cost": 814219,
-   "both_applied_issued": 852465,
+   "cost": 814835,
+   "both_applied_issued": 853167,
    "negative_issue_lag": 81,
    "negative_build_time": 0,
-   "pulled": "2026-11-12"
+   "pulled": "2026-11-19"
   },
   "sf": {
    "dataset": "i98e-djp9",
    "host": "data.sf.gov",
-   "rows": 1298215,
-   "applied": 1297035,
-   "issued": 1233751,
-   "completed": 750709,
-   "cost": 1154516,
-   "both_applied_issued": 1233283,
+   "rows": 1298572,
+   "applied": 1297386,
+   "issued": 1234093,
+   "completed": 750934,
+   "cost": 1154873,
+   "both_applied_issued": 1233622,
    "negative_issue_lag": 2257,
    "negative_build_time": 736,
-   "pulled": "2026-11-13"
+   "pulled": "2026-11-19"
   },
   "austin": {
    "dataset": "3syk-w9eu",
    "host": "data.austintexas.gov",
-   "rows": 2385068,
-   "applied": 2385039,
-   "issued": 2385068,
-   "completed": 2185855,
-   "cost": 1190518,
-   "both_applied_issued": 2385039,
+   "rows": 2386174,
+   "applied": 2386145,
+   "issued": 2386174,
+   "completed": 2187174,
+   "cost": 1190654,
+   "both_applied_issued": 2386145,
    "negative_issue_lag": 863,
-   "negative_build_time": 3534,
-   "pulled": "2026-11-13"
+   "negative_build_time": 3535,
+   "pulled": "2026-11-19"
   },
   "seattle": {
    "dataset": "76t5-zqzr",
    "host": "data.seattle.gov",
-   "rows": 194241,
-   "applied": 148097,
-   "issued": 141279,
-   "completed": 108201,
-   "cost": 159006,
-   "both_applied_issued": 139133,
+   "rows": 194353,
+   "applied": 148163,
+   "issued": 141370,
+   "completed": 108302,
+   "cost": 159117,
+   "both_applied_issued": 139220,
    "negative_issue_lag": 15,
    "negative_build_time": 10,
-   "pulled": "2026-11-13"
+   "pulled": "2026-11-19"
   }
  }
 }

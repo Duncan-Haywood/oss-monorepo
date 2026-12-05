@@ -107,7 +107,7 @@ export function nextBankingDay(dt) {
 }
 
 export function splitRecords(text) {
-  const raw = String(text).replace(/^﻿/, "");
+  const raw = String(text).replace(/^\uFEFF/, "");
   let lines = raw.split(/\r\n|\n|\r/);
   while (lines.length && lines[lines.length - 1].trim() === "") lines.pop();
   // Some banks and tools emit one unbroken string; accept it when it is a whole number of records.
@@ -124,7 +124,12 @@ const mask = (acct) => {
   const t = acct.trim();
   return t.length <= 4 ? t : "…" + t.slice(-4);
 };
-const cents = (n) => "$" + (n / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const cents = (n) => {
+  const format = (n) => "$" + (n / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (!(Number(n) < 0)) return format(n);
+  const text = format(Math.abs(n));
+  return /[1-9]/.test(text) ? `-${text}` : text;
+};
 
 function newFinding(severity, code, line, title, detail) {
   return { severity, code, line, title, detail };
@@ -644,7 +649,7 @@ export function sampleBrokenFile() {
 }
 
 export function maskedFindingsCsv(result) {
-  const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
+  const q = (s) => { let v = String(s); if (/^[=+\-@\t\r]/.test(v) && !/^-?\d[\d,.]*$/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }; // formula injection guard (CWE-1236)
   const rows = [["severity", "code", "line", "title", "detail"].join(",")];
   for (const x of result.findings) rows.push([x.severity, x.code, x.line || "", q(x.title), q(x.detail)].join(","));
   return rows.join("\n") + "\n";

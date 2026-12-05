@@ -30,8 +30,15 @@ export const FORMATS = ['auto', 'PNEZD', 'PENZD', 'NEZ', 'ENZ'];
 function splitLine(line) {
   const t = line.trim();
   if (!t) return [];
-  if (t.includes(',')) return t.split(',').map(s => s.trim());
   if (t.includes('\t')) return t.split('\t').map(s => s.trim());
+  if (t.includes(',')) {
+    const cells = t.split(',').map(s => s.trim());
+    // A space-separated row whose description holds a comma ("1 5000 2000 100 EP, CURB"):
+    // the first comma cell is not a number but the first three words are.
+    const words = t.split(/\s+/);
+    if (!isNum(cells[0]) && words.length >= 3 && words.slice(0, 3).every(isNum)) return words;
+    return cells;
+  }
   if (t.includes(';')) return t.split(';').map(s => s.trim());
   return t.split(/\s+/);
 }
@@ -293,7 +300,7 @@ export function makeSurface(points, opts = {}) {
   return { ...t, bbox: { minX, minY, maxX, maxY }, index: { cells, cw, ch, grid } };
 }
 
-function candidates(surface, x0, y0, x1, y1) {
+export function candidates(surface, x0, y0, x1, y1) {
   const { bbox, index: { cells, cw, ch, grid } } = surface;
   if (x1 < bbox.minX || x0 > bbox.maxX || y1 < bbox.minY || y0 > bbox.maxY) return [];
   const i0 = Math.max(0, Math.floor((x0 - bbox.minX) / cw)), i1 = Math.min(cells - 1, Math.floor((x1 - bbox.minX) / cw));
@@ -337,7 +344,7 @@ export function designPlane({ elevation, x0 = 0, y0 = 0, slopeX = 0, slopeY = 0 
 // counter-clockwise `clip`. The subject may be any simple polygon: the
 // output can then carry zero-width bridges, which add nothing to an area
 // integral, so it is exact for what this module uses it for.
-function clipConvex(poly, clip) {
+export function clipConvex(poly, clip) {
   let out = poly;
   for (let i = 0; i < clip.length && out.length; i++) {
     const [ax, ay] = clip[i]; const [bx, by] = clip[(i + 1) % clip.length];
@@ -578,6 +585,7 @@ export function run(input) {
     sheet,
     cells: v.cells,
     surface: existing,
+    designSurface: design,
     warnings,
   };
 }

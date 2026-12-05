@@ -10,7 +10,7 @@ export const LONG_TERM_SHARE = 0.6;
 export const SHORT_TERM_SHARE = 0.4;
 export const NIIT_RATE = 0.038;
 
-export const money = (x) => (x < 0 ? "-$" : "$") + Math.abs(x).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+export const money = (x) => ((t) => (x < 0 && /[1-9∞]/.test(t) ? "-$" : "$") + t)(Math.abs(x).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ","));
 const r2 = (x) => Math.round(x * 100) / 100;
 // One amount: "$1,200.00", "(1,200)", "-$1,200", "$-1,200", "USD -500", "1200-", "1.5E+04". Anything that is not
 // exactly one number ("12-34", "1.2.3") is NaN, so the row is refused rather than read as a different amount.
@@ -94,7 +94,7 @@ export function sampleList() {
 }
 
 export function reportCsv(r) {
-  const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
+  const q = (s) => { let v = String(s); if (/^[=+\-@\t\r]/.test(v) && !/^-?\d[\d,.]*$/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }; // formula injection guard (CWE-1236)
   const lines = ["Account,Realized,Prior unrealized,Current unrealized,Aggregate (box 11)"];
   for (const x of r.rows) lines.push([q(x.label), x.realized, x.prior, x.current, x.aggregate].join(","));
   const s = r.summary;

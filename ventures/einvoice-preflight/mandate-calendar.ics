@@ -55,20 +55,6 @@ URL:https://example.invalid/einvoice-preflight/armenia-src-e-invoice-mand
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-UID:f59b907f42109d3f@einvoice-preflight
-DTSTAMP:20260101T000000Z
-DTSTART;VALUE=DATE:20161001
-DTEND;VALUE=DATE:20161002
-SUMMARY:Czech Republic: B2G acceptance since 1 Oct 2016
-DESCRIPTION:Czech Republic (B2G in force\; B2B not enacted). B2G acceptan
- ce since 1 Oct 2016. Detail and sources: https://example.invalid/einvoic
- e-preflight/czech-republic-e-invoice-mandate.html. Not legal or tax advi
- ce.
-URL:https://example.invalid/einvoice-preflight/czech-republic-e-invoice-m
- andate.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
 UID:60f1756d6ac8f862@einvoice-preflight
 DTSTAMP:20260101T000000Z
 DTSTART;VALUE=DATE:20170101
@@ -99,6 +85,21 @@ URL:https://example.invalid/einvoice-preflight/azerbaijan-e-qaime-e-invoi
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:c483a996e7139aaa@einvoice-preflight
+DTSTAMP:20260101T000000Z
+DTSTART;VALUE=DATE:20190401
+DTEND;VALUE=DATE:20190402
+SUMMARY:Czech Republic: B2G acceptance (Act 134/2016 § 221) from 1 Apr 2
+ 019 for the state
+DESCRIPTION:Czech Republic (B2G in force\; B2B not enacted). B2G acceptan
+ ce (Act 134/2016 § 221) from 1 Apr 2019 for the state. Detail and sourc
+ es: https://example.invalid/einvoice-preflight/czech-republic-e-invoice-
+ mandate.html. Not legal or tax advice.
+URL:https://example.invalid/einvoice-preflight/czech-republic-e-invoice-m
+ andate.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:a79c286530f236cd@einvoice-preflight
 DTSTAMP:20260101T000000Z
 DTSTART;VALUE=DATE:20190701
@@ -124,6 +125,21 @@ DESCRIPTION:Uzbekistan (In force (2026 changes disputed)). B2B and B2G re
  ml. Not legal or tax advice.
 URL:https://example.invalid/einvoice-preflight/uzbekistan-soliq-e-invoice
  -mandate.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:a7728200f5cd3165@einvoice-preflight
+DTSTAMP:20260101T000000Z
+DTSTART;VALUE=DATE:20200401
+DTEND;VALUE=DATE:20200402
+SUMMARY:Czech Republic: from 1 Apr 2020 for other contracting authorities
+  (our count from § 279(5))
+DESCRIPTION:Czech Republic (B2G in force\; B2B not enacted). from 1 Apr 2
+ 020 for other contracting authorities (our count from § 279(5)). Detail
+  and sources: https://example.invalid/einvoice-preflight/czech-republic-
+ e-invoice-mandate.html. Not legal or tax advice.
+URL:https://example.invalid/einvoice-preflight/czech-republic-e-invoice-m
+ andate.html
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
@@ -340,22 +356,6 @@ URL:https://example.invalid/einvoice-preflight/mauritius-e-invoice-mandat
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-UID:45cbb2e1077b29b3@einvoice-preflight
-DTSTAMP:20260101T000000Z
-DTSTART;VALUE=DATE:20240531
-DTEND;VALUE=DATE:20240601
-SUMMARY:Jordan: launched December 2022\, universal registration due 31 Ma
- y 2024\, mandatory issuance thro...
-DESCRIPTION:Jordan (In force (scope of later phases unclear)). launched D
- ecember 2022\, universal registration due 31 May 2024\, mandatory issuan
- ce through JoFotara from April 2025 (Regulation No. 2 of 2025\, reported
- ). Detail and sources: https://example.invalid/einvoice-preflight/jordan
- -jofotara-e-invoice-mandate.html. Not legal or tax advice.
-URL:https://example.invalid/einvoice-preflight/jordan-jofotara-e-invoice-
- mandate.html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
 UID:44ef227e74efe02c@einvoice-preflight
 DTSTAMP:20260101T000000Z
 DTSTART;VALUE=DATE:20240701
@@ -453,6 +453,22 @@ DESCRIPTION:Latvia (Upcoming). B2G since 1 Jan 2025. Detail and sources:
  . Not legal or tax advice.
 URL:https://example.invalid/einvoice-preflight/latvia-e-invoice-mandate.h
  tml
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d5907dd0a5692499@einvoice-preflight
+DTSTAMP:20260101T000000Z
+DTSTART;VALUE=DATE:20250101
+DTEND;VALUE=DATE:20250102
+SUMMARY:Taiwan: Issued e-invoices reach the platform within 7 days (B2B) 
+ or 2 days (B2C)\, with a fine f...
+DESCRIPTION:Taiwan (In force (electronic optional)). Issued e-invoices re
+ ach the platform within 7 days (B2B) or 2 days (B2C)\, with a fine for l
+ ate transmission from 1 Jan 2025 (Art. 32-1 and 48-2\, read). Detail and
+  sources: https://example.invalid/einvoice-preflight/taiwan-gui-e-invoic
+ e-mandate.html. Not legal or tax advice.
+URL:https://example.invalid/einvoice-preflight/taiwan-gui-e-invoice-manda
+ te.html
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
@@ -562,6 +578,22 @@ URL:https://example.invalid/einvoice-preflight/costa-rica-hacienda-e-invo
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:540a424f44596a8f@einvoice-preflight
+DTSTAMP:20260101T000000Z
+DTSTART;VALUE=DATE:20250901
+DTEND;VALUE=DATE:20250902
+SUMMARY:Pakistan: S.R.O. 1413(I)/2025 (read) set e-invoicing for all regi
+ stered persons by category\, from...
+DESCRIPTION:Pakistan (In force (all registered persons)). S.R.O. 1413(I)/
+ 2025 (read) set e-invoicing for all registered persons by category\, fro
+ m 1 Sep 2025 for large companies and importers. Detail and sources: http
+ s://example.invalid/einvoice-preflight/pakistan-fbr-e-invoice-mandate.ht
+ ml. Not legal or tax advice.
+URL:https://example.invalid/einvoice-preflight/pakistan-fbr-e-invoice-man
+ date.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:38082c1286a145a5@einvoice-preflight
 DTSTAMP:20260101T000000Z
 DTSTART;VALUE=DATE:20251006
@@ -589,6 +621,34 @@ DESCRIPTION:Singapore (In force\, phasing in). GST InvoiceNow: new volunt
   legal or tax advice.
 URL:https://example.invalid/einvoice-preflight/singapore-invoicenow-e-inv
  oice-mandate.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:970527fcc04befdf@einvoice-preflight
+DTSTAMP:20260101T000000Z
+DTSTART;VALUE=DATE:20251201
+DTEND;VALUE=DATE:20251202
+SUMMARY:Pakistan: 1 Dec 2025 for everyone else
+DESCRIPTION:Pakistan (In force (all registered persons)). 1 Dec 2025 for 
+ everyone else. Detail and sources: https://example.invalid/einvoice-pref
+ light/pakistan-fbr-e-invoice-mandate.html. Not legal or tax advice.
+URL:https://example.invalid/einvoice-preflight/pakistan-fbr-e-invoice-man
+ date.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:d51d2ff0fe3ed9f4@einvoice-preflight
+DTSTAMP:20260101T000000Z
+DTSTART;VALUE=DATE:20251231
+DTEND;VALUE=DATE:20260101
+SUMMARY:Pakistan: S.R.O. 1852(I)/2025 is reported to move the last date t
+ o 31 Dec 2025 (not read)
+DESCRIPTION:Pakistan (In force (all registered persons)). S.R.O. 1852(I)/
+ 2025 is reported to move the last date to 31 Dec 2025 (not read). Detail
+  and sources: https://example.invalid/einvoice-preflight/pakistan-fbr-e-
+ invoice-mandate.html. Not legal or tax advice.
+URL:https://example.invalid/einvoice-preflight/pakistan-fbr-e-invoice-man
+ date.html
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
@@ -648,6 +708,19 @@ DESCRIPTION:Kazakhstan (In force). Tax Code No. 214-VIII and Order No. 62
  kazakhstan-is-esf-e-invoice-mandate.html. Not legal or tax advice.
 URL:https://example.invalid/einvoice-preflight/kazakhstan-is-esf-e-invoic
  e-mandate.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:5fea62517cae19eb@einvoice-preflight
+DTSTAMP:20260101T000000Z
+DTSTART;VALUE=DATE:20260101
+DTEND;VALUE=DATE:20260102
+SUMMARY:Latvia: data to the State Revenue Service from 1 Jan 2026
+DESCRIPTION:Latvia (Upcoming). data to the State Revenue Service from 1 J
+ an 2026. Detail and sources: https://example.invalid/einvoice-preflight/
+ latvia-e-invoice-mandate.html. Not legal or tax advice.
+URL:https://example.invalid/einvoice-preflight/latvia-e-invoice-mandate.h
+ tml
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
@@ -886,46 +959,80 @@ URL:https://example.invalid/einvoice-preflight/saudi-arabia-zatca-e-invoi
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-UID:ebaa4d0825a3e64c@einvoice-preflight
+UID:a3fdd93f16f48fdb@einvoice-preflight
+DTSTAMP:20260101T000000Z
+DTSTART;VALUE=DATE:20260701
+DTEND;VALUE=DATE:20260702
+SUMMARY:Nigeria: medium taxpayers from 1 Jul 2026
+DESCRIPTION:Nigeria (Phased (medium from 1 Jul 2026\, emerging from 1 Jul
+  2027)). medium taxpayers from 1 Jul 2026. Detail and sources: https://e
+ xample.invalid/einvoice-preflight/nigeria-mbs-e-invoice-mandate.html. No
+ t legal or tax advice.
+URL:https://example.invalid/einvoice-preflight/nigeria-mbs-e-invoice-mand
+ ate.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:07971bb225d1a1a8@einvoice-preflight
 DTSTAMP:20260101T000000Z
 DTSTART;VALUE=DATE:20260717
 DTEND;VALUE=DATE:20260718
 SUMMARY:Luxembourg: Draft law No. 8815 (approved by the Government Counci
  l 17 Jul 2026\, filed 30 Jul 2026\, ...
 DESCRIPTION:Luxembourg (Upcoming). Draft law No. 8815 (approved by the Go
- vernment Council 17 Jul 2026\, filed 30 Jul 2026\, not yet law): receive
-  from 1 Jan 2028. Detail and sources: https://example.invalid/einvoice-p
- reflight/luxembourg-e-invoice-mandate.html. Not legal or tax advice.
+ vernment Council 17 Jul 2026\, filed 30 Jul 2026\, in committee and not 
+ yet law at the dossier's October 2026 update): receive from 1 Jan 2028. 
+ Detail and sources: https://example.invalid/einvoice-preflight/luxembour
+ g-e-invoice-mandate.html. Not legal or tax advice.
 URL:https://example.invalid/einvoice-preflight/luxembourg-e-invoice-manda
  te.html
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-UID:10d4761275e0526b@einvoice-preflight
+UID:f2ddfad3b93b8428@einvoice-preflight
 DTSTAMP:20260101T000000Z
 DTSTART;VALUE=DATE:20260730
 DTEND;VALUE=DATE:20260731
 SUMMARY:Luxembourg: Draft law No. 8815 (approved by the Government Counci
  l 17 Jul 2026\, filed 30 Jul 2026\, ...
 DESCRIPTION:Luxembourg (Upcoming). Draft law No. 8815 (approved by the Go
- vernment Council 17 Jul 2026\, filed 30 Jul 2026\, not yet law): receive
-  from 1 Jan 2028. Detail and sources: https://example.invalid/einvoice-p
- reflight/luxembourg-e-invoice-mandate.html. Not legal or tax advice.
+ vernment Council 17 Jul 2026\, filed 30 Jul 2026\, in committee and not 
+ yet law at the dossier's October 2026 update): receive from 1 Jan 2028. 
+ Detail and sources: https://example.invalid/einvoice-preflight/luxembour
+ g-e-invoice-mandate.html. Not legal or tax advice.
 URL:https://example.invalid/einvoice-preflight/luxembourg-e-invoice-manda
  te.html
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-UID:b9ed6f9d040c0299@einvoice-preflight
+UID:5e33fd2c427b3a41@einvoice-preflight
+DTSTAMP:20260101T000000Z
+DTSTART;VALUE=DATE:20260731
+DTEND;VALUE=DATE:20260801
+SUMMARY:Nigeria: Clearance through the Nigeria Revenue Service's Merchant
+  Buyer Solution (IRN and QR cod...
+DESCRIPTION:Nigeria (Phased (medium from 1 Jul 2026\, emerging from 1 Jul
+  2027)). Clearance through the Nigeria Revenue Service's Merchant Buyer 
+ Solution (IRN and QR code)\, phased by turnover: large taxpayers live fr
+ om November 2025\, reported deadline 31 Jul 2026. Detail and sources: ht
+ tps://example.invalid/einvoice-preflight/nigeria-mbs-e-invoice-mandate.h
+ tml. Not legal or tax advice.
+URL:https://example.invalid/einvoice-preflight/nigeria-mbs-e-invoice-mand
+ ate.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:9a10ac4a61b91c2a@einvoice-preflight
 DTSTAMP:20260101T000000Z
 DTSTART;VALUE=DATE:20260801
 DTEND;VALUE=DATE:20260802
-SUMMARY:Oman: pilot of about 100 large taxpayers from 1 August 2026 (seco
- ndary sources\, Gazette text ...
-DESCRIPTION:Oman (Pilot\; mandate reported for 2027). pilot of about 100 
- large taxpayers from 1 August 2026 (secondary sources\, Gazette text unr
- ead). Detail and sources: https://example.invalid/einvoice-preflight/oma
- n-fawtara-e-invoice-mandate.html. Not legal or tax advice.
+SUMMARY:Oman: Fawtara on Peppol (five-corner\, PINT-OM) and a pilot of ab
+ out 100 large taxpayers from ...
+DESCRIPTION:Oman (Mandate set for 2027\; pilot reported). Fawtara on Pepp
+ ol (five-corner\, PINT-OM) and a pilot of about 100 large taxpayers from
+  1 August 2026 are reported (secondary sources). Detail and sources: htt
+ ps://example.invalid/einvoice-preflight/oman-fawtara-e-invoice-mandate.h
+ tml. Not legal or tax advice.
 URL:https://example.invalid/einvoice-preflight/oman-fawtara-e-invoice-man
  date.html
 TRANSP:TRANSPARENT
@@ -1002,6 +1109,21 @@ DESCRIPTION:Rwanda (In force (2026 order reported\, unconfirmed)). Minist
  e-mandate.html. Not legal or tax advice.
 URL:https://example.invalid/einvoice-preflight/rwanda-eis-e-invoice-manda
  te.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:887c84979095a2d9@einvoice-preflight
+DTSTAMP:20260101T000000Z
+DTSTART;VALUE=DATE:20260929
+DTEND;VALUE=DATE:20260930
+SUMMARY:Denmark: registered bookkeeping systems send and receive e-invoic
+ es from 29 Sep 2026
+DESCRIPTION:Denmark (Upcoming). registered bookkeeping systems send and r
+ eceive e-invoices from 29 Sep 2026. Detail and sources: https://example.
+ invalid/einvoice-preflight/denmark-e-invoice-mandate.html. Not legal or 
+ tax advice.
+URL:https://example.invalid/einvoice-preflight/denmark-e-invoice-mandate.
+ html
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
@@ -1213,22 +1335,6 @@ URL:https://example.invalid/einvoice-preflight/philippines-bir-eis-e-invo
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-UID:8ddb9a169807fcf7@einvoice-preflight
-DTSTAMP:20260101T000000Z
-DTSTART;VALUE=DATE:20270101
-DTEND;VALUE=DATE:20270102
-SUMMARY:Denmark: Bookkeeping Act systems\, SAF-T 2.0 from 1 Jan 2027\, de
- fault NemHandel registration repo...
-DESCRIPTION:Denmark (Upcoming). Bookkeeping Act systems\, SAF-T 2.0 from 
- 1 Jan 2027\, default NemHandel registration reported for 2027 (secondary
-  sources\, partly draft). Detail and sources: https://example.invalid/ei
- nvoice-preflight/denmark-e-invoice-mandate.html. Not legal or tax advice
- .
-URL:https://example.invalid/einvoice-preflight/denmark-e-invoice-mandate.
- html
-TRANSP:TRANSPARENT
-END:VEVENT
-BEGIN:VEVENT
 UID:7968dfcd7d213054@einvoice-preflight
 DTSTAMP:20260101T000000Z
 DTSTART;VALUE=DATE:20270101
@@ -1304,16 +1410,16 @@ URL:https://example.invalid/einvoice-preflight/portugal-e-invoice-mandate
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-UID:646c30cbec0487ef@einvoice-preflight
+UID:ecceb67099730224@einvoice-preflight
 DTSTAMP:20260101T000000Z
 DTSTART;VALUE=DATE:20270101
 DTEND;VALUE=DATE:20270102
-SUMMARY:Slovakia: 1 Jan 2027 for domestic B2B and B2G (vendor guides\; vo
- luntary in 2026)
-DESCRIPTION:Slovakia (Upcoming). 1 Jan 2027 for domestic B2B and B2G (ven
- dor guides\; voluntary in 2026). Detail and sources: https://example.inv
- alid/einvoice-preflight/slovakia-e-invoice-mandate.html. Not legal or ta
- x advice.
+SUMMARY:Slovakia: 1 Jan 2027 for domestic B2B and B2G (Act 385/2025\, § 
+ 85o\; voluntary in 2026)
+DESCRIPTION:Slovakia (Upcoming). 1 Jan 2027 for domestic B2B and B2G (Act
+  385/2025\, § 85o\; voluntary in 2026). Detail and sources: https://exa
+ mple.invalid/einvoice-preflight/slovakia-e-invoice-mandate.html. Not leg
+ al or tax advice.
 URL:https://example.invalid/einvoice-preflight/slovakia-e-invoice-mandate
  .html
 TRANSP:TRANSPARENT
@@ -1362,18 +1468,49 @@ URL:https://example.invalid/einvoice-preflight/saudi-arabia-zatca-e-invoi
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-UID:4756f9052d82344b@einvoice-preflight
+UID:e9c668133e84df00@einvoice-preflight
+DTSTAMP:20260101T000000Z
+DTSTART;VALUE=DATE:20270301
+DTEND;VALUE=DATE:20270302
+SUMMARY:Denmark: MitID checks and default NemHandel enrolment from 1 Mar 
+ 2027
+DESCRIPTION:Denmark (Upcoming). MitID checks and default NemHandel enrolm
+ ent from 1 Mar 2027. Detail and sources: https://example.invalid/einvoic
+ e-preflight/denmark-e-invoice-mandate.html. Not legal or tax advice.
+URL:https://example.invalid/einvoice-preflight/denmark-e-invoice-mandate.
+ html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:3aebe6fbe60daf9a@einvoice-preflight
 DTSTAMP:20260101T000000Z
 DTSTART;VALUE=DATE:20270401
 DTEND;VALUE=DATE:20270402
-SUMMARY:Oman: Decision 189/2026 reported to set 1 April 2027 (annual supp
- lies above OMR 5 million)
-DESCRIPTION:Oman (Pilot\; mandate reported for 2027). Decision 189/2026 r
- eported to set 1 April 2027 (annual supplies above OMR 5 million). Detai
- l and sources: https://example.invalid/einvoice-preflight/oman-fawtara-e
- -invoice-mandate.html. Not legal or tax advice.
+SUMMARY:Oman: Decision 189/2026 (Official Gazette 1660\, read): electroni
+ c tax invoices from 1 April 2...
+DESCRIPTION:Oman (Mandate set for 2027\; pilot reported). Decision 189/20
+ 26 (Official Gazette 1660\, read): electronic tax invoices from 1 April 
+ 2027 (annual supplies above OMR 5 million). Detail and sources: https://
+ example.invalid/einvoice-preflight/oman-fawtara-e-invoice-mandate.html. 
+ Not legal or tax advice.
 URL:https://example.invalid/einvoice-preflight/oman-fawtara-e-invoice-man
  date.html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:906f754c2f26d2ba@einvoice-preflight
+DTSTAMP:20260101T000000Z
+DTSTART;VALUE=DATE:20270701
+DTEND;VALUE=DATE:20270702
+SUMMARY:Nigeria: emerging taxpayers from 1 Jul 2027 (NRS notice of Februa
+ ry 2026 as reproduced by advise...
+DESCRIPTION:Nigeria (Phased (medium from 1 Jul 2026\, emerging from 1 Jul
+  2027)). emerging taxpayers from 1 Jul 2027 (NRS notice of February 2026
+  as reproduced by advisers\; MBS portal read). Detail and sources: https
+ ://example.invalid/einvoice-preflight/nigeria-mbs-e-invoice-mandate.html
+ . Not legal or tax advice.
+URL:https://example.invalid/einvoice-preflight/nigeria-mbs-e-invoice-mand
+ ate.html
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
@@ -1437,9 +1574,9 @@ DTSTAMP:20260101T000000Z
 DTSTART;VALUE=DATE:20271001
 DTEND;VALUE=DATE:20271002
 SUMMARY:Oman: 1 October 2027 (others)
-DESCRIPTION:Oman (Pilot\; mandate reported for 2027). 1 October 2027 (oth
- ers). Detail and sources: https://example.invalid/einvoice-preflight/oma
- n-fawtara-e-invoice-mandate.html. Not legal or tax advice.
+DESCRIPTION:Oman (Mandate set for 2027\; pilot reported). 1 October 2027 
+ (others). Detail and sources: https://example.invalid/einvoice-preflight
+ /oman-fawtara-e-invoice-mandate.html. Not legal or tax advice.
 URL:https://example.invalid/einvoice-preflight/oman-fawtara-e-invoice-man
  date.html
 TRANSP:TRANSPARENT
@@ -1487,6 +1624,21 @@ URL:https://example.invalid/einvoice-preflight/bulgaria-e-invoice-mandate
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
+UID:3c91cca69cb3fe87@einvoice-preflight
+DTSTAMP:20260101T000000Z
+DTSTART;VALUE=DATE:20280101
+DTEND;VALUE=DATE:20280102
+SUMMARY:Denmark: sender master data from 1 Jan 2028 (BEK nr 811\, read 20
+ 26-11-14)
+DESCRIPTION:Denmark (Upcoming). sender master data from 1 Jan 2028 (BEK n
+ r 811\, read 2026-11-14). Detail and sources: https://example.invalid/ei
+ nvoice-preflight/denmark-e-invoice-mandate.html. Not legal or tax advice
+ .
+URL:https://example.invalid/einvoice-preflight/denmark-e-invoice-mandate.
+ html
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
 UID:9e7886ef543af70d@einvoice-preflight
 DTSTAMP:20260101T000000Z
 DTSTART;VALUE=DATE:20280101
@@ -1500,29 +1652,32 @@ URL:https://example.invalid/einvoice-preflight/germany-e-invoice-mandate.
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-UID:3de5d363ae5248e6@einvoice-preflight
+UID:7d103f1150e185e0@einvoice-preflight
 DTSTAMP:20260101T000000Z
 DTSTART;VALUE=DATE:20280101
 DTEND;VALUE=DATE:20280102
-SUMMARY:Latvia: domestic B2B postponed to 1 Jan 2028 (vendor guides)
-DESCRIPTION:Latvia (Upcoming). domestic B2B postponed to 1 Jan 2028 (vend
- or guides). Detail and sources: https://example.invalid/einvoice-preflig
- ht/latvia-e-invoice-mandate.html. Not legal or tax advice.
+SUMMARY:Latvia: domestic B2B and its data from 1 Jan 2028 (Law on Account
+ ing\, read 2026-11-14)
+DESCRIPTION:Latvia (Upcoming). domestic B2B and its data from 1 Jan 2028 
+ (Law on Accounting\, read 2026-11-14). Detail and sources: https://examp
+ le.invalid/einvoice-preflight/latvia-e-invoice-mandate.html. Not legal o
+ r tax advice.
 URL:https://example.invalid/einvoice-preflight/latvia-e-invoice-mandate.h
  tml
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT
-UID:f2b5d37ca9cc60f1@einvoice-preflight
+UID:037eeef4570fe7e6@einvoice-preflight
 DTSTAMP:20260101T000000Z
 DTSTART;VALUE=DATE:20280101
 DTEND;VALUE=DATE:20280102
 SUMMARY:Luxembourg: Draft law No. 8815 (approved by the Government Counci
  l 17 Jul 2026\, filed 30 Jul 2026\, ...
 DESCRIPTION:Luxembourg (Upcoming). Draft law No. 8815 (approved by the Go
- vernment Council 17 Jul 2026\, filed 30 Jul 2026\, not yet law): receive
-  from 1 Jan 2028. Detail and sources: https://example.invalid/einvoice-p
- reflight/luxembourg-e-invoice-mandate.html. Not legal or tax advice.
+ vernment Council 17 Jul 2026\, filed 30 Jul 2026\, in committee and not 
+ yet law at the dossier's October 2026 update): receive from 1 Jan 2028. 
+ Detail and sources: https://example.invalid/einvoice-preflight/luxembour
+ g-e-invoice-mandate.html. Not legal or tax advice.
 URL:https://example.invalid/einvoice-preflight/luxembourg-e-invoice-manda
  te.html
 TRANSP:TRANSPARENT
@@ -1697,6 +1852,21 @@ DESCRIPTION:Malta (B2G receive-side\; B2B voluntary). EU-wide ViDA from 1
  invoice-mandate.html. Not legal or tax advice.
 URL:https://example.invalid/einvoice-preflight/malta-e-invoice-mandate.ht
  ml
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:e806454f91ed0465@einvoice-preflight
+DTSTAMP:20260101T000000Z
+DTSTART;VALUE=DATE:20300701
+DTEND;VALUE=DATE:20300702
+SUMMARY:Slovakia: 1 Jul 2030 every invoice electronic\, with domestic and
+  cross-border reporting
+DESCRIPTION:Slovakia (Upcoming). 1 Jul 2030 every invoice electronic\, wi
+ th domestic and cross-border reporting. Detail and sources: https://exam
+ ple.invalid/einvoice-preflight/slovakia-e-invoice-mandate.html. Not lega
+ l or tax advice.
+URL:https://example.invalid/einvoice-preflight/slovakia-e-invoice-mandate
+ .html
 TRANSP:TRANSPARENT
 END:VEVENT
 BEGIN:VEVENT

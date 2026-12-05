@@ -1,0 +1,131 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01XpHqyckMyeXEjjxVt3XRE6",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T15:39:21Z",
+  "ended": "2026-12-01T15:44:15Z",
+  "wall_minutes": 5.05,
+  "tokens_in": 4689300,
+  "tokens_out": 24153,
+  "cost_usd": 2.2561,
+  "tool_calls": 47,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21091",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "portfolio/quality/README.md",
+      "issue": "The reaudit mode gives no claim step. Fix mode has `quality_audit.py claim`. I used `roadmap_claim.py quality --slug <subject>-reaudit`, as another session had (claim/quality/jobshop-quote-reaudit), but nothing documents that."
+    },
+    {
+      "file": "platform/ci/quality_audit.py",
+      "issue": "`reaudit --paid` listed subjects first audited earlier today as top candidates. Its 'README lists this audit under known gaps' hint helped. I picked residential-takeoff (bet #6, 11 commits since its audit) over the top row, local-site-studio (no commits since)."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "portfolio/quality/README.md",
+      "why": "Re-audited residential-takeoff, a lower reaudit row, not the top one: the top row had no commits since its audit, and the README says not to re-audit what nobody changed.",
+      "did": "re-audited residential-takeoff",
+      "result": "4 of 7 prior defects confirmed closed, 1 new test"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-12-01-quality-census-paid-flagships.md (extended with a dated re-audit section)"
+  ],
+  "goal": null,
+  "notes": "Mode reaudit (quality_audit.py sample printed reaudit). Seed 2026-12-01-dd7a. Subject ventures/residential-takeoff (flagship, bet #6). Meets the bar: yes (1 of 1). Prior defects 4 closed / 3 open; 5 mutants, 1 survived then caught by the new rake-framing.test.mjs boundary test. Full suite node --test '*.test.mjs': 1745 tests, 1743 pass, 0 fail, 2 skipped. Fix PR: #21091 (this PR).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "ed026647-fbee-525a-a94c-33309080da54",
+    "transcripts": 1,
+    "first": "2026-12-01T15:39:21Z",
+    "last": "2026-12-01T15:44:25Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 46,
+        "input": 89,
+        "output": 24153,
+        "thinking": 4455,
+        "cache_read": 4582178,
+        "cache_write_5m": 0,
+        "cache_write_1h": 107033,
+        "api_equivalent_usd": 2.2561,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 46,
+      "input": 89,
+      "output": 24153,
+      "thinking": 4455,
+      "cache_read": 4582178,
+      "cache_write_5m": 0,
+      "cache_write_1h": 107033,
+      "api_equivalent_usd": 2.2561,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.977,
+    "tool_calls": 47,
+    "tools": {
+      "Bash": 47
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.05,
+      "active_minutes": 5.05,
+      "model_minutes": 3.8,
+      "tool_minutes": 1.25,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "a senior estimator re-checking 7 defects with hand takeoffs and a test, about half a day",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 177.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

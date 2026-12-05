@@ -61,6 +61,7 @@
     <h1>Is the profit on your open jobs real?</h1>
     <p>Enter each open job with its <strong>contract, estimated total cost, cost to date and billed to date</strong>. The tool builds the <strong>work-in-progress schedule your bank and surety ask for</strong>: percent complete, earned revenue, <strong>over- and underbilling</strong>, the whole loss on any job that will lose money, <strong>cash still to come</strong> on each job, and what a cost overrun would do to your margins. Add your working capital to see backlog against it.</p>
     <p class="note">Your job list never leaves this browser tab. Arithmetic on numbers you supply, not accounting, tax or financial advice, and not a surety or lender opinion.</p>
+    <p class="note">New to this? <a href="https://marisstella.app/pay-app-guides/overbilling-underbilling.html">Overbilling and underbilling explained</a>, with the journal entry and a one-job check against your pay application.</p>
   </header>
 <main>
 
@@ -92,7 +93,7 @@
     <div id="findings"></div>
     <h3>Schedule</h3>
     <p class="note">Over is billed above earned revenue; under is earned above billed. Cash to come is what is left to bill minus what is left to spend; negative means finishing will use up cash you already hold.</p>
-    <div class="scroll"><table id="acc"><thead><tr><th>Job</th><th class="n">Contract</th><th class="n">% complete</th><th class="n">Earned</th><th class="n">Billed</th><th class="n">Over / (under)</th><th class="n">Est margin</th><th class="n">Backlog</th><th class="n">Cash to come</th></tr></thead><tbody></tbody></table></div>
+    <div class="scroll"><table id="acc" class="stack"><thead><tr><th>Job</th><th class="n">Contract</th><th class="n">% complete</th><th class="n">Earned</th><th class="n">Billed</th><th class="n">Over / (under)</th><th class="n">Est margin</th><th class="n">Backlog</th><th class="n">Cash to come</th></tr></thead><tbody></tbody></table></div>
     <div id="surety"></div>
     <div id="stressbox"></div>
     <button type="button" id="download">Download schedule CSV</button>
@@ -104,6 +105,7 @@
     <p><strong>Not modelled:</strong> change orders not yet approved, retainage and its release timing, taxes and tax-basis methods, completed-contract or other accounting elections, material stored off site, job overhead allocation, bonding rates and any surety's actual limits, and timing of receipts. <strong>Unverified:</strong> the arithmetic is checked in unit tests against hand-calculated cases; it is not reviewed by an accountant or surety, and the results are only as good as your estimates to complete.</p>
   </section>
 
+  <p class="payapps-cta">Building this from a job list every month? PayApps, our hosted pay-app billing for specialty subcontractors, works out the WIP schedule from each job's cost budget, its costs and its sent pay applications, and prints it as a PDF for your surety or bank. Job costing and the WIP schedule are in the Crew plan, which is not on sale yet; pay applications with retainage are <strong>open now</strong>, free on one job, no card. <a href="https://payapps.marisstella.app/?signup&amp;from=contractor-wip-schedule">Start free in PayApps</a>.</p>
   <section class="card">
     <h2>Common questions</h2>
     <h3>What is a WIP schedule and why do lenders and sureties ask for it?</h3>
@@ -132,7 +134,7 @@
     <p>Everything runs in your browser. Your job list is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>analysis_run</code>, <code>example_loaded</code>, <code>file_loaded</code>, <code>report_downloaded</code>) are counted only in local storage on your device, never with any of your data, and are switched off by Do Not Track.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools: the <a href="../pay-application-generator/">pay application generator</a>, the <a href="../change-order-margin-calculator/">change order margin calculator</a>, the <a href="../certified-payroll-calculator/">certified payroll calculator</a> the <a href="../mechanics-lien-deadline-calculator/">mechanics lien deadline calculator</a> and the <a href="../surety-bond-capacity-calculator/">surety bond capacity calculator</a>.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -142,7 +144,9 @@
     const $ = (sel) => document.querySelector(sel);
     const status = $("#form-status"), report = $("#report");
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const val = (id) => ($(id).value.trim() === "" ? undefined : Number($(id).value));
+    // "1,200" and "12,345.67" read as numbers; anything else (e.g. "1,5") is left for the parser to reject.
+    const ungroup = (s) => (/^\s*[+-]?\d{1,3}(,\d{3})+(\.\d*)?\s*$/.test(s) ? s.replace(/,/g, "") : s);
+    const val = (id) => ($(id).value.trim() === "" ? undefined : Number(ungroup($(id).value)));
     let last = null;
 
     function run() {

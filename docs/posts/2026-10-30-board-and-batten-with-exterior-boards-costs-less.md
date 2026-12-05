@@ -4,6 +4,7 @@ seo_title: "Board and batten with exterior boards costs less"
 date: 2026-10-30
 tags: [shed-designer, siding, prices]
 description: "The shed designer priced board and batten with interior finger-joint pine. Exterior LP SmartSide 440 boards and battens cost $128 less on an 8x12."
+folded_into: writing/lap-siding-on-a-small-shed/
 ---
 
 A round-3 audit of the [shed designer](https://monorepo-projects-site.duncan-andrew-haywood.workers.dev/shed-designer/) flagged its board-and-batten siding. The line priced boxes of primed finger-joint 1x8 pine at $89.18 for three boards. That is interior trim stock: the finger joints are glued, and the boards aren't treated against rot. The battens were unprimed 1x3 SPF furring strips. On the default 8x12 the boards alone came to $2,229.50.

@@ -25,6 +25,7 @@ import fs from 'fs';
 import path from 'path';
 import cp from 'child_process';
 import { createRequire } from 'module';
+import { pathToFileURL } from 'node:url';
 
 const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
@@ -47,9 +48,15 @@ export function lineDiff(a, b) {
 
 async function main() {
   const server = http.createServer((req, res) => {
-    let file = path.join(root, decodeURIComponent(req.url.split('?')[0]));
+    // Serve only files inside the working directory: resolve the request path and refuse anything outside root.
+    const notFound = () => { res.statusCode = 404; return res.end(); };
+    let file;
+    try { file = path.resolve(root, '.' + decodeURIComponent(req.url.split('?')[0])); } catch { return notFound(); }
+    if (file === root) file = path.join(root, 'index.html');
+    if (!file.startsWith(root + path.sep)) return notFound();
     if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
-    if (!fs.existsSync(file)) { res.statusCode = 404; return res.end(); }
+    // Check the final path (a directory's index.html) again right before it is read.
+    if (!file.startsWith(root + path.sep) || !fs.existsSync(file)) return notFound();
     res.setHeader('content-type', types[path.extname(file)] || 'application/octet-stream');
     fs.createReadStream(file).pipe(res);
   }).listen(0);
@@ -125,4 +132,4 @@ async function main() {
   process.exit(hits.length ? 1 : 0);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) main();
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

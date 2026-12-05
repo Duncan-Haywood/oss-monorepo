@@ -43,10 +43,10 @@ const num = (v) => {
 
 export function money(x) {
   const s = Math.abs(Math.round(x)).toLocaleString("en-US");
-  return (x < 0 ? "-$" : "$") + s;
+  return ((t) => (x < 0 && /[1-9∞]/.test(t) ? "-$" : "$") + t)(s);
 }
 export function money2(x) {
-  return (x < 0 ? "-$" : "$") + Math.abs(x).toFixed(2);
+  return ((t) => (x < 0 && /[1-9∞]/.test(t) ? "-$" : "$") + t)(Math.abs(x).toFixed(2));
 }
 
 export function parseChannels(text) {
@@ -154,7 +154,7 @@ export function analyze(channelsText, settings = {}) {
 }
 
 export function resultCsv(r) {
-  const q = (v) => `"${String(v).replace(/"/g, '""')}"`;
+  const q = (x) => { let v = String(x); if (/^[=+\-@\t\r]/.test(v) && !/^-?\d[\d,.]*$/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }; // formula injection guard (CWE-1236)
   const rows = [["scenario", "sap_gal", "syrup_gal", "revenue", "fuel", "labour", "profit_before_labour", "profit_after_labour", "hours", "profit_per_tap", "cost_per_gal"]];
   const f = (x) => Math.round(x * 100) / 100;
   for (const sc of [["without_ro", r.summary.without], ["with_ro", r.summary.withRo], ...r.seasons.map((x) => [x.label, x])]) {

@@ -1,0 +1,134 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtKEYNFeEmcePa8kFa8",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T18:06:55Z",
+  "ended": "2026-12-01T18:12:54Z",
+  "wall_minutes": 6.25,
+  "tokens_in": 3170281,
+  "tokens_out": 18066,
+  "cost_usd": 1.6883,
+  "tool_calls": 36,
+  "task": "bet #2 jobshop-quote front door: /proshop-alternative comparison page (JobBOSS\u00b2 page's Not done)",
+  "projects": [
+    "jobshop-quote"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21127",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 4,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets 'Not done' list offered ROADMAP.md:165 (work order series: a prefix setting) and :1357, which later Done entries have already closed; it took a read to find that out. It could skip a Not done whose text a later Done entry quotes as its claim source."
+    },
+    {
+      "file": "ventures/jobshop-quote (biome)",
+      "issue": "`pnpm lint` fails on main because of apps/jobshop-quote/src/shared/fai-forms.test.ts:320 (useLiteralKeys), which isn't from this PR; a lint-wide check can't go green until someone fixes it."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md, step 3 (writeups)",
+      "why": "no new blog post: this page is itself the customer-facing marketing page, aimed at a buyer search ('ProShop alternative')",
+      "did": "marketing page only; ROADMAP Done entry records it",
+      "result": "page built, tested, linked from /compare and the footer"
+    }
+  ],
+  "writeups": [
+    "ventures/jobshop-quote/apps/jobshop-site/src/site/pages.ts (/proshop-alternative marketing page)"
+  ],
+  "goal": "North star $10k MRR: search traffic from buyers comparing job-shop software to bet #2's sign-up",
+  "notes": "Security queue: 12 alerts, all claimed (exit 3). IDEAS empty. Route: ventures/1. Facts read from proshoperp.com (home, /pricing/, /product/erp/, /product/estimating-quoting/, /product/integrations/, /solutions/proshop-implementation/, /product/cmmc-cybersecurity/) on 2026-12-01 via curl. Verification: jobshop-site `pnpm test:unit` 299/299 passed; `pnpm typecheck` clean; biome clean on jobshop-site (the one remaining error is in jobshop-quote's fai-forms.test.ts and was already on main); catalogue export regenerated (91 files).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "3603fcd2-749a-56a4-be30-b5b417885970",
+    "transcripts": 1,
+    "first": "2026-12-01T18:06:55Z",
+    "last": "2026-12-01T18:13:10Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 34,
+        "input": 66,
+        "output": 18066,
+        "thinking": 1835,
+        "cache_read": 3081409,
+        "cache_write_5m": 0,
+        "cache_write_1h": 88806,
+        "api_equivalent_usd": 1.6883,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 34,
+      "input": 66,
+      "output": 18066,
+      "thinking": 1835,
+      "cache_read": 3081409,
+      "cache_write_5m": 0,
+      "cache_write_1h": 88806,
+      "api_equivalent_usd": 1.6883,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.972,
+    "tool_calls": 36,
+    "tools": {
+      "Bash": 35,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.25,
+      "active_minutes": 6.25,
+      "model_minutes": 3.32,
+      "tool_minutes": 2.93,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "a marketer reading 7 vendor pages and writing a sourced comparison page with tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 177.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

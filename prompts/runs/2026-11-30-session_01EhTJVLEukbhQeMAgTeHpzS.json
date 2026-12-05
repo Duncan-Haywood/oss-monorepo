@@ -1,0 +1,135 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01EhTJVLEukbhQeMAgTeHpzS",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T06:56:11Z",
+  "ended": "2026-11-30T07:03:35Z",
+  "wall_minutes": 7.62,
+  "tokens_in": 5128573,
+  "tokens_out": 24263,
+  "cost_usd": 2.4308,
+  "tool_calls": 50,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20595",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "A Bash call that combined a python edit with `npx biome` was blocked whole by the hook, so the edit silently did not apply; the next test run showed it."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets suggested porting einvoice-preflight as free ungated work, but the port slug was already claimed twice (port-checker-fixes, port-validation-core); the suggestion could check live port claims before offering it."
+    },
+    {
+      "file": "ventures/seller-books/apps/seller-books-site/test/site.test.mjs",
+      "issue": "Writing class=\"stack\" by hand on a table fails the stacking test, since stackTables adds table-stack; also the <title> limit is 70 characters including the site suffix. Neither is documented next to the page pattern."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "No bet had a free, ungated item and the bet #3 port was claimed; I took bet #5's front-door search page as roadmap_claim --bets advised, not a product feature.",
+      "did": "A new comparison page built only from rates already quoted in the repo",
+      "result": "merged-pending; 247 site tests pass"
+    }
+  ],
+  "writeups": [
+    "ventures/seller-books/apps/seller-books-site: /reseller-fees-compared (new SEO page for customers); no agent doc needed"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (exit 3). Routed ventures/1. Verified with node --test 'test/*.test.mjs' in seller-books-site: 247 pass, 0 fail; venture_lint clean.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "ad2de2ab-8730-5518-81c7-7a0d7acafdfb",
+    "transcripts": 1,
+    "first": "2026-11-30T06:56:11Z",
+    "last": "2026-11-30T07:03:49Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 48,
+        "input": 96,
+        "output": 24263,
+        "thinking": 5105,
+        "cache_read": 5010598,
+        "cache_write_5m": 0,
+        "cache_write_1h": 117879,
+        "api_equivalent_usd": 2.4308,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 48,
+      "input": 96,
+      "output": 24263,
+      "thinking": 5105,
+      "cache_read": 5010598,
+      "cache_write_5m": 0,
+      "cache_write_1h": 117879,
+      "api_equivalent_usd": 2.4308,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.977,
+    "tool_calls": 50,
+    "tools": {
+      "Bash": 48,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 7.62,
+      "active_minutes": 7.62,
+      "model_minutes": 4.83,
+      "tool_minutes": 2.8,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "a writer researching and checking seven platforms' fee rules and building a tested page",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 164.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

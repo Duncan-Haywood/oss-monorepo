@@ -39,7 +39,7 @@
 <body>
   <header>
     <p class="note">SWIM LESSON PROFIT AND POOL RENTAL CALCULATOR · RUNS IN YOUR BROWSER · NOTHING IS UPLOADED</p>
-    <h1>What does a swim lesson earn after you pay for the pool, and which class size pays the hour best?</h1>
+    <h1>What does a swim lesson earn after you pay for the pool?</h1>
     <p>Enter your private, semi-private and group lesson prices, class sizes, pool rental per hour and instructor pay. You get <strong>profit per lesson and per pool hour, the price each format needs for your target margin, the swimmers per class you need to break even, and what empty rented hours cost you</strong>.</p>
     <p class="note">Calculated in this browser tab. No account, no upload. The example is made up. Tips are left out on purpose. A planning estimate, not a contract or an estimate of record.</p>
   </header>
@@ -124,7 +124,7 @@
     <p>Everything runs in your browser. Your numbers are never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>pool_planned</code>, <code>example_loaded</code>, <code>link_shared</code>) are counted only in local storage on your device. The counts can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related: <a href="../driving-instructor-lesson-pricing-calculator/">driving instructor lesson pricing</a>, <a href="../personal-trainer-package-pricing-calculator/">personal trainer package pricing</a>, <a href="../dog-grooming-profit-calculator/">dog grooming profit</a>, <a href="../tutor-weekly-schedule-optimizer/">tutor weekly schedule</a>, <a href="../pottery-piece-pricing-calculator/">pottery pricing</a>.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -135,7 +135,7 @@
     const status = $("#form-status"), report = $("#report");
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const keys = ["privateClasses", "privatePrice", "privateMin", "privateSwimmers", "semiClasses", "semiPrice", "semiMin", "semiSwimmers", "groupClasses", "groupPrice", "groupMin", "groupSwimmers", "cancelPct", "poolRatePerHour", "poolHoursBooked", "instructorRate", "suppliesPerLesson", "cardFeePct", "fixedPerMonth", "targetMarginPct"];
-    const usd = (x) => (x < 0 ? "-$" : "$") + Math.abs(x).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const usd = (x) => ((t) => (x < 0 && /[1-9∞]/.test(t) ? "-$" : "$") + t)(Math.abs(x).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
     let last = null;
 
     function read() {

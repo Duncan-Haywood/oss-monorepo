@@ -12,6 +12,7 @@ import { timingSafeEqual } from "node:crypto";
 import { newState, record, prune, summarize, toCsv, visitorHash, dayKey, siteOf } from "./stats.mjs";
 import { dashboard, loginHelp } from "./render.mjs";
 import { TRACKER } from "./tracker.mjs";
+import { pathToFileURL } from "node:url";
 
 const env = process.env;
 const safeEq = (a, b) => { const x = Buffer.from(String(a)), y = Buffer.from(String(b)); return x.length === y.length && timingSafeEqual(x, y); };
@@ -40,7 +41,7 @@ export function handler(cfg) {
   const allowed = new Set(cfg.sites), shared = new Set(cfg.publicSites || []);
   const ok = limiter(cfg.ratePerMinute || 120, now);
   const meta = { title: cfg.title || "Analytics", sites: cfg.sites };
-  const clientIp = (req) => (cfg.trustProxy ? String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() : "") || req.socket.remoteAddress || "";
+  const clientIp = (req) => (cfg.trustProxy ? String(req.headers["x-forwarded-for"] || "").split(",").pop().trim() : "") || req.socket.remoteAddress || "";
   const basicOk = (req) => { const m = /^Basic (.+)$/.exec(req.headers.authorization || ""); if (!m) return false; const s = Buffer.from(m[1], "base64").toString(); return safeEq(s.slice(s.indexOf(":") + 1), cfg.adminKey); };
   const bearerOk = (req) => safeEq(req.headers.authorization || "", `Bearer ${cfg.adminKey}`) || basicOk(req);
   return async (req, res) => {
@@ -101,7 +102,7 @@ export function handler(cfg) {
 
 const readState = (path) => { try { return JSON.parse(fs.readFileSync(path, "utf8")); } catch (e) { if (e.code === "ENOENT") return newState(); throw e; } };
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (!env.ADMIN_KEY || env.ADMIN_KEY.length < 12) { console.error("missing env: ADMIN_KEY (at least 12 characters)"); process.exit(1); }
   let sites, publicSites = [];
   try { sites = parseSites(env.SITES); if (env.PUBLIC_SITES) publicSites = parseSites(env.PUBLIC_SITES); } catch (e) { console.error(e.message); process.exit(1); }

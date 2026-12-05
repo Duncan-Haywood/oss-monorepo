@@ -26,6 +26,8 @@
     :where(code) { font: .9em ui-monospace, SFMono-Regular, Menlo, monospace; }
     :where(.card) { background: #fff; border: 1px solid #d9dfe6; border-radius: 14px; padding: 22px; box-shadow: 0 8px 24px rgba(27, 31, 42, .06); margin: 18px 0; }
     @media (max-width: 600px) { :where(.card) { padding: 16px; } }
+    /* The signals list is long and narrow: on a phone, tighter cells keep all five columns on screen. */
+    @media (max-width: 600px) { table.signals :is(th, td) { padding: 6px 4px; } }
     :where(.grid) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 4px 14px; align-items: end; }
     :where(label) { display: block; font-weight: 600; margin: 12px 0 4px; }
     :where(input, select, textarea) { width: 100%; box-sizing: border-box; padding: 9px 10px; border: 1px solid #a9b4c0; border-radius: 7px; font: 15px system-ui, sans-serif; background: #fff; color: inherit; }
@@ -60,6 +62,15 @@
     pre.bib { white-space: pre-wrap; font-size: .8rem; background: #f4f5f7; padding: 10px; border-radius: 8px; }
   </style>
 <style>/* mobile-overflow-guard */table{position:relative;display:block;max-width:100%;overflow-x:auto}</style>
+  <!-- select-track:start -->
+  <style>
+    /* A grid whose longest drop-down choice is wider than its column gets columns wide enough for
+       it, so the choice reads in full instead of being cut under the arrow. Written by
+       platform/pages/select-track.mjs (docs/reports/polish-2026-11-14-select-track.md); re-run it
+       after changing the options. */
+    @media (min-width: 520px) { div.grid:has(#type) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 384px), 1fr)); } }
+  </style>
+  <!-- select-track:end -->
 </head>
 <body>
   <header>
@@ -164,7 +175,9 @@
     <p><strong>Best-effort hosting, no SLA.</strong> These tools are free, experimental, and may be slow, broken, moved, or taken offline without notice. We do not promise uptime, backups of anything you type, or that a URL will keep working. Do not use this as a system of record — nothing you enter is saved anywhere by this tool.</p>
     <p>Everything runs in your browser. Your data is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>chart_run</code>, <code>example_loaded</code>, <code>csv_downloaded</code>) are counted only in local storage on your device. The counts can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
-    <p>Free and open source (MIT): <a href="https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/spc-control-charts">source code</a>. If this helped you, you can <a href="https://github.com/sponsors/Duncan-Haywood">sponsor the project on GitHub</a>. It stays free either way.</p>
+    <p>Planning the line these charts watch? The <a href="../assembly-line-balancer/">assembly line balancer</a> finds the fewest stations at takt and proves when that count is optimal &mdash; nothing uploaded.</p>
+    <p>Before charting a process, check the gauge: the <a href="../gage-rr/">Gage R&amp;R tool</a> splits measurement variation into repeatability, reproducibility and part-to-part, with intervals.</p>
+    <p>Free to use and source available (FSL-1.1-MIT): <a href="https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/spc-control-charts">source code</a>. If this helped you, you can <a href="https://github.com/sponsors/Duncan-Haywood">sponsor the project on GitHub</a>. It stays free either way.</p>
   </footer>
   <script type="module">
     import { analyze, toCsv, RULES } from "./engine.mjs";
@@ -220,7 +233,7 @@
       if (res.signals.length) {
         const rows = [];
         for (const ch of res.charts) for (const p of ch.points) if (p.rules.length) rows.push(`<tr><td class="n">${p.i + 1}</td><td>${esc(p.label)}</td><td>${esc(ch.name)}</td><td class="n">${esc(f(p.value))}</td><td>${p.rules.map((r) => `<span title="${esc(RULES[r - 1].text)}">${r}</span>`).join(", ")}</td></tr>`);
-        h += `<h3>Signals</h3><p class="note">${RULES.map((r) => `${r.id}: ${esc(r.text.toLowerCase())}`).join(" · ")}</p><div class="scroll"><table><thead><tr><th class="n">Point</th><th>Label</th><th>Chart</th><th class="n">Value</th><th>Rules</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+        h += `<h3>Signals</h3><p class="note">${RULES.map((r) => `${r.id}: ${esc(r.text.toLowerCase())}`).join(" · ")}</p><div class="scroll"><table class="signals"><thead><tr><th class="n">Point</th><th>Label</th><th>Chart</th><th class="n">Value</th><th>Rules</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
       }
       const c = res.capability;
       if (c) {

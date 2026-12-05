@@ -13,7 +13,9 @@ a tested build. Open an issue with what you change and why.
 A first CAD package (plates, mast, base, net frame, with an elevation-sweep
 collision check and a wind-ballast figure) is in
 [`../manufacturing/feeder/`](../manufacturing/feeder/); see
-[`../cad/README.md`](../cad/README.md) for what it does not model yet.
+[`../cad/README.md`](../cad/README.md) for what it does not model yet. Build it
+with [`guide/ASSEMBLY.md`](../manufacturing/feeder/guide/ASSEMBLY.md): 25 steps,
+one drawing each, every bolted joint the CAD draws checked for length.
 
 ![Side view](diagrams/feeder-side.svg)
 
@@ -89,7 +91,10 @@ column on the head. The gate is a printed shuttle between the head plates, not
 a servo gate at the hopper: it holds one ball in a pocket, slides it to the
 wheels with a linear actuator, and its solid back shuts the column meanwhile.
 A pusher is needed because the head tilts up to 45 degrees, where gravity alone
-would not deliver a ball uphill to the wheels. The agitator is not drawn.
+would not deliver a ball uphill to the wheels. *The agitator (2026-11-13):* a
+two-arm printed stirrer on a 25 mm gearmotor under the shelf, its arms sweeping
+over the outlet at a ball's centre height, run by the firmware while balls are
+being fed (`cad/README.md`, "Hopper agitator").
 
 **Catch net.** A frame of fibreglass or aluminium poles (tent-pole style
 sections for transport) holds knotless polyester netting, 25-35 mm mesh,
@@ -132,7 +137,7 @@ estimates for planning, not quotes; check current suppliers.
 
 ## Open questions (good first issues)
 
-- Netting energy absorption at 30+ m/s: does 10-15 cm of slack stop
+- Netting energy absorption at 30 to 47 m/s (47 m/s is the firmware's wheel limit): does 10-15 cm of slack stop
   rebounds, or does it need a second, looser curtain?
 - Wheel tread: solid polyurethane vs foam-filled; wear and grip.
 - Will the stereo pair hold calibration on a frame that moves at 5 m/s^2?

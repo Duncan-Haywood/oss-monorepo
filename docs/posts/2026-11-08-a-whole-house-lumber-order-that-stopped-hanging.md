@@ -1,4 +1,5 @@
 ---
+folded_into: writing/how-a-framing-takeoff-picks-the-cheapest-lumber-order/
 title: "A whole-house lumber order that stopped hanging"
 date: 2026-11-08
 tags: [construction, optimization, wall-framing-takeoff]

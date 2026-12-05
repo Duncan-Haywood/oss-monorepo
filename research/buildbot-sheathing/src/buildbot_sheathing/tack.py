@@ -32,7 +32,8 @@ import numpy as np
 
 from .asbuilt import (BOW_LIMIT, READ_U, TWIST_LIMIT, U_FIELD, U_JOINT, Band, _fit,
                       draw_magnitude, to_wall_bow, to_wall_twist_angle)
-from .budget import EDGE, GAP, HEIGHT, N_NAILS, R, Z_JOINT, plate_halves
+from .budget import EDGE, GAP, HEIGHT, R, Z_JOINT, plate_halves
+from .straighten import shape as shape_mid
 
 ZC = Z_JOINT - HEIGHT / 2           # joint-nail heights about the sheet centre
 TOP = HEIGHT / 2 - EDGE             # lever arm of the top and bottom joint nails
@@ -41,7 +42,8 @@ TOP = HEIGHT / 2 - EDGE             # lever arm of the top and bottom joint nail
 def simulate(trials=20000, seed=4, *, policy="three", bow_mean=0.0, twist_mean=0.0,
              shape="halfnormal", s_layout=0.0, s_read=0.5e-3, s_robot=0.9e-3, s_edge=0.5e-3,
              band=None, joint_band=None, s_x=0.0, s_theta=0.0, s_sway=0.0, aim="edge",
-             accept_half=None, max_hangs=5, rng=None, theta_draw=None):
+             accept_half=None, max_hangs=5, rng=None, theta_draw=None, straighten=None,
+             s_push=None, profiles=None, u_joint=None, return_hits=False, tool=None):
     """Monte Carlo of one sheet's 62 nails on four as-built studs, hung with a pose error.
 
     s_x, s_theta   the hang: translation along the wall and rotation about the sheet centre
@@ -49,6 +51,25 @@ def simulate(trials=20000, seed=4, *, policy="three", bow_mean=0.0, twist_mean=0
     aim            "edge" or "nominal"
     theta_draw     optional callable (rng, n) -> n rotations (rad), replacing the Gaussian s_theta
                    draw (milestone 3: the tilt a ledger and the panel's geometry leave)
+    straighten     optional ``straighten.Straightener`` (milestone 9): both joint studs are pushed
+                   toward the line through the robot's estimate of their ends before nailing (on
+                   measured profiles or local reads: a mid push by superposition, milestone 12). The
+                   push is set from a read, so the stud is straightened as if its bow were
+                   b + N(0, s_push) (s_push defaults to s_read); the robot believes the shape the
+                   policy leaves for its own estimate of the bow. Needs the three or dense policy.
+    policy "local" (milestone 12) reads each stud at every nail height (17 joint, 7 field) and
+                   aims each nail at its own read, with no fitted shape
+    profiles       optional measured studs (milestone 11): a tuple (g, D, PHI) with g the n_g
+                   points of u in [0, 1], D (n_prof, n_g) each stud's face line about its chord (m)
+                   and PHI (n_prof, n_g) its section rotation (rad). Each of the four studs is
+                   drawn from them with a random left-right and top-bottom flip, in place of the
+                   parabolic bow and linear twist; layout lean (s_layout) still applies.
+    u_joint        optional joint-nail heights as fractions of the sheet height (milestone 14: a
+                   denser joint-edge schedule); default the 17 heights of a 6 in schedule
+    tool           optional ``tool_lean.ToolError`` (milestone 29): a (surface, depth) offset pair per
+                   nail in place of the s_robot Gaussian
+    return_hits    also return ``hits`` (trials, n) booleans in the order left joint edge, right
+                   joint edge, field stud 1, field stud 2, 7 bottom-plate and 7 top-plate nails
     accept_half    re-hang while the narrowest predicted joint half-window is below this (None:
                    never re-hang); max_hangs caps the hangs a sheet
     Other arguments are milestone 2's (`asbuilt.simulate`).
@@ -57,6 +78,8 @@ def simulate(trials=20000, seed=4, *, policy="three", bow_mean=0.0, twist_mean=0
     (P both joint windows non-empty at every height, final hang), hangs (mean hangs a sheet).
     """
     rng = np.random.default_rng(seed) if rng is None else rng
+    UJ = U_JOINT if u_joint is None else np.asarray(u_joint, float)
+    ZCJ = UJ * HEIGHT - HEIGHT / 2
     band = Band() if band is None else band
     jband = band if joint_band is None else joint_band
     t = trials
@@ -64,18 +87,79 @@ def simulate(trials=20000, seed=4, *, policy="three", bow_mean=0.0, twist_mean=0
     T = to_wall_twist_angle(draw_magnitude(rng, (t, 4), twist_mean, TWIST_LIMIT, shape))
     a0 = rng.normal(0, s_layout, (t, 4)) if s_layout > 0 else np.zeros((t, 4))
     a1 = rng.normal(0, s_layout, (t, 4)) if s_layout > 0 else np.zeros((t, 4))
+    if profiles is not None:
+        g, D, PHI = (np.asarray(v, float) for v in profiles)
+        pick_ = rng.integers(0, D.shape[0], (t, 4))
+        lr = rng.choice([-1.0, 1.0], (t, 4))
+        ud = rng.random((t, 4)) < 0.5
 
-    def line(u):
-        u = np.asarray(u)[None, None, :]
-        return a0[..., None] + (a1 - a0)[..., None] * u + 4 * b[..., None] * u * (1 - u)
+        def _prof(A, u, sign):
+            u = np.asarray(u, float)
+            vals = np.stack([np.interp(u, g, row) for row in A])            # (n_prof, len u)
+            rev = np.stack([np.interp(1 - u, g, row) for row in A])
+            out = np.where(ud[..., None], rev[pick_], vals[pick_])
+            return out * (lr[..., None] if sign else 1.0)
 
-    ur = READ_U[policy]
-    reads = line(ur) + (rng.normal(0, s_read, (t, 4, len(ur))) if s_read > 0 else 0.0)
-    est_j = _fit(policy, ur, reads, U_JOINT)
-    est_f = _fit(policy, ur, reads, U_FIELD)
-    true_j, true_f = line(U_JOINT), line(U_FIELD)
-    blo_j, bhi_j = jband(T[..., None] * (U_JOINT[None, None, :] - 0.5))
-    blo_f, bhi_f = band(T[..., None] * (U_FIELD[None, None, :] - 0.5))
+        def line(u):
+            uu = np.asarray(u)[None, None, :]
+            return a0[..., None] + (a1 - a0)[..., None] * uu + _prof(D, u, True)
+
+        def phi(u):
+            # a left-right mirror reverses the section's rotation as well as the bow
+            return _prof(PHI, u, True)
+    else:
+        def line(u):
+            u = np.asarray(u)[None, None, :]
+            return a0[..., None] + (a1 - a0)[..., None] * u + 4 * b[..., None] * u * (1 - u)
+
+        def phi(u):
+            return T[..., None] * (np.asarray(u)[None, None, :] - 0.5)
+
+    if policy == "local":
+        # milestone 12: read the stud at every nail height and aim each nail at its own read
+        nj = len(UJ)
+        ur = np.concatenate([UJ, U_FIELD])
+        reads = line(ur) + (rng.normal(0, s_read, (t, 4, len(ur))) if s_read > 0 else 0.0)
+        est_j, est_f = reads[..., :nj].copy(), reads[..., nj:]
+    else:
+        ur = READ_U[policy]
+        reads = line(ur) + (rng.normal(0, s_read, (t, 4, len(ur))) if s_read > 0 else 0.0)
+        est_j = _fit(policy, ur, reads, UJ)
+        est_f = _fit(policy, ur, reads, U_FIELD)
+    true_j, true_f = line(UJ), line(U_FIELD)
+    if straighten is not None and (profiles is not None or policy == "local"):
+        # milestone 12: a mid push on any stud shape, by superposition. The stud's mid-height
+        # point moves by its offset from its own chord plus N(0, s_push), times the pinned (or
+        # fixed) point-load shape; the robot believes its estimate moved by its own estimated
+        # offset (a parabola through its reads) times the same shape.
+        if straighten.policy != "mid":
+            raise ValueError("measured studs and local reads support the mid push only")
+        sp = s_read if s_push is None else s_push
+        w = shape_mid(UJ, straighten.ends)[None, :]
+        rj = reads[..., :len(UJ)] if policy == "local" else None
+        pol, uu, rr = ("dense", UJ, rj) if policy == "local" else (policy, ur, reads)
+        e01 = _fit(pol, uu, rr, [0.0, 1.0])
+        b_hat = _fit(pol, uu, rr, [0.5])[..., 0] - (e01[..., 0] + e01[..., 1]) / 2
+        ends_ = line([0.0, 1.0])                                         # pinned at the plates
+        mid_true = line([0.5])[..., 0] - (ends_[..., 0] + ends_[..., 1]) / 2
+        for k in (0, 3):
+            d = mid_true[:, k] + (rng.normal(0, sp, t) if sp > 0 else 0.0)
+            true_j[:, k] = true_j[:, k] - d[:, None] * w
+            est_j[:, k] = est_j[:, k] - b_hat[:, k, None] * w
+    elif straighten is not None:
+        if policy not in ("three", "dense"):
+            raise ValueError("straightening needs a bow estimate: policy three or dense")
+        sp = s_read if s_push is None else s_push
+        e01 = _fit(policy, ur, reads, [0.0, 1.0])                        # (t, 4, 2)
+        tgt = e01[..., :1] + (e01[..., 1:] - e01[..., :1]) * UJ[None, None, :]
+        b_hat = _fit(policy, ur, reads, [0.5])[..., 0] - (e01[..., 0] + e01[..., 1]) / 2
+        true_line = a0[..., None] + (a1 - a0)[..., None] * UJ[None, None, :]
+        for k in (0, 3):
+            b_push = b[:, k] + (rng.normal(0, sp, t) if sp > 0 else 0.0)
+            true_j[:, k] = true_line[:, k] + straighten.left(b_push)
+            est_j[:, k] = tgt[:, k] + straighten.left(b_hat[:, k])
+    blo_j, bhi_j = jband(phi(UJ))
+    blo_f, bhi_f = band(phi(U_FIELD))
     hj = jband.face / 2 - R
     ref = (est_j.max(axis=-1) + est_j.min(axis=-1)) / 2
     loL_true_hi = true_j[:, 0] + bhi_j[:, 0]          # far side of the left joint stud's band
@@ -95,7 +179,7 @@ def simulate(trials=20000, seed=4, *, policy="three", bow_mean=0.0, twist_mean=0
     if accept_half is None:
         pick = np.zeros(t, dtype=int)
     else:
-        shift = x[..., None] + th[..., None] * ZC[None, None, :]          # (t, m, 17)
+        shift = x[..., None] + th[..., None] * ZCJ[None, None, :]          # (t, m, 17)
         mL = ref[:, 0:1, None] + GAP / 2 + shift + dL[..., None]          # measured edges
         mR = ref[:, 3:4, None] - GAP / 2 + shift + dR[..., None]
         halfL = (estL_hi[:, None, :] - (mL + EDGE)) / 2
@@ -106,7 +190,7 @@ def simulate(trials=20000, seed=4, *, policy="three", bow_mean=0.0, twist_mean=0
         pick = ok.argmax(axis=1)
     rows = np.arange(t)
     x, th, dL, dR = x[rows, pick][:, None], th[rows, pick][:, None], dL[rows, pick][:, None], dR[rows, pick][:, None]
-    shift = x + th * ZC[None, :]
+    shift = x + th * ZCJ[None, :]
     eL = ref[:, 0:1] + GAP / 2 + shift
     eR = ref[:, 3:4] - GAP / 2 + shift
     if aim == "edge":
@@ -124,22 +208,40 @@ def simulate(trials=20000, seed=4, *, policy="three", bow_mean=0.0, twist_mean=0
     # sway moves the sheet (edge) under the nail; the stud does not move
     sw = lambda: rng.normal(0, s_sway, eL.shape) if s_sway > 0 else 0.0  # noqa: E731
     swL, swR = sw(), sw()
-    nL = aimL + noise(aimL.shape)
-    nR = aimR + noise(aimR.shape)
-    hits = [(nL >= eL + swL + EDGE) & (nL <= loL_true_hi),
-            (nR >= loR_true_lo) & (nR <= eR + swR - EDGE)]
-    for k in (1, 2):
-        n = est_f[:, k] + noise(est_f[:, k].shape)
-        hits.append((n >= true_f[:, k] + blo_f[:, k]) & (n <= true_f[:, k] + bhi_f[:, k]))
-    for h in plate_halves():
-        n = noise((t, 1)) if s_robot > 0 else np.zeros((t, 1))
-        hits.append(np.abs(n) <= h)
+    if tool is None:
+        nL = aimL + noise(aimL.shape)
+        nR = aimR + noise(aimR.shape)
+        hits = [(nL >= eL + swL + EDGE) & (nL <= loL_true_hi),
+                (nR >= loR_true_lo) & (nR <= eR + swR - EDGE)]
+        for k in (1, 2):
+            n = est_f[:, k] + noise(est_f[:, k].shape)
+            hits.append((n >= true_f[:, k] + blo_f[:, k]) & (n <= true_f[:, k] + bhi_f[:, k]))
+        for h in plate_halves():
+            n = noise((t, 1)) if s_robot > 0 else np.zeros((t, 1))
+            hits.append(np.abs(n) <= h)
+    else:
+        # milestone 29 (tool_lean): the panel-edge bound sees the nail at the surface, the
+        # stud and plate bounds see it 44 mm deep, where the nailer's length and lean move it
+        sL, dL_ = tool.draw(rng, aimL.shape, "y")
+        sR, dR_ = tool.draw(rng, aimR.shape, "y")
+        hits = [(aimL + sL >= eL + swL + EDGE) & (aimL + dL_ <= loL_true_hi),
+                (aimR + dR_ >= loR_true_lo) & (aimR + sR <= eR + swR - EDGE)]
+        for k in (1, 2):
+            _, d = tool.draw(rng, est_f[:, k].shape, "y")
+            n = est_f[:, k] + d
+            hits.append((n >= true_f[:, k] + blo_f[:, k]) & (n <= true_f[:, k] + bhi_f[:, k]))
+        for h in plate_halves():
+            _, d = tool.draw(rng, (t, 1), "z")
+            hits.append(np.abs(d) <= h)
     allhit = np.concatenate(hits, axis=1)
     feasible = np.all(eL + EDGE <= loL_true_hi, axis=1) & np.all(loR_true_lo <= eR - EDGE, axis=1)
-    return {"clean": float(allhit.all(axis=1).mean()),
-            "missed": float((1 - allhit.mean()) * N_NAILS),
-            "feasible": float(feasible.mean()),
-            "hangs": float((pick + 1).mean())}
+    out = {"clean": float(allhit.all(axis=1).mean()),
+           "missed": float((~allhit).sum(axis=1).mean()),
+           "feasible": float(feasible.mean()),
+           "hangs": float((pick + 1).mean())}
+    if return_hits:
+        out["hits"] = allhit
+    return out
 
 
 def success(**kw):
