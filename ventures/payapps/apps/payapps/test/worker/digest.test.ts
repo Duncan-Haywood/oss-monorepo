@@ -701,6 +701,9 @@ describe("weekly digest", () => {
     for (const d of ["2026-11-13", "2026-11-16", "2026-11-17", "2026-11-19"]) {
       await report(school.id, d);
     }
+    // The preview below reads the real clock, so School also gets a report yesterday (UTC; never
+    // after the company's own today) to stay active in it. The sends at fixed dates ignore it.
+    await report(school.id, new Date(Date.now() - 86_400_000).toISOString().slice(0, 10));
     await report(stopped.id, "2026-11-02"); // log stopped three weeks ago: never listed
     await report(closed.id, "2026-11-16");
     await call(`/api/orgs/${orgId}/projects/${closed.id}`, {
