@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01AcxTtJbnXqVy7QWPb3n6ag",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T04:06:49Z",
+  "ended": "2026-12-05T04:31:00Z",
+  "wall_minutes": 24.35,
+  "tokens_in": 11859004,
+  "tokens_out": 94419,
+  "cost_usd": 6.9471,
+  "tool_calls": 145,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21625",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "portfolio/quality/README.md",
+      "issue": "The flagship stratum maps grants to ventures/grants, which does not exist in this repo; the code is private-monorepo/apps/grants. The sample output printed 'ventures/grants' with no hint that a private clone is needed (found via portfolio/flagships.yaml and cloud-session.md)."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/quality/prompt-0.md",
+      "why": "Step 4 says fix small, safe defects; the grants flagship's small claim fixes (hero 'Nothing is sent until you approve it', 'federal, state and foundation') are in private-monorepo and would need a second repository's PR and landing cycle.",
+      "did": "Recorded them as open defects in the grants audit and named them in the post; fixed the two sampled ventures in this PR.",
+      "result": "Grants claim defects remain open for a fix-mode or grants ventures run."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-12-05-quality-audit-round-142.md"
+  ],
+  "goal": null,
+  "notes": "Mode sample, seed 2026-12-05-b-8cb1, round 142. Subjects: ventures/grants (flagship), ventures/standby-generator-bid-calculator, ventures/csp-policy-check. Sampled share meeting bar this round: 0 of 2 (flagship also misses, on claims). Cumulative 43 of 470 (Wilson 7%-12%). Fix PR: #21625 (standby label/README/tank claim/voltage-drop test; csp handler lint and style nonce). Spot-checks rerun: standby VD 0.375% vs NEC hand calc; csp style nonce BLOCKED repro; grants hero.tsx and levels.ts read.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "a711cef2-c07d-5770-b2e7-2f3a715d1bca",
+    "transcripts": 4,
+    "first": "2026-12-05T04:06:49Z",
+    "last": "2026-12-05T04:31:10Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 140,
+        "input": 277,
+        "output": 94419,
+        "thinking": 22950,
+        "cache_read": 11354696,
+        "cache_write_5m": 415196,
+        "cache_write_1h": 88835,
+        "api_equivalent_usd": 6.9471,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 140,
+      "input": 277,
+      "output": 94419,
+      "thinking": 22950,
+      "cache_read": 11354696,
+      "cache_write_5m": 415196,
+      "cache_write_1h": 88835,
+      "api_equivalent_usd": 6.9471,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.957,
+    "tool_calls": 145,
+    "tools": {
+      "Bash": 135,
+      "Agent": 3,
+      "SubagentHandback": 3,
+      "Write": 2,
+      "mcp__claude-code-remote__add_repo": 1,
+      "Read": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 24.35,
+      "active_minutes": 6.17,
+      "model_minutes": 4.72,
+      "tool_minutes": 1.45,
+      "waiting_on_human_minutes": 18.18,
+      "human_prompts": 5,
+      "stalls": 0,
+      "subagent_minutes": 28.25
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 8.0,
+      "basis": "three expert audits (~2h each) plus two small fixes with tests and a post",
+      "rate_usd_per_hour": 100.0,
+      "usd": 800.0
+    },
+    "leverage": 115.2,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
