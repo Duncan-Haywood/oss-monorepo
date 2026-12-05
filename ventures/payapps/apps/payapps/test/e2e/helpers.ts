@@ -72,3 +72,37 @@ export async function addSovLines(
     await expect(table.getByRole("cell", { name: description, exact: true })).toBeVisible();
   }
 }
+
+/**
+ * Waits until the page has loaded and no request has been in flight for `quietMs`: Playwright's
+ * `networkidle` with a shorter window. `networkidle` always waits a fixed 500 ms after the last request,
+ * which was ~9.5 s of 03-phone-width's 14.6 s (17 page loads; each loaded in ~60 ms). Measured on every
+ * page that spec visits (2026-12-04), the longest lull between one request finishing and the next
+ * starting during a load was 29 ms; the only later request was the sworn statement's debounced draft
+ * save (~800 ms, past the 500 ms window too). Unlike `networkidle`, which resolves at once after a
+ * client-side navigation, this also waits out the requests a click starts.
+ * docs/history/payapps-e2e-network-quiet-perf-2026-12-04.md
+ */
+export function networkQuiet(page: Page, quietMs = 150) {
+  let inflight = 0;
+  let last = Date.now();
+  page.on("request", () => {
+    inflight++;
+    last = Date.now();
+  });
+  const done = () => {
+    inflight = Math.max(0, inflight - 1);
+    last = Date.now();
+  };
+  page.on("requestfinished", done);
+  page.on("requestfailed", done);
+  return async () => {
+    await page.waitForLoadState("load");
+    await expect
+      .poll(() => inflight === 0 && Date.now() - last >= quietMs, {
+        message: `network quiet for ${quietMs} ms (${inflight} request(s) in flight)`,
+        intervals: [25],
+      })
+      .toBe(true);
+  };
+}
