@@ -220,6 +220,46 @@ export function inspectExemptionReasonCodes(invoice) {
   return findings;
 }
 
+// INV-077 (2026-12-02): category O (not subject to VAT) beside another VAT category, or on an
+// invoice that names the seller's or buyer's VAT number. EN 16931 lets O stand only alone
+// (BR-O-11 for the breakdown, BR-O-12 for lines) and without those VAT numbers (BR-O-02); the
+// official rules reject the file. Typical cause: a disbursement (débours, durchlaufender Posten)
+// coded O beside taxed fees; before this the built-in checks said nothing (debours-bench.mjs).
+// One finding for each of the two problems.
+export function inspectOutOfScopeCategory(invoice) {
+  if (!invoice || typeof invoice !== "object" || Array.isArray(invoice)) return [];
+  const rows = [];
+  for (const field of ["lines", "tax_breakdown", "allowances", "charges"]) {
+    if (!Array.isArray(invoice[field])) continue;
+    invoice[field].forEach((row, i) => {
+      if (row && typeof row === "object") rows.push({ category: normalizeTaxCategory(row.tax_category), path: `/${field}/${i}/tax_category` });
+    });
+  }
+  const outOfScope = rows.find((row) => row.category === "O");
+  if (!outOfScope) return [];
+  const findings = [];
+  const others = [...new Set(rows.map((row) => row.category).filter((c) => c && c !== "O"))].sort();
+  if (others.length) {
+    findings.push(finding(
+      "INV-077",
+      `Category O (not subject to VAT) is on this invoice beside other VAT categories (${others.join(", ")}). EN 16931 allows O only on an invoice of its own (BR-O-11, BR-O-12); the official rules reject the file.`,
+      "Put the O amounts on a separate invoice. If the amount is a disbursement paid in the customer's name and on their behalf, many tools code it as exempt (E) with the reason \"Débours\" or \"Durchlaufender Posten\" and the code VATEX-EU-79-C, which may stand beside taxed lines; whether it qualifies is for you and your accountant.",
+      outOfScope.path,
+    ));
+  }
+  const party = (key) => invoice[key] && typeof invoice[key] === "object" && typeof invoice[key].vat_id === "string" && invoice[key].vat_id.trim();
+  const named = [["supplier", "seller"], ["customer", "buyer"]].filter(([key]) => party(key)).map(([, who]) => who);
+  if (named.length) {
+    findings.push(finding(
+      "INV-077",
+      `An invoice with category O (not subject to VAT) names the ${named.join(" and ")}'s VAT number (BT-31, BT-48). EN 16931 forbids both on such an invoice (BR-O-02); the official rules reject the file.`,
+      "Leave the VAT numbers off the O-only invoice and identify the parties by their registration number (SIREN, BT-30 / BT-47), or code the amounts in the category that applies to them.",
+      named[0] === "seller" ? "/supplier/vat_id" : "/customer/vat_id",
+    ));
+  }
+  return findings;
+}
+
 // INV-078 (2026-12-02, a warning): a German seller's standard-rated (S) line or VAT breakdown row
 // at a rate Germany does not have. Germany's rates are 19 % and 7 % (5 % and 16 % for supplies
 // from 1 July to 31 December 2020). steuersaetze-bench.mjs (a bookshop invoice with 7 % and 19 %
