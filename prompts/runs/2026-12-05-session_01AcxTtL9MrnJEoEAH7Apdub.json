@@ -51,7 +51,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Guard added: platform/ci/check_package_entry_tested.py (run by unwired_checks.py) fails when a tested venture package's index entry is imported by no test; first run caught all 5 billing copies. Catch rate 62.5% -> 100% after fix. fl-lien mutant re-applied by hand as `errors.length <= 1 &&` on the rewritten line: caught.",
+  "notes": "Guard added: platform/ci/check_package_entry_tested.py (run by unwired_checks.py) fails when a tested venture package's index entry is imported by no test; first run caught all 5 billing copies. Catch rate 62.5% -> 100% after fix. fl-lien mutant re-applied by hand as `errors.length <= 1 &&` on the rewritten line: caught. Also found: marisstella.app deploy (priv-portfolio-pages.yml) has failed since 2026-12-02 02:13 UTC with Cloudflare 'Authentication error [code: 10000]' at 'Deploy the shard Worker'; needs the owner to rotate/re-scope the Cloudflare API token; owner notified by push. jobshop-site catalogue-export was stale on main (two PRs raced); regenerated.",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -429,6 +429,18 @@
       {
         "file": "ventures/payapps/packages/lien-waivers/src/fl-lien.ts",
         "issue": "FL Claim of Lien cross-check returned early when an amount failed (e.g. Total value $0.00), so a reversed first/last furnished date range was not reported until the amount was fixed: the user fixed one error, resubmitted, and got a new one. Reproduced with renderNotice(flClaimOfLien(), {...DATA, totalValue:'$0.00', lastFurnishedOn:'2026-02-01'}) returning only the totalValue error.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21637"
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/digest.test.ts",
+        "issue": "'lists last week's weekdays without a daily report' asserted GET /digest's preview on the wall clock against fixed November report dates, so it went red about a week after it was written (failing on 2026-12-05). Now calls previewDigest on the fixed at('2026-11-23') clock the rest of the test uses.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21637"
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/ga-affidavit.test.ts",
+        "issue": "Expected 'Send a copy ... in 7 days' after filing today, but the code (correctly) moves a weekend seventh day back to the business day before, so the test failed on every Saturday and Sunday run. Now accepts 4-7 days.",
         "patched": true,
         "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21637"
       }
