@@ -23,6 +23,7 @@ describe("readFixed", () => {
     expect(readFixed("1,200", 3)).toEqual({ value: 1_200_000, rounded: false });
     expect(readFixed("$145.50", 6)).toEqual({ value: 145_500_000, rounded: false });
     expect(readFixed("(12)", 2)).toEqual({ value: -1200, rounded: false });
+    expect(readFixed("(-12)", 2)).toMatch(/two minus signs/);
     expect(readFixed("12.500000000000002", 3)).toEqual({ value: 12_500, rounded: false });
     expect(readFixed("0.3333", 3)).toEqual({ value: 333, rounded: true });
     expect(readFixed("1.5E-2", 6)).toEqual({ value: 15_000, rounded: false });

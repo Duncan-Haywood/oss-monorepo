@@ -63,6 +63,15 @@ describe("parseMoney", () => {
   });
   it("refuses text instead of guessing", () =>
     expect(() => parseMoney("twelve")).toThrow(/Not an amount/));
+  it.each(["(-5.00)", "-5.00-", "($5.00-)", "12,50", "1,00", "1234,567", "12,34,567.00", ",100"])(
+    "refuses %s: a doubled sign or a comma that is not a thousands separator",
+    (raw) => expect(() => parseMoney(raw)).toThrow(/Not an amount/),
+  );
+  it.each([
+    ["1,234,567.89", 123456789],
+    ["-1,000", -100000],
+    ["(1,000.00)", -100000],
+  ])("still reads thousands commas: %s -> %i", (raw, cents) => expect(parseMoney(raw)).toBe(cents));
 });
 
 describe("parseDate", () => {

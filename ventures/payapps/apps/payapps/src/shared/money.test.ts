@@ -43,6 +43,14 @@ describe("money", () => {
     expect(parseDollarsToCents("$ 12,345")).toBe(1_234_500);
     expect(parseDollarsToCents("(1,000)")).toBe(-100_000);
     expect(parseDollarsToCents("-1,000.5")).toBe(-100_050);
+    // A leading group of four digits is not thousands grouping ("1234,567" is a typo, not 1,234,567).
+    expect(parseDollarsToCents("1234,567")).toBeNull();
+    // A trailing decimal point with no cents is still a whole-dollar amount.
+    expect(parseDollarsToCents("12.")).toBe(1200);
+    expect(parseDollarsToCents("1,234.")).toBe(123_400);
+    // A minus inside accounting parentheses is malformed, not a double negative that flips the sign.
+    expect(parseDollarsToCents("(-5)")).toBeNull();
+    expect(parseDollarsToCents("-(5)")).toBeNull();
   });
 
   it("formats and parses percentages as basis points", () => {

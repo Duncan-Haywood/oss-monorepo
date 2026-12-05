@@ -276,7 +276,9 @@ export function readFixed(cell: string, decimals: number): Fixed | null | string
     x = x.slice(1, -1);
   }
   if (x.startsWith("-")) {
-    neg = !neg;
+    // "(-12)" is malformed, not a double negative that turns a credit into a cost.
+    if (neg) return `has two minus signs ("${t.slice(0, 30)}")`;
+    neg = true;
     x = x.slice(1);
   }
   if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(x)) x = x.split(",").join("");
