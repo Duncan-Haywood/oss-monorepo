@@ -79,6 +79,12 @@ test("a pile-up in the last two days is flagged as a deadline effect", () => {
   assert.equal(flat.deadline, false);
 });
 
+test("the last two days of an L-day trial are days L-1 and L, not L-2", () => {
+  // 10 conversions on day 12, 10 on day 13, none on 14: 50% in the last two days.
+  const r = analyze(build(200, (i) => (i < 10 ? 12 : i < 20 ? 13 : null)), { trialDays: 14, asOf: "2026-09-01" });
+  assert.equal(r.lastTwoShare, 0.5);
+});
+
 test("bootstrap range brackets the point estimate and is reproducible", () => {
   const rows = build(300, (i) => (i < 30 ? 2 : i < 60 ? 10 : i < 75 ? 14 : null));
   const a = analyze(rows, { trialDays: 14, asOf: "2026-09-01" });
@@ -114,6 +120,27 @@ test("hold-out flags a shift in timing between early and late trials", () => {
   const r = analyze(rows, { trialDays: 14, asOf: "2026-12-31" });
   assert.equal(r.verdict, "unstable");
   assert.ok(r.holdout.gap > 0.15);
+});
+
+test("stationary timing is rarely called unstable (hold-out false-alarm rate)", () => {
+  // Same day-of-trial distribution throughout; 300 trials, ~20% converting.
+  // The 15-point gap alone fired on ~40% of these (quality audit 2026-12-05).
+  const days = [0, 0, 1, 3, 5, 7, 9, 13, 13, 14];
+  let unstable = 0, ran = 0;
+  for (let seed = 1; seed <= 200; seed++) {
+    const r = rng(seed);
+    const rows = [];
+    for (let i = 0; i < 300; i++) {
+      const start = D0 + Math.floor(i * 90 / 300);
+      rows.push({ start, paid: r() < 0.2 ? start + days[Math.floor(r() * days.length)] : null });
+    }
+    const a = analyze(rows, { trialDays: 14, asOf: "2027-12-31" });
+    if (a.error) continue;
+    ran++;
+    if (a.verdict === "unstable") unstable++;
+  }
+  assert.ok(ran > 150);
+  assert.ok(unstable / ran < 0.1, `unstable on ${unstable}/${ran} stationary datasets`);
 });
 
 test("stable timing is judged usable", () => {

@@ -204,11 +204,18 @@ export function analyze(rows, opts = {}) {
       testLate: lateShare(test, probeT),
     };
     holdout.gap = Math.abs(holdout.fitLate - holdout.testLate);
+    // Two-proportion z-test on the late shares. With a few dozen conversions a
+    // 15-point gap is ordinary noise: on stationary simulated trials (200 to
+    // 400 trials, ~20% converting) the gap alone called 25-44% of datasets
+    // unstable (quality audit 2026-12-05). The gap must also be beyond chance.
+    const pooled = (holdout.fitLate * fit.length + holdout.testLate * test.length) / (fit.length + test.length);
+    const se = Math.sqrt(pooled * (1 - pooled) * (1 / fit.length + 1 / test.length));
+    holdout.z = se > 0 ? holdout.gap / se : 0;
   }
 
   let verdict = "usable";
   let verdictNote = "";
-  if (holdout && holdout.gap > 0.15) {
+  if (holdout && holdout.gap > 0.15 && holdout.z > 1.96) {
     verdict = "unstable";
     verdictNote = `The share of conversions arriving after day ${holdout.probeDay} was ${pct(holdout.fitLate)} in your earlier trials and ${pct(holdout.testLate)} in your latest. Timing moved, so do not lean on an older average.`;
   } else if (conv.length < 25) {
