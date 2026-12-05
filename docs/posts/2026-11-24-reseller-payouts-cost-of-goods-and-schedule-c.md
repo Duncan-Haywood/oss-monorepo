@@ -1450,7 +1450,7 @@ goes on Schedule C line 13.
 
 Seller Books now has an **Equipment** category that follows that line:
 
-- **$2,500 or less an item**: its own row under line 27a, "Equipment expensed
+- **$2,500 or less an item**: its own row under line 27b, "Equipment expensed
   under the de minimis safe harbor". The worksheet reminds you that the return
   needs the election statement.
 - **Over $2,500**: listed for Form 4562. Line 13 shows the number of items and
@@ -1461,7 +1461,7 @@ Seller Books now has an **Equipment** category that follows that line:
   equipment, so a $2,899 laptop entered as office expense gets looked at
   before it reaches line 18.
 
-In the app's tests, a $129.99 label printer lands on line 27a and a $2,899.00
+In the app's tests, a $129.99 label printer lands on line 27b and a $2,899.00
 laptop lands on line 13 (Form 4562), out of the totals. The year-end expense
 list says the same thing row by row. Enter each item as its own expense: the
 limit applies per item, so one row for a shelving unit and a camera bought
@@ -1540,7 +1540,7 @@ is tested on (invented, a fifth row cancelled and skipped):
 | Rain boots | $12.00 | $0.00 | $0.06 | $8.99 | $2.95 |
 
 $76.45 reached the balance, but line 1 is $100.00. Line 10 takes $21.56
-(the fee plus the Texas tax on it) and line 27a the $1.99 discount. Report
+(the fee plus the Texas tax on it) and line 27b the $1.99 discount. Report
 the earnings as income and the profit comes out the same, but gross
 receipts sit $23.55 low and a 1099-K, which counts gross payments, will not
 reconcile to them. The new page,
@@ -1571,7 +1571,7 @@ Line 1 is $1,295.00, item subtotals plus shipping, with the $81.43 of
 sales tax eBay collected left out. Line 2 takes the $45.00 refund (the
 $48.30 the buyer got back, less the tax that went back through eBay), line
 8 the $12.40 of promoted listings (advertising, not a selling fee), line 10
-$187.68 of fees after the credit, line 27a the $8.75 label. What is left,
+$187.68 of fees after the credit, line 27b the $8.75 label. What is left,
 $1,041.17, is exactly the net of the rows. The new page,
 [eBay taxes](https://marisstella.app/seller-books/ebay-taxes), quotes
 eBay's own fee page (read 2026-11-28: 13.6% of the total for most
@@ -1602,7 +1602,7 @@ in transit and a row with an impossible date are skipped and named):
 | Vintage tee | 2026-01-03 | $15.00 | $0.00 | $5.00 | $1.50 | $8.50 |
 
 $57.65 reached the balance. On the worksheet, line 1 is $85.99 (the items
-and the shipping the buyer paid), line 10 $9.85 and line 27a $18.49 (every
+and the shipping the buyer paid), line 10 $9.85 and line 27b $18.49 (every
 label, since Mercari buys it with the shipping money), and line 1 less those
 two is the $57.65 again. Counted the way Mercari's page describes, with the
 $6.40 of buyers' sales tax added, the same sales come to $92.39. The tee sold
@@ -1631,7 +1631,7 @@ From the statement: $2.22 and $0.42 of transaction fees on the vase, a
 $0.20 listing fee, a $5.10 label, $3.00 of Etsy Ads and a $20.00 partial
 refund with $1.30 of transaction fee credited back. Line 1 is $112.70
 (the $6.62 of tax Etsy remits is left out), line 2 $20.00, line 8 $3.00,
-line 10 $5.62, line 27a $5.10, leaving $78.98, the same figure the app's
+line 10 $5.62, line 27b $5.10, leaving $78.98, the same figure the app's
 own books test reaches. The new page,
 [Etsy taxes](https://marisstella.app/seller-books/etsy-taxes), quotes
 Etsy's fees article (read 2026-11-28: "$0.20 per listing" and "6.5% of
@@ -1646,7 +1646,7 @@ Depop's sales download (Selling Hub, Stats, Download sales) lists each
 sale's item price, the buyer's shipping, the USPS label, the sales tax, the
 Depop Payments, Depop and boosting fees, any refund, and the total paid to
 you. Seller Books reads it as two kinds of entry: the sale, with the label
-on line 27a, the processing and selling fees on line 10 and boosting on
+on line 27b, the processing and selling fees on line 10 and boosting on
 line 8 (it is paid promotion), and the refund as its own row on line 2.
 The two invented rows the importer is tested on:
 
@@ -1656,7 +1656,7 @@ The two invented rows the importer is tested on:
 | Chore coat | $95.00 | $0.00 | $12.40 | $3.95 | $0.00 | $78.65 | $95.00 |
 
 $97.60 was paid out, but line 1 is $122.00 (price plus the buyer's
-shipping). Line 8 takes $1.76, line 10 $5.24 and line 27a $17.40, which
+shipping). Line 8 takes $1.76, line 10 $5.24 and line 27b $17.40, which
 brings it back to $97.60 exactly; the $9.36 of sales tax is in neither
 figure. The coat's $95.00 refund then comes off on line 2. The download has
 no refund date, so the refund is booked on the sale date and the import

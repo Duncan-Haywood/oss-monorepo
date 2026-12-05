@@ -7,6 +7,20 @@ Added 2026-11-28 so `platform/ci/roadmap_claim.py seller-books` has a Next list 
 
 ## Done (recent)
 
+- Other expenses on line 27b (2026-12-02, line-27b-other-expenses): the worksheet, the year-end expense list,
+  the expense form's help, the docs and every site page put Part V's total (postage, subscriptions, small
+  equipment) on line 27a. That was the 2024 form's numbering. The 2025 and 2026 forms (irs.gov `f1040sc.pdf`
+  and `irs-prior/f1040sc--2025.pdf`, read 2026-12-02) and the 2025 instructions ("What's New": "Other expenses
+  (from line 48). The expense is now reported on line 27b") swap them: 27a is now the energy efficient
+  commercial buildings deduction (Form 7205), so a seller typing our "27a" into tax software would have
+  claimed a deduction that needs Form 7205. `otherExpensesLine(year)` in `schedule-c.ts` prints 27b for 2025
+  on and 27a for 2024 and earlier, in the worksheet (with a note on the line) and the year-end CSV's line
+  column; `test/unit/other-expenses-line.test.ts` checks 2024, 2025 and 2026. Site pages and the two reseller
+  posts say 27b (their examples are 2026); `/reseller-tax-software` and the eBay fee calculator's Schedule C
+  page say why. Not done: the other free tools that still say 27a are listed in
+  `docs/reports/2026-12-02-schedule-c-line-27b.md` (not this bet's code).
+
+
 - Last year's AGI as an amount (2026-12-01, prior-year-agi): closes the "prior-year AGI is still a checkbox"
   gap in the quarterly-estimated-tax-mfs entry. The estimated-tax page takes last year's AGI (Form 1040 line 11);
   `priorYearPercent` in `src/shared/estimated-tax.ts` sets the prior-year safe harbour at 110% when it is more
