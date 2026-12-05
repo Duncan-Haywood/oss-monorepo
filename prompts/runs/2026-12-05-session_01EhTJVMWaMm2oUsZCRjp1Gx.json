@@ -28,7 +28,7 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     {
       "what": "Pushed a test edit whose onTestFinished arrow returned VitestUtils; payapps CI typecheck went red. A local `pnpm -s typecheck` had run before that edit, not after.",
@@ -40,6 +40,10 @@
     {
       "file": "prompts/redteam.py",
       "issue": "`targets --under <dir>` without --probe prints only the last ~20 files plus a count, so a whole-directory listing needed several narrower calls; `targets --target X --probe 20 | tail -1` shows only the count line, the timing is on the line before."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "No guidance for required pull_request_target checks that never start (startup_failure, 0 jobs): since 2026-12-02 03:26 UTC risk-review / security gate fail at startup on every PR, merge returns 405 'Required status check risk-review is expected', and no PR has merged. Took ~15 min to find; the owner has been notified. Also check_site_fresh turns changed-ventures red on every venture PR while the Cloudflare token is expired (expired 2026-12-02 03:00 UTC)."
     }
   ],
   "deviations": [
@@ -60,7 +64,7 @@
     "docs/reports/2026-12-05-redteam-doubled-sign.md"
   ],
   "goal": null,
-  "notes": "Guard added: platform/ci/check_sign_toggle.py (ratchet, 27 known free tools). On its first run it found the toggle in payapps sov-import/schedule.ts and estimate-import.ts beyond the money.ts hit, both fixed here. Also found payapps worker tests red on main by date (Saturday filing, aged fixtures); fixed in the tests, product logic was right.",
+  "notes": "Guard added: platform/ci/check_sign_toggle.py (ratchet, 27 known free tools). On its first run it found the toggle in payapps sov-import/schedule.ts and estimate-import.ts beyond the money.ts hit, both fixed here. Also found payapps worker tests red on main by date (Saturday filing, aged fixtures); fixed in the tests, product logic was right. Not merged: required pull_request_target checks have failed at startup repo-wide since 2026-12-02; the owner was notified, along with the expired Cloudflare deploy token. PR #21609 is green otherwise (changed-ventures is red only from check_site_fresh).",
   "corrections": [],
   "redteam": {
     "campaigns": [
