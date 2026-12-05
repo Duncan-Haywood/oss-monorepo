@@ -197,6 +197,22 @@ class CampaignTest(unittest.TestCase):
         (unit / "b.test.ts").write_text('import { b } from "@src/b";\n')
         self.assertEqual(redteam.suite_for(app / "src" / "b.ts", self.repo)[0][-1:],
                          ["test/unit/b.test.ts"])
+        # A whole-tree scan reads each app's test files once (perf 2026-12-02: re-reading
+        # them per source file cost 22 s); outside one, a new importer is seen at once.
+        reads = []
+        real = Path.read_text
+        def counting(p, *a, **k):
+            reads.append(p)
+            return real(p, *a, **k)
+        with mock.patch.object(Path, "read_text", counting), redteam._scan_cache():
+            for name in ("a.ts", "b.ts", "a.ts"):
+                redteam.suite_for(app / "src" / name, self.repo)
+        tests_read = [p for p in reads if ".test." in p.name]
+        self.assertEqual(len(tests_read), len(set(tests_read)))
+        self.assertIsNone(redteam._SCAN_CACHE)
+        (unit / "i.test.ts").write_text('import { b } from "@src/b";\n')
+        self.assertEqual(redteam.suite_for(app / "src" / "b.ts", self.repo)[0][-2:],
+                         ["test/unit/b.test.ts", "test/unit/i.test.ts"])
 
     def test_typescript_declarations_are_not_mutated(self):
         ts = "export type N = Array<1>;\ninterface P { n: 1 }\nexport const g = (a: number) => a > 2;\n"
