@@ -28,7 +28,7 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": null,
+  "ci_failures_before_green": 1,
   "review_findings": null,
   "tests_added": 0,
   "outcome": "success",
@@ -40,6 +40,10 @@
     {
       "what": "Simulating a renderer crash with goto('chrome://crash') was not faithful, and awaiting CDP Page.crash hung the test",
       "fix": "fire Page.crash without awaiting"
+    },
+    {
+      "what": "Live site deploy failing ~77 h: Cloudflare API token rejected (code 9109) in priv-portfolio-pages deploy-cloudflare",
+      "fix": "owner notified; needs a new CLOUDFLARE_API_TOKEN secret"
     }
   ],
   "integrity_issues": [],
@@ -75,6 +79,12 @@
       "why": "no post in docs/posts: a CI-internal fix with no reader-facing result yet",
       "did": "history note only",
       "result": null
+    },
+    {
+      "file": ".github/prompts/verify-and-merge.md",
+      "why": "changed-ventures was red only on check_site_fresh.py: the live site is 77.5 h stale because priv-portfolio-pages deploy-cloudflare fails with 'Invalid access token [code: 9109]' (owner's CLOUDFLARE_API_TOKEN); unrelated to this diff (0 venture suites touched)",
+      "did": "merged with land_pr.py merge --allow-red changed-ventures; notified the owner about the token",
+      "result": "merged"
     }
   ],
   "writeups": [
