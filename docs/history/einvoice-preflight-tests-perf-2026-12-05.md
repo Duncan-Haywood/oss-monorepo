@@ -87,14 +87,15 @@ lines). That ratio is how much the files overlapped:
 |---|---|---:|---:|---:|
 | eight runs before this PR | 3 (default) | 97 to 169 s | 142 to 273 s | 1.44 to 1.72 |
 | this PR, split + `$(nproc)` (two pushes) | 4 | 159, 160 s | 364, 367 s | 2.29, 2.30 |
+| this PR, split only (final head) | 3 (default) | **97 s** | 162 s | **1.68** |
 
 The fourth worker raised the overlap from about 1.45 to 2.3, but each test took about
 as much longer. On a runner whose base speed matched the slowest baseline run (159 s,
 ratio 1.72), wall time was unchanged. The runner's four vCPUs evidently do not behave
-like the container's four cores. So the flag is reverted. The split stays: it only
-changes which tests share a file, and with three workers it no longer leaves one file
-running alone at the end. Its own CI effect is lost in the noise above. Locally it was
-about 124 to 114 s at the default concurrency.
+like the container's four cores. So the flag is reverted. The split stays, and on the final head it shows in CI: at the
+default concurrency the files overlapped 1.68 times instead of about 1.45. At the same
+runner speed that is about 14% less wall time (sum of 162 s run in 97 s, where the
+baseline needed about 112 s for that much work). Locally it was about 124 to 114 s.
 
 ## Not changed, ranked for the next run
 

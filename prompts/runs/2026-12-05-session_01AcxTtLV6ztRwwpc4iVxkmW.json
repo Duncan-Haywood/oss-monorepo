@@ -26,7 +26,7 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 0,
@@ -39,6 +39,10 @@
     {
       "what": "A quick `ls` of ventures/einvoice-preflight printed ~800 file names into context.",
       "cost": "context"
+    },
+    {
+      "what": "Merge refused (HTTP 405): required risk-review/security-scan/adversarial-gate never report; every pull_request_target run ends in startup_failure since 2026-12-02 (PR #21621). Owner step; PR left ready to land when gates run.",
+      "cost": "run cannot merge"
     }
   ],
   "integrity_issues": [],
@@ -53,7 +57,7 @@
       "file": ".github/prompts/land-your-work.md",
       "why": "changed-ventures was red only on check_site_fresh.py (live site 77.5 h stale: Cloudflare token rejected, an owner step documented in PR #21621, PR #21608 and others); all 3 venture suites in that job passed, so merged with --allow-red changed-ventures.",
       "did": "--allow-red changed-ventures",
-      "result": null
+      "result": "merge still blocked by the separate gate outage"
     }
   ],
   "writeups": [
@@ -61,7 +65,7 @@
     "docs/posts/2026-10-20-we-almost-rewrote-it-in-rust.md (section 2026-12-05)"
   ],
   "goal": "Shorter CI wait on the bet #3 product's PRs",
-  "notes": "Metric: wall time of `node --test` in ventures/einvoice-preflight (2,919 tests). CI reading before: ci_profile.py --runs 600 --steps 25, browser-test step median 114 s (6 runs). Cause: a per-file start/end timeline (--import hook) showed rules/rules.test.mjs (48-52 s) starting at 62 s and running alone to 114 s while every other file was done at 80 s. Kept: its last six claim tests moved verbatim into four rules-claims-*.test.mjs files (old and new test blocks identical as sets, checked by script). Local 4-core container, interleaved: default concurrency 3, before 120/129 s, after 115/108/119 s (~124 -> ~114 s); all runs 2919 tests, 0 fail, 17 skipped. Reverted: --test-concurrency=$(nproc). It won locally (split + c4: 102/100 s), but on GitHub's runner the two runs took 159/160 s, with the sum of per-test durations 364/367 s against 142-273 s for eight baseline runs (overlap ratio 2.3 against ~1.45): each test slowed by as much as the extra worker gained. CI's effect of the split alone is within runner noise (97-169 s for unchanged code). Engine is 76% of CPU; PR #21598 and PR #21614 are on it.",
+  "notes": "Metric: wall time of `node --test` in ventures/einvoice-preflight (2,919 tests). CI reading before: ci_profile.py --runs 600 --steps 25, browser-test step median 114 s (6 runs). Cause: a per-file start/end timeline (--import hook) showed rules/rules.test.mjs (48-52 s) starting at 62 s and running alone to 114 s while every other file was done at 80 s. Kept: its last six claim tests moved verbatim into four rules-claims-*.test.mjs files (old and new test blocks identical as sets, checked by script). Local 4-core container, interleaved: default concurrency 3, before 120/129 s, after 115/108/119 s (~124 -> ~114 s); all runs 2919 tests, 0 fail, 17 skipped. Reverted: --test-concurrency=$(nproc). It won locally (split + c4: 102/100 s), but on GitHub's runner the two runs took 159/160 s, with the sum of per-test durations 364/367 s against 142-273 s for eight baseline runs (overlap ratio 2.3 against ~1.45): each test slowed by as much as the extra worker gained. CI's effect of the split alone is within runner noise (97-169 s for unchanged code). Engine is 76% of CPU; PR #21598 and PR #21614 are on it. CI final head (split, default c3): browser-test node --test 97 s wall, 162 s summed test time, overlap 1.68 vs ~1.45 baseline (~14% less wall at equal runner speed).",
   "corrections": [],
   "redteam": null,
   "usage": {
