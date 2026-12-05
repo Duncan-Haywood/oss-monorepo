@@ -190,6 +190,9 @@ def suite_for(path: Path, repo: Path = REPO) -> tuple[list[str], Path] | None:
     if rel.startswith(EXCLUDED_PREFIXES) or path.name.startswith("test_") \
             or ".test." in path.name or "/tests/" in f"/{rel}":
         return None
+    copy = copy_check(path, repo)
+    if copy is not None:
+        return copy
     if path.suffix == ".ts":
         return _ts_suite(path, repo)
     lang = lang_of(path)
@@ -245,6 +248,39 @@ def suite_for(path: Path, repo: Path = REPO) -> tuple[list[str], Path] | None:
                 return [sys.executable, "-m", "unittest", test.stem], test.parent
         return None
     return None
+
+
+def sync_script(path: Path, repo: Path = REPO) -> Path | None:
+    """The `scripts/sync-<name>.mjs` that keeps `path` a byte copy, for a file in a
+    `vendor/<name>/` directory, or None.
+
+    payapps copies the residential takeoff into src/client/vendor/takeoff/ with
+    scripts/sync-takeoff.mjs, and CI's guard on that copy is the parity check
+    (`--check`, which takeoff-vendor-parity.test.ts calls). The venture's *.test.mjs
+    glob never reaches the copy, so a campaign on vendor/takeoff/roof.mjs read 8 of 8
+    mutants as escaped (2026-12-04) that CI would have failed."""
+    parts = path.resolve().relative_to(repo.resolve()).parts
+    if "vendor" not in parts[:-1]:
+        return None
+    i = len(parts) - 1 - parts[::-1].index("vendor")
+    if i + 2 >= len(parts):
+        return None
+    name = parts[i + 1]
+    for d in path.resolve().parents:
+        if d == repo.resolve() or repo.resolve() not in d.parents:
+            break
+        script = d / "scripts" / f"sync-{name}.mjs"
+        if script.is_file():
+            return script
+    return None
+
+
+def copy_check(path: Path, repo: Path = REPO) -> tuple[list[str], Path] | None:
+    """(argv, cwd) for a vendored copy's parity check: `node <sync script> --check`."""
+    script = sync_script(path, repo)
+    if script is None:
+        return None
+    return ["node", script.resolve().relative_to(repo.resolve()).as_posix(), "--check"], repo
 
 
 VENTURE_SCAN = (".mjs", ".js", ".cjs", ".ts", ".html")
@@ -436,6 +472,11 @@ def list_targets(repo: Path = REPO, under: str | None = None) -> list[Path]:
     out = []
     for rel in _tracked_under(repo, under):
         path = repo / rel
+        # A vendored byte copy is guarded only by its parity check, which fails on any
+        # edit at all: mutating it measures nothing about the tests, so the draw (and
+        # `targets`) points at the source instead. `--target` still reaches the copy.
+        if path.is_file() and sync_script(path, repo) is not None:
+            continue
         if path.is_file() and suite_for(path, repo) is not None:
             out.append(path)
     return out
