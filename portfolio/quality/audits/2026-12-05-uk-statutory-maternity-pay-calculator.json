@@ -1,0 +1,219 @@
+{
+  "date": "2026-12-05",
+  "subject": "ventures/uk-statutory-maternity-pay-calculator",
+  "stratum": "venture",
+  "seed": "2026-12-05-j-2eef",
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), see run record",
+  "status": "audited",
+  "professional": "a UK payroll specialist (CIPP-qualified) who runs SMP/SPP for small employers. They check first: the standard rate and LEL for the tax year the qualifying week and each pay week fall in, the qualifying-week and 26-week arithmetic at the Saturday boundary, the 90% figure and its rounding, what happens when the 39 weeks cross an April uprating, and whether the tool gives what they need to pay through payroll and reclaim on the EPS (92% / 103% Small Employers' Relief).",
+  "scores": {
+    "correctness": 3,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 3,
+    "claims": 2,
+    "fitness": 2,
+    "domain": 3
+  },
+  "evidence": {
+    "correctness": "Ran the shipped calc.mjs (scratchpad smp/run.mjs) and an independent Decimal recompute I wrote from the GOV.UK/HMRC rules (scratchpad smp/indep.py: QW = Sunday-start week 15 weeks before the EWC, 26 weeks ending with the QW with part weeks counting, AWE >= LEL in force at the end of the QW, 6 weeks at 90% AWE then min(standard, 90%) for 33, rate by pay-week start date) on 11 inputs the tests do not use. Network note: www.gov.uk, cipp.org.uk and litrg.org.uk did not resolve from this session (getaddrinfo ENOTFOUND); WebSearch worked. The 2026/27 figures (SMP/SPP standard GBP 194.32, LEL GBP 129) are confirmed by web-search results citing CIPP (1 Dec 2025), Moorepay, Cintra and Xero; the 2024/25 (GBP 184.03, LEL GBP 123) and 2025/26 (GBP 187.18, LEL GBP 125) figures are from the auditor's knowledge of the GOV.UK rate tables, not fetched. Agree exactly: EWC 2027-03-10 / AWE 650.50 / employed 2026-01-01 -> QW 2026-11-22, start 2026-12-20, 6 x 585.45 + 33 x 194.32 = 9,925.26; AWE exactly 129 eligible, 128.99 not; employment start Sat 2025-12-27 eligible, Sun 2025-12-28 not (QW 2026-06-14); AWE 300 -> 8,032.56; the page example (520/wk, due 2026-11-20) 6 x 468 + 33 x 194.32 = 9,220.56. Disagree: (1) any date before 6 April 2025 silently uses 2025/26 rates (rateAt falls back to RATES[0]): EWC 2025-07-15, AWE 124 -> tool 'not eligible, LEL 125' where the QW ends 2025-04-05 under the 2024/25 LEL of 123 (eligible, 4,352.40); EWC 2025-05-01, AWE 400 -> tool 8,336.94 vs 8,330.64 (two weeks before 6 April 2025 at 184.03, not 187.18). (2) 90% AWE uses round-half-up: AWE 500.06 -> 450.05/wk, where HMRC practice (as I recall it, not fetched) is to round a fraction of a penny up -> 450.06; total 9,112.86 vs 9,112.92. Current-year main path right, so 3, not 4.",
+    "completeness": "Claimed features walked in Playwright (chromium, page served via page.route, 375px width): qualifying week, 26-week test, LEL test, 39-week schedule with April uprating, 2-week SPP, eligibility verdict, weekly and total pay, downloadable text summary (uk-smp-check.txt downloaded), print button, example loader, clear, opt-out, error on bad input ('abc' -> error message, report hidden). All worked; no console errors; no horizontal scroll. Partial: the 'week-by-week' schedule is shown as grouped phase rows with no per-week dates (README.md:3, index.html:52).",
+    "verification": "node --test in the subject: 34 tests, 34 pass, 0.06 s. quality_mutate.py: 4 mutants, 1 caught. Survived: earningsOk '>=' -> '>' (calc.mjs:83, the LEL boundary is untested), the 2026/27 LEL constant 129 -> 128 (calc.mjs:18), the leave-after-birth check ewc+1 -> ewc+8 (calc.mjs:96). Caught: earliest start 11 -> 12 weeks (calc.mjs:75). Tests are hand-written by the author against their own beliefs; no external fixture.",
+    "craft": "Read calc.mjs (151 lines), index.html (163), usage.mjs, calc.test.mjs, page.test.mjs. Clean pure module, calendar-day integers avoid DST bugs, strict ISO parsing rejects 2026-02-30, input accepts '£1,200'. Defects: rateAt silently returns the first table row for any earlier date (calc.mjs:43-47) instead of refusing or warning; SPP is priced from the mother's AWE and a default start (Sunday of the EWC week) that is usually before the birth without a finding (calc.mjs:121). No dead code.",
+    "claims": "Checked: 'qualifying week, 26-week and earnings tests' backed (calc.mjs:73-84); '39-week schedule with April uprating' backed (calc.mjs:101-115); '2-week SPP' backed; 'nothing is uploaded' backed (no fetch in index.html/usage.mjs; usage counted only in localStorage, verified in Playwright: {example_loaded:1, analysis_run:1, summary_downloaded:1}); disclaimer present (index.html:53, 108; summary text). Unbacked or overstated: README.md:7 'knows ... exactly what to pay each week' (no per-week dates, no per-pay-period amounts, 1p rounding gap, wrong for pre-April-2025 dates); 'week-by-week' schedule is grouped rows; calc.mjs:115 finding says the next uprating 'was not available' while proposed 2027/28 rates were announced 11 Nov 2026 (GBP 201.11 per one web-search result, not confirmed on GOV.UK from here). VENTURE.yaml and calc.mjs header still say rates were 'written from memory'; the 2026/27 figures happen to be right.",
+    "fitness": "Walked a CIPP payroll job: due 2027-03-10, 650.50/wk. The tool gives eligibility, QW, start, 6 x 585.45 and 33 x 194.32, total. Missing for the real job: what is recoverable from HMRC (92%, or 103% under Small Employers' Relief at <= GBP 45,000 Class 1 NICs) for the EPS; amounts per monthly/weekly pay period (SMP weeks do not align with pay periods); the 2027/28 rate for weeks from April 2027 (every baby due from now has weeks there); AWE built from payslips. A small employer can confirm eligibility and a ballpark; a payroll specialist would still do the payroll work elsewhere.",
+    "domain": "Compared against GOV.UK employer SMP guidance / HMRC Statutory Payments Manual as I know it (fetch blocked): QW, 26-week rule with part weeks, LEL at the QW, 11-week earliest start, 6 + 33 week structure, SPP same tests and 2 weeks within 52 weeks of birth all match. Departures: round-half-up on 90% AWE (HMRC rounds fractions of a penny up, from memory); no coverage of tax years before 2025/26; uprating boundary taken as 6 April for SMP weeks (I could not verify whether the statutory-pay uprating takes effect from the first Sunday in April, 5 April 2026, so not filed); no recovery rules. Sound on the core method."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "Full schedule, EWC 2027-03-10, AWE 650.50, employed 2026-01-01",
+      "method": "independent Decimal recompute (smp/indep.py) from GOV.UK rules; 2026/27 rate 194.32 / LEL 129 confirmed via web search (CIPP, Moorepay)",
+      "command": "cd /tmp/claude-0/-home-user-oss-monorepo/93b115b5-8b32-52f1-87db-5402803bf3a4/scratchpad/smp && C='[{\"ewc\":\"2027-03-10\",\"awe\":\"650.50\",\"emp\":\"2026-01-01\"}]' && python3 indep.py \"$C\" && node run.mjs \"$C\"",
+      "expected": "QW 2026-11-22, start 2026-12-20, 585.45 x6, 194.32 x33, total 9925.26",
+      "observed": "same",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "LEL boundary 2026/27: AWE 129 vs 128.99, and 26-week Saturday boundary (start 2025-12-27 vs 2025-12-28, EWC 2026-09-30)",
+      "method": "independent recompute, LEL 129 per web-search sources; ERA 1996 s.212 part-week rule",
+      "command": "cd /tmp/claude-0/-home-user-oss-monorepo/93b115b5-8b32-52f1-87db-5402803bf3a4/scratchpad/smp && C='[{\"ewc\":\"2026-09-30\",\"awe\":\"129\",\"emp\":\"2025-12-13\"},{\"ewc\":\"2026-09-30\",\"awe\":\"128.99\",\"emp\":\"2025-12-13\"},{\"ewc\":\"2026-09-30\",\"awe\":\"300\",\"emp\":\"2025-12-27\"},{\"ewc\":\"2026-09-30\",\"awe\":\"300\",\"emp\":\"2025-12-28\"}]' && python3 indep.py \"$C\" && node run.mjs \"$C\"",
+      "expected": "129 eligible, 128.99 not; 12-27 eligible, 12-28 not",
+      "observed": "same",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Due date 2025-07-15, AWE 124: LEL at a QW ending 2025-04-05",
+      "method": "GOV.UK rates 2024/25 LEL GBP 123 (auditor knowledge, not fetched)",
+      "command": "cd /tmp/claude-0/-home-user-oss-monorepo/93b115b5-8b32-52f1-87db-5402803bf3a4/scratchpad/smp && C='[{\"ewc\":\"2025-07-15\",\"awe\":\"124\",\"emp\":\"2023-01-01\"}]' && python3 indep.py \"$C\" && node run.mjs \"$C\"",
+      "expected": "eligible, 4352.40",
+      "observed": "not eligible, LEL shown as 125",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Due date 2025-05-01, AWE 400: weeks 7-8 before 6 April 2025",
+      "method": "GOV.UK 2024/25 SMP standard rate GBP 184.03 (auditor knowledge)",
+      "command": "cd /tmp/claude-0/-home-user-oss-monorepo/93b115b5-8b32-52f1-87db-5402803bf3a4/scratchpad/smp && C='[{\"ewc\":\"2025-05-01\",\"awe\":\"400\",\"emp\":\"2023-01-01\"}]' && python3 indep.py \"$C\" && node run.mjs \"$C\"",
+      "expected": "8330.64 (weeks 7-8 at 184.03)",
+      "observed": "8336.94 (all at 187.18)",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "90% AWE rounding, AWE 500.06",
+      "method": "HMRC practice of rounding a fraction of a penny up (auditor recollection; not fetched)",
+      "command": "cd /tmp/claude-0/-home-user-oss-monorepo/93b115b5-8b32-52f1-87db-5402803bf3a4/scratchpad/smp && C='[{\"ewc\":\"2026-12-24\",\"awe\":\"500.06\",\"emp\":\"2020-05-01\"}]' && python3 indep.py \"$C\" && node run.mjs \"$C\"",
+      "expected": "450.06/wk, total 9112.92",
+      "observed": "450.05/wk, total 9112.86",
+      "result": "partial"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Page example (due 2026-11-20, 520/wk, leave 2026-10-26)",
+      "method": "hand: 6 x 468.00 + 33 x 194.32",
+      "command": "NODE_PATH=$(npm root -g) node /tmp/claude-0/-home-user-oss-monorepo/93b115b5-8b32-52f1-87db-5402803bf3a4/scratchpad/smp/pw.cjs",
+      "expected": "9220.56, 468.00 to start",
+      "observed": "9220.56, 468.00 to start",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "Page loads, calculates, downloads summary, rejects bad input, no console errors, no horizontal scroll at 375px",
+      "method": "Playwright chromium with page.route",
+      "command": "NODE_PATH=$(npm root -g) node /tmp/claude-0/-home-user-oss-monorepo/93b115b5-8b32-52f1-87db-5402803bf3a4/scratchpad/smp/pw.cjs",
+      "expected": "all work",
+      "observed": "all work",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "Usage tracking and disclaimer present",
+      "method": "Playwright localStorage read; index.html:53,108",
+      "command": "NODE_PATH=$(npm root -g) node /tmp/claude-0/-home-user-oss-monorepo/93b115b5-8b32-52f1-87db-5402803bf3a4/scratchpad/smp/pw.cjs",
+      "expected": "local counters, no network, disclaimer",
+      "observed": "{example_loaded:1,analysis_run:1,summary_downloaded:1}; disclaimer in header, footer and summary",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "README 'exactly what to pay each week' / 'week-by-week schedule'",
+      "method": "compare with rendered table and calc.mjs",
+      "command": "NODE_PATH=$(npm root -g) node /tmp/claude-0/-home-user-oss-monorepo/93b115b5-8b32-52f1-87db-5402803bf3a4/scratchpad/smp/pw.cjs",
+      "expected": "per-week dated schedule",
+      "observed": "grouped phase rows, no dates",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "Finding 'next uprating was not available' for weeks from April 2027",
+      "method": "web search: proposed 2027/28 rates announced 11 Nov 2026 (GBP 201.11, one secondary source)",
+      "command": "WebSearch 'statutory maternity pay 2026 to 2027 weekly rate'",
+      "expected": "use or cite the announced proposed rate",
+      "observed": "2026/27 rate carried forward with a stale note",
+      "result": "partial"
+    },
+    {
+      "dimension": "verification",
+      "what": "Test suite",
+      "method": "node --test",
+      "command": "cd ventures/uk-statutory-maternity-pay-calculator && node --test",
+      "expected": "pass",
+      "observed": "34/34 pass",
+      "result": "pass"
+    },
+    {
+      "dimension": "fitness",
+      "what": "Employer recovery (92% / 103% SER) for the EPS",
+      "method": "HMRC rule: 92%, or 103% if Class 1 NICs <= GBP 45,000",
+      "command": "grep -n 'recover\\|92\\|103' ventures/uk-statutory-maternity-pay-calculator/calc.mjs",
+      "expected": "recoverable amount",
+      "observed": "not modelled",
+      "result": "fail"
+    }
+  ],
+  "mutations": [
+    {
+      "where": "calc.mjs:83",
+      "change": "const earningsOk = awe >= qwRate.lel; -> const earningsOk = awe > qwRate.lel;",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:75",
+      "change": "const earliestStart = ewcWeek - 11 * 7; -> const earliestStart = ewcWeek - 12 * 7;",
+      "caught": true,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:96",
+      "change": "if (leave !== null && leave > ewc + 1) -> if (leave !== null && leave > ewc + 8)",
+      "caught": false,
+      "test_cmd": "node --test"
+    },
+    {
+      "where": "calc.mjs:18",
+      "change": "lel: 129, -> lel: 128,",
+      "caught": false,
+      "test_cmd": "node --test"
+    }
+  ],
+  "defects": [
+    {
+      "severity": "medium",
+      "what": "Dates before 6 April 2025 silently use 2025/26 rates (rateAt falls back to RATES[0]): a QW ending 2025-04-05 tests AWE 124 against LEL 125 instead of 123 and wrongly says not eligible; pay weeks before 6 April 2025 get 187.18 instead of 184.03. No warning or refusal.",
+      "where": "ventures/uk-statutory-maternity-pay-calculator/calc.mjs:43",
+      "category": "source-data",
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21656"
+    },
+    {
+      "severity": "low",
+      "what": "90% of AWE rounded half-up (r2) rather than up to the next penny as HMRC practice requires (auditor recollection, not fetched): AWE 500.06 gives 450.05/wk not 450.06, 6p short over 6 weeks.",
+      "where": "ventures/uk-statutory-maternity-pay-calculator/calc.mjs:107",
+      "category": "domain-rule",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "Weeks from 6 April 2027 carry the 2026/27 rate with a note that the next uprating 'was not available', but proposed 2027/28 rates were announced 11 Nov 2026 (GBP 201.11 per a web-search result; not confirmed on GOV.UK from this session). Every baby due from now has weeks there, so totals understate.",
+      "where": "ventures/uk-statutory-maternity-pay-calculator/calc.mjs:115",
+      "category": "source-data",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "Tests miss the LEL boundary and the LEL constant: '>=' -> '>' and LEL 129 -> 128 both survive; the leave-after-birth check survives a 7-day shift.",
+      "where": "ventures/uk-statutory-maternity-pay-calculator/calc.test.mjs:59",
+      "category": "untested-core",
+      "origin": "tests"
+    },
+    {
+      "severity": "medium",
+      "what": "README claims a user 'knows ... exactly what to pay each week' and a 'week-by-week' schedule; the page shows grouped phase rows with no dates per SMP week and nothing per pay period.",
+      "where": "ventures/uk-statutory-maternity-pay-calculator/README.md:7",
+      "category": "overclaim",
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21656"
+    },
+    {
+      "severity": "medium",
+      "what": "No employer recovery figure (92%, or 103% under Small Employers' Relief at <= GBP 45,000 Class 1 NICs), which a payroll specialist needs for the EPS.",
+      "where": "ventures/uk-statutory-maternity-pay-calculator/calc.mjs:132",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "SPP is priced from the mother's AWE and, with no start given, from the Sunday of the EWC week, which is before the due date and before any birth, without the 'starts on or after birth' finding the explicit-date path gives.",
+      "where": "ventures/uk-statutory-maternity-pay-calculator/calc.mjs:121",
+      "category": "logic-error",
+      "origin": "implementation"
+    }
+  ],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21656"],
+  "verdict": "A tidy, private SMP checker whose current-year arithmetic is right: 7 of 11 independent recomputes (QW, 26-week Saturday boundary, LEL 129 boundary, 6 x 90% + 33 x min(194.32, 90%)) match exactly, and the 2026/27 rates written 'from memory' are confirmed by web-search results. It misses the bar on claims (2: 'exactly what to pay each week' for a grouped, undated table; a stale 'next uprating not available' note) and verification (2: 3 of 4 seeded mutants survive, including the LEL comparison and constant). Dates before 6 April 2025 silently get 2025/26 rates (wrong eligibility at AWE 124), 90% AWE rounds half-up rather than up (1p/week), and there is no 92%/103% recovery figure, so a CIPP payroll specialist would use it to confirm eligibility but not to run the payroll or the EPS. GOV.UK could not be fetched from this session; rates for 2024/25-2025/26, the rounding rule and the April effective day are from the auditor's knowledge and say so."
+}

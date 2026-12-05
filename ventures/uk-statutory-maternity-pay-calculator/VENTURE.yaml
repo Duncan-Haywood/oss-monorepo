@@ -10,7 +10,7 @@ owner: duncan
 #
 # Path to revenue (payment rails stay off): lead magnet; GitHub Sponsors. Not built: AWE builder from payslips, adoption and shared parental pay, payroll export, behind an env-var switch.
 #
-# Liability: rates written from memory without network access (2025/26 standard GBP 187.18, LEL 125; 2026/27 standard GBP 194.32, LEL 129); every result names GOV.UK as the source to verify and carries no-warranty and not-payroll-advice clauses, and says what it does not decide (AWE calculation, Maternity Allowance, contractual schemes). Ethical risk is underpaying an employee; mitigated by the verify line.
+# Liability: rates written from memory without network access (2024/25 standard GBP 184.03, LEL 123, added in quality round 150; 2025/26 standard GBP 187.18, LEL 125; 2026/27 standard GBP 194.32, LEL 129); every result names GOV.UK as the source to verify and carries no-warranty and not-payroll-advice clauses, and says what it does not decide (AWE calculation, Maternity Allowance, contractual schemes). Ethical risk is underpaying an employee; mitigated by the verify line.
 hypotheses:
   - claim: >-
       UK small employers and bookkeepers unsure what SMP they owe, or whether the employee qualifies, will use a free private calculator and download the result.

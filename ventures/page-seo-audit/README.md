@@ -32,6 +32,10 @@ Exit 0 ok, 1 below `--min-score`, 2 unreadable input. Zero dependencies, Node 18
 Reads one page's markup only. It cannot see rendering, speed, backlinks, rankings or content quality, so a perfect score is
 not a ranking guarantee. Relative canonical URLs are flagged because engines expect absolute ones.
 
+## Known gaps
+
+From [quality audit round 150](../../portfolio/quality/audits/2026-12-05-page-seo-audit.json): URL mode ignores the HTTP status and `X-Robots-Tag`; a non-numeric `--min-score` turns the gate off; an inline SVG `<title>` counts as a second page title; canonical and robots tags are read outside `<head>`; two identical canonicals score as conflicting; the scoring weights and grade cut-offs are untested.
+
 ## Files
 
 `analyze.mjs` (engine, shared by page and CLI), `cli.mjs`, `index.html`, `seo-checklist-for-a-single-page.html`,

@@ -14,6 +14,9 @@
 // Dates are calendar days (UTC), never timestamps.
 
 export const RATES = [
+  // 2024/25 added in quality round 150: due dates before mid-2025 have a
+  // qualifying week before 6 April 2025 and were tested against LEL 125.
+  { from: Date.UTC(2024, 3, 6) / 86400000, standard: 184.03, lel: 123, label: "2024/25" },
   { from: Date.UTC(2025, 3, 6) / 86400000, standard: 187.18, lel: 125, label: "2025/26" },
   { from: Date.UTC(2026, 3, 6) / 86400000, standard: 194.32, lel: 129, label: "2026/27" },
 ];

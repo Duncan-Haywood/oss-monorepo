@@ -120,3 +120,14 @@ test("a character reference past U+10FFFF in a stranger's page becomes U+FFFD in
   assert.equal(parse("<title>Hi &#99999999; &#x110000; &#233;</title>").title, "Hi \uFFFD \uFFFD é");
   assert.doesNotThrow(() => audit("<html><head><title>&#99999999;</title></head><body><h1>x</h1></body></html>"));
 });
+
+// Quality round 150: googlebot meta, robots "none" and a second robots meta
+// all de-index a page in Google, and each scored 100/A before.
+test("noindex in a googlebot meta, robots none or a second robots meta is critical", () => {
+  const page = (x) => `<html lang="en"><head><title>A decent page title that is long enough</title>${x}</head><body><h1>x</h1><p>hi</p></body></html>`;
+  for (const x of ['<meta name="googlebot" content="noindex">', '<meta name="robots" content="none">',
+    '<meta name="robots" content="index"><meta name="robots" content="noindex">']) {
+    assert.ok(audit(page(x)).findings.some((f) => f.id === "noindex"), x);
+  }
+  assert.ok(!audit(page('<meta name="bingbot" content="noindex">')).findings.some((f) => f.id === "noindex"));
+});
