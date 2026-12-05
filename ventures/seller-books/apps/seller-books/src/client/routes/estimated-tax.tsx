@@ -20,6 +20,7 @@ import {
   type Saved,
   toSaved,
 } from "../lib/estimate-figures";
+import { CaliforniaCard } from "./ca-estimate-card";
 import { useOrgId } from "./org";
 import { ErrorText, useMe } from "./public";
 
@@ -45,6 +46,7 @@ interface Estimate {
   bracketsOnFile: boolean;
   projectedProfit: number | null;
   projected: {
+    agi: number;
     se: { tax: number };
     incomeTax: number;
     addlMedicare: number;
@@ -270,8 +272,8 @@ export function EstimatedTaxPage() {
         </label>
       </div>
       <p className="rounded-md border border-accent-100 bg-accent-100/50 p-3 text-sm text-accent-700">
-        {e?.disclaimer ?? "Estimate only: not tax advice and not a filing."} Federal only; your
-        state may want its own payments.{" "}
+        {e?.disclaimer ?? "Estimate only: not tax advice and not a filing."} Federal, with
+        California's Form 540-ES below; other states may want their own payments.{" "}
         {savesToShop
           ? "The figures you type here are saved to this shop, for its owner and admins only."
           : "The figures you type here stay in this browser: only the shop's owner and admins can save them to the shop."}
@@ -535,6 +537,13 @@ export function EstimatedTaxPage() {
               {w}
             </p>
           ))}
+          <CaliforniaCard
+            orgId={orgId}
+            year={e.year}
+            filing={inputs.filing}
+            federalAgi={e.projected?.agi ?? null}
+            asOf={e.asOf}
+          />
         </>
       )}
     </div>
