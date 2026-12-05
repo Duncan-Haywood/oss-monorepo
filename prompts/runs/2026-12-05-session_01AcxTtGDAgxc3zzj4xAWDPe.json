@@ -53,7 +53,7 @@
     "docs/history/auth-resend-floor-tests-perf-2026-12-05.md"
   ],
   "goal": null,
-  "notes": "Metric: wall time of the auth-email 'resends are rate-limited' worker test (vitest --reporter=verbose, one run each). Before 2049 ms (jobshop-quote; the cause is a fixed 4x500 ms Better Auth setTimeout pad, so ~2 s in all four suites). After 549 / 546 / 549 / 563 ms (jobshop-quote / payapps / cmmc / seller-books). Saves ~1.5 s test time per suite, 6 s total; also pins the 500 ms anti-enumeration floor (mutation-tested). Pre-existing: payapps digest.test.ts and ga-affidavit.test.ts fail on main on 2026-12-05 (date-dependent). Also fixed main-red jobshop-site catalogue-export staleness (two pages merged side by side, PRs 21208/21234; pnpm export:catalogue, +2 links).",
+  "notes": "Metric: wall time of the auth-email 'resends are rate-limited' worker test (vitest --reporter=verbose, one run each). Before 2049 ms (jobshop-quote; the cause is a fixed 4x500 ms Better Auth setTimeout pad, so ~2 s in all four suites). After 549 / 546 / 549 / 563 ms (jobshop-quote / payapps / cmmc / seller-books). Saves ~1.5 s test time per suite, 6 s total; also pins the 500 ms anti-enumeration floor (mutation-tested). Pre-existing: payapps digest.test.ts and ga-affidavit.test.ts fail on main on 2026-12-05 (date-dependent). Also fixed main-red jobshop-site catalogue-export staleness (two pages merged side by side, PRs 21208/21234; pnpm export:catalogue, +2 links). Also fixed payapps digest/ga-affidavit tests red on main since the calendar passed their fixed week (pinned Date to 2026-11-23; payapps worker 799/799 shuffled).",
   "corrections": [],
   "redteam": null,
   "usage": {

@@ -65,3 +65,14 @@ workers at once); the lasting part is the pinned floor.
    (quickbooks, quickbooks-batch, shop-load all start at 1.4 to 1.8 s, later files at 0.1 to
    0.3 s). Paid once per worker; `--experimental.importDurations.print` would say what is in it.
 3. `quickbooks-batch.test.ts` tests take ~300 ms each, flat; probably quote set-up per test.
+
+## Fixed on the way (main was red)
+
+CI on this PR turned up two failures that were red on main for every PR, and both are fixed here:
+
+- **jobshop-site `catalogue-export`**: PRs #21208 and #21234 landed side by side, and neither
+  export listed the other page. `pnpm export:catalogue` added the two links.
+- **payapps `digest.test.ts` / `ga-affidavit.test.ts`** (item 1 above): the Worker's
+  `ctx.now()` is `new Date()`, but the tests' dates were fixed for the week of 2026-11-23. Each
+  test now pins `Date` (only `Date`, timers stay real) to 2026-11-23T15:00Z and restores it in
+  `afterEach`. Full payapps worker suite, shuffled: 799/799.
