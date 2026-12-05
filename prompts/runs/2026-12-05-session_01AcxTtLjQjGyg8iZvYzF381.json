@@ -66,7 +66,7 @@
     "ventures/payapps/apps/payapps/ROADMAP.md (Done entry)"
   ],
   "goal": null,
-  "notes": "Explore idea: close state coverage gaps in PayApps' public-job bond claim rules (bet #1). Mississippi added from Legislature bill texts reprinting \u00a7\u00a7 31-5-51, 31-5-53; TN, AR unreachable on official hosts. Security queue: 90 alerts all claimed (exit 3). Ideas inbox empty.",
+  "notes": "Explore idea: close state coverage gaps in PayApps' public-job bond claim rules (bet #1). Mississippi added from Legislature bill texts reprinting §§ 31-5-51, 31-5-53; TN, AR unreachable on official hosts. Security queue: 90 alerts all claimed (exit 3). Ideas inbox empty. Also fixed two calendar-dependent payapps worker tests (ga-affidavit weekend copy date, digest real-clock preview) that failed on main and turned every payapps PR red.",
   "corrections": [],
   "redteam": null,
   "usage": {
