@@ -443,6 +443,22 @@ A new test fails if the code starts looking for a file the checkout leaves
 out, so the shortcut cannot quietly skip a tool. Notes:
 [`docs/history/ci-perf-2026-12-01-sibling-links-sparse.md`](/docs/history/ci-perf-2026-12-01-sibling-links-sparse.md).
 
+## 2026-12-04: a pond sizer that could skip half its square roots
+
+The [stormwater detention sizer](/ventures/stormwater-detention-sizer/) sizes
+an outlet by routing a storm through the pond about 85 times, and each of the
+~1,000 steps per route finds the water level by halving an interval some 55
+times. Every halving computed the outlet's flow, which needs a square root
+and a power. But the halving only asks one yes/no question: is the water
+level too low? Whenever the pond's storage alone already answers "no", the
+outlet flow (which is never negative) cannot change the answer, so it is now
+skipped there. Searches that have already overshot their target also stop
+early. One sizing went from 338 ms to 143 ms, and the result is the same to
+the last bit on 400 random pond designs. A faster formula for the power was
+tempting (it halved the time on its own), but it changed the last digit on a
+quarter of inputs, so it stayed out. Notes:
+[`docs/history/stormwater-detention-tests-perf-2026-12-04.md`](/docs/history/stormwater-detention-tests-perf-2026-12-04.md).
+
 ## The general lesson
 
 "Rewrite it in Rust" assumes the time goes into your own code, running

@@ -236,7 +236,20 @@ export function outletFlow(h, outlet) {
 // the steps (10,000 of 11,000 for a 200 x 100 ft basin), so this is where
 // their time went (docs/history/stormwater-detention-tests-perf-2026-12-01.md;
 // detention.test.mjs pins the peak against the full route).
-export function route(inflow, dtMin, storage, outflow, { maxStage = 1e4, drainSteps = 20000, peakOnly = false } = {}) {
+//
+// `stopAbove` (peakOnly only) returns as soon as the running peak passes it.
+// The searches compare the peak with their target (< and <=), and a running
+// maximum that has passed the target stays past it, so both answers are the
+// same. The returned peak is then a lower bound, not the peak, so a caller
+// that prints it passes no stopAbove. The routes that overshoot (about half of
+// each bisection) stop on the rising limb instead of at the end of the storm.
+//
+// Each stage bisection asks only for the sign of
+// f(x) = 2 S(x)/dt + O(x) - rhs. When 2 S(x)/dt alone is already >= rhs, f is
+// >= 0 whatever O(x) >= 0 adds (rounding is monotone), so outflow(x), the
+// costly half (a pow and a sqrt), is skipped there with the same branch taken
+// (docs/history/stormwater-detention-tests-perf-2026-12-04.md).
+export function route(inflow, dtMin, storage, outflow, { maxStage = 1e4, drainSteps = 20000, peakOnly = false, stopAbove = Infinity } = {}) {
   const dt = dtMin * 60;
   const stages = [0], outs = [0];
   let h = 0, o = 0, s = 0, peakOut = 0, peakStage = 0;
@@ -246,13 +259,17 @@ export function route(inflow, dtMin, storage, outflow, { maxStage = 1e4, drainSt
     const iNow = k < inflow.length ? inflow[k] : 0;
     const rhs = prevIn + iNow + (2 * s) / dt - o;
     let lo = 0, hi = Math.max(1, h * 2);
-    const f = (x) => (2 * storage(x)) / dt + outflow(x) - rhs;
-    while (f(hi) < 0) { hi *= 2; if (hi > maxStage) break; }
+    // below(x) is f(x) < 0 for f(x) = (2 * storage(x)) / dt + outflow(x) - rhs
+    const below = (x) => {
+      const a = (2 * storage(x)) / dt;
+      return a < rhs && a + outflow(x) - rhs < 0;
+    };
+    while (below(hi)) { hi *= 2; if (hi > maxStage) break; }
     for (let it = 0; it < 80; it++) {
       const mid = (lo + hi) / 2;
       // Once an iteration leaves lo and hi as they were, every later one
       // computes the same mid and does the same: stop, the answer is the same.
-      if (f(mid) < 0) { if (lo === mid) break; lo = mid; } else { if (hi === mid) break; hi = mid; }
+      if (below(mid)) { if (lo === mid) break; lo = mid; } else { if (hi === mid) break; hi = mid; }
     }
     h = rhs <= 0 ? 0 : (lo + hi) / 2;
     s = storage(h);
@@ -262,7 +279,7 @@ export function route(inflow, dtMin, storage, outflow, { maxStage = 1e4, drainSt
     outs.push(o);
     if (o > peakOut) peakOut = o;
     if (h > peakStage) peakStage = h;
-    if (peakOnly && k >= inflow.length) return { peakOut };
+    if (peakOnly && (k >= inflow.length || peakOut > stopAbove)) return { peakOut };
     if (k >= inflow.length && o < peakOut * 1e-3 && s < storage(peakStage) * 1e-3) break;
   }
   return { stage: stages, outflow: outs, peakOut, peakStage, peakStorage: storage(peakStage) };
@@ -400,14 +417,15 @@ export function size(p) {
   });
 
   const outlet = { orificeDiameter: 0, weirCrest: Infinity, weirLength: 0, cd: p.cd, cw: p.cw, weirType: p.weirType };
-  const runWith = (o, st, peakOnly = false) => route(st.post.flow, p.dtMin, S, (h) => outletFlow(h, o), { peakOnly });
+  const runWith = (o, st, peakOnly = false, stopAbove = Infinity) => route(st.post.flow, p.dtMin, S, (h) => outletFlow(h, o), { peakOnly, stopAbove });
 
   // stage 1: orifice on the small storm
   const s1 = storms[0];
   if (s1.post.peak <= s1.allow) {
     findings.push({ severity: "info", title: `No detention needed for the ${s1.label} storm`, detail: `The post-development peak (${s1.post.peak.toFixed(2)} cfs) is already at or under the allowable (${s1.allow.toFixed(2)} cfs).` });
   }
-  const peak1 = (d) => runWith({ ...outlet, orificeDiameter: d }, s1, true).peakOut;
+  // the searches only compare with the allowable: stop a route once it is passed
+  const peak1 = (d) => runWith({ ...outlet, orificeDiameter: d }, s1, true, s1.allow).peakOut;
   if (s1.allow <= 0) throw new Error("The small storm's allowable outflow is zero: the pre-development site makes no runoff in it. Enter an allowable outflow.");
   const ORIFICE_MAX_FT = 8;
   outlet.orificeDiameter = bisectIncreasing(peak1, s1.allow, 0.01, ORIFICE_MAX_FT, 40);
@@ -422,8 +440,8 @@ export function size(p) {
   // stage 2: weir on the large storm
   if (storms[1]) {
     const s2 = storms[1];
-    const peak2 = (L) => runWith({ ...outlet, weirLength: L }, s2, true).peakOut;
-    const orificeOnly = peak2(0);
+    const peak2 = (L) => runWith({ ...outlet, weirLength: L }, s2, true, s2.allow).peakOut;
+    const orificeOnly = runWith({ ...outlet, weirLength: 0 }, s2, true).peakOut; // printed: the whole peak
     if (orificeOnly > s2.allow) {
       outlet.weirLength = 0;
       findings.push({ severity: "high", title: `The orifice alone lets out more than the ${s2.label} allowable`, detail: `With no weir the ${s2.label} outflow peaks at ${orificeOnly.toFixed(2)} cfs against ${s2.allow.toFixed(2)} cfs. A larger basin footprint lowers the stage and the orifice flow with it.` });
