@@ -81,3 +81,10 @@ test("the page explains the withholding and FX model it implements", () => {
   assert.match(html, /receivable/);
   assert.match(html, /rates you type/);
 });
+
+// Quality audit 2026-12-05 (round 147): parseFloat read "1,283.58" as 1.28.
+test("the bank total box uses the same amount parser as the file", () => {
+  const html = page("index.html");
+  assert.match(html, /parseAmount\(\$\("#bank-total"\)\.value\)/);
+  assert.doesNotMatch(html, /parseFloat\(\$\("#bank-total"\)/);
+});

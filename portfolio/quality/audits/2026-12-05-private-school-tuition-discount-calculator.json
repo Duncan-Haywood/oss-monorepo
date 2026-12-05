@@ -211,14 +211,16 @@
       "what": "Blank Fixed costs, Extra cost per student or Target surplus fields become 0 via Number('') and pass validation, producing a confident wrong surplus",
       "where": "ventures/private-school-tuition-discount-calculator/index.html:125",
       "category": "input-handling",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21647"
     },
     {
       "severity": "low",
       "what": "Tests do not pin the per-group 'Share of aid' column or the award = sticker boundary: two seeded mutants survived",
       "where": "ventures/private-school-tuition-discount-calculator/calc.test.mjs:1",
       "category": "untested-core",
-      "origin": "tests"
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21647"
     },
     {
       "severity": "low",
@@ -235,6 +237,6 @@
       "origin": "spec"
     }
   ],
-  "fix_prs": [],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21647"],
   "verdict": "The arithmetic is right: four hand-computed input sets and the explainer's worked example and scenario table reproduce to the dollar from the NAIS/NACUBO definition (aid / gross tuition), and every claim on the pages is backed. It misses the bar on verification (27 tests pass, but 2 of 5 seeded mutants survived: the per-group share-of-aid column and the award-equals-sticker boundary) and, on the median, a CFO would find the domain model thin: one undifferentiated aid figure (no need-based / merit / remission split for a peer comparison), one sticker price (no divisional tuition), uniform attrition under both aid policies, and no aid-pool or target-discount-rate input. Finished for what it claims; a good board-slide calculator, not yet a budget tool a business officer would sign off."
 }
