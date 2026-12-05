@@ -28,9 +28,11 @@
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": null,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "`npx vitest` inside apps/payapps printed only an npm upgrade notice and no test output; node_modules/.bin/vitest worked."
+    "`npx vitest` inside apps/payapps printed only an npm upgrade notice and no test output; node_modules/.bin/vitest worked.",
+    "adversarial-gate red on every PR (main copy cannot find platform/security/locks/pyyaml.txt); PR #21686 could not merge this session.",
+    "payapps worker tests digest.test.ts and ga-affidavit.test.ts are date-dependent and red on 2026-12-05; fixed in open PR #21683, not duplicated here."
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -51,6 +53,12 @@
       "why": "Step 4b asks for a class-level guard; the defect was a single early return in one product function with no sibling copies (grep: changeOrderBudgetNote is defined once).",
       "did": "Guarded it with unit tests in the existing suite instead of a new lint.",
       "result": "Catch rate 100% after fix."
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "'Every session lands its own work': merge was impossible because a required check is broken on main and its fix needs the owner.",
+      "did": "Left PR #21686 open and ready, notified the owner, recorded the gate defect.",
+      "result": "Not merged this session."
     }
   ],
   "writeups": [],
@@ -311,6 +319,12 @@
         "file": "ventures/payapps/apps/payapps/src/shared/change-order-budget.ts",
         "issue": "changeOrderBudgetNote returned null for any change order whose budget changes net to $0 (moving budget from one SOV line to another). When approval moved only one side (the other line would go below $0), the job page showed no 're-budget the rest by hand' note, the only place a partial move is surfaced. Repro: changeOrderBudgetNote({status:'approved',budgetCents:0,budgetMovedCents:100000}) -> null.",
         "patched": true
+      },
+      {
+        "file": ".github/workflows/priv-security-gate.yml",
+        "issue": "The adversarial-gate job (a required check) sparse-checks-out only .github and platform/ci since #21211 (2026-12-02), then pip-installs -r platform/security/locks/pyyaml.txt, which is not in the checkout: every PR fails it and nothing has merged to main since 2026-12-02 03:26 UTC. Fix is open as PR #21685 (another session; adds platform/security/locks to the sparse list plus a validator). It runs on pull_request_target from main's copy, so it cannot pass its own gate: needs an owner/admin merge.",
+        "patched": false,
+        "blocked": "owner/admin merge of PR #21685 (required check runs main's broken copy)"
       }
     ]
   },
