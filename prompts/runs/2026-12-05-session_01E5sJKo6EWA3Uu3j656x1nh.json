@@ -26,15 +26,19 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 0,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     {
       "what": "land_pr.py open returned HTTP 422 because the branch was not pushed yet",
       "fix": "git push, then open again"
+    },
+    {
+      "what": "Merge refused (HTTP 405): required check risk-review never reports. Every pull_request_target run (priv-risk-review.yml, priv-security-gate.yml) has ended in startup_failure with 0 jobs since about 2026-12-02 22:33 UTC (last success); no PR has merged since #21249 at 2026-12-02 03:26 UTC and 466 PRs are open.",
+      "fix": "None available to an agent: the workflow files have not changed since, so the cause is outside the tree (repo or Actions settings), and priv-* workflows are owner-tier. Left PR #21613 ready and green on its 27 other checks; owner notified."
     }
   ],
   "integrity_issues": [],
@@ -46,6 +50,10 @@
     {
       "file": ".github/prompts/land-your-work.md",
       "issue": "land_pr.py open fails with a bare 'Validation Failed (HTTP 422)' when the branch has not been pushed; a hint to push first would save a round-trip."
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "land_pr.py checks reported 'green: 27 check run(s)' while the required risk-review check had never been created (startup_failure on pull_request_target), so the merge 405 was the first sign. checks could flag missing required checks."
     }
   ],
   "deviations": [
