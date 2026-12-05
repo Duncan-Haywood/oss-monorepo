@@ -256,6 +256,78 @@ describe("Washington L&I certified payroll XML", () => {
     expect(waNextWeek(workers[0] ?? {}).address1).toBe("88 S 9th St");
   });
 
+  it("a plan is a pension by 401(k), not by a union local's number", () => {
+    expect(guessWaBenefitType("401(k) plan")).toBe("pension");
+    expect(guessWaBenefitType("Company 401k match")).toBe("pension");
+    expect(guessWaBenefitType("IBEW Local 401 Training Trust")).toBe("training");
+    expect(guessWaBenefitType("UA Local 1401 Vacation Fund")).toBe("vacation");
+    expect(guessWaBenefitType("Local 401 Holiday")).toBe("holiday");
+  });
+
+  it("a step that begins at hour 0 is valid", () => {
+    const w2 = {
+      ...workers[1],
+      rows: [{ ...workers[1]?.rows?.[0], stepBeginHours: 0, stepEndHours: 1000 }],
+    };
+    const r = buildWaCpr(payroll(), job, [workers[0] ?? {}, w2], ids);
+    expect(r.issues.filter((i) => i.level === "error")).toEqual([]);
+    expect(r.xml).toContain("<apprenticeStepBeginHours>0</apprenticeStepBeginHours>");
+  });
+
+  it("keeps the WH-347's own errors, except the full-SSN one", () => {
+    const base = payroll();
+    const over = {
+      ...base,
+      workers: base.workers.map((w, i) =>
+        i === 0 ? { ...w, idNo: "123-45-6789", otherCents: 10_000_000 } : w,
+      ),
+    };
+    const r = buildWaCpr(over, job, workers, ids);
+    const msgs = r.issues.map((i) => i.message);
+    expect(msgs).toContain("Deductions are more than gross pay");
+    expect(r.issues.some((i) => i.code === "full-ssn")).toBe(false);
+    expect(r.xml).toBeNull();
+  });
+
+  it("overtime hours need an overtime rate above zero", () => {
+    const base = payroll();
+    const over = {
+      ...base,
+      workers: base.workers.map((w, i) =>
+        i === 0 ? { ...w, rows: w.rows.map((row) => ({ ...row, otRateCents: 0 })) } : w,
+      ),
+    };
+    const r = buildWaCpr(over, job, workers, ids);
+    expect(r.issues.map((i) => i.message)).toContain(
+      "Enter the overtime rate for the overtime hours",
+    );
+  });
+
+  it("apprentice ID and deduction name limits sit at 50 characters", () => {
+    const withId = (id: string) => [
+      workers[0] ?? {},
+      { ...workers[1], rows: [{ ...workers[1]?.rows?.[0], apprenticeId: id }] },
+    ];
+    const at = buildWaCpr(payroll(), job, withId("A".repeat(50)), ids);
+    expect(at.issues.some((i) => i.message.includes("apprentice ID"))).toBe(false);
+    const past = buildWaCpr(payroll(), job, withId("A".repeat(51)), ids);
+    expect(past.issues.map((i) => i.message)).toContain(
+      "L&I allows 50 characters for the apprentice ID",
+    );
+
+    const note = (n: number) => {
+      const base = payroll();
+      return {
+        ...base,
+        workers: base.workers.map((w, i) => (i === 0 ? { ...w, otherNote: "D".repeat(n) } : w)),
+      };
+    };
+    const cut = (r: ReturnType<typeof buildWaCpr>) =>
+      r.issues.some((i) => i.message.includes("cut to L&I's 50 characters"));
+    expect(cut(buildWaCpr(note(50), job, workers, ids))).toBe(false);
+    expect(cut(buildWaCpr(note(51), job, workers, ids))).toBe(true);
+  });
+
   it("escapes text", () => {
     const r = buildWaCpr(
       payroll(),

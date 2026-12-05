@@ -12,6 +12,7 @@ import {
   inLookahead,
   isWorkday,
   lookaheadWindow,
+  MAX_COMPANY_HOLIDAYS,
   mondayOf,
   nextActivityNumber,
   planShift,
@@ -249,6 +250,16 @@ describe("lookahead and summary", () => {
       percentComplete: 46,
     });
     expect(summarizeSchedule([], "2026-12-01").percentComplete).toBeNull();
+    const finished = summarizeSchedule(
+      [
+        act({ number: 1, startOn: "2026-11-23", finishOn: "2026-11-25", percentComplete: 100 }),
+        act({ number: 2, startOn: "2026-11-16", finishOn: "2026-11-20", percentComplete: 100 }),
+      ],
+      "2026-12-01",
+    );
+    expect(finished.percentComplete).toBe(100);
+    // A company's holiday list holds a few years of a dozen a year.
+    expect(MAX_COMPANY_HOLIDAYS).toBe(200);
   });
 
   it("labels and numbers", () => {

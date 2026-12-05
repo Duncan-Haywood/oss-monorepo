@@ -34,6 +34,7 @@ import {
   payFor,
   weekDays,
 } from "./certified-payroll";
+import { PENSION_PLAN_WORDS } from "./fringe-words";
 
 export const ECPR_NAMESPACE = "https://www.dir.ca.gov/Public-Works/CPR/eCPR-v2.xsd";
 export const ECPR_VERSION = "2.0";
@@ -124,7 +125,7 @@ export function guessFringeCategory(typeOrName: string): EcprFringeCategory {
   const s = typeOrName.toLowerCase();
   if (/health|welfare|medical|dental|vision|insurance/.test(s)) return "healthWelfare";
   if (/vacation|holiday/.test(s)) return "vacationHoliday";
-  if (/pension|retire|401|annuit/.test(s)) return "pension";
+  if (PENSION_PLAN_WORDS.test(s)) return "pension";
   if (/train|apprentic|education/.test(s)) return "training";
   return "other";
 }

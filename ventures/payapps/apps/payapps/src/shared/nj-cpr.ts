@@ -32,6 +32,7 @@ import {
   type Issue,
   weekDays,
 } from "./certified-payroll";
+import { PENSION_PLAN_WORDS } from "./fringe-words";
 import { centsToDecimal } from "./money";
 import { MW562, MW562_TITLE } from "./nj-mw562-fields";
 import type { FormField, FormValues } from "./pdf/form-fill";
@@ -132,7 +133,7 @@ type PlanKind = "health" | "vacation" | "training" | "pension" | "other";
 export function njPlanKind(typeOrName: string): PlanKind {
   const s = typeOrName.toLowerCase();
   if (/health|welfare|medical|dental|vision|insurance/.test(s)) return "health";
-  if (/pension|retire|401|annuit/.test(s)) return "pension";
+  if (PENSION_PLAN_WORDS.test(s)) return "pension";
   if (/train|apprentic|education/.test(s)) return "training";
   if (/vacation|holiday/.test(s)) return "vacation";
   return "other";
