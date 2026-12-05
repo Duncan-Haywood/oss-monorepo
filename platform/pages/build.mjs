@@ -7918,7 +7918,7 @@ export function renderGuidesPage({ groups, surfaces, categoryGroups = [], baseUr
   const renderTool = (group) => `        <div class="tool" style="${escapeHtml(guideBlockStyle(group.title, group.items))}">
           <h3><a href="${escapeHtml(`${toRoot}${group.slug}/`)}" data-tool="${escapeHtml(group.slug)}" data-pf-to="${escapeHtml(group.slug)}">${escapeHtml(cardName(group.title))}</a></h3>
           <p class="note">${escapeHtml(
-            `${group.items.length} page${group.items.length === 1 ? '' : 's'} beside the tool`,
+            `${formatCount(group.items.length)} page${group.items.length === 1 ? '' : 's'} beside the tool`,
           )}</p>
           <ul class="answers">
 ${group.items
@@ -7950,7 +7950,7 @@ ${tools.map(renderTool).join('\n')}
   const jump = sections
     .map(
       ({ category, tools }) =>
-        `        <li><a href="#${escapeHtml(anchorFor(category))}">${escapeHtml(category.title)}</a> <span>(${tools.reduce((n, t) => n + t.items.length, 0)})</span></li>`,
+        `        <li><a href="#${escapeHtml(anchorFor(category))}">${escapeHtml(category.title)}</a> <span>(${formatCount(tools.reduce((n, t) => n + t.items.length, 0))})</span></li>`,
     )
     .join('\n');
 

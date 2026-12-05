@@ -6174,6 +6174,14 @@ test('renderGuidesPage links every guide, disclaims, and counts itself honestly'
   assert.ok(html.includes('adds no'), 'the index must say it adds nothing of its own');
 });
 
+test('renderGuidesPage groups a tool count over a thousand (einvoice-preflight passed 1,000 guide pages, 2026-12-05)', () => {
+  const items = Array.from({ length: 1013 }, (_, i) => ({ slug: 'ebay-fee-calculator', file: `p${i}.html`, label: `Q${i}`, title: `Q${i}`, description: 'Short.' }));
+  const groups = [{ slug: 'ebay-fee-calculator', title: 'eBay Fee Calculator', description: 'Fees.', category: categoryFor('ebay-fee-calculator'), items }];
+  const html = renderGuidesPage({ groups, surfaces: [{ slug: 'ebay-fee-calculator', title: 'eBay Fee Calculator' }], categoryGroups: [], baseUrl: 'https://example.test/' });
+  assert.match(html, /1,013 pages beside the tool/);
+  assert.doesNotMatch(html, /\b1013 page|\(1013\)/);
+});
+
 test('guides page sizes each off-screen tool block from its own text, never short', () => {
   const card = (label, description = '') => ({ slug: 'ebay-fee-calculator', file: `${label.length}.html`, label, title: label, description });
   // One line of everything at the narrowest width: h3 20 + 3, note 16 + 10,
