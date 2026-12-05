@@ -277,3 +277,31 @@ describe("readTexturaTemplate, upload kind and total rows", () => {
     expect(r.ok && r.template.rows.map((x) => x.description)).toEqual(["Mobilization"]);
   });
 });
+
+// Red team 2026-12-05: guards for mutants that escaped this suite.
+describe("red team 2026-12-05", () => {
+  it("sizes the columns from the heading and line rows, not from a wider row above the heading", () => {
+    const r = readTexturaGrid([
+      ["Project: Elm St clinic", "", "", "", "", "", "", "", ""],
+      ["Phase Code", "Description", "Work This Period"],
+      ["01-100", "Mobilization", "0"],
+    ]);
+    if (!r.ok) throw new Error(r.error);
+    expect(r.template.header).toHaveLength(3);
+    expect(r.template.body[0]).toHaveLength(3);
+  });
+
+  it("does not list a line with nothing completed to date as missing from a To Date template", () => {
+    const r = readTexturaTemplate(
+      "Phase Code,Description,Budget Amount,Completed to Date\n01-100,Mobilization,5000.00,5000.00\n",
+    );
+    if (!r.ok) throw new Error(r.error);
+    const t = r.template;
+    const ls = [
+      line("a", "1", "Mobilization", 500_000, 0, 0, 500_000),
+      line("z", "9", "Unused", 100_000, 0, 0, 0),
+    ];
+    const f = fillTextura(t, t.col, ls, { 0: "a" });
+    expect(f.missingLines).toEqual([]);
+  });
+});
