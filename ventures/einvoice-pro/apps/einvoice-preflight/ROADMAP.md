@@ -8,6 +8,21 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
 
 ## Done
 
+- VAT category codes outside EN 16931 and INV-079 (2026-12-05, vat-category-code-list): closes the "code AA
+  caught only by the official rules" gap the mixed-rates entry below left. `tax.mjs` `inspectVatCategoryCodes`
+  (same file in both editions, wired into both `checks.mjs`) reports an error on a line, VAT breakdown row or
+  document allowance/charge whose category is not one of the ten codes BR-CL-17/18 take from UNCL 5305 (S, Z, E,
+  AE, K, G, O, L, M, B) or is written in lower case, with its own wording for AA ("lower rate": use S with 7), H,
+  a rate written as the code (19) and any other code; one finding per distinct code. Only on EN 16931 documents
+  (BT-24 starts `urn:cen.eu:en16931:2017`, not `#conformant` Factur-X Extended, not CIUS-PT, whose rules take
+  other codes); Peppol PINT, national formats and JSON drafts without BT-24 are left alone. Measured:
+  `steuersaetze-bench.mjs`'s AA case moved from "keine Meldung" to INV-079 (the page's table and text updated,
+  bound by `steuersaetze.test.mjs`, which also unit-tests the scope). Explained in EN/DE/FR (`pro/explain-catalog.mjs`)
+  and NL, listed on both error-code pages and in the free `llms.txt`. The BR-CL-17/18 fix text in
+  `schematron-fixes.mjs` named nine codes and now names B too. Not done: the Python CLI does not report INV-079
+  (nor INV-078); `rules/en/br-co-04.html` still lists nine codes (generated from the rules data); native reads of
+  the new DE/FR/NL strings.
+
 - Payment terms past year 9999 ported from the free edition (2026-12-01, port-terms; free PR #21116): a
   `payment.terms_days` so large the issue date plus it falls after 9999-12-31 (or past what a JS Date holds)
   now returns INV-054 telling the user to correct `terms_days`, instead of "Set due_date to NaN-NaN-NaN" or a
@@ -20,8 +35,7 @@ marketing site is `apps/einvoice-site`. Rules for this app: `pro/README.md` and 
   `steuersaetze-bench.mjs`, bound by `steuersaetze.test.mjs`). The measurement found the rate written as 0.07, a 5 %
   rate and a blended 12.66 % line passing every check, built-in and official: `tax.mjs` `inspectGermanVatRates` now
   warns (INV-078) on a German seller's S rate other than 7 or 19 (5 and 16 in the second half of 2020), in both
-  editions, explained in EN/DE/FR/NL in the paid catalogue. Not done: code AA for the reduced rate (BR-CL-17/18) is
-  caught only by the official rules; a discount or shipping booked at one rate passes everything; the Python CLI does
+  editions, explained in EN/DE/FR/NL in the paid catalogue. Not done: (code AA is caught built-in since 2026-12-05, INV-079, entry above); a discount or shipping booked at one rate passes everything; the Python CLI does
   not report INV-078; native German read of the page.
 
 - Facture électronique pour les experts-comptables (2026-12-01, facture-electronique-expert-comptable): a French

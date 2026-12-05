@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import fs from "node:fs";
 import { CASES, caseTable, draft } from "./steuersaetze-bench.mjs";
-import { inspectGermanVatRates } from "./tax.mjs";
+import { inspectGermanVatRates, inspectVatCategoryCodes } from "./tax.mjs";
 import { generateInvoice } from "./generate.mjs";
 
 const read = (f) => fs.readFileSync(new URL(`./${f}`, import.meta.url), "utf8");
@@ -24,7 +24,7 @@ const EXPECTED = [
   [true, ["INV-018", "INV-038"], ["BR-CO-17", "BR-S-09"]],
   [true, ["INV-018", "INV-038"], ["BR-S-08"]],
   [true, ["INV-018", "INV-038"], ["BR-S-08"]],
-  [true, [], ["BR-CL-17", "BR-CL-18"]],
+  [true, ["INV-079"], ["BR-CL-17", "BR-CL-18"]],
   [true, ["INV-038"], ["BR-S-08"]],
   [false, [W], []],
   [false, [W], []],
@@ -36,6 +36,7 @@ const BUILTIN_CELL = {
   "INV-038": "Fehler INV-038 (Steueraufstellung passt nicht)",
   "INV-018,INV-038": "Fehler INV-018, INV-038 (Steuerbetrag passt nicht)",
   [W]: "Warnung INV-078 (kein deutscher Steuersatz)",
+  "INV-079": "Fehler INV-079 (Kategorie AA statt S)",
 };
 const link = (id) => `<a href="rules/de/${id.toLowerCase()}.html">${id}</a>`;
 const officialCell = (ids) => (ids.length ? `abgewiesen: ${ids.map(link).join(", ")}` : "keine Meldung");
@@ -123,15 +124,52 @@ test("INV-078: a German seller's S rate other than 7 or 19, once per rate, a war
   assert.deepEqual(inspectGermanVatRates(de("x", { tax_breakdown: [null, 3] })), []);
 });
 
+test("INV-079: a VAT category outside EN 16931's ten codes, on EN 16931 documents only", () => {
+  const xr = "urn:cen.eu:en16931:2017#compliant#urn:xeinkauf.de:kosit:xrechnung_3.0";
+  const doc = (spec, extra) => ({ specification_id: spec, ...extra });
+  const ok = ["S", "Z", "E", "AE", "K", "G", "O", "L", "M", "B"].map((c) => ({ tax_category: c }));
+  assert.deepEqual(inspectVatCategoryCodes(doc(xr, { lines: ok, tax_breakdown: ok, adjustments: ok })), []);
+  const f = inspectVatCategoryCodes(doc(xr, {
+    lines: [{ tax_category: "AA" }, { tax_category: "AA" }, { tax_category: "s" }],
+    tax_breakdown: [{ tax_category: "AA" }, { tax_category: "19" }],
+    adjustments: [{ tax_category: "VAT" }, { tax_category: "H" }],
+  }));
+  assert.deepEqual(f.map((x) => [x.rule, x.path]), [
+    ["INV-079", "/lines/0/tax_category"], ["INV-079", "/lines/2/tax_category"], ["INV-079", "/tax_breakdown/1/tax_category"],
+    ["INV-079", "/adjustments/0/tax_category"], ["INV-079", "/adjustments/1/tax_category"],
+  ]);
+  assert.ok(f.every((x) => x.severity === undefined), "an error, as BR-CL-17/18 are");
+  assert.match(f[0].message, /"lower rate"/);
+  assert.match(f[0].fix, /S with 7/);
+  assert.match(f[1].fix, /capitals: S/);
+  assert.match(f[2].message, /a rate, not a category/);
+  assert.match(f[4].message, /"higher rate"/);
+  // Plain EN 16931 (Factur-X EN16931 profile) and Peppol BIS are judged; others keep their own lists.
+  assert.equal(inspectVatCategoryCodes(doc("urn:cen.eu:en16931:2017", { lines: [{ tax_category: "AA" }] })).length, 1);
+  assert.equal(inspectVatCategoryCodes(doc("urn:cen.eu:en16931:2017#compliant#urn:fdc:peppol.eu:2017:poacc:billing:3.0", { lines: [{ tax_category: "AA" }] })).length, 1);
+  for (const spec of [
+    "urn:cen.eu:en16931:2017#conformant#urn:factur-x.eu:1p0:extended",
+    "urn:cen.eu:en16931:2017#compliant#urn:feap.gov.pt:CIUS-PT:2.1.1",
+    "urn:peppol:pint:billing-1@jp-1",
+    "urn:factur-x.eu:1p0:minimum",
+    undefined,
+  ]) assert.deepEqual(inspectVatCategoryCodes(doc(spec, { lines: [{ tax_category: "AA" }] })), [], String(spec));
+  assert.deepEqual(inspectVatCategoryCodes(null), []);
+  assert.deepEqual(inspectVatCategoryCodes(doc(xr, { lines: [null, 3, { tax_category: 7 }, { tax_category: " " }] })), []);
+});
+
 // The paid tree is absent where CI checks out this venture alone; the test runs wherever both are.
 const pro = new URL("../einvoice-pro/apps/einvoice-preflight/", import.meta.url);
 test("both editions carry the same INV-078 and the paid edition explains it", { skip: !fs.existsSync(new URL("tax.mjs", pro)) && "paid edition not checked out" }, async () => {
   assert.equal(read("tax.mjs"), fs.readFileSync(new URL("tax.mjs", pro), "utf8"));
   for (const f of ["checks.mjs"]) assert.match(fs.readFileSync(new URL(f, pro), "utf8"), /inspectGermanVatRates\(invoice\)/);
   assert.match(read("checks.mjs"), /inspectGermanVatRates\(invoice\)/);
+  for (const src of [read("checks.mjs"), fs.readFileSync(new URL("checks.mjs", pro), "utf8")]) assert.match(src, /inspectVatCategoryCodes\(invoice\)/);
   const catalog = fs.readFileSync(new URL("pro/explain-catalog.mjs", pro), "utf8");
   assert.match(catalog, /"INV-078": \{/);
   assert.match(fs.readFileSync(new URL("pro/explain-catalog-nl.mjs", pro), "utf8"), /"INV-078": \[/);
+  assert.match(catalog, /"INV-079": \{/);
+  assert.match(fs.readFileSync(new URL("pro/explain-catalog-nl.mjs", pro), "utf8"), /"INV-079": \[/);
 });
 
 test("FAQPage schema matches the visible questions and answers", () => {
