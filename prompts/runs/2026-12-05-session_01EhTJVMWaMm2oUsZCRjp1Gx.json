@@ -29,7 +29,12 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    {
+      "what": "Pushed a test edit whose onTestFinished arrow returned VitestUtils; payapps CI typecheck went red. A local `pnpm -s typecheck` had run before that edit, not after.",
+      "fixed": "wrapped in braces, re-ran tsc"
+    }
+  ],
   "integrity_issues": [],
   "doc_friction": [
     {
