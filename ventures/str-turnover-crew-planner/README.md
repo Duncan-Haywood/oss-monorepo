@@ -33,6 +33,14 @@ factor, up to 12 turnovers. Traffic, parking, crews of different speed or pay, e
 are not modelled. Not financial or business advice, no warranty. It does not know your management contracts or
 guest-ready standards; a late clean can strand a guest, so do not cut windows closer than you can keep.
 
+## Known gaps
+
+From the 2026-12-05 quality audit ([`portfolio/quality/audits/2026-12-05-str-turnover-crew-planner.json`](../../portfolio/quality/audits/2026-12-05-str-turnover-crew-planner.json)):
+
+- Time a crew spends waiting for a checkout costs nothing, and every crew leaves at shift start. Hourly cleaners are usually paid for that wait (29 CFR 785.15). On the worked example the two-crew plan waits 141 minutes, about $94 at $40/h. Charging waiting time and letting crews leave later would change which day is best.
+- At most 12 turnovers, and units are placed by miles east and north of the depot, not by address.
+- The CSV reader splits on commas, so a quoted field such as `"1,200"` is refused.
+
 ## Privacy
 
 No network call, no account, no analytics vendor. The browser page analyses pasted text locally and never

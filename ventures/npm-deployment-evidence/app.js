@@ -144,7 +144,7 @@ function initApp() {
     });
   }
 
-  // This tool's own lockfile — lets a first visit see a real report before
+  // A made-up example lockfile — lets a first visit see a real report before
   // hunting down a package-lock.json of their own, on the same code path a
   // pasted file would take (not a separate hard-coded result).
   exampleButton?.addEventListener("click", async () => {

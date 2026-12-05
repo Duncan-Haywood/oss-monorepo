@@ -1,3 +1,9 @@
+---
+kind: note
+date: 2026-12-05
+subjects: []
+topics: [ci]
+---
 # pull_request_target workflows fail to start: main has been frozen since 2026-12-02
 
 Found by the quality round 154 session (PR #21680) on 2026-12-05 at about

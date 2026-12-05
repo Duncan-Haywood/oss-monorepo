@@ -1,0 +1,224 @@
+{
+  "date": "2026-12-05",
+  "subject": "ventures/npm-deployment-evidence",
+  "stratum": "venture",
+  "seed": "2026-12-05-n-86ab",
+  "round": 154,
+  "drawn_by": "sample",
+  "auditor": "agent session (Claude), see run record",
+  "status": "audited",
+  "professional": "an application-security engineer who triages software-composition-analysis (SCA) findings for Node.js services and front ends. They check four things first. (1) Does the prod/dev split match what npm itself prunes (`npm ls --omit=dev`, `npm audit --omit=dev`)? (2) Is the verdict given per name@version and per install location, because a scanner flags a version, not a name? (3) Are aliases, workspaces and the optional/devOptional/peer flags handled the way the package-lock.json docs define them? (4) Does the tool assume that 'dev-only in the lockfile' means 'absent from the shipped artifact'? That assumption is false for bundled front ends and for images built with plain `npm ci`.",
+  "scores": {
+    "correctness": 3,
+    "completeness": 3,
+    "verification": 2,
+    "craft": 2,
+    "claims": 2,
+    "fitness": 2,
+    "domain": 2
+  },
+  "evidence": {
+    "correctness": "Ran the shipped evidence.js and npm_deployment_evidence.py on the example lockfile and on 10 lockfiles (scratchpad/npmde: mk.py builds them, runjs.js and runpy.py drive the shipped code). One of them is a real npm 10.9.9 lockfile generated in this session: prod minimatch@3.0.4, debug@2.6.8, react-dom@18.2.0; dev mkdirp@0.5.1, glob@7.2.3, chokidar@3.5.3 and the alias dev-debug=npm:debug@4.3.4. Independent ground truth came from npm itself. `npm ls --omit=dev --all --package-lock-only --json` gives 11 prod name@versions, and the tool's 11 'production' rows have exactly those names. `npm audit --json` flags debug, glob, minimatch, minimist and mkdirp; with `--omit=dev` it keeps debug and minimatch. The tool says production for debug and minimatch and build-only for glob, minimist and mkdirp, so 5/5 agree. Hand recomputation from the npm package-lock.json docs (npm/cli v10.9.0, docs/.../package-lock-json.md:151-156, fetched this session) on a hand-built v3 lockfile: optional (prod tree) -> production; devOptional (a dev dep that is also an optional dep of a non-dev dep, so installed under the default --omit=dev) -> production; peer:true -> production; dev+optional (an optional dep of a dev dep) -> build-only; a package reached by both prod and dev paths -> production. The real case is brace-expansion, deduped and unflagged. All match. Held at 3, not 4. Verdicts are per package name, not per name@version or per location: ms@2.1.2 and glob's nested minimatch@3.1.5 are dev-only by npm's own query but sit inside rows the report labels production (defect 1). The alias install node_modules/dev-debug (lockfile name 'debug', 4.3.4) is reported as 'dev-debug', so a scanner finding for debug@4.3.4 is looked up under the wrong name and lands on debug@2.6.8=production (defect 2). The Python CLI crashes with an AttributeError traceback on a lockfile whose root entry is null or whose root dependencies is a list; the JS handles both (defect 6).",
+    "completeness": "Claimed features checked end to end. Browser tool: served at https://marisstella.app/npm-deployment-evidence/ (200, 23,715 bytes); Playwright on the served page clicked 'example' -> '6 components checked 3 production-path 3 build-only', and uploading the real 36-package lockfile gave 11/25. Markdown and JSON exports are on the same report object (toMarkdown and toJson in evidence.js). CLI markdown and json: `python3 npm_deployment_evidence.py <lock> --format json` worked. yarn.lock and pnpm-lock.yaml are named instead of reported as invalid JSON (tests and code). lockfileVersion 1 is refused with a 'regenerate with npm install' message, as documented. lockfileVersion 2, including its legacy `dependencies` block, and version 3 both parse. Workspaces: link entries and the workspace package itself are skipped, and nested workspace node_modules are classified. Both companion pages and llms.txt load (200). The served evidence.js is byte-identical to the source. No TODO or stub in the shipped code. Missing for the job the pages describe: no way to load npm audit's JSON and label each finding. The user still joins the two lists by hand (defect 4).",
+    "verification": "`node --test` in the subject: 27 tests, 27 pass, 0 fail. `python3 -m pytest -q tests`: 6 passed, 6 subtests. Five mutants seeded with quality_mutate.py. JS: some->every on the dev check (evidence.js:108) caught; lastIndexOf->indexOf in packageName (evidence.js:17) caught. Python: rsplit->split in _package_name (npm_deployment_evidence.py:25) caught; any->all on the dev check (npm_deployment_evidence.py:83) SURVIVED; dropping the declared-dependency rule (npm_deployment_evidence.py:81) SURVIVED. The Python CLI's two core rules are untested, and no test runs the JS and Python engines on the same input, despite the README's 'parity coverage' (defect 3). A sixth mutant, also accepting lockfileVersion 1 at evidence.js:80, survived but is equivalent: a v1 file has no packages map and is still refused. It is not counted.",
+    "craft": "Read in full: evidence.js, npm_deployment_evidence.py, app.js, usage.js, tests/test_tool.py, plus the evidence.test.js test list. Good: small pure functions, no dependencies, Object.create(null) for the package map (a __proto__ package name is handled; checked), HTML escaped before innerHTML, file never leaves the tab. Against: the classifier exists twice, in JS and Python, kept in step only by prose, and the copies already differ. The Python LIMITATIONS (npm_deployment_evidence.py:15) promise 'Source scanning is conservative text matching', and no source scanning exists; it ships in every CLI report (defect 5). Python error handling is weaker (defect 6). Both LIMITATIONS lists say build-only means 'reached through a known build dependency' (evidence.js:9), which is not the rule the code applies: the code uses npm's dev flag. The comment at app.js:147 calls example-package-lock.json 'This tool's own lockfile', but it is a synthetic file and the tool has no dependencies.",
+    "claims": "Backed. The vs-npm-audit page was reproduced exactly: npm 10.9.9, minimatch@3.0.4 prod plus minimist@0.0.8 dev, `npm audit --json --package-lock-only`. Output: high 1, critical 1; ranges <=3.1.3 and <=0.2.3; metadata.dependencies prod 5, dev 1, total 5, the same odd numbers the page quotes. Finding objects carry name, severity, isDirect, via, effects, range, nodes and fixAvailable, with no dev marker. The page's list leaves out `effects`, which is trivial. `--omit=dev` drops the dev finding, also confirmed on the larger lockfile. No network calls and no upload: confirmed in code. Not backed. (a) index.html:76, evidence.js:11 and the which-npm page (line 55: bundlers 'none of it is shipped to users') say build-only means absent from the deployed artifact. That is false for bundled front ends, where devDependencies are compiled into the shipped JS, and for images built with `npm ci` without --omit=dev. The page invites users to answer customer security questionnaires with this report (defect 0). (b) README.md:30 and VENTURE.yaml:28 say evidence.test.js gives parity coverage and that the two surfaces 'cannot silently diverge'. No test runs the Python, and a Python-only mutant passed every test (defect 3). (c) The Python report's 'source scanning' limitation (defect 5). (d) llms.txt:5 says 'Results are estimates from the numbers typed in', catalogue boilerplate that does not describe a lockfile reader. Disclaimer: present on all three served pages and in the Markdown export. Usage tracking: usage.js is loaded by index.html:103, counts events in localStorage only, honours DNT/GPC, and has a visible opt-out at index.html:94. Confirmed on the served page: localStorage got report_generated and example_used.",
+    "fitness": "Walked the AppSec engineer's job: run npm audit, then decide which findings reach production and attach evidence. For a Node backend deployed with `npm ci --omit=dev`, the report answers that per package name, and the answers agree with npm's own pruning. Limits hit in the first hour. The report cannot ingest the audit JSON, so findings are matched to rows by hand. A finding is on a name@version, and the report merges versions, so a dev-only vulnerable copy of a package that also has a prod copy reads as production (conservative, but it hides exactly the triage the tool exists for). Aliased packages appear under the alias. It does not handle front ends or Docker images that install dev deps, and it does not warn about them. No paid tier, while the north star is paid products. The README says that is deferred.",
+    "domain": "Method compared against npm's own semantics: the package-lock.json docs for dev, optional, devOptional and peer, plus `npm ls --omit=dev` and `npm audit --omit=dev`. Reading the lockfile's dev flag is the standard, correct way to get 'what npm installs in a production install', and the tool honours it faithfully, including devOptional and peer. Departures a senior SCA practitioner would flag. (1) 'Not installed in production' is equated with 'not in the deployed artifact', with no bundler or container caveat; standard SCA practice (and most reachability tools) treats bundled dev dependencies as shipped. (2) Granularity is the package name, where findings and VEX statements are per name@version and per path. (3) Alias names come from the install path instead of the lockfile's `name` field."
+  },
+  "checks": [
+    {
+      "dimension": "correctness",
+      "what": "Production set on a real npm-generated v3 lockfile (36 packages, prod/dev overlap, alias, optional, peer)",
+      "method": "npm CLI 10.9.9 as an independent oracle: npm ls --omit=dev --all --package-lock-only --json; npm query .prod --package-lock-only",
+      "command": "cd scratchpad/npmde/real && npm ls --omit=dev --all --package-lock-only --json; cd .. && node runjs.js real/package-lock.json",
+      "expected": "11 prod packages: balanced-match, brace-expansion, concat-map, debug, js-tokens, loose-envify, minimatch, ms, react, react-dom, scheduler",
+      "observed": "{production: 11, build-only: 25}, the same 11 names labelled production",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Per-finding verdict for the 5 packages npm audit flags in that lockfile",
+      "method": "npm audit --json vs npm audit --json --omit=dev (npm's own prod pruning)",
+      "command": "npm audit --json --package-lock-only; npm audit --json --omit=dev --package-lock-only; node runjs.js real/package-lock.json",
+      "expected": "debug, minimatch production; glob, minimist, mkdirp dev-only",
+      "observed": "debug=production, minimatch=production, glob=build-only, minimist=build-only, mkdirp=build-only",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Flag semantics on a hand-built v3 lockfile: optional, devOptional, peer, dev+optional, dev, package reached by prod and dev paths",
+      "method": "npm docs package-lock-json.md:151-156 (npm/cli v10.9.0): devOptional = dev dep that is also an optional dep of a non-dev dep, so installed in prod; dev+optional = optional dep of a dev dep; hand classification",
+      "command": "python3 mk.py && node runjs.js v3-mixed.json && python3 runpy.py v3-mixed.json",
+      "expected": "opt, devopt, react, shared, a, @scope/x production; jest, fsevents-dev build-only",
+      "observed": "identical in JS and Python",
+      "result": "pass"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Version-level verdict when one name has a prod copy and a dev-only copy",
+      "method": "npm query .prod --package-lock-only lists node_modules/ms (2.0.0) and node_modules/minimatch (3.0.4) only; ms@2.1.2 and glob/node_modules/minimatch@3.1.5 are dev-only",
+      "command": "node runjs.js real/package-lock.json v3-splitver.json",
+      "expected": "ms@2.1.2 and minimatch@3.1.5 (and minimist@0.0.8 in v3-splitver) shown as build-only",
+      "observed": "rows 'ms@2.0.0/2.1.2=production', 'minimatch@3.0.4/3.1.5=production', 'minimist@0.0.8/1.2.8=production'",
+      "result": "partial"
+    },
+    {
+      "dimension": "correctness",
+      "what": "Aliased dependency (dev-debug = npm:debug@4.3.4) reported under its real package name",
+      "method": "the lockfile entry carries name 'debug' (npm writes it for aliases); scanners report the real name",
+      "command": "node runjs.js real/package-lock.json",
+      "expected": "debug@4.3.4 build-only, alongside debug@2.6.8 production",
+      "observed": "'dev-debug@4.3.4=build-only'; 'debug' row shows only 2.6.8 production",
+      "result": "fail"
+    },
+    {
+      "dimension": "correctness",
+      "what": "JS and Python engines agree on 11 lockfiles (example, v2, v3 mixed, split versions, workspaces, declared-but-dev, __proto__ name, real lockfile, v1, null root, list-shaped root deps)",
+      "method": "differential run of the two shipped implementations",
+      "command": "node runjs.js <files>; python3 runpy.py <files>",
+      "expected": "identical verdicts or identical errors",
+      "observed": "9 identical; v3-null-root and v3-rootdeps-list: JS classifies, Python raises AttributeError (uncaught traceback in the CLI)",
+      "result": "partial"
+    },
+    {
+      "dimension": "completeness",
+      "what": "Served tool: example button and real-file upload",
+      "method": "Playwright on the live page",
+      "command": "node scratchpad/npmde/pw.mjs (goto marisstella.app/npm-deployment-evidence/, click #load-example, setInputFiles real lockfile)",
+      "expected": "report renders for both",
+      "observed": "'6 components checked 3 production-path 3 build-only'; '36 ... 11 production-path 25 build-only'",
+      "result": "pass"
+    },
+    {
+      "dimension": "completeness",
+      "what": "lockfileVersion 1 and yarn/pnpm handling",
+      "method": "run on hand-built v1 lockfile; tests for yarn/pnpm",
+      "command": "node runjs.js v1.json; python3 runpy.py v1.json",
+      "expected": "clear refusal naming v2/v3 and how to regenerate",
+      "observed": "both refuse with the documented message",
+      "result": "pass"
+    },
+    {
+      "dimension": "verification",
+      "what": "Test suites",
+      "method": "node test runner and pytest",
+      "command": "node --test (in subject); python3 -m pytest -q ventures/npm-deployment-evidence/tests",
+      "expected": "green",
+      "observed": "27/27 pass; 6 passed, 6 subtests passed",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "vs-npm-audit page: npm audit --json output shape, counts and --omit=dev behaviour",
+      "method": "re-ran the page's own experiment on npm 10.9.9",
+      "command": "cd scratchpad/npmde/page && npm install --package-lock-only && npm audit --json --package-lock-only",
+      "expected": "high 1, critical 1; minimatch <=3.1.3, minimist <=0.2.3; dependencies prod 5 dev 1 total 5; no per-finding dev field",
+      "observed": "exactly as on the page (the page's field list omits 'effects')",
+      "result": "pass"
+    },
+    {
+      "dimension": "claims",
+      "what": "'Build-only means ... absent from your deployed application artifact' / bundlers' code 'none of it is shipped to users'",
+      "method": "how bundlers and container builds work: devDependencies are compiled into front-end bundles; npm ci without --omit=dev installs them in the image",
+      "command": "grep -n 'absent from' index.html evidence.js; sed -n 55p which-npm-vulnerabilities-actually-reach-production.html",
+      "expected": "a caveat that dev-only means 'not installed by npm in a production install', not 'not shipped'",
+      "observed": "unqualified claim on the tool page, in every report's limitations, and on the SEO page",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "README/VENTURE 'parity coverage' and 'the two surfaces cannot silently diverge'",
+      "method": "grep tests for any Python invocation; Python-only mutant",
+      "command": "grep -n 'python\\|spawn\\|\\.py' evidence.test.js page.test.mjs; quality_mutate.py npm_deployment_evidence.py any->all",
+      "expected": "a test that runs both engines on shared fixtures",
+      "observed": "no such test; the Python any->all mutant passed all tests",
+      "result": "fail"
+    },
+    {
+      "dimension": "claims",
+      "what": "Disclaimer and usage tracking on the served page",
+      "method": "curl and Playwright on the live page",
+      "command": "curl -sL https://marisstella.app/npm-deployment-evidence/ | grep -ci 'no warranty|optout|usage.js'; localStorage after Playwright run",
+      "expected": "disclaimer, opt-out, local aggregate counter",
+      "observed": "3 matches; localStorage {report_generated:2026-12-05: 2, example_used:2026-12-05: 1}; DNT/GPC honoured in usage.js:16",
+      "result": "pass"
+    },
+    {
+      "dimension": "domain",
+      "what": "devOptional treated as reaching production",
+      "method": "npm docs: devOptional entries are pruned only by --omit=dev AND --omit=optional",
+      "command": "node runjs.js v3-mixed.json",
+      "expected": "devopt production",
+      "observed": "devopt=production",
+      "result": "pass"
+    }
+  ],
+  "mutations": [
+    {"where": "evidence.js:108", "change": "locations.some(l => !l.dev) -> locations.every(l => !l.dev)", "caught": true, "test_cmd": "node --test"},
+    {"where": "evidence.js:17", "change": "path.lastIndexOf('node_modules/') -> path.indexOf('node_modules/')", "caught": true, "test_cmd": "node --test"},
+    {"where": "npm_deployment_evidence.py:83", "change": "any(not dev) -> all(not dev)", "caught": false, "test_cmd": "python3 -m pytest -q tests"},
+    {"where": "npm_deployment_evidence.py:81", "change": "declared-dependency rule removed (if name in _declared(root) -> if False)", "caught": false, "test_cmd": "python3 -m pytest -q tests"},
+    {"where": "npm_deployment_evidence.py:25", "change": "path.rsplit(marker, 1)[1] -> path.split(marker)[1]", "caught": true, "test_cmd": "python3 -m pytest -q tests"}
+  ],
+  "defects": [
+    {
+      "severity": "high",
+      "what": "The tool page FAQ, every report's limitations and the SEO page say a build-only (npm dev-only) package is 'absent from your deployed application artifact'. The SEO page says of bundlers and other build tooling that 'none of it is shipped to users'. That is false for bundled front ends, where devDependencies are compiled into the shipped JS, and for container images built with `npm ci` without --omit=dev. The page invites users to answer customer security questionnaires from this report, so a reachable vulnerability can be reported as not deployed.",
+      "where": "ventures/npm-deployment-evidence/index.html:76",
+      "category": "overclaim",
+      "origin": "claims"
+    },
+    {
+      "severity": "medium",
+      "what": "Verdicts are per package name. All install locations and versions merge into one row, and one non-dev location makes the whole row production. A dev-only vulnerable copy (ms@2.1.2 or minimatch@3.1.5 in a real lockfile; minimist@0.0.8 beside a prod minimist@1.2.8) is labelled production. Scanner findings are per name@version, so the tool cannot clear exactly the cases it exists for.",
+      "where": "ventures/npm-deployment-evidence/evidence.js:125",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "medium",
+      "what": "Package names come from the install path, not the lockfile's `name` field. An alias install (node_modules/dev-debug -> debug@4.3.4) is reported as 'dev-debug', so a scanner finding for debug@4.3.4 is looked up under 'debug' and lands on the production debug@2.6.8 row.",
+      "where": "ventures/npm-deployment-evidence/evidence.js:91",
+      "category": "logic-error",
+      "origin": "implementation"
+    },
+    {
+      "severity": "medium",
+      "what": "The Python CLI's core rules are untested. Mutants any->all on the dev check and removal of the declared-dependency rule both pass every test. No test runs the JS and Python engines on shared fixtures, but README.md:30 claims 'parity coverage' and VENTURE.yaml:28 says the two surfaces 'cannot silently diverge'.",
+      "where": "ventures/npm-deployment-evidence/tests/test_tool.py:15",
+      "category": "untested-core",
+      "origin": "tests"
+    },
+    {
+      "severity": "medium",
+      "what": "The tool cannot read npm audit (or other scanner) JSON and label each finding. The vs-npm-audit page says the report replaces the manual two-run diff, but the user still matches findings to rows by hand, by name only.",
+      "where": "ventures/npm-deployment-evidence/vs-npm-audit.html:134",
+      "category": "scope-gap",
+      "origin": "spec"
+    },
+    {
+      "severity": "low",
+      "what": "Every CLI report lists the limitation 'Source scanning is conservative text matching ...' for a source-scanning feature that does not exist. Both engines also describe build-only as 'reached through a known build dependency', which is not the rule the code applies (npm's dev flag).",
+      "where": "ventures/npm-deployment-evidence/npm_deployment_evidence.py:15",
+      "category": "stale-docs",
+      "origin": "maintenance"
+    },
+    {
+      "severity": "low",
+      "what": "The Python CLI crashes with an uncaught AttributeError traceback when the lockfile root entry is null or root `dependencies` is not an object. main() catches only OSError and ValueError. The JS engine handles both cases.",
+      "where": "ventures/npm-deployment-evidence/npm_deployment_evidence.py:77",
+      "category": "input-handling",
+      "origin": "implementation"
+    },
+    {
+      "severity": "low",
+      "what": "llms.txt says 'Results are estimates from the numbers typed in', catalogue boilerplate that does not describe a lockfile reader. app.js calls the synthetic example 'This tool's own lockfile'. VENTURE.yaml still cites 21/21 tests (now 27).",
+      "where": "ventures/npm-deployment-evidence/llms.txt:5",
+      "category": "stale-docs",
+      "origin": "maintenance"
+    }
+  ],
+  "fix_prs": [],
+  "verdict": "Does not meet the bar. Claims 2 and verification 2 each fail the gate, and the median is 2. The core is right as far as it goes. On a real npm 10.9.9 lockfile the tool's 11 production names equal `npm ls --omit=dev`, its verdicts on the 5 npm-audit findings match `npm audit --omit=dev` 5/5, and optional, devOptional, peer and dev+optional follow the package-lock.json docs. The vs-npm-audit page's experiment reproduces exactly. The served page works, with a disclaimer and opt-out local usage counting. Against: it tells users that dev-only means 'absent from the deployed artifact', which is false for bundled front ends and for images built with plain npm ci, and invites them to answer security questionnaires with that. Verdicts merge versions and use alias names, so a scanner's name@version finding can land on the wrong row. The Python twin's two core rules are untested and it already differs from the JS (crashes, a phantom 'source scanning' limitation), despite a claimed parity guarantee. Scores: correctness 3, completeness 3, verification 2, craft 2, claims 2, fitness 2, domain 2."
+}

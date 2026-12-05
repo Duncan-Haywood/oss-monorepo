@@ -11,9 +11,8 @@ from pathlib import Path
 
 LIMITATIONS = [
     "This report reads package-lock.json v2/v3 only; it does not inspect yarn or pnpm projects.",
-    "A package is marked build-only only when every installed location is reached through a known build dependency.",
-    "Source scanning is conservative text matching and cannot prove dynamic imports or runtime loading absent.",
-    "Build-only means absent from the deployed application artifact, not safe on the machine that runs the build.",
+    "A package is marked build-only when npm marks every installed location of it dev-only.",
+    "Build-only means not installed by npm ci --omit=dev. Bundled front ends ship dev dependencies inside the JavaScript they build, and an image built with plain npm ci installs them, so check how you build before reading build-only as not deployed. It never means safe on the machine that runs the build.",
     "This is evidence, not a vulnerability determination, attestation, or compliance advice.",
 ]
 
@@ -74,7 +73,8 @@ def load_lockfile(path: Path) -> tuple[dict, dict[str, list[dict]]]:
 
 
 def _declared(root: dict) -> set[str]:
-    return set((root.get("dependencies") or {}).keys())
+    deps = root.get("dependencies") if isinstance(root, dict) else None
+    return set(deps.keys()) if isinstance(deps, dict) else set()
 
 
 def _is_build_only(name: str, locations: list[dict], root: dict) -> tuple[bool, str]:
@@ -90,7 +90,7 @@ def build_report(lockfile: Path) -> dict:
     rows = []
     for name in sorted(packages):
         locations = packages[name]
-        build_only, reason = _is_build_only(name, locations, root["packages"].get("", {}))
+        build_only, reason = _is_build_only(name, locations, root["packages"].get("") or {})
         rows.append({
             "name": name,
             "versions": sorted({item["version"] for item in locations}),

@@ -6,9 +6,9 @@
 
 const LIMITATIONS = [
   "This report reads package-lock.json v2/v3 only; it does not inspect yarn or pnpm projects.",
-  "A package is marked build-only when every installed location is reached through a known build dependency.",
+  "A package is marked build-only when npm marks every installed location of it dev-only.",
   "This is static lockfile evidence, not proof: it cannot see dynamic imports or runtime loading.",
-  "Build-only means absent from the deployed application artifact, not safe on the machine that runs the build.",
+  "Build-only means not installed by npm ci --omit=dev. Bundled front ends ship dev dependencies inside the JavaScript they build, and an image built with plain npm ci installs them, so check how you build before reading build-only as not deployed. It never means safe on the machine that runs the build.",
   "This is evidence, not a vulnerability determination, attestation, or compliance advice.",
 ];
 
