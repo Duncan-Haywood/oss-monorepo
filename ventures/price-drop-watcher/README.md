@@ -5,7 +5,7 @@ watcher into your own GitHub repository; it checks your pages every six hours on
 your own Actions minutes and pushes an alert to your phone (ntfy) or Discord.
 There is no account and no shared server, so nobody else holds your watch list.
 
-**Live tool and setup guide:** https://duncan-haywood.github.io/oss-monorepo/price-drop-watcher/
+**Live tool and setup guide:** https://marisstella.app/price-drop-watcher/
 
 ## Why use this
 
@@ -56,4 +56,4 @@ the environment. `template/price-watch.yml` is the scheduled workflow.
 `usage.mjs` (opt-out local counters), `template/`. Tests:
 `node --test ventures/price-drop-watcher/*.test.mjs`.
 
-MIT licensed. Free; support via GitHub Sponsors is optional.
+FSL-1.1-MIT licensed. Free; support via GitHub Sponsors is optional.

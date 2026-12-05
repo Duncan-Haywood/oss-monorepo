@@ -1,0 +1,432 @@
+{
+ "id": "DR-010",
+ "name": "Belted cotton poplin shirt dress",
+ "category": "dress",
+ "occasion": [
+  "day",
+  "work",
+  "travel"
+ ],
+ "description": "Shirt dress in fine two-ply cotton poplin with a collar on a stand, full-length button front, long sleeves with barrel cuffs and two flapped chest pockets. Back yoke with a box pleat, side seam pockets, and a self-fabric belt with a plain rectangular buckle worn through side belt loops. Unlined, flat-felled seams throughout so the inside is as clean as the outside.",
+ "design_details": [
+  "Two-piece shirt collar on a 3 cm stand, interfaced, edge-stitched 1.5 mm",
+  "Full-length 3.5 cm front placket, 11 x 18L buttons spaced 8.5 cm",
+  "Two 11 x 13 cm patch chest pockets with pointed base and 3.5 cm button-down flaps",
+  "Double back yoke with a 5 cm box pleat at CB below the yoke",
+  "Long set-in sleeves with tower plackets and 6 cm two-button barrel cuffs",
+  "Self-fabric belt 3.5 cm wide with plain rectangular metal buckle and five machine eyelets; two self-fabric belt loops at the side seams",
+  "In-seam side pockets 16 cm deep, straight hem with 1 cm double-fold edge-stitch"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M136 34 L108 44 C109 66 111 90 114 110 L116 168 L98 372 L202 372 L184 168 L186 110 C189 90 191 66 192 44 L164 34 C158 40 142 40 136 34 Z\" fill=\"#fff\"/><path d=\"M108 44 C96 120 82 220 70 292 L98 296 C102 220 108 160 114 110 C111 90 109 66 108 44 Z\" fill=\"#fff\"/><path d=\"M192 44 C204 120 218 220 230 292 L202 296 C198 220 192 160 186 110 C189 90 191 66 192 44 Z\" fill=\"#fff\"/><path d=\"M73 272 L100 276 M227 272 L200 276\" stroke-width=\"1\"/><path d=\"M72 280 L99 284 M228 280 L201 284\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M136 34 L150 44 L164 34 L162 26 C156 22 144 22 138 26 Z\" fill=\"#fff\"/><path d=\"M136 34 L150 44 L141 58 Z\" fill=\"#fff\"/><path d=\"M164 34 L150 44 L159 58 Z\" fill=\"#fff\"/><path d=\"M147 44 L147 372 M153 44 L153 372\" stroke-width=\"0.9\"/><circle cx=\"150\" cy=\"52\" r=\"2.5\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"78\" r=\"2.5\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"104\" r=\"2.5\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"130\" r=\"2.5\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"156\" r=\"2.5\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"200\" r=\"2.5\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"226\" r=\"2.5\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"252\" r=\"2.5\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"278\" r=\"2.5\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"304\" r=\"2.5\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"330\" r=\"2.5\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M120 82 L142 82 L142 108 L131 113 L120 108 Z\" fill=\"#fff\"/><path d=\"M158 82 L180 82 L180 108 L169 113 L158 108 Z\" fill=\"#fff\"/><path d=\"M119 80 L143 80 L143 89 L119 89 Z\" fill=\"#fff\"/><path d=\"M157 80 L181 80 L181 89 L157 89 Z\" fill=\"#fff\"/><circle cx=\"131\" cy=\"86\" r=\"1.8\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"169\" cy=\"86\" r=\"1.8\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M122 92 L122 106 L131 110 L140 106 L140 92 M160 92 L160 106 L169 110 L178 106 L178 92\" stroke-dasharray=\"2 2\" stroke-width=\"0.7\"/><path d=\"M114 164 L186 164 L186 177 L114 177 Z\" fill=\"#fff\"/><path d=\"M141 161 L159 161 L159 180 L141 180 Z\" fill=\"#fff\"/><path d=\"M146 166 L154 166 L154 175 L146 175 Z M150 166 L150 175\" stroke-width=\"0.9\"/><path d=\"M117 160 L117 181 M183 160 L183 181\" stroke-width=\"1\"/><path d=\"M114 200 L111 240 M186 200 L189 240\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M100 366 L200 366\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M136 34 L108 44 C109 66 111 90 114 110 L116 168 L98 372 L202 372 L184 168 L186 110 C189 90 191 66 192 44 L164 34 C158 37 142 37 136 34 Z\" fill=\"#fff\"/><path d=\"M108 44 C96 120 82 220 70 292 L98 296 C102 220 108 160 114 110 C111 90 109 66 108 44 Z\" fill=\"#fff\"/><path d=\"M192 44 C204 120 218 220 230 292 L202 296 C198 220 192 160 186 110 C189 90 191 66 192 44 Z\" fill=\"#fff\"/><path d=\"M73 272 L100 276 M227 272 L200 276\" stroke-width=\"1\"/><path d=\"M72 280 L99 284 M228 280 L201 284\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M136 34 C144 28 156 28 164 34 L164 28 C156 22 144 22 136 28 Z\" fill=\"#fff\"/><path d=\"M109 62 C130 66 170 66 191 62\" stroke-width=\"1.2\"/><path d=\"M109 66 C130 70 170 70 191 66\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M144 65 L144 164 M156 65 L156 164\" stroke-width=\"0.9\"/><path d=\"M114 164 L186 164 L186 177 L114 177 Z\" fill=\"#fff\"/><path d=\"M117 160 L117 181 M183 160 L183 181 M150 160 L150 181\" stroke-width=\"1\"/><path d=\"M92 224 L94 268 M208 224 L206 268\" stroke-width=\"0.9\"/><path d=\"M100 366 L200 366\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M40 60 L150 60 L150 190 L95 214 L40 190 Z\" fill=\"#fff\"/><path d=\"M34 48 L156 48 L156 92 L34 92 Z\" fill=\"#fff\"/><path d=\"M38 52 L152 52 L152 88 L38 88 Z\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M46 98 L46 186 L95 207 L144 186 L144 98\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M86 74 L104 74\" stroke-width=\"1\"/><circle cx=\"95\" cy=\"74\" r=\"7\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M170 240 L270 240 L270 300 L170 300 Z\" fill=\"#fff\"/><path d=\"M174 244 L266 244 L266 296 L174 296 Z\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M190 240 L190 180 L215 170 L225 180 L225 240\" stroke-width=\"1.2\"/><path d=\"M208 238 L208 186\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><circle cx=\"250\" cy=\"270\" r=\"6\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"208\" cy=\"200\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/></svg>"
+ },
+ "base_size": "M (UK 12 / US 8 / EU 40)",
+ "size_range": [
+  "XS",
+  "S",
+  "M",
+  "L",
+  "XL"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Cotton poplin, two-ply",
+   "composition": "100% cotton, long staple, 2/100s x 2/100s",
+   "weight": "~115 gsm",
+   "width_cm": 148,
+   "consumption": 3.1,
+   "unit": "m",
+   "est_cost_per_unit": [
+    10,
+    22
+   ],
+   "alternatives": [
+    "Cotton-silk voile for a softer summer version",
+    "Linen-cotton blend 150 gsm",
+    "Organic certified poplin"
+   ],
+   "notes": "Pre-shrink (wash or steam) before cutting; 2-3% residual shrinkage is common in untreated poplin."
+  },
+  {
+   "role": "interfacing",
+   "name": "Woven fusible shirting interfacing",
+   "composition": "100% cotton",
+   "weight": "~70 gsm",
+   "width_cm": 112,
+   "consumption": 0.4,
+   "unit": "m",
+   "est_cost_per_unit": [
+    5,
+    10
+   ],
+   "notes": "Collar, stand, cuffs, front plackets and belt."
+  }
+ ],
+ "trims": [
+  {
+   "name": "Buttons, front",
+   "spec": "18L (11.5 mm) corozo or mother-of-pearl, 4-hole",
+   "qty": 12,
+   "est_cost_each": [
+    0.3,
+    1.2
+   ],
+   "placement": "Front placket, 11 + 1 spare"
+  },
+  {
+   "name": "Buttons, cuff/flap",
+   "spec": "16L (10 mm), same material",
+   "qty": 8,
+   "est_cost_each": [
+    0.3,
+    1.0
+   ],
+   "placement": "2 per cuff, 1 per sleeve placket, 1 per pocket flap, 2 spare"
+  },
+  {
+   "name": "Belt buckle",
+   "spec": "35 mm inside width, plain rectangular single-prong, solid brass or steel, matte finish",
+   "qty": 1,
+   "est_cost_each": [
+    2,
+    6
+   ],
+   "placement": "Belt"
+  },
+  {
+   "name": "Belt eyelets",
+   "spec": "4 mm, brass, colour-matched",
+   "qty": 5,
+   "est_cost_each": [
+    0.1,
+    0.3
+   ],
+   "placement": "Belt"
+  },
+  {
+   "name": "Thread",
+   "spec": "Cotton-wrapped polyester or 100% cotton Tex 24, colour matched",
+   "qty": 1,
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Labels",
+   "spec": "Woven main label, printed care/content label at left side seam",
+   "qty": 2,
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Cutting",
+   "spec": "Straight grain on all body pieces; yoke on lengthwise grain; belt cut in two lengthwise strips joined at CB. Check the poplin for shade bands across width."
+  },
+  {
+   "area": "Seams",
+   "spec": "Side seams, sleeve seams and armholes flat-felled 6 mm, twin-needle look; yoke seams enclosed (burrito method)."
+  },
+  {
+   "area": "Collar and stand",
+   "spec": "Collar interfaced on the upper collar, edge-stitched 1.5 mm, stand edge-stitched; collar points trimmed and turned with a point turner, no bulk."
+  },
+  {
+   "area": "Front placket",
+   "spec": "Folded-on placket, interfaced, edge-stitched both sides; vertical buttonholes 13 mm (front) on the right placket for women's closure, 12 SPI bartacked buttonholes."
+  },
+  {
+   "area": "Pockets",
+   "spec": "Patch pockets turned and edge-stitched 1.5 mm with 6 mm second row; flaps interfaced, edge-stitched, 1 horizontal buttonhole each."
+  },
+  {
+   "area": "Sleeves",
+   "spec": "Tower placket 14 cm, barrel cuffs 6 cm interfaced, edge-stitched; two buttons for an adjustable cuff."
+  },
+  {
+   "area": "Side pockets and belt loops",
+   "spec": "In-seam pockets in self poplin, bag French-seamed; belt loops 1 cm finished x 6 cm, caught into the side seam at waist level."
+  },
+  {
+   "area": "Hem and pressing",
+   "spec": "1 cm double-fold hem edge-stitched; final press with steam, collar pressed over a form."
+  },
+  {
+   "area": "Stitching",
+   "spec": "14-16 SPI, 70/10 sharp needle; consistent edge-stitch is the visible quality marker on this piece."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Chest",
+   "how": "Across front 2.5 cm below underarm, buttoned, doubled",
+   "base": 100,
+   "tol": 1,
+   "grade": 4
+  },
+  {
+   "code": "B",
+   "name": "Waist",
+   "how": "At belt loop level, buttoned, doubled",
+   "base": 92,
+   "tol": 1,
+   "grade": 4
+  },
+  {
+   "code": "C",
+   "name": "Hip",
+   "how": "20 cm below waist, buttoned, doubled",
+   "base": 106,
+   "tol": 1.5,
+   "grade": 4
+  },
+  {
+   "code": "D",
+   "name": "Front length",
+   "how": "High-point shoulder to hem",
+   "base": 110,
+   "tol": 1,
+   "grade": 1.5
+  },
+  {
+   "code": "H",
+   "name": "Across shoulder",
+   "how": "Shoulder seam to shoulder seam at back",
+   "base": 39,
+   "tol": 0.7,
+   "grade": 1.2
+  },
+  {
+   "code": "G",
+   "name": "Sleeve length",
+   "how": "Shoulder point to cuff edge",
+   "base": 60,
+   "tol": 1,
+   "grade": 1
+  },
+  {
+   "code": "K",
+   "name": "Collar length",
+   "how": "Along neck seam of stand, button centre to buttonhole end",
+   "base": 39,
+   "tol": 0.5,
+   "grade": 1
+  },
+  {
+   "code": "L",
+   "name": "Cuff circumference",
+   "how": "Buttoned on the first button",
+   "base": 22,
+   "tol": 0.5,
+   "grade": 0.5
+  },
+  {
+   "code": "M",
+   "name": "Belt length",
+   "how": "Buckle fold to tip",
+   "base": 105,
+   "tol": 1.5,
+   "grade": 4
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "length",
+   "label": "Length",
+   "default": "knee",
+   "choices": [
+    {
+     "id": "above_knee",
+     "label": "Above knee",
+     "instructions": "Shorten 8 cm; remove lowest button.",
+     "pom_delta": {
+      "D": -8
+     },
+     "material_delta": -0.15
+    },
+    {
+     "id": "knee",
+     "label": "Knee (base)"
+    },
+    {
+     "id": "midi",
+     "label": "Midi with side vents",
+     "instructions": "Lengthen 22 cm, add 2 buttons, add 15 cm side vents with mitred corners.",
+     "pom_delta": {
+      "D": 22
+     },
+     "material_delta": 0.4,
+     "labour_delta_minutes": 15,
+     "cost_delta": [
+      0.6,
+      2.4
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sleeve",
+   "label": "Sleeve",
+   "default": "long",
+   "choices": [
+    {
+     "id": "short",
+     "label": "Short sleeve with 3 cm turn-up",
+     "instructions": "Cut sleeve to 22 cm, sew a 3 cm permanent turn-up tacked at seams; omit placket and cuffs.",
+     "pom_delta": {
+      "G": -38,
+      "L": 10
+     },
+     "material_delta": -0.35,
+     "labour_delta_minutes": -25
+    },
+    {
+     "id": "long",
+     "label": "Long with barrel cuff (base)"
+    },
+    {
+     "id": "roll_tab",
+     "label": "Long with roll-up tab",
+     "instructions": "Add a 2.5 x 14 cm button tab inside the sleeve and a button on the outer sleeve at elbow height.",
+     "labour_delta_minutes": 12,
+     "cost_delta": [
+      0.6,
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fit",
+   "label": "Fit",
+   "default": "regular",
+   "choices": [
+    {
+     "id": "regular",
+     "label": "Regular (base, ~10 cm ease at chest)"
+    },
+    {
+     "id": "relaxed",
+     "label": "Relaxed (+8 cm ease)",
+     "instructions": "Add 2 cm at each side seam and extend shoulder 1.5 cm; belt length +8 cm.",
+     "pom_delta": {
+      "A": 8,
+      "B": 8,
+      "C": 8,
+      "H": 3,
+      "M": 8
+     },
+     "material_delta": 0.2
+    },
+    {
+     "id": "darted",
+     "label": "Shaped with front and back darts",
+     "instructions": "Add bust darts and front and back fisheye waist darts for a closer fit without the belt.",
+     "pom_delta": {
+      "B": -8
+     },
+     "labour_delta_minutes": 15
+    }
+   ]
+  },
+  {
+   "id": "belt",
+   "label": "Belt",
+   "default": "buckle",
+   "choices": [
+    {
+     "id": "buckle",
+     "label": "Self belt with plain buckle (base)"
+    },
+    {
+     "id": "tie",
+     "label": "Self tie belt",
+     "instructions": "Replace with a 4 cm x 180 cm self tie belt; omit buckle and eyelets (saves roughly $2.5-7 in trims; not credited in costing).",
+     "pom_delta": {
+      "M": 75
+     },
+     "material_delta": 0.05,
+     "labour_delta_minutes": -8
+    },
+    {
+     "id": "leather",
+     "label": "Full-grain leather belt",
+     "instructions": "Belt 3 cm full-grain vegetable-tanned leather, edges bevelled and burnished, same plain buckle; loops widened to 3.5 cm.",
+     "labour_delta_minutes": 0,
+     "cost_delta": [
+      25,
+      50
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "White",
+  "Pale blue",
+  "Navy",
+  "Khaki",
+  "Pale blue/white fine stripe"
+ ],
+ "mtm_measurements": [
+  "Full bust",
+  "Natural waist",
+  "Full hip",
+  "Neck circumference",
+  "Shoulder width",
+  "Across back",
+  "Arm length (shoulder point to wrist bone, arm bent slightly)",
+  "Wrist",
+  "Upper arm",
+  "Shoulder to bust point",
+  "Nape to waist",
+  "Waist to desired hem"
+ ],
+ "labour_minutes": [
+  190,
+  270
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Fine but expensive for the type; a shirtmaker with dress experience is the best fit. One toile fitting for collar, shoulder and bust."
+  },
+  "mtm_factory": {
+   "notes": "Ideal route: made-to-measure shirt factories already handle collar, cuff and placket operations well and adapt patterns from body measurements. Confirm they can lengthen a shirt block into a dress and add side pockets."
+  },
+  "bulk_factory": {
+   "notes": "Standard shirt-factory operations; low risk. Flat-felled side seams on a dress length need a long feed-off-the-arm machine.",
+   "moq": [
+    50,
+    150
+   ]
+  }
+ },
+ "qc": [
+  "Collar points symmetrical within 0.2 cm; no bubbling of fused interfacing after one wash",
+  "Edge-stitching consistent at 1.5 mm, no wobble, 14-16 SPI",
+  "Buttons sewn with a thread shank, aligned to buttonholes within 0.2 cm; placket hangs straight with no ripple",
+  "Pockets level with each other within 0.3 cm",
+  "Flat-felled seams flat and even, no raw edges inside",
+  "Belt eyelets clean, buckle prong fits eyelets",
+  "Measurements within tolerance on POM A-M after one wash/press if pre-shrinking is not confirmed"
+ ],
+ "care": "Machine wash 40 C, gentle; line dry; iron hot while slightly damp. Remove the belt before washing if leather.",
+ "labels": "Main woven label at the back neck on the yoke facing; care/content label (100% cotton, country of origin, RN/CA no. where required) in the left side seam 10 cm above hem.",
+ "packaging": "Folded on a shirt board with tissue, collar supported, belt rolled separately; or hung buttoned on a shaped hanger.",
+ "inspiration": {
+  "source": "generic archetype",
+  "ip_notes": "The shirt dress is a standard menswear-derived archetype. Buckle is a plain rectangular single-prong shape with no logo, monogram, signature engraving or branded plate; no contrast stitching or check pattern associated with a brand."
+ },
+ "open_questions": [
+  "Buttons: corozo (matte, cheaper) or mother-of-pearl (lustrous, about twice the cost) for this client?",
+  "Whether the client wants the base self-belt plus a leather belt as a separate accessory."
+ ]
+}

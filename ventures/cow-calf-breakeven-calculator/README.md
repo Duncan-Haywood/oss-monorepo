@@ -2,7 +2,7 @@
 
 **Find what a cow costs you a year, what her calf brings in, the calf price per hundredweight you need to break even, and how hay price, weaning weight and calves weaned move it.** Browser page, no install.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/cow-calf-breakeven-calculator/
+**Live tool:** https://marisstella.app/cow-calf-breakeven-calculator/
 
 After using this, you know your margin per cow and across the herd, the price, weight or weaning rate at which you break even, and which cost line to attack first.
 
@@ -24,4 +24,4 @@ No network call, no account, no analytics vendor. Anonymous feature counts (`cal
 
 ## Licence
 
-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
+FSL-1.1-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.

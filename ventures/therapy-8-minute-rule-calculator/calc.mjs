@@ -28,8 +28,8 @@ export const EXAMPLE_SHARED = {
   defaultRate: "28",
 };
 
-export const money = (n) => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US", { maximumFractionDigits: 0 });
-export const money2 = (n) => (n < 0 ? "-$" : "$") + Math.abs(n).toFixed(2);
+export const money = (n) => ((t) => (n < 0 && /[1-9∞]/.test(t) ? "-$" : "$") + t)(Math.abs(n).toLocaleString("en-US", { maximumFractionDigits: 0 }));
+export const money2 = (n) => ((t) => (n < 0 && /[1-9∞]/.test(t) ? "-$" : "$") + t)(Math.abs(n).toFixed(2));
 
 const num = (t) => {
   const s = String(t ?? "").replace(/[$\s,]/g, "");
@@ -121,12 +121,12 @@ export function analyze(inputs) {
   const sum = (f) => rows.reduce((s, r) => s + f(r), 0);
   return {
     ok: true, warnings, rows,
-    totals: { visits: rows.length, units: sum((r) => r.units), perCodeUnits: sum((r) => r.perCodeUnits), revenue: sum((r) => r.revenue), revenuePerCode: sum((r) => r.revenuePerCode), over: sum((r) => r.over), nearMisses: rows.filter((r) => r.nearMiss).length },
+    totals: { visits: rows.length, units: sum((r) => r.units), perCodeUnits: sum((r) => r.perCodeUnits), revenue: sum((r) => r.revenue), revenuePerCode: sum((r) => r.revenuePerCode), over: sum((r) => r.over), overVisits: rows.filter((r) => r.over > 0).length, overAmount: sum((r) => (r.over > 0 ? Math.max(0, r.revenuePerCode - r.revenue) : 0)), nearMisses: rows.filter((r) => r.nearMiss).length },
   };
 }
 
 export function toCsv(a) {
-  const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
+  const q = (s) => { let v = String(s); if (/^[=+\-@\t\r]/.test(v) && !/^-?\d[\d,.]*$/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }; // formula injection guard (CWE-1236)
   const lines = [["visit", "code", "minutes", "cms_units", "per_code_units", "rate", "cms_amount"].join(",")];
   for (const r of a.rows) for (const l of r.lines) lines.push([q(r.name), l.code, l.minutes, l.units, l.perCode, l.rate, (l.units * l.rate).toFixed(2)].join(","));
   return lines.join("\n") + "\n";

@@ -3,7 +3,7 @@
 A free browser tool for importers, Amazon/Shopify sellers and small freight buyers: **enter your cargo's CBM and weight, your forwarder's LCL quote and
 any full-container quotes, and see which is cheaper, where the break-even volume is, and the freight cost per unit**. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/lcl-vs-fcl-container-calculator/
+**Live tool:** https://marisstella.app/lcl-vs-fcl-container-calculator/
 
 After using this, you can now **decide between a shared container and your own with the numbers in front of you**, which used to be two
 quotes in different units (per CBM versus per box) that nobody divided out.
@@ -16,4 +16,4 @@ quotes in different units (per CBM versus per box) that nobody divided out.
 Modelled: LCL billed on the greater of CBM and tonnes with a minimum plus fixed charges; flat-priced 20', 40' and 40' high-cube containers with
 volume and payload limits (a second box when either overflows); break-even volume at your cargo's density; carrying cost of the extra LCL days;
 cost per CBM and per unit. Not modelled: surcharges, duty, insurance, drayage, demurrage, carrier rounding.
-Not legal or financial advice. No warranty; see the page footer. MIT licensed (`LICENSE`).
+Not legal or financial advice. No warranty; see the page footer. FSL-1.1-MIT licensed (`LICENSE`).

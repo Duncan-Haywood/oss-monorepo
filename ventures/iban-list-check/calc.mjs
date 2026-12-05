@@ -1,7 +1,11 @@
 // IBAN list checker. Pure functions, no I/O, no network.
 // ISO 13616 check: move the first four characters to the end, map letters A=10..Z=35, the number mod 97 must be 1.
-// The mod-97 check catches every single-character error and every adjacent transposition, which is what lets a
-// transposed pair be suggested with proof rather than guessed.
+// The mod-97 check catches every single-character error and every adjacent transposition of two digits or two
+// letters, which is what lets a transposed pair be suggested with proof rather than guessed. A letter swapped with a
+// neighbouring digit can slip past it (a letter counts as two digits), so the BBAN is also matched against the
+// country's structure in the SWIFT IBAN Registry (iban-registry.mjs), which catches those.
+
+import { bbanRegex } from "./iban-registry.mjs";
 
 // Country code -> total IBAN length, and the BBAN shape where it is simple enough to state with confidence.
 export const COUNTRIES = {
@@ -11,11 +15,8 @@ export const COUNTRIES = {
   LV: 21, MC: 27, MD: 24, ME: 22, MK: 19, MR: 27, MT: 31, MU: 30, NL: 18, NO: 15, PK: 24, PL: 28, PS: 29, PT: 25, QA: 29,
   RO: 24, RS: 22, SA: 24, SC: 31, SE: 24, SI: 19, SK: 24, SM: 27, ST: 25, SV: 28, TL: 23, TN: 24, TR: 26, UA: 29, VA: 22,
   VG: 24, XK: 20,
-};
-const BBAN_SHAPE = {
-  DE: /^\d{18}$/, AT: /^\d{16}$/, BE: /^\d{12}$/, ES: /^\d{20}$/, DK: /^\d{14}$/, FI: /^\d{14}$/, NO: /^\d{11}$/,
-  PL: /^\d{24}$/, PT: /^\d{21}$/, SE: /^\d{20}$/, CZ: /^\d{20}$/, SK: /^\d{20}$/, HR: /^\d{17}$/, SI: /^\d{15}$/,
-  GB: /^[A-Z]{4}\d{14}$/, NL: /^[A-Z]{4}\d{10}$/, IE: /^[A-Z]{4}\d{14}$/, LU: /^\d{3}[A-Z0-9]{13}$/,
+  // Added from SWIFT IBAN Registry release 101 (round 63 quality audit): previously reported as "unknown country".
+  BI: 27, DJ: 27, FK: 18, HN: 28, LY: 25, MN: 20, NI: 28, OM: 23, RU: 33, SD: 18, SO: 23, YE: 30,
 };
 // Countries in the SEPA credit-transfer scheme as long established: EU 27 plus IS, LI, NO, CH, GB, AD, MC, SM, VA.
 // Newer or territory participants (for example ME, MK, MD, AL, RS, GI) are deliberately left out: a SEPA-only check
@@ -33,13 +34,15 @@ export function mod97(iban) {
   }
   return rem;
 }
-export const checkOk = (iban) => /^[A-Z]{2}\d{2}[A-Z0-9]+$/.test(iban) && mod97(iban) === 1;
+// ISO 13616: check digits run 02 to 98; 00, 01 and 99 never come out of the computation, so they are never valid
+// even when the remainder happens to be 1.
+export const checkOk = (iban) => /^[A-Z]{2}\d{2}[A-Z0-9]+$/.test(iban) && !/^..(00|01|99)/.test(iban) && mod97(iban) === 1;
 export function computeCheckDigits(country, bban) {
   return String(98 - mod97(`${country}00${bban}`)).padStart(2, "0");
 }
 // National check digits inside the BBAN. The ISO mod-97 only proves the IBAN is self-consistent: a number generator
 // that recomputes the IBAN check digits for a made-up or mistyped account passes it. Where the country's own domestic
-// check is simple and well documented (BE, ES, FR, IT) it is verified too. Returns true, false, or null (not covered).
+// check is simple and well documented (BE, ES, FR, IT, PT, NO, PL) it is verified too. Returns true, false, or null (not covered).
 const ES_W = [1, 2, 4, 8, 5, 10, 9, 7, 3, 6];
 const esDigit = (digits) => { const r = 11 - (digits.split("").reduce((a, d, i) => a + Number(d) * ES_W[i], 0) % 11); return r === 11 ? 0 : r === 10 ? 1 : r; };
 const IT_ODD = [1, 0, 5, 7, 9, 13, 15, 17, 19, 21, 2, 4, 18, 20, 11, 3, 6, 8, 12, 14, 16, 10, 22, 25, 24, 23];
@@ -58,6 +61,17 @@ export function nationalCheck(iban) {
     const sum = body.split("").reduce((a, ch, i) => a + itVal(ch, i % 2 === 0), 0);
     return String.fromCharCode(65 + (sum % 26)) === b[0];
   }
+  if (cc === "PT" && /^\d{21}$/.test(b)) return String(98n - (BigInt(b.slice(0, 19)) * 100n) % 97n).padStart(2, "0") === b.slice(19);
+  if (cc === "NO" && /^\d{11}$/.test(b)) {
+    if (b.slice(4, 6) === "00") return null; // the pseudo-accounts that skip the check
+    const r = [5, 4, 3, 2, 7, 6, 5, 4, 3, 2].reduce((a, w, i) => a + w * Number(b[i]), 0) % 11;
+    if (r === 1) return false; // no valid check digit exists
+    return (r === 0 ? 0 : 11 - r) === Number(b[10]);
+  }
+  if (cc === "PL" && /^\d{24}$/.test(b)) {
+    const s = [3, 9, 7, 1, 3, 9, 7].reduce((a, w, i) => a + w * Number(b[i]), 0);
+    return (10 - (s % 10)) % 10 === Number(b[7]);
+  }
   return null;
 }
 export const printFormat = (iban) => iban.replace(/(.{4})/g, "$1 ").trim();
@@ -66,7 +80,7 @@ export function decodeBuffer(buf) {
   const b = new Uint8Array(buf);
   if (b[0] === 0xff && b[1] === 0xfe) return new TextDecoder("utf-16le").decode(b.subarray(2));
   if (b[0] === 0xfe && b[1] === 0xff) return new TextDecoder("utf-16be").decode(b.subarray(2));
-  return new TextDecoder("utf-8").decode(b).replace(/^﻿/, "");
+  return new TextDecoder("utf-8").decode(b).replace(/^\uFEFF/, "");
 }
 
 export function parseTable(text) {
@@ -113,7 +127,7 @@ export function classify(raw) {
     const diff = s.length - want;
     return { kind: "bad", why: "wrong length", cc, detail: `${s} has ${s.length} characters; an IBAN for ${cc} has ${want} (${diff > 0 ? diff + " too many" : -diff + " missing"}).` };
   }
-  const shape = BBAN_SHAPE[cc];
+  const shape = bbanRegex(cc);
   if (shape && !shape.test(s.slice(4))) return { kind: "bad", why: "wrong format", detail: `${s} has the right length for ${cc} but its account part has characters in positions a ${cc} IBAN does not allow.` };
   if (checkOk(s)) return { kind: "ok", value: s, fixed: notes.length > 0, notes };
   return { kind: "bad", why: "check digits", iban: s, swap: findTransposition(s) };
@@ -123,7 +137,7 @@ function findTransposition(s) {
   for (let i = 0; i < s.length - 1; i++) {
     if (s[i] === s[i + 1]) continue;
     const t = s.slice(0, i) + s[i + 1] + s[i] + s.slice(i + 2);
-    if (checkOk(t) && (!BBAN_SHAPE[t.slice(0, 2)] || BBAN_SHAPE[t.slice(0, 2)].test(t.slice(4)))) hits.push({ pos: i + 1, value: t });
+    if (checkOk(t) && (!bbanRegex(t.slice(0, 2)) || bbanRegex(t.slice(0, 2)).test(t.slice(4)))) hits.push({ pos: i + 1, value: t });
   }
   return hits.length ? hits : null;
 }
@@ -133,8 +147,16 @@ export function pickColumn(table, columnOverride) {
   if (!rows.length) return { col: 0, header: false };
   const head = rows[0].cells;
   if (columnOverride !== undefined && columnOverride !== "" && columnOverride !== null) {
-    const n = Number(columnOverride) - 1;
-    if (Number.isInteger(n) && n >= 0) return { col: n, header: !looksLikeData(head[n]) };
+    const name = String(columnOverride).trim();
+    if (/^\d+$/.test(name)) {
+      const n = Number(name) - 1;
+      if (n >= 0) return { col: n, header: !looksLikeData(head[n]) };
+    } else {
+      const idx = head.findIndex((c) => String(c ?? "").trim().toLowerCase() === name.toLowerCase());
+      if (idx >= 0) return { col: idx, header: true };
+    }
+    // A named or numbered column that is not there is an error, never a silent fall back to the detected column.
+    return { col: -1, header: false, missing: name };
   }
   const strong = head.findIndex((c) => STRONG_HEADER_RE.test(c));
   if (strong >= 0) return { col: strong, header: true };
@@ -152,7 +174,14 @@ const looksLikeData = (c) => /^[A-Za-z]{2}\d{2}[A-Za-z0-9 .\-]{8,}$/.test(String
 
 export function validate(text, options = {}) {
   const table = parseTable(String(text ?? ""));
-  const { col, header } = pickColumn(table, options.column);
+  const { col, header, missing } = pickColumn(table, options.column);
+  if (missing !== undefined) {
+    return {
+      findings: [{ severity: "error", line: 0, title: `No column "${missing}" in this file`, detail: `The header row has: ${(table.rows[0]?.cells || []).join(", ") || "nothing"}. Give a column name from the header or its number (1 is the first).` }],
+      items: [], column: -1, hasHeader: false, delim: table.delim,
+      summary: { rows: 0, codes: 0, valid: 0, fixable: 0, errors: 1, warnings: 0, blanks: 0, unfixable: 0 },
+    };
+  }
   const body = table.rows.slice(header ? 1 : 0);
   const findings = [];
   const seen = new Map();
@@ -201,7 +230,8 @@ export function validate(text, options = {}) {
 // Rewrite the chosen column with normalised IBANs (electronic form, or groups of four). Unfixable rows are left exactly as they were.
 export function repair(text, options = {}) {
   const table = parseTable(String(text ?? ""));
-  const { col, header } = pickColumn(table, options.column);
+  const { col, header, missing } = pickColumn(table, options.column);
+  if (missing !== undefined) return { text: String(text ?? ""), changes: [] };
   const changes = [];
   const fmt = (v) => (options.groups ? printFormat(v) : v);
   const outRows = table.rows.map((r, i) => {
@@ -223,7 +253,7 @@ export function repair(text, options = {}) {
 }
 
 export function findingsCsv(result) {
-  const q = (v) => `"${String(v).replace(/"/g, '""')}"`;
+  const q = (x) => { let v = String(x); if (/^[=+\-@\t\r]/.test(v) && !/^-?\d[\d,.]*$/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }; // formula injection guard (CWE-1236)
   return ["severity,line,title,detail", ...result.findings.map((f) => [f.severity, f.line || "", f.title, f.detail].map(q).join(","))].join("\n") + "\n";
 }
 

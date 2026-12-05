@@ -3,6 +3,7 @@ title: "Three hundred random houses against the insulation count"
 date: 2026-11-02
 tags: [wall-framing-takeoff, testing, construction]
 description: A seeded property test now throws random walls, framing and bag settings at the insulation engine and checks the cavity, bag and cost arithmetic.
+folded_into: writing/insulation-takeoff-wall-batts-rim-joists-attic-blown-in-and-heat-loss/
 ---
 
 The insulation count in wall-framing-takeoff turns the framing the takeoff placed into open cavity area, then into whole bags and a cost. The hand-arithmetic tests check a few cases we picked. A new seeded fuzz test checks the rest: 300 random sets of one to five walls, random members, and random bag coverage, waste and price.

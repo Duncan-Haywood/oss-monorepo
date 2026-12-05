@@ -6,7 +6,7 @@ finds the lowest-cost servings per day that meet them, the weekly cost, what
 each extra target costs, and how the cost rises with the protein minimum.
 Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/cheap-meal-plan-optimizer/
+**Live tool:** https://marisstella.app/cheap-meal-plan-optimizer/
 
 Open `index.html`. No build step, no dependencies. `node --test` runs the suite.
 
@@ -70,4 +70,4 @@ targets are remembered in this browser's local storage only ("Forget saved data"
 removes them; a share link loaded from the address replaces them). Anonymous
 feature counts also stay in local storage and can be switched off.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

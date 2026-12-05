@@ -14,7 +14,7 @@
     :root { color-scheme: light; font-family: system-ui, sans-serif; color: #1d2530; background: #eef2f7; }
     body { max-width: 1060px; margin: 0 auto; padding: 32px 18px; }
     header { max-width: 720px; margin-bottom: 26px; }
-    h1 { font-size: clamp(2rem, 6vw, 3.6rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.05em; }
+    h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.05em; }
     p { line-height: 1.5; }
     .eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: .08em; color: #1c5a6a; margin: 0 0 6px; }
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .75fr); gap: 18px; align-items: start; }
@@ -121,7 +121,26 @@
       a { text-decoration: none; color: inherit; }
       @page { margin: 16mm; }
     }
-/* proposal:end */</style>
+/* proposal:end */
+    /* pf-result-column: on a wide window the result card owns the right-hand
+       column for every row and everything else stacks on the left, so the
+       sticky card has room to travel and never slides over the FAQ or the
+       proposal (docs/reports/polish-2026-11-11-result-column.md). */
+    @media (min-width: 781px) {
+      main.layout > :not(.result), main.layout > section:not(.result), main.layout > #proposalSection { grid-column: 1; }
+      main.layout > .result { grid-column: 2; grid-row: 1 / span 3; }
+    }
+</style>
+  <!-- select-span:start -->
+  <style>
+    /* A field whose longest choice is wider than its column takes the whole row, so the choice
+       reads in full instead of being cut under the arrow. Written by platform/pages/select-span.mjs
+       (docs/reports/polish-2026-11-14-select-span.md); re-run it after changing the options. */
+    div.fields > label:has(> #bead),
+    div.fields > label:has(> #stairs),
+    div.fields > label:has(> #mil) { grid-column: 1 / -1; }
+  </style>
+  <!-- select-span:end -->
 </head>
 <body>
   <header>
@@ -316,7 +335,7 @@
     <p>See also: <a href="vs-jobber.html">this calculator vs. Jobber</a>, <a href="vs-a-flat-2999-special.html">this calculator vs. a flat $2,999 special</a>.</p>
     <p>Pricing a plaster or pebble resurfacing instead of a liner? The <a href="../pool-plaster-bid-calculator/">pool plaster bid calculator</a> prices floor-plus-wall surface, finish, and chip-out &mdash; nothing uploaded.</p>
     <p>Setting a hot tub on the same backyard rather than a liner swap? The <a href="../hot-tub-bid-calculator/">hot tub bid calculator</a> prices access, crane, pad, and circuit &mdash; nothing uploaded.</p>
-    <p class="support">Free and open source. If it wins you a job, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> &mdash; <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If it wins you a job, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> &mdash; <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -339,12 +358,13 @@
       suggestedLinerSf,
       suggestedWastePercent,
       suggestedOrderSf,
+      takeoffChain,
       suggestedMilKit,
       suggestedBeadKit,
       suggestedAccessKit,
       suggestedStairKit,
     } from './calc.mjs';
-    import { recordUsage, readOptOut, writeOptOut } from './usage.mjs';
+    import { recordUsage, readOptOut, writeOptOut, usageStorage } from './usage.mjs';
     import { encodeInputs, decodeInputs } from './share.mjs';
     import { withTerms, splitTerms, decodeTerms, readTerms, applyTerms,
       overlongTermsNote } from './proposal-terms.mjs';
@@ -363,6 +383,7 @@
       'mobilizationFee','permitFee',
       'hourlyWage','burdenRate','travelAndEquipment','overheadRate','targetMargin','proposedPrice',
     ];
+    const TAKEOFF_CHAIN_IDS = new Set(['waterSurfaceSf','perimeterLf','wallSf','hopperExtraSf','stairSf','linerSf','wastePercent']);
     const KIT_IDS = new Set([
       'waterSurfaceSf','perimeterLf','wallSf','hopperExtraSf','stairSf','linerSf','wastePercent','orderSf',
       'hoursPer100SfLiner','linerPerSf','hoursStairs','hoursBead','hoursAccess',
@@ -394,7 +415,7 @@
       + JOB_PRESETS.map((job, index) => `<option value="${index}">${job.label}</option>`).join('');
 
     function count(event) {
-      recordUsage(localStorage, el('usageOptOut').checked, event);
+      recordUsage(usageStorage(), el('usageOptOut').checked, event);
     }
 
     function applyMilKit() {
@@ -427,21 +448,18 @@
       const depth = el('depth').value;
       const stairs = el('stairs').value;
       const pattern = el('pattern').value;
-      const water = suggestedWaterSurface(length, width, shape);
-      const perimeter = suggestedPerimeter(length, width, shape);
-      const walls = suggestedWallSf(perimeter, wallHeight);
-      const hopper = suggestedHopperExtraSf(water, depth);
-      const stair = suggestedStairSf(stairs);
-      const liner = suggestedLinerSf(water, walls, hopper, stair);
-      const waste = suggestedWastePercent(pattern);
-      if (!el('waterSurfaceSf').dataset.edited) el('waterSurfaceSf').value = Number(water.toFixed(4));
-      if (!el('perimeterLf').dataset.edited) el('perimeterLf').value = Number(perimeter.toFixed(4));
-      if (!el('wallSf').dataset.edited) el('wallSf').value = Number(walls.toFixed(4));
-      if (!el('hopperExtraSf').dataset.edited) el('hopperExtraSf').value = Number(hopper.toFixed(4));
-      if (!el('stairSf').dataset.edited) el('stairSf').value = stair;
-      if (!el('linerSf').dataset.edited) el('linerSf').value = Number(liner.toFixed(4));
-      if (!el('wastePercent').dataset.edited) el('wastePercent').value = waste;
-      if (!el('orderSf').dataset.edited) el('orderSf').value = Number(suggestedOrderSf(liner, waste).toFixed(4));
+      const TAKEOFF_IDS = ['waterSurfaceSf','perimeterLf','wallSf','hopperExtraSf','stairSf','linerSf','wastePercent','orderSf'];
+      const edited = {};
+      TAKEOFF_IDS.forEach(id => { if (el(id).dataset.edited) edited[id] = el(id).value; });
+      let chain;
+      try {
+        chain = takeoffChain({ lengthFeet: length, widthFeet: width, wallHeightFeet: wallHeight, shape, depth, stairs, pattern }, edited);
+      } catch (error) {
+        return;
+      }
+      TAKEOFF_IDS.forEach(id => {
+        if (!el(id).dataset.edited) el(id).value = Number(chain[id].toFixed(4));
+      });
     }
 
     function readInput() {
@@ -659,6 +677,11 @@
       if (KIT_IDS.has(id)) {
         el(id).addEventListener('input', () => { el(id).dataset.edited = '1'; });
       }
+      // A typed takeoff number (a measured liner area, say) flows to every
+      // field below it in the chain, and so to the order and the price.
+      if (TAKEOFF_CHAIN_IDS.has(id)) {
+        el(id).addEventListener('input', () => { applyGeometryKits(); update(); });
+      }
     });
     ['replaceTrack','replaceCove','replaceWallFoam','includeCover','includePermit','pumpDown'].forEach(id => {
       el(id).addEventListener('change', () => {
@@ -786,8 +809,15 @@
       };
     }
 
+    // Reading the `localStorage` global throws SecurityError when the
+    // visitor blocks site data. The business block is a convenience: with no
+    // store it is simply not remembered, and the proposal still prints.
+    function companyStorage() {
+      try { return localStorage; } catch { return null; }
+    }
+
     function restoreCompany() {
-      const saved = loadCompany(localStorage, COMPANY_KEY);
+      const saved = loadCompany(companyStorage(), COMPANY_KEY);
       for (const field of COMPANY_FIELDS) {
         if (saved[field]) el(field).value = saved[field];
       }
@@ -816,7 +846,7 @@
     function showProposal() {
       const result = calculateBid(readInput());
       const proposal = buildProposal(readProposalInput(result));
-      saveCompany(localStorage, COMPANY_KEY, Object.fromEntries(
+      saveCompany(companyStorage(), COMPANY_KEY, Object.fromEntries(
         COMPANY_FIELDS.map(field => [field, el(field).value]),
       ));
       el('proposalDoc').innerHTML =
@@ -861,7 +891,7 @@
       }
       el('proposalStatus').textContent = `Proposal ${proposal.reference} ready`;
       count('proposal_printed');
-      el('proposalDoc').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      el('proposalDoc').scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: 'start' });
       // After paint, so the browser renders the document before the sheet is
       // captured; without it an empty page can go to the printer.
       requestAnimationFrame(() => requestAnimationFrame(() => window.print()));
@@ -872,7 +902,7 @@
     document.addEventListener('change', refreshProposal);
     el('printProposal').addEventListener('click', printProposal);
     el('forgetCompany').addEventListener('click', () => {
-      forgetCompany(localStorage, COMPANY_KEY);
+      forgetCompany(companyStorage(), COMPANY_KEY);
       for (const field of COMPANY_FIELDS) el(field).value = '';
       el('proposalDoc').hidden = true;
       el('proposalStatus').textContent = 'Business details removed from this device';
@@ -891,8 +921,8 @@
     {
       const usageControl = document.getElementById('usageOptOut');
       if (usageControl) {
-        usageControl.checked = readOptOut(localStorage);
-        usageControl.addEventListener('change', () => writeOptOut(localStorage, usageControl.checked));
+        usageControl.checked = readOptOut(usageStorage());
+        usageControl.addEventListener('change', () => writeOptOut(usageStorage(), usageControl.checked));
       }
     }
   </script>

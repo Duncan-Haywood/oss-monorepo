@@ -7,7 +7,7 @@ fitting box, counting dimensional weight, the box itself and void fill, and
 shows what each extra size saves a month, which box each product goes in, and
 how far today's boxes are from the best set. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/shipping-box-size-optimizer/
+**Live tool:** https://marisstella.app/shipping-box-size-optimizer/
 
 Open `index.html`. No build step, no dependencies. `node --test` runs the suite.
 
@@ -30,7 +30,7 @@ hand-calculated examples and against exhaustive search.
 **Privacy.** Everything runs in your browser; your figures are never uploaded.
 Anonymous feature counts stay in local storage and can be switched off.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.
 
 ## Host your own copy
 

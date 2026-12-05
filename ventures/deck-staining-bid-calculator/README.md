@@ -6,7 +6,7 @@ surface from picket rails and stairs, strip versus wash, oil two-coat
 versus water, and second-story carry as their own hours — and shows
 the margin before the price goes out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/deck-staining-bid-calculator/
+**Live tool:** https://marisstella.app/deck-staining-bid-calculator/
 
 **Open [`index.html`](index.html) directly in a browser**, or serve this
 directory statically. It is a self-contained, zero-dependency page: no build
@@ -105,4 +105,4 @@ before relying on it**, and for meeting any obligation it helps you
 prepare for. To the maximum extent permitted by law, the authors accept no
 liability for any loss or damage arising from its use.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).

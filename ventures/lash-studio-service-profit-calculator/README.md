@@ -2,7 +2,7 @@
 
 A free browser tool for lash artists and small lash studios: **type each service's price, chair time, supplies and no-show rate, plus your rent and card fees, and see what it really takes home per hour of chair time.** It ranks up to three services (a full set, a fill, a volume set), shows the price that reaches your target take-home, the bookings a month that cover the studio, and what a returning client is worth over time. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/lash-studio-service-profit-calculator/
+**Live tool:** https://marisstella.app/lash-studio-service-profit-calculator/
 
 After using this, you can **set or hold a price, and decide how hard to discount a first set, knowing the take-home per hour**, which used to take a spreadsheet and a guess at what the studio costs per booked hour.
 
@@ -34,5 +34,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

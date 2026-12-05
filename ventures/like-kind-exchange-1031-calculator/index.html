@@ -37,7 +37,7 @@
     th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: #4c5a68; }
     .finding { border-bottom: 1px solid #ece7f2; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
-    .finding h4 { margin: 0 0 4px; font-size: .98rem; }
+    .finding h3 { margin: 0 0 4px; font-size: .98rem; }
     .pill { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
     .pill.high { background: #fde8e8; color: #9a3412; }
     .pill.medium { background: #fdf0d5; color: #7c5e10; }
@@ -189,7 +189,7 @@
     <p>Everything runs in your browser. Your numbers are never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>exchange_calculated</code>, <code>example_loaded</code>) are counted only in local storage on your device. The counts can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Selling a rental and not exchanging? The <a href="../depreciation-recapture-calculator/">depreciation recapture calculator</a> estimates the tax on the sale, and the <a href="../seller-net-sheet/">seller net sheet</a> shows what you walk away with.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
     <p>Related tool: the <a href="../installment-sale-tax-calculator/">installment sale tax calculator</a> for gain spread over a seller-financed note.</p>
   </footer>
 
@@ -206,18 +206,18 @@
     };
     const num = (id) => Number($("#" + id).value) || 0;
 
-    function esc(s) { return String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+    function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
     function renderFindings(container, findings) {
       container.innerHTML = findings.map((f) => `
         <div class="finding">
-          <h4><span class="pill ${f.severity}">${f.severity}</span>${esc(f.title)}</h4>
+          <h3><span class="pill ${f.severity}">${f.severity}</span>${esc(f.title)}</h3>
           <p>${esc(f.detail)}</p>
         </div>`).join("");
     }
 
     function runCalculate() {
-      const today = $("#as-of").value || new Date().toISOString().slice(0, 10);
+      const today = $("#as-of").value || new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
       const identified = $("#identified").value.split(",").map((s) => Number(s.replace(/[$\s]/g, ""))).filter((n) => n > 0);
       const r = exchangeOutcome({
         salePrice: num("sale-price"), sellingCosts: num("selling-costs"), mortgagePayoff: num("mortgage-payoff"),
@@ -235,8 +235,8 @@
       const rows = [];
       if (r.deadlines) {
         const d = r.deadlines;
-        rows.push(`<tr><th scope="row">Identify replacement property by</th><td>${d.identifyBy} (${d.identifyByWeekday})${d.daysToIdentify !== null ? `, ${d.daysToIdentify} days from ${today}` : ""}</td></tr>`);
-        rows.push(`<tr><th scope="row">Close on the replacement by</th><td>${d.completeBy} (${d.completeByWeekday})${d.daysToComplete !== null ? `, ${d.daysToComplete} days from ${today}` : ""}${d.cutShort ? ` — but ${d.returnDue} if the return is not extended` : ""}</td></tr>`);
+        rows.push(`<tr><th scope="row">Identify replacement property by</th><td>${esc(d.identifyBy)} (${esc(d.identifyByWeekday)})${d.daysToIdentify !== null ? `, ${esc(d.daysToIdentify)} days from ${esc(today)}` : ""}</td></tr>`);
+        rows.push(`<tr><th scope="row">Close on the replacement by</th><td>${esc(d.completeBy)} (${esc(d.completeByWeekday)})${d.daysToComplete !== null ? `, ${esc(d.daysToComplete)} days from ${esc(today)}` : ""}${d.cutShort ? ` — but ${esc(d.returnDue)} if the return is not extended` : ""}</td></tr>`);
       }
       rows.push(
         `<tr><th scope="row">Net sale price (amount realized)</th><td>${money(r.amountRealized)}</td></tr>`,
@@ -253,14 +253,14 @@
       );
       if (r.identification) {
         const i = r.identification;
-        rows.push(`<tr><th scope="row">Identification list (${i.count} properties, ${money(i.total)})</th><td>${i.ok ? "Passes" : "FAILS"}: three-property ${i.threeProperty ? "yes" : "no"}, 200% ${i.twoHundredPercent ? "yes" : "no"}, 95% ${i.ninetyFivePercent ? "yes" : "no"}</td></tr>`);
+        rows.push(`<tr><th scope="row">Identification list (${esc(i.count)} properties, ${esc(money(i.total))})</th><td>${i.ok ? "Passes" : "FAILS"}: three-property ${i.threeProperty ? "yes" : "no"}, 200% ${i.twoHundredPercent ? "yes" : "no"}, 95% ${i.ninetyFivePercent ? "yes" : "no"}</td></tr>`);
       }
       els.resultTable.innerHTML = rows.join("");
       renderFindings(els.findings, r.findings);
       els.report.hidden = false;
       els.status.textContent = "";
       record("exchange_calculated");
-      els.report.scrollIntoView({ behavior: "smooth", block: "start" });
+      els.report.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     }
 
     $("#calculate").addEventListener("click", runCalculate);

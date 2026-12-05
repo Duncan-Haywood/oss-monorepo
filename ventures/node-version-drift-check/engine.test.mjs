@@ -183,3 +183,52 @@ test("describeFinding labels risk and notice, and the EOL table is dated and hon
   assert.equal(eolFor(21).approx, true);
   assert.equal(eolFor(99), null);
 });
+
+test("engines.node no version satisfies is one engines-unsatisfiable risk, not engines-unbounded", () => {
+  for (const eng of [">=20 <18", "<0.0.0", ">*", "^20 ^22"]) {
+    const alone = analyze([pkg(eng)], { today: TODAY });
+    assert.deepEqual(kinds(alone), [K.ENGINES_UNSATISFIABLE], eng);
+    assert.ok(hasRisk(alone));
+    assert.match(alone.findings[0].message, /satisfied by no Node\.js version/);
+    // A pin under it is not blamed: the range is the root cause.
+    const pinned = analyze([pkg(eng), { path: ".nvmrc", text: "22\n" }], { today: TODAY });
+    assert.deepEqual(kinds(pinned), [K.ENGINES_UNSATISFIABLE], `${eng} + .nvmrc`);
+  }
+});
+
+test("numeric parts with a leading zero are rejected, as node-semver rejects them", () => {
+  for (const r of ["01.2.3", ">=018", "^20.01", "1.2.03"]) assert.equal(parseRange(r), null, r);
+  assert.ok(parseRange("0.10.0"));
+  assert.ok(parseRange("^20.0.0"));
+  assert.deepEqual(kinds(analyze([pkg(">=018")], { today: TODAY })), [K.UNREADABLE]);
+});
+
+// Red-team 2026-11-22: under `# escape=`` a trailing backslash path is not a
+// continuation, so it must not glue the next FROM onto the line before it.
+test("an escape=` directive stops a trailing backslash hiding the next FROM", () => {
+  const text = "# escape=`\nFROM busybox AS tools\nWORKDIR C:\\app\\\nFROM node:20-slim\n";
+  const r = analyze([{ path: ".nvmrc", text: "22" }, { path: "Dockerfile", text }], { today: "2026-01-01" });
+  const d = r.findings.filter((f) => f.kind === K.MAJOR_DISAGREEMENT);
+  assert.equal(d.length, 1);
+  assert.match(d[0].message, /Node 20: Dockerfile/);
+});
+
+// Red-team 2026-11-22 (second run): a heredoc's body is not part of the
+// Dockerfile. A `FROM node:16` in a nested Dockerfile written by COPY <<EOF
+// used to be read as this file's Node pin, disagreeing with .nvmrc.
+test("a FROM inside a COPY or RUN heredoc is not this Dockerfile's pin", () => {
+  const text = [
+    "FROM node:22-slim AS build",
+    "COPY <<EOF /srv/legacy/Dockerfile",
+    "FROM node:16",
+    "EOF",
+    "RUN <<-'SH'",
+    "\tFROM node:18",
+    "\tSH",
+    "FROM node:22 AS run",
+  ].join("\n");
+  const r = analyze([{ path: ".nvmrc", text: "22" }, { path: "Dockerfile", text }], { today: "2026-01-01" });
+  assert.ok(!kinds(r).includes(K.MAJOR_DISAGREEMENT), JSON.stringify(r.findings));
+  const ref = analyze([{ path: ".nvmrc", text: "22" }, { path: "Dockerfile", text: "FROM node:22-slim\nFROM node:16\n" }], { today: "2026-01-01" });
+  assert.ok(kinds(ref).includes(K.MAJOR_DISAGREEMENT), "the same FROM outside a heredoc is a pin");
+});

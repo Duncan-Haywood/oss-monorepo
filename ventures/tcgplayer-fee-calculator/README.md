@@ -9,7 +9,7 @@ hits a target profit, and the same order as a Pro seller and at last year's
 10.25% rate. Nothing is uploaded; the arithmetic runs on the visitor's own
 device.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/tcgplayer-fee-calculator/
+**Live tool:** https://marisstella.app/tcgplayer-fee-calculator/
 
 ```
 cd ventures/tcgplayer-fee-calculator && node --test
@@ -121,7 +121,7 @@ Not affiliated with, endorsed by, or sponsored by TCGplayer. TCGplayer is a
 trademark of its owner, named here only to describe the fee schedule this
 tool computes against.
 
-MIT licensed — see [`LICENSE`](LICENSE). Optional
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE). Optional
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood) support does
 not change what the tool does.
 

@@ -55,6 +55,15 @@
     .check { display: flex; gap: 8px; align-items: center; font-weight: 400; margin: 12px 0 0; }
     .check input { width: auto; }
   </style>
+  <!-- select-track:start -->
+  <style>
+    /* A grid whose longest drop-down choice is wider than its column gets columns wide enough for
+       it, so the choice reads in full instead of being cut under the arrow. Written by
+       platform/pages/select-track.mjs (docs/reports/polish-2026-11-14-select-track.md); re-run it
+       after changing the options. */
+    @media (min-width: 500px) { div.row3:has(#handling) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 392px), 1fr)); } }
+  </style>
+  <!-- select-track:end -->
 </head>
 <body>
   <header>
@@ -147,7 +156,7 @@
     <p>Everything runs in your browser. Your data is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>plan_run</code>, <code>example_loaded</code>, <code>file_loaded</code>, <code>report_downloaded</code>) are counted only in local storage on your device, never with any of your data, and are switched off by Do Not Track.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools: the <a href="../appointment-no-show-analyzer/">appointment no-show analyzer</a>, the <a href="../no-show-fee-calculator/">no-show fee calculator</a> and the <a href="../appointment-deposit-calculator/">appointment deposit calculator</a>.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -205,7 +214,7 @@
       $("#bt-note").textContent = h ? `Fitted on the first ${h.trainDays} days, asked for the central 80% range of show-ups on the last ${h.testDays}: ${pct(h.coverage80, 0)} of days landed inside (target about 80%). Average log score ${h.meanLogScoreClustered.toFixed(3)} with clustering, ${h.meanLogScoreIndependent.toFixed(3)} assuming independent patients. ${h.clusteringHelps ? "Allowing for clustered days predicted better." : "Clustering did not improve the forecast on these days."}` : (r.mode === "history" ? "Not enough days to hold out a check period." : "No history supplied, so there is nothing to check the forecast against.");
       report.hidden = false;
       status.textContent = "Done. Scroll down for the result.";
-      report.scrollIntoView({ behavior: "smooth", block: "start" });
+      report.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       return true;
     }
 

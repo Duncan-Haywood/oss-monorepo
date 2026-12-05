@@ -3,7 +3,7 @@
 After using this, you can send a priced, scoped proposal in 15 minutes that
 used to take an afternoon in Word.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/proposal-maker/
+**Live tool:** https://marisstella.app/proposal-maker/
 
 Free, no account, no watermark, works offline. Everything runs in your browser;
 proposals are stored in `localStorage` on your device and never uploaded.
@@ -37,4 +37,4 @@ Run the tests: `node --test`. Serve `index.html` from any static host.
 
 The clause wording is generic template text. It is not legal advice; have a
 lawyer review any contract. Not tax or financial advice either; see the
-disclaimer on the page. MIT licensed.
+disclaimer on the page. FSL-1.1-MIT licensed.

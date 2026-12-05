@@ -11,7 +11,7 @@ costs to cover and know before you send the quote whether your overage fee
 protects your margin or quietly erodes it, which used to take a guess at the
 scale house.**
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/dumpster-rental-margin-calculator/
+**Live tool:** https://marisstella.app/dumpster-rental-margin-calculator/
 
 Open `index.html` directly, or serve this directory with
 `python3 -m http.server`. The deterministic calculation works with no
@@ -67,4 +67,4 @@ This calculator produces arithmetic observations from numbers you supply. It
 does not audit your books, verify a rental or disposal agreement, predict
 actual load weight, or replace your own contract, insurance, or accountant.
 
-MIT licensed. See `LICENSE`.
+FSL-1.1-MIT licensed. See `LICENSE`.

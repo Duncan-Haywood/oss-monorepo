@@ -4,7 +4,7 @@ A free browser calculator for plumbers and water-heater installers. It prices
 a residential replacement from the heater type, the location, the vent, and
 the gas or electrical path — and shows the margin before the price goes out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/water-heater-bid-calculator/
+**Live tool:** https://marisstella.app/water-heater-bid-calculator/
 
 **Open [`index.html`](index.html) directly in a browser**, or serve this
 directory statically. It is a self-contained, zero-dependency page: no build
@@ -124,4 +124,4 @@ it**, and for meeting any permit, inspection, fuel-gas, or manufacturer
 obligation it helps you prepare for. To the maximum extent permitted by law,
 the authors accept no liability for any loss or damage arising from its use.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).

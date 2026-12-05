@@ -6,7 +6,7 @@ the BG/NBD and Gamma-Gamma models to your own data, reports the probability each
 big spenders who look ready to leave, values a brand-new customer (the ceiling on what to pay to acquire one), and
 back-tests itself against your most recent weeks so you can see how far to trust it. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/customer-lifetime-value-predictor/
+**Live tool:** https://marisstella.app/customer-lifetime-value-predictor/
 
 After using this, you can now **see which customers are worth winning back, stop spending on ones who have left,
 and know what a new customer is worth before you buy one**.
@@ -85,5 +85,5 @@ Independent of e-commerce platforms and analytics vendors; none is named or rank
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

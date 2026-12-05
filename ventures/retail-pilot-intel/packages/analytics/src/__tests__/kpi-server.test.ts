@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { insertAggregate, insertSale, openDb } from "../db.js";
-import { kpisForDate, kpisForLatest, kpisForToday } from "../kpi.js";
+import { avgBasketCents, kpisForDate, kpisForLatest, kpisForToday } from "../kpi.js";
 import { startKpiServer } from "../kpi-server.js";
 import { latestDayWithActivity, shiftIsoDate } from "../report.js";
 import { aggregateEvent, saleEvent, withTempDb } from "./test-db.js";
@@ -29,6 +29,12 @@ test("latestDayWithActivity is null when the database is empty", () => {
     assert.equal(latestDayWithActivity(dbPath), null);
     assert.equal(kpisForLatest(dbPath), null);
   });
+});
+
+test("avgBasketCents rounds half up: 3 baskets of 103801 cents average 34600.33, 2 of 1001 average 500.5 -> 501", () => {
+  const day = { date: "2026-08-19", store_id: "s", time_zone: "Europe/Rome", currency: "EUR", entries: 0, bounces: 0, conversion_rate: 0, revenue_per_entrant_cents: 0 };
+  assert.equal(avgBasketCents({ ...day, purchases: 3, revenue_cents: 103801 }), 34600);
+  assert.equal(avgBasketCents({ ...day, purchases: 2, revenue_cents: 1001 }), 501);
 });
 
 test("live KPI payload includes avg basket and a prior-week comparison when that day has activity", () => {
@@ -142,6 +148,45 @@ test("KPI server serves today, latest, dated lookup, and rejects unsafe dates", 
       assert.equal(blocked.headers.get("access-control-allow-origin"), null);
     } finally {
       await server.close();
+    }
+  });
+});
+
+test("kpisForToday uses the Rome date: 23:30Z on the 19th is already the 20th", () => {
+  withTempDb((dbPath) => {
+    const db = openDb(dbPath);
+    insertSale(db, saleEvent({ event_id: "s1", closed_at: "2026-08-19T22:15:00Z", total_cents: 1500 }));
+    const payload = kpisForToday(dbPath, new Date("2026-08-19T23:30:00Z"));
+    assert.equal(payload.date, "2026-08-20");
+    assert.equal(payload.time_zone, "Europe/Rome");
+    assert.equal(payload.purchases, 1);
+  });
+});
+
+test("KPI server scopes to its store and answers 409 instead of mixing stores", async () => {
+  await withTempDb(async (dbPath) => {
+    const db = openDb(dbPath);
+    insertSale(db, saleEvent({ event_id: "s1", store_id: "a", total_cents: 1500 }));
+    insertSale(db, saleEvent({ event_id: "s2", store_id: "b", total_cents: 9000 }));
+
+    const unscoped = await startKpiServer({ dbPath, host: "127.0.0.1", port: 0 });
+    try {
+      const res = await fetch(`${unscoped.url}/api/kpis?date=2026-08-19`);
+      assert.equal(res.status, 409);
+      assert.equal(((await res.json()) as { error: string }).error, "multiple_stores");
+    } finally {
+      await unscoped.close();
+    }
+
+    const scoped = await startKpiServer({ dbPath, host: "127.0.0.1", port: 0, report: { storeId: "a" } });
+    try {
+      const res = await fetch(`${scoped.url}/api/kpis?date=2026-08-19`);
+      assert.equal(res.status, 200);
+      const body = (await res.json()) as { store_id: string; revenue_cents: number };
+      assert.equal(body.store_id, "a");
+      assert.equal(body.revenue_cents, 1500);
+    } finally {
+      await scoped.close();
     }
   });
 });

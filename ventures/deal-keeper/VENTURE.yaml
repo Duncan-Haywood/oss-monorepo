@@ -30,7 +30,7 @@ owner: duncan
 # "weighted pipeline accuracy", "pipedrive forecast alternative", "stale deals
 # report". Volume not measured with an external tool.
 #
-# Path to revenue (payments stay off): free and MIT as the lead magnet;
+# Path to revenue (payments stay off): free and FSL-1.1-MIT as the lead magnet;
 # done-for-you setup (CRM export mapping, reading the first backtest), a hosted
 # copy under the deployer's own name, or GitHub Sponsors are the paid steps;
 # hosting under the public name and billing are owner-gated.
@@ -67,5 +67,5 @@ kill_criteria:
   - A user reports a probability, forecast or backtest that is wrong given their data (look-ahead leakage, a mislabelled outcome); the training and validation path comes before any new feature.
 
 links:
-  production: https://duncan-haywood.github.io/oss-monorepo/deal-keeper/
+  production: https://marisstella.app/deal-keeper/
   analytics: null

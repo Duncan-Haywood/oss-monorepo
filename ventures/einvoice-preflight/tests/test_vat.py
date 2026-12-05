@@ -79,6 +79,15 @@ class VatChecksumTest(unittest.TestCase):
         findings = inspect_party_vat({"id": "S1", "name": "A", "vat_id": "NL123456783B01"}, "supplier")
         self.assertEqual([item["rule"] for item in findings], ["INV-023"])
 
+    def test_nl_btw_id_issued_since_2020_passes_on_mod97(self):
+        # python-stdnum nl.btw's own example: a sole trader's number with no BSN.
+        self.assertEqual(inspect_party_vat({"id": "S1", "name": "A", "vat_id": "NL002455799B11"}, "supplier"), [])
+        findings = inspect_party_vat({"id": "S1", "name": "A", "vat_id": "NL002455799B12"}, "supplier")
+        self.assertEqual([item["rule"] for item in findings], ["INV-023"])
+        # A suffix of 00 is never issued, although it passes the elfproef.
+        findings = inspect_party_vat({"id": "S1", "name": "A", "vat_id": "NL123456782B00"}, "supplier")
+        self.assertEqual([item["rule"] for item in findings], ["INV-023"])
+
     def test_ie_legacy_letter_second_character_shape_rearranges_before_weighing(self):
         # The 8-character Irish shape covers two different real numbers: the
         # common one is 7 digits plus a check letter (already covered by
@@ -102,6 +111,13 @@ class VatChecksumTest(unittest.TestCase):
         # prepended a "0"), landing on weighted sum 232, 232 % 23 = 2 -> "B".
         # Every genuinely valid legacy-format Irish VAT number therefore
         # failed this check.
+
+    def test_cy_mt_xi_check_digits(self):
+        for good in ["CY10259033P", "MT11679112", "XI980780684"]:
+            self.assertEqual(inspect_party_vat({"id": "S1", "name": "A", "vat_id": good}, "supplier"), [], good)
+        for bad in ["CY10259033Q", "CY10259133P", "MT11679113", "XI980780685"]:
+            findings = inspect_party_vat({"id": "S1", "name": "A", "vat_id": bad}, "supplier")
+            self.assertEqual([item["rule"] for item in findings], ["INV-023"], bad)
 
     def test_explicit_wrong_shape_is_format_not_checksum(self):
         findings = inspect_party_vat({"id": "S1", "name": "A", "vat_id": "DE123"}, "customer")
@@ -128,8 +144,11 @@ class VatChecksumTest(unittest.TestCase):
 
     def test_format_only_country_accepts_published_length(self):
         self.assertEqual(inspect_party_vat({"id": "S1", "name": "A", "vat_id": "HU12892312"}, "supplier"), [])
-        # MT stays shape-only: no checksum is implemented for it.
-        self.assertEqual(inspect_party_vat({"id": "S1", "name": "A", "vat_id": "MT12345678"}, "supplier"), [])
+        # A 10-digit BG number now has a check digit (any of the three public rules).
+        self.assertEqual(inspect_party_vat({"id": "S1", "name": "A", "vat_id": "BG7523169263"}, "supplier"), [])
+        self.assertEqual([i["rule"] for i in inspect_party_vat({"id": "S1", "name": "A", "vat_id": "BG7523169264"}, "supplier")], ["INV-023"])
+        self.assertEqual(inspect_party_vat({"id": "S1", "name": "A", "vat_id": "CZ7103192745"}, "supplier"), [])
+        self.assertEqual([i["rule"] for i in inspect_party_vat({"id": "S1", "name": "A", "vat_id": "CZ7103192746"}, "supplier")], ["INV-023"])
         findings = inspect_party_vat({"id": "S1", "name": "A", "vat_id": "HU123"}, "supplier")
         self.assertEqual([item["rule"] for item in findings], ["INV-022"])
 
@@ -199,6 +218,60 @@ class VatInvoiceIntegrationTest(unittest.TestCase):
             report = output.getvalue()
             self.assertIn("INV-023", report)
             self.assertNotIn("136695977", report)
+
+
+class VatFunctionsTest(unittest.TestCase):
+    # Plain pytest functions until 2026-11-20: CI runs this folder with
+    # `unittest discover`, which never collected them.
+    def test_french_letter_keys_and_siren_luhn(self):
+        from einvoice_preflight import vat
+        assert vat._fr("4Z123456782")
+        for bad in ("Z4123456782", "IO334175221", "4Z123456783", "40303265046"):
+            assert not vat._fr(bad), bad
+        assert vat._fr("40303265045")
+
+
+
+class Remainder10Test(unittest.TestCase):
+    """Quality audit 2026-11-19: BG/CZ check digits from the remainder-10 branch (same cases as vat.test.mjs)."""
+
+    def test_remainder_ten_numbers(self):
+        def rule(v):
+            return [f["rule"] for f in inspect_party_vat({"vat_id": v}, "seller") if f["rule"] == "INV-023"]
+
+        for number in ["BG955103765", "BG088448100", "CZ30803331", "CZ30686130", "CZ5409060900"]:
+            self.assertEqual(rule(number), [], number)
+            bumped = number[:-1] + str((int(number[-1]) + 1) % 10)
+            self.assertEqual(rule(bumped), ["INV-023"], bumped)
+
+
+class NorwaySwitzerlandTest(unittest.TestCase):
+    """NO and CH were JS only until the 2026-11-28 re-audit: the CLI called every
+    Norwegian or Swiss vat_id an unrecognized prefix (INV-022) and never checked one
+    in id. Verdicts match vat.test.mjs and python-stdnum 2.2 (3,000 of 3,000 agree)."""
+
+    def rules(self, value, key="vat_id"):
+        return [f["rule"] for f in inspect_party_vat({key: value}, "supplier")]
+
+    def test_valid_numbers_pass(self):
+        for value in ("NO 923 609 016 MVA", "NO923609016", "CHE-116.281.710 MWST", "CHE-116.281.710 TVA", "CHE116281710IVA"):
+            self.assertEqual(self.rules(value), [], value)
+            self.assertEqual(self.rules(value, "id"), [], value)
+
+    def test_check_digit_typos_fail(self):
+        for value in ("NO923609017MVA", "CHE-116.281.711 MWST"):
+            self.assertEqual(self.rules(value), ["INV-023"], value)
+            self.assertEqual(self.rules(value, "id"), ["INV-023"], value)
+
+    def test_remainder_ten_is_never_issued(self):
+        # 11 - (sum mod 11) = 10 has no check digit, so every last digit fails.
+        for digit in "0123456789":
+            self.assertEqual(self.rules(f"NO10000013{digit}MVA"), ["INV-023"], digit)
+            self.assertEqual(self.rules(f"CHE10000016{digit}MWST"), ["INV-023"], digit)
+
+    def test_bad_shapes(self):
+        for value in ("NO12345MVA", "CHE-116.281 MWST", "CHE116281710VAT"):
+            self.assertEqual(self.rules(value), ["INV-022"], value)
 
 
 if __name__ == "__main__":

@@ -16,6 +16,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { readMeta, recentLaunches, toolUrl } from './bluesky.mjs';
 import { tagUrl } from './attribution.mjs';
+import { readVenturePage } from './venture-page.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, '..', '..');
@@ -33,7 +34,7 @@ export function composeArticle({ title, description }, url, ref = 'devto') {
   const body = [
     `${description}`,
     '',
-    `**[Open ${name}](${visit})** — it runs in your browser, needs no account, and is free and open source (MIT).`,
+    `**[Open ${name}](${visit})** — it runs in your browser, needs no account, and is free to use and source available (FSL-1.1-MIT).`,
     '',
     '## Good to know',
     '',
@@ -79,7 +80,7 @@ async function api(fetchImpl, method, pathname, { key, body } = {}) {
 
 export async function run({ env = process.env, fetchImpl = fetch, log = console.log, now = new Date() } = {}) {
   const launched = JSON.parse(await fs.readFile(path.join(REPO_ROOT, 'platform/pages/launched.json'), 'utf8')).launched;
-  const readPage = (slug) => fs.readFile(path.join(REPO_ROOT, 'ventures', slug, 'index.html'), 'utf8').catch(() => null);
+  const readPage = (slug) => readVenturePage(fs, REPO_ROOT, slug);
   const today = now.toISOString().slice(0, 10);
   const live = env.DISTRIBUTE_DEVTO === 'true' && !!env.DEVTO_API_KEY;
   const published = env.DEVTO_PUBLISH === 'true';

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { parseCsv, parseCsvRecords } from "../csv.js";
+import { parseCsv, parseCsvRecords, detectDelimiter } from "../csv.js";
 
 test("parseCsv parses basic comma-separated rows", () => {
   const rows = parseCsv("a,b,c\n1,2,3\n");
@@ -62,4 +62,11 @@ test("parseCsvRecords maps each row onto trimmed header keys and values", () => 
 
 test("parseCsvRecords returns an empty array for empty input", () => {
   assert.deepEqual(parseCsvRecords(""), []);
+});
+
+test("detectDelimiter picks the header's delimiter, ignoring quoted text", () => {
+  assert.equal(detectDelimiter("a,b,c\n1;2;3"), ",");
+  assert.equal(detectDelimiter('a;b;"c,d,e"\n'), ";");
+  assert.equal(detectDelimiter("a\tb\tc\n"), "\t");
+  assert.equal(detectDelimiter("single\n"), ",");
 });

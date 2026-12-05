@@ -5,7 +5,7 @@ denial reason, your appeal deadline, a draft appeal letter, a checklist of what 
 calendar file with reminders.** The text is read in the browser. Nothing is uploaded and no
 account is needed.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/insurance-denial-appeal-builder/
+**Live tool:** https://marisstella.app/insurance-denial-appeal-builder/
 
 After using this, you can **appeal a denied claim with the right deadline, the right attachments
 for that kind of denial and a letter that asks for the plan's criteria and claim file**, which
@@ -61,5 +61,5 @@ Not Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken,
 moved, or taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

@@ -3,7 +3,7 @@
 Find the labels inflating your Prometheus / Grafana Cloud / Datadog-style
 metrics bill — from one `/metrics` scrape, before the invoice.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/prometheus-cardinality-cost/
+**Live tool:** https://marisstella.app/prometheus-cardinality-cost/
 
 ```
 curl -s localhost:9100/metrics | node cli.mjs analyze -
@@ -41,4 +41,4 @@ No network call, no account, no analytics vendor. The browser page
 
 ## Licence
 
-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
+FSL-1.1-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.

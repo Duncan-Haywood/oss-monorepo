@@ -6,7 +6,7 @@ get per bottle direct and through a distributor. You get net profit each way, yo
 grape price that would match the wine, and the direct-sales share at which bottling starts to win.** A table
 shows how wine profit moves with direct share and unsold bottles. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/vineyard-grape-vs-wine-calculator/
+**Live tool:** https://marisstella.app/vineyard-grape-vs-wine-calculator/
 
 After using this, you can now **put a dollar figure on "should we make our own wine?"** before buying tanks,
 barrels and a bottling run, which used to be an optimistic spreadsheet or a gut feeling.
@@ -22,4 +22,4 @@ interest on aging inventory, bulk-wine sales, state-specific excise tiers (you e
 taxes. The tool holds no price data; the example numbers are made up. Not legal, tax or financial advice.
 No warranty; see the page footer.
 
-Tests: `node --test`. MIT licensed (`LICENSE`); no secrets, no private dependencies.
+Tests: `node --test`. FSL-1.1-MIT licensed (`LICENSE`); no secrets, no private dependencies.

@@ -48,7 +48,7 @@
 <body>
   <header>
     <p class="note">CDL SCHOOL PAYBACK CALCULATOR · RUNS IN YOUR BROWSER · NOTHING UPLOADED</p>
-    <h1>Is CDL school worth it? What it costs to get in, and how many months of driving pay it back</h1>
+    <h1>Is CDL school worth it? How many months of driving pay it back</h1>
     <p>Enter tuition, fees, the weeks you will be out of work, and the miles and pay per mile you expect. You get the <strong>cost to get in</strong>, the <strong>monthly gain</strong> over your current job, the <strong>months to pay it back</strong>, payback at <strong>1,500 to 3,000 miles a week</strong>, and whether a <strong>company-paid school</strong> beats paying yourself.</p>
     <p class="note">It works from your own figures. It does not know what any school or carrier pays or how many miles you will be given.</p>
   </header>
@@ -118,7 +118,7 @@
     <p>Everything runs in your browser. Your figures are never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>analysis_run</code>, <code>example_loaded</code>, <code>summary_downloaded</code>, <code>csv_downloaded</code>) are counted only in local storage on your device, never with any of your data, and are switched off by Do Not Track.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools: the <a href="../owner-operator-cpm-calculator/">owner-operator cost per mile calculator</a>, for when you run your own truck.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -149,7 +149,7 @@
       $("#rows").innerHTML = r.scenarios.map((x) => `<tr><td class="n">${x.milesPerWeek}</td><td class="n">${dollars(x.annualGross)}</td><td class="n">${dollars(x.monthlyGain)}</td><td class="n">${x.paybackMonths === null ? "never" : x.paybackMonths.toFixed(1)}</td></tr>`).join("");
       report.hidden = false;
       status.textContent = "Worked out. Change a figure and run it again to compare.";
-      report.scrollIntoView({ behavior: "smooth", block: "start" });
+      report.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       return true;
     }
     $("#calc").addEventListener("click", () => { if (run()) record("analysis_run"); });

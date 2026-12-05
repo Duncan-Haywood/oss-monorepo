@@ -132,7 +132,7 @@
     <p>Everything runs in your browser. Your numbers are never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>analysis_run</code>, <code>example_loaded</code>, <code>file_loaded</code>, <code>report_downloaded</code>) are counted only in local storage on your device, never with any of your data, and are switched off by Do Not Track.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools: the <a href="../trade-show-roi-calculator/">trade show ROI calculator</a> (does a booth pay back, and which shows to buy), the <a href="../quote-follow-up-timing/">quote follow-up timing</a> tool, the <a href="../bid-win-rate-optimizer/">bid win-rate optimizer</a> and the <a href="../cash-runway-planner/">cash runway planner</a>.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -167,7 +167,7 @@
       $("#bt tbody").innerHTML = r.backtest.length ? r.backtest.map((b) => `<tr><td>${esc(b.label)}</td><td class="n">${n0(b.leads)}</td><td class="n">${b.median.toFixed(0)} (${b.lo.toFixed(0)} to ${b.hi.toFixed(0)})</td><td class="n">${b.actual}</td><td>${b.actual >= b.lo && b.actual <= b.hi ? "inside" : "outside"}</td></tr>`).join("") : `<tr><td colspan="5">Not enough periods to back-test.</td></tr>`;
       report.hidden = false;
       status.textContent = "Done. Scroll down for the result.";
-      report.scrollIntoView({ behavior: "smooth", block: "start" });
+      report.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       return true;
     }
 

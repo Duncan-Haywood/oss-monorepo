@@ -8,7 +8,7 @@ month balanced to an Etsy clearing account, and can prove a month against a net 
 Etsy. Rows no rule recognises are journalled to an uncategorised account rather than dropped. The
 statement is read locally and never uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/etsy-statement-to-journal/
+**Live tool:** https://marisstella.app/etsy-statement-to-journal/
 
 ## Run it
 
@@ -31,7 +31,7 @@ node --test ventures/etsy-statement-to-journal/
 
 ## License
 
-MIT. See `LICENSE`.
+FSL-1.1-MIT. See `LICENSE`.
 
 ## No warranty
 

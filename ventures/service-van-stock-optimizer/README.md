@@ -4,7 +4,7 @@ A free browser tool for HVAC, plumbing, electrical and appliance technicians and
 **paste your parts list and what your past jobs used, and get the stock list that finishes the most jobs on the first
 visit** for the money and shelf space you have. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/service-van-stock-optimizer/
+**Live tool:** https://marisstella.app/service-van-stock-optimizer/
 
 After using this, you can now **see which parts earn their shelf space, which are dead stock, and what a return trip to the
 supply house really costs you**, which used to be a hunch about what "always" gets used.
@@ -35,4 +35,4 @@ Open `index.html`, or `node --test` to run the tests. No build step, no dependen
 
 ## No warranty
 
-Provided free and as-is, without warranty of any kind. Not legal, tax, or financial advice. MIT licensed.
+Provided free and as-is, without warranty of any kind. Not legal, tax, or financial advice. FSL-1.1-MIT licensed.

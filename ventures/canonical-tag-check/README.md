@@ -5,7 +5,7 @@ reads its `<link rel="canonical">` tag(s), and — when there is exactly one —
 URL too, then classifies the evidence into the canonicalization mistakes that quietly tell
 search engines to index the wrong page, or nothing at all:
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/canonical-tag-check/
+**Live tool:** https://marisstella.app/canonical-tag-check/
 
 - **Multiple conflicting canonical tags** — two or more `<link rel="canonical">` tags naming
   different URLs. Browsers and search engines only honor the first one found and ignore the
@@ -98,7 +98,7 @@ a script you run yourself.
 
 ## License
 
-[MIT](LICENSE). Free and open source —
+[FSL-1.1-MIT](LICENSE). Free to use and source available —
 [support](https://github.com/sponsors/Duncan-Haywood) is entirely optional and never changes
 what the tool does.
 

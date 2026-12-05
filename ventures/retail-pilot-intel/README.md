@@ -2,7 +2,7 @@
 
 Privacy-first retail analytics for small-format pilot stores (initial target: ~10 m² leather boutique, Italy).
 
-**Live page:** https://duncan-haywood.github.io/oss-monorepo/retail-pilot-intel/
+**Not published:** the docs app is passcode-gated and left out of the public site build (`EXCLUDED_SLUGS` in `platform/pages/build.mjs`), so there is no live page on marisstella.app.
 
 **Stack:** TypeScript monorepo (pnpm), TSX documentation site, Node 22+ with built-in SQLite.
 
@@ -17,7 +17,7 @@ pnpm portal:dev    # http://localhost:5174 — sales demo portal (passcode: atel
 pnpm portal:build  # → apps/portal/dist
 ```
 
-Deploy the private docs site to Vercel with a custom domain and **Deployment Protection** — see `apps/docs/DEPLOY.md`.
+Deploy the private docs site to its own free-plan Cloudflare Worker (optionally behind Cloudflare Access) — see `apps/docs/DEPLOY.md`.
 
 ### Sales / marketing demo walkthrough
 
@@ -26,7 +26,7 @@ Deploy the private docs site to Vercel with a custom domain and **Deployment Pro
 3. Sign in as **Owner** — Business value is first in the nav; ROI banner on Overview
 4. Tour order for stakeholders: **Business value** → **Overview** → **Products** (SKU gap) → **Experiments** → **Trust** (privacy gate)
 5. Use the **Presenter guide** at the bottom of each page for talking points
-6. Optional live Overview KPIs: `pnpm bootstrap`, then `pnpm exec tsx packages/analytics/src/cli.ts serve-kpis`, then `VITE_PILOT_API_URL=http://127.0.0.1:8787 pnpm portal:dev`. Unset the env var to keep illustrative `demoStore` numbers.
+6. Optional live Overview KPIs: `pnpm bootstrap`, then `pnpm exec tsx packages/analytics/src/cli.ts serve-kpis` (add `--store <id>` once the database holds more than one store), then `VITE_PILOT_API_URL=http://127.0.0.1:8787 pnpm portal:dev`. Unset the env var to keep illustrative `demoStore` numbers.
 
 Built docs are verified in CI and uploaded as a GitHub Actions artifact. On push to `main`, they are also published to **private GitHub Pages** when enabled (see [Hosting docs](#hosting-docs-private)). Passcode gate + `noindex` by default.
 
@@ -48,13 +48,13 @@ Production builds gate the site with a passcode (`VITE_DOCS_PASSCODE`, default `
 
 Only people with access to this repository can view private Pages. The client passcode adds a second layer for shared links.
 
-### Vercel (optional — external stakeholders)
+### Cloudflare (external stakeholders; replaced Vercel on 2026-11-24)
 
-Use a separate Vercel project when you need a URL with **Deployment Protection** for people without GitHub access:
-
-1. Import this repo in Vercel; use `vercel.docs.json` (install/build/output).
-2. Enable [Deployment Protection → Password](https://vercel.com/docs/deployment-protection/methods-to-protect-deployments/password-protection) on the project.
-3. Set repository variable `VERCEL_DEPLOY=true` and secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID` to enable the optional `deploy-vercel` job in `deploy-docs.yml`.
+`apps/docs/wrangler.toml` serves the built docs from a free-plan Cloudflare Worker,
+`retail-pilot-intel-docs`, on its workers.dev address. The `deploy-cloudflare` job in
+`.github/workflows/priv-retail-pilot-intel-deploy-docs.yml` publishes it on a manual run, or on every
+docs push once the repository variable `RETAIL_PILOT_INTEL_DOCS_CLOUDFLARE=true`. For a login in
+front of the passcode, add a Cloudflare Access application for that host (free up to 50 users).
 
 ### Local / LAN preview
 
@@ -89,7 +89,7 @@ docker/                 nginx config for private docs serve
 
 ## What to build first (ROI)
 
-For the Italy leather boutique pilot, delivery order follows **profit impact per euro of build**, not sensor count. **Start at ranks 1–3** (door+POS, desirability gap, upsell) — they typically pay back a Core subscription with one extra sale/month at pilot AOV.
+For the Italy leather boutique pilot, delivery order follows **profit impact per euro of build**, not sensor count. **Start at ranks 1–3** (door+POS, desirability gap, upsell) — at the pilot assumptions (€180 to €450 order value, 55% to 70% margin) covering a Core subscription takes about 0.5 to 2.5 extra sales a month.
 
 1. **Door + POS join** — conversion % and revenue per entrant (ranks 1, 4, 5)
 2. **SKU desirability gap + upsell** — margin, cash recovery, and AOV (ranks 2–3)
@@ -110,6 +110,23 @@ Full matrix with scores, monthly € math, and payback: `pnpm docs:dev` → **RO
 - POS ingest → normalized `SaleEvent`
 - Join funnel → conversion and revenue-per-entry KPIs
 
+## Known gaps
+
+From the quality audit of 2026-11-19 ([`portfolio/quality/audits/2026-11-19-retail-pilot-intel.json`](../../portfolio/quality/audits/2026-11-19-retail-pilot-intel.json)):
+
+- Fixed since the audit: daily KPIs now use the store's local day (Europe/Rome by default, `--tz` to change; 23 h and 25 h on clock-change days) and one store at a time (`--store ID` on `report` and `serve-kpis`). A database holding two stores, or one day's sales in two currencies, gets an error (HTTP 409 from the KPI API) instead of a summed number. Hourly buckets are still not built.
+- Fixed since the audit: a negative `unit_price_cents` line is a discount and is netted into its receipt's total; a receipt with any rejected row is reported and not imported (it used to be stored at full price without its bad discount line); a receipt with a negative net total is a refund and is reported, not imported. Revenue is net of in-basket discounts, not of later refunds.
+- Fixed since the audit: `pnpm bootstrap` reports its sample entry and sale (`report --include-synthetic`, labelled as a pipeline check); real reports and the KPI API still leave synthetic events out.
+- Fixed since the audit: the sales pages count gross profit, not revenue. At the pilot assumptions (€180 to €450 order value, 55% to 70% margin) one sale earns €99 to €315, so Core (€149 to €249 a month) takes about 0.5 to 2.5 extra sales a month (`apps/docs/test/pricing-claims.test.mjs`).
+- The door camera is a stub; SKU gap, upsell and experiments are demo data only.
+- Fixed 2026-12-01: the privacy page covers Italian workplace camera rules (Statuto dei Lavoratori, art. 4: union agreement or Ispettorato authorisation before a camera that can see staff), guarded by `apps/docs/test/privacy-page.test.mjs`.
+
+From the re-audit of 2026-11-28 ([`portfolio/quality/audits/2026-11-28-retail-pilot-intel-reaudit.json`](../../portfolio/quality/audits/2026-11-28-retail-pilot-intel-reaudit.json)):
+
+- Fixed in the same PR: a POS `closed_at` with no UTC offset is read as the store's wall-clock time (Europe/Rome; `--tz` or `STORE_TZ` on the POS CLI), not the importing server's zone; a currency that is not a three-letter ISO 4217 code is rejected instead of becoming EUR.
+- Fixed in the re-audit of 2026-12-01: a semicolon- or tab-delimited export (and Excel's byte-order mark) imports; a header without the required columns gets one issue naming them instead of every row reported "missing"; a malformed JSON file in the inbox is named, left in place and the rest still sync; a day whose clocks change at midnight (Havana, Santiago) starts at the jump, as Python's zoneinfo says.
+- Still open: headers must be the English names above and amounts integer cents, so an Italian till's own headers and euro decimals ("285,00") still need mapping before import.
+
 ## License
 
-MIT — see [`LICENSE`](LICENSE).
+All rights reserved — see [`LICENSE`](LICENSE).

@@ -7,7 +7,7 @@ Python dependencies were published with a PyPI **provenance attestation** —
 Connect from a supported CI, no long-lived API token to steal) — and which
 still depend on a classic upload token.
 
-Live: `https://duncan-haywood.github.io/oss-monorepo/pypi-provenance-check/`
+Live: `https://marisstella.app/pypi-provenance-check/`
 
 ## What it does
 
@@ -93,7 +93,7 @@ thing that will still work if the hosted page ever doesn't.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+FSL-1.1-MIT — see [LICENSE](LICENSE).
 
-Free and open source. [Sponsor](https://github.com/sponsors/Duncan-Haywood)
+Free to use and source available. [Sponsor](https://github.com/sponsors/Duncan-Haywood)
 is entirely optional and never changes what the tool does.

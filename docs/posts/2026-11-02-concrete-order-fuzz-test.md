@@ -4,6 +4,7 @@ seo_title: "Fuzzing the concrete order"
 date: 2026-11-02
 tags: [wall-framing-takeoff, testing, construction]
 description: The slab, footing and pier concrete engine in the framing takeoff now has a seeded property test that failed when the bag rounding was broken.
+folded_into: writing/foundation-takeoff-footings-stem-wall-slab-rebar-and-ready-mix/
 ---
 
 The concrete engine in the wall-framing takeoff turns a slab, footing strip or round pier into cubic yards, a ready-mix order in quarter-yard steps and a count of bagged mix. It had hand-checked unit tests but no test over odd inputs.

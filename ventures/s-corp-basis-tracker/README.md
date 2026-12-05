@@ -7,7 +7,7 @@ Form 7203 uses, flags **distributions that exceed basis**, restores debt basis
 before stock basis after a loss year, and shows how much added basis would unlock a
 suspended loss. Exports a CSV and a printable worksheet. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/s-corp-basis-tracker/
+**Live tool:** https://marisstella.app/s-corp-basis-tracker/
 
 Open `index.html`. No build step, no dependencies. `node --test` runs the suite.
 
@@ -58,4 +58,4 @@ server only hands out files and never sees a figure you type.
 filed form. At-risk and passive-activity limits, the excess business loss limit, QBI,
 the other adjustments account and earnings and profits from C corporation years, stock sales and state rules
 are not modelled; a sale of stock is figured on the shares only. Check every figure against your K-1 and the Form 7203 instructions.
-MIT licensed.
+FSL-1.1-MIT licensed.

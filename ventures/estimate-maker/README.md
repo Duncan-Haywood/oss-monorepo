@@ -4,7 +4,7 @@ After using this, you can send a clear estimate with good, better and best
 options in two minutes, which used to mean a paid field-service app or a Word
 template, and see which of your estimates you actually win.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/estimate-maker/
+**Live tool:** https://marisstella.app/estimate-maker/
 
 Free, no account, no watermark, works offline. Everything runs in your browser;
 estimates are stored in `localStorage` on your device and never uploaded.
@@ -20,4 +20,4 @@ estimates are stored in `localStorage` on your device and never uploaded.
 
 Run the tests: `node --test`. Serve `index.html` from any static host.
 
-Not legal, tax or financial advice; see the disclaimer on the page. MIT licensed.
+Not legal, tax or financial advice; see the disclaimer on the page. FSL-1.1-MIT licensed.

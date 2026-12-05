@@ -5,8 +5,8 @@
   "10x10-barn": {
    "key": "10x10 barn",
    "name": "10x10 gambrel barn with loft",
-   "hash": "61a1808d7107d862",
-   "designKey": "a928d893",
+   "hash": "2e64d3164dc236ba",
+   "designKey": "b4d31d20",
    "files": {
     "hero": {
      "file": "10x10-barn-hero.webp",
@@ -55,49 +55,49 @@
   "10x12": {
    "key": "10x12",
    "name": "10x12 gable shed",
-   "hash": "e769892850d61dc9",
-   "designKey": "567828ac",
+   "hash": "49779ee33109d8d6",
+   "designKey": "906189f2",
    "files": {
     "hero": {
      "file": "10x12-hero.webp",
      "w": 960,
      "h": 640,
-     "bytes": 21062,
-     "alt": "3D render of the 10x12 gable shed, 10 by 12 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 10-5/8\" to the peak, showing a 52\" door on the front (eave side) and a 32\" window on the right (gable end)."
+     "bytes": 21256,
+     "alt": "3D render of the 10x12 gable shed, 10 by 12 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 12' 2-5/8\" to the peak, showing a 52\" door on the front (eave side) and a 32\" window on the right (gable end)."
     },
     "card": {
      "file": "10x12-card.webp",
      "w": 480,
      "h": 320,
-     "bytes": 7986,
-     "alt": "3D render of the 10x12 gable shed, 10 by 12 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 10-5/8\" to the peak, showing a 52\" door on the front (eave side) and a 32\" window on the right (gable end)."
+     "bytes": 8028,
+     "alt": "3D render of the 10x12 gable shed, 10 by 12 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 12' 2-5/8\" to the peak, showing a 52\" door on the front (eave side) and a 32\" window on the right (gable end)."
     },
     "front": {
      "file": "10x12-front.webp",
      "w": 480,
      "h": 320,
-     "bytes": 5138,
-     "alt": "3D render of the 10x12 gable shed, 10 by 12 ft, seen from the front: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 10-5/8\" to the peak, showing a 52\" door."
+     "bytes": 5164,
+     "alt": "3D render of the 10x12 gable shed, 10 by 12 ft, seen from the front: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 12' 2-5/8\" to the peak, showing a 52\" door."
     },
     "side": {
      "file": "10x12-side.webp",
      "w": 480,
      "h": 320,
-     "bytes": 6078,
-     "alt": "3D render of the 10x12 gable shed, 10 by 12 ft, seen from the gable end: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 10-5/8\" to the peak, showing a 32\" window."
+     "bytes": 6034,
+     "alt": "3D render of the 10x12 gable shed, 10 by 12 ft, seen from the gable end: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 12' 2-5/8\" to the peak, showing a 32\" window."
     },
     "back": {
      "file": "10x12-back.webp",
      "w": 480,
      "h": 320,
-     "bytes": 4698,
-     "alt": "3D render of the 10x12 gable shed, 10 by 12 ft, seen from the back: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 10-5/8\" to the peak."
+     "bytes": 4664,
+     "alt": "3D render of the 10x12 gable shed, 10 by 12 ft, seen from the back: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 12' 2-5/8\" to the peak."
     },
     "framing": {
      "file": "10x12-framing.webp",
      "w": 640,
      "h": 427,
-     "bytes": 20688,
+     "bytes": 20850,
      "alt": "Framing of the 10x12 gable shed (10 by 12 ft) with the siding, sheathing and roofing removed: studs at 16\" on centre, rafters at 24\" and a 2x8 ridge board with rafter ties."
     }
    }
@@ -105,49 +105,49 @@
   "12x16": {
    "key": "12x16",
    "name": "12x16 gable shed",
-   "hash": "b56fcda96f0f2d72",
-   "designKey": "d91c28ee",
+   "hash": "7a230617804ab8d7",
+   "designKey": "b205531c",
    "files": {
     "hero": {
      "file": "12x16-hero.webp",
      "w": 960,
      "h": 640,
-     "bytes": 22318,
-     "alt": "3D render of the 12x16 gable shed, 12 by 16 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 5/12 roof, 11' 10-13/16\" to the peak, showing two 36\" windows on the front (eave side)."
+     "bytes": 23042,
+     "alt": "3D render of the 12x16 gable shed, 12 by 16 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 5/12 roof, 12' 2-13/16\" to the peak, showing two 36\" windows on the front (eave side)."
     },
     "card": {
      "file": "12x16-card.webp",
      "w": 480,
      "h": 320,
-     "bytes": 8282,
-     "alt": "3D render of the 12x16 gable shed, 12 by 16 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 5/12 roof, 11' 10-13/16\" to the peak, showing two 36\" windows on the front (eave side)."
+     "bytes": 8410,
+     "alt": "3D render of the 12x16 gable shed, 12 by 16 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 5/12 roof, 12' 2-13/16\" to the peak, showing two 36\" windows on the front (eave side)."
     },
     "front": {
      "file": "12x16-front.webp",
      "w": 480,
      "h": 320,
-     "bytes": 5838,
-     "alt": "3D render of the 12x16 gable shed, 12 by 16 ft, seen from the front: stained T1-11 panel siding, charcoal shingles, 5/12 roof, 11' 10-13/16\" to the peak, showing two 36\" windows."
+     "bytes": 6094,
+     "alt": "3D render of the 12x16 gable shed, 12 by 16 ft, seen from the front: stained T1-11 panel siding, charcoal shingles, 5/12 roof, 12' 2-13/16\" to the peak, showing two 36\" windows."
     },
     "side": {
      "file": "12x16-side.webp",
      "w": 480,
      "h": 320,
-     "bytes": 5308,
-     "alt": "3D render of the 12x16 gable shed, 12 by 16 ft, seen from the gable end: stained T1-11 panel siding, charcoal shingles, 5/12 roof, 11' 10-13/16\" to the peak."
+     "bytes": 5344,
+     "alt": "3D render of the 12x16 gable shed, 12 by 16 ft, seen from the gable end: stained T1-11 panel siding, charcoal shingles, 5/12 roof, 12' 2-13/16\" to the peak."
     },
     "back": {
      "file": "12x16-back.webp",
      "w": 480,
      "h": 320,
-     "bytes": 4784,
-     "alt": "3D render of the 12x16 gable shed, 12 by 16 ft, seen from the back: stained T1-11 panel siding, charcoal shingles, 5/12 roof, 11' 10-13/16\" to the peak."
+     "bytes": 5022,
+     "alt": "3D render of the 12x16 gable shed, 12 by 16 ft, seen from the back: stained T1-11 panel siding, charcoal shingles, 5/12 roof, 12' 2-13/16\" to the peak."
     },
     "framing": {
      "file": "12x16-framing.webp",
      "w": 640,
      "h": 427,
-     "bytes": 21624,
+     "bytes": 21848,
      "alt": "Framing of the 12x16 gable shed (12 by 16 ft) with the siding, sheathing and roofing removed: studs at 16\" on centre, rafters at 24\" and a 2x8 ridge board with rafter ties."
     }
    }
@@ -155,49 +155,49 @@
   "8x10": {
    "key": "8x10",
    "name": "8x10 gable shed",
-   "hash": "694fbfb810b7ace5",
-   "designKey": "c4cc6422",
+   "hash": "f41beb8b6a5082e8",
+   "designKey": "faa43824",
    "files": {
     "hero": {
      "file": "8x10-hero.webp",
      "w": 960,
      "h": 640,
-     "bytes": 20262,
-     "alt": "3D render of the 8x10 gable shed, 8 by 10 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 4-5/8\" to the peak, showing a 52\" door on the front (eave side) and a 32\" window on the right (gable end)."
+     "bytes": 21554,
+     "alt": "3D render of the 8x10 gable shed, 8 by 10 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 8-5/8\" to the peak, showing a 52\" door on the front (eave side) and a 32\" window on the right (gable end)."
     },
     "card": {
      "file": "8x10-card.webp",
      "w": 480,
      "h": 320,
-     "bytes": 7790,
-     "alt": "3D render of the 8x10 gable shed, 8 by 10 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 4-5/8\" to the peak, showing a 52\" door on the front (eave side) and a 32\" window on the right (gable end)."
+     "bytes": 7748,
+     "alt": "3D render of the 8x10 gable shed, 8 by 10 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 8-5/8\" to the peak, showing a 52\" door on the front (eave side) and a 32\" window on the right (gable end)."
     },
     "front": {
      "file": "8x10-front.webp",
      "w": 480,
      "h": 320,
-     "bytes": 5074,
-     "alt": "3D render of the 8x10 gable shed, 8 by 10 ft, seen from the front: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 4-5/8\" to the peak, showing a 52\" door."
+     "bytes": 4936,
+     "alt": "3D render of the 8x10 gable shed, 8 by 10 ft, seen from the front: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 8-5/8\" to the peak, showing a 52\" door."
     },
     "side": {
      "file": "8x10-side.webp",
      "w": 480,
      "h": 320,
-     "bytes": 5804,
-     "alt": "3D render of the 8x10 gable shed, 8 by 10 ft, seen from the gable end: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 4-5/8\" to the peak, showing a 32\" window."
+     "bytes": 5716,
+     "alt": "3D render of the 8x10 gable shed, 8 by 10 ft, seen from the gable end: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 8-5/8\" to the peak, showing a 32\" window."
     },
     "back": {
      "file": "8x10-back.webp",
      "w": 480,
      "h": 320,
-     "bytes": 4750,
-     "alt": "3D render of the 8x10 gable shed, 8 by 10 ft, seen from the back: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 4-5/8\" to the peak."
+     "bytes": 4616,
+     "alt": "3D render of the 8x10 gable shed, 8 by 10 ft, seen from the back: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 8-5/8\" to the peak."
     },
     "framing": {
      "file": "8x10-framing.webp",
      "w": 640,
      "h": 427,
-     "bytes": 19552,
+     "bytes": 19346,
      "alt": "Framing of the 8x10 gable shed (8 by 10 ft) with the siding, sheathing and roofing removed: studs at 16\" on centre, rafters at 24\" and a 2x8 ridge board with rafter ties."
     }
    }
@@ -205,8 +205,8 @@
   "8x12": {
    "key": "8x12",
    "name": "8x12 ridge-beam shed",
-   "hash": "566f3d9f75242dd9",
-   "designKey": "26ba3a1b",
+   "hash": "e4752c10f080aedd",
+   "designKey": "2319243a",
    "files": {
     "hero": {
      "file": "8x12-hero.webp",
@@ -255,49 +255,49 @@
   "8x12-classic": {
    "key": "8x12 classic",
    "name": "8x12 gable shed",
-   "hash": "0a02abda04f717cf",
-   "designKey": "41fd4c56",
+   "hash": "ca4688e1ac28bd99",
+   "designKey": "8d179988",
    "files": {
     "hero": {
      "file": "8x12-classic-hero.webp",
      "w": 960,
      "h": 640,
-     "bytes": 19930,
-     "alt": "3D render of the 8x12 gable shed, 8 by 12 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 4-5/8\" to the peak, showing a 38\" door on the front (eave side)."
+     "bytes": 20112,
+     "alt": "3D render of the 8x12 gable shed, 8 by 12 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 8-5/8\" to the peak, showing a 38\" door on the front (eave side)."
     },
     "card": {
      "file": "8x12-classic-card.webp",
      "w": 480,
      "h": 320,
-     "bytes": 7382,
-     "alt": "3D render of the 8x12 gable shed, 8 by 12 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 4-5/8\" to the peak, showing a 38\" door on the front (eave side)."
+     "bytes": 7658,
+     "alt": "3D render of the 8x12 gable shed, 8 by 12 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 8-5/8\" to the peak, showing a 38\" door on the front (eave side)."
     },
     "front": {
      "file": "8x12-classic-front.webp",
      "w": 480,
      "h": 320,
-     "bytes": 5310,
-     "alt": "3D render of the 8x12 gable shed, 8 by 12 ft, seen from the front: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 4-5/8\" to the peak, showing a 38\" door."
+     "bytes": 5546,
+     "alt": "3D render of the 8x12 gable shed, 8 by 12 ft, seen from the front: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 8-5/8\" to the peak, showing a 38\" door."
     },
     "side": {
      "file": "8x12-classic-side.webp",
      "w": 480,
      "h": 320,
-     "bytes": 5270,
-     "alt": "3D render of the 8x12 gable shed, 8 by 12 ft, seen from the gable end: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 4-5/8\" to the peak."
+     "bytes": 5416,
+     "alt": "3D render of the 8x12 gable shed, 8 by 12 ft, seen from the gable end: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 8-5/8\" to the peak."
     },
     "back": {
      "file": "8x12-classic-back.webp",
      "w": 480,
      "h": 320,
-     "bytes": 5322,
-     "alt": "3D render of the 8x12 gable shed, 8 by 12 ft, seen from the back: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 4-5/8\" to the peak, showing two 24\" windows."
+     "bytes": 5474,
+     "alt": "3D render of the 8x12 gable shed, 8 by 12 ft, seen from the back: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 8-5/8\" to the peak, showing two 24\" windows."
     },
     "framing": {
      "file": "8x12-classic-framing.webp",
      "w": 640,
      "h": 427,
-     "bytes": 20048,
+     "bytes": 20130,
      "alt": "Framing of the 8x12 gable shed (8 by 12 ft) with the siding, sheathing and roofing removed: studs at 16\" on centre, rafters at 24\" and a 2x8 ridge board with rafter ties."
     }
    }
@@ -305,8 +305,8 @@
   "8x12-lean-to": {
    "key": "8x12 lean-to",
    "name": "8x12 lean-to shed",
-   "hash": "9594a5183fed2890",
-   "designKey": "db04d6e3",
+   "hash": "dcfee6bfd7cb1e12",
+   "designKey": "75e5c6ee",
    "files": {
     "hero": {
      "file": "8x12-lean-to-hero.webp",
@@ -355,8 +355,8 @@
   "8x12-saltbox": {
    "key": "8x12 saltbox",
    "name": "8x12 saltbox shed",
-   "hash": "9a2370d0848efce1",
-   "designKey": "275f2f86",
+   "hash": "f4dbd23d845b716f",
+   "designKey": "62acf567",
    "files": {
     "hero": {
      "file": "8x12-saltbox-hero.webp",
@@ -405,73 +405,73 @@
   "8x8-lean": {
    "key": "8x8 lean",
    "name": "8x8 garden shed",
-   "hash": "f004fe4f97912ec6",
-   "designKey": "4328c300",
+   "hash": "504af44c8e18d562",
+   "designKey": "1548aaf2",
    "files": {
     "hero": {
      "file": "8x8-lean-hero.webp",
      "w": 960,
      "h": 640,
-     "bytes": 19420,
-     "alt": "3D render of the 8x8 garden shed, 8 by 8 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 10' 4-5/8\" to the peak."
+     "bytes": 19492,
+     "alt": "3D render of the 8x8 garden shed, 8 by 8 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 10' 8-5/8\" to the peak."
     },
     "card": {
      "file": "8x8-lean-card.webp",
      "w": 480,
      "h": 320,
-     "bytes": 7140,
-     "alt": "3D render of the 8x8 garden shed, 8 by 8 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 10' 4-5/8\" to the peak."
+     "bytes": 7232,
+     "alt": "3D render of the 8x8 garden shed, 8 by 8 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 10' 8-5/8\" to the peak."
     },
     "front": {
      "file": "8x8-lean-front.webp",
      "w": 480,
      "h": 320,
-     "bytes": 4700,
-     "alt": "3D render of the 8x8 garden shed, 8 by 8 ft, seen from the front: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 10' 4-5/8\" to the peak."
+     "bytes": 4828,
+     "alt": "3D render of the 8x8 garden shed, 8 by 8 ft, seen from the front: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 10' 8-5/8\" to the peak."
     },
     "side": {
      "file": "8x8-lean-side.webp",
      "w": 480,
      "h": 320,
-     "bytes": 5542,
-     "alt": "3D render of the 8x8 garden shed, 8 by 8 ft, seen from the gable end: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 10' 4-5/8\" to the peak."
+     "bytes": 5678,
+     "alt": "3D render of the 8x8 garden shed, 8 by 8 ft, seen from the gable end: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 10' 8-5/8\" to the peak."
     },
     "back": {
      "file": "8x8-lean-back.webp",
      "w": 480,
      "h": 320,
-     "bytes": 4500,
-     "alt": "3D render of the 8x8 garden shed, 8 by 8 ft, seen from the back: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 10' 4-5/8\" to the peak."
+     "bytes": 4620,
+     "alt": "3D render of the 8x8 garden shed, 8 by 8 ft, seen from the back: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 10' 8-5/8\" to the peak."
     },
     "framing": {
      "file": "8x8-lean-framing.webp",
      "w": 640,
      "h": 427,
-     "bytes": 18642,
+     "bytes": 18370,
      "alt": "Framing of the 8x8 garden shed (8 by 8 ft) with the siding, sheathing and roofing removed: studs at 16\" on centre, rafters at 24\" and a 2x8 ridge board with rafter ties."
     }
    }
   },
   "gallery-balanced": {
-   "key": "Balanced 9x11",
-   "name": "Balanced 9x11",
-   "hash": "7d5bda29313d408f",
-   "designKey": "b23e5d37",
+   "key": "Balanced 10x10",
+   "name": "Balanced 10x10",
+   "hash": "80d73e30488c1ef9",
+   "designKey": "b6e420e8",
    "files": {
     "card": {
      "file": "gallery-balanced-card.webp",
      "w": 480,
      "h": 320,
-     "bytes": 6912,
-     "alt": "3D render of the Balanced 9x11, 9 by 11 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 4/12 lean-to roof, 12' 10-3/16\" to the high edge, showing a 39\" door on the right (end wall)."
+     "bytes": 6958,
+     "alt": "3D render of the Balanced 10x10, 10 by 10 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 4/12 lean-to roof, 12' 8-3/8\" to the high edge, showing a 39\" door on the right (end wall)."
     }
    }
   },
   "gallery-barn": {
    "key": "Barn for storage 7x14",
    "name": "Barn for storage 7x14",
-   "hash": "7225fa6f767f90d3",
-   "designKey": "eebf66ad",
+   "hash": "cf711bd144c12351",
+   "designKey": "d361af06",
    "files": {
     "card": {
      "file": "gallery-barn-card.webp",
@@ -485,23 +485,23 @@
   "gallery-cheapest": {
    "key": "Cheapest 8x10",
    "name": "Cheapest 8x10",
-   "hash": "863dcec727806b4a",
-   "designKey": "ca11a477",
+   "hash": "48c87072e3519f2b",
+   "designKey": "9d07865c",
    "files": {
     "card": {
      "file": "gallery-cheapest-card.webp",
      "w": 480,
      "h": 320,
-     "bytes": 7944,
-     "alt": "3D render of the Cheapest 8x10, 8 by 10 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 10' 8-9/16\" to the peak, showing a 39\" door on the right (gable end)."
+     "bytes": 7972,
+     "alt": "3D render of the Cheapest 8x10, 10 by 8 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 10' 10-11/16\" to the peak, showing a 39\" door on the right (gable end)."
     }
    }
   },
   "gallery-house": {
    "key": "9x10 to match the house",
    "name": "9x10 to match the house",
-   "hash": "ae076e0337a72176",
-   "designKey": "1cc2c152",
+   "hash": "c8bb83e707426435",
+   "designKey": "2404fac9",
    "files": {
     "card": {
      "file": "gallery-house-card.webp",
@@ -515,8 +515,8 @@
   "gallery-house-cheapest": {
    "key": "Cheapest lap-sided 7x12",
    "name": "Cheapest lap-sided 7x12",
-   "hash": "01b828116e3a4a9e",
-   "designKey": "f1ec1a1b",
+   "hash": "418917e54dee3d25",
+   "designKey": "7aaf794a",
    "files": {
     "card": {
      "file": "gallery-house-cheapest-card.webp",
@@ -530,8 +530,8 @@
   "gallery-long": {
    "key": "Long 6x16",
    "name": "Long 6x16",
-   "hash": "61d417a1b6ab8a33",
-   "designKey": "467a7273",
+   "hash": "26571eb8263a2131",
+   "designKey": "44b3af4a",
    "files": {
     "card": {
      "file": "gallery-long-card.webp",
@@ -545,8 +545,8 @@
   "gallery-looks": {
    "key": "Best looking 8x11",
    "name": "Best looking 8x11",
-   "hash": "57cf5a263d2257b7",
-   "designKey": "c2501fb2",
+   "hash": "81a7690628cf82e8",
+   "designKey": "4ead6e5f",
    "files": {
     "card": {
      "file": "gallery-looks-card.webp",
@@ -560,8 +560,8 @@
   "gallery-mower": {
    "key": "Mower shed 10x10",
    "name": "Mower shed 10x10",
-   "hash": "354e72850d024d6a",
-   "designKey": "4adb0e96",
+   "hash": "129e0d7cadad7dc0",
+   "designKey": "989b2cf9",
    "files": {
     "card": {
      "file": "gallery-mower-card.webp",
@@ -575,8 +575,8 @@
   "gallery-square": {
    "key": "10x10 square",
    "name": "10x10 square",
-   "hash": "e4aa41bceea0b4ed",
-   "designKey": "6f2f5653",
+   "hash": "e09284a43593574e",
+   "designKey": "d586afaa",
    "files": {
     "card": {
      "file": "gallery-square-card.webp",
@@ -588,25 +588,25 @@
    }
   },
   "gallery-storage": {
-   "key": "Most storage 10x10",
-   "name": "Most storage 10x10",
-   "hash": "d3db45d963b06fa3",
-   "designKey": "4abe9c8c",
+   "key": "Most storage 9x11",
+   "name": "Most storage 9x11",
+   "hash": "d0671a9a48529544",
+   "designKey": "6a090ff4",
    "files": {
     "card": {
      "file": "gallery-storage-card.webp",
      "w": 480,
      "h": 320,
-     "bytes": 6820,
-     "alt": "3D render of the Most storage 10x10, 10 by 10 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 4/12 lean-to roof, 12' 9-1/16\" to the high edge, showing a 39\" door on the front (tall side)."
+     "bytes": 6912,
+     "alt": "3D render of the Most storage 9x11, 9 by 11 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 4/12 lean-to roof, 12' 10-3/16\" to the high edge, showing a 39\" door on the right (end wall)."
     }
    }
   },
   "gallery-value": {
    "key": "Most room per dollar, 8x12",
    "name": "Most room per dollar, 8x12",
-   "hash": "1122737e820b8329",
-   "designKey": "64601a3b",
+   "hash": "8117b2cb052e12ab",
+   "designKey": "67c37486",
    "files": {
     "card": {
      "file": "gallery-value-card.webp",
@@ -620,8 +620,8 @@
   "og-8x12": {
    "key": "8x12 share picture",
    "name": "8x12 ridge-beam shed",
-   "hash": "5ae5fa99276a29c5",
-   "designKey": "26ba3a1b",
+   "hash": "265a914a36a9af90",
+   "designKey": "2319243a",
    "files": {
     "share": {
      "file": "og-8x12-share.jpg",
@@ -635,270 +635,270 @@
   "size-10x10": {
    "key": "10x10 size page",
    "name": "10x10 gable shed",
-   "hash": "691712f09d84e531",
-   "designKey": "b04f5d2d",
+   "hash": "eac0709f7fe60eb0",
+   "designKey": "f3794867",
    "files": {
     "hero": {
      "file": "size-10x10-hero.webp",
      "w": 960,
      "h": 640,
-     "bytes": 20714,
-     "alt": "3D render of the 10x10 gable shed, 10 by 10 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 10-5/8\" to the peak, showing a 52\" door on the front (eave side) and a 32\" window on the right (gable end)."
+     "bytes": 22022,
+     "alt": "3D render of the 10x10 gable shed, 10 by 10 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 12' 2-5/8\" to the peak, showing a 52\" door on the front (eave side) and a 32\" window on the right (gable end)."
     }
    }
   },
   "size-10x12": {
    "key": "10x12 size page",
    "name": "10x12 gable shed",
-   "hash": "e769892850d61dc9",
-   "designKey": "567828ac",
+   "hash": "49779ee33109d8d6",
+   "designKey": "906189f2",
    "files": {
     "hero": {
      "file": "size-10x12-hero.webp",
      "w": 960,
      "h": 640,
-     "bytes": 21062,
-     "alt": "3D render of the 10x12 gable shed, 10 by 12 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 10-5/8\" to the peak, showing a 52\" door on the front (eave side) and a 32\" window on the right (gable end)."
+     "bytes": 21256,
+     "alt": "3D render of the 10x12 gable shed, 10 by 12 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 12' 2-5/8\" to the peak, showing a 52\" door on the front (eave side) and a 32\" window on the right (gable end)."
     }
    }
   },
   "size-10x14": {
    "key": "10x14 size page",
    "name": "10x14 gable shed",
-   "hash": "e03506113981b615",
-   "designKey": "beb3f304",
+   "hash": "0fd2606a91f9f9e9",
+   "designKey": "408b438a",
    "files": {
     "hero": {
      "file": "size-10x14-hero.webp",
      "w": 960,
      "h": 640,
-     "bytes": 21758,
-     "alt": "3D render of the 10x14 gable shed, 10 by 14 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 10-5/8\" to the peak, showing a 52\" door on the front (eave side) and a 32\" window on the right (gable end)."
+     "bytes": 21832,
+     "alt": "3D render of the 10x14 gable shed, 10 by 14 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 12' 2-5/8\" to the peak, showing a 52\" door on the front (eave side) and a 32\" window on the right (gable end)."
     }
    }
   },
   "size-10x16": {
    "key": "10x16 size page",
    "name": "10x16 gable shed",
-   "hash": "e4db42ee7593fdd1",
-   "designKey": "71b6fe7f",
+   "hash": "bf69f6799afb364f",
+   "designKey": "10de9b45",
    "files": {
     "hero": {
      "file": "size-10x16-hero.webp",
      "w": 960,
      "h": 640,
-     "bytes": 21842,
-     "alt": "3D render of the 10x16 gable shed, 10 by 16 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 10-5/8\" to the peak, showing a 52\" door on the front (eave side) and a 32\" window on the right (gable end)."
+     "bytes": 22030,
+     "alt": "3D render of the 10x16 gable shed, 10 by 16 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 12' 2-5/8\" to the peak, showing a 52\" door on the front (eave side) and a 32\" window on the right (gable end)."
     }
    }
   },
   "size-10x20": {
    "key": "10x20 size page",
    "name": "10x20 gable shed",
-   "hash": "a27ed752a8ec5dbb",
-   "designKey": "450ab9a2",
+   "hash": "d25536f1cd034c43",
+   "designKey": "81c40d60",
    "files": {
     "hero": {
      "file": "size-10x20-hero.webp",
      "w": 960,
      "h": 640,
-     "bytes": 22248,
-     "alt": "3D render of the 10x20 gable shed, 10 by 20 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 10-5/8\" to the peak, showing a 52\" door on the front (eave side) and a 32\" window on the right (gable end)."
+     "bytes": 22254,
+     "alt": "3D render of the 10x20 gable shed, 10 by 20 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 12' 2-5/8\" to the peak, showing a 52\" door on the front (eave side) and a 32\" window on the right (gable end)."
     }
    }
   },
   "size-12x12": {
    "key": "12x12 size page",
    "name": "12x12 gable shed",
-   "hash": "081e520c072159f4",
-   "designKey": "6e1ec381",
+   "hash": "0768db3f38044304",
+   "designKey": "5148014b",
    "files": {
     "hero": {
      "file": "size-12x12-hero.webp",
      "w": 960,
      "h": 640,
-     "bytes": 21852,
-     "alt": "3D render of the 12x12 gable shed, 12 by 12 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 5/12 roof, 11' 10-13/16\" to the peak, showing two 36\" windows on the front (eave side)."
+     "bytes": 22006,
+     "alt": "3D render of the 12x12 gable shed, 12 by 12 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 5/12 roof, 12' 2-13/16\" to the peak, showing two 36\" windows on the front (eave side)."
     }
    }
   },
   "size-12x14": {
    "key": "12x14 size page",
    "name": "12x14 gable shed",
-   "hash": "7d7c2b07eefb7e45",
-   "designKey": "2d3bbbbd",
+   "hash": "47c00758afa447dd",
+   "designKey": "fc8b1967",
    "files": {
     "hero": {
      "file": "size-12x14-hero.webp",
      "w": 960,
      "h": 640,
-     "bytes": 22518,
-     "alt": "3D render of the 12x14 gable shed, 12 by 14 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 5/12 roof, 11' 10-13/16\" to the peak, showing two 36\" windows on the front (eave side)."
+     "bytes": 23600,
+     "alt": "3D render of the 12x14 gable shed, 12 by 14 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 5/12 roof, 12' 2-13/16\" to the peak, showing two 36\" windows on the front (eave side)."
     }
    }
   },
   "size-12x16": {
    "key": "12x16 size page",
    "name": "12x16 gable shed",
-   "hash": "b56fcda96f0f2d72",
-   "designKey": "d91c28ee",
+   "hash": "7a230617804ab8d7",
+   "designKey": "b205531c",
    "files": {
     "hero": {
      "file": "size-12x16-hero.webp",
      "w": 960,
      "h": 640,
-     "bytes": 22318,
-     "alt": "3D render of the 12x16 gable shed, 12 by 16 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 5/12 roof, 11' 10-13/16\" to the peak, showing two 36\" windows on the front (eave side)."
+     "bytes": 23042,
+     "alt": "3D render of the 12x16 gable shed, 12 by 16 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 5/12 roof, 12' 2-13/16\" to the peak, showing two 36\" windows on the front (eave side)."
     }
    }
   },
   "size-12x20": {
    "key": "12x20 size page",
    "name": "12x20 gable shed",
-   "hash": "e67a7be6cba4af90",
-   "designKey": "ed8fee79",
+   "hash": "0be599117b0587d9",
+   "designKey": "4ada4c8f",
    "files": {
     "hero": {
      "file": "size-12x20-hero.webp",
      "w": 960,
      "h": 640,
-     "bytes": 23010,
-     "alt": "3D render of the 12x20 gable shed, 12 by 20 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 5/12 roof, 11' 10-13/16\" to the peak, showing two 36\" windows on the front (eave side)."
+     "bytes": 23072,
+     "alt": "3D render of the 12x20 gable shed, 12 by 20 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 5/12 roof, 12' 2-13/16\" to the peak, showing two 36\" windows on the front (eave side)."
     }
    }
   },
   "size-12x24": {
    "key": "12x24 size page",
    "name": "12x24 gable shed",
-   "hash": "12a21591aa85a387",
-   "designKey": "10fbb8b9",
+   "hash": "e62000393102bd74",
+   "designKey": "fd716acf",
    "files": {
     "hero": {
      "file": "size-12x24-hero.webp",
      "w": 960,
      "h": 640,
-     "bytes": 22628,
-     "alt": "3D render of the 12x24 gable shed, 12 by 24 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 5/12 roof, 11' 10-13/16\" to the peak, showing two 36\" windows on the front (eave side)."
+     "bytes": 22324,
+     "alt": "3D render of the 12x24 gable shed, 12 by 24 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 5/12 roof, 12' 2-13/16\" to the peak, showing two 36\" windows on the front (eave side)."
     }
    }
   },
   "size-12x32": {
    "key": "12x32 size page",
    "name": "12x32 gable shed",
-   "hash": "4187c10edf5f50a3",
-   "designKey": "305350b3",
+   "hash": "f6fc3f9ff8b9f0ed",
+   "designKey": "fe8286c9",
    "files": {
     "hero": {
      "file": "size-12x32-hero.webp",
      "w": 960,
      "h": 640,
-     "bytes": 21240,
-     "alt": "3D render of the 12x32 gable shed, 12 by 32 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 5/12 roof, 11' 10-13/16\" to the peak, showing two 36\" windows on the front (eave side)."
+     "bytes": 21668,
+     "alt": "3D render of the 12x32 gable shed, 12 by 32 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 5/12 roof, 12' 2-13/16\" to the peak, showing two 36\" windows on the front (eave side)."
     }
    }
   },
   "size-14x14": {
    "key": "14x14 size page",
    "name": "14x14 gable shed",
-   "hash": "00bcfc86a327517e",
-   "designKey": "8ee7415d",
+   "hash": "bd7cbda4c3100a53",
+   "designKey": "dae9b407",
    "files": {
     "hero": {
      "file": "size-14x14-hero.webp",
      "w": 960,
      "h": 640,
-     "bytes": 22386,
-     "alt": "3D render of the 14x14 gable shed, 14 by 14 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 5/12 roof, 12' 3-13/16\" to the peak, showing two 36\" windows on the front (eave side)."
+     "bytes": 22574,
+     "alt": "3D render of the 14x14 gable shed, 14 by 14 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 5/12 roof, 12' 7-13/16\" to the peak, showing two 36\" windows on the front (eave side)."
     }
    }
   },
   "size-14x20": {
    "key": "14x20 size page",
    "name": "14x20 gable shed",
-   "hash": "03d84667806348ab",
-   "designKey": "982bb0a9",
+   "hash": "9213785e58b43fae",
+   "designKey": "43b0bbdf",
    "files": {
     "hero": {
      "file": "size-14x20-hero.webp",
      "w": 960,
      "h": 640,
-     "bytes": 23312,
-     "alt": "3D render of the 14x20 gable shed, 14 by 20 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 5/12 roof, 12' 3-13/16\" to the peak, showing two 36\" windows on the front (eave side)."
+     "bytes": 23490,
+     "alt": "3D render of the 14x20 gable shed, 14 by 20 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 5/12 roof, 12' 7-13/16\" to the peak, showing two 36\" windows on the front (eave side)."
     }
    }
   },
   "size-16x20": {
    "key": "16x20 size page",
    "name": "16x20 gable shed",
-   "hash": "cfff2a63be6d3a13",
-   "designKey": "d69d0830",
+   "hash": "7dc8314d75c517d1",
+   "designKey": "42ad4a9e",
    "files": {
     "hero": {
      "file": "size-16x20-hero.webp",
      "w": 960,
      "h": 640,
-     "bytes": 23198,
-     "alt": "3D render of the 16x20 gable shed, 16 by 20 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 5/12 roof, 12' 8-13/16\" to the peak, showing two 36\" windows on the front (eave side)."
+     "bytes": 22988,
+     "alt": "3D render of the 16x20 gable shed, 16 by 20 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 5/12 roof, 13' 13/16\" to the peak, showing two 36\" windows on the front (eave side)."
     }
    }
   },
   "size-16x24": {
    "key": "16x24 size page",
    "name": "16x24 gable shed",
-   "hash": "7112929d59e418ac",
-   "designKey": "8f4fd5c0",
+   "hash": "fd1ce7c140064f21",
+   "designKey": "b32e86ce",
    "files": {
     "hero": {
      "file": "size-16x24-hero.webp",
      "w": 960,
      "h": 640,
-     "bytes": 23240,
-     "alt": "3D render of the 16x24 gable shed, 16 by 24 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 5/12 roof, 12' 8-13/16\" to the peak, showing two 36\" windows on the front (eave side)."
+     "bytes": 23300,
+     "alt": "3D render of the 16x24 gable shed, 16 by 24 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 5/12 roof, 13' 13/16\" to the peak, showing two 36\" windows on the front (eave side)."
     }
    }
   },
   "size-8x10": {
    "key": "8x10 size page",
    "name": "8x10 gable shed",
-   "hash": "3159a5f1a0b850fc",
-   "designKey": "1ab81483",
+   "hash": "d84cffe8cdc52ae2",
+   "designKey": "52c5730d",
    "files": {
     "hero": {
      "file": "size-8x10-hero.webp",
      "w": 960,
      "h": 640,
-     "bytes": 20290,
-     "alt": "3D render of the 8x10 gable shed, 8 by 10 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 4-5/8\" to the peak, showing a 52\" door on the front (eave side) and a 32\" window on the right (gable end)."
+     "bytes": 21524,
+     "alt": "3D render of the 8x10 gable shed, 8 by 10 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 8-5/8\" to the peak, showing a 52\" door on the front (eave side) and a 32\" window on the right (gable end)."
     }
    }
   },
   "size-8x16": {
    "key": "8x16 size page",
    "name": "8x16 gable shed",
-   "hash": "95b8a5e3a8be6665",
-   "designKey": "55341516",
+   "hash": "d27143a7682ef5e4",
+   "designKey": "3fe18024",
    "files": {
     "hero": {
      "file": "size-8x16-hero.webp",
      "w": 960,
      "h": 640,
-     "bytes": 21532,
-     "alt": "3D render of the 8x16 gable shed, 8 by 16 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 4-5/8\" to the peak, showing a 52\" door on the front (eave side) and a 32\" window on the right (gable end)."
+     "bytes": 21456,
+     "alt": "3D render of the 8x16 gable shed, 8 by 16 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 8-5/8\" to the peak, showing a 52\" door on the front (eave side) and a 32\" window on the right (gable end)."
     }
    }
   },
   "size-8x8": {
    "key": "8x8 size page",
    "name": "8x8 gable shed",
-   "hash": "4aa037e66c203acd",
-   "designKey": "c3e6cd53",
+   "hash": "8de05556e64fa55f",
+   "designKey": "f3f71bd9",
    "files": {
     "hero": {
      "file": "size-8x8-hero.webp",
      "w": 960,
      "h": 640,
-     "bytes": 19732,
-     "alt": "3D render of the 8x8 gable shed, 8 by 8 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 4-5/8\" to the peak, showing a 52\" door on the front (eave side) and a 32\" window on the right (gable end)."
+     "bytes": 19798,
+     "alt": "3D render of the 8x8 gable shed, 8 by 8 ft, seen from the front corner: stained T1-11 panel siding, charcoal shingles, 6/12 roof, 11' 8-5/8\" to the peak, showing a 52\" door on the front (eave side) and a 32\" window on the right (gable end)."
     }
    }
   }

@@ -32,7 +32,7 @@
     td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
     .finding { border-bottom: 1px solid #ece7f2; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
-    .finding h4 { margin: 0 0 4px; font-size: .98rem; }
+    .finding h3 { margin: 0 0 4px; font-size: .98rem; }
     .pill { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
     .pill.medium { background: #fdf0d5; color: #7c5e10; }
     .pill.info { background: #e3e9ef; color: #1f4a5d; }
@@ -173,7 +173,7 @@
     <p>Got equity? The <a href="../rsu-withholding-gap-calculator/">RSU withholding gap calculator</a> and the <a href="../iso-exercise-amt-calculator/">ISO exercise AMT calculator</a> cover the tax side.</p>
     <p>Got the offer in writing? The <a href="../employment-contract-checker/">employment contract checker</a> flags the non-compete, repayment, invention-assignment and equity clauses before you sign.</p>
     <p>Weighing the salary against a contract? The <a href="../contract-vs-fte-rate-calculator/">contract vs. salary rate calculator</a> finds the hourly 1099 rate that leaves you the same cash.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -183,7 +183,12 @@
     const $ = (sel) => document.querySelector(sel);
     const status = $("#form-status"), report = $("#report");
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const usd = (n) => "$" + money(n);
+    const usd = (n) => {
+      const format = (n) => "$" + money(n);
+      if (!(Number(n) < 0)) return format(n);
+      const text = format(Math.abs(n));
+      return /[1-9]/.test(text) ? `-${text}` : text;
+    };
     const OFFERS = [1, 2, 3];
     const KEYS = ["name", "base", "bonusPct", "signOn", "equityGrant", "vestYears", "growth", "confidence", "refresh", "matchPct", "matchCap", "other", "taxRate", "hours", "commute", "pto"];
     let last = null;
@@ -198,11 +203,11 @@
       const b = a.best;
       const tiles = [[b.offer.label, "highest four-year average"], [usd(b.avg), "average per year, before tax"], [usd(b.year1), "year 1 total"], ["$" + b.hourly.toFixed(0), "true hourly rate"]];
       $("#big").innerHTML = tiles.map(([v, l]) => `<div><strong>${esc(v)}</strong>${esc(l)}</div>`).join("");
-      $("#report-findings").innerHTML = a.findings.map((f) => `<div class="finding"><h4><span class="pill ${f.severity}">${f.severity}</span>${esc(f.title)}</h4><p>${esc(f.detail)}</p></div>`).join("");
+      $("#report-findings").innerHTML = a.findings.map((f) => `<div class="finding"><h3><span class="pill ${f.severity}">${f.severity}</span>${esc(f.title)}</h3><p>${esc(f.detail)}</p></div>`).join("");
       $("#size-table tbody").innerHTML = a.results.map((r) => `<tr class="${r === b ? "best" : ""}"><td>${esc(r.offer.label)}</td><td class="n">${usd(r.year1)}</td><td class="n">${usd(r.avg)}</td><td class="n">${usd(r.afterTax4)}</td><td class="n">$${r.hourly.toFixed(0)}</td></tr>`).join("");
       report.hidden = false;
       status.textContent = "Done. Scroll down for the result.";
-      report.scrollIntoView({ behavior: "smooth", block: "start" });
+      report.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       return true;
     }
 

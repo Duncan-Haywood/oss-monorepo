@@ -2,7 +2,7 @@
 
 A free browser tool for SaaS founders: **paste what each surveyed customer would pay per month for each plan, and get the Good-Better-Best prices that earn the most profit**, who lands on each plan, and what that is worth against your current prices.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/saas-tier-price-optimizer/
+**Live tool:** https://marisstella.app/saas-tier-price-optimizer/
 
 After using this, you can **set a three-plan price ladder from a willingness-to-pay survey in minutes**, which used to take a spreadsheet of guesses or a paid pricing consultant.
 
@@ -36,5 +36,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

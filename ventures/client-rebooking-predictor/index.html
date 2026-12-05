@@ -142,7 +142,7 @@
     <p>Everything runs in your browser. Your client list is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>analysis_run</code>, <code>example_loaded</code>, <code>file_loaded</code>, <code>report_downloaded</code>, <code>plan_copied</code>, <code>plan_downloaded</code>) are counted only in local storage on your device, never with any of your data, and are switched off by Do Not Track.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools: the <a href="../appointment-no-show-analyzer/">appointment no-show analyzer</a>, the <a href="../sales-seasonality-forecaster/">sales seasonality forecaster</a> and the <a href="../no-show-fee-calculator/">no-show fee calculator</a>.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -163,10 +163,10 @@
 
     function renderPlan() {
       if (!last) return;
-      const plan = contactPlan(last, { perWeek: Number($("#per-week").value) || 10, weeks: Number($("#plan-weeks").value) || 4 });
+      const plan = contactPlan(last, { perWeek: Number($("#per-week").value) || 10, weeks: Number($("#plan-weeks").value) || 4 }); /* zero-default: a plan of 0 contacts or 0 weeks lists nobody */
       plan.tpl = $("#tpl").value;
       plan_ = plan;
-      $("#plan-summary").textContent = plan.items.length ? `${plan.items.length} contacts: about ${num(plan.expectedReturns, 1)} expected to book within the window${plan.expectedRevenue === null ? "" : `, roughly ${money(plan.expectedRevenue)} of one visit each`}. An estimate from past behaviour, not a promise.` : "Nobody is overdue or due, so there is nothing to plan.";
+      $("#plan-summary").textContent = plan.items.length ? `${plan.items.length} contacts: about ${num(plan.expectedReturns, 1)} expected to book within the window${plan.expectedRevenue === null ? "" : `, roughly ${money(plan.expectedRevenue)} in total if each books one visit`}. An estimate from past behaviour, not a promise.` : "Nobody is overdue or due, so there is nothing to plan.";
       $("#t-plan tbody").innerHTML = plan.items.map((c) => `<tr><td class="n">${c.week}</td><td>${esc(c.client)}</td><td>${dayToIso(c.last)}</td><td class="n">${pct(c.pBack, 0)}</td><td class="n">${c.avg === null ? "—" : money(c.avg)}</td></tr>`).join("");
     }
     let plan_ = null;
@@ -184,7 +184,7 @@
       const s = r.summary;
       $("#notices").innerHTML = [...parsed.warnings, ...r.warnings].map((w) => `<div class="warn">${esc(w)}</div>`).join("");
       const big = [
-        [`${s.counts.overdue} overdue`, `Still likely active but late${r.hasAmount ? `; about ${money(s.overdueValuePerVisit)} of one more visit each, weighted by chance still active (${money(s.overdueValuePerYear)} a year if all returned to their rhythm)` : ""}`],
+        [`${s.counts.overdue} overdue`, `Still likely active but late${r.hasAmount ? `; about ${money(s.overdueValuePerVisit)} in total for one more visit from each, weighted by chance still active (${money(s.overdueValuePerYear)} a year if all returned to their rhythm)` : ""}`],
         [`${s.counts.due} due`, `At or near their usual gap, ready to book within the window`],
         [`${s.counts.lost} probably lost`, r.hasAmount ? `Used to be worth about ${money(s.lostValuePerYear)} a year` : "Under a 20% chance still active"],
         [`${num(s.medianGap)} days`, `Typical gap between visits across the shop; ${pct(s.pi, 0)} of visits are followed by another`],
@@ -202,7 +202,7 @@
       renderPlan();
       report.hidden = false;
       status.textContent = "Done. Scroll down for the result.";
-      report.scrollIntoView({ behavior: "smooth", block: "start" });
+      report.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       return true;
     }
 

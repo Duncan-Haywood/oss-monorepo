@@ -9,7 +9,7 @@ a supported CI, no long-lived publish token to steal) or `npm publish
 mechanism the 2025–2026 Shai-Hulud worm abused to compromise maintainer
 accounts and push malicious package versions.
 
-Live: `https://duncan-haywood.github.io/oss-monorepo/npm-provenance-check/`
+Live: `https://marisstella.app/npm-provenance-check/`
 
 ## What it does
 
@@ -87,7 +87,7 @@ thing that will still work if the hosted page ever doesn't.
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+FSL-1.1-MIT — see [LICENSE](LICENSE).
 
-Free and open source. [Sponsor](https://github.com/sponsors/Duncan-Haywood)
+Free to use and source available. [Sponsor](https://github.com/sponsors/Duncan-Haywood)
 is entirely optional and never changes what the tool does.

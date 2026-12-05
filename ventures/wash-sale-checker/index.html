@@ -59,7 +59,7 @@
 
   <section class="card">
     <h2>1. Your trades</h2>
-    <p class="note">A CSV or pasted spreadsheet range with a header row. Columns: date, symbol, action (buy/sell), quantity, price (or amount), and optionally account (anything containing IRA, Roth or 401 is treated as retirement) and cost basis for sells. Without a basis column, sales use first-in, first-out lots from the same list, so include the original purchases.</p>
+    <p class="note">A CSV or pasted spreadsheet range with a header row (a title or account line above it, as in some broker exports, is skipped). Columns: date (the trade date is used when there is also a settlement date), symbol, action (buy/sell), quantity, price (or amount), and optionally account (anything containing IRA, Roth or 401 is treated as retirement) and cost basis for sells. Without a basis column, sales use first-in, first-out lots from the same list, so include the original purchases.</p>
     <label for="file">Choose a CSV file</label>
     <input type="file" id="file" accept=".csv,.tsv,.txt,text/csv,text/plain">
     <label for="paste">…or paste the list</label>
@@ -119,7 +119,7 @@
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools: the <a href="../tax-loss-harvesting-calculator/">tax-loss harvesting calculator</a> the <a href="../crypto-cost-basis-calculator/">crypto cost basis calculator</a> and the <a href="../section-1256-futures-tax-calculator/">Section 1256 futures tax calculator</a> cover the neighbouring decisions.</p>
     <p>Trading a funded-account challenge? The <a href="../prop-firm-challenge-calculator/">prop firm challenge calculator</a> simulates the pass odds and expected fees from your own win rate and risk.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -151,7 +151,7 @@
       $("#notes").innerHTML = [...r.notes, ...r.errors].map((n) => `<p>${esc(n)}</p>`).join("");
       report.hidden = false;
       status.textContent = `${r.sales.length} sale${r.sales.length === 1 ? "" : "s"} checked.`;
-      report.scrollIntoView({ behavior: "smooth", block: "start" });
+      report.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     }
 
     $("#validate").addEventListener("click", async () => {

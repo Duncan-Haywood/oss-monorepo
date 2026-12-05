@@ -5,7 +5,7 @@ actually keeps after Kickstarter's 5% platform fee and its per-pledge payment
 processing fee, and why two campaigns raising the identical total can keep
 very different amounts.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/kickstarter-fee-calculator/
+**Live tool:** https://marisstella.app/kickstarter-fee-calculator/
 
 ## Why this exists
 
@@ -70,7 +70,7 @@ schedule this tool computes against.
 
 ## License
 
-[MIT](LICENSE). Free and open source --
+[FSL-1.1-MIT](LICENSE). Free to use and source available --
 [support](https://github.com/sponsors/Duncan-Haywood) is entirely optional
 and never changes what the tool does.
 

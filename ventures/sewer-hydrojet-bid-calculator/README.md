@@ -7,7 +7,7 @@ versus a new cleanout, roots and grease, hose distance from the truck,
 and the camera warranty pass as their own hours — and shows the margin
 before the price goes out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/sewer-hydrojet-bid-calculator/
+**Live tool:** https://marisstella.app/sewer-hydrojet-bid-calculator/
 
 **Open [`index.html`](index.html) directly in a browser**, or serve this
 directory statically. It is a self-contained, zero-dependency page: no build
@@ -109,4 +109,4 @@ output before relying on it**, and for meeting any obligation it helps
 you prepare for. To the maximum extent permitted by law, the authors
 accept no liability for any loss or damage arising from its use.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).

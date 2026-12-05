@@ -5,7 +5,7 @@ delivered after the promised day**, the shipping charge on each, the last day to
 duplicate charges, then copy a draft claim request for the carrier. The file is read in the
 browser. Nothing is uploaded, and no carrier login is needed.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/parcel-late-delivery-refund-finder/
+**Live tool:** https://marisstella.app/parcel-late-delivery-refund-finder/
 
 After using this, you can now **list the late deliveries on guaranteed services with the charge and
 claim deadline for each**, which used to mean checking tracking pages one parcel at a time or paying
@@ -53,5 +53,5 @@ Not Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken,
 moved, or taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

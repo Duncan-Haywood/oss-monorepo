@@ -2,7 +2,7 @@
 
 **Paste a customer's security questionnaire and your past answers; get the filled sheet.** Each question is matched to your closest saved answer with a confidence level. Matches that could be wrong (a different number of hours, a flipped yes/no) are flagged, and questions with no saved answer are listed by topic so you know what to write once.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/security-questionnaire-matcher/
+**Live tool:** https://marisstella.app/security-questionnaire-matcher/
 
 After using this, you can answer most of a 150-row vendor security questionnaire by reviewing reused answers, which used to mean retyping the same encryption, MFA and incident-response answers into every customer's spreadsheet.
 
@@ -43,4 +43,4 @@ Everything runs in your browser or on your machine. The questionnaire and librar
 
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or taken offline without notice. We do not promise uptime, backups of anything you type, or that a URL will keep working. Do not use this as a system of record. If a tool needs to survive, export your inputs and run it yourself.
 
-MIT licensed. Optional support: [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).
+FSL-1.1-MIT licensed. Optional support: [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

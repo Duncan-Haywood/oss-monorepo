@@ -4,7 +4,7 @@ Are your EBS volumes the wrong type? Paste one row per volume and see the cheape
 covers the observed peak (gp2 → gp3, io1 → gp3), the monthly saving, and the live
 `aws ec2 modify-volume` command to apply it. Browser page or zero-dependency CLI.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/ebs-volume-cost-advisor/
+**Live tool:** https://marisstella.app/ebs-volume-cost-advisor/
 
 ```
 node cli.mjs analyze volumes.csv
@@ -43,4 +43,4 @@ pasted text locally and never uploads it.
 
 ## Licence
 
-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
+FSL-1.1-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.

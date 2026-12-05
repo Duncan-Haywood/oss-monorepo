@@ -5,7 +5,7 @@ and add-ons and see the **true hourly earnings of each package tier**, the fee t
 target, what drone, twilight and floor-plan add-ons add, whether outsourcing editing frees time worth
 more than it costs, and your month at your tier mix. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/real-estate-photographer-shoot-profit-calculator/
+**Live tool:** https://marisstella.app/real-estate-photographer-shoot-profit-calculator/
 
 ## Model
 
@@ -19,4 +19,4 @@ The example numbers are illustrative, not a benchmark. Not legal, tax or financi
 
 ## Run
 
-Open `index.html` in a browser. Tests: `node --test`. MIT licensed; no secrets, no accounts, no network calls.
+Open `index.html` in a browser. Tests: `node --test`. FSL-1.1-MIT licensed; no secrets, no accounts, no network calls.

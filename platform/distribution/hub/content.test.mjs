@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { plain, blocks, sentences, extract, thread, longPost, redditBody, slides, videoScript, clipWords } from './content.mjs';
+import { plain, blocks, sentences, extract, thread, longPost, redditBody, slides, videoScript, clipWords, SIMPLE, fits } from './content.mjs';
 import { postItem, variant, kit, kitMarkdown, glen, TEMPLATES, DISCLOSURE } from './compose.mjs';
 import { PLATFORMS, byId } from './platforms.mjs';
 import { loadPosts } from '../../pages/writing.mjs';
@@ -91,7 +91,7 @@ test('longPost: drops findings before clipping, and the link survives any length
 test('redditBody, slides and videoScript carry the findings and the disclosure', () => {
   const c = { title: 'T', description: 'D.', ...extract(BODY) };
   const r = redditBody(c, { link: 'L', disclosure: DISCLOSURE });
-  assert.match(r, /^\*\*TL;DR:\*\* D\.[\s\S]*What we found[\s\S]*Limits[\s\S]*Disclosure: this is from my own open-source project/);
+  assert.match(r, /^\*\*TL;DR:\*\* D\.[\s\S]*What we found[\s\S]*Limits[\s\S]*Disclosure: this is from my own source-available project/);
   const s = slides(c, { close: 'Close.' });
   assert.equal(s[0].role, 'title');
   assert.equal(s.at(-1).text, 'Close.');
@@ -168,4 +168,63 @@ test('every real post: kits quote the post verbatim and fit every limit', () => 
   }
   // Nearly every post has findings worth a thread (1,456 of 1,470 on 2026-10-31).
   assert.ok(kits >= posts.length * 0.9, `${kits} of ${posts.length}`);
+});
+
+// Guards added by the 2026-11-12 red-team run: each test fails with one mutant that escaped the suite above.
+test('clipWords: a one-grapheme budget leaves nothing, not a lone ellipsis', () => {
+  assert.equal(clipWords('alpha beta', 1), '');
+  assert.equal(clipWords('alpha beta', 2), 'a…');
+});
+
+test('blocks: a top-level "# " line is a heading', () => {
+  assert.deepEqual(blocks('# Top\n\nBody text.'), [{ kind: 'h', text: 'Top' }, { kind: 'p', text: 'Body text.' }]);
+});
+
+test('extract: only the first paragraph earns the lead bonus', () => {
+  const body = 'The opening paragraph states the main claim in a sentence of decent length.\n\nA second paragraph sentence with no digits that is long enough to count.';
+  assert.deepEqual(extract(body).points, [], 'the second paragraph scores 0 and stays out of the findings');
+});
+
+test('extract: a housekeeping opening sentence is skipped for the lead', () => {
+  const body = 'This PR #42 changes 3 detectors across 12 real series in one go today. The bootstrap option returns fewer changes on most of the real series it was tested on.';
+  assert.match(extract(body).lead, /^The bootstrap option/);
+});
+
+test('extract: the limits cap keeps the strongest limit, not the second', () => {
+  const c = extract(BODY, { limits: 1 });
+  assert.equal(c.limits.length, 1);
+});
+
+test('thread: the first finding gets its own post', () => {
+  const t = thread({ title: 'T', lead: 'Lead.', points: ['First finding here.', 'Second finding.'] }, { max: 280, link: 'L' });
+  assert.ok(t.some((p) => p.startsWith('First finding here.')), t.join(' | '));
+});
+
+test('longPost: when only one finding fits, it keeps one whole finding rather than clipping two', () => {
+  const pts = ['A'.repeat(100), 'B'.repeat(100)];
+  const t = longPost({ head: 'H', lead: 'Lead.', points: pts, limits: [] }, { max: 200, link: 'L' });
+  assert.ok(glen(t) <= 200);
+  assert.ok(t.includes('A'.repeat(100)) && !t.includes('B') && !t.includes('…'), t);
+});
+
+// The 2026-11-21 perf run widened SIMPLE (the class glen and graphemes measure by index) and added fits().
+test('SIMPLE: every code unit in the class is one grapheme on its own, beside a letter and beside itself', () => {
+  const seg = new Intl.Segmenter('en', { granularity: 'grapheme' });
+  const n = (s) => [...seg.segment(s)].length;
+  let all = '';
+  for (let c = 0; c < 0x10000; c++) {
+    const ch = String.fromCharCode(c);
+    if (!SIMPLE.test(ch)) continue;
+    all += ch;
+    // Hangul syllables join a following jamo without joining themselves, which a pair test cannot see.
+    assert.ok(n(`a${ch}a`) === 3 && n(ch + ch) === 2 && !/\p{Script=Hangul}/u.test(ch), `U+${c.toString(16)}`);
+  }
+  assert.equal(n(all), all.length);
+  assert.ok(!SIMPLE.test('e\u0301') && !SIMPLE.test('\r\n') && !SIMPLE.test('\u{1F600}') && !SIMPLE.test('\uff9e'));
+});
+
+test('fits: the same answer as measuring, for short, long and multi-unit strings', () => {
+  for (const s of ['', 'abc', 'σ ≈ √2', 'e\u0301e\u0301', '\u{1F600}\u{1F600}', 'a'.repeat(300)]) {
+    for (const max of [0, 1, 2, 3, 6, 299, 300, 301]) assert.equal(fits(s, max), [...new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(s)].length <= max, `${JSON.stringify(s)} ${max}`);
+  }
 });

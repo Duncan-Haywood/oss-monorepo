@@ -123,7 +123,7 @@
     <p>Everything runs in your browser. Your numbers are never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>margin_calculated</code>, <code>example_loaded</code>) are counted only in local storage on your device. The counts can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related: <a href="../cow-calf-breakeven-calculator/">cow-calf break-even</a>, <a href="../beef-cattle-ration-optimizer/">beef cattle ration optimizer</a>, <a href="../sheep-goat-flock-profit-planner/">sheep and goat flock profit</a>.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -134,7 +134,7 @@
     const status = $("#form-status"), report = $("#report");
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const keys = ["head", "inWeight", "buyPrice", "days", "adg", "deathLossPct", "shrinkPct", "salePrice", "slideBaseWeight", "slide", "haulingPerHead", "healthPerHead", "feedPerDay", "pastureYardagePerDay", "otherFixed", "interestPct", "financedPct", "commissionPct", "haulingOutPerHead"];
-    const usd = (x) => (x < 0 ? "-$" : "$") + Math.abs(x).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const usd = (x) => ((t) => (x < 0 && /[1-9∞]/.test(t) ? "-$" : "$") + t)(Math.abs(x).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
     let last = null;
 
     function read() {
@@ -154,7 +154,7 @@
       $("#death-rows").innerHTML = r.deathSteps.map((s) => `<tr><th scope="row">${s.deathPct}%</th><td>${usd(s.marginPerHead)}</td></tr>`).join("");
       report.hidden = false;
       status.textContent = `Margin ${usd(r.margin)} for the pen, ${usd(r.marginPerHead)} a head.`;
-      report.scrollIntoView({ behavior: "smooth", block: "start" });
+      report.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       return true;
     }
 

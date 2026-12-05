@@ -7,7 +7,7 @@
   <meta name="description" content="Free tool: paste an SRT or WebVTT caption file and check it against commonly-used caption style-guide thresholds -- reading speed (characters per second), line length, lines per cue, minimum/maximum duration, overlapping cues, and too-short gaps between cues.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Caption Quality Checker">
-  <meta property="og:description" content="Checks an SRT or WebVTT caption file for reading speed, line length, duration, overlap, and gap problems against commonly-used caption style-guide thresholds -- from pasted text in your browser, or as a CI gate with the CLI.">
+  <meta property="og:description" content="Check an SRT or WebVTT caption file for reading speed, line length, duration, overlap and gaps, in your browser or as a CI gate with the CLI.">
   <link rel="canonical" href="./index.html">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"SoftwareApplication","name":"Caption Quality Checker","applicationCategory":"DeveloperApplication","operatingSystem":"Any modern browser; CLI needs Node.js 18+, no dependencies","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Checks an SRT or WebVTT caption file's cues against commonly-used caption style-guide thresholds: reading speed in characters per second, minimum and maximum cue duration, maximum line length, maximum lines per cue, overlapping cues, too-short gaps between cues, invalid or out-of-order timing, and empty cues. The zero-dependency CLI reads a local .srt/.vtt file for CI use; the browser page works from pasted caption text.","featureList":["Flags cues above a configurable reading-speed cap in characters per second","Flags cues shorter than a configurable minimum duration or longer than a configurable maximum","Flags lines above a configurable maximum length and cues with more than a configurable number of lines","Flags overlapping cues and gaps between cues that are too short to register as a new cue","Flags invalid timing (end at or before start) and out-of-order cues","Zero-dependency CLI checks a local caption file for CI use; the browser page works from pasted text with no upload"]}
@@ -104,7 +104,7 @@
     <pre class="cmd" tabindex="0">node check.mjs captions.srt --json
 node check.mjs captions.vtt --max-cps 17
 node check.mjs captions.srt --max-line-length 32 --max-lines 2</pre>
-    <p class="note">Get <a href="https://github.com/Duncan-Haywood/monorepo-projects/tree/main/ventures/caption-quality-check" rel="noopener">check.mjs and engine.mjs from the repo</a> — plain Node 18+, nothing to install. Exit code 1 when a danger-severity finding is produced (reading too fast, overlapping cues, invalid or out-of-order timing) or the file cannot be read at all.</p>
+    <p class="note">Get <a href="https://github.com/Duncan-Haywood/oss-monorepo/tree/main/ventures/caption-quality-check" rel="noopener">check.mjs and engine.mjs from the repo</a> — plain Node 18+, nothing to install. Exit code 1 when a danger-severity finding is produced (reading too fast, overlapping cues, invalid or out-of-order timing) or the file cannot be read at all.</p>
   </section>
 
   <section class="card">
@@ -147,14 +147,15 @@ node check.mjs captions.srt --max-line-length 32 --max-lines 2</pre>
     <p><strong>Best-effort hosting, no SLA.</strong> These tools are free, experimental, and may be slow, broken, moved, or taken offline without notice. We do not promise uptime, backups of anything you type, or that a URL will keep working. Do not use this as a system of record. If a tool needs to survive, get <a href="check.mjs" rel="noopener">check.mjs</a> and run it yourself.</p>
     <p>Everything you paste runs in your browser and is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>check_run</code>, <code>example_loaded</code>) are counted only in local storage. Do Not Track and Global Privacy Control are honoured.</p>
     <p><label><input id="usageOptOut" type="checkbox"> Do not keep anonymous local usage counts</label></p>
+    <p>Captions in the right place but at the wrong time? <a href="../subtitle-resync/">Subtitle Resync</a> shifts, stretches or auto-aligns an SRT or WebVTT file to the video.</p>
     <p>Also worth a look if captioning is part of a broader accessibility push: <a href="../ada-title-ii-evidence/">ADA Title II Evidence</a> and <a href="../shopify-a11y-evidence/">Shopify Accessibility Evidence</a> both produce disclosed, evidence-based accessibility records rather than a compliance guarantee.</p>
-    <p class="support">Free and open source. If this caught a caption problem before your viewers did, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this caught a caption problem before your viewers did, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   <p class="more-pages">Also: <a href="vs-professional-caption-qc-review.html">Caption Quality Checker vs. a Paid Captioning Vendor's QC Pass</a></p>
   </footer>
 
   <script type="module">
     import { checkCaptionsText } from './engine.mjs';
-    import { recordUsage, readOptOut, writeOptOut } from './usage.mjs';
+    import { recordUsage, readOptOut, writeOptOut, usageStorage } from './usage.mjs';
 
     const $ = (sel) => document.querySelector(sel);
     const els = {
@@ -225,7 +226,7 @@ node check.mjs captions.srt --max-line-length 32 --max-lines 2</pre>
       }
       els.status.textContent = '';
       render();
-      recordUsage(localStorage, document.getElementById('usageOptOut')?.checked ?? false, 'check_run');
+      recordUsage(usageStorage(), document.getElementById('usageOptOut')?.checked ?? false, 'check_run');
     });
 
     const EXAMPLE = [
@@ -249,7 +250,7 @@ node check.mjs captions.srt --max-line-length 32 --max-lines 2</pre>
       els.text.value = EXAMPLE;
       render();
       els.status.textContent = 'Worked example: a cue that reads far too fast, an overlap, a three-line cue, and a cue on screen for only 100ms.';
-      recordUsage(localStorage, document.getElementById('usageOptOut')?.checked ?? false, 'example_loaded');
+      recordUsage(usageStorage(), document.getElementById('usageOptOut')?.checked ?? false, 'example_loaded');
     });
 
     $('#clear').addEventListener('click', () => {
@@ -262,8 +263,8 @@ node check.mjs captions.srt --max-line-length 32 --max-lines 2</pre>
     {
       const usageControl = document.getElementById('usageOptOut');
       if (usageControl) {
-        usageControl.checked = readOptOut(localStorage);
-        usageControl.addEventListener('change', () => writeOptOut(localStorage, usageControl.checked));
+        usageControl.checked = readOptOut(usageStorage());
+        usageControl.addEventListener('change', () => writeOptOut(usageStorage(), usageControl.checked));
       }
     }
   </script>

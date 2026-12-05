@@ -1,4 +1,5 @@
 ---
+folded_into: writing/framing-takeoff-for-awkward-walls/
 title: "Staggered blocking in a wall takeoff"
 date: 2026-10-29
 description: "wall-framing-takeoff can now stagger blocking rows so each block can be face-nailed, and keeps fire-block spacing under 10 ft."

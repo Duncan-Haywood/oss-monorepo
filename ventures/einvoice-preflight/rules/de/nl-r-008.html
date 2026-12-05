@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="de"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NL-R-008: Zahlungsartcode zwischen zwei niederländischen Parteien…</title>
+<meta name="description" content="NL-R-008: Sind Verkäufer und Käufer beide in den Niederlanden, muss jeder Zahlungsartcode (BT-81) einer der folgenden sein: 30 (Überweisung), 48 (Bankkarte),…">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/de/nl-r-008">
+<link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/nl-r-008">
+<link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/rules/de/nl-r-008">
+<link rel="alternate" hreflang="fr" href="https://example.invalid/einvoice-preflight/rules/fr/nl-r-008">
+<link rel="alternate" hreflang="nl" href="https://example.invalid/einvoice-preflight/rules/nl/nl-r-008">
+<link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/nl-r-008">
+<meta property="og:title" content="NL-R-008: Zahlungsartcode zwischen zwei niederländischen Parteien…">
+<meta property="og:description" content="NL-R-008: Sind Verkäufer und Käufer beide in den Niederlanden, muss jeder Zahlungsartcode (BT-81) einer der folgenden sein: 30 (Überweisung), 48 (Bankkarte),…">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Was bedeutet NL-R-008?","acceptedAnswer":{"@type":"Answer","text":"Sind Verkäufer und Käufer beide in den Niederlanden, muss jeder Zahlungsartcode (BT-81) einer der folgenden sein: 30 (Überweisung), 48 (Bankkarte), 49 (Lastschrift), 57 (Dauervereinbarung), 58 (SEPA-Überweisung) oder 59 (SEPA-Lastschrift). Übliche Codes wie 1, 10 (bar), 31 (Belastung), 42 (Zahlung auf Bankkonto) und 97 scheitern. Die Codes 49 und 59 brauchen außerdem die Mandatsreferenz (PEPPOL-EN16931-R061)."}},{"@type":"Question","name":"Wie behebe ich NL-R-008?","acceptedAnswer":{"@type":"Answer","text":"Für eine Überweisung auf Ihre IBAN verwenden Sie 58 (SEPA-Überweisung) oder 30. Für eine Lastschrift verwenden Sie 59 (SEPA) oder 49 und geben die Mandatsreferenz an. Prüfen Sie jeden cac:PaymentMeans-Block (UBL) bzw. jedes ram:SpecifiedTradeSettlementPaymentMeans (CII); jeder wird geprüft."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
+</head><body><main>
+<header>
+<p class="eyebrow">E-Rechnungs-Prüfregel erklärt · Peppol BIS</p>
+<h1>NL-R-008: Zahlungsartcode zwischen zwei niederländischen Parteien nicht erlaubt</h1>
+<nav class="langs" aria-label="Andere Sprachen"><a href="../en/nl-r-008.html" hreflang="en" lang="en">English</a><a href="../fr/nl-r-008.html" hreflang="fr" lang="fr">Français</a><a href="../nl/nl-r-008.html" hreflang="nl" lang="nl">Nederlands</a><a href="index.html">Alle Regeln</a></nav>
+</header>
+<section>
+<h2>Offizielle Meldung</h2>
+<blockquote lang="en">For suppliers in the Netherlands, if the customer is in the Netherlands, the payment means code (cac:PaymentMeans/cbc:PaymentMeansCode) MUST be one of 30, 48, 49, 57, 58 or 59</blockquote>
+<blockquote lang="en">For suppliers in the Netherlands, if the customer is in the Netherlands, the payment means code (ram:SpecifiedTradeSettlementPaymentMeans/ram:TypeCode) MUST be one of 30, 48, 49, 57, 58 or 59</blockquote>
+<dl>
+<dt>Schweregrad</dt><dd>Fehler (die Rechnung wird abgewiesen)</dd>
+<dt>Geprüft in</dt><dd>UBL, CII</dd>
+<dt>Geschäftsbegriffe</dt><dd>BT-81</dd>
+</dl>
+</section>
+<section>
+<h2>Was bedeutet NL-R-008?</h2>
+<p>Sind Verkäufer und Käufer beide in den Niederlanden, muss jeder Zahlungsartcode (BT-81) einer der folgenden sein: 30 (Überweisung), 48 (Bankkarte), 49 (Lastschrift), 57 (Dauervereinbarung), 58 (SEPA-Überweisung) oder 59 (SEPA-Lastschrift). Übliche Codes wie 1, 10 (bar), 31 (Belastung), 42 (Zahlung auf Bankkonto) und 97 scheitern. Die Codes 49 und 59 brauchen außerdem die Mandatsreferenz (PEPPOL-EN16931-R061).</p>
+<h2>Typische Ursachen</h2>
+<ul>
+<li>Die Software sendet für eine Überweisung 31 oder 42, Codes, die andere Länder akzeptieren.</li>
+<li>Ein Standardwert 1 (nicht definiert) oder ZZZ wurde nie geändert.</li>
+<li>Für eine inländische Rechnung wurde ein Code für Barzahlung oder Scheck gesendet.</li>
+</ul>
+</section>
+<section>
+<h2>Wie behebe ich NL-R-008?</h2>
+<ol>
+<li>Für eine Überweisung auf Ihre IBAN verwenden Sie 58 (SEPA-Überweisung) oder 30.</li>
+<li>Für eine Lastschrift verwenden Sie 59 (SEPA) oder 49 und geben die Mandatsreferenz an.</li>
+<li>Prüfen Sie jeden cac:PaymentMeans-Block (UBL) bzw. jedes ram:SpecifiedTradeSettlementPaymentMeans (CII); jeder wird geprüft.</li>
+</ol>
+<h2>Korrigiertes XML (minimales Beispiel von uns)</h2>
+<p><strong>UBL</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;cac:PaymentMeans&gt;</span><span class="ln" style="--i:2">  &lt;cbc:PaymentMeansCode&gt;58<wbr>&lt;/cbc:PaymentMeansCode&gt;</span><span class="ln" style="--i:2">  &lt;cbc:PaymentID&gt;INV-2026-0042<wbr>&lt;/cbc:PaymentID&gt;</span><span class="ln" style="--i:2">  &lt;cac:PayeeFinancialAccount&gt;<wbr>&lt;cbc:ID&gt;DE02120300000000202051<wbr>&lt;/cbc:ID&gt;<wbr>&lt;/cac:PayeeFinancialAccount&gt;</span><span class="ln" style="--i:0">&lt;/cac:PaymentMeans&gt;</span></code></pre>
+<p><strong>CII</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;ram:SpecifiedTradeSettlementPaymentMeans&gt;</span><span class="ln" style="--i:2">  &lt;ram:TypeCode&gt;58<wbr>&lt;/ram:TypeCode&gt;</span><span class="ln" style="--i:2">  &lt;ram:PayeePartyCreditorFinancialAccount&gt;</span><span class="ln" style="--i:4">    &lt;ram:IBANID&gt;DE02120300000000202051<wbr>&lt;/ram:IBANID&gt;</span><span class="ln" style="--i:2">  &lt;/ram:PayeePartyCreditorFinancialAccount&gt;</span><span class="ln" style="--i:0">&lt;/ram:SpecifiedTradeSettlementPaymentMeans&gt;</span></code></pre>
+<p class="note">Nur Beispielwerte. Ersetzen oder ergänzen Sie die Elemente in Ihrer Datei; die Reihenfolge der Elemente ist in beiden Syntaxen vorgeschrieben.</p>
+</section>
+<section>
+<h2>Datei kostenlos prüfen</h2>
+<p>Der kostenlose Prüfer führt die offiziellen Regeln für EN 16931, XRechnung und Peppol in Ihrem Browser aus. Ihre Datei wird nicht hochgeladen.</p>
+<p><a class="button" href="../../index.html">Zum kostenlosen Prüfer</a></p>
+</section>
+<section class="cta">
+<p><span class="state">In Entwicklung — früher Zugang</span></p>
+<h2>Prüfen und erklären für Steuerberater und Rechnungsteams</h2>
+<p>Ein kostenpflichtiger Dienst, der jede verletzte Regel verständlich auf Deutsch, Französisch, Niederländisch oder Englisch erklärt und eine korrigierte Datei vorschlägt, ist in Entwicklung. <a href="https://example.invalid/industries/eu-e-invoicing/">Frühen Zugang anfragen</a></p>
+</section>
+<section>
+<h2>Quelle</h2>
+<p>Regel-ID und offizielle Meldung aus: OpenPeppol BIS Billing 3 rules, 3.0.22 (MPL-2.0), kompiliert aus dem Upstream-Commit 38d693d. Erklärung, Ursachen, Lösung und XML auf dieser Seite stammen von uns, nicht vom Herausgeber der Regel. <a href="https://github.com/OpenPEPPOL/peppol-bis-invoice-3/tree/3.0.22" rel="noopener">OpenPeppol BIS Billing 3 rules 3.0.22</a></p>
+</section>
+<footer>
+<p><strong>Keine Steuer- oder Rechtsberatung.</strong> Diese Seite erklärt, was eine Prüfregel kontrolliert und wie eine Datei sie besteht. Sie sagt nicht, welche umsatzsteuerliche Behandlung für Ihren Umsatz gilt; fragen Sie dazu Ihre Steuerberatung. <strong>Ohne Gewähr (no warranty):</strong> kostenlos und wie besehen; prüfen Sie das Ergebnis, bevor Sie sich darauf verlassen.</p>
+<p>Unser Code und unsere Erklärungen stehen unter der Lizenz FSL-1.1-MIT. Offizielle Regelmeldungen werden unter den Lizenzen ihrer Herausgeber zitiert (EUPL-1.2, Apache-2.0, MPL-2.0), die auf jeder Seite genannt sind.</p>
+</footer>
+</main></body></html>

@@ -2,7 +2,7 @@
 
 A free browser tool: **type your package price and what a client really costs you (visits, hours at the birth, driving, on-call days, backup cover, overhead) and see your pay per worked hour and the price that reaches your target.** It also shows how a 30-hour labor changes the answer and how many births a year your income goal takes. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/birth-doula-package-pricing-calculator/
+**Live tool:** https://marisstella.app/birth-doula-package-pricing-calculator/
 
 After using this, you can **price a birth package from the hourly rate you want**, which used to be a guess against what the doula down the road charges.
 
@@ -32,5 +32,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

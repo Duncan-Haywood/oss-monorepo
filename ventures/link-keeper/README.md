@@ -5,9 +5,9 @@ campaign link with UTM parameters, send iPhone and Android visitors to the
 right app store, and see clicks by day, referrer and device**, without paying
 a per-link or per-click tier and without storing anyone's IP address.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/link-keeper/
+**Live tool:** https://marisstella.app/link-keeper/
 
-Two parts, both free and MIT:
+Two parts, both free and FSL-1.1-MIT:
 
 - **`index.html`**: a campaign-link planner. Paste destinations, set
   `utm_source/medium/campaign`, and get the tagged URLs and short names, plus
@@ -78,8 +78,10 @@ following it, so recipients can check a link before opening it.
 Per link and day: clicks, bot hits, unique visitors, referrer **host** (never
 the path or query), device class, browser family and, when your proxy sends
 `CF-IPCountry`, `X-Vercel-IP-Country` or `X-Country`, a two-letter country.
-Unique visitors use a hash with a random salt that is discarded at the end of
-each UTC day. No IP address, raw User-Agent or cookie is ever stored, and a
+Unique visitors use a hash with a random salt that is replaced on the first
+click of each new UTC day; until that click the previous day's salt stays in
+the state file next to that day's hashes, so on a quiet link it can sit on
+disk for days. No IP address, raw User-Agent or cookie is ever stored, and a
 visitor cannot be followed across days. Bots (crawlers, link-preview fetchers,
 `curl`) are counted apart. Daily rows are kept 400 days.
 
@@ -98,7 +100,7 @@ the steps are at the top of `fly.toml`. Docker: `docker compose up -d` with
 
 ## Disclaimer
 
-Free and MIT, provided as-is with no warranty and no uptime guarantee. You run
+Free and FSL-1.1-MIT, provided as-is with no warranty and no uptime guarantee. You run
 it, so you are responsible for where your links point, for backups, and for
 following the privacy, marketing and consumer-protection rules that apply to
 you and your visitors. Not legal, tax or financial advice. If it helps,

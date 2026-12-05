@@ -35,7 +35,7 @@
     th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: #4c5a68; }
     .finding { border-bottom: 1px solid #ece7f2; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
-    .finding h4 { margin: 0 0 4px; font-size: .98rem; }
+    .finding h3 { margin: 0 0 4px; font-size: .98rem; }
     .pill { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
     .pill.high { background: #fde8e8; color: #9a3412; }
     .pill.medium { background: #fdf0d5; color: #7c5e10; }
@@ -51,13 +51,15 @@
     td.short { color: #9a3412; font-weight: 700; }
     textarea.small { min-height: 90px; }
   </style>
+<style>/* hero-fold */ header details.hero-more { margin: 0 0 12px; } header details.hero-more summary { cursor: pointer; font-weight: 600; color: #1f4a5d; padding: 4px 0; } header details.hero-more summary:focus-visible { outline: 3px solid #1f4a5d; outline-offset: 2px; border-radius: 4px; } header details.hero-more p { margin: 6px 0 0; }</style>
 </head>
 <body>
   <header>
     <p class="note">ZOHO CRM IMPORT CSV CHECK · RUNS IN YOUR BROWSER · NOTHING UPLOADED</p>
     <h1>Why did my Zoho CRM import go wrong?</h1>
-    <p>Paste or drop your <strong>leads, contacts, accounts or deals CSV</strong> and get every problem <strong>with its line number</strong> before you import: <strong>leads with no Last Name or Company</strong>, deals with a Stage spelled differently from the picklist, an Amount with a currency symbol, probabilities written as fractions, duplicate emails and deals, phone numbers Excel turned into <code>4.41175E+11</code>, dates in an order the import will misread, and headings Zoho CRM will not match. Then download a cleaned copy with every change listed.</p>
-    <p class="note">The file is read in this browser tab and never leaves your device. Independent of Zoho CRM. Field names, default picklist values and limits are read from memory of Zoho CRM's public import help pages; no Zoho CRM account or import was available when this was built.</p>
+    <p class="lede">Paste or drop your <strong>leads, contacts, accounts or deals CSV</strong> and get every problem <strong>with its line number</strong> before you import. Then download a cleaned copy with every change listed.</p>
+    <details class="hero-more"><summary>What it checks</summary><p>It flags <strong>leads with no Last Name or Company</strong>, deals with a Stage spelled differently from the picklist, an Amount with a currency symbol, probabilities written as fractions, duplicate emails and deals, phone numbers Excel turned into <code>4.41175E+11</code>, dates in an order the import will misread, and headings Zoho CRM will not match.</p></details>
+    <p class="note">Read in this tab; nothing is uploaded. Independent of Zoho CRM. Field names, default picklist values and limits are read from memory of Zoho CRM's public import help pages; no Zoho CRM account or import was available when this was built.</p>
   </header>
 <main>
 
@@ -154,7 +156,7 @@
     <p>Everything runs in your browser. Your file is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>file_checked</code>, <code>example_loaded</code>, <code>fixes_applied</code>) are counted only in local storage on your device. The counts can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools: the <a href="../hubspot-contacts-csv-check/">HubSpot contacts CSV check</a> and the <a href="../salesforce-lead-import-csv-check/">Salesforce lead import CSV check</a> do the same for those CRMs, the <a href="../activecampaign-import-csv-check/">ActiveCampaign import CSV check</a> covers contacts, accounts and deals going into ActiveCampaign, the <a href="../email-list-csv-check/">email list CSV check</a> cleans a mailing list before it goes into an email platform, and the <a href="../quickbooks-import-csv-check/">QuickBooks import CSV check</a> covers QuickBooks Online customer, vendor and item files.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -180,10 +182,10 @@
       const s = r.summary;
       const errs = r.findings.filter((x) => x.severity === "error").length, warns = r.findings.filter((x) => x.severity === "warning").length;
       const noun = { deals: "deal", accounts: "account", contacts: "contact", leads: "lead" }[s.kind];
-      $("#report-stats").innerHTML = `<strong>${errs} error${errs === 1 ? "" : "s"}</strong>, ${warns} warning${warns === 1 ? "" : "s"} · read as a ${s.kind} file · ${s.records} record${s.records === 1 ? "" : "s"}, ${s.columns} columns`;
+      $("#report-stats").innerHTML = `<strong>${errs} error${errs === 1 ? "" : "s"}</strong>, ${warns} warning${warns === 1 ? "" : "s"} · read as a ${esc(s.kind)} file · ${esc(s.records)} record${s.records === 1 ? "" : "s"}, ${esc(s.columns)} columns`;
       $("#th-email").textContent = s.kind === "deals" ? "Amount" : s.kind === "accounts" ? "Website" : "Email";
       $("#th-co").textContent = s.kind === "deals" ? "Stage" : s.kind === "accounts" ? "City" : s.kind === "leads" ? "Company" : "Account";
-      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h4><span class="pill ${f.severity === "error" ? "high" : f.severity === "warning" ? "medium" : "info"}">${f.severity}</span>${f.line ? `Line ${f.line}: ` : ""}${esc(f.title)}</h4><p>${esc(f.detail)}</p></div>`).join("") || `<p>Nothing flagged.</p>`;
+      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h3><span class="pill ${f.severity === "error" ? "high" : f.severity === "warning" ? "medium" : "info"}">${f.severity}</span>${f.line ? `Line ${f.line}: ` : ""}${esc(f.title)}</h3><p>${esc(f.detail)}</p></div>`).join("") || `<p>Nothing flagged.</p>`;
       $("#contacts").innerHTML = s.list.slice(0, 500).map((c) => `<tr><td>${c.line}</td><td>${esc(c.name)}</td><td>${esc(c.email)}</td><td>${esc(c.phone)}</td><td>${esc(c.company)}</td></tr>`).join("") || `<tr><td colspan="5">No records found.</td></tr>`;
       const fix = repair(text, opts);
       fixedText = fix.text;
@@ -195,7 +197,7 @@
       $("#fix-list").innerHTML = fix.changes.slice(0, 200).map((c) => `<li>${esc(c)}</li>`).join("") + (fix.changes.length > 200 ? `<li>…and ${fix.changes.length - 200} more.</li>` : "");
       report.hidden = false;
       status.textContent = errs ? `Found ${errs} error(s) in ${s.records} ${noun + (s.records === 1 ? "" : "s")}.` : `No errors in ${s.records} ${noun + (s.records === 1 ? "" : "s")}.`;
-      report.scrollIntoView({ behavior: "smooth", block: "start" });
+      report.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       return true;
     }
 

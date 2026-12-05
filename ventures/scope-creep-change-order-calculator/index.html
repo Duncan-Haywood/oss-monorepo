@@ -77,7 +77,7 @@
   <section class="card" id="report-card" hidden aria-live="polite">
     <h2>3. Result</h2>
     <p id="summary"></p>
-    <table><thead><tr><th>Request</th><th>Hours</th><th>Billable</th><th>Amount</th></tr></thead><tbody id="rows"></tbody></table>
+    <table class="stack"><thead><tr><th>Request</th><th>Hours</th><th>Billable</th><th>Amount</th></tr></thead><tbody id="rows"></tbody></table>
     <p id="absorb"></p>
     <h3>Client-ready text</h3>
     <textarea id="out" readonly aria-label="Change order text"></textarea>
@@ -89,7 +89,7 @@
 
   <section class="card">
     <h2>Prefer a CLI, or a creep cap in CI?</h2>
-    <pre class="cmd">node cli.mjs --price 6000 --hours 60 --file requests.txt --premium 15 --client Acme
+    <pre class="cmd" data-phone-scroll-ok>node cli.mjs --price 6000 --hours 60 --file requests.txt --premium 15 --client Acme
 node cli.mjs --price 6000 --hours 60 --file requests.txt --max-creep-pct 20   # exit 1 over the cap</pre>
     <p class="note">Get <a href="cli.mjs" rel="noopener">cli.mjs</a> and <a href="engine.mjs" rel="noopener">engine.mjs</a> — Node 18+, nothing to install, no network call. More: <a href="how-to-price-a-change-order.html">how to price a change order on a fixed-price project</a>.</p>
   </section>
@@ -113,11 +113,11 @@ node cli.mjs --price 6000 --hours 60 --file requests.txt --max-creep-pct 20   # 
     <p><strong>Best-effort hosting, no SLA.</strong> These tools are free, experimental, and may be slow, broken, moved, or taken offline without notice. We do not promise uptime, backups of anything you type, or that a URL will keep working. Do not use this as a system of record. If a tool needs to survive, get <a href="cli.mjs" rel="noopener">cli.mjs</a> and run it yourself.</p>
     <p>Everything runs in your browser. What you type is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>order_built</code>, <code>example_loaded</code>) are counted only in local storage and can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
-    <p class="support">Free and open source. If this saved you an awkward conversation, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this saved you an awkward conversation, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
-    import { parseRequests, calculate, toMarkdown, toCsv } from "./engine.mjs";
+    import { parseRequests, calculate, toMarkdown, toCsv, money } from "./engine.mjs";
     import { record, setUsageOptOut, usageOptedOut } from "./usage.mjs";
 
     const $ = (sel) => document.querySelector(sel);
@@ -132,14 +132,14 @@ node cli.mjs --price 6000 --hours 60 --file requests.txt --max-creep-pct 20   # 
       if (!(opts.basePrice > 0 && opts.baseHours > 0)) { $("#status").innerHTML = '<span class="error">Enter both the quoted price and the quoted hours.</span>'; return; }
       $("#status").textContent = bad.length ? `${bad.length} line(s) skipped: not in the expected format.` : "";
       const r = calculate(items, opts);
-      $("#summary").innerHTML = `<span class="ok">Change order: ${r.amount.toFixed(2)}</span> for ${r.billableHours} billable hours at ${r.changeRate}/h — revised price ${r.newPrice.toFixed(2)}. Creep is ${r.creepPct}% of the quoted hours and adds about ${r.daysAdded} working day(s).`;
-      $("#rows").innerHTML = r.lines.map((l) => `<tr><td>${escapeHtml(l.title)}</td><td>${l.hours}</td><td>${l.billableHours}</td><td>${l.amount.toFixed(2)}</td></tr>`).join("");
-      $("#absorb").innerHTML = `<span class="changed">If you absorb it instead:</span> ${r.absorbedCost.toFixed(2)} of unpaid work, and your effective rate falls from ${r.rate}/h to ${r.absorbedRate}/h (−${r.rateDropPct}%).`;
+      $("#summary").innerHTML = `<span class="ok">Change order: ${money(r.amount)}</span> for ${r.billableHours} billable hours at ${r.changeRate}/h — revised price ${money(r.newPrice)}. Creep is ${r.creepPct}% of the quoted hours and adds about ${r.daysAdded} working day(s).`;
+      $("#rows").innerHTML = r.lines.map((l) => `<tr><td>${escapeHtml(l.title)}</td><td>${l.hours}</td><td>${l.billableHours}</td><td>${money(l.amount)}</td></tr>`).join("");
+      $("#absorb").innerHTML = `<span class="changed">If you absorb it instead:</span> ${money(r.absorbedCost)} of unpaid work, and your effective rate falls from ${r.rate}/h to ${r.absorbedRate}/h (−${r.rateDropPct}%).`;
       $("#out").value = toMarkdown(r, { client: $("#client").value.trim(), project: $("#project").value.trim() });
       csv = toCsv(r);
       $("#report-card").hidden = false;
       record("order_built");
-      $("#report-card").scrollIntoView({ behavior: "smooth", block: "start" });
+      $("#report-card").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     }
     $("#calc").addEventListener("click", render);
 

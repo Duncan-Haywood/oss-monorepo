@@ -4,7 +4,7 @@ Why is your Databricks bill so high? Paste one row per cluster and see what each
 scheduled work paying the all-purpose DBU rate, clusters that never terminate, and long
 autotermination tails, each with the setting to change. Browser page or zero-dependency CLI.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/databricks-cluster-cost-advisor/
+**Live tool:** https://marisstella.app/databricks-cluster-cost-advisor/
 
 ```
 node cli.mjs analyze clusters.csv
@@ -39,4 +39,4 @@ pasted text locally and never uploads it.
 
 ## Licence
 
-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
+FSL-1.1-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.

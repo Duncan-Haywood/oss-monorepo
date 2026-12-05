@@ -9,7 +9,7 @@ longest run of working days -- shares hours fairly as a share of each person's o
 limit, spreads weekend shifts, explains every shift it cannot cover, estimates
 labor cost, and exports CSV, a grid and plain text. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/weekly-staff-schedule-maker/
+**Live tool:** https://marisstella.app/weekly-staff-schedule-maker/
 
 Open `index.html`. No build step, no dependencies. `node --test` runs the suite.
 
@@ -26,4 +26,4 @@ where you operate. Review every shift before you share a schedule.
 **Privacy.** Everything runs in your browser; names, rates and shifts are never
 uploaded. Anonymous feature counts stay in local storage and can be switched off.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

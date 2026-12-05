@@ -5,7 +5,7 @@ ranked by annualized premium yield, model chance of assignment, breakeven and pa
 calls (you own the shares) or cash-secured puts (you want to). It picks the highest-paying quote that stays
 under the assignment chance you set. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/covered-call-wheel-calculator/
+**Live tool:** https://marisstella.app/covered-call-wheel-calculator/
 
 After using this, you can **choose a strike by yield against the risk of losing the shares** instead of by
 eye, and see what the premium costs you in capped upside.
@@ -47,5 +47,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

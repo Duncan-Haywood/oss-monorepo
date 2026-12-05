@@ -8,7 +8,7 @@ which windows are actually being tinted, film tier, cutting waste, and
 whether old tint has to come off first — which used to take a flat
 per-vehicle price copied from a posted list.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/window-tinting-bid-calculator/
+**Live tool:** https://marisstella.app/window-tinting-bid-calculator/
 
 Open `index.html` directly, or serve this directory with
 `python3 -m http.server`. Run the tests with:
@@ -61,4 +61,4 @@ check your state's window tint darkness (VLT%) law, medical-exemption
 rules, reflectivity limits, or any other film-legality requirement, and it
 does not replace your own judgment about scope or warranty terms.
 
-MIT licensed. See `LICENSE`.
+FSL-1.1-MIT licensed. See `LICENSE`.

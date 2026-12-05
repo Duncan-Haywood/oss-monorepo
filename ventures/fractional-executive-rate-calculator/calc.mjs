@@ -6,7 +6,7 @@ const nn = (x) => (Number.isFinite(Number(x)) && Number(x) > 0 ? Number(x) : 0);
 const r2 = (x) => Math.round(x * 100) / 100;
 
 export const money = (x) =>
-  (x < 0 ? "-$" : "$") + Math.abs(Math.round(x)).toLocaleString("en-US");
+  ((t) => (x < 0 && /[1-9∞]/.test(t) ? "-$" : "$") + t)(Math.abs(Math.round(x)).toLocaleString("en-US"));
 export const pct = (x) => (x === null || !Number.isFinite(x) ? "n/a" : (x * 100).toFixed(1) + "%");
 
 // One client per line: name, days per month. Comma or tab separated.
@@ -45,7 +45,10 @@ export function rateFor(i) {
   const available = Math.max(workingDays - timeOff, 0);
   const nonBillable = Math.min(nn(i.nonBillablePct), 90) / 100;
   const capacityDays = available * (1 - nonBillable);
-  const sold = Math.min(nn(i.soldPct) || 100, 100) / 100;
+  // Only a missing value defaults to 100%: an explicit 0 (or a cleared page
+  // field, which the page reads as 0) means nothing sold, not everything sold.
+  const soldRaw = i.soldPct === undefined || i.soldPct === null || i.soldPct === "" ? 100 : nn(i.soldPct);
+  const sold = Math.min(soldRaw, 100) / 100;
   const soldDays = capacityDays * sold;
   const dayRate = soldDays > 0 ? revenueNeeded / soldDays : null;
   const hoursPerDay = nn(i.hoursPerDay) || 8;

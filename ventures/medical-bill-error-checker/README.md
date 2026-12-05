@@ -4,7 +4,7 @@ A free browser tool for patients: **drop in your itemized medical bill and see t
 questioning**, then copy a draft request to the billing office. The file is read in the browser.
 Nothing is uploaded, and no portal login is needed.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/medical-bill-error-checker/
+**Live tool:** https://marisstella.app/medical-bill-error-checker/
 
 After using this, you can now **see possible duplicate charges, codes normally billed once a day
 that appear twice, lab-panel components billed alongside the panel that includes them, two levels
@@ -52,5 +52,5 @@ local storage, can be switched off on the page, and honour Do Not Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken,
 moved, or taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

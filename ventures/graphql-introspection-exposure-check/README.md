@@ -5,7 +5,7 @@ GraphQL endpoint URL you choose and reports whether introspection is
 **enabled** — exposing every query, mutation, and subscription field name,
 and every named type, whether or not any real client links to it.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/graphql-introspection-exposure-check/
+**Live tool:** https://marisstella.app/graphql-introspection-exposure-check/
 
 Introspection (`__schema`, `__type`) is essential during development and
 defaults to **on** in most GraphQL server libraries — a default nobody has
@@ -113,7 +113,7 @@ notice. The CLI has no such dependency — it's a script you run yourself.
 
 ## License
 
-[MIT](LICENSE). Free and open source —
+[FSL-1.1-MIT](LICENSE). Free to use and source available —
 [support](https://github.com/sponsors/Duncan-Haywood) is entirely optional
 and never changes what the tool does.
 

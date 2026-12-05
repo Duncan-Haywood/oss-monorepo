@@ -4,7 +4,7 @@ Is your DynamoDB table on the wrong capacity mode? Paste the consumed read/write
 from CloudWatch and see the monthly cost on-demand, provisioned with autoscaling and
 provisioned at a fixed peak. Browser page or zero-dependency CLI.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/dynamodb-capacity-mode-advisor/
+**Live tool:** https://marisstella.app/dynamodb-capacity-mode-advisor/
 
 ```
 node cli.mjs analyze metrics.csv
@@ -14,7 +14,10 @@ node cli.mjs analyze metrics.csv --json --prices prices.json
 ```
 
 Input: rows of `timestamp,read_units,write_units`, the **Sum** of `ConsumedReadCapacityUnits` and
-`ConsumedWriteCapacityUnits` per period (default one hour). Provisioned beats on-demand above
+`ConsumedWriteCapacityUnits` per period (default one hour). Rows with ISO or epoch timestamps are
+sorted by time, and a period with no row between the first and last is counted as zero, because
+CloudWatch leaves out periods with no traffic (idle hours before the first or after the last row cannot
+be seen). Provisioned beats on-demand above
 about 29% average utilisation at list prices; autoscaling targets 70%.
 
 | rule | level | meaning |
@@ -22,6 +25,8 @@ about 29% average utilisation at list prices; autoscaling targets 70%.
 | `current-capacity-throttles` | error | your `--current-rcu/--current-wcu` is below the rate in some periods |
 | `switch-capacity-mode` | warn | another mode saves >= 20% and >= $5 a month |
 | `autoscaling-ramp-risk` | warn | traffic rose faster than the previous capacity allowed for |
+| `period-mismatch` | warn | the rows are spaced differently from the period you set |
+| `missing-periods-filled` | info | periods with no row between the first and last timestamp were counted as zero |
 | `spiky-reads`, `spiky-writes`, `mostly-idle`, `small-sample`, `capacity-mode-fine` | info | |
 
 Exit 1 on an error (or any warning with `--fail-on warn`); 2 on bad input or no rows.
@@ -33,6 +38,13 @@ burst capacity and autoscaling lag are flagged, not simulated. List prices are i
 ignore free tier, reserved capacity, Standard-IA, region, global tables and backups (editable with
 `--prices`). Not a bill, not advice, no warranty.
 
+## Known gaps
+
+Found by quality audit round 84 ([`2026-11-19-dynamodb-capacity-mode-advisor.json`](../../portfolio/quality/audits/2026-11-19-dynamodb-capacity-mode-advisor.json)):
+
+- Fixed 2026-11-25: the window was the number of rows times the period, not the span of the timestamps, so an export with idle hours left out was priced from busy hours only; and rows spaced unlike the period were priced with no warning. Missing periods are now counted as zero and a spacing mismatch raises `period-mismatch` (tests in `engine.test.mjs`).
+- Global secondary indexes are not priced; their consumed capacity is a separate metric.
+
 ## Privacy
 
 No network call, no AWS access, no account, no analytics vendor. The browser page analyses
@@ -40,4 +52,4 @@ pasted text locally and never uploads it.
 
 ## Licence
 
-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
+FSL-1.1-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.

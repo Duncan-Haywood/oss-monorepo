@@ -29,3 +29,326 @@ entries:
         headless Chromium with no console errors. Outreach kit (OUTREACH.md) for the
         owner's own emails; nothing sent. Not yet used by a real community.
     mrr_end: 0
+  - venture: clothing-design-studio
+    agent_spend_usd: null
+    human_hours: 0
+    outcomes:
+      - >-
+        Owner request R-0005 (from an interview with a clothing designer):
+        AI-assisted clothing design. Started ventures/clothing-design-studio: a
+        browser studio where a tee, long-sleeve, crewneck or hoodie (drawn to
+        size-M scale) is edited by spoken or typed commands through a
+        deterministic parser (each change listed with its words and undoable;
+        optional own-key or local model rewrites free speech into the same
+        commands) or by drag, resize and rotate; three alternatives to pick by
+        voice; 9 fabrics and 8 methods with compatibility notes; landed cost,
+        margin after VAT and fees, break-even and target price from a supplier
+        sheet (CSV in and out; shipped figures are labelled placeholders); tech
+        pack, quote request and launch kit. 54 tests; driven in headless
+        Chromium with no console errors. A second interview added a
+        sunglasses designer (stock frame, 52x18-145 sizing with range checks,
+        logos on temple, lens and case, cost per pair, quote request asking for
+        EN ISO 12312-1 and the FDA drop-ball test) and a capsule wardrobe
+        planner (audience profile, outfit count by a stated colour rule,
+        in-house vs partner-brand pieces, first drop within a budget). 69
+        tests. Not yet used by the designer.
+    mrr_end: 0
+  - venture: concrete-maturity
+    agent_spend_usd: null
+    human_hours: 0
+    outcomes:
+      - >-
+        Explore run (free choice): started ventures/concrete-maturity, a free
+        in-browser and CLI concrete maturity calculator for the construction
+        direction. Reads a logger CSV (several sensors, deg F or C, US/ISO/
+        day-first timestamps or elapsed time), computes Nurse-Saul or
+        equivalent-age maturity, fits logarithmic, hyperbolic and exponential
+        strength-maturity curves to lab breaks (chosen by AICc), and reports
+        each sensor's estimated strength, time to target or a projection, with
+        the lowest sensor marked governing. Explainer page with a worked
+        made-up example, llms.txt, post. 23 tests; driven in headless Chromium
+        with no console errors and no overflow at 390 px. Not yet run on a real
+        project's record.
+    mrr_end: 0
+  - venture: water-supply-sizing
+    agent_spend_usd: null
+    human_hours: 0
+    outcomes:
+      - >-
+        Explore run (free choice): started ventures/water-supply-sizing, peak
+        water demand by Hunter's 1940 binomial method worked exactly for a mix
+        of fixtures (convolution, 1% tail, optional zero truncation) and a
+        copper/PEX pipe tree sized by uniform friction rate with the pressure at
+        every end and an optional trim. Reproduces BMS65 Table 2 (13 of 14
+        legible rows to four decimals); the exact tail rule steps up a few
+        fixtures before Hunter's table (99 vs 107 flush valves for m = 8).
+        27 tests; driven in headless Chromium at 1280 and 390 px with no
+        console errors. Not yet checked against a designer's real sizing.
+    mrr_end: 0
+  - venture: sprinkler-hydraulic-calc
+    agent_spend_usd: null
+    human_hours: 0
+    outcomes:
+      - >-
+        Explore run (free choice): started ventures/sprinkler-hydraulic-calc,
+        fire sprinkler hydraulics for tree, looped and gridded systems by the
+        global gradient algorithm (heads as emitters, shut like check valves
+        at negative pressure), NFPA 13 Hazen-Williams, density/min pressure,
+        hose allowance, flow-test supply curve, design and operating points,
+        N^1.85 graph and network sketch. Agrees with EPANET 2.2 on 59 of 61
+        seeded networks to 4.6e-7 psi / 1.4e-6 gpm (the other two have heads
+        at negative pressure, where EPANET 2.2 emitters draw water in). 17
+        tests; driven in headless Chromium at 1280 and 390 px with no console
+        errors. Not yet checked against a designer's real calculation.
+    mrr_end: 0
+  - venture: elevator-traffic-analysis
+    agent_spend_usd: null
+    human_hours: 0
+    outcomes:
+      - >-
+        Explore run (free choice): started ventures/elevator-traffic-analysis,
+        up-peak lift round trip time by the Barney and dos Santos formulae with
+        Peters (2000) corrections (jerk-limited flight times in three regimes,
+        unequal floors, express zone), a design search over lifts, loads and
+        speeds, and a Poisson-arrival lobby simulation. Formula within -0.83%
+        to +1.39% of 20,000 sampled trips over 27 buildings; simulated mean
+        wait about 0.5 of the interval at 80% of the formula's handling
+        capacity and about 1.0 at 100%. 22 tests; driven in headless Chromium
+        at 1280 and 390 px with no console errors. Not yet checked against a
+        consultant's real analysis.
+    mrr_end: 0
+  - venture: texas-electricity-plan-checker
+    agent_spend_usd: null
+    human_hours: 0
+    outcomes:
+      - >-
+        Explore run (free choice): started ventures/texas-electricity-plan-checker,
+        which bills a household's own months (Smart Meter Texas CSV or monthly
+        kWh) on each retail plan's EFL terms (base, tiers, TDU, credit bands,
+        minimum-usage fees, time-of-use windows), reads pasted EFL text, checks
+        every plan against its label's own 500/1,000/2,000 kWh prices, and reads
+        a credit from the three prices alone. On 200 ResStock AMY2018 homes
+        (simulated) in five Oncor/CenterPoint counties, the invented credit plan
+        with the lowest 1,000 kWh price (8.1 cents) was cheapest for 54 and
+        dearest for 138; median home collected its credit 4.5 of 12 months. 29
+        tests; driven in headless Chromium at 1280 and 390 px with no console
+        errors. Not yet checked on a real EFL PDF or a real SMT download.
+    mrr_end: 0
+  - venture: school-timetable-builder
+    agent_spend_usd: null
+    human_hours: 0
+    outcomes:
+      - >-
+        Explore run (free choice): started ventures/school-timetable-builder, a
+        browser and CLI school timetable generator (plain-text lessons, doubles,
+        room types, joint classes, teachers' periods off and daily max), with a
+        counting feasibility check, greedy plus simulated-annealing solver and
+        an independent validator. 21 of 21 synthetic fully booked schools (4 to
+        40 classes) solved clash-free in 0.2 to 2.3 s. 32 tests; driven in
+        headless Chromium at 1200 and 390 px with no console errors. Not yet
+        tried on a real school's timetable or the ITC 2011 archive.
+    mrr_end: 0
+  - venture: cash-application-matcher
+    agent_spend_usd: null
+    human_hours: 0
+    outcomes:
+      - >-
+        Explore run (free choice): started ventures/cash-application-matcher, a
+        browser page and Node CLI that proposes which open invoices each bank
+        receipt pays: remittance invoice numbers, payer names (truncation,
+        suffixes, abbreviations), a bounded subset search over the customer's
+        open invoices with 2/10 net 30 discounts and a bank-charge limit, FIFO
+        ties, short-pays and late discounts flagged for review. On a seeded
+        synthetic benchmark (1,606 generated receipts, not real statements)
+        High proposals were 99.8% exact, Medium 97.3%, Review 63.5%; every
+        High/Medium miss was an equal-amount swap. 23 tests, three seeded bugs
+        caught; driven in headless Chromium at 1200 and 390 px with no console
+        errors. Not yet run on a real company's AR and bank exports.
+    mrr_end: 0
+  - venture: formwork-pressure
+    agent_spend_usd: null
+    human_hours: 0
+    outcomes:
+      - >-
+        Explore run (free choice): started ventures/formwork-pressure, a free
+        browser page and Node CLI for the design lateral pressure of fresh
+        concrete on wall and column forms by the ACI 347R equations (Cw, Cc,
+        600 Cw minimum, w h cap, full-liquid-head cases), with the pressure
+        envelope and resultant, tie spacing from a tie's working load and the
+        fastest pour rate for a form's rated pressure. Explainer page with a
+        worked example, llms.txt, post. 29 tests against hand calculations;
+        four seeded bugs caught; driven in headless Chromium with no console
+        errors and no overflow at 375 px. Not yet used on a real pour.
+    mrr_end: 0
+  - venture: csp-policy-check
+    agent_spend_usd: null
+    human_hours: 0
+    outcomes:
+      - >-
+        Explore run (free choice): started ventures/csp-policy-check, a free
+        browser page and Node CLI that parses a Content-Security-Policy with
+        the W3C CSP Level 3 algorithms, lists strict-CSP weaknesses with fixes,
+        and tests whether a URL, inline script, handler, style or eval() would
+        be allowed. Guide page for the "Refused to execute inline script" error,
+        llms.txt, post. Tests pin the spec's hash example; four of five seeded
+        bugs caught, the fifth now tested. Survey of the repository's own 23
+        server CSP headers: 7 allow every inline script (eval/). Not yet used
+        by anyone outside the repository.
+    mrr_end: 0
+  - venture: dxf-nesting
+    agent_spend_usd: null
+    human_hours: 0
+    outcomes:
+      - >-
+        Explore run (free choice): started ventures/dxf-nesting, free
+        true-shape nesting of DXF parts on sheets in the browser and a Node
+        CLI (LINE, ARC, CIRCLE, bulged polylines, ELLIPSE, SPLINE, blocks in;
+        R12 DXF out). Conservative raster plus a k-cell border proves the gap;
+        an edge-distance check re-measures it. Reader matches ezdxf's areas on
+        6 of 6 fixture parts within 0.05%; worked example nests 72 parts on
+        one 2500 x 1250 sheet. Not yet used by anyone outside the repository.
+    mrr_end: 0
+  - venture: gitattributes-explainer
+    agent_spend_usd: null
+    human_hours: 0
+    outcomes:
+      - >-
+        Explore run (free choice): started ventures/gitattributes-explainer,
+        a browser page and Node CLI that resolves .gitattributes the way git
+        check-attr does and names the line and macro behind every attribute
+        of every path, flags lines git drops (! patterns, subfolder [attr]
+        macros, invalid or builtin_ names), docs/ folder patterns, LFS lines
+        without -text, and gives each file's line-ending outcome. Matches git
+        check-attr and ls-files --eol on 3,000 random repositories and real
+        add/checkout round trips in 342 of 342 cases; pins the gitattributes(5)
+        worked example. Guide page, llms.txt, post. Not yet used by anyone
+        outside the repository.
+    mrr_end: 0
+  - venture: gtfs-feed-check
+    agent_spend_usd: null
+    human_hours: 0
+    outcomes:
+      - >-
+        Explore run (free choice): started ventures/gtfs-feed-check, a
+        browser page and zero-dependency Node CLI that checks a GTFS Schedule
+        zip against the GTFS reference (revised 2026-04-27): files, values,
+        keys, references, stop-time order, calendar coverage, plus labelled
+        speed and outlier sanity limits; 88 finding codes, each explained on
+        a guide page. On four real feeds: Google's 2007 sample has a misspelt
+        drop_off_time column and 13 short rows; BART's feed_info ends four
+        months before its calendar; 0 errors and no sanity-limit hits on
+        BART, Halifax Transit and TriMet (3.0 million stop times). Post,
+        llms.txt. Not yet used by anyone outside the repository.
+    mrr_end: 0
+  - venture: floor-flatness
+    agent_spend_usd: null
+    human_hours: 0
+    outcomes:
+      - >-
+        Started ventures/floor-flatness: a browser page and Node CLI that
+        work out FF/FL F-numbers (ASTM E1155 equations as two agreeing
+        secondary sources give them; the standard itself not read) from
+        sample lines, 12-in grids or point clouds, check a spec, lay a
+        straightedge along every line, map high and low spots and estimate
+        grinding to a target FF. 21 tests, one a line worked by hand (FF
+        48.3); 5 seeded bugs all caught. No real floor survey run through it
+        yet. Post, llms.txt, contractor guide page.
+    mrr_end: 0
+  - venture: subtitle-resync
+    agent_spend_usd: null
+    human_hours: 0
+    outcomes:
+      - >-
+        Explore run (free choice): started ventures/subtitle-resync, a
+        browser page and zero-dependency Node CLI that fixes out-of-sync SRT
+        and WebVTT files by a shift, a frame-rate fix (25 to 23.976 and the
+        other common pairs), two sync points, or alignment to a correctly
+        timed subtitle in any language (offset voting at each frame-rate
+        ratio, then a least-squares fit, with a confidence rating). Sweep of
+        200 synthetic tracks: all within 500 ms (worst 38 ms), all high
+        confidence; 0 of 50 unrelated pairs rated high. Not yet run on real
+        film subtitles. Post, llms.txt, guide page.
+    mrr_end: 0
+  - venture: excel-model-audit
+    agent_spend_usd: null
+    human_hours: 0
+    outcomes:
+      - >-
+        Explore run (free choice): started ventures/excel-model-audit, a
+        zero-dependency browser page and Node CLI that audits .xlsx/.xlsm
+        formulas: inconsistent copies by R1C1 signature (with the formula
+        the neighbours imply), typed-over formulas, short SUM ranges,
+        circular references (Tarjan, across sheets and names), error
+        sources, #REF!, numbers and formulas stored as text, typed
+        constants, hidden content, external links. 44 tests; reader agrees
+        with openpyxl on 15,072 of 15,072 formulas in 4 public test books.
+        Not yet measured on real human-built models. Post, llms.txt, guide.
+    mrr_end: 0
+  - venture: pre-commit-config-check
+    agent_spend_usd: null
+    human_hours: 0
+    outcomes:
+      - >-
+        Explore run (free choice): started ventures/pre-commit-config-check,
+        a browser page and zero-dependency Node CLI that lists every error
+        pre-commit 4.7.0 would stop on in .pre-commit-config.yaml (its own
+        messages and context chain), plus keys it ignores silently, duplicate
+        keys, glued args items and prek-only keys. Carries a PyYAML-typed
+        YAML reader and a CPython-regex syntax checker. Agreed with
+        pre-commit's loader on 5,244 of 5,244 configs (69 public + 5,175
+        single-edit variants); regex verdicts match CPython 3.11 on 199,999
+        of 200,000 generated patterns. Post, llms.txt.
+    mrr_end: 0
+  - venture: stormwater-detention-sizer
+    agent_spend_usd: null
+    human_hours: 0
+    outcomes:
+      - >-
+        Explore run (free choice): started ventures/stormwater-detention-sizer,
+        a browser page and CLI that sizes a detention basin's two-stage outlet
+        (orifice on the small storm, weir on the large one) and its depth from
+        NRCS curve-number runoff, the triangular unit hydrograph and
+        storage-indication routing. 27 tests: hand calcs, linear-reservoir
+        exact solution, mass balance, independent RK4 (peaks within 0.5%).
+        Not yet checked against HydroCAD or HEC-HMS. Post, llms.txt, guide.
+    mrr_end: 0
+  - venture: group-expense-settle-up
+    agent_spend_usd: null
+    human_hours: 0
+    outcomes:
+      - >-
+        Explore run (free choice): started ventures/group-expense-settle-up,
+        a no-account browser group expense splitter (any currency, shares,
+        exact, percent, several payers, payments made, share link, CSV) whose
+        fewest-payments answer is exact (DP over subsets, Verhoeff 2004) for
+        up to 20 people with a balance; brute force agrees on 300 groups. On
+        16,000 simulated trips it beat largest-to-largest in 0-3.6% (eval/).
+        Guide page, post, llms.txt.
+    mrr_end: 0
+  - venture: roof-snow-load-calculator
+    agent_spend_usd: null
+    human_hours: 0
+    outcomes:
+      - >-
+        Explore run (free choice): started ventures/roof-snow-load-calculator,
+        a browser ASCE 7-16 Chapter 7 roof snow load calculator: flat, sloped,
+        minimum, rain-on-snow, unbalanced gable, leeward/windward step drift
+        (hc cap, 8hc limit, far-edge truncation), parapet/RTU drift, sliding
+        snow, ice dams, drawn step section. 29 tests against hand calcs; 4 of 5
+        seeded bugs caught (the fifth is equivalent). Not checked against a
+        commercial program. Guide page, post, llms.txt; shed-designer links it.
+    mrr_end: 0
+  - venture: window-design-pressure-calculator
+    agent_spend_usd: null
+    human_hours: 0
+    outcomes:
+      - >-
+        Explore run (free choice): started
+        ventures/window-design-pressure-calculator, an ASCE 7-16 Chapter 26/30
+        Part 1 wall C&C engine for a pasted opening schedule: Kh, Kzt (ridge,
+        escarpment, hill), Ke, zone 4/5 by corner distance, log-area GCp, 10%
+        low-slope cut, GCpi, 16 psf floor, ASD DP per opening, debris-region
+        flag, CSV. 29 tests against hand calcs and Table 26.10-1. Not checked
+        against a commercial program. Guide page, post, llms.txt; linked from
+        window-replacement-bid-calculator and roof-snow-load-calculator.
+    mrr_end: 0

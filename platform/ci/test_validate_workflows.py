@@ -20,8 +20,11 @@ from validate_workflows import (
     check,
     check_unique_names,
     check_venture_tests_run,
+    curl_piped_to_interpreter,
     duplicates_ventures_tests,
     reserved_github_refs,
+    main,
+    sparse_missing_files,
     unguarded_shallow_fetches,
 )
 
@@ -578,7 +581,7 @@ class ReservedGithubNamesTest(unittest.TestCase):
     """Invariant 5: a `GITHUB_`-prefixed variable or secret can never be set."""
 
     def test_a_reserved_github_prefixed_variable_is_rejected(self):
-        # The shape of the bug that shipped: portfolio-pages.yml gated its
+        # The shape of the bug that shipped: priv-portfolio-pages.yml gated its
         # whole deploy job on `vars.GITHUB_PAGES_ENABLED`, a name GitHub will
         # not let anyone create, so the gate was always false and the run was
         # always green.
@@ -645,25 +648,6 @@ jobs:
                 offenders[path.name] = sorted(found)
         self.assertEqual(offenders, {})
 
-    def test_the_routine_trigger_schedule_is_gated_on_an_owner_variable(self):
-        # The reason invariant 5 was written now rather than later: the gate
-        # added to claude-routine-trigger.yml is what stops a revoked token
-        # billing ~72 runner-minutes a day, and a gate on a reserved name
-        # would look identical while doing nothing.
-        #
-        # Pinned here rather than in a workflow-specific file because the two
-        # properties that matter are exactly the ones a well-meaning edit
-        # breaks: that `schedule` cannot start the job on its own, and that
-        # `workflow_dispatch` still can, so a new token stays testable without
-        # flipping the variable first.
-        path = REPO_ROOT / ".github" / "workflows" / "claude-routine-trigger.yml"
-        data = yaml.safe_load(path.read_text())
-        condition = data["jobs"]["fire"]["if"]
-
-        self.assertIn("vars.ROUTINE_TRIGGER_ENABLED == 'true'", condition)
-        self.assertIn("github.event_name == 'workflow_dispatch'", condition)
-        self.assertEqual(reserved_github_refs(data), set())
-
 
 class UnguardedShallowFetchTest(unittest.TestCase):
     """A `--depth` fetch truncates the whole clone, not just the ref it names.
@@ -704,13 +688,20 @@ class UnguardedShallowFetchTest(unittest.TestCase):
     def assert_clean(self, run_body):
         self.assertEqual(errors_for(self._workflow(run_body)), [])
 
+    def test_an_unnamed_step_is_reported_by_its_position(self):
+        data = {"jobs": {"build": {"steps": [
+            {"run": "echo hi"},
+            {"run": "git fetch --depth=1 origin main"},
+        ]}}}
+        self.assertEqual(unguarded_shallow_fetches(data), [("build", "#2")])
+
     def test_an_unconditional_depth_fetch_is_flagged(self):
         self.assert_flagged(
             "git fetch --no-tags --depth=1 origin +refs/heads/main:refs/ci/base-main"
         )
 
     def test_a_trailing_depth_flag_is_flagged_too(self):
-        # `opencode-high-throughput.yml` spelled it this way, after a
+        # `priv-opencode-high-throughput.yml` spelled it this way, after a
         # `fetch-depth: 0` checkout -- so it discarded the full history the
         # checkout had just been asked for, on the runner as well as locally.
         self.assert_flagged("git fetch origin main --depth=50")
@@ -746,10 +737,6 @@ class UnguardedShallowFetchTest(unittest.TestCase):
             if found:
                 offenders[path.name] = found
         self.assertEqual(offenders, {})
-
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 class PullRequestConcurrencyTest(unittest.TestCase):
@@ -796,3 +783,104 @@ permissions:
         for path in sorted(WORKFLOWS_DIR.glob("*.yml")):
             check(path, errors)
         self.assertEqual([e for e in errors if "concurrency" in e], [])
+
+
+class MainExitCodeTest(unittest.TestCase):
+    def test_main_exits_zero_on_the_clean_real_tree(self):
+        # Pins the success return: a mutant flipping it to 1 failed every PR.
+        import contextlib, io
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(main(), 0)
+
+
+
+class CurlPipedToInterpreterTest(unittest.TestCase):
+    """Invariant 10: no `curl | bash` shape in a `run:` body (alerts #1555-#1560)."""
+
+    def _data(self, run_body):
+        return {"jobs": {"build": {"steps": [{"name": "s", "run": run_body}]}}}
+
+    def assert_flagged(self, run_body):
+        self.assertEqual(curl_piped_to_interpreter(self._data(run_body)), [("build", "s")])
+
+    def assert_clean(self, run_body):
+        self.assertEqual(curl_piped_to_interpreter(self._data(run_body)), [])
+
+    def test_curl_into_bash_is_flagged(self):
+        self.assert_flagged("curl -fsSL https://example.com/install.sh | bash")
+
+    def test_wget_into_sudo_sh_is_flagged(self):
+        self.assert_flagged("wget -qO- https://example.com/i.sh | sudo sh -s -- -y")
+
+    def test_continued_line_into_python3_is_flagged(self):
+        self.assert_flagged(
+            'token=$(curl -sSf -H "x" \\\n  "${URL}" | python3 -c \'import json\')\n'
+        )
+
+    def test_fetch_then_parse_is_clean(self):
+        self.assert_clean(
+            'oidc=$(curl -sSf -H "x" \\\n  "${URL}")\n'
+            "token=$(printf '%s' \"$oidc\" | python3 -c 'import json')\n"
+        )
+
+    def test_curl_into_jq_or_or_fallback_is_clean(self):
+        self.assert_clean("curl -sS https://api.example.com | jq -r .value")
+        self.assert_clean("curl -sSf https://example.com || sh -c 'echo fallback'")
+
+    def test_the_real_workflow_tree_has_none(self):
+        from validate_workflows import WORKFLOWS_DIR
+        offenders = []
+        for path in sorted(WORKFLOWS_DIR.glob("*.y*ml")):
+            data = yaml.safe_load(path.read_text())
+            if isinstance(data, dict):
+                offenders += [(path.name, *hit) for hit in curl_piped_to_interpreter(data)]
+        self.assertEqual(offenders, [])
+
+    def test_venture_workflow_trees_have_none(self):
+        # Ventures keep their own .github/workflows (they run when the venture is
+        # split out); alerts #1632-#1638 were vendor CLI installers piped into bash.
+        offenders = []
+        for path in sorted(REPO_ROOT.glob("ventures/*/.github/workflows/*.y*ml")):
+            data = yaml.safe_load(path.read_text())
+            if isinstance(data, dict):
+                rel = str(path.relative_to(REPO_ROOT))
+                offenders += [(rel, *hit) for hit in curl_piped_to_interpreter(data)]
+        self.assertEqual(offenders, [])
+
+
+class SparseMissingFilesTest(unittest.TestCase):
+    """A step must not read a repo file its sparse checkout leaves out (PR #21211's verdict job)."""
+
+    CHECKOUT = "actions/checkout@11d5960a326750d5838078e36cf38b85af677262"
+
+    def _data(self, run, sparse=".github\nplatform/ci\n", **job):
+        steps = [{"uses": self.CHECKOUT, "with": {"sparse-checkout": sparse}},
+                 {"name": "s", "run": run}]
+        return {"jobs": {"gate": {"steps": steps, **job}}}
+
+    def test_lock_outside_sparse_set_is_flagged(self):
+        data = self._data("python3 -m pip install --require-hashes -r platform/security/locks/pyyaml.txt")
+        self.assertEqual(sparse_missing_files(data), [("gate", "s", "platform/security/locks/pyyaml.txt")])
+
+    def test_script_outside_sparse_set_is_flagged(self):
+        data = self._data("python3 -I platform/security/x.py --out a")
+        self.assertEqual(sparse_missing_files(data), [("gate", "s", "platform/security/x.py")])
+
+    def test_files_inside_sparse_set_pass(self):
+        data = self._data("pip install -r platform/ci/req.txt\npython3 -I platform/ci/gate.py finalize",
+                          sparse=".github\nplatform/ci\nplatform/security/locks\n")
+        self.assertEqual(sparse_missing_files(data), [])
+
+    def test_root_files_and_variables_pass(self):
+        self.assertEqual(sparse_missing_files(self._data("pip install -r requirements.txt\npython3 $SCRIPT")), [])
+
+    def test_job_working_directory_is_not_judged(self):
+        data = self._data("pip install -r tests/requirements.txt", defaults={"run": {"working-directory": "v"}})
+        self.assertEqual(sparse_missing_files(data), [])
+
+    def test_full_checkout_is_not_judged(self):
+        data = {"jobs": {"gate": {"steps": [{"uses": self.CHECKOUT}, {"name": "s", "run": "pip install -r a/b.txt"}]}}}
+        self.assertEqual(sparse_missing_files(data), [])
+
+if __name__ == "__main__":
+    unittest.main()

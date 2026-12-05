@@ -3,6 +3,7 @@ title: "Where can a shed's wall plate break? Over the header, too"
 date: 2026-10-30
 tags: [shed-designer, framing, structure]
 description: "With only 8 ft boards, 94 of 840 test designs had no legal place to splice the wall plates. Letting a joint sit over a door header fixed all 94."
+folded_into: writing/reading-the-shed-instructions-like-a-carpenter/
 ---
 
 A shed wall longer than your longest board needs its plates spliced. The top plate and the cap plate on top of it each break somewhere. The [shed designer](https://duncan-haywood.github.io/oss-monorepo/shed-designer/) followed two rules for where: every joint lands on a stud, and the cap plate's joints stay at least 24" from the top plate's (IRC R602.3.2).

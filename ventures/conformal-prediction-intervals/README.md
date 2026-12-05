@@ -8,7 +8,7 @@ prediction and conformalized quantile regression (CQR), checks each on held-out 
 splits, and says in plain words what the numbers mean. It runs in the browser, from the command line and as an
 agent call. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/conformal-prediction-intervals/
+**Live tool:** https://marisstella.app/conformal-prediction-intervals/
 
 It answers: *how wide must a prediction interval be to cover 90% of new cases, with no distributional
 assumption?*
@@ -145,5 +145,5 @@ Independent: not affiliated with the authors of the cited papers, their institut
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

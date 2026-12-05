@@ -374,7 +374,7 @@ test('the usage counter is opt-out from the page and never records a figure', ()
   // The name is also what platform/proposal/adopt.mjs generates a call to.
   assert.match(
     html,
-    /function count\(event\) \{ recordUsage\(globalThis\.localStorage, el\('optout'\)\.checked, event\); \}/,
+    /function count\(event\) \{ recordUsage\(usageStorage\(\), el\('optout'\)\.checked, event\); \}/,
   );
   assert.equal((html.match(/recordUsage\(/g) || []).length, 1, 'a second counting path appeared');
   assert.match(html, /Do&nbsp;Not&nbsp;Track/);
@@ -402,11 +402,11 @@ test('the density presets are disclosed as starting points rather than survey da
   assert.match(guide, /not survey data/i);
 });
 
-test('both pages keep the MIT licence and the optional sponsor link', () => {
+test('both pages keep the FSL-1.1-MIT licence and the optional sponsor link', () => {
   for (const [name, source] of [['index', html], ['guide', guide]]) {
     assert.match(source, /https:\/\/github\.com\/sponsors\/Duncan-Haywood/, `${name}`);
     assert.match(source, /href="LICENSE"/, `${name}`);
-    assert.match(source, /MIT licen[cs]e/, `${name}`);
+    assert.match(source, /FSL-1.1-MIT licen[cs]e/, `${name}`);
     assert.match(source, /entirely\s+optional and never changes what the tool does/, `${name}`);
   }
 });

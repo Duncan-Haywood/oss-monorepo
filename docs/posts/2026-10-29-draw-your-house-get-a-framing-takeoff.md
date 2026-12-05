@@ -3,6 +3,7 @@ title: "Draw your house, get a framing takeoff"
 date: 2026-10-29
 description: "The free Wall Framing Takeoff page now has a plan sketch editor: click walls, doors and windows on a grid and it works out corners, tees and openings for you."
 tags: [wall-framing-takeoff, construction, tools]
+folded_into: writing/draw-or-trace-a-floor-plan-for-a-framing-takeoff/
 ---
 
 # Draw your house, get a framing takeoff

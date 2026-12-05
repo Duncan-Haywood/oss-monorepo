@@ -10,7 +10,7 @@ limit. Tile options are ranked by box cost and compared with the 10 percent rule
 of thumb and a corner-start layout; the plan is drawn to scale with a cutting list
 (CSV). Metric or imperial. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/tile-layout-optimizer/
+**Live tool:** https://marisstella.app/tile-layout-optimizer/
 
 Open `index.html`. No build step, no dependencies. `node --test` runs the suite.
 
@@ -38,4 +38,4 @@ tile sizes, box prices and brick-bond offsets.
 **Privacy.** Everything runs in your browser; your figures are never uploaded.
 Anonymous feature counts stay in local storage and can be switched off.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

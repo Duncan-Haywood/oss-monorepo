@@ -10,7 +10,7 @@ cover the vehicle and know before you send the estimate whether a
 bare-surface-area quote is quietly eating your margin, which used to take a
 bad month to notice.**
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/vehicle-wrap-bid-calculator/
+**Live tool:** https://marisstella.app/vehicle-wrap-bid-calculator/
 
 Open `index.html` directly, or serve this directory with
 `python3 -m http.server`. The deterministic calculation works with no
@@ -79,4 +79,4 @@ does not audit your books, verify a vehicle's actual surface area, predict
 real roll waste, or replace your own supplier quote, insurance, or
 accountant.
 
-MIT licensed. See `LICENSE`.
+FSL-1.1-MIT licensed. See `LICENSE`.

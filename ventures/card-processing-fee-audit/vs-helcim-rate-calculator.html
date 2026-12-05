@@ -9,7 +9,7 @@
   <link rel="canonical" href="./vs-helcim-rate-calculator.html">
   <meta property="og:title" content="This tool vs. Helcim's Rate Calculator | Card Processing Fee Audit">
   <meta property="og:description" content="One quotes a single vendor's future price. The other splits the bill you already have into what any processor must pass through and what it keeps.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the difference between this tool and Helcim's Rate Calculator?","acceptedAnswer":{"@type":"Answer","text":"Helcim's Rate Calculator is a sales quote tool: you enter your country, industry, projected monthly card volume and average transaction size, and it estimates what Helcim itself would charge you under its own interchange-plus pricing, in-person and online. It answers what one specific vendor would charge for volume you have not run yet. This tool answers a different question: for a statement you already have, from whichever processor issued it, how much is network interchange nobody can discount and how much is that processor's own markup and monthly fees, so you can judge the bill you are actually paying rather than a projection from a single vendor."}},{"@type":"Question","name":"Does this tool require picking an industry or projecting future volume like Helcim's calculator does?","acceptedAnswer":{"@type":"Answer","text":"No. It reads five numbers off a statement for a month that already happened — card sales, transaction count, total fees, the card-present share, and the flat monthly fees — and never asks which processor issued it or what industry the business is in. Helcim's calculator instead needs a projected monthly volume and average ticket to price a Helcim account that does not exist yet."}},{"@type":"Question","name":"Can I use Helcim's own published rates inside this tool?","acceptedAnswer":{"@type":"Answer","text":"Yes. Helcim publishes interchange-plus pricing starting at interchange plus 0.40% plus 8 cents in person and interchange plus 0.50% plus 25 cents online. Enter those as the competing quote's markup fields and this tool re-prices your actual statement's volume under them, on the same pass-through estimate as your current bill, so the two numbers you are comparing are the two processors' markups rather than two different pass-through assumptions."}},{"@type":"Question","name":"Is this page affiliated with Helcim?","acceptedAnswer":{"@type":"Answer","text":"No. This site is not affiliated with, endorsed by, or sponsored by Helcim Inc. Helcim and Rate Calculator are named here only to describe what this tool is for and how the two differ."}}]}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the difference between this tool and Helcim's Rate Calculator?","acceptedAnswer":{"@type":"Answer","text":"Helcim's Rate Calculator is a sales quote tool: you enter your country, industry, projected monthly card volume and average transaction size, and it estimates what Helcim itself would charge you under its own interchange-plus pricing, in-person and online. It answers what one specific vendor would charge for volume you have not run yet. This tool answers a different question: for a statement you already have, from whichever processor issued it, how much is network interchange nobody can discount and how much is that processor's own markup and monthly fees, so you can judge the bill you are actually paying rather than a projection from a single vendor."}},{"@type":"Question","name":"Does this tool require picking an industry or projecting future volume like Helcim's calculator does?","acceptedAnswer":{"@type":"Answer","text":"No. It reads five numbers off a statement for a month that already happened — card sales, transaction count, total fees, the card-present share, and the flat monthly fees — and never asks which processor issued it or what industry the business is in. Helcim's calculator instead needs a projected monthly volume and average ticket to price a Helcim account that does not exist yet."}},{"@type":"Question","name":"Can I use Helcim's own published rates inside this tool?","acceptedAnswer":{"@type":"Answer","text":"Yes. Helcim publishes interchange-plus pricing starting at interchange plus 0.40% plus 8 cents in person and interchange plus 0.50% plus 25 cents online. The quote fields take one markup and one per-transaction fee, so enter the pair that matches most of your volume (or a volume-weighted blend of the two) and this tool re-prices your actual statement's volume under them, on the same pass-through estimate as your current bill, so the two numbers you are comparing are the two processors' markups rather than two different pass-through assumptions."}},{"@type":"Question","name":"Is this page affiliated with Helcim?","acceptedAnswer":{"@type":"Answer","text":"No. This site is not affiliated with, endorsed by, or sponsored by Helcim Inc. Helcim and Rate Calculator are named here only to describe what this tool is for and how the two differ."}}]}</script>
   <style>
     :root { color-scheme: light; font-family: system-ui, sans-serif; color: #16232b; background: #f4f1ea; }
     body { max-width: 720px; margin: 0 auto; padding: 32px 18px 64px; line-height: 1.55; }
@@ -24,6 +24,7 @@
   </style>
 </head>
 <body>
+<main>
   <p><a href="./">&larr; Card processing fee audit</a></p>
   <h1>This tool vs. Helcim's Rate Calculator</h1>
   <p>
@@ -73,7 +74,7 @@
   <p>
     This tool needs no account and no industry classification: it is a static
     page, the arithmetic runs in your browser, and your numbers stay on your
-    device &mdash; there is no network request in the page at all, so nothing
+    device &mdash; nothing you type is sent over the network, so nothing
     about your card volume is ever sent anywhere, including to Helcim or any
     other processor.
   </p>
@@ -83,10 +84,12 @@
   <h3>Does this tool require picking an industry or projecting future volume like Helcim's calculator does?</h3>
   <p>No. It reads five numbers off a statement for a month that already happened &mdash; card sales, transaction count, total fees, the card-present share, and the flat monthly fees &mdash; and never asks which processor issued it or what industry the business is in. Helcim's calculator instead needs a projected monthly volume and average ticket to price a Helcim account that does not exist yet.</p>
   <h3>Can I use Helcim's own published rates inside this tool?</h3>
-  <p>Yes. Helcim publishes interchange-plus pricing starting at interchange plus 0.40% plus 8 cents in person and interchange plus 0.50% plus 25 cents online. Enter those as the competing quote's markup fields and this tool re-prices your actual statement's volume under them, on the same pass-through estimate as your current bill, so the two numbers you are comparing are the two processors' markups rather than two different pass-through assumptions.</p>
+  <p>Yes. Helcim publishes interchange-plus pricing starting at interchange plus 0.40% plus 8 cents in person and interchange plus 0.50% plus 25 cents online. The quote fields take one markup and one per-transaction fee, so enter the pair that matches most of your volume (or a volume-weighted blend of the two) and this tool re-prices your actual statement's volume under them, on the same pass-through estimate as your current bill, so the two numbers you are comparing are the two processors' markups rather than two different pass-through assumptions.</p>
   <h3>Is this page affiliated with Helcim?</h3>
   <p>No. This site is not affiliated with, endorsed by, or sponsored by Helcim Inc. Helcim and Rate Calculator are named here only to describe what this tool is for and how the two differ.</p>
-  <footer><strong>No warranty.</strong> This page is provided free and as-is, without warranty of any
+  
+</main>
+<footer><strong>No warranty.</strong> This page is provided free and as-is, without warranty of any
     kind, express or implied. It is not financial, accounting, or legal advice, and it does not replace
     a qualified professional. <strong>You are responsible for reviewing and verifying its output before
     relying on it</strong>, and for meeting any obligation it helps you prepare for. To the maximum
@@ -94,8 +97,8 @@
     use. Helcim's published rates are quoted from its own pricing page as of this writing and change at
     Helcim's discretion &mdash; verify the current figure on helcim.com before relying on it, and this
     tool's own pass-through estimate is a band, not a lookup of the rates on any account.
-    <p class="support">Free and open source. If it found money on your statement, the
-      <a href="LICENSE" rel="noopener">code is under an MIT licence</a> &mdash;
+    <p class="support">Free to use and source available. If it found money on your statement, the
+      <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> &mdash;
       <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely
       optional and never changes what the tool does.</p></footer>
 </body>

@@ -4,7 +4,7 @@ A free browser tool that works out what one crew hour actually costs a trade
 contractor, and what it has to be sold at. Nothing is uploaded; the arithmetic
 runs on the visitor's own device.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/shop-rate-calculator/
+**Live tool:** https://marisstella.app/shop-rate-calculator/
 
 ```
 cd ventures/shop-rate-calculator && node --test "*.test.mjs"
@@ -58,6 +58,16 @@ The tool also names which input is doing the damage. In this arithmetic the
 sensitive number is the **billable share**: ten points of utilization moves the
 required rate further than the entire target margin does. That is the argument
 for measuring it, and it is why the notes call it out below 60%.
+
+**The material markup the rate assumes.** Overhead is spread over labor and
+materials (`overheadRate` is on direct cost), so the bill rate earns the target
+margin only if materials and subs are billed with the same load:
+cost × (1 + overhead) ÷ (1 − margin). The result shows that markup
+(`materialMarkupAssumed`; 37.8% on the shipped example). Labor at the bill rate
+plus materials at that markup is exactly "Revenue you need"; a time-and-materials
+shop billing materials at cost would net well under its target (0.7% instead of
+12% on the example). Added after quality round 95
+([audit](../../portfolio/quality/audits/2026-11-22-shop-rate-calculator.json)).
 
 ## Against what you charge today
 
@@ -131,10 +141,11 @@ offered a partial save of the two fields that happen to be inputs here.
 
 The page holds more of a business's cost structure than any other tool on the
 site — wages, workers' comp, benefits, owner pay. None of it leaves the device.
-There is deliberately **no share link and no saved bid** here: both exist to move
-figures between people or pages, and a shop's payroll is not something to encode
-into a URL that gets pasted into a chat app. `page.test.mjs` asserts the script
-reads neither.
+There is deliberately **no share link** here: a shop's payroll is not something
+to encode into a URL that gets pasted into a chat app. "Save this scenario on
+this device" keeps all eighteen inputs in this site's own browser storage
+(local only, cleared with browser data), and "Save these as my shop rates" writes the
+four carried figures there for the bid calculators.
 
 Usage counts are anonymous local tallies of which features were used
 (`rate_calculated`, `rates_carried`, `rates_forgotten`) in `shop-rate-usage`,
@@ -153,7 +164,7 @@ qualified professional, before relying on it or pricing work with it. To the
 maximum extent permitted by law, the authors accept no liability for loss or
 damage from its use.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).
 
 ## Files
 

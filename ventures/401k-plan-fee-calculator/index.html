@@ -38,12 +38,14 @@
     footer { margin-top: 28px; border-top: 1px solid #d5dfeb; padding-top: 16px; }
     .scroll { overflow-x: auto; }
   </style>
+<style>/* hero-fold */ header details.hero-more { margin: 0 0 12px; } header details.hero-more summary { cursor: pointer; font-weight: 600; color: #0b2e55; padding: 4px 0; } header details.hero-more summary:focus-visible { outline: 3px solid #0b2e55; outline-offset: 2px; border-radius: 4px; } header details.hero-more p { margin: 6px 0 0; }</style>
 </head>
 <body>
   <header>
     <p class="note">401(K) PLAN FEE CALCULATOR · RUNS IN YOUR BROWSER · NOTHING IS UPLOADED</p>
     <h1>What does your 401(k) plan really cost, and who is paying for it?</h1>
-    <p>Enter your funds, recordkeeper, advisor and admin fees. You get <strong>the all-in cost as a percent of assets and per participant, how it compares with an editable size benchmark, and what the gap does to an average participant's balance</strong>, so you can walk into the next plan committee meeting with a number instead of a feeling.</p>
+    <p class="answer-source" data-answer-lead>No law sets a maximum 401(k) fee: ERISA requires plan fiduciaries to make sure the fees paid from the plan are reasonable for the services received, and covered service providers must disclose their compensation to the plan sponsor in writing under ERISA section 408(b)(2). The all-in cost is the fund expense ratios plus recordkeeping, advisor and administrative fees, divided by plan assets. Source: U.S. Department of Labor, "A Look at 401(k) Plan Fees". As of 2026-11-09.</p>
+    <details class="hero-more"><summary>What it calculates</summary><p>Enter your funds, recordkeeper, advisor and admin fees. You get <strong>the all-in cost as a percent of assets and per participant, how it compares with an editable size benchmark, and what the gap does to an average participant's balance</strong>, so you can walk into the next plan committee meeting with a number instead of a feeling.</p></details>
     <p class="note">Calculated in this browser tab. No account, no upload. The example is made up. A first-pass screen, not an ERISA fee audit.</p>
   </header>
 <main>
@@ -127,7 +129,7 @@
     <p>Everything runs in your browser. Your numbers are never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>fee_calculated</code>, <code>example_loaded</code>) are counted only in local storage on your device. The counts can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related: <a href="../solo-401k-contribution-calculator/">solo 401(k) contribution</a>, <a href="../form-5500-late-filing-calculator/">Form 5500 late filing</a>, <a href="../401k-loan-vs-withdrawal-calculator/">401(k) loan vs withdrawal</a>.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -138,7 +140,12 @@
     const status = $("#form-status"), report = $("#report");
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
     const keys = ["funds", "participants", "recordkeeperBps", "recordkeeperFlat", "perParticipant", "advisorBps", "advisorFlat", "otherFlat", "employerPaid", "benchmarks", "years", "grossReturn", "annualContribution"];
-    const usd = (x) => "$" + x.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const usd = (x) => {
+      const format = (x) => "$" + x.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (!(Number(x) < 0)) return format(x);
+      const text = format(Math.abs(x));
+      return /[1-9]/.test(text) ? `-${text}` : text;
+    };
     let last = null;
 
     function read() {
@@ -155,7 +162,7 @@
       $("#rows").innerHTML = r.lines.map((x) => `<tr><th scope="row">${esc(x.label)}</th><td>${usd(x.amount)}</td><td>${(x.amount / r.assets * 100).toFixed(2)}%</td></tr>`).join("") + `<tr><th scope="row">Total</th><td>${usd(r.total)}</td><td>${r.totalPct.toFixed(2)}%</td></tr>`;
       report.hidden = false;
       status.textContent = `All-in plan cost ${usd(r.total)} a year, ${r.totalPct.toFixed(2)}% of assets.`;
-      report.scrollIntoView({ behavior: "smooth", block: "start" });
+      report.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       return true;
     }
 

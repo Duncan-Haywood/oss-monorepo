@@ -4,7 +4,7 @@ A free browser tool for contractors and small employers: **type the values from 
 your estimated experience mod, the premium it adds or saves, and what each claim costs you per year and over the three years it counts.** Nothing is
 uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/experience-mod-calculator/
+**Live tool:** https://marisstella.app/experience-mod-calculator/
 
 After using this, you can now **see which claim is driving your x-mod and what one more claim would do before you bid work that asks for a mod under
 1.00**, which used to mean waiting for the bureau's worksheet or paying a broker to run it.
@@ -16,4 +16,4 @@ After using this, you can now **see which claim is driving your x-mod and what o
 
 Modelled: NCCI-style split-rating formula, split point, per-claim limit, medical-only discount, per-claim marginal cost, hypothetical new claims.
 Not modelled: independent-bureau states' plans, W/B tables, expected loss rates, ownership changes, claim valuation dates. Not insurance, legal or
-tax advice. No warranty; see the page footer. MIT licensed (`LICENSE`).
+tax advice. No warranty; see the page footer. FSL-1.1-MIT licensed (`LICENSE`).

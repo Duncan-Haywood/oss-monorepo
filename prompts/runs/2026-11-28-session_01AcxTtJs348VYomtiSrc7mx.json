@@ -1,0 +1,142 @@
+{
+  "date": "2026-11-28",
+  "session": "https://claude.ai/code/session_01AcxTtJs348VYomtiSrc7mx",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-28T21:07:28Z",
+  "ended": "2026-11-28T21:17:18Z",
+  "wall_minutes": 10.02,
+  "tokens_in": 14481658,
+  "tokens_out": 42223,
+  "cost_usd": 5.2018,
+  "tool_calls": 104,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20224",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "OSCN (Oklahoma) answers with a Turnstile bot check; Hawaii's capitol.hawaii.gov and Justia's Arkansas pages return 403 through the proxy; West Virginia's code host did not answer.",
+    "main at 2f9af8e5d failed pay-app-guides' bond-pages freshness test: PR #20219 changed payapps' public-jobs.ts (California notice of completion) without re-running `node bond-states.mjs`. Regenerated here (bondrules.mjs, california-payment-bond-claims.html) as a fix-forward."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "Every bet's Next list is 'waits on demand' or claimed, and --bets ended on 'Start here: jobshop-quote #17', whose only free part had been claimed 0 min earlier. About ten tool calls went to finding unclaimed work."
+    },
+    {
+      "file": "ventures/payapps/apps/payapps/ROADMAP.md",
+      "issue": "PR #20147 (open) reported Kentucky as 'not served to the session'. The sections are PDFs linked from the LRC chapter index (chapter.aspx?id=39141), so a stated 'unreachable' host is worth one more try through the index."
+    },
+    {
+      "file": "ventures/pay-app-guides/bond-states.mjs",
+      "issue": "The pages are built from payapps' public-jobs.ts, but a payapps-only PR (#20219) does not run pay-app-guides' tests locally, so main went red. A PR that touches public-jobs.ts should run `node ventures/pay-app-guides/bond-states.mjs`."
+    }
+  ],
+  "deviations": [
+    {
+      "file": ".github/prompts/duplicate-work.md",
+      "why": "An open PR (#20147) edits the same 20 files for five other states. Instead of waiting, or conflicting with it, this branch was built on its head.",
+      "did": "Branched from PR #20147's branch, merged main in, added KY and DC, and noted in the PR body that it includes #20147's commits.",
+      "result": "No conflicts. If #20147 merges first, this diff shrinks to KY and DC."
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-10-colorado-lien-deadline.md (new 'Kentucky and the District of Columbia' section, consolidated into the existing customer post)",
+    "ventures/mechanics-lien-deadline-calculator/sources/2026-11-28-ky-dc.md"
+  ],
+  "goal": null,
+  "notes": "Security queue empty (exit 3); ideas inbox empty; route drew ventures/1. Picked bet #1: the lien deadline per job. Verification: calculator node --test 72/72; PayApps tsc clean; PayApps unit 1715 pass, 4 skipped; lien-deadline and parity 99 pass (32 places equal); payapps-site unit 55 pass. Vermont left out as in #20147 (counts from when payment fell due).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "f4a42ca3-6e59-54c6-a4f8-77a380c7abc0",
+    "transcripts": 1,
+    "first": "2026-11-28T21:07:28Z",
+    "last": "2026-11-28T21:17:29Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 102,
+        "input": 194,
+        "output": 42223,
+        "thinking": 9083,
+        "cache_read": 14294249,
+        "cache_write_5m": 0,
+        "cache_write_1h": 187215,
+        "api_equivalent_usd": 5.2018,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 102,
+      "input": 194,
+      "output": 42223,
+      "thinking": 9083,
+      "cache_read": 14294249,
+      "cache_write_5m": 0,
+      "cache_write_1h": 187215,
+      "api_equivalent_usd": 5.2018,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.987,
+    "tool_calls": 104,
+    "tools": {
+      "Bash": 100,
+      "mcp__github__pull_request_read": 2,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 10.02,
+      "active_minutes": 10.02,
+      "model_minutes": 7.93,
+      "tool_minutes": 2.09,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 5.0,
+      "basis": "reading two statutes, porting to two codebases with hand-counted tests, site and post copy",
+      "rate_usd_per_hour": 100.0,
+      "usd": 500.0
+    },
+    "leverage": 96.1,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

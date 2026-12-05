@@ -4,7 +4,7 @@ A free tool for web developers and performance engineers: sends **one real
 HTTP GET request** to a URL you choose and classifies its caching headers
 into the misconfiguration patterns that actually break things:
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/cache-control-check/
+**Live tool:** https://marisstella.app/cache-control-check/
 
 - **`Vary: *`** — RFC 9111 defines this as meaning the response is never
   reusable from cache, by any HTTP/1.1-compliant cache (browser or CDN),
@@ -105,6 +105,6 @@ notice. Do not use it as a system of record.
 
 ## Support
 
-Free and open source under an [MIT licence](LICENSE).
+Free to use and source available under the [FSL-1.1-MIT licence](LICENSE).
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood) support is
 entirely optional and never changes what the tool does.

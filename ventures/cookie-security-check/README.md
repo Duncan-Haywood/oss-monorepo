@@ -4,7 +4,7 @@ A free tool for web developers and security researchers: sends **one real HTTP
 GET request** to a URL you choose and classifies the response's `Set-Cookie`
 headers into the misconfiguration patterns that actually break things:
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/cookie-security-check/
+**Live tool:** https://marisstella.app/cookie-security-check/
 
 - **`SameSite=None` without `Secure`** — the current SameSite specification
   requires `Secure` alongside `SameSite=None`, and Chrome, Firefox, and Safari
@@ -110,7 +110,7 @@ notice. The CLI has no such dependency — it's a script you run yourself.
 
 ## License
 
-[MIT](LICENSE). Free and open source —
+[FSL-1.1-MIT](LICENSE). Free to use and source available —
 [support](https://github.com/sponsors/Duncan-Haywood) is entirely optional
 and never changes what the tool does.
 

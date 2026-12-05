@@ -5,7 +5,7 @@ commonly-used caption style-guide thresholds — the readability rules that
 sit on top of "captions exist," which is all WCAG 1.2.2 and Section 508
 actually require:
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/caption-quality-check/
+**Live tool:** https://marisstella.app/caption-quality-check/
 
 - **Reading too fast** — characters-per-second above a configurable cap
   (default 20, a commonly-cited ceiling for adult-content captions).
@@ -107,7 +107,7 @@ notice. The CLI has no such dependency — it's a script you run yourself.
 
 ## License
 
-[MIT](LICENSE). Free and open source —
+[FSL-1.1-MIT](LICENSE). Free to use and source available —
 [support](https://github.com/sponsors/Duncan-Haywood) is entirely optional
 and never changes what the tool does.
 

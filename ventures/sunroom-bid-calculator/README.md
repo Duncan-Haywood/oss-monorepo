@@ -5,7 +5,7 @@ prices a residential sunroom from the glazed-wall square feet a
 floor-square-foot special cannot see, the thermal floor, the insulated roof,
 and HVAC — and shows the margin before the price goes out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/sunroom-bid-calculator/
+**Live tool:** https://marisstella.app/sunroom-bid-calculator/
 
 **After using this, you can now send a sunroom price that includes the glass,
 the slab, and the roof**, which used to take a spreadsheet that still started
@@ -106,7 +106,7 @@ on it**, and for meeting any obligation it helps you prepare for. To the
 maximum extent permitted by law, the authors accept no liability for any
 loss or damage arising from its use.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).
 
 ## Saving and sharing a bid
 

@@ -49,13 +49,24 @@
     details summary { cursor: pointer; font-weight: 600; }
     .chk { color: #9a3412; font-weight: 700; }
   </style>
+  <!-- select-track:start -->
+  <style>
+    /* A grid whose longest drop-down choice is wider than its column gets columns wide enough for
+       it, so the choice reads in full instead of being cut under the arrow. Written by
+       platform/pages/select-track.mjs (docs/reports/polish-2026-11-14-select-track.md); re-run it
+       after changing the options. */
+    @media (min-width: 740px) { div.grid:has(#seller) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 414px), 1fr)); } }
+  </style>
+  <!-- select-track:end -->
+<style>/* hero-fold */ header details.hero-more { margin: 0 0 12px; } header details.hero-more summary { cursor: pointer; font-weight: 600; color: #1f4a5d; padding: 4px 0; } header details.hero-more summary:focus-visible { outline: 3px solid #1f4a5d; outline-offset: 2px; border-radius: 4px; } header details.hero-more p { margin: 6px 0 0; }</style>
 </head>
 <body>
   <main>
   <header>
     <p class="note">EU VAT OSS CALCULATOR · RUNS IN YOUR BROWSER · NOTHING UPLOADED</p>
     <h1>What do you owe on this quarter's EU OSS return?</h1>
-    <p>Paste or drop a <strong>sales CSV</strong> and see whether you have crossed the <strong>EUR 10,000 distance-sales threshold</strong>, then get the <strong>VAT due per country and per rate</strong> for the quarterly One-Stop-Shop return, with refunds, B2B and domestic sales split out, foreign currencies converted at the rates you type in, and a CSV of the return to take to your portal. For small sellers of e-books, courses, apps, software and Etsy or Shopify goods, including sellers outside the EU using the non-Union OSS.</p>
+    <p class="answer-source" data-answer-lead>An EU seller can charge its own country's VAT on digital services and distance sales of goods to consumers in other EU countries while those sales stay at or under <strong>EUR 10,000</strong> a year (net of VAT, all countries together, this year and last). Above that, each sale takes the customer's country's rate, which the One-Stop-Shop reports on one quarterly return due by the end of the month after the quarter. Source: European Commission, <a href="https://vat-one-stop-shop.ec.europa.eu/one-stop-shop_en">VAT One Stop Shop guidance</a> (Council Directive (EU) 2017/2455). As of 2026-11-14.</p>
+    <details class="hero-more"><summary>What it calculates</summary><p>Paste or drop a <strong>sales CSV</strong> and see whether you have crossed the <strong>EUR 10,000 distance-sales threshold</strong>, then get the <strong>VAT due per country and per rate</strong> for the quarterly One-Stop-Shop return, with refunds, B2B and domestic sales split out, foreign currencies converted at the rates you type in, and a CSV of the return to take to your portal. For small sellers of e-books, courses, apps, software and Etsy or Shopify goods, including sellers outside the EU using the non-Union OSS.</p></details>
     <p class="note">Your file is read in this browser tab and never leaves your device. This is arithmetic on your own data, not tax advice, and not affiliated with the European Commission or any tax authority. <strong>The VAT rates in the table are from memory and have an as-of date; rates change, so verify each one against the European Commission's VAT rates page or your tax authority before you file.</strong></p>
   </header>
 
@@ -187,7 +198,7 @@
     <p>Everything runs in your browser. Your file is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>file_analyzed</code>, <code>example_loaded</code>, <code>summary_exported</code>) are counted only in local storage on your device. The counts can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools: the <a href="../einvoice-preflight/">e-invoice preflight checker</a> checks EU e-invoices before you send them, the <a href="../economic-nexus-threshold-tracker/">economic nexus threshold tracker</a> does the equivalent threshold check for US state sales tax, and the <a href="../sepa-pain001-validator/">SEPA pain.001 validator</a> checks the euro payment file you upload to your bank. Selling in Canada? The <a href="../ca-gst-hst-small-supplier-checker/">Canada GST/HST small supplier checker</a> tests the CAD 30,000 registration line.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -291,7 +302,7 @@
       fillFx(r);
       fillMapping(r);
       render(r);
-      if (scroll) report.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (scroll) report.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       return r;
     }
 

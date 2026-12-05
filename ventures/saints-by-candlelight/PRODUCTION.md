@@ -149,14 +149,20 @@ Script text starts here. Paragraphs are separated by blank lines.
 ```
 
 Front matter values are single lines (no wrapping). `sources` is the only
-list.
+list. Keep `summary` to about 140 characters: the page's og:description is the
+summary plus a fixed suffix, and `platform/pages/og-description-length.test.mjs`
+fails a new page over 200 (older episodes are in its baseline). `--check-script`
+renders the page and runs that check and the title and meta-description ones.
 
 ## Making an episode
+
+Which creative project is due, and whether audio fits under the 400 MB cap:
+`python3 platform/ci/creative_due.py` from the repository root.
 
 ```
 cd ventures/saints-by-candlelight
 # 1. write episodes/<NNN>-<slug>.md following this file
-node generate.mjs --check-script <slug>     # length, banned characters, welcome/sign-off present
+node generate.mjs --check-script <slug>     # length, banned characters, welcome/sign-off, page title/description lengths
 python3 render_audio.py <slug>              # Kokoro TTS, offline, ~1/4 real time on 4 CPU cores; re-renders reuse unchanged sentences
 node generate.mjs                           # pages, feed.xml, sitemap
 node --test
@@ -172,80 +178,94 @@ pronunciation); its docstring has the setup.
 
 ## The episode list
 
-Done episodes are in `episodes/`. Next up, roughly in order (claim one by
-writing it; skip any already in `episodes/`):
+Done episodes are in `episodes/`; the list entries they came from, with the
+sources each used and the sequels it left for another night, are in
+[DONE.md](DONE.md). Next up, roughly in order, one entry per line (claim one by
+writing it; skip any already in `episodes/`). Mark one you finish `- *(Done:
+episode N, Title.)*` at the start of its line, then run `node list_done.mjs` to
+move it to DONE.md (`node --test` fails while one is left here). Add the
+sequels your episode leaves as new lines, so the list never runs down to one:
 
-- *(Done: episode 14, Joseph and the Coat with Long Sleeves.)* Joseph the dreamer and his brothers (Genesis 37-50)
-- *(Done: episode 18, George and the Dragon of Silene.)* Saint George and the dragon (legend; the historical martyr told gently)
-- *(Done: episode 10, Brendan and the Island That Moved.)* Saint Brendan the Navigator (*Navigatio*; the birds-as-angels episode skipped)
-- *(Done: episode 17, Kevin and the Blackbird.)* Saint Kevin of Glendalough and the blackbird
-- *(Done: episode 9, Patrick and the Ship That Was Ready.)* Saint Patrick, from slave to bishop (his own *Confessio*)
-- *(Done: episode 5, Francis and the Wolf of Gubbio.)* Saint Francis and the wolf of Gubbio (Catholic; *Fioretti*)
-- *(Done: episode 20, Mary of Egypt and the Three Loaves; text only, no audio yet.)* Saint Mary of Egypt (Orthodox and Catholic; told gently for bedtime)
-- *(Done: episode 13, Abraham and the Three Visitors at Mamre.)* Abraham and the three visitors at Mamre (Genesis 18)
-- *(Done: episode 11, Herman and the Garden on Spruce Island.)* Saint Herman of Alaska (Orthodox)
-- *(Done: episode 15, Nicholas and the Grain Ships.)* Saint Nicholas, part two: the storm at sea and the grain ships
-- *(Done: episode 12, Elijah and the Still Small Voice.)* Elijah, the ravens and the still small voice (1 Kings 17-19)
-- *(Done: episode 16, Spyridon and the Snake That Became Gold.)* Saint Spyridon and the snake that became gold (legend; told with care)
-- *(Done: episode 21, Gall and the Bear Who Brought the Firewood; text only.)* Saint Gall of Lake Constance and the bear (Walafrid Strabo's Life; legend labelled)
-- *(Done: episode 19, A Winter Night at the Hill Convent.)* An invented episode: a novice and an old abbess on a winter night, with the saints she tells her about (clearly labelled fiction)
-- *(Done: episode 22, Melangell and the Hare in the Fold of Her Robe; text only.)* Saint Melangell of Pennant Melangell and the hare (Welsh; legend labelled)
-- *(Done: episode 23, Ruth and the Barley Harvest at Bethlehem; text only.)* The book of Ruth (Scripture told straight; Catholic and Orthodox)
-- *(Done: episode 24, Kentigern and the Four Signs of Glasgow; text only.)* Saint Kentigern (Mungo) and the robin, tree, bell and fish of Glasgow (Jocelyn of Furness; legend labelled)
-- *(Done: episode 25, Anthony and the Sermon to the Fishes; text only.)* Saint Anthony of Padua and the sermon at Rimini (Assidua; Fioretti legend labelled)
-- *(Done: episode 26, Noah and the Boat with One Door; text only.)* Noah and the ark (Genesis 6 to 9; Scripture told straight; Noah's vineyard left for another night)
-- *(Done: episode 27, Brigid and the Cloak That Would Not Stop; text only.)* Saint Brigid of Kildare and the cloak (Cogitosus, Vita Prima; legend labelled)
-- *(Done: episode 28, Jonah and the City That Listened; text only.)* The book of Jonah (Scripture told straight; Catholic and Orthodox)
-- *(Done: episode 29, Daniel and the Night with the Lions; text only.)* Daniel chapter six (Scripture told straight; Catholic and Orthodox)
-- *(Done: episode 30, Martin of Tours and the Half a Cloak; text only.)* Saint Martin of Tours and the cloak at Amiens (Sulpicius Severus, Life of Martin; geese and Saint Martin's summer labelled as later tradition and folk custom)
-- *(Done: episode 31, Seraphim of Sarov and the Bear in the Clearing; text only.)* Saint Seraphim of Sarov (Orthodox; Zander, Motovilov; bear and rock labelled as the tradition of his life; the Motovilov conversation and the Diveyevo ditch left for later nights)
-- *(Done: episode 32, Samuel and the Voice in the Night; text only.)* The boy Samuel at Shiloh (1 Samuel 1 to 3; Scripture told straight; Catholic and Orthodox; the fall of Eli's house left for another night)
-- *(Done: episode 33, Rebekah and the Camels at the Well; text only.)* Genesis 24 (Scripture told straight; Catholic and Orthodox; the servant left unnamed; Jacob and Esau left for another night)
-- *(Done: episode 34, Jacob and the Ladder at Bethel; text only.)* Genesis 28 (Scripture told straight; Catholic and Orthodox; Jacob's years with Laban, the wrestling at the Jabbok and the meeting with Esau left for other nights)
-- *(Done: episode 35, Tobias and the Angel on the Road to Media; text only.)* The book of Tobit (Scripture told straight; Catholic and Orthodox, not in Protestant Bibles; the archangel Raphael; the song of Tobit kept short)
-- *(Done: episode 36, Naaman and the Seven Dips in the Jordan; text only.)* 2 Kings 5 (Scripture told straight; Catholic and Orthodox; Gehazi's part of the chapter left for another night)
-- *(Done: episode 37, Moses and the Bush That Was Not Consumed; text only.)* Exodus 3 and 4 (Scripture told straight; Catholic and Orthodox; the inn at the end of chapter four, the plagues and the sea left for other nights)
-- *(Done: episode 38, Elisha and the Widow's Jars of Oil; text only.)* 2 Kings 4:1-17 (Scripture told straight; Catholic and Orthodox; the death and raising of the Shunammite's son, 4:18-37, left for another night)
-- *(Done: episode 39, Isaac and the Wells That Were Dug Again; text only.)* Genesis 26 (Scripture told straight; Catholic and Orthodox; Esau's marriages and the blessing of Jacob left for another night)
-- *(Done: episode 40, David and the Giant in the Valley of Elah; text only.)* 1 Samuel 17 (Scripture told straight; Catholic and Orthodox; the shorter Greek text and the two heights of Goliath are named in the notes; Jonathan's covenant is touched, David's years at court and Saul's jealousy left for other nights)
-- *(Done: episode 41, Francis and the Christmas Night at Greccio; text only.)* Saint Francis and the first living crib at Greccio, 1223 (Thomas of Celano, Vita Prima; the knight's vision and the cures from the hay labelled as the old writer's report)
-- *(Done: episode 42, Gideon and the Three Hundred with Jars; text only.)* Judges 6 and 7, with the offer of kingship from 8:22-23 (Scripture told straight; Catholic and Orthodox; the later chapters of the pursuit and the golden ephod left for another night)
-- *(Done: episode 43, Benedict and the Sieve That Was Mended; text only.)* Saint Benedict of Nursia, early life from Gregory the Great, Dialogues II (sieve, Subiaco, raven, Scholastica and the storm; legends labelled; Florentius's later schemes left out)
-- *(Done: episode 44, Hannah and the Prayer at Shiloh; text only.)* 1 Samuel 1 and 2:1-11, 18-21 (Scripture told straight; Catholic and Orthodox; Eli's household left for another night)
-- *(Done: episode 45, Jacob and the Night at the Jabbok; text only.)* Genesis 32 and 33:1-17 (Scripture told straight; Catholic and Orthodox; the identity of the wrestler left as the text leaves it; Shechem and Dinah left out)
-- *(Done: episode 46, Ambrose and the Bees in the Cradle; text only.)* Saint Ambrose of Milan (Paulinus, Life; Augustine, Confessions; bees, the child's voice and the night walk labelled as Paulinus's report; Theodoret's church-door scene left out; the relics of Gervasius and Protasius and the Easter-night star only touched)
-- *(Done: episode 47, Joshua and the Woman with the Scarlet Cord; text only.)* Joshua 2 to 6 (Scripture told straight; Catholic and Orthodox; Rahab's lie and the giving up of Jericho named honestly in the notes; Achan, Ai and the Gibeonites left for other nights)
-- *(Done: episode 48, Elisha and the Chariots of Fire at Dothan; text only.)* 2 Kings 6:1-23 (Scripture told straight; Catholic and Orthodox; the fiery horses as angels labelled a tradition of reading; the rare Hebrew word for the army's blindness noted; the servant left unnamed; the siege of Samaria in 6:24 onward left for another night)
-- *(Done: episode 49, Zacchaeus and the Sycamore Tree at Jericho; text only.)* Luke 19:1-10 (Scripture told straight; Catholic and Orthodox; what was said at the dinner is left as the Gospel leaves it; the fourfold repayment set beside Exodus and Leviticus as a labelled reading; Caesarea bishopric and the shown sycamore labelled tradition)
-- *(Done: episode 50, Mary and Elizabeth in the Hill Country of Judah; text only.)* Luke 1:39-56 (Scripture told straight; Catholic and Orthodox; the route, companions and distance labelled as estimate; Ein Karem labelled tradition; the Magnificat given in our own plain rendering and its echo of Hannah named as a reading; Zechariah's silence and the naming of John touched, the Benedictus left for another night)
-- *(Done: episode 51, Cleopas and the Stranger on the Road to Emmaus; text only.)* Luke 24:13-35 (Scripture told straight; Catholic and Orthodox; the second disciple left unnamed; the sixty and one hundred and sixty stadia readings and the several claimed villages named; the content of the lesson on the road not invented; the appearance to the Eleven left for another night)
-- *(Done: episode 52, Cyril and Methodius and the Letters for a People Without Any; text only.)* Saints Cyril and Methodius (the two Slavonic Lives and papal letters; the dream of Sophia labelled the old writer's report; Glagolitic versus Cyrillic named; the Khazar mission and the Cherson find touched and labelled disputed; the later Bulgarian schools only sketched)
-- *(Done: episode 53, Paul and the Fourteen Nights Before Malta; text only.)* Acts 27 and 28:1-16 (Scripture told straight; Catholic and Orthodox; the gear let down, the number 276 and the landing site named as uncertain; Publius as first bishop labelled tradition; Paul's later years in Rome left for another night)
-- *(Done: episode 54, Monica and the Window at Ostia; text only.)* Saint Monica (Augustine, Confessions III, V, VI, IX; the talk at the window kept as his outline with our wording; relics in Rome and patronage labelled tradition; Augustine's disputed later teaching left alone)
-- *(Done: episode 55, Peter and the Night on the Lake; text only.)* Matthew 14:22-33 (Scripture told straight; Catholic and Orthodox; Mark's and John's shorter accounts noted; the "I am" echo named as a reading, not claimed; Peter's later life left for another night)
-- *(Done: episode 56, The Wedding at Cana and the Six Stone Jars; text only.)* John 2:1-11 (Scripture told straight; Catholic and Orthodox; the couple, steward and servants left unnamed; the jar sizes given as our own sums from the Greek measure; the difficult words to Mary named as read differently; how the water became wine left as John leaves it)
-- *(Done: episode 57, The Father Who Ran Down the Road; text only.)* Luke 15:11-32 (Scripture told straight; Catholic and Orthodox; a parable, nobody named; the double share from Deuteronomy as background only; the carob-pods reading flagged; the ending left open exactly as Luke leaves it)
-- *(Done: episode 58, The Shepherds and the Night Watch Above Bethlehem; text only.)* Luke 2:1-20 (Scripture told straight; Catholic and Orthodox; Matthew's different telling noted; the census difficulty, shepherd count, cave, donkey and tower of the flock named as not claimed; the sign and its meaning not elaborated; "saying" not "singing" kept; Simeon and Anna left for another night)
-- *(Done: episode 59, Hezekiah and the Letter Spread Out in the Temple; text only.)* 2 Kings 18 and 19 (Scripture told straight; Catholic and Orthodox; Isaiah 36-37 and 2 Chronicles 32 noted; the Taylor Prism and the Siloam tunnel inscription given as outside witnesses and labelled; Herodotus's mice and the plague guess named and left out; Sennacherib's death and Hezekiah's illness left for other nights)
-- *(Done: episode 60, Simeon and Anna and the Child in the Temple; text only.)* Luke 2:22-38 (Scripture told straight; Catholic and Orthodox; Leviticus 12 and Exodus 13 as background; Simeon's age, priesthood and the Septuagint legend named as tradition or impossible; Anna's "eighty-four" read both ways; the sword left unexplained as Luke leaves it; the redemption price left out because Luke omits it)
-- *(Done: episode 61, Bartimaeus and the Cloak Thrown Aside; text only.)* Mark 10:46-52 (Scripture told straight; Catholic and Orthodox; Matthew 20 and Luke 18 differences named; later traditions about Bartimaeus's life labelled and not relied on)
-- *(Done: episode 62, Philip and the Traveller on the Gaza Road; text only.)* Acts 8:26-40 (Scripture told straight; Catholic and Orthodox; verse 37 left out as missing from the oldest manuscripts and said so; the official unnamed; the Deuteronomy 23 and Isaiah 56 background labelled a reading; the later Ethiopian tradition labelled tradition; the water's place not claimed)
-- *(Done: episode 65, Zechariah and the Writing Tablet in the Hill Country; text only.)* Luke 1:5-25, 57-80 (Scripture told straight; Catholic and Orthodox; the Benedictus given only in our own plain words; Zechariah's possible deafness, the Mishnah's lot rule and Ein Karem labelled as reading or later tradition; later stories of Zechariah's death and John's childhood left out; John in the wilderness and at the Jordan left for another night)
-- *(Done: episode 66, Lydia and the Open Door at Philippi; text only.)* Acts 16:9-40 (Scripture told straight; Catholic and Orthodox; the slave girl and the jailer left unnamed; the name Lydia as possibly 'the Lydian woman' offered as a guess; later lives of Lydia and the jailer left out; Paul's later Letter to the Philippians touched only lightly)
-- *(Done: episode 67, Ananias and the Street Called Straight at Damascus; text only.)* Acts 9:1-19 (Scripture told straight; Catholic and Orthodox; Judas at the door a flagged guess; the shown house and chapel and later lives of Ananias labelled tradition and left out; the escape in the basket and Paul's years after left for another night)
-- *(Done: episode 68, Mary Magdalene and the Gardener at the Tomb; text only.)* John 20:1-18 (Scripture told straight; Catholic and Orthodox; the other Gospels' tellings named; the old mixing with Luke 7's unnamed woman named as not in the Gospels; the Greek of 'do not touch me' flagged as disputed; later lives in France and Ephesus labelled tradition and left out; the evening appearance to the disciples left for another night)
-- *(Done: episode 69, Thomas and the Locked Room in Jerusalem; text only.)* John 20:19-31 (Scripture told straight; Catholic and Orthodox; the reason for the Twin name and Thomas's absence not claimed; whether he touched the wounds left open as John leaves it; 'for fear of the Jews' explained; the forgiving of sins left unexplained; Thomas in India labelled tradition and left out of the story)
+- Egeria and Lent with the bishop's catechesis (Travels, chapters 27-28 and 45-46; a sequel to episode 133).
+- Valerius of Bierzo and the letter in praise of the blessed Egeria, the seventh-century Spanish monk who gave her name back (Valerius's letter to the monks of the Bierzo; a coda to episodes 127-137).
+- The ships of Tarshish and the throne of ivory with twelve lions on six steps, the years when silver was counted as nothing in Jerusalem, told as a quieter episode about trade and its dangers, with Deuteronomy 17:16-17 (First Kings 10:14-29; left by episode 156).
+- Saint Theognius or Saint Abraamius, Cyril of Scythopolis's other short desert lives.
+- Saint Cyriacus the Anchorite, whose Life Cyril also wrote.
+- Saint Joseph of Thessalonica, Theodore the Studite's hymn-writing brother.
+- The water turned to blood at the edge of the Nile, the first sign by the river in the morning and the magicians who did the same, seven days (Exodus 7:14-25; left by episode 160).
+- Moses and Zipporah on the road back to Egypt and the lodging place, a hard passage told carefully in daylight, with the main readings named and none settled (Exodus 4:24-26; left by episodes 37, 157 and 158).
+- Miriam and Aaron and the cloud over the tent at Hazeroth, the meekest man on the face of the earth (Numbers 12; left by episode 141).
+- Shimei and the stones on the road from Jerusalem, and David who would not let Abishai take his head, then forgave him at the Jordan (Second Samuel 16:5-14 and 19:16-23; left by episode 147).
+- David and the Song of the Bow, the lament for Saul and Jonathan, swifter than eagles and stronger than lions (Second Samuel 1; left by episode 147).
+- Abiathar who escaped from Nob with the ephod, told carefully and without the slaughter in detail, and David's 'stay with me, do not be afraid' (First Samuel 22:6-23 and 23:6; the bread at Nob is told in episode 184; left by episodes 148 and 184).
+- David in the cave at En-gedi or in the forest of Hereth with the prophet Gad, and the psalms whose titles say 'when he was in the cave', a quieter episode about praying in hiding (Psalms 57 and 142, First Samuel 22:5 and 23:1-14 for Keilah; left by episode 184).
+- The wise woman of Abel Beth-maacah, who talked Joab out of a siege from the city wall, a mother in Israel (Second Samuel 20:14-22; left by episode 154).
+- Hosea and the names of his children, the prophet of the northern kingdom in the same years as Amos, told gently and carefully, ending with 'I will heal their faithlessness' and the dew to Israel (Hosea 1-3, 11:1-4 and 14; left by episode 175).
+- Jonah son of Amittai of Gath-hepher and the word to Jeroboam about the borders, the prophet before the fish, a short quiet episode with Second Kings 14:23-29 (left by episode 175).
+- Uzziah king of Judah, the towers in the wilderness and the cisterns, the king who loved the soil, and the day he went into the temple to burn incense, told carefully, with Isaiah 6:1 (Second Chronicles 26; left by episode 175).
+- Saint Silvanus of Tarsus and the councils of Seleucia, the bishop who would not silence a guest (Theodoret, Sozomen and Socrates on the council of three hundred and fifty-nine; a sequel to episode 136).
+- The ark at Kiriath-jearim, twenty years in the house of Abinadab on the hill, and Eleazar who kept it (First Samuel 6:19 to 7:2, with Second Samuel 6:1-4 and Psalm 132:6; left by episode 149).
+- The men of Gibeon on the wall, Nehemiah's list of who rebuilt which stretch, gate by gate (Nehemiah 3; left by episode 149).
+- Saul at Gilgal and the seven days, the king who could not wait for Samuel, and "a man after his own heart" (First Samuel 13:1-15; left by episode 153).
+- The Philistine blacksmiths and the hill country without a smith, a quieter episode about tools, trades and the pim weights (First Samuel 13:19-22, with Isaiah 2:4; left by episode 153).
+- Michal and the image in David's bed, the night she let him down through the window (First Samuel 19:11-17; left by episode 151).
+- Saul among the prophets at Naioth in Ramah, three lots of messengers and then the king himself (First Samuel 19:18-24; left by episode 151).
+- Absalom at the city gate and the long flight up the Mount of Olives, Ittai the Gittite who would not go home and Zadok who carried the ark back (Second Samuel 15; left by episode 152).
+- The two runners from the battle in the forest of Ephraim, Ahimaaz who outran the Cushite by the plain and would not tell the king the worst (Second Samuel 18:19-33; left by episode 152).
+- The first sheaf and the counting of the fifty days, the barley firstfruits waved before the Lord and the feast of weeks, told as a quieter episode about harvest and thanksgiving (Leviticus 23:9-22, with Deuteronomy 26:1-11; left by episode 169).
+- Elisha and the hundred and ten pieces of silver, the story of Gehazi after Naaman, told carefully (Second Kings 5:19-27; left by episodes 36 and 169).
+- The king of Arad and the vow at Hormah, the first battle after Mount Hor, and the long way round Edom by the Red Sea road (Numbers 21:1-4; left by episode 165).
+- Moses on the mountains of Abarim and a shepherd for the congregation, Joshua commissioned before Eleazar the priest, the man in whom is the spirit (Numbers 27:12-23, with Deuteronomy 3:23-28; left by episode 166).
+- The twelve leaders and the dedication of the altar, twelve days and the same gift each day, six covered wagons and twelve oxen for the Levites (Numbers 7; left by episode 167).
+- The cloud over the tabernacle and the two silver trumpets, setting out from Sinai, Hobab asked to be their eyes, and 'Arise, O Lord' when the ark set out (Numbers 9:15 to 10:36; left by episode 167).
+- The new king who did not know Joseph and the store cities of Pithom and Raamses, the bricks and the people who multiplied anyway, told as a quieter episode about work and its dignity (Exodus 1:1-14, with Genesis 50:22-26; left by episode 171).
+- Rachel on the road to Ephrathah and the midwife who said do not be afraid, Benjamin, son of my sorrow and son of my right hand (Genesis 35:16-20; left by episode 171).
+- The graves of craving at Kibroth-hattaavah, the second quails and the rabble who wept for the cucumbers and leeks of Egypt, told carefully (Numbers 11:4-6 and 31-35; left by episode 173).
+- On eagles' wings to the foot of the mountain, the three days of washing and the boundary set round Sinai, Ziva's family carried on (Exodus 19, with Deuteronomy 32:11; left by episode 174, after episode 140's Jethro).
+- The second Meribah remembered: Psalm ninety-five and the Invitatory, told as a quieter episode about morning prayer, 'today, if you hear his voice' (Psalm 95, with Hebrews 3:7 to 4:11; left by episode 174).
+- The song of the well at Beer, 'Spring up, O well, sing to it', the well the princes dug with their staffs, and the stages from Oboth to the valley of the Arnon (Numbers 21:10-20; left by episode 176).
+- Joseph of Arimathea and the stone rolled against the door, the respected member of the council who took courage and went in to Pilate, told with all four Gospels side by side (Mark 15:42-47, Matthew 27:57-61, Luke 23:50-56, John 19:38-42; left by episode 177).
+- The last great day of the Feast of Booths, the water from Siloam and the lamps in the Court of the Women, and 'if anyone thirsts, let him come to me', told as a quieter episode about the feast (John 7:1-44, Leviticus 23:33-43 and the Mishnah, Sukkah 4-5; left by episode 177).
+- Gamaliel and the counsel in the council, 'if this is of God you will not be able to overthrow them', the teacher of Saul of Tarsus (Acts 5:33-42 and 22:3, with Lucian's letter of four hundred and fifteen told as legend; left by episode 177).
+- The Canaanite woman of the region of Tyre and Sidon, the crumbs under the table and her daughter healed, told with Mark and Matthew side by side and carefully (Mark 7:24-30, Matthew 15:21-28; left by episode 178).
+- Ezekiel's lament for the ship of Tyre, the mast of cedar and the sail of Egyptian linen and every trading people named on board, told as a quieter episode about trade and pride (Ezekiel 27; left by episode 178).
+- Job's three friends and the seven days of silence, Eliphaz, Bildad and Zophar who came from their own places to comfort him, told as an episode about visiting the sick and sitting with the grieving (Job 2:11-13, with Romans 12:15; left by episode 179).
+- Ehud and the left hand at the palace of Eglon, told carefully and without the gore, the second judge after the forty years of Othniel's rest (Judges 3:12-30; left by episode 180).
+- The generation who did not know the Lord, the angel at Bochim and the people who wept, a quieter episode about passing the faith on to children (Judges 2:1-15, with Psalm 78:1-8; left by episode 180).
+- Behemoth and Leviathan, the second speech from the whirlwind, the beast under the lotus plants and the creature made to play in the sea, told gently with Psalm 104:26 (Job 40:6 to 41:34; left by episode 181).
+- Elihu son of Barachel the Buzite, the young man who waited for the old men to finish, told fairly, ending with the storm coming up from the north (Job 32-37; left by episode 181).
+- Josiah's Passover told whole, the ark put back in the house, the singers in their places, the gatekeepers who did not leave their gates and the thirty thousand lambs from the king's flocks (Second Chronicles 35:1-19, with Second Kings 23:21-23; left by episode 183).
+- Ahikam son of Shaphan and the hand that was with Jeremiah, the temple sermon and the elders who remembered Micah of Moresheth (Jeremiah 26; left by episode 183).
+- Deborah the nurse of Rebekah and the Oak of Weeping below Bethel, the woman who went with Rebekah to Isaac and looked after two generations, told as a quiet episode about the people who bring children up (Genesis 24:59 and 35:8; left by episode 182).
+- Elisha's last illness and King Joash at the window, the arrow of the Lord's victory and the three strikes on the ground, and the grave that gave back a dead man, told gently (Second Kings 13:14-21; left by episode 186).
+- Elisha at Damascus and Hazael who carried forty camels' loads of gifts, the prophet who wept, told carefully and without the harm foretold in detail (Second Kings 8:7-15; left by episode 186).
+- Jacob at Shechem and the gods buried under the oak, the household that washed and changed its clothes and went up to Bethel, told gently and without the trouble with the men of the city in detail (Genesis 35:1-15, with Genesis 33:18-20; left by episode 187).
+- The reading of the law between Gerizim and Ebal, half the people on each mountain and the ark in the valley between, the blessings and the curses read to the women, the little ones and the strangers (Joshua 8:30-35, with Deuteronomy 11:26-30 and 27; left by episode 187).
+- Joseph's bones carried out of Egypt, 'God will surely visit you', the promise made to the brothers and kept by Moses on the night of the Passover, told as a quiet episode about promises kept across generations (Genesis 50:22-26, Exodus 13:19 and Hebrews 11:22; left by episode 187).
+- Benaiah son of Jehoiada and the lion in the pit on a snowy day, the captain of the bodyguard, told lightly and without the fighting in detail (Second Samuel 23:20-23, with First Kings 1:32-40; left by episode 188).
+- Dagon fallen on his face and the ark passed from Ashdod to Gath to Ekron, the two milk cows who took the road to Beth-shemesh lowing as they went, told lightly and without the plague in detail (First Samuel 5 to 6:16; left by episode 189).
+- Samuel's sons at Beersheba and the elders at Ramah who asked for a king, 'they have not rejected you, but me', and the ways of the king read out (First Samuel 8; left by episode 189).
+- Nahum of Elkosh and the fall of Nineveh, 'the Lord is good, a stronghold in the day of trouble', and the feet on the mountains of one who brings good news, told without the battle in detail (Nahum 1:7 and 1:15, with 3:7; left by episode 190).
+- Jeremiah's call in the thirteenth year of Josiah, 'I am only a boy', the branch of almond and the watching word, told as a quiet episode about being young and sent (Jeremiah 1:1-12; left by episode 190).
 
 ## Audio status
 
-Episodes 1 to 19 have audio (episodes 20 to 69 are text only: the audio folders sit near the creative prompt's 400 MB line; run its `du` for the current figure) (episode 19 rendered 2026-10-23, about 27 minutes) (episode 18 rendered 2026-10-23, about 32 minutes) (episode 17 rendered 2026-10-23, about 36 minutes) (episode 8 was rendered on 2026-10-22, about 33 minutes). If Hugging Face is blocked in a cloud session, the Kokoro model files are also on GitHub: `https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/` (`kokoro-v1.0.onnx`, `voices-v1.0.bin`) into `~/.cache/kokoro`. Use `/usr/bin/python3` if `python3` lacks numpy. A render takes about 15 minutes.
+<!-- audio-status: written by node generate.mjs from episodes/ and audio/manifest.json -->
+Audio: 29 of 190 episodes, numbers 1 to 29 (27 to 53 minutes each). Text only: episodes 30 to 190.
+<!-- /audio-status -->
+
+Whether to add audio is the creative prompt's call, not this file's: `prompts/creative/prompt-0.md`, "Audio size", says text only while the `du` it names is over 400 MB (577 MB on 2026-11-18), and the higher layer wins. The case that the cap is stale (audio has been served from jsDelivr, outside the deploy artifact, since 2026-10-24, so the cost left is git history) is in [`docs/reports/2026-11-13-audio-cap-is-stale.md`](../../docs/reports/2026-11-13-audio-cap-is-stale.md); changing the rule is a `prompts/` edit, which waits on the owner's approval. This paragraph used to recommend voicing the backlog against the prompt, and five run records from 2026-11-16 to 2026-11-18 reported the two guides disagreeing. When the rule allows audio, voice the backlog in episode order, about 60 MB a run (episodes 20 to 24 took 7 to 11 minutes each on 4 cores, 2026-11-15). Read the episode for names first and add any the voice would trip on to `SAY` in `render_audio.py`. The line above is regenerated with the pages, so a new episode or render needs no edit here. If Hugging Face is blocked in a cloud session, the Kokoro model files are also on GitHub: `https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/` (`kokoro-v1.0.onnx`, `voices-v1.0.bin`) into `~/.cache/kokoro`. Use `/usr/bin/python3` if `python3` lacks numpy. A render takes about 8 to 15 minutes.
 
 ## Publishing
 
-- Episodes, pages and `feed.xml` are served from GitHub Pages at
-  `https://duncan-haywood.github.io/oss-monorepo/saints-by-candlelight/`.
-- Audio is committed as mono 40 kbps MP3 (about 0.3 MB a minute). GitHub
-  Pages publishes at most 1 GB per site; when the show's audio passes about
-  300 MB, move enclosures to GitHub release assets and keep the feed URL.
+- Episodes, pages and `feed.xml` are served with the catalogue at
+  `https://marisstella.app/saints-by-candlelight/` (Cloudflare, built by
+  `priv-portfolio-pages.yml` on every merge; the old github.io address redirects).
+- Audio is committed as mono 40 kbps MP3 (about 0.3 MB a minute). The deploy
+  serves each committed MP3 from jsDelivr at a pinned commit
+  (`platform/pages/audio-cdn.mjs`), so audio no longer counts against the
+  site artifact. The limit on new audio is the repository's, set by the
+  creative prompt (`prompts/creative/prompt-0.md`, 400 MB across the audio
+  folders), not a hosting limit.
 - Listing in Apple Podcasts, Spotify, YouTube Music and Podcast Index is a
   one-time owner submission of the feed URL (see the README).

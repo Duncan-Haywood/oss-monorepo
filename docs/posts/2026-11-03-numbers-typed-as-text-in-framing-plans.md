@@ -1,4 +1,5 @@
 ---
+folded_into: writing/framing-plan-checks-what-the-takeoff-refuses-before-you-order/
 title: "A wall length typed as text used to pass the framing takeoff check"
 seo_title: "Framing takeoff now refuses plan numbers typed as text"
 date: 2026-11-03

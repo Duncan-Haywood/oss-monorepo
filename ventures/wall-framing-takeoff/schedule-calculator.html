@@ -4,7 +4,7 @@
   <meta charset="utf-8"><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%237e1b26'/%3E%3Ctext%20x='16'%20y='23'%20font-size='20'%20font-family='system-ui,sans-serif'%20font-weight='700'%20text-anchor='middle'%20fill='%23fff'%3EW%3C/text%3E%3C/svg%3E">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>Construction schedule: critical path, crews and slips</title>
-  <meta name="description" content="Free construction schedule tool: type your own activities, durations and what comes after what. Get the critical path, slack, crew-levelled dates and what a slip does to the finish. In your browser.">
+  <meta name="description" content="Free construction schedule tool: type activities, durations and order; get the critical path, slack, crew-levelled dates and what a slip costs.">
   <meta property="og:title" content="Construction schedule: critical path">
   <meta property="og:description" content="Your activities in, critical path, slack and slip effects out. No durations are shipped; they are yours.">
   <link rel="canonical" href="./schedule-calculator.html">
@@ -38,6 +38,8 @@
   <input id="wr" type="text" placeholder="2026-03=20, 2026-04=12" spellcheck="false" style="max-width:24rem">
   <label for="nb">Hold dates (optional; the earliest an activity may start, by id, like <code>plumb=2026-04-03, roof=2026-04-20</code>: a delivery or a permit, your dates). They replace any <code>notBefore</code> in the JSON for the ids listed.</label>
   <input id="nb" type="text" placeholder="plumb=2026-04-03, roof=2026-04-20" spellcheck="false" style="max-width:28rem">
+  <label for="co">Crew days off (optional; <code>crew=YYYY-MM-DD YYYY-MM-DD</code>, separated by semicolons, like <code>framing=2026-04-06 2026-04-07; roof=2026-04-14</code>: days a crew is on another job, your calendar). That crew's activities pause on those days and the finish moves; other crews are untouched. They replace any <code>crewOff</code> in the JSON for the crews listed.</label>
+  <input id="co" type="text" placeholder="framing=2026-04-06 2026-04-07" spellcheck="false" style="max-width:28rem">
   <label for="ac">Activity costs (optional; dollars by id, like <code>frame=18000, roof=9500</code>: your quotes, none shipped). They replace any <code>cost</code> in the JSON for the ids listed, and the report adds spend by month.</label>
   <input id="ac" type="text" placeholder="frame=18000, roof=9500" spellcheck="false" style="max-width:28rem">
   <label for="dr">Draw terms (optional; needs activity costs above): days the lender or owner pays late, retainage percent, optionally days after the last working day until retainage is released, like <code>14, 10, 30</code>. The report then shows the most cash you float. Your terms; none shipped.</label>
@@ -50,6 +52,10 @@
   <input id="dl" type="date" style="max-width:12rem">
   <label for="rg">Day ranges for risk (optional; <code>id=min-max</code> working days around the activity's <code>days</code>, your guesses, like <code>walls=6-14, roof=4-9</code>). Adds a Monte Carlo finish: P50, P80 and P90 dates, the chance of the contract date and which activities are most often critical.</label>
   <input id="rg" type="text" placeholder="walls=6-14, roof=4-9" spellcheck="false" style="max-width:28rem">
+  <label for="lo">Long-lead orders (optional; <code>item=activityId/leadDays</code> or <code>item=activityId/leadDays/bufferDays</code>, calendar days from your supplier, like <code>windows=walls/42, trusses=roof/28/5</code>). Adds order-by dates: the weekday to order so each item is on site when its activity starts. Your lead times; none shipped.</label>
+  <input id="lo" type="text" placeholder="windows=walls/42, trusses=roof/28/5" spellcheck="false" style="max-width:28rem">
+  <label for="td">Today (optional; with long-lead orders it flags items already too late to order, and when they would arrive)</label>
+  <input id="td" type="date" style="max-width:12rem">
   <pre id="out" aria-live="polite"></pre>
   <p><button id="csv" type="button">Download CSV</button></p>
   <div id="gantt" aria-label="Bar chart of activities by date"></div>
@@ -69,17 +75,18 @@
   <p>No. It ships no durations. Every duration, predecessor and crew count is yours, from your own crews and past jobs. The sample is only there to show the format.</p>
   <h3>How are weekends, holidays and cure time handled?</h3>
   <p>Weekends are skipped. Holidays and weather days are dates you list. Cure time or an inspection wait is a lag in working days after the predecessors finish. Weather is not forecast.</p>
-  <nav class="more-tools" aria-label="More building calculators"><h2>More free building calculators</h2><ul><li><a href="index.html">Wall framing takeoff (studs, cut list, order)</a></li><li><a href="how-many-studs-for-a-wall.html">How many studs for a wall</a></li><li><a href="stair-stringer-calculator.html">Stair stringer calculator</a></li><li><a href="drywall-calculator.html">Drywall calculator</a></li><li><a href="concrete-calculator.html">Concrete calculator</a></li><li><a href="siding-calculator.html">Siding calculator</a></li><li><a href="insulation-calculator.html">Insulation calculator (bags and effective R)</a></li><li><a href="bid-leveling-calculator.html">Bid leveling (compare subcontractor bids)</a></li><li><a href="change-order-calculator.html">Change order (what a design change costs)</a></li><li><a href="ventilation-calculator.html">Attic ventilation calculator</a></li><li><a href="deck-lumber-calculator.html">Deck lumber calculator</a></li><li><a href="trim-calculator.html">Baseboard and casing calculator</a></li><li><a href="roof-calculator.html">Roof calculator (rafters, sheathing, shingles)</a></li><li><a href="gutter-calculator.html">Gutter calculator (sections, downspouts, hangers)</a></li></ul></nav>
+  <nav class="more-tools" aria-label="More building calculators"><h2>More free building calculators</h2><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:0 28px"><div><h3 style="font-size:1rem;margin:16px 0 4px">Walls and framing</h3><ul style="margin:0;padding-left:1.1em"><li><a href="index.html">Wall framing takeoff</a></li><li><a href="how-many-studs-for-a-wall.html">How many studs for a wall</a></li><li><a href="how-to-do-a-framing-takeoff.html">How to do a framing takeoff</a></li><li><a href="how-much-lumber-to-frame-a-house.html">How much lumber to frame a house</a></li><li><a href="framing-takeoff-template.html">Framing takeoff template (Excel)</a></li><li><a href="header-calculator.html">Header size checker</a></li><li><a href="opening-schedule-calculator.html">Door and window schedule</a></li><li><a href="sheathing-calculator.html">Wall sheathing calculator</a></li><li><a href="brace-calculator.html">Wall brace calculator</a></li><li><a href="panel-calculator.html">Wall panel calculator</a></li><li><a href="fireblock-calculator.html">Fireblocking calculator</a></li><li><a href="nail-calculator.html">Framing nail calculator</a></li><li><a href="stud-drilling-checker.html">Can I drill this hole in a stud?</a></li><li><a href="board-foot-calculator.html">Board foot calculator</a></li></ul></div><div><h3 style="font-size:1rem;margin:16px 0 4px">Floors, stairs and roofs</h3><ul style="margin:0;padding-left:1.1em"><li><a href="floor-calculator.html">Floor joist and subfloor calculator</a></li><li><a href="stair-stringer-calculator.html">Stair stringer calculator</a></li><li><a href="roof-calculator.html">Roof calculator</a></li><li><a href="dormer-calculator.html">Dormer framing calculator</a></li><li><a href="deck-lumber-calculator.html">Deck lumber calculator</a></li></ul></div><div><h3 style="font-size:1rem;margin:16px 0 4px">Foundation and concrete</h3><ul style="margin:0;padding-left:1.1em"><li><a href="foundation-calculator.html">Foundation calculator</a></li><li><a href="concrete-calculator.html">Concrete calculator</a></li><li><a href="cmu-calculator.html">Concrete block (CMU) wall calculator</a></li></ul></div><div><h3 style="font-size:1rem;margin:16px 0 4px">Exterior and envelope</h3><ul style="margin:0;padding-left:1.1em"><li><a href="siding-calculator.html">Siding calculator</a></li><li><a href="stucco-calculator.html">Stucco calculator</a></li><li><a href="soffit-fascia-calculator.html">Soffit and fascia calculator</a></li><li><a href="gutter-calculator.html">Gutter calculator</a></li><li><a href="ventilation-calculator.html">Attic ventilation calculator</a></li><li><a href="insulation-calculator.html">Insulation calculator</a></li></ul></div><div><h3 style="font-size:1rem;margin:16px 0 4px">Interior finishes</h3><ul style="margin:0;padding-left:1.1em"><li><a href="drywall-calculator.html">Drywall calculator</a></li><li><a href="how-many-sheets-of-drywall.html">Drywall sheets, counted</a></li><li><a href="paint-calculator.html">Paint calculator</a></li><li><a href="trim-calculator.html">Baseboard and casing calculator</a></li><li><a href="flooring-calculator.html">Flooring calculator</a></li><li><a href="walltile-calculator.html">Shower and wall tile calculator</a></li></ul></div><div><h3 style="font-size:1rem;margin:16px 0 4px">Plumbing, electrical and HVAC</h3><ul style="margin:0;padding-left:1.1em"><li><a href="plumbing-calculator.html">Plumbing rough-in calculator</a></li><li><a href="water-supply-sizing-calculator.html">Water supply pipe sizing</a></li><li><a href="electrical-calculator.html">Electrical rough-in calculator</a></li><li><a href="hvac-calculator.html">HVAC duct rough-in calculator</a></li></ul></div><div><h3 style="font-size:1rem;margin:16px 0 4px">Site and landscape</h3><ul style="margin:0;padding-left:1.1em"><li><a href="fence-calculator.html">Fence calculator</a></li><li><a href="retaining-wall-calculator.html">Retaining wall block calculator</a></li><li><a href="paver-calculator.html">Paver patio calculator</a></li><li><a href="mulch-topsoil-gravel-calculator.html">Mulch, topsoil and gravel calculator</a></li></ul></div><div><h3 style="font-size:1rem;margin:16px 0 4px">Schedule, bids and costs</h3><ul style="margin:0;padding-left:1.1em"><li><a href="order-by-date-calculator.html">Order-by date calculator</a></li><li><a href="bid-leveling-calculator.html">Bid leveling calculator</a></li><li><a href="change-order-calculator.html">Change order calculator</a></li><li><a href="price-sensitivity-calculator.html">Bid price sensitivity</a></li><li><a href="branded-bid-package-for-framers.html">Branded bid package for framers</a></li><li><a href="how-to-bid-a-framing-job.html">How to bid a framing job, worked</a></li><li><a href="how-to-turn-a-takeoff-into-an-estimate.html">Takeoff to estimate to schedule of values</a></li><li><a href="how-to-estimate-a-roofing-job.html">How to estimate a roofing job, worked</a></li><li><a href="how-to-compare-lumber-quotes.html">How to compare lumber quotes, worked</a></li></ul></div><div><h3 style="font-size:1rem;margin:16px 0 4px">Measured against the alternatives</h3><ul style="margin:0;padding-left:1.1em"><li><a href="vs-stud-per-foot-rule.html">Takeoff vs. the stud-per-foot rule</a></li><li><a href="vs-ordering-lumber-by-hand.html">Takeoff vs. ordering lumber by hand</a></li><li><a href="construction-waste-factors.html">Waste factors by material, measured</a></li><li><a href="lumber-waste-factor.html">Framing lumber waste factor, measured</a></li><li><a href="roof-sheathing-sheets.html">Roof sheathing sheets, counted</a></li><li><a href="wall-sheathing-sheets.html">Wall sheathing sheets, counted</a></li><li><a href="subfloor-sheets.html">Subfloor sheets, counted</a></li><li><a href="how-many-floor-joists.html">Floor joists and boards, counted</a></li><li><a href="roof-sheathing-waste-factor.html">Roof sheathing waste factor, hip vs. gable</a></li><li><a href="how-many-rafters.html">Gable rafters: count and length chart</a></li><li><a href="how-many-hurricane-ties.html">Hurricane ties, gable vs. hip vs. trusses</a></li><li><a href="how-many-trusses.html">Roof trusses: count rule and trusses vs. rafters</a></li><li><a href="hip-roof-rafters.html">Hip and jack rafters, paired</a></li><li><a href="rake-wall-studs.html">Rake wall (gable end) studs, ordered</a></li><li><a href="gable-overhang-framing.html">Gable overhang framing (barge rafters), counted</a></li><li><a href="how-many-bundles-of-shingles.html">Shingle bundles and waste, hip vs. gable</a></li><li><a href="how-much-siding.html">Siding boards and waste, counted</a></li><li><a href="how-much-house-wrap.html">House wrap rolls, counted</a></li><li><a href="how-many-rolls-of-underlayment.html">Underlayment and ice shield rolls, counted</a></li><li><a href="how-much-step-flashing.html">Step flashing pieces, counted</a></li><li><a href="how-much-soffit-and-fascia.html">Soffit panels and fascia boards, counted</a></li><li><a href="how-much-drip-edge-starter-and-ridge-cap.html">Drip edge, starter and ridge cap, counted</a></li><li><a href="how-much-j-channel.html">J-channel round openings and rakes, counted</a></li><li><a href="how-many-roof-vents.html">Roof vents (ridge, soffit, box), hip vs. gable</a></li><li><a href="how-many-nails-to-frame-a-house.html">Framing nails for a whole house, counted</a></li></ul></div></div></nav>
   
   <footer>
     <p><strong>No warranty.</strong> This page and the tool it links to are provided free and as-is, without warranty of any kind, express or implied. They are not engineering, construction, building-code, legal or financial advice, and do not replace a qualified professional, your plans or your building department. Room and opening sizes are your inputs and are not checked against any span table or code. <strong>You are responsible for reviewing and verifying the output before relying on it.</strong> To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from its use.</p>
     <p><strong>Independent.</strong> Not affiliated with any lumberyard, builder, code body or software company. Dates follow the calendar rules stated above and your inputs; not reused); your hanger's method may differ.</p>
     <p><strong>Best-effort hosting, no SLA.</strong> These tools are free, experimental, and may be slow, broken, moved, or taken offline without notice.</p>
-    <p>Free and open source under an <a href="LICENSE" rel="noopener">MIT licence</a>. <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">Support</a> is optional and never changes what the tool does.</p>
+    <p>Free to use and source visible under an <a href="LICENSE" rel="noopener">all-rights-reserved notice</a>. <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">Support</a> is optional and never changes what the tool does.</p>
   </footer>
   <script type="module">
     import { schedule, scheduleText, scheduleCsv, sampleSchedule } from "./schedule.mjs";
     import { scheduleRisk, riskText } from "./risk.mjs";
+    import { procurement, procurementText } from "./procurement.mjs";
     const $ = (id) => document.getElementById(id);
     const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
     $("src").value = JSON.stringify(sampleSchedule(), null, 1);
@@ -104,6 +111,16 @@
       }
       const dlRaw = $("dl").value.trim();
       if (dlRaw !== "") input = { ...input, deadline: dlRaw };
+      const coRaw = $("co").value.trim();
+      if (coRaw !== "") {
+        const crewOff = { ...(input.crewOff && typeof input.crewOff === "object" ? input.crewOff : {}) };
+        for (const part of coRaw.split(/;|\n/).map((x) => x.trim()).filter(Boolean)) {
+          const m = part.match(/^([^=\s]+)\s*=\s*(\d{4}-\d{2}-\d{2}(?:[\s,]+\d{4}-\d{2}-\d{2})*)$/);
+          if (!m) { $("out").textContent = "Crew days off: write each as crew=YYYY-MM-DD YYYY-MM-DD, separated by semicolons. Could not read: " + part; $("gantt").innerHTML = ""; return; }
+          crewOff[m[1]] = m[2].split(/[\s,]+/);
+        }
+        input = { ...input, crewOff };
+      }
       const nbRaw = $("nb").value.trim();
       if (nbRaw !== "") {
         const holds = {};
@@ -158,12 +175,22 @@
         const acts = input.activities.map((a) => (a && ranges[a.id] ? { ...a, min: ranges[a.id][0], max: ranges[a.id][1] } : a));
         $("out").textContent += "\n\n" + riskText(scheduleRisk({ ...input, activities: acts })).join("\n");
       }
+      const loRaw = $("lo").value.trim();
+      if (loRaw !== "" && s.ok) {
+        const orders = [];
+        for (const part of loRaw.split(/[,;\n]+/).map((x) => x.trim()).filter(Boolean)) {
+          const m = part.match(/^([^=]+?)\s*=\s*([^\s/]+)\s*\/\s*(\d+(?:\.\d+)?)(?:\s*\/\s*(\d+(?:\.\d+)?))?$/);
+          if (!m) { $("out").textContent += "\n\nLong-lead orders: write each as item=activityId/leadDays, e.g. windows=walls/42. Could not read: " + part; orders.length = 0; break; }
+          orders.push({ item: m[1], for: m[2], leadDays: Number(m[3]), ...(m[4] != null ? { bufferDays: Number(m[4]) } : {}) });
+        }
+        if (orders.length) $("out").textContent += "\n\n" + procurementText(procurement(s, orders, $("td").value.trim() || undefined)).join("\n");
+      }
       if (!s.ok) { $("gantt").innerHTML = ""; return; }
       const rows = s.rows.slice().sort((a, b) => a.leveledStart - b.leveledStart);
       const total = Math.max(1, s.leveledDays), W = 700, lab = 110, rh = 22;
       const sc = (W - lab) / total;
       const bars = rows.map((r, i) => `<text x="0" y="${i * rh + 15}" font-size="12">${esc(r.id)}</text><rect x="${lab + r.leveledStart * sc}" y="${i * rh + 3}" width="${Math.max(2, r.days * sc)}" height="${rh - 8}" fill="${r.critical ? "#a3321f" : "#1d5c7a"}"><title>${esc(r.id)}: ${esc(r.startDate)} to ${esc(r.finishDate)}</title></rect>`).join("");
-      $("gantt").innerHTML = `<svg viewBox="0 0 ${W} ${rows.length * rh + 6}" width="100%" role="img">${bars}</svg><p style="font-size:.85rem">Red bars are on the critical path. Bars show crew-levelled working days.</p>`
+      $("gantt").innerHTML = `<svg viewBox="0 0 ${W} ${rows.length * rh + 6}" width="100%" role="img" aria-label="Schedule chart: one bar per task by working day, critical path in red">${bars}</svg><p style="font-size:.85rem">Red bars are on the critical path. Bars show crew-levelled working days.</p>`
       if (s.cashFlow && s.cashFlow.weeks.length) {
         const wk = s.cashFlow.weeks, mx = Math.max(...wk.map((x) => x.spend), 1), H = 120, bw = (W - 40) / wk.length;
         const cols = wk.map((x, i) => `<rect x="${40 + i * bw}" y="${H - (x.spend / mx) * (H - 10)}" width="${Math.max(1, bw - 1)}" height="${(x.spend / mx) * (H - 10)}" fill="#1d5c7a"><title>Week of ${esc(x.week)}: $${x.spend.toLocaleString("en-US")} (to date $${x.cumulative.toLocaleString("en-US")})</title></rect>`).join("");
@@ -180,11 +207,14 @@
     $("wl").addEventListener("input", run);
     $("wr").addEventListener("input", run);
     $("cp").addEventListener("input", run);
+    $("co").addEventListener("input", run);
     $("nb").addEventListener("input", run);
     $("ac").addEventListener("input", run);
     $("mk").addEventListener("input", run);
     $("dr").addEventListener("input", run);
     $("dl").addEventListener("input", run);
+    $("lo").addEventListener("input", run);
+    $("td").addEventListener("input", run);
     $("rg").addEventListener("input", run);
     run();
   </script>

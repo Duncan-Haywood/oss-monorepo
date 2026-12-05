@@ -6,7 +6,7 @@ installed **after** a whole-build-context `COPY . .` already ran, an install
 command with **no isolated manifest copy** at all, and an `apt-get update`
 run **without install** in the same layer.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/docker-cache-order-check/
+**Live tool:** https://marisstella.app/docker-cache-order-check/
 
 **What it is not:** a Dockerfile linter that checks individual instructions
 against a rule (that is `docker-base-image-pin-check` and
@@ -99,7 +99,7 @@ nothing and makes no network call.
 ## Development
 
 ```sh
-node --test engine.test.mjs cli.test.mjs page.test.mjs
+node --test engine.test.mjs cli.test.mjs page.test.mjs usage.test.mjs
 ```
 
 ## Status

@@ -1,0 +1,144 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtHfQYRXEHh27jdtJ57",
+  "track": "quality",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T07:32:42Z",
+  "ended": "2026-12-01T07:42:09Z",
+  "wall_minutes": 9.77,
+  "tokens_in": 6987567,
+  "tokens_out": 32810,
+  "cost_usd": 2.9745,
+  "tool_calls": 66,
+  "task": "quality re-audit of ventures/cmmc (bet #4) and fix of its NCR cost window [cmmc-reaudit]",
+  "projects": [
+    "ventures/cmmc"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20967",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 3,
+  "outcome": "success",
+  "errors": [
+    {
+      "what": "quality_mutate.py baseline red on the first four mutants: I passed app-relative paths and a bare vitest command; the subject root is ventures/cmmc (a pnpm workspace)",
+      "fix": "repo-relative file path and -- sh -c 'cd apps/cmmc && pnpm exec vitest ...' as its hint said"
+    },
+    {
+      "what": "vitest hid console.log in the scratch recomputation file",
+      "fix": "--silent=false --reporter=verbose"
+    }
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/quality_audit.py",
+      "issue": "`mode` drew reflect on 2026-12-01 although reflection 4 had already been written that same day (2026-12-01-the-paid-apps-were-not-in-the-draw.md); the seeded draw does not drop reflect when a reflection exists for today, inviting a duplicate."
+    },
+    {
+      "file": "platform/ci/quality_audit.py",
+      "issue": "`reaudit --paid` listed 2026-11-28-cmmc-reaudit-b.json as cmmc's latest audit although 2026-11-28-cmmc-reaudit-2.json is the later one (it checked PR #20210); same-day files appear to sort by name, and '-b' > '-2'."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "platform/ci/quality_audit.py mode / portfolio/quality/README.md",
+      "why": "mode said reflect, but a reflection was written earlier the same day; a second one would repeat it",
+      "did": "re-audit mode on a for-profit product (reaudit --paid; ventures/cmmc, bet #4, the first paid subject with no open PR naming it), since fix --paid had no high rows and every medium row had an open PR",
+      "result": "one medium and one low defect found and fixed with tests; audit validates"
+    }
+  ],
+  "writeups": [
+    "docs/posts/2026-11-28-quality-reaudit-cmmc.md (extended with a 2026-12-01 section)",
+    "portfolio/quality/audits/2026-12-01-cmmc-reaudit.json"
+  ],
+  "goal": null,
+  "notes": "Seed 2026-12-01-76b5 (reaudit order). Subject: ventures/cmmc, prior_audit 2026-11-28-cmmc-reaudit-b.json; all 4 prior defects closed (2 by PR #20190). Share meeting the bar: 1 of 1 re-audited (meets, all dims 3; re-audits are outside the sampled share). New defects: medium, NCR cost 'last twelve months' summed 13 calendar months (services/nonconforming/index.ts:107), untested (window mutant survived); low, free template's rolling-year total did not match its 12 month rows. Both fixed in this PR (costWindowStart + template DATE(...,MONTH()-11,1)), mutants now caught. Verification run here: cmmc unit 881 passed, worker 267 passed, tsc clean, cmmc-site node --test 295 passed (LibreOffice recalculation included), biome clean on changed files, quality_audit validate 753 files 0 problems. Fix PRs: #20967.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "59de7510-18d6-5a65-9082-0f76a8399ace",
+    "transcripts": 1,
+    "first": "2026-12-01T07:32:42Z",
+    "last": "2026-12-01T07:42:29Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 65,
+        "input": 122,
+        "output": 32810,
+        "thinking": 7277,
+        "cache_read": 6869458,
+        "cache_write_5m": 0,
+        "cache_write_1h": 117987,
+        "api_equivalent_usd": 2.9745,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 65,
+      "input": 122,
+      "output": 32810,
+      "thinking": 7277,
+      "cache_read": 6869458,
+      "cache_write_5m": 0,
+      "cache_write_1h": 117987,
+      "api_equivalent_usd": 2.9745,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.983,
+    "tool_calls": 66,
+    "tools": {
+      "Bash": 65,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.77,
+      "active_minutes": 9.77,
+      "model_minutes": 6.96,
+      "tool_minutes": 2.8,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "senior QA + CMMC RP re-checking scoring by hand, tracing the cost window across app and xlsx, fixing with tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 134.5,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

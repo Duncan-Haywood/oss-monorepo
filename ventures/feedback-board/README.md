@@ -5,9 +5,9 @@ catch duplicates as they type, and publish a roadmap and changelog**, from one
 small server you run, instead of paying a feedback tool a fee that grows with
 your user count.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/feedback-board/
+**Live tool:** https://marisstella.app/feedback-board/
 
-Two parts, both free and MIT:
+Two parts, both free and FSL-1.1-MIT:
 
 - **`index.html`**: the duplicate finder in your browser. Paste your existing
   requests, type a new one, see the closest matches. Nothing is uploaded.

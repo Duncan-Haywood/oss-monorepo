@@ -2,7 +2,7 @@
 
 A free browser tool for pawnbrokers: **type your monthly rate, how often loans are redeemed, how much you lend against resale value and what forfeited items actually sell for, and see what the average loan earns.** It shows profit per loan and per month, the annual return on the money you have out, the redemption rate you need to break even, the largest loan the item on your counter can carry for your target margin, and the smallest loan worth writing. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/pawn-loan-profit-calculator/
+**Live tool:** https://marisstella.app/pawn-loan-profit-calculator/
 
 After using this, you can **set a loan-to-value ceiling and a minimum ticket from your own numbers**, instead of a rule of thumb like "a third of retail".
 
@@ -35,5 +35,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

@@ -4,7 +4,7 @@ A free browser calculator for SaaS and subscription founders: **how long a custo
 takes to pay back what you spent to win them, once churn is counted.** Entirely
 client-side; nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/saas-cac-payback-calculator/
+**Live tool:** https://marisstella.app/saas-cac-payback-calculator/
 
 After using this, you can now **see churn-adjusted CAC payback, LTV:CAC and the most
 you can spend per customer for your payback target**, which used to mean a cohort
@@ -54,4 +54,4 @@ live only in local storage and can be turned off on the page.
 ## Run
 
 Static ES modules, no build step: open `index.html`, or `node --test`.
-MIT licensed; support is optional via GitHub Sponsors.
+FSL-1.1-MIT licensed; support is optional via GitHub Sponsors.

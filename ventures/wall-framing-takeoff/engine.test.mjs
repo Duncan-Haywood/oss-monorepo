@@ -233,9 +233,16 @@ test("a plain 10 ft wall at 16 on center: joints on studs at 48 and 96, a 24 in 
 test("19.2 on center: a panel is ripped short to the last stud that fits", () => {
   const plan = { ...base(), studSpacing: 19.2, walls: [{ id: "A", length: 144, stud: "2x4" }] };
   const { s } = sheathed(plan);
-  const [p1] = s.walls[0].panels;
-  // studs are centred on 19.2, 38.4, 57.6 ...; the furthest centre within 48 is 38.4
-  assert.ok(Math.abs(p1.x1 - 38.4) < 0.07, String(p1.x1));
+  // Studs are centred on 19.2, 38.4, 57.6 ...: no 48 in panel edge lands on one from the wall start, so panels are
+  // ripped short to a stud. Since 2026-12-01 the joints are chosen for whole sheets: 96 in is the 5th stud and
+  // the wall end is 48 in past it, so the layout ends on a whole sheet (19.2/38.4/38.4/48 in, 4 sheets, as the
+  // furthest-stud layout's 38.4/38.4/38.4/28.8).
+  const ps = s.walls[0].panels;
+  for (const p of ps.slice(0, -1)) assert.ok(Math.abs(p.x1 / 19.2 - Math.round(p.x1 / 19.2)) < 0.07 / 19.2, String(p.x1));
+  assert.ok(ps.every((p) => p.width <= 48));
+  assert.ok(ps.some((p) => p.width < 48 - 1));
+  assert.deepEqual([ps.at(-1).x0, ps.at(-1).x1], [96, 144]);
+  assert.equal(s.summary.sheets, 4);
   assert.deepEqual(s.walls[0].check, []);
 });
 
@@ -741,6 +748,19 @@ test("nested gable courses: two like trapezoids turned against each other fill a
   assert.ok(Math.abs(nestedHeight(r, r).height - 60.125) < 1e-9);
 });
 
+test("nested gable courses: a peaked top (three points) nests by its breakpoints, hand heights", async () => {
+  const { nestedHeight } = await import("./sheathing.mjs");
+  // 48 wide, 20 at both ends and 44 at the middle peak (x = 24). Turned over itself the peak meets the peak:
+  // 44 + 44 = 88 at x = 24 when mirrored onto itself; shifted halves can't help at equal width, so 88.
+  const peaked = { width: 48, e: [20, 44], prof: [[0, 20], [24, 44], [48, 20]] };
+  assert.ok(Math.abs(nestedHeight(peaked, peaked).height - 88.125) < 1e-9);
+  // against a flat 30 in rectangle: the peak (44) plus 30 = 74
+  const flat = { width: 48, e: [30, 30] };
+  assert.ok(Math.abs(nestedHeight(peaked, flat).height - 74.125) < 1e-9);
+  // a straight 2-point top with the same ends gives the old answer (no prof): unchanged API
+  assert.ok(Math.abs(nestedHeight({ width: 48, e: [20, 44] }, { width: 48, e: [20, 44] }).height - 64.125) < 1e-9);
+});
+
 test("gable wall sheathing: sloped top courses nest on one sheet when the full order is cheaper, never dearer", () => {
   const plan = { ...base(), walls: [{ id: "G", length: 240, gable: { pitch: 6 } }] };
   const { s } = sheathed(plan);
@@ -1041,4 +1061,206 @@ test("a wall id that is not non-empty text is refused (an object id used to pass
     assert.match(r.errors.join(" "), /needs a name/);
   }
   assert.equal(takeoff(samplePlan()).ok, true);
+});
+
+test("a wall marked bearing:false frames one header ply per opening, and says so", async () => {
+  const { layoutWall, samplePlan } = await import("./engine.mjs");
+  const mk = (bearing) => {
+    const plan = samplePlan();
+    const wall = { id: "P", stud: "2x4", length: 144, ...(bearing === undefined ? {} : { bearing }), openings: [{ kind: "door", label: "D", offset: 48, width: 32, height: 80, header: "2x6" }] };
+    return { plan, ...layoutWall(plan, wall) };
+  };
+  const plies = (r) => r.members.filter((m) => m.kind === "header").length;
+  assert.equal(plies(mk(undefined)), 2);
+  assert.equal(plies(mk(true)), 2);
+  const nb = mk(false);
+  assert.equal(plies(nb), 1);
+  assert.ok(nb.notes.some((n) => /single-ply headers/.test(n) && /D/.test(n)));
+  assert.ok(!mk(undefined).notes.some((n) => /single-ply/.test(n)));
+});
+
+test("a single-slope (shed) wall: peak at the wall end, one sloped plate run, studs rise to 4:12 x 192 in = 64 in, layout verifies", () => {
+  const plan = { ...base(), walls: [{ id: "S", length: 192, gable: { pitch: 4, peak: 192 } }] };
+  assert.deepEqual(validatePlan(plan), []);
+  const w = layoutWall(plan, plan.walls[0]);
+  assert.deepEqual(verifyWall(w, plan.walls[0]), []);
+  assert.equal(w.gable.peakRise, 64);
+  const tall = Math.max(...w.members.filter((m) => m.kind === "stud").map((m) => m.h));
+  assert.equal(tall, plan.studLength + 64); // end stud at the high end reaches the full rise
+  // top plate lies along one slope: total length = run x sqrt(1 + (4/12)^2) = 192 x 1.0540
+  const top = w.members.filter((m) => m.kind === "plate" && m.label === "top plate").reduce((s, m) => s + m.length, 0);
+  assert.ok(Math.abs(top - 192 * Math.sqrt(1 + 1 / 9)) < 1e-6);
+  assert.ok(w.members.every((m) => Number.isFinite(m.x + m.y + m.w + m.h + m.length)));
+});
+
+test("a gable peak between 'clear of the end studs' and the wall end is still refused", () => {
+  const plan = { ...base(), walls: [{ id: "S", length: 192, gable: { pitch: 4, peak: 190 } }] };
+  assert.ok(validatePlan(plan).length > 0);
+});
+
+test("a wall's own studLength (9 ft beside 8 ft) sets that wall's studs and height, and the layout self-check stays clean", () => {
+  const plan = samplePlan();
+  const base = takeoff(plan);
+  plan.walls[0].studLength = PRECUT["9ft"];
+  const r = takeoff(plan);
+  assert.equal(r.ok, true);
+  const front = r.walls.find((w) => w.id === "Front");
+  const right = r.walls.find((w) => w.id === "Right");
+  // bottom plate + studs + two top plates: 1.5 + 104.625 + 3
+  assert.equal(front.height, 1.5 + PRECUT["9ft"] + 3);
+  assert.equal(right.height, base.walls.find((w) => w.id === "Right").height);
+  assert.ok(front.members.filter((m) => m.kind === "stud").every((m) => m.h === PRECUT["9ft"]));
+  assert.ok(right.members.filter((m) => m.kind === "stud").every((m) => m.h === PRECUT["8ft"]));
+  // a longer stud on one wall changes the order
+  assert.notEqual(JSON.stringify(r.cuts), JSON.stringify(base.cuts));
+  // out-of-range and non-numeric values are refused with the wall named
+  plan.walls[0].studLength = 10;
+  assert.match(takeoff(plan).errors.join(" "), /Front: stud length must be between 24 and 240/);
+  plan.walls[0].studLength = "9ft";
+  assert.match(takeoff(plan).errors.join(" "), /Front: "studLength" must be a number/);
+});
+
+test("typed cull allowance adds whole spare boards per order line, apart from the layout order", () => {
+  const plan = samplePlan();
+  const none = takeoff(plan);
+  assert.deepEqual(none.culls, []);
+  assert.equal(none.summary.cullBoards, undefined);
+  const r = takeoff({ ...plan, culls: { pct: 0.05, bySize: { "2x6": 0.1 } } });
+  assert.ok(r.ok);
+  assert.equal(r.summary.cost, none.summary.cost, "layout order cost is unchanged");
+  assert.equal(r.summary.bound, none.summary.bound);
+  let boards = 0, cost = 0;
+  for (const o of r.orders) for (const l of o.lines) {
+    const pct = o.size === "2x6" ? 0.1 : 0.05;
+    const want = Math.ceil(l.qty * pct - 1e-9);
+    const got = r.culls.find((c) => c.size === o.size && c.length === l.length && c.label === l.label);
+    assert.equal(got ? got.qty : 0, want);
+    boards += want; cost += want * l.price;
+  }
+  assert.equal(r.summary.cullBoards, boards);
+  assert.ok(Math.abs(r.summary.cullCost - cost) < 1e-9);
+  assert.ok(Math.abs(r.summary.costWithCulls - (none.summary.cost + cost)) < 1e-9);
+  assert.match(toCsv(r), /^cull,/m);
+  assert.doesNotMatch(toCsv(none), /^cull,/m);
+});
+
+test("cull allowance refuses rates outside 0 to 50% and non-objects", () => {
+  for (const culls of [{ pct: 0.6 }, { pct: -0.1 }, { pct: "5" }, { bySize: { "2x4": 2 } }, [], 5]) {
+    const r = takeoff({ ...samplePlan(), culls });
+    assert.equal(r.ok, false, JSON.stringify(culls));
+  }
+  assert.ok(takeoff({ ...samplePlan(), culls: { pct: 0 } }).ok);
+});
+
+test("a wall too long for one board with only an opening between its jacks splices the plates over the header", () => {
+  const plan = base();
+  const wall = { id: "A", length: 245, openings: [{ kind: "window", offset: 28, width: 189, height: 48, sill: 30, header: "2x10" }] };
+  const w = layoutWall(plan, wall);
+  assert.deepEqual(verifyWall(w, wall), []);
+  assert.ok(w.notes.some((n) => /over a header/.test(n)), w.notes.join("; "));
+  assert.ok(w.joints.top.length >= 1 && w.joints.cap.length >= 1);
+  for (const c of w.joints.cap) for (const t of w.joints.top) assert.ok(Math.abs(c - t) >= plan.topPlateLap - 1e-9);
+});
+
+test("a whole-house order (180+ lengths, 900+ pieces, 7 boards) finishes and sits within 1% of its bound", async () => {
+  const { optimizeStock } = await import("./engine.mjs");
+  let s = 987654321;
+  const r = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
+  const lens = Array.from({ length: 190 }, () => Math.round((8 + r() * 100) * 8) / 8);
+  const pieces = Array.from({ length: 950 }, (_, i) => ({ length: lens[Math.floor(r() * lens.length)], qty: 1, ref: `p${i}` }));
+  const stock = [96, 104, 116, 120, 144, 192, 240].map((length) => ({ length, price: Math.round(length / 12 * 0.75 * 100) / 100 }));
+  const t0 = Date.now();
+  const o = optimizeStock(pieces, stock);
+  const ms = Date.now() - t0;
+  assert.ok(o.bound <= o.cost + 1e-9, "the bound is a floor");
+  assert.ok(o.cost <= o.bound * 1.01, `cost ${o.cost} within 1% of bound ${o.bound}`);
+  assert.equal(o.bars.reduce((n, b) => n + b.cuts.length, 0), 950, "every piece is cut");
+  assert.ok(ms < 30000, `took ${ms} ms`);
+});
+
+test("layoutWall, layoutFasteners and layoutInsulation refuse missing plan or result with a plain message", async () => {
+  const { layoutWall } = await import("./engine.mjs");
+  const { layoutFasteners } = await import("./fasteners.mjs");
+  const { layoutInsulation } = await import("./insulation.mjs");
+  assert.throws(() => layoutWall({}, null), /layoutWall needs/);
+  assert.throws(() => layoutWall(null, {}), /layoutWall needs/);
+  assert.throws(() => layoutFasteners({}, {}, {}), /layoutFasteners needs/);
+  assert.throws(() => layoutInsulation({}, {}, undefined), /layoutInsulation needs/);
+});
+
+test("a door wider than 4 ft on the default jacks and kings gets a note; explicit jacks or a narrow door do not", () => {
+  const plan = base();
+  const mk = (extra, width = 120) => ({ id: "W", length: 288, openings: [{ kind: "door", label: "Garage", offset: 60, width, height: 82.5, header: "2x12", ...extra }] });
+  const wide = layoutWall(plan, mk({}));
+  assert.ok(wide.notes.some((n) => /Garage \(120"\) wider than 4 ft.*default 1 jack and 1 king/.test(n)), wide.notes.join("\n"));
+  assert.ok(!layoutWall(plan, mk({ jacks: 2 })).notes.some((n) => /wider than 4 ft/.test(n)));
+  assert.ok(!layoutWall(plan, mk({ kings: 2 })).notes.some((n) => /wider than 4 ft/.test(n)));
+  assert.ok(!layoutWall(plan, mk({}, 36)).notes.some((n) => /wider than 4 ft/.test(n)));
+});
+
+// The table is filled on weights / gcd (2026-11-12 perf pass). Pin it against the plain DP on
+// the original weights, values and counts both, including caps that are not multiples of the gcd.
+function referenceKnapsack(weights, values, bounds, caps) {
+  const top = Math.max(...caps);
+  const chunks = [];
+  weights.forEach((w, i) => {
+    let left = Math.min(bounds[i], Math.floor(top / w));
+    for (let k = 1; left > 0; k *= 2) {
+      const take = Math.min(k, left);
+      chunks.push({ i, n: take, w: w * take, v: values[i] * take });
+      left -= take;
+    }
+  });
+  const best = new Float64Array(top + 1);
+  const keep = chunks.map(() => new Uint8Array(top + 1));
+  chunks.forEach((ch, k) => {
+    if (ch.v <= 0) return;
+    for (let c = top; c >= ch.w; c--) {
+      const cand = best[c - ch.w] + ch.v;
+      if (cand > best[c] + 1e-12) { best[c] = cand; keep[k][c] = 1; }
+    }
+  });
+  return caps.map((cap) => {
+    const counts = new Array(weights.length).fill(0);
+    let c = cap;
+    for (let k = chunks.length - 1; k >= 0; k--) if (keep[k][c]) { counts[chunks[k].i] += chunks[k].n; c -= chunks[k].w; }
+    return { value: best[cap], counts };
+  });
+}
+
+test("boundedKnapsackMulti on weights with a common factor matches the unscaled table exactly", async () => {
+  const { boundedKnapsackMulti } = await import("./engine.mjs");
+  let s = 11;
+  const r = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
+  for (let t = 0; t < 300; t++) {
+    const g = 1 + Math.floor(r() * 4);
+    const n = 1 + Math.floor(r() * 10);
+    const w = Array.from({ length: n }, () => g * (1 + Math.floor(r() * 200)));
+    const v = Array.from({ length: n }, () => (r() < 0.1 ? -r() : r() * 3));
+    const b = Array.from({ length: n }, () => 1 + Math.floor(r() * 5));
+    const caps = Array.from({ length: 1 + Math.floor(r() * 3) }, () => 100 + Math.floor(r() * 1500));
+    assert.deepEqual(boundedKnapsackMulti(w, v, b, caps), referenceKnapsack(w, v, b, caps), `case ${t}, gcd ${g}`);
+  }
+});
+
+test("boundedKnapsackMulti equals one knapsack per capacity", async () => {
+  const { boundedKnapsack, boundedKnapsackMulti } = await import("./engine.mjs");
+  let s = 42;
+  const r = () => (s = (s * 1103515245 + 12345) % 2147483648) / 2147483648;
+  for (let t = 0; t < 20; t++) {
+    const n = 3 + Math.floor(r() * 8);
+    const w = Array.from({ length: n }, () => 20 + Math.floor(r() * 200));
+    const v = Array.from({ length: n }, () => r() * 2);
+    const b = Array.from({ length: n }, () => 1 + Math.floor(r() * 4));
+    const caps = [300, 500, 900].map((c) => c + Math.floor(r() * 50));
+    const multi = boundedKnapsackMulti(w, v, b, caps);
+    caps.forEach((cap, k) => {
+      const one = boundedKnapsack(w, v, b, cap);
+      assert.ok(Math.abs(multi[k].value - one.value) < 1e-9);
+      const used = multi[k].counts.reduce((a, c, i) => a + c * w[i], 0);
+      assert.ok(used <= cap);
+      const val = multi[k].counts.reduce((a, c, i) => a + c * v[i], 0);
+      assert.ok(Math.abs(val - multi[k].value) < 1e-9);
+    });
+  }
 });

@@ -6,7 +6,7 @@ rounding (.99, whole, ends-in-9), optionally collapse the table into a few price
 **regional discount groups** to type into a payment processor. A what-if models revenue against
 your own traffic mix and shows the extra conversion each discount has to win to break even.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/ppp-pricing-table-generator/
+**Live tool:** https://marisstella.app/ppp-pricing-table-generator/
 
 [`index.html`](index.html) runs in a browser; nothing is uploaded and the page makes no network
 calls. [`how-to-set-regional-prices-for-software.html`](how-to-set-regional-prices-for-software.html)
@@ -37,4 +37,4 @@ elasticity for every market and is a what-if, not a forecast. No warranty.
 node --test
 ```
 
-MIT licensed. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
+FSL-1.1-MIT licensed. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.

@@ -7,7 +7,7 @@ payout, the day rate per hand, the boat's trip profit after its own daily
 cost, the gross sales needed for a deckhand to clear your target, and a price
 sensitivity. Entirely client-side; nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/fishing-crew-share-settlement-calculator/
+**Live tool:** https://marisstella.app/fishing-crew-share-settlement-calculator/
 
 After using this, you can **settle a trip and see what a price drop does to crew
 pay and to the boat**, instead of redoing the lay on paper at the dock.
@@ -35,7 +35,7 @@ costs, dock adjustments. Planning arithmetic, not advice.
 
 ## License and privacy
 
-MIT. No warranty; not legal, tax, accounting or financial advice. Nothing
+FSL-1.1-MIT. No warranty; not legal, tax, accounting or financial advice. Nothing
 leaves your browser; usage counts are local, opt-out-able and honour Do Not
 Track.
 

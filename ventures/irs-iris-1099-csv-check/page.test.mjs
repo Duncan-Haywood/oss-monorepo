@@ -28,13 +28,16 @@ test("the module scripts import only local files", () => {
   assert.doesNotMatch(html, /<script[^>]+src=["']https?:/);
 });
 
-test("page and calc state every rule is from memory and unverified", () => {
+test("page and calc say which rules were read on irs.gov and which are still unverified", () => {
   const html = page("index.html");
-  assert.match(html, /from memory of public IRS IRIS template \/ Pub 5717-style guidance; unverified/);
+  assert.match(html, /TY2025 IRIS template formatting guidelines, read on irs.gov/);
+  assert.match(html, /number ranges and the upload limits are from memory and unverified/);
+  assert.doesNotMatch(html, /Every rule on this page is from memory/);
   assert.match(html, /Not checked/);
   assert.match(html, /never changes a name, an address or an amount's value/);
   assert.match(page("calc.mjs"), /UNVERIFIED/);
-  assert.match(page("VENTURE.yaml"), /from memory of public IRS IRIS template \/ Pub 5717-style guidance; unverified/);
+  assert.match(page("VENTURE.yaml"), /Checked on irs.gov 2026-12-01/);
+  assert.doesNotMatch(page("llms.txt"), /not on irs.gov/);
 });
 
 test("robots and sitemap let crawlers find the page", () => {
@@ -56,8 +59,10 @@ test("related-tool links point at ventures that exist", () => {
   for (const m of links) assert.ok(existsSync(new URL(`../${m[1]}/VENTURE.yaml`, import.meta.url)), m[1]);
 });
 
-test("every required column the code knows is named on the page", async () => {
-  const { COLUMNS, REQUIRED } = await import("./calc.mjs");
-  const html = page("index.html");
-  for (const c of REQUIRED) { assert.ok(COLUMNS.includes(c), c); assert.ok(html.includes(c), c); }
+test("the template's key columns are named on the page", async () => {
+  const { TEMPLATE_NEC, TEMPLATE_MISC } = await import("./calc.mjs");
+  const html = page("index.html").replace(/&amp;/g, "&");
+  for (const c of ["Form Type", "Tax Year", "Payer TIN Type", "Payer Taxpayer ID Number", "Recipient Name Type", "Recipient Address Line 1", "Form Account Number", "2nd TIN Notice", "Box 1 - Nonemployee Compensation", "Combined Federal/State Filing (CF/SF)"]) { assert.ok(TEMPLATE_NEC.includes(c), c); assert.ok(html.includes(c), c); }
+  assert.ok(TEMPLATE_MISC.includes("Box 1 - Rents") && html.includes("Box 1 - Rents"));
+  assert.ok(html.includes(`${TEMPLATE_NEC.length} columns`) && html.includes(`${TEMPLATE_MISC.length} (A to BL)`));
 });

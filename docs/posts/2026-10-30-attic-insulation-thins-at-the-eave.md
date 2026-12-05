@@ -3,6 +3,7 @@ title: "Why attic insulation never reaches full depth at the eave"
 date: 2026-10-30
 tags: [wall-framing-takeoff, insulation, geometry]
 description: "At a 4/12 pitch and a 3.5 in heel, R-38 loose fill is squeezed for the first 35 in from each wall; the takeoff now counts what is missing."
+folded_into: writing/insulation-takeoff-wall-batts-rim-joists-attic-blown-in-and-heat-loss/
 ---
 
 R-38 loose fill at 2.5 R per inch settles to 15.2 in. Near the eave the roof comes down to meet the ceiling, so the fill cannot be that deep. Clear height at distance x from the wall is `heel + x * pitch / 12`.

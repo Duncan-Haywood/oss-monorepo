@@ -5,7 +5,7 @@ or job from the concentrate label and supplier price. The calculator includes
 optional mixing labor and waste allowance, so an operator can use the result in
 a purchasing decision or a janitorial bid.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/cleaning-dilution-calculator/
+**Live tool:** https://marisstella.app/cleaning-dilution-calculator/
 
 Open [`index.html`](index.html) directly or serve this directory statically.
 It is a zero-dependency browser app: no account, network request, or paid API.
@@ -63,4 +63,4 @@ from its use.
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood) is optional and
 never changes what the tool does.
 
-MIT licensed. See [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed. See [`LICENSE`](LICENSE).

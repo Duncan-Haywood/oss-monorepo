@@ -155,7 +155,7 @@ aws iam get-role --role-name my-deploy-role \
   <p class="status-note">
     Exit code 0 when no danger-level finding is present, 1 when there is one — so it works as a gate as it
     stands. Get
-    <a href="https://github.com/Duncan-Haywood/monorepo-projects/tree/main/ventures/oidc-trust-policy-check" rel="noopener">check.mjs and analyze.mjs from the repo</a>.
+    <a href="https://github.com/Duncan-Haywood/oss-monorepo/tree/main/ventures/oidc-trust-policy-check" rel="noopener">check.mjs and analyze.mjs from the repo</a>.
   </p>
 </div>
 
@@ -200,7 +200,7 @@ aws iam get-role --role-name my-deploy-role \
 
 <script type="module">
   import { analyzeTrustPolicyText } from './analyze.mjs';
-  import { recordUsage, readOptOut, writeOptOut } from './usage.mjs';
+  import { recordUsage, readOptOut, writeOptOut, usageStorage } from './usage.mjs';
 
   const $ = (sel) => document.querySelector(sel);
   const els = {
@@ -274,7 +274,7 @@ aws iam get-role --role-name my-deploy-role \
       ' This reads the trust policy only — not the permissions the role grants, and not who can push to the ref you pinned.';
 
     els.reportCard.hidden = false;
-    els.reportCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    els.reportCard.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: 'start' });
   }
 
   function runCheck(text, event) {
@@ -291,7 +291,7 @@ aws iam get-role --role-name my-deploy-role \
 
     render(report);
     els.status.textContent = '';
-    recordUsage(localStorage, document.getElementById('usageOptOut')?.checked ?? false, event);
+    recordUsage(usageStorage(), document.getElementById('usageOptOut')?.checked ?? false, event);
   }
 
   $('#check').addEventListener('click', () => {
@@ -326,8 +326,8 @@ aws iam get-role --role-name my-deploy-role \
     {
       const usageControl = document.getElementById('usageOptOut');
       if (usageControl) {
-        usageControl.checked = readOptOut(localStorage);
-        usageControl.addEventListener('change', () => writeOptOut(localStorage, usageControl.checked));
+        usageControl.checked = readOptOut(usageStorage());
+        usageControl.addEventListener('change', () => writeOptOut(usageStorage(), usageControl.checked));
       }
     }
 </script>
@@ -352,9 +352,8 @@ aws iam get-role --role-name my-deploy-role \
   this page by JavaScript served from this site; it is never uploaded, and no request carries it
   anywhere. That is deliberate — a trust policy names your AWS account, your role and your
   repositories. The only thing stored is an anonymous local count of which features were used and
-  the day: no policies, no account ids, no repository names, no account, no tracking cookies, no
-  analytics vendor. Turn it off with the checkbox above.</p>
-  <p>Free and open source. The <a href="LICENSE" rel="noopener">code is under an MIT licence</a>
+  the day: no policies, no account ids, no repository names, no account, no tracking cookies. Turn it off with the checkbox above.</p>
+  <p>Free to use and source available. The <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a>
   — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely
   optional and never changes what the tool does.</p>
   <p>The other half of this is the workflow file:

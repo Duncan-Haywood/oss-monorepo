@@ -4,6 +4,7 @@ seo_title: "Do horizontal sheathing sheets need nailers?"
 date: 2026-11-01
 tags: [wall-framing-takeoff, sheathing, construction]
 description: A roadmap line said nailers for horizontal sheets were missing. Joint blocks already cover it, and a new test checks staggered blocking rows beside a window.
+folded_into: writing/wall-sheathing-takeoff-osb-sheets-nails-rim-lap-and-wall-bracing/
 ---
 
 With vertical sheets, a panel edge can fall where no full-height stud runs, so the takeoff adds a nailer. With sheets laid long side along the wall, end joints are placed on stud centres (a wall with none is flagged for hand sheathing), and the edge that needs backing is the course joint, which gets a flat-on-edge block in every bay.

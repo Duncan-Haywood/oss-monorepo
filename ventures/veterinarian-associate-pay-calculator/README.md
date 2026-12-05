@@ -6,7 +6,7 @@ expect to generate, and see each offer's yearly value, the real percentage after
 value per hour worked, the production where the offers pay the same, and how each moves if production runs
 30% low or high.** Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/veterinarian-associate-pay-calculator/
+**Live tool:** https://marisstella.app/veterinarian-associate-pay-calculator/
 
 After using this, you can now **see that a "22% of production" offer pays 19.8% of what you bill once lab and
 outside services are excluded, and whether a guaranteed base or a percentage wins at the production you will
@@ -43,5 +43,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

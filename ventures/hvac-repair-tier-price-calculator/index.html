@@ -122,7 +122,7 @@
     <h2>Your three options</h2>
     <div class="hero" id="hero"></div>
     <p id="summary"></p>
-    <div class="tablewrap"><table>
+    <div class="tablewrap"><table class="stack">
       <thead><tr><th>Line</th><th>Good</th><th>Better</th><th>Best</th></tr></thead>
       <tbody id="tier-rows"></tbody>
     </table></div>
@@ -132,17 +132,17 @@
       <tbody id="totals-rows"></tbody>
     </table></div>
     <h3>If more customers choose Best</h3>
-    <div class="tablewrap"><table>
+    <div class="tablewrap"><table class="stack">
       <thead><tr><th>Choose Best</th><th>Choose Good</th><th>Average ticket</th><th>Average profit per call</th><th>Profit per hour of your time</th></tr></thead>
       <tbody id="mix-rows"></tbody>
     </table></div>
     <h3>If more customers decline</h3>
-    <div class="tablewrap"><table>
+    <div class="tablewrap"><table class="stack">
       <thead><tr><th>Calls ending at the diagnostic fee</th><th>Average ticket</th><th>Average profit per call</th></tr></thead>
       <tbody id="decline-rows"></tbody>
     </table></div>
     <h3>Parts and equipment markup, slice by slice (Best)</h3>
-    <div class="tablewrap"><table>
+    <div class="tablewrap"><table class="stack">
       <thead><tr><th>Cost slice</th><th>Amount</th><th>Markup</th><th>Markup $</th></tr></thead>
       <tbody id="slice-rows"></tbody>
     </table></div>
@@ -151,7 +151,7 @@
   <section class="card">
     <h2>4. Price-book builder</h2>
     <p class="note">Each row is a call type priced at all three options with the shop numbers and markup tiers above. The starting rows are invented examples; replace them with your own call types and hours.</p>
-    <div class="tablewrap"><table>
+    <div class="tablewrap"><table class="stack fields">
       <thead><tr><th>Call type</th><th>Good h</th><th>Good parts $</th><th>Better h</th><th>Better parts $</th><th>Best h</th><th>Best parts $</th><th>Good</th><th>Better</th><th>Best</th><th></th></tr></thead>
       <tbody id="book-rows"></tbody>
     </table></div>
@@ -194,7 +194,7 @@
     <p>Everything runs in your browser. The numbers you enter are never uploaded; there are no accounts, cookies, or analytics vendors. The share link puts your inputs in the address fragment, which is not sent to any server. Anonymous feature events (<code>calculate_run</code>, <code>example_loaded</code>, <code>pricebook_exported</code>, <code>share_link_copied</code>) are counted only in local storage and can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools on the same repo: <a href="../hvac-maintenance-contract-calculator/">HVAC Maintenance Contract Calculator</a>, <a href="../appliance-repair-quote-calculator/">Appliance Repair Quote Calculator</a>, <a href="../plumber-flat-rate-price-calculator/">Plumber Flat-Rate Price Calculator</a>.</p>
-    <p class="support">Free and open source. The <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. The <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">

@@ -35,7 +35,7 @@
     th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: #4c5a68; }
     .finding { border-bottom: 1px solid #ece7f2; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
-    .finding h4 { margin: 0 0 4px; font-size: .98rem; }
+    .finding h3 { margin: 0 0 4px; font-size: .98rem; }
     .pill { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
     .pill.high { background: #fde8e8; color: #9a3412; }
     .pill.medium { background: #fdf0d5; color: #7c5e10; }
@@ -51,13 +51,15 @@
     td.short { color: #9a3412; font-weight: 700; }
     textarea.small { min-height: 90px; }
   </style>
+<style>/* hero-fold */ header details.hero-more { margin: 0 0 12px; } header details.hero-more summary { cursor: pointer; font-weight: 600; color: #1f4a5d; padding: 4px 0; } header details.hero-more summary:focus-visible { outline: 3px solid #1f4a5d; outline-offset: 2px; border-radius: 4px; } header details.hero-more p { margin: 6px 0 0; }</style>
 </head>
 <body>
   <header>
     <p class="note">XERO INVOICE CSV CHECK · RUNS IN YOUR BROWSER · NOTHING UPLOADED</p>
     <h1>Why did my Xero invoice import fail?</h1>
-    <p>Paste or drop your <strong>sales invoice CSV</strong> and get every problem <strong>with its line number</strong> before you import: a <strong>date order</strong> that disagrees with itself, lines of one invoice with different contacts or due dates, amounts like <code>£1,450.00</code> or <code>1800,00</code>, an <strong>Account Code</strong> that is a name, a <strong>Tax Type</strong> typed as <code>20%</code>, a due date before the invoice date, invoice numbers Excel turned into <code>1.00E+12</code>, dates saved as <code>46300</code>, and semicolon-separated files. Then <strong>apply the safe fixes</strong>, convert dates, or <strong>split a long file</strong> into parts Xero will take.</p>
-    <p class="note">The file is read in this browser tab and never leaves your device. Independent of Xero. Column names and rules are read from memory of Xero's public sales invoice CSV import template and help pages; no Xero import was available when this was built.</p>
+    <p class="lede">Paste or drop your <strong>sales invoice CSV</strong> and get every problem <strong>with its line number</strong> before you import. Then <strong>apply the safe fixes</strong>, convert dates, or <strong>split a long file</strong> into parts Xero will take.</p>
+    <details class="hero-more"><summary>What it checks</summary><p>It flags a <strong>date order</strong> that disagrees with itself, lines of one invoice with different contacts or due dates, amounts like <code>£1,450.00</code> or <code>1800,00</code>, an <strong>Account Code</strong> that is a name, a <strong>Tax Type</strong> typed as <code>20%</code>, a due date before the invoice date, invoice numbers Excel turned into <code>1.00E+12</code>, dates saved as <code>46300</code>, and semicolon-separated files.</p></details>
+    <p class="note">Read in this tab; nothing is uploaded. Independent of Xero. Column names and rules are read from memory of Xero's public sales invoice CSV import template and help pages; no Xero import was available when this was built.</p>
   </header>
 <main>
 
@@ -156,7 +158,7 @@
     <p>Everything runs in your browser. Your file is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>file_checked</code>, <code>example_loaded</code>, <code>fixes_applied</code>, <code>file_split</code>, <code>lists_used</code>) are counted only in local storage on your device. The counts can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools: the <a href="../xero-bank-statement-csv-check/">Xero bank statement CSV check</a> does the same for the statement file that feeds bank reconciliation, the <a href="../quickbooks-import-csv-check/">QuickBooks import CSV check</a> does the same for QuickBooks Online customer, vendor and item files, the <a href="../bank-csv-to-qbo-converter/">bank CSV to QBO converter</a> turns a bank export into an accounting import, the <a href="../xero-contacts-csv-check/">Xero contacts CSV check</a> covers the customer and supplier list that goes in before invoices, the <a href="../invoice-payment-terms-calculator/">invoice payment terms calculator</a> prices the cost of slow payment before you set a due date, the <a href="../invoice-aging-late-payer-analyzer/">invoice aging analyzer</a> finds who pays late, and the <a href="../1099-vendor-csv-checker/">1099 vendor CSV checker</a> does the same pre-flight for vendor payment files.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -191,7 +193,7 @@
       const s = r.summary;
       const errs = r.findings.filter((x) => x.severity === "error").length, warns = r.findings.filter((x) => x.severity === "warning").length;
       $("#report-stats").innerHTML = `<strong>${errs} error${errs === 1 ? "" : "s"}</strong>, ${warns} warning${warns === 1 ? "" : "s"} · ${s.invoices} invoice${s.invoices === 1 ? "" : "s"}, ${s.lines} line${s.lines === 1 ? "" : "s"}, ${s.columns} columns` + ((s.totals || []).length ? `<br>Control totals (net, before tax) to reconcile with your source: ` + s.totals.map((t) => `${t.net.toFixed(2)}${t.currency ? " " + esc(t.currency) : ""} across ${t.invoices} invoice${t.invoices === 1 ? "" : "s"}`).join("; ") : "");
-      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h4><span class="pill ${f.severity === "error" ? "high" : f.severity === "warning" ? "medium" : "info"}">${f.severity}</span>${f.line ? `Line ${f.line}: ` : ""}${esc(f.title)}</h4><p>${esc(f.detail)}</p></div>`).join("") || `<p>Nothing flagged.</p>`;
+      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h3><span class="pill ${f.severity === "error" ? "high" : f.severity === "warning" ? "medium" : "info"}">${f.severity}</span>${f.line ? `Line ${f.line}: ` : ""}${esc(f.title)}</h3><p>${esc(f.detail)}</p></div>`).join("") || `<p>Nothing flagged.</p>`;
       $("#invoices").innerHTML = s.groups.slice(0, 500).map((g) => `<tr><td>${g.line}</td><td>${esc(g.number)}</td><td>${esc(g.contact)}</td><td>${esc(g.invoiceDate)}</td><td>${esc(g.dueDate)}</td><td class="n">${g.lines}</td><td class="n">${g.net.toFixed(2)}${g.currency ? " " + esc(g.currency) : ""}</td></tr>`).join("") || `<tr><td colspan="7">No invoices found.</td></tr>`;
       const fix = repair(text, { dateFormat: $("#datefmt").value, sourceOrder: $("#srcorder").value });
       const named = mapAccountNames(fix.text || text, chart.accounts);
@@ -210,7 +212,7 @@
       $("#split-list").onclick = (e) => { const i = e.target.dataset && e.target.dataset.part; if (i !== undefined && split.parts[i]) { record("file_split"); download(split.parts[i].name, split.parts[i].text, "text/csv"); } };
       report.hidden = false;
       status.textContent = errs ? `Found ${errs} error(s) in ${s.lines} line(s).` : `No errors in ${s.lines} line(s).`;
-      report.scrollIntoView({ behavior: "smooth", block: "start" });
+      report.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
       return true;
     }
 

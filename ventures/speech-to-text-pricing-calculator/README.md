@@ -4,7 +4,7 @@ Price the OpenAI Whisper API, Deepgram, AssemblyAI, Google, AWS, Azure and a sel
 by side for your monthly audio hours and your streaming and speaker-label needs, see the 12-month spend as
 volume grows, and find the hours where the cheapest option changes (where self-hosting starts to win).
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/speech-to-text-pricing-calculator/
+**Live tool:** https://marisstella.app/speech-to-text-pricing-calculator/
 
 ```
 node cli.mjs compare --hours 500 --diarization --growth 5
@@ -32,7 +32,7 @@ never uploads anything, including audio.
 
 ## Licence
 
-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
+FSL-1.1-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
 
 > **No warranty.** This tool is provided free and as-is, without warranty of any kind. It is not financial or
 > engineering advice; verify its output before relying on it. **Best-effort hosting, no SLA.**

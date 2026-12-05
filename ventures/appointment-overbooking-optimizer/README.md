@@ -5,7 +5,7 @@ over-full day costs, plus either your no-show rate or a history of booked and sh
 profit-maximising number of extra bookings, the chance anyone is over capacity, and how sure the answer is.** Only
 daily counts are used, never patient names. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/appointment-overbooking-optimizer/
+**Live tool:** https://marisstella.app/appointment-overbooking-optimizer/
 
 After using this, you can now **decide how many extra appointments to book each day, see the risk of an over-full day,
 and know whether your own history supports the plan**.
@@ -35,4 +35,4 @@ Open `index.html`, or `node --test` to run the tests. No build step, no dependen
 
 ## No warranty
 
-Provided free and as-is, without warranty of any kind. Not legal, tax, or financial advice. MIT licensed.
+Provided free and as-is, without warranty of any kind. Not legal, tax, or financial advice. FSL-1.1-MIT licensed.

@@ -1,0 +1,1 @@
+ALTER TABLE `fai_inspections` ADD `grids` text DEFAULT '{}' NOT NULL;

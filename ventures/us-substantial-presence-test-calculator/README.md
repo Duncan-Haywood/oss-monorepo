@@ -2,7 +2,7 @@
 
 **List your days in the United States and see the 183-day weighted count (this year, plus a third of last year, plus a sixth of the year before), how many more days you can spend this year and stay under the test, the date you crossed it, and what a planned trip would do.** Browser page, no install.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/us-substantial-presence-test-calculator/
+**Live tool:** https://marisstella.app/us-substantial-presence-test-calculator/
 
 After using this, you know whether your own dates make you a US tax resident under the substantial presence test and how much slack a trip leaves, which used to be an IRS Publication 519 worksheet and a spreadsheet of date arithmetic.
 
@@ -30,6 +30,14 @@ Each stay is expanded to a day set; days marked `exempt` (or `medical`, `crew`, 
 
 No network call, no account, no analytics vendor. Anonymous feature counts (`count_run`, `example_loaded`) live in local storage only and can be switched off on the page; Do Not Track and Global Privacy Control are honoured.
 
+## Known gaps
+
+From the [2026-11-30 quality audit](../../portfolio/quality/audits/2026-11-30-us-substantial-presence-test-calculator.json):
+
+- **The green card test** is not covered; this tool answers only the substantial presence test.
+- **Exempt-individual year limits** (5 calendar years for students, 2 of the last 6 for teachers and trainees) are not checked: a stay marked exempt is trusted.
+- **Residency end date, the first-year choice and dual-status years** are not modelled.
+
 ## Licence
 
-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
+FSL-1.1-MIT, no warranty. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.

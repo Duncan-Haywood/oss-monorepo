@@ -72,7 +72,10 @@ def shells(d, n=48, arc=16, seg=48):
     polygons in mm; shells overlap at the hub and a slicer or OpenSCAD's union merges them."""
     r = d.r * 10.0
     hub = [(r * math.cos(2 * math.pi * k / seg), r * math.sin(2 * math.pi * k / seg)) for k in range(seg)]
-    post = [(-POST_W / 2, 0.0), (POST_W / 2, 0.0), (POST_W / 2, POST_H), (-POST_W / 2, POST_H)]
+    # The post stops at the bottom of the loop's hole: run to POST_H (the hole's centre) it filled
+    # the lower half of the 10 mm hole once the slicer merged the shells (found 2026-11-18).
+    top = POST_H - LOOP_RI
+    post = [(-POST_W / 2, 0.0), (POST_W / 2, 0.0), (POST_W / 2, top), (-POST_W / 2, top)]
     ring = [(LOOP_RO * math.cos(2 * math.pi * k / seg), POST_H + LOOP_RO * math.sin(2 * math.pi * k / seg))
             for k in range(seg)]
     hole = [(LOOP_RI * math.cos(2 * math.pi * k / seg), POST_H + LOOP_RI * math.sin(2 * math.pi * k / seg))
@@ -91,12 +94,13 @@ def area(poly):
                      for i in range(len(poly)))
 
 
-def bbox_fits(d, bed, step=5, half=False):
+def bbox_fits(d, bed, step=1, half=False):
     """True if the part, turned about the vertical axis by some angle, fits a bed x bed square (mm).
-    `half` checks one arm with its hub (a two-piece hanger). Returns (fits, best_angle_deg, bbox_w, bbox_h) for the angle with the smallest longer side."""
+    `half` checks one arm with its hub, post and loop (the half of a two-piece hanger that
+    carries the rail loop). `step` is 1 degree: a 5-degree grid misread the XXL half by 2.6 mm. Returns (fits, best_angle_deg, bbox_w, bbox_h) for the angle with the smallest longer side."""
     pts = []
     for s in shells(d):
-        if half and s["name"] not in ("arm_right", "hub"):
+        if half and s["name"] not in ("arm_right", "hub", "post", "loop"):
             continue
         pts += s["outline"]
     best = None

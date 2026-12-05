@@ -6,7 +6,7 @@ offer's yearly value, your effective percentage after lab fees and collections, 
 stops mattering, the production where the offers pay the same, and how each moves if production runs low or high.**
 Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/dental-associate-pay-calculator/
+**Live tool:** https://marisstella.app/dental-associate-pay-calculator/
 
 After using this, you can now **see that a "30%" offer pays a lot less than 30% of what you produce**, because the
 percentage is applied to collections after lab fees; the tool shows the effective percentage and its dollar cost.
@@ -41,5 +41,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

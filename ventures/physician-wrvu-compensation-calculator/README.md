@@ -5,7 +5,7 @@ from the contract and see annual pay under base-then-productivity, pure producti
 break-even wRVUs, effective dollars per wRVU, pay per hour worked, shortfall and clawback exposure, an 80% to 120%
 sensitivity table, and a side-by-side comparison of two offers.** Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/physician-wrvu-compensation-calculator/
+**Live tool:** https://marisstella.app/physician-wrvu-compensation-calculator/
 
 After using this, you can now **tell whether a wRVU offer beats a fixed salary at your expected volume, how many
 wRVUs you need for productivity to win, and how much you could owe back if you fall short**, which used to take a
@@ -45,5 +45,5 @@ are kept only in local storage, can be switched off on the page, and honour Do N
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or taken
 offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

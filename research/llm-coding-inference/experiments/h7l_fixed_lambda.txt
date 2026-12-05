@@ -1,5 +1,3 @@
-NaijaSenti negative, nb-in-language: prevalence 0.3272, n 1000, pilot share 0.3, 1000 draws
-design | lambda | coverage % | half-width pts
 cells | 0 | 94.2 | 2.425
 pooled | 0 | 94.7 | 2.650
 ratio cells/pooled at lambda 0: 0.915

@@ -8,7 +8,7 @@ field total and tons to buy, the cost of one more pound of each nutrient, the
 price at which an unused product would start to pay, and what the obvious
 one-product-per-nutrient plan costs against the optimum. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/fertilizer-blend-optimizer/
+**Live tool:** https://marisstella.app/fertilizer-blend-optimizer/
 
 Open `index.html`. No build step, no dependencies. `node --test` runs the suite.
 
@@ -30,4 +30,4 @@ against exhaustive vertex enumeration on small lists, not against real farms.
 never uploaded and are not saved. Anonymous feature counts stay in local storage
 and can be switched off.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

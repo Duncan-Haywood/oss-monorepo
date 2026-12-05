@@ -7,7 +7,7 @@ coats, 8-foot versus vaulted versus two-story scaffolding, then an
 asbestos test, containment, and closet ceilings — and shows the margin
 before the price goes out.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/popcorn-ceiling-bid-calculator/
+**Live tool:** https://marisstella.app/popcorn-ceiling-bid-calculator/
 
 **After using this, you can now** send a walk-away popcorn-removal price
 that sees the scrape and the skim, **which used to take** matching a
@@ -122,7 +122,7 @@ promise uptime, backups of anything you type, or that a URL will keep
 working. Do not use this as a system of record. If a tool needs to survive,
 export your inputs and run it yourself.
 
-MIT licensed — see [`LICENSE`](LICENSE).
+FSL-1.1-MIT licensed — see [`LICENSE`](LICENSE).
 
 ## Saving and sharing a bid
 

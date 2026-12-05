@@ -5,7 +5,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2032%2032'%3E%3Crect%20width='32'%20height='32'%20rx='7'%20fill='%23784421'/%3E%3Cpath%20d='M6%2015L16%207l10%208v10H6z'%20fill='%23fff'/%3E%3C/svg%3E">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shed Designer: Free Gable Shed Plans, 3D View and Lumber Cut List</title>
-  <meta name="description" content="Design a gable shed by dragging: get framing plans for the foundation, floor, four walls and roof, a 3D view, a lumber cut sheet using real 2x4 to 2x12 sizes and 8 to 16 ft boards, and a cost estimate. Free, nothing uploaded.">
+  <meta name="description" content="Design a gable shed by dragging: framing plans, a 3D view, a lumber cut sheet in real 2x4 to 2x12 sizes and a cost estimate. Free, nothing uploaded.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Shed Designer: drag out a gable shed, get the plans and the cut list">
   <meta property="og:description" content="Framing plans, a 3D view, a producer cut sheet and a lumber order for an 8x12 (or any size) gable shed. Free, in your browser.">
@@ -33,7 +33,7 @@
     body { max-width: 1280px; margin: auto; padding: 26px 16px 40px; }
     header { max-width: 860px; }
     .eyebrow { color: var(--accent); font-weight: 800; letter-spacing: .12em; font-size: .75rem; margin: 0; text-transform: uppercase; }
-    h1 { font: 800 clamp(2rem, 5.2vw, 3.6rem)/1 Georgia, serif; letter-spacing: -.035em; margin: 8px 0 12px; }
+    h1 { font: 800 clamp(2rem, 5.2vw, 3rem)/1 Georgia, serif; letter-spacing: -.035em; margin: 8px 0 12px; }
     p { line-height: 1.55; }
     section, .panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; box-shadow: 0 8px 24px #3328170b; }
     h2 { margin: 0 0 10px; font-size: 1.1rem; }
@@ -203,7 +203,7 @@
     ol.build ol { margin: 6px 0; padding-left: 22px; line-height: 1.5; }
     ol.build .check { background: #eef5ee; border-radius: 8px; padding: 6px 10px; font-size: .9rem; }
     #option-cards, #simplify-out .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; margin-top: 12px; }
-    #compare-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    #compare-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 14px; }
     .card { border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: #fff; }
     .card.active { border-color: var(--accent2); box-shadow: 0 0 0 2px var(--accent2) inset; }
     .card img, .thumb-wait { width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: 8px; background: #edf1f5; display: grid; place-items: center; color: var(--muted); }
@@ -247,7 +247,7 @@
     .shots figure { margin: 0; scroll-snap-align: start; }
     .shots img, .shots .thumb-wait { width: 100%; height: auto; aspect-ratio: 3 / 2; border-radius: 8px; background: #edf1f5; display: grid; place-items: center; color: var(--muted); }
     .shots figcaption { font-size: .8rem; color: var(--muted); text-align: center; }
-    .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 6px 22px; }
+    .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 6px 22px; }
     .detail-grid h3 { margin: 14px 0 6px; font-size: 1rem; }
     .detail-grid h4 { margin: 10px 0 4px; font-size: .92rem; }
     .facts { margin: 0; display: grid; gap: 3px; font-size: .88rem; }
@@ -351,6 +351,23 @@
   </style>
 
 <style>@media (prefers-reduced-motion: reduce){*,*::before,*::after{transition:none!important;animation:none!important}}</style>
+<!-- The ready-design strip is filled by app.mjs, 641 px tall at every width (fixed-width cards); empty at first paint it pushed the editor down: CLS 0.236 at 1,280 px. Hold most of its height until the module has run (docs/reports/polish-2026-11-13-late-reveal.md). -->
+<!-- late-reveal:start --><style>@media (scripting:enabled){html:not(.pf-rows-ready) #starts .pick-list:empty{min-height:620px}}</style><script>document.addEventListener('DOMContentLoaded',()=>document.documentElement.classList.add('pf-rows-ready'))</script><!-- late-reveal:end -->
+  <!-- select-track:start -->
+  <style>
+    /* A grid whose longest drop-down choice is wider than its column gets columns wide enough for
+       it, so the choice reads in full instead of being cut under the arrow. Written by
+       platform/pages/select-track.mjs (docs/reports/polish-2026-11-14-select-track.md); re-run it
+       after changing the options. */
+    @media (min-width: 460px) { div.fields:has(#style) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 494px), 1fr)); } }
+    @media (min-width: 460px) { div.fields:has(#roofType) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 322px), 1fr)); } }
+    @media (min-width: 460px) { div.fields:has(#floor) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 505px), 1fr)); } }
+    @media (min-width: 460px) { div.fields:has(#northDeg) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 197px), 1fr)); } }
+    @media (min-width: 460px) { div.fields:has(#sidingType) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 582px), 1fr)); } }
+    @media (min-width: 460px) { div.fields:has(#maxHaulFt) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 264px), 1fr)); } }
+    @media (min-width: 440px) { div.fields:has(#quote-store) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 286px), 1fr)); } }
+  </style>
+  <!-- select-track:end -->
 </head>
 <body>
   <header>
@@ -419,7 +436,7 @@
       <section aria-labelledby="plan-h">
         <h2 id="plan-h">Plan: drag to design</h2>
         <svg id="plan" class="edit" role="group" aria-label="Plan view of the shed. Orange handles resize it; doors and windows can be dragged along or between walls."></svg>
-        <p class="hint">Drag the orange handles to resize (6" steps). Drag a door (brown) or window (blue) along a wall, or onto another wall. The ridge runs left to right; front is at the bottom.</p>
+        <p class="hint">Drag the orange handles to resize (6" steps). Drag a door (brown) or window (blue) along a wall, or onto another wall. Front is at the bottom, and the words across the floor say where the ridge, or a lean-to's slope, runs.</p>
       </section>
       <section aria-labelledby="end-h">
         <h2 id="end-h">End view: wall height, pitch, overhang</h2>
@@ -434,10 +451,11 @@
       <div class="toolrow">
         <button type="button" class="btn" id="presentation" aria-pressed="false">Presentation</button>
         <button type="button" class="btn" id="save-picture">Save picture</button>
+        <button type="button" class="btn" id="save-model" title="Every board as its own named piece, at full size in metres, for Blender, Windows 3D Viewer or any glTF viewer">3D model (.glb)</button>
         <button type="button" class="btn" id="framing-only">Framing only</button>
         <button type="button" class="btn" id="finished">Finished</button>
         <button type="button" class="btn" id="view-front">Front</button>
-        <button type="button" class="btn" id="view-side">Gable end</button>
+        <button type="button" class="btn" id="view-side">End</button>
         <button type="button" class="btn" id="view-top">Top</button>
         <button type="button" class="btn" id="view-inside">Look inside</button>
         <button type="button" class="btn" id="view-reset">Reset</button>
@@ -731,12 +749,12 @@
     <details><summary>Is the design checked for strength or against building code?</summary><p>Not by an engineer. The Structure tab runs allowable-stress (NDS) checks on the floor joists, rafters, ridge beam and posts, headers and wall studs under the snow and wind loads you set, the kind of check a span table encodes. It also checks the skids between blocks and the blocks' pressure on the soil, the rafter ties against wind uplift, the walls against racking, and that every piece bears on what is under it; the tests check that no piece floats or overlaps another. It works out whether the wind would tip the shed and what anchors would hold it, but does not check hold-downs, the anchors themselves, or your local code. Many places need a permit for a shed over a certain size; ask your building department.</p></details>
     <details><summary>Can I open the plans in CAD?</summary><p>Yes. Each sheet downloads as DXF (full size, in inches, with layers for framing, outlines, hidden lines, openings, dimensions and text) or SVG, and the whole set prints from the browser.</p></details>
     <details><summary>Is my design uploaded anywhere?</summary><p>No. Everything runs in your browser. Your designs are saved in this browser's local storage so they are there next time (you can turn that off), and a shared link carries the design inside the link itself.</p></details>
-    <p>More: <a href="shed-plans-with-cut-list.html">how much lumber an 8x12 shed takes, worked through</a>, and <a href="shed-lumber-list-by-size.html">the lumber list for 12 other sizes</a>. Related free tools: <a href="../cut-list-optimizer/">Cut List Optimizer</a> for any list of boards or sheets, <a href="../wall-framing-takeoff/">Wall Framing Takeoff</a> for a whole house, and <a href="../shed-install-bid-calculator/">Shed Install Bid Calculator</a> if you install sheds for a living.</p>
+    <p>More: <a href="shed-plans-with-cut-list.html">how much lumber an 8x12 shed takes, worked through</a>, and <a href="shed-lumber-list-by-size.html">the lumber list for 12 other sizes</a>. Related free tools: <a href="../cut-list-optimizer/">Cut List Optimizer</a> for any list of boards or sheets, <a href="../wall-framing-takeoff/">Wall Framing Takeoff</a> for a whole house, <a href="../continuous-beam-calculator/">Continuous Beam Calculator</a> for a beam over several posts, <a href="../roof-snow-load-calculator/">Roof Snow Load Calculator</a> for the roof snow load to type in above, from your ground snow load, and <a href="../shed-install-bid-calculator/">Shed Install Bid Calculator</a> if you install sheds for a living. Builders: <a href="branded-shed-plan-pack-for-builders.html">print the plans on your own letterhead</a> (<a href="sample-build-pack.html">sample build pack</a>).</p>
   </section>
 
   <section class="card" id="pack-card" aria-labelledby="h-pack" hidden>
     <h2 id="h-pack">Branded shed build pack</h2>
-    <p class="muted">For builders, shed sellers and kit makers: this design on your own letterhead, with a cover (your name, logo and contact), the four elevations, the roof plan, the shopping list and the build steps, as one document to print or save as PDF for your customer. Unlock it with a licence key. The code is MIT, so the key is an honest-buyer convenience, not copy protection; the designer, plans, cut sheet, shopping list, instructions and HOA packet all stay free. Refunds: within 30 days of purchase on request to the address on your receipt (the seller of record handles payment, tax and refunds). Nothing you type is uploaded; only the key is sent to the licence server.</p>
+    <p class="muted">For builders, shed sellers and kit makers: this design on your own letterhead, with a cover (your name, logo and contact), the four elevations, the roof plan, the shopping list and the build steps, as one document to print or save as PDF for your customer. Unlock it with a licence key. The code is all rights reserved, so the key is an honest-buyer convenience, not copy protection; the designer, plans, cut sheet, shopping list, instructions and HOA packet all stay free. Refunds: within 30 days of purchase on request to the address on your receipt (the seller of record handles payment, tax and refunds). Nothing you type is uploaded; only the key is sent to the licence server.</p>
     <p id="pack-buy-row" hidden><a id="pack-buy" class="btn primary" rel="noopener" target="_blank">Buy a licence key</a></p>
     <p><label>Licence key <input id="pack-key" aria-label="Licence key" style="width:18em" autocomplete="off"></label> <button type="button" class="btn" id="pack-check">Check key</button> <span id="pack-state" role="status"></span></p>
     <div id="pack-fields" hidden>
@@ -753,7 +771,7 @@
     <p><label class="check"><input id="optout" type="checkbox"> Do not keep anonymous local usage counts</label></p>
     <p><strong>No warranty.</strong> This tool is provided free and as-is, without warranty of any kind, express or implied. It is not engineering, construction, building-code or legal advice, and it does not replace a qualified professional or your building department. <strong>You are responsible for reviewing and verifying its output before relying on it</strong>, including every dimension, size and quantity, and for permits and inspections. To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from its use.</p>
     <p><strong>Privacy.</strong> Everything runs in your browser. Your designs are never uploaded, and there are no accounts, tracking cookies or analytics vendor. Your designs and prices are kept in this browser's local storage (untick the box above to stop), and we count anonymous events on this device only (which features get used, nothing about who used them); tick the other box to turn that off and clear them.</p>
-    <p>Open source under the MIT license. <a href="https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/shed-designer">Source and README</a>. If it saved you a trip to the yard, <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> or <a href="https://buymeacoffee.com/duncanhaywood">Buy Me a Coffee</a> are optional and never change what the tool does.</p>
+    <p>Source visible under an all-rights-reserved notice. <a href="https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/shed-designer">Source and README</a>. If it saved you a trip to the yard, <a href="https://github.com/sponsors/Duncan-Haywood">GitHub Sponsors</a> or <a href="https://buymeacoffee.com/duncanhaywood">Buy Me a Coffee</a> are optional and never change what the tool does.</p>
   </footer>
   <script type="module" src="./app.mjs"></script>
 </body>

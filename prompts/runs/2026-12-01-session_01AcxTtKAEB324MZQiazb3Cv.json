@@ -1,0 +1,416 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01AcxTtKAEB324MZQiazb3Cv",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T21:26:43Z",
+  "ended": "2026-12-01T21:28:59Z",
+  "wall_minutes": 5.45,
+  "tokens_in": 3369993,
+  "tokens_out": 14496,
+  "cost_usd": 1.5308,
+  "tool_calls": 45,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21177",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "Step 1 says to pick a target with --fresh, but finding unmutated files in a busy venture (payapps had 7 red-team claims today) took a hand grep over prompts/runs/*.json; a `targets --fresh --under <dir>` listing with suite times would have saved the step."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new blog post: a red-team fix to an internal paste parser has nothing new for a reader, and posts are consolidated now.",
+      "did": "Wrote the defect and catch rates into the PR body and this record instead.",
+      "result": "No post in this PR."
+    },
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "Step 4b (automated guard): this defect class (a paste parser that silently drops a row) had no other instance in payapps (grep for the same header heuristic found none), so a lint would have guarded nothing.",
+      "did": "Added regression tests in the existing suite.",
+      "result": "The tests run in ventures-tests on every PR."
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: 13 alerts, all claimed (exit 3). Ideas inbox empty. Routed by draw to redteam. Targets chosen from bet #1 (payapps): job-cost.ts and cost-type-budget.ts had never been campaign targets. Verification: payapps vitest unit suite, 226 files, 2325 passed, 5 skipped; biome clean.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/job-cost.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/job-cost.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 42210787,
+        "commit": "f6c7c5ce9",
+        "sites": 225,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-cost.ts",
+            "line": 238,
+            "col": 15,
+            "operator": "lt-to-le",
+            "before": "const an = n < 0n ? -n : n;",
+            "after": "const an = n <= 0n ? -n : n;",
+            "line_text": "  const an = n < 0n ? -n : n;",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "n <= 0n vs n < 0n differs only at n == 0n, and -0n === 0n for BigInt (no negative zero), so the absolute value is identical."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-cost.ts",
+            "line": 245,
+            "col": 6,
+            "operator": "eq-flip",
+            "before": "den === 0 ? null : mulDivRound(num, BPS, den);",
+            "after": "den !== 0 ? null : mulDivRound(num, BPS, den);",
+            "line_text": "  den === 0 ? null : mulDivRound(num, BPS, den);",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-cost.ts",
+            "line": 333,
+            "col": 55,
+            "operator": "neq-flip",
+            "before": "if (!hasBudget && !hasCtc && l.scheduledValueCents !== 0) missing.push(l.sovLineId);",
+            "after": "if (!hasBudget && !hasCtc && l.scheduledValueCents === 0) missing.push(l.sovLineId);",
+            "line_text": "    if (!hasBudget && !hasCtc && l.scheduledValueCents !== 0) missing.push(l.sovLineId);",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-cost.ts",
+            "line": 348,
+            "col": 12,
+            "operator": "max-to-min",
+            "before": "eac = Math.max(l.budgetCents as number, cost);",
+            "after": "eac = Math.min(l.budgetCents as number, cost);",
+            "line_text": "      eac = Math.max(l.budgetCents as number, cost);",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-cost.ts",
+            "line": 359,
+            "col": 12,
+            "operator": "neq-flip",
+            "before": "if (eac !== null && open > 0 && cost + open > eac) {",
+            "after": "if (eac === null && open > 0 && cost + open > eac) {",
+            "line_text": "    if (eac !== null && open > 0 && cost + open > eac) {",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-cost.ts",
+            "line": 359,
+            "col": 48,
+            "operator": "gt-to-ge",
+            "before": "if (eac !== null && open > 0 && cost + open > eac) {",
+            "after": "if (eac !== null && open > 0 && cost + open >= eac) {",
+            "line_text": "    if (eac !== null && open > 0 && cost + open > eac) {",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "cost + open equal to the budget exactly: new test expects budget basis and no committed_over_estimate_line warning."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-cost.ts",
+            "line": 371,
+            "col": 31,
+            "operator": "and-to-or",
+            "before": "const vsBudget = hasBudget && eac !== null ? eac - (l.budgetCents as number) : null;",
+            "after": "const vsBudget = hasBudget || eac !== null ? eac - (l.budgetCents as number) : null;",
+            "line_text": "    const vsBudget = hasBudget && eac !== null ? eac - (l.budgetCents as number) : null;",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-cost.ts",
+            "line": 450,
+            "col": 22,
+            "operator": "and-to-or",
+            "before": "if (costAfter !== 0 && input.asOf !== null) {",
+            "after": "if (costAfter !== 0 || input.asOf !== null) {",
+            "line_text": "  if (costAfter !== 0 && input.asOf !== null) {",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-cost.ts",
+            "line": 458,
+            "col": 35,
+            "operator": "gt-to-ge",
+            "before": "if (st && st.overInvoicedCents > 0 && !st.afterAsOf) {",
+            "after": "if (st && st.overInvoicedCents >= 0 && !st.afterAsOf) {",
+            "line_text": "    if (st && st.overInvoicedCents > 0 && !st.afterAsOf) {",
+            "caught": false,
+            "seconds": 0.6,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "commitment invoiced to exactly its amount: new test expects no commitment_over_invoiced issue."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/job-cost.ts",
+            "line": 553,
+            "col": 87,
+            "operator": "neq-flip",
+            "before": "if (date.getUTCFullYear() !== y || date.getUTCMonth() !== m - 1 || date.getUTCDate() !== d) {",
+            "after": "if (date.getUTCFullYear() !== y || date.getUTCMonth() !== m - 1 || date.getUTCDate() === d) {",
+            "line_text": "  if (date.getUTCFullYear() !== y || date.getUTCMonth() !== m - 1 || date.getUTCDate() !== d) {",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/cost-type-budget.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/cost-type-budget.test.ts test/unit/cost-type-budgets-ui.test.tsx  (in ventures/payapps/apps/payapps)",
+        "seed": 1067925918,
+        "commit": "f6c7c5ce9",
+        "sites": 43,
+        "baseline_seconds": 1.1,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/cost-type-budget.ts",
+            "line": 100,
+            "col": 65,
+            "operator": "const-plus-one",
+            "before": "s ? COST_CATEGORIES.reduce((sum, c) => sum + (s[c] ?? 0), 0) : 0;",
+            "after": "s ? COST_CATEGORIES.reduce((sum, c) => sum + (s[c] ?? 0), 0) : 1;",
+            "line_text": "  s ? COST_CATEGORIES.reduce((sum, c) => sum + (s[c] ?? 0), 0) : 0;",
+            "caught": false,
+            "seconds": 1.0,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "splitSum(null/undefined/{}) now asserted 0; a split-less line would otherwise show splitCents 1."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/cost-type-budget.ts",
+            "line": 107,
+            "col": 28,
+            "operator": "and-to-or",
+            "before": "if (input.asOf !== null && e.incurredOn > input.asOf) continue;",
+            "after": "if (input.asOf !== null || e.incurredOn > input.asOf) continue;",
+            "line_text": "    if (input.asOf !== null && e.incurredOn > input.asOf) continue;",
+            "caught": true,
+            "seconds": 0.9,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/cost-type-budget.ts",
+            "line": 124,
+            "col": 23,
+            "operator": "const-plus-one",
+            "before": "let splitLineCount = 0;",
+            "after": "let splitLineCount = 1;",
+            "line_text": "  let splitLineCount = 0;",
+            "caught": true,
+            "seconds": 1.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/cost-type-budget.ts",
+            "line": 132,
+            "col": 17,
+            "operator": "eq-flip",
+            "before": "if (budget === 0 && c2d === 0) continue;",
+            "after": "if (budget !== 0 && c2d === 0) continue;",
+            "line_text": "      if (budget === 0 && c2d === 0) continue;",
+            "caught": true,
+            "seconds": 1.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/cost-type-budget.ts",
+            "line": 157,
+            "col": 64,
+            "operator": "false-to-true",
+            "before": "rows: split ? rows : rows.map((r) => ({ ...r, overBudget: false })),",
+            "after": "rows: split ? rows : rows.map((r) => ({ ...r, overBudget: true })),",
+            "line_text": "      rows: split ? rows : rows.map((r) => ({ ...r, overBudget: false })),",
+            "caught": true,
+            "seconds": 1.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/cost-type-budget.ts",
+            "line": 160,
+            "col": 81,
+            "operator": "minus-to-plus",
+            "before": "split && l.budgetCents !== null && l.budgetCents !== sum ? l.budgetCents - sum : null,",
+            "after": "split && l.budgetCents !== null && l.budgetCents !== sum ? l.budgetCents + sum : null,",
+            "line_text": "        split && l.budgetCents !== null && l.budgetCents !== sum ? l.budgetCents - sum : null,",
+            "caught": true,
+            "seconds": 1.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/cost-type-budget.ts",
+            "line": 163,
+            "col": 62,
+            "operator": "neq-flip",
+            "before": "const totals = COST_CATEGORIES.filter((c) => totalBudget[c] !== 0 || totalCost[c] !== 0).map(",
+            "after": "const totals = COST_CATEGORIES.filter((c) => totalBudget[c] === 0 || totalCost[c] !== 0).map(",
+            "line_text": "  const totals = COST_CATEGORIES.filter((c) => totalBudget[c] !== 0 || totalCost[c] !== 0).map(",
+            "caught": true,
+            "seconds": 1.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/cost-type-budget.ts",
+            "line": 163,
+            "col": 68,
+            "operator": "or-to-and",
+            "before": "const totals = COST_CATEGORIES.filter((c) => totalBudget[c] !== 0 || totalCost[c] !== 0).map(",
+            "after": "const totals = COST_CATEGORIES.filter((c) => totalBudget[c] !== 0 && totalCost[c] !== 0).map(",
+            "line_text": "  const totals = COST_CATEGORIES.filter((c) => totalBudget[c] !== 0 || totalCost[c] !== 0).map(",
+            "caught": true,
+            "seconds": 1.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/payapps/apps/payapps/src/shared/job-cost.ts",
+        "issue": "parseCostPaste took any first row whose date cell held letters for a header and dropped it with no error, so pasting 'Oct 5 2026<TAB>1200<TAB>labor' then a valid ISO row imported only the second row and silently lost a $1,200 cost (a single such row gave 0 rows, 0 errors). Now a first row is a header only when its amount cell is not an amount either; otherwise it is reported as an unreadable date.",
+        "patched": true
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "900abd24-373e-5ddf-8def-cf4cd209649a",
+    "transcripts": 1,
+    "first": "2026-12-01T21:26:43Z",
+    "last": "2026-12-01T21:32:10Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 42,
+        "input": 81,
+        "output": 14496,
+        "thinking": 2921,
+        "cache_read": 3297278,
+        "cache_write_5m": 0,
+        "cache_write_1h": 72634,
+        "api_equivalent_usd": 1.5308,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 42,
+      "input": 81,
+      "output": 14496,
+      "thinking": 2921,
+      "cache_read": 3297278,
+      "cache_write_5m": 0,
+      "cache_write_1h": 72634,
+      "api_equivalent_usd": 1.5308,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 45,
+    "tools": {
+      "Bash": 44,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.45,
+      "active_minutes": 5.45,
+      "model_minutes": 3.07,
+      "tool_minutes": 2.38,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "two mutation campaigns, triage, three guard tests, one parser defect reproduced and fixed",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 196.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

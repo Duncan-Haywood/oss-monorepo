@@ -8,7 +8,7 @@ deposit, splits a payout that straddles a month end into one journal per month, 
 a Shopify clearing account. Rows no rule recognises are journalled to an uncategorised account
 rather than dropped. The export is read locally and never uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/shopify-payout-to-journal/
+**Live tool:** https://marisstella.app/shopify-payout-to-journal/
 
 ## Run it
 
@@ -31,7 +31,7 @@ node --test ventures/shopify-payout-to-journal/
 
 ## License
 
-MIT. See `LICENSE`.
+FSL-1.1-MIT. See `LICENSE`.
 
 ## No warranty
 

@@ -14,6 +14,14 @@ to us.**
 
 ## 1. Pick the niche before you pick the product
 
+**Start from the ranked bets (2026-11-24).** The owner set the aim: paid
+vertical software for small and medium businesses, chosen by promise rather
+than by how much already exists (`prompts/goals.md`, "Where effort goes").
+[`portfolio/monetization/bets.md`](portfolio/monetization/bets.md) holds the
+ranked customers and wedges with sourced evidence; build for one of them, or
+add a new one there with evidence first. The four questions below are how
+that file was scored, and how to argue a change to it.
+
 Most failures here were failures of aim, not of code. Narrow beats broad, and
 narrow-with-money beats narrow-and-interesting.
 
@@ -30,8 +38,8 @@ Where to find them: places where a rule changed and nobody has shipped the
 boring tool for it yet (a new reporting requirement, a deprecated format, a
 platform migration); trades where the money is real and the software is
 spreadsheets; and the long tail of "I do this manually every week" posts.
-`portfolio/pipeline/` already holds screened candidates with `build-now`
-verdicts — start there before inventing a new one.
+`portfolio/pipeline/` holds older screened candidates with `build-now`
+verdicts; they come after the ranked bets.
 
 **The value test:** finish this sentence in the product's own README — *"After
 using this, you can now ___ , which used to take ___ ."* If you can't, the aim
@@ -39,7 +47,18 @@ is wrong, and no amount of code fixes it. The strongest version of that sentence
 ends in the user earning more: a job they can now bid on, an invoice they can
 now issue, a client they can now keep.
 
-## 2. Choose the shape that fits the user; keep our cost per user at zero
+## 2. Choose the shape that gives the user the most value
+
+**Updated 2026-11-24** (owner: move away from "the stupid static page
+requirement and over emphasis on free and privacy and no accounts to
+generally giving max value to the user"; `prompts/goals.md`, "North star").
+Build the best product for the user and one people will pay for. Accounts,
+saved work, hosted features and paid tiers are normal tools here. Per-user
+costs are fine in a paid product whose price covers them, on infrastructure
+the owner has set up. Agents never open accounts or start paid spend
+themselves. Where the older text in this section reads stricter than that,
+this note wins.
+
 
 **A menu, not a ranking.** There is no static-only, static-first or
 browser-only rule; where a product runs is the agent's and the project's
@@ -74,14 +93,23 @@ reproduce in one reply and a maths graduate can't follow at a glance.
    user runs locally, with the no-SLA clause in §5b. Details:
    [`portfolio/hosting/README.md`](portfolio/hosting/README.md).
 
-The hard line is the owner's money: no per-user paid API on our account and no
-per-user database or server we pay for (`goals.md`, Guardrails). Defaults that
-keep it easy: no per-user human step, and no account system unless the product
-needs one (then prefer "bring your own GitHub login" over storing credentials). GitHub Pages hosts our web surfaces
+The hard line is the owner's money: agents never open an account, add a card
+or start paid spend (`goals.md`, Guardrails). Per-user API, database or server
+costs are fine in a paid product priced to cover them, once the owner has set
+up the account. Until then, the hosted path ships ready to switch on, with a
+self-run or bring-your-own-key path beside it. Accounts are fine wherever they
+make the product better (saved work, sync, teams, a subscription). GitHub Pages hosts our web surfaces
 at $0; another host (Cloudflare, Vercel) means an account only the owner can
 open, so it needs a stated reason Pages cannot meet.
 
 ### Rule of thumb: anyone can deploy it themselves (owner, 2026-10-15)
+
+**Superseded 2026-11-24: hosted by default, self-deploy only on request.** The
+owner: "i think the free tools and self host we can move away from. i think hosted saas generally simplifies and is actually better value for most customers unless there is a speciifc request otherwise". Earlier the same day: "I think the hosted saas for them is better for business. I am happy to give away value but I'm not running a charity primarily. giving away value is good to do"**).**  Products and
+free tools are hosted on the owner's infrastructure, and products are sold
+through Paddle by subscription or one-off licence. Build the self-deploy
+flow described below only when a specific request asks for it, or as a paid
+self-hosted tier that buyers want.
 
 Build every app so that a stranger can run their own copy of it, in their own
 cloud account, without us. That lets other people set up businesses from
@@ -91,7 +119,7 @@ feature that exists yet.
 
 The model here is that we don't host anything. Each app is an open-source
 business that anyone can host in one click. The code is already MIT, at the
-root and in all <!-- count:ventures -->1,331<!-- /count --> ventures. MIT lets anyone copy, modify, host and sell
+root and in all <!-- count:ventures -->1,453<!-- /count --> ventures. MIT lets anyone copy, modify, host and sell
 it, so no license change is needed. The deployer keeps the copyright notice,
 and the license's no-warranty clause protects us. Whoever clicks Deploy
 becomes the operator of their copy. They are responsible for its domain,
@@ -202,6 +230,14 @@ One session should produce something usable. Concretely:
   well, beats five half-workflows.
 - **Traditional software first.** Deterministic code is testable, fast, cheap,
   and doesn't hallucinate. Reach for a model when the model *is* the feature.
+- **The cheapest model that does the job correctly** (owner, 2026-11-24: "use
+  the cheapest model that does the job correctly ... no need to use opus for a
+  haiku task"). Start each model purpose on the cheapest current model (Haiku),
+  and move that purpose up to Sonnet or Opus only when the product's evals show
+  the cheaper one getting it wrong; write down the purpose and the failing case.
+  This is what keeps paid plans above the 40% margin floor
+  (`portfolio/monetization/mrr.yaml`): Grant Autopilot's drafts went from about
+  $1.30 each on Opus to about $0.03 on Haiku.
 - **Tests where they protect the user-visible behaviour**, not for coverage.
   The venture's existing test command is the bar — run it.
 - **Run the product itself**, not just its tests. Open the page, run the CLI,
@@ -355,7 +391,8 @@ or `localStorage` entry a feature needs is fine, and is named here; an
 identifier used for analytics needs consent from EU/UK visitors first;
 accounts, email sign-ups, server logs and server-side features are fine with a
 lawful basis and a notice that says what, why, who receives it and how long it
-is kept. If everything is client-side, say so. It is a feature:
+is kept. If everything is client-side, say so; it is a fact to state, not a design
+goal (owner, 2026-11-24). For example:
 
 > Everything runs in your browser. Your data is never uploaded, and we don't
 > have accounts, tracking cookies, or an analytics vendor. We count anonymous
@@ -445,7 +482,7 @@ not just the disclaimer in §5b.
    rather than a fact sheet is a defamation and false-advertising exposure
    for a page that costs nothing to make safe instead.
 
-## 6. Money: the deployer's keys, never the owner's
+## 6. Money: the deployer's keys, and the owner's checkout link
 
 Payment code is allowed (the owner, 2026-10-15: "I think payment is okay I just
 don't want mine. if other people want to fork and put their payment in it's
@@ -461,8 +498,15 @@ okay with me"). Build it so that:
 - the README says plainly that whoever turns payments on is the merchant,
   with that role's tax, refund and dispute duties.
 
-The owner's own instances (the GitHub Pages site) take donations only: the
-GitHub Sponsors link below, and the one approved Buy Me a Coffee link.
+The owner's own instances (marisstella.app) may also sell through the
+owner's merchant-of-record hosted checkout (owner, 2026-10-31: "merchant of
+record sounds fine to me"). Only the checkout link reaches the site, injected
+at build time from owner-only config, never committed, so the
+`check_payment_keys.py` rule above still holds and forks still pay nobody.
+The owner opens and holds the account; no merchant key goes anywhere an agent
+or a workflow can reach (`prompts/goals.md`, "Payments: the owner's merchant of record, never a key";
+`docs/reports/2026-10-30-billing-plan.md`). Donations stay too: the GitHub
+Sponsors link below, and the one approved Buy Me a Coffee link.
 
 **Two separate things exist here — keep them apart:**
 
@@ -512,9 +556,10 @@ No third-party donation links (one owner-approved exception: a plain link to
 `https://buymeacoffee.com/duncanhaywood`; see §2's self-deploy rule), and never in front of a feature — a donation
 prompt lives in the README and the footer, nowhere a user has to pass through.
 
-What "free for now" is buying: usage data, which is the only evidence we have
-about which product deserves more time. Design so that turning payment on later
-is a change of who holds the key or a hosted tier — not a rewrite.
+Free is for lead magnets and what is already promised as free. Products with
+depth carry a paid tier aimed at the $10k MRR goal (`prompts/goals.md`, "North
+star"), built so it ships dark until the owner's checkout link is set. Design
+it so that turning payment on is a config change, not a rewrite.
 
 ## 7. Definition of done
 
@@ -546,6 +591,22 @@ Ship when every line is true:
       offline copy).
 - [ ] Discoverability checklist above is done.
 - [ ] The venture's tests and linter pass, and you ran the product itself.
+- [ ] **The rules come from a named source, and one test pins it.** The
+      README's "Spec sources" line names the professional who would sign the
+      tool off and the standard, publication or rate card its rules follow,
+      and at least one test checks a headline output against a worked
+      example from that source (or a hand calculation shown in the test),
+      not against the code's own output. In venture audits a departure
+      from the practitioner's rule (`domain-rule`) is the defect auditors
+      name most (126 since 2026-11-11), and 209 of 657 outputs they
+      recomputed from an outside source did not match
+      ([reflection 2](portfolio/quality/reflections/2026-11-17-the-fix-loop-is-open.md)).
+- [ ] **Seed one bug before you merge.** Change one comparison or constant
+      in the core calculation and check that a test fails:
+      `python3 platform/ci/quality_mutate.py <file> --old "<text>" --new "<text>" -- <test command>`
+      (it works on a private copy). If the mutant survives, add the test that
+      kills it. Only 342 of the 647 bugs auditors seeded in venture code
+      failed a test, so nearly half would have shipped unnoticed.
 - [ ] The §5b **no-warranty** clause is on every page the venture publishes,
       and any `vs-<competitor>.html` page carries the §5f **not-affiliated**
       disclaimer — `node platform/pages/clauses.mjs <slug>` checks both (the
@@ -561,6 +622,17 @@ Ship when every line is true:
       commit** with `python3 platform/ci/publish_surface.py --write`, and say
       in the PR what it can publish (`none` for a test-only workflow);
       `--check` fails until the snapshot names it, by design.
+- [ ] `node platform/pages/register-tool.mjs <slug>` (about 10 s, once the
+      page exists): adds the launch date and opt-out switch line, names
+      the missing sibling link and the CSV-guard and row-spread hits for
+      this slug; `--research` for a research-algorithm tool.
+- [ ] `node platform/pages/venture-preflight.mjs <slug>` is clean (add
+      `--skip-build` for the pass of about a minute and a half). It runs the repository-wide
+      gates a new venture trips in CI that its own tests cannot see:
+      `launched.json`, the hand-written counts (the opt-out switch count
+      among them), `inherited_keys.py`, the build.mjs section and trades
+      sub-group, post front matter, the site's source-scan tests
+      (visible FAQ, schema, siblings) and the full build with `check.mjs`.
 - [ ] CI green, merged, one ledger line in `portfolio/ledger/YYYY-MM.yaml`.
 - [ ] A stranger can reach it without cloning this repo — a public URL or an
       install command. Merged-to-`main` is not deployed. Static products go

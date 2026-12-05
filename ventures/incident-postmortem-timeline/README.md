@@ -7,7 +7,7 @@ Markdown. Phases are inferred from plain wording ("alert fired", "rolled back",
 "incident closed") or tagged explicitly with `start:`, `detected:`, `ack:`,
 `mitigated:`, `resolved:`.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/incident-postmortem-timeline/
+**Live tool:** https://marisstella.app/incident-postmortem-timeline/
 
 [`index.html`](index.html) runs it in a browser; nothing is uploaded and the page
 makes no network requests.
@@ -39,4 +39,4 @@ review. Not professional advice. No warranty.
 node --test
 ```
 
-MIT licensed. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.
+FSL-1.1-MIT licensed. Support is optional: <https://github.com/sponsors/Duncan-Haywood>.

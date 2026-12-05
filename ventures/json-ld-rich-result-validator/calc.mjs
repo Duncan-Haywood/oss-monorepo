@@ -40,7 +40,7 @@ export function extractJsonLd(input) {
   let m, i = 0;
   while ((m = re.exec(text))) {
     i += 1;
-    const body = m[1].replace(/^\s*<!--/, "").replace(/-->\s*$/, "").trim();
+    const body = m[1].replace(/^\s*<!--/, "").replace(/--!?>\s*$/, "").trim();
     if (!body) { problems.push({ level: "error", path: `block ${i}`, message: "Empty JSON-LD script block." }); continue; }
     try { blocks.push(JSON.parse(body)); } catch (e) { problems.push({ level: "error", path: `block ${i}`, message: `Invalid JSON: ${e.message}. Google ignores a block that does not parse (check for trailing commas and unescaped quotes).` }); }
   }
@@ -207,8 +207,11 @@ const RULES = {
   },
   SoftwareApplication(n, f) {
     need(f, n, "name", "error");
-    const hasOne = ["offers", "aggregateRating", "review"].some((k) => !blank(n[k]));
-    if (!hasOne) f.push({ level: "error", path: "offers", message: 'Needs "offers" (price, 0 if free) or "aggregateRating" / "review" to qualify.' });
+    // Google's Software App rich result needs offers.price (0 if free) AND
+    // aggregateRating or review; either one alone is not eligible.
+    if (blank(n.offers)) f.push({ level: "error", path: "offers", message: 'Needs "offers" with "price" (0 if free) to qualify.' });
+    else if (!arr(n.offers).some((o) => o && typeof o === "object" && !blank(o.price))) f.push({ level: "error", path: "offers.price", message: 'Needs "offers.price" (0 if free) to qualify.' });
+    if (blank(n.aggregateRating) && blank(n.review)) f.push({ level: "error", path: "aggregateRating", message: 'Needs "aggregateRating" or "review" as well as "offers" to qualify.' });
     offerChecks(f, n.offers, "offers"); need(f, n, "applicationCategory", "warning"); need(f, n, "operatingSystem", "warning");
     if (n.aggregateRating) { need(f, n.aggregateRating, "ratingValue", "error"); if (blank(n.aggregateRating.ratingCount) && blank(n.aggregateRating.reviewCount)) f.push({ level: "error", path: "aggregateRating.ratingCount", message: 'aggregateRating needs "ratingCount" or "reviewCount".' }); }
   },
@@ -260,7 +263,9 @@ export function validate(input) {
 }
 
 export function reportCsv(res) {
-  const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
+// Formula guard: text starting = + - @ (or tab/CR) would run as a formula in a spreadsheet; prefix an apostrophe (plain numbers such as -12.50 stay numbers).
+const defuse = (s) => (/^[=+\-@\t\r]/.test(s) && !/^[+-]?\d[\d.,]*$/.test(s) ? "'" + s : s);
+  const q = (s) => `"${defuse(String(s)).replace(/"/g, '""')}"`;
   const rows = [["entity", "level", "path", "message"]];
   for (const p of res.problems) rows.push(["(input)", p.level, p.path, p.message]);
   for (const e of res.entities) for (const x of e.findings) rows.push([e.types.join("/") + (e.name ? ` ${e.name}` : ""), x.level, x.path, x.message]);

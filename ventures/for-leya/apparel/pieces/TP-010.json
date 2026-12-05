@@ -1,0 +1,387 @@
+{
+  "id": "TP-010",
+  "name": "High-neck ruffled Victorian-style blouse",
+  "category": "top",
+  "occasion": [
+    "day",
+    "work",
+    "evening"
+  ],
+  "description": "Romantic high-neck blouse in fine cotton batiste with a ruffle-edged stand collar, a pintucked bib and a cascading CF jabot ruffle. Long sleeves are softly gathered at the crown and finish in a buttoned cuff with a ruffle. Closes at the back with a row of small covered buttons and thread loops.",
+  "design_details": [
+    "4.5 cm stand collar with a 3 cm narrow-hemmed ruffle along its top edge",
+    "Front bib with six 3 mm pintucks each side of CF, stopping at the bust",
+    "CF jabot ruffle, 8 cm wide at the neck tapering to 5 cm, double-layer, rolled edges",
+    "Long sleeves with gathered crown (slight lift, not leg-of-mutton), 4 cm cuff and 3.5 cm cuff ruffle",
+    "CB opening to below the waist, 11 self-covered 10 mm buttons with thread or rouleau loops",
+    "French seams throughout; long front and back fisheye darts for a tuck-in fit"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M100 60 C76 48 60 64 62 100 L60 280 L86 284 L106 132 Z\" fill=\"#fff\"/><path d=\"M200 60 C224 48 240 64 238 100 L240 280 L214 284 L194 132 Z\" fill=\"#fff\"/><path d=\"M60 280 L58 306 L86 310 L86 284 Z M240 280 L242 306 L214 310 L214 284 Z\" fill=\"#fff\"/><path d=\"M58 306 q3.5 8 7 0 q3.5 8 7 0 q3.5 8 7 0 q3.5 8 7 0 M214 310 q3.5 8 7 -1 q3.5 8 7 -1 q3.5 8 7 -1 q3.5 8 7 -1\" stroke-width=\"1\"/><path d=\"M74 56 L78 64 M84 54 L86 62 M92 56 L92 64 M226 56 L222 64 M216 54 L214 62 M208 56 L208 64\" stroke-width=\"0.8\"/><path d=\"M132 50 L100 60 L106 132 L108 300 C130 306 170 306 192 300 L194 132 L200 60 L168 50 Z\" fill=\"#fff\"/><path d=\"M132 50 L132 28 C140 30 160 30 168 28 L168 50 C160 53 140 53 132 50 Z\" fill=\"#fff\"/><path d=\"M128 28 q3.0 -8 6 0 q3.0 -8 6 0 q3.0 -8 6 0 q3.0 -8 6 0 q3.0 -8 6 0 q3.0 -8 6 0 q3.0 -8 6 0\" stroke-width=\"1\"/><path d=\"M126 58 L126 160 C138 166 162 166 174 160 L174 58\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M131 58 L131 162 M136 56 L136 164 M141 54 L141 165 M159 54 L159 165 M164 56 L164 164 M169 58 L169 162\" stroke-width=\"0.6\"/><path d=\"M150 52 q9 5.0 0 10 q-9 5.0 0 10 q9 5.0 0 10 q-9 5.0 0 10 q9 5.0 0 10 q-9 5.0 0 10 q9 5.0 0 10 q-9 5.0 0 10 q9 5.0 0 10 q-9 5.0 0 10 q9 5.0 0 10 q-9 5.0 0 10\" stroke-width=\"1\"/><path d=\"M108 296 C130 302 170 302 192 296\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><path d=\"M126 300 L128 220 L130 300 M174 300 L172 220 L170 300\" stroke-width=\"0.8\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M100 60 C76 48 60 64 62 100 L60 280 L86 284 L106 132 Z\" fill=\"#fff\"/><path d=\"M200 60 C224 48 240 64 238 100 L240 280 L214 284 L194 132 Z\" fill=\"#fff\"/><path d=\"M60 280 L58 306 L86 310 L86 284 Z M240 280 L242 306 L214 310 L214 284 Z\" fill=\"#fff\"/><path d=\"M58 306 q3.5 8 7 0 q3.5 8 7 0 q3.5 8 7 0 q3.5 8 7 0 M214 310 q3.5 8 7 -1 q3.5 8 7 -1 q3.5 8 7 -1 q3.5 8 7 -1\" stroke-width=\"1\"/><path d=\"M74 56 L78 64 M84 54 L86 62 M92 56 L92 64 M226 56 L222 64 M216 54 L214 62 M208 56 L208 64\" stroke-width=\"0.8\"/><path d=\"M132 50 L100 60 L106 132 L108 300 C130 306 170 306 192 300 L194 132 L200 60 L168 50 Z\" fill=\"#fff\"/><path d=\"M132 50 L132 28 C140 30 160 30 168 28 L168 50 C160 53 140 53 132 50 Z\" fill=\"#fff\"/><path d=\"M128 28 q3.0 -8 6 0 q3.0 -8 6 0 q3.0 -8 6 0 q3.0 -8 6 0 q3.0 -8 6 0 q3.0 -8 6 0 q3.0 -8 6 0\" stroke-width=\"1\"/><path d=\"M150 28 L150 304\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"36\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"46\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"64\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"84\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"104\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"124\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"144\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"164\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"184\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"204\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"224\" r=\"2.2\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M154 30 L154 230\" stroke-dasharray=\"2 2\" stroke-width=\"0.7\"/><path d=\"M108 296 C130 302 170 302 192 296\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><path d=\"M124 302 L127 190 L130 302 M176 302 L173 190 L170 302\" stroke-width=\"0.8\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M70 120 L70 60 C110 66 190 66 230 60 L230 120 C190 126 110 126 70 120 Z\" fill=\"#fff\"/><path d=\"M64 60 q7.0 -26 14 0 q7.0 -26 14 0 q7.0 -26 14 0 q7.0 -26 14 0 q7.0 -26 14 0 q7.0 -26 14 0 q7.0 -26 14 0 q7.0 -26 14 0 q7.0 -26 14 0 q7.0 -26 14 0 q7.0 -26 14 0 q7.0 -26 14 0\" stroke-width=\"1.2\"/><path d=\"M70 66 C110 72 190 72 230 66\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M70 114 C110 120 190 120 230 114\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M100 150 L100 360 M115 150 L115 360 M130 150 L130 360 M170 150 L170 360 M185 150 L185 360 M200 150 L200 360\" stroke-width=\"0.8\"/><path d=\"M103 150 L103 360 M118 150 L118 360 M133 150 L133 360 M167 150 L167 360 M182 150 L182 360 M197 150 L197 360\" stroke-dasharray=\"2 2\" stroke-width=\"0.6\"/><path d=\"M150 140 q22 10.0 0 20 q-22 10.0 0 20 q22 10.0 0 20 q-22 10.0 0 20 q22 10.0 0 20 q-22 10.0 0 20 q22 10.0 0 20 q-22 10.0 0 20 q22 10.0 0 20 q-22 10.0 0 20 q22 10.0 0 20\" stroke-width=\"1.2\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Cotton batiste / fine voile",
+      "composition": "100% long-staple cotton",
+      "weight": "~70-80 gsm",
+      "width_cm": 145,
+      "consumption": 2.4,
+      "unit": "m",
+      "est_cost_per_unit": [
+        16,
+        32
+      ],
+      "alternatives": [
+        "Silk crepe de chine 14-16 momme (fluid, evening)",
+        "Silk georgette for a softer, sheer evening version (add camisole)",
+        "Cotton-silk voile"
+      ],
+      "notes": "Includes ruffles cut at 2x finished length and the pintuck bib cut oversized then tucked before cutting to shape (~25% extra on the bib)."
+    },
+    {
+      "role": "interfacing",
+      "name": "Silk organza",
+      "composition": "100% silk",
+      "weight": "~35 gsm",
+      "width_cm": 140,
+      "consumption": 0.2,
+      "unit": "m",
+      "est_cost_per_unit": [
+        15,
+        25
+      ],
+      "notes": "Collar stand, cuffs and CB button stand; sew-in, does not show through batiste the way fusibles can."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Covered buttons",
+      "spec": "10 mm self-covered metal-shank button forms",
+      "qty": 15,
+      "placement": "CB (11) and cuffs (2 each)",
+      "est_cost_each": [
+        0.15,
+        0.5
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Fine cotton or polyester Tex 18, colour matched; plus silk buttonhole twist for loops",
+      "qty": 1,
+      "est_cost_each": [
+        2,
+        5
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label, printed care/content label",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Bib",
+      "spec": "Rectangle of batiste tucked first (3 mm pintucks, 8 mm apart), pressed, then the bib pattern placed and cut; stitched to front with a 1 cm French seam."
+    },
+    {
+      "area": "Ruffles",
+      "spec": "Cut on straight grain at 2x finished length, 2 mm hand or machine rolled hem, two rows of gathering, distributed by notches."
+    },
+    {
+      "area": "Collar",
+      "spec": "Stand interfaced with organza, ruffle sandwiched in top edge, inner stand hand-slipped over the neck seam; closes at CB with one button and loop."
+    },
+    {
+      "area": "Body seams",
+      "spec": "Shoulder, side and sleeve seams 1 cm French seams; armhole French seam or bound with self bias."
+    },
+    {
+      "area": "Sleeves and cuffs",
+      "spec": "Crown eased/gathered between notches; continuous-lap placket at wrist; 4 cm cuff with organza, ruffle inserted in lower edge, 2 covered buttons with loops."
+    },
+    {
+      "area": "CB closure",
+      "spec": "Self-faced button stand with organza; 11 buttons spaced ~2 cm; thread-bar loops (or 2 mm rouleau loops) sewn into the facing edge."
+    },
+    {
+      "area": "Hem",
+      "spec": "6 mm double-turned narrow hem."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "2.5 cm below underarm, closed, doubled",
+      "base": 98,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "At narrowest point of darts, doubled",
+      "base": 86,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hem width",
+      "how": "Along hem, doubled",
+      "base": 98,
+      "tol": 1.5,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "CB length",
+      "how": "Neck seam (below collar) to hem",
+      "base": 64,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "E",
+      "name": "Shoulder width",
+      "how": "Shoulder point to shoulder point across back",
+      "base": 37,
+      "tol": 0.7,
+      "grade": 1
+    },
+    {
+      "code": "F",
+      "name": "Sleeve length",
+      "how": "Shoulder point to cuff edge (excluding ruffle)",
+      "base": 60,
+      "tol": 1,
+      "grade": 0.5
+    },
+    {
+      "code": "G",
+      "name": "Collar circumference",
+      "how": "Neck seam of stand, buttoned, button centre to loop end",
+      "base": 37,
+      "tol": 0.5,
+      "grade": 1
+    },
+    {
+      "code": "H",
+      "name": "Collar height",
+      "how": "Stand height at CF, excluding ruffle",
+      "base": 4.5,
+      "tol": 0.2,
+      "grade": 0
+    },
+    {
+      "code": "J",
+      "name": "Cuff circumference",
+      "how": "Buttoned",
+      "base": 18,
+      "tol": 0.5,
+      "grade": 0.5
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "front",
+      "label": "Front treatment",
+      "default": "pintuck_jabot",
+      "choices": [
+        {
+          "id": "pintuck_jabot",
+          "label": "Pintucked bib + jabot (base)"
+        },
+        {
+          "id": "jabot_only",
+          "label": "Jabot ruffle only",
+          "instructions": "Omit pintucked bib; plain front with jabot.",
+          "material_delta": -0.15,
+          "labour_delta_minutes": -60
+        },
+        {
+          "id": "lace_insertion",
+          "label": "Cotton lace insertion bands",
+          "instructions": "Replace pintucks with two 2 cm cotton lace insertion bands each side of CF, joined by rolled whip-stitch; use original or unbranded stock lace only.",
+          "labour_delta_minutes": 45,
+          "cost_delta": [
+            8,
+            25
+          ]
+        }
+      ]
+    },
+    {
+      "id": "collar",
+      "label": "Collar height",
+      "default": "standard",
+      "choices": [
+        {
+          "id": "low",
+          "label": "Low stand 3 cm",
+          "pom_delta": {
+            "H": -1.5
+          }
+        },
+        {
+          "id": "standard",
+          "label": "4.5 cm stand (base)"
+        },
+        {
+          "id": "tall",
+          "label": "Tall stand 6.5 cm",
+          "instructions": "Shape stand to the neck (curved pattern); add two buttons at CB.",
+          "pom_delta": {
+            "H": 2
+          },
+          "labour_delta_minutes": 15
+        }
+      ]
+    },
+    {
+      "id": "sleeve",
+      "label": "Sleeve",
+      "default": "gathered",
+      "choices": [
+        {
+          "id": "gathered",
+          "label": "Gathered crown, buttoned ruffle cuff (base)"
+        },
+        {
+          "id": "mutton",
+          "label": "Leg-of-mutton",
+          "instructions": "Slash-spread upper sleeve +60% above the elbow, fitted forearm with 6-button cuff; crown pleated, small sleeve head roll in organza.",
+          "material_delta": 0.4,
+          "labour_delta_minutes": 45,
+          "cost_delta": [
+            1,
+            3
+          ]
+        },
+        {
+          "id": "three_quarter",
+          "label": "3/4 with ruffle",
+          "instructions": "Shorten to below elbow, gathered into a 2 cm band with an 8 cm ruffle; remove placket and cuff buttons.",
+          "pom_delta": {
+            "F": -18,
+            "J": 8
+          },
+          "material_delta": -0.1,
+          "labour_delta_minutes": -10
+        }
+      ]
+    },
+    {
+      "id": "closure",
+      "label": "Closure",
+      "default": "back_buttons",
+      "choices": [
+        {
+          "id": "back_buttons",
+          "label": "Back covered buttons and loops (base)"
+        },
+        {
+          "id": "hidden_front",
+          "label": "Hidden front placket",
+          "instructions": "Move opening to CF under the jabot with a fly placket and 7 small flat buttons; CB seamless; client can dress unaided.",
+          "labour_delta_minutes": -15
+        }
+      ]
+    },
+    {
+      "id": "lining",
+      "label": "Lining",
+      "default": "none",
+      "choices": [
+        {
+          "id": "none",
+          "label": "Unlined (base)"
+        },
+        {
+          "id": "camisole",
+          "label": "Attached silk camisole",
+          "instructions": "Silk habotai camisole lining attached at armholes and neck seam, for sheer shell fabrics.",
+          "material_delta": 0,
+          "labour_delta_minutes": 45,
+          "cost_delta": [
+            12,
+            22
+          ]
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "White",
+    "Ivory",
+    "Black",
+    "Dusty rose",
+    "Pale grey"
+  ],
+  "mtm_measurements": [
+    "Neck circumference (base of neck)",
+    "Full bust",
+    "Natural waist",
+    "High hip",
+    "Shoulder width across back",
+    "Nape to waist",
+    "Arm length (shoulder point to wrist, arm slightly bent)",
+    "Bicep",
+    "Wrist",
+    "Desired hem length from nape"
+  ],
+  "labour_minutes": [
+    300,
+    420
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Best route: the bib tucking, rolled ruffles and covered-button loops reward handwork. One calico toile for neck, shoulders and sleeve length; collar fitted on the client."
+    },
+    "mtm_factory": {
+      "notes": "Possible at a blouse factory with a pintuck attachment and rolled-hem capability; send a physical approved sample of the ruffle density."
+    },
+    "bulk_factory": {
+      "notes": "Ruffles and pintucks are slow; quote carefully and approve gather density. Loops are often swapped to elastic loop tape in bulk; specify thread or rouleau loops explicitly.",
+      "moq": [
+        40,
+        120
+      ]
+    }
+  },
+  "qc": [
+    "Pintucks parallel, equal width (3 mm +/- 0.5) and symmetric about CF",
+    "Ruffle gathers even, rolled edges continuous with no fraying or skipped stitches",
+    "Collar stand sits upright and smooth, CB closes edge to edge with no gap",
+    "Covered buttons tight, loops fit buttons snugly and are all equal size",
+    "French seams narrow (<6 mm) with no whiskers showing through the batiste",
+    "Measurements within tolerance on POM A-J"
+  ],
+  "care": "Hand wash or machine wash 30 C on delicate in a mesh bag; dry flat or on a hanger; iron ruffles with the tip of the iron while damp.",
+  "labels": "Main woven label (small, soft) at CB neck stand interior; care/content label at left side seam 8 cm above hem.",
+  "packaging": "Hung on a padded hanger with tissue inside the collar and between ruffles; or folded with tissue layers, never pressed flat over the jabot.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "High-neck ruffled blouse with pintucks is a public-domain late-19th-century form. Lace, if used, must be unbranded stock or original; no reproduction of a named designer's lace, embroidery or signature collar."
+  },
+  "open_questions": [
+    "Batiste or silk crepe de chine: sets drape, care and whether a camisole is needed.",
+    "Thread-bar loops versus rouleau loops for the CB closure."
+  ]
+}

@@ -5,7 +5,7 @@ the Repayment Assistance Plan (RAP) and Income-Based Repayment (IBR) each cost**
 amount forgiven, tax on the forgiven amount and net cost - with a PSLF mode and a sensitivity grid for income
 growth. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/student-loan-rap-ibr-standard-calculator/
+**Live tool:** https://marisstella.app/student-loan-rap-ibr-standard-calculator/
 
 After using this, you can **pick a repayment plan on the numbers** instead of on a servicer's one-plan estimate.
 
@@ -42,5 +42,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).

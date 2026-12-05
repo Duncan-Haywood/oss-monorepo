@@ -6,7 +6,7 @@ inline `data:` URI), and names which scripts have a **publicly readable producti
 and whether that map embeds **full original source text** (`sourcesContent`) or only file/folder
 paths.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/source-map-leak-check/
+**Live tool:** https://marisstella.app/source-map-leak-check/
 
 A source map is meant for a developer's own devtools session. Left reachable on a live production
 deployment, it hands the same readable code to anyone who requests the URL — internal comments,
@@ -86,7 +86,7 @@ run yourself.
 
 ## License
 
-[MIT](LICENSE). Free and open source —
+[FSL-1.1-MIT](LICENSE). Free to use and source available —
 [support](https://github.com/sponsors/Duncan-Haywood) is entirely optional and never changes what
 the tool does.
 

@@ -6,7 +6,7 @@ home. It shows profit per chair hour for every full set and fill, the **price th
 your target**, what a schedule earns in a month, and what a client is worth over a
 lifetime of fills (with the lowest new-client promotion that is still safe).
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/lash-studio-profit-calculator/
+**Live tool:** https://marisstella.app/lash-studio-profit-calculator/
 
 Open `index.html` over any static server (ES module page). No build step, no
 dependencies. `node --test *.test.mjs` runs the suite.
@@ -18,4 +18,4 @@ dependencies. `node --test *.test.mjs` runs the suite.
 **No warranty.** Free and as-is; arithmetic on the numbers you type, not business, tax or
 financial advice. **Privacy.** Everything runs in your browser; nothing is uploaded.
 
-MIT licence, see `LICENSE`.
+FSL-1.1-MIT licence, see `LICENSE`.

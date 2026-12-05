@@ -4,7 +4,7 @@ A free browser calculator for homeowners with spare cash: **put the same money t
 and invest, pay the loan down faster, or lump-sum and recast) and see what you hold after tax when the
 original term ends**, plus the investment return at which investing and prepaying tie. Nothing is uploaded.
 
-**Live tool:** https://duncan-haywood.github.io/oss-monorepo/mortgage-extra-payment-vs-invest-calculator/
+**Live tool:** https://marisstella.app/mortgage-extra-payment-vs-invest-calculator/
 
 After using this, you can **see the break-even return behind "pay off the mortgage or invest"** on your own
 loan, which used to mean a hand-built amortisation spreadsheet with an investment column.
@@ -45,5 +45,5 @@ Track.
 **Best-effort hosting, no SLA.** These tools are free, experimental, and may be slow, broken, moved, or
 taken offline without notice. Do not use this as a system of record.
 
-Free and open source (MIT, see `LICENSE`). Optional support:
+Free to use and source available (FSL-1.1-MIT, see `LICENSE`). Optional support:
 [GitHub Sponsors](https://github.com/sponsors/Duncan-Haywood).
