@@ -39,6 +39,17 @@ class Unwired(unittest.TestCase):
         # and with a leftover local build it failed a sweep CI never fails.
         self.assertNotIn("check_orphan_pages.py", [p.name for p in u.unwired()])
 
+    def test_a_check_of_live_production_state_is_left_out(self):
+        # check_site_fresh.py reads https://marisstella.app/version.json: a stale
+        # site (failing deploys) is not something a pull request's diff caused.
+        self.assertNotIn("check_site_fresh.py", [p.name for p in u.unwired()])
+        with tempfile.TemporaryDirectory() as d:
+            here, wf = Path(d) / "ci", Path(d) / "wf"
+            here.mkdir(); wf.mkdir()
+            for n in ("check_site_fresh.py", "check_b.py"):
+                (here / n).write_text("")
+            self.assertEqual([p.name for p in u.unwired(here, wf)], ["check_b.py"])
+
     def test_main_exits_1_when_any_is_red_and_0_when_all_pass(self):
         """The exit code is the whole contract run_venture_tests.py and CI read."""
         cases = {
