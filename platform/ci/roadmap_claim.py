@@ -1900,8 +1900,13 @@ def read_claims(home: str, app: str) -> tuple[dict[str, tuple[int, str]], dict[s
 
 def print_red_deploys(bets: list[tuple[int, str, str]], repo: str, red=None,
                       open_rows: list[dict] | None | bool = True, claims=read_claims,
-                      tag: str | None = None, now: float | None = None) -> list[int]:
+                      tag: str | None = None, now: float | None = None,
+                      owner_cause=None) -> list[int]:
     """Lead with any bet whose production deploy on main is red; returns their ranks.
+
+    A red whose newest failure is an owner-only cause (`deploy_health.owner_cause`, e.g. the
+    Cloudflare token rejected) is printed as an owner step with no claim slug: on 2026-12-05
+    three runs in 25 minutes claimed one such red, read the log and released it.
 
     payapps-deploy failed on every push for 58 merges (~21 h, 2026-11-27/28) while about 50
     runs built features into it, each sent there by this listing (run record
@@ -1918,6 +1923,7 @@ def print_red_deploys(bets: list[tuple[int, str, str]], repo: str, red=None,
         try:
             import deploy_health
             red = deploy_health.red_ventures()
+            owner_cause = owner_cause or deploy_health.owner_cause
         except Exception:
             return []
     ranks = []
@@ -1933,6 +1939,13 @@ def print_red_deploys(bets: list[tuple[int, str, str]], repo: str, red=None,
             line = (f"DEPLOY RED: bet #{rank} {app}: {wf} failed {n} run(s) in a row on main since {since}. "
                     f"Nothing merged since then is live, so fixing it comes before any item below")
             held = []
+            cause = owner_cause(wf) if owner_cause else None
+            if cause:
+                print(line + f". Its newest failure says \"{cause}\": only the owner can fix that "
+                      "(a new repository Cloudflare token, `portfolio/ledger/asks.yaml` "
+                      "paid-app-deploy-settings), so do not claim or re-read it; go on below "
+                      "(`deploy_health.py`).")
+                continue
             if not fixes and claims is not None:
                 info, merged = claims(app_home(app, repo)[0], app)
                 held = deploy_fix_claims(since, info, merged, tag)
