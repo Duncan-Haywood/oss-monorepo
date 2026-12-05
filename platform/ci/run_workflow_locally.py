@@ -782,9 +782,16 @@ class Step:
         return f"{self.job} / {self.name}"
 
 
+# libyaml's C loader when PyYAML was built with it (it is on the runners and
+# in cloud sessions): it parsed all 1,739 YAML files in the tree to the same
+# values as the pure-Python SafeLoader, the 7 that fail failing alike, in
+# 0.65 s against 7.9 s (2026-12-05, docs/history/workflow-runner-tests-perf-2026-12-05.md).
+_YAML_LOADER = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+
 @functools.lru_cache(maxsize=None)
 def _parse_workflow(text: str):
-    return yaml.safe_load(text)
+    return yaml.load(text, Loader=_YAML_LOADER)  # noqa: S506 - a safe loader
 
 
 def load_workflow(path: str) -> dict:
