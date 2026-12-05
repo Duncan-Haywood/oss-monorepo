@@ -30,7 +30,8 @@
   "tests_added": null,
   "outcome": "partial",
   "errors": [
-    "Merge blocked: required gates (risk-review, security-scan, adversarial-gate) end in startup_failure on every pull_request_target run since 2026-12-02 22:35 UTC; main has not moved since 2026-12-02 03:26 UTC (owner ask allow-pull-request-target, PR #21421)."
+    "Merge blocked: required gates (risk-review, security-scan, adversarial-gate) end in startup_failure on every pull_request_target run since 2026-12-02 22:35 UTC; main has not moved since 2026-12-02 03:26 UTC (owner ask allow-pull-request-target, PR #21421).",
+    "CI: changed-ventures red only on check_site_fresh (live site built 86.9 h ago, the deploy outage); every other check green. land_pr merge --allow-red changed-ventures then refused by GitHub, HTTP 405: 3 of 6 required checks expected (risk-review etc.)."
   ],
   "integrity_issues": [],
   "doc_friction": [
