@@ -391,13 +391,18 @@ const WORKBOOK_RELS = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${SHEETS.map((_, i) => `<Relationship Id="rId${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet${i + 1}.xml"/>`).join("")}<Relationship Id="rId${SHEETS.length + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`;
 
 // Minimal zip writer (the same as seller-books-site's): deflated entries, DOS date 1980-01-01 00:00.
+// zlib's default level 6, not 9: over the site's 30 workbooks (23.5 MB of XML) level 9 took 497 ms
+// a build and level 6 110 ms, for 1,979 kB of downloads instead of 1,945 kB (+1.8%). Every test
+// file that calls build() paid the difference (docs/history/cmmc-site-deflate-perf-2026-12-03.md).
+// The unzipped entries are the same bytes either way.
+export const DEFLATE_LEVEL = 6;
 export function zip(files) {
   const local = [];
   const central = [];
   let offset = 0;
   for (const [name, text] of files) {
     const raw = Buffer.from(text, "utf8");
-    const data = deflateRawSync(raw, { level: 9 });
+    const data = deflateRawSync(raw, { level: DEFLATE_LEVEL });
     const fname = Buffer.from(name, "utf8");
     const crc = crc32(raw);
     const h = Buffer.alloc(30);

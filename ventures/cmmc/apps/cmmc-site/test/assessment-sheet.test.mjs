@@ -8,7 +8,7 @@ import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "n
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { inflateRawSync } from "node:zlib";
+import { crc32, inflateRawSync } from "node:zlib";
 import {
   buildWorkbook,
   COLUMNS,
@@ -18,6 +18,7 @@ import {
   SHEET_PATH,
   STATUSES,
   sheetRows,
+  zip,
 } from "../src/assessment-sheet.mjs";
 import { build } from "../src/build.mjs";
 import { launchState } from "../src/launch.mjs";
@@ -266,6 +267,31 @@ test("zip headers: the central directory repeats each local header's flags and m
   assert.equal(central.length, local.length);
   assert.deepEqual(central, local);
   for (const e of local) assert.deepEqual([e.flags, e.method], [0x0800, 8]);
+});
+
+test("zip entries round-trip: each inflates to its text, with the CRC-32 and sizes in its header", () => {
+  // The deflate level only trades build time for download size (docs/history/
+  // cmmc-site-deflate-perf-2026-12-03.md); what a reader unzips must not change with it.
+  const texts = [
+    ["a.xml", "<x>caf\u00e9 \u2014 one</x>"],
+    ["b/c.xml", "<row/>".repeat(5000)],
+    ["empty.txt", ""],
+  ];
+  const buf = zip(texts);
+  let p = 0;
+  for (const [name, text] of texts) {
+    assert.equal(buf.readUInt32LE(p), 0x04034b50);
+    const raw = Buffer.from(text, "utf8");
+    const size = buf.readUInt32LE(p + 18);
+    const nameLen = buf.readUInt16LE(p + 26);
+    assert.equal(buf.subarray(p + 30, p + 30 + nameLen).toString("utf8"), name);
+    assert.equal(buf.readUInt32LE(p + 14), crc32(raw), `${name}: CRC-32`);
+    assert.equal(buf.readUInt32LE(p + 22), raw.length, `${name}: uncompressed size`);
+    const data = buf.subarray(p + 30 + nameLen, p + 30 + nameLen + size);
+    assert.ok(inflateRawSync(data).equals(raw), `${name}: inflates to its text`);
+    p += 30 + nameLen + size;
+  }
+  assert.equal(buf.readUInt32LE(p), 0x02014b50, "central directory follows the last entry");
 });
 
 test("the page names NIST SP 800-171 correctly", async () => {
