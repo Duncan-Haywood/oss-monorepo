@@ -194,21 +194,24 @@
       "what": "Container allotment is 10 free per host for every plan; Datadog gives 5 per Infrastructure Pro host and 10 per Enterprise host. The default (Pro) estimate is low by $1 x 5 x hosts once containers exceed the allotment: $250/month on the page's own worked example. engine.test.mjs:30 pins the wrong value.",
       "where": "ventures/datadog-bill-estimator/engine.mjs:33",
       "category": "domain-rule",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21692"
     },
     {
       "severity": "medium",
       "what": "Log indexing is always priced at the annual rate; Datadog's month-to-month rates are $1.27/$1.52/$2.04/$3.00 (3/7/15/30 days). Monthly-billing estimates understate indexing by ~20% ($272 on the example) and the annual-commitment lever is understated by the same amount.",
       "where": "ventures/datadog-bill-estimator/engine.mjs:141",
       "category": "source-data",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21692"
     },
     {
       "severity": "medium",
       "what": "The 'monthly' (labelled Month-to-month) column mixes in on-demand prices: synthetics $7.20/$18 are on-demand (month-to-month is $6/$15), and containers $1.20 is not a listed price (month-to-month is $1; on-demand is $0.002 per container-hour).",
       "where": "ventures/datadog-bill-estimator/engine.mjs:27",
       "category": "source-data",
-      "origin": "spec"
+      "origin": "spec",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21692"
     },
     {
       "severity": "medium",
@@ -222,37 +225,42 @@
       "what": "No numeric validation in the engine or the browser: index.html passes a typed negative through (`Number(v) || 0`), producing negative line items and totals; a string host count is concatenated ('10' -> '1000 included with 100 host(s)').",
       "where": "ventures/datadog-bill-estimator/index.html:162",
       "category": "input-handling",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21692"
     },
     {
       "severity": "low",
       "what": "Price constants and the Enterprise allowance are untested: mutating the Enterprise custom-metric allotment or the synthetics API price leaves all 26 tests green; no test ties a constant to a cited source.",
       "where": "ventures/datadog-bill-estimator/engine.test.mjs:26",
       "category": "untested-core",
-      "origin": "tests"
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21692"
     },
     {
       "severity": "low",
       "what": "'at list prices about 17% on those lines' is true only for Infra Pro (16.7%); Enterprise is 14.8% and APM 13.9%.",
       "where": "ventures/datadog-bill-estimator/how-to-reduce-your-datadog-bill.html:43",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21692"
     },
     {
       "severity": "low",
       "what": "Unsourced generalisations: tag trimming 'is usually the biggest single cut' (line 37) and 'log indexing, custom metrics and host counts, in roughly that order of surprise' (line 54, also in the FAQ JSON-LD).",
       "where": "ventures/datadog-bill-estimator/how-to-reduce-your-datadog-bill.html:37",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21692"
     },
     {
       "severity": "low",
       "what": "PRICES_AS_OF says 'annual billing' and is printed under monthly-billing estimates too; the 'early 2025' date was never refreshed (the annual values still match the list page on 2026-12-05).",
       "where": "ventures/datadog-bill-estimator/engine.mjs:11",
       "category": "stale-docs",
-      "origin": "maintenance"
+      "origin": "maintenance",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21692"
     }
   ],
-  "fix_prs": [],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21692"],
   "verdict": "Does not meet the bar (correctness 2, claims 2, verification 2; median 2), though it is finished (completeness 3). The headline rates are right against Datadog's list page fetched 2026-12-05 (Infra Pro $15/$18, Enterprise $23/$27, APM $31/$36, custom metrics $5 per 100 with a pooled 100/200 per-host allotment, ingest $0.10/GB, annual indexing $1.06-$2.50, synthetics annual $5/$12), the CLI, budget gate and lever ranking all work, and the pages carry an as-of date, disclaimer and non-affiliation notice. But the shipped worked example comes out $358 (7.3%) low on monthly billing and $250 low on annual: the container allotment is 10 per host where Pro gives 5, log indexing ignores the month-to-month column, and the 'month-to-month' synthetics and container prices are on-demand or unlisted. Two of three meaningful seeded mutants survive, and the one caught is caught by a test that pins the wrong allotment. APM span, RUM and Flex pricing are not modelled. Scores: correctness 2, completeness 3, verification 2, craft 3, claims 2, fitness 2, domain 2."
 }
