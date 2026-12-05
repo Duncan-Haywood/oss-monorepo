@@ -1993,6 +1993,20 @@ def print_edition_drift(bets: list[tuple[int, str, str]], growth: dict | None = 
         print(f"(edition_drift skipped: {exc})")
 
 
+def main_drought_line() -> str | None:
+    """MAIN FROZEN when nothing has merged for hours (main_drought.py), else None.
+
+    In the 91 h freeze of 2026-12-02..05 this overview still said "re-land this quiet PR",
+    and runs re-landed PRs that no gate would let merge (run records, doc_friction).
+    """
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    try:
+        import main_drought
+        return main_drought.check()
+    except Exception:  # noqa: BLE001 - advisory only
+        return None
+
+
 def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, probe: bool = True,
                   tasks_yaml: Path | None = None) -> int:
     """One line per bet: free ungated items and live claims, then the first bet with work free.
@@ -2024,6 +2038,9 @@ def bets_overview(repo: str, bets_md: Path, stale_s: float, tag: str | None, pro
         closed = egress_line()
         if closed:
             print(closed)
+        frozen = main_drought_line()
+        if frozen:
+            print(frozen)
         print_red_deploys(bets, repo, tag=tag)
         print_stalled_bet_prs(PUBLIC_ROOT, now)
     start = None
