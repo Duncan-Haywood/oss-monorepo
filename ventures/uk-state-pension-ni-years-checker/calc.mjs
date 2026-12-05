@@ -119,7 +119,12 @@ export function compute(input) {
   // (people with years before April 2016 get a "starting amount" this tool cannot rebuild).
   const base = forecast !== null ? Math.min(forecast, full) : weeklyFor(projectedCapped, full);
   const perYear = full / FULL_YEARS;
-  const room = Math.max(0, FULL_YEARS - projected);
+  // With a forecast, years only help until the forecast reaches the full rate. A forecast below
+  // the full rate with 35+ years (contracted out before 2016) still gains 1/35 per post-2016 year.
+  const room = forecast !== null
+    ? (base >= full ? 0 : Math.ceil((full - base) / perYear - 1e-9))
+    : Math.max(0, FULL_YEARS - projected);
+  const atFull = forecast !== null ? base >= full : projected >= FULL_YEARS;
   const buy = Math.min(gap, room);
   // The minimum of 10: years bought that move you from <10 to >=10 unlock the whole 10/35 entitlement.
   let after;
@@ -136,8 +141,10 @@ export function compute(input) {
 
   const perBoughtYearWeekly = buy > 0 ? extraWeekly / buy : perYear;
 
-  if (projected >= FULL_YEARS) {
-    findings.push({ severity: "info", title: `On your numbers you reach ${FULL_YEARS} qualifying years without buying any: extra years add nothing, so a voluntary year is wasted money.` });
+  if (atFull) {
+    findings.push({ severity: "info", title: forecast !== null
+      ? "Your forecast is already at the full rate: extra years add nothing, so a voluntary year is wasted money."
+      : `On your numbers you reach ${FULL_YEARS} qualifying years without buying any: extra years add nothing, so a voluntary year is wasted money.` });
   } else if (gap === 0) {
     findings.push({ severity: "info", title: "You said no recent gap years can be filled. Check your National Insurance record on GOV.UK for years with too few contributions or credits." });
   } else {
@@ -147,10 +154,13 @@ export function compute(input) {
     if (paybackYears !== null && paybackYears <= 5) findings.push({ severity: "high", title: `Each bought year costs about ${gbp(yearCost)} and adds about ${gbp(perBoughtYearWeekly * 52)} a year for life: it pays back in roughly ${paybackYears.toFixed(1)} years of pension.` });
     else if (paybackYears !== null) findings.push({ severity: "medium", title: `Payback is about ${paybackYears.toFixed(1)} years of pension, which is slower than usual: check the cost and your forecast figure.` });
   }
-  if (buy < gap && room < gap && projected < FULL_YEARS) findings.push({ severity: "info", title: `Only ${buy} of your ${gap} gap years are worth buying; more than ${FULL_YEARS} total years adds nothing.` });
-  if (forecast === null && (dob.y < 1970)) findings.push({ severity: "info", title: "Years before April 2016 are converted into a 'starting amount' that this simple count cannot rebuild. Enter your GOV.UK forecast weekly figure for a closer answer." });
+  if (buy < gap && room < gap && !atFull) findings.push({ severity: "info", title: forecast !== null
+    ? `Only ${buy} of your ${gap} gap years are worth buying; after that your forecast reaches the full rate.`
+    : `Only ${buy} of your ${gap} gap years are worth buying; more than ${FULL_YEARS} total years adds nothing.` });
+  // Anyone 16 or over in a tax year before 2016/17 (born before 6 April 2000) can have pre-2016 years.
+  if (forecast === null && current > 0 && ymdKey(dob) < 20000406) findings.push({ severity: "info", title: "Years before April 2016 are converted into a 'starting amount' that this simple count cannot rebuild. Enter your GOV.UK forecast weekly figure for a closer answer." });
   findings.push({ severity: "info", title: "Pension Credit and other means-tested benefits can reduce or cancel the gain from a higher State Pension. Check before you pay." });
-  findings.push({ severity: "info", title: "If you are self-employed with profits above the small profits threshold, Class 2 credits can cost far less than Class 3 for the same year." });
+  findings.push({ severity: "info", title: "If you are self-employed with profits below the small profits threshold (£6,845 in 2025/26), voluntary Class 2 (£3.50 a week in 2025/26) fills the same year for far less than Class 3. With profits above it, the year is credited without paying." });
 
   return {
     errors: [], findings, spa, spaDate, yearsLeft, future, projected, projectedCapped,

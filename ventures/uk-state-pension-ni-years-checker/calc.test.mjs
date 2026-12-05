@@ -90,3 +90,42 @@ test("summary text names the cost, the gain and the caveat", () => {
   assert.match(s, /Years worth buying: 1 of 4/);
   assert.match(s, /not advice/);
 });
+
+test("contracted out: a forecast below the full rate with 35 years still gains from bought years", () => {
+  const r = compute({ ...SAMPLE, dob: "1970-01-10", currentYears: "25", gapYears: "3", forecast: "210" });
+  assert.deepEqual(r.errors, []);
+  assert.equal(r.buy, 3);
+  assert.equal(r.extraWeekly, Math.round(3 * 241.3 / 35 * 100) / 100);
+  assert.ok(!r.findings.some((f) => /wasted money/.test(f.title)));
+});
+
+test("a forecast at or above the full rate buys nothing", () => {
+  const r = compute({ ...SAMPLE, gapYears: "2", forecast: "250" });
+  assert.equal(r.buy, 0);
+  assert.equal(r.cost, 0);
+  assert.ok(r.findings.some((f) => /already at the full rate/.test(f.title)));
+});
+
+test("a forecast close to the full rate buys only the years that close the gap", () => {
+  const r = compute({ ...SAMPLE, gapYears: "4", forecast: "230" });
+  assert.equal(r.buy, 2); // (241.30 - 230) / 6.894 = 1.64, so 2 years reach the full rate
+  assert.equal(r.after, 241.3);
+});
+
+test("Class 2 hint points below the small profits threshold, not above", () => {
+  const r = compute(SAMPLE);
+  const f = r.findings.find((x) => /Class 2/.test(x.title));
+  assert.match(f.title, /profits below the small profits threshold/);
+});
+
+test("nine years is below the minimum and pays nothing", () => {
+  const r = compute({ ...SAMPLE, dob: "1962-01-01", currentYears: "9", futureYears: "0", gapYears: "0" });
+  assert.equal(r.base, 0);
+});
+
+test("starting-amount warning covers everyone with possible pre-2016 years, not only births before 1970", () => {
+  const r = compute(SAMPLE); // born 1975, 18 years
+  assert.ok(r.findings.some((f) => /starting amount/.test(f.title)));
+  const young = compute({ ...SAMPLE, dob: "2001-01-01", currentYears: "5" });
+  assert.ok(!young.findings.some((f) => /starting amount/.test(f.title)));
+});
