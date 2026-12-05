@@ -118,9 +118,10 @@ Next.js 16 (App Router), React 18, TypeScript, Tailwind CSS, Lucide icons.
 
 From the quality audit of [2026-12-01](../../portfolio/quality/audits/2026-12-01-print-atelier.json) and its [re-audit](../../portfolio/quality/audits/2026-12-01-print-atelier-reaudit.json) (below the bar: correctness and verification 2). Open:
 
-- Two card-fee models: `marketplace.ts` and `checkout.ts` pay the artist from a flat 3%, `stripe-connect.ts` takes 2.9% + $0.30, so one $45 order pays the artist $7.59 in one place and $7.51 in another.
 - TIFF masters are refused; there is no bleed or colour-profile check; 11x17, 20x30, 24x30 and A-series sizes are not recognised.
 - No paid tier or checkout a customer can reach is deployed.
+
+Fixed on 2026-12-02 (quality fix): one card-fee model, Stripe's 2.9% + $0.30 (`STRIPE_CARD_RATE`, `STRIPE_CARD_FIXED` in `src/lib/marketplace.ts`), used by the storefront economics, Stripe Connect, checkout (the $0.30 once per session) and the projections page, so a $45 print ($18 fulfilment) pays the artist $7.51 everywhere; `tests/card-fee-model.test.ts` pins it.
 
 Fixed in PR #21126: whole-word web-export tokens (`spiderweb-8x10.jpg` is no longer blocked), a 149.9 DPI file shown as 149.9 rather than 150, checkout and Stripe totals pinned to hand-computed values (the three money-path mutants now fail the suite), no negative artist share on a loss-making order, and the Printful comparison's "sharp enough" and "connected store" wording.
 

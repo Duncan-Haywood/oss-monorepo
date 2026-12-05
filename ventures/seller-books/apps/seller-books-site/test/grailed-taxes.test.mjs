@@ -98,7 +98,7 @@ describe("the Grailed taxes page", () => {
     assert.match(appFile("src/shared/column-mapping.ts"), /"grailed"/);
     assert.match(appFile("src/shared/sales-tax.ts"), /Grailed/);
     const sc = appFile("src/worker/services/books/schedule-c.ts");
-    assert.match(sc, /add\("27a:postage", s\.shippingLabelCents\)/);
+    assert.match(sc, /add\("27b:postage", s\.shippingLabelCents\)/);
     const t = appFile("test/unit/mapped-import.test.ts");
     assert.match(t, /grailed-sales-sheet\.csv/);
     assert.match(t, /\["commission", 1260\]/);

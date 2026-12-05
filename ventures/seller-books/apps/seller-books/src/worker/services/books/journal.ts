@@ -12,8 +12,8 @@
 //   debit   Refunds               refunds
 //   debit   Advertising           ads / promoted-listing fees (Schedule C line 8)
 //   debit   Marketplace fees      every other fee, fee credits netted (line 10)
-//   debit   Postage               shipping labels (line 27a)
-//   debit   Subscriptions         store subscriptions billed by the platform (line 27a)
+//   debit   Postage               shipping labels (line 27b)
+//   debit   Subscriptions         store subscriptions billed by the platform (line 27b)
 //   debit   Cost of goods sold    the linked items' cost        } only when the seller asks for it:
 //   credit  Inventory asset       the same amount               } most sellers expense purchases already
 //   debit/credit  <Platform> clearing, the balance (credits − debits)
