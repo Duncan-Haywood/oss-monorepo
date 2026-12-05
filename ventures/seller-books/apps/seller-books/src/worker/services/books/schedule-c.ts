@@ -597,6 +597,13 @@ export function buildScheduleC(input: ScInput): ScWorksheet {
     warnings.push(
       `Line 36 is below zero (minus ${usd(-line36)}): the store gave back ${usd(storeReturns)} in ${y} for stock bought before ${y}, more than the ${usd(purchases - personalUse)} of purchases it comes off. Cost of goods sold (line 42) is still right, since the returned items' cost leaves inventory and the refund comes off it. Tax software may refuse a negative purchases line; ask your preparer where to put the ${usd(-line36)} the refunds exceed purchases by before you file.`,
     );
+  } else if (line36 < 0) {
+    // Stock bought in an earlier year taken for personal use in a year with fewer purchases (red team
+    // 2026-12-05): the same negative line 36, which the warning above did not name because no store refund
+    // caused it.
+    warnings.push(
+      `Line 36 is below zero (minus ${usd(-line36)}): ${usd(personalUse)} of stock was taken for personal use in ${y}, more than the ${usd(purchases)} of purchases it comes off, because some of it was bought before ${y}. Cost of goods sold (line 42) is still right, since that stock leaves inventory without being sold. Tax software may refuse a negative purchases line; ask your preparer where to put the ${usd(-line36)} the personal-use withdrawals exceed purchases by before you file.`,
+    );
   }
   const line40 = opening + line36 + materials + otherCosts;
   const cogs = line40 - closing;
