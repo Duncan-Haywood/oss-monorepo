@@ -130,7 +130,14 @@ jobs:
 
       # Kept, though nothing here deploys: the tarball is what a reviewer
       # downloads to see the site this builder actually produces.
+      # Not on pull requests (perf, 2026-12-02): 304 MB in 21,800 files took a
+      # median 14 s of a 76 s job on every PR run, 4,079 copies were stored, and
+      # no workflow or script downloads it (merges have no human review gate).
+      # A session that wants to see a PR's site builds it locally in ~10 s:
+      # `python3 platform/ci/build_pages_site.py --out /tmp/site`. Pushes to
+      # main and manual runs still upload the copy of what is live.
       - name: Upload the built site for inspection
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: pages-site-python-builder
