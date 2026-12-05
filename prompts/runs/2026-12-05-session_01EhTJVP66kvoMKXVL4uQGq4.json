@@ -54,7 +54,7 @@
   ],
   "writeups": [],
   "goal": null,
-  "notes": "Guard added: redteam.py vitest_guards follows re-exports transitively (export-from, and export blocks naming names imported from the target), cached per app keyed on source mtimes. On its first use it turned 3 false escapes in pay-dates.ts into catches. 0 real defects found: checked checkQuota/resolveCheckoutToken/lateInterest and the money, percent, pay-terms and rate parsers against hostile inputs. Minor UX nit, not a defect: parsePercentToBps('.5') is refused while '0.5' is accepted.",
+  "notes": "Guard added: redteam.py vitest_guards follows re-exports transitively (export-from, and export blocks naming names imported from the target), cached per app keyed on source mtimes. On its first use it turned 3 false escapes in pay-dates.ts into catches. 0 real defects found: checked checkQuota/resolveCheckoutToken/lateInterest and the money, percent, pay-terms and rate parsers against hostile inputs. Minor UX nit, not a defect: parsePercentToBps('.5') is refused while '0.5' is accepted. Also fixed two worker tests red on main because they read the real date (found when payapps CI failed on this PR; main had not run payapps-ci since 2026-12-02).",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -2150,7 +2150,20 @@
         ]
       }
     ],
-    "real_defects": []
+    "real_defects": [
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/digest.test.ts",
+        "issue": "Red on main from 2026-11-30: the weekly-digest gaps test logs daily reports on fixed November dates but read the preview through the API on the real clock, so 'last week' drifted off them and the preview listed no gaps. Now calls previewDigest on the same fixed clock (2026-11-23) the send uses.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21693"
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/ga-affidavit.test.ts",
+        "issue": "Red on main on any day whose seventh day after is a weekend or holiday (2026-12-05): the test files the Georgia affidavit 'today' and expected 'Send a copy ... in 7 days', but the app rightly moves the mailing day to the business day before (in 6 days). Now reads the count off gaClock.filing.copySendBy.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21693"
+      }
+    ]
   },
   "usage": {
     "measured_by": "prompts/runcost.py v1",
