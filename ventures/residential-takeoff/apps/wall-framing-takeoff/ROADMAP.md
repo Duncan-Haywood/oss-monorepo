@@ -64,6 +64,13 @@ in order:
    siding-bench's 20 houses, packed into 12 ft 6 in pieces. The rakes are 34 to 45% of it on a gable house, and
    openings-only perimeter / 12.5 ft + 10% runs 5 to 9 pieces short there; all edges + 10% is within one piece of
    the laid count (`jchannel-bench.mjs`, pinned by its test). Not done: the lap at a rake splice, mitre tabs.
+   Roofing nails: **front door 2026-12-05** (how-many-roofing-nails). `how-many-roofing-nails.html` (both editions; the
+   bench runs here): every field shingle and cut piece of `shingle-bench.mjs`'s 16 houses nailed piece by piece (4 or 6 a
+   shingle, a cut piece 1 in from each end and the pattern spacing between), laminated and three-tab. Laminated took 267 to
+   289 nails a square at 4 (a flat square is 260), so roof.mjs's default 320 a square plus waste ordered 26.6 to 35.6% over,
+   never short; three-tab 5.1 to 10.7% over (`roofing-nails-bench.mjs`, pinned by its test, which checks the rule against
+   `layoutRoof`). Not done: roof.mjs still defaults to 320 a square whatever the shingle; a per-shingle default
+   (260 laminated) would change every saved roof's nail count, so it waits for a customer or a red-team call. Starter and cap nails are not benched.
    Roof vents: **front door 2026-12-01** (how-many-roof-vents). `how-many-roof-vents.html` (both editions; the
    bench runs here): `layoutVentilation` on 8 roofs (gable and hip, 36 x 24 to 60 x 36 ft, 6:12) at 1/150 and 1/300
    with placeholder vent NFAs. Hip ridges carried 17 to 22% at 1/150, so 50 to 60% more soffit vents than the
