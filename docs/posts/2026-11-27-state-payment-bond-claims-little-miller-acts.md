@@ -64,6 +64,7 @@ The guide links every statute it summarises.
 | New Jersey (N.J.S.A. 2A:44-143 to -147) | notice to the prime that you are a bond beneficiary before you start work | statement of the amount due to the sureties within one year of your last day | not before 90 days after the statement, and within one year of your last day |
 | Hawaii (HRS § 103D-324) | the same as everyone | notice to the contractor and the surety within 90 days of your last day, registered or certified mail; a condition of the suit | not before 90 days unpaid, and within one year after the last labor or material on the whole contract, in the circuit court where the project is |
 | New Mexico (NMSA 1978, § 13-4-19) | notice to the contractor within 90 days of your last day, by registered mail | none before suit; notify the public body once you sue | not before 90 days unpaid, and within one year after the final settlement the public body sets |
+| Mississippi (Miss. Code Ann. §§ 31-5-51, 31-5-53) | a sub's sub or a sub's supplier: notice to the contractor within 90 days of your last day, in person or by certified mail, return receipt requested; no one further down is protected | none | not before 90 days unpaid, and within one year after your last day, "and not later" |
 | West Virginia (W. Va. Code § 38-2-39) | none in the statute | none in the statute: read the bond's own claim terms | not stated in the statute; ask a West Virginia construction attorney |
 | Kentucky (KRS 376.195 to 376.260): a lien on the public funds, not a bond claim | the same as everyone | lien statement, verified by affidavit, with the county clerk where the public owner's seat of government is, within 60 days after the end of the month of your last day (or by substantial completion, if later); then the attested copy delivered to the public body, with your certified-mail letter to the contractor | on the lien within six months of filing the statement, or 30 days after the public body mails you notice of a contractor's protest |
 
@@ -380,3 +381,26 @@ statute's notes and dates nothing. West Virginia has 1,787 specialty trade contr
 establishments, 1,646 of them under 20 employees (Census County Business Patterns 2022, same
 command). The statute was read on the Legislature's own code site, code.wvlegislature.gov, which
 had timed out for earlier runs; the excerpt is in the sources file beside the guide.
+
+**Added 2026-12-05: Mississippi.** Mississippi's payment bond law (Miss. Code Ann. § 31-5-51)
+names exactly who it protects: the contractor's subcontractors and suppliers, their
+sub-subcontractors and suppliers, and laborers on the site (§ 31-5-51(4)). Anyone further down the
+chain is outside it on its face, so PayApps says so for a remote-tier claimant instead of the
+general caution. A sub's sub or a sub's supplier gives the contractor written notice within 90
+days of its last day, stating with substantial accuracy the amount and who it worked for,
+delivered in person or by certified mail, return receipt requested, to the contractor or the
+surety at any place either does business; without that notice there is no suit (§ 31-5-51(3)).
+Anyone may sue once unpaid 90 days after their last day (§ 31-5-51(2)), and the suit must start
+within one year after the claimant's own last day, "and not later" (§ 31-5-53(b)), in the county
+where the work was done or where the principal or surety can be served. For a last day of Friday
+10 July 2026 that is a notice by Thursday 8 October 2026 and a suit by Friday 9 July 2027 (the
+anniversary falls on a Saturday, and PayApps never dates a step later than the statute allows).
+
+Mississippi's code is published by a commercial publisher whose site refused our connection, so
+both sections were read where the Legislature itself prints them in full: § 31-5-51 in 2024
+House Bill 1060 (which amended only the bond threshold in subsection (5)) and § 31-5-53 in 2004
+House Bill 1581. A later amendment would not show there, which the guide's notes say. Mississippi
+has 2,637 specialty trade contractor establishments, 2,383 of them under 20 employees (Census
+County Business Patterns 2022, `python3 portfolio/smb/cbp_counts.py 238 --by-state`). Tennessee
+and Arkansas were tried the same day; neither legislature prints its code, and the commercial
+hosts refused, so they wait for a later pass rather than being written from summaries.
