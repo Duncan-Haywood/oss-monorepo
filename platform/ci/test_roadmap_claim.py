@@ -1584,5 +1584,58 @@ class EditionDriftLine(unittest.TestCase):
         self.assertIn("edition_drift skipped", out.getvalue())
 
 
+class CoveredTest(unittest.TestCase):
+    """--covered: an app's topics in one call (five records, 2026-12-01..02, probed for 10-15 min)."""
+
+    def test_groups_claims_and_lists_site_pages(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            app = root / "ventures" / "v" / "apps" / "tool"
+            src = root / "ventures" / "v" / "apps" / "tool-site" / "src"
+            src.mkdir(parents=True)
+            app.mkdir(parents=True)
+            for name in ("policy-templates.ts", "cui-email.ts", "policy-templates.test.ts"):
+                (src / name).write_text("x")
+            subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+            now = 1_000_000.0
+            info = {"cmmc-policy-templates": (int(now) - 90_000, "m"),
+                    "mfa-page": (int(now) - 600, "l"),
+                    "old-policy-thing": (int(now) - 90_000, "s")}
+            merged = {"cmmc-policy-templates": "subject"}
+            with mock.patch.object(rc, "PUBLIC_ROOT", root):
+                out = "\n".join(rc.covered_lines("tool", app, info, merged, now, 6 * 3600))
+                narrowed = "\n".join(rc.covered_lines("tool", app, info, merged, now, 6 * 3600, "policy"))
+        self.assertIn("tool: 3 claimed topic(s) and 2 site source name(s) (ventures/v/apps/tool-site)", out)
+        self.assertIn("merged (1): cmmc-policy-templates", out)
+        self.assertIn("live (1): mfa-page", out)
+        self.assertIn("stale, no merge in the clone's history (1): old-policy-thing", out)
+        self.assertIn("site source names (2): cui-email, policy-templates", out)
+        self.assertNotIn("mfa-page", narrowed)
+        self.assertNotIn("cui-email", narrowed)
+        self.assertIn("2 claimed topic(s) matching 'policy' and 1 site source name(s)", narrowed)
+
+    def test_guides_venture_naming_the_bet_counts_as_its_site(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            subprocess.run(["git", "init", "-q", str(root)], check=True)
+            app = root / "ventures" / "v" / "apps" / "tool"
+            app.mkdir(parents=True)
+            for name, readme in (("shop-guides", "# G\n\nFront door to two products (bets #2 and #4).\n"),
+                                 ("other-guides", "# O\n\nFor bet #1.\n")):
+                g = root / "ventures" / name
+                g.mkdir(parents=True)
+                (g / "README.md").write_text(readme)
+                (g / f"{name}-page.html").write_text("x")
+            subprocess.run(["git", "-C", str(root), "add", "-A"], check=True)
+            with mock.patch.object(rc, "PUBLIC_ROOT", root):
+                four = "\n".join(rc.covered_lines("tool", app, {}, {}, 0.0, 1.0, rank=4))
+                none = "\n".join(rc.covered_lines("tool", app, {}, {}, 0.0, 1.0))
+        self.assertIn("(ventures/shop-guides)", four)
+        self.assertIn("site source names (1): shop-guides-page", four)
+        self.assertNotIn("other-guides", four)
+        self.assertIn("no *-site app or guides venture found", none)
+
+
 if __name__ == "__main__":
     unittest.main()
