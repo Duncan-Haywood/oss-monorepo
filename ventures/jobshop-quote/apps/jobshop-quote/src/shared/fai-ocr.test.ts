@@ -11,6 +11,7 @@ import {
   fixMisreads,
   type OcrLine,
   type OcrPage,
+  ocrEngines,
   ocrScale,
   turnedLines,
 } from "./fai-ocr";
@@ -387,6 +388,18 @@ describe("turnedLines on an angled read", () => {
     const lone: OcrPage = { page: 0, toPdf: back, lines: [line(1600, 1400, "2")] };
     expect(turnedLines(empty, lone, ANGLED_MIN_DIGITS).lines).toEqual([]);
     expect(turnedLines(empty, lone).lines).toHaveLength(1);
+  });
+});
+
+describe("ocrEngines", () => {
+  it("reads on one engine per core past the first, at most three", () => {
+    expect([1, 2, 3, 4, 8, 16].map((c) => ocrEngines(c, undefined))).toEqual([1, 1, 2, 3, 3, 3]);
+  });
+  it("stays on one engine where memory is short or the cores are unknown", () => {
+    expect(ocrEngines(8, 2)).toBe(1);
+    expect(ocrEngines(8, 0.5)).toBe(1);
+    expect(ocrEngines(8, 4)).toBe(3);
+    expect(ocrEngines(undefined, undefined)).toBe(1);
   });
 });
 
