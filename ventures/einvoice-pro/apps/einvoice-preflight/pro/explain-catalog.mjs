@@ -531,6 +531,17 @@ export const TEMPLATES = {
     fr: ["L'adresse du vendeur ou de l'acheteur n'a pas de ligne de rue ni de boîte postale (BT-35 ou BT-50). EN 16931 et XRechnung ne demandent que la ville, le code postal et le pays, le fichier passe donc toutes les règles officielles, mais la loi allemande sur la TVA exige l'adresse complète des deux parties (§ 14, al. 4, phrase 1, n° 1 UStG).", "Ajoutez la rue et le numéro, ou une boîte postale, dans la première ligne d'adresse de la partie concernée."],
   },
 
+  "XR-017": {
+    en: ["The deliver-to address (BG-15), for example a building site, has no city (BT-77) or no post code (BT-78). XRechnung refuses such a file (BR-DE-10, BR-DE-11); a common cause is post code and city typed into one field.", "Give the deliver-to city and post code in their own fields, or leave the deliver-to address out when the goods go to the buyer's own address."],
+    de: ["Der Lieferanschrift (BG-15), etwa einer Baustelle, fehlt der Ort (BT-77) oder die Postleitzahl (BT-78). Die XRechnung weist eine solche Datei ab (BR-DE-10, BR-DE-11); ein typischer Grund: Postleitzahl und Ort stehen zusammen in einem Feld.", "Tragen Sie Postleitzahl und Ort der Lieferanschrift in getrennte Felder ein, oder lassen Sie die Lieferanschrift weg, wenn die Ware an die Anschrift des Käufers geht."],
+    fr: ["L'adresse de livraison (BG-15), par exemple un chantier, n'a pas de ville (BT-77) ou de code postal (BT-78). XRechnung refuse un tel fichier (BR-DE-10, BR-DE-11) ; une cause fréquente : le code postal et la ville saisis dans un seul champ.", "Indiquez la ville et le code postal de livraison dans des champs séparés, ou omettez l'adresse de livraison si les marchandises vont à l'adresse de l'acheteur."],
+  },
+  "XR-018": {
+    en: ["The deliver-to address (BG-15) has no country (BT-80), or a country written as a name such as \"Deutschland\" instead of its two-letter ISO 3166 code. EN 16931 refuses both (BR-57, BR-CL-14).", "Give the deliver-to country as its two-letter code, e.g. DE, AT or FR."],
+    de: ["Der Lieferanschrift (BG-15) fehlt das Land (BT-80), oder das Land steht als Name da, etwa \"Deutschland\", statt als zweistelliger ISO-3166-Code. EN 16931 weist beides ab (BR-57, BR-CL-14).", "Geben Sie das Land der Lieferanschrift als zweistelligen Code an, etwa DE, AT oder FR."],
+    fr: ["L'adresse de livraison (BG-15) n'a pas de pays (BT-80), ou un pays écrit en toutes lettres, comme « Deutschland », au lieu de son code ISO 3166 à deux lettres. EN 16931 refuse les deux (BR-57, BR-CL-14).", "Indiquez le pays de livraison par son code à deux lettres, par exemple DE, AT ou FR."],
+  },
+
   // --- Peppol BIS Billing 3.0 ---
   "PP-001": {
     en: ["The business process identifier (BT-23) is missing or not the Peppol billing process.", "Set it to urn:fdc:peppol.eu:2017:poacc:billing:01:1.0."],
