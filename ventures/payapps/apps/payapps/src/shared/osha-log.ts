@@ -324,6 +324,14 @@ export function coverage(i: OshaCoverageInput): OshaCoverage {
         : "Ten or fewer employees at all times last year: the log is not required unless OSHA or BLS asks in writing (§ 1904.1(a)(1)). Deaths, in-patient hospitalizations, amputations and losses of an eye must still be reported (§ 1904.39).",
     );
   }
+  if (mustKeep === false) {
+    // § 1904.41 asks for information "that you are required to keep under this part": with no log
+    // required this year, there is nothing to file, whatever this year's headcount.
+    reasons.push(
+      "With no log required this year, there is nothing to file electronically (§ 1904.41 covers the records you must keep), unless OSHA asks in writing.",
+    );
+    return { mustKeep, file300A: false, file300And301: false, reasons };
+  }
   if (i.peakEmployees == null || !i.naics?.trim()) {
     reasons.push(
       "Enter the year's peak headcount and your NAICS code to see whether electronic filing applies.",

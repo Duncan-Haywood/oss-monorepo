@@ -123,6 +123,8 @@ describe("timesheetCertifiedHours", () => {
     expect(payrollDays("2026-11-28")).toEqual(weekDates("2026-11-22"));
     const h = timesheetCertifiedHours([w1, w2], "A", "2026-11-28");
     expect(h.aligned).toBe(false);
+    // One workweek that ends on another day is not aligned either.
+    expect(timesheetCertifiedHours([w2], "A", "2026-11-28").aligned).toBe(false);
     expect(h.workweeksRead).toEqual(["2026-11-22", "2026-11-29"]);
     // Sun 11-22 from the first workweek; Mon..Sat from the second. Of its 1,300 overtime hundredths,
     // 800 fall on Sun 11-29 (outside this payroll week), the other 500 on Sat (300) and Fri (200).

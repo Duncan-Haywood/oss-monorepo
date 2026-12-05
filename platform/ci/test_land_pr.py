@@ -236,6 +236,41 @@ class ChecksTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("RED     a", out)
 
+    def run_with_workflows(self, runs, workflow_runs):
+        api = FakeApi({("GET", "repos/o/r/pulls/7"): pr(draft=False),
+                       ("GET", "repos/o/r/commits/abc123def/check-runs"): {"check_runs": runs},
+                       ("GET", "repos/o/r/actions/runs?head_sha=abc123def"):
+                           {"workflow_runs": workflow_runs}})
+        with redirect_stdout(io.StringIO()) as out:
+            code = lp.cmd_checks(args(number=7), api, sleep=lambda s: None, clock=lambda: 0.0)
+        return code, out.getvalue()
+
+    def test_a_workflow_that_failed_at_startup_is_red_not_green(self):
+        # 2026-12-02 to 05: every pull_request_target run (Risk review, Security gate) ended in
+        # startup_failure with no jobs, so no check run existed; `checks` said "green: 28" and
+        # the required risk-review check only surfaced as an HTTP 405 at merge time.
+        ok = [{"name": "a", "status": "completed", "conclusion": "success"}]
+        wf = [{"id": 5, "workflow_id": 9, "name": "Risk review", "status": "completed",
+               "conclusion": "startup_failure", "html_url": "https://x/runs/5"}]
+        code, out = self.run_with_workflows(ok, wf)
+        self.assertEqual(code, 1)
+        self.assertIn("RED     workflow Risk review (startup_failure, no jobs ran)", out)
+        self.assertIn("repository or Actions settings", out)
+
+    def test_a_later_good_run_of_the_workflow_clears_its_startup_failure(self):
+        ok = [{"name": "a", "status": "completed", "conclusion": "success"}]
+        wf = [{"id": 5, "workflow_id": 9, "name": "Risk review", "status": "completed",
+               "conclusion": "startup_failure", "html_url": "u"},
+              {"id": 6, "workflow_id": 9, "name": "Risk review", "status": "completed",
+               "conclusion": "success", "html_url": "u"}]
+        self.assertEqual(self.run_with_workflows(ok, wf)[0], 0)
+
+    def test_unreadable_workflow_runs_fall_back_to_check_runs(self):
+        # The proxy may refuse an Actions path: the check runs still decide.
+        code, out = self.run_checks([{"name": "a", "status": "completed", "conclusion": "success"}])
+        self.assertEqual(code, 0)
+        self.assertIn("green: 1", out)
+
     def test_no_runs_yet_is_pending_not_green(self):
         code, _ = self.run_checks([])
         self.assertEqual(code, 3)

@@ -10,7 +10,7 @@ import type {
   WaiverDto,
   WaiverOverviewDto,
 } from "@shared/api/types";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { api, call, grantPlan, setupTenant } from "./helpers";
 
 const GA_FIELDS = {
@@ -87,6 +87,10 @@ async function gaJob() {
 
 const today = () => new Date().toISOString().slice(0, 10);
 const plus90 = () => new Date(Date.now() + 90 * 86_400_000).toISOString().slice(0, 10);
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe("Georgia affidavit of nonpayment", () => {
   it("shows the 90 days on a sent, unpaid Georgia waiver and prefills the affidavit from it", async () => {
@@ -184,6 +188,10 @@ describe("Georgia affidavit of nonpayment", () => {
   });
 
   it("records the affidavit as filed, then its copy to the owner; checks dates, role and tenant", async () => {
+    // gaJob's pay app is dated 2026-10-31 and the cash report reads the clock: pin it to a day that
+    // application is under 30 days old, as when this test was written; it failed from 2026-12-05.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-20T13:00:00Z"));
     const t = await gaJob();
     const filing = `${t.waivers}/${t.waiverId}/ga-affidavit/filing`;
     const future = new Date(Date.now() + 2 * 86_400_000).toISOString().slice(0, 10);

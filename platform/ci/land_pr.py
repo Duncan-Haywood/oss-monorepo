@@ -154,6 +154,10 @@ def summarize_checks(runs):
     if pending:
         lines.append(f"pending {len(pending)}: " + ", ".join(sorted(pending)[:12]))
     # No check runs yet (just pushed) is not green: CI has not started.
+    if any(r.get("startup_failure") for r in runs):
+        lines.append("a workflow that fails at startup runs no job, so any required check it owns "
+                     "never arrives and the merge is refused; no push fixes it when the workflow "
+                     "file is unchanged: it needs the repository or Actions settings (the owner)")
     state = "red" if red else "pending" if pending or not runs else "green"
     lines.append(f"{state}: {len(runs)} check run(s), {len(red)} red, {len(pending)} pending")
     return state, lines
@@ -168,6 +172,30 @@ def check_runs(repo, sha, api=gh):
         if len(batch) < 100:
             return runs
         page += 1
+
+
+def startup_failures(repo, sha, api=gh):
+    """A workflow that ends in `startup_failure` starts no job, so it leaves no check run, and a
+    required check it owns never arrives: from 2026-12-02 to 05 every pull_request_target run
+    (Risk review, Security gate) failed that way, `checks` said "green", and the missing
+    risk-review only showed as HTTP 405 at merge. The newest run of each workflow on the head
+    decides; such a run is returned as a red check run. A refused Actions path (the cloud proxy)
+    leaves the check runs to decide; a rate limit is raised like any other poll."""
+    try:
+        got = api(f"repos/{repo}/actions/runs?head_sha={sha}&per_page=100")
+    except ApiError as e:
+        if "rate limit" in str(e).lower():
+            raise
+        return []
+    newest = {}
+    for r in got.get("workflow_runs", []):
+        key = r.get("workflow_id") or r.get("name")
+        if key not in newest or (r.get("id") or 0) > (newest[key].get("id") or 0):
+            newest[key] = r
+    return [{"name": f"workflow {r.get('name')} (startup_failure, no jobs ran)",
+             "status": "completed", "conclusion": "startup_failure", "id": r.get("id"),
+             "details_url": r.get("html_url"), "startup_failure": True}
+            for r in newest.values() if r.get("conclusion") == "startup_failure"]
 
 
 def read_body(path, text=None):
@@ -272,7 +300,9 @@ def cmd_checks(a, api=gh, sleep=time.sleep, clock=time.monotonic):
     while True:
         try:
             pr = resolve(a.repo, a.number, api)
-            state, lines = summarize_checks(check_runs(a.repo, pr["head"]["sha"], api))
+            sha = pr["head"]["sha"]
+            state, lines = summarize_checks(check_runs(a.repo, sha, api)
+                                            + startup_failures(a.repo, sha, api))
         except ApiError as e:
             if "rate limit" not in str(e).lower() or clock() + 1 >= deadline:
                 raise
