@@ -163,6 +163,31 @@ yet), and the "to be
 printed" flag (set to N). Not yet checked by importing into a real Desktop company file; back the
 file up first, since QuickBooks cannot undo an IIF import.
 
+## Each customer's own payment terms
+
+Most shops bill most customers on the shop's terms and a few on their own: the aerospace prime on
+Net 60, the new walk-in on "Due on receipt". Typing those on every invoice card is how one gets
+missed. Open a customer on the **Customers** page and save their **Payment terms**, as the
+company's QuickBooks Terms list names them (one line, up to 31 characters; blank forgets them;
+`PUT /customers/terms` `{ company, terms }`, estimators and up, only for a company the shop has
+quoted). Saved per customer, keyed like the addresses and books names
+(`src/worker/services/customer-terms.ts`, rules in `src/shared/customer-terms.ts`).
+
+- **The single quote card** starts from them: its due days are the days the terms name ("Net 45"
+  is 45, "Due on receipt" and COD the invoice date) and the Desktop **Terms** field is filled with
+  them (`customerTerms` and `defaultDueDays` on `GET /quotes/:id/quickbooks`). Both can still be
+  changed before the download.
+- **A batch file** gives each such customer's invoices their own due date and, in the IIF, their
+  terms as `TERMS`; the card's due days and terms apply to every other customer. The list carries
+  each quote's `paymentTerms`, and the card names the customers whose saved terms win.
+- Terms that name no days ("2% 10th Prox") are still written as the Desktop terms; the due date then
+  comes from the card.
+- A customer with nothing saved keeps the old default: "Net N" read from the shop's quote terms.
+- The Customers page lists the terms under the customer and its CSV has a **Payment terms** column.
+- The Online CSV has no terms column, so there only the due date follows them; the connection's
+  one-click send writes no due date at all (QuickBooks applies the customer's terms from its own
+  customer record).
+
 ## Several won quotes in one file
 
 A bookkeeper who invoices a week of wins at once should not download ten files. The quote log's
