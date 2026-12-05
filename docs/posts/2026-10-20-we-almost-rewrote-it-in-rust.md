@@ -443,6 +443,19 @@ A new test fails if the code starts looking for a file the checkout leaves
 out, so the shortcut cannot quietly skip a tool. Notes:
 [`docs/history/ci-perf-2026-12-01-sibling-links-sparse.md`](/docs/history/ci-perf-2026-12-01-sibling-links-sparse.md).
 
+## 2026-12-05: maximum compression for a 1.8% saving
+
+The CMMC site's free spreadsheet templates (31 workbooks and one Word file)
+are written by a small zip writer of our own. It compressed at zlib's
+maximum, level 9. A profile of one site build put 451 ms of its 780 ms inside
+zlib, squeezing 24 MB of spreadsheet XML. At level 6, zlib's default, that
+step took 134 ms, and the downloads came out 1.8% larger (about 1 kB each).
+The site build dropped to about 440 ms, and its 62-file test suite, which
+builds the site 37 times, went from 24.8 s to 21.1 s. Every page came out
+byte-identical, and every workbook unzips to exactly the same XML as before.
+Notes:
+[`docs/history/cmmc-site-xlsx-deflate-perf-2026-12-05.md`](/docs/history/cmmc-site-xlsx-deflate-perf-2026-12-05.md).
+
 ## The general lesson
 
 "Rewrite it in Rust" assumes the time goes into your own code, running
