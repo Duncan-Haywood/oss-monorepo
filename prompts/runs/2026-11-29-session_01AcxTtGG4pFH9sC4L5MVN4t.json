@@ -1,0 +1,140 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01AcxTtGG4pFH9sC4L5MVN4t",
+  "track": "creative",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T01:07:23Z",
+  "ended": "2026-11-29T01:15:25Z",
+  "wall_minutes": 8.25,
+  "tokens_in": 2731035,
+  "tokens_out": 38466,
+  "cost_usd": 2.0378,
+  "tool_calls": 33,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20268",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "ventures/hearth-and-horizon/BIBLE.md",
+      "issue": "Next up was empty for all three shelves, and the first unused subject drawn (catenary) was already the core of 'The Bunting That Would Not Go Straight' (overlap.mjs reports 'catenary: unused' because that story says 'sag'/'chain', not 'catenary'); subjects.txt could mark it used."
+    },
+    {
+      "file": "ventures/hearth-and-horizon/BIBLE.md",
+      "issue": "A first setting (Chilo\u00e9, island fibre, fiscal) overlapped 'The Late Ebb' and 'The Step That Goes Up'; overlap.mjs on place and role words ('fiscal', 'splice') caught it only because I thought to run them. Running overlap on the setting as well as the subject could be a named step."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/creative/prompt-0.md",
+      "why": "No blog post: the owner's 2026-11-24 direction is consolidated posts and customer posts first, and docs/posts already holds 7,476 files; a per-story post adds a thin page.",
+      "did": "Story, regenerated pages, feeds and llms.txt only.",
+      "result": "Shipped the story; no post."
+    },
+    {
+      "file": "prompts/creative/prompt-0.md",
+      "why": "Audio cap exceeded (581 MB of 400 MB).",
+      "did": "Text only, as the prompt says.",
+      "result": "Story listed without audio."
+    }
+  ],
+  "writeups": [
+    "ventures/hearth-and-horizon/stories/the-light-that-stays-in.md"
+  ],
+  "goal": null,
+  "notes": "Project: Hearth & Horizon. Piece: the-light-that-stays-in (total internal reflection; fibre repair in an invented Aurora barangay, Thu 10 to Fri 11 Oct 2052; 3,904 words; text only). Checks: weekdays (10 Oct 2052 Thursday, 13 Oct Sunday), sunset 17:36 / sunrise 05:44 at 15.75N 121.55E UTC+8 computed by NOAA formula, critical angles and link budget computed in python and written into the closing note. node --test: 22/22 pass; run_venture_tests.py hearth-and-horizon ok plus site page checks ok. risk_review: no blockers; two prompts (phone, rated) are story text, answered in the PR.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "898445e3-9888-5bad-9982-63c1f424714e",
+    "transcripts": 1,
+    "first": "2026-11-29T01:07:23Z",
+    "last": "2026-11-29T01:15:38Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 32,
+        "input": 62,
+        "output": 38466,
+        "thinking": 20131,
+        "cache_read": 2638401,
+        "cache_write_5m": 0,
+        "cache_write_1h": 92572,
+        "api_equivalent_usd": 2.0378,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 32,
+      "input": 62,
+      "output": 38466,
+      "thinking": 20131,
+      "cache_read": 2638401,
+      "cache_write_5m": 0,
+      "cache_write_1h": 92572,
+      "api_equivalent_usd": 2.0378,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.966,
+    "tool_calls": 33,
+    "tools": {
+      "Bash": 30,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.25,
+      "active_minutes": 8.25,
+      "model_minutes": 7.48,
+      "tool_minutes": 0.77,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "a technical short story of ~3,900 words with worked physics and a dated calendar check, by a competent writer",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 294.4,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

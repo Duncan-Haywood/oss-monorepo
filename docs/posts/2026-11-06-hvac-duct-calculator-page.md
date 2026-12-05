@@ -4,6 +4,7 @@ seo_title: "HVAC duct calculator: duct sticks, flex rolls and registers"
 date: 2026-11-06
 tags: [wall-framing-takeoff, hvac, construction]
 description: "A browser page for the wall framing takeoff's HVAC engine: type each room's supply and return runs, get trunk sticks, flex rolls, boots, registers and grilles."
+folded_into: writing/rough-in-takeoff-outlets-cable-drain-pex-ducts-and-stud-holes-from-the-plan/
 ---
 
 The HVAC duct engine in the wall framing takeoff landed on the command line yesterday. It now has its own page, `hvac-calculator.html`, that runs the same code in the browser.

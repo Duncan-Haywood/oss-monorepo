@@ -125,7 +125,9 @@ class CoveredByTreeTest(unittest.TestCase):
     TREE_ASSERT = re.compile(
         r"\.main\((\[\])?\)\s*(,\s*0\s*\)|==\s*0)"            # main([]) == 0 / assertEqual(main(), 0)
         r"|\[sys\.executable,\s*str\((pathlib\.)?Path\(\w+\.__file__\)\)\]"  # the script, no arguments
-        r"|\[sys\.executable,\s*str\(script\)\]")
+        r"|\[sys\.executable,\s*str\(script\)\]"
+        r"|\[sys\.executable,\s*str\(here\s*/\s*\"check_\w+\.py\"\)\]"  # the script by name
+        r"|\bcode\s*=\s*\w+\.main\(\[\]\)[\s\S]*assertEqual\(code,\s*0\b")  # code = main([]) ... (code, 0
 
     def test_every_named_test_still_runs_its_check_on_the_tree(self):
         here = Path(u.__file__).resolve().parent
@@ -457,6 +459,14 @@ class Triggers(unittest.TestCase):
 
     def test_the_real_workflow_starts_for_every_suite_it_runs(self):
         self.assertEqual(u.untriggered_suites(), [])
+
+    def test_the_real_workflow_installs_what_the_plain_suites_need(self):
+        # 2026-11-27: with no pytest or pyyaml on the runner, 29 suites were
+        # named skips on every ventures-tests run (job 140742180981).
+        wf = (u.ROOT / ".github/workflows/ventures-tests.yml").read_text(encoding="utf-8")
+        installs = [ln for ln in wf.splitlines()
+                    if "pip install" in ln and not ln.lstrip().startswith("#")]
+        self.assertTrue(any("pytest" in ln and "pyyaml" in ln for ln in installs), installs)
 
 if __name__ == "__main__":
     unittest.main()

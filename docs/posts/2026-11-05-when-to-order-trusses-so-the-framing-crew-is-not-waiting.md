@@ -4,6 +4,7 @@ seo_title: "Order-by dates for long-lead materials from a schedule"
 date: 2026-11-05
 tags: [construction, scheduling, open-source]
 description: "wall-framing-takeoff now turns a construction schedule plus your supplier lead times into order-by dates, and flags what is already late and by how many days."
+folded_into: writing/roof-framing-takeoff-rafters-hips-valleys-ceiling-joists-and-trusses/
 ---
 
 A new-home schedule says framing starts on 5 March. It does not say that the trusses take 28 days from the mill, so someone had to order them by 5 February. Missing that date is a common way for a crew to stand idle.

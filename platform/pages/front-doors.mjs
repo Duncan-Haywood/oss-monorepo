@@ -6,7 +6,8 @@
 // and hand lists, with the reasons). Unmapped pages get nothing.
 //
 // Honesty (owner, 2026-11-24): the line says what the product is and its real
-// status ("in development — early access"), and that it is separate from the
+// status ("in development — early access", or "open — free on one job" for a
+// hosted app with a free plan and no paid plan on sale), and that it is separate from the
 // free tool, which stays free. It never implies the free tool is part of it.
 //
 // A door renders only when its industry page is in the built site, so a door
@@ -52,7 +53,7 @@ function doorBody(id, toRoot, map) {
   // `data-pf-to` rides the chrome's existing local click counter
   // (`cross_tool_click:industry:<id>`), so a door's clicks are measured with
   // no new script.
-  return `<strong>${escapeHtml(industry.status)}:</strong> ${escapeHtml(industry.product)}. <a href="${escapeHtml(href)}" data-pf-to="${escapeHtml(`industry:${id}`)}">${escapeHtml(industry.label)}: see what is being built →</a>`;
+  return `<strong>${escapeHtml(industry.status)}:</strong> ${escapeHtml(industry.product)}. <a href="${escapeHtml(href)}" data-pf-to="${escapeHtml(`industry:${id}`)}">${escapeHtml(industry.label)}: ${industry.open ? 'start free, or see what it does' : 'see what is being built'} →</a>`;
 }
 
 /** The footer line on a mapped tool page, or '' (unmapped, or industry page not live). */
@@ -62,6 +63,28 @@ export function renderToolDoor({ slug, toRoot, live, map = FRONT_DOORS }) {
   const body = doorBody(id, toRoot, map);
   if (!body) return '';
   return `    <p class="pf-door" ${DOOR_ATTR}="${escapeHtml(id)}">${body} A separate product; this tool stays free.</p>\n`;
+}
+
+/**
+ * Which one pitch a tool's footer carries: its industry door or its hand-picked
+ * product offer (`product-offer.mjs`, `offers` is `offerTable`'s map). One line
+ * per footer, so a page never reads as two ads.
+ *
+ * An open door wins (2026-12-02): it names a ranked paid bet that a visitor can
+ * start on today (`open: true`, a free plan of a product with paid plans coming),
+ * while every product in funnel.json is outside the ranking
+ * (portfolio/monetization/bets.md). Until then the offer always won, so the
+ * eBay, Etsy, Shopify and Amazon payout tools named Sales Export to Journal
+ * instead of Seller Books, and pergola, shed, drywall and rebar tools named
+ * free one-off tools instead of PayApps (docs/reports/explore-2026-12-02-bet-doors-win.md).
+ * A door that is not open (early access only) or not live leaves the offer.
+ */
+export function footerPitch({ slug, offers, live, map = FRONT_DOORS }) {
+  const id = toolDoor(slug, map);
+  const doorLive = Boolean(id && map.industries[id] && (!live || live.has(id)));
+  const offer = offers?.get(slug) ?? null;
+  if (doorLive && (map.industries[id].open || !offer)) return { door: true, offer: null };
+  return { door: false, offer };
 }
 
 /** The line under a mapped category or audience page's hero, or ''. */

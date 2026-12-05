@@ -1,0 +1,261 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01E5sJKiWX7cfmCh2e6KAx7j",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T15:30:11Z",
+  "ended": "2026-12-01T15:31:27Z",
+  "wall_minutes": 9.08,
+  "tokens_in": 5681298,
+  "tokens_out": 23953,
+  "cost_usd": 2.4737,
+  "tool_calls": 56,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21086",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [],
+  "deviations": [
+    {
+      "file": "CLAUDE.md",
+      "why": "No blog post: the fix changes no published figure (the example roofs type spacing: 16) and a two-line spacing fix is nothing new for a reader. The paid edition's ROADMAP 'Known gaps' carries the agent-facing note.",
+      "did": "ROADMAP entry instead of a post.",
+      "result": "Next run sees the fix where the product's gaps are listed."
+    }
+  ],
+  "writeups": [
+    "ventures/residential-takeoff/apps/wall-framing-takeoff/ROADMAP.md (Known gaps, 2026-12-01 entry)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 12 alerts, all claimed (exit 3). Ideas inbox and requests empty. Routed redteam/0 by draw. redteam.py open: 0 open (1 blocked, help-keeper eval set). Target roof.mjs (17 s suite): 8 mutants, 3 caught; 4 equivalent, 1 gap closed; catch rate 0.75 -> 1.0. Real defects: 2 found, 2 patched in both editions. Guard added: an exported roofSpacing() is the single source for a roof's spacing (layout, sheathing nails and clips, attic baffles), so these readers cannot disagree again. Suites: 1746/0 (paid edition), 1518/0 (free edition); Playwright page-load check clean.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs",
+        "test": "node --test ventures/residential-takeoff/apps/wall-framing-takeoff/angled-offcut-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/bid-guide-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/bidlevel.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/bidpackage.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/braces-page.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/budget.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli-flags.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli-fuzz.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli-plan-shape.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli-sweep.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/cli.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/compare.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/construction-waste-factors.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/drywall.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/eaves-fuzz.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/eaves-gutters-fuzz.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/eaves.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/floor-joist-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/framing-takeoff-template.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/gable-overhang-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/gable-vent-area.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/ganged.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/gutters-fuzz.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/gutters.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/headers.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hip-rafter-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hipframe-angled.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hipframe.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hiproof.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hostile-nested-lists.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/hostile-roof-floor.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/house-wrap-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/landscape-guide.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/materiallist-prices.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/materiallist.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/more-tools.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/opening-by-hand.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/outlinesheathing-angled.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/outlinesheathing.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/page.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/pdf.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/planKeys.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/platform-gable.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/pricelist.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/rake-fasteners.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/rake-framing.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/rake-wall-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-edge-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-estimate-guide-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-fuzz.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-sheathing-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof-waste-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roof.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roofdxf.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roofoutline.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/roofplan.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/sample-pack.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/schedule.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/sensitivity.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/sheet-settings.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/shingle-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/siding-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/skeleton.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/soffit-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/stackfloors.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/step-flashing-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/stucco-page.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/subfloor-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/takeoff-example.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/text-numbers.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/underlayment-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/validators-shape.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/ventilation-fuzz.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/ventilation.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/wall-sheathing-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/waste-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/whole-house-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/yard-quotes-bench.test.mjs ventures/residential-takeoff/apps/wall-framing-takeoff/yards.test.mjs  (in .)",
+        "seed": 514923614,
+        "commit": "ded4c69ad",
+        "sites": 1506,
+        "baseline_seconds": 17.0,
+        "baseline_skipped": 1,
+        "mutants": [
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs",
+            "line": 341,
+            "col": 18,
+            "operator": "lt-to-le",
+            "before": "if (own < q.d.count) continue;",
+            "after": "if (own <= q.d.count) continue;",
+            "line_text": "          if (own < q.d.count) continue;",
+            "caught": false,
+            "seconds": 17.0,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "Mutant stops a donor hip end from ever taking a cut-down (cross-band) start. Compared the full layoutRoof output of the original and the mutant on 12,048 hip roofs (width 16-40 ft by 1 ft, four lengths, pitches 3-12, overhangs 0-24 in, sheets 48x96, 48x120, 30x96, 60x144): byte-identical JSON on every one. The later re-lay pass and the prune drop any such start before it reaches the order, so no user-visible change was found; not proven dead, so a later run that finds a roof where it differs should flip this to gap."
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs",
+            "line": 470,
+            "col": 86,
+            "operator": "minus-to-plus",
+            "before": "const perSheet = Math.ceil(2 * (W + L) / edge - 1e-9) + lines * Math.ceil(L / field - 1e-9);",
+            "after": "const perSheet = Math.ceil(2 * (W + L) / edge - 1e-9) + lines * Math.ceil(L / field + 1e-9);",
+            "line_text": "  const perSheet = Math.ceil(2 * (W + L) / edge - 1e-9) + lines * Math.ceil(L / field - 1e-9);",
+            "caught": true,
+            "seconds": 17.3,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs",
+            "line": 471,
+            "col": 63,
+            "operator": "const-plus-one",
+            "before": "const nails = Math.ceil(perSheet * l.sheets.count * 1.1 - 1e-9);",
+            "after": "const nails = Math.ceil(perSheet * l.sheets.count * 1.1 - 1e-10);",
+            "line_text": "  const nails = Math.ceil(perSheet * l.sheets.count * 1.1 - 1e-9);",
+            "caught": false,
+            "seconds": 16.4,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "ceil(x - 1e-9) vs ceil(x - 1e-10) on perSheet x count x 1.1 with integer perSheet and count: the float error of that product is ~1e-13, far under both epsilons, so the two agree on every reachable input."
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs",
+            "line": 511,
+            "col": 114,
+            "operator": "const-plus-one",
+            "before": "const box = r.roofing.dripEdgeNailBox > 0 ? r.roofing.dripEdgeNailBox : 0, boxes = box ? Math.ceil(n / box - 1e-9) : 0;",
+            "after": "const box = r.roofing.dripEdgeNailBox > 0 ? r.roofing.dripEdgeNailBox : 0, boxes = box ? Math.ceil(n / box - 1e-10) : 0;",
+            "line_text": "  const box = r.roofing.dripEdgeNailBox > 0 ? r.roofing.dripEdgeNailBox : 0, boxes = box ? Math.ceil(n / box - 1e-9) : 0;",
+            "caught": false,
+            "seconds": 16.9,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "ceil(n / box - 1e-9) vs - 1e-10 with whole n and whole box: n/box is either exact or at least 1/box (>= 1e-4 for any real box size) from an integer, so both epsilons round the same."
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs",
+            "line": 777,
+            "col": 18,
+            "operator": "minus-to-plus",
+            "before": "const eaveU = P - overhang * Math.min(1, s), ridgeEnd = P + e;",
+            "after": "const eaveU = P + overhang * Math.min(1, s), ridgeEnd = P + e;",
+            "line_text": "  const eaveU = P - overhang * Math.min(1, s), ridgeEnd = P + e;",
+            "caught": true,
+            "seconds": 16.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs",
+            "line": 827,
+            "col": 36,
+            "operator": "gt-to-ge",
+            "before": "for (let c = 0; c < nFull + (rest > EPS ? 1 : 0); c++) {",
+            "after": "for (let c = 0; c < nFull + (rest >= EPS ? 1 : 0); c++) {",
+            "line_text": "  for (let c = 0; c < nFull + (rest > EPS ? 1 : 0); c++) {",
+            "caught": false,
+            "seconds": 16.8,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "rest > EPS vs rest >= EPS differ only when the top course is exactly 1e-9 in wide; rest is slope - n x sheet.width in double precision and that exact value is not reachable from typed inches (and a 1e-9 in course would be a zero-width sliver either way)."
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs",
+            "line": 894,
+            "col": 219,
+            "operator": "const-plus-one",
+            "before": "const info = { width: w.width, ridgeRise, ridgeBelowMain: mainRise - ridgeRise, projection: P, at, side, pitch: wp, eaveLineRun: Math.round((rake + P + e - yEnd * s) * 16) / 16, yEnd, rakeRun: Math.round(reach * kw * 16) / 16, valleySize, valleyLength: valleyLen, rafters: wingRafters.length, jacks: wingJacks.length, valleys: valleys.length, ridges: wingRidges.length, collarTies: wingCollarTies.length };",
+            "after": "const info = { width: w.width, ridgeRise, ridgeBelowMain: mainRise - ridgeRise, projection: P, at, side, pitch: wp, eaveLineRun: Math.round((rake + P + e - yEnd * s) * 16) / 16, yEnd, rakeRun: Math.round(reach * kw * 17) / 16, valleySize, valleyLength: valleyLen, rafters: wingRafters.length, jacks: wingJacks.length, valleys: valleys.length, ridges: wingRidges.length, collarTies: wingCollarTies.length };",
+            "line_text": "  const info = { width: w.width, ridgeRise, ridgeBelowMain: mainRise - ridgeRise, projection: P, at, side, pitch: wp, eaveLineRun: Math.round((rake + P + e - yEnd * s) * 16) / 16, yEnd, rakeRun: Math.round(reach * kw * 16) / 16, valleySize, valleyLength: valleyLen, rafters: wingRafters.length, jacks: wingJacks.length, valleys: valleys.length, ridges: wingRidges.length, collarTies: wingCollarTies.length };",
+            "caught": true,
+            "seconds": 16.8,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs",
+            "line": 896,
+            "col": 742,
+            "operator": "const-plus-one",
+            "before": "return { ...base, rafters, wing: base.wing ?? info, wings: [...(base.wings || []), info], wingRafters: cat(base.wingRafters, wingRafters), wingJacks: cat(base.wingJacks, wingJacks), wingCeilingJoists: cat(base.wingCeilingJoists, wingCeilingJoists), wingCollarTies: cat(base.wingCollarTies, wingCollarTies), barges: cat(base.barges, wrk.barges), rakeBlocks: cat(base.rakeBlocks, wrk.blocks), valleys: cat(base.valleys, valleys), valleyBacking: cat(base.valleyBacking, valleyBacking), wingRidges: cat(base.wingRidges, wingRidges), wingCentres: base.wingCentres ?? uCentres, valleyLength: base.valleyLength ?? valleyLen, courses: [...base.courses, ...wingCourses], planeCourses, sheets: { count: sheets, rows: sheetRows, area, waste: sheets ? 1 - area / (sheets * sheetArea) : 0 }, roofing, notes };",
+            "after": "return { ...base, rafters, wing: base.wing ?? info, wings: [...(base.wings || []), info], wingRafters: cat(base.wingRafters, wingRafters), wingJacks: cat(base.wingJacks, wingJacks), wingCeilingJoists: cat(base.wingCeilingJoists, wingCeilingJoists), wingCollarTies: cat(base.wingCollarTies, wingCollarTies), barges: cat(base.barges, wrk.barges), rakeBlocks: cat(base.rakeBlocks, wrk.blocks), valleys: cat(base.valleys, valleys), valleyBacking: cat(base.valleyBacking, valleyBacking), wingRidges: cat(base.wingRidges, wingRidges), wingCentres: base.wingCentres ?? uCentres, valleyLength: base.valleyLength ?? valleyLen, courses: [...base.courses, ...wingCourses], planeCourses, sheets: { count: sheets, rows: sheetRows, area, waste: sheets ? 2 - area / (sheets * sheetArea) : 0 }, roofing, notes };",
+            "line_text": "  return { ...base, rafters, wing: base.wing ?? info, wings: [...(base.wings || []), info], wingRafters: cat(base.wingRafters, wingRafters), wingJacks: cat(base.wingJacks, wingJacks), wingCeilingJoists: cat(base.wingCeilingJoists, wingCeilingJoists), wingCollarTies: cat(base.wingCollarTies, wingCollarTies), barges: cat(base.barges, wrk.barges), rakeBlocks: cat(base.rakeBlocks, wrk.blocks), valleys: cat(base.valleys, valleys), valleyBacking: cat(base.valleyBacking, valleyBacking), wingRidges: cat(base.wingRidges, wingRidges), wingCentres: base.wingCentres ?? uCentres, valleyLength: base.valleyLength ?? valleyLen, courses: [...base.courses, ...wingCourses], planeCourses, sheets: { count: sheets, rows: sheetRows, area, waste: sheets ? 1 - area / (sheets * sheetArea) : 0 }, roofing, notes };",
+            "caught": false,
+            "seconds": 16.5,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "Wing roofs' sheets.waste was never asserted: 2 - area/(sheets x sheetArea) reports more than 100% waste. Added 'cross wing: sheet waste is the share of bought sheet area not on the roof' to roof.test.mjs."
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/roof.mjs",
+        "issue": "sheathingNails counted roof sheathing nails and H-clips at r.spacing ?? trusses.spacing ?? 24, not the spacing the roof was laid at: a rafter roof with no typed spacing is laid at 16 in but counted at 24 in (56 nails a sheet instead of 64, 4 clips instead of 6, about 12% of sheathing nails and a third of clips short), and a truss roof at 24 in with a leftover spacing: 16 counted at 16. Same code in ventures/wall-framing-takeoff/roof.mjs (free edition).",
+        "patched": true
+      },
+      {
+        "file": "ventures/residential-takeoff/apps/wall-framing-takeoff/insulation.mjs",
+        "issue": "Attic eave baffles took trusses.spacing ?? roof.spacing ?? 16, so trusses: {} (laid at 24 in by roof.mjs) with spacing 16 counted 30 bays on a 40 ft roof instead of 20 (50% more baffles). Same code in ventures/wall-framing-takeoff/insulation.mjs.",
+        "patched": true
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "a4dbf8c3-6515-5b65-881b-2f8e617dd49f",
+    "transcripts": 1,
+    "first": "2026-12-01T15:30:11Z",
+    "last": "2026-12-01T15:39:16Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 54,
+        "input": 101,
+        "output": 23953,
+        "thinking": 4277,
+        "cache_read": 5571193,
+        "cache_write_5m": 0,
+        "cache_write_1h": 110004,
+        "api_equivalent_usd": 2.4737,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 54,
+      "input": 101,
+      "output": 23953,
+      "thinking": 4277,
+      "cache_read": 5571193,
+      "cache_write_5m": 0,
+      "cache_write_1h": 110004,
+      "api_equivalent_usd": 2.4737,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.981,
+    "tool_calls": 56,
+    "tools": {
+      "Bash": 55,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.08,
+      "active_minutes": 9.08,
+      "model_minutes": 3.49,
+      "tool_minutes": 5.59,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 4.0,
+      "basis": "reading roof.mjs, reproducing, fixing two modules in two editions, mutant triage incl. a 12k-roof search",
+      "rate_usd_per_hour": 100.0,
+      "usd": 400.0
+    },
+    "leverage": 161.7,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

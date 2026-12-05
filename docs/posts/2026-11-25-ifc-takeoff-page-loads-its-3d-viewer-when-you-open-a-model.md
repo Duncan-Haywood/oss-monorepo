@@ -3,6 +3,7 @@ title: "The IFC takeoff page now loads its 3D viewer when you open a model"
 date: 2026-11-25
 tags: [performance, ifc-quantity-takeoff, javascript, web-performance]
 description: "The free IFC takeoff page sends 37 kB less on first load. Its 3D viewer, revision diff and STEP reader now load only when a model needs them."
+folded_into: writing/ifc-quantity-takeoff-which-model-quantities-to-trust/
 ---
 
 The [IFC Quantity Takeoff](https://marisstella.app/ifc-quantity-takeoff/) reads a building model in your browser. It

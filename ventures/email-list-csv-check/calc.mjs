@@ -63,6 +63,9 @@ const TLD_TYPOS = { con: "com", coom: "com", cmo: "com", vom: "com", comm: "com"
 const PROVIDERS = ["gmail.com", "yahoo.com", "hotmail.com", "outlook.com", "icloud.com", "comcast.net", "sbcglobal.net", "bellsouth.net", "verizon.net", "protonmail.com"];
 const PLUS_PROVIDERS = new Set(["gmail.com", "googlemail.com", "outlook.com", "hotmail.com", "live.com", "icloud.com", "me.com", "fastmail.com", "protonmail.com", "proton.me", "pm.me"]);
 const GMAIL = new Set(["gmail.com", "googlemail.com"]);
+// Real mailbox domains one edit away from a big provider: never "fix" these (ymail.com is Yahoo's,
+// email.com is mail.com's). Rewriting them would send to a stranger's mailbox.
+const REAL_NEAR_PROVIDER = new Set(["ymail.com", "email.com", "mail.com", "gmx.com", "live.com", "me.com"]);
 
 const EXCEL_ERR = /^#(NAME\?|REF!|VALUE!|DIV\/0!|N\/A|NUM!|NULL!)$/i;
 const SCI = /^[+-]?\d(\.\d+)?E\+?\d+$/i;
@@ -155,10 +158,13 @@ export function checkSyntax(email) {
   if (!LOCAL_OK.test(local)) return { level: "error", reason: "has a character that is not allowed before the @" };
   if (!domain) return { level: "error", reason: "has nothing after the @" };
   if (domain.length > 253) return { level: "error", reason: "has a domain that is too long" };
+  // RFC 5321 4.5.3.1.3: a path is at most 256 octets with its angle brackets, so 254 for the address.
+  if (e.length > 254) return { level: "error", reason: "is longer than 254 characters, the most mail servers accept" };
   const labels = domain.split(".");
   if (labels.length < 2) return { level: "error", reason: "has a domain with no dot (like .com)" };
   for (const l of labels) {
     if (!l) return { level: "error", reason: "has an empty part in the domain (a double or trailing dot)" };
+    if (l.length > 63) return { level: "error", reason: "has a domain part longer than 63 characters" };
     if (!/^[A-Za-z0-9-]+$/.test(l)) return { level: "error", reason: "has a character that is not allowed in the domain" };
     if (l.startsWith("-") || l.endsWith("-")) return { level: "error", reason: "has a domain part starting or ending with a hyphen" };
   }
@@ -176,7 +182,7 @@ export function suggestDomain(domain) {
     const fixed = [...labels.slice(0, -1), TLD_TYPOS[tld]].join(".");
     return TYPO_DOMAINS[fixed] || fixed;
   }
-  if (labels[0].length >= 5) {
+  if (labels[0].length >= 5 && !REAL_NEAR_PROVIDER.has(d)) {
     for (const p of PROVIDERS) if (d !== p && distance(d, p) === 1) return p;
   }
   return null;
@@ -414,7 +420,9 @@ export function validate(text, opts = {}) {
     if (firstSeen.has(key)) { dup++; add("warning", "dup", `Duplicate of line ${firstSeen.get(key)}: ${e}`, "Same address ignoring capitals. Importers either skip or overwrite the second one. The safe-fixes file keeps the first and moves the rest to the rejected file.", r.line); continue; }
     firstSeen.set(key, r.line);
     const ak = aliasKey(e);
-    if (ak !== key) {
+    {
+      // Exact duplicates already left the loop above, so any match here is a different spelling of
+      // the same mailbox, whichever spelling came first (j.o.e@ then joe@ as much as the reverse).
       if (firstAlias.has(ak)) { aliasDup++; add("warning", "alias-dup", `Likely duplicate of line ${firstAlias.get(ak)}: ${e}`, `Gmail ignores dots and "+" tags (and some other providers ignore "+" tags), so this probably reaches the same mailbox as ${f.data.find((x) => x.line === firstAlias.get(ak)).cells[emailIdx].trim()}. Not removed automatically: review it.`, r.line); }
     }
     if (!firstAlias.has(ak)) firstAlias.set(ak, r.line);

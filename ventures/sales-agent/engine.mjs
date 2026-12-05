@@ -862,15 +862,18 @@ export const awayNotice = ({ subject = "", body = "", from = "", signal = "" } =
  * "interested, but please take me off this list" is an unsubscribe.
  */
 const signal0 = (r) => (typeof r === "string" ? "" : r.signal || "");
+// Typographic quotes (iOS and Outlook type "don’t") are matched as ASCII, or "Please don’t email me again" falls through
+// to unclear and never reaches the suppression list (quality audit 2026-11-30, round 121).
+const asciiQuotes = (t) => String(t ?? "").replace(/[\u2018\u2019\u02BC]/g, "'").replace(/[\u201C\u201D]/g, '"');
 export function triage(reply, today) {
-  const body = typeof reply === "string" ? reply : reply.body;
-  const subject = typeof reply === "string" ? "" : reply.subject || "";
+  const body = asciiQuotes(typeof reply === "string" ? reply : reply.body);
+  const subject = asciiQuotes(typeof reply === "string" ? "" : reply.subject || "");
   const from = typeof reply === "string" ? "" : reply.from || "";
   const all = [subject, ...sentences(body)];
   // Added 2026-11-08 after the seventeenth set (eval/fresh-2026-11-08d.jsonl, a false-bounce and false-away probe): a
   // person writing to us who happens to mention a bounce, a return, or an away notice (a question, a "let's", "ping me")
   // is not a machine. Real away notices and delivery failures carry no ask; a header signal or a daemon sender still wins.
-  const human = !signal0(reply) && !/^(mailer-daemon|postmaster|no-?reply|do-?not-?reply)\b/i.test(from) && /\?|\b(let'?s|can we|could we|would love|i'?d (love|like)|send me|ping me|no thanks|no appetite|free (on|for|tomorrow)|please close)\b/i.test(typeof reply === "string" ? reply : body);
+  const human = !signal0(reply) && !/^(mailer-daemon|postmaster|no-?reply|do-?not-?reply)\b/i.test(from) && /\?|\b(let'?s|can we|could we|would love|i'?d (love|like)|send me|ping me|no thanks|no appetite|free (on|for|tomorrow)|please close)\b/i.test(body);
   // "RE: Fw: Undeliverable: Fw: Last schedule" from a person: the bounce is in the subject they replied to (2026-11-10).
   const replySubject = /^\s*(re|fw|fwd|aw|wg|tr)\s*:/i.test(subject) && !signal0(reply) && !/^(mailer-daemon|postmaster)@/i.test(from);
   const all0 = all;

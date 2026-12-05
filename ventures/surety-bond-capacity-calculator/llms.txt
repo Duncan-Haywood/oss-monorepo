@@ -1,6 +1,6 @@
 # What will the bond cost, and does the job fit my bonding capacity?
 
-> Free bid bond and performance bond cost calculator for contractors: price the premium into your bid, check single-job and aggregate bonding capacity from working capital, see when a job fits, and choose which bids to submit. Nothing uploaded.
+> Free bid bond and performance bond cost calculator for contractors: price the premium into your bid, check single-job and aggregate bonding capacity from adjusted working capital and tangible net worth, see when a job fits, and choose which bids to submit. Nothing uploaded.
 
 Free to use and source available (FSL-1.1-MIT). Results are estimates from the numbers typed in, not legal, tax, financial or professional advice.
 

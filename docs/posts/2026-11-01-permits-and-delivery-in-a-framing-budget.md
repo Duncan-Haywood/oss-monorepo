@@ -3,6 +3,7 @@ title: "Permits and delivery in a framing budget: typed allowances"
 date: 2026-11-01
 tags: [wall-framing-takeoff, budget, construction]
 description: The framing takeoff's budget now takes typed lump sums for permits, delivery and equipment, counted before overhead and profit.
+folded_into: writing/how-to-bid-a-framing-job-markup-margin-and-price-per-square-foot/
 ---
 
 A framing budget built only from quantities times unit prices leaves out the lump sums every bid carries: the permit, the lumber delivery, a dumpster, a lift rental. The takeoff's budget said so in its footer ("Not included: equipment, permits, delivery") and left the builder to add them by hand after the bid price was set, which puts them outside overhead and profit.

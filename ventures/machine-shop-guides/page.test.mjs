@@ -1,8 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { apply } from "./cta.mjs";
+import { MOVED, isMoved, stub } from "./moved.mjs";
 
-const PAGES = ["index", "cmmc-level-1-self-assessment", "cmmc-scoping-worksheet", "sprs-score-calculator", "nist-800-171-ssp-template", "dfars-7012-incident-reporting", "cmmc-affirmation-dates", "stock-size-from-step-file", "job-shop-quote-calculator", "rfq-review", "drawing-review", "first-article-inspection", "cmmc-level-1-vs-level-2", "ssp-and-poam", "how-to-price-a-machined-part", "quote-vs-actual", "machine-shop-quoting-software"];
+// Escape every regex metacharacter, backslash included, before building a RegExp from data.
+const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+const PAGES = ["index", "bar-stock-weight-calculator", "cmmc-level-1-self-assessment", "cmmc-scoping-worksheet", "sprs-score-calculator", "nist-800-171-ssp-template", "nist-800-171-policy-templates", "dfars-7012-incident-reporting", "cmmc-affirmation-dates", "cmmc-cost", "stock-size-from-step-file", "job-shop-quote-calculator", "rfq-review", "drawing-review", "first-article-inspection", "corrective-action-report", "corrective-action-log-template", "cui-markings", "iso-9001-internal-audit-checklist", "cmmc-subcontractor-flow-down", "ssp-and-poam", "how-to-price-a-machined-part", "quote-vs-actual", "machine-shop-quoting-software", "machining-quote-template", "machine-hour-rate", "certificate-of-conformance-template"];
 const read = (p) => readFileSync(new URL(`./${p}.html`, import.meta.url), "utf8");
 
 for (const p of PAGES) {
@@ -13,7 +18,7 @@ for (const p of PAGES) {
     assert.match(html, /No warranty\./);
     assert.match(html, /Best-effort hosting, no SLA\./);
     assert.match(html, /Not affiliated with or endorsed by the Department of Defense/);
-    assert.match(html, /In development — early access/);
+    assert.equal(apply(html, `${p}.html`), html, `${p}: CTA is not what cta.mjs writes (run node cta.mjs)`);
     assert.match(html, /https:\/\/marisstella\.app\/industries\/manufacturing\//);
     assert.match(html, /recordUsage\(/);
     assert.match(html, /id="usage-toggle"/);
@@ -43,11 +48,6 @@ test("pricing guide contains no dollar figures", () => {
   assert.doesNotMatch(text, /\$\s?\d/);
 });
 
-test("CMMC guide carries a dated status check", () => {
-  const html = read("cmmc-level-1-vs-level-2");
-  assert.match(html, /Status check, 24 November 2026/);
-  assert.match(html, /suspended by the Department of War on 13 July 2026/);
-});
 
 test("the stock page ships no material price and keeps the file in the browser", () => {
   const html = read("stock-size-from-step-file");
@@ -142,7 +142,7 @@ test("first article page takes the drawing review's hand-over: general tolerance
 test("every page carries its generated FAQ, up to date, inside <main>", async () => {
   const { FAQ, apply } = await import("./faq.mjs");
   const { readdirSync } = await import("node:fs");
-  const pages = readdirSync(new URL(".", import.meta.url)).filter((f) => f.endsWith(".html"));
+  const pages = readdirSync(new URL(".", import.meta.url)).filter((f) => f.endsWith(".html") && !isMoved(f));
   for (const name of pages) {
     const html = readFileSync(new URL(`./${name}`, import.meta.url), "utf8");
     assert.ok(FAQ[name], `${name}: add it to FAQ in faq.mjs`);
@@ -193,4 +193,93 @@ test("quoting software comparison: every listed price has its source, ours has n
   do { prev = text; text = text.replace(/<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/gi, ""); } while (text !== prev);
   assert.doesNotMatch(text.slice(0, text.indexOf('id="faq"') > 0 ? text.indexOf('id="faq"') : text.length), /\$\s?\d/);
   assert.match(html, /none paid to be listed/);
+});
+
+test("flow-down page: every quote is word for word from the eCFR text saved in fixtures/flow-down", () => {
+  const html = read("cmmc-subcontractor-flow-down");
+  const rule = ["32-cfr-170.23.txt", "dfars-252.204-7021.txt"].map((f) => readFileSync(new URL(`./fixtures/flow-down/${f}`, import.meta.url), "utf8"));
+  const quoted = [...html.matchAll(/<q>([^<]+)<\/q>/g)].map((m) => m[1].replace(/&amp;/g, "&"));
+  assert.ok(quoted.length >= 9, `only ${quoted.length} quotes`);
+  for (const q of quoted) assert.ok(rule.some((r) => r.includes(q)), `not in the eCFR text: ${q}`);
+  // The levels in the table are the rule's own: FCI only is Level 1, CUI at least Level 2, C3PAO above.
+  assert.match(html, /<td>FCI only \(no CUI\)<\/td><td>Level 1 \(Self\)<\/td>/);
+  assert.match(html, /Level 3 \(DIBCAC\)<\/td><td>Level 2 \(C3PAO\)<\/td>/);
+  assert.match(rule[0], /Level 3 \(DIBCAC\), then the CMMC Status of Level 2 \(C3PAO\) is the minimum/);
+});
+
+test("machine hour rate page ships no rates and builds its rows from text", () => {
+  const html = read("machine-hour-rate");
+  assert.doesNotMatch(html, /<input name="(overheadPerYear|rentPerSqft|powerPrice|markupPct)"[^>]*value=/);
+  assert.doesNotMatch(html, /innerHTML|outerHTML|insertAdjacentHTML|document\.write/);
+  assert.doesNotMatch(html, /localStorage|sessionStorage/);
+  assert.match(html, /Load an invented example/);
+});
+
+test("the quote calculator takes a machine rate from the machine hour rate page and a material cost from the bar stock page", () => {
+  assert.match(read("job-shop-quote-calculator"), /\["setupFactor", "cycleFactor", "machineRate", "materialPerPart"\]/);
+});
+
+test("bar stock page ships no price, builds its rows from text and keeps nothing", () => {
+  const html = read("bar-stock-weight-calculator");
+  for (const name of ["price", "barLength", "partLength", "facing", "kerf", "remnant", "quantity"]) {
+    const m = html.match(new RegExp(`<input name="${name}"[^>]*>`));
+    assert.ok(m, name);
+    assert.doesNotMatch(m[0], /value=/, `${name} has a default value`);
+  }
+  assert.doesNotMatch(html, /innerHTML|outerHTML|insertAdjacentHTML|document\.write/);
+  assert.doesNotMatch(html, /localStorage|sessionStorage|fetch\(|XMLHttpRequest|sendBeacon/);
+  assert.match(html, /Load an invented example/);
+  assert.match(html, /materialPerPart/);
+});
+
+// The cost page quotes DoD's regulatory impact analysis (2026-11-27). Every <q> is a pinned sentence
+// in cost.mjs (which cost.test.mjs finds in fixtures/cost/), every dollar figure in the prose is one
+// the rule prints, and the rows are built from text.
+test("CMMC cost page: quotes pinned, figures from the rule, DOM from text, nothing kept or sent", async () => {
+  const { QUOTES } = await import("./cost.mjs");
+  const html = read("cmmc-cost");
+  const rule = readFileSync(new URL("./fixtures/cost/89-fr-83092-cost.txt", import.meta.url), "utf8").replace(/\s+/g, " ");
+  const known = new Set(Object.values(QUOTES));
+  const qs = [...html.matchAll(/<q>([\s\S]*?)<\/q>/g)].map((m) => m[1].replace(/&amp;/g, "&"));
+  assert.ok(qs.length >= 4);
+  for (const q of qs) assert.ok(known.has(q), `not a pinned quote: ${q}`);
+  let text = html; let prev;
+  do { prev = text; text = text.replace(/<script\b[^>]*>[\s\S]*?<\/script\b[^>]*>/gi, ""); } while (text !== prev);
+  for (const [fig] of text.matchAll(/\$[\d,]+(\.\d+)?/g)) assert.ok(rule.includes(fig), `${fig} is not printed in the rule`);
+  assert.doesNotMatch(html, /innerHTML|outerHTML|insertAdjacentHTML|document\.write/);
+  assert.doesNotMatch(html, /localStorage|sessionStorage|setItem\(/);
+  assert.doesNotMatch(html, /fetch\(|XMLHttpRequest|sendBeacon/);
+  for (const name of ["c3paoQuote", "gapOneTime", "gapYearly"]) assert.doesNotMatch(html.match(new RegExp(`<input name="${name}"[^>]*>`))[0], /value=/);
+});
+
+
+// Pages that moved to /cmmc/ (moved.mjs): a redirect page each, out of the sitemap and llms.txt,
+// and no guide page still links the old file.
+test("moved guides are redirect pages to /cmmc/ and nothing here links them", async () => {
+  const { readdirSync } = await import("node:fs");
+  const sitemap = readFileSync(new URL("./sitemap.xml", import.meta.url), "utf8");
+  const llms = readFileSync(new URL("./llms.txt", import.meta.url), "utf8");
+  const pages = readdirSync(new URL(".", import.meta.url)).filter((f) => f.endsWith(".html") && !isMoved(f));
+  for (const [name, [title, target]] of Object.entries(MOVED)) {
+    assert.ok(target.startsWith("https://marisstella.app/cmmc/"), target);
+    assert.equal(readFileSync(new URL(`./${name}`, import.meta.url), "utf8"), stub(title, target), `${name}: run node moved.mjs`);
+    assert.ok(!sitemap.includes(`/${name}`), `${name} still in sitemap.xml`);
+    assert.ok(!llms.includes(`/${name}`), `${name} still in llms.txt`);
+    for (const p of pages) {
+      const html = readFileSync(new URL(`./${p}`, import.meta.url), "utf8");
+      assert.ok(!html.includes(`href="${name}`), `${p} still links ${name}`);
+    }
+  }
+});
+
+test("certificate of conformance page: DOM from text, keeps nothing, sends nothing, quotes pinned", async () => {
+  const { FAR_QUOTES } = await import("./coc.mjs");
+  const html = read("certificate-of-conformance-template");
+  assert.doesNotMatch(html, /innerHTML|outerHTML|insertAdjacentHTML|document\.write/);
+  assert.doesNotMatch(html, /localStorage|sessionStorage|fetch\(|XMLHttpRequest|sendBeacon/);
+  assert.match(html, /Load an invented example/);
+  const known = new Set(Object.values(FAR_QUOTES));
+  const qs = [...html.matchAll(/<q>([\s\S]*?)<\/q>/g)].map((m) => m[1].replace(/&amp;/g, "&"));
+  assert.equal(qs.length, 4);
+  for (const q of qs) assert.ok(known.has(q), `not a pinned quote: ${q}`);
 });

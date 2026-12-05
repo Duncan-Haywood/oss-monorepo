@@ -473,28 +473,44 @@ def unwired_extra(here=HERE, workflows=WORKFLOWS):
 # code and output from platform/ci (where its suite runs) and from the root
 # (where the check runs); test_unwired_checks pins that each named test still
 # holds its tree assertion. A check left out of this map just runs twice.
+# 2026-12-01: 13 more (docs/history/ci-perf-2026-12-01-unwired-covered-checks.md),
+# eight of them after their tree test moved from findings() == [] to main([]) == 0,
+# which fails on the same trees (and, for the Dockerfile pair, also on a scan of nothing).
 COVERED_BY_TREE_TEST = {
     "check_agent_text_on_pages.py": "test_repository_pages_are_clean",
+    "check_calendar_dates.py": "test_the_tree_is_clean",
+    "check_cli_entry.py": "test_repository_is_clean",
     "check_clock_rollover.py": "test_tree_is_clean",
     "check_column_shift.py": "test_repository_is_green",
+    "check_constant_time_compare.py": "test_tree_is_clean",
     "check_decimal_comma.py": "test_the_tree_is_clean",
     "check_decimal_format.py": "test_the_tree_is_clean",
     "check_docker_copy.py": "test_repo_is_clean",
+    "check_dockerfile_escape.py": "test_repository_is_clean",
+    "check_dockerfile_heredoc.py": "test_repository_is_clean",
     "check_dotted_dates.py": "test_the_tree_is_clean",
     "check_dst_day_step.py": "test_repository_ventures_are_clean",
     "check_finite_thresholds.py": "test_tree_is_clean",
+    "check_flag_words.py": "test_repository_is_clean",
+    "check_hidden_unicode.py": "test_repository_is_clean_against_its_baseline",
+    "check_map_callback_args.py": "test_the_repository_is_clean",
+    "check_money_comma.py": "test_repository_is_green",
     "check_money_pence.py": "test_the_tree_is_clean",
     "check_month_overflow.py": "test_ventures_tree_is_clean",
     "check_negative_zero_money.py": "test_tree_is_clean",
+    "check_next_page_host.py": "test_tree_is_clean",
     "check_noindex_sitemap.py": "test_default_root_is_repo_ventures_and_help",
     "check_open_range_messages.py": "test_venture_tree_is_clean",
     "check_parse_sign.py": "test_the_tree_is_clean",
+    "check_pending_purge.py": "test_repository_is_clean",
     "check_playwright_import.py": "test_repository_is_clean",
     "check_row_spread.py": "test_the_repository_is_green",
     "check_se_tax_floor.py": "test_tree_is_clean",
     "check_shallow_refspec.py": "test_main_fails_on_a_bad_tree_and_the_real_tree_is_clean",
+    "check_stripe_zero_decimal.py": "test_the_tree_is_clean",
     "check_test_spawn_cwd.py": "test_repository_is_clean",
     "check_trailing_flag_value.py": "test_repository_is_green",
+    "check_year_floor.py": "test_the_tree_is_green",
 }
 
 

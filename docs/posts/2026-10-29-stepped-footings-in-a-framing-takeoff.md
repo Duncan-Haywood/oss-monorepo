@@ -3,6 +3,7 @@ title: "Stepped footings in a framing takeoff"
 date: 2026-10-29
 description: "How wall-framing-takeoff now prices a footing that steps down a sloping lot: taller stem, riser blocks, extra bars."
 tags: [wall-framing-takeoff, construction]
+folded_into: writing/foundation-takeoff-footings-stem-wall-slab-rebar-and-ready-mix/
 ---
 
 # Stepped footings in a framing takeoff

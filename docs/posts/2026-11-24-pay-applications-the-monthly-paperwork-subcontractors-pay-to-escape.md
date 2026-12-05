@@ -1,16 +1,26 @@
 ---
 title: "Pay applications: the monthly paperwork subcontractors pay to escape"
 date: 2026-11-24
-updated: 2026-11-26
-tags: [construction, subcontractors, billing, retainage, lien-waivers, stored-materials, schedule-of-values, certified-payroll, davis-bacon, pay-app-guides, for-customers]
-description: "What a monthly pay application involves for a trade sub, what billing tools charge today (sourced), and the product we are building. In development."
+updated: 2026-12-02
+tags: [construction, subcontractors, electrical-contractors, hvac-contractors, drywall-contractors, concrete-contractors, site-work-contractors, roofing-contractors, masonry-contractors, painting-contractors, millwork-contractors, flooring-contractors, glazing-contractors, steel-contractors, fire-sprinkler-contractors, demolition-contractors, waterproofing-contractors, billing, retainage, lien-waivers, stored-materials, schedule-of-values, certified-payroll, davis-bacon, insurance-certificates, pay-app-guides, for-customers]
+description: "What a monthly pay application involves for a trade sub, what billing tools charge today (sourced), and PayApps, now open free on one job."
 ---
 
 Specialty subcontractors on commercial jobs (electrical, mechanical, drywall,
 concrete) get paid through a monthly document most people outside
 construction have never seen. This post is about that paperwork, what people already pay to make it easier, and the
-product this portfolio is building for it. That product is **in development**.
-It is not for sale and has no customers yet.
+product this portfolio is building for it, PayApps.
+
+**Open now (2026-11-27):** PayApps takes sign-ups on its Free plan: one
+active job, one user, no card. That covers the schedule of values (typed,
+pasted, or imported from your Excel, CSV or PDF), change orders, retainage, the
+application summary and continuation sheet as PDF and CSV, the cash and
+retainage report, and the RFI, submittal, estimate and daily-report logs.
+Lien waivers, QuickBooks Online and job costing are in the paid plans, which
+are **not on sale yet**: checkout is off until payments are set up. It has
+no customers yet. [Start free in PayApps](https://payapps.marisstella.app/?signup&from=docs/posts/pay-applications).
+Check every figure before you send it to a GC: PayApps does the arithmetic,
+you sign the application.
 
 ## The problem
 
@@ -73,6 +83,97 @@ heavy: NAHB counts
 There is also some churn coming among residential tools: CoConstruct is being
 folded into Buildertrend, with
 [no new CoConstruct projects after 31 March 2027](https://coconstruct.com/migration).
+CoConstruct's own page (read 2026-11-27) adds that active projects can be
+finished there and old ones stay readable, so the decision is where jobs that
+start after the cut-off will live, and whether to move a long job mid-stream.
+[CoConstruct is closing to new projects](https://marisstella.app/pay-app-guides/coconstruct-alternatives.html)
+sorts the options by kind of business (a custom or cost-plus builder needs a
+builder suite; a sub or small GC billing on a schedule of values may only need
+pay-app billing), lists what to pull out of CoConstruct before moving a partly
+billed job, and says plainly what PayApps does not do: selections, a
+homeowner portal or cost-plus billing.
+
+Subs who use a lien service ask a related question: what replaces Levelset
+(formerly zlien;
+[part of Procore since 3 November 2021](https://www.businesswire.com/news/home/20211103005176/en/Procore-Completes-Acquisition-of-Levelset-to-Simplify-Lien-Management-Workflows-for-Construction))?
+The answer depends on which half you use. A lien service *does* things for
+you: it mails notices by the method the statute requires and files liens with
+the county. The other half is *knowing what is due*: the notice each job
+needs, the last day to serve it and to record a lien, and which waivers are
+still out. That rests on the same facts as the pay application (the job, the
+owner, the state, your first and last day of work, what is unpaid), so it
+fits in billing software. The new
+[Levelset alternative page](https://marisstella.app/pay-app-guides/levelset-alternatives.html)
+sorts subs by which half they need and says plainly that PayApps mails, serves
+and files nothing: it counts lien dates in 32 states and D.C., prints the
+preliminary notices of six states plus Texas's and the Miller Act's, and keeps
+statutory waivers in the 12 states that have them. We quote no Levelset prices
+there because we could not read its pricing page on 2026-11-29; check it before
+comparing.
+
+The other suite subs ask about is Knowify. Its own
+[pricing page](https://knowify.com/pricing/), read on 2026-11-29, puts AIA
+pay applications (G702 and G703) on every plan, so the billing itself is not
+what separates the tiers. Seats and the cost side are: Core is $99 a month
+billed yearly ($149 monthly) with one user, Advanced $329 ($399) with ten,
+and every extra user is $29 a month on either. Job costing, the WIP report,
+daily logs and subcontractor insurance tracking are listed under Advanced
+only. Worked through, an office of three people pays $157 a month on Core, and
+from nine users billed yearly Advanced is the cheaper plan ($329 against
+$331). The new
+[Knowify alternative page](https://marisstella.app/pay-app-guides/knowify-alternatives.html)
+has the plan table, a calculator for your own head count, and which subs are
+better off with the full suite (crew scheduling, a GPS time clock, service
+dispatch, QuickBooks Desktop) and which only need pay-app billing.
+
+Contractor Foreman is the opposite case: the billing *is* what separates its
+tiers. Its [pricing page](https://contractorforeman.com/pricing/), read on
+2026-12-02, prices each plan for the whole company with a cap on users, and
+its comparison table checks "AIA Style Invoicing (G702 and G703)" on Pro and
+Unlimited only. Retainage, progress invoicing, change orders and the
+QuickBooks Online link start one step lower, on Plus. So a one-person office
+whose GCs want G702/G703 pay apps needs Pro, $221 a month billed yearly
+($2,654 a year) or $279 month to month, which is $657 a year more than Plus
+on yearly billing. The
+[Contractor Foreman alternative page](https://marisstella.app/pay-app-guides/contractor-foreman-alternatives.html)
+has the plan table, a picker that finds the cheapest plan for your head count
+and the features you tick, and which subs are better off with the whole suite
+(estimates and takeoffs, scheduling, time cards, a client portal) and which
+only need pay-app billing.
+
+Buildertrend comes up too, usually because a GC or a remodeler the sub
+works for runs on it. It is built for the other side of the job: its
+[invoicing page](https://buildertrend.com/financial-tools/construction-invoice-software/),
+read on 2026-11-30, describes client invoices, a client portal where
+homeowners pay online, and progress invoices that pull from the estimate and
+schedule of values for bank-funded or draw-based projects. Neither that page
+nor the [pricing page](https://buildertrend.com/pricing/) mentions AIA forms,
+retainage or lien waivers, either way, and no price is published: it is a
+custom quote with unlimited users and projects and 10% off paid annually
+upfront. So a sub cannot compare it on paper, only in a demo. The new
+[Buildertrend alternative page](https://marisstella.app/pay-app-guides/buildertrend-alternatives.html)
+has what those two pages say, which offices a builder's suite fits, and a
+question list for any vendor's demo (Buildertrend's, Siteline's or ours):
+tick what your office needs, and it writes the questions to send before the
+call, such as whether a job half billed elsewhere can start from its last
+approved continuation sheet.
+
+Siteline, the billing tool built only for trade contractors, publishes no
+price at all. Its comparison pages (read on 2026-11-29 through search
+results; siteline.com would not load from our build) say a proposal is
+based on your monthly pay app volume and billed annually, with unlimited
+users, one ERP integration and GC portal integrations included, and lien
+rights tracking as a paid add-on. So the number to bring to that sales call
+is your own volume, and it is easy to get wrong: a job you finish in May
+still sends a retainage billing later, and it stays open until then. In the
+example on the new
+[Siteline alternative page](https://marisstella.app/pay-app-guides/siteline-alternatives.html),
+four overlapping jobs come to 31 pay apps over twelve months: about 2.6 a
+month on average, 4 in the busiest month, and 4 jobs open at once. The page
+counts this for your own jobs, puts what Siteline says it includes next to
+PayApps, and says where Siteline is the better buy (dozens of pay apps a
+month, Sage 100 Contractor, Vista or Foundation, submission straight into
+GC portals).
 
 ### The fee you pay even without software (added 2026-11-25)
 
@@ -268,9 +369,11 @@ payroll report would both cover the same weeks, so take labor from one of
 them and not both. (Added 2026-11-26; in development, not for sale, and
 not yet tried against a live QuickBooks company.)
 
-### Where it stands (updated 2026-11-25)
+### Where it stands (updated 2026-11-27)
 
-Still in development and not for sale. Built and tested so far:
+Open on the Free plan since 2026-11-27 (above); paid plans not on sale yet.
+The notes "still in development" further down are dated: each described a
+feature when it was added, before launch. Built and tested so far:
 
 - monthly pay applications from a schedule of values, with change orders, retainage and PDF and CSV exports;
 - schedule-of-values import from the contractor's own spreadsheet, and a start partway through a job;
@@ -362,6 +465,14 @@ before it goes out. The build checks what was typed from the
 certificate, not the policy itself. The insurance broker still confirms
 the coverage. (Added 2026-11-26; still in development.)
 
+A free guide covers the same ground for anyone without the product: the
+[ACORD 25 box by box, the endorsement page that proves each request, and
+why a certificate gets sent back](https://marisstella.app/pay-app-guides/certificate-of-insurance-for-subcontractors.html).
+The short version: the certificate says it confers no rights on its
+holder, so a ticked "additional insured" box needs the endorsement behind
+it (often ISO CG 20 10 for ongoing work and CG 20 37 for completed work).
+(Added 2026-11-27.)
+
 Typing those requirements in from a ten-page exhibit is its own chore, so
 the form can now read them from the exhibit itself: the PDF (a scan is
 read by text recognition in the browser) or pasted text. Exhibits come
@@ -403,6 +514,23 @@ application's backup, so it goes into the single PDF packet sent to the
 GC. The files count against the same storage limit as other attachments,
 and they are deleted with the certificate. (Added 2026-11-26; still in
 development.)
+
+**Your own subs' certificates.** The same question runs one tier down. A
+sub that hires its own lower-tier subs usually answers for their
+insurance too: an uninsured lower-tier sub's injury can land on your
+workers' comp policy, and your insurer's premium audit can bill you for
+that sub's payroll. The build's sub insurance page keeps the certificates
+your subs send you, typed from each ACORD 25 with the PDF and
+endorsements attached, and checks every subcontract on your open jobs'
+cost pages for a current general liability and workers' compensation
+certificate from that sub. The optional weekly email now lists the subs
+to chase, one line a sub: which coverage is missing, expired or expiring,
+on which jobs, with a link to the page that drafts the request for you
+to send from your own email. A missing certificate is listed only once
+you keep any sub certificate in PayApps, so a company that tracks its
+subs' insurance somewhere else is not told every week about subs it
+never entered. It reads what was typed from each certificate and does
+not check with the insurer. (Added 2026-12-01; still in development.)
 
 **The other papers a GC asks for.** Insurance is not the only file a GC
 keeps on a sub. Before the first payment, and again when something
@@ -592,6 +720,127 @@ guessed at:
 Rates, deductions and gross pay are not read from the file. They stay typed on
 the form, where the wage determination checks run. The CSV is read in the
 browser and never uploaded.
+
+### Moving a job mid-way: the retainage already held (added 2026-11-30)
+
+A job that was billed in a spreadsheet or another tool for five months can
+move to PayApps at application #6. You enter the last application made
+elsewhere: its work to date per line, its line 6 (total earned less
+retainage, which becomes line 7 here) and, if you have it, its line 5a
+(retainage on completed work).
+
+Until today, the first application here worked retainage out again from
+scratch: the rate in force times all work to date, less any per-line
+releases you entered. When the old application held less than that, the
+difference was withheld a second time. An example in round numbers: $200,000
+of work carried over at 10% is $20,000, but the old application held $15,000
+because $5,000 was released on a finished line and nobody entered that
+release. The first application here held $20,000, so its payment due came out
+$5,000 short, and only a warning said why.
+
+Now the first application carries the $15,000 the GC already accepted. The
+$5,000 counts as released before the move and is spread over the lines in
+proportion to their retainage, to the cent, so no line goes below zero
+when the rate is later cut. The warning stays and says what was carried, so
+you can enter the real per-line releases if you know them.
+
+A higher old figure is not carried. If the old application held $25,000
+where 10% gives $20,000, the rate in force applies to all work to date (that
+is how a cut from 10% to 5% normally works), and the warning tells you the
+difference is released on this application, so check it with the GC first.
+A quality audit on 2026-11-30 found the gap; the tests are in
+`payapp-math.test.ts`, under "mid-job start".
+
+## By trade
+
+Each trade bills the same monthly form differently, so the guides now have
+one page per trade (added 2026-11-27; site work, roofing, masonry and
+painting the same day, then millwork, flooring, glazing and steel): what the GC checks, an example
+schedule of values, and where that trade usually loses money.
+
+- [Electrical contractors](https://marisstella.app/pay-app-guides/electrical-contractor-billing.html):
+  switchgear and fixtures as stored materials, rough-in and trim by area,
+  extras on signed tickets, certified payroll on public jobs.
+- [HVAC, plumbing and mechanical](https://marisstella.app/pay-app-guides/mechanical-contractor-billing.html):
+  equipment deliveries, start-up and balancing as their own lines, and the
+  close-out package retainage waits on.
+- [Drywall and framing](https://marisstella.app/pay-app-guides/drywall-contractor-billing.html):
+  lines by floor and phase, stocked board, extras from other trades, back
+  charges and punch lists.
+- [Concrete](https://marisstella.app/pay-app-guides/concrete-contractor-billing.html):
+  unit-price billing by cubic yard, square foot and linear foot, overruns,
+  and pump and standby tickets.
+- [Site work and excavation](https://marisstella.app/pay-app-guides/site-work-contractor-billing.html):
+  unit prices by cubic yard, linear foot and ton, rock on its own
+  line, load tickets and stored pipe.
+- [Commercial roofing](https://marisstella.app/pay-app-guides/roofing-contractor-billing.html):
+  roof areas and systems, material loaded ahead of install, deck
+  found at tear-off and the warranty retainage waits on.
+- [Masonry](https://marisstella.app/pay-app-guides/masonry-contractor-billing.html):
+  walls by area and material, pallets on site as stored materials,
+  the mockup and cold-weather protection.
+- [Commercial painting](https://marisstella.app/pay-app-guides/painting-contractor-billing.html):
+  floors and coats, damage by other trades on signed tickets, back
+  charges and punch lists.
+- [Millwork and finish carpentry](https://marisstella.app/pay-app-guides/finish-carpentry-contractor-billing.html):
+  casework built in your shop as stored materials, shop drawings billed
+  when approved, field dimensions as RFIs.
+- [Commercial flooring and tile](https://marisstella.app/pay-app-guides/flooring-contractor-billing.html):
+  slab moisture and floor prep as extras, material on site as stored,
+  attic stock.
+- [Glass, glazing and curtain wall](https://marisstella.app/pay-app-guides/glazing-contractor-billing.html):
+  units fabricated off site, the mockup and water tests, return trips
+  and broken glass.
+- [Structural steel and misc metals](https://marisstella.app/pay-app-guides/steel-contractor-billing.html):
+  detailing, fabrication and erection by sequence or ton, embeds
+  delivered early, rework after design changes.
+- [Fire sprinkler and fire protection](https://marisstella.app/pay-app-guides/fire-protection-contractor-billing.html):
+  design billed when the AHJ approves it, rough-in apart from heads
+  set after the ceiling grid, the hydro test, relocated heads on
+  signed tickets, final acceptance before the last retainage.
+- [Low voltage and structured cabling](https://marisstella.app/pay-app-guides/low-voltage-contractor-billing.html):
+  cable pulled apart from terminated and tested, head-end gear as stored
+  materials, owner-furnished devices, programming and test reports.
+- [Framing (wood and light-gauge)](https://marisstella.app/pay-app-guides/framing-contractor-billing.html):
+  lines by building and floor, the lumber package and trusses as stored
+  materials, other trades' cuts and pickup.
+- [Plumbing](https://marisstella.app/pay-app-guides/plumbing-contractor-billing.html):
+  underground, rough-in and trim as phases, fixtures as stored materials,
+  owner-furnished fixtures and close-out.
+- [Insulation and firestopping](https://marisstella.app/pay-app-guides/insulation-contractor-billing.html):
+  insulation billed before it is covered, pipe insulation after the test,
+  a penetration log for firestopping.
+- [Landscaping and irrigation](https://marisstella.app/pay-app-guides/landscaping-contractor-billing.html):
+  sleeves billed before paving, trees and sod as unit-price lines, the
+  maintenance period on its own line.
+- [Demolition](https://marisstella.app/pay-app-guides/demolition-contractor-billing.html)
+  (added 2026-12-01): hauling by the load or ton with tickets, concealed
+  conditions and hazardous material stops as RFIs and change orders, not
+  inside the demolition lines, salvage credits shown openly, and retainage
+  asked for when the demolition phase ends rather than when the building does.
+- [Waterproofing, air barrier and sealants](https://marisstella.app/pay-app-guides/waterproofing-contractor-billing.html)
+  (added 2026-12-01): membranes billed the month they go in, with dated
+  photos before backfill or a slab covers them, return trips from areas
+  released one at a time priced as change orders, other trades' damage on
+  signed T&M tickets, and the warranty and test reports before the last
+  retainage.
+- [Asphalt paving and striping](https://marisstella.app/pay-app-guides/paving-contractor-billing.html)
+  (added 2026-12-01): tons billed with the plant's weight tickets matched to
+  daily reports, the base course and the later surface course on separate
+  lines, unready base by others sent as an RFI before paving, weather and
+  piecemeal trips priced as change orders, and retainage asked for by phase.
+- [Commercial solar](https://marisstella.app/pay-app-guides/solar-contractor-billing.html)
+  (added 2026-12-02): modules, inverters and racking billed as stored
+  materials on delivery, the install split by array, milestone schedules
+  mapped to SOV lines, roof attachment questions settled in an RFI before
+  the first hole, and final payment tied to what the installer controls
+  rather than the utility's permission to operate.
+- [Elevators, escalators and lifts](https://marisstella.app/pay-app-guides/elevator-contractor-billing.html)
+  (added 2026-12-02): an equipment deposit or billable off-site storage
+  asked for before signing, stored equipment carried until it is installed,
+  an unready hoistway, pit or power by others sent as an RFI with photos,
+  a car used as a construction hoist agreed and priced in writing, and
+  retainage asked for per car or when the inspection passes.
 
 ## What exists now, free
 
@@ -787,6 +1036,29 @@ page is left out of it.
   suite the subs, payments and waivers are already kept per job, which is
   where this statement would come from without retyping.
 
+  Since 2026-11-28 the hosted statement is also saved with the job. The
+  hard part of a sworn statement is the "paid to date" column, because it
+  has to grow by exactly what was owing last month. "Start next month"
+  carries it forward, but until now the list lived in one browser, so the
+  office manager who prints the statement on a different computer from
+  the owner who typed it started from blank. Now every editor's change is
+  saved with the job as they type, everyone in the company opens the
+  same list, and the page says who saved it last and when. A half-filled
+  list saves; only printing insists on every name and date. A viewer's
+  changes stay in their own browser.
+  ([source](../../ventures/payapps/apps/payapps/src/worker/services/payapps/sworn-drafts.ts))
+
+  The same day, each month's statement started being kept. Carrying the
+  list forward has a cost: once pay app 5's figures are in, the statement
+  the title company got with pay app 4 is gone, and that is the one they
+  call about when a supplier files a lien. Now downloading the PDF also
+  keeps that statement with its pay application, and a "Statements kept"
+  table under the form prints any of them again exactly as sent, or opens
+  one back into the form to correct it. Printing again for the same pay
+  application replaces its copy, so the kept one is the last one sent.
+  Only a statement that passed every check is kept.
+  ([source](../../ventures/payapps/apps/payapps/src/worker/services/payapps/sworn-copies.ts))
+
 None of these is the AIA's form, none is affiliated with the AIA, and none is
 legal or accounting advice. Retainage, waiver and payment terms come from
 your contract and your state's law.
@@ -850,6 +1122,73 @@ $3,000 is the cut, $1,800 the backcharge, and $2,200 has no reason given:
 that $2,200 is the question for the GC. The logic is in `shortpay.mjs`, with
 four tests in `shortpay.test.mjs`. It is arithmetic on what you type. It does
 not read your subcontract.
+
+### The pencil draw: agreeing the month before it is official (added 2026-12-01)
+
+Many GCs want each sub's month twice: first as an unsigned "pencil" a few days
+before the official application is due, which the project manager walks and
+marks down, then as the signed application on the GC's figures. An official
+copy that does not match the agreed pencil is often sent back, and a returned
+application can mean the month is paid a cycle late.
+
+The free [pencil draw page](https://marisstella.app/pay-app-guides/pencil-draw.html)
+takes each line as `item, description, your work, GC's work`, plus stored
+materials where there are any and `disagree: reason` on a cut you will contest.
+It shows the change on each line and in total, what the cuts do to this month's
+check after retainage, and drafts the note for the official application: the
+revised lines, and, where you disagree, a written objection that still bills
+the GC's figures so the month is not held up. In the built-in example an
+electrical sub's $53,550 pencil comes back at $28,170, mostly $22,000 of
+switchgear stored off site that the GC would not pay without backup, and the
+check after 10% retainage drops by $22,842. The logic is in `pencil.mjs`, with
+six tests worked by hand. PayApps does the same inside the draft: it prints the
+pencil copy, takes the GC's figures typed or pasted as a column, and puts them
+into the application in one step.
+
+### Material price escalation: a change order, worked by the clause (added 2026-12-01)
+
+When steel, copper or lumber costs more at delivery than on bid day, a
+fixed-price subcontract leaves the difference with the sub unless it has an
+escalation clause. Those clauses turn on a handful of terms: which materials,
+which index and base month, a threshold (and whether only the change beyond it
+is paid or the whole change once it is passed), whether drops are credited
+back, a cap, markup, and a notice deadline. The federal form, FAR 52.216-4,
+caps the total of increases at 10% of the original unit price, puts no limit
+on decreases, and asks for notice within 60 days of the change.
+
+The free [material price escalation page](https://marisstella.app/pay-app-guides/material-price-escalation.html)
+takes each material as `material, cost in your bid, base index, current index`
+and those terms, and gives the adjustment line by line, the total, the notice
+date and the change order request text. In its example (made-up index values,
+labelled so), a 5% threshold paid on the excess and a 15% cap turn a 10% rise
+on $84,000 of rebar into $4,200, hold a 25% rise on $46,500 of copper wire to
+$6,975, pay nothing on a 4% move in conduit and credit $980 on lumber that fell
+15%: a $10,195 request. The logic is in `escalation.mjs`, with four tests worked
+by hand. Once the GC signs it, PayApps carries it as its own change order line,
+with retainage, or as a deduction for a two-way credit.
+
+### Backcharges: answering one item by item (added 2026-11-30)
+
+The backcharge itself needs its own reply. A GC backcharge is the GC taking
+money off your payment for costs it says you caused: cleanup, damage to other
+trades' work, its own crew finishing your scope, crane time, a delay. Most
+subcontracts have a clause for it, and it usually turns on three things: whether
+the GC gave written notice before it did the work, whether you had a chance to
+fix the problem yourself, and how long you have to object.
+
+The free [backcharge page](https://marisstella.app/pay-app-guides/construction-backcharges.html)
+takes each item as a line, `amount, what it is for, response`, where the
+response is accept, accept part of it, dispute with a reason, or ask for the
+backup first. It adds up what is accepted, disputed and waiting on backup,
+works out the answer-by date from the days your subcontract gives, and drafts
+the reply: accepted items as a deduction taken once, disputed items with your
+reasons, a request for the backup (dated hours, rates and markup, invoices,
+photos), a line about the missing notice when there was none, and a request
+not to deduct the disputed money. In the built-in example four items total
+$7,800: $1,050 is accepted, $3,600 disputed and $3,150 waits on backup. The
+logic is in `backcharge.mjs`, with nine tests in `backcharge.test.mjs` worked
+by hand. It does not read your subcontract and is not legal advice; every point
+it makes says to check the clause.
 
 ### When will I get paid: the gap between payroll and the pay app
 

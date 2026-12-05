@@ -1,1 +1,3 @@
 results/oof_cache.pkl
+results/oof_cache.npz
+results/oof_cache.json

@@ -154,28 +154,28 @@ allow:
     contains: 'variables.REGIONS == "us-east-1,us-west-2"'
     reason: 'the kill switch now sweeps the allowed regions of the new home region, us-east-2 and us-east-1 (the test asserts that list)'
   - rule: obfuscated-payload
-    path: apps/einvoice-preflight/plain/fontoxpath.esm.js
-    reason: the published minified ES module of fontoxpath (MIT, Fonto Group BV; licence in plain/fontoxpath.LICENSE.txt, listed in THIRD_PARTY.md), byte-identical to the copy already on main in ventures/einvoice-preflight, moved with the paid app (PR #19220); vendored so the XPath engine needs no install
+    path: ventures/einvoice-pro/apps/einvoice-preflight/plain/fontoxpath.esm.js
+    reason: the published minified ES module of fontoxpath (MIT, Fonto Group BV; licence in plain/fontoxpath.LICENSE.txt, listed in THIRD_PARTY.md), byte-identical to the copy already on main in ventures/einvoice-preflight, moved with the paid app to ventures/einvoice-pro (PR #19635; first moved in PR #19220); vendored so the XPath engine needs no install
     added: 2026-11-26
   - rule: test-skipped
-    path: apps/einvoice-preflight/schematron.test.mjs
+    path: ventures/einvoice-pro/apps/einvoice-preflight/schematron.test.mjs
     contains: saxon-js not installed
-    reason: a conditional skip, taken only when the optional saxon-js dependency is absent (runSchematron returns status unavailable); byte-identical to the copy already on main in ventures/einvoice-preflight, moved with the paid app (PR #19220)
+    reason: a conditional skip, taken only when the optional saxon-js dependency is absent (runSchematron returns status unavailable); byte-identical to the copy already on main in ventures/einvoice-preflight, moved with the paid app to ventures/einvoice-pro (PR #19635; first moved in PR #19220)
     added: 2026-11-26
   - rule: test-skipped
-    path: apps/einvoice-preflight/schematron.test.mjs
+    path: ventures/einvoice-pro/apps/einvoice-preflight/schematron.test.mjs
     contains: run build-schematron.mjs
-    reason: a conditional skip, taken only when the compiled Peppol SEF file has not been built; byte-identical to the copy already on main in ventures/einvoice-preflight, moved with the paid app (PR #19220)
+    reason: a conditional skip, taken only when the compiled Peppol SEF file has not been built; byte-identical to the copy already on main in ventures/einvoice-preflight, moved with the paid app to ventures/einvoice-pro (PR #19635; first moved in PR #19220)
     added: 2026-11-26
   - rule: test-skipped
-    path: apps/einvoice-preflight/plain-schematron.test.mjs
+    path: ventures/einvoice-pro/apps/einvoice-preflight/plain-schematron.test.mjs
     contains: saxon-js not installed
-    reason: a conditional skip, taken only when the optional saxon-js dependency is absent; byte-identical to the copy already on main in ventures/einvoice-preflight, moved with the paid app (PR #19220)
+    reason: a conditional skip, taken only when the optional saxon-js dependency is absent; byte-identical to the copy already on main in ventures/einvoice-preflight, moved with the paid app to ventures/einvoice-pro (PR #19635; first moved in PR #19220)
     added: 2026-11-26
   - rule: test-skipped
-    path: apps/einvoice-preflight/official-good-cases.test.mjs
+    path: ventures/einvoice-pro/apps/einvoice-preflight/official-good-cases.test.mjs
     contains: npm i --no-sa
-    reason: a conditional skip, taken only when the optional plain Schematron files are not installed; byte-identical to the copy already on main in ventures/einvoice-preflight, moved with the paid app (PR #19220)
+    reason: a conditional skip, taken only when the optional plain Schematron files are not installed; byte-identical to the copy already on main in ventures/einvoice-preflight, moved with the paid app to ventures/einvoice-pro (PR #19635; first moved in PR #19220)
     added: 2026-11-26
   - rule: aws-guardrail-weakened
     path: platform/aws/stacks/org/rcps.tf
@@ -187,3 +187,358 @@ allow:
     contains: '"repo:*/*@${var.public_repository_id}:*",'
     reason: a widening of a Deny, not an Allow - the payments RCP refuses any ID-qualified OIDC subject carrying the public repository's numeric ID, so a rename of the public repository cannot slip past it; it can only refuse more, and no trust or Allow uses it
     added: 2026-11-26
+  - rule: aws-guardrail-weakened
+    path: platform/aws/stacks/baseline/security.tf
+    contains: "# detector (aws_guardduty_detector.security, whose alias is this account),"
+    reason: a comment renamed to aws_guardduty_detector.security[0] when the resource gains count (single-account mode only); GuardDuty stays on in every account, and organization mode reads the detector AWS creates for the delegated admin instead of failing to create a second one (apply run 45929949287)
+    added: 2026-11-27
+  - rule: aws-guardrail-weakened
+    path: platform/aws/stacks/baseline/security.tf
+    contains: "detector_id                      = aws_guardduty_detector.security.id"
+    reason: aws_guardduty_organization_configuration keeps auto_enable_organization_members = "ALL"; only its detector_id source changes, to the delegated admin's existing detector (data source) in organization mode, because CreateDetector fails there with "a detector already exists" (apply run 45929949287)
+    added: 2026-11-27
+  - rule: aws-guardrail-weakened
+    path: platform/aws/stacks/baseline/tests/mock.tftest.hcl
+    contains: "condition     = aws_guardduty_detector.security.enable && length(aws_securityhub_standards_subscription.single) == 2"
+    reason: the same single-account assert, re-indexed to aws_guardduty_detector.security[0] when the resource gains count; it still requires the detector enabled, and a new organization-mode assert requires the adopted detector
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-payapps-deploy.yml
+    contains: CLOUDFLARE_API_TOKEN
+    reason: "the Cloudflare deploy token under the spelling priv-email-deploy.yml and priv-edge-deploy.yml already read; deploys PayApps (bet #1, launch review private-monorepo#444) with wrangler from main only, by hand (D1, R2, Workers); masked and exported only after install, tests and build"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-payapps-deploy.yml
+    contains: CLOUDFLAREAPITOKEN
+    reason: "alias of CLOUDFLARE_API_TOKEN the owner saved (the other priv-* deploys read the same three names); deploys PayApps (bet #1, launch review private-monorepo#444) with wrangler from main only, by hand"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-payapps-deploy.yml
+    contains: CLOUDFLARERESTRICTEDAPIKEY
+    reason: "alias of CLOUDFLARE_API_TOKEN the owner saved (the other priv-* deploys read the same three names); deploys PayApps (bet #1, launch review private-monorepo#444) with wrangler from main only, by hand"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-payapps-deploy.yml
+    contains: CLOUDFLARE_ACCOUNT_ID
+    reason: "the Cloudflare account id wrangler needs, as priv-email-deploy.yml reads it; deploys PayApps (bet #1, launch review private-monorepo#444) with wrangler from main only, by hand"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-payapps-deploy.yml
+    contains: CLOUDFLAREACCOUNTID
+    reason: "alias of CLOUDFLARE_ACCOUNT_ID the owner saved, as priv-email-deploy.yml reads it; deploys PayApps (bet #1, launch review private-monorepo#444) with wrangler from main only, by hand"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-payapps-deploy.yml
+    contains: PAYAPPS_AUTH_SECRET
+    reason: "optional override of the session-signing key, pushed to the payapps Worker with wrangler secret bulk from a 0600 temp file deleted in the same step, never logged; when unset the workflow generates one on the Worker"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-payapps-deploy.yml
+    contains: PAYAPPS_BILLING_API_KEY
+    reason: "the owner's Paddle key, read only when set, to sync billing/paddle-catalog.json to Paddle and push it to the payapps Worker (wrangler secret bulk, never logged); when unset paid plans stay dark"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-payapps-deploy.yml
+    contains: PAYAPPS_BILLING_PRICE_IDS
+    reason: "fallback Paddle price ids (not credentials) pushed to the payapps Worker when the catalog sync gives none; wrangler secret bulk, never logged"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-payapps-deploy.yml
+    contains: PAYAPPS_BILLING_WEBHOOK_SECRET
+    reason: "the Paddle webhook signing secret the payapps Worker verifies notifications with; pushed with wrangler secret bulk when set, never logged"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-payapps-deploy.yml
+    contains: PAYAPPS_QBO_CLIENT_ID
+    reason: "the owner's Intuit app client id for the QuickBooks connection, pushed to the payapps Worker when set (wrangler secret bulk, never logged)"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-payapps-deploy.yml
+    contains: PAYAPPS_QBO_CLIENT_SECRET
+    reason: "the owner's Intuit app client secret for the QuickBooks connection, pushed to the payapps Worker when set (wrangler secret bulk, never logged)"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-payapps-deploy.yml
+    contains: PAYAPPS_QBO_TOKEN_KEY
+    reason: "the key the payapps Worker encrypts stored QuickBooks tokens with, pushed when set (wrangler secret bulk, never logged)"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-seller-books-deploy.yml
+    contains: CLOUDFLARE_API_TOKEN
+    reason: "the Cloudflare deploy token under the spelling priv-payapps-deploy.yml and priv-email-deploy.yml already read; deploys Seller Books (bet #5, launch review ventures/seller-books/apps/seller-books/docs/LAUNCH-REVIEW.md) with wrangler from main only, by hand (D1, Workers); masked and exported only after install, tests and build"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-seller-books-deploy.yml
+    contains: CLOUDFLAREAPITOKEN
+    reason: "alias of CLOUDFLARE_API_TOKEN the owner saved (the other priv-* deploys read the same three names); deploys Seller Books (bet #5, launch review ventures/seller-books/apps/seller-books/docs/LAUNCH-REVIEW.md) with wrangler from main only, by hand"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-seller-books-deploy.yml
+    contains: CLOUDFLARERESTRICTEDAPIKEY
+    reason: "alias of CLOUDFLARE_API_TOKEN the owner saved (the other priv-* deploys read the same three names); deploys Seller Books (bet #5, launch review ventures/seller-books/apps/seller-books/docs/LAUNCH-REVIEW.md) with wrangler from main only, by hand"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-seller-books-deploy.yml
+    contains: CLOUDFLARE_ACCOUNT_ID
+    reason: "the Cloudflare account id wrangler needs, as priv-payapps-deploy.yml reads it; deploys Seller Books (bet #5, launch review ventures/seller-books/apps/seller-books/docs/LAUNCH-REVIEW.md) with wrangler from main only, by hand"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-seller-books-deploy.yml
+    contains: CLOUDFLAREACCOUNTID
+    reason: "alias of CLOUDFLARE_ACCOUNT_ID the owner saved, as priv-payapps-deploy.yml reads it; deploys Seller Books (bet #5, launch review ventures/seller-books/apps/seller-books/docs/LAUNCH-REVIEW.md) with wrangler from main only, by hand"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-seller-books-deploy.yml
+    contains: SELLER_BOOKS_AUTH_SECRET
+    reason: "optional override of the session-signing key, pushed to the seller-books Worker with wrangler secret bulk from a 0600 temp file deleted in the same step, never logged; when unset the workflow generates one on the Worker"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-seller-books-deploy.yml
+    contains: SELLER_BOOKS_BILLING_API_KEY
+    reason: "the owner's Paddle key, read only when set, to sync billing/paddle-catalog.json to Paddle and push it to the seller-books Worker (wrangler secret bulk, never logged); when unset paid plans stay dark"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-seller-books-deploy.yml
+    contains: SELLER_BOOKS_BILLING_PRICE_IDS
+    reason: "fallback Paddle price ids (not credentials) pushed to the seller-books Worker when the catalog sync gives none; wrangler secret bulk, never logged"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-seller-books-deploy.yml
+    contains: SELLER_BOOKS_BILLING_WEBHOOK_SECRET
+    reason: "the Paddle webhook signing secret the seller-books Worker verifies notifications with; pushed with wrangler secret bulk when set, never logged"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-jobshop-quote-deploy.yml
+    contains: CLOUDFLARE_API_TOKEN
+    reason: "the Cloudflare deploy token under the spelling priv-payapps-deploy.yml and priv-seller-books-deploy.yml already read; deploys Job Shop Quote (bet #2, launch review ventures/jobshop-quote/apps/jobshop-quote/docs/LAUNCH-REVIEW.md before the first run) with wrangler from main only, by hand (D1, R2, Workers, Workers AI); used as stored and exported only after install, tests and build"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-jobshop-quote-deploy.yml
+    contains: CLOUDFLAREAPITOKEN
+    reason: "alias of CLOUDFLARE_API_TOKEN the owner saved (the other priv-* deploys read the same three names); deploys Job Shop Quote (bet #2) with wrangler from main only, by hand"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-jobshop-quote-deploy.yml
+    contains: CLOUDFLARERESTRICTEDAPIKEY
+    reason: "alias of CLOUDFLARE_API_TOKEN the owner saved (the other priv-* deploys read the same three names); deploys Job Shop Quote (bet #2) with wrangler from main only, by hand"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-jobshop-quote-deploy.yml
+    contains: CLOUDFLARE_ACCOUNT_ID
+    reason: "the Cloudflare account id wrangler needs, as priv-payapps-deploy.yml reads it; deploys Job Shop Quote (bet #2) with wrangler from main only, by hand"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-jobshop-quote-deploy.yml
+    contains: CLOUDFLAREACCOUNTID
+    reason: "alias of CLOUDFLARE_ACCOUNT_ID the owner saved, as priv-payapps-deploy.yml reads it; deploys Job Shop Quote (bet #2) with wrangler from main only, by hand"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-jobshop-quote-deploy.yml
+    contains: CLOUDFLARE_EMAIL_ROUTING_TOKEN
+    reason: "optional narrower Cloudflare token (Email Routing Rules and Zone Settings edit) for the inbound-RFQ routing step only, which runs only when the variable JOBSHOP_INBOUND_EMAIL=on; exported inside that one step, never logged; applies the reviewed apps/jobshop-quote/email-routing.json"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-jobshop-quote-deploy.yml
+    contains: JOBSHOP_ANTHROPIC_API_KEY
+    reason: "the app's own Anthropic key for RFQ extraction, pushed to the jobshop-quote Worker with wrangler secret bulk when the owner sets it (no fallback to the shared ANTHROPIC_API_KEY, so no LLM spend starts without that choice); per-shop and global daily caps in wrangler.jsonc bound it"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-jobshop-quote-deploy.yml
+    contains: JOBSHOP_AUTH_SECRET
+    reason: "optional override of the session-signing key, pushed to the jobshop-quote Worker with wrangler secret bulk from a 0600 temp file deleted in the same step, never logged; when unset the workflow generates one on the Worker"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-jobshop-quote-deploy.yml
+    contains: JOBSHOP_BILLING_API_KEY
+    reason: "the owner's Paddle key, read only when set, to sync billing/paddle-catalog.json to Paddle and push it to the jobshop-quote Worker (wrangler secret bulk, never logged); when unset paid plans stay dark"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-jobshop-quote-deploy.yml
+    contains: JOBSHOP_BILLING_PRICE_IDS
+    reason: "fallback Paddle price ids (not credentials) pushed to the jobshop-quote Worker when the catalog sync gives none; wrangler secret bulk, never logged"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-jobshop-quote-deploy.yml
+    contains: JOBSHOP_BILLING_WEBHOOK_SECRET
+    reason: "the Paddle webhook signing secret the jobshop-quote Worker verifies notifications with; pushed with wrangler secret bulk when set, never logged"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-jobshop-quote-deploy.yml
+    contains: JOBSHOP_QBO_CLIENT_ID
+    reason: "the owner's Intuit app client id for the QuickBooks connection, pushed to the jobshop-quote Worker when set (wrangler secret bulk, never logged)"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-jobshop-quote-deploy.yml
+    contains: JOBSHOP_QBO_CLIENT_SECRET
+    reason: "the owner's Intuit app client secret for the QuickBooks connection, pushed to the jobshop-quote Worker when set (wrangler secret bulk, never logged)"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-jobshop-quote-deploy.yml
+    contains: JOBSHOP_QBO_TOKEN_KEY
+    reason: "the key the jobshop-quote Worker encrypts stored QuickBooks tokens with, pushed when set (wrangler secret bulk, never logged)"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-paddle-key-check.yml
+    contains: BILLING_API_KEY
+    reason: "the Paddle API key BILLING_API_KEY read by the key check (priv-paddle-key-check.yml): manual, main-only, contents: read; passes the secret only to packages/billing/scripts/paddle-key-check.ts, which prints set/unset, the kind and the public prefix (pdl_live_apikey_), probes catalog calls without writing (src/paddle-key.ts), never the value; answers the owner's 2026-11-27 question whether the Paddle secret is the right type"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-paddle-key-check.yml
+    contains: PADDLE_API_KEY
+    reason: "the Paddle API key PADDLE_API_KEY read by the key check (priv-paddle-key-check.yml): manual, main-only, contents: read; passes the secret only to packages/billing/scripts/paddle-key-check.ts, which prints set/unset, the kind and the public prefix (pdl_live_apikey_), probes catalog calls without writing (src/paddle-key.ts), never the value; answers the owner's 2026-11-27 question whether the Paddle secret is the right type"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-paddle-key-check.yml
+    contains: PAYAPPS_BILLING_API_KEY
+    reason: "the Paddle API key PAYAPPS_BILLING_API_KEY read by the key check (priv-paddle-key-check.yml): manual, main-only, contents: read; passes the secret only to packages/billing/scripts/paddle-key-check.ts, which prints set/unset, the kind and the public prefix (pdl_live_apikey_), probes catalog calls without writing (src/paddle-key.ts), never the value; answers the owner's 2026-11-27 question whether the Paddle secret is the right type"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-paddle-key-check.yml
+    contains: SELLER_BOOKS_BILLING_API_KEY
+    reason: "the Paddle API key SELLER_BOOKS_BILLING_API_KEY read by the key check (priv-paddle-key-check.yml): manual, main-only, contents: read; passes the secret only to packages/billing/scripts/paddle-key-check.ts, which prints set/unset, the kind and the public prefix (pdl_live_apikey_), probes catalog calls without writing (src/paddle-key.ts), never the value; answers the owner's 2026-11-27 question whether the Paddle secret is the right type"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-paddle-key-check.yml
+    contains: JOBSHOP_BILLING_API_KEY
+    reason: "the Paddle API key JOBSHOP_BILLING_API_KEY read by the key check (priv-paddle-key-check.yml): manual, main-only, contents: read; passes the secret only to packages/billing/scripts/paddle-key-check.ts, which prints set/unset, the kind and the public prefix (pdl_live_apikey_), probes catalog calls without writing (src/paddle-key.ts), never the value; answers the owner's 2026-11-27 question whether the Paddle secret is the right type"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-payapps-deploy.yml
+    contains: BILLING_API_KEY
+    reason: "the shared Paddle API key, read only when the app's own key is unset (the owner holds one Paddle secret, 2026-11-27), for the same catalog sync and wrangler secret bulk push to the payapps Worker as its own key; never logged; catalog items stay tagged custom_data.app=payapps"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-payapps-deploy.yml
+    contains: PADDLE_API_KEY
+    reason: "the shared Paddle API key, read only when the app's own key is unset (the owner holds one Paddle secret, 2026-11-27), for the same catalog sync and wrangler secret bulk push to the payapps Worker as its own key; never logged; catalog items stay tagged custom_data.app=payapps"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-seller-books-deploy.yml
+    contains: BILLING_API_KEY
+    reason: "the shared Paddle API key, read only when the app's own key is unset (the owner holds one Paddle secret, 2026-11-27), for the same catalog sync and wrangler secret bulk push to the seller-books Worker as its own key; never logged; catalog items stay tagged custom_data.app=seller-books"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-seller-books-deploy.yml
+    contains: PADDLE_API_KEY
+    reason: "the shared Paddle API key, read only when the app's own key is unset (the owner holds one Paddle secret, 2026-11-27), for the same catalog sync and wrangler secret bulk push to the seller-books Worker as its own key; never logged; catalog items stay tagged custom_data.app=seller-books"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-cmmc-deploy.yml
+    contains: CLOUDFLARE_API_TOKEN
+    reason: "the Cloudflare deploy token under the spelling priv-payapps-deploy.yml and priv-seller-books-deploy.yml already read; deploys CMMC Workspace (bet #4, launch review ventures/cmmc/apps/cmmc/docs/LAUNCH-REVIEW.md before the first run) with wrangler from main only, by hand (D1, R2, Workers); used as stored and exported only after install, tests and build"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-cmmc-deploy.yml
+    contains: CLOUDFLAREAPITOKEN
+    reason: "alias of CLOUDFLARE_API_TOKEN the owner saved (the other priv-* deploys read the same three names); deploys CMMC Workspace (bet #4) with wrangler from main only, by hand"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-cmmc-deploy.yml
+    contains: CLOUDFLARERESTRICTEDAPIKEY
+    reason: "alias of CLOUDFLARE_API_TOKEN the owner saved (the other priv-* deploys read the same three names); deploys CMMC Workspace (bet #4) with wrangler from main only, by hand"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-cmmc-deploy.yml
+    contains: CLOUDFLARE_ACCOUNT_ID
+    reason: "the Cloudflare account id wrangler needs, as priv-payapps-deploy.yml reads it; deploys CMMC Workspace (bet #4) with wrangler from main only, by hand"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-cmmc-deploy.yml
+    contains: CLOUDFLAREACCOUNTID
+    reason: "alias of CLOUDFLARE_ACCOUNT_ID the owner saved, as priv-payapps-deploy.yml reads it; deploys CMMC Workspace (bet #4) with wrangler from main only, by hand"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-cmmc-deploy.yml
+    contains: CMMC_ANTHROPIC_API_KEY
+    reason: "the app's own Anthropic key for 'Draft with AI' (implementation statements, policy procedures), pushed to the cmmc-workspace Worker with wrangler secret bulk when the owner sets it (no fallback to the shared ANTHROPIC_API_KEY, so no LLM spend starts without that choice); per-plan monthly draft limits bound it"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-cmmc-deploy.yml
+    contains: CMMC_AUTH_SECRET
+    reason: "optional override of the session-signing key, pushed to the cmmc-workspace Worker with wrangler secret bulk from a 0600 temp file deleted in the same step, never logged; when unset the workflow generates one on the Worker"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-cmmc-deploy.yml
+    contains: CMMC_BILLING_API_KEY
+    reason: "the owner's Paddle key, read only when set, to sync billing/paddle-catalog.json to Paddle and push it to the cmmc-workspace Worker (wrangler secret bulk, never logged); when unset paid plans stay dark"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-cmmc-deploy.yml
+    contains: CMMC_BILLING_PRICE_IDS
+    reason: "fallback Paddle price ids (not credentials) pushed to the cmmc-workspace Worker when the catalog sync gives none; wrangler secret bulk, never logged"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-cmmc-deploy.yml
+    contains: CMMC_BILLING_WEBHOOK_SECRET
+    reason: "the Paddle webhook signing secret the cmmc-workspace Worker verifies notifications with; pushed with wrangler secret bulk when set, never logged"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-einvoice-pro-deploy.yml
+    contains: CLOUDFLARE_API_TOKEN
+    reason: "the Cloudflare deploy token under the spelling priv-payapps-deploy.yml and priv-email-deploy.yml already read; deploys E-invoice Fix & Explain (bet #3, ventures/einvoice-pro) with wrangler from main only, by hand (D1 in the EU jurisdiction, Workers); exported only after tests and build"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-einvoice-pro-deploy.yml
+    contains: CLOUDFLAREAPITOKEN
+    reason: "alias of CLOUDFLARE_API_TOKEN the owner saved (the other priv-* deploys read the same three names); deploys E-invoice Fix & Explain (bet #3, ventures/einvoice-pro) with wrangler from main only, by hand (D1 in the EU jurisdiction, Workers)"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-einvoice-pro-deploy.yml
+    contains: CLOUDFLARERESTRICTEDAPIKEY
+    reason: "alias of CLOUDFLARE_API_TOKEN the owner saved (the other priv-* deploys read the same three names); deploys E-invoice Fix & Explain (bet #3, ventures/einvoice-pro) with wrangler from main only, by hand (D1 in the EU jurisdiction, Workers)"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-einvoice-pro-deploy.yml
+    contains: CLOUDFLARE_ACCOUNT_ID
+    reason: "the Cloudflare account id wrangler needs, as priv-payapps-deploy.yml reads it; deploys E-invoice Fix & Explain (bet #3, ventures/einvoice-pro) with wrangler from main only, by hand (D1 in the EU jurisdiction, Workers)"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-einvoice-pro-deploy.yml
+    contains: CLOUDFLAREACCOUNTID
+    reason: "alias of CLOUDFLARE_ACCOUNT_ID the owner saved, as priv-payapps-deploy.yml reads it; deploys E-invoice Fix & Explain (bet #3, ventures/einvoice-pro) with wrangler from main only, by hand (D1 in the EU jurisdiction, Workers)"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-einvoice-pro-deploy.yml
+    contains: EINVOICE_BILLING_API_KEY
+    reason: "the owner's Paddle key, read only when set, to sync billing/paddle-catalog.json to Paddle and push it to the einvoice-pro Worker (wrangler secret bulk, never logged); when unset paid plans stay dark"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-einvoice-pro-deploy.yml
+    contains: EINVOICE_BILLING_WEBHOOK_SECRET
+    reason: "the Paddle webhook signing secret the einvoice-pro Worker verifies notifications with; pushed with wrangler secret bulk when set, never logged"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-einvoice-pro-deploy.yml
+    contains: EINVOICE_BILLING_PRICE_IDS
+    reason: "fallback Paddle price ids (not credentials) pushed to the einvoice-pro Worker when the catalog sync gives none; wrangler secret bulk, never logged"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-einvoice-pro-deploy.yml
+    contains: EINVOICE_RESEND_API_KEY
+    reason: "the owner's Resend key for email sign-in, pushed to the einvoice-pro Worker with wrangler secret bulk when set, never logged; when unset email sign-in stays off"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-einvoice-pro-deploy.yml
+    contains: EINVOICE_ADMIN_TOKEN
+    reason: "optional operator token for POST /v1/admin/accounts on the einvoice-pro Worker, pushed with wrangler secret bulk when set, never logged"
+    added: 2026-11-27
+  - rule: workflow-escalation
+    path: .github/workflows/priv-security-scan-repo.yml
+    contains: upload/security-events:write
+    reason: the upload job of the full-repo scanner reading sends its SARIF to code scanning (github/codeql-action/upload-sarif, the pinned SHA priv-codeql.yml already uses); it runs no repository code, only download-artifact and the upload action, while the scan itself runs in a read-only job; manual dispatch only (task sec-codeowners-scan-gate, docs/reports/2026-11-27-full-repo-security-scan.md lands with it)
+    added: 2026-11-27
+  - rule: agent-tooling-changed
+    path: .claude/settings.json
+    contains: 'python3 "$CLAUDE_PROJECT_DIR/.claude/hooks/block_npx_impostor.py"'
+    reason: P107 PreToolUse hook (PR #20220) that only refuses a bare npx of biome/tsc without a local binary; it reads stdin and checks one path exists, runs nothing, fetches nothing, holds no credentials, and exits 0 on bad input, so it can only narrow what agents run
+    added: 2026-11-28
+  - rule: workflow-escalation
+    path: .github/workflows/priv-jobshop-quote-deploy.yml
+    contains: BILLING_API_KEY
+    reason: "the shared Paddle API key, read only when JOBSHOP_BILLING_API_KEY is unset (the owner holds one Paddle secret, 2026-11-27), for the catalog sync, the notification destination and checkout page steps and the wrangler secret bulk push to the jobshop-quote Worker, exactly as priv-payapps-deploy.yml reads it; never logged; catalog items stay tagged custom_data.app=jobshop-quote"
+    added: 2026-11-28
+  - rule: workflow-escalation
+    path: .github/workflows/priv-jobshop-quote-deploy.yml
+    contains: PADDLE_API_KEY
+    reason: "the shared Paddle API key, read only when JOBSHOP_BILLING_API_KEY is unset (the owner holds one Paddle secret, 2026-11-27), for the catalog sync, the notification destination and checkout page steps and the wrangler secret bulk push to the jobshop-quote Worker, exactly as priv-payapps-deploy.yml reads it; never logged; catalog items stay tagged custom_data.app=jobshop-quote"
+    added: 2026-11-28

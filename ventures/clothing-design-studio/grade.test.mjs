@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { neckAndShoulder, gradeRule, anchorChest, GRADE_PER_CM_CHEST } from "./grade.mjs";
+import { neckAndShoulder, gradeRule, anchorChest, GRADE_PER_CM_CHEST, ARMHOLE_MIN_WIDTH_CM, SHOULDER_GRADE_MAX } from "./grade.mjs";
 import { draft, grade } from "./pattern.mjs";
 import { specSheet, sampleCheck } from "./spec.mjs";
 import { patternPieces } from "./marker.mjs";
@@ -45,13 +45,45 @@ test("size M keeps the block's old figures (the grade starts there)", () => {
   assert.equal(neckAndShoulder(garmentMeasurements("hoodie", "regular").M, { garment: "hoodie" }).neckWidthCm, 21);
 });
 
-test("where the armhole floor sets the shoulder, the pattern says so and the spec prints the same figure", () => {
-  const d = draft("tee", "XS"); // regular: half chest 24, so the shoulder point stops at 20 from the fold
+test("the shoulder grades evenly in every garment and fit: no size is capped by the armhole floor (2026-11-28 re-audit, defect 0)", () => {
+  // Until 2026-11-29 a 4 cm floor capped XS and S alone at regular and slim fit, so the regular tee's
+  // across shoulder stepped 4.0 and 3.4 cm into M against 1.76 cm above it.
+  for (const garment of ["tee", "longsleeve", "crewneck", "hoodie"]) for (const fit of ["slim", "regular", "relaxed", "oversized"]) {
+    const g = grade(garment, SIZES, { fit });
+    const steps = g.table.find(r => r.label === "Across shoulder").steps;
+    for (const v of steps) assert.ok(Math.abs(v - steps[0]) < 0.011, `${garment} ${fit}: steps ${steps}`);
+    assert.ok(steps[0] >= 1.76 - 1e-9 && steps[0] <= 8 * SHOULDER_GRADE_MAX + 1e-9, `${garment} ${fit}: step ${steps[0]}`);
+    assert.equal(g.monotone, true);
+    for (const d of g.drafts) {
+      assert.equal(d.checks.shoulderSetByArmhole, false, `${garment} ${fit} ${d.size}`);
+      assert.ok(d.block.Q - d.block.sx >= ARMHOLE_MIN_WIDTH_CM - 1e-6, `${garment} ${fit} ${d.size}: armhole ${d.block.Q - d.block.sx}`);
+      assert.equal(d.checks.allSimple, true, `${garment} ${fit} ${d.size}`);
+    }
+  }
+  // regular tee: the smallest size (XS, half chest 24) keeps exactly the floor, and the step is the least that does
+  const xs = draft("tee", "XS");
+  assert.ok(Math.abs(xs.block.Q - xs.block.sx - ARMHOLE_MIN_WIDTH_CM) < 0.01);
+  assert.equal(xs.checks.acrossShoulderCm, 41.5);              // 47.4 - 2 x 2.95
+  assert.equal(xs.checks.shoulderGradeStepCm, 2.95);
+  assert.ok(xs.notes.some(n => /grades the shoulder \+2\.95 cm a step/.test(n)));
+  assert.equal(specSheet({ garment: "tee" }).sizes.XS.shoulder, 41.5);
+  assert.equal(draft("tee", "M").checks.acrossShoulderCm, 47.4); // M keeps the block's figure
+  // slim tee: the raise stops at 3.2 cm a step and the whole run narrows instead, M included
+  const slim = grade("tee", SIZES, { fit: "slim" });
+  assert.deepEqual(slim.table.find(r => r.label === "Across shoulder").steps, [3.2, 3.2, 3.2, 3.2, 3.2]);
+  assert.equal(slim.drafts.find(d => d.size === "M").checks.acrossShoulderCm, 44.9); // 2 x 23.1 - 1.3
+  assert.ok(slim.drafts[0].notes.some(n => /1\.3 cm narrower/.test(n)));
+  // oversized has room: the typical grade stands, with no note
+  assert.ok(!draft("tee", "XS", { fit: "oversized" }).notes.some(n => n.startsWith("Shoulder")));
+});
+
+test("a factory's own shoulder grade is kept as given; a size that runs out of room is capped at the floor and says so", () => {
+  const d = draft("tee", "XS", { grade: { shoulder: 0.22 } });
   assert.equal(d.checks.shoulderSetByArmhole, true);
-  assert.equal(d.checks.acrossShoulderCm, 40);
-  assert.ok(d.notes.some(n => /armhole at least 4 cm/.test(n)));
-  assert.equal(specSheet({ garment: "tee" }).sizes.XS.shoulder, 40);
-  assert.equal(draft("tee", "L").checks.shoulderSetByArmhole, false);
+  assert.equal(d.checks.acrossShoulderCm, 2 * (24 - ARMHOLE_MIN_WIDTH_CM));
+  assert.ok(d.notes.some(n => /armhole at least 3\.25 cm/.test(n)));
+  assert.equal(specSheet({ garment: "tee", grade: { shoulder: 0.22 } }).sizes.XS.shoulder, d.checks.acrossShoulderCm);
+  assert.equal(draft("tee", "L", { grade: { shoulder: 0.22 } }).checks.shoulderSetByArmhole, false);
 });
 
 test("a factory's grade rule replaces the typical one in pattern and spec together", () => {

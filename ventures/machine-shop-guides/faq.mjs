@@ -9,10 +9,12 @@
 // headings on entry pages (faqEntries() in platform/pages/build.mjs), so a hand-written block there
 // would ship the questions twice.
 //
-// Edit a question: change it here, then run `node faq.mjs` to rewrite the pages.
+// Edit a question: change it here, then run `node faq.mjs` to rewrite the pages and
+// `node platform/pages/llms-answers.mjs ventures/machine-shop-guides` (from the repo root) to rewrite llms.txt Answers.
 // page.test.mjs fails if a page has no entry here or its block is out of date.
 import { readFileSync, writeFileSync, readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { isMoved } from "./moved.mjs";
 
 export const FAQ = {
   "index.html": [
@@ -33,13 +35,13 @@ export const FAQ = {
     ["How often is the Level 1 self-assessment done?",
       "Every year. The result goes into SPRS with the level, date, scope and CAGE codes, and an Affirming Official affirms compliance at the end of each self-assessment and every year after (32 CFR 170.22)."],
   ],
-  "cmmc-level-1-vs-level-2.html": [
-    ["What is the difference between CMMC Level 1 and Level 2?",
-      "Level 1 is the 15 basic requirements of FAR 52.204-21, self-assessed every year, met or not met with no score. Level 2 is the 110 requirements of NIST SP 800-171 Rev. 2, scored from 110 down, assessed every three years by yourself or by a C3PAO, with an annual affirmation."],
-    ["How do I know if my shop handles CUI or only FCI?",
-      "The contract tells you. Look for DFARS 252.204-7012, 7019, 7020 and 7021 in your purchase orders and flow-downs, and for drawings or models that arrive marked CUI. If every contract only involves FCI, such as purchase orders and delivery schedules, you are looking at Level 1."],
-    ["Is CMMC Phase 2 suspended?",
-      "As of 24 November 2026, yes. Phase 2, which would have required C3PAO Level 2 certification from 10 November 2026, was suspended by the Department of War on 13 July 2026. Self-assessments, DFARS 252.204-7012 and the SPRS score requirements of 7019 and 7020 still apply."],
+  "cmmc-subcontractor-flow-down.html": [
+    ["What CMMC level does my subcontractor need?",
+      "It depends on what the subcontract sends them. Under 32 CFR 170.23, a supplier that will only process, store or transmit FCI needs Level 1 (Self). One that handles CUI needs Level 2 (Self) at least, and Level 2 (C3PAO) when the prime contract requires Level 2 (C3PAO) or Level 3 (DIBCAC)."],
+    ["Do I have to flow CMMC down to my plater or heat treater?",
+      "Yes, when the subcontract will involve FCI or CUI. DFARS 252.204-7021(f)(1) has you insert the substance of the clause, except paragraph (e)(1), in subcontracts that will contain a requirement to process, store or transmit FCI or CUI, commercial ones included; commercially available off-the-shelf items are excluded."],
+    ["What do I check before I award a subcontract?",
+      "That the supplier has a current CMMC status at the level the information calls for (252.204-7021(f)(2)) and has completed its affirmation before award (paragraph (d)(4)). Current means a Final Level 1 status within 1 year, a Final Level 2 status within 3 years, or a Conditional status within 180 days, each with an affirmation no older than 1 year."],
   ],
   "cmmc-scoping-worksheet.html": [
     ["What are the CMMC asset categories?",
@@ -56,6 +58,16 @@ export const FAQ = {
       "88, which is 80% of 110, under 32 CFR 170.21, and every open item must be one the rule allows on a POA&M: in general 1-point requirements only, plus 3.13.11 at its 3-point partial value. Six requirements can never be left open: 3.1.20, 3.1.22, 3.12.4, 3.10.3, 3.10.4 and 3.10.5."],
     ["Which requirements get partial credit?",
       "Two. 3.5.3 multifactor authentication costs 3 points instead of 5 when MFA covers only remote and privileged users, and 3.13.11 costs 3 instead of 5 when CUI is encrypted but the module is not FIPS-validated. 3.12.4, the system security plan, has no points, but without it no score can be completed."],
+  ],
+  "nist-800-171-policy-templates.html": [
+    ["What policies does NIST 800-171 require?",
+      "NIST SP 800-171 Rev. 2 has 14 requirement families, from Access Control to System and Information Integrity. Small shops usually keep one written policy per family; neither NIST nor the CMMC rule sets the number of documents, only that each requirement is covered by something written, approved and followed."],
+    ["What goes in a NIST 800-171 policy?",
+      "This template writes purpose, scope, roles, the family's requirements in NIST's own words, a procedure for each requirement (copied from your SSP's implementation statements where you have them), exceptions, enforcement and review. Everything but the requirement text is boilerplate to edit."],
+    ["How often should security policies be reviewed?",
+      "NIST SP 800-171 Rev. 2 sets no interval for policies. The template uses the interval you pick (6, 12, 24 or 36 months) and also asks for a review after a significant change to the system, its scope or its service providers, or after an incident."],
+    ["Are these policies ready to use as they are?",
+      "No. They are drafts: the procedures need your own steps, the boilerplate needs to match how your organization works, and a policy counts only once it is approved and followed. Nothing on this page is an assessment."],
   ],
   "nist-800-171-ssp-template.html": [
     ["What does a NIST 800-171 SSP need to include?",
@@ -81,6 +93,14 @@ export const FAQ = {
     ["When is the next CMMC assessment due?",
       "A year after the CMMC Status Date for Level 1 (Self), and three years after it for Level 2, by yourself or by a C3PAO. A POA&M closeout does not restart the three years: they count from the original status date."],
   ],
+  "cmmc-cost.html": [
+    ["How much does CMMC certification cost a small business?",
+      "DoD's own estimate in the CMMC final rule (89 FR 83092) is $104,670 over three years for a small business at Level 2 (C3PAO): $101,752 for the assessment and its affirmation, of which $31,234 is the C3PAO, plus two annual affirmations of $1,459. Level 2 (Self) is $37,196 over three years and Level 1 (Self) $5,977 a year. This page recomputes those lines with your own rates."],
+    ["Does DoD's CMMC cost estimate include implementing the controls?",
+      "No. The rule says its estimates do not include the cost to implement the Level 1 or Level 2 security requirements, maintain them, or remediate a plan of action, because FAR 52.204-21 and DFARS 252.204-7012 already required them. If your shop is not yet compliant, that cost is on top; enter your own figure for it here."],
+    ["What hourly rates did DoD assume for CMMC?",
+      "$190.52 an hour for a director, $86.24 for a small business's staff IT specialist, and $260.28 for an outside service provider (ESP) or C3PAO assessor, which the rule says includes overhead, G&A and profit. For small businesses DoD assumed most of the work goes to an ESP."],
+  ],
   "dfars-7012-incident-reporting.html": [
     ["How long do I have to report a cyber incident under DFARS 252.204-7012?",
       "72 hours from discovery. The clause defines \"rapidly report\" as within 72 hours of discovery of any cyber incident, and the report is filed at dibnet.dod.mil. The clock starts at discovery, not when your review ends."],
@@ -104,6 +124,14 @@ export const FAQ = {
       "Setup, programming and any flat lot charge are paid once per lot. Spread over 5 parts they add far more to each part than spread over 100, so the quantity breaks are arithmetic, not a discount schedule."],
     ["What is the difference between markup and margin?",
       "Markup is on cost: price = cost × (1 + markup). Margin is on price. A 25% markup on cost is a 20% margin on price."],
+  ],
+  "machining-quote-template.html": [
+    ["Is there a free machining quote template for Excel?",
+      "Yes: a two-sheet .xlsx with no macros. The quote worksheet prices material with scrap, setup, programming spread over the lots expected, cycle time, up to six other operations and markup at six quantity breaks, from your own rates. The customer quote sheet shows price each and extended price only."],
+    ["Why is the price each rounded up to the cent?",
+      "So the quote never comes in under the calculated price, and so the extended price is the quoted price each times the quantity and the quote adds up line by line."],
+    ["Should the cost lines go on the quote I send?",
+      "No. Material, setup, machining and markup are your internal numbers. The template keeps them on the quote worksheet; the customer quote sheet carries part number and revision, quantities, price each, extended price, lead time, validity and terms."],
   ],
   "how-to-price-a-machined-part.html": [
     ["How do I work out a machine shop rate?",
@@ -137,6 +165,32 @@ export const FAQ = {
     ["Do ISO 9001 and AS9100 require contract review?",
       "Both ask for a review of the requirements before you commit to supply, in clause 8.2.3 (review of the requirements for products and services)."],
   ],
+  "bar-stock-weight-calculator.html": [
+    ["How do I calculate the weight of bar stock?",
+      "Multiply the cross-section area by the length and the density. The areas: round, pi/4 x diameter squared; hex, about 0.866 x across-flats squared; square, side squared; flat, width x thickness; tube, the outside area minus the inside. A 1 in round carbon steel bar at 7.85 g/cm3 weighs about 2.67 lb per foot."],
+    ["How many parts can I get from a bar?",
+      "Set aside the end the chuck or bar feeder can't run, then divide what is left by the part length plus the facing stock plus one cut-off width, and round down. Everything left over, the unusable end included, is the drop."],
+    ["How do I work out material cost per part for a machining quote?",
+      "Divide what the bar costs by the parts it yields, so the drop is charged to the parts that made it. Add a scrap allowance for setup pieces and rejects on top when you price the part."],
+  ],
+  "machine-hour-rate.html": [
+    ["How do I calculate a CNC machine hour rate?",
+      "Add up what the machine costs a year (depreciation or lease, the cost of money tied up in it, floor space, maintenance and its share of shop overhead) and divide by the hours you can bill, then add the per-hour costs: power, tooling and, for an attended hour, the operator. This page does that per machine from your own numbers."],
+    ["Why does utilization change the machine rate so much?",
+      "Most of an hour's cost is yearly cost spread over billable hours, so the same machine billing fewer hours costs more per hour. The page shows each machine's rate at 10 points more and less utilization, so an optimistic guess is easy to see."],
+    ["Should a machine shop have one shop rate or a rate per machine?",
+      "A rate per machine prices work more accurately when the machines cost very different amounts to own and run: a single blended rate undercharges hours on the expensive machines and overcharges hours on the cheap ones. The page gives both the per-machine rates and the blended one."],
+  ],
+  "certificate-of-conformance-template.html": [
+    ["What is a certificate of conformance for machined parts?",
+      "A signed statement from the shop, shipped with the parts, that they were made and inspected to the purchase order and the drawing at the revision shown. It lists the PO, part number and revision, quantity, material and heat or lot, and the outside processes, over a signature from someone in the shop."],
+    ["What is the difference between a certificate of conformance and a material cert?",
+      "The material cert, or mill test report, comes from the mill and says what the metal is: its heat, chemistry and properties. The certificate of conformance comes from the shop and says the finished parts meet the order. Aerospace and defense POs usually ask for both, plus the outside processors' certs."],
+    ["Who should sign a certificate of conformance?",
+      "A person in the shop who can vouch for the inspection, usually the quality manager or the owner, with their title and the date. A shop with an ISO 9001 or AS9100 quality system names who may sign in its own procedures."],
+    ["What does FAR 52.246-15 require on a certificate of conformance?",
+      "Where the contract carries the clause and the contract administration office has authorized it in writing, the shop ships with a certificate in the clause's own wording: the date, the contractor, the contract number, the carrier and the shipping document, and that the supplies conform in all respects to the contract requirements. This page prints that wording word for word."],
+  ],
   "drawing-review.html": [
     ["What should I check on a part drawing before quoting?",
       "The title block (part number, revision, material, finish), whether the revision table's last row matches it, the general tolerance block, every numbered note, the tightest tolerances and surface finishes, and any distribution or export marking."],
@@ -145,6 +199,14 @@ export const FAQ = {
     ["What do distribution statements on a drawing mean?",
       "Statement A means approved for public release; B to F limit distribution, so check before forwarding the drawing to a plating or heat-treat house. A CUI marking means the systems holding the file must meet NIST SP 800-171."],
   ],
+  "cui-markings.html": [
+    ["What does CUI//SP-CTI mean on a drawing?",
+      "CUI is the control marking, so the drawing is Controlled Unclassified Information. SP-CTI is the category: Controlled Technical Information, and SP- means CUI Specified, where the law behind it sets its own handling rules. Under DFARS 252.204-7012 the systems that hold it are in scope for NIST SP 800-171, which is CMMC Level 2."],
+    ["What do NOFORN and FEDCON mean in a CUI banner?",
+      "They are limited dissemination controls, after the second double slash. NOFORN means no foreign nationals or non-US citizens may receive it. FEDCON means federal employees and contractors only, for work on the contract. NOCON and FED ONLY leave contractors out, so a shop holding one should ask the sender."],
+    ["Is a drawing marked FOUO CUI?",
+      "Not by that marking alone: FOUO is a legacy marking from before the CUI Program, and 32 CFR 2002.20 says legacy markings are void. But unmarked CUI is still CUI, so ask the buyer whether the file is CUI and for a properly marked copy."],
+  ],
   "first-article-inspection.html": [
     ["What is a first article inspection?",
       "A full inspection of one part made by the production process, to show the process can make the part to the drawing before the lot runs. Aerospace and defense customers usually ask for it in the AS9102 format: Form 1 part number accountability, Form 2 product accountability, Form 3 characteristic accountability."],
@@ -152,6 +214,32 @@ export const FAQ = {
       "Normally on a new part, and again after a change that could affect it: the design, the process or source, the inspection method, the tooling or the location. A partial FAI covers only what the change touched. Lapses in production differ by customer, so the PO clauses and quality manual decide."],
     ["What gets an FAI report rejected?",
       "A characteristic with no balloon or no result, \"accept\" written where a value can be measured, a result out of limits with no nonconformance number, fewer results than places on a multi-place feature, and missing certificates or a revision mismatch on Forms 1 and 2."],
+  ],
+  "iso-9001-internal-audit-checklist.html": [
+    ["What does an ISO 9001 internal audit cover?",
+      "Over the programme, every clause of the quality system that applies to the shop, 4 to 10, at intervals the shop plans by how important each process is and how it has gone. One audit can take a few clauses or a process; the programme as a whole has to reach them all."],
+    ["How often should internal audits be done?",
+      "ISO 9001 sets no interval; the shop plans it. One workable plan for a small shop is four audits a year that together touch every applicable clause, with production and inspection more often. CMMC Workspace flags any applicable clause not audited in 12 months and not planned."],
+    ["Can someone in the shop audit their own department?",
+      "No. Clause 9.2 asks for auditors chosen so the audit is objective and impartial, which in practice means nobody audits their own work. In a small shop people audit each other's areas, or an outside auditor covers what the quality lead owns."],
+    ["What is the difference between a major and a minor nonconformity?",
+      "The standard does not grade findings; registrars do. A major is a requirement not met at all, or a lapse that could let bad product reach the customer. A minor is a single lapse in a system that otherwise works. Both need a corrective action; an observation or improvement need not."],
+  ],
+  "corrective-action-log-template.html": [
+    ["What goes in a corrective action log?",
+      "One row per corrective action: a reference, the date raised and where it came from, the nonconformity, the correction made at once, the root cause, the corrective action, the owner with due and done dates, the effectiveness check (when, by whom, what was checked and whether it worked), the stage and the date closed."],
+    ["What is the difference between a CAPA log and a CAR log?",
+      "Mostly the name. CAPA (corrective and preventive action) comes from medical and older ISO practice; CAR (corrective action request or report) is common in machine shops and with aerospace customers. ISO 9001:2015 asks for corrective action under clause 10.2 and handles prevention through risk, so one log covers both."],
+    ["When should a corrective action be closed?",
+      "After a check that found it worked: a look at the parts, lots or records made since the action was done, often about 90 days later, written down with who checked and what they found. If the check found it did not work, mark it not effective, go back to the cause and open a new action."],
+  ],
+  "corrective-action-report.html": [
+    ["What is the difference between a correction and a corrective action?",
+      "A correction deals with the parts already made: quarantine, sort, rework, scrap, tell the customer. A corrective action removes the cause so the problem does not come back. A report needs both, and an auditor sends it back when the action only repeats the correction."],
+    ["Why is \"operator error\" not accepted as a root cause?",
+      "Because it stops at a person. Auditors and customers ask why the slip was possible and why the check did not catch it; asking why three to five times usually reaches a process cause the shop can change, such as a hand-typed offset or an inspection interval set for another material."],
+    ["How do you show a corrective action was effective?",
+      "Set a date to check, often about 90 days after the action is done, then look at the parts, lots or records made since and write down what was checked and what was found. If it did not work, go back to the cause and record a new action. Close the report only after a check that found it worked."],
   ],
 };
 
@@ -195,7 +283,7 @@ export function apply(html, name) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const dir = new URL("./", import.meta.url);
-  for (const name of readdirSync(dir).filter((f) => f.endsWith(".html"))) {
+  for (const name of readdirSync(dir).filter((f) => f.endsWith(".html") && !isMoved(f))) {
     const file = new URL(name, dir);
     const html = readFileSync(file, "utf8");
     const out = apply(html, name);

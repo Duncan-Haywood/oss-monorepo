@@ -28,8 +28,19 @@
 //   workers   invocations and errors per Worker, from
 //             `workersInvocationsAdaptive`: how close the shard router and
 //             the edge Worker are to the free plan's 100,000 a day.
+//   rum       page views and visits per host, from Cloudflare Web Analytics
+//             (`rumPageloadEventsAdaptiveGroups`), the beacon the zone injects
+//             into every HTML page (platform/analytics/site.json). This is the
+//             only page-view count for the paid bets: their marketing sites
+//             (/payapps/, /cmmc/, /jobshop/, /seller-books/) are copied in
+//             without the catalogue chrome, so the first-party beacon in
+//             pf-site.js never runs there, and their apps live on their own
+//             subdomains. Per host: the top pages (path only, never a query)
+//             and the referring site reduced to a class with core.mjs's
+//             `sourceOf` (`internal` for our own hosts, `direct` for none);
+//             no referrer host, browser string or country is written.
 //
-// The token needs Account Analytics: Read, Zone Analytics: Read and Zone: Read
+// The token needs Account Analytics: Read (workers and rum), Zone Analytics: Read and Zone: Read
 // (to find the zone by name; set CLOUDFLARE_ZONE_ID to skip that). The deploy
 // token may have none of them, so CLOUDFLARE_ANALYTICS_TOKEN is tried first.
 // A dataset the token cannot read is recorded under `last_pull.errors` and the
@@ -38,17 +49,18 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { botClass } from './core.mjs';
+import { botClass, sourceOf, SOURCE_HOSTS, SOURCE_LABELS } from './core.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 export const OUT = path.resolve(HERE, '..', '..', 'portfolio', 'usage', 'cloudflare-analytics.json');
 const API = 'https://api.cloudflare.com/client/v4';
-const UNIT = 'Cloudflare edge requests to the site per UTC day: every request, crawlers and scripts included, so not page loads and not people. `classes` splits eyeball requests by kind of client (a browser string reduced to a class, then dropped); `pages` lists the most-requested 200/304 paths per class';
-const SOURCE = 'Cloudflare GraphQL Analytics API (httpRequests1dGroups, httpRequestsAdaptiveGroups, workersInvocationsAdaptive) via platform/counter/pull-cloudflare.mjs';
+const UNIT = 'Cloudflare edge requests to the site per UTC day: every request, crawlers and scripts included, so not page loads and not people. `classes` splits eyeball requests by kind of client (a browser string reduced to a class, then dropped); `pages` lists the most-requested 200/304 paths per class. `rum` is different: Web Analytics page views and visits per host, counted by a beacon the page runs, so only browsers that ran it (bots filtered by Cloudflare where it can)';
+const SOURCE = 'Cloudflare GraphQL Analytics API (httpRequests1dGroups, httpRequestsAdaptiveGroups, workersInvocationsAdaptive, rumPageloadEventsAdaptiveGroups) via platform/counter/pull-cloudflare.mjs';
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 // The API's largest page. A day that fills it is marked `truncated`, and its
 // class totals are then a lower bound.
 export const ADAPTIVE_LIMIT = 10000;
+export const RUM_LIMIT = 5000;
 const TOP_PAGES = 25;
 const int = (n) => (Number.isInteger(n) && n >= 0 ? n : 0);
 
@@ -126,11 +138,52 @@ export function workerDays(rows = []) {
   return out;
 }
 
+// Hosts whose Web Analytics rows are kept: the site and its app subdomains. A
+// beacon can be replayed with any host, so anything else is dropped.
+export const RUM_HOST_RE = /^(?:[a-z0-9-]{1,63}\.)?marisstella\.app$/;
+const RUM_PATH_RE = /^\/[A-Za-z0-9._~%/-]{0,199}$/;
+
+/** A referring host as a class: `internal` for our own hosts, `direct` for none, else core.mjs's `sourceOf`. */
+export function rumSource(refererHost) {
+  const h = String(refererHost || '').toLowerCase().trim();
+  if (!h) return 'direct';
+  if (RUM_HOST_RE.test(h.replace(/^www\./, ''))) return 'internal';
+  return sourceOf(h, SOURCE_HOSTS, SOURCE_LABELS);
+}
+
+/**
+ * One day's `rumPageloadEventsAdaptiveGroups` rows (by host, path, referrer
+ * host) into `{page_views, visits, hosts: {host: {page_views, visits, pages, sources}}}`.
+ * `visits` is Cloudflare's: a page view whose referrer is not the same host.
+ */
+export function rumDay(rows = []) {
+  const hosts = {};
+  let pageViews = 0; let visits = 0;
+  for (const r of rows) {
+    const d = r?.dimensions || {};
+    const host = String(d.requestHost || '').toLowerCase();
+    if (!RUM_HOST_RE.test(host)) continue;
+    const n = int(r?.count);
+    const v = int(r?.sum?.visits);
+    const h = (hosts[host] ||= { page_views: 0, visits: 0, pages: {}, sources: {} });
+    h.page_views += n; h.visits += v; pageViews += n; visits += v;
+    const p = String(d.requestPath || '').split('?')[0];
+    if (RUM_PATH_RE.test(p) && !PROBE_RE.test(p)) h.pages[p] = (h.pages[p] || 0) + n;
+    const src = rumSource(d.refererHost);
+    h.sources[src] = (h.sources[src] || 0) + n;
+  }
+  for (const h of Object.values(hosts)) {
+    h.pages = Object.fromEntries(Object.entries(h.pages).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).slice(0, TOP_PAGES));
+    h.sources = sortKeys(h.sources);
+  }
+  return { page_views: pageViews, visits, hosts: sortKeys(hosts), truncated: rows.length >= RUM_LIMIT };
+}
+
 function sortKeys(o) {
   return Object.fromEntries(Object.keys(o).sort().map((k) => [k, o[k]]));
 }
 
-const total = (d) => int(d?.requests) || Object.values(d?.classes || {}).reduce((a, b) => a + b, 0)
+const total = (d) => int(d?.requests) || int(d?.page_views) || Object.values(d?.classes || {}).reduce((a, b) => a + b, 0)
   || Object.values(d || {}).reduce((a, w) => a + int(w?.requests), 0);
 
 /**
@@ -190,6 +243,13 @@ const ADAPTIVE_Q = `query($zone: String!, $from: Time!, $to: Time!) { viewer { z
 const WORKERS_Q = `query($account: String!, $since: Date!, $until: Date!) { viewer { accounts(filter: {accountTag: $account}) {
   workersInvocationsAdaptive(limit: 1000, filter: {date_geq: $since, date_leq: $until}) {
     dimensions { date scriptName } sum { requests errors } } } } }`;
+
+// Web Analytics, per UTC day. `bot: 0` drops the page loads Cloudflare marks
+// as automated; an account where that filter is refused is pulled without it
+// (and says so in last_pull.errors).
+const rumQuery = (botFilter) => `query($account: String!, $from: Time!, $to: Time!) { viewer { accounts(filter: {accountTag: $account}) {
+  rumPageloadEventsAdaptiveGroups(limit: ${RUM_LIMIT}, filter: {datetime_geq: $from, datetime_lt: $to${botFilter ? ', bot: 0' : ''}}, orderBy: [count_DESC]) {
+    count sum { visits } dimensions { requestHost requestPath refererHost } } } } }`;
 
 async function graphql(token, query, variables) {
   const res = await fetch(`${API}/graphql`, {
@@ -257,6 +317,25 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       const data = await graphql(token, WORKERS_Q, { account, since, until });
       for (const [day, v] of Object.entries(workerDays(data.viewer.accounts[0]?.workersInvocationsAdaptive))) put(day, 'workers', v);
     } catch (e) { errors.push(`workersInvocationsAdaptive: ${e.message}`); }
+    let botFilter = true;
+    for (let day = since; day <= until; day = addDays(day, 1)) {
+      try {
+        let data;
+        try {
+          data = await graphql(token, rumQuery(botFilter), { account, from: `${day}T00:00:00Z`, to: `${addDays(day, 1)}T00:00:00Z` });
+        } catch (e) {
+          if (!botFilter || !/\bbot\b/.test(e.message)) throw e;
+          errors.push(`rumPageloadEventsAdaptiveGroups: the bot filter was refused (${e.message}); pulled without it`);
+          botFilter = false;
+          data = await graphql(token, rumQuery(false), { account, from: `${day}T00:00:00Z`, to: `${addDays(day, 1)}T00:00:00Z` });
+        }
+        const rows = data.viewer.accounts[0]?.rumPageloadEventsAdaptiveGroups || [];
+        if (rows.length) put(day, 'rum', { ...rumDay(rows), bot_filter: botFilter });
+      } catch (e) {
+        errors.push(`rumPageloadEventsAdaptiveGroups ${day}: ${e.message}`);
+        break; // the same permission or plan error would repeat for every day
+      }
+    }
   } else {
     errors.push('workersInvocationsAdaptive: CLOUDFLARE_ACCOUNT_ID is not set');
   }

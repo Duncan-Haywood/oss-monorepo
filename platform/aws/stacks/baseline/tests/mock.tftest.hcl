@@ -874,6 +874,26 @@ run "baseline_shape" {
   command = plan
 
   assert {
+    condition = alltrue([
+      for st in concat(data.aws_iam_policy_document.config_bucket.statement, data.aws_iam_policy_document.log_key.statement) :
+      flatten([for p in st.principals : p.identifiers]) == ["config.amazonaws.com"] &&
+      anytrue([for c in st.condition : c.variable == "aws:SourceAccount" && length(c.values) == 7])
+      if startswith(st.sid, "Config")
+    ]) && length([for st in data.aws_iam_policy_document.config_bucket.statement : st if startswith(st.sid, "Config")]) == 2
+    error_message = "Config reaches the log bucket and key as config.amazonaws.com, limited to the organisation's seven accounts"
+  }
+
+  assert {
+    condition     = length(aws_guardduty_detector.security) == 0 && length(data.aws_guardduty_detector.security) == 1
+    error_message = "organization mode reads the detector AWS creates for the delegated admin"
+  }
+
+  assert {
+    condition     = length([for st in data.aws_iam_policy_document.log_bucket.statement : st if startswith(st.sid, "Config")]) == 0 && aws_s3_bucket.config.object_lock_enabled != true && aws_s3_bucket_object_lock_configuration.logs.rule[0].default_retention[0].days == 365
+    error_message = "Config delivers to its own bucket without Object Lock; the trail bucket grants Config nothing"
+  }
+
+  assert {
     condition     = aws_cloudtrail.org.is_organization_trail && aws_cloudtrail.org.enable_log_file_validation
     error_message = "organisation trail with log file validation"
   }
@@ -889,8 +909,40 @@ run "baseline_shape" {
   }
 
   assert {
+    condition = (
+      length(aws_securityhub_organization_configuration.this) == 0
+      && length(aws_securityhub_configuration_policy.baseline) == 0
+      && length(aws_securityhub_configuration_policy_association.root) == 0
+      && length(aws_securityhub_organization_admin_account.this) == 1
+      && length(aws_securityhub_finding_aggregator.this) == 1
+      && length(aws_securityhub_standards_subscription.single) == 2
+    )
+    error_message = "central configuration off by default: delegated admin and aggregator kept, FSBP and CIS subscribed on the management account"
+  }
+}
+
+# Central configuration on: one policy with FSBP and CIS for the whole
+# organisation, and no local subscriptions to conflict with it.
+run "security_hub_central" {
+  command = plan
+
+  variables {
+    security_hub_central_configuration = true
+  }
+
+  assert {
     condition     = length(aws_securityhub_configuration_policy.baseline[0].configuration_policy[0].enabled_standard_arns) == 2
     error_message = "FSBP and CIS enabled"
+  }
+
+  assert {
+    condition     = aws_securityhub_organization_configuration.this[0].organization_configuration[0].configuration_type == "CENTRAL" && length(aws_securityhub_configuration_policy_association.root) == 1
+    error_message = "central configuration applied to the organisation root"
+  }
+
+  assert {
+    condition     = length(aws_securityhub_standards_subscription.single) == 0
+    error_message = "no local standards subscriptions alongside central configuration"
   }
 }
 
@@ -935,7 +987,7 @@ run "single_account" {
   }
 
   assert {
-    condition     = aws_guardduty_detector.security.enable && length(aws_securityhub_standards_subscription.single) == 2
+    condition     = aws_guardduty_detector.security[0].enable && length(aws_securityhub_standards_subscription.single) == 2
     error_message = "GuardDuty on, FSBP and CIS subscribed on the account"
   }
 

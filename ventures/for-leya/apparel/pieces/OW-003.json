@@ -1,0 +1,446 @@
+{
+  "id": "OW-003",
+  "name": "Cotton gabardine trench coat",
+  "category": "outerwear",
+  "occasion": [
+    "day",
+    "work",
+    "travel"
+  ],
+  "description": "Classic knee-length double-breasted trench in tightly woven cotton gabardine with raglan sleeves, epaulettes, a gun flap, storm yoke at the back, belted waist and strapped cuffs. Water-resistant by weave and finish, lined in a plain cotton or cupro.",
+  "design_details": [
+    "Double-breasted, 10 buttons: 6 on front in 3 rows, 2 at collar/throat tab, 2 epaulettes",
+    "Notched collar with stand that can be worn turned up and closed with a throat latch tab",
+    "Raglan sleeves with 3 cm cuff straps closing through plain covered buckles",
+    "Gun flap on the right front shoulder; storm yoke across back, both lined and topstitched",
+    "Self belt 5 cm with a plain covered buckle and five eyelets; no D-rings",
+    "Slanted welt pockets with flaps, double topstitching at hem and edges 0.6 cm",
+    "CB vent 40 cm, buttoned at top"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M132 42 L88 62 C96 86 102 96 104 126 L90 374 Q150 378 210 374 L196 126 C198 96 204 86 212 62 L168 42 Q150 50 132 42 Z\" fill=\"#fff\"/><path d=\"M138 46 L88 62 C78 112 60 176 56 266 L86 270 C90 200 102 156 104 126 C114 96 124 76 138 46 Z\" fill=\"#fff\"/><path d=\"M 162 46 L 212 62 C 222 112 240 176 244 266 L 214 270 C 210 200 198 156 196 126 C 186 96 176 76 162 46 Z\" fill=\"#fff\"/><path d=\"M58 238 L88 244 L88 252 L58 246 Z\" fill=\"#fff\"/><path d=\"M 242 238 L 212 244 L 212 252 L 242 246 Z\" fill=\"#fff\"/><path d=\"M58 256 L86 260\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M 242 256 L 214 260\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M132 42 Q150 30 168 42 L166 54 Q150 46 134 54 Z\" fill=\"#fff\"/><path d=\"M137 48 L100 70 L104 120 L126 124 Z\" fill=\"#fff\"/><path d=\"M106 114 L124 118\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M137 50 L126 158 L104 102 L110 84 L120 88 L135 54 Z\" fill=\"#fff\"/><path d=\"M163 50 L126 158 L196 100 L190 82 L180 88 L165 54 Z\" fill=\"#fff\"/><path d=\"M131 50 L94 66 L95 73 L132 57 Z\" fill=\"#fff\"/><path d=\"M 169 50 L 206 66 L 205 73 L 168 57 Z\" fill=\"#fff\"/><circle cx=\"127\" cy=\"55\" r=\"2.5\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"173\" cy=\"55\" r=\"2.5\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M126 158 L126 377\"/><path d=\"M129 162 L129 374\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><circle cx=\"136\" cy=\"176\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"164\" cy=\"176\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"136\" cy=\"236\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"164\" cy=\"236\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"136\" cy=\"268\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"164\" cy=\"268\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M92 204 L208 204 L208 216 L92 216 Z\" fill=\"#fff\"/><path d=\"M96 199 L96 221 L102 221 L102 199 Z\" fill=\"#fff\"/><path d=\"M 204 199 L 204 221 L 198 221 L 198 199 Z\" fill=\"#fff\"/><path d=\"M134 200 L150 200 L150 220 L134 220 Z\" fill=\"#fff\"/><path d=\"M142 200 L142 220\" stroke-width=\"0.9\"/><path d=\"M150 216 L160 236 L168 234 L158 216 Z\" fill=\"#fff\"/><path d=\"M102 290 L116 250 L124 253 L110 293 Z\" fill=\"#fff\"/><path d=\"M198 290 L184 250 L176 253 L190 293 Z\" fill=\"#fff\"/><path d=\"M92 366 Q150 370 208 366 M92 360 Q150 364 208 360\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M132 42 L88 62 C96 86 102 96 104 126 L90 374 Q150 378 210 374 L196 126 C198 96 204 86 212 62 L168 42 Q150 50 132 42 Z\" fill=\"#fff\"/><path d=\"M138 46 L88 62 C78 112 60 176 56 266 L86 270 C90 200 102 156 104 126 C114 96 124 76 138 46 Z\" fill=\"#fff\"/><path d=\"M 162 46 L 212 62 C 222 112 240 176 244 266 L 214 270 C 210 200 198 156 196 126 C 186 96 176 76 162 46 Z\" fill=\"#fff\"/><path d=\"M58 238 L88 244 L88 252 L58 246 Z\" fill=\"#fff\"/><path d=\"M 242 238 L 212 244 L 212 252 L 242 246 Z\" fill=\"#fff\"/><path d=\"M58 256 L86 260\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M 242 256 L 214 260\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M132 42 Q150 36 168 42 L172 58 Q150 52 128 58 Z\" fill=\"#fff\"/><path d=\"M96 66 C98 100 100 126 102 142 Q150 160 198 142 C200 126 202 100 204 66 L168 44 Q150 50 132 44 Z\" fill=\"#fff\"/><path d=\"M104 136 Q150 153 196 136\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><path d=\"M150 156 L150 300 L150 377\" stroke-width=\"0.9\"/><path d=\"M150 300 L157 306 L157 377\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/><circle cx=\"154\" cy=\"296\" r=\"2.5\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M92 204 L208 204 L208 216 L92 216 Z\" fill=\"#fff\"/><path d=\"M96 199 L96 221 L102 221 L102 199 Z\" fill=\"#fff\"/><path d=\"M 204 199 L 204 221 L 198 221 L 198 199 Z\" fill=\"#fff\"/><path d=\"M92 366 Q150 370 208 366 M92 360 Q150 364 208 360\" stroke-dasharray=\"3 2\" stroke-width=\"1\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Cotton gabardine, water-repellent finish",
+      "composition": "100% cotton (long-staple, two-ply warp)",
+      "weight": "~240-280 gsm",
+      "width_cm": 150,
+      "consumption": 3.6,
+      "unit": "m",
+      "est_cost_per_unit": [
+        14,
+        32
+      ],
+      "alternatives": [
+        "Cotton-wool blend gabardine",
+        "Waxed cotton (different hand; heavier)"
+      ],
+      "notes": "Fluorine-free DWR finish preferred. Includes belt, cuff straps, epaulettes, gun flap, yoke and ~10% waste."
+    },
+    {
+      "role": "lining",
+      "name": "Cotton poplin or cupro twill lining",
+      "composition": "100% cotton or 100% cupro",
+      "weight": "~90-110 gsm",
+      "width_cm": 140,
+      "consumption": 2.4,
+      "unit": "m",
+      "est_cost_per_unit": [
+        7,
+        16
+      ],
+      "notes": "Plain or tonal stripe; no recognisable branded check."
+    },
+    {
+      "role": "interfacing",
+      "name": "Woven fusible",
+      "composition": "Cotton woven, low-temp adhesive",
+      "width_cm": 150,
+      "consumption": 1.0,
+      "unit": "m",
+      "est_cost_per_unit": [
+        5,
+        10
+      ],
+      "notes": "Fronts, facings, collar, under-yoke, flaps and belt."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Front buttons",
+      "spec": "24L-28L horn or corozo, four-hole",
+      "qty": 9,
+      "placement": "6 front, 1 throat tab, 2 epaulettes",
+      "est_cost_each": [
+        1,
+        4
+      ]
+    },
+    {
+      "name": "Small buttons",
+      "spec": "20L to match",
+      "qty": 4,
+      "placement": "Gun flap, vent, flaps",
+      "est_cost_each": [
+        0.6,
+        3
+      ]
+    },
+    {
+      "name": "Belt buckle",
+      "spec": "Plain rectangular buckle, 5 cm inside, covered in self fabric or matte horn-effect metal",
+      "qty": 1,
+      "est_cost_each": [
+        3,
+        12
+      ]
+    },
+    {
+      "name": "Cuff strap buckles",
+      "spec": "Plain rectangular buckles 3 cm, covered or matte",
+      "qty": 2,
+      "est_cost_each": [
+        1.5,
+        6
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Polyester core-spun Tex 40, topstitch Tex 60",
+      "qty": 1,
+      "est_cost_each": [
+        3,
+        6
+      ]
+    },
+    {
+      "name": "Labels and hanger loop",
+      "spec": "Woven main label, care label",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Seams",
+      "spec": "Main seams 1 cm, felled or bound so the coat is clean if worn open; double topstitch 0.6 cm and 1.2 cm from edge on fronts, collar, yoke and hem. 9-10 SPI topstitch, 10-12 SPI construction."
+    },
+    {
+      "area": "Raglan sleeve",
+      "spec": "Two-piece raglan with shoulder dart/seam; seam pressed towards sleeve and double topstitched."
+    },
+    {
+      "area": "Gun flap and storm yoke",
+      "spec": "Self-lined, fused, edges double topstitched; caught into raglan and armhole seams, free at lower edge; gun flap buttoned at front."
+    },
+    {
+      "area": "Collar",
+      "spec": "Collar with separate stand, top collar on grain; throat latch tab 4 x 16 cm buttoning across under collar."
+    },
+    {
+      "area": "Pockets",
+      "spec": "Slanted welt pockets 17 cm with flaps; deep cotton drill bags reaching through to inside (hand can reach trousers on atelier route)."
+    },
+    {
+      "area": "Belt and straps",
+      "spec": "Belt 5 cm x 150 cm, fused, double topstitched, five eyelets; cuff straps 3 cm with buckle, stitched into sleeve seam."
+    },
+    {
+      "area": "Lining",
+      "spec": "Bagged lining with CB pleat; free-hanging hem joined with French tacks."
+    },
+    {
+      "area": "Hem",
+      "spec": "4 cm hem, double topstitched."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Chest",
+      "how": "Across front 2.5 cm below armhole, buttoned, doubled",
+      "base": 112,
+      "tol": 1.5,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "Narrowest point, 42 cm below HPS, buttoned, doubled",
+      "base": 102,
+      "tol": 1.5,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hip",
+      "how": "20 cm below waist, buttoned, doubled",
+      "base": 118,
+      "tol": 1.5,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "CB length",
+      "how": "CB neck seam to hem",
+      "base": 104,
+      "tol": 1,
+      "grade": 1.5
+    },
+    {
+      "code": "E",
+      "name": "Across shoulder",
+      "how": "Shoulder point to shoulder point across back",
+      "base": 41,
+      "tol": 0.6,
+      "grade": 1.2
+    },
+    {
+      "code": "F",
+      "name": "Sleeve length",
+      "how": "Shoulder point to cuff edge along outer sleeve",
+      "base": 61,
+      "tol": 0.8,
+      "grade": 0.8
+    },
+    {
+      "code": "G",
+      "name": "Bicep",
+      "how": "2.5 cm below armhole, doubled",
+      "base": 37,
+      "tol": 0.8,
+      "grade": 1.2
+    },
+    {
+      "code": "H",
+      "name": "Cuff opening",
+      "how": "Across cuff edge, doubled",
+      "base": 29,
+      "tol": 0.5,
+      "grade": 0.8
+    },
+    {
+      "code": "I",
+      "name": "Hem sweep",
+      "how": "Along hem edge, buttoned, all round",
+      "base": 140,
+      "tol": 2,
+      "grade": 4
+    },
+    {
+      "code": "J",
+      "name": "Belt length",
+      "how": "End to end",
+      "base": 150,
+      "tol": 1.5,
+      "grade": 4
+    },
+    {
+      "code": "K",
+      "name": "Yoke depth",
+      "how": "CB neck to lower edge of storm yoke at CB",
+      "base": 32,
+      "tol": 0.5,
+      "grade": 0.5
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "knee",
+      "choices": [
+        {
+          "id": "short",
+          "label": "Short, mid-thigh",
+          "instructions": "Shorten 20 cm; pockets up 5 cm; vent 25 cm.",
+          "pom_delta": {
+            "D": -20,
+            "I": -10
+          },
+          "material_delta": -0.5,
+          "labour_delta_minutes": -15
+        },
+        {
+          "id": "knee",
+          "label": "Knee (base)"
+        },
+        {
+          "id": "long",
+          "label": "Mid-calf",
+          "instructions": "Lengthen 18 cm; vent 50 cm; add 1.5 cm per side flare.",
+          "pom_delta": {
+            "D": 18,
+            "I": 12
+          },
+          "material_delta": 0.45,
+          "labour_delta_minutes": 15
+        }
+      ]
+    },
+    {
+      "id": "closure",
+      "label": "Front closure",
+      "default": "db",
+      "choices": [
+        {
+          "id": "db",
+          "label": "Double-breasted (base)"
+        },
+        {
+          "id": "sb",
+          "label": "Single-breasted, fly front",
+          "instructions": "Single-breasted with concealed fly placket; drop gun flap; 5 buttons on placket.",
+          "pom_delta": {
+            "A": -2
+          },
+          "material_delta": -0.2,
+          "labour_delta_minutes": 10
+        }
+      ]
+    },
+    {
+      "id": "details",
+      "label": "Military details",
+      "default": "full",
+      "choices": [
+        {
+          "id": "full",
+          "label": "Epaulettes, gun flap, storm yoke (base)"
+        },
+        {
+          "id": "minimal",
+          "label": "Clean: no epaulettes, gun flap or yoke",
+          "instructions": "Omit epaulettes, gun flap and storm yoke; keep belt and cuff straps.",
+          "material_delta": -0.3,
+          "labour_delta_minutes": -50
+        }
+      ]
+    },
+    {
+      "id": "lining",
+      "label": "Lining",
+      "default": "cotton",
+      "choices": [
+        {
+          "id": "cotton",
+          "label": "Cotton poplin (base)"
+        },
+        {
+          "id": "wool_liner",
+          "label": "Detachable wool liner",
+          "instructions": "Add button-in quilted or wool-flannel liner, vest-shaped, buttons along facings.",
+          "labour_delta_minutes": 90,
+          "cost_delta": [
+            35,
+            70
+          ]
+        },
+        {
+          "id": "unlined",
+          "label": "Unlined, bound seams",
+          "instructions": "Bind all seams with cotton bias; face fronts and yoke only.",
+          "labour_delta_minutes": 30
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "label": "Fit",
+      "default": "regular",
+      "choices": [
+        {
+          "id": "regular",
+          "label": "Regular (base, ~20 cm chest ease)"
+        },
+        {
+          "id": "oversized",
+          "label": "Oversized",
+          "instructions": "Add 10 cm chest ease and 2 cm to raglan depth; lengthen sleeve 2 cm.",
+          "pom_delta": {
+            "A": 10,
+            "B": 10,
+            "C": 8,
+            "G": 4,
+            "F": 2,
+            "I": 12
+          },
+          "material_delta": 0.3
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Stone",
+    "Khaki",
+    "Navy",
+    "Black",
+    "Olive"
+  ],
+  "mtm_measurements": [
+    "Height",
+    "Full chest/bust (over the clothes to be worn underneath)",
+    "Waist",
+    "Full hip",
+    "Across back (shoulder point to shoulder point)",
+    "Shoulder slope and any asymmetry",
+    "Arm length, shoulder point over bent elbow to wrist bone",
+    "Bicep at fullest",
+    "Wrist",
+    "Nape to desired hem",
+    "Posture notes (erect, stooped, forward head)"
+  ],
+  "labour_minutes": [
+    380,
+    560
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Many small parts and a lot of topstitching; budget for it. Toile in calico to set raglan depth and collar stand. One fitting in cloth before topstitching the fronts."
+    },
+    "mtm_factory": {
+      "notes": "Good fit for factories with a raincoat line; check double-needle topstitching quality and that DWR fabric is not over-pressed (marks show on gabardine)."
+    },
+    "bulk_factory": {
+      "notes": "Standard trench make in raincoat factories. Approve topstitch SPI and thread colour on the size set; check flap and epaulette symmetry.",
+      "moq": [
+        50,
+        150
+      ]
+    }
+  },
+  "qc": [
+    "Double topstitching parallel and even, 0.6 cm and 1.2 cm, no skipped stitches",
+    "Gun flap, epaulettes, flaps and cuff straps symmetrical and lie flat",
+    "Collar stands and closes with throat tab without pulling; collar points equal",
+    "Belt eyelets centred and evenly spaced; buckle covering intact",
+    "Water beads on the face after a spray test on a cutting; no press shine",
+    "Lining free-hanging, French tacks secure, CB pleat intact",
+    "Measurements within tolerance on POM A-K"
+  ],
+  "care": "Professional clean or cool machine wash on a gentle cycle per fabric test; re-proof DWR after cleaning; warm iron on the reverse.",
+  "labels": "Woven main label at CB neck facing; care/content label (shell, lining and interlining fibres, country of origin, RN/CA no. where required) in left inside lining seam.",
+  "packaging": "On a shaped wide-shoulder hanger, shoulders padded with tissue, buttons wrapped in tissue, in a breathable cotton garment bag.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "The trench coat dates to WWI military dress and its elements (gun flap, epaulettes, storm yoke) are generic. No check lining or registered tartan, no engraved D-rings, no branded buckle or label placement copied; lining is plain or a tonal stripe of our own."
+  },
+  "open_questions": [
+    "DWR finish: fluorine-free options vary in performance; confirm with mill swatches",
+    "Whether to make the wool liner now or as a later add-on"
+  ]
+}

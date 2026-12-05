@@ -19,6 +19,13 @@ undone by flipping a variable back.
 
 ## Owner checklist
 
+**Where things stand:** in AWS CloudShell (management account) run
+`curl -fsSLO https://raw.githubusercontent.com/Duncan-Haywood/oss-monorepo/main/platform/aws/status.sh && bash status.sh`.
+It only reads, and prints each step below as OK, WAIT (AWS or the next apply),
+TODO (yours) or FAIL, plus the last AWS apply runs. As root it checks the
+management account only; through your Identity Center login it also checks
+Security Hub, GuardDuty and SES in the member accounts.
+
 Only the steps that need a card, an identity, a legal acceptance or admin
 rights on GitHub. Everything else is done by agents through pull requests.
 
@@ -39,6 +46,12 @@ rights on GitHub. Everything else is done by agents through pull requests.
      `platform/aws/stacks/spend/variables.tf`. If it is not offered, skip
      it: `stacks/spend` (anomaly alerts, budgets, the freeze SCP, the kill
      switch) does not depend on it.
+   - Billing → *Cost Explorer* → *Launch Cost Explorer* (free; root or your
+     Identity Center login). AWS refuses Cost Anomaly Detection until this is
+     done once, so `stacks/spend` leaves its anomaly monitors off until an
+     agent sets `cost_explorer_enabled = true` in a PR (the budgets, freeze
+     and kill switch do not wait for it). Cost Explorer's data can take up to
+     a day to appear.
 2. **Open AWS CloudShell** in that account (us-east-2) and paste (with
    `AccountMode=single` instead for a single-account mode account):
    ```sh

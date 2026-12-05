@@ -1,0 +1,391 @@
+{
+ "id": "BG-160",
+ "name": "Ballet-pink patent leather loaf top-handle bag",
+ "category": "bag",
+ "occasion": [
+  "day",
+  "cocktail",
+  "work"
+ ],
+ "description": "Structured top-handle bag in high-shine ballet-pink patent leather with a soft loaf profile: straight sides, gently rounded shoulders and a one-piece wraparound side-and-base gusset. A two-way zip runs over the rounded top; two rolled handles sit on rounded tabs, and a detachable patent-faced shoulder strap clips to small rings. Plain mirror patent, no embossing.",
+ "design_details": [
+  "Body 25 x 18 x 12 cm: vertical sides for the lower 60%, then rounded shoulders meeting a gentle arch at the top; flat base with 1.2 cm rounded corners",
+  "One-piece patent gusset wraps sides and base (no separate base band); piped in self patent",
+  "Two-way zip following the top arch from shoulder to shoulder, with two plain patent teardrop pulls",
+  "Two rolled patent handles, 1.3 cm round, 10 cm drop, set on 2 x 2.2 cm rounded tabs",
+  "Small rings at the shoulder seams for the 115 cm detachable strap (1.8 cm patent faced with calf, buckle-adjustable)",
+  "Four 12 mm domed feet; no padlock, no charm, no monogram"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M104 180 C104 92 196 92 196 180\" stroke-width=\"5\"/><path d=\"M104 180 C104 92 196 92 196 180\" stroke=\"#fff\" stroke-width=\"2.4\"/><path d=\"M116 170 C116 108 184 108 184 170\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M52 300 L52 236 C52 182 92 162 150 162 C208 162 248 182 248 236 L248 300 C248 308 242 312 234 312 L66 312 C58 312 52 308 52 300 Z\" fill=\"#fff\" stroke-width=\"2.2\"/><path d=\"M58 298 L58 237 C58 188 96 169 150 169 C204 169 242 188 242 237 L242 298 C242 303 238 306 232 306 L68 306 C62 306 58 303 58 298 Z\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M64 226 C70 186 110 172 150 172 C190 172 230 186 236 226\" stroke-width=\"1\"/><path d=\"M68 226 C74 190 112 176 150 176 C188 176 226 190 232 226\" stroke-dasharray=\"1 2\" stroke-width=\"2\"/><path d=\"M226 206 L238 220 L232 226 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M232 226 C240 238 236 250 230 252 C224 250 222 240 232 226 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><rect x=\"94\" y=\"170\" width=\"20\" height=\"22\" rx=\"7\" fill=\"#fff\" stroke-width=\"1.4\"/><rect x=\"97\" y=\"173\" width=\"14\" height=\"16\" rx=\"5\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><rect x=\"186\" y=\"170\" width=\"20\" height=\"22\" rx=\"7\" fill=\"#fff\" stroke-width=\"1.4\"/><rect x=\"189\" y=\"173\" width=\"14\" height=\"16\" rx=\"5\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><circle cx=\"62\" cy=\"200\" r=\"5\" fill=\"#fff\" stroke-width=\"1.2\"/><circle cx=\"238\" cy=\"200\" r=\"5\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M54 236 L54 300\" stroke-width=\"0.8\"/><path d=\"M246 236 L246 300\" stroke-width=\"0.8\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M104 180 C104 92 196 92 196 180\" stroke-width=\"5\"/><path d=\"M104 180 C104 92 196 92 196 180\" stroke=\"#fff\" stroke-width=\"2.4\"/><path d=\"M116 170 C116 108 184 108 184 170\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M52 300 L52 236 C52 182 92 162 150 162 C208 162 248 182 248 236 L248 300 C248 308 242 312 234 312 L66 312 C58 312 52 308 52 300 Z\" fill=\"#fff\" stroke-width=\"2.2\"/><path d=\"M58 298 L58 237 C58 188 96 169 150 169 C204 169 242 188 242 237 L242 298 C242 303 238 306 232 306 L68 306 C62 306 58 303 58 298 Z\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M64 226 C70 186 110 172 150 172 C190 172 230 186 236 226\" stroke-width=\"1\"/><path d=\"M68 226 C74 190 112 176 150 176 C188 176 226 190 232 226\" stroke-dasharray=\"1 2\" stroke-width=\"2\"/><path d=\"M226 206 L238 220 L232 226 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M232 226 C240 238 236 250 230 252 C224 250 222 240 232 226 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><rect x=\"94\" y=\"170\" width=\"20\" height=\"22\" rx=\"7\" fill=\"#fff\" stroke-width=\"1.4\"/><rect x=\"97\" y=\"173\" width=\"14\" height=\"16\" rx=\"5\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><rect x=\"186\" y=\"170\" width=\"20\" height=\"22\" rx=\"7\" fill=\"#fff\" stroke-width=\"1.4\"/><rect x=\"189\" y=\"173\" width=\"14\" height=\"16\" rx=\"5\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><circle cx=\"62\" cy=\"200\" r=\"5\" fill=\"#fff\" stroke-width=\"1.2\"/><circle cx=\"238\" cy=\"200\" r=\"5\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M90 230 L210 230 L210 284 L90 284 Z\" stroke-width=\"1.1\"/><path d=\"M90 236 L210 236\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M40 340 L40 150 C40 90 90 60 150 60 C210 60 260 90 260 150 L260 340 C260 352 252 358 240 358 L60 358 C48 358 40 352 40 340 Z\" fill=\"#fff\" stroke-width=\"2\"/><path d=\"M60 340 L60 150 C60 100 100 76 150 76 C200 76 240 100 240 150 L240 340\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M150 60 L150 358\" stroke-dasharray=\"4 3\" stroke-width=\"0.8\"/><path d=\"M44 220 L36 220 M264 220 L256 220\" stroke-width=\"1\"/></svg>"
+ },
+ "base_size": "ONE",
+ "size_range": [
+  "ONE"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Patent cowhide, ballet pink",
+   "composition": "Cowhide with polyurethane patent finish",
+   "weight": "1.0-1.2 mm",
+   "consumption": 6.0,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    8,
+    18
+   ],
+   "notes": "Higher waste (~30%): patent shows every grain flaw and needle hole, so panels are cut from clean areas only."
+  },
+  {
+   "role": "lining",
+   "name": "Microsuede, blush",
+   "composition": "Polyester microfibre",
+   "width_cm": 145,
+   "consumption": 0.45,
+   "unit": "m",
+   "est_cost_per_unit": [
+    8,
+    16
+   ]
+  },
+  {
+   "role": "reinforcement",
+   "name": "Leatherboard base and sides; thermoformable stiffener on front/back",
+   "composition": "Cellulose/latex board; polyester thermoplastic",
+   "consumption": 3.0,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    1.5,
+    5
+   ],
+   "notes": "Front/back stiffener formed over a block so the shoulders hold their curve."
+  }
+ ],
+ "trims": [
+  {
+   "name": "Zip",
+   "spec": "No. 5 metal zip, light-gold teeth, pink tape, 34 cm, two sliders",
+   "qty": 1,
+   "placement": "Top arch",
+   "est_cost_each": [
+    3,
+    8
+   ]
+  },
+  {
+   "name": "Piping cord",
+   "spec": "2.5 mm cord wrapped in patent",
+   "qty": 1.4,
+   "placement": "Gusset seams (metres)",
+   "est_cost_each": [
+    0.3,
+    1
+   ]
+  },
+  {
+   "name": "Handle filler cord",
+   "spec": "6 mm cotton/PE cord",
+   "qty": 0.6,
+   "placement": "Rolled handles (metres)",
+   "est_cost_each": [
+    0.5,
+    2
+   ]
+  },
+  {
+   "name": "Rings",
+   "spec": "12 mm light-gold O-rings with tabs",
+   "qty": 2,
+   "placement": "Shoulder seams",
+   "est_cost_each": [
+    0.5,
+    2
+   ]
+  },
+  {
+   "name": "Swivel clips",
+   "spec": "Light-gold 15 mm swivel clips",
+   "qty": 2,
+   "placement": "Strap ends",
+   "est_cost_each": [
+    1.5,
+    5
+   ]
+  },
+  {
+   "name": "Strap buckle",
+   "spec": "18 mm rectangular buckle, light gold",
+   "qty": 1,
+   "placement": "Strap",
+   "est_cost_each": [
+    1,
+    4
+   ]
+  },
+  {
+   "name": "Base feet",
+   "spec": "12 mm domed feet, light gold",
+   "qty": 4,
+   "placement": "Base",
+   "est_cost_each": [
+    0.3,
+    1
+   ]
+  },
+  {
+   "name": "Edge paint and thread",
+   "spec": "Pale pink edge paint; bonded nylon Tex 70 pale pink",
+   "qty": 1,
+   "est_cost_each": [
+    3,
+    7
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Cutting",
+   "spec": "Hand-cut patent from flaw-free areas, protective film kept on until assembly. Skive to 0.5 mm at seams. Stitch length 4 mm on patent (shorter perforates and tears)."
+  },
+  {
+   "area": "Front and back",
+   "spec": "Thermoformable stiffener bonded and formed over a wooden block to the loaf curve; patent bonded over, lining side faced."
+  },
+  {
+   "area": "Gusset and assembly",
+   "spec": "One-piece gusset (sides plus base) with leatherboard base insert; joined to front and back with patent piping, turned or edge-stitched depending on maker; feet set before lining."
+  },
+  {
+   "area": "Zip",
+   "spec": "Zip set into the top of the gusset along the arch between two patent welts, ends finished inside the shoulder seams."
+  },
+  {
+   "area": "Handles",
+   "spec": "Patent rolled round 6 mm cord, seam underneath, ends sandwiched in rounded tabs stitched to the body through a leather backer."
+  },
+  {
+   "area": "Lining",
+   "spec": "Microsuede with a zip pocket and two slip pockets, dropped in and stitched under the zip welts."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Width",
+   "how": "Across the base, seam to seam",
+   "base": 25,
+   "tol": 0.5,
+   "grade": 0
+  },
+  {
+   "code": "B",
+   "name": "Height",
+   "how": "Base to top of arch at CF",
+   "base": 18,
+   "tol": 0.5,
+   "grade": 0
+  },
+  {
+   "code": "C",
+   "name": "Depth",
+   "how": "Gusset width at base",
+   "base": 12,
+   "tol": 0.3,
+   "grade": 0
+  },
+  {
+   "code": "D",
+   "name": "Side height",
+   "how": "Base to start of shoulder curve",
+   "base": 11,
+   "tol": 0.4,
+   "grade": 0
+  },
+  {
+   "code": "E",
+   "name": "Handle drop",
+   "how": "Top of arch to inside top of handle, upright",
+   "base": 10,
+   "tol": 0.5,
+   "grade": 0
+  },
+  {
+   "code": "F",
+   "name": "Strap length",
+   "how": "Clip to clip on the middle hole",
+   "base": 115,
+   "tol": 1,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "size",
+   "label": "Size",
+   "default": "small",
+   "choices": [
+    {
+     "id": "mini",
+     "label": "Mini (20 x 14 x 9 cm)",
+     "instructions": "Scale pattern 80%; handles 8 cm drop.",
+     "pom_delta": {
+      "A": -5,
+      "B": -4,
+      "C": -3,
+      "D": -2,
+      "E": -2
+     },
+     "material_delta": -1.5,
+     "labour_delta_minutes": -40
+    },
+    {
+     "id": "small",
+     "label": "Small (base)"
+    },
+    {
+     "id": "medium",
+     "label": "Medium (31 x 22 x 14 cm)",
+     "instructions": "Scale pattern 124%; handles 12 cm drop.",
+     "pom_delta": {
+      "A": 6,
+      "B": 4,
+      "C": 2,
+      "D": 3,
+      "E": 2
+     },
+     "material_delta": 2.2,
+     "labour_delta_minutes": 50,
+     "cost_delta": [
+      3,
+      8
+     ]
+    }
+   ]
+  },
+  {
+   "id": "surface",
+   "label": "Leather finish",
+   "default": "patent",
+   "choices": [
+    {
+     "id": "patent",
+     "label": "Mirror patent (base)"
+    },
+    {
+     "id": "box_calf",
+     "label": "Glazed box calf",
+     "instructions": "Same pattern in glazed box calf; topstitch 3.5 mm.",
+     "labour_delta_minutes": -20,
+     "cost_delta": [
+      10,
+      40
+     ]
+    },
+    {
+     "id": "pebbled",
+     "label": "Pebbled calf",
+     "instructions": "Same pattern in pebbled calf; reduce waste to 25%.",
+     "material_delta": -0.4,
+     "labour_delta_minutes": -30
+    }
+   ]
+  },
+  {
+   "id": "strap",
+   "label": "Shoulder strap",
+   "default": "leather",
+   "choices": [
+    {
+     "id": "leather",
+     "label": "Detachable patent-faced strap, 115 cm adjustable (base)"
+    },
+    {
+     "id": "none",
+     "label": "Handles only",
+     "instructions": "Omit strap, clips and buckle; keep rings.",
+     "pom_delta": {
+      "F": -115
+     },
+     "material_delta": -0.8,
+     "labour_delta_minutes": -50,
+     "cost_delta": [
+      0,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hardware",
+   "label": "Hardware finish",
+   "default": "gold",
+   "choices": [
+    {
+     "id": "gold",
+     "label": "Light gold (base)"
+    },
+    {
+     "id": "silver",
+     "label": "Polished silver",
+     "instructions": "Zip teeth, rings and feet in silver.",
+     "cost_delta": [
+      0,
+      5
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Ballet pink patent / light gold",
+  "Cream patent / gold",
+  "Cherry red patent / gold",
+  "Black patent / silver"
+ ],
+ "mtm_measurements": [
+  "Height",
+  "Carry style (hand, crook of arm, shoulder)",
+  "Preferred handle drop",
+  "Items to fit"
+ ],
+ "labour_minutes": [
+  540,
+  840
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Leather goods workshop with patent experience and a forming block. Make a calf mock-up to approve the loaf profile before cutting patent; patent cannot be unpicked without leaving holes."
+  },
+  "mtm_factory": {
+   "notes": "Small-batch handbag factory; ask for previous patent work. Forming block for the front/back is a one-time cost per size."
+  },
+  "bulk_factory": {
+   "notes": "Patent has a high reject rate (scratches, needle marks); budget 5-8% leather reject. Forming tools per size.",
+   "moq": [
+    50,
+    200
+   ]
+  }
+ },
+ "qc": [
+  "Patent surface free of scratches, creases, dust inclusions and adhesive marks",
+  "Loaf profile symmetric left to right within 0.3 cm; shoulders hold their curve",
+  "Zip runs the full arch smoothly; no wave in the welts",
+  "Handles pass a 15 kg pull test; no cracking of patent at the tab folds",
+  "Stitch holes clean, no tearing at 4 mm",
+  "Dimensions within tolerance on POM A-F"
+ ],
+ "care": "Wipe with a soft dry cloth; keep away from heat, printed paper and other leathers (patent picks up dye); store stuffed in its own dust bag.",
+ "labels": "Woven label and care/content label in the lining pocket; no exterior logo.",
+ "packaging": "Stuffed with tissue, handles wrapped in tissue so they do not touch the body, in a cotton dust bag and a rigid box.",
+ "inspiration": {
+  "source": "https://www.pinterest.com/pin/e1_AfqPShy4wekHhyrgWaLe64eIobm5Dvhjafl8Lg6Yyk4IeXRxm7Dr/ (purses-12.jpg)",
+  "ip_notes": "The pin shows a branded dome bag in pink embossed patent: its protected trade dress is the pitched dome silhouette with a separate stitched base band, the padlock and key-bell, the embossed monogram all over, and a branded charm, with branded packaging. This design keeps the mood (ballet-pink mirror patent, two rolled top handles, gold hardware, similar small size) but changes: a loaf profile with vertical sides and rounded shoulders instead of the pitched dome; a one-piece wraparound gusset with no base band; plain patent with no embossing; no padlock, key-bell or charm; plain teardrop zip pulls; no logo or brand name."
+ },
+ "open_questions": [
+  "Confirm the forming-block route (wood vs 3D-printed) with the maker."
+ ]
+}

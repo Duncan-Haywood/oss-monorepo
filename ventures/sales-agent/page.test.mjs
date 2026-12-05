@@ -119,3 +119,12 @@ test("the call section offers optional dictation and read-aloud, feature-detecte
   assert.match(html, /sends the audio to the browser maker/);
   assert.doesNotMatch(page("voice.mjs"), /fetch\(|XMLHttpRequest|sendBeacon|WebSocket/);
 });
+
+// Quality audit 2026-11-30 (round 121): the relicense left an MIT-era sentence saying the FSL code could be sold as a
+// service, which LICENSE ("Competing Use") forbids, and called FSL "open source".
+test("the page does not promise uses the FSL licence forbids", () => {
+  const html = page("index.html");
+  assert.doesNotMatch(html, /sell it as a service/);
+  assert.doesNotMatch(html, /licensed open source/);
+  assert.match(html, /source available under FSL-1\.1-MIT/);
+});

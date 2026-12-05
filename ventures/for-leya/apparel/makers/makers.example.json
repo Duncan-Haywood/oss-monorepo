@@ -1,0 +1,982 @@
+{
+  "version": 1,
+  "updated": null,
+  "_note": "EXAMPLE DATA. Every maker here is a fictional placeholder (placeholder: true). No real company, contact or price. Costs are null until a real maker quotes in writing. Copy to makers.json (kept outside the public tree if it holds contacts) to start a real register.",
+  "scorecard_weights": {
+    "quality": 25,
+    "specialist_skill": 15,
+    "fit_and_mtm": 15,
+    "communication": 10,
+    "cost": 10,
+    "lead_time": 5,
+    "flexibility": 5,
+    "compliance": 10,
+    "social_and_environment": 5
+  },
+  "makers": [
+    {
+      "id": "MK-001",
+      "name": "Example Atelier A",
+      "placeholder": true,
+      "status": "sampling",
+      "routes": [
+        "atelier_one_off"
+      ],
+      "skills": [
+        "bias_cut_silk",
+        "beading",
+        "pattern_drafting"
+      ],
+      "categories": [
+        "DR",
+        "TP",
+        "SK",
+        "LG"
+      ],
+      "region": "Placeholder region",
+      "contact": "",
+      "found_via": "Placeholder: illustrates a dressmaking atelier found through a referral.",
+      "terms": {
+        "currency": "USD",
+        "moq_per_style": null,
+        "sample_cost": null,
+        "sample_cost_refundable": null,
+        "setup_per_style": null,
+        "lead_time_weeks": null,
+        "payment_terms": "",
+        "fittings": "in_person",
+        "ships_to_client": true,
+        "cmt_unit_quotes": [],
+        "moq_notes": "One-off; MOQ is 1 by nature of the route."
+      },
+      "compliance": {
+        "fibre_content_labels": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "care_labels": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "origin_labels": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "restricted_substances": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "social_audit": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "forced_labour_tracing": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "subcontracting_disclosed": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        }
+      },
+      "vetting": {
+        "V1": {
+          "status": "pass",
+          "date": null,
+          "evidence": ""
+        },
+        "V2": {
+          "status": "pass",
+          "date": null,
+          "evidence": ""
+        },
+        "V3": {
+          "status": "pass",
+          "date": null,
+          "evidence": ""
+        },
+        "V4": {
+          "status": "pass",
+          "date": null,
+          "evidence": ""
+        },
+        "V5": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V6": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V7": {
+          "status": "received",
+          "date": null,
+          "evidence": "samples/MK-001/DR-001-r1/",
+          "notes": "Illustrative: first bias-cut sample in review."
+        },
+        "V8": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V9": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V10": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V11": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V12": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V13": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V14": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        }
+      },
+      "scores": {
+        "quality": 4,
+        "specialist_skill": 5,
+        "fit_and_mtm": 4,
+        "communication": 3,
+        "cost": null,
+        "lead_time": 3,
+        "flexibility": 4,
+        "compliance": null,
+        "social_and_environment": null
+      },
+      "samples": [
+        {
+          "piece_id": "DR-001",
+          "round": 1,
+          "status": "received",
+          "cost": null,
+          "days": null,
+          "qc_findings": [
+            "Illustrative: check hem for flare and side seams for twist after hanging 24 h."
+          ]
+        }
+      ],
+      "notes": "ILLUSTRATIVE PLACEHOLDER. Scores show how the scorecard is filled in; they describe no real business."
+    },
+    {
+      "id": "MK-002",
+      "name": "Example Tailor B",
+      "placeholder": true,
+      "status": "lead",
+      "routes": [
+        "atelier_one_off"
+      ],
+      "skills": [
+        "tailoring",
+        "pattern_drafting"
+      ],
+      "categories": [
+        "SU",
+        "OW",
+        "TR"
+      ],
+      "region": "Placeholder region",
+      "contact": "",
+      "found_via": "Placeholder: illustrates a bespoke tailor found through a trade directory.",
+      "terms": {
+        "currency": "USD",
+        "moq_per_style": null,
+        "sample_cost": null,
+        "sample_cost_refundable": null,
+        "setup_per_style": null,
+        "lead_time_weeks": null,
+        "payment_terms": "",
+        "fittings": "in_person",
+        "ships_to_client": null,
+        "cmt_unit_quotes": []
+      },
+      "compliance": {
+        "fibre_content_labels": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "care_labels": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "origin_labels": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "restricted_substances": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "social_audit": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "forced_labour_tracing": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "subcontracting_disclosed": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        }
+      },
+      "vetting": {
+        "V1": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V2": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V3": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V4": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V5": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V6": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V7": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V8": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V9": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V10": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V11": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V12": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V13": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V14": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        }
+      },
+      "scores": {
+        "quality": null,
+        "specialist_skill": null,
+        "fit_and_mtm": null,
+        "communication": null,
+        "cost": null,
+        "lead_time": null,
+        "flexibility": null,
+        "compliance": null,
+        "social_and_environment": null
+      },
+      "samples": [],
+      "notes": "Ask whether jackets are full-canvas, half-canvas or fused, and whether the canvas work is done in-house."
+    },
+    {
+      "id": "MK-003",
+      "name": "Example MTM Factory C",
+      "placeholder": true,
+      "status": "contacted",
+      "routes": [
+        "mtm_factory"
+      ],
+      "skills": [
+        "tailoring",
+        "grading",
+        "pattern_drafting"
+      ],
+      "categories": [
+        "SU",
+        "OW",
+        "TR",
+        "TP",
+        "DR"
+      ],
+      "region": "Placeholder region",
+      "contact": "",
+      "found_via": "Placeholder: illustrates a made-to-measure line found at a trade fair.",
+      "terms": {
+        "currency": "USD",
+        "moq_per_style": null,
+        "sample_cost": null,
+        "sample_cost_refundable": null,
+        "setup_per_style": null,
+        "lead_time_weeks": null,
+        "payment_terms": "",
+        "fittings": "client_fitting_toile",
+        "ships_to_client": true,
+        "cmt_unit_quotes": [],
+        "moq_notes": "Ask per style and per fabric; MTM lines often have no MOQ but a minimum monthly volume."
+      },
+      "compliance": {
+        "fibre_content_labels": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "care_labels": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "origin_labels": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "restricted_substances": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "social_audit": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "forced_labour_tracing": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "subcontracting_disclosed": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        }
+      },
+      "vetting": {
+        "V1": {
+          "status": "pass",
+          "date": null,
+          "evidence": ""
+        },
+        "V2": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V3": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V4": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V5": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V6": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V7": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V8": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V9": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V10": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V11": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V12": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V13": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V14": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        }
+      },
+      "scores": {
+        "quality": null,
+        "specialist_skill": null,
+        "fit_and_mtm": null,
+        "communication": null,
+        "cost": null,
+        "lead_time": null,
+        "flexibility": null,
+        "compliance": null,
+        "social_and_environment": null
+      },
+      "samples": [],
+      "notes": ""
+    },
+    {
+      "id": "MK-004",
+      "name": "Example Leather Workshop D",
+      "placeholder": true,
+      "status": "lead",
+      "routes": [
+        "atelier_one_off",
+        "mtm_factory"
+      ],
+      "skills": [
+        "leather_goods"
+      ],
+      "categories": [
+        "BG",
+        "AC"
+      ],
+      "region": "Placeholder region",
+      "contact": "",
+      "found_via": "Placeholder.",
+      "terms": {
+        "currency": "USD",
+        "moq_per_style": null,
+        "sample_cost": null,
+        "sample_cost_refundable": null,
+        "setup_per_style": null,
+        "lead_time_weeks": null,
+        "payment_terms": "",
+        "fittings": "none",
+        "ships_to_client": null,
+        "cmt_unit_quotes": []
+      },
+      "compliance": {
+        "fibre_content_labels": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "care_labels": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "origin_labels": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "restricted_substances": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "social_audit": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "forced_labour_tracing": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "subcontracting_disclosed": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "animal_materials": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        }
+      },
+      "vetting": {
+        "V1": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V2": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V3": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V4": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V5": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V6": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V7": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V8": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V9": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V10": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V11": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V12": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V13": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V14": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        }
+      },
+      "scores": {
+        "quality": null,
+        "specialist_skill": null,
+        "fit_and_mtm": null,
+        "communication": null,
+        "cost": null,
+        "lead_time": null,
+        "flexibility": null,
+        "compliance": null,
+        "social_and_environment": null
+      },
+      "samples": [],
+      "notes": "Ask about edge finishing (painted vs burnished), hardware sourcing, and leather tannery documentation."
+    },
+    {
+      "id": "MK-005",
+      "name": "Example Shoe Workshop E",
+      "placeholder": true,
+      "status": "lead",
+      "routes": [
+        "atelier_one_off",
+        "mtm_factory"
+      ],
+      "skills": [
+        "shoes"
+      ],
+      "categories": [
+        "SH"
+      ],
+      "region": "Placeholder region",
+      "contact": "",
+      "found_via": "Placeholder.",
+      "terms": {
+        "currency": "USD",
+        "moq_per_style": null,
+        "sample_cost": null,
+        "sample_cost_refundable": null,
+        "setup_per_style": null,
+        "lead_time_weeks": null,
+        "payment_terms": "",
+        "fittings": "client_fitting_toile",
+        "ships_to_client": null,
+        "cmt_unit_quotes": []
+      },
+      "compliance": {
+        "fibre_content_labels": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "care_labels": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "origin_labels": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "restricted_substances": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "social_audit": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "forced_labour_tracing": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "subcontracting_disclosed": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "footwear_material_labels": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "animal_materials": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        }
+      },
+      "vetting": {
+        "V1": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V2": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V3": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V4": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V5": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V6": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V7": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V8": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V9": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V10": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V11": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V12": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V13": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V14": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        }
+      },
+      "scores": {
+        "quality": null,
+        "specialist_skill": null,
+        "fit_and_mtm": null,
+        "communication": null,
+        "cost": null,
+        "lead_time": null,
+        "flexibility": null,
+        "compliance": null,
+        "social_and_environment": null
+      },
+      "samples": [],
+      "notes": "Ask about stock lasts (shapes, half sizes, widths), last build-ups versus a bespoke last, and fitting-shoe practice."
+    },
+    {
+      "id": "MK-006",
+      "name": "Example Bulk CMT F",
+      "placeholder": true,
+      "status": "lead",
+      "routes": [
+        "bulk_factory"
+      ],
+      "skills": [
+        "grading",
+        "knitwear",
+        "swim"
+      ],
+      "categories": [
+        "KN",
+        "SW",
+        "LG",
+        "TP"
+      ],
+      "region": "Placeholder region",
+      "contact": "",
+      "found_via": "Placeholder.",
+      "terms": {
+        "currency": "USD",
+        "moq_per_style": null,
+        "sample_cost": null,
+        "sample_cost_refundable": null,
+        "setup_per_style": null,
+        "lead_time_weeks": null,
+        "payment_terms": "",
+        "fittings": null,
+        "ships_to_client": false,
+        "cmt_unit_quotes": [],
+        "moq_notes": "Ask MOQ per style AND per colour, and whether sizes can be mixed within it."
+      },
+      "compliance": {
+        "fibre_content_labels": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "care_labels": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "origin_labels": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "restricted_substances": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "social_audit": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "forced_labour_tracing": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "subcontracting_disclosed": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        }
+      },
+      "vetting": {
+        "V1": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V2": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V3": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V4": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V5": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V6": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V7": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V8": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V9": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V10": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V11": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V12": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V13": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        },
+        "V14": {
+          "status": "not_started",
+          "date": null,
+          "evidence": ""
+        }
+      },
+      "scores": {
+        "quality": null,
+        "specialist_skill": null,
+        "fit_and_mtm": null,
+        "communication": null,
+        "cost": null,
+        "lead_time": null,
+        "flexibility": null,
+        "compliance": null,
+        "social_and_environment": null
+      },
+      "samples": [],
+      "notes": "Bulk only for pieces many clients order; single client orders go through MK-001..MK-005 routes."
+    }
+  ]
+}

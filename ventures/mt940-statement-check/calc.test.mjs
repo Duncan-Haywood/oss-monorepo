@@ -133,3 +133,27 @@ test("repairing a clean file adds no blank line, and a second repair changes not
   assert.ok(!a.endsWith("\r\n\r\n"));
   assert.equal(repair(a).text, a);
 });
+
+// Quality audit 2026-11-30 (round 121): gaps the seeded mutants found.
+const ENV_BODY = ":20:REF1\n:25:DE89370400440532013000\n:28C:00010/001\n:60F:C241130EUR100,00\n:61:2412011201C50,00NTRFINV1//B1\n:86:x\n:62F:C241201EUR150,00\n";
+
+test("a full SWIFT envelope ending -}{5:{CHK:...}} counts as terminated and repair leaves it alone", () => {
+  const file = "{1:F01BANKDEFFAXXX0000000000}{2:O9401200241201BANKDEFFAXXX00000000002412011200N}{4:\n" + ENV_BODY + "-}{5:{CHK:123456789ABC}}\n";
+  const r = validate(file);
+  assert.equal(by(r, "No closing - line"), undefined);
+  assert.equal(r.findings.length, 0);
+  const fixed = repair(file);
+  assert.deepEqual(fixed.changes, []);
+  assert.doesNotMatch(fixed.text, /\}\}\r?\n-\r?\n$/);
+});
+
+test("opening and closing in different currencies is an error", () => {
+  const r = validate(ENV_BODY.replace(":62F:C241201EUR150,00", ":62F:C241201USD150,00") + "-\n");
+  assert.equal(by(r, "Opening and closing currencies differ")?.severity, "error");
+});
+
+test("statement 1 closing after statement 2 opens is flagged even when balances chain", () => {
+  const s2 = ":20:REF2\n:25:DE89370400440532013000\n:28C:00011/001\n:60F:C241130EUR150,00\n:61:2412021202C10,00NTRFINV2//B2\n:86:y\n:62F:C241202EUR160,00\n";
+  const r = validate(ENV_BODY + "-\n" + s2 + "-\n");
+  assert.ok(by(r, "Statements overlap"));
+});

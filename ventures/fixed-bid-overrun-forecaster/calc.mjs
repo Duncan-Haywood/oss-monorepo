@@ -56,7 +56,7 @@ export function forecast({ price, budget, percentComplete, actualCost, plannedPe
 
   const status = !cpi ? "unknown" : likely.margin < 0 ? "losing" : likely.margin < planMargin * 0.5 ? "thin" : "ok";
   const advice = [];
-  if (cpi !== null) {
+  if (cpi) {
     advice.push(`${pct(pc, 0)} complete with ${money(actualCost)} spent: you have earned ${money(ev)} of budget, so cost performance (CPI) is ${round2(cpi)}.`);
     advice.push(
       `If that efficiency continues, the job finishes at about ${money(likely.eac)} against a ${money(price)} price: a ${money(likely.margin)} margin (${pct(likely.marginPct)}) versus ${money(planMargin)} planned.`,
@@ -77,9 +77,24 @@ export function forecast({ price, budget, percentComplete, actualCost, plannedPe
   };
 }
 
+// One pasted row: tab-separated (Excel/Sheets copy) splits on tabs only, so "$9,000"
+// stays one cell; otherwise comma-separated, with double-quoted cells kept whole.
+function splitRow(line) {
+  if (line.includes("\t")) return line.split("\t").map((c) => c.trim().replace(/^"(.*)"$/, "$1"));
+  const cells = [];
+  let cur = "", quoted = false;
+  for (const ch of line) {
+    if (ch === '"') quoted = !quoted;
+    else if (ch === "," && !quoted) { cells.push(cur.trim()); cur = ""; }
+    else cur += ch;
+  }
+  cells.push(cur.trim());
+  return cells;
+}
+
 // Status history: header period,percent_complete,actual_cost[,planned_percent]
 export function parseSnapshots(text) {
-  const rows = String(text).replace(/^\uFEFF/, "").split(/\r?\n/).map((l) => l.split(/[,\t]/).map((c) => c.trim())).filter((r) => r.some(Boolean));
+  const rows = String(text).replace(/^\uFEFF/, "").split(/\r?\n/).map(splitRow).filter((r) => r.some(Boolean));
   if (rows.length < 3) return { error: "Need a header and at least two status rows." };
   const out = [];
   for (let i = 1; i < rows.length; i++) {

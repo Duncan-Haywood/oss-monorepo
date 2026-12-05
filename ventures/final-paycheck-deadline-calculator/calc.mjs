@@ -85,6 +85,7 @@ export const STATE_RULES = {
     voluntaryNoticeGiven: { type: "same_day" },
     voluntaryNoNotice: { type: "calendar_days", days: 3 },
     ptoPayout: "required",
+    ptoNoForfeit: "Cal. Lab. Code § 227.3",
   },
   CO: {
     name: "Colorado",
@@ -92,6 +93,7 @@ export const STATE_RULES = {
     involuntary: { type: "same_day" },
     voluntary: { type: "next_payday" },
     ptoPayout: "required",
+    ptoNoForfeit: "Colo. Rev. Stat. § 8-4-101(14)(a)(III); Nieto v. Clark's Market (Colo. 2021)",
   },
   MA: {
     name: "Massachusetts",
@@ -174,11 +176,31 @@ export const STATE_RULES = {
 
 export const GENERAL_DEFAULT = {
   name: "Other / not listed (general rule)",
-  citation: "No state-specific statute found in this pass; the FLSA sets no deadline of its own.",
+  citation: "Not modelled: this state's own final-pay statute is not encoded here, and several unlisted states set an earlier deadline than the next payday. The FLSA sets no deadline of its own.",
   involuntary: { type: "next_payday" },
   voluntary: { type: "next_payday" },
   ptoPayout: "policy",
 };
+
+// Unlisted states whose discharge deadline is earlier than the next payday.
+// Shown as a warning on the "Other" rule so the fallback date is never read
+// as the law for them (quality audit 2026-11-30, defect 1).
+export const STRICTER_UNLISTED = [
+  "Oregon: end of the first business day after a discharge (ORS 652.140(1))",
+  "Connecticut: next business day after a discharge (Conn. Gen. Stat. § 31-71c(a))",
+  "Hawaii: at discharge or the next working day (Haw. Rev. Stat. § 388-3)",
+  "District of Columbia: the working day after a discharge (D.C. Code § 32-1303(1))",
+  "Utah: within 24 hours of a discharge (Utah Code § 34-28-5)",
+  "Vermont: within 72 hours of a discharge (21 V.S.A. § 342(c))",
+  "New Hampshire: within 72 hours of a discharge (RSA 275:44)",
+];
+
+// Unlisted states that require accrued vacation to be paid at separation.
+export const PTO_REQUIRED_UNLISTED = [
+  "Nebraska (Neb. Rev. Stat. § 48-1229)",
+  "Louisiana (La. R.S. 23:631)",
+  "North Dakota (N.D.C.C. § 34-14-09.2)",
+];
 
 function num(v) {
   const n = Number(v);
@@ -331,6 +353,14 @@ export function finalPaycheckDeadline({
 
   const findings = [];
 
+  if (isOther) {
+    findings.push({
+      severity: "high",
+      title: "This state is not modelled: the next-payday date may be later than the law allows",
+      detail: `The date below is the next-payday fallback, not this state's statute. Several unlisted jurisdictions are stricter on a discharge: ${STRICTER_UNLISTED.join("; ")}. Check the state's own rule before relying on this date.`,
+    });
+  }
+
   if (!sepDate) {
     findings.push({
       severity: "info",
@@ -371,13 +401,27 @@ export function finalPaycheckDeadline({
     findings.push({
       severity: "high",
       title: `${info.name} requires accrued unused vacation/PTO to be paid out as wages`,
-      detail: `Accrued, unused vacation is treated as earned wages in ${info.name} and cannot be forfeited by a use-it-or-lose-it policy. It is due on the same deadline as the rest of the final paycheck.${ptoPayoutAmount > 0 ? ` At the hours and rate entered, that is ${money(ptoPayoutAmount)}.` : ""}`,
+      detail: `Accrued, unused vacation is treated as earned wages in ${info.name} ${info.ptoNoForfeit ? ` and cannot be forfeited by a use-it-or-lose-it policy (${info.ptoNoForfeit})` : "; whether a written policy can make it expire with notice varies, so read the employer's policy too"}. It is due on the same deadline as the rest of the final paycheck.${ptoPayoutAmount > 0 ? ` At the hours and rate entered, that is ${money(ptoPayoutAmount)}.` : ""}`,
+    });
+  } else if (isOther) {
+    findings.push({
+      severity: "high",
+      title: "Vacation/PTO payout is not modelled for this state",
+      detail: `Some unlisted states require accrued vacation to be paid at separation: ${PTO_REQUIRED_UNLISTED.join("; ")}. Elsewhere it usually depends on the employer's written policy or contract. Check the state's own rule before assuming either way.`,
     });
   } else {
     findings.push({
       severity: "info",
       title: `${info.name} leaves vacation/PTO payout to employer policy`,
       detail: `${info.name} does not require accrued unused vacation to be paid out at separation. Whether it is owed depends entirely on the employer's written policy or the employment contract -- check that document rather than assuming either way.`,
+    });
+  }
+
+  if (state === "CA") {
+    findings.push({
+      severity: "info",
+      title: "California charges a waiting-time penalty for late final pay",
+      detail: "If the final paycheck is willfully late, the employee's daily wage keeps accruing as a penalty from the deadline until paid, for up to 30 days (Cal. Lab. Code § 203).",
     });
   }
 

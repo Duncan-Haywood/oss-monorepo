@@ -10,8 +10,12 @@
  * `build.mjs` calls `buildManufacturingPage` on every site build.
  *
  * Honesty rules this page keeps (tested in industry-manufacturing.test.mjs):
- *   - both products are in development: "early access", never "available";
- *     no price is shown until one is set;
+ *   - a product is "in development (early access)" until its app is deployed;
+ *     an open one (`appUrl`, Job Shop Quote since jobshop-quote-deploy run
+ *     46013246899, CMMC Workspace since cmmc-deploy run 46022366507, both
+ *     2026-11-27) links to its free plan and says the paid plans are not on
+ *     sale yet; no price is shown until checkout is live; a product whose own
+ *     marketing site this build copied in (`site`, `productSites`) links it;
  *   - no claim of CMMC certification, C3PAO status or DoD endorsement;
  *   - every market fact carries the source `bets.md` cites for it.
  *
@@ -43,22 +47,37 @@ export const EARLY_ACCESS_HREF = 'custom-development/?kind=new#request';
 export const PRODUCTS = Object.freeze([
   Object.freeze({
     id: 'jobshop-quote',
-    name: 'Job-shop quoting: RFQ to priced quote',
-    status: 'In development (early access)',
+    name: 'Job Shop Quote: RFQ to priced quote',
+    status: 'Open: free Early access plan',
+    // The deployed app's sign-up page; `from` says which page sent the visitor.
+    appUrl: 'https://jobshop-quote.marisstella.app/sign-up?from=industries/manufacturing',
+    // What the free plan gives (apps/jobshop-quote/src/shared/plans.ts, FREE_PLAN), tested against it.
+    freePlan: '40 RFQs a month, 3 users, no card',
     for: 'CNC machine shops and fabricators who quote from drawings, CAD files and emails.',
     does: [
-      'Reads an RFQ (the email, the text of PDF drawings, STEP and DXF files) and drafts a priced quote.',
-      'Prices from your own shop rates, setup times and material costs, not a generic table.',
-      'Keeps every quote and its assumptions, so you can see why a job was priced the way it was.',
+      'Prices each part from your own shop rates, setup times and material costs, not a generic table.',
+      'Measures STEP and DXF files for blank size, cutting, drilling and bending times you can correct.',
+      'Builds the quote PDF, emails it when your estimator sends it, and keeps every quote and its assumptions in a won/lost log.',
     ],
+    note: 'Reading RFQ emails and PDF drawings with AI is built but not switched on in the hosted app yet; until it is, you enter the parts yourself.',
+    // Its own marketing site at /jobshop/ (jobshop-site.mjs).
+    site: 'jobshop',
     problems: ['rfq-backlog', 'own-rates'],
     // The free tool whose real still (showcase/capture.mjs) shows under this card.
     still: 'cnc-machining-quote-calculator',
+    appName: 'Job Shop Quote',
   }),
   Object.freeze({
     id: 'cmmc',
     name: 'CMMC Level 1/2 and ISO 9001 workspace',
-    status: 'In development (early access)',
+    status: 'Open: free Level 1 plan',
+    // The deployed app's sign-up (apps/cmmc opens "Create account" at /signup).
+    appUrl: 'https://cmmc.marisstella.app/signup?from=industries/manufacturing',
+    appName: 'CMMC Workspace',
+    // apps/cmmc/src/shared/plans.ts, the free plan; tested against it.
+    freePlan: 'Level 1 (the 15 FAR 52.204-21 safeguards), 1 user, no card',
+    // Its own marketing site, built in at /cmmc/ by cmmc-site.mjs.
+    site: 'cmmc',
     for: 'Small defense and aerospace suppliers that handle contract information for the DoD.',
     does: [
       'Walks through the 110 NIST SP 800-171 controls and records how each one is met.',
@@ -66,7 +85,7 @@ export const PRODUCTS = Object.freeze([
       'Works out the SPRS score your self-assessment supports, with the controls that cost you points.',
       'Keeps ISO 9001 / AS9100 documents (procedures, records, corrective actions) beside the security work.',
     ],
-    note: 'A tool for preparing your own self-assessment and documents. It is not a certification, we are not a C3PAO, and nothing here is endorsed by the Department of Defense. Your assessment is yours to make and sign.',
+    note: 'A tool for preparing your own self-assessment and documents. It is not a certification, we are not a C3PAO, and nothing here is endorsed by the Department of Defense. Your assessment is yours to make and sign. AI drafting of implementation statements is built but not switched on yet.',
     problems: ['cmmc', 'iso'],
   }),
 ]);
@@ -152,6 +171,7 @@ export const FREE_TOOLS = Object.freeze([
   Object.freeze({ slug: 'machine-shop-guides', name: 'SPRS score calculator and CMMC guides', why: 'Score your NIST SP 800-171 self-assessment the way SPRS does, and read what CMMC Level 1 and Level 2 ask of a small shop.', problem: 'cmmc' }),
   Object.freeze({ slug: 'assembly-line-balancer', name: 'Assembly line balancer', why: 'Fewest stations at a takt time, or the shortest cycle on a set number of stations, solved exactly.', problem: null }),
   Object.freeze({ slug: 'spc-control-charts', name: 'SPC control charts', why: 'X-bar R, I-MR and attribute charts with Nelson rules and Cp/Cpk, for the quality records an ISO 9001 or AS9100 audit asks for.', problem: 'iso' }),
+  Object.freeze({ slug: 'gage-rr', name: 'Gage R&R', why: 'Paste a gauge study (parts, operators, repeat readings) and see how much of the variation is the gauge and the person holding it, by the ANOVA method.', problem: 'iso' }),
 ]);
 
 // The free tool whose still leads the page, under the opening paragraph: a
@@ -168,9 +188,9 @@ export function esc(value) {
 }
 
 const TITLE = 'Software for machine shops and engineering firms';
-const DESCRIPTION = 'Quoting and CMMC/ISO 9001 software in development for CNC and fabrication job shops, plus free tools for shop rates, part costs, nesting and SPC.';
+const DESCRIPTION = 'RFQ-to-quote software and a CMMC/ISO 9001 workspace for CNC and fabrication job shops, both free to start, plus free tools for shop rates, part costs and SPC.';
 
-export function renderManufacturingPage({ baseUrl = '', indexed = INDEXED, published = null, footer = '', tail = '', shots = [] } = {}) {
+export function renderManufacturingPage({ baseUrl = '', indexed = INDEXED, published = null, footer = '', tail = '', shots = [], productSites = new Set() } = {}) {
   const liveTools = FREE_TOOLS.filter((t) => !published || published.has(t.slug));
   const toRoot = '../../';
   // Real stills of the free tools (showcase/manifest.json via loadShowcase,
@@ -219,7 +239,9 @@ export function renderManufacturingPage({ baseUrl = '', indexed = INDEXED, publi
   <p class="solves">Solves: ${p.problems.map((id) => `<a href="#${esc(id)}">${esc(problemTitle.get(id))}</a>`).join('; ')}</p>
   ${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
   ${p.still && still.has(p.still) ? figure(still.get(p.still), 'still', true, '(max-width: 52rem) calc(100vw - 66px), 600px') : ''}
-  <p>Pricing is not set yet. <a class="go" href="${esc(`${toRoot}${EARLY_ACCESS_HREF}`)}">Ask for early access</a></p>
+  ${p.appUrl
+    ? `<p>Free to use now: ${esc(p.freePlan)}. Paid plans are not on sale yet. <a class="go" href="${esc(p.appUrl)}">Start free in ${esc(p.appName)}</a>${p.site && productSites.has(p.site) ? ` · <a href="${esc(`${toRoot}${p.site}/`)}">Features and pricing</a>` : ''}</p>`
+    : `<p>Pricing is not set yet. <a class="go" href="${esc(`${toRoot}${EARLY_ACCESS_HREF}`)}">Ask for early access</a></p>`}
 </section>`).join('\n');
 
   const tools = liveTools.map((t) => `<li><a href="${esc(`${toRoot}${t.slug}/`)}">${esc(t.name)}</a>: ${esc(t.why)}</li>`).join('\n');
@@ -257,14 +279,14 @@ body{margin:0;background:#f6f7f9;color:var(--pfs-ink,#1d2530);font:16px/1.55 sys
 <body>
 <main class="mfg">
 <h1>${esc(TITLE)}</h1>
-<p class="lede">For CNC and fabrication job shops and small engineering firms: quote faster from your own rates, and keep your CMMC and ISO 9001 paperwork in one place. Two products are in development and open for early access; the free tools below work today.</p>
+<p class="lede">For CNC and fabrication job shops and small engineering firms: quote faster from your own rates, and keep your CMMC and ISO 9001 paperwork in one place. Job Shop Quote is open on a free plan; the CMMC workspace is in development and open for early access; the free tools below work today.</p>
 ${leadShot ? `${figure(leadShot, 'still lead-still', false, '(max-width: 52rem) calc(100vw - 32px), 720px')}\n` : ''}
 <h2>Common problems, and what solves them</h2>
 <ol class="problems">
 ${problems}
 </ol>
 
-<h2>Products in development</h2>
+<h2>Products</h2>
 ${products}
 
 <h2>Free tools you can use today</h2>
@@ -279,7 +301,7 @@ ${facts}
 </ul>
 
 <footer>
-<p>No warranty. These products are in development and the free tools give estimates from the figures you enter; they are not legal, compliance, tax or engineering advice. CMMC requirements and their timing are set by the Department of Defense and change; check the current rules before you rely on any date here.</p>
+<p>No warranty. These products are early versions and the free tools give estimates from the figures you enter; they are not legal, compliance, tax or engineering advice. CMMC requirements and their timing are set by the Department of Defense and change; check the current rules before you rely on any date here.</p>
 ${footer}
 </footer>
 </main>

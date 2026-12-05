@@ -1,4 +1,5 @@
 ---
+folded_into: writing/how-a-framing-takeoff-picks-the-cheapest-lumber-order/
 title: "Batching new rows made whole-house lumber ordering a third faster"
 seo_title: "Cutting stock column generation: batch dual simplex warm start"
 date: 2026-11-09

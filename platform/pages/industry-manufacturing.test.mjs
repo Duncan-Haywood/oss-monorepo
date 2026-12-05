@@ -59,10 +59,26 @@ test('every tool the front doors send here is listed, so the door leads somewher
   }
 });
 
-test('products are in development, unpriced, and never claim certification or endorsement', () => {
-  for (const p of PRODUCTS) assert.match(p.status, /in development/i);
-  assert.match(text, /early access/i);
-  assert.match(text, /Pricing is not set yet/);
+test('products are in development or open free, unpriced, and never claim certification or endorsement', () => {
+  for (const p of PRODUCTS) {
+    if (p.appUrl) {
+      // An open product: its own host on the catalogue's domain, never workers.dev, and the paid plans unsold.
+      assert.match(p.appUrl, /^https:\/\/[a-z-]+\.marisstella\.app\//);
+      assert.match(p.status, /^Open: free/);
+      assert.ok(html.includes(`href="${p.appUrl}"`), p.appUrl);
+      assert.match(p.note ?? '', /not switched on/, `${p.id}: an open product says what is still off`);
+    } else {
+      assert.match(p.status, /in development/i);
+    }
+  }
+  assert.match(text, /Paid plans are not on sale yet/);
+  // Every product open (both since 2026-11-27): no early-access offer is left on the page.
+  if (PRODUCTS.some((p) => !p.appUrl)) {
+    assert.match(text, /early access/i);
+    assert.match(text, /Pricing is not set yet/);
+  } else {
+    assert.doesNotMatch(text, /Pricing is not set yet/);
+  }
   assert.doesNotMatch(text, /\$\d+\s*(?:\/|a |per )mo/i);
   assert.doesNotMatch(text, /\b(?:get|become|guarantee[sd]?|achieve)\s+(?:CMMC\s+)?certifi/i);
   assert.doesNotMatch(text, /(?:DoD|Department of Defense)[- ](?:approved|endorsed|certified)/i);
@@ -132,4 +148,44 @@ test('the stills the page asks for are captured in the showcase', () => {
     assert.ok(shot, `${slug} has no still in showcase/manifest.json`);
     for (const f of [shot.file, shot.hero, shot.heroWide].filter(Boolean)) assert.ok(existsSync(path.join(HERE, 'showcase', f)), f);
   }
+});
+
+test('links an open product\'s own site only when the build copied it in', () => {
+  const linked = renderManufacturingPage({ baseUrl: base, productSites: new Set(['jobshop']) });
+  assert.ok(linked.includes('href="../../jobshop/">Features and pricing</a>'));
+  assert.ok(!html.includes('jobshop/">Features and pricing'), 'no link to a site the build did not write');
+});
+
+test("the free plan line matches Job Shop Quote's own FREE_PLAN", () => {
+  const src = readFileSync(new URL('../../ventures/jobshop-quote/apps/jobshop-quote/src/shared/plans.ts', import.meta.url), 'utf8');
+  const free = src.slice(src.indexOf('key: "free"'), src.indexOf('key: "shop"'));
+  const rfqs = Number(/rfqsPerMonth: (\d+)/.exec(free)[1]);
+  const members = Number(/maxMembers: (\d+)/.exec(free)[1]);
+  assert.match(free, /priceCents: 0,/);
+  const jq = PRODUCTS.find((p) => p.id === 'jobshop-quote');
+  assert.equal(jq.freePlan, `${rfqs} RFQs a month, ${members} users, no card`);
+});
+
+test("CMMC Workspace's free plan line matches its own plans.ts", () => {
+  const src = readFileSync(new URL('../../ventures/cmmc/apps/cmmc/src/shared/plans.ts', import.meta.url), 'utf8');
+  const free = src.slice(src.indexOf('key: "free"'), src.indexOf('key: "level2"'));
+  assert.match(free, /priceCents: 0,/);
+  assert.match(free, /maxMembers: 1,/);
+  assert.match(free, /"Level 1: the 15 FAR 52\.204-21 safeguards"/);
+  const cmmc = PRODUCTS.find((p) => p.id === 'cmmc');
+  assert.equal(cmmc.freePlan, 'Level 1 (the 15 FAR 52.204-21 safeguards), 1 user, no card');
+  assert.match(cmmc.note, /not switched on yet/, 'AI drafting is off in the hosted app');
+});
+
+test("links an open product's own site only when the build copied it in", () => {
+  const linked = renderManufacturingPage({ productSites: new Set(['cmmc']) });
+  assert.ok(linked.includes('href="../../cmmc/">Features and pricing</a>'));
+  assert.ok(!renderManufacturingPage().includes('cmmc/">Features and pricing'), 'no link to a site the build did not write');
+  assert.ok(linked.includes('>Start free in CMMC Workspace</a>'));
+  assert.ok(linked.includes('>Start free in Job Shop Quote</a>'));
+});
+
+test('the meta description fits the 160-character budget check.mjs enforces', () => {
+  const d = /<meta name="description" content="([^"]*)"/.exec(html)[1];
+  assert.ok(d.length <= 160, `${d.length} characters`);
 });

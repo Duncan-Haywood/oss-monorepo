@@ -476,6 +476,22 @@ advice, the 1099-K threshold cited to irs.gov and no scare copy. When
 `business.mjs` (home, `/products/`, the `industries/` index) lands, the
 product data should come from there.
 
+### The product box under customer posts (`writing/<slug>/`)
+
+A post filed under "For your business" ends with a box for the product it is
+about, between the article and the related posts (`renderProductBox` in
+`writing.mjs`). The line comes from the post's tags (`lineForTags` in
+`business.mjs`): the first tag that is a line's id, one of its free tools, or
+one of its `aliases` (the venture's slug, such as `payapps` or `cmmc`). An
+open app gets "Start free in <app>" with `from=blog` in the sign-up link; a
+line still being built gets its first free tool and an early-access email; the
+live one opens on this site. The text is the line's `product` sentence and its
+`STATUS` note, so the box says nothing `/products/` does not. A customer post
+that names no line, and any post about how a thing was built (not filed under
+"For your business"), gets no box. Tests: `product-box.test.mjs`. Before
+2026-12-01 a post page ended with related posts only, and of the 277 customer
+posts, a reader reached the paid product only where its writer linked it.
+
 ### The contents index
 
 Grouping alone does not shorten the page. The hub is **36,400px — 43 screens —
@@ -1677,6 +1693,16 @@ It loads **every** built page — 440 of them, the SEO articles included, not ju
 the 164 tool front pages — at a desktop and a phone viewport, and runs axe-core's
 WCAG 2.1 A and AA rules. Exit status is non-zero on any violation.
 
+**Result panels.** A page is measured as it loads, and most tools hide their
+answer until a button is pressed, so the panels where colour bugs live were
+never read. `CLICK='#load-ok,#load-example,#example'` presses each listed
+selector that is present and visible on a page, then measures that page again;
+findings new after the click are labelled `+click(<selector>)`. Pages without
+any of the selectors are measured once, as before. A one-page fixture with a
+`#ccc` answer revealed by `#load-example` passes without `CLICK` and fails
+(1.6:1) with it (2026-11-27). Point `DIST` at a folder and serve it to check
+pages without a full build: `DIST=ventures ONLY_SLUGS=<slug>`.
+
 A tool that calculates correctly and paints the answer in near-white on
 near-white is working software and a broken product, and until this existed
 nothing here could tell the difference. What the first run found, on
@@ -2081,6 +2107,8 @@ node platform/pages/phone-probe-check.mjs --industry all --list             # ev
 
 First reading, 2026-11-26: 0 sideways pages, 0 small fields, 0 tall rows,
 126 swipes over 495 pages (`docs/reports/polish-2026-11-26-phone-probe.md`).
+2026-11-27: 0 failures of any kind over the same 495 pages at 390 px
+(`docs/reports/polish-2026-11-27-input-grids-stack.md`); 320 px still finds 21.
 Not in CI (Playwright).
 
 The probe sees only what a page prints at its defaults and its example, so

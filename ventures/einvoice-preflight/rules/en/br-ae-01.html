@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BR-AE-01: Reverse charge (AE) needs exactly one VAT breakdown entry</title>
+<meta name="description" content="BR-AE-01: When a line, a document-level allowance or a document-level charge uses category AE (Reverse charge, for example reverse charge, where the buyer…">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/en/br-ae-01">
+<link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/br-ae-01">
+<link rel="alternate" hreflang="de" href="https://example.invalid/einvoice-preflight/rules/de/br-ae-01">
+<link rel="alternate" hreflang="fr" href="https://example.invalid/einvoice-preflight/rules/fr/br-ae-01">
+<link rel="alternate" hreflang="nl" href="https://example.invalid/einvoice-preflight/rules/nl/br-ae-01">
+<link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/br-ae-01">
+<meta property="og:title" content="BR-AE-01: Reverse charge (AE) needs exactly one VAT breakdown entry">
+<meta property="og:description" content="BR-AE-01: When a line, a document-level allowance or a document-level charge uses category AE (Reverse charge, for example reverse charge, where the buyer…">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What does BR-AE-01 mean?","acceptedAnswer":{"@type":"Answer","text":"When a line, a document-level allowance or a document-level charge uses category AE (Reverse charge, for example reverse charge, where the buyer accounts for the VAT (in Germany § 13b UStG)), the VAT breakdown must hold exactly one entry with category AE. Missing the entry fails, and so does a second AE entry. In CII a AE breakdown entry with no AE line, allowance or charge fails this rule as well; in UBL that case is reported by the sum rule BR-AE-08 instead."}},{"@type":"Question","name":"How do I fix BR-AE-01?","acceptedAnswer":{"@type":"Answer","text":"Write one VAT breakdown entry with category AE and put the sum of all AE lines, plus AE charges, minus AE allowances, in its taxable amount. Merge duplicate entries of the same category into one. Use the same category code on the lines and in the breakdown. Which VAT category fits the sale is a tax question for you and your tax adviser; the rule only checks that the file is consistent with the category it states."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
+</head><body><main>
+<header>
+<p class="eyebrow">E-invoice rule explained · EN 16931</p>
+<h1>BR-AE-01: Reverse charge (AE) needs exactly one VAT breakdown entry</h1>
+<nav class="langs" aria-label="Other languages"><a href="../de/br-ae-01.html" hreflang="de" lang="de">Deutsch</a><a href="../fr/br-ae-01.html" hreflang="fr" lang="fr">Français</a><a href="../nl/br-ae-01.html" hreflang="nl" lang="nl">Nederlands</a><a href="index.html">All rules</a></nav>
+</header>
+<section>
+<h2>Official message</h2>
+<blockquote lang="en">An Invoice that contains an Invoice line (BG-25), a Document level allowance (BG-20) or a Document level charge (BG-21) where the VAT category code (BT-151, BT-95 or BT-102) is &quot;Reverse charge&quot; shall contain in the VAT Breakdown (BG-23) exactly one VAT category code (BT-118) equal with &quot;VAT reverse charge&quot;.</blockquote>
+<blockquote lang="en">An Invoice that contains an Invoice line (BG-25), a Document level allowance (BG-20) or a Document level charge (BG-21) where the VAT category code (BT-151, BT-95 or BT-102) is &quot;Reverse charge&quot; shall contain in the VAT breakdown (BG-23) exactly one VAT category code (BT-118) equal with &quot;VAT reverse charge&quot;.</blockquote>
+<dl>
+<dt>Severity</dt><dd>Error (the invoice is rejected)</dd>
+<dt>Checked in</dt><dd>UBL, CII</dd>
+<dt>Business terms</dt><dd>BG-25, BG-20, BG-21, BT-151, BT-95, BT-102, BG-23, BT-118</dd>
+</dl>
+</section>
+<section>
+<h2>What does BR-AE-01 mean?</h2>
+<p>When a line, a document-level allowance or a document-level charge uses category AE (Reverse charge, for example reverse charge, where the buyer accounts for the VAT (in Germany § 13b UStG)), the VAT breakdown must hold exactly one entry with category AE. Missing the entry fails, and so does a second AE entry. In CII a AE breakdown entry with no AE line, allowance or charge fails this rule as well; in UBL that case is reported by the sum rule BR-AE-08 instead.</p>
+<h2>Usual causes</h2>
+<ul>
+<li>The lines say AE but the software built the VAT breakdown from a default category (often S), so the AE amount sits in the wrong entry.</li>
+<li>Two AE entries were written, for example one per line or one per exemption text; each is then also compared with the whole AE total and fails BR-AE-08.</li>
+<li>The category was changed on the lines and not in the breakdown, or the other way round.</li>
+</ul>
+</section>
+<section>
+<h2>How do I fix BR-AE-01?</h2>
+<ol>
+<li>Write one VAT breakdown entry with category AE and put the sum of all AE lines, plus AE charges, minus AE allowances, in its taxable amount.</li>
+<li>Merge duplicate entries of the same category into one.</li>
+<li>Use the same category code on the lines and in the breakdown. Which VAT category fits the sale is a tax question for you and your tax adviser; the rule only checks that the file is consistent with the category it states.</li>
+</ol>
+<h2>Corrected XML (minimal example we wrote)</h2>
+<p><strong>UBL</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;cac:TaxSubtotal&gt;</span><span class="ln" style="--i:2">  &lt;cbc:TaxableAmount currencyID=&quot;EUR&quot;&gt;200.00<wbr>&lt;/cbc:TaxableAmount&gt;</span><span class="ln" style="--i:2">  &lt;cbc:TaxAmount currencyID=&quot;EUR&quot;&gt;0.00<wbr>&lt;/cbc:TaxAmount&gt;</span><span class="ln" style="--i:2">  &lt;cac:TaxCategory&gt;</span><span class="ln" style="--i:4">    &lt;cbc:ID&gt;AE<wbr>&lt;/cbc:ID&gt;</span><span class="ln" style="--i:4">    &lt;cbc:Percent&gt;0<wbr>&lt;/cbc:Percent&gt;</span><span class="ln" style="--i:4">    &lt;cbc:TaxExemptionReasonCode&gt;VATEX-EU-AE<wbr>&lt;/cbc:TaxExemptionReasonCode&gt;</span><span class="ln" style="--i:4">    &lt;cbc:TaxExemptionReason&gt;Reverse charge<wbr>&lt;/cbc:TaxExemptionReason&gt;</span><span class="ln" style="--i:4">    &lt;cac:TaxScheme&gt;<wbr>&lt;cbc:ID&gt;VAT<wbr>&lt;/cbc:ID&gt;<wbr>&lt;/cac:TaxScheme&gt;</span><span class="ln" style="--i:2">  &lt;/cac:TaxCategory&gt;</span><span class="ln" style="--i:0">&lt;/cac:TaxSubtotal&gt;</span></code></pre>
+<p><strong>CII</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;ram:ApplicableTradeTax&gt;</span><span class="ln" style="--i:2">  &lt;ram:CalculatedAmount&gt;0.00<wbr>&lt;/ram:CalculatedAmount&gt;</span><span class="ln" style="--i:2">  &lt;ram:TypeCode&gt;VAT<wbr>&lt;/ram:TypeCode&gt;</span><span class="ln" style="--i:2">  &lt;ram:ExemptionReason&gt;Reverse charge<wbr>&lt;/ram:ExemptionReason&gt;</span><span class="ln" style="--i:2">  &lt;ram:BasisAmount&gt;250.00<wbr>&lt;/ram:BasisAmount&gt;</span><span class="ln" style="--i:2">  &lt;ram:CategoryCode&gt;AE<wbr>&lt;/ram:CategoryCode&gt;</span><span class="ln" style="--i:2">  &lt;ram:ExemptionReasonCode&gt;VATEX-EU-AE<wbr>&lt;/ram:ExemptionReasonCode&gt;</span><span class="ln" style="--i:2">  &lt;ram:RateApplicablePercent&gt;0<wbr>&lt;/ram:RateApplicablePercent&gt;</span><span class="ln" style="--i:0">&lt;/ram:ApplicableTradeTax&gt;</span></code></pre>
+<p class="note">Example values only. Put the elements in place of, or beside, what your file has; element order matters in both syntaxes.</p>
+</section>
+<section>
+<h2>Check your file for free</h2>
+<p>The free checker runs the official EN 16931, XRechnung and Peppol rules in your browser. Your file is not uploaded.</p>
+<p><a class="button" href="../../index.html">Open the free checker</a></p>
+</section>
+<section class="cta">
+<p><span class="state">In development — early access</span></p>
+<h2>Fix-and-explain for accountants and invoicing teams</h2>
+<p>A paid service that explains every failed rule in plain German, French, Dutch or English and proposes a corrected file is in development. <a href="https://example.invalid/industries/eu-e-invoicing/">Early access</a></p>
+</section>
+<section>
+<h2>Source</h2>
+<p>Rule id and official message from the CEN/TC 434 EN 16931 validation artefacts, validation-1.3.17 (EUPL-1.2), compiled from upstream commit 6e35e0a. The explanation, causes, fix and XML on this page are our own, not the rule publisher's. <a href="https://github.com/ConnectingEurope/eInvoicing-EN16931/tree/validation-1.3.17" rel="noopener">CEN/TC 434 EN 16931 validation artefacts validation-1.3.17</a></p>
+</section>
+<footer>
+<p><strong>Not tax or legal advice.</strong> This page explains what a validation rule checks and how to make a file pass it. It does not say which VAT treatment applies to your sale; ask a tax adviser. <strong>No warranty:</strong> provided free and as-is; check the result before you rely on it.</p>
+<p>Our code and explanations are FSL-1.1-MIT-licensed. Official rule messages are quoted under their publishers' licences (EUPL-1.2, Apache-2.0, MPL-2.0), named on each page.</p>
+</footer>
+</main></body></html>

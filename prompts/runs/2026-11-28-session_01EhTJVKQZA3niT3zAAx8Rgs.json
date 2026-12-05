@@ -1,0 +1,137 @@
+{
+  "date": "2026-11-28",
+  "session": "https://claude.ai/code/session_01EhTJVKQZA3niT3zAAx8Rgs",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-28T19:56:14Z",
+  "ended": "2026-11-28T20:03:02Z",
+  "wall_minutes": 6.98,
+  "tokens_in": 5867879,
+  "tokens_out": 31170,
+  "cost_usd": 2.7325,
+  "tool_calls": 58,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20207",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "portfolio/monetization/bets.md / ventures/payapps ROADMAP",
+      "issue": "Bet #1's only free roadmap item (public jobs part 2: state bond claims for AR, CT, GA, HI, IL, MS, NH, NM, TN, WV, WI) needs statute text, but this session's network allowlist refused every legislature host (and example.com) via both curl and WebFetch; nothing in roadmap_claim.py warns that the session itself has no web egress before you plan around it."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/ventures/prompt-1.md",
+      "why": "Top bet (#1 payapps) had no free item workable without statute sources, and this session could not reach any official host; fabricating statute steps is a hard limit.",
+      "did": "Took bet #2 (jobshop-quote) first-article roadmap item 17, a code-only slice: balloons placed in the typed drawing zone for rows whose text is not on the PDF.",
+      "result": "Shipped with unit and worker tests green."
+    },
+    {
+      "file": "prompt.md",
+      "why": "No new post: the feature was folded into the existing customer how-to page (how-to-quote-first-article-inspection) per the consolidate-posts direction.",
+      "did": "Extended that page and llms-full.txt.",
+      "result": "Catalogue re-exported."
+    }
+  ],
+  "writeups": [
+    "ventures/jobshop-quote/apps/jobshop-site/src/site/pages.ts (how-to-quote-first-article-inspection, extended)",
+    "ventures/jobshop-quote/apps/jobshop-quote/ROADMAP.md (done entry fai-zone-balloons)"
+  ],
+  "goal": null,
+  "notes": "Local verification: jobshop-quote unit 866/866, worker 325/325, jobshop-site unit 183/183, biome clean, tsc clean except pre-existing TS6 baseUrl deprecation. Security queue: none workable (exit 3). IDEAS inbox empty.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "b5e48d4b-48dd-5b9c-baf8-c6d18a8ae26d",
+    "transcripts": 1,
+    "first": "2026-11-28T19:56:14Z",
+    "last": "2026-11-28T20:03:13Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 55,
+        "input": 111,
+        "output": 31170,
+        "thinking": 4846,
+        "cache_read": 5747882,
+        "cache_write_5m": 0,
+        "cache_write_1h": 119886,
+        "api_equivalent_usd": 2.7325,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 55,
+      "input": 111,
+      "output": 31170,
+      "thinking": 4846,
+      "cache_read": 5747882,
+      "cache_write_5m": 0,
+      "cache_write_1h": 119886,
+      "api_equivalent_usd": 2.7325,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.98,
+    "tool_calls": 58,
+    "tools": {
+      "Bash": 54,
+      "ToolSearch": 2,
+      "WebFetch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.98,
+      "active_minutes": 6.98,
+      "model_minutes": 5.3,
+      "tool_minutes": 1.69,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 6.0,
+      "basis": "zone parser, placement search, wiring, UI copy and tests for an experienced TS dev",
+      "rate_usd_per_hour": 100.0,
+      "usd": 600.0
+    },
+    "leverage": 219.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

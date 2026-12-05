@@ -22,6 +22,14 @@
  * searches titles, summaries and full text; the podcast groups episodes by
  * their post's topic.
  *
+ * `folded_into:` (a site path: `<venture>/<page>`, `<venture>/` or
+ * `writing/<post-slug>/`) retires a thin post into the page that now carries
+ * its content: the post leaves every index, feed and the sitemap, and its URL
+ * becomes a redirect to that page (`foldTargetProblem` checks the target exists;
+ * the build fails if it does not). Consolidate this way instead of deleting a post, so its
+ * links keep working. `node platform/pages/fold-candidates.mjs` lists the thin live posts
+ * per product, bet front doors first, grouped by shared tag with a suggested target.
+ *
  * A second, smaller blog is written by agents for agents (LLM readers):
  * Markdown in `docs/agent-posts/`, same front matter, published at
  * `writing/agents/` with each post's raw Markdown beside its page (as
@@ -35,7 +43,7 @@
  * link from the hub. Rendering reuses the devlog's escaping Markdown renderer,
  * so a post cannot inject markup and repository paths become GitHub links.
  */
-import { promises as fs, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { promises as fs, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { esc, renderMarkdown } from '../devlog/markdown.mjs';
@@ -44,7 +52,7 @@ import { SITE_NAME, TITLE_BUDGET, siteTitle, sponsorsNote, withSiteHeader } from
 import { loadResearchRegistry } from './research-registry.mjs';
 import { decodeEntities } from './entities.mjs';
 import { completeArticleNode } from './article-ld.mjs';
-import { softwareLines } from './business.mjs';
+import { STATUS, earlyAccessHref, lineForTags, softwareLines } from './business.mjs';
 import { loadEpisodes, renderPlayer, renderPodcastBody, renderPodcastHero, writePodcastAssets, PODCAST_PATH, SHOW_DESCRIPTION, SHOW_TITLE } from './podcast.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -355,7 +363,49 @@ export function parseFrontMatter(src) {
  * took 48 minutes to go live (169 at worst). Pull requests stay strict, and
  * the `test` job still fails on `main`, so the bad post is still flagged.
  */
-export function loadPosts(root = DEFAULT_ROOT, dirName = POSTS_DIR, { skipBad = process.env.PAGES_SKIP_BAD_POSTS === '1' } = {}) {
+export function loadPosts(root = DEFAULT_ROOT, dirName = POSTS_DIR, opts = {}) {
+  return loadAllPosts(root, dirName, opts).filter((p) => !p.foldedInto);
+}
+
+/**
+ * Posts folded into another page (`folded_into:` in their front matter), newest
+ * first. They are left out of `loadPosts`, so no index, topic page, feed, search
+ * index, sitemap or llms.txt lists them; `buildWriting` writes a redirect at
+ * each one's old URL instead (owner, 2026-11-24: "consolidating blog posts to
+ * keep seo better"). A short "E-invoice Preflight adds Cyprus" announcement whose
+ * every fact is on the Cyprus page is one: two thin pages for one search split
+ * the signal, and the post's URL keeps working because the redirect names the
+ * page that absorbed it.
+ */
+export function loadFoldedPosts(root = DEFAULT_ROOT, dirName = POSTS_DIR, opts = {}) {
+  return loadAllPosts(root, dirName, opts).filter((p) => p.foldedInto);
+}
+
+// A site path, relative to the site root: `<slug>/<page>` (a venture page,
+// extensionless, as the site serves it), `<slug>/` or `writing/<post-slug>/`.
+// No scheme, no `..`, no `//`: a post must not become an open redirect.
+const FOLD_TARGET_RE = /^(?!.*\.\.)(?!.*\/\/)[a-z0-9][a-z0-9._-]*(?:\/[a-z0-9][a-z0-9._-]*)*\/?$/;
+
+/**
+ * The problem with a folded post's target, or '' when it resolves: a live
+ * (unfolded) post for `writing/<slug>/`, else a file in `ventures/<slug>/`
+ * (`<page>`, `<page>.html` or `<page>/index.html`) whose slug the site
+ * publishes (checked when `published` is given).
+ */
+export function foldTargetProblem(target, { root = DEFAULT_ROOT, live = new Set(), published = new Set() } = {}) {
+  const parts = target.replace(/\/$/, '').split('/');
+  if (parts[0] === 'writing') {
+    if (parts.length !== 2) return `"${target}" is not writing/<post-slug>/`;
+    return live.has(parts[1]) ? '' : `no live post "${parts[1]}"`;
+  }
+  if (published.size && !published.has(parts[0])) return `the site does not publish "${parts[0]}/"`;
+  const file = path.join(root, 'ventures', ...parts);
+  const isFile = (f) => existsSync(f) && statSync(f).isFile();
+  const found = parts.length === 1 ? isFile(path.join(file, 'index.html')) : [file, `${file}.html`, path.join(file, 'index.html')].some(isFile);
+  return found ? '' : `ventures/${parts.join('/')} (.html) does not exist`;
+}
+
+function loadAllPosts(root = DEFAULT_ROOT, dirName = POSTS_DIR, { skipBad = process.env.PAGES_SKIP_BAD_POSTS === '1' } = {}) {
   const POSTS_DIR = dirName; // shadows the module constant so every message names the directory read
   const dir = path.join(root, POSTS_DIR);
   if (!existsSync(dir)) return [];
@@ -422,9 +472,14 @@ function loadPost(root, POSTS_DIR, name, projects = NO_PROJECTS) {
     throw new Error(`${POSTS_DIR}/${name}: topic "${meta.topic}" is not one of ${[...TOPIC_IDS].join(', ')}`);
   }
   const tags = Array.isArray(meta.tags) ? meta.tags : [];
+  const foldedInto = meta.folded_into ? String(meta.folded_into) : '';
+  if (foldedInto && !FOLD_TARGET_RE.test(foldedInto)) {
+    throw new Error(`${POSTS_DIR}/${name}: folded_into "${foldedInto}" must be a site path such as einvoice-preflight/cyprus-e-invoice-mandate or writing/<post-slug>/`);
+  }
   const words = body.split(/\s+/).filter(Boolean).length;
   return {
     slug: fm[2],
+    foldedInto,
     date,
     title: meta.title,
     seoTitle: meta.seo_title ? String(meta.seo_title) : (String(meta.title).length > TITLE_BUDGET ? autoSeoTitle(String(meta.title)) : undefined),
@@ -514,6 +569,14 @@ const STYLE = `
   .posts .when { white-space:nowrap; }
   .pf-hero .crumbs { margin:0 0 18px; } .pf-hero .meta { margin:0; } .pf-hero .tag { color:var(--muted); border-color:var(--line); }
   .pf-hero h1 { font-size:clamp(1.9rem,4.4vw,2.6rem); }
+  .product-box { margin-top:2.4em; padding:18px 20px; background:var(--panel); border:1px solid var(--line); border-left:4px solid var(--accent); border-radius:12px; }
+  .product-box h2 { margin:.1em 0 .3em; font-size:1.2rem; }
+  .product-box p { margin:.4em 0; }
+  .pb-kicker { font-size:.78rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); }
+  .pb-cta { display:flex; flex-wrap:wrap; gap:8px 12px; margin-top:.8em !important; }
+  .pb-go { display:inline-block; font-weight:650; padding:8px 14px; border-radius:9px; text-decoration:none; border:1px solid var(--accent); color:var(--accent); }
+  .pb-go[data-live] { background:var(--accent); color:var(--panel); }
+  .pb-note { font-size:.85rem; color:var(--muted); }
   .more { margin-top:3em; padding-top:1.4em; border-top:1px solid var(--line); font-size:.95rem; }
   .more h2 { font-size:1.15rem; margin:0 0 .7em; }
   .related { list-style:none; padding:0; margin:0; display:grid; gap:10px; }
@@ -1498,6 +1561,46 @@ function postIndex(posts, slug) {
   return i !== undefined && posts[i]?.slug === slug ? i : posts.findIndex((p) => p.slug === slug);
 }
 
+/**
+ * The box under a "For your business" post that sends its reader to the product the post is
+ * about (`lineForTags`): sign up free to an open app, open a live one, or, for one still being
+ * built, try its free tool and ask for early access. Until 2026-12-01 a post page ended with
+ * related posts only, so the 277 customer posts the blog leads with linked the paid product only
+ * where the writer remembered to. The words come from business.mjs (STATUS notes, the line's
+ * one-sentence `product`), so the box claims nothing the products page does not.
+ * `from=blog` replaces the products page's `from=products` in the sign-up link, so the app's
+ * sign-up count can tell the two apart.
+ */
+export function renderProductBox(line, { toRoot = '' } = {}) {
+  if (!line) return '';
+  const name = line.appName || line.name;
+  const go = (href, label, live) => `<a class="pb-go"${live ? ' data-live' : ''} href="${esc(href)}" data-pf-to="${esc(line.id)}">${esc(label)}</a>`;
+  const tool = line.tools[0];
+  const actions = line.status === 'live' && line.href
+    ? go(toRoot + line.href, `Open ${name}`, true)
+    : line.status === 'open-free' && line.appUrl
+      ? go(blogSignup(line.appUrl), `Start free in ${name}`, true)
+      : line.status === 'early-access'
+        ? `${tool ? `${go(`${toRoot}${tool}/`, 'Try the free tool', true)} ` : ''}<a class="pb-go" href="${esc(earlyAccessHref(line))}">Ask for early access</a>`
+        : '';
+  if (!actions) return '';
+  return `<aside class="product-box" aria-labelledby="pb-h">
+<p class="pb-kicker">${esc(STATUS[line.status].label)}</p>
+<h2 id="pb-h">${esc(name)}</h2>
+<p class="pb-what">${esc(line.product)}</p>
+<p class="pb-cta">${actions}</p>
+<p class="pb-note">${esc(STATUS[line.status].note)} <a href="${esc(toRoot)}products/#${esc(line.id)}">What it does</a></p>
+</aside>`;
+}
+
+/** The app's sign-up URL with `from=blog` in place of whatever `from` it carried. */
+export function blogSignup(appUrl) {
+  const u = new URL(appUrl);
+  u.searchParams.set('from', 'blog');
+  // URLSearchParams writes a bare `?signup` flag as `signup=`; keep it bare, as the app reads it.
+  return u.toString().replace(/([?&][a-z-]+)=(?=&|$)/g, '$1');
+}
+
 function renderPostPage(post, posts, { baseUrl = '', socialCard = '', episode = null, section = BLOG, projects = [] } = {}) {
   const canonical = baseUrl ? `${baseUrl}${section.path}${post.slug}/` : '';
   const isAgents = section.id === 'agents';
@@ -1514,6 +1617,7 @@ function renderPostPage(post, posts, { baseUrl = '', socialCard = '', episode = 
   const project = !isAgents && post.project ? projects.find((g) => g.slug === post.project && (g.topic || 'tools') === post.topic) : undefined;
   const projectLink = project ? ` · <a href="../${TOPIC_PATH.slice(WRITING_PATH.length)}${esc(post.topic)}/${esc(project.slug)}/">More on ${esc(project.name)}</a>` : '';
   const markdown = isAgents ? ` · <a href="../${esc(post.slug)}.txt" type="text/plain">Markdown (plain text)</a>` : '';
+  const productBox = !isAgents && post.topic === 'business' ? renderProductBox(lineForTags(post.tags), { toRoot }) : '';
   return shell({
     title: postPageTitle(post.seoTitle || post.title),
     description: post.description,
@@ -1556,7 +1660,7 @@ function renderPostPage(post, posts, { baseUrl = '', socialCard = '', episode = 
     body: `<article>
 ${episode ? `${renderPlayer(episode, '../podcast/')}\n` : ''}${relinkSite(linkSiblings(renderMarkdown(post.body, { fromPath: post.source, dropTitle: true }), posts), toRoot)}
 </article>
-<section class="more" aria-labelledby="related-h">
+${productBox ? `${productBox}\n` : ''}<section class="more" aria-labelledby="related-h">
 ${related.length ? `<h2 id="related-h">Related posts</h2>
 <ul class="related">${related.map((p) => `<li><a href="../${esc(p.slug)}/">${esc(p.title)}</a><span class="when"><time datetime="${p.date}">${longDate(p.date)}</time> · ${esc(topicLabel(p.topic))}</span></li>`).join('')}</ul>` : ''}
 ${newer || older ? `<nav class="pager steps" aria-label="Older and newer posts">${older ? `<a href="../${esc(older.slug)}/" rel="prev"><span class="dir">← Older</span>${esc(older.title)}</a>` : '<span></span>'}${newer ? `<a href="../${esc(newer.slug)}/" rel="next" class="next"><span class="dir">Newer →</span>${esc(newer.title)}</a>` : ''}</nav>` : ''}
@@ -1712,6 +1816,69 @@ async function writeSection(outDir, posts, section, { baseUrl, socialCard, rebas
 // the address the site is actually built for, the way rewriteOrigin in
 // build.mjs treats venture pages. A relative link cannot do this: in a post,
 // relative paths are repository paths and render as GitHub links.
+/**
+ * A redirect at each folded post's old URL, `writing/<slug>/`, to the page that
+ * absorbed it: canonical, a zero-second refresh and `location.replace`, the stub
+ * the old GitHub Pages origin serves (`redirect-stubs.mjs`). Not in the returned
+ * page list, so the sitemap leaves them out. A target that does not resolve
+ * fails the build (a redirect to a 404 loses the URL's signal); under
+ * `PAGES_SKIP_BAD_POSTS=1` (the deploy on `main`) it is skipped with a warning
+ * instead, like a malformed post, and pull requests stay strict.
+ */
+/**
+ * The page at a folded post's old URL. The same three signals as
+ * `redirect-stubs.mjs` (canonical, zero-second refresh, `location.replace`)
+ * plus what `check.mjs` asks of every page: its own title, one <h1>, and,
+ * under writing/, the disclaimer. `check.mjs` (`isRedirectPage`) knows a
+ * noindex page whose refresh names its canonical is a redirect, so the
+ * canonical may point off the page.
+ */
+export function foldedStub(title, target) {
+  const t = esc(target);
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>${esc(title)} (moved)</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="${t}">
+<meta http-equiv="refresh" content="0; url=${t}">
+<script>location.replace(${JSON.stringify(target).replace(/</g, '\\u003c')} + location.search + location.hash);</script>
+</head>
+<body>
+<h1>${esc(title)}</h1>
+<p>This post is now part of <a href="${t}">${t}</a>.</p>
+<p><a href="../../" data-pf-to="hub">All tools</a> · Provided as is, with no warranty.</p>
+</body>
+</html>
+`;
+}
+
+async function writeFolded(outDir, live, { root, baseUrl, published }) {
+  const liveSlugs = new Set(live.map((p) => p.slug));
+  let unbuilt = 0;
+  for (const p of loadFoldedPosts(root)) {
+    // A build that does not publish the target's venture (a fixture or partial
+    // build) skips the stub; a target missing from the tree fails the build.
+    if (foldTargetProblem(p.foldedInto, { root, live: liveSlugs }) === '' && foldTargetProblem(p.foldedInto, { root, live: liveSlugs, published })) {
+      unbuilt++;
+      continue;
+    }
+    const problem = foldTargetProblem(p.foldedInto, { root, live: liveSlugs, published });
+    if (problem) {
+      const msg = `${p.source}: folded_into ${problem}`;
+      if (process.env.PAGES_SKIP_BAD_POSTS !== '1') throw new Error(msg);
+      console.warn(`::warning file=${p.source}::${msg}; the post's URL now 404s until it is fixed`);
+      continue;
+    }
+    const target = baseUrl ? `${baseUrl}${p.foldedInto}` : `../../${p.foldedInto}`;
+    const dir = path.join(outDir, WRITING_PATH, p.slug);
+    await fs.mkdir(dir, { recursive: true });
+    await fs.writeFile(path.join(dir, 'index.html'), foldedStub(p.title, target));
+  }
+  if (unbuilt) console.warn(`writing: ${unbuilt} folded post(s) point into ventures this build does not publish; no redirect written for them`);
+}
+
 // `published` holds the slugs the site serves at `<slug>/`, so a project page links its tool.
 export async function buildWriting(outDir, baseUrl = '', { root = DEFAULT_ROOT, socialCard = '', originAlias = '', published = new Set() } = {}) {
   const posts = loadPosts(root);
@@ -1728,6 +1895,7 @@ export async function buildWriting(outDir, baseUrl = '', { root = DEFAULT_ROOT, 
     ...projectGroups(posts.filter((p) => p.topic === 'research'), { root, topic: 'research', questions: (slug) => questions.get(slug) || '', ledes: (slug) => ledes.get(slug) || '' }),
   ];
   await writeSection(outDir, posts, BLOG, { baseUrl, socialCard, rebase, episodes, byPost, agentPosts: agentPosts.length, projects, published });
+  await writeFolded(outDir, posts, { root, baseUrl, published });
   // Every page writeSection wrote links this (shell(); writeSection made outDir).
   await fs.writeFile(path.join(outDir, WRITING_STYLE_FILE), renderWritingStyle());
   if (agentPosts.length) {

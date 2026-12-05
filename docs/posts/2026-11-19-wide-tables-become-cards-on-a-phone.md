@@ -132,3 +132,161 @@ The rebar schedule wrote its header row into the table body, so it had nothing t
 from; it now writes a real `<thead>`. Across the 131 construction front doors the count is now
 43 swipes, down from 128 at the start of the day. Run notes:
 `docs/reports/polish-2026-11-26-results-tables-stack.md`.
+
+## Update, 2026-11-27: the online-seller tools
+
+The same probe over the 57 tools that lead to the reseller books product (Whatnot, Shopify,
+eBay, Etsy, Amazon, TikTok Shop and the other marketplace calculators and report analyzers),
+235 pages at 390 px with each tool's example worked out, found **195** blocks behind a
+sideways swipe. 62 were the results tables an analyzer writes after you load a report. On the
+Whatnot sales report analyzer, the "By show" table showed the show name, the sale count, the
+sale price and half the fees column. Profit and margin, the reason to open the tool, sat
+three swipes to the right.
+
+| Whatnot "By show" at 390 px, before | after |
+|---|---|
+| ![show, sales, sale price and part of the fees visible](../reports/img/polish-2026-11-27-whatnot-report-before.png) | ![each show as a card with all nine figures](../reports/img/polish-2026-11-27-whatnot-report-after.png) |
+
+The fix for each was the class `stack`, as before; what changed is that the script which adds
+it no longer refuses tables a calculator fills (since the 26th the page labels such rows when
+they appear). It now clicks the page's example and its Analyze button before it measures, and
+handles several tables that share one header (one per grouping: by show, by category, by
+month). It added the class to 190 tables on 101 pages. The probe after: **9** swipes left,
+none of them tables the script could match: six command-line `pre` blocks, one
+1,223 px table that a script writes whole, and two tables that run over by 9 and 109 px.
+No card is taller than the screen. Desktop is unchanged. Run notes:
+`docs/reports/polish-2026-11-27-online-seller-tables-stack.md`.
+
+## Update, later on 2026-11-27: the marketplace fee comparison
+
+The 1,223 px table left over above is the one the online-seller tools exist to lead to: the
+marketplace fee comparison, which prices one item on ten selling channels side by side. At
+390 px it showed the channel name and part of the fee rate. Net profit, margin, break-even
+price and the price that would match the best channel were all off to the right.
+
+The note above was wrong about why the script skipped it: the page writes its `<thead>` in
+the HTML, and only the rows come from the script. So it takes the same `class="stack"` by
+hand, plus two phone-only lines in the page's own CSS (its figure cells were `nowrap`, and
+its channel column kept an 11rem minimum). The best channel's card gets the accent border,
+as its row gets the "best" mark on a desktop. The bulk catalog page's table took the same.
+
+| Fee comparison at 390 px, before | after |
+|---|---|
+| ![channel and part of the fee rate visible](../reports/img/polish-2026-11-27-fee-compare-before.png) | ![each channel as a card with net profit, margin and break-even](../reports/img/polish-2026-11-27-fee-compare-after.png) |
+
+| at 390 px, example loaded | before | after |
+|---|---|---|
+| comparison table, width in its scroll box | 1,219 px in 326 | 326 in 326 |
+| bulk catalog table | 470 px in 316 | 316 in 316 |
+| unlabelled cells | 0 | 0 |
+
+Each card is up to 349 px tall, so ten channels make a long page. The tighter
+`compact` cards could not help: at 390 px two figures with their labels need 322 px, and
+the card has 302. Desktop is unchanged (the rules sit behind `max-width: 600px`).
+
+## Update, 2026-11-27: the job-shop quoting tools
+
+The same probe, pointed at the free tools that lead to the planned quoting
+product for machine and fabrication shops, found 9 results tables that hid
+columns behind a swipe at 390 px: the CNC quote calculator's cost breakdown and
+lot-size table, the DXF nester's parts and sheets, the laser and powder-coating
+price tables and the SPC signals list. The laser calculator's material table
+needed 710 px in a 288 px box, so a quote's price and price per piece were off
+screen. After the change the probe reports 0 at 390 px; desktop tables are
+unchanged.
+
+Two details made the cards read properly. A card's title is the row's first
+cell, and for the lot table that was a bare "25"; it now reads "Lot of 25", and
+the nester's sheet cards read "Sheet 1". The CNC breakdown's `<caption>`
+squeezed to a 50 px column once the table became a block, so it is now a note
+above the table, linked with `aria-describedby`. The SPC signals list was only
+34 px too wide, and turning 60 rows into 60 cards would have made the page 60%
+longer, so it keeps its table with tighter cell padding instead (page height
+5,260 to 4,972 px). Details: `docs/reports/polish-2026-11-27-manufacturing-swipes.md`.
+
+## Update, 2026-11-27: the forms, and the last 43
+
+The 43 swipes left on the construction tools included the ones that matter most to a
+contractor using a tool rather than reading about it: the input grids. The fault current
+check asks for 17 fields per feeder in one row, 1,570 px wide; on a phone you saw the panel
+name, where it was fed from and the size, and had to swipe for length, conduit and the
+breaker rating. The certified payroll form put 20 fields per worker in a 288 px box.
+
+A `fields` variant of the same cards (`class="stack fields"`, added the same day) works on
+them. Each row becomes a card, each field gets the column's name beside it, and the Remove
+button sits at the bottom of the card. Nine input grids, nine
+script-filled results tables and fourteen guide tables took the class. Formulas in `pre`
+blocks now wrap. Four command-line examples and two charts keep their sideways scroll on
+purpose, marked as such: a command has to stay copyable as one line, and a chart squeezed to
+a third of its width would print its labels at about 6 px.
+
+| 131 construction front doors, 495 pages, 390 px | before | after |
+|---|---|---|
+| blocks that need a sideways swipe | 43 | 0 |
+| any phone-probe failure | 43 | 0 |
+
+That is 128 swipes to 0 over two days. A 320 px screen still
+finds 21 smaller ones, the next list. Run notes:
+`docs/reports/polish-2026-11-27-input-grids-stack.md`.
+
+## Update, 2026-11-27: cards of sentences
+
+A card prints each value beside its column name, with the name taking a third of the width.
+That suits figures. It does not suit a paragraph: on the e-invoicing error-code pages the
+"What it means" text of one code wrapped into a 190 px column, 40 lines deep, and five rows
+of the French BR-FR list ran past a phone's screen (the worst at 1,779 px, two screens of
+scrolling for one row).
+
+A `prose` variant (`class="stack prose"`) puts the column name above the text instead, at the
+card's full width. The same row is now 1,118 px, and the error-code explainer's tallest card
+went from 898 to 627 px.
+
+| two e-invoicing error-code pages, 390 px | before | after |
+|---|---|---|
+| rows taller than the screen | 6 | 1 |
+| tallest row | 1,779 px | 1,118 px |
+
+The one left lists 51 allowed status codes in English and French; that wants a
+collapsible list, not a layout change. Run notes:
+`docs/reports/polish-2026-11-27-stack-prose.md`.
+
+## Update, 2026-11-27 (later): the 51-code list folds away
+
+That last row, BR-FR-CDV-CL-09/MDT-113, now shows its sentence and a "Show the 51 allowed
+codes" toggle (`<details>`) in each language; opened, the codes sit as small chips. Five
+shorter lists of 12 to 26 codes on the same page fold the same way. The codes stay in the page,
+so a browser's find and a search engine still see them.
+
+| `br-fr-error-codes.html`, 390 px | before | after |
+|---|---|---|
+| rows taller than the screen | 1 | 0 |
+| that row | 1,118 px | 324 px |
+| tallest row on the page | 1,118 px | 693 px |
+
+Run notes: `docs/reports/polish-2026-11-27-code-list-details.md`.
+
+## Update, 2026-11-27 (evening): one long column, the rest short
+
+The e-invoicing mandates table has 93 countries and five columns. One column, "Key dates", is
+a sentence ("Receive since 1 Jan 2025; issue from 1 Jan 2027 (prior-year turnover above EUR
+800,000) and 1 Jan 2028 (everyone), domestic B2B"); the other three are a word or two. With
+plain cards the dates wrapped into the narrow right-hand column. Whole-table `prose` fixed
+that but put every short value ("Yes") on a line of its own under its name, and the page grew
+by 7%.
+
+So `prose` now also works on one cell, `<td class="prose">`: that cell gets the full width
+under its name, and the short ones stay beside theirs.
+
+| mandates table, 390 px | plain cards | whole-table `prose` | `prose` on Key dates |
+|---|---|---|---|
+| sum of the 93 cards | 33,903 px | 36,306 px | 30,185 px |
+| tallest card | 602 px | 546 px | 494 px |
+| Germany's card | 265 px | 330 px | 246 px |
+
+At 1,280 px nothing changes (12,165 px either way).
+
+The same pass found the page miscounting itself: the opening line said "Seventy-six
+countries" and the search description said 88, while the table held 93. Each number was
+right when it was written, and nothing tied it to the table. A test now fails when any
+"N countries" on the page differs from the row count. Run notes:
+`docs/reports/polish-2026-11-27-mandates-key-dates.md`.

@@ -56,8 +56,8 @@ python3 prompts/redteam.py campaign --mutants 8 --record prompts/runs/<your reco
 
 With no `--target`, the tool picks a random file that some test suite guards,
 redrawing past suites slower than 20 s (`--probe N` changes that, 0 turns it off)
-(`redteam.py targets` lists them; about 95% are under `ventures/`, so
-`--under platform` aims the draw at the CI and tooling code, `--under ventures/<slug>` at one product (a file or a name prefix such as `ventures/<slug>/salestax` also works), and `--fresh` skips files an earlier campaign mutated; add `--probe 20` to print each listed file's suite time, or ">20s (too slow)", before you commit to one). Pass `--target` (it skips the probe: check the file with `targets --probe 20` first, since a 300 s baseline timeout wasted 5 min on 2026-10-29) to aim at a file that just
+(`redteam.py targets` lists them; a pnpm venture's app files join only after `pnpm install --frozen-lockfile` in the venture, about 6 s, and `targets` prints how many it is missing; about 95% are under `ventures/`, so
+`--under platform` aims the draw at the CI and tooling code, `--under ventures/<slug>` at one product (a file or a name prefix such as `ventures/<slug>/salestax` also works), and `--fresh` skips files an earlier campaign mutated; add `--probe 20` to print each listed file's suite time, or ">20s (too slow)", before you commit to one; a plain-JS venture file runs only the suites that reach it through imports or file reads, so a big venture such as residential-takeoff no longer probes as all too slow). Pass `--target` (it skips the probe: check the file with `targets --target <file> --probe 20` first, since a 300 s baseline timeout wasted 5 min on 2026-10-29) to aim at a file that just
 changed on `main` (`git log --since=3.days --name-only origin/main`) or that
 users rely on most. The campaign prints the baseline time and an estimate; run two or
 three campaigns if each takes under a minute, and for a slow suite (anything over ~20 s per mutant, since a campaign runs
@@ -91,7 +91,7 @@ record: `{"file", "issue", "patched": false}`.
 
 ## 3. Blue: triage, guard, patch
 
-For every mutant with `"caught": false` (in the record at `redteam.campaigns[N].mutants`), set `triage`:
+For every mutant with `"caught": false` (each campaign ends by listing them as `ESCAPED` lines, then the whole record's count; they live in the record at `redteam.campaigns[N].mutants`), set `triage`:
 
 - `"equivalent"`: the mutant cannot change behaviour a user can see, such as
   dead code, an unreachable branch or a log line. Say why in `note`. Be strict.
@@ -118,8 +118,8 @@ yet.
 
 `rerun` finds each mutated line by its text, and follows one that a fix only
 re-indented or moved (a try block, a helper), so run it before any refactor
-that rewrites those lines. A line it reports as `line changed` is triaged by
-hand: re-apply the mutant to the new code, set `caught_after_fix` from what
+that rewrites those lines. Each mutant it could not settle is printed as a
+`TRIAGE BY HAND` line (`line changed`, say), and is triaged by hand: re-apply the mutant to the new code, set `caught_after_fix` from what
 the suite did, and say so in `note`.
 
 Fix what you find even when it reaches past the target: a sweep across many
@@ -153,8 +153,8 @@ blue team run"). In rough order of preference:
   a test, then fix it.
 - **Turn the defect you just fixed into a check**, a lint under `platform/ci/`
   or a test over every file of that kind, so the next copy fails CI instead
-  of waiting for a red-team run to find it (2026-11-03: the dead-host guard in
-  `platform/ci/test_no_dead_pages_base.py`).
+  of waiting for a red-team run. A new `platform/ci/test_*.py` or `check_*.py`
+  needs no workflow edit: `unwired_checks.py` (via `ventures-tests.yml`) runs it.
 - **Dogfood our own security products on this repository.** `ventures/`
   ships checkers for workflow injection, secret leaks, pinned actions, Docker
   build secrets, cookie flags and more. `.github/workflows/workflow-self-audit.yml`

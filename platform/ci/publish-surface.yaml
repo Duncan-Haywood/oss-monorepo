@@ -71,6 +71,9 @@ workflows:
 - workflow: ci-profile-ci.yml
   classification: none
   publishes: []
+- workflow: cmmc-ci.yml
+  classification: none
+  publishes: []
 - workflow: coverage-drop-check-ci.yml
   classification: none
   publishes: []
@@ -128,6 +131,9 @@ workflows:
 - workflow: einvoice-preflight-ci.yml
   classification: none
   publishes: []
+- workflow: einvoice-pro-ci.yml
+  classification: none
+  publishes: []
 - workflow: error-rate-disclosure-ci.yml
   classification: none
   publishes: []
@@ -147,6 +153,9 @@ workflows:
   classification: none
   publishes: []
 - workflow: ig-media-pipeline-ci.yml
+  classification: none
+  publishes: []
+- workflow: jobshop-quote-ci.yml
   classification: none
   publishes: []
 - workflow: jwt-verification-misuse-check-ci.yml
@@ -200,6 +209,9 @@ workflows:
 - workflow: pages.yml
   classification: none
   publishes: []
+- workflow: payapps-ci.yml
+  classification: none
+  publishes: []
 - workflow: photo-editing-ci.yml
   classification: none
   publishes: []
@@ -213,6 +225,9 @@ workflows:
   classification: none
   publishes: []
 - workflow: portfolio-validate.yml
+  classification: none
+  publishes: []
+- workflow: price-claims-ci.yml
   classification: none
   publishes: []
 - workflow: print-atelier-ci.yml
@@ -251,6 +266,13 @@ workflows:
 - workflow: priv-cloudflare-email.yml
   classification: none
   publishes: []
+- workflow: priv-cmmc-deploy.yml
+  classification: gated
+  publishes:
+  - job: deploy
+    step: runs 'wrangler deploy'
+    gates:
+    - ${{ github.ref == 'refs/heads/main' }}
 - workflow: priv-codeql.yml
   classification: none
   publishes: []
@@ -327,6 +349,13 @@ workflows:
     step: runs 'wrangler deploy'
     gates:
     - ${{ needs.gate.outputs.ready == 'true' }}
+- workflow: priv-einvoice-pro-deploy.yml
+  classification: dispatch
+  publishes:
+  - job: deploy
+    step: runs 'wrangler deploy'
+    gates:
+    - ${{ github.ref == 'refs/heads/main' }}
 - workflow: priv-email-deploy.yml
   classification: gated
   publishes:
@@ -334,9 +363,26 @@ workflows:
     step: runs 'wrangler deploy'
     gates:
     - ${{ needs.gate.outputs.ready == 'true' }}
+- workflow: priv-jobshop-quote-deploy.yml
+  classification: gated
+  publishes:
+  - job: deploy
+    step: runs 'wrangler deploy'
+    gates:
+    - ${{ github.ref == 'refs/heads/main' }}
 - workflow: priv-opencode-high-throughput.yml
   classification: none
   publishes: []
+- workflow: priv-paddle-key-check.yml
+  classification: none
+  publishes: []
+- workflow: priv-payapps-deploy.yml
+  classification: gated
+  publishes:
+  - job: deploy
+    step: runs 'wrangler deploy'
+    gates:
+    - ${{ github.ref == 'refs/heads/main' }}
 - workflow: priv-portfolio-pages.yml
   classification: gated
   publishes:
@@ -387,6 +433,16 @@ workflows:
 - workflow: priv-security-gate.yml
   classification: none
   publishes: []
+- workflow: priv-security-scan-repo.yml
+  classification: none
+  publishes: []
+- workflow: priv-seller-books-deploy.yml
+  classification: gated
+  publishes:
+  - job: deploy
+    step: runs 'wrangler deploy'
+    gates:
+    - ${{ github.ref == 'refs/heads/main' }}
 - workflow: priv-site-usage-pull.yml
   classification: none
   publishes: []
@@ -438,6 +494,9 @@ workflows:
 - workflow: secrets-inventory-ci.yml
   classification: none
   publishes: []
+- workflow: seller-books-ci.yml
+  classification: none
+  publishes: []
 - workflow: shed-designer-browser.yml
   classification: none
   publishes: []
@@ -475,5 +534,8 @@ workflows:
   classification: none
   publishes: []
 - workflow: world-clock-widget-ci.yml
+  classification: none
+  publishes: []
+- workflow: yaml-values-ci.yml
   classification: none
   publishes: []

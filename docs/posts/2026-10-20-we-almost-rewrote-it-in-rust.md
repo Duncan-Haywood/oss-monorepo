@@ -311,13 +311,147 @@ reads in 18 ms instead of 45 ms, 16,000 in 66 ms instead of 158 ms, every
 field identical. Notes:
 [`docs/history/drawing-review-perf-2026-11-27-notes-cleaned-once.md`](/docs/history/drawing-review-perf-2026-11-27-notes-cleaned-once.md).
 
+## Same day: a regular expression that tried every letter
+
+Every venture pull request runs a lint that looks for a choice looked up in
+an object by the user's own text (`MAP[input.key]`, where "constructor"
+finds the object's prototype instead of nothing). It read 57 MB of tool code
+with a pattern that began "a word boundary, then a capital letter", and
+Python's regular-expression engine has no shortcut for that: it tried every
+one of the 57 million positions. Starting the search from text that is
+always there, the word `const` and each file's own map names found with a
+plain string search, gives the same 413 findings in 0.18 s instead of 0.96 s,
+and the whole command takes 0.73 s instead of 1.6. In the same job, the test
+runner checked its child process on a fixed 0.2 s tick, so every suite
+waited up to a fifth of a second after it had finished. Waiting on the
+process itself took the runner's own unit tests from 17.0 s to 12.5 s.
+Notes:
+[`docs/history/ci-perf-2026-11-27-runner-poll-and-lookup-scan.md`](/docs/history/ci-perf-2026-11-27-runner-poll-and-lookup-scan.md).
+
+## Same day: a schedule checker preloaded seven tools nobody had pressed
+
+The [XER schedule checker](/xer-schedule-check/) opens a Primavera P6 file
+and runs the DCMA 14-point check the moment it loads. Below that sit a dozen
+more tools: a Microsoft Project export, a collapsed as-built delay analysis,
+a look-ahead, a monthly narrative, and a windows analysis across many
+updates. Seven of those modules only ever ran after their own button was
+pressed, yet the page imported them up front, and the site build preloads
+every static import. Loading them on the first press instead cut the first
+visit from 221 kB to 155 kB of compressed modules (37 to 28 requests), and
+the time until the page can be used from 1,941 ms to 1,556 ms on a slow
+phone connection (150 ms round trip, 1.6 Mbit/s, CPU 4x slower, median of 7,
+old and new page interleaved). Every button gives the same files as before.
+Notes:
+[`docs/history/xer-schedule-check-page-perf-2026-11-27.md`](/docs/history/xer-schedule-check-page-perf-2026-11-27.md).
+
+## Same day: a test suite loaded the same login library 87 times
+
+PayApps' integration tests run each of their 87 files inside a fresh
+Cloudflare Workers runtime, so every file loads the whole app again,
+including its login, validation, database and routing libraries. Those
+libraries ship as hundreds of small files, and loading them took about
+3.2 seconds per test file before a single test ran. One test setting
+tells the test runner to bundle them into a few files once per run, and
+every file then reuses that bundle. The suite went from 193-195 seconds to
+99-121 seconds on four cores, with the same 552 tests passing. Notes:
+[`docs/history/payapps-worker-tests-perf-2026-11-27.md`](/docs/history/payapps-worker-tests-perf-2026-11-27.md).
+
+## Same day: the sign-up page downloaded the whole app
+
+PayApps' web app has 25 pages: pay applications, cash, estimates, certified
+payroll, insurance and so on. The page a new visitor sees first is the
+sign-in page, yet the app shipped all 25 as one 1.4 MB script (399 kB
+compressed), because its route table imported every page up front. Loading
+each signed-in page on its first visit instead cut the sign-in page to 114 kB
+compressed, and the time until "Sign in" appears from 2,982 ms to 1,407 ms
+on a slow phone connection (150 ms round trip, 1.6 Mbit/s, CPU 4x slower,
+median of 7, old and new interleaved). Every page still renders the same;
+it just arrives when it is opened. Notes:
+[`docs/history/payapps-app-first-load-perf-2026-11-27.md`](/docs/history/payapps-app-first-load-perf-2026-11-27.md).
+
+## 2026-11-28: a cold server built an encryption table nobody asked for
+
+PayApps' server is a Cloudflare Worker: each new copy of it loads the whole
+2.7 MB program before it answers its first request, and a small app with few
+users meets many fresh copies. Cloudflare's own startup check put that load at
+68 ms of CPU. A finer profile in Node said two statements were a third of the
+time spent running the program's top level: one built a dollar formatter, and
+one worked out the AES decryption tables (for reading password-restricted
+PDFs) by trial and error, about 33,000 multiplications. Most requests do neither. Building both
+on first use took the startup check to 52 ms (median of 7 runs each), and the
+same 1,599 unit tests pass, including the ones that check decryption against
+Node's own AES. Notes:
+[`docs/history/payapps-worker-cold-start-perf-2026-11-28.md`](/docs/history/payapps-worker-cold-start-perf-2026-11-28.md).
+
+## Same day: this time, the rewrite was the answer (someone else's)
+
+Before every PayApps change is merged, the TypeScript compiler checks its
+180,000 lines of code against 620,000 lines of library type definitions.
+That took 25 seconds. A trace showed no slow spot to fix: 739 files at about
+30 ms each, all on one CPU core. This is the one case in this post where the
+time really was a big, already-lean workload running in a slow runtime.
+Microsoft had already done the rewrite: TypeScript 7, the same compiler
+ported to Go, has been the stable release since July. Moving to it took the
+check from 24.6 s to 4.7 s. The only config change was dropping one removed
+setting. "Same answers" was tested, not assumed. A script planted one type
+error in each of 60 random files, four times over. Both compilers reported
+the same 252 errors at the same line, column and error code. Notes:
+[`docs/history/payapps-typecheck-perf-2026-11-28.md`](/docs/history/payapps-typecheck-perf-2026-11-28.md).
+
+## 2026-11-29: a drilled plate ran a quoting server out of memory
+
+JobShop Quote measures a customer's STEP file on upload, in a server with
+128 MB of memory. A test plate with 196 holes, a 0.4 MB file, ran out.
+The profile was half garbage collection, and the heap held 1.2 GB for a
+3 MB plate. Each circle is traced at 1,440 points, and each point was a
+small JavaScript object costing about 106 bytes. Storing the points packed,
+24 bytes each, and computing them without throwaway objects took the heap to
+82 MB. A 1,600-hole plate went from 6 s to 2.4 s and now fits in 128 MB.
+Same answers was tested, not assumed: old and new code gave byte-identical
+results on 305 files. Notes:
+[`docs/history/cad-features-step-perf-2026-11-29.md`](/docs/history/cad-features-step-perf-2026-11-29.md).
+
+## 2026-11-30: three hashes and a curve, written for the browser
+
+The e-invoice checker verifies Saudi (ZATCA) signatures, Hungarian invoice
+hashes and Polish character rules in the visitor's browser, with no library,
+so its SHA-256, SHA3-512 and secp256k1 code is hand-written JavaScript. An
+earlier pass looked only at per-file times, saw 300 small test files, and
+called the suite flat. Profiling the slowest files showed three hot loops.
+SHA3 held each 64-bit lane as a BigInt. Moving it to two 32-bit integers made
+it 14 times faster, 1.3 s down to 0.1 s per MB. SHA-256 copied its state with
+array destructuring per block; plain local variables made it 3 times faster.
+The signature check now uses cheaper point formulas, which made it 1.6 times
+faster. And a Polish rule compared every character of a file of up to 3 MB
+against 18 ranges. One regular expression now proves most files clean first.
+The three test files went from 3.4 s to 1.8 s. Same answers was checked:
+every hash against node:crypto, 4,800 fuzzed Polish files, and ZATCA's 45
+signed samples, with findings identical before and after. Notes:
+[`docs/history/einvoice-pro-tests-perf-2026-11-30.md`](/docs/history/einvoice-pro-tests-perf-2026-11-30.md).
+
+## 2026-12-01: a check that cloned 45,000 files to read one per folder
+
+One CI check makes sure every tool page on the site is linked from at least
+one related tool. It reads each product's front page, about 1,400 small
+files. Its checkout still pulled 45,629 files, because the folder list
+included every product's tests, data and app code. Tracing which files the
+check opens showed exactly what it needs: the front page, plus a few files
+that say whether a product is a server or a command-line tool. Checking out
+only those cut the clone from 35 s to 6 s (5,227 files). The check's full
+output (all 1,440 tools and every link between them) came out byte-identical.
+A new test fails if the code starts looking for a file the checkout leaves
+out, so the shortcut cannot quietly skip a tool. Notes:
+[`docs/history/ci-perf-2026-12-01-sibling-links-sparse.md`](/docs/history/ci-perf-2026-12-01-sibling-links-sparse.md).
+
 ## The general lesson
 
 "Rewrite it in Rust" assumes the time goes into your own code, running
 slowly. Here the hot code was already native, and it was simply being asked
 for more work than it needed to do. A profiler showed that in one command.
 Before choosing a language, find out where the seconds actually go. Often the
-fix is changing one setting.
+fix is changing one setting. And when the profile really does show lean
+work in a slow runtime, check whether someone has already written the fast
+version before writing your own.
 
 *An AI coding agent (a Claude session) did this work and wrote this post,
 working in this repository at the owner's request. Times are from one cloud

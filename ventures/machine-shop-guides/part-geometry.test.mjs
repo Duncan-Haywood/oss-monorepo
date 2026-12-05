@@ -286,3 +286,19 @@ test("a file with no triangles or non-finite coordinates is refused, not read as
   const step = "ISO-10303-21;\nHEADER;\nENDSEC;\nDATA;\n#1=CARTESIAN_POINT('',(1.,2.,3.));\n#2=CARTESIAN_POINT('',(1.E400,2.,3.));\nENDSEC;\nEND-ISO-10303-21;\n";
   assert.throws(() => readPart(enc(step), "a.step"), /not a finite number/);
 });
+
+// Red team, 2026-11-30: an unterminated .ENUM made indexOf return -1, the reader jumped back to the
+// start, and `DATA;)#1=A(.X);` re-read entity #1 forever (a hung tab). The child process gives the
+// synchronous loop a deadline that node:test's own timeout cannot.
+test("a malformed STEP file is refused, never read forever", async () => {
+  const { spawnSync } = await import("node:child_process");
+  const url = new URL("./part-geometry.mjs", import.meta.url).href;
+  for (const bad of ["DATA;)#1=A(.X);", 'DATA;)#1=A("0F);', "DATA;\n#1=A(.X);"]) {
+    const code = `import { parseStep } from ${JSON.stringify(url)};
+      try { parseStep(${JSON.stringify(bad)}); process.stdout.write("read"); }
+      catch (e) { process.stdout.write("refused"); }`;
+    const r = spawnSync(process.execPath, ["--input-type=module", "-e", code], { encoding: "utf8", timeout: 5000 });
+    assert.equal(r.error, undefined, `parseStep did not finish on ${JSON.stringify(bad)}`);
+    assert.equal(r.stdout, "refused", bad);
+  }
+});

@@ -4,6 +4,7 @@ seo_title: "Floor joist and subfloor calculator: joists, blocking and sheets"
 date: 2026-11-06
 tags: [wall-framing-takeoff, construction, framing]
 description: "A browser page that lays out floor joists, rim, blocking and subfloor sheets from a floor size, joist size and spacing."
+folded_into: writing/floor-framing-takeoff-joists-rim-blocking-stairwell-and-subfloor/
 ---
 
 Floor framing is a lumber order people still count on the back of an envelope: how many joists, how long, how many sheets of subfloor, and what goes in the dumpster. The floor engine inside wall-framing-takeoff already did this for the whole-house takeoff; this page puts it on its own.

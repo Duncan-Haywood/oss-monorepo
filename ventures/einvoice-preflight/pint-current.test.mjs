@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { runPlain, plainAvailable } from "./plain-node.mjs";
 import { matchingProfile } from "./schematron-core.mjs";
-import { slackTest, splitTop } from "./plain-schematron.mjs";
+import { slackTest, splitTop, unwrapBrackets } from "./plain-schematron.mjs";
 import { preflightDocuments } from "./report.mjs";
 import { expectedLineNet } from "./linenet.mjs";
 import { inspectHeaderAdjustments } from "./adjustment.mjs";
@@ -73,6 +73,11 @@ test("slackTest loosens equalities inside top-level or/and chains only", () => {
   assert.equal(slackTest("a and b = c"), "(a) and (abs((b ) - ( c)) lt 0.0000001)");
   assert.equal(slackTest("not(a) or exists(b)"), null, "nothing to loosen");
   assert.equal(slackTest("a = b"), "abs((a ) - ( b)) lt 0.0000001", "the plain equality is unchanged");
+  // CII BR-CO-16's shape: each disjunct in its own brackets (2026-12-01, rundung-bench.mjs).
+  assert.equal(slackTest("(a = b) or ((a = b + c) and not(d))"), "((abs((a ) - ( b)) lt 0.0000001)) or ((((abs((a ) - ( b + c)) lt 0.0000001)) and (not(d))))");
+  assert.equal(unwrapBrackets("(a) or (b)"), null, "two bracket groups are not one");
+  assert.equal(unwrapBrackets("not(a = b)"), null, "a function call's brackets are not bare");
+  assert.equal(slackTest("not(a = b)"), null, "an equality under not() is never loosened");
 });
 
 test("under PINT the EU conventions for BIC, payment means and exemption reasons step aside", { skip }, async () => {

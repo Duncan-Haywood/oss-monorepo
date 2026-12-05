@@ -1,0 +1,416 @@
+{
+  "id": "BG-152",
+  "name": "Channel-quilted pebbled flap bag",
+  "category": "bag",
+  "occasion": [
+    "day",
+    "evening",
+    "work"
+  ],
+  "description": "Medium shoulder flap bag in baby-pink pebbled calf, channel-quilted in horizontal 2.5 cm ribs. A single flap with a gently curved front edge closes with an original pill-shaped toggle bar. The strap is a light-gold curb chain with a flat leather shoulder pad and can be worn single or doubled.",
+  "design_details": [
+    "Body 25 cm wide x 16 cm high x 7 cm deep, rectangular with 1.5 cm radius base corners, side gussets",
+    "Horizontal channel quilting: parallel stitch lines every 2.5 cm across flap and front, over 5 mm foam, giving soft rounded ribs (no diamond quilting)",
+    "Single flap to two-thirds of the height, front edge a shallow downward curve (1.5 cm dip at centre)",
+    "Pill-shaped toggle closure: 4.4 x 1.4 cm rounded plate on the front with a 2 cm sprung bar that turns 90 degrees through a matching slot in the flap",
+    "Strap: 8 mm light-gold curb chain, 105 cm, through grommeted eyelets at the top of each side, with a separate 22 x 2.8 cm leather shoulder pad that slides on the chain",
+    "Back: open half-moon slip pocket the full width, channel-quilted in the same rib",
+    "Interior: one zip pocket on the back wall and one open slip pocket on the front wall; grosgrain or lambskin lining"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M52 200 L248 200 L248 318 Q248 332 234 332 L66 332 Q52 332 52 318 Z\" fill=\"#fff\"/><path d=\"M55 304 L245 304\" stroke-dasharray=\"3 2.5\" stroke-width=\"0.9\"/><path d=\"M55 318 L245 318\" stroke-dasharray=\"3 2.5\" stroke-width=\"0.9\"/><path d=\"M50 198 L250 198 L250 280 Q150 300 50 280 Z\" fill=\"#fff\"/><path d=\"M54 214 L246 214\" stroke-dasharray=\"3 2.5\" stroke-width=\"0.9\"/><path d=\"M54 230 L246 230\" stroke-dasharray=\"3 2.5\" stroke-width=\"0.9\"/><path d=\"M54 246 L246 246\" stroke-dasharray=\"3 2.5\" stroke-width=\"0.9\"/><path d=\"M54 262 L246 262\" stroke-dasharray=\"3 2.5\" stroke-width=\"0.9\"/><path d=\"M54 278 L246 278\" stroke-dasharray=\"3 2.5\" stroke-width=\"0.9\"/><ellipse cx=\"62\" cy=\"194.8\" rx=\"7\" ry=\"4.5\" transform=\"rotate(-69 62 194.8)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"66\" cy=\"184.4\" rx=\"7\" ry=\"2\" transform=\"rotate(-69 66 184.4)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"70\" cy=\"174\" rx=\"7\" ry=\"4.5\" transform=\"rotate(-69 70 174)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"74\" cy=\"163.6\" rx=\"7\" ry=\"2\" transform=\"rotate(-69 74 163.6)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"78\" cy=\"153.2\" rx=\"7\" ry=\"4.5\" transform=\"rotate(-69 78 153.2)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"82\" cy=\"142.8\" rx=\"7\" ry=\"2\" transform=\"rotate(-69 82 142.8)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"86\" cy=\"132.4\" rx=\"7\" ry=\"4.5\" transform=\"rotate(-69 86 132.4)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"90\" cy=\"122\" rx=\"7\" ry=\"2\" transform=\"rotate(-69 90 122)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"94\" cy=\"111.6\" rx=\"7\" ry=\"4.5\" transform=\"rotate(-69 94 111.6)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"98\" cy=\"101.2\" rx=\"7\" ry=\"2\" transform=\"rotate(-69 98 101.2)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"238\" cy=\"194.8\" rx=\"7\" ry=\"4.5\" transform=\"rotate(-111 238 194.8)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"234\" cy=\"184.4\" rx=\"7\" ry=\"2\" transform=\"rotate(-111 234 184.4)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"230\" cy=\"174\" rx=\"7\" ry=\"4.5\" transform=\"rotate(-111 230 174)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"226\" cy=\"163.6\" rx=\"7\" ry=\"2\" transform=\"rotate(-111 226 163.6)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"222\" cy=\"153.2\" rx=\"7\" ry=\"4.5\" transform=\"rotate(-111 222 153.2)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"218\" cy=\"142.8\" rx=\"7\" ry=\"2\" transform=\"rotate(-111 218 142.8)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"214\" cy=\"132.4\" rx=\"7\" ry=\"4.5\" transform=\"rotate(-111 214 132.4)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"210\" cy=\"122\" rx=\"7\" ry=\"2\" transform=\"rotate(-111 210 122)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"206\" cy=\"111.6\" rx=\"7\" ry=\"4.5\" transform=\"rotate(-111 206 111.6)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"202\" cy=\"101.2\" rx=\"7\" ry=\"2\" transform=\"rotate(-111 202 101.2)\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M98 100 C120 70 180 70 202 100 L196 108 C176 82 124 82 104 108 Z\" fill=\"#fff\"/><path d=\"M104 100 C124 78 176 78 196 100\" stroke-dasharray=\"2.5 2\" stroke-width=\"0.8\"/><circle cx=\"60\" cy=\"200\" r=\"4\" fill=\"#fff\"/><circle cx=\"240\" cy=\"200\" r=\"4\" fill=\"#fff\"/><rect x=\"128\" y=\"283\" width=\"44\" height=\"14\" rx=\"7\" fill=\"#fff\"/><path d=\"M140 290 L160 290\" stroke-width=\"2.2\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M52 200 L248 200 L248 318 Q248 332 234 332 L66 332 Q52 332 52 318 Z\" fill=\"#fff\"/><path d=\"M55 216 L245 216\" stroke-dasharray=\"3 2.5\" stroke-width=\"0.9\"/><path d=\"M55 232 L245 232\" stroke-dasharray=\"3 2.5\" stroke-width=\"0.9\"/><path d=\"M55 248 L245 248\" stroke-dasharray=\"3 2.5\" stroke-width=\"0.9\"/><path d=\"M55 264 L245 264\" stroke-dasharray=\"3 2.5\" stroke-width=\"0.9\"/><path d=\"M55 280 L245 280\" stroke-dasharray=\"3 2.5\" stroke-width=\"0.9\"/><path d=\"M55 296 L245 296\" stroke-dasharray=\"3 2.5\" stroke-width=\"0.9\"/><path d=\"M55 312 L245 312\" stroke-dasharray=\"3 2.5\" stroke-width=\"0.9\"/><path d=\"M55 328 L245 328\" stroke-dasharray=\"3 2.5\" stroke-width=\"0.9\"/><path d=\"M70 222 Q150 238 230 222 L230 316 Q230 322 224 322 L76 322 Q70 322 70 316 Z\" fill=\"#fff\"/><path d=\"M73 227 Q150 243 227 227\" stroke-dasharray=\"3 2.5\" stroke-width=\"0.9\"/><path d=\"M73 260 L227 260\" stroke-dasharray=\"3 2.5\" stroke-width=\"0.9\"/><path d=\"M73 276 L227 276\" stroke-dasharray=\"3 2.5\" stroke-width=\"0.9\"/><path d=\"M73 292 L227 292\" stroke-dasharray=\"3 2.5\" stroke-width=\"0.9\"/><path d=\"M73 308 L227 308\" stroke-dasharray=\"3 2.5\" stroke-width=\"0.9\"/><path d=\"M50 192 L250 192 L250 202 L50 202 Z\" fill=\"#fff\"/><ellipse cx=\"62\" cy=\"194.8\" rx=\"7\" ry=\"4.5\" transform=\"rotate(-69 62 194.8)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"66\" cy=\"184.4\" rx=\"7\" ry=\"2\" transform=\"rotate(-69 66 184.4)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"70\" cy=\"174\" rx=\"7\" ry=\"4.5\" transform=\"rotate(-69 70 174)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"74\" cy=\"163.6\" rx=\"7\" ry=\"2\" transform=\"rotate(-69 74 163.6)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"78\" cy=\"153.2\" rx=\"7\" ry=\"4.5\" transform=\"rotate(-69 78 153.2)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"82\" cy=\"142.8\" rx=\"7\" ry=\"2\" transform=\"rotate(-69 82 142.8)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"86\" cy=\"132.4\" rx=\"7\" ry=\"4.5\" transform=\"rotate(-69 86 132.4)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"90\" cy=\"122\" rx=\"7\" ry=\"2\" transform=\"rotate(-69 90 122)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"94\" cy=\"111.6\" rx=\"7\" ry=\"4.5\" transform=\"rotate(-69 94 111.6)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"98\" cy=\"101.2\" rx=\"7\" ry=\"2\" transform=\"rotate(-69 98 101.2)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"238\" cy=\"194.8\" rx=\"7\" ry=\"4.5\" transform=\"rotate(-111 238 194.8)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"234\" cy=\"184.4\" rx=\"7\" ry=\"2\" transform=\"rotate(-111 234 184.4)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"230\" cy=\"174\" rx=\"7\" ry=\"4.5\" transform=\"rotate(-111 230 174)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"226\" cy=\"163.6\" rx=\"7\" ry=\"2\" transform=\"rotate(-111 226 163.6)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"222\" cy=\"153.2\" rx=\"7\" ry=\"4.5\" transform=\"rotate(-111 222 153.2)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"218\" cy=\"142.8\" rx=\"7\" ry=\"2\" transform=\"rotate(-111 218 142.8)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"214\" cy=\"132.4\" rx=\"7\" ry=\"4.5\" transform=\"rotate(-111 214 132.4)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"210\" cy=\"122\" rx=\"7\" ry=\"2\" transform=\"rotate(-111 210 122)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"206\" cy=\"111.6\" rx=\"7\" ry=\"4.5\" transform=\"rotate(-111 206 111.6)\" fill=\"#fff\" stroke-width=\"1.2\"/><ellipse cx=\"202\" cy=\"101.2\" rx=\"7\" ry=\"2\" transform=\"rotate(-111 202 101.2)\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M98 100 C120 70 180 70 202 100 L196 108 C176 82 124 82 104 108 Z\" fill=\"#fff\"/><path d=\"M104 100 C124 78 176 78 196 100\" stroke-dasharray=\"2.5 2\" stroke-width=\"0.8\"/><circle cx=\"60\" cy=\"200\" r=\"4\" fill=\"#fff\"/><circle cx=\"240\" cy=\"200\" r=\"4\" fill=\"#fff\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><rect x=\"40\" y=\"120\" width=\"220\" height=\"110\" rx=\"12\" fill=\"#fff\"/><path d=\"M40 175 L260 175\" stroke-width=\"0.8\"/><rect x=\"70\" y=\"145\" width=\"160\" height=\"60\" rx=\"30\" fill=\"#fff\"/><rect x=\"96\" y=\"166\" width=\"108\" height=\"18\" rx=\"9\" fill=\"#fff\"/><circle cx=\"84\" cy=\"175\" r=\"4\"/><circle cx=\"216\" cy=\"175\" r=\"4\"/><rect x=\"110\" y=\"250\" width=\"80\" height=\"34\" rx=\"6\" fill=\"#fff\"/><rect x=\"126\" y=\"260\" width=\"48\" height=\"14\" rx=\"7\"/><path d=\"M110 300 L190 300\" stroke-dasharray=\"3 2.5\" stroke-width=\"0.9\"/></svg>"
+  },
+  "base_size": "ONE",
+  "size_range": [
+    "ONE"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Pebbled (grained) calf, baby pink",
+      "composition": "Bovine leather, chrome or combination tan, embossed grain",
+      "weight": "1.0-1.2 mm",
+      "consumption": 6.0,
+      "unit": "sq_ft",
+      "est_cost_per_unit": [
+        7,
+        15
+      ],
+      "alternatives": [
+        "Smooth lambskin 0.7 mm (softer, scratches more easily)",
+        "Goat leather (lighter grain)"
+      ],
+      "notes": "Quilting takes up ~10% in height, cut quilted panels oversize and trim after stitching. Includes 25% cutting waste."
+    },
+    {
+      "role": "quilting wadding",
+      "name": "PE or PU foam",
+      "composition": "Polyurethane foam",
+      "weight": "5 mm",
+      "consumption": 0.3,
+      "unit": "m",
+      "est_cost_per_unit": [
+        4,
+        10
+      ]
+    },
+    {
+      "role": "stiffener",
+      "name": "Bag board",
+      "composition": "Cellulose/latex fibreboard",
+      "weight": "1.2 mm",
+      "consumption": 0.2,
+      "unit": "m",
+      "est_cost_per_unit": [
+        6,
+        14
+      ],
+      "notes": "Base and flap edge only; quilted walls stay soft."
+    },
+    {
+      "role": "lining",
+      "name": "Lambskin lining, pale pink",
+      "composition": "Lamb leather",
+      "weight": "0.5 mm",
+      "consumption": 4.0,
+      "unit": "sq_ft",
+      "est_cost_per_unit": [
+        5,
+        10
+      ],
+      "alternatives": [
+        "Cotton-viscose grosgrain 0.4 m (cheaper)"
+      ]
+    }
+  ],
+  "trims": [
+    {
+      "name": "Curb chain",
+      "spec": "8 mm flat curb chain, brass, light-gold plated, 105 cm",
+      "qty": 1,
+      "placement": "Strap",
+      "est_cost_each": [
+        10,
+        35
+      ]
+    },
+    {
+      "name": "Eyelets/grommets",
+      "spec": "Oval 12 x 8 mm brass grommets, light gold, with backing washer",
+      "qty": 2,
+      "placement": "Top of each side gusset",
+      "est_cost_each": [
+        0.5,
+        3
+      ]
+    },
+    {
+      "name": "Toggle closure",
+      "spec": "Pill-shaped plate 44 x 14 mm with sprung turning bar 20 mm, matching slotted flap plate; brass, light gold; sampled to our drawing",
+      "qty": 1,
+      "placement": "Front and flap",
+      "est_cost_each": [
+        8,
+        40
+      ]
+    },
+    {
+      "name": "Interior zip",
+      "spec": "#3 nylon coil zip, 16 cm, pink tape",
+      "qty": 1,
+      "placement": "Back wall pocket",
+      "est_cost_each": [
+        1,
+        4
+      ]
+    },
+    {
+      "name": "Edge paint",
+      "spec": "Water-based edge paint, colour matched to shell",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        4
+      ]
+    },
+    {
+      "name": "Bonded thread",
+      "spec": "Bonded nylon or polyester Tex 70-90 for seams and topstitch, colour matched",
+      "qty": 1,
+      "est_cost_each": [
+        2,
+        6
+      ]
+    },
+    {
+      "name": "Maker's label",
+      "spec": "Blind-debossed leather or woven label inside the lining, no external branding",
+      "qty": 1,
+      "placement": "Inside back wall, under the slip pocket",
+      "est_cost_each": [
+        0.5,
+        3
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Quilting",
+      "spec": "Shell over 5 mm foam and a thin cotton backing; parallel lines at 2.5 cm, 7 SPI, using a guide bar. Quilt before cutting the final panel outline."
+    },
+    {
+      "area": "Flap",
+      "spec": "Quilted outer bagged out to a lambskin facing with 1.2 mm board 2 cm deep along the curved edge; edges skived, turned and topstitched 3 mm. Toggle slot plate riveted through."
+    },
+    {
+      "area": "Body",
+      "spec": "Front, back and gussets assembled turned, with a 1.5 mm welt along gusset seams; base reinforced with board. Back pocket edge folded and topstitched before attaching."
+    },
+    {
+      "area": "Toggle",
+      "spec": "Front plate mounted with prongs through the shell and a backing washer under the lining, positioned so the flap edge sits 1 cm below the slot."
+    },
+    {
+      "area": "Strap",
+      "spec": "Grommets set 1.5 cm below the top of each gusset over a leather reinforcement patch; chain threaded and closed with a soldered or screwed link; shoulder pad folded, glued and edge-stitched, sliding freely."
+    },
+    {
+      "area": "Lining",
+      "spec": "Lambskin lining with zip pocket and slip pocket, dropped in and glued/stitched along the top binding."
+    },
+    {
+      "area": "Edges",
+      "spec": "All raw edges sanded, painted in 3 coats and heat-creased."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Width",
+      "how": "Across the base, side to side",
+      "base": 25,
+      "tol": 0.5,
+      "grade": 0
+    },
+    {
+      "code": "B",
+      "name": "Height",
+      "how": "Base to top of body at centre back",
+      "base": 16,
+      "tol": 0.5,
+      "grade": 0
+    },
+    {
+      "code": "C",
+      "name": "Depth",
+      "how": "Across the base gusset",
+      "base": 7,
+      "tol": 0.3,
+      "grade": 0
+    },
+    {
+      "code": "D",
+      "name": "Flap depth",
+      "how": "Fold to lowest point of curved edge at centre",
+      "base": 11,
+      "tol": 0.4,
+      "grade": 0
+    },
+    {
+      "code": "E",
+      "name": "Strap length",
+      "how": "Total chain length grommet to grommet",
+      "base": 105,
+      "tol": 1.5,
+      "grade": 0
+    },
+    {
+      "code": "F",
+      "name": "Quilt channel width",
+      "how": "Between stitch lines, centre front",
+      "base": 2.5,
+      "tol": 0.2,
+      "grade": 0
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "size",
+      "label": "Size",
+      "default": "medium",
+      "choices": [
+        {
+          "id": "small",
+          "label": "Small (20 cm)",
+          "instructions": "Scale templates to 80% across and 85% in height; keep 2.5 cm channels (one fewer rib).",
+          "pom_delta": {
+            "A": -5,
+            "B": -2.5,
+            "C": -1,
+            "D": -2
+          },
+          "material_delta": -1.4,
+          "labour_delta_minutes": -60
+        },
+        {
+          "id": "medium",
+          "label": "Medium (base, 25 cm)"
+        },
+        {
+          "id": "large",
+          "label": "Large (30 cm)",
+          "instructions": "Scale to 120% across, 115% in height; add one rib; chain 115 cm.",
+          "pom_delta": {
+            "A": 5,
+            "B": 2.5,
+            "C": 1,
+            "D": 2,
+            "E": 10
+          },
+          "material_delta": 1.6,
+          "labour_delta_minutes": 60,
+          "cost_delta": [
+            2,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "channel",
+      "label": "Quilt channel",
+      "default": "standard",
+      "choices": [
+        {
+          "id": "standard",
+          "label": "2.5 cm ribs (base)"
+        },
+        {
+          "id": "fine",
+          "label": "1.5 cm fine ribs",
+          "instructions": "Stitch lines every 1.5 cm over 3 mm foam.",
+          "pom_delta": {
+            "F": -1
+          },
+          "labour_delta_minutes": 45
+        },
+        {
+          "id": "bold",
+          "label": "4 cm puffy ribs",
+          "instructions": "Stitch lines every 4 cm over 8 mm foam; add 8% shell length.",
+          "pom_delta": {
+            "F": 1.5
+          },
+          "material_delta": 0.5
+        }
+      ]
+    },
+    {
+      "id": "strap",
+      "label": "Strap",
+      "default": "chain_pad",
+      "choices": [
+        {
+          "id": "chain_pad",
+          "label": "Chain with sliding pad (base)"
+        },
+        {
+          "id": "chain_long",
+          "label": "Long crossbody chain 125 cm",
+          "pom_delta": {
+            "E": 20
+          },
+          "cost_delta": [
+            3,
+            8
+          ]
+        },
+        {
+          "id": "leather",
+          "label": "Flat leather strap 2 cm with chain ends",
+          "instructions": "Replace middle 80 cm of chain with an edge-painted leather strap riveted to 12 cm chain ends. Saves roughly USD 3-15 in trims (not modelled in cost_delta).",
+          "pom_delta": {
+            "E": 0
+          },
+          "material_delta": 0.6,
+          "labour_delta_minutes": 40
+        }
+      ]
+    },
+    {
+      "id": "hardware",
+      "label": "Hardware finish",
+      "default": "light_gold",
+      "choices": [
+        {
+          "id": "light_gold",
+          "label": "Light gold (base)"
+        },
+        {
+          "id": "silver",
+          "label": "Palladium/silver"
+        },
+        {
+          "id": "aged_gold",
+          "label": "Aged gold",
+          "cost_delta": [
+            2,
+            8
+          ]
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Baby pink (base)",
+    "Shell pink",
+    "Ivory",
+    "Black",
+    "Pale grey"
+  ],
+  "mtm_measurements": [
+    "Shoulder-to-hip drop for single and doubled strap",
+    "Height (to set crossbody chain length)",
+    "Items to fit (phone model, wallet size)"
+  ],
+  "labour_minutes": [
+    600,
+    960
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "A leather-goods workshop with a quilting guide or long-arm machine. Make a full card and calico mock-up to check flap drop and rib count. The toggle is a custom part: budget a sample round with a hardware maker or adapt a stock turn-bar from a findings supplier."
+    },
+    "mtm_factory": {
+      "notes": "Size and options only; fixed size per order. Factory must hold the quilting line straight across flap and front so ribs align when closed."
+    },
+    "bulk_factory": {
+      "notes": "Custom hardware moulds have their own MOQ; until then use a stock pill-shaped turn-bar. Check quilting alignment on 100% of units.",
+      "moq": [
+        50,
+        200
+      ]
+    }
+  },
+  "qc": [
+    "Ribs on flap and front align within 2 mm when the flap is closed",
+    "Toggle turns smoothly and holds with the bag held upside down, 300 g inside",
+    "Chain has no sharp edges; grommets show no tearing after 5 kg pull for 1 min",
+    "Edge paint smooth, no cracks at corners",
+    "No glue marks on the pebbled grain or lining",
+    "Dimensions within tolerance on POM A-F"
+  ],
+  "care": "Wipe with a dry soft cloth; use a neutral leather conditioner twice a year. Store stuffed, flap closed, chain inside the dust bag. Keep pale leather away from denim and direct sun.",
+  "labels": "Blind-debossed maker's stamp on the interior slip pocket; content and origin tag in the lining seam.",
+  "packaging": "Stuffed with tissue, chain wrapped in tissue inside the bag, cotton dust bag, rigid box.",
+  "inspiration": {
+    "source": "https://www.pinterest.com/pin/e1_AfqPShyEb9J7nL_I_MYipxUTMSEHnW01-4WaySMTbgKJO-FEBNnJ/ (purses-04.jpg)",
+    "ip_notes": "Pin shows a shelf of branded pink handbags, mostly diamond-quilted double-flap bags with interlocking-letter turnlocks and leather-interlaced chains (protected trade dress and logo). Most representative piece specified, redesigned: horizontal channel quilting instead of diamond quilting; single flap with a curved edge instead of a double flap with a straight edge; original pill-shaped toggle instead of a logo turnlock; plain curb chain with a separate sliding pad, not a leather-interlaced chain; no logo or monogram anywhere. Colour, size and shoulder-flap function kept."
+  },
+  "open_questions": [
+    "Toggle hardware: commission to our drawing or adapt a stock turn-bar; get a hardware maker's sample before the bag is cut.",
+    "Lambskin versus grosgrain lining (cost and weight)."
+  ]
+}

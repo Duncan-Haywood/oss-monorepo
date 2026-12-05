@@ -1,0 +1,420 @@
+{
+ "id": "BG-159",
+ "name": "Two-tone pink pebbled leather mini box bag with chain strap",
+ "category": "bag",
+ "occasion": [
+  "day",
+  "travel",
+  "cocktail"
+ ],
+ "description": "Mini east-west box bag in soft blush pebbled calf with a slightly deeper rose pebbled base panel, a straight top zip, two rolled top handles on rounded-square riveted tabs and a detachable leather shoulder strap threaded with a light-gold chain. Structured but light, with four base feet.",
+ "design_details": [
+  "Body 22 x 13 x 11 cm: near-rectangular front with 1.5 cm rounded top corners, flat base, separate rounded-rectangle end gussets",
+  "Straight full-width top zip set in a recessed 1 cm zip channel, two plain leather teardrop pulls",
+  "Two rolled handles, 1.4 cm round, 9 cm drop, attached by rounded-square tabs (3 x 2.4 cm) with two rivets each",
+  "Contrast rose pebbled base panel wrapping 3 cm up front, back and ends, seam topstitched",
+  "Detachable shoulder/crossbody strap: 1.8 cm blush leather, 110-125 cm adjustable, with an 8 mm light-gold cable chain woven through slots along the middle 40 cm",
+  "Rounded-rectangle D-rings on the end gussets; four 12 mm domed feet",
+  "No embossing, monogram or logo; plain pebbled grain"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M104 196 C104 120 196 120 196 196\" stroke-width=\"5\"/><path d=\"M104 196 C104 120 196 120 196 196\" stroke=\"#fff\" stroke-width=\"2.4\"/><path d=\"M56 196 C56 184 64 180 76 180 L224 180 C236 180 244 184 244 196 L246 296 C246 302 242 306 236 306 L64 306 C58 306 54 302 54 296 Z\" fill=\"#fff\" stroke-width=\"2\"/><path d=\"M61 198 C61 188 68 186 78 186 L222 186 C232 186 239 188 239 198 L240 294 C240 298 238 300 234 300 L66 300 C62 300 60 298 60 294 Z\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M66 180 L234 180\" stroke-width=\"1\"/><path d=\"M70 180 L230 180\" stroke-dasharray=\"1 2\" stroke-width=\"2.5\"/><path d=\"M76 180 L78 196 L72 196 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M224 180 L226 196 L220 196 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M54 272 L246 272\" stroke-width=\"1.5\"/><path d=\"M55 277 L245 277\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><circle cx=\"74\" cy=\"310\" r=\"3\" fill=\"#fff\" stroke-width=\"1.2\"/><circle cx=\"226\" cy=\"310\" r=\"3\" fill=\"#fff\" stroke-width=\"1.2\"/><rect x=\"92\" y=\"186\" width=\"24\" height=\"30\" rx=\"5\" fill=\"#fff\" stroke-width=\"1.4\"/><rect x=\"184\" y=\"186\" width=\"24\" height=\"30\" rx=\"5\" fill=\"#fff\" stroke-width=\"1.4\"/><rect x=\"95\" y=\"189\" width=\"18\" height=\"24\" rx=\"4\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><rect x=\"187\" y=\"189\" width=\"18\" height=\"24\" rx=\"4\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><circle cx=\"104\" cy=\"200\" r=\"2.6\" stroke-width=\"1\"/><circle cx=\"196\" cy=\"200\" r=\"2.6\" stroke-width=\"1\"/><circle cx=\"104\" cy=\"208\" r=\"2.6\" stroke-width=\"1\"/><circle cx=\"196\" cy=\"208\" r=\"2.6\" stroke-width=\"1\"/><rect x=\"40\" y=\"188\" width=\"14\" height=\"18\" rx=\"6\" fill=\"#fff\" stroke-width=\"1.3\"/><rect x=\"246\" y=\"188\" width=\"14\" height=\"18\" rx=\"6\" fill=\"#fff\" stroke-width=\"1.3\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M104 196 C104 120 196 120 196 196\" stroke-width=\"5\"/><path d=\"M104 196 C104 120 196 120 196 196\" stroke=\"#fff\" stroke-width=\"2.4\"/><path d=\"M56 196 C56 184 64 180 76 180 L224 180 C236 180 244 184 244 196 L246 296 C246 302 242 306 236 306 L64 306 C58 306 54 302 54 296 Z\" fill=\"#fff\" stroke-width=\"2\"/><path d=\"M61 198 C61 188 68 186 78 186 L222 186 C232 186 239 188 239 198 L240 294 C240 298 238 300 234 300 L66 300 C62 300 60 298 60 294 Z\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M66 180 L234 180\" stroke-width=\"1\"/><path d=\"M70 180 L230 180\" stroke-dasharray=\"1 2\" stroke-width=\"2.5\"/><path d=\"M76 180 L78 196 L72 196 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M224 180 L226 196 L220 196 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M54 272 L246 272\" stroke-width=\"1.5\"/><path d=\"M55 277 L245 277\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><circle cx=\"74\" cy=\"310\" r=\"3\" fill=\"#fff\" stroke-width=\"1.2\"/><circle cx=\"226\" cy=\"310\" r=\"3\" fill=\"#fff\" stroke-width=\"1.2\"/><rect x=\"92\" y=\"186\" width=\"24\" height=\"30\" rx=\"5\" fill=\"#fff\" stroke-width=\"1.4\"/><rect x=\"184\" y=\"186\" width=\"24\" height=\"30\" rx=\"5\" fill=\"#fff\" stroke-width=\"1.4\"/><rect x=\"95\" y=\"189\" width=\"18\" height=\"24\" rx=\"4\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><rect x=\"187\" y=\"189\" width=\"18\" height=\"24\" rx=\"4\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><circle cx=\"104\" cy=\"200\" r=\"2.6\" stroke-width=\"1\"/><circle cx=\"196\" cy=\"200\" r=\"2.6\" stroke-width=\"1\"/><circle cx=\"104\" cy=\"208\" r=\"2.6\" stroke-width=\"1\"/><circle cx=\"196\" cy=\"208\" r=\"2.6\" stroke-width=\"1\"/><rect x=\"40\" y=\"188\" width=\"14\" height=\"18\" rx=\"6\" fill=\"#fff\" stroke-width=\"1.3\"/><rect x=\"246\" y=\"188\" width=\"14\" height=\"18\" rx=\"6\" fill=\"#fff\" stroke-width=\"1.3\"/><path d=\"M84 214 L216 214 L216 262 L84 262 Z\" stroke-width=\"1.1\"/><path d=\"M84 220 L216 220\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M30 60 C110 30 190 30 270 60\" stroke-width=\"1.5\"/><path d=\"M30 76 C110 46 190 46 270 76\" stroke-width=\"1.5\"/><path d=\"M30 68 C110 38 190 38 270 68\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><ellipse cx=\"60\" cy=\"150\" rx=\"9\" ry=\"6\" stroke-width=\"1.3\"/><ellipse cx=\"76\" cy=\"152\" rx=\"9\" ry=\"6\" stroke-width=\"1.3\"/><ellipse cx=\"92\" cy=\"150\" rx=\"9\" ry=\"6\" stroke-width=\"1.3\"/><ellipse cx=\"108\" cy=\"152\" rx=\"9\" ry=\"6\" stroke-width=\"1.3\"/><ellipse cx=\"124\" cy=\"150\" rx=\"9\" ry=\"6\" stroke-width=\"1.3\"/><ellipse cx=\"140\" cy=\"152\" rx=\"9\" ry=\"6\" stroke-width=\"1.3\"/><ellipse cx=\"156\" cy=\"150\" rx=\"9\" ry=\"6\" stroke-width=\"1.3\"/><ellipse cx=\"172\" cy=\"152\" rx=\"9\" ry=\"6\" stroke-width=\"1.3\"/><ellipse cx=\"188\" cy=\"150\" rx=\"9\" ry=\"6\" stroke-width=\"1.3\"/><ellipse cx=\"204\" cy=\"152\" rx=\"9\" ry=\"6\" stroke-width=\"1.3\"/><ellipse cx=\"220\" cy=\"150\" rx=\"9\" ry=\"6\" stroke-width=\"1.3\"/><ellipse cx=\"236\" cy=\"152\" rx=\"9\" ry=\"6\" stroke-width=\"1.3\"/><path d=\"M40 150 L52 150 M248 150 L260 150\" stroke-width=\"1.3\"/><rect x=\"30\" y=\"230\" width=\"240\" height=\"22\" rx=\"4\" fill=\"#fff\" stroke-width=\"1.5\"/><path d=\"M34 236 L266 236 M34 246 L266 246\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><ellipse cx=\"100\" cy=\"241\" rx=\"7\" ry=\"4.5\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"112\" cy=\"241\" rx=\"7\" ry=\"4.5\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"124\" cy=\"241\" rx=\"7\" ry=\"4.5\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"136\" cy=\"241\" rx=\"7\" ry=\"4.5\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"148\" cy=\"241\" rx=\"7\" ry=\"4.5\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"160\" cy=\"241\" rx=\"7\" ry=\"4.5\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"172\" cy=\"241\" rx=\"7\" ry=\"4.5\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"184\" cy=\"241\" rx=\"7\" ry=\"4.5\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"196\" cy=\"241\" rx=\"7\" ry=\"4.5\" fill=\"#fff\" stroke-width=\"1.1\"/><ellipse cx=\"208\" cy=\"241\" rx=\"7\" ry=\"4.5\" fill=\"#fff\" stroke-width=\"1.1\"/><rect x=\"120\" y=\"300\" width=\"60\" height=\"70\" rx=\"20\" fill=\"#fff\" stroke-width=\"1.5\"/><circle cx=\"150\" cy=\"320\" r=\"5\" stroke-width=\"1.1\"/><circle cx=\"150\" cy=\"350\" r=\"5\" stroke-width=\"1.1\"/></svg>"
+ },
+ "base_size": "ONE",
+ "size_range": [
+  "ONE"
+ ],
+ "materials": [
+  {
+   "role": "shell",
+   "name": "Pebbled calf, blush",
+   "composition": "Chrome-tanned calf, milled pebble grain",
+   "weight": "1.2-1.4 mm",
+   "consumption": 5.5,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    8,
+    16
+   ],
+   "notes": "Body, ends, handles, tabs and strap; includes ~25% waste."
+  },
+  {
+   "role": "contrast",
+   "name": "Pebbled calf, rose (base panel)",
+   "composition": "Chrome-tanned calf",
+   "weight": "1.2-1.4 mm",
+   "consumption": 1.2,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    8,
+    16
+   ]
+  },
+  {
+   "role": "lining",
+   "name": "Microsuede, blush",
+   "composition": "Polyester microfibre",
+   "width_cm": 145,
+   "consumption": 0.35,
+   "unit": "m",
+   "est_cost_per_unit": [
+    8,
+    16
+   ]
+  },
+  {
+   "role": "reinforcement",
+   "name": "Leatherboard base and non-woven body stiffener",
+   "composition": "Cellulose/latex board; polyester non-woven",
+   "consumption": 2.0,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    1,
+    4
+   ]
+  }
+ ],
+ "trims": [
+  {
+   "name": "Zip",
+   "spec": "No. 5 metal zip, light-gold teeth, pink tape, 26 cm, two sliders",
+   "qty": 1,
+   "placement": "Top",
+   "est_cost_each": [
+    3,
+    8
+   ]
+  },
+  {
+   "name": "Rivets",
+   "spec": "Double-cap rivets 7 mm, light gold",
+   "qty": 8,
+   "placement": "Handle tabs",
+   "est_cost_each": [
+    0.1,
+    0.5
+   ]
+  },
+  {
+   "name": "Rounded D-rings",
+   "spec": "20 mm rounded-rectangle ring, light gold",
+   "qty": 2,
+   "placement": "End gussets",
+   "est_cost_each": [
+    0.8,
+    3
+   ]
+  },
+  {
+   "name": "Swivel clips",
+   "spec": "Light-gold 18 mm swivel clips",
+   "qty": 2,
+   "placement": "Strap ends",
+   "est_cost_each": [
+    1.5,
+    5
+   ]
+  },
+  {
+   "name": "Cable chain",
+   "spec": "8 mm flat cable chain, light-gold plated brass",
+   "qty": 0.45,
+   "placement": "Strap centre (metres)",
+   "est_cost_each": [
+    10,
+    30
+   ]
+  },
+  {
+   "name": "Strap buckle",
+   "spec": "18 mm rectangular buckle, light gold",
+   "qty": 1,
+   "placement": "Strap",
+   "est_cost_each": [
+    1,
+    4
+   ]
+  },
+  {
+   "name": "Base feet",
+   "spec": "12 mm domed feet, light gold",
+   "qty": 4,
+   "placement": "Base",
+   "est_cost_each": [
+    0.3,
+    1
+   ]
+  },
+  {
+   "name": "Handle filler cord",
+   "spec": "6 mm cotton/PE cord",
+   "qty": 0.5,
+   "placement": "Rolled handles (metres)",
+   "est_cost_each": [
+    0.5,
+    2
+   ]
+  },
+  {
+   "name": "Edge paint and thread",
+   "spec": "Blush edge paint; bonded nylon Tex 70 blush",
+   "qty": 1,
+   "est_cost_each": [
+    3,
+    7
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Cutting",
+   "spec": "Click or hand-cut pebbled calf with grain direction vertical on the body; skive seam edges to 0.6 mm. Stiffener fused to body and ends; leatherboard in base."
+  },
+  {
+   "area": "Body",
+   "spec": "Base panel lapped over body and ends, topstitched 2 mm and 6 mm. Front/back joined to end gussets with turned seams; feet set through base before lining."
+  },
+  {
+   "area": "Top",
+   "spec": "Zip set between two 1 cm leather welts forming a recessed channel, ends finished with leather stoppers stitched into the end seams."
+  },
+  {
+   "area": "Handles",
+   "spec": "Leather rolled round 6 mm cord, stitched underneath at 3 mm, edges painted; ends sandwiched in tabs, stitched and riveted through a leather backer."
+  },
+  {
+   "area": "Strap",
+   "spec": "1.8 cm strap of folded leather, edges painted; slots punched every 2.5 cm along the middle 40 cm, chain woven through; buckle and swivel clips at the ends."
+  },
+  {
+   "area": "Lining",
+   "spec": "Microsuede lining with a zip pocket and a slip pocket, dropped in and stitched under the zip welts."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Width",
+   "how": "Across base, seam to seam",
+   "base": 22,
+   "tol": 0.5,
+   "grade": 0
+  },
+  {
+   "code": "B",
+   "name": "Height",
+   "how": "Base to zip at CF",
+   "base": 13,
+   "tol": 0.5,
+   "grade": 0
+  },
+  {
+   "code": "C",
+   "name": "Depth",
+   "how": "End gusset width at base",
+   "base": 11,
+   "tol": 0.3,
+   "grade": 0
+  },
+  {
+   "code": "D",
+   "name": "Handle drop",
+   "how": "Top of zip to inside top of handle, upright",
+   "base": 9,
+   "tol": 0.5,
+   "grade": 0
+  },
+  {
+   "code": "E",
+   "name": "Strap length",
+   "how": "Clip to clip on the middle hole",
+   "base": 118,
+   "tol": 1,
+   "grade": 0
+  },
+  {
+   "code": "F",
+   "name": "Base panel height",
+   "how": "Base to contrast seam at CF",
+   "base": 3,
+   "tol": 0.2,
+   "grade": 0
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "size",
+   "label": "Size",
+   "default": "mini",
+   "choices": [
+    {
+     "id": "mini",
+     "label": "Mini (base)"
+    },
+    {
+     "id": "small",
+     "label": "Small (27 x 16 x 13 cm)",
+     "instructions": "Scale pattern 122%; handles 11 cm drop.",
+     "pom_delta": {
+      "A": 5,
+      "B": 3,
+      "C": 2,
+      "D": 2,
+      "F": 0.5
+     },
+     "material_delta": 1.4,
+     "labour_delta_minutes": 40,
+     "cost_delta": [
+      2,
+      6
+     ]
+    },
+    {
+     "id": "medium",
+     "label": "Medium (32 x 19 x 15 cm)",
+     "instructions": "Scale pattern 145%; handles 13 cm drop; add a second inner zip pocket.",
+     "pom_delta": {
+      "A": 10,
+      "B": 6,
+      "C": 4,
+      "D": 4,
+      "F": 1
+     },
+     "material_delta": 3.0,
+     "labour_delta_minutes": 80,
+     "cost_delta": [
+      5,
+      12
+     ]
+    }
+   ]
+  },
+  {
+   "id": "strap",
+   "label": "Shoulder strap",
+   "default": "chain_woven",
+   "choices": [
+    {
+     "id": "chain_woven",
+     "label": "Leather strap with woven chain (base)"
+    },
+    {
+     "id": "leather",
+     "label": "Plain leather strap",
+     "instructions": "Omit chain and slots.",
+     "labour_delta_minutes": -20,
+     "cost_delta": [
+      0,
+      0
+     ]
+    },
+    {
+     "id": "none",
+     "label": "Handles only",
+     "instructions": "Omit strap; D-rings kept for later.",
+     "pom_delta": {
+      "E": -118
+     },
+     "labour_delta_minutes": -50
+    }
+   ]
+  },
+  {
+   "id": "colour_block",
+   "label": "Colour blocking",
+   "default": "two_tone",
+   "choices": [
+    {
+     "id": "two_tone",
+     "label": "Blush body, rose base (base)"
+    },
+    {
+     "id": "tonal",
+     "label": "Single colour",
+     "instructions": "Base panel in the body colour."
+    },
+    {
+     "id": "piped",
+     "label": "Two-tone with rose piping",
+     "instructions": "Add 2 mm rose leather piping in the end-gusset seams.",
+     "labour_delta_minutes": 40,
+     "cost_delta": [
+      1,
+      3
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hardware",
+   "label": "Hardware finish",
+   "default": "gold",
+   "choices": [
+    {
+     "id": "gold",
+     "label": "Light gold (base)"
+    },
+    {
+     "id": "silver",
+     "label": "Polished silver",
+     "instructions": "All hardware and chain in silver finish.",
+     "cost_delta": [
+      0,
+      6
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Blush / rose base / light gold",
+  "Cream / caramel base / gold",
+  "Powder blue / navy base / silver",
+  "Lilac / plum base / silver"
+ ],
+ "mtm_measurements": [
+  "Height",
+  "Preferred strap length (crossbody and shoulder)",
+  "Carry style",
+  "Items to fit"
+ ],
+ "labour_minutes": [
+  480,
+  720
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Leather goods workshop. Mock up in cheap calf to check the box stands square and the handles stand without collapsing."
+  },
+  "mtm_factory": {
+   "notes": "Small-batch handbag factory; approve leather shade pairing (blush/rose) under daylight and a hardware sample."
+  },
+  "bulk_factory": {
+   "notes": "Standard box-bag construction; pebbled calf shade lots must be matched across the run.",
+   "moq": [
+    50,
+    200
+   ]
+  }
+ },
+ "qc": [
+  "Bag stands square on its feet, no lean; corners symmetric",
+  "Zip runs end to end smoothly with both sliders, welts even",
+  "Handle tabs and rivets secure; handles pass a 15 kg pull test, strap and clips 12 kg",
+  "Contrast base seam straight and level within 0.2 cm",
+  "Shade match between panels of the same colour",
+  "Dimensions within tolerance on POM A-F"
+ ],
+ "care": "Wipe with a soft dry cloth; condition the leather twice a year; keep away from denim (dye transfer on pale leather); store stuffed in the dust bag.",
+ "labels": "Heat-embossed blank leather patch or woven label in the lining; no exterior logo.",
+ "packaging": "Stuffed with tissue, chain wrapped, in a cotton dust bag and a rigid box.",
+ "inspiration": {
+  "source": "https://www.pinterest.com/pin/e1_AfqPShwW2wDREj4xi-A1_hKg56n6MUHdKFSxRPku2wYrUHC5ZW0y/ (purses-11.jpg)",
+  "ip_notes": "The pin shows a branded mini barrel bag in pink embossed leather with the brand's oversized monogram and flower motifs, signature pointed-shield handle tabs, padlock-style fittings and branded packaging. This design keeps the mood (soft pink grained leather, tonal pink, rolled handles, detachable strap with gold chain, mini size) but changes: a near-rectangular box body with separate end gussets instead of the barrel shape; rounded-square riveted tabs instead of the pointed tabs; no padlock or lock tab; a contrast base panel; plain pebbled grain with no monogram or flower embossing; no logo or brand name."
+ },
+ "open_questions": [
+  "Confirm pebbled calf shade pairs from the tannery's stock colours."
+ ]
+}

@@ -97,11 +97,13 @@ class T(unittest.TestCase):
         with contextlib.redirect_stdout(out):
             self.assertEqual(slug_dupe.main(["nope-zzz"]), 0)
         self.assertIn("nope-zzz: no duplicate found", out.getvalue())
+        # Nobody has claimed it, so the next step is the claim (a later PR is invisible here).
+        self.assertIn("roadmap_claim.py <app> --slug nope-zzz", out.getvalue())
 
     def test_default_window_is_14_days(self):
         seen = []
         orig = slug_dupe.check
-        slug_dupe.check = lambda slug, days, remote: seen.append((days, remote)) or (False, [], [])
+        slug_dupe.check = lambda slug, days, remote, own=None: seen.append((days, remote)) or (False, [], [])
         try:
             slug_dupe.main(["x"])
         finally:
@@ -120,6 +122,46 @@ class T(unittest.TestCase):
         _, _, branches = slug_dupe.check("qux-widget")
         self.assertEqual(branches, ["claude/qux-widget-2"])
 
+    def test_own_claim_branch_is_not_a_notice(self):
+        import contextlib, io
+        tree = run(self.clone, "rev-parse", "HEAD^{tree}")
+        mine = run(self.clone, "commit-tree", tree, "-m", "claim x {run aaaaaaaaaa} (1)")
+        theirs = run(self.clone, "commit-tree", tree, "-m", "claim x {run bbbbbbbbbb} (2)")
+        run(self.clone, "push", "origin", f"{mine}:refs/heads/claim/app/zed-gizmo")
+        run(self.clone, "push", "origin", f"{theirs}:refs/heads/claim/app/zed-gizmo--2")
+        os.environ["ROADMAP_CLAIM_RUN"] = "x"
+        try:
+            import hashlib
+            tag = hashlib.sha256(b"x").hexdigest()[:10]
+            self.assertTrue(slug_dupe.own_claim(mine, tag="aaaaaaaaaa"))
+            self.assertFalse(slug_dupe.own_claim(theirs, tag="aaaaaaaaaa"))
+            self.assertFalse(slug_dupe.own_claim("0" * 40, tag="aaaaaaaaaa"))
+            # With this session's real tag neither commit is ours, so both stay listed.
+            self.assertNotEqual(tag, "aaaaaaaaaa")
+            _, _, branches = slug_dupe.check("zed-gizmo")
+            self.assertEqual(sorted(branches), ["claim/app/zed-gizmo", "claim/app/zed-gizmo--2"])
+            # A rival's claim is listed, so no "claim it" hint.
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                slug_dupe.main(["zed-gizmo", "--no-fetch", "--no-search"])
+            self.assertIn("notice: branch claim/app/zed-gizmo", out.getvalue())
+            self.assertNotIn("roadmap_claim.py", out.getvalue())
+            mine2 = run(self.clone, "commit-tree", tree, "-m", f"claim y {{run {tag}}} (3)")
+            run(self.clone, "push", "-f", "origin", f"{mine2}:refs/heads/claim/app/zed-gizmo")
+            mine = []
+            _, _, branches = slug_dupe.check("zed-gizmo", own=mine)
+            self.assertEqual(branches, ["claim/app/zed-gizmo--2"])
+            self.assertEqual(mine, ["claim/app/zed-gizmo"])
+            # This session's claim is confirmed, not hinted at as missing.
+            run(self.clone, "push", "origin", "--delete", "claim/app/zed-gizmo--2")
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                slug_dupe.main(["zed-gizmo", "--no-fetch", "--no-search"])
+            self.assertIn("claimed by this session: claim/app/zed-gizmo", out.getvalue())
+            self.assertNotIn("unless you have claimed it", out.getvalue())
+        finally:
+            del os.environ["ROADMAP_CLAIM_RUN"]
+
     def test_help_uses_summary_line(self):
         import contextlib, io
         out = io.StringIO()
@@ -137,12 +179,31 @@ class T(unittest.TestCase):
 
     def test_bad_slugs_are_rejected(self):
         import contextlib, io
-        for bad in ["", "*", "a/b", "a b"]:
+        for bad in ["", " ", "*", "a/b", "a\\b"]:
             with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
                 self.assertEqual(slug_dupe.main([bad]), 2, bad)
 
     def test_unknown(self):
         self.assertEqual(slug_dupe.check("nope-zzz"), (False, [], []))
+
+    def test_title_keyword_is_searched_not_refused(self):
+        # "prompts: review" and "reaudit: <slug>" were refused as "not a venture slug"
+        # (friction 2026-11-28); a keyword is searched in commit subjects and PR titles.
+        import contextlib, io
+        (self.clone / "r.txt").write_text("y")
+        run(self.clone, "add", "-A")
+        run(self.clone, "commit", "-m", "Prompts: review 2026-11-28 (#7)")
+        run(self.clone, "push", "origin", "HEAD:main")
+        run(self.clone, "fetch", "origin")
+        on_main, commits, branches = slug_dupe.check("prompts: review")
+        self.assertEqual((on_main, len(commits), branches), (False, 1, []))
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            self.assertEqual(slug_dupe.main(["prompts:  review", "--no-fetch", "--no-search"]), 1)
+            self.assertEqual(slug_dupe.main(["reaudit: nope-zzz", "--no-fetch", "--no-search"]), 0)
+        self.assertIn("landed recently", out.getvalue())
+        self.assertIn("reaudit: nope-zzz: no duplicate found", out.getvalue())
+        self.assertIn("title keyword", err.getvalue())
 
     def test_refreshes_stale_origin_main_first(self):
         # A sibling merges after this clone last fetched: the local origin/main
@@ -205,7 +266,7 @@ class T(unittest.TestCase):
             slug_dupe.fetch_ref.fetch_ref = lambda ref, remote, days, cwd, out, timeout=None: calls.append(days) or 0
             slug_dupe.fetch_ref.is_shallow = lambda cwd: True
             slug_dupe.repo_of = lambda remote="origin": "o/r"
-            slug_dupe.search_prs = lambda slug, days, repo, a=answer: a
+            slug_dupe.search_prs = lambda slug, days, repo, a=answer, **kw: a
             try:
                 with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
                     self.assertEqual(slug_dupe.main(["nope-zzz"]), 0)
@@ -242,6 +303,20 @@ class Search(unittest.TestCase):
         self.assertEqual(merged, ["#5 2026-11-20 x: Foo-Calc part 2"])
         self.assertEqual(open_, ["#6 2026-11-25 foo-calc: wip"])
         self.assertIn('q=repo:o/r is:pr in:title "foo-calc" updated:>=2026-11-12', seen["cmd"])
+
+    def test_spaced_title_is_a_possible_match_not_a_duplicate(self):
+        import datetime as dt
+        run, _ = self.fake([
+            {"number": 7, "state": "closed", "title": "foo calc loosely", "pull_request": {"merged_at": "2026-11-21"}},
+            {"number": 10, "state": "open", "title": "redteam: Foo Calc 2026-11-28", "pull_request": {"merged_at": None}},
+            {"number": 11, "state": "closed", "title": "foo calc unmerged", "pull_request": {"merged_at": None}},
+            {"number": 12, "state": "closed", "title": "food calculator", "pull_request": {"merged_at": "2026-11-21"}},
+        ])
+        loose = []
+        merged, open_ = slug_dupe.search_prs("foo-calc", 14, "o/r", run=run, today=dt.date(2026, 11, 26),
+                                             loose=loose)
+        self.assertEqual((merged, open_), ([], []))
+        self.assertEqual(loose, ["#7 2026-11-21 foo calc loosely", "#10 open redteam: Foo Calc 2026-11-28"])
 
     def test_unavailable_is_none(self):
         run, _ = self.fake([], rc=1)

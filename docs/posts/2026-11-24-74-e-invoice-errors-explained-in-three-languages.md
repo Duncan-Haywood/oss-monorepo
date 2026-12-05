@@ -96,3 +96,46 @@ rejected. The files were generated, not taken from real ERPs, and Peppol PINT
 (Singapore, Australia, Oman and others) and Saudi ZATCA invoices keep the
 exact check because their own rule sets apply.
 [Method and numbers](https://github.com/duncan-haywood/oss-monorepo/blob/main/ventures/einvoice-preflight/eval/brco17-tolerance-2026-11-25.md).
+
+## Update, 27 November: the EN 16931 and Peppol pages in Dutch
+
+The 35 EN 16931 and Peppol BIS rules now have Dutch pages too, under
+[rules/nl/](https://marisstella.app/einvoice-preflight/rules/nl/), for Belgian senders (Peppol has been
+required between Belgian businesses since 1 January 2026) and Dutch Peppol users. The 39 BR-DE rules
+stay in three languages: they apply only to invoices for German buyers. A new test holds each Dutch
+explanation to the English one, with the same number of causes and steps and every business term, rule
+id, element, URN and amount the English names. What a Belgian bookkeeper gets from them is in
+[Peppol invoice rejected in Belgium](2026-11-27-peppol-invoice-rejected-belgium-error-codes-in-dutch.md).
+The licence line on the German and French pages also said MIT; it now names the venture's actual licence,
+FSL-1.1-MIT, as the English pages always did.
+
+## Update, 28 November: titles that name the error, and a German front page
+
+A search result shows a page's title, and 94 of these pages had a useless one. A title longer than
+70 characters was replaced by a stock phrase, so the German page for BR-CO-10 was titled
+"BR-CO-10: EN 16931 erklärt" while its heading said what the rule is about. That happened to 32
+German pages, 30 French, 18 Dutch and 14 English. Each of those titles now keeps its own explanation
+and is cut at a word, for example "BR-CO-10: Summe der Positionsnettobeträge passt nicht…". A test
+fails if a rule page's title stops starting with its own explanation.
+
+German businesses with more than 800,000 euro prior-year turnover must issue e-invoices to other
+German businesses from 1 January 2027, and they search in German. The checker now has a German page,
+[E-Rechnung kostenlos prüfen](https://marisstella.app/einvoice-preflight/e-rechnung-pruefen.html),
+with the BMF dates and their sources, what is and is not checked, and links to the German error
+pages. Its two buttons open the checker with the rules already ticked: `?profil=xrechnung` for the
+XRechnung rules and the official EN 16931 rules, and `?profil=en16931` for the official rules alone,
+for a ZUGFeRD file. The checker's own screens are still in English, and the German page says so.
+
+## Update, 28 November: a French front page
+
+French small and mid-size businesses and micro-businesses must issue e-invoices by 1 September 2027
+at the latest, and every French business has had to be able to receive them since 1 September 2026.
+The checker now has a French page,
+[Vérifier une facture électronique](https://marisstella.app/einvoice-preflight/verifier-facture-electronique.html),
+the counterpart of the German one. Its dates, the three accepted formats and the four new mandatory
+mentions are the same sentences the EU e-invoicing site takes from DGFiP's own FAQ (re-read on 27
+November), and a test fails if that file and the page stop agreeing. Its first button opens the checker
+with `?profil=france`: the French rules (SIREN and SIRET check digits, the buyer's SIREN, the penalty,
+40 euro indemnity, discount and operation-category mentions) plus the official EN 16931 and FNFE-MPE
+BR-FR rules. The page says what is not checked, including two of the four new mentions (the VAT-on-debits
+option and a separate delivery address), and links to the French error pages and the BR-FR code list.

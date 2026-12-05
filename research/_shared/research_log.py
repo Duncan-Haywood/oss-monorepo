@@ -20,7 +20,7 @@ its 5h/5i on two studies, 2026-11-05), so picking the next one took a grep throu
 heading, and a run renamed its pre-registered 11b to 11c after a sibling session landed 11b
 first (2026-11-12). `latest` orders entries by their heading dates, whatever the file's
 order. `labels` prints the next label not used in the working tree or, with `--ref`, on that
-ref (fetch main first: `git fetch --depth=1 origin main`).
+ref (fetch main first: `python3 platform/ci/fetch_ref.py main`).
 
 Labels are read from the heading: `Milestone 6zp`, `Session 80`, `Batch 22`, `Step 2`, `M2`.
 Consecutive entries sharing a label (a plan and its outcome, "M2 (part)") are one

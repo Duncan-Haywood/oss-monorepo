@@ -4,7 +4,7 @@
 #
 # Single-account mode: no delegated administrator and no organisation
 # configuration (count = 0 below). The one account runs its own GuardDuty
-# detector (aws_guardduty_detector.security, whose alias is this account),
+# detector (aws_guardduty_detector.security[0], whose alias is this account),
 # Security Hub with FSBP and CIS subscribed directly, its own Config recorder
 # (modules/account-baseline) and an account-scoped Access Analyzer.
 
@@ -37,20 +37,52 @@ resource "aws_organizations_delegated_administrator" "this" {
 
 # --- GuardDuty: on in every current and future account ----------------------
 
+# Single-account mode creates the account's detector. In organization mode
+# AWS creates the security account's detector itself when that account is
+# made GuardDuty's delegated administrator, so creating one fails ("a detector
+# already exists", apply run 45929949287); read it instead.
 resource "aws_guardduty_detector" "security" {
+  count    = local.single ? 1 : 0
   provider = aws.security
   enable   = true
+}
+
+data "aws_guardduty_detector" "security" {
+  count      = local.single ? 0 : 1
+  provider   = aws.security
+  depends_on = [aws_guardduty_organization_admin_account.this]
+}
+
+locals {
+  guardduty_detector_id = local.single ? aws_guardduty_detector.security[0].id : data.aws_guardduty_detector.security[0].id
 }
 
 resource "aws_guardduty_organization_configuration" "this" {
   count                            = local.single ? 0 : 1
   provider                         = aws.security
-  detector_id                      = aws_guardduty_detector.security.id
+  detector_id                      = local.guardduty_detector_id
   auto_enable_organization_members = "ALL"
   depends_on                       = [aws_guardduty_organization_admin_account.this]
 }
 
 # --- Security Hub: central configuration, FSBP and CIS everywhere -----------
+
+# Central configuration is behind var.security_hub_central_configuration
+# (default off) since 2026-11-27: every apply from 08:06 to 21:31 UTC that day
+# (runs 32 and 33) failed on UpdateOrganizationConfiguration with
+# "Central configuration couldn't be enabled because data from organization
+# ... is still syncing. Retry later.", and because the apply stops at the
+# first failing stack, the spend guards, llm, email and cutover-access stacks
+# behind it could not apply (owner, same day: "yes go ahead").
+# While it is off: the security account stays Security Hub's delegated admin,
+# the finding aggregator stays, and the management account subscribes FSBP and
+# CIS directly (aws_securityhub_standards_subscription.single below).
+# Member accounts get standards only once central configuration is on.
+# To turn it on: set the variable to true in a PR once AWS stops answering
+# "still syncing" (platform/aws/status.sh shows the organization config).
+locals {
+  securityhub_central = !local.single && var.security_hub_central_configuration
+}
 
 resource "aws_securityhub_finding_aggregator" "this" {
   count        = local.single ? 0 : 1
@@ -60,7 +92,7 @@ resource "aws_securityhub_finding_aggregator" "this" {
 }
 
 resource "aws_securityhub_organization_configuration" "this" {
-  count                 = local.single ? 0 : 1
+  count                 = local.securityhub_central ? 1 : 0
   provider              = aws.security
   auto_enable           = false
   auto_enable_standards = "NONE"
@@ -73,7 +105,7 @@ resource "aws_securityhub_organization_configuration" "this" {
 }
 
 resource "aws_securityhub_configuration_policy" "baseline" {
-  count       = local.single ? 0 : 1
+  count       = local.securityhub_central ? 1 : 0
   provider    = aws.security
   name        = "baseline"
   description = "AWS Foundational Security Best Practices and CIS, every control on"
@@ -91,7 +123,7 @@ resource "aws_securityhub_configuration_policy" "baseline" {
 }
 
 resource "aws_securityhub_configuration_policy_association" "root" {
-  count     = local.single ? 0 : 1
+  count     = local.securityhub_central ? 1 : 0
   provider  = aws.security
   target_id = data.aws_organizations_organization.this[0].roots[0].id
   policy_id = aws_securityhub_configuration_policy.baseline[0].id
@@ -142,17 +174,29 @@ resource "aws_config_configuration_aggregator" "org" {
 
 # --- IAM Access Analyzer: external access across the organisation ----------
 
+# An organization analyzer needs Access Analyzer's service-linked role in the
+# management account, even though the analyzer lives in the delegated admin
+# (ConflictException on the first apply, run 45925800126).
+resource "aws_iam_service_linked_role" "access_analyzer" {
+  count            = local.single ? 0 : 1
+  aws_service_name = "access-analyzer.amazonaws.com"
+}
+
 resource "aws_accessanalyzer_analyzer" "org" {
   provider      = aws.security
   analyzer_name = local.single ? "account" : "organization"
   type          = local.single ? "ACCOUNT" : "ORGANIZATION"
-  depends_on    = [aws_organizations_delegated_administrator.this]
+  depends_on    = [aws_organizations_delegated_administrator.this, aws_iam_service_linked_role.access_analyzer]
 }
 
-# --- Single-account mode: Security Hub standards on the account itself -----
+# --- Standards subscribed on this account directly ---------------------------
+# Single-account mode always; organization mode while central configuration is
+# off (central configuration manages them otherwise, and refuses accounts that
+# also subscribe locally).
 
+# (Named "single" for history: it began as single-account mode's resource.)
 resource "aws_securityhub_standards_subscription" "single" {
-  for_each      = local.single ? toset([for s in var.security_hub_standards : format(s, var.region)]) : toset([])
+  for_each      = local.securityhub_central ? toset([]) : toset([for s in var.security_hub_standards : format(s, var.region)])
   standards_arn = each.value
   depends_on    = [aws_securityhub_account.management]
 }

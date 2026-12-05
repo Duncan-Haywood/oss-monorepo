@@ -34,3 +34,15 @@ test("no ambiguity note once a date settles the order", () => {
   const r = readStatement(csv(["13/03/2026", "06/03/2026", "08/03/2026", "09/03/2026"]));
   assert.doesNotMatch(r.inferred ?? "", /month first \(US\)/);
 });
+
+test("a two-row file whose dates read either way still says it read them month first", () => {
+  // Quality re-audit 2026-12-01 (portfolio/quality/audits/2026-12-01-ai-bookkeeper-reaudit.json): only 3+ rows got the note.
+  // Date,Description,Amount alone is read as an Amex file (US, month first, no note), so a generic Debit/Credit layout.
+  const r = readStatement("Date,Memo,Debit,Credit\n03/04/2026,A,1.00,\n04/05/2026,B,,2.00\n");
+  assert.deepEqual(r.rows.map((x) => x.date), ["2026-03-04", "2026-04-05"]);
+  assert.match(r.inferred ?? "", /day first or month first/);
+});
+
+test("a single-row file gets no ambiguity note (one date has no order to settle)", () => {
+  assert.doesNotMatch(readStatement("Date,Memo,Debit,Credit\n03/04/2026,A,1.00,\n").inferred ?? "", /day first or month first/);
+});

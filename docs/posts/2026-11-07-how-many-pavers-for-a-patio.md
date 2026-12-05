@@ -1,4 +1,5 @@
 ---
+folded_into: writing/landscape-material-takeoff-fence-pavers-retaining-wall-mulch/
 title: "How many pavers and how much base gravel does a patio need? A free calculator"
 seo_title: "How many pavers and how much base for a patio? Free calculator"
 date: 2026-11-07

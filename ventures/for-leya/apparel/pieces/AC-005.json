@@ -1,0 +1,303 @@
+{
+  "id": "AC-005",
+  "name": "Cashmere knit gloves with bow cuff",
+  "category": "accessory",
+  "occasion": [
+    "day",
+    "work",
+    "travel"
+  ],
+  "description": "Soft wrist-length gloves knitted seamlessly in fine pure cashmere, with a 6 cm ribbed cuff and a small knitted bow on the outer wrist. Knitted on a whole-glove machine so there are no seams across the fingers, then washed and boarded for a light, brushed handle.",
+  "design_details": [
+    "Knitted seamlessly on a whole-glove machine, 12-15 gauge, single jersey hand and fingers",
+    "6 cm 2x1 rib cuff knitted in, slightly fuller than the wrist so it sits over a coat sleeve",
+    "Knitted bow (a 1x1 rib strip folded and wrapped at the centre), 6 cm wide, hand-tacked to the outer wrist of each glove",
+    "Fingertips closed on the machine; thumb gusset fashioned for movement",
+    "Washed and lightly milled after knitting for a soft, slightly brushed surface"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M118 170 C106 160 94 142 92 126 C91 114 104 110 109 122 L114 134 L114 64 C114 54 128 54 128 64 L128 108 L131 108 L131 52 C131 42 145 42 145 52 L145 106 L148 106 L148 58 C148 48 162 48 162 58 L162 108 L165 110 L165 78 C165 68 178 68 178 78 L178 128 C180 150 178 162 176 172 C178 190 178 230 178 250 L116 250 C116 230 117 190 118 170 Z\" fill=\"#fff\"/><path d=\"M118 176 L177 176\" stroke-width=\"1\"/><path d=\"M118 180 L177 180\" stroke-dasharray=\"3 2\" stroke-width=\"0.8\"/><path d=\"M122 182 L122 248 M127 182 L127 248 M132 182 L132 248 M137 182 L137 248 M142 182 L142 248 M147 182 L147 248 M152 182 L152 248 M157 182 L157 248 M162 182 L162 248 M167 182 L167 248 M172 182 L172 248\" stroke-width=\"0.5\"/><path d=\"M114 64 L114 70 M128 64 L128 70\" stroke-dasharray=\"3 2\" stroke-width=\"0.5\"/><g transform=\"translate(147 200) scale(0.75)\"><path d=\"M-2 3 L-11 24 L-6 22 L-3 27 L1 4 Z\" fill=\"#fff\" stroke-width=\"1.7\"/><path d=\"M2 3 L11 24 L6 22 L3 27 L-1 4 Z\" fill=\"#fff\" stroke-width=\"1.7\"/><path d=\"M0 0 C-12 -13 -27 -9 -25 1 C-23 10 -9 8 0 0 Z\" fill=\"#fff\" stroke-width=\"1.7\"/><path d=\"M0 0 C12 -13 27 -9 25 1 C23 10 9 8 0 0 Z\" fill=\"#fff\" stroke-width=\"1.7\"/><path d=\"M-5 -2 C-12 -4 -18 -2 -19 1 M5 -2 C12 -4 18 -2 19 1\" stroke-width=\"0.8\"/><rect x=\"-4\" y=\"-4.5\" width=\"8\" height=\"9\" rx=\"2\" fill=\"#fff\" stroke-width=\"1.7\"/></g></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><g transform=\"translate(300 0) scale(-1 1)\"><path d=\"M118 170 C106 160 94 142 92 126 C91 114 104 110 109 122 L114 134 L114 64 C114 54 128 54 128 64 L128 108 L131 108 L131 52 C131 42 145 42 145 52 L145 106 L148 106 L148 58 C148 48 162 48 162 58 L162 108 L165 110 L165 78 C165 68 178 68 178 78 L178 128 C180 150 178 162 176 172 C178 190 178 230 178 250 L116 250 C116 230 117 190 118 170 Z\" fill=\"#fff\"/><path d=\"M118 176 L177 176\" stroke-width=\"1\"/><path d=\"M118 180 L177 180\" stroke-dasharray=\"3 2\" stroke-width=\"0.8\"/><path d=\"M122 182 L122 248 M127 182 L127 248 M132 182 L132 248 M137 182 L137 248 M142 182 L142 248 M147 182 L147 248 M152 182 L152 248 M157 182 L157 248 M162 182 L162 248 M167 182 L167 248 M172 182 L172 248\" stroke-width=\"0.5\"/><path d=\"M128 108 L129 130 M145 106 L146 130 M162 108 L162 130\" stroke-width=\"0.7\"/><path d=\"M109 122 C112 140 116 156 118 170\" stroke-width=\"0.8\"/></g></svg>"
+  },
+  "base_size": "M (hand circumference 18-19.5 cm)",
+  "size_range": [
+    "S",
+    "M",
+    "L"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Cashmere yarn",
+      "composition": "100% cashmere, 2/28 Nm",
+      "weight": "2/28 Nm, knitted 12-15 gauge",
+      "consumption": 0.065,
+      "unit": "kg",
+      "est_cost_per_unit": [
+        110,
+        220
+      ],
+      "alternatives": [
+        "Cashmere-silk 70/30 (smoother, cooler)",
+        "Merino-cashmere 90/10 (hard-wearing, about half the cost)"
+      ],
+      "notes": "Per pair including the two bows and ~10% knitting and wash loss."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Linking and tacking yarn",
+      "spec": "Same cashmere yarn, or fine silk thread for tacking the bows",
+      "qty": 1,
+      "est_cost_each": [
+        0.2,
+        0.6
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Small printed size/content label inside the cuff",
+      "qty": 2,
+      "est_cost_each": [
+        0.2,
+        0.6
+      ]
+    },
+    {
+      "name": "Swing tag",
+      "spec": "Card tag on a cotton string tying the pair",
+      "qty": 1,
+      "est_cost_each": [
+        0.2,
+        0.5
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Knitting",
+      "spec": "Seamless whole-glove machine (12-15 gauge): fingers knitted as tubes, joined into the hand, thumb gusset fashioned, cuff 2x1 rib knitted in. Atelier route: hand-frame knitted pieces linked by hand."
+    },
+    {
+      "area": "Fingertips",
+      "spec": "Closed on the machine; check each tip for holes and close any by hand with the same yarn."
+    },
+    {
+      "area": "Bow",
+      "spec": "Knit a 1x1 rib strip 3 cm x 16 cm per bow; fold into two loops, wrap a 2 cm strip around the centre and stitch; hand-tack to the outer wrist 1.5 cm below the rib join."
+    },
+    {
+      "area": "Washing",
+      "spec": "Washed in soft water with a cashmere scour, lightly milled for 2-4 minutes for a soft handle, spun gently."
+    },
+    {
+      "area": "Boarding",
+      "spec": "Dried and steamed on aluminium glove boards to size; pairs matched after boarding."
+    },
+    {
+      "area": "Inspection",
+      "spec": "Each glove checked over a light for dropped stitches, holes at the fingertips and thumb crotch."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Palm width",
+      "how": "Across palm at base of fingers, laid flat, relaxed",
+      "base": 8.6,
+      "tol": 0.3,
+      "grade": 0.6
+    },
+    {
+      "code": "B",
+      "name": "Middle finger length",
+      "how": "Fork to tip of middle finger",
+      "base": 7.8,
+      "tol": 0.3,
+      "grade": 0.3
+    },
+    {
+      "code": "C",
+      "name": "Thumb length",
+      "how": "Thumb crotch to tip",
+      "base": 6.0,
+      "tol": 0.3,
+      "grade": 0.2
+    },
+    {
+      "code": "D",
+      "name": "Overall length",
+      "how": "Tip of middle finger to cuff edge",
+      "base": 25,
+      "tol": 0.6,
+      "grade": 0.6
+    },
+    {
+      "code": "E",
+      "name": "Cuff width",
+      "how": "Across the cuff edge, laid flat, relaxed",
+      "base": 7.5,
+      "tol": 0.3,
+      "grade": 0.3
+    },
+    {
+      "code": "F",
+      "name": "Cuff rib depth",
+      "how": "Rib join to cuff edge",
+      "base": 6,
+      "tol": 0.3,
+      "grade": 0
+    },
+    {
+      "code": "G",
+      "name": "Bow width",
+      "how": "Loop tip to loop tip",
+      "base": 6,
+      "tol": 0.3,
+      "grade": 0
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "cuff",
+      "label": "Cuff length",
+      "default": "wrist",
+      "choices": [
+        {
+          "id": "wrist",
+          "label": "6 cm rib cuff (base)"
+        },
+        {
+          "id": "long",
+          "label": "12 cm rib cuff, worn over a coat sleeve or folded",
+          "instructions": "Knit the rib 6 cm longer.",
+          "pom_delta": {
+            "D": 6,
+            "F": 6
+          },
+          "material_delta": 0.01,
+          "labour_delta_minutes": 3
+        }
+      ]
+    },
+    {
+      "id": "bow",
+      "label": "Bow",
+      "default": "knit_bow",
+      "choices": [
+        {
+          "id": "knit_bow",
+          "label": "Knitted self bow (base)"
+        },
+        {
+          "id": "satin_bow",
+          "label": "Double-faced satin ribbon bow",
+          "instructions": "Replace the knitted bow with a 15 mm double-faced satin ribbon bow, colour matched or contrast, hand-tacked.",
+          "material_delta": -0.004,
+          "labour_delta_minutes": 2,
+          "cost_delta": [
+            0.6,
+            2
+          ]
+        },
+        {
+          "id": "none",
+          "label": "No bow",
+          "instructions": "Omit the bow.",
+          "material_delta": -0.004,
+          "labour_delta_minutes": -6
+        }
+      ]
+    },
+    {
+      "id": "touch",
+      "label": "Touchscreen fingertips",
+      "default": "none",
+      "choices": [
+        {
+          "id": "none",
+          "label": "None (base)"
+        },
+        {
+          "id": "conductive",
+          "label": "Conductive thumb and index tips",
+          "instructions": "Plate a silver-coated conductive yarn into the thumb and index fingertips.",
+          "labour_delta_minutes": 2,
+          "cost_delta": [
+            0.3,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "id": "layer",
+      "label": "Warmth",
+      "default": "single",
+      "choices": [
+        {
+          "id": "single",
+          "label": "Single layer (base)"
+        },
+        {
+          "id": "double",
+          "label": "Double layer (glove inside a glove)",
+          "instructions": "Knit a second, finer inner glove and link it at the cuff edge; size up the outer 0.4 cm across the palm.",
+          "pom_delta": {
+            "A": 0.4
+          },
+          "material_delta": 0.045,
+          "labour_delta_minutes": 15
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Blush",
+    "Lilac",
+    "Mint",
+    "Ivory"
+  ],
+  "mtm_measurements": [
+    "Hand circumference around the knuckles (excluding thumb), dominant hand",
+    "Wrist circumference",
+    "Middle finger length (tip to base crease on palm side)",
+    "Hand length (wrist crease to middle fingertip)"
+  ],
+  "labour_minutes": [
+    30,
+    55
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Only worth doing with a hand-frame knitter who makes gloves; otherwise buy machine-knitted blanks and hand-finish the bow. Fit adjustments are limited to finger length and palm width."
+    },
+    "mtm_factory": {
+      "notes": "A knitwear factory with seamless glove machines picks the nearest S/M/L programme and adjusts finger lengths from the client's measurements. Yarn minimums apply per colour: batch several clients or hold stock yarn."
+    },
+    "bulk_factory": {
+      "notes": "Routine for a glove knitting mill; the bow is hand-tacked, so allow for it in the line time. Dye-lot match across the run.",
+      "moq": [
+        100,
+        300
+      ]
+    }
+  },
+  "qc": [
+    "No holes or dropped stitches, especially at fingertips and the thumb crotch",
+    "Pair matched in colour, length and handle",
+    "Bow centred on the outer wrist, both bows the same size and orientation (mirrored on the pair)",
+    "Cuff recovers after stretching to 15 cm",
+    "Measurements within tolerance on POM A-G"
+  ],
+  "care": "Hand wash cool with wool or cashmere detergent, press out water in a towel and dry flat away from heat. De-pill with a cashmere comb. Store folded with cedar.",
+  "labels": "Small printed size/content label (100% cashmere, country of origin) inside the cuff of the left glove.",
+  "packaging": "Pair folded flat in tissue, tied with a card swing tag, in a flat box or envelope.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "Knitted cashmere gloves with a rib cuff are a generic product; a knitted bow is a simple common decoration. No logo, jacquard monogram or signature motif is used."
+  },
+  "open_questions": [
+    "Yarn minimums per colour at the knitting factory: confirm whether stock-service cashmere in these four shades is available"
+  ]
+}

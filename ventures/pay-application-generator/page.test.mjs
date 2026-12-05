@@ -67,16 +67,24 @@ test("index links one hop to the pay-app-guides sibling", () => {
   assert.match(page("index.html"), /href="\.\.\/pay-app-guides\/"/);
 });
 
-test("next-month carry-forward is on the page and the suite pitch claims no sale or price", () => {
+test("next-month carry-forward is on the page and the suite pitch says PayApps is open, free on one job, paid plans not on sale", () => {
   const html = page("index.html");
   assert.match(html, /id="next-start"/);
   assert.match(html, /id="next-dl"/);
   assert.match(html, /next_period_started/);
-  const suite = /<section class="card" id="suite">([\s\S]*?)<\/section>/.exec(html)[1];
-  assert.match(suite, /in development/);
-  assert.match(suite, /not on sale yet/);
-  assert.doesNotMatch(suite, /\$\s?\d/);
-  assert.match(suite, /https:\/\/marisstella\.app\/feedback\/\?type=idea&amp;tool=pay-application-generator/);
+  for (const [file, from] of [["index.html", "pay-application-generator"], ["pay-application-template.html", "pay-application-generator%2Ftemplate"]]) {
+    const suite = /<section class="card" id="suite">([\s\S]*?)<\/section>/.exec(page(file))[1];
+    assert.match(suite, /open now/, file);
+    assert.match(suite, /free on one active job, with no card/, file);
+    // The Free plan has no lien waivers, QuickBooks or job costing (ventures/payapps/apps/payapps/src/shared/plans.ts).
+    assert.match(suite, /Lien waivers, QuickBooks and job costing are in the paid plans, which are not on sale yet/, file);
+    assert.doesNotMatch(suite, /\$\s?\d/, `${file}: no price until checkout is live`);
+    assert.doesNotMatch(suite, /in development|early access/i, `${file}: stale pre-launch copy`);
+    assert.ok(suite.includes(`href="https://payapps.marisstella.app/?signup&amp;from=${from}"`), `${file}: tracked sign-up link`);
+    // The product's own page in the catalogue (ventures/payapps/site/, built by payapps-site).
+    assert.ok(suite.includes('href="../payapps/"'), `${file}: link to the PayApps home page`);
+    assert.doesNotMatch(suite, /feedback\/\?type=idea/);
+  }
 });
 
 test("an Excel workbook can be chosen and the import is explained on the page", () => {
@@ -116,4 +124,41 @@ test("the template's own page is linked, honest about the AIA, sends nothing and
   assert.match(suite, /not on sale yet/);
   assert.doesNotMatch(suite, /\$\s?\d/);
   assert.match(page("sitemap.xml"), /pay-application-template\.html/);
+});
+
+// docs/reports/polish-2026-11-27-payapp-live.md: a pasted schedule is worked out as it is edited.
+test("the live preview fills a strip, does not scroll or announce, and counts no usage", () => {
+  const html = page("index.html");
+  const script = /<script type="module">([\s\S]*?)<\/script>/.exec(html)[1];
+  assert.match(html, /<p class="live" id="live" hidden><\/p>\s*<\/section>/);
+  assert.match(script, /report\.setAttribute\("aria-live", quiet \? "off" : "polite"\)/);
+  assert.match(script, /if \(!quiet\) report\.scrollIntoView/);
+  const preview = /const preview = async \(\) => \{([\s\S]*?)\n    \};/.exec(script)[1];
+  assert.doesNotMatch(preview, /record\(/);
+  assert.match(preview, /run\(text, true\)/);
+  assert.match(preview, /if \(\$\("#file"\)\.files\[0\]\) return;/);
+  assert.match(script, /\$\("#inputs"\)\.addEventListener\("input"/);
+});
+
+// docs/reports/polish-2026-11-27-payapp-dark-paste.md: dark mode from one token set, print stays light,
+// and the paste box wraps on a phone with a line count beside it.
+test("both pages take their colours from tokens, with a screen-only dark palette", () => {
+  for (const name of ["index.html", "pay-application-template.html"]) {
+    const css = /<style>([\s\S]*?)<\/style>/.exec(page(name))[1];
+    assert.match(css, /color-scheme: light dark/, name);
+    assert.match(css, /@media screen and \(prefers-color-scheme: dark\)/, name);
+    assert.match(css, /@media print \{ :root \{ color-scheme: light; \} \}/, name);
+    // Outside the token blocks, the only literal colour left is #fff (the strip's text, print paper).
+    const rules = css.replace(/:root \{ color-scheme: light dark;[\s\S]*?\n    @media print \{ :root \{ color-scheme: light; \} \}/, "");
+    assert.deepEqual([...new Set(rules.match(/#[0-9a-fA-F]{3,8}\b/g) || [])], ["#fff"], name);
+  }
+});
+
+test("the paste box wraps on a phone and says how many lines it holds", () => {
+  const html = page("index.html");
+  assert.match(html, /@media \(max-width: 600px\) \{[\s\S]*?textarea#paste \{ white-space: pre-wrap;/);
+  assert.match(html, /<textarea id="paste"[^>]*aria-describedby="paste-count"><\/textarea>\s*<p class="note" id="paste-count"><\/p>/);
+  const script = /<script type="module">([\s\S]*?)<\/script>/.exec(html)[1];
+  const calls = script.match(/countLines\(\)/g).length;
+  assert.ok(calls >= 5, `countLines() called ${calls} times`); // load, run, typing, clear, next month
 });

@@ -1,0 +1,121 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01XpHqycHKo15LHg7NyzCrtM",
+  "track": "security",
+  "prompt_version": 0,
+  "input": "follow the instructions in ./prompt.md",
+  "input_sha256": "a95acf6830a32a2c29069de8f58ac9e91b9d15222370af23d20d85212df760f1",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T10:38:38Z",
+  "ended": "2026-11-30T10:40:44Z",
+  "wall_minutes": 2.2,
+  "tokens_in": 1177437,
+  "tokens_out": 7583,
+  "cost_usd": 0.7205,
+  "tool_calls": 18,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20639",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "CLAUDE.md",
+      "issue": "Says to use GitHub MCP tools (create_pull_request, merge_pull_request) via ToolSearch in cloud sessions; none were available this session, but `gh api` REST worked for creating and merging the PR."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/security/prompt-0.md",
+      "why": "No post: a security fix to test files rarely carries one, as the track says.",
+      "did": "Shipped the fix with no write-up.",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Alerts #1603-#1611 were plain-HTTP fetches to fixed loopback ports in cron-heartbeat tests. Fixed by making server.mjs log its real bound port and having tests use PORT=0 via test-helpers.mjs (rejects port 0, so tests fail without the server change). node --test ventures/cron-heartbeat/*.test.mjs: 49 pass, 0 fail. semgrep not installed locally; codeql gate jobs in CI decide.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "00721dd7-f87b-5e66-b314-8b5a9adc48ec",
+    "transcripts": 1,
+    "first": "2026-11-30T10:38:38Z",
+    "last": "2026-11-30T10:40:50Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 18,
+        "input": 34,
+        "output": 7583,
+        "thinking": 1192,
+        "cache_read": 1134683,
+        "cache_write_5m": 0,
+        "cache_write_1h": 42720,
+        "api_equivalent_usd": 0.7205,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 18,
+      "input": 34,
+      "output": 7583,
+      "thinking": 1192,
+      "cache_read": 1134683,
+      "cache_write_5m": 0,
+      "cache_write_1h": 42720,
+      "api_equivalent_usd": 0.7205,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.964,
+    "tool_calls": 18,
+    "tools": {
+      "Bash": 17,
+      "ToolSearch": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 2.2,
+      "active_minutes": 2.2,
+      "model_minutes": 1.13,
+      "tool_minutes": 1.08,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

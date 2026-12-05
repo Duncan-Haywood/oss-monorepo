@@ -49,6 +49,26 @@ test("break-even sale price returns the investor to zero", () => {
   const r = compute({ ...SAMPLE });
   const check = compute({ ...SAMPLE, proceeds: String(r.breakEven) });
   assert.ok(check.outOfPocket < 1);
+  // Independent of the floor at 0: P = netCost - saved / (1 - m), and loss
+  // relief at P is m x (cost after income tax relief - P), ITA 2007 s131.
+  const m = Number(SAMPLE.marginal) / 100;
+  assert.ok(Math.abs(r.breakEven - (r.netCost - r.cgt.saved / (1 - m))) < 0.01);
+  assert.ok(Math.abs(check.lossRelief - (r.netCost - r.breakEven) * m) < 0.01);
+  assert.ok(Math.abs(r.netCost - r.cgt.saved - r.breakEven - check.lossRelief) < 0.02);
+});
+
+test("page's worked loss figures match the engine, with and without a reinvested gain", () => {
+  const seis = { ...base, scheme: "seis", invest: "50000", liability: "30000", cgtRate: "24", marginal: "45" };
+  assert.equal(compute(seis).totalLossNet, 13750);
+  assert.equal(compute({ ...seis, gain: "40000" }).totalLossNet, 8950);
+});
+
+test("CGT-free wording follows the relief actually given (TCGA s150A)", () => {
+  const none = compute({ ...base, invest: "10000", liability: "0" });
+  const all = (r) => r.findings.map((f) => f.title).join(" ");
+  assert.match(all(none), /not CGT-free/);
+  assert.match(all(compute({ ...base, invest: "100000", liability: "10000" })), /in proportion/);
+  assert.match(all(compute({ ...base, invest: "100000", liability: "50000" })), /free of CGT/);
 });
 
 test("worked sample runs and says it is not advice", () => {

@@ -13,6 +13,7 @@ sessions reported them. A cluster whose last report is old has probably been
 fixed; one still reported this week is the process track's next job.
 
     python3 platform/ci/friction_rank.py [--days 14] [--min 2] [--top 20] [--json] [--live]
+    (--json also carries each cluster's report texts, newest first, as `texts`)
 
 Each cluster also says whether a code file its reports name (`pyenv.py`,
 `platform/ci/wait_for.py`, the reported file when it is code) changed in a commit after
@@ -56,7 +57,10 @@ hearth-and-horizon Wet Bulb proposal gone from BIBLE.md, the flagships.yaml
 design, about 30 minutes for nothing a later run could see. So a run that
 settles a cluster records it in `friction_verdicts.json` beside this file
 (`--record-verdict FILE --match REGEX --verdict fixed|by-design --by WHAT
---note WHY`). A verdict answers every cluster in that file whose reports
+--note WHY`). `--record-verdict` widens the regex to every report in the clusters it
+touches (listing them; more than five asks for a narrower one), since a
+regex that caught one report's wording lost the row when that report aged
+out of the window. A verdict answers every cluster in that file whose reports
 match the regex and whose last report is no newer than the verdict; `--live`
 hides those, and a report filed after the verdict brings the cluster back
 with the old verdict shown, so a fix that did not hold is not buried.
@@ -89,6 +93,8 @@ ROOT = Path(__file__).resolve().parents[2]
 RUNS = ROOT / "prompts" / "runs"
 VERDICTS = Path(__file__).resolve().parent / "friction_verdicts.json"
 VERDICT_KINDS = ("fixed", "by-design")
+MAX_VERDICT_CLUSTERS = 5  # more and --record-verdict asks for a narrower --match
+LITERAL_CHARS = 80  # a report's opening words, escaped, stand for it in a widened verdict
 
 STOP = set("""a an the and or of to in on for is are was were be been it its this that
 with as at by from not no but so if then than into out up has have had do does did
@@ -96,8 +102,16 @@ one two all any can could would should may might must says said say only also wh
 which what who how why there their they them we i my me you your run runs step file
 files""".split())
 
-SIMILAR = 0.25  # Jaccard overlap with any member that puts an issue in a cluster
-PROBE = 40  # members compared per cluster (single link), to keep this fast
+# Mean Jaccard overlap with a cluster's recent members that puts an issue in it.
+# Average link, not single link: with "overlap 0.25 with ANY member" one report
+# that shares a few words with two problems chains them, and on 2026-11-29 the
+# top row was one roadmap_claim.py blob of 102 sessions (mean pairwise overlap
+# 0.17) mixing "every bet waits on demand" with real parser bugs, so no verdict
+# could settle it and every process run read it first. At mean >= 0.15 it splits
+# into rows of one problem each (38 demand-state, 23 "points at the Windows PC
+# item", 22 "growth topic already in Done", ...).
+SIMILAR = 0.15
+PROBE = 40  # most recent members compared per cluster, to keep this fast
 NO_FRICTION = re.compile(r"\s*(none|no friction|nothing)\b[^.;:]{0,20}([.;:]|$)", re.I)  # as promptctl.py
 # "add_repo + one clone worked first time, as documented; no friction": a
 # confirmation, not friction. Fourteen of these made cloud-session.md the top
@@ -128,8 +142,38 @@ COMPLAINT = re.compile(r"\b(but|however|though|although|worth|should|could|would
                        r"|\b(does|did)(n't| not) (say|mention|cover|name|list)", re.I)
 
 
+# "security_next.py --claim reported 1 alert already claimed; exit 3 as documented, no
+# friction beyond ~20 s" / "15 alerts all claimed, 0 workable; the step cost ~2 min and is
+# fine as is": a step that found nothing to do and said so. CAVEAT reads "beyond", "cost"
+# and "but" as complaints, so 49 such entries (2026-11-28..12-01) made step 0 the top three
+# live clusters, and the by-design verdicts on them reopened at each newly worded copy.
+# Here an entry saying the outcome was expected counts as a confirmation unless it contrasts
+# ("fine, but no document says ...") or asks for something; "beyond" a time or a call is
+# not a contrast. 55 of 14,220 surviving entries match (2026-12-01).
+EXPECTED = re.compile(r"\b(as designed|as (documented|intended)|behaved correctly|worked correctly"
+                      r"|no fix needed|nothing to fix|fine as it is|no (real |material )?friction"
+                      r"|handled it cleanly|quick and clear|said so clearly|nothing more\b)"
+                      r"|(^|[;:,(]\s*|\b(is|was|it's|but) )fine\b", re.I)
+CONTRAST = re.compile(r"\b(but|though|however|although|except|otherwise|beyond|unremarked|undocumented"
+                      r"|unstated|surprising|easy to miss|minor)\b", re.I)
+ASKS = re.compile(r"n't\b|\b(could|should|would|worth|suggest\w*|missing|wrong|stale|fail\w*|refus\w*"
+                  r"|block\w*|denied|instead|no longer|needs?|lacks?|hint|confus\w*|misle\w*|read as"
+                  r"|broke\w*|noisy|hard to|no way|stray|false positives?|not run|overcount\w*)\b", re.I)
+TRIVIAL_BEYOND = re.compile(r"\bbeyond (a |an |the |this |that |its )?(extra |one )?(~?\d+(\.\d+)? ?"
+                            r"(s|sec\w*|min\w*)\b[^,.;]{0,12}|the race( itself)?|noting( it)?|that"
+                            r"|a (single )?call)(?=\s*[).;,]|$)", re.I)
+
+
+def is_expected(issue):
+    """True for an entry that only says a step found nothing to do, as designed."""
+    rest = TRIVIAL_BEYOND.sub("", issue)
+    return bool(EXPECTED.search(rest)) and not ASKS.search(rest) and not CONTRAST.search(rest)
+
+
 def is_confirmation(issue):
     """True for an entry that only says the docs held ("worked as documented")."""
+    if is_expected(issue):
+        return True
     if AFFIRMS.search(issue):
         return not COMPLAINT.search(issue)
     return bool(CONFIRMS.search(issue)) and not CAVEAT.search(issue.replace("nothing wrong", ""))
@@ -139,9 +183,33 @@ def norm_file(f):
     """'prompts/polish/reports (2026-10-30-x)' -> 'prompts/polish/reports'."""
     f = (f or "").strip().strip("`")
     f = re.sub(r"\s*\(.*?\)\s*", "", f)
-    f = re.split(r"\s+and\s+|,\s*", f)[0]
+    # "a.md / b.py", "x vs y", "a + b", "a; b": the joined string matched no commit
+    # path and clustered with nothing (2026-11-27..29, bets.md / roadmap_claim.py and
+    # the two einvoice-preflight copies stayed --live after their fixes landed).
+    f = re.split(JOIN, f)[0]
     f = re.sub(r":\d+(-\d+)?$", "", f)  # drop line numbers
+    # "platform/ci/roadmap_claim.py --bets": the flag split one tool's reports into two
+    # clusters, and the flagged one never matched a commit path (2026-11-27..29).
+    f = re.split(r"\s+(?=-)", f)[0]
     return f or "(unknown)"
+
+
+JOIN = r"\s+(?:and|vs\.?|/|\+|&)\s+|[,;]\s*"
+
+
+def also_named(raw):
+    """Code files the whole reported-file field names, the parts norm_file drops included."""
+    raw = re.sub(r"\s*\(.*?\)\s*", " ", (raw or "").replace("`", " "))
+    return {m.strip("./") for part in re.split(JOIN, raw) for m in NAME.findall(part.strip())
+            if TOOL.search(m)}
+
+
+def under(file, paths):
+    """True when a commit's paths include the reported file, or a file inside it when
+    it names a directory (66 friction entries from 2026-11-24 to 30 named one, e.g.
+    `ventures/einvoice-preflight`; an exact match never fired for them)."""
+    prefix = file.rstrip("/") + "/"
+    return file in paths or any(p.startswith(prefix) for p in paths)
 
 
 def words(text):
@@ -178,7 +246,8 @@ def load(runs_dir=RUNS):
         for it in items:
             if (isinstance(it, dict) and it.get("issue") and not NO_FRICTION.match(str(it["issue"]))
                     and not is_confirmation(str(it["issue"]))):
-                yield date, session, norm_file(it.get("file")), str(it["issue"]), when
+                raw = str(it.get("file") or "")
+                yield date, session, norm_file(raw), str(it["issue"]), when, also_named(raw)
 
 
 def cluster(entries):
@@ -186,24 +255,28 @@ def cluster(entries):
     clusters = []  # each: {"file", "members": [word sets], "items": [...]}
     for date, session, f, issue, *rest in entries:
         when = rest[0] if rest else date
+        also = rest[1] if len(rest) > 1 else set()
         w = words(issue)
         best, score = None, 0.0
         for c in clusters:
             if c["file"] != f:
                 continue
-            s = max(jaccard(w, m) for m in c["members"][-PROBE:])
+            recent = c["members"][-PROBE:]
+            s = sum(jaccard(w, m) for m in recent) / len(recent)
             if s > score:
                 best, score = c, s
         if best is not None and score >= SIMILAR:
-            best["items"].append((date, session, issue))
+            best["items"].append((date, session, issue, when))
             best["members"].append(w)
             best["last_at"] = max(best["last_at"], when)
+            best["also"] |= also
         else:
-            clusters.append({"file": f, "members": [w], "items": [(date, session, issue)], "last_at": when})
+            clusters.append({"file": f, "members": [w], "items": [(date, session, issue, when)],
+                             "last_at": when, "also": set(also)})
     out = []
     for c in clusters:
-        sessions = {s for _, s, _ in c["items"]}
-        dates = sorted(d for d, _, _ in c["items"])
+        sessions = {s for _, s, _, _ in c["items"]}
+        dates = sorted(d for d, _, _, _ in c["items"])
         out.append({
             "file": c["file"],
             "sessions": len(sessions),
@@ -211,9 +284,10 @@ def cluster(entries):
             "first": dates[0],
             "last": dates[-1],
             "last_at": c["last_at"],
-            "names": sorted(named(c["file"], [i for _, _, i in c["items"]])),
-            "example": max((i for _, _, i in c["items"]), key=len)[:240],
-            "issues": [i for _, _, i in c["items"]],
+            "names": sorted(named(c["file"], [i for _, _, i, _ in c["items"]]) | c["also"]),
+            "example": max((i for _, _, i, _ in c["items"]), key=len)[:240],
+            "issues": [i for _, _, i, _ in c["items"]],
+            "dated": [(w, i) for _, _, i, w in c["items"]],
         })
     out.sort(key=lambda c: (c["sessions"], c["last"]), reverse=True)
     return out
@@ -393,6 +467,28 @@ def annotate(ranked, commits, edge=None, counts=None):
     return ranked
 
 
+def edit_hints(ranked, commits):
+    """Set c["edited"] to the newest commit of any track ((date, sha, subject)) after the
+    last report that edits the reported file, for clusters that name no code file.
+
+    `annotate` counts only code (data and docs change with every content run), so a row
+    about a doc stayed live after the doc was fixed: on 2026-11-29 the bets.md "#3 has none
+    yet" line and wall-framing ROADMAP item 1 were both fixed by venture commits the day they
+    were reported and still led the --live list. Of the 11 doc-only live rows that day, 3 had
+    their file edited after the last report and 2 of those were the fix. A hint, not a
+    hide: the row prints the commit and sorts after rows nobody has touched."""
+    for c in ranked:
+        c["edited"] = None
+        if c.get("names"):
+            continue
+        after = utc(c["last_at"])
+        for when, sha, subj, paths in commits:  # newest first
+            if utc(when) > after and under(c["file"], paths):
+                c["edited"] = (when[:10], sha, subj)
+                break
+    return ranked
+
+
 FIX_SUBJECT = re.compile(r"^(process|perf)\b", re.I)
 
 
@@ -402,7 +498,7 @@ def fix_hints(ranked, commits):
     for c in ranked:
         after = utc(c["last_at"])
         c["fixes"] = [(when[:10], sha, subj) for when, sha, subj, paths in commits
-                      if utc(when) > after and FIX_SUBJECT.match(subj) and c["file"] in paths]
+                      if utc(when) > after and FIX_SUBJECT.match(subj) and under(c["file"], paths)]
     return ranked
 
 
@@ -426,13 +522,21 @@ def load_verdicts(path=VERDICTS):
 def apply_verdicts(ranked, verdicts):
     """Set c["verdict"] to the newest verdict that answers the cluster (same file,
     the regex matches one of its reports, recorded no earlier than its last
-    report), else c["reopened"] to a matching verdict a later report outdated."""
+    report), else c["reopened"] to a matching verdict a later report outdated.
+
+    A by-design verdict also holds while every later report matches its regex:
+    its cause sits outside the repo, so the same report keeps coming. On
+    2026-11-27 add_repo's text naming a missing register_repo_root tool, settled
+    by-design on 11-25, was the top two live clusters (22 sessions, every one
+    restating it); a later report the regex misses still reopens."""
     for c in ranked:
         c["verdict"] = c["reopened"] = None
         hits = [v for v in verdicts if v["file"] == c["file"]
                 and any(v["re"].search(i) for i in c.get("issues") or [])]
         for v in sorted(hits, key=lambda v: v["at"], reverse=True):
-            if v["at"] >= utc(c["last_at"]):
+            later = [i for w, i in c.get("dated") or [] if utc(w) > v["at"]]
+            if v["at"] >= utc(c["last_at"]) or (
+                    v.get("verdict") == "by-design" and later and all(v["re"].search(i) for i in later)):
                 c["verdict"] = v
                 break
             c["reopened"] = c["reopened"] or v
@@ -449,9 +553,23 @@ def record_verdict(file, match, verdict, by, note, path=VERDICTS, runs=RUNS, now
     except re.error as e:
         return f"--match is not a valid regex: {e}"
     f = norm_file(file)
-    n = sum(1 for _, _, ff, issue, _ in load(runs) if ff == f and rx.search(issue))
+    entries = [e for e in load(runs) if e[2] == f]
+    n = sum(1 for e in entries if rx.search(e[3]))
     if not n:
         return f"--match matches no recorded report for {f}; check the file name and the regex"
+    # The verdict should answer whole clusters, not the one report whose wording
+    # the regex caught: the 3-day window drops that report while the cluster's
+    # others stay, and the row comes back (doc friction, 2026-11-27..29, three
+    # sessions: 1 of 5 and 1 of 8 reports matched). So widen the regex to every
+    # report in the clusters it touches, and list them, so a broad one is seen.
+    hit = [c for c in cluster(entries) if any(rx.search(i) for i in c["issues"])]
+    if len(hit) > MAX_VERDICT_CLUSTERS:
+        rows = "\n".join(f"  {c['reports']} report(s): {c['example'][:100]}" for c in hit)
+        return (f"--match touches {len(hit)} clusters for {f} (more than {MAX_VERDICT_CLUSTERS}); "
+                f"narrow it so one verdict does not settle unrelated problems:\n{rows}")
+    extra = sorted({i[:LITERAL_CHARS] for c in hit for i in c["issues"] if not rx.search(i)})
+    if extra:
+        match = "(?:" + match + ")|" + "|".join(re.escape(i) for i in extra)
     try:
         raw = json.loads(Path(path).read_text())
     except (OSError, ValueError):
@@ -460,7 +578,11 @@ def record_verdict(file, match, verdict, by, note, path=VERDICTS, runs=RUNS, now
     raw.setdefault("verdicts", []).append(
         {"file": f, "match": match, "verdict": verdict, "by": by, "at": now, "note": note})
     Path(path).write_text(json.dumps(raw, indent=1, ensure_ascii=False) + "\n")
-    print(f"recorded: {verdict} for {f} (matches {n} report(s)); commit {Path(path).name} with your PR")
+    print(f"recorded: {verdict} for {f}: {len(hit)} cluster(s), every report in them "
+          f"({n} matched --match, {len(extra)} more added by their opening words); "
+          f"commit {Path(path).name} with your PR")
+    for c in hit:
+        print(f"  {c['sessions']} session(s), {c['reports']} report(s): {c['example'][:100]}")
     return None
 
 
@@ -622,6 +744,7 @@ def main(argv=None):
             commits, edge = changes(oldest, rev)
         annotate(ranked, commits, edge, basename_counts())
         fix_hints(ranked, commits)
+        edit_hints(ranked, commits)
     prs = None if a.no_prs or not ranked else open_prs()
     claims(ranked, prs, codeowner_rules())
     apply_verdicts(ranked, load_verdicts(a.verdicts))
@@ -632,10 +755,15 @@ def main(argv=None):
         hidden = sum(1 for c in ranked if c.get("touched"))
         settled = sum(1 for c in ranked if c.get("verdict") and not c.get("touched"))
         ranked = [c for c in ranked if not c.get("touched") and not c.get("verdict")]
-        ranked.sort(key=lambda c: bool(c.get("fixes")))  # stable: rank kept within each group
+        ranked.sort(key=lambda c: bool(c.get("fixes") or c.get("edited")))  # stable: rank kept within each group
     ranked = ranked[: a.top]
     for c in ranked:
         c.pop("issues", None)
+        dated = c.pop("dated", None) or []
+        if a.json:
+            # Every report's own words, newest first: reading what a cluster says
+            # took a second scan of prompts/runs/*.json (doc friction, 2026-11-25..28).
+            c["texts"] = [{"at": w, "issue": i} for w, i in sorted(dated, reverse=True)]
         for k in ("verdict", "reopened"):
             if c.get(k):
                 c[k] = {x: y for x, y in c[k].items() if x != "re"}
@@ -665,6 +793,9 @@ def main(argv=None):
         if f and not t:
             more = f" (+{len(f) - 1} more)" if len(f) > 1 else ""
             print(f"       edited since by a fix commit: {f[0][0]} {f[0][1]} {f[0][2][:90]}{more}")
+        e = c.get("edited")
+        if e and not t and not f:
+            print(f"       reported file edited since (check it answers the report): {e[0]} {e[1]} {e[2][:80]}")
         v = c.get("verdict")
         if v:
             print(f"       verdict {v['at'][:10]}: {v['verdict']} ({v['by']}) {v.get('note', '')[:120]}")

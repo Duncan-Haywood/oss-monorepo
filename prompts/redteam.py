@@ -105,7 +105,10 @@ OPERATORS: tuple[Operator, ...] = (
 
 SKIP_LINE = re.compile(
     r"^\s*(//|#|\*|/\*|import\b|from\s+\S+\s+import\b|export\s*\{|\"\"\"|'''"
-    r"|if __name__ == )")
+    r"|if __name__ == "
+    # TypeScript declarations: type-only, so esbuild/Node strip them and no
+    # mutant there can change behaviour.
+    r"|(?:export\s+)?(?:declare\s|interface\s|type\s+\w+\s*[=<]))")
 
 
 # Docstrings and block comments, which span lines and change no behaviour.
@@ -115,7 +118,8 @@ BLOCK_CLOSE = {'"""': '"""', "'''": "'''", "/*": "*/"}
 
 
 def lang_of(path: Path) -> str | None:
-    return {".mjs": "js", ".js": "js", ".py": "py"}.get(path.suffix)
+    # TypeScript takes the JS operators: the mutated syntax is the same.
+    return {".mjs": "js", ".js": "js", ".ts": "js", ".py": "py"}.get(path.suffix)
 
 
 @dataclass(frozen=True)
@@ -186,6 +190,8 @@ def suite_for(path: Path, repo: Path = REPO) -> tuple[list[str], Path] | None:
     if rel.startswith(EXCLUDED_PREFIXES) or path.name.startswith("test_") \
             or ".test." in path.name or "/tests/" in f"/{rel}":
         return None
+    if path.suffix == ".ts":
+        return _ts_suite(path, repo)
     lang = lang_of(path)
     parts = rel.split("/")
     if lang == "js":
@@ -204,6 +210,9 @@ def suite_for(path: Path, repo: Path = REPO) -> tuple[list[str], Path] | None:
                     chain = " && ".join(shlex.join(c) for c in (
                         cmd, ["node", "platform/ci/usage_contract.mjs", "ventures"]))
                     return ["sh", "-c", chain], repo
+                guards = venture_guards(path, vdir, repo)
+                if guards:
+                    return ["node", "--test", *guards], repo
                 return cmd, repo
             return None
         sibling = path.with_name(path.stem + ".test.mjs")
@@ -238,25 +247,226 @@ def suite_for(path: Path, repo: Path = REPO) -> tuple[list[str], Path] | None:
     return None
 
 
+VENTURE_SCAN = (".mjs", ".js", ".cjs", ".ts", ".html")
+
+
+def venture_guards(path: Path, vdir: Path, repo: Path = REPO) -> list[str]:
+    """The venture's *.test.mjs files that reach `path`, directly or through other files.
+
+    The whole-venture glob made every file of a large plain-JS venture read as ">20s (too
+    slow)" (residential-takeoff: 168 suites, all 111 files ruled out, 2026-11-29 friction), so
+    the bet with construction priority could not be campaigned. A test that never references
+    the file, nor any file that does, cannot catch its mutant, so the narrower suite measures
+    the same thing. References are read loosely (the basename in quotes or after a slash:
+    imports, readFileSync, script tags), which over-includes rather than misses; an empty
+    result, or one that is every suite anyway, falls back to the glob.
+    """
+    files = [f for f in vdir.rglob("*") if f.suffix in VENTURE_SCAN and f.is_file()
+             and "node_modules" not in f.parts]
+    texts = {f: f.read_text(encoding="utf-8", errors="replace") for f in files}
+    tests = {f for f in files if f.name.endswith(".test.mjs")}
+    reached, frontier, hit = {path}, [path], set()
+    while frontier:
+        name = frontier.pop().name
+        ref = re.compile(r"""["'`/]""" + re.escape(name) + r"""["'`?#]""")
+        for f, text in texts.items():
+            if f in reached or not ref.search(text):
+                continue
+            reached.add(f)
+            if f in tests:
+                hit.add(f)
+            else:
+                frontier.append(f)
+    if not hit or hit == tests:
+        return []
+    return sorted(t.relative_to(repo).as_posix() for t in hit)
+
+
+NODE_TS_TEST = re.compile(
+    r'node(?:\s+--[\w-]+(?:=[\w-]+)?)*\s+--test(?:\s+--[\w-]+(?:=[\w-]+)?)*'
+    r'(?:\s+"?[\w./*{},-]+\.ts"?)+')
+
+
+def _ts_suite(path: Path, repo: Path) -> tuple[list[str], Path] | None:
+    """The nearest package.json's `test` script, when it is a plain `node --test`
+    over .ts files (Node 22.18+ strips types, so it needs no install).
+
+    The paid bets moved into ventures/ on 2026-11-27 (payapps, jobshop-quote,
+    seller-books) are pnpm workspaces in TypeScript, and two red-team runs that
+    day found no file of theirs among the targets. Their packages (lien
+    waivers, billing, qbo-sync, cad-features) test with `node --test`; the apps
+    test with vitest: `_vitest_suite` reaches them once `pnpm install` has run."""
+    rel = path.relative_to(repo).as_posix()
+    if path.name.endswith(".d.ts") or "/test/" in f"/{rel}":
+        return None
+    d = path.parent
+    while d != repo and repo in d.parents:
+        pkg = d / "package.json"
+        if pkg.is_file():
+            try:
+                script = json.loads(pkg.read_text(encoding="utf-8")).get("scripts", {}).get("test", "")
+            except (ValueError, AttributeError):
+                return None
+            # Only a plain `node [--flags] --test <globs>.ts`, run as argv with no
+            # shell: a package.json in the tree must not be able to run anything else.
+            if isinstance(script, str) and NODE_TS_TEST.fullmatch(script.strip()):
+                return shlex.split(script), d
+            return _vitest_suite(path, d)
+        d = d.parent
+    return None
+
+
+VITEST_UNIT_CONFIG = "vitest.unit.config.ts"
+
+
+def _vitest_suite(path: Path, app: Path) -> tuple[list[str], Path] | None:
+    """The unit suites that import `path` under the app's unit vitest config, once its
+    dependencies are installed (`node_modules/.bin/vitest` exists).
+
+    The paid bets' apps (jobshop-quote, payapps, seller-books) test with vitest,
+    so their pricing, page-count and quoting code was out of every campaign's
+    reach (2026-11-28: a PDF sent as application/x-pdf counted as zero drawing
+    pages in jobshop-quote's src/shared/upload-pages.ts, and nothing could
+    measure the suite that guards it). The argv is fixed: the installed vitest
+    binary, the app's unit config and the test files, with no shell."""
+    vitest = app / "node_modules" / ".bin" / "vitest"
+    if not (vitest.is_file() and (app / VITEST_UNIT_CONFIG).is_file()):
+        return None
+    guards = vitest_guards(path, app)
+    if not guards:
+        return None
+    return ([str(vitest), "run", "--config", VITEST_UNIT_CONFIG,
+             *(t.relative_to(app).as_posix() for t in guards)], app)
+
+
+# `"@shared": fileURLToPath(new URL("./src/shared", import.meta.url))` in an app's aliases.ts.
+ALIAS_DIR = re.compile(r"""["'](@[\w-]+)["']\s*:\s*fileURLToPath\(\s*new URL\(\s*["']\./([\w./-]+)["']""")
+# A module specifier: any string literal that starts with ./, ../ or @ (an import, a
+# re-export, a dynamic import or a vi.mock path; extra matches only add a suite to run).
+SPECIFIER = re.compile(r"""["']((?:\.{1,2}/|@)[^"'\s]+)["']""")
+TS_EXT = re.compile(r"\.(?:[cm]?[jt]sx?)$")
+
+
+def vitest_guards(path: Path, app: Path) -> list[Path]:
+    """Unit test files (the sibling first) that import `path`, by relative path or alias.
+
+    Running only the sibling `<name>.test.ts` read caught mutants as escaped twice:
+    payapps' state-bond.test.ts guards lien-deadline.ts from the same directory
+    (red team 2026-11-29), and test/unit/plan-features.test.ts guards
+    src/shared/plans.ts through `@shared/plans`: a campaign on plans.ts ran 4 of its
+    tests and scored 0 of 8 (red team 2026-11-29, later). So every file in the unit
+    config's usual include (src/**, test/unit/**) whose specifiers resolve to `path`
+    runs, whatever directory it sits in."""
+    aliases: dict[str, Path] = {}
+    try:
+        text = (app / "aliases.ts").read_text(encoding="utf-8", errors="replace")
+        aliases = {name: (app / rel).resolve() for name, rel in ALIAS_DIR.findall(text)}
+    except OSError:
+        pass
+    want = TS_EXT.sub("", path.resolve().as_posix())
+
+    def resolves(test: Path, spec: str) -> bool:
+        if spec.startswith("."):
+            base = (test.parent / spec).resolve()
+        else:
+            name, _, rest = spec.partition("/")
+            if name not in aliases or not rest:
+                return False
+            base = (aliases[name] / rest).resolve()
+        got = base.as_posix()
+        return TS_EXT.sub("", got) == want or got == want
+
+    sibling = path.with_name(path.stem + ".test.ts")
+    found: list[Path] = []
+    for root in ("src", "test/unit"):
+        for t in sorted((app / root).rglob("*.test.ts*")):
+            if t == sibling or t.suffix not in (".ts", ".tsx") or t.name.endswith(".worker.test.ts") \
+                    or "node_modules" in t.parts:
+                continue
+            body = t.read_text(encoding="utf-8", errors="replace")
+            if any(resolves(t, s) for s in SPECIFIER.findall(body)):
+                found.append(t)
+    return ([sibling] if sibling.is_file() else []) + found
+
+
+def vitest_gap(path: Path, repo: Path = REPO) -> Path | None:
+    """The app directory when `path` would be a vitest target but the app's
+    dependencies are not installed, so `targets` can say why it lists nothing
+    there (doc_friction 2026-11-28: `targets --under ventures/payapps/apps/payapps/src/shared`
+    printed 0 with no hint that `pnpm install` was the missing step)."""
+    if path.suffix != ".ts" or path.name.endswith(".d.ts") or ".test." in path.name:
+        return None
+    d = path.parent
+    while d != repo and repo in d.parents:
+        if (d / "package.json").is_file():
+            if (d / VITEST_UNIT_CONFIG).is_file() and \
+                    not (d / "node_modules" / ".bin" / "vitest").is_file() and \
+                    vitest_guards(path, d):
+                return d
+            return None
+        d = d.parent
+    return None
+
+
+def _tracked_under(repo: Path, under: str | None) -> list[str]:
+    tracked = subprocess.run(["git", "ls-files", "*.mjs", "*.js", "*.ts", "*.py"], cwd=repo,
+                             capture_output=True, text=True, check=True).stdout.split()
+    under = under.strip("/") if under else ""
+    prefix = under + "/" if under else ""
+    if under and not (repo / under).exists():
+        prefix = under
+    return [rel for rel in tracked if rel.startswith(prefix) or rel == under]
+
+
+def uninstalled_apps(repo: Path = REPO, under: str | None = None) -> dict[Path, int]:
+    """{app dir: files out of reach} for vitest apps under `under` with no node_modules."""
+    gaps: dict[Path, int] = {}
+    for rel in _tracked_under(repo, under):
+        path = repo / rel
+        if path.is_file() and (app := vitest_gap(path, repo)) is not None:
+            gaps[app] = gaps.get(app, 0) + 1
+    return gaps
+
+
 def list_targets(repo: Path = REPO, under: str | None = None) -> list[Path]:
     """Guarded files; `under` keeps those below a repo-relative directory, or that one
     file when it names a file (doc_friction 2026-11-25: a file path printed 0 targets).
     A path that is neither is read as a name prefix, so `ventures/x/salestax` lists
     salestax-rules.mjs and salestaxreturn.mjs (three doc_friction reports, 2026-11-25/26)."""
     out = []
-    tracked = subprocess.run(["git", "ls-files", "*.mjs", "*.js", "*.py"], cwd=repo,
-                             capture_output=True, text=True, check=True).stdout.split()
-    under = under.strip("/") if under else ""
-    prefix = under + "/" if under else ""
-    if under and not (repo / under).exists():
-        prefix = under
-    for rel in tracked:
-        if not (rel.startswith(prefix) or rel == under):
-            continue
+    for rel in _tracked_under(repo, under):
         path = repo / rel
         if path.is_file() and suite_for(path, repo) is not None:
             out.append(path)
     return out
+
+
+def sibling_copies(path: Path, repo: Path = REPO) -> list[Path]:
+    """The same file in other ventures' copies of a shared package.
+
+    `ventures/<v>/packages/<pkg>/` is copied into several products (billing in five), and
+    check_shared_package_drift.py / check_billing_copies.py fail a PR whose fix reaches one
+    copy only (doc_friction 2026-11-28, two red-team runs: nothing said so before the fix).
+    """
+    parts = path.resolve().relative_to(repo).parts
+    if len(parts) < 5 or parts[0] != "ventures" or parts[2] != "packages":
+        return []
+    rest = Path(*parts[3:])
+    return sorted(c for c in (repo / "ventures").glob(f"*/packages/{rest.as_posix()}")
+                  if c.is_file() and c.resolve() != path.resolve())
+
+
+def sibling_note(path: Path, repo: Path = REPO) -> str | None:
+    sibs = sibling_copies(path, repo)
+    if not sibs:
+        return None
+    names = ", ".join(s.relative_to(repo).parts[1] for s in sibs)
+    pkg = path.resolve().relative_to(repo).parts[3]
+    check = ("platform/ci/check_billing_copies.py and check_shared_package_drift.py"
+             if pkg == "billing" else "platform/ci/check_shared_package_drift.py")
+    return (f"note: this file is one copy of a shared package; {len(sibs)} sibling cop"
+            f"{'y' if len(sibs) == 1 else 'ies'} ({names}). Port a fix or a new test to every "
+            f"copy, or the PR goes red ({check}).")
 
 
 # --------------------------------------------------------------------------
@@ -518,6 +728,24 @@ def rerun(record_path: Path, repo: Path = REPO, timeout: int = TIMEOUT_SECONDS) 
     return rec
 
 
+def rerun_pending(rec: dict[str, Any]) -> list[str]:
+    """One line per escaped mutant `rerun` could not settle (`caught_after_fix`
+    still null), with its reason, so a `line changed` is not lost inside the
+    record: the tally alone hid them (two red-team runs' doc friction,
+    2026-11-28 to 30, prompts/redteam/prompt-0.md)."""
+    out = []
+    for camp in (rec.get("redteam") or {}).get("campaigns", []):
+        for m in camp.get("mutants", []):
+            if m.get("caught") or m.get("triage") == "equivalent":
+                continue
+            if m.get("caught_after_fix") is not None:
+                continue
+            why = _RERUN_TAG.search(m.get("note") or "")
+            reason = why.group(0).strip()[len("[rerun: "):-1] if why else "not re-run"
+            out.append(f"{m.get('file')}:{m.get('line')} {m.get('operator')}: {reason}")
+    return out
+
+
 # --------------------------------------------------------------------------
 # Tally: the rates, derived from the mutants and never typed in.
 
@@ -590,6 +818,30 @@ def open_defects(records: list[tuple[str, dict[str, Any]]],
     return out
 
 
+def campaign_summary(camp: dict[str, Any], rec: dict[str, Any] | None = None) -> list[str]:
+    """Labelled lines printed after a campaign: this campaign's counts, one line per
+    escape, then the whole record's counts when a record was given.
+
+    The bare tally JSON printed here covered only the campaign just run but carried no
+    label, so three red-team runs (2026-11-30 to 12-01, friction_rank.py) read it as the
+    record's total, and each read the escape list out of the record by hand."""
+    t = tally([{"redteam": {"campaigns": [camp]}}])
+    rate = "n/a" if t["catch_rate"] is None else f"{t['catch_rate']:.0%}"
+    out = [f"this campaign ({camp.get('target')}): {t['seeded']} seeded, {t['caught']} caught, "
+           f"{t['escaped']} escaped, catch rate {rate}"]
+    for m in camp.get("mutants", []):
+        if not m.get("caught"):
+            out.append(f"  ESCAPED {m.get('file')}:{m.get('line')} {m.get('operator')}: "
+                       f"{m.get('before')}  ->  {m.get('after')}")
+    if rec is not None:
+        camps = (rec.get("redteam") or {}).get("campaigns", [])
+        r = tally([rec])
+        rate = "n/a" if r["catch_rate"] is None else f"{r['catch_rate']:.0%}"
+        out.append(f"whole record ({len(camps)} campaign(s)): {r['seeded']} seeded, {r['caught']} caught, "
+                   f"{r['escaped']} escaped, {r['untriaged']} untriaged, catch rate {rate}")
+    return out
+
+
 def add_to_record(record_path: Path, camp: dict[str, Any]) -> None:
     rec = json.loads(record_path.read_text())
     rt = rec.get("redteam") or {}
@@ -608,9 +860,12 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("targets", help="files a suite guards, sampled")
     p.add_argument("--limit", type=int, default=20)
     p.add_argument("--seed", type=int)
-    p.add_argument("--under", help="only files below this directory, e.g. platform or "
+    # --target is an alias: the prompt says to check a --target file with `targets --probe`
+    # first, and runs passed `targets --target <file>` and got a usage error (2026-11-30).
+    p.add_argument("--under", "--target", dest="under",
+                   help="only files below this directory, e.g. platform or "
                    "ventures/<slug> for one product, one file, or a name prefix "
-                   "(ventures/<slug>/salestax)")
+                   "(ventures/<slug>/salestax); --target <file> is the same")
     p.add_argument("--fresh", action="store_true",
                    help="skip files an earlier run record's campaign already mutated")
     p.add_argument("--probe", type=int, metavar="SECONDS",
@@ -660,6 +915,15 @@ def main(argv: list[str] | None = None) -> int:
             print(rel)
         print(f"({len(targets)} guarded files" + (f", {total - len(targets)} already mutated "
               "and skipped" if args.fresh else "") + ")", file=sys.stderr)
+        shared = [p for p in targets if sibling_copies(p)]
+        if shared:
+            print(f"({len(shared)} of them sit in a package copied into other ventures; "
+                  "campaign names the siblings a fix must reach)", file=sys.stderr)
+        for app, n in sorted(uninstalled_apps(under=args.under).items()):
+            ws = next((d for d in [app, *app.parents] if (d / "pnpm-workspace.yaml").is_file()), app)
+            print(f"{n} more file(s) in {app.relative_to(REPO).as_posix()} have a vitest sibling "
+                  f"test but no installed vitest: `cd {ws.relative_to(REPO).as_posix()} && "
+                  f"pnpm install --frozen-lockfile` brings them in", file=sys.stderr)
         if not total and args.under and (REPO / args.under).is_file():
             print(f"{args.under}: no test suite guards this file (suite_for found none)",
                   file=sys.stderr)
@@ -680,10 +944,15 @@ def main(argv: list[str] | None = None) -> int:
                                  + (" that no earlier campaign mutated" if args.fresh else ""))
             target = draw_fast_target(pool, seed, args.probe)
         print(f"red team: {target.relative_to(REPO)} seed {seed}", file=sys.stderr)
+        note = sibling_note(target)
+        if note:
+            print(note, file=sys.stderr)
         camp = campaign(target, args.mutants, seed, timeout=args.timeout)
+        saved = None
         if args.record:
             try:
                 add_to_record(args.record, camp)
+                saved = json.loads(args.record.read_text())
             except (OSError, ValueError) as exc:
                 print(f"could not save to {args.record}: {exc}; the campaign is printed below",
                       file=sys.stderr)
@@ -691,11 +960,19 @@ def main(argv: list[str] | None = None) -> int:
             print("not saved: rerun with --record prompts/runs/<your record>.json "
                   "to keep this campaign in the run record", file=sys.stderr)
         print(json.dumps(camp, indent=2))
-        print(json.dumps(tally([{"redteam": {"campaigns": [camp]}}])), file=sys.stderr)
+        for line in campaign_summary(camp, saved):
+            print(line, file=sys.stderr)
         return 0
     if args.cmd == "rerun":
         rec = rerun(args.record, timeout=args.timeout)
         print(json.dumps(tally([rec]), indent=2))
+        pending = rerun_pending(rec)
+        for row in pending:
+            print(f"TRIAGE BY HAND  {row}", file=sys.stderr)
+        if pending:
+            print(f"({len(pending)} escaped mutant(s) left caught_after_fix null: "
+                  "re-apply each to the new code and set it from what the suite "
+                  "does; prompts/redteam/prompt-0.md, step on rerun)", file=sys.stderr)
         return 0
     paths = args.records or sorted((REPO / "prompts" / "runs").glob("*.json"))
     if args.cmd == "open":

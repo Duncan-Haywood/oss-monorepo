@@ -1,0 +1,143 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01EhTJVNs8uBBqhj9xBSja7q",
+  "track": "security",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md (scheduled)",
+  "input_sha256": "20453bb101005f0b2b7a2bbd00593c1743d9646a6ac22be06239cc431a0993d8",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T11:56:08Z",
+  "ended": "2026-11-30T12:39:05Z",
+  "wall_minutes": 43.11,
+  "tokens_in": 5132722,
+  "tokens_out": 20197,
+  "cost_usd": 2.0633,
+  "tool_calls": 59,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20678",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "docker build of the worker image could not run here: the agent proxy refuses deb.debian.org (http and https), so apt-get update fails for any Debian base; build left unverified locally",
+    "My conflict resolution in PR #20663 (sed that deleted the conflict markers) lost the boundary between two appended baseline.yaml entries. They parsed as one mapping with duplicate keys: the ig-media acceptance was lost and trial-converter's CVE-2026-102276 acceptance got a wrong fingerprint. security-scan blocked PR #20672, which exposed it. PR #20677 repaired it, #20672 was closed, and the fix was re-opened here."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/security/scan.py",
+      "issue": "trivy-image fingerprints include the image name, so any base-image change (bookworm->trixie, adding a digest pin) re-reports every remaining fixable finding as new; a fix that leaves one fixable CVE fixed by apt-get upgrade needs a separate baseline PR first (here #20663). Worth a doc line in prompts/security/prompt-0.md for Trivy-Image alerts."
+    },
+    {
+      "file": "platform/security/scan.py",
+      "issue": "`install` has no --only flag; installing just trivy for a local image check meant a manual `go install github.com/aquasecurity/trivy/cmd/trivy@v0.76.2`"
+    },
+    {
+      "file": "platform/security/baseline.yaml",
+      "issue": "Parallel runs keep appending to the end of this file, so conflicts are frequent, and a conflict between two appended entries that share the '- tool: trivy-image' line resolves silently into duplicate-key YAML that safe_load accepts. Nothing in CI rejects duplicate keys in this file; a duplicate-key check in scan.py's load_baseline (or a test) would have caught it. I didn't change the gate here: it is sensitive and a gate change is judged by the old gate."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/security/prompt-0.md",
+      "why": "security fix, no post",
+      "did": "no blog post or agent doc",
+      "result": "n/a"
+    },
+    {
+      "file": "platform/security/baseline.yaml (alert file: 'in a PR of its own')",
+      "why": "the PR gate reads main's baseline, so the trixie libzstd1 acceptance had to land before the Dockerfile change",
+      "did": "three PRs: #20663 (baseline entry, merged but damaged by my merge resolution), #20677 (repair, merged), then this PR (Dockerfile + test); #20672 closed after security-scan exposed the damage",
+      "result": "baseline repaired on main; this PR's security-scan should now pass"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Alerts #1798-#1803 (libpam CVE-2025-6020 x4, libzstd1 CVE-2026-124851, zlib1g CVE-2026-85091) in python:3.12-slim-bookworm. Local pinned Trivy v0.76.2 (--ignore-unfixed, HIGH/CRITICAL): bookworm tag still has all 6; python:3.12-slim-trixie@sha256:5b5fe805... has only libzstd1 (fixed in deb13u1, installed by the new apt-get upgrade). New tests/test_deploy_image.py: 3 tests fail on old Dockerfile, pass on new.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "96811d2c-8e4b-5ad0-9ba1-fb34c3b7df34",
+    "transcripts": 1,
+    "first": "2026-11-30T11:56:08Z",
+    "last": "2026-11-30T12:39:15Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 58,
+        "input": 112,
+        "output": 20197,
+        "thinking": 4371,
+        "cache_read": 5051535,
+        "cache_write_5m": 0,
+        "cache_write_1h": 81075,
+        "api_equivalent_usd": 2.0633,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 58,
+      "input": 112,
+      "output": 20197,
+      "thinking": 4371,
+      "cache_read": 5051535,
+      "cache_write_5m": 0,
+      "cache_write_1h": 81075,
+      "api_equivalent_usd": 2.0633,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.984,
+    "tool_calls": 59,
+    "tools": {
+      "Bash": 58,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 43.11,
+      "active_minutes": 43.11,
+      "model_minutes": 3.15,
+      "tool_minutes": 39.96,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "image CVE triage, scanner run, two PRs",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 96.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

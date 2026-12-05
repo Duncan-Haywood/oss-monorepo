@@ -1,4 +1,5 @@
 ---
+folded_into: writing/framing-plan-checks-what-the-takeoff-refuses-before-you-order/
 title: "Seven more framing takeoff settings stop accepting numbers typed as text"
 seo_title: "Framing takeoff option settings now refuse text numbers"
 date: 2026-11-03

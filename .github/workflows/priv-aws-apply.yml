@@ -83,8 +83,11 @@ jobs:
       - name: Assume github-apply (GitHub OIDC)
         run: |
           set -euo pipefail
-          token=$(curl -sSf -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
-            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com" | python3 -c 'import json,sys; print(json.load(sys.stdin)["value"])')
+          # Fetch the OIDC response into a variable, then parse it: no `curl | interpreter` pipe.
+          oidc=$(curl -sSf -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com")
+          token=$(printf '%s' "$oidc" | python3 -c 'import json,sys; print(json.load(sys.stdin)["value"])')
+          unset oidc
           echo "::add-mask::${token}"
           umask 077
           printf '%s' "$token" > "${RUNNER_TEMP}/web-identity-token"
@@ -242,8 +245,11 @@ jobs:
       - name: Assume github-apply, then the apps account (single-account mode, github-apply itself)
         run: |
           set -euo pipefail
-          token=$(curl -sSf -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
-            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com" | python3 -c 'import json,sys; print(json.load(sys.stdin)["value"])')
+          # Fetch the OIDC response into a variable, then parse it: no `curl | interpreter` pipe.
+          oidc=$(curl -sSf -H "Authorization: bearer ${ACTIONS_ID_TOKEN_REQUEST_TOKEN}" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com")
+          token=$(printf '%s' "$oidc" | python3 -c 'import json,sys; print(json.load(sys.stdin)["value"])')
+          unset oidc
           echo "::add-mask::${token}"
           umask 077
           printf '%s' "$token" > "${RUNNER_TEMP}/web-identity-token"

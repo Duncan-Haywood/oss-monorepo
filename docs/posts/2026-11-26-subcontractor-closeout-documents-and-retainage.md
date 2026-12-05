@@ -52,6 +52,54 @@ When the GC asks for something new at the end, you can point to what was actuall
 Some won't apply to your job. Write down why ("no equipment to train on") instead of just leaving
 it off the list. That way, the question doesn't come up again a month later.
 
+## The sworn papers: G706, G706A and G707
+
+On AIA jobs, and on many others whose GC copies the owner's close-out requirements into the
+subcontract, the final check also waits on sworn papers. The 1994 AIA forms are the usual ones
+(read on AIA Contract Documents' public previews and help centre, 2026-11-28):
+
+- **G706, Contractor's Affidavit of Payment of Debts and Claims.** You swear that everyone who
+  furnished labor, materials or equipment has been paid and every known claim is settled,
+  "except as listed below". AIA's summary says it is "typically executed as a condition of final
+  payment", and it is signed before a notary.
+- **G706A, Contractor's Affidavit of Release of Liens.** You swear that the final lien waivers
+  attached cover you and everyone below you who may have lien rights, except as listed.
+- **G707, Consent of Surety to Final Payment.** Your surety's sign-off on a bonded job. You don't
+  sign it, but you have to ask for it, and it can be the slowest paper in the stack.
+
+The exceptions box is where subs get it wrong. A supplier's last invoice, a sub's retainage you
+haven't paid yet, or an extra someone claims and you dispute: each is an exception until it is
+paid or settled. Writing "None" over an open item makes a sworn statement false. AIA's summary
+also notes the owner can ask for a lien bond or indemnity bond to cover each exception.
+
+The free [final payment affidavit builder](https://marisstella.app/pay-app-guides/final-payment-affidavit.html)
+reads your list of subs and suppliers (contract, paid to date, final waiver held, open claim). It
+writes the exceptions text, lists the final waivers still to collect, and flags lower tiers who
+are owed more than your final payment. It also adds the consent of surety on bonded work and points
+to the state's statutory waiver forms where there are some. It runs in the browser and uploads
+nothing.
+
+## Close the punch list first
+
+The documents are usually the slow part, but the punch list is the gate GCs name first. A few
+habits keep it from staying open for weeks:
+
+- **Walk your own scope before the GC does.** Your list is shorter than theirs, and you can
+  schedule it.
+- **Get the GC's list in writing, numbered, with a due date on each item,** the day of the walk.
+  Without a due date nothing is ever late, and nothing is ever finished.
+- **Push back on items that aren't yours that same week, in writing.** A damaged ceiling tile
+  from another trade stays on your list until someone moves it.
+- **Record when each item was fixed and by whom, then ask for one back-check per batch.** One
+  email naming every fixed item gets them walked together.
+- **Get each item initialled or accepted with a name and date.** That's what you point to when
+  retainage is held "for the punch list".
+
+The free [punch list tracker](https://marisstella.app/pay-app-guides/punch-list.html) reads the
+list as the GC emailed it (or as a table), shows each item as open, overdue, done and waiting on
+the back-check, accepted, or not yours, and writes the back-check email and a CSV with a column
+for the GC's initials. It runs in the browser and uploads nothing.
+
 ## Deliver them once, as one package
 
 Documents sent one at a time over six weeks, to different people, get lost. Then the GC's project
@@ -87,7 +135,7 @@ but whether it covers your job depends on the state and the type of project.
 
 ## In PayApps
 
-PayApps, the pay-application and job-paperwork tool in development for subcontractors, has a
+PayApps, the pay-application and job-paperwork tool for subcontractors, has a
 close-out checklist on every job, on every plan:
 
 - the standard list (warranty, O&M manuals, as-builts, attic stock, final inspection, final
@@ -105,5 +153,7 @@ close-out checklist on every job, on every plan:
 - once nothing stands in the way, an email to the GC's project manager asking for the release,
   drafted from what you entered.
 
-The product is in early access and nothing is for sale yet:
-[construction tools and early access](https://marisstella.app/industries/construction/).
+PayApps is open now: pay applications with retainage and change orders are free on one job,
+with no card. The punch list and close-out checklist are on every plan. Lien waivers, QuickBooks and
+job costing are in the paid plans, which are not on sale yet:
+[start free in PayApps](https://payapps.marisstella.app/?signup&from=post%2Fcloseout-documents).
