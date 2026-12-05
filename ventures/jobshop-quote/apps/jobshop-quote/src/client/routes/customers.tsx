@@ -1,9 +1,11 @@
 // Customers: every company the shop has quoted (services/customers.ts), with its quotes, win rate,
 // open and won value and newest contact; open a row to see its recent quotes and edit the saved
-// bill-to and ship-to without going through a quote.
+// bill-to and ship-to, and the payment terms every QuickBooks invoice to them starts from, without
+// going through a quote.
 
 import type { CustomerAddressDto } from "@shared/customer-address";
 import { MAX_ADDRESS_LINE_LENGTH, MAX_ADDRESS_LINES } from "@shared/customer-address";
+import { type CustomerTermsDto, MAX_CUSTOMER_TERMS_LENGTH } from "@shared/customer-terms";
 import { type CustomerDto, type CustomersDto, filterCustomers } from "@shared/customers";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -80,7 +82,7 @@ export function CustomersPage() {
         are one customer. Win rate is won out of won and lost; open is sent and waiting for an
         answer, at the smallest-quantity total; won is the PO amount. Open a customer to see their
         quotes and keep their bill-to and ship-to, which every quote PDF and packing slip to them
-        uses.
+        uses, and their payment terms, which every QuickBooks invoice to them uses.
       </p>
       {list.error && <ErrorText error={list.error} />}
       {list.data?.truncated && (
@@ -123,6 +125,7 @@ export function CustomersPage() {
                   key={c.key}
                   orgId={orgId}
                   customer={c}
+                  terms={list.data?.paymentTerms[c.key] ?? null}
                   open={openKey === c.key}
                   onToggle={() => setOpenKey(openKey === c.key ? null : c.key)}
                   canEdit={canEstimate(role)}
@@ -140,6 +143,7 @@ export function CustomersPage() {
 function CustomerRow({
   orgId,
   customer: c,
+  terms,
   open,
   onToggle,
   canEdit,
@@ -147,6 +151,7 @@ function CustomerRow({
 }: {
   orgId: string;
   customer: CustomerDto;
+  terms: string | null;
   open: boolean;
   onToggle: () => void;
   canEdit: boolean;
@@ -170,6 +175,7 @@ function CustomerRow({
             </div>
           )}
           {c.billTo.length === 0 && <div className="text-xs text-stone-400">No address saved</div>}
+          {terms && <div className="text-xs text-stone-500">Terms: {terms}</div>}
         </td>
         <td className="text-right">
           {c.quotes}
@@ -224,7 +230,10 @@ function CustomerRow({
                   Customer since {shopDayOf(c.firstQuoteAt)}.
                 </p>
               </div>
-              <AddressEditor orgId={orgId} customer={c} canEdit={canEdit} />
+              <div className="flex flex-col gap-4">
+                <AddressEditor orgId={orgId} customer={c} canEdit={canEdit} />
+                <TermsEditor orgId={orgId} customer={c} saved={terms} canEdit={canEdit} />
+              </div>
             </div>
           </td>
         </tr>
@@ -292,6 +301,68 @@ function AddressEditor({
             {save.isPending ? "Saving..." : "Save address"}
           </Button>
           {save.isSuccess && !dirty && <span className="text-sm text-stone-600">Saved</span>}
+          {save.error && <ErrorText error={save.error} />}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function TermsEditor({
+  orgId,
+  customer: c,
+  saved,
+  canEdit,
+}: {
+  orgId: string;
+  customer: CustomerDto;
+  saved: string | null;
+  canEdit: boolean;
+}) {
+  const queryClient = useQueryClient();
+  const [terms, setTerms] = useState(saved ?? "");
+  const save = useMutation({
+    mutationFn: () =>
+      api<CustomerTermsDto>(orgApi(orgId, "/customers/terms"), {
+        method: "PUT",
+        body: { company: c.company, terms },
+      }),
+    onSuccess: (out) => {
+      setTerms(out.terms ?? "");
+      // The list and every QuickBooks card (single quote and the quote log's batch) read them.
+      void queryClient.invalidateQueries({ queryKey: customersKey(orgId) });
+      void queryClient.invalidateQueries({ queryKey: ["quickbooks", orgId] });
+    },
+  });
+  const dirty = terms.trim() !== (saved ?? "");
+  return (
+    <div>
+      <h3 className="mb-1 text-sm font-semibold text-stone-800">Payment terms</h3>
+      <Field
+        label="Terms"
+        hint={`as your QuickBooks Terms list names them, up to ${MAX_CUSTOMER_TERMS_LENGTH} characters. Every QuickBooks invoice to this customer is due by them ("Net 45" is 45 days, "Due on receipt" the invoice date) and the Desktop file writes them as its terms. Blank uses your quote terms.`}
+      >
+        <Input
+          value={terms}
+          disabled={!canEdit}
+          maxLength={MAX_CUSTOMER_TERMS_LENGTH}
+          placeholder="e.g. Net 45"
+          onChange={(e) => setTerms(e.target.value)}
+        />
+      </Field>
+      {canEdit && (
+        <div className="mt-2 flex flex-wrap items-center gap-2">
+          <Button onClick={() => save.mutate()} disabled={!dirty || save.isPending}>
+            {save.isPending ? "Saving..." : "Save terms"}
+          </Button>
+          {save.isSuccess && !dirty && (
+            <span className="text-sm text-stone-600">
+              Saved
+              {save.data.terms && save.data.dueDays === null
+                ? ": these terms name no days, so invoices keep the due date chosen on the card"
+                : ""}
+            </span>
+          )}
           {save.error && <ErrorText error={save.error} />}
         </div>
       )}

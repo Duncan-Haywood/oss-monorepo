@@ -17,9 +17,13 @@
 // - Each invoice's customer is the name the shop's QuickBooks uses for it
 //   (services/quickbooks-customers.ts): typed on the card in this request, else remembered from an
 //   earlier file, else the quote's company. Typed names are remembered once the file is built.
+// - A customer with payment terms saved on the Customers page (services/customer-terms.ts) gets
+//   them on every invoice: their due days when they name any ("Net 45"), and in the Desktop file
+//   their name as the TERMS. The card's due days and terms apply to the other customers.
 // - Logs carry ids and counts, never customer names or amounts.
 
 import type { InvoiceBatchDto, InvoiceBatchItemDto } from "@shared/api";
+import { invoiceTerms } from "@shared/customer-terms";
 import { iifField, invoicesIif, QBD_DEFAULTS, QBD_LIMITS, toWindows1252 } from "@shared/qbd-iif";
 import {
   dueDaysFromTerms,
@@ -38,6 +42,7 @@ import type { AppContext } from "../context";
 import { allInChunks } from "../db/in-chunks";
 import { qboQuoteInvoices, quoteLines, quoteResponses, quotes, rfqs } from "../db/schema";
 import { badRequest } from "../lib/errors";
+import { termsFor } from "./customer-terms";
 import { onlineImportItemName } from "./quickbooks";
 import {
   booksNamesFor,
@@ -79,7 +84,7 @@ async function planWon(ctx: AppContext, orgId: string, ids?: readonly string[]) 
         .limit(BATCH_LIST_LIMIT)
         .all();
   const quoteIds = rows.map((r) => r.q.id);
-  const [lines, responses, sent, files, booksNames] = await Promise.all([
+  const [lines, responses, sent, files, booksNames, savedTerms] = await Promise.all([
     allInChunks(quoteIds, (slice) =>
       ctx.db
         .select()
@@ -108,6 +113,11 @@ async function planWon(ctx: AppContext, orgId: string, ids?: readonly string[]) 
     ),
     fileExportsFor(ctx, orgId, quoteIds),
     booksNamesFor(
+      ctx,
+      orgId,
+      rows.map((r) => r.q.customerCompany),
+    ),
+    termsFor(
       ctx,
       orgId,
       rows.map((r) => r.q.customerCompany),
@@ -142,6 +152,7 @@ async function planWon(ctx: AppContext, orgId: string, ids?: readonly string[]) 
         docNumber: qboDocNumber(q.quoteNumber, q.revNumber),
         customerCompany: q.customerCompany,
         booksCustomer: booksNames.get(customerKey(q.customerCompany)) ?? null,
+        paymentTerms: savedTerms.get(customerKey(q.customerCompany)) ?? null,
         poNumber: q.poNumber,
         decidedAt: q.decidedAt?.toISOString() ?? null,
         totalCents: plan.ok ? plan.totalCents : null,
@@ -245,7 +256,7 @@ export async function invoiceBatchCsv(
       docNumber: p.item.docNumber,
       customer: customerOf(p),
       invoiceDay,
-      dueDays: body.dueDays,
+      dueDays: invoiceTerms(p.item.paymentTerms, body.dueDays).dueDays,
       memo: invoiceMemo(p.quote),
       itemName,
       lines: p.lines,
@@ -297,11 +308,10 @@ export async function invoiceBatchIif(
         docNumber: p.item.docNumber,
         customer: customerOf(p),
         invoiceDay,
-        dueDays: body.dueDays,
+        ...invoiceTerms(p.item.paymentTerms, body.dueDays, body.terms),
         memo: invoiceMemo(p.quote),
         itemName: body.itemName || QBD_DEFAULTS.item,
         incomeAccount: body.incomeAccount || QBD_DEFAULTS.incomeAccount,
-        terms: body.terms,
         lines: p.lines,
       })),
     );

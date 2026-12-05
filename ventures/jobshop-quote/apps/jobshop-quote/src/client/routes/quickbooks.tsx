@@ -387,8 +387,11 @@ export function QuoteQuickBooksCard({
   const [names, setNames] = useState({ itemName: "", incomeAccount: "", terms: "" });
   // null until typed: the remembered books name (or the quote's company) is used and kept.
   const [customerName, setCustomerName] = useState<string | null>(null);
+  // null until typed: the customer's saved payment terms (Customers page), else blank.
+  const [termsTyped, setTermsTyped] = useState<string | null>(null);
   const d = info.data;
   if (!d) return null;
+  const termsValue = termsTyped ?? d.customerTerms ?? "";
   if (d.invoice) {
     return (
       <Card title="QuickBooks">
@@ -522,7 +525,11 @@ export function QuoteQuickBooksCard({
           <ErrorText error={unmark.error} />
           <Field
             label="Due"
-            hint="QuickBooks' import needs a due date. The default reads “Net N” from your quote terms, or today for “due on receipt” or COD."
+            hint={
+              d.customerTerms
+                ? `QuickBooks' import needs a due date. The default reads this customer's saved payment terms, “${d.customerTerms}” (Customers page).`
+                : "QuickBooks' import needs a due date. The default reads “Net N” from your quote terms, or today for “due on receipt” or COD. Save a customer's own terms on the Customers page."
+            }
           >
             <Select value={String(due)} onChange={(e) => setDueDays(Number(e.target.value))}>
               {[...new Set([...DUE_DAY_CHOICES, d.defaultDueDays])]
@@ -580,13 +587,17 @@ export function QuoteQuickBooksCard({
             </Field>
             <Field
               label="Terms"
-              hint="As your Terms list names them; blank writes none. The due date is set either way."
+              hint={
+                d.customerTerms && termsTyped === null
+                  ? "This customer's saved payment terms, as your Terms list should name them; blank writes none."
+                  : "As your Terms list names them; blank writes none. The due date is set either way."
+              }
             >
               <Input
-                value={names.terms}
+                value={termsValue}
                 maxLength={31}
                 placeholder={`e.g. ${suggestedTermsName(due)}`}
-                onChange={(e) => setNames({ ...names, terms: e.target.value })}
+                onChange={(e) => setTermsTyped(e.target.value)}
               />
             </Field>
             <div>
@@ -599,7 +610,7 @@ export function QuoteQuickBooksCard({
                     dueDays: due,
                     ...(customerName !== null ? { customerName: customerName.trim() } : {}),
                     ...Object.fromEntries(
-                      Object.entries(names)
+                      Object.entries({ ...names, terms: termsValue })
                         .map(([k, v]) => [k, v.trim()])
                         .filter(([, v]) => v !== ""),
                     ),
@@ -672,6 +683,16 @@ export function InvoiceBatchCard({ orgId }: { orgId: string }) {
   const total = picked.reduce((s, i) => s + (i.totalCents ?? 0), 0);
   const tooMany = picked.length > d.maxInvoices || rows > d.maxRows;
   const due = dueDays ?? d.defaultDueDays;
+  // Picked customers with saved payment terms: their invoices keep those terms (server rule).
+  const savedTerms = [
+    ...new Map(
+      picked.flatMap((i) =>
+        i.paymentTerms
+          ? [[i.customerCompany.toLowerCase(), `${i.customerCompany} (${i.paymentTerms})`]]
+          : [],
+      ),
+    ).values(),
+  ];
   const toggle = (id: string) => {
     const next = new Set(chosen);
     if (next.has(id)) next.delete(id);
@@ -764,7 +785,14 @@ export function InvoiceBatchCard({ orgId }: { orgId: string }) {
         )}
       </p>
       <div className="mt-2 flex flex-col gap-2 text-sm">
-        <Field label="Due" hint="One due date rule for every invoice in the file.">
+        <Field
+          label="Due"
+          hint={
+            savedTerms.length > 0
+              ? `One due date rule for every invoice in the file, except customers with payment terms saved on the Customers page, which keep their own: ${savedTerms.join("; ")}.`
+              : "One due date rule for every invoice in the file. A customer's payment terms saved on the Customers page win over it."
+          }
+        >
           <Select value={String(due)} onChange={(e) => setDueDays(Number(e.target.value))}>
             {[...new Set([...DUE_DAY_CHOICES, d.defaultDueDays])]
               .sort((a, b) => a - b)

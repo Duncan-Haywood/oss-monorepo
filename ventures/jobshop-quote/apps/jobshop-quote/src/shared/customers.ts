@@ -73,6 +73,8 @@ export interface CustomersDto {
   customers: CustomerDto[];
   /** More quotes than the service reads: the oldest are left out and the page says so. */
   truncated: boolean;
+  /** Saved payment terms by customer key (services/customer-terms.ts); absent when none. */
+  paymentTerms: Record<string, string>;
 }
 
 const value = (q: CustomerQuoteInput) =>

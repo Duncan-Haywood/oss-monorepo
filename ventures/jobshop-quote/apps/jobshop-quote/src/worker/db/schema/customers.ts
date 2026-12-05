@@ -22,3 +22,21 @@ export const customerAddresses = sqliteTable(
   },
   (t) => [primaryKey({ columns: [t.orgId, t.customerKey] })],
 );
+
+// A customer's payment terms ("Net 45", "Due on receipt"), saved from the Customers page
+// (services/customer-terms.ts, shared/customer-terms.ts). Every QuickBooks invoice to that customer
+// starts from them: the due days ("Net 45" is 45) and the Desktop TERMS column. Same key as above.
+export const customerTerms = sqliteTable(
+  "customer_terms",
+  {
+    orgId: text("org_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    customerKey: text("customer_key").notNull(),
+    /** As the shop's QuickBooks Terms list names them: one line of at most 31 characters. */
+    terms: text("terms").notNull(),
+    updatedBy: text("updated_by").references(() => user.id, { onDelete: "set null" }),
+    updatedAt: ts("updated_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.orgId, t.customerKey] })],
+);
