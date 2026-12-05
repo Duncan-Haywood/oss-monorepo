@@ -673,6 +673,11 @@ def import_blocks(inv: dict) -> str:
     if inv.get("email_routing"):
         blocks.append(("cloudflare_email_routing_settings.zone", zid))
     for r in inv["email_routing_rules"]:
+        # The catch-all is listed among the rules too, but the rule resource
+        # cannot read it (Cloudflare answers 409 "Invalid rule operation");
+        # it is imported once, as cloudflare_email_routing_catch_all, below.
+        if any(m.get("type") == "all" for m in (r.get("matchers") or [])):
+            continue
         blocks.append((f"cloudflare_email_routing_rule.{slug(r.get('name') or 'rule', r['id'][:8])}", f"{zid}/{r['id']}"))
     if inv.get("email_routing_catch_all"):
         blocks.append(("cloudflare_email_routing_catch_all.zone", zid))
