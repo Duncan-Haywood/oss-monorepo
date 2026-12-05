@@ -29,15 +29,28 @@
   "review_findings": null,
   "tests_added": null,
   "outcome": "success",
-  "errors": [],
+  "errors": [
+    "payapps CI red on the first push: digest.test.ts and ga-affidavit.test.ts read the real clock and rotted on 2026-12-05 (red on main, not this change)"
+  ],
   "integrity_issues": [],
-  "doc_friction": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "a red main test is fixed in parallel by every payapps PR opened that day (5 copies seen); nothing tells a run that a fix for a red main is already claimed and in flight, nor lands that fix first as its own small PR"
+    }
+  ],
   "deviations": [
     {
       "file": "prompt.md",
       "why": "No blog post: a 17-line test change and a one-branch OSHA fix are too thin for a post, and the owner asks for consolidated posts rather than one per PR",
       "did": "wrote no post; the PR body carries the summary",
       "result": "none needed"
+    },
+    {
+      "file": ".github/prompts/duplicate-work.md",
+      "why": "five open PRs (#21609, #21619, #21642, #21644, #21650) each carry their own fix for the same two date-rotted tests; writing a sixth would only add to the pile",
+      "did": "applied the two test-file hunks of #21644's date-pinned-tests commit verbatim, so whichever lands first, the rest merge cleanly",
+      "result": "130 worker test files green locally"
     }
   ],
   "writeups": [],

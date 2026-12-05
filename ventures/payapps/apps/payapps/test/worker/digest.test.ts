@@ -7,7 +7,7 @@ import { createAppContext, testFakes } from "@worker/context";
 import { cashDigestSubscriptions, member, user } from "@worker/db/schema";
 import { sendWeeklyDigests } from "@worker/services/payapps/digest";
 import { and, eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { addToOrg, api, call, createTestUser, grantPlan, setupTenant, testDb } from "./helpers";
 
 /** A job with application #1 sent on 2026-01-31 under 30-day terms: past due by any later date. */
@@ -60,6 +60,10 @@ async function lateJob(orgId: string, as: string, name: string) {
 const at = (iso: string) => createAppContext(env, { now: () => new Date(`${iso}T13:00:00Z`) });
 const mailTo = (since: number, email: string) =>
   testFakes.email.sent.slice(since).filter((m) => m.to.includes(email));
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe("weekly digest", () => {
   it("is off by default, turned on and off by the member, and previews the list", async () => {
@@ -678,6 +682,10 @@ describe("weekly digest", () => {
   });
 
   it("lists last week's weekdays without a daily report on active jobs, never alone", async () => {
+    // The reports below are dated 2026-11-13 to 19 and the preview reads the clock: pin it to the Monday the
+    // digest is sent (2026-11-23), or the test fails once the calendar passes the gap window (it did on 2026-12-05).
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-11-23T13:00:00Z"));
     const { orgId, userId: as, user: owner } = await setupTenant("owner");
     await grantPlan(orgId);
     await call(`/api/orgs/${orgId}/digest`, { method: "PUT", as, json: { enabled: true } });
