@@ -8,10 +8,15 @@
 const EXP = { JPY: 0, KRW: 0, VND: 0, CLP: 0, ISK: 0, HUF: 2, BHD: 3, KWD: 3, OMR: 3, JOD: 3, TND: 3 };
 const expOf = (cur) => EXP[cur] ?? 2;
 
+// Every country in the SWIFT IBAN Registry, release 101 (89 countries; checked against python-stdnum 2.2's copy of it,
+// platform/ci/id_oracle/). A statement can be for any IBAN country, not only a SEPA one.
 export const IBAN_LENGTHS = {
-  AD: 24, AT: 20, BE: 16, BG: 22, CH: 21, CY: 28, CZ: 24, DE: 22, DK: 18, EE: 20, ES: 24, FI: 18, FR: 27,
-  GB: 22, GR: 27, HR: 21, HU: 28, IE: 22, IS: 26, IT: 27, LI: 21, LT: 20, LU: 20, LV: 21, MC: 27, MT: 31,
-  NL: 18, NO: 15, PL: 28, PT: 25, RO: 24, SE: 24, SI: 19, SK: 24, SM: 27, VA: 22,
+  AD: 24, AE: 23, AL: 28, AT: 20, AZ: 28, BA: 20, BE: 16, BG: 22, BH: 22, BI: 27, BR: 29, BY: 28, CH: 21, CR: 22, CY: 28,
+  CZ: 24, DE: 22, DJ: 27, DK: 18, DO: 28, EE: 20, EG: 29, ES: 24, FI: 18, FK: 18, FO: 18, FR: 27, GB: 22, GE: 22, GI: 23,
+  GL: 18, GR: 27, GT: 28, HN: 28, HR: 21, HU: 28, IE: 22, IL: 23, IQ: 23, IS: 26, IT: 27, JO: 30, KW: 30, KZ: 20, LB: 28,
+  LC: 32, LI: 21, LT: 20, LU: 20, LV: 21, LY: 25, MC: 27, MD: 24, ME: 22, MK: 19, MN: 20, MR: 27, MT: 31, MU: 30, NI: 28,
+  NL: 18, NO: 15, OM: 23, PK: 24, PL: 28, PS: 29, PT: 25, QA: 29, RO: 24, RS: 22, RU: 33, SA: 24, SC: 31, SD: 18, SE: 24,
+  SI: 19, SK: 24, SM: 27, SO: 23, ST: 25, SV: 28, TL: 23, TN: 24, TR: 26, UA: 29, VA: 22, VG: 24, XK: 20, YE: 30,
 };
 
 export function mod97(s) {
@@ -126,7 +131,7 @@ function parseCamt(text, add) {
       const minor = toMinor(val(amtEl), cur);
       if (minor === null) { add("error", "AMOUNT", b.line, `Balance ${code || "?"} amount "${val(amtEl)}" is not a decimal number`); continue; }
       const sign = val(kid(b, "CdtDbtInd")) === "DBIT" ? -1 : 1;
-      const rec = { amount: sign * minor, currency: cur, date: camtDay(b), line: b.line, kind: code };
+      const rec = { amount: sign * minor, currency: cur, date: camtDay(kid(b, "Dt")), line: b.line, kind: code };
       if (code === "OPBD" || code === "PRCD") s.opening = s.opening && s.opening.kind === "OPBD" ? s.opening : rec;
       if (code === "CLBD") s.closing = rec;
     }
@@ -152,7 +157,7 @@ function parseCamt(text, add) {
       }
       if (!texts.length && val(kid(n, "AddtlNtryInf"))) texts.push(val(kid(n, "AddtlNtryInf")));
       const e = {
-        line: n.line, bookDate: "", valueDate: "", amount: (credit !== reversal ? 1 : -1) * minor,
+        line: n.line, bookDate: "", valueDate: "", amount: (credit ? 1 : -1) * minor, // ISO 20022: CdtDbtInd is already the reversal entry's own direction
         currency: cur, reversal, status, ref: ref === "NOTPROVIDED" ? "" : ref, bankRef: val(kid(n, "AcctSvcrRef")) || val(kid(n, "NtryRef")), counterparty, text: texts.filter(Boolean).join(" ").replace(/\s+/g, " "),
       };
       e.bookDate = kid(n, "BookgDt") ? camtDay(kid(n, "BookgDt")) : "";
@@ -248,10 +253,10 @@ function parseMt940(text, add) {
 export function analyze(text) {
   const findings = [];
   const add = (severity, code, line, title, detail = "") => findings.push({ severity, code, line, title, detail });
-  const trimmed = text.replace(/^﻿/, "").trim();
+  const trimmed = text.replace(/^\uFEFF/, "").trim();
   if (!trimmed) { add("error", "EMPTY", 0, "Nothing to read"); return { findings, statements: [], format: "", summary: summarize([], "") }; }
   const isXml = trimmed.startsWith("<");
-  const parsed = isXml ? parseCamt(text.replace(/^﻿/, ""), add) : parseMt940(text.replace(/^﻿/, ""), add);
+  const parsed = isXml ? parseCamt(text.replace(/^\uFEFF/, ""), add) : parseMt940(text.replace(/^\uFEFF/, ""), add);
   if (!isXml && !parsed.statements.length) add("error", "STRUCTURE", 1, "No MT940 statement found", "Expected tagged lines like :20:REF, :25:ACCOUNT, :60F:C261001EUR100,00, :61: entries and :62F: closing balance. camt files start with <.");
 
   const stmts = parsed.statements;
@@ -311,7 +316,7 @@ export function validate(text) {
 // ---------------------------------------------------------------- export
 const csvText = (s) => {
   let v = String(s);
-  if (/^[=+\-@\t\r]/.test(v)) v = "'" + v;
+  if (/^[=+\-@\t\r]/.test(v) && !/^-?\d+(\.\d+)?$/.test(v)) v = "'" + v;
   return `"${v.replace(/"/g, '""')}"`;
 };
 const dec = (n, cur) => {
@@ -334,7 +339,7 @@ export function findingsCsv(result) {
 }
 
 export function decodeBuffer(buf) {
-  return new TextDecoder("utf-8").decode(buf).replace(/^﻿/, "");
+  return new TextDecoder("utf-8").decode(buf).replace(/^\uFEFF/, "");
 }
 
 // ---------------------------------------------------------------- converters
@@ -342,6 +347,10 @@ export function decodeBuffer(buf) {
 // Quicken import one account per file.
 const ascii = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/ß/g, "ss").replace(/[^\x20-\x7e]/g, "?");
 const ofxText = (s) => ascii(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\s+/g, " ").trim();
+// OFX caps MEMO at 255 characters. The cut used to come after escaping, so an & near character 255 was
+// written as a bare "&am" that importers reject; cut the plain text so even the escaped text fits (as the BAI2
+// converter does), never ending inside an "&amp;".
+const ofxCut = (s, n) => { let t = ascii(s).replace(/\s+/g, " ").trim().slice(0, n); while (ofxText(t).length > n) t = t.slice(0, -1); return ofxText(t); };
 const ymd = (iso) => iso.replace(/-/g, "");
 
 function hash36(str) {
@@ -393,8 +402,8 @@ export function toOfx(statement, o = {}) {
     `<BANKTRANLIST><DTSTART>${ymd(first)}120000<DTEND>${ymd(last)}120000`,
   ];
   for (const e of rows) {
-    const memo = ofxText(e.text || e.ref || "");
-    L.push(`<STMTTRN><TRNTYPE>${e.amount < 0 ? "DEBIT" : "CREDIT"}<DTPOSTED>${ymd(e.date)}120000<TRNAMT>${dec(e.amount, e.currency)}<FITID>${e.fitid}<NAME>${ofxText(ascii(e.name).slice(0, 32))}${memo ? `<MEMO>${memo.slice(0, 255)}` : ""}</STMTTRN>`);
+    const memo = ofxCut(e.text || e.ref || "", 255);
+    L.push(`<STMTTRN><TRNTYPE>${e.amount < 0 ? "DEBIT" : "CREDIT"}<DTPOSTED>${ymd(e.date)}120000<TRNAMT>${dec(e.amount, e.currency)}<FITID>${e.fitid}<NAME>${ofxText(ascii(e.name).replace(/\s+/g, " ").trim().slice(0, 32))}${memo ? `<MEMO>${memo}` : ""}</STMTTRN>`);
   }
   L.push("</BANKTRANLIST>");
   if (statement.closing) L.push(`<LEDGERBAL><BALAMT>${dec(statement.closing.amount, statement.closing.currency)}<DTASOF>${ymd(statement.closing.date || last)}120000</LEDGERBAL>`);

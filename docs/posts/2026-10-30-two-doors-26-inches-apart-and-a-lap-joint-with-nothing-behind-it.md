@@ -3,6 +3,7 @@ title: "Two doors 26 inches apart, and a lap joint with nothing behind it"
 date: 2026-10-30
 tags: [shed-designer, siding, framing]
 description: "A fuzz test found a shed where no legal lap-siding joint existed: two doors left no stud between their casings. The tool now frames one there."
+folded_into: writing/reading-the-shed-instructions-like-a-carpenter/
 ---
 
 The [shed designer](https://monorepo-projects-site.duncan-andrew-haywood.workers.dev/shed-designer/) checks every lap-siding butt joint for wood behind both plank ends. Its fuzz test builds thousands of random sheds and runs every check on each. Today, on seed 27311, design #591 failed that check.

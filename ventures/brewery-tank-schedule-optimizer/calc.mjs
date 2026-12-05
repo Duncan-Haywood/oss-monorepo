@@ -28,7 +28,7 @@ export function num(v, fallback = 0) {
   const n = typeof v === "number" ? v : Number.parseFloat(String(v ?? "").replace(/[$,%\s,]/g, ""));
   return Number.isFinite(n) ? n : fallback;
 }
-export const money = (n) => (n < 0 ? "-" : "") + "$" + Math.round(Math.abs(n)).toLocaleString("en-US");
+export const money = (n) => ((t) => (n < 0 && /[1-9∞]/.test(t) ? "-" : "") + t)("$" + Math.round(Math.abs(n)).toLocaleString("en-US"));
 
 // "30 30, 15" -> [30, 30, 15]. Junk tokens and non-positive sizes are skipped.
 export function parseTanks(text) {
@@ -353,7 +353,7 @@ export function analyze(rawBeers, rawShared, opts = {}) {
 }
 
 export function toCsv(a) {
-  const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
+  const q = (s) => { let v = String(s); if (/^[=+\-@\t\r]/.test(v) && !/^-?\d[\d,.]*$/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }; // formula injection guard (CWE-1236)
   const lines = ["batch,beer,barrels,brew_day,fermenter,fermenter_bbl,bright_tank,ready,margin"];
   for (const r of a.schedule) lines.push([r.n, q(r.beer), r.bbl, q(r.brew), r.fermenter, r.fermenterBbl, r.brite ?? "", q(r.ready), Math.round(r.value)].join(","));
   return lines.join("\n") + "\n";

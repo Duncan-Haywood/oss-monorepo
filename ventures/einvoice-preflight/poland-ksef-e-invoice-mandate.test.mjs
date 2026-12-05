@@ -9,7 +9,7 @@ const sitemap = fs.readFileSync(new URL("./sitemap.xml", import.meta.url), "utf8
 test("carries the no-warranty disclaimer and licence line", () => {
   assert.match(html, /<strong>No warranty\.<\/strong>/);
   assert.match(html, /not legal, tax, financial, or accounting advice/i);
-  assert.match(html, /Free and open source/);
+  assert.match(html, /Free to use and source available/);
 });
 
 test("states the dates, the penalty figures and the format", () => {
@@ -18,7 +18,9 @@ test("states the dates, the penalty figures and the format", () => {
   assert.match(html, /1 Jan 2027/);
   assert.match(html, /100% of the VAT/);
   assert.match(html, /FA\(3\)/);
-  assert.match(html, /does not run the full FA\(3\) XSD/);
+  assert.doesNotMatch(html, /does not run the full FA\(3\) XSD/); // it has since 2026-10-25
+  assert.match(html, /PL-018 to PL-022/);
+  assert.match(html, /error 440/);
   assert.match(html, /PL-nnn/);
 });
 

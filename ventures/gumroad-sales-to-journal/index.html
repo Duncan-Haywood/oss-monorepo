@@ -35,7 +35,7 @@
     th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: #4c5a68; }
     .finding { border-bottom: 1px solid #ece7f2; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
-    .finding h4 { margin: 0 0 4px; font-size: .98rem; }
+    .finding h3 { margin: 0 0 4px; font-size: .98rem; }
     .pill { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
     .pill.high { background: #fde8e8; color: #9a3412; }
     .pill.medium { background: #fdf0d5; color: #7c5e10; }
@@ -51,21 +51,32 @@
     td.short { color: #9a3412; font-weight: 700; }
     textarea.small { min-height: 90px; }
   </style>
+  <!-- select-track:start -->
+  <style>
+    /* A grid whose longest drop-down choice is wider than its column gets columns wide enough for
+       it, so the choice reads in full instead of being cut under the arrow. Written by
+       platform/pages/select-track.mjs (docs/reports/polish-2026-11-14-select-track.md); re-run it
+       after changing the options. */
+    @media (min-width: 740px) { div.grid:has(#split) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 342px), 1fr)); } }
+  </style>
+  <!-- select-track:end -->
+<style>/* hero-fold */ header details.hero-more { margin: 0 0 12px; } header details.hero-more summary { cursor: pointer; font-weight: 600; color: #1f4a5d; padding: 4px 0; } header details.hero-more summary:focus-visible { outline: 3px solid #1f4a5d; outline-offset: 2px; border-radius: 4px; } header details.hero-more p { margin: 6px 0 0; }</style>
 </head>
 <body>
   <header>
     <p class="note">GUMROAD SALES TO JOURNAL · RUNS IN YOUR BROWSER · NOTHING UPLOADED</p>
     <h1>Turn a Gumroad sales export into a Xero or QuickBooks journal</h1>
-    <p>Paste or drop your <strong>sales CSV</strong> from Gumroad (Analytics &gt; Sales &gt; Export, or Payouts &gt; download CSV). Every sale is <strong>split into product sales, shipping, tax you collected, the Gumroad fee and refunds</strong>, the rows are <strong>added up and checked against your payout</strong>, and the result is written as a <strong>balanced journal to a Gumroad clearing account</strong> — <strong>split at month end</strong> when a payout straddles two months — for <strong>Xero, QuickBooks Online, QuickBooks Desktop (IIF)</strong> or plain CSV.</p>
-    <p class="note">The file is read in this browser tab and never leaves your device. Only dates, prices, fees, net totals, refund flags and payout IDs are used. Independent of Gumroad, Xero and Intuit. The export layout and the importer layouts are read from memory of public help documents; no real Gumroad export and no live Xero or QuickBooks import was available when this was written.</p>
+    <p class="lede">Paste or drop your <strong>sales CSV</strong> from Gumroad (Analytics &gt; Sales &gt; Export, or Payouts &gt; download CSV).</p>
+    <details class="hero-more"><summary>What it books and checks</summary><p>Every sale is <strong>split into product sales, shipping, tax you collected, the Gumroad fee and refunds</strong>, the rows are <strong>added up and checked against your payout</strong>, and the result is written as a <strong>balanced journal to a Gumroad clearing account</strong> — <strong>split at month end</strong> when a payout straddles two months — for <strong>Xero, QuickBooks Online, QuickBooks Desktop (IIF)</strong> or plain CSV.</p></details>
+    <p class="note">The file is read in this browser tab and never leaves your device. Only dates, prices, fees, net totals, refund flags and payout IDs are used. Independent of Gumroad, Xero and Intuit. Gumroad's two export layouts (the Sales export and the payout CSV) and how their amounts relate are taken from Gumroad's open-source code (github.com/antiwork/gumroad); the Xero and QuickBooks importer layouts are from memory of their help documents. No real export file and no live Xero or QuickBooks import was tested.</p>
   </header>
 <main>
 
   <section class="card">
     <h2>1. Your Gumroad report</h2>
-    <p class="note">The sales CSV from Gumroad (Analytics &gt; Sales &gt; Export) or the CSV behind a payout. Columns are matched by name; if a payout ID column is present each payout is checked on its own, otherwise type the deposit below. More than one payout per file is fine.</p>
     <label for="file">Choose a Gumroad report</label>
-    <input type="file" id="file" accept=".txt,.csv,.tsv,text/plain">
+    <input type="file" id="file" aria-describedby="file-note" accept=".txt,.csv,.tsv,text/plain">
+    <p class="note file-note" id="file-note">The sales CSV from Gumroad (Analytics &gt; Sales &gt; Export) or the CSV behind a payout. Columns are matched by name; if a payout ID column is present each payout is checked on its own, otherwise type the deposit below. More than one payout per file is fine.</p>
     <label for="paste">…or paste the report text</label>
     <textarea id="paste" spellcheck="false" wrap="off" placeholder="Sale ID,Item Name,Date,Price,Shipping,Taxes,Fees,Net Total,Refunded,Payout ID ..."></textarea>
     <div class="grid">
@@ -132,13 +143,13 @@
   </main>
 <footer>
     <p><strong>No warranty.</strong> This tool is provided free and as-is, without warranty of any kind, express or implied. It is not legal, tax, banking, accounting, compliance, or financial advice, and it does not replace a qualified professional or your own bookkeeping review. Results depend entirely on the file you provide. <strong>You are responsible for reviewing and verifying its output before relying on it</strong>, and for meeting any obligation it helps you prepare for. To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from its use.</p>
-    <p><strong>Not affiliated with Gumroad or any accounting vendor.</strong> Gumroad is a trademark of Gumroad, Inc. Xero and QuickBooks belong to their owners. This tool is independent and is not sponsored, endorsed or connected to Gumroad, Xero, Intuit or any other vendor. The report layout and category rules are read from memory of public help documents and may not match every account.</p>
+    <p><strong>Not affiliated with Gumroad or any accounting vendor.</strong> Gumroad is a trademark of Gumroad, Inc. Xero and QuickBooks belong to their owners. This tool is independent and is not sponsored, endorsed or connected to Gumroad, Xero, Intuit or any other vendor. The export layouts follow Gumroad's open-source export code; the category rules are this tool's and may not match every account.</p>
     <p><strong>Financial data.</strong> A Gumroad report contains your sales and fees and may contain customer names or emails. This page runs in your browser and sends nothing anywhere, and the portfolio never receives your file. Whether you may open it in a browser tool is a question for your own policies.</p>
     <p><strong>Best-effort hosting, no SLA.</strong> These tools are free, experimental, and may be slow, broken, moved, or taken offline without notice. We do not promise uptime, backups of anything you type, or that a URL will keep working. Do not use this as a system of record — nothing you enter is saved anywhere by this tool.</p>
     <p>Everything runs in your browser. Your file is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>file_validated</code>, <code>example_loaded</code>, <code>csv_downloaded</code>, <code>journal_downloaded</code>) are counted only in local storage on your device. The counts can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools: <a href="../sales-export-to-journal/">sales export to journal</a> takes any of the nine platform exports and detects which one it is; the <a href="../gumroad-sales-fee-analyzer/">Gumroad sales fee analyzer</a> shows what Gumroad costs you; the same journal for other sellers: <a href="../lemonsqueezy-payout-to-journal/">Lemon Squeezy</a>, <a href="../shopify-payout-to-journal/">Shopify</a>, <a href="../etsy-statement-to-journal/">Etsy</a>, <a href="../ebay-payout-to-journal/">eBay</a>, <a href="../amazon-settlement-to-journal/">Amazon</a>, <a href="../square-sales-to-journal/">Square</a>, <a href="../stripe-payout-to-journal/">Stripe</a> and <a href="../paypal-activity-to-journal/">PayPal</a>, <a href="../airbnb-payout-to-journal/">Airbnb</a>; and the <a href="../payment-reconciliation-workbench/">payment reconciliation workbench</a> matches payments against invoices.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -166,7 +177,7 @@
       last = r;
       const errs = r.findings.filter((x) => x.severity === "error").length, warns = r.findings.filter((x) => x.severity === "warning").length;
       $("#report-stats").innerHTML = `<strong>${errs} error${errs === 1 ? "" : "s"}</strong>, ${warns} warning${warns === 1 ? "" : "s"} · ${r.summary.payouts} payout${r.summary.payouts === 1 ? "" : "s"}, ${r.summary.rows} rows, ${r.journals.length} journal${r.journals.length === 1 ? "" : "s"}`;
-      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h4><span class="pill ${f.severity === "error" ? "high" : f.severity === "warning" ? "medium" : "info"}">${f.severity}</span>${f.line ? `Line ${f.line}: ` : ""}${esc(f.title)}</h4><p>${esc(f.detail)}</p></div>`).join("");
+      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h3><span class="pill ${f.severity === "error" ? "high" : f.severity === "warning" ? "medium" : "info"}">${f.severity}</span>${f.line ? `Line ${f.line}: ` : ""}${esc(f.title)}</h3><p>${esc(f.detail)}</p></div>`).join("");
       $("#recon").innerHTML = r.reconciliation.map((x) => `<tr><td>${esc(x.id)}</td><td>${esc(x.deposit || "—")}</td><td class="n">${x.stated === null ? "—" : money(x.stated, x.currency)}</td><td class="n">${money(x.journalled, x.currency)}</td><td${x.agrees === false ? ' class="short"' : ""}>${x.agrees === null ? "no summary row" : x.agrees ? "yes" : "NO"}</td></tr>`).join("") || `<tr><td colspan="5">No payouts found.</td></tr>`;
       $("#journals").innerHTML = r.journals.flatMap((j) => j.lines.map((l) => `<tr><td>${esc(j.narration)}</td><td>${esc(j.date)}</td><td>${esc(l.account)}</td><td class="n">${l.debit ? money(l.debit, j.currency) : ""}</td><td class="n">${l.credit ? money(l.credit, j.currency) : ""}</td><td>${esc(l.memo)}</td></tr>`)).join("") || `<tr><td colspan="6">No journals.</td></tr>`;
       report.hidden = false;

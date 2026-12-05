@@ -35,7 +35,7 @@
     th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: #4c5a68; }
     .finding { border-bottom: 1px solid #ece7f2; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
-    .finding h4 { margin: 0 0 4px; font-size: .98rem; }
+    .finding h3 { margin: 0 0 4px; font-size: .98rem; }
     .pill { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
     .pill.high { background: #fde8e8; color: #9a3412; }
     .pill.medium { background: #fdf0d5; color: #7c5e10; }
@@ -117,7 +117,7 @@
     <p>Everything runs in your browser. Your policy is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>policy_checked</code>, <code>example_loaded</code>) are counted only in local storage on your device. The counts can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Not affiliated with or endorsed by Amazon Web Services. “AWS” and “IAM” are trademarks of their respective owners. Also see the <a href="../s3-bucket-exposure-check/">S3 bucket exposure check</a> and the <a href="../terraform-plan-blast-radius-check/">Terraform plan blast-radius check</a>.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -137,7 +137,7 @@
       const s = r.summary, b = s.bySeverity;
       $("#score").textContent = `${s.score}/100 · grade ${s.grade}`;
       $("#report-stats").textContent = `${s.statements} statements (${s.allow} allow, ${s.deny} deny) in ${s.policies} policy document(s): ${b.critical} critical, ${b.high} high, ${b.medium} medium, ${b.info} info.`;
-      $("#findings").innerHTML = r.findings.map((f) => `<div class="finding"><h4><span class="pill ${f.severity}">${f.severity}</span>${esc(f.sid)}: ${esc(f.title)}</h4><p>${esc(f.detail)}</p><p class="note"><strong>Fix:</strong> ${esc(f.fix)}</p></div>`).join("") || "<p>No findings. That is not proof the policy is safe; see what is not modelled below.</p>";
+      $("#findings").innerHTML = r.findings.map((f) => `<div class="finding"><h3><span class="pill ${f.severity}">${f.severity}</span>${esc(f.sid)}: ${esc(f.title)}</h3><p>${esc(f.detail)}</p><p class="note"><strong>Fix:</strong> ${esc(f.fix)}</p></div>`).join("") || "<p>No findings. That is not proof the policy is safe; see what is not modelled below.</p>";
       report.hidden = false;
       status.textContent = `Read ${s.statements} statement(s).`;
       report.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });

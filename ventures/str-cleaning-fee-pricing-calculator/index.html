@@ -35,7 +35,7 @@
     th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: #4c5a68; }
     .finding { border-bottom: 1px solid #ece7f2; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
-    .finding h4 { margin: 0 0 4px; font-size: .98rem; }
+    .finding h3 { margin: 0 0 4px; font-size: .98rem; }
     .pill { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
     .pill.high { background: #fde8e8; color: #9a3412; }
     .pill.medium { background: #fdf0d5; color: #7c5e10; }
@@ -139,7 +139,7 @@
     <p>Cleaning homes for recurring clients rather than turning over rentals? The <a href="../house-cleaning-quote-calculator/">house cleaning quote calculator</a> finds the price floor and the weekly or biweekly discount limit for a crew &mdash; nothing uploaded.</p>
     <p>Also see the <a href="../str-host-payout-calculator/">short-term rental host payout calculator</a> and the <a href="../str-occupancy-tax-calculator/">occupancy tax calculator</a>.</p>
     <p>Running a cleaning company with several crews? The <a href="../str-turnover-crew-planner/">STR turnover crew planner</a> picks which of the day's turnovers to take, which crew does each, and what a second crew adds.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -163,7 +163,7 @@
         + (ms === null ? "No stay length is profitable at these costs." : ms === 0 ? "Every stay length is profitable under a separate fee." : `Under a separate fee a stay needs about <strong>${ms.toFixed(1)} nights</strong> to make money.`)
         + (r.staysPerMonth > 0 ? ` At ${r.staysPerMonth.toFixed(1)} stays a month the cleaning fee nets <strong>${money(r.monthlyCleaningNet)}</strong> against the cleaner.` : "");
       $("#report-findings").innerHTML = r.findings.map((f) => `
-        <div class="finding"><h4><span class="pill ${f.severity}">${f.severity}</span>${f.title}</h4><p>${f.detail}</p></div>`).join("");
+        <div class="finding"><h3><span class="pill ${f.severity}">${f.severity}</span>${f.title}</h3><p>${f.detail}</p></div>`).join("");
       $("#stay-table").innerHTML = r.table.map((t) => `<tr><th scope="row">${t.nights}</th><td>${money(t.separate.guestTotal)}</td><td>${money(t.rolled.guestTotal)}</td><td>${money(t.separate.profit)}</td><td>${money(t.rolled.profit)}</td></tr>`).join("");
       report.hidden = false;
       status.textContent = "";

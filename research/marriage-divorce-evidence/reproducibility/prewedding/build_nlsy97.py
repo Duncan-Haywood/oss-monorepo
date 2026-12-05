@@ -115,10 +115,9 @@ def race_from_codes(hisp, single, multi):
 def build(work):
     bm, tm = lens()
     work = Path(work)
-    pkl = work / 'marriages.pkl'
-    raw = pd.read_pickle(pkl) if pkl.exists() else bm.build(work)
-    if not pkl.exists():
-        raw.to_pickle(pkl)
+    # Rebuilt every run rather than read back from a marriages.pkl cache: unpickling a file in a
+    # shared work directory runs whatever code it holds (code-scanning #1590-1592).
+    raw = bm.build(work)
     d = bm.load(work)
     x = pd.read_csv(work / EXTRA, low_memory=False)
     assert (x['PUBID@1997'].to_numpy() == d['PUBID@1997'].to_numpy()).all()
@@ -140,6 +139,11 @@ def build(work):
         return float(v) if v == v and v >= 0 else np.nan
 
     audit = dict(spouse_educ_pre_roster=0, cohab_unknown=0, educ_unknown=0)
+
+    def tally(key, n):
+        """Add n rows (a count or a bool) to an aggregate audit counter."""
+        audit[key] = audit.get(key, 0) + n
+
     recs = []
     for k, r in enumerate(m.itertuples(index=False)):
         i, w = ix[k], int(r.wedding_cm)
@@ -162,7 +166,7 @@ def build(work):
             # no date is Unknown rather than Less than high school.
             hg = HGC[i, r0] if r0 is not None else np.nan
             own = 'Unknown' if (hg == hg and 12 < hg < 95) else 'Less than high school'
-        audit['educ_unknown'] += own == 'Unknown'
+        tally('educ_unknown', own == 'Unknown')
 
         # Cohabitation before the wedding (dated monthly arrays).
         if r.cohab_months_before > 0:
@@ -171,7 +175,7 @@ def build(work):
             cohab = 'No'
         else:
             cohab = 'Unknown'
-        audit['cohab_unknown'] += cohab == 'Unknown'
+        tally('cohab_unknown', cohab == 'Unknown')
 
         # Spouse education: pre-wedding roster only, partner co-resident at that interview.
         sp_educ = 'Unknown'
@@ -188,7 +192,7 @@ def build(work):
                     if val(i, f'HHI_UID.{h:02d}@{y}') == uid:
                         sp_educ = hgc_educ(val(i, f'HHI_HIGHGRADE.{h:02d}@{y}'))
                         break
-        audit['spouse_educ_pre_roster'] += sp_educ != 'Unknown'
+        tally('spouse_educ_pre_roster', sp_educ != 'Unknown')
 
         # Spouse race-ethnicity (fixed): roster of the first post-wedding interview with a
         # husband/wife listed (the lens's choice), else the partner section.
@@ -251,7 +255,7 @@ def build(work):
                 yn = {1.0: 'Yes', 0.0: 'No'}
                 sp_pm = yn.get(r.spouse_prior_marriage, 'Unknown')
                 sp_pc = yn.get(r.spouse_prior_children, 'Unknown')
-        audit['spouse_prior_pre_listing'] = audit.get('spouse_prior_pre_listing', 0) + (sp_pm != 'Unknown')
+        tally('spouse_prior_pre_listing', sp_pm != 'Unknown')
         sp_side = dict(age=sp_age, educ=sp_educ, prior_marriage=sp_pm, prior_children=sp_pc, race=sp_race)
         wife, husb = (own_side, sp_side) if sex == 'Woman' else (sp_side, own_side)
         recs.append(dict(dataset='nlsy97', id=f'nlsy97:{int(r.id)}', weight=r.weight97, duration_years=r.years,
@@ -265,7 +269,7 @@ def build(work):
     out = pd.DataFrame(recs)[COLUMNS]
     out['weight'] = out.weight / out.weight.mean()
     assert (out.duration_years > 0).all() and out.id.is_unique and out.weight.notna().all()
-    return out, m, audit
+    return out, m, audit, raw
 
 
 PRE = 'last interview before the wedding month'
@@ -414,7 +418,7 @@ if __name__ == '__main__':
     if mode == 'extract':
         extract(work)
     else:
-        out, m, audit = build(work)
+        out, m, audit, raw = build(work)
         (HERE / 'work').mkdir(exist_ok=True)
         out.to_csv(HERE / 'work' / 'nlsy97.csv.gz', index=False, float_format='%.6g')
         print(len(out), 'rows', audit)
@@ -423,7 +427,6 @@ if __name__ == '__main__':
             pd.DataFrame(LEAKAGE, columns=LEAK_COLS[1:]).assign(dataset='nlsy97')[LEAK_COLS].to_csv(
                 HERE / 'leakage_nlsy97.csv', index=False)
             _, tm = lens()
-            raw = pd.read_pickle(Path(work) / 'marriages.pkl')
             res, info = refit(raw, tm, REMOVED, STRICT)
             res.to_csv(HERE / 'leakage_refit_nlsy97.csv', index=False, float_format='%.5f')
             print(info)

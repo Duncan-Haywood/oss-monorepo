@@ -22,7 +22,7 @@ async function fixtureRoot(ventures) {
   }
   return root;
 }
-const DEMO = { 'index.html': PAGE, 'calc.mjs': CALC, LICENSE: 'MIT License\n' };
+const DEMO = { 'index.html': PAGE, 'calc.mjs': CALC, LICENSE: 'Functional Source License\n' };
 
 test('productName is safe in installer file names', () => {
   assert.equal(productName('Shift Roster Builder — free'), 'Shift Roster Builder');
@@ -53,7 +53,7 @@ test('buildDesktop bundles the page and its imports under dist/, and nothing fro
   const rs = p.files['src-tauri/src/main.rs'];
   assert.match(rs, /WebviewUrl::App\("demo-tool\/index\.html"\.into\(\)\)/);
   assert.match(rs, /const PAGES: &\[&str\] = &\["\/", "\/demo-tool\/"\];/);
-  assert.match(rs, /const SITE: &str = "https:\/\/duncan-haywood\.github\.io\/oss-monorepo\/";/);
+  assert.match(rs, /const SITE: &str = "https:\/\/marisstella\.app\/";/);
   assert.equal(names.filter((n) => n.startsWith('winget/')).length, 3);
 });
 
@@ -130,7 +130,7 @@ test('launcher and home link escape and insert safely', () => {
 test('buildDesktop skips what the extension packager skips, and refuses odd targets', async () => {
   const root = await fixtureRoot({
     nolicense: { 'index.html': PAGE, 'calc.mjs': CALC, LICENSE: 'x' },
-    remote: { 'index.html': `${PAGE}<script src="https://cdn.example/x.js"></script>`, LICENSE: 'MIT License' },
+    remote: { 'index.html': `${PAGE}<script src="https://cdn.example/x.js"></script>`, LICENSE: 'Functional Source License' },
   });
   assert.match((await buildDesktop({ target: 'nolicense', root })).skip, /MIT/);
   assert.match((await buildDesktop({ target: 'remote', root })).skip, /another origin/);

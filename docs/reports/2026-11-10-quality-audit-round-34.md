@@ -1,17 +1,16 @@
 ---
 kind: milestone
-subjects: [open-tennis-robots, interior-door-bid-calculator, wildlife-exclusion-bid-calculator, accel-nsgatune, codesign-agri-pulloff, quality-audit]
+subjects: [open-tennis-robots, interior-door-bid-calculator, wildlife-exclusion-bid-calculator, accel-nsgatune, codesign-agri-pulloff, ci]
 date: 2026-11-10
 tagged: auto
 ---
 # Quality audit round 34 and the look back: handoff (2026-11-10)
 
-Post: `docs/posts/2026-11-10-quality-audit-round-34.md`. Seed 2026-11-10-c. None of 4 sampled subjects met the bar (the flagship didn't either); running 25 of 150.
+Seed 2026-11-10-c. Landed 2026-12-05 after PR #14428 stalled in the CI outage. Another session's round 34 (a different draw) owns `docs/posts/2026-11-10-quality-audit-round-34.md`, so this round's post was not landed. Its data is here and in the files below. None of 4 sampled subjects met the bar (the flagship didn't either); running 25 of 150.
 
 New this round, for the next one:
-- `python3 platform/ci/quality_audit.py history [--md]`: fix follow-through (audits with a high defect that list a fix PR), re-audit trends, and high defects a later audit re-found in the same file.
-- `portfolio/quality/rechecks/2026-11-10-high-defects.json`: every high defect from rounds 1-33 re-checked on main at 42bd6dbf. 44 of 55 entries open (42 of 49 distinct). PR #14428 then fixed two (platform/agents toJson, platform/llm Gemini thinking tokens). Still open and worth a slice each: medicaid-lookback note regex, med-spa and handyman "1,200" parsing, medical-bill-error-checker modifiers, mcp-supply-chain-watch schema-description injection, platform/edge cap SQL untested, quick-pick-survey pooled-interval constants untested.
-- README rule "Judge what is served": the build rewrites source llms.txt/sitemap/canonical origins, so check `https://marisstella.app/<slug>/...` before reporting a stale host or relative URL. Rounds 1-33 reported that non-defect about 90 times in 73 files.
+- `portfolio/quality/rechecks/2026-11-10-high-defects.json`: every high defect from rounds 1-33 re-checked on main at 42bd6dbf. 44 of 55 entries open (42 of 49 distinct). Two of those are fixed since: platform/llm Gemini thinking tokens (on main) and platform/agents toJson (PR #14674). Open on 2026-11-10 (check main before taking one): medicaid-lookback note regex, med-spa and handyman "1,200" parsing, medical-bill-error-checker modifiers, mcp-supply-chain-watch schema-description injection, platform/edge cap SQL untested, quick-pick-survey pooled-interval constants untested.
+- Rounds 1-33 reported about 90 times, in 73 files, a stale host or relative URL in a source llms.txt/sitemap/canonical that the build rewrites. `portfolio/quality/README.md` ("Check what ships") now covers this.
 
 Process notes:
 - Worktree agents start on an old commit with no `portfolio/quality/`; they reset to origin/main themselves. Tell them to in the brief.

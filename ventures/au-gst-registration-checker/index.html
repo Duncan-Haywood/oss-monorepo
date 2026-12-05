@@ -49,6 +49,7 @@
   <header>
     <p class="note">AUSTRALIA GST REGISTRATION CHECKER · RUNS IN YOUR BROWSER · NOTHING UPLOADED</p>
     <h1>Has your GST turnover reached AUD 75,000, and when must you register?</h1>
+    <p class="answer-source" data-answer-lead>You must register for GST in Australia when your GST turnover is AUD 75,000 or more (AUD 150,000 for non-profit bodies), now or projected over the next 12 months, and you then have 21 days to register; taxi and ride-share drivers must register from the first fare. Source: Australian Taxation Office, "Registering for GST", and A New Tax System (Goods and Services Tax) Act 1999 ss 23-5 and 23-15. As of 2026-11-10, the thresholds as held in this tool's table; the ATO page was not re-fetched this run, so confirm there.</p>
     <p>Enter your sales for the last 12 months, oldest first, and optionally what you expect over the next 11. You get the current and projected tests against the threshold and your 21-day deadline.</p>
     <p class="note">A first read written from the ATO's published rules without a live lookup. Guidance changes; confirm the current text. Not tax advice.</p>
   </header>
@@ -124,7 +125,7 @@
     <p>Everything runs in your browser. Your answers are never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>analysis_run</code>, <code>example_loaded</code>, <code>summary_downloaded</code>) are counted only in local storage on your device, never with any of your data, and are switched off by Do Not Track.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools: the <a href="../au-sole-trader-tax-set-aside-calculator/">Australia sole trader tax set-aside calculator</a>, the <a href="../nz-gst-registration-checker/">New Zealand GST registration checker</a>, the <a href="../ca-gst-hst-small-supplier-checker/">Canada GST/HST small supplier checker</a>, the <a href="../uk-vat-registration-checker/">UK VAT registration checker</a> and the <a href="../eu-vat-oss-calculator/">EU VAT OSS calculator</a>.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -164,7 +165,8 @@
     }
     function labels() {
       const y = Number($("#lastYear").value), n = Number($("#lastMonth").value);
-      if (!Number.isInteger(y) || !(n >= 1 && n <= 12)) return;
+      // A blank year reads as 0 and gave "undefined -1"; until both are set, keep the plain labels.
+      if (!Number.isInteger(y) || y < 1 || !(n >= 1 && n <= 12)) { for (let k = 1; k <= 12; k++) $("#ml" + k).textContent = `month ${k}`; return; }
       for (let k = 1; k <= 12; k++) { const idx = y * 12 + (n - 1) - (12 - k); $("#ml" + k).textContent = `${MONTH_NAMES[idx % 12]} ${Math.floor(idx / 12)}`; }
     }
     $("#lastYear").addEventListener("input", labels);

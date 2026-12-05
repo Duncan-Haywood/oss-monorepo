@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { calculateSale, compareOffer, INPUT_IDS, OFFER_INPUT_IDS, FLAT_FEE, BREAK_EVEN_PRICE, COMMISSION_THRESHOLD } from './calc.mjs';
 
+const escapeRegExp = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const page = name => readFileSync(new URL(`./${name}`, import.meta.url), 'utf8');
 const markup = page('index.html');
 const ids = new Set([...markup.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
@@ -74,7 +75,7 @@ test('every .html file in the venture is reachable from the sitemap', () => {
       assert.match(sitemap, /poshmark-fee-calculator\/<\/loc>/);
       continue;
     }
-    assert.match(sitemap, new RegExp(name.replace(/\./g, '\\.')), `${name} is missing from sitemap.xml`);
+    assert.match(sitemap, new RegExp(escapeRegExp(name)), `${name} is missing from sitemap.xml`);
   }
 });
 
@@ -264,4 +265,11 @@ test('the generic-method comparison page names no product and its figures match 
   assert.match(html, /No warranty/);
   assert.match(html, /Nothing leaves your browser/);
   assert.doesNotMatch(html, /not affiliated with/i);
+});
+
+test('no page claims an offer across $15 can cost more than the discount (quality round 116)', () => {
+  // Crossing down moves the fee from >= $3.00 to $2.95, so payout always falls by less than the discount.
+  for (const name of readdirSync(new URL('./', import.meta.url)).filter(f => f.endsWith('.html'))) {
+    assert.doesNotMatch(page(name), /cost more[^.]{0,80}than the discount|losing more of it to fees/i, name);
+  }
 });

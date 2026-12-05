@@ -6,7 +6,7 @@ export const DAY = 86400000;
 export function parseCsv(text) {
   const rows = [];
   let row = [], cell = "", q = false;
-  const src = String(text).replace(/^﻿/, "");
+  const src = String(text).replace(/^\uFEFF/, "");
   const delim = (src.split("\n")[0].match(/\t/g) || []).length > (src.split("\n")[0].match(/,/g) || []).length ? "\t" : ",";
   for (let i = 0; i < src.length; i++) {
     const c = src[i];
@@ -80,7 +80,7 @@ export function parseAuths(text) {
   if (rows.length < 2) { out.errors.push("Add a header row and at least one authorization."); return out; }
   const head = rows[0].map((h) => h.trim().toLowerCase());
   const col = {};
-  for (const [k, names] of Object.entries(ALIASES)) col[k] = head.findIndex((h) => names.includes(h));
+  for (const [k, names] of Object.entries(ALIASES)) col[k] = (names.map((n) => head.indexOf(n)).find((i) => i >= 0) ?? -1);
   for (const k of ["client", "code", "approved", "start", "end"]) {
     if (col[k] < 0) { out.errors.push(`No ${k === "approved" ? "units approved" : k} column found. Expected a header such as "${ALIASES[k][0]}".`); }
   }
@@ -162,7 +162,7 @@ export function calculate(text, opts = {}) {
   };
 }
 
-const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
+const q = (s) => { let v = String(s); if (/^[=+\-@\t\r]/.test(v) && !/^-?\d[\d,.]*$/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }; // formula injection guard (CWE-1236)
 export function reportCsv(res) {
   const head = ["Client", "Code", "Start", "End", "Units approved", "Units used", "Percent used", "Percent of time elapsed", "Forecast units per week", "Forecast basis", "Projected units at end", "Projected unused", "Projected short", "Units run out around", "Reauthorization submit by", "At risk (rate x unused)", "Flags"];
   const lines = [head.map(q).join(",")];

@@ -18,7 +18,7 @@ key; the work happens in your browser and nothing you paste is uploaded.
 To run the tests (Node 20 or newer):
 
 ```
-node --test ventures/camt053-to-ofx-converter/
+node --test 'ventures/camt053-to-ofx-converter/*.test.mjs'
 ```
 
 ## Files
@@ -29,9 +29,13 @@ node --test ventures/camt053-to-ofx-converter/
   `portfolio/usage/README.md` in the monorepo).
 - `*.test.mjs`: tests for the logic and the page.
 
+## Checked against python-stdnum (2026-11-19)
+
+The IBAN table carries all 89 SWIFT IBAN Registry countries, not only SEPA ones, so a statement for, say, a Turkish account no longer warns "country code not in the list this tool knows". Found by the cross-venture identifier oracle, [`platform/ci/id_oracle/`](../../platform/ci/id_oracle/README.md); stdnum is a test-time oracle only, no bank or registry text was read beyond the registry data it carries.
+
 ## License
 
-MIT. See `LICENSE`.
+FSL-1.1-MIT. See `LICENSE`.
 
 ## No warranty
 
@@ -39,3 +43,12 @@ This tool is free and as-is. It is not legal, financial, tax or professional
 advice and does not replace a qualified professional. You are responsible for
 checking its output before relying on it. To the maximum extent permitted by
 law, the authors accept no liability for any loss or damage arising from its use.
+
+## Known gaps
+
+From [quality audit round 50](../../portfolio/quality/audits/2026-11-12-camt053-to-ofx-converter.json),
+still open:
+
+- A camt file without the optional `Acct/Ccy` is treated as EUR, even when
+  every amount carries another currency. The OFX then gets `CURDEF` EUR and
+  no warning is raised.

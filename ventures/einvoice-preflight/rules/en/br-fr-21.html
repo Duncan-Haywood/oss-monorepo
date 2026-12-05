@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BR-FR-21: B2B buyer address must start with its SIREN, scheme 0225</title>
+<meta name="description" content="BR-FR-21: On an invoice marked BAR B2B that is not self-billed (types 389, 501, 500, 471, 473, 261 and 502 are exempt), the buyer's electronic address (BT-49)…">
+<link rel="canonical" href="https://example.invalid/einvoice-preflight/rules/en/br-fr-21">
+<link rel="alternate" hreflang="en" href="https://example.invalid/einvoice-preflight/rules/en/br-fr-21">
+<link rel="alternate" hreflang="fr" href="https://example.invalid/einvoice-preflight/rules/fr/br-fr-21">
+<link rel="alternate" hreflang="x-default" href="https://example.invalid/einvoice-preflight/rules/en/br-fr-21">
+<meta property="og:title" content="BR-FR-21: B2B buyer address must start with its SIREN, scheme 0225">
+<meta property="og:description" content="BR-FR-21: On an invoice marked BAR B2B that is not self-billed (types 389, 501, 500, 471, 473, 261 and 502 are exempt), the buyer's electronic address (BT-49)…">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What does BR-FR-21 mean?","acceptedAnswer":{"@type":"Answer","text":"On an invoice marked BAR B2B that is not self-billed (types 389, 501, 500, 471, 473, 261 and 502 are exempt), the buyer's electronic address (BT-49) must start with the buyer's SIREN (BT-47) and use the scheme 0225."}},{"@type":"Question","name":"How do I fix BR-FR-21?","acceptedAnswer":{"@type":"Answer","text":"Set schemeID to 0225 and start the address with the buyer's 9-digit SIREN. Make sure BT-47 holds the buyer's SIREN, with scheme 0002; if it is missing, BR-FR-11 rejects the invoice instead. If the buyer gave you an address with a suffix after the SIREN (such as 987654324_FACTURES), keep it as given."}}]}</script>
+<style>:root{color-scheme:light;font-family:system-ui,sans-serif;color:#15202b;background:#eef2f6}body{margin:0}main{max-width:860px;margin:auto;padding:1.5rem 16px}a{color:#0b5f8a;overflow-wrap:anywhere}.eyebrow{font-weight:700;letter-spacing:.04em;color:#0b5f8a;font-size:.85rem;margin:0}h1{font-size:clamp(1.6rem,5vw,2.3rem);line-height:1.12;margin:.3rem 0 .6rem}section{background:#fff;border:1px solid #d3dbe4;border-radius:14px;padding:1rem 1.2rem;margin:1rem 0}h2{margin:.2rem 0 .6rem;font-size:1.2rem}blockquote{margin:.4rem 0;padding:.5rem .8rem;border-left:4px solid #0b5f8a;background:#f5f8fb}dl{display:grid;grid-template-columns:max-content 1fr;gap:.3rem 1rem;margin:.6rem 0 0}dt{font-weight:600}dd{margin:0}pre{background:#15202b;color:#f1f5f9;padding:.8rem;border-radius:10px;overflow-x:auto;font-size:.85rem}pre .ln{display:block;padding-left:calc((var(--i) + 2) * 1ch);text-indent:calc((var(--i) + 2) * -1ch)}@media (max-width:700px){pre{white-space:pre-wrap;overflow-wrap:anywhere}}.note,footer{color:#3d4f5f;font-size:.88rem}.cta{background:#fffaf0;border-color:#e2c48a}.button{display:inline-block;background:#0b5f8a;color:#fff;padding:.5rem .9rem;border-radius:8px;text-decoration:none;font-weight:600}.state{display:inline-block;font-size:.78rem;font-weight:700;background:#fde7b0;color:#5b3d00;border-radius:999px;padding:.1rem .6rem}nav.langs a{margin-right:.8rem}ul.rules{columns:2 260px;padding-left:1.1rem}ul.rules li{margin:.2rem 0;break-inside:avoid}</style>
+</head><body><main>
+<header>
+<p class="eyebrow">E-invoice rule explained · France (BR-FR)</p>
+<h1>BR-FR-21: B2B buyer address must start with its SIREN, scheme 0225</h1>
+<nav class="langs" aria-label="Other languages"><a href="../fr/br-fr-21.html" hreflang="fr" lang="fr">Français</a><a href="index.html">All rules</a></nav>
+</header>
+<section>
+<h2>Official message</h2>
+<blockquote lang="fr">Si le traitement est BAR/B2B et que le type de document (cbc:InvoiceTypeCode) n’est pas en autofacture (389, 501, 500, 471, 473, 261, 502), alors le BT-49 (cbc:EndpointID) doit commencer par le SIREN (cbc:ID[@schemeID='0002']) et le schemeID doit être égal à &quot;0225&quot;. Valeurs actuelles : BAR = &quot;&quot;, EndpointID=&quot;&quot;, schemeID=&quot;&quot;, SIREN=&quot;&quot;.</blockquote>
+<p class="note">English translation (ours, not FNFE-MPE's): If the processing is BAR/B2B and the document type (cbc:InvoiceTypeCode) is not a self-billing type (389, 501, 500, 471, 473, 261, 502), then BT-49 (cbc:EndpointID) must start with the SIREN (cbc:ID[@schemeID='0002']) and the schemeID must be equal to &quot;0225&quot;. Current values: BAR = &quot;&quot;, EndpointID=&quot;&quot;, schemeID=&quot;&quot;, SIREN=&quot;&quot;.</p>
+<blockquote lang="fr">Si le traitement est BAR/B2B et que le type de document (BT-3) n’est pas en autofacture (389, 501, 500, 471, 473, 261, 502), alors le BT-49 (EndpointID) doit commencer par le SIREN (BT-47) et le BT-49-1 (schemeID) doit être égal à &quot;0225&quot;. Valeurs actuelles : EndpointID=&quot;&quot;, schemeID=&quot;&quot;, SIREN=&quot;&quot;.</blockquote>
+<p class="note">English translation (ours, not FNFE-MPE's): If the processing is BAR/B2B and the document type (BT-3) is not a self-billed type (389, 501, 500, 471, 473, 261, 502), then BT-49 (EndpointID) must start with the SIREN (BT-47) and BT-49-1 (schemeID) must be equal to &quot;0225&quot;. Current values: EndpointID=&quot;&quot;, schemeID=&quot;&quot;, SIREN=&quot;&quot;.</p>
+<dl>
+<dt>Severity</dt><dd>Error (the invoice is rejected)</dd>
+<dt>Checked in</dt><dd>UBL, CII</dd>
+<dt>Business terms</dt><dd>BT-47, BT-49</dd>
+</dl>
+</section>
+<section>
+<h2>What does BR-FR-21 mean?</h2>
+<p>On an invoice marked BAR B2B that is not self-billed (types 389, 501, 500, 471, 473, 261 and 502 are exempt), the buyer's electronic address (BT-49) must start with the buyer's SIREN (BT-47) and use the scheme 0225.</p>
+<h2>Usual causes</h2>
+<ul>
+<li>The buyer's address uses another scheme, such as EM (e-mail) or 0009 (SIRET), or a Peppol identifier.</li>
+<li>The address starts with another company's SIREN, for example the head office's or the accounting firm's, while BT-47 holds the buyer's own.</li>
+<li>The address is right but its schemeID attribute is missing or mistyped.</li>
+</ul>
+</section>
+<section>
+<h2>How do I fix BR-FR-21?</h2>
+<ol>
+<li>Set schemeID to 0225 and start the address with the buyer's 9-digit SIREN.</li>
+<li>Make sure BT-47 holds the buyer's SIREN, with scheme 0002; if it is missing, BR-FR-11 rejects the invoice instead.</li>
+<li>If the buyer gave you an address with a suffix after the SIREN (such as 987654324_FACTURES), keep it as given.</li>
+</ol>
+<h2>Corrected XML (minimal example we wrote)</h2>
+<p><strong>UBL</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;cac:AccountingCustomerParty&gt;</span><span class="ln" style="--i:2">  &lt;cac:Party&gt;</span><span class="ln" style="--i:4">    &lt;cbc:EndpointID schemeID=&quot;0225&quot;&gt;987654324<wbr>&lt;/cbc:EndpointID&gt;</span><span class="ln" style="--i:4">    &lt;cac:PartyLegalEntity&gt;</span><span class="ln" style="--i:6">      &lt;cbc:RegistrationName&gt;Exemple Client SARL<wbr>&lt;/cbc:RegistrationName&gt;</span><span class="ln" style="--i:6">      &lt;cbc:CompanyID schemeID=&quot;0002&quot;&gt;987654324<wbr>&lt;/cbc:CompanyID&gt;</span><span class="ln" style="--i:4">    &lt;/cac:PartyLegalEntity&gt;</span><span class="ln" style="--i:2">  &lt;/cac:Party&gt;</span><span class="ln" style="--i:0">&lt;/cac:AccountingCustomerParty&gt;</span></code></pre>
+<p><strong>CII</strong></p>
+<pre><code><span class="ln" style="--i:0">&lt;ram:BuyerTradeParty&gt;</span><span class="ln" style="--i:2">  &lt;ram:Name&gt;Exemple Client SARL<wbr>&lt;/ram:Name&gt;</span><span class="ln" style="--i:2">  &lt;ram:SpecifiedLegalOrganization&gt;</span><span class="ln" style="--i:4">    &lt;ram:ID schemeID=&quot;0002&quot;&gt;987654324<wbr>&lt;/ram:ID&gt;</span><span class="ln" style="--i:2">  &lt;/ram:SpecifiedLegalOrganization&gt;</span><span class="ln" style="--i:2">  &lt;ram:URIUniversalCommunication&gt;</span><span class="ln" style="--i:4">    &lt;ram:URIID schemeID=&quot;0225&quot;&gt;987654324<wbr>&lt;/ram:URIID&gt;</span><span class="ln" style="--i:2">  &lt;/ram:URIUniversalCommunication&gt;</span><span class="ln" style="--i:0">&lt;/ram:BuyerTradeParty&gt;</span></code></pre>
+<p class="note">Example values only. Put the elements in place of, or beside, what your file has; element order matters in both syntaxes.</p>
+</section>
+<section>
+<h2>Check your file for free</h2>
+<p>The free checker runs FNFE-MPE's BR-FR rules and the official EN 16931 rules in your browser; this link opens it with the French rules ticked. Your file is not uploaded.</p>
+<p><a class="button" href="../../index.html?profil=france#drop">Open the free checker</a></p>
+</section>
+<section class="cta">
+<p><span class="state">In development — early access</span></p>
+<h2>Fix-and-explain for accountants and invoicing teams</h2>
+<p>A paid service that explains every failed rule in plain German, French, Dutch or English and proposes a corrected file is in development. <a href="https://example.invalid/industries/eu-e-invoicing/">Early access</a></p>
+</section>
+<section>
+<h2>Source</h2>
+<p>Rule id and official message from the FNFE-MPE BR-FR rules (XP Z12-012), 1.4.0.04 (Apache-2.0), compiled from upstream commit 97ba0f3. The explanation, causes, fix and XML on this page are our own, not the rule publisher's. <a href="https://github.com/fnfempe/France_RFE/tree/97ba0f3d4ef2abed5780e9490d5c3a2be832ab1d" rel="noopener">FNFE-MPE BR-FR rules (XP Z12-012) 1.4.0.04</a></p>
+</section>
+<footer>
+<p><strong>Not tax or legal advice.</strong> This page explains what a validation rule checks and how to make a file pass it. It does not say which VAT treatment applies to your sale; ask a tax adviser. <strong>No warranty:</strong> provided free and as-is; check the result before you rely on it.</p>
+<p>Our code and explanations are FSL-1.1-MIT-licensed. Official rule messages are quoted under their publishers' licences (EUPL-1.2, Apache-2.0, MPL-2.0), named on each page.</p>
+</footer>
+</main></body></html>

@@ -18,6 +18,7 @@
 
 import { resolveCaaSet } from './lookup.mjs';
 import { classify, buildReport, KNOWN_CAS } from './analyze.mjs';
+import { pathToFileURL } from 'node:url';
 
 function formatVerdict(label, v) {
   const mark = v.authorized ? 'OK  ' : 'FAIL';
@@ -41,9 +42,9 @@ function formatText(report) {
       lines.push(`  CNAME alias -> ${lookup.canonicalName}`);
     }
     if (analysis.noCaaAnywhere) {
-      lines.push(`  No CAA record found anywhere from ${lookup.canonicalName} up to the top level -- any CA may issue.`);
+      lines.push(`  No CAA record found anywhere from ${lookup.queriedName} up to the top level -- any CA may issue.`);
     } else {
-      lines.push(`  CAA record set found at: ${lookup.foundAtName}${lookup.foundAtName !== lookup.canonicalName ? ' (an ancestor, not the exact name)' : ''}`);
+      lines.push(`  CAA record set found at: ${lookup.foundAtName}${lookup.foundAtName === lookup.queriedName ? '' : lookup.foundAtName === lookup.canonicalName ? ' (the CNAME target)' : ' (an ancestor, not the exact name)'}`);
       for (const rec of lookup.records) {
         if (!rec.ok) {
           lines.push(`    !! MALFORMED: ${rec.error} (raw: ${rec.raw})`);
@@ -54,6 +55,9 @@ function formatText(report) {
     }
     if (analysis.criticalUnknown.length > 0) {
       lines.push(`  !! CRITICAL, UNRECOGNIZED TAG(S): ${analysis.criticalUnknown.map((c) => c.tag).join(', ')} -- any CA that does not implement this tag MUST refuse to issue for this name at all, per RFC 8659. In practice that is every public CA that doesn't specifically support it.`);
+    }
+    for (const f of analysis.reservedFlag || []) {
+      lines.push(`  !! RESERVED FLAG BITS: ${f.tag} "${f.value}" has flag ${f.flag}; only 0 and 128 are defined. CAs ignore the extra bits (RFC 8659 section 4.1), so the record still counts, but clear them.`);
     }
     if (analysis.iodef.length > 0) {
       lines.push(`  Violation reports go to: ${analysis.iodef.join(', ')}`);
@@ -121,6 +125,6 @@ async function main() {
   process.exit(report.ok ? 0 : 1);
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   main();
 }

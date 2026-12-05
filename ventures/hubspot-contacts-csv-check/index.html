@@ -35,7 +35,7 @@
     th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: #4c5a68; }
     .finding { border-bottom: 1px solid #ece7f2; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
-    .finding h4 { margin: 0 0 4px; font-size: .98rem; }
+    .finding h3 { margin: 0 0 4px; font-size: .98rem; }
     .pill { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
     .pill.high { background: #fde8e8; color: #9a3412; }
     .pill.medium { background: #fdf0d5; color: #7c5e10; }
@@ -51,13 +51,15 @@
     td.short { color: #9a3412; font-weight: 700; }
     textarea.small { min-height: 90px; }
   </style>
+<style>/* hero-fold */ header details.hero-more { margin: 0 0 12px; } header details.hero-more summary { cursor: pointer; font-weight: 600; color: #1f4a5d; padding: 4px 0; } header details.hero-more summary:focus-visible { outline: 3px solid #1f4a5d; outline-offset: 2px; border-radius: 4px; } header details.hero-more p { margin: 6px 0 0; }</style>
 </head>
 <body>
   <header>
     <p class="note">HUBSPOT CONTACTS CSV CHECK · RUNS IN YOUR BROWSER · NOTHING UPLOADED</p>
     <h1>Why did my HubSpot contacts import fail?</h1>
-    <p>Paste or drop your <strong>contacts or companies CSV</strong> and get every problem <strong>with its line number</strong> before you import: <strong>duplicate and invalid emails</strong>, phone numbers Excel turned into <code>4.41175E+11</code>, <strong>ZIP codes that lost their zero</strong>, dates in a layout the import will misread, a lifecycle stage or lead status that is not an internal value, and headings HubSpot will not match. Then download a cleaned copy with every change listed.</p>
-    <p class="note">The file is read in this browser tab and never leaves your device. Independent of HubSpot. Property names, option values and limits are read from memory of HubSpot's public import help pages; no HubSpot account or import was available when this was built.</p>
+    <p class="lede">Paste or drop your <strong>contacts or companies CSV</strong> and get every problem <strong>with its line number</strong> before you import. Then download a cleaned copy with every change listed.</p>
+    <details class="hero-more"><summary>What it checks</summary><p>It flags <strong>duplicate and invalid emails</strong>, phone numbers Excel turned into <code>4.41175E+11</code>, <strong>ZIP codes that lost their zero</strong>, dates in a layout the import will misread, a lifecycle stage or lead status that is not an internal value, and headings HubSpot will not match.</p></details>
+    <p class="note">Read in this tab; nothing is uploaded. Independent of HubSpot. Property names, option values and limits are read from memory of HubSpot's public import help pages; no HubSpot account or import was available when this was built.</p>
   </header>
 <main>
 
@@ -150,7 +152,7 @@
     <p>Everything runs in your browser. Your file is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>file_checked</code>, <code>example_loaded</code>, <code>fixes_applied</code>) are counted only in local storage on your device. The counts can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools: the <a href="../pipedrive-import-csv-check/">Pipedrive import CSV check</a> does the same for Pipedrive deals, people and organizations, the <a href="../salesforce-lead-import-csv-check/">Salesforce lead import CSV check</a> does the same for a Salesforce lead import, the <a href="../email-list-csv-check/">email list CSV check</a> cleans a mailing list before it goes into an email platform, the <a href="../xero-contacts-csv-check/">Xero contacts CSV check</a> does the same for the customer and supplier list going into Xero, the <a href="../quickbooks-import-csv-check/">QuickBooks import CSV check</a> covers QuickBooks Online customer, vendor and item files, and the <a href="../gbp-bulk-location-check/">Google Business Profile bulk location check</a> does it for a multi-location bulk upload sheet.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -179,7 +181,7 @@
       $("#report-stats").innerHTML = `<strong>${errs} error${errs === 1 ? "" : "s"}</strong>, ${warns} warning${warns === 1 ? "" : "s"} · read as a ${s.kind} file · ${s.contacts} record${s.contacts === 1 ? "" : "s"}, ${s.columns} columns`;
       $("#th-email").textContent = s.kind === "companies" ? "Domain" : "Email";
       $("#th-co").textContent = s.kind === "companies" ? "City" : "Company";
-      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h4><span class="pill ${f.severity === "error" ? "high" : f.severity === "warning" ? "medium" : "info"}">${f.severity}</span>${f.line ? `Line ${f.line}: ` : ""}${esc(f.title)}</h4><p>${esc(f.detail)}</p></div>`).join("") || `<p>Nothing flagged.</p>`;
+      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h3><span class="pill ${f.severity === "error" ? "high" : f.severity === "warning" ? "medium" : "info"}">${f.severity}</span>${f.line ? `Line ${f.line}: ` : ""}${esc(f.title)}</h3><p>${esc(f.detail)}</p></div>`).join("") || `<p>Nothing flagged.</p>`;
       $("#contacts").innerHTML = s.list.slice(0, 500).map((c) => `<tr><td>${c.line}</td><td>${esc(c.name)}</td><td>${esc(c.email)}</td><td>${esc(c.phone)}</td><td>${esc(c.company)}</td></tr>`).join("") || `<tr><td colspan="5">No records found.</td></tr>`;
       const fix = repair(text, opts);
       fixedText = fix.text;

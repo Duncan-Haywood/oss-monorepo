@@ -63,7 +63,7 @@ test('every bucket the triage emits is described on the guide page', async () =>
 test('every .html file is reachable from the sitemap', async () => {
   const sitemap = await readFile(new URL('./sitemap.xml', import.meta.url), 'utf8');
   for (const name of readdirSync(new URL('./', import.meta.url)).filter((n) => n.endsWith('.html'))) {
-    if (name !== 'index.html') assert.match(sitemap, new RegExp(name.replace(/\./g, '\\.')));
+    if (name !== 'index.html') assert.ok(sitemap.includes(name), name);
   }
 });
 
@@ -72,4 +72,12 @@ test('index links one hop to sibling checks that exist', () => {
     assert.match(index, new RegExp(`href="\\.\\./${s}/"`));
     assert.ok(readdirSync(new URL(`../${s}/`, import.meta.url)).includes('index.html'));
   }
+});
+
+test("the footer links its sibling cvss-vector-check, which links back", async () => {
+  const { readFileSync } = await import("node:fs");
+  const here = readFileSync(new URL("./index.html", import.meta.url), "utf8");
+  const there = readFileSync(new URL("../cvss-vector-check/index.html", import.meta.url), "utf8");
+  if (!here.includes('href="../cvss-vector-check/"')) throw new Error("missing link to cvss-vector-check");
+  if (!there.includes('href="../npm-audit-triage/"')) throw new Error("cvss-vector-check no longer links back");
 });

@@ -26,15 +26,15 @@ const DAY = 86400000;
 
 const ALIASES = {
   vendor: ["vendor", "subcontractor", "sub", "company", "insured", "name", "contractor"],
-  coverage: ["coverage", "policy type", "type", "line", "policy"],
+  coverage: ["coverage", "policy type", "type", "line", "policy", "type of insurance", "insurance type", "type of coverage"],
   carrier: ["carrier", "insurer", "company name", "insurer name"],
   policy: ["policy number", "policy no", "policy #", "policy_number", "number"],
   limit: ["each occurrence", "limit", "each_occurrence", "per occurrence", "occurrence", "each accident", "csl", "combined single limit", "each claim"],
   aggregate: ["aggregate", "general aggregate", "agg"],
-  effective: ["effective", "effective date", "eff", "start", "policy effective"],
-  expiry: ["expiration", "expiry", "expiration date", "exp", "end", "policy expiration", "expires"],
-  ai: ["additional insured", "ai", "additional_insured"],
-  waiver: ["waiver of subrogation", "waiver", "wos", "subrogation waived"],
+  effective: ["effective", "effective date", "eff", "start", "policy effective", "policy eff", "policy eff date", "policy eff mm dd yyyy", "eff date"],
+  expiry: ["expiration", "expiry", "expiration date", "exp", "end", "policy expiration", "expires", "policy exp", "policy exp date", "policy exp mm dd yyyy", "exp date"],
+  ai: ["additional insured", "ai", "additional_insured", "addl insd", "addl insured", "add l insd", "addl ins"],
+  waiver: ["waiver of subrogation", "waiver", "wos", "subrogation waived", "subr wvd", "subr waived"],
   pnc: ["primary non-contributory", "primary and non-contributory", "pnc", "primary noncontributory", "primary & non-contributory"],
 };
 
@@ -64,9 +64,14 @@ export function normalizeCoverage(s) {
   const t = norm(s);
   if (!t) return null;
   if (/umbrella|excess|\bxs\b/.test(t)) return "UMB";
-  if (/work|comp|\bwc\b|employers/.test(t)) return "WC";
+  // Whole words only: "comp" inside "completed operations" or "work" inside "network" is not
+  // workers' compensation (quality re-audit 2026-11-28).
+  if (/\bworkers?\b|\bworkmen s\b|\bcomp\b|compensation|\bwc\b|employers/.test(t)) return "WC";
   if (/auto|vehicle|\bba\b/.test(t)) return "AUTO";
   if (/profession|e&o|errors|omissions|\bpl\b/.test(t)) return "PRO";
+  // Other liability lines (pollution, liquor, cyber, garage ...) are not general liability and
+  // must not satisfy a GL requirement; they are left unrecognised.
+  if (/pollution|liquor|cyber|network|privacy|garage|recall|directors|d&o|employment practices|\bepl\b|fiduciary|crime|aircraft|aviation|marine/.test(t)) return null;
   if (/general|\bgl\b|\bcgl\b|\bclg\b|liability/.test(t)) return "GL";
   return null;
 }
@@ -93,7 +98,12 @@ export function parseDate(s) {
   return Math.round(dt.getTime() / DAY);
 }
 export const isoDay = (n) => new Date(n * DAY).toISOString().slice(0, 10);
-export const money = (n) => (n == null ? "—" : "$" + Number(n).toLocaleString("en-US"));
+export const money = (n) => {
+  const format = (n) => (n == null ? "—" : "$" + Number(n).toLocaleString("en-US"));
+  if (!(Number(n) < 0)) return format(n);
+  const text = format(Math.abs(n));
+  return /[1-9]/.test(text) ? `-${text}` : text;
+};
 
 function yn(s) {
   const t = norm(s);
@@ -127,6 +137,32 @@ export const DEFAULT_REQUIREMENTS = {
   waiver: true,
   pnc: false,
 };
+
+// The page's requirement fields, read strictly: a figure that cannot be read is reported, never
+// silently turned into 0 (which would switch that check off). Blank means "not required" only
+// for the optional umbrella and professional lines; blank lead time is an error too.
+export function readRequirements(fields) {
+  const problems = [];
+  const amount = (key, label, optional) => {
+    const raw = String(fields[key] ?? "").trim();
+    if (!raw && optional) return 0;
+    const v = parseMoney(raw);
+    if (!Number.isFinite(v) || v < 0) { problems.push(`${label}: cannot read "${raw}". Write a dollar amount such as 1,000,000 or 1M${optional ? ", or 0 if not required" : ", or 0 to skip the check"}.`); return null; }
+    return v;
+  };
+  const leadRaw = String(fields.lead ?? "").trim();
+  const leadDays = /^\d+$/.test(leadRaw) ? Number(leadRaw) : null;
+  if (leadDays == null) problems.push(`Lead time: cannot read "${leadRaw}". Write a whole number of days such as 30.`);
+  const req = {
+    GL: { limit: amount("glOcc", "General liability, each occurrence"), aggregate: amount("glAgg", "General liability, aggregate") },
+    AUTO: { limit: amount("autoCsl", "Auto, combined single limit") },
+    WC: { limit: amount("wcEl", "Employers' liability, each accident") },
+    UMB: { limit: amount("umb", "Umbrella / excess", true) },
+    PRO: { limit: amount("pro", "Professional liability", true) },
+    leadDays, additionalInsured: !!fields.additionalInsured, waiver: !!fields.waiver, pnc: !!fields.pnc, umbrellaCounts: !!fields.umbrellaCounts,
+  };
+  return { req, problems };
+}
 
 // parse(): rows from the list, plus findings about the list itself.
 export function readList(text) {
@@ -205,7 +241,11 @@ export function check(text, req = {}, asOf) {
       if (state === "expired") { add(v, { severity: "error", coverage: c, line: p.line, title: `${label}: expired ${isoDay(p.expiry)}`, detail: `Expired ${asOf - p.expiry} day${asOf - p.expiry === 1 ? "" : "s"} ago${where}. Ask for a current certificate before the vendor works.` }); continue; }
       if (state === "future") { add(v, { severity: "error", coverage: c, line: p.line, title: `${label}: not in force until ${isoDay(p.effective)}`, detail: `The only policy listed starts ${isoDay(p.effective)}${where}.` }); continue; }
       const left = p.expiry - asOf;
-      if (left <= r.leadDays) add(v, { severity: left <= 7 ? "error" : "warning", coverage: c, line: p.line, title: `${label}: expires ${isoDay(p.expiry)} (${left} day${left === 1 ? "" : "s"})`, detail: `Inside your ${r.leadDays}-day lead time${where}. Ask for the renewal certificate now.`, expiry: p.expiry });
+      // A renewal already on the list that starts by the old expiration date (12:01 a.m. periods)
+      // means there is nothing to chase; say so instead of warning (quality audit 2026-11-12).
+      const renewal = left <= r.leadDays && v.policies.filter((q) => q !== p && q.coverage === c && q.effective != null && q.expiry != null && q.effective > (p.effective ?? -Infinity) && q.effective <= p.expiry && q.expiry > p.expiry).sort((a, b) => b.expiry - a.expiry)[0];
+      if (renewal) add(v, { severity: "info", coverage: c, line: p.line, title: `${label}: expires ${isoDay(p.expiry)}, renewal on file`, detail: `The renewal on line ${renewal.line} runs ${isoDay(renewal.effective)} to ${isoDay(renewal.expiry)}. Check its limits and endorsements when its certificate arrives.` });
+      else if (left <= r.leadDays) add(v, { severity: left <= 7 ? "error" : "warning", coverage: c, line: p.line, title: `${label}: expires ${isoDay(p.expiry)} (${left} day${left === 1 ? "" : "s"})`, detail: `Inside your ${r.leadDays}-day lead time${where}. Ask for the renewal certificate now.`, expiry: p.expiry });
       // Limits.
       const checkLimit = (field, needed, name) => {
         if (!needed) return;
@@ -234,7 +274,10 @@ export function check(text, req = {}, asOf) {
     for (const c of Object.keys(COVERAGES)) {
       const ps = v.policies.filter((p) => p.coverage === c && p.effective != null && p.expiry != null).sort((a, b) => a.effective - b.effective);
       for (let i = 1; i < ps.length; i++) {
-        const gap = ps[i].effective - ps[i - 1].expiry - 1;
+        // Policy periods run from 12:01 a.m. on the effective date to 12:01 a.m. on the expiration
+        // date, so a renewal effective on the old expiration date is continuous and one effective
+        // the next day leaves the expiration date itself uncovered (quality audit 2026-11-12).
+        const gap = ps[i].effective - ps[i - 1].expiry;
         if (gap > 0) add(v, { severity: "warning", coverage: c, line: ps[i].line, title: `${COVERAGES[c]}: ${gap}-day gap between policies`, detail: `The earlier policy ended ${isoDay(ps[i - 1].expiry)} and the next began ${isoDay(ps[i].effective)}. Work done in the gap was not covered by anything on this list.` });
       }
     }
@@ -251,7 +294,7 @@ export function check(text, req = {}, asOf) {
 
 const csvCell = (v) => {
   let s = String(v ?? "");
-  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; // spreadsheet formula injection
+  if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?$/.test(s)) s = "'" + s; // spreadsheet formula injection
   return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 };
 const csv = (rows) => rows.map((r) => r.map(csvCell).join(",")).join("\r\n") + "\r\n";
@@ -270,11 +313,24 @@ export function chaseListCsv(result) {
   return csv(rows);
 }
 
+// RFC 5545 3.1: fold content lines longer than 75 octets (a continuation starts with a space), never inside a UTF-8 character.
+const foldIcs = (text) => text.split("\r\n").map((line) => {
+  const parts = [];
+  let cur = "", len = 0, limit = 75;
+  for (const ch of line) {
+    const cp = ch.codePointAt(0), n = cp < 0x80 ? 1 : cp < 0x800 ? 2 : cp < 0x10000 ? 3 : 4;
+    if (len + n > limit) { parts.push(cur); cur = ""; len = 0; limit = 74; }
+    cur += ch; len += n;
+  }
+  parts.push(cur);
+  return parts.join("\r\n ");
+}).join("\r\n");
+
 // All-day calendar events on the day each policy enters its lead time, so the chase happens before the lapse.
 export function expiryCalendar(result, now = "2026-01-01T00:00:00Z") {
   const stamp = new Date(now).toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
   const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//coi-expiry-gap-checker//EN", "CALSCALE:GREGORIAN"];
-  const esc = (s) => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,").replace(/\n/g, "\\n");
+  const esc = (s) => String(s).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r\n|\r|\n/g, "\\n");
   for (const p of result.policies) {
     if (p.expiry == null || p.expiry < result.asOf) continue;
     const day = Math.max(p.expiry - result.requirements.leadDays, result.asOf);
@@ -285,7 +341,7 @@ export function expiryCalendar(result, now = "2026-01-01T00:00:00Z") {
       `DESCRIPTION:${esc(`${p.carrier ? p.carrier + ". " : ""}${p.policy ? "Policy " + p.policy + ". " : ""}Ask for the renewal certificate and endorsements.`)}`, "END:VEVENT");
   }
   lines.push("END:VCALENDAR");
-  return lines.join("\r\n") + "\r\n";
+  return foldIcs(lines.join("\r\n")) + "\r\n";
 }
 
 export function sampleList() {

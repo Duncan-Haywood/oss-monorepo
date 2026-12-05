@@ -1,0 +1,606 @@
+{
+  "id": "SU-002",
+  "name": "Double-breasted blazer",
+  "category": "suit",
+  "occasion": [
+    "work",
+    "day",
+    "travel"
+  ],
+  "description": "Hip-length double-breasted blazer with wide peak lapels, a 4x2 button stance fastening on the lower row, and flap hip pockets. Half-canvassed so the lapel rolls rather than lies flat, with a lightly structured shoulder and clean side vents at the back. Fully lined in cupro.",
+  "design_details": [
+    "Peak lapels, 10.5 cm at widest, roll line hand-padded on the canvas; gorge set 1 cm above the base of the collar",
+    "4x2 button stance: two columns 14 cm apart, rows 11 cm apart; fastens on the lower inside button (jigger) and the lower outer button",
+    "Womenswear wrap: wearer's right front overlaps left; 9 cm front overlap from CF to edge",
+    "Front dart from 4 cm below bust point into the pocket mouth, plus side-body seam for waist shaping",
+    "Two flap pockets, 15 x 5.5 cm flaps, jetted mouth under the flap; one welt breast pocket 10 x 2.2 cm on wearer's left",
+    "Two-piece set-in sleeve with 4 kissing working buttonholes optional (base: 4 non-working buttons, faux holes)",
+    "CB seam and side vents 20 cm long, square front hem with 1 cm edge topstitch (pick-stitch)"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><g transform=\"matrix(-1 0 0 1 300 0)\"><path d=\"M92 78 C78 86 70 104 66 136 L54 276 L80 280 L86 150 Z\" fill=\"#fff\"/><path d=\"M 208 78 C 222 86 230 104 234 136 L 246 276 L 220 280 L 214 150 Z\" fill=\"#fff\"/><path d=\"M55 268 L80 272\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M 245 268 L 220 272\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><circle cx=\"61\" cy=\"260\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"239\" cy=\"260\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"61\" cy=\"253\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"239\" cy=\"253\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"61\" cy=\"246\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"239\" cy=\"246\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"61\" cy=\"239\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"239\" cy=\"239\" r=\"1.8\" fill=\"#fff\"/><path d=\"M132 60 C142 64 158 64 168 60 L208 78 C212 100 216 122 216 144 C212 168 208 186 208 202 C212 236 226 270 230 300 L70 300 C74 270 88 236 92 202 C92 186 88 168 84 144 C84 122 88 100 92 78 Z\" fill=\"#fff\"/><path d=\"M112 150 C116 180 116 210 112 246\" stroke-width=\"1\"/><path d=\"M 188 150 C 184 180 184 210 188 246\" stroke-width=\"1\"/><path d=\"M134 61 C142 65 158 65 166 61\" stroke-width=\"1\"/><path d=\"M131 100 L100 90.8 C106 80 114 68 124 62 L134 61 Z\" fill=\"#fff\"/><path d=\"M151 100 L196 90 C192 78 184 68 176 62 L166 61 Z\" fill=\"#fff\"/><path d=\"M122 192 C112 166 102 140 98 116 L92 88 L131 100 Z\" fill=\"#fff\"/><path d=\"M122 192 C140 170 170 146 184 120 L206 88 L151 100 Z\" fill=\"#fff\"/><path d=\"M122 192 L122 300\"/><path d=\"M126 192 L126 296 M74 295 L226 295\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><circle cx=\"132\" cy=\"210\" r=\"3.5\" fill=\"#fff\"/><circle cx=\"168\" cy=\"210\" r=\"3.5\" fill=\"#fff\"/><circle cx=\"132\" cy=\"246\" r=\"3.5\" fill=\"#fff\"/><circle cx=\"168\" cy=\"246\" r=\"3.5\" fill=\"#fff\"/><path d=\"M82 246 L116 244 L116 258 L83 260 Z\" fill=\"#fff\"/><path d=\"M184 244 L218 246 L217 260 L184 258 Z\" fill=\"#fff\"/></g><path d=\"M190 126 L212 130 L212 135 L190 131 Z\" fill=\"#fff\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M92 78 C78 86 70 104 66 136 L54 276 L80 280 L86 150 Z\" fill=\"#fff\"/><path d=\"M 208 78 C 222 86 230 104 234 136 L 246 276 L 220 280 L 214 150 Z\" fill=\"#fff\"/><path d=\"M55 268 L80 272\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M 245 268 L 220 272\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><circle cx=\"61\" cy=\"260\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"239\" cy=\"260\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"61\" cy=\"253\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"239\" cy=\"253\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"61\" cy=\"246\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"239\" cy=\"246\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"61\" cy=\"239\" r=\"1.8\" fill=\"#fff\"/><circle cx=\"239\" cy=\"239\" r=\"1.8\" fill=\"#fff\"/><path d=\"M132 60 C142 64 158 64 168 60 L208 78 C212 100 216 122 216 144 C212 168 208 186 208 202 C212 236 226 270 230 300 L70 300 C74 270 88 236 92 202 C92 186 88 168 84 144 C84 122 88 100 92 78 Z\" fill=\"#fff\"/><path d=\"M76 120 C72 170 66 220 62 276\" stroke-width=\"1\"/><path d=\"M 224 120 C 228 170 234 220 238 276\" stroke-width=\"1\"/><path d=\"M120 62 C138 55 162 55 180 62 L186 76 C164 70 136 70 114 76 Z\" fill=\"#fff\"/><path d=\"M150 70 L150 300\" stroke-width=\"1\"/><path d=\"M96 110 C112 150 116 180 114 202 C112 236 108 270 106 300\" stroke-width=\"1\"/><path d=\"M 204 110 C 188 150 184 180 186 202 C 188 236 192 270 194 300\" stroke-width=\"1\"/><path d=\"M106 238 L100 244 L100 300\" stroke-width=\"1\"/><path d=\"M 194 238 L 200 244 L 200 300\" stroke-width=\"1\"/><path d=\"M74 295 L226 295\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Wool suiting twill (or flannel)",
+      "composition": "100% wool, Super 110s-130s worsted",
+      "weight": "~260-300 gsm",
+      "width_cm": 150,
+      "consumption": 1.95,
+      "unit": "m",
+      "est_cost_per_unit": [
+        28,
+        60
+      ],
+      "alternatives": [
+        "Wool flannel 300-340 gsm for autumn/winter",
+        "Wool/mohair 240 gsm for a crisper summer blazer",
+        "Wool hopsack for a travel blazer"
+      ],
+      "notes": "DB fronts and wide facings use ~0.25 m more than a single-breasted jacket. Add 0.3-0.5 m for stripe or check matching."
+    },
+    {
+      "role": "lining",
+      "name": "Bemberg cupro twill lining",
+      "composition": "100% cupro",
+      "weight": "~70-85 gsm",
+      "width_cm": 140,
+      "consumption": 1.6,
+      "unit": "m",
+      "est_cost_per_unit": [
+        8,
+        18
+      ],
+      "alternatives": [
+        "Silk twill or silk habotai (warmer, more fragile, +$20-60 per jacket)",
+        "Viscose twill (cheaper)"
+      ],
+      "notes": "Cut body and sleeve linings; sleeve lining may be a striped cupro if the client wants contrast."
+    },
+    {
+      "role": "chest canvas",
+      "name": "Wool/hair half-canvas with domette chest piece",
+      "composition": "wool/goat hair/viscose canvas; cotton domette",
+      "weight": "~200-260 gsm",
+      "width_cm": 150,
+      "consumption": 0.45,
+      "unit": "m",
+      "est_cost_per_unit": [
+        18,
+        38
+      ],
+      "alternatives": [
+        "Full floating canvas (atelier route, add labour)",
+        "Fused front with chest piece only (cheaper, flatter roll)"
+      ],
+      "notes": "Cut on the bias where the canvas pattern says; pre-shrink by steaming before pad-stitching."
+    },
+    {
+      "role": "interfacing",
+      "name": "Lightweight woven fusible for facings, hems, pocket mouths and undercollar stand",
+      "composition": "cotton/polyester woven base, low-melt adhesive",
+      "weight": "~40-60 gsm",
+      "width_cm": 112,
+      "consumption": 0.8,
+      "unit": "m",
+      "est_cost_per_unit": [
+        4,
+        10
+      ],
+      "notes": "Test bond on the actual shell first: wool flannel and crepe can bubble or show strike-through."
+    },
+    {
+      "role": "pocketing",
+      "name": "Cotton pocketing twill",
+      "composition": "100% cotton",
+      "weight": "~110-130 gsm",
+      "width_cm": 150,
+      "consumption": 0.35,
+      "unit": "m",
+      "est_cost_per_unit": [
+        4,
+        9
+      ]
+    },
+    {
+      "role": "undercollar",
+      "name": "Wool melton undercollar",
+      "composition": "100% wool",
+      "weight": "~400 gsm",
+      "width_cm": 150,
+      "consumption": 0.12,
+      "unit": "m",
+      "est_cost_per_unit": [
+        20,
+        40
+      ],
+      "notes": "Cut on the bias in two pieces with CB seam, colour matched to shell."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Front buttons",
+      "spec": "24L (15 mm) real horn or corozo, 4-hole, no logo",
+      "qty": 4,
+      "placement": "Front 4x2 stance, outer face",
+      "est_cost_each": [
+        1.5,
+        5
+      ]
+    },
+    {
+      "name": "Jigger button",
+      "spec": "20L flat corozo or plastic, 4-hole",
+      "qty": 1,
+      "placement": "Inside, under-panel, lower row",
+      "est_cost_each": [
+        0.2,
+        0.8
+      ]
+    },
+    {
+      "name": "Anchor button",
+      "spec": "20L flat plastic, inside facing behind the fastening outer button",
+      "qty": 1,
+      "est_cost_each": [
+        0.1,
+        0.4
+      ]
+    },
+    {
+      "name": "Cuff buttons",
+      "spec": "20L real horn or corozo, matching front",
+      "qty": 8,
+      "placement": "4 per sleeve",
+      "est_cost_each": [
+        1,
+        4
+      ]
+    },
+    {
+      "name": "Spare buttons",
+      "spec": "One 24L and one 20L, sewn to inside pocket bag or in a bag",
+      "qty": 2,
+      "est_cost_each": [
+        1,
+        4
+      ]
+    },
+    {
+      "name": "Shoulder pads",
+      "spec": "Tailored set-in pads, 0.8-1 cm, cotton wadding/felt, raglan edge to front",
+      "qty": 1,
+      "placement": "Pair, both shoulders",
+      "est_cost_each": [
+        3,
+        9
+      ]
+    },
+    {
+      "name": "Sleeve heads",
+      "spec": "Wool/felt sleeve head roll, 4 cm",
+      "qty": 1,
+      "placement": "Pair",
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Stay tape",
+      "spec": "10 mm cotton linen tape for roll line, front edge, armhole",
+      "qty": 3,
+      "placement": "Roll line, front edges, armholes (metres)",
+      "est_cost_each": [
+        0.3,
+        1
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Polyester core-spun Tex 27 for seams; silk buttonhole twist and basting cotton for hand work",
+      "qty": 1,
+      "est_cost_each": [
+        2,
+        6
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label at inside back neck; printed care/content label (fibre content, country of origin, RN/CA no. where required) in left inside seam",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    },
+    {
+      "name": "Hanger loop",
+      "spec": "Self lining chain or woven tape, 6 cm",
+      "qty": 1,
+      "placement": "Inside back neck",
+      "est_cost_each": [
+        0.1,
+        0.4
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Single ply for one-offs, nap one way. Match stripes at CB, side-body and pocket flaps; flap to body within 0.3 cm."
+    },
+    {
+      "area": "Fronts",
+      "spec": "Front dart and side-body seam pressed open over a ham. Half canvas (wool/hair + domette chest piece) basted to front, lapel pad-stitched along roll line by hand (atelier) or machine pad-stitched (factory), roll line taped with 10 mm linen tape eased 0.5 cm."
+    },
+    {
+      "area": "Pockets",
+      "spec": "Flap pockets: jetted mouths 3 mm each lip, flaps lined in self/lining, flap depth 5.5 cm; welt breast pocket 2.2 cm finished, ends hand-felled or bar-tacked invisibly. Pocket mouths stayed with fusible strip."
+    },
+    {
+      "area": "Front edge and facing",
+      "spec": "Facing cut in shell, extends 4 cm past roll line; front edge taped, edge stitched with understitch on facing below break, hand pick-stitch 0.6 cm from edge on lapel and front."
+    },
+    {
+      "area": "Collar",
+      "spec": "Melton undercollar, bias, felled to the neckline by hand at the atelier or machine-padded in factory; top collar in shell, gorge seam pressed open and handstitched across to keep it flat."
+    },
+    {
+      "area": "Shoulders and sleeves",
+      "spec": "Shoulder seam eased 0.5 cm on back; two-piece sleeve set with 3-3.5 cm ease, pitch checked on the client/form. Sleeve head roll and set-in pad attached. Sleeve hem 4 cm, faced; vent mitred."
+    },
+    {
+      "area": "Back",
+      "spec": "CB seam 2 cm allowance for alteration; side vents 20 cm, overlap 4 cm, mitred at hem; vent top bar-tacked inside."
+    },
+    {
+      "area": "Lining",
+      "spec": "Bagged by machine, then hand-felled at hems; CB pleat 2 cm in lining; inside pocket (jetted, 14 cm) in left facing; jump hem 1.5 cm at body and sleeves."
+    },
+    {
+      "area": "Buttonholes",
+      "spec": "Keyhole buttonholes, 2.2 cm for 24L; hand-worked in silk twist at the atelier, machine keyhole in factory. Lapel buttonhole on wearer's left lapel."
+    },
+    {
+      "area": "Pressing",
+      "spec": "Under-press every seam; final press on a buck with the lapel rolled, not pressed flat; roll stops 2 cm above the top fastening row."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Chest",
+      "how": "Buttoned, 2.5 cm below underarm, doubled",
+      "base": 100,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "Buttoned, 42 cm below HPS, doubled",
+      "base": 88,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hem sweep",
+      "how": "Buttoned, straight along hem, doubled",
+      "base": 106,
+      "tol": 1.5,
+      "grade": 4
+    },
+    {
+      "code": "D",
+      "name": "CB length",
+      "how": "CB collar seam to hem",
+      "base": 68,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "E",
+      "name": "Across shoulder",
+      "how": "Shoulder point to shoulder point across back",
+      "base": 40,
+      "tol": 0.5,
+      "grade": 1
+    },
+    {
+      "code": "F",
+      "name": "Sleeve length",
+      "how": "Shoulder point along outer sleeve to hem",
+      "base": 60,
+      "tol": 0.7,
+      "grade": 0.6
+    },
+    {
+      "code": "G",
+      "name": "Bicep",
+      "how": "2.5 cm below underarm, perpendicular to sleeve grain, doubled",
+      "base": 34,
+      "tol": 0.7,
+      "grade": 1.2
+    },
+    {
+      "code": "H",
+      "name": "Sleeve opening",
+      "how": "At hem, doubled",
+      "base": 27,
+      "tol": 0.5,
+      "grade": 0.6
+    },
+    {
+      "code": "I",
+      "name": "Lapel width",
+      "how": "Widest point, perpendicular to roll line",
+      "base": 10.5,
+      "tol": 0.3,
+      "grade": 0
+    },
+    {
+      "code": "J",
+      "name": "Button stance",
+      "how": "HPS to centre of fastening (lower) button row",
+      "base": 47,
+      "tol": 0.7,
+      "grade": 0.7
+    },
+    {
+      "code": "K",
+      "name": "Vent length",
+      "how": "Hem to top of vent",
+      "base": 20,
+      "tol": 0.5,
+      "grade": 0
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "stance",
+      "label": "Button stance",
+      "default": "4x2",
+      "choices": [
+        {
+          "id": "4x2",
+          "label": "4x2, fastens on lower row (base)"
+        },
+        {
+          "id": "6x2",
+          "label": "6x2, fastens on middle row",
+          "instructions": "Add a top decorative row 9 cm above the middle row and 2 cm wider each side; lower the break to the middle row; facing widened 1 cm at top.",
+          "pom_delta": {
+            "J": -2
+          },
+          "labour_delta_minutes": 15,
+          "cost_delta": [
+            3,
+            10
+          ]
+        },
+        {
+          "id": "6x1",
+          "label": "6x1, long roll to bottom row",
+          "instructions": "Roll line runs to the lower row; re-cut facing and canvas with longer lapel; lapel buttonhole kept.",
+          "pom_delta": {
+            "J": 10
+          },
+          "labour_delta_minutes": 10,
+          "cost_delta": [
+            3,
+            10
+          ]
+        }
+      ]
+    },
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "hip",
+      "choices": [
+        {
+          "id": "cropped",
+          "label": "Cropped to high hip (-6 cm)",
+          "instructions": "Shorten at the hip line, move pockets up 3 cm, drop the side vents.",
+          "pom_delta": {
+            "D": -6,
+            "C": -4,
+            "K": -20
+          },
+          "material_delta": -0.15,
+          "labour_delta_minutes": -10
+        },
+        {
+          "id": "hip",
+          "label": "Hip length (base)"
+        },
+        {
+          "id": "long",
+          "label": "Long blazer, covers seat (+8 cm)",
+          "instructions": "Lengthen at the hip line, flare side-body 1 cm per side, vents to 24 cm.",
+          "pom_delta": {
+            "D": 8,
+            "C": 6,
+            "K": 4
+          },
+          "material_delta": 0.2
+        }
+      ]
+    },
+    {
+      "id": "lapel",
+      "label": "Lapel",
+      "default": "peak",
+      "choices": [
+        {
+          "id": "peak",
+          "label": "Peak, 10.5 cm (base)"
+        },
+        {
+          "id": "peak_wide",
+          "label": "Wide peak, 12 cm",
+          "instructions": "Widen lapel 1.5 cm at the peak, grading to 0 at the break; widen the facing and canvas to match.",
+          "pom_delta": {
+            "I": 1.5
+          },
+          "material_delta": 0.05
+        },
+        {
+          "id": "shawl",
+          "label": "Shawl collar",
+          "instructions": "One-piece collar and lapel facing with CB seam; no gorge; undercollar cut to shawl shape. Peak flap omitted.",
+          "pom_delta": {
+            "I": -1
+          },
+          "labour_delta_minutes": 10
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "label": "Fit",
+      "default": "tailored",
+      "choices": [
+        {
+          "id": "tailored",
+          "label": "Tailored (base, ~8 cm chest ease)"
+        },
+        {
+          "id": "relaxed",
+          "label": "Relaxed, boyfriend fit",
+          "instructions": "Add 6 cm at chest and waist, 4 cm at hem; extend shoulder 1 cm each side; soften pad to 0.5 cm.",
+          "pom_delta": {
+            "A": 6,
+            "B": 8,
+            "C": 4,
+            "E": 2,
+            "G": 2
+          },
+          "material_delta": 0.15
+        }
+      ]
+    },
+    {
+      "id": "construction",
+      "label": "Front construction",
+      "default": "half_canvas",
+      "choices": [
+        {
+          "id": "half_canvas",
+          "label": "Half canvas (base)"
+        },
+        {
+          "id": "full_canvas",
+          "label": "Full floating canvas, hand-padded lapels",
+          "instructions": "Canvas runs full length of the front, floating, hand pad-stitched lapel and collar; no front fusing except pocket mouths.",
+          "labour_delta_minutes": 180,
+          "cost_delta": [
+            10,
+            25
+          ]
+        },
+        {
+          "id": "unstructured",
+          "label": "Unstructured, half-lined",
+          "instructions": "No canvas or pad; fused facing only; half lining with Hong Kong (bound) seam finishes inside. Saves roughly $5-15 in materials/trims (not deducted by the costing tool; re-quote).",
+          "labour_delta_minutes": 30
+        }
+      ]
+    },
+    {
+      "id": "cuffs",
+      "label": "Sleeve buttons",
+      "default": "faux",
+      "choices": [
+        {
+          "id": "faux",
+          "label": "4 kissing buttons, non-working (base)"
+        },
+        {
+          "id": "working",
+          "label": "Working cuffs (surgeon's cuffs)",
+          "instructions": "Cut sleeve length to the client before making the vent; work 4 open buttonholes; client cannot shorten from the cuff later.",
+          "labour_delta_minutes": 30
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Navy",
+    "Charcoal",
+    "Camel",
+    "Black",
+    "Cream",
+    "Chalk-stripe grey"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Waist",
+    "High hip",
+    "Full hip",
+    "Across shoulder (shoulder point to shoulder point, over back)",
+    "Across back (10 cm below nape)",
+    "Across front (armhole crease to armhole crease)",
+    "Neck base",
+    "Nape to waist",
+    "HPS to bust point",
+    "Arm length (shoulder point over bent elbow to wrist bone)",
+    "Bicep (fullest, relaxed)",
+    "Wrist",
+    "Desired finished jacket length at CB",
+    "Posture notes and photos: shoulder slope, forward or erect stance, prominent shoulder blades, one shoulder lower"
+  ],
+  "labour_minutes": [
+    300,
+    430
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Tailor's job: pattern drafted to the client, canvas pad-stitched by hand, one toile/baste fitting and one forward fitting before the sleeves are finally set. Two fittings minimum."
+    },
+    "mtm_factory": {
+      "notes": "Suits a made-to-measure tailoring line with a canvassed (not fused-only) front. Send the posture notes and photos with the measurements; ask for the fitting-jacket option on the first order."
+    },
+    "bulk_factory": {
+      "notes": "Standard half-canvas jacket line. Most bulk risk is in sleeve pitch and collar roll across sizes: approve a full size set before cutting.",
+      "moq": [
+        30,
+        100
+      ]
+    }
+  },
+  "qc": [
+    "Lapels roll evenly from the gorge to the break; no flat-pressed crease; peaks level within 0.3 cm",
+    "Buttoned, the front hangs plumb with no drag lines from the fastening button; hem level all round within 0.5 cm",
+    "Sleeves hang without twist; pitch matches both sides; cuff buttons aligned and evenly spaced within 0.2 cm",
+    "Stripe/check matched at CB, side-body seams and pocket flaps within 0.3 cm",
+    "Vents lie closed and flat; lining does not pull at vents or hem; jump hems even",
+    "Keyhole buttonholes clean, no fraying; buttons sewn with a thread shank of about 3 mm",
+    "Measurements within tolerance on POM A-K"
+  ],
+  "care": "Dry clean only, sparingly; brush after wear and hang on a shaped hanger; steam rather than iron; let the jacket rest 24 h between wears.",
+  "labels": "Main woven label on inside back neck facing; care/content label (shell and lining fibre content, country of origin, RN/CA no. where required) in left inside pocket bag.",
+  "packaging": "Shaped wooden or padded hanger, tissue in the sleeves and under the lapels, breathable cotton garment bag.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "The double-breasted peak-lapel blazer is a public-domain tailoring form dating to the 19th century. No crested, monogrammed or branded buttons, no signature lining print or label placement, no house-specific shoulder or lapel trade dress."
+  },
+  "open_questions": [
+    "Base stance 4x2 or 6x2: 6x2 reads more formal and suits a longer torso.",
+    "Shell weight depends on climate and season; confirm whether this is a year-round twill or a winter flannel.",
+    "Whether the client wants working cuffs: they lock the sleeve length, so measure arm length at the forward fitting."
+  ]
+}

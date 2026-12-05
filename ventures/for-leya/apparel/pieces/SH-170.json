@@ -1,0 +1,382 @@
+{
+ "id": "SH-170",
+ "name": "Pink sheer-mesh ballet flat with satin heel",
+ "category": "shoe",
+ "occasion": [
+  "day",
+  "work",
+  "cocktail",
+  "travel"
+ ],
+ "description": "Soft ballet flat in pale pink textured sheer mesh, bound at the topline in pink grosgrain with a drawstring ending in a flat grosgrain bow at the throat. The heel quarter is a single piece of rose satin, the toe is a soft almond shape in the same mesh, and a thin leather sole sits on a 0.8 cm stacked heel. No toe cap and no marks.",
+ "design_details": [
+  "Soft almond toe, all-mesh vamp and toe with no separate toe cap",
+  "Heel quarter in rose duchess satin from the back seam to 7 cm forward of the heel, joined to the mesh with a turned seam",
+  "Topline bound with 1 cm pale-pink grosgrain ribbon with a draw-cord inside, gathering gently at the throat",
+  "Flat grosgrain bow at the throat with a wrapped centre knot and 3 cm tails cut on the angle and heat-sealed",
+  "Pink leather sock lining and full-length padded insock; 2 mm leather sole with 0.8 cm stacked heel and rubber top-piece"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M150 40 C190 40 208 80 210 130 C212 190 204 240 196 290 C190 340 176 368 150 368 C124 368 110 340 104 290 C96 240 90 190 92 130 C94 80 110 40 150 40 Z\" fill=\"#fff\" stroke-width=\"1.8\"/><path d=\"M98 290 C130 300 170 300 202 290\" stroke-width=\"1.2\"/><path d=\"M100 296 C130 306 170 306 200 296\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M110 170 C120 150 180 150 190 170 C198 240 194 310 184 352 C170 360 130 360 116 352 C106 310 102 240 110 170 Z\" fill=\"#fff\" stroke-width=\"2.4\"/><path d=\"M115 174 C124 158 176 158 185 174 C192 240 189 306 180 344 C168 350 132 350 120 344 C111 306 108 240 115 174 Z\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M150 356 L150 368\" stroke-width=\"1\"/><path d=\"M150 162 C134 146 118 150 122 160 C126 170 140 166 150 162 C160 166 174 170 178 160 C182 150 166 146 150 162 Z\" fill=\"#fff\" stroke-width=\"1.3\"/><circle cx=\"150\" cy=\"162\" r=\"4\" fill=\"#fff\" stroke-width=\"1.3\"/><path d=\"M148 166 C142 178 134 190 128 198 M152 166 C158 178 166 190 172 198\" stroke-width=\"1.5\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M42 322 C38 310 46 300 64 298 C94 294 120 296 136 300 C170 306 210 300 236 288 L256 284 C262 300 262 316 258 326 L44 326 Z\" fill=\"#fff\" stroke-width=\"1.8\"/><path d=\"M60 302 C92 298 120 300 136 304 C170 310 212 304 238 292 L254 289\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><path d=\"M200 302 C196 312 194 320 194 326\" stroke-width=\"1.2\"/><path d=\"M40 326 L260 326 L260 331 L40 331 Z\" fill=\"#fff\" stroke-width=\"1.4\"/><path d=\"M228 331 L260 331 L258 338 L230 338 Z\" fill=\"#fff\" stroke-width=\"1.4\"/><path d=\"M136 300 C126 290 116 292 120 298 C124 304 132 302 136 300 C140 290 150 290 148 296 C146 302 138 302 136 300 Z\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M136 302 L128 314 M136 302 L142 314\" stroke-width=\"1.2\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M150 200 C110 140 50 150 60 190 C70 230 120 220 150 200 C180 220 230 230 240 190 C250 150 190 140 150 200 Z\" fill=\"#fff\" stroke-width=\"2\"/><path d=\"M150 200 C116 158 72 162 76 190 C80 216 122 212 150 200 C178 212 220 216 224 190 C228 162 184 158 150 200\" stroke-dasharray=\"3 3\" stroke-width=\"0.8\"/><rect x=\"138\" y=\"186\" width=\"24\" height=\"28\" rx=\"6\" fill=\"#fff\" stroke-width=\"2\"/><path d=\"M144 214 C132 250 116 290 100 330 M156 214 C168 250 184 290 200 330\" stroke-width=\"2.4\"/><path d=\"M96 330 L104 336 M196 336 L204 330\" stroke-width=\"1.5\"/></svg>"
+ },
+ "base_size": "EU 38",
+ "size_range": [
+  "EU 35",
+  "EU 36",
+  "EU 37",
+  "EU 38",
+  "EU 39",
+  "EU 40",
+  "EU 41",
+  "EU 42"
+ ],
+ "materials": [
+  {
+   "role": "upper",
+   "name": "Textured sheer mesh, pale pink",
+   "composition": "Polyamide/elastane open-weave mesh with slubbed yarn",
+   "width_cm": 140,
+   "consumption": 0.2,
+   "unit": "m",
+   "est_cost_per_unit": [
+    15,
+    35
+   ],
+   "notes": "Fused to a sheer tulle backer for stability; backer must stay invisible."
+  },
+  {
+   "role": "heel quarter",
+   "name": "Duchess satin, rose",
+   "composition": "Silk or polyester duchess satin, backed with thin calf split",
+   "width_cm": 140,
+   "consumption": 0.1,
+   "unit": "m",
+   "est_cost_per_unit": [
+    20,
+    45
+   ],
+   "alternatives": [
+    "Polyester duchess satin (cheaper, more abrasion resistant)"
+   ]
+  },
+  {
+   "role": "lining",
+   "name": "Kid or lamb lining, pale pink",
+   "composition": "Ovine leather",
+   "weight": "0.6 mm",
+   "consumption": 1.5,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    4,
+    9
+   ]
+  },
+  {
+   "role": "sole",
+   "name": "Leather sole 2 mm with 0.8 cm stacked heel and rubber top-piece",
+   "composition": "Bovine leather; rubber",
+   "consumption": 1,
+   "unit": "pair",
+   "est_cost_per_unit": [
+    8,
+    20
+   ]
+  }
+ ],
+ "trims": [
+  {
+   "name": "Grosgrain binding",
+   "spec": "Pale-pink grosgrain ribbon 10 mm, rayon/cotton",
+   "qty": 1.6,
+   "placement": "Topline (metres per pair)",
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Bows",
+   "spec": "Grosgrain bows 10 mm ribbon, wrapped knot, tails 3 cm",
+   "qty": 2,
+   "placement": "Throat",
+   "est_cost_each": [
+    0.5,
+    2
+   ]
+  },
+  {
+   "name": "Draw-cord",
+   "spec": "1.5 mm elastic cord inside binding",
+   "qty": 2,
+   "placement": "Topline",
+   "est_cost_each": [
+    0.1,
+    0.4
+   ]
+  },
+  {
+   "name": "Insock padding",
+   "spec": "3 mm latex foam full length, pink leather topped",
+   "qty": 2,
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Counter",
+   "spec": "Light thermoplastic heel stiffener",
+   "qty": 2,
+   "est_cost_each": [
+    0.3,
+    1
+   ]
+  },
+  {
+   "name": "Thread and adhesive",
+   "spec": "Fine polyester thread Tex 40 pink; neoprene cement",
+   "qty": 1,
+   "est_cost_each": [
+    2,
+    5
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Last",
+   "spec": "Ballet-flat last with soft almond toe; 0.8 cm heel; EU 35-42 run."
+  },
+  {
+   "area": "Upper",
+   "spec": "Mesh fused to sheer tulle, cut; satin heel quarter backed with thin calf split and joined to the mesh with a turned seam at 7 cm forward of the heel; leather lining stitched to the topline."
+  },
+  {
+   "area": "Topline",
+   "spec": "Grosgrain folded over the topline edge, stitched with a draw-cord inside; cord pulled to fit on the last and fastened at the throat under the bow."
+  },
+  {
+   "area": "Lasting",
+   "spec": "Turned or cemented construction (maker's choice): upper lasted to the insole, leather sole cemented and edge-trimmed, heel built and nailed from inside."
+  },
+  {
+   "area": "Finishing",
+   "spec": "Bow hand-stitched at the throat through the binding; insock set; pair matched for satin shade."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Insole length",
+   "how": "Heel to toe along insole centre line",
+   "base": 24.8,
+   "tol": 0.3,
+   "grade": 0.67
+  },
+  {
+   "code": "B",
+   "name": "Ball girth",
+   "how": "Around last at ball",
+   "base": 22.5,
+   "tol": 0.4,
+   "grade": 0.5
+  },
+  {
+   "code": "C",
+   "name": "Throat depth",
+   "how": "Toe tip to topline at CF",
+   "base": 11,
+   "tol": 0.3,
+   "grade": 0.2
+  },
+  {
+   "code": "D",
+   "name": "Back height",
+   "how": "Seat to topline at back seam",
+   "base": 4.8,
+   "tol": 0.2,
+   "grade": 0.1
+  },
+  {
+   "code": "E",
+   "name": "Heel height",
+   "how": "Floor to seat at back",
+   "base": 0.8,
+   "tol": 0.1,
+   "grade": 0
+  },
+  {
+   "code": "F",
+   "name": "Satin quarter length",
+   "how": "Back seam to mesh join at the side",
+   "base": 7,
+   "tol": 0.3,
+   "grade": 0.1
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "toe",
+   "label": "Toe shape",
+   "default": "almond",
+   "choices": [
+    {
+     "id": "almond",
+     "label": "Soft almond (base)"
+    },
+    {
+     "id": "round",
+     "label": "Round",
+     "instructions": "Round-toe last; throat depth unchanged."
+    },
+    {
+     "id": "square",
+     "label": "Soft square",
+     "instructions": "Square-toe last; check bow placement.",
+     "cost_delta": [
+      0,
+      10
+     ]
+    }
+   ]
+  },
+  {
+   "id": "heel",
+   "label": "Heel",
+   "default": "flat",
+   "choices": [
+    {
+     "id": "flat",
+     "label": "0.8 cm stacked (base)"
+    },
+    {
+     "id": "kitten",
+     "label": "2.5 cm kitten heel",
+     "instructions": "Kitten-heel last; covered heel in rose satin.",
+     "pom_delta": {
+      "E": 1.7,
+      "D": 0.3
+     },
+     "labour_delta_minutes": 45,
+     "cost_delta": [
+      8,
+      20
+     ]
+    }
+   ]
+  },
+  {
+   "id": "quarter",
+   "label": "Heel quarter",
+   "default": "satin",
+   "choices": [
+    {
+     "id": "satin",
+     "label": "Rose satin quarter (base)"
+    },
+    {
+     "id": "mesh",
+     "label": "All mesh",
+     "instructions": "Cut quarter in mesh; full sheer look.",
+     "pom_delta": {
+      "F": -7
+     },
+     "labour_delta_minutes": -20
+    },
+    {
+     "id": "long",
+     "label": "Longer satin quarter to 10 cm",
+     "instructions": "Move mesh join forward 3 cm.",
+     "pom_delta": {
+      "F": 3
+     }
+    }
+   ]
+  },
+  {
+   "id": "strap",
+   "label": "Strap",
+   "default": "none",
+   "choices": [
+    {
+     "id": "none",
+     "label": "No strap (base)"
+    },
+    {
+     "id": "mary_jane",
+     "label": "Grosgrain Mary Jane strap",
+     "instructions": "Add a 1 cm grosgrain instep strap with a small covered button.",
+     "labour_delta_minutes": 30,
+     "cost_delta": [
+      1,
+      4
+     ]
+    },
+    {
+     "id": "elastic",
+     "label": "Crossed elastic heel grips",
+     "instructions": "Add pink elastic X inside the heel for grip.",
+     "labour_delta_minutes": 15,
+     "cost_delta": [
+      0.5,
+      2
+     ]
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Pale pink / rose satin",
+  "Ivory / champagne satin",
+  "Black / black satin",
+  "Sage / sage satin"
+ ],
+ "mtm_measurements": [
+  "Foot length (both feet, standing)",
+  "Ball girth",
+  "Instep girth",
+  "Heel width",
+  "Usual flat size",
+  "Any bunion or width notes"
+ ],
+ "labour_minutes": [
+  300,
+  480
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Bespoke or small-batch shoemaker with soft-flat experience; fit a mock-up in leather first because mesh shows every lasting wrinkle."
+  },
+  "mtm_factory": {
+   "notes": "Ballet-flat factory with turned or cemented lines; supply the mesh and satin, check satin shade under daylight."
+  },
+  "bulk_factory": {
+   "notes": "Mesh shrinkage and fusing need a test run; size run of lasts required.",
+   "moq": [
+    200,
+    500
+   ]
+  }
+ },
+ "qc": [
+  "Mesh smooth on the last, no wrinkles, puckers or visible backer",
+  "Satin quarter free of snags and glue marks; join line level both shoes",
+  "Binding even width, draw-cord fitted to grip without gaping",
+  "Bows centred within 0.2 cm and secure",
+  "No contrast toe cap or mark resembling any brand's signature flat",
+  "Measurements within tolerance on POM A-F"
+ ],
+ "care": "Spot clean mesh with a damp cloth; keep satin dry; store stuffed with tissue in dust bags.",
+ "labels": "Size and content printed on the insock under the heel; maker's blind stamp on the sock lining.",
+ "packaging": "Pair in a box with tissue, each shoe in a cotton dust bag.",
+ "inspiration": {
+  "source": "https://www.pinterest.com/pin/e1_AfqPShwgfy3BWzC0bZEYiaHmUJwuGMLEbHZ5NrwH1CgoFNQRGDL_/ (shoes-02.jpg)",
+  "ip_notes": "The pin shows a branded two-tone ballet flat: textile upper with a contrasting satin toe cap bearing the interlocking logo, a grosgrain bow and a printed logo insole. That two-tone cap-toe flat is protected trade dress. This design keeps the mood (pale pink sheer textured upper, grosgrain binding and bow, flat leather sole) but changes: no toe cap (all-mesh almond toe); the contrast satin moved to the heel quarter; a flat bow with angled tails; no logo stitched or printed anywhere; no brand name."
+ },
+ "open_questions": [
+  "Shoemaker to confirm mesh fusing and backing that stays invisible.",
+  "Client preference for rose vs tonal satin heel."
+ ]
+}

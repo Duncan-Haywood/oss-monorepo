@@ -55,6 +55,15 @@
     .ghost { color: #54503f; }
     @media (max-width: 720px) { body { padding: 16px; } }
   </style>
+  <!-- select-track:start -->
+  <style>
+    /* A grid whose longest drop-down choice is wider than its column gets columns wide enough for
+       it, so the choice reads in full instead of being cut under the arrow. Written by
+       platform/pages/select-track.mjs (docs/reports/polish-2026-11-14-select-track.md); re-run it
+       after changing the options. */
+    @media (min-width: 400px) { div.row4:has(#notch) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 474px), 1fr)); } }
+  </style>
+  <!-- select-track:end -->
 </head>
 <body>
   <header>
@@ -78,7 +87,7 @@
     </div>
     <h3>Cut-outs the tile does not cover <span class="ghost" style="font-weight:400">(tub, island, cabinet, hearth)</span></h3>
     <div class="scroll">
-      <table id="obst">
+      <table id="obst" class="stack fields">
         <thead><tr><th class="n">From left wall (<span class="ru">m</span>)</th><th class="n">From top wall (<span class="ru">m</span>)</th><th class="n">Width (<span class="ru">m</span>)</th><th class="n">Depth (<span class="ru">m</span>)</th><th></th></tr></thead>
         <tbody></tbody>
       </table>
@@ -133,7 +142,7 @@
     <p class="note" id="where"></p>
 
     <h3>Cut list <span class="ghost" style="font-weight:400">(visible size of each cut piece)</span></h3>
-    <div class="scroll"><table id="ct"><thead><tr><th>Piece (length × width)</th><th class="n">Pieces</th><th class="n">Thinnest part</th></tr></thead><tbody></tbody></table></div>
+    <div class="scroll"><table id="ct" class="stack"><thead><tr><th>Piece (length × width)</th><th class="n">Pieces</th><th class="n">Thinnest part</th></tr></thead><tbody></tbody></table></div>
     <p class="note" id="ct-note"></p>
     <button type="button" id="download">Download the cut list (CSV)</button>
 
@@ -143,7 +152,7 @@
 
     <h3>Compare starting positions</h3>
     <p class="note">The same room and tile laid out four ways. It counts tiles and cuts only; it prices nothing except the box price you typed, so weigh it against your own quotes.</p>
-    <div class="scroll"><table id="cmp"><thead><tr><th>Layout</th><th class="n">Tiles to order</th><th class="n">Cut tiles</th><th class="n">Thin cuts</th><th class="n">Thinnest cut</th></tr></thead><tbody></tbody></table></div>
+    <div class="scroll"><table id="cmp" class="stack"><thead><tr><th>Layout</th><th class="n">Tiles to order</th><th class="n">Cut tiles</th><th class="n">Thin cuts</th><th class="n">Thinnest cut</th></tr></thead><tbody></tbody></table></div>
   </section>
 
   <section class="card">
@@ -184,7 +193,7 @@
     <p>Everything runs in your browser. Your figures are never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>plan_run</code>, <code>example_loaded</code>, <code>report_downloaded</code>, <code>share_link_copied</code>, <code>share_link_opened</code>, <code>saved_setup_restored</code>) are counted only in local storage on your device, never with any of your data, and are switched off by Do Not Track.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools: the <a href="../flooring-bid-calculator/">flooring bid calculator</a> for pricing the job, the <a href="../tile-layout-optimizer/">tile layout optimizer</a> (searches grid start and offcut reuse), the <a href="../kitchen-tile-backsplash-bid-calculator/">tile backsplash bid calculator</a>, the <a href="../cut-list-optimizer/">cut list optimizer</a> for sheet goods and the <a href="../paver-patio-bid-calculator/">paver patio bid calculator</a>.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">

@@ -32,24 +32,26 @@ export function detectDelimiter(text) {
 
 export function parseCsv(text, delim = ",") {
   const rows = [];
-  let row = [], field = "", quoted = false;
-  const src = String(text ?? "").replace(/^﻿/, "");
+  // Each row carries a non-enumerable `line`: the file line it starts on,
+  // so a reader can name it after blank lines or quoted line breaks.
+  let row = [], field = "", quoted = false, line = 1, start = 1;
+  const src = String(text ?? "").replace(/^\uFEFF/, "");
   for (let i = 0; i < src.length; i++) {
     const c = src[i];
     if (quoted) {
       if (c === '"') { if (src[i + 1] === '"') { field += '"'; i++; } else quoted = false; }
-      else field += c;
+      else { field += c; if (c === "\n" || (c === "\r" && src[i + 1] !== "\n")) line++; }
     } else if (c === '"') quoted = true;
     else if (c === delim) { row.push(field); field = ""; }
     else if (c === "\n" || c === "\r") {
       if (c === "\r" && src[i + 1] === "\n") i++;
       row.push(field); field = "";
-      if (row.some((f) => f.trim() !== "")) rows.push(row);
-      row = [];
+      if (row.some((f) => f.trim() !== "")) rows.push(Object.defineProperty(row, "line", { value: start }));
+      row = []; start = ++line;
     } else field += c;
   }
   row.push(field);
-  if (row.some((f) => f.trim() !== "")) rows.push(row);
+  if (row.some((f) => f.trim() !== "")) rows.push(Object.defineProperty(row, "line", { value: start }));
   return rows;
 }
 
@@ -57,7 +59,7 @@ export function parseCsv(text, delim = ",") {
 export function parseNumber(v, decimalComma = false) {
   let s = String(v ?? "").trim();
   if (s === "" || /^[-–—\s]+$/.test(s)) return 0;
-  const neg = /^\(.*\)$/.test(s) || /^[-−]/.test(s);
+  const neg = /\([^()]*\d[^()]*\)/.test(s) || /^[^0-9]*[-−–—]/.test(s);
   const m = s.match(/\d[\d.,]*/);
   if (!m) return NaN;
   s = m[0];
@@ -72,10 +74,10 @@ export function parseWhen(v, dmy = false) {
   const s = String(v ?? "").trim();
   if (!s) return null;
   let y, mo, d;
-  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})(?!\d)/);
   if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
   else {
-    m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})/);
+    m = s.match(/^(\d{1,2})[/.-](\d{1,2})[/.-](\d{2,4})(?!\d)/);
     if (!m) return null;
     const a = +m[1], b = +m[2];
     y = +m[3]; if (y < 100) y += 2000;
@@ -88,14 +90,18 @@ export function parseWhen(v, dmy = false) {
 
 // Day-first only when unambiguous: some first part above 12, no second above 12.
 export function detectDmy(values) {
-  let first = false, second = false;
+  // Dots ("03.06.2026") are the European day.month.year form; no locale
+  // writes month.day.year, so a dotted file is day-first unless a second part
+  // is above 12 (red team 2026-11-15).
+  let first = false, second = false, dotted = false;
   for (const v of values) {
-    const m = String(v ?? "").trim().match(/^(\d{1,2})[/.-](\d{1,2})[/.-]\d{2,4}/);
+    const m = String(v ?? "").trim().match(/^(\d{1,2})([/.-])(\d{1,2})\2\d{2,4}/);
     if (!m) continue;
     if (+m[1] > 12) first = true;
-    if (+m[2] > 12) second = true;
+    if (+m[3] > 12) second = true;
+    if (m[2] === ".") dotted = true;
   }
-  return first && !second;
+  return (first || dotted) && !second;
 }
 
 
@@ -124,6 +130,7 @@ const falsy = (s) => /^(false|no|n|0|f)$/i.test(String(s ?? "").trim());
 export function classifyPlan(s) {
   const t = String(s ?? "").toLowerCase();
   if (/comp|gift|complimentary/.test(t)) return "comp";
+  if (/^\s*(free|none|unpaid|no plan|-)\s*$/.test(t)) return "none"; // a free reader's plan cell, not a paid plan
   if (/found/.test(t)) return "founding";
   if (/year|annual/.test(t)) return "annual";
   if (/month/.test(t)) return "monthly";
@@ -146,10 +153,11 @@ export function normalizeRows(table) {
   const get = (line, f) => (cols[f] === undefined ? "" : (line[cols[f]] ?? "").trim());
   const dates = (f) => table.slice(h + 1).map((l) => get(l, f));
   const dmy = detectDmy([...dates("created"), ...dates("firstPayment"), ...dates("expiry")]);
+  const flagIsPaidSignal = cols.active !== undefined && cols.plan === undefined && cols.firstPayment === undefined;
   const members = [], skipped = [];
   for (let i = h + 1; i < table.length; i++) {
     const line = table[i];
-    const lineNo = i + 1;
+    const lineNo = table[i].line ?? i + 1;
     const first = String(line[0] ?? "").trim().toLowerCase();
     if (/^(total|totals|subtotal|grand total|summary)\b/.test(first)) { skipped.push({ line: lineNo, reason: "total row" }); continue; }
     if (!get(line, "email") && !get(line, "created")) { skipped.push({ line: lineNo, reason: "empty row" }); continue; }
@@ -159,9 +167,13 @@ export function normalizeRows(table) {
     const firstPayment = parseWhen(get(line, "firstPayment"), dmy);
     const expiry = parseWhen(get(line, "expiry"), dmy);
     const a = get(line, "active");
-    const activeFlag = truthy(a) ? true : falsy(a) ? false : /paid|comp|founding|premium/.test(type) && !/former|cancel|lapsed/.test(type) ? true : /former|cancel|lapsed/.test(type) ? false : null;
+    const activeFlag = truthy(a) ? true : falsy(a) ? false : /paid|comp|founding|premium|ios_app/.test(type) && !/former|cancel|lapsed/.test(type) ? true : /former|cancel|lapsed/.test(type) ? false : null;
     const comp = plan === "comp" || /comp|gift/.test(type);
-    const paidEver = !comp && (firstPayment !== null || ["monthly", "annual", "founding", "other"].includes(plan) || /paid|founding|premium/.test(type));
+    // With no plan and no first-payment column, active_subscription (and an expiry) is the only paid signal:
+    // Ghost's Substack importer reads exports of that shape. Where a plan or first payment column exists,
+    // it decides, and the flag only says whether a paid subscriber is still live.
+    const flagPaid = flagIsPaidSignal && (truthy(a) || (falsy(a) && expiry !== null));
+    const paidEver = !comp && (flagPaid || firstPayment !== null || ["monthly", "annual", "founding", "other"].includes(plan) || /paid|founding|premium|ios_app/.test(type));
     const ad = get(line, "emailDisabled");
     const act = get(line, "activity");
     const activity = isBlank(act) ? null : parseNumber(act);
@@ -306,7 +318,7 @@ function findings(r) {
   return out;
 }
 
-export const money = (n) => (Number.isFinite(n) ? (n < 0 ? "-" : "") + "$" + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "–");
+export const money = (n) => (Number.isFinite(n) ? ((t) => (n < 0 && /[1-9∞]/.test(t) ? "-" : "") + t)("$" + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })) : "–");
 export const pct = (n) => (Number.isFinite(n) && n !== null ? (n * 100).toFixed(0) + "%" : "–");
 export const dateStr = (t) => new Date(t).toISOString().slice(0, 10);
 

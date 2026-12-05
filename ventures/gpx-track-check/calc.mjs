@@ -6,7 +6,7 @@ export function decodeBuffer(buf) {
   const b = new Uint8Array(buf);
   if (b[0] === 0xff && b[1] === 0xfe) return new TextDecoder("utf-16le").decode(b.subarray(2));
   if (b[0] === 0xfe && b[1] === 0xff) return new TextDecoder("utf-16be").decode(b.subarray(2));
-  return new TextDecoder("utf-8").decode(b).replace(/^﻿/, "");
+  return new TextDecoder("utf-8").decode(b).replace(/^\uFEFF/, "");
 }
 
 const NS11 = "http://www.topografix.com/GPX/1/1";
@@ -60,7 +60,9 @@ export function validate(text, opts = {}) {
   const add = (severity, code, message, line) => findings.push({ severity, code, message, line: line || 0 });
   const g = parse(text);
 
-  if (!/^\s*(<\?xml[^>]*\?>\s*)?(<!--[\s\S]*?-->\s*)*<gpx\b/.test(text)) {
+  // A comment's body may not contain "-->". The old `<!--[\s\S]*?-->` could stretch one comment over
+  // the next, so a run of empty comments split 2^n ways (ReDoS: 22 took 0.2 s, each 4 more x12).
+  if (!/^\s*(<\?xml[^>]*\?>\s*)?(<!--(?:(?!-->)[\s\S])*-->\s*)*<gpx\b/.test(text)) {
     add("error", "not-gpx", "The file does not start with a <gpx> element (after an optional XML declaration). Apps will refuse it.", 1);
   }
   if (!g.root) {
@@ -150,19 +152,26 @@ export function repair(text) {
   const changes = [];
   if (!g.root) return { text, changes };
   let out = text;
-  // 1. Drop exact no-fix (0,0) points, byte-identical consecutive duplicates and empty segments.
-  const drop = [];
-  for (const seg of g.segments) {
-    if (!seg.points.length) { if (seg.kind === "trkseg") drop.push({ raw: seg.raw, why: `removed an empty <trkseg> (line ${seg.line})` }); continue; }
-    let prevRaw = null;
-    for (const pt of seg.points) {
-      const norm = pt.raw.replace(/\s+/g, " ");
-      if (pt.lat === 0 && pt.lon === 0) drop.push({ raw: pt.raw, why: `removed the 0,0 no-fix point on line ${pt.line}` });
-      else if (prevRaw !== null && norm === prevRaw) drop.push({ raw: pt.raw, why: `removed an exact duplicate of the previous point on line ${pt.line}`, dup: true });
-      prevRaw = norm;
+  // 1. Drop exact no-fix (0,0) points, byte-identical consecutive duplicates and empty segments. Repeat until
+  // nothing more drops: a segment whose only points were 0,0 is empty once they go, and used to survive until a
+  // second repair (fuzz find, 2026-11-18). Line numbers after the first round are in the partly cleaned file.
+  for (let round = 0, gg = g; round < 8; round++, gg = parse(out)) {
+    const was = out;
+    const after = round ? " after the removals above" : "";
+    const drop = [];
+    for (const seg of gg.segments) {
+      if (!seg.points.length) { if (seg.kind === "trkseg") drop.push({ raw: seg.raw, why: `removed an empty <trkseg> (line ${seg.line}${after})` }); continue; }
+      let prevRaw = null;
+      for (const pt of seg.points) {
+        const norm = pt.raw.replace(/\s+/g, " ");
+        if (pt.lat === 0 && pt.lon === 0) drop.push({ raw: pt.raw, why: `removed the 0,0 no-fix point on line ${pt.line}${after}` });
+        else if (prevRaw !== null && norm === prevRaw) drop.push({ raw: pt.raw, why: `removed an exact duplicate of the previous point on line ${pt.line}${after}`, dup: true });
+        prevRaw = norm;
+      }
     }
+    for (const d of drop) { const i = out.indexOf(d.raw); if (i >= 0) { const before = out.length; out = out.slice(0, i) + out.slice(i + d.raw.length); if (out.length < before) changes.push(d.why); } }
+    if (out === was) break;
   }
-  for (const d of drop) { const i = out.indexOf(d.raw); if (i >= 0) { const before = out.length; out = out.slice(0, i) + out.slice(i + d.raw.length); if (out.length < before) changes.push(d.why); } }
   // 2. Root element: version, creator, xmlns.
   const r = /<gpx\b([^>]*)>/.exec(out);
   let attrs = r[1];
@@ -242,7 +251,7 @@ export function thin(text, maxPoints) {
 }
 
 export function findingsCsv(result) {
-  const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
+  const q = (s) => { let v = String(s); if (/^[=+\-@\t\r]/.test(v) && !/^-?\d[\d,.]*$/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }; // formula injection guard (CWE-1236)
   return ["line,severity,code,message", ...result.findings.map((f) => [f.line, f.severity, f.code, q(f.message)].join(","))].join("\r\n") + "\r\n";
 }
 

@@ -1,0 +1,1 @@
+ALTER TABLE `estimate_settings` ADD `qbi_loss_carryforward_cents` integer;

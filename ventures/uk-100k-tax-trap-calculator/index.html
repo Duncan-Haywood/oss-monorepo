@@ -44,6 +44,15 @@
     .scroll { overflow-x: auto; }
     @media print { body { background: #fff; padding: 0; } .card { box-shadow: none; border: 0; } button, #inputs, footer, #rules, #faq, header { display: none; } }
   </style>
+  <!-- select-track:start -->
+  <style>
+    /* A grid whose longest drop-down choice is wider than its column gets columns wide enough for
+       it, so the choice reads in full instead of being cut under the arrow. Written by
+       platform/pages/select-track.mjs (docs/reports/polish-2026-11-14-select-track.md); re-run it
+       after changing the options. */
+    @media (min-width: 740px) { div.grid:has(#year) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 296px), 1fr)); } }
+  </style>
+  <!-- select-track:end -->
 </head>
 <body>
   <header>
@@ -119,7 +128,7 @@
     <p>Related tools: the <a href="../uk-pension-annual-allowance-calculator/">UK pension annual allowance calculator</a>, the <a href="../uk-child-benefit-charge-calculator/">UK Child Benefit charge calculator</a>, the <a href="../uk-student-loan-repayment-calculator/">UK student loan repayment calculator</a>, the <a href="../uk-take-home-pay-calculator/">UK take-home pay calculator</a>, the <a href="../uk-scottish-income-tax-calculator/">Scottish income tax calculator</a> and the <a href="../uk-sole-trader-vs-limited-company-calculator/">UK sole trader vs limited company calculator</a>.</p>
     <p>Paying for childcare? The <a href="../uk-tax-free-childcare-calculator/">UK Tax-Free Childcare and 30 hours calculator</a> shows your bill after free hours and the 20% top-up.</p>
     <p>More UK tools: the <a href="../uk-money-tools-finder/">UK money tools finder</a> lists every free UK tax and pay calculator by situation.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
   <script type="module">
     import { compute, SAMPLE, summaryText, marginalTable } from "./calc.mjs";
@@ -128,7 +137,7 @@
     const $ = (sel) => document.querySelector(sel);
     const status = $("#form-status"), report = $("#report");
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const gbp = (n) => "£" + Number(n).toLocaleString("en-GB", { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+    const gbp = (n) => "£" + Number(n).toLocaleString("en-GB", { minimumFractionDigits: 0, maximumFractionDigits: 2 }).replace(/\.\d$/, (m) => m + "0");
     let last = null;
     const map = { year: "year", salary: "salary", method: "method", contribution: "contribution", childBenefit: "childBenefit", childcare: "childcare" };
     const IDLE = "Fill in the figures, then click Check my band.";

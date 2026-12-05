@@ -2,7 +2,11 @@
 
 > Free browser tracker for online and multi-channel sellers: enter trailing-12-month gross sales and transaction count by state, and see which states' economic-nexus sales-tax-registration thresholds you've crossed, per state, against each state's own published $100k/$250k/$500k and 200-transaction figures.
 
-Free and open source (MIT). Results are estimates from the numbers typed in, not legal, tax, financial or professional advice.
+Free to use and source available (FSL-1.1-MIT). Results are estimates from the numbers typed in, not legal, tax, financial or professional advice.
+
+## What it answers
+
+In 40 states and DC, an out-of-state seller must register and collect sales tax once its sales into the state reach $100,000 a year; California, New York and Texas use $500,000, Alabama and Mississippi $250,000, and 18 of these jurisdictions also count transactions (usually 200, as an either-or test; Connecticut and New York require both, New York at 100 transactions). Alaska, Delaware, Montana, New Hampshire and Oregon have no state sales tax. Source: South Dakota v. Wayfair, 585 U.S. 162 (2018), and each state's department of revenue, compiled from Numeral's and TaxCloud's 2026 nexus guides. As of 2026-09-24; confirm your state's exact wording and measuring period before you register.
 
 ## Pages
 
@@ -13,4 +17,4 @@ Free and open source (MIT). Results are estimates from the numbers typed in, not
 
 ## Source
 
-- [Source code and README](https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/economic-nexus-threshold-tracker): MIT licensed.
+- [Source code and README](https://github.com/duncan-haywood/oss-monorepo/tree/main/ventures/economic-nexus-threshold-tracker): FSL-1.1-MIT licensed.

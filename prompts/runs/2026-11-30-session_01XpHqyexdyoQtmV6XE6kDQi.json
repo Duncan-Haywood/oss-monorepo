@@ -1,0 +1,135 @@
+{
+  "date": "2026-11-30",
+  "session": "https://claude.ai/code/session_01XpHqyexdyoQtmV6XE6kDQi",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "follow the instructions in ./prompt.md",
+  "input_sha256": "a95acf6830a32a2c29069de8f58ac9e91b9d15222370af23d20d85212df760f1",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-30T22:39:04Z",
+  "ended": "2026-11-30T22:47:59Z",
+  "wall_minutes": 9.1,
+  "tokens_in": 4929498,
+  "tokens_out": 23219,
+  "cost_usd": 2.1579,
+  "tool_calls": 56,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20827",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [
+    "Ran a plain `git fetch origin` by mistake (CLAUDE.md warns it can pull ~5 GB); stopped it after the 120 s timeout moved it to the background, no harm done."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/perf/route-closure.mjs",
+      "issue": "Counts a bare side-effect import (`import \"./controls-x.js\"`) as a dependency, which is right, but the output gives no hint that a chunk is there only for side effects; I had to grep the chunk to find why the dashboard still pulled the catalog after the first fix. A '(side-effect only)' marker would have saved ten minutes."
+    },
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "issue": "Item 3 points at `run_venture_tests.py --times`, which skips the pnpm bet suites (says so itself); for a bet, timing `pnpm test:unit`/`typecheck` by hand took a minute and showed both already fast, so item 4 (route-closure) was the useful one. Could say 'for a bet, start with route-closure'."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "why": "No new docs/posts post: a 16 kB-per-route chunk split is an internal detail, not something a CMMC customer or SEO reader would find useful; the history doc carries the finding for agents.",
+      "did": "history doc only",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "docs/history/cmmc-route-chunks-perf-2026-11-30.md"
+  ],
+  "goal": null,
+  "notes": "Metric: gzip bytes of each lazy route's static import closure (entry included), `node platform/perf/route-closure.mjs dist/client/assets` after `pnpm build` in ventures/cmmc/apps/cmmc; before on a clean origin/main f8d4bea03 worktree, after on the branch. Dashboard 116212 -> 100098 B (-16.1 kB, -14%); Affirmations 106135 -> 94856; Incidents 109790 -> 98497; Policies 105713 -> 102981; Assets/Ncrs/Suppliers +~250 B each (re-chunking); total JS -247 B. Same answers: control library bundled by rolldown with and without the moduleSideEffects setting gave byte-identical JSON from planImport/parseStatus/resolveControlId/catalog sizes/addMonths. Local checks: biome ci, typecheck, test:unit 857/857, test:worker 250/250 (25 s).",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "b798f429-44d6-5154-8eb0-d39347749c1b",
+    "transcripts": 1,
+    "first": "2026-11-30T22:39:04Z",
+    "last": "2026-11-30T22:48:10Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 56,
+        "input": 109,
+        "output": 23219,
+        "thinking": 5874,
+        "cache_read": 4838719,
+        "cache_write_5m": 0,
+        "cache_write_1h": 90670,
+        "api_equivalent_usd": 2.1579,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 56,
+      "input": 109,
+      "output": 23219,
+      "thinking": 5874,
+      "cache_read": 4838719,
+      "cache_write_5m": 0,
+      "cache_write_1h": 90670,
+      "api_equivalent_usd": 2.1579,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.982,
+    "tool_calls": 56,
+    "tools": {
+      "Bash": 54,
+      "ToolSearch": 1,
+      "TaskStop": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 9.1,
+      "active_minutes": 9.1,
+      "model_minutes": 3.79,
+      "tool_minutes": 5.31,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "an engineer tracing two import chains, splitting modules, configuring tree-shaking and verifying equivalence",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 139.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

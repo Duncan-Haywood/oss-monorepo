@@ -11,7 +11,7 @@ export function decodeBuffer(buf) {
   const b = new Uint8Array(buf);
   if (b[0] === 0xff && b[1] === 0xfe) return new TextDecoder("utf-16le").decode(b.subarray(2));
   if (b[0] === 0xfe && b[1] === 0xff) return new TextDecoder("utf-16be").decode(b.subarray(2));
-  return new TextDecoder("utf-8").decode(b).replace(/^﻿/, "");
+  return new TextDecoder("utf-8").decode(b).replace(/^\uFEFF/, "");
 }
 
 // Physical lines -> logical lines. A line starting with space/tab continues the previous one; in
@@ -97,7 +97,7 @@ export function splitUnescaped(v, sep) {
 }
 
 const unescapeText = (s) => s.replace(/\\([nN,;\\])/g, (_, c) => (c === "n" || c === "N" ? "\n" : c));
-const escapeText = (s) => s.replace(/\\/g, "\\\\").replace(/;/g, "\;").replace(/,/g, "\\,");
+const escapeText = (s) => s.replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,");
 
 function validYMD(y, m, d) {
   const dt = new Date(Date.UTC(y, m - 1, d));
@@ -260,6 +260,22 @@ function finish(findings, base) {
   return { findings, summary: { ...base, errors: findings.filter((f) => f.severity === "error").length, warnings: findings.filter((f) => f.severity === "warning").length, fixable: findings.filter((f) => f.fixable).length } };
 }
 
+// The card as the repair below will write it (FN from N, N padded), so two cards that only become identical
+// once fixed are caught in one pass instead of the next (found by fuzzing repair for idempotence, 2026-11-18).
+function asRepaired(c) {
+  const fn = get(c, "FN"), n = get(c, "N");
+  let props = c.props;
+  if ((!fn || !fn.value.trim()) && n) {
+    const built = fnFromN(n.value);
+    if (built) props = fn ? props.map((p) => (p === fn ? { ...p, params: {}, value: built } : p)) : props.concat([{ name: "FN", params: {}, value: built }]);
+  }
+  if (n) {
+    const parts = splitUnescaped(n.value, ";").length;
+    if (parts < 5) props = props.map((p) => (p === n ? { ...p, value: n.value + ";".repeat(5 - parts) } : p));
+  }
+  return { props };
+}
+
 // Apply only provable fixes: FN built from N, N padded to 5 components, byte-identical duplicate cards
 // dropped, lines refolded, CRLF endings. Everything else is written back unchanged.
 export function repair(text) {
@@ -269,7 +285,7 @@ export function repair(text) {
   const seen = new Set();
   for (const c of cards) {
     const label = nameOf(c);
-    const key = normalizedCard(c);
+    const key = normalizedCard(asRepaired(c));
     if (seen.has(key)) { dropFrom.set(c.line, c.endLine); changes.push(`${label}: removed an identical duplicate card`); continue; }
     seen.add(key);
     const fn = get(c, "FN"), n = get(c, "N");
@@ -306,7 +322,7 @@ export function repair(text) {
 }
 
 export function findingsCsv(result) {
-  const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
+  const q = (s) => { let v = String(s); if (/^[=+\-@\t\r]/.test(v) && !/^-?\d[\d,.]*$/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }; // formula injection guard (CWE-1236)
   return ["severity,line,title,detail,auto_fixed", ...result.findings.map((f) => [f.severity, f.line || "", q(f.title), q(f.detail), f.fixable ? "yes" : "no"].join(","))].join("\r\n") + "\r\n";
 }
 

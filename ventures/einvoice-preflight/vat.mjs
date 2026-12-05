@@ -101,7 +101,9 @@ const EXTRA_CHECKS = {
   SK: { applies: (b) => /^\d{10}$/.test(b), ok: (b) => b[0] !== "0" && "234789".includes(b[2]) && Number(b) % 11 === 0 },
   HR: { applies: (b) => /^\d{11}$/.test(b), ok: (b) => deOkIso7064(b.slice(0, 10), Number(b[10])) },
   // Legal entities only (first digit 4-9); natural persons use a birth date.
-  LV: { applies: (b) => /^[4-9]\d{10}$/.test(b), ok: (b) => weighted(b, [9, 1, 4, 8, 3, 10, 2, 5, 7, 6, 1]) % 11 === 3 },
+  // First digit above 3: legal entity. 32...: personal code without a birth date. Otherwise a natural person
+  // with ddmmyy and a century digit (python-stdnum lv.pvn; the personal-code check digit is unconfirmed there).
+  LV: { applies: (b) => /^\d{11}$/.test(b), ok: lvOk },
   LT: {
     applies: (b) => /^\d{9}$|^\d{12}$/.test(b),
     ok: (b) => {
@@ -120,8 +122,9 @@ const EXTRA_CHECKS = {
     ok: (b) => (b.length === 9 ? mod11Retry(b, MOD11_RETRY.BG) : bgTenDigitOk(b)),
   },
   RO: {
-    applies: (b) => /^[1-9]\d{1,9}$/.test(b),
+    applies: (b) => /^\d{2,10}$/.test(b),
     ok: (b) => {
+      if (b[0] === "0") return false;
       const padded = b.padStart(10, "0");
       let check = (weighted(padded.slice(0, 9), [7, 5, 3, 2, 1, 7, 5, 3, 2]) * 10) % 11;
       if (check === 10) check = 0;
@@ -136,12 +139,21 @@ const EXTRA_CHECKS = {
       return (total % 11) % 10 === Number(b[8]);
     },
   },
-  // 8-digit legal entities, and 10-digit birth numbers (individuals, born 1954 on); a 9-digit
-  // birth number (before 1954) carries no check digit and stays shape-only.
+  // 8-digit legal entities (not starting 9), 9-digit specials starting 6, and 10-digit birth numbers
+  // (born 1954 on); another 9-digit birth number (before 1954) has no check digit and stays shape-only.
   CZ: {
-    applies: (b) => /^[0-8]\d{7}$|^\d{10}$/.test(b),
+    applies: (b) => /^\d{8,10}$/.test(b),
     ok: (b) => {
       if (b.length === 10) return czBirthNumberOk(b);
+      if (b.length === 9 && b[0] !== "6") return czBirth9Ok(b);
+      // Special 9-digit numbers starting 6 (individuals without a birth number): the first digit
+      // is skipped. The rule is python-stdnum's; the Czech tax authority's text was not read.
+      if (b.length === 9) {
+        const check = weighted(b.slice(1, 8), [8, 7, 6, 5, 4, 3, 2]) % 11;
+        return (((8 - ((10 - check) % 11)) % 10) + 10) % 10 === Number(b[8]);
+      }
+      // Legal-entity numbers never start 9.
+      if (b[0] === "9") return false;
       let check = 11 - (weighted(b.slice(0, 7), [8, 7, 6, 5, 4, 3, 2]) % 11);
       if (check === 10) check = 0;
       if (check === 11) check = 1;
@@ -162,10 +174,18 @@ const EXTRA_CHECKS = {
   // Malta: 8 digits; the last two are 37 minus the weighted first six, mod 37.
   MT: {
     applies: (b) => /^[1-9]\d{7}$/.test(b),
-    ok: (b) => 37 - (weighted(b.slice(0, 6), [3, 4, 6, 7, 8, 9]) % 37) === Number(b.slice(6)),
+    // Sum of all eight digits weighted 3,4,6,7,8,9,10,1 is divisible by 37 (python-stdnum mt.vat), so
+    // the last two digits may be 37 - s, 74 - s or, when s is 0, 00 as well as 37.
+    ok: (b) => weighted(b, [3, 4, 6, 7, 8, 9, 10, 1]) % 37 === 0,
   },
 };
 EXTRA_CHECKS.GR = EXTRA_CHECKS.EL;
+
+function lvOk(b) {
+  if (b[0] > "3") return weighted(b, [9, 1, 4, 8, 3, 10, 2, 5, 7, 6, 1]) % 11 === 3;
+  if (!b.startsWith("32") && !realDate(1800 + Number(b[6]) * 100 + Number(b.slice(4, 6)), Number(b.slice(2, 4)), Number(b.slice(0, 2)))) return false;
+  return (1 + weighted(b.slice(0, 10), [10, 5, 8, 4, 2, 1, 6, 3, 7, 9])) % 11 % 10 === Number(b[10]);
+}
 
 function bgTenDigitOk(b) {
   const last = Number(b[9]);
@@ -173,17 +193,34 @@ function bgTenDigitOk(b) {
   if (egn === 10) egn = 0;
   if (egn === last) return true;
   if (weighted(b.slice(0, 9), [21, 19, 17, 13, 11, 9, 7, 3, 1]) % 10 === last) return true;
-  const other = 11 - (weighted(b.slice(0, 9), [4, 3, 2, 7, 6, 5, 4, 3, 2]) % 11);
+  const other = (11 - (weighted(b.slice(0, 9), [4, 3, 2, 7, 6, 5, 4, 3, 2]) % 11)) % 11;
   return other < 10 && other === last;
 }
 
 // Czech and Slovak birth number (rodne cislo), 10 digits: first nine mod 11 (10 counts as 0),
 // month 01-12 (+20 when the serial runs out, +50 women, +70 both), day 01-31.
+// 9-digit birth number (before 1954, no check digit): year 54-79 is invalid, 80-99 is 18xx/19xx read as 1980-1999
+// minus a century, and the date must exist (python-stdnum cz.rc). Month +50 for women, +20 on serial overflow.
+function realDate(y, m, d) {
+  const t = new Date(Date.UTC(2000, m - 1, d));
+  t.setUTCFullYear(y);
+  return m >= 1 && m <= 12 && t.getUTCFullYear() === y && t.getUTCMonth() === m - 1 && t.getUTCDate() === d;
+}
+function czBirth9Ok(b) {
+  let year = 1900 + Number(b.slice(0, 2));
+  if (year >= 1980) year -= 100;
+  if (year > 1953) return false;
+  return realDate(year, (Number(b.slice(2, 4)) % 50) % 20, Number(b.slice(4, 6)));
+}
+
 function czBirthNumberOk(b) {
   const month = Number(b.slice(2, 4));
   const day = Number(b.slice(4, 6));
-  const monthOk = [1, 21, 51, 71].some((base) => month >= base && month <= base + 11);
-  if (!monthOk || day < 1 || day > 31) return false;
+  const base = [71, 51, 21, 1].find((b) => month >= b && month <= b + 11);
+  if (base === undefined) return false;
+  // 10 digits means born 1954 or later: yy 54-99 is 19yy, 00-53 is 20yy. The day must exist (no 31 February).
+  const yy = Number(b.slice(0, 2));
+  if (!realDate(yy >= 54 ? 1900 + yy : 2000 + yy, month - base + 1, day)) return false;
   return (Number(b.slice(0, 9)) % 11) % 10 === Number(b[9]);
 }
 
@@ -214,9 +251,9 @@ function classify(country, body) {
   if (country === "ES") return esShape(body) ? "checksum" : "bad-format";
   if (country === "PL") return /^\d{10}$/.test(body) ? "checksum" : "bad-format";
   if (country === "SE") return /^\d+$/.test(body) && (body.length === 10 || body.length === 12) ? "checksum" : "bad-format";
-  if (country === "DK") return /^\d{8}$/.test(body) ? "checksum" : "bad-format";
+  if (country === "DK") return /^[1-9]\d{7}$/.test(body) ? "checksum" : "bad-format";
   if (country === "FI") return /^\d{8}$/.test(body) ? "checksum" : "bad-format";
-  if (country === "PT") return /^\d{9}$/.test(body) ? "checksum" : "bad-format";
+  if (country === "PT") return /^[1-9]\d{8}$/.test(body) ? "checksum" : "bad-format";
   if (country === "LU") return /^\d{8}$/.test(body) ? "checksum" : "bad-format";
   if (country === "IE") return ieShape(body) ? "checksum" : "bad-format";
   if (country === "GB" || country === "UK") return /^\d+$/.test(body) && (body.length === 9 || body.length === 12) ? "checksum" : "bad-format";
@@ -328,7 +365,10 @@ function classify(country, body) {
   if (lengths === undefined) return "unknown";
   if (EXTRA_CHECKS[country]?.applies(body)) return "checksum";
   if (country === "XI" && /^\d+$/.test(body) && (body.length === 9 || body.length === 12)) return "checksum";
-  if (/^[A-Z0-9]+$/.test(body) && lengths.includes(body.length)) return "format";
+  // Cyprus is eight digits and a letter; every other country here is digits only (python-stdnum
+  // differential, 2026-11-11: letters used to pass, e.g. CZA97957793, EEU93038463).
+  const shapeOk = country === "CY" ? /^\d{8}[A-Z]$/.test(body) : /^\d+$/.test(body);
+  if (shapeOk && lengths.includes(body.length)) return "format";
   return "bad-format";
 }
 
@@ -342,19 +382,36 @@ function deOk(digits) {
   return (11 - product) % 10 === Number(digits[8]);
 }
 
+const FR_ALPHABET = "0123456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+
+// French TVA number: two key characters then a nine-digit SIREN. The key is two
+// digits ((SIREN * 100 + 12) mod 97, i.e. 12 + 3 * (SIREN mod 97)) or, for the
+// newer numbers, a letter in either place (alphabet without I and O). A SIREN
+// starting 000 is a Monaco number and has no Luhn digit. Rule from python-stdnum
+// 2.2 `fr.tva` and checked against it (README, "French letter keys"); the French
+// tax text was not read.
 function frOk(body) {
+  if (body.length !== 11) return false;
   const siren = body.slice(2);
   if (!/^\d+$/.test(siren)) return false;
   const key = body.slice(0, 2);
-  if (!/^\d+$/.test(key)) return true;
-  const expected = (12 + 3 * (Number(siren) % 97)) % 97;
-  return Number(key) === expected;
+  if (![...key].every((c) => FR_ALPHABET.includes(c))) return false;
+  if (siren.slice(0, 3) !== "000" && !luhnOk(siren)) return false;
+  if (/^\d+$/.test(key)) {
+    const expected = (12 + 3 * (Number(siren) % 97)) % 97;
+    return Number(key) === expected;
+  }
+  const check = /\d/.test(key[0])
+    ? FR_ALPHABET.indexOf(key[0]) * 24 + FR_ALPHABET.indexOf(key[1]) - 10
+    : FR_ALPHABET.indexOf(key[0]) * 34 + FR_ALPHABET.indexOf(key[1]) - 100;
+  return (Number(siren) + 1 + Math.floor(check / 11)) % 11 === check % 11;
 }
 
 function beOk(body) {
   let digits = body.startsWith("0") && body.length === 11 ? body.slice(1) : body;
   if (digits.length === 9) digits = `0${digits}`;
   if (digits.length !== 10 || !/^\d+$/.test(digits)) return false;
+  if (!"01".includes(digits[0])) return false;
   return (Number(digits.slice(0, 8)) % 97 + Number(digits.slice(8))) % 97 === 0;
 }
 
@@ -368,11 +425,29 @@ function beOk(body) {
 // typo'd numbers valid. A preflight tool whose one job is catching a typo'd
 // VAT number before the invoice goes out cannot get its own arithmetic
 // backwards on the most common EU country in this list.
+//
+// Since 1 January 2020 a sole trader's btw-identificatienummer no longer
+// carries the BSN, and its check is ISO 7064 mod 97-10 over the whole number,
+// country code and B included (N=23, L=21, B=11), as an IBAN's is
+// (python-stdnum nl.btw: valid if either check passes; NL002455799B11 is its
+// example). Elfproef alone flagged every such number as a checksum typo, an
+// error on hundreds of thousands of Dutch sole traders' invoices (2026-11-17).
+// A suffix of 00 or a body of nine zeros is never issued (python-stdnum nl.btw
+// refuses both; Peppol's R056 pattern lets them through).
 function nlOk(body) {
+  if (body.slice(10) === "00" || body.slice(0, 9) === "000000000") return false;
   let total = 0;
   for (let i = 0; i < 8; i += 1) total += Number(body[i]) * (9 - i);
   total -= Number(body[8]);
-  return total % 11 === 0;
+  return total % 11 === 0 || nlMod97Ok(body);
+}
+
+function nlMod97Ok(body) {
+  if (!/^\d{9}B\d{2}$/.test(body)) return false;
+  const digits = `2321${body.slice(0, 9)}11${body.slice(10)}`;
+  let rest = 0;
+  for (const char of digits) rest = (rest * 10 + Number(char)) % 97;
+  return rest === 1;
 }
 
 function atOk(body) {
@@ -387,6 +462,9 @@ function atOk(body) {
 }
 
 function itOk(digits) {
+  // Office code (digits 8-10): 001-100, 120, 121, 888, 999; first seven digits not all zero (python-stdnum).
+  const office = digits.slice(7, 10);
+  if (/^0+$/.test(digits.slice(0, 7)) || !((office >= "001" && office <= "100") || ["120", "121", "888", "999"].includes(office))) return false;
   let total = 0;
   for (let index = 0; index < 10; index += 1) {
     let value = Number(digits[index]);
@@ -399,11 +477,15 @@ function itOk(digits) {
   return (10 - (total % 10)) % 10 === Number(digits[10]);
 }
 
-function esOk(body) {
+export function esOk(body) {
   const letters = "TRWAGMYFPDXBNJZSQVHLCKE";
   if (/^\d/.test(body[0]) && /[A-Z]/.test(body[8])) {
     return body[8] === letters[Number(body.slice(0, 8)) % 23];
   }
+  // NIE (foreign residents): X, Y, Z stand for 0, 1, 2 ahead of the DNI letter test.
+  if (/^[XYZ]\d{7}[A-Z]$/.test(body)) return body[8] === letters[Number("XYZ".indexOf(body[0]) + body.slice(1, 8)) % 23];
+  // K, L and M NIFs (under-14s, non-residents, foreigners without a NIE) use the DNI letter on their seven digits.
+  if (/^[KLM]\d{7}[A-Z]$/.test(body)) return body[8] === letters[Number(body.slice(1, 8)) % 23];
   if (!/^[A-Z]/.test(body[0]) || !/^\d{7}$/.test(body.slice(1, 8))) return false;
   let total = 0;
   for (let index = 0; index < 7; index += 1) {
@@ -509,12 +591,14 @@ function ieOk(body) {
 
 function gbOk(digits) {
   if (digits.length !== 9 && digits.length !== 12) return false;
-  if (digits.length === 12 && digits.slice(9) !== "000") return false;
+  // A 12-digit number is a branch trader: the last three digits are the branch and are not checked.
   const weights = [8, 7, 6, 5, 4, 3, 2];
   let total = 0;
   for (let i = 0; i < 7; i += 1) total += Number(digits[i]) * weights[i];
   const check = Number(digits.slice(7, 9));
-  return (total + check) % 97 === 0 || (total + 55 + check) % 97 === 0;
+  const sum = (total + check) % 97;
+  // From 100 on (the numbers HMRC issues after 2010) a remainder of 42 or 55 is also valid; below 100 only 0.
+  return sum === 0 || (Number(digits.slice(0, 3)) >= 100 && (sum === 42 || sum === 55));
 }
 
 // Norway (organisasjonsnummer, brreg) and Switzerland (UID, BFS) share one
@@ -865,9 +949,10 @@ export function looksLikeCompleteVat(value) {
   return kind === "checksum" || kind === "format";
 }
 
-function evaluate(country, body, path, partyName, requireKnown) {
+const labelOf = (partyName) => partyName.charAt(0).toUpperCase() + partyName.slice(1);
+
+function evaluate(country, body, path, partyName, requireKnown, label = labelOf(partyName)) {
   const kind = classify(country, body);
-  const label = partyName.charAt(0).toUpperCase() + partyName.slice(1);
   if (kind === "unknown") {
     if (!requireKnown) return [];
     return [finding(
@@ -896,8 +981,7 @@ function evaluate(country, body, path, partyName, requireKnown) {
   return [];
 }
 
-function checkExplicit(value, path, partyName) {
-  const label = partyName.charAt(0).toUpperCase() + partyName.slice(1);
+function checkExplicit(value, path, partyName, label = labelOf(partyName)) {
   if (typeof value !== "string" || !value.trim()) {
     return [finding(
       "INV-022",
@@ -915,7 +999,7 @@ function checkExplicit(value, path, partyName) {
       path,
     )];
   }
-  return evaluate(compact.slice(0, 2), compact.slice(2), path, partyName, true);
+  return evaluate(compact.slice(0, 2), compact.slice(2), path, partyName, true, label);
 }
 
 function checkComplete(value, path, partyName) {
@@ -924,13 +1008,15 @@ function checkComplete(value, path, partyName) {
   return evaluate(compact.slice(0, 2), compact.slice(2), path, partyName, false);
 }
 
-export function inspectPartyVat(party, partyName) {
+// `label` names the party in messages when its JSON key does not read as words
+// ("Tax representative" for tax_representative, BG-11).
+export function inspectPartyVat(party, partyName, label = labelOf(partyName)) {
   if (!party || typeof party !== "object" || Array.isArray(party)) return [];
   const findings = [];
   const checked = new Set();
   const vatId = party.vat_id;
   if (vatId !== undefined && vatId !== null && vatId !== "") {
-    findings.push(...checkExplicit(vatId, `/${partyName}/vat_id`, partyName));
+    findings.push(...checkExplicit(vatId, `/${partyName}/vat_id`, partyName, label));
     const compact = normalizeVat(vatId);
     if (compact) checked.add(compact);
   }
@@ -940,4 +1026,30 @@ export function inspectPartyVat(party, partyName) {
     findings.push(...checkComplete(identifier, `/${partyName}/id`, partyName));
   }
   return findings;
+}
+
+// INV-064: OpenPeppol's PEPPOL-COMMON-R056-2 (BIS 3.0.22, a warning) reads every
+// VAT number (UBL PartyTaxScheme/CompanyID under TaxScheme VAT, CII
+// SpecifiedTaxRegistration/ID schemeID VA) that starts with "NL" after
+// normalize-space and asks for exactly NL, nine digits, B and two digits.
+// normalizeVat strips spaces, dots and hyphens before INV-022/023, so
+// "NL 123456782 B01" or "NL123456782.B01" passed here and drew Peppol's warning
+// at the network. Only XML whitespace is trimmed, as normalize-space does; a
+// value INV-022/023 already reports is left to them. A warning, as Peppol's is.
+// eval/nl-vat-r056-2-differential.mjs runs Peppol's own assertion on the same files.
+const XML_SPACE = /^[ \t\r\n]+|[ \t\r\n]+$/g;
+
+export function inspectNlVatShape(party, partyName, label = labelOf(partyName)) {
+  if (!party || typeof party !== "object" || Array.isArray(party)) return [];
+  const value = party.vat_id;
+  if (typeof value !== "string") return [];
+  const text = value.replace(XML_SPACE, "");
+  if (!text.startsWith("NL") || /^NL[0-9]{9}B[0-9]{2}$/.test(text)) return [];
+  return [{
+    rule: "INV-064",
+    message: `${label} Dutch VAT number is not written as NL, nine digits, B and two digits; Peppol warns on it (PEPPOL-COMMON-R056-2).`,
+    fix: "Write the Dutch VAT number with no spaces, dots or hyphens, for example NL123456789B12.",
+    path: `/${partyName}/vat_id`,
+    severity: "warning",
+  }];
 }

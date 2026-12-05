@@ -14,7 +14,7 @@
     :root { color-scheme: light; font-family: system-ui, sans-serif; color: #1c261c; background: #eef3ea; }
     body { max-width: 1100px; margin: 0 auto; padding: 32px 18px; }
     header { max-width: 760px; margin-bottom: 26px; }
-    h1 { font-size: clamp(2rem, 6vw, 3.5rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.05em; }
+    h1 { font-size: clamp(2rem, 6vw, 3rem); line-height: .98; margin: 0 0 12px; letter-spacing: -.05em; }
     p { line-height: 1.5; }
     .eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: .08em; color: #2b6b3a; margin: 0 0 6px; }
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, .72fr); gap: 18px; align-items: start; }
@@ -129,16 +129,48 @@
       a { text-decoration: none; color: inherit; }
       @page { margin: 16mm; }
     }
-/* proposal:end */</style>
+/* proposal:end */
+    /* pf-result-column: on a wide window the result card owns the right-hand
+       column for every row and everything else stacks on the left, so the
+       sticky card has room to travel and never slides over the FAQ or the
+       proposal (docs/reports/polish-2026-11-11-result-column.md). */
+    @media (min-width: 821px) {
+      main.layout > :not(.result), main.layout > section:not(.result), main.layout > #proposalSection { grid-column: 1; }
+      main.layout > .result { grid-column: 2; grid-row: 1 / span 3; }
+    }
+</style>
+  <!-- row-cards:start -->
+  <style>
+    /* Rows as wrapping cards at every width. As a table, these rows put 5 to 8 controls in the
+     form column, so a select showed 25 to 40 px of its choice ("Lo", "Ins") at 1,280 px. Here each
+     control takes the width its longest option needs and the row wraps instead
+     (docs/reports/polish-2026-11-14-row-cards.md; measure with platform/pages/select-clip.mjs). */
+    .tree-grid { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: flex-end; }
+    .tree-grid > label { flex: 1 1 auto; min-width: 0; gap: 4px; font-size: .8rem; }
+    .tree-grid > label:has(> input[type=text]) { flex: 2 1 12rem; }
+    .tree-grid > label:has(> input[type=number]):not(:has(select)) { flex: 1 1 6.5rem; }
+    .tree-grid > label:has(> input[type=checkbox]) { flex: 0 0 auto; }
+    .tree-grid select { max-width: 100%; }
+    .tree-grid .lbl { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none; white-space: normal; }
+    .tree-grid > .remove .lbl { font: inherit; letter-spacing: normal; text-transform: none; color: inherit; }
+    .tree-grid > .remove { flex: 0 0 auto; margin-left: auto; padding: 6px 10px; font-size: .8rem; }
+  </style>
+  <!-- row-cards:end -->
+  <!-- rows-reserve:start -->
+  <style>@media (scripting:enabled){html:not(.pf-rows-ready) #trees:empty{min-height:784px}}
+@media (scripting:enabled) and (min-width:596px){html:not(.pf-rows-ready) #trees:empty{min-height:652px}}
+@media (scripting:enabled) and (min-width:708px){html:not(.pf-rows-ready) #trees:empty{min-height:466px}}
+@media (scripting:enabled) and (min-width:824px){html:not(.pf-rows-ready) #trees:empty{min-height:466px}}
+@media (scripting:enabled) and (min-width:864px){html:not(.pf-rows-ready) #trees:empty{min-height:784px}}
+@media (scripting:enabled) and (min-width:1016px){html:not(.pf-rows-ready) #trees:empty{min-height:652px}}</style>
+  <script>addEventListener('DOMContentLoaded',function(){document.documentElement.classList.add('pf-rows-ready')})</script>
+  <!-- rows-reserve:end -->
 </head>
 <body>
   <header>
     <p class="eyebrow">FOR TREE SERVICE OWNERS</p>
     <h1>Bid the tree, the access, and the wood.</h1>
     <p>A 24-inch backyard oak is four times the wood of a 12-inch street pine — not twice. Price a removal stop from diameter, height, species, access, targets, stump grinding, and haul, then add the drive, the loaded crew, and the margin you intend to keep. You get the bid, the walk-away number, and which tree is actually carrying the job.</p>
-    <p class="docs"><a href="./how-to-bid-tree-removal.html">How tree services actually bid a removal</a></p>
-    <p class="docs"><a href="./vs-singleops.html">This calculator vs. SingleOps</a></p>
-    <p class="docs"><a href="./vs-a-flat-per-inch-rate.html">This calculator vs. a flat per-inch rate</a></p>
   </header>
 
   <main class="layout">
@@ -200,6 +232,13 @@
       <ul class="split" id="split"></ul>
       <hr>
       <p class="note">Transparent arithmetic from your own inputs. The hour factors are starting points, not an industry standard, a benchmark, or a guarantee &mdash; time your own crews and replace the wages and fees with yours.</p>
+    </section>
+
+    <section class="related-links" aria-labelledby="related-links">
+      <h2 id="related-links">Related guides and tools</h2>
+      <p class="docs"><a href="./how-to-bid-tree-removal.html">How tree services actually bid a removal</a></p>
+      <p class="docs"><a href="./vs-singleops.html">This calculator vs. SingleOps</a></p>
+      <p class="docs"><a href="./vs-a-flat-per-inch-rate.html">This calculator vs. a flat per-inch rate</a></p>
     </section>
 
     <section id="faq">
@@ -304,12 +343,12 @@
     <p>Pricing a lawn care route stop on the same property instead of a tree removal? The <a href="../lawn-care-bid-calculator/">lawn care bid calculator</a> prices turf, beds, edging, travel, and dump &mdash; nothing uploaded.</p>
     <p>Clearing the understory rather than taking down stems? The <a href="../forestry-mulching-bid-calculator/">forestry mulching bid calculator</a> prices a mulching job by acres per machine-hour instead of per tree &mdash; the other half of a lot that has both standing timber and brush.</p>
     <p>Left with stumps after the removal? The <a href="../stump-grinding-price-calculator/">stump grinding price calculator</a> turns stump diameter, wood hardness and grinder speed into a per-stump price and a minimum charge &mdash; nothing uploaded.</p>
-    <p class="support">Free and open source. If it wins you a job, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> &mdash; <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If it wins you a job, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> &mdash; <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
     import { ACCESS_PRESETS, HAUL_PRESETS, SPECIES_PRESETS, calculateBid } from './calc.mjs';
-    import { recordUsage, readOptOut, writeOptOut } from './usage.mjs';
+    import { recordUsage, readOptOut, writeOptOut, usageStorage } from './usage.mjs';
 // proposal:begin — generated by platform/proposal/adopt.mjs
     import {
       COMPANY_FIELDS, buildProposal, renderProposalHtml, scopeLines, loadCompany, saveCompany, forgetCompany,
@@ -368,8 +407,8 @@
         <div class="tree-grid">
           <label for="${id}-name">Label<input class="t-name" id="${id}-name" type="text" value="${escapeHtml(tree.name || '')}" placeholder="e.g. Backyard oak"></label>
           <label for="${id}-species">Species<select class="t-species" id="${id}-species">${optionHtml(SPECIES_PRESETS, tree.species || 'mixed')}</select></label>
-          <label for="${id}-dbh">DBH (inches)<input class="t-dbh" id="${id}-dbh" type="number" min="1" step="1" value="${tree.dbhInches ?? 18}"></label>
-          <label for="${id}-height">Height (feet)<input class="t-height" id="${id}-height" type="number" min="1" step="1" value="${tree.heightFeet ?? 50}"></label>
+          <label for="${id}-dbh">DBH (inches)<input class="t-dbh" id="${id}-dbh" type="number" min="1" step="1" value="${escapeHtml(tree.dbhInches ?? 18)}"></label>
+          <label for="${id}-height">Height (feet)<input class="t-height" id="${id}-height" type="number" min="1" step="1" value="${escapeHtml(tree.heightFeet ?? 50)}"></label>
           <label for="${id}-access">Access<select class="t-access" id="${id}-access">${optionHtml(ACCESS_PRESETS, tree.access || 'street')}</select></label>
           <label for="${id}-haul">Wood / chips<select class="t-haul" id="${id}-haul">${optionHtml(HAUL_PRESETS, tree.haul || 'chip_haul')}</select></label>
         </div>
@@ -429,7 +468,7 @@
     }
 
     function count(event) {
-      recordUsage(localStorage, el('usageOptOut').checked, event);
+      recordUsage(usageStorage(), el('usageOptOut').checked, event);
     }
 
     function clearOutputs(message, isError) {
@@ -778,8 +817,15 @@
         "Rake the work area and leave the site clear"
       ];
 
+    // Reading the `localStorage` global throws SecurityError when the
+    // visitor blocks site data. The business block is a convenience: with no
+    // store it is simply not remembered, and the proposal still prints.
+    function companyStorage() {
+      try { return localStorage; } catch { return null; }
+    }
+
     function restoreCompany() {
-      const saved = loadCompany(localStorage, COMPANY_KEY);
+      const saved = loadCompany(companyStorage(), COMPANY_KEY);
       for (const field of COMPANY_FIELDS) {
         if (saved[field]) el(field).value = saved[field];
       }
@@ -808,7 +854,7 @@
     function showProposal() {
       const result = calculateBid(readInput());
       const proposal = buildProposal(readProposalInput(result));
-      saveCompany(localStorage, COMPANY_KEY, Object.fromEntries(
+      saveCompany(companyStorage(), COMPANY_KEY, Object.fromEntries(
         COMPANY_FIELDS.map(field => [field, el(field).value]),
       ));
       el('proposalDoc').innerHTML =
@@ -864,7 +910,7 @@
     document.addEventListener('change', refreshProposal);
     el('printProposal').addEventListener('click', printProposal);
     el('forgetCompany').addEventListener('click', () => {
-      forgetCompany(localStorage, COMPANY_KEY);
+      forgetCompany(companyStorage(), COMPANY_KEY);
       for (const field of COMPANY_FIELDS) el(field).value = '';
       el('proposalDoc').hidden = true;
       el('proposalStatus').textContent = 'Business details removed from this device';
@@ -883,8 +929,8 @@
     {
       const usageControl = document.getElementById('usageOptOut');
       if (usageControl) {
-        usageControl.checked = readOptOut(localStorage);
-        usageControl.addEventListener('change', () => writeOptOut(localStorage, usageControl.checked));
+        usageControl.checked = readOptOut(usageStorage());
+        usageControl.addEventListener('change', () => writeOptOut(usageStorage(), usageControl.checked));
       }
     }
   </script>

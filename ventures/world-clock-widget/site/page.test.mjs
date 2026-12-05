@@ -2,6 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile, readdir } from "node:fs/promises";
 
+// Strip markup until stable, case-insensitive, tolerant of attributes in closing tags.
+const stripTags = (s, sub = '') => { let p; do { p = s; s = s.replace(/<[^>]*>/g, sub); } while (s !== p); return s; };
+
 const page = () => readFile(new URL("./index.html", import.meta.url), "utf8");
 
 test("every FAQPage question/answer pair is also rendered as visible copy", async () => {
@@ -24,7 +27,7 @@ test("every .html file in the venture is reachable from the sitemap", async () =
   const htmlFiles = (await readdir(new URL("./", import.meta.url))).filter((n) => n.endsWith(".html"));
   for (const name of htmlFiles) {
     if (name === "index.html" || name === "offline.html") continue;
-    assert.match(sitemap, new RegExp(name.replace(/\./g, "\\.")), `${name} is missing from sitemap.xml`);
+    assert.ok(sitemap.includes(name), `${name} is missing from sitemap.xml`);
   }
 });
 
@@ -75,7 +78,7 @@ test("every interactive control has an accessible name", async () => {
   // Buttons are named by their text content unless they carry aria-label.
   for (const m of html.matchAll(/<button\b([^>]*)>([\s\S]*?)<\/button>/g)) {
     const attrs = m[1];
-    const text = m[2].replace(/<[^>]*>/g, "").trim();
+    const text = stripTags(m[2]).trim();
     assert.ok(
       /aria-label="/.test(attrs) || text.length > 0,
       `<button> has no accessible name: ${m[0]}`,
@@ -136,4 +139,16 @@ test("the page links its own LICENSE, which the venture ships", async () => {
   // build.mjs copies ventures/<slug>/LICENSE next to the built page, so the
   // link only resolves if the file is really there.
   await readFile(new URL("../LICENSE", import.meta.url), "utf8");
+});
+
+// Red team, 2026-11-23: the Copy share link button wrote `?cities=...`, which
+// the server sees on every load and which rides in the Referer of any outbound
+// click; platform/privacy/share-location.mjs missed it because it only knew
+// `?${...}`. The link now uses the fragment, and old `?cities=` links still open.
+test("the share link carries the cities in the fragment, and old ?cities= links still open", async () => {
+  const html = await page();
+  assert.match(html, /\$\{location\.pathname\}#cities=\$\{/);
+  assert.doesNotMatch(html, /\$\{location\.pathname\}\?cities=/);
+  assert.match(html, /location\.hash\.slice\(1\)\)\.get\("cities"\)/);
+  assert.match(html, /location\.search\)\.get\("cities"\)/, "legacy ?cities= links must keep opening");
 });

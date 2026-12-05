@@ -35,7 +35,7 @@
     th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: #4c5a68; }
     .finding { border-bottom: 1px solid #ece7f2; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
-    .finding h4 { margin: 0 0 4px; font-size: .98rem; }
+    .finding h3 { margin: 0 0 4px; font-size: .98rem; }
     .pill { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
     .pill.high { background: #fde8e8; color: #9a3412; }
     .pill.medium { background: #fdf0d5; color: #7c5e10; }
@@ -82,12 +82,12 @@
     <p class="stats" id="report-stats"></p>
     <div id="report-findings"></div>
     <h3>Where the money goes</h3>
-    <div class="scroll"><table><thead><tr><th scope="col">Line</th><th class="n" scope="col">Amount</th><th class="n" scope="col">% of sales</th></tr></thead><tbody id="waterfall"></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th scope="col">Line</th><th class="n" scope="col">Amount</th><th class="n" scope="col">% of sales</th></tr></thead><tbody id="waterfall"></tbody></table></div>
     <h3>Profit by SKU</h3>
     <p class="note">Sorted by sales. Type a unit cost to fill in profit; figures update as you type. SKU profit excludes account-level costs (ads, storage, subscription).</p>
-    <div class="scroll"><table><thead><tr><th scope="col">SKU</th><th class="n" scope="col">Units</th><th class="n" scope="col">Refunded</th><th class="n" scope="col">Sales</th><th class="n" scope="col">Fees</th><th class="n" scope="col">Amazon paid you</th><th class="n" scope="col">Unit cost</th><th class="n" scope="col">Profit</th><th class="n" scope="col">Margin</th></tr></thead><tbody id="skus"></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th scope="col">SKU</th><th class="n" scope="col">Units</th><th class="n" scope="col">Refunded</th><th class="n" scope="col">Sales</th><th class="n" scope="col">Fees</th><th class="n" scope="col">Amazon paid you</th><th class="n" scope="col">Unit cost</th><th class="n" scope="col">Profit</th><th class="n" scope="col">Margin</th></tr></thead><tbody id="skus"></tbody></table></div>
     <h3>By month</h3>
-    <div class="scroll"><table><thead><tr><th scope="col">Month</th><th class="n" scope="col">Units</th><th class="n" scope="col">Sales</th><th class="n" scope="col">Fees</th><th class="n" scope="col">Refunds</th><th class="n" scope="col">Ads, storage, other</th><th class="n" scope="col">Net before cost of goods</th></tr></thead><tbody id="months"></tbody></table></div>
+    <div class="scroll"><table class="stack"><thead><tr><th scope="col">Month</th><th class="n" scope="col">Units</th><th class="n" scope="col">Sales</th><th class="n" scope="col">Fees</th><th class="n" scope="col">Refunds</th><th class="n" scope="col">Ads, storage, other</th><th class="n" scope="col">Net before cost of goods</th></tr></thead><tbody id="months"></tbody></table></div>
     <p class="note" id="skipped"></p>
     <p><button type="button" class="secondary" id="download">Download the SKU table as CSV</button></p>
   </section>
@@ -129,7 +129,7 @@
     <p>Also selling on Amazon? See the <a href="../amazon-fba-calculator/">Amazon FBA calculator</a> and the <a href="../where-to-sell-calculator/">where-to-sell calculator</a>.</p>
     <p>Slow stock piling up in FBA? The <a href="../fba-aged-inventory-fee-analyzer/">FBA aged inventory and storage fee analyzer</a> compares holding, marking down and removing per SKU.</p>
     <p>Losing inventory in the warehouse? The <a href="../fba-reimbursement-claim-finder/">FBA reimbursement claim finder</a> lists lost and damaged units Amazon may not have reimbursed.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
     <p>Keeping your own books? The <a href="../amazon-settlement-to-journal/">Amazon settlement to journal converter</a> turns a settlement report into month-split Xero or QuickBooks journals, checked against the deposit.</p>
     <p>Running Amazon ads? Drop a search term report into the <a href="../amazon-ppc-search-term-analyzer/">Amazon PPC search term analyzer</a> to see wasted spend, negatives and harvest terms &mdash; nothing uploaded.</p>
   </footer>
@@ -149,13 +149,14 @@
       const s = r.summary;
       $("#report-stats").innerHTML = `${s.firstMonth} to ${s.lastMonth}: <strong>${money(s.gross)}</strong> of sales on ${s.unitsSold} units across ${s.skuCount} SKUs. Amazon paid out <strong>${money(s.operating)}</strong> after fees, refunds, ads and storage`
         + (s.profit !== null ? `; after your unit costs${s.allCosted ? "" : " (costed SKUs only)"} that leaves <strong>${money(s.profit)}</strong> (${pct(s.profit / s.gross)} of sales).` : ".");
-      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h4><span class="pill ${f.severity}">${f.severity}</span>${esc(f.title)}</h4><p>${esc(f.detail)}</p></div>`).join("");
+      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h3><span class="pill ${f.severity}">${f.severity}</span>${esc(f.title)}</h3><p>${esc(f.detail)}</p></div>`).join("");
       const line = (label, v, bold) => `<tr><th scope="row">${bold ? "<strong>" + label + "</strong>" : label}</th><td class="n${v < 0 ? " neg" : ""}">${bold ? "<strong>" + money(v) + "</strong>" : money(v)}</td><td class="n">${s.gross ? pct(v / s.gross) : "–"}</td></tr>`;
       const a = s.account;
       $("#waterfall").innerHTML = [
         line("Product sales, shipping and gift credits", s.gross),
         line("Promotions", s.promo), line("Referral fees", s.referral), line("FBA fees", s.fba), line("Other transaction fees", s.otherFees),
         line("Refunded sales", s.refundAmount), line("Referral fees returned on refunds", s.refundReferralBack),
+        Math.abs(s.unitemised) >= 0.005 ? line("Regulatory fees and taxes in the total", s.unitemised) : "",
         line("Advertising", a.advertising), line("Subscription", a.subscription), line("FBA storage and inventory fees", a["fba-inventory"]),
         line("Reimbursements", a.reimbursement), line("Claims, adjustments and other fees", a.claims + a["adjustment-negative"] + a["other-fees"] + a.other),
         line("Paid out by Amazon (before cost of goods)", s.operating, true),

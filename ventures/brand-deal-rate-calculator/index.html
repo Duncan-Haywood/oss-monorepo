@@ -32,7 +32,7 @@
     .price { font-weight: 800; font-size: 1.05rem; color: #14532d; }
     .finding { border-bottom: 1px solid #f2e7ec; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
-    .finding h4 { margin: 0 0 4px; font-size: .98rem; }
+    .finding h3 { margin: 0 0 4px; font-size: .98rem; }
     .pill { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
     .pill.high { background: #fde8e8; color: #9a3412; }
     .pill.medium { background: #fdf0d5; color: #7c5e10; }
@@ -139,7 +139,7 @@
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Got a rate — now need the one-pager to send it in? The <a href="../influencer-media-kit-generator/">media kit generator</a> turns your reach, audience, and this rate into a downloadable sponsorship one-sheet, no account needed.</p>
     <p>Brands asking for videos they will run as ads instead of posts to your audience? The <a href="../ugc-creator-rate-calculator/">UGC creator rate calculator</a> prices usage rights, whitelisting and exclusivity on top of the base fee.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   <p class="more-pages">Also: <a href="vs-marketplace-rate-estimator.html">This calculator vs. an influencer marketplace's rate estimator</a></p>
   </footer>
 
@@ -157,7 +157,7 @@
     };
 
     function money(n) {
-      const format = (n) => `$${n.toLocaleString()}`;
+      const format = (n) => `$${n.toLocaleString('en-US')}`;
       const text = format(Math.abs(n));
       return n < 0 && /[1-9]/.test(text) ? `-${text}` : text;
     }
@@ -169,7 +169,7 @@
       }
       els.findings.innerHTML = findings.map((f) => `
         <div class="finding">
-          <h4><span class="pill ${f.severity}">${f.severity}</span>${f.title}</h4>
+          <h3><span class="pill ${f.severity}">${f.severity}</span>${f.title}</h3>
           <p>${f.detail}</p>
         </div>`).join("");
     }
@@ -217,7 +217,7 @@
 
       const result = computeRates({ followers, engagementRate, platform });
 
-      els.stats.textContent = `${Math.round(result.engagedFollowers).toLocaleString()} estimated engaged followers per post, at the numbers entered above.`;
+      els.stats.textContent = `${Math.round(result.engagedFollowers).toLocaleString('en-US')} estimated engaged followers per post, at the numbers entered above.`;
       els.ratesBody.innerHTML = DELIVERABLES.map((deliverable) => {
         const r = result.rates[deliverable];
         return `<tr><td>${DELIVERABLE_LABELS[deliverable]}</td><td class="price">${money(r.low)} – ${money(r.high)}</td></tr>`;

@@ -19,6 +19,8 @@ const SGML_KEYS = ["OFXHEADER", "DATA", "VERSION", "SECURITY", "ENCODING", "CHAR
 const SGML_VERSIONS = new Set(["102", "151", "160"]);
 const XML_VERSIONS = new Set(["200", "201", "202", "203", "210", "211", "220"]);
 const ENTITY = /&(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);/y;
+// Characters in a value with each escape counted once ("&amp;" is one "&").
+const charLength = (v) => v.replace(/&(?:amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);/g, "_").length;
 
 export function decodeBuffer(buf) {
   const b = new Uint8Array(buf);
@@ -281,7 +283,7 @@ function analyze(input) {
       const missing = ["OFXHEADER", "VERSION", "SECURITY", "OLDFILEUID", "NEWFILEUID"].filter((k) => !(k in attrs));
       if (missing.length) add("error", piOff, `<?OFX?> header is missing ${missing.join(", ")}`, "OFX 2.x importers expect all five attributes.", () => { ctx.xmlHeaderAttrs = missing; return `Added missing <?OFX?> attribute${missing.length === 1 ? "" : "s"}: ${missing.join(", ")}.`; });
       if (attrs.OFXHEADER && attrs.OFXHEADER !== "200") add("error", piOff, "OFXHEADER should be 200 in an XML file", `Found "${attrs.OFXHEADER}".`, () => { ctx.xmlHeaderSet = { ...(ctx.xmlHeaderSet || {}), OFXHEADER: "200" }; return "Set OFXHEADER to 200."; });
-      if (attrs.VERSION && !XML_VERSIONS.has(attrs.VERSION)) add("warning", piOff, "Unusual OFX version", `VERSION="${attrs.VERSION}" is not one of 200-203, 210, 211 or 220.`);
+      if (attrs.VERSION && !XML_VERSIONS.has(attrs.VERSION)) add("warning", piOff, "Unusual OFX version", `VERSION=${JSON.stringify(attrs.VERSION)} is not one of 200-203, 210, 211 or 220.`);
     }
     if (!hasXmlDecl) add("warning", 0, "No <?xml ...?> declaration", "OFX 2.x files are XML and normally start with <?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>.", () => { ctx.xmlDecl = true; return "Added the XML declaration."; });
     for (const m of leafMissingClose) {
@@ -412,9 +414,11 @@ function analyze(input) {
       if (fit.value.length > 255) add("error", fit.off, "FITID longer than 255 characters", "OFX limits FITID to 255 characters.");
       else if (fit.value.length > 32) add("warning", fit.off, "FITID longer than 32 characters", "OFX 1.x limits FITID to 32 characters and some importers truncate longer ones, which can create duplicates.");
     }
-    const nm = f.NAME?.value, mm = f.MEMO?.value;
-    if (nm && nm.length > 32) add("warning", f.NAME.off, "NAME longer than 32 characters", `${nm.length} characters. OFX 1.x allows 32; QuickBooks and Quicken truncate or reject longer payee names. Not changed.`);
-    if (mm && mm.length > 255) add("warning", f.MEMO.off, "MEMO longer than 255 characters", `${mm.length} characters; OFX allows 255. Not changed.`);
+    // A field's length is its characters once escapes are read: "AT&amp;T" is 4, as OFX 2's schema counts
+    // it (NAME is GenericNameType, maxLength 32, and an XSD facet applies to the parsed value).
+    const nm = f.NAME?.value && charLength(f.NAME.value), mm = f.MEMO?.value && charLength(f.MEMO.value);
+    if (nm && nm > 32) add("warning", f.NAME.off, "NAME longer than 32 characters", `${nm} characters. OFX 1.x allows 32; QuickBooks and Quicken truncate or reject longer payee names. Not changed.`);
+    if (mm && mm > 255) add("warning", f.MEMO.off, "MEMO longer than 255 characters", `${mm} characters; OFX allows 255. Not changed.`);
     if (!nm && !mm && f.FITID) add("info", t.off, "Transaction has no NAME or MEMO", "Importers show a blank description for it.");
   }
 
@@ -495,7 +499,7 @@ export function repair(text) {
 }
 
 export function findingsCsv(result) {
-  const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
+  const q = (s) => { let v = String(s); if (/^[=+\-@\t\r]/.test(v) && !/^-?\d[\d,.]*$/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }; // formula injection guard (CWE-1236)
   return ["severity,line,title,detail,auto_fixed", ...result.findings.map((f) => [f.severity, f.line || "", q(f.title), q(f.detail), f.fixable ? "yes" : "no"].join(","))].join("\r\n") + "\r\n";
 }
 

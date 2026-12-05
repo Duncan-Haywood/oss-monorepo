@@ -81,6 +81,24 @@ def test_gpx_track_reads_track_and_route_points_with_time(tmp_path):
     assert track[2].time == utc(2026, 5, 18, 20, 30) and track[0].source == "gpx:walk.gpx"
 
 
+def test_gpx_with_entity_declarations_is_refused(tmp_path):
+    """A GPX file comes from outside (a phone app, a download): entity expansion (billion laughs)
+    and external entities must not be processed, so a DTD with entities fails to parse."""
+    from defusedxml import EntitiesForbidden
+    p = tmp_path / "bomb.gpx"
+    p.write_text("""<?xml version="1.0"?>
+<!DOCTYPE gpx [<!ENTITY a "aaaaaaaaaa"><!ENTITY b "&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;">]>
+<gpx version="1.1"><trk><trkseg>
+  <trkpt lat="10" lon="20"><time>2026-05-18T20:02:00Z</time><name>&b;</name></trkpt>
+</trkseg></trk></gpx>""")
+    with pytest.raises(EntitiesForbidden):
+        geo.track_from_gpx(p)
+
+
+def test_geo_table_statement_names_the_table():
+    assert f"CREATE TABLE IF NOT EXISTS {geo.TABLE} (" in geo._CREATE_TABLE
+
+
 def test_takeout_records_json(tmp_path):
     p = tmp_path / "Records.json"
     p.write_text(json.dumps({"locations": [

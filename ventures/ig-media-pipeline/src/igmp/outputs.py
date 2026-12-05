@@ -21,6 +21,7 @@ import uuid
 from pathlib import Path
 
 from .config import Config
+from .store import sql
 
 log = logging.getLogger(__name__)
 # tables whose rows name output files (the others hold measurements and plans)
@@ -110,8 +111,7 @@ def update_records(cfg: Config, store, moved: set[str] = frozenset()) -> int:
     changed = 0
     for table in RECORD_TABLES:
         with store.lock:
-            rows = store.db.execute(f"SELECT key, value FROM {table} WHERE instr(value, ?) > 0",
-                                    (box,)).fetchall()
+            rows = store.db.execute(sql(table, "containing"), (box,)).fetchall()
         for key, text in rows:
             value = json.loads(text)
             new = _rewrite(value, box, cfg.output_dir, moved)

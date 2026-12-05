@@ -35,7 +35,7 @@
     th { font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: #4c5a68; }
     .finding { border-bottom: 1px solid #ece7f2; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
-    .finding h4 { margin: 0 0 4px; font-size: .98rem; }
+    .finding h3 { margin: 0 0 4px; font-size: .98rem; }
     .pill { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
     .pill.high { background: #fde8e8; color: #9a3412; }
     .pill.medium { background: #fdf0d5; color: #7c5e10; }
@@ -51,13 +51,15 @@
     td.short { color: #9a3412; font-weight: 700; }
     textarea.small { min-height: 90px; }
   </style>
+<style>/* hero-fold */ header details.hero-more { margin: 0 0 12px; } header details.hero-more summary { cursor: pointer; font-weight: 600; color: #1f4a5d; padding: 4px 0; } header details.hero-more summary:focus-visible { outline: 3px solid #1f4a5d; outline-offset: 2px; border-radius: 4px; } header details.hero-more p { margin: 6px 0 0; }</style>
 </head>
 <body>
   <header>
     <p class="note">QUICKBOOKS CHART OF ACCOUNTS CSV CHECK · RUNS IN YOUR BROWSER · NOTHING UPLOADED</p>
     <h1>Why did my QuickBooks chart of accounts import skip accounts?</h1>
-    <p>Paste or drop your <strong>chart of accounts CSV</strong> and get every problem <strong>with its line number</strong> before you import: <strong>account types</strong> QuickBooks does not recognise, blank <strong>detail types</strong>, <strong>duplicate names and account numbers</strong>, a <code>Parent:Child</code> sub-account listed before its parent, opening balances on Income or Expense accounts, balances with no as-of date, and semicolon-separated files. Then <strong>apply the safe fixes</strong> and download a cleaned CSV.</p>
-    <p class="note">The file is read in this browser tab and never leaves your device. Independent of Intuit Inc. Field names and rules are read from memory of Intuit's public import help pages; no QuickBooks import was available when this was built.</p>
+    <p class="lede">Paste or drop your <strong>chart of accounts CSV</strong> and get every problem <strong>with its line number</strong> before you import. Then <strong>apply the safe fixes</strong> and download a cleaned CSV.</p>
+    <details class="hero-more"><summary>What it checks</summary><p>It flags <strong>account types</strong> QuickBooks does not recognise, blank <strong>detail types</strong>, <strong>duplicate names and account numbers</strong>, a <code>Parent:Child</code> sub-account listed before its parent, opening balances on Income or Expense accounts, balances with no as-of date, and semicolon-separated files.</p></details>
+    <p class="note">Read in this tab; nothing is uploaded. Independent of Intuit Inc. Field names and rules are read from memory of Intuit's public import help pages; no QuickBooks import was available when this was built.</p>
   </header>
 <main>
 
@@ -129,7 +131,7 @@
     <p>Everything runs in your browser. Your file is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>file_checked</code>, <code>example_loaded</code>, <code>fixes_applied</code>) are counted only in local storage on your device. The counts can be deleted with the button below. Do Not Track and Global Privacy Control are honoured.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Related tools: the <a href="../quickbooks-iif-file-check/">QuickBooks IIF file check</a> checks a Desktop IIF transaction file for missing ENDTRNS rows and unbalanced entries, the <a href="../quickbooks-import-csv-check/">QuickBooks import CSV check</a> does the same for customer, vendor and item files, the <a href="../bank-csv-to-qbo-converter/">bank CSV to QBO converter</a> turns a bank export into a QuickBooks bank file, and the <a href="../xero-invoice-csv-check/">Xero invoice CSV check</a> checks Xero sales invoice files.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">
@@ -156,7 +158,7 @@
       const s = r.summary;
       const errs = r.findings.filter((x) => x.severity === "error").length, warns = r.findings.filter((x) => x.severity === "warning").length;
       $("#report-stats").innerHTML = `<strong>${errs} error${errs === 1 ? "" : "s"}</strong>, ${warns} warning${warns === 1 ? "" : "s"} · read as ${esc(KIND_LABEL[s.kind] || "unknown")}, ${s.rows} row${s.rows === 1 ? "" : "s"}, ${s.columns} columns (${s.mapped} matched to a QuickBooks field)`;
-      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h4><span class="pill ${f.severity === "error" ? "high" : f.severity === "warning" ? "medium" : "info"}">${f.severity}</span>${f.line ? `Line ${f.line}: ` : ""}${esc(f.title)}</h4><p>${esc(f.detail)}</p></div>`).join("") || `<p>Nothing flagged.</p>`;
+      $("#report-findings").innerHTML = r.findings.map((f) => `<div class="finding"><h3><span class="pill ${f.severity === "error" ? "high" : f.severity === "warning" ? "medium" : "info"}">${f.severity}</span>${f.line ? `Line ${f.line}: ` : ""}${esc(f.title)}</h3><p>${esc(f.detail)}</p></div>`).join("") || `<p>Nothing flagged.</p>`;
       $("#products").innerHTML = s.groups.slice(0, 500).map((g) => `<tr><td>${g.line}</td><td>${esc(g.name)}</td><td>${esc(g.detail)}</td></tr>`).join("") || `<tr><td colspan="3">No rows found.</td></tr>`;
       const fix = repair(text, kind());
       fixedText = fix.text;

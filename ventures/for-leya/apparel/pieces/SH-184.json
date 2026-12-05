@@ -1,0 +1,437 @@
+{
+ "id": "SH-184",
+ "name": "Satin bow flat thong sandal with pearl T-strap",
+ "category": "shoe",
+ "occasion": [
+  "day",
+  "resort",
+  "cocktail"
+ ],
+ "description": "Flat thong sandal in powder blue: a strand of ivory pearls runs from the toe post to the instep, where it meets a large powder-blue satin bow. The leather-covered sole is rimmed with a fine silver rhinestone cup chain, and a slim ankle strap with a small buckle holds the heel. Soft, wedding- and holiday-ready, with a 10 mm heel.",
+ "design_details": [
+  "Toe post in covered leather, from which a strand of 8 mm ivory glass pearls with silver rondelle spacers runs up the centre of the foot to the instep (about 11 pearls)",
+  "Bow about 11 cm wide: two loops and two tails in double-faced powder-blue satin ribbon 50 mm, a wrapped 18 mm centre knot, loops lightly interfaced so they stand",
+  "Bow and pearl strand are joined at a hidden leather saddle that splits into two 10 mm side straps running down to the sole under the bow",
+  "Slim 10 mm ankle strap with a small plain rectangular buckle on the lateral side, joined to quarter tabs that rise from the heel",
+  "Sole edge covered in powder-blue leather and rimmed with 2 mm silver-tone rhinestone cup chain set in a groove",
+  "Padded powder-blue leather footbed with a slight arch, 10 mm stacked heel, rubber outsole"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M150 24 C198 24 222 66 222 120 C222 180 204 228 202 280 C200 336 184 376 150 376 C116 376 100 336 98 280 C96 228 78 180 78 120 C78 66 102 24 150 24 Z\" fill=\"#fff\"/><circle cx=\"150.0\" cy=\"30.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"154.5\" cy=\"30.1\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"158.9\" cy=\"30.6\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"163.1\" cy=\"31.3\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"167.8\" cy=\"32.4\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"172.2\" cy=\"33.9\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"176.4\" cy=\"35.7\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"180.3\" cy=\"37.9\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"184.1\" cy=\"40.3\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"187.7\" cy=\"43.1\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"191.0\" cy=\"46.1\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"194.2\" cy=\"49.4\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"197.1\" cy=\"52.9\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"199.8\" cy=\"56.7\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"202.3\" cy=\"60.8\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"204.4\" cy=\"64.5\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"206.2\" cy=\"68.4\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"207.9\" cy=\"72.5\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"209.5\" cy=\"76.7\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"210.8\" cy=\"81.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"212.0\" cy=\"85.5\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"213.1\" cy=\"90.1\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"214.0\" cy=\"94.8\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"214.7\" cy=\"99.7\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"215.2\" cy=\"103.9\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"215.6\" cy=\"108.2\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"215.8\" cy=\"112.6\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"216.0\" cy=\"117.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"216.0\" cy=\"121.8\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"215.9\" cy=\"126.3\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"215.8\" cy=\"130.7\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"215.6\" cy=\"135.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"215.4\" cy=\"139.4\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"215.1\" cy=\"143.7\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"214.8\" cy=\"147.9\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"214.4\" cy=\"152.2\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"213.9\" cy=\"156.4\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"213.4\" cy=\"161.3\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"212.7\" cy=\"166.3\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"212.1\" cy=\"171.2\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"211.3\" cy=\"176.1\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"210.6\" cy=\"180.9\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"209.8\" cy=\"185.7\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"209.0\" cy=\"190.4\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"208.2\" cy=\"195.2\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"207.3\" cy=\"199.9\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"206.5\" cy=\"204.6\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"205.6\" cy=\"209.2\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"204.8\" cy=\"213.9\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"203.9\" cy=\"218.5\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"203.1\" cy=\"223.1\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"202.3\" cy=\"227.7\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"201.5\" cy=\"232.3\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"200.7\" cy=\"236.9\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"200.0\" cy=\"241.5\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"199.3\" cy=\"246.1\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"198.6\" cy=\"250.7\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"198.0\" cy=\"255.3\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"197.5\" cy=\"259.9\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"197.0\" cy=\"264.5\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"196.6\" cy=\"269.1\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"196.3\" cy=\"273.8\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"196.1\" cy=\"278.4\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"195.9\" cy=\"283.1\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"195.6\" cy=\"287.7\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"195.3\" cy=\"292.2\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"194.9\" cy=\"296.6\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"194.4\" cy=\"301.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"193.9\" cy=\"305.2\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"193.2\" cy=\"310.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"192.4\" cy=\"314.7\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"191.5\" cy=\"319.2\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"190.6\" cy=\"323.6\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"189.5\" cy=\"327.8\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"188.3\" cy=\"331.9\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"186.8\" cy=\"336.3\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"185.2\" cy=\"340.5\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"183.5\" cy=\"344.5\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"181.4\" cy=\"348.7\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"179.1\" cy=\"352.5\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"176.6\" cy=\"356.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"173.7\" cy=\"359.4\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"170.6\" cy=\"362.4\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"167.2\" cy=\"365.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"163.2\" cy=\"367.2\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"158.9\" cy=\"368.8\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"154.8\" cy=\"369.7\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"150.4\" cy=\"370.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"146.0\" cy=\"369.8\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"141.9\" cy=\"369.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"137.6\" cy=\"367.5\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"133.5\" cy=\"365.4\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"130.1\" cy=\"363.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"126.9\" cy=\"360.1\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"123.9\" cy=\"356.7\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"121.4\" cy=\"353.3\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"119.1\" cy=\"349.5\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"117.0\" cy=\"345.5\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"115.2\" cy=\"341.6\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"113.6\" cy=\"337.4\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"112.1\" cy=\"333.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"110.7\" cy=\"328.4\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"109.6\" cy=\"324.2\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"108.6\" cy=\"319.9\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"107.7\" cy=\"315.3\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"106.9\" cy=\"310.7\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"106.2\" cy=\"305.9\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"105.6\" cy=\"301.7\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"105.2\" cy=\"297.3\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"104.8\" cy=\"292.9\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"104.4\" cy=\"288.4\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"104.2\" cy=\"283.9\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"104.0\" cy=\"279.2\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"103.7\" cy=\"274.6\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"103.4\" cy=\"269.9\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"103.0\" cy=\"265.3\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"102.6\" cy=\"260.7\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"102.0\" cy=\"256.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"101.5\" cy=\"251.4\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"100.8\" cy=\"246.9\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"100.1\" cy=\"242.3\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"99.4\" cy=\"237.7\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"98.7\" cy=\"233.1\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"97.9\" cy=\"228.5\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"97.1\" cy=\"223.9\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"96.2\" cy=\"219.3\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"95.4\" cy=\"214.6\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"94.5\" cy=\"210.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"93.7\" cy=\"205.3\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"92.8\" cy=\"200.7\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"92.0\" cy=\"196.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"91.1\" cy=\"191.2\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"90.3\" cy=\"186.5\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"89.5\" cy=\"181.7\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"88.8\" cy=\"176.9\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"88.1\" cy=\"172.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"87.4\" cy=\"167.1\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"86.7\" cy=\"162.2\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"86.2\" cy=\"157.2\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"85.7\" cy=\"153.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"85.3\" cy=\"148.8\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"85.0\" cy=\"144.5\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"84.7\" cy=\"140.2\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"84.4\" cy=\"135.9\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"84.2\" cy=\"131.6\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"84.1\" cy=\"127.1\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"84.0\" cy=\"122.7\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"84.0\" cy=\"117.8\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"84.1\" cy=\"113.3\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"84.4\" cy=\"108.9\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"84.7\" cy=\"104.6\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"85.2\" cy=\"100.4\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"85.8\" cy=\"96.2\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"86.6\" cy=\"91.4\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"87.6\" cy=\"86.8\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"88.8\" cy=\"82.3\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"90.1\" cy=\"77.9\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"91.6\" cy=\"73.6\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"93.3\" cy=\"69.6\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"95.1\" cy=\"65.6\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"97.1\" cy=\"61.8\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"99.5\" cy=\"57.7\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"102.2\" cy=\"53.9\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"105.1\" cy=\"50.2\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"108.2\" cy=\"46.9\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"111.5\" cy=\"43.8\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"115.0\" cy=\"41.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"118.7\" cy=\"38.5\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"122.6\" cy=\"36.2\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"126.8\" cy=\"34.3\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"131.1\" cy=\"32.8\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"135.7\" cy=\"31.5\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"139.9\" cy=\"30.8\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"144.2\" cy=\"30.2\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"148.7\" cy=\"30.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><path d=\"M150 44 C188 44 206 80 206 122 C206 176 190 224 188 276 C186 324 174 356 150 356 C126 356 114 324 112 276 C110 224 94 176 94 122 C94 80 112 44 150 44 Z\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><circle cx=\"132.0\" cy=\"84.0\" r=\"4\" fill=\"#fff\" stroke-width=\"1.2\"/><circle cx=\"132.0\" cy=\"84.0\" r=\"5\" fill=\"#fff\" stroke-width=\"1.1\"/><circle cx=\"133.9\" cy=\"94.9\" r=\"5\" fill=\"#fff\" stroke-width=\"1.1\"/><circle cx=\"135.8\" cy=\"106.0\" r=\"5\" fill=\"#fff\" stroke-width=\"1.1\"/><circle cx=\"137.8\" cy=\"117.4\" r=\"5\" fill=\"#fff\" stroke-width=\"1.1\"/><circle cx=\"139.7\" cy=\"128.3\" r=\"5\" fill=\"#fff\" stroke-width=\"1.1\"/><circle cx=\"141.6\" cy=\"139.3\" r=\"5\" fill=\"#fff\" stroke-width=\"1.1\"/><circle cx=\"143.4\" cy=\"150.5\" r=\"5\" fill=\"#fff\" stroke-width=\"1.1\"/><circle cx=\"145.1\" cy=\"161.7\" r=\"5\" fill=\"#fff\" stroke-width=\"1.1\"/><circle cx=\"146.8\" cy=\"173.0\" r=\"5\" fill=\"#fff\" stroke-width=\"1.1\"/><circle cx=\"148.3\" cy=\"184.4\" r=\"5\" fill=\"#fff\" stroke-width=\"1.1\"/><circle cx=\"149.6\" cy=\"195.8\" r=\"5\" fill=\"#fff\" stroke-width=\"1.1\"/><path d=\"M132 214 C120 220 108 226 96 228 L98 238 C112 236 126 230 136 222 Z\" fill=\"#fff\"/><path d=\"M168 214 C180 220 192 226 204 228 L202 238 C188 236 174 230 164 222 Z\" fill=\"#fff\"/><path d=\"M104 312 C106 300 108 292 112 288 L120 290 C116 298 114 308 114 318 Z\" fill=\"#fff\"/><path d=\"M196 312 C194 300 192 292 188 288 L180 290 C184 298 186 308 186 318 Z\" fill=\"#fff\"/><path d=\"M112 290 C118 270 182 270 188 290 L184 296 C176 282 124 282 116 296 Z\" fill=\"#fff\"/><rect x=\"170\" y=\"276\" width=\"12\" height=\"10\" rx=\"1\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M150 196 C120 160 70 156 62 176 C56 196 70 220 86 238 C104 226 128 214 150 206 Z\" fill=\"#fff\"/><path d=\"M150 196 C180 160 230 156 238 176 C244 196 230 220 214 238 C196 226 172 214 150 206 Z\" fill=\"#fff\"/><path d=\"M144 206 C134 222 124 240 116 256 L130 260 C138 244 144 226 148 212 Z\" fill=\"#fff\"/><path d=\"M156 206 C166 222 176 240 184 256 L170 260 C162 244 156 226 152 212 Z\" fill=\"#fff\"/><path d=\"M140 190 C146 186 154 186 160 190 L160 212 C154 216 146 216 140 212 Z\" fill=\"#fff\"/><path d=\"M76 178 C96 176 120 186 138 196 M224 178 C204 176 180 186 162 196\" stroke-width=\"0.8\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M24 300 C24 292 30 288 40 288 L250 286 C262 286 270 292 270 300 L270 306 C270 312 264 314 256 314 L36 314 C28 314 24 310 24 306 Z\" fill=\"#fff\"/><circle cx=\"30.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"35.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"40.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"45.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"50.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"55.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"60.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"65.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"70.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"75.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"80.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"85.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"90.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"95.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"100.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"105.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"110.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"115.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"120.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"125.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"130.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"135.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"140.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"145.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"150.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"155.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"160.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"165.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"170.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"175.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"180.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"185.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"190.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"195.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"200.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"205.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"210.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"215.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"220.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"225.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"230.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"235.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"240.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"245.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"250.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"255.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"260.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><circle cx=\"265.0\" cy=\"293.0\" r=\"1.3\" fill=\"#fff\" stroke-width=\"0.7\"/><path d=\"M214 300 L268 300 L268 314 L214 314 Z\" stroke-width=\"1\"/><path d=\"M222 286 C222 260 226 236 236 220 L250 222 C244 240 244 264 250 286 Z\" fill=\"#fff\"/><path d=\"M236 222 C220 214 196 214 178 222 L180 232 C198 226 220 226 238 232 Z\" fill=\"#fff\"/><rect x=\"182\" y=\"216\" width=\"12\" height=\"16\" rx=\"1\" fill=\"#fff\" stroke-width=\"1.2\"/><path d=\"M72 286 L72 274\" stroke-width=\"1.5\"/><circle cx=\"72.0\" cy=\"286.0\" r=\"5\" fill=\"#fff\" stroke-width=\"1.1\"/><circle cx=\"81.7\" cy=\"280.0\" r=\"5\" fill=\"#fff\" stroke-width=\"1.1\"/><circle cx=\"91.1\" cy=\"273.4\" r=\"5\" fill=\"#fff\" stroke-width=\"1.1\"/><circle cx=\"100.2\" cy=\"266.5\" r=\"5\" fill=\"#fff\" stroke-width=\"1.1\"/><circle cx=\"109.2\" cy=\"259.3\" r=\"5\" fill=\"#fff\" stroke-width=\"1.1\"/><circle cx=\"117.7\" cy=\"252.3\" r=\"5\" fill=\"#fff\" stroke-width=\"1.1\"/><circle cx=\"126.2\" cy=\"245.2\" r=\"5\" fill=\"#fff\" stroke-width=\"1.1\"/><circle cx=\"135.0\" cy=\"238.0\" r=\"5\" fill=\"#fff\" stroke-width=\"1.1\"/><circle cx=\"143.6\" cy=\"231.1\" r=\"5\" fill=\"#fff\" stroke-width=\"1.1\"/><circle cx=\"152.5\" cy=\"224.5\" r=\"5\" fill=\"#fff\" stroke-width=\"1.1\"/><path d=\"M150 220 C130 190 100 188 96 202 C92 216 110 232 130 236 Z\" fill=\"#fff\"/><path d=\"M158 222 C176 196 204 196 206 210 C208 224 188 236 166 236 Z\" fill=\"#fff\"/><path d=\"M146 216 L162 216 L162 234 L146 234 Z\" fill=\"#fff\"/><path d=\"M150 234 L138 270 L148 272 L156 236 Z\" fill=\"#fff\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M150 180 C110 110 40 100 30 140 C22 180 50 220 80 250 C104 230 130 214 150 200 Z\" fill=\"#fff\"/><path d=\"M150 180 C190 110 260 100 270 140 C278 180 250 220 220 250 C196 230 170 214 150 200 Z\" fill=\"#fff\"/><path d=\"M140 196 C122 240 104 290 86 330 L114 338 C130 296 144 250 148 206 Z\" fill=\"#fff\"/><path d=\"M160 196 C178 240 196 290 214 330 L186 338 C170 296 156 250 152 206 Z\" fill=\"#fff\"/><path d=\"M136 170 L164 170 C168 186 168 196 164 210 L136 210 C132 196 132 186 136 170 Z\" fill=\"#fff\"/><path d=\"M44 150 C80 146 116 166 134 180 M256 150 C220 146 184 166 166 180\" stroke-width=\"1\"/><path d=\"M138 176 L162 176 M138 204 L162 204\" stroke-width=\"0.8\" stroke-dasharray=\"2 2\"/></svg>"
+ },
+ "base_size": "EU 38 (UK 5 / US 7.5)",
+ "size_range": [
+  "35",
+  "36",
+  "37",
+  "38",
+  "39",
+  "40",
+  "41",
+  "42"
+ ],
+ "materials": [
+  {
+   "role": "upper",
+   "name": "Powder-blue calf or goat nappa",
+   "composition": "Bovine/goat, chrome-tanned",
+   "weight": "0.9-1.1 mm",
+   "consumption": 0.9,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    5,
+    11
+   ],
+   "alternatives": [
+    "Satin laminated to a leather backer for straps",
+    "PU microfibre for a vegan version"
+   ],
+   "notes": "Straps, quarter tabs, toe post cover, sole edge wrapping; ~35% waste."
+  },
+  {
+   "role": "sock",
+   "name": "Powder-blue kid leather sock",
+   "composition": "Goat, chrome-tanned",
+   "weight": "0.8 mm",
+   "consumption": 0.9,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    3.5,
+    7
+   ]
+  },
+  {
+   "role": "bow",
+   "name": "Double-faced satin ribbon 50 mm",
+   "composition": "Polyester or silk double-faced satin",
+   "consumption": 1.4,
+   "unit": "m",
+   "est_cost_per_unit": [
+    1.5,
+    6
+   ],
+   "alternatives": [
+    "Silk satin ribbon (softer, more costly)"
+   ],
+   "notes": "Per pair, with light fusible on the loops."
+  },
+  {
+   "role": "sole",
+   "name": "Flat sandal sole unit",
+   "composition": "Leather-covered EVA/cork footbed on rubber outsole with 10 mm stacked heel",
+   "consumption": 1,
+   "unit": "pair",
+   "est_cost_per_unit": [
+    6,
+    16
+   ]
+  },
+  {
+   "role": "insole",
+   "name": "Insole board with fibreboard",
+   "composition": "Cellulose board 2 mm plus 4 mm latex foam",
+   "consumption": 1,
+   "unit": "pair",
+   "est_cost_per_unit": [
+    1.5,
+    4
+   ]
+  }
+ ],
+ "trims": [
+  {
+   "name": "Glass pearls 8 mm",
+   "spec": "Round, ivory, pearl-coated glass",
+   "qty": 22,
+   "placement": "T-strap (pair)",
+   "est_cost_each": [
+    0.05,
+    0.15
+   ]
+  },
+  {
+   "name": "Rondelle spacers",
+   "spec": "4 mm silver-tone metal with small crystals, no branded crystal",
+   "qty": 24,
+   "placement": "Between pearls (pair)",
+   "est_cost_each": [
+    0.05,
+    0.25
+   ]
+  },
+  {
+   "name": "Beading wire",
+   "spec": "Nylon-coated stainless 0.45 mm, crimps and covers",
+   "qty": 0.6,
+   "placement": "Metres per pair",
+   "est_cost_each": [
+    0.5,
+    1.5
+   ]
+  },
+  {
+   "name": "Rhinestone cup chain",
+   "spec": "2 mm (SS6) silver-tone cup chain",
+   "qty": 1.8,
+   "placement": "Metres per pair, sole rim",
+   "est_cost_each": [
+    1,
+    4
+   ]
+  },
+  {
+   "name": "Buckle",
+   "spec": "10 mm plain rectangular, silver-tone, own spec",
+   "qty": 2,
+   "placement": "Ankle strap",
+   "est_cost_each": [
+    0.3,
+    1.2
+   ]
+  },
+  {
+   "name": "Fusible for bow loops",
+   "spec": "Light woven fusible",
+   "qty": 0.2,
+   "placement": "Metres per pair",
+   "est_cost_each": [
+    0.5,
+    2
+   ]
+  },
+  {
+   "name": "Adhesive and finishing",
+   "spec": "PU/neoprene cement, primers, edge ink, wax, cleaner",
+   "qty": 1,
+   "placement": "Per pair",
+   "est_cost_each": [
+    2,
+    5
+   ]
+  },
+  {
+   "name": "Sock stamp / label",
+   "spec": "Blind heat-stamp of size on sock; no brand mark of any other company",
+   "qty": 1,
+   "placement": "Sock lining (pair)",
+   "est_cost_each": [
+    0.2,
+    1
+   ]
+  },
+  {
+   "name": "Dust bags and box",
+   "spec": "Cotton dust bag per shoe and a rigid box",
+   "qty": 1,
+   "placement": "Packaging",
+   "est_cost_each": [
+    3,
+    8
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Last",
+   "spec": "Flat sandal last with 10 mm pitch and thong groove; foot tracing sets the post position between the first and second toe."
+  },
+  {
+   "area": "Sole",
+   "spec": "Shaped footbed of EVA/cork cemented to insole board, covered in leather sock with wrapped edges; rhinestone cup chain set into a 2 mm groove round the sole edge and glued with flexible adhesive, ends hidden at the inside waist."
+  },
+  {
+   "area": "Straps",
+   "spec": "Strap pieces folded and edge-stitched (folded edge, 0.5 mm from edge, 12 SPI); toe post cord covered in leather. Pearl strand on 0.45 mm wire, anchored at the toe post through the sock and at the saddle with crimps hidden under leather."
+  },
+  {
+   "area": "Bow",
+   "spec": "Loops cut from fused ribbon, folded, tacked at the centre; tails cut on a 45-degree angle and sealed; centre knot wrapped and hand-stitched. Bow stitched through the saddle, not glued, so it can be replaced."
+  },
+  {
+   "area": "Assembly",
+   "spec": "Side straps and quarter tabs lasted under the sock and cemented to the insole; rubber outsole and stacked heel cemented and pressed. Buckle and ankle strap stitched, five punched holes."
+  },
+  {
+   "area": "Finishing",
+   "spec": "Fit the client's ankle strap length; clean, check every crimp and rhinestone, steam the bow lightly."
+  }
+ ],
+ "pom": [
+  {
+   "code": "LL",
+   "name": "Sole length",
+   "how": "Heel back to toe tip, straight",
+   "base": 25.5,
+   "tol": 0.2,
+   "grade": 0.67
+  },
+  {
+   "code": "BG",
+   "name": "Sole width at ball",
+   "how": "Across the sole at the ball",
+   "base": 9,
+   "tol": 0.2,
+   "grade": 0.2
+  },
+  {
+   "code": "HH",
+   "name": "Heel height",
+   "how": "Ground to top of heel seat",
+   "base": 1,
+   "tol": 0.1,
+   "grade": 0
+  },
+  {
+   "code": "TP",
+   "name": "Toe post to saddle",
+   "how": "Pearl strand length, post to saddle",
+   "base": 9.5,
+   "tol": 0.3,
+   "grade": 0.2
+  },
+  {
+   "code": "BW",
+   "name": "Bow width",
+   "how": "Loop tip to loop tip, flat",
+   "base": 11,
+   "tol": 0.4,
+   "grade": 0
+  },
+  {
+   "code": "AS",
+   "name": "Ankle strap length",
+   "how": "Buckle bar to middle hole",
+   "base": 22,
+   "tol": 0.5,
+   "grade": 0.5
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "heel",
+   "label": "Heel",
+   "default": "flat",
+   "choices": [
+    {
+     "id": "flat",
+     "label": "10 mm flat (base)"
+    },
+    {
+     "id": "wedge40",
+     "label": "40 mm wedge",
+     "instructions": "Leather-covered cork wedge, re-pitched last; pearl strand +0.5 cm.",
+     "pom_delta": {
+      "HH": 3,
+      "TP": 0.5
+     },
+     "labour_delta_minutes": 30,
+     "cost_delta": [
+      4,
+      10
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bow",
+   "label": "Bow size",
+   "default": "standard",
+   "choices": [
+    {
+     "id": "small",
+     "label": "Small bow 7 cm",
+     "instructions": "38 mm ribbon, loops scaled down.",
+     "pom_delta": {
+      "BW": -4
+     },
+     "material_delta": -0.4
+    },
+    {
+     "id": "standard",
+     "label": "11 cm (base)"
+    },
+    {
+     "id": "none",
+     "label": "No bow, pearls only",
+     "instructions": "Pearl strand continues to the saddle, finished with a single 12 mm pearl.",
+     "pom_delta": {
+      "BW": -11
+     },
+     "material_delta": -1.4,
+     "labour_delta_minutes": -30
+    }
+   ]
+  },
+  {
+   "id": "rim",
+   "label": "Sole rim",
+   "default": "crystal",
+   "choices": [
+    {
+     "id": "crystal",
+     "label": "Rhinestone cup chain (base)"
+    },
+    {
+     "id": "pearl",
+     "label": "Seed-pearl rim",
+     "instructions": "2.5 mm seed pearls strung and glued in the groove.",
+     "labour_delta_minutes": 30,
+     "cost_delta": [
+      1,
+      4
+     ]
+    },
+    {
+     "id": "plain",
+     "label": "Plain leather edge",
+     "instructions": "No groove; wrapped and edge-inked.",
+     "labour_delta_minutes": -30
+    }
+   ]
+  },
+  {
+   "id": "width",
+   "label": "Width fitting",
+   "default": "standard",
+   "choices": [
+    {
+     "id": "narrow",
+     "label": "Narrow (B)",
+     "instructions": "Narrow-fitting last or slimmer insole pattern; ball girth -0.5 cm.",
+     "pom_delta": {
+      "BG": -0.5
+     }
+    },
+    {
+     "id": "standard",
+     "label": "Standard (C/D, base)"
+    },
+    {
+     "id": "wide",
+     "label": "Wide (E)",
+     "instructions": "Wide-fitting last or build-up at ball and toe; ball girth +0.6 cm.",
+     "pom_delta": {
+      "BG": 0.6
+     },
+     "labour_delta_minutes": 10
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "Powder blue / ivory pearl / silver",
+  "Ivory / ivory pearl / silver",
+  "Blush / ivory pearl / gold",
+  "Black / grey pearl / silver"
+ ],
+ "mtm_measurements": [
+  "Foot length, left and right, standing (heel to longest toe)",
+  "Ball girth, left and right, standing",
+  "Instep girth",
+  "Heel-to-ball length",
+  "Foot outline tracing and pressure print (standing)",
+  "Usual shoe size and a shoe of this type that fits",
+  "Ankle circumference",
+  "Distance from heel to the gap between first and second toe"
+ ],
+ "labour_minutes": [
+  220,
+  340
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "A sandal maker handles this easily; the toe post position is the main fitting point, so trace the client's foot standing. Bow and pearls can be made in-house."
+  },
+  "mtm_factory": {
+   "notes": "Sandal factories with an embellishment line; send the bow as a signed-off sample and the ribbon from one dye lot."
+  },
+  "bulk_factory": {
+   "notes": "Simple in bulk; ribbon dye-lot matching and pearl coating quality are the risks.",
+   "moq": [
+    100,
+    300
+   ]
+  }
+ },
+ "qc": [
+  "Toe post secure (pull test 5 kg), no sharp wire ends",
+  "Bows mirror each other and sit centred over the instep",
+  "Cup chain continuous, no missing stones, ends hidden",
+  "Ribbon ends sealed, no fraying; no glue on satin",
+  "Footbed flat, sock bonded with no bubbles",
+  "Measurements within tolerance on POM LL-AS"
+ ],
+ "care": "Keep the bow dry; spot clean satin with a damp cloth. Wipe leather with a soft cloth; store in the dust bags with the bow supported.",
+ "labels": "Size and origin stamped on the sock under the heel; composition (upper: leather/textile, sole: synthetic) as required by destination market.",
+ "packaging": "Each sandal with tissue under the bow, in a dust bag, in a box.",
+ "inspiration": {
+  "source": "https://www.pinterest.com/pin/e1_AfqPShzTrMfGZdo5WmBObSHIWYEVpJoylgkHaR_3NoExAc6JGKZP/ (shoes-17.jpg)",
+  "ip_notes": "Bow-trimmed pearl thong sandal is a generic bridal/resort design. The brand name printed on the pin's insole is not reproduced; the sock carries only a blind size stamp. Buckle is plain and of our own spec; crystals are unbranded."
+ },
+ "open_questions": [
+  "Whether the client wants ribbon in silk (more costly, softer) or polyester (more durable).",
+  "Exact powder-blue match: send a ribbon swatch to the leather supplier."
+ ]
+}

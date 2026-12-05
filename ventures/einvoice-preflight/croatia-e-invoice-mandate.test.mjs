@@ -9,7 +9,7 @@ const sitemap = fs.readFileSync(new URL("./sitemap.xml", import.meta.url), "utf8
 test("carries the no-warranty disclaimer and licence line", () => {
   assert.match(html, /<strong>No warranty\.<\/strong>/);
   assert.match(html, /not legal, tax, financial, or accounting advice/i);
-  assert.match(html, /Free and open source/);
+  assert.match(html, /Free to use and source available/);
 });
 
 test("states the date and the format", () => {
@@ -54,4 +54,12 @@ test("links to the German and French pages and the sitemap entry is its own url 
   assert.match(html, /href="belgium-e-invoice-mandate\.html"/);
   assert.match(html, /href="poland-ksef-e-invoice-mandate\.html"/);
   assert.match(sitemap, /<\/url>\s*<url>\s*<loc>[^<]*croatia-e-invoice-mandate\.html<\/loc>\s*<\/url>/);
+});
+
+test("says which Croatian rules run, and what is still out of scope", () => {
+  assert.match(html, /HR-CIUS 2025/);
+  assert.match(html, /OIB check digits/);
+  assert.match(html, /KPD/);
+  assert.match(html, /not yet been tried on a real Croatian business's invoice/);
+  assert.doesNotMatch(html, /does not apply the Croatian national profile/);
 });

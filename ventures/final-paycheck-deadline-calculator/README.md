@@ -38,7 +38,9 @@ Wage Act guidance, and others), cross-checked against each other:
 - **Whether accrued vacation/PTO must be paid out is a separate legal
   question from the deadline, and it does not track the same states.**
   California, Colorado, Massachusetts, Montana, and Illinois treat it as
-  earned wages that cannot be forfeited. Every other state modeled here
+  earned wages (California and Colorado also bar use-it-or-lose-it
+  forfeiture; Massachusetts and Illinois allow expiry under a written
+  policy given with notice). Every other state modeled here
   leaves it entirely to the employer's written policy or the employment
   contract.
 
@@ -100,3 +102,15 @@ node --test
 `stage: prototype` in [`VENTURE.yaml`](VENTURE.yaml). The calculator and its
 test suite are done; no external user contact has happened yet — see
 `kill_criteria` in `VENTURE.yaml`.
+
+## Known gaps
+
+From the [2026-11-30 quality audit](../../portfolio/quality/audits/2026-11-30-final-paycheck-deadline-calculator.json):
+
+- Only eleven states are modelled. Any other state gets the next-payday
+  fallback with a high-severity warning, because several are stricter on a
+  discharge: Oregon (ORS 652.140(1)), Connecticut, Hawaii, DC, Utah,
+  Vermont and New Hampshire. Encoding their rules is the next step.
+- Waiting-time penalties are named for California only (Lab. Code § 203).
+- A next payday before the separation date is accepted; an invalid date is
+  reported as missing; working days skip weekends but not holidays.

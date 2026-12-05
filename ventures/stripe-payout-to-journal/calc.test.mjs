@@ -174,3 +174,28 @@ test("generic journals CSV carries category and both columns", () => {
 test("parsePayouts on an empty string reports an error and does not throw", () => {
   assert.equal(parsePayouts("").findings[0].severity, "error");
 });
+
+// The Balance "all transactions" export: Title Case columns, the payout id under "Transfer", a
+// chargeback written as Type "adjustment". Column order from Stripe's legacy balance export.
+const BALANCE = [
+  "id,Type,Source,Amount,Fee,Net,Currency,Created (UTC),Available On (UTC),Description,Customer Facing Amount,Customer Facing Currency,Transfer,Transfer Date (UTC),Transfer Group",
+  "txn_1A,charge,ch_1A,100.00,3.20,96.80,usd,2026-09-01 10:00,2026-09-03 00:00,Order 1,100.00,usd,po_1X,2026-09-05 00:00,",
+  "txn_1B,charge,ch_1B,50.00,1.75,48.25,usd,2026-09-02 10:00,2026-09-04 00:00,Order 2,50.00,usd,po_1X,2026-09-05 00:00,",
+  "txn_1C,refund,re_1C,-20.00,0.00,-20.00,usd,2026-09-03 10:00,2026-09-03 10:00,Refund Order 1,,,po_1X,2026-09-05 00:00,",
+  "txn_1D,adjustment,du_1D,-15.00,15.00,-30.00,usd,2026-09-03 11:00,2026-09-03 11:00,Chargeback withdrawal for ch_1B,,,po_1X,2026-09-05 00:00,",
+  "txn_1E,stripe_fee,,-1.20,0.00,-1.20,usd,2026-09-04 00:00,2026-09-04 00:00,Billing - Usage Fee,,,po_1X,2026-09-05 00:00,",
+  "txn_1F,payout,po_1X,-93.85,0.00,-93.85,usd,2026-09-05 00:00,2026-09-05 00:00,STRIPE PAYOUT,,,,,",
+].join("\n");
+
+test("Balance export: rows group under the Transfer payout, the payout row proves them, chargebacks are disputes", () => {
+  const r = validate(BALANCE);
+  assert.equal(r.findings.filter((f) => f.severity === "error").length, 0, JSON.stringify(r.findings));
+  assert.deepEqual(r.payouts.map((p) => [p.id, p.stated, p.effective, p.rows.length]), [["po_1X", 9385, "2026-09-05", 5]]);
+  assert.equal(r.reconciliation[0].agrees, true);
+  const by = Object.fromEntries(r.journals[0].lines.map((l) => [l.category, l.debit - l.credit]));
+  assert.equal(by.sales, -15000);
+  assert.equal(by.refunds, 2000);
+  assert.equal(by.disputes, 1500); // the $15.00 dispute fee in the Fee column is a fee
+  assert.equal(by.fees, 320 + 175 + 1500 + 120);
+  assert.equal(by.clearing, 9385);
+});

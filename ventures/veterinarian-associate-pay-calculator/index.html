@@ -32,7 +32,7 @@
     td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
     .finding { border-bottom: 1px solid #ece7f2; padding: 12px 0; }
     .finding:last-child { border-bottom: 0; }
-    .finding h4 { margin: 0 0 4px; font-size: .98rem; }
+    .finding h3 { margin: 0 0 4px; font-size: .98rem; }
     .pill { display: inline-block; font-size: .68rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; margin-right: 8px; }
     .pill.medium { background: #fdf0d5; color: #7c5e10; }
     .pill.info { background: #e3e9ef; color: #1f4a5d; }
@@ -44,6 +44,16 @@
     .best td { background: #e3f1e6; font-weight: 600; }
     td.hot { background: #e3f1e6; font-weight: 700; }
   </style>
+  <!-- select-track:start -->
+  <style>
+    /* A grid whose longest drop-down choice is wider than its column gets columns wide enough for
+       it, so the choice reads in full instead of being cut under the arrow. Written by
+       platform/pages/select-track.mjs (docs/reports/polish-2026-11-14-select-track.md); re-run it
+       after changing the options. */
+    @media (min-width: 500px) { div.grid:has(#modeA) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 384px), 1fr)); } }
+    @media (min-width: 500px) { div.grid:has(#modeB) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 384px), 1fr)); } }
+  </style>
+  <!-- select-track:end -->
 </head>
 <body>
   <header>
@@ -139,7 +149,7 @@
     <p>Everything runs in your browser. Your numbers are never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>comparison_calculated</code>, <code>example_loaded</code>, <code>report_downloaded</code>) are counted only in local storage on your device, never with any of your data, and are switched off by Do Not Track.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Comparing physician offers? The <a href="../physician-wrvu-contract-calculator/">physician wRVU contract calculator</a> is the sibling tool. Weighing a whole job package? See the <a href="../travel-nurse-contract-comparison-calculator/">travel nurse contract comparison</a>.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
   <script type="module">
     import { analyze, reportCsv, sampleInput, money } from "./calc.mjs";
@@ -148,7 +158,7 @@
     const $ = (sel) => document.querySelector(sel);
     const status = $("#form-status"), report = $("#report");
     const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    const usd = (n) => (n < 0 ? "-$" : "$") + money(Math.abs(n));
+    const usd = (n) => ((t) => (n < 0 && /[1-9∞]/.test(t) ? "-$" : "$") + t)(money(Math.abs(n)));
     const KEYS = ["modeA", "baseA", "pctA", "exclA", "thresholdA", "signOnA", "otherA", "modeB", "baseB", "pctB", "exclB", "thresholdB", "signOnB", "otherB", "prod", "stayYears", "hours", "weeks", "target"];
     let last = null;
 
@@ -163,7 +173,7 @@
       const tiles = [[usd(da.total), "Offer A yearly value"], [usd(db.total), "Offer B yearly value"], ["$" + da.hourly.toFixed(2), "A value per hour worked"], ["$" + db.hourly.toFixed(2), "B value per hour worked"], [(da.cashShareOfProduction * 100).toFixed(1) + "%", "A cash pay as % of production"], [(db.cashShareOfProduction * 100).toFixed(1) + "%", "B cash pay as % of production"]];
       if (a.crossovers.length) tiles.push([usd(a.crossovers[0]), "production where A and B first pay the same"]);
       $("#big").innerHTML = tiles.map(([v, l]) => `<div><strong>${esc(v)}</strong>${esc(l)}</div>`).join("");
-      $("#report-findings").innerHTML = a.findings.map((f) => `<div class="finding"><h4><span class="pill ${f.severity}">${f.severity}</span>${esc(f.title)}</h4><p>${esc(f.detail)}</p></div>`).join("");
+      $("#report-findings").innerHTML = a.findings.map((f) => `<div class="finding"><h3><span class="pill ${f.severity}">${f.severity}</span>${esc(f.title)}</h3><p>${esc(f.detail)}</p></div>`).join("");
       $("#size-table tbody").innerHTML = a.scenarios.map((s) => `<tr class="${s.label === "Your expected production" ? "best" : ""}"><td>${esc(s.label)}</td><td class="n">${usd(s.prod)}</td><td class="n">${usd(s.a)}</td><td class="n">${usd(s.b)}</td><td class="n">${usd(s.diff)}</td></tr>`).join("");
       report.hidden = false;
       status.textContent = "Done. Scroll down for the result.";

@@ -1,0 +1,2 @@
+CSRC publication page, SP 800-88 Rev. 1, https://csrc.nist.gov/pubs/sp/800/88/r1/final, read 2026-11-30:
+Withdrawn on September 26, 2025 . Superseded by SP 800-88 Rev. 2 Guidelines for Media Sanitizat

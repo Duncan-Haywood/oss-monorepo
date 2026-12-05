@@ -33,8 +33,8 @@ export function ltcLimit(age) {
 
 // Self-employment tax on net profit; `otherWages` already used Social Security room.
 export function seTax(netProfit, otherWages = 0) {
-  if (netProfit < 400) return 0;
-  const base = netProfit * 0.9235;
+  const base = Math.max(0, netProfit) * 0.9235;
+  if (base < 400) return 0; // Schedule SE: the $400 floor is on net earnings, not profit
   const room = Math.max(0, SS_WAGE_BASE - otherWages);
   return Math.min(base, room) * 0.124 + base * 0.029;
 }
@@ -125,7 +125,7 @@ export function sampleInput() {
   return { entity: "sole", netProfit: "58000", wages: "", otherWages: "", retirement: "4000", medical: "9600", medicare: "", ltc: "", age: "47", ineligibleMonths: "0", fedRate: "22", stateRate: "5" };
 }
 
-const q = (v) => `"${String(v).replace(/"/g, '""')}"`;
+const q = (x) => { let v = String(x); if (/^[=+\-@\t\r]/.test(v) && !/^-?\d[\d,.]*$/.test(v)) v = "'" + v; return `"${v.replace(/"/g, '""')}"`; }; // formula injection guard (CWE-1236)
 export function reportCsv(a) {
   const rows = [["Item", "Amount"],
     ["Premiums paid", round2(a.paid)],
