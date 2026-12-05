@@ -9,6 +9,7 @@ import {
   type ParsedFee,
   parseDate,
   parseMoney,
+  parseQuantity,
   pushFee,
   readTable,
   rowKey,
@@ -98,7 +99,7 @@ export function parseEbayTransactionReport(text: string): ImportParseResult {
           date,
           title: row.get("title") || null,
           sku: row.get("customLabel") || null,
-          quantity: Math.max(1, Number.parseInt(row.get("quantity") ?? "1", 10) || 1),
+          quantity: Math.max(1, parseQuantity(row.get("quantity")) ?? 1),
           itemCents: abs(parseMoney(row.get("itemSubtotal"))) ?? 0,
           shippingChargedCents: abs(parseMoney(row.get("shipping"))) ?? 0,
           salesTaxCents:

@@ -17,6 +17,7 @@ import {
   type ImportParseResult,
   parseDate,
   parseMoney,
+  parseQuantity,
   readTable,
   rowKey,
 } from "./parse";
@@ -72,7 +73,7 @@ export function parseShopifyOrders(text: string): ImportParseResult {
       groups.set(name, g);
     }
     if (!g.head && (row.get("total") ?? "") !== "") g.head = row;
-    g.quantity += Math.max(0, Number.parseInt(row.get("lineQuantity") ?? "0", 10) || 0);
+    g.quantity += Math.max(0, parseQuantity(row.get("lineQuantity")) ?? 0);
     const lineName = row.get("lineName");
     if (lineName) g.names.push(lineName);
     const sku = row.get("lineSku");

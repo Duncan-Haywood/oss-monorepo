@@ -14,6 +14,7 @@ import {
   type ParsedFee,
   parseDate,
   parseMoney,
+  parseQuantity,
   readTable,
   rowKey,
 } from "./parse";
@@ -296,7 +297,7 @@ export function parsePaypalActivity(text: string): ImportParseResult {
           sourceColumn: col("fee") as string,
         });
       }
-      const qty = Number.parseInt(row.get("quantity") ?? "", 10);
+      const qty = parseQuantity(row.get("quantity")) ?? 0;
       out.sales.push({
         kind: "order",
         externalId,
@@ -304,7 +305,7 @@ export function parsePaypalActivity(text: string): ImportParseResult {
         date,
         title,
         sku: null,
-        quantity: Number.isFinite(qty) && qty > 0 ? qty : 1,
+        quantity: qty > 0 ? qty : 1,
         itemCents: Math.max(0, gross - shipping - tax),
         shippingChargedCents: shipping,
         salesTaxCents: tax,

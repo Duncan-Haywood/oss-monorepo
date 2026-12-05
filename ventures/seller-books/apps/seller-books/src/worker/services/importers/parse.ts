@@ -139,6 +139,19 @@ function ymd(y: number, m: number, d: number): string | null {
 }
 
 /**
+ * A unit count as a report writes it. `Number.parseInt("1,200", 10)` stops at the comma and reads 1,
+ * which capped a bulk order at one linkable unit; thousands separators are dropped first. Null for a
+ * blank or unreadable cell, so each importer keeps its own default.
+ */
+export function parseQuantity(raw: string | undefined | null): number | null {
+  if (raw == null) return null;
+  let s = raw.trim();
+  if (/^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, "");
+  const n = Number.parseInt(s, 10);
+  return Number.isFinite(n) ? n : null;
+}
+
+/**
  * Report dates -> "YYYY-MM-DD" (the date as printed; time and zone are dropped, because the seller's
  * books follow the day the platform shows). Accepts 2026-01-05[T...], 1/5/2026, 01/05/26, Jan 5, 2026,
  * January 5 2026, Jan-05-26, 05-Jan-2026, 5 Jan 2026, and "Jan 5, 2026 10:01:02 PM PST".

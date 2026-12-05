@@ -1,8 +1,10 @@
+import { readdirSync, readFileSync } from "node:fs";
 import { csvCell, parseCsv, toCsv } from "@shared/csv";
 import {
   normHeader,
   parseDate,
   parseMoney,
+  parseQuantity,
   readTable,
   rowKey,
 } from "@worker/services/importers/parse";
@@ -63,6 +65,38 @@ describe("parseMoney", () => {
   });
   it("refuses text instead of guessing", () =>
     expect(() => parseMoney("twelve")).toThrow(/Not an amount/));
+});
+
+describe("parseQuantity", () => {
+  it("reads thousands separators instead of stopping at the comma", () => {
+    expect(parseQuantity("1,200")).toBe(1200);
+    expect(parseQuantity(" 12,000,000 ")).toBe(12000000);
+    expect(parseQuantity("3")).toBe(3);
+    expect(parseQuantity("2.0")).toBe(2);
+  });
+  it("returns null for a blank or unreadable cell", () => {
+    expect(parseQuantity(undefined)).toBeNull();
+    expect(parseQuantity("")).toBeNull();
+    expect(parseQuantity("--")).toBeNull();
+  });
+});
+
+describe("importers read counts through parseQuantity", () => {
+  // Number.parseInt on a report cell stops at "1,200"'s comma; every importer once did this (red team,
+  // 2026-12-05). A new importer that parses a cell inline fails here instead of in a seller's books.
+  it("no importer calls Number.parseInt or parseFloat on a row cell", () => {
+    const dir = new URL("../../src/worker/services/importers/", import.meta.url);
+    const offenders = readdirSync(dir)
+      .filter((f) => f.endsWith(".ts"))
+      .flatMap((f) =>
+        readFileSync(new URL(f, dir), "utf8")
+          .split("\n")
+          .map((line, i) => ({ at: `${f}:${i + 1}`, line }))
+          .filter(({ line }) => /(parseInt|parseFloat|Number)\(\s*row\.get\(/.test(line))
+          .map(({ at }) => at),
+      );
+    expect(offenders).toEqual([]);
+  });
 });
 
 describe("parseDate", () => {
