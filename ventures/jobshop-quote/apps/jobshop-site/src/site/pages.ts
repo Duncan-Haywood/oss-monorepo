@@ -83,6 +83,7 @@ import {
   priceGearHobbingExample,
   stackingFrom,
 } from "./gear-hobbing-example";
+import { GSS_READ, GSS_ROWS, GSS_SOURCES } from "./global-shop-alternative";
 import {
   A2_LB_PER_IN3,
   doubleStockVariant,
@@ -1138,6 +1139,9 @@ export function comparePage(ctx: RenderContext): Html {
     better buy.</p>
     <p>Still on E2? <a class="link" href="${href(ctx, "/e2-shop-system-alternative")}">Where E2 stands, from
     ECI's own pages</a>, and what to weigh before moving to JobBOSS\u00b2 or anything else.</p>
+    <p>Weighing Global Shop Solutions? <a class="link" href="${href(ctx, "/global-shop-solutions-alternative")}">Global
+    Shop Solutions and ${SITE_NAME} side by side</a>, from its own pages, and when a full ERP is the better
+    buy.</p>
     <p class="fineprint">Product names belong to their owners. ${PUBLISHER} is not affiliated with any of them.
     Descriptions are from each product's public listings and may be out of date; tell us at
     <a class="link" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> if one is wrong and we will fix it.</p>
@@ -1444,6 +1448,111 @@ export function proshopAlternativePage(ctx: RenderContext): Html {
     <p class="fineprint">ProShop is a trademark of its owner. ${PUBLISHER} is not affiliated with ProShop,
     and this page is not endorsed by it. Its column quotes or summarises ProShop's public pages on the date
     given and may be out of date; tell us at
+    <a class="link" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> if anything is wrong and we will
+    fix it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote last month's RFQs and compare", open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * /global-shop-solutions-alternative: for an owner or estimator weighing Global Shop Solutions who mainly
+ * needs quoting. Every statement about it is from its own pages (./global-shop-alternative, with the date
+ * read); the page says plainly that a full ERP is the better buy for a shop that needs one.
+ */
+export function globalShopAlternativePage(ctx: RenderContext): Html {
+  const { open, aiReading, paidPlans } = ctx.launch;
+  const from = formatUsd(Math.min(...PLANS.map((p) => p.monthlyPrice)));
+  const freeRfqs = EARLY_ACCESS_PLAN.rfqsPerMonth;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Compare</p>
+    <h1>A Global Shop Solutions alternative for shops that mainly need quoting</h1>
+    <p class="lead">Global Shop Solutions is a full manufacturing ERP, from quote to cash, sold per
+    concurrent user with an upfront cost and a quarterly fee, and its fast-track implementation aims for
+    under six months. It does not publish a price. ${SITE_NAME} does one part of that, quoting, and
+    carries a won quote onto the floor with a traveler and shipping papers. If quoting is where your hours
+    go, here is how they differ, from each product's own pages.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>Side by side</h2>
+    <div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">Global Shop Solutions' column is from its public pages, read
+        ${GSS_READ}; each row names the page. Vendors change what they offer, so check with them before
+        you decide.</caption>
+        <thead>
+          <tr><th scope="col"></th><th scope="col">Global Shop Solutions</th><th scope="col">${SITE_NAME}</th></tr>
+        </thead>
+        <tbody>
+          ${GSS_ROWS.map(
+            (r) => html`<tr>
+            <th scope="row">${r.topic}</th>
+            <td>${r.gss}<br><span class="fineprint">(<a class="link" href="${GSS_SOURCES[r.source].url}" rel="nofollow">${GSS_SOURCES[r.source].label}</a>, read ${GSS_READ})</span></td>
+            <td>${r.ours({ aiReading, paidPlans, from, freeRfqs })}</td>
+          </tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>
+
+    <h2>When Global Shop Solutions is the better choice</h2>
+    <ul>
+      <li><strong>You want one system for the whole business.</strong> Accounting, payroll, inventory,
+      purchasing, scheduling, quality and shop floor data collection sit in one database there.
+      ${SITE_NAME} has none of those, and hands a won quote to QuickBooks as a file.</li>
+      <li><strong>You need EDI, CRM or bank connections.</strong> Its integrations page lists well over a
+      hundred applications. ${SITE_NAME} connects to QuickBooks only.</li>
+      <li><strong>You want to run it on your own servers.</strong> Global Shop Solutions offers on-premise
+      as well as cloud. ${SITE_NAME} is hosted only.</li>
+      <li><strong>You want a vendor with decades behind it.</strong> The company has been owned by the same
+      family since 1976, by its own about page. ${SITE_NAME} is new, and we won't pretend otherwise.</li>
+    </ul>
+
+    <h2>When ${SITE_NAME} may fit better</h2>
+    <ul>
+      <li><strong>Quoting is the bottleneck, and the rest works.</strong> If jobs run fine on paper
+      travelers and QuickBooks but RFQs wait days for a price, a quoting tool fixes the slow part without
+      a months-long ERP project.</li>
+      <li><strong>You want to know the price before a call.</strong> Plans and their limits are on the
+      <a class="link" href="${href(ctx, "/pricing")}">pricing page</a>, priced by RFQs rather than users,
+      with no upfront fee, and the free plan takes ${freeRfqs} RFQs a month with no card.</li>
+      <li><strong>You want to start this week.</strong> Your
+      <a class="link" href="${href(ctx, "/machine-shop-rate-spreadsheet")}">rate spreadsheet</a> imports from
+      Excel or CSV with a preview of every row, so you can quote from your own numbers the day you sign
+      up.</li>
+      <li><strong>You still want the paperwork after the win.</strong> A won quote gets a work order
+      number, a <a class="link" href="${href(ctx, "/job-traveler-software")}">job traveler</a>, the shop's
+      <a class="link" href="${href(ctx, "/machine-shop-lead-time")}">load and lead times</a>, a packing slip,
+      a <a class="link" href="${href(ctx, "/certificate-of-conformance-software")}">certificate of
+      conformance</a>, a <a class="link" href="${href(ctx, "/first-article-inspection-software")}">first
+      article draft</a> and a <a class="link" href="${href(ctx, "/quickbooks-invoices-from-quotes")}">QuickBooks
+      invoice file</a>.</li>
+      <li><strong>You run Global Shop Solutions already and only want faster estimates.</strong> Price in
+      ${SITE_NAME} and key the won job into your ERP. There is no Global Shop Solutions connection, so that
+      step is by hand; say so before you count on it.</li>
+    </ul>
+
+    <h2>Questions to ask before buying any shop ERP</h2>
+    <ol>
+      <li>What is the upfront cost and the quarterly cost for the number of people who will be in the
+      system at once, and what do the implementation, data import and training services add?</li>
+      <li>Who on our side does the work during the implementation months, and how much of their time does
+      it take?</li>
+      <li>Which of our problems does it fix in the first month, and which wait until after go-live?</li>
+      <li>Can we export our parts, routings, rates and quote history if we leave?</li>
+      <li>If quoting is the main pain, is there a smaller tool that fixes that first?</li>
+    </ol>
+    <p>Other options, a spreadsheet, Paperless Parts, ProShop and JobBOSS\u00b2 among them, with their
+    published prices: <a class="link" href="${href(ctx, "/compare")}">machine shop quoting software
+    compared</a>. Before any tool can quote well it needs your real rates:
+    <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a machine shop hourly
+    rate</a>.</p>
+    <p class="fineprint">Global Shop Solutions is a trademark of its owner. ${PUBLISHER} is not affiliated
+    with Global Shop Solutions, and this page is not endorsed by it. Its column quotes or summarises Global
+    Shop Solutions' public pages on the date given and may be out of date; tell us at
     <a class="link" href="mailto:${CONTACT_EMAIL}">${CONTACT_EMAIL}</a> if anything is wrong and we will
     fix it.</p>
   </div>
@@ -11556,6 +11665,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/paperless-parts-alternative": paperlessAlternativePage,
   "/jobboss-alternative": jobbossAlternativePage,
   "/proshop-alternative": proshopAlternativePage,
+  "/global-shop-solutions-alternative": globalShopAlternativePage,
   "/e2-shop-system-alternative": e2AlternativePage,
   "/machine-shop-hourly-rate": shopRatePage,
   "/machine-shop-markup": markupGuidePage,
