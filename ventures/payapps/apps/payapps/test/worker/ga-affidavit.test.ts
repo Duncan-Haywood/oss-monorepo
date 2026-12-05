@@ -218,7 +218,12 @@ describe("Georgia affidavit of nonpayment", () => {
       `/api/orgs/${t.orgId}/reports/cash`,
       { as: t.as },
     );
-    expect(cash.projects[0]?.actions.join(" ")).toMatch(/Send a copy .* in 7 days/);
+    // Seven days, unless the seventh is a weekend or holiday: then the business day before it
+    // (filed on a Saturday, "in 6 days"). The rule itself is pinned to fixed dates in
+    // src/shared/ga-waiver-clock.test.ts; this test runs on the real clock.
+    expect(cash.projects[0]?.actions.join(" ")).toMatch(
+      /Send a copy .* by \d{4}-\d{2}-\d{2}, in [1-7] days?\b/,
+    );
 
     w = await call<WaiverDto>(filing, {
       method: "PUT",
