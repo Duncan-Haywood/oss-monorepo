@@ -167,7 +167,8 @@
       "what": "The tool page FAQ, every report's limitations and the SEO page say a build-only (npm dev-only) package is 'absent from your deployed application artifact'. The SEO page says of bundlers and other build tooling that 'none of it is shipped to users'. That is false for bundled front ends, where devDependencies are compiled into the shipped JS, and for container images built with `npm ci` without --omit=dev. The page invites users to answer customer security questionnaires from this report, so a reachable vulnerability can be reported as not deployed.",
       "where": "ventures/npm-deployment-evidence/index.html:76",
       "category": "overclaim",
-      "origin": "claims"
+      "origin": "claims",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21680"
     },
     {
       "severity": "medium",
@@ -188,7 +189,8 @@
       "what": "The Python CLI's core rules are untested. Mutants any->all on the dev check and removal of the declared-dependency rule both pass every test. No test runs the JS and Python engines on shared fixtures, but README.md:30 claims 'parity coverage' and VENTURE.yaml:28 says the two surfaces 'cannot silently diverge'.",
       "where": "ventures/npm-deployment-evidence/tests/test_tool.py:15",
       "category": "untested-core",
-      "origin": "tests"
+      "origin": "tests",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21680"
     },
     {
       "severity": "medium",
@@ -202,23 +204,26 @@
       "what": "Every CLI report lists the limitation 'Source scanning is conservative text matching ...' for a source-scanning feature that does not exist. Both engines also describe build-only as 'reached through a known build dependency', which is not the rule the code applies (npm's dev flag).",
       "where": "ventures/npm-deployment-evidence/npm_deployment_evidence.py:15",
       "category": "stale-docs",
-      "origin": "maintenance"
+      "origin": "maintenance",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21680"
     },
     {
       "severity": "low",
       "what": "The Python CLI crashes with an uncaught AttributeError traceback when the lockfile root entry is null or root `dependencies` is not an object. main() catches only OSError and ValueError. The JS engine handles both cases.",
       "where": "ventures/npm-deployment-evidence/npm_deployment_evidence.py:77",
       "category": "input-handling",
-      "origin": "implementation"
+      "origin": "implementation",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21680"
     },
     {
       "severity": "low",
       "what": "llms.txt says 'Results are estimates from the numbers typed in', catalogue boilerplate that does not describe a lockfile reader. app.js calls the synthetic example 'This tool's own lockfile'. VENTURE.yaml still cites 21/21 tests (now 27).",
       "where": "ventures/npm-deployment-evidence/llms.txt:5",
       "category": "stale-docs",
-      "origin": "maintenance"
+      "origin": "maintenance",
+      "fixed_by": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21680"
     }
   ],
-  "fix_prs": [],
+  "fix_prs": ["https://github.com/Duncan-Haywood/oss-monorepo/pull/21680"],
   "verdict": "Does not meet the bar. Claims 2 and verification 2 each fail the gate, and the median is 2. The core is right as far as it goes. On a real npm 10.9.9 lockfile the tool's 11 production names equal `npm ls --omit=dev`, its verdicts on the 5 npm-audit findings match `npm audit --omit=dev` 5/5, and optional, devOptional, peer and dev+optional follow the package-lock.json docs. The vs-npm-audit page's experiment reproduces exactly. The served page works, with a disclaimer and opt-out local usage counting. Against: it tells users that dev-only means 'absent from the deployed artifact', which is false for bundled front ends and for images built with plain npm ci, and invites them to answer security questionnaires with that. Verdicts merge versions and use alias names, so a scanner's name@version finding can land on the wrong row. The Python twin's two core rules are untested and it already differs from the JS (crashes, a phantom 'source scanning' limitation), despite a claimed parity guarantee. Scores: correctness 3, completeness 3, verification 2, craft 2, claims 2, fitness 2, domain 2."
 }
