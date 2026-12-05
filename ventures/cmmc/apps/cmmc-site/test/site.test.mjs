@@ -43,6 +43,7 @@ import { CA_FILE } from "../src/security-assessment.mjs";
 import { GUIDES, JOBSHOP, SOURCES, STATUS_CHECKED } from "../src/site.mjs";
 import { SSP_FILE } from "../src/ssp-template.mjs";
 import { SUPPLIER_LIST_FILE } from "../src/supplier-list.mjs";
+import { TRAINING_MATRIX_FILE } from "../src/training-matrix.mjs";
 import { TRAINING_FILE } from "../src/training-records.mjs";
 import { VISITOR_LOG_FILE } from "../src/visitor-log.mjs";
 
@@ -181,6 +182,7 @@ for (const [mode, launch] of MODES) {
       `/${COUNTERFEIT_FILE}`,
       `/${MR_FILE}`,
       `/${QO_FILE}`,
+      `/${TRAINING_MATRIX_FILE}`,
       `/${DOC_LIST_FILE}`,
       `/${SUPPLIER_LIST_FILE}`,
       `/${TRAINING_FILE}`,
