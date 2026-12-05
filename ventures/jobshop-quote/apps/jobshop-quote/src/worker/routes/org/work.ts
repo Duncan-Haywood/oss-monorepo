@@ -25,8 +25,8 @@ import {
 } from "@shared/api";
 import { computeCost } from "@shared/costing";
 import { ROLE_RANK } from "@shared/enums";
-import { form2SaveSchema } from "@shared/fai-forms";
-import { faiSaveSchema } from "@shared/fai-results";
+import { form2SaveSchema } from "@shared/fai-forms-schema";
+import { faiSaveSchema } from "@shared/fai-results-schema";
 import { Hono } from "hono";
 import { createMiddleware } from "hono/factory";
 import { z } from "zod";

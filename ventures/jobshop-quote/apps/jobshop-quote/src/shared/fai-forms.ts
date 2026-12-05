@@ -18,8 +18,8 @@
 // by its family (AMS 2xxx processes, AMS 4xxx-7xxx materials, MIL-A-8625 anodize, ...) and the words
 // on its line; a person checks it against the drawing.
 
-import { z } from "zod";
 import type { Characteristic } from "./fai-characteristics";
+import type { Form2Entry } from "./fai-forms-schema";
 
 export type Form2Kind = "material" | "special process" | "functional test";
 
@@ -102,7 +102,7 @@ export interface FormsInput {
 }
 
 const MAX_TEXT = 200_000;
-const MAX_ROWS = 200;
+export const MAX_ROWS = 200;
 
 // Specification references. Each pattern's match is normalised by `normSpec`.
 const SPEC = new RegExp(
@@ -691,24 +691,10 @@ export function withRateCardCodes(
 // ---- What the quality person enters per Form 2 row (saved per drawing file) ----
 
 export const MAX_FORM2_FIELD = 120;
-const field = z.string().trim().max(MAX_FORM2_FIELD).optional();
+// The request schemas (zod) are in fai-forms-schema.ts, so the first article page, which
+// imports helpers from here, does not download zod (perf, 2026-12-05).
+export type { Form2Entry, Form2SaveInput } from "./fai-forms-schema";
 
-/** Form 2's columns no record can fill: entered on the first article screen. */
-export const form2EntrySchema = z
-  .object({
-    /** Special Process Supplier Code (the customer's approval code for the vendor). */
-    supplierCode: field,
-    /** Customer Approval Verification: "Yes", "No", "N/A", or a note. */
-    approval: field,
-    /** Certificate of Conformance Number (the mill certificate or the vendor's cert). */
-    certNumber: field,
-    /** Functional tests: Functional Test Procedure Number. */
-    procedure: field,
-    /** Functional tests: Acceptance Report Number. */
-    report: field,
-  })
-  .strict();
-export type Form2Entry = z.infer<typeof form2EntrySchema>;
 export const FORM2_ENTRY_FIELDS = [
   "supplierCode",
   "approval",
@@ -724,15 +710,6 @@ export const FORM2_ENTRY_FIELDS = [
 export function form2Key(r: Pick<Form2Row, "kind" | "name" | "spec">): string {
   return `${r.kind}|${r.name.toLowerCase()}|${(r.spec ?? "").toLowerCase()}`;
 }
-
-export const form2SaveSchema = z
-  .object({
-    entries: z
-      .record(z.string().min(1).max(400), form2EntrySchema)
-      .refine((e) => Object.keys(e).length <= MAX_ROWS, { message: "Too many rows." }),
-  })
-  .strict();
-export type Form2SaveInput = z.infer<typeof form2SaveSchema>;
 
 /** The entries kept for a save: only rows the draft has, trimmed, empty fields and rows dropped. */
 export function keepForm2Entries(

@@ -4,7 +4,8 @@
 import { describe, expect, it } from "vitest";
 import { draftCharacteristics, form3Csv } from "./fai-characteristics";
 import { partCount, partLabel, partNcr, partResult, summariseParts } from "./fai-parts";
-import { buildRows, faiSaveSchema, judgeParts, MAX_PARTS, summarise } from "./fai-results";
+import { buildRows, judgeParts, MAX_PARTS, summarise } from "./fai-results";
+import { faiSaveSchema } from "./fai-results-schema";
 
 const dim = { lower: 3.245, upper: 3.255, unit: "in", record: "value" as const };
 const gauge = { lower: null, upper: null, unit: null, record: "accept/reject" as const };

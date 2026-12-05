@@ -14,7 +14,7 @@ import {
   ocrScale,
   turnedLines,
 } from "./fai-ocr";
-import { faiAddedRowSchema } from "./fai-results";
+import { faiAddedRowSchema } from "./fai-results-schema";
 
 // A fake engine read of an invented bracket scan, rendered at 4 px a point: each line is words with
 // boxes, 10 px tall, placed where a drawing would have them (out of reading order, as Tesseract's

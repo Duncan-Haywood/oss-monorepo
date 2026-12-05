@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { type SavedGrids, sheetGrid, type ZoneGrid, zoneGrid, zoneReader } from "./drawing-zones";
 import { placeBalloons, zonesByNo } from "./fai-balloons";
 import { draftCharacteristics } from "./fai-characteristics";
-import { faiSaveSchema } from "./fai-results";
+import { faiSaveSchema } from "./fai-results-schema";
 import { extractPdfText, type PdfLayout, readPdfLayout } from "./pdf-text";
 
 const fixture = (name: string) =>
