@@ -258,6 +258,132 @@
   "cii": "<ram:ApplicableTradeTax>\n  <ram:CalculatedAmount>19.00</ram:CalculatedAmount>\n  <ram:TypeCode>VAT</ram:TypeCode>\n  <ram:BasisAmount>100.00</ram:BasisAmount>\n  <ram:CategoryCode>S</ram:CategoryCode>\n  <ram:DueDateTypeCode>29</ram:DueDateTypeCode>\n  <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n</ram:ApplicableTradeTax>"
  },
  {
+  "id": "BR-CL-07",
+  "source": "en16931",
+  "terms": [],
+  "en": {
+   "title": "Invoiced object scheme is not a UNTDID 1153 code",
+   "meaning": "An invoice can name the object it bills (BT-18), or a line its own object (BT-128): a meter, a subscription, a vehicle or a project. If it says what kind of identifier that is (the scheme, BT-18-1), the scheme must be a code from UNTDID 1153, the list of reference qualifiers, written in capitals: AWV for a phone number, ABZ for a vehicle licence number, AEP for a project number, ZZZ for mutually defined. In UBL it is the schemeID attribute of the ID in a document reference with type code 130; in CII it is ram:ReferenceTypeCode.",
+   "causes": [
+    "A label of the software's own was written as the scheme, such as schemeID=\"PO\" or schemeID=\"CPV\"; neither is in UNTDID 1153.",
+    "The code is in lower case (awv): the rule compares letter for letter.",
+    "An order or contract number was sent as an object identifier with a made-up scheme, when it has its own field."
+   ],
+   "fix": [
+    "If the identifier needs no scheme, leave schemeID out: the rule only checks a scheme that is there.",
+    "Otherwise write the UNTDID 1153 code that names the kind of identifier, in capitals, for example schemeID=\"AEP\" for a project number.",
+    "Put order and contract numbers in the order reference (BT-13) and the contract reference (BT-12) instead."
+   ]
+  },
+  "de": {
+   "title": "Schema der Objektkennung ist kein UNTDID-1153-Code",
+   "meaning": "Eine Rechnung kann das abgerechnete Objekt nennen (BT-18), eine Position ihr eigenes (BT-128): einen Zähler, ein Abonnement, ein Fahrzeug oder ein Projekt. Gibt sie an, welche Art von Kennung das ist (das Schema, BT-18-1), muss das Schema ein Code aus UNTDID 1153 sein, der Liste der Referenzqualifizierer, in Großbuchstaben: AWV für eine Telefonnummer, ABZ für ein Kfz-Kennzeichen, AEP für eine Projektnummer, ZZZ für eine vereinbarte Kennung. In UBL ist es das Attribut schemeID der ID in einer Dokumentreferenz mit dem Typcode 130, in CII ram:ReferenceTypeCode.",
+   "causes": [
+    "Als Schema steht eine eigene Bezeichnung der Software, etwa schemeID=\"PO\" oder schemeID=\"CPV\"; keine davon steht in UNTDID 1153.",
+    "Der Code ist kleingeschrieben (awv): Die Regel vergleicht Buchstabe für Buchstabe.",
+    "Eine Bestell- oder Vertragsnummer wurde als Objektkennung mit einem erfundenen Schema übermittelt, obwohl sie ein eigenes Feld hat."
+   ],
+   "fix": [
+    "Braucht die Kennung kein Schema, lassen Sie schemeID weg: Die Regel prüft nur ein vorhandenes Schema.",
+    "Sonst tragen Sie den UNTDID-1153-Code für die Art der Kennung in Großbuchstaben ein, zum Beispiel schemeID=\"AEP\" für eine Projektnummer.",
+    "Bestell- und Vertragsnummern gehören in die Bestellreferenz (BT-13) und die Vertragsreferenz (BT-12)."
+   ]
+  },
+  "fr": {
+   "title": "Schéma de l'identifiant d'objet hors liste UNTDID 1153",
+   "meaning": "Une facture peut désigner l'objet facturé (BT-18), et une ligne son propre objet (BT-128) : un compteur, un abonnement, un véhicule ou un projet. Si elle précise le type d'identifiant (le schéma, BT-18-1), ce schéma doit être un code de la liste UNTDID 1153 des qualifiants de référence, en majuscules : AWV pour un numéro de téléphone, ABZ pour une immatriculation, AEP pour un numéro de projet, ZZZ pour un identifiant convenu entre les parties. En UBL, c'est l'attribut schemeID de l'ID d'une référence de document de type 130 ; en CII, ram:ReferenceTypeCode.",
+   "causes": [
+    "Un libellé propre au logiciel a été saisi comme schéma, par exemple schemeID=\"PO\" ou schemeID=\"CPV\" ; aucun ne figure dans UNTDID 1153.",
+    "Le code est en minuscules (awv) : la règle compare lettre par lettre.",
+    "Un numéro de commande ou de contrat a été transmis comme identifiant d'objet avec un schéma inventé, alors qu'il a son propre champ."
+   ],
+   "fix": [
+    "Si l'identifiant n'a pas besoin de schéma, supprimez schemeID : la règle ne contrôle qu'un schéma présent.",
+    "Sinon, saisissez en majuscules le code UNTDID 1153 du type d'identifiant, par exemple schemeID=\"AEP\" pour un numéro de projet.",
+    "Placez les numéros de commande et de contrat dans la référence de commande (BT-13) et la référence de contrat (BT-12)."
+   ]
+  },
+  "nl": {
+   "title": "Schema van de objectidentificatie is geen UNTDID 1153-code",
+   "meaning": "Een factuur kan het gefactureerde object noemen (BT-18), een factuurregel haar eigen object (BT-128): een meter, een abonnement, een voertuig of een project. Geeft ze aan wat voor identificatie dat is (het schema, BT-18-1), dan moet het schema een code uit UNTDID 1153 zijn, de lijst van referentiekwalificaties, in hoofdletters: AWV voor een telefoonnummer, ABZ voor een kenteken, AEP voor een projectnummer, ZZZ voor onderling overeengekomen. In UBL is het het attribuut schemeID van de ID in een documentreferentie met typecode 130, in CII ram:ReferenceTypeCode.",
+   "causes": [
+    "Als schema staat een eigen label van de software, zoals schemeID=\"PO\" of schemeID=\"CPV\"; geen van beide staat in UNTDID 1153.",
+    "De code is in kleine letters geschreven (awv): de regel vergelijkt letter voor letter.",
+    "Een order- of contractnummer is als objectidentificatie met een verzonnen schema verstuurd, terwijl het een eigen veld heeft."
+   ],
+   "fix": [
+    "Heeft de identificatie geen schema nodig, laat schemeID dan weg: de regel controleert alleen een schema dat er staat.",
+    "Schrijf anders de UNTDID 1153-code voor de soort identificatie in hoofdletters, bijvoorbeeld schemeID=\"AEP\" voor een projectnummer.",
+    "Zet order- en contractnummers in de orderreferentie (BT-13) en de contractreferentie (BT-12)."
+   ]
+  },
+  "ubl": "<cac:AdditionalDocumentReference>\n  <cbc:ID schemeID=\"AEP\">PRJ-2026-17</cbc:ID>\n  <cbc:DocumentTypeCode>130</cbc:DocumentTypeCode>\n</cac:AdditionalDocumentReference>",
+  "cii": "<ram:AdditionalReferencedDocument>\n  <ram:IssuerAssignedID>PRJ-2026-17</ram:IssuerAssignedID>\n  <ram:TypeCode>130</ram:TypeCode>\n  <ram:ReferenceTypeCode>AEP</ram:ReferenceTypeCode>\n</ram:AdditionalReferencedDocument>"
+ },
+ {
+  "id": "BR-CL-08",
+  "source": "en16931",
+  "terms": [],
+  "en": {
+   "title": "Invoice note subject code is not a UNTDID 4451 code",
+   "meaning": "An invoice note (BT-22) can carry a subject code (BT-21) saying what the note is about, a code from UNTDID 4451 in capitals, such as AAI for general information or REG for regulatory information. CII has a field for it, ram:SubjectCode. UBL has none: the code is written at the start of the note between two hash signs, as in #AAI#Delivery to gate 3. The UBL rule reads the first two # signs anywhere in the note, and when exactly three characters stand between them, those must be a UNTDID 4451 code.",
+   "causes": [
+    "The note's own text has two # signs three characters apart, such as a batch written #A1B#, and the rule reads them as a subject code.",
+    "The code is in lower case (#aai#).",
+    "A code the software invented, or one from another list, was used as the subject."
+   ],
+   "fix": [
+    "Write the subject as a UNTDID 4451 code in capitals: at the start of the note between # signs in UBL (#AAI#), in ram:SubjectCode in CII.",
+    "If the note needs no subject, leave the code out, and in UBL keep two # signs with three characters between them out of the text.",
+    "Fix the note template in the invoicing software, so the next invoice is right too."
+   ]
+  },
+  "de": {
+   "title": "Betreffcode der Bemerkung ist kein UNTDID-4451-Code",
+   "meaning": "Eine Bemerkung zur Rechnung (BT-22) kann einen Betreffcode (BT-21) tragen, der sagt, worum es geht: einen Code aus UNTDID 4451 in Großbuchstaben, etwa AAI für allgemeine Informationen oder REG für regulatorische Informationen. CII hat dafür ein Feld, ram:SubjectCode. UBL hat keines: Der Code steht am Anfang der Bemerkung zwischen zwei Rautezeichen, wie in #AAI#Anlieferung an Tor 3. Die UBL-Regel liest die ersten beiden #-Zeichen irgendwo in der Bemerkung, und stehen genau drei Zeichen dazwischen, müssen sie ein UNTDID-4451-Code sein.",
+   "causes": [
+    "Der Text der Bemerkung enthält zwei #-Zeichen im Abstand von drei Zeichen, etwa eine Charge #A1B#, und die Regel liest sie als Betreffcode.",
+    "Der Code ist kleingeschrieben (#aai#).",
+    "Als Betreff wurde ein von der Software erfundener Code oder einer aus einer anderen Liste verwendet."
+   ],
+   "fix": [
+    "Schreiben Sie den Betreff als UNTDID-4451-Code in Großbuchstaben: in UBL am Anfang der Bemerkung zwischen #-Zeichen (#AAI#), in CII in ram:SubjectCode.",
+    "Braucht die Bemerkung keinen Betreff, lassen Sie den Code weg und vermeiden Sie in UBL zwei #-Zeichen mit drei Zeichen dazwischen im Text.",
+    "Korrigieren Sie die Vorlage für Bemerkungen in der Rechnungssoftware, damit auch die nächste Rechnung stimmt."
+   ]
+  },
+  "fr": {
+   "title": "Code objet de la note hors liste UNTDID 4451",
+   "meaning": "Une note de facture (BT-22) peut porter un code objet (BT-21) qui indique son sujet : un code de la liste UNTDID 4451 en majuscules, comme AAI pour une information générale ou REG pour une information réglementaire. Le CII a un champ pour cela, ram:SubjectCode. L'UBL n'en a pas : le code s'écrit au début de la note entre deux dièses, comme dans #AAI#Livraison quai 3. La règle UBL lit les deux premiers # où qu'ils soient dans la note et, s'il y a exactement trois caractères entre eux, ceux-ci doivent être un code UNTDID 4451.",
+   "causes": [
+    "Le texte de la note contient deux # séparés de trois caractères, par exemple un lot écrit #A1B#, que la règle lit comme un code objet.",
+    "Le code est en minuscules (#aai#).",
+    "Un code inventé par le logiciel, ou tiré d'une autre liste, a été utilisé comme objet."
+   ],
+   "fix": [
+    "Indiquez l'objet par un code UNTDID 4451 en majuscules : au début de la note entre # en UBL (#AAI#), dans ram:SubjectCode en CII.",
+    "Si la note n'a pas besoin d'objet, supprimez le code et, en UBL, évitez dans le texte deux # séparés de trois caractères.",
+    "Corrigez le modèle de note dans le logiciel de facturation, pour que la prochaine facture soit juste."
+   ]
+  },
+  "nl": {
+   "title": "Onderwerpcode van de opmerking is geen UNTDID 4451-code",
+   "meaning": "Een opmerking op de factuur (BT-22) kan een onderwerpcode (BT-21) dragen die zegt waar ze over gaat: een code uit UNTDID 4451 in hoofdletters, zoals AAI voor algemene informatie of REG voor wettelijke informatie. CII heeft er een veld voor, ram:SubjectCode. UBL heeft er geen: de code staat aan het begin van de opmerking tussen twee hekjes, zoals in #AAI#Levering aan poort 3. De UBL-regel leest de eerste twee #-tekens waar ook in de opmerking, en staan er precies drie tekens tussen, dan moeten dat een UNTDID 4451-code zijn.",
+   "causes": [
+    "De tekst van de opmerking bevat twee #-tekens op drie tekens afstand, zoals een partij geschreven als #A1B#, en de regel leest ze als onderwerpcode.",
+    "De code is in kleine letters geschreven (#aai#).",
+    "Als onderwerp is een door de software verzonnen code gebruikt, of een uit een andere lijst."
+   ],
+   "fix": [
+    "Schrijf het onderwerp als UNTDID 4451-code in hoofdletters: in UBL aan het begin van de opmerking tussen #-tekens (#AAI#), in CII in ram:SubjectCode.",
+    "Heeft de opmerking geen onderwerp nodig, laat de code dan weg en vermijd in UBL twee #-tekens met drie tekens ertussen in de tekst.",
+    "Corrigeer het sjabloon voor opmerkingen in de factuursoftware, zodat ook de volgende factuur klopt."
+   ]
+  },
+  "ubl": "<cbc:Note>#AAI#Delivery to gate 3.</cbc:Note>",
+  "cii": "<ram:IncludedNote>\n  <ram:Content>Delivery to gate 3.</ram:Content>\n  <ram:SubjectCode>AAI</ram:SubjectCode>\n</ram:IncludedNote>"
+ },
+ {
   "id": "BR-CL-10",
   "source": "en16931",
   "terms": [
@@ -390,6 +516,136 @@
   },
   "ubl": "<cac:PartyLegalEntity>\n  <cbc:RegistrationName>Exemple SAS</cbc:RegistrationName>\n  <cbc:CompanyID schemeID=\"0002\">732829320</cbc:CompanyID>\n</cac:PartyLegalEntity>",
   "cii": "<ram:SpecifiedLegalOrganization>\n  <ram:ID schemeID=\"0002\">732829320</ram:ID>\n</ram:SpecifiedLegalOrganization>"
+ },
+ {
+  "id": "BR-CL-13",
+  "source": "en16931",
+  "terms": [],
+  "en": {
+   "title": "Item classification list is not a UNTDID 7143 code",
+   "meaning": "When a line classifies its item (BT-158), the listID attribute (BT-158-1) says which classification the code comes from, and it must be a code from UNTDID 7143 in capitals: STI for CPV, HS for the Harmonised System, TST for UNSPSC, SRV for a GS1 GTIN, ZZZ for mutually defined. In UBL it is the listID of cbc:ItemClassificationCode; in CII the listID of ram:ClassCode.",
+   "causes": [
+    "The classification's common name was written instead of its code: listID=\"CPV\" or listID=\"UNSPSC\".",
+    "The code is in lower case (sti).",
+    "The seller's own product groups were exported with a list name of their own."
+   ],
+   "fix": [
+    "Replace the name with its UNTDID 7143 code: CPV is STI, UNSPSC is TST, the Harmonised System is HS.",
+    "For the seller's own product groups use ZZZ, or leave the classification out: it is optional.",
+    "Fix the export mapping in the invoicing or ERP software, so every invoice carries the code."
+   ]
+  },
+  "de": {
+   "title": "Klassifikationsliste des Artikels ist kein UNTDID-7143-Code",
+   "meaning": "Klassifiziert eine Position ihren Artikel (BT-158), sagt das Attribut listID (BT-158-1), aus welcher Klassifikation der Code stammt, und es muss ein Code aus UNTDID 7143 in Großbuchstaben sein: STI für CPV, HS für das Harmonisierte System, TST für UNSPSC, SRV für eine GS1-GTIN, ZZZ für eine vereinbarte Klassifikation. In UBL ist es die listID von cbc:ItemClassificationCode, in CII die listID von ram:ClassCode.",
+   "causes": [
+    "Statt des Codes steht der gängige Name der Klassifikation: listID=\"CPV\" oder listID=\"UNSPSC\".",
+    "Der Code ist kleingeschrieben (sti).",
+    "Die eigenen Warengruppen des Verkäufers wurden mit einem eigenen Listennamen exportiert."
+   ],
+   "fix": [
+    "Ersetzen Sie den Namen durch seinen UNTDID-7143-Code: CPV ist STI, UNSPSC ist TST, das Harmonisierte System ist HS.",
+    "Für eigene Warengruppen des Verkäufers verwenden Sie ZZZ oder lassen die Klassifikation weg: Sie ist optional.",
+    "Korrigieren Sie die Exportzuordnung in der Rechnungs- oder ERP-Software, damit jede Rechnung den Code trägt."
+   ]
+  },
+  "fr": {
+   "title": "Liste de classification de l'article hors UNTDID 7143",
+   "meaning": "Quand une ligne classe son article (BT-158), l'attribut listID (BT-158-1) indique de quelle classification vient le code, et ce doit être un code de la liste UNTDID 7143 en majuscules : STI pour le CPV, HS pour le Système harmonisé, TST pour l'UNSPSC, SRV pour un GTIN GS1, ZZZ pour une classification convenue. En UBL, c'est le listID de cbc:ItemClassificationCode ; en CII, le listID de ram:ClassCode.",
+   "causes": [
+    "Le nom usuel de la classification a été saisi à la place de son code : listID=\"CPV\" ou listID=\"UNSPSC\".",
+    "Le code est en minuscules (sti).",
+    "Les familles de produits propres au vendeur ont été exportées avec un nom de liste maison."
+   ],
+   "fix": [
+    "Remplacez le nom par son code UNTDID 7143 : le CPV est STI, l'UNSPSC est TST, le Système harmonisé est HS.",
+    "Pour les familles de produits propres au vendeur, utilisez ZZZ ou supprimez la classification : elle est facultative.",
+    "Corrigez la correspondance d'export dans le logiciel de facturation ou l'ERP, pour que chaque facture porte le code."
+   ]
+  },
+  "nl": {
+   "title": "Classificatielijst van het artikel is geen UNTDID 7143-code",
+   "meaning": "Classificeert een factuurregel haar artikel (BT-158), dan zegt het attribuut listID (BT-158-1) uit welke classificatie de code komt, en dat moet een code uit UNTDID 7143 in hoofdletters zijn: STI voor CPV, HS voor het Geharmoniseerd Systeem, TST voor UNSPSC, SRV voor een GS1-GTIN, ZZZ voor onderling overeengekomen. In UBL is het de listID van cbc:ItemClassificationCode, in CII de listID van ram:ClassCode.",
+   "causes": [
+    "In plaats van de code staat de gangbare naam van de classificatie: listID=\"CPV\" of listID=\"UNSPSC\".",
+    "De code is in kleine letters geschreven (sti).",
+    "De eigen productgroepen van de verkoper zijn met een eigen lijstnaam geëxporteerd."
+   ],
+   "fix": [
+    "Vervang de naam door de UNTDID 7143-code: CPV is STI, UNSPSC is TST, het Geharmoniseerd Systeem is HS.",
+    "Gebruik voor eigen productgroepen van de verkoper ZZZ, of laat de classificatie weg: ze is optioneel.",
+    "Corrigeer de exportkoppeling in de factuur- of ERP-software, zodat elke factuur de code draagt."
+   ]
+  },
+  "ubl": "<cac:CommodityClassification>\n  <cbc:ItemClassificationCode listID=\"STI\">72224000-1</cbc:ItemClassificationCode>\n</cac:CommodityClassification>",
+  "cii": "<ram:DesignatedProductClassification>\n  <ram:ClassCode listID=\"STI\">72224000-1</ram:ClassCode>\n</ram:DesignatedProductClassification>"
+ },
+ {
+  "id": "BR-CL-15",
+  "source": "en16931",
+  "terms": [],
+  "en": {
+   "title": "Item country of origin is not an ISO 3166-1 code",
+   "meaning": "A line can state where its item comes from (BT-159). The country must be a two-letter ISO 3166-1 code in capitals, such as DE, FR or CN; the list the official rules use also has XI for Northern Ireland and 1A for Kosovo. In UBL it is cac:OriginCountry/cbc:IdentificationCode in the item; in CII ram:OriginTradeCountry/ram:ID. Country codes in addresses are checked against the same list by BR-CL-14.",
+   "causes": [
+    "UK was written for the United Kingdom; the ISO code is GB (XI for Northern Ireland).",
+    "EL, the prefix of Greek VAT numbers, was written instead of the country code GR.",
+    "XK was written for Kosovo: many systems use it, but the official list has 1A instead.",
+    "A three-letter code (DEU) or a lower-case one (de) was used."
+   ],
+   "fix": [
+    "Write the two-letter ISO 3166-1 code in capitals: GB, GR, DE.",
+    "For Kosovo write 1A, the only Kosovo code the official rules accept.",
+    "Correct the country table behind the product master data, so every line that names an origin is right."
+   ]
+  },
+  "de": {
+   "title": "Ursprungsland des Artikels ist kein ISO-3166-1-Code",
+   "meaning": "Eine Position kann angeben, woher ihr Artikel stammt (BT-159). Das Land muss ein zweistelliger ISO-3166-1-Code in Großbuchstaben sein, etwa DE, FR oder CN; die Liste der offiziellen Regeln enthält außerdem XI für Nordirland und 1A für Kosovo. In UBL ist es cac:OriginCountry/cbc:IdentificationCode im Artikel, in CII ram:OriginTradeCountry/ram:ID. Ländercodes in Adressen prüft BR-CL-14 gegen dieselbe Liste.",
+   "causes": [
+    "Für das Vereinigte Königreich steht UK; der ISO-Code ist GB (XI für Nordirland).",
+    "Statt des Ländercodes GR steht EL, das Präfix griechischer USt-IdNrn.",
+    "Für Kosovo steht XK: Viele Systeme verwenden es, die offizielle Liste hat stattdessen 1A.",
+    "Es wurde ein dreistelliger Code (DEU) oder ein kleingeschriebener (de) verwendet."
+   ],
+   "fix": [
+    "Tragen Sie den zweistelligen ISO-3166-1-Code in Großbuchstaben ein: GB, GR, DE.",
+    "Für Kosovo schreiben Sie 1A, den einzigen Kosovo-Code, den die offiziellen Regeln annehmen.",
+    "Korrigieren Sie die Ländertabelle hinter den Artikelstammdaten, damit jede Position mit Ursprungsland stimmt."
+   ]
+  },
+  "fr": {
+   "title": "Pays d'origine de l'article hors ISO 3166-1",
+   "meaning": "Une ligne peut indiquer d'où vient son article (BT-159). Le pays doit être un code ISO 3166-1 à deux lettres en majuscules, comme DE, FR ou CN ; la liste des règles officielles comporte aussi XI pour l'Irlande du Nord et 1A pour le Kosovo. En UBL, c'est cac:OriginCountry/cbc:IdentificationCode dans l'article ; en CII, ram:OriginTradeCountry/ram:ID. Les codes pays des adresses sont contrôlés sur la même liste par BR-CL-14.",
+   "causes": [
+    "UK a été saisi pour le Royaume-Uni ; le code ISO est GB (XI pour l'Irlande du Nord).",
+    "EL, le préfixe des numéros de TVA grecs, a été saisi à la place du code pays GR.",
+    "XK a été saisi pour le Kosovo : beaucoup de systèmes l'utilisent, mais la liste officielle porte 1A.",
+    "Un code à trois lettres (DEU) ou en minuscules (de) a été utilisé."
+   ],
+   "fix": [
+    "Saisissez le code ISO 3166-1 à deux lettres en majuscules : GB, GR, DE.",
+    "Pour le Kosovo, saisissez 1A, le seul code du Kosovo que les règles officielles acceptent.",
+    "Corrigez la table des pays derrière les fiches articles, pour que chaque ligne qui indique une origine soit juste."
+   ]
+  },
+  "nl": {
+   "title": "Land van herkomst van het artikel is geen ISO 3166-1-code",
+   "meaning": "Een factuurregel kan aangeven waar haar artikel vandaan komt (BT-159). Het land moet een tweeletterige ISO 3166-1-code in hoofdletters zijn, zoals DE, FR of CN; de lijst van de officiële regels kent ook XI voor Noord-Ierland en 1A voor Kosovo. In UBL is het cac:OriginCountry/cbc:IdentificationCode in het artikel, in CII ram:OriginTradeCountry/ram:ID. Landcodes in adressen toetst BR-CL-14 aan dezelfde lijst.",
+   "causes": [
+    "Voor het Verenigd Koninkrijk staat UK; de ISO-code is GB (XI voor Noord-Ierland).",
+    "In plaats van de landcode GR staat EL, het voorvoegsel van Griekse btw-nummers.",
+    "Voor Kosovo staat XK: veel systemen gebruiken het, maar de officiële lijst heeft 1A.",
+    "Er is een drieletterige code (DEU) of een code in kleine letters (de) gebruikt."
+   ],
+   "fix": [
+    "Schrijf de tweeletterige ISO 3166-1-code in hoofdletters: GB, GR, DE.",
+    "Schrijf voor Kosovo 1A, de enige Kosovo-code die de officiële regels aanvaarden.",
+    "Corrigeer de landentabel achter de artikelgegevens, zodat elke regel met een land van herkomst klopt."
+   ]
+  },
+  "ubl": "<cac:OriginCountry>\n  <cbc:IdentificationCode>GB</cbc:IdentificationCode>\n</cac:OriginCountry>",
+  "cii": "<ram:OriginTradeCountry>\n  <ram:ID>GB</ram:ID>\n</ram:OriginTradeCountry>"
  },
  {
   "id": "BR-CL-16",
@@ -590,6 +846,195 @@
   "cii": "<ram:SpecifiedLineTradeSettlement>\n  <ram:ApplicableTradeTax>\n    <ram:TypeCode>VAT</ram:TypeCode>\n    <ram:CategoryCode>S</ram:CategoryCode>\n    <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n  </ram:ApplicableTradeTax>\n</ram:SpecifiedLineTradeSettlement>"
  },
  {
+  "id": "BR-CL-19",
+  "source": "en16931",
+  "terms": [],
+  "en": {
+   "title": "Allowance reason code is not a UNTDID 5189 code",
+   "meaning": "An allowance, on the whole invoice (BG-20) or on a line (BG-27), can carry a reason code (BT-98, BT-140). It must be one of the 19 codes EN 16931 takes from UNTDID 5189, for example 95 (discount), 100 (special rebate), 104 (standard) or 64 (special agreement). Charges use another list, UNTDID 7161 (BR-CL-20). The reason text (BT-97, BT-139) is free wording.",
+   "causes": [
+    "A charge code was put on an allowance: FC (freight service) or ZZZ (mutually defined) are in the charge list, not in the allowance list.",
+    "A word was written as the code (SKONTO), or the number has a leading zero (095).",
+    "The software marks a charge as an allowance (ChargeIndicator false), so a valid charge code is checked against the allowance list."
+   ],
+   "fix": [
+    "Use a code from the list, most often 95 for a discount, and put your own wording in the reason text.",
+    "If no code fits, leave the code out and give the reason text only: an allowance needs one of the two (BR-33 on the invoice, BR-42 on a line).",
+    "Check the charge indicator: false for an allowance, true for a charge."
+   ]
+  },
+  "de": {
+   "title": "Grundcode des Nachlasses ist kein UNTDID-5189-Code",
+   "meaning": "Ein Nachlass auf die ganze Rechnung (BG-20) oder auf eine Position (BG-27) kann einen Grundcode tragen (BT-98, BT-140). Er muss einer der 19 Codes sein, die EN 16931 aus UNTDID 5189 übernimmt, etwa 95 (Rabatt), 100 (Sonderrabatt), 104 (Standard) oder 64 (Sondervereinbarung). Zuschläge verwenden eine andere Liste, UNTDID 7161 (BR-CL-20). Der Grund als Text (BT-97, BT-139) ist frei formulierbar.",
+   "causes": [
+    "Auf einem Nachlass steht ein Zuschlagscode: FC (Fracht) oder ZZZ (vereinbart) stehen in der Zuschlagsliste, nicht in der Nachlassliste.",
+    "Als Code steht ein Wort (SKONTO), oder die Zahl hat eine führende Null (095).",
+    "Die Software kennzeichnet einen Zuschlag als Nachlass (ChargeIndicator false), sodass ein gültiger Zuschlagscode gegen die Nachlassliste geprüft wird."
+   ],
+   "fix": [
+    "Verwenden Sie einen Code aus der Liste, meist 95 für einen Rabatt, und schreiben Sie Ihre eigene Formulierung in den Grund als Text.",
+    "Passt kein Code, lassen Sie ihn weg und geben nur den Text an: Ein Nachlass braucht eines von beiden (BR-33 auf Rechnungsebene, BR-42 auf einer Position).",
+    "Prüfen Sie das Kennzeichen: false für einen Nachlass, true für einen Zuschlag."
+   ]
+  },
+  "fr": {
+   "title": "Code motif de la remise hors liste UNTDID 5189",
+   "meaning": "Une remise, sur toute la facture (BG-20) ou sur une ligne (BG-27), peut porter un code motif (BT-98, BT-140). Ce doit être l'un des 19 codes que l'EN 16931 reprend de l'UNTDID 5189, par exemple 95 (remise), 100 (rabais spécial), 104 (standard) ou 64 (accord spécial). Les frais utilisent une autre liste, l'UNTDID 7161 (BR-CL-20). Le motif en texte (BT-97, BT-139) est libre.",
+   "causes": [
+    "Un code de frais a été mis sur une remise : FC (fret) ou ZZZ (convenu entre les parties) sont dans la liste des frais, pas dans celle des remises.",
+    "Un mot a été saisi comme code (ESCOMPTE), ou le nombre a un zéro de tête (095).",
+    "Le logiciel marque des frais comme une remise (ChargeIndicator false), si bien qu'un code de frais valide est contrôlé sur la liste des remises."
+   ],
+   "fix": [
+    "Utilisez un code de la liste, le plus souvent 95 pour une remise, et mettez votre propre formulation dans le motif en texte.",
+    "Si aucun code ne convient, supprimez-le et donnez seulement le texte : une remise exige l'un des deux (BR-33 sur la facture, BR-42 sur une ligne).",
+    "Vérifiez l'indicateur : false pour une remise, true pour des frais."
+   ]
+  },
+  "nl": {
+   "title": "Redencode van de korting is geen UNTDID 5189-code",
+   "meaning": "Een korting op de hele factuur (BG-20) of op een regel (BG-27) kan een redencode dragen (BT-98, BT-140). Die moet een van de 19 codes zijn die EN 16931 uit UNTDID 5189 overneemt, bijvoorbeeld 95 (korting), 100 (speciale rabat), 104 (standaard) of 64 (speciale afspraak). Toeslagen gebruiken een andere lijst, UNTDID 7161 (BR-CL-20). De reden als tekst (BT-97, BT-139) is vrij.",
+   "causes": [
+    "Op een korting staat een toeslagcode: FC (vracht) of ZZZ (onderling overeengekomen) staan in de toeslaglijst, niet in de kortingslijst.",
+    "Als code staat een woord (KORTING), of het getal heeft een voorloopnul (095).",
+    "De software markeert een toeslag als korting (ChargeIndicator false), zodat een geldige toeslagcode aan de kortingslijst wordt getoetst."
+   ],
+   "fix": [
+    "Gebruik een code uit de lijst, meestal 95 voor een korting, en zet uw eigen omschrijving in de reden als tekst.",
+    "Past geen code, laat hem dan weg en geef alleen de tekst: een korting heeft een van beide nodig (BR-33 op de factuur, BR-42 op een regel).",
+    "Controleer de indicator: false voor een korting, true voor een toeslag."
+   ]
+  },
+  "ubl": "<cac:AllowanceCharge>\n  <cbc:ChargeIndicator>false</cbc:ChargeIndicator>\n  <cbc:AllowanceChargeReasonCode>95</cbc:AllowanceChargeReasonCode>\n  <cbc:AllowanceChargeReason>Discount</cbc:AllowanceChargeReason>\n  <cbc:Amount currencyID=\"EUR\">10.00</cbc:Amount>\n  <cac:TaxCategory>\n    <cbc:ID>S</cbc:ID>\n    <cbc:Percent>19</cbc:Percent>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:AllowanceCharge>",
+  "cii": "<ram:SpecifiedTradeAllowanceCharge>\n  <ram:ChargeIndicator><udt:Indicator>false</udt:Indicator></ram:ChargeIndicator>\n  <ram:ActualAmount>10.00</ram:ActualAmount>\n  <ram:ReasonCode>95</ram:ReasonCode>\n  <ram:Reason>Discount</ram:Reason>\n  <ram:CategoryTradeTax>\n    <ram:TypeCode>VAT</ram:TypeCode>\n    <ram:CategoryCode>S</ram:CategoryCode>\n    <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n  </ram:CategoryTradeTax>\n</ram:SpecifiedTradeAllowanceCharge>"
+ },
+ {
+  "id": "BR-CL-20",
+  "source": "en16931",
+  "terms": [],
+  "en": {
+   "title": "Charge reason code is not a UNTDID 7161 code",
+   "meaning": "A charge, on the whole invoice (BG-21) or on a line (BG-28), can carry a reason code (BT-105, BT-145). It must be a code from the UNTDID 7161 list that EN 16931 uses, in capitals, for example FC (freight service), SAA (shipping and handling), PC (packing), ABL (additional packaging) or ZZZ (mutually defined). Allowances use another list, UNTDID 5189 (BR-CL-19). The reason text (BT-104, BT-144) is free wording.",
+   "causes": [
+    "An allowance code was put on a charge, such as 95 (discount): numeric codes belong to the allowance list.",
+    "The code is in lower case (fc).",
+    "A code the software invented, or a word such as FRACHT, was written as the code."
+   ],
+   "fix": [
+    "Use the UNTDID 7161 code that names the charge, in capitals, and put your own wording in the reason text.",
+    "If no specific code fits, use ZZZ or leave the code out and give the reason text only: a charge needs one of the two (BR-38 on the invoice, BR-44 on a line).",
+    "Check the charge indicator: true for a charge, false for an allowance."
+   ]
+  },
+  "de": {
+   "title": "Grundcode des Zuschlags ist kein UNTDID-7161-Code",
+   "meaning": "Ein Zuschlag auf die ganze Rechnung (BG-21) oder auf eine Position (BG-28) kann einen Grundcode tragen (BT-105, BT-145). Er muss ein Code aus der Liste UNTDID 7161 sein, die EN 16931 verwendet, in Großbuchstaben, etwa FC (Fracht), SAA (Versand und Handling), PC (Verpackung), ABL (zusätzliche Verpackung) oder ZZZ (vereinbart). Nachlässe verwenden eine andere Liste, UNTDID 5189 (BR-CL-19). Der Grund als Text (BT-104, BT-144) ist frei formulierbar.",
+   "causes": [
+    "Auf einem Zuschlag steht ein Nachlasscode wie 95 (Rabatt): Zahlencodes gehören zur Nachlassliste.",
+    "Der Code ist kleingeschrieben (fc).",
+    "Als Code steht ein von der Software erfundener Code oder ein Wort wie FRACHT."
+   ],
+   "fix": [
+    "Verwenden Sie den UNTDID-7161-Code für den Zuschlag in Großbuchstaben und schreiben Sie Ihre eigene Formulierung in den Grund als Text.",
+    "Passt kein bestimmter Code, verwenden Sie ZZZ oder lassen den Code weg und geben nur den Text an: Ein Zuschlag braucht eines von beiden (BR-38 auf Rechnungsebene, BR-44 auf einer Position).",
+    "Prüfen Sie das Kennzeichen: true für einen Zuschlag, false für einen Nachlass."
+   ]
+  },
+  "fr": {
+   "title": "Code motif des frais hors liste UNTDID 7161",
+   "meaning": "Des frais, sur toute la facture (BG-21) ou sur une ligne (BG-28), peuvent porter un code motif (BT-105, BT-145). Ce doit être un code de la liste UNTDID 7161 retenue par l'EN 16931, en majuscules, par exemple FC (fret), SAA (expédition et manutention), PC (emballage), ABL (emballage supplémentaire) ou ZZZ (convenu entre les parties). Les remises utilisent une autre liste, l'UNTDID 5189 (BR-CL-19). Le motif en texte (BT-104, BT-144) est libre.",
+   "causes": [
+    "Un code de remise a été mis sur des frais, comme 95 (remise) : les codes numériques appartiennent à la liste des remises.",
+    "Le code est en minuscules (fc).",
+    "Un code inventé par le logiciel, ou un mot comme FRET, a été saisi comme code."
+   ],
+   "fix": [
+    "Utilisez en majuscules le code UNTDID 7161 qui désigne les frais, et mettez votre propre formulation dans le motif en texte.",
+    "Si aucun code précis ne convient, utilisez ZZZ ou supprimez le code et donnez seulement le texte : des frais exigent l'un des deux (BR-38 sur la facture, BR-44 sur une ligne).",
+    "Vérifiez l'indicateur : true pour des frais, false pour une remise."
+   ]
+  },
+  "nl": {
+   "title": "Redencode van de toeslag is geen UNTDID 7161-code",
+   "meaning": "Een toeslag op de hele factuur (BG-21) of op een regel (BG-28) kan een redencode dragen (BT-105, BT-145). Die moet een code zijn uit de UNTDID 7161-lijst die EN 16931 gebruikt, in hoofdletters, bijvoorbeeld FC (vracht), SAA (verzending en behandeling), PC (verpakking), ABL (extra verpakking) of ZZZ (onderling overeengekomen). Kortingen gebruiken een andere lijst, UNTDID 5189 (BR-CL-19). De reden als tekst (BT-104, BT-144) is vrij.",
+   "causes": [
+    "Op een toeslag staat een kortingscode zoals 95 (korting): numerieke codes horen bij de kortingslijst.",
+    "De code is in kleine letters geschreven (fc).",
+    "Als code staat een door de software verzonnen code of een woord zoals VRACHT."
+   ],
+   "fix": [
+    "Gebruik de UNTDID 7161-code voor de toeslag in hoofdletters en zet uw eigen omschrijving in de reden als tekst.",
+    "Past geen specifieke code, gebruik dan ZZZ of laat de code weg en geef alleen de tekst: een toeslag heeft een van beide nodig (BR-38 op de factuur, BR-44 op een regel).",
+    "Controleer de indicator: true voor een toeslag, false voor een korting."
+   ]
+  },
+  "ubl": "<cac:AllowanceCharge>\n  <cbc:ChargeIndicator>true</cbc:ChargeIndicator>\n  <cbc:AllowanceChargeReasonCode>FC</cbc:AllowanceChargeReasonCode>\n  <cbc:AllowanceChargeReason>Freight</cbc:AllowanceChargeReason>\n  <cbc:Amount currencyID=\"EUR\">10.00</cbc:Amount>\n  <cac:TaxCategory>\n    <cbc:ID>S</cbc:ID>\n    <cbc:Percent>19</cbc:Percent>\n    <cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme>\n  </cac:TaxCategory>\n</cac:AllowanceCharge>",
+  "cii": "<ram:SpecifiedTradeAllowanceCharge>\n  <ram:ChargeIndicator><udt:Indicator>true</udt:Indicator></ram:ChargeIndicator>\n  <ram:ActualAmount>10.00</ram:ActualAmount>\n  <ram:ReasonCode>FC</ram:ReasonCode>\n  <ram:Reason>Freight</ram:Reason>\n  <ram:CategoryTradeTax>\n    <ram:TypeCode>VAT</ram:TypeCode>\n    <ram:CategoryCode>S</ram:CategoryCode>\n    <ram:RateApplicablePercent>19</ram:RateApplicablePercent>\n  </ram:CategoryTradeTax>\n</ram:SpecifiedTradeAllowanceCharge>"
+ },
+ {
+  "id": "BR-CL-21",
+  "source": "en16931",
+  "terms": [],
+  "en": {
+   "title": "Item standard identifier scheme is not an ISO 6523 code",
+   "meaning": "An item's standard identifier (BT-157), most often a GTIN (the EAN barcode number), must name its scheme (BT-157-1, required by BR-64) with a four-digit ISO/IEC 6523 ICD code: 0160 for a GTIN. In UBL it is the schemeID of cac:StandardItemIdentification/cbc:ID; in CII the schemeID of ram:GlobalID in the product. The rule only checks that the code is on the list, not that it fits the number.",
+   "causes": [
+    "The scheme was written as a name, GTIN or EAN, instead of 0160.",
+    "The leading zero was dropped (160).",
+    "A Peppol endpoint code such as 9930 was used; codes in the 99xx range are not on the ICD list."
+   ],
+   "fix": [
+    "For a GTIN write schemeID=\"0160\".",
+    "For another standard use its four-digit ICD code with the leading zeros; the seller's own article number belongs in the seller's item identifier (BT-155), which takes no scheme.",
+    "Fix the product export in the invoicing or ERP software, so every line carries the code."
+   ]
+  },
+  "de": {
+   "title": "Schema der Standardkennung des Artikels ist kein ISO-6523-Code",
+   "meaning": "Die Standardkennung eines Artikels (BT-157), meist eine GTIN (die EAN-Strichcodenummer), muss ihr Schema nennen (BT-157-1, von BR-64 verlangt), mit einem vierstelligen ICD-Code nach ISO/IEC 6523: 0160 für eine GTIN. In UBL ist es die schemeID von cac:StandardItemIdentification/cbc:ID, in CII die schemeID von ram:GlobalID im Produkt. Die Regel prüft nur, ob der Code in der Liste steht, nicht, ob er zur Nummer passt.",
+   "causes": [
+    "Als Schema steht ein Name, GTIN oder EAN, statt 0160.",
+    "Die führende Null fehlt (160).",
+    "Es wurde ein Peppol-Endpunktcode wie 9930 verwendet; Codes im Bereich 99xx stehen nicht in der ICD-Liste."
+   ],
+   "fix": [
+    "Für eine GTIN tragen Sie schemeID=\"0160\" ein.",
+    "Für einen anderen Standard verwenden Sie dessen vierstelligen ICD-Code mit führenden Nullen; die eigene Artikelnummer des Verkäufers gehört in die Artikelkennung des Verkäufers (BT-155), die kein Schema hat.",
+    "Korrigieren Sie den Artikelexport in der Rechnungs- oder ERP-Software, damit jede Position den Code trägt."
+   ]
+  },
+  "fr": {
+   "title": "Schéma de l'identifiant normalisé de l'article hors ISO 6523",
+   "meaning": "L'identifiant normalisé d'un article (BT-157), le plus souvent un GTIN (le numéro du code-barres EAN), doit indiquer son schéma (BT-157-1, exigé par BR-64) par un code ICD ISO/IEC 6523 à quatre chiffres : 0160 pour un GTIN. En UBL, c'est le schemeID de cac:StandardItemIdentification/cbc:ID ; en CII, le schemeID de ram:GlobalID dans le produit. La règle vérifie seulement que le code figure dans la liste, pas qu'il convient au numéro.",
+   "causes": [
+    "Le schéma a été saisi comme un nom, GTIN ou EAN, au lieu de 0160.",
+    "Le zéro de tête a disparu (160).",
+    "Un code de point d'accès Peppol comme 9930 a été utilisé ; les codes de la plage 99xx ne figurent pas dans la liste ICD."
+   ],
+   "fix": [
+    "Pour un GTIN, saisissez schemeID=\"0160\".",
+    "Pour une autre norme, utilisez son code ICD à quatre chiffres avec les zéros de tête ; la référence article propre au vendeur va dans l'identifiant article du vendeur (BT-155), qui n'a pas de schéma.",
+    "Corrigez l'export des articles dans le logiciel de facturation ou l'ERP, pour que chaque ligne porte le code."
+   ]
+  },
+  "nl": {
+   "title": "Schema van de standaardidentificatie van het artikel is geen ISO 6523-code",
+   "meaning": "De standaardidentificatie van een artikel (BT-157), meestal een GTIN (het EAN-barcodenummer), moet haar schema noemen (BT-157-1, vereist door BR-64) met een viercijferige ICD-code volgens ISO/IEC 6523: 0160 voor een GTIN. In UBL is het de schemeID van cac:StandardItemIdentification/cbc:ID, in CII de schemeID van ram:GlobalID in het product. De regel controleert alleen of de code op de lijst staat, niet of hij bij het nummer past.",
+   "causes": [
+    "Als schema staat een naam, GTIN of EAN, in plaats van 0160.",
+    "De voorloopnul ontbreekt (160).",
+    "Er is een Peppol-endpointcode zoals 9930 gebruikt; codes in de reeks 99xx staan niet op de ICD-lijst."
+   ],
+   "fix": [
+    "Schrijf voor een GTIN schemeID=\"0160\".",
+    "Gebruik voor een andere standaard de viercijferige ICD-code met voorloopnullen; het eigen artikelnummer van de verkoper hoort in de artikelidentificatie van de verkoper (BT-155), die geen schema heeft.",
+    "Corrigeer de artikelexport in de factuur- of ERP-software, zodat elke regel de code draagt."
+   ]
+  },
+  "ubl": "<cac:StandardItemIdentification>\n  <cbc:ID schemeID=\"0160\">4006381333931</cbc:ID>\n</cac:StandardItemIdentification>",
+  "cii": "<ram:GlobalID schemeID=\"0160\">4006381333931</ram:GlobalID>"
+ },
+ {
   "id": "BR-CL-22",
   "source": "en16931",
   "terms": [
@@ -784,5 +1229,68 @@
   },
   "ubl": "<cac:AccountingCustomerParty>\n  <cac:Party>\n    <cbc:EndpointID schemeID=\"0204\">04011000-12345-34</cbc:EndpointID>\n  </cac:Party>\n</cac:AccountingCustomerParty>",
   "cii": "<ram:BuyerTradeParty>\n  <ram:Name>Example Buyer GmbH</ram:Name>\n  <ram:URIUniversalCommunication>\n    <ram:URIID schemeID=\"0204\">04011000-12345-34</ram:URIID>\n  </ram:URIUniversalCommunication>\n</ram:BuyerTradeParty>"
+ },
+ {
+  "id": "BR-CL-26",
+  "source": "en16931",
+  "terms": [],
+  "en": {
+   "title": "Delivery location scheme is not an ISO 6523 code",
+   "meaning": "The deliver-to location identifier (BT-71), for example the GLN of a warehouse or a shop, can name its scheme (BT-71-1). If it does, the scheme must be a four-digit ISO/IEC 6523 ICD code, such as 0088 for a GLN. In UBL it is the schemeID of cac:Delivery/cac:DeliveryLocation/cbc:ID; in CII the schemeID of ram:GlobalID in ram:ShipToTradeParty. The rule only checks that the code is on the list, not that it fits the number.",
+   "causes": [
+    "The scheme was written as a name (GLN) instead of 0088.",
+    "The leading zeros were dropped (88).",
+    "A Peppol endpoint code such as 9930 was used; codes in the 99xx range are not on the ICD list."
+   ],
+   "fix": [
+    "For a GLN write schemeID=\"0088\".",
+    "If the identifier is the buyer's own location number with no standard scheme, leave schemeID out: the rule only checks a scheme that is there.",
+    "Fix the delivery address data in the invoicing software, so the next invoice is right too."
+   ]
+  },
+  "de": {
+   "title": "Schema der Lieferortkennung ist kein ISO-6523-Code",
+   "meaning": "Die Kennung des Lieferorts (BT-71), etwa die GLN eines Lagers oder einer Filiale, kann ihr Schema nennen (BT-71-1). Tut sie es, muss das Schema ein vierstelliger ICD-Code nach ISO/IEC 6523 sein, etwa 0088 für eine GLN. In UBL ist es die schemeID von cac:Delivery/cac:DeliveryLocation/cbc:ID, in CII die schemeID von ram:GlobalID in ram:ShipToTradeParty. Die Regel prüft nur, ob der Code in der Liste steht, nicht, ob er zur Nummer passt.",
+   "causes": [
+    "Als Schema steht ein Name (GLN) statt 0088.",
+    "Die führenden Nullen fehlen (88).",
+    "Es wurde ein Peppol-Endpunktcode wie 9930 verwendet; Codes im Bereich 99xx stehen nicht in der ICD-Liste."
+   ],
+   "fix": [
+    "Für eine GLN tragen Sie schemeID=\"0088\" ein.",
+    "Ist die Kennung eine eigene Lieferortnummer des Käufers ohne Standardschema, lassen Sie schemeID weg: Die Regel prüft nur ein vorhandenes Schema.",
+    "Korrigieren Sie die Lieferadressdaten in der Rechnungssoftware, damit auch die nächste Rechnung stimmt."
+   ]
+  },
+  "fr": {
+   "title": "Schéma de l'identifiant du lieu de livraison hors ISO 6523",
+   "meaning": "L'identifiant du lieu de livraison (BT-71), par exemple le GLN d'un entrepôt ou d'un magasin, peut indiquer son schéma (BT-71-1). S'il le fait, le schéma doit être un code ICD ISO/IEC 6523 à quatre chiffres, comme 0088 pour un GLN. En UBL, c'est le schemeID de cac:Delivery/cac:DeliveryLocation/cbc:ID ; en CII, le schemeID de ram:GlobalID dans ram:ShipToTradeParty. La règle vérifie seulement que le code figure dans la liste, pas qu'il convient au numéro.",
+   "causes": [
+    "Le schéma a été saisi comme un nom (GLN) au lieu de 0088.",
+    "Les zéros de tête ont disparu (88).",
+    "Un code de point d'accès Peppol comme 9930 a été utilisé ; les codes de la plage 99xx ne figurent pas dans la liste ICD."
+   ],
+   "fix": [
+    "Pour un GLN, saisissez schemeID=\"0088\".",
+    "Si l'identifiant est un numéro de site propre à l'acheteur sans schéma normalisé, supprimez schemeID : la règle ne contrôle qu'un schéma présent.",
+    "Corrigez les données d'adresse de livraison dans le logiciel de facturation, pour que la prochaine facture soit juste."
+   ]
+  },
+  "nl": {
+   "title": "Schema van de identificatie van de afleverlocatie is geen ISO 6523-code",
+   "meaning": "De identificatie van de afleverlocatie (BT-71), bijvoorbeeld de GLN van een magazijn of een winkel, kan haar schema noemen (BT-71-1). Doet ze dat, dan moet het schema een viercijferige ICD-code volgens ISO/IEC 6523 zijn, zoals 0088 voor een GLN. In UBL is het de schemeID van cac:Delivery/cac:DeliveryLocation/cbc:ID, in CII de schemeID van ram:GlobalID in ram:ShipToTradeParty. De regel controleert alleen of de code op de lijst staat, niet of hij bij het nummer past.",
+   "causes": [
+    "Als schema staat een naam (GLN) in plaats van 0088.",
+    "De voorloopnullen ontbreken (88).",
+    "Er is een Peppol-endpointcode zoals 9930 gebruikt; codes in de reeks 99xx staan niet op de ICD-lijst."
+   ],
+   "fix": [
+    "Schrijf voor een GLN schemeID=\"0088\".",
+    "Is de identificatie een eigen locatienummer van de koper zonder standaardschema, laat schemeID dan weg: de regel controleert alleen een schema dat er staat.",
+    "Corrigeer de afleveradresgegevens in de factuursoftware, zodat ook de volgende factuur klopt."
+   ]
+  },
+  "ubl": "<cac:Delivery>\n  <cac:DeliveryLocation>\n    <cbc:ID schemeID=\"0088\">4012345000009</cbc:ID>\n  </cac:DeliveryLocation>\n</cac:Delivery>",
+  "cii": "<ram:ShipToTradeParty>\n  <ram:GlobalID schemeID=\"0088\">4012345000009</ram:GlobalID>\n</ram:ShipToTradeParty>"
  }
 ]

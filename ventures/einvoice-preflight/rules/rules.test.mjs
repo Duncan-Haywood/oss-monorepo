@@ -759,7 +759,7 @@ test("code-list pages' claims hold under the official EN 16931 rules", { skip: e
   const cii = fs.readFileSync(new URL("../examples/cii-invoice.xml", import.meta.url), "utf8");
   const hits = async (xml) => [...new Set((await runPlain(xml)).findings.map((f) => f.rule))].sort();
   const expect = async (xml, ids, label) => assert.deepEqual(await hits(xml), [...ids].sort(), label);
-  assert.deepEqual(rules.filter((r) => r.file === "en16931-cl.json").map((r) => r.id).sort(), ["BR-CL-03", "BR-CL-04", "BR-CL-05", "BR-CL-06", "BR-CL-10", "BR-CL-11", "BR-CL-16", "BR-CL-17", "BR-CL-18", "BR-CL-22", "BR-CL-24", "BR-CL-25"]);
+  assert.deepEqual(rules.filter((r) => r.file === "en16931-cl.json").map((r) => r.id).sort(), ["BR-CL-03", "BR-CL-04", "BR-CL-05", "BR-CL-06", "BR-CL-07", "BR-CL-08", "BR-CL-10", "BR-CL-11", "BR-CL-13", "BR-CL-15", "BR-CL-16", "BR-CL-17", "BR-CL-18", "BR-CL-19", "BR-CL-20", "BR-CL-21", "BR-CL-22", "BR-CL-24", "BR-CL-25", "BR-CL-26"]);
   const top = (x) => ubl.replace("<cac:AccountingSupplierParty>", `${x}\n  <cac:AccountingSupplierParty>`);
   const after = (anchor) => (x) => ubl.replace(anchor, `${anchor}${x}`);
   const buyer = after('<cbc:EndpointID schemeID="0088">4098765000003</cbc:EndpointID>');
@@ -807,6 +807,64 @@ test("code-list pages' claims hold under the official EN 16931 rules", { skip: e
   await expect(ep("EM", "ap@example.com"), [], "BR-CL-25 EM");
   await expect(ep("0204", "04011000-12345-34"), [], "BR-CL-25 0204");
   for (const [s, v] of [["em", "ap@example.com"], ["DE:VAT", "DE123456789"]]) await expect(ep(s, v), ["BR-CL-25"], `BR-CL-25 ${s}`);
+  // Part 2 (2026-12-05, br-cl-pages-part-2): BR-CL-07, -08, -13, -15, -19, -20, -21, -26.
+  const item = (x) => ubl.replace("<cbc:Name>Consulting</cbc:Name>", `<cbc:Name>Consulting</cbc:Name>${x}`);
+  const ciiProduct = (x) => cii.replace("<ram:Name>Software integration hours</ram:Name>", `<ram:Name>Software integration hours</ram:Name>${x}`);
+  // BR-CL-07: AEP and ZZZ pass, PO, CPV and lower case fail, no scheme passes; CII the same.
+  const obj = (s) => top(`<cac:AdditionalDocumentReference><cbc:ID${s === null ? "" : ` schemeID="${s}"`}>PRJ-2026-17</cbc:ID><cbc:DocumentTypeCode>130</cbc:DocumentTypeCode></cac:AdditionalDocumentReference>`);
+  for (const s of ["AEP", "AWV", "ZZZ", null]) await expect(obj(s), [], `BR-CL-07 ${s}`);
+  for (const s of ["PO", "CPV", "aep"]) await expect(obj(s), ["BR-CL-07"], `BR-CL-07 ${s}`);
+  await expect(top(byId.get("BR-CL-07").ubl), [], "BR-CL-07 snippet");
+  const ciiRef = (x) => cii.replace("</ram:BuyerTradeParty>", `</ram:BuyerTradeParty>${x}`);
+  await expect(ciiRef(byId.get("BR-CL-07").cii), [], "BR-CL-07 CII snippet");
+  await expect(ciiRef(byId.get("BR-CL-07").cii.replace(">AEP<", ">PO<")), ["BR-CL-07"], "BR-CL-07 CII PO");
+  // BR-CL-08: UBL reads the first two # anywhere in the note, and only three characters between them.
+  const note = (x) => ubl.replace("<cbc:DocumentCurrencyCode>", `<cbc:Note>${x}</cbc:Note>\n  <cbc:DocumentCurrencyCode>`);
+  for (const x of ["#AAI#Delivery to gate 3.", "#REG#Text", "#AAIX#Text", "No subject"]) await expect(note(x), [], `BR-CL-08 ${x}`);
+  for (const x of ["#XYZ#Text", "#aai#Text", "Batch #A1B# delivered"]) await expect(note(x), ["BR-CL-08"], `BR-CL-08 ${x}`);
+  const ciiNote = (x) => cii.replace("</ram:IssueDateTime>", `</ram:IssueDateTime>${x}`);
+  await expect(ciiNote(byId.get("BR-CL-08").cii), [], "BR-CL-08 CII snippet");
+  for (const c of ["XYZ", "aai"]) await expect(ciiNote(byId.get("BR-CL-08").cii.replace(">AAI<", `>${c}<`)), ["BR-CL-08"], `BR-CL-08 CII ${c}`);
+  // BR-CL-13: codes pass, common names and lower case fail; both snippets pass.
+  const cls = (l) => item(`<cac:CommodityClassification><cbc:ItemClassificationCode listID="${l}">72224000-1</cbc:ItemClassificationCode></cac:CommodityClassification>`);
+  for (const l of ["STI", "HS", "TST", "ZZZ"]) await expect(cls(l), [], `BR-CL-13 ${l}`);
+  for (const l of ["CPV", "UNSPSC", "sti"]) await expect(cls(l), ["BR-CL-13"], `BR-CL-13 ${l}`);
+  await expect(item(byId.get("BR-CL-13").ubl), [], "BR-CL-13 snippet");
+  await expect(ciiProduct(byId.get("BR-CL-13").cii), [], "BR-CL-13 CII snippet");
+  await expect(ciiProduct(byId.get("BR-CL-13").cii.replace('"STI"', '"CPV"')), ["BR-CL-13"], "BR-CL-13 CII CPV");
+  // BR-CL-15: XI and 1A pass; UK, EL, XK, DEU and de fail.
+  const origin = (c) => item(`<cac:OriginCountry><cbc:IdentificationCode>${c}</cbc:IdentificationCode></cac:OriginCountry>`);
+  for (const c of ["GB", "GR", "XI", "1A"]) await expect(origin(c), [], `BR-CL-15 ${c}`);
+  for (const c of ["UK", "EL", "XK", "DEU", "de"]) await expect(origin(c), ["BR-CL-15"], `BR-CL-15 ${c}`);
+  await expect(item(byId.get("BR-CL-15").ubl), [], "BR-CL-15 snippet");
+  await expect(ciiProduct(byId.get("BR-CL-15").cii), [], "BR-CL-15 CII snippet");
+  await expect(ciiProduct(byId.get("BR-CL-15").cii.replace(">GB<", ">UK<")), ["BR-CL-15"], "BR-CL-15 CII UK");
+  // BR-CL-19/20: a zero-amount allowance or charge leaves the sums alone. ZZZ is a charge code only;
+  // 95 an allowance code only; no code at all passes both (the reason text carries it).
+  const ac = (ind, code) => ubl.replace("<cac:TaxTotal>", `<cac:AllowanceCharge><cbc:ChargeIndicator>${ind}</cbc:ChargeIndicator>${code === null ? "" : `<cbc:AllowanceChargeReasonCode>${code}</cbc:AllowanceChargeReasonCode>`}<cbc:AllowanceChargeReason>Text</cbc:AllowanceChargeReason><cbc:Amount currencyID="EUR">0.00</cbc:Amount><cac:TaxCategory><cbc:ID>S</cbc:ID><cbc:Percent>19</cbc:Percent><cac:TaxScheme><cbc:ID>VAT</cbc:ID></cac:TaxScheme></cac:TaxCategory></cac:AllowanceCharge>\n  <cac:TaxTotal>`);
+  for (const c of ["95", "100", "64", null]) await expect(ac("false", c), [], `BR-CL-19 ${c}`);
+  for (const c of ["FC", "ZZZ", "SKONTO", "095"]) await expect(ac("false", c), ["BR-CL-19"], `BR-CL-19 ${c}`);
+  for (const c of ["FC", "SAA", "ZZZ", null]) await expect(ac("true", c), [], `BR-CL-20 ${c}`);
+  for (const c of ["95", "fc", "FRACHT"]) await expect(ac("true", c), ["BR-CL-20"], `BR-CL-20 ${c}`);
+  for (const id of ["BR-CL-19", "BR-CL-20"]) {
+    const snip = byId.get(id).ubl.replace(">10.00<", ">0.00<");
+    await expect(ubl.replace("<cac:TaxTotal>", `${snip}\n  <cac:TaxTotal>`), [], `${id} snippet`);
+  }
+  // BR-CL-21: 0160 passes and so does 0088 (only the list is checked); names, 160 and 9930 fail.
+  const std = (s) => item(`<cac:StandardItemIdentification><cbc:ID schemeID="${s}">4006381333931</cbc:ID></cac:StandardItemIdentification>`);
+  for (const s of ["0160", "0088"]) await expect(std(s), [], `BR-CL-21 ${s}`);
+  for (const s of ["GTIN", "EAN", "160", "9930"]) await expect(std(s), ["BR-CL-21"], `BR-CL-21 ${s}`);
+  await expect(item(byId.get("BR-CL-21").ubl), [], "BR-CL-21 snippet");
+  await expect(cii.replace("<ram:SpecifiedTradeProduct>", `<ram:SpecifiedTradeProduct>${byId.get("BR-CL-21").cii}`), [], "BR-CL-21 CII snippet");
+  await expect(cii.replace("<ram:SpecifiedTradeProduct>", `<ram:SpecifiedTradeProduct>${byId.get("BR-CL-21").cii.replace('"0160"', '"GTIN"')}`), ["BR-CL-21"], "BR-CL-21 CII GTIN");
+  // BR-CL-26: 0088 passes, no scheme passes; GLN, 88 and 9930 fail.
+  const loc = (s) => ubl.replace("<cac:PaymentMeans>", `<cac:Delivery><cac:DeliveryLocation><cbc:ID${s === null ? "" : ` schemeID="${s}"`}>4012345000009</cbc:ID></cac:DeliveryLocation></cac:Delivery>\n  <cac:PaymentMeans>`);
+  for (const s of ["0088", null]) await expect(loc(s), [], `BR-CL-26 ${s}`);
+  for (const s of ["GLN", "88", "9930"]) await expect(loc(s), ["BR-CL-26"], `BR-CL-26 ${s}`);
+  await expect(ubl.replace("<cac:PaymentMeans>", `${byId.get("BR-CL-26").ubl}\n  <cac:PaymentMeans>`), [], "BR-CL-26 snippet");
+  const shipTo = (x) => cii.replace("<ram:ApplicableHeaderTradeDelivery/>", `<ram:ApplicableHeaderTradeDelivery>${x}</ram:ApplicableHeaderTradeDelivery>`);
+  await expect(shipTo(byId.get("BR-CL-26").cii), [], "BR-CL-26 CII snippet");
+  await expect(shipTo(byId.get("BR-CL-26").cii.replace('"0088"', '"GLN"')), ["BR-CL-26"], "BR-CL-26 CII GLN");
 });
 
 test("Peppol Netherlands (NL-R) pages' claims hold under the official Peppol rules", { skip: engine }, async () => {

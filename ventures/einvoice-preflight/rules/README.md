@@ -55,6 +55,21 @@ BR-CL-20; a scheme written as a word ("GTIN", "CPV") fails BR-CL-21 or BR-CL-13 
 BR-65; and plain EN 16931 does not check that a line's net amount was reduced by its discount (Peppol's
 R120 does).
 
+Code lists, part 2 (added 2026-12-05, `data/en16931-cl.json`, all four languages): BR-CL-07 (the
+invoiced object's scheme, UNTDID 1153), BR-CL-08 (a note's subject code, UNTDID 4451), BR-CL-13 (an
+item classification's list, UNTDID 7143), BR-CL-15 (an item's country of origin), BR-CL-19 and -20
+(allowance and charge reason codes, UNTDID 5189 and 7161), BR-CL-21 (an item's standard identifier
+scheme) and BR-CL-26 (the delivery location's scheme), 20 code-list rules in all. The code names on
+the pages were read from OpenPeppol's code list pages, whose lists match the rules' own exactly. The
+code-list test in `rules.test.mjs` changes the two example invoices and checks each page's claim under
+the official rules. What it found that the messages leave out: in UBL, BR-CL-08 reads the first two `#`
+signs anywhere in a note, so a batch written `#A1B#` in the middle of the text fails, and a
+four-letter code between them is not checked at all; ZZZ is a valid charge reason but not an
+allowance reason; Kosovo's widely used XK fails BR-CL-15, while 1A (and XI for Northern Ireland)
+passes, as UK and EL fail; BR-CL-21 and -26 check only that the scheme is on the ISO 6523 list,
+so 0088 (a GLN) passes as an item's scheme; and a missing scheme passes BR-CL-07 and -26 (BR-64 still
+requires one for an item's standard identifier).
+
 Peppol Netherlands (added 2026-12-01, `data/peppol-nl.json`, all four languages): NL-R-001 to
 NL-R-009, the rules OpenPeppol runs for a seller with a Dutch address (credit note's invoice
 reference, seller, buyer and tax representative addresses, KVK or OIN legal identifiers, payment
