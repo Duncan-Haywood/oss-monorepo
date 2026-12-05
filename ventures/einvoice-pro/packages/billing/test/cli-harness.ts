@@ -43,3 +43,27 @@ export function run(
   );
   return { code: r.status, out: r.stdout, err: r.stderr };
 }
+
+/**
+ * A fetch stub that acts like an empty Paddle catalog that accepts writes: lists answer no items,
+ * a probe's empty-body POST answers 400 (permission passed), and a real create echoes its body back
+ * as an active item. With `dropPriceTags`, created prices come back without custom_data, so the
+ * sync cannot find their ids afterwards (a Paddle account that loses the tags).
+ */
+export function catalogStub(opts: { dropPriceTags?: boolean } = {}): string {
+  const src = `let n = 0;
+  globalThis.fetch = async (input, init = {}) => {
+    const path = new URL(String(input instanceof Request ? input.url : input)).pathname;
+    const method = init.method ?? "GET";
+    const json = (status, body) => new Response(JSON.stringify(body), {
+      status, headers: { "content-type": "application/json" } });
+    if (method === "GET") return json(200, { data: [], meta: { pagination: { has_more: false } } });
+    if (init.body === "{}") return json(400, { error: { code: "bad_request", detail: "stub" } });
+    const body = JSON.parse(String(init.body));
+    const id = (path === "/products" ? "pro_" : "pri_") + String(++n).padStart(4, "0");
+    const item = { ...body, id, status: "active" };
+    if (path === "/prices" && ${opts.dropPriceTags ? "true" : "false"}) item.custom_data = null;
+    return json(201, { data: item });
+  };`;
+  return `data:text/javascript,${encodeURIComponent(src)}`;
+}
