@@ -39,6 +39,7 @@ import {
   weekDays,
 } from "./certified-payroll";
 import { NY_CLASSIFICATIONS } from "./ny-classifications";
+import { xmlText } from "./xml-text";
 
 export const NY_MAX_EMPLOYEES = 500;
 export const NY_MAX_DEDUCTIONS = 10;
@@ -196,15 +197,6 @@ export function fullStateName(s: string): string | null {
   if (ab) return ab;
   if (!STATE_NAMES.has(t.toLowerCase())) return null;
   return Object.values(US_STATES).find((n) => n.toLowerCase() === t.toLowerCase()) ?? null;
-}
-
-function xmlEscape(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
 }
 
 /** Cents, or hundredths of an hour, as the file's two-decimal number: 850 -> "8.50". */
@@ -541,7 +533,7 @@ export function nyCprXml(f: {
   let depth = 0;
   const pad = () => "  ".repeat(depth);
   const leaf = (tag: string, value: string) =>
-    out.push(`${pad()}<${tag}>${xmlEscape(value)}</${tag}>`);
+    out.push(`${pad()}<${tag}>${xmlText(value)}</${tag}>`);
   const open = (tag: string, attrs = "") => {
     out.push(`${pad()}<${tag}${attrs}>`);
     depth++;

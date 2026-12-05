@@ -155,6 +155,9 @@ describe("checkRequirements", () => {
       message:
         "Workers' compensation: the certificate on file expired 2026-03-01. Ask the broker for the renewal certificate.",
     });
+    // On the expiry day itself the certificate no longer covers, and it reads as lapsed, not missing
+    // (red-team 2026-12-05: an escaped `<=` -> `<` mutant).
+    expect(checkRequirements([wc], [old], "2026-03-01")[0]?.gaps[0]?.kind).toBe("lapsed");
     const next = cert({
       id: "w2",
       kind: "workers_comp",

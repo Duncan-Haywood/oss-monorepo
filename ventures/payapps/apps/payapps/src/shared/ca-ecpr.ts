@@ -34,6 +34,7 @@ import {
   payFor,
   weekDays,
 } from "./certified-payroll";
+import { xmlText } from "./xml-text";
 
 export const ECPR_NAMESPACE = "https://www.dir.ca.gov/Public-Works/CPR/eCPR-v2.xsd";
 export const ECPR_VERSION = "2.0";
@@ -141,15 +142,6 @@ export function periodFromLevel(level: string): number | null {
 export function normalizeTaxId(id: string): string {
   const t = id.trim();
   return /^\d{3}[- ]?\d{2}[- ]?\d{4}$/.test(t) ? t.replace(/[- ]/g, "") : t;
-}
-
-function xmlEscape(s: string): string {
-  return s
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&apos;");
 }
 
 /** Cents, or hundredths of an hour, as the file's two-decimal number: 850 -> "8.50". */
@@ -514,7 +506,7 @@ export function ecprXml(f: {
   let depth = 0;
   const pad = () => "  ".repeat(depth);
   const leaf = (tag: string, value: string) =>
-    out.push(`${pad()}<CPR:${tag}>${xmlEscape(value)}</CPR:${tag}>`);
+    out.push(`${pad()}<CPR:${tag}>${xmlText(value)}</CPR:${tag}>`);
   const open = (tag: string, attrs = "") => {
     out.push(`${pad()}<CPR:${tag}${attrs}>`);
     depth++;
@@ -556,7 +548,7 @@ export function ecprXml(f: {
       leaf("notes", e.notes);
       open("classifications");
       for (const c of e.classifications) {
-        open("classification", ` name="${xmlEscape(c.name)}"`);
+        open("classification", ` name="${xmlText(c.name)}"`);
         leaf("craft", c.craft);
         leaf("employeeLevel", c.level);
         leaf("apprenticeLevel", c.period === null ? "" : String(c.period));

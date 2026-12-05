@@ -286,3 +286,63 @@ describe("Washington L&I certified payroll XML", () => {
     }
   });
 });
+
+// Guards from the 2026-12-05 red-team run: each failed a seeded mutant that escaped, or a real defect.
+describe("Washington L&I certified payroll XML: edges", () => {
+  it("keeps the file well-formed when a name holds a control character pasted from Word", () => {
+    // Word's soft line break is U+000B; XML 1.0 cannot carry it even escaped, so L&I's parser
+    // would reject the whole upload.
+    const p = payroll();
+    const ana = p.workers[0];
+    if (ana) ana.lastName = "Ortiz\u000bGarcia";
+    const xml = buildWaCpr(p, job, [{ ...workers[0], city: "Tac\u0001oma" }, workers[1]], ids).xml;
+    expect(xml).toContain("<lastName>Ortiz Garcia</lastName>");
+    expect(xml).toContain("<city>Tac oma</city>");
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: the characters under test
+    expect(xml).not.toMatch(/[\u0000-\u0008\u000b\u000c\u000e-\u001f￾￿]/);
+  });
+
+  it("allows L&I's 500 characters of job classification and no more", () => {
+    const at = (n: number) =>
+      buildWaCpr(
+        payroll(),
+        job,
+        [
+          { ...workers[0], rows: [{ trade: "ELEC", jobClass: "x".repeat(n) }, { trade: "ELEC" }] },
+          workers[1],
+        ],
+        ids,
+      ).issues.some((i) => i.message.includes("characters for the job classification"));
+    expect(at(500)).toBe(false);
+    expect(at(501)).toBe(true);
+  });
+
+  it("an 'other' fringe credit of zero leaves no benefit line; one cent is kept", () => {
+    const withCredit = (c: number) => {
+      const p = payroll();
+      const ana = p.workers[0];
+      if (ana) ana.fringeCreditsCents = [1_800, 1_250, c];
+      return buildWaCpr(p, job, workers, ids).xml ?? "";
+    };
+    expect(withCredit(0)).not.toContain("<benefitHourlyName>Tool allowance</benefitHourlyName>");
+    expect(withCredit(1)).toMatch(
+      /<benefitHourlyName>Tool allowance<\/benefitHourlyName>\s*<benefitHourlyAmt>0\.01</,
+    );
+  });
+
+  it("raises no double-time warning on rows paid as marked", () => {
+    // Row 1: overtime at 1.5x, not marked. Row 2: double time at 2x, marked.
+    const r = buildWaCpr(payroll(), job, workers, ids);
+    expect(r.issues.filter((i) => /double/i.test(i.message))).toEqual([]);
+  });
+
+  it("warns when a row marked double time pays overtime under twice the straight rate", () => {
+    const p = payroll();
+    const row = p.workers[0]?.rows[1];
+    if (row) row.otRateCents = 1;
+    const r = buildWaCpr(p, job, workers, ids);
+    expect(
+      r.issues.some((i) => i.level === "warning" && i.message.startsWith("Marked as double time")),
+    ).toBe(true);
+  });
+});
