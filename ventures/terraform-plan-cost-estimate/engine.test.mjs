@@ -65,8 +65,8 @@ test("EBS: gp3 with extra iops and throughput; io2 bills iops; unknown size unpr
 test("RDS: Multi-AZ doubles instance and storage; license-included engines are caveated", () => {
   const single = est([rc("aws_db_instance", ["create"], null, { instance_class: "db.m5.large", allocated_storage: 100, storage_type: "gp3", engine: "postgres" })]);
   const multi = est([rc("aws_db_instance", ["create"], null, { instance_class: "db.m5.large", allocated_storage: 100, storage_type: "gp3", engine: "postgres", multi_az: true })]);
-  assert.equal(single.items[0].after, 136.33);
-  assert.equal(multi.items[0].after, 272.66);
+  assert.equal(single.items[0].after, 141.44);
+  assert.equal(multi.items[0].after, 282.88);
   const oracle = est([rc("aws_db_instance", ["create"], null, { instance_class: "db.m5.large", allocated_storage: 20, engine: "oracle-ee" })]);
   assert.ok(oracle.items[0].usage.some((n) => /license-included/.test(n)));
 });
@@ -177,8 +177,8 @@ test("the mixed fixture adds up: totals equal the sum of items, and unpriced are
   const r = estimatePlan(parsePlan(fixture("plan-mixed.json")));
   const sum = Math.round(r.items.reduce((s, i) => s + i.delta, 0) * 100) / 100;
   assert.equal(r.totals.delta, sum);
-  assert.equal(r.totals.delta, 1277.86);
-  assert.equal(r.totals.added + r.totals.removed, r.totals.delta);
+  assert.equal(r.totals.delta, 1287.71);
+  assert.equal(Math.round((r.totals.added + r.totals.removed) * 100) / 100, r.totals.delta);
   assert.deepEqual(r.unpriced.map((u) => u.address).sort(), ["aws_instance.later", "aws_opensearch_domain.search"]);
   assert.equal(r.usageBased.length, 3);
   assert.equal(r.partial, true);
@@ -192,8 +192,8 @@ test("the savings fixture is negative", () => {
 
 test("budget: exceeds only when strictly above; savings pass any non-negative budget", () => {
   const r = estimatePlan(parsePlan(fixture("plan-mixed.json")));
-  assert.equal(checkBudget(r, 1277.86).exceeded, false);
-  assert.equal(checkBudget(r, 1277.85).exceeded, true);
+  assert.equal(checkBudget(r, 1287.71).exceeded, false);
+  assert.equal(checkBudget(r, 1287.70).exceeded, true);
   assert.equal(checkBudget(estimatePlan(parsePlan(fixture("plan-savings.json"))), 0).exceeded, false);
   assert.throws(() => checkBudget(r, "lots"), /not a number/);
 });
@@ -213,4 +213,43 @@ test("parsePlan rejects non-JSON and non-plans with a helpful message", () => {
 
 test("every priced type has a pricer that does not throw on empty values", () => {
   for (const t of PRICED_TYPES) assert.doesNotThrow(() => priceValues(t, {}, { mult: 1 }), t);
+});
+
+// Round 145 quality audit (portfolio/quality/audits/2026-12-05-terraform-plan-cost-estimate.json):
+// rates checked against the AWS Price List bulk files, us-east-1, published 2026-12-04.
+test("RDS: PostgreSQL is priced at its own rate, not MySQL's (AWS price list: db.r6g.large 0.225 vs 0.215 an hour)", () => {
+  const pg = est([rc("aws_db_instance", ["create"], null, { instance_class: "db.r6g.large", engine: "postgres", multi_az: true })]);
+  assert.equal(pg.items[0].after, 328.5); // 0.45 Multi-AZ x 730
+  const my = est([rc("aws_db_instance", ["create"], null, { instance_class: "db.r6g.large", engine: "mysql" })]);
+  assert.equal(my.items[0].after, 156.95); // 0.215 x 730
+  const unk = est([rc("aws_db_instance", ["create"], null, { instance_class: "db.r6g.large" })]);
+  assert.ok(unk.items[0].usage.some((n) => /Engine not known/.test(n)));
+});
+
+test("EKS control plane and public IPv4 cost the same in every region; other items take the multiplier", () => {
+  const eu = est([
+    rc("aws_eks_cluster", ["create"], null, {}),
+    rc("aws_eip", ["create"], null, {}),
+    rc("aws_instance", ["create"], null, { instance_type: "m5.large", root_block_device: [{ volume_size: 8, volume_type: "gp3" }] }),
+  ], { region: "eu-west-1" });
+  const by = Object.fromEntries(eu.items.map((i) => [i.type, i.after]));
+  assert.equal(by.aws_eks_cluster, 73); // 0.10 x 730, no multiplier
+  assert.equal(by.aws_eip, 3.65); // 0.005 x 730
+  assert.equal(by.aws_instance, 77.79); // round2(0.096 x 730 x 1.1) + round2(8 x 0.08 x 1.1) = 77.09 + 0.70
+});
+
+test("an EBS volume with no type is priced as gp2, the EC2 API default", () => {
+  const r = est([rc("aws_ebs_volume", ["create"], null, { size: 500 })]);
+  assert.equal(r.items[0].after, 50); // 500 x 0.10
+});
+
+test("a root volume whose size is not known until apply is named, not silently dropped", () => {
+  const r = estimatePlan({ resource_changes: [{ address: "aws_instance.a", mode: "managed", type: "aws_instance", name: "a",
+    change: { actions: ["create"], before: null, after: { instance_type: "t3.micro" }, after_unknown: { root_block_device: true } } }] });
+  assert.ok(r.items[0].usage.some((n) => /root volume: size is not known until apply/.test(n)));
+});
+
+test("an alarm at exactly 60 s is a standard alarm; under 60 s is high-resolution", () => {
+  assert.equal(est([rc("aws_cloudwatch_metric_alarm", ["create"], null, { period: 60 })]).items[0].after, 0.1);
+  assert.equal(est([rc("aws_cloudwatch_metric_alarm", ["create"], null, { period: 30 })]).items[0].after, 0.3);
 });

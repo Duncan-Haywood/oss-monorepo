@@ -138,7 +138,9 @@ node --test engine.test.mjs cli.test.mjs page.test.mjs
 
 Fixtures live in `fixtures/`. To update prices, edit the tables at the top of
 `engine.mjs`, bump `PRICE_TABLE_DATE`, and fix the tests that pin dollar
-amounts; they are hand-computed from the table so a wrong table fails loudly.
+amounts; they are hand-computed from the table, so they catch an accidental
+table change. They do not check the table against AWS: re-check rates against
+the AWS Price List bulk files (`pricing.us-east-1.amazonaws.com`).
 
 ## Status
 
