@@ -319,6 +319,24 @@
         "issue": "serializeMetaCatalogFeedCsv wrote brand, link and custom labels unquoted and quoted the category without doubling quotes, so a comma in a brand shifted every later column of the Meta/Merchant feed.",
         "patched": true,
         "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21635"
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/digest.test.ts",
+        "issue": "Red on main from December: the daily-report gap test dated its reports November 2026 but read the preview through the wall-clock route, so the school job's last log read as stopped. Now previews with previewDigest(at('2026-11-23')).",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21635"
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/ga-affidavit.test.ts",
+        "issue": "Red on Saturdays (and when the 7th day is a weekend/holiday): asserted 'in 7 days' though the clock correctly moves the send-by date to the business day before. Now reads the expected count from gaClock.filing.copySendBy.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21635"
+      },
+      {
+        "file": "ventures/jobshop-quote/apps/jobshop-site/catalogue-export",
+        "issue": "Stale on main: PRs #21208 and #21234 merged in parallel and each export missed the other's cross-link, failing catalogue-export.test.ts. Regenerated.",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21635"
       }
     ]
   },
