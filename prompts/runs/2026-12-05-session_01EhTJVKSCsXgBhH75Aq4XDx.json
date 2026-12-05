@@ -1,0 +1,127 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01EhTJVKSCsXgBhH75Aq4XDx",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T08:55:43Z",
+  "ended": "2026-12-05T09:09:27Z",
+  "wall_minutes": 13.91,
+  "tokens_in": 5567305,
+  "tokens_out": 26158,
+  "cost_usd": 2.3385,
+  "tool_calls": 62,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21644",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "CLAUDE.md",
+      "issue": "The pkill hook blocks `pkill -f '[v]ite...'` when the word appears anywhere else in the same command line; needed a separate call to stop the dev server (cloud-session.md mentions the hook but not that the bracketed word must be unique in the whole command)."
+    },
+    {
+      "file": "docs/history/bet-e2e-d1-migrations-perf-2026-11-30.md",
+      "issue": "Its 'not changed' list costed Playwright's GitCommitInfo probe at 3 s (the timeout); it was 25-39 s per PR job, because git lazily fetches the base commit in the blob:none clone. Splitting a step by log timestamps found it; the step total alone hid it."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/history/bet-e2e-git-info-perf-2026-12-05.md",
+    "docs/posts/2026-10-20-we-almost-rewrote-it-in-rust.md (new 2026-12-05 section)"
+  ],
+  "goal": null,
+  "notes": "Metric: seconds from `pnpm test:e2e` start to Playwright's `Running 10 tests` line in the payapps (browser e2e) job on pull_request runs. Before (CI, 12 green PR runs via REST job logs): 33.4-50.9 s, of which 25-39 s waited on Playwright's git-commit-info plugin (`git cat-file -e <base>` lazily fetching in the depth-1 blob:none clone; 21.86 s alone when timed by hand). Before/after locally in a fresh CI-shaped clone per run with GITHUB_ACTIONS=true and a PR event whose base the clone lacks: 38.5 s / 33.9 s -> 9.9 s / 9.8 s, 10/10 tests passing each time. Fix: captureGitInfo {commit:false, diff:false} in payapps, jobshop-quote and seller-books configs. Expected saving ~25-30 s per payapps e2e PR job; this PR's own CI job is the first after reading.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "8f63003e-9da8-5515-ae25-d265e337799a",
+    "transcripts": 1,
+    "first": "2026-12-05T08:55:43Z",
+    "last": "2026-12-05T09:09:37Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 61,
+        "input": 116,
+        "output": 26158,
+        "thinking": 7259,
+        "cache_read": 5477255,
+        "cache_write_5m": 0,
+        "cache_write_1h": 89934,
+        "api_equivalent_usd": 2.3385,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 61,
+      "input": 116,
+      "output": 26158,
+      "thinking": 7259,
+      "cache_read": 5477255,
+      "cache_write_5m": 0,
+      "cache_write_1h": 89934,
+      "api_equivalent_usd": 2.3385,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.984,
+    "tool_calls": 62,
+    "tools": {
+      "Bash": 60,
+      "Write": 1,
+      "Edit": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 13.91,
+      "active_minutes": 13.91,
+      "model_minutes": 4.41,
+      "tool_minutes": 9.49,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "an engineer profiling the CI job, reproducing the partial-clone fetch and measuring before/after",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 128.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
