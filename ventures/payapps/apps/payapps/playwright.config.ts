@@ -34,6 +34,11 @@ export default defineConfig({
   timeout: 90_000,
   expect: { timeout: 15_000 },
   reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : [["list"]],
+  // No git probes. On a pull request in CI, Playwright's git-info step runs before the web server
+  // and looks up the PR base commit, which a blob-less clone lacks: `git cat-file -e` makes git fetch it
+  // (killed at Playwright's 3 s timeout), then a fetch and a diff follow. The report still names the
+  // commit and PR from GITHUB_* (docs/history/payapps-e2e-setup-perf-2026-12-02.md).
+  captureGitInfo: { commit: false, diff: false },
   use: {
     baseURL,
     trace: "off",

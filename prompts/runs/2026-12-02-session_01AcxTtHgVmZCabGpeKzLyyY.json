@@ -1,0 +1,135 @@
+{
+  "date": "2026-12-02",
+  "session": "https://claude.ai/code/session_01AcxTtHgVmZCabGpeKzLyyY",
+  "track": "perf",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-02T23:06:42Z",
+  "ended": "2026-12-02T23:15:16Z",
+  "wall_minutes": 8.75,
+  "tokens_in": 3614147,
+  "tokens_out": 20018,
+  "cost_usd": 1.7001,
+  "tool_calls": 47,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21394",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "Merge refused (HTTP 405): required risk-review/security-scan/adversarial-gate expected. Since PR #21211, adversarial-gate's sparse checkout omits platform/security/locks/pyyaml.txt, so it fails on every PR (fix in PR #21390 needs the owner). Since about 23:15 UTC, pull_request_target runs also end in startup_failure with 0 jobs. Main unchanged since 03:26 UTC. Owner notified.",
+    "changed-ventures red only on check_site_fresh: the Pages deploy fails with Cloudflare auth error 10000 (token), so the live site is about 21 h stale. Owner notified."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/perf/prompt-0.md",
+      "issue": "Item 3's venture_suite_times table excludes the pnpm bet suites. For bets, the useful view was ci_profile plus the job logs (gh api actions/jobs/<id>/logs works through the proxy, while actions/variables does not). Worth saying so."
+    },
+    {
+      "file": "docs/history/bet-e2e-d1-migrations-perf-2026-11-30.md",
+      "issue": "Ranked the GitCommitInfo timeout as a 3 s cost because that is what the log line says. The real cost was ~35 s, because the timeout does not stop git's lazy-fetch child. Log timestamps around the line showed it. Corrected in the new history doc."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "goals.md (Write about the work)",
+      "why": "No docs/posts entry: an ~8 s CI setup trim interests no reader, so the docs/history write-up carries it",
+      "did": "history doc only",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [
+    "docs/history/payapps-e2e-setup-perf-2026-12-02.md"
+  ],
+  "goal": null,
+  "notes": "Metric: payapps (browser e2e) CI wall time, read from job logs. Before (jobs 143834590005/143833342616/143826550698, 2026-12-02): pnpm test:e2e step 90/96/94 s, Run-to-'Running 10 tests' 49/47/50 s, whole job 134/151/137 s; full Chrome for Testing downloaded (2.9-4.0 s) and never launched. After (this PR, job 143864312105): test:e2e step 48 s, Run-to-first-test 8.9 s, whole job 120 s (apt 29 s vs ~12 s before, mirror variance). Cause: Playwright's git-info plugin runs git cat-file -e <PR base> in a blob:none depth-1 clone before the web server starts. The 3 s timeout kills git but not git's lazy-fetch child, so it held each run ~35 s (25.8 s uncapped in a CI-shaped clone). Fix: captureGitInfo {commit:false,diff:false} and playwright install --only-shell. 10/10 specs pass locally and on CI.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "c6c33644-9c1e-5f20-bc16-e1ee04f6e576",
+    "transcripts": 1,
+    "first": "2026-12-02T23:06:42Z",
+    "last": "2026-12-02T23:15:27Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 46,
+        "input": 87,
+        "output": 20018,
+        "thinking": 7034,
+        "cache_read": 3540145,
+        "cache_write_5m": 0,
+        "cache_write_1h": 73915,
+        "api_equivalent_usd": 1.7001,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 46,
+      "input": 87,
+      "output": 20018,
+      "thinking": 7034,
+      "cache_read": 3540145,
+      "cache_write_5m": 0,
+      "cache_write_1h": 73915,
+      "api_equivalent_usd": 1.7001,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.98,
+    "tool_calls": 47,
+    "tools": {
+      "Bash": 46,
+      "Write": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 8.75,
+      "active_minutes": 8.75,
+      "model_minutes": 4.35,
+      "tool_minutes": 4.4,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "read CI logs, Playwright source, CI-shaped clone timing, two-line fix, write-up",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 117.6,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}
