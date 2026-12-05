@@ -274,7 +274,7 @@
     <section class="result" aria-live="polite">
       <p class="eyebrow" style="color:#9ad4e0">YOUR BID</p>
       <p id="price" class="hero-number">—</p>
-      <p id="priceLabel" class="note">installed price</p>
+      <p id="priceLabel" class="note">install price, generator not included</p>
       <dl>
         <dt>Walk-away (total cost)</dt><dd id="breakEven"></dd>
         <dt>Profit at target margin</dt><dd id="profit"></dd>
@@ -339,6 +339,7 @@
       TRANSFER_SWITCHES,
       calculateBid,
       defaultInputs,
+      priceLabel,
     } from './calc.mjs';
     import { recordUsage, readOptOut, writeOptOut, usageStorage } from './usage.mjs';
     import {
@@ -447,7 +448,7 @@
     function clearOutputs(message, isError) {
       el('price').textContent = message;
       el('price').className = `hero-number ${isError ? 'negative' : ''}`;
-      el('priceLabel').textContent = isError ? 'check the highlighted input' : 'installed price';
+      el('priceLabel').textContent = isError ? 'check the highlighted input' : 'install price';
       ['breakEven', 'profit', 'laborHours', 'loadedWage', 'labor', 'materials', 'overhead', 'hourlyRate', 'perKw', 'circuit', 'copper', 'vsBaseline']
         .forEach((id) => { el(id).textContent = ''; });
       el('split').innerHTML = '';
@@ -481,7 +482,7 @@
 
       el('price').textContent = money(result.price);
       el('price').className = 'hero-number';
-      el('priceLabel').textContent = 'installed price';
+      el('priceLabel').textContent = priceLabel(result);
       el('breakEven').textContent = money(result.breakEvenPrice);
       el('profit').textContent = money(result.profit);
       el('laborHours').textContent = `${result.laborHours.toFixed(1)} h`;
