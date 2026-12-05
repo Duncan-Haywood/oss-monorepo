@@ -6475,7 +6475,7 @@ ${lineRows}
     <p class="muted">${usd(ex.purchases)} was spent on stock, but only ${usd(l.line42)} is cost of goods sold this year. The ${usd(l.line41)} still on the shelves is next year's line 35, and becomes cost of goods when it sells.</p>
   </div>
   <h2>Bulk lots, bins and mystery boxes</h2>
-  <p>Part III needs a cost for each item that sold and each item still unsold, but a lot is bought for one price. ${esc(SITE_NAME)} spreads a lot's cost evenly over the items in it, or in proportion to each item's expected price when you choose that split, unless you type a cost for an item yourself; the shares always add back up to exactly what you paid. Which split suits a particular lot is your call: <a href="${href("/storage-unit-taxes")}">storage unit and pallet flipping taxes</a> works one unit both ways and shows how the choice moves profit between years. A sealed box of cards is the same rule: <a href="${href("/trading-card-taxes")}">sports card and Pokémon card taxes</a> splits one over its hits and its base cards. So is a season ticket package: <a href="${href("/ticket-resale-taxes")}">ticket resale taxes</a> splits one over its games. So is a thrift store receipt for a cartful of pieces: <a href="${href("/thrift-flipping-taxes")}">thrift flipping taxes</a> splits two hauls and works the year, sourcing miles included, to Schedule C. A last-day box at an estate sale is the even-split case, and an online estate auction adds its buyer&rsquo;s premium and tax to the lot: <a href="${href("/estate-sale-flipping-taxes")}">estate and garage sale flipping taxes</a> works both, and says when a garage sale or an inherited estate is not a business at all. A library sale bag of used books is the even-split case: <a href="${href("/book-flipping-taxes")}">book flipping taxes</a> splits one and follows its books to Amazon's warehouse, the recycling bin and Schedule C. Refinishing adds cost after the purchase: <a href="${href("/furniture-flipping-taxes")}">furniture flipping taxes</a> puts the stain, the pulls and the hauler into each piece&rsquo;s cost and carries an unsold piece&rsquo;s into next year. A store receipt with sales tax and a coupon on it is shared by price: <a href="${href("/retail-arbitrage-taxes")}">retail arbitrage taxes</a> puts each item&rsquo;s part of the tax in its cost, with a return and a kept item worked to Schedule C. A release receipt with a pair to flip and a pair to wear on it is the same split: <a href="${href("/sneaker-reselling-taxes")}">sneaker reselling taxes</a> shares one by retail price, takes the worn pair out of line 36 and works StockX, eBay and a cash sale to Schedule C. The stock report then shows <a href="${href("/reseller-sell-through-rate")}">whether each lot has paid for itself</a>, along with sell-through and days to sell. Keeping purchases in a spreadsheet for now? The free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a> has a row per purchase, the lot rule and a year summary of these lines, and imports into ${esc(SITE_NAME)} later.</p>
+  <p>Part III needs a cost for each item that sold and each item still unsold, but a lot is bought for one price. ${esc(SITE_NAME)} spreads a lot's cost evenly over the items in it, or in proportion to each item's expected price when you choose that split, unless you type a cost for an item yourself; the shares always add back up to exactly what you paid. Which split suits a particular lot is your call: <a href="${href("/storage-unit-taxes")}">storage unit and pallet flipping taxes</a> works one unit both ways and shows how the choice moves profit between years. A sealed box of cards is the same rule: <a href="${href("/trading-card-taxes")}">sports card and Pokémon card taxes</a> splits one over its hits and its base cards. So is a season ticket package: <a href="${href("/ticket-resale-taxes")}">ticket resale taxes</a> splits one over its games. So is a thrift store receipt for a cartful of pieces: <a href="${href("/thrift-flipping-taxes")}">thrift flipping taxes</a> splits two hauls and works the year, sourcing miles included, to Schedule C. A last-day box at an estate sale is the even-split case, and an online estate auction adds its buyer&rsquo;s premium and tax to the lot: <a href="${href("/estate-sale-flipping-taxes")}">estate and garage sale flipping taxes</a> works both, and says when a garage sale or an inherited estate is not a business at all. A library sale bag of used books is the even-split case: <a href="${href("/book-flipping-taxes")}">book flipping taxes</a> splits one and follows its books to Amazon's warehouse, the recycling bin and Schedule C. Refinishing adds cost after the purchase: <a href="${href("/furniture-flipping-taxes")}">furniture flipping taxes</a> puts the stain, the pulls and the hauler into each piece&rsquo;s cost and carries an unsold piece&rsquo;s into next year. A grading fee is the same kind of added cost, on one coin: <a href="${href("/coin-flipping-taxes")}">coin flipping taxes</a> puts one into a Morgan dollar, and says when a coin shop files a Form 1099-B and when a coin is a collectible instead of stock. A store receipt with sales tax and a coupon on it is shared by price: <a href="${href("/retail-arbitrage-taxes")}">retail arbitrage taxes</a> puts each item&rsquo;s part of the tax in its cost, with a return and a kept item worked to Schedule C. A release receipt with a pair to flip and a pair to wear on it is the same split: <a href="${href("/sneaker-reselling-taxes")}">sneaker reselling taxes</a> shares one by retail price, takes the worn pair out of line 36 and works StockX, eBay and a cash sale to Schedule C. The stock report then shows <a href="${href("/reseller-sell-through-rate")}">whether each lot has paid for itself</a>, along with sell-through and days to sell. Keeping purchases in a spreadsheet for now? The free <a href="${href("/reseller-inventory-spreadsheet")}">reseller inventory spreadsheet</a> has a row per purchase, the lot rule and a year summary of these lines, and imports into ${esc(SITE_NAME)} later.</p>
   <h2>Receipts for what you paid</h2>
   <p>Line 36 is only as good as the records behind it. <a href="${IRS_PUB_583}">IRS Publication 583</a> on inventory: &ldquo;${esc(INVENTORY_DOCS_QUOTE)}&rdquo; The documents it names are ${esc(
     INVENTORY_DOCS.map((d) => d.toLowerCase())
@@ -12593,6 +12593,309 @@ ${NOT_TAX_ADVICE}`;
   };
 }
 
+// /coin-flipping-taxes: the searches coin and bullion flippers make ("coin flipping taxes", "do coin dealers send
+// a 1099-B", "are coins taxed as collectibles", "do I pay taxes selling silver to a coin shop"). What sets them
+// apart from other resellers: the same coin is a collectible taxed at up to 28% when a collector sells it and
+// ordinary Schedule C income when a flipper does; a coin shop that buys bullion may file a Form 1099-B, but only
+// for certain forms and quantities; a grading fee goes into one coin; spot prices move the value of what is on
+// the shelf; and coin shows run on cash. Sources, read 2026-12-02: the 2026 Instructions for Form 1099-B ("Sales
+// of precious metals"), IRS Topic 409 (collectibles rate), the IRS Form 8300 reference guide, and the Schedule C
+// instructions and Publication 334 as already quoted on the cost of goods page. Nothing from a marketplace, coin
+// shop or grading service is quoted; the year, its prices and its fees are invented.
+// test/coin-flipping-taxes.test.mjs runs the year through the app's own buildScheduleC.
+export const COIN_SOURCES_READ_ON = "2026-12-02";
+export const I1099B_URL = "https://www.irs.gov/instructions/i1099b";
+export const I1099B_METALS_QUOTE =
+  "A sale of a precious metal (gold, silver, platinum, or palladium) in any form for which the Commodity Futures Trading Commission (CFTC) has not approved trading by regulated futures contract (RFC) is not reportable.";
+export const I1099B_QUANTITY_QUOTE =
+  "the sale is not reportable if the quantity, by weight or by number of items, is less than the minimum required quantity to satisfy a CFTC-approved RFC";
+export const I1099B_SINGLE_COIN_QUOTE =
+  "a broker selling a single gold coin does not need to file Form 1099-B even if the coin is of such form and quality that it could be delivered to satisfy a CFTC-approved RFC if all CFTC-approved contracts for gold coins currently call for delivery of at least 25 coins";
+export const I1099B_24H_QUOTE =
+  "Sales of precious metals for a single customer during a 24-hour period must be aggregated and treated as a single sale to determine if this exception applies.";
+export const TOPIC_409_URL = "https://www.irs.gov/taxtopics/tc409";
+export const TOPIC_409_COLLECTIBLES_QUOTE =
+  "Net capital gains from selling collectibles (such as coins or art) are taxed at a maximum 28% rate.";
+export const FORM_8300_URL =
+  "https://www.irs.gov/businesses/small-businesses-self-employed/irs-form-8300-reference-guide";
+export const FORM_8300_QUOTE =
+  "The law requires trades and businesses report cash payments of more than $10,000 to the federal government by filing IRS/FinCEN Form 8300";
+export const COIN_YEAR = 2026;
+/**
+ * One invented coin flipper's 2026: six purchases, four sold (an online marketplace, a coin show for cash, a
+ * local coin shop and a live-auction app), two on the shelf on December 31. The fees are invented amounts, not
+ * any site's rates, and the prices are not market quotes.
+ */
+export const COIN_EXAMPLE = {
+  coins: [
+    {
+      id: "quarters",
+      title: "Ten 1964 Washington quarters (90% silver)",
+      date: "2026-01-17",
+      paidCents: 5500,
+      gradingCents: 0,
+      sold: { date: "2026-02-21", cents: 7800, feeCents: 1030, how: "online marketplace" },
+    },
+    {
+      id: "eagles",
+      title: "Five 1 oz American Silver Eagles",
+      date: "2026-02-14",
+      paidCents: 19250,
+      gradingCents: 0,
+      sold: { date: "2026-09-19", cents: 18000, feeCents: 0, how: "local coin shop" },
+    },
+    {
+      id: "morgan",
+      title: "1881-S Morgan dollar",
+      date: "2026-03-07",
+      paidCents: 6200,
+      gradingCents: 4300,
+      sold: { date: "2026-06-13", cents: 19500, feeCents: 0, how: "coin show, cash" },
+    },
+    {
+      id: "gold",
+      title: "1/10 oz American Gold Eagle",
+      date: "2026-05-02",
+      paidCents: 38500,
+      gradingCents: 0,
+      sold: { date: "2026-08-08", cents: 43900, feeCents: 4610, how: "live-auction app" },
+    },
+    {
+      id: "proof",
+      title: "2025 proof set",
+      date: "2026-11-14",
+      paidCents: 4800,
+      gradingCents: 0,
+    },
+    {
+      id: "halves",
+      title: "Roll of 20 Walking Liberty halves",
+      date: "2026-12-05",
+      paidCents: 39000,
+      gradingCents: 0,
+    },
+  ],
+  /** 2x2 holders, flips, a loupe, an album: used across the stock, not traced to one coin. */
+  suppliesCents: 2150,
+  /** A dealer's table at a coin show. */
+  tableCents: 4500,
+};
+
+/** A coin's whole cost: what was paid plus the grading fee (and its shipping) that went into that one coin. */
+export const coinCost = (c) => c.paidCents + c.gradingCents;
+
+/**
+ * The year on the form's lines: purchases on 36, grading on 39 (the app's "Add to cost" as another cost), the
+ * table on 20b and holders on 22.
+ */
+export function coinYear(ex = COIN_EXAMPLE) {
+  const sum = (list, f) => list.reduce((s, c) => s + f(c), 0);
+  const sold = ex.coins.filter((c) => c.sold);
+  const line36 = sum(ex.coins, (c) => c.paidCents);
+  const line39 = sum(ex.coins, (c) => c.gradingCents);
+  const line40 = line36 + line39;
+  const line41 = sum(
+    ex.coins.filter((c) => !c.sold),
+    coinCost,
+  );
+  const line42 = line40 - line41;
+  const line1 = sum(sold, (c) => c.sold.cents);
+  const line10 = sum(sold, (c) => c.sold.feeCents);
+  const line5 = line1 - line42;
+  const line28 = line10 + ex.tableCents + ex.suppliesCents;
+  return {
+    lines: {
+      1: line1,
+      4: line42,
+      5: line5,
+      10: line10,
+      "20b": ex.tableCents,
+      22: ex.suppliesCents,
+      28: line28,
+      31: line5 - line28,
+    },
+    partIII: { 35: 0, 36: line36, 39: line39, 40: line40, 41: line41, 42: line42 },
+  };
+}
+
+function coinFlippingTaxes() {
+  const path = "/coin-flipping-taxes";
+  const title = "Coin flipping taxes: dealer or collector, 1099-B";
+  const description =
+    "Coin and bullion flipping taxes: Schedule C or the 28% collectibles rate, when a coin shop files a 1099-B, grading fees, and a year worked to Schedule C.";
+  const ex = COIN_EXAMPLE;
+  const y = coinYear(ex);
+  const L = y.lines;
+  const P = y.partIII;
+  const coin = (id) => ex.coins.find((c) => c.id === id);
+  const eagles = coin("eagles");
+  const morgan = coin("morgan");
+  const gold = coin("gold");
+  const halves = coin("halves");
+  const eaglesLossCents = eagles.paidCents - eagles.sold.cents;
+  const fate = (c) =>
+    c.sold
+      ? `sold ${rateDate(c.sold.date)}, ${dollars(c.sold.cents)} (${c.sold.how})`
+      : "on the shelf Dec 31";
+  const coinRows = ex.coins
+    .map(
+      (c) =>
+        `        <tr><th scope="row">${esc(c.title)}</th><td>${dollars(c.paidCents)}</td><td>${c.gradingCents ? dollars(c.gradingCents) : "&mdash;"}</td><td>${dollars(coinCost(c))}</td><td>${esc(fate(c))}</td><td>${c.sold?.feeCents ? dollars(c.sold.feeCents) : "&mdash;"}</td></tr>`,
+    )
+    .join("\n");
+  const rows = (list) =>
+    list
+      .map(
+        ([n, label, c]) =>
+          `        <tr><th scope="row">${n}</th><td>${esc(label)}</td><td>${dollars(c)}</td></tr>`,
+      )
+      .join("\n");
+  const partRows = rows([
+    ["35", "Inventory at the start of the year (the first year)", P[35]],
+    ["36", "Purchases: what the six buys cost", P[36]],
+    ["39", "Other costs: the Morgan dollar's grading fee and shipping", P[39]],
+    ["40", "Add lines 35 through 39", P[40]],
+    ["41", "Inventory at the end of the year (two buys unsold)", P[41]],
+    ["42", "Cost of goods sold", P[42]],
+  ]);
+  const lineRows = rows([
+    ["1", "Gross receipts (the four sales)", L[1]],
+    ["4", "Cost of goods sold (line 42)", L[4]],
+    ["5", "Gross profit", L[5]],
+    ["10", "Commissions and fees (the two online sales)", L[10]],
+    ["20b", "Rent of other business property (the show table)", L["20b"]],
+    ["22", "Supplies (holders, flips, a loupe, an album)", L[22]],
+    ["28", "Total expenses", L[28]],
+    ["31", "Net profit", L[31]],
+  ]);
+  const faqs = [
+    {
+      q: "Are coins taxed as collectibles at 28%?",
+      a: `When a collector or investor sells coins held as an investment, yes, the gain can be: IRS Topic 409 says “${TOPIC_409_COLLECTIBLES_QUOTE}” That is a capital gain on Form 8949 and Schedule D. A flipper who buys coins to resell them is in a business, and the coins are inventory: the profit is ordinary income on Schedule C, with self-employment tax, and the 28% cap does not apply to it. Which one you are depends on the facts, and someone who does both should keep the collection and the stock apart.`,
+    },
+    {
+      q: "Does a coin shop report it when I sell them silver or gold?",
+      a: `Only some sales. The Instructions for Form 1099-B: “${I1099B_METALS_QUOTE}” Even for a form that has such a contract, ${I1099B_QUANTITY_QUOTE}. Their own example: “${I1099B_SINGLE_COIN_QUOTE}.” A shop adds up one customer's sales over 24 hours to decide. Either way the sale is income in your business and belongs on line 1 whether or not a form arrives.`,
+    },
+    {
+      q: "I got a Form 1099-B from a bullion dealer. Do I report it on Schedule D?",
+      a: "If the metal was stock you bought to resell, the sale is business income and its cost comes off through cost of goods sold, so it belongs on Schedule C with your other sales. The IRS matches the form's amount to your return, so ask your tax preparer how to show that the sale is already in your gross receipts.",
+    },
+    {
+      q: "Can I deduct grading fees?",
+      a: `A grading fee, and the shipping to and from the grader, is spent on one particular coin, so ${SITE_NAME} adds it to that coin's cost and it comes off when the coin sells; while the coin waits, it waits in closing inventory. The ${dollars(morgan.gradingCents)} on the Morgan dollar on this page went into line 39 the year it sold. Treating it another way is a call for you and your preparer; the difference is the year it is deducted, not whether.`,
+    },
+    {
+      q: "Silver fell after I bought. Can I lower what my unsold coins are worth?",
+      a: `The Schedule C instructions say: “${VALUATION_QUOTE}” Lower of cost or market is an accounting method, with rules for choosing and changing it, so it is a question for your tax preparer. ${SITE_NAME} keeps each coin at what it cost you.`,
+    },
+    {
+      q: "Do I have to report cash I take at a coin show?",
+      a: `All of it is income, on line 1. A large cash payment has a separate report: the IRS Form 8300 guide says “${FORM_8300_QUOTE}”, and that includes related payments that add up past $10,000. Read the guide's definition of cash before a big deal.`,
+    },
+  ];
+  const body = `<section class="wrap">
+  <h1>${esc(title)}</h1>
+  <p class="lead">Coin flipping is buying a roll at a shop or a jar at an estate sale, picking out what is worth more than face or melt, and selling it at a show, to a shop or online. Its tax questions are its own: whether you are a dealer or a collector, whether the coin shop tells the IRS, where a grading fee goes, and what happens when spot drops. This page answers them and works one invented year to Schedule C.</p>
+  <h2>Dealer or collector?</h2>
+  <p>Coins you collect are capital assets. Sold at a gain, that gain is reported on Form 8949 and Schedule D, and <a href="${TOPIC_409_URL}">IRS Topic 409</a> says: &ldquo;${esc(TOPIC_409_COLLECTIBLES_QUOTE)}&rdquo; Coins you buy in order to resell are a business's inventory instead. Sales go on <a href="${href("/schedule-c-worksheet")}">Schedule C</a> line 1, what each coin cost comes off through <a href="${href("/cost-of-goods-sold")}">cost of goods sold</a> when it sells, and the profit is ordinary income with <a href="${href("/self-employment-tax")}">self-employment tax</a>, not a 28% gain. Many flippers started as collectors. If you do both, keep the collection and the stock apart, in your records and on the shelf, so that each coin's side is clear when it sells. Where the line falls for you is a question of facts: <a href="${href("/personal-items-or-business")}">personal items, a hobby or a business</a> covers the tests.</p>
+  <h2>When a coin shop files a Form 1099-B</h2>
+  <p>Selling bullion to a dealer can produce a Form 1099-B, but most sales do not. The <a href="${I1099B_URL}">Instructions for Form 1099-B</a>, under &ldquo;Sales of precious metals&rdquo;: &ldquo;${esc(I1099B_METALS_QUOTE)}&rdquo; Even for a form that has such a contract, &ldquo;${esc(I1099B_QUANTITY_QUOTE)}&rdquo;. The instructions' own example: &ldquo;${esc(I1099B_SINGLE_COIN_QUOTE)}&rdquo;. And: &ldquo;${esc(I1099B_24H_QUOTE)}&rdquo; Which forms and quantities a futures contract covers is set by the contracts, not by this page, so ask the shop whether a sale is reportable. Whatever the answer, a sale of stock is income in your business. It goes on line 1 with every other sale, and a sale to a shop is no different from one online. Online sales have their own form: marketplaces and payment apps send a <a href="${href("/1099-k")}">Form 1099-K</a> above its thresholds.</p>
+  <h2>Grading fees go into the coin</h2>
+  <p>Sending a coin to be graded costs a fee plus shipping both ways, and it is spent on that one coin. ${esc(SITE_NAME)} adds it to the coin's cost, as another cost on line 39, the way <a href="${IRS_PUB_334}">Publication 334</a> puts freight-in on the goods it brings in: it comes off when the coin sells, and if the coin is still unsold on December 31 it waits in closing inventory. Holders, flips and a loupe used across the stock are supplies, on line 22. Tools you keep are equipment: see <a href="${href("/home-office-and-equipment")}">home office and equipment</a>.</p>
+  <h2>When spot moves</h2>
+  <p>Bullion is bought and sold near the metal's price, so the value of what is on your shelf rises and falls with it. The year's numbers come from what you paid and what you sold for: a coin sold below its cost lowers the year's gross profit, and an unsold coin is closing inventory at its cost. The Schedule C instructions: &ldquo;${esc(VALUATION_QUOTE)}&rdquo; Valuing at lower of cost or market is an accounting method with rules of its own; ask your preparer before you use it. ${esc(SITE_NAME)} keeps each coin at cost. A year-end count tells you which coins are on the shelf: see <a href="${href("/year-end-inventory-count")}">the year-end inventory count</a>.</p>
+  <h2>Cash at shows, and sales tax</h2>
+  <p>Coin shows and shop counters run on cash. Every cash sale is income on line 1 like any other. A large cash payment also has its own report: the <a href="${FORM_8300_URL}">IRS Form 8300 reference guide</a> says &ldquo;${esc(FORM_8300_QUOTE)}&rdquo;, and related payments count together. States tax sales of coins and bullion in different ways, and a table at a show in another state can bring that state's rules with it: check each state where you sell, and see <a href="${href("/reseller-sales-tax")}">sales tax for resellers</a>.</p>
+  <h2>One coin flipper's year</h2>
+  <div class="worked">
+    <p class="muted">An invented 2026: six buys, four sales and two buys unsold at year end. Prices are invented, not market quotes, and the two online fees are invented amounts, not any site's rates.</p>
+    <div class="table-scroll"><table>
+      <caption>The coins</caption>
+      <thead><tr><th scope="col">Buy</th><th scope="col">Paid</th><th scope="col">Grading</th><th scope="col">Its cost</th><th scope="col">This year</th><th scope="col">Fee</th></tr></thead>
+      <tbody>
+${coinRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Schedule C Part III</caption>
+      <thead><tr><th scope="col">Line</th><th scope="col">What</th><th scope="col">Amount</th></tr></thead>
+      <tbody>
+${partRows}
+      </tbody>
+    </table></div>
+    <div class="table-scroll"><table>
+      <caption>Schedule C, the lines this year uses</caption>
+      <thead><tr><th scope="col">Line</th><th scope="col">What</th><th scope="col">Amount</th></tr></thead>
+      <tbody>
+${lineRows}
+      </tbody>
+    </table></div>
+  </div>
+  <p>The Silver Eagles sold to the shop for ${dollars(eaglesLossCents)} less than they cost. That loss is inside line 42: it lowers gross profit, with no Schedule D and no 28% rate. Five coins in one sale is the kind of sale the Form 1099-B rules above ask about; if the shop does file one, that sale is already in line 1. The Morgan dollar cost ${dollars(coinCost(morgan))} with its grading and sold for ${dollars(morgan.sold.cents)} in cash at a show. The gold coin's ${dollars(gold.sold.feeCents)} fee is on line 10, and its ${dollars(gold.sold.cents)} sale on line 1. The roll of halves, bought in December for ${dollars(halves.paidCents)}, is closing inventory, deducted in the year its coins sell.</p>
+  <h2>The year in ${esc(SITE_NAME)}</h2>
+  <p>On the Inventory page, add each coin or roll with what you paid; a roll bought for one price can be split over its coins. When you pay a grading fee, &ldquo;Add to cost&rdquo; on that coin adds it as another cost with the day you paid it. Marketplace and live-auction sales come in from each platform's own sales report with their fees on line 10; a sale at a show or to a shop is typed in. The table and the holders are expenses (Rent, Supplies). The worksheet then gives the Part III and the lines above: <code>test/coin-flipping-taxes.test.mjs</code> runs this year through the app's own worksheet.</p>
+  <h2>Questions</h2>
+${faqs.map((f) => `  <h3>${esc(f.q)}</h3>\n  <p>${esc(f.a)}</p>`).join("\n")}
+  <p class="muted">The rules quoted are from the Instructions for Form 1099-B, IRS Topic 409, the IRS Form 8300 reference guide and the Schedule C instructions, read ${esc(COIN_SOURCES_READ_ON)}; the year above is invented.</p>
+  ${notTaxAdvice}
+</section>
+<div class="wrap">${callToAction(path, { idPrefix: "coins" })}</div>`;
+  const text = `# ${title}
+
+Coin and bullion flipping: a collector's gain can be a collectible taxed at up to 28%; a flipper's profit is ordinary Schedule C income.
+
+## Dealer or collector?
+
+IRS Topic 409 (${TOPIC_409_URL}): "${TOPIC_409_COLLECTIBLES_QUOTE}" Coins bought to resell are inventory: sales on Schedule C line 1, cost through cost of goods sold, self-employment tax. Keep a collection and the stock apart.
+
+## Coin shops and Form 1099-B
+
+Instructions for Form 1099-B (${I1099B_URL}): "${I1099B_METALS_QUOTE}" Also not reportable when "${I1099B_QUANTITY_QUOTE}". Example: "${I1099B_SINGLE_COIN_QUOTE}." "${I1099B_24H_QUOTE}" A sale of stock is line 1 income either way.
+
+## Grading fees, spot prices, cash
+
+A grading fee and its shipping go into that coin's cost (line 39 in ${SITE_NAME}), deducted when it sells. Schedule C instructions: "${VALUATION_QUOTE}" ${SITE_NAME} keeps coins at cost. Form 8300 (${FORM_8300_URL}): "${FORM_8300_QUOTE}".
+
+## One invented year (2026)
+
+${mdList(
+  ex.coins.map(
+    (c) =>
+      `${c.title}: paid ${dollars(c.paidCents)}${c.gradingCents ? `, grading ${dollars(c.gradingCents)}` : ""}; cost ${dollars(coinCost(c))}; ${fate(c)}${c.sold?.feeCents ? `, fee ${dollars(c.sold.feeCents)}` : ""}.`,
+  ),
+)}
+- Show table ${dollars(ex.tableCents)} (line 20b); holders and supplies ${dollars(ex.suppliesCents)} (line 22).
+
+Part III: line 36 ${dollars(P[36])}, line 39 ${dollars(P[39])}, line 40 ${dollars(P[40])}, line 41 ${dollars(P[41])}, line 42 ${dollars(P[42])}. Schedule C: line 1 ${dollars(L[1])}, line 5 ${dollars(L[5])}, line 10 ${dollars(L[10])}, line 20b ${dollars(L["20b"])}, line 22 ${dollars(L[22])}, line 28 ${dollars(L[28])}, line 31 ${dollars(L[31])}. The Silver Eagles' ${dollars(eaglesLossCents)} loss is inside line 42. Prices and fees are invented.
+
+## Questions
+
+${faqs.map((f) => `### ${f.q}\n\n${f.a}`).join("\n\n")}
+
+${NOT_TAX_ADVICE}`;
+  return {
+    path,
+    title,
+    description,
+    body,
+    jsonLd: [
+      webPage(path, title, description),
+      breadcrumbs([{ name: "Coin flipping taxes", path }]),
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        mainEntity: faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      },
+    ],
+    text,
+  };
+}
+
 // /retail-arbitrage-taxes: the searches retail arbitrage sellers make ("retail arbitrage taxes", "is sales tax
 // part of cost of goods sold", "do I pay taxes on retail arbitrage"). What sets them apart: they buy new goods at
 // full retail checkouts, so every receipt carries sales tax and often a coupon, an unsold item can go back to the
@@ -15817,6 +16120,7 @@ export function allPages() {
     estateSaleFlippingTaxes(),
     bookFlippingTaxes(),
     furnitureFlippingTaxes(),
+    coinFlippingTaxes(),
     retailArbitrageTaxes(),
     sneakerResellingTaxes(),
     crosslistingTaxes(),
