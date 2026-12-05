@@ -48,8 +48,8 @@
   "deviations": [
     {
       "file": ".github/prompts/land-your-work.md",
-      "why": "adversarial-gate is red on every PR (main's priv-security-gate.yml verdict job sparse-checks out only .github and platform/ci, then installs platform/security/locks/pyyaml.txt; broken since #21211, fix PRs #21267, #21402, #21685 open and need an admin merge). This diff does not touch it.",
-      "did": "merged with land_pr.py merge --allow-red adversarial-gate after every other check was green",
+      "why": "adversarial-gate is red on every PR (main's priv-security-gate.yml verdict job sparse-checks out only .github and platform/ci, then installs platform/security/locks/pyyaml.txt; broken since #21211, fix PRs #21267, #21402, #21685 open and need an admin merge). This diff does not touch it. Also changed-ventures is red only on check_site_fresh.py: the live site was last built 91.9 h ago because deploy-cloudflare fails with 'Invalid access token [code: 9109]' (owner-held CLOUDFLARE_API_TOKEN); unrelated to this diff.",
+      "did": "merged with land_pr.py merge --allow-red adversarial-gate --allow-red changed-ventures after the rest were green; notified the owner about the expired Cloudflare token",
       "result": "see pr"
     }
   ],
