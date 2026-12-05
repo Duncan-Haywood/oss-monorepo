@@ -27,14 +27,15 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": null,
   "review_findings": null,
   "tests_added": 8,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
     "run_venture_tests.py reported 2 payapps worker tests red on main (date-bound); fixed in this PR",
-    "shed-designer JSDoc with a bare \"@,\" parsed as a JSDoc tag and failed platform/pages/typecheck.mjs (TS1003); reworded"
+    "shed-designer JSDoc with a bare \"@,\" parsed as a JSDoc tag and failed platform/pages/typecheck.mjs (TS1003); reworded",
+    "adversarial-gate red on PR #21683: main has been frozen since 2026-12-02 03:26 UTC (sparse checkout misses platform/security/locks/pyyaml.txt; fix PR #21402 needs an admin bypass merge). PR left ready, unmerged"
   ],
   "integrity_issues": [],
   "doc_friction": [
@@ -45,6 +46,10 @@
     {
       "file": "prompts/redteam/prompt-0.md",
       "issue": "the step-1 note on a red baseline covers the target suite only; the red tests here were in a sibling worker suite that only run_venture_tests surfaced"
+    },
+    {
+      "file": "CLAUDE.md",
+      "issue": "\"Every session lands its own work\" has no step for a repo-wide merge freeze; the outage was visible only in open PRs (#21491), so this run found it after doing its work, as about 220 others did"
     }
   ],
   "deviations": [
