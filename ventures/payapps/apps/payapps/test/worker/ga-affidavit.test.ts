@@ -218,7 +218,10 @@ describe("Georgia affidavit of nonpayment", () => {
       `/api/orgs/${t.orgId}/reports/cash`,
       { as: t.as },
     );
-    expect(cash.projects[0]?.actions.join(" ")).toMatch(/Send a copy .* in 7 days/);
+    // Seven days, or fewer when the seventh falls on a weekend or holiday and the deadline moves to
+    // the business day before (filed on Saturday 2026-12-05: "in 6 days"); the exact roll-back is
+    // unit-tested in src/shared/ga-waiver-clock.test.ts. This said "in 7 days" and went red that day.
+    expect(cash.projects[0]?.actions.join(" ")).toMatch(/Send a copy .* in [1-7] days?\b/);
 
     w = await call<WaiverDto>(filing, {
       method: "PUT",

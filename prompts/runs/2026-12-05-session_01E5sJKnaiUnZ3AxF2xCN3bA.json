@@ -31,7 +31,7 @@
   "lines_added": null,
   "lines_removed": null,
   "merged": null,
-  "ci_failures_before_green": 1,
+  "ci_failures_before_green": 2,
   "review_findings": null,
   "tests_added": 11,
   "outcome": "success",
@@ -55,7 +55,7 @@
   ],
   "writeups": [],
   "goal": "catch rate on the top bet (payapps) and the shared billing package",
-  "notes": "Guard added (4b): scripts/ CLI coverage test in the shared billing paddle-scripts-cli.test.ts fails when a deploy script is spawned by no test; on its first run it found jobshop-quote scripts/paddle-webhook.ts untested (fixed with paddle-scripts-cli.jobshop-quote.test.ts). catalogStub in test/cli-harness.ts is a write-accepting fake Paddle for CLI tests. Step 2 hunt (money.ts, retainage-release.ts, late-interest.ts, pay-dates.ts) found no reproducible defect.",
+  "notes": "Guard added (4b): scripts/ CLI coverage test in the shared billing paddle-scripts-cli.test.ts fails when a deploy script is spawned by no test; on its first run it found jobshop-quote scripts/paddle-webhook.ts untested (fixed with paddle-scripts-cli.jobshop-quote.test.ts). catalogStub in test/cli-harness.ts is a write-accepting fake Paddle for CLI tests. Step 2 hunt (money.ts, retainage-release.ts, late-interest.ts, pay-dates.ts) found no reproducible defect. Purple fixes beyond the target: three tests red on main (jobshop-site stale catalogue export; two payapps worker tests that read the real clock).",
   "corrections": [],
   "redteam": {
     "campaigns": [
@@ -310,6 +310,18 @@
       {
         "file": "ventures/jobshop-quote/apps/jobshop-site/catalogue-export",
         "issue": "red on main: catalogue-export test failed because PRs #21208 (E2 alternative) and #21234 (black oxide) merged in parallel and each page export lacked the other page link; regenerated with pnpm export:catalogue",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21652"
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/digest.test.ts",
+        "issue": "date time bomb, red on main from 2026-11-30: the daily-report-gaps test previewed the digest through the route, which reads the real clock, so \"last week\" left the fixture dates; now previews with previewDigest at the cron date",
+        "patched": true,
+        "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21652"
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/ga-affidavit.test.ts",
+        "issue": "date time bomb, red whenever today+7 is a weekend or holiday: asserted \"in 7 days\" while the app correctly moves the owner copy deadline to the business day before (6 days when filed on a Saturday); now accepts 1-7, the roll-back stays unit-tested in ga-waiver-clock.test.ts",
         "patched": true,
         "patched_in": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21652"
       }
