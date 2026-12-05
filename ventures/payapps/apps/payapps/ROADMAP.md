@@ -19,7 +19,7 @@ nothing to copy. No customers yet. Paid plans are dark
   (late, it is "voidable to the extent that the failure or delay is shown to have been prejudicial").
   The claim of lien panel now saves the day recorded, the clerk's reference (official records book and
   page or instrument number) and the day served on the owner (`projects.fl_lien_recorded_on`,
-  `fl_lien_recording`, `fl_lien_served_on`, migration 0127; `PUT .../notices/fl/claim-of-lien/recorded`,
+  `fl_lien_recording`, `fl_lien_served_on`, migration 0128; `PUT .../notices/fl/claim-of-lien/recorded`,
   a null day clearing all three, a served day refused without a recorded one) and shows the serve-by
   day (`flLienServeBy`). Recorded and not served, the cash page and weekly email say to serve it "in N
   days, by" the 15th day, and after it that the claim was due and is voidable only as far as the delay
@@ -2959,7 +2959,8 @@ nothing to copy. No customers yet. Paid plans are dark
   and before this the only fix was editing each order by hand on each job. Not done: the same merge on open
   estimates' bid lines (a won bid already takes the merged spelling through `knownVendors`; landed
   2026-12-01, vendor-merge-estimate-lines, next entry), and a
-  QuickBooks vendor id kept with the name so a later import matches by id rather than spelling.
+  QuickBooks vendor id kept with the name so a later import matches by id rather than spelling
+  (landed 2026-12-01, qbo-vendor-id, below).
 
 - Subs and suppliers, the merge reaches open estimates' bid lines (2026-12-01, every member reads,
   Crew and up merges, vendor-merge-estimate-lines): the first Not done of the entry above. The
@@ -3002,6 +3003,33 @@ nothing to copy. No customers yet. Paid plans are dark
   lines are printed nowhere by vendor, but the estimator reads them, and the merge page was the only
   other way to tidy a bid. Not done: no component test renders the estimate page's buttons (the page
   needs the router and query client; the logic is in the pure function), and no e2e test.
+
+- Subs and suppliers, QuickBooks vendor ids kept on imports (2026-12-01, Crew and up, as job costing
+  is, qbo-vendor-id): the "QuickBooks vendor id kept with the name" Not done of the merge entry
+  above. Costs and purchase orders imported from QuickBooks now keep the vendor they were paid to
+  (`qbo_vendor_id`, "<realm>:<vendor id>", migration 0127; a check's or card charge's payee only
+  when QuickBooks types it "Vendor", since an employee's or customer's id can equal a vendor's), and
+  a later import of the same vendor is saved under the name already saved for it here: renamed on
+  the job-cost page or merged on the Subs and suppliers page (the most recently changed row wins),
+  even after the vendor is renamed in QuickBooks. A vendor new to the import takes the company's
+  spelling of the same company from its purchase orders and subcontracts (`knownVendors` and
+  `vendorKey`, as a won bid does), so "abc supply, inc." in QuickBooks lands as "ABC Supply" and
+  "ABC Supply West" stays its own. Before importing, the list says "Imported as ABC Supply, the name
+  on your jobs" under such a line (`savedAs` on both line DTOs). Amounts, dates and numbers stay
+  QuickBooks'. `vendorId` on `ExpenseLine` and `PurchaseOrderLine` in `packages/qbo-sync` (both
+  product copies; the fake takes an explicit `vendorId` to model a rename); pure
+  `importedVendorName`, `qboVendorRef`, `savedAs` and `savedAsNote` in `src/shared/qbo-vendor.ts`;
+  `savedVendorNames` and `vendorNamer` in `src/worker/services/payapps/job-cost-qbo.ts`. Tests:
+  `packages/qbo-sync/test/costs.test.ts` (the id on bills, credits and orders; never an employee's or
+  customer's; one id across a rename in the fake), `src/shared/qbo-vendor.test.ts`,
+  `test/worker/job-cost-qbo-vendor.test.ts` (the id saved on a cost and an order; a rename here then
+  in QuickBooks; the company spelling for a new vendor and never a different company; the merged
+  spelling on the next import; another company's saved names never read),
+  `test/unit/job-cost-qbo.test.tsx` (the note, not on an imported line). `docs/QUICKBOOKS.md` says
+  so. Why: the job-cost page, lower-tier waivers and certificate gaps all key on the vendor name, and
+  every import from QuickBooks used to bring back the books' spelling, undoing a merge the next time
+  the bookkeeper entered a bill. Not done: rows imported before this carry no id (matched by name
+  only); the Subs and suppliers page does not yet show which spellings came from QuickBooks.
 
 - Purchase orders and subcontracts edited on the job-cost page (2026-12-01, Crew and up, as job costing
   is, commitment-po-number-edit): the "PO number a person gives the order once placed" Not done of the

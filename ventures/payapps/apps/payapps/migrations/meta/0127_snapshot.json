@@ -1,7 +1,7 @@
 {
   "version": "6",
   "dialect": "sqlite",
-  "id": "b8a3de7e-c92d-4aeb-84ac-66d7ae446d31",
+  "id": "a3b5ace7-76ab-45f3-8d91-5f03dcc735d3",
   "prevId": "0b651b59-ef43-49e1-b435-52cdab3a14fe",
   "tables": {
     "account": {
@@ -5388,6 +5388,13 @@
           "notNull": false,
           "autoincrement": false
         },
+        "qbo_vendor_id": {
+          "name": "qbo_vendor_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "created_by": {
           "name": "created_by",
           "type": "text",
@@ -5426,6 +5433,14 @@
             "qbo_source"
           ],
           "isUnique": true
+        },
+        "job_cost_commitments_qbo_vendor_idx": {
+          "name": "job_cost_commitments_qbo_vendor_idx",
+          "columns": [
+            "org_id",
+            "qbo_vendor_id"
+          ],
+          "isUnique": false
         }
       },
       "foreignKeys": {
@@ -5580,6 +5595,13 @@
           "notNull": false,
           "autoincrement": false
         },
+        "qbo_vendor_id": {
+          "name": "qbo_vendor_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false,
+          "autoincrement": false
+        },
         "created_by": {
           "name": "created_by",
           "type": "text",
@@ -5619,6 +5641,14 @@
             "qbo_source"
           ],
           "isUnique": true
+        },
+        "job_cost_entries_qbo_vendor_idx": {
+          "name": "job_cost_entries_qbo_vendor_idx",
+          "columns": [
+            "org_id",
+            "qbo_vendor_id"
+          ],
+          "isUnique": false
         }
       },
       "foreignKeys": {
@@ -8063,27 +8093,6 @@
         },
         "fl_tier": {
           "name": "fl_tier",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "fl_lien_recorded_on": {
-          "name": "fl_lien_recorded_on",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "fl_lien_recording": {
-          "name": "fl_lien_recording",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": false,
-          "autoincrement": false
-        },
-        "fl_lien_served_on": {
-          "name": "fl_lien_served_on",
           "type": "text",
           "primaryKey": false,
           "notNull": false,
