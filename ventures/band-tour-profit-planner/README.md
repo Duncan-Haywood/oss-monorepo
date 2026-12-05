@@ -14,7 +14,7 @@ share. Exports CSV and plain text. Nothing is uploaded.
 Open `index.html`. No build step, no dependencies. `node --test` runs the suite.
 
 - `calc.mjs` - show and settings parsers, deal model, profit model, bisection
-  for break-even attendance, ask calculator, an independent validator, exports.
+  for break-even attendance, ask calculator, a consistency check, exports.
 - `usage.mjs` - local-only feature counters with an opt-out.
 - `how-to-budget-a-band-tour.html` - step-by-step guide.
 

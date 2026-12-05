@@ -94,3 +94,18 @@ test("sensitivity rows move with the draw", () => {
   const { plan } = planFromFields(sampleFields());
   for (const r of plan.rows) assert.ok(r.sens[3].profit >= r.sens[0].profit);
 });
+
+test("quality round 144: extra numbers, over-100 cuts and a 100% agent cut are errors, not silent values", () => {
+  assert.ok(readShows("A: draw 1 200; ticket 15").errors.length > 0, "draw 1 200 must not read as 1");
+  assert.ok(readShows("A: deal flat 400 500").errors.length > 0, "a flat deal takes one number");
+  assert.equal(parseDeal(["vs", "400", "80", "600", "9"]), null);
+  assert.ok(readShows("A: cut 150; draw 100").errors.length > 0, "a merch cut over 100% is an error");
+  assert.ok(planFromFields({ agentPct: "100", shows: "A: draw 50; ticket 10; deal flat 100" }).errors.length > 0);
+  assert.equal(readShows("A: draw 1200; deal vs 400 80 600").errors.length, 0);
+});
+
+test("quality round 144: rooms round up for an odd party", () => {
+  const sh = readShows("A: nights 1").shows[0];
+  const s = readSettings({ members: 4, crew: 1, occupancy: 2, roomCost: 100 }).settings;
+  assert.equal(showProfit(sh, s).lodging, 300); // 5 people at 2 a room -> 3 rooms
+});
