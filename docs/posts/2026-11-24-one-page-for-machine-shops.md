@@ -2153,3 +2153,34 @@ publishing a list. A test in Job Shop Quote's code prices both conditions
 with the app's costing engine and checks every figure to the cent. The app
 does not measure area, fill baskets or keep a per-pound list, so that
 arithmetic is the estimator's, and the guide says so.
+
+## Update, 2 December 2026: tapped holes, and what a broken tap really costs
+
+A tapped hole is seconds of work until a tap breaks in a blind hole and takes
+the part with it. A new guide, [how to quote tapped
+holes](https://marisstella.app/jobshop/how-to-quote-tapping), works a made-up
+17-4 stainless manifold block with 24 blind 1/4-20 holes at 10, 100 and 500,
+two ways on the same machining center: rigid tapped, or thread milled.
+
+- **The tap is cheaper a block before scrap.** 2.50 minutes of tapping and
+  $2.31 of tap wear a block, against 4.50 minutes and $1.44 of thread mill
+  wear: about $6.89 a block against $9.69, and the thread mill's prove-out
+  costs $36.67 more a lot.
+- **A broken tap is fallout.** At one break in 2,000 holes, 24 holes give a
+  1.19% chance a block is scrapped, typed as 1.2% fallout. On 10 blocks that
+  still means starting 11, a whole block with 40 minutes of milling in it, so
+  thread milling wins the short lot: $171.31 each against $179.51.
+- **From 97 blocks tapping stays cheaper** ($152.25 against $152.34 at 100,
+  $149.98 against $150.65 at 500); below that the winner flips as each spare
+  block lands. The more machining a block carries, the sooner thread milling
+  pays: at 100 blocks, from 43 minutes of milling; at 500, from 67.
+- **Thread mills are timed at the centre.** A 0.18 in cutter in a 1/4 in
+  thread orbits a 0.07 in circle, so a 9 in/min edge feed is 2.52 in/min at
+  the centre the machine actually feeds.
+
+Every speed, feed, chip load, tool life, breakage rate and rate in it is made
+up. A test in Job Shop Quote's code prices both routes with the app's costing
+engine, checks every figure to the cent and checks both crossovers either
+side. The app adds a tapping time from a STEP file at the shop's seconds per
+tapped hole, but does not time thread mills or price broken taps, so that
+arithmetic is the estimator's, and the guide says so.

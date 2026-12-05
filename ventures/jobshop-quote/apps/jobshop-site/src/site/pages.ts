@@ -248,6 +248,14 @@ import {
   type TimedSwissCut,
 } from "./swiss-example";
 import {
+  priceTappingExample,
+  EXAMPLE as TAP_EXAMPLE,
+  type TapBreak,
+  type TapQuote,
+  tapPaysFrom,
+  threadMillPaysFromMinutes,
+} from "./tapping-example";
+import {
   priceThreadRollingExample,
   priceThreadRoute,
   rollingFrom,
@@ -6393,7 +6401,9 @@ export function threadRollingGuidePage(ctx: RenderContext): Html {
     machining</a>; the plating and its minimum:
     <a class="link" href="${href(ctx, "/how-to-quote-plating")}">how to quote plating</a>; rolling sent to
     a vendor: <a class="link" href="${href(ctx, "/how-to-quote-outside-processing")}">how to quote
-    outside processing</a>; where the setup is spread:
+    outside processing</a>; inside threads tapped or milled:
+    <a class="link" href="${href(ctx, "/how-to-quote-tapping")}">how to quote tapped holes</a>; where
+    the setup is spread:
     <a class="link" href="${href(ctx, "/quantity-price-breaks")}">how to set quantity price
     breaks</a>.</p>
     <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
@@ -7309,6 +7319,257 @@ export function gunDrillingGuidePage(ctx: RenderContext): Html {
   </div>
 </section>
 ${ctaBand(ctx, "Quote your next deep hole this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
+}
+
+/**
+ * A guide aimed at the searches machine shops make about threads ("how to quote tapped holes", "cost
+ * per tapped hole", "tapping vs thread milling", "thread milling cycle time", "broken tap cost"). Method
+ * plus one made-up 17-4 stainless manifold block with 24 blind 1/4-20 holes threaded two ways on the
+ * same machining center: rigid tapped (time in and out from the pitch, tap wear, the chance a broken tap
+ * scraps the block typed as fallout) or thread milled (the helix of one orbit and the arcs in and out at
+ * the cutter's centre feed, thread mill wear, a longer setup to prove the first hole), priced in
+ * ./tapping-example to the cent the app's costing engine gives
+ * (apps/jobshop-quote/test/unit/site-tapping-example.test.ts), with the quantity from which tapping
+ * stays cheaper and the machining a block needs before thread milling pays. No industry figures are
+ * quoted.
+ */
+export function tappingGuidePage(ctx: RenderContext): Html {
+  const e = TAP_EXAMPLE;
+  const r = priceTappingExample(e);
+  const t = e.tap;
+  const m = e.mill;
+  const [tSmall, tMid, tLarge] = r.tapped;
+  const [mSmall, mMid, mLarge] = r.milled;
+  const from = tapPaysFrom(e);
+  const midQ = e.quantities[1] ?? 0;
+  const largeQ = e.quantities[2] ?? 0;
+  const millMidFrom = threadMillPaysFromMinutes(e, midQ);
+  const millLargeFrom = threadMillPaysFromMinutes(e, largeQ);
+  if (
+    !tSmall ||
+    !tMid ||
+    !tLarge ||
+    !mSmall ||
+    !mMid ||
+    !mLarge ||
+    from === null ||
+    millMidFrom === null ||
+    millLargeFrom === null ||
+    mSmall.break.totalCents >= tSmall.break.totalCents ||
+    tMid.break.totalCents >= mMid.break.totalCents ||
+    tLarge.break.totalCents >= mLarge.break.totalCents ||
+    millMidFrom <= e.machining.cycleMinutesPerPart
+  )
+    throw new Error(
+      "the tapping guide example: thread milling wins the short lot, tapping the others",
+    );
+  const pctBps = (bps: number) => `${bps / 100}%`;
+  const rateOf = (i: number) => usdCents(e.machines[i]?.hourlyRateCents ?? 0);
+  const machineName = (i: number) => e.machines[i]?.name ?? "";
+  const plural = (q: number) => (q === 1 ? e.partName : `${e.partName}s`);
+  const qty = (q: number) => q.toLocaleString("en-US");
+  const rate = e.machines[e.threadMachine]?.hourlyRateCents ?? 0;
+  const tapEach = (r.tap.minutesPerPart / 60) * rate + r.tap.toolPerPartCents;
+  const millEach = (r.mill.minutesPerPart / 60) * rate + r.mill.toolPerPartCents;
+  const extraSetupCents = ((m.setupMinutes - t.setupMinutes) / 60) * rate;
+  const tpi = Math.round(1 / e.pitchIn);
+  const lines: [string, (b: TapBreak) => string][] = [
+    ["Blocks started", (b) => qty(b.starts)],
+    ["Material (plate)", (b) => usdCents(b.materialCents)],
+    ["Setups", (b) => usdCents(b.setupCents)],
+    ["Run time", (b) => usdCents(b.runCents)],
+    ["Bought (tool wear)", (b) => usdCents(b.extrasCents)],
+    ["Cost", (b) => usdCents(b.costCents)],
+    ["Markup", (b) => usdCents(b.markupCents)],
+    ["Price each", (b) => usdCents(b.unitPriceCents)],
+    ["Line total", (b) => usdCents(b.totalCents)],
+  ];
+  const table = (caption: string, quotes: readonly TapQuote[], threadMinutes: number) =>
+    html`<div class="table-wrap">
+      <table class="compare">
+        <caption class="fineprint">${caption}</caption>
+        <thead><tr><th scope="col">Line</th>${quotes.map((q) => html`<th scope="col">${qty(q.break.quantity)} ${plural(q.break.quantity)}</th>`)}</tr></thead>
+        <tbody>
+          <tr><th scope="row">Threading minutes a block</th>${quotes.map(() => html`<td>${threadMinutes.toFixed(2)}</td>`)}</tr>
+          ${lines.map(
+            ([label, cell]) =>
+              html`<tr><th scope="row">${label}</th>${quotes.map((q) => html`<td>${cell(q.break)}</td>`)}</tr>`,
+          )}
+        </tbody>
+      </table>
+    </div>`;
+  return html`<section class="page-head">
+  <div class="container narrow">
+    <p class="eyebrow"><span class="dot" aria-hidden="true"></span>Guide</p>
+    <h1>How to quote tapped holes</h1>
+    <p class="lead">A tapped hole looks like seconds of work, and it usually is, until a tap breaks in a
+    blind hole at the end of the cycle and takes the whole part with it. Thread milling is slower a hole
+    and the tool costs more, but a broken thread mill comes out of the hole. Here is the method, one
+    worked block quoted both ways at ${qty(tSmall.break.quantity)}, ${qty(tMid.break.quantity)} and
+    ${qty(tLarge.break.quantity)} ${plural(tLarge.break.quantity)}, which way wins and why, and the
+    mistakes that lose money on jobs you win.</p>
+  </div>
+</section>
+<section class="band">
+  <div class="container prose">
+    <h2>The method in six steps</h2>
+    <ol>
+      <li><strong>Read the threads off the drawing.</strong> Size and pitch, class (2B, 3B, 6H), depth
+      of full thread, through or blind, the drill depth below it, the material and hardness, and any
+      inserts, gauging or plating the threads must still fit after.</li>
+      <li><strong>Choose the tool you will run.</strong> A cut tap, a form tap (no chips, a larger tap
+      drill, only in materials that form) or a thread mill. Blind holes in tough material, large
+      threads, threads close to the bottom and parts with a lot of machining in them are where shops
+      reach for the thread mill.</li>
+      <li><strong>Time the tap.</strong> A rigid tap feeds one pitch a revolution, so feed = rpm × pitch.
+      Minutes a hole = depth ÷ feed in, the same out at the spindle's retract multiple, plus the move
+      to the hole and the reverse at the bottom. Multiply by the holes and add the tool change.</li>
+      <li><strong>Time the thread mill.</strong> The cutter's centre orbits a circle the thread's major
+      diameter less the cutter's. One orbit of helix = √((π × orbit diameter)² + pitch²), plus the arcs in
+      and out. The feed at the centre is the feed at the edge (chip load × flutes × rpm) × orbit diameter
+      ÷ major diameter, so a small orbit is slow. A thread mill with a form as long as the thread cuts it
+      in one orbit; a single-profile mill needs one orbit a pitch.</li>
+      <li><strong>Price the tools and the scrap.</strong> Tool wear a part = the tool's price × holes a
+      part ÷ holes a tool. A tap that breaks in a blind hole usually scraps the part: with a chance a
+      hole, the chance a part is scrapped = 1 − (1 − the chance a hole)<sup>holes</sup>. Type it as
+      fallout, so the quote starts enough parts to ship the quantity.</li>
+      <li><strong>Quote every quantity both ways.</strong> The thread mill's setup is paid once a lot,
+      its extra minutes on every part, and the tap's scrap in whole spare parts. Repeat the sum at each
+      break and quote the way you will run.</li>
+    </ol>
+
+    <h2>A worked example</h2>
+    <p>A manifold block in ${e.materialName}, milled from a ${e.blank.lengthIn} × ${e.blank.widthIn} ×
+    ${e.blank.thicknessIn} in blank, with ${e.holes} blind ${e.threadLabel} holes, ${e.threadDepthIn} in
+    of full thread each. <strong>Every number here is made up to show the arithmetic</strong>; they are
+    not typical speeds, feeds, chip loads, tool lives, breakage rates, tool prices or rates for any
+    machine, tool, material or region. Use your own drawing and your own times.</p>
+    <ul>
+      <li><strong>Material:</strong> the blank at ${e.densityLbPerIn3} lb/cu in is
+      ${r.blankWeightLb.toFixed(3)} lb, at ${usdCents(e.pricePerLbCents)} a lb plus ${pctBps(e.scrapBps)}
+      for the saw cut, with a ${usdCents(e.materialMinimumCents)} supplier minimum per line.</li>
+      <li><strong>${machineName(e.machining.machine)}:</strong> ${rateOf(e.machining.machine)} an hour,
+      ${e.machining.setupMinutes} min setup and ${e.machining.cycleMinutesPerPart} min a block to mill six
+      sides, drill the ports and the tap drills and chamfer the holes. Both routes.</li>
+      <li><strong>${machineName(e.finish.machine)}:</strong> ${rateOf(e.finish.machine)} an hour,
+      ${e.finish.cycleMinutesPerPart} min a block to deburr, gauge every thread go/no-go and pack. Both
+      routes.</li>
+      <li><strong>Markup:</strong> ${pctBps(e.materialMarkupBps)} on material and on what is bought (the
+      taps and thread mills), none on labor (the shop rates are taken to hold the margin already); a
+      ${usdCents(e.minimumLineCents)} minimum per line.</li>
+    </ul>
+
+    <h3>Route 1: rigid tap</h3>
+    <ul>
+      <li><strong>Feed:</strong> ${qty(t.rpm)} rpm × 1/${tpi} in a revolution =
+      ${r.tap.feedInPerMin.toFixed(0)} in/min.</li>
+      <li><strong>A hole:</strong> ${e.threadDepthIn} ÷ ${r.tap.feedInPerMin.toFixed(0)} =
+      ${r.tap.inMinutes.toFixed(4)} min in, ${r.tap.outMinutes.toFixed(4)} min out at ${t.retractMultiple}×,
+      plus ${t.moveMinutesPerHole} min to move and reverse = ${r.tap.holeMinutes.toFixed(4)} min.</li>
+      <li><strong>Threading time:</strong> ${e.holes} × ${r.tap.holeMinutes.toFixed(4)} +
+      ${e.toolChangeMinutes} min tool change = ${r.tap.minutesExact.toFixed(3)}, typed as
+      ${r.tap.minutesPerPart.toFixed(2)} min a block at ${rateOf(e.threadMachine)} an hour, about
+      ${usdCents(Math.round((r.tap.minutesPerPart / 60) * rate))} a block, plus ${t.setupMinutes} min to
+      set the tap holder and gauge a first hole.</li>
+      <li><strong>Tap wear:</strong> a tap at ${usdCents(t.toolCents)} threads ${qty(t.holesPerTool)}
+      holes: ${usdCents(t.toolCents)} × ${e.holes} ÷ ${qty(t.holesPerTool)} =
+      ${usdCents(r.tap.toolPerPartCents)} a block.</li>
+      <li><strong>Broken taps:</strong> say one tap in ${qty(t.breakOneInHoles)} holes breaks and
+      scraps the block. With ${e.holes} holes a block: 1 − (1 − 1/${qty(t.breakOneInHoles)})<sup>${e.holes}</sup>
+      = ${(r.tap.partScrapChance * 100).toFixed(2)}%, typed as ${pctBps(r.tap.falloutBps)} fallout.</li>
+    </ul>
+
+    <h3>Route 2: thread mill</h3>
+    <ul>
+      <li><strong>The orbit:</strong> a ${m.cutterIn} in thread mill in a ${e.majorIn} in thread
+      orbits a ${r.mill.orbitDiameterIn.toFixed(2)} in circle, ${r.mill.orbitIn.toFixed(4)} in round.
+      One orbit of helix, rising one pitch: √(${r.mill.orbitIn.toFixed(4)}² + ${e.pitchIn}²) =
+      ${r.mill.helixIn.toFixed(4)} in, plus ${r.mill.arcsIn.toFixed(4)} in of arcs in and out =
+      ${r.mill.pathIn.toFixed(4)} in a hole. Its form covers the ${e.threadDepthIn} in of thread, so one
+      orbit does; a single-profile mill would need ${r.mill.singleProfileOrbits}.</li>
+      <li><strong>Feed:</strong> ${m.chipLoadIn} in a flute × ${m.flutes} flutes × ${qty(m.rpm)} rpm =
+      ${r.mill.edgeFeedInPerMin.toFixed(1)} in/min at the edge, × ${r.mill.orbitDiameterIn.toFixed(2)} ÷
+      ${e.majorIn} = ${r.mill.centreFeedInPerMin.toFixed(3)} in/min at the centre.</li>
+      <li><strong>Threading time:</strong> ${r.mill.pathIn.toFixed(4)} ÷ ${r.mill.centreFeedInPerMin.toFixed(3)}
+      = ${r.mill.cutMinutes.toFixed(4)} min cutting + ${m.moveMinutesPerHole} min to move, plunge and
+      retract = ${r.mill.holeMinutes.toFixed(4)} min a hole; × ${e.holes} + ${e.toolChangeMinutes} min =
+      ${r.mill.minutesExact.toFixed(3)}, typed as ${r.mill.minutesPerPart.toFixed(2)} min a block, about
+      ${usdCents(Math.round((r.mill.minutesPerPart / 60) * rate))}, plus ${m.setupMinutes} min to prove
+      the program on a first hole with the gauges and set the diameter offset.</li>
+      <li><strong>Thread mill wear:</strong> a thread mill at ${usdCents(m.toolCents)} threads
+      ${qty(m.holesPerTool)} holes: ${usdCents(m.toolCents)} × ${e.holes} ÷ ${qty(m.holesPerTool)} =
+      ${usdCents(r.mill.toolPerPartCents)} a block. No fallout: a thread mill that breaks is smaller than
+      the hole, comes out, and the hole is re-run.</li>
+    </ul>
+    ${table("The made-up block rigid tapped. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.", r.tapped, r.tap.minutesPerPart)}
+    ${table("The same block thread milled. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.", r.milled, r.mill.minutesPerPart)}
+
+    <p>What the tables show:</p>
+    <ul>
+      <li><strong>The tap is cheaper a block before scrap.</strong> Tapping spends about
+      ${usdCents(Math.round(tapEach))} a block on machine time and taps; thread milling about
+      ${usdCents(Math.round(millEach))}, and its setup about ${usdCents(Math.round(extraSetupCents))} more
+      a lot.</li>
+      <li><strong>On a short lot the spare block decides it.</strong> ${pctBps(r.tap.falloutBps)} of
+      ${qty(tSmall.break.quantity)} blocks still means starting ${qty(tSmall.break.starts)}, a whole
+      block with ${e.machining.cycleMinutesPerPart} minutes of milling in it, so thread milling wins at
+      ${qty(mSmall.break.quantity)}: ${usdCents(mSmall.break.unitPriceCents)} each against
+      ${usdCents(tSmall.break.unitPriceCents)}.</li>
+      <li><strong>From ${qty(from)} blocks tapping stays cheaper.</strong> At ${qty(tMid.break.quantity)},
+      ${usdCents(tMid.break.unitPriceCents)} each tapped against ${usdCents(mMid.break.unitPriceCents)}
+      thread milled; at ${qty(tLarge.break.quantity)}, ${usdCents(tLarge.break.unitPriceCents)} against
+      ${usdCents(mLarge.break.unitPriceCents)}. Below ${qty(from)} the winner flips back and forth, as
+      each spare block lands on a few quantities at once: price both.</li>
+      <li><strong>The more a block is worth, the sooner thread milling pays.</strong> The same holes in a
+      block with ${millMidFrom} minutes of milling instead of ${e.machining.cycleMinutesPerPart} make
+      thread milling the cheaper route at ${qty(midQ)} blocks; at ${qty(largeQ)}, from ${millLargeFrom}
+      minutes. A broken tap scraps everything already machined, so the price of scrap grows with the
+      part.</li>
+    </ul>
+
+    <h2>Mistakes that lose money on jobs you win</h2>
+    <ul>
+      <li><strong>Pricing a tapped hole as seconds and nothing else.</strong> The move, the reverse,
+      the tool change, the tap and the gauging are all real, and ${e.holes} holes add up.</li>
+      <li><strong>Leaving out the broken tap.</strong> In blind holes in tough material it is the line
+      that decides the route, and on a short lot it is a whole extra part to start.</li>
+      <li><strong>Timing a thread mill from the edge feed.</strong> The machine feeds the cutter's centre,
+      and in a small thread the centre moves much slower than the edge.</li>
+      <li><strong>Forgetting the thread mill's prove-out.</strong> The first hole gauged and the diameter
+      offset set are paid once a lot, and on a short run they matter.</li>
+      <li><strong>Gauging nothing.</strong> Threads that fail the go/no-go at the customer come back
+      after everything else is done; time the gauging in the finish.</li>
+      <li><strong>One breakage rate for every job.</strong> Material, hardness, hole depth, a blind
+      bottom and the tap's condition change it; keep your own count of taps broken a hundred holes.</li>
+    </ul>
+
+    <h2>Doing it in ${SITE_NAME}</h2>
+    <p>From a STEP file, with the threaded hole sizes ticked and your seconds per tapped hole, ${SITE_NAME}
+    adds a tapping time to the routing. It does not work out tap feeds, helix paths, thread mill feeds,
+    tool wear or breakage odds: you type the threading minutes a block as an operation on your machining
+    center, the tool wear as a bought cost a part, and the scrap chance as fallout, as above, and can
+    quote the block twice to compare. What it
+    does: each quote line carries the plate from your rate card priced by the pound with its minimum,
+    the machining center and bench each at its own rate, and the parts started to cover the fallout.
+    Every quantity break follows, every figure showing the rate it came from, and a line missing a time
+    or a material is blocked rather than priced as if it were free. Both routes above are priced to the
+    cent the app gives for the same inputs, checked by a test in its code. You can
+    <a class="link" href="${href(ctx, "/how-it-works")}">see how a quote is built</a>.</p>
+    <p>The block around the holes:
+    <a class="link" href="${href(ctx, "/how-to-estimate-cnc-machining-time")}">how to estimate CNC
+    machining time</a>; outside threads rolled instead of cut:
+    <a class="link" href="${href(ctx, "/how-to-quote-thread-rolling")}">how to quote thread rolling</a>;
+    threads bought in as inserts:
+    <a class="link" href="${href(ctx, "/how-to-quote-hardware-insertion")}">how to quote hardware
+    insertion</a>; where the setup is spread:
+    <a class="link" href="${href(ctx, "/quantity-price-breaks")}">how to set quantity price
+    breaks</a>.</p>
+    <p class="fineprint">This page explains a common costing method. It is not accounting, tax,
+    engineering or financial advice, and the speeds, feeds, chip loads, tool lives, breakage rates,
+    times, prices and rates in it are made up. Check every quote before you send it.</p>
+  </div>
+</section>
+${ctaBand(ctx, "Quote your next threaded part this way", ctx.launch.open ? "The Early access plan is free and needs no card." : "Early access is free and asks only about your shop.")}`;
 }
 
 /**
@@ -9478,7 +9739,8 @@ export function cycleTimeGuidePage(ctx: RenderContext): Html {
     <a class="link" href="${href(ctx, "/how-to-quote-cnc-machining")}">how to quote a CNC machining job</a>;
     for the rate the minutes are billed at,
     <a class="link" href="${href(ctx, "/machine-shop-hourly-rate")}">how to work out a machine shop hourly
-    rate</a>.</p>
+    rate</a>; for threads timed hole by hole, tapped or thread milled, and a broken tap priced as fallout,
+    <a class="link" href="${href(ctx, "/how-to-quote-tapping")}">how to quote tapped holes</a>.</p>
     <p class="fineprint">This page explains a common estimating method. It is not engineering, accounting
     or financial advice, it does not recommend feeds, speeds or tooling, and the figures in it are made up.
     Check every quote before you send it.</p>
@@ -11585,6 +11847,7 @@ export const PAGE_BODIES: Record<string, (ctx: RenderContext) => Html> = {
   "/how-to-quote-broaching": broachingGuidePage,
   "/how-to-quote-honing": honingGuidePage,
   "/how-to-quote-gun-drilling": gunDrillingGuidePage,
+  "/how-to-quote-tapping": tappingGuidePage,
   "/how-to-quote-plasma-cutting": plasmaGuidePage,
   "/how-to-quote-laser-cutting": laserGuidePage,
   "/how-to-quote-cnc-routing": routerGuidePage,

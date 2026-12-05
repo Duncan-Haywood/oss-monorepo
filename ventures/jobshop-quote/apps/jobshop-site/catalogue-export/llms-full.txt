@@ -5421,7 +5421,9 @@ how to quote Swiss
 machining; the plating and its minimum:
 how to quote plating; rolling sent to
 a vendor: how to quote
-outside processing; where the setup is spread:
+outside processing; inside threads tapped or milled:
+how to quote tapped holes; where
+the setup is spread:
 how to set quantity price
 breaks.
 
@@ -6012,6 +6014,214 @@ engineering or financial advice, and the speeds, feeds, pecks, penetration rates
 prices and rates in it are made up. Check every quote before you send it.
 
 ### Quote your next deep hole this way
+
+The Early access plan is free and needs no card.
+
+Start free
+
+## How to quote tapped holes
+
+Source: https://marisstella.app/jobshop/how-to-quote-tapping
+
+Guide
+
+## How to quote tapped holes
+
+A tapped hole looks like seconds of work, and it usually is, until a tap breaks in a
+blind hole at the end of the cycle and takes the whole part with it. Thread milling is slower a hole
+and the tool costs more, but a broken thread mill comes out of the hole. Here is the method, one
+worked block quoted both ways at 10, 100 and
+500 blocks, which way wins and why, and the
+mistakes that lose money on jobs you win.
+
+### The method in six steps
+
+- Read the threads off the drawing. Size and pitch, class (2B, 3B, 6H), depth
+of full thread, through or blind, the drill depth below it, the material and hardness, and any
+inserts, gauging or plating the threads must still fit after.
+
+- Choose the tool you will run. A cut tap, a form tap (no chips, a larger tap
+drill, only in materials that form) or a thread mill. Blind holes in tough material, large
+threads, threads close to the bottom and parts with a lot of machining in them are where shops
+reach for the thread mill.
+
+- Time the tap. A rigid tap feeds one pitch a revolution, so feed = rpm × pitch.
+Minutes a hole = depth ÷ feed in, the same out at the spindle's retract multiple, plus the move
+to the hole and the reverse at the bottom. Multiply by the holes and add the tool change.
+
+- Time the thread mill. The cutter's centre orbits a circle the thread's major
+diameter less the cutter's. One orbit of helix = √((π × orbit diameter)² + pitch²), plus the arcs in
+and out. The feed at the centre is the feed at the edge (chip load × flutes × rpm) × orbit diameter
+÷ major diameter, so a small orbit is slow. A thread mill with a form as long as the thread cuts it
+in one orbit; a single-profile mill needs one orbit a pitch.
+
+- Price the tools and the scrap. Tool wear a part = the tool's price × holes a
+part ÷ holes a tool. A tap that breaks in a blind hole usually scraps the part: with a chance a
+hole, the chance a part is scrapped = 1 − (1 − the chance a hole)holes. Type it as
+fallout, so the quote starts enough parts to ship the quantity.
+
+- Quote every quantity both ways. The thread mill's setup is paid once a lot,
+its extra minutes on every part, and the tap's scrap in whole spare parts. Repeat the sum at each
+break and quote the way you will run.
+
+### A worked example
+
+A manifold block in 17-4 PH stainless plate (condition A), milled from a 4.125 × 3.125 ×
+2.125 in blank, with 24 blind 1/4-20 UNC-2B holes, 0.5 in
+of full thread each. Every number here is made up to show the arithmetic; they are
+not typical speeds, feeds, chip loads, tool lives, breakage rates, tool prices or rates for any
+machine, tool, material or region. Use your own drawing and your own times.
+
+- Material: the blank at 0.29 lb/cu in is
+7.944 lb, at $6.00 a lb plus 10%
+for the saw cut, with a $100.00 supplier minimum per line.
+
+- Vertical machining center: $110.00 an hour,
+90 min setup and 40 min a block to mill six
+sides, drill the ports and the tap drills and chamfer the holes. Both routes.
+
+- Bench: $60.00 an hour,
+4 min a block to deburr, gauge every thread go/no-go and pack. Both
+routes.
+
+- Markup: 20% on material and on what is bought (the
+taps and thread mills), none on labor (the shop rates are taken to hold the margin already); a
+$250.00 minimum per line.
+
+#### Route 1: rigid tap
+
+- Feed: 300 rpm × 1/20 in a revolution =
+15 in/min.
+
+- A hole: 0.5 ÷ 15 =
+0.0333 min in, 0.0167 min out at 2×,
+plus 0.05 min to move and reverse = 0.1000 min.
+
+- Threading time: 24 × 0.1000 +
+0.1 min tool change = 2.500, typed as
+2.50 min a block at $110.00 an hour, about
+$4.58 a block, plus 5 min to
+set the tap holder and gauge a first hole.
+
+- Tap wear: a tap at $24.00 threads 250
+holes: $24.00 × 24 ÷ 250 =
+$2.31 a block.
+
+- Broken taps: say one tap in 2,000 holes breaks and
+scraps the block. With 24 holes a block: 1 − (1 − 1/2,000)24
+= 1.19%, typed as 1.2% fallout.
+
+#### Route 2: thread mill
+
+- The orbit: a 0.18 in thread mill in a 0.25 in thread
+orbits a 0.07 in circle, 0.2199 in round.
+One orbit of helix, rising one pitch: √(0.2199² + 0.05²) =
+0.2255 in, plus 0.1100 in of arcs in and out =
+0.3355 in a hole. Its form covers the 0.5 in of thread, so one
+orbit does; a single-profile mill would need 10.
+
+- Feed: 0.0006 in a flute × 3 flutes × 5,000 rpm =
+9.0 in/min at the edge, × 0.07 ÷
+0.25 = 2.520 in/min at the centre.
+
+- Threading time: 0.3355 ÷ 2.520
+= 0.1331 min cutting + 0.05 min to move, plunge and
+retract = 0.1831 min a hole; × 24 + 0.1 min =
+4.495, typed as 4.50 min a block, about
+$8.25, plus 25 min to prove
+the program on a first hole with the gauges and set the diameter offset.
+
+- Thread mill wear: a thread mill at $120.00 threads
+2,000 holes: $120.00 × 24 ÷ 2,000 =
+$1.44 a block. No fallout: a thread mill that breaks is smaller than
+the hole, comes out, and the hole is re-run.
+
+The made-up block rigid tapped. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line10 blocks100 blocks500 blocks
+
+Threading minutes a block2.502.502.50
+Blocks started11102507Material (plate)$576.72$5,347.80$26,581.70Setups$174.17$174.17$174.17Run time$901.09$8,355.50$41,531.75Bought (tool wear)$23.10$231.00$1,155.00Cost$1,675.08$14,108.47$69,442.62Markup$119.96$1,115.76$5,547.34Price each$179.51$152.25$149.98Line total$1,795.10$15,225.00$74,990.00
+
+The same block thread milled. Each component is rounded to the cent, then summed; the price each is rounded up to the cent.
+Line10 blocks100 blocks500 blocks
+
+Threading minutes a block4.504.504.50
+Blocks started10100500Material (plate)$524.29$5,242.94$26,214.70Setups$210.83$210.83$210.83Run time$855.83$8,558.33$42,791.67Bought (tool wear)$14.40$144.00$720.00Cost$1,605.35$14,156.10$69,937.20Markup$107.74$1,077.39$5,386.94Price each$171.31$152.34$150.65Line total$1,713.10$15,234.00$75,325.00
+
+What the tables show:
+
+- The tap is cheaper a block before scrap. Tapping spends about
+$6.89 a block on machine time and taps; thread milling about
+$9.69, and its setup about $36.67 more
+a lot.
+
+- On a short lot the spare block decides it. 1.2% of
+10 blocks still means starting 11, a whole
+block with 40 minutes of milling in it, so thread milling wins at
+10: $171.31 each against
+$179.51.
+
+- From 97 blocks tapping stays cheaper. At 100,
+$152.25 each tapped against $152.34
+thread milled; at 500, $149.98 against
+$150.65. Below 97 the winner flips back and forth, as
+each spare block lands on a few quantities at once: price both.
+
+- The more a block is worth, the sooner thread milling pays. The same holes in a
+block with 43 minutes of milling instead of 40 make
+thread milling the cheaper route at 100 blocks; at 500, from 67
+minutes. A broken tap scraps everything already machined, so the price of scrap grows with the
+part.
+
+### Mistakes that lose money on jobs you win
+
+- Pricing a tapped hole as seconds and nothing else. The move, the reverse,
+the tool change, the tap and the gauging are all real, and 24 holes add up.
+
+- Leaving out the broken tap. In blind holes in tough material it is the line
+that decides the route, and on a short lot it is a whole extra part to start.
+
+- Timing a thread mill from the edge feed. The machine feeds the cutter's centre,
+and in a small thread the centre moves much slower than the edge.
+
+- Forgetting the thread mill's prove-out. The first hole gauged and the diameter
+offset set are paid once a lot, and on a short run they matter.
+
+- Gauging nothing. Threads that fail the go/no-go at the customer come back
+after everything else is done; time the gauging in the finish.
+
+- One breakage rate for every job. Material, hardness, hole depth, a blind
+bottom and the tap's condition change it; keep your own count of taps broken a hundred holes.
+
+### Doing it in Job Shop Quote
+
+From a STEP file, with the threaded hole sizes ticked and your seconds per tapped hole, Job Shop Quote
+adds a tapping time to the routing. It does not work out tap feeds, helix paths, thread mill feeds,
+tool wear or breakage odds: you type the threading minutes a block as an operation on your machining
+center, the tool wear as a bought cost a part, and the scrap chance as fallout, as above, and can
+quote the block twice to compare. What it
+does: each quote line carries the plate from your rate card priced by the pound with its minimum,
+the machining center and bench each at its own rate, and the parts started to cover the fallout.
+Every quantity break follows, every figure showing the rate it came from, and a line missing a time
+or a material is blocked rather than priced as if it were free. Both routes above are priced to the
+cent the app gives for the same inputs, checked by a test in its code. You can
+see how a quote is built.
+
+The block around the holes:
+how to estimate CNC
+machining time; outside threads rolled instead of cut:
+how to quote thread rolling;
+threads bought in as inserts:
+how to quote hardware
+insertion; where the setup is spread:
+how to set quantity price
+breaks.
+
+This page explains a common costing method. It is not accounting, tax,
+engineering or financial advice, and the speeds, feeds, chip loads, tool lives, breakage rates,
+times, prices and rates in it are made up. Check every quote before you send it.
+
+### Quote your next threaded part this way
 
 The Early access plan is free and needs no card.
 
@@ -7711,7 +7921,8 @@ For the rest of the price (material, setups, outside processes and quantity brea
 how to quote a CNC machining job;
 for the rate the minutes are billed at,
 how to work out a machine shop hourly
-rate.
+rate; for threads timed hole by hole, tapped or thread milled, and a broken tap priced as fallout,
+how to quote tapped holes.
 
 This page explains a common estimating method. It is not engineering, accounting
 or financial advice, it does not recommend feeds, speeds or tooling, and the figures in it are made up.
@@ -9455,6 +9666,7 @@ Reading RFQ emails and PDF drawings with AI is built but not switched on in the 
 - How to quote broaching
 - How to quote honing
 - How to quote gun drilling
+- How to quote tapped holes
 - How to set quantity price breaks
 - How to quote an assembly
 - How to quote a blanket order
