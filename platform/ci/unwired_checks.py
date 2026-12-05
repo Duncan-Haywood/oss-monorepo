@@ -48,6 +48,7 @@ pytest/discover over a folder holding it. About 13 s serial.
 import argparse
 import functools
 import glob
+import json
 import re
 import shlex
 import subprocess
@@ -65,8 +66,17 @@ ROOT = HERE.parents[1]
 WORKFLOWS = HERE.parents[1] / ".github" / "workflows"
 
 
+def uncommented(text):
+    """A workflow's text without its whole-line YAML comments. A name that
+    appears only in a comment is not wired: until 2026-11-26 the comment
+    "The unwired tree checks (unwired_checks.py, doc_index.py check) run from
+    this workflow" in ventures-tests.yml made `doc_index.py check` (EXTRA) and
+    test_unwired_checks.py count as wired, so neither ran anywhere."""
+    return "\n".join(line for line in text.splitlines() if not line.lstrip().startswith("#"))
+
+
 def workflow_text(workflows=WORKFLOWS):
-    return "\n".join(p.read_text(encoding="utf-8", errors="replace")
+    return "\n".join(uncommented(p.read_text(encoding="utf-8", errors="replace"))
                      for p in sorted(workflows.glob("*.y*ml")))
 
 
@@ -81,8 +91,8 @@ def pr_workflow_text(workflows=WORKFLOWS):
     """The text of the workflows a pull request can trigger. A suite named only
     by a nightly or a dispatch-only workflow is as unseen at merge as one named
     by none (test_browser_checks.py, 2026-11-13)."""
-    return "\n".join(t for t in (p.read_text(encoding="utf-8", errors="replace")
-                                 for p in sorted(workflows.glob("*.y*ml")))
+    return "\n".join(uncommented(t) for t in (p.read_text(encoding="utf-8", errors="replace")
+                                              for p in sorted(workflows.glob("*.y*ml")))
                      if triggers_on_pull_request(t))
 
 
@@ -329,6 +339,75 @@ def unwired_node_suites(root=ROOT, workflows=WORKFLOWS):
             if "node_modules" not in p.parts and p.resolve() not in ran]
 
 
+
+# The workflow whose `run_venture_tests.py --since` step runs this script, and so
+# every suite below (2026-11-25). A suite it runs only on a pull request that
+# starts it: ventures-tests.yml's `paths` filter named ventures/**, platform/ci/**
+# and a few more, so a change to platform/billing/server.mjs alone (the Paddle
+# webhook and licence signing) ran billing.test.mjs nowhere, and neither did one
+# to 15 other folders with suites in this set (platform/proposal, platform/devlog,
+# portfolio/ledger, ...). A suite counts as covered when a file beside it matches
+# one of that workflow's pull_request `paths` globs.
+RUNNER_WORKFLOW = "ventures-tests.yml"
+
+
+def pr_path_globs(text):
+    """The `paths` globs under a workflow's `on: pull_request:` (none: [])."""
+    lines = text.splitlines()
+    out, in_pr, pr_indent, in_paths, paths_indent = [], False, 0, False, 0
+    for line in lines:
+        bare = line.split("#", 1)[0].rstrip()
+        if not bare.strip():
+            continue
+        indent = len(bare) - len(bare.lstrip())
+        if in_paths:
+            m = re.match(r"\s*-\s*['\"]?([^'\"]+?)['\"]?\s*$", bare)
+            if m and indent >= paths_indent:
+                out.append(m.group(1))
+                continue
+            in_paths = False
+        if in_pr and indent <= pr_indent:
+            in_pr = False
+        if re.match(r"\s*pull_request:\s*$", bare):
+            in_pr, pr_indent = True, indent
+        elif in_pr and re.match(r"\s*paths:\s*$", bare):
+            in_paths, paths_indent = True, indent
+    return out
+
+
+def path_glob_re(glob_):
+    """GitHub's path-filter glob as a regex: `**` crosses `/`, `*` does not."""
+    out, i = "", 0
+    while i < len(glob_):
+        if glob_.startswith("**", i):
+            out, i = out + ".*", i + 2
+        elif glob_[i] == "*":
+            out, i = out + "[^/]*", i + 1
+        else:
+            out, i = out + re.escape(glob_[i]), i + 1
+    return re.compile(out + r"\Z")
+
+
+def untriggered(paths, globs, root=ROOT):
+    """Repo-relative suites in `paths` whose folder no glob in `globs` covers:
+    a change beside the suite does not start the workflow that runs it."""
+    res = [path_glob_re(g) for g in globs if not g.startswith("!")]
+    out = []
+    for p in paths:
+        rel = Path(p).resolve().relative_to(Path(root).resolve())
+        probe = (rel.parent / "any.mjs").as_posix()
+        if not any(r.match(probe) for r in res):
+            out.append(rel.as_posix())
+    return out
+
+
+def untriggered_suites(root=ROOT, workflows=WORKFLOWS):
+    """The node and portfolio suites this script runs that a change to their own
+    folder would not start RUNNER_WORKFLOW for."""
+    globs = pr_path_globs((workflows / RUNNER_WORKFLOW).read_text(encoding="utf-8"))
+    return untriggered(unwired_node_suites(root, workflows)
+                       + unwired_portfolio_tests(root, workflows), globs, root)
+
 def node_name(path, root=ROOT):
     return Path(path).resolve().relative_to(root.resolve()).as_posix()
 
@@ -347,7 +426,34 @@ def run_node_suite(path, timeout=NODE_TIMEOUT, root=ROOT):
         return name, main_health.TIMED_OUT, f"timed out after {timeout} s"
     except FileNotFoundError:
         return name, 0, f"{SKIPPED} no node on this machine"
-    return name, r.returncode, (r.stdout + r.stderr).strip()
+    out = (r.stdout + r.stderr).strip()
+    if r.returncode != 0 and (pkg := missing_npm_package(out, path.parent, root)):
+        return name, 0, f"{SKIPPED} needs npm package {pkg} (declared in its package.json, not installed here)"
+    return name, r.returncode, out
+
+
+def missing_npm_package(out, here, root=ROOT):
+    """The npm package a node suite failed to import, or None. Like
+    missing_module: only a package the suite's nearest package.json declares
+    and node_modules lacks counts as "not installed"; an undeclared import
+    is a real break (2026-11-25: saas-starter's @aws-sdk/client-s3)."""
+    m = re.search(r"Cannot find package '((?:@[\w.-]+/)?[\w.-]+)'", out)
+    if not m:
+        return None
+    pkg, here, root = m.group(1), Path(here).resolve(), Path(root).resolve()
+    for d in [here, *here.parents]:
+        manifest = d / "package.json"
+        if manifest.is_file():
+            try:
+                data = json.loads(manifest.read_text(encoding="utf-8"))
+            except ValueError:
+                return None
+            declared = {k for f in ("dependencies", "devDependencies", "optionalDependencies")
+                        for k in (data.get(f) or {})}
+            return pkg if pkg in declared and not (d / "node_modules" / pkg).exists() else None
+        if d == root:
+            break
+    return None
 
 
 def unwired_extra(here=HERE, workflows=WORKFLOWS):
@@ -356,7 +462,59 @@ def unwired_extra(here=HERE, workflows=WORKFLOWS):
     return [(here / name, *args) for name, *args in EXTRA if name not in text]
 
 
-def run_everything(checks_only=False, jobs=6):
+# Checks whose own test suite already runs them on the whole tree, mapped to that
+# test (2026-11-26). Each named test asserts `check.main([]) == 0` (or `main()`
+# for a main that takes no argument, or runs the script with no arguments and
+# asserts exit 0), which is what running `check_X.py` here asserts, so the pool
+# ran the same scan twice: about 23 s of its 243 s serial on a 4-core container
+# (docs/history/ci-perf-2026-11-26-unwired-tree-scan-once.md). A listed check
+# runs alone only when its suite is not green (red, timed out or skipped), so a
+# skipped suite never hides it. Every entry was checked to give the same exit
+# code and output from platform/ci (where its suite runs) and from the root
+# (where the check runs); test_unwired_checks pins that each named test still
+# holds its tree assertion. A check left out of this map just runs twice.
+# 2026-12-01: 13 more (docs/history/ci-perf-2026-12-01-unwired-covered-checks.md),
+# eight of them after their tree test moved from findings() == [] to main([]) == 0,
+# which fails on the same trees (and, for the Dockerfile pair, also on a scan of nothing).
+COVERED_BY_TREE_TEST = {
+    "check_agent_text_on_pages.py": "test_repository_pages_are_clean",
+    "check_calendar_dates.py": "test_the_tree_is_clean",
+    "check_cli_entry.py": "test_repository_is_clean",
+    "check_clock_rollover.py": "test_tree_is_clean",
+    "check_column_shift.py": "test_repository_is_green",
+    "check_constant_time_compare.py": "test_tree_is_clean",
+    "check_decimal_comma.py": "test_the_tree_is_clean",
+    "check_decimal_format.py": "test_the_tree_is_clean",
+    "check_docker_copy.py": "test_repo_is_clean",
+    "check_dockerfile_escape.py": "test_repository_is_clean",
+    "check_dockerfile_heredoc.py": "test_repository_is_clean",
+    "check_dotted_dates.py": "test_the_tree_is_clean",
+    "check_dst_day_step.py": "test_repository_ventures_are_clean",
+    "check_finite_thresholds.py": "test_tree_is_clean",
+    "check_flag_words.py": "test_repository_is_clean",
+    "check_hidden_unicode.py": "test_repository_is_clean_against_its_baseline",
+    "check_map_callback_args.py": "test_the_repository_is_clean",
+    "check_money_comma.py": "test_repository_is_green",
+    "check_money_pence.py": "test_the_tree_is_clean",
+    "check_month_overflow.py": "test_ventures_tree_is_clean",
+    "check_negative_zero_money.py": "test_tree_is_clean",
+    "check_next_page_host.py": "test_tree_is_clean",
+    "check_noindex_sitemap.py": "test_default_root_is_repo_ventures_and_help",
+    "check_open_range_messages.py": "test_venture_tree_is_clean",
+    "check_parse_sign.py": "test_the_tree_is_clean",
+    "check_pending_purge.py": "test_repository_is_clean",
+    "check_playwright_import.py": "test_repository_is_clean",
+    "check_row_spread.py": "test_the_repository_is_green",
+    "check_se_tax_floor.py": "test_tree_is_clean",
+    "check_shallow_refspec.py": "test_main_fails_on_a_bad_tree_and_the_real_tree_is_clean",
+    "check_stripe_zero_decimal.py": "test_the_tree_is_clean",
+    "check_test_spawn_cwd.py": "test_repository_is_clean",
+    "check_trailing_flag_value.py": "test_repository_is_green",
+    "check_year_floor.py": "test_the_tree_is_green",
+}
+
+
+def run_everything(checks_only=False, jobs=6, changed=None, not_run=None):
     """Checks, then (unless checks_only) suites and EXTRA: one sorted result list.
 
     One pool for all four kinds (2026-11-14). Four pools in a row each waited
@@ -364,16 +522,66 @@ def run_everything(checks_only=False, jobs=6):
     container the checks took 20 s, the suites 21 s and the node suites 29 s,
     each set by one item, 70 s in all for 305 s of work. The suites and node
     suites go in first, since the long items are among them
-    (docs/history/ci-perf-2026-11-14-icon-memo-unwired-pool.md)."""
+    (docs/history/ci-perf-2026-11-14-icon-memo-unwired-pool.md).
+
+    A check in COVERED_BY_TREE_TEST whose suite is in the pool waits for that
+    suite: green, and the check is reported covered without a second scan;
+    anything else, and the check runs after the pool.
+
+    `changed` (repo-relative paths) drops the items unwired_reads.json shows
+    reading none of them, unless a changed path is code (2026-11-26,
+    docs/history/ci-perf-2026-11-26-unwired-reads-map.md); their names go in
+    `not_run` when a list is passed."""
+    import unwired_reads
+    needed = unwired_reads.selector(changed)
     groups = []
+    checks, suites = unwired(), [] if checks_only else unwired_tests()
+    suite_names = {Path(s).name for s in suites}
+    deferred = [c for c in checks if Path(c).name in COVERED_BY_TREE_TEST
+                and f"test_{Path(c).name}" in suite_names]
     if not checks_only:
-        groups += [(run_node_suite, unwired_node_suites()), (run_suite, unwired_tests()),
+        groups += [(run_node_suite, unwired_node_suites()), (run_suite, suites),
                    (run_suite, unwired_portfolio_tests())]
-    groups.append((main_health.run, unwired()))
+    groups.append((main_health.run, [c for c in checks if c not in deferred]))
     if not checks_only:
         groups.append((lambda p, *a: main_health.run(p, *a), unwired_extra()))
     work = [(runner, p if isinstance(p, tuple) else (p,)) for runner, paths in groups for p in paths]
-    return sorted(run_mixed(work, jobs=jobs))
+    if needed is not None:
+        dropped = [w for w in work if not needed(item_name(w[0], w[1][0]))]
+        if not_run is not None:
+            not_run += sorted([item_name(r, a[0]) for r, a in dropped]
+                              + [main_health.label(c) for c in deferred if not needed(main_health.label(c))])
+        deferred = [c for c in deferred if needed(main_health.label(c))]
+        work = [w for w in work if w not in dropped]
+    results = run_mixed(work, jobs=jobs)
+    return sorted(results + covered_or_run(deferred, results, jobs))
+
+
+def item_name(runner, path):
+    """The result name `runner` will give `path`, before it runs."""
+    if runner is run_node_suite:
+        return node_name(path)
+    if runner is run_suite:
+        return suite_name(path)
+    return main_health.label(path)
+
+
+def covered_or_run(deferred, results, jobs=6):
+    """Results for the deferred checks: "covered" where the suite that runs the
+    check on the tree came back green, a real run where it did not."""
+    by_name = {name: (rc, out) for name, rc, out in results}
+    out, rerun = [], []
+    for c in deferred:
+        name = Path(c).name
+        suite = f"test_{name}"
+        rc, text = by_name.get(suite, (None, ""))
+        if rc == 0 and not text.startswith(SKIPPED):
+            out.append((main_health.label(c), 0,
+                        f"covered by {suite} ({COVERED_BY_TREE_TEST[name]} runs this check "
+                        "on the tree), so not run a second time"))
+        else:
+            rerun.append((main_health.run, (c,)))
+    return out + (run_mixed(rerun, jobs=jobs) if rerun else [])
 
 
 def run_mixed(work, jobs=6):

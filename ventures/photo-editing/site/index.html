@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>ShootFlow | Cull, develop raw and grade a shoot offline on your Mac</title>
-  <meta name="description" content="Free, open-source ShootFlow copies a card with checksums, culls blurred and duplicate frames, develops 12 camera raw formats and renders graded reels overnight. Nothing uploaded.">
+  <meta name="description" content="Source-visible ShootFlow copies a card with checksums, culls blurred and duplicate frames, develops 15 camera raw formats and renders graded reels.">
   <meta name="robots" content="index,follow">
   <meta property="og:title" content="ShootFlow | Cull, develop raw and grade a shoot offline on your Mac">
-  <meta property="og:description" content="Free, open-source ShootFlow copies a card with checksums, culls blurred and duplicate frames, develops 12 camera raw formats and renders graded reels overnight. Nothing uploaded.">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ShootFlow","applicationCategory":"MultimediaApplication","operatingSystem":"macOS, Linux","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Early-stage open-source command-line toolkit for photographers and videographers: checksum-verified card copies, offline culling, camera raw development checked against LibRaw, and overnight ffmpeg grading of reels, carousels and masters."}</script>
+  <meta property="og:description" content="Source-visible ShootFlow copies a card with checksums, culls blurred and duplicate frames, develops 15 camera raw formats and renders graded reels overnight. Nothing uploaded.">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ShootFlow","applicationCategory":"MultimediaApplication","operatingSystem":"macOS, Linux","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Early-stage, source-visible command-line toolkit for photographers and videographers: checksum-verified card copies, offline culling, camera raw development checked against LibRaw, and overnight ffmpeg grading of reels, carousels and masters."}</script>
   <style>
     :root{font:16px/1.55 system-ui,sans-serif;color:#20252b;background:#f5f1e8;--ink:#20252b;--muted:#4f585f;--line:#d9d2c5;--accent:#8f3420;--accent-soft:#f3e3dc;--panel:#fffdf8;--code:#fff}
     @media (prefers-color-scheme:dark){:root{color:#ece6dc;background:#1b1d20;--ink:#ece6dc;--muted:#b4ada3;--line:#3a3d42;--accent:#f0a48c;--accent-soft:#3a2a24;--panel:#23262a;--code:#17191c}}
@@ -66,7 +66,7 @@
 </head>
 <body>
 <main>
-  <p class="eyebrow">Free and open source · early stage</p>
+  <p class="eyebrow">Free to use and source visible · early stage</p>
   <h1>Cull, develop and grade a shoot overnight, on your own Mac.</h1>
   <p class="lede">ShootFlow copies your card with checksums, sets aside blurred and duplicate frames, develops camera raw files and renders graded reels, carousels and masters while you sleep. Nothing is uploaded and the card is never wiped.</p>
   <div class="cta">
@@ -211,7 +211,7 @@ PYTHONPATH=src python3 -m shootflow.cli run-local-pipeline \
 
   <section aria-labelledby="cull-web">
     <h2 id="cull-web">Try the culling step in your browser</h2>
-    <p><a href="cull.html">ShootFlow Cull</a> opens a card's raw files from the JPEG each one carries (full size on most recent Canon, Nikon, Sony A7 IV, Pentax and Samsung bodies), lets you star, label and reject from the keyboard, shows the frame with the most detail in each burst, and downloads XMP sidecars Lightroom, Capture One or darktable read on import. Nothing is uploaded; no install.</p>
+    <p><a href="cull.html">ShootFlow Cull</a> opens a card's raw files from the JPEG each one carries (full size on most recent Canon, Nikon, Sony A7 IV, Pentax and Samsung bodies), lets you star, label and reject from the keyboard, shows the frame with the most detail in each burst, flags closed eyes on request with a face model that runs in the browser, and downloads XMP sidecars Lightroom, Capture One or darktable read on import. Nothing is uploaded; no install.</p>
   </section>
 
   <section aria-labelledby="priv">
@@ -223,7 +223,7 @@ PYTHONPATH=src python3 -m shootflow.cli run-local-pipeline \
     <p>Early-stage software. Keep your own backups of all media; do not use it as the only copy of anything.</p>
     <p><strong>No warranty.</strong> This software is provided free and as-is, without warranty of any kind, express or implied. You are responsible for reviewing and verifying its output before relying on it. To the maximum extent permitted by law, the authors accept no liability for any loss or damage arising from its use.</p>
   </section>
-  <footer>Related: <a href="../photos-import-tools/">Photos Import Tools</a>, resumable photo import for macOS. Open source, MIT licensed. Part of the tool catalogue.</footer>
+  <footer>Related: <a href="../photos-import-tools/">Photos Import Tools</a>, resumable photo import for macOS. Open source, FSL-1.1-MIT licensed. Part of the tool catalogue.</footer>
 </main>
 </body>
 </html>

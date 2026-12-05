@@ -4,6 +4,7 @@ seo_title: "Flooring transition strips: how many bars to order per doorway"
 date: 2026-11-05
 tags: [wall-framing-takeoff, flooring, construction]
 description: "The flooring takeoff counts doorway transition strips as whole bars and puts them in the budget."
+folded_into: writing/flooring-takeoff-plank-boxes-tile-grout-and-carpet-from-the-roll/
 ---
 
 Where plank meets tile or carpet, a transition strip covers the gap. Our flooring takeoff counted boxes, tiles, grout, carpet and tack strip but left these out, so a budget was a few bars short.

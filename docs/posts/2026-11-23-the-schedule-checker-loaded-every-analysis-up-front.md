@@ -3,6 +3,7 @@ title: "The schedule checker loaded every analysis up front: 284 to 201 kB"
 seo_title: "XER Schedule Check loads 18% faster: analyses load on first use"
 date: 2026-11-23
 tags: [performance, javascript, xer-schedule-check, primavera-p6]
+folded_into: writing/scoring-a-p6-engine-against-338-public-p6-probe-files/
 description: "Ten analysis modules in XER Schedule Check now load when their button is first pressed, cutting the page's start-up JavaScript by 29% with identical results."
 ---
 

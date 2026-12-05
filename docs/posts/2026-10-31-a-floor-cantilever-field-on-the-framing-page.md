@@ -3,6 +3,7 @@ title: "A floor cantilever field on the framing page"
 date: 2026-10-31
 tags: [wall-framing-takeoff, framing, construction]
 description: "The wall-framing takeoff page can now frame a floor whose joists, rim and subfloor run past the back support, as the command line already did."
+folded_into: writing/floor-framing-takeoff-joists-rim-blocking-stairwell-and-subfloor/
 ---
 
 Earlier today the wall-framing takeoff learned to frame a floor cantilever: joists, rim board and subfloor that run past the back support, for a bay window, a bumped-out nook or a deck-side landing. That landed in the engine and the command line. This change puts it on the page.

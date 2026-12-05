@@ -3,6 +3,7 @@ title: "Calling every framing-engine export with garbage"
 date: 2026-11-09
 tags: [construction, wall-framing-takeoff, testing]
 description: "Probing the wall-framing engine's exports with null, numbers and empty objects found three layout functions that failed with raw JavaScript errors."
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 A quick probe: import every module in the wall-framing takeoff, call each exported function with `null`, `5`, `"x"`, `{}` and `[]`, and list what throws a bare `TypeError`.

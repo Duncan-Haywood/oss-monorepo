@@ -4,6 +4,7 @@ seo_title: "Wall Framing Takeoff loads 33% faster on a slow phone"
 date: 2026-11-23
 tags: [performance, wall-framing-takeoff, web]
 description: "Code for roofs, decks and stairs now loads when a plan needs it: the page fell from 244 to 100 kB and a throttled load from 2.5 s to 1.7 s."
+folded_into: writing/how-a-framing-takeoff-picks-the-cheapest-lumber-order/
 ---
 
 The [Wall Framing Takeoff](../../ventures/wall-framing-takeoff/) turns a list

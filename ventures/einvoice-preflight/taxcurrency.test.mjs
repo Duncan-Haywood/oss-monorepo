@@ -82,3 +82,53 @@ test("the inspector reads strings and numbers and ignores what it cannot read", 
   assert.deepEqual(inspectAccountingCurrencyTax({ ...base, totals: { tax: "10.00", tax_accounting_currency: "ten" } }), []);
   assert.deepEqual(inspectAccountingCurrencyTax(null), []);
 });
+
+// INV-071 / INV-072 (2026-11-30): BT-6 without a VAT total in it (EN 16931 BR-53), a BT-6 that
+// is not an ISO 4217 code (BR-CL-05), and a second VAT total with no BT-6 (a warning).
+// Measured on fremdwaehrung-bench.mjs for e-rechnung-fremdwaehrung.html.
+const currencyRules = (invoice) => checkInvoice(invoice).filter((f) => f.rule === "INV-071" || f.rule === "INV-072");
+const ubl = read("ubl-invoice.xml");
+const ublUsd = ubl.replaceAll('currencyID="EUR"', 'currencyID="USD"').replace("<cbc:DocumentCurrencyCode>EUR<", "<cbc:DocumentCurrencyCode>USD<");
+const withBt6 = (xml, code) => xml.replace("<cbc:DocumentCurrencyCode>USD</cbc:DocumentCurrencyCode>", `<cbc:DocumentCurrencyCode>USD</cbc:DocumentCurrencyCode>\n  <cbc:TaxCurrencyCode>${code}</cbc:TaxCurrencyCode>`);
+const withBt111 = (xml, code) => xml.replace("<cac:TaxTotal>", `<cac:TaxTotal>\n    <cbc:TaxAmount currencyID="${code}">41.77</cbc:TaxAmount>\n  </cac:TaxTotal>\n  <cac:TaxTotal>`);
+
+test("UBL: BT-6 EUR with a euro VAT total draws nothing; without it INV-071 (BR-53)", () => {
+  assert.ok(ublUsd.includes("<cbc:DocumentCurrencyCode>USD<"));
+  assert.deepEqual(currencyRules(parseUblInvoice(ublUsd)), []);
+  const both = parseUblInvoice(withBt111(withBt6(ublUsd, "EUR"), "EUR"));
+  assert.equal(both.tax_currency, "EUR");
+  assert.deepEqual(both.tax_amount_currencies, ["EUR", "USD"]);
+  assert.deepEqual(currencyRules(both), []);
+  const missing = currencyRules(parseUblInvoice(withBt6(ublUsd, "EUR")));
+  assert.deepEqual(missing.map((f) => [f.rule, f.severity]), [["INV-071", undefined]]);
+  assert.match(missing[0].message, /BR-53/);
+});
+
+test("UBL: a lower-case BT-6 is INV-071 (BR-CL-05); BT-111 without BT-6 is the INV-072 warning", () => {
+  const lower = currencyRules(parseUblInvoice(withBt111(withBt6(ublUsd, "eur"), "eur")));
+  assert.deepEqual(lower.map((f) => f.rule), ["INV-071"]);
+  assert.match(lower[0].message, /BR-CL-05/);
+  const noBt6 = currencyRules(parseUblInvoice(withBt111(ublUsd, "EUR")));
+  assert.deepEqual(noBt6.map((f) => [f.rule, f.severity]), [["INV-072", "warning"]]);
+});
+
+test("ZATCA's SAR invoice (BT-6 = the invoice currency, BT-111 in SAR) draws neither", () => {
+  const invoice = parseUblInvoice(zatca);
+  assert.equal(invoice.tax_currency, "SAR");
+  assert.deepEqual(currencyRules(invoice), []);
+});
+
+test("CII: BT-6 read before InvoiceCurrencyCode; BT-6 without BT-111 is INV-071", () => {
+  const cii = read("cii-invoice.xml");
+  const code = cii.match(/<ram:InvoiceCurrencyCode>([A-Z]{3})<\/ram:InvoiceCurrencyCode>/)[1];
+  const other = code === "USD" ? "EUR" : "USD";
+  const bt6 = cii.replace("<ram:InvoiceCurrencyCode>", `<ram:TaxCurrencyCode>${other}</ram:TaxCurrencyCode>\n      <ram:InvoiceCurrencyCode>`);
+  const invoice = parseCiiInvoice(bt6);
+  assert.equal(invoice.tax_currency, other);
+  assert.deepEqual(currencyRules(invoice).map((f) => f.rule), ["INV-071"]);
+  assert.deepEqual(currencyRules(parseCiiInvoice(cii)), []);
+});
+
+test("the plain EUR example, with neither field, draws neither", () => {
+  assert.deepEqual(currencyRules(parseUblInvoice(ubl)), []);
+});

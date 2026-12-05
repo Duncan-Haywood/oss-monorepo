@@ -429,7 +429,7 @@ export function pairsCsv(names, assign) {
 export function exchangeIcs({ title, date, stamp, giftee }) {
   const d = date.replace(/-/g, "");
   const next = new Date(Date.UTC(+date.slice(0, 4), +date.slice(5, 7) - 1, +date.slice(8, 10) + 1)).toISOString().slice(0, 10).replace(/-/g, "");
-  const esc = (s) => String(s).replace(/[\;,]/g, (c) => "\\" + c).replace(/\n/g, "\\n");
+  const esc = (s) => String(s).replace(/[\\;,]/g, (c) => "\\" + c).replace(/\r\n|\r|\n/g, "\\n");
   return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//secret-santa-draw//EN", "BEGIN:VEVENT",
     `UID:${d}-${esc(title || "gift-exchange").replace(/\W+/g, "-")}@secret-santa-draw`, `DTSTAMP:${stamp}`,
     `DTSTART;VALUE=DATE:${d}`, `DTEND;VALUE=DATE:${next}`, `SUMMARY:${esc(title || "Gift exchange")}`,

@@ -1,0 +1,416 @@
+{
+  "id": "SU-138",
+  "name": "Cropped V-neck tailored waistcoat with pointed front hem",
+  "category": "suit",
+  "occasion": [
+    "work",
+    "day",
+    "cocktail"
+  ],
+  "description": "Fitted, cropped single-breasted waistcoat in ivory suiting with a deep V neck, five gold-tone shank buttons and a pointed front hem that ends just below the waist. Shaped with front and back princess seams, no lapels or collar. Fully lined, worn as a top on its own.",
+  "design_details": [
+    "Deep collarless V neck reaching ~mid-bust (about 26 cm from high point shoulder)",
+    "Single-breasted, five 18 mm gold-tone metal shank buttons, buttonholes on wearer's right front",
+    "Pointed front hem: each front ends in a point at CF just below the waist with a small inverted V between them",
+    "Front princess seams from the armhole curving down to the hem; back princess seams and centre-back seam",
+    "Sleeveless with a slightly extended shoulder, moderate armhole to wear without a shirt",
+    "Back hem straight at the natural waist; no back belt",
+    "Edges finished clean with lining, pick-stitched or 3 mm edge-stitched by hand"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M128 110 L92 122 C96 150 98 170 82 190 C86 210 88 225 88 240 L86 262 L146 284 L150 272 L154 284 L214 262 L212 240 C212 225 214 210 218 190 C202 170 204 150 208 122 L172 110 L150 200 Z\" fill=\"#fff\"/><path d=\"M128 110 C140 116 160 116 172 110\" stroke-width=\"1\"/><path d=\"M150 200 L150 272\" stroke-width=\"1\"/><path d=\"M132 114 L150 192 L168 114\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M92 258 L144 278 M156 278 L208 258\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M94 158 C104 170 110 185 112 205 L112 271 M206 158 C196 170 190 185 188 205 L188 271\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"208\" r=\"3.5\" fill=\"#fff\"/><circle cx=\"150\" cy=\"223\" r=\"3.5\" fill=\"#fff\"/><circle cx=\"150\" cy=\"238\" r=\"3.5\" fill=\"#fff\"/><circle cx=\"150\" cy=\"253\" r=\"3.5\" fill=\"#fff\"/><circle cx=\"150\" cy=\"268\" r=\"3.5\" fill=\"#fff\"/><path d=\"M142 208 L146 208 M142 223 L146 223 M142 238 L146 238 M142 253 L146 253 M142 268 L146 268\" stroke-width=\"1\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M128 110 C140 114 160 114 172 110 L208 122 C204 150 202 170 218 190 C214 210 212 225 212 240 L214 262 C190 266 110 266 86 262 L88 240 C88 225 86 210 82 190 C98 170 96 150 92 122 Z\" fill=\"#fff\"/><path d=\"M150 113 L150 265\" stroke-width=\"1\"/><path d=\"M94 158 C106 172 114 190 116 210 L116 264 M206 158 C194 172 186 190 184 210 L184 264\" stroke-width=\"1\"/><path d=\"M90 256 C112 260 188 260 210 256\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M96 126 C100 150 100 170 88 188 M204 126 C200 150 200 170 212 188\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Ivory suiting crepe",
+      "composition": "wool or wool/viscose blend with ~2% elastane",
+      "weight": "~220-260 gsm",
+      "width_cm": 145,
+      "consumption": 0.7,
+      "unit": "m",
+      "est_cost_per_unit": [
+        20,
+        55
+      ],
+      "alternatives": [
+        "Polyester/viscose stretch suiting for a washable version",
+        "Wool gabardine for a crisper finish",
+        "Linen-blend suiting for summer"
+      ],
+      "notes": "Pale colour: inspect for shading and specks before cutting; use white paper under the lay."
+    },
+    {
+      "role": "lining",
+      "name": "Bemberg cupro twill lining",
+      "composition": "100% cupro",
+      "weight": "~70 gsm",
+      "width_cm": 140,
+      "consumption": 0.7,
+      "unit": "m",
+      "est_cost_per_unit": [
+        8,
+        18
+      ],
+      "alternatives": [
+        "Viscose twill lining",
+        "Polyester satin lining"
+      ]
+    },
+    {
+      "role": "interfacing",
+      "name": "Lightweight fusible weft interfacing",
+      "composition": "polyester/viscose",
+      "weight": "~40 gsm",
+      "width_cm": 90,
+      "consumption": 0.5,
+      "unit": "m",
+      "est_cost_per_unit": [
+        4,
+        10
+      ],
+      "notes": "Fronts fully fused; back neck and armhole edges stay-taped."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Shank buttons",
+      "spec": "18 mm, gold-tone metal, plain domed or lightly textured, own design, no logo",
+      "qty": 5,
+      "placement": "CF, wearer's left front",
+      "est_cost_each": [
+        0.8,
+        4
+      ]
+    },
+    {
+      "name": "Spare button",
+      "spec": "As above, sewn inside on lining",
+      "qty": 1,
+      "est_cost_each": [
+        0.8,
+        4
+      ]
+    },
+    {
+      "name": "Stay tape",
+      "spec": "10 mm cotton or fusible bias stay tape",
+      "qty": 1.5,
+      "placement": "V neck, armholes",
+      "est_cost_each": [
+        0.3,
+        1
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Polyester Tex 27 ivory; silk buttonhole twist for hand option",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        4
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label at back neck lining; care/content label at left side seam lining",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Straight grain, check plaid/shade. Fronts fully fused with weft interfacing; back fused at neck and armhole edges."
+    },
+    {
+      "area": "Princess and CB seams",
+      "spec": "1.5 cm SA, pressed open, clipped on curves; CB seam with 2 cm SA for alteration."
+    },
+    {
+      "area": "Edges",
+      "spec": "V neck stay-taped to body measurement (taped 3-5 mm tight over the bust to prevent gaping). Shell and lining bagged at neck, fronts, hem and armholes; understitched; optional hand pick-stitch 5 mm from edge."
+    },
+    {
+      "area": "Front points",
+      "spec": "Mitre points, trim and grade SA to 3 mm at the tip, turn with a point turner; press over a clapper."
+    },
+    {
+      "area": "Shoulders and side seams",
+      "spec": "Shoulders sewn last through the lining (bagged via side or shoulder openings); side seams 2 cm SA for alteration."
+    },
+    {
+      "area": "Buttonholes",
+      "spec": "Keyhole or straight machine buttonholes 20 mm, horizontal, 1.5 cm from CF edge; hand-worked option. Buttons sewn with thread shank."
+    },
+    {
+      "area": "Pressing",
+      "spec": "Press with cloth throughout to avoid shine on pale wool; final press on a tailor's ham."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Chest",
+      "how": "Across front 2.5 cm below underarm, buttoned, doubled",
+      "base": 90,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Waist",
+      "how": "Narrowest point, buttoned, doubled",
+      "base": 74,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Front length",
+      "how": "HPS straight down to tip of front point",
+      "base": 52,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "D",
+      "name": "Back length",
+      "how": "CB neck seam to hem",
+      "base": 42,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "E",
+      "name": "Across shoulder",
+      "how": "Shoulder point to shoulder point across back",
+      "base": 35,
+      "tol": 0.5,
+      "grade": 1
+    },
+    {
+      "code": "F",
+      "name": "V-neck depth",
+      "how": "HPS to top button / bottom of V",
+      "base": 27,
+      "tol": 0.5,
+      "grade": 0.5
+    },
+    {
+      "code": "G",
+      "name": "Armhole",
+      "how": "Along armhole curve, front + back",
+      "base": 46,
+      "tol": 1,
+      "grade": 1.5
+    },
+    {
+      "code": "H",
+      "name": "Hem width",
+      "how": "Across hem at side seams, buttoned, doubled",
+      "base": 78,
+      "tol": 1,
+      "grade": 4
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "length",
+      "label": "Length",
+      "default": "cropped",
+      "choices": [
+        {
+          "id": "cropped",
+          "label": "Cropped at waist (base)"
+        },
+        {
+          "id": "hip",
+          "label": "Longer, to high hip",
+          "instructions": "Lengthen 8 cm below waist; add a sixth button; extend princess seams and flare hem 2 cm per side.",
+          "pom_delta": {
+            "C": 8,
+            "D": 8,
+            "H": 8
+          },
+          "material_delta": 0.15,
+          "labour_delta_minutes": 15,
+          "cost_delta": [
+            0.8,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "neck",
+      "label": "V depth",
+      "default": "deep",
+      "choices": [
+        {
+          "id": "deep",
+          "label": "Deep V (base)"
+        },
+        {
+          "id": "higher",
+          "label": "Higher V for wear over a shirt",
+          "instructions": "Raise V by 6 cm; reposition top button and space evenly.",
+          "pom_delta": {
+            "F": -6
+          }
+        }
+      ]
+    },
+    {
+      "id": "pockets",
+      "label": "Pockets",
+      "default": "none",
+      "choices": [
+        {
+          "id": "none",
+          "label": "No pockets (base)"
+        },
+        {
+          "id": "welts",
+          "label": "Two jetted false pockets",
+          "instructions": "Add 10 cm double-jetted welts each side just above the hem, angled parallel to the point. Non-functional (sewn shut) to keep line flat.",
+          "labour_delta_minutes": 45,
+          "cost_delta": [
+            1,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "back",
+      "label": "Back",
+      "default": "plain",
+      "choices": [
+        {
+          "id": "plain",
+          "label": "Plain back (base)"
+        },
+        {
+          "id": "satin",
+          "label": "Lining-fabric back panel",
+          "instructions": "Cut back from lining fabric (cupro twill or satin) in classic waistcoat style; fuse lightly.",
+          "material_delta": -0.25,
+          "cost_delta": [
+            4,
+            10
+          ]
+        },
+        {
+          "id": "belt",
+          "label": "Adjustable back half-belt",
+          "instructions": "Add 2.5 cm self half-belt sewn into back princess seams with an own-design plain slide buckle.",
+          "pom_delta": {
+            "B": -2
+          },
+          "labour_delta_minutes": 25,
+          "cost_delta": [
+            2,
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "buttons",
+      "label": "Buttons",
+      "default": "gold",
+      "choices": [
+        {
+          "id": "gold",
+          "label": "Gold-tone metal (base)"
+        },
+        {
+          "id": "horn",
+          "label": "Natural horn",
+          "cost_delta": [
+            5,
+            15
+          ]
+        },
+        {
+          "id": "covered",
+          "label": "Self-covered",
+          "labour_delta_minutes": 15,
+          "cost_delta": [
+            1,
+            3
+          ]
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Ivory",
+    "Taupe",
+    "Black",
+    "Camel",
+    "Grey melange"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Waist",
+    "Across back",
+    "Shoulder width",
+    "HPS to bust point",
+    "HPS to waist (front)",
+    "Nape to waist",
+    "Armhole / bicep at underarm"
+  ],
+  "labour_minutes": [
+    180,
+    280
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Tailor's job: fitted sleeveless bodice with a deep V needs a toile fitting to tape the neck and set armhole depth so it does not gape without a shirt. Two fittings."
+    },
+    "mtm_factory": {
+      "notes": "Suits an MTM tailoring line already making waistcoats; supply the toile adjustments for V-neck taping. Pale shell: insist on clean-room handling."
+    },
+    "bulk_factory": {
+      "notes": "Standard waistcoat construction. Bulk risk is V-neck gaping across bust sizes; grade the neck tape and test on two body types.",
+      "moq": [
+        30,
+        100
+      ]
+    }
+  },
+  "qc": [
+    "V neck lies flat against the body on a size-correct form, no gaping when buttoned",
+    "Front points symmetrical within 0.3 cm and sharp, no bulk or lining showing",
+    "Buttons aligned on CF, buttonholes clean with no fraying, button spacing equal within 0.2 cm",
+    "Lining does not show at any edge; no pulling or bagging of lining",
+    "No marks, shine or specks on the ivory shell",
+    "Measurements within tolerance on POM A-H"
+  ],
+  "care": "Dry clean only. Steam or press with a pressing cloth.",
+  "labels": "Main woven label at back neck lining; care/content label (fibre content, country of origin, RN/CA no. where required) at left side seam lining.",
+  "packaging": "On a shaped hanger with tissue in the front points, in a breathable garment bag.",
+  "inspiration": {
+    "source": "https://www.pinterest.com/pin/e1_AfqPShwLGB2r71Cu8TnRwjqRJ24miBixw-Fys4aYFxH7Y4Gva32b/ (cloths-15.jpg)",
+    "ip_notes": "The pin shows an outfit; the cropped waistcoat was specced as the most representative piece (the taupe seamed wide-leg trousers are a separate generic design). A buttoned V-neck waistcoat with pointed hem is a public-domain tailoring archetype. The small belt buckle visible at the trouser waist was not copied; buttons are specified as plain own-design gold-tone shanks with no logo."
+  },
+  "open_questions": [
+    "Should a matching seamed wide-leg trouser in taupe be added as a separate piece to complete the look?",
+    "Button supplier and finish (polished vs brushed gold) to be chosen from samples."
+  ]
+}

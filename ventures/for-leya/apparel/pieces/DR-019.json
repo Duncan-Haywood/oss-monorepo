@@ -1,0 +1,431 @@
+{
+  "id": "DR-019",
+  "name": "Drop-waist pleated day dress",
+  "category": "dress",
+  "occasion": [
+    "day",
+    "work"
+  ],
+  "description": "Relaxed day dress with a straight, slightly bloused bodice joined at the low hip to a knife-pleated skirt finishing below the knee. Shallow V neck, short set-in sleeves, invisible zip at centre back and in-seam side pockets. Made in lightweight worsted wool crepe with pleats edge-stitched on the inside for the first 10 cm so they hold their line.",
+  "design_details": [
+    "Shallow V neck with a 3.5 cm self facing, understitched",
+    "Short set-in sleeves with 2.5 cm blind hem",
+    "Straight bodice with small side bust darts and back shoulder darts, about 10 cm ease at the waist",
+    "Seam at the low hip (about 18 cm below natural waist)",
+    "Knife pleats all round, about 3 cm deep, all turning one way, edge-stitched inside for 10 cm below the drop-waist seam",
+    "In-seam side pockets, bodice half-lined, 55 cm invisible zip at CB"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M134 36 L150 72 L 166 36 L188 44 L208 90 L190 98 L185 88 C186 120 188 170 188 200 L206 334 C170 340 130 340 94 334 L112 200 C112 170 114 120 115 88 L110 98 L92 90 L112 44 Z\" fill=\"#fff\"/><path d=\"M138 40 L150 64 L162 40\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M112 200 L188 200\" stroke-width=\"1.2\"/><path d=\"M112 205 L188 205\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M118.3 200 L103.3 334 M124.7 200 L112.7 334 M131.0 200 L122.0 334 M137.3 200 L131.3 334 M143.7 200 L140.7 334 M150.0 200 L150.0 334 M156.3 200 L159.3 334 M162.7 200 L168.7 334 M169.0 200 L178.0 334 M175.3 200 L187.3 334 M181.7 200 L196.7 334 \" stroke-width=\"0.8\"/><path d=\"M95 328 C130 334 170 334 205 328\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M93 86 L109 93 M207 86 L191 93\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M117 105 L133 110 M183 105 L167 110\" stroke-width=\"0.9\"/><path d=\"M113 206 L111 236 M187 206 L189 236\" stroke-dasharray=\"1.5 2\" stroke-width=\"1\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M134 36 Q150 46 166 36 L188 44 L208 90 L190 98 L185 88 C186 120 188 170 188 200 L206 334 C170 340 130 340 94 334 L112 200 C112 170 114 120 115 88 L110 98 L92 90 L112 44 Z\" fill=\"#fff\"/><path d=\"M138 40 Q150 50 162 40\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M150 42 L150 200\" stroke-width=\"0.9\"/><path d=\"M153 44 L153 228\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><rect x=\"147\" y=\"226\" width=\"6\" height=\"8\" rx=\"1\" stroke-width=\"1\"/><path d=\"M112 200 L188 200\" stroke-width=\"1.2\"/><path d=\"M112 205 L188 205\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M118.3 200 L103.3 334 M124.7 200 L112.7 334 M131.0 200 L122.0 334 M137.3 200 L131.3 334 M143.7 200 L140.7 334 M150.0 200 L150.0 334 M156.3 200 L159.3 334 M162.7 200 L168.7 334 M169.0 200 L178.0 334 M175.3 200 L187.3 334 M181.7 200 L196.7 334 \" stroke-width=\"0.8\"/><path d=\"M95 328 C130 334 170 334 205 328\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M93 86 L109 93 M207 86 L191 93\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/><path d=\"M135 120 L136 175 M165 120 L164 175\" stroke-width=\"0.9\"/></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M40 60 L260 60 L260 340 L40 340 Z\" fill=\"#fff\"/><path d=\"M40 110 L260 110\" stroke-width=\"1.4\"/><path d=\"M60 110 L60 340\" stroke-width=\"1\"/><path d=\"M63 112 L63 190\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><path d=\"M90 110 L90 340\" stroke-width=\"1\"/><path d=\"M93 112 L93 190\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><path d=\"M120 110 L120 340\" stroke-width=\"1\"/><path d=\"M123 112 L123 190\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><path d=\"M150 110 L150 340\" stroke-width=\"1\"/><path d=\"M153 112 L153 190\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><path d=\"M180 110 L180 340\" stroke-width=\"1\"/><path d=\"M183 112 L183 190\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><path d=\"M210 110 L210 340\" stroke-width=\"1\"/><path d=\"M213 112 L213 190\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><path d=\"M240 110 L240 340\" stroke-width=\"1\"/><path d=\"M243 112 L243 190\" stroke-dasharray=\"2 2\" stroke-width=\"0.9\"/><path d=\"M40 120 L260 120\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M40 330 L260 330\" stroke-dasharray=\"2 2\" stroke-width=\"1\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Lightweight worsted wool crepe",
+      "composition": "100% wool",
+      "weight": "180-220 gsm",
+      "width_cm": 150,
+      "consumption": 2.9,
+      "unit": "m",
+      "est_cost_per_unit": [
+        28,
+        50
+      ],
+      "alternatives": [
+        "Silk crepe de chine 18 momme, professionally pleated (softer, see option)",
+        "Wool/silk blend crepe"
+      ],
+      "notes": "Pleated skirt panel needs about three times the hip measure; skirt cut from 2.5 widths joined on pleat underfolds so seams hide."
+    },
+    {
+      "role": "lining",
+      "name": "Cupro twill lining",
+      "composition": "100% cupro",
+      "weight": "~70 gsm",
+      "width_cm": 140,
+      "consumption": 0.8,
+      "unit": "m",
+      "est_cost_per_unit": [
+        7,
+        14
+      ],
+      "alternatives": [
+        "Silk habotai"
+      ],
+      "notes": "Bodice lining and pocket bags."
+    },
+    {
+      "role": "interfacing",
+      "name": "Lightweight woven fusible",
+      "composition": "Cotton or polyester woven",
+      "weight": "~30-40 gsm",
+      "width_cm": 112,
+      "consumption": 0.3,
+      "unit": "m",
+      "est_cost_per_unit": [
+        4,
+        9
+      ],
+      "notes": "Neck facings, zip stay, pocket openings, drop-waist seam stay."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Invisible zip",
+      "spec": "55 cm, #3 coil",
+      "qty": 1,
+      "placement": "CB",
+      "est_cost_each": [
+        1.5,
+        4
+      ]
+    },
+    {
+      "name": "Hook and eye",
+      "spec": "Size 0, at CB neck",
+      "qty": 1,
+      "est_cost_each": [
+        0.1,
+        0.4
+      ]
+    },
+    {
+      "name": "Stay tape",
+      "spec": "1 cm cotton twill or organza stay tape",
+      "qty": 1,
+      "placement": "Drop-waist seam and pocket openings",
+      "est_cost_each": [
+        0.3,
+        1
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Silk or fine polyester (Tex 18-24), colour matched",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label, printed care/content label at left side seam",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Bodice",
+      "spec": "Side bust darts and back shoulder darts; shoulder and side seams 1.5 cm, pressed open, overlocked. Bodice lined to drop-waist seam, lining bagged at neck and armhole before sleeves where possible."
+    },
+    {
+      "area": "Pleats",
+      "spec": "Skirt panels joined with seams placed on pleat underfolds. Knife pleats 3 cm deep marked by thread tracing, pressed with steam and a damp press cloth, edge-stitched 1 mm from fold on the inside for 10 cm below the drop-waist seam, then pressed to set."
+    },
+    {
+      "area": "Drop-waist seam",
+      "spec": "Pleated skirt basted, then joined to bodice with 1.5 cm seam stayed with 1 cm tape; seam allowance overlocked and pressed up into bodice."
+    },
+    {
+      "area": "Pockets",
+      "spec": "In-seam pockets at side seam below the drop-waist seam, cupro bags with self facings, openings stayed with tape; bags anchored into the drop-waist seam."
+    },
+    {
+      "area": "Sleeves",
+      "spec": "Set in with 1.5 cm ease across cap, seam overlocked; 2.5 cm blind hem."
+    },
+    {
+      "area": "Neckline and zip",
+      "spec": "Fused self facing, V point reinforced and clipped, understitched. Invisible zip through bodice and drop-waist seam; facing and lining felled to tape."
+    },
+    {
+      "area": "Hem",
+      "spec": "Hem the skirt before final pleat pressing: 4 cm blind-stitched hem with overlocked edge; seams at hem pressed to fold inside pleat."
+    },
+    {
+      "area": "Stitching",
+      "spec": "11-12 SPI, 80/12 needle."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "Across front 2.5 cm below underarm, doubled",
+      "base": 100,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Drop-waist seam",
+      "how": "Along drop-waist seam, doubled",
+      "base": 104,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "Hem sweep",
+      "how": "Along hem edge with pleats relaxed, all round",
+      "base": 200,
+      "tol": 4,
+      "grade": 6
+    },
+    {
+      "code": "D",
+      "name": "Front length",
+      "how": "HPS to hem",
+      "base": 108,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "E",
+      "name": "Bodice length",
+      "how": "HPS to drop-waist seam",
+      "base": 60,
+      "tol": 1,
+      "grade": 1
+    },
+    {
+      "code": "F",
+      "name": "Shoulder width",
+      "how": "Shoulder point to shoulder point across back",
+      "base": 38,
+      "tol": 0.5,
+      "grade": 1
+    },
+    {
+      "code": "G",
+      "name": "Sleeve length",
+      "how": "Shoulder point to sleeve hem",
+      "base": 18,
+      "tol": 0.5,
+      "grade": 0.5
+    },
+    {
+      "code": "H",
+      "name": "Sleeve opening",
+      "how": "Across sleeve hem, doubled",
+      "base": 32,
+      "tol": 0.5,
+      "grade": 1
+    },
+    {
+      "code": "J",
+      "name": "Front neck drop",
+      "how": "HPS line to V point",
+      "base": 14,
+      "tol": 0.5,
+      "grade": 0.3
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "length",
+      "label": "Skirt length",
+      "default": "below_knee",
+      "choices": [
+        {
+          "id": "knee",
+          "label": "Knee",
+          "instructions": "Shorten skirt 8 cm at hem before pleating.",
+          "pom_delta": {
+            "D": -8
+          },
+          "material_delta": -0.2
+        },
+        {
+          "id": "below_knee",
+          "label": "Below knee (base)"
+        },
+        {
+          "id": "midi",
+          "label": "Mid-calf",
+          "instructions": "Lengthen skirt 15 cm; pleat depth unchanged. Check panel width allows the longer cut on 150 cm fabric.",
+          "pom_delta": {
+            "D": 15,
+            "C": 6
+          },
+          "material_delta": 0.45,
+          "labour_delta_minutes": 10
+        }
+      ]
+    },
+    {
+      "id": "waist_drop",
+      "label": "Seam position",
+      "default": "low_hip",
+      "choices": [
+        {
+          "id": "high_hip",
+          "label": "High hip (about 10 cm below waist)",
+          "instructions": "Raise drop-waist seam 8 cm; add 2 cm to skirt length to keep total.",
+          "pom_delta": {
+            "E": -8,
+            "B": -4
+          }
+        },
+        {
+          "id": "low_hip",
+          "label": "Low hip (base)"
+        }
+      ]
+    },
+    {
+      "id": "sleeve",
+      "label": "Sleeve",
+      "default": "short",
+      "choices": [
+        {
+          "id": "sleeveless",
+          "label": "Sleeveless",
+          "instructions": "Omit sleeve, raise underarm 1.5 cm, bag out armhole with lining.",
+          "pom_delta": {
+            "G": -18,
+            "H": -32
+          },
+          "material_delta": -0.3,
+          "labour_delta_minutes": -20
+        },
+        {
+          "id": "short",
+          "label": "Short (base)"
+        },
+        {
+          "id": "long",
+          "label": "Long with 5 cm cuff and one button",
+          "instructions": "Two-piece-look long sleeve with 6 cm continuous placket and fused cuff.",
+          "pom_delta": {
+            "G": 40,
+            "H": -10
+          },
+          "material_delta": 0.45,
+          "labour_delta_minutes": 45,
+          "cost_delta": [
+            1,
+            4
+          ]
+        }
+      ]
+    },
+    {
+      "id": "pleat",
+      "label": "Pleat type and fabric",
+      "default": "knife_wool",
+      "choices": [
+        {
+          "id": "knife_wool",
+          "label": "Hand-set knife pleats in wool crepe (base)"
+        },
+        {
+          "id": "sunray_silk",
+          "label": "Machine sunray pleats in silk crepe de chine",
+          "instructions": "Skirt cut as a circle segment and sent to a pleating service; bodice in the same silk, lined in silk habotai. Allow one extra week.",
+          "labour_delta_minutes": -40,
+          "cost_delta": [
+            40,
+            90
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fit",
+      "label": "Bodice ease",
+      "default": "relaxed",
+      "choices": [
+        {
+          "id": "relaxed",
+          "label": "Relaxed (base, ~10 cm ease at waist)"
+        },
+        {
+          "id": "neat",
+          "label": "Neater (-4 cm)",
+          "instructions": "Take 1 cm off each side seam through bodice; drop-waist seam reduced to match, pleats re-spaced.",
+          "pom_delta": {
+            "A": -4,
+            "B": -4
+          }
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Navy",
+    "Camel",
+    "Charcoal",
+    "Bottle green",
+    "Rust"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Waist",
+    "High hip",
+    "Full hip",
+    "Across front",
+    "Across back",
+    "Shoulder width",
+    "Shoulder point to bust point",
+    "Shoulder to waist (front and back)",
+    "Waist to desired hem",
+    "Height (with shoes worn)",
+    "Waist to low hip (where the seam should sit)",
+    "Upper arm",
+    "Bicep at sleeve hem level"
+  ],
+  "labour_minutes": [
+    240,
+    340
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Pleats are the time cost; a pleating board or card template speeds marking. One toile fitting for bodice ease and seam position, one on the finished skirt length."
+    },
+    "mtm_factory": {
+      "notes": "Good fit for MTM: bodice is simple. Confirm the factory can set wool pleats consistently, or use the silk pleating-service option."
+    },
+    "bulk_factory": {
+      "notes": "Commercially pleated skirts are faster; hand-set wool pleats in bulk need a pleat template and steam press. Pre-shrink (London shrink or steam) wool before cutting.",
+      "moq": [
+        30,
+        100
+      ]
+    }
+  },
+  "qc": [
+    "Pleats evenly spaced within 0.3 cm and all turning the same way; panel seams hidden inside pleat underfolds",
+    "Pleats hang straight with no splaying at the drop-waist seam",
+    "Hem level within 0.5 cm and pleat folds crisp to the hem",
+    "V point sharp and flat, no pucker",
+    "Pocket openings flat and not gaping; bags hidden",
+    "Measurements within tolerance on POM A-J"
+  ],
+  "care": "Dry clean recommended to keep pleats. Steam between wears; re-press pleats with a damp press cloth if needed.",
+  "labels": "Main woven label at CB neck facing; care/content label at left side seam of bodice lining.",
+  "packaging": "Hung on a hanger with skirt pleats loosely basted or tied with tissue to keep the line in transit; breathable garment bag.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "Drop-waist pleated dress is a public-domain 1920s silhouette. Plain wool, no branded prints, buttons or trims."
+  },
+  "open_questions": [
+    "Whether the client prefers hand-set wool pleats (softer, rely on pressing) or the silk sunray option (crisper, needs an outside pleating service)."
+  ]
+}

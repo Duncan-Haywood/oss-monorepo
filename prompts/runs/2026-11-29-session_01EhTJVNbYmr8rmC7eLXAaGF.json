@@ -1,0 +1,446 @@
+{
+  "date": "2026-11-29",
+  "session": "https://claude.ai/code/session_01EhTJVNbYmr8rmC7eLXAaGF",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-29T17:56:15Z",
+  "ended": "2026-11-29T17:58:32Z",
+  "wall_minutes": 4.95,
+  "tokens_in": 3082028,
+  "tokens_out": 13583,
+  "cost_usd": 1.5044,
+  "tool_calls": 39,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20452",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "`redteam.py targets --under <dir> --probe 20` printed a truncated list (no tx-notices.ts) though suite_for resolves it; had to call suite_for directly to confirm a target was reachable. The output gave no hint that it was a sample."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "why": "Step 4b asks for a class-level guard; a grep for other forward-capped month loops in payapps found none, so the regression test is the guard.",
+      "did": "Added one regression test only",
+      "result": "Test fails on the old code and passes on the fix"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "No blog post: the fix corrects internal reminder logic, and no reader-facing story justifies a post.",
+      "did": "No post; PR and record carry the write-up",
+      "result": "n/a"
+    }
+  ],
+  "writeups": [],
+  "goal": null,
+  "notes": "Security queue: 0 workable (exit 3). No ideas or requests. Route draw: redteam. Targets were tx-notices.ts (new on main this week) and tx-dates.ts. Verification: vitest 350 passed; tsc clean; biome clean.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/tx-notices.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/tx-notices.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 115784396,
+        "commit": "eab31696f",
+        "sites": 132,
+        "baseline_seconds": 0.4,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/tx-notices.ts",
+            "line": 81,
+            "col": 12,
+            "operator": "eq-flip",
+            "before": "if (cur === b) break;",
+            "after": "if (cur !== b) break;",
+            "line_text": "    if (cur === b) break;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/tx-notices.ts",
+            "line": 110,
+            "col": 34,
+            "operator": "const-plus-one",
+            "before": ".sort(([a], [b]) => (a < b ? -1 : 1))",
+            "after": ".sort(([a], [b]) => (a < b ? -2 : 1))",
+            "line_text": "    .sort(([a], [b]) => (a < b ? -1 : 1))",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "Sort comparator: Array.prototype.sort reads only the sign, so -1 to -2 or 1 to 2 cannot change the order; the keys are unique Map keys, so 0 is never needed."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/tx-notices.ts",
+            "line": 110,
+            "col": 38,
+            "operator": "const-plus-one",
+            "before": ".sort(([a], [b]) => (a < b ? -1 : 1))",
+            "after": ".sort(([a], [b]) => (a < b ? -1 : 2))",
+            "line_text": "    .sort(([a], [b]) => (a < b ? -1 : 1))",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "Sort comparator: Array.prototype.sort reads only the sign, so -1 to -2 or 1 to 2 cannot change the order; the keys are unique Map keys, so 0 is never needed."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/tx-notices.ts",
+            "line": 163,
+            "col": 29,
+            "operator": "const-plus-one",
+            "before": "if (m.missing.length === 0) continue;",
+            "after": "if (m.missing.length === 1) continue;",
+            "line_text": "    if (m.missing.length === 0) continue;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/tx-notices.ts",
+            "line": 170,
+            "col": 16,
+            "operator": "const-plus-one",
+            "before": "if (left >= 0) {",
+            "after": "if (left >= 1) {",
+            "line_text": "    if (left >= 0) {",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/tx-notices.ts",
+            "line": 318,
+            "col": 25,
+            "operator": "gt-to-ge",
+            "before": "if (c.missing.length > 0 && asOf >= f.filedOn && left >= -TX_MISSED_DAYS_AFTER) {",
+            "after": "if (c.missing.length >= 0 && asOf >= f.filedOn && left >= -TX_MISSED_DAYS_AFTER) {",
+            "line_text": "    if (c.missing.length > 0 && asOf >= f.filedOn && left >= -TX_MISSED_DAYS_AFTER) {",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/tx-notices.ts",
+            "line": 330,
+            "col": 21,
+            "operator": "and-to-or",
+            "before": "if (until >= 0 && until <= TX_SUIT_REMINDER_DAYS) {",
+            "after": "if (until >= 0 || until <= TX_SUIT_REMINDER_DAYS) {",
+            "line_text": "      if (until >= 0 && until <= TX_SUIT_REMINDER_DAYS) {",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/tx-notices.ts",
+            "line": 330,
+            "col": 30,
+            "operator": "le-to-lt",
+            "before": "if (until >= 0 && until <= TX_SUIT_REMINDER_DAYS) {",
+            "after": "if (until >= 0 && until < TX_SUIT_REMINDER_DAYS) {",
+            "line_text": "      if (until >= 0 && until <= TX_SUIT_REMINDER_DAYS) {",
+            "caught": true,
+            "seconds": 0.7,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/tx-notices.ts",
+            "line": 389,
+            "col": 40,
+            "operator": "gt-to-ge",
+            "before": "late: affidavit ? dates.filedOn > affidavit.due : null,",
+            "after": "late: affidavit ? dates.filedOn >= affidavit.due : null,",
+            "line_text": "        late: affidavit ? dates.filedOn > affidavit.due : null,",
+            "caught": true,
+            "seconds": 0.6,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/tx-notices.ts",
+            "line": 421,
+            "col": 27,
+            "operator": "and-to-or",
+            "before": "if (c.missing.length > 0 && asOf >= f.filedOn && left >= -TX_MISSED_DAYS_AFTER) {",
+            "after": "if (c.missing.length > 0 || asOf >= f.filedOn && left >= -TX_MISSED_DAYS_AFTER) {",
+            "line_text": "  if (c.missing.length > 0 && asOf >= f.filedOn && left >= -TX_MISSED_DAYS_AFTER) {",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/packages/lien-waivers/src/tx-dates.ts",
+        "test": "node --test test/**/*.test.ts  (in ventures/payapps/packages/lien-waivers)",
+        "seed": 154119567,
+        "commit": "eab31696f",
+        "sites": 132,
+        "baseline_seconds": 2.1,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/tx-dates.ts",
+            "line": 28,
+            "col": 31,
+            "operator": "const-plus-one",
+            "before": "const ISO_DATE = /^(\\d{4})-(\\d{2})-(\\d{2})$/;",
+            "after": "const ISO_DATE = /^(\\d{4})-(\\d{3})-(\\d{2})$/;",
+            "line_text": "const ISO_DATE = /^(\\d{4})-(\\d{2})-(\\d{2})$/;",
+            "caught": true,
+            "seconds": 2.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/tx-dates.ts",
+            "line": 49,
+            "col": 48,
+            "operator": "const-plus-one",
+            "before": "const t = m ? Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : Number.NaN;",
+            "after": "const t = m ? Date.UTC(Number(m[1]), Number(m[3]) - 1, Number(m[3])) : Number.NaN;",
+            "line_text": "  const t = m ? Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : Number.NaN;",
+            "caught": true,
+            "seconds": 2.2,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/tx-dates.ts",
+            "line": 49,
+            "col": 66,
+            "operator": "const-plus-one",
+            "before": "const t = m ? Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : Number.NaN;",
+            "after": "const t = m ? Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[4])) : Number.NaN;",
+            "line_text": "  const t = m ? Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : Number.NaN;",
+            "caught": true,
+            "seconds": 2.3,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/tx-dates.ts",
+            "line": 50,
+            "col": 9,
+            "operator": "or-to-and",
+            "before": "if (!m || Number.isNaN(t) || new Date(t).toISOString().slice(0, 10) !== iso) {",
+            "after": "if (!m && Number.isNaN(t) || new Date(t).toISOString().slice(0, 10) !== iso) {",
+            "line_text": "  if (!m || Number.isNaN(t) || new Date(t).toISOString().slice(0, 10) !== iso) {",
+            "caught": false,
+            "seconds": 2.1,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "When the regex misses, t is NaN by construction, so (!m && isNaN(t)) equals !m; with a match, Date.UTC of 4-digit fields is always finite. Same throw in every case."
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/tx-dates.ts",
+            "line": 68,
+            "col": 53,
+            "operator": "times-to-div",
+            "before": "return 1 + ((weekday - first + 7) % 7) + (nth - 1) * 7;",
+            "after": "return 1 + ((weekday - first + 7) % 7) + (nth - 1) / 7;",
+            "line_text": "  return 1 + ((weekday - first + 7) % 7) + (nth - 1) * 7;",
+            "caught": true,
+            "seconds": 2.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/tx-dates.ts",
+            "line": 110,
+            "col": 52,
+            "operator": "eq-flip",
+            "before": "...floating.filter(([fm, fd]) => fm === m && fd === n).map((f) => f[2]),",
+            "after": "...floating.filter(([fm, fd]) => fm === m && fd !== n).map((f) => f[2]),",
+            "line_text": "    ...floating.filter(([fm, fd]) => fm === m && fd === n).map((f) => f[2]),",
+            "caught": true,
+            "seconds": 2.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/tx-dates.ts",
+            "line": 128,
+            "col": 27,
+            "operator": "and-to-or",
+            "before": "if (w !== 0 && w !== 6 && !h) return { due: iso(t), holidays };",
+            "after": "if (w !== 0 && w !== 6 || !h) return { due: iso(t), holidays };",
+            "line_text": "    if (w !== 0 && w !== 6 && !h) return { due: iso(t), holidays };",
+            "caught": true,
+            "seconds": 2.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/tx-dates.ts",
+            "line": 156,
+            "col": 62,
+            "operator": "const-plus-one",
+            "before": "return deadline(fifteenthAfter(workMonth, residential ? 2 : 3));",
+            "after": "return deadline(fifteenthAfter(workMonth, residential ? 2 : 4));",
+            "line_text": "  return deadline(fifteenthAfter(workMonth, residential ? 2 : 3));",
+            "caught": true,
+            "seconds": 2.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/tx-dates.ts",
+            "line": 170,
+            "col": 24,
+            "operator": "plus-to-minus",
+            "before": "return deadline(iso(t + TX_RETAINAGE_NOTICE_DAYS * DAY_MS));",
+            "after": "return deadline(iso(t - TX_RETAINAGE_NOTICE_DAYS * DAY_MS));",
+            "line_text": "  return deadline(iso(t + TX_RETAINAGE_NOTICE_DAYS * DAY_MS));",
+            "caught": true,
+            "seconds": 2.1,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/packages/lien-waivers/src/tx-dates.ts",
+            "line": 325,
+            "col": 17,
+            "operator": "eq-flip",
+            "before": "input.method === \"certified-mail\"",
+            "after": "input.method !== \"certified-mail\"",
+            "line_text": "    input.method === \"certified-mail\"",
+            "caught": true,
+            "seconds": 2.0,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/payapps/apps/payapps/src/shared/tx-notices.ts",
+        "issue": "monthsOf capped a pay app period at 12 months counting forward from periodFrom, so a sent pay app billed over more than a year (e.g. 2025-01-01 to 2026-03-31) kept Jan-Dec 2025 and dropped Jan-Mar 2026: the months whose Sec. 53.056 notices were still due got no cash-page/email reminder and were missing from the lien affidavit draft's unpaid months. Reproduced with a vitest case; fixed by keeping the 12 months that end at periodTo.",
+        "patched": true
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "a06afc3a-0ecc-514f-83f3-ef49835d6190",
+    "transcripts": 1,
+    "first": "2026-11-29T17:56:15Z",
+    "last": "2026-11-29T18:01:11Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 37,
+        "input": 74,
+        "output": 13583,
+        "thinking": 3734,
+        "cache_read": 3002973,
+        "cache_write_5m": 0,
+        "cache_write_1h": 78981,
+        "api_equivalent_usd": 1.5044,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 37,
+      "input": 74,
+      "output": 13583,
+      "thinking": 3734,
+      "cache_read": 3002973,
+      "cache_write_5m": 0,
+      "cache_write_1h": 78981,
+      "api_equivalent_usd": 1.5044,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.974,
+    "tool_calls": 39,
+    "tools": {
+      "Bash": 35,
+      "Edit": 2,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 4.95,
+      "active_minutes": 4.95,
+      "model_minutes": 2.26,
+      "tool_minutes": 2.69,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 2.0,
+      "basis": "senior engineer: read statute module, reproduce, fix, test",
+      "rate_usd_per_hour": 100.0,
+      "usd": 200.0
+    },
+    "leverage": 132.9,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

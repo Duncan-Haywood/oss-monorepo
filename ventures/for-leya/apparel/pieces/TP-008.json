@@ -1,0 +1,361 @@
+{
+  "id": "TP-008",
+  "name": "Puff-sleeve cropped cotton blouse",
+  "category": "top",
+  "occasion": [
+    "day",
+    "resort",
+    "travel"
+  ],
+  "description": "Cropped button-front blouse in crisp cotton poplin with a square neckline and short, full puff sleeves gathered into a narrow band. Ends just above the natural waist with a 2.5 cm hem facing, so it sits neatly over high-waisted skirts and trousers. All seams French or enclosed.",
+  "design_details": [
+    "Square neckline, 12 cm wide x 4 cm deep at front, finished with an all-in-one facing and edge-stitched",
+    "Short puff sleeves cut with 6 cm extra height at the crown, gathered at crown and hem",
+    "Sleeve band 2.5 cm finished, closed, snug on the arm with 3 cm ease",
+    "CF button stand 2.5 cm with five 11 mm shell buttons, horizontal top buttonhole",
+    "Two vertical front darts and two back darts from hem for shape",
+    "Cropped length; 2.5 cm self hem facing topstitched at 2.3 cm"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M125 60 L106 66 L104 122 L108 160 L110 222 C130 228 170 228 190 222 L192 160 L196 122 L194 66 L175 60 L175 104 L125 104 Z\" fill=\"#fff\"/><path d=\"M106 66 C80 56 48 70 46 104 C45 124 56 136 70 136 L102 130 L104 122 Z\" fill=\"#fff\"/><path d=\"M194 66 C220 56 252 70 254 104 C255 124 244 136 230 136 L198 130 L196 122 Z\" fill=\"#fff\"/><path d=\"M68 136 L70 148 L102 142 L102 130 M232 136 L230 148 L198 142 L198 130\" fill=\"#fff\"/><path d=\"M71 144 L101 139 M229 144 L199 139\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M88 64 L90 70 M96 63 L96 69 M80 67 L83 72 M72 72 L76 76 M212 64 L210 70 M204 63 L204 69 M220 67 L217 72 M228 72 L224 76\" stroke-width=\"0.8\"/><path d=\"M78 133 L78 128 M86 132 L86 127 M94 131 L94 126 M222 133 L222 128 M214 132 L214 127 M206 131 L206 126\" stroke-width=\"0.8\"/><path d=\"M129 64 L129 100 L171 100 L171 64\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M146 104 L146 225 M154 104 L154 225\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"114\" r=\"2.4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"140\" r=\"2.4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"166\" r=\"2.4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"192\" r=\"2.4\" fill=\"#fff\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"214\" r=\"2.4\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M110 212 C130 218 170 218 190 212\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M126 224 L129 186 L132 224 M174 224 L171 186 L168 224\" stroke-width=\"0.9\"/></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\"><path d=\"M125 60 L106 66 L104 122 L108 160 L110 222 C130 228 170 228 190 222 L192 160 L196 122 L194 66 L175 60 L175 72 L125 72 Z\" fill=\"#fff\"/><path d=\"M106 66 C80 56 48 70 46 104 C45 124 56 136 70 136 L102 130 L104 122 Z\" fill=\"#fff\"/><path d=\"M194 66 C220 56 252 70 254 104 C255 124 244 136 230 136 L198 130 L196 122 Z\" fill=\"#fff\"/><path d=\"M68 136 L70 148 L102 142 L102 130 M232 136 L230 148 L198 142 L198 130\" fill=\"#fff\"/><path d=\"M71 144 L101 139 M229 144 L199 139\" stroke-dasharray=\"2 2\" stroke-width=\"0.8\"/><path d=\"M88 64 L90 70 M96 63 L96 69 M80 67 L83 72 M212 64 L210 70 M204 63 L204 69 M220 67 L217 72\" stroke-width=\"0.8\"/><path d=\"M129 64 L129 76 L171 76 L171 64\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M110 212 C130 218 170 218 190 212\" stroke-dasharray=\"3 3\" stroke-width=\"1\"/><path d=\"M126 224 L129 176 L132 224 M174 224 L171 176 L168 224\" stroke-width=\"0.9\"/></svg>"
+  },
+  "base_size": "M (UK 12 / US 8 / EU 40)",
+  "size_range": [
+    "XS",
+    "S",
+    "M",
+    "L",
+    "XL"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Cotton poplin, 2-ply",
+      "composition": "100% long-staple cotton",
+      "weight": "~110-120 gsm",
+      "width_cm": 145,
+      "consumption": 1.3,
+      "unit": "m",
+      "est_cost_per_unit": [
+        14,
+        30
+      ],
+      "alternatives": [
+        "Cotton voile or batiste (softer, sheerer; add an option for a self-lined bodice)",
+        "Cotton seersucker for summer",
+        "Silk-cotton voile"
+      ],
+      "notes": "Puff sleeves are wide: allow for two sleeves side by side across the width. Wash and dry before cutting (~3% shrinkage)."
+    },
+    {
+      "role": "interfacing",
+      "name": "Light woven fusible",
+      "composition": "Cotton or polyester woven",
+      "weight": "~40 gsm",
+      "width_cm": 112,
+      "consumption": 0.25,
+      "unit": "m",
+      "est_cost_per_unit": [
+        6,
+        12
+      ],
+      "notes": "Button stand and neckline facing; test-fuse on the poplin."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Buttons",
+      "spec": "11 mm (18L) mother-of-pearl, 2-hole",
+      "qty": 6,
+      "placement": "CF, plus 1 spare",
+      "est_cost_each": [
+        0.5,
+        1.5
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Polyester core-spun Tex 24-27, colour matched",
+      "qty": 1,
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Woven main label, printed care/content label",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1.2
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Cutting",
+      "spec": "Pre-washed fabric, single or double ply, straight grain. Sleeves cut with crown height extended 6 cm and width +40%."
+    },
+    {
+      "area": "Body seams",
+      "spec": "Shoulder and side seams 1 cm French seams."
+    },
+    {
+      "area": "Neckline and stand",
+      "spec": "All-in-one neck/front facing interfaced, sewn right sides together, corners clipped, turned, understitched and edge-stitched at 2 mm."
+    },
+    {
+      "area": "Sleeves",
+      "spec": "Two rows of gathering at crown (between notches) and hem; hem gathered into 2.5 cm folded band, band stitched-in-the-ditch. Set in flat before side seam, armhole seam overlocked or bound with a bias strip."
+    },
+    {
+      "area": "Darts",
+      "spec": "Front and back vertical darts, tied off at the point, pressed toward centre."
+    },
+    {
+      "area": "Hem",
+      "spec": "2.5 cm turned-up hem facing, topstitched at 2.3 cm, 12 SPI."
+    },
+    {
+      "area": "Buttonholes",
+      "spec": "Straight 13 mm keyhole-free buttonholes, 26 mm spacing approx, top buttonhole horizontal."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Bust",
+      "how": "2.5 cm below underarm, buttoned, doubled",
+      "base": 96,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "B",
+      "name": "Hem width",
+      "how": "Along hem, buttoned, doubled",
+      "base": 88,
+      "tol": 1,
+      "grade": 4
+    },
+    {
+      "code": "C",
+      "name": "CF length",
+      "how": "Bottom of square neck to hem",
+      "base": 26,
+      "tol": 0.5,
+      "grade": 0.5
+    },
+    {
+      "code": "D",
+      "name": "CB length",
+      "how": "CB neck to hem",
+      "base": 40,
+      "tol": 0.5,
+      "grade": 1
+    },
+    {
+      "code": "E",
+      "name": "Shoulder width",
+      "how": "Neck edge to shoulder seam (single shoulder)",
+      "base": 8,
+      "tol": 0.3,
+      "grade": 0.3
+    },
+    {
+      "code": "F",
+      "name": "Neck width",
+      "how": "Across square neck, edge to edge",
+      "base": 22,
+      "tol": 0.5,
+      "grade": 0.5
+    },
+    {
+      "code": "G",
+      "name": "Sleeve length",
+      "how": "Shoulder seam to band edge, puff flattened",
+      "base": 24,
+      "tol": 0.5,
+      "grade": 0.5
+    },
+    {
+      "code": "H",
+      "name": "Sleeve band",
+      "how": "Circumference, closed",
+      "base": 30,
+      "tol": 0.5,
+      "grade": 1.5
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "sleeve_volume",
+      "label": "Sleeve volume",
+      "default": "full",
+      "choices": [
+        {
+          "id": "soft",
+          "label": "Soft puff",
+          "instructions": "Reduce crown extension to 3 cm and slash-spread to +20% width.",
+          "pom_delta": {
+            "G": -2
+          },
+          "material_delta": -0.15
+        },
+        {
+          "id": "full",
+          "label": "Full puff (base)"
+        },
+        {
+          "id": "long",
+          "label": "Long puff sleeve with 5 cm cuff",
+          "instructions": "Bishop sleeve to wrist, gathered into an interfaced 5 cm cuff with two buttons and a continuous-lap placket.",
+          "pom_delta": {
+            "G": 34,
+            "H": -12
+          },
+          "material_delta": 0.5,
+          "labour_delta_minutes": 40,
+          "cost_delta": [
+            1,
+            3
+          ]
+        }
+      ]
+    },
+    {
+      "id": "length",
+      "label": "Body length",
+      "default": "crop",
+      "choices": [
+        {
+          "id": "crop",
+          "label": "Cropped above waist (base)"
+        },
+        {
+          "id": "waist",
+          "label": "To natural waist",
+          "instructions": "Add 6 cm at lengthen line; keep darts.",
+          "pom_delta": {
+            "C": 6,
+            "D": 6,
+            "B": 2
+          },
+          "material_delta": 0.1
+        },
+        {
+          "id": "tuck_in",
+          "label": "Tuck-in length",
+          "instructions": "Add 20 cm, shaped shirt-tail hem with a 0.6 cm narrow hem; darts extended as fisheye darts.",
+          "pom_delta": {
+            "C": 20,
+            "D": 20,
+            "B": 8
+          },
+          "material_delta": 0.3,
+          "labour_delta_minutes": 10
+        }
+      ]
+    },
+    {
+      "id": "neckline",
+      "label": "Neckline",
+      "default": "square",
+      "choices": [
+        {
+          "id": "square",
+          "label": "Square (base)"
+        },
+        {
+          "id": "sweetheart",
+          "label": "Sweetheart",
+          "instructions": "Redraw neckline with a CF dip; clip and understitch facing carefully at the CF point.",
+          "labour_delta_minutes": 10
+        },
+        {
+          "id": "peter_pan",
+          "label": "Round neck with Peter Pan collar",
+          "instructions": "Raise to a jewel neckline, add a two-piece lined round collar and bias-faced neck.",
+          "pom_delta": {
+            "F": -6,
+            "C": 4
+          },
+          "material_delta": 0.1,
+          "labour_delta_minutes": 30
+        }
+      ]
+    },
+    {
+      "id": "back",
+      "label": "Back fit",
+      "default": "darts",
+      "choices": [
+        {
+          "id": "darts",
+          "label": "Back darts (base)"
+        },
+        {
+          "id": "shirred",
+          "label": "Shirred back panel",
+          "instructions": "Replace back darts with 6 rows of elastic-thread shirring across the back below the shoulder blades; widen back by 30% to shirr down.",
+          "material_delta": 0.15,
+          "labour_delta_minutes": 25
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "White",
+    "Ecru",
+    "Pale blue",
+    "Gingham (navy/white)",
+    "Butter yellow"
+  ],
+  "mtm_measurements": [
+    "Full bust",
+    "Underbust",
+    "Natural waist",
+    "Shoulder width (neck point to shoulder point)",
+    "Nape to waist",
+    "Front neck to waist",
+    "Bicep (upper arm, relaxed)",
+    "Desired crop length from shoulder"
+  ],
+  "labour_minutes": [
+    140,
+    210
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Straightforward for any dressmaker. One fitting in calico to set crop length, neck width (bra-strap coverage) and sleeve band ease."
+    },
+    "mtm_factory": {
+      "notes": "Good fit for a shirt factory's MTM line. Specify French seams and gathering by hand-adjusted double rows, not a ruffler foot, so gathers are even."
+    },
+    "bulk_factory": {
+      "notes": "Simple and fast in bulk; approve gather distribution and the neckline corner on the pre-production sample.",
+      "moq": [
+        50,
+        150
+      ]
+    }
+  },
+  "qc": [
+    "Square neckline corners sharp and symmetrical, facing not rolling to the face",
+    "Gathers evenly distributed between crown notches; no pleats or tucks",
+    "Sleeve bands equal circumference within 0.3 cm",
+    "Buttons aligned on CF, buttonholes clean-cut with no fraying",
+    "Hem level and topstitching straight, no twisting at CF",
+    "Measurements within tolerance on POM A-H"
+  ],
+  "care": "Machine wash 30 C, gentle; line dry; iron hot while slightly damp; press sleeves over a sleeve ham to keep the puff.",
+  "labels": "Main woven label at CB neck facing; care/content label at left side seam 5 cm above hem.",
+  "packaging": "Folded around a tissue board with tissue stuffed into the sleeves to protect the puff; or on a hanger.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "Cropped puff-sleeve square-neck blouse is a widely made generic shape (Victorian/Edwardian and 1940s roots). No brand-specific smocking pattern, embroidery, print or trims."
+  },
+  "open_questions": []
+}

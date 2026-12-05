@@ -57,14 +57,17 @@ test("a payment made on the Monday after a Sunday due date is on time", () => {
   assert.equal(r.penalty, 0);
 });
 
-test("2026 uses the IRS quarterly rates (6% in Q2) and flags the 2027 Q1 rate that is not out yet", () => {
+test("2026 uses the IRS quarterly rates (6% in Q2, 8% from January 2027) with nothing missing", () => {
+  // 2027 Q1: IR-2026-144, Nov. 24, 2026 ("8% for underpayments"), read 2026-11-30.
   const { periods, warnings } = ratePeriods(2026);
-  assert.deepEqual(periods.map((p) => p.rate), [0.06, 0.07, 0.07, 0.07]);
-  assert.equal(warnings.length, 1);
-  assert.match(warnings[0], /2027 Q1/);
-  // 0.07 * 100 is 7.000000000000001 in floating point; the warning must print "7%".
-  assert.match(warnings[0], /; 7% \(the last one on file, 2026 Q4\)/);
+  assert.deepEqual(periods.map((p) => p.rate), [0.06, 0.07, 0.07, 0.08]);
+  assert.deepEqual(warnings, []);
   assert.equal(ratePeriods(2026, { "2027-1": 0.05 }).periods[3].rate, 0.05);
+  // A year whose rates are not out yet takes the last one on file and says so.
+  const later = ratePeriods(2027);
+  assert.deepEqual(later.periods.map((p) => p.rate), [0.08, 0.08, 0.08, 0.08]);
+  assert.equal(later.warnings.length, 4);
+  assert.match(later.warnings[0], /2027 Q2; 8% \(the last one on file, 2027 Q1\)/);
   assert.deepEqual(ratePeriods(2024).periods.map((p) => p.rate), [0.08, 0.08, 0.08, 0.07]);
 });
 
@@ -119,5 +122,6 @@ test("January 31 rule: tax paid with a return filed by January 31 goes in column
 });
 
 test("a missing quarter's rate prints as a plain percentage", () => {
-  assert.match(ratePeriods(2026).warnings[0], /; 7% \(the last one on file/);
+  // The fallback is printed through toFixed: 0.07 * 100 alone is 7.000000000000001 in floating point.
+  assert.match(ratePeriods(2028).warnings[0], /2028 Q2; 8% \(the last one on file, 2027 Q1\)/);
 });

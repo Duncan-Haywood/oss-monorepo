@@ -1,0 +1,131 @@
+{
+  "date": "2026-12-01",
+  "session": "https://claude.ai/code/session_01EhTJVMGTY8M6L5ki2xFXon",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "follow ./prompt.md",
+  "input_sha256": "10faadb41fa7a565a177efa08e3d598a26d172cf15f5717ae7b442686a3c0139",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-01T11:56:06Z",
+  "ended": "2026-12-01T12:06:44Z",
+  "wall_minutes": 16.73,
+  "tokens_in": 9827134,
+  "tokens_out": 64627,
+  "cost_usd": 4.5463,
+  "tool_calls": 74,
+  "task": "bet #3 einvoice: explain BR-CL code-list rules without a model (official-code-list-explain)",
+  "projects": [
+    "einvoice-preflight",
+    "einvoice-pro"
+  ],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21037",
+  "repo": "Duncan-Haywood/oss-monorepo",
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": 1,
+  "outcome": "success",
+  "errors": [
+    "First full venture run failed 2 tests (e-rechnung-anhang, e-rechnung-fremdwaehrung): their bench tables link a rule only when its page exists, so the new BR-CL-03/04/05/24 pages changed the expected HTML; relinked the table cells and both pass."
+  ],
+  "integrity_issues": [
+    "Draft of the post update opened with an unmeasured claim ('a third of rejections we see quote a BR-CL rule'); removed before commit."
+  ],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets said 'DEPLOY RED: seller-books' and to read PR #21023 first; the PR was open with its checks queued, so it cost a lookup only. Fine, but the line could say when the PR's checks are already running."
+    },
+    {
+      "file": "ventures/einvoice-preflight/rules/rules.test.mjs",
+      "issue": "Engine-backed tests skip silently without slimdom/fontoxpath (11 of 20 ran at first); the pages' factual claims only get checked after `npm i --no-save slimdom fontoxpath`. The bench pages that link rule pages (e-rechnung-anhang, -fremdwaehrung) also only fail with the engine installed, so CI would not have caught the stale links."
+    }
+  ],
+  "deviations": [],
+  "writeups": [
+    "docs/posts/2026-11-29-cross-border-e-invoice-rejections-explained.md (update section: the code lists)"
+  ],
+  "goal": null,
+  "notes": "Security queue: 15 alerts, all claimed (exit 3). Ideas inbox empty. Routed ventures/1. No bet had a free Next item; took the einvoice-pro ROADMAP's own 'Not done' (official rules beyond the 194 need a model) and built 12 BR-CL pages in EN/DE/FR/NL, regenerating the paid catalog (194 -> 206). Verification: rules/rules.test.mjs 20/20 with the engine; pro explain tests 17/17; run_venture_tests.py einvoice-preflight einvoice-pro: einvoice-pro pass (2 own-workflow TS steps not run here), einvoice-preflight 2 failures fixed as above (both test files then 14/14); venture-preflight.mjs einvoice-preflight clean.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "a6a531a9-1600-550e-8104-595caeb697c5",
+    "transcripts": 1,
+    "first": "2026-12-01T11:56:06Z",
+    "last": "2026-12-01T12:12:50Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 71,
+        "input": 137,
+        "output": 64627,
+        "thinking": 12220,
+        "cache_read": 9661892,
+        "cache_write_5m": 0,
+        "cache_write_1h": 165105,
+        "api_equivalent_usd": 4.5463,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 71,
+      "input": 137,
+      "output": 64627,
+      "thinking": 12220,
+      "cache_read": 9661892,
+      "cache_write_5m": 0,
+      "cache_write_1h": 165105,
+      "api_equivalent_usd": 4.5463,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.983,
+    "tool_calls": 74,
+    "tools": {
+      "Bash": 74
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 16.73,
+      "active_minutes": 16.73,
+      "model_minutes": 9.27,
+      "tool_minutes": 7.46,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 8.0,
+      "basis": "12 rule explanations in four languages plus 37-case test against the official rules, as a bilingual e-invoicing consultant would write them",
+      "rate_usd_per_hour": 100.0,
+      "usd": 800.0
+    },
+    "leverage": 176.0,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

@@ -133,13 +133,13 @@
     <h3>Break-even recovery rate</h3>
     <div class="big" id="breakeven"></div>
     <h3>If recovery is better or worse than you assumed</h3>
-    <div class="scroll"><table id="sens"><thead><tr><th>Recovery vs your assumption</th><th class="n">Blended recovery</th><th class="n">Expected net</th><th class="n">Expected ROI</th><th class="n">Chance of profit</th><th class="n">Max bid at your loss limit</th></tr></thead><tbody></tbody></table></div>
+    <div class="scroll"><table class="stack" id="sens"><thead><tr><th>Recovery vs your assumption</th><th class="n">Blended recovery</th><th class="n">Expected net</th><th class="n">Expected ROI</th><th class="n">Chance of profit</th><th class="n">Max bid at your loss limit</th></tr></thead><tbody></tbody></table></div>
     <h3>Concentration</h3>
     <div class="big" id="conc"></div>
     <div class="scroll"><table id="toplines"><thead><tr><th>Largest lines by retail value</th><th class="n">Qty</th><th class="n">Retail value</th><th class="n">Share of manifest</th></tr></thead><tbody></tbody></table></div>
     <h3>Contribution by line at your assumptions</h3>
     <p class="note">Expected net revenue after damage, sell-through, fees and postage, less that line's share of total cost (split by retail value). Best and worst lines shown; the download has every line.</p>
-    <div class="scroll"><table id="contrib"><thead><tr><th>Item</th><th>Class</th><th class="n">Retail value</th><th class="n">Net revenue</th><th class="n">Cost share</th><th class="n">Contribution</th></tr></thead><tbody></tbody></table></div>
+    <div class="scroll"><table class="stack" id="contrib"><thead><tr><th>Item</th><th>Class</th><th class="n">Retail value</th><th class="n">Net revenue</th><th class="n">Cost share</th><th class="n">Contribution</th></tr></thead><tbody></tbody></table></div>
     <p class="note" id="run-note"></p>
     <button type="button" id="download">Download per-line CSV</button>
     <button type="button" class="secondary" id="download-summary">Download summary CSV</button>
@@ -178,7 +178,7 @@
     <p>Everything runs in your browser. Your manifest is never uploaded; there are no accounts, cookies, or analytics vendors. Anonymous feature events (<code>analysis_run</code>, <code>example_loaded</code>, <code>file_loaded</code>, <code>report_downloaded</code>) are counted only in local storage on your device, never with any of your data, and are switched off by Do Not Track.</p>
     <p><button type="button" class="secondary" id="optout">Turn usage counting off</button></p>
     <p>Buying storage-unit contents instead? See the <a href="../storage-auction-max-bid-calculator/">storage auction max bid calculator</a>. Selling what you win: the <a href="../lot-split-calculator/">lot split calculator</a> (sell the lot whole or list it item by item), the <a href="../ebay-fee-calculator/">eBay fee calculator</a> and the <a href="../whatnot-seller-payout/">Whatnot seller payout calculator</a>.</p>
-    <p class="support">Free and open source. If this helped, the <a href="LICENSE" rel="noopener">code is under an MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
+    <p class="support">Free to use and source available. If this helped, the <a href="LICENSE" rel="noopener">code is under the FSL-1.1-MIT licence</a> — <a href="https://github.com/sponsors/Duncan-Haywood" rel="noopener">support</a> is entirely optional and never changes what the tool does.</p>
   </footer>
 
   <script type="module">

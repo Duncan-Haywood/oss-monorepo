@@ -1,0 +1,355 @@
+{
+ "id": "SH-178",
+ "name": "Scalloped eyelet slide with woven bow",
+ "category": "shoe",
+ "occasion": [
+  "day",
+  "resort",
+  "cocktail"
+ ],
+ "description": "Open-toe slide on a 5.5 cm slim block heel with a single wide white leather vamp band. The band has scalloped edges, laser-cut daisy eyelets and a pink leather ribbon woven through slots along both edges, finished with a tubular pink bow at the centre. Pink leather footbed and white-wrapped sole.",
+ "design_details": [
+  "Open square-round toe; vamp band 5.5 cm deep at centre front, running back along the sides to midfoot",
+  "Band edges die-cut with 6 mm scallops along the toe edge and the throat edge, each scallop pierced with a 1 mm pinhole",
+  "Original eyelet motif: five-petal daisy (petals 1.5 mm dots around a 0.9 mm centre), eight daisies per band, plus a row of pinholes across the toe edge",
+  "4 mm pink nappa ribbon woven through 5 mm slots set 4 mm in from each scalloped edge",
+  "Pink tubular nappa bow (4 mm rouleau) 9 cm across, wrapped centre knot, 4 cm tails",
+  "Pale-pink padded leather footbed with no print; white leather-wrapped sole edge and 5.5 cm white covered heel"
+ ],
+ "flats": {
+  "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M150 38 C186 38 206 60 208 100 C210 140 206 170 200 200 C194 240 190 290 190 330 C190 356 172 370 150 370 C128 370 110 356 110 330 C110 290 106 240 100 200 C94 170 90 140 92 100 C94 60 114 38 150 38 Z\" fill=\"#fff\" stroke-width=\"1.8\"/><path d=\"M150 46 C181 46 199 66 200 100 C202 140 198 170 192 200 C186 240 182 290 182 328 C182 350 168 362 150 362 C132 362 118 350 118 328 C118 290 114 240 108 200 C102 170 98 140 100 100 C101 66 119 46 150 46 Z\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><path d=\"M96 112 A4.2 4.2 0 0 1 103.3 108.6 A4.1 4.1 0 0 1 110.8 106.1 A4.2 4.2 0 0 1 118.5 104.3 A4.3 4.3 0 0 1 126.6 103.0 A4.1 4.1 0 0 1 134.4 102.2 A4.1 4.1 0 0 1 142.1 101.7 A4.3 4.3 0 0 1 150.3 101.5 A4.1 4.1 0 0 1 158.2 101.7 A4.1 4.1 0 0 1 165.9 102.2 A4.1 4.1 0 0 1 173.7 103.1 A4.3 4.3 0 0 1 181.8 104.4 A4.2 4.2 0 0 1 189.5 106.2 A4.1 4.1 0 0 1 196.9 108.6 A4.1 4.1 0 0 1 204.0 112.0 C206 150 204 200 202 236 A5.5 5.5 0 0 0 201.2 225.5 A5.4 5.4 0 0 0 200.1 215.4 A5.4 5.4 0 0 0 198.5 205.3 A5.5 5.5 0 0 0 196.3 195.1 A5.4 5.4 0 0 0 193.4 185.1 A5.4 5.4 0 0 0 189.6 175.5 A5.3 5.3 0 0 0 184.6 166.6 A5.4 5.4 0 0 0 178.0 158.7 A5.4 5.4 0 0 0 169.7 152.7 A5.4 5.4 0 0 0 160.1 149.1 A5.3 5.3 0 0 0 150.0 148.0 A5.4 5.4 0 0 0 139.7 149.1 A5.4 5.4 0 0 0 130.1 152.8 A5.4 5.4 0 0 0 121.8 158.9 A5.4 5.4 0 0 0 115.3 166.8 A5.3 5.3 0 0 0 110.3 175.7 A5.5 5.5 0 0 0 106.5 185.4 A5.5 5.5 0 0 0 103.6 195.4 A5.5 5.5 0 0 0 101.5 205.7 A5.4 5.4 0 0 0 99.9 215.8 A5.4 5.4 0 0 0 98.8 226.0 A5.3 5.3 0 0 0 98.0 236.0 C96 200 94 150 96 112 Z\" fill=\"#fff\" stroke-width=\"1.5\"/><path d=\"M101 120 C124 108 176 108 199 120\" stroke-width=\"2.4\" stroke-dasharray=\"5 4\"/><path d=\"M196 228 C192 176 176 158 150 157 C124 158 108 176 104 228\" stroke-width=\"2.4\" stroke-dasharray=\"5 4\"/><ellipse cx=\"112.0\" cy=\"136.8\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"115.0\" cy=\"139.0\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"113.9\" cy=\"142.6\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"110.1\" cy=\"142.6\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"109.0\" cy=\"139.0\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><circle cx=\"112\" cy=\"140\" r=\"0.9\" stroke-width=\"0.7\"/><ellipse cx=\"188.0\" cy=\"136.8\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"191.0\" cy=\"139.0\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"189.9\" cy=\"142.6\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"186.1\" cy=\"142.6\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"185.0\" cy=\"139.0\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><circle cx=\"188\" cy=\"140\" r=\"0.9\" stroke-width=\"0.7\"/><ellipse cx=\"124.0\" cy=\"124.8\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"127.0\" cy=\"127.0\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"125.9\" cy=\"130.6\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"122.1\" cy=\"130.6\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"121.0\" cy=\"127.0\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><circle cx=\"124\" cy=\"128\" r=\"0.9\" stroke-width=\"0.7\"/><ellipse cx=\"176.0\" cy=\"124.8\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"179.0\" cy=\"127.0\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"177.9\" cy=\"130.6\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"174.1\" cy=\"130.6\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"173.0\" cy=\"127.0\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><circle cx=\"176\" cy=\"128\" r=\"0.9\" stroke-width=\"0.7\"/><ellipse cx=\"108.0\" cy=\"174.8\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"111.0\" cy=\"177.0\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"109.9\" cy=\"180.6\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"106.1\" cy=\"180.6\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"105.0\" cy=\"177.0\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><circle cx=\"108\" cy=\"178\" r=\"0.9\" stroke-width=\"0.7\"/><ellipse cx=\"192.0\" cy=\"174.8\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"195.0\" cy=\"177.0\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"193.9\" cy=\"180.6\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"190.1\" cy=\"180.6\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"189.0\" cy=\"177.0\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><circle cx=\"192\" cy=\"178\" r=\"0.9\" stroke-width=\"0.7\"/><ellipse cx=\"104.0\" cy=\"208.8\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"107.0\" cy=\"211.0\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"105.9\" cy=\"214.6\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"102.1\" cy=\"214.6\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"101.0\" cy=\"211.0\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><circle cx=\"104\" cy=\"212\" r=\"0.9\" stroke-width=\"0.7\"/><ellipse cx=\"196.0\" cy=\"208.8\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"199.0\" cy=\"211.0\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"197.9\" cy=\"214.6\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"194.1\" cy=\"214.6\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"193.0\" cy=\"211.0\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><circle cx=\"196\" cy=\"212\" r=\"0.9\" stroke-width=\"0.7\"/><circle cx=\"107.7\" cy=\"127.7\" r=\"0.8\" stroke-width=\"0.7\"/><circle cx=\"115.7\" cy=\"125.8\" r=\"0.8\" stroke-width=\"0.7\"/><circle cx=\"124.1\" cy=\"124.4\" r=\"0.8\" stroke-width=\"0.7\"/><circle cx=\"132.6\" cy=\"123.3\" r=\"0.8\" stroke-width=\"0.7\"/><circle cx=\"141.3\" cy=\"122.7\" r=\"0.8\" stroke-width=\"0.7\"/><circle cx=\"150.0\" cy=\"122.5\" r=\"0.8\" stroke-width=\"0.7\"/><circle cx=\"158.7\" cy=\"122.7\" r=\"0.8\" stroke-width=\"0.7\"/><circle cx=\"167.4\" cy=\"123.3\" r=\"0.8\" stroke-width=\"0.7\"/><circle cx=\"175.9\" cy=\"124.4\" r=\"0.8\" stroke-width=\"0.7\"/><circle cx=\"184.3\" cy=\"125.8\" r=\"0.8\" stroke-width=\"0.7\"/><circle cx=\"192.3\" cy=\"127.7\" r=\"0.8\" stroke-width=\"0.7\"/><path d=\"M150 132 C130 114 104 116 104 128 C104 140 130 138 150 132 C170 138 196 140 196 128 C196 116 170 114 150 132 Z\" fill=\"#fff\" stroke-width=\"2.0\"/><path d=\"M150 132 C134 122 114 122 113 128 C113 135 134 134 150 132 C166 134 187 135 187 128 C186 122 166 122 150 132\" stroke-width=\"0.8\" stroke-dasharray=\"2 2\"/><rect x=\"144\" y=\"126\" width=\"12\" height=\"12\" rx=\"4\" fill=\"#fff\" stroke-width=\"1.8\"/><path d=\"M146 138 C140 150 128 162 116 168 M154 138 C160 150 172 162 184 168\" stroke-width=\"2.6\"/></svg>",
+  "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M36 328 C34 322 40 318 50 318 C100 318 130 320 150 316 C190 306 226 290 252 280 L254 286 C230 296 196 312 160 326 C140 334 110 336 50 336 C40 336 34 334 36 328 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M52 322 C100 322 130 324 150 320 C190 310 222 296 248 286\" stroke-width=\"0.8\" stroke-dasharray=\"3 3\"/><path d=\"M226 292 L250 284 C250 300 248 318 244 344 L232 344 C232 324 230 306 226 292 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M232 339 L244 339\" stroke-width=\"1.0\"/><path d=\"M60 318 C62 300 76 288 96 286 C126 284 154 292 166 306 L150 316 C120 320 90 320 60 318 Z\" fill=\"#fff\" stroke-width=\"1.5\"/><path d=\"M60 318 C62 300 76 288 96 286 C126 284 154 292 166 306\" stroke-width=\"0.1\"/><path d=\"M60.0 312.0 a3 3 0 0 1 6 0\" stroke-width=\"1\"/><path d=\"M66.0 307.8 a3 3 0 0 1 6 0\" stroke-width=\"1\"/><path d=\"M72.0 303.6 a3 3 0 0 1 6 0\" stroke-width=\"1\"/><path d=\"M78.0 299.4 a3 3 0 0 1 6 0\" stroke-width=\"1\"/><path d=\"M84.0 295.2 a3 3 0 0 1 6 0\" stroke-width=\"1\"/><path d=\"M90.0 291.0 a3 3 0 0 1 6 0\" stroke-width=\"1\"/><path d=\"M96.0 286.0 a3 3 0 0 1 6 0\" stroke-width=\"1\"/><path d=\"M102.0 287.6 a3 3 0 0 1 6 0\" stroke-width=\"1\"/><path d=\"M108.0 289.2 a3 3 0 0 1 6 0\" stroke-width=\"1\"/><path d=\"M114.0 290.8 a3 3 0 0 1 6 0\" stroke-width=\"1\"/><path d=\"M120.0 292.4 a3 3 0 0 1 6 0\" stroke-width=\"1\"/><path d=\"M126.0 294.0 a3 3 0 0 1 6 0\" stroke-width=\"1\"/><path d=\"M132.0 295.6 a3 3 0 0 1 6 0\" stroke-width=\"1\"/><path d=\"M138.0 297.2 a3 3 0 0 1 6 0\" stroke-width=\"1\"/><path d=\"M144.0 298.8 a3 3 0 0 1 6 0\" stroke-width=\"1\"/><path d=\"M150.0 300.4 a3 3 0 0 1 6 0\" stroke-width=\"1\"/><path d=\"M156.0 302.0 a3 3 0 0 1 6 0\" stroke-width=\"1\"/><path d=\"M162.0 303.6 a3 3 0 0 1 6 0\" stroke-width=\"1\"/><path d=\"M74 304 C100 296 130 298 156 308\" stroke-width=\"2.2\" stroke-dasharray=\"5 4\"/><ellipse cx=\"90.0\" cy=\"302.8\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"93.0\" cy=\"305.0\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"91.9\" cy=\"308.6\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"88.1\" cy=\"308.6\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"87.0\" cy=\"305.0\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><circle cx=\"90\" cy=\"306\" r=\"0.9\" stroke-width=\"0.7\"/><ellipse cx=\"128.0\" cy=\"302.8\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"131.0\" cy=\"305.0\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"129.9\" cy=\"308.6\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"126.1\" cy=\"308.6\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"125.0\" cy=\"305.0\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><circle cx=\"128\" cy=\"306\" r=\"0.9\" stroke-width=\"0.7\"/><path d=\"M110 296 C98 284 84 286 88 294 C92 300 104 298 110 296 C116 286 130 286 128 294 C126 302 116 300 110 296 Z\" fill=\"#fff\" stroke-width=\"1.6\"/></svg>",
+  "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M30 140 A6.0 6.0 0 0 1 41.4 138.4 A5.7 5.7 0 0 1 52.2 137.0 A5.7 5.7 0 0 1 63.0 135.7 A5.7 5.7 0 0 1 73.8 134.6 A5.7 5.7 0 0 1 84.6 133.7 A5.7 5.7 0 0 1 95.4 132.9 A6.0 6.0 0 0 1 106.8 132.2 A5.7 5.7 0 0 1 117.6 131.7 A5.7 5.7 0 0 1 128.4 131.3 A5.7 5.7 0 0 1 139.2 131.1 A5.7 5.7 0 0 1 150.0 131.0 A6.0 6.0 0 0 1 161.4 131.1 A5.7 5.7 0 0 1 172.2 131.3 A5.7 5.7 0 0 1 183.0 131.7 A5.7 5.7 0 0 1 193.8 132.2 A6.0 6.0 0 0 1 205.2 132.9 A5.7 5.7 0 0 1 216.0 133.7 A5.7 5.7 0 0 1 226.8 134.7 A5.7 5.7 0 0 1 237.6 135.8 A5.7 5.7 0 0 1 248.4 137.1 A5.7 5.7 0 0 1 259.2 138.5 A5.7 5.7 0 0 1 270.0 140.0 L270 262 A6.1 6.1 0 0 1 258.6 263.9 A5.7 5.7 0 0 1 247.8 265.5 A5.7 5.7 0 0 1 237.0 267.0 A5.7 5.7 0 0 1 226.2 268.3 A5.7 5.7 0 0 1 215.4 269.4 A5.7 5.7 0 0 1 204.6 270.3 A5.7 5.7 0 0 1 193.8 271.1 A6.0 6.0 0 0 1 182.4 271.7 A5.7 5.7 0 0 1 171.6 272.2 A5.7 5.7 0 0 1 160.8 272.4 A5.7 5.7 0 0 1 150.0 272.5 A6.0 6.0 0 0 1 138.6 272.4 A5.7 5.7 0 0 1 127.8 272.1 A5.7 5.7 0 0 1 117.0 271.7 A6.0 6.0 0 0 1 105.6 271.1 A5.7 5.7 0 0 1 94.8 270.3 A5.7 5.7 0 0 1 84.0 269.3 A5.7 5.7 0 0 1 73.2 268.2 A5.7 5.7 0 0 1 62.4 266.9 A5.7 5.7 0 0 1 51.6 265.4 A5.7 5.7 0 0 1 40.8 263.8 A5.7 5.7 0 0 1 30.0 262.0 Z\" fill=\"#fff\" stroke-width=\"1.6\"/><path d=\"M36 158 C110 146 190 146 264 158\" stroke-width=\"4\" stroke-dasharray=\"9 7\"/><path d=\"M36 246 C110 258 190 258 264 246\" stroke-width=\"4\" stroke-dasharray=\"9 7\"/><ellipse cx=\"52.0\" cy=\"194.0\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"57.7\" cy=\"198.1\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"55.5\" cy=\"204.9\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"48.5\" cy=\"204.9\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"46.3\" cy=\"198.1\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><circle cx=\"52\" cy=\"200\" r=\"0.9\" stroke-width=\"0.7\"/><ellipse cx=\"248.0\" cy=\"194.0\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"253.7\" cy=\"198.1\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"251.5\" cy=\"204.9\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"244.5\" cy=\"204.9\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"242.3\" cy=\"198.1\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><circle cx=\"248\" cy=\"200\" r=\"0.9\" stroke-width=\"0.7\"/><ellipse cx=\"86.0\" cy=\"178.0\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"91.7\" cy=\"182.1\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"89.5\" cy=\"188.9\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"82.5\" cy=\"188.9\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"80.3\" cy=\"182.1\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><circle cx=\"86\" cy=\"184\" r=\"0.9\" stroke-width=\"0.7\"/><ellipse cx=\"214.0\" cy=\"178.0\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"219.7\" cy=\"182.1\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"217.5\" cy=\"188.9\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"210.5\" cy=\"188.9\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"208.3\" cy=\"182.1\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><circle cx=\"214\" cy=\"184\" r=\"0.9\" stroke-width=\"0.7\"/><ellipse cx=\"86.0\" cy=\"212.0\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"91.7\" cy=\"216.1\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"89.5\" cy=\"222.9\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"82.5\" cy=\"222.9\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"80.3\" cy=\"216.1\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><circle cx=\"86\" cy=\"218\" r=\"0.9\" stroke-width=\"0.7\"/><ellipse cx=\"214.0\" cy=\"212.0\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"219.7\" cy=\"216.1\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"217.5\" cy=\"222.9\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"210.5\" cy=\"222.9\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><ellipse cx=\"208.3\" cy=\"216.1\" rx=\"1.5\" ry=\"1.5\" stroke-width=\"0.8\"/><circle cx=\"214\" cy=\"218\" r=\"0.9\" stroke-width=\"0.7\"/><circle cx=\"50.6\" cy=\"170.6\" r=\"1.4\" stroke-width=\"0.9\"/><circle cx=\"61.3\" cy=\"169.3\" r=\"1.4\" stroke-width=\"0.9\"/><circle cx=\"72.1\" cy=\"168.2\" r=\"1.4\" stroke-width=\"0.9\"/><circle cx=\"83.0\" cy=\"167.2\" r=\"1.4\" stroke-width=\"0.9\"/><circle cx=\"94.1\" cy=\"166.4\" r=\"1.4\" stroke-width=\"0.9\"/><circle cx=\"105.2\" cy=\"165.7\" r=\"1.4\" stroke-width=\"0.9\"/><circle cx=\"116.3\" cy=\"165.2\" r=\"1.4\" stroke-width=\"0.9\"/><circle cx=\"127.5\" cy=\"164.8\" r=\"1.4\" stroke-width=\"0.9\"/><circle cx=\"138.8\" cy=\"164.6\" r=\"1.4\" stroke-width=\"0.9\"/><circle cx=\"150.0\" cy=\"164.5\" r=\"1.4\" stroke-width=\"0.9\"/><circle cx=\"161.2\" cy=\"164.6\" r=\"1.4\" stroke-width=\"0.9\"/><circle cx=\"172.5\" cy=\"164.8\" r=\"1.4\" stroke-width=\"0.9\"/><circle cx=\"183.7\" cy=\"165.2\" r=\"1.4\" stroke-width=\"0.9\"/><circle cx=\"194.8\" cy=\"165.7\" r=\"1.4\" stroke-width=\"0.9\"/><circle cx=\"205.9\" cy=\"166.4\" r=\"1.4\" stroke-width=\"0.9\"/><circle cx=\"217.0\" cy=\"167.2\" r=\"1.4\" stroke-width=\"0.9\"/><circle cx=\"227.9\" cy=\"168.2\" r=\"1.4\" stroke-width=\"0.9\"/><circle cx=\"238.7\" cy=\"169.3\" r=\"1.4\" stroke-width=\"0.9\"/><circle cx=\"249.4\" cy=\"170.6\" r=\"1.4\" stroke-width=\"0.9\"/><path d=\"M150 200 C116 160 100 168 104 186 C108 206 136 206 150 200 C164 206 192 206 196 186 C200 168 184 160 150 200 Z\" fill=\"#fff\" stroke-width=\"3\"/><rect x=\"140\" y=\"188\" width=\"20\" height=\"24\" rx=\"7\" fill=\"#fff\" stroke-width=\"2.4\"/><path d=\"M144 212 C136 232 122 250 108 262 M156 212 C164 232 178 250 192 262\" stroke-width=\"4\"/></svg>"
+ },
+ "base_size": "EU 38",
+ "size_range": [
+  "EU 35",
+  "EU 36",
+  "EU 37",
+  "EU 38",
+  "EU 39",
+  "EU 40",
+  "EU 41",
+  "EU 42"
+ ],
+ "materials": [
+  {
+   "role": "upper",
+   "name": "Calf nappa, white",
+   "composition": "Bovine nappa, chrome tanned",
+   "consumption": 1.2,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    6,
+    11
+   ],
+   "weight": "1.2 mm",
+   "notes": "Backed with a thin non-woven reinforcement so the laser cuts and slots do not stretch."
+  },
+  {
+   "role": "ribbon and bow",
+   "name": "Nappa, pale pink",
+   "composition": "Ovine or bovine nappa",
+   "consumption": 0.6,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    5,
+    10
+   ],
+   "weight": "0.8 mm"
+  },
+  {
+   "role": "footbed and lining",
+   "name": "Leather lining, pale pink",
+   "composition": "Bovine or goat lining leather",
+   "consumption": 1.2,
+   "unit": "sq_ft",
+   "est_cost_per_unit": [
+    3,
+    7
+   ],
+   "weight": "0.7 mm"
+  },
+  {
+   "role": "bottom",
+   "name": "Moulded footbed, 5.5 cm covered heel and rubber-leather sole",
+   "composition": "Leatherboard insole, ABS heel, leather/rubber sole",
+   "consumption": 1,
+   "unit": "pair",
+   "est_cost_per_unit": [
+    12,
+    30
+   ]
+  }
+ ],
+ "trims": [
+  {
+   "name": "Laser cutting",
+   "spec": "Laser or clicker-die cutting of scallops, pinholes and daisy eyelets (per pair, set-up included)",
+   "qty": 1,
+   "est_cost_each": [
+    5,
+    20
+   ],
+   "placement": "Vamp band"
+  },
+  {
+   "name": "Insock padding",
+   "spec": "4 mm latex foam full length",
+   "qty": 2,
+   "est_cost_each": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "Bow knot reinforcement",
+   "spec": "Hidden stitch tape under bow centre",
+   "qty": 2,
+   "est_cost_each": [
+    0.1,
+    0.4
+   ]
+  },
+  {
+   "name": "Thread and adhesive",
+   "spec": "Polyester thread Tex 40 white and pink; neoprene cement",
+   "qty": 1,
+   "est_cost_each": [
+    2,
+    5
+   ]
+  }
+ ],
+ "construction": [
+  {
+   "area": "Last",
+   "spec": "Open-toe slide last for a 5.5 cm heel; EU 35-42 run."
+  },
+  {
+   "area": "Cutting",
+   "spec": "White nappa band cut with scalloped edges; daisy eyelets, pinholes and weaving slots laser-cut after reinforcement is fused; burnt edges cleaned with a soft brush."
+  },
+  {
+   "area": "Weaving",
+   "spec": "Pink nappa ribbon 4 mm hand-woven through the slots along each edge, ends secured under the band edge with cement and a bar tack."
+  },
+  {
+   "area": "Bow",
+   "spec": "4 mm rouleau of pink nappa turned through, tied to a 9 cm bow, centre wrapped and hand-stitched through the band at centre front."
+  },
+  {
+   "area": "Lasting",
+   "spec": "Band lasted around the footbed and cemented to the insole underside; white leather wraps the sole edge."
+  },
+  {
+   "area": "Heel and finishing",
+   "spec": "Heel covered in white leather, attached by screws through the insole; pink padded insock set with no print; pair matched for band height."
+  }
+ ],
+ "pom": [
+  {
+   "code": "A",
+   "name": "Footbed length",
+   "how": "Heel to toe along footbed centre line",
+   "base": 25,
+   "tol": 0.3,
+   "grade": 0.67
+  },
+  {
+   "code": "B",
+   "name": "Band depth at CF",
+   "how": "Toe edge to throat edge at centre front, scallops included",
+   "base": 5.5,
+   "tol": 0.2,
+   "grade": 0.1
+  },
+  {
+   "code": "C",
+   "name": "Band girth",
+   "how": "Over the band from footbed edge to footbed edge at the ball",
+   "base": 18,
+   "tol": 0.4,
+   "grade": 0.5
+  },
+  {
+   "code": "D",
+   "name": "Heel height",
+   "how": "Floor to seat at back",
+   "base": 5.5,
+   "tol": 0.2,
+   "grade": 0
+  },
+  {
+   "code": "E",
+   "name": "Bow width",
+   "how": "Loop tip to loop tip",
+   "base": 9,
+   "tol": 0.3,
+   "grade": 0
+  },
+  {
+   "code": "F",
+   "name": "Toe opening",
+   "how": "Footbed toe tip to band toe edge at CF",
+   "base": 3.5,
+   "tol": 0.2,
+   "grade": 0.1
+  }
+ ],
+ "tailoring_options": [
+  {
+   "id": "heel",
+   "label": "Heel",
+   "default": "block55",
+   "choices": [
+    {
+     "id": "flat",
+     "label": "Flat 1 cm",
+     "instructions": "Flat slide last and footbed.",
+     "pom_delta": {
+      "D": -4.5
+     },
+     "labour_delta_minutes": -20
+    },
+    {
+     "id": "block55",
+     "label": "5.5 cm slim block (base)"
+    },
+    {
+     "id": "high",
+     "label": "8 cm slim heel",
+     "instructions": "Higher-pitch last; check band holds the foot without slipping, add a hidden toe-post grip if needed.",
+     "pom_delta": {
+      "D": 2.5
+     },
+     "cost_delta": [
+      2,
+      6
+     ]
+    }
+   ]
+  },
+  {
+   "id": "band",
+   "label": "Band fit",
+   "default": "standard",
+   "choices": [
+    {
+     "id": "standard",
+     "label": "Standard band girth (base)"
+    },
+    {
+     "id": "snug",
+     "label": "Snug (narrow foot)",
+     "instructions": "Reduce band girth 1 cm; slide test on client.",
+     "pom_delta": {
+      "C": -1
+     }
+    },
+    {
+     "id": "wide",
+     "label": "Wide",
+     "instructions": "Add 1.5 cm band girth.",
+     "pom_delta": {
+      "C": 1.5
+     },
+     "material_delta": 0.1
+    }
+   ]
+  },
+  {
+   "id": "bow",
+   "label": "Bow",
+   "default": "bow",
+   "choices": [
+    {
+     "id": "bow",
+     "label": "Pink tubular bow (base)"
+    },
+    {
+     "id": "none",
+     "label": "No bow",
+     "instructions": "Leave band plain with weaving only.",
+     "pom_delta": {
+      "E": -9
+     },
+     "labour_delta_minutes": -25
+    }
+   ]
+  },
+  {
+   "id": "colour",
+   "label": "Colour pairing",
+   "default": "white_pink",
+   "choices": [
+    {
+     "id": "white_pink",
+     "label": "White / pale pink (base)"
+    },
+    {
+     "id": "ivory_sage",
+     "label": "Ivory / sage",
+     "instructions": "Ivory band, sage ribbon, bow and footbed."
+    },
+    {
+     "id": "black_black",
+     "label": "Black / black",
+     "instructions": "Tonal black throughout."
+    }
+   ]
+  }
+ ],
+ "colourways": [
+  "White / pale pink",
+  "Ivory / sage",
+  "Black / black",
+  "Pale blue / white"
+ ],
+ "mtm_measurements": [
+  "Foot length (both feet, standing)",
+  "Ball girth",
+  "Instep girth",
+  "Heel width",
+  "Usual size in a heeled shoe",
+  "Any bunion, width or arch notes"
+ ],
+ "labour_minutes": [
+  360,
+  540
+ ],
+ "environments": {
+  "atelier_one_off": {
+   "notes": "Small sandal maker; get a laser-cut sample band on scrap first to check scallop and eyelet scale; fit band girth on the client because slides have no other closure."
+  },
+  "mtm_factory": {
+   "notes": "Sandal factory with laser cutting; supply the eyelet DXF file; weaving and bow are hand finishing."
+  },
+  "bulk_factory": {
+   "notes": "Laser file, heel mould and lasts per size; weaving time drives cost.",
+   "moq": [
+    200,
+    500
+   ]
+  }
+ },
+ "qc": [
+  "Scallops cut cleanly, even size, no scorch marks",
+  "Eyelets and pinholes complete with no torn bridges",
+  "Ribbon flat through every slot, no twists, ends hidden",
+  "Bow centred within 0.2 cm and secure; loops equal",
+  "Footbed has no print or logo; white edge wrap clean",
+  "Measurements within tolerance on POM A-F"
+ ],
+ "care": "Wipe white leather with a damp cloth; avoid soaking; store in dust bags away from dye-transfer sources.",
+ "labels": "Size printed under the heel of the footbed only, small and tonal; maker's blind stamp on the sole.",
+ "packaging": "Pair in a box with tissue, each slide in a cotton dust bag.",
+ "inspiration": {
+  "source": "https://www.pinterest.com/pin/e1_AfqPShx79xLaXLefEh0XeElHIw7PqiiaAJHCFBFuBzwj5zvAJvkI/ (shoes-10.jpg)",
+  "ip_notes": "Pin shows a retailer's slide with a script logo printed on the footbed. Removed: no print on the footbed. The scalloped broderie-style band, weaving and bow are generic details; the eyelet artwork is an original five-petal daisy layout, not traced from the pin."
+ },
+ "open_questions": [
+  "Heel height is not visible in the pin (top view only); 5.5 cm chosen, confirm with the client.",
+  "Laser cutter to confirm minimum bridge width for the daisy eyelets in 1.2 mm nappa."
+ ]
+}

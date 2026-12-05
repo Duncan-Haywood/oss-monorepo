@@ -250,30 +250,142 @@ function skipInlineImage(str, i) {
   return e ? e.index + 3 : str.length;
 }
 
-function* tokens(str) {
+// Character classes by char code, so the scan below compares integers
+// instead of running a regex and a string search per character (a CAD
+// drawing's content stream is megabytes of line-art numbers; perf note
+// docs/history/drawing-review-perf-2026-11-26.md).
+const TOK_WS = new Uint8Array(256), TOK_DELIM = new Uint8Array(256);
+for (const c of [0, 9, 10, 12, 13, 32]) TOK_WS[c] = TOK_DELIM[c] = 1;
+for (const ch of '()<>[]{}/%') TOK_DELIM[ch.charCodeAt(0)] = 1;
+
+const POW10 = [1, 1e1, 1e2, 1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9, 1e10, 1e11, 1e12, 1e13, 1e14, 1e15];
+
+// The value of str[i, j) when it matches /^[+-]?(\d+\.?\d*|\.\d+)$/, else
+// undefined. Up to 15 digits it is mantissa / 10^k, two exact doubles and
+// one correctly rounded division, so the same double parseFloat returns;
+// longer numbers go to parseFloat itself.
+function numberWord(str, i, j) {
+  let k = i, c = str.charCodeAt(k), neg = false;
+  if (c === 43 || c === 45) { neg = c === 45; k++; if (k === j) return undefined; }
+  let m = 0, digits = 0, frac = 0;
+  while (k < j && (c = str.charCodeAt(k)) >= 48 && c <= 57) { m = m * 10 + (c - 48); k++; digits++; }
+  if (k < j) {
+    if (c !== 46) return undefined;
+    k++;
+    while (k < j && (c = str.charCodeAt(k)) >= 48 && c <= 57) { m = m * 10 + (c - 48); k++; frac++; }
+    if (k !== j) return undefined;
+  }
+  if (digits + frac === 0) return undefined;
+  if (digits + frac > 15) return parseFloat(str.slice(i, j));
+  const v = frac ? m / POW10[frac] : m;
+  return neg ? -v : v;
+}
+
+// Hands each operand to value(v) and each operator name to op(name), in
+// order, without building an object per token: a CAD drawing is millions of
+// tokens, and a { v } or { op } object each (from a generator) made the
+// garbage collector the largest cost after the scan itself (perf note
+// docs/history/drawing-review-perf-2026-11-28.md).
+function scanTokens(str, value, op) {
   let i = 0;
   const n = str.length;
-  const WS = /[\0\t\n\f\r ]/;
   while (i < n) {
-    const c = str[i];
-    if (WS.test(c)) { i++; continue; }
-    if (c === '%') { while (i < n && str[i] !== '\n' && str[i] !== '\r') i++; continue; }
-    if (c === '(' || c === '<' || c === '[' || c === '/') {
-      if (c === '<' && str[i + 1] === '<') { const [v, next] = parseValue(str, i); yield { v }; i = Math.max(next, i + 1); continue; }
+    const c = str.charCodeAt(i);
+    if (c < 256 && TOK_WS[c]) { i++; continue; }
+    if (c === 37) { while (i < n && str.charCodeAt(i) !== 10 && str.charCodeAt(i) !== 13) i++; continue; } // %
+    if (c === 40 || c === 60 || c === 91 || c === 47) { // ( < [ /
       const [v, next] = parseValue(str, i);
-      yield { v: c === '(' || c === '<' ? v : v };
+      value(v);
       i = Math.max(next, i + 1);
       continue;
     }
     let j = i;
-    while (j < n && !WS.test(str[j]) && !'()<>[]{}/%'.includes(str[j])) j++;
+    let d;
+    while (j < n && ((d = str.charCodeAt(j)) >= 256 || !TOK_DELIM[d])) j++;
     if (j === i) { i++; continue; }
+    const num = numberWord(str, i, j);
+    if (num !== undefined) { value(num); i = j; continue; }
     const word = str.slice(i, j);
     i = j;
-    if (/^[+-]?(\d+\.?\d*|\.\d+)$/.test(word)) yield { v: parseFloat(word) };
-    else if (word === 'BI') i = skipInlineImage(str, i);
-    else yield { op: word };
+    if (word === 'BI') i = skipInlineImage(str, i);
+    else op(word);
   }
+}
+
+// Operators are mostly one or two characters (m, l, S, re, cm, Tj), and a
+// fresh slice per operator was most of what the collector still had to sweep.
+// Each short word is sliced once and then reused (the same string value).
+const SHORT_WORDS = [];
+function shortWord(str, i, j) {
+  const a = str.charCodeAt(i);
+  const key = j - i === 1 ? a : a < 256 && str.charCodeAt(i + 1) < 256 ? 256 + (a << 8) + str.charCodeAt(i + 1) : -1;
+  if (key < 0) return str.slice(i, j);
+  return SHORT_WORDS[key] ??= str.slice(i, j);
+}
+
+/** The tokens of a content stream as an array of { v } and { op } (for tests and readers that want a list). */
+function tokens(str) {
+  const out = [];
+  scanTokens(str, (v) => { out.push({ v }); }, (name) => { out.push({ op: name }); });
+  return out;
+}
+
+// --- A content stream read once, for readers that walk it twice ---------
+//
+// geometry.mjs reads every page for its line work and again for its text. A
+// drawing's stream is megabytes of numbers (5 million tokens on one 19-sheet
+// set), so tokenizing it twice was a third of reading the set. A TokenList
+// keeps the tokens compactly: numbers in a Float64Array, common operators as a
+// byte code, and only other operators and values (names, strings, arrays,
+// dicts) as objects, so keeping a page's tokens between the two passes leaves
+// almost nothing for the garbage collector. run() hands the same values and
+// operators, in the same order, as scanning str.
+const OP_NAMES = ['q', 'Q', 'cm', 'w', 'J', 'j', 'M', 'd', 'ri', 'i', 'gs', 'm', 'l', 'c', 'v', 'y', 'h', 're',
+  'S', 's', 'f', 'F', 'f*', 'B', 'B*', 'b', 'b*', 'n', 'W', 'W*', 'BT', 'ET', 'Tc', 'Tw', 'Tz', 'TL', 'Tf', 'Tr', 'Ts',
+  'Td', 'TD', 'Tm', 'T*', 'Tj', 'TJ', "'", '"', 'd0', 'd1', 'CS', 'cs', 'SC', 'SCN', 'sc', 'scn', 'G', 'g', 'RG', 'rg',
+  'K', 'k', 'sh', 'Do', 'MP', 'DP', 'BMC', 'BDC', 'EMC', 'BX', 'EX'];
+const OP_CODE = new Map(OP_NAMES.map((name, i) => [name, i + 3])); // 0 number, 1 other operator, 2 other value
+
+export class TokenList {
+  constructor(str) {
+    let cap = 1024, n = 0;
+    let kind = new Uint8Array(cap), num = new Float64Array(cap);
+    const other = [];
+    const grow = () => {
+      cap *= 2;
+      const k2 = new Uint8Array(cap); k2.set(kind); kind = k2;
+      const n2 = new Float64Array(cap); n2.set(num); num = n2;
+    };
+    scanTokens(str, (v) => {
+      if (n === cap) grow();
+      if (typeof v === 'number') { kind[n] = 0; num[n] = v; } else { kind[n] = 2; other.push(v); }
+      n++;
+    }, (name) => {
+      if (n === cap) grow();
+      const code = OP_CODE.get(name);
+      if (code !== undefined) kind[n] = code;
+      else { kind[n] = 1; other.push(name); }
+      n++;
+    });
+    this.n = n; this.kind = kind; this.num = num; this.other = other;
+  }
+  /** Call value(v) for each operand and op(name) for each operator, in order. */
+  run(value, op) {
+    const { n, kind, num, other } = this;
+    for (let i = 0, j = 0; i < n; i++) {
+      const k = kind[i];
+      if (k === 0) value(num[i]);
+      else if (k === 1) op(other[j++]);
+      else if (k === 2) value(other[j++]);
+      else op(OP_NAMES[k - 3]);
+    }
+  }
+}
+
+/** Walk a content stream (a string, or a TokenList of one). */
+export function runTokens(content, value, op) {
+  if (typeof content !== 'string') { content.run(value, op); return; }
+  scanTokens(content, value, op);
 }
 
 function mul(m, n) { // m then n  (row-vector convention used by PDF)
@@ -324,10 +436,10 @@ export function textRuns(content, fonts, forms = null, startCtm = null, depth = 
     else if (font && font.unreadable && str.length) runs.push({ text: '', x: trm[4], y: trm[5], size, flip: false, unreadable: true });
     tm = mul([1, 0, 0, 1, tx, 0], tm);
   };
-  for (const t of tokens(content)) {
-    if (!('op' in t)) { operands.push(t.v); if (operands.length > 64) operands.shift(); continue; }
-    const op = t.op;
-    const num = (k) => (typeof operands[k] === 'number' ? operands[k] : 0);
+  const value = (v) => { operands.push(v); if (operands.length > 64) operands.shift(); };
+  const num = (k) => (typeof operands[k] === 'number' ? operands[k] : 0);
+  // `content` is a stream or its TokenList (geometry.mjs reads both passes from one).
+  const step = (op) => {
     switch (op) {
       case 'q': stack.push(ctm.slice()); break;
       case 'Q': if (stack.length) ctm = stack.pop(); break;
@@ -362,7 +474,7 @@ export function textRuns(content, fonts, forms = null, startCtm = null, depth = 
         const nameOp = operands.find((x) => x instanceof PName);
         const form = forms && nameOp ? forms.get(nameOp.name) : null;
         if (form && depth < 8) {
-          const inner = textRuns(form.content, form.fonts, form.forms, mul(form.matrix, ctm), depth + 1, rules);
+          const inner = textRuns(form.toks || form.content, form.fonts, form.forms, mul(form.matrix, ctm), depth + 1, rules);
           for (const r of inner) runs.push(r);
         }
         break;
@@ -407,7 +519,8 @@ export function textRuns(content, fonts, forms = null, startCtm = null, depth = 
       default: break;
     }
     operands = [];
-  }
+  };
+  runTokens(content, value, step);
   return runs;
 }
 

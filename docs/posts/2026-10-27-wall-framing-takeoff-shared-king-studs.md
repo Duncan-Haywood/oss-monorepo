@@ -1,4 +1,5 @@
 ---
+folded_into: writing/framing-takeoff-for-awkward-walls/
 title: "Wall framing takeoff frames windows that sit close together"
 date: 2026-10-27
 description: "Two windows a few inches apart used to stop the wall framing takeoff cold. They now share king studs, and closer ones get a plain-words answer."

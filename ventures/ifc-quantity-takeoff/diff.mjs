@@ -232,10 +232,11 @@ export function diffTakeoffs(rowsA, rowsB, opts = {}) {
 
   // 1. GlobalId. A GlobalId must be unique in a file, but some are not (in
   //    HHS construction2.ifc a column was given a slab's); when one repeats,
-  //    the same class is preferred, and the repeats are counted
+  //    the same class is preferred, and the repeats are counted (an unset
+  //    GlobalId, `$`, is no GlobalId, so it is not a repeat)
   const byGid = new Map();
   for (const b of B) if (b.globalId) { if (!byGid.has(b.globalId)) byGid.set(b.globalId, []); byGid.get(b.globalId).push(b); }
-  const dupCount = (rows) => { const seen = new Set(), dup = new Set(); for (const r of rows) { if (seen.has(r.globalId)) dup.add(r.globalId); seen.add(r.globalId); } return dup.size; };
+  const dupCount = (rows) => { const seen = new Set(), dup = new Set(); for (const r of rows) { if (!r.globalId) continue; if (seen.has(r.globalId)) dup.add(r.globalId); seen.add(r.globalId); } return dup.size; };
   for (const a of A) {
     const cands = (a.globalId && byGid.get(a.globalId) || []).filter((b) => freeB.has(b));
     const b = cands.find((c) => c.ifcClass === a.ifcClass) ?? (cands.length === 1 ? cands[0] : null);
@@ -526,22 +527,24 @@ export function roomChangeText(c, { short = false } = {}) {
 export function boqDelta(rowsA, rowsB, by = ["class", "type"], rates = {}) {
   const la = boq(rowsA, by), lb = boq(rowsB, by);
   const lines = new Map();
-  const blank = () => ({ count: 0, volume: 0, area: 0, length: 0, weight: 0 });
+  const blank = () => ({ count: 0, volume: 0, area: 0, length: 0, weight: 0, coating: 0 });
   for (const [side, L] of [["before", la], ["after", lb]]) {
     for (const l of L) {
       const k = JSON.stringify(l.key);
       if (!lines.has(k)) lines.set(k, { key: l.key, before: blank(), after: blank() });
       const t = lines.get(k)[side];
       for (const q of ["count", ...QTY]) t[q] = l[q];
+      t.coating = l.coating;
     }
   }
   const out = [];
   for (const [k, l] of lines) {
     l.delta = {};
     for (const q of ["count", ...QTY]) l.delta[q] = l.after[q] - l.before[q];
+    l.delta.coating = l.after.coating - l.before.coating;
     const rate = rates[k];
     if (rate && Number.isFinite(rate.rate)) {
-      const unitQ = { each: "count", m3: "volume", m2: "area", m: "length", kg: "weight" }[rate.unit];
+      const unitQ = { each: "count", m3: "volume", m2: "area", m: "length", kg: "weight", "m2 coat": "coating" }[rate.unit];
       if (unitQ) l.amount = { before: rate.rate * l.before[unitQ], after: rate.rate * l.after[unitQ], delta: rate.rate * l.delta[unitQ] };
     }
     out.push(l);

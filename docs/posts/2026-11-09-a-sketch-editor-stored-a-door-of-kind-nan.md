@@ -4,6 +4,7 @@ seo_title: "Wall framing takeoff sketch editor: addOpening input check"
 date: 2026-11-09
 tags: [wall-framing-takeoff, construction, testing]
 description: "Calling every sketch-editor function with hostile values found one gap: addOpening stored any kind, and NaN saved as null."
+folded_into: writing/how-accurate-is-a-framing-takeoff-what-the-tests-check/
 ---
 
 The wall-framing-takeoff sketch editor lets you draw walls and drop doors and

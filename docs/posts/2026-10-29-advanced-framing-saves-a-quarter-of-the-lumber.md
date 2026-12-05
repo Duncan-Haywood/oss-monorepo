@@ -4,6 +4,7 @@ seo_title: "Advanced framing lumber savings: 24 in studs, one top plate, measure
 date: 2026-10-29
 description: "We ran one wall-framing engine on two houses with 24 in studs, two-stud corners, ladder tees and a single top plate: a quarter less lumber cost, with caveats."
 tags: [wall-framing-takeoff, construction, research]
+folded_into: writing/advanced-framing-takeoff-24-inch-studs-two-stud-corners-ladder-tees-single-top-plate/
 ---
 
 # Advanced framing: how much lumber does it really save?

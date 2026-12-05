@@ -1,0 +1,354 @@
+{
+  "id": "AC-006",
+  "name": "Wool felt beret with satin bow",
+  "category": "accessory",
+  "occasion": [
+    "day",
+    "travel",
+    "work"
+  ],
+  "description": "Classic round beret blocked from a single wool felt hood, with a short stalk at the crown and an inner grosgrain band sized to the head. A double-faced satin bow is stitched over the band on one side. Soft enough to wear tilted, straight or pushed back.",
+  "design_details": [
+    "Blocked from one wool felt hood: no seams on the crown",
+    "28 cm crown at M, falling softly 3-4 cm past the band all round",
+    "2.5 cm grosgrain (petersham) inner band, steam-shaped and sized to the head circumference",
+    "Small rolled felt stalk (1.5 cm) at the centre of the crown",
+    "38 mm double-faced satin bow, 11 cm wide with 8 cm tails, stitched over the band on the wearer's left",
+    "Lined in satin so it slides over hair without catching"
+  ],
+  "flats": {
+    "front": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M44 196 C40 150 260 150 256 196 C254 222 214 236 196 240 L104 240 C86 236 46 222 44 196 Z\" fill=\"#fff\"/><path d=\"M104 240 L106 256 L194 256 L196 240\" fill=\"#fff\"/><path d=\"M106 248 L194 248\" stroke-dasharray=\"3 2\" stroke-width=\"0.8\"/><path d=\"M147 162 C147 156 148 150 150 146 L154 148 C152 152 152 157 153 162\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M60 214 C100 230 200 230 240 214\" stroke-dasharray=\"2 3\" stroke-width=\"0.5\"/><g transform=\"translate(108 246) scale(0.9)\"><path d=\"M-2 3 L-11 24 L-6 22 L-3 27 L1 4 Z\" fill=\"#fff\" stroke-width=\"1.4\"/><path d=\"M2 3 L11 24 L6 22 L3 27 L-1 4 Z\" fill=\"#fff\" stroke-width=\"1.4\"/><path d=\"M0 0 C-12 -13 -27 -9 -25 1 C-23 10 -9 8 0 0 Z\" fill=\"#fff\" stroke-width=\"1.4\"/><path d=\"M0 0 C12 -13 27 -9 25 1 C23 10 9 8 0 0 Z\" fill=\"#fff\" stroke-width=\"1.4\"/><path d=\"M-5 -2 C-12 -4 -18 -2 -19 1 M5 -2 C12 -4 18 -2 19 1\" stroke-width=\"0.7\"/><rect x=\"-4\" y=\"-4.5\" width=\"8\" height=\"9\" rx=\"2\" fill=\"#fff\" stroke-width=\"1.4\"/></g></svg>",
+    "back": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><path d=\"M44 196 C40 150 260 150 256 196 C254 222 214 236 196 240 L104 240 C86 236 46 222 44 196 Z\" fill=\"#fff\"/><path d=\"M104 240 L106 256 L194 256 L196 240\" fill=\"#fff\"/><path d=\"M106 248 L194 248\" stroke-dasharray=\"3 2\" stroke-width=\"0.8\"/><path d=\"M147 162 C147 156 148 150 150 146 L154 148 C152 152 152 157 153 162\" fill=\"#fff\" stroke-width=\"1\"/><path d=\"M60 214 C100 230 200 230 240 214\" stroke-dasharray=\"2 3\" stroke-width=\"0.5\"/><g transform=\"translate(300 0) scale(-1 1)\"><g transform=\"translate(108 246) scale(0.9)\"><path d=\"M-2 3 L-11 24 L-6 22 L-3 27 L1 4 Z\" fill=\"#fff\" stroke-width=\"1.4\"/><path d=\"M2 3 L11 24 L6 22 L3 27 L-1 4 Z\" fill=\"#fff\" stroke-width=\"1.4\"/><path d=\"M0 0 C-12 -13 -27 -9 -25 1 C-23 10 -9 8 0 0 Z\" fill=\"#fff\" stroke-width=\"1.4\"/><path d=\"M0 0 C12 -13 27 -9 25 1 C23 10 9 8 0 0 Z\" fill=\"#fff\" stroke-width=\"1.4\"/><path d=\"M-5 -2 C-12 -4 -18 -2 -19 1 M5 -2 C12 -4 18 -2 19 1\" stroke-width=\"0.7\"/><rect x=\"-4\" y=\"-4.5\" width=\"8\" height=\"9\" rx=\"2\" fill=\"#fff\" stroke-width=\"1.4\"/></g></g></svg>",
+    "detail": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 300 400\" fill=\"none\" stroke=\"#111\" stroke-width=\"1.5\" stroke-linejoin=\"round\" stroke-linecap=\"round\"><circle cx=\"150\" cy=\"200\" r=\"112\" fill=\"#fff\"/><circle cx=\"150\" cy=\"200\" r=\"70\" stroke-width=\"1\"/><circle cx=\"150\" cy=\"200\" r=\"66\" stroke-width=\"0.8\" stroke-dasharray=\"3 2\"/><circle cx=\"150\" cy=\"200\" r=\"4\" fill=\"#fff\" stroke-width=\"1\"/><g transform=\"translate(70 252) scale(1.0)\"><path d=\"M-2 3 L-11 24 L-6 22 L-3 27 L1 4 Z\" fill=\"#fff\" stroke-width=\"1.3\"/><path d=\"M2 3 L11 24 L6 22 L3 27 L-1 4 Z\" fill=\"#fff\" stroke-width=\"1.3\"/><path d=\"M0 0 C-12 -13 -27 -9 -25 1 C-23 10 -9 8 0 0 Z\" fill=\"#fff\" stroke-width=\"1.3\"/><path d=\"M0 0 C12 -13 27 -9 25 1 C23 10 9 8 0 0 Z\" fill=\"#fff\" stroke-width=\"1.3\"/><path d=\"M-5 -2 C-12 -4 -18 -2 -19 1 M5 -2 C12 -4 18 -2 19 1\" stroke-width=\"0.6\"/><rect x=\"-4\" y=\"-4.5\" width=\"8\" height=\"9\" rx=\"2\" fill=\"#fff\" stroke-width=\"1.3\"/></g></svg>"
+  },
+  "base_size": "M (head 56-57 cm)",
+  "size_range": [
+    "S",
+    "M",
+    "L"
+  ],
+  "materials": [
+    {
+      "role": "shell",
+      "name": "Wool felt hood",
+      "composition": "100% wool felt",
+      "weight": "~100-130 g hood",
+      "consumption": 1,
+      "unit": "piece",
+      "est_cost_per_unit": [
+        9,
+        22
+      ],
+      "alternatives": [
+        "Knitted and fulled merino beret blank (softer, no blocking)",
+        "Wool-cashmere felt hood (softer handle, higher cost)"
+      ],
+      "notes": "Capeline or cone hood, one per beret; buy in the colourway or dye-to-match; allow 5% blocking rejects. Wool felt only: rabbit or beaver fur-felt hoods are not used."
+    },
+    {
+      "role": "lining",
+      "name": "Satin lining",
+      "composition": "Acetate-viscose or silk satin",
+      "width_cm": 140,
+      "consumption": 0.25,
+      "unit": "m",
+      "est_cost_per_unit": [
+        8,
+        18
+      ],
+      "notes": "Circular lining with a gathered edge set to the band."
+    }
+  ],
+  "trims": [
+    {
+      "name": "Grosgrain band",
+      "spec": "25 mm petersham (grosgrain) ribbon, cotton-viscose, colour matched (qty in metres)",
+      "qty": 0.62,
+      "placement": "Inner head band",
+      "est_cost_each": [
+        1,
+        3
+      ]
+    },
+    {
+      "name": "Satin ribbon bow",
+      "spec": "38 mm double-faced satin ribbon (qty in metres)",
+      "qty": 0.6,
+      "placement": "Wearer's left, over the band",
+      "est_cost_each": [
+        2,
+        5
+      ]
+    },
+    {
+      "name": "Hat sizing tape",
+      "spec": "Optional foam size-reducer tape for between sizes",
+      "qty": 0,
+      "est_cost_each": [
+        0.3,
+        1
+      ]
+    },
+    {
+      "name": "Thread",
+      "spec": "Polyester Tex 27 and silk for hand stitching",
+      "qty": 1,
+      "est_cost_each": [
+        0.5,
+        1.5
+      ]
+    },
+    {
+      "name": "Labels",
+      "spec": "Small woven label and care/content label on the band",
+      "qty": 2,
+      "est_cost_each": [
+        0.3,
+        1
+      ]
+    }
+  ],
+  "construction": [
+    {
+      "area": "Blocking",
+      "spec": "Hood steamed until pliable, pulled down over a beret block of the right head size, tied off at the band line and left to dry 12-24 h; light water-based stiffener inside if the felt is very soft."
+    },
+    {
+      "area": "Trimming the edge",
+      "spec": "Edge marked level from the block's band line with a hat-height gauge and trimmed to leave a 2.5 cm turn-in."
+    },
+    {
+      "area": "Stalk",
+      "spec": "A 1.5 x 3 cm felt strip rolled tightly, stitched, and set through a small hole at the crown centre from inside."
+    },
+    {
+      "area": "Band",
+      "spec": "Petersham steam-shaped to a curve, butted at the back and hand-stitched inside the edge with a back stitch every 1 cm, invisible from outside."
+    },
+    {
+      "area": "Lining",
+      "spec": "Satin circle with its edge gathered and stitched under the band."
+    },
+    {
+      "area": "Bow",
+      "spec": "Ribbon folded into two loops with a wrapped centre, tails cut on the angle and heat-sealed or fray-checked; hand-tacked through the band on the wearer's left."
+    }
+  ],
+  "pom": [
+    {
+      "code": "A",
+      "name": "Head opening",
+      "how": "Inner circumference of the band",
+      "base": 57,
+      "tol": 0.5,
+      "grade": 2
+    },
+    {
+      "code": "B",
+      "name": "Crown diameter",
+      "how": "Across the flattened crown, edge to edge",
+      "base": 28,
+      "tol": 0.8,
+      "grade": 0.5
+    },
+    {
+      "code": "C",
+      "name": "Band depth",
+      "how": "Band height",
+      "base": 2.5,
+      "tol": 0.2,
+      "grade": 0
+    },
+    {
+      "code": "D",
+      "name": "Stalk length",
+      "how": "Crown surface to stalk tip",
+      "base": 1.5,
+      "tol": 0.3,
+      "grade": 0
+    },
+    {
+      "code": "E",
+      "name": "Bow width",
+      "how": "Loop tip to loop tip",
+      "base": 11,
+      "tol": 0.5,
+      "grade": 0
+    },
+    {
+      "code": "F",
+      "name": "Bow tail length",
+      "how": "Knot to tail tip",
+      "base": 8,
+      "tol": 0.5,
+      "grade": 0
+    }
+  ],
+  "tailoring_options": [
+    {
+      "id": "crown",
+      "label": "Crown size",
+      "default": "classic",
+      "choices": [
+        {
+          "id": "mini",
+          "label": "Mini beret (24 cm)",
+          "instructions": "Block on a smaller beret block.",
+          "pom_delta": {
+            "B": -4
+          }
+        },
+        {
+          "id": "classic",
+          "label": "Classic 28 cm (base)"
+        },
+        {
+          "id": "slouch",
+          "label": "Slouch 32 cm",
+          "instructions": "Block on a larger block from a larger hood.",
+          "pom_delta": {
+            "B": 4
+          },
+          "cost_delta": [
+            2,
+            5
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bow_place",
+      "label": "Bow placement",
+      "default": "side",
+      "choices": [
+        {
+          "id": "side",
+          "label": "Side bow (base)"
+        },
+        {
+          "id": "back",
+          "label": "Back bow with long tails",
+          "instructions": "Bow at CB over the band with 20 cm tails.",
+          "pom_delta": {
+            "F": 12
+          },
+          "labour_delta_minutes": 2,
+          "cost_delta": [
+            0.8,
+            2
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bow_fabric",
+      "label": "Bow ribbon",
+      "default": "satin",
+      "choices": [
+        {
+          "id": "satin",
+          "label": "Double-faced satin (base)"
+        },
+        {
+          "id": "velvet",
+          "label": "Velvet ribbon",
+          "instructions": "38 mm silk-viscose velvet ribbon.",
+          "cost_delta": [
+            1,
+            3
+          ]
+        },
+        {
+          "id": "none",
+          "label": "No bow",
+          "instructions": "Omit the bow.",
+          "labour_delta_minutes": -8
+        }
+      ]
+    },
+    {
+      "id": "stalk",
+      "label": "Stalk",
+      "default": "stalk",
+      "choices": [
+        {
+          "id": "stalk",
+          "label": "With stalk (base)"
+        },
+        {
+          "id": "none",
+          "label": "No stalk",
+          "instructions": "Close the crown with no stalk.",
+          "pom_delta": {
+            "D": -1.5
+          },
+          "labour_delta_minutes": -5
+        }
+      ]
+    },
+    {
+      "id": "lining",
+      "label": "Lining",
+      "default": "lined",
+      "choices": [
+        {
+          "id": "lined",
+          "label": "Satin lined (base)"
+        },
+        {
+          "id": "unlined",
+          "label": "Unlined",
+          "instructions": "Band only.",
+          "labour_delta_minutes": -10
+        }
+      ]
+    }
+  ],
+  "colourways": [
+    "Blush",
+    "Powder blue",
+    "Lilac",
+    "Ivory"
+  ],
+  "mtm_measurements": [
+    "Head circumference (across the forehead, just above the ears, around the fullest part of the back of the head)",
+    "Hair worn under the hat (down, low bun, high bun)",
+    "Preferred wear (level, tilted, pushed back)"
+  ],
+  "labour_minutes": [
+    40,
+    70
+  ],
+  "environments": {
+    "atelier_one_off": {
+      "notes": "Any milliner can block this; it needs a beret block in the client's head size (blocks come in 1 cm steps). Fast and reliable as a one-off."
+    },
+    "mtm_factory": {
+      "notes": "Use a hat maker rather than a garment factory: they hold blocks in every head size and buy hoods by colour. The client's head circumference picks the block; no other fitting is needed."
+    },
+    "bulk_factory": {
+      "notes": "Hat factories block berets in S/M/L routinely; hood colour minimums are the constraint. Check bow placement consistency on the size set.",
+      "moq": [
+        50,
+        200
+      ]
+    }
+  },
+  "qc": [
+    "Head opening within 0.5 cm of the ordered size; band sits flat with no ripples",
+    "Felt surface even: no thin spots, water marks or stiffener stains",
+    "Crown symmetric, stalk centred",
+    "Bow centred over the band, loops even, tails cut cleanly and not fraying",
+    "Measurements within tolerance on POM A-F"
+  ],
+  "care": "Brush with a soft hat brush; if rained on, stuff the crown with tissue and dry at room temperature away from heat. Spot clean only; do not wash.",
+  "labels": "Small woven label at CB of the inner band; care/content label (100% wool felt, lining fibre, country of origin) next to it.",
+  "packaging": "Crown stuffed with tissue, in a round hat box or a padded mailer box.",
+  "inspiration": {
+    "source": "generic archetype",
+    "ip_notes": "The beret is a traditional generic hat. No logo, metal plaque, badge or signature trim is used; a plain satin bow is a common decoration."
+  },
+  "open_questions": [
+    "Lilac and powder blue wool felt hoods may need dye-to-match minimums; confirm stock colours with the hood supplier"
+  ]
+}

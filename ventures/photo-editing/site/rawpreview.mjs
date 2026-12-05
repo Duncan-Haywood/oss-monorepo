@@ -12,6 +12,8 @@
 // (header pointer), and plain JPEG. When the structured pointers give no
 // usable JPEG, a byte scan for JPEG streams is the fallback.
 
+import { NIKON_AF_BODIES, NIKON_AF_ALIASES, NIKON_AF_NAMES } from "./nikon-af-grids.mjs";
+
 const RAW_EXT = /\.(nef|nrw|arw|srf|sr2|cr2|cr3|crw|dng|pef|orf|rw2|raw|rwl|srw|raf|erf|3fr|fff|iiq|mos|dcr|kdc|mef|mrw|x3f|jpe?g)$/i;
 
 export function isCandidateFile(name) {
@@ -37,6 +39,10 @@ function makeView(bytes, little) {
     u16: (o) => (o >= 0 && o + 2 <= n ? dv.getUint16(o, little) : 0),
     u32: (o) => (o >= 0 && o + 4 <= n ? dv.getUint32(o, little) : 0),
     i32: (o) => (o >= 0 && o + 4 <= n ? dv.getInt32(o, little) : 0),
+    i16: (o) => (o >= 0 && o + 2 <= n ? dv.getInt16(o, little) : 0),
+    // BigTIFF's 8-byte offsets and counts; files past 2^53 bytes are not a concern.
+    u64: (o) => (o >= 0 && o + 8 <= n ? Number(dv.getBigUint64(o, little)) : 0),
+    big: false,
   };
 }
 
@@ -126,9 +132,31 @@ const T = {
   XMP: 0x2bc, Rating: 0x4746,
 };
 
-const TYPE_SIZE = [0, 1, 1, 2, 4, 8, 1, 1, 2, 4, 8, 4, 8, 4];
+const TYPE_SIZE = [0, 1, 1, 2, 4, 8, 1, 1, 2, 4, 8, 4, 8, 4, 0, 0, 8, 8, 8];
+
+// BigTIFF (magic 43): 8-byte entry counts, 20-byte entries with 8-byte counts
+// and values (inline up to 8 bytes), 8-byte next-IFD offsets, and the types
+// LONG8, SLONG8 and IFD8 (16-18). DNG allows it for files past 4 GB
+// (large stitched panoramas, some scanner and phone writers).
+function readBigIfd(v, ifdOff, base) {
+  const tags = new Map();
+  const at = base + ifdOff;
+  need(at, 8);
+  const count = v.u64(at);
+  need(at + 8, count * 20 + 8);
+  if (!count || count > 1000 || at + 8 + count * 20 > v.n) return { tags, next: 0 };
+  for (let i = 0; i < count; i++) {
+    const e = at + 8 + i * 20;
+    const tag = v.u16(e), type = v.u16(e + 2), cnt = v.u64(e + 4);
+    const size = (TYPE_SIZE[type] || 1) * cnt;
+    const valueAt = size <= 8 ? e + 12 : base + v.u64(e + 12);
+    tags.set(tag, { type, count: cnt, at: valueAt, size });
+  }
+  return { tags, next: v.u64(at + 8 + count * 20) };
+}
 
 function readIfd(v, ifdOff, base = 0) {
+  if (v.big) return readBigIfd(v, ifdOff, base);
   const tags = new Map();
   const at = base + ifdOff;
   need(at, 2);
@@ -157,6 +185,7 @@ function tagNums(v, t) {
       case 4: case 9: case 13: out.push(v.u32(t.at + i * 4)); break;
       case 5: { const d = v.u32(t.at + i * 8 + 4); out.push(d ? v.u32(t.at + i * 8) / d : 0); break; }
       case 10: { const d = v.i32(t.at + i * 8 + 4); out.push(d ? v.i32(t.at + i * 8) / d : 0); break; }
+      case 16: case 18: out.push(v.u64(t.at + i * 8)); break;
       default: return out;
     }
   }
@@ -173,7 +202,14 @@ function tiffHeader(b, at = 0) {
   else return null;
   const v = makeView(b, little);
   const magic = v.u16(at + 2);
-  // 42 TIFF; 0x4f52/0x5352 Olympus ORF; 0x55 Panasonic RW2.
+  // 42 TIFF; 43 BigTIFF (offset size 8, then 0, then an 8-byte first offset);
+  // 0x4f52/0x5352 Olympus ORF; 0x55 Panasonic RW2.
+  if (magic === 43) {
+    need(at, 16);
+    if (v.u16(at + 4) !== 8 || v.u16(at + 6) !== 0) return null;
+    v.big = true;
+    return { v, magic, first: v.u64(at + 8) };
+  }
   if (magic !== 42 && magic !== 0x4f52 && magic !== 0x5352 && magic !== 0x55) return null;
   return { v, magic, first: v.u32(at + 4) };
 }
@@ -237,6 +273,17 @@ function walkTiff(b, base, meta, cands, opts = {}) {
           cands.push({ offset: base + so[0], length: sc[0], source: `${kind} strip` });
         }
       }
+      // Nikon Z8/Z9 NEFs shot in HLG tone mode keep their previews as HEVC
+      // bitstreams (Compression 34713, the NEF code, on a reduced-resolution
+      // SubIFD whose strip opens with an Annex B VPS). The page decodes them
+      // with WebCodecs where the browser has an HEVC decoder.
+      if (comp === 34713 && tagNum(v, tags.get(0xfe)) === 1) {
+        const so = tagNums(v, tags.get(T.StripOffsets)), sc = tagNums(v, tags.get(T.StripByteCounts));
+        if (so.length === 1 && sc.length === 1 && so[0] && sc[0] > 64) {
+          cands.push({ offset: base + so[0], length: sc[0], source: `${kind} HEVC`, hevc: true,
+            width: tagNum(v, tags.get(T.ImageWidth)), height: tagNum(v, tags.get(T.ImageLength)) });
+        }
+      }
       if (h.magic === 0x55) {
         const jr = tags.get(T.RW2JpgFromRaw);
         if (jr && jr.size > 4) cands.push({ offset: jr.at, length: jr.size, source: "RW2 JpgFromRaw" });
@@ -244,6 +291,10 @@ function walkTiff(b, base, meta, cands, opts = {}) {
       // Olympus keeps its preview in the maker note's CameraSettings IFD.
       const mn = tags.get(T.MakerNote);
       if (mn) olympusPreview(b, mn.at, mn.size, cands);
+    }
+    const mnote = tags.get(T.MakerNote);
+    if (mnote && meta.af === undefined) {
+      try { makerFocus(b, v, mnote, base, meta, tags); } catch { /* a maker note we misread gives no AF point, never a failed file */ }
     }
     const sub = tags.get(T.SubIFDs);
     if (sub) for (const s of tagNums(v, sub)) visit(s, depth + 1, "SubIFD");
@@ -288,6 +339,280 @@ function olympusPreview(b, at, size, cands) {
   if (valid !== 0 && start && len) cands.push({ offset: at + start, length: len, source: "Olympus maker note" });
 }
 
+// ---------------------------------------------------------------- AF point
+
+// Where the camera focused, from the maker note, as fractions of the sensor
+// frame (x right, y down, before the orientation tag is applied):
+//   meta.af = { source, points: [{ x, y, w, h, inFocus }], x, y }
+// x, y is the centre of the points the camera reports in focus (or, when it
+// reports none, the selected ones). Layouts follow ExifTool's tag tables
+// (Canon AFInfo/AFInfo2, Sony FocusLocation, Fujifilm FocusPixel, Panasonic
+// AFPointPosition); each is checked against metadata-extractor's decoding of
+// the public samples in eval/cull-af-point-*.md. Nikon names its points on
+// per-body grids; nikonPhaseAf places them (eval/cull-nikon-af-2026-11-24.md).
+function makerFocus(b, v, mn, base, meta, exifTags) {
+  if (mn.size < 16) return;
+  need(mn.at, 16);
+  const at = mn.at;
+  const head = ascii(b, at, 12);
+  const make = (meta.make || "").toUpperCase();
+  let af = null;
+  if (head.startsWith("FUJIFILM")) {
+    // Little-endian IFD at the offset in bytes 8-11, offsets from the note.
+    const lv = makeView(b, true);
+    const { tags } = readIfd(lv, lv.u32(at + 8), at);
+    const fp = tagNums(lv, tags.get(0x1023));
+    // FocusPixel is in the frame of the JPEG whose EXIF holds the note
+    // (1920 x 1280 on the X-E1: 961 641 is its centre).
+    const w = tagNum(v, exifTags.get(0xa002)), h = tagNum(v, exifTags.get(0xa003));
+    if (fp.length >= 2 && w > 0 && h > 0 && fp[0] <= w && fp[1] <= h) af = single("Fujifilm FocusPixel", fp[0] / w, fp[1] / h);
+  } else if (head.startsWith("Panasonic")) {
+    const { tags } = readIfd(v, at + 12 - base, base);
+    const p = tagNums(v, tags.get(0x4d));
+    // Two rationals, fractions of the frame; 0xffffffff/256 means none.
+    if (p.length >= 2 && p[0] >= 0 && p[0] <= 1 && p[1] >= 0 && p[1] <= 1) af = single("Panasonic AFPointPosition", p[0], p[1]);
+  } else if (head.startsWith("SONY") || (make.startsWith("SONY") && !head.startsWith("Nikon"))) {
+    const off = head.startsWith("SONY") ? 12 : 0;
+    const { tags } = readIfd(v, at + off - base, base);
+    // FocusLocation (0x2027) and FocusLocation2 (0x204a, newer bodies):
+    // full-size width, height, then the focus x, y.
+    for (const tag of [0x204a, 0x2027]) {
+      const q = tagNums(v, tags.get(tag));
+      if (q.length >= 4 && q[0] > 0 && q[1] > 0 && q[2] > 0 && q[3] > 0 && q[2] <= q[0] && q[3] <= q[1]) {
+        af = single(tag === 0x2027 ? "Sony FocusLocation" : "Sony FocusLocation2", q[2] / q[0], q[3] / q[1]);
+        break;
+      }
+    }
+  } else if (head.startsWith("Nikon")) {
+    // "Nikon\0" ver(4) then a TIFF header at +10; offsets from that header.
+    const h = tiffHeader(b, at + 10);
+    if (!h) return;
+    const { tags } = readIfd(h.v, h.first, at + 10);
+    const t = tags.get(0xb7);
+    if (t && t.size >= 30) {
+      need(t.at, t.size);
+      const ver = ascii(b, t.at, 4);
+      const nv = makeView(b, false);
+      // AFInfo2 0100: byte 4 ContrastDetectAF; 16 AFImageWidth, 18 height,
+      // 20 AFAreaXPosition, 22 Y (centre), 24 width, 26 height.
+      if (ver === "0100" && b[t.at + 4] > 0) {
+        const W = nv.u16(t.at + 16), H = nv.u16(t.at + 18), x = nv.u16(t.at + 20), y = nv.u16(t.at + 22);
+        const aw = nv.u16(t.at + 24), ah = nv.u16(t.at + 26);
+        if (W > 0 && H > 0 && x > 0 && y > 0 && x <= W && y <= H) {
+          af = { source: "Nikon AFInfo2 (live view)", points: [{ x: x / W, y: y / H, w: aw / W, h: ah / H, inFocus: true }] };
+        }
+      }
+      if (!af) af = nikonPhaseAf(b, t.at, t.size, h.v, meta.model, nikonCrop(h.v, tags.get(0x1b)));
+    }
+  } else if (make.startsWith("CANON")) {
+    af = canonAf(v, readIfd(v, at - base, base).tags);
+  } else if (head.startsWith("OLYMP") || head.startsWith("OM SYSTEM")) {
+    af = olympusAf(b, at, head);
+  }
+  if (af) meta.af = finishAf(af);
+}
+
+// Olympus / OM System: CameraSettings (0x2020) AFAreas (0x304), up to 64
+// boxes packed as left, top, right, bottom bytes in 255ths of the frame.
+function olympusAf(b, at, head) {
+  let v, ifd, rel;
+  if (head.startsWith("OLYMPUS")) { v = makeView(b, b[at + 8] === 0x49); ifd = 12; rel = at; }
+  else if (head.startsWith("OM SYSTEM")) { v = makeView(b, b[at + 12] === 0x49); ifd = 16; rel = at; }
+  else return null; // the oldest "OLYMP\0" notes keep no AFAreas
+  const top = readIfd(v, ifd, rel);
+  const cs = top.tags.get(0x2020);
+  if (!cs) return null;
+  const csOff = cs.type === 13 || cs.type === 4 ? v.u32(cs.at) : cs.at - rel;
+  const inner = readIfd(v, csOff, rel);
+  const areas = tagNums(v, inner.tags.get(0x304));
+  const points = [];
+  for (const a of areas) {
+    if (!a) continue;
+    const x1 = a >>> 24, y1 = (a >>> 16) & 255, x2 = (a >>> 8) & 255, y2 = a & 255;
+    if (x2 <= x1 || y2 <= y1) continue;
+    points.push({ x: (x1 + x2) / 510, y: (y1 + y2) / 510, w: (x2 - x1) / 255, h: (y2 - y1) / 255, inFocus: true });
+  }
+  return points.length ? { source: "Olympus AFAreas", points } : null;
+}
+
+// Nikon phase-detect AF points (viewfinder AF on DSLRs; the 81-point grid Z
+// bodies report when they write no coordinates). AFInfo2 names the points by
+// number and bit on a per-schema grid; layouts follow ExifTool's
+// AFInfo2V0100/V0101/V0300/V0400 tables:
+//   0100 (D3, D4, D300, D600, D7000, D7100, D800, D810, ...): byte 6 schema
+//        (1 = 51-point, 3 = 39-point), 7 PrimaryAFPoint, 8.. AFPointsUsed.
+//   0101 (D5, D500, D850, D7500): 6 schema (1, or 7 = 153-point),
+//        8.. AFPointsUsed, 0x30.. AFPointsInFocus, 0x44 PrimaryAFPoint.
+//   0300 (D6, D780, Z5-Z7, Z50, Zfc) and 04xx (Z8, Z9, Z6III, Zf, Z5II,
+//        Z50II): byte 7 says whether the AF area's centre and size were
+//        written in AF-image pixels (0300 at 0x2a.., 04xx at 0x3e..); if not,
+//        0300 gives AFPointsUsed at 0x0a and PrimaryAFPoint at 0x38 on the
+//        schema's grid (1 = 51, 8 = 81, 9 = 105 points), and 04xx in
+//        auto-area gives AFPointsUsed at 0x0a on the body's auto-area grid.
+// Grid positions per body are in nikon-af-grids.mjs (measured by the
+// Focus-Points Lightroom plugin's contributors, Apache-2.0). Every point of
+// the body's grid is returned, the used ones inFocus, so the page can draw
+// the coverage; `names` lists the used points' names.
+const NIKON_SCHEMA_POINTS = { 1: 51, 3: 39, 7: 153, 8: 81, 9: 105 };
+function nikonBody(model, n) {
+  const m = String(model || "").trim().toUpperCase().replace(/\s+/g, " ");
+  const tries = m === "NIKON D780" ? [`NIKON D780-${n === 81 ? 81 : 51}`] : [m, NIKON_AF_ALIASES[m]];
+  for (const k of tries) {
+    const g = k && NIKON_AF_BODIES[k];
+    const have = g ? Object.keys(g.pts).length : 0;
+    if (g && have === n) return g;
+  }
+  return null;
+}
+function nikonBits(b, at, len, names) {
+  const out = [];
+  for (let i = 0; i < len; i++) for (let j = 0; j < 8; j++) if (b[at + i] & (1 << j)) { const nm = names[i * 8 + j + 1]; if (nm) out.push(nm); }
+  return out;
+}
+// CropHiSpeed (0x1b): mode, full width, height, crop width, height, left, top.
+function nikonCrop(v, t) {
+  const c = tagNums(v, t);
+  if (c.length < 7 || !(c[1] > 0 && c[2] > 0 && c[3] > 0 && c[4] > 0)) return null;
+  if (c[3] >= c[1] * 0.97 && c[4] >= c[2] * 0.97) return null;
+  const x0 = c[5] || (c[1] - c[3]) / 2, y0 = c[6] || (c[2] - c[4]) / 2;
+  return { x0: x0 / c[1], y0: y0 / c[2], w: c[3] / c[1], h: c[4] / c[2] };
+}
+export function nikonPhaseAf(b, at, size, v, model, crop = null) {
+  if (size < 16) return null;
+  const ver = ascii(b, at, 4), schema = b[at + 6];
+  const u16 = (o) => (o + 2 <= size ? v.u16(at + o) : 0);
+  // Coordinates written by the camera (mirrorless, D780/D6 live view).
+  if (ver === "0300" || ver.startsWith("04")) {
+    const o = ver === "0300" ? 0x2a : 0x3e;
+    const W = u16(o), H = u16(o + 2), x = u16(o + 4), y = u16(o + 6), aw = u16(o + 8), ah = u16(o + 10);
+    if (b[at + 7] === 1 && W > 0 && H > 0 && x > 0 && y > 0 && x <= W && y <= H) {
+      return { source: "Nikon AFInfo2 (AF area)", points: [{ x: x / W, y: y / H, w: aw / W, h: ah / H, inFocus: true }] };
+    }
+  }
+  let n = NIKON_SCHEMA_POINTS[schema];
+  let used = [], primary = 0;
+  if (ver.startsWith("04")) {
+    // Auto-area and 3D-tracking (byte 5 = 197 or 207) before a subject is
+    // locked: AFPointsUsed at byte 10 on the body's auto-area grid (405
+    // points on Z8/Z9, 299 on Z6III/Zf/Z5II, 231 on Z50II).
+    if (b[at + 5] !== 197 && b[at + 5] !== 207) return null;
+    const m = String(model || "").trim().toUpperCase().replace(/\s+/g, " ");
+    const g = NIKON_AF_BODIES[m] || NIKON_AF_BODIES[NIKON_AF_ALIASES[m]];
+    n = g ? Object.keys(g.pts).length : 0;
+    if (!NIKON_AF_NAMES[n] || n < 231 || size < 10 + Math.ceil(n / 8)) return null;
+    used = nikonBits(b, at + 10, Math.ceil(n / 8), NIKON_AF_NAMES[n]);
+  }
+  if (!n) return null;
+  const names = NIKON_AF_NAMES[n];
+  const bytes = Math.ceil(n / 8);
+  if (ver.startsWith("04")) {
+    // AFPointsUsed was read above, on the auto-area grid.
+  } else if (ver === "0100" && (schema === 1 || schema === 3)) {
+    primary = b[at + 7];
+    if (size >= 8 + bytes) used = nikonBits(b, at + 8, bytes, names);
+  } else if (ver === "0101" && (schema === 1 || schema === 7)) {
+    if (size >= 0x30 + bytes) used = nikonBits(b, at + 0x30, bytes, names);
+    if (!used.length && size >= 8 + bytes) used = nikonBits(b, at + 8, bytes, names);
+    if (size > 0x44) primary = b[at + 0x44];
+  } else if (ver === "0300" && b[at + 7] === 0 && (schema === 1 || schema === 8 || schema === 9)) {
+    if (size >= 0x0a + bytes) used = nikonBits(b, at + 0x0a, bytes, names);
+    if (size > 0x38) primary = b[at + 0x38];
+  } else return null;
+  if (!used.length && primary && names[primary]) used = [names[primary]];
+  if (!used.length) return null;
+  const g = nikonBody(model, n);
+  if (!g) return null;
+  const on = new Set(used);
+  const points = [];
+  for (const [nm, p] of Object.entries(g.pts)) {
+    let [x, y, w, h] = p;
+    if (crop) { x = (x - crop.x0) / crop.w; y = (y - crop.y0) / crop.h; w /= crop.w; h /= crop.h; }
+    points.push({ x, y, w, h, inFocus: on.has(nm), name: nm, ...(p[4] ? { interpolated: true } : {}) });
+  }
+  if (!points.some((p) => p.inFocus)) return null;
+  return { source: `Nikon AFInfo2 ${n}-point`, names: used, points };
+}
+
+function single(source, x, y) {
+  return { source, points: [{ x, y, w: 0, h: 0, inFocus: true }] };
+}
+
+function finishAf(af) {
+  const pts = af.points.filter((p) => Number.isFinite(p.x) && Number.isFinite(p.y) && p.x >= 0 && p.x <= 1 && p.y >= 0 && p.y <= 1);
+  if (!pts.length) return undefined;
+  let use = pts.filter((p) => p.inFocus);
+  if (!use.length) use = pts.filter((p) => p.selected);
+  const out = { source: af.source, points: pts };
+  if (af.names) out.names = af.names;
+  if (use.length) {
+    out.x = use.reduce((s, p) => s + p.x, 0) / use.length;
+    out.y = use.reduce((s, p) => s + p.y, 0) / use.length;
+    out.inFocus = use.some((p) => p.inFocus);
+  }
+  return out;
+}
+
+// Canon AFInfo2 (0x26; most bodies since about 2008) or AFInfo (0x12):
+// point positions in pixels from the centre of an AF image, x right, y up.
+export function canonAf(v, tags) {
+  const s16 = (n) => (n > 32767 ? n - 65536 : n);
+  const t2 = tags.get(0x26);
+  if (t2) {
+    // Mirrorless bodies list over a thousand points (the R8: 1,053, 4,419
+    // values), past tagNums' cap, so this reads the array itself.
+    if (t2.type !== 3 && t2.type !== 8) return null;
+    const cnt = Math.min(t2.count, 1 << 15);
+    need(t2.at, cnt * 2);
+    const a = new Array(cnt);
+    for (let i = 0; i < cnt; i++) a[i] = v.u16(t2.at + i * 2);
+    const n = a[2], W = a[6] || a[4], H = a[7] || a[5];
+    if (!(n > 0 && n <= 4096 && W > 0 && H > 0 && a.length >= 8 + 4 * n)) return null;
+    const words = Math.ceil(n / 16);
+    const wOff = 8, hOff = 8 + n, xOff = 8 + 2 * n, yOff = 8 + 3 * n, fOff = 8 + 4 * n;
+    // After AFPointsInFocus some bodies add AFPointsSelected (same width);
+    // ExifTool reads it when the array is long enough to hold it.
+    const hasSel = a.length >= fOff + 2 * words + 1;
+    const bit = (off, i) => off + (i >> 4) < a.length && (a[off + (i >> 4)] >> (i & 15)) & 1;
+    const points = [];
+    for (let i = 0; i < Math.min(n, a[3] || n); i++) {
+      const w = a[wOff + i], h = a[hOff + i];
+      if (!w || !h) continue;
+      points.push({
+        x: 0.5 + s16(a[xOff + i]) / W, y: 0.5 - s16(a[yOff + i]) / H, w: w / W, h: h / H,
+        inFocus: !!bit(fOff, i), selected: hasSel ? !!bit(fOff + words, i) : false,
+      });
+    }
+    return { source: "Canon AFInfo2", points };
+  }
+  const t1 = tags.get(0x12);
+  if (t1) {
+    const a = tagNums(v, t1);
+    const n = a[0], W = a[4] || a[2], H = a[5] || a[3], aw = a[6], ah = a[7];
+    if (!(n > 0 && n <= 64 && W > 0 && H > 0 && a.length >= 8 + 2 * n + 1)) return null;
+    const fOff = 8 + 2 * n;
+    const points = [];
+    for (let i = 0; i < n; i++) {
+      points.push({ x: 0.5 + s16(a[8 + i]) / W, y: 0.5 - s16(a[8 + n + i]) / H, w: aw / W, h: ah / H, inFocus: !!((a[fOff + (i >> 4)] >> (i & 15)) & 1) });
+    }
+    return { source: "Canon AFInfo", points };
+  }
+  return null;
+}
+
+/** An AF point (fractions of the sensor frame) after EXIF orientation `o`. */
+export function orientPoint(x, y, o = 1) {
+  switch (o) {
+    case 2: return [1 - x, y];
+    case 3: return [1 - x, 1 - y];
+    case 4: return [x, 1 - y];
+    case 5: return [y, x];
+    case 6: return [1 - y, x];
+    case 7: return [1 - y, 1 - x];
+    case 8: return [y, 1 - x];
+    default: return [x, y];
+  }
+}
+
 // ---------------------------------------------------------------- CR3
 
 const UUID_CANON = "85c0b687820f11e08111f4ce462b6a48";
@@ -325,6 +650,10 @@ function readCr3(b, meta, cands) {
         if (box.uuid === UUID_CANON) {
           for (const c of boxes(b, box.body, box.end)) {
             if (/^CMT[1-4]$/.test(c.type)) walkTiff(b, c.body, meta, cands, { metaOnly: true });
+            if (c.type === "CMT3" && meta.af === undefined) {
+              const h = tiffHeader(b, c.body);
+              if (h) { const af = canonAf(h.v, readIfd(h.v, h.first, c.body).tags); if (af) meta.af = finishAf(af); }
+            }
             if (c.type === "THMB") {
               // version/flags(4) w(2) h(2) size(4) ...JPEG
               const len = be32(b, c.body + 8);
@@ -399,7 +728,7 @@ function detectFormat(b, name) {
   const h = tiffHeader(b, 0);
   if (h) {
     if (h.magic === 0x55) return "RW2";
-    if (h.magic !== 42) return "ORF";
+    if (h.magic !== 42 && h.magic !== 43) return "ORF";
     if (b[8] === 0x43 && b[9] === 0x52) return "CR2";
     const ext = (name || "").split(".").pop().toUpperCase();
     return ext && ext.length <= 4 ? ext : "TIFF";
@@ -431,9 +760,18 @@ export function readRaw(bytes, name = "") {
   }
 
   let previews = [];
+  const hevc = [];
   const seen = new Set();
   const consider = (list) => {
     for (const c of list) {
+      if (c.hevc) {
+        if (c.offset + c.length > b.length || seen.has(c.offset)) continue;
+        seen.add(c.offset);
+        need(c.offset, 256);
+        const codec = hevcCodec(b, c.offset, Math.min(c.length, 256));
+        if (codec && c.width && c.height) hevc.push({ offset: c.offset, length: c.length, width: c.width, height: c.height, source: c.source, codec });
+        continue;
+      }
       if (!c.length || c.offset < 0 || c.offset + c.length > b.length || seen.has(c.offset)) continue;
       seen.add(c.offset);
       need(c.offset, Math.min(c.length, PREVIEW_HEAD));
@@ -442,8 +780,12 @@ export function readRaw(bytes, name = "") {
     }
   };
   consider(cands);
-  // Fall back to a scan when the pointers found nothing or only a thumbnail.
-  if (format && format !== "JPEG" && (!previews.length || Math.max(...previews.map((p) => p.width)) < 640)) {
+  hevc.sort((a, b2) => b2.width * b2.height - a.width * a.height);
+  // Fall back to a scan when the pointers found nothing or only a thumbnail
+  // (not when an HEVC preview stands in for the JPEG: a scan of those files
+  // finds nothing more and reads all of a 50 MB raw).
+  if (format && format !== "JPEG" && !(hevc.length && hevc[0].width >= 640) &&
+      (!previews.length || Math.max(...previews.map((p) => p.width)) < 640)) {
     consider(scanJpegs(b));
   }
   previews.sort((a, b2) => b2.width * b2.height - a.width * a.height);
@@ -466,7 +808,42 @@ export function readRaw(bytes, name = "") {
   if (!meta.orientation) meta.orientation = 1;
   cameraMarks(b, meta);
   previews = previews.map(({ exif, ...rest }) => rest);
-  return { format, meta, preview: previews[0] || null, previews };
+  return { format, meta, preview: previews[0] || null, previews, hevc };
+}
+
+// ---------------------------------------------------------------- HEVC previews
+
+// The RFC 6381 / ISO 14496-15 Annex E codec string ("hev1.2.4.L120.B0") of an
+// Annex B HEVC bitstream at b[at, at+len), from the general profile_tier_level
+// of its first VPS or SPS, or null when there is none. WebCodecs'
+// VideoDecoder takes Annex B input with "hev1" and no description.
+export function hevcCodec(b, at, len) {
+  const end = Math.min(b.length, at + len);
+  for (let i = at; i + 4 < end; i++) {
+    if (b[i] !== 0 || b[i + 1] !== 0 || b[i + 2] !== 1) continue;
+    const type = (b[i + 3] >> 1) & 0x3f;
+    if (type !== 32 && type !== 33) continue;
+    // RBSP after the 2-byte NAL header, emulation-prevention bytes removed.
+    const r = [];
+    for (let k = i + 5, zeros = 0; k < end && r.length < 16; k++) {
+      if (zeros >= 2 && b[k] === 3) { zeros = 0; continue; }
+      zeros = b[k] === 0 ? zeros + 1 : 0;
+      r.push(b[k]);
+    }
+    // VPS: id, flags, max layers and sub-layers, nesting, 0xffff = 4 bytes;
+    // SPS: vps id, max sub-layers, nesting = 1 byte. Then profile_tier_level.
+    const p = type === 32 ? 4 : 1;
+    if (r.length < p + 12) return null;
+    const space = r[p] >> 6, tier = (r[p] >> 5) & 1, profile = r[p] & 0x1f;
+    let compat = ((r[p + 1] << 24) | (r[p + 2] << 16) | (r[p + 3] << 8) | r[p + 4]) >>> 0, rev = 0;
+    for (let j = 0; j < 32; j++) { rev = (rev << 1) | (compat & 1); compat >>>= 1; }
+    const cons = r.slice(p + 5, p + 11);
+    while (cons.length && cons[cons.length - 1] === 0) cons.pop();
+    const level = r[p + 11];
+    return ["hev1", `${space ? "ABC"[space - 1] : ""}${profile}`, (rev >>> 0).toString(16).toUpperCase(),
+      `${tier ? "H" : "L"}${level}`, ...cons.map((c) => c.toString(16).toUpperCase())].join(".");
+  }
+  return null;
 }
 
 // The rating and colour label the camera wrote into the file, from its XMP
@@ -540,7 +917,8 @@ export async function readRawFile(file, { head = 1 << 18 } = {}) {
     try { r = readRaw(buf, file.name); } finally { asked = NEED; NEED = null; }
     if (!(await load(asked.filter(([o]) => o < size)))) break;
   }
-  if (passes === 16 || !r || !r.preview || r.preview.source === "scan" || r.preview.width < 640) return whole();
+  const hevcBig = r && r.hevc.length && r.hevc[0].width >= 640;
+  if (passes === 16 || !r || ((!r.preview || r.preview.source === "scan" || r.preview.width < 640) && !hevcBig)) return whole();
   return { ...r, bytesRead, passes: passes + 1, sparse: true };
 }
 
@@ -604,6 +982,39 @@ export function sharpness(grey, w, h, grid = 4) {
   return { peak: sorted[sorted.length - 1], median: sorted[Math.floor(sorted.length / 2)] };
 }
 
+/**
+ * Laplacian variance in a square window of side `side` px centred on (x, y),
+ * given as fractions of the image: the detail where the camera focused.
+ * Comparable between frames of one burst whatever their AF point, since it
+ * measures the subject the camera chose rather than the busiest area.
+ */
+export function detailAt(grey, w, h, x, y, side) {
+  const half = Math.max(4, side / 2);
+  const x0 = Math.max(1, Math.round(x * w - half)), x1 = Math.min(w - 1, Math.round(x * w + half));
+  const y0 = Math.max(1, Math.round(y * h - half)), y1 = Math.min(h - 1, Math.round(y * h + half));
+  let s = 0, s2 = 0, n = 0;
+  for (let yy = y0; yy < y1; yy++) {
+    const r = yy * w;
+    for (let xx = x0; xx < x1; xx++) {
+      const l = grey[r + xx - 1] + grey[r + xx + 1] + grey[r + xx - w] + grey[r + xx + w] - 4 * grey[r + xx];
+      s += l; s2 += l * l; n++;
+    }
+  }
+  return n ? s2 / n - (s / n) ** 2 : 0;
+}
+
+/**
+ * The frame to mark sharpest in a burst: by detail at the AF point when every
+ * frame has one (the subject the camera chose), else by whole-frame detail.
+ * `frames` are { detail, afDetail }; returns the winning index and the basis.
+ */
+export function burstBest(frames) {
+  const useAf = frames.length > 0 && frames.every((f) => f.afDetail != null);
+  let best = -1, bestV = -1;
+  frames.forEach((f, i) => { const v = (useAf ? f.afDetail : f.detail) ?? -1; if (v > bestV) { bestV = v; best = i; } });
+  return { index: best, basis: useAf ? "af" : "frame" };
+}
+
 // ---------------------------------------------------------------- XMP sidecars
 
 const LABELS = { 6: "Red", 7: "Yellow", 8: "Green", 9: "Blue" };
@@ -646,7 +1057,11 @@ const reEsc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 function xmlUnescape(s) {
   return s.replace(/&(lt|gt|amp|quot|apos|#\d+|#x[0-9a-f]+);/gi, (m, e) => {
     const k = e.toLowerCase();
-    if (k[0] === "#") return String.fromCodePoint(k[1] === "x" ? parseInt(k.slice(2), 16) : parseInt(k.slice(1), 10));
+    if (k[0] === "#") {
+      // A reference past U+10FFFF (a damaged or hostile sidecar) stays as typed: fromCodePoint would throw.
+      const n = k[1] === "x" ? parseInt(k.slice(2), 16) : parseInt(k.slice(1), 10);
+      return n <= 0x10ffff ? String.fromCodePoint(n) : m;
+    }
     return { lt: "<", gt: ">", amp: "&", quot: '"', apos: "'" }[k];
   });
 }
@@ -662,8 +1077,9 @@ function xmpPrefix(text) {
 // (xmp:Rating="3") or as an element (<xmp:Rating>3</xmp:Rating>).
 function findProp(text, p, name) {
   const q = `${reEsc(p)}:${name}`;
-  let m = new RegExp(`(\\s)${q}\\s*=\\s*(["'])([^"']*)\\2`).exec(text);
-  if (m) return { index: m.index, length: m[0].length, value: xmlUnescape(m[3]), form: "attr" };
+  // A double-quoted value may hold an apostrophe ("Client's pick") and a single-quoted one a double quote.
+  let m = new RegExp(`\\s${q}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`).exec(text);
+  if (m) return { index: m.index, length: m[0].length, value: xmlUnescape(m[1] ?? m[2]), form: "attr" };
   m = new RegExp(`<${q}\\s*>([^<]*)</${q}\\s*>`).exec(text);
   if (m) return { index: m.index, length: m[0].length, value: xmlUnescape(m[1].trim()), form: "elem" };
   m = new RegExp(`<${q}\\s*/>`).exec(text);

@@ -1,0 +1,131 @@
+{
+  "date": "2026-11-28",
+  "session": "https://claude.ai/code/session_01AcxTtGfVUcu158zARt55vP",
+  "track": "ventures",
+  "prompt_version": 1,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-11-28T20:07:05Z",
+  "ended": "2026-11-28T20:13:26Z",
+  "wall_minutes": 6.48,
+  "tokens_in": 5774499,
+  "tokens_out": 25980,
+  "cost_usd": 2.5428,
+  "tool_calls": 58,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/20214",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "success",
+  "errors": [],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "issue": "--bets pointed at payapps #25 as 'free and not gated', but its remaining parts were already claimed by sibling runs (miller-notice-log 9 min earlier) and the state bond claim work had ~15 claim branches; I moved to bet #2 to avoid a collision."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "platform/ci/roadmap_claim.py",
+      "why": "The suggested start (bet #1 payapps #25) was crowded by parallel claims.",
+      "did": "Took bet #2 jobshop-quote #17 (first article forms), which had no live claims.",
+      "result": "Landed a full slice without overlap."
+    },
+    {
+      "file": "prompts/goals.md",
+      "why": "'Write about the work': no new post. The feature is a small step inside an existing module, and the 2026-11-24 direction is to extend existing pages rather than add thin posts.",
+      "did": "Extended the product's first-article marketing page and llms-full.txt instead.",
+      "result": "The marketing page lists the feature."
+    }
+  ],
+  "writeups": [
+    "ventures/jobshop-quote/apps/jobshop-site/src/site/module-data.ts (first-article-inspection-software page, extended)",
+    "ventures/jobshop-quote/apps/jobshop-quote/ROADMAP.md (done entry)"
+  ],
+  "goal": null,
+  "notes": "jobshop-quote typecheck clean; pnpm test 55 files/325 tests passed; jobshop-site unit 183 passed; biome clean; risk_review: nothing blocked.",
+  "corrections": [],
+  "redteam": null,
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "3dca61c4-3821-5a3f-a338-342c4ab7db36",
+    "transcripts": 1,
+    "first": "2026-11-28T20:07:05Z",
+    "last": "2026-11-28T20:13:34Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 55,
+        "input": 108,
+        "output": 25980,
+        "thinking": 4186,
+        "cache_read": 5663128,
+        "cache_write_5m": 0,
+        "cache_write_1h": 111263,
+        "api_equivalent_usd": 2.5428,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 55,
+      "input": 108,
+      "output": 25980,
+      "thinking": 4186,
+      "cache_read": 5663128,
+      "cache_write_5m": 0,
+      "cache_write_1h": 111263,
+      "api_equivalent_usd": 2.5428,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.981,
+    "tool_calls": 58,
+    "tools": {
+      "Bash": 56,
+      "ToolSearch": 1,
+      "mcp__github__create_pull_request": 1
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 6.48,
+      "active_minutes": 6.48,
+      "model_minutes": 4.46,
+      "tool_minutes": 2.02,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": null,
+    "leverage": null,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

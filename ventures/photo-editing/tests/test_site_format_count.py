@@ -29,6 +29,18 @@ class SiteFormatCountTest(unittest.TestCase):
         # (quality round 85, 2026-11-19-photo-editing-r4.json).
         html = (SITE / "index.html").read_text(encoding="utf-8")
         self.assertIsNone(re.search(r"<code>shootflow\s", html))
+        # llms.txt too (quality round 123, 2026-11-30-photo-editing-r5.json).
+        llms = (ROOT / "llms.txt").read_text(encoding="utf-8")
+        self.assertIsNone(re.search(r"`shootflow\s", llms))
+
+    def test_meta_never_calls_the_proprietary_product_open_source(self) -> None:
+        # LICENSE is all rights reserved since 2026-11-26; the meta, og and JSON-LD text still said
+        # "Free, open-source" and "12 camera raw formats" (quality round 123).
+        html = (SITE / "index.html").read_text(encoding="utf-8")
+        head = html.split("</head>", 1)[0]
+        self.assertNotIn("open-source", head.lower())
+        self.assertNotIn("open source", head.lower())
+        self.assertEqual(set(re.findall(r"(\d+) camera raw formats", head)), {str(len(table_formats()))})
 
     def test_counts_match_the_formats_table(self) -> None:
         n = len(table_formats())

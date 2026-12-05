@@ -95,9 +95,10 @@ export default function AccessibilityEvidencePage() {
         <div className="mx-auto max-w-3xl px-6 py-20">
           <h2 className="text-2xl font-semibold tracking-tight">Who this is for</h2>
           <p className="mt-4 text-zinc-600">
-            Shops with at least 10 employees or more than €2 million turnover — the segment
-            the European Accessibility Act actually obligates. A shop under both of those
-            lines is typically exempt. We will not take that inquiry as an evidence job.
+            Shops with at least 10 employees, or with both turnover and balance sheet total
+            above €2 million — the segment the European Accessibility Act actually obligates.
+            A shop under 10 employees with turnover or balance sheet at or under €2 million is
+            a microenterprise and typically exempt. We will not take that inquiry as an evidence job.
           </p>
           <EaaEvidenceInquiry />
           <EaaPreauditChecklist />
