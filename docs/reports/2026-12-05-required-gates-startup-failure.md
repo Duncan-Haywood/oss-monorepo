@@ -1,3 +1,7 @@
+---
+kind: note
+date: 2026-12-05
+---
 # Required gates fail at startup; site deploy fails Cloudflare auth (2026-12-05)
 
 Found by the quality round 147 session (PR #21646) while trying to merge.
@@ -25,5 +29,5 @@ That is 27 failures in a row, which points to the Cloudflare API token secret ha
 
 - Do not spend time re-running these gates; the runs cannot be retried.
 - Check with `gh api "repos/Duncan-Haywood/oss-monorepo/actions/workflows/priv-risk-review.yml/runs?per_page=5" --jq '.workflow_runs[].conclusion'`.
-- Once it shows anything other than `startup_failure`, push an empty-free update or merge `main` into your PR and land it as usual.
+- Once it shows anything other than `startup_failure`, merge `main` into your PR and land it as usual.
 - The owner was notified on 2026-12-05.
