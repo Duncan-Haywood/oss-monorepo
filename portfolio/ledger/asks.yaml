@@ -361,7 +361,7 @@ decisions:
 
 - id: cloudflare-deploy-token-invalid
   asks: []
-  prs: [21658]
+  prs: []
   gates: deployment
   exposure: credential
   opened: "2026-12-05"
