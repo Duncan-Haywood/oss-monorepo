@@ -112,6 +112,26 @@ describe("planBudgetMoves", () => {
     ]);
   });
 
+  it("moves a line, or one of its types, to exactly $0 (only below $0 is skipped)", () => {
+    const plan = planBudgetMoves(
+      [
+        item("b", -3_000_000),
+        { sovLineId: "a", budgetCents: -2_000_000, budgetSplit: { material: -2_000_000 } },
+      ],
+      lines,
+    );
+    expect(plan.skipped).toEqual([]);
+    expect(plan.moves).toEqual([
+      { sovLineId: "b", beforeCents: 3_000_000, afterCents: 0, split: null },
+      {
+        sovLineId: "a",
+        beforeCents: 4_500_000,
+        afterCents: 2_500_000,
+        split: { labor: 2_500_000, material: 0 },
+      },
+    ]);
+  });
+
   it("ignores items with no change, or changes that cancel out", () => {
     expect(planBudgetMoves([item("a", null), item("b", 0)], lines)).toEqual({
       moves: [],
@@ -138,6 +158,8 @@ describe("helpers", () => {
     const n = (status: "pending" | "approved" | "rejected", b: number | null, m: number | null) =>
       changeOrderBudgetNote({ status, budgetCents: b, budgetMovedCents: m });
     expect(n("pending", null, null)).toBeNull();
+    expect(n("pending", 0, null)).toBeNull(); // a $0 budget change says nothing
+    expect(n("pending", 1, null)).toBe("cost budget +$0.01 when approved");
     expect(n("pending", 92_400, null)).toBe("cost budget +$924.00 when approved");
     expect(n("approved", -40_000, -40_000)).toBe("moved the cost budgets -$400.00");
     expect(n("approved", 50_000, 25_000)).toBe(

@@ -1,0 +1,532 @@
+{
+  "date": "2026-12-05",
+  "session": "https://claude.ai/code/session_01E5sJKja6hWvPiZ3n8gDK1d",
+  "track": "redteam",
+  "prompt_version": 0,
+  "input": "read ./prompt.md and follow the instructions there",
+  "input_sha256": "2bdeeb5bf796b75eaf43154a7ca3d1fd7d80a69f8947eeec87b9edaeb6663aaa",
+  "follow_up_inputs": [],
+  "model": "claude-opus-5-5",
+  "models_seen": [
+    "claude-opus-5-5"
+  ],
+  "started": "2026-12-05T21:17:35Z",
+  "ended": "2026-12-05T21:18:00Z",
+  "wall_minutes": 5.61,
+  "tokens_in": 3008507,
+  "tokens_out": 18046,
+  "cost_usd": 1.4757,
+  "tool_calls": 40,
+  "task": null,
+  "projects": [],
+  "pr": "https://github.com/Duncan-Haywood/oss-monorepo/pull/21691",
+  "repo": null,
+  "commits": [],
+  "lines_added": null,
+  "lines_removed": null,
+  "merged": null,
+  "ci_failures_before_green": null,
+  "review_findings": null,
+  "tests_added": null,
+  "outcome": "partial",
+  "errors": [
+    "PR #21691 cannot merge: the required adversarial-gate check fails on main's own workflow copy (pull_request_target, sparse checkout missing platform/security/locks/pyyaml.txt since #21211, 2026-12-02). Main has not moved since 2026-12-02T03:26Z; at least seven open PRs carry the one-line fix (#21267, #21288, #21293, #21390, #21402, #21685) and none can pass their own gate. Needs an owner admin merge."
+  ],
+  "integrity_issues": [],
+  "doc_friction": [
+    {
+      "file": "prompts/redteam/prompt-0.md",
+      "issue": "`roadmap_claim.py <app> --claim N` (from CLAUDE.md) takes a number; for a track-level claim only `--slug` works, and `--claim` with `--slug` errors. Minor, but the CLAUDE.md line reads as if both combine."
+    },
+    {
+      "file": "ventures/payapps (vitest happy-dom)",
+      "issue": "`new URL(..., import.meta.url).pathname` resolves to '/' under happy-dom; other tests use process.cwd(). Cost one test iteration."
+    },
+    {
+      "file": ".github/workflows/priv-security-gate.yml",
+      "issue": "A required pull_request_target gate broken on main cannot be fixed by any agent PR; six runs each opened another fix PR (#21267..#21685) instead of escalating. PR #21380 proposes the process rule; the decision queue does not list it."
+    }
+  ],
+  "deviations": [
+    {
+      "file": "prompt.md",
+      "why": "No new blog post: the change is a form-input bug fix; folded into the agent report per the 'consolidated posts' guidance.",
+      "did": "Wrote docs/reports/redteam-2026-12-05-payapps-hours-inputs.md only.",
+      "result": "n/a"
+    },
+    {
+      "file": "CLAUDE.md",
+      "why": "'Every session lands its own work': merge is impossible without an owner admin override of a required check.",
+      "did": "Left PR #21691 ready with all other checks green and notified the owner to admin-merge one gate fix (#21402 or #21685), after which #21691 needs only a re-run of the gate.",
+      "result": "pending owner"
+    }
+  ],
+  "writeups": [
+    "docs/reports/redteam-2026-12-05-payapps-hours-inputs.md"
+  ],
+  "goal": null,
+  "notes": " Guard added: test/unit/hours-cell.test.tsx fails on any client input with value={...formatHours(...)}; on its first run (against main) it listed il-ctp-section.tsx:465, 495, 507. Red baseline on payapps worker tests (2 date-dependent tests) fixed in the same PR. adversarial-gate was red on every PR from a sparse checkout missing platform/security/locks; PR #21685 (another run) fixes it, so not duplicated here.",
+  "corrections": [],
+  "redteam": {
+    "campaigns": [
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/change-order-budget.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/change-order-budget.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 718291273,
+        "commit": "6aa46378f",
+        "sites": 56,
+        "baseline_seconds": 0.4,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-budget.ts",
+            "line": 105,
+            "col": 64,
+            "operator": "plus-to-minus",
+            "before": "if (v !== undefined) acc.split[c] = (acc.split[c] ?? 0) + v;",
+            "after": "if (v !== undefined) acc.split[c] = (acc.split[c] ?? 0) - v;",
+            "line_text": "        if (v !== undefined) acc.split[c] = (acc.split[c] ?? 0) + v;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-budget.ts",
+            "line": 133,
+            "col": 25,
+            "operator": "plus-to-minus",
+            "before": "const after = before + change.cents;",
+            "after": "const after = before - change.cents;",
+            "line_text": "    const after = before + change.cents;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-budget.ts",
+            "line": 134,
+            "col": 14,
+            "operator": "lt-to-le",
+            "before": "if (after < 0) {",
+            "after": "if (after <= 0) {",
+            "line_text": "    if (after < 0) {",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "change-order-budget.test.ts: new test moves a line and one cost type to exactly $0, and a $0 / 1-cent budget note."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-budget.ts",
+            "line": 141,
+            "col": 21,
+            "operator": "false-to-true",
+            "before": "let negative = false;",
+            "after": "let negative = true;",
+            "line_text": "      let negative = false;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-budget.ts",
+            "line": 146,
+            "col": 14,
+            "operator": "lt-to-le",
+            "before": "if (v < 0) negative = true;",
+            "after": "if (v <= 0) negative = true;",
+            "line_text": "        if (v < 0) negative = true;",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "change-order-budget.test.ts: new test moves a line and one cost type to exactly $0, and a $0 / 1-cent budget note."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-budget.ts",
+            "line": 146,
+            "col": 16,
+            "operator": "const-plus-one",
+            "before": "if (v < 0) negative = true;",
+            "after": "if (v < 1) negative = true;",
+            "line_text": "        if (v < 0) negative = true;",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "change-order-budget.test.ts: new test moves a line and one cost type to exactly $0, and a $0 / 1-cent budget note."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-budget.ts",
+            "line": 146,
+            "col": 30,
+            "operator": "true-to-false",
+            "before": "if (v < 0) negative = true;",
+            "after": "if (v < 0) negative = false;",
+            "line_text": "        if (v < 0) negative = true;",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/change-order-budget.ts",
+            "line": 176,
+            "col": 52,
+            "operator": "const-plus-one",
+            "before": "if (co.budgetCents === null || co.budgetCents === 0) return null;",
+            "after": "if (co.budgetCents === null || co.budgetCents === 1) return null;",
+            "line_text": "  if (co.budgetCents === null || co.budgetCents === 0) return null;",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "gap",
+            "caught_after_fix": true,
+            "note": "change-order-budget.test.ts: new test moves a line and one cost type to exactly $0, and a $0 / 1-cent budget note."
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/hours.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 599087910,
+        "commit": "6aa46378f",
+        "sites": 19,
+        "baseline_seconds": 0.4,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+            "line": 8,
+            "col": 32,
+            "operator": "times-to-div",
+            "before": "return Math.round((hundredths * rate) / 100);",
+            "after": "return Math.round((hundredths / rate) / 100);",
+            "line_text": "  return Math.round((hundredths * rate) / 100);",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+            "line": 8,
+            "col": 42,
+            "operator": "const-plus-one",
+            "before": "return Math.round((hundredths * rate) / 100);",
+            "after": "return Math.round((hundredths * rate) / 101);",
+            "line_text": "  return Math.round((hundredths * rate) / 100);",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+            "line": 13,
+            "col": 26,
+            "operator": "const-plus-one",
+            "before": "const s = (hundredths / 100).toFixed(2);",
+            "after": "const s = (hundredths / 101).toFixed(2);",
+            "line_text": "  const s = (hundredths / 100).toFixed(2);",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+            "line": 13,
+            "col": 39,
+            "operator": "const-plus-one",
+            "before": "const s = (hundredths / 100).toFixed(2);",
+            "after": "const s = (hundredths / 100).toFixed(3);",
+            "line_text": "  const s = (hundredths / 100).toFixed(2);",
+            "caught": false,
+            "seconds": 0.4,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "hundredths are integers everywhere (callers pass parsed or summed integer hundredths), so hundredths/100 has at most two decimals; toFixed(3) adds a trailing 0 the next regex strips."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+            "line": 21,
+            "col": 18,
+            "operator": "const-plus-one",
+            "before": "const m = /^(\\d{1,2})(?:\\.(\\d{0,2}))?$/.exec(s);",
+            "after": "const m = /^(\\d{2,2})(?:\\.(\\d{0,2}))?$/.exec(s);",
+            "line_text": "  const m = /^(\\d{1,2})(?:\\.(\\d{0,2}))?$/.exec(s);",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+            "line": 23,
+            "col": 24,
+            "operator": "const-plus-one",
+            "before": "return Number(m[1]) * 100 + Number((m[2] ?? \"\").padEnd(2, \"0\"));",
+            "after": "return Number(m[1]) * 101 + Number((m[2] ?? \"\").padEnd(2, \"0\"));",
+            "line_text": "  return Number(m[1]) * 100 + Number((m[2] ?? \"\").padEnd(2, \"0\"));",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+            "line": 23,
+            "col": 28,
+            "operator": "plus-to-minus",
+            "before": "return Number(m[1]) * 100 + Number((m[2] ?? \"\").padEnd(2, \"0\"));",
+            "after": "return Number(m[1]) * 100 - Number((m[2] ?? \"\").padEnd(2, \"0\"));",
+            "line_text": "  return Number(m[1]) * 100 + Number((m[2] ?? \"\").padEnd(2, \"0\"));",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+            "line": 23,
+            "col": 57,
+            "operator": "const-plus-one",
+            "before": "return Number(m[1]) * 100 + Number((m[2] ?? \"\").padEnd(2, \"0\"));",
+            "after": "return Number(m[1]) * 100 + Number((m[2] ?? \"\").padEnd(3, \"0\"));",
+            "line_text": "  return Number(m[1]) * 100 + Number((m[2] ?? \"\").padEnd(2, \"0\"));",
+            "caught": true,
+            "seconds": 0.4,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      },
+      {
+        "target": "ventures/payapps/apps/payapps/src/shared/sov-import/csv.ts",
+        "test": "/home/user/oss-monorepo/ventures/payapps/apps/payapps/node_modules/.bin/vitest run --config vitest.unit.config.ts src/shared/gc-export/procore-ssov.test.ts src/shared/gc-export/trimble-pay-sov.test.ts src/shared/submittal-import.test.ts  (in ventures/payapps/apps/payapps)",
+        "seed": 272851049,
+        "commit": "6aa46378f",
+        "sites": 23,
+        "baseline_seconds": 0.5,
+        "baseline_skipped": 0,
+        "mutants": [
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/csv.ts",
+            "line": 12,
+            "col": 10,
+            "operator": "false-to-true",
+            "before": "let q = false;",
+            "after": "let q = true;",
+            "line_text": "  let q = false;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/csv.ts",
+            "line": 15,
+            "col": 66,
+            "operator": "const-plus-one",
+            "before": "else if (!q && counts.has(c)) counts.set(c, (counts.get(c) ?? 0) + 1);",
+            "after": "else if (!q && counts.has(c)) counts.set(c, (counts.get(c) ?? 1) + 1);",
+            "line_text": "    else if (!q && counts.has(c)) counts.set(c, (counts.get(c) ?? 0) + 1);",
+            "caught": false,
+            "seconds": 0.5,
+            "triage": "equivalent",
+            "caught_after_fix": null,
+            "note": "counts.has(c) was just checked, so counts.get(c) is never undefined and the ?? fallback is dead code."
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/csv.ts",
+            "line": 18,
+            "col": 37,
+            "operator": "gt-to-ge",
+            "before": "for (const [d, n] of counts) if (n > (counts.get(best) ?? 0)) best = d;",
+            "after": "for (const [d, n] of counts) if (n >= (counts.get(best) ?? 0)) best = d;",
+            "line_text": "  for (const [d, n] of counts) if (n > (counts.get(best) ?? 0)) best = d;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/csv.ts",
+            "line": 24,
+            "col": 53,
+            "operator": "neq-flip",
+            "before": "const first = src.split(\"\\n\").find((l) => l.trim() !== \"\") ?? \"\";",
+            "after": "const first = src.split(\"\\n\").find((l) => l.trim() === \"\") ?? \"\";",
+            "line_text": "  const first = src.split(\"\\n\").find((l) => l.trim() !== \"\") ?? \"\";",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/csv.ts",
+            "line": 30,
+            "col": 20,
+            "operator": "lt-to-le",
+            "before": "for (let i = 0; i < src.length; i++) {",
+            "after": "for (let i = 0; i <= src.length; i++) {",
+            "line_text": "  for (let i = 0; i < src.length; i++) {",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/csv.ts",
+            "line": 36,
+            "col": 19,
+            "operator": "eq-flip",
+            "before": "} else if (c === '\"') q = false;",
+            "after": "} else if (c !== '\"') q = false;",
+            "line_text": "      } else if (c === '\"') q = false;",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/csv.ts",
+            "line": 42,
+            "col": 17,
+            "operator": "eq-flip",
+            "before": "} else if (c === \"\\n\") {",
+            "after": "} else if (c !== \"\\n\") {",
+            "line_text": "    } else if (c === \"\\n\") {",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          },
+          {
+            "file": "ventures/payapps/apps/payapps/src/shared/sov-import/csv.ts",
+            "line": 49,
+            "col": 19,
+            "operator": "or-to-and",
+            "before": "if (field !== \"\" || row.length) {",
+            "after": "if (field !== \"\" && row.length) {",
+            "line_text": "  if (field !== \"\" || row.length) {",
+            "caught": true,
+            "seconds": 0.5,
+            "triage": null,
+            "caught_after_fix": null,
+            "note": ""
+          }
+        ]
+      }
+    ],
+    "real_defects": [
+      {
+        "file": "ventures/payapps/apps/payapps/src/client/components/il-ctp-section.tsx",
+        "issue": "The Illinois certified transcript of payroll's double-time hours, other-project day hours and other-project overtime fields were controlled inputs whose value was formatHours(parseHours(text) ?? 0): typing '7.' re-rendered as '7', so '7.5' was stored as 75 hours (and '.5' or '0.5' as 0). Reproduced in test/unit/hours-cell.test.tsx (the guard listed il-ctp-section.tsx:465, 495, 507 on main). Fixed by using HoursCell (keeps the typed text; new max prop for week totals).",
+        "patched": true
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/src/shared/hours.ts",
+        "issue": "parseHours('.5') returned null (regex required a leading digit), so half an hour typed as '.5' was refused on timesheets and certified payroll; payroll-report.ts parseHours (payroll CSV import) refused '.5' the same way. Both now read a leading point; '.' alone stays null.",
+        "patched": true
+      },
+      {
+        "file": "ventures/payapps/apps/payapps/test/worker/digest.test.ts, test/worker/ga-affidavit.test.ts",
+        "issue": "Two time-bomb tests red on main (payapps CI job): the digest test read the preview through the API with the real clock against fixed 2026-11 report dates (empty once they were over two weeks old); the GA affidavit test expected 'in 7 days' but a Saturday filing moves the send-by day to the Friday (6 days), as the product intends. Pinned the preview to previewDigest(at('2026-11-23')) and accepted 4-7 days.",
+        "patched": true
+      }
+    ]
+  },
+  "usage": {
+    "measured_by": "prompts/runcost.py v1",
+    "session_id": "35409e74-48eb-51d8-8131-56805c19cb7b",
+    "transcripts": 1,
+    "first": "2026-12-05T21:17:35Z",
+    "last": "2026-12-05T21:23:11Z",
+    "primary_model": "claude-opus-5-5",
+    "models": {
+      "claude-opus-5-5": {
+        "requests": 40,
+        "input": 76,
+        "output": 18046,
+        "thinking": 3500,
+        "cache_read": 2942686,
+        "cache_write_5m": 0,
+        "cache_write_1h": 65745,
+        "api_equivalent_usd": 1.4757,
+        "fast_requests": 0
+      }
+    },
+    "totals": {
+      "requests": 40,
+      "input": 76,
+      "output": 18046,
+      "thinking": 3500,
+      "cache_read": 2942686,
+      "cache_write_5m": 0,
+      "cache_write_1h": 65745,
+      "api_equivalent_usd": 1.4757,
+      "api_equivalent_complete": true
+    },
+    "cache_hit_share": 0.978,
+    "tool_calls": 40,
+    "tools": {
+      "Bash": 40
+    },
+    "web_searches": 0,
+    "time": {
+      "wall_minutes": 5.61,
+      "active_minutes": 5.61,
+      "model_minutes": 2.68,
+      "tool_minutes": 2.93,
+      "waiting_on_human_minutes": 0.0,
+      "human_prompts": 1,
+      "stalls": 0,
+      "subagent_minutes": 0.0
+    },
+    "pricing": {
+      "as_of": "2026-11-12",
+      "source": "Anthropic pricing page (platform.claude.com/docs/en/about-claude/pricing), fetched 2026-11-12. Cache writes are 1.25x input (5-minute) and 2x input (1-hour); cache reads are 0.1x input except 0.05x on Opus 5.5 and Sonnet 5.5 and 0.025x on Fable/Mythos 5.1 and 5.2. Sonnet 5.5 cache_read was 0.20 here until 2026-11-12 (quality audit round 48): records priced before then overstate Sonnet 5.5 cost."
+    },
+    "human_equivalent": {
+      "hours": 3.0,
+      "basis": "find, reproduce and fix a controlled-input bug plus 3 mutation campaigns and tests",
+      "rate_usd_per_hour": 100.0,
+      "usd": 300.0
+    },
+    "leverage": 203.3,
+    "certainty": {
+      "tokens": "high: summed from the per-request `usage` the API returned, as the transcript recorded it, deduplicated by message id",
+      "model": "high: the `model` field on each API response, not the configured model",
+      "api_equivalent_usd": "medium: measured tokens x list prices in prompts/pricing.json (as_of stated); an equivalent, not a charge: these runs are billed under a subscription",
+      "time": "medium: from transcript timestamps; model time is request-to-response, tool time is call-to-result, time waiting on a person is excluded from active time",
+      "human_equivalent": "low: the agent's own estimate of how long a competent person would take, with its basis written down; never measured"
+    },
+    "not_counted": [
+      "requests the harness makes outside the transcript (context compaction summaries, title generation, safety classifiers), if any",
+      "transcripts lost when a cloud session moved to a new container: only files present in this container are read, so a resumed session can undercount",
+      "server-tool fees (web search is billed per search, not per token); the count is recorded, not priced",
+      "CI minutes and the reviewer bots' own model calls"
+    ]
+  }
+}

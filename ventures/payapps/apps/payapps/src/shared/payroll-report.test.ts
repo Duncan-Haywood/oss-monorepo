@@ -95,6 +95,9 @@ describe("values", () => {
     expect(parseHours("38.5")).toBe(3_850);
     expect(parseHours("7.25")).toBe(725);
     expect(parseHours("eight")).toBeNull();
+    expect(parseHours(".5")).toBe(50);
+    expect(parseHours("-.25")).toBe(-25);
+    expect(parseHours(".")).toBeNull();
     // A reversed or corrected line keeps its sign.
     expect(parseHours("-8")).toBe(-800);
     expect(parseHours("-1.5")).toBe(-150);
