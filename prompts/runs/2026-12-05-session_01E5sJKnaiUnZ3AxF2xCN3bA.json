@@ -30,19 +30,24 @@
   "commits": [],
   "lines_added": null,
   "lines_removed": null,
-  "merged": null,
+  "merged": false,
   "ci_failures_before_green": 2,
   "review_findings": null,
   "tests_added": 11,
-  "outcome": "success",
+  "outcome": "partial",
   "errors": [
-    "first push: biome format on the copied jobshop-quote webhook test (checked with payapps biome, not jobshop-quote)"
+    "first push: biome format on the copied jobshop-quote webhook test (checked with payapps biome, not jobshop-quote)",
+    "merge blocked: required risk-review and security-scan (pull_request_target workflows priv-risk-review.yml, priv-security-gate.yml) end in startup_failure with 0 jobs on every run since ~2026-12-02 10:00 UTC (100/100 latest); pull_request workflows pass; main has had no commit since 2026-12-02 03:26. Owner notified; Actions settings are not readable through the agent proxy (403)."
   ],
   "integrity_issues": [],
   "doc_friction": [
     {
       "file": "ventures/payapps/packages/billing/test/node-test.d.ts",
       "issue": "the billing package has no @types/node, so a test that imports a new node: module fails tsc until a shim is added here; nothing in the CLI test file or harness says so (cost one tsc round)"
+    },
+    {
+      "file": ".github/prompts/land-your-work.md",
+      "issue": "no guidance for a required pull_request_target gate that fails at startup on every PR (a repo-wide outage, not a red check); land_pr.py merge only reports 405 \"Required status check risk-review is expected\""
     }
   ],
   "deviations": [
